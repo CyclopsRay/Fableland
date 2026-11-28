@@ -142,10 +142,14 @@ Measured, not guessed (texture pixels per world pixel):
   kit needs a `plan=1` mode when the first one is wanted.
 - **`Tools/foe_art/build_foes.py`** was left alone (it is vk-foes's, and it rewrote itself
   to read the unit): on this branch it would write a 32 px/m scene. Land vk-foes's version.
-- **Map-card thumbnails** were not captured before and after; their framing works in cells
-  and its self-test passes, but nobody looked.
-- **The map editor** was not driven by hand: its default zoom, limits, the effect painter's
-  larger grids and the two user folders are covered by code and self-tests only.
+- **The map browser and the editor were opened once, not driven.** In a real window, on a
+  scratch copy of the owner's `user://`: the browser lists the built-in maps and the
+  owner's older copies with their thumbnails (`scale-64/after-map-browser.png`); the editor
+  opens at 50 % with "Cell = 64 px = 1 m" (`scale-64/after-map-editor.png`). Painting,
+  the effect painter's larger grids, saving into `user://maps_1m` and the playtest were
+  not exercised by hand — code and self-tests only. (Headless, the browser prints
+  `Parameter "t" is null` per thumbnail: the dummy renderer has no viewport texture; it is
+  not from this change.)
 - **A 2× window was not captured.** The claim in §1 ("the same, not sharper") rests on the
   identical 1× captures and on how the stretch mode works, not on a second capture set.
 - **Old builds and this build side by side:** by design neither reads the other's saved
