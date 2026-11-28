@@ -106,6 +106,9 @@ public partial class VfxGallery : Node2D
         try
         {
             if (director == null) throw new InvalidOperationException("no VfxDirector autoload");
+            // The sheets are laid out in design pixels and looked at with no camera; only the
+            // fights at the end are the world (Fight sets the world's scale for itself).
+            director.WorldScale = 1f;
             await Frames(8);
             director.Unlimited = true;
             director.CullOffscreen = false;
@@ -361,6 +364,7 @@ public partial class VfxGallery : Node2D
         _backdrop.Visible = false;
         ClearFurniture();
         _missionStarted = false;
+        VfxDirector.Instance.WorldScale = Units.WorldPerViewPixel;   // a real arena, through a fighter's camera
         var arena = ResourceLoader.Load<PackedScene>("res://Scenes/Arena.tscn").Instantiate<GameManager>();
         arena.DebugMission = MissionType.Slaughter;
         arena.DebugCombatMapPath = "res://Maps/" + map + ".json";
@@ -487,6 +491,7 @@ public partial class VfxGallery : Node2D
         GetTree().Paused = false;
         arena.QueueFree();
         await Frames(6);
+        VfxDirector.Instance.WorldScale = 1f;
     }
 
     /// <summary>Press the debug overlay's own toggle, as a user would.</summary>

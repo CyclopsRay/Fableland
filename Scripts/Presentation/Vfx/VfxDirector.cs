@@ -56,6 +56,18 @@ public partial class VfxDirector : Node2D
     public VfxStyle ArenaStyle { get; private set; }
     public string ArenaWorld { get; private set; } = "";
     public VfxCanvas ArenaCanvas { get; private set; } = VfxCanvas.Mid;
+
+    /// <summary>
+    /// World pixels per design pixel for everything this director draws: 2 in a fight
+    /// (<see cref="Units.WorldPerViewPixel"/>). EFFECTS ARE DRAWN IN DESIGN PIXELS — every
+    /// stroke width, particle size, speed and offset in the styles and the table is a
+    /// number for the eye, at the 32 px-per-metre the view shows — and this is the one
+    /// place they meet the world: what a cue measures in the world (a size, extents, a
+    /// body's radius) is divided by it on the way in, and a mark's node scale, a burst's
+    /// speeds and sizes, and a piece's offset from its effect's origin are multiplied by it
+    /// on the way out. A contact sheet with no camera (the gallery's grid) sets it to 1.
+    /// </summary>
+    public float WorldScale { get; set; } = Units.WorldPerViewPixel;
     public bool InArena { get; private set; }
     private Node2D _arena;
     private bool _arenaHasSource;
@@ -311,6 +323,7 @@ public partial class VfxDirector : Node2D
             mark.S = new VfxMarkState { Kind = VfxMarkKind.Warm, Life = 0.25f };
             mark.Priority = VfxPriority.Cosmetic;
             mark.Position = at;
+            mark.Scale = Vector2.One * WorldScale;
             mark.Material = i == 1 ? _additive : null;
             mark.ZIndex = WorldZ;
             mark.Visible = true;
@@ -344,11 +357,13 @@ public partial class VfxDirector : Node2D
             a.FixedFps = (int)r.Fps;
             a.Direction = r.Direction.Normalized();
             a.Spread = r.SpreadDeg;
-            a.InitialVelocityMin = r.SpeedMin;
-            a.InitialVelocityMax = r.SpeedMax;
-            a.Gravity = r.Gravity;
-            a.ScaleAmountMin = r.SizeMin * VfxTable.AmbientScale / unit;
-            a.ScaleAmountMax = r.SizeMax * VfxTable.AmbientScale / unit;
+            // particles live in the world (LocalCoords off), so the recipe's design pixels
+            // are scaled here, not by the node
+            a.InitialVelocityMin = r.SpeedMin * WorldScale;
+            a.InitialVelocityMax = r.SpeedMax * WorldScale;
+            a.Gravity = r.Gravity * WorldScale;
+            a.ScaleAmountMin = r.SizeMin * VfxTable.AmbientScale * WorldScale / unit;
+            a.ScaleAmountMax = r.SizeMax * VfxTable.AmbientScale * WorldScale / unit;
             a.AngleMin = r.SpinDeg > 0f ? -180f : 0f;
             a.AngleMax = r.SpinDeg > 0f ? 180f : 0f;
             a.AngularVelocityMin = -r.SpinDeg;
@@ -396,12 +411,12 @@ public partial class VfxDirector : Node2D
         {
             float bandHalf = half.Y * a.BottomBand;
             a.Position = new Vector2(centre.X, view.End.Y - bandHalf);
-            a.EmissionRectExtents = new Vector2(half.X + 60f, bandHalf);
+            a.EmissionRectExtents = new Vector2(half.X + 60f * WorldScale, bandHalf);
         }
         else
         {
             a.Position = centre;
-            a.EmissionRectExtents = new Vector2(half.X + 80f, half.Y + 60f);
+            a.EmissionRectExtents = new Vector2(half.X + 80f * WorldScale, half.Y + 60f * WorldScale);
         }
     }
 
@@ -682,7 +697,7 @@ public partial class VfxDirector : Node2D
                 : hit.Attacker is IFeedbackBody body ? body.FeedbackId
                 : !hit.VictimIsPlayer ? CharacterController.LocalPlayer?.FeedbackId
                 : null;
-            float radius = hit.VictimBody?.FeedbackRadius ?? 20f;
+            float radius = hit.VictimBody?.FeedbackRadius ?? Units.ViewPx(20f);   // world pixels, like every cue's size
             Owner = reaction ? hit.VictimOwner : attacker;
             Source = reaction ? hit.Victim : hit.Attacker;
             // The contact point: the near side of the victim, not its centre.
@@ -711,7 +726,11 @@ public partial class VfxDirector : Node2D
         var x = new VfxCtx { Def = def, LoopId = loopId, CountMul = def.Count, ScaleMul = 1f, LifeMul = def.Life, SpeedMul = 1f };
         var body = source as IFeedbackBody;
         FeedbackState state = body?.FeedbackState ?? FeedbackState.None;
-        x.BodyRadius = input.IsHit ? input.Size : body?.FeedbackRadius ?? 20f;     // a hit is sized by its victim
+        // What the cue measured in the world, in design pixels (WorldScale): from here on
+        // every size is a size for the eye.
+        float cueSize = input.Size / WorldScale;
+        Vector2 cueExtents = input.Extents / WorldScale;
+        x.BodyRadius = input.IsHit ? cueSize : body != null ? body.FeedbackRadius / WorldScale : 20f;     // a hit is sized by its victim
         x.Canvas = ArenaCanvas;
         x.Flags = def.Flags;
         x.Priority = def.Priority;
@@ -756,11 +775,11 @@ public partial class VfxDirector : Node2D
 
         // Size: the row's rule applied to the cue's own numbers.
         x.Power = input.IsHit ? VfxTable.Power(input.Weight) : 0.5f;
-        x.Extents = input.Extents * def.Scale;
+        x.Extents = cueExtents * def.Scale;
         switch (def.SizeFrom)
         {
-            case VfxSizeFrom.CueSize: x.Size = input.Size * def.Scale; break;
-            case VfxSizeFrom.CueExtents: x.Size = Mathf.Max(input.Extents.X, input.Extents.Y) * def.Scale; break;
+            case VfxSizeFrom.CueSize: x.Size = cueSize * def.Scale; break;
+            case VfxSizeFrom.CueExtents: x.Size = Mathf.Max(cueExtents.X, cueExtents.Y) * def.Scale; break;
             case VfxSizeFrom.BodyRadius: x.Size = x.BodyRadius * def.Scale; break;
             case VfxSizeFrom.Weight:
                 x.Size = VfxTable.WeightSize[Mathf.Clamp((int)input.Weight, 1, 5)] * def.Scale * Mathf.Clamp(x.BodyRadius / 22f, 0.85f, 1.6f);
@@ -804,7 +823,7 @@ public partial class VfxDirector : Node2D
 
         x.Arc = input.IsHit ? 0f : CueShapes.ConeHalfAngle(input.Size, input.Extents);
         x.Magnitude = input.Magnitude;
-        x.Pos = input.Position + new Vector2(0f, def.Anchor * x.BodyRadius);
+        x.Pos = input.Position + new Vector2(0f, def.Anchor * x.BodyRadius * WorldScale);   // a place in the world
         if (def.Follow && source != null) x.Follow = source;
 
         if (!Admit(ref x)) { Dropped[(int)x.Priority]++; return; }
@@ -827,7 +846,7 @@ public partial class VfxDirector : Node2D
         ulong frame = Engine.GetProcessFrames();
         if (frame != _spawnFrame) { _spawnFrame = frame; _spawnsThisFrame = 0; }
         if (_spawnsThisFrame >= VfxBudget.SpawnsPerFrame) return false;
-        if (CullOffscreen && !ViewRect().Grow(VfxBudget.OffscreenMarginPx + x.Size).HasPoint(x.Pos)) return false;
+        if (CullOffscreen && !ViewRect().Grow((VfxBudget.OffscreenMarginPx + x.Size) * WorldScale).HasPoint(x.Pos)) return false;
         _spawnsThisFrame++;
         return true;
     }
@@ -922,7 +941,11 @@ public partial class VfxDirector : Node2D
         m.LoopId = x.LoopId;
         m.Looping = x.LoopId != 0 && kind is VfxMarkKind.Aura or VfxMarkKind.Zone or VfxMarkKind.Field;
         m.Age = -delay;
-        m.Position = VfxPen.Snap(pos, style.Grid);
+        // A style places a piece at the effect's origin plus an offset in design pixels;
+        // the origin is a place in the world. The node's scale makes its drawing the world's.
+        pos = x.Pos + (pos - x.Pos) * WorldScale;
+        m.Position = VfxPen.Snap(pos, style.Grid * WorldScale);
+        m.Scale = Vector2.One * WorldScale;
         if (style.KeepsGrid) m.S.Rot = rot;
         else m.Rotation = rot;
         if (x.Follow != null)
@@ -963,6 +986,10 @@ public partial class VfxDirector : Node2D
         n = Math.Min(n, VfxBudget.ParticlesPerBurst);
         VfxBurst b = RentBurst(x.Priority, n);
         if (b == null) return;
+        // Particles live in the world (LocalCoords off): a node's scale would move where
+        // they are born and nothing else, so the recipe's design pixels are scaled here.
+        float k = WorldScale;
+        pos = x.Pos + (pos - x.Pos) * k;
         Texture2D texture = recipe.TextureResource;
         float unit = texture != null ? texture.GetWidth() : 1f;
         float seconds = Mathf.Max(0.08f, life * recipe.Lifetime * style.Tempo * x.LifeMul);
@@ -973,13 +1000,13 @@ public partial class VfxDirector : Node2D
         b.Randomness = 0f;
         b.Direction = dir.LengthSquared() > 0.01f ? dir : Vector2.Right;
         b.Spread = dir.LengthSquared() > 0.01f ? spreadDeg * 0.5f : 180f;
-        b.InitialVelocityMin = speed * recipe.SpeedMin;
-        b.InitialVelocityMax = speed * recipe.SpeedMax;
-        b.Gravity = recipe.Gravity;
-        b.DampingMin = recipe.Damping;
-        b.DampingMax = recipe.Damping;
-        b.ScaleAmountMin = size * recipe.SizeMin / unit;
-        b.ScaleAmountMax = size * recipe.SizeMax / unit;
+        b.InitialVelocityMin = speed * recipe.SpeedMin * k;
+        b.InitialVelocityMax = speed * recipe.SpeedMax * k;
+        b.Gravity = recipe.Gravity * k;
+        b.DampingMin = recipe.Damping * k;
+        b.DampingMax = recipe.Damping * k;
+        b.ScaleAmountMin = size * recipe.SizeMin * k / unit;
+        b.ScaleAmountMax = size * recipe.SizeMax * k / unit;
         b.ScaleAmountCurve = recipe.Scale;
         b.ColorRamp = recipe.Ramp;
         if (recipe.TwoTone)
@@ -1004,7 +1031,7 @@ public partial class VfxDirector : Node2D
         b.AngularVelocityMax = recipe.SpinDeg;
         b.FixedFps = (int)recipe.Fps;
         b.EmissionShape = CpuParticles2D.EmissionShapeEnum.Sphere;
-        b.EmissionSphereRadius = recipe.EmitRadius;
+        b.EmissionSphereRadius = recipe.EmitRadius * k;
         b.Position = pos;
         b.ZIndex = x.Priority == VfxPriority.Critical ? MustReadZ : WorldZ;
         b.Priority = x.Priority;
@@ -1035,7 +1062,8 @@ public partial class VfxDirector : Node2D
 
     // ── for tools and checks ─────────────────────────────────────────────────────
     /// <summary>Play one archetype in one medium at a place — the gallery's grid. Bypasses
-    /// the table and the budget; never used by the game.</summary>
+    /// the table and the budget; never used by the game. Sizes are DESIGN pixels here (no cue
+    /// measured them in the world); a sheet with no camera sets <see cref="WorldScale"/> to 1.</summary>
     public void Preview(VfxArchetype archetype, string styleId, Vector2 pos, Vector2 dir, float size, VfxElement element,
                         VfxCanvas canvas, VfxLook look = null, int stage = 1, VfxFlags flags = VfxFlags.None,
                         float power = 0.5f, Vector2 extents = default, float arc = 0f, float magnitude = 0f, uint seed = 0u,

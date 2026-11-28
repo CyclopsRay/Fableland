@@ -86,6 +86,13 @@ public static class VfxTable
     /// one about two thirds — seen in the first captures, twice these sizes buried whoever
     /// was hit (Docs/VFX.gdd §11).</summary>
     public static readonly float[] WeightSize = { 0f, 4f, 7f, 11f, 16f, 23f };
+
+    // The few numbers in this table that are measured in the WORLD: the speeds a cue reports
+    // (pixels of the world per second), against which a row scales its effect.
+    /// <summary>Entering or leaving a soft volume: 2.5 m/s is the faintest, 28 m/s the fullest.</summary>
+    private const float SoftSpeedLo = 2.5f * Units.PixelsPerMeter, SoftSpeedHi = 28.125f * Units.PixelsPerMeter;
+    /// <summary>A landing: from the slowest that raises the cue (6 m/s) to a 34 m/s fall.</summary>
+    private const float LandSpeedLo = 6f * Units.PixelsPerMeter, LandSpeedHi = 34.375f * Units.PixelsPerMeter;
     /// <summary>0 graze … 1 massive.</summary>
     public static float Power(HitWeight weight) => Mathf.Clamp(((int)weight - 1) / 4f, 0f, 1f);
 
@@ -208,7 +215,7 @@ public static class VfxTable
     private static VfxDef Crossing(string id, VfxArchetype archetype, VfxElement element, bool exit) => new()
     {
         Id = id, Archetype = archetype, StyleFrom = VfxStyleFrom.Arena, Element = element, OwnerColours = false,
-        SizeFrom = VfxSizeFrom.BodyRadius, Scale = exit ? 0.8f : 1f, MagLo = 80f, MagHi = 900f, Cooldown = 0.25f,
+        SizeFrom = VfxSizeFrom.BodyRadius, Scale = exit ? 0.8f : 1f, MagLo = SoftSpeedLo, MagHi = SoftSpeedHi, Cooldown = 0.25f,
         Flags = exit ? VfxFlags.Exit : VfxFlags.None, Priority = VfxPriority.Cosmetic,
     };
 
@@ -249,7 +256,7 @@ public static class VfxTable
         .Add(CueOwners.Any, "land", new VfxDef
         {
             Id = "land_dust", Archetype = VfxArchetype.DustPuff, StyleFrom = VfxStyleFrom.Arena, Element = VfxElement.Dust,
-            OwnerColours = false, SizeFrom = VfxSizeFrom.Magnitude, MagLo = 192f, MagHi = 1100f, SizeMin = 11f, SizeMax = 30f,
+            OwnerColours = false, SizeFrom = VfxSizeFrom.Magnitude, MagLo = LandSpeedLo, MagHi = LandSpeedHi, SizeMin = 11f, SizeMax = 30f,
             Priority = VfxPriority.Cosmetic, Modifiers = new[] { WhenUnderWater },
         })
         .Add(CueOwners.Any, "death", new VfxDef
@@ -387,7 +394,7 @@ public static class VfxTable
         .Add(CueOwners.World, "soft.enter", new VfxDef
         {
             Id = SoftEnterDefault.Id, Archetype = SoftEnterDefault.Archetype, StyleFrom = VfxStyleFrom.Arena, Element = VfxElement.Leaf,
-            OwnerColours = false, SizeFrom = VfxSizeFrom.BodyRadius, MagLo = 80f, MagHi = 900f, Cooldown = 0.25f, Priority = VfxPriority.Cosmetic,
+            OwnerColours = false, SizeFrom = VfxSizeFrom.BodyRadius, MagLo = SoftSpeedLo, MagHi = SoftSpeedHi, Cooldown = 0.25f, Priority = VfxPriority.Cosmetic,
             ByTag = new[]
             {
                 ("water", Crossing("splash_in", VfxArchetype.Splash, VfxElement.Water, exit: false)),
@@ -399,7 +406,7 @@ public static class VfxTable
         .Add(CueOwners.World, "soft.exit", new VfxDef
         {
             Id = SoftExitDefault.Id, Archetype = SoftExitDefault.Archetype, StyleFrom = VfxStyleFrom.Arena, Element = VfxElement.Leaf,
-            OwnerColours = false, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 0.8f, MagLo = 80f, MagHi = 900f, Cooldown = 0.25f,
+            OwnerColours = false, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 0.8f, MagLo = SoftSpeedLo, MagHi = SoftSpeedHi, Cooldown = 0.25f,
             Flags = VfxFlags.Exit, Priority = VfxPriority.Cosmetic,
             ByTag = new[]
             {
