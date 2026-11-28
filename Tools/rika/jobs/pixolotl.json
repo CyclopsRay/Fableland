@@ -93,7 +93,11 @@
       },
       "clip": {
         "fps": 10,
-        "loop": true
+        "loop": true,
+        "frames": [
+          0,
+          14
+        ]
       },
       "takes": {
         "a": {
@@ -114,7 +118,8 @@
           "index": 3
         },
         "end": "start"
-      }
+      },
+      "use": "b"
     },
     "rewind": {
       "about": "Shift (RANIBOBER), held: time runs backward. A slow backward somersault that ends where it began, so it loops.",
