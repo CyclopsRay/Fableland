@@ -839,7 +839,7 @@ public partial class VfxDirector : Node2D
         if (frame == _viewFrame) return _view;
         _viewFrame = frame;
         Viewport viewport = GetViewport();
-        if (viewport == null) return _view = new Rect2(0f, 0f, 1152f, 648f);
+        if (viewport == null) return _view = new Rect2(Vector2.Zero, Units.ViewSize(new Vector2(1152f, 648f)));
         Transform2D toWorld = viewport.GetCanvasTransform().AffineInverse();
         Vector2 size = viewport.GetVisibleRect().Size;
         Vector2 a = toWorld * Vector2.Zero, b = toWorld * size;

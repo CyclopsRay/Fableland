@@ -13,13 +13,17 @@ launching Godot:
   * each tile at its anchor cell plus its sub-cell nudge (`TilePlacement.cs`): `SubX` /
     `SubY` quarter cells for props, platforms, hazards and markers, never for terrain.
 
+Everything here is on the 1 m grid: a cell is 1 m (64 px in game), footprints are in 1 m
+cells. A map file still on the 2 m grid (format 2) is brought over in memory first, by the
+same rule the game uses (`Tools/scale64/grid.py`).
+
 Tile metadata comes from the `*.tile.json` sidecars under `Assets/Sprites/Tiles/`, plus a
 small table for the older beach tiles that predate sidecars. The C# `TileRegistry` is
 still the source of truth in-game; `TileSetAudit` (run at editor boot) checks the two agree.
 
 Usage:
     python3 Tools/render_map_preview.py Maps/wulin_bamboo_sea.json
-    python3 Tools/render_map_preview.py --all --scale 32 --out-dir /tmp/previews
+    python3 Tools/render_map_preview.py --all --scale 16 --out-dir /tmp/previews
     python3 Tools/render_map_preview.py Maps/x.json --view 30,12        # an in-game screen
     python3 Tools/render_map_preview.py Maps/x.json --markers           # show spawn/goal markers
 """
@@ -38,10 +42,13 @@ except ImportError:
     sys.exit(1)
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "Tools" / "scale64"))
+import grid as metre_grid  # noqa: E402  (the 2 m -> 1 m rules)
+
 TILES = REPO / "Assets" / "Sprites" / "Tiles"
 VK = "Assets/Sprites/Tiles/VanillaKingdom/"
-VIEW_W, VIEW_H = 1152 / 64.0, 648 / 64.0      # base viewport in cells (project default 1152x648)
-SUBCELLS = 4                                  # nudge steps per cell (TilePlacement.SubcellsPerCell): 16 px = 0.5 m
+VIEW_W, VIEW_H = 1152 / 32.0, 648 / 32.0      # one screen in cells: the 1152x648 view shows 32 px per metre (36 x 20.25 m)
+SUBCELLS = 4                                  # nudge steps per cell (TilePlacement.SubcellsPerCell): 16 px = 0.25 m
 MAX_NUDGE = SUBCELLS - 1                      # a nudge is -3..3 quarter cells; a fourth is the next cell
 
 # Beach / core tiles registered in TileRegistry.cs without a sidecar: (sprite, w, h, color).
@@ -49,26 +56,30 @@ LEGACY = {
     # (Beach sand and grass left this table in v0.12.16: they are strip atlases with sidecars
     # now, like every painted realm's ground, and are read from those below.)
     "ground.stone": dict(color="#8D8D8D"),
-    "platform.wood": dict(color="#A0693D"),
-    "platform.vine": dict(color="#6B8E23"),
-    "platform.bench": dict(sprite=VK + "Platform/platform_bench.png", w=2, h=1, color="#B88755"),
-    "platform.sun_lounger": dict(sprite=VK + "Platform/platform_sun_lounger.png", w=3, h=1, color="#C8A675"),
-    "platform.lifeguard_tower": dict(sprite=VK + "Platform/platform_lifeguard_tower.png", w=4, h=8, color="#4F9B9B"),
-    "softvolume.bush1x1": dict(color="#2E8B57"),
-    "softvolume.cloud1x1": dict(sprite=VK + "SoftVolume/softvolume_cloud_small.png", color="#B0E0E6"),
-    "softvolume.cloud2x1": dict(sprite=VK + "SoftVolume/softvolume_cloud_medium.png", w=2, h=1, color="#ADD8E6"),
-    "softvolume.cloud3x2": dict(sprite=VK + "SoftVolume/softvolume_cloud_large.png", w=3, h=2, color="#A9D7E3"),
-    "softvolume.palm_tree": dict(sprite=VK + "SoftVolume/softvolume_palm_tree_v2.png", w=3, h=4, color="#4E9A51"),
-    "hazard.bonfire": dict(sprite=VK + "Hazard/hazard_bonfire_flat.png", w=2, h=1, color="#FF4500"),
-    "hazard.freezepit": dict(color="#66CCFF"),
-    "hazard.tsunami_trigger": dict(color="#287DB5"),
-    "deco.flower": dict(color="#FF69B4"),
-    "deco.rock": dict(color="#708090"),
-    "deco.caution_sign": dict(sprite=VK + "Decoration/deco_caution_monkey.png", w=1, h=2, color="#E66B42"),
-    "deco.sand_castle": dict(sprite=VK + "Decoration/deco_sand_castle.png", w=2, h=2, color="#DDBB68"),
-    "deco.sun": dict(sprite=VK + "Decoration/deco_sun_chibi.png", w=2, h=2, color="#FFD24A"),
-    "deco.column": dict(w=1, h=3, color="#CFC7B0"),
+    # Footprints are in 1 m cells, as in TileRegistry.cs: ground and rule zones are one cell,
+    # everything else from the first kits is an even number of cells each way.
+    "platform.wood": dict(w=2, h=2, color="#A0693D"),
+    "platform.vine": dict(w=2, h=2, color="#6B8E23"),
+    "platform.bench": dict(sprite=VK + "Platform/platform_bench.png", w=4, h=2, color="#B88755"),
+    "platform.sun_lounger": dict(sprite=VK + "Platform/platform_sun_lounger.png", w=6, h=2, color="#C8A675"),
+    "platform.lifeguard_tower": dict(sprite=VK + "Platform/platform_lifeguard_tower.png", w=8, h=16, color="#4F9B9B"),
+    "softvolume.bush1x1": dict(w=2, h=2, color="#2E8B57"),
+    "softvolume.cloud1x1": dict(sprite=VK + "SoftVolume/softvolume_cloud_small.png", w=2, h=2, color="#B0E0E6"),
+    "softvolume.cloud2x1": dict(sprite=VK + "SoftVolume/softvolume_cloud_medium.png", w=4, h=2, color="#ADD8E6"),
+    "softvolume.cloud3x2": dict(sprite=VK + "SoftVolume/softvolume_cloud_large.png", w=6, h=4, color="#A9D7E3"),
+    "softvolume.palm_tree": dict(sprite=VK + "SoftVolume/softvolume_palm_tree_v2.png", w=6, h=8, color="#4E9A51"),
+    "hazard.bonfire": dict(sprite=VK + "Hazard/hazard_bonfire_flat.png", w=4, h=2, color="#FF4500"),
+    "hazard.freezepit": dict(w=2, h=2, color="#66CCFF"),
+    "hazard.tsunami_trigger": dict(w=2, h=2, color="#287DB5"),
+    "deco.flower": dict(w=2, h=2, color="#FF69B4"),
+    "deco.rock": dict(w=2, h=2, color="#708090"),
+    "deco.caution_sign": dict(sprite=VK + "Decoration/deco_caution_monkey.png", w=2, h=4, color="#E66B42"),
+    "deco.sand_castle": dict(sprite=VK + "Decoration/deco_sand_castle.png", w=4, h=4, color="#DDBB68"),
+    "deco.sun": dict(sprite=VK + "Decoration/deco_sun_chibi.png", w=4, h=4, color="#FFD24A"),
+    "deco.column": dict(w=2, h=6, color="#CFC7B0"),
+    "rule.cloudZone": dict(color="#DDA0DD", locked=True),
 }
+MARKER_CELLS = 2      # a marker's footprint, each way: the 2 m box of a body
 MARKERS = {
     "spawn.character": ("#1E90FF", "P"),
     "spawn.respawn": ("#FFD700", "R"),
@@ -97,12 +108,16 @@ def nudge(tile, info):
 
 
 def load_tiles():
+    """Tile id -> metadata, footprints in 1 m cells. Markers are included (`marker=True`)."""
     tiles = {}
     for k, v in LEGACY.items():
         tiles[k] = dict(w=1, h=1, fill=False, locked=k.startswith("ground."))
         tiles[k].update(v)
+    for k in MARKERS:
+        tiles[k] = dict(w=MARKER_CELLS, h=MARKER_CELLS, fill=False, locked=False, marker=True)
     for side in sorted(TILES.rglob("*.tile.json")):
         d = json.loads(side.read_text(encoding="utf-8"))
+        metre_grid.upgrade_sidecar(d)            # a sidecar still on the 2 m grid, read as it will be
         tid = d["id"]
         if tid in LEGACY:                        # beach sand/grass keep their registry wiring
             continue
@@ -117,7 +132,8 @@ def load_tiles():
             entry.update(group=d["autotileGroup"])
         if d.get("autotileGroup") and d.get("autotileKind") == "layered_hill_strip" and d.get("artSource"):
             entry.update(atlas=d["artSource"][len("res://"):],
-                         variants=int(d.get("autotileVariants", 1)), strip=True)
+                         variants=int(d.get("autotileVariants", 1)), strip=True,
+                         span=max(1, int(d.get("autotileSpan", 1))))
         tiles[tid] = entry
     return tiles
 
@@ -153,16 +169,26 @@ class Painter:
                 self._fit[key] = (im, round((fw - size[0]) / 2), fh - size[1])
         return self._fit[key]
 
-    def atlas_cell(self, rel, col, row, cols, rows):
-        key = (rel, col, row)
-        if key not in self._fit:
+    def atlas_cell(self, rel, col, row, cols, rows, span=1, sub_col=0, sub_row=0):
+        """One map cell's part of an atlas cell: (sub_col, sub_row) of span x span
+        (`TileVisual.Region`). The atlas cell is scaled as a whole first, so the parts of
+        one cell meet without a seam."""
+        whole = (rel, col, row)
+        if whole not in self._fit:
             im = self.image(rel)
             if im is None:
-                self._fit[key] = None
+                self._fit[whole] = None
             else:
                 cw, ch = im.width / cols, im.height / rows
                 cell = im.crop((round(col * cw), round(row * ch), round((col + 1) * cw), round((row + 1) * ch)))
-                self._fit[key] = cell.resize((self.scale, self.scale), Image.LANCZOS)
+                self._fit[whole] = cell.resize((self.scale * span, self.scale * span), Image.LANCZOS)
+        cell = self._fit[whole]
+        if cell is None or span <= 1:
+            return cell
+        key = (rel, col, row, sub_col, sub_row)
+        if key not in self._fit:
+            s = self.scale
+            self._fit[key] = cell.crop((sub_col * s, sub_row * s, (sub_col + 1) * s, (sub_row + 1) * s))
         return self._fit[key]
 
     def fill(self, rel, w, h):
@@ -184,21 +210,45 @@ def comp(dst, src, x, y):
     dst.alpha_composite(src, (x + sx0, y + sy0))
 
 
-def hill_cell(same, x, y, variants, strip=True):
-    """HillAutotile.Classify / ClassifyStrip, as TileVisualResolver dispatches them."""
-    up = 0
-    while same(x, y - up - 1):
-        up += 1
-    down = 0
-    while same(x, y + down + 1):
-        down += 1
-    layer = 0 if up == 0 else (3 if down == 0 else (1 if up == 1 else 2))
-    left_air, right_air = not same(x - 1, y), not same(x + 1, y)
+def hill_cell(same, x, y, variants, strip=True, span=1):
+    """HillAutotile.Classify / ClassifyStrip, as TileVisualResolver dispatches them.
+    Returns (col, row, cols, rows, sub_col, sub_row): with `span` > 1 an atlas cell covers
+    span x span map cells and this cell draws one part of it."""
     if not strip:                                # legacy 4x4 sheet: only Layer 1 has a Peak
+        up = 0
+        while same(x, y - up - 1):
+            up += 1
+        down = 0
+        while same(x, y + down + 1):
+            down += 1
+        layer = 0 if up == 0 else (3 if down == 0 else (1 if up == 1 else 2))
+        left_air, right_air = not same(x - 1, y), not same(x + 1, y)
         pos = 3 if (left_air and right_air and layer == 0) else (1 if left_air and right_air else (0 if left_air else (2 if right_air else 1)))
-        return pos, layer, 4, 4
-    pos = 3 if (left_air and right_air) else (0 if left_air else (2 if right_air else 1))
-    return (x % variants) * 4 + pos, layer, variants * 4, 4
+        return pos, layer, 4, 4, 0, 0
+
+    def run(dx, dy, cap):
+        n = 0
+        while n < cap and same(x + dx * (n + 1), y + dy * (n + 1)):
+            n += 1
+        return n
+    s = max(1, span)
+    up, down, left, right = run(0, -1, 2 * s), run(0, 1, s), run(-1, 0, s), run(1, 0, s)
+    if up < s:
+        layer, sub_row = 0, up
+    elif down < s:
+        layer, sub_row = 3, s - 1 - down
+    elif up < 2 * s:
+        layer, sub_row = 1, up - s
+    else:
+        layer, sub_row = 2, y % s
+    left_air, right_air = left < s, right < s
+    if left_air:                                 # Left, or Peak when the other side is open too
+        pos, sub_col, column = (3 if right_air else 0), left, (x - left) // s
+    elif right_air:
+        pos, sub_col, column = 2, s - 1 - right, (x + right - (s - 1)) // s
+    else:
+        pos, sub_col, column = 1, x % s, x // s
+    return (column % variants) * 4 + pos, layer, variants * 4, 4, sub_col, sub_row
 
 
 def hex_rgba(h, a=255):
@@ -206,20 +256,23 @@ def hex_rgba(h, a=255):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
 
 
-def render(doc, tiles, scale=48, markers=False, view=None):
+def render(doc, tiles, scale=24, markers=False, view=None):
+    if int(doc.get("Version", 1)) < metre_grid.MAP_VERSION:
+        doc = json.loads(json.dumps(doc))
+        metre_grid.upgrade_map(doc, tiles, strict=False)
     layers = doc.get("Layers") or []
     bf = next((l for l in layers if l.get("Role") == "battlefield"), None)
-    gw, gh = (bf["GridW"], bf["GridH"]) if bf else (64, 36)
+    gw, gh = (bf["GridW"], bf["GridH"]) if bf else (128, 72)
     paint = Painter(scale)
 
     anchor = None
     if bf:
         for t in bf.get("Tiles", []):
             if t["DefId"] == "spawn.character":
-                # The spawn marker point (TilePlacement.Marker): the cell's middle, 1 m above
-                # its floor, moved by the marker's nudge.
+                # The spawn marker point (TilePlacement.Marker): the middle of its footprint's
+                # floor, 1 m up, moved by the marker's nudge.
                 nx, ny = nudge(t, None)
-                anchor = (t["X"] + nx + 0.5, t["Y"] + ny + 0.5)
+                anchor = (t["X"] + nx + MARKER_CELLS / 2.0, t["Y"] + ny + MARKER_CELLS - 1.0)
                 break
     anchor = anchor or (gw / 2.0, gh / 2.0)
     if view:
@@ -247,10 +300,11 @@ def render(doc, tiles, scale=48, markers=False, view=None):
                         groups[(t["X"] + dx, t["Y"] + dy)] = info["group"]
         lw, lh = layer.get("GridW", gw), layer.get("GridH", gh)
 
-        def same_group(ax, ay, grp):
-            """AutotileProbe.SameGroup: terrain continues one cell past the left, right and
-            bottom edges of the layer grid; above the top edge is open air."""
-            if ay < 0 or ax < -1 or ax > lw or ay > lh:
+        def same_group(ax, ay, grp, span=1):
+            """AutotileProbe.SameGroup: terrain continues one atlas cell (`span` map cells)
+            past the left, right and bottom edges of the layer grid; above the top edge is
+            open air."""
+            if ay < 0 or ax < -span or ax > lw - 1 + span or ay > lh - 1 + span:
                 return False
             return groups.get((min(max(ax, 0), lw - 1), min(ay, lh - 1))) == grp
         surf = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
@@ -261,10 +315,11 @@ def render(doc, tiles, scale=48, markers=False, view=None):
             if x0 + w * scale <= 0 or y0 + h * scale <= 0 or x0 >= surf.width or y0 >= surf.height:
                 return
             if info.get("group") and info.get("atlas"):
-                grp = info["group"]
-                col, row, cols, rows = hill_cell(lambda ax, ay: same_group(ax, ay, grp), t["X"], t["Y"],
-                                                 info.get("variants", 1), info.get("strip", False))
-                cell = paint.atlas_cell(info["atlas"], col, row, cols, rows)
+                grp, span = info["group"], info.get("span", 1)
+                col, row, cols, rows, sub_col, sub_row = hill_cell(
+                    lambda ax, ay: same_group(ax, ay, grp, span), t["X"], t["Y"],
+                    info.get("variants", 1), info.get("strip", False), span)
+                cell = paint.atlas_cell(info["atlas"], col, row, cols, rows, span, sub_col, sub_row)
                 if cell is not None:
                     comp(surf, cell, x0, y0)
                     return
@@ -317,8 +372,9 @@ def render(doc, tiles, scale=48, markers=False, view=None):
                 col, ch = MARKERS[t["DefId"]]
                 nx, ny = nudge(t, None)
                 x0, y0 = round((t["X"] + nx) * scale), round((t["Y"] + ny) * scale)
-                d.rectangle([x0 + 2, y0 + 2, x0 + scale - 3, y0 + scale - 3], outline=hex_rgba(col), width=max(2, scale // 16))
-                d.text((x0 + scale * 0.36, y0 + scale * 0.28), ch, fill=hex_rgba(col))
+                box = scale * MARKER_CELLS
+                d.rectangle([x0 + 2, y0 + 2, x0 + box - 3, y0 + box - 3], outline=hex_rgba(col), width=max(2, box // 16))
+                d.text((x0 + box * 0.36, y0 + box * 0.28), ch, fill=hex_rgba(col))
 
     if view:
         x0 = round((cam[0] - VIEW_W / 2) * scale)
@@ -331,7 +387,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("maps", nargs="*", help="map JSON files")
     ap.add_argument("--all", action="store_true", help="render every Maps/*.json")
-    ap.add_argument("--scale", type=int, default=48, help="output px per map cell (game = 64)")
+    ap.add_argument("--scale", type=int, default=24, help="output px per 1 m map cell (game = 64)")
     ap.add_argument("--out", help="output PNG (single map)")
     ap.add_argument("--out-dir", help="output directory (default: alongside the map as <name>.preview.png in the cwd)")
     ap.add_argument("--markers", action="store_true", help="draw spawn / goal markers")

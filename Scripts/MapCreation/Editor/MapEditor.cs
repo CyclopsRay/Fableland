@@ -137,8 +137,7 @@ public partial class MapEditor : Control
 
 		// Item 6: load the global per-tile-kind effect overrides before the first draw so the
 		// "Show effect areas" overlay already reflects saved masks.
-		_effectStorePath = ProjectSettings.GlobalizePath("user://tile_effects.json");
-		TileEffectStore.Load(_effectStorePath, out var effectWarnings);
+		_effectStorePath = TileEffectStore.LoadFromFolder(ProjectSettings.GlobalizePath("user://"), out var effectWarnings);
 		foreach (var w in effectWarnings) GD.PushWarning("[MapEditor] " + w);
 
 		BuildUi();

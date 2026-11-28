@@ -369,8 +369,9 @@ public partial class GridView : Control
     {
         if (def == null) return null;
 
-        TileVisual visual = TileVisualResolver.Resolve(def, tile.X,
-            (dx, dy) => NeighborSharesGroup(layerIndex, tile.X + dx, tile.Y + dy, def.AutotileGroup),
+        int span = TileVisualResolver.SpanOf(def);
+        TileVisual visual = TileVisualResolver.Resolve(def, tile.X, tile.Y,
+            (dx, dy) => NeighborSharesGroup(layerIndex, tile.X + dx, tile.Y + dy, def.AutotileGroup, span),
             authoringView: true);
 
         SpriteTexture texture = TextureFor(visual.TexturePath);
@@ -379,15 +380,14 @@ public partial class GridView : Control
         // Atlas missing on disk: degrade to the kind's plain swatch instead of a wrong region.
         if (texture?.Texture == null) return TextureFor(def.SpriteSlot);
 
-        // Cell size is DERIVED from the sheet (never a typed pixel rect), so an atlas can be
-        // re-exported at another resolution without touching code.
+        // The part of the sheet is DERIVED from the sheet's size (never a typed pixel rect),
+        // so an atlas can be re-exported at another resolution without touching code.
         Vector2 texSize = texture.Texture.GetSize();
-        float cellW = texSize.X / Mathf.Max(1, visual.Cols);
-        float cellH = texSize.Y / Mathf.Max(1, visual.Rows);
+        visual.Region(texSize.X, texSize.Y, wholeAtlasCell: false, out float rx, out float ry, out float rw, out float rh);
         return new SpriteTexture
         {
             Texture = texture.Texture,
-            SourceRect = new Rect2(visual.Col * cellW, visual.Row * cellH, cellW, cellH),
+            SourceRect = new Rect2(rx, ry, rw, rh),
         };
     }
 
@@ -396,12 +396,12 @@ public partial class GridView : Control
     /// map-edge rule the play view uses — and only tests each placed tile's anchor cell, which
     /// is exact while every AutotileGroup-tagged def is 1x1 (TileRegistry.Validate enforces
     /// that for strip atlases).</summary>
-    private bool NeighborSharesGroup(int layerIndex, int x, int y, string autotileGroup)
+    private bool NeighborSharesGroup(int layerIndex, int x, int y, string autotileGroup, int span = 1)
     {
         var layers = State?.Document?.Layers;
         if (layers == null || layerIndex < 0 || layerIndex >= layers.Count || layers[layerIndex] == null) return false;
         return AutotileProbe.SameGroup(State.OccupancyOf(layerIndex), layers[layerIndex].GridW, layers[layerIndex].GridH,
-            x, y, autotileGroup, id => TileRegistry.TryGet(id, out var def) ? def : null);
+            x, y, autotileGroup, id => TileRegistry.TryGet(id, out var def) ? def : null, span);
     }
 
     private SpriteTexture TextureFor(string path)

@@ -140,7 +140,7 @@ public partial class MapBrowser : Control
 
         // Item 6: warm the global per-tile-kind effect-mask store so any editor opened from
         // here already reflects saved overrides.
-        TileEffectStore.Load(ProjectSettings.GlobalizePath("user://tile_effects.json"), out var effectWarnings);
+        TileEffectStore.LoadFromFolder(ProjectSettings.GlobalizePath("user://"), out var effectWarnings);
         foreach (var w in effectWarnings) GD.PushWarning("[MapBrowser] " + w);
 
         _thumbnails = new MapThumbnailRenderer { Name = "Thumbnails" };

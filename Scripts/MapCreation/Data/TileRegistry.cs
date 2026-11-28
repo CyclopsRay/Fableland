@@ -25,6 +25,10 @@ public static class TileRegistry
 
     static TileRegistry()
     {
+        // FOOTPRINTS ARE IN 1 m CELLS. Ground, autotiled fills and rule zones are one cell
+        // and are painted cell by cell; every prop, platform, soft volume, hazard, marker and
+        // piece of scenery from the kits drawn on the old 2 m cell is an even number of cells
+        // each way (a marker is 2 x 2: the box of a 2 m body).
         _order = new List<TileDef>
         {
             // The beach's two grounds are strip atlases since the VK-B repaint (v0.12.16): the
@@ -45,43 +49,47 @@ public static class TileRegistry
             new()
             {
                 Id = "platform.wood", DisplayName = "Wood Platform", Category = TileCategory.Platform,
+                FootprintW = 2, FootprintH = 2,
                 EditorColor = "#A0693D",
             },
             new()
             {
                 Id = "platform.vine", DisplayName = "Vine Platform", Category = TileCategory.Platform,
+                FootprintW = 2, FootprintH = 2,
                 EditorColor = "#6B8E23",
             },
             new()
             {
                 Id = "platform.bench", DisplayName = "Beach Bench", Category = TileCategory.Platform,
                 TileSet = TileSets.VanillaKingdom,
-                FootprintW = 2, FootprintH = 1, EditorColor = "#B88755",
+                FootprintW = 4, FootprintH = 2, EditorColor = "#B88755",
                 SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/Platform/platform_bench.png",
             },
             new()
             {
                 Id = "platform.sun_lounger", DisplayName = "Sun Lounger", Category = TileCategory.Platform,
                 TileSet = TileSets.VanillaKingdom,
-                FootprintW = 3, FootprintH = 1, EditorColor = "#C8A675",
+                FootprintW = 6, FootprintH = 2, EditorColor = "#C8A675",
                 SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/Platform/platform_sun_lounger.png",
             },
             new()
             {
                 Id = "platform.lifeguard_tower", DisplayName = "Lifeguard Tower", Category = TileCategory.Platform,
                 TileSet = TileSets.VanillaKingdom,
-                FootprintW = 4, FootprintH = 8, EditorColor = "#4F9B9B",
+                FootprintW = 8, FootprintH = 16, EditorColor = "#4F9B9B",
                 SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/Platform/platform_lifeguard_tower.png",
             },
 
             new()
             {
                 Id = "softvolume.bush1x1", DisplayName = "Bush", Category = TileCategory.SoftVolume,
+                FootprintW = 2, FootprintH = 2,
                 EditorColor = "#2E8B57",
             },
             new()
             {
                 Id = "softvolume.cloud1x1", DisplayName = "Cloud (1x1)", Category = TileCategory.SoftVolume,
+                FootprintW = 2, FootprintH = 2,
                 TileSet = TileSets.VanillaKingdom,
                 EditorColor = "#B0E0E6",
                 SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/SoftVolume/softvolume_cloud_small.png",
@@ -91,7 +99,7 @@ public static class TileRegistry
             {
                 Id = "softvolume.cloud2x1", DisplayName = "Cloud (2x1)", Category = TileCategory.SoftVolume,
                 TileSet = TileSets.VanillaKingdom,
-                FootprintW = 2, FootprintH = 1, EditorColor = "#ADD8E6",
+                FootprintW = 4, FootprintH = 2, EditorColor = "#ADD8E6",
                 SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/SoftVolume/softvolume_cloud_medium.png",
                 SoftVolumeTuning = new SoftVolumeTuning { StagnationIndex = 0.3f },
             },
@@ -99,7 +107,7 @@ public static class TileRegistry
             {
                 Id = "softvolume.cloud3x2", DisplayName = "Cloud (3x2)", Category = TileCategory.SoftVolume,
                 TileSet = TileSets.VanillaKingdom,
-                FootprintW = 3, FootprintH = 2, EditorColor = "#A9D7E3",
+                FootprintW = 6, FootprintH = 4, EditorColor = "#A9D7E3",
                 SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/SoftVolume/softvolume_cloud_large.png",
                 SoftVolumeTuning = new SoftVolumeTuning { StagnationIndex = 0.3f },
             },
@@ -107,7 +115,7 @@ public static class TileRegistry
             {
                 Id = "softvolume.palm_tree", DisplayName = "Palm Tree", Category = TileCategory.SoftVolume,
                 TileSet = TileSets.VanillaKingdom,
-                FootprintW = 3, FootprintH = 4, EditorColor = "#4E9A51",
+                FootprintW = 6, FootprintH = 8, EditorColor = "#4E9A51",
                 SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/SoftVolume/softvolume_palm_tree_v2.png",
                 SoftVolumeTuning = new SoftVolumeTuning { StagnationIndex = 0.1f },
             },
@@ -116,26 +124,28 @@ public static class TileRegistry
             {
                 Id = "hazard.bonfire", DisplayName = "Bonfire", Category = TileCategory.Hazard,
                 TileSet = TileSets.VanillaKingdom,
-                FootprintW = 2, FootprintH = 1, EditorColor = "#FF4500",
+                FootprintW = 4, FootprintH = 2, EditorColor = "#FF4500",
                 SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/Hazard/hazard_bonfire_flat.png",
-                // Deliberately catches only the hot center, not the full 2 m art width.
-                EffectArea = ShapeDef.Circle(MapGrid.PixelsPerCell, MapGrid.PixelsPerCell * 0.65f,
-                    MapGrid.PixelsPerCell * 0.35f),
+                // Deliberately catches only the hot center, not the full 4 m art width.
+                EffectArea = ShapeDef.Circle(MapGrid.ModulePx, MapGrid.ModulePx * 0.65f,
+                    MapGrid.ModulePx * 0.35f),
                 Props = new Dictionary<string, string> { [TileProps.Scene] = "res://Scenes/FireHazard.tscn" },
             },
             new()
             {
                 Id = "hazard.freezepit", DisplayName = "Freeze Pit", Category = TileCategory.Hazard,
+                FootprintW = 2, FootprintH = 2,
                 EditorColor = "#66CCFF",
-                EffectArea = ShapeDef.Rect(0f, 0f, MapGrid.PixelsPerCell, MapGrid.PixelsPerCell),
+                EffectArea = ShapeDef.Rect(0f, 0f, MapGrid.ModulePx, MapGrid.ModulePx),
                 Props = new Dictionary<string, string> { [TileProps.Scene] = "res://Scenes/FreezeHazard.tscn" },
             },
             new()
             {
                 Id = "hazard.tsunami_trigger", DisplayName = "Tsunami Trigger", Category = TileCategory.Hazard,
+                FootprintW = 2, FootprintH = 2,
                 TileSet = TileSets.VanillaKingdom,
                 EditorColor = "#287DB5",
-                EffectArea = ShapeDef.Rect(0f, 0f, MapGrid.PixelsPerCell, MapGrid.PixelsPerCell),
+                EffectArea = ShapeDef.Rect(0f, 0f, MapGrid.ModulePx, MapGrid.ModulePx),
                 Props = new Dictionary<string, string>
                 {
                     [TileProps.Scene] = "res://Scenes/TsunamiTrigger.tscn",
@@ -146,40 +156,46 @@ public static class TileRegistry
             new()
             {
                 Id = "spawn.enemy", DisplayName = "Enemy Spawn", Category = TileCategory.EnemySpawn,
+                FootprintW = 2, FootprintH = 2,
                 EditorColor = "#B22222",
                 Props = new Dictionary<string, string> { ["foeTable"] = "default" },
             },
             new()
             {
                 Id = "spawn.respawn", DisplayName = "Respawn Point", Category = TileCategory.Respawn,
+                FootprintW = 2, FootprintH = 2,
                 EditorColor = "#FFD700",
             },
             new()
             {
                 Id = "goal.level", DisplayName = "Level Goal", Category = TileCategory.LevelGoal,
+                FootprintW = 2, FootprintH = 2,
                 EditorColor = "#9932CC",
             },
             new()
             {
                 Id = "spawn.character", DisplayName = "Character Spawn", Category = TileCategory.Character,
+                FootprintW = 2, FootprintH = 2,
                 EditorColor = "#1E90FF",
             },
 
             new()
             {
                 Id = "deco.flower", DisplayName = "Flower", Category = TileCategory.Decoration,
+                FootprintW = 2, FootprintH = 2,
                 AllowedRoles = LayerRoleMask.Any, EditorColor = "#FF69B4",
             },
             new()
             {
                 Id = "deco.rock", DisplayName = "Rock", Category = TileCategory.Decoration,
+                FootprintW = 2, FootprintH = 2,
                 AllowedRoles = LayerRoleMask.Any, EditorColor = "#708090",
             },
             new()
             {
                 Id = "deco.caution_sign", DisplayName = "Caution Sign", Category = TileCategory.Decoration,
                 TileSet = TileSets.VanillaKingdom,
-                FootprintW = 1, FootprintH = 2, AllowedRoles = LayerRoleMask.Any,
+                FootprintW = 2, FootprintH = 4, AllowedRoles = LayerRoleMask.Any,
                 EditorColor = "#E66B42",
                 SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/Decoration/deco_caution_monkey.png",
             },
@@ -187,7 +203,7 @@ public static class TileRegistry
             {
                 Id = "deco.sand_castle", DisplayName = "Sand Castle", Category = TileCategory.Decoration,
                 TileSet = TileSets.VanillaKingdom,
-                FootprintW = 2, FootprintH = 2, AllowedRoles = LayerRoleMask.Any,
+                FootprintW = 4, FootprintH = 4, AllowedRoles = LayerRoleMask.Any,
                 EditorColor = "#DDBB68",
                 SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/Decoration/deco_sand_castle.png",
             },
@@ -195,20 +211,20 @@ public static class TileRegistry
             {
                 Id = "deco.sun", DisplayName = "Sun", Category = TileCategory.Decoration,
                 TileSet = TileSets.VanillaKingdom,
-                FootprintW = 2, FootprintH = 2, AllowedRoles = LayerRoleMask.Any,
+                FootprintW = 4, FootprintH = 4, AllowedRoles = LayerRoleMask.Any,
                 EditorColor = "#FFD24A",
                 SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/Decoration/deco_sun_chibi.png",
             },
             // The beach's far sky and sea (VK-B, v0.12.16): one looping strip, sixteen cells
             // wide. The sun and the clouds are pinned in front of it as tiles of their own.
-            RealmTiles.Deco(TileSets.VanillaKingdom, "VanillaKingdom", "deco.vk_sky", "Vanilla Sky (far)", 16, 14,
+            RealmTiles.Deco(TileSets.VanillaKingdom, "VanillaKingdom", "deco.vk_sky", "Vanilla Sky (far)", 32, 28,
                 "#F4A89F", "deco_vk_sky"),
             // A tall foreground occluder for the closeview "hide-behind" band (GDD §1 rework):
             // a Roman-style column. No art yet — renders as its editorColor quad until one lands.
             new()
             {
                 Id = "deco.column", DisplayName = "Roman Column", Category = TileCategory.Decoration,
-                FootprintW = 1, FootprintH = 3, AllowedRoles = LayerRoleMask.Any,
+                FootprintW = 2, FootprintH = 6, AllowedRoles = LayerRoleMask.Any,
                 EditorColor = "#CFC7B0",
             },
 
@@ -229,8 +245,8 @@ public static class TileRegistry
                     },
                     CountMin = 2,
                     CountMax = 4,
-                    ReserveW = 3,
-                    ReserveH = 4,
+                    ReserveW = 6,
+                    ReserveH = 8,
                     Tags = Array.Empty<string>(),
                 },
             },
@@ -306,6 +322,9 @@ public static class TileRegistry
                     problems.Add($"{def.Id}: a strip-atlas tile needs Props[\"{TileProps.ArtSource}\"]");
                 if (!def.Props.ContainsKey(TileProps.AutotileVariants))
                     problems.Add($"{def.Id}: a strip-atlas tile needs Props[\"{TileProps.AutotileVariants}\"]");
+                if (def.Props.TryGetValue(TileProps.AutotileSpan, out string span) &&
+                    (!int.TryParse(span, out int cells) || cells < 1 || cells > 8))
+                    problems.Add($"{def.Id}: Props[\"{TileProps.AutotileSpan}\"] must be a whole number of cells, 1 to 8 (got '{span}')");
             }
 
             // A slope block (RealmTiles.Slope) is ground with a shaped top. It must say which

@@ -86,6 +86,10 @@ public static class MapJson
         if (doc.Version > MapDocument.CurrentVersion)
             warnings.Add($"map file '{absPath}' has unknown version {doc.Version}; best-effort parse as v{MapDocument.CurrentVersion}");
 
+        // A file from before the 1 m grid: every 2 m cell becomes 2 x 2 cells, in memory. It
+        // is done before validation, which must see today's footprints and grid bounds.
+        MapGridUpgrade.ToMetreGrid(doc);
+
         Validate(doc, warnings);
         return doc;
     }
@@ -150,7 +154,7 @@ public static class MapJson
         if (!hasBattlefield)
         {
             doc.Layers.Add(MapLayerData.CreateBattlefield());
-            warnings.Add("map had no battlefield layer; injected a default 64x36 battlefield");
+            warnings.Add($"map had no battlefield layer; injected a default {MapLayerData.DefaultGridWidth}x{MapLayerData.DefaultGridHeight} battlefield");
         }
 
         foreach (var layer in doc.Layers)
@@ -158,8 +162,8 @@ public static class MapJson
             if (layer == null) continue;
 
             layer.Tiles ??= new List<PlacedTile>();
-            layer.GridW = Math.Clamp(layer.GridW, 1, 512);
-            layer.GridH = Math.Clamp(layer.GridH, 1, 256);
+            layer.GridW = Math.Clamp(layer.GridW, 1, MapLayerData.MaxGridWidth);
+            layer.GridH = Math.Clamp(layer.GridH, 1, MapLayerData.MaxGridHeight);
 
             var kept = new List<PlacedTile>(layer.Tiles.Count);
             foreach (var tile in layer.Tiles)
@@ -347,6 +351,20 @@ public static class MapJson
         {
             try { if (File.Exists(tmpPath)) File.Delete(tmpPath); } catch { /* best-effort cleanup */ }
         }
+    }
+
+    /// <summary>Every property in which two documents differ, as "mismatch: …" lines; empty
+    /// when they are the same map.</summary>
+    public static List<string> Differences(MapDocument a, MapDocument b)
+    {
+        var differences = new List<string>();
+        if (a == null || b == null)
+        {
+            if (a != b) differences.Add("mismatch: one document is missing");
+            return differences;
+        }
+        CompareDoc(a, b, differences);
+        return differences;
     }
 
     private static void CompareDoc(MapDocument a, MapDocument b, List<string> failures)

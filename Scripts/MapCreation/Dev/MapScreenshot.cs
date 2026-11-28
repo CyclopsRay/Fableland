@@ -78,6 +78,7 @@ public partial class MapScreenshot : Node2D
 
         var camera = new Camera2D
         {
+            Zoom = Units.ViewZoomVector,
             LimitLeft = 0, LimitTop = 0,
             LimitRight = Mathf.CeilToInt(size.X), LimitBottom = Mathf.CeilToInt(size.Y),
         };
