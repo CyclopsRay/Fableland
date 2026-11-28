@@ -817,8 +817,13 @@ Recorded here rather than silently chosen (`00-OVERVIEW.md` §5):
    sprites may enter a kit; one world goes first as the reference — the Vanilla Kingdom
    (v0.12.16, phase 1; `RealmRepaintPipeline.md`); and characters, foes included, keep one
    house style in every world. The pilot kept collision on the 2 m grid and art at twice
-   32 px/m; both are the owner's to confirm with the slice (`PICKS.md`, "What the picks did
-   not decide").
+   32 px/m; the owner then set the house rule for all nine worlds (2026-11-28): **64 px per
+   metre, and a 1 m grid for everything, decoration too** — built the next day
+   (`Docs/MapCreation.gdd` §2.1). The kits in this document were drawn on the 2 m cell and
+   stay as they are, shown 1:1: "a cell" in the sections below is that 2 m module unless a
+   section says otherwise, and a kit drawn for the 1 m grid counts 1 m cells. Still the
+   owner's to decide: the light edge on every walkable top, and nothing hanging into the
+   fighting band (`PICKS.md`, "What the picks did not decide").
 
 ## Decisions log
 
