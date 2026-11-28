@@ -1,0 +1,99 @@
+{
+  "fighter": "Pomegraknight",
+  "bands": {
+    "full": "Mugshot_full.png",
+    "high": "Mugshot_high.png",
+    "mid": "Mugshot_mid.png",
+    "low": "Mugshot_low.png",
+    "critical": "Mugshot_critical.png",
+    "dead": "Mugshot_dead.png"
+  },
+  "size": 256,
+  "identity": "high",
+  "source": "unity:Assets/Sprites/Protagonists/Pomegraknight/UI/Mugshot.png",
+  "layout": [
+    [
+      "high",
+      "mid"
+    ],
+    [
+      "low",
+      "critical"
+    ],
+    [
+      "dead",
+      "full"
+    ]
+  ],
+  "model": "none — drawn before this pipeline",
+  "prompt": "",
+  "pipeline": "Tools/protagonist_art/build_mugshots.py (key, pieces, align on the reference head, one frame)",
+  "measured": {
+    "full": {
+      "scale": 1.07,
+      "overlap": 0.919,
+      "sheet_px_per_px": 1.906,
+      "paint": [
+        6,
+        18,
+        249,
+        241
+      ]
+    },
+    "high": {
+      "scale": 1.0,
+      "overlap": 1.0,
+      "sheet_px_per_px": 2.04,
+      "paint": [
+        8,
+        14,
+        240,
+        241
+      ]
+    },
+    "mid": {
+      "scale": 1.0,
+      "overlap": 0.955,
+      "sheet_px_per_px": 2.04,
+      "paint": [
+        12,
+        15,
+        245,
+        240
+      ]
+    },
+    "low": {
+      "scale": 1.01,
+      "overlap": 0.964,
+      "sheet_px_per_px": 2.019,
+      "paint": [
+        6,
+        15,
+        244,
+        241
+      ]
+    },
+    "critical": {
+      "scale": 1.02,
+      "overlap": 0.941,
+      "sheet_px_per_px": 2.0,
+      "paint": [
+        11,
+        16,
+        249,
+        241
+      ]
+    },
+    "dead": {
+      "scale": 1.06,
+      "overlap": 0.94,
+      "sheet_px_per_px": 1.924,
+      "paint": [
+        10,
+        18,
+        244,
+        241
+      ]
+    }
+  }
+}
