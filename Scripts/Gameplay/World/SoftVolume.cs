@@ -471,27 +471,27 @@ public sealed class SoftVolumeSet
         static bool Near(float a, float b, float tolerance = 0.01f) => Mathf.Abs(a - b) <= tolerance;
 
         // A typical fighter (CharacterController's defaults), and a slow walker.
-        const float runSpeed = 320f, slowSpeed = 90f;
+        const float runSpeed = 10f * Units.PixelsPerMeter, slowSpeed = 2.8125f * Units.PixelsPerMeter;
 
         var cloud = new SoftVolume { StagnationIndex = 0.3f };
-        var sea = new SoftVolume { StagnationIndex = 0.55f, GravityScale = 0.35f, Drag = 5f, SinkSpeed = 96f };
+        var sea = new SoftVolume { StagnationIndex = 0.55f, GravityScale = 0.35f, Drag = 5f, SinkSpeed = Units.Px(3f) };
         // the same sea without buoyancy: all of gravity left
-        var heavySea = new SoftVolume { StagnationIndex = 0.55f, GravityScale = 1f, Drag = 5f, SinkSpeed = 96f };
+        var heavySea = new SoftVolume { StagnationIndex = 0.55f, GravityScale = 1f, Drag = 5f, SinkSpeed = Units.Px(3f) };
         var kelp = new SoftVolume { StagnationIndex = 0.3f };
         var star = new SoftVolume { StagnationIndex = 0.1f, Swimmable = false };
         var current = new SoftVolume
         {
             IsMedium = false, StagnationIndex = 1f, GravityIndex = 0f, ExternalDampingMult = 1f,
-            Flow = new Vector2(128f, 0f),
+            Flow = new Vector2(Units.Px(4f), 0f),
         };
         // the next tile of the same stream, and a different stream crossing it
-        var currentOn = new SoftVolume { IsMedium = false, StagnationIndex = 1f, GravityIndex = 0f, Flow = new Vector2(128f, 0f) };
-        var bubbles = new SoftVolume { IsMedium = false, StagnationIndex = 1f, GravityIndex = 0f, Flow = new Vector2(0f, -224f) };
+        var currentOn = new SoftVolume { IsMedium = false, StagnationIndex = 1f, GravityIndex = 0f, Flow = new Vector2(Units.Px(4f), 0f) };
+        var bubbles = new SoftVolume { IsMedium = false, StagnationIndex = 1f, GravityIndex = 0f, Flow = new Vector2(0f, -Units.Px(7f)) };
 
         try
         {
             var set = new SoftVolumeSet();
-            Vector2 moving = new(400f, 300f);
+            Vector2 moving = new(Units.Px(12.5f), Units.Px(9.375f));
             Check(!set.InMedium && !set.Swims && Near(set.GravityScale, 1f) && set.Flow == Vector2.Zero && Near(set.ExternalDampingMult, 1f),
                 "an empty set must be inert: no medium, full gravity, no carry, ordinary damping");
             Check(set.Resist(moving, runSpeed, TestDt) == moving && set.Swim(moving, runSpeed, TestDt) == moving,
@@ -501,11 +501,11 @@ public sealed class SoftVolumeSet
             set.Enter(cloud);
             Vector2 legacy = set.Resist(moving, runSpeed, TestDt);
             float legacyStep = Units.Gravity * 0.7f * TestDt;
-            Check(Near(legacy.X, 400f - legacyStep) && Near(legacy.Y, 300f - legacyStep),
+            Check(Near(legacy.X, Units.Px(12.5f) - legacyStep) && Near(legacy.Y, Units.Px(9.375f) - legacyStep),
                 "a plain medium must resist a passive body exactly as it did before water existed (g·(1−s) toward s·speed, plus the drift)");
             Check(set.Resist(moving, runSpeed, TestDt) == cloud.ApplyVelocityResistance(moving, runSpeed, TestDt),
                 "a body in one volume must be resisted exactly as that volume resists");
-            Check(Near(set.Resist(new Vector2(0f, 40f), runSpeed, TestDt).Y, 40f + legacyStep),
+            Check(Near(set.Resist(new Vector2(0f, Units.Px(1.25f)), runSpeed, TestDt).Y, Units.Px(1.25f) + legacyStep),
                 "inside its cap a plain medium still adds the GravityIndex drift to a passive body");
             Check(set.Swims && Near(set.Swim(moving, runSpeed, TestDt).X, legacy.X),
                 "a map volume is swum in, and a swimmer's horizontal resistance is the passive rule to the digit");
@@ -525,50 +525,50 @@ public sealed class SoftVolumeSet
             set.Enter(current);
             set.Enter(current);
             Check(set.InMedium && set.Swims && Near(set.StagnationIndex, 0.55f) && Near(set.Drag, 5f) &&
-                  Near(set.GravityScale, 0.35f) && Near(set.SinkSpeed, 96f),
+                  Near(set.GravityScale, 0.35f) && Near(set.SinkSpeed, Units.Px(3f)),
                 "a current must not change the medium it runs through");
-            Check(set.Flow == new Vector2(128f, 0f), "entering the same current twice must not carry twice");
+            Check(set.Flow == new Vector2(Units.Px(4f), 0f), "entering the same current twice must not carry twice");
             set.Enter(currentOn);
-            Check(set.Flow == new Vector2(128f, 0f),
+            Check(set.Flow == new Vector2(Units.Px(4f), 0f),
                 "a body across the joint of two tiles of one stream is in one stream: an identical carry must count once");
             set.Enter(bubbles);
-            Check(set.Flow == new Vector2(128f, -224f), "two different streams that cross must both carry");
+            Check(set.Flow == new Vector2(Units.Px(4f), -Units.Px(7f)), "two different streams that cross must both carry");
             set.Exit(current);
-            Check(set.Flow == new Vector2(128f, -224f), "leaving one tile of a stream for the next must not drop its carry");
+            Check(set.Flow == new Vector2(Units.Px(4f), -Units.Px(7f)), "leaving one tile of a stream for the next must not drop its carry");
             set.Exit(bubbles);
             set.Exit(currentOn);
             set.Enter(current);
 
             // Kelp in the sea: the strictest of each wins.
             set.Enter(kelp);
-            Check(Near(set.StagnationIndex, 0.3f) && Near(set.Drag, 5f) && Near(set.GravityScale, 0.35f) && Near(set.SinkSpeed, 96f),
+            Check(Near(set.StagnationIndex, 0.3f) && Near(set.Drag, 5f) && Near(set.GravityScale, 0.35f) && Near(set.SinkSpeed, Units.Px(3f)),
                 "overlapping media must combine strictest-first: lowest cap, highest drag, most buoyancy, slowest sink");
             set.Exit(kelp);
-            Check(set.InMedium && Near(set.StagnationIndex, 0.55f) && Near(set.SinkSpeed, 96f),
+            Check(set.InMedium && Near(set.StagnationIndex, 0.55f) && Near(set.SinkSpeed, Units.Px(3f)),
                 "leaving an inner volume must not forget the outer one the body is still in");
 
             set.Exit(sea);
-            Check(!set.InMedium && !set.Swims && Near(set.GravityScale, 1f) && set.Flow == new Vector2(128f, 0f),
+            Check(!set.InMedium && !set.Swims && Near(set.GravityScale, 1f) && set.Flow == new Vector2(Units.Px(4f), 0f),
                 "a current alone carries, and is not a medium: full gravity, nothing to swim in");
             Check(set.Resist(moving, runSpeed, TestDt) == moving && set.Swim(moving, runSpeed, TestDt) == moving,
                 "a current alone must not resist");
 
             // Water, the passive rule: every body is held to the sink.
             set.Enter(sea);
-            Check(Near(SettlePassive(set, runSpeed).Y, 96f, 0.5f) && Near(SettlePassive(set, slowSpeed).Y, 96f, 0.5f),
+            Check(Near(SettlePassive(set, runSpeed).Y, Units.Px(3f), Units.Px(0.015625f)) && Near(SettlePassive(set, slowSpeed).Y, Units.Px(3f), Units.Px(0.015625f)),
                 "water must hold every passive body's sink at SinkSpeed, whatever its own top speed");
 
             // Water, swimming: the body's own 0.55 × speed on either axis, plus the drop.
             float cap = 0.55f * runSpeed;
-            Check(Near(set.Drop(runSpeed), 96f) && Near(set.Drop(slowSpeed), 96f), "water's drop is its SinkSpeed, the same for a fast body and a slow one");
-            Check(Near(Swum(set, runSpeed, 0f, 0f).Y, 96f, 0.5f), "a swimmer left alone in water must sink at the drop");
-            Check(Near(Swum(set, runSpeed, 0f, -1f).Y, -cap + 96f, 0.5f), "swimming up in water must settle on swimming speed − drop");
-            Check(Near(Swum(set, runSpeed, 0f, 1f).Y, cap + 96f, 0.5f), "swimming down in water must settle on swimming speed + drop");
+            Check(Near(set.Drop(runSpeed), Units.Px(3f)) && Near(set.Drop(slowSpeed), Units.Px(3f)), "water's drop is its SinkSpeed, the same for a fast body and a slow one");
+            Check(Near(Swum(set, runSpeed, 0f, 0f).Y, Units.Px(3f), Units.Px(0.015625f)), "a swimmer left alone in water must sink at the drop");
+            Check(Near(Swum(set, runSpeed, 0f, -1f).Y, -cap + Units.Px(3f), Units.Px(0.015625f)), "swimming up in water must settle on swimming speed − drop");
+            Check(Near(Swum(set, runSpeed, 0f, 1f).Y, cap + Units.Px(3f), Units.Px(0.015625f)), "swimming down in water must settle on swimming speed + drop");
             Vector2 across = Swum(set, runSpeed, 1f, 0f);
-            Check(Near(across.X, cap, 0.5f) && Near(across.Y, 96f, 0.5f),
+            Check(Near(across.X, cap, Units.Px(0.015625f)) && Near(across.Y, Units.Px(3f), Units.Px(0.015625f)),
                 "swimming sideways must settle on the speed cap while the drop carries the body down");
             Vector2 upAndAcross = Swum(set, runSpeed, 1f, -1f);
-            Check(Near(upAndAcross.X, cap, 0.5f) && Near(upAndAcross.Y, -cap + 96f, 0.5f),
+            Check(Near(upAndAcross.X, cap, Units.Px(0.015625f)) && Near(upAndAcross.Y, -cap + Units.Px(3f), Units.Px(0.015625f)),
                 "the two axes must not share one speed: up-and-across is the full speed on each");
             float push = set.PredictJumpRise(runSpeed, Units.JumpSpeed, Units.Gravity, TestAirFriction);
             float airJump = Units.JumpSpeed * Units.JumpSpeed / (2f * Units.Gravity);
@@ -581,20 +581,20 @@ public sealed class SoftVolumeSet
             Check(push > 1.15f * heavyPush,
                 $"buoyancy must lengthen a jump in water: the share of gravity a medium leaves is what takes a swimmer's rise away (rose {push:0} px, {heavyPush:0} px with all of gravity)");
             set.Exit(heavySea);
-            Check(Near(new SoftVolumeSet().PredictJumpRise(runSpeed, Units.JumpSpeed, Units.Gravity, TestAirFriction), 264.5f, 1f),
+            Check(Near(new SoftVolumeSet().PredictJumpRise(runSpeed, Units.JumpSpeed, Units.Gravity, TestAirFriction), Units.Px(8.265625f), Units.Px(0.03125f)),
                 "outside any medium a predicted jump must be the plain ballistic one");
 
             // Foliage / cloud, swimming (Drag 1): a slow drop, and Up steers as Right does.
             set.Enter(cloud);
             float drift = 0.1f * runSpeed;
             Check(Near(set.Drop(runSpeed), drift), "a plain medium's drop is GravityIndex × the body's top speed");
-            Check(Near(Swum(set, runSpeed, 0f, 0f).Y, drift, 0.5f),
+            Check(Near(Swum(set, runSpeed, 0f, 0f).Y, drift, Units.Px(0.015625f)),
                 "a swimmer left alone in a plain medium must float down at its drop, not fall");
             Vector2 held = Swum(set, runSpeed, 1f, -1f);
             Check(held.X > 0.9f * runSpeed,
                 "at Drag 1 a held direction outruns the cap — foliage slows a coast, not a run (v0.6.18 behaviour)");
-            Check(Near(drift - held.Y, held.X, 0.5f), "Up must steer exactly as Right does: the same speed, carried down by the drop");
-            Check(Near(Swum(set, runSpeed, 0f, 1f).Y - drift, held.X, 0.5f), "Down must steer exactly as Right does");
+            Check(Near(drift - held.Y, held.X, Units.Px(0.015625f)), "Up must steer exactly as Right does: the same speed, carried down by the drop");
+            Check(Near(Swum(set, runSpeed, 0f, 1f).Y - drift, held.X, Units.Px(0.015625f)), "Down must steer exactly as Right does");
             Check(NeverOutpacesTheAir(set, runSpeed), "a jump launched in foliage must never be faster than the same jump in the open, even with Up held");
             set.Exit(cloud);
 
@@ -664,5 +664,5 @@ public sealed class SoftVolumeSet
     }
 
     // CharacterController's default momentum, and one physics tick.
-    private const float TestAirAccel = 1900f, TestAirFriction = 700f, TestDt = 1f / 60f;
+    private const float TestAirAccel = 59.375f * Units.PixelsPerMeter, TestAirFriction = 21.875f * Units.PixelsPerMeter, TestDt = 1f / 60f;
 }

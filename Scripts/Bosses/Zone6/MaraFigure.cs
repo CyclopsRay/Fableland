@@ -17,7 +17,11 @@ namespace Fableland.Bosses;
 /// </summary>
 public partial class MaraFigure : Node2D
 {
-    /// <summary>Feet at +32 px from the body's origin (the class shape's convention); 4 m tall.</summary>
+    /// <summary>The figure is drawn in DESIGN pixels, 32 to the metre — every number in this
+    /// file — and whoever adds it gives it this scale, which makes them the world's.</summary>
+    public static Vector2 WorldScale => Vector2.One * Units.WorldPerViewPixel;
+
+    /// <summary>Feet at +32 design px (1 m) from the body's origin (the class shape's convention); 4 m tall.</summary>
     private const float FeetY = 32f;
     private const float HeightPx = 128f;
 

@@ -70,7 +70,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
     private const string GorgeSource = "mara_gorge";
     private const string ChargeSource = "mara_charge";
     /// <summary>His third eye, from his origin: where the gaze of Doubt starts.</summary>
-    private static readonly Vector2 Brow = new(0f, -77f);
+    private static readonly Vector2 Brow = new(0f, -Units.Px(2.40625f));
 
     private enum TellKind { None, Claw, Noose }
 
@@ -155,7 +155,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         MaxJumps = 0;                       // he leaps only onto and off the throne: his own arc
         MoveSpeed = Units.Px(WalkMps);
         HitRadius = Units.Px(1.4f);
-        _figure = new MaraFigure { Name = "Figure", UseParentMaterial = true };
+        _figure = new MaraFigure { Name = "Figure", UseParentMaterial = true, Scale = MaraFigure.WorldScale };
         Sprite.AddChild(_figure);
     }
 
@@ -902,14 +902,14 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
             if (_tellDoubled)
             {
                 if (_tellLeft > FalseFade) DrawTell(-trueDirection, tellColour);
-                DrawLine(Brow, TellPoint(trueDirection), gaze, 1.2f);
+                DrawLine(Brow, TellPoint(trueDirection), gaze, Units.ViewPx(1.2f));
             }
         }
         if (_trueHand != null && IsInstanceValid(_trueHand) && _hands.Count > 1)
-            DrawLine(Brow, ToLocal(_trueHand.GlobalPosition) - new Vector2(0f, 6f), gaze, 1.2f);
+            DrawLine(Brow, ToLocal(_trueHand.GlobalPosition) - new Vector2(0f, Units.ViewPx(6f)), gaze, Units.ViewPx(1.2f));
         if (_hooks.Count > 1)
             foreach (ChainHook hook in _hooks)
-                if (IsInstanceValid(hook) && hook.Real) DrawLine(Brow, ToLocal(hook.GlobalPosition), gaze, 1.2f);
+                if (IsInstanceValid(hook) && hook.Real) DrawLine(Brow, ToLocal(hook.GlobalPosition), gaze, Units.ViewPx(1.2f));
     }
 
     private void DrawTell(float direction, Color colour)

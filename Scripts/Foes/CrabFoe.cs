@@ -19,18 +19,18 @@ public partial class CrabFoe : BaseFoe
         // FOES §3 base stats (verbatim).
         BaseHP = 70f;
         BaseDamage = 18f;
-        BaseMoveSpeed = 90f;
+        BaseMoveSpeed = Units.Px(2.8125f);
         Gravity = Units.Gravity;
         UseGravity = true;
-        ContactRange = 44f;
+        ContactRange = Units.Px(1.375f);
         ContactCooldown = 0.9f;
-        ContactKnockback = 260f;
+        ContactKnockback = Units.Px(8.125f);
         ContactStun = 0.25f;
         HasContactDamage = true;
-        HitRadius = 26f;
-        ExternalDamping = 1200f;
+        HitRadius = Units.Px(0.8125f);
+        ExternalDamping = Units.Px(37.5f);
         BurnDamagePerSecond = 14f;
-        FootOffset = 22f;          // 44 px tall collision → center is 22 px above feet
+        FootOffset = Units.Px(0.6875f);          // 44 px tall collision → center is 22 px above feet
         SightInterval = 1f;
     }
 
@@ -91,8 +91,8 @@ public partial class CrabFoe : BaseFoe
             {
                 var baby = BabyCrabScene.Instantiate<CrabFoe>();
                 parent.AddChild(baby);                 // ignores the arena cap (direct spawn)
-                float ox = (float)Rng.RandfRange(-24f, 24f);
-                baby.GlobalPosition = GlobalPosition + new Vector2(ox, -8f);
+                float ox = (float)Rng.RandfRange(-Units.Px(0.75f), Units.Px(0.75f));
+                baby.GlobalPosition = GlobalPosition + new Vector2(ox, -Units.Px(0.25f));
                 baby.BabyCrabScene = BabyCrabScene;    // propagate the scene ref
                 baby.SpawnedByDeath = true;            // babies cannot themselves spawn
                 baby.Init(babyLevel);                  // Init after AddChild
@@ -121,7 +121,7 @@ public partial class CrabFoe : BaseFoe
         float feetY = FootOffset;   // local space (origin = crab center)
         var rect = new Rect2(new Vector2(-w * 0.5f, feetY - h), new Vector2(w, h));
         Color c = IsAggro ? new Color(1f, 0.4f, 0.3f, 0.6f) : new Color(0.4f, 0.8f, 1f, 0.4f);
-        DrawRect(rect, c, false, 2f);
+        DrawRect(rect, c, false, Units.ViewPx(2f));
     }
 
     // ── Animation automata ──────────────────────────────────────────────────────────

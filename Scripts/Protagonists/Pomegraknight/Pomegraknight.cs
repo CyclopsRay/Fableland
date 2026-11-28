@@ -37,9 +37,9 @@ public partial class Pomegraknight : CharacterController
     public override string FeedbackId => "pomegraknight";
 
     [ExportGroup("BA — Melee Combo")]
-    [Export] public float SlashRange = 130f;       // ~4m at 32px/m
+    [Export] public float SlashRange = Units.Px(4.0625f);       // ~4m at 32px/m
     [Export] public float SlashHalfAngle = 40f;    // full 80 cone
-    [Export] public float SlashKnockback = 96f;    // ~3 m/s
+    [Export] public float SlashKnockback = Units.Px(3f);    // ~3 m/s
     [Export] public float SwingPenaltyMult = 0.7f; // 30% slower
     [Export] public float SwingPenaltyDur = 0.4f;
 
@@ -59,11 +59,11 @@ public partial class Pomegraknight : CharacterController
 
     [ExportGroup("Pome Seed Eruption (Skill 2)")]
     [Export] public PackedScene PomeSeedScene;
-    [Export] public float ESeedSpeed = 320f;
+    [Export] public float ESeedSpeed = Units.Px(10f);
     [Export] public float ECooldown = 9f;
     [Export] public float EConeMinDeg = 50f;       // world-space, CCW from +X (Y up)
     [Export] public float EConeMaxDeg = 130f;
-    [Export] public float EDrawRange = 200f;
+    [Export] public float EDrawRange = Units.Px(6.25f);
     private readonly int[] _seedsPerWave = { 6, 8, 10 };
 
     // Combo (15/15/30) — passive multiplies by 1.5 while burning.
@@ -308,7 +308,7 @@ public partial class Pomegraknight : CharacterController
         var waveHits = new HashSet<ulong>();       // shared: first hit 30, rest 6
         bool burning = IsBurning;                  // passive → burning seeds
         Vector2 origin = FirePoint != null ? FirePoint.GlobalPosition
-                                           : GlobalPosition + new Vector2(0f, -20f);
+                                           : GlobalPosition + new Vector2(0f, -Units.Px(0.625f));
         Node container = GetParent();
 
         // One cue for the whole fan — never one per seed (T40 §2).
@@ -360,28 +360,28 @@ public partial class Pomegraknight : CharacterController
         bool baHot = _baTelegraph > 0f;
         Color baCol = baHot ? new Color(1f, 0.85f, 0.2f, 0.95f)
                             : new Color(1f, 0.85f, 0.2f, 0.35f);
-        DrawConeLocal(SlashRange, faceAng, Mathf.DegToRad(SlashHalfAngle), baCol, baHot ? 4f : 2f);
+        DrawConeLocal(SlashRange, faceAng, Mathf.DegToRad(SlashHalfAngle), baCol, baHot ? Units.ViewPx(4f) : Units.ViewPx(2f));
 
         // Fire Tornado box (while active).
         if (_tornadoActive > 0f)
         {
             var rect = new Rect2(new Vector2(-TornadoHalfW, -TornadoHalfH),
                                  new Vector2(TornadoHalfW * 2f, TornadoHalfH * 2f));
-            DrawRect(rect, new Color(1f, 0.4f, 0.1f, 0.95f), false, 3f);
+            DrawRect(rect, new Color(1f, 0.4f, 0.1f, 0.95f), false, Units.ViewPx(3f));
         }
 
         // E launch cone (during the eruption).
         if (_eTelegraph > 0f)
         {
-            Vector2 fp = FirePoint != null ? FirePoint.Position : new Vector2(0f, -20f);
+            Vector2 fp = FirePoint != null ? FirePoint.Position : new Vector2(0f, -Units.Px(0.625f));
             float c = -Mathf.Pi / 2f;                 // "up" in Godot's Y-down space
             float h = Mathf.DegToRad((EConeMaxDeg - EConeMinDeg) / 2f);
             var eCol = new Color(0.45f, 1f, 0.4f, 0.85f);
             Vector2 e0 = fp + new Vector2(Mathf.Cos(c - h), Mathf.Sin(c - h)) * EDrawRange;
             Vector2 e1 = fp + new Vector2(Mathf.Cos(c + h), Mathf.Sin(c + h)) * EDrawRange;
-            DrawLine(fp, e0, eCol, 2f);
-            DrawLine(fp, e1, eCol, 2f);
-            DrawArc(fp, EDrawRange, c - h, c + h, 24, eCol, 2f);
+            DrawLine(fp, e0, eCol, Units.ViewPx(2f));
+            DrawLine(fp, e1, eCol, Units.ViewPx(2f));
+            DrawArc(fp, EDrawRange, c - h, c + h, 24, eCol, Units.ViewPx(2f));
         }
     }
 }

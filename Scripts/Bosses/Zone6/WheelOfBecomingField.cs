@@ -442,7 +442,7 @@ public partial class WheelOfBecomingField : Node2D
                 wedge.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r * 0.92f);
             }
             DrawColoredPolygon(wedge.ToArray(), fill);
-            DrawLine(Vector2.Zero, new Vector2(Mathf.Cos(a0), Mathf.Sin(a0)) * r, gold, 2f);
+            DrawLine(Vector2.Zero, new Vector2(Mathf.Cos(a0), Mathf.Sin(a0)) * r, gold, Units.ViewPx(2f));
             // The sigil on the rim: its poison's colour; dark under a closed gold lotus when sealed.
             if (def.IsInterval) continue;
             float mid = (a0 + a1) * 0.5f;
@@ -450,16 +450,16 @@ public partial class WheelOfBecomingField : Node2D
             if (IsSealed(def.Realm))
             {
                 DrawCircle(sigil, r * 0.1f, new Color(0.15f, 0.15f, 0.15f, 0.9f));
-                DrawArc(sigil, r * 0.1f, Mathf.Pi, Mathf.Tau, 8, gold, 3f);
+                DrawArc(sigil, r * 0.1f, Mathf.Pi, Mathf.Tau, 8, gold, Units.ViewPx(3f));
             }
             else
             {
                 DrawCircle(sigil, r * 0.1f, new Color(def.SigilR, def.SigilG, def.SigilB, 0.95f));
                 if (Wheel != null && Wheel.Incoming == def.Realm)
-                    DrawArc(sigil, r * (0.13f + 0.03f * Mathf.Sin(_age * 18f)), 0f, Mathf.Tau, 16, new Color(1f, 0.9f, 0.5f, 0.95f), 3f);
+                    DrawArc(sigil, r * (0.13f + 0.03f * Mathf.Sin(_age * 18f)), 0f, Mathf.Tau, 16, new Color(1f, 0.9f, 0.5f, 0.95f), Units.ViewPx(3f));
             }
         }
-        DrawArc(Vector2.Zero, r, 0f, Mathf.Tau, 48, gold, 4f);
+        DrawArc(Vector2.Zero, r, 0f, Mathf.Tau, 48, gold, Units.ViewPx(4f));
         // The hub: the three animals — rooster, snake, pig.
         DrawCircle(Vector2.Zero, r * 0.2f, new Color(0.06f, 0.06f, 0.08f, 0.85f));
         DrawCircle(new Vector2(-r * 0.08f, -r * 0.05f), r * 0.05f, new Color(0.88f, 0.16f, 0.12f, 0.9f));
@@ -476,7 +476,7 @@ public partial class WheelOfBecomingField : Node2D
             Vector2 palm = new(side * (r * 1.02f + open), -r * 0.1f);
             DrawCircle(palm, r * 0.16f, skin);
             for (int k = -1; k <= 1; k++)
-                DrawLine(palm, palm + new Vector2(-side * r * 0.18f, k * r * 0.12f), fang, 3f);
+                DrawLine(palm, palm + new Vector2(-side * r * 0.18f, k * r * 0.12f), fang, Units.ViewPx(3f));
         }
 
         // Liberation: a white moon in the upper corner, outside the wheel.

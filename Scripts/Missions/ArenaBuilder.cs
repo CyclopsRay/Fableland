@@ -12,12 +12,19 @@ namespace Fableland.Missions;
 /// </summary>
 public static class ArenaBuilder
 {
-    // Play space (Arena.tscn: ground top ≈ y560, walls at x≈0 / x≈2000).
-    public const float PlayLeft = 260f;
-    public const float PlayRight = 1740f;
-    public const float GroundTopY = 560f;
+    // The arena is PLANNED in design pixels, 32 to the metre — the numbers Arena.tscn was
+    // first laid out in (ground top ≈ y560, walls at x≈0 / x≈2000) — so the fight's random
+    // draws, which are whole numbers of those pixels, deal the arena they always dealt.
+    // Everything handed out of this class is in world pixels: the plan times `World`.
+    private const float World = Units.WorldPerViewPixel;
+    private const float PlanLeft = 260f, PlanRight = 1740f, PlanGroundTopY = 560f;
 
-    // Platform tiers (px). All within one 8 m (256 px) jump of the tier below and ≥2 m apart.
+    // Play space, in world pixels.
+    public const float PlayLeft = PlanLeft * World;
+    public const float PlayRight = PlanRight * World;
+    public const float GroundTopY = PlanGroundTopY * World;
+
+    // Platform tiers (plan px). All within one 8 m (256 px) jump of the tier below and ≥2 m apart.
     private static readonly float[] Tiers = { 480f, 400f, 320f };
 
     /// <summary>Build platforms + hazards into the given parents. Returns candidate surface
@@ -35,7 +42,7 @@ public static class ArenaBuilder
             attempts++;
             float w = rng.Range(180, 300);
             float y = Tiers[rng.Range(0, Tiers.Length - 1)];
-            float x = rng.Range((int)(PlayLeft + w * 0.5f), (int)(PlayRight - w * 0.5f));
+            float x = rng.Range((int)(PlanLeft + w * 0.5f), (int)(PlanRight - w * 0.5f));
             var rect = new Rect2(x - w * 0.5f, y - 40f, w, 80f);   // pad for overlap test
 
             bool overlaps = false;
@@ -43,8 +50,8 @@ public static class ArenaBuilder
             if (overlaps) continue;
 
             placed.Add(rect);
-            AddPlatform(world, platformTex, new Vector2(x, y), w);
-            surfacePoints.Add(new Vector2(x, y - 20f));            // a bit above the surface
+            AddPlatform(world, platformTex, new Vector2(x, y) * World, w * World);
+            surfacePoints.Add(new Vector2(x, y - 20f) * World);    // a bit above the surface
         }
 
         int hazardCount = rng.Range(0, 2);
@@ -52,10 +59,10 @@ public static class ArenaBuilder
         {
             PackedScene scene = rng.NextDouble() < 0.5 ? fireHazard : freezeHazard;
             if (scene == null) continue;
-            float x = rng.Range((int)PlayLeft + 80, (int)PlayRight - 80);
+            float x = rng.Range((int)PlanLeft + 80, (int)PlanRight - 80);
             var haz = scene.Instantiate<Node2D>();
             hazards.AddChild(haz);
-            haz.GlobalPosition = new Vector2(x, GroundTopY - 20f);
+            haz.GlobalPosition = new Vector2(x, PlanGroundTopY - 20f) * World;
         }
 
         return surfacePoints;
@@ -71,7 +78,7 @@ public static class ArenaBuilder
 
         var shape = new CollisionShape2D
         {
-            Shape = new RectangleShape2D { Size = new Vector2(width, 24f) },
+            Shape = new RectangleShape2D { Size = new Vector2(width, Units.Px(0.75f)) },
             OneWayCollision = true,
         };
         body.AddChild(shape);
@@ -81,7 +88,7 @@ public static class ArenaBuilder
             var sprite = new Sprite2D
             {
                 Texture = tex,
-                Scale = new Vector2(width / 128f, 0.75f),   // tex is 128×32 (see Arena.tscn)
+                Scale = new Vector2(width / 128f, Units.Px(0.75f) / 32f),   // tex is 128×32 (see Arena.tscn)
             };
             body.AddChild(sprite);
         }

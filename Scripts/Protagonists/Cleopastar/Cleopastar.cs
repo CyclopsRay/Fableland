@@ -168,7 +168,7 @@ public partial class Cleopastar : CharacterController
         Vector2 aim = Controls.AimPoint(this) - GlobalPosition;
         if (aim.LengthSquared() < 0.0001f) aim = new Vector2(Facing, 0f);
         else aim = aim.Normalized();
-        DrawLine(Vector2.Zero, aim * StarMaxDistance, new Color(0.25f, 0.95f, 0.95f, 0.28f), 2f);
-        DrawCircle(aim * StarMinDistance, 4f, new Color(0.25f, 0.95f, 0.95f, 0.7f));
+        DrawLine(Vector2.Zero, aim * StarMaxDistance, new Color(0.25f, 0.95f, 0.95f, 0.28f), Units.ViewPx(2f));
+        DrawCircle(aim * StarMinDistance, Units.ViewPx(4f), new Color(0.25f, 0.95f, 0.95f, 0.7f));
     }
 }

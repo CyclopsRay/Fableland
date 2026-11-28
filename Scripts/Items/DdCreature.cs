@@ -150,9 +150,9 @@ public partial class DdCreature : CharacterBody2D
             shell[i] = new Vector2(Mathf.Cos(a) * w, Mathf.Sin(a) * h * 1.6f + h);
         }
         DrawColoredPolygon(shell, new Color(0.16f, 0.12f, 0.22f));
-        DrawLine(new Vector2(-w, h), new Vector2(w, h), new Color(0.45f, 0.35f, 0.55f), 2f);
+        DrawLine(new Vector2(-w, h), new Vector2(w, h), new Color(0.45f, 0.35f, 0.55f), Units.ViewPx(2f));
         float eyeX = Direction * w * 0.55f;
         DrawCircle(new Vector2(eyeX, h * 0.1f), 2.5f, Colors.White);
-        DrawCircle(new Vector2(eyeX + Direction * 5f, h * 0.1f), 2.5f, Colors.White);
+        DrawCircle(new Vector2(eyeX + Direction * Units.ViewPx(5f), h * 0.1f), Units.ViewPx(2.5f), Colors.White);
     }
 }

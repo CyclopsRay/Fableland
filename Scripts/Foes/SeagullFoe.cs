@@ -13,7 +13,7 @@ public partial class SeagullFoe : BaseFoe
 
     // Mirrors CharacterController.GroundAccel's export default (3200). Used only as a
     // fallback when no player instance is available to query the live value from.
-    private const float PlayerGroundAccelDefault = 3200f;
+    private const float PlayerGroundAccelDefault = 100f * Units.PixelsPerMeter;
 
     // Skill numbers (FOES §4). Poop is available from level 1 (the seagull's basic
     // attack); Dash unlocks at level 6 per the standard skill gate.
@@ -54,11 +54,11 @@ public partial class SeagullFoe : BaseFoe
         // Base flight top-speed — the GDD leaves the seagull's max speed open (SPD is
         // "accel-based"); 160 px/s (5 m/s) reads as a brisk-but-catchable cruise. Scaled
         // by SpdMult like any foe. (Design decision — see final report.)
-        BaseMoveSpeed = 160f;
+        BaseMoveSpeed = Units.Px(5f);
         UseGravity = false;
         HasContactDamage = true;
-        HitRadius = 20f;
-        ExternalDamping = 600f;
+        HitRadius = Units.Px(0.625f);
+        ExternalDamping = Units.Px(18.75f);
         SightInterval = 2f;
     }
 
@@ -128,10 +128,10 @@ public partial class SeagullFoe : BaseFoe
             _dashTimer -= dt;
             IntentVel = _dashDir * DashSpeed;   // dash toward the player
             if (!_dashHit && player != null &&
-                (player.GlobalPosition - GlobalPosition).Length() < HitRadius + 28f)
+                (player.GlobalPosition - GlobalPosition).Length() < HitRadius + Units.Px(0.875f))
             {
                 _dashHit = true;   // pierces: one hit per dash, does not stop
-                Vector2 kb = _dashDir * 200f;   // knockback in dash direction
+                Vector2 kb = _dashDir * Units.Px(6.25f);   // knockback in dash direction
                 Strike(player, new HitInfo(EffectiveDamage(DashBaseDamage), kb, 0.2f).From(this, "s2.dash"));
             }
             if (_dashTimer <= 0f) _dash = DashPhase.None;
@@ -170,7 +170,7 @@ public partial class SeagullFoe : BaseFoe
         if (PoopScene == null) return;
         var poop = PoopScene.Instantiate<PoopProjectile>();
         GetParent().AddChild(poop);
-        poop.GlobalPosition = GlobalPosition + new Vector2(0f, 12f);
+        poop.GlobalPosition = GlobalPosition + new Vector2(0f, Units.Px(0.375f));
         poop.Init(EffectiveDamage(PoopBaseDamage));   // Init after AddChild
         poop.GravityScale = GravityScale;             // it falls as the seagull would
     }
@@ -198,9 +198,9 @@ public partial class SeagullFoe : BaseFoe
         Color c = IsAggro ? new Color(1f, 0.4f, 0.3f, 0.7f) : new Color(0.9f, 0.9f, 0.5f, 0.5f);
         Vector2 p0 = new Vector2(Mathf.Cos(center - half), Mathf.Sin(center - half)) * range;
         Vector2 p1 = new Vector2(Mathf.Cos(center + half), Mathf.Sin(center + half)) * range;
-        DrawLine(Vector2.Zero, p0, c, 2f);
-        DrawLine(Vector2.Zero, p1, c, 2f);
-        DrawArc(Vector2.Zero, range, center - half, center + half, 24, c, 2f);
+        DrawLine(Vector2.Zero, p0, c, Units.ViewPx(2f));
+        DrawLine(Vector2.Zero, p1, c, Units.ViewPx(2f));
+        DrawArc(Vector2.Zero, range, center - half, center + half, 24, c, Units.ViewPx(2f));
     }
 
     // NOTE(animation): empty AnimationPlayer sits in SeagullFoe.tscn; drive Fly/Dash/Poop

@@ -488,8 +488,8 @@ public partial class CleoStar : Area2D
         Color edge = _blackhole ? new Color(0.45f, 0.1f, 0.8f, 0.9f) : new Color(0.95f, 0.8f, 0.2f, 0.9f);
         Color fill = _blackhole ? new Color(0.16f, 0.03f, 0.32f, 0.75f) : new Color(0.15f, 0.85f, 0.8f, 0.7f);
         DrawCircle(Vector2.Zero, radius, fill);
-        DrawArc(Vector2.Zero, radius, 0f, Mathf.Tau, 32, edge, 3f);
+        DrawArc(Vector2.Zero, radius, 0f, Mathf.Tau, 32, edge, Units.ViewPx(3f));
         if (_blackhole)
-            DrawArc(Vector2.Zero, PullRadius, 0f, Mathf.Tau, 32, new Color(0.45f, 0.1f, 0.8f, 0.12f), 1f);
+            DrawArc(Vector2.Zero, PullRadius, 0f, Mathf.Tau, 32, new Color(0.45f, 0.1f, 0.8f, 0.12f), Units.ViewPx(1f));
     }
 }
