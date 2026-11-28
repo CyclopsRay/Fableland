@@ -52,13 +52,22 @@ def job_of(spec: dict, name: str) -> dict:
     out = {**base, **own}
     for table in ("params", "reference", "post", "clip"):
         out[table] = {**base.get(table, {}), **own.get(table, {})}
+    if own.get("own_params"):                 # another endpoint: its parameters are not V2's
+        out["params"] = dict(own["params"])
     # A prompt is written once per character and once per action: "{who} ...the action... {close}".
     out["params"]["prompt"] = out["params"]["prompt"].format(**spec.get("prompt_parts", {}))
     return out
 
 
 def raw_dir(spec: dict, name: str) -> Path:
-    return REPO / spec["raw_dir"].format(job=name, Job=name.capitalize())
+    """Where a job's raw sheets, references and frames live. A test job names its own folder."""
+    template = spec["jobs"][name].get("raw_dir", spec["raw_dir"])
+    return REPO / template.format(job=name, Job=name.capitalize())
+
+
+def clip_path(spec: dict, name: str) -> Path:
+    template = spec["jobs"][name].get("clip_path", spec["clip_path"])
+    return REPO / template.format(job=name, Job=name.capitalize())
 
 
 # ── going in ───────────────────────────────────────────────────────────────────────────
@@ -70,10 +79,22 @@ def _alpha_box(rgba: np.ndarray, threshold: int) -> tuple[int, int, int, int]:
 def reference_image(ref: dict, source: str | None = None) -> Image.Image:
     """One still, cut to the character, scaled to `character_height`, set on the key colour.
 
-    `source` may name a cell of a sheet: {"sheet": path, "cell": [w, h], "index": n}.
-    A reference pose taken from an earlier Rika frame is already at size: `"as_is": true`.
+    `source` may name a cell of a sheet: {"sheet": path, "cell": [w, h], "index": n}
+    (`"as_is": true` when it is already at size), or a cell of a raw Rika sheet:
+    {"raw": path, "cell": [w, h], "index": n}, which is sent exactly as it came back.
     """
     src = source if source is not None else ref["source"]
+    if isinstance(src, dict) and "raw" in src:
+        # A frame of an earlier Rika sheet, still on its key colour: the way to start a clip
+        # from a pose the character has no still of (a dazed face, a swimming body).
+        sheet = Image.open(REPO / src["raw"]).convert("RGB")
+        cw, ch = src["cell"]
+        cols = sheet.width // cw
+        cell = sheet.crop(((src["index"] % cols) * cw, (src["index"] // cols) * ch,
+                           (src["index"] % cols + 1) * cw, (src["index"] // cols + 1) * ch))
+        if list(cell.size) != list(ref["canvas"]):
+            raise ValueError(f"raw cell is {cell.size}, the canvas is {ref['canvas']}")
+        return cell
     if isinstance(src, dict):
         sheet = Image.open(REPO / src["sheet"]).convert("RGBA")
         cw, ch = src["cell"]
@@ -327,7 +348,7 @@ def build_clip(character: str, name: str) -> dict:
         a, b, score = best_loop(keyed, clip["auto_loop"].get("from", 0), clip["auto_loop"].get("min", 6))
         loop_note = {"first": a, "last": b, "seam_score": round(score, 3)}
 
-    out_png = REPO / spec["clip_path"].format(job=name, Job=name.capitalize())
+    out_png = clip_path(spec, name)
     frames_dir = rdir / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
     for old in frames_dir.glob(f"{name}_*.png"):
@@ -468,7 +489,7 @@ def show_clip(character: str, name: str) -> list[Path]:
     one of the character's older clips at the same body size."""
     spec = load_jobs(character)
     j = job_of(spec, name)
-    png = REPO / spec["clip_path"].format(job=name, Job=name.capitalize())
+    png = clip_path(spec, name)
     rec = json.loads(png.with_suffix(".json").read_text(encoding="utf-8"))
     frames = load_clip_frames(png, tuple(rec["frame"]), rec["frames"])
     out_dir = REPO / spec["show_dir"]

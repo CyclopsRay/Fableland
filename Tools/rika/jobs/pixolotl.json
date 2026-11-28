@@ -84,15 +84,36 @@
       }
     },
     "stun": {
-      "about": "Dizzy sway while stunned. Starts from the idle pose, then sways; the sway is the loop.",
+      "about": "Dizzy sway while stunned: starts and ends on a dazed, eyes-shut frame of the hurt clip, so it loops without passing through the idle pose.",
       "params": {
-        "seed": 4102,
-        "output_frames": 24,
-        "prompt": "{who} She is dazed and dizzy: her eyes turn into swirls, her mouth hangs open, her head lolls and rolls in a slow circle, her gills droop, her arms dangle limp, and her whole body sways loosely left and right as if about to faint, the tail hanging slack and swinging gently. She keeps swaying dizzily to the very end. {close}"
+        "seed": 4112,
+        "output_frames": 16,
+        "use_end_image": true,
+        "prompt": "{who} She is dazed, her eyes shut tight: her head lolls and rolls in a slow circle, her gills droop, her arms dangle limp, and her whole body sways loosely left and right as if about to faint, the tail hanging slack and swinging gently. She ends in the same dazed pose she started in, still facing right. {close}"
       },
       "clip": {
         "fps": 10,
         "loop": true
+      },
+      "takes": {
+        "a": {
+          "prompt": "{who} She is dazed and dizzy: her eyes turn into swirls, her mouth hangs open, her head lolls and rolls in a slow circle, her gills droop, her arms dangle limp, and her whole body sways loosely left and right as if about to faint, the tail hanging slack and swinging gently. She keeps swaying dizzily to the very end. {close}",
+          "seed": 4102,
+          "output_frames": 24,
+          "reference": "the idle still, no end image",
+          "note": "Failed. With no end image she turned to face the camera by frame 12 and stayed there; the face came out cheerful, not dazed; white sparkles were painted round her head. Text alone did not change her expression or hold her facing."
+        }
+      },
+      "reference": {
+        "source": {
+          "raw": "Assets/Sprites/Protagonists/Pixolotl/Pixo_hurt/_rika/hurt_b.png",
+          "cell": [
+            256,
+            256
+          ],
+          "index": 3
+        },
+        "end": "start"
       }
     },
     "rewind": {
@@ -125,7 +146,8 @@
       "clip": {
         "fps": 12,
         "loop": false
-      }
+      },
+      "use": "a"
     },
     "swim": {
       "about": "Swimming in a water volume. Starts upright, tips forward, then the swim cycle; the cycle is the loop.",
@@ -137,6 +159,27 @@
       "clip": {
         "fps": 12,
         "loop": true
+      }
+    },
+    "hurt_v1": {
+      "about": "TEST, not one of the five: the same flinch through the cheaper preset mode (V1, motion_type hit, the web app's own preset prompt), to compare the two modes.",
+      "endpoint": "generate",
+      "raw_dir": "Docs/Art/RikaAnimation/tests/{job}",
+      "clip_path": "Docs/Art/RikaAnimation/tests/{job}/{job}.png",
+      "own_params": true,
+      "params": {
+        "prompt": "side-view, 2D game character getting hit and knocked backward.",
+        "motion_type": "hit",
+        "pixel_size": "256",
+        "seed": 4121,
+        "noise_strength": 0.6,
+        "length": 33,
+        "use_mid_image": false,
+        "use_end_image": false
+      },
+      "clip": {
+        "fps": 12,
+        "loop": false
       }
     }
   }

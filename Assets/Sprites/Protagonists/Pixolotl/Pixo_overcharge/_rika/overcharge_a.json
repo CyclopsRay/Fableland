@@ -1,0 +1,72 @@
+{
+  "character": "pixolotl",
+  "job": "overcharge",
+  "take": "a",
+  "endpoint": "generate-v2",
+  "request": {
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 4104,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She pulls her arms and tail in tight and hunches forward. Then she springs open: arms thrown wide, chest out, head thrown back, mouth open in a happy shout, every gill fanned out to its full spread, the poncho and tail flaring outward. She holds this wide-open pose for a beat, then relaxes back into her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "references": [
+      "overcharge_a_start.png",
+      "overcharge_a_end.png"
+    ],
+    "reference_spec": {
+      "source": "Assets/Sprites/Protagonists/Pixolotl/Pixolotl_InGame.png",
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128,
+      "end": "start"
+    }
+  },
+  "result": {
+    "gen_id": "0b3da5b0-7d09-4af3-b637-fc601770cf9b",
+    "job_type": "animation",
+    "status": "succeeded",
+    "animation_version": 2,
+    "processing_stage": "generating",
+    "input_params": {
+      "seed": 4104,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She pulls her arms and tail in tight and hunches forward. Then she springs open: arms thrown wide, chest out, head thrown back, mouth open in a happy shout, every gill fanned out to its full spread, the poncho and tail flaring outward. She holds this wide-open pose for a beat, then relaxes back into her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow.",
+      "ai_expand": true,
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "output_frames": 16,
+      "color_count": 128,
+      "use_mid_image": false,
+      "use_end_image": true
+    },
+    "output_params": null,
+    "created_at": "2026-11-28T18:55:56.615725+00:00",
+    "updated_at": null,
+    "error": null,
+    "outputs": 1
+  },
+  "seconds": 178.9,
+  "credits": {
+    "before": 182,
+    "after": 158,
+    "spent": 8
+  }
+}
