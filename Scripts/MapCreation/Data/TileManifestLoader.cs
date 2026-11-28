@@ -144,7 +144,7 @@ public static class TileManifestLoader
             AutotileGroup = "terrain.selftest",
             AutotileKind = "layered_hill",
             Edges = new TileManifestEdges { Top = "open-air-ok", Right = "x", Bottom = "x", Left = "x" },
-            ArtSource = "res://Assets/Sprites/Tiles/VanillaKingdom/Ground/terrain_beach_atlas.png",
+            ArtSource = "res://Assets/Sprites/Tiles/VanillaKingdom/Ground/ground_sand_seamless_atlas.png",
             Prompt = "test prompt",
         };
 

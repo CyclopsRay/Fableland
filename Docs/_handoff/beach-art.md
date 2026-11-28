@@ -11,7 +11,7 @@ unversioned; the integrator applies the version trio, `KNOWLEDGE.md`, `Migration
 | 1. A home per realm | **done** — `Docs/Art/Realms/` |
 | 2. Town and castle concepts for the owner's review | waiting: Tripo Studio is signed out in the browser pane (2026-11-28 22:40) |
 | 3. The beach backdrop as parallax layers, from the picked concept | waiting on the same sign-in |
-| 4. Ledges, remaining pieces, older maps' sky, run-map page, cleanup, band maps | not started (needs the owner's yes to the look) |
+| 4. Ledges, remaining pieces, older maps' sky, run-map page, cleanup, band maps | **cleanup done** (the owner had already said yes to it); the rest needs the owner's yes to the look |
 | 5. The method, written for all nine realms | not started |
 
 ## Changelog paragraphs (for `Migration.md` §0)
@@ -28,6 +28,19 @@ by the recipe's `kind`. Full-size files stay out of git; `Tools/art_originals.py
 id in `$FABLELAND_ART_ORIGINALS`, `ArtOriginals/` of the main checkout, this checkout's
 `_originals/`, or another worktree's, and `aikit.ORIGINALS` / `build_kits.DEFAULT_SRC` are that
 search, so every kit tool rebuilds from any worktree.
+
+**The watercolour ground is gone.** `Assets/Sprites/Tiles/VanillaKingdom/Ground/` lost
+`terrain_beach_atlas.png`, `terrain_beach_source.png`, `terrain_sand_hill_atlas.png`, the three
+`terrain_sand_hill_combined*` sheets, the seam preview, `Guides/` and `SandHillSource/` (23
+files, 26 MB; the folder is 392 KB now). Nothing loaded them: the registry and both sidecars
+name only the `ground_*_seamless` files, no map, scene or tool reads them. The one string that
+named `terrain_beach_atlas.png` — `TileManifestLoader.SelfTest`'s round-trip fixture, never
+loaded as a file — now names the sand strip atlas. `BeachTileSet.md` and `MapCreation.gdd` mark
+the 13-tile sand hill as historical.
+
+**A capture script for backdrops.** `Docs/Art/Realms/stage_backdrop.gd` runs the real Arena on
+a map with Pomegraknight for scale and saves the opening screen and the fighter set down at
+several stops across the map, so parallax can be compared before and after.
 
 ## Caveats (for `KNOWLEDGE.md`, symptom → rule → why)
 
@@ -64,6 +77,13 @@ search, so every kit tool rebuilds from any worktree.
   now searches every originals folder.
 
 ## Not done / open
+
+- `Tools/generate_hill_guide.py`, `slice_hill_grid.py`, `compose_hill_atlas.py` are the deleted
+  watercolour ground's tools. Nothing uses the 13-tile `layered_hill` sheet any more; they
+  were left in place (they recreate their folders if run). Delete them, with `KindSheet`, if
+  the 13-tile hill is never coming back — a code decision, not this session's.
+- `KNOWLEDGE.md` (line ~2293, "terrain_beach_atlas.png backs ground.sand…") describes the
+  deleted atlas; it is history and can stay, or gain "(deleted 2026-11-28)".
 
 - **The full-size files have no durable home yet.** 121 PNGs, 563 MB, are still only in
   `.claude/worktrees/sheik-shark-medical-city-1ade9e/Docs/Art/StyleExploration/_originals/`
