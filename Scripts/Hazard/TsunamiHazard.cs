@@ -13,7 +13,7 @@ public partial class TsunamiHazard : Area2D
     [Export] public float Width = Units.Px(16f);  // art contract: 16 map cells / 512 px
     [Export] public float Height = Units.Px(8f);  // art contract: 8 map cells / 256 px
     [Export] public float Speed = Units.Px(15f);          // leftward sweep speed
-    [Export] public float DespawnX = -300f;      // freed once swept past here
+    [Export] public float DespawnX = -Units.Px(9.375f);      // freed once swept past here
     [Export] public float DamagePercentMaxHP = 0.35f;
     [Export] public float NoControlDuration = 1f; // static, fixed hitstun (not damage-scaled)
 
@@ -115,7 +115,7 @@ public partial class TsunamiHazard : Area2D
         {
             CharacterController c => c.ExternalDamping,
             BaseFoe e => e.ExternalDamping,
-            _ => 900f,
+            _ => Units.Px(28.125f),
         };
         // Solve v0 from d = v0² / (2·damping) so the shove travels ~15m before the
         // target's own knockback friction eats it, regardless of that rate.

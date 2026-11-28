@@ -52,9 +52,9 @@ public partial class Pomegraknight : CharacterController
     [Export] public float TornadoDamage = 15f;
     // The box and the push are the v0.2.0 tuning ("a wide-and-short box with a slight
     // knockback instead of a launch"); Pomegraknight.gdd records them since v0.12.4.
-    [Export] public float TornadoHalfW = 128f;     // 8m wide — much bigger than her sideways
-    [Export] public float TornadoHalfH = 40f;      // 2.5m tall — slightly bigger than her (2m)
-    [Export] public float TornadoPush = 64f;       // ~2 m/s — a slight knockoff, not a launch
+    [Export] public float TornadoHalfW = Units.Px(4f);     // 8m wide — much bigger than her sideways
+    [Export] public float TornadoHalfH = Units.Px(1.25f);      // 2.5m tall — slightly bigger than her (2m)
+    [Export] public float TornadoPush = Units.Px(2f);       // ~2 m/s — a slight knockoff, not a launch
     [Export] public float TornadoDefense = 66.7f;  // dmg mult 100/(100+66.7) ≈ 0.6 while active
 
     [ExportGroup("Pome Seed Eruption (Skill 2)")]

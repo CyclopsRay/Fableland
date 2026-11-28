@@ -917,7 +917,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         if (_tell == TellKind.Claw)
             DrawConeLocal(Units.Px(ClawRangeM), direction > 0f ? 0f : Mathf.Pi, Mathf.DegToRad(ClawHalfAngle), colour, 2f);
         else
-            DrawLine(new Vector2(direction * Units.Px(1f), 26f), new Vector2(direction * Units.Px(NooseReachM), 26f), colour, 3f);
+            DrawLine(new Vector2(direction * Units.Px(1f), Units.Px(0.8125f)), new Vector2(direction * Units.Px(NooseReachM), Units.Px(0.8125f)), colour, Units.ViewPx(3f));
     }
 
     private static Vector2 TellPoint(float direction) => new(direction * Units.Px(2.5f), -8f);
