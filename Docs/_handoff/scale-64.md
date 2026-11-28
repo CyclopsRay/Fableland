@@ -8,42 +8,27 @@ them and owns `VERSION`, `GameVersion.cs`, the HUD label, `KNOWLEDGE.md`, `Migra
 
 ## Where this session is (updated at every commit)
 
-**2026-11-29, checkpoint 1 — the code is on 64 px/m and the 1 m grid; the data is not converted yet.**
-The tree builds. It is NOT playable as a whole at this commit: scenes still hold 32 px/m
-numbers (fighters half size) and tile sidecars still count 2 m cells (the content check's
-audit fails on every one). Maps are fine either way — an old map is upgraded when loaded.
-
-Done, in this commit:
-- `Units.cs`: 64 px/m; `ViewZoom` 0.5, `ViewPx`, `ViewSize`; `FloorSnapPx` in metres.
-- `ShakeCamera2D` multiplies its zoom by `Units.ViewZoom` in `_Ready`; its shake, kick and
-  offset numbers are design-view pixels, turned into world pixels where applied.
-- `MapGrid`: a cell is 1 m (64 px); `ModulePx` = 2 m, the cell the first kits were drawn on.
-- Map format 3 (`MapGridUpgrade.cs`): `MapJson.Load` upgrades a format 1/2 document in memory.
-- Ground atlases painted on the 2 m cell keep their look: `autotileSpan` 2
-  (`HillAutotile.ClassifyStrip` with a span, `TileVisual.Region`, `MapVisualBuilder` draws a
-  whole atlas cell where four cells make one).
-- Tile registry and the nine realm tile sets: footprints doubled (ground, fills and rule
-  zones stay one cell; markers are 2 × 2), effect areas written against `MapGrid.ModulePx`.
-- `TileEffectStore`: format 3 in its own file, `user://tile_effects_1m.json`; the old file
-  is read once and carried over.
-- Realm window, shelter camera, effect view rect, feel's view share: use the world's view size.
-- Tools: `Tools/scale64/grid.py` + `scale64.py` (maps, sidecars, scenes, `status`,
-  `incoming`, `fixture`); `render_map_preview.py`, `realm_maps/mapkit.py` and
-  `realm_art/common.py` write through them. `Scenes/Dev/SceneShots.tscn` (capture tool).
+**2026-11-29, checkpoint 2 — the game is on 64 px/m and the 1 m grid, and every check suite passes.**
+Playable as a whole. Done since checkpoint 1:
+- Data converted by `Tools/scale64/scale64.py` (its own commit): 46 maps to format 3, 181
+  sidecars, 51 scenes.
+- Typed pixel numbers in world code are metres (`Units.Px`) or design pixels (`Units.ViewPx`):
+  fighters, foes, bosses, hazards, missions, shelter, items, the fallback arena.
+- Effects: drawn in design pixels, scaled in one place (`VfxDirector.WorldScale`).
+- Rule zones (the cloud zone) deal the same tiles on the finer grid.
+- The check scenes' own stages are the same stages in metres (`* Dp`).
+- Ten suites, this machine: content 1173 (1172 + the grid-upgrade self-test), boss 297, run
+  2039, realm 36, flow 88, recruit-and-shelter 418, feedback 251, VFX 1301 (1298 + 3 for the
+  effects' scale), zone 6 115, audio 1108 — all exit 0.
+- Before/after captures (1152 × 648, real renderer): all 180 map pictures are identical pixel
+  for pixel; boss fight and arena differ by 0.1 % (drifting particles); the shelter by 0.5 %
+  (text smoothing). Three pairs are in `Docs/_handoff/scale-64/` and were sent to the owner.
 
 Next, in order:
-1. Run the tool: `scale64.py sidecars`, `maps`, `scenes`, `fixture`; commit that as the
-   mechanical conversion, on its own.
-2. Wire `MapGridUpgrade.SelfTest` into `MapContentCheck`; make the content check clean.
-3. World-space pixel literals in C# (foes, bosses, hazards, missions, shelter, VFX, feel,
-   arena fallback) — find them with the check suites and by comparing captures with the
-   "before" set; fix by `Units.Px` (a physical size) or `Units.ViewPx` (a size for the eye).
-4. The map editor: default zoom, grid-size limits, default new-map size.
-5. All ten check suites clean; before/after captures to the owner.
-6. Docs, and the integrator's texts in this file.
-
-Baseline at `127f3b0` (this machine, 2026-11-28): content 1172, boss 297, run 2039, realm 36,
-flow 88, recruit-and-shelter 418, feedback 251, VFX 1298, zone 6 115, audio 1108 — all exit 0.
+1. The map editor: default zoom, grid-size limits, new-map size; where a user map is saved.
+2. The Python tools: prove the map kit regenerates the converted maps byte for byte.
+3. Docs that state sizes; `Tools/scale64/README.md`; the integrator's texts below.
+4. A last full run of the ten suites and of the captures.
 
 ## Decisions (put to the owner 2026-11-28; no objection so far)
 
