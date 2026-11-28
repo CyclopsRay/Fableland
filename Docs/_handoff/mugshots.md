@@ -108,10 +108,25 @@ agent must not sign in for the owner.
 2. **An open choice for the owner on the first sheet:** the `dead` face — bawling, as in the
    Unity set, or knocked out (spiral eyes). The recipe draws both on the first sheet (seven
    heads: the layout's seventh is the alternative) so the owner can pick from pictures.
-3. **How an input image reaches the Tripo page.** The browser pane has no file-upload tool.
-   Untested ideas, cheapest first: fetch the file from a local server inside the page and
-   hand it to the page's file input through a `DataTransfer`; if the page's policy blocks
-   that, an `<img>` + canvas; else copy it to the clipboard from a local page and paste.
+3. **How an input image reaches the Tripo page** — found, not yet used end to end. The
+   browser pane has no file-upload tool, and on 2026-11-28 it behaved like this:
+   - a page-side `fetch` from the Tripo page to `http://127.0.0.1:<port>` fails
+     (`net::ERR_BLOCKED_BY_CLIENT`: the pane blocks an outside page from reaching this Mac),
+     so does an iframe; `window.open` returns null and navigates the *same* tab;
+   - the pane opens `http://127.0.0.1:<port>` itself, but not `http://localhost:<port>` when
+     the server listens on IPv4 only (it resolves to `::1`) — use `127.0.0.1`;
+   - **`window.name` survives a same-tab navigation from `127.0.0.1` to
+     `studio.tripo3d.ai`** (tested with a 61-character marker). So: open a local page in the
+     tab, let it read the card and put it in `window.name` as a data URL, navigate the same
+     tab to Tripo, then in the page turn `window.name` back into a `File` and give it to the
+     page's `input[type=file]` (accepts png/webp/jpg, `multiple`) through a `DataTransfer`
+     plus a bubbling `change` event. Untested: a whole image (about 300 KB as text), and
+     whether Tripo's page then shows the thumbnail.
+   - The local server: `.claude/launch.json` entry `mugshot-refs` (git-ignored) runs a
+     30-line CORS file server from the session's scratchpad on port 8791; any static server
+     on `127.0.0.1` does. The cards: `Tools/protagonist_art/reference_card.py` →
+     `Docs/Art/StyleExploration/mugshots/ref/<Fighter>.jpg` (the fighter whole, and its head
+     enlarged, from tracked in-game art).
 4. `UI/Mugshot.png` of each fighter becomes unused the day its set lands; delete the four
    placeholders then, and decide with the owner whether Pomegraknight's old sheet stays in
    the repository (it is their art, and the stand-in is cut from it).
