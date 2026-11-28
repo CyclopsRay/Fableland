@@ -3,13 +3,14 @@
 [ext_resource type="Script" path="res://Scripts/Bosses/Zone6/Mara.cs" id="1"]
 
 [sub_resource type="RectangleShape2D" id="1"]
-size = Vector2(64, 120)
+size = Vector2(128, 240)
 
 [node name="Mara" type="CharacterBody2D"]
 script = ExtResource("1")
+metadata/pixels_per_meter = 64
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -28)
+position = Vector2(0, -56)
 shape = SubResource("1")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]

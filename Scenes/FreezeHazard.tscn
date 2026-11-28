@@ -4,4 +4,5 @@
 
 [node name="FreezeHazard" type="Area2D"]
 script = ExtResource("1")
-BoxSize = Vector2(96, 32)
+BoxSize = Vector2(192, 64)
+metadata/pixels_per_meter = 64

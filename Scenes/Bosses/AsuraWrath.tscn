@@ -4,18 +4,19 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Bosses/AsuraWrath/asura_wrath.png" id="2"]
 
 [sub_resource type="RectangleShape2D" id="1"]
-size = Vector2(58, 108)
+size = Vector2(116, 216)
 
 [node name="AsuraWrath" type="CharacterBody2D"]
 script = ExtResource("1")
+metadata/pixels_per_meter = 64
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -22)
+position = Vector2(0, -44)
 shape = SubResource("1")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(0, -28)
-scale = Vector2(-0.3125, 0.3125)
+position = Vector2(0, -56)
+scale = Vector2(-0.625, 0.625)
 texture = ExtResource("2")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]

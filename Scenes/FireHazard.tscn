@@ -4,4 +4,5 @@
 
 [node name="FireHazard" type="Area2D"]
 script = ExtResource("1")
-BoxSize = Vector2(48, 64)
+BoxSize = Vector2(96, 128)
+metadata/pixels_per_meter = 64

@@ -7,3 +7,4 @@ script = ExtResource("1")
 CueKind = "lava"
 FireStack = 30.0
 Knockback = 0.0
+metadata/pixels_per_meter = 64

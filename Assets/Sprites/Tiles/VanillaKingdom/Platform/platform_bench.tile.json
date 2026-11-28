@@ -3,9 +3,10 @@
   "displayName": "Beach Bench",
   "role": "Platform",
   "footprint": {
-    "w": 2,
-    "h": 1
+    "w": 4,
+    "h": 2
   },
+  "cellMeters": 1,
   "fillFootprint": false,
   "prompt": "Sprite sheet of three beach props for a 2D side-view platform game — three separate objects with wide empty margins, nothing touching or overlapping. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. At the top, spanning most of the image width: a long low wooden sun lounger seen exactly from the side, lying completely flat like a bed, three times as wide as it is tall; its top is one perfectly straight, level line — a thin coral-and-cream striped mattress on a sun-bleached wooden frame with four short legs, a folded towel hanging over one end. At the bottom left: a low driftwood bench seen exactly from the side, twice as wide as it is tall — a thick pale plank seat whose top is one perfectly straight, level line, on two stubby legs. At the bottom right: a small campfire seen from the side, twice as wide as it is tall — a low ring of rounded slate-navy stones with flat flame shapes in apricot, coral and cream. Medium: mid-century gouache picture-book illustration — flat opaque shapes of chalky matte paint, dry-brush texture kept inside the shapes, crisp cut silhouettes, no outlines, no ink lines, no gradients, no airbrush, no glow, no glossy highlights. Every form is built from two or three flat shapes: a light shape, a mid shape and one deep navy shadow shape. Lit softly from directly above. Palette: vanilla pink, peach, apricot, cream, warm sand, ochre, umber brown, turquoise, slate navy, one deep navy for shadows; never pure black. No characters, no sand, no ground, no cast shadows. No text, no lettering, no numbers, no labels, no watermark, no border. SUBJECT: A low driftwood bench: one thick pale plank — its top is the walking line — on two stubby legs.",
   "tileSet": "vk",
