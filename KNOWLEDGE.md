@@ -190,6 +190,50 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Ask which style a character is drawn in before generating it — the first crab was painted in the map's medium (v0.12.17, art; the owner's correction)
+- **Symptom:** the pilot's brief said "the style is decided" and named the beach's medium, and
+  the crab's first sheet was generated in it — flat gouache, no outline. The owner ruled the
+  same day that **characters keep one house style in every world, foes included**; the sheet
+  was thrown away (20 credits) and the crab redrawn as chibi pixel art with an outline.
+- **Rule:** two kinds of art, two styles. A *map* takes its realm's medium
+  (`RealmStyleBible.md`); a *character* — fighter, foe, projectile, boss — takes the house
+  style (`50-ART-AUDIO.md` §3; prompt block `house` in `Tools/foe_art/foe_prompts.json`) at
+  the fighters' own scale (`Sprite2D.scale` 0.2819). Generate one test sheet of a new
+  character and show it before making the rest.
+- **Why:** it is also what makes the game readable — in a world painted without outlines, the
+  outline is what says "actor" (`BeachTileSet.md` §5).
+
+### A dead foe is freed on the tick it dies — its death clip needs a body that outlives it (v0.12.17, crab animation; designed around)
+- **Rule:** `BaseFoe.Die` ends in `QueueFree`, and the arena's cap, the `enemy` group and a
+  dozen probes count on a dead foe being gone at once. So a `death` clip is played by a husk
+  (`FoeHusk`): `LeaveHusk` hands the foe's own `Sprite2D` and `AnimationPlayer` to a bare
+  `Node2D` at the foe's transform, which plays the clip once, fades and frees itself. It has
+  no collision, no group and no cue. The two nodes keep their names, so the clip's
+  `Sprite2D:texture` track resolves under the husk as it did under the foe. A foe whose scene
+  has no `death` clip leaves nothing, exactly as before.
+- **Also:** clear the body's tint first (`Sprite.Modulate = White`) — the telegraph, burn and
+  evolution tints belong to the living body — and set the player's `SpeedScale` back to 1: a
+  foe killed during a stun or a hit-stop had its frame held.
+
+### A clip that does not loop must not restart because it has ended (v0.12.17, crab animation; designed in)
+- **Rule:** Godot empties `AnimationPlayer.CurrentAnimation` when a non-looping clip ends, so
+  "play it if it is not the current one" replays a finished `land` or `jump` on every tick
+  that asks for it. `BaseFoe.PlayAnim` plays only when the name differs from the current clip
+  **and** from the last one asked for (`LastAnim`); `restart: true` replays on purpose;
+  `AnimRunning(name)` tells a state machine that a one-shot is still in flight.
+- **And:** freeze the pose the way a fighter's is frozen — `Anim.SpeedScale = 0` through a
+  stun and a hit-stop, and do not call `UpdateAnimator` at all while it is held.
+
+### Small Godot 4.7 C# facts from the crab (v0.12.17, reference)
+- `Animation.Length` is a `double` here: `(float)anim.GetAnimation(clip).Length`. The build
+  caught it (CS0266).
+- A scene written by a tool: `load_steps` is the number of `ext_resource` plus `sub_resource`
+  entries, plus one. Sub-resource ids may be words (`pose_walk0`, `clip_patrol`), which is what
+  lets every key name its pose instead of counting (v0.6.0-anim).
+- A `Sprite2D` that shows a 256 × 224 cell at scale 0.2819 stands its feet on the body's
+  `FootOffset` when the sheet's ground line is `cell height / 2 + FootOffset / scale` rows down
+  (190 for the crab) — `build_foes.py` derives it, so the sprite needs no offset in the scene.
+
 ### What repeats down a wall must be nearly blank — the beach's first rock read as wallpaper (v0.12.16, VK-B ground; caught in the first in-engine shot)
 - **Symptom:** the gouache ground's deep body was painted as a field of flat facets, tiling in
   x and y. On the contact sheet it was handsome. In the game the band maps' walls are two

@@ -135,6 +135,9 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
 
     // ── Visuals ─────────────────────────────────────────────────────────────────────
     protected Sprite2D Sprite;
+    /// <summary>The scene's clips (50-ART-AUDIO §2). Null, or empty, until a foe's are authored:
+    /// every call through <see cref="PlayAnim"/> is then a no-op, so an un-animated foe is valid.</summary>
+    protected AnimationPlayer Anim;
     private float _evolveFlashTimer;
     private bool _telegraphActive;
     private Color _telegraphTint = Colors.White;
@@ -301,6 +304,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     public override void _Ready()
     {
         Sprite = GetNode<Sprite2D>("Sprite2D");
+        Anim = GetNodeOrNull<AnimationPlayer>("AnimationPlayer");   // clips, where a foe has them
         AddToGroup("enemy");   // existing GameManager cap counting
         AddToGroup("foe");
         InitFoe();
@@ -387,6 +391,12 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
 
         _statusLoops = StatusLoops.Sync(this, _statusLoops, StatusState());
         UpdateVisuals(dt);
+
+        // The animation holds its frame through a stun and a hit-stop, exactly as a fighter's
+        // does (gain-no canon: the body can still be shoved, the pose cannot change).
+        bool holdFrame = Stunned || held;
+        if (Anim != null) Anim.SpeedScale = holdFrame ? 0f : 1f;
+        if (!holdFrame) UpdateAnimator(dt);
     }
 
     public override void _ExitTree() => StopLoops();
@@ -701,7 +711,29 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         StopLoops();
         CueBus.Emit(this, "death", variant: CurrentLevel);
         OnDeath();
+        LeaveHusk();
         QueueFree();
+    }
+
+    /// <summary>
+    /// A foe is freed the moment it dies — the arena's cap, every group and every check read
+    /// that — so its <c>death</c> clip is played by a husk: the sprite and its player handed to
+    /// a bare node that takes the foe's place in the picture, plays the clip once and fades
+    /// (<see cref="FoeHusk"/>). It is drawn, and nothing else: no collision, no group, no cue.
+    /// A foe with no <c>death</c> clip leaves none, as before.
+    /// </summary>
+    private void LeaveHusk()
+    {
+        // NOTE(animation): the one-shot "death" clip starts here, on a body that outlives the foe.
+        if (Anim == null || Sprite == null || !Anim.HasAnimation(FoeHusk.Clip)) return;
+        if (GetParent() is not Node parent) return;
+        var husk = new FoeHusk { Name = Name + "Husk", ZIndex = ZIndex };
+        parent.AddChild(husk);
+        husk.GlobalTransform = GlobalTransform;
+        Sprite.Modulate = Colors.White;   // the body's tints (telegraph, burn, evolution) die with it
+        RemoveChild(Sprite);
+        RemoveChild(Anim);
+        husk.Adopt(Sprite, Anim);
     }
 
     /// <summary>Loot / on-death hook (FOES §7). Fired before QueueFree. Override to spawn
@@ -727,6 +759,38 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         else Sprite.Modulate = resting;
 
         if (ShowDebugSight) QueueRedraw();
+    }
+
+    // ── Animation (50-ART-AUDIO §2: the same contract a fighter's kit follows) ─────────────
+
+    /// <summary>The single drive point: pick this foe's clip from its state. Called once a tick,
+    /// after movement, and not at all while a stun or a hit-stop holds the frame. No-op until a
+    /// foe has clips; a subclass overrides it and calls <see cref="PlayAnim"/>.</summary>
+    protected virtual void UpdateAnimator(float dt) { }
+
+    /// <summary>The clip last asked for. Godot empties <c>CurrentAnimation</c> when a clip that
+    /// does not loop ends, so a state machine keeps its own memory (as the fighters' does).</summary>
+    protected string LastAnim { get; private set; } = "";
+
+    /// <summary>True while the one-shot last asked for is still running.</summary>
+    protected bool AnimRunning(string name) => Anim != null && LastAnim == name && Anim.IsPlaying();
+
+    /// <summary>Ask for a clip by name. Nothing happens on a scene without it, so the same foe
+    /// class runs with or without authored animation. <paramref name="restart"/> replays a clip
+    /// that is already the current one.</summary>
+    protected void PlayAnim(string name, bool restart = false)
+    {
+        if (Anim == null || !Anim.HasAnimation(name)) return;
+        if (restart)
+        {
+            Anim.Stop();
+            Anim.Play(name);
+        }
+        else if (Anim.CurrentAnimation != name && LastAnim != name)
+        {
+            Anim.Play(name);
+        }
+        LastAnim = name;
     }
 
     private Color RestingTint()

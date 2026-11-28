@@ -1,0 +1,19 @@
+{
+  "about": "The generation recipe for foe sprite sheets. Foes are characters: they are drawn in the fighters' one house style in every world (the owner's call, 2026-11-28) — never in a realm's medium. One prompt per sheet, built from the shared blocks below so the next foe reuses them word for word. `python3 Tools/foe_art/build_foes.py --prompts` prints each one filled in. What a sheet is cut into is the FOES table in Tools/foe_art/build_foes.py. Pipeline: Docs/Art/RealmRepaintPipeline.md.",
+  "model": "GPT Image 2.5, in Tripo Studio (web), one 1024 x 1024 image per prompt",
+  "blocks": {
+    "sheet": "sixteen separate poses in a clean 4 by 4 grid, each centred in its own cell with wide empty margins, nothing touching or overlapping, the same creature at the same size in every cell, each filling about two thirds of its cell.",
+    "key": "Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame.",
+    "house": "Art style: chibi pixel-art game sprite, like a monster from a classic 2D side-scrolling online RPG — a bold dark-brown outline around every shape, detailed cel shading with soft pixel dithering, saturated colours, crisp glossy white highlights, big expressive eyes, lit from the upper left.",
+    "tail": "No text, no lettering, no numbers, no labels, no watermark, no border."
+  },
+  "sheets": {
+    "FOE-VK-CRAB": {
+      "aspect": "1:1",
+      "prompt": "Sprite sheet for a 2D side-scrolling action game: one cute chibi beach crab monster, {sheet} {key} The crab: a round orange-red shell wider than it is tall, a cream belly, two big shiny eyes on short stalks, one big claw and one small claw, six short legs. It is seen from the front at eye level, the big claw on the right side of the picture. Row 1, walking: four frames of a sideways scuttle, legs alternating, claws held low. Row 2, angry: four frames of the same scuttle with both claws raised high and open and angry eyebrows. Row 3, jumping: crouched low; springing up with legs tucked in; at the top of the leap with legs and claws spread wide; landing squashed flat. Row 4, defeated and newborn: flipped on its back with its legs in the air and X eyes; its shell cracked into two halves; a tiny baby crab curled into a ball; the tiny baby crab popping open with legs spread wide and a few grains of sand flying. {house} Palette: orange-red and coral shell with darker crimson shading, cream belly, dark-brown outline, white highlights. {tail}"
+    }
+  },
+  "superseded": {
+    "VKB-VK-CRAB": "The first crab sheet (2026-11-28 04:25) was painted in the map's medium, VK-B gouache, without outlines. The owner ruled the same day that characters keep the house style; it is kept in the generation manifest (Docs/Art/StyleExploration/vkb/) as a record and is used by nothing."
+  }
+}

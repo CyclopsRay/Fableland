@@ -13,6 +13,46 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded) and **v0.12.15** (the prison at 8 m; everything pushed). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
+## 0. The art pilot — on a branch of its own, waiting for the owner (2026-11-28)
+
+*This section is the only part of the file written on the pilot's branch; everything below
+is as v0.12.15 left it.*
+
+- **Branch `worktree-agent-a55a787814459bcfb`, v0.12.17**, two commits on top of v0.12.15
+  (`8ac29c6` the arena slice, then the crab). Worktree:
+  `.claude/worktrees/agent-a55a787814459bcfb`. **Not merged, not pushed** — it is a look for
+  the owner to approve. To see it, open that folder as the Godot project (F5 →
+  `Scenes/Arena.tscn` with `DebugCombatMapPath = res://Maps/beach_sea_level.json`), or look at
+  `Docs/Art/StyleExploration/vkb/shots/`.
+- **What it is:** phase 1 of repainting the Vanilla Kingdom in its picked direction, VK-B
+  (mid-century gouache picture book) — both grounds, sun lounger, bench, bonfire, sun, clouds
+  and a far sky, in play on the four beach band maps — and the **crab**, drawn in the
+  fighters' house style and animated (the first foe on the animation contract).
+- **Read first:** `Docs/Art/RealmRepaintPipeline.md` (the pipeline: the model paints, code
+  cuts; prompts, Tripo settings, tools, sizes, the ledger), `Docs/Art/BeachTileSet.md` (the
+  style lock, which already binds the kingdom's towns and Vanilla Castle), KNOWLEDGE v0.12.16
+  and v0.12.17.
+- **The owner's rulings that day:** AI-made sprites may enter kits; one world first as the
+  reference; **characters — foes too — keep one house style in every world, only maps take a
+  realm's medium**; the Vanilla Kingdom has three areas (beach, towns, Vanilla City with its
+  castle, where its boss is fought) — no town or castle piece is to be generated until the
+  map plan is settled.
+- **Not in git, only on disk:** the five full-size sheets, in
+  `.claude/worktrees/agent-a55a787814459bcfb/Docs/Art/StyleExploration/_originals/`
+  (`VKB-VK-GROUND`, `VKB-VK-WIDE`, `VKB-VK-SKY`, `FOE-VK-CRAB`, and the unused `VKB-VK-CRAB`;
+  6 MB). `beach.py` and `build_foes.py` rebuild the kit from them and skip without them.
+  **Copy them next to the other originals before this worktree is removed.**
+- **Spent:** 5 images, 100 credits (2535 → 2435); the month's free images were already gone.
+  The pilot's cap is 40 images.
+- **Phase 2, only on the owner's yes:** the palm, the lifeguard tower, the sand castle, the
+  sign and the tsunami in VK-B; far pieces over the sky; the seagull and its poop in the house
+  style; the older `seashore*` maps' canvases; optionally the overworld's VK page kit; the
+  bible's Beach section. A beach map shows gouache and watercolour side by side until then.
+- **Waiting on the owner:** is the VK-B handling right (flat, sunlit, no outline — the
+  concept without its glow)? is the crab the house style? may the lounger stay the beach's
+  floating ledge or should ledges become driftwood decks and turf islands? Each is asked,
+  with choices, in the pilot's report.
+
 ## 1. Where the work is
 
 - **Branch `claude/game-prototype-completion-d9792d`, v0.12.15**, twenty-three commits and two
@@ -168,11 +208,13 @@ fighter's own ult ring kept between fights) **v0.12.14** (the owner's style pick
 
 - **Style picks — made 2026-11-28**, recorded in `Docs/Art/StyleExploration/PICKS.md` (and in the
   gallery's database, collection `picks`, doc `owner`): VK-B, SL-A, BM-A, HC-C, TD-C, PL-A, KH-C,
-  TF-B, CC-B, OW-B. Nothing shipped is repainted yet. Still gating any repaint:
-  - grid collision versus painterly art;
-  - 32 versus 64 px/m;
-  - whether AI art may enter kits;
-  - which world to pilot first.
+  TF-B, CC-B, OW-B. Nothing shipped is repainted yet; the first repaint is on the pilot's
+  branch (§0). Of what gated a repaint:
+  - whether AI art may enter kits — **answered: yes**;
+  - which world to pilot first — **answered: one world as the reference; the Vanilla Kingdom**;
+  - fighters' one house style — **answered: yes, and foes too**;
+  - grid collision versus painterly art — the pilot kept the 2 m grid; the owner's to confirm;
+  - 32 versus 64 px/m — the pilot kept 32 px/m with art at twice that; the owner's to confirm.
 - **Overworld pages:**
   - is this the direction, at this fidelity?
   - should it be the default view?

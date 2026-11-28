@@ -9,6 +9,31 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.12.17** — **The crab, drawn and animated — the first foe with real art** (same branch,
+  same wait for the owner's yes). Two corrections from the owner on 2026-11-28 shaped it:
+  **characters keep one house style in every world, foes included** — so the crab is chibi
+  pixel art with an outline like the fighters, not gouache like its beach — and **the Vanilla
+  Kingdom has three areas** (beach, towns, Vanilla City and its castle), which the style lock
+  of v0.12.16 already binds.
+  - **The sheet:** sixteen poses generated in the house style (GPT Image 2.5, 20 credits —
+    the owner's **test image** for the look), cut and stood on one ground line by
+    `Tools/foe_art/build_foes.py` at the fighters' own scale (0.2819: 60 px across on a
+    44 × 44 body). `Assets/Sprites/Foes/Crab/crab_sheet.png` + `.json`.
+  - **The scene is written by the tool** from a clip table: `patrol`, `aggro`, `jump`,
+    `fall`, `land`, `spawn_burst`, `death` — one `AtlasTexture` per pose, every key naming its
+    pose.
+  - **`BaseFoe` gained the fighters' animation contract** (50-ART-AUDIO §2): `Anim`,
+    `PlayAnim`, `UpdateAnimator`, the frame held through a stun and a hit-stop.
+    `CrabFoe.UpdateAnimator` chooses the clip; no rule of FOES.gdd §3 changed.
+  - **`FoeHusk`:** a dead foe is freed at once, so its `death` clip is played by a husk — its
+    sprite and player on a bare node that fades. No collision, no group, no cue.
+  - The seagull, its poop and the boss stand-in `BossCrab` still wear placeholders.
+  - **Docs:** `Docs/Art/RealmRepaintPipeline.md` (the pipeline the other eight worlds follow:
+    prompts, Tripo settings, harvest and fetch, processing, sizes, the ledger), FOES.gdd §3
+    (the clip table), 50-ART-AUDIO §3, `StyleExploration/vkb/` (the generation record, the
+    captures shown to the owner, the stage script that took them).
+  - **Checks:** content 1172, boss 263, run 2031, feedback 251, flow 88, zone 6 115, VFX 1298
+    — clean.
 - **0.12.16** — **The Vanilla Kingdom's reference slice in VK-B** (art; phase 1 of the repaint's
   pilot, on its own branch `worktree-agent-a55a787814459bcfb`, waiting for the owner's yes
   before the rest). The beach in its picked direction — a mid-century gouache picture book —

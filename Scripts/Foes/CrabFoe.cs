@@ -124,6 +124,39 @@ public partial class CrabFoe : BaseFoe
         DrawRect(rect, c, false, 2f);
     }
 
-    // NOTE(animation): empty AnimationPlayer sits in CrabFoe.tscn; drive Walk/Aggro/Jump
-    // clips + move contact-damage onto a call-method track once real animations land.
+    // ── Animation automata ──────────────────────────────────────────────────────────
+    // The clips live in CrabFoe.tscn, written by Tools/foe_art/build_foes.py from its clip
+    // table: patrol, aggro, jump, fall, land, spawn_burst — and death, which a husk plays
+    // (BaseFoe.LeaveHusk). The state below only chooses among them; it changes no gameplay.
+    private bool _wasAirborne;
+
+    protected override void OnSpawnPlaced()
+    {
+        // NOTE(animation): a crab born of a dead one (Skill 1) pops out of its ball before it walks.
+        if (SpawnedByDeath) PlayAnim("spawn_burst", restart: true);
+    }
+
+    protected override void UpdateAnimator(float dt)
+    {
+        if (AnimRunning("spawn_burst")) return;
+
+        if (!IsOnFloor())
+        {
+            _wasAirborne = true;
+            PlayAnim(Velocity.Y < 0f ? "jump" : "fall");   // rising: crouch, then legs tucked; falling: spread
+            return;
+        }
+        if (_wasAirborne)
+        {
+            _wasAirborne = false;
+            PlayAnim("land", restart: true);
+            return;
+        }
+        if (AnimRunning("land")) return;
+
+        PlayAnim(IsAggro ? "aggro" : "patrol");
+    }
+
+    // NOTE(animation): the bite has no clip yet — contact damage is still dealt inline by
+    // BaseFoe.TryContactDamage; move it onto a call-method track when an attack clip exists.
 }

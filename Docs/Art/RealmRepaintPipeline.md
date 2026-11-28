@@ -1,0 +1,212 @@
+# Realm repaint pipeline — the model paints, code cuts
+
+How a world's picked direction (`StyleExploration/PICKS.md`) becomes a kit in the game. Written
+on the pilot, the Vanilla Kingdom in VK-B (v0.12.16, phase 1: the reference slice); the other
+eight worlds follow it. Companion to `RealmStyleBible.md` (the rules every tile obeys) and
+`BeachTileSet.md` (the pilot's style lock and catalog).
+
+**Status.** Phase 1 only: a style lock, both grounds, two platforms, a hazard, the sky pieces,
+a far sky, and one foe (the crab) — in the engine, waiting for the owner's yes. Sections marked
+*phase 2* are plans, not practice.
+
+## 0. The division of labour
+
+The owner allowed AI-made sprites into kits (2026-11-28). That does not change what
+`BeachTileSet.md` learned in v0.6.16 and the bible repeats: **an image model does not hold a
+grid.** So:
+
+| The model paints | Code owns |
+|---|---|
+| the marks of the medium — a slab of ground, a prop, a creature's poses | every size, canvas and footprint |
+| | where a walking line is (flat, on the canvas's top row) |
+| | tiling: the strip atlas, and anything that loops across the screen |
+| | keying, cutting, the ground line of a pose |
+| | the rules that must never break (a light cap on a deck) |
+
+A piece that must tile over more than one sprite is **painted by code** in the medium (the
+beach's sky strip). A piece that is one object is **generated**. Ground is both: a generated
+slab, made into an atlas.
+
+**Two kinds of art, two styles** (the owner, 2026-11-28):
+
+- **Maps take the realm's medium** — one per world, `RealmStyleBible.md` §0.
+- **Characters keep one house style in every world** — fighters *and foes*: chibi pixel art, a
+  bold dark outline, glossy cel shading (`50-ART-AUDIO.md` §3). A foe is never painted in a
+  realm's medium. (The pilot's first crab sheet was; it is in the manifest as a record and is
+  used by nothing.)
+
+## 1. Before generating: write the lock
+
+A world's style lock comes first and is short enough to check a sprite against
+(`BeachTileSet.md` §1–§6 is the model): what a mark is · what is forbidden · the palette, as
+hex and as words · the light cap on every walkable top · how a fighter still reads first ·
+how a wall and a roof are painted. Then turn it into **prompt blocks** — `key`, `medium`,
+`forms`, `palette`, `tail` in `Tools/realm_art/vkb_prompts.json` — so every sheet of the world
+is asked for in the same words.
+
+## 2. Prompts that worked
+
+One sheet per prompt, several pieces per sheet. All five of the pilot's sheets were usable on
+the first roll; these are the habits that got there.
+
+- **Start with what the sheet is** ("Sprite sheet of three beach props for a 2D side-view
+  platform game — three separate objects with wide empty margins, nothing touching").
+- **The key, word for word:** "Background: one perfectly flat solid magenta (#FF00FF), no
+  texture, no gradient, no shadows on the background, no ground, no grid lines, no frame."
+- **Say where each piece is and what shape it is**, in footprint terms: "at the top, spanning
+  most of the image width… three times as wide as it is tall", "a clean 4 by 4 grid".
+- **Say what code needs, as geometry:** "its top is one perfectly straight, level line";
+  "seen exactly side-on as a flat cross-section — its top surface is not visible"; "each runs
+  off both the left and the right edge of the image"; "the same creature at the same size in
+  every cell".
+- **Name the medium by what is forbidden** as much as by what it is ("no outlines, no ink
+  lines, no gradients, no airbrush, no glow, no glossy highlights").
+- **Ask for the light from above** unless the sprite will never be mirrored.
+- **End with the tail:** "No text, no lettering, no numbers, no labels, no watermark, no
+  border."
+- Keep pinks and purples out of anything that will be keyed off magenta, or say so in the
+  recipe (`despill="edge"`): KNOWLEDGE v0.11.4.
+- A pose sheet names every pose, row by row, and which side the creature's leading feature is
+  on — the crab's big claw is "on the right side of the picture" so it faces right unflipped.
+
+`python3 Tools/realm_art/beach.py --prompts` and `python3 Tools/foe_art/build_foes.py --prompts`
+print each prompt exactly as it was typed.
+
+## 3. Generating — Tripo Studio, in the built-in browser
+
+The owner's plan is the web one; the API has no credits and the `tripo` CLI must not be used.
+
+1. Open `https://studio.tripo3d.ai/workspace/generate-image` in the desktop app's browser
+   pane (the owner is signed in). Read the credit counter at the top right before and after.
+2. Model **GPT Image 2.5**; **1** image; aspect **1:1** (1024²) for a grid of poses or pieces,
+   **16:9** (1792 × 1024) for long things. The cost line must say 20. Switching model resets
+   the count to 4 — set it back. 4K is off.
+3. Fill the prompt box, press Generate Image. GPT Image jobs may be queued back to back; each
+   takes under a minute.
+4. **Harvest** the result links: run `Tools/style_exploration/tripo_harvest.js` in the page
+   with its `WANT` list filled in. Its return value must come back as the tool's result.
+5. **Fetch** at once (links expire within hours):
+
+   ```bash
+   /opt/homebrew/bin/python3 Tools/style_exploration/fetch_tripo_images.py <harvest.json | transcript.jsonl> \
+       --set vkb --only-missing --recipe Tools/realm_art/vkb_prompts.json --recipe Tools/foe_art/foe_prompts.json
+   ```
+
+   Originals land in `Docs/Art/StyleExploration/_originals/<id>.png` (**git-ignored**: keep the
+   folder, or the kit can no longer be rebuilt), previews and the manifest — id, model, time,
+   prompt, source path — in `Docs/Art/StyleExploration/vkb/`.
+6. **Look at the sheet at full size before spending another image.** A sheet is kept or
+   re-rolled whole; nothing is patched by hand.
+
+Midjourney (40 credits for four square images, one job at a time, a minute apart) was not
+needed in the pilot.
+
+## 4. Processing — `Tools/realm_art/aikit.py`
+
+Deterministic: the same originals give the same bytes. The steps a realm's recipe calls:
+
+| Step | What it does | Used for |
+|---|---|---|
+| `key` | the chroma-difference magenta matte of the overworld kits (`build_kits.key_magenta`) | every sheet |
+| `objects` | boxes of the separate pieces, in reading order; a piece inside another's box is part of it | prop sheets |
+| `split_grid` | cuts a cols × rows sheet along its emptiest lines | pose sheets |
+| `main_only` | keeps a cut-out's largest piece (the sun without the ring drawn round it) | where a sheet over-delivers |
+| `place` | fits a cut-out on its footprint canvas: `deck` (spans the width, paint on the top row), `stand` (bottom-centre), `float` (centred) | props |
+| `light_cap` | a thin light line along a deck's top profile | every platform |
+| `bands`, `flatten_top` | finds the slabs on a material sheet; slides each column up so the top is one level line | ground |
+| `wrap` | makes a strip repeat every *n* px: soft blend across strokes, a hard ragged cut across stones | ground |
+| `streaked` / `facets` | a deep body that repeats in x and y | ground |
+| `slab_atlas` | slab + body → the 16 × 4 strip atlas of `HillAutotile.KindStrip` | ground |
+| `frames` | every pose on one ground line, centred on its own feet, one scale for all | characters |
+
+**Ground, in one paragraph.** The slab is laid over the body in layer 1 and ends inside its
+cell; layers 2 and 3 are the bare body; layer 4 is the body shaded to a closed bottom. Every
+row therefore starts and ends on the same paint, so any row can sit on any other (bible §2.3).
+The bottom is closed on purpose: a realm's "mass" ground stands on its floor ground in every
+band map, and a ragged underside there shows the sky through a wall's foot. The body is nearly
+blank on purpose too: it repeats cell for cell down a nineteen-row wall, and anything in it
+becomes wallpaper.
+
+A realm's recipe is one module (`Tools/realm_art/beach.py`): the palette as constants, the
+sheets and what each holds (`SHEETS`), the pieces code paints itself, and `export()`. It skips
+with a message when the originals are missing, so a fresh clone still builds.
+
+```bash
+/opt/homebrew/bin/python3 Tools/realm_art/beach.py --sheet /tmp/beach.png    # the kit + a contact sheet
+/opt/homebrew/bin/python3 Tools/foe_art/build_foes.py crab --sheet /tmp/crab.png
+/opt/homebrew/bin/python3 Tools/realm_art/audit_edges.py VanillaKingdom     # paint on a canvas edge: recognise each line
+```
+
+## 5. Sizes
+
+| Thing | Painted at | In game |
+|---|---|---|
+| A tile | 128 px per cell, canvas = footprint (pinned) | 64 px per cell (32 px/m) |
+| A strip atlas | 2048 × 512 (16 × 4 cells) | one cell per map cell, group = column mod 4 |
+| A far strip that fills the screen | 64 px per cell — it is far, and it is large | the same |
+| The beach's cap | a quarter of a cell | 0.5 m |
+| A character sheet | the sheet's own pixels, 256 px cells or larger, never resampled | `Sprite2D.scale` 0.2819 — the fighters' own |
+| The crab | 212 px across at rest, cells 256 × 224, ground line on row 190 | 60 px across; collision 44 × 44 |
+
+The resolution question of `PICKS.md` is answered for the pilot by what the engine already
+does: 32 px/m with art at twice that. Fine marks were not needed — the medium's shapes are big.
+
+## 6. Wiring
+
+- **Same id, same footprint, same file name** → no map changes and no code changes: the new
+  PNG is the tile (`platform_sun_lounger.png`, `deco_sun_chibi.png`…).
+- **Ground** becomes a strip atlas: its registry entry turns into
+  `RealmTiles.Ground(set, dir, id, name, colour, stem, group)` and the art into `<stem>.png`
+  (swatch) + `<stem>_atlas.png`. Ids and autotile groups stay, so maps stay.
+- **A new tile** (the far sky) needs a registry line and a sidecar; the band maps take it
+  through their realm's sky recipe (`Tools/realm_maps/build_band_maps.py`, `sky_beach`) and
+  are regenerated — the diff must touch only the canvas colour and far layers.
+- **Sidecars carry provenance:** the prompt as typed, the sheet id, the model, the tool.
+- **A foe's scene is written by the tool** from its clip table (`build_foes.py`): one
+  `AtlasTexture` per pose, one `Animation` per clip, keys naming their pose. The script picks
+  a clip in `UpdateAnimator` (`BaseFoe`, the fighters' contract); `death` is played by a husk
+  because a dead foe is freed at once (`FoeHusk`).
+- After any art change: `Godot --headless --path . --import`, then build, then the checks.
+
+## 7. Looking — in the engine, not on the sheet
+
+A contact sheet cannot show what matters (KNOWLEDGE v0.10.9); three things in the pilot were
+only visible in the game: the ground's first body read as wallpaper on a wall, the sun's
+ring read as a target on the platform in front of it, and the sea's glints were busy behind
+the fighter.
+
+```bash
+# the map alone, four views (spawn, mid, high, far)
+open -g -n -W --env HOME=<scratch>/home -a /Applications/Godot_mono.app --args --path "$PWD" \
+     --resolution 1152x648 res://Scenes/MapCreation/MapScreenshot.tscn -- --out=<dir> --map=beach_
+# the slice: the real Arena, Pomegraknight for scale, the foe in every state, then alive
+open -g -n -W --env HOME=<scratch>/home --env FABLELAND_SAVE_DIR=<scratch>/saves -a /Applications/Godot_mono.app \
+     --args --path "$PWD" -s Docs/Art/StyleExploration/vkb/stage_slice.gd -- --out=<dir> --scratch=<scratch>/home
+```
+
+`stage_slice.gd` lives under `StyleExploration/` (a `.gdignore` folder), so it is not part of
+the project; it refuses to run against a real `user://`. The captures the owner was shown are
+in `Docs/Art/StyleExploration/vkb/shots/`.
+
+**Checks before a commit:** `dotnet build`, `MapContentCheck`, `RunWalkCheck`, and — when a
+foe's scene or body changes — `BossFightCheck` and `FeedbackCheck` (40-QA.md).
+
+## 8. The pilot's ledger
+
+| # | Sheet | Model | Credits | Kept? |
+|---|---|---|---:|---|
+| 1 | `VKB-VK-CRAB` — the crab in gouache | GPT Image 2.5, 1:1 | 20 | **No** — foes keep the house style (the owner's ruling, the same day) |
+| 2 | `VKB-VK-GROUND` — two slabs | GPT Image 2.5, 16:9 | 20 | yes |
+| 3 | `VKB-VK-WIDE` — lounger, bench, campfire | GPT Image 2.5, 16:9 | 20 | yes |
+| 4 | `VKB-VK-SKY` — sun, three clouds | GPT Image 2.5, 1:1 | 20 | yes |
+| 5 | `FOE-VK-CRAB` — the crab in the house style, sixteen poses | GPT Image 2.5, 1:1 | 20 | yes — **the test sheet for the owner** |
+
+Five images, 100 credits (2535 → 2435). The month's 100 free images were already used; every
+image cost credits. Phase 1's cap was 10 images, the pilot's is 40.
+
+## 9. Phase 2 (planned, not done)
+
+The rest of the beach kit (palm, tower, sand castle, sign, tsunami); far pieces to pin over
+the sky (a headland and lighthouse, a sail); the seagull and its poop in the house style;
+the older `seashore*` maps' canvases; optionally the overworld page kit in VK-B. Then this
+document loses its "phase 1" notes, and `RealmStyleBible.md` gains a Beach section.
