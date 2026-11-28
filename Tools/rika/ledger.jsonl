@@ -1,0 +1,7 @@
+{"at": "2026-11-28T22:44:12+0400", "event": "submit", "character": "pixolotl", "job": "hurt_a", "endpoint": "generate-v2", "gen_id": "81a2a096-b109-47da-9488-8a5ae5f89076", "balance_before": 206, "charged": 8}
+{"at": "2026-11-28T22:48:18+0400", "event": "succeeded", "character": "pixolotl", "job": "hurt_a", "gen_id": "81a2a096-b109-47da-9488-8a5ae5f89076", "balance_after": 198, "spent": 8, "seconds": 244.8}
+{"at": "2026-11-28T22:51:38+0400", "event": "submit", "character": "pixolotl", "job": "hurt_b", "endpoint": "generate-v2", "gen_id": "239b21eb-8b89-4987-9181-62468ad5653c", "balance_before": 198, "charged": 8}
+{"at": "2026-11-28T22:51:40+0400", "event": "submit", "character": "pixolotl", "job": "stun_a", "endpoint": "generate-v2", "gen_id": "2a867471-a098-48b4-96b0-6e4d9ade5155", "balance_before": 190, "charged": 8}
+{"at": "2026-11-28T22:54:20+0400", "event": "succeeded", "character": "pixolotl", "job": "hurt_b", "gen_id": "239b21eb-8b89-4987-9181-62468ad5653c", "balance_after": 182, "spent": 8, "seconds": 160.3, "note": "ran beside stun_a: the balance after covers both; 8 is what this submit took (198 -> 190)"}
+{"at": "2026-11-28T22:55:57+0400", "event": "submit", "character": "pixolotl", "job": "overcharge_a", "endpoint": "generate-v2", "gen_id": "0b3da5b0-7d09-4af3-b637-fc601770cf9b", "balance_before": 182, "charged": 8}
+{"at": "2026-11-28T22:56:29+0400", "event": "succeeded", "character": "pixolotl", "job": "stun_a", "gen_id": "2a867471-a098-48b4-96b0-6e4d9ade5155", "balance_after": 174, "spent": 16, "seconds": 287.8}

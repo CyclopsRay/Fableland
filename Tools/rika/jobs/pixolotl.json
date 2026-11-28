@@ -1,0 +1,143 @@
+{
+  "character": "Pixolotl",
+  "raw_dir": "Assets/Sprites/Protagonists/Pixolotl/Pixo_{job}/_rika",
+  "clip_path": "Assets/Sprites/Protagonists/Pixolotl/Pixo_{job}/Pixo_{job}.png",
+  "show_dir": "Docs/Art/RikaAnimation",
+  "show_columns": 8,
+  "show_fps": 12,
+  "compare": {
+    "sheet": "Assets/Sprites/Protagonists/Pixolotl/Pixo_idle/Pixo_idle.png",
+    "cell": [
+      256,
+      256
+    ],
+    "fps": 8,
+    "label": "existing: idle",
+    "character_height": 235
+  },
+  "scale_note": "Drawn 192 px tall in a 256 px frame so the body has room to move; her older 256 px sheets draw her about 235 px tall. A scene that shows both scales these clips by 235/192.",
+  "defaults": {
+    "endpoint": "generate-v2",
+    "reference": {
+      "source": "Assets/Sprites/Protagonists/Pixolotl/Pixolotl_InGame.png",
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128
+    },
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": false
+    },
+    "post": {
+      "tolerance": 90,
+      "global_tolerance": 60,
+      "fringe": 0,
+      "fringe_tolerance": 150,
+      "speck": 0,
+      "key_excess": 60,
+      "key_excess_global": 90
+    },
+    "clip": {
+      "columns": 4,
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "prompt_parts": {
+    "who": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail.",
+    "close": "Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+  },
+  "jobs": {
+    "hurt": {
+      "about": "On-hit flinch: struck from the front, snaps back, recovers to the idle pose. One-shot.",
+      "reference": {
+        "end": "start"
+      },
+      "params": {
+        "seed": 4111,
+        "use_end_image": true,
+        "prompt": "{who} She suddenly flinches in pain: her head and upper body jerk back to the left, eyes squeezed shut, mouth open in a yelp, both arms flung up, gills flattened backward, tail whipping forward. She drifts a short way back, wobbles, then recovers and floats back to her starting pose. {close}"
+      },
+      "use": "b",
+      "takes": {
+        "a": {
+          "prompt": "{who} She is struck in the chest by an unseen blow coming from the right: her head and upper body snap back to the left, eyes squeezed shut, mouth open in pain, both arms flung up, gills flattened backward, tail whipping forward. She is knocked a short way back, wobbles, then recovers and floats back to her starting pose. {close}",
+          "seed": 4101,
+          "note": "Motion good; 'an unseen blow coming from the right' was drawn as a blue-white gust of wind across frames 1-5."
+        }
+      }
+    },
+    "stun": {
+      "about": "Dizzy sway while stunned. Starts from the idle pose, then sways; the sway is the loop.",
+      "params": {
+        "seed": 4102,
+        "output_frames": 24,
+        "prompt": "{who} She is dazed and dizzy: her eyes turn into swirls, her mouth hangs open, her head lolls and rolls in a slow circle, her gills droop, her arms dangle limp, and her whole body sways loosely left and right as if about to faint, the tail hanging slack and swinging gently. She keeps swaying dizzily to the very end. {close}"
+      },
+      "clip": {
+        "fps": 10,
+        "loop": true
+      }
+    },
+    "rewind": {
+      "about": "Shift (RANIBOBER), held: time runs backward. A slow backward somersault that ends where it began, so it loops.",
+      "reference": {
+        "end": "start"
+      },
+      "params": {
+        "seed": 4103,
+        "output_frames": 24,
+        "use_end_image": true,
+        "prompt": "{who} She curls up tight into a ball, hugging her knees, eyes closed in concentration, her tail wrapped around her body, and turns one full slow backward somersault on the spot, rolling counter-clockwise, her gills and poncho trailing behind the spin. She completes the turn and uncurls into her starting pose. {close}"
+      },
+      "clip": {
+        "fps": 12,
+        "loop": true
+      }
+    },
+    "overcharge": {
+      "about": "E (SOBRECARGA), on the click: gathers, bursts open, settles back to idle. One-shot.",
+      "reference": {
+        "end": "start"
+      },
+      "params": {
+        "seed": 4104,
+        "output_frames": 16,
+        "use_end_image": true,
+        "prompt": "{who} She pulls her arms and tail in tight and hunches forward. Then she springs open: arms thrown wide, chest out, head thrown back, mouth open in a happy shout, every gill fanned out to its full spread, the poncho and tail flaring outward. She holds this wide-open pose for a beat, then relaxes back into her starting pose. {close}"
+      },
+      "clip": {
+        "fps": 12,
+        "loop": false
+      }
+    },
+    "swim": {
+      "about": "Swimming in a water volume. Starts upright, tips forward, then the swim cycle; the cycle is the loop.",
+      "params": {
+        "seed": 4105,
+        "output_frames": 24,
+        "prompt": "{who} She tips forward and stretches out flat like a swimming axolotl, belly down, head leading to the right, arms tucked back along her sides, and swims on the spot: her long tail swishes up and down in a steady rhythm behind her, her gills streaming backward, her body gently undulating. She keeps swimming the same way to the very end. {close}"
+      },
+      "clip": {
+        "fps": 12,
+        "loop": true
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "character": "pixolotl",
+  "job": "hurt",
+  "take": "b",
+  "endpoint": "generate-v2",
+  "request": {
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 4111,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She suddenly flinches in pain: her head and upper body jerk back to the left, eyes squeezed shut, mouth open in a yelp, both arms flung up, gills flattened backward, tail whipping forward. She drifts a short way back, wobbles, then recovers and floats back to her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "references": [
+      "hurt_b_start.png",
+      "hurt_b_end.png"
+    ],
+    "reference_spec": {
+      "source": "Assets/Sprites/Protagonists/Pixolotl/Pixolotl_InGame.png",
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128,
+      "end": "start"
+    }
+  },
+  "result": {
+    "gen_id": "239b21eb-8b89-4987-9181-62468ad5653c",
+    "job_type": "animation",
+    "status": "succeeded",
+    "animation_version": 2,
+    "processing_stage": "generating",
+    "input_params": {
+      "seed": 4111,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She suddenly flinches in pain: her head and upper body jerk back to the left, eyes squeezed shut, mouth open in a yelp, both arms flung up, gills flattened backward, tail whipping forward. She drifts a short way back, wobbles, then recovers and floats back to her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow.",
+      "ai_expand": true,
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "output_frames": 16,
+      "color_count": 128,
+      "use_mid_image": false,
+      "use_end_image": true
+    },
+    "output_params": null,
+    "created_at": "2026-11-28T18:51:38.852054+00:00",
+    "updated_at": null,
+    "error": null,
+    "outputs": 1
+  },
+  "seconds": 160.3,
+  "credits": {
+    "before": 198,
+    "after": 182,
+    "spent": 8,
+    "note": "Submitted two seconds before stun_a; the balance after covers both jobs. 8 is what this job's submit took (198 -> 190)."
+  }
+}
