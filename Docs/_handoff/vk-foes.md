@@ -29,7 +29,18 @@ commits; the integrator applies the version trio, `KNOWLEDGE.md`, `Migration.md`
 | — | — | nothing generated yet | | 0 | |
 
 Prompts are in `Tools/foe_art/foe_prompts.json` (`VKF-CRAB-CONCEPT`, `VKF-GULL-CONCEPT` are
-written and waiting); `build_foes.py --prompts` prints them filled in.
+written and waiting); `build_foes.py --prompts` prints them filled in. On the Tripo page this
+session's prompts start with "Foe design sheet" (concepts) or "Foe sprite sheet" (pose
+sheets), so its results can be told from the other sessions'.
+
+**Where this line's originals live:** `Docs/Art/StyleExploration/vkfoes/originals/<id>.png`,
+**tracked** (the owner asked for the generated images to be saved in the repo); the foe tools
+look there first and in the git-ignored `_originals/` second (the pilot's `FOE-VK-CRAB`).
+
+**The review step** (`Tools/foe_art/concept_sheet.py <id> --clean
+Docs/Art/StyleExploration/vkfoes/stage --out <dir>`): a concept sheet is cut into its
+candidates and becomes two pictures — the candidates enlarged and lettered, and the same
+candidates at game size beside the real Pomegraknight on a capture of the beach.
 
 ## What changed (changelog paragraph for the integrator)
 

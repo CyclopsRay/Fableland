@@ -50,6 +50,18 @@ import common as C  # noqa: E402
 REPO = C.REPO
 RECIPE = HERE / "foe_prompts.json"
 
+# Where a foe's generated original is looked for: the tracked home of this line's own sheets
+# first, then the git-ignored folder the pilot's sheets were fetched into.
+FOE_ORIGINALS = REPO / "Docs" / "Art" / "StyleExploration" / "vkfoes" / "originals"
+
+
+def find_original(sheet_id: str, src: Path | None = None) -> Path | None:
+    legacy = A.ORIGINALS if isinstance(A.ORIGINALS, Path) else None
+    for folder in ([src] if src else [FOE_ORIGINALS, legacy]):
+        if folder and (Path(folder) / f"{sheet_id}.png").is_file():
+            return Path(folder) / f"{sheet_id}.png"
+    return None
+
 
 def _pixels_per_metre() -> float:
     text = (REPO / "Scripts" / "Foundation" / "Units.cs").read_text(encoding="utf-8")
@@ -147,8 +159,8 @@ def baseline_of(spec: dict, scale: float) -> int:
     return int(round(ch / 2 + spec["foot_m"] * PPM / scale))
 
 
-def build_sheet(name: str, spec: dict, src: Path):
-    rgba = A.key(A.load_rgb(src / f"{spec['sheet']}.png"), despill="all", hue=0.30)
+def build_sheet(name: str, spec: dict, original: Path):
+    rgba = A.key(A.load_rgb(original), despill="all", hue=0.30)
     cols, rows = spec["grid"]
     boxes = A.split_grid(rgba[..., 3], cols, rows)
     cw, ch = spec["cell"]
@@ -288,13 +300,13 @@ def clips_meta(spec: dict) -> dict:
     return out
 
 
-def export(name: str, src: Path, sheet_path=None) -> bool:
+def export(name: str, src: Path | None, sheet_path=None) -> bool:
     spec = FOES[name]
-    original = src / f"{spec['sheet']}.png"
-    if not original.is_file():
-        print(f"  {name}: skipped — no original {original.name} in {src} (pass --src DIR)")
+    original = find_original(spec["sheet"], src)
+    if original is None:
+        print(f"  {name}: skipped — no original {spec['sheet']}.png in {src or FOE_ORIGINALS} (pass --src DIR)")
         return False
-    sheet, baseline, measured, scale = build_sheet(name, spec, src)
+    sheet, baseline, measured, scale = build_sheet(name, spec, original)
     png = REPO / spec["png"]
     png.parent.mkdir(parents=True, exist_ok=True)
     C.to_pil(sheet).save(png, optimize=True)
@@ -372,7 +384,7 @@ def main() -> int:
         for sheet_id in recipe()["sheets"]:
             print(f"== {sheet_id} [{recipe()['sheets'][sheet_id]['aspect']}]\n{prompt(sheet_id)}\n")
         return 0
-    src = Path(sys.argv[sys.argv.index("--src") + 1]) if "--src" in sys.argv else A.ORIGINALS
+    src = Path(sys.argv[sys.argv.index("--src") + 1]) if "--src" in sys.argv else None
     sheet_path = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
     skip = {sys.argv[i + 1] for i, a in enumerate(sys.argv) if a in ("--src", "--sheet") and i + 1 < len(sys.argv)}
     wanted = [a for a in sys.argv[1:] if not a.startswith("--") and a not in skip] or list(FOES)

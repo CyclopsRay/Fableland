@@ -134,7 +134,7 @@ def main() -> int:
     def opt(name, default=None):
         return Path(args[args.index(name) + 1]) if name in args else default
 
-    src = opt("--src", A.ORIGINALS)
+    src = opt("--src", C.REPO / "Docs" / "Art" / "StyleExploration" / "vkfoes" / "originals")
     original = opt("--file", src / f"{args[0]}.png")
     out = opt("--out", Path("."))
     clean = opt("--clean")
