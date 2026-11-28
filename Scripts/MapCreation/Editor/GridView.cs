@@ -44,10 +44,11 @@ public partial class GridView : Control
     public Vector2I? HoverCell => _lastCursorCell;
 
     private Vector2 _pan = Vector2.Zero;
-    private float _zoom = 1f;
+    // The canvas opens at the game's own view: a metre is 32 design pixels (Units.ViewZoom).
+    private float _zoom = Units.ViewZoom;
     public float Zoom => _zoom;
 
-    private const float ZoomMin = 0.25f;
+    private const float ZoomMin = 0.125f;
     private const float ZoomMax = 4.0f;
     private const float ZoomFactor = 1.1f;
 
@@ -111,7 +112,7 @@ public partial class GridView : Control
     {
         Vector2 center = Size / 2f;
         Vector2 worldAtCenter = ScreenToWorld(center);
-        _zoom = 1f;
+        _zoom = Units.ViewZoom;
         _pan = center - worldAtCenter * _zoom;
         ViewChanged?.Invoke();
         QueueRedraw();

@@ -85,6 +85,7 @@ public partial class MapBrowser : Control
     }
 
     private string _mapsDir;
+    private string _userRoot;
     private string _builtInMapsDir;
 
     private readonly List<Entry> _entries = new();
@@ -127,7 +128,10 @@ public partial class MapBrowser : Control
 
     public override void _Ready()
     {
-        _mapsDir = ProjectSettings.GlobalizePath("user://maps");
+        // Everything the browser writes goes to this build's folder; maps an older build left
+        // are listed from theirs until they are saved here (UserMapStore).
+        _userRoot = ProjectSettings.GlobalizePath("user://");
+        _mapsDir = UserMapStore.FolderIn(_userRoot);
         _builtInMapsDir = ProjectSettings.GlobalizePath(BuiltInDirectory);
         try
         {
@@ -593,6 +597,10 @@ public partial class MapBrowser : Control
 
         List<Entry> builtIns = CollectMaps(_builtInMapsDir, true);
         List<Entry> mine = CollectMaps(_mapsDir, false);
+        var carried = new HashSet<string>();
+        foreach (Entry entry in mine) carried.Add(entry.Doc.Id);
+        foreach (Entry older in CollectMaps(UserMapStore.OlderFolderIn(_userRoot), false))
+            if (carried.Add(older.Doc.Id)) mine.Add(older);     // not saved by this build yet
 
         var builtInIds = new HashSet<string>();
         foreach (Entry entry in builtIns) builtInIds.Add(entry.Doc.Id);
@@ -927,7 +935,8 @@ public partial class MapBrowser : Control
     private void CreateOverrideAndOpen(MapDocument builtIn)
     {
         if (builtIn == null || string.IsNullOrWhiteSpace(builtIn.Id)) return;
-        string overridePath = Path.Combine(_mapsDir, builtIn.Id + ".json");
+        // a copy an older build made is opened as it is (and saved here from then on)
+        string overridePath = UserMapStore.Find(_userRoot, builtIn.Id) ?? Path.Combine(_mapsDir, builtIn.Id + ".json");
         if (!File.Exists(overridePath))
         {
             SaveOverrideAndOpen(builtIn, overridePath);
