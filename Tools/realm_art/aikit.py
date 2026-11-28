@@ -28,7 +28,12 @@ from common import CELL
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "overworld_art"))
 import build_kits as K  # noqa: E402  — the one magenta matte (KNOWLEDGE v0.11.4)
 
-ORIGINALS = C.REPO / "Docs" / "Art" / "StyleExploration" / "_originals"   # git-ignored
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import art_originals  # noqa: E402
+
+# The full-size generated images are not in git. `ORIGINALS / "<id>.png"` finds one wherever
+# it is — the durable folder, this checkout, another worktree (Tools/art_originals.py).
+ORIGINALS = art_originals.search_folder()
 
 
 # ------------------------------------------------------------------------ sheets

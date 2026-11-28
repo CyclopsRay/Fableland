@@ -29,7 +29,8 @@ it writes and the total weight.
     python3 Tools/overworld_art/build_kits.py --prompts VK         # the prompts that made a kit
 
 The originals are not in git (1 – 2 MB each). `--src` names their folder; the default
-is `Docs/Art/StyleExploration/_originals` under the repository root. Use the Homebrew Python
+is wherever `Tools/art_originals.py` finds them (a durable folder, or
+`Docs/Art/StyleExploration/_originals` of this or another worktree). Use the Homebrew Python
 on the dev Mac (`/opt/homebrew/bin/python3`): it has Pillow and numpy.
 """
 
@@ -44,7 +45,10 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_SRC = ROOT / "Docs" / "Art" / "StyleExploration" / "_originals"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import art_originals  # noqa: E402
+
+DEFAULT_SRC = art_originals.search_folder()   # `/ "KIT-VK-G.png"` finds it in any originals folder
 DEFAULT_OUT = ROOT / "Assets" / "Sprites" / "Map" / "Overworld"
 
 STAMP_LONG_SIDE = 256      # px; a stamp is drawn 40-200 px tall on screen

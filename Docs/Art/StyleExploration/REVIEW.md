@@ -1,6 +1,6 @@
 # Realm style exploration — art-direction review
 
-*2026-11-25. Covers all 78 concept images in `img/` (34 from GPT Image 2.5, 44 from Midjourney v8.2), read against the brief in `README.md`, the style bible (§0, §2.4, §2.6, §2.8) and what ships today. The gallery for choosing is `index.html` in this folder. Nothing here changes a shipped asset.*
+*2026-11-25. Covers all 78 concept images (then in `img/`; since the picks each is filed in its realm's home, `Docs/Art/Realms/<Realm>/concept/` or `explored/`) (34 from GPT Image 2.5, 44 from Midjourney v8.2), read against the brief in `README.md`, the style bible (§0, §2.4, §2.6, §2.8) and what ships today. The gallery for choosing is `index.html` in this folder. Nothing here changes a shipped asset.*
 
 **The owner's picks (2026-11-28) are in `PICKS.md`** — seven match the verdicts below; VK (B), TD (C) and TF (B) are the owner's own.
 

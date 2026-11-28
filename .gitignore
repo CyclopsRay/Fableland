@@ -36,8 +36,11 @@ Icon
 # Claude
 .claude/
 
-# Full-size AI concept images (previews in img/ are tracked)
+# Full-size AI images (previews are tracked under Docs/Art/Realms/ and Docs/Art/StyleExploration/;
+# Tools/art_originals.py finds the full-size files). ArtOriginals/ is their durable home in the
+# main checkout, beside .secrets/.
 Docs/Art/StyleExploration/_originals/
+/ArtOriginals/
 
 # API keys and other secrets (never committed; see KNOWLEDGE v0.12.22)
 .secrets/

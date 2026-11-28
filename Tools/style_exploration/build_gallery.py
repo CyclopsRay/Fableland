@@ -7,7 +7,11 @@ Reads, from Docs/Art/StyleExploration/:
   review.json    the art-direction notes: per-world verdict, recommended pick and
                  runner-up, and one line per image (the long form is REVIEW.md)
 and writes one self-contained page (inline CSS and JS, the data embedded as JSON) that
-loads the previews by relative path from img/. It also refreshes ref/<WORLD>.jpg, small
+loads the previews by relative path. Since the picks each preview is filed in its realm's
+home, Docs/Art/Realms/<Realm>/concept|explored/ (manifest.json's `path`,
+Tools/style_exploration/realm_homes.py), so the page links there. `--flat` writes the old
+`img/<file>` links instead: the form the published gallery uses, where each file is published
+at that path from wherever it sits on disk. It also refreshes ref/<WORLD>.jpg, small
 copies of the shipped reference renders, so the page can show "what ships today" beside
 the concepts.
 
@@ -26,6 +30,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DIR = os.path.join(ROOT, 'Docs', 'Art', 'StyleExploration')
+FLAT = '--flat' in sys.argv
 
 
 def load(name):
@@ -87,11 +92,13 @@ def build():
                 entry = {'title': im['id'], 'pitch': ''}
             if not rv['notes'].get(stem):
                 problems.append('review.json has no note for ' + stem)
-            if not os.path.exists(os.path.join(DIR, 'img', im['file'])):
-                problems.append('missing file img/' + im['file'])
+            on_disk = os.path.join(ROOT, im['path']) if im.get('path') else os.path.join(DIR, 'img', im['file'])
+            if not os.path.exists(on_disk):
+                problems.append('missing file ' + os.path.relpath(on_disk, ROOT))
+            src = 'img/' + im['file'] if FLAT else os.path.relpath(on_disk, DIR).replace(os.sep, '/')
             return {'key': stem, 'id': im['id'], 'letter': im['letter'],
                     'variant': im.get('variant') or 0, 'title': entry['title'],
-                    'pitch': entry['pitch'], 'model': im['model'], 'src': 'img/' + im['file'],
+                    'pitch': entry['pitch'], 'model': im['model'], 'src': src,
                     'w': im['size'][0], 'h': im['size'][1], 'note': rv['notes'].get(stem, '')}
 
         main = sorted((i for i in ims if not i.get('variant')), key=lambda i: i['letter'])

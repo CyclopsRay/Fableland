@@ -26,7 +26,7 @@ the effect area is the runtime collider/trigger and may be smaller than the visi
 
 ## Style lock — VK-B, a mid-century gouache picture book
 
-The picture is the picked concept (`StyleExploration/img/VK-B.jpg`) with the two faults the
+The picture is the picked concept (`Realms/VanillaKingdom/concept/VK-B.jpg`) with the two faults the
 review named taken out — the airbrushed glow and the naturalistic rendering — so that what is
 left is flat: a beach at golden hour, a vanilla-pink sky over a level turquoise sea, pale sand
 on dark rock. Every rule below is written so that it can be checked on a sprite.

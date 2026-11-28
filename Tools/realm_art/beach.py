@@ -9,7 +9,7 @@ walkable top, how a wall and a roof are painted — is `Docs/Art/BeachTileSet.md
 
 Unlike the other realm modules this one does not paint from nothing. *The image model
 paints, code cuts*: the marks come from sheets generated in Tripo Studio (prompts in
-`vkb_prompts.json`, originals git-ignored under `Docs/Art/StyleExploration/_originals/`),
+`vkb_prompts.json`, originals not in git — `Tools/art_originals.py` finds them),
 and this script keys them, cuts them, fits each piece on its footprint canvas, turns the
 painted slab of ground into strip atlases and paints the one thing that has to tile over
 sixteen cells — the sky — itself. Same originals in, same bytes out. `aikit.py` holds the
@@ -35,7 +35,7 @@ SET = "vk"
 RECIPE = Path(__file__).with_name("vkb_prompts.json")
 
 # ---------------------------------------------------------------------- palette
-# Sampled from the picked concept (StyleExploration/img/VK-B.jpg). The lock is in
+# Sampled from the picked concept (Docs/Art/Realms/VanillaKingdom/concept/VK-B.jpg). The lock is in
 # BeachTileSet.md; these are the swatches code paints with.
 VANILLA = "#F4A89F"      # sky, top — also the realm's canvas colour
 BLUSH = "#F7AE9C"
