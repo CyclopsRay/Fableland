@@ -1,45 +1,179 @@
-# Beach Combat-Map Tile Set
+# Vanilla Kingdom Combat-Map Tile Set — the Beach
 
-Production catalog for the beach assets used by `Docs/MapCreation.gdd`. One map cell
-is 64 px / 2 m. The footprint is authoring occupancy; the effect area is the runtime
-collider/trigger and may be smaller than the visible art.
+Production catalog for the Vanilla Kingdom's combat-map assets (`vk`), used by
+`Docs/MapCreation.gdd`. One map cell is 64 px / 2 m. The footprint is authoring occupancy;
+the effect area is the runtime collider/trigger and may be smaller than the visible art.
 
-> **This is one realm of six.** The beach is the Vanilla Kingdom tile set (`vk`). Every other
-> world has its own art language and kit — see **`Docs/Art/RealmStyleBible.md`**. Two things
-> differ here from those code-painted sets: beach sprites keep free transparent padding (they
-> are trimmed and fitted, not pinned to their footprint), and the beach's ground atlases are
-> shown on the editor canvas only — in play `ground.sand` / `ground.grass` draw their seamless
-> fills (`TileVisualResolver`, `MapCreation.gdd` §2.5).
+> **The Vanilla Kingdom is being repainted in its picked direction, VK-B — a mid-century
+> gouache picture book** (`StyleExploration/PICKS.md`). It is the pilot world: the other eight
+> follow the same pipeline, **`Docs/Art/RealmRepaintPipeline.md`**.
+>
+> **v0.12.16 is the reference slice**, for the owner to approve before the rest: both grounds
+> (strip atlases, in play), two platforms, the bonfire, the sun and three clouds, a far sky
+> and sea — the pieces one beach map needs. **Still the shipped watercolour until phase 2:**
+> the palm tree, the lifeguard tower, the sand castle, the caution sign and the tsunami. A
+> beach map therefore shows both hands at once today; that is the state of a branch waiting
+> for a yes, not the intended look.
+>
+> The kingdom has **three areas** (the owner, 2026-11-28): the beach side, its towns, and
+> Vanilla City, whose **Vanilla Castle** is where the kingdom's boss is fought. Only the beach
+> exists as a kit. The style lock below already binds town and castle pieces (§6); none is
+> drawn yet — the map plan is still being decided.
+>
+> **Maps only.** The crab, the seagull and its poop are characters: they are drawn in the
+> fighters' house style in every world (the owner, 2026-11-28; `50-ART-AUDIO.md` §3,
+> `Tools/foe_art/`), never in this medium.
 
-## Style lock
+## Style lock — VK-B, a mid-century gouache picture book
 
-- Storybook watercolor-and-ink sprites with bold dark-brown outlines.
-- Warm sand, sun-bleached wood, teal accents, coral-orange highlights, and coastal greens.
-- Transparent backgrounds, no white sticker border, no baked floor or cast shadow.
-- Orthographic side-view silhouettes that remain legible when scaled to their footprint.
-- Decorative overhang is allowed; collision must always come from the tile effect area
-  (the full footprint when `TileDef.EffectArea` is absent).
+The picture is the picked concept (`StyleExploration/img/VK-B.jpg`) with the two faults the
+review named taken out — the airbrushed glow and the naturalistic rendering — so that what is
+left is flat: a beach at golden hour, a vanilla-pink sky over a level turquoise sea, pale sand
+on dark rock. Every rule below is written so that it can be checked on a sprite.
+
+### 1. What a mark is
+
+- A mark is **one flat shape of opaque, chalky paint whose edge runs dry.** Inside the shape
+  the paint is one colour; along one side the brush runs out and what is underneath shows
+  through in streaks.
+- **A form is two or three such shapes** — a light one, a mid one, one shadow shape — and
+  never more than four tones. Shapes overlap like cut paper; overlapping is how a new colour
+  is made.
+- Where something must end softly it ends in **dry-brush streaks**, never in a blend.
+- **Light comes from straight above:** tops are light, undersides are navy, and there is no
+  left or right. Every piece can therefore be mirrored (`PlacedTile.FlipX`) and no baked
+  shadow can point the wrong way (KNOWLEDGE v0.11.4).
+- **Shapes are big.** The smallest shape that matters is a quarter of a metre (8 px in game).
+  Everything is drawn as if seen from across the beach.
+
+### 2. Forbidden
+
+- **Outlines** — no ink, no key line, no dark edge. (The watercolour kit had them. In this
+  game an outline now means *actor*: fighters and foes have one, the world does not.)
+- **Gradients, airbrush, glow, bloom, gloss.** No soft shadow under a prop, no cast shadow.
+- Wet blooms and paper stains; photographic texture; **pure black and pure white**.
+- Lettering, pictograms that need reading, frames, borders, a white sticker edge.
+- **Saturated red in scenery**, and pomegranates anywhere near the fight (§5).
+- **Anything that hangs into the fighting band:** rags, bunting, banners, lanterns on strings.
+- **Heavy dark paint.** A piece that is more than half navy belongs to HollowCastle, whose
+  pick (HC-C) is also gouache: the Dungeon is thick, dark and indoors; the Vanilla Kingdom is
+  sunlit, flat and open to the sky. The one dark mass here is the rock under the ground.
+
+### 3. Palette
+
+Sampled from the concept and from the sheets that were kept. Code paints with the names in
+`Tools/realm_art/beach.py`; prompts name the colours in words.
+
+| Swatch | Hex | Where |
+|---|---|---|
+| Vanilla pink | `#F4A89F` | the sky's top band — **the realm's canvas colour** |
+| Blush · Peach · Melon | `#F7AE9C` · `#FAB59A` · `#FBC3A0` | the sky's middle bands |
+| Apricot | `#FBD2AA` | the glow along the horizon; glints on the water |
+| Cream | `#FCE8C2` | the sun, clouds, foam, a mattress, **every light cap** |
+| Cloud shade | `#F6B256` | the underside of a cloud |
+| Sand | `#F6D3C3` over `#F3BE99` | the beach's cap, lightest at the walking line |
+| Ochre | `#BB772F` | the rim under the sand |
+| Turf | `#BFCAAA` over `#779159` | the grassy bank's cap; dark earth `#3E352E` under it |
+| Driftwood | `#D6AD74`, pale `#EBD8BB`, dark `#96704E` | timber, frames, stilts, decks |
+| Thatch | `#E9A969` | the roofs of huts |
+| Coral | `#EB6141`; chalky `#C76D5F` on anything larger than a platform | stripes, awnings, tiled roofs, flowers |
+| Mauve | `#B9A3B6` | far land, the sea's far edge |
+| Lagoon · Turquoise · Tide | `#83B5B5` · `#739FB4` · `#628DA6` | the sea, far to near |
+| Stone | `#344059`, `#5F6E6C`, `#715D4E` | the course of rock under a cap |
+| Slate | `#3A4960` | the deep body of every cliff, wall and terrace |
+| Navy | `#1E3141` | **the one shadow colour**; openings; never black |
+
+Nothing in the scenery is more saturated than the coral, and the bright coral is never bigger
+than a platform. The only fully saturated things on screen are actors, hazards and effects.
+
+### 4. A light cap on every walkable top
+
+Wherever a fighter can stand, the standing surface is **the lightest thing in its wall**,
+laid as a band along the top: pale sand on the beach, a paler edge on turf, cream on a
+mattress, a bleached plank on a deck, a cream ridge on a roof.
+
+- On ground the cap is the top quarter of a cell (0.5 m) and sits exactly on the collider's
+  top; the rim under it (ochre, dark earth) is the second read.
+- On a platform the cap is the canvas's top row (`RealmStyleBible` §2.2). `aikit.light_cap`
+  lays a thin cream line along a deck's top whatever the sheet painted there, so no generated
+  piece can break the rule.
+- Nothing that cannot be stood on is as light as a cap, except the sky.
+
+### 5. A fighter reads first
+
+- The band the fighters stand against is **flat**: the sea is three level bands, its glints
+  stop well above the ground line, and far land is a single mauve.
+- **The world has no outline; the actors do.** That is the first separation, and it is why
+  foes are not painted in this medium.
+- The second is saturation (§3). Pomegraknight is this kingdom's hero and she is pomegranate
+  red: no red fruit, red flower or red roof stands in the fighting band, and the kingdom's own
+  plant — the pomegranate tree — is a far or near-layer piece only.
+- Detail lives below the walking line and at the frame's edges (a near layer of dark leaves
+  is the concept's own device), never at fighter height.
+- A hazard is the exception on purpose: a fire is apricot, coral and cream at full strength,
+  because its sprite is its warning.
+
+### 6. Buildings — the towns and Vanilla Castle
+
+Not drawn yet; bound already. A building is a stack of flat shapes like everything else.
+
+- **A wall is one light shape and one shade shape.** The lit face is vanilla plaster
+  (`#FBE9C8`) or driftwood; the shade — a side that turns away, the band under an eave — is
+  mauve-peach (`#D9A79A`) on plaster and dark driftwood on timber. Its lower third may carry
+  a dry-brushed drift of ochre dust. Masonry is **never drawn stone by stone**: three to five
+  short dry dashes say "courses", and nothing lines up into a grid.
+- **An opening is one navy shape** — door, window, arch — with at most a cream sill. No
+  frames, no glazing bars, no light inside (lit windows are the Dark Wood's).
+- **A roof is one flat shape** — thatch on a hut, coral tile in a town, a coral cone on a
+  castle tower — with a darker band under its eave. Tiles are two rows of scallop dashes at
+  most. **A roof that can be stood on carries a cream ridge**, flat along its canvas top; a
+  roof that cannot is steeper and has none.
+- **A wall behind the fight is quiet:** one pale tone, few marks, no openings at fighter
+  height. A façade may be busy only above the fighting band.
+- **Timber** — piers, stilts, gantries, balconies — is driftwood with navy undersides; a deck
+  is a platform and takes the cap.
+- **Vanilla Castle** is the overworld's seat symbol made large: cream towers, coral cones,
+  crenellations as flat notches, arcades open to the pink sky. It is the *sunlit* castle —
+  a castle room with no sky in it has become the Dungeon's. Inside, walls drop to the shade
+  tones (mauve, peach) so that floors and ledges stay the lightest things in the room.
+- **Awnings and parasols** are coral and cream stripes, as the lounger is; flags and bunting
+  are far-layer pieces only.
 
 ## Tile catalog
 
-| Registry id | Role | Footprint | Art | Status / effect-area contract |
-|---|---|---:|---|---|
-| `ground.sand` | Ground | 1x1 terrain cells | `Generated/terrain_sand_hill_atlas.png` | Wired to the 4-layer `terrain.sand_hill` classifier in the map creator; `ground_sand_seamless.png` remains its graceful fallback. |
-| `ground.grass` | Ground | 1x1 terrain cells | `Generated/ground_grass_seamless.png` | Seamless fill now joins without transparent gutters; `terrain.coastal_grass` remains reserved for edge/corner terrain variants. |
-| `platform.bench` | Platform | 2x1 | `Generated/platform_bench.png` | Compact map bench. Default collider is its complete footprint; author a seat-only shape with the effect painter when desired. |
-| `platform.sun_lounger` | Platform | 3x1 | `Generated/platform_sun_lounger.png` | Recreates the old angled wooden lounger rather than the front-facing bench. Default collider is its complete footprint; the effect painter owns any seat/backrest distinction. |
-| `platform.lifeguard_tower` | Platform | 4x8 | `Generated/platform_lifeguard_tower.png` | New art. Default collider is its complete footprint; author landings through the effect painter. |
-| `softvolume.palm_tree` | SoftVolume | 3x4 | `Generated/softvolume_palm_tree_v2.png` | Redrawn at 3:4 with dark ink only and no sticker outline. |
-| `softvolume.cloud1x1` | SoftVolume | 1x1 | `Generated/softvolume_cloud_small.png` | Redrawn compact cloud; no sticker outline. |
-| `softvolume.cloud2x1` | SoftVolume | 2x1 | `Generated/softvolume_cloud_medium.png` | Redrawn curled medium cloud; full footprint is enterable. |
-| `softvolume.cloud3x2` | SoftVolume | 3x2 | `Generated/softvolume_cloud_large.png` | Redrawn asymmetrical large cloud; full footprint is enterable. |
-| `deco.caution_sign` | Decoration | 1x2 | `Generated/deco_caution_monkey.png` | Restores the old tilted coral sign and cute monkey-skeleton pictogram; no sticker outline. |
-| `deco.sand_castle` | Decoration | 2x2 | `Legacy/deco_sand_castle.png` | Transferred from Unity; visual only. |
-| `deco.sun` | Decoration | 2x2 | `Generated/deco_sun_chibi.png` | Restores the old sleepy chibi smile and playful clockwise tilt; intended for Farview. |
-| `hazard.bonfire` | Hazard | 2x1 | `Generated/hazard_bonfire_flat.png` | Flat, tiny redraw based on the old small fire. Only the central 0.35 m-radius circle is hazardous. |
-| `hazard.tsunami_trigger` | Hazard | 1x1 | editor-color marker | Single-cell pressure trigger. Runtime scene performs storm fade, sustained shake, wave spawn, restoration, then cooldown. |
+| Registry id | Role | Footprint | Art | Hand | Notes |
+|---|---|---:|---|---|---|
+| `ground.sand` | Ground | 1x1 | `Ground/ground_sand_seamless_atlas.png` (swatch `ground_sand_seamless.png`) | **VK-B** | Strip atlas, in play since v0.12.16: pale sand over an ochre rim and a course of stone, on slate. |
+| `ground.grass` | Ground | 1x1 | `Ground/ground_grass_seamless_atlas.png` (swatch `ground_grass_seamless.png`) | **VK-B** | Strip atlas: turf over dark earth and the same stone. Cliffs, terraces and the arena's walls. |
+| `platform.sun_lounger` | Platform | 3x1 | `Platform/platform_sun_lounger.png` | **VK-B** | Lies flat; the mattress top is the walking line, on the canvas's top row. |
+| `platform.bench` | Platform | 2x1 | `Platform/platform_bench.png` | **VK-B** | One thick plank on two legs. |
+| `platform.lifeguard_tower` | Platform | 4x8 | `Platform/platform_lifeguard_tower.png` | watercolour | Phase 2. |
+| `softvolume.palm_tree` | SoftVolume | 3x4 | `SoftVolume/softvolume_palm_tree_v2.png` | watercolour | Phase 2. |
+| `softvolume.cloud1x1` / `2x1` / `3x2` | SoftVolume | 1x1 / 2x1 / 3x2 | `SoftVolume/softvolume_cloud_small` / `_medium` / `_large.png` | **VK-B** | Cream over an apricot underside; the whole footprint is enterable. |
+| `hazard.bonfire` | Hazard | 2x1 | `Hazard/hazard_bonfire_flat.png` | **VK-B** | Only the central 0.35 m-radius circle is hazardous. |
+| `hazard.tsunami_trigger` | Hazard | 1x1 | editor-colour marker | — | The wave itself (`hazard_tsunami_sheet_2x2.png`) is watercolour; phase 2. |
+| `deco.sun` | Decoration | 2x2 | `Decoration/deco_sun_chibi.png` | **VK-B** | A plain cream disc (the file keeps its old name). |
+| `deco.vk_sky` | Decoration | 16x14 | `Decoration/deco_vk_sky.png` | **VK-B**, code | New in v0.12.16. The far sky and sea, one looping strip; its horizon is laid on start-screen row 5.3. |
+| `deco.sand_castle` | Decoration | 2x2 | `Decoration/deco_sand_castle.png` | watercolour | Phase 2. |
+| `deco.caution_sign` | Decoration | 1x2 | `Decoration/deco_caution_monkey.png` | watercolour | Phase 2. |
 
-Paths above are relative to `Assets/Sprites/Tiles/VanillaKingdom/`.
+Paths are relative to `Assets/Sprites/Tiles/VanillaKingdom/`. Every VK-B piece keeps its old
+file name and footprint, is pinned to its footprint canvas (`RealmStyleBible` §2.1) and has a
+`.tile.json` beside it carrying the prompt it was generated from, the sheet it was cut out of
+and the tool that cut it. The old ground files (`terrain_sand_hill_atlas.png`, the earlier
+sheets and guides) are no longer referenced by the game; they stay until phase 2 decides what
+to archive.
+
+## The watercolour kit — what phase 2 replaces
+
+*Everything from here down describes the shipped watercolour kit and its tools. It is kept
+because five pieces still use it; the VK-B pipeline is `RealmRepaintPipeline.md`.*
+
+Its style lock was: storybook watercolour-and-ink sprites with bold dark-brown outlines; warm
+sand, sun-bleached wood, teal accents, coral-orange highlights and coastal greens; transparent
+backgrounds, no white sticker border, no baked floor or cast shadow; orthographic side-view
+silhouettes that stay legible at their footprint; decorative overhang allowed, collision
+always from the tile effect area.
 
 ## Source audit and decisions
 

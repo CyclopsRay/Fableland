@@ -58,6 +58,15 @@ The contract, already in place for Pomegraknight:
   (`Tools/realm_art/`, deterministic, about a minute for all of them) and any sprite can be
   swapped for a hand-made one by keeping its file name, footprint and canvas — the placeholder-
   first policy (§1), applied to a whole world at a time.
+- **The repaint has begun, one world at a time, in the directions the owner picked**
+  (`Docs/Art/StyleExploration/PICKS.md`). The pilot is the Vanilla Kingdom in **VK-B, a
+  mid-century gouache picture book** (v0.12.16: the reference slice — both grounds, two
+  platforms, the bonfire, the sky; the rest of its kit is still watercolour). Its marks are
+  generated in Tripo Studio and everything geometric is code's — **the model paints, code
+  cuts** (`Tools/realm_art/aikit.py`, `beach.py`). The pipeline every other world follows is
+  **`Docs/Art/RealmRepaintPipeline.md`**; a world's style lock comes first
+  (`BeachTileSet.md` is the model: mark, forbidden, palette, a light cap on every walkable
+  top, a fighter reads first, how a wall and a roof are painted).
 - Atlas terrain is deliberately restrained for now: irregular coast, subtle altitude tint, and
   contour strokes make each realm legible without implying a blocked route. A future art pass
   may replace these with shoreline, biome, and contour assets, but must preserve road clarity

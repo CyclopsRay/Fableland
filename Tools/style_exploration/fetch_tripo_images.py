@@ -13,10 +13,13 @@ matches each to its entry in prompts.json, and writes:
 
 Usage:
   fetch_tripo_images.py <harvest.json | session-transcript.jsonl> [--only-missing] [--set kit]
+                        [--recipe recipe.json ...]
 
 --set NAME writes previews and the manifest under StyleExploration/NAME/ instead (the
-overworld kit sheets use "kit", so they stay out of the concept gallery). A harvest entry
-that carries its own "id" and prompt "p" needs no entry in prompts.json.
+overworld kit sheets use "kit", the Vanilla Kingdom's repaint "vkb", so they stay out of the
+concept gallery). A harvest entry that carries its own "id" and prompt "p" needs no entry in
+prompts.json; if its "p" is "@recipe…", the prompt is read from a --recipe file by that id
+(Tools/realm_art/vkb_prompts.json, Tools/foe_art/foe_prompts.json).
 
 A session transcript is accepted because that is where the harvest lands when it is read
 out of the page: the last "TRIPO_HARVEST_V1{...}" block in the file is used.
@@ -101,12 +104,30 @@ def signed_url(kp, record):
     return "%s?Key-Pair-Id=%s&Policy=%s&Signature=%s" % (resource, kp, b64, signature), int(epoch), path
 
 
+def recipe_prompts(paths):
+    """id -> prompt as typed, from recipe files ({"blocks": {...}, "sheets": {id: {"prompt": "...{block}..."}}}).
+    A harvest entry whose "p" starts with "@recipe" takes its prompt from here, so the long
+    text does not have to travel back out of the page."""
+    found = {}
+    for path in paths:
+        data = json.load(open(path, encoding="utf-8"))
+        for sheet_id, sheet in data.get("sheets", {}).items():
+            found[sheet_id] = sheet["prompt"].format(**data.get("blocks", {}))
+    return found
+
+
 def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
     only_missing = "--only-missing" in sys.argv
     out_set = sys.argv[sys.argv.index("--set") + 1] if "--set" in sys.argv else ""
+    recipes = recipe_prompts([sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--recipe"])
     harvest = find_harvest(sys.argv[1])
+    for e in harvest["e"]:
+        if e.get("id") and str(e.get("p", "")).startswith("@recipe"):
+            if e["id"] not in recipes:
+                raise SystemExit("%s: its prompt is in a recipe file — pass it with --recipe" % e["id"])
+            e["p"] = recipes[e["id"]]
     prompts = json.load(open(os.path.join(OUT, "prompts.json"), encoding="utf-8"))
     entries = prompts["entries"]
     os.makedirs(os.path.join(OUT, "_originals"), exist_ok=True)
@@ -176,7 +197,8 @@ def main():
             known[stem + ".jpg"] = {
                 "file": stem + ".jpg", "original": "_originals/" + stem + ".png", "id": p["id"], "world": p["world"],
                 "letter": p["letter"], "model": model, "variant": n + 1 if e["m"] == "M" else 0,
-                "size": [w, h], "bytes": len(data), "generated": "2026-11-25 " + e.get("t", ""),
+                # the day comes from the harvest ("d"); the first batches (2026-11-25) carried none
+                "size": [w, h], "bytes": len(data), "generated": (e.get("d") or "2026-11-25") + " " + e.get("t", ""),
                 "source": "Tripo Studio web / generate-image/" + src_path, "prompt": prompt_sent,
             }
             saved += 1

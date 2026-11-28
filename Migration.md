@@ -9,6 +9,32 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.12.16** — **The Vanilla Kingdom's reference slice in VK-B** (art; phase 1 of the repaint's
+  pilot, on its own branch `worktree-agent-a55a787814459bcfb`, waiting for the owner's yes
+  before the rest). The beach in its picked direction — a mid-century gouache picture book —
+  as the pieces one beach map needs.
+  - **Both grounds are strip atlases and show in play** (they were seamless fills): pale sand
+    and turf caps over a rim and a course of stone, on flat slate. `ground.sand` / `ground.grass`
+    are `RealmTiles.Ground` entries now; ids, autotile groups and swatch file names are
+    unchanged, so no map changed for them.
+  - **Sun lounger, bench, bonfire, sun and the three clouds** repainted under their old file
+    names and footprints, on pinned canvases, each with a `.tile.json` carrying its prompt.
+  - **New tile `deco.vk_sky`**: the far sky and sea, one looping strip painted by code. The
+    four beach band maps were regenerated with it and the canvas colour `#F4A89F`; only their
+    canvas and far layers differ.
+  - **The model paints, code cuts.** `Tools/realm_art/aikit.py` (key, cut, fit, slab → strip
+    atlas, pose frames) and `beach.py` (the recipe); prompts in `vkb_prompts.json`; four sheets
+    from Tripo Studio (GPT Image 2.5), 80 credits, all kept on the first roll except a crab
+    in gouache — foes keep the house style (the owner, the same day; the crab is v0.12.17).
+  - **The style lock** is `Docs/Art/BeachTileSet.md`: what a mark is, what is forbidden, the
+    palette, a light cap on every walkable top, how a fighter still reads first, and how a
+    wall and a roof are painted — binding for the kingdom's towns and Vanilla Castle, which
+    are not drawn yet.
+  - **Still the shipped watercolour:** palm tree, lifeguard tower, sand castle, caution sign,
+    tsunami. A beach map shows both hands until phase 2.
+  - **Checks:** content 1172 (199 tile kinds), boss 263, run 2031, feedback 251 — clean.
+    KNOWLEDGE v0.12.16 has what the first in-engine shots taught (a body that repeats down a
+    wall, a closed underside, a ringed sun behind a platform).
 - **0.12.15** — **The Black Prison is 8 m** (the owner: 19.1 m was too big). `BlackPrison.RadiusM`
   is the owner's number; v0.12.13's rule (a slowed 10 m/s fighter walks out from the centre in the whole
   4 s) and its reference constants are gone, and TBD #86 with them. A 10 m/s fighter now walks out from

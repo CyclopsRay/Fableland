@@ -46,10 +46,8 @@ MAX_NUDGE = SUBCELLS - 1                      # a nudge is -3..3 quarter cells; 
 
 # Beach / core tiles registered in TileRegistry.cs without a sidecar: (sprite, w, h, color).
 LEGACY = {
-    "ground.grass": dict(sprite=VK + "Ground/ground_grass_seamless.png", fill=True, color="#76B947"),
-    # The beach hill sheet is an editor-canvas approximation only (TileVisualResolver): in play,
-    # and therefore here, beach sand is its seamless fill.
-    "ground.sand": dict(sprite=VK + "Ground/ground_sand_seamless.png", fill=True, color="#E8C878"),
+    # (Beach sand and grass left this table in v0.12.16: they are strip atlases with sidecars
+    # now, like every painted realm's ground, and are read from those below.)
     "ground.stone": dict(color="#8D8D8D"),
     "platform.wood": dict(color="#A0693D"),
     "platform.vine": dict(color="#6B8E23"),

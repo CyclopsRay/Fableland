@@ -21,7 +21,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-REALMS = ["starland", "wulin", "dungeon", "deserted", "loong", "loongnest", "horror", "forgotten"]
+# "beach" is the one set that is cut from AI-made sheets, not painted from nothing (aikit.py):
+# it needs its originals (git-ignored) and skips with a message when they are not there.
+REALMS = ["beach", "starland", "wulin", "dungeon", "deserted", "loong", "loongnest", "horror", "forgotten"]
 
 
 def main():

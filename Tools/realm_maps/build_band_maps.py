@@ -69,8 +69,12 @@ def pinned(m, name, parallax, items):
 
 
 def sky_beach(m):
+    # VK-B (v0.12.16): the evening sky and the sea are one looping strip whose horizon lies on
+    # start-screen row 5.3 - under the fighters' heads, so they stand against the flat water.
+    # The sun sits low over that line; the clouds keep to the upper sky.
+    horizon(m, "Vanilla Sky", (0.02, 0.04), "deco.vk_sky", -2.9)
     pinned(m, "Sailor's Horizon", (0.05, 0.06),
-           [("deco.sun", 13.6, 0.5), ("softvolume.cloud3x2", 2.6, 1.0), ("softvolume.cloud2x1", 8.4, 2.6)])
+           [("deco.sun", 15.2, 2.8), ("softvolume.cloud3x2", 2.6, 0.8), ("softvolume.cloud2x1", 8.2, 2.2)])
 
 
 def sky_starfield(m):
@@ -147,7 +151,7 @@ def sky_forgotten(m):
 # pit: what the realm keeps in its low ground (a function, below).
 
 REALMS = [
-    dict(world="VK", slug="beach", realm="Beach", canvas="#6DB8D8", sky=sky_beach,
+    dict(world="VK", slug="beach", realm="Beach", canvas="#F4A89F", sky=sky_beach,
          floor="ground.sand", mass="ground.grass", ledge="platform.sun_lounger",
          soft="softvolume.palm_tree", bite="hazard.bonfire", props=("deco.sand_castle", "deco.caution_sign")),
     dict(world="SL", slug="starfield", realm="Starfield", canvas="#17133A", sky=sky_starfield,

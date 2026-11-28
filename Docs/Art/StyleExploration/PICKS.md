@@ -7,7 +7,9 @@ are in `README.md`; the reasoning behind each recommendation is in `REVIEW.md`.
 
 **What a pick is.** The direction a world's arenas move to when its kit is repainted. **Nothing
 shipped changes until then:** every kit and painter described in `RealmStyleBible.md` stays as
-it is, and that document's realm sections still describe the shipped kits.
+it is, and that document's realm sections still describe the shipped kits. **The first repaint
+has begun:** the Vanilla Kingdom's reference slice in VK-B (v0.12.16, on its own branch until
+the owner approves it) — `Docs/Art/BeachTileSet.md`.
 
 | World | Pick | Also liked | `REVIEW.md` recommended |
 |---|---|---|---|
@@ -49,18 +51,26 @@ Facts for whoever paints, from `REVIEW.md` ("Do the picks still make nine differ
 - **Fine media at 32 px/m.** The review lists thread (CC-B), hatching, halftone and flying-white
   as media that blur at the game's 32 px per metre — the resolution question below.
 
-## Still open — the picks do not decide these
+## What the picks did not decide — and what has been answered since
 
-From `REVIEW.md` ("What needs deciding besides the picks"), each gating a repaint:
+From `REVIEW.md` ("What needs deciding besides the picks"), each gating a repaint. **The
+owner answered three on 2026-11-28**; the pilot (v0.12.16, `Docs/Art/RealmRepaintPipeline.md`)
+took a position on the rest, for the owner to confirm with the reference slice.
 
-1. **Grid and collision** — does collision stay on the 2 m grid while the art leaves it (the
-   review's recommendation), or does the grid change?
-2. **Who paints** — code painters, hand-made, or **AI-made sprites inside a kit** (allowed or not)?
-3. **Resolution** — 32 or 64 px per metre.
-4. **Fighters keep one house style** in every world.
-5. **A light cap on every walkable top**, and nothing hanging into the fighting band.
-6. **Order** — pilot one world end to end first. (The review proposed TD-A as the pilot because
-   it is all procedural; with TD-C picked, the pilot is the owner's choice again.)
+1. **Grid and collision** — *the pilot's position:* collision stays on the 2 m grid and the
+   art is cut to it (the review's recommendation). Open until the owner has seen the slice.
+2. **Who paints** — **answered: AI-made sprites may enter a kit.** The marks are generated;
+   every size, canvas, walking line and atlas is code's (`aikit.py`).
+3. **Resolution** — *the pilot's position:* 32 px per metre, art at twice that, as every kit
+   already is. Gouache's shapes are big enough; a fine medium (thread, hatching) may yet need
+   64.
+4. **Fighters keep one house style in every world** — **answered: yes, and so do foes.**
+   Characters are chibi pixel art with an outline everywhere; only maps take a realm's medium.
+5. **A light cap on every walkable top**, and nothing hanging into the fighting band — *the
+   pilot's position:* both are rules of the Vanilla Kingdom's lock (`BeachTileSet.md` §2, §4)
+   and are proposed as house rules for every kit.
+6. **Order** — **answered: one world first, as the reference.** It is the Vanilla Kingdom:
+   every run starts there, its hero is the reference kit, and both foes live only there.
 
 For the overworld (`OverworldStyle.md`): OW-B confirms the direction; whether it becomes the
 default view, its fidelity, and the seat symbol's size are still open (HANDOFF §4).

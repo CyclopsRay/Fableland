@@ -190,6 +190,77 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### What repeats down a wall must be nearly blank — the beach's first rock read as wallpaper (v0.12.16, VK-B ground; caught in the first in-engine shot)
+- **Symptom:** the gouache ground's deep body was painted as a field of flat facets, tiling in
+  x and y. On the contact sheet it was handsome. In the game the band maps' walls are two
+  cells wide and nineteen rows high, and a strip atlas draws the *same* cell for every deep
+  row of a column (`HillAutotile`: layers 2–3 have one row each) — the wall was a strip of
+  wallpaper, and the floor under the fight was thirty per cent of the screen in a busy dark
+  pattern.
+- **Rule:** in a strip atlas the interest lives in layer 1 (the cap, the rim, the course of
+  stone). The body under it is one flat colour with a few long streaks (`aikit.streaked`),
+  and the slab is laid over it and ends inside its own cell (`aikit.slab_atlas`). Judge a
+  ground on a tall wall in `MapScreenshot`, never on its sheet.
+- **Why:** "the body pattern repeats every cell vertically" (bible §2.3) is what makes any
+  stacking seamless — and it means whatever the body carries is seen once per row.
+
+### A realm's "mass" ground stands on its floor ground — an underside that is ragged shows the sky under every wall (v0.12.16, VK-B ground; designed around)
+- **Rule:** the autotile classifier asks only "is the cell below the same group?"
+  (`AutotileProbe.SameGroup`), so grass standing on sand is a layer-4 cell exactly like grass
+  hanging in the air. Every band map builds its walls, terraces and towers that way. A layer
+  4 with a transparent, ragged bottom would put pinholes of sky along the foot of each one;
+  the beach's layer 4 is therefore the body shaded to a **closed** bottom edge. A floating
+  island that wants a ragged underside is a platform prop, not ground.
+
+### A sun with a ring round it is a target on whatever stands in front — far pieces are judged behind a platform (v0.12.16, VK-B sky; caught in the engine)
+- **Symptom:** the generated sun was a cream disc inside a thin ring, as asked. The band maps
+  pin it low over the horizon, and on the opening screen the sun lounger hung in front of it:
+  the ring read as a reticle on the platform. The sea's glints, fine on the sheet, were busy
+  right behind the fighter.
+- **Rule:** a piece on a near-zero-parallax layer is part of the picture frame for the whole
+  fight (bible §8): keep it one plain shape (`aikit.main_only` cut the ring away), keep it
+  clear of where ledges are at the spawn, and keep the band a fighter stands against flat.
+  Look at the opening screen with the fighter in it before accepting a far piece.
+
+### The image model's "perfectly straight" top wanders by a pixel — code makes a walking line (v0.12.16, reference)
+- A generated slab's top edge is level to within a pixel or two, column by column. Slide each
+  column up to row 0 (`aikit.flatten_top`) before cutting it into an atlas; at half scale the
+  shear is invisible, and the cap then sits exactly on the collider's top.
+- Likewise a deck: `aikit.place(..., "deck")` puts the paint's first row on the canvas's top
+  row, and `save_sprite(walk_top=…)` refuses one that starts lower (bible §2.2).
+
+### The beach's two ground sidecars are test fixtures, by file name (v0.12.16, reference)
+- `TileManifestLoader.SelfTestFixtures` loads `ground_sand_seamless.tile.json` and
+  `ground_grass_seamless.tile.json` by name and wants their id, group, `fillFootprint`, a
+  `prompt` and `edges.top`. Changing the beach's ground to strip atlases kept both stems (the
+  atlas is `<stem>_atlas.png`) and writes `edges` into the sidecar; a rename would have failed
+  `MapContentCheck` with "fixture missing".
+- `Tools/render_map_preview.py` carried the beach's grounds in its `LEGACY` table and skipped
+  their sidecars; they left the table, or the offline preview and `mapkit` would still have
+  drawn the old seamless fills.
+
+### Tooling for a staged capture: three small things (v0.12.16, reference)
+- **A `_Draw` that is no longer asked for keeps its last picture.** Setting
+  `ShowDebugRanges = false` on a fighter left her aim arc in every screenshot until
+  `queue_redraw()` was called once.
+- **GDScript reaches a C# node's `[Export]` members and public methods**, so an
+  out-of-project stage script can run the real Arena on any map: set `DebugCombatMapPath`,
+  `DebugMission`, `PreCombatCountdownSeconds` (a long grace period: nothing spawns while you
+  compose) before `add_child`, press the `DBG` button to swap the fighter, hide
+  `/root/DebugManager`. `Docs/Art/StyleExploration/vkb/stage_slice.gd` is the worked example.
+- **`open -g -n -W -a Godot_mono.app` can fail once with error -600** (LaunchServices); the
+  same line works on the second try. And a worktree-isolated agent shell may refuse a
+  heredoc as "too complex": put the script in a file and run that.
+
+### The harvest need not carry the prompt, and the fetch script stamped every image "2026-11-25" (v0.12.16, tooling)
+- **Symptom:** `fetch_tripo_images.py` wrote a hard-coded day into each manifest row, and the
+  page-side harvest returned every prompt in full — 1,800 characters a sheet through the
+  tool result, which is where an agent's context goes.
+- **Rule:** the harvest sends `d` (the day read from the page) and `"p": "@recipe"`; the
+  fetch script reads the prompt from a recipe file by id (`--recipe`). The harvest itself is
+  now in the repository (`Tools/style_exploration/tripo_harvest.js`) — it had lived only in
+  a transcript and had to be rediscovered from the page's DOM.
+
 ### A body writes run state back only into the record it was loaded from (v0.12.13, the ult rings; designed in)
 - **Rule:** per-protagonist state a body carries through a fight — HP, the magazine, and since
   v0.12.13 the ult ring — is loaded from that protagonist's `ProtagonistState` when the body

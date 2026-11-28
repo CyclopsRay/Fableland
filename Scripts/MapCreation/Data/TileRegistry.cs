@@ -27,31 +27,15 @@ public static class TileRegistry
     {
         _order = new List<TileDef>
         {
-            new()
-            {
-                Id = "ground.grass", DisplayName = "Grass", Category = TileCategory.Ground,
-                TileSet = TileSets.VanillaKingdom,
-                EditorColor = "#76B947", AutotileGroup = "terrain.coastal_grass",
-                SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/Ground/ground_grass_seamless.png",
-                SpriteFillFootprint = true,
-                Props = new Dictionary<string, string>
-                {
-                    [TileProps.ArtSource] = "res://Assets/Sprites/Tiles/VanillaKingdom/Ground/terrain_beach_atlas.png",
-                },
-            },
-            new()
-            {
-                Id = "ground.sand", DisplayName = "Beach Sand", Category = TileCategory.Ground,
-                TileSet = TileSets.VanillaKingdom,
-                EditorColor = "#E8C878", AutotileGroup = "terrain.sand_hill",
-                SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/Ground/ground_sand_seamless.png",
-                SpriteFillFootprint = true,
-                Props = new Dictionary<string, string>
-                {
-                    [TileProps.ArtSource] = "res://Assets/Sprites/Tiles/VanillaKingdom/Ground/terrain_sand_hill_atlas.png",
-                    [TileProps.AutotileKind] = HillAutotile.KindSheet,
-                },
-            },
+            // The beach's two grounds are strip atlases since the VK-B repaint (v0.12.16): the
+            // gouache slab — a light cap over a course of rock — cut by `Tools/realm_art/beach.py`
+            // into the layout every painted realm uses, so the cap shows in play and not only on
+            // the editor canvas. Ids, groups and the swatch file names are the ones the maps and
+            // the sidecar fixtures always had; the old 4x4 sheet and seamless fills are retired.
+            RealmTiles.Ground(TileSets.VanillaKingdom, "VanillaKingdom", "ground.grass", "Grass", "#8FAE7A",
+                "ground_grass_seamless", "terrain.coastal_grass"),
+            RealmTiles.Ground(TileSets.VanillaKingdom, "VanillaKingdom", "ground.sand", "Beach Sand", "#F3C894",
+                "ground_sand_seamless", "terrain.sand_hill"),
             new()
             {
                 Id = "ground.stone", DisplayName = "Stone", Category = TileCategory.Ground,
@@ -215,6 +199,10 @@ public static class TileRegistry
                 EditorColor = "#FFD24A",
                 SpriteSlot = "res://Assets/Sprites/Tiles/VanillaKingdom/Decoration/deco_sun_chibi.png",
             },
+            // The beach's far sky and sea (VK-B, v0.12.16): one looping strip, sixteen cells
+            // wide. The sun and the clouds are pinned in front of it as tiles of their own.
+            RealmTiles.Deco(TileSets.VanillaKingdom, "VanillaKingdom", "deco.vk_sky", "Vanilla Sky (far)", 16, 14,
+                "#F4A89F", "deco_vk_sky"),
             // A tall foreground occluder for the closeview "hide-behind" band (GDD §1 rework):
             // a Roman-style column. No art yet — renders as its editorColor quad until one lands.
             new()

@@ -11,8 +11,27 @@
   "FoeSpawnRules": {"CrabMaxCellY": null, "SeagullMinCellY": null},
   "CreatedUtc": "2026-11-13T00:00:00.0000000Z",
   "ModifiedUtc": "2026-11-13T00:00:00.0000000Z",
-  "Canvas": {"Type": "solidColor", "Color": "#6DB8D8", "ModeId": null},
+  "Canvas": {"Type": "solidColor", "Color": "#F4A89F", "ModeId": null},
   "Layers": [
+    {
+      "Role": "farview",
+      "Name": "Vanilla Sky",
+      "ParallaxX": 0.02,
+      "ParallaxY": 0.04,
+      "Loop": true,
+      "Collision": false,
+      "Tint": null,
+      "Opacity": 1.0,
+      "SwayAmplitudePx": 0.0,
+      "SwayPeriodSec": 4.0,
+      "AutoScrollX": 0.0,
+      "AutoScrollY": 0.0,
+      "GridW": 16,
+      "GridH": 40,
+      "Tiles": [
+        {"DefId": "deco.vk_sky", "X": 0, "Y": 10}
+      ]
+    },
     {
       "Role": "farview",
       "Name": "Sailor's Horizon",
@@ -29,7 +48,7 @@
       "GridW": 40,
       "GridH": 40,
       "Tiles": [
-        {"DefId": "deco.sun", "X": 14, "Y": 14},
+        {"DefId": "deco.sun", "X": 16, "Y": 16},
         {"DefId": "softvolume.cloud3x2", "X": 3, "Y": 14},
         {"DefId": "softvolume.cloud2x1", "X": 9, "Y": 16}
       ]

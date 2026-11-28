@@ -1,0 +1,25 @@
+{
+  "about": "The generation recipe for the Vanilla Kingdom's VK-B kit (mid-century gouache picture book). One prompt per sheet (maps only — foes are characters and keep the house style: Tools/foe_art/foe_prompts.json); every prompt is built from the shared blocks below, so a new piece joins the kit by reusing them word for word. `python3 Tools/realm_art/beach.py --prompts` prints each one filled in. What each sheet is cut into, and how, is the SHEETS table in Tools/realm_art/beach.py. Pipeline: Docs/Art/RealmRepaintPipeline.md.",
+  "model": "GPT Image 2.5, in Tripo Studio (web), one image per prompt",
+  "blocks": {
+    "key": "Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame.",
+    "medium": "Medium: mid-century gouache picture-book illustration — flat opaque shapes of chalky matte paint, dry-brush texture kept inside the shapes, crisp cut silhouettes, no outlines, no ink lines, no gradients, no airbrush, no glow, no glossy highlights.",
+    "forms": "Every form is built from two or three flat shapes: a light shape, a mid shape and one deep navy shadow shape. Lit softly from directly above.",
+    "palette": "Palette: vanilla pink, peach, apricot, cream, warm sand, ochre, umber brown, turquoise, slate navy, one deep navy for shadows; never pure black.",
+    "tail": "No text, no lettering, no numbers, no labels, no watermark, no border."
+  },
+  "sheets": {
+    "VKB-VK-GROUND": {
+      "aspect": "16:9",
+      "prompt": "Material sheet for the ground of a 2D side-view platform game: two long horizontal slabs of ground, one above the other with a wide gap of background between them. Each slab is seen exactly side-on as a flat cross-section — its top surface is not visible — and each runs off both the left and the right edge of the image. {key} Top slab, a beach: its top edge is one perfectly straight, level horizontal line; its top quarter is pale cream and peach sand painted in long horizontal dry-brush strokes; under the sand a thin band of warm ochre-orange; below that a deep body of rock in large flat facets of slate navy, umber brown and muted teal; its bottom edge is ragged broken rock. Bottom slab, a grassy bank: the same rock body, but its top quarter is chalky sage-green turf with a paler green top edge — also one perfectly straight, level horizontal line — and a thin band of dark earth under the turf; its bottom edge is ragged broken rock. {medium} Lit softly from directly above. Large simple shapes, each brush shape as wide as a hand; the paint has the same density from left to right, so a slab could repeat sideways. Palette: cream, peach, apricot, ochre, umber brown, slate navy, muted teal, sage green, one deep navy for shadows; never pure black. No characters, no objects, no plants, no pebbles, no water, nothing above or between the slabs. {tail}"
+    },
+    "VKB-VK-WIDE": {
+      "aspect": "16:9",
+      "prompt": "Sprite sheet of three beach props for a 2D side-view platform game — three separate objects with wide empty margins, nothing touching or overlapping. {key} At the top, spanning most of the image width: a long low wooden sun lounger seen exactly from the side, lying completely flat like a bed, three times as wide as it is tall; its top is one perfectly straight, level line — a thin coral-and-cream striped mattress on a sun-bleached wooden frame with four short legs, a folded towel hanging over one end. At the bottom left: a low driftwood bench seen exactly from the side, twice as wide as it is tall — a thick pale plank seat whose top is one perfectly straight, level line, on two stubby legs. At the bottom right: a small campfire seen from the side, twice as wide as it is tall — a low ring of rounded slate-navy stones with flat flame shapes in apricot, coral and cream. {medium} {forms} {palette} No characters, no sand, no ground, no cast shadows. {tail}"
+    },
+    "VKB-VK-SKY": {
+      "aspect": "1:1",
+      "prompt": "Sprite sheet of sky pieces for a 2D side-view platform game — four separate objects in a clean 2 by 2 grid, each centred in its cell with wide empty margins, nothing touching or overlapping. {key} Top left: a low evening sun — a plain cream-white disc with one thin paler ring around it, no face, no rays. Top right: a large flat cloud, one and a half times as wide as it is tall — a rounded bank of cream and peach with a flat apricot underside. Bottom left: a long thin cloud, twice as wide as it is tall, in the same colours. Bottom right: a small round puff of cloud, as wide as it is tall. {medium} Every cloud is built from two or three flat shapes: a cream light shape on top and an apricot shade shape underneath. Lit softly from directly above. Palette: cream, peach, apricot, warm sand; no pink, no purple, no grey, no navy on these pieces. No faces, no birds, no rain, no sky behind the pieces. {tail}"
+    }
+  }
+}

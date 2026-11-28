@@ -23,7 +23,7 @@ Each realm therefore fixes three things together, and they must stay together:
 
 | World (`MapGDD` §2) | Realm in combat | Medium | Canvas | Arena grammar | Favours | Tile set | Map |
 |---|---|---|---|---|---|---|---|
-| VanillaKindom (VK) | Beach | Storybook watercolour & ink | `#6DB8D8` | small flat cove | all-rounders | `vk` — `BeachTileSet.md` | `seashore` |
+| VanillaKindom (VK) | Beach | **Mid-century gouache picture book (VK-B)** — *being repainted since v0.12.16; five pieces are still the storybook watercolour* | `#F4A89F` | small flat cove | all-rounders | `vk` — `BeachTileSet.md` | `seashore` |
 | Starland (SL) | **Starfield** | Flat minimalist poster | `#17133A` | vast, level, nearly empty; a few colossal stone monuments | long range | `sl` — §3 | `starfield_long_horizon` |
 | Banboo Maze (BM) | **Wulin** 武林 | Freehand ink (写意): calligraphic strokes, splashed ink, bare paper | `#E4E9E8` | vertical; bamboo and pine are soft volume; a waterfall that carries | assassins; whoever holds the height | `bm` — §4 | `wulin_bamboo_sea` |
 | HollowCastle (HC) | **Dungeon** | Lit realism (relief shading) | `#0E0D12` | crowded, low, hazardous; lava | brawlers, fire | `hc` — §5 | `dungeon_hollow_gaol` |
@@ -61,6 +61,14 @@ Needs Pillow + numpy (the Homebrew Python on the dev Mac; the Anaconda one has a
 numpy). Output goes to `Assets/Sprites/Tiles/<Realm>/<Category>/`, with a `.tile.json`
 sidecar per sprite (`MapCreation.gdd` §2.5). The same script always writes the same bytes,
 so an art change is a code diff and a sprite can never drift from its footprint.
+
+**A second way since v0.12.16 — the model paints, code cuts.** The owner allowed AI-made
+sprites into kits (2026-11-28), and a repaint in a medium a painter cannot reach takes its
+marks from generated sheets: `Tools/realm_art/aikit.py` keys them, cuts them, pins each
+piece to its footprint and turns a painted slab of ground into a strip atlas, while anything
+that must tile across a screen is still painted by code. The Vanilla Kingdom is the pilot
+(`beach.py`); the recipe, prompts and sizes are **`Docs/Art/RealmRepaintPipeline.md`**. Every
+rule of §2 binds such a kit exactly as it binds a painted one.
 
 Why code rather than a generated image: BeachTileSet.md already concluded that *code must
 own geometry* (an image model does not hold a pixel grid). Painting procedurally extends
@@ -805,12 +813,22 @@ Recorded here rather than silently chosen (`00-OVERVIEW.md` §5):
    gouache (HC-C), Ghost Town → toy theatre (TD-C), Loong's Nest → gongbi 工笔重彩 (PL-A), Dark
    Wood → silhouette shadow theatre (KH-C), Forgotten City → lush modern pixel art (TF-B), Cloud
    Court → embroidered silk (CC-B). The realm sections above still describe the **shipped**
-   kits; a section is rewritten when its realm is repainted. Still open before any repaint:
-   grid and collision, who paints (AI-made sprites in a kit or not), 32 or 64 px/m, and which
-   world goes first (`PICKS.md`, "Still open").
+   kits; a section is rewritten when its realm is repainted. **Answered on 2026-11-28:** AI-made
+   sprites may enter a kit; one world goes first as the reference — the Vanilla Kingdom
+   (v0.12.16, phase 1; `RealmRepaintPipeline.md`); and characters, foes included, keep one
+   house style in every world. The pilot kept collision on the 2 m grid and art at twice
+   32 px/m; both are the owner's to confirm with the slice (`PICKS.md`, "What the picks did
+   not decide").
 
 ## Decisions log
 
+- **(2026-11-28) The repaint has a pilot and a pipeline (v0.12.16).** The Vanilla Kingdom
+  goes first; its marks are generated and its geometry is code's (§1); its style lock is the
+  model for the others (`BeachTileSet.md`). Three things the pilot decided for itself: the
+  deep body of a ground is nearly blank, because a strip atlas repeats it down every wall; a
+  ground's underside is closed, because a realm's mass stands on its floor in every band
+  map; and **an outline now means "actor"** — the world has none, fighters and foes do, which
+  is why foes are not painted in a realm's medium (the owner's ruling, the same day).
 - **(2026-11-28) The owner picked a direction per realm** from the style exploration
   (`StyleExploration/PICKS.md`; §10 item 9). Five of them change a realm's medium — the
   Beach, Dungeon, Ghost Town, Dark Wood and Cloud Court leave watercolour, lit realism,
