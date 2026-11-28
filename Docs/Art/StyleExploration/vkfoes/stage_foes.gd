@@ -188,6 +188,27 @@ func _go() -> void:
 	x0 = player.global_position.x
 	print("shot: floor ", floor_y, " px/m ", ppm)
 
+	if "clean" in todo:
+		# The stage with nobody on it but her, twice as close: the ground a concept sheet's
+		# candidates are laid on (Tools/foe_art/concept_sheet.py reads the .json beside it).
+		var cam := root.get_viewport().get_camera_2d()
+		var was := cam.zoom
+		var off := cam.offset
+		cam.zoom = Vector2(2, 2)
+		cam.offset = off + Vector2(7.0 * ppm, 0)       # she stands at the left; the floor to her right is the stage
+		await create_timer(1.2).timeout
+		var feet: Vector2 = player.get_global_transform_with_canvas() * Vector2(0, body.shape.size.y * 0.5)
+		await _shot("clean_2x")
+		var info := {"zoom": 2.0, "pixelsPerMetre": ppm, "floorY": feet.y, "playerX": feet.x,
+			"width": root.get_viewport().get_visible_rect().size.x}
+		var f := FileAccess.open(out_dir.path_join("clean_2x.json"), FileAccess.WRITE)
+		f.store_string(JSON.stringify(info))
+		f.close()
+		print("shot: clean ", info)
+		cam.zoom = was
+		cam.offset = off
+		await create_timer(0.6).timeout
+
 	if "strips" in todo:
 		await _strip(CRAB, "patrol", 8, 84.0, "patrol - one pass of the walk, 0.56 s", "strip_crab_patrol")
 		await _strip(CRAB, "aggro", 8, 84.0, "aggro - one pass of the chase, 0.36 s", "strip_crab_aggro")
