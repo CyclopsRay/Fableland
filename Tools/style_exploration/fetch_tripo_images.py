@@ -30,6 +30,10 @@ prompts.json; if its "p" is "@recipe…", the prompt is read from a --recipe fil
 (Tools/realm_art/vkb_prompts.json, Tools/realm_art/vk_lookc_prompts.json,
 Tools/foe_art/foe_prompts.json).
 
+  fetch_tripo_images.py --want ID [ID ...] --recipe recipe.json [...]
+prints the harvest script (tripo_harvest.js) with its WANT list filled in for those sheets —
+each id with the first words of its prompt as typed — ready to run in the page.
+
 Without --realm or --set the images are exploration concepts (prompts.json): they land in
 StyleExploration/img/; run realm_homes.py --move to file them in their realm's home.
 
@@ -134,9 +138,26 @@ def recipe_sheets(paths):
     return found
 
 
+def want_script(ids, sheets):
+    """tripo_harvest.js with WANT = [[id, the first words of that sheet's prompt], ...]."""
+    js = open(os.path.join(HERE, "tripo_harvest.js"), encoding="utf-8").read()
+    start, end = js.index("const WANT = ["), js.index("];", js.index("const WANT = [")) + 2
+    rows = []
+    for sheet_id in ids:
+        if sheet_id not in sheets:
+            raise SystemExit("%s is in no --recipe file" % sheet_id)
+        rows.append("    [%s, %s]," % (json.dumps(sheet_id), json.dumps(sheets[sheet_id]["prompt"][:60], ensure_ascii=False)))
+    return js[:start] + "const WANT = [\n" + "\n".join(rows) + "\n  ];" + js[end:]
+
+
 def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
+    if sys.argv[1] == "--want":
+        files = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--recipe"]
+        ids = [a for i, a in enumerate(sys.argv[2:], 2) if not a.startswith("--") and sys.argv[i - 1] != "--recipe"]
+        print(want_script(ids, recipe_sheets(files)))
+        return
     only_missing = "--only-missing" in sys.argv
     out_set = sys.argv[sys.argv.index("--set") + 1] if "--set" in sys.argv else ""
     realm = sys.argv[sys.argv.index("--realm") + 1] if "--realm" in sys.argv else ""

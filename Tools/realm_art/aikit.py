@@ -50,6 +50,19 @@ def key(rgb: np.ndarray, soft: bool = False, despill: str = "all", hue: float = 
     return K.key_magenta(rgb, soft=soft, despill_all=(despill == "all"), hue_window=hue)
 
 
+def key_glow(rgb: np.ndarray, floor: float = 0.03) -> np.ndarray:
+    """A piece of LIGHT on flat black -> RGBA: its brightness is its alpha and its colour is
+    what is left when the black is divided out. A glow has no edge to key along — a sun's halo,
+    a reflection on water, a lit window — so it is asked for on black, where "how much light"
+    and "how opaque" are the same number. Laid over a sky it brightens it like a screen blend.
+    `floor` is the black level below which a pixel is nothing at all (the model's black is
+    rarely zero)."""
+    peak = rgb[..., :3].max(axis=2)
+    alpha = np.clip((peak - floor) / (1.0 - floor), 0.0, 1.0)
+    colour = rgb[..., :3] / np.maximum(peak, 1e-3)[..., None]
+    return np.dstack([np.clip(colour, 0.0, 1.0), alpha]).astype(np.float32)
+
+
 def resize(rgba: np.ndarray, w: float, h: float) -> np.ndarray:
     """Lanczos resize in premultiplied alpha (no colour bleeds in from clear pixels)."""
     return np.clip(C.resize(rgba, max(1, int(round(w))), max(1, int(round(h)))), 0.0, 1.0)

@@ -9,8 +9,8 @@ unversioned; the integrator applies the version trio, `KNOWLEDGE.md`, `Migration
 | Step | State |
 |---|---|
 | 1. A home per realm | **done** — `Docs/Art/Realms/` |
-| 2. Town and castle concepts for the owner's review | waiting: Tripo Studio is signed out in the browser pane (2026-11-28 22:40) |
-| 3. The beach backdrop as parallax layers, from the picked concept | waiting on the same sign-in |
+| 2. Town and castle concepts for the owner's review | prompts written (`Tools/realm_art/vk_lookc_prompts.json`, four sheets); not generated — Tripo Studio was signed out in the browser pane from 2026-11-28 22:40 |
+| 3. The beach backdrop as parallax layers, from the picked concept | prompts written (eight sheets) and the layer-set tooling committed, **not yet run on real pieces**; nothing generated |
 | 4. Ledges, remaining pieces, older maps' sky, run-map page, cleanup, band maps | **cleanup done** (the owner had already said yes to it); the rest needs the owner's yes to the look |
 | 5. The method, written for all nine realms | not started |
 
@@ -41,6 +41,18 @@ the 13-tile sand hill as historical.
 **A capture script for backdrops.** `Docs/Art/Realms/stage_backdrop.gd` runs the real Arena on
 a map with Pomegraknight for scale and saves the opening screen and the fighter set down at
 several stops across the map, so parallax can be compared before and after.
+
+**The backdrop as a layer set — tooling, no art yet.** `Tools/realm_art/backdrop.py` takes a
+realm's cut-out features with sizes and places in metres and writes one Decoration tile per
+piece under `Assets/Sprites/Tiles/<Realm>/Backdrop/` (PNG + sidecar with `sizeMeters`), the
+layer set `backdrop.json`, the generated registry file
+`Scripts/MapCreation/Data/TileSets/<Realm>BackdropTileSet.cs` (`RealmTiles.Backdrop`, sizes in
+metres, divided by `MapGrid.MetersPerCell`) and previews under `Docs/Art/Realms/<Realm>/layers/`.
+`Tools/realm_maps/backdrops.py` lays that set behind a map (`lay(m, realm)`; `front=True` for
+the near layers). `aikit.key_glow` keys a piece of light off black by its brightness. The
+engine did not change: a layer of the set is a map layer, a piece is a placed tile
+(`MapParallaxLayer` already had parallax, loop, auto-scroll, opacity). `VanillaKingdomBackdropTileSet.cs`
+is committed empty so the project builds; the first real export fills it.
 
 ## Caveats (for `KNOWLEDGE.md`, symptom → rule → why)
 
@@ -75,6 +87,37 @@ several stops across the map, so parallax can be compared before and after.
   `Docs/Art/Realms/VanillaKingdom/` (`git mv`, then fix `realms.json`'s `elsewhere`).
 - `Tools/foe_art/build_foes.py` needs no change: it reads `A.ORIGINALS / "<id>.png"`, which
   now searches every originals folder.
+
+## Where the layer set stands — read before continuing step 3
+
+Decided, written into `backdrop.py`'s header, not yet proven in the renderer:
+
+- **The chain:** the picked concept `VK-B` → `VKC-VK-PLATE` (the background on its own) → from
+  the plate: `VKC-VK-SKY`, `-SEA`, `-SUN`, `-CLOUDS`, `-FAR`, `-COVE`; from the concept:
+  `VKC-VK-NEAR` (the foliage is only in the concept). Each is one image-to-image job with the
+  named `input` attached. Twelve sheets with the four concepts: 240 credits.
+- **Keys:** cut-outs on flat magenta with `despill="edge"` (the realm owns pinks and mauve;
+  `despill="all"` would grey them); the sun and its reflection on flat black, `aikit.key_glow`.
+- **Layers, far to near (planned parallax X):** sky plate 0.02 (loops) · sun and glow 0.03 ·
+  cloud banks 0.04–0.07 (loop, slow drift) · far headland / range / islet 0.08 · sea in three
+  strips 0.05 / 0.12 / 0.25 (loop; the far strip's top edge *is* the horizon and covers the
+  far land's foot) · the sun's reflection, on a layer with the sun's own parallax, over the
+  sea · boats 0.14 · cove and sea stacks 0.30 · battlefield 1 · near leaves 1.25 (closeview).
+- **One vertical parallax (0.04) for every backdrop layer**, so the horizon holds at any
+  camera height; layers overlap instead of abutting; plates that fill the screen loop and are
+  made seamless with `aikit.wrap`; the sky plate carries no local glow (the sun's is a piece).
+- **Sizes are whole even metres**, so they fit the 2 m grid of this branch and the 1 m grid of
+  `scale-64`. The view stays 36 × 20.25 m after `scale-64` (its `Units.ViewZoom`), which is
+  what `backdrops.py` assumes (`VIEW_W` cells show 36 m).
+- **Still to write:** `Tools/realm_art/vk_backdrop.py` (the beach's recipe: which box of which
+  sheet is which piece) — it needs the sheets; the hook in `build_band_maps.py`
+  (`sky_beach` → `backdrops.lay`, and `lay(..., front=True)` before each `m.finish()`).
+- **Before/after:** the "before" captures were taken with `stage_backdrop.gd` and are in the
+  session's scratch folder only; retake them from v0.12.22 art when the "after" exists.
+- **Attaching an input picture in Tripo Studio** is untried: the page has an
+  `input[type=file]` (png, webp, jpg). A picture that is already a Tripo generation (the
+  concept, the plate) should be reachable from the page's own history; a local file cannot be
+  served to the page from 127.0.0.1.
 
 ## Not done / open
 

@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Lay a realm's backdrop LAYER SET behind (and in front of) a map.
+
+The set is `Assets/Sprites/Tiles/<Realm>/Backdrop/backdrop.json`, written by
+`Tools/realm_art/backdrop.py`: layers far to near, each with its sideways parallax, each
+holding pieces whose sizes and places are in METRES on the start screen (x from its left
+edge, y from the horizon). This module turns that into map layers and placed tiles:
+
+    backdrops.lay(m, "VanillaKingdom")                 # the far layers - call before m.field()
+    backdrops.lay(m, "VanillaKingdom", front=True)     # the near ones  - call after the battlefield
+
+Nothing here knows a cell's size: metres become cells through the view (`VIEW_W` cells show
+36 m), so the same set lies right on the 2 m grid and on the 1 m grid. A place is rounded to
+a quarter cell and carried by the tile's nudge; every layer has the same vertical parallax, so
+all of them round the same way and what was composed on the horizon stays on it.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from functools import lru_cache
+
+from mapkit import Layer, REPO, VIEW_W, VIEW_H, tiles
+
+SUB = 4                                    # nudge steps per cell (TilePlacement.SubcellsPerCell)
+
+
+@lru_cache(maxsize=None)
+def load(realm_dir: str) -> dict:
+    path = REPO / "Assets" / "Sprites" / "Tiles" / realm_dir / "Backdrop" / "backdrop.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _quarter(value: float) -> tuple[int, int]:
+    """A cell coordinate as (whole cell, quarter-cell nudge 0..3)."""
+    q = int(math.floor(value * SUB + 0.5))
+    return q // SUB, q % SUB
+
+
+def lay(m, realm_dir: str, front: bool = False) -> list:
+    """Add the set's far layers (or, with `front`, its near ones) to map `m`. The map's spawn
+    must be set first: it is the anchor every parallax layer is composed around."""
+    data = load(realm_dir)
+    mpc = data["viewMeters"][0] / VIEW_W                    # metres per cell
+    px_per_m = 64.0 / mpc                                   # a cell is 64 px in the world
+    py = data["parallaxY"]
+    made = []
+    for spec in data["layers"]:
+        if bool(spec["front"]) != front or not spec["pieces"]:
+            continue
+        px = spec["parallaxX"]
+        loop = spec["loopMeters"] > 0
+        grid_h = m.h + int(math.ceil(VIEW_H * 2))           # far layers are taller than the map: they slide
+        grid_w = int(round(spec["loopMeters"] / mpc)) if loop else int(math.ceil(max(m.w, m.w * px))) + int(math.ceil(VIEW_W))
+        layer = Layer(m, "closeview" if front else "farview", spec["name"], grid_w, grid_h, (px, py if not front else 1.0),
+                      loop, False, None, spec["opacity"], (spec["driftMetersPerSecond"] * px_per_m, 0.0))
+        m.layers.append(layer)
+        for piece in spec["pieces"]:
+            info = tiles()[piece["tile"]]
+            y_m = data["horizonMeters"] + piece["atMeters"][1]
+            row, sub_y = _quarter(layer.srow(y_m / mpc))
+            if loop:
+                col, sub_x = 0, 0                           # a looping plate fills its own period
+            elif "seenFromMeters" in piece:
+                # centred on screen when the camera has travelled this far east of its start
+                c0x, c0y = m.start_camera()
+                x, _ = layer.at_camera(c0x + piece["seenFromMeters"] / mpc, c0y)
+                col, sub_x = _quarter(x - info["w"] / 2.0)
+            else:
+                col, sub_x = _quarter(layer.scol(piece["atMeters"][0] / mpc))
+            if col < 0:
+                col, sub_x = 0, 0
+            if col + info["w"] > layer.grid_w:
+                col, sub_x = layer.grid_w - info["w"], 0
+            if row < 0:
+                row, sub_y = 0, 0
+            if row + info["h"] > layer.grid_h:
+                row, sub_y = layer.grid_h - info["h"], 0
+            layer.put(piece["tile"], col, row, nudge=(sub_x, sub_y))
+        made.append(layer)
+    return made

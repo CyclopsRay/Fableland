@@ -1,0 +1,78 @@
+{
+ "about": "The Vanilla Kingdom in look C (the owner, 2026-11-28): the picked concept's soft painted glow, a backdrop separated into parallax layers. Every sheet is generated image-to-image — GPT Image 2.5 in Tripo Studio with the `input` picture attached — and filed by `Tools/style_exploration/fetch_tripo_images.py --realm VK --recipe <this file>` in `Docs/Art/Realms/VanillaKingdom/<kind>/`. `kept`: true = used, false = not used, null = waiting for the owner's review. Method: `Docs/Art/RealmRepaintPipeline.md`.",
+ "model": "GPT Image 2.5 (Tripo Studio web), 1 image per prompt, 20 credits",
+ "blocks": {
+  "like": "Match the attached picture exactly: the same painter, the same golden-hour light and soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same palette, no outlines.",
+  "frame": "Side-view 2D platform-fighter arena, game environment concept art, 16:9 widescreen, camera straight-on.",
+  "composition": "Composition: one long uneven ground line across the lower third, three or four ledges at different heights a character could jump between, open space above for jumping, layered depth (far, middle, near). Two tiny chibi fighters stand on the ground for scale, each about one-tenth of the image height.",
+  "medium": "Medium: mid-century gouache picture-book illustration — opaque shapes with chalky dry-brush texture, no outlines, simplified geometric shapes, overlapping shapes making new colours, soft warm glow from the low sun.",
+  "palette": "Palette: vanilla pink sky, peach, apricot, cream, turquoise sea, warm sand, coral roofs and stripes, one deep navy for shadows; never pure black.",
+  "buildings": "Buildings: a wall is one light shape of vanilla plaster or driftwood and one shade shape; a door, window or arch is a single deep-navy shape; a roof is a single flat shape of coral tile or thatch with a darker band under its eave; masonry is a few short dry dashes, never drawn stone by stone. The walls directly behind the fighters are quiet and pale. Nothing hangs down into the space where the fighters jump: no bunting, no washing lines, no lanterns on strings.",
+  "concept_tail": "Organic hand-made shapes, irregular silhouettes, nothing tile-like or grid-aligned, no repeated stamps. No text, no lettering, no signs with writing, no UI, no watermark, no border.",
+  "key": "Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame.",
+  "cut": "Each piece is a clean cut-out: opaque paint right up to its own edge, wide empty margins around it, nothing touching or overlapping another piece.",
+  "tail": "No text, no lettering, no numbers, no labels, no watermark, no border."
+ },
+ "sheets": {
+  "VKC-VK-TOWN-A": {
+   "kind": "concept", "aspect": "16:9", "input": "VK-B", "kept": null,
+   "what": "Area concept — a harbour town on the kingdom's shore",
+   "prompt": "Concept picture of a harbour town, in the same world as the attached picture. {like} {frame} Scene: a small fishing and market town on the Vanilla Kingdom's shore at golden hour — a cobbled quay is the ground, with a low harbour wall and steps down to the water; cream-plastered houses with coral tiled roofs stand beside thatched huts on driftwood stilts; awnings in coral and cream stripes shade market stalls; a driftwood balcony, a stall's flat roof, a crane's timber arm and a house roof with a cream ridge serve as ledges; fishing boats are moored behind the quay; pomegranate trees grow on a far hillside; the striped lighthouse and the low sun stand far off across the sea. {composition} {medium} {palette} {buildings} {concept_tail}"
+  },
+  "VKC-VK-TOWN-B": {
+   "kind": "concept", "aspect": "16:9", "input": "VK-B", "kept": null,
+   "what": "Area concept — a hillside town of terraces and orchards",
+   "prompt": "Concept picture of a hillside town, in the same world as the attached picture. {like} {frame} Scene: a town of the Vanilla Kingdom climbing a hill above the sea at golden hour — a paved lane is the ground, stepping up once in the middle; terraces held by pale stone walls rise behind it; cream-plastered houses with coral tiled roofs, a bell tower with a coral cap, a round stone well and a small arched bridge; a terrace wall top, a flat roof with a cream ridge, a timber pergola and the bridge serve as ledges; an orchard of pomegranate trees, dark leaves heavy with fruit, fills the far slope; far below, the turquoise sea, a sail and the low sun. {composition} {medium} {palette} {buildings} {concept_tail}"
+  },
+  "VKC-VK-CITY-A": {
+   "kind": "concept", "aspect": "16:9", "input": "VK-B", "kept": null,
+   "what": "Area concept — Vanilla City, the avenue below the castle",
+   "prompt": "Concept picture of a capital city, in the same world as the attached picture. {like} {frame} Scene: Vanilla City at golden hour — a wide paved avenue is the ground, crossing a low stone bridge over a canal; tall cream town houses with coral tiled roofs and arcades of round arches line the far side; a fountain, a clock-less tower and rows of orange trees; a balcony, an arcade's flat top, a tiled roof with a cream ridge and a stone gateway serve as ledges; behind and above the roofs rises Vanilla Castle in the middle distance — cream towers with coral cone roofs, crenellated walls, arcades open to the pink sky, small flags only on its far towers; the sea and the low sun show at one side. {composition} {medium} {palette} {buildings} {concept_tail}"
+  },
+  "VKC-VK-CASTLE-A": {
+   "kind": "concept", "aspect": "16:9", "input": "VK-B", "kept": null,
+   "what": "Area concept — Vanilla Castle's sea terrace, where the kingdom's boss is fought",
+   "prompt": "Concept picture of a castle terrace where a boss is fought, in the same world as the attached picture. {like} {frame} Scene: the great sea terrace of Vanilla Castle at golden hour, high above the water and open to the sky — a wide flat floor of pale stone slabs is the ground, almost level from side to side; on the right stands a tall cream tower with a coral cone roof and a balcony half way up; on the left a lower broken wall with a flat top; behind the floor runs a crenellated parapet and an arcade of round arches open to the pink sky; through the arches, far below, the turquoise sea, the striped lighthouse on its headland and the low sun; pomegranate trees in stone tubs stand at the far edges; flags fly only on distant towers. The middle of the terrace is wide and empty, with room for a large boss. {composition} {medium} {palette} {buildings} {concept_tail}"
+  },
+  "VKC-VK-PLATE": {
+   "kind": "layers", "aspect": "16:9", "input": "VK-B", "kept": null,
+   "what": "The beach's backdrop on its own — the picked concept with the playable foreground taken out; the picture every layer is separated from",
+   "prompt": "Backdrop plate for a 2D game: repaint the attached picture as its background alone, the empty stage before anything is built on it. {like} Keep, where they are: the vanilla-pink evening sky and its clouds, the low sun and its glow, the far headland with the red-and-white striped lighthouse, the far mountains in haze, the turquoise sea with the sun's pink reflection, the sailing boats, and on the left the cove with its waterfall and the thatched village on the cliff. Take out everything in the foreground: the long rock ledge with its arch, both floating grass islands, the wooden post platform, the hut on stilts and its pier, the two little fighters, the dark leaves and flowers at the edges and the near rocks. Where they were, carry on the sea and the sky behind them, so that the horizon is one straight level line across the whole picture and calm open water fills the lower half. Side view, camera straight-on, 16:9 widescreen. {tail}"
+  },
+  "VKC-VK-SKY": {
+   "kind": "layers", "aspect": "16:9", "input": "VKC-VK-PLATE", "kept": null,
+   "what": "Layer — the sky alone: no sun, no cloud, no land",
+   "prompt": "Sky layer for a 2D game backdrop: paint only the sky of the attached picture. {like} The sky fills the whole image, edge to edge and top to bottom: deep vanilla pink at the top, warming through rose and peach to a soft apricot-gold glow along the bottom edge, the glow even from the left edge to the right edge (the sun's own glow is a separate piece); broad soft dry-brushed streaks of paint, a faint high haze. Nothing else at all: no sun, no clouds, no birds, no land, no sea, no horizon line, no lighthouse, no boats. 16:9 widescreen. {tail}"
+  },
+  "VKC-VK-SEA": {
+   "kind": "layers", "aspect": "16:9", "input": "VKC-VK-PLATE", "kept": null,
+   "what": "Layer — the sea alone, from the horizon down; cut into strips that slide at different speeds",
+   "prompt": "Sea layer for a 2D game backdrop: paint only the sea of the attached picture, seen straight-on from the side. {like} Calm evening water fills the whole image, edge to edge. The top edge of the image is the horizon: there the water is palest, hazy pink and lilac; it deepens through soft turquoise to a deeper teal at the bottom edge. Long horizontal dry-brushed strokes of gentle swell, small and close together near the top, broader and further apart toward the bottom; a few scattered peach-pink glints. Even and calm from left to right, the same at the left edge as at the right. Nothing else at all: no sun, no column of reflected light, no land, no rocks, no boats, no sky, no shore, no foam. 16:9 widescreen. {tail}"
+  },
+  "VKC-VK-SUN": {
+   "kind": "layers", "aspect": "1:1", "input": "VKC-VK-PLATE", "kept": null,
+   "what": "Layer pieces — the low sun with its glow, and its reflection on the water (on black: light is keyed by brightness)",
+   "prompt": "Two pieces of light for a 2D game backdrop, on a pure flat black background (#000000) with wide empty black margins. Paint them as they are in the attached picture, soft and painterly. Upper half: the low evening sun — a round cream-white disc with a wide soft apricot-pink glow around it that fades smoothly to black; no rays, no face, no ring. Lower half: the sun's reflection on calm water — a tall narrow column of short horizontal dashes of pink-gold light, widest and brightest at its top, breaking up and fading toward the bottom, fading to black at both sides. Nothing else: no sky, no clouds, no sea colour, no horizon line. {tail}"
+  },
+  "VKC-VK-CLOUDS": {
+   "kind": "layers", "aspect": "16:9", "input": "VKC-VK-PLATE", "kept": null,
+   "what": "Layer pieces — four cloud banks, each on its own layer",
+   "prompt": "Sprite sheet of four clouds for the parallax layers of a 2D game backdrop — four separate cloud banks in a clean 2 by 2 grid, each centred in its cell. {key} {cut} Paint them as the clouds of the attached picture: billowing evening cumulus in cream and warm peach with apricot-pink undersides, soft chalky gouache with dry-brushed edges, lit by a low sun at the lower right. Top left: a tall towering bank, about as wide as it is tall. Top right: a long low bank with a nearly flat base, three times as wide as it is tall. Bottom left: a medium cloud with a flat base, twice as wide as it is tall. Bottom right: a long thin streak of high cloud, five times as wide as it is tall. No outlines, no sky colour around them, no sun. {tail}"
+  },
+  "VKC-VK-FAR": {
+   "kind": "layers", "aspect": "16:9", "input": "VKC-VK-PLATE", "kept": null,
+   "what": "Layer pieces — the far shore: the lighthouse headland, the hazy mountain range, an islet, two sailing boats",
+   "prompt": "Sprite sheet of far-away scenery for the parallax layers of a 2D game backdrop — five separate pieces. {key} {cut} Paint them as they are in the attached picture, pale and hazy with distance, lit by the low sun, chalky gouache with no outlines. Top, spanning most of the width: the far headland — a long low rocky island carrying the red-and-white striped lighthouse, two small coral-roofed houses and a few palms. Middle left: a far mountain range in pale mauve-pink haze, three or four soft peaks, long and low. Middle right: a small rocky islet with two palms. Bottom left: a small sailing boat with cream sails, seen from the side. Bottom right: a small sailing boat with one peach sail, seen from the side. The base of every piece is one perfectly straight, level waterline, with no water painted under it. {tail}"
+  },
+  "VKC-VK-COVE": {
+   "kind": "layers", "aspect": "16:9", "input": "VKC-VK-PLATE", "kept": null,
+   "what": "Layer pieces — the middle distance: the cove's cliff with the thatched village and waterfall, and sea stacks",
+   "prompt": "Sprite sheet of middle-distance scenery for the parallax layers of a 2D game backdrop — four separate pieces. {key} {cut} Paint them as they are in the attached picture, in chalky gouache with no outlines, lit warmly by a low sun on the right, with shadow sides in deep navy and teal. Left half of the image: the cove's cliff — a tall rocky bluff with a thatched fishing village on its ledges, palms on top and a thin white waterfall falling down its face. Upper right: a rounded sea stack of dark rock with a little pale foam at its foot. Middle right: a low flat rock shelf with two pointed rocks. Lower right: a long low sandbar with three palms leaning in the wind. The base of every piece is one perfectly straight, level waterline, with no water painted under it. {tail}"
+  },
+  "VKC-VK-NEAR": {
+   "kind": "layers", "aspect": "16:9", "input": "VK-B", "kept": null,
+   "what": "Layer pieces — the near foliage that frames the picture: dark leaves and flowers, in front of the fight",
+   "prompt": "Sprite sheet of foreground foliage for the nearest parallax layer of a 2D game — four separate clumps of plants in a clean 2 by 2 grid, each centred in its cell. {key} {cut} Paint them as the dark leaves in the corners of the attached picture: big simple tropical leaves in deep navy and dark teal, almost silhouettes, with a few leaves catching warm light at their edges, flat chalky gouache with no outlines. Top left: a tall clump of broad banana leaves. Top right: a fan of long pointed palm fronds. Bottom left: a low wide clump of leaves with three soft coral blossoms. Bottom right: a low clump of fern-like leaves with small cream flowers. Each clump grows upward from one straight, level base at the bottom of its cell. No pots, no ground, no shadows. {tail}"
+  }
+ }
+}
