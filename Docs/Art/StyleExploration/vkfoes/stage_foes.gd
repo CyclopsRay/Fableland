@@ -1,0 +1,257 @@
+extends SceneTree
+# The Vanilla Kingdom's foes in the real renderer: the real Arena on a beach map,
+# Pomegraknight for scale, and a foe posed clip by clip, frame by frame — then alive.
+#
+# It is NOT part of the project (StyleExploration/ has a .gdignore): run it from outside, in a
+# background window, under a scratch HOME so no save, map or log lands in the real user://.
+#
+#   open -g -n -W --env HOME=<scratch>/home --env FABLELAND_SAVE_DIR=<scratch>/saves \
+#        -a /Applications/Godot_mono.app --args --path "$PWD" --resolution 1152x648 \
+#        -s Docs/Art/StyleExploration/vkfoes/stage_foes.gd -- --out=<dir> --scratch=<scratch>/home \
+#        --do=strips,states,boss,live [--map=beach_sea_level]
+#
+#   --do=film (with Godot's own --write-movie <dir>/f.png --fixed-fps 30) walks live foes past
+#   the camera for a few seconds and quits; the frames become a clip.
+#
+# How it reaches the game (KNOWLEDGE v0.12.16): GDScript sees a C# node's [Export] members and
+# public methods, so the Arena is given a map and a long grace period (nothing spawns while
+# the picture is composed), the DBG button swaps the fighter, and the overlay is hidden.
+# Posed foes have their processing off and their clip sought to one moment; live ones are
+# simply spawned and left to their own script.
+
+const CRAB := "res://Scenes/Foes/CrabFoe.tscn"
+const BOSS := "res://Scenes/Missions/BossCrab.tscn"
+const GULL := "res://Scenes/Foes/SeagullFoe.tscn"
+
+var out_dir := ""
+var scratch := ""
+var map := "beach_sea_level"
+var todo := "strips,states,boss,live"
+var arena: Node
+var player: Node2D
+var entities: Node
+var floor_y := 0.0
+var x0 := 0.0
+var ppm := 32.0
+
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out_dir = a.substr(6)
+		elif a.begins_with("--scratch="):
+			scratch = a.substr(10)
+		elif a.begins_with("--map="):
+			map = a.substr(6)
+		elif a.begins_with("--do="):
+			todo = a.substr(5)
+	_go()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _shot(name: String) -> void:
+	await process_frame
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	img.save_png(out_dir.path_join(name + ".png"))
+	print("shot: saved ", name, " ", img.get_width(), "x", img.get_height())
+
+
+func _press_debug() -> void:
+	var dbg := root.get_node_or_null("DebugManager")
+	if dbg == null:
+		return
+	for b in dbg.find_children("*", "Button", true, false):
+		if b.text.begins_with("DBG"):
+			b.emit_signal("pressed")
+			return
+
+
+# A foe's centre stands `foot` px above the floor (its collision's half height, times its scale).
+func _foe(scene: String, x: float, lift: float, live: bool) -> Node2D:
+	var foe: Node2D = load(scene).instantiate()
+	entities.add_child(foe)
+	var shape: CollisionShape2D = foe.get_node("CollisionShape2D")
+	var half: float = shape.shape.size.y * 0.5 * foe.scale.y
+	foe.global_position = Vector2(x, floor_y - half - lift)
+	if not live:
+		foe.process_mode = Node.PROCESS_MODE_DISABLED
+	return foe
+
+
+func _pose(foe: Node2D, clip: String, at: float) -> void:
+	var anim: AnimationPlayer = foe.get_node("AnimationPlayer")
+	anim.process_mode = Node.PROCESS_MODE_ALWAYS
+	anim.play(clip)
+	anim.seek(at, true)
+	anim.pause()
+
+
+func _label(text: String, x: float, y: float, size := 13) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color("#1E3141"))
+	l.position = Vector2(x - 70, y)
+	l.size = Vector2(140, 18)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.z_index = 30
+	entities.add_child(l)
+
+
+func _clear(staged: Array) -> void:
+	for f in staged:
+		if is_instance_valid(f):
+			f.queue_free()
+	for l in entities.get_children():
+		if l is Label:
+			l.queue_free()
+	await _frames(3)
+
+
+# One clip, `n` moments of it side by side: what the clip does over one pass.
+func _strip(scene: String, clip: String, n: int, gap: float, title: String, shot: String) -> void:
+	var staged: Array = []
+	var probe: Node2D = _foe(scene, x0 + 90.0, 0.0, false)
+	var anim: AnimationPlayer = probe.get_node("AnimationPlayer")
+	if not anim.has_animation(clip):
+		print("shot: no clip ", clip, " in ", scene)
+		probe.queue_free()
+		return
+	var length: float = anim.get_animation(clip).length
+	probe.queue_free()
+	var x := x0 + 90.0
+	for k in n:
+		var at := length * k / n
+		var foe := _foe(scene, x, 0.0, false)
+		_pose(foe, clip, at)
+		_label("%.2f s" % at, x, floor_y - 2.6 * ppm)
+		staged.append(foe)
+		x += gap
+	_label(title, x0 + 90.0 + gap * (n - 1) * 0.5, floor_y - 3.6 * ppm, 16)
+	await _frames(4)
+	await _shot(shot)
+	await _clear(staged)
+
+
+func _go() -> void:
+	await process_frame
+	var user_dir := OS.get_user_data_dir()
+	if scratch == "" or not user_dir.begins_with(scratch):
+		print("shot: REFUSING to run - user:// is not under the scratch home: ", user_dir)
+		quit(3)
+		return
+	DirAccess.make_dir_recursive_absolute(out_dir)
+
+	arena = load("res://Scenes/Arena.tscn").instantiate()
+	arena.DebugMission = 3                      # MissionType.Slaughter
+	arena.DebugCombatMapPath = "res://Maps/%s.json" % map
+	arena.DebugFoeLevel = 2
+	arena.PreCombatCountdownSeconds = 900.0     # the grace period: nothing spawns while we look
+	root.add_child(arena)
+	await _frames(8)
+
+	_press_debug()
+	var swapped = arena.DebugSwapProtagonist("Pomegraknight")
+	_press_debug()
+	await _frames(6)
+	var dbg := root.get_node_or_null("DebugManager")
+	if dbg != null:
+		dbg.visible = false
+	player = get_first_node_in_group("player")
+	if player == null:
+		print("shot: no player staged")
+		quit(4)
+		return
+	player.ShowDebugRanges = false
+	player.queue_redraw()                       # a _draw nobody asks for again keeps its last picture
+	player.set("Invincible", true)
+	entities = arena.get_node(arena.EntitiesPath)
+	var hud := arena.get_node_or_null(arena.HudPath)
+	if hud != null:
+		hud.visible = false
+	print("shot: staged ", player.name, " (swapped ", swapped, ") at ", player.global_position, " on ", map)
+	await create_timer(1.0).timeout
+
+	# She steps left of centre: the camera stops at the map's edge, which leaves the right two
+	# thirds of the screen for the line.
+	player.global_position.x = 400.0
+	await create_timer(1.6).timeout
+	var body: CollisionShape2D = player.get_node("CollisionShape2D")
+	ppm = 32.0 if body.shape.size.y < 96.0 else 64.0           # a fighter is 2 m tall
+	floor_y = player.global_position.y + body.shape.size.y * 0.5
+	x0 = player.global_position.x
+	print("shot: floor ", floor_y, " px/m ", ppm)
+
+	if "strips" in todo:
+		await _strip(CRAB, "patrol", 8, 84.0, "patrol - one pass of the walk, 0.56 s", "strip_crab_patrol")
+		await _strip(CRAB, "aggro", 8, 84.0, "aggro - one pass of the chase, 0.36 s", "strip_crab_aggro")
+
+	if "states" in todo:
+		var poses := [["patrol", 0.0, 0.0], ["aggro", 0.0, 0.0], ["jump", 0.2, 1.4], ["fall", 0.0, 0.9],
+			["land", 0.0, 0.0], ["death", 0.0, 0.0], ["death", 0.3, 0.0], ["spawn_burst", 0.0, 0.0], ["spawn_burst", 0.2, 0.0]]
+		var staged: Array = []
+		var x := x0 + 84.0
+		var k := 0
+		for p in poses:
+			var foe := _foe(CRAB, x, p[2] * ppm, false)
+			_pose(foe, p[0], p[1])
+			_label(p[0], x, floor_y - (3.7 if k % 2 == 0 else 3.1) * ppm)
+			staged.append(foe)
+			x += 76.0
+			k += 1
+		await _frames(4)
+		await _shot("states_crab")
+		await _clear(staged)
+
+	if "boss" in todo:
+		var staged: Array = []
+		var crab := _foe(CRAB, x0 + 110.0, 0.0, false)
+		_pose(crab, "patrol", 0.0)
+		_label("crab", x0 + 110.0, floor_y - 2.6 * ppm)
+		var boss := _foe(BOSS, x0 + 260.0, 0.0, false)
+		boss.scale = Vector2(2, 2)          # its script does this in _Ready, which a posed (disabled) node still runs
+		_pose(boss, "patrol", 0.0)
+		_label("boss crab (the crab, twice the size)", x0 + 260.0, floor_y - 5.2 * ppm)
+		var angry := _foe(BOSS, x0 + 470.0, 0.0, false)
+		_pose(angry, "aggro", 0.09)
+		_label("boss crab, chasing", x0 + 470.0, floor_y - 5.2 * ppm)
+		staged = [crab, boss, angry]
+		await _frames(4)
+		await _shot("boss_beside_crab")
+		await _clear(staged)
+
+	if "live" in todo:
+		var chaser := _foe(CRAB, x0 + 150.0, 0.0, true)
+		chaser.Init(3)
+		var walker := _foe(CRAB, x0 + 420.0, 0.0, true)
+		walker.Init(1)
+		await create_timer(0.45).timeout
+		await _shot("live_chase_and_patrol")
+		if is_instance_valid(chaser):
+			chaser.queue_free()
+		if is_instance_valid(walker):
+			walker.queue_free()
+		await _frames(3)
+		var big := _foe(BOSS, x0 + 330.0, 0.0, true)
+		big.Init(3)
+		await create_timer(0.6).timeout
+		await _shot("live_boss")
+		if is_instance_valid(big):
+			big.queue_free()
+		await _frames(3)
+
+	if "film" in todo:
+		# live foes for the movie writer: a patroller walks through the frame, a chaser comes at her
+		var walker := _foe(CRAB, x0 + 260.0, 0.0, true)
+		walker.Init(1)
+		var chaser := _foe(CRAB, x0 + 620.0, 0.0, true)
+		chaser.Init(3)
+		await create_timer(4.0).timeout
+
+	quit(0)

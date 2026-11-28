@@ -81,6 +81,16 @@ tracks/0/keys = {
 "update": 1,
 "values": [SubResource("pose_walk0")]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
+}
 
 [sub_resource type="Animation" id="clip_patrol"]
 resource_name = "patrol"
@@ -93,6 +103,16 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
 "values": [SubResource("pose_walk0"), SubResource("pose_walk1"), SubResource("pose_walk2"), SubResource("pose_walk3")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0, 0.14, 0.28, 0.42),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.12217, 0.0, -0.12217, 0.0]
 }
 
 [sub_resource type="Animation" id="clip_aggro"]
@@ -107,6 +127,16 @@ tracks/0/keys = {
 "update": 1,
 "values": [SubResource("pose_angry0"), SubResource("pose_angry1"), SubResource("pose_angry2"), SubResource("pose_angry3")]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0, 0.09, 0.18, 0.27),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.15708, 0.0, -0.15708, 0.0]
+}
 
 [sub_resource type="Animation" id="clip_jump"]
 resource_name = "jump"
@@ -118,6 +148,16 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [SubResource("pose_crouch"), SubResource("pose_spring")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
 }
 
 [sub_resource type="Animation" id="clip_fall"]
@@ -131,6 +171,16 @@ tracks/0/keys = {
 "update": 1,
 "values": [SubResource("pose_apex")]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
+}
 
 [sub_resource type="Animation" id="clip_land"]
 resource_name = "land"
@@ -142,6 +192,16 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 1,
 "values": [SubResource("pose_land")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
 }
 
 [sub_resource type="Animation" id="clip_death"]
@@ -155,6 +215,16 @@ tracks/0/keys = {
 "update": 1,
 "values": [SubResource("pose_dead"), SubResource("pose_shell")]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
+}
 
 [sub_resource type="Animation" id="clip_spawn_burst"]
 resource_name = "spawn_burst"
@@ -166,6 +236,16 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [SubResource("pose_ball"), SubResource("pose_pop")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
 }
 
 [sub_resource type="AnimationLibrary" id="clips"]
@@ -189,8 +269,10 @@ script = ExtResource("1")
 shape = SubResource("shape")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture = SubResource("pose_walk0")
+position = Vector2(0, 21.9882)
 scale = Vector2(0.2819, 0.2819)
+texture = SubResource("pose_walk0")
+offset = Vector2(0, -78)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

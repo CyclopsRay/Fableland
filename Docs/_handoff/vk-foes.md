@@ -1,0 +1,92 @@
+# Hand-off — `vk-foes` (the Vanilla Kingdom's foes: crab redesign, seagull, poop, boss crab)
+
+Branch `claude/vk-foes-crab-redesign-06f308`, cut from v0.12.22 (`127f3b0`). Unversioned
+commits; the integrator applies the version trio, `KNOWLEDGE.md`, `Migration.md` and
+`HANDOFF.md` from the text below.
+
+## Where it stands
+
+| Step | State |
+|---|---|
+| Engine side of the redesign (walking tilt, sizes in metres, boss = crab × 2, seagull and poop hooks) | **done**, on the pilot's sheet; checks clean |
+| Crab design sheet + cast concept sheet for the owner | **blocked**: Tripo Studio was signed out in the browser pane (see "Blocked") |
+| The picked crab, animated | waits for the pick |
+| Seagull and poop art | waits for the concept review; the code side is in |
+| Boss crab | **done** as far as it can be: it already is the crab's sheet at twice the size, so it takes the new crab the moment the sheet is replaced |
+
+## Blocked
+
+- **Tripo Studio is signed out** in the desktop app's browser pane (2026-11-28, about 22:35
+  local): `https://studio.tripo3d.ai/workspace/generate-image` shows "Sign in" and "Create
+  your first image!"; its own requests answer 401. The owner has to sign in there; a session
+  may not enter credentials. Told to the lead session at once. No image was generated and no
+  credit was spent by this session up to that point.
+
+## Image ledger (this session)
+
+| # | Id | What | Model, aspect | Credits | Kept? |
+|---|---|---|---|---:|---|
+| — | — | nothing generated yet | | 0 | |
+
+Prompts are in `Tools/foe_art/foe_prompts.json` (`VKF-CRAB-CONCEPT`, `VKF-GULL-CONCEPT` are
+written and waiting); `build_foes.py --prompts` prints them filled in.
+
+## What changed (changelog paragraph for the integrator)
+
+**Foes, engine side of the Vanilla Kingdom redesign.** `Tools/foe_art/build_foes.py` now
+keeps every size in metres (`body_m`, `foot_m`, optional `width_m`) and reads
+`Units.PixelsPerMeter` out of `Units.cs`, so a change of the game's scale is `build_foes.py
+--scenes` and nothing else. A clip can rock the sprite (`rock=[(time, degrees)…]`,
+`smooth`): the tool writes a second track, `Sprite2D:rotation`, and stands the sprite's node
+on the ground line with the picture offset back up, so the foe turns about its own feet;
+every clip of a foe that rocks keys the turn, so a still clip (and the husk's `death`) stands
+it upright again. The crab's `patrol` rocks 7° and its `aggro` 9° to each side, once per
+pass of the walk — the owner's "when it walks it tilts left and right". One foe entry may
+write several scenes: **`BossCrab.tscn` is now written from the crab's entry** — the same
+sheet, clips and body — and `BossCrab.cs` scales the whole node by `SizeScale` (2) and its
+`ContactRange` and `HitRadius` by the same factor (the reach of its bite went 80 → 88 px, the
+circle a blow must touch stays 52 px); the placeholder SVG and its red tint are gone from the
+boss. `SeagullFoe` chooses among `fly`, `aggro`, `telegraph`, `dash` (turned down the line it
+dives, in code) and `poop`; `PoopProjectile` hands a `SplatScene` to the `PoopHazard` it
+leaves, which lays that picture on the surface under its box and fades it out
+(`Hazard.HasOwnArt` keeps the tinted box from painting over it). None of the seagull or
+poop code shows anything until their scenes hold clips and art: with none, every call is a
+no-op and the placeholders look as before. `Docs/Art/StyleExploration/vkfoes/stage_foes.gd`
+stages the foes in the real Arena for captures (clip strips, states, the boss beside the
+crab, live, and a film mode for Godot's movie writer).
+
+## Caveats for `KNOWLEDGE.md` (symptom → rule → why)
+
+### A sprite that must rock about its feet: stand the node on the ground line, offset the picture (vk-foes, foe animation; designed in)
+- **Rule:** `Sprite2D.rotation` turns a sprite about its node's origin, and a foe's sprite was
+  centred on the body — a rock there swings the feet through the floor. `build_foes.py` puts
+  the `Sprite2D` at `(0, FootOffset)` and sets `offset = (0, -FootOffset / scale)` (in sheet
+  pixels), which draws the cell exactly where the centred sprite drew it and makes the feet
+  the pivot. `offset.x` stays 0, so `FlipH` needs no care.
+- **And:** when any clip of a scene keys a property, every clip must key it (one key at 0 is
+  enough), or the last value sticks — a crab killed mid-rock would die tilted, since the husk
+  plays `death` on the same sprite. A clip whose turn belongs to the script (`turn="script"`,
+  the seagull's dive) is the one exception, and the script must not write the property while
+  any other clip plays.
+
+### `BossFightCheck` can fail once on a busy machine (vk-foes; seen, not caused)
+- **Symptom:** with four other sessions building and running checks (load average near 9), one
+  run of `BossFightCheck` reported `prison takes sides: inside, the player runs 7.0 m/s — the
+  full 10.0`; the two runs after it, on the same build, were clean (297 checks).
+- **Rule:** re-run a failing check once on a quiet machine before reading it as a regression,
+  and say in the hand-off that it happened.
+
+## For the `scale-64` landing
+
+- The foe scenes hold pixels (collision size, sprite scale and position) that the tool
+  derives from metres. After `Units.PixelsPerMeter` changes, run
+  `/opt/homebrew/bin/python3 Tools/foe_art/build_foes.py --scenes` and commit what it rewrites
+  (`CrabFoe.tscn`, `BossCrab.tscn`, later `SeagullFoe.tscn`); do not hand-edit them.
+- `BossCrab.cs` no longer holds pixel numbers for its reach and circle (they are the crab's,
+  times `SizeScale`); its knockback (380) is still pixels per second.
+- `PoopHazard.LayArt` looks for the surface through the box's own height, so it follows
+  `LingerBox`.
+
+## Not done / left
+
+- Everything that needs an image (see "Where it stands").

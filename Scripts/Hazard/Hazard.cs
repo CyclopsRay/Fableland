@@ -135,8 +135,13 @@ public abstract partial class Hazard : Area2D
             extents: BoxSize * 0.5f);
     }
 
+    /// <summary>True when a subclass shows a picture of its own (the seagull's puddle): the
+    /// tinted box below is the look of a hazard that has none, and would paint over it.</summary>
+    protected virtual bool HasOwnArt => false;
+
     public override void _Draw()
     {
+        if (HasOwnArt) return;
         if (_runtimeShapes == null)
         {
             // Scene-authored hazard with no art of its own: the tinted box IS its look.

@@ -15,6 +15,9 @@ public partial class PoopProjectile : Area2D
     [Export] public float LingerTime = 3f;
     [Export] public float Lifetime = 6f;
     [Export] public Vector2 LingerBox = new Vector2(40f, 24f);
+    /// <summary>The puddle's picture, handed to the <see cref="PoopHazard"/> it leaves (a
+    /// Node2D scene standing on its own origin). Presentation only; none: the tinted box.</summary>
+    [Export] public PackedScene SplatScene;
 
     private float _damage = 30f;
     private Vector2 _vel;
@@ -65,7 +68,7 @@ public partial class PoopProjectile : Area2D
         if (_vel.Y > 0f)
         {
             _spent = true;
-            var h = new PoopHazard { BoxSize = LingerBox, Damage = _damage, Life = LingerTime };
+            var h = new PoopHazard { BoxSize = LingerBox, Damage = _damage, Life = LingerTime, Art = SplatScene };
             GetParent().AddChild(h);
             h.GlobalPosition = GlobalPosition;
             QueueFree();
