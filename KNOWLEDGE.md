@@ -190,6 +190,18 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### API keys live in `.secrets/` of the main checkout — ignored twice, found from any worktree (v0.12.22, reference)
+- **Rule:** a key file goes in `/Users/cyclops/fableland/.secrets/` (the folder 700, the file 600),
+  never in a tracked path, a URL, a log or a chat message. `.secrets/` is in `.gitignore` **and** in
+  the repository's `info/exclude`, which every worktree shares — the second is what covers a
+  checkout whose branch predates the `.gitignore` line (`git check-ignore -v .secrets/x` shows which
+  rule answers).
+- **Finding it from a worktree:** an environment variable first (`RIKA_API_KEY`), then
+  `<checkout>/.secrets/<name>`, then the main checkout's — `git rev-parse --path-format=absolute
+  --git-common-dir` is `<main checkout>/.git`.
+- **Why:** a worktree is a separate folder; an ignored file saved in one session's checkout does not
+  exist in the next session's.
+
 ### A foe's aggro memory must not outlive a realm switch (v0.12.21, the boss check)
 - **Symptom:** a crab that had turned on PumpKing kept `Aggroed` for up to three seconds after he
   was pulled into his own prison. A blow on a foe outside also turned it on a player who was in
@@ -258,6 +270,120 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
   across exactly and up or down within half a metre.
 - **Why:** the projection is the same affine map in both axes (`Realms.gdd` §4); the two maps'
   ground has nothing in common, so the nearest open spot is the rule that reconciles them.
+### Ask which style a character is drawn in before generating it — the first crab was painted in the map's medium (v0.12.17, art; the owner's correction)
+- **Symptom:** the pilot's brief said "the style is decided" and named the beach's medium, and
+  the crab's first sheet was generated in it — flat gouache, no outline. The owner ruled the
+  same day that **characters keep one house style in every world, foes included**; the sheet
+  was thrown away (20 credits) and the crab redrawn as chibi pixel art with an outline.
+- **Rule:** two kinds of art, two styles. A *map* takes its realm's medium
+  (`RealmStyleBible.md`); a *character* — fighter, foe, projectile, boss — takes the house
+  style (`50-ART-AUDIO.md` §3; prompt block `house` in `Tools/foe_art/foe_prompts.json`) at
+  the fighters' own scale (`Sprite2D.scale` 0.2819). Generate one test sheet of a new
+  character and show it before making the rest.
+- **Why:** it is also what makes the game readable — in a world painted without outlines, the
+  outline is what says "actor" (`BeachTileSet.md` §5).
+
+### A dead foe is freed on the tick it dies — its death clip needs a body that outlives it (v0.12.17, crab animation; designed around)
+- **Rule:** `BaseFoe.Die` ends in `QueueFree`, and the arena's cap, the `enemy` group and a
+  dozen probes count on a dead foe being gone at once. So a `death` clip is played by a husk
+  (`FoeHusk`): `LeaveHusk` hands the foe's own `Sprite2D` and `AnimationPlayer` to a bare
+  `Node2D` at the foe's transform, which plays the clip once, fades and frees itself. It has
+  no collision, no group and no cue. The two nodes keep their names, so the clip's
+  `Sprite2D:texture` track resolves under the husk as it did under the foe. A foe whose scene
+  has no `death` clip leaves nothing, exactly as before.
+- **Also:** clear the body's tint first (`Sprite.Modulate = White`) — the telegraph, burn and
+  evolution tints belong to the living body — and set the player's `SpeedScale` back to 1: a
+  foe killed during a stun or a hit-stop had its frame held.
+
+### A clip that does not loop must not restart because it has ended (v0.12.17, crab animation; designed in)
+- **Rule:** Godot empties `AnimationPlayer.CurrentAnimation` when a non-looping clip ends, so
+  "play it if it is not the current one" replays a finished `land` or `jump` on every tick
+  that asks for it. `BaseFoe.PlayAnim` plays only when the name differs from the current clip
+  **and** from the last one asked for (`LastAnim`); `restart: true` replays on purpose;
+  `AnimRunning(name)` tells a state machine that a one-shot is still in flight.
+- **And:** freeze the pose the way a fighter's is frozen — `Anim.SpeedScale = 0` through a
+  stun and a hit-stop, and do not call `UpdateAnimator` at all while it is held.
+
+### Small Godot 4.7 C# facts from the crab (v0.12.17, reference)
+- `Animation.Length` is a `double` here: `(float)anim.GetAnimation(clip).Length`. The build
+  caught it (CS0266).
+- A scene written by a tool: `load_steps` is the number of `ext_resource` plus `sub_resource`
+  entries, plus one. Sub-resource ids may be words (`pose_walk0`, `clip_patrol`), which is what
+  lets every key name its pose instead of counting (v0.6.0-anim).
+- A `Sprite2D` that shows a 256 × 224 cell at scale 0.2819 stands its feet on the body's
+  `FootOffset` when the sheet's ground line is `cell height / 2 + FootOffset / scale` rows down
+  (190 for the crab) — `build_foes.py` derives it, so the sprite needs no offset in the scene.
+
+### What repeats down a wall must be nearly blank — the beach's first rock read as wallpaper (v0.12.16, VK-B ground; caught in the first in-engine shot)
+- **Symptom:** the gouache ground's deep body was painted as a field of flat facets, tiling in
+  x and y. On the contact sheet it was handsome. In the game the band maps' walls are two
+  cells wide and nineteen rows high, and a strip atlas draws the *same* cell for every deep
+  row of a column (`HillAutotile`: layers 2–3 have one row each) — the wall was a strip of
+  wallpaper, and the floor under the fight was thirty per cent of the screen in a busy dark
+  pattern.
+- **Rule:** in a strip atlas the interest lives in layer 1 (the cap, the rim, the course of
+  stone). The body under it is one flat colour with a few long streaks (`aikit.streaked`),
+  and the slab is laid over it and ends inside its own cell (`aikit.slab_atlas`). Judge a
+  ground on a tall wall in `MapScreenshot`, never on its sheet.
+- **Why:** "the body pattern repeats every cell vertically" (bible §2.3) is what makes any
+  stacking seamless — and it means whatever the body carries is seen once per row.
+
+### A realm's "mass" ground stands on its floor ground — an underside that is ragged shows the sky under every wall (v0.12.16, VK-B ground; designed around)
+- **Rule:** the autotile classifier asks only "is the cell below the same group?"
+  (`AutotileProbe.SameGroup`), so grass standing on sand is a layer-4 cell exactly like grass
+  hanging in the air. Every band map builds its walls, terraces and towers that way. A layer
+  4 with a transparent, ragged bottom would put pinholes of sky along the foot of each one;
+  the beach's layer 4 is therefore the body shaded to a **closed** bottom edge. A floating
+  island that wants a ragged underside is a platform prop, not ground.
+
+### A sun with a ring round it is a target on whatever stands in front — far pieces are judged behind a platform (v0.12.16, VK-B sky; caught in the engine)
+- **Symptom:** the generated sun was a cream disc inside a thin ring, as asked. The band maps
+  pin it low over the horizon, and on the opening screen the sun lounger hung in front of it:
+  the ring read as a reticle on the platform. The sea's glints, fine on the sheet, were busy
+  right behind the fighter.
+- **Rule:** a piece on a near-zero-parallax layer is part of the picture frame for the whole
+  fight (bible §8): keep it one plain shape (`aikit.main_only` cut the ring away), keep it
+  clear of where ledges are at the spawn, and keep the band a fighter stands against flat.
+  Look at the opening screen with the fighter in it before accepting a far piece.
+
+### The image model's "perfectly straight" top wanders by a pixel — code makes a walking line (v0.12.16, reference)
+- A generated slab's top edge is level to within a pixel or two, column by column. Slide each
+  column up to row 0 (`aikit.flatten_top`) before cutting it into an atlas; at half scale the
+  shear is invisible, and the cap then sits exactly on the collider's top.
+- Likewise a deck: `aikit.place(..., "deck")` puts the paint's first row on the canvas's top
+  row, and `save_sprite(walk_top=…)` refuses one that starts lower (bible §2.2).
+
+### The beach's two ground sidecars are test fixtures, by file name (v0.12.16, reference)
+- `TileManifestLoader.SelfTestFixtures` loads `ground_sand_seamless.tile.json` and
+  `ground_grass_seamless.tile.json` by name and wants their id, group, `fillFootprint`, a
+  `prompt` and `edges.top`. Changing the beach's ground to strip atlases kept both stems (the
+  atlas is `<stem>_atlas.png`) and writes `edges` into the sidecar; a rename would have failed
+  `MapContentCheck` with "fixture missing".
+- `Tools/render_map_preview.py` carried the beach's grounds in its `LEGACY` table and skipped
+  their sidecars; they left the table, or the offline preview and `mapkit` would still have
+  drawn the old seamless fills.
+
+### Tooling for a staged capture: three small things (v0.12.16, reference)
+- **A `_Draw` that is no longer asked for keeps its last picture.** Setting
+  `ShowDebugRanges = false` on a fighter left her aim arc in every screenshot until
+  `queue_redraw()` was called once.
+- **GDScript reaches a C# node's `[Export]` members and public methods**, so an
+  out-of-project stage script can run the real Arena on any map: set `DebugCombatMapPath`,
+  `DebugMission`, `PreCombatCountdownSeconds` (a long grace period: nothing spawns while you
+  compose) before `add_child`, press the `DBG` button to swap the fighter, hide
+  `/root/DebugManager`. `Docs/Art/StyleExploration/vkb/stage_slice.gd` is the worked example.
+- **`open -g -n -W -a Godot_mono.app` can fail once with error -600** (LaunchServices); the
+  same line works on the second try. And a worktree-isolated agent shell may refuse a
+  heredoc as "too complex": put the script in a file and run that.
+
+### The harvest need not carry the prompt, and the fetch script stamped every image "2026-11-25" (v0.12.16, tooling)
+- **Symptom:** `fetch_tripo_images.py` wrote a hard-coded day into each manifest row, and the
+  page-side harvest returned every prompt in full — 1,800 characters a sheet through the
+  tool result, which is where an agent's context goes.
+- **Rule:** the harvest sends `d` (the day read from the page) and `"p": "@recipe"`; the
+  fetch script reads the prompt from a recipe file by id (`--recipe`). The harvest itself is
+  now in the repository (`Tools/style_exploration/tripo_harvest.js`) — it had lived only in
+  a transcript and had to be rediscovered from the page's DOM.
 
 ### A body writes run state back only into the record it was loaded from (v0.12.13, the ult rings; designed in)
 - **Rule:** per-protagonist state a body carries through a fight — HP, the magazine, and since

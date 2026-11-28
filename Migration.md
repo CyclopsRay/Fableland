@@ -9,6 +9,16 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.12.22** — **The art pilot joins the line** (a merge; no new game code). `main`'s v0.12.21 and
+  the pilot's v0.12.16–17 (the Vanilla Kingdom's VK-B slice, the animated crab) are one tree on
+  `claude/art-pilot-phase-1-8db562`; the version trio, this changelog and `KNOWLEDGE.md` keep both
+  sides. The owner's answers to the pilot's seven questions are in `HANDOFF.md` §0 — look C with
+  backgrounds separated for parallax, the crab redesigned, driftwood and turf ledges, the evening sky
+  on the older seashore maps, **64 px per metre and a 1 m grid**, phase 2 with the run-map page, the
+  old watercolour ground deleted — and are being built by five parallel sessions cut from this commit.
+  `.secrets/` is ignored: API keys live in the main checkout's `.secrets/` (KNOWLEDGE v0.12.22).
+  The merged tree: build clean; content 1172 (199 tile kinds), boss 297, run 2039, realm 36, flow 88,
+  recruit-and-shelter 418, feedback 251, VFX 1298, zone 6 115.
 - **0.12.21** — **The Black Prison is a sub-realm** (the realm build's steps 2 and 3; `Realms.gdd` §12, T50).
   - **The arena's spaces:** `ArenaRealmSpaces` (orchestration) builds every realm the fight's owners can
     open (`RealmTable.SourcesOf`: the battle party, the boss) from its map document before the countdown
@@ -65,6 +75,57 @@
   BOSS PumpKing's ult (boss ring 1500, +10/s, +5 per damage). `Docs/Tech/T50-REALMS.md`: far-off spaces
   in the one physics world, the target filter, going in and out, views, the Elsewhere bus, preloading,
   the checks. TBD #79/#80/#87 settled, #88–#95 new.
+- **0.12.17** — **The crab, drawn and animated — the first foe with real art** (same branch,
+  same wait for the owner's yes). Two corrections from the owner on 2026-11-28 shaped it:
+  **characters keep one house style in every world, foes included** — so the crab is chibi
+  pixel art with an outline like the fighters, not gouache like its beach — and **the Vanilla
+  Kingdom has three areas** (beach, towns, Vanilla City and its castle), which the style lock
+  of v0.12.16 already binds.
+  - **The sheet:** sixteen poses generated in the house style (GPT Image 2.5, 20 credits —
+    the owner's **test image** for the look), cut and stood on one ground line by
+    `Tools/foe_art/build_foes.py` at the fighters' own scale (0.2819: 60 px across on a
+    44 × 44 body). `Assets/Sprites/Foes/Crab/crab_sheet.png` + `.json`.
+  - **The scene is written by the tool** from a clip table: `patrol`, `aggro`, `jump`,
+    `fall`, `land`, `spawn_burst`, `death` — one `AtlasTexture` per pose, every key naming its
+    pose.
+  - **`BaseFoe` gained the fighters' animation contract** (50-ART-AUDIO §2): `Anim`,
+    `PlayAnim`, `UpdateAnimator`, the frame held through a stun and a hit-stop.
+    `CrabFoe.UpdateAnimator` chooses the clip; no rule of FOES.gdd §3 changed.
+  - **`FoeHusk`:** a dead foe is freed at once, so its `death` clip is played by a husk — its
+    sprite and player on a bare node that fades. No collision, no group, no cue.
+  - The seagull, its poop and the boss stand-in `BossCrab` still wear placeholders.
+  - **Docs:** `Docs/Art/RealmRepaintPipeline.md` (the pipeline the other eight worlds follow:
+    prompts, Tripo settings, harvest and fetch, processing, sizes, the ledger), FOES.gdd §3
+    (the clip table), 50-ART-AUDIO §3, `StyleExploration/vkb/` (the generation record, the
+    captures shown to the owner, the stage script that took them).
+  - **Checks:** content 1172, boss 263, run 2031, feedback 251, flow 88, zone 6 115, VFX 1298
+    — clean.
+- **0.12.16** — **The Vanilla Kingdom's reference slice in VK-B** (art; phase 1 of the repaint's
+  pilot, on its own branch `worktree-agent-a55a787814459bcfb`, waiting for the owner's yes
+  before the rest). The beach in its picked direction — a mid-century gouache picture book —
+  as the pieces one beach map needs.
+  - **Both grounds are strip atlases and show in play** (they were seamless fills): pale sand
+    and turf caps over a rim and a course of stone, on flat slate. `ground.sand` / `ground.grass`
+    are `RealmTiles.Ground` entries now; ids, autotile groups and swatch file names are
+    unchanged, so no map changed for them.
+  - **Sun lounger, bench, bonfire, sun and the three clouds** repainted under their old file
+    names and footprints, on pinned canvases, each with a `.tile.json` carrying its prompt.
+  - **New tile `deco.vk_sky`**: the far sky and sea, one looping strip painted by code. The
+    four beach band maps were regenerated with it and the canvas colour `#F4A89F`; only their
+    canvas and far layers differ.
+  - **The model paints, code cuts.** `Tools/realm_art/aikit.py` (key, cut, fit, slab → strip
+    atlas, pose frames) and `beach.py` (the recipe); prompts in `vkb_prompts.json`; four sheets
+    from Tripo Studio (GPT Image 2.5), 80 credits, all kept on the first roll except a crab
+    in gouache — foes keep the house style (the owner, the same day; the crab is v0.12.17).
+  - **The style lock** is `Docs/Art/BeachTileSet.md`: what a mark is, what is forbidden, the
+    palette, a light cap on every walkable top, how a fighter still reads first, and how a
+    wall and a roof are painted — binding for the kingdom's towns and Vanilla Castle, which
+    are not drawn yet.
+  - **Still the shipped watercolour:** palm tree, lifeguard tower, sand castle, caution sign,
+    tsunami. A beach map shows both hands until phase 2.
+  - **Checks:** content 1172 (199 tile kinds), boss 263, run 2031, feedback 251 — clean.
+    KNOWLEDGE v0.12.16 has what the first in-engine shots taught (a body that repeats down a
+    wall, a closed underside, a ringed sun behind a platform).
 - **0.12.15** — **The Black Prison is 8 m** (the owner: 19.1 m was too big). `BlackPrison.RadiusM`
   is the owner's number; v0.12.13's rule (a slowed 10 m/s fighter walks out from the centre in the whole
   4 s) and its reference constants are gone, and TBD #86 with them. A 10 m/s fighter now walks out from

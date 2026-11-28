@@ -38,3 +38,6 @@ Icon
 
 # Full-size AI concept images (previews in img/ are tracked)
 Docs/Art/StyleExploration/_originals/
+
+# API keys and other secrets (never committed; see KNOWLEDGE v0.12.22)
+.secrets/

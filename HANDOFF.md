@@ -13,6 +13,66 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) and **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
+## 0. The art line — the pilot merged, the owner's answers, five parallel sessions (2026-11-28)
+
+*Written at v0.12.22, on the art line's branch; §1 onward is as v0.12.21 left it, except the
+pilot's bullet in §1.*
+
+- **Branch `claude/art-pilot-phase-1-8db562`, v0.12.22** (worktree
+  `.claude/worktrees/recruitment-shelter-map-4f6988`): `main`'s v0.12.21 plus the art pilot's
+  two commits (v0.12.16 the VK-B arena slice, v0.12.17 the crab), merged. **Not pushed; `main`
+  and `LocalTimeScale` are still v0.12.21.** It is the common base of the five sessions below
+  and the branch their work is landed on, one at a time, by whoever integrates. The version
+  trio, `KNOWLEDGE.md`, `Migration.md` and this file are the integrator's: a session commits
+  unversioned on its own branch and hands its text over in `Docs/_handoff/<name>.md`.
+- **The owner's answers to the pilot's seven questions (2026-11-28):**
+  1. **Beach look: C, closer to the concept's glow.** "We need to generate the background
+     picture separately, give Tripo our concept map as input (I'd suggest first generate art
+     concept for town, castle, foes and such, then let's review, then we send each concept
+     picture and let image-2.5 to separate each components and make variants from them. Even in
+     the background parallax is important, which means every features from the background
+     needs to be separated. This design method should be universal to all realms."
+  2. **Crab: C, change the design.** It faces right, tilted; the claw nearer the player is the
+     bigger one; when it walks it tilts left and right.
+  3. **Ledges: B** — driftwood decks and turf islands.
+  4. **The five older `seashore*` maps: A** — the evening sky.
+  5. **House rules for all nine worlds: 64 px per metre, and the grid 1 m, decoration too** —
+     "everything is more fine-grained. This is a fundamental and systematic change and needs
+     to be done asap." (The light cap on walkable tops and "nothing hangs into the fighting
+     band" were not answered.)
+  6. **Phase 2: B** — the rest of the beach pieces, the seagull and its poop, plus the beach's
+     run-map page.
+  7. **Delete the old watercolour ground: yes. Boss crab: the new crab, simply enlarged 2×** —
+     a boss look is not a priority.
+- **Also asked that day:** each protagonist's mugshot set (one face per HP band) redrawn;
+  animation generation tried on **rika-ai.com** instead of GPT Image 2.5, first on Pixolotl
+  (five of her missing animations, 256 × 256).
+- **Five sessions, each in its own worktree and branch cut from v0.12.22** (branch slugs; the
+  app adds a prefix and a suffix): `scale-64px-1m-grid`, `beach-look-c-art-pipeline`,
+  `vk-foes-crab-redesign`, `protagonist-mugshots`, `rika-pixolotl-animation`.
+- **Superseded by the answers:** "no town or castle piece is generated until the map plan is
+  settled" (concept pictures of the towns and the castle are now asked for, for review); the
+  pilot's flat handling of VK-B (answer 1); 32 px/m and the 2 m grid (answer 5).
+- **Rulings that stand:** AI-made sprites may enter kits; **characters — foes too — keep one
+  house style in every world, only maps take a realm's medium**; the Vanilla Kingdom has three
+  areas (beach, towns, Vanilla City with its castle, where its boss is fought).
+- **Read first for art:** `Docs/Art/RealmRepaintPipeline.md` (the pilot's pipeline: prompts,
+  Tripo settings, tools, sizes, the ledger), `Docs/Art/BeachTileSet.md` (the style lock),
+  KNOWLEDGE v0.12.16 and v0.12.17. The pilot's captures: `Docs/Art/StyleExploration/vkb/shots/`.
+- **Concept art is not yet filed per realm.** All 78 previews are in one folder,
+  `Docs/Art/StyleExploration/img/` (`<WORLD>-<LETTER>[-mjN].jpg`; the picks in `PICKS.md`).
+  The full-size originals are git-ignored and exist only on disk, in
+  `.claude/worktrees/sheik-shark-medical-city-1ade9e/Docs/Art/StyleExploration/_originals/`
+  (215 files, 538 MB, the pilot's five sheets among them: `VKB-VK-GROUND`, `VKB-VK-WIDE`,
+  `VKB-VK-SKY`, `FOE-VK-CRAB`, the unused `VKB-VK-CRAB`; a second copy of those five is in
+  `.claude/worktrees/agent-a55a787814459bcfb/…/_originals/`). `beach.py` and `build_foes.py`
+  rebuild the kit from them and skip without them. **Do not remove either worktree before the
+  originals have a durable home.**
+- **API keys:** `.secrets/` in the main checkout (`/Users/cyclops/fableland/.secrets/rika_api_key`),
+  ignored by `.gitignore` and by the repository's `info/exclude` (KNOWLEDGE v0.12.22).
+- **Tripo credits:** the pilot spent 5 images, 100 credits (2535 → 2435); the month's free
+  images are gone, so every GPT Image 2.5 image costs 20 credits.
+
 ## 1. Where the work is
 
 - **Branch `claude/game-prototype-completion-d9792d`, v0.12.21**, twenty-seven commits and two
@@ -23,12 +83,9 @@ fighter's own ult ring kept between fights) **v0.12.14** (the owner's style pick
   and untracked art there were kept as they were. The owner asks for each fast-forward and
   push. If a new session's worktree starts older than v0.12.21, first run
   `git merge --ff-only claude/game-prototype-completion-d9792d`.
-- **The art pilot (VK beach in VK-B, phase 1) is on branch `worktree-agent-a55a787814459bcfb`**
-  (worktree `.claude/worktrees/agent-a55a787814459bcfb`, v0.12.16–v0.12.17, all suites clean), **not
-  merged**: the owner is judging its look (§4). Its five full-size Tripo originals are also copied
-  into this worktree's git-ignored `Docs/Art/StyleExploration/_originals/`. Merging it is a
-  fast-forward of its two commits plus this branch's v0.12.18 docs: resolve the version trio to the
-  next number and keep both Migration entries.
+- **The art pilot (VK beach in VK-B, phase 1) was merged at v0.12.22** on branch
+  `claude/art-pilot-phase-1-8db562` (§0); its own branch `worktree-agent-a55a787814459bcfb`
+  (v0.12.16–v0.12.17) is now contained in that one.
 - The owner's Godot editor (and a running game) was open on
   `.claude/worktrees/game-map-editor-ui-b1ced6`: v0.10.9 plus the old **uncommitted** swimming
   edits. v0.11.1 supersedes them. **Never commit them**, because they read `Input` directly and the
@@ -203,11 +260,13 @@ camera, T50 §6). In parallel, the art pilot's phase 2 once the owner answers it
 
 - **Style picks — made 2026-11-28**, recorded in `Docs/Art/StyleExploration/PICKS.md` (and in the
   gallery's database, collection `picks`, doc `owner`): VK-B, SL-A, BM-A, HC-C, TD-C, PL-A, KH-C,
-  TF-B, CC-B, OW-B. Nothing shipped is repainted yet. Still gating any repaint:
-  - grid collision versus painterly art;
-  - 32 versus 64 px/m;
-  - whether AI art may enter kits;
-  - which world to pilot first.
+  TF-B, CC-B, OW-B. Nothing shipped is repainted yet; the first repaint is on the pilot's
+  branch (§0). Of what gated a repaint:
+  - whether AI art may enter kits — **answered: yes**;
+  - which world to pilot first — **answered: one world as the reference; the Vanilla Kingdom**;
+  - fighters' one house style — **answered: yes, and foes too**;
+  - grid collision versus painterly art — the pilot kept the 2 m grid; the owner's to confirm;
+  - 32 versus 64 px/m — the pilot kept 32 px/m with art at twice that; the owner's to confirm.
 - **Overworld pages:**
   - is this the direction, at this fidelity?
   - should it be the default view?

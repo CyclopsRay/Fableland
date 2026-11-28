@@ -119,6 +119,26 @@ Triggers when **aggro'd** and **either**:
 The crab jumps to the **same height as the player's current jump**. Does **not** deal
 landing damage (pure repositioning / anti-kite tool).
 
+### Look and animation (v0.12.17)
+
+The crab is drawn in the fighters' house style — chibi pixel art, a bold dark outline — like
+every character in every world (`50-ART-AUDIO.md` §3): orange-red shell, cream belly, eyes on
+stalks, one big claw that leads the way it walks. It is about 60 px across on a 44 × 44 body.
+Its clips, and what picks each (`CrabFoe.UpdateAnimator`; nothing here changes a rule above):
+
+| Clip | Shown when | Poses |
+|---|---|---|
+| `patrol` | on the ground, not aggro'd | four of a sideways scuttle, 0.56 s loop |
+| `aggro` | on the ground, aggro'd | the same scuttle, claws up and frowning, 0.36 s loop |
+| `jump` | in the air and rising (Skill 2, or thrown) | a crouch, then legs tucked |
+| `fall` | in the air and falling | legs and claws spread |
+| `land` | 0.14 s after touching down | squashed flat |
+| `spawn_burst` | a crab born of Skill 1, for its first 0.32 s | a ball, then popping open |
+| `death` | when it dies — played by a husk, since the body is freed at once | on its back, then the shell cracked in two |
+
+A stun or a hit-stop holds whatever frame is showing. The telegraph, burn, freeze and
+evolution tints still own `Sprite.Modulate`; the hit flash is still a lent material.
+
 ---
 
 ## 4. Seagull Foe

@@ -2,16 +2,24 @@
   "id": "ground.grass",
   "displayName": "Grass",
   "role": "Ground",
-  "footprint": { "w": 1, "h": 1 },
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
   "fillFootprint": true,
-  "tileSet": "vk",
   "autotileGroup": "terrain.coastal_grass",
+  "autotileKind": "layered_hill_strip",
+  "artSource": "res://Assets/Sprites/Tiles/VanillaKingdom/Ground/ground_grass_seamless_atlas.png",
+  "prompt": "Material sheet for the ground of a 2D side-view platform game: two long horizontal slabs of ground, one above the other with a wide gap of background between them. Each slab is seen exactly side-on as a flat cross-section — its top surface is not visible — and each runs off both the left and the right edge of the image. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. Top slab, a beach: its top edge is one perfectly straight, level horizontal line; its top quarter is pale cream and peach sand painted in long horizontal dry-brush strokes; under the sand a thin band of warm ochre-orange; below that a deep body of rock in large flat facets of slate navy, umber brown and muted teal; its bottom edge is ragged broken rock. Bottom slab, a grassy bank: the same rock body, but its top quarter is chalky sage-green turf with a paler green top edge — also one perfectly straight, level horizontal line — and a thin band of dark earth under the turf; its bottom edge is ragged broken rock. Medium: mid-century gouache picture-book illustration — flat opaque shapes of chalky matte paint, dry-brush texture kept inside the shapes, crisp cut silhouettes, no outlines, no ink lines, no gradients, no airbrush, no glow, no glossy highlights. Lit softly from directly above. Large simple shapes, each brush shape as wide as a hand; the paint has the same density from left to right, so a slab could repeat sideways. Palette: cream, peach, apricot, ochre, umber brown, slate navy, muted teal, sage green, one deep navy for shadows; never pure black. No characters, no objects, no plants, no pebbles, no water, nothing above or between the slabs. No text, no lettering, no numbers, no labels, no watermark, no border. SUBJECT: A grassy bank in cross-section: chalky sage turf with a paler top edge over dark earth and the same faceted rock, on deep navy bedrock. Cliffs, terraces and the arena's walls are built of it.",
+  "tileSet": "vk",
+  "source": "VKB-VK-GROUND",
+  "model": "GPT Image 2.5, in Tripo Studio (web), one image per prompt",
+  "pipeline": "Tools/realm_art/beach.py (aikit: key, flatten, wrap, slab_atlas)",
+  "autotileVariants": 4,
   "edges": {
     "top": "open-air-ok",
-    "right": "grass-fill",
-    "bottom": "grass-fill",
-    "left": "grass-fill"
-  },
-  "artSource": "res://Assets/Sprites/Tiles/VanillaKingdom/Ground/terrain_beach_atlas.png",
-  "prompt": "Hand-painted storybook game texture, watercolor-and-ink feel, bold dark-brown outlines, limited cheerful beach palette. Coastal grass: fresh green base (#76B947) with lighter yellow-green blade highlights and a few darker ink strokes for texture, no flowers or dirt patches. Orthographic side view, flat lighting (no directional shadow baked in). Seamlessly tileable on all four edges so repeated copies show no visible seam. Fills the entire canvas edge-to-edge with no transparent padding or border. No white sticker border, no baked floor line, no cast shadow, no text."
+    "right": "same-fill",
+    "bottom": "same-fill",
+    "left": "same-fill"
+  }
 }

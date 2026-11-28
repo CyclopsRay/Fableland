@@ -43,10 +43,22 @@ The contract, already in place for Pomegraknight:
 - Workflow: generate/draw against the approved character illustration as reference →
   approve the sheet → slice → import. Archive **all** approved illustrations and
   prompts (they're merch/press assets — `70-MERCHANDISING.md`).
-- Foes need the same treatment at v0.4.0: Crab (patrol/aggro/jump/death/spawn-burst),
-  Seagull (fly/aggro/poop/dash-telegraph **red tint** — the telegraph is a gameplay
-  promise, ship it even placeholder), plus **evolution tell** (flash/tint now; size/
-  sprite swap later — FOES §5).
+- **Foes are characters, and characters keep one house style in every world** (the owner,
+  2026-11-28): the style lock above, at the fighters' own scale (`Sprite2D.scale` 0.2819).
+  A foe is never painted in a realm's medium — on a map with no outlines, the outline is
+  what says "actor" (`BeachTileSet.md` §5). Seagull (fly/aggro/poop/dash-telegraph **red
+  tint** — the telegraph is a gameplay promise, ship it even placeholder) and its poop are
+  still placeholders, plus the **evolution tell** (flash/tint now; size/sprite swap later —
+  FOES §5).
+- **The crab is animated (v0.12.17)** — the first foe on the contract of §2, and the recipe
+  for the next: a sixteen-pose sheet generated in the house style (prompt in
+  `Tools/foe_art/foe_prompts.json`), cut and stood on one ground line by
+  `Tools/foe_art/build_foes.py`, which also writes `CrabFoe.tscn` from its **clip table** —
+  `patrol`, `aggro`, `jump`, `fall`, `land`, `spawn_burst`, `death`. `CrabFoe.UpdateAnimator`
+  chooses among them; `BaseFoe` owns the contract (`Anim`, `PlayAnim`, the frame held through
+  a stun and a hit-stop). A dead foe is freed at once, so `death` is played by a husk
+  (`FoeHusk`): the sprite and its player handed to a bare node that fades. **This sheet is the
+  owner's test image** — the look is theirs to approve before the seagull is drawn.
 
 ## 4. Map & UI art
 
@@ -58,6 +70,15 @@ The contract, already in place for Pomegraknight:
   (`Tools/realm_art/`, deterministic, about a minute for all of them) and any sprite can be
   swapped for a hand-made one by keeping its file name, footprint and canvas — the placeholder-
   first policy (§1), applied to a whole world at a time.
+- **The repaint has begun, one world at a time, in the directions the owner picked**
+  (`Docs/Art/StyleExploration/PICKS.md`). The pilot is the Vanilla Kingdom in **VK-B, a
+  mid-century gouache picture book** (v0.12.16: the reference slice — both grounds, two
+  platforms, the bonfire, the sky; the rest of its kit is still watercolour). Its marks are
+  generated in Tripo Studio and everything geometric is code's — **the model paints, code
+  cuts** (`Tools/realm_art/aikit.py`, `beach.py`). The pipeline every other world follows is
+  **`Docs/Art/RealmRepaintPipeline.md`**; a world's style lock comes first
+  (`BeachTileSet.md` is the model: mark, forbidden, palette, a light cap on every walkable
+  top, a fighter reads first, how a wall and a roof are painted).
 - Atlas terrain is deliberately restrained for now: irregular coast, subtle altitude tint, and
   contour strokes make each realm legible without implying a blocked route. A future art pass
   may replace these with shoreline, biome, and contour assets, but must preserve road clarity

@@ -1,0 +1,12 @@
+{
+  "id": "deco.vk_sky",
+  "displayName": "Vanilla Sky (far)",
+  "role": "Decoration",
+  "footprint": {
+    "w": 16,
+    "h": 14
+  },
+  "fillFootprint": false,
+  "prompt": "Mid-century gouache picture-book game sprite on a transparent ground: flat opaque shapes of chalky matte paint, dry-brush texture kept inside the shapes, no outlines, no ink lines, no gradients, no glow; every form built from two or three flat shapes (light, mid, one deep navy shadow), lit softly from directly above. A beach at golden hour: vanilla pink, peach, apricot, cream, warm sand, ochre, umber, turquoise, slate navy; never pure black. Orthographic side view, no cast shadow, no text. SUBJECT: The evening sky in five flat bands, vanilla pink down to an apricot glow, over a flat turquoise sea with dashes of light on it. Bands meet along dry-brushed edges. Tiles horizontally; solid to the bottom. Painted by code (beach.py, sky()).",
+  "tileSet": "vk"
+}
