@@ -1,100 +1,144 @@
 # Hand-off — `rika-anim` (rika-ai.com tried on Pixolotl)
 
-Branch `claude/rika-pixolotl-animation-ff90e0`, cut from v0.12.22 (`127f3b0`). Unversioned
-commits; the integrator applies the version trio and moves the text below into
-`KNOWLEDGE.md` / `Migration.md` / `HANDOFF.md`.
+Branch `claude/rika-pixolotl-animation-ff90e0`, cut from v0.12.22 (`127f3b0`). Five
+unversioned commits; the integrator applies the version trio and moves the text below into
+`KNOWLEDGE.md` / `Migration.md` / `HANDOFF.md`. Nothing was pushed; `main`,
+`LocalTimeScale`, the main checkout and the other worktrees were not written to.
 
-**Status: STOPPED MID-TASK at commit 2 — the session's usage limit ran out (2026-11-28,
-about 19:00 UTC). Two of five animations are done; three renders were still running.**
+**Status: done.** Five Pixolotl animations at 256 × 256 are in the repo and were shown to
+the owner; the script reproduces them; the doc is `Docs/Art/RikaAnimation.md`. The owner's
+verdict on quality is still to come.
 
-## Done
+## What was added
 
-- `Tools/rika/rika.py` (API client: key lookup, submit, poll, download, ledger, `keycheck`)
-  and `Tools/rika/sheet.py` (reference in; keyed frames, sheet, contact sheet and GIF out).
-  Jobs are data: `Tools/rika/jobs/pixolotl.json`.
-- **`hurt`** (take b) and **`overcharge`** (take a): 16 frames each, 256 × 256, transparent,
-  in `Assets/Sprites/Protagonists/Pixolotl/Pixo_hurt/` and `Pixo_overcharge/`, each with a
-  `.json` record (settings, gen_id, seed, cost) and `_rika/` (raw sheet, references, frames;
-  `.gdignore`). Previews: `Docs/Art/RikaAnimation/{hurt,overcharge}.gif` and `_frames.png`.
-  Both were shown to the owner.
-- Unity's bubble art copied in, not hooked up: `Pixolotl/Bubble/PixelBubble.png` (six poses)
-  and `Bubble_pop.png` (was `Bubble0:1.png`; 4 × 4 cells of 128 px; Unity played 8 of them
-  in 0.6 s). The port still draws the bubble as a circle (`PixolotlBubble.cs`).
-- Nothing else in Unity's `Characters/Pixolotl` is missing from the port (all ten PNGs are
-  byte-identical).
+- `Tools/rika/rika.py` — the API client: key lookup, submit, poll, download, a ledger line
+  per paid call, and `keycheck` (exit 0: the key is in no file git would carry and in no
+  object git holds).
+- `Tools/rika/sheet.py` — the reference picture going in; the keyed frames, the game sheet
+  and its record coming out; the contact sheet and the side-by-side GIF.
+- `Tools/rika/jobs/pixolotl.json` — the jobs as data (reference, prompt, seed, frames,
+  clean-up, rate, which take is used, and a note on every take). `Tools/rika/ledger.jsonl`.
+- `Assets/Sprites/Protagonists/Pixolotl/Pixo_{hurt,overcharge,stun,swim,rewind}/` — each:
+  `Pixo_<clip>.png` (four columns of 256 px frames, transparent), `Pixo_<clip>.json`
+  (frames, rate, loop, scale, request, `gen_id`, cost), and `_rika/` (`.gdignore`: the sheet
+  as returned, every take, the pictures sent, each frame as a PNG).
+- `Assets/Sprites/Protagonists/Pixolotl/Bubble/` — her bubble art copied from the Unity
+  project's `Sprites/Projectiles` (`PixelBubble.png`, six poses; `Bubble_pop.png`, was
+  `Bubble0:1.png`, 4 × 4 cells of 128 px, Unity played 8 of them in 0.6 s). **Not hooked
+  up:** `PixolotlBubble.cs` still draws a circle.
+- `Docs/Art/RikaAnimation.md` and `Docs/Art/RikaAnimation/` (a GIF and a contact sheet per
+  clip; `.gdignore`).
 
-## Running when the session stopped (paid, 8 credits each, already charged)
+No script, scene, table or check was changed.
 
-The three background processes download their sheet when the job ends and append to
-`Tools/rika/ledger.jsonl`; look for the files first, and fetch by gen_id if one is missing
-(`rika.py job <gen_id>` prints the `output_images` URL; the service keeps API results only
-for a while).
+## Changelog paragraph (for `Migration.md`)
 
-| Job | gen_id | Expected file |
-|---|---|---|
-| `stun` take b (start = end = frame 3 of `hurt_b`, 16 frames) | `6a7f79f9-7eba-420f-839d-c792c48b9429` | `Pixo_stun/_rika/stun_b.png` |
-| `rewind` take a (start = end = idle still, 24 frames) | `dedd8c54-bc37-4bf4-8b05-d0b12c3f3b75` | `Pixo_rewind/_rika/rewind_a.png` |
-| `swim` take a (idle still, no end image, 24 frames) | `61689d35-3c89-43b6-8b09-787d5d4f7098` | `Pixo_swim/_rika/swim_a.png` |
+**Rika animation, tried on Pixolotl.** rika-ai.com (the owner's choice over GPT Image 2.5
+for animation) turns one still and a line of text into a sprite sheet. `Tools/rika/` calls
+its API and does what the API leaves out: it sets the character on a measured key colour
+at the 256 px the service animates, keys the returned sheet, cuts it and writes a
+four-column sheet with a record beside it. Five clips Pixolotl's kit had no art for were
+made: `hurt`, `overcharge` (E), `stun`, `swim` and `rewind` (Shift). Eight calls, 64
+credits of 206. The service holds the character on every frame and returns to the pose
+when the end is pinned with a picture; it drifts without one, paints effects nobody asked
+for, and knows an action only by its everyday name. `Docs/Art/RikaAnimation.md` has the
+settings, the price and the verdict against the GPT Image 2.5 sheet method. None of her
+clips is played by the game yet.
 
-For each: look at the raw sheet, set `"use": "<take>"` on the job in the job file, then
-`sheet.py build pixolotl <job>` and `sheet.py show pixolotl <job>`, and send the GIF and the
-contact sheet to the owner. For a loop made with start = end, drop the last frame
-(`"clip": {"frames": [0, 14]}`), or the pose shows twice at the seam. `swim` will probably
-drift like `stun` take a did; the fix is the one used for `stun` b: take a good swimming
-frame of the first sheet and start **and** end a second job on it
-(`"reference": {"source": {"raw": …, "cell": [256, 256], "index": n}, "end": "start"}`).
+## Caveats (for `KNOWLEDGE.md`, tagged with the landing version)
 
-## Not done
+### Rika's API returns the sheet on its ground colour — key it yourself, and choose the colour (art tools)
+- **Symptom:** Pixolotl's older Rika sheets carry dark-teal specks, and the white frames of
+  `Pixo_dead` have a teal rim. The website paints `#004040` under a transparent sprite and
+  removes it in the browser; the API does neither, and `#004040` is a colour she wears.
+- **Rule:** send an opaque PNG at exactly `pixel_size`, the character on a colour measured
+  to be far from every colour of hers (`#0000FF` for Pixolotl: 141 away), with a hard alpha
+  edge. Key the result three ways: what the border reaches within a distance, the key
+  colour's family where it touches removed ground, and enclosed holes. `sheet.py` does it;
+  the numbers are in the job file.
+- **Why:** the model shades its own ground (two blues came back, and darker smudges), and
+  whatever it paints in the ground's colour must go with it.
 
-- `Docs/Art/RikaAnimation.md` (how to call it, settings, cost, good and bad, the verdict
-  against the GPT Image 2.5 sheet method). Not written. The facts for it are below.
-- The V1 comparison test (`hurt_v1` in the job file, 5 credits, saves under
-  `Docs/Art/RikaAnimation/tests/`). Not run.
-- Verification of commit 2: `rika.py keycheck` is clean and the Python parses; the Godot
-  import and `dotnet build` were clean at commit 1 and **not re-run** after
-  `Pixo_overcharge.png` and the two bubble PNGs were added. No code or scene changed.
-- Hooking any clip into `Scenes/Pixolotl.tscn` (her scene shows one still; none of her
-  fourteen sheets is played). Left for the owner's verdict and for after `scale-64`.
+### Pin a Rika clip's end with a picture; words do not hold a pose (art tools)
+- **Symptom:** `stun` take a, made from the idle still and a prompt, turned her to face the
+  camera by frame 12 and made her cheerful.
+- **Rule:** `use_end_image` with the start picture again, for a one-shot that returns to
+  idle and for a loop (drop the last frame of a loop). For a clip in a pose or a mood she
+  has no still of, start and end on a frame of an earlier Rika sheet, sent back exactly as
+  it came (`"source": {"raw": …, "cell": [256, 256], "index": n}`).
+- **Why:** the first frame matches the reference in 98 % of its pixels and, with an end
+  picture, so does the last; without one the last frame is 13 % away and anything may have
+  happened in between. A clip made from a generated frame is a little paler and small
+  details slip (her eyes came out amber in `stun`).
+
+### A Rika prompt names what the body does, in everyday words (art tools)
+- **Symptom:** "struck by an unseen blow coming from the right" was painted as a gust of
+  wind. "One full slow backward somersault, rolling counter-clockwise" came back as a
+  pirouette; "does one slow backflip on the spot" came back as the backflip.
+- **Rule:** no noun that can be drawn (blow, wave, power, wheel); the action by its common
+  name; the ending stated. "No effects" in the prompt is a request: sparkles were painted in
+  two takes of eight, and `main_only` or `erase` in the job's `post` removes them.
+- **Why:** the model illustrates nouns, and it knows actions by name, not by geometry.
+
+### Draw a Rika character smaller than its frame (art tools)
+- **Symptom:** her older 256 px sheets draw her about 235 px tall, edge to edge, and the old
+  run sheet is clipped at the frame even in a 384 px cell.
+- **Rule:** the reference is the character at 192 px in the 256 px frame, centred; each
+  clip's `.json` records the height, and a scene scales the clip by 235/192 to match her
+  older sheets. Frame size and scale are data in the job file and the record.
+- **Why:** her body never left the frame in eight takes, a full backflip included; on screen she is
+  64 to 128 px tall, so the lost source pixels do not show.
+
+### Small facts about the Rika service (reference)
+- V2 `/generate-v2` costs 8 credits when the long side is 256 px (6 below), V1 `/generate`
+  5; the charge is taken at submit; packs are 40 / 250 / 1000 credits for $2.90 / $9.90 /
+  $29.90. The site's docs page says 4 and 6, which is out of date.
+- Three jobs at a time; a fourth is refused with HTTP 429 and costs nothing. A job takes
+  160 to 300 s. Results are not kept: download at once.
+- The sheet is RGB, six columns, frames at `pixel_size`, unused cells in a second ground
+  tone. `output_params` is null and the expanded prompt is not returned.
+- A `.gdignore` in `_rika/` keeps Godot from importing raw sheets, references and frames.
 
 ## Cost ledger
 
-206 credits at the start. V2 at 256 px costs 8, taken at submit.
+206 credits at the start, **142 at the end**: 64 credits, eight calls, five clips.
 
-| Call | Credits | Result |
-|---|---|---|
-| `hurt` a | 8 | motion good; "an unseen blow from the right" painted as a gust of wind |
-| `hurt` b | 8 | **used** |
-| `stun` a | 8 | failed: turned to face the camera, cheerful face, sparkles painted |
-| `overcharge` a | 8 | **used** |
-| `stun` b, `rewind` a, `swim` a | 24 | running |
+| Call | `gen_id` (first 8) | Credits | Result |
+|---|---|---|---|
+| `hurt` a | `81a2a096` | 8 | motion good; a painted gust of wind |
+| `hurt` b | `239b21eb` | 8 | **used** |
+| `stun` a | `2a867471` | 8 | turned to face the camera, cheerful, sparkles |
+| `overcharge` a | `0b3da5b0` | 8 | **used** |
+| `stun` b | `6a7f79f9` | 8 | **used** (amber eyes, a little pale) |
+| `rewind` a | `dedd8c54` | 8 | a pirouette; kept as the fallback |
+| `swim` a | `61689d35` | 8 | **used** |
+| `rewind` b | `e97c1b83` | 8 | **used** |
 
-Balance **150** with all seven charged. A fourth simultaneous submit was refused (HTTP 429,
-"You already have 3 job(s) running") and cost nothing.
+One refused submit (three jobs already running) cost nothing. Full lines:
+`Tools/rika/ledger.jsonl`.
 
-## Facts for the doc and for KNOWLEDGE (measured, 2026-11-28)
+## Verification
 
-- **Price:** V1 `/generate` 5 credits; V2 `/generate-v2` 8 at a 256 px long side, 6 below.
-  Packs: 40 for $2.90, 250 for $9.90, 1000 for $29.90, so a 256 px V2 clip is $0.24–0.58.
-  (The site's docs page says 4 and 6; the API page and the measured charge say 5 and 8.)
-- **A V2 call:** 1–3 opaque PNGs at exactly `pixel_size` (start, optional middle, optional
-  end), a prompt, `output_frames` (16 / 20 / 24 / 32 on the web; the API takes 1–256),
-  `color_count`, `seed`, `ai_expand`. Returns one RGB PNG, 6 columns of 256 px cells, still
-  on the ground colour, unused cells filled with a second ground tone. 160–290 s per job.
-  `output_params` comes back null; the expanded prompt is not returned.
-- **Background removal is not an API feature**; the web Player does it in the browser. The
-  web app paints `#004040` under a transparent sprite, which is a colour Pixolotl's older
-  sheets still carry as specks and rims. `sheet.py` sends her on `#0000FF` (141 away from
-  her nearest colour) and keys by distance, by colour family and by enclosed holes.
-- **Symptom → rule → why.** A word that can be drawn is drawn ("blow" became wind) → a
-  prompt names only what her body does → the model illustrates nouns.
-- **Symptom → rule → why.** With no end image she drifted to a front view and a wrong mood
-  → pin the end (`use_end_image`, end = start for a one-shot that returns to idle or for a
-  loop) → the first frame matches the reference to 98 % of pixels and, with an end image,
-  so does the last; without one the last frame is 13 % away.
-- **Symptom → rule → why.** Text did not change her expression for a state clip → start
-  from a frame of an earlier Rika sheet that already has the face → references steer more
-  than words.
-- **Character consistency is the tool's strength:** on every frame of every take she is the
-  same character in her own style, including the takes that failed for other reasons.
-- New clips draw her 192 px tall in the 256 px frame (her older 256 px sheets: about 235),
-  to leave room to move: a scene scales them by 235/192. Recorded per clip, not in code.
+- `Godot --headless --path . --import`: exit 0; the seven new PNGs import, nothing under
+  `_rika/` does. `dotnet build Fableland.csproj`: 0 warnings, 0 errors.
+- `MapContentCheck` 1172 and `BossFightCheck` 297, both exit 0, the same counts as
+  v0.12.22. The other seven checks were not run: no script, scene, table, map or save
+  changed, and no scene refers to the new art.
+- Every new sheet was measured: no frame touches its edge, the alpha is hard, and 12 to 68
+  pixels of the ground's colour family remain per whole sheet.
+- `rika.py keycheck`: 0 files contain the key, git's object store clean (the scanner was
+  shown to find a known string in both).
+
+## Not done
+
+- **The owner's verdict** on the five clips (GIFs and contact sheets were sent).
+- **Hooking the clips up.** `Scenes/Pixolotl.tscn` shows one still and none of her fourteen
+  sheets is played. Left for the verdict and for after `scale-64`, which rewrites the
+  scene's scale. `RikaAnimation.md` §8 says what a hook-up needs.
+- **The bubble art** is copied, not used.
+- **Not tested** (credits): V1 through the API (`hurt_v1` is written in the job file, 5
+  credits, saves under `Docs/Art/RikaAnimation/tests/`); whether a seed reproduces a sheet;
+  a middle picture; frames below 256 px.
+- Still without a clip: the arrival when Shift is released, the switch-in landing, a fall.
+- `HANDOFF.md` §0 can say that Rika is the animation tool for characters that have a still,
+  and that the crab's session should read `RikaAnimation.md` §0.

@@ -80,6 +80,9 @@
           "prompt": "{who} She is struck in the chest by an unseen blow coming from the right: her head and upper body snap back to the left, eyes squeezed shut, mouth open in pain, both arms flung up, gills flattened backward, tail whipping forward. She is knocked a short way back, wobbles, then recovers and floats back to her starting pose. {close}",
           "seed": 4101,
           "note": "Motion good; 'an unseen blow coming from the right' was drawn as a blue-white gust of wind across frames 1-5."
+        },
+        "b": {
+          "note": "Used."
         }
       }
     },
@@ -106,6 +109,9 @@
           "output_frames": 24,
           "reference": "the idle still, no end image",
           "note": "Failed. With no end image she turned to face the camera by frame 12 and stayed there; the face came out cheerful, not dazed; white sparkles were painted round her head. Text alone did not change her expression or hold her facing."
+        },
+        "b": {
+          "note": "Used. Her half-open eyes come out amber, not purple; a little paler than the clips made from the still."
         }
       },
       "reference": {
@@ -122,7 +128,7 @@
       "use": "b"
     },
     "rewind": {
-      "about": "Shift (RANIBOBER), held: time runs backward. A slow backward somersault that ends where it began, so it loops.",
+      "about": "Shift (RANIBOBER), held: time runs backward. She shuts her eyes and turns one slow backflip that ends where it began, so it loops.",
       "reference": {
         "end": "start"
       },
@@ -145,13 +151,17 @@
           "prompt": "{who} She curls up tight into a ball, hugging her knees, eyes closed in concentration, her tail wrapped around her body, and turns one full slow backward somersault on the spot, rolling counter-clockwise, her gills and poncho trailing behind the spin. She completes the turn and uncurls into her starting pose. {close}",
           "seed": 4103,
           "output_frames": 24,
-          "note": "Not what was asked: 'one full slow backward somersault, rolling counter-clockwise' came back as a pirouette about her vertical axis (back view at frame 8, front view at 12-17) inside a painted ring of white sparkles. She stays on-model through the whole turn. Usable as a spin; kept as the fallback."
+          "note": "Not what was asked: 'one full slow backward somersault, rolling counter-clockwise' came back as a pirouette about her vertical axis (back view at frame 8, front view at 12-17) inside a painted ring of white sparkles. She stays on-model through the whole turn. Usable as a spin; kept as the fallback. Rebuild it by setting use to a and post to {\"main_only\": true}.",
+          "post": {
+            "main_only": true
+          }
+        },
+        "b": {
+          "note": "Used. 'Does one slow backflip on the spot' was drawn as the backflip. One upside-down frame (12) has an eye open."
         }
       },
-      "use": "a",
-      "post": {
-        "main_only": true
-      }
+      "use": "b",
+      "post": {}
     },
     "overcharge": {
       "about": "E (SOBRECARGA), on the click: gathers, bursts open, settles back to idle. One-shot.",
@@ -168,7 +178,12 @@
         "fps": 12,
         "loop": false
       },
-      "use": "a"
+      "use": "a",
+      "takes": {
+        "a": {
+          "note": "Used, first take."
+        }
+      }
     },
     "swim": {
       "about": "Swimming in a water volume. Frames 0-11 tip her forward out of the idle pose; frames 12-23 are one tail beat that closes on itself, which is the loop.",
@@ -182,7 +197,12 @@
         "loop": true,
         "loop_from": 12
       },
-      "use": "a"
+      "use": "a",
+      "takes": {
+        "a": {
+          "note": "Used, first take. She leans forward rather than lying flat; loop 12..23 picked by eye from sheet.best_loop's candidates (13..22 scored best, 12..23 keeps the whole beat)."
+        }
+      }
     },
     "hurt_v1": {
       "about": "TEST, not one of the five: the same flinch through the cheaper preset mode (V1, motion_type hit, the web app's own preset prompt), to compare the two modes.",

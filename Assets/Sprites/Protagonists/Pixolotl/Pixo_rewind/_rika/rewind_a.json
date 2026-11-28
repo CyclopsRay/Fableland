@@ -1,0 +1,72 @@
+{
+  "character": "pixolotl",
+  "job": "rewind",
+  "take": "a",
+  "endpoint": "generate-v2",
+  "request": {
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 24,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 4103,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She curls up tight into a ball, hugging her knees, eyes closed in concentration, her tail wrapped around her body, and turns one full slow backward somersault on the spot, rolling counter-clockwise, her gills and poncho trailing behind the spin. She completes the turn and uncurls into her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "references": [
+      "rewind_a_start.png",
+      "rewind_a_end.png"
+    ],
+    "reference_spec": {
+      "source": "Assets/Sprites/Protagonists/Pixolotl/Pixolotl_InGame.png",
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128,
+      "end": "start"
+    }
+  },
+  "result": {
+    "gen_id": "dedd8c54-bc37-4bf4-8b05-d0b12c3f3b75",
+    "job_type": "animation",
+    "status": "succeeded",
+    "animation_version": 2,
+    "processing_stage": "generating",
+    "input_params": {
+      "seed": 4103,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She curls up tight into a ball, hugging her knees, eyes closed in concentration, her tail wrapped around her body, and turns one full slow backward somersault on the spot, rolling counter-clockwise, her gills and poncho trailing behind the spin. She completes the turn and uncurls into her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow.",
+      "ai_expand": true,
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "output_frames": 24,
+      "color_count": 128,
+      "use_mid_image": false,
+      "use_end_image": true
+    },
+    "output_params": null,
+    "created_at": "2026-11-28T18:58:31.030226+00:00",
+    "updated_at": null,
+    "error": null,
+    "outputs": 1
+  },
+  "seconds": 267.7,
+  "credits": {
+    "before": 166,
+    "after": 150,
+    "spent": 8
+  }
+}
