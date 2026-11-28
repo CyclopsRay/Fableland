@@ -26,7 +26,7 @@ const GULL := "res://Scenes/Foes/SeagullFoe.tscn"
 var out_dir := ""
 var scratch := ""
 var map := "beach_sea_level"
-var todo := "strips,states,boss,live"
+var todo: Array = ["strips", "states", "boss", "live"]
 var arena: Node
 var player: Node2D
 var entities: Node
@@ -44,7 +44,7 @@ func _initialize() -> void:
 		elif a.begins_with("--map="):
 			map = a.substr(6)
 		elif a.begins_with("--do="):
-			todo = a.substr(5)
+			todo = Array(a.substr(5).split(","))
 	_go()
 
 
@@ -134,6 +134,31 @@ func _strip(scene: String, clip: String, n: int, gap: float, title: String, shot
 		staged.append(foe)
 		x += gap
 	_label(title, x0 + 90.0 + gap * (n - 1) * 0.5, floor_y - 3.6 * ppm, 16)
+	await _frames(4)
+	await _shot(shot)
+	await _clear(staged)
+
+
+# The same for a flyer: `n` moments of a clip, hanging `up` metres above the floor.
+func _strip_air(scene: String, clip: String, n: int, up: float, title: String, shot: String) -> void:
+	var staged: Array = []
+	var probe: Node2D = _foe(scene, x0 + 90.0, up * ppm, false)
+	var anim: AnimationPlayer = probe.get_node("AnimationPlayer")
+	if not anim.has_animation(clip):
+		print("shot: no clip ", clip, " in ", scene)
+		probe.queue_free()
+		return
+	var length: float = anim.get_animation(clip).length
+	probe.queue_free()
+	var x := x0 + 90.0
+	for k in n:
+		var at := length * k / n
+		var foe := _foe(scene, x, up * ppm, false)
+		_pose(foe, clip, at)
+		_label("%.2f s" % at, x, floor_y - (up + 1.9) * ppm)
+		staged.append(foe)
+		x += 86.0
+	_label(title, x0 + 90.0 + 86.0 * (n - 1) * 0.5, floor_y - (up + 2.8) * ppm, 16)
 	await _frames(4)
 	await _shot(shot)
 	await _clear(staged)
@@ -266,6 +291,61 @@ func _go() -> void:
 		if is_instance_valid(big):
 			big.queue_free()
 		await _frames(3)
+
+	if "gull" in todo:
+		await _strip_air(GULL, "fly", 8, 3.2, "seagull: fly - one wing beat, 0.48 s", "strip_gull_fly")
+		# one pose per state, in the air; below them the poop falling and the puddle it leaves
+		var poses := [["fly", 0.12, 0.0], ["aggro", 0.0, 0.0], ["telegraph", 0.0, 0.0], ["telegraph", 0.08, 0.0],
+			["dash", 0.0, 40.0], ["poop", 0.0, 0.0], ["death", 0.0, 0.0], ["death", 0.3, 0.0]]
+		var staged: Array = []
+		var x := x0 + 90.0
+		var k := 0
+		for q in poses:
+			var foe := _foe(GULL, x, 3.0 * ppm, false)
+			_pose(foe, q[0], q[1])
+			if q[2] != 0.0:
+				foe.get_node("Sprite2D").rotation = deg_to_rad(q[2])     # SeagullFoe aims the dive; a posed one is aimed here
+			_label(q[0], x, floor_y - (5.3 if k % 2 == 0 else 4.8) * ppm)
+			staged.append(foe)
+			x += 86.0
+			k += 1
+		var blob: Node2D = load("res://Scenes/Foes/Poop.tscn").instantiate()
+		blob.process_mode = Node.PROCESS_MODE_DISABLED
+		entities.add_child(blob)
+		blob.global_position = Vector2(x0 + 520.0, floor_y - 1.6 * ppm)
+		staged.append(blob)
+		_label("poop, falling", x0 + 520.0, floor_y - 2.6 * ppm)
+		var splat_scene = load("res://Scenes/Foes/PoopSplat.tscn")
+		if splat_scene != null:
+			var splat: Node2D = splat_scene.instantiate()
+			entities.add_child(splat)
+			splat.global_position = Vector2(x0 + 640.0, floor_y)
+			staged.append(splat)
+			_label("its puddle", x0 + 640.0, floor_y - 1.4 * ppm)
+		await _frames(4)
+		await _shot("states_gull")
+		await _clear(staged)
+
+	if "gullfilm" in todo:
+		# live seagulls for the movie writer: three that see her drop on her, two dash at her.
+		# A seagull sees along the way it flies and picks that at random, so each side gets its own.
+		for side in [-1.0, 1.0]:
+			for h in [3.2, 3.8]:
+				var g := _foe(GULL, x0 + side * 6.5 * ppm, h * ppm, true)
+				g.Init(3)
+			var d := _foe(GULL, x0 + side * 9.0 * ppm, 4.4 * ppm, true)
+			d.Init(6)
+		for tick in 18:
+			await create_timer(0.5).timeout
+			var seen := []
+			for n in entities.get_children():
+				if n is Area2D:
+					var art := n.get_node_or_null("PoopSplat")
+					seen.append("%s at %s%s" % [n.name, n.global_position.round(),
+						"" if art == null else " puddle at %s a=%.2f" % [art.global_position.round(), art.modulate.a]])
+				elif n is CharacterBody2D and n.has_node("AnimationPlayer") and n.scene_file_path == GULL:
+					seen.append("gull %s rot %.0f" % [n.get_node("AnimationPlayer").current_animation, rad_to_deg(n.get_node("Sprite2D").rotation)])
+			print("shot: t=%.1f floor=%.0f " % [tick * 0.5, floor_y], seen)
 
 	if "film" in todo:
 		# live foes for the movie writer: a patroller walks through the frame, a chaser comes at her

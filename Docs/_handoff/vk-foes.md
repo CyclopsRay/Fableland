@@ -11,7 +11,7 @@ commits; the integrator applies the version trio, `KNOWLEDGE.md`, `Migration.md`
 | Engine side of the redesign (walking tilt, sizes in metres, boss = crab × 2, seagull and poop hooks) | **done**, on the pilot's sheet; checks clean |
 | Crab design sheet + cast concept sheet for the owner | **blocked**: Tripo Studio was signed out in the browser pane (see "Blocked") |
 | The picked crab, animated | waits for the pick |
-| Seagull and poop art | waits for the concept review; the code side is in |
+| Seagull and poop art | waits for the concept review; the code and the tool are in and proven on stand-in art |
 | Boss crab | **done** as far as it can be: it already is the crab's sheet at twice the size, so it takes the new crab the moment the sheet is replaced |
 
 ## Blocked
@@ -86,6 +86,43 @@ crab, live, and a film mode for Godot's movie writer).
   full 10.0`; the two runs after it, on the same build, were clean (297 checks).
 - **Rule:** re-run a failing check once on a quiet machine before reading it as a regression,
   and say in the hand-off that it happened.
+
+### A flyer's poses are centred on its body, not on its box (vk-foes, seagull sheet; designed in)
+- **Rule:** `aikit.frames` stands a pose on its lowest paint, which is right for a walker and
+  wrong for a bird: a raised wing and a lowered one move the box, so the body would bob with
+  every beat. `build_foes.py` (`anchor="core"`) wears the thin parts away (a blur and a
+  threshold) and centres each pose on what is left; cells named in `free` (the droppings on
+  the seagull's sheet) are centred on their own box. `nudge` still corrects one pose by hand.
+
+### `open -W … > file` records nothing — use `open --stdout` (vk-foes, capture tooling)
+- **Symptom:** a staged capture's `print` lines never reached the log the command was
+  redirected to; the app's output goes to the launch service, not the shell.
+- **Rule:** `open -g -n -W --stdout <file> --stderr <file> --env … -a /Applications/Godot_mono.app
+  --args …`. For a clip, add Godot's `--write-movie <dir>/f.png --fixed-fps 30`: every frame
+  is written at a fixed step, whatever the machine is doing.
+
+## Proven on stand-in art (2026-11-29), then removed
+
+A throwaway seagull sheet drawn by code (white ovals; never committed) was built into
+`SeagullFoe.tscn`, `Poop.tscn` and `PoopSplat.tscn` and filmed live in the Arena: the clips
+change as designed (`fly` → `aggro` → `telegraph`, shivering under the red tint → `dash`,
+turned 23° down its line on either side → `poop` → back), the falling blob shows, and the
+puddle's picture is laid exactly on the floor (hazard box centred 4–7 px above it) and fades
+over its last 0.4 s. The real sheet only has to be dropped in.
+
+## Found on the way — not this session's to fix (follow-ups)
+
+1. **Every landed poop logs a Godot error** — `Can't change this state while flushing
+   queries` (`area_set_shape_disabled`), from `Hazard._Ready` adding its `CollisionShape2D`
+   while `PoopProjectile.OnBodyEntered` (a physics callback) adds the `PoopHazard`. It was so
+   before this branch and the hazard still works (FlowCheck is clean); the fix is a deferred
+   `AddChild`, which moves the hazard's first tick by a frame, so it wants its own check run.
+2. **A poop dropped at floor level falls through the floor.** A seagull that has just dived
+   is beside the ground; its next drop starts inside the ground's body, never "enters" it,
+   and lands on the next surface down (seen: 64 px under the beach floor). The puddle is then
+   inside the ground. Before this branch the tinted box was drawn there; with art it will be
+   the puddle's picture. A drop that starts inside ground should land at once, or wait.
+3. **`BossFightCheck` flaked once under load** (caveat above).
 
 ## For the `scale-64` landing
 

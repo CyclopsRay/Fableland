@@ -126,6 +126,41 @@ FOES = {
         },
         rest="walk0",
     ),
+    "seagull": dict(
+        sheet="VKF-GULL", grid=(4, 4), flip=False,
+        cell=(256, 256),
+        anchor="core",              # a flyer: every pose is centred on its body, so it holds still while it flaps
+        foot_m=0.0,                 # the sprite turns about the body's centre
+        body_m=(1.25, 0.875),       # the collision box
+        png="Assets/Sprites/Foes/Seagull/seagull_sheet.png",
+        layer=2, mask=4,
+        ext=[("PackedScene", "res://Scenes/Foes/Poop.tscn")],
+        props=['PoopScene = ExtResource("3")'],
+        scenes=[dict(scene="Scenes/Foes/SeagullFoe.tscn", script="res://Scripts/Foes/SeagullFoe.cs", root="SeagullFoe")],
+        poses=["fly0", "fly1", "fly2", "fly3",
+               "angry0", "angry1", "angry2", "angry3",
+               "windup0", "windup1", "dive", "drop",
+               "struck", "puff", "poop_fall", "poop_puddle"],
+        free=["poop_fall", "poop_puddle"],      # not the bird: centred on their own box
+        clips={
+            "fly": (True, 0.48, [(0.0, "fly0"), (0.12, "fly1"), (0.24, "fly2"), (0.36, "fly3")], {}),
+            "aggro": (True, 0.32, [(0.0, "angry0"), (0.08, "angry1"), (0.16, "angry2"), (0.24, "angry3")], {}),
+            # the second before a dash: it hangs in place and shivers; the red is BaseFoe's tint
+            "telegraph": (True, 0.16, [(0.0, "windup0"), (0.08, "windup1")], dict(rock=[(0.0, -5.0), (0.08, 5.0)])),
+            "dash": (False, 0.50, [(0.0, "dive")], dict(turn="script")),         # aimed down its line by SeagullFoe
+            "poop": (False, 0.30, [(0.0, "drop")], {}),
+            "death": (False, 0.50, [(0.0, "struck"), (0.18, "puff")], {}),        # played by the husk (BaseFoe)
+        },
+        rest="fly1",
+        # Its droppings ride on the same sheet (FOES.gdd §4): the falling blob is Poop.tscn's
+        # sprite, the puddle is PoopSplat.tscn, which the PoopHazard lays on the ground.
+        poop=dict(blob="poop_fall", puddle="poop_puddle",
+                  blob_m=0.55,          # the falling blob's width
+                  puddle_m=1.3,         # the puddle's width (PoopProjectile.LingerBox is 1.25 m wide)
+                  radius_m=0.25,        # the projectile's collision circle
+                  scene="Scenes/Foes/Poop.tscn", splat="Scenes/Foes/PoopSplat.tscn",
+                  script="res://Scripts/Foes/PoopProjectile.cs", layer=16, mask=13),
+    ),
 }
 
 
@@ -159,22 +194,72 @@ def baseline_of(spec: dict, scale: float) -> int:
     return int(round(ch / 2 + spec["foot_m"] * PPM / scale))
 
 
+def core_centre(alpha: np.ndarray) -> tuple[float, float]:
+    """The middle of a cut-out's thickest part — what is left when its thin parts (wings, a
+    tail, legs) are worn away. A flyer is centred on it, so its body holds still while its
+    wings beat; centring on the whole box would bob it up and down with every stroke."""
+    h, w = alpha.shape
+    r = max(2.0, 0.07 * max(h, w))
+    pad = int(r * 2) + 2
+    solid = np.pad((alpha > 0.5).astype(np.float32), pad)
+    core = C.blur(solid, r) > 0.82
+    if core.sum() < 12:
+        core = solid > 0.5
+    ys, xs = np.nonzero(core)
+    return float(xs.mean()) - pad, float(ys.mean()) - pad
+
+
+def frames_free(rgba: np.ndarray, boxes, cols: int, cw: int, ch: int, anchors, flip: bool = False, nudge=None) -> np.ndarray:
+    """Pack poses that stand on nothing into equal cells, at the sheet's own pixels: each is
+    laid with its anchor — "core" (its body) or "box" (the middle of its own bounds) — on the
+    middle of its cell. `nudge` is {index: (dx, dy)} for the pose the rule gets wrong."""
+    alpha = rgba[..., 3]
+    rows = int(np.ceil(len(boxes) / cols))
+    sheet = C.new(rows * ch, cols * cw)
+    for i, box in enumerate(boxes):
+        x0, y0, x1, y1 = A.trim(alpha, box)
+        crop = rgba[y0:y1, x0:x1]
+        if flip:
+            crop = crop[:, ::-1]
+        ax, ay = core_centre(crop[..., 3]) if anchors[i] == "core" else (crop.shape[1] / 2, crop.shape[0] / 2)
+        dx, dy = (nudge or {}).get(i, (0, 0))
+        x, y = int(round(cw / 2 - ax)) + dx, int(round(ch / 2 - ay)) + dy
+        if x < 0 or y < 0 or x + crop.shape[1] > cw or y + crop.shape[0] > ch:
+            raise ValueError(f"pose {i} ({crop.shape[1]}x{crop.shape[0]} at {x},{y}) leaves its {cw}x{ch} cell")
+        cy0, cx0 = (i // cols) * ch, (i % cols) * cw
+        C.over_img(sheet[cy0:cy0 + ch, cx0:cx0 + cw], crop, x=x, y=y)
+    return sheet
+
+
+def pose_boxes(sheet: np.ndarray, spec: dict) -> dict:
+    """Where each pose's paint is inside its cell: [x0, y0, x1, y1] in sheet pixels."""
+    cw, ch = spec["cell"]
+    cols = spec["grid"][0]
+    out = {}
+    for i, pose in enumerate(spec["poses"]):
+        cell = sheet[(i // cols) * ch:(i // cols + 1) * ch, (i % cols) * cw:(i % cols + 1) * cw, 3]
+        ys, xs = np.nonzero(cell > 0.06)
+        out[pose] = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1] if len(xs) else [0, 0, 0, 0]
+    return out
+
+
 def build_sheet(name: str, spec: dict, original: Path):
     rgba = A.key(A.load_rgb(original), despill="all", hue=0.30)
     cols, rows = spec["grid"]
     boxes = A.split_grid(rgba[..., 3], cols, rows)
     cw, ch = spec["cell"]
-    if spec.get("width_m"):
-        # the rest pose's width decides the scale, and the scale the ground line
-        x0, y0, x1, y1 = A.trim(rgba[..., 3], boxes[spec["poses"].index(spec["rest"])])
-        mx0, _, mx1, _ = A.main_piece(rgba[y0:y1, x0:x1, 3])
-        scale = sheet_scale(spec, mx1 - mx0)
-    else:
-        scale = HOUSE_SCALE
+    rest = spec["poses"].index(spec["rest"])
+    x0, y0, x1, y1 = A.trim(rgba[..., 3], boxes[rest])
+    mx0, _, mx1, _ = A.main_piece(rgba[y0:y1, x0:x1, 3])
+    scale = sheet_scale(spec, mx1 - mx0)        # the rest pose's width decides it when the foe names one
     baseline = baseline_of(spec, scale)
-    measure = spec["poses"].index(spec["rest"])
-    sheet, _, measured = A.frames(rgba, boxes, cw, ch, baseline, measure=measure, flip=spec["flip"],
-                                  nudge=spec.get("nudge"))
+    if spec.get("anchor", "feet") == "feet":
+        sheet, _, measured = A.frames(rgba, boxes, cw, ch, baseline, measure=rest, flip=spec["flip"],
+                                      nudge=spec.get("nudge"))
+    else:
+        anchors = ["box" if pose in spec.get("free", []) else spec["anchor"] for pose in spec["poses"]]
+        sheet = frames_free(rgba, boxes, cols, cw, ch, anchors, flip=spec["flip"], nudge=spec.get("nudge"))
+        measured = mx1 - mx0
     return sheet, baseline, measured, scale
 
 
@@ -285,8 +370,63 @@ def write_scene(name: str, spec: dict, variant: dict, baseline: int, scale: floa
     return path
 
 
-def write_scenes(name: str, spec: dict, baseline: int, scale: float) -> list[Path]:
-    return [write_scene(name, spec, variant, baseline, scale) for variant in spec["scenes"]]
+def write_poop(spec: dict, boxes: dict) -> list[Path]:
+    """The seagull's droppings, from two cells of its sheet: `Poop.tscn` (the projectile —
+    script, collision circle, the falling blob) and `PoopSplat.tscn` (the puddle's picture,
+    standing on its own origin, which `PoopHazard` lays on the ground it landed on)."""
+    poop = spec["poop"]
+    cw, ch = spec["cell"]
+    cols = spec["grid"][0]
+
+    def region(pose):
+        i = spec["poses"].index(pose)
+        x0, y0, x1, y1 = boxes[pose]
+        return (i % cols) * cw + x0, (i // cols) * ch + y0, x1 - x0, y1 - y0
+
+    bx, by, bw, bh = region(poop["blob"])
+    px, py, pw, ph = region(poop["puddle"])
+    blob_scale = round(poop["blob_m"] * PPM / max(1, bw), 4)
+    puddle_scale = round(poop["puddle_m"] * PPM / max(1, pw), 4)
+    texture = f'[ext_resource type="Texture2D" path="res://{spec["png"]}" id="2"]'
+    splat = [
+        "[gd_scene load_steps=3 format=3]", "",
+        texture, "",
+        '[sub_resource type="AtlasTexture" id="puddle"]', 'atlas = ExtResource("2")',
+        f"region = Rect2({px}, {py}, {pw}, {ph})", "",
+        '[node name="PoopSplat" type="Node2D"]', "",
+        '[node name="Sprite2D" type="Sprite2D" parent="."]',
+        f"scale = Vector2({num(puddle_scale)}, {num(puddle_scale)})",
+        'texture = SubResource("puddle")',
+        f"offset = Vector2(0, {num(-ph / 2)})",          # its bottom edge lies on the node's origin
+    ]
+    scene = [
+        "[gd_scene load_steps=6 format=3]", "",
+        f'[ext_resource type="Script" path="{poop["script"]}" id="1"]',
+        texture,
+        f'[ext_resource type="PackedScene" path="res://{poop["splat"]}" id="3"]', "",
+        '[sub_resource type="CircleShape2D" id="shape"]', f"radius = {num(poop['radius_m'] * PPM)}", "",
+        '[sub_resource type="AtlasTexture" id="blob"]', 'atlas = ExtResource("2")',
+        f"region = Rect2({bx}, {by}, {bw}, {bh})", "",
+        '[node name="Poop" type="Area2D"]',
+        f"collision_layer = {poop['layer']}", f"collision_mask = {poop['mask']}",
+        'script = ExtResource("1")', 'SplatScene = ExtResource("3")', "",
+        '[node name="CollisionShape2D" type="CollisionShape2D" parent="."]', 'shape = SubResource("shape")', "",
+        '[node name="Sprite2D" type="Sprite2D" parent="."]',
+        f"scale = Vector2({num(blob_scale)}, {num(blob_scale)})",
+        'texture = SubResource("blob")',
+    ]
+    out = []
+    for path, lines in ((poop["splat"], splat), (poop["scene"], scene)):
+        (REPO / path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        out.append(REPO / path)
+    return out
+
+
+def write_scenes(name: str, spec: dict, baseline: int, scale: float, boxes: dict) -> list[Path]:
+    scenes = [write_scene(name, spec, variant, baseline, scale) for variant in spec["scenes"]]
+    if spec.get("poop"):
+        scenes += write_poop(spec, boxes)
+    return scenes
 
 
 def clips_meta(spec: dict) -> dict:
@@ -307,6 +447,7 @@ def export(name: str, src: Path | None, sheet_path=None) -> bool:
         print(f"  {name}: skipped — no original {spec['sheet']}.png in {src or FOE_ORIGINALS} (pass --src DIR)")
         return False
     sheet, baseline, measured, scale = build_sheet(name, spec, original)
+    boxes = pose_boxes(sheet, spec)
     png = REPO / spec["png"]
     png.parent.mkdir(parents=True, exist_ok=True)
     C.to_pil(sheet).save(png, optimize=True)
@@ -324,6 +465,7 @@ def export(name: str, src: Path | None, sheet_path=None) -> bool:
         "builtAtPixelsPerMetre": PPM,
         "spriteScale": scale,
         "poses": spec["poses"],
+        "poseBoxes": boxes,
         "clips": clips_meta(spec),
         "scenes": [variant["scene"] for variant in spec["scenes"]],
         "style": "house (the fighters' chibi pixel art) — never a realm's medium",
@@ -334,7 +476,7 @@ def export(name: str, src: Path | None, sheet_path=None) -> bool:
     }
     side = png.with_suffix(".json")
     side.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    scenes = write_scenes(name, spec, baseline, scale)
+    scenes = write_scenes(name, spec, baseline, scale, boxes)
     print(f"  {name}: {sheet.shape[1]}x{sheet.shape[0]} -> {png.relative_to(REPO)}; rest pose {measured} px "
           f"= {measured * scale / PPM:.2f} m ({measured * scale:.1f} px at {PPM:g} px/m, scale {scale}); "
           f"baseline {baseline}; scenes {', '.join(str(s.relative_to(REPO)) for s in scenes)}")
@@ -344,7 +486,7 @@ def export(name: str, src: Path | None, sheet_path=None) -> bool:
         back[..., :3] = C.rgb("#6DB8D8")
         back[..., 3] = 1.0
         for r in range(sheet.shape[0] // ch):
-            back[r * ch + baseline, :, :3] = C.rgb("#C0392B")
+            back[r * ch + (baseline if spec.get("anchor", "feet") == "feet" else ch // 2), :, :3] = C.rgb("#C0392B")
             back[r * ch, :, :3] = 1.0
         for c in range(sheet.shape[1] // cw):
             back[:, c * cw + cw // 2, :3] *= 0.8
@@ -373,7 +515,7 @@ def rescene(name: str) -> bool:
                  "bodyM": list(spec["body_m"]), "footM": spec["foot_m"],
                  "scenes": [variant["scene"] for variant in spec["scenes"]]})
     side.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    scenes = write_scenes(name, spec, baseline, scale)
+    scenes = write_scenes(name, spec, baseline, scale, meta.get("poseBoxes", {}))
     print(f"  {name}: scenes rewritten at {PPM:g} px/m (scale {scale}): "
           + ", ".join(str(s.relative_to(REPO)) for s in scenes))
     return True

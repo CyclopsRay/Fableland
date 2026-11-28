@@ -7,7 +7,9 @@
     "house": "Art style: chibi pixel-art game sprite, like a monster from a classic 2D side-scrolling online RPG — a bold dark-brown outline around every shape, detailed cel shading with soft pixel dithering, saturated colours, crisp glossy white highlights, big expressive eyes, lit from the upper left.",
     "tail": "No text, no lettering, no numbers, no labels, no watermark, no border.",
     "crab_body": "a cartoon crab: a small round shell wider than it is tall, a cream belly, two big shiny eyes on short stalks, six stubby legs, a cheeky smile",
-    "crab_turn": "seen in three-quarter view and facing the right side of the picture: its body is turned so that its face and both eyes look to the right and a little toward the viewer, as if it walks to the right"
+    "crab_turn": "seen in three-quarter view and facing the right side of the picture: its body is turned so that its face and both eyes look to the right and a little toward the viewer, as if it walks to the right",
+    "gull_look": "a plump round white gull with grey wings tipped black, a big yellow beak and a cheeky grin",
+    "poop_look": "a brown cartoon swirl of poop with a glossy highlight"
   },
   "sheets": {
     "FOE-VK-CRAB": {
@@ -21,6 +23,11 @@
     "VKF-GULL-CONCEPT": {
       "aspect": "16:9",
       "prompt": "Foe design sheet for a 2D side-scrolling action game: the seagull foe of a cartoon beach and its droppings, in a clean grid of 4 columns by 2 rows, each drawing centred in its own cell with wide empty margins, nothing touching or overlapping. {key} Top row, first three cells — three candidate designs of one cute chibi seagull monster, each flying toward the right side of the picture, seen in three-quarter view from the side, wings spread wide, all three the same size, each filling about two thirds of its cell: first, a plump round white gull with grey wings tipped black, a big yellow beak and a cheeky grin; second, a scruffy bully gull with ruffled head feathers, half-closed mean eyes, a thick orange beak and a red bandana round its neck; third, a tiny round fluffball gull with huge sparkling eyes, a small beak, short stubby wings and a little blue sailor cap. Top row, fourth cell: the first gull again, diving beak-first toward the lower right with its wings swept back and angry eyebrows. Bottom row — its droppings, drawn large, one per cell: a falling teardrop blob of white bird dropping with a grey-green tint; the same white dropping splattered into a low flat puddle seen from the side, with small drips; a falling brown cartoon swirl of poop with a glossy highlight; the same brown poop splattered into a low flat puddle seen from the side. {house} Palette: white and warm grey feathers, yellow-orange beaks and feet, dark-brown outline, white highlights. No pink, no purple. {tail}"
+    },
+    "VKF-GULL": {
+      "aspect": "1:1",
+      "status": "draft — `gull_look` and `poop_look` are filled in from the owner's pick on VKF-GULL-CONCEPT before this is submitted",
+      "prompt": "Foe sprite sheet for a 2D side-scrolling action game: one cute chibi seagull monster and its droppings, sixteen separate drawings in a clean 4 by 4 grid, each centred in its own cell with wide empty margins, nothing touching or overlapping. The first fourteen cells are the same seagull at the same size, each filling about two thirds of its cell; the last two cells are its droppings, drawn large. {key} The seagull: {gull_look}. It flies toward the right side of the picture, seen in three-quarter view from the side, its body level. Row 1, flying: four frames of one wing beat — wings raised high; wings level; wings pushed down; wings level again. Row 2, angry: the same four frames of the wing beat with angry eyebrows and the beak open, squawking. Row 3: rearing back with wings raised and chest puffed, glaring; the same rearing pose with wings spread even wider and feathers bristling; diving beak-first, the body a level dart pointing right with the wings swept back along it; straining with eyes squeezed shut and the tail lifted. Row 4: struck, tumbling with X eyes and a few loose feathers; only a puff of loose white feathers, no bird; then its droppings — {poop_look}, falling, shaped like a teardrop; and the same dropping splattered into a low flat puddle seen from the side, with small drips. {house} Palette: white and warm grey feathers, yellow-orange beak and feet, dark-brown outline, white highlights. No pink, no purple. {tail}"
     }
   },
   "superseded": {
