@@ -1,0 +1,70 @@
+{
+  "character": "pixolotl",
+  "job": "swim",
+  "take": "a",
+  "endpoint": "generate-v2",
+  "request": {
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 24,
+      "use_mid_image": false,
+      "use_end_image": false,
+      "seed": 4105,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She tips forward and stretches out flat like a swimming axolotl, belly down, head leading to the right, arms tucked back along her sides, and swims on the spot: her long tail swishes up and down in a steady rhythm behind her, her gills streaming backward, her body gently undulating. She keeps swimming the same way to the very end. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "references": [
+      "swim_a_start.png"
+    ],
+    "reference_spec": {
+      "source": "Assets/Sprites/Protagonists/Pixolotl/Pixolotl_InGame.png",
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128
+    }
+  },
+  "result": {
+    "gen_id": "61689d35-3c89-43b6-8b09-787d5d4f7098",
+    "job_type": "animation",
+    "status": "succeeded",
+    "animation_version": 2,
+    "processing_stage": "generating",
+    "input_params": {
+      "seed": 4105,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She tips forward and stretches out flat like a swimming axolotl, belly down, head leading to the right, arms tucked back along her sides, and swims on the spot: her long tail swishes up and down in a steady rhythm behind her, her gills streaming backward, her body gently undulating. She keeps swimming the same way to the very end. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow.",
+      "ai_expand": true,
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "output_frames": 24,
+      "color_count": 128,
+      "use_mid_image": false,
+      "use_end_image": false
+    },
+    "output_params": null,
+    "created_at": "2026-11-28T18:59:21.785203+00:00",
+    "updated_at": null,
+    "error": null,
+    "outputs": 1
+  },
+  "seconds": 254.9,
+  "credits": {
+    "before": 158,
+    "after": 150,
+    "spent": 8
+  }
+}

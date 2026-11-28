@@ -268,10 +268,12 @@ def key_frame(rgb: np.ndarray, post: dict) -> np.ndarray:
         out |= rim & (dist < post.get("fringe_tolerance", post["tolerance"] * 1.6))
     alpha = np.where(out, 0, 255).astype(np.uint8)
     speck = int(post.get("speck", 0))
-    if speck > 0:
+    if speck > 0 or post.get("main_only"):
+        # `main_only`: nothing but the body survives - for a take where the model painted
+        # sparkles or dust around her that no colour rule can tell from her own cream.
         pieces = _labels(alpha > 0)
         for piece in pieces[1:]:
-            if piece.sum() < speck:
+            if post.get("main_only") or piece.sum() < speck:
                 alpha[piece] = 0
     rgba = np.dstack([rgb, alpha])
     rgba[alpha == 0, :3] = 0
@@ -446,9 +448,11 @@ def side_by_side_gif(panels: list[dict], dest: Path, fps: float = 12.0, zoom: fl
     def sequence(p: dict) -> list[int]:
         n = len(p["frames"])
         lead = list(range(n))
+        a = p.get("loop_from", 0) or 0
         if p.get("ping_pong"):
-            a = p.get("loop_from", 0) or 0
             return lead + list(range(n - 2, a, -1))
+        if a:                                  # a lead-in played once, then the cycle
+            return lead + list(range(a, n)) * p.get("cycles", 3)
         return lead
 
     seqs = [sequence(p) for p in panels]
@@ -504,11 +508,18 @@ def show_clip(character: str, name: str) -> list[Path]:
         {"frames": frames, "label": f"new: {name} (Rika)", "fps": rec["fps"], "scale": grow,
          "ping_pong": rec.get("ping_pong", False), "loop_from": rec.get("loop_from") or 0},
     ]
-    length = len(frames) / rec["fps"]
+    length = None
+    if rec["loop"] and not rec.get("loop_from"):
+        # Whole cycles of the new clip, so the GIF's own wrap is not mistaken for a bad seam;
+        # the older clip beside it is nudged to a whole number of its cycles too.
+        period = len(frames) / rec["fps"]
+        length = period * max(1, -(-2.0 // period))
+        old_period = len(old) / cmp_spec["fps"]
+        panels[0]["fps"] = len(old) * max(1, round(length / old_period)) / length
     if not rec["loop"]:
-        length += 0.6                                                    # a beat on the last frame, then again
+        length = max(len(frames) / rec["fps"] + 0.6, 2.0)                # a beat on the last frame, then again
         panels[1]["repeat"] = False
-    made.append(side_by_side_gif(panels, out_dir / f"{name}.gif", fps=spec.get("show_fps", 12), seconds=max(length, 2.0)))
+    made.append(side_by_side_gif(panels, out_dir / f"{name}.gif", fps=spec.get("show_fps", 12), seconds=length))
     for p in made:
         print("  " + str(p.relative_to(REPO)))
     return made

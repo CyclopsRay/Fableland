@@ -127,14 +127,30 @@
         "end": "start"
       },
       "params": {
-        "seed": 4103,
+        "seed": 4113,
         "output_frames": 24,
         "use_end_image": true,
-        "prompt": "{who} She curls up tight into a ball, hugging her knees, eyes closed in concentration, her tail wrapped around her body, and turns one full slow backward somersault on the spot, rolling counter-clockwise, her gills and poncho trailing behind the spin. She completes the turn and uncurls into her starting pose. {close}"
+        "prompt": "{who} She tucks her knees up to her chest, eyes closed in concentration, and does one slow backflip on the spot: her whole body rotates backward, head going back and down and tail coming up and over, all the way round, staying side-on to the camera the whole time. She finishes the backflip upright in her starting pose. {close}"
       },
       "clip": {
         "fps": 12,
-        "loop": true
+        "loop": true,
+        "frames": [
+          0,
+          22
+        ]
+      },
+      "takes": {
+        "a": {
+          "prompt": "{who} She curls up tight into a ball, hugging her knees, eyes closed in concentration, her tail wrapped around her body, and turns one full slow backward somersault on the spot, rolling counter-clockwise, her gills and poncho trailing behind the spin. She completes the turn and uncurls into her starting pose. {close}",
+          "seed": 4103,
+          "output_frames": 24,
+          "note": "Not what was asked: 'one full slow backward somersault, rolling counter-clockwise' came back as a pirouette about her vertical axis (back view at frame 8, front view at 12-17) inside a painted ring of white sparkles. She stays on-model through the whole turn. Usable as a spin; kept as the fallback."
+        }
+      },
+      "use": "a",
+      "post": {
+        "main_only": true
       }
     },
     "overcharge": {
@@ -155,7 +171,7 @@
       "use": "a"
     },
     "swim": {
-      "about": "Swimming in a water volume. Starts upright, tips forward, then the swim cycle; the cycle is the loop.",
+      "about": "Swimming in a water volume. Frames 0-11 tip her forward out of the idle pose; frames 12-23 are one tail beat that closes on itself, which is the loop.",
       "params": {
         "seed": 4105,
         "output_frames": 24,
@@ -163,8 +179,10 @@
       },
       "clip": {
         "fps": 12,
-        "loop": true
-      }
+        "loop": true,
+        "loop_from": 12
+      },
+      "use": "a"
     },
     "hurt_v1": {
       "about": "TEST, not one of the five: the same flinch through the cheaper preset mode (V1, motion_type hit, the web app's own preset prompt), to compare the two modes.",
