@@ -13,7 +13,8 @@ First landed in **v0.11.2**. Research behind the numbers:
 were read and which are from memory).
 
 > **Nobody has watched this yet.** Every number here was reasoned from the research and from
-> pixels at 32 px/m, and verified by a headless check (§10) — which proves the mechanisms,
+> pixels at 32 px/m (design pixels — the view still shows a metre as 32 of them; the world
+> is 64 px/m since 2026-11-28 and `ShakeCamera2D` converts where it applies them), and verified by a headless check (§10) — which proves the mechanisms,
 > not the look. The first job of whoever plays it is the verify-by-eye pass
 > (`50-ART-AUDIO.md` §6); expect to retune §3 and §5.
 

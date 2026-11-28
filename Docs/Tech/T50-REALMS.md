@@ -56,7 +56,7 @@ Three ways were weighed:
 
 | | How | For | Against |
 |---|---|---|---|
-| **A. Far-off spaces in the one physics world** ✔ | Each instance's space is built at its own origin far from the battlefield (about 40 000 px apart; float precision is fine there). | Bodies inside are physically elsewhere. They touch only that space's ground; distance-based hits and AI senses already ignore other realms; the player's camera just follows them; no collision-layer bookkeeping. | Camera limits, fall and kill planes, out-of-bounds checks and global effects must be per space. |
+| **A. Far-off spaces in the one physics world** ✔ | Each instance's space is built at its own origin far from the battlefield (about 1250 m — 80 000 px — apart; float precision is fine there). | Bodies inside are physically elsewhere. They touch only that space's ground; distance-based hits and AI senses already ignore other realms; the player's camera just follows them; no collision-layer bookkeeping. | Camera limits, fall and kill planes, out-of-bounds checks and global effects must be per space. |
 | B. Same coordinates, collision-layer bands | Realm ground on reserved layers; bodies swap masks. | Positions stay literal. | Most hit code measures distance, so every check would see across realms; rendering would have to cull at the same spot. |
 | C. Separate physics worlds | A `SubViewport` with its own `World2D` per realm. | Strongest isolation. | Bodies must be re-parented to move (deferred, fragile); every view is a viewport. |
 
@@ -126,7 +126,7 @@ from inside a sub-realm is refused.
 - The local player's camera follows their body. When `Realm.Of(LocalPlayer)` changes, the
   camera's limits become the space's art (`RealmSpace.View`, the map document's rectangle, not
   the 6 m wider membership `Bounds`) or the battlefield's, and its smoothing is reset, so it does
-  not glide across 40 000 px.
+  not glide across 1250 m.
 - **Backdrops are per space.** Each space carries its own world-space backdrop (a `ColorRect` in
   the document's canvas colour at z −200) and its own far layers (`MapParallaxLayer`, anchored at
   the sub anchor). Every layer's art is a `MapParallaxLayer`, the ground's too. Only layers that
@@ -163,7 +163,7 @@ The main music bleeds through Elsewhere, and a definition may bring its own musi
 countdown ends. Its owners are the battle party's ids (or the player's name) and the boss's id;
 `RealmTable.SourcesOf` turns them into realm ids, and `ArenaRealmSpaces.Prepare` builds each:
 up to two copies a definition, each from its map document (`CombatMapRuntime.Build`, the
-arena's own builder) under its own root, 40 000 px apart and above the battlefield. A realm
+arena's own builder) under its own root, 1250 m (80 000 px) apart and above the battlefield. A realm
 nobody listed is built the first time it opens, with a warning (a hitch). Items and weather
 are not owners yet. The Black Prison's patch is 176 tiles, under the 300 budget. A patch has
 no actors of its own yet, so a prepared space is dormant by construction: static ground,

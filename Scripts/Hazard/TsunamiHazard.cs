@@ -10,8 +10,8 @@ using System.Collections.Generic;
 public partial class TsunamiHazard : Area2D
 {
     public event Action Finished;
-    [Export] public float Width = Units.Px(16f);  // art contract: 16 map cells / 512 px
-    [Export] public float Height = Units.Px(8f);  // art contract: 8 map cells / 256 px
+    [Export] public float Width = Units.Px(16f);  // art contract: 16 m — 16 map cells, 1024 px
+    [Export] public float Height = Units.Px(8f);  // art contract: 8 m — 8 map cells, 512 px
     [Export] public float Speed = Units.Px(15f);          // leftward sweep speed
     [Export] public float DespawnX = -Units.Px(9.375f);      // freed once swept past here
     [Export] public float DamagePercentMaxHP = 0.35f;

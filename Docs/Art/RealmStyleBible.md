@@ -85,7 +85,7 @@ These are checked at editor boot and by the headless content check (`TileSetAudi
 
 ### 2.1 The canvas is the footprint ("pinned canvas")
 
-A prop's PNG is exactly `footprint × 128 px` and its four corner pixels carry alpha 1/255
+A prop's PNG is exactly `footprint × 64 px` (a cell is 1 m = 64 px; the kits painted on the 2 m module are 128 px per module) and its four corner pixels carry alpha 1/255
 (`common.pin_corners`). The map editor trims a sprite to its used rect before fitting it in
 the footprint; pinning makes that rect the whole canvas, so art lands where it was painted,
 identically in the editor and in play. Consequences worth knowing:
@@ -108,7 +108,7 @@ A ground material (and a fill hazard such as lava) is a `layered_hill_strip` atl
 
 ```
 rows    = depth layer   L1 surface · L2 just under it · L3 body · L4 underside
-columns = 4 groups × [Left, Mid, Right, Peak]        (16 columns, 128 px cells)
+columns = 4 groups × [Left, Mid, Right, Peak]        (16 columns, 128 px cells — a cell of these atlases is 2 m, two map cells: `autotileSpan` 2)
 ```
 
 A cell at map column *x* uses group `x mod 4`. The painter cuts all four groups from **one

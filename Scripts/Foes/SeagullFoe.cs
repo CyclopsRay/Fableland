@@ -96,7 +96,7 @@ public partial class SeagullFoe : BaseFoe
     private void Steer(float targetVx, float dt)
     {
         IntentVel.X = Mathf.MoveToward(IntentVel.X, targetVx, _flightAccel * dt);
-        if (Mathf.Abs(IntentVel.X) > 5f) FacingDir = Mathf.Sign(IntentVel.X);
+        if (Mathf.Abs(IntentVel.X) > Units.Px(0.15625f)) FacingDir = Mathf.Sign(IntentVel.X);
     }
 
     private void HoldHeight()

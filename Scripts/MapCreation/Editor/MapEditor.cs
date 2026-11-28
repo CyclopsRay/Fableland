@@ -513,7 +513,7 @@ public partial class MapEditor : Control
 		_nudgeLabel = new Label
 		{
 			Text = "",
-			TooltipText = "Alt + arrow keys slide the selected tiles a quarter cell (0.5 m).\n" +
+			TooltipText = "Alt + arrow keys slide the selected tiles a quarter cell (0.25 m).\n" +
 				"Ground and other terrain stay on the grid.",
 			MouseFilter = Control.MouseFilterEnum.Pass,
 		};

@@ -257,7 +257,11 @@ colour may lean to its second) · `Count`, `Life` · `Priority` (+ `CriticalForP
 `Modifiers` · `Layers` (more rows on the same cue) · `ByTag` (the row the cue's tag selects).
 
 Hit marks, by weight (radius, before the victim's radius factor 0.85–1.6):
-Graze 4 · Light 7 · Medium 11 · Heavy 16 · Massive 23 px — a fighter is 64 px tall.
+Graze 4 · Light 7 · Medium 11 · Heavy 16 · Massive 23 px — a fighter is 64 px tall. These are
+**design pixels**, as every size in this document is: the eye's pixels at the 32 per metre the
+view shows. The world itself is 64 px per metre since 2026-11-28, and the director is the
+one place the two meet (`VfxDirector.WorldScale`, 2 in a fight): what a cue measures in the
+world is divided by it on the way in, what is drawn is multiplied by it on the way out.
 
 ### 6.3 State and pace
 
