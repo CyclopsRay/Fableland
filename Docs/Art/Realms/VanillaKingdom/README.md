@@ -37,6 +37,11 @@ change those and run the tool; do not edit this page by hand.
 | [`components/VKC-VK-CASTLE-TOWER-B.jpg`](components/VKC-VK-CASTLE-TOWER-B.jpg) | `VKC-VK-CASTLE-TOWER-B` | Free, second roll — the sea tower whole, roof tip included, with the low wall and doorway beside it; for the part of the roof the frame cuts off and for that wall. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
 | [`components/VKC-VK-CASTLE-NEAR-B.jpg`](components/VKC-VK-CASTLE-NEAR-B.jpg) | `VKC-VK-CASTLE-NEAR-B` | Free, second roll — the two clumps of dark foreground leaves and pomegranates from the bottom corners, each whole. NOT USED: black ground and a glowing halo again, even with the glow words gone; keyed off black it kept a wide brown halo. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | no |
 | [`components/VKC-VK-CASTLE-NEAR-C.jpg`](components/VKC-VK-CASTLE-NEAR-C.jpg) | `VKC-VK-CASTLE-NEAR-C` | Free, third roll — the near leaves on chroma green: dark foliage was painted on black twice when asked for magenta. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-TOWN-FORE.jpg`](components/VKC-VK-TOWN-FORE.jpg) | `VKC-VK-TOWN-FORE` | Foreground, free — the corner leaves, the leaning palm, the dark rocks, the moored boat, each whole, on chroma green. NOT USED: black ground with a halo — the green key came at the end of the prompt; the castle's leaves (green key first) had worked. | `VKC-VK-TOWN-A` | GPT Image 2.5 | no |
+| [`components/VKC-VK-TOWN-NEAR.jpg`](components/VKC-VK-TOWN-NEAR.jpg) | `VKC-VK-TOWN-NEAR` | Near layer, first run, in place — the buildings behind the fight and the floating rock ledge, on magenta. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-TOWN-PROPS.jpg`](components/VKC-VK-TOWN-PROPS.jpg) | `VKC-VK-TOWN-PROPS` | Near layer, second run, in place — what stands on the quay in front of the buildings: stalls, crane, crates, bollards, on magenta. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-TOWN-QUAY.jpg`](components/VKC-VK-TOWN-QUAY.jpg) | `VKC-VK-TOWN-QUAY` | Battlefield and Front, one run, in place — the quay whole: its paved top (split off by code at the walking line) and its stone face, steps and posts, on magenta. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-TOWN-FORE-B.jpg`](components/VKC-VK-TOWN-FORE-B.jpg) | `VKC-VK-TOWN-FORE-B` | Foreground, free, second roll — the same four pieces with the green key FIRST in the prompt. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
 
 ## The backdrop's layer set
 
@@ -49,6 +54,9 @@ change those and run the tool; do not edit this page by hand.
 | [`layers/VKC-VK-CASTLE-HEADLAND.jpg`](layers/VKC-VK-CASTLE-HEADLAND.jpg) | `VKC-VK-CASTLE-HEADLAND` | In place — the cliff at the upper left with the hilltop town and the waterfall. | `VKC-VK-CASTLE-PLATE` | GPT Image 2.5 | for review |
 | [`layers/VKC-VK-CASTLE-ROCKS.jpg`](layers/VKC-VK-CASTLE-ROCKS.jpg) | `VKC-VK-CASTLE-ROCKS` | In place — the band of near rocks and surf along the bottom: what the arches look out on. | `VKC-VK-CASTLE-PLATE` | GPT Image 2.5 | for review |
 | [`layers/VKC-VK-CASTLE-SEA.jpg`](layers/VKC-VK-CASTLE-SEA.jpg) | `VKC-VK-CASTLE-SEA` | In place — the sea alone, from the horizon down, with the sun's reflection. | `VKC-VK-CASTLE-PLATE` | GPT Image 2.5 | for review |
+| [`layers/VKC-VK-TOWN-FAR.jpg`](layers/VKC-VK-TOWN-FAR.jpg) | `VKC-VK-TOWN-FAR` | Far layer, in place — clouds, mountains, the lighthouse headland, far boats, on magenta. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
+| [`layers/VKC-VK-TOWN-MIDDLE.jpg`](layers/VKC-VK-TOWN-MIDDLE.jpg) | `VKC-VK-TOWN-MIDDLE` | Middle layer, in place — the hillside town, the moored sailing boats, the wooden pier, on magenta. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
+| [`layers/VKC-VK-TOWN-SKY.jpg`](layers/VKC-VK-TOWN-SKY.jpg) | `VKC-VK-TOWN-SKY` | Sky layer, in place — the sky, the sun and the open sea alone: one plate, nothing cut out. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
 
 ## Explored, not picked
 
@@ -64,7 +72,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-19 images generated for this realm since the pick, 380 credits. Every prompt as typed, the model, the day and
+27 images generated for this realm since the pick, 540 credits. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

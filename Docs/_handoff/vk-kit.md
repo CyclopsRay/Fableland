@@ -15,7 +15,25 @@ input picture; this file adds the castle.
 | 3. Standardise | **pieces cut, graded, placed** — `Tools/realm_art/vk_castle.py` builds 14 far pieces on 11 layers + 6 kit pieces (20 m parapet module, 28 m arcade module, gatehouse, tub tree, tower with its cone carried on, annex). Not yet written to `Assets/`: the export, the walk's ground atlas, the platforms and the registry class are step 4's first job |
 | 4. Fight map + capture | not started (plan below) |
 | 5. Show the owner | **interactive demo sent** (the owner's new first deliverable, 2026-11-29): https://claude.ai/artifact/XitTmR3c7vP9CBqpHggLc3 — the pieces as parallax layers at the game's view, a draggable camera, Pomegraknight for scale, a wipe against the concept; with the side-by-side still and the verdict. **Waiting for their answer.** |
-| 6. Method for all realms | waits for the owner's answer to 5 |
+| 6. Method for all realms | **written** — `Docs/Art/RealmRepaintPipeline.md` §10, the owner's per-layer method (2026-11-29: "make each scene with different layers … generate all the items in one layer simultaneously"), refined by both scenes |
+| 7. Per-layer test on TOWN-A | **done, sent** — 7 runs + 1 re-roll (the owner's yes to going past 20 images); `Tools/realm_art/vk_town.py`, demo https://claude.ai/artifact/Ak5KhJnX2RfoR2mQ1F739Q. Castle regrouped into the standard layers (same castle link, version 2). **Waiting for the owner's answer.** |
+
+**The standard layers (§10.1):** Canvas · Sky (plate: sky, sun, sea) · Far · Middle · Near (often
+two runs) · Battlefield · Front · Foreground (free, chroma green). `vk_castle.STANDARD_FAR` holds
+the far ones; kit pieces carry `layer` ("Near", "Battlefield", "Front") in `backdrop.json`.
+
+**Town ledger** (GPT Image 2.5, input `VKC-VK-TOWN-A`, 16:9, 20 credits each, 17:14–17:17 local,
+counter 1800 → 1640): `VKC-VK-TOWN-SKY` yes · `-FAR` yes (it repeated the sun: masked) ·
+`-MIDDLE` yes · `-NEAR` yes · `-PROPS` yes (it also painted the quay under the props: cut above
+the paving) · `-QUAY` yes (split at the walking line: far band → Near, cap → Battlefield, face →
+Front; periodic 34 m) · `-FORE` **no** (black + halo; green key at the end) · `-FORE-B` yes (green key
+first). Session total: **23 images, 460 credits** (2100 → 1640). Prompts: `vk_town_prompts.json`.
+
+**Town verdict:** per-layer runs rebuild the scene as well as the castle's feature sheets did,
+in half the images. Lost: the white foam along the quay's waterline (cut away — next time a thin
+Front piece of its own), the palms' thin trunks on the lighthouse headland, and the corner details
+of the free foreground pieces. The Middle and the props stay one piece each because their things
+touch — fine within one layer.
 
 Import exit 0 and build 0/0 after the merge. Nothing in C#, scenes, assets or maps changed yet.
 

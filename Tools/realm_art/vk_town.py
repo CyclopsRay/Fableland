@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""The Vanilla Kingdom's harbour town — the approved concept VKC-VK-TOWN-A, generated ONE RUN
+PER STANDARD LAYER (the owner's method; `Docs/Art/RealmRepaintPipeline.md` §10) and cut with the
+castle's helpers (`vk_castle.py`). It is the test of the method: the castle took 15 sheets cut
+feature by feature; this scene took seven runs (one per layer, Near in two) and the recipe below
+is mostly the layer list.
+
+Runs (`vk_town_prompts.json`): Sky (plate), Far, Middle, Near (buildings), Props (what stands on
+the quay — Near's second run), Quay (Battlefield and Front in one run, split at the walking
+line), Foreground (free, chroma green).
+
+Usage:  /opt/homebrew/bin/python3 Tools/realm_art/vk_town.py --demo <dir> [--notes notes.html]
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+import aikit as A
+import backdrop as B
+import common as C
+import vk_castle as V
+
+REALM, SET, AREA = "VanillaKingdom", "vk", "Town"
+CLASS = "VanillaKingdomTownTileSet"
+CONCEPT = "VKC-VK-TOWN-A"
+RECIPE = Path(__file__).with_name("vk_town_prompts.json")
+FW, FH, FPX, WALK_Y, WALK_M, PX = V.FW, V.FH, V.FPX, V.WALK_Y, V.WALK_M, V.PX
+
+
+def provenance(sheet_id: str) -> dict:
+    return {"source": sheet_id, "model": "GPT Image 2.5 (Tripo Studio web)", "concept": CONCEPT}
+
+
+def periodic(img: np.ndarray, y0: float, y1: float, period_m: float = 34.0, over_m: float = 2.0, wide_m: float = 50.0,
+             lead_m: float = 2.0, seed: int = 0) -> np.ndarray:
+    """A full-width band of an in-place sheet (frame rows y0..y1) made periodic and laid wider
+    than the screen, its phase the frame's: the strip starts `lead_m` left of the screen."""
+    band = V.sample(img, 0, y0, FW, y1, int(round(36.0 * PX)), int(round((y1 - y0) / FPX * PX)))
+    tile = A.wrap(band, int(period_m * PX), int(over_m * PX), seed=seed, hard_from=0)
+    strip = np.concatenate([tile] * (int(wide_m / period_m) + 2), axis=1)
+    return np.roll(strip, int(round(lead_m * PX)), axis=1)[:, :int(wide_m * PX)]
+
+
+def on_canvas(strip: np.ndarray, top_m: float, offset_m: float, height_m: float):
+    """A band on a canvas of whole even metres: the canvas starts `top_m` from the walking line,
+    the band `offset_m` below the canvas's top. Returns (canvas, (w_m, h_m))."""
+    h = int(round(V.even_up(height_m) * PX))
+    canvas = C.new(h, strip.shape[1])
+    y = int(round(offset_m * PX))
+    rows = min(strip.shape[0], h - y)
+    canvas[y:y + rows] = strip[:rows]
+    return canvas, (strip.shape[1] / PX, h / PX)
+
+
+def build(src: Path):
+    concept = V.opaque(src, CONCEPT)
+    sky = V.opaque(src, "VKC-VK-TOWN-SKY")
+    far = V.magenta_strict(src, "VKC-VK-TOWN-FAR")
+    mid = V.magenta(src, "VKC-VK-TOWN-MIDDLE")
+    near = V.magenta(src, "VKC-VK-TOWN-NEAR")
+    props = V.magenta(src, "VKC-VK-TOWN-PROPS")
+    quay = V.magenta(src, "VKC-VK-TOWN-QUAY")
+    fore = V.green(src, "VKC-VK-TOWN-FORE-B")
+
+    # where the concept shows its background (no structure, no corner foliage, no boat)
+    struct = (near[..., 3] > 0.3) | (props[..., 3] > 0.3) | (quay[..., 3] > 0.3)
+    struct[620:, :380] = True
+    struct[:300, :480] = True
+    struct[560:, 1540:] = True
+    background = ~V.dilate(struct, 6)
+
+    # the horizon: the sky plate's strongest level edge, away from the sun
+    lum = sky[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+    cols = np.r_[100:1050, 1450:1700]
+    grad = np.abs(np.diff(lum[200:700, cols], axis=0)).mean(axis=1)
+    horizon_y = 200 + int(np.argmax(grad)) + 1
+    horizon_m = V.screen_y(horizon_y)
+
+    bd = B.Backdrop(REALM, SET, "VK", CLASS, horizon_m, V.CANVAS, provenance=provenance, area=AREA)
+    for name, px, front in V.STANDARD_FAR:
+        bd.layer(name, px, front=front)
+    brief = ("Vanilla Kingdom harbour town at golden hour, mid-century gouache: one run per standard layer from the "
+             "approved concept VKC-VK-TOWN-A (GPT Image 2.5, image-to-image), cut by Tools/realm_art/vk_town.py.")
+
+    def piece(tile, name, layer, img, box, subject, sheet, edge=False, pad_m=0.25):
+        canvas, (xm, ym), size = V.inplace(img, box, edge=edge, pad_m=pad_m)
+        bd.piece(tile, name, layer, canvas, size, (xm, ym - horizon_m), subject, sheet)
+
+    # Sky — the plate, graded row by row to the concept where the concept shows sky or sea
+    vis = background & ~V.dilate((far[..., 3] > 0.2) | (mid[..., 3] > 0.2), 8)
+    sk = V.grade_rows(sky, concept, vis)
+    piece("deco.vkt_sky", "Town Sky and Sea", "Sky", sk, (-1.0 * FPX, V.frame_y(-0.75), FW + 1.0 * FPX, V.frame_y(21.5)),
+          "The evening sky, the low sun and its glow, the calm sea with the sun's reflection, down to the bottom.",
+          "VKC-VK-TOWN-SKY", edge=True, pad_m=0.0)
+
+    # Far — every far thing in one run; the sun and its reflection are the Sky's
+    far[260:640, 1120:1338, 3] = 0.0
+    fg = V.grade(far, concept, background & (far[..., 3] > 0.9))
+    fg[..., 2] = np.where(fg[..., 1] > fg[..., 0] * 0.7, fg[..., 2], np.minimum(fg[..., 2], fg[..., 1] + 0.03))
+    for i, (mask, box) in enumerate(V.separate(fg[..., 3])):
+        piece(f"deco.vkt_far_{i + 1}", f"Far {i + 1}", "Far", fg * mask[..., None], box,
+              "A far thing of the town's view: a cloud, the hazy mountain, the lighthouse headland, a far sail.",
+              "VKC-VK-TOWN-FAR")
+
+    # Middle — the hillside town, the moored boats, the pier
+    mg = V.grade(mid, concept, background & (mid[..., 3] > 0.9))
+    for i, (mask, box) in enumerate(V.separate(mg[..., 3])):
+        piece(f"deco.vkt_mid_{i + 1}", f"Middle {i + 1}", "Middle", mg * mask[..., None], box,
+              "The middle distance across the harbour: the hillside town, a moored boat, the wooden pier.",
+              "VKC-VK-TOWN-MIDDLE")
+
+    # Near — two runs: the buildings, then what stands on the quay before them (cut at the walking line)
+    def kit(tile, name, img, box, subject, sheet, layer="Near", **meta):
+        x0, y0, x1, y1 = box
+        xm = V.half_down(x0 / FPX)
+        top_m = V.half_down((y0 - WALK_Y) / FPX)
+        wm = V.even_up(x1 / FPX - xm)
+        hm = V.even_up((y1 - WALK_Y) / FPX - top_m)
+        canvas = V.sample(img, xm * FPX, WALK_Y + top_m * FPX, (xm + wm) * FPX, WALK_Y + (top_m + hm) * FPX,
+                          int(wm * PX), int(hm * PX))
+        bd.kit_piece(tile, name, canvas, (wm, hm), (xm, top_m), subject, sheet, layer=layer, **meta)
+
+    # the quay's far band (the paving behind the fighters' feet) lies behind every building
+    qb = quay.copy()
+    qb[int(WALK_Y):, :, 3] = 0.0
+    qtop = V.alpha_box(qb[..., 3], 0.3)[1]
+    band = periodic(qb, qtop - 4, WALK_Y, seed=505)
+    band_m = band.shape[0] / PX
+    canvas, size = on_canvas(band, -2.0, 2.0 - band_m, 2.0)
+    bd.kit_piece("deco.vkt_quay_back", "Quay paving (far band)", canvas, size, (-2.0, -2.0),
+                 "The quay's paving behind the walking line.", "VKC-VK-TOWN-QUAY", layer="Near", copiesAt=[-2.0])
+    nb = near.copy()
+    # a wall the frame cut ends in a shade band, so it reads as a corner and not a cut
+    edge = np.nonzero(nb[:, FW - 2, 3] > 0.5)[0]
+    if len(edge):
+        nb[edge.min():edge.max(), FW - 14:, :3] = nb[edge.min():edge.max(), FW - 14:, :3] * 0.78
+    for i, (mask, box) in enumerate(V.separate(nb[..., 3], min_px=2000)):
+        kit(f"deco.vkt_building_{i + 1}", f"Building {i + 1}", nb * mask[..., None], box,
+            "A building of the harbour: white plaster, coral tiles, a balcony, a hut on stilts, a floating rock ledge.",
+            "VKC-VK-TOWN-NEAR")
+    pr = props.copy()
+    pr[int(qtop) + 3:, :, 3] = 0.0              # the props sheet painted the quay under them: cut it off, they stand on the Quay's own paving
+    for i, (mask, box) in enumerate(V.separate(pr[..., 3], min_px=600)):
+        kit(f"deco.vkt_prop_{i + 1}", f"Quay Prop {i + 1}", pr * mask[..., None], box,
+            "What stands on the quay: a striped market stall, the crane and its crates, a bollard.",
+            "VKC-VK-TOWN-PROPS", layer="Near")
+
+    # Battlefield and Front — the quay below the walking line, periodic: its light cap, then its face
+    qf = quay.copy()
+    qf[:int(WALK_Y), :, 3] = 0.0
+    qbot = V.alpha_box(qf[..., 3], 0.3)[3]
+    cap_px = int(round(V.CAP_M * FPX))
+    cap = periodic(qf, WALK_Y, WALK_Y + cap_px, seed=507)
+    face = periodic(qf, WALK_Y + cap_px, qbot, seed=509)
+    canvas, size = on_canvas(cap, 0.0, 0.0, 2.0)
+    bd.kit_piece("deco.vkt_quay_top", "Quay top", canvas, size, (-2.0, 0.0),
+                 "The quay's pale paving at the walking line: what the fighters stand on, the lightest band.",
+                 "VKC-VK-TOWN-QUAY", layer="Battlefield", copiesAt=[-2.0])
+    face_top = cap_px / FPX
+    canvas, size = on_canvas(face, 0.0, face_top, face_top + face.shape[0] / PX)
+    bd.kit_piece("deco.vkt_quay_face", "Quay face", canvas, size, (-2.0, 0.0),
+                 "The quay's stone face of big blocks, the steps, the mooring posts and chains, the jetty posts.",
+                 "VKC-VK-TOWN-QUAY", layer="Front", copiesAt=[-2.0], front=True)
+
+    # Foreground — the free sheet's four pieces, fitted to the corners the concept frames
+    # the sheet was asked as four quarters; the palm's fronds touch the boat's mast, so the boat is
+    # told apart by where it is (its sail and mast right of x 1300 from row 470, its hull lower)
+    yy, xx = np.mgrid[0:FH, 0:FW]
+    boat_mask = ((yy >= 470) & (xx >= 1300)) | ((yy >= 600) & (xx >= 1150))
+    parts = {}
+    for name, mask in (("leaves", (xx < FW / 2) & (yy < FH / 2)), ("rocks", (xx < FW / 2) & (yy >= FH / 2)),
+                       ("boat", boat_mask & (xx >= FW / 2)), ("palm", (xx >= FW / 2) & ~boat_mask)):
+        part = fore.copy()
+        part[..., 3] *= mask
+        parts[name] = part
+    names = ["leaves", "palm", "rocks", "boat"]
+    # (middle x, height, base row) of each piece where the concept frames it; the palm hangs in from
+    # the top-left corner as the concept's does: only its crown and upper trunk, the trunk leaving the
+    # screen's left edge (its foot and the bush at it would float in the air)
+    places = {"leaves": (3.2, 7.6, V.frame_y(21.0)), "palm": (2.25, 7.75, V.frame_y(7.0)),
+              "rocks": (11.5, 2.6, V.frame_y(21.2)), "boat": (33.6, 8.3, V.frame_y(20.0))}
+    for name in names:
+        part = parts[name]
+        cx_m, tall_m, base_y = places[name]
+        x0, y0, x1, y1 = V.alpha_box(part[..., 3], 0.3)
+        if name == "palm":
+            y1 = y0 + int(0.62 * (y1 - y0))
+        s = tall_m * FPX / (y1 - y0)
+        fw, fh = (x1 - x0) * s, (y1 - y0) * s
+        img, margin = V.place_free(part[y0:y1, x0:x1], cx_m * FPX - fw / 2, base_y - fh, fw, fh)
+        canvas, (xm, ym), size = V.inplace(img, (cx_m * FPX - fw / 2, base_y - fh, cx_m * FPX + fw / 2, base_y), origin=margin)
+        bd.piece(f"deco.vkt_fore_{name}", f"Foreground {name}", "Foreground", canvas, size, (xm, ym - horizon_m),
+                 f"The foreground {name}, nearer than the fight.", "VKC-VK-TOWN-FORE-B")
+    return bd, concept, dict(horizonY=horizon_y)
+
+
+def demo(out_dir: Path, src: Path, notes_html: str = "") -> dict:
+    import parallax_demo as D
+    bd, concept, notes = build(src)
+    fighter = np.asarray(Image.open(V.FIGHTER_SHEET).convert("RGBA").crop(V.FIGHTER_CELL)).astype(np.float32) / 255.0
+    f_m = 256 * V.FIGHTER_SCALE / PX
+    order = [k["tile"] for k in bd.kit]
+    info = D.write_demo(bd, WALK_M, out_dir, "Harbour Town in Layers",
+                        "The harbour town concept, generated one run per standard layer and laid as the game lays "
+                        "them: one screen is 36 m by 20.25 m. Drag the view, or use the buttons, to move the camera.",
+                        src / f"{CONCEPT}.png", WALK_M - WALK_Y / FPX, FH / FPX,
+                        dict(image=fighter, size_m=(f_m, f_m), centre_above_walk_m=1.0),
+                        walk_cap=None, kit_order=order, camera=(0.0, 8.0), notes_html=notes_html)
+    return dict(info, notes=notes)
+
+
+if __name__ == "__main__":
+    src = Path(sys.argv[sys.argv.index("--src") + 1]) if "--src" in sys.argv else A.ORIGINALS
+    out = Path(sys.argv[sys.argv.index("--demo") + 1])
+    notes = Path(sys.argv[sys.argv.index("--notes") + 1]).read_text(encoding="utf-8") if "--notes" in sys.argv else ""
+    res = demo(out, src, notes)
+    print(json.dumps({k: v for k, v in res.items() if k != "files"}, indent=1, default=str))

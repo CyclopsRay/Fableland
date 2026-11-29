@@ -62,7 +62,8 @@ def write_demo(bd, walk_m: float, out_dir: Path, title: str, subtitle: str, conc
         for p in (q for q in bd.pieces if q["layer"] == l["name"]):
             name = _save(_at(p["img"], p["size_m"]), out_dir / f"p_{p['file']}")
             pieces.append(dict(src=name, x=p["at_m"][0], y=p["at_m"][1] + horizon, w=p["size_m"][0], h=p["size_m"][1]))
-        layers.append(dict(name=l["name"], parallax=l["px"], front=l["front"], pieces=pieces, kind="far"))
+        holds = ", ".join(p["name"] for p in bd.pieces if p["layer"] == l["name"])
+        layers.append(dict(name=l["name"], parallax=l["px"], front=l["front"], pieces=pieces, kind="far", holds=holds))
     kit = {k["tile"]: k for k in bd.kit}
     order = kit_order or [k["tile"] for k in bd.kit]
     back, front = [], []
@@ -70,12 +71,12 @@ def write_demo(bd, walk_m: float, out_dir: Path, title: str, subtitle: str, conc
         k = kit[tile]
         name = _save(_at(k["img"], k["size_m"]), out_dir / f"p_{k['file']}")
         copies = k["meta"].get("copiesAt", [k["frame_m"][0]])
-        entry = dict(name=k["name"], parallax=1.0, kind="kit",
+        entry = dict(name=k["meta"].get("layer", "Near"), holds=k["name"], parallax=1.0, kind="kit",
                      pieces=[dict(src=name, x=c, y=walk_m + k["frame_m"][1], w=k["size_m"][0], h=k["size_m"][1]) for c in copies])
         (front if k["meta"].get("front") else back).append(entry)
     if walk_cap is not None:
         name = _save(_at(walk_cap["image"], walk_cap["size_m"]), out_dir / "p_walk_cap")
-        back.append(dict(name="Walk (ground's light top)", parallax=1.0, kind="ground",
+        back.append(dict(name="Battlefield", holds="the walk's light top (the ground the fighters stand on)", parallax=1.0, kind="ground",
                          pieces=[dict(src=name, x=c, y=walk_m, w=walk_cap["size_m"][0], h=walk_cap["size_m"][1])
                                  for c in walk_cap["copies"]]))
     fimg = _at(fighter["image"], fighter["size_m"])
@@ -87,7 +88,7 @@ def write_demo(bd, walk_m: float, out_dir: Path, title: str, subtitle: str, conc
     far_back = [l for l in layers if not l["front"]]
     far_front = [l for l in layers if l["front"]]
     scene = dict(view=[36.0, 20.25], walk=walk_m, horizon=horizon, canvas=bd.canvas_hex, camera=list(camera),
-                 stack=far_back + back + [dict(name="Fighter (Pomegraknight, 2 m)", parallax=1.0, kind="fighter",
+                 stack=far_back + back + [dict(name="Fighter", holds="Pomegraknight, 2 m tall, for scale", parallax=1.0, kind="fighter",
                                                 pieces=[dict(src=fname, x=18.0 - fighter["size_m"][0] / 2,
                                                              y=walk_m - fighter["centre_above_walk_m"] - fighter["size_m"][1] / 2,
                                                              w=fighter["size_m"][0], h=fighter["size_m"][1])])]
@@ -149,7 +150,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .layers li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 5px 0;
   border-bottom: 1px solid var(--line); font-size: 14px; }
 .layers li:last-child { border-bottom: 0; }
-.px { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+.px { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.ln { font-weight: 600; margin-right: 6px; }
+.holds { color: var(--muted); font-size: 13px; }
 .notes { max-width: 72ch; }
 .notes p { margin: 0 0 10px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
@@ -178,9 +181,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <p class="cap">One painting. The view above is built from pieces cut out of it and repainted where something hid them.</p>
     </section>
     <section class="card">
-      <h2>Layers, far to near</h2>
+      <h2>The standard layers, far to near</h2>
       <ul class="layers" id="layers"></ul>
-      <p class="cap">Parallax is how far a layer moves for each metre the camera moves: 1 moves with the ground, under 1 is farther, over 1 is nearer.</p>
+      <p class="cap">Every scene uses the same layer names: Sky, Far, Middle behind the fight; Near, Battlefield, Front at the fight; Foreground before it. Parallax is how far a layer moves for each metre the camera moves: 1 moves with the ground, under 1 is farther, over 1 is nearer.</p>
     </section>
   </div>
   <section class="card notes">__NOTES__</section>
@@ -211,8 +214,8 @@ function draw() {
   const W = cv.width, H = cv.height, k = W / S.view[0];
   ctx.fillStyle = S.canvas; ctx.fillRect(0, 0, W, H);
   ctx.imageSmoothingQuality = 'high';
-  for (const l of S.stack) {
-    if (hidden.has(l.name)) continue;
+  for (const [li, l] of S.stack.entries()) {
+    if (hidden.has(li)) continue;
     for (const p of l.pieces) {
       const im = images.get(p.src); if (!im || !im.complete || !im.naturalWidth) continue;
       if (l.kind === 'fighter') {
@@ -281,10 +284,11 @@ const list = document.getElementById('layers');
 S.stack.forEach((l, i) => {
   const li = document.createElement('li');
   const id = 'layer' + i;
-  li.innerHTML = '<input type="checkbox" checked id="' + id + '"><label for="' + id + '"></label><span class="px"></span>';
-  li.querySelector('label').textContent = l.name;
+  li.innerHTML = '<input type="checkbox" checked id="' + id + '"><label for="' + id + '"><span class="ln"></span><span class="holds"></span></label><span class="px"></span>';
+  li.querySelector('.ln').textContent = l.name;
+  li.querySelector('.holds').textContent = l.holds || '';
   li.querySelector('.px').textContent = l.kind === 'fighter' ? 'stands on the walk' : 'parallax ' + l.parallax;
-  li.querySelector('input').addEventListener('change', ev => { ev.target.checked ? hidden.delete(l.name) : hidden.add(l.name); draw(); });
+  li.querySelector('input').addEventListener('change', ev => { ev.target.checked ? hidden.delete(i) : hidden.add(i); draw(); });
   list.appendChild(li);
 });
 new ResizeObserver(size).observe(stage);

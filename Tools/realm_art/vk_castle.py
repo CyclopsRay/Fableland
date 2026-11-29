@@ -66,6 +66,11 @@ PX = B.PX_PER_M                          # 64 px per metre in the game
 FRAME_X0 = 2.0                           # the castle map puts the frame's left edge here (its west wall is 0-2 m)
 CAP_M = 0.32                             # the walk's light near band: the ground's cap; the arcade starts under it
 
+# The standard layers behind and before the fight, far to near: (name, parallax X, in front of
+# the fighters). Near (the structure behind the fight), Battlefield (what is stood on) and Front
+# (the walk's face) move with the ground and are the kit. A scene uses the layers it needs.
+STANDARD_FAR = (("Sky", 0.02, False), ("Far", 0.06, False), ("Middle", 0.2, False), ("Foreground", 1.2, True))
+
 
 def screen_y(py: float) -> float:
     """Frame row -> metres from the start screen's top."""
@@ -181,6 +186,27 @@ def place_free(crop: np.ndarray, fx0: float, fy0: float, fw: float, fh: float, m
 def alpha_box(alpha: np.ndarray, thr: float = 0.3):
     ys, xs = np.nonzero(alpha > thr)
     return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+
+
+def separate(alpha: np.ndarray, min_px: int = 600, step: int = 4):
+    """The separate things of a layer sheet as (mask, box), left to right: painted regions that
+    do not touch (closer than ~2 * step px counts as touching). Unlike `aikit.objects` it never
+    merges two things because their boxes overlap — a wide cloud's box covers everything under it."""
+    h, w = alpha.shape
+    hh, ww = h // step, w // step
+    small = (alpha[:hh * step, :ww * step] > 0.3).reshape(hh, step, ww, step).any(axis=(1, 3))
+    labels, count = A._label(A.K._dilate(small))
+    out = []
+    for i in range(1, count + 1):
+        m = labels == i
+        if (m & small).sum() * step * step < min_px:
+            continue
+        full = np.zeros((h, w), bool)
+        full[:hh * step, :ww * step] = np.repeat(np.repeat(m, step, axis=0), step, axis=1)
+        mask = full & (alpha > 0.02)
+        ys, xs = np.nonzero(mask)
+        out.append((mask, (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)))
+    return sorted(out, key=lambda t: t[1][0])
 
 
 def components(alpha: np.ndarray, min_px: int = 400):
@@ -329,17 +355,10 @@ def build(src: Path):
         return canvas, (xm, ym), size
 
     # ---- layers, far to near (parallax X); the vertical parallax is the set's one PY
-    bd.layer("Sky", 0.02)
-    bd.layer("Sun", 0.03)
-    bd.layer("Clouds", 0.04)
-    bd.layer("Far Range", 0.06)
-    bd.layer("Sea", 0.07)
-    bd.layer("Lighthouse", 0.10)
-    bd.layer("Boats", 0.12)
-    bd.layer("Headland", 0.14)
-    bd.layer("Sea Stack", 0.20)
-    bd.layer("Rocks", 0.45)
-    bd.layer("Near Leaves", 1.2, front=True)
+    # The standard layers (RealmRepaintPipeline.md §10): Canvas (the map's colour), Sky, Far,
+    # Middle behind the fight; Near, Battlefield, Front at the fight (the kit, below); Foreground.
+    for name, px, front in STANDARD_FAR:
+        bd.layer(name, px, front=front)
 
     # -- the sky, with the sun lifted out of it
     others = np.zeros((FH, FW), bool)
@@ -364,7 +383,7 @@ def build(src: Path):
               "The evening sky alone: vanilla pink at the top through rose and peach to the apricot glow of the "
               "horizon, the sun's warm glow in it. No sun disc (a piece of its own), no cloud, no land.",
               "VKC-VK-CASTLE-SKY", edge=True)
-    far_piece("deco.vkc_sun", "Castle Sun", "Sun", sun, alpha_box(sun[..., 3], 0.05),
+    far_piece("deco.vkc_sun", "Castle Sun", "Sky", sun, alpha_box(sun[..., 3], 0.05),
               "The low sun: one cream disc. It sits on the horizon; the sea layer covers its lower half.",
               "VKC-VK-CASTLE-SKY", pad_m=0.25)
 
@@ -377,7 +396,7 @@ def build(src: Path):
     fade[:40] = np.linspace(0.0, 1.0, 40)
     fade[-40:] = np.linspace(1.0, 0.0, 40)
     cl[..., 3] *= fade[None, :]
-    far_piece("deco.vkc_clouds", "Castle Clouds", "Clouds", cl, alpha_box(cl[..., 3]),
+    far_piece("deco.vkc_clouds", "Castle Clouds", "Far", cl, alpha_box(cl[..., 3]),
               "The evening clouds: a tall cream cumulus over the town and long high streaks to the right, "
               "apricot-pink undersides. Finished with dry-brushed edges where the frame cut them.",
               "VKC-VK-CASTLE-CLOUDS", pad_m=0.25)
@@ -407,23 +426,23 @@ def build(src: Path):
                    "boats": [v for k, v in named.items() if k.startswith("boat")],
                    "islet": named.get("islet"), "stack": named.get("stack")}
     for i, (part, box) in enumerate(named_boxes["range"]):
-        far_piece(f"deco.vkc_range_{'ab'[i]}", f"Far Range {'AB'[i]}", "Far Range", part, box,
+        far_piece(f"deco.vkc_range_{'ab'[i]}", f"Far Range {'AB'[i]}", "Far", part, box,
                   "A far mountain range in mauve-pink haze, its base one level waterline.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
     part, box = named_boxes["islet"]
-    far_piece("deco.vkc_lighthouse", "Lighthouse Islet", "Lighthouse", part, box,
+    far_piece("deco.vkc_lighthouse", "Lighthouse Islet", "Far", part, box,
               "The islet with the red-and-white striped lighthouse, its house and palms; base one level waterline.",
               "VKC-VK-CASTLE-FAR", pad_m=0.25)
     for i, (part, box) in enumerate(named_boxes["boats"]):
-        far_piece(f"deco.vkc_boat_{'ab'[i]}", f"Sailing Boat {'AB'[i]}", "Boats", part, box,
+        far_piece(f"deco.vkc_boat_{'ab'[i]}", f"Sailing Boat {'AB'[i]}", "Far", part, box,
                   "A small sailing boat far out, cream sails, seen from the side.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
     if named_boxes["stack"]:
         part, box = named_boxes["stack"]
-        far_piece("deco.vkc_sea_stack", "Sea Stack", "Sea Stack", part, box,
+        far_piece("deco.vkc_sea_stack", "Sea Stack", "Middle", part, box,
                   "A dark rounded sea stack left of the islet, a little foam at its foot.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
 
     # -- the headland and its town
     hd = grade(headland, concept, background & (headland[..., 3] > 0.9))
-    far_piece("deco.vkc_headland", "Headland Town", "Headland", hd, alpha_box(hd[..., 3]),
+    far_piece("deco.vkc_headland", "Headland Town", "Middle", hd, alpha_box(hd[..., 3]),
               "The cliff at the upper left: the hilltop town (cream houses, coral roofs, two towers with flags), "
               "palms and pomegranate trees, the rocky face with its thin waterfall, surf at its foot.",
               "VKC-VK-CASTLE-HEADLAND", pad_m=0.25)
@@ -436,7 +455,7 @@ def build(src: Path):
     hy = int(round(horizon_y)) + 2                           # under the row where the sheet blended sea into magenta
     sg[:hy, :, 3] = 0.0
     sg[hy:, :, 3] = 1.0
-    far_piece("deco.vkc_sea", "Castle Sea", "Sea", sg, (-2.0 * FPX, hy, FW + 2.0 * FPX, frame_y(WALK_M + DROP + 1.0)),
+    far_piece("deco.vkc_sea", "Castle Sea", "Sky", sg, (-2.0 * FPX, hy, FW + 2.0 * FPX, frame_y(WALK_M + DROP + 1.0)),
               "The evening sea from the horizon down: hazy lilac water at the horizon deepening to turquoise and teal, "
               "long strokes of swell, the sun's pink-gold reflection under the sun. Its top is the horizon, one straight line.",
               "VKC-VK-CASTLE-SEA", edge=True)
@@ -457,7 +476,7 @@ def build(src: Path):
     hm = even_up((strip.shape[0] + top_px) / PX)
     canvas = C.new(int(hm * PX), int(wide_m * PX))
     canvas[top_px:top_px + strip.shape[0]] = strip[:int(hm * PX) - top_px]
-    bd.piece("deco.vkc_rocks", "Rocks and Surf", "Rocks", canvas, (wide_m, hm), (-2.0, ym - horizon_m),
+    bd.piece("deco.vkc_rocks", "Rocks and Surf", "Middle", canvas, (wide_m, hm), (-2.0, ym - horizon_m),
              "A row of low dark rounded rocks with white surf at their feet, the water close round them: what the "
              "arches look out on. Periodic (34 m).", "VKC-VK-CASTLE-ROCKS")
 
@@ -485,7 +504,7 @@ def build(src: Path):
         img, margin = place_free(leaves[y0:y1, x0:x1], cx_m * FPX - fw / 2, base_y - fh, fw, fh)
         fb = (cx_m * FPX - fw / 2, base_y - fh, cx_m * FPX + fw / 2, base_y)
         canvas, (xm, ym), size = inplace(img, fb, origin=margin)
-        bd.piece(f"deco.vkc_leaves_{side}", f"Near Leaves {side.upper()}", "Near Leaves", canvas, size,
+        bd.piece(f"deco.vkc_leaves_{side}", f"Near Leaves {side.upper()}", "Foreground", canvas, size,
                  (xm, ym - horizon_m),
                  "A clump of big dark navy and teal leaves with red pomegranates, nearer than the fight; its base "
                  "a straight cut below the screen's bottom edge.", "VKC-VK-CASTLE-NEAR-C")
@@ -509,6 +528,7 @@ def build(src: Path):
         hm = even_up((y1 + dy - WALK_Y) / FPX - top_m)
         canvas = sample(moved, xm * FPX, WALK_Y + top_m * FPX, (xm + wm) * FPX, WALK_Y + (top_m + hm) * FPX,
                         int(wm * PX), int(hm * PX))
+        meta.setdefault("layer", "Near")
         bd.kit_piece(tile, name, canvas, (wm, hm), (xm, top_m), subject, sheet, **meta)
         kit_meta[tile] = dict(frame=(xm, top_m), size=(wm, hm))
         return canvas
@@ -525,7 +545,7 @@ def build(src: Path):
                  "The crenellated parapet of the sea wall with the pale floor's far band at its foot: nine merlon "
                  "bays, seamless, its bottom edge the walking line.", "VKC-VK-CASTLE-WALK",
                  module=True, periodMeters=par_w, stretch=round(par_w / ((g1 - g0) / FPX), 4),
-                 copiesAt=[c - FRAME_X0 for c in copies])
+                 copiesAt=[c - FRAME_X0 for c in copies], layer="Near")
     notes["parapet"] = dict(cut_px=(g0, g1), metres=par_w, roll=round(par_roll, 3))
 
     # -- the arcade module: three arches, pier to pier, from under the floor's near band down
@@ -542,7 +562,7 @@ def build(src: Path):
                  "square piers, the openings clear. Three arches, seamless; laid in FRONT of the ground from just "
                  "under its light cap down.", "VKC-VK-CASTLE-WALK",
                  module=True, periodMeters=arc_w, stretch=round(arc_w / ((p1 - p0) / FPX), 4),
-                 copiesAt=[c - FRAME_X0 for c in copies], front=True)
+                 copiesAt=[c - FRAME_X0 for c in copies], front=True, layer="Front")
     notes["arcade"] = dict(cut_px=(p0, p1), metres=arc_w, roll=round(arc_roll, 3))
 
     # -- the gatehouse, its top moved onto the 6 m ledge
@@ -689,7 +709,7 @@ def _kit_tall(bd, kit_meta, tile, name, tall, rows_up, box, shift_px, subject, s
     hm = even_up((y1 + dy - WALK_Y) / FPX - top_m)
     fy0 = WALK_Y + top_m * FPX - dy + rows_up
     canvas = sample(tall, xm * FPX, fy0, (xm + wm) * FPX, fy0 + hm * FPX, int(wm * PX), int(hm * PX))
-    bd.kit_piece(tile, name, canvas, (wm, hm), (xm, top_m), subject, sheet)
+    bd.kit_piece(tile, name, canvas, (wm, hm), (xm, top_m), subject, sheet, layer="Near")
     kit_meta[tile] = dict(frame=(xm, top_m), size=(wm, hm))
     return canvas
 

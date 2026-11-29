@@ -1,0 +1,88 @@
+{
+ "about": "The Vanilla Kingdom's harbour town — the approved concept VKC-VK-TOWN-A — generated ONE RUN PER STANDARD LAYER (the owner's method, 2026-11-29; RealmRepaintPipeline.md §10): every sheet keeps the concept's frame, holds every thing of its layer that does not overlap another, and is cut into pieces by code. Filed by `Tools/style_exploration/fetch_tripo_images.py --realm VK --recipe <this file>`.",
+ "model": "GPT Image 2.5 (Tripo Studio web), 1 image per prompt, 20 credits",
+ "blocks": {
+  "like": "Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines.",
+  "inplace": "Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything.",
+  "complete": "Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it.",
+  "key": "Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them.",
+  "like_free": "Paint it exactly like the attached picture: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines.",
+  "tail": "No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "green_key": "Background: one perfectly flat, bright chroma-key green (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no frame. Opaque paint right up to each piece's own edge, wide green margins around each piece, and no piece touching another or the edge of the image.",
+  "waterline": "The base of each thing on the water is one straight level waterline, with no water painted under it."
+ },
+ "sheets": {
+  "VKC-VK-TOWN-SKY": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "layer": "Sky",
+   "kept": null,
+   "what": "Sky layer, in place — the sky, the sun and the open sea alone: one plate, nothing cut out.",
+   "prompt": "Edit the attached picture into the sky layer of a 2D game scene: the same view with everything taken away except the sky, the sun and the open sea. {like} {inplace} Keep, exactly where they are: the vanilla-pink evening sky, the low sun on the horizon and its glow, and the calm sea with the sun's shimmering pink-gold reflection. Take away everything else — the clouds, the mountains, the lighthouse headland, the hillside town, the boats, the pier, the houses, the market stalls, the crane, the quay with its posts and steps, the leaves, the rocks, the palm and the two little fighters — and paint the sky and the open sea in where they were: the sky down to the horizon, and below it open sea all the way to the bottom edge, the horizon one straight level line at exactly the same height as now. {tail}"
+  },
+  "VKC-VK-TOWN-FAR": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "layer": "Far",
+   "kept": null,
+   "what": "Far layer, in place — clouds, mountains, the lighthouse headland, far boats, on magenta.",
+   "prompt": "Edit the attached picture: keep only the far layer of this scene, each thing exactly where it is — the clouds, the hazy mauve mountains on the horizon, the far headland on the right with the red-and-white striped lighthouse, its houses and palms, and the small sailing boats far out on the water. {like} {inplace} {complete} {waterline} {key} {tail}"
+  },
+  "VKC-VK-TOWN-MIDDLE": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "layer": "Middle",
+   "kept": null,
+   "what": "Middle layer, in place — the hillside town, the moored sailing boats, the wooden pier, on magenta.",
+   "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the green hillside on the left with its small houses, palms and cypress trees, down to its rocky foot at the water; the two moored sailing boats and the small boat beside them; and the wooden pier behind the market. {like} {inplace} {complete} {waterline} {key} {tail}"
+  },
+  "VKC-VK-TOWN-NEAR": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "layer": "Near",
+   "kept": null,
+   "what": "Near layer, first run, in place — the buildings behind the fight and the floating rock ledge, on magenta.",
+   "prompt": "Edit the attached picture: keep only the buildings of this scene, each exactly where it is — the white houses with coral tiled roofs on the left, with their wooden balcony and climbing plants; the timber pergola beam above the market; the thatched hut on wooden stilts; the white house on the right with its stone stair and arched door; and the floating rock ledge with grass on top at the right. {like} {inplace} {complete} Where the market stalls, the crane, the palm and the leaves hid them, paint the walls in; each building's foot is one straight level line. {key} {tail}"
+  },
+  "VKC-VK-TOWN-PROPS": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "layer": "Near",
+   "kept": null,
+   "what": "Near layer, second run, in place — what stands on the quay in front of the buildings: stalls, crane, crates, bollards, on magenta.",
+   "prompt": "Edit the attached picture: keep only the market and harbour things standing on the quay, each exactly where it is — the market stalls with their coral-and-cream striped awnings and their fruit, the wooden crane with its hook, the crates, the net and the barrels beside it, and the short wooden mooring bollards along the quay. {like} {inplace} {complete} Each stands on one straight level base. {key} {tail}"
+  },
+  "VKC-VK-TOWN-QUAY": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "layer": "Battlefield+Front",
+   "kept": null,
+   "what": "Battlefield and Front, one run, in place — the quay whole: its paved top (split off by code at the walking line) and its stone face, steps and posts, on magenta.",
+   "prompt": "Edit the attached picture: keep only the stone quay and paint it whole from the left edge of the picture to the right edge — its pale paved top, its stone face of big blocks down to the water, the stone steps going down on the left, the tall mooring posts with their hanging chains and rings, and the wooden jetty posts on the right. {like} {inplace} Where the two little fighters, the bollards, the crates, the leaves, the rocks and the moored boat hid it, paint it in, continuing it evenly. The paved top is one straight level line and the lightest part of the quay. The water at its foot is taken away. {key} {tail}"
+  },
+  "VKC-VK-TOWN-FORE": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "layer": "Foreground",
+   "kept": false,
+   "what": "Foreground, free — the corner leaves, the leaning palm, the dark rocks, the moored boat, each whole, on chroma green. NOT USED: black ground with a halo — the green key came at the end of the prompt; the castle's leaves (green key first) had worked.",
+   "prompt": "Sprite sheet for a 2D game, four separate foreground pieces copied from the attached picture and painted like it. {like_free} Top left: the clump of big dark navy and teal leaves with red-pink flowers from the bottom-left corner. Top right: the leaning palm from the top-left corner, whole, its trunk and its fan of dark fronds. Bottom left: the dark rounded rocks from the bottom of the picture. Bottom right: the small moored wooden boat from the bottom-right corner, whole, with its mast. Each piece is complete. {green_key} {tail}"
+  },
+  "VKC-VK-TOWN-FORE-B": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "layer": "Foreground",
+   "kept": null,
+   "what": "Foreground, free, second roll — the same four pieces with the green key FIRST in the prompt.",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Four separate foreground pieces copied from the attached picture and painted like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Top left: the clump of big dark navy and teal leaves with red-pink flowers from the bottom-left corner. Top right: the leaning palm from the top-left corner, whole, its trunk and its fan of dark fronds. Bottom left: the dark rounded rocks from the bottom of the picture. Bottom right: the small moored wooden boat from the bottom-right corner, whole, with its mast. Each piece is complete, none cut off by the edge of the image, with wide green margins around each; the pieces do not touch. {tail}"
+  }
+ }
+}
