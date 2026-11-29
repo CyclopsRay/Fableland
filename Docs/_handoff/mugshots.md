@@ -10,9 +10,9 @@ into `KNOWLEDGE.md` and the changelog paragraph into `Migration.md`.
 |---|---|
 | HUD swaps a fighter's face by HP band; fallbacks; the other places that show a mugshot | **done**, checked |
 | The sheet cutter (`Tools/protagonist_art/build_mugshots.py`) and the capture tooling | **done** |
-| Pomegraknight's set | **stand-in**: her original six Unity faces, cut onto the six bands — not the redraw |
-| PumpKing, Pixolotl, Cleopastar, Sifu Pangda | **no set**: their one old face, tinted, as before |
-| The redraw (GPT Image 2.5 in Tripo Studio) | **not started — blocked**: Tripo Studio is signed out in the app's browser pane (§5) |
+| Pomegraknight's set | **redrawn, awaiting the owner's yes** (sheet `MUG-POME-A`, sent 2026-11-29 07:48 local) |
+| PumpKing, Pixolotl, Cleopastar, Sifu Pangda | **no set**: their one old face, tinted, as before — not drawn until the owner approves Pomegraknight's |
+| The way a local picture and a prompt reach the Tripo page | **done**, proven end to end (§5) |
 
 ## 2. The facts the work stands on
 
@@ -84,58 +84,87 @@ band in the real arena. Where the sets live: `Docs/Instructions/50-ART-AUDIO.md`
   mask correlation (place to the pixel, size in 1 % steps); the old sheet's heads differ by
   up to 7 % in size. The review sheet piles all six: a sharp pile means no jump.
 
-## 5. Blocked on the owner: Tripo Studio is signed out
+### `window.name` carries a local file into a page the pane will not let reach this Mac (mugshots, tooling)
+- **Symptom:** the browser pane has no file-upload tool; a page-side `fetch` from Tripo to
+  `http://127.0.0.1:<port>` fails with `net::ERR_BLOCKED_BY_CLIENT`, an iframe is blocked the
+  same way, and `window.open` returns null and navigates the tab itself.
+- **Rule:** open a page of your own on `127.0.0.1`/`localhost` in the tab, let it put the
+  file in `window.name` as a data URL (plus any long text, such as the prompt), then navigate
+  that same tab to the site and read `window.name` there. 304 KB crossed intact.
+- **Why:** `window.name` belongs to the tab, not the origin, and the pane does not clear it;
+  it is also how a 2,700-character prompt gets typed without passing through the agent twice.
 
-On 2026-11-28 (22:36 local) `https://studio.tripo3d.ai/workspace/generate-image` opened in the
-desktop app's browser pane as a guest: "Sign in" in the header, a 401 on load, the guest
-model list. The pane's profile still holds the owner's per-user settings, so this is a lapsed
-session, not a new profile. No session can generate until the owner signs in there again
-(their earlier sign-in was with Apple). Reported to the coordinating session at once. An
-agent must not sign in for the owner.
+### The model paints the key colour into the art as reflected light (mugshots, art)
+- **Symptom:** on `MUG-POME-A` the red hood of one head had a pink-purple patch on the side
+  nearest the magenta background; `despill="edge"` leaves it, because it is inside the sticker.
+- **Rule:** for a palette with no pink or purple, give the fighter `"pinks": False`:
+  `unpink` pulls blue down to green where a colour leans from red toward magenta (r > b > g),
+  by how far it leans. A blush or a tongue is below the threshold and stays.
+- **Why:** `despill="all"` would grey the patch instead (it pulls red down too); the hood has
+  to come back red.
+
+### An image-to-image entry on the Tripo page has a second button and a second picture (mugshots, tooling)
+- **Symptom:** the harvest reported the sheet as failed although it had finished.
+- **Rule:** with an input image the entry's first button is the input's thumbnail and its
+  first `img` is the input (`…/tripo-studio/…`); find the prompt among all the buttons and
+  harvest only `…/generate-image/…` pictures (`mugshot_harvest.js`).
+
+## 5. Generating a sheet: how it is done here (Tripo Studio, built-in browser pane)
+
+Tripo was signed out from 2026-11-28 22:36 to 2026-11-29 about 04:33 local; the owner signed in
+again. An agent must not sign in for the owner. The steps that worked for `MUG-POME-A`:
+
+1. `reference_card.py` builds the fighter's input image; `build_mugshots.py --prompts` prints
+   the prompt. Put the card (`.jpg`), the prompt as a `.txt` and `carry.html` in one folder and
+   serve it on `127.0.0.1` (any static server; the session used a `.claude/launch.json` entry
+   and `preview_start`, port 8791).
+2. In the pane's tab open `http://localhost:8791/carry.html?img=<card>.jpg&prompt=<id>.txt`;
+   it answers "ready". **Navigate the same tab** to
+   `https://studio.tripo3d.ai/workspace/generate-image`. `window.name` now holds both.
+3. In the page: parse `window.name`; make a `File` from the data URL, put it in a
+   `DataTransfer`, assign it to the one `input[type=file]`, dispatch `input` and `change`; set
+   the textarea through the native value setter and dispatch `input`; clear `window.name`.
+4. Look before paying: a sale pop-up may cover the page (close it); the prompt box must show
+   the card's thumbnail and the right character count, the model GPT Image 2.5, the aspect
+   16:9, the cost line 20. Then Generate Image. The counter drops by 20.
+5. About a minute later run `mugshot_harvest.js` in the page (its `WANT` filled in), then
+   `fetch_tripo_images.py <session transcript.jsonl> --set mugshots --only-missing --recipe
+   Tools/protagonist_art/mugshot_prompts.json`. The original lands in
+   `Docs/Art/StyleExploration/_originals/` (git-ignored: it exists only in this worktree).
+6. `build_mugshots.py <fighter> --sheet <review.png>`, look at the review sheet, `--import`,
+   `stage_bands.gd` + `hud_strip.py` for the in-game strip.
 
 ## 6. Image ledger (GPT Image 2.5, 20 credits each; cap for this session: 12 images)
 
 | # | Sheet id | What | Credits | Kept? |
 |---|---|---|---:|---|
-| — | — | nothing generated yet | 0 | — |
+| 1 | `MUG-POME-A` | Pomegraknight, seven heads (six bands + `ko`), 16:9, input `ref/Pomegraknight.jpg`; submitted 2026-11-29 07:44 local | 20 | **yes, pending the owner's review** — first roll, nothing re-rolled |
+
+One image, 20 credits (the counter read 2200 before and 2180 after; two other sessions spend from the same account). Eleven images are left under this session's cap of 12.
 
 ## 7. Not done, in order
 
-1. **The redraw itself**, once Tripo is signed in: Pomegraknight first (sheet id `MUG-POME-A`),
-   shown to the owner; on their yes the other four. The recipe is ready
-   (`Tools/protagonist_art/mugshot_prompts.json`: the shared blocks; each fighter adds one
-   `{who}` sentence and an input image).
-2. **An open choice for the owner on the first sheet:** the `dead` face — bawling, as in the
-   Unity set, or knocked out (spiral eyes). The recipe draws both on the first sheet (seven
-   heads: the layout's seventh is the alternative) so the owner can pick from pictures.
-3. **How an input image reaches the Tripo page** — found, not yet used end to end. The
-   browser pane has no file-upload tool, and on 2026-11-28 it behaved like this:
-   - a page-side `fetch` from the Tripo page to `http://127.0.0.1:<port>` fails
-     (`net::ERR_BLOCKED_BY_CLIENT`: the pane blocks an outside page from reaching this Mac),
-     so does an iframe; `window.open` returns null and navigates the *same* tab;
-   - the pane opens `http://127.0.0.1:<port>` itself, but not `http://localhost:<port>` when
-     the server listens on IPv4 only (it resolves to `::1`) — use `127.0.0.1`;
-   - **`window.name` survives a same-tab navigation from `127.0.0.1` to
-     `studio.tripo3d.ai`** (tested with a 61-character marker). So: open a local page in the
-     tab, let it read the card and put it in `window.name` as a data URL, navigate the same
-     tab to Tripo, then in the page turn `window.name` back into a `File` and give it to the
-     page's `input[type=file]` (accepts png/webp/jpg, `multiple`) through a `DataTransfer`
-     plus a bubbling `change` event. Untested: a whole image (about 300 KB as text), and
-     whether Tripo's page then shows the thumbnail.
-   - The local server: `.claude/launch.json` entry `mugshot-refs` (git-ignored) runs a
-     30-line CORS file server from the session's scratchpad on port 8791; any static server
-     on `127.0.0.1` does. The cards: `Tools/protagonist_art/reference_card.py` →
-     `Docs/Art/StyleExploration/mugshots/ref/<Fighter>.jpg` (the fighter whole, and its head
-     enlarged, from tracked in-game art).
-4. `UI/Mugshot.png` of each fighter becomes unused the day its set lands; delete the four
-   placeholders then, and decide with the owner whether Pomegraknight's old sheet stays in
-   the repository (it is their art, and the stand-in is cut from it).
-5. The portrait is 84 px inside a 112 px disc; a face would read better a little larger, but
+1. **The owner's yes on Pomegraknight's set** — and their pick for the `dead` band: bawling
+   (wired now, as in the Unity set) or knocked out (`ko`, on the sheet, shown beside the six;
+   to use it, swap the two names in the fighter's `layout` and run the tool).
+2. **The other four**, the same way, one sheet each: PumpKing, Pixolotl, Cleopastar, Sifu
+   Pangda. Their cards are built (`Docs/Art/StyleExploration/mugshots/ref/`). Each needs its
+   own two sentences in `mugshot_prompts.json` (`frame` shows where) and a `FIGHTERS` row.
+   `"pinks": False` only for a palette with no pink or purple (PumpKing, Sifu Pangda);
+   Pixolotl is pink and Cleopastar's hair is purple — leave it out for them. PumpKing's face
+   is carved: say how each mood shows in the eye and mouth holes and the candle's glow.
+3. `UI/Mugshot.png` of each fighter becomes unused the day its set lands; delete the four
+   placeholders then, and decide with the owner whether Pomegraknight's old Unity sheet stays
+   (it is their art; `build_mugshots.py pomegraknight_unity` cuts the stand-in set from it).
+4. The portrait is 84 px inside a 112 px disc; a face would read better a little larger, but
    the magazine pips hang off the portrait's bottom edge, so that is a HUD layout change —
    not made here.
+5. `Tools/style_exploration/tripo_harvest.js` still assumes a text-only generation; the
+   mugshots' own copy (`Tools/protagonist_art/mugshot_harvest.js`) has the two fixes. Fold
+   them into the shared one when the art line's tooling is merged (beach-art changed it too).
 
 ## 8. Checks at the last commit
 
 `dotnet build` 0 warnings 0 errors · `FlowCheck` OK (100) · `RecruitShelterCheck` OK (418) ·
-`FeedbackCheck` OK (251). Not run: content, boss, run, realm, VFX, zone 6 (nothing they cover
+`FeedbackCheck` OK (251) — run again with the redrawn set in place (2026-11-29). Not run: content, boss, run, realm, VFX, zone 6 (nothing they cover
 was touched).

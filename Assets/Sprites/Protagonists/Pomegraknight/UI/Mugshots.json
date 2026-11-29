@@ -10,89 +10,88 @@
   },
   "size": 256,
   "identity": "high",
-  "source": "unity:Assets/Sprites/Protagonists/Pomegraknight/UI/Mugshot.png",
+  "source": "MUG-POME-A",
   "layout": [
     [
+      "full",
       "high",
-      "mid"
+      "mid",
+      "low"
     ],
     [
-      "low",
-      "critical"
-    ],
-    [
+      "critical",
       "dead",
-      "full"
+      "ko"
     ]
   ],
-  "model": "none — drawn before this pipeline",
-  "prompt": "",
+  "model": "GPT Image 2.5, in Tripo Studio (web), one 16:9 image per prompt, with one input image",
+  "prompt": "Expression sheet for a video game's health portrait: the head of the character in the reference image, drawn seven times as seven separate die-cut stickers — four in the top row, three in the bottom row — each centred in its own space with wide empty margins, nothing touching or overlapping. It is the same head every time: the same size, the same three-quarter angle facing slightly to the right, the same outline, the same hat or headgear in the same place. Only the face changes. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. The character: Pomegraknight, a little knight girl. She wears a glossy red hood shaped like a pomegranate, with the fruit's jagged crown on top and a small golden snail badge on its front; a steel knight's visor with vertical slits is pushed up over her forehead, with a round rivet hinge at its side. She has chin-length brown hair and very large brown eyes; green leaves show at the sides of her red collar. Each sticker shows the head and the very top of the shoulders only — no arms, no hands, no weapon, no body. Around each whole sticker runs one even, thick white border, like a die-cut sticker. Tears, sweat drops and sparkles stay small and close against the head, touching or overlapping it, never floating far away. Top row, left to right: (1) overjoyed — eyes closed in happy arcs, rosy cheeks, a wide open-mouthed smile, two tiny sparkles; (2) confident — eyes open and shining, a bright cheerful smile; (3) wary — a serious look, brows lowered, mouth a small firm frown, one small sweat drop; (4) hurting — eyes squeezed shut, a teardrop at the corner of each eye, mouth open in a pained cry, a small scuff mark on the cheek. Bottom row, left to right: (5) panicking — eyes wide and white with tiny pupils, tears streaming down both cheeks, mouth wide open in alarm; (6) defeated and bawling — eyes shut tight, two thick waterfalls of tears, mouth stretched wide in a loud wail; (7) knocked out — both eyes are dizzy spirals, mouth slack and open with the tongue out, three small stars circling above the head. Art style: exactly the style of the reference image — a cute chibi game character with a very large head, a bold dark outline around every shape, soft cel shading with gentle painted texture, saturated colours, crisp white highlights, big expressive eyes, lit from the upper left. Palette: pomegranate red and crimson, brushed steel grey, warm brown hair, cream skin, leaf green, a touch of gold; dark brown outlines; white sticker borders. No text, no lettering, no numbers, no labels, no watermark, no border around the image.",
   "pipeline": "Tools/protagonist_art/build_mugshots.py (key, pieces, align on the reference head, one frame)",
   "measured": {
     "full": {
-      "scale": 1.07,
-      "overlap": 0.919,
-      "sheet_px_per_px": 1.906,
+      "scale": 1.0,
+      "overlap": 0.993,
+      "sheet_px_per_px": 1.798,
       "paint": [
-        6,
-        18,
-        249,
-        241
+        9,
+        5,
+        246,
+        251
       ]
     },
     "high": {
       "scale": 1.0,
       "overlap": 1.0,
-      "sheet_px_per_px": 2.04,
+      "sheet_px_per_px": 1.798,
       "paint": [
-        8,
-        14,
-        240,
-        241
+        9,
+        5,
+        247,
+        251
       ]
     },
     "mid": {
       "scale": 1.0,
-      "overlap": 0.955,
-      "sheet_px_per_px": 2.04,
+      "overlap": 0.997,
+      "sheet_px_per_px": 1.798,
       "paint": [
-        12,
-        15,
-        245,
-        240
+        9,
+        5,
+        247,
+        251
       ]
     },
     "low": {
-      "scale": 1.01,
-      "overlap": 0.964,
-      "sheet_px_per_px": 2.019,
+      "scale": 1.0,
+      "overlap": 0.994,
+      "sheet_px_per_px": 1.798,
       "paint": [
-        6,
-        15,
-        244,
-        241
+        8,
+        5,
+        247,
+        251
       ]
     },
     "critical": {
-      "scale": 1.02,
-      "overlap": 0.941,
-      "sheet_px_per_px": 2.0,
+      "scale": 1.0,
+      "overlap": 0.972,
+      "sheet_px_per_px": 1.798,
       "paint": [
-        11,
-        16,
-        249,
-        241
+        6,
+        5,
+        250,
+        251
       ]
     },
     "dead": {
-      "scale": 1.06,
-      "overlap": 0.94,
-      "sheet_px_per_px": 1.924,
+      "scale": 1.0,
+      "overlap": 0.973,
+      "sheet_px_per_px": 1.798,
       "paint": [
-        10,
-        18,
-        244,
-        241
+        7,
+        5,
+        250,
+        251
       ]
     }
   }

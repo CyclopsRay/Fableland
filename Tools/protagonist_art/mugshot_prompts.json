@@ -1,5 +1,5 @@
 {
-  "about": "The generation recipe for the fighters' mugshot sets: one sheet per fighter, every HP band's face on it, so the six are the same head in the same hand. One prompt per sheet, built from the shared blocks so the next fighter reuses them word for word; only {who} changes. `python3 Tools/protagonist_art/build_mugshots.py --prompts` prints each one filled in. Each sheet is generated with an input image (its `input`: the fighter's own in-game art, already in the repository), so the model redraws our fighter instead of inventing one. What a sheet is cut into is the FIGHTERS table in build_mugshots.py. Pipeline: Docs/Art/RealmRepaintPipeline.md; where the sets live: Docs/Instructions/50-ART-AUDIO.md.",
+  "about": "The generation recipe for the fighters' mugshot sets: one sheet per fighter, every HP band's face on it, so the faces are the same head in the same hand. One prompt per sheet, built from the shared blocks so the next fighter reuses them word for word; only the character's own sentences and the palette change (`frame` shows where). `python3 Tools/protagonist_art/build_mugshots.py --prompts` prints each one filled in. Each sheet is generated with an input image, its `input`: a reference card of the fighter's own in-game art (`reference_card.py`), so the model redraws our fighter instead of inventing one. A sheet draws seven heads: the six bands and `ko`, an alternative for the dead band. What a sheet is cut into is the FIGHTERS table in build_mugshots.py. How the card and the prompt reach the Tripo page (`carry.html`), the harvest (`mugshot_harvest.js`) and the ledger: Docs/_handoff/mugshots.md until it is landed; pipeline: Docs/Art/RealmRepaintPipeline.md; where the sets live: Docs/Instructions/50-ART-AUDIO.md.",
   "model": "GPT Image 2.5, in Tripo Studio (web), one 16:9 image per prompt, with one input image",
   "blocks": {
     "sheet": "Expression sheet for a video game's health portrait: the head of the character in the reference image, drawn seven times as seven separate die-cut stickers — four in the top row, three in the bottom row — each centred in its own space with wide empty margins, nothing touching or overlapping. It is the same head every time: the same size, the same three-quarter angle facing slightly to the right, the same outline, the same hat or headgear in the same place. Only the face changes.",
@@ -9,5 +9,12 @@
     "house": "Art style: exactly the style of the reference image — a cute chibi game character with a very large head, a bold dark outline around every shape, soft cel shading with gentle painted texture, saturated colours, crisp white highlights, big expressive eyes, lit from the upper left.",
     "tail": "No text, no lettering, no numbers, no labels, no watermark, no border around the image."
   },
-  "sheets": {}
+  "sheets": {
+    "MUG-POME-A": {
+      "aspect": "16:9",
+      "input": "Docs/Art/StyleExploration/mugshots/ref/Pomegraknight.jpg",
+      "prompt": "{sheet} {key} The character: Pomegraknight, a little knight girl. She wears a glossy red hood shaped like a pomegranate, with the fruit's jagged crown on top and a small golden snail badge on its front; a steel knight's visor with vertical slits is pushed up over her forehead, with a round rivet hinge at its side. She has chin-length brown hair and very large brown eyes; green leaves show at the sides of her red collar. {crop} {faces} {house} Palette: pomegranate red and crimson, brushed steel grey, warm brown hair, cream skin, leaf green, a touch of gold; dark brown outlines; white sticker borders. {tail}"
+    }
+  },
+  "frame": "{sheet} {key} The character: WHO {crop} {faces} {house} Palette: PALETTE {tail}"
 }

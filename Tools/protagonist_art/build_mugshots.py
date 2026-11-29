@@ -49,16 +49,28 @@ REACH = 0.12          # a loose piece belongs to a head within this share of the
 # name, or any other word for a head that is drawn but not shipped as a band (it is still
 # aligned, and saved beside the review sheet as an alternative). `ref`: the head every other
 # is laid over. `keyed`: "magenta" for a generated sheet, "alpha" for one already cut out.
+SEVEN = [["full", "high", "mid", "low"], ["critical", "dead", "ko"]]   # a generated sheet: 4 + 3 heads
+
 FIGHTERS = {
     "pomegraknight": {
         "folder": "Pomegraknight",
+        "sheet": "MUG-POME-A",
+        "keyed": "magenta",
+        "pinks": False,                 # red, steel, brown, green, gold: any magenta is the background's
+        "layout": SEVEN,
+        "ref": "high",
+    },
+    "pomegraknight_unity": {
+        "folder": "Pomegraknight",
         # The owner's own sheet from the Unity original (2026-03): six sticker faces, 2 x 3,
         # of which Unity wired five (grin >80 %, normal, holding tears, crying <20 %, dead)
-        # and left the sixth, the blissful one, unused. Read here onto the six bands.
+        # and left the sixth, the blissful one, unused. Read here onto the six bands. It was
+        # the stand-in before the redraw; built only when named.
         "sheet": "unity:Assets/Sprites/Protagonists/Pomegraknight/UI/Mugshot.png",
         "keyed": "alpha",
         "layout": [["high", "mid"], ["low", "critical"], ["dead", "full"]],
         "ref": "high",
+        "only_when_named": True,
     },
 }
 
@@ -74,12 +86,29 @@ def prompt(sheet_id: str) -> str:
 
 # ------------------------------------------------------------------------ finding the heads
 
-def load_sheet(path: Path, keyed: str) -> np.ndarray:
+def load_sheet(path: Path, keyed: str, pinks: bool = True) -> np.ndarray:
     """A sheet as float RGBA. A generated sheet is keyed off its flat magenta; `despill="edge"`
-    because fighters own pinks and purples (KNOWLEDGE v0.11.4)."""
+    because fighters own pinks and purples (KNOWLEDGE v0.11.4). One whose palette has neither
+    (`pinks=False`) is also cleared of the magenta the model paints into it as reflected light."""
     if keyed == "alpha":
         return np.asarray(Image.open(path).convert("RGBA")).astype(np.float32) / 255.0
-    return A.key(A.load_rgb(path), despill="edge")
+    rgba = A.key(A.load_rgb(path), despill="edge")
+    return rgba if pinks else unpink(rgba)
+
+
+def unpink(rgba: np.ndarray) -> np.ndarray:
+    """Turn paint that leans from red toward magenta back to red: where r > b > g, blue is
+    pulled down to green by how far the hue has gone (t = (b - g) / (r - g): 0 is red, 1 is
+    magenta). A blush or a tongue (t below 0.15) is untouched; a red hood lit pink by the
+    background (t from 0.3 up) becomes red again. Blues, greys, golds and greens never have
+    r > b > g."""
+    r, g, b = rgba[..., 0], rgba[..., 1], rgba[..., 2]
+    lean = (r > b) & (b > g)
+    t = np.where(lean, (b - g) / np.maximum(r - g, 1e-4), 0.0)
+    pull = 0.95 * C.smoothstep(0.12, 0.40, t)
+    out = rgba.copy()
+    out[..., 2] = np.where(lean, g + (b - g) * (1.0 - pull), b)
+    return out
 
 
 def pieces(alpha: np.ndarray):
@@ -283,7 +312,7 @@ def export(name: str, src: Path, sheet_path=None, write=True) -> bool:
     if not original.is_file():
         print(f"  {name}: skipped — no sheet {original}")
         return False
-    faces, measured = build(spec, load_sheet(original, spec["keyed"]))
+    faces, measured = build(spec, load_sheet(original, spec["keyed"], spec.get("pinks", True)))
     ui = REPO / "Assets" / "Sprites" / "Protagonists" / spec["folder"] / "UI"
     if write:
         ui.mkdir(parents=True, exist_ok=True)
@@ -384,7 +413,8 @@ def main() -> int:
     src = Path(sys.argv[sys.argv.index("--src") + 1]) if "--src" in sys.argv else A.ORIGINALS
     sheet_path = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
     skip = {sys.argv[i + 1] for i, a in enumerate(sys.argv) if a in ("--src", "--sheet") and i + 1 < len(sys.argv)}
-    wanted = [a for a in sys.argv[1:] if not a.startswith("--") and a not in skip] or list(FIGHTERS)
+    wanted = ([a for a in sys.argv[1:] if not a.startswith("--") and a not in skip]
+              or [n for n, spec in FIGHTERS.items() if not spec.get("only_when_named")])
     for name in wanted:
         if name not in FIGHTERS:
             print(f"unknown fighter '{name}' (have: {', '.join(FIGHTERS)})", file=sys.stderr)

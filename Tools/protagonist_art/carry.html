@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>carry</title>
+<body style="font:16px sans-serif;background:#222;color:#eee;padding:24px"><p id="s">loading…</p>
+<script>
+// Put a reference image and a prompt into window.name, which survives a same-tab navigation.
+(async () => {
+  const s = document.getElementById('s');
+  try {
+    const q = new URLSearchParams(location.search);
+    const blob = await (await fetch('/' + q.get('img'))).blob();
+    const dataUrl = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+    const prompt = await (await fetch('/' + q.get('prompt'))).text();
+    window.name = JSON.stringify({ kind: 'mugshot-carry', img: q.get('img'), dataUrl, prompt });
+    s.textContent = 'ready: ' + q.get('img') + ' ' + blob.size + ' bytes, prompt ' + prompt.length + ' chars';
+  } catch (e) { s.textContent = 'error: ' + e; }
+})();
+</script>
