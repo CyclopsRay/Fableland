@@ -18,7 +18,9 @@
 
 **Current animation pass:** approved sheets now cover Idle, Walk, Jump, Fuhu Palm,
 and Fuhu Kick. Heli actions, Drink, Bottle Throw, Hurt, and Death temporarily hold
-the idle animation; the raw and unknown sheets are excluded from the game.
+the idle animation; the raw and unknown sheets are excluded from the game. A stun that
+lasts plays a dazed loop made with Rika from his idle pose (2026-11-29, the stun rule:
+`Docs/Art/RikaAnimation.md` §8 and §11).
 
 Future key elements: panda martial artist, Chi shield glow, hulu bottle, and clear
 ground-versus-air martial-arts silhouettes.

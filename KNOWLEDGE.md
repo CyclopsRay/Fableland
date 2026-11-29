@@ -201,6 +201,79 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Headless, a check sees a frame every two or three physics ticks (v0.12.30, checks)
+- **Symptom:** the first headless run of the new stun probes failed for the wrong reasons
+  on the old code: "the frame on show at the hit was not held for the hit-stop (0
+  frames)", where a 50 ms hit-stop had ended before one frame was drawn, and "the recovery
+  did not run on", read two ticks after the stun ended, before any frame had run.
+- **Rule:** in a check that reads what a body shows, sample once per process frame (the
+  check node's `_Process`, which runs before its children). Make a hold you want to see
+  long enough to span frames (a Heavy hit: about 0.12 s). Read a state on the tick its
+  condition flips, never "some ticks later".
+- **Why:** at the checks' 6x headless speed a process frame came every two or three
+  physics ticks (19 frames in 0.75 s of game time, at 60 ticks a game second). The stun
+  timer counts in process frames and the hit-stop in physics ticks.
+
+### A clip that stands in for a window it cannot know must loop (v0.12.30, animation)
+- **Symptom (avoided):** Pomegraknight's stun clip was ported as a one-shot of 0.43 s.
+  Played through a 1 s stun, it would have frozen on its last frame for the other half
+  second, which is the frozen frame the change set out to remove. Unity's flag was no
+  guide: Unity marked every clip of his as a loop, `dead` included.
+- **Rule:** a `stun` clip loops; `PixolotlAnimCheck` checks it for both fighters.
+- **Why:** a stun lasts 0.1 to 1 s and the clip is chosen before its length is known.
+
+### A hit that kills shows the flinch first (v0.12.30, animation, checks)
+- **Symptom:** a deliberate break, "a death in the stun loop keeps the loop", passed the
+  check that should have caught it. Her killing hit raised `DirectDamageTaken`, which put
+  the flinch on before `Died`, so she never died out of the loop.
+- **Rule:** to test a death out of a pose a hit replaces, kill with something that is not
+  a hit: `ApplyHazard` (and damage over time) raises no `DirectDamageTaken`.
+- **Why:** `TakeHit` raises `DirectDamageTaken` before it calls `Die()`.
+
+### A sprite of its own on a body needs keys of its own — PumpKing's head floated over a slumped collar (v0.12.30, animation)
+- **Symptom (avoided):** his stun loop moves his collar up to 9 px left and 5 px down in the
+  world. His head is a sprite of its own, placed by code at one point: left there, it hung
+  above his shoulders through the slump.
+- **Rule:** key where the attached sprite sits on each frame, measured on the sheet
+  (`addclip.py sway`: the frame-0 collar box found again on every frame), in pixels of the
+  reference sheet (`PumpKing.NeckSway`, times the sprite's scene scale, mirrored with the
+  body). Every other clip keys it at rest. Check by putting the real head on each frame.
+- **Why:** the body's frames move; a child sprite does not, unless something keys it.
+
+### Code that dresses a body from the animator stops with the animator (v0.12.30, animation)
+- **Symptom:** PumpKing's `SyncNeckHead` (the head's flip, visibility and tint) ran inside
+  `UpdateAnimator`, which the base does not call while a stun or a hit-stop holds the body.
+  Through a stun his body blinked with its i-frames and his head did not.
+- **Rule:** what must follow the body on every frame runs from the kit's `_Process` after the
+  base's, for a live body; only the choice of clip belongs to `UpdateAnimator`.
+- **Why:** since the stun rule the pose moves while the animator is not asked.
+
+### A model grows what an old sheet carried by mistake — PumpKing's 36 px of teal came back as a cyan patch (v0.12.30, art tools)
+- **Symptom:** his idle frame 0 carries the website's `#004040` ground in a gap between coat
+  and arm (36 px). Rika took it for part of him and grew it into a bright cyan patch, up to
+  345 px a frame.
+- **Rule:** before sending a still, look for the website's teal in it. If a take grows it,
+  measure that nothing of the character leans that way, then cut the family as ground
+  (`post.cut_family` in the job: `{"colour": "#00FFFF", "excess": 40}`).
+- **Why:** the model keeps the character's colours, mistakes included, and brightens them.
+
+### Read a probe's premise from the state, not from what the probe tests (v0.12.30, checks)
+- **Symptom:** the probe "a soul begun in the loop holds a frame of its own" found the soul's
+  start by the first frame showing the `soul` clip. A deliberate break that kept the loop's
+  frame on show moved that first frame past the stun, so the break failed the probe's
+  premise ("the soul did not begin inside the loop"), not the assertion it was written for.
+- **Rule:** find the moment from the kit's state (`CurrentState == Soul`, sampled in the same
+  frames as the looks), and assert the clip on its own line.
+- **Why:** a premise read from the presentation moves with the bug it is there to catch
+  (compare v0.12.24's "A probe must hold its premise").
+
+### A C# break put back in its file still runs until the next build (v0.12.30, tooling)
+- **Symptom:** a scratch break script restored each `.cs` file after its break and built
+  once at the end. Every scene break after a C# break ran on the broken assembly, and all
+  six failed one probe they had nothing to do with.
+- **Rule:** after restoring a `.cs` file, build before the next run.
+- **Why:** Godot runs the last built assembly, not the source on disk.
+
 ### A sprite sheet sliced in Unity arrives in Godot as one picture (v0.12.29, mugshots)
 - **Symptom:** Pomegraknight's HUD portrait, her card in the recruitment grid and her face on
   the shelter's team board each showed six tiny faces. `UI/Mugshot.png` is the Unity sheet —

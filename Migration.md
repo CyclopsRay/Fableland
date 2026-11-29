@@ -9,6 +9,29 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.12.30** — **A stunned fighter plays its stun clip.** This was the owner's pick on 2026-11-29. Until now
+  every stun froze a fighter's animation on the frame it showed, for up to a second. Now a fighter
+  with a `stun` clip plays it from the end of the hit-stop to the end of the stun, if 0.3 s or more
+  of the stun is left then (`StunClipMinSeconds`: three frames of a 10 fps loop; fewer read as a
+  twitch). Some things still hold the frame as before: a hit-stop, a shorter stun (so a 0.1 s stun
+  is the same jolt it was), and every stun of a fighter without the clip (PumpKing, Sifu Pangda,
+  Cleopastar). Only the pose changed: a stunned fighter is still shoved and still cannot act.
+  Pixolotl shows the flinch at once, then her dazed sway, then the recovery from the flinch (the
+  sway was drawn from that frame). Pomegraknight's four-frame stun clip from Unity was ported as a
+  one-shot; it now loops, and his idle follows it. A fighter killed in its loop is held on the
+  frame, as one killed in a held stun was. Foes keep the frozen frame. `PixolotlAnimCheck` reads all
+  of it on both fighters (111 → 146 checks). **PumpKing and Sifu Pangda play a stun loop.** The stun
+  rule plays a fighter's `stun` clip, and these two had none, so every stun still froze them. Each
+  now has a dazed loop made with Rika from its idle pose: one call each, 16 credits, on the owner's
+  "Yes, 16 only". PumpKing staggers, knees buckling and shoulders slumping; his head, a sprite of
+  its own, rides on his collar through it (`NeckSway`, measured on the sheet by the new
+  `Tools/rika/addclip.py`), and blinks and tints with his body through a stun, which it did not
+  before. His soul has no stun pose, so a stunned soul holds its frame. Sifu Pangda slumps and
+  recovers. BOSS PumpKing gets the loop with the scene. `SpriteFit`, the size ratio of a sheet drawn
+  at another body size, moved from Pixolotl to the base class. `PixolotlAnimCheck` reads all three
+  (146 → 240 checks). Cleopastar, who has no AnimationPlayer, and the foes still hold their frame.
+  Hand-off, with what is left: `Docs/_handoff/stun-clip.md`, `Docs/_handoff/stun-loops.md`.
+  @@TAIL-0.12.30@@
 - **0.12.29** — **Mugshot sets — a fighter's face follows its HP.** The HUD portrait shows the fighter's own face
   for the band its HP is in: six files per fighter,
   `Assets/Sprites/Protagonists/<Id>/UI/Mugshot_<band>.png` (`full`, `high`, `mid`, `low`,

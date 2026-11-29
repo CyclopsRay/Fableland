@@ -225,6 +225,31 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	protected Node2D FirePoint;            // optional projectile origin
 	protected ShakeCamera2D CameraShake;   // optional; present on the player
 
+	private Vector2 _spriteRestScale = Vector2.One;
+	private float _spriteFit = 1f;
+
+	/// <summary>How many times larger than the scene's <c>Sprite2D</c> scale the clip on show
+	/// is drawn. A fighter whose sheets draw the body at more than one size (a Rika clip draws
+	/// it 192 px tall in its 256 px frame) keys this RATIO in every clip, the ones at 1 too: a
+	/// player does not put back a track the next clip lacks. No clip keys
+	/// <c>Sprite2D:scale</c>, which is in world units and is changed by whatever changes the
+	/// world's scale (<c>Docs/Art/RikaAnimation.md</c> §8). Pixolotl, PumpKing and Sifu Pangda
+	/// key it.</summary>
+	[Export]
+	public float SpriteFit
+	{
+		get => _spriteFit;
+		set
+		{
+			_spriteFit = value;
+			if (Sprite != null) Sprite.Scale = _spriteRestScale * value;
+		}
+	}
+
+	/// <summary>The scene's <c>Sprite2D</c> scale: world pixels per pixel of the reference
+	/// clip's sheet, whatever clip is on show.</summary>
+	protected Vector2 SpriteRestScale => _spriteRestScale;
+
 	// Hazard-driven statuses (distinct from the kit-level Burn status above):
 	// OnFire boosts move + damage dealt while decaying itself as damage; Frozen
 	// slows + grants defense the same way. Both are stackable "points" (max 99).
@@ -299,7 +324,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	private bool _dropping;
 	private float _dropReleaseTimer;
 	private float _jumpCdTimer;
-	private float _stunTimer;          // gain-no window: no control, animation frozen
+	private float _stunTimer;          // gain-no window: no control; the pose holds or plays the stun clip
 	private float _trappedTimer;
 	// Every go-inside volume this body overlaps (a current inside a sea, kelp in water),
 	// and what they add up to: resistance, buoyancy, carry.
@@ -345,6 +370,8 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	public override void _Ready()
 	{
 		Sprite = GetNode<Sprite2D>("Sprite2D");
+		_spriteRestScale = Sprite.Scale;   // the scene's scale, written for the reference clip
+		SpriteFit = _spriteFit;
 		Anim = GetNodeOrNull<AnimationPlayer>("AnimationPlayer");   // room for animation
 		FirePoint = GetNodeOrNull<Node2D>("FirePoint");
 		CameraShake = GetNodeOrNull<ShakeCamera2D>("Camera2D");
@@ -721,14 +748,16 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		if (!_dead) _statusLoops = StatusLoops.Sync(this, _statusLoops, StatusState());
 		if (!Frozen) HandleAbilities();
 
-		// Gain-no canon: the animation itself freezes on the current frame during
-		// a stun window (knockback/gravity still move the body). Idempotent, so
-		// it also auto-restores the instant the stun timer clears — and Die()
-		// zeroes _stunTimer, so the death animation is never left frozen.
-		// A hit-stop holds the frame the same way.
-		bool holdFrame = _stunTimer > 0f || _hitStop.Active;
+		// The pose (the stun rule, Docs/Art/RikaAnimation.md §8). A hit-stop holds the frame on
+		// show. A stun (gain-no) holds it too, unless the fighter has a stun clip and enough of
+		// the stun is left to play it (StunPose). Either way the kit's animator is not asked for
+		// a clip until the stun is over, and knockback and gravity still move the body. Decided
+		// every frame, so the animator takes over on the frame the stun clears. A dead body
+		// never gets here: a death clip starts from Died (KNOWLEDGE, v0.12.25).
+		bool stunned = _stunTimer > 0f;
+		bool holdFrame = _hitStop.Active || (stunned && !StunPose());
 		if (Anim != null) Anim.SpeedScale = holdFrame ? 0f : LocalTime.ClampRate(LocalTimeRate);
-		if (!holdFrame) UpdateAnimator(dt);   // animation frozen during gain-no and hit-stop
+		if (!stunned && !_hitStop.Active) UpdateAnimator(dt);
 
 		if (ShowDebugRanges) QueueRedraw();
 	}
@@ -1051,6 +1080,39 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	/// <summary>No-op until real animations exist; override and drive Anim here.</summary>
 	protected virtual void UpdateAnimator(float dt) { }
 
+	/// <summary>The clip a stunned fighter plays, when its library has one (the stun rule:
+	/// <c>Docs/Art/RikaAnimation.md</c> §8).</summary>
+	public const string StunClip = "stun";
+
+	/// <summary>How much of a stun, in the body's own seconds, must be left when no hit-stop
+	/// holds the body any more for its <see cref="StunClip"/> to start: three frames of a
+	/// 10 fps loop. A shorter stun holds the frame on show, which reads as a jolt; one or two
+	/// frames of a loop read as a twitch.</summary>
+	public const float StunClipMinSeconds = 0.3f;
+
+	/// <summary>Whether this body's stun may show its <see cref="StunClip"/> now. A kit answers
+	/// false while it wears a form the clip does not draw (PumpKing's soul): a stun then holds
+	/// the frame on show, as it does for a fighter without the clip.</summary>
+	protected virtual bool CanPlayStunClip => true;
+
+	/// <summary>The gain-no window is open: the body cannot act, and its pose follows the stun
+	/// rule.</summary>
+	protected bool Stunned => _stunTimer > 0f;
+
+	/// <summary>Whether a stunned body that no hit-stop holds shows its <see cref="StunClip"/>
+	/// this frame, rather than holding the frame on show. A clip already started plays to the
+	/// end of the stun; one not started starts only if <see cref="StunClipMinSeconds"/> of the
+	/// stun is left. A fighter without the clip holds its frame for every stun, as before, and
+	/// so does one whose form has no stun pose (<see cref="CanPlayStunClip"/>).</summary>
+	private bool StunPose()
+	{
+		if (Anim == null || !CanPlayStunClip || !Anim.HasAnimation(StunClip)) return false;
+		if (LastAnim == StunClip) return true;
+		if (_stunTimer < StunClipMinSeconds) return false;
+		PlayAnim(StunClip, restart: true);
+		return true;
+	}
+
 	/// <summary>Subclass hook: absorb incoming damage (e.g. a shield pool) after the
 	/// defense multiplier, before HP loss. Returns the damage that remains.
 	/// Base implementation absorbs from TempHP first; subclasses that override this
@@ -1237,7 +1299,8 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	public void TakeDamage(float amount, Vector2 knockback) => TakeHit(new HitInfo(amount, knockback));
 
 	/// <summary>Apply a fully-authored hit: damage, delta-v knockback, and a gain-no
-	/// (hitstun) window during which control is off and animation is frozen.</summary>
+	/// (hitstun) window during which control is off and the pose holds its frame or plays
+	/// the stun clip (<see cref="StunClip"/>).</summary>
 	public void TakeHit(HitInfo hit) => TakeHit(hit, GlobalPosition);
 
 	/// <summary>
@@ -1563,6 +1626,9 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		LivesRemaining = Mathf.Max(0, LivesRemaining - 1);
 		Sprite.Modulate = new Color(0.4f, 0.4f, 0.4f);
 		Velocity = _intentVel = _externalVel = Vector2.Zero;
+		// _Process stops at a dead body, so a stun clip would loop on: hold its frame, as a body
+		// killed in a held stun is held. A kit with a death clip starts it from Died, after this.
+		if (Anim != null && LastAnim == StunClip) Anim.SpeedScale = 0f;
 		_stunTimer = 0f;
 		_trappedTimer = 0f;
 		IsBurning = false;

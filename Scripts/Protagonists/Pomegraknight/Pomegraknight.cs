@@ -80,11 +80,10 @@ public partial class Pomegraknight : CharacterController
     // their final frame once the non-looping clip runs out).
     //
     // "stun" and "levelup" are authored in the library (Deliverable 1) but are
-    // NOT driven here: stun because the gain-no canon freezes the current frame
-    // in place instead of playing a dedicated stun clip (CharacterController
-    // handles this via Anim.SpeedScale), and levelup because in-run leveling was
-    // dropped in v0.3.7 (see KNOWLEDGE/GDD history) — there is no trigger left
-    // to fire it from.
+    // NOT driven here: stun because CharacterController plays it, looping, for a
+    // stun that lasts (the stun rule, CharacterController.StunClip), and levelup
+    // because in-run leveling was dropped in v0.3.7 (see KNOWLEDGE/GDD history) —
+    // there is no trigger left to fire it from.
     private static readonly HashSet<string> OneShots = new()
     {
         "slash1", "slash2", "slash3",
@@ -333,8 +332,9 @@ public partial class Pomegraknight : CharacterController
 
     // ── Animation automata ───────────────────────────────────────────────
     // Mirror of the Unity "Pomegraknight 1" animator. Runs only while not
-    // stunned — CharacterController freezes Anim.SpeedScale during a gain-no
-    // window instead of calling in here, so the current frame just holds.
+    // stunned: through a stun CharacterController holds the frame on show, or
+    // loops his "stun" clip for a stun that lasts, and this picks the clip
+    // again when the stun ends (he has no hurt clip, so that is his recovery).
     protected override void UpdateAnimator(float dt)
     {
         if (Dead) { PlayAnim("dead"); return; }              // holds last frame when done

@@ -43,25 +43,10 @@ public partial class Pixolotl : CharacterController
     // Her clips are data: Tools/rika/animators/pixolotl.json, written into the scene by
     // Tools/rika/animator.py. A one-shot plays to its end before the states below pick a
     // clip again; anything she DOES (a volley, E, Shift, being hit) replaces it at once.
+    // Her sheets draw her at two sizes (the older ones 235.5 px tall, the Rika clips 192), so
+    // every clip keys the base class's SpriteFit, a ratio, and none keys Sprite2D:scale.
     private static readonly HashSet<string> OneShots = new() { "attack", "hurt", "overcharge" };
     private const float WalkSpeedThresholdMps = 0.25f;   // Unity: Speed > 0.1
-    private Vector2 _spriteRestScale = Vector2.One;
-    private float _spriteFit = 1f;
-
-    /// <summary>How many times larger than the scene's <c>Sprite2D</c> scale the clip on show
-    /// is drawn. Her sheets draw her at two sizes (the older ones 235.5 px tall, the Rika
-    /// clips 192), so every clip keys this RATIO; none keys <c>Sprite2D:scale</c>, which is in
-    /// world units and is changed by whatever changes the world's scale.</summary>
-    [Export]
-    public float SpriteFit
-    {
-        get => _spriteFit;
-        set
-        {
-            _spriteFit = value;
-            if (Sprite != null) Sprite.Scale = _spriteRestScale * value;
-        }
-    }
 
     public override float LocalTimeRate => _state == TemporalState.EActive
         ? CharacterTable.Pixolotl.ELocalTimeRate
@@ -87,15 +72,15 @@ public partial class Pixolotl : CharacterController
         RegisterExistingBubbles();
         WarmBubblePool();
 
-        _spriteRestScale = Sprite.Scale;   // the scene's scale, written for the reference clip
-        SpriteFit = _spriteFit;
         DirectDamageTaken += OnDirectDamageTaken;
         Died += OnDied;
     }
 
     /// <summary>A hit that reached her HP: the flinch. The clip starts ON the flinch frame
-    /// and is put on screen now, because the base class holds a stunned body on whatever
-    /// frame it shows (the gain-no rule) from its next frame; the recovery plays after.</summary>
+    /// and is put on screen now, because from her next frame the base class holds the frame
+    /// on show for the hit-stop, and for the whole of a short stun. A stun that lasts plays
+    /// her stun loop instead, which starts and ends on this frame (the stun rule,
+    /// <see cref="CharacterController.StunClip"/>). The recovery plays after either.</summary>
     private void OnDirectDamageTaken(float amount)
     {
         if (Anim == null || !Anim.HasAnimation("hurt")) return;
@@ -104,7 +89,8 @@ public partial class Pixolotl : CharacterController
     }
 
     /// <summary>The base class stops calling <see cref="UpdateAnimator"/> for a dead body, and
-    /// may have left the player held at speed 0 by the stun of the blow that killed. It also
+    /// may have left the player held at speed 0: by the stun of the blow that killed, or on
+    /// her stun loop, which <c>Die</c> holds. It also
     /// dims a dead body to 40 %, its stand-in for a death clip: hers fades to white, which
     /// the dim turned grey, so she is shown as drawn (Respawn sets the same white).</summary>
     private void OnDied()
@@ -226,10 +212,14 @@ public partial class Pixolotl : CharacterController
 
         // Unity's "Pixolotl" animator (idle / walk / jump, attack on a volley, the run clip
         // for as long as Sobrecarga is on, dead), plus the clips it never had: rewind, hurt,
-        // overcharge and swim. Not called while she is stunned or dead: the base class holds
-        // the frame through a stun, and OnDied starts the death clip.
-        // "stun" is in the library and played by nothing, for that same rule.
+        // overcharge and swim. Not called while she is stunned or dead: through a stun the
+        // base class holds the frame or plays her "stun" loop (the stun rule), and OnDied
+        // starts the death clip.
         if (_state == TemporalState.ShiftRewind) { PlayAnim("rewind"); return; }   // loops while Shift is held
+
+        // The stun loop is over: the recovery is hurt from its flinch, the frame the loop was
+        // drawn from. After a stun too short for the loop, the held flinch just runs on.
+        if (LastAnim == StunClip && Anim.HasAnimation("hurt")) { PlayAnim("hurt", restart: true); return; }
 
         if (OneShots.Contains(LastAnim) && Anim != null && Anim.IsPlaying()) return;
 

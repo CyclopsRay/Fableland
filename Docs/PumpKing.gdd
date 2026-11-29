@@ -418,8 +418,11 @@ the Unity source:
 - **Soul entry resets pump stacks *and* shield** (GDD canon) — Unity cleared only the
   shield; resetting both keeps the shield == stacks×20 invariant.
 - **Autonomous heads** (released on Soul entry) play the explode visual but deal no AoE.
-- **No dead/stun body clip** exists in the delivered art — death freezes the frame with
-  the base gray tint; stun uses the base `Anim.SpeedScale` freeze.
+- **No dead body clip** exists in the delivered art — death freezes the frame with the
+  base gray tint. Unity had no stun clip either; since 2026-11-29 a stun that lasts plays a
+  Rika loop drawn from his idle pose (the stun rule, `Docs/Art/RikaAnimation.md` §8 and
+  §11). His head rides on the collar through it (`NeckSway`), and a stunned soul holds its
+  frame: the soul has no stun pose.
 - **Follow-ups:** shield has no HUD binding yet; head 6-stage art is a single sheet sliced
   per stage + code scale (not distinct per-stage art); PumpKing is selectable and Pixolotl is
   the Arena/RunState default; animation frame timings want an in-editor polish pass on a real

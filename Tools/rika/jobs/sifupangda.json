@@ -1,0 +1,108 @@
+{
+  "character": "Sifu Pangda",
+  "raw_dir": "Assets/Sprites/Protagonists/Sifu Pangda/Sifu_{job}/_rika",
+  "clip_path": "Assets/Sprites/Protagonists/Sifu Pangda/Sifu_{job}/Sifu_{job}.png",
+  "show_dir": "Docs/Art/RikaAnimation/SifuPangda",
+  "show_columns": 8,
+  "show_fps": 12,
+  "compare": {
+    "sheet": "Assets/Sprites/Protagonists/Sifu Pangda/Sifu_Idle.png",
+    "cell": [
+      384,
+      384
+    ],
+    "fps": 12,
+    "label": "existing: idle",
+    "character_height": 241
+  },
+  "scale_note": "Drawn 192 px tall in a 256 px frame so the body has room to move; his older sheets draw him 241 px tall in a 384 px cell. A scene that shows both scales these clips by 241/192.",
+  "defaults": {
+    "endpoint": "generate-v2",
+    "reference": {
+      "source": {
+        "sheet": "Assets/Sprites/Protagonists/Sifu Pangda/Sifu_Idle.png",
+        "cell": [
+          384,
+          384
+        ],
+        "index": 0
+      },
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 192,
+      "anchor": [
+        0.4844,
+        0.5047
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128
+    },
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": false
+    },
+    "post": {
+      "tolerance": 90,
+      "global_tolerance": 60,
+      "fringe": 0,
+      "fringe_tolerance": 150,
+      "speck": 0,
+      "key_excess": 60,
+      "key_excess_global": 90
+    },
+    "clip": {
+      "columns": 4,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "prompt_parts": {
+    "who": "Fixed 2D side view. A stout old kung-fu master panda stands facing right: a brown wrap robe with gold trim, a red-and-gold sash, a round gourd hanging at his hip.",
+    "close": "His whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+  },
+  "jobs": {
+    "stun": {
+      "about": "Dazed sway while stunned (the stun rule, RikaAnimation.md §8). He has no hurt clip, so it starts and ends on his idle pose (frame 0 of Sifu_Idle) and loops through it; the last frame, the first again, is dropped.",
+      "reference": {
+        "end": "start"
+      },
+      "params": {
+        "seed": 5301,
+        "use_end_image": true,
+        "prompt": "{who} He is dazed and groggy: his eyes squeeze shut, his head lolls and rolls in a slow circle, his arms hang loose at his sides, and his whole body sways unsteadily left and right on the spot as if about to topple over, his feet staying planted. He ends in the same pose he started in, still facing right. {close}"
+      },
+      "clip": {
+        "fps": 10,
+        "loop": true,
+        "frames": [
+          0,
+          14
+        ]
+      },
+      "takes": {
+        "a": {
+          "note": "Used. A groggy slump: head and shoulders sink about 8 px by frame 4, held, then he recovers by frame 11. On-model; his eyes did not shut and there is little side-to-side sway."
+        }
+      },
+      "use": "a",
+      "scene": {
+        "path": "Scenes/SifuPangda.tscn",
+        "cut": "grid",
+        "rest_keys": {
+          ".:SpriteFit": "1.0"
+        },
+        "note": "His clips key a whole sheet and cut it with hframes, vframes and frame, written by hand; the loop is keyed the same way."
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "character": "sifupangda",
+  "job": "stun",
+  "take": "a",
+  "endpoint": "generate-v2",
+  "request": {
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 5301,
+      "prompt": "Fixed 2D side view. A stout old kung-fu master panda stands facing right: a brown wrap robe with gold trim, a red-and-gold sash, a round gourd hanging at his hip. He is dazed and groggy: his eyes squeeze shut, his head lolls and rolls in a slow circle, his arms hang loose at his sides, and his whole body sways unsteadily left and right on the spot as if about to topple over, his feet staying planted. He ends in the same pose he started in, still facing right. His whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "references": [
+      "stun_a_start.png",
+      "stun_a_end.png"
+    ],
+    "reference_spec": {
+      "source": {
+        "sheet": "Assets/Sprites/Protagonists/Sifu Pangda/Sifu_Idle.png",
+        "cell": [
+          384,
+          384
+        ],
+        "index": 0
+      },
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 192,
+      "anchor": [
+        0.4844,
+        0.5047
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128,
+      "end": "start"
+    }
+  },
+  "result": {
+    "gen_id": "f643ded2-c05f-47a5-9634-084d8062cb36",
+    "job_type": "animation",
+    "status": "succeeded",
+    "animation_version": 2,
+    "processing_stage": "generating",
+    "input_params": {
+      "seed": 5301,
+      "prompt": "Fixed 2D side view. A stout old kung-fu master panda stands facing right: a brown wrap robe with gold trim, a red-and-gold sash, a round gourd hanging at his hip. He is dazed and groggy: his eyes squeeze shut, his head lolls and rolls in a slow circle, his arms hang loose at his sides, and his whole body sways unsteadily left and right on the spot as if about to topple over, his feet staying planted. He ends in the same pose he started in, still facing right. His whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow.",
+      "ai_expand": true,
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "output_frames": 16,
+      "color_count": 128,
+      "use_mid_image": false,
+      "use_end_image": true
+    },
+    "output_params": null,
+    "created_at": "2026-11-29T13:31:06.14081+00:00",
+    "updated_at": null,
+    "error": null,
+    "outputs": 1
+  },
+  "seconds": 180.0,
+  "credits": {
+    "before": 70,
+    "after": 62,
+    "spent": 8
+  }
+}
