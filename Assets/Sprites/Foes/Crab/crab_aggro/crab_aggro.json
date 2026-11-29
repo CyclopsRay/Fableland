@@ -1,0 +1,94 @@
+{
+  "character": "Crab",
+  "clip": "aggro",
+  "sheet": "crab_aggro.png",
+  "frame": [
+    256,
+    224
+  ],
+  "columns": 4,
+  "frames": 15,
+  "sheet_size": [
+    1024,
+    896
+  ],
+  "fps": 16,
+  "loop": true,
+  "loop_from": null,
+  "ping_pong": false,
+  "auto_loop": null,
+  "source_frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "character_height_px": 130,
+  "scale_note": "Drawn 180 px wide (130 px tall) in a 256 x 224 frame, feet on row 190, so the body has room to rock; a scene shows it 1.9 m wide (Tools/foe_art/build_foes.py, width_m).",
+  "content_box": [
+    30,
+    28,
+    219,
+    190
+  ],
+  "rika": {
+    "endpoint": "generate-v2",
+    "gen_id": "9bd744ad-ff2a-4d5c-bff6-655612058433",
+    "take": null,
+    "made": "2026-11-29T13:12:50.896894+00:00",
+    "seconds": 168.5,
+    "credits": 16,
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 224
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 5102,
+      "prompt": "Fixed 2D side view. A chibi orange-red cartoon crab stands on the ground facing right, turned a little toward the viewer: a round shell, two big eyes on stalks, one giant claw held low in front of its body, a small claw behind it, stubby legs. It scuttles forward on the spot, furious, frowning with angry eyebrows: it lifts its giant claw up high and snaps it open and shut twice, then brings it back down, while its little legs scuttle fast the whole time. Its whole body stays in frame at the same size and its feet stay on the same ground line. Flat solid blue background, no effects, no dust, no particles, no shadow."
+    },
+    "output_params": null,
+    "raw": "_rika/aggro.png"
+  },
+  "reference": {
+    "source": "Assets/Sprites/Foes/Crab/crab_still.png",
+    "canvas": [
+      256,
+      224
+    ],
+    "character_height": 130,
+    "anchor": [
+      0.5,
+      0.558
+    ],
+    "background": "#0000FF",
+    "resample": "lanczos",
+    "alpha_threshold": 128,
+    "end": "start"
+  },
+  "post": {
+    "background": "#0000FF",
+    "tolerance": 90,
+    "global_tolerance": 60,
+    "fringe": 0,
+    "fringe_tolerance": 150,
+    "speck": 0,
+    "key_excess": 60,
+    "key_excess_global": 90
+  }
+}

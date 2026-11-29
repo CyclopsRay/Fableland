@@ -6,14 +6,14 @@
  "show_columns": 8,
  "show_fps": 12,
  "compare": {
-  "sheet": "Assets/Sprites/Foes/Crab/crab_sheet.png",
+  "sheet": "Assets/Sprites/Foes/Crab/crab_walk/crab_walk.png",
   "cell": [
    256,
    224
   ],
-  "fps": 7,
-  "label": "the pilot's crab (every pose)",
-  "character_height": 122
+  "fps": 15,
+  "label": "walk",
+  "character_height": 130
  },
  "scale_note": "Drawn 180 px wide (130 px tall) in a 256 x 224 frame, feet on row 190, so the body has room to rock; a scene shows it 1.9 m wide (Tools/foe_art/build_foes.py, width_m).",
  "defaults": {
@@ -65,7 +65,7 @@
  },
  "jobs": {
   "walk": {
-   "about": "The walk (CrabFoe's `patrol`, and `aggro` played faster until it has its own): a waddle on the spot that rocks left and right, the owner's 2026-11-28 note. Loops through the rest pose (the picked still, A1).",
+   "about": "CrabFoe's `patrol`: a waddle on the spot that rocks left and right (the owner, 2026-11-28; 'the rika version is good enough', 2026-11-29). Loops through the rest pose, the picked still A1.",
    "reference": {
     "end": "start"
    },
@@ -83,7 +83,99 @@
      22
     ]
    },
-   "takes": {}
+   "takes": {
+    "first": {
+     "note": "First take, seed 5101. Used as it came (the owner, 2026-11-29: 'the rika version is good enough'); no extra tilt in the scene."
+    }
+   }
+  },
+  "aggro": {
+   "about": "CrabFoe's `aggro`: the angry chase. Loops through the rest pose.",
+   "reference": {
+    "end": "start"
+   },
+   "params": {
+    "seed": 5102,
+    "output_frames": 16,
+    "use_end_image": true,
+    "prompt": "{who} It scuttles forward on the spot, furious, frowning with angry eyebrows: it lifts its giant claw up high and snaps it open and shut twice, then brings it back down, while its little legs scuttle fast the whole time. {close}"
+   },
+   "clip": {
+    "fps": 16,
+    "loop": true,
+    "frames": [
+     0,
+     14
+    ]
+   },
+   "takes": {
+    "first": {
+     "note": "First take, seed 5102. Used as it came: the giant claw goes up, snaps, and comes back down to the still."
+    }
+   }
+  },
+  "jump": {
+   "about": "CrabFoe's `jump`, `fall` and `land`, cut from one take: the crouch and the spring, legs spread at the top, the landing squash and back to the rest pose. The body should stay put in the frame: the game moves it.",
+   "reference": {
+    "end": "start"
+   },
+   "params": {
+    "seed": 5103,
+    "output_frames": 16,
+    "use_end_image": true,
+    "prompt": "{who} It does one jump on the spot: it crouches down low, springs up with all its legs tucked in under its shell, spreads its legs and claws out wide at the top, comes back down and lands squashed flat, then pops back up to its starting pose. Its body stays in the middle of the picture at the same size. Flat solid blue background, no effects, no dust, no particles, no shadow."
+   },
+   "clip": {
+    "fps": 12,
+    "loop": false
+   },
+   "takes": {
+    "first": {
+     "note": "First take, seed 5103. No crouch and no squash; the body rises ~35 px inside the frame and comes back. Used with every frame aligned on the shell (build_foes.py, align=core), so only the game lifts it."
+    }
+   }
+  },
+  "death": {
+   "about": "CrabFoe's `death`, played by its husk: knocked over onto its back, legs kicking, then still.",
+   "params": {
+    "seed": 5104,
+    "output_frames": 16,
+    "prompt": "{who} It is knocked out: it flips over onto its back, its legs kick in the air, its eyes turn into little crosses, then its legs go limp and it lies still on its back. Its body stays in the middle of the picture at the same size. Flat solid blue background, no effects, no dust, no particles, no shadow."
+   },
+   "clip": {
+    "fps": 10,
+    "loop": false,
+    "frames": [
+     0,
+     1,
+     2,
+     3,
+     5
+    ],
+    "range": false
+   },
+   "takes": {
+    "first": {
+     "note": "First take, seed 5104. Frames 0-5 tip it over backwards onto its back (the belly plates show); frames 6-15 turn it to face the camera and sit it up again, which no death wants: the clip keeps 0-3 and 5 (frame 4 carries a purple speck tangled in the legs). A re-roll with an end picture would need a still of it on its back."
+    }
+   }
+  },
+  "curl": {
+   "about": "Played backwards it is CrabFoe's `spawn_burst`: a crab born of a dead one unrolls from a ball into its rest pose.",
+   "params": {
+    "seed": 5105,
+    "output_frames": 16,
+    "prompt": "{who} It pulls all its legs and both claws in tight under its shell and curls up into a small round ball with its eyes squeezed shut, and stays curled up like that to the end. Its body stays in the middle of the picture at the same size. Flat solid blue background, no effects, no dust, no particles, no shadow."
+   },
+   "clip": {
+    "fps": 16,
+    "loop": false
+   },
+   "takes": {
+    "first": {
+     "note": "First take, seed 5105. It tucks its claws in and shuts its eyes (3-10), not a full ball, then peeks out (11-15). CrabFoe's spawn_burst plays 0-9 backwards: tucked, then unfolding to the still."
+    }
+   }
   }
  }
 }

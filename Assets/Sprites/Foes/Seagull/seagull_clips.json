@@ -1,0 +1,57 @@
+{
+  "foe": "seagull",
+  "frame": [
+    256,
+    256
+  ],
+  "baseline": 128,
+  "restWidthPx": 166,
+  "widthM": 2.0,
+  "builtAtPixelsPerMetre": 64.0,
+  "spriteScale": 0.7711,
+  "sinkM": 0.0,
+  "bodyM": [
+    1.25,
+    0.875
+  ],
+  "footM": 0.0,
+  "clips": {
+    "fly": {
+      "loop": true,
+      "length": 1.0714,
+      "from": "rika:fly",
+      "frames": 15
+    },
+    "aggro": {
+      "loop": true,
+      "length": 0.75,
+      "from": "rika:fly",
+      "frames": 15
+    },
+    "telegraph": {
+      "loop": false,
+      "length": 0.6667,
+      "from": "rika:dive:0-7",
+      "frames": 8
+    },
+    "dash": {
+      "loop": false,
+      "length": 0.6667,
+      "from": "rika:dive:8-15",
+      "frames": 8
+    },
+    "death": {
+      "loop": false,
+      "length": 1.1333,
+      "from": "rika:death:0-9",
+      "frames": 10
+    }
+  },
+  "scenes": [
+    "Scenes/Foes/SeagullFoe.tscn",
+    "Scenes/Foes/Poop.tscn",
+    "Scenes/Foes/PoopSplat.tscn"
+  ],
+  "style": "house (the fighters' chibi pixel art) — drawn by GPT Image 2.5, animated by Rika",
+  "pipeline": "Tools/rika (rika.py run, sheet.py build) -> Tools/foe_art/build_foes.py"
+}

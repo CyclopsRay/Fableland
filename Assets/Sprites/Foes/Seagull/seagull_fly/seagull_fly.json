@@ -1,0 +1,94 @@
+{
+  "character": "Seagull",
+  "clip": "fly",
+  "sheet": "seagull_fly.png",
+  "frame": [
+    256,
+    256
+  ],
+  "columns": 4,
+  "frames": 15,
+  "sheet_size": [
+    1024,
+    1024
+  ],
+  "fps": 14,
+  "loop": true,
+  "loop_from": null,
+  "ping_pong": false,
+  "auto_loop": null,
+  "source_frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "character_height_px": 140,
+  "scale_note": "Drawn 140 px tall (160 wide, wings up) in a 256 px frame with its body's core on the frame's centre; a scene shows it 2.0 m wide (Tools/foe_art/build_foes.py, width_m).",
+  "content_box": [
+    45,
+    52,
+    213,
+    209
+  ],
+  "rika": {
+    "endpoint": "generate-v2",
+    "gen_id": "e8d64f2b-4b7f-4856-a5fc-ef6196127090",
+    "take": null,
+    "made": "2026-11-29T13:15:46.759355+00:00",
+    "seconds": 167.5,
+    "credits": 8,
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 6101,
+      "prompt": "Fixed 2D side view. A chibi scruffy bully seagull flies in mid-air facing right: ruffled white head feathers, half-closed mean eyes, a thick yellow beak, a red bandana knotted round its neck, grey wings with dark tips, orange feet. It flies on the spot, flapping its wings in a steady rhythm: the wings sweep down below its body, then rise up high again, twice. Its whole body stays in the middle of the picture at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "output_params": null,
+    "raw": "_rika/fly.png"
+  },
+  "reference": {
+    "source": "Assets/Sprites/Foes/Seagull/seagull_still.png",
+    "canvas": [
+      256,
+      256
+    ],
+    "character_height": 140,
+    "anchor": [
+      0.5211,
+      0.476
+    ],
+    "background": "#0000FF",
+    "resample": "lanczos",
+    "alpha_threshold": 128,
+    "end": "start"
+  },
+  "post": {
+    "background": "#0000FF",
+    "tolerance": 90,
+    "global_tolerance": 60,
+    "fringe": 0,
+    "fringe_tolerance": 150,
+    "speck": 0,
+    "key_excess": 60,
+    "key_excess_global": 90
+  }
+}

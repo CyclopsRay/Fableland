@@ -119,25 +119,33 @@ Triggers when **aggro'd** and **either**:
 The crab jumps to the **same height as the player's current jump**. Does **not** deal
 landing damage (pure repositioning / anti-kite tool).
 
-### Look and animation (v0.12.17)
+### Look and animation (redrawn 2026-11-29)
 
 The crab is drawn in the fighters' house style — chibi pixel art, a bold dark outline — like
-every character in every world (`50-ART-AUDIO.md` §3): orange-red shell, cream belly, eyes on
-stalks, one big claw that leads the way it walks. It is about 60 px across on a 44 × 44 body.
-Its clips, and what picks each (`CrabFoe.UpdateAnimator`; nothing here changes a rule above):
+every character in every world (`50-ART-AUDIO.md` §3). The owner's design (2026-11-28/29, pick
+**A1** of `Docs/Art/StyleExploration/vkfoes/review/VKF-CRAB-CONCEPT_designs.jpg`): it faces
+right, turned three-quarters toward the viewer, orange-red, and the claw nearer the viewer is
+the giant one; the engine mirrors it to walk left. It is 1.9 m wide on a 1.375 m body, and
+its picture sits 0.15 m into the ground so its feet are in the sand, not on its edge.
 
-| Clip | Shown when | Poses |
+**Drawn by GPT Image 2.5, animated by Rika** from that one still (`Tools/rika/jobs/crab.json`;
+`Docs/Art/RikaAnimation.md`). Its clips, and what picks each (`CrabFoe.UpdateAnimator`;
+nothing here changes a rule above):
+
+| Clip | Shown when | From |
 |---|---|---|
-| `patrol` | on the ground, not aggro'd | four of a sideways scuttle, 0.56 s loop |
-| `aggro` | on the ground, aggro'd | the same scuttle, claws up and frowning, 0.36 s loop |
-| `jump` | in the air and rising (Skill 2, or thrown) | a crouch, then legs tucked |
-| `fall` | in the air and falling | legs and claws spread |
-| `land` | 0.14 s after touching down | squashed flat |
-| `spawn_burst` | a crab born of Skill 1, for its first 0.32 s | a ball, then popping open |
-| `death` | when it dies — played by a husk, since the body is freed at once | on its back, then the shell cracked in two |
+| `patrol` | on the ground, not aggro'd | Rika `walk`: a waddle that rocks left and right, a loop through the still |
+| `aggro` | on the ground, aggro'd | Rika `aggro`: the scuttle with the giant claw raised and snapping, frowning |
+| `jump` | in the air and rising (Skill 2, or thrown) | Rika `jump`, its crouch and spring |
+| `fall` | in the air and falling | Rika `jump`, legs and claws spread |
+| `land` | just after touching down | Rika `jump`, the squash and back to the still |
+| `spawn_burst` | a crab born of Skill 1, until it has unrolled | Rika `curl`, played backwards: out of a ball |
+| `death` | when it dies — played by a husk, since the body is freed at once | Rika `death`: flipped on its back, legs kicking, then still |
 
 A stun or a hit-stop holds whatever frame is showing. The telegraph, burn, freeze and
-evolution tints still own `Sprite.Modulate`; the hit flash is still a lent material.
+evolution tints still own `Sprite.Modulate`; the hit flash is still a lent material. The
+scenes (`CrabFoe.tscn`, and `BossCrab.tscn`, the same crab at twice the size) are written by
+`Tools/foe_art/build_foes.py`, never by hand.
 
 ---
 
@@ -210,6 +218,28 @@ horizontal; at its patrol height of 3–5 m a level dash would pass over a groun
 **50 base damage** on contact during the dash.
 
 Damage: 50 base (× ATK multiplier from foe level).
+
+### Look and animation (2026-11-29)
+
+House style, like the crab. The owner's pick **S2** of
+`Docs/Art/StyleExploration/vkfoes/review/VKF-GULL-CONCEPT_designs.jpg`: a scruffy bully gull
+with ruffled head feathers, half-closed mean eyes and a red bandana, flying to the right;
+2.0 m across with its wings spread, on a 1.25 × 0.875 m body. Animated by Rika from that still
+(`Tools/rika/jobs/seagull.json`); its body's core is the frame's centre, so it holds still
+while its wings beat.
+
+| Clip | Shown when | From |
+|---|---|---|
+| `fly` | patrolling | Rika `fly`: one wing beat after another |
+| `aggro` | aggro'd | the same, played faster |
+| `telegraph` | the second before a dash (with BaseFoe's red tint) | Rika `dive`: it rears back, wings raised |
+| `dash` | dashing — the script turns the sprite down the line it dives | Rika `dive`: the dive, beak first |
+| `death` | when it dies — played by a husk | Rika `death`: it tumbles and goes limp |
+
+**Its poop** is the white one (the owner's pick): the concept sheet's own two drawings, which
+do not move — the falling drop (`Poop.tscn`, its mass on the collision circle) and the puddle
+(`PoopSplat.tscn`), which `PoopHazard` lays on the ground under its box and fades out over
+the last 0.4 s of its life. The hurt box is unchanged.
 
 ---
 

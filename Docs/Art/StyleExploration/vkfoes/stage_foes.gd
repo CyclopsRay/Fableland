@@ -241,8 +241,8 @@ func _go() -> void:
 		await _strip(CRAB, "aggro", 8, 84.0, "aggro - one pass of the chase, 0.36 s", "strip_crab_aggro")
 
 	if "states" in todo:
-		var poses := [["patrol", 0.0, 0.0], ["aggro", 0.0, 0.0], ["jump", 0.2, 1.4], ["fall", 0.0, 0.9],
-			["land", 0.0, 0.0], ["death", 0.0, 0.0], ["death", 0.3, 0.0], ["spawn_burst", 0.0, 0.0], ["spawn_burst", 0.2, 0.0]]
+		var poses := [["patrol", 0.0, 0.0], ["aggro", 0.25, 0.0], ["jump", 0.3, 1.4], ["fall", 0.1, 0.9],
+			["land", 0.15, 0.0], ["death", 0.5, 0.0], ["death", 1.2, 0.0], ["spawn_burst", 0.0, 0.0], ["spawn_burst", 0.5, 0.0]]
 		var staged: Array = []
 		var x := x0 + 84.0 * u
 		var k := 0
@@ -297,8 +297,8 @@ func _go() -> void:
 	if "gull" in todo:
 		await _strip_air(GULL, "fly", 8, 3.2, "seagull: fly - one wing beat, 0.48 s", "strip_gull_fly")
 		# one pose per state, in the air; below them the poop falling and the puddle it leaves
-		var poses := [["fly", 0.12, 0.0], ["aggro", 0.0, 0.0], ["telegraph", 0.0, 0.0], ["telegraph", 0.08, 0.0],
-			["dash", 0.0, 40.0], ["poop", 0.0, 0.0], ["death", 0.0, 0.0], ["death", 0.3, 0.0]]
+		var poses := [["fly", 0.12, 0.0], ["aggro", 0.0, 0.0], ["telegraph", 0.2, 0.0], ["telegraph", 0.6, 0.0],
+			["dash", 0.2, 40.0], ["death", 0.4, 0.0], ["death", 1.1, 0.0]]
 		var staged: Array = []
 		var x := x0 + 90.0 * u
 		var k := 0

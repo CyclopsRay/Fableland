@@ -15,15 +15,16 @@ nine suites clean — content 1173, boss 298, run 2039, feedback 251, flow 88, r
 recruit-and-shelter 418, VFX 1301, zone 6 115. Landing it is now a fast-forward-style merge
 with no unit work left.
 
-## Where it stands
+## Where it stands (2026-11-29, evening)
 
 | Step | State |
 |---|---|
-| Engine side of the redesign (walking tilt, sizes in metres, boss = crab × 2, seagull and poop hooks) | **done**, on the pilot's sheet; checks clean |
-| Crab design sheet + cast concept sheet for the owner | **sent 2026-11-29**, waiting for the pick (`Docs/Art/StyleExploration/vkfoes/review/`) |
-| The picked crab, animated | waits for the pick |
-| Seagull and poop art | waits for the concept review; the code and the tool are in and proven on stand-in art |
-| Boss crab | **done** as far as it can be: it already is the crab's sheet at twice the size, so it takes the new crab the moment the sheet is replaced |
+| Design sheets for the owner (crab, cast) | **done**: picked crab A1, seagull S2, the white poop |
+| The crab | **done, in the game**: seven clips from five Rika takes, its feet sunk 0.15 m into the sand (the owner saw it float) |
+| The boss crab | **done**: the same crab at twice the size (`BossCrab.SizeScale`), its hit and hurt shapes scaled with it |
+| The seagull and its poop | **done, in the game**: five clips from three Rika takes; the white drop and its puddle |
+| Old art | **removed**: the pilot's `crab_sheet.png/.json`, `crab_placeholder.svg`, `seagull_placeholder.svg`, `poop_placeholder.svg` |
+| Captures for the owner | sent: `Docs/Art/StyleExploration/vkfoes/rika/crab_ingame.gif`, `seagull_ingame.gif`, and the stills of every state |
 
 ## Blocked (lifted 2026-11-29, about 04:35 local, when the owner signed in again)
 
@@ -81,6 +82,20 @@ no-op and the placeholders look as before. `Docs/Art/StyleExploration/vkfoes/sta
 stages the foes in the real Arena for captures (clip strips, states, the boss beside the
 crab, live, and a film mode for Godot's movie writer).
 
+**The Vanilla Kingdom's foes, redrawn and animated (2026-11-29).** The owner picked crab A1
+(facing right, turned, the near claw giant), seagull S2 (the bandana bully) and the white
+poop from two GPT Image 2.5 concept sheets, and moved animation to Rika. The crab's seven
+clips come from five Rika takes (`walk`, `aggro`, `jump` cut into jump/fall/land, `death`,
+`curl` played backwards as `spawn_burst`), the seagull's five from three (`fly`, also its
+`aggro`; `dive`, cut into telegraph and dash; `death`); the poop's falling drop and puddle are
+the concept sheet's own drawings. `build_foes.py` writes `CrabFoe.tscn`, `BossCrab.tscn` (the
+crab at twice the size), `SeagullFoe.tscn`, `Poop.tscn` and the new `PoopSplat.tscn` straight
+from the Rika clip sheets: a clip's keys name a Rika sheet and span (`rika:jump:0-6`), a jump's
+frames are re-seated on the body with an atlas margin (`align="core"`), and the crab's
+picture sits 0.15 m into the sand (`sink_m`; the owner saw it float). Sizes: crab 1.9 m wide,
+seagull 2.0 m; bodies and every rule unchanged. The pilot's crab sheet and the three
+placeholder SVGs are gone. `FOES.gdd` §3 and §4 have the look and the clip table.
+
 ## Caveats for `KNOWLEDGE.md` (symptom → rule → why)
 
 ### A sprite that must rock about its feet: stand the node on the ground line, offset the picture (vk-foes, foe animation; designed in)
@@ -94,6 +109,40 @@ crab, live, and a film mode for Godot's movie writer).
   plays `death` on the same sprite. A clip whose turn belongs to the script (`turn="script"`,
   the seagull's dive) is the one exception, and the script must not write the property while
   any other clip plays.
+
+### A three-quarter creature stood on the walking line floats — sink its picture into the ground (vk-foes, the crab; the owner's catch, 2026-11-29)
+- **Symptom:** the new crab's leg tips were exactly on the floor line, like Pomegraknight's
+  feet, and the owner saw it float: in a three-quarter view the far legs end 5-15 px higher
+  than the near ones, and the beach's light cap reads as the ground's top surface, not its edge.
+- **Rule:** a foe seen from above draws its picture `sink_m` below its feet (`build_foes.py`;
+  the crab 0.15 m, into the top of the 0.4 m cap). The collision box does not move.
+- **Why:** a side-view fighter has one ground line; a creature drawn turned toward the viewer
+  stands on a surface, and the surface is the band under the line.
+
+### A Rika jump rises inside its frame — re-seat each frame on the body, with a margin (vk-foes, the crab's jump)
+- **Symptom:** "jumps on the spot … stays in the middle of the picture" still came back with
+  the crab rising 35-42 px in its frame; the game lifts the body as well, so the jump would
+  have been drawn twice as high and landed above its box.
+- **Rule:** clips with `align="core"` (`build_foes.py`) give each frame a margin
+  `Rect2(0, |dy|+dy, 0, 2|dy|)` that puts its body's core where the rest frame's is
+  (KNOWLEDGE v0.12.25: a margin, not an offset, so a flip keeps it).
+- **Why:** Rika draws an action as it would look on a stage; a game moves the body itself.
+
+### An open-ended Rika take drifts back to its start picture — cut it before the drift (vk-foes, the crab's death and curl)
+- **Symptom:** with no end picture, the death tipped the crab onto its back (frames 0-5) and
+  then sat it up again facing the camera; the curl tucked it in and then let it peek out.
+- **Rule:** an open-ended take is a source of frames, not a clip: pick the span that does the
+  action (`"frames"` in the job, or `rika:<job>:a-b` in the foe's clip table). For a pose to
+  end on, pin it with an end picture cut from the good frame of the first take (a re-roll).
+- **Why:** the start picture is the strongest pull Rika has (RikaAnimation.md §5).
+
+### Rika's API keeps nothing in the account's library (vk-foes, reference)
+- A job made through the API has `persist_images: false` and never shows on rika-ai.com; its
+  sheet sits on `cdn.rika-ai.com` for as long as Rika keeps it. The repo is the only full
+  copy: the raw sheet, the pictures sent and the job record in `<clip>/_rika/`, every call in
+  `Tools/rika/ledger.jsonl`. The owner asked where they were, 2026-11-29.
+- The tool's per-job "spent" counts a neighbour's charge when several are submitted in the
+  same second; read the balance across the batch (8 a 256 px clip).
 
 ### `BossFightCheck` can fail once on a busy machine (vk-foes; seen, not caused)
 - **Symptom:** with four other sessions building and running checks (load average near 9), one
@@ -169,31 +218,55 @@ beach beside Pomegraknight at its real speed, at twice the game's size and at ga
 
 ### Which clip comes from which tool
 
-| Foe | Clip | Tool | State |
-|---|---|---|---|
-| crab | `patrol` (the walk, with its tilt) | Rika, job `walk`, plus a rotation track in the scene | clip made; shown; not in the scene yet |
-| crab | `aggro` | Rika (an angry walk), or `walk` played faster | planned |
-| crab | `jump`, `fall`, `land` | Rika, one job `jump` cut into three | planned |
-| crab | `death` | Rika (flips on its back) | planned |
-| crab | `spawn_burst` | Rika: "curls into a ball", played backwards | planned |
-| seagull | `fly`, `aggro` | Rika | planned |
-| seagull | `telegraph`, `dash` | Rika (rears back, dives) | planned |
-| seagull | `poop`, `death` | Rika | planned |
-| poop | falling blob, puddle | the concept sheet's own two drawings (GPT Image 2.5) — nothing moves | cut out |
+| Foe | Clip | Tool |
+|---|---|---|
+| crab | design (the still A1) | GPT Image 2.5 (`VKF-CRAB-CONCEPT`, cell A1) |
+| crab | `patrol` | Rika `walk`, as it came, 15 fps |
+| crab | `aggro` | Rika `aggro` |
+| crab | `jump`, `fall`, `land` | Rika `jump` (frames 0-6, 7-10, 11-15), each frame re-seated on its shell in the scene |
+| crab | `death` (the husk) | Rika `death`, frames 0-3 and 5, held 0.5 s |
+| crab | `spawn_burst` | Rika `curl`, frames 0-9 backwards |
+| boss crab | all of the above | the crab's own clips; the node is scaled ×2 (`BossCrab.SizeScale`) |
+| seagull | design (the still S2) | GPT Image 2.5 (`VKF-GULL-CONCEPT`, cell S2) |
+| seagull | `fly`, `aggro` | Rika `fly` (14 and 20 fps) |
+| seagull | `telegraph`, `dash` | Rika `dive` (frames 0-7, 8-15) |
+| seagull | `death` (the husk) | Rika `death` |
+| seagull | `poop` | none: the drop leaves without a clip of its own |
+| poop | the falling drop, the puddle | GPT Image 2.5 (`VKF-GULL-CONCEPT`, the white pair), not animated |
 
 ### Rika ledger (this session; 8 credits a 256 px clip)
 
 | # | Job | Take | Credits | Kept? |
 |---|---|---|---:|---|
-| 1 | `crab` / `walk` (24 frames, start and end on the A1 still, seed 5101; job `76ae3123`) | first | 8 | shown to the owner 2026-11-29 (two GIFs in `Docs/Art/StyleExploration/vkfoes/rika/`); waiting for the yes |
+| 1 | `crab` / `walk` (24 frames, start and end on the A1 still, seed 5101; job `76ae3123`) | first | 8 | **yes** — the owner, 2026-11-29: "the rika version is good enough" (no extra tilt) |
+| 2 | `crab` / `aggro` (16 frames, loop, seed 5102) | first | 8 | **yes**, as it came: the giant claw up, snapping, frowning |
+| 3 | `crab` / `jump` (16 frames, start = end, seed 5103) | first | 8 | **yes**, cut into `jump` 0-6, `fall` 7-10, `land` 11-15, every frame re-seated on the shell (it rose ~35 px in its frame); no crouch or squash was drawn |
+| 4 | `crab` / `death` (16 frames, open end, seed 5104) | first | 8 | **partly**: frames 0-3 and 5 (it tips over onto its back); 6-15 sat it up facing the camera, frame 4 has a purple speck |
+| 5 | `crab` / `curl` (16 frames, open end, seed 5105) | first | 8 | **yes**: frames 0-9 played backwards are `spawn_burst` (tucked, eyes shut, unfolding to the still); not a full ball |
+| 6 | `seagull` / `fly` (16 frames, loop, seed 6101) | first | 8 | **yes**: two wing beats; `aggro` is the same clip at 20 fps |
+| 7 | `seagull` / `dive` (16 frames, open end, seed 6102) | first | 8 | **yes**: 0-7 rear back (`telegraph`), 8-15 the level, beak-first dart (`dash`, turned by the script) |
+| 8 | `seagull` / `death` (16 frames, open end, seed 6103) | first | 8 | **partly**: frames 0-9, the tumble; 10-15 hang upright |
 
-Balance 142 → 134. What the first take showed: the crab is A1 on every frame; the legs
-scuttle about four steps in the 23 frames kept (a step is six frames); the body rocks, but
-only a little (its upper half shifts about 12 px against its feet, twice per pass). So the
-scene's rotation track is kept and timed to Rika's own rock — `6° × cos(2π × 2 × (frame − 4) /
-23)` — which is the second GIF. Played at 15 frames a second: at the crab's 2.8 m/s a step
-then covers about 1.1 m.
+Eight calls, 64 credits (142 → 78), every one a first take.
+
+Balance 142 → 134 after the walk; 134 → 110 → 94 as calls 2-4 and the next three were
+submitted (8 each: the tool's per-job "spent" also counts a neighbour submitted in the same
+second). The lead's allowance for the foes: 80 credits, ten calls, without asking.
+
+What the takes showed: Rika keeps A1 on every frame of every take; it moves the body inside
+the frame when asked for a jump (fixed in the tool, `align="core"`); without an end picture
+it drifts back toward the still (the death sat up again) — a reliable death needs an end
+picture of the crab on its back, which a re-roll could take from death frame 5.
 
 ## Not done / left
 
-- Everything that needs an image (see "Where it stands").
+- **Re-roll candidates** (8 Rika credits each; 16 of the lead's 80 are left, the account has 78):
+  the crab's `death` with an end picture cut from death frame 5 (on its back), so it ends lying
+  there; the crab's `jump` asking for a crouch and a squash (it has neither). Both read well
+  enough now.
+- The seagull has no `poop` clip (the drop simply leaves it); `SeagullFoe.DropPoop` still asks
+  for one, which is a no-op until a clip exists.
+- `Docs/Art/RealmRepaintPipeline.md` §5 and §9 still describe the pilot's crab and say "the
+  seagull and its poop" are phase 2: beach-art owns that file on its branch; whoever lands both
+  should point its crab row at `Docs/FOES.gdd` §3 and drop the seagull from §9.
+- The two poop bugs under "Found on the way" are older than this branch and still open.

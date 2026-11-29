@@ -1,0 +1,70 @@
+{
+  "character": "crab",
+  "job": "death",
+  "take": null,
+  "endpoint": "generate-v2",
+  "request": {
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 224
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": false,
+      "seed": 5104,
+      "prompt": "Fixed 2D side view. A chibi orange-red cartoon crab stands on the ground facing right, turned a little toward the viewer: a round shell, two big eyes on stalks, one giant claw held low in front of its body, a small claw behind it, stubby legs. It is knocked out: it flips over onto its back, its legs kick in the air, its eyes turn into little crosses, then its legs go limp and it lies still on its back. Its body stays in the middle of the picture at the same size. Flat solid blue background, no effects, no dust, no particles, no shadow."
+    },
+    "references": [
+      "death_start.png"
+    ],
+    "reference_spec": {
+      "source": "Assets/Sprites/Foes/Crab/crab_still.png",
+      "canvas": [
+        256,
+        224
+      ],
+      "character_height": 130,
+      "anchor": [
+        0.5,
+        0.558
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128
+    }
+  },
+  "result": {
+    "gen_id": "ded82171-f2f2-40c4-ad14-acfa8e89b1aa",
+    "job_type": "animation",
+    "status": "succeeded",
+    "animation_version": 2,
+    "processing_stage": "generating",
+    "input_params": {
+      "seed": 5104,
+      "prompt": "Fixed 2D side view. A chibi orange-red cartoon crab stands on the ground facing right, turned a little toward the viewer: a round shell, two big eyes on stalks, one giant claw held low in front of its body, a small claw behind it, stubby legs. It is knocked out: it flips over onto its back, its legs kick in the air, its eyes turn into little crosses, then its legs go limp and it lies still on its back. Its body stays in the middle of the picture at the same size. Flat solid blue background, no effects, no dust, no particles, no shadow.",
+      "ai_expand": true,
+      "pixel_size": {
+        "x": 256,
+        "y": 224
+      },
+      "output_frames": 16,
+      "color_count": 128,
+      "use_mid_image": false,
+      "use_end_image": false
+    },
+    "output_params": null,
+    "created_at": "2026-11-29T13:12:51.155611+00:00",
+    "updated_at": null,
+    "error": null,
+    "outputs": 1
+  },
+  "seconds": 165.8,
+  "credits": {
+    "before": 134,
+    "after": 110,
+    "spent": 16
+  }
+}

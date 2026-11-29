@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Turn a foe's AI-made pose sheet into its sprite sheet and its scene.
+"""Write a foe's scenes from its art: Rika clip sheets (the way since 2026-11-29), or a pose sheet.
+
+The Rika route (`FOES[<foe>]["rika"]`): the foe is designed on a GPT Image 2.5 concept sheet,
+the owner picks a still, Rika animates it (`Tools/rika/jobs/<foe>.json`, `rika.py run`,
+`sheet.py build`), and this tool turns the clip sheets into `AtlasTexture`s and `Animation`s
+— a clip names a Rika sheet and a span of its frames, so nothing is counted by hand. Every
+Rika foe is rebuilt on every run (no original is needed). The pose-sheet route below is the
+pilot's (v0.12.17) and is kept for a foe that has no still to animate.
 
 Foes are characters. They are drawn in the fighters' one house style in every world —
 chibi pixel art, a bold dark outline, glossy cel shading (the owner's call, 2026-11-28;
@@ -94,70 +101,66 @@ def sway(length: float, degrees: float, beats: int = 4, first: int = 1):
 #         turn="script" leaves the turn to the foe's script while the clip plays (the seagull's
 #         dive is aimed in code) — every other clip of that foe then stands it level again.
 FOES = {
+    # Both foes are drawn by GPT Image 2.5 (a concept sheet the owner picked from) and animated
+    # by Rika from the picked still (the owner, 2026-11-29: "Crab A1 … Seagull S2, poop white
+    # one … ask [Rika] to generate anime for the foes"). Their jobs: Tools/rika/jobs/<foe>.json.
+    # A clip's keys name a Rika clip sheet: "rika:<job>" (all its frames) or "rika:<job>:a-b";
+    # extras: fps, reverse, hold (s on the last frame), turn="script".
     "crab": dict(
-        sheet="FOE-VK-CRAB", grid=(4, 4), flip=False,
-        cell=(256, 224),            # px on the sheet
+        cell=(256, 224),            # Rika's frame (Tools/rika/jobs/crab.json)
+        baseline=190,               # the frame row its feet stand on (the job's anchor puts them there)
         anchor="feet",
         foot_m=0.6875,              # the body's centre to its feet (CrabFoe.FootOffset)
+        sink_m=0.15,                # the picture sits this far into the sand: a three-quarter crab stood
+                                    # on the line floated (the owner, 2026-11-29)
+        width_m=1.9,                # the rest pose's width in the game
         body_m=(1.375, 1.375),      # the collision box
-        png="Assets/Sprites/Foes/Crab/crab_sheet.png",
         layer=2, mask=12,
         scenes=[
             dict(scene="Scenes/Foes/CrabFoe.tscn", script="res://Scripts/Foes/CrabFoe.cs", root="CrabFoe"),
-            # The boss is this crab enlarged (the owner, 2026-11-28): the same sheet, the same
-            # clips, the same body. BossCrab.cs doubles the whole node — sprite, collision,
-            # reach and hit circle together.
+            # The boss is this crab enlarged (the owner, 2026-11-28): the same clips, the same body.
+            # BossCrab.cs doubles the whole node — sprite, collision, reach and hit circle together.
             dict(scene="Scenes/Missions/BossCrab.tscn", script="res://Scripts/Missions/BossCrab.cs", root="BossCrab"),
         ],
-        poses=["walk0", "walk1", "walk2", "walk3",
-               "angry0", "angry1", "angry2", "angry3",
-               "crouch", "spring", "apex", "land",
-               "dead", "shell", "ball", "pop"],
+        rika={job: f"Assets/Sprites/Foes/Crab/crab_{job}/crab_{job}.png"
+              for job in ("walk", "aggro", "jump", "death", "curl")},
         clips={
-            "patrol": (True, 0.56, [(0.0, "walk0"), (0.14, "walk1"), (0.28, "walk2"), (0.42, "walk3")],
-                       dict(rock=sway(0.56, 7.0), smooth=True)),
-            "aggro": (True, 0.36, [(0.0, "angry0"), (0.09, "angry1"), (0.18, "angry2"), (0.27, "angry3")],
-                      dict(rock=sway(0.36, 9.0), smooth=True)),
-            "jump": (False, 0.40, [(0.0, "crouch"), (0.06, "spring")], {}),      # holds "spring" while it rises
-            "fall": (False, 0.20, [(0.0, "apex")], {}),
-            "land": (False, 0.14, [(0.0, "land")], {}),
-            "death": (False, 0.60, [(0.0, "dead"), (0.20, "shell")], {}),        # played by the husk (BaseFoe)
-            "spawn_burst": (False, 0.32, [(0.0, "ball"), (0.14, "pop")], {}),    # a crab born of a dead one
+            "patrol": (True, None, "rika:walk", dict(fps=15)),
+            "aggro": (True, None, "rika:aggro", {}),
+            # One Rika jump, cut in three and every frame re-seated on the shell: the game lifts the body.
+            "jump": (False, None, "rika:jump:0-6", dict(align="core")),      # the spring; holds while it rises
+            "fall": (False, None, "rika:jump:7-10", dict(align="core")),     # coming down, legs out
+            "land": (False, None, "rika:jump:11-15", dict(align="core", fps=20)),   # settling to the still
+            "death": (False, None, "rika:death", dict(hold=0.5)),  # tipped onto its back; played by the husk (BaseFoe)
+            "spawn_burst": (False, None, "rika:curl:0-9", dict(reverse=True)),   # a crab born of a dead one unfolds
         },
-        rest="walk0",
+        rest="rika:walk:0",
     ),
     "seagull": dict(
-        sheet="VKF-GULL", grid=(4, 4), flip=False,
         cell=(256, 256),
-        anchor="core",              # a flyer: every pose is centred on its body, so it holds still while it flaps
-        foot_m=0.0,                 # the sprite turns about the body's centre
-        body_m=(1.25, 0.875),       # the collision box
-        png="Assets/Sprites/Foes/Seagull/seagull_sheet.png",
+        baseline=128,               # a flyer: the frame's centre is its body's core (the job's anchor)
+        anchor="core",
+        foot_m=0.0,
+        width_m=2.0,                # the rest pose's width, wings spread
+        body_m=(1.25, 0.875),
         layer=2, mask=4,
         ext=[("PackedScene", "res://Scenes/Foes/Poop.tscn")],
         props=['PoopScene = ExtResource("{ext0}")'],
         scenes=[dict(scene="Scenes/Foes/SeagullFoe.tscn", script="res://Scripts/Foes/SeagullFoe.cs", root="SeagullFoe")],
-        poses=["fly0", "fly1", "fly2", "fly3",
-               "angry0", "angry1", "angry2", "angry3",
-               "windup0", "windup1", "dive", "drop",
-               "struck", "puff", "poop_fall", "poop_puddle"],
-        free=["poop_fall", "poop_puddle"],      # not the bird: centred on their own box
+        rika={job: f"Assets/Sprites/Foes/Seagull/seagull_{job}/seagull_{job}.png" for job in ("fly", "dive", "death")},
         clips={
-            "fly": (True, 0.48, [(0.0, "fly0"), (0.12, "fly1"), (0.24, "fly2"), (0.36, "fly3")], {}),
-            "aggro": (True, 0.32, [(0.0, "angry0"), (0.08, "angry1"), (0.16, "angry2"), (0.24, "angry3")], {}),
-            # the second before a dash: it hangs in place and shivers; the red is BaseFoe's tint
-            "telegraph": (True, 0.16, [(0.0, "windup0"), (0.08, "windup1")], dict(rock=[(0.0, -5.0), (0.08, 5.0)])),
-            "dash": (False, 0.50, [(0.0, "dive")], dict(turn="script")),         # aimed down its line by SeagullFoe
-            "poop": (False, 0.30, [(0.0, "drop")], {}),
-            "death": (False, 0.50, [(0.0, "struck"), (0.18, "puff")], {}),        # played by the husk (BaseFoe)
+            "fly": (True, None, "rika:fly", {}),
+            "aggro": (True, None, "rika:fly", dict(fps=20)),
+            "telegraph": (False, None, "rika:dive:0-7", {}),      # rears back and holds it; the red is BaseFoe's tint
+            "dash": (False, None, "rika:dive:8-15", dict(turn="script")),   # aimed down its line by SeagullFoe
+            "death": (False, None, "rika:death:0-9", dict(hold=0.3)),   # the tumble; played by the husk (BaseFoe)
         },
-        rest="fly1",
-        # Its droppings ride on the same sheet (FOES.gdd §4): the falling blob is Poop.tscn's
-        # sprite, the puddle is PoopSplat.tscn, which the PoopHazard lays on the ground.
-        poop=dict(blob="poop_fall", puddle="poop_puddle",
-                  blob_m=0.55,          # the falling blob's width
-                  puddle_m=1.3,         # the puddle's width (PoopProjectile.LingerBox is 1.25 m wide)
-                  radius_m=0.25,        # the projectile's collision circle
+        rest="rika:fly:0",
+        # Its droppings are the concept sheet's own two drawings (nothing in them moves):
+        # Poop.tscn shows the falling one, PoopSplat.tscn the puddle PoopHazard lays on the ground.
+        poop=dict(blob_png="Assets/Sprites/Foes/Seagull/poop_fall_still.png", blob_h_m=0.9,
+                  puddle_png="Assets/Sprites/Foes/Seagull/poop_puddle_still.png", puddle_m=1.3,
+                  radius_m=0.25,
                   scene="Scenes/Foes/Poop.tscn", splat="Scenes/Foes/PoopSplat.tscn",
                   script="res://Scripts/Foes/PoopProjectile.cs", layer=16, mask=13),
     ),
@@ -274,6 +277,20 @@ def rika_clip(path: str) -> dict:
     return json.loads((REPO / path).with_suffix(".json").read_text(encoding="utf-8"))
 
 
+_CORE_CACHE: dict = {}
+
+
+def core_y(path: str, box) -> float:
+    """The row of a frame's body core, in frame pixels (core_centre on its alpha)."""
+    key = (path, tuple(box))
+    if key not in _CORE_CACHE:
+        from PIL import Image
+        x, y, w, h = box
+        alpha = np.asarray(Image.open(REPO / path).convert("RGBA"))[y:y + h, x:x + w, 3].astype(np.float32) / 255.0
+        _CORE_CACHE[key] = core_centre(alpha)[1]
+    return _CORE_CACHE[key]
+
+
 def expand_clips(spec: dict):
     """The clip table with every `"rika:<clip>[:first-last]"` written out as keys.
 
@@ -285,6 +302,7 @@ def expand_clips(spec: dict):
     {frame name: (sheet path, (x, y, w, h))}."""
     cw, ch = spec["cell"]
     where, clips = {}, {}
+    spec["_align"] = {}                         # frame -> how it is re-seated in its cell (extras align=)
     if spec.get("png"):
         cols = spec["grid"][0]
         for i, pose in enumerate(spec["poses"]):
@@ -309,6 +327,9 @@ def expand_clips(spec: dict):
                 order.reverse()
             fps = float(extras.get("fps", rec.get("fps", 12)))
             keys = [(round(k / fps, 4), rika_frame(src, i)) for k, i in enumerate(order)]
+            if extras.get("align"):
+                for _, key in keys:
+                    spec["_align"][key] = extras["align"]
             length = round(len(order) / fps + float(extras.get("hold", 0.0)), 4)
         clips[clip] = (loop, length, keys, extras)
     rest = spec["rest"]
@@ -356,6 +377,13 @@ def write_scene(name: str, spec: dict, variant: dict, baseline: int, scale: floa
         emit(f'[sub_resource type="AtlasTexture" id="pose_{pose}"]')
         emit(f'atlas = ExtResource("{sheet_id[path]}")')
         emit(f"region = Rect2({x}, {y}, {w}, {h})")
+        if spec.get("_align", {}).get(pose) == "core":
+            # Re-seat the frame so its body's core is where the rest frame's is: the model drew
+            # the jump rising inside its frame, and the game already lifts the body. A margin
+            # moves the picture inside its texture and is mirrored with it (KNOWLEDGE v0.12.25).
+            dy = int(round(core_y(*where[rest]) - core_y(path, (x, y, w, h))))
+            if dy:
+                emit(f"margin = Rect2(0, {abs(dy) + dy}, 0, {2 * abs(dy)})")
         emit("")
 
     def animation(clip, loop, length, keys, extras):
@@ -419,7 +447,8 @@ def write_scene(name: str, spec: dict, variant: dict, baseline: int, scale: floa
     emit('[node name="Sprite2D" type="Sprite2D" parent="."]')
     lift = baseline - ch // 2                      # sheet px from the cell's middle down to the ground line
     if lift:
-        emit(f"position = Vector2(0, {num(spec['foot_m'] * PPM)})")     # the body's feet (FootOffset)
+        # the body's feet (FootOffset), and the sink that puts a three-quarter view into the ground
+        emit(f"position = Vector2(0, {num((spec['foot_m'] + spec.get('sink_m', 0.0)) * PPM)})")
     emit(f"scale = Vector2({num(scale)}, {num(scale)})")
     emit(f'texture = SubResource("pose_{rest}")')
     if lift:
@@ -435,49 +464,42 @@ def write_scene(name: str, spec: dict, variant: dict, baseline: int, scale: floa
 
 
 def write_poop(spec: dict, boxes: dict) -> list[Path]:
-    """The seagull's droppings, from two cells of its sheet: `Poop.tscn` (the projectile —
-    script, collision circle, the falling blob) and `PoopSplat.tscn` (the puddle's picture,
-    standing on its own origin, which `PoopHazard` lays on the ground it landed on)."""
+    """The seagull's droppings: `Poop.tscn` (the projectile — script, collision circle, the
+    falling drop, centred on the drop's own mass so the circle sits on it) and
+    `PoopSplat.tscn` (the puddle, standing on its own origin, which `PoopHazard` lays on the
+    ground it landed on)."""
+    from PIL import Image
     poop = spec["poop"]
-    cw, ch = spec["cell"]
-    cols = spec["grid"][0]
-
-    def region(pose):
-        i = spec["poses"].index(pose)
-        x0, y0, x1, y1 = boxes[pose]
-        return (i % cols) * cw + x0, (i // cols) * ch + y0, x1 - x0, y1 - y0
-
-    bx, by, bw, bh = region(poop["blob"])
-    px, py, pw, ph = region(poop["puddle"])
-    blob_scale = round(poop["blob_m"] * PPM / max(1, bw), 4)
-    puddle_scale = round(poop["puddle_m"] * PPM / max(1, pw), 4)
-    texture = f'[ext_resource type="Texture2D" path="res://{spec["png"]}" id="2"]'
+    blob = np.asarray(Image.open(REPO / poop["blob_png"]).convert("RGBA")).astype(np.float32) / 255.0
+    bh, bw = blob.shape[:2]
+    cx, cy = core_centre(blob[..., 3])
+    blob_scale = round(poop["blob_h_m"] * PPM / bh, 4)
+    puddle = Image.open(REPO / poop["puddle_png"])
+    pw, ph = puddle.size
+    puddle_scale = round(poop["puddle_m"] * PPM / pw, 4)
     splat = [
-        "[gd_scene load_steps=3 format=3]", "",
-        texture, "",
-        '[sub_resource type="AtlasTexture" id="puddle"]', 'atlas = ExtResource("2")',
-        f"region = Rect2({px}, {py}, {pw}, {ph})", "",
+        "[gd_scene load_steps=2 format=3]", "",
+        f'[ext_resource type="Texture2D" path="res://{poop["puddle_png"]}" id="1"]', "",
         '[node name="PoopSplat" type="Node2D"]', MARK, "",
         '[node name="Sprite2D" type="Sprite2D" parent="."]',
         f"scale = Vector2({num(puddle_scale)}, {num(puddle_scale)})",
-        'texture = SubResource("puddle")',
+        'texture = ExtResource("1")',
         f"offset = Vector2(0, {num(-ph / 2)})",          # its bottom edge lies on the node's origin
     ]
     scene = [
-        "[gd_scene load_steps=6 format=3]", "",
+        "[gd_scene load_steps=5 format=3]", "",
         f'[ext_resource type="Script" path="{poop["script"]}" id="1"]',
-        texture,
+        f'[ext_resource type="Texture2D" path="res://{poop["blob_png"]}" id="2"]',
         f'[ext_resource type="PackedScene" path="res://{poop["splat"]}" id="3"]', "",
         '[sub_resource type="CircleShape2D" id="shape"]', f"radius = {num(poop['radius_m'] * PPM)}", "",
-        '[sub_resource type="AtlasTexture" id="blob"]', 'atlas = ExtResource("2")',
-        f"region = Rect2({bx}, {by}, {bw}, {bh})", "",
         '[node name="Poop" type="Area2D"]',
         f"collision_layer = {poop['layer']}", f"collision_mask = {poop['mask']}",
         'script = ExtResource("1")', 'SplatScene = ExtResource("3")', MARK, "",
         '[node name="CollisionShape2D" type="CollisionShape2D" parent="."]', 'shape = SubResource("shape")', "",
         '[node name="Sprite2D" type="Sprite2D" parent="."]',
         f"scale = Vector2({num(blob_scale)}, {num(blob_scale)})",
-        'texture = SubResource("blob")',
+        'texture = ExtResource("2")',
+        f"offset = Vector2({num(bw / 2 - cx)}, {num(bh / 2 - cy)})",   # the drop's mass on the circle
     ]
     out = []
     for path, lines in ((poop["splat"], splat), (poop["scene"], scene)):
@@ -561,6 +583,39 @@ def export(name: str, src: Path | None, sheet_path=None) -> bool:
     return True
 
 
+def rika_scenes(name: str) -> bool:
+    """A foe whose every clip is a Rika clip sheet: nothing to cut. Its scale makes the rest
+    frame `width_m` wide; its ground line is the frame row the job stood its feet on."""
+    spec = FOES[name]
+    missing = [job for job, path in spec["rika"].items() if not (REPO / path).is_file()]
+    if missing:
+        print(f"  {name}: skipped — no Rika clip sheet yet for {', '.join(missing)} (Tools/rika/rika.py run {name} <job>)")
+        return False
+    from PIL import Image
+    _, where, rest = expand_clips(spec)
+    path, (x, y, w, h) = where[rest]
+    alpha = np.asarray(Image.open(REPO / path).convert("RGBA"))[y:y + h, x:x + w, 3]
+    mx0, _, mx1, _ = A.main_piece(alpha.astype(np.float32) / 255.0)
+    scale = round(spec["width_m"] * PPM / (mx1 - mx0), 4)
+    scenes = write_scenes(name, spec, spec["baseline"], scale, {})
+    clips, _, _ = expand_clips(spec)
+    meta = {
+        "foe": name, "frame": list(spec["cell"]), "baseline": spec["baseline"], "restWidthPx": int(mx1 - mx0),
+        "widthM": spec["width_m"], "builtAtPixelsPerMetre": PPM, "spriteScale": scale,
+        "sinkM": spec.get("sink_m", 0.0), "bodyM": list(spec["body_m"]), "footM": spec["foot_m"],
+        "clips": {clip: {"loop": loop, "length": length, "from": spec["clips"][clip][2], "frames": len(keys)}
+                  for clip, (loop, length, keys, _) in clips.items()},
+        "scenes": [variant["scene"] for variant in spec["scenes"]] + ([spec["poop"]["scene"], spec["poop"]["splat"]] if spec.get("poop") else []),
+        "style": "house (the fighters' chibi pixel art) — drawn by GPT Image 2.5, animated by Rika",
+        "pipeline": "Tools/rika (rika.py run, sheet.py build) -> Tools/foe_art/build_foes.py",
+    }
+    side = REPO / "Assets" / "Sprites" / "Foes" / name.capitalize() / f"{name}_clips.json"
+    side.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"  {name}: Rika clips -> scale {scale} ({spec['width_m']} m wide at {PPM:g} px/m); "
+          + ", ".join(str(sc.relative_to(REPO)) for sc in scenes))
+    return True
+
+
 def rescene(name: str) -> bool:
     """Rewrite a foe's scenes from its committed sheet's sidecar — no original needed. This is
     what follows a change of `Units.PixelsPerMeter`, or of a clip table."""
@@ -598,7 +653,9 @@ def main() -> int:
         if name not in FOES:
             print(f"unknown foe '{name}' (have: {', '.join(FOES)})", file=sys.stderr)
             return 2
-        if "--scenes" in sys.argv:
+        if FOES[name].get("rika"):
+            rika_scenes(name)                  # a Rika foe has nothing to cut: --scenes or not
+        elif "--scenes" in sys.argv:
             rescene(name)
         else:
             export(name, src, sheet_path)

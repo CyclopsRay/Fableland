@@ -1,74 +1,302 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=86 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Foes/CrabFoe.cs" id="1"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Crab/crab_sheet.png" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Crab/crab_walk/crab_walk.png" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Crab/crab_aggro/crab_aggro.png" id="3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Crab/crab_jump/crab_jump.png" id="4"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Crab/crab_death/crab_death.png" id="5"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Crab/crab_curl/crab_curl.png" id="6"]
 
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(88, 88)
 
-[sub_resource type="AtlasTexture" id="pose_walk0"]
+[sub_resource type="AtlasTexture" id="pose_walk_00"]
 atlas = ExtResource("2")
 region = Rect2(0, 0, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_walk1"]
+[sub_resource type="AtlasTexture" id="pose_walk_01"]
 atlas = ExtResource("2")
 region = Rect2(256, 0, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_walk2"]
+[sub_resource type="AtlasTexture" id="pose_walk_02"]
 atlas = ExtResource("2")
 region = Rect2(512, 0, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_walk3"]
+[sub_resource type="AtlasTexture" id="pose_walk_03"]
 atlas = ExtResource("2")
 region = Rect2(768, 0, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_angry0"]
+[sub_resource type="AtlasTexture" id="pose_walk_04"]
 atlas = ExtResource("2")
 region = Rect2(0, 224, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_angry1"]
+[sub_resource type="AtlasTexture" id="pose_walk_05"]
 atlas = ExtResource("2")
 region = Rect2(256, 224, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_angry2"]
+[sub_resource type="AtlasTexture" id="pose_walk_06"]
 atlas = ExtResource("2")
 region = Rect2(512, 224, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_angry3"]
+[sub_resource type="AtlasTexture" id="pose_walk_07"]
 atlas = ExtResource("2")
 region = Rect2(768, 224, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_crouch"]
+[sub_resource type="AtlasTexture" id="pose_walk_08"]
 atlas = ExtResource("2")
 region = Rect2(0, 448, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_spring"]
+[sub_resource type="AtlasTexture" id="pose_walk_09"]
 atlas = ExtResource("2")
 region = Rect2(256, 448, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_apex"]
+[sub_resource type="AtlasTexture" id="pose_walk_10"]
 atlas = ExtResource("2")
 region = Rect2(512, 448, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_land"]
+[sub_resource type="AtlasTexture" id="pose_walk_11"]
 atlas = ExtResource("2")
 region = Rect2(768, 448, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_dead"]
+[sub_resource type="AtlasTexture" id="pose_walk_12"]
 atlas = ExtResource("2")
 region = Rect2(0, 672, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_shell"]
+[sub_resource type="AtlasTexture" id="pose_walk_13"]
 atlas = ExtResource("2")
 region = Rect2(256, 672, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_ball"]
+[sub_resource type="AtlasTexture" id="pose_walk_14"]
 atlas = ExtResource("2")
 region = Rect2(512, 672, 256, 224)
 
-[sub_resource type="AtlasTexture" id="pose_pop"]
+[sub_resource type="AtlasTexture" id="pose_walk_15"]
 atlas = ExtResource("2")
 region = Rect2(768, 672, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_walk_16"]
+atlas = ExtResource("2")
+region = Rect2(0, 896, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_walk_17"]
+atlas = ExtResource("2")
+region = Rect2(256, 896, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_walk_18"]
+atlas = ExtResource("2")
+region = Rect2(512, 896, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_walk_19"]
+atlas = ExtResource("2")
+region = Rect2(768, 896, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_walk_20"]
+atlas = ExtResource("2")
+region = Rect2(0, 1120, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_walk_21"]
+atlas = ExtResource("2")
+region = Rect2(256, 1120, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_walk_22"]
+atlas = ExtResource("2")
+region = Rect2(512, 1120, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_00"]
+atlas = ExtResource("3")
+region = Rect2(0, 0, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_01"]
+atlas = ExtResource("3")
+region = Rect2(256, 0, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_02"]
+atlas = ExtResource("3")
+region = Rect2(512, 0, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_03"]
+atlas = ExtResource("3")
+region = Rect2(768, 0, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_04"]
+atlas = ExtResource("3")
+region = Rect2(0, 224, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_05"]
+atlas = ExtResource("3")
+region = Rect2(256, 224, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_06"]
+atlas = ExtResource("3")
+region = Rect2(512, 224, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_07"]
+atlas = ExtResource("3")
+region = Rect2(768, 224, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_08"]
+atlas = ExtResource("3")
+region = Rect2(0, 448, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_09"]
+atlas = ExtResource("3")
+region = Rect2(256, 448, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_10"]
+atlas = ExtResource("3")
+region = Rect2(512, 448, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_11"]
+atlas = ExtResource("3")
+region = Rect2(768, 448, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_12"]
+atlas = ExtResource("3")
+region = Rect2(0, 672, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_13"]
+atlas = ExtResource("3")
+region = Rect2(256, 672, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_aggro_14"]
+atlas = ExtResource("3")
+region = Rect2(512, 672, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_jump_00"]
+atlas = ExtResource("4")
+region = Rect2(0, 0, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_jump_01"]
+atlas = ExtResource("4")
+region = Rect2(256, 0, 256, 224)
+margin = Rect2(0, 2, 0, 2)
+
+[sub_resource type="AtlasTexture" id="pose_jump_02"]
+atlas = ExtResource("4")
+region = Rect2(512, 0, 256, 224)
+margin = Rect2(0, 24, 0, 24)
+
+[sub_resource type="AtlasTexture" id="pose_jump_03"]
+atlas = ExtResource("4")
+region = Rect2(768, 0, 256, 224)
+margin = Rect2(0, 50, 0, 50)
+
+[sub_resource type="AtlasTexture" id="pose_jump_04"]
+atlas = ExtResource("4")
+region = Rect2(0, 224, 256, 224)
+margin = Rect2(0, 70, 0, 70)
+
+[sub_resource type="AtlasTexture" id="pose_jump_05"]
+atlas = ExtResource("4")
+region = Rect2(256, 224, 256, 224)
+margin = Rect2(0, 80, 0, 80)
+
+[sub_resource type="AtlasTexture" id="pose_jump_06"]
+atlas = ExtResource("4")
+region = Rect2(512, 224, 256, 224)
+margin = Rect2(0, 84, 0, 84)
+
+[sub_resource type="AtlasTexture" id="pose_jump_07"]
+atlas = ExtResource("4")
+region = Rect2(768, 224, 256, 224)
+margin = Rect2(0, 82, 0, 82)
+
+[sub_resource type="AtlasTexture" id="pose_jump_08"]
+atlas = ExtResource("4")
+region = Rect2(0, 448, 256, 224)
+margin = Rect2(0, 48, 0, 48)
+
+[sub_resource type="AtlasTexture" id="pose_jump_09"]
+atlas = ExtResource("4")
+region = Rect2(256, 448, 256, 224)
+margin = Rect2(0, 30, 0, 30)
+
+[sub_resource type="AtlasTexture" id="pose_jump_10"]
+atlas = ExtResource("4")
+region = Rect2(512, 448, 256, 224)
+margin = Rect2(0, 16, 0, 16)
+
+[sub_resource type="AtlasTexture" id="pose_jump_11"]
+atlas = ExtResource("4")
+region = Rect2(768, 448, 256, 224)
+margin = Rect2(0, 10, 0, 10)
+
+[sub_resource type="AtlasTexture" id="pose_jump_12"]
+atlas = ExtResource("4")
+region = Rect2(0, 672, 256, 224)
+margin = Rect2(0, 4, 0, 4)
+
+[sub_resource type="AtlasTexture" id="pose_jump_13"]
+atlas = ExtResource("4")
+region = Rect2(256, 672, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_jump_14"]
+atlas = ExtResource("4")
+region = Rect2(512, 672, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_jump_15"]
+atlas = ExtResource("4")
+region = Rect2(768, 672, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_death_00"]
+atlas = ExtResource("5")
+region = Rect2(0, 0, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_death_01"]
+atlas = ExtResource("5")
+region = Rect2(256, 0, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_death_02"]
+atlas = ExtResource("5")
+region = Rect2(512, 0, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_death_03"]
+atlas = ExtResource("5")
+region = Rect2(768, 0, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_death_04"]
+atlas = ExtResource("5")
+region = Rect2(0, 224, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_curl_09"]
+atlas = ExtResource("6")
+region = Rect2(256, 448, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_curl_08"]
+atlas = ExtResource("6")
+region = Rect2(0, 448, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_curl_07"]
+atlas = ExtResource("6")
+region = Rect2(768, 224, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_curl_06"]
+atlas = ExtResource("6")
+region = Rect2(512, 224, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_curl_05"]
+atlas = ExtResource("6")
+region = Rect2(256, 224, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_curl_04"]
+atlas = ExtResource("6")
+region = Rect2(0, 224, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_curl_03"]
+atlas = ExtResource("6")
+region = Rect2(768, 0, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_curl_02"]
+atlas = ExtResource("6")
+region = Rect2(512, 0, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_curl_01"]
+atlas = ExtResource("6")
+region = Rect2(256, 0, 256, 224)
+
+[sub_resource type="AtlasTexture" id="pose_curl_00"]
+atlas = ExtResource("6")
+region = Rect2(0, 0, 256, 224)
 
 [sub_resource type="Animation" id="clip_RESET"]
 resource_name = "RESET"
@@ -79,173 +307,93 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0.0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [SubResource("pose_walk0")]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Sprite2D:rotation")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0.0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [0.0]
+"values": [SubResource("pose_walk_00")]
 }
 
 [sub_resource type="Animation" id="clip_patrol"]
 resource_name = "patrol"
-length = 0.56
+length = 1.5333
 loop_mode = 1
 tracks/0/type = "value"
 tracks/0/path = NodePath("Sprite2D:texture")
 tracks/0/keys = {
-"times": PackedFloat32Array(0.0, 0.14, 0.28, 0.42),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0.0, 0.0667, 0.1333, 0.2, 0.2667, 0.3333, 0.4, 0.4667, 0.5333, 0.6, 0.6667, 0.7333, 0.8, 0.8667, 0.9333, 1.0, 1.0667, 1.1333, 1.2, 1.2667, 1.3333, 1.4, 1.4667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [SubResource("pose_walk0"), SubResource("pose_walk1"), SubResource("pose_walk2"), SubResource("pose_walk3")]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Sprite2D:rotation")
-tracks/1/interp = 2
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0.0, 0.14, 0.28, 0.42),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 0,
-"values": [0.12217, 0.0, -0.12217, 0.0]
+"values": [SubResource("pose_walk_00"), SubResource("pose_walk_01"), SubResource("pose_walk_02"), SubResource("pose_walk_03"), SubResource("pose_walk_04"), SubResource("pose_walk_05"), SubResource("pose_walk_06"), SubResource("pose_walk_07"), SubResource("pose_walk_08"), SubResource("pose_walk_09"), SubResource("pose_walk_10"), SubResource("pose_walk_11"), SubResource("pose_walk_12"), SubResource("pose_walk_13"), SubResource("pose_walk_14"), SubResource("pose_walk_15"), SubResource("pose_walk_16"), SubResource("pose_walk_17"), SubResource("pose_walk_18"), SubResource("pose_walk_19"), SubResource("pose_walk_20"), SubResource("pose_walk_21"), SubResource("pose_walk_22")]
 }
 
 [sub_resource type="Animation" id="clip_aggro"]
 resource_name = "aggro"
-length = 0.36
+length = 0.9375
 loop_mode = 1
 tracks/0/type = "value"
 tracks/0/path = NodePath("Sprite2D:texture")
 tracks/0/keys = {
-"times": PackedFloat32Array(0.0, 0.09, 0.18, 0.27),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0.0, 0.0625, 0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375, 0.5, 0.5625, 0.625, 0.6875, 0.75, 0.8125, 0.875),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [SubResource("pose_angry0"), SubResource("pose_angry1"), SubResource("pose_angry2"), SubResource("pose_angry3")]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Sprite2D:rotation")
-tracks/1/interp = 2
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0.0, 0.09, 0.18, 0.27),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 0,
-"values": [0.15708, 0.0, -0.15708, 0.0]
+"values": [SubResource("pose_aggro_00"), SubResource("pose_aggro_01"), SubResource("pose_aggro_02"), SubResource("pose_aggro_03"), SubResource("pose_aggro_04"), SubResource("pose_aggro_05"), SubResource("pose_aggro_06"), SubResource("pose_aggro_07"), SubResource("pose_aggro_08"), SubResource("pose_aggro_09"), SubResource("pose_aggro_10"), SubResource("pose_aggro_11"), SubResource("pose_aggro_12"), SubResource("pose_aggro_13"), SubResource("pose_aggro_14")]
 }
 
 [sub_resource type="Animation" id="clip_jump"]
 resource_name = "jump"
-length = 0.4
+length = 0.5833
 tracks/0/type = "value"
 tracks/0/path = NodePath("Sprite2D:texture")
 tracks/0/keys = {
-"times": PackedFloat32Array(0.0, 0.06),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(0.0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [SubResource("pose_crouch"), SubResource("pose_spring")]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Sprite2D:rotation")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0.0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [0.0]
+"values": [SubResource("pose_jump_00"), SubResource("pose_jump_01"), SubResource("pose_jump_02"), SubResource("pose_jump_03"), SubResource("pose_jump_04"), SubResource("pose_jump_05"), SubResource("pose_jump_06")]
 }
 
 [sub_resource type="Animation" id="clip_fall"]
 resource_name = "fall"
-length = 0.2
+length = 0.3333
 tracks/0/type = "value"
 tracks/0/path = NodePath("Sprite2D:texture")
 tracks/0/keys = {
-"times": PackedFloat32Array(0.0),
-"transitions": PackedFloat32Array(1),
+"times": PackedFloat32Array(0.0, 0.0833, 0.1667, 0.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
-"values": [SubResource("pose_apex")]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Sprite2D:rotation")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0.0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [0.0]
+"values": [SubResource("pose_jump_07"), SubResource("pose_jump_08"), SubResource("pose_jump_09"), SubResource("pose_jump_10")]
 }
 
 [sub_resource type="Animation" id="clip_land"]
 resource_name = "land"
-length = 0.14
+length = 0.25
 tracks/0/type = "value"
 tracks/0/path = NodePath("Sprite2D:texture")
 tracks/0/keys = {
-"times": PackedFloat32Array(0.0),
-"transitions": PackedFloat32Array(1),
+"times": PackedFloat32Array(0.0, 0.05, 0.1, 0.15, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 1,
-"values": [SubResource("pose_land")]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Sprite2D:rotation")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0.0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [0.0]
+"values": [SubResource("pose_jump_11"), SubResource("pose_jump_12"), SubResource("pose_jump_13"), SubResource("pose_jump_14"), SubResource("pose_jump_15")]
 }
 
 [sub_resource type="Animation" id="clip_death"]
 resource_name = "death"
-length = 0.6
+length = 1.0
 tracks/0/type = "value"
 tracks/0/path = NodePath("Sprite2D:texture")
 tracks/0/keys = {
-"times": PackedFloat32Array(0.0, 0.2),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(0.0, 0.1, 0.2, 0.3, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 1,
-"values": [SubResource("pose_dead"), SubResource("pose_shell")]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Sprite2D:rotation")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0.0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [0.0]
+"values": [SubResource("pose_death_00"), SubResource("pose_death_01"), SubResource("pose_death_02"), SubResource("pose_death_03"), SubResource("pose_death_04")]
 }
 
 [sub_resource type="Animation" id="clip_spawn_burst"]
 resource_name = "spawn_burst"
-length = 0.32
+length = 0.625
 tracks/0/type = "value"
 tracks/0/path = NodePath("Sprite2D:texture")
 tracks/0/keys = {
-"times": PackedFloat32Array(0.0, 0.14),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(0.0, 0.0625, 0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375, 0.5, 0.5625),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [SubResource("pose_ball"), SubResource("pose_pop")]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Sprite2D:rotation")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0.0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [0.0]
+"values": [SubResource("pose_curl_09"), SubResource("pose_curl_08"), SubResource("pose_curl_07"), SubResource("pose_curl_06"), SubResource("pose_curl_05"), SubResource("pose_curl_04"), SubResource("pose_curl_03"), SubResource("pose_curl_02"), SubResource("pose_curl_01"), SubResource("pose_curl_00")]
 }
 
 [sub_resource type="AnimationLibrary" id="clips"]
@@ -270,9 +418,9 @@ metadata/pixels_per_meter = 64
 shape = SubResource("shape")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(0, 44)
-scale = Vector2(0.5639, 0.5639)
-texture = SubResource("pose_walk0")
+position = Vector2(0, 53.6)
+scale = Vector2(0.6538, 0.6538)
+texture = SubResource("pose_walk_00")
 offset = Vector2(0, -78)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
