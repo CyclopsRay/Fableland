@@ -22,8 +22,11 @@ using Godot;
 /// short stun holds it, a long one plays the stun loop once the hit-stop lets go; both end
 /// in the recovery. The check reads both, the line between them, a body in the loop that
 /// is shoved and presses buttons, her body with the stun clip taken out (which must hold
-/// the flinch as every stun did before), death in a held flinch and in the loop, and last
-/// Pomegraknight, the other fighter with a stun clip.
+/// the flinch as every stun did before), death in a held flinch and in the loop, then
+/// Pomegraknight, and last the three fighters whose loop is drawn from their idle pose
+/// (PumpKing, BOSS PumpKing, Sifu Pangda): each library drawn at one body size, a short stun
+/// held, a long one looped, idle after it; PumpKing's head riding on his collar through the
+/// loop, and his soul, which has no stun pose.
 ///
 /// What a headless run cannot see is the picture. In a window with <c>-- --shots=/abs/dir</c>
 /// it saves a square around her every few ticks of each state (<c>state_NN.png</c>), under a
@@ -35,6 +38,9 @@ public partial class PixolotlAnimCheck : Node
 {
     private const string ScenePath = "res://Scenes/Pixolotl.tscn";
     private const string PomegraknightPath = "res://Scenes/Pomegraknight.tscn";
+    private const string PumpKingPath = "res://Scenes/PumpKing.tscn";
+    private const string BossPumpKingPath = "res://Scenes/Bosses/BossPumpKing.tscn";
+    private const string SifuPangdaPath = "res://Scenes/SifuPangda.tscn";
     private const int HeadlessSpeedUp = 6;
     private const int FilmEveryTicks = 4;
     private const float CloseUp = 3f;        // the shots' camera, times the world's rest zoom
@@ -51,8 +57,16 @@ public partial class PixolotlAnimCheck : Node
     private static readonly HashSet<string> Fitted = new() { "hurt", "overcharge", "stun", "swim_in", "swim", "rewind" };
 
     /// <summary>What a body showed in one frame: read at the start of the frame, so it is what
-    /// the frame before drew (this node runs before its children).</summary>
-    private readonly record struct Look(string Clip, Texture2D Frame, float Speed, bool Playing, bool Stunned, bool HitStop);
+    /// the frame before drew (this node runs before its children). <c>Cell</c> is the sprite's
+    /// frame on a sheet cut by hframes and vframes (Sifu Pangda's clips); <c>Scale</c> its
+    /// scale's x.</summary>
+    private readonly record struct Look(string Clip, Texture2D Frame, float Speed, bool Playing, bool Stunned, bool HitStop,
+        int Cell, float Scale);
+
+    /// <summary>PumpKing's head in one frame, read with the <see cref="Look"/>: where it is, whether
+    /// it shows, and what his body says it should do.</summary>
+    private readonly record struct HeadLook(string Clip, Vector2 Head, bool HeadVisible, bool BodyVisible,
+        Vector2 Sway, bool Flip, bool Stunned);
 
     private readonly List<string> _problems = new();
     private readonly List<VirtualPad> _pads = new();
@@ -65,6 +79,8 @@ public partial class PixolotlAnimCheck : Node
     private float _restScale;
     private string _lastClip = "";
     private List<Look> _timeline;            // while set, every frame's look at the watched body
+    private List<HeadLook> _heads;           // while set, every frame's look at PumpKing's head
+    private Vector2 _headRest;               // where his head stood when he was made
 
     private static float FloorY => Units.Px(10f);
     private static Vector2 Start => new(Units.Px(30f), FloorY - Units.Px(1f));
@@ -74,6 +90,12 @@ public partial class PixolotlAnimCheck : Node
         foreach (VirtualPad pad in _pads) pad.StepProcess();
         if (!IsInstanceValid(_watched)) return;
         _timeline?.Add(LookAt(_watched));
+        if (_heads != null && _watched is PumpKing king)
+        {
+            Sprite2D head = king.GetNode<Sprite2D>("NeckHead");
+            _heads.Add(new HeadLook(Clip(king), head.Position, head.Visible, Sprite(king).Visible,
+                king.NeckSway, Sprite(king).FlipH, Stunned(king)));
+        }
         if (!_watchedIsHer) return;
         // This node runs before its children, so what it reads is the frame just shown. A
         // clip is "assigned" the moment it is asked for, but a player that had stopped (a
@@ -136,6 +158,9 @@ public partial class PixolotlAnimCheck : Node
             await ProbeDeath();
             CheckFits();
             await ProbePomegraknight();
+            await ProbePumpKing();
+            await ProbeBossPumpKing();
+            await ProbeSifuPangda();
         }
         finally
         {
@@ -502,6 +527,241 @@ public partial class PixolotlAnimCheck : Node
         Retire(body, pad);
     }
 
+    // ---------------------------------------------------------------- loops drawn from the idle pose
+
+    /// <summary>The stun rule on a fighter with no hurt clip, whose stun loop Rika drew from its
+    /// idle pose at another body size (PumpKing, BOSS PumpKing, Sifu Pangda): its library is
+    /// drawn at one size (<see cref="ExpectOneBodySize"/>); a short stun holds the frame on show;
+    /// a long one holds it for the hit-stop, then loops, longer than the clip, at its ratio, and
+    /// the animator picks idle after it, at 1x. The body is left standing for the fighter's own
+    /// probes.</summary>
+    private async Task<(CharacterController, VirtualPad)> ProbeLoopFromIdle(string who, string scene, string sheet, string film)
+    {
+        (CharacterController body, VirtualPad pad) = await Spawn(Start, scene: scene);
+        AnimationPlayer player = Player(body);
+        ExpectOneBodySize(who, player);
+        Expect(Clip(body) == "idle" && player.IsPlaying(), $"{who}: at rest shows '{Clip(body)}', not idle");
+
+        body.TakeHit(new HitInfo(20f, Vector2.Zero, ShortStun));
+        Texture2D atHit = Sprite(body).Texture;
+        int cellAtHit = Sprite(body).Frame;
+        _timeline = new List<Look>();
+        await Until(() => !Stunned(body), 120);
+        await Ticks(4);
+        List<Look> looks = Reel();
+        Expect(!looks.Exists(l => l.Clip == StunClip) && HeldWhileStunned(looks, atHit, cellAtHit),
+            $"{who}: a {ShortStun} s stun did not hold the frame on show");
+        Expect(Clip(body) == "idle" && player.IsPlaying() && AtRest(body),
+            $"{who}: after a short stun shows '{Clip(body)}' at {Fit(body):0.###}x, not idle at 1x");
+        await Ticks(60);
+
+        body.TakeHit(LongHit());
+        atHit = Sprite(body).Texture;
+        cellAtHit = Sprite(body).Frame;
+        _timeline = new List<Look>();
+        await Film(body, film, 30);                // the hit-stop, 0.8 s of stun, idle
+        List<Look> after = ExpectStunLoop(who, Reel(), atHit, sheet, cellAtHit, StunFit(player));
+        Expect(after.Count > 4 && after.GetRange(2, after.Count - 2).TrueForAll(
+                l => l.Clip == "idle" && l.Playing && Mathf.IsEqualApprox(l.Scale, _restScale)),
+            $"{who}: after the loop the animator did not pick idle at 1x");
+        return (body, pad);
+    }
+
+    /// <summary>PumpKing. His head is a sprite of its own on his collar: through the loop it rides
+    /// on the sway the clip keys frame by frame (mirrored when he faces left), it blinks with his
+    /// body, and after it is back where it stood. A soul has no stun pose: a stunned soul holds its
+    /// frame, and a soul that begins inside the loop puts a frame of its own on show at once and
+    /// holds it to the end of the stun.</summary>
+    private async Task ProbePumpKing()
+    {
+        (CharacterController body, VirtualPad pad) = await ProbeLoopFromIdle("PumpKing", PumpKingPath, "Pump_stun.png", "pump_stun");
+        ExpectNeckKeys(Player(body));
+
+        pad.Hold(ControlAction.MoveLeft);
+        await Ticks(6);
+        pad.ReleaseAll();
+        await Until(() => Clip(body) == "idle", 120);
+        await Ticks(20);
+        Expect(Sprite(body).FlipH && Clip(body) == "idle", $"PumpKing: walking left did not leave him facing left at rest (the test's own premise; '{Clip(body)}')");
+        // A shove, so the hit opens his i-frames and his body blinks through the stun.
+        body.TakeHit(new HitInfo(20f, new Vector2(-Units.Px(2f), 0f), LongStun) { Weight = HitWeight.Heavy });
+        _timeline = new List<Look>();
+        _heads = new List<HeadLook>();
+        await Until(() => !Stunned(body), 120);
+        await Ticks(6);
+        List<Look> looks = Reel();
+        List<HeadLook> heads = _heads;
+        _heads = null;
+        List<HeadLook> inLoop = heads.FindAll(h => h.Clip == StunClip && h.Stunned);
+        var sways = new HashSet<Vector2>();
+        foreach (HeadLook h in inLoop) sways.Add(h.Sway);
+        Expect(looks.Exists(l => l.Clip == StunClip) && inLoop.Count >= 8 && inLoop.TrueForAll(h => h.Flip),
+            $"PumpKing: the loop did not show facing left (the test's own premise; {Describe(looks)})");
+        Expect(sways.Count >= 3, $"PumpKing: his collar took {sways.Count} place(s) in the loop: the head did not follow it");
+        HeadLook off = heads.Find(h => !h.Head.IsEqualApprox(OnCollar(h)));
+        Expect(off == default, $"PumpKing: his head stood at {off.Head} with the collar's sway {off.Sway} ('{off.Clip}', facing left {off.Flip}), not at {OnCollar(off)}");
+        Expect(heads.Exists(h => h.Stunned && !h.BodyVisible) && heads.TrueForAll(h => h.HeadVisible == h.BodyVisible),
+            "PumpKing: his head did not blink with his body through the stun");
+        HeadLook last = heads.Count > 0 ? heads[^1] : default;
+        Expect(last.Clip == "idle" && last.Sway == Vector2.Zero && last.Head.IsEqualApprox(_headRest),
+            $"PumpKing: after the loop his head stands at {last.Head} ('{last.Clip}'), not at {_headRest}");
+        Retire(body, pad);
+
+        // A stunned soul: its frame held, then the soul clip again.
+        (body, pad) = await Spawn(Start, scene: PumpKingPath);
+        var king = (PumpKing)body;
+        pad.Tap(ControlAction.Skill1);
+        await Until(() => king.CurrentState == PumpKing.PKState.Soul, 90);
+        await Ticks(10);
+        Expect(king.CurrentState == PumpKing.PKState.Soul && Clip(body) == "soul",
+            $"PumpKing: Shift did not make him a soul (the test's own premise; '{Clip(body)}')");
+        body.TakeHit(LongHit());
+        Texture2D soulAtHit = Sprite(body).Texture;
+        _timeline = new List<Look>();
+        await Until(() => !Stunned(body), 120);
+        await Ticks(4);
+        looks = Reel();
+        Expect(!looks.Exists(l => l.Clip == StunClip) && HeldWhileStunned(looks, soulAtHit),
+            $"PumpKing: a stunned soul did not hold its frame ({Describe(looks)})");
+        Expect(Clip(body) == "soul" && Player(body).IsPlaying() && king.CurrentState == PumpKing.PKState.Soul,
+            $"PumpKing: after the stun his soul shows '{Clip(body)}', not the soul clip");
+        Retire(body, pad);
+
+        // Shift, then a long stun at once: the windup runs on through the stun and the soul
+        // begins inside the loop.
+        (body, pad) = await Spawn(Start, scene: PumpKingPath);
+        king = (PumpKing)body;
+        pad.Tap(ControlAction.Skill1);
+        await Until(() => king.SoulCommitted, 30);
+        body.TakeHit(LongHit());
+        _timeline = new List<Look>();
+        await Until(() => !Stunned(body), 120);
+        await Ticks(4);
+        looks = Reel();
+        int soul = looks.FindIndex(l => l.Clip == "soul");
+        bool premise = soul > 0 && looks.GetRange(0, soul).Exists(l => l.Clip == StunClip && l.Speed > 0f)
+            && soul + 2 < looks.Count && looks[soul + 1].Stunned;
+        Expect(premise, $"PumpKing: the soul did not begin inside the loop (the test's own premise; {Describe(looks)})");
+        if (premise)
+        {
+            Look held = looks[soul + 1];
+            List<Look> rest = looks.GetRange(soul + 1, looks.Count - soul - 1).FindAll(l => l.Stunned);
+            Expect(SheetOf(held.Frame).Contains("Pump_soul") && rest.TrueForAll(
+                    l => l.Clip == "soul" && l.Frame == held.Frame && Mathf.IsZeroApprox(l.Speed)),
+                $"PumpKing: a soul begun in the loop did not hold a frame of its own ({Describe(rest)})");
+        }
+        Expect(Clip(body) == "soul" && Player(body).IsPlaying(), $"PumpKing: after that stun his soul shows '{Clip(body)}', not the soul clip");
+        Retire(body, pad);
+    }
+
+    /// <summary>BOSS PumpKing is PumpKing on the Foe side, made from his scene: the same loop.</summary>
+    private async Task ProbeBossPumpKing()
+    {
+        (CharacterController body, VirtualPad pad) = await ProbeLoopFromIdle("BOSS PumpKing", BossPumpKingPath, "Pump_stun.png", "boss_pump_stun");
+        Expect(body.Side == CombatSide.Foe, "BOSS PumpKing: he is not on the Foe side (the test's own premise)");
+        Retire(body, pad);
+    }
+
+    /// <summary>Sifu Pangda: his clips cut a sheet by hframes and vframes, his loop too.</summary>
+    private async Task ProbeSifuPangda()
+    {
+        (CharacterController body, VirtualPad pad) = await ProbeLoopFromIdle("Sifu Pangda", SifuPangdaPath, "Sifu_stun.png", "sifu_stun");
+        Retire(body, pad);
+    }
+
+    /// <summary>Where PumpKing's head belongs in a frame: where it stood when he was made, moved by
+    /// his collar's sway (pixels of his reference sheet, times the scene's scale), mirrored
+    /// when he faces left.</summary>
+    private Vector2 OnCollar(HeadLook h) =>
+        _headRest + new Vector2(h.Flip ? -h.Sway.X : h.Sway.X, h.Sway.Y) * _restScale;
+
+    /// <summary>A library drawn at two body sizes: every clip keys its size ratio once, the stun
+    /// loop a ratio and every other clip 1, and the loop's body times its ratio is as tall as the
+    /// idle's, so the fighter is drawn at one size whatever it shows.</summary>
+    private void ExpectOneBodySize(string who, AnimationPlayer player)
+    {
+        bool looped = player.HasAnimation(StunClip) && player.GetAnimation(StunClip).LoopMode != Animation.LoopModeEnum.None;
+        Expect(looped, $"{who}: the stun clip is missing or does not loop");
+        if (!player.HasAnimation(StunClip)) return;
+        foreach (StringName name in player.GetAnimationList())
+        {
+            Animation clip = player.GetAnimation(name);
+            int fit = clip.FindTrack(".:SpriteFit", Animation.TrackType.Value);
+            bool keyed = fit >= 0 && clip.TrackGetKeyCount(fit) == 1;
+            Expect(keyed, $"{who}: '{name}' does not key its size ratio (SpriteFit)");
+            if (!keyed) continue;
+            float ratio = clip.TrackGetKeyValue(fit, 0).AsSingle();
+            Expect(name == StunClip ? ratio > 1.05f : Mathf.IsEqualApprox(ratio, 1f), $"{who}: '{name}' keys the size ratio {ratio:0.###}");
+        }
+        float idle = BodyHeight(FirstFrame(player.GetAnimation("idle")));
+        float stun = BodyHeight(FirstFrame(player.GetAnimation(StunClip)));
+        float drawn = stun * StunFit(player);
+        Expect(idle > 0f && Mathf.Abs(drawn / idle - 1f) < 0.02f,
+            $"{who}: the loop's body is drawn {drawn:0.#} px tall to the idle's {idle:0.#} (its ratio {StunFit(player):0.####})");
+    }
+
+    /// <summary>PumpKing's clips all key his collar's sway once a frame or once: (0, 0) in every
+    /// clip but the loop, which keys it on each of its frames and moves it.</summary>
+    private void ExpectNeckKeys(AnimationPlayer player)
+    {
+        foreach (StringName name in player.GetAnimationList())
+        {
+            Animation clip = player.GetAnimation(name);
+            int sway = clip.FindTrack(".:NeckSway", Animation.TrackType.Value);
+            Expect(sway >= 0 && clip.TrackGetKeyCount(sway) > 0, $"PumpKing: '{name}' does not key his collar's sway (NeckSway)");
+            if (sway < 0) continue;
+            var values = new HashSet<Vector2>();
+            for (int key = 0; key < clip.TrackGetKeyCount(sway); key++) values.Add(clip.TrackGetKeyValue(sway, key).AsVector2());
+            if (name == StunClip)
+            {
+                int frames = clip.FindTrack("Sprite2D:texture", Animation.TrackType.Value);
+                Expect(frames >= 0 && clip.TrackGetKeyCount(sway) == clip.TrackGetKeyCount(frames) && values.Count >= 3,
+                    $"PumpKing: his loop keys the sway {clip.TrackGetKeyCount(sway)} time(s), {values.Count} value(s), not once a frame");
+            }
+            else
+            {
+                Expect(values.Count == 1 && values.Contains(Vector2.Zero), $"PumpKing: '{name}' moves his collar");
+            }
+        }
+    }
+
+    private static float StunFit(AnimationPlayer player)
+    {
+        if (!player.HasAnimation(StunClip)) return 1f;
+        Animation clip = player.GetAnimation(StunClip);
+        int fit = clip.FindTrack(".:SpriteFit", Animation.TrackType.Value);
+        return fit >= 0 && clip.TrackGetKeyCount(fit) > 0 ? clip.TrackGetKeyValue(fit, 0).AsSingle() : 1f;
+    }
+
+    /// <summary>The sheet and the rectangle of it that a clip's first key shows: an AtlasTexture's
+    /// region, or a cell of a sheet cut by hframes and vframes (Sifu Pangda's clips).</summary>
+    private static (Texture2D Sheet, Rect2 Region) FirstFrame(Animation clip)
+    {
+        int texture = clip.FindTrack("Sprite2D:texture", Animation.TrackType.Value);
+        var first = clip.TrackGetKeyValue(texture, 0).As<Texture2D>();
+        if (first is AtlasTexture atlas) return (atlas.Atlas, atlas.Region);
+        int Key(string property, int none)
+        {
+            int track = clip.FindTrack($"Sprite2D:{property}", Animation.TrackType.Value);
+            return track >= 0 ? clip.TrackGetKeyValue(track, 0).AsInt32() : none;
+        }
+        int across = Key("hframes", 1), down = Key("vframes", 1), cell = Key("frame", 0);
+        Vector2 size = first.GetSize() / new Vector2(across, down);
+        return (first, new Rect2(new Vector2(cell % across, cell / across) * size, size));
+    }
+
+    /// <summary>How tall the body is in a frame, in its sheet's pixels: the rows with any alpha.
+    /// Read from the PNG on disk, not from the imported texture.</summary>
+    private static float BodyHeight((Texture2D Sheet, Rect2 Region) frame)
+    {
+        if (frame.Sheet == null) return 0f;
+        Image image = Image.LoadFromFile(ProjectSettings.GlobalizePath(frame.Sheet.ResourcePath));
+        if (image == null || image.IsEmpty()) return 0f;
+        Rect2 r = frame.Region;
+        var cell = new Rect2I((int)r.Position.X, (int)r.Position.Y, (int)r.Size.X, (int)r.Size.Y);
+        return image.GetRegion(cell).GetUsedRect().Size.Y;
+    }
+
     // ---------------------------------------------------------------- reading a stun
 
     /// <summary>The long stun of the filmed probes. Heavy, so its hit-stop (about 0.12 s) spans
@@ -510,13 +770,15 @@ public partial class PixolotlAnimCheck : Node
 
     /// <summary>A long stun, frame by frame from the hit: the frame on show at the hit held for
     /// the hit-stop, then the stun clip playing, and moving through its sheet, for the rest of
-    /// the stun. Returns the looks after the stun.</summary>
-    private List<Look> ExpectStunLoop(string who, List<Look> looks, Texture2D atHit, string sheet)
+    /// the stun, at its size ratio when one is given. A cell of -1 compares textures only.
+    /// Returns the looks after the stun.</summary>
+    private List<Look> ExpectStunLoop(string who, List<Look> looks, Texture2D atHit, string sheet,
+        int cellAtHit = -1, float fit = float.NaN)
     {
         int i = 0;
         bool held = true;
         for (; i < looks.Count && looks[i].HitStop; i++)
-            held &= looks[i].Frame == atHit && (i == 0 || Mathf.IsZeroApprox(looks[i].Speed));
+            held &= Shows(looks[i], atHit, cellAtHit) && (i == 0 || Mathf.IsZeroApprox(looks[i].Speed));
         // The first look is from before the body's frame ran: a hold needs one more.
         Expect(i > 1 && held, $"{who}: the frame on show at the hit was not held for the hit-stop ({i} frames)");
 
@@ -527,27 +789,37 @@ public partial class PixolotlAnimCheck : Node
         List<Look> shown = loop.Count > 2 ? loop.GetRange(2, loop.Count - 2) : new List<Look>();
         Expect(shown.Count >= 8 && shown.TrueForAll(l => l.Clip == StunClip && l.Playing && l.Speed > 0f),
             $"{who}: the stun clip did not play through the rest of the stun ({Describe(loop)})");
-        var frames = new HashSet<Texture2D>();
-        foreach (Look look in shown) frames.Add(look.Frame);
+        var frames = new HashSet<(Texture2D, int)>();
+        foreach (Look look in shown) frames.Add((look.Frame, look.Cell));
         Expect(frames.Count >= 3, $"{who}: the stun showed {frames.Count} frame(s) in {shown.Count}: it did not move");
-        Expect(shown.TrueForAll(l => l.Frame is AtlasTexture { Atlas: not null } a && a.Atlas.ResourcePath.EndsWith(sheet)),
+        Expect(shown.TrueForAll(l => SheetOf(l.Frame).EndsWith(sheet)),
             $"{who}: a frame on show in the stun is not on {sheet}");
+        if (!float.IsNaN(fit))
+            Expect(shown.TrueForAll(l => Mathf.Abs(l.Scale / _restScale - fit) < 0.001f),
+                $"{who}: the loop was not drawn at its size ratio {fit:0.####}");
         return looks.GetRange(i, looks.Count - i);
     }
 
-    /// <summary>Whether every frame drawn while stunned showed <paramref name="held"/> with the
-    /// player stopped (the first look may be from before the body's frame ran).</summary>
-    private static bool HeldWhileStunned(List<Look> looks, Texture2D held)
+    /// <summary>Whether every frame drawn while stunned showed <paramref name="held"/> (and, unless
+    /// it is -1, the sheet's <paramref name="cell"/>) with the player stopped (the first look may
+    /// be from before the body's frame ran).</summary>
+    private static bool HeldWhileStunned(List<Look> looks, Texture2D held, int cell = -1)
     {
         bool any = false;
         for (int i = 0; i < looks.Count; i++)
         {
             if (!looks[i].Stunned) continue;
             any = true;
-            if (looks[i].Frame != held || (i > 0 && !Mathf.IsZeroApprox(looks[i].Speed))) return false;
+            if (!Shows(looks[i], held, cell) || (i > 0 && !Mathf.IsZeroApprox(looks[i].Speed))) return false;
         }
         return any;
     }
+
+    private static bool Shows(Look look, Texture2D frame, int cell) => look.Frame == frame && (cell < 0 || look.Cell == cell);
+
+    /// <summary>The sheet a frame is cut from: an AtlasTexture's atlas, or the texture itself.</summary>
+    private static string SheetOf(Texture2D frame) =>
+        frame is AtlasTexture { Atlas: not null } atlas ? atlas.Atlas.ResourcePath : frame?.ResourcePath ?? "";
 
     private static string Describe(List<Look> looks)
     {
@@ -570,7 +842,8 @@ public partial class PixolotlAnimCheck : Node
     private static bool Stunned(CharacterController body) => (body.FeedbackState & FeedbackState.Stunned) != 0;
 
     private static Look LookAt(CharacterController body) => new(
-        Clip(body), Sprite(body).Texture, Player(body).SpeedScale, Player(body).IsPlaying(), Stunned(body), body.InHitStop);
+        Clip(body), Sprite(body).Texture, Player(body).SpeedScale, Player(body).IsPlaying(), Stunned(body), body.InHitStop,
+        Sprite(body).Frame, Sprite(body).Scale.X);
 
     // ---------------------------------------------------------------- stage and helpers
 
@@ -597,6 +870,7 @@ public partial class PixolotlAnimCheck : Node
         _pads.Add(pad);
         if (_shots != null) body.ShowDebugRanges = false;
         _restScale = Sprite(body).Scale.X;     // read before any clip has played
+        _headRest = body.GetNodeOrNull<Sprite2D>("NeckHead")?.Position ?? Vector2.Zero;
         _watched = body;
         _watchedIsHer = scene == ScenePath;    // her clip sizes are measured; another fighter's are not hers
         _lastClip = "";

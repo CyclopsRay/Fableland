@@ -260,8 +260,9 @@ Rika clips are 192 px, centred. Three rules follow:
 - The scene's `Sprite2D` scale (0.502 = the still's 0.21 × 612/256) is the only number in
   world units. It was written for `idle` and no tool rewrites it.
 - No clip keys `Sprite2D:scale`. Each keys **`SpriteFit`**, a ratio (1 for the older
-  sheets, 1.2266 for the Rika clips); the property is on `Pixolotl.cs` and multiplies the
-  scene's scale. A change of the world's scale changes one number in the scene.
+  sheets, 1.2266 for the Rika clips); the property is on `CharacterController` (on
+  `Pixolotl.cs` until PumpKing and Sifu Pangda needed it, §11) and multiplies the scene's
+  scale. A change of the world's scale changes one number in the scene.
 - A Rika frame carries a `margin` on its `AtlasTexture` so her body stands where the older
   clips put it. A margin mirrors when the sprite is flipped; `Sprite2D.offset` does not.
 
@@ -278,7 +279,9 @@ pose only (`CharacterController.StunPose`):
   hit-stop lasts 50 to 150 ms, so no stun under about 0.35 s plays the loop: a 0.1 s stun
   (a 20-damage hit) shows the held flinch, a jolt.
 - The kit's animator is not asked for a clip during the stun, and picks one when it ends.
-- A fighter without a `stun` clip holds its frame for every stun, as before.
+- A fighter without a `stun` clip holds its frame for every stun, as before (Cleopastar,
+  who has no AnimationPlayer). So does a fighter whose form of the moment has no stun pose
+  (`CanPlayStunClip`: PumpKing's soul).
 
 For her this gives: `hurt`, cut to start on the flinch, is put on screen at the moment of
 the hit and held by the hit-stop. A short stun holds it to the end. A stun that lasts plays
@@ -286,6 +289,8 @@ the hit and held by the hit-stop. A short stun holds it to the end. A stun that 
 recovery: `hurt` from the flinch. After a short stun it runs on by itself; after the loop
 her animator starts it. Pomegraknight's stun clip (four frames, from Unity) plays the same
 way. It was ported as a one-shot and now loops; he has no hurt clip, so his idle follows it.
+PumpKing's and Sifu Pangda's loops, made for the rule, start and end on their idle pose
+(§11).
 
 **Death.** The base class dims a dead body to 40 %, its stand-in for a death clip, and
 never asked a dead body's animator for a clip. Hers starts from the `Died` event and is
@@ -324,9 +329,9 @@ body in play, and that is how the game looks today.
 - The bubbles are still circles (`Bubble/` is not used).
 
 **The next fighter:** write `Tools/rika/animators/<name>.json` (run `measure` for the two
-numbers of each family), give the kit a `SpriteFit` property if its sheets are of more
-than one size (move Pixolotl's up to `CharacterController` then), `build`, and copy the
-check.
+numbers of each family), `build`, and copy the check. Every fighter has `SpriteFit` (the
+base class). A fighter whose library was written by hand can keep it and take one clip at
+a time from `Tools/rika/addclip.py` (§11).
 
 ## 9. Cost
 
@@ -344,6 +349,10 @@ credits a clip with the retakes, which is $0.38 to $0.93 depending on the pack.
 | `swim` a | 8 | yes |
 | `rewind` b | 8 | yes |
 
+Then, on 2026-11-29, for §11: PumpKing `stun` a and Sifu Pangda `stun` a, 8 each, both kept
+(the owner's "Yes, 16 only": no retakes). The balance went 78 → 62; the `vk-foes` session
+had spent its own 56 in between.
+
 ## 10. Not tested
 
 - V1 through the API (5 credits a call; the job `hurt_v1` is written and not run).
@@ -352,3 +361,55 @@ credits a clip with the retakes, which is $0.38 to $0.93 depending on the pack.
   not act out from words.
 - Frames below 256 px (6 credits), and Rika's own character, item and map generators.
 - A refund on a failed job (none failed).
+
+## 11. PumpKing's and Sifu Pangda's stun loops (2026-11-29)
+
+The stun rule (§8) plays a fighter's `stun` clip. These two had none, so every stun froze
+them. One Rika call each, on the owner's "Yes, 16 only" (no retakes):
+
+| | PumpKing | Sifu Pangda |
+|---|---|---|
+| Job | `jobs/pumpking.json`, `stun` | `jobs/sifupangda.json`, `stun` |
+| Start and end picture | his idle frame 0 (`Pump_idle_1`, 256 px cells), the body 192 px tall | his idle frame 0 (`Sifu_Idle`, 384 px cells), 192 px tall |
+| Size ratio (`SpriteFit`) | 226 / 192 = 1.1771 | 241 / 192 = 1.2552 |
+| Take | a (`032e9ac8`), 178 s | a (`f643ded2`), 180 s |
+| What came out | a groggy stagger: knees buckle, shoulders slump, arms spread for balance, then he recovers; headless on every frame | a groggy slump: head and shoulders sink about 8 px, held, then he recovers; on-model, eyes open, little side-to-side sway |
+| The clip | 15 frames (the 16th is the first again), a 10 fps loop, 1.5 s | the same |
+| In the scene | one `AtlasTexture` a frame, like his other clips | the sheet cut by `hframes` 4, `vframes` 4 and `frame`, like his other clips |
+
+Neither has a hurt flinch, so each loop starts and ends on idle frame 0 and passes through
+it (§5, second row). A stun of 0.3 to 1 s shows its first half, the slump, and the
+animator's idle follows. A hit that lands while PumpKing's 3.75 s idle has pumpkins in his
+hands jumps to the empty-handed frame 0 as the loop starts, under the hit's flash and
+effects.
+
+- **His head rides on his collar.** PumpKing's head is a sprite of its own (`NeckHead`).
+  `addclip.py sway` finds the frame-0 collar box (95 to 160 × 32 to 95 px of the clip) on
+  every frame and keys it on `PumpKing.NeckSway`, in pixels of his idle sheet: times the
+  sprite's scene scale it is world pixels, and it mirrors with the body. Every other clip
+  keys (0, 0). In the slump the collar goes up to 17.7 px left and 10.6 px down of his idle
+  sheet (9 and 5 world pixels); a head left where it was floats above the shoulders.
+  `SyncNeckHead` now runs on every live frame, so the head also blinks and tints with the
+  body through a stun or a hit-stop (before, it kept its last state until the stun ended).
+- **His soul has no stun pose.** The loop draws his body, so a stunned soul holds its
+  frame (`CanPlayStunClip`), and a soul that begins inside the loop (Shift's 0.5 s windup
+  runs on through a stun) puts its own frame on show at once and holds it.
+- **The cyan the model grew.** His idle frame 0 carries the website's dark teal ground in a
+  gap between coat and arm (36 px; KNOWLEDGE v0.12.24 on `#004040`). Rika grew it into a
+  bright cyan patch of up to 345 px a frame. `post.cut_family` (`sheet.py`) cuts that colour
+  family wherever it is, as ground: nothing of his leans cyan (measured: no body pixel
+  between 20 and 50). His older sheets still carry the teal; they were not touched.
+- **Sifu's patch of sand** under his feet stays in place through the loop.
+- **`Tools/rika/addclip.py`** adds one clip to a library written by hand, as `animator.py`
+  writes a whole one: `build` and `check <character> <job>` (exit 1 if the scene is stale),
+  `sway`. The job's `scene` table says how the fighter keys its frames (`cut`: `atlas` or
+  `grid`), which properties every other clip must key at rest (`rest_keys`), and the collar
+  box (`neck`). Every id it writes starts with `<job>_`.
+- **The check:** `PixolotlAnimCheck` reads PumpKing, BOSS PumpKing and Sifu Pangda after
+  Pomegraknight (240 checks): each library at one body size, a short stun held, a long one
+  looped at its ratio, idle after it; PumpKing's head on his collar through the loop facing
+  left, blinking with him; a stunned soul held; a soul begun in the loop holding a soul frame.
+- **Pictures**, in `Docs/Art/RikaAnimation/`: `stun_before_after_pumpking.gif` and
+  `stun_before_after_sifupangda.gif` (the check's squares, the frozen frame of the
+  `stun-clip` branch and the loop, side by side from the hit), and in `PumpKing/` and
+  `SifuPangda/` each clip's frames and its GIF beside the idle at one body size.
