@@ -166,3 +166,15 @@ appears in your backpack; one is `Perishable(1d)`, guess which).
 
 *Graduated so far: (none — file created v0.3.5). Move entries to their GDDs via the
 change workflow and leave a pointer here.*
+
+## Art direction (the owner's ideas)
+
+- **A palette that sets the battlefield apart from decoration and background.** The owner,
+  2026-11-29: "for the standable part it should be lighter, for now. But we also can make future
+  edition, for example, create a palate to distinguish the front battlefield and the
+  decorations/background." Today's rule, kept for now: every standable top is lighter than what
+  is around it. *(The session's reading of the idea, not the owner's words:)* per realm, one
+  family of values and saturations kept for what a fighter can stand on or touch, and another
+  for everything that is only looked at, so the playfield reads at a glance without an edge
+  line. Open: whether fighters and foes share the battlefield's family, and how it meets each
+  realm's one medium (`Docs/Art/RealmStyleBible.md`).

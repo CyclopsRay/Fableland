@@ -9,6 +9,24 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.12.28** — **The owner's three yeses, and the line pushed** (docs only). `vk-foes` and
+  `mugshots` moved to Opus; the stun change started in its own session (`stun-clip`); `main` and
+  `LocalTimeScale` fast-forwarded from v0.12.21 and pushed. House rule 3 answered: a standable
+  top is lighter than what is around it, for now; the owner's idea of a palette that sets the
+  battlefield apart from decoration and background is in `Docs/IDEAS.md`. `HANDOFF.md` §0.
+- **0.12.27** — **The owner's picks, corrected from the review page** (docs only). The page's
+  database held three picks the chat did not spell out: a stunned fighter **plays the stun clip**
+  (v0.12.26's hand-off had read "fine" as "keep the frozen frame"), PumpKing shoved out of his
+  prison is left as it is, and the full-size originals go to `fableland/ArtOriginals/`. The stun
+  change for fighters is not started: it waits for the owner's word to start its session.
+  `HANDOFF.md` §0.
+- **0.12.26** — **The owner's picks of 2026-11-29, recorded** (docs only; no code, art or data).
+  Crab A1, seagull S2, the white poop, and Rika to animate the foes; Pomegraknight's faces
+  approved, so the other four fighters are drawn the same way; the four town and castle concepts
+  approved, with the owner's doubt that the game can look the same, for which a new session on
+  Opus (`vk-kit`) separates one concept into standardised pieces and shows it in the game beside
+  the picture. `HANDOFF.md` §0 has the words, who was told what, and the usage figures (the
+  weekly Fable limit at 91 %).
 - **0.12.25** — **Pixolotl is animated** (the `rika-anim` session's hook-up, merged after the owner
   saw the pictures: "Pixolotl's looks good"). Her scene held one still; it now holds an
   AnimationPlayer with twelve clips, written from data (`Tools/rika/animators/pixolotl.json`) by
