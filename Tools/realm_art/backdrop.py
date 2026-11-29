@@ -19,8 +19,10 @@ of the set is a map layer and a piece is a placed tile. `Tools/realm_maps/backdr
 
 Rules the set is built on (`Docs/Art/RealmRepaintPipeline.md` has the reasons):
 
-* **Metres, not cells.** Sizes and places are metres; the cell is derived (`M_PER_CELL`), so
-  the set survives a change of grid. A size is a whole number of metres, even for now.
+* **Metres, not cells.** Sizes and places are metres. `common.write_manifest` takes 2 m modules
+  (`M_PER_MODULE`) and writes 1 m cells, and the registry line takes metres, so the set does not
+  know the grid. A size is a whole EVEN number of metres: the art tools and the map kit both
+  compose on the 2 m module.
 * **One vertical parallax for the whole set** (`PY`). Layers slide past each other sideways
   only; what was composed above the horizon stays above it at any camera height.
 * **Overlap, never abut.** A piece that must meet another (far land on the horizon) reaches
@@ -45,7 +47,7 @@ from PIL import Image
 import common as C
 
 PX_PER_M = 64                         # the density map art is painted at (house rule, every realm)
-M_PER_CELL = C.CELL / PX_PER_M        # 2 m today; 1 m when the grid becomes one metre
+M_PER_MODULE = C.CELL / PX_PER_M      # common.py counts 2 m modules; write_manifest writes 1 m cells
 VIEW_M = (36.0, 20.25)                # one screen of the design view, in metres
 PY = 0.04                             # the one vertical parallax of every backdrop layer
 DOCS = C.REPO / "Docs" / "Art" / "Realms"
@@ -83,7 +85,7 @@ class Backdrop:
         w_m, h_m = size_m
         for v in (w_m, h_m):
             if v <= 0 or abs(v / 2.0 - round(v / 2.0)) > 1e-6:
-                raise ValueError(f"{tile}: sizes are whole even metres (got {size_m}) — they must fit the 2 m and the 1 m grid")
+                raise ValueError(f"{tile}: sizes are whole even metres (got {size_m}) — the art tools and the map kit compose on the 2 m module")
         W, H = int(round(w_m * density)), int(round(h_m * density))
         if img.shape[1] != W or img.shape[0] != H:
             img = np.clip(C.resize(img, W, H), 0.0, 1.0)
@@ -104,11 +106,11 @@ class Backdrop:
             path = out_dir / f"{p['stem']}.png"
             C.to_pil(p["img"]).save(path, optimize=True)
             wanted.update({path.name, path.name[:-4] + ".tile.json"})
-            cells = (round(p["size_m"][0] / M_PER_CELL), round(p["size_m"][1] / M_PER_CELL))
+            modules = (round(p["size_m"][0] / M_PER_MODULE), round(p["size_m"][1] / M_PER_MODULE))
             extra = dict(self.provenance(p["sheet"]), tileSet=self.set_id,
                          sizeMeters={"w": p["size_m"][0], "h": p["size_m"][1]},
                          backdropLayer=p["layer"], pipeline="Tools/realm_art/backdrop.py")
-            C.write_manifest(path, p["tile"], p["name"], "Decoration", cells[0], cells[1],
+            C.write_manifest(path, p["tile"], p["name"], "Decoration", modules[0], modules[1],
                              brief + " SUBJECT: " + p["subject"], fill=True, extra=extra)
             print(f"  {p['tile']:26s} {p['img'].shape[1]}x{p['img'].shape[0]}  {p['size_m'][0]:g} x {p['size_m'][1]:g} m  [{p['layer']}]")
         for stale in sorted(out_dir.glob("*")):          # a piece that left the recipe leaves the folder

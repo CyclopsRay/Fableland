@@ -23,6 +23,8 @@ public partial class ShakeCamera2D : Camera2D
     // reference to the player's CharacterController. Only a Player-side body has one.
     public static ShakeCamera2D Instance { get; private set; }
 
+    // Every pixel number in this class is a DESIGN-VIEW pixel — what the eye sees on the
+    // 1152 × 648 screen — and is turned into world pixels only where it is applied.
     [Export] public float MaxOffset = 30f;      // px at full trauma
     [Export] public float Decay = 3f;           // trauma lost per second
     /// <summary>How fast the shake wanders. Tuned so the offset reverses about twenty times
@@ -59,13 +61,21 @@ public partial class ShakeCamera2D : Camera2D
     public Vector2 KickOffset => _kick;
     /// <summary>The extra zoom of the punch in progress (0.02 = 1.02×).</summary>
     public float PunchAmount => _punch;
-    /// <summary>The offset this camera applied last frame (shake + kick), px.</summary>
+    /// <summary>The offset this camera applied last frame (shake + kick), in design-view px.</summary>
     public Vector2 AppliedOffset => _offset;
 
     public override void _EnterTree() => Instance = this;
     public override void _ExitTree() { if (Instance == this) Instance = null; }
 
-    public override void _Ready() => _noise = NewNoise();
+    public override void _Ready()
+    {
+        _noise = NewNoise();
+        // A scene authors its zoom against the design view (1 = the 36 m × 20.25 m screen).
+        // The world is denser than that view (Units.ViewZoom), so the camera rests at the
+        // product: every fighter's camera gets the same world on screen without a number
+        // in its scene.
+        Zoom *= Units.ViewZoom;
+    }
 
     private static FastNoiseLite NewNoise() => new()
     {
@@ -159,7 +169,7 @@ public partial class ShakeCamera2D : Camera2D
         if (offset != _offset)
         {
             _offset = offset;
-            Offset = offset;
+            Offset = offset * Units.WorldPerViewPixel;   // Camera2D.Offset is in world pixels
         }
 
         // Roll. A camera ignores rotation by default; it is switched on only while rolling,

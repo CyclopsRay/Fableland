@@ -61,7 +61,7 @@ public partial class PapelPicadoGhost : Node2D
         Color fill = new Color(0.95f, 0.42f, 0.10f, _alpha);
         Color edge = new Color(1f, 0.80f, 0.28f, _alpha);
         DrawCircle(Vector2.Zero, Units.Px(0.45f), fill);
-        DrawArc(Vector2.Zero, Units.Px(0.45f), 0f, Mathf.Tau, 20, edge, 2f);
+        DrawArc(Vector2.Zero, Units.Px(0.45f), 0f, Mathf.Tau, 20, edge, Units.ViewPx(2f));
         DrawCircle(Vector2.Zero, Units.Px(0.13f), new Color(0.25f, 0.08f, 0.18f, _alpha));
     }
 }

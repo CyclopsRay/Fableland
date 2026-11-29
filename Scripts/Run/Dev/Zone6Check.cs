@@ -44,7 +44,11 @@ public partial class Zone6Check : Node
 
     private const int SpeedUp = 8;
     private const float Tick = 1f / 60f;
-    private const float FloorY = 600f;
+
+    /// <summary>One design pixel (1/32 m) in world pixels. This check's stages were laid out in
+    /// typed pixels when a pixel was 1/32 m; `3000f * Dp` is that same place, in metres.</summary>
+    private const float Dp = Units.WorldPerViewPixel;
+    private const float FloorY = 600f * Dp;
     private const string PlayerScene = "res://Scenes/Pomegraknight.tscn";
     private const string CrabScene = "res://Scenes/Foes/CrabFoe.tscn";
     private const string SeedScene = "res://Scenes/PomeSeed.tscn";
@@ -361,9 +365,9 @@ public partial class Zone6Check : Node
     {
         var stage = new Node2D { Name = "Stage" };
         AddChild(stage);
-        AddBox(stage, new Rect2(x0, floorY, x1 - x0, 200f));
-        AddBox(stage, new Rect2(x0 - 40f, floorY - 2000f, 40f, 2200f));
-        AddBox(stage, new Rect2(x1, floorY - 2000f, 40f, 2200f));
+        AddBox(stage, new Rect2(x0, floorY, x1 - x0, 200f * Dp));
+        AddBox(stage, new Rect2(x0 - 40f * Dp, floorY - 2000f * Dp, 40f * Dp, 2200f * Dp));
+        AddBox(stage, new Rect2(x1, floorY - 2000f * Dp, 40f * Dp, 2200f * Dp));
         return stage;
     }
 
@@ -408,9 +412,9 @@ public partial class Zone6Check : Node
     /// together — the law's gets two jumps where the other gets one, each 75% as high.</summary>
     private async Task ProbeQinggong()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        CharacterController plain = Fighter(stage, PlayerScene, new Vector2(800f, FloorY - 32f), out VirtualPad plainPad);
-        CharacterController light = Fighter(stage, PlayerScene, new Vector2(2400f, FloorY - 32f), out VirtualPad lightPad);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        CharacterController plain = Fighter(stage, PlayerScene, new Vector2(800f * Dp, FloorY - 32f * Dp), out VirtualPad plainPad);
+        CharacterController light = Fighter(stage, PlayerScene, new Vector2(2400f * Dp, FloorY - 32f * Dp), out VirtualPad lightPad);
         ArenaRulesApplier.ApplyToFighter(light, ArenaRules.Build("BM", null, Zone6Role.None));
         await Ticks(20);
 
@@ -469,14 +473,14 @@ public partial class Zone6Check : Node
     /// falls from the same height, one at ×0.5 — it must fall half as far.</summary>
     private async Task ProbeGravity()
     {
-        Node2D stage = BuildStage(0f, 6000f);
+        Node2D stage = BuildStage(0f, 6000f * Dp);
         var half = new ArenaRules { Zone6Gravity = 0.5f };
-        CharacterController fighter = Spawn<CharacterController>(stage, PlayerScene, new Vector2(600f, FloorY - 1400f));
-        CharacterController control = Spawn<CharacterController>(stage, PlayerScene, new Vector2(1200f, FloorY - 1400f));
+        CharacterController fighter = Spawn<CharacterController>(stage, PlayerScene, new Vector2(600f * Dp, FloorY - 1400f * Dp));
+        CharacterController control = Spawn<CharacterController>(stage, PlayerScene, new Vector2(1200f * Dp, FloorY - 1400f * Dp));
         fighter.UseControls(new VirtualPad());
         control.UseControls(new VirtualPad());
-        CrabFoe crab = Spawn<CrabFoe>(stage, CrabScene, new Vector2(2400f, FloorY - 1400f));
-        CrabFoe crabControl = Spawn<CrabFoe>(stage, CrabScene, new Vector2(3000f, FloorY - 1400f));
+        CrabFoe crab = Spawn<CrabFoe>(stage, CrabScene, new Vector2(2400f * Dp, FloorY - 1400f * Dp));
+        CrabFoe crabControl = Spawn<CrabFoe>(stage, CrabScene, new Vector2(3000f * Dp, FloorY - 1400f * Dp));
         ArenaRulesApplier.ApplyToFighter(fighter, half);
         ArenaRulesApplier.ApplyToFoe(crab, half);
         Expect(Near(fighter.GravityScale, 0.5f, 1e-6f) && Near(crab.GravityScale, 0.5f, 1e-6f) && Near(control.GravityScale, 1f, 1e-6f),
@@ -488,8 +492,8 @@ public partial class Zone6Check : Node
         PomeSeed heavy = seedScene.Instantiate<PomeSeed>();
         stage.AddChild(light);
         stage.AddChild(heavy);
-        light.GlobalPosition = new Vector2(4000f, FloorY - 1400f);
-        heavy.GlobalPosition = new Vector2(4600f, FloorY - 1400f);
+        light.GlobalPosition = new Vector2(4000f * Dp, FloorY - 1400f * Dp);
+        heavy.GlobalPosition = new Vector2(4600f * Dp, FloorY - 1400f * Dp);
         light.Init(Vector2.Zero, null, false, 1f, fighter);
         heavy.Init(Vector2.Zero, null, false, 1f, control);
 
@@ -525,9 +529,9 @@ public partial class Zone6Check : Node
 
         foreach ((string id, string scenePath) in Debug.ProtagonistRoster.Entries)
         {
-            Node2D stage = BuildStage(0f, 6000f);
-            CharacterController seal = Fighter(stage, scenePath, new Vector2(800f, FloorY - 40f), out VirtualPad sealPad);
-            CharacterController free = Fighter(stage, scenePath, new Vector2(3200f, FloorY - 40f), out VirtualPad freePad);
+            Node2D stage = BuildStage(0f, 6000f * Dp);
+            CharacterController seal = Fighter(stage, scenePath, new Vector2(800f * Dp, FloorY - 40f * Dp), out VirtualPad sealPad);
+            CharacterController free = Fighter(stage, scenePath, new Vector2(3200f * Dp, FloorY - 40f * Dp), out VirtualPad freePad);
             ArenaRulesApplier.ApplyToFighter(seal, rules);
             await Ticks(20);
             string who = $"seals: {id}";
@@ -540,8 +544,8 @@ public partial class Zone6Check : Node
                 Expect(Near(seal.AttackIntervalSeconds / free.AttackIntervalSeconds, 1.2f, 0.01f), $"{who}: attacks every {seal.AttackIntervalSeconds:0.00} s, the kit every {free.AttackIntervalSeconds:0.00} s; Hesitation adds 20%");
 
             // Damage taken, through the defense pool.
-            float dealtSealed = seal.TakeHit(new HitInfo(40f, Vector2.Zero), seal.GlobalPosition + new Vector2(-50f, 0f));
-            float dealtFree = free.TakeHit(new HitInfo(40f, Vector2.Zero), free.GlobalPosition + new Vector2(-50f, 0f));
+            float dealtSealed = seal.TakeHit(new HitInfo(40f, Vector2.Zero), seal.GlobalPosition + new Vector2(-50f * Dp, 0f));
+            float dealtFree = free.TakeHit(new HitInfo(40f, Vector2.Zero), free.GlobalPosition + new Vector2(-50f * Dp, 0f));
             Expect(dealtFree > 0f && Near(dealtSealed / dealtFree, 1.15f, 0.01f), $"{who}: a 40-point hit dealt {dealtSealed:0.0} sealed and {dealtFree:0.0} free; Smoulder adds 15%");
 
             // Cooldowns: the same skill pressed on both bodies; where the kit starts one, the
@@ -599,12 +603,12 @@ public partial class Zone6Check : Node
         Func<string, int> stacks = null, Func<CharacterController> player = null)
     {
         BossDef def = BossTable.Mara;
-        CharacterController boss = Spawn<CharacterController>(stage, BossTable.PumpKing.ScenePath, new Vector2(2000f, FloorY - 32f));
+        CharacterController boss = Spawn<CharacterController>(stage, BossTable.PumpKing.ScenePath, new Vector2(2000f * Dp, FloorY - 32f * Dp));
         ((IBossFighter)boss).BeginFight(def, 8, new BossArena(new[] { boss.GlobalPosition }, 0));
         boss.GetNodeOrNull<BossBrain>("BossBrain")?.Sleep();
         var field = new WheelOfBecomingField { Name = "Wheel" };
         stage.AddChild(field);
-        field.Begin(boss, def, sealedPoisons, stacks, player, 0f, 4000f, FloorY, new Vector2(2000f, FloorY));
+        field.Begin(boss, def, sealedPoisons, stacks, player, 0f, 4000f * Dp, FloorY, new Vector2(2000f * Dp, FloorY));
         return (boss, field);
     }
 
@@ -614,7 +618,7 @@ public partial class Zone6Check : Node
     }
 
     /// <summary>A hit of <paramref name="damage"/> from behind his back, after his stun has run out.</summary>
-    private static float Struck(CharacterController boss, float damage, bool ranged = false, float fromX = -60f, float fromY = 0f)
+    private static float Struck(CharacterController boss, float damage, bool ranged = false, float fromX = -60f * Dp, float fromY = 0f)
     {
         HitInfo hit = new HitInfo(damage, Vector2.Zero, 0f);
         if (ranged) hit = hit.FromRanged("check", "shot");
@@ -623,7 +627,7 @@ public partial class Zone6Check : Node
 
     private async Task ProbeWheel()
     {
-        Node2D stage = BuildStage(0f, 4000f);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
         (CharacterController boss, WheelOfBecomingField field) = StageWheel(stage, Array.Empty<string>());
         await Ticks(2);
         float max = boss.MaxHP;
@@ -657,9 +661,9 @@ public partial class Zone6Check : Node
         boss.ReportDamageDealt(12f);
         float healed = boss.CurrentHP - before;
         before = boss.CurrentHP;
-        float front = Struck(boss, 50f, ranged: true, fromX: boss.FacingDirection.X * 50f);
+        float front = Struck(boss, 50f, ranged: true, fromX: boss.FacingDirection.X * 50f * Dp);
         float swallowedHeal = boss.CurrentHP - before;
-        float back = Struck(boss, 50f, ranged: true, fromX: -boss.FacingDirection.X * 50f);
+        float back = Struck(boss, 50f, ranged: true, fromX: -boss.FacingDirection.X * 50f * Dp);
         float crown = Struck(boss, 50f, ranged: true, fromX: boss.FacingDirection.X * 50f, fromY: -Units.Px(3f));
         Expect(Near(healed, max * WheelTable.DevourHealPerHit, 0.05f) && field.DevourHeals == 1,
             $"wheel: Devour healed {healed:0.#} for a hit he landed; it is {WheelTable.DevourHealPerHit:P1} of {max:0}");
@@ -667,7 +671,7 @@ public partial class Zone6Check : Node
             $"wheel: a shot at his front must be swallowed and heal {WheelTable.SwallowHealShare:P0} (dealt {front}, healed {swallowedHeal:0.#}); from behind ({back:0}) or onto his crown ({crown:0}) it lands");
         Run(field, 8.05f);                                                 // Hell again
         boss.ReportDamageDealt(12f);
-        Expect(field.Realm == WheelRealm.Hell && field.DevourHeals == 1 && Struck(boss, 50f, ranged: true, fromX: boss.FacingDirection.X * 50f) > 0f,
+        Expect(field.Realm == WheelRealm.Hell && field.DevourHeals == 1 && Struck(boss, 50f, ranged: true, fromX: boss.FacingDirection.X * 50f * Dp) > 0f,
             "wheel: Devour must end with the hungry ghosts' realm");
 
         // The lock: a blow far past his HP stops at the floor; the Last Turn passes every realm.
@@ -692,7 +696,7 @@ public partial class Zone6Check : Node
         await Strike(stage);
 
         // All five sealed: he stands in the Interval the whole fight; the lock never holds.
-        stage = BuildStage(0f, 4000f);
+        stage = BuildStage(0f, 4000f * Dp);
         (boss, field) = StageWheel(stage, new[] { "greed", "anger", "delusion", "pride", "doubt" });
         await Ticks(2);
         int turns = 0;
@@ -708,8 +712,8 @@ public partial class Zone6Check : Node
     /// is set on the throne; taking it heals to full and names the poison that enters.</summary>
     private async Task ProbeOffering()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        CharacterController player = Fighter(stage, PlayerScene, new Vector2(1200f, FloorY - 32f), out _);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        CharacterController player = Fighter(stage, PlayerScene, new Vector2(1200f * Dp, FloorY - 32f * Dp), out _);
         var stacks = new Dictionary<string, int> { ["anger"] = 1, ["pride"] = 3 };
         (CharacterController boss, WheelOfBecomingField field) = StageWheel(stage, Array.Empty<string>(), id => stacks.GetValueOrDefault(id), () => player);
         string taken = null;
@@ -717,14 +721,14 @@ public partial class Zone6Check : Node
         await Ticks(2);
         Run(field, 1f);
         Expect(field.Bowl == null && !field.Offered, "offering: no bowl while the fighter is above 30% HP");
-        player.TakeHit(new HitInfo(player.MaxHP * 0.75f, Vector2.Zero, 0f), player.GlobalPosition + new Vector2(50f, 0f));
+        player.TakeHit(new HitInfo(player.MaxHP * 0.75f, Vector2.Zero, 0f), player.GlobalPosition + new Vector2(50f * Dp, 0f));
         Run(field, Tick);
         OfferingBowl bowl = field.Bowl;
         Expect(bowl != null && bowl.PoisonId == "anger" && bowl.Price.Contains("Anger"),
             $"offering: below 30% HP a bowl must offer the poison carried most under its cap — Anger, not capped Pride ({bowl?.PoisonId}, '{bowl?.Price}')");
         bowl?.TakeBy(player);
         Expect(taken == "anger" && Near(player.CurrentHP, player.MaxHP, 0.01f), $"offering: taking the bowl must heal to full ({player.CurrentHP:0}/{player.MaxHP:0}) and put Anger in ({taken})");
-        player.TakeHit(new HitInfo(player.MaxHP * 0.8f, Vector2.Zero, 0f), player.GlobalPosition + new Vector2(50f, 0f));
+        player.TakeHit(new HitInfo(player.MaxHP * 0.8f, Vector2.Zero, 0f), player.GlobalPosition + new Vector2(50f * Dp, 0f));
         Run(field, 1f);
         Expect(field.Bowl == null, "offering: the bowl comes once a fight");
         string offeredNone = WheelOfBecomingField.OfferingPoisonFor(_ => 0);
@@ -766,8 +770,8 @@ public partial class Zone6Check : Node
 
     private async Task<(float Window, int Lanes, int Hit, float DamageShare, float Carried)> StyxLanes(float gravity)
     {
-        const float LaneGap = 900f;
-        const float StandX = 1000f;
+        const float LaneGap = 900f * Dp;
+        const float StandX = 1000f * Dp;
         const int FirstJump = 30, LastJump = 136, Step = 2;
         int lanes = (LastJump - FirstJump) / Step + 1;
         var stage = new Node2D { Name = "StyxLanes" };
@@ -780,8 +784,8 @@ public partial class Zone6Check : Node
         for (int i = 0; i < lanes; i++)
         {
             float floor = FloorY + i * LaneGap;
-            AddBox(stage, new Rect2(0f, floor, 2600f, 120f));
-            bodies[i] = Fighter(stage, PlayerScene, new Vector2(StandX, floor - 32f), out pads[i]);
+            AddBox(stage, new Rect2(0f, floor, 2600f * Dp, 120f * Dp));
+            bodies[i] = Fighter(stage, PlayerScene, new Vector2(StandX, floor - 32f * Dp), out pads[i]);
             ArenaRulesApplier.ApplyToFighter(bodies[i], rules);
         }
         await Ticks(30);
@@ -791,7 +795,7 @@ public partial class Zone6Check : Node
         for (int i = 0; i < lanes; i++)
         {
             waves[i] = new StyxTideHazard { Name = "Wave" + i };
-            waves[i].Configure(1f, FloorY + i * LaneGap, 0f, 2600f);
+            waves[i].Configure(1f, FloorY + i * LaneGap, 0f, 2600f * Dp);
             stage.AddChild(waves[i]);
         }
         _onTick = tick =>

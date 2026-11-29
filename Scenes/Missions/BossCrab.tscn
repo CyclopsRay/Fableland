@@ -4,18 +4,20 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Crab/crab_placeholder.svg" id="2"]
 
 [sub_resource type="RectangleShape2D" id="1"]
-size = Vector2(44, 44)
+size = Vector2(88, 88)
 
 [node name="BossCrab" type="CharacterBody2D"]
 collision_layer = 2
 collision_mask = 12
 script = ExtResource("1")
+metadata/pixels_per_meter = 64
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("1")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2")
+scale = Vector2(2, 2)
 modulate = Color(1, 0.5, 0.5, 1)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]

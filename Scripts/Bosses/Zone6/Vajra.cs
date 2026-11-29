@@ -10,7 +10,7 @@ namespace Fableland.Bosses;
 /// </summary>
 public partial class Vajra : Area2D
 {
-    public const float Radius = 14f;
+    public const float Radius = 0.4375f * Units.PixelsPerMeter;
     public const float MaxSeconds = 4f;
 
     private CharacterController _owner;
@@ -92,9 +92,9 @@ public partial class Vajra : Area2D
     public override void _Draw()
     {
         var gold = new Color("#E8B33A");
-        DrawLine(new Vector2(-Radius, 0f), new Vector2(Radius, 0f), gold, 5f);
-        DrawCircle(new Vector2(-Radius, 0f), 5f, gold);
-        DrawCircle(new Vector2(Radius, 0f), 5f, gold);
-        DrawCircle(Vector2.Zero, 4f, new Color("#B23A26"));
+        DrawLine(new Vector2(-Radius, 0f), new Vector2(Radius, 0f), gold, Units.ViewPx(5f));
+        DrawCircle(new Vector2(-Radius, 0f), Units.ViewPx(5f), gold);
+        DrawCircle(new Vector2(Radius, 0f), Units.ViewPx(5f), gold);
+        DrawCircle(Vector2.Zero, Units.ViewPx(4f), new Color("#B23A26"));
     }
 }

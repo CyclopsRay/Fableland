@@ -145,12 +145,12 @@ public partial class StyxTideHazard : Area2D
         DrawColoredPolygon(new[] { new Vector2(-w * 0.5f, 0f), new Vector2(w * 0.5f, 0f), new Vector2(0f, -h * 0.45f) }, deep);
         // Crest: a white curl breaking forward.
         Vector2 lip = new(w * 0.62f * d, -h * 0.78f);
-        DrawPolyline(new[] { new Vector2(-w * 0.4f * d, -h), new Vector2(w * 0.2f * d, -h * 1.02f), lip, lip + new Vector2(-w * 0.18f * d, h * 0.08f) }, pale, 5f);
+        DrawPolyline(new[] { new Vector2(-w * 0.4f * d, -h), new Vector2(w * 0.2f * d, -h * 1.02f), lip, lip + new Vector2(-w * 0.18f * d, h * 0.08f) }, pale, Units.ViewPx(5f));
         // Foam: a few white flecks that churn with the wave's age.
         for (int i = 0; i < 6; i++)
         {
             float t = (i * 0.37f + _age * 1.7f) % 1f;
-            DrawCircle(new Vector2((t - 0.5f) * w * 0.9f, -h * (0.15f + 0.6f * ((i * 0.53f) % 1f))), 3f + (i % 3), pale);
+            DrawCircle(new Vector2((t - 0.5f) * w * 0.9f, -h * (0.15f + 0.6f * ((i * 0.53f) % 1f))), Units.ViewPx(3f + (i % 3)), pale);
         }
     }
 }

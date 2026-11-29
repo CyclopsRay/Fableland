@@ -16,6 +16,14 @@ map the editor would refuse or silently repair on load:
     whole quarter cells, -3..3, never on terrain, never pushing a tile out of its grid.
 
 Parallax helper: a far layer is authored in *parallax space* — see `Layer.at_camera`.
+
+THE PLAN GRID. The game's map grid is 1 m since 2026-11-28; every map script written
+before that composes on 2 m squares, and so does this kit: a "cell" in this file and in
+the build scripts is a PLAN cell, `PLAN` = 2 map cells = 2 m, the module the realm kits
+were drawn on. `Map.write` puts the plan on the 1 m grid as it writes (`Tools/scale64/grid.py`,
+the rule the game itself applies to an older map), so a script's numbers, and what they
+mean in metres, did not change. A map that needs 1 m steps is not expressible on the plan;
+give the kit a `plan=1` mode when the first one is wanted.
 """
 
 from __future__ import annotations
@@ -27,8 +35,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "Tools"))
 import render_map_preview as preview  # noqa: E402  (tile metadata + the offline renderer)
+from render_map_preview import metre_grid  # noqa: E402  (the 2 m -> 1 m rules)
 
-VIEW_W, VIEW_H = preview.VIEW_W, preview.VIEW_H     # one screen, in cells (18 x 10.125)
+PLAN = metre_grid.FACTOR                            # map cells per plan cell
+VIEW_W, VIEW_H = preview.VIEW_W / PLAN, preview.VIEW_H / PLAN     # one screen, in plan cells (18 x 10.125)
 MARKERS = {"spawn.character", "spawn.respawn", "spawn.enemy", "goal.level"}
 STAMP = "2026-11-13T00:00:00.0000000Z"             # fixed: regenerating must not churn the file
 
@@ -36,11 +46,20 @@ _TILES = None
 
 
 def tiles():
+    """Tile id -> metadata with the footprint in PLAN cells. Ground and rule zones are one
+    plan cell (four map cells when written); every other kind's footprint is halved from
+    the registry's — a kind with an odd footprint was drawn for the 1 m grid and cannot be
+    placed on the plan."""
     global _TILES
     if _TILES is None:
-        _TILES = preview.load_tiles()
-        for m in MARKERS:
-            _TILES.setdefault(m, dict(w=1, h=1, fill=False))
+        _TILES = {}
+        for tid, info in preview.load_tiles().items():
+            plan = dict(info)
+            if not (info.get("locked") and info["w"] == 1 and info["h"] == 1):
+                if info["w"] % PLAN or info["h"] % PLAN:
+                    continue
+                plan["w"], plan["h"] = info["w"] // PLAN, info["h"] // PLAN
+            _TILES[tid] = plan
     return _TILES
 
 
@@ -67,7 +86,7 @@ class Layer:
         """Place a tile by its top-left cell.
 
         `nudge` slides what the tile shows and does - art, collision, a marker's point - by
-        whole quarter cells (16 px = 0.5 m), each of -3..3, without changing the cells it
+        whole quarter plan cells (0.5 m), each of -3..3, without changing the cells it
         owns (MapCreation.gdd 2.3). Terrain cannot be nudged."""
         info = tiles().get(def_id)
         if info is None:
@@ -323,6 +342,7 @@ class Map:
         return self
 
     def to_json(self):
+        """The plan as a format-2 document (2 m cells). `write` is what puts it on the 1 m grid."""
         return {
             "Version": 2, "Id": self.id, "Name": self.name,
             "World": self.world, "Worlds": [self.world],
@@ -335,26 +355,11 @@ class Map:
         }
 
     def write(self, path):
+        """Write the map on the game's 1 m grid: the plan (`to_json`, format 2) is carried
+        over by the same rule the game applies to an older map. Returns the written document."""
         doc = self.to_json()
-        lines = ["{"]
-        keys = list(doc.keys())
-        for k in keys[:-1]:
-            lines.append(f"  {json.dumps(k)}: {json.dumps(doc[k], ensure_ascii=False)},")
-        lines.append('  "Layers": [')
-        for li, layer in enumerate(doc["Layers"]):
-            head = {k: v for k, v in layer.items() if k != "Tiles"}
-            lines.append("    {")
-            for k, v in head.items():
-                lines.append(f"      {json.dumps(k)}: {json.dumps(v)},")
-            lines.append('      "Tiles": [')
-            tl = layer["Tiles"]
-            for ti, t in enumerate(tl):
-                lines.append("        " + json.dumps(t) + ("," if ti < len(tl) - 1 else ""))
-            lines.append("      ]")
-            lines.append("    }" + ("," if li < len(doc["Layers"]) - 1 else ""))
-        lines.append("  ]")
-        lines.append("}")
-        Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        metre_grid.upgrade_map(doc, preview.load_tiles())
+        Path(path).write_text(metre_grid.map_text(doc), encoding="utf-8")
         return doc
 
     def ascii(self):

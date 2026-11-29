@@ -4,15 +4,17 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pomegraknight/seed_placeholder.svg" id="2"]
 
 [sub_resource type="CircleShape2D" id="1"]
-radius = 8.0
+radius = 16.0
 
 [node name="PomeSeed" type="Area2D"]
 collision_layer = 16
 collision_mask = 14
 script = ExtResource("1")
+metadata/pixels_per_meter = 64
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("1")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2")
+scale = Vector2(2, 2)

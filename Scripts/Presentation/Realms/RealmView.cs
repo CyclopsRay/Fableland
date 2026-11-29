@@ -98,7 +98,7 @@ public partial class RealmView : Node
 
 /// <summary>
 /// A window onto a sub-realm, seen from the battlefield (`Realms.gdd` §9): a second camera on the
-/// space, at zoom 1 / ratio, drawn into the region and clipped to its circle — prisoners shown
+/// space, at the view's zoom / ratio, drawn into the region and clipped to its circle — prisoners shown
 /// small where they are. A lens (a colour rule) can lie about the inside; until each realm has its
 /// own, the window shows it as it is.
 /// TODO(art): each realm's lens (TBD #90) and the window's edge.
@@ -119,7 +119,10 @@ public partial class RealmWindow : Node2D
         var window = new RealmWindow { Name = "RealmWindow", Instance = realm, ZIndex = Z, ZAsRelative = false };
         parent.AddChild(window);
         window.GlobalPosition = realm.MainAnchor;
-        int size = Mathf.Max(8, Mathf.CeilToInt(realm.RadiusPx * 2f));
+        // The picture is rendered at the VIEW's density, not the world's (Units.ViewZoom): a
+        // window is seen through the fighter's camera like everything else, so a denser
+        // render would cost four times the fill for pixels the view then drops.
+        int size = Mathf.Max(8, Mathf.CeilToInt(realm.RadiusPx * 2f * Units.ViewZoom));
         window._viewport = new SubViewport
         {
             Name = "Inside",
@@ -129,7 +132,7 @@ public partial class RealmWindow : Node2D
             World2D = window.GetViewport().World2D,
         };
         window.AddChild(window._viewport);
-        window._camera = new Camera2D { Name = "Camera", Zoom = Vector2.One / Mathf.Max(0.01f, realm.Ratio), Enabled = true };
+        window._camera = new Camera2D { Name = "Camera", Zoom = Units.ViewZoomVector / Mathf.Max(0.01f, realm.Ratio), Enabled = true };
         window._viewport.AddChild(window._camera);
         window._camera.GlobalPosition = realm.Space.Anchor;
         _circle ??= new Shader
@@ -137,7 +140,11 @@ public partial class RealmWindow : Node2D
             Code = "shader_type canvas_item;\nuniform vec4 lens : source_color = vec4(1.0);\n"
                  + "void fragment() {\n  if (length(UV - vec2(0.5)) > 0.5) discard;\n  COLOR = texture(TEXTURE, UV) * lens;\n}\n",
         };
-        var picture = new Sprite2D { Name = "Picture", Texture = window._viewport.GetTexture(), Material = new ShaderMaterial { Shader = _circle } };
+        var picture = new Sprite2D
+        {
+            Name = "Picture", Texture = window._viewport.GetTexture(), Material = new ShaderMaterial { Shader = _circle },
+            Scale = Vector2.One * Units.WorldPerViewPixel,
+        };
         window.AddChild(picture);
         return window;
     }

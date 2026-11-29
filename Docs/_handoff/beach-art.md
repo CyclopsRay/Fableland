@@ -1,6 +1,8 @@
 # Hand-off — `beach-art` (the Vanilla Kingdom in look C, and the art pipeline for every realm)
 
-Branch `claude/beach-look-c-art-pipeline-4aab17`, cut from v0.12.22 (`127f3b0`). Commits are
+Branch `claude/beach-look-c-art-pipeline-4aab17`, cut from v0.12.22 (`127f3b0`). **It contains
+v0.12.24** (`49a9882`: the 64 px/m, 1 m grid of v0.12.23 and the Rika clips of v0.12.24), merged
+from the art line on 2026-11-29. Commits are
 unversioned; the integrator applies the version trio, `KNOWLEDGE.md`, `Migration.md`,
 `HANDOFF.md` and `CLAUDE.md` from this file.
 
@@ -10,7 +12,7 @@ unversioned; the integrator applies the version trio, `KNOWLEDGE.md`, `Migration
 |---|---|
 | 1. A home per realm | **done** — `Docs/Art/Realms/` |
 | 2. Town and castle concepts for the owner's review | **generated and sent 2026-11-29** — four pictures (`Docs/Art/Realms/VanillaKingdom/concept/VKC-VK-TOWN-A`, `-TOWN-B`, `-CITY-A`, `-CASTLE-A`), each painted from `VK-B` as the input picture; **waiting for the owner's review** — nothing is separated from them before it |
-| 3. The beach backdrop as parallax layers, from the picked concept | prompts written (eight sheets) and the layer-set tooling committed, **not yet run on real pieces**; nothing generated. Held: no map, sidecar, scene or tile-registry change until the starting session says v0.12.23 (64 px/m, 1 m grid) and v0.12.24 are on the art line and this branch has merged it |
+| 3. The beach backdrop as parallax layers, from the picked concept | prompts written (eight sheets) and the layer-set tooling committed, **not yet run on real pieces**; nothing generated. The art line is merged (v0.12.24), so maps, sidecars and registry lines may be written from here on |
 | 4. Ledges, remaining pieces, older maps' sky, run-map page, cleanup, band maps | **cleanup done** (the owner had already said yes to it); the rest needs the owner's yes to the look |
 | 5. The method, written for all nine realms | not started |
 
@@ -31,6 +33,50 @@ Asked and **not yet answered**:
 - The review of the four town and castle concepts.
 - Told, no reply needed: `Assets/Arts/ArtStyleSelection.pdf` (25 Nov) shows "VK C" and "TD A";
   this session works from the picks confirmed on 28 Nov (VK-B, TD-C).
+
+## The merge of the art line (2026-11-29)
+
+`git merge claude/art-pilot-phase-1-8db562` at `49a9882` (v0.12.24): no conflict.
+`TileRegistry.cs`, `RealmTiles.cs` and `TileManifestLoader.cs` merged by themselves with both
+sides kept (`RealmTiles.Backdrop` takes metres and divides by `MapGrid.MetersPerCell`, the
+registry line for `VanillaKingdomBackdropTileSet`, the self-test's art path).
+`scale64.py incoming 127f3b0 c88840b` converted nothing (this branch had no map, sidecar or
+scene); `scale64.py status` finds nothing on the old grid. Proof after the merge: import exit 0,
+build 0 warnings 0 errors, content 1173, realm 36, flow 88, boss 298, run 2039, all exit 0.
+
+What the new grid changed in this branch's own tools: only names and words.
+`Tools/realm_art/backdrop.py` counts 2 m modules (`M_PER_MODULE`, was `M_PER_CELL`) and hands
+them to `common.write_manifest`, which writes 1 m cells; the registry line it generates takes
+metres. `Tools/realm_maps/backdrops.py` composes on `mapkit`'s 2 m plan (a place is rounded to a
+quarter plan cell, half a metre; drift is in the plan's pixels) and `mapkit.finish` writes the
+1 m grid. A piece's size stays a whole EVEN number of metres. Neither tool has run on real
+pieces yet. `Docs/Art/Realms/stage_backdrop.gd` still types `CELL := 64.0` (a cell is 64 px on
+both grids) and has not been run since the merge: retake the "before" captures with it before
+comparing.
+
+### `HANDOFF.md` §0 - corrected lines (the art line still points at the old folder)
+
+Replace the bullet that begins "**Concept art is not yet filed per realm on this branch**" with:
+
+> - **Concept art is filed per realm:** `Docs/Art/Realms/<Realm>/`, index
+>   `Docs/Art/Realms/README.md` (pages written by `Tools/style_exploration/realm_homes.py` from
+>   `realms.json`; do not edit them by hand). `concept/` holds the picked direction and a concept
+>   per area (the Vanilla Kingdom: `VK-B`, and `VKC-VK-TOWN-A`, `-TOWN-B`, `-CITY-A`, `-CASTLE-A`
+>   awaiting the owner's review), `explored/` the directions not picked; `components/`, `layers/`,
+>   `shots/` and a `manifest.json` ledger come as a realm is built. `Docs/Art/StyleExploration/img/`
+>   is gone; `PICKS.md`, `REVIEW.md`, `vkb/`, `kit/`, `zone6/` and `ref/` stay where they were.
+>   The full-size originals are git-ignored and exist only on disk: `Tools/art_originals.py <ID>`
+>   finds one from any worktree (`$FABLELAND_ART_ORIGINALS`, then `ArtOriginals/` of the main
+>   checkout, then this checkout's `Docs/Art/StyleExploration/_originals/`, then any sibling
+>   worktree's). Most are still in
+>   `.claude/worktrees/sheik-shark-medical-city-1ade9e/Docs/Art/StyleExploration/_originals/`;
+>   the four concepts of 2026-11-29 are in
+>   `.claude/worktrees/beach-look-c-art-pipeline-4aab17/Docs/Art/StyleExploration/_originals/`.
+>   **Neither folder survives its worktree being removed** - the owner has been asked where they
+>   are to live for good and has not answered.
+
+In the bullet "**Not in git, only on disk:**" further down, add after the path: "(found from any
+worktree by `Tools/art_originals.py`)". In "Read first for art", add `Docs/Art/Realms/README.md`.
 
 ## Changelog paragraphs (for `Migration.md` §0)
 

@@ -1,7 +1,7 @@
 # Vanilla Kingdom Combat-Map Tile Set — the Beach
 
 Production catalog for the Vanilla Kingdom's combat-map assets (`vk`), used by
-`Docs/MapCreation.gdd`. One map cell is 64 px / 2 m. The footprint is authoring occupancy;
+`Docs/MapCreation.gdd`. One map cell is 64 px / 1 m (since 2026-11-28; this kit was drawn on the old 2 m cell — the 2 m module, 128 px — so its footprints are even numbers of cells). The footprint is authoring occupancy;
 the effect area is the runtime collider/trigger and may be smaller than the visible art.
 
 > **The Vanilla Kingdom is being repainted in its picked direction, VK-B — a mid-century
@@ -92,7 +92,7 @@ Wherever a fighter can stand, the standing surface is **the lightest thing in it
 laid as a band along the top: pale sand on the beach, a paler edge on turf, cream on a
 mattress, a bleached plank on a deck, a cream ridge on a roof.
 
-- On ground the cap is the top quarter of a cell (0.5 m) and sits exactly on the collider's
+- On ground the cap is the top quarter of the 2 m module (0.5 m — half of the top cell) and sits exactly on the collider's
   top; the rim under it (ochre, dark earth) is the second read.
 - On a platform the cap is the canvas's top row (`RealmStyleBible` §2.2). `aikit.light_cap`
   lays a thin cream line along a deck's top whatever the sheet painted there, so no generated
@@ -231,14 +231,14 @@ same sidecar convention later; it isn't required until a loader path actually re
 ## Tsunami animation production order
 
 The tsunami is a runtime moving hazard, not a paintable static tile. Its art box and
-collision target are **16x8 cells = 512x256 px**. The authored source is a 2x2 sheet:
+collision target are **16 m × 8 m: 16x8 map cells, 1024x512 px**. The authored source is a 2x2 sheet:
 
 | Field | Contract |
 |---|---|
 | Asset | `Assets/Sprites/Tiles/VanillaKingdom/Hazard/hazard_tsunami_sheet_2x2.png` |
 | Source sheet | 1402x1122 px RGBA; 2 columns x 2 rows |
 | Source frame region | 701x561 px |
-| Runtime display per frame | 512x256 px (16x8 map cells) |
+| Runtime display per frame | 1024x512 px (16x8 map cells, 16 m × 8 m) |
 | Frame order | reading order: swell, curl rising, full crest, crashing crest |
 | Playback | 6 fps, looping while the hazard travels |
 | Direction | curl/impact faces left; the hazard moves left |
@@ -271,7 +271,7 @@ watercolor layering, foam language, and blue palette; remove its white sticker o
 > frames arranged in a strict 2-column by 2-row sprite sheet. Reading order: swell,
 > curl rising, full crest, crest crashing forward. Every frame keeps the same ground
 > baseline, 2:1 wide-to-high silhouette, visual center, and similar mass; only foam and
-> curl motion change. Intended display per frame is 16x8 map cells, 512x256 px. Preserve
+> curl motion change. Intended display per frame is 16x8 map cells (16 m × 8 m), 1024x512 px. Preserve
 > the hand-painted storybook watercolor style, pale foam, turquoise midwater, deep-blue
 > base, and restrained thin blue-gray ink. Because the wave is enormous, the outer
 > contour is one third the apparent weight of small beach-prop outlines, with finer
@@ -282,7 +282,7 @@ watercolor layering, foam language, and blue palette; remove its white sticker o
 ### Build/import checklist
 
 1. Generate or paint the 2x2 source against the repository reference and prompt above.
-2. Inspect at the **final 512x256 frame display size**, not only at source resolution.
+2. Inspect at the **final 1024x512 frame display size** (512x256 on a 1152 × 648 screen), not only at source resolution.
 3. Confirm equal frame regions, common baseline, no cell-boundary spill, and no magenta
    inside the wave; convert the chroma key to alpha with soft matte + despill.
 4. Import without lossy compression. Keep filtering enabled for watercolor art; do not

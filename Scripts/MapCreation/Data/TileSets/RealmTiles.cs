@@ -20,6 +20,11 @@ internal static class RealmTiles
     /// <summary>Variant groups in every painted strip atlas (`build_hill_atlas(variants=4)`).</summary>
     public const int StripVariants = 4;
 
+    /// <summary>Map cells one cell of those atlases spans: 2. They were painted when a map cell
+    /// was 2 m, and a cell of one is still 2 m of ground — cap, flank and paint keep their
+    /// size. An atlas painted for the 1 m grid is a span of 1 (<see cref="TileProps.AutotileSpan"/>).</summary>
+    public const int StripSpan = MapGrid.ModuleCells;
+
     public static string Sprite(string realmDir, string categoryDir, string stem) =>
         "res://Assets/Sprites/Tiles/" + realmDir + "/" + categoryDir + "/" + stem + ".png";
 
@@ -32,6 +37,7 @@ internal static class RealmTiles
             [TileProps.ArtSource] = Sprite(realmDir, categoryDir, stem + "_atlas"),
             [TileProps.AutotileKind] = HillAutotile.KindStrip,
             [TileProps.AutotileVariants] = StripVariants.ToString(CultureInfo.InvariantCulture),
+            [TileProps.AutotileSpan] = StripSpan.ToString(CultureInfo.InvariantCulture),
         };
         if (extraProps != null)
             foreach (var pair in extraProps) props[pair.Key] = pair.Value;
@@ -50,30 +56,30 @@ internal static class RealmTiles
 
     /// <summary>
     /// A ramp of a fill material: a block of solid ground <paramref name="run"/> cells wide
-    /// whose top rises to the right by one cell across its width, over
+    /// whose top rises to the right by <paramref name="rise"/> cells across its width, over
     /// <paramref name="solidRows"/> rows of solid material (MapCreation.gdd §2.2b). Blocks
-    /// placed one step up and <paramref name="run"/> cells along join into one straight
-    /// slope; a placed tile's Flip H makes it rise to the left.
+    /// placed <paramref name="rise"/> cells up and <paramref name="run"/> cells along join
+    /// into one straight slope; a placed tile's Flip H makes it rise to the left.
     ///
     /// It is ONE sprite, not an atlas, but it carries the material's
     /// <see cref="TileDef.AutotileGroup"/>: the cells beside and beneath it then count it as
     /// more of the same ground and draw no crest or flank against it. The collider is the
     /// block's real shape (a convex polygon), so a body walks the ramp and a rolling thing
-    /// rolls down it. Art: the walking line runs from the left edge one cell above the
-    /// bottom of the solid rows up to the top-right corner.
+    /// rolls down it. Art: the walking line runs from the left edge at the top of the
+    /// solid rows up to the top-right corner.
     /// </summary>
-    public static TileDef Slope(string set, string realmDir, string id, string name, int run, int solidRows,
+    public static TileDef Slope(string set, string realmDir, string id, string name, int run, int rise, int solidRows,
         string color, string stem, string group)
     {
         float cell = MapGrid.PixelsPerCell;
-        float width = run * cell, height = (1 + solidRows) * cell;
+        float width = run * cell, height = (rise + solidRows) * cell;
         return new TileDef
         {
             Id = id, DisplayName = name, Category = TileCategory.Ground, TileSet = set,
-            FootprintW = run, FootprintH = 1 + solidRows, EditorColor = color,
+            FootprintW = run, FootprintH = rise + solidRows, EditorColor = color,
             AutotileGroup = group, SpriteSlot = Sprite(realmDir, "Ground", stem),
             // low left corner of the ramp → its top right → down the right side → along the bottom
-            EffectArea = ShapeDef.Polygon(new[] { 0f, cell, width, 0f, width, height, 0f, height }),
+            EffectArea = ShapeDef.Polygon(new[] { 0f, rise * cell, width, 0f, width, height, 0f, height }),
         };
     }
 

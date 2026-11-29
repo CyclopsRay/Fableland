@@ -17,6 +17,12 @@ public static class TileProps
     /// <summary>Variant-group count of a <see cref="HillAutotile.KindStrip"/> atlas.</summary>
     public const string AutotileVariants = "autotileVariants";
 
+    /// <summary>How many map cells one cell of a <see cref="HillAutotile.KindStrip"/> atlas
+    /// spans, each way. Absent = 1: an atlas painted for the 1 m grid, one atlas cell per
+    /// map cell. 2 (<see cref="MapGrid.ModuleCells"/>) for every atlas painted when a map
+    /// cell was 2 m — its cap, flanks and paint keep their size in metres.</summary>
+    public const string AutotileSpan = "autotileSpan";
+
     /// <summary>Hazard tiles: `res://` path of the scene to instantiate at runtime. A scene
     /// rooted in a <c>Hazard</c> gets the tile's effect area as its collision; anything else
     /// (e.g. the tsunami trigger) is an event trigger the orchestrator wires up itself.</summary>

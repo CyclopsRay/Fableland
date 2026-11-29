@@ -1,0 +1,72 @@
+{
+  "character": "pixolotl",
+  "job": "hurt",
+  "take": "a",
+  "endpoint": "generate-v2",
+  "request": {
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 4101,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She is struck in the chest by an unseen blow coming from the right: her head and upper body snap back to the left, eyes squeezed shut, mouth open in pain, both arms flung up, gills flattened backward, tail whipping forward. She is knocked a short way back, wobbles, then recovers and floats back to her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "references": [
+      "hurt_a_start.png",
+      "hurt_a_end.png"
+    ],
+    "reference_spec": {
+      "source": "Assets/Sprites/Protagonists/Pixolotl/Pixolotl_InGame.png",
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128,
+      "end": "start"
+    }
+  },
+  "result": {
+    "gen_id": "81a2a096-b109-47da-9488-8a5ae5f89076",
+    "job_type": "animation",
+    "status": "succeeded",
+    "animation_version": 2,
+    "processing_stage": "generating",
+    "input_params": {
+      "seed": 4101,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She is struck in the chest by an unseen blow coming from the right: her head and upper body snap back to the left, eyes squeezed shut, mouth open in pain, both arms flung up, gills flattened backward, tail whipping forward. She is knocked a short way back, wobbles, then recovers and floats back to her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow.",
+      "ai_expand": true,
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "output_frames": 16,
+      "color_count": 128,
+      "use_mid_image": false,
+      "use_end_image": true
+    },
+    "output_params": null,
+    "created_at": "2026-11-28T18:44:12.676562+00:00",
+    "updated_at": null,
+    "error": null,
+    "outputs": 1
+  },
+  "seconds": 244.8,
+  "credits": {
+    "before": 206,
+    "after": 198,
+    "spent": 8
+  }
+}

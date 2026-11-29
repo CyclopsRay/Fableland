@@ -10,7 +10,7 @@ gameplay.** Placeholders ship; the pipeline below upgrades them without touching
 - Every entity gets a flat `.svg` placeholder in `Assets/Sprites/` sized to its **collision
   proportions** (caveat v0.2.1: sprite native size and CollisionShape2D are independent
   — when proportions change, update *both*, always).
-- Player-class characters: 48×64 (3:4), 2 m tall at 32 px/m. Foes/props sized per GDD
+- Player-class characters: a 96×128 body (3:4), 2 m tall at 64 px/m (art drawn at 64 px per metre is shown 1:1). Foes/props sized per GDD
   hit radius / BoxSize.
 - Telegraphs (skill ranges, hazard boxes) are **drawn from the same data as the
   hitbox** (Hazard builds collision from `BoxSize`; `ShowDebugRanges` draws from skill

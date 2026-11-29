@@ -4,3 +4,4 @@
 
 [node name="VfxGallery" type="Node2D"]
 script = ExtResource("1")
+metadata/pixels_per_meter = 64

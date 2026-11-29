@@ -14,7 +14,7 @@ public partial class PoopProjectile : Area2D
     [Export] public float FallGravity = Units.Gravity;   // avoid hiding Area2D.Gravity
     [Export] public float LingerTime = 3f;
     [Export] public float Lifetime = 6f;
-    [Export] public Vector2 LingerBox = new Vector2(40f, 24f);
+    [Export] public Vector2 LingerBox = new Vector2(Units.Px(1.25f), Units.Px(0.75f));
 
     private float _damage = 30f;
     private Vector2 _vel;
@@ -55,7 +55,7 @@ public partial class PoopProjectile : Area2D
         if (body is CharacterController player)
         {
             _spent = true;
-            player.TakeHit(new HitInfo(_damage, new Vector2(0f, 120f), 0.1f).FromRanged("seagull", "s1.poop"),
+            player.TakeHit(new HitInfo(_damage, new Vector2(0f, Units.Px(3.75f)), 0.1f).FromRanged("seagull", "s1.poop"),
                 GlobalPosition);
             QueueFree();
             return;

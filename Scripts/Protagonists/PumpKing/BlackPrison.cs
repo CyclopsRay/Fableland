@@ -316,8 +316,8 @@ public partial class BlackPrison : Node2D
         // Standing: the window onto the horror world fills the circle (RealmView); this is its
         // bristling black rim, drawn over the window's edge.
         DrawBristles(r, 1f, Colors.Black);
-        DrawArc(Vector2.Zero, r, 0f, Mathf.Tau, segments, Colors.Black, 5f);
-        DrawArc(Vector2.Zero, r - 3f, 0f, Mathf.Tau, segments, new Color(DangerDeep, 0.9f), 1.5f);
+        DrawArc(Vector2.Zero, r, 0f, Mathf.Tau, segments, Colors.Black, Units.ViewPx(5f));
+        DrawArc(Vector2.Zero, r - Units.ViewPx(3f), 0f, Mathf.Tau, segments, new Color(DangerDeep, 0.9f), Units.ViewPx(1.5f));
     }
 
     private void DrawDashedRim(float r, Color colour, float width)
@@ -362,7 +362,7 @@ public partial class PrisonMouth : Node2D
     private static readonly Color LightPale = new("#FFF1A8");
 
     /// <summary>Half the grin's width, px (the prison's heart × 1.5 / 2).</summary>
-    public float Width { get; set; } = 72f;
+    public float Width { get; set; } = Units.Px(2.25f);
     private float _opening;
     private float _openFor = 1f;
     private float _shut;

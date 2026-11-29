@@ -345,7 +345,7 @@ request, and the arena and boss sheets read strongly.
 Keyed to transparency, 384 px tall, side view facing **left**, no pink fringe:
 `Assets/Sprites/Bosses/Ferryman/ferryman.png` (384 × 384, with the oar) and
 `Assets/Sprites/Bosses/AsuraWrath/asura_wrath.png` (364 × 384, six arms, the aureole). Scaled
-so each boss stands **3.5–4 m** (32 px/m). Used from v0.12.1.
+so each boss stands **3.5–4 m** (64 px/m since 2026-11-28: `Sprite2D.scale` 0.625). Used from v0.12.1.
 
 **Not yet decided:** a cyanotype or nagtang *tile kit* for the arenas (each variant's own maps —
 TBD #33 continues); whether the VOID treatment's looks (§6) should move toward these media

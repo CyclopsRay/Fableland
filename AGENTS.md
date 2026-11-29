@@ -38,8 +38,11 @@ live in `Migration.md` (see §0 for the delivered prototype).
   fights, and the run walk (it plays real runs and never touches `user://`).
 
 ## Conventions (details in KNOWLEDGE.md / Units.cs)
-- **Units:** 32 px/m; player 2 m, jump 8 m, 1 s ground jump ⇒ g = 2048 px/s², jump 1024 px/s.
-  Derive from `Units`, don't hardcode.
+- **Units (v0.12.23):** 64 px/m, shown at 32 — the world camera rests at zoom 0.5
+  (`Units.ViewZoom`), so a screen is 36 m × 20.25 m. Player 2 m, jump 8 m, 1 s ground jump ⇒
+  g = 4096 px/s², jump 2048 px/s. A map cell is 1 m (64 px). Derive from
+  `Scripts/Foundation/Units.cs`, don't hardcode: `Units.Px(metres)` for a size, a speed or a
+  range; `Units.ViewPx(designPixels)` for a stroke, a shake or a label drawn in the world.
 - **Collision layers:** 1 Player, 2 Foes, 3 Ground, 4 Platform, 5 Projectile, 6 Hazard.
 - **Two platform types:** thin one-way `platform` vs enterable `SoftVolume`.
 - **Architecture:** characters subclass `CharacterController`; abilities are `HandleBA` /

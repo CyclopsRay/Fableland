@@ -84,9 +84,9 @@ public static class FeedbackTable
     /// <summary>HP share at or under which a body counts as low (<c>FeedbackState.LowHp</c>).</summary>
     public const float LowHpRatio = 0.30f;
     /// <summary>A touchdown slower than this (px/s; 6 m/s, a 28 cm drop) raises no "land".</summary>
-    public const float LandCueMinSpeed = 192f;
+    public const float LandCueMinSpeed = 6f * Units.PixelsPerMeter;
     /// <summary>A foe leaving the floor with at least this much upward intent (px/s) jumped.</summary>
-    public const float FoeJumpCueMinSpeed = 160f;
+    public const float FoeJumpCueMinSpeed = 5f * Units.PixelsPerMeter;
     /// <summary>Hazard and damage-over-time ticks are merged into one "hurt.tick" per source
     /// kind at most this often, carrying the damage since the last one. Under three a second,
     /// so nothing a listener hangs on it can pulse faster than that.</summary>

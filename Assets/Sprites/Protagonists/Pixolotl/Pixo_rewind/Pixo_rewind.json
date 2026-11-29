@@ -1,0 +1,102 @@
+{
+  "character": "Pixolotl",
+  "clip": "rewind",
+  "sheet": "Pixo_rewind.png",
+  "frame": [
+    256,
+    256
+  ],
+  "columns": 4,
+  "frames": 23,
+  "sheet_size": [
+    1024,
+    1536
+  ],
+  "fps": 12,
+  "loop": true,
+  "loop_from": null,
+  "ping_pong": false,
+  "auto_loop": null,
+  "source_frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "character_height_px": 192,
+  "scale_note": "Drawn 192 px tall in a 256 px frame so the body has room to move; her older 256 px sheets draw her about 235 px tall. A scene that shows both scales these clips by 235/192.",
+  "content_box": [
+    28,
+    22,
+    234,
+    237
+  ],
+  "rika": {
+    "endpoint": "generate-v2",
+    "gen_id": "e97c1b83-0658-48e8-9a81-3d8b0fa66928",
+    "take": "b",
+    "made": "2026-11-28T22:35:42.687482+00:00",
+    "seconds": 303.4,
+    "credits": 8,
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 24,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 4113,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She tucks her knees up to her chest, eyes closed in concentration, and does one slow backflip on the spot: her whole body rotates backward, head going back and down and tail coming up and over, all the way round, staying side-on to the camera the whole time. She finishes the backflip upright in her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "output_params": null,
+    "raw": "_rika/rewind_b.png"
+  },
+  "reference": {
+    "source": "Assets/Sprites/Protagonists/Pixolotl/Pixolotl_InGame.png",
+    "canvas": [
+      256,
+      256
+    ],
+    "character_height": 192,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "background": "#0000FF",
+    "resample": "lanczos",
+    "alpha_threshold": 128,
+    "end": "start"
+  },
+  "post": {
+    "background": "#0000FF",
+    "tolerance": 90,
+    "global_tolerance": 60,
+    "fringe": 0,
+    "fringe_tolerance": 150,
+    "speck": 0,
+    "key_excess": 60,
+    "key_excess_global": 90
+  }
+}

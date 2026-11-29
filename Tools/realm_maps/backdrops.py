@@ -9,9 +9,10 @@ edge, y from the horizon). This module turns that into map layers and placed til
     backdrops.lay(m, "VanillaKingdom")                 # the far layers - call before m.field()
     backdrops.lay(m, "VanillaKingdom", front=True)     # the near ones  - call after the battlefield
 
-Nothing here knows a cell's size: metres become cells through the view (`VIEW_W` cells show
-36 m), so the same set lies right on the 2 m grid and on the 1 m grid. A place is rounded to
-a quarter cell and carried by the tile's nudge; every layer has the same vertical parallax, so
+Nothing here knows a cell's size: metres become PLAN cells through the view (`VIEW_W` plan
+cells show 36 m). `mapkit` composes on the 2 m plan and writes the 1 m grid, doubling a layer's
+grid and pixel numbers as it does. A place is rounded to a quarter plan cell (half a metre) and
+carried by the tile's nudge; every layer has the same vertical parallax, so
 all of them round the same way and what was composed on the horizon stays on it.
 """
 
@@ -42,8 +43,8 @@ def lay(m, realm_dir: str, front: bool = False) -> list:
     """Add the set's far layers (or, with `front`, its near ones) to map `m`. The map's spawn
     must be set first: it is the anchor every parallax layer is composed around."""
     data = load(realm_dir)
-    mpc = data["viewMeters"][0] / VIEW_W                    # metres per cell
-    px_per_m = 64.0 / mpc                                   # a cell is 64 px in the world
+    mpc = data["viewMeters"][0] / VIEW_W                    # metres per plan cell (2)
+    px_per_m = 64.0 / mpc                                   # in the plan's pixels (64 per plan cell); the writer doubles them
     py = data["parallaxY"]
     made = []
     for spec in data["layers"]:

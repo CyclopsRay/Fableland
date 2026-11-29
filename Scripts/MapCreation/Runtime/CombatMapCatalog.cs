@@ -22,7 +22,8 @@ using Fableland.Run;
 public static class CombatMapCatalog
 {
     private const string BuiltInDirectory = "res://Maps";
-    private const string UserDirectory = "user://maps";
+    /// <summary>The player's own maps are under here, in the two folders of <see cref="UserMapStore"/>.</summary>
+    private const string UserDirectory = "user://";
 
     /// <summary>Whether a run is dealt the player's own maps (<c>user://maps</c>) as well as
     /// the shipped ones. True in the game. A headless check that plays a run turns it off, so
@@ -135,7 +136,12 @@ public static class CombatMapCatalog
     {
         var candidates = new List<CombatMapSelection>();
         var seenIds = new HashSet<string>();
-        LoadDirectory(userDirectory, false, candidates, seenIds);
+        if (userDirectory != null)
+        {
+            // this build's copy of a map first, then the maps an older build left (UserMapStore)
+            LoadDirectory(UserMapStore.FolderIn(userDirectory), false, candidates, seenIds);
+            LoadDirectory(UserMapStore.OlderFolderIn(userDirectory), false, candidates, seenIds);
+        }
         LoadDirectory(builtInDirectory, true, candidates, seenIds);
 
         string goalKey = Normalize(goal);
@@ -264,11 +270,13 @@ public static class CombatMapCatalog
 
         string root = Path.Combine(Path.GetTempPath(), "fableland-catalog-selftest-" + Guid.NewGuid().ToString("N"));
         string shipped = Path.Combine(root, "shipped");
-        string mine = Path.Combine(root, "mine");
+        string mine = Path.Combine(root, "mine");                    // stands for user://
+        string mineNow = UserMapStore.FolderIn(mine), mineOlder = UserMapStore.OlderFolderIn(mine);
         try
         {
             Directory.CreateDirectory(shipped);
-            Directory.CreateDirectory(mine);
+            Directory.CreateDirectory(mineNow);
+            Directory.CreateDirectory(mineOlder);
 
             MapDocument Playable(string id, string name)
             {
@@ -294,23 +302,39 @@ public static class CombatMapCatalog
             MapJson.Save(Playable("arena", "Arena"), Path.Combine(shipped, "arena.json"));
             Check(Dealt(CombatMapTerrain.SeaLevel) == "arena@shipped", "a shipped map is a candidate");
 
-            MapJson.Save(MapDocument.CreateNew("Draft"), Path.Combine(mine, "draft.json"));
+            MapJson.Save(MapDocument.CreateNew("Draft"), Path.Combine(mineNow, "draft.json"));
             Check(Dealt(CombatMapTerrain.SeaLevel) == "arena@shipped", "an empty draft is never dealt to a run");
 
             MapDocument halfEdited = Playable("arena", "Arena (editing)");
             MapDocumentQueries.Battlefield(halfEdited).Tiles.RemoveAll(tile => tile.DefId == "spawn.character");
-            MapJson.Save(halfEdited, Path.Combine(mine, "arena.json"));
+            MapJson.Save(halfEdited, Path.Combine(mineNow, "arena.json"));
             Check(Dealt(CombatMapTerrain.SeaLevel) == "arena@shipped", "an unfinished copy falls back to the shipped map");
 
-            MapJson.Save(Playable("arena", "Arena (edited)"), Path.Combine(mine, "arena.json"));
+            MapJson.Save(Playable("arena", "Arena (edited)"), Path.Combine(mineNow, "arena.json"));
             Check(Dealt(CombatMapTerrain.SeaLevel) == "arena@mine", "a finished copy replaces the shipped map");
 
             Check(Dealt(CombatMapTerrain.High) == "", "a sea-level map does not serve high ground");
             MapDocument everywhere = Playable("arena", "Arena (any terrain)");
             everywhere.Terrain = "*";
-            MapJson.Save(everywhere, Path.Combine(mine, "arena.json"));
+            MapJson.Save(everywhere, Path.Combine(mineNow, "arena.json"));
             Check(Dealt(CombatMapTerrain.High) == "arena@mine" && Dealt(CombatMapTerrain.Lowground) == "arena@mine",
                 "a '*' map serves every altitude band");
+
+            // A map saved by a build on the 2 m grid sits in that build's folder. It is dealt,
+            // upgraded as it loads, until this build has saved its own copy (UserMapStore).
+            File.Delete(Path.Combine(mineNow, "arena.json"));
+            MapDocument older = Playable("arena", "Arena (an older build's)");
+            older.Version = 2;
+            MapJson.Save(older, Path.Combine(mineOlder, "arena.json"));
+            List<CombatMapSelection> fromOlder = CandidatesIn(mine, shipped, "VK", 1, CombatMapGoals.Claim, CombatMapTerrain.SeaLevel);
+            Check(fromOlder.Count == 1 && fromOlder[0].AbsolutePath.StartsWith(mineOlder, StringComparison.Ordinal) &&
+                  fromOlder[0].Document.UpgradedFromOlderGrid && fromOlder[0].Document.Version == MapDocument.CurrentVersion,
+                "an older build's copy is dealt from its own folder, upgraded to the 1 m grid");
+            MapJson.Save(Playable("arena", "Arena (this build's)"), Path.Combine(mineNow, "arena.json"));
+            List<CombatMapSelection> fromNow = CandidatesIn(mine, shipped, "VK", 1, CombatMapGoals.Claim, CombatMapTerrain.SeaLevel);
+            Check(fromNow.Count == 1 && fromNow[0].AbsolutePath.StartsWith(mineNow, StringComparison.Ordinal) &&
+                  !fromNow[0].Document.UpgradedFromOlderGrid && File.Exists(Path.Combine(mineOlder, "arena.json")),
+                "this build's copy of a map stands in for the older build's, which is left where it was");
 
             // Zone 6 wears a world (MapGDD §7): any band and any level of THAT world, the
             // mission still deciding — and a boss arena for the core alone.

@@ -20,10 +20,10 @@ public partial class DestroyObjective : BaseFoe, Fableland.Realms.IRealmImmune  
         BaseDamage = 0f;
         UseGravity = true;          // settles onto ground/platform
         HasContactDamage = false;
-        HitRadius = 34f;            // generous — easy to clip
+        HitRadius = Units.Px(1.0625f);            // generous — easy to clip
         ContactRange = 0f;
         SightInterval = 999f;
-        FootOffset = 22f;
+        FootOffset = Units.Px(0.6875f);
     }
 
     protected override bool CanEvolve => false;

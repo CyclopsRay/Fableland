@@ -46,6 +46,16 @@ public sealed class TileManifest
     /// <see cref="HillAutotile.ClassifyStrip"/>). Omitted = 1.</summary>
     public int? AutotileVariants { get; set; }
 
+    /// <summary>Map cells one cell of a "layered_hill_strip" atlas spans each way
+    /// (<see cref="TileProps.AutotileSpan"/>). Omitted = 1; 2 for an atlas painted on the old
+    /// 2 m cell.</summary>
+    public int? AutotileSpan { get; set; }
+
+    /// <summary>The size of the cell <see cref="Footprint"/> counts, in metres. 1 since the
+    /// 1 m grid; a sidecar without it was written on the 2 m grid and has not been through
+    /// `Tools/scale64/scale64.py sidecars` — the audit says so.</summary>
+    public int? CellMeters { get; set; }
+
     /// <summary>Realm tile set id (<see cref="TileSets"/>): "vk", "sl", "bm", ... Omitted = "core".</summary>
     public string TileSet { get; set; }
 

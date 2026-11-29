@@ -79,15 +79,36 @@ environmental event owns temporary wind, tint, and hazard spawning.
 | `gridW`, `gridH` | int | battlefield dims (16×36 for a new looping Farview) | per-layer grid size; a loop repeats exactly every `gridW` cells, so sparse scenery needs a deliberately narrow strip |
 
 Battlefield fixes: parallax (1,1), loop false, collision true, sway 0. Its `gridW/H`
-define the map bounds shown in map properties (default **64 × 36** cells, max 512 × 256).
+define the map bounds shown in map properties (default **128 × 72** cells, max 1024 × 512).
 
 ## 2. Cells and tiles
 
 ### 2.1 The cell
 
-One cell = **64 px = 2 m**, sourced from `MapGrid.PixelsPerCell` (derived from
-`Units.PixelsPerMeter`) — never a local const. Pomegraknight's unchanged 8 m / 256 px
-ground jump therefore rises exactly **four map cells**. Cell coordinates are `(x right, y down)`
+One cell = **64 px = 1 m**, on every layer — ground, platforms, soft volumes, hazards and
+decoration (the owner's house rule for all nine worlds, 2026-11-28; a cell was 2 m and the
+world 32 px per metre before). It is sourced from `MapGrid.PixelsPerCell` (derived from
+`Units.PixelsPerMeter`, 64) — never a local const. Pomegraknight's unchanged 8 m ground
+jump therefore rises exactly **eight map cells**.
+
+**The 2 m module.** The first nine tile kits were drawn and measured on the old 2 m cell,
+and everything about them keeps its size in metres: a prop's footprint is an even number
+of cells each way (a bench is 4 × 2, a marker 2 × 2 — the box of a 2 m body), its effect
+area is written as fractions of `MapGrid.ModulePx` (2 m), and a ground atlas painted for
+the 2 m cell says so with `autotileSpan` 2 (§2.5). Ground, autotiled fills (lava) and rule
+zones are painted cell by cell and are **one cell**. A kind drawn for the 1 m grid uses
+any footprint and a span of 1.
+
+**The view.** The world is 64 px per metre; the camera rests at zoom 0.5
+(`Units.ViewZoom`), so one screen is still 36 m × 20.25 m and the HUD keeps its size. Art
+drawn at 64 px per metre is shown 1:1.
+
+**Older maps.** A map file of format 1 or 2 counts 2 m cells. `MapJson.Load` brings it to
+format 3 in memory (`MapGridUpgrade`): every old cell becomes 2 × 2 cells — a ground, fill
+or rule-zone tile becomes four tiles, any other tile keeps one anchor at twice the
+coordinates (its footprint doubled with the grid), a nudge keeps its length in metres, and
+the spawn-row rules cover the same rows. `Tools/scale64/` holds the same rule for the
+repository's files and for a branch cut before the change (`Tools/scale64/README.md`). Cell coordinates are `(x right, y down)`
 from the layer's top-left. Storage is
 **sparse**: a layer holds a list of placed tiles, not a dense grid (maps are mostly
 air; also kills the grid-trim bugs of v0.5.x).
@@ -281,9 +302,9 @@ slope at any speed (`Units.FloorSnapPx`); walls and anything steeper than 45° a
 - Erasing **any** occupied cell removes the whole tile (you can't half-delete a tree).
 - Footprints never extend outside the layer grid.
 
-**Sub-cell nudge (v0.10.8).** A placed piece is not limited to whole 2 m cells. Besides its
+**Sub-cell nudge (v0.10.8).** A placed piece is not limited to whole cells. Besides its
 anchor it may carry a **nudge**: `subX`, `subY`, each a whole number of **quarter cells**
-(16 px = 0.5 m — the 4×4 sub-grid of §2.4), **−3..3**, positive = right / down. Default 0;
+(16 px = 0.25 m — the 4×4 sub-grid of §2.4), **−3..3**, positive = right / down. Default 0;
 a nudge of 0 is not written to the file, so a map nobody nudged is byte-for-byte unchanged.
 
 The anchor still owns the cells; the nudge moves what the piece shows and does:
@@ -328,7 +349,7 @@ The anchor still owns the cells; the nudge moves what the piece shows and does:
 - The canvas shows both facts: the selection outline is solid where the piece is drawn and
   dashed on the cells it owns, and a short tether with a dot on the home end joins the two for
   every nudged piece on the current layer. The status bar reads the selection's nudge in
-  quarter cells and metres (`Nudge: x +½, y −¼ cell (+1 m, −0.5 m)`), or `mixed`.
+  quarter cells and metres (`Nudge: x +½, y −¼ cell (+0.5 m, −0.25 m)`), or `mixed`.
 
 ### 2.4 Effect areas — cells are not the collision unit
 
@@ -488,7 +509,7 @@ The eight painted sets follow three contracts the registry cannot express in typ
 `TileSetAudit` checks them at editor boot and in the headless content check: every sprite and
 atlas a def names exists; each def agrees with its `.tile.json` sidecar (role, footprint, fill,
 sprite, group, kind, variants, set); and each PNG's canvas is its footprint (the *pinned canvas*
-— a prop's canvas is exactly `footprint × 128 px` with pinned corner pixels, so the editor's
+— a prop's canvas is exactly `footprint × 64 px` (128 px per 2 m module) with pinned corner pixels, so the editor's
 used-rect trim and the play view place it identically; a strip atlas is `variants × 4` by 4
 square cells). A map is expected to stay inside one realm set plus `core`; the content check
 reports a built-in map that mixes sets.
@@ -602,7 +623,7 @@ wider. The top bar gained **▶ Play** (item 5) and **Generate** (item 4).
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ Top bar: name · ▶Play · Save · Grid ⊞ · Effect areas ·       │
-│          Preview gen · Generate · zoom % · Cell = 64px = 2m  │
+│          Preview gen · Generate · zoom % · Cell = 64px = 1m  │
 ├───┬──────────────────────────────────────────────┬───────────┤
 │ T │                                              │ Layers    │
 │ o │              map canvas                      │  (stack,  │
@@ -701,7 +722,7 @@ context). The layer panel row of the current layer is highlighted to match.
 - **Grid toggle** (top bar + `G`): 1 px lines at 12%-alpha white every cell, a
   brighter line every 8 cells, drawn **only across the visible rect** (a zoomed-out
   512-wide map must not issue 500+ draw calls of off-screen lines).
-- The top bar permanently shows **`Cell = 64 px = 2 m`** and current zoom %; the
+- The top bar permanently shows **`Cell = 64 px = 1 m`** and current zoom %; the
   status bar shows the cursor's cell coordinate live. Below 25% zoom the fine grid
   fades out (moiré), keeping only the 8-cell majors.
 
@@ -761,7 +782,7 @@ edited, as a wall of cards (rebuilt in v0.10.7).
   a map that serves every level or every terrain passes any choice. Filter state survives
   the trip to the editor and back.
 - **Built-in maps** (`res://Maps`) are listed beside the user's (`user://maps`) and are
-  never written to. **Edit Copy** saves `user://maps/<id>.json` with the same id, which
+  never written to. **Edit Copy** saves `user://maps_1m/<id>.json` with the same id, which
   replaces the built-in map in play (§9). It never overwrites a file that is already there:
   a readable copy is opened; an unreadable one is moved to the archive first, and only on a
   yes.
@@ -773,7 +794,7 @@ edited, as a wall of cards (rebuilt in v0.10.7).
   The wall shows what a run would use: an unfinished copy of a built-in map leaves the
   built-in card standing and is listed beside it as a draft.
 - **Clean up** moves the user's unfinished maps, and stray `*.json` files that are not maps,
-  into `user://maps/_archive/<timestamp>/` after a confirmation listing every file. Nothing
+  into `user://maps_1m/_archive/<timestamp>/` after a confirmation listing every file. Nothing
   is deleted; built-in maps are never touched.
 - **Create** asks for a name and a **realm**. The realm tags the map for that world, sets
   its canvas to the colour that realm's art is painted against, and is the tile kit the
@@ -795,7 +816,14 @@ edited, as a wall of cards (rebuilt in v0.10.7).
   build from before the field keeps it in `Extra` and writes it back untouched.
 - Atomic writes: temp file + rename (T30 §6). Missing/corrupt files degrade to an
   empty list + warning, never a crash.
-- Location: `user://maps/<guid>.json`. **No `_index.json`** — the browser lists by
+- Location: `user://maps_1m/<guid>.json` — this build's folder, format 3 (the 1 m grid).
+  `user://` is shared by every checkout of the game, and a build from before the 1 m grid
+  would read a format-3 file as 2 m cells; so that build's folder, `user://maps`, is only
+  READ here: its maps are listed, played and edited as they were (upgraded as they load,
+  §2.1), and the first save writes this build's copy, which then stands in for the older
+  one by its id (`UserMapStore`). The painted effect areas follow the same rule:
+  `user://tile_effects_1m.json` is this build's, `user://tile_effects.json` is carried
+  over once and left alone. **No `_index.json`** — the browser lists by
   directory scan reading each file's meta block (cheap at our scale, and an index
   can't desync if it doesn't exist).
 - Domain data (`Scripts/MapCreation/Data/`) has **zero `using Godot`** (T10 layer
@@ -926,7 +954,9 @@ Scripts/MapCreation/
   Data/                    (DOMAIN DATA — no Godot)
     MapDocument.cs         map = meta + canvas + layers
     MapLayerData.cs        role, attributes (§1.2), placed tiles
-    MapGrid.cs             2 m / 64 px authored cell scale (§2.1)
+    MapGrid.cs             1 m / 64 px cell; the 2 m module of the first kits (§2.1)
+    MapGridUpgrade.cs      format 1/2 (2 m cells) → format 3 (1 m cells), on load (§2.1)
+    UserMapStore.cs        user://maps_1m (this build's) and user://maps (older, read-only) (§8)
     PlacedTile.cs          defId, anchorX, anchorY, sub-cell nudge, flip, overrides
     TilePlacement.cs       anchor + nudge -> pixels: the one placement function (§2.3)
     TileNudge.cs           plans one quarter-cell step for a selection (carry, edges, no overwrite)
@@ -1108,7 +1138,7 @@ the closeview blur shader is dropped (closeview is real scenery now, §1, not a 
   hardship, goal, and terrain; map selection is deterministic at the scene boundary, then the
   arena receives only a chosen map path. This keeps combat independent of the overworld.
 - **Built-in maps are edited through same-ID local overrides.** The browser never writes into
-  `res://`; Edit Copy saves the map under `user://maps/<id>.json`, and catalogue priority makes
+  `res://`; Edit Copy saves the map under `user://maps_1m/<id>.json`, and catalogue priority makes
   that editable copy replace exactly its built-in source without adding a sixth candidate.
 - **One definition of "finished", three users (v0.10.7).** `MapReadiness` hides a map in the
   browser, keeps it out of a run, and fails a shipped map in the content check. Hiding drafts
@@ -1138,7 +1168,8 @@ the closeview blur shader is dropped (closeview is real scenery now, §1, not a 
   and a boot audit checks registry, sidecar and PNG agree — chosen over auto-fitting whatever
   bounds a sprite happens to have.
 - **(v0.10.8) A nudge is a quarter-cell offset on an integer anchor.** Authored maps looked
-  rigid because every bench and tower sat on the 2 m grid. Chosen over (a) a finer grid —
+  rigid because every bench and tower sat on the 2 m grid. (The grid itself became 1 m on
+  2026-11-28, §2.1; the nudge stayed, a quarter of the finer cell.) Chosen over (a) a finer grid —
   16 px cells would multiply every footprint, map file and tool by four and still snap — and
   (b) free pixel positions, which need object picking, overlap and ordering rules this editor
   does not have. The anchor keeps occupancy, erase, selection, autotiling and rule zones
