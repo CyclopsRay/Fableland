@@ -164,6 +164,19 @@ slot). A code-only demo: `layers/newgame_bubble_pick_demo.jpg`
 (`/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/layers/newgame_bubble_pick_demo.jpg`):
 Starland picked, two pages locked as an example. No new Tripo images.
 
+## 2h. The owner's brief 13 (2026-11-30) — the last answers
+
+"debug mode is that bottom that always on the screen in the game. Cloud court should be that purple
+in the background. If the save of that game is completed, win or lose, that page is gonna be empty.
+Seed in typed in through keyboard. Endless darkness doesn't need to be implemented for now. Also, it
+doesn't share the normal save spot. Only when the lamp is off will show the endless mode, and it only
+have one save." Recorded in `Docs/MainPage.gdd` §5b: DEBUG mode = `DebugManager.Instance.Enabled`
+(the DBG button); the Cloud Court's colour = its page's silk purple (sampled ~RGB 51, 62, 82; keep it
+apart from the Palace of LOOING's purple); a finished run empties its page (so the book needs no
+separate delete); seeds are typed on the keyboard; Endless darkness has one save of its own, shown
+only while the lamp is out — not to be built now. The owner did not understand the question about
+Testing; it is reworded in §9.
+
 ## 2. Round 1 — what was made first (superseded by brief 5)
 
 | Id | What | Input | Preview (tracked) | Original (full size, outside git) |
@@ -207,12 +220,11 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 
 ## 4. Still open
 
-1. Can a page be emptied without starting a new game (the delete of `claude/eloquent-meitner-e0caf7`)?
-2. How is a seed entered once the quill has opened the tag?
-3. The Cloud Court: its colour and its place in the world pool; is "DEBUG mode" the debug build or
-   a setting? (The Vanilla Kingdom is always open — the owner, 2026-11-30.)
-4. Endless darkness: what the mode does (not designed yet).
-5. Testing: hidden from players in release builds, like Map Creation?
+1. **Testing in the players' version:** exported builds hide the DBG button and Map Creation (they
+   show only when run from the Godot editor). Hide the Testing icon the same way, or show it to
+   players? (Reworded: the owner did not understand the first wording.)
+2. How the quill is put back without using it (draft: click the post again, or Esc).
+3. Endless darkness: what the mode does — later.
 
 ## 5. For the integrator
 

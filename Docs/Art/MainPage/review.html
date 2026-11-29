@@ -216,10 +216,19 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
       <li><b>A page unlocks</b> once that realm's boss has been beaten in an earlier game; the Vanilla Kingdom is always open; DEBUG mode unlocks them all.</li>
     </ul>
     <figure class="layersprev"><img src="img/newgame_bubble_pick_demo.jpg" alt="Starland picked: its name under the opening line in orange with a question mark; two pages locked" loading="lazy"><figcaption>Starland picked; the two grey, sealed pages are locked (an example).</figcaption></figure>
+    <h3>Answered on 30 Nov</h3>
+    <ul class="checks">
+      <li><b>DEBUG mode</b> is the game's DBG button switch. <b>The Cloud Court's colour</b> is the purple of its silk background.</li>
+      <li><b>A finished run, won or lost, empties its page.</b> A seed is <b>typed on the keyboard</b>.</li>
+      <li><b>Endless darkness</b> has one save of its own, shown only while the lamp is out. Not built for now.</li>
+    </ul>
     <div class="q">
-      <h3>Still to settle</h3>
-      <p class="why">The Cloud Court has no colour yet (it is not in the game's world pool). Is "DEBUG mode" the debug build or a setting? Can a page be emptied without starting a new game? How is a seed entered?</p>
-      <textarea id="newgame_note" data-note="newgame_note" placeholder="Your answers"></textarea>
+      <h3>Should players see the Testing button?</h3>
+      <p class="why">When the game is exported for players, the DBG button and Map Creation are hidden: they only show when the game runs from the Godot editor. Should the Testing icon be hidden the same way?</p>
+      <div class="opts" data-q="testing_players">
+        <button class="chip" data-v="hide">Hide it from players</button>
+        <button class="chip" data-v="show">Players see it</button>
+      </div>
     </div>
   </section>
 

@@ -142,10 +142,10 @@ def cut_new_game():
     print("page_*.png x6, quill_cursor.png")
 
 
-# each world's name and colour (Scripts/Map/MapData.cs WorldDef; the Cloud Court has none yet: TBD)
+# each world's name and colour (Scripts/Map/MapData.cs WorldDef; the Cloud Court: its silk's purple, not in the pool yet)
 NAMES = {"VK": ("the Vanilla Kingdom", (242, 140, 191)), "SL": ("Starland", (242, 140, 38)),
          "BM": ("the Banboo Maze", (51, 122, 71)), "TF": ("the Forgotten", (26, 168, 158)),
-         "KH": ("the Kingdom of Horror", (199, 51, 61)), "CC": ("the Cloud Court", (190, 150, 60))}
+         "KH": ("the Kingdom of Horror", (199, 51, 61)), "CC": ("the Cloud Court", (74, 70, 140))}   # the purple of its silk (the owner), lightened to read
 
 
 def bubble_demo(picked=None, locked=(), out_name="newgame_bubble_demo.jpg"):
