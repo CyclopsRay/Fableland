@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkc_arcade",
+  "displayName": "Arcade (module)",
+  "role": "Decoration",
+  "footprint": {
+    "w": 28,
+    "h": 6
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Castle's sea wall at golden hour, mid-century gouache: separated from the approved concept VKC-VK-CASTLE-A by GPT Image 2.5 (image-to-image), cut and standardised by Tools/realm_art/vk_castle.py. SUBJECT: The sea wall's bridge under the walk: the course of big stones under the floor, round arches on square piers, the openings clear. Three arches, seamless; laid in FRONT of the ground from just under its light cap down.",
+  "source": "VKC-VK-CASTLE-WALK",
+  "model": "GPT Image 2.5 (Tripo Studio web), 1 image per prompt, 20 credits",
+  "concept": "VKC-VK-CASTLE-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 28.0,
+    "h": 6.0
+  },
+  "backdropLayer": "kit",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Castle"
+}

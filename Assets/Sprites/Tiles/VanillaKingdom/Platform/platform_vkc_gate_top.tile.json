@@ -1,0 +1,14 @@
+{
+  "id": "platform.vkc_gate_top",
+  "displayName": "Gatehouse Top",
+  "role": "Platform",
+  "footprint": {
+    "w": 8,
+    "h": 2
+  },
+  "cellMeters": 1,
+  "fillFootprint": false,
+  "prompt": "Vanilla Castle: the walkable top of the gatehouse top, a one-way platform that draws nothing — the kit piece under it is its look.",
+  "tileSet": "vk",
+  "invisible": true
+}

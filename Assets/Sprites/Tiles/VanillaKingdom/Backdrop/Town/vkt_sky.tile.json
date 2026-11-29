@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkt_sky",
+  "displayName": "Town Sky and Sea",
+  "role": "Decoration",
+  "footprint": {
+    "w": 38,
+    "h": 24
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Kingdom harbour town at golden hour, mid-century gouache: one run per standard layer from the approved concept VKC-VK-TOWN-A (GPT Image 2.5, image-to-image), cut by Tools/realm_art/vk_town.py. SUBJECT: The evening sky, the low sun and its glow, the calm sea with the sun's reflection, down to the bottom.",
+  "source": "VKC-VK-TOWN-SKY",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "concept": "VKC-VK-TOWN-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 38.0,
+    "h": 24.0
+  },
+  "backdropLayer": "Sky",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Town"
+}

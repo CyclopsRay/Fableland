@@ -181,7 +181,7 @@ public static class MapVisualBuilder
             ? footprint
             : source.Size * Mathf.Min(footprint.X / source.Size.X, footprint.Y / source.Size.Y);
 
-        host.AddChild(new Sprite2D
+        var sprite = new Sprite2D
         {
             Texture = texture,
             Centered = false,
@@ -193,7 +193,9 @@ public static class MapVisualBuilder
             FlipH = tile.FlipX,
             Position = new Vector2((footprint.X - drawSize.X) * 0.5f, footprint.Y - drawSize.Y),
             Scale = drawSize / source.Size,
-        });
+        };
+        host.AddChild(sprite);
+        WaterFx.Apply(sprite, def, tile);    // living water, when the kind asks for it
         return host;
     }
 

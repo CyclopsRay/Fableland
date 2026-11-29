@@ -144,4 +144,26 @@ internal static class RealmTiles
         FootprintW = w, FootprintH = h, AllowedRoles = LayerRoleMask.Any, EditorColor = color,
         SpriteSlot = Sprite(realmDir, "Decoration", stem),
     };
+
+    /// <summary>
+    /// One piece of a realm's backdrop layer set — a sky, a sun, a cloud bank, a far headland,
+    /// a strip of sea, a clump of near leaves (`Docs/Art/RealmRepaintPipeline.md`). It is a
+    /// Decoration tile whose canvas is its whole footprint, and its size is given in METRES:
+    /// a backdrop is composed on the screen, not on the grid, and must not change size when
+    /// the grid does. Art is under the realm's <c>Backdrop/</c> folder. The lines that call
+    /// this are generated (`Tools/realm_art/backdrop.py`).
+    /// </summary>
+    public static TileDef Backdrop(string set, string realmDir, string id, string name,
+        float widthMeters, float heightMeters, string color, string stem, string waterFx = null) => new()
+    {
+        Id = id, DisplayName = name, Category = TileCategory.Decoration, TileSet = set,
+        FootprintW = CellsOf(widthMeters), FootprintH = CellsOf(heightMeters),
+        AllowedRoles = LayerRoleMask.Any, EditorColor = color,
+        SpriteSlot = Sprite(realmDir, "Backdrop", stem), SpriteFillFootprint = true,
+        // a piece of water (the sea, a reflection, foam, the near water's mirror) moves in play
+        Props = string.IsNullOrWhiteSpace(waterFx) ? null : new Dictionary<string, string> { [TileProps.WaterFx] = waterFx },
+    };
+
+    private static int CellsOf(float meters) =>
+        System.Math.Max(1, (int)System.Math.Round(meters / MapGrid.MetersPerCell));
 }

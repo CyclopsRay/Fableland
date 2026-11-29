@@ -200,6 +200,71 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### A shader that samples `TEXTURE` and writes `COLOR` drops the sprite's modulate — carry the vertex colour in a varying (v0.13.2, vk-kit, live water)
+- **Symptom:** a map layer's tint and opacity reach its sprites as their modulate. A
+  `canvas_item` shader that reads `TEXTURE` at a UV of its own and assigns `COLOR` (the sea's
+  drift, a reflection's ripple) draws the piece at full strength, whatever its layer says.
+- **Rule:** keep the vertex colour in a varying and multiply it in:
+  `varying vec4 tint_in; void vertex() { tint_in = COLOR; }`, then
+  `COLOR = texture(TEXTURE, uv) * tint_in;`. Every kind in `WaterFx.cs` does.
+- **Why:** in `fragment()`, `COLOR` arrives already holding texture × modulate. A fresh sample
+  written over it throws the modulate away.
+
+### A screen-reading shader mirrors only what was drawn before it — put its layer between what it shows and what it must not (v0.13.2, vk-kit, live water)
+- **Symptom (designed around):** the near water's `mirror` (`hint_screen_texture`) reflects the
+  screen above its line. A layer drawn after it is missing from the reflection; one drawn
+  before it is mirrored, so foam or a foreground leaf drawn earlier would show in the water.
+- **Rule:** the mirror's map layer comes after the structure it reflects and before what it
+  must not show. `harbour_town.json` draws the Quay layers, then Near Water, then Foam and
+  Foreground.
+- **Why:** Godot copies the screen once, when the first item that reads it draws; nothing
+  drawn later is in that copy.
+
+### A map layer holds one tile per cell — overlapping backdrop pieces go on further layers at the same parallax (v0.13.2, vk-kit, map tools)
+- **Symptom:** two backdrop pieces whose boxes share a cell (a thing and its reflection,
+  splashes at neighbouring posts) stopped the map builder with `MapError … overlaps`
+  (`Tools/realm_maps/mapkit.py`).
+- **Rule:** stack them on further map layers at the same parallax, in the set's order.
+  `backdrops.lay` and `lay_kit` do it ("Near 2", "Near 3"); the harbour has three Near layers
+  and four Foam layers for this reason.
+- **Why:** a layer of a map document is a grid with one tile per cell. A backdrop piece covers
+  many cells, so pieces that only touch in the art still meet on the grid.
+
+### A kit module whose last copy would end past the map's edge was left out without a word (v0.13.2, vk-kit, map tools)
+- **Symptom:** the castle's parapet stopped at 40 m of the 56 m map: its third 20 m copy
+  would have ended past the east edge, and `lay_kit` dropped it silently.
+- **Rule:** a parallax-1 layer behind the fight may be wider than the battlefield.
+  `backdrops.lay_kit(spill_m=)` lays such a copy whole, up to that far past the east edge (the
+  castle's Near layers spill 8 m).
+- **Why:** the camera is clamped to the battlefield, so the part past the edge is never on
+  screen, while a copy left out leaves the last 16 m of the wall without its parapet.
+
+### A free Tripo sheet asked for a glow, or of dark leaves or pale stilt houses, comes back on black with a halo — name chroma green first (v0.13.2, vk-kit, Tripo prompts)
+- **Symptom:** free (not in-place) GPT Image 2.5 sheets asked for "the same soft painted glow"
+  came back on black with glowing halos (the tower, the near leaves). Dark foliage was painted
+  on black although magenta was asked for twice, and the pale water houses on stilts came back
+  on black with a glow too (`VKC-VK-WATERHOUSES`). The town's foreground with the green key
+  named last failed the same way (`VKC-VK-TOWN-FORE`).
+- **Rule:** name chroma green (`#00FF00`) as the background first in the prompt, and leave the
+  glow out. `vk_castle.green` keys it, and small green leaves in the subject survive.
+  `VKC-VK-CASTLE-NEAR-C`, `VKC-VK-TOWN-FORE-B` and `VKC-VK-WATERHOUSES-B` each worked on the
+  first try with green.
+- **Why:** a halo on black cannot be keyed: the glow is painted into every edge of the subject.
+
+### Cutting a Tripo sheet into layer pieces: what the cutter had to learn (v0.13.2, vk-kit, art tools)
+- **A sheet that is mostly picture cannot be keyed by its border colour.** The sea fills its
+  sheet; cut it at its edge (its top line) instead.
+- **A pink subject fools the chroma matte.** It read the evening clouds' own rose shading as
+  background and left holes. Key pink subjects by distance to pure magenta and clamp their blue
+  to their green (`vk_castle.magenta_strict`).
+- **The row where the model blends its subject into the key prints as a magenta line** (the
+  sea's top). Start the cut one or two rows under it.
+- **Pieces that touch on an in-place sheet are split by where they are, not by
+  connectivity.** A far range running into an islet is one blob.
+- **Measure a thing on its own rows and columns.** A waterline taken as the median over
+  columns that included the pier measured the pier's feet (596 instead of about 505). Leave out
+  what another run painted there.
+
 ### Whatever the Map scene builds is paid again on every return to it — keep the run's island between scenes (v0.13.1, the run map's torn pages; designed in)
 - **Symptom (avoided):** with the torn pages as the map's default, every return to the map
   would have cut the island again. That is 150 – 250 ms on the first frame of each Map

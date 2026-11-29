@@ -1,0 +1,93 @@
+{
+ "about": "One art home per realm. Tools/style_exploration/realm_homes.py writes every README.md under Docs/Art/Realms/ from this file and the manifests; edit this file, not the READMEs.",
+ "picked_on": "2026-11-28",
+ "realms": [
+  {
+   "code": "VK", "folder": "VanillaKingdom", "name": "Vanilla Kingdom", "also": "Beach — Pomegraknight's home",
+   "pick": "VK-B", "pick_title": "mid-century gouache picture book", "also_liked": ["VK-C"],
+   "tiles": "Assets/Sprites/Tiles/VanillaKingdom/", "overworld_page": "Assets/Sprites/Map/Overworld/VK/",
+   "docs": ["Docs/Art/BeachTileSet.md", "Docs/Art/RealmRepaintPipeline.md"],
+   "areas": ["the beach side", "its towns", "Vanilla City, whose Vanilla Castle is where the kingdom's boss is fought"],
+   "status": "The pilot world. The beach was repainted flat in VK-B (v0.12.16); the owner then chose look C — the concept's soft painted glow, a backdrop separated into parallax layers (2026-11-28). Town and castle concepts are being made for review.",
+   "elsewhere": [
+    ["Docs/Art/StyleExploration/vkb/", "the pilot's five sheets, its manifest, the captures the owner was shown, the staging script"],
+    ["Docs/Art/StyleExploration/kit/img/KIT-VK-G.jpg, KIT-VK-S.jpg", "the two sheets the run-map page kit is cut from"]
+   ]
+  },
+  {
+   "code": "SL", "folder": "Starland", "name": "Starland", "also": "Starfield",
+   "pick": "SL-A", "pick_title": "flat minimalist poster", "also_liked": [],
+   "tiles": "Assets/Sprites/Tiles/Starland/", "overworld_page": "Assets/Sprites/Map/Overworld/SL/",
+   "docs": ["Docs/Art/RealmStyleBible.md §3"],
+   "status": "Shipped kit is code-painted (the bible's §3). The repaint in the picked direction has not started.",
+   "elsewhere": [["Docs/Art/StyleExploration/kit/img/KIT-SL-G.jpg, KIT-SL-S.jpg", "run-map page kit sheets"]]
+  },
+  {
+   "code": "BM", "folder": "BambooMaze", "name": "Banboo Maze", "also": "Wulin 武林",
+   "pick": "BM-A", "pick_title": "freehand ink 写意", "also_liked": ["BM-C"],
+   "tiles": "Assets/Sprites/Tiles/BambooMaze/", "overworld_page": "Assets/Sprites/Map/Overworld/BM/",
+   "docs": ["Docs/Art/RealmStyleBible.md §4"],
+   "status": "Shipped kit is code-painted ink (the bible's §4, repainted v0.10.9). The repaint in the picked direction has not started.",
+   "elsewhere": [["Docs/Art/StyleExploration/kit/img/KIT-BM-G.jpg, KIT-BM-S.jpg", "run-map page kit sheets"]]
+  },
+  {
+   "code": "HC", "folder": "HollowCastle", "name": "HollowCastle", "also": "Dungeon",
+   "pick": "HC-C", "pick_title": "dark fairy-tale gouache", "also_liked": [],
+   "tiles": "Assets/Sprites/Tiles/HollowCastle/", "overworld_page": "Assets/Sprites/Map/Overworld/HC/",
+   "docs": ["Docs/Art/RealmStyleBible.md §5"],
+   "status": "Shipped kit is code-painted (the bible's §5). The repaint in the picked direction has not started. It is the second gouache world: thick, dark and indoors, where the Vanilla Kingdom is sunlit and open to the sky.",
+   "elsewhere": [["Docs/Art/StyleExploration/kit/img/KIT-HC-G.jpg, KIT-HC-S.jpg", "run-map page kit sheets"]]
+  },
+  {
+   "code": "TD", "folder": "TheDeserted", "name": "TheDeserted", "also": "Ghost Town",
+   "pick": "TD-C", "pick_title": "toy theatre", "also_liked": [],
+   "tiles": "Assets/Sprites/Tiles/TheDeserted/", "overworld_page": "Assets/Sprites/Map/Overworld/TD/",
+   "docs": ["Docs/Art/RealmStyleBible.md §6"],
+   "status": "Shipped kit is code-painted (the bible's §6). The repaint in the picked direction has not started.",
+   "elsewhere": [["Docs/Art/StyleExploration/kit/img/KIT-TD-G.jpg, KIT-TD-S.jpg", "run-map page kit sheets"]]
+  },
+  {
+   "code": "PL", "folder": "PalaceOfLoong", "name": "Palace of LOOING", "also": "Loong's Nest 龙宫",
+   "pick": "PL-A", "pick_title": "gongbi, fine line and heavy colour 工笔重彩", "also_liked": [],
+   "tiles": "Assets/Sprites/Tiles/LoongsNest/ and Assets/Sprites/Tiles/PalaceOfLoong/", "overworld_page": "Assets/Sprites/Map/Overworld/PL/",
+   "docs": ["Docs/Art/RealmStyleBible.md §7"],
+   "status": "Shipped kit is code-painted (the bible's §7). The repaint in the picked direction has not started. The review preferred Midjourney's sparer handling of the direction (PL-A-mj3); only the direction is picked.",
+   "elsewhere": [["Docs/Art/StyleExploration/kit/img/KIT-PL-G.jpg, KIT-PL-S.jpg", "run-map page kit sheets"]]
+  },
+  {
+   "code": "KH", "folder": "KingdomOfHorror", "name": "Kingdom of Horror", "also": "Dark Wood",
+   "pick": "KH-C", "pick_title": "silhouette shadow theatre", "also_liked": [],
+   "tiles": "Assets/Sprites/Tiles/KingdomOfHorror/", "overworld_page": "Assets/Sprites/Map/Overworld/KH/",
+   "docs": ["Docs/Art/RealmStyleBible.md §7A"],
+   "status": "Shipped kit is code-painted (the bible's §7A). The repaint in the picked direction has not started.",
+   "elsewhere": [["Docs/Art/StyleExploration/kit/img/KIT-KH-G.jpg, KIT-KH-S.jpg", "run-map page kit sheets"]]
+  },
+  {
+   "code": "TF", "folder": "TheForgotten", "name": "The Forgotten", "also": "Forgotten City",
+   "pick": "TF-B", "pick_title": "lush modern pixel art", "also_liked": ["TF-A"],
+   "tiles": "Assets/Sprites/Tiles/TheForgotten/", "overworld_page": "Assets/Sprites/Map/Overworld/TF/",
+   "docs": ["Docs/Art/RealmStyleBible.md §7B"],
+   "status": "Shipped kit is code-painted (the bible's §7B). The repaint in the picked direction has not started.",
+   "elsewhere": [["Docs/Art/StyleExploration/kit/img/KIT-TF-G.jpg, KIT-TF-S.jpg", "run-map page kit sheets"]]
+  },
+  {
+   "code": "CC", "folder": "CloudCourt", "name": "Cloud Court", "also": "the Palace of LOOING's sky district",
+   "pick": "CC-B", "pick_title": "embroidered silk", "also_liked": [],
+   "tiles": "Assets/Sprites/Tiles/PalaceOfLoong/ (high ground)", "overworld_page": "",
+   "docs": ["Docs/Art/RealmStyleBible.md §7C"],
+   "status": "Shipped kit is code-painted (the bible's §7C). The repaint in the picked direction has not started.",
+   "elsewhere": []
+  },
+  {
+   "code": "OW", "folder": "Overworld", "name": "The overworld", "also": "the run map",
+   "pick": "OW-B", "pick_title": "torn storybook pages", "also_liked": [],
+   "tiles": "Assets/Sprites/Map/Overworld/", "overworld_page": "",
+   "docs": ["Docs/Art/OverworldStyle.md"],
+   "status": "Built in v0.11.4 in the picked direction: one torn page per world, each cut from two generated kit sheets.",
+   "elsewhere": [
+    ["Docs/Art/StyleExploration/kit/", "the sixteen kit sheets (previews and manifest) the pages are cut from"],
+    ["Docs/Art/Overworld/captures/", "captures of the run map"]
+   ]
+  }
+ ]
+}

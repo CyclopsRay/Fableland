@@ -211,3 +211,207 @@ The rest of the beach kit (palm, tower, sand castle, sign, tsunami); far pieces 
 the sky (a headland and lighthouse, a sail); the seagull and its poop in the house style;
 the older `seashore*` maps' canvases; optionally the overworld page kit in VK-B. Then this
 document loses its "phase 1" notes, and `RealmStyleBible.md` gains a Beach section.
+
+## 10. From an approved concept to a kit — the layered method (every realm)
+
+The owner's method (2026-11-28/29): a concept picture is approved, then the image model
+separates it into its parts, every feature of the background its own piece so each can have its
+own parallax, and code standardises the pieces into a kit. Proved on the Vanilla Kingdom's
+castle wall (`VKC-VK-CASTLE-A`, 15 images, the `vk-kit` session) and generated one run per layer
+on its harbour town (`VKC-VK-TOWN-A`, 7 runs and one re-roll; `Tools/realm_art/vk_town.py`, demo
+https://claude.ai/artifact/Ak5KhJnX2RfoR2mQ1F739Q). Worked example: `Tools/realm_art/vk_castle.py`;
+the demo page writer: `Tools/realm_art/parallax_demo.py`.
+
+### 10.1 The standard layers
+
+Every scene uses these names, far to near. They are the map creator's layer roles; a scene uses
+the ones it needs, and splits one into two runs when its things overlap (10.2). A layer that needs
+two parallax steps is numbered far to near — the harbour town's Middle 1 (the hillside across the
+bay, 0.2) and Middle 2 (the pier, the hut on stilts and the moored boats behind the quay, 0.6), each
+its own run.
+
+| Layer | In the map | Parallax (default) | Holds | Sheet |
+|---|---|---|---|---|
+| Canvas | the map's solid colour | — | the sky's top colour | none |
+| Sky | farview, one plate | 0.02 | sky, sun and glow, the sea down to the bottom | a plate: nothing cut out |
+| Far | farview | 0.06 | far land, islands, far boats, clouds | cut-outs |
+| Middle | farview | 0.15–0.45 | headlands, towns across the water, moored boats, sea stacks, rocks and surf | cut-outs |
+| Near | farview at 1.0 | 1.0 | the structure behind the fight: walls, towers, houses, stalls, props | cut-outs (often two runs) |
+| Battlefield | battlefield | 1.0 | what is stood on: the ground's top and the ledges — always the lightest tops | cut from the run that paints the structure |
+| Front | closeview | 1.0 | the walk's or quay's face, arches, posts | cut from the same run as the Battlefield |
+| Foreground | closeview | 1.1–1.25 | leaves, rocks, a boat, a palm before the fighters | whole pieces on chroma green |
+
+### 10.2 One run per layer, in the concept's frame
+
+- **In place.** Every run keeps the concept's 16:9 frame ("keep only X, exactly where it is, the
+  same frame, the same size; paint in what was hidden; everything else flat magenta"). A piece's
+  place in its sheet is then its place on the opening screen and needs no fitting. Pieces asked
+  for alone, whole, came back in other proportions (the castle's free tower: a flatter roof, the
+  balcony higher) — use a free sheet only for what the frame cuts off and must be whole (a
+  foreground clump, a roof tip), and fit it to the in-place piece by code.
+- **One run per set of things that do not overlap.** That is usually one layer. A layer whose
+  things overlap is two runs (the castle's parapet runs behind its tower and gatehouse; the
+  town's stalls stand before its houses): one for the continuous thing at the back, one for what
+  stands before it. In one run they come back as one blob and the wall cannot repeat.
+- **Name the other layers' things in every run** ("take away the houses, the hut on stilts, the
+  stalls"). The town's per-layer prompts listed only what to keep, and the model kept neighbours in
+  two runs (its moored boats in the Far run and the Middle run) — at two parallaxes a thing splits in
+  two when the camera moves. The castle's prompts named what to take away and had none.
+- **Things that stand together are one layer**: a hut on its pier, boats moored at it. Split across
+  two parallaxes, the hut slides off its own pier.
+- **Never subtract one run from another.** Colour likeness is not sameness: comparing the town's runs
+  pixel by pixel took the hillside's cream houses for the cream house in front and hollowed the
+  island, and its cut edges did not follow any outline (the owner saw both). What one run must lose
+  is said by the scene's own layout, like a sheet's pieces in reading order — the recipe names the
+  region ("the Far run's boats below the horizon over the harbour"), and a whole object goes or
+  stays. Only a thing's foot is trimmed by colour (`vk_castle.trim_foot`: the water a run painted
+  round it, in its bottom eighth, where it matches the Sky plate's sea).
+- **Far land on the horizon goes with the Sky** (a mountain range, parallax 0.02): it should barely
+  move (the owner, 2026-11-29).
+- **A structure that crosses layers is one run.** A walkway (parapet above the walking line,
+  floor on it, arches below) or a quay (paved top, stone face, posts) is painted in one run and
+  split by code along the walking line, so the Near, Battlefield and Front pieces meet to the
+  pixel.
+- **Pieces inside a run** are its painted regions that do not touch (`vk_castle.separate`; never
+  merge two because their boxes overlap — a wide cloud's box covers everything under it). Pieces
+  that touch (a range running into an islet, a palm's fronds on a boat's mast) are told apart by
+  where they are, like a sheet's pieces in reading order; things of one layer that touch may also
+  stay one piece (the town's stalls, goods and crates).
+- **The key colour is chosen per run:** magenta by default; a strict magenta key (distance to pure
+  `#FF00FF`, edges un-mixed, blue clamped to green) for pink subjects — evening clouds with rose
+  undersides; **chroma green** for dark foliage (asked for magenta, the model painted dark leaves
+  on black with a halo, twice). A plate (Sky) has no key. **In a free sheet, name the key colour first**:
+  the town's foreground came back on black with the green key at the end of its prompt and clean
+  with it in the first sentence.
+- **Avoid "glow" words in a free sheet**: "the same soft painted glow" gave black grounds with
+  halos. In-place runs were not affected.
+
+### 10.3 The prompt
+
+Shared blocks, word for word (`Tools/realm_art/vk_town_prompts.json`): `like` (the same painter,
+light, brushwork, colours, no outlines), `inplace` (the same frame, every kept thing at the same
+place and size), `complete` (paint in what something in front hid), `waterline` (a thing on the
+water ends in one straight level waterline), `key` or `green_key`, `tail`. A run's own sentence
+names the layer and lists every thing it keeps, where it is ("the white house on the right with
+its stone stair"), and what was in front of it.
+
+### 10.4 Standardising — what code owns
+
+- **The frame's scale.** The frame is one screen (36 m), so a 1792 px sheet is painted at 49.8 px
+  per metre; the walking line is where the concept's fighters stand (row 720 in both VK
+  concepts), six metres above the map's bottom edge. Every piece is resampled to 64 px per metre.
+- **Canvases** are whole even metres, their corner on the half-metre lattice the map kit places
+  exactly (x from the screen's left edge, y through the walking line).
+- **What is a tile, a piece, a plate.** A *tile* plays: the ground (a strip atlas cut from the
+  walk's own top band: its light near band is the cap and the walking line is a straight cut)
+  and the ledges (one-way platforms whose sprite is the band of the building they lie on, so the
+  collider and the painted top are one line). A *piece* is one object: a building, a tree, a
+  range, an island — or a *module* for what repeats: a whole number of its own features (9 merlon
+  bays, 3 arches) cut between two like points, stretched to whole metres (under 2 %), made
+  seamless (`aikit.wrap`, a hard cut) and rolled so its copies fall where the concept painted
+  them. A *plate* fills the frame and has no edge of its own: the Sky (sky, sun, sea). A plate
+  whose parallax times the camera's travel stays under its margin needs no loop: edge-extend it.
+- **Agreement.** Each piece is graded to the concept where the concept shows it (gain and offset
+  per channel; row by row for the sky and the sea). Pieces made from a plate drifted (the castle's
+  sky more orange, its sea bluer) and come back.
+- **Standable tops are lighter than what is around them** (the owner, 2026-11-29; every world).
+  Check it on the Battlefield pieces before export.
+- **Roofs and towers the frame cut** are carried on by code from their own top band (the castle
+  tower's cone, `extrude_cone`); fronds and leaves are taken whole from a free sheet.
+
+### 10.5 Tools
+
+```bash
+# fetch a run's images into the realm's home (prompts from the recipe)
+/opt/homebrew/bin/python3 Tools/style_exploration/fetch_tripo_images.py <transcript.jsonl> --only-missing --realm VK --recipe Tools/realm_art/vk_castle_prompts.json
+# cut, grade, place; write the demo page (publish its folder as an Artifact)
+/opt/homebrew/bin/python3 Tools/realm_art/vk_castle.py --demo <dir> --notes <notes.html>
+```
+
+`backdrop.py` takes one layer set per concept (`area="Castle"`) and kit pieces placed by the map
+builder; `backdrops.lay(m, realm, area=...)` lays the far layers. Originals live in
+`/Users/cyclops/fableland/ArtOriginals/` (the owner's choice), found by `Tools/art_originals.py`.
+
+### 10.6 What to expect
+
+At the opening screen a rebuilt scene is almost the concept: framing, light, colours, every
+feature in place. What is lost: some inner shading of big soft shapes (a cloud), thin things the
+cut takes away (a climbing plant, a palm frond), whatever was repainted on a free sheet. What
+separate pieces cannot carry: the painting's soft overlaps and its glow across things — a glow
+layer over the Sky is the remedy if it shows. Past the concept's edges the scene is filled in
+(modules repeat, roofs are carried on). One run per layer costs about 6–8 images a scene.
+
+**Later edition (the owner's idea, not built):** a palette that sets the Battlefield apart from
+the decoration and the background — fixed value bands per layer, applied by the per-layer grade.
+
+### 10.6b Variants for substitution (the owner, 2026-11-29)
+
+"Each layer should have their own drawing. For example when drawing the sea level, there shouldn't
+have any island or kayak. When drawing the island, even on the concept there is only one or two,
+but as long as there is room, you can let it draw more for substitution. Water house, lighthouse
+and kayak are the same." So:
+
+- **The sea level is a drawing of its own and holds nothing standing in it** — no island, no boat
+  (the castle's SEA sheet already was; the town's Sky plate keeps only sky, sun and sea).
+- **Every kind of thing that stands in the water gets a VARIANT sheet**: one free sheet per kind,
+  as many as fit in a clean grid (islands 6 in 3×2, lighthouses 4 in 2×2, boats and kayaks 8 in
+  4×2, houses on stilts 4 in 2×2), each whole, each standing on one straight level line at its base
+  (its waterline), painted from the area's concept so they share its hand. Key colour first;
+  a sheet that comes back black with a halo is re-rolled on chroma green (the houses were).
+- **Each variant is a tile with a reflection of its own** (`vk_variants.py`): cut, scaled with its
+  sheet (one scale per sheet, so a reef stays smaller than a sea stack), its waterline on its
+  canvas's bottom edge, mirrored about that one line (`WaterFx` ripple). They join the area's set as
+  LIBRARY pieces (`backdrop.json` "kit", `"layer": "Library"`, `"variant"`: the kind), which no
+  layer lays by itself; a map builder stands them where it has room (`backdrops.sea_layer`,
+  `backdrops.stand`) — east of the opening frame on the castle wall, where the camera's travel
+  brings them in. The concept's own things stay where the concept put them.
+
+### 10.7 Live water — code, not painting (the owner's question, 2026-11-29)
+
+What a still concept has that separated pieces lose is mostly the water acting as water. Three
+effects put it back in every realm with water, from parameters alone (prototype:
+`parallax_demo.py`, `water=`; the game's effect uses the same maths):
+
+- **Reflection** — on the strip of near water under a structure's waterline: the screen just above
+  the waterline, mirrored (squashed to ~0.8), shifted sideways in thin bands by a slow sine,
+  tinted toward the water's own colour (sampled from the concept), fading with depth. It reflects
+  whatever is on screen — stone, posts, fighters, foes, effects — and moves with them. Settings
+  per map: the waterline; per realm: tint, strength, wobble.
+- **Reflections of far things** — every thing that stands in the sea (an island, a headland, a
+  moored boat, a pier) gets a reflection piece made by code in its own layer (`vk_castle.reflect`:
+  mirrored column by column about its own lowest paint, squashed, fading, tinted toward the sea under it), so it moves
+  with its thing at that layer's parallax. One mirror line on the screen cannot do it: a far island
+  reflects about the horizon, a moored boat about a lower line, the quay about the lowest. The live
+  screen reflection is kept for the near strip only, where it also catches the fighters.
+- **Moving water** — over the Sky plate, two copies of its sea drift a little apart and back and
+  fade in and out by turns, more toward the viewer (three soft zones). Rows sliding in bands — the
+  first try — tore the strokes apart; the cross-fade keeps every stroke whole.
+- **Foam** — one free sheet per realm (three long strips, three splashes; key colour first in the
+  prompt), the strips made loopable and laid along every waterline, splashes at the feet of posts
+  (found where a structure reaches below its waterline), their opacity and place breathing.
+
+Thin dark strokes (palm trunks, masts) are kept by the strict key: only rose-tinted edge pixels
+are trimmed. Not built yet: a glow and haze overlay per scene (sun position, colours).
+
+**In the game (vk-kit, 2026-11-29).** The same four effects are shaders
+(`Scripts/MapCreation/Runtime/WaterFx.cs`), and a TILE asks for one: its kind carries the
+`waterFx` prop, `name key=value …` (`TileProps.WaterFx`; for a generated piece, the last argument
+of its `RealmTiles.Backdrop` line). `MapVisualBuilder` hands every tile sprite to `WaterFx.Apply`,
+which gives it a material or leaves it alone — nothing about what a tile does changes.
+
+| kind | on | settings (defaults: the Vanilla Kingdom's) |
+|---|---|---|
+| `sea` | the Sky plate | `top` the horizon as a share of the plate's height, `drift`, `speed` |
+| `ripple` | every reflection piece | `amp`, `freq` |
+| `foam` | each foam strip and splash (kit pieces) | `drift`; the phase comes from where a copy lies, so copies never breathe in step |
+| `mirror` | the near water, a white kit strip on a front layer after the structure | `top` the waterline as a share of the strip's height, `tint`, `tint_amount`, `strength`, `squash`, `wobble`, `fade` |
+
+The recipe sets them (`vk_town.py --export`: the sea's `top` from the plate's place, `ripple` on
+every `_refl` piece, the foam kit and the mirror from the page's water settings), and the map builder
+lays the foam and the mirror as kit pieces (`Tools/realm_maps/build_harbour_map.py`). The mirror reads
+the screen (`hint_screen_texture`): its layer must come after everything it should mirror and before
+what it must not (the foam, the foreground). `MapContentCheck` compiles every kind and checks every
+tile's settings (`WaterFx.SelfTest`): a shader that fails to compile fails no node count, so the
+self-test is what catches it. Overlapping pieces of one layer go to further map layers at the same
+parallax (a map layer holds one tile per cell): `backdrops.lay` and the harbour builder both stack
+them in the set's order.

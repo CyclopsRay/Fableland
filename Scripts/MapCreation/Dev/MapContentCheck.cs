@@ -97,6 +97,7 @@ public partial class MapContentCheck : Node
         Absorb("SoftVolumeSet", SoftVolumeSet.SelfTest());
         Absorb("MapCollision", MapCollision.SelfTest());
         Absorb("TileSetAudit", TileSetAudit.Run(root));
+        Absorb("WaterFx", WaterFx.SelfTest());
     }
 
     /// <summary>Every sprite/atlas a tile kind names must load, and every hazard's scene must

@@ -9,6 +9,32 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.13.2** — **The Vanilla Kingdom's harbour town and castle sea wall, with live water.**
+  Version 0.13's goal, in the owner's words: "import the remade map for vanilla kingdom, and
+  update the map's art". The `vk-kit` session's branch (`claude/vk-concept-to-game-c45803`,
+  22 unversioned commits on v0.12.26) merged into a branch cut from `main` at v0.13.1, with no
+  conflict. **Engine:** `WaterFx` (`Scripts/MapCreation/Runtime/WaterFx.cs`) — four
+  `canvas_item` shaders a tile asks for by its kind's `waterFx` prop (`TileProps.WaterFx`,
+  `RealmTiles.Backdrop(..., waterFx)`): `sea` (the sky plate's sea drifts, cross-faded),
+  `ripple` (reflections), `foam` (strips and splashes breathe), `mirror` (the near water
+  mirrors the screen above its line). `MapVisualBuilder` hands every tile sprite to
+  `WaterFx.Apply`; `MapContentCheck` runs `WaterFx.SelfTest`. **Maps:** `Maps/harbour_town.json`
+  (`harbour_town_vk`, every band, the four goals: in the VK pool, so runs deal it) and
+  `Maps/castle_sea_wall.json` (`castle_sea_wall_vk`, a boss arena, hardship 4: a second VK boss
+  arena beside the beach's, kept on the owner's "Keep it"). **Tiles:** `VanillaKingdomTownTileSet`
+  and `VanillaKingdomCastleTileSet` (the castle's 73 kinds include 22 sea-thing variants, each
+  with its reflection), registered in `TileRegistry.cs`, art under
+  `Assets/Sprites/Tiles/VanillaKingdom/`. **Tools:**
+  each approved concept is separated into standard layers, one Tripo run per layer
+  (`Tools/realm_art/vk_town.py`, `vk_castle.py`, `vk_variants.py`, `backdrop.py`,
+  `parallax_demo.py`; `Tools/realm_maps/backdrops.py`, `build_harbour_map.py`,
+  `build_castle_wall.py`); the method for every realm is `Docs/Art/RealmRepaintPipeline.md` §10.
+  The realms' concept previews moved to `Docs/Art/Realms/<Realm>/`; the old watercolour beach
+  ground is deleted; `/ArtOriginals/` (the full-size originals) is ignored. Open: the two demo
+  pages lack the last art fixes, and the walls sealing both maps' ends are plain stone columns.
+  Checks on the merged tree: import, build 0/0, map content 1306 (299 tile kinds), run 2134,
+  boss 298. Docs: `HANDOFF.md` §0, `CLAUDE.md` and `AGENTS.md` (the pipeline in the read-first
+  list), KNOWLEDGE v0.13.2; the session's own record is `Docs/_handoff/vk-kit.md`.
 - **0.13.1** — **The run map opens on the torn pages.** At v0.13.0 the owner checked the map and
   found it was not in the paper-torn style they had picked for the overworld (OW-B, 2026-11-28).
   The pages view had been built in v0.11.4 as a third view, off by default, and the pick was

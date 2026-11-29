@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkc_leaves_b",
+  "displayName": "Near Leaves B",
+  "role": "Decoration",
+  "footprint": {
+    "w": 10,
+    "h": 8
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Castle's sea wall at golden hour, mid-century gouache: separated from the approved concept VKC-VK-CASTLE-A by GPT Image 2.5 (image-to-image), cut and standardised by Tools/realm_art/vk_castle.py. SUBJECT: A clump of big dark navy and teal leaves with red pomegranates, nearer than the fight; its base a straight cut below the screen's bottom edge.",
+  "source": "VKC-VK-CASTLE-NEAR-C",
+  "model": "GPT Image 2.5 (Tripo Studio web), 1 image per prompt, 20 credits",
+  "concept": "VKC-VK-CASTLE-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 10.0,
+    "h": 8.0
+  },
+  "backdropLayer": "Foreground",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Castle"
+}

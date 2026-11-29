@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkt_harbour_1",
+  "displayName": "Harbour 1",
+  "role": "Decoration",
+  "footprint": {
+    "w": 14,
+    "h": 8
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Kingdom harbour town at golden hour, mid-century gouache: one run per standard layer from the approved concept VKC-VK-TOWN-A (GPT Image 2.5, image-to-image), cut by Tools/realm_art/vk_town.py. SUBJECT: A harbour thing standing in the water behind the quay: the pier on stilts, the thatched hut, a moored boat.",
+  "source": "VKC-VK-TOWN-HARBOUR",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "concept": "VKC-VK-TOWN-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 14.0,
+    "h": 8.0
+  },
+  "backdropLayer": "Middle 2",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Town"
+}

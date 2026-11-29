@@ -2,8 +2,10 @@
 
 **Picked 2026-11-28** in the gallery (https://claude.ai/artifact/BfrSTsTwjZypx4J7aMvW2b), saved
 in its database (collection `picks`, document `owner`, version 17, 03:37 the owner's time) and
-confirmed by the owner in chat (v0.12.14). The images are in `img/`; the directions and prompts
-are in `README.md`; the reasoning behind each recommendation is in `REVIEW.md`.
+confirmed by the owner in chat (v0.12.14). The images are filed per realm — the picked
+direction in `Docs/Art/Realms/<Realm>/concept/`, the others in `…/explored/` (the index is
+`Docs/Art/Realms/README.md`); the directions and prompts are in `README.md`; the reasoning
+behind each recommendation is in `REVIEW.md`.
 
 **What a pick is.** The direction a world's arenas move to when its kit is repainted. **Nothing
 shipped changes until then:** every kit and painter described in `RealmStyleBible.md` stays as

@@ -1,0 +1,14 @@
+{
+  "id": "platform.vkc_balcony",
+  "displayName": "Tower Balcony",
+  "role": "Platform",
+  "footprint": {
+    "w": 6,
+    "h": 2
+  },
+  "cellMeters": 1,
+  "fillFootprint": false,
+  "prompt": "Vanilla Castle: the walkable top of the tower balcony, a one-way platform that draws nothing — the kit piece under it is its look.",
+  "tileSet": "vk",
+  "invisible": true
+}

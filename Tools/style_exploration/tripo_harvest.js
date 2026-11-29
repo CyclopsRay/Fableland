@@ -26,12 +26,17 @@
   let kp = '';
   const e = [];
   for (const [id, prefix] of WANT) {
-    const en = entries.find(x => { const b = x.querySelector('button'); return b && b.textContent.trim().startsWith(prefix); });
+    // The prompt is one of the entry's buttons - the first one, unless the generation had an
+    // input picture: then the first button is that picture's thumbnail and has no text.
+    const promptOf = x => Array.from(x.querySelectorAll('button')).find(b => b.textContent.trim().startsWith(prefix));
+    const en = entries.find(x => promptOf(x));
     if (!en) { e.push({ id, failed: true, m: 'G', i: [] }); continue; }
-    const full = en.querySelector('button').textContent.trim();       // an entry's first button is its prompt
+    const full = promptOf(en).textContent.trim();
     const meta = (en.textContent.match(/(GPT Image[^|·]*|Midjourney[^|·]*)\s*[|·]?\s*(20\d\d\.\d\d\.\d\d)\s+(\d\d:\d\d)/) || []);
+    // Results live under /generate-image/; an input picture (/tripo-studio/.../input.webp) is
+    // shown in the same entry and must not be taken for a result.
     const recs = Array.from(en.querySelectorAll('img')).map(im => im.currentSrc || im.src || '')
-      .filter(u => /tripo-data/.test(u)).map(u => {
+      .filter(u => /tripo-data/.test(u) && new URL(u).pathname.startsWith('/generate-image/')).map(u => {
         const U = new URL(u);
         kp = U.searchParams.get('Key-Pair-Id');
         const pol = JSON.parse(atob(U.searchParams.get('Policy').replace(/-/g, '+').replace(/_/g, '=').replace(/~/g, '/')));

@@ -22,6 +22,10 @@ live in `Migration.md` (see §0 for the delivered prototype).
 - **`Docs/Art/RealmStyleBible.md`** — each realm's combat-map art direction (one medium per
   world), tile kits, arena grammar, and the rules a tile and a map must obey. Read it before
   adding a tile, repainting art (`Tools/realm_art/`) or composing a map (`Tools/realm_maps/`).
+- **`Docs/Art/RealmRepaintPipeline.md`** — how a realm's art is made: the model paints, code
+  cuts. §10 is the method for every realm (v0.13.2): an approved concept separated into
+  standard layers, one Tripo run per layer, variants for substitution, live water as shaders
+  (`WaterFx`). Read it before turning a concept into tiles or a map.
 
 ## Mandatory workflow
 - **After fixing ANY bug, add a caveat to `KNOWLEDGE.md`** (symptom → rule → why) under

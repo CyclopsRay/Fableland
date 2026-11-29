@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkt_foam_strip_2",
+  "displayName": "Foam strip 2",
+  "role": "Decoration",
+  "footprint": {
+    "w": 6,
+    "h": 2
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Kingdom harbour town at golden hour, mid-century gouache: one run per standard layer from the approved concept VKC-VK-TOWN-A (GPT Image 2.5, image-to-image), cut by Tools/realm_art/vk_town.py. SUBJECT: Foam where the sea meets the quay: a breaking strip along the waterline, or the splash at a post's foot.",
+  "source": "VKC-VK-TOWN-FOAM",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "concept": "VKC-VK-TOWN-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 6.0,
+    "h": 2.0
+  },
+  "backdropLayer": "kit",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Town"
+}

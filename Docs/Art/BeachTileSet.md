@@ -26,7 +26,7 @@ the effect area is the runtime collider/trigger and may be smaller than the visi
 
 ## Style lock — VK-B, a mid-century gouache picture book
 
-The picture is the picked concept (`StyleExploration/img/VK-B.jpg`) with the two faults the
+The picture is the picked concept (`Realms/VanillaKingdom/concept/VK-B.jpg`) with the two faults the
 review named taken out — the airbrushed glow and the naturalistic rendering — so that what is
 left is flat: a beach at golden hour, a vanilla-pink sky over a level turquoise sea, pale sand
 on dark rock. Every rule below is written so that it can be checked on a sprite.
@@ -160,9 +160,10 @@ Not drawn yet; bound already. A building is a stack of flat shapes like everythi
 Paths are relative to `Assets/Sprites/Tiles/VanillaKingdom/`. Every VK-B piece keeps its old
 file name and footprint, is pinned to its footprint canvas (`RealmStyleBible` §2.1) and has a
 `.tile.json` beside it carrying the prompt it was generated from, the sheet it was cut out of
-and the tool that cut it. The old ground files (`terrain_sand_hill_atlas.png`, the earlier
-sheets and guides) are no longer referenced by the game; they stay until phase 2 decides what
-to archive.
+and the tool that cut it. The old watercolour ground — `terrain_beach_atlas.png`,
+`terrain_beach_source.png`, `terrain_sand_hill_atlas.png`, the three `…_combined` sheets, the
+seam preview, `Guides/` and `SandHillSource/`, 26 MB — was deleted on the owner's word
+(2026-11-28): nothing loaded it. It is in git history up to v0.12.22.
 
 ## The watercolour kit — what phase 2 replaces
 
@@ -292,6 +293,13 @@ watercolor layering, foam language, and blue palette; remove its white sticker o
    triangle hitbox; any future art-size change must update this table and code together.
 
 ## Layered ground-hill autotile — base template (v0.6.15)
+
+> **Historical.** The sand hill this section produced was the watercolour ground; its atlas,
+> sources and guides were deleted with it (2026-11-28, git history has them up to v0.12.22),
+> and no tile uses the 13-tile `layered_hill` sheet today — both beach grounds are strip
+> atlases made by `Tools/realm_art/aikit.py`. The classifier (`HillAutotile.cs`) and the three
+> tools (`generate_hill_guide.py`, `slice_hill_grid.py`, `compose_hill_atlas.py`) remain; the
+> tools recreate their output folders if they are ever run again.
 
 **Read this before writing a prompt for any new built-up ground material** (sand, grass,
 rock, snow, …). It's the reusable rule set; each material is a short instantiation below

@@ -1,0 +1,14 @@
+{
+  "id": "platform.vkc_annex_top",
+  "displayName": "Annex Top",
+  "role": "Platform",
+  "footprint": {
+    "w": 2,
+    "h": 2
+  },
+  "cellMeters": 1,
+  "fillFootprint": false,
+  "prompt": "Vanilla Castle: the walkable top of the annex top, a one-way platform that draws nothing — the kit piece under it is its look.",
+  "tileSet": "vk",
+  "invisible": true
+}

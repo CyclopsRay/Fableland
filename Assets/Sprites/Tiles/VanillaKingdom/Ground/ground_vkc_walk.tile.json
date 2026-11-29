@@ -1,0 +1,21 @@
+{
+  "id": "ground.vkc_walk",
+  "displayName": "Castle Walk Stone",
+  "role": "Ground",
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "autotileGroup": "terrain.vkc_walk",
+  "autotileKind": "layered_hill_strip",
+  "artSource": "res://Assets/Sprites/Tiles/VanillaKingdom/Ground/ground_vkc_walk_atlas.png",
+  "prompt": "Vanilla Castle's sea wall walk, cut from VKC-VK-CASTLE-WALK by Tools/realm_art/vk_castle.py: its pale cap over the big stones, a streaked body in its sunlit stone.",
+  "source": "VKC-VK-CASTLE-WALK",
+  "model": "GPT Image 2.5 (Tripo Studio web), 1 image per prompt, 20 credits",
+  "concept": "VKC-VK-CASTLE-A",
+  "autotileVariants": 4,
+  "autotileSpan": 2,
+  "tileSet": "vk"
+}

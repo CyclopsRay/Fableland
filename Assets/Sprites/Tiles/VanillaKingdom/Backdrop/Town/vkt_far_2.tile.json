@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkt_far_2",
+  "displayName": "Far 2",
+  "role": "Decoration",
+  "footprint": {
+    "w": 8,
+    "h": 4
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Kingdom harbour town at golden hour, mid-century gouache: one run per standard layer from the approved concept VKC-VK-TOWN-A (GPT Image 2.5, image-to-image), cut by Tools/realm_art/vk_town.py. SUBJECT: A far thing of the town's view: a cloud, the hazy mountain, the lighthouse headland, a far sail.",
+  "source": "VKC-VK-TOWN-FAR",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "concept": "VKC-VK-TOWN-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 8.0,
+    "h": 4.0
+  },
+  "backdropLayer": "Sky",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Town"
+}

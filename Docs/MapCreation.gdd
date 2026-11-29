@@ -417,6 +417,8 @@ editor/authoring-time visual approximation only.
 through `TileDef.Props["autotileKind"] = "layered_hill"`; `GridView` selects one source cell
 from `terrain_sand_hill_atlas.png`. `Tools/compose_hill_atlas.py` deterministically composites
 the 13 equal-size RGBA sources prepared by the coded-guide generation pipeline.
+*(Since v0.12.16 `ground.sand` is a strip atlas, `layered_hill_strip`; the 13-tile sand sheet
+`terrain_sand_hill_atlas.png` and its sources were deleted on 2026-11-28 — `BeachTileSet.md`.)*
 
 **One resolver for all three views (v0.10.6).** Which art a placed tile shows is decided in
 exactly one place — `TileVisualResolver` (pure data) — and asked by the editor canvas, the editor

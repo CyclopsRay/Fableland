@@ -252,6 +252,12 @@ public static class TileRegistry
             },
         };
 
+        // The Vanilla Kingdom's backdrop layer set (look C): generated, sizes in metres.
+        _order.AddRange(VanillaKingdomBackdropTileSet.Defs());
+        // The Vanilla Kingdom's harbour town (one layer set per area, vk-kit): generated, metres.
+        _order.AddRange(VanillaKingdomTownTileSet.Defs());
+        // ... and its castle sea wall, with the realm's sea-thing variants (vk-kit).
+        _order.AddRange(VanillaKingdomCastleTileSet.Defs());
         // Realm tile sets, in TileSets.All order.
         _order.AddRange(StarlandTileSet.Defs());
         _order.AddRange(WulinTileSet.Defs());

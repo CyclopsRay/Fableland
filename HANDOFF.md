@@ -10,15 +10,67 @@ shelter, merged from a parallel session), **v0.12.10** (the plantation and the e
 altar in the hub's room), **v0.12.11** (PumpKing's ultimate, the Black Prison, merged from the
 other parallel session), **v0.12.12** (THE VOID's darkness — every item now has its behaviour)
 **v0.12.13** (the owner's answers: the Black Prison's size rule, silenced items, each
-fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default"). **Replace this file at every hand-off:** it describes
+fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
 ## 0. The art line — 64 px per metre and the Rika clips landed, the owner's answers, the sessions still out (2026-11-29)
 
-*Written at v0.12.22 and brought up to date at each landing (now v0.13.1); §1 onward is as
+*Written at v0.12.22 and brought up to date at each landing (now v0.13.2); §1 onward is as
 v0.12.21 left it, except the pilot's bullet in §1, the table and the check counts in §2, the
 answered questions in §4 and three lines in §5.*
 
+- **v0.13.2 — the Vanilla Kingdom's harbour town and castle sea wall, with live water
+  (2026-11-29; the `vk-kit` session's branch, landed on the owner's word).** Version 0.13's
+  goal, in the owner's words: "import the remade map for vanilla kingdom, and update the map's
+  art". `claude/vk-concept-to-game-c45803` (`79433f2`, 22 unversioned commits on v0.12.26) was
+  merged into a fresh branch cut from `main` (v0.13.1), with no conflict. Its record is
+  `Docs/_handoff/vk-kit.md` (kept as it is); the method is `Docs/Art/RealmRepaintPipeline.md`
+  §10.
+  - **What landed.** Live water in the engine: `Scripts/MapCreation/Runtime/WaterFx.cs`, four
+    `canvas_item` shaders (`sea`, `ripple`, `foam`, `mirror`) that a tile asks for by its
+    kind's `waterFx` prop (`TileProps.WaterFx`, `RealmTiles.Backdrop(..., waterFx)`, applied in
+    `MapVisualBuilder`); `MapContentCheck` runs `WaterFx.SelfTest`. Two VK maps:
+    `Maps/harbour_town.json` (`harbour_town_vk`, every band, the four goals) and
+    `Maps/castle_sea_wall.json` (`castle_sea_wall_vk`, a boss arena, hardship 4). Their tiles:
+    `VanillaKingdomTownTileSet` and `VanillaKingdomCastleTileSet`, registered in
+    `TileRegistry.cs`, with art under `Assets/Sprites/Tiles/VanillaKingdom/` (`Backdrop/Town`;
+    `Backdrop/Castle` with 22 sea-thing variants; the grounds `ground_vkt_quay*` and
+    `ground_vkc_walk*`; the castle's one-way platforms `platform_vkc_*`). The separation
+    pipeline: `Tools/realm_art` (`vk_town.py`, `vk_castle.py`, `vk_variants.py`, `backdrop.py`,
+    `parallax_demo.py`) and `Tools/realm_maps` (`backdrops.py`, `build_harbour_map.py`,
+    `build_castle_wall.py`). Also from the branch: the realms' concept previews moved from
+    `Docs/Art/StyleExploration/img/` to `Docs/Art/Realms/<Realm>/{concept,explored}/`; the
+    old watercolour beach ground deleted (the owner's answer 7 below); `/ArtOriginals/` in
+    `.gitignore` (the full-size originals' home in the main checkout).
+  - **The owner's decisions (2026-11-29, in that session).** **One drawing per layer** ("each
+    layer should have their own drawing": one Tripo run per standard layer, §10.2). **Variants
+    for substitution:** what stands in the sea is drawn several times over ("let it draw more
+    for substitution. Water house, lighthouse and kayak are the same"): 22 variants, each with
+    its reflection (§10.6b). **The castle is kept as a second VK boss arena** beside the
+    beach's ("Keep it"): a run may deal either. **The harbour is in the VK pool** for every
+    band, so runs deal it from now on. Earlier that day: an interactive demo first, and every
+    standable top lighter than what is around it.
+  - **Open.** The two demo pages lack the last art fixes found in the engine capture: the town,
+    https://claude.ai/artifact/Ak5KhJnX2RfoR2mQ1F739Q (v5), and the castle,
+    https://claude.ai/artifact/XitTmR3c7vP9CBqpHggLc3 (`vk_town.py --demo`, `vk_castle.py
+    --demo`, then republish to the same links, if the owner wants them). **The walls that seal
+    both maps' ends are plain stone columns:** dress them with a building's end. Smaller known
+    limits (`vk-kit.md`): the near water is 2.6 m deep at the camera's lowest, so the mirror
+    shows the quay's face but not the fighters; a cypress-green streak where the notch fill
+    mirrored a tree; the harbour's foam line stops 2 m short of its east wall; the sky plate is
+    3.8 MB at 64 px/m; on a 56 m map the far layers barely move, so the variants show only on
+    the nearer sea layer. The palette that sets the battlefield apart (three value bands) is a
+    later edition, not built. The `_originals/` folders in six worktrees can go only on the
+    owner's word, and so can the `vk-kit` worktree and branch.
+  - **Where it is:** branch `claude/vk-map-import-v0132-292d95` (worktree
+    `.claude/worktrees/tripo-cli-setup-login-59ba8b`), cut from `main` at v0.13.1. **Not
+    pushed:** `main` and `LocalTimeScale` move to it only on the owner's word. The art line
+    (`claude/art-pilot-phase-1-8db562`) is at v0.13.0 and can fast-forward to `main` after that.
+  - **Checks on the merged tree** (scratch `HOME`): import 0; `dotnet build` 0 warnings,
+    0 errors; `MapContentCheck` OK (1306 checks, 299 tile kinds, both maps built, every world
+    39/39); `RunWalkCheck` OK (2134 checks, 8 worlds); `BossFightCheck` OK (298 checks, 13
+    bosses), run too because the map's visual builder serves every arena. The merge changes
+    map data, tiles and that builder only; the other suites were not re-run.
 - **v0.13.1 — the run map opens on the torn pages (2026-11-29).** At v0.13.0 the owner looked
   at the map and found it was not in the paper-torn style they had picked (OW-B). The pages view
   had been off by default since v0.11.4. They answered "Yes, make it default". The island's
@@ -26,10 +78,11 @@ answered questions in §4 and three lines in §5.*
   instead of about 190 ms (`MapGDD.md` §11a, KNOWLEDGE v0.13.1).
   - **Where it is:** branch `claude/game-prototype-completion-d9792d`, worktree
     `.claude/worktrees/sheik-shark-medical-city-1ade9e`, fast-forwarded to v0.13.0 first.
-    **Not pushed** until the owner says so.
-  - **What has to catch up:** the art line below is still at v0.13.0. Fast-forward it to this
-    commit (or to `main`, once pushed) before landing anything else there, and `vk-kit` merges
-    it along with v0.13.0.
+    **Pushed** on the owner's "Yes, push": `main`, `LocalTimeScale` and origin are at v0.13.1
+    (`b0fb141`).
+  - **What has to catch up:** the art line below is still at v0.13.0. Fast-forward it to
+    `main` before landing anything else there. `vk-kit` came in through v0.13.2 (above), on a
+    branch cut from `main`.
 - **Branch `claude/art-pilot-phase-1-8db562`, v0.13.0** (v0.12.26 to v0.12.28 are docs only; worktree
   `.claude/worktrees/recruitment-shelter-map-4f6988`): `main`'s v0.12.21, the art pilot's two
   commits merged (v0.12.22), the `scale-64` session's branch merged (v0.12.23), and the
@@ -133,21 +186,32 @@ answered questions in §4 and three lines in §5.*
     make its first deliverable an interactive demo the owner can open over Remote Control: a
     published page with the separated pieces as parallax layers and a camera that moves. The
     lead session cannot change its own model; the owner picks it in the model menu.
-- **Usage, 2026-11-29 about 08:55 local:** the weekly Fable limit was at **91 %** (71 % at
-  07:40) and the 5-hour window at 79 %. `vk-foes`, `mugshots` and the lead session run on
-  Fable; `vk-kit` runs on Opus. A session can be moved to Opus with `set_session_model`: the
-  owner's call, asked that morning. If Fable runs out, this file is the hand-off.
-- **Still out: only `vk-kit`** (Opus; branch `claude/vk-concept-to-game-c45803`, which contains
-  `beach-art`'s branch — `beach-art` stays asleep and is not to be resumed). It works with the
-  owner directly and has shown two interactive demo pages built from separated pieces: the
-  castle, https://claude.ai/artifact/XitTmR3c7vP9CBqpHggLc3, and the harbour town with live
-  water, https://claude.ai/artifact/Ak5KhJnX2RfoR2mQ1F739Q. **The in-game map is not built.**
-  It had used 24 images when it last reported (the lead's cap was 20). It must merge this
-  branch (v0.13.0) into its own before it is landed. The full-size originals are in
-  `/Users/cyclops/fableland/ArtOriginals/` (253 files, kept out of git by the shared
-  `info/exclude`). The sessions `scale-64`, `rika-anim`, `vk-foes`, `mugshots`, `stun-clip`
-  and `stun-loops` are finished and landed; their worktrees and branches can go when the
-  owner says so.
+- **Usage, 2026-11-29 about 20:40 local:** the weekly Fable limit is **used up (100 %)** until
+  2026-12-04 22:00 local; the weekly limit for all models is at 67 % and the 5-hour window was
+  at 55 %. Sessions run on Opus 5.5 (`claude-opus-5-5`); a new session started from an Opus
+  session inherits it. (At 08:55 the Fable figure was 91 %, and `vk-foes` and `mugshots` were
+  moved to Opus with `set_session_model`.)
+- **`vk-kit` is landed (v0.13.2, above).** Its branch `claude/vk-concept-to-game-c45803`
+  contains `beach-art`'s branch; `beach-art` stays asleep and is not to be resumed. `vk-kit`
+  used 30 images (600 Tripo credits; the counter read 1440 after its last run). The full-size
+  originals are in `/Users/cyclops/fableland/ArtOriginals/` (kept out of git by `.gitignore`
+  and the shared `info/exclude`). The sessions `scale-64`, `rika-anim`, `vk-foes`, `mugshots`,
+  `stun-clip`, `stun-loops` and `vk-kit` are finished and landed; their worktrees and
+  branches can go when the owner says so.
+- **Out now: `mainpage-concept`** (Opus 5.5; branch `claude/mainpage-concept-d266c2`, cut from
+  `main` at v0.13.1), started 2026-11-29 on the owner's word: the game's main page, from the
+  owner's sketch (`/Users/cyclops/fableland/ArtOriginals/MainPage/owner_sketch_2026-11-29.jpg`).
+  Five zones, each a realm with its protagonist floating in the sky above it (Pixolotl and the
+  Forgotten City, PumpKing and the Dark Wood, Cleopastar and Starland, Sifu Pangda and the
+  Banboo Maze — those two realms provisional — and Pomegraknight and the Vanilla Kingdom),
+  and a sixth in the middle: the VOID king, a shadow in a black coat with red eyes, on a
+  tornado. At rest the realms are pale and
+  eaten by the void; a zone under the cursor gets its colour back and its protagonist moves;
+  zone 6 smiles, spins its gold-edged tornado and turns the cursor into a dark spiral, and a
+  click on it enters the game. Settings, map creation, testing, credits, trophy and dictionary
+  are six icons at the bottom left. The owner's order: concept first (Tripo), then discuss,
+  then split into detail sessions. That session commits unversioned and hands over in
+  `Docs/_handoff/mainpage.md`.
 - **The owner's answers to the pilot's seven questions (2026-11-28):**
   1. **Beach look: C, closer to the concept's glow.** "We need to generate the background
      picture separately, give Tripo our concept map as input (I'd suggest first generate art
@@ -278,20 +342,21 @@ answered questions in §4 and three lines in §5.*
 | 0.12.26–28 | `4dcb14c`, `1875bfc`, — | **The owner's picks of 2026-11-29 recorded** (docs only): crab A1, seagull S2, white poop, Pomegraknight's faces approved, the four town and castle concepts approved; the `vk-kit` session on Opus takes the concept-to-game work over from `beach-art`; v0.12.27 corrects the stun answer (the owner picked "play the stun clip") and records the originals' folder; the stun change waits for its own session | §0, §4 |
 | 0.12.29 | `be797af` | **A fighter's face follows its HP** (the `mugshots` session's branch, merged): six faces per fighter by HP band, `MugshotTable`, `Mugshots`, the sheet cutter; four sets approved, Cleopastar's a TODO | `Docs/_handoff/mugshots.md`, `50-ART-AUDIO.md` §4, KNOWLEDGE v0.12.29 |
 | 0.12.30 | `7a09f55` | **A stunned fighter plays its stun clip** (the `stun-clip` and `stun-loops` branches, merged): the 0.3 s rule; four fighters have a loop; `SpriteFit` on the base class | `Docs/Art/RikaAnimation.md` §8 and §11, `Docs/_handoff/stun-clip.md`, KNOWLEDGE v0.12.30 |
-| 0.13.1 | — | **The run map opens on the torn pages** (OW-B, the owner's "Yes, make it default"); the island's model is kept for the run, so a return to the map costs 7 ms instead of about 190 ms; `RunWalkCheck` checks every return | `MapGDD.md` §11a, `OverworldStyle.md` §8, KNOWLEDGE v0.13.1 |
 | 0.13.0 | `46149ec` | **The Vanilla Kingdom's foes, redrawn and animated** (the `vk-foes` branch, merged): crab A1, seagull S2, the white poop, Rika clips, the boss crab at twice the size; foe sizes in metres in `build_foes.py`. **The milestone, pushed** | `Docs/_handoff/vk-foes.md`, KNOWLEDGE v0.13.0 |
+| 0.13.1 | `b0fb141` | **The run map opens on the torn pages** (OW-B, the owner's "Yes, make it default"); the island's model is kept for the run, so a return to the map costs 7 ms instead of about 190 ms; `RunWalkCheck` checks every return. Pushed | `MapGDD.md` §11a, `OverworldStyle.md` §8, KNOWLEDGE v0.13.1 |
+| 0.13.2 | — | **The Vanilla Kingdom's harbour town and castle sea wall, with live water** (the `vk-kit` branch, merged): `WaterFx` (sea, ripple, foam, mirror) asked for by a tile's `waterFx` prop; `Maps/harbour_town.json` (every band) and `Maps/castle_sea_wall.json` (a second VK boss arena); the Town and Castle tile sets with 22 sea-thing variants; the per-layer separation pipeline | `Docs/_handoff/vk-kit.md`, `RealmRepaintPipeline.md` §10, KNOWLEDGE v0.13.2 |
 
-**Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.13.0, all passing:
+**Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.13.0, all passing; map content, run and boss re-run at v0.13.2 (all passing):
 
 | Check | Scene | Count |
 |---|---|---|
 | Feedback | `Scenes/Feedback/FeedbackCheck.tscn` | 251 |
 | VFX | `Scenes/Feedback/VfxCheck.tscn` | 1301 |
 | Audio | `Scenes/Feedback/AudioCheck.tscn` | 1108 |
-| Map content | `Scenes/MapCreation/MapContentCheck.tscn` | 1173 (the grid-upgrade self-test since v0.12.23) |
+| Map content | `Scenes/MapCreation/MapContentCheck.tscn` | 1306 at v0.13.2, 299 tile kinds (the water shaders' self-test, the harbour and the castle sea wall; 1173 at v0.13.0, the grid-upgrade self-test since v0.12.23) |
 | Boss | `Scenes/Bosses/BossFightCheck.tscn` | 298 (the Black Prison as a sub-realm on the real patch, its view and window; BOSS PumpKing's ult; ~2 min) |
 | Zone 6 | `Scenes/Run/Zone6Check.tscn` | 115 |
-| Run | `Scenes/Run/RunWalkCheck.tscn` | 2111 without `--saves` (v0.13.1: every return to the map in the walk opens on the torn pages and keeps the island, +72; 2039 at v0.13.0; the ult rings walk; every boss arena builds the prison before the fight; 2005 at v0.12.1 with `-- --saves=<copy of the owner's slots>`) |
+| Run | `Scenes/Run/RunWalkCheck.tscn` | 2134 at v0.13.2 (the two new VK maps, +23); 2111 without `--saves` (v0.13.1: every return to the map in the walk opens on the torn pages and keeps the island, +72; 2039 at v0.13.0; the ult rings walk; every boss arena builds the prison before the fight; 2005 at v0.12.1 with `-- --saves=<copy of the owner's slots>`) |
 | Flow (new, v0.12.4) | `Scenes/Run/FlowCheck.tscn` | 100 (the mugshot bands since v0.12.29; 88 at v0.12.13) — the audit's Part 2 fixes on real bodies, the HUD's faces, settings, events, the wonder items' lifecycles, DD, item passives, THE VOID's darkness, no item while silenced |
 | Realms (new, v0.12.20) | `Scenes/Run/RealmCheck.tscn` | 36 — the realm core on test patches, adoption, `Admit`, a respawn let go (`40-QA.md`); ten + four mutants |
 | Fighters' animators (new, v0.12.25) | `Scenes/Dev/PixolotlAnimCheck.tscn` | 240 (four fighters through a stun since v0.12.30; 111 at v0.12.25) — her library and every state on the real body; `-- --shots=dir` in a window for pictures |

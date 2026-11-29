@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkv_waterhouse_3_refl",
+  "displayName": "Waterhouse 3 (reflection)",
+  "role": "Decoration",
+  "footprint": {
+    "w": 8,
+    "h": 2
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Castle's sea wall at golden hour, mid-century gouache: separated from the approved concept VKC-VK-CASTLE-A by GPT Image 2.5 (image-to-image), cut and standardised by Tools/realm_art/vk_castle.py. SUBJECT: Its reflection in the sea, made by code: mirrored about its waterline (the canvas's top edge), fading, tinted.",
+  "source": "VKC-VK-WATERHOUSES-B",
+  "model": "GPT Image 2.5 (Tripo Studio web), 1 image per prompt, 20 credits",
+  "concept": "VKC-VK-CASTLE-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 8.0,
+    "h": 2.0
+  },
+  "backdropLayer": "kit",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Castle"
+}

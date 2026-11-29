@@ -354,7 +354,7 @@ repository.
 
 ## 9. What is weak today, and the next three improvements
 
-Honest read against the concept image (`StyleExploration/img/OW-B-mj1.jpg`):
+Honest read against the concept image (`Realms/Overworld/concept/OW-B-mj1.jpg`):
 
 - **At the overview it reads "illustrated map of five countries" before it reads "torn
   pages".** The deckle is 1 – 4 screen pixels there and white-on-pale on the light pages

@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkt_mid_1_refl",
+  "displayName": "Hillside 1 (reflection)",
+  "role": "Decoration",
+  "footprint": {
+    "w": 14,
+    "h": 6
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Kingdom harbour town at golden hour, mid-century gouache: one run per standard layer from the approved concept VKC-VK-TOWN-A (GPT Image 2.5, image-to-image), cut by Tools/realm_art/vk_town.py. SUBJECT: Its reflection in the sea, made by code: mirrored about its waterline, fading, tinted.",
+  "source": "VKC-VK-TOWN-MIDDLE",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "concept": "VKC-VK-TOWN-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 14.0,
+    "h": 6.0
+  },
+  "backdropLayer": "Middle 1",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Town"
+}

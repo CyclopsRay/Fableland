@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkc_sea",
+  "displayName": "Castle Sea",
+  "role": "Decoration",
+  "footprint": {
+    "w": 40,
+    "h": 14
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Castle's sea wall at golden hour, mid-century gouache: separated from the approved concept VKC-VK-CASTLE-A by GPT Image 2.5 (image-to-image), cut and standardised by Tools/realm_art/vk_castle.py. SUBJECT: The evening sea from the horizon down: hazy lilac water at the horizon deepening to turquoise and teal, long strokes of swell, the sun's pink-gold reflection under the sun. Its top is the horizon, one straight line.",
+  "source": "VKC-VK-CASTLE-SEA",
+  "model": "GPT Image 2.5 (Tripo Studio web), 1 image per prompt, 20 credits",
+  "concept": "VKC-VK-CASTLE-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 40.0,
+    "h": 14.0
+  },
+  "backdropLayer": "Sky",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Castle"
+}

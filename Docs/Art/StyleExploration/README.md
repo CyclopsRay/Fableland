@@ -36,8 +36,9 @@ idea. The four oldest kits (Beach, Starfield, Dungeon, Ghost Town) get a fourth,
 
 ## Directions and prompts
 
-Image files, once generated, live beside this file as `<world>/<letter>.png`; the table in
-`PICKS.md` records which the owner chose and why.
+Each image is filed in its realm's art home, `Docs/Art/Realms/<Realm>/` — the picked
+direction under `concept/`, the others under `explored/` (`manifest.json`'s `path`; the index
+is `Docs/Art/Realms/README.md`). The table in `PICKS.md` records which the owner chose.
 
 ### VK — VanillaKindom · Beach (Pomegraknight's home)
 
@@ -308,7 +309,7 @@ every seed, so the question is not one picture but a *rule* — what makes any g
 read as a map, while each of its five river-divided realms keeps its own medium. Three overall
 directions, each shown on the same island (one disc, five rivers from a central black pentagon
 to the sea, five realms: VK watercolour, BM ink, TD linocut, KH scratchboard, TF pixel art).
-Prompts are in `prompts.json` (`OW-A` … `OW-C`); images are `img/OW-*.jpg`.
+Prompts are in `prompts.json` (`OW-A` … `OW-C`); images are `Docs/Art/Realms/Overworld/concept/OW-B*.jpg` (the pick) and `…/explored/OW-*.jpg`.
 
 | | Direction | One line | What code would have to do |
 |---|---|---|---|

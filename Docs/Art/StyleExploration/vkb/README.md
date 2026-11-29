@@ -6,7 +6,7 @@ the owner was shown. Nothing here is a game asset: the folder sits under a `.gdi
 | File | What it is |
 |---|---|
 | `manifest.json` | every sheet generated for the pilot: id, model, day and time, size, the prompt as typed, the path it came from in Tripo Studio |
-| `img/<id>.jpg` | a preview of each sheet (the full-size originals are git-ignored, in `../_originals/`) |
+| `img/<id>.jpg` | a preview of each sheet (the full-size originals are not in git: `Tools/art_originals.py <id>` finds one) |
 | `shots/` | captures from the real renderer — the list is below |
 | `stage_slice.gd` | the script that took the staged ones: the real Arena on a beach map, Pomegraknight for scale, the crab in every state and then alive. It is not part of the project and refuses a real `user://`. |
 

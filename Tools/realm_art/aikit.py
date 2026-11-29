@@ -28,7 +28,12 @@ from common import CELL
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "overworld_art"))
 import build_kits as K  # noqa: E402  — the one magenta matte (KNOWLEDGE v0.11.4)
 
-ORIGINALS = C.REPO / "Docs" / "Art" / "StyleExploration" / "_originals"   # git-ignored
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import art_originals  # noqa: E402
+
+# The full-size generated images are not in git. `ORIGINALS / "<id>.png"` finds one wherever
+# it is — the durable folder, this checkout, another worktree (Tools/art_originals.py).
+ORIGINALS = art_originals.search_folder()
 
 
 # ------------------------------------------------------------------------ sheets
@@ -43,6 +48,19 @@ def key(rgb: np.ndarray, soft: bool = False, despill: str = "all", hue: float = 
     purple of its own (any magenta-hued paint is spill and is neutralised everywhere),
     `"edge"` for one that owns them. See `build_kits.key_magenta` for the three traps."""
     return K.key_magenta(rgb, soft=soft, despill_all=(despill == "all"), hue_window=hue)
+
+
+def key_glow(rgb: np.ndarray, floor: float = 0.03) -> np.ndarray:
+    """A piece of LIGHT on flat black -> RGBA: its brightness is its alpha and its colour is
+    what is left when the black is divided out. A glow has no edge to key along — a sun's halo,
+    a reflection on water, a lit window — so it is asked for on black, where "how much light"
+    and "how opaque" are the same number. Laid over a sky it brightens it like a screen blend.
+    `floor` is the black level below which a pixel is nothing at all (the model's black is
+    rarely zero)."""
+    peak = rgb[..., :3].max(axis=2)
+    alpha = np.clip((peak - floor) / (1.0 - floor), 0.0, 1.0)
+    colour = rgb[..., :3] / np.maximum(peak, 1e-3)[..., None]
+    return np.dstack([np.clip(colour, 0.0, 1.0), alpha]).astype(np.float32)
 
 
 def resize(rgba: np.ndarray, w: float, h: float) -> np.ndarray:
