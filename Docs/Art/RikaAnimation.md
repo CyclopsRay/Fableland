@@ -212,9 +212,10 @@ The held pose for Shift: time runs backward, so she turns over backward.
 
 - Every older sheet is byte-identical to the Unity project's; nothing else of hers was left
   behind there.
-- **Twelve clips are played since the hook-up (§8):** the six Unity played and the five
-  new ones (`swim` as a lead-in and a loop). `super`, `levelup` and `idle, smiling` are in
-  no library: nothing in the game would play them.
+- **Twelve clips are in her library since the hook-up (§8):** the six Unity played and the
+  five new ones (`swim` as a lead-in and a loop). All twelve are played since 2026-11-29;
+  until then `stun` was played by nothing (the stun rule, §8). `super`, `levelup` and
+  `idle, smiling` are in no library: nothing in the game would play them.
 - Still without a clip: the arrival when Shift is released, the switch-in landing
   (`Pixolotl.gdd`, "Protagonist Landing Effect"), a fall. Her ultimate is not designed.
 
@@ -234,7 +235,7 @@ The owner answered "Yes, hook them up". Her scene now holds an `AnimationPlayer`
 | Shift held | `rewind` | loops |
 | in water | `swim_in`, then `swim` | the lead-in once, then the stroke (the record's `loop_from`) |
 | dead | `dead` | the fade to white, last frame held; a respawn returns her to `idle` |
-| stunned | (none) | `stun` is in the library and **played by nothing**: the stun rule |
+| stunned, for a stun that lasts | `stun` | loops from the end of the hit-stop to the end of the stun, if 0.3 s or more is left then; a shorter stun holds the flinch. See "the stun rule" below |
 
 **It is data.** `Tools/rika/animators/pixolotl.json` names every clip: the six older ones
 with the key times and frame order of Unity's `.anim` files, the new ones by the record
@@ -264,28 +265,46 @@ Rika clips are 192 px, centred. Three rules follow:
 - A Rika frame carries a `margin` on its `AtlasTexture` so her body stands where the older
   clips put it. A margin mirrors when the sprite is flipped; `Sprite2D.offset` does not.
 
-**The stun rule.** The game holds a hit body on the frame it shows for the stun window
-(KNOWLEDGE, "gain-no"; 0.1 to 1 s for anything that hits a player). So `hurt` is cut to
-start on the flinch, is put on screen at the moment of the hit, is held there by that rule,
-and plays its recovery afterwards. A stun loop cannot play under the rule, which is why
-`stun` is unused, as Pomegraknight's stun clip is. Playing it means changing the rule for
-every fighter: the owner's call.
+**The stun rule** (for every fighter; changed on 2026-11-29, when the owner picked "Play
+the stun clip"). A stunned fighter cannot act and can be shoved; the rule is about its
+pose only (`CharacterController.StunPose`):
+
+- A hit-stop holds the frame on show (`Feedback.gdd` §4).
+- A stun (KNOWLEDGE, "gain-no"; 0.1 to 1 s for anything that hits a player) holds it too,
+  unless the fighter has a clip named `stun` and **at least 0.3 s of the stun is left**
+  when the hit-stop lets go (`StunClipMinSeconds`). Then the clip plays to the end of the
+  stun, looping. 0.3 s is three frames of her 10 fps loop. With fewer frames it reads as a
+  twitch, and it flickers, because the loop's frames are paler than the flinch. A player's
+  hit-stop lasts 50 to 150 ms, so no stun under about 0.35 s plays the loop: a 0.1 s stun
+  (a 20-damage hit) shows the held flinch, a jolt.
+- The kit's animator is not asked for a clip during the stun, and picks one when it ends.
+- A fighter without a `stun` clip holds its frame for every stun, as before.
+
+For her this gives: `hurt`, cut to start on the flinch, is put on screen at the moment of
+the hit and held by the hit-stop. A short stun holds it to the end. A stun that lasts plays
+`stun`, which was drawn from that flinch frame and starts and ends on it (§5). Then the
+recovery: `hurt` from the flinch. After a short stun it runs on by itself; after the loop
+her animator starts it. Pomegraknight's stun clip (four frames, from Unity) plays the same
+way. It was ported as a one-shot and now loops; he has no hurt clip, so his idle follows it.
 
 **Death.** The base class dims a dead body to 40 %, its stand-in for a death clip, and
 never asked a dead body's animator for a clip. Hers starts from the `Died` event and is
-shown undimmed, because the dim turned the fade to white into grey.
+shown undimmed, because the dim turned the fade to white into grey. A fighter killed
+while its stun loop plays is held on the frame on show, as one killed in a held stun is,
+and a kit with a death clip starts it from `Died` after that (a hit that kills her shows
+the flinch first; a hazard tick kills her straight out of the loop).
 
 **The check, and the pictures.** `Scenes/Dev/PixolotlAnimCheck.tscn` puts the real body
 through every state with a virtual pad and real hits and reads which clip is on show, at
-what size (111 checks):
+what size. It reads the stun rule on her and on Pomegraknight (146 checks):
 
 ```bash
 Godot --headless --path . res://Scenes/Dev/PixolotlAnimCheck.tscn      # exit 0 = clean
 ```
 
 In a window it also saves a square around her every few ticks, and `animator.py film`
-joins them into `ingame_ground.gif`, `ingame_skills.gif`, `ingame_water_death.gif` and
-`ingame_states.png` in `Docs/Art/RikaAnimation/`:
+joins them into `ingame_ground.gif`, `ingame_skills.gif`, `ingame_water_death.gif`,
+`ingame_stun.gif` and `ingame_states.png` in `Docs/Art/RikaAnimation/`:
 
 ```bash
 open -g -n -W --env HOME=/scratch -a /Applications/Godot_mono.app --args --path "$PWD" \

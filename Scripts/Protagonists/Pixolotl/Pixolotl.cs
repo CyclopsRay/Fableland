@@ -106,8 +106,8 @@ public partial class Pixolotl : CharacterController
     }
 
     /// <summary>The base class stops calling <see cref="UpdateAnimator"/> for a dead body, and
-    /// may have left the player held at speed 0 by the stun of the blow that killed, or
-    /// playing her stun loop. It also
+    /// may have left the player held at speed 0: by the stun of the blow that killed, or on
+    /// her stun loop, which <c>Die</c> holds. It also
     /// dims a dead body to 40 %, its stand-in for a death clip: hers fades to white, which
     /// the dim turned grey, so she is shown as drawn (Respawn sets the same white).</summary>
     private void OnDied()
