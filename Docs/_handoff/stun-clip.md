@@ -204,6 +204,9 @@ On this branch, under a fresh scratch `HOME`:
     not shown at once;
   - no hold in `Die()`: "killed in the loop he shows 'stun' at speed 1".
 - `animator.py check pixolotl`: the scene is what the data says.
+- The pictures: the 140 frames of the four stun films (hers and his, before and after)
+  were scanned for one without the body's colours: none. `film` rewrote all five of
+  her pictures; the three older GIFs were put back, as their states did not change.
 - `VERSION`, `GameVersion.cs`, `Hud.tscn`, `KNOWLEDGE.md`, `Migration.md`, `HANDOFF.md`,
   `CLAUDE.md` and `AGENTS.md` are as v0.12.27 has them.
 - **Not checked:** a stun in a real run or a boss fight played by hand. The checks that
