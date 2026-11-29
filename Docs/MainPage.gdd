@@ -262,8 +262,8 @@ Clicking a page plays that save (this draft's proposal, not contradicted).
   be played.
 - **Unlocking** (brief 12): a world's page is open once **that realm's BOSS has been defeated**
   in an earlier game — a record that outlives the run, kept beside the settings rather than in a
-  save slot. A locked page shows, dimmed and sealed, and cannot be picked. *TBD:* the Vanilla
-  Kingdom — open from the start (every player began there)? This draft says yes.
+  save slot. A locked page shows, dimmed and sealed, and cannot be picked. **The Vanilla Kingdom
+  is always open** (the owner, 2026-11-30: "Yes, always open").
 - **DEBUG mode** unlocks every page — this draft reads it as a debug build (`OS.IsDebugBuild()`,
   as Map Creation already does); **TBD** if the owner means a setting instead.
 
@@ -370,8 +370,8 @@ unlocking a world). Still open:
 
 1. The save book: can a page be emptied without starting a new game (today's delete)? How is a
    seed entered once the quill has opened the tag?
-2. The world pages: the Cloud Court's colour and its place in the world pool; is the Vanilla
-   Kingdom open from the start; is "DEBUG mode" the debug build or a setting?
+2. The world pages: the Cloud Court's colour and its place in the world pool; is "DEBUG mode" the
+   debug build or a setting?
 3. Endless darkness: what the mode does (not designed yet).
 4. Testing: hidden from players in release builds, like Map Creation?
 
@@ -379,6 +379,7 @@ unlocking a world). Still open:
 
 | Date | Decision | Why | By |
 |---|---|---|---|
+| 2026-11-30 | The Vanilla Kingdom's page is always open. | The owner: "Yes, always open". | the owner |
 | 2026-11-30 | Picking a world page chooses the starting kingdom: its name appears under the opening line in its colour with a question mark; the page again or the name starts the game. A page unlocks once its realm's BOSS has been beaten in an earlier game; DEBUG mode unlocks all. | The owner's brief 12. | the owner |
 | 2026-11-30 | The book's page contents as proposed; the fighters' row fits up to five, shrinking past three. The quill becomes a vertical cursor; on a page it starts a new game, asking first on a written page ("Want to overwrite? The erased campaign will be marked as defeated."). The first new game starts in the Vanilla Kingdom; later ones open the thought bubble with six world pages, each on its culture's paper; the Cloud Court is the sixth. | The owner's brief 11. | the owner |
 | 2026-11-30 | The save book is SB-A, its pages clean, text on them curved with the page. The lamp switches Endless darkness (after a win with no protagonist dying): out, new saves start in that mode; the look is SB-A-DARK. After the first win, quill then seed tag loads a seed. | The owner's brief 10. | the owner |

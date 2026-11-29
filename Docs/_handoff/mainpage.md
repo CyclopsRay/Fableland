@@ -209,8 +209,8 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 
 1. Can a page be emptied without starting a new game (the delete of `claude/eloquent-meitner-e0caf7`)?
 2. How is a seed entered once the quill has opened the tag?
-3. The Cloud Court: its colour and its place in the world pool; is the Vanilla Kingdom open from
-   the start; is "DEBUG mode" the debug build or a setting?
+3. The Cloud Court: its colour and its place in the world pool; is "DEBUG mode" the debug build or
+   a setting? (The Vanilla Kingdom is always open — the owner, 2026-11-30.)
 4. Endless darkness: what the mode does (not designed yet).
 5. Testing: hidden from players in release builds, like Map Creation?
 
