@@ -70,8 +70,19 @@ def build(src: Path):
     far[260:640, 1120:1338, 3] = 0.0                     # the Far run repeated the sun and its reflection: the Sky's
     qtop = V.alpha_box(np.where(np.arange(FH)[:, None] < WALK_Y, quay[..., 3], 0.0), 0.3)[1]
     props[int(qtop) + 3:, :, 3] = 0.0                    # the Props run painted the quay under them: the Quay's
-    # one thing, one layer: what a nearer run already paints is taken out of the farther runs
-    dedup = V.dedupe([("Far", far), ("Middle", mid), ("Near", near), ("Props", props), ("Quay", quay)])
+    # One thing, one layer — by the scene's own layout, not by subtracting one run from another
+    # (that took cream houses for a cream wall and hollowed the island; the owner saw it):
+    # * the Far run repeated the boats moored in the harbour: they are the Middle run's
+    far[412:, 640:1060, 3] = 0.0
+    # * the hut on stilts stands on the Middle run's pier: it moves from the Near run to the Middle
+    #   one, so it never slides off its own pier (things that stand together are one layer)
+    hut = np.zeros_like(near)
+    hut[395:700, 425:700] = near[395:700, 425:700]
+    near[395:700, 425:700, 3] = 0.0
+    a = hut[..., 3:4]
+    mid[..., :3] = hut[..., :3] * a + mid[..., :3] * (1 - a)
+    mid[..., 3] = np.maximum(mid[..., 3], hut[..., 3])
+    dedup = {}
 
     # where the concept shows its background (no structure, no corner foliage, no boat)
     struct = (near[..., 3] > 0.3) | (props[..., 3] > 0.3) | (quay[..., 3] > 0.3)
@@ -86,9 +97,6 @@ def build(src: Path):
     grad = np.abs(np.diff(lum[200:700, cols], axis=0)).mean(axis=1)
     horizon_y = 200 + int(np.argmax(grad)) + 1
     horizon_m = V.screen_y(horizon_y)
-    # the water each run painted round a thing's foot is the Sky's sea: taken out, the thing stands on its waterline
-    dedup["water Far"] = V.drop_water(far, sky, horizon_y)
-    dedup["water Middle"] = V.drop_water(mid, sky, horizon_y)
 
     bd = B.Backdrop(REALM, SET, "VK", CLASS, horizon_m, V.CANVAS, provenance=provenance, area=AREA)
     for name, px, front in V.STANDARD_FAR:
@@ -113,6 +121,7 @@ def build(src: Path):
     ripple = set()
 
     def with_reflection(tile, name, layer, part, box, subject, sheet):
+        dedup[tile] = V.trim_foot(part, sk)                 # the water painted round its foot
         piece(tile, name, layer, part, box, subject, sheet)
         r = V.reflect(part, sk, horizon_y)
         if r is not None and (r[..., 3] > 0.05).sum() > 300:
@@ -121,7 +130,10 @@ def build(src: Path):
             ripple.add(tile + "_refl")
 
     for i, (mask, box) in enumerate(V.separate(fg[..., 3])):
-        with_reflection(f"deco.vkt_far_{i + 1}", f"Far {i + 1}", "Far", fg * mask[..., None], box,
+        x0, y0, x1, y1 = box
+        # far land lying on the horizon (a mountain range) barely moves: it goes with the Sky
+        distant = abs(y1 - horizon_y) < 16 and (y1 - y0) < 0.4 * (x1 - x0) and y0 > 250
+        with_reflection(f"deco.vkt_far_{i + 1}", f"Far {i + 1}", "Sky" if distant else "Far", fg * mask[..., None], box,
                         "A far thing of the town's view: a cloud, the hazy mountain, the lighthouse headland, a far sail.",
                         "VKC-VK-TOWN-FAR")
 

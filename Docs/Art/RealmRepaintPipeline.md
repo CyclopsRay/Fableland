@@ -252,11 +252,19 @@ the ones it needs, and splits one into two runs when its things overlap (10.2).
   stands before it. In one run they come back as one blob and the wall cannot repeat.
 - **Name the other layers' things in every run** ("take away the houses, the hut on stilts, the
   stalls"). The town's per-layer prompts listed only what to keep, and the model kept neighbours in
-  two runs (its moored boats in the Far and the Middle run, its hut on stilts in the Middle and the
-  Near) — at two parallaxes a thing splits in two when the camera moves. The castle's prompts named
-  what to take away and had none. Code removes what is left: `vk_castle.dedupe` takes out of a
-  farther sheet what a nearer one paints alike on the same pixels, and `drop_water` takes out the
-  water a run painted round a thing's foot (it matches the Sky plate's sea there).
+  two runs (its moored boats in the Far run and the Middle run) — at two parallaxes a thing splits in
+  two when the camera moves. The castle's prompts named what to take away and had none.
+- **Things that stand together are one layer**: a hut on its pier, boats moored at it. Split across
+  two parallaxes, the hut slides off its own pier.
+- **Never subtract one run from another.** Colour likeness is not sameness: comparing the town's runs
+  pixel by pixel took the hillside's cream houses for the cream house in front and hollowed the
+  island, and its cut edges did not follow any outline (the owner saw both). What one run must lose
+  is said by the scene's own layout, like a sheet's pieces in reading order — the recipe names the
+  region ("the Far run's boats below the horizon over the harbour"), and a whole object goes or
+  stays. Only a thing's foot is trimmed by colour (`vk_castle.trim_foot`: the water a run painted
+  round it, in its bottom eighth, where it matches the Sky plate's sea).
+- **Far land on the horizon goes with the Sky** (a mountain range, parallax 0.02): it should barely
+  move (the owner, 2026-11-29).
 - **A structure that crosses layers is one run.** A walkway (parapet above the walking line,
   floor on it, arches below) or a quay (paved top, stone face, posts) is painted in one run and
   split by code along the walking line, so the Near, Battlefield and Front pieces meet to the
@@ -346,7 +354,7 @@ effects put it back in every realm with water, from parameters alone (prototype:
   per map: the waterline; per realm: tint, strength, wobble.
 - **Reflections of far things** — every thing that stands in the sea (an island, a headland, a
   moored boat, a pier) gets a reflection piece made by code in its own layer (`vk_castle.reflect`:
-  mirrored about its own waterline, squashed, fading, tinted toward the sea under it), so it moves
+  mirrored column by column about its own lowest paint, squashed, fading, tinted toward the sea under it), so it moves
   with its thing at that layer's parallax. One mirror line on the screen cannot do it: a far island
   reflects about the horizon, a moored boat about a lower line, the quay about the lowest. The live
   screen reflection is kept for the near strip only, where it also catches the fighters.

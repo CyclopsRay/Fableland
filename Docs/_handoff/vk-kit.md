@@ -55,6 +55,17 @@ taken out of a farther layer, that layer now shows the Sky's sea when the nearer
 off it — right for a hut standing in the water; a run that names the other layers' things
 (`RealmRepaintPipeline.md` §10.2) avoids the gap.
 
+**The owner's second review (2026-11-29):** "directly calculate the residual makes the edges and
+boundaries untrack … a majority of the island is also turned to opacity · the far mountains should
+have relatively very small move horizontally, or just go steady". Right on both: the pixel
+subtraction (`dedupe`, `drop_water`) is gone. In its place: the scene's layout says what a run
+loses (the Far run's boats below the horizon over the harbour), the hut moves into the Middle
+layer with its pier and boats (they stand together), `trim_foot` trims water only at a thing's
+foot, reflections mirror column by column, far land on the horizon goes with the Sky (both
+scenes). Town v4, castle v5. Known compromise: the Middle layer now holds the hillside across the
+bay and the harbour things behind the quay at one parallax (0.2); a run per group (the hillside;
+the pier, the hut and the boats) would let them move apart — a prompt for the next scene.
+
 **Town verdict:** per-layer runs rebuild the scene as well as the castle's feature sheets did,
 in half the images. Lost: the white foam along the quay's waterline (cut away — next time a thin
 Front piece of its own), the palms' thin trunks on the lighthouse headland, and the corner details

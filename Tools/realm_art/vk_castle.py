@@ -191,73 +191,52 @@ def alpha_box(alpha: np.ndarray, thr: float = 0.3):
     return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
 
 
-def dedupe(layers, tol: float = 0.10, min_px: int = 1500):
-    """Layer sheets far to near, as [(name, image)]: remove from each what a NEARER sheet paints
-    alike at the same place. Every run keeps what it thinks is its layer, and the model's idea
-    of a layer is fuzzy — the town's moored boats came back in the Far run and the Middle run,
-    its hut on stilts in the Middle run and the Near run — so the same thing at two parallaxes
-    splits in two when the camera moves. In place, a copy lies on the same pixels and is painted
-    alike (both copy the concept), so it is found by comparing the sheets; what the farther sheet
-    painted differently there (what the nearer thing hid) stays. Fragments left are dropped.
-    Returns {name: pixels removed}."""
-    removed = {}
-    soft = [(name, np.dstack([C.blur(img[..., c], 2) for c in range(3)])) for name, img in layers]
-    for i, (name, img) in enumerate(layers):
-        before = int((img[..., 3] > 0.3).sum())
-        for j in range(i + 1, len(layers)):
-            near = layers[j][1]
-            both = (img[..., 3] > 0.3) & (near[..., 3] > 0.5)
-            alike = np.abs(soft[i][1] - soft[j][1]).mean(axis=2) < tol
-            dup = dilate(both & alike, 2) & (near[..., 3] > 0.2)
-            img[..., 3] = np.where(dup, 0.0, img[..., 3])
-        for mask, box in separate(img[..., 3], min_px=0):
-            if mask.sum() < min_px:
-                img[..., 3] = np.where(mask, 0.0, img[..., 3])
-        removed[name] = before - int((img[..., 3] > 0.3).sum())
-    return removed
-
-
-def drop_water(img: np.ndarray, sea: np.ndarray, horizon_y: float, tol: float = 0.085, min_px: int = 1500) -> int:
-    """The water a run painted round a thing's foot (an island's, a boat's): below the horizon, a
-    pixel whose colour is the sea's own there (the Sky plate, softened) is water, not the thing —
-    it goes, so the thing stands on its own waterline and the sea behind it is the Sky's."""
+def trim_foot(part: np.ndarray, sea: np.ndarray, frac: float = 0.12, tol: float = 0.07) -> int:
+    """The water a run painted round a thing's foot: in the bottom `frac` of the thing only, a pixel
+    whose colour is the sea's own there (the Sky plate, softened) goes, so the thing stands on its
+    waterline. Only the foot: matching colours over a whole sheet took a cliff for sea, and
+    subtracting one run from another took cream houses for a cream wall (the owner saw both)."""
+    rows = np.nonzero((part[..., 3] > 0.5).any(axis=1))[0]
+    if not len(rows):
+        return 0
+    y0 = int(rows.max() - frac * (rows.max() - rows.min()))
     sk = np.dstack([C.blur(sea[..., c], 6) for c in range(3)])
-    im = np.dstack([C.blur(img[..., c], 1) for c in range(3)])
-    water = (np.abs(im - sk).mean(axis=2) < tol) & (img[..., 3] > 0)
-    water[:int(horizon_y) + 2] = False
-    before = int((img[..., 3] > 0.3).sum())
-    img[..., 3] = np.where(water, 0.0, img[..., 3])
-    for mask, box in separate(img[..., 3], min_px=0):
-        if mask.sum() < min_px:
-            img[..., 3] = np.where(mask, 0.0, img[..., 3])
-    return before - int((img[..., 3] > 0.3).sum())
+    im = np.dstack([C.blur(part[..., c], 1) for c in range(3)])
+    water = (np.abs(im - sk).mean(axis=2) < tol) & (part[..., 3] > 0)
+    water[:y0] = False
+    part[..., 3] = np.where(water, 0.0, part[..., 3])
+    return int(water.sum())
 
 
 def reflect(piece: np.ndarray, sea: np.ndarray, horizon_y: float, squash: float = 0.7, depth_m: float = 3.0,
             strength: float = 0.55, fade: float = 1.5, tint: float = 0.35):
-    """The reflection of a thing standing in the water, in place: the rows above its waterline (its
-    lowest paint) mirrored down from it, squashed, fading with depth and tinted toward the sea's own
-    colour under it. It is a piece of the same layer, so it moves with its thing at the layer's
-    parallax — which a single mirror line on the screen cannot do: a far island reflects about the
-    horizon, a moored boat about a lower line, the quay about the lowest. None for a thing that
-    does not reach below the horizon (a cloud). Returns the reflection (frame-sized) or None."""
+    """The reflection of a thing standing in the water, in place, column by column: each column of
+    the thing is mirrored down from its own lowest paint — an island about its rocky foot, the pier
+    beside it about its posts' feet — squashed, fading with depth, tinted toward the sea's own
+    colour under it. It is a piece of the same layer, so it moves with its thing at that layer's
+    parallax (one mirror line on the screen cannot: a far island reflects about the horizon, a
+    moored boat about a lower line). None for a thing that does not reach below the horizon."""
     solid = piece[..., 3] > 0.5
-    rows = np.nonzero(solid.any(axis=1))[0]
-    if not len(rows) or rows.max() < horizon_y + 3:
+    has = solid.any(axis=0)
+    if not has.any():
         return None
-    wl = int(rows.max())
-    depth = int(min(depth_m * FPX, FH - 1 - wl))
-    if depth < 4:
+    low = np.where(has, FH - 1 - np.argmax(solid[::-1], axis=0), -1)
+    cols = np.nonzero(has & (low > horizon_y + 3))[0]
+    if not len(cols):
         return None
+    depth = int(depth_m * FPX)
     out = np.zeros_like(piece)
     sk = np.dstack([C.blur(sea[..., c], 8) for c in range(3)])
     for r in range(1, depth):
-        src = wl - int(round(r / squash))
-        if src < 0:
+        dst = low[cols] + r
+        src = low[cols] - int(round(r / squash))
+        ok = (dst < FH) & (src >= 0)
+        c, d, s = cols[ok], dst[ok], src[ok]
+        if not len(c):
             break
-        a = piece[src, :, 3] * strength * (1.0 - r / depth) ** fade
-        out[wl + r, :, :3] = piece[src, :, :3] * (1 - tint) + sk[wl + r, :, :3] * tint
-        out[wl + r, :, 3] = a
+        k = (1.0 - r / depth) ** fade
+        out[d, c, :3] = piece[s, c, :3] * (1 - tint) + sk[d, c, :3] * tint
+        out[d, c, 3] = piece[s, c, 3] * strength * k
     return out
 
 
@@ -499,7 +478,7 @@ def build(src: Path):
                    "boats": [v for k, v in named.items() if k.startswith("boat")],
                    "islet": named.get("islet"), "stack": named.get("stack")}
     for i, (part, box) in enumerate(named_boxes["range"]):
-        far_piece(f"deco.vkc_range_{'ab'[i]}", f"Far Range {'AB'[i]}", "Far", part, box,
+        far_piece(f"deco.vkc_range_{'ab'[i]}", f"Far Range {'AB'[i]}", "Sky", part, box,
                   "A far mountain range in mauve-pink haze, its base one level waterline.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
     part, box = named_boxes["islet"]
     far_piece("deco.vkc_lighthouse", "Lighthouse Islet", "Far", part, box,
