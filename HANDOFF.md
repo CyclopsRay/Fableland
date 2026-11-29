@@ -10,25 +10,43 @@ shelter, merged from a parallel session), **v0.12.10** (the plantation and the e
 altar in the hub's room), **v0.12.11** (PumpKing's ultimate, the Black Prison, merged from the
 other parallel session), **v0.12.12** (THE VOID's darkness — every item now has its behaviour)
 **v0.12.13** (the owner's answers: the Black Prison's size rule, silenced items, each
-fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) and **v0.12.28** (the owner's three yeses; pushed). **Replace this file at every hand-off:** it describes
+fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
 ## 0. The art line — 64 px per metre and the Rika clips landed, the owner's answers, the sessions still out (2026-11-29)
 
-*Written at v0.12.22 and brought up to date at each landing (now v0.12.28); §1 onward is as
+*Written at v0.12.22 and brought up to date at each landing (now v0.13.0); §1 onward is as
 v0.12.21 left it, except the pilot's bullet in §1, the table and the check counts in §2, the
 answered questions in §4 and three lines in §5.*
 
-- **Branch `claude/art-pilot-phase-1-8db562`, v0.12.28** (v0.12.26 to v0.12.28 are docs only; worktree
+- **Branch `claude/art-pilot-phase-1-8db562`, v0.13.0** (v0.12.26 to v0.12.28 are docs only; worktree
   `.claude/worktrees/recruitment-shelter-map-4f6988`): `main`'s v0.12.21, the art pilot's two
   commits merged (v0.12.22), the `scale-64` session's branch merged (v0.12.23), and the
   `rika-anim` session's work merged twice (v0.12.24 the tool and five clips, v0.12.25 the
-  hook-up). **Pushed 2026-11-29 on the
-  owner's "All yes": `main`, `LocalTimeScale` (the main checkout) and origin are at v0.12.28.** It is the branch the sessions' work
+  hook-up). **Pushed twice on 2026-11-29 on the
+  owner's word ("All yes" at v0.12.28; "merge and push the version to 0.13" at v0.13.0): `main`,
+  `LocalTimeScale` (the main checkout) and origin are at v0.13.0.** It is the branch the sessions' work
   is landed on, one at a time, on the owner's word, by whoever integrates. The version trio,
   `KNOWLEDGE.md`, `Migration.md`, `CLAUDE.md` / `AGENTS.md` and this file are the integrator's:
   a session commits unversioned on its own branch and hands its text over in
   `Docs/_handoff/<name>.md` (those files stay in the tree as each session's record).
+- **v0.13.0, the milestone (2026-11-29; the owner: "Most sessions already completed their work.
+  Now let's merge and push the version to 0.13").** Three finished branches landed in order:
+  - **v0.12.29, the mugshot sets:** a face per HP band for every fighter, in the HUD, the Switch
+    slot, the shelter board and the recruitment grid. Pomegraknight, PumpKing, Pixolotl and
+    Sifu Pangda are approved by the owner; **Cleopastar's set stays until her art is reworked
+    (the owner's TODO)**. Decided by the owner in that session: `critical` is the bawling
+    face, `dead` the knocked-out one, every set faces right. On the owner's word that session
+    also changed the fighters' design docs and removed the old mugshots.
+  - **v0.12.30, the stun rule:** a fighter with a `stun` clip plays it from the end of the
+    hit-stop when 0.3 s or more of the stun is left; shorter stuns, hit-stops, foes and
+    Cleopastar hold the frame. Pixolotl, Pomegraknight, PumpKing and Sifu Pangda have a clip
+    (the last two made with Rika on the owner's "Yes, 16 only").
+  - **v0.13.0, the Vanilla Kingdom's foes:** crab A1, seagull S2 and the white poop (the
+    owner's picks), animated with Rika; the boss crab is the crab at twice the size.
+  Each hand-off says what is left: `Docs/_handoff/mugshots.md` §7, `stun-clip.md` and
+  `stun-loops.md` ("Open, and follow-ups"), `vk-foes.md` ("Not done / left"). Rika has 62
+  credits left. All eleven suites pass on the v0.13.0 tree (§2).
 - **Landed 2026-11-29, on the owner's "Yes, land both": the world is 64 px per metre on a 1 m
   grid (v0.12.23).** Nothing changed in metres or seconds, and the view is the same: the camera
   rests at zoom 0.5 (`Units.ViewZoom`), a screen is still 36 m × 20.25 m. **The picture is the
@@ -108,20 +126,17 @@ answered questions in §4 and three lines in §5.*
   07:40) and the 5-hour window at 79 %. `vk-foes`, `mugshots` and the lead session run on
   Fable; `vk-kit` runs on Opus. A session can be moved to Opus with `set_session_model`: the
   owner's call, asked that morning. If Fable runs out, this file is the hand-off.
-- **Still out, each on its own branch** (cut from v0.12.22; on 2026-11-29 each merged v0.12.24
-  into itself by `Tools/scale64/README.md` §2, reported its suites passing, and merged cleanly
-  into this branch). **Each is stopped at a question for the owner** — the review page in §4
-  has all of them with their pictures:
-  - `claude/vk-foes-crab-redesign-06f308` — the crab's walking tilt, sizes in metres, the boss
-    crab at 2×, the seagull and poop tooling. Two design sheets sent (six crabs A1–B3, three
-    gulls S1–S3, white or brown poop; 2 images): **waits for the pick.**
-  - `claude/protagonist-mugshots-32ce28` — the HUD swaps a face per HP band; Pomegraknight's
-    set redrawn (`MUG-POME-A`, 1 image) and in the HUD: **waits for the owner's yes** before
-    the other four fighters, and for the face at 0 HP (bawling or knocked out).
-  - `claude/beach-look-c-art-pipeline-4aab17` — a home per realm for concept art
-    (`Docs/Art/Realms/<Realm>/`), the old watercolour ground deleted, the backdrop-as-layers
-    tooling; four town and castle concepts (TOWN-A, TOWN-B, CITY-A, CASTLE-A; 4 images):
-    **waits for the owner's review**, and for where the full-size originals are to live.
+- **Still out: only `vk-kit`** (Opus; branch `claude/vk-concept-to-game-c45803`, which contains
+  `beach-art`'s branch — `beach-art` stays asleep and is not to be resumed). It works with the
+  owner directly and has shown two interactive demo pages built from separated pieces: the
+  castle, https://claude.ai/artifact/XitTmR3c7vP9CBqpHggLc3, and the harbour town with live
+  water, https://claude.ai/artifact/Ak5KhJnX2RfoR2mQ1F739Q. **The in-game map is not built.**
+  It had used 24 images when it last reported (the lead's cap was 20). It must merge this
+  branch (v0.13.0) into its own before it is landed. The full-size originals are in
+  `/Users/cyclops/fableland/ArtOriginals/` (253 files, kept out of git by the shared
+  `info/exclude`). The sessions `scale-64`, `rika-anim`, `vk-foes`, `mugshots`, `stun-clip`
+  and `stun-loops` are finished and landed; their worktrees and branches can go when the
+  owner says so.
 - **The owner's answers to the pilot's seven questions (2026-11-28):**
   1. **Beach look: C, closer to the concept's glow.** "We need to generate the background
      picture separately, give Tripo our concept map as input (I'd suggest first generate art
@@ -248,8 +263,11 @@ answered questions in §4 and three lines in §5.*
 | 0.12.24 | `49a9882` | **Rika animation, tried on Pixolotl** (the `rika-anim` session's branch, merged): `Tools/rika/`, five 256 px clips her kit had no art for, her bubble art from Unity, the write-up and verdict. Art, tools and docs; no clip is played yet. Also: the boss check's unsteady "black prison on foes" probe fixed (it failed 1 run in 6) | `Docs/Art/RikaAnimation.md`, KNOWLEDGE v0.12.24 |
 | 0.12.25 | `0960b4a` | **Pixolotl is animated** (the `rika-anim` session's hook-up, merged): twelve clips written into her scene from data by `Tools/rika/animator.py`; `SpriteFit` for sheets of two sizes; hurt from the flinch frame, dead from `Died`; `PixolotlAnimCheck` (111) | `Docs/Art/RikaAnimation.md` §7–§8, `40-QA.md` §(2), KNOWLEDGE v0.12.25 |
 | 0.12.26–28 | `4dcb14c`, `1875bfc`, — | **The owner's picks of 2026-11-29 recorded** (docs only): crab A1, seagull S2, white poop, Pomegraknight's faces approved, the four town and castle concepts approved; the `vk-kit` session on Opus takes the concept-to-game work over from `beach-art`; v0.12.27 corrects the stun answer (the owner picked "play the stun clip") and records the originals' folder; the stun change waits for its own session | §0, §4 |
+| 0.12.29 | `be797af` | **A fighter's face follows its HP** (the `mugshots` session's branch, merged): six faces per fighter by HP band, `MugshotTable`, `Mugshots`, the sheet cutter; four sets approved, Cleopastar's a TODO | `Docs/_handoff/mugshots.md`, `50-ART-AUDIO.md` §4, KNOWLEDGE v0.12.29 |
+| 0.12.30 | `7a09f55` | **A stunned fighter plays its stun clip** (the `stun-clip` and `stun-loops` branches, merged): the 0.3 s rule; four fighters have a loop; `SpriteFit` on the base class | `Docs/Art/RikaAnimation.md` §8 and §11, `Docs/_handoff/stun-clip.md`, KNOWLEDGE v0.12.30 |
+| 0.13.0 | — | **The Vanilla Kingdom's foes, redrawn and animated** (the `vk-foes` branch, merged): crab A1, seagull S2, the white poop, Rika clips, the boss crab at twice the size; foe sizes in metres in `build_foes.py`. **The milestone, pushed** | `Docs/_handoff/vk-foes.md`, KNOWLEDGE v0.13.0 |
 
-**Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.12.25, all passing:
+**Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.13.0, all passing:
 
 | Check | Scene | Count |
 |---|---|---|
@@ -260,9 +278,9 @@ answered questions in §4 and three lines in §5.*
 | Boss | `Scenes/Bosses/BossFightCheck.tscn` | 298 (the Black Prison as a sub-realm on the real patch, its view and window; BOSS PumpKing's ult; ~2 min) |
 | Zone 6 | `Scenes/Run/Zone6Check.tscn` | 115 |
 | Run | `Scenes/Run/RunWalkCheck.tscn` | 2039 without `--saves` (the ult rings walk; every boss arena builds the prison before the fight; 2005 at v0.12.1 with `-- --saves=<copy of the owner's slots>`) |
-| Flow (new, v0.12.4) | `Scenes/Run/FlowCheck.tscn` | 88 at v0.12.13 — the audit's Part 2 fixes on real bodies, the HUD's faces, settings, events, the wonder items' lifecycles, DD, item passives, THE VOID's darkness, no item while silenced |
+| Flow (new, v0.12.4) | `Scenes/Run/FlowCheck.tscn` | 100 (the mugshot bands since v0.12.29; 88 at v0.12.13) — the audit's Part 2 fixes on real bodies, the HUD's faces, settings, events, the wonder items' lifecycles, DD, item passives, THE VOID's darkness, no item while silenced |
 | Realms (new, v0.12.20) | `Scenes/Run/RealmCheck.tscn` | 36 — the realm core on test patches, adoption, `Admit`, a respawn let go (`40-QA.md`); ten + four mutants |
-| Pixolotl's animator (new, v0.12.25) | `Scenes/Dev/PixolotlAnimCheck.tscn` | 111 — her library and every state on the real body; `-- --shots=dir` in a window for pictures |
+| Fighters' animators (new, v0.12.25) | `Scenes/Dev/PixolotlAnimCheck.tscn` | 240 (four fighters through a stun since v0.12.30; 111 at v0.12.25) — her library and every state on the real body; `-- --shots=dir` in a window for pictures |
 | Recruit + shelter (new, v0.12.9) | `Scenes/Run/RecruitShelterCheck.tscn` | 418 at v0.12.10 — homes, the starting roster, recruits at the capitals, saves keep their roster, the station table, every station against the exits rule, each kind of shelter walked with the keys, the plantation and the altar used (`-- --shots=dir` in a window for pictures) |
 
 **Look and listen without a fight:**

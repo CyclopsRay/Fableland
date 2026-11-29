@@ -1,0 +1,127 @@
+{
+ "character": "Seagull",
+ "raw_dir": "Assets/Sprites/Foes/Seagull/seagull_{job}/_rika",
+ "clip_path": "Assets/Sprites/Foes/Seagull/seagull_{job}/seagull_{job}.png",
+ "show_dir": "Docs/Art/StyleExploration/vkfoes/rika",
+ "show_columns": 8,
+ "show_fps": 12,
+ "scale_note": "Drawn 140 px tall (160 wide, wings up) in a 256 px frame with its body's core on the frame's centre; a scene shows it 2.0 m wide (Tools/foe_art/build_foes.py, width_m).",
+ "defaults": {
+  "endpoint": "generate-v2",
+  "reference": {
+   "source": "Assets/Sprites/Foes/Seagull/seagull_still.png",
+   "canvas": [
+    256,
+    256
+   ],
+   "character_height": 140,
+   "anchor": [
+    0.5211,
+    0.476
+   ],
+   "background": "#0000FF",
+   "resample": "lanczos",
+   "alpha_threshold": 128
+  },
+  "params": {
+   "pixel_size": {
+    "x": 256,
+    "y": 256
+   },
+   "ai_expand": true,
+   "color_count": 128,
+   "output_frames": 16,
+   "use_mid_image": false,
+   "use_end_image": false
+  },
+  "post": {
+   "tolerance": 90,
+   "global_tolerance": 60,
+   "fringe": 0,
+   "fringe_tolerance": 150,
+   "speck": 0,
+   "key_excess": 60,
+   "key_excess_global": 90
+  },
+  "clip": {
+   "columns": 4,
+   "fps": 12,
+   "loop": false
+  }
+ },
+ "prompt_parts": {
+  "who": "Fixed 2D side view. A chibi scruffy bully seagull flies in mid-air facing right: ruffled white head feathers, half-closed mean eyes, a thick yellow beak, a red bandana knotted round its neck, grey wings with dark tips, orange feet.",
+  "close": "Its whole body stays in the middle of the picture at the same size. Flat solid blue background, no effects, no particles, no shadow."
+ },
+ "jobs": {
+  "fly": {
+   "about": "SeagullFoe's `fly` (and `aggro`, played faster): one wing beat after another, looping through the picked still S2.",
+   "reference": {
+    "end": "start"
+   },
+   "params": {
+    "seed": 6101,
+    "output_frames": 16,
+    "use_end_image": true,
+    "prompt": "{who} It flies on the spot, flapping its wings in a steady rhythm: the wings sweep down below its body, then rise up high again, twice. {close}"
+   },
+   "clip": {
+    "fps": 14,
+    "loop": true,
+    "frames": [
+     0,
+     14
+    ]
+   },
+   "takes": {
+    "first": {
+     "note": "First take, seed 6101. Two wing beats that close on the still; used as it came."
+    }
+   }
+  },
+  "dive": {
+   "about": "SeagullFoe's `telegraph` (the rear-back) and `dash` (the dive), cut from one take.",
+   "params": {
+    "seed": 6102,
+    "output_frames": 16,
+    "prompt": "{who} It rears back in the air with its wings raised high and its chest puffed out, glaring, then folds its wings back tight along its body and dives forward beak-first like an arrow, staying in the middle of the picture. Flat solid blue background, no effects, no speed lines, no particles, no shadow."
+   },
+   "clip": {
+    "fps": 12,
+    "loop": false
+   },
+   "takes": {
+    "first": {
+     "note": "First take, seed 6102. 0-7 rear back, wings raised (SeagullFoe's telegraph); 8-15 the level, beak-first dart (its dash)."
+    }
+   }
+  },
+  "death": {
+   "about": "SeagullFoe's `death`, played by its husk: struck, it tumbles once in mid-air and goes limp.",
+   "params": {
+    "seed": 6103,
+    "output_frames": 16,
+    "prompt": "{who} It is knocked out in mid-air: it tumbles over once with its wings flopping, its eyes turn into little crosses, a few white feathers come loose, and it hangs limp. {close}"
+   },
+   "clip": {
+    "fps": 12,
+    "loop": false
+   },
+   "takes": {
+    "first": {
+     "note": "First take, seed 6103. 0-9 tumble over in mid-air (SeagullFoe's death); 10-15 hang upright, unused."
+    }
+   }
+  }
+ },
+ "compare": {
+  "sheet": "Assets/Sprites/Foes/Seagull/seagull_fly/seagull_fly.png",
+  "cell": [
+   256,
+   256
+  ],
+  "fps": 14,
+  "label": "fly",
+  "character_height": 140
+ }
+}

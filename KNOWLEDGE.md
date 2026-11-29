@@ -75,8 +75,7 @@ Bitmask: Player=1, Foes=2, Ground=4, Platform=8, Projectile=16, Hazard=32.
   horizontal one and settles on the volume's drop instead of accumulating gravity.
 - Knockback = **`AddImpulse(deltaV)`** (a delta-v; force-over-time = per-tick impulses, e.g. tornado).
 - Hits are authored per skill via **`HitInfo { Damage, Knockback (delta-v), Stun }`**. `Stun < 0`
-  means the default **gain-no** window `Units.StunPerDamage · Damage` (0.005·dmg); during it the
-  receiver can't act and its **animation is frozen** (knockback/gravity still move it).
+  means the default **gain-no** window `Units.StunPerDamage · Damage` (0.005·dmg); during it the receiver can't act (knockback and gravity still move it), and its pose holds the frame on show, or, for a fighter with a `stun` clip and 0.3 s or more of the stun left once the hit-stop lets go, plays that clip (the stun rule, v0.12.30, `Docs/Art/RikaAnimation.md` §8).
 - Inside a **SoftVolume**, external impulses are extra-damped by `ExternalDampingMult` (viscous), so
   knockback still shoves you in but fades fast.
 
@@ -200,6 +199,66 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 ---
 
 ## Caveats / gotchas (grow this on every bug fix)
+
+### A sprite that must rock about its feet: stand the node on the ground line, offset the picture (v0.13.0, vk-foes, foe animation; designed in)
+- **Rule:** `Sprite2D.rotation` turns a sprite about its node's origin, and a foe's sprite was
+  centred on the body — a rock there swings the feet through the floor. `build_foes.py` puts
+  the `Sprite2D` at `(0, FootOffset)` and sets `offset = (0, -FootOffset / scale)` (in sheet
+  pixels), which draws the cell exactly where the centred sprite drew it and makes the feet
+  the pivot. `offset.x` stays 0, so `FlipH` needs no care.
+- **And:** when any clip of a scene keys a property, every clip must key it (one key at 0 is
+  enough), or the last value sticks — a crab killed mid-rock would die tilted, since the husk
+  plays `death` on the same sprite. A clip whose turn belongs to the script (`turn="script"`,
+  the seagull's dive) is the one exception, and the script must not write the property while
+  any other clip plays.
+
+### A three-quarter creature stood on the walking line floats — sink its picture into the ground (v0.13.0, vk-foes, the crab; the owner's catch, 2026-11-29)
+- **Symptom:** the new crab's leg tips were exactly on the floor line, like Pomegraknight's
+  feet, and the owner saw it float: in a three-quarter view the far legs end 5-15 px higher
+  than the near ones, and the beach's light cap reads as the ground's top surface, not its edge.
+- **Rule:** a foe seen from above draws its picture `sink_m` below its feet (`build_foes.py`;
+  the crab 0.15 m, into the top of the 0.4 m cap). The collision box does not move.
+- **Why:** a side-view fighter has one ground line; a creature drawn turned toward the viewer
+  stands on a surface, and the surface is the band under the line.
+
+### A Rika jump rises inside its frame — re-seat each frame on the body, with a margin (v0.13.0, vk-foes, the crab's jump)
+- **Symptom:** "jumps on the spot … stays in the middle of the picture" still came back with
+  the crab rising 35-42 px in its frame; the game lifts the body as well, so the jump would
+  have been drawn twice as high and landed above its box.
+- **Rule:** clips with `align="core"` (`build_foes.py`) give each frame a margin
+  `Rect2(0, |dy|+dy, 0, 2|dy|)` that puts its body's core where the rest frame's is
+  (KNOWLEDGE v0.12.25: a margin, not an offset, so a flip keeps it).
+- **Why:** Rika draws an action as it would look on a stage; a game moves the body itself.
+
+### An open-ended Rika take drifts back to its start picture — cut it before the drift (v0.13.0, vk-foes, the crab's death and curl)
+- **Symptom:** with no end picture, the death tipped the crab onto its back (frames 0-5) and
+  then sat it up again facing the camera; the curl tucked it in and then let it peek out.
+- **Rule:** an open-ended take is a source of frames, not a clip: pick the span that does the
+  action (`"frames"` in the job, or `rika:<job>:a-b` in the foe's clip table). For a pose to
+  end on, pin it with an end picture cut from the good frame of the first take (a re-roll).
+- **Why:** the start picture is the strongest pull Rika has (RikaAnimation.md §5).
+
+### Rika's API keeps nothing in the account's library (v0.13.0, vk-foes, reference)
+- A job made through the API has `persist_images: false` and never shows on rika-ai.com; its
+  sheet sits on `cdn.rika-ai.com` for as long as Rika keeps it. The repo is the only full
+  copy: the raw sheet, the pictures sent and the job record in `<clip>/_rika/`, every call in
+  `Tools/rika/ledger.jsonl`. The owner asked where they were, 2026-11-29.
+- The tool's per-job "spent" counts a neighbour's charge when several are submitted in the
+  same second; read the balance across the batch (8 a 256 px clip).
+
+### A flyer's poses are centred on its body, not on its box (v0.13.0, vk-foes, seagull sheet; designed in)
+- **Rule:** `aikit.frames` stands a pose on its lowest paint, which is right for a walker and
+  wrong for a bird: a raised wing and a lowered one move the box, so the body would bob with
+  every beat. `build_foes.py` (`anchor="core"`) wears the thin parts away (a blur and a
+  threshold) and centres each pose on what is left; cells named in `free` (the droppings on
+  the seagull's sheet) are centred on their own box. `nudge` still corrects one pose by hand.
+
+### `open -W … > file` records nothing — use `open --stdout` (v0.13.0, vk-foes, capture tooling)
+- **Symptom:** a staged capture's `print` lines never reached the log the command was
+  redirected to; the app's output goes to the launch service, not the shell.
+- **Rule:** `open -g -n -W --stdout <file> --stderr <file> --env … -a /Applications/Godot_mono.app
+  --args …`. For a clip, add Godot's `--write-movie <dir>/f.png --fixed-fps 30`: every frame
+  is written at a fixed step, whatever the machine is doing.
 
 ### Headless, a check sees a frame every two or three physics ticks (v0.12.30, checks)
 - **Symptom:** the first headless run of the new stun probes failed for the wrong reasons
@@ -371,8 +430,7 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 ### A dead body's animator is never asked for a clip (v0.12.25, animation)
 - **Symptom:** `Pomegraknight.UpdateAnimator` begins `if (Dead) { PlayAnim("dead"); … }`
   and his death clip has never played: `CharacterController._Process` returns for a dead
-  body before it calls `UpdateAnimator`. A body killed while stunned also keeps
-  `Anim.SpeedScale = 0`.
+  body before it calls `UpdateAnimator`. A body killed while stunned also keeps `Anim.SpeedScale = 0`. So does a body killed while its stun loop plays: `Die()` holds it (v0.12.30).
 - **Rule:** start a death clip from the `Died` event and set `Anim.SpeedScale = 1` there
   (Pixolotl's `OnDied`). If the clip has its own look, set `Sprite.Modulate` back to white
   there too: `Die()` dims the sprite to 40 % before it raises `Died`.
@@ -384,9 +442,8 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
   an idle pose for the whole stun, which is all of the reaction a short hit gets.
 - **Rule:** cut the clip to start on the flinch (data: `"frames": [3, 15]`), start it from
   `DirectDamageTaken`, and call `Anim.Seek(0, true)` so the frame is on screen before the
-  base class sets the player's speed to 0. The recovery plays when the stun ends. A stun
-  LOOP cannot play under this rule.
-- **Why:** `holdFrame` stops both `UpdateAnimator` and the player from the next frame on.
+  base class sets the player's speed to 0. The hit-stop holds that frame, and so does a stun too short for the loop. A stun that lasts plays the stun loop instead; draw the loop to start and end on the flinch, and start the recovery from the flinch when it ends (v0.12.30, the stun rule).
+- **Why:** a hit-stop stops both the animator and the player from the next frame on.
 
 ### A clip asked of a stopped player is on show one frame later (v0.12.25, animation, checks)
 - **Symptom:** the new check read "idle at 1.227× the scene's scale". Nothing was drawn

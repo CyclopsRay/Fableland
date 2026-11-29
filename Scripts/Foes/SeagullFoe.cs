@@ -173,6 +173,7 @@ public partial class SeagullFoe : BaseFoe
         poop.GlobalPosition = GlobalPosition + new Vector2(0f, Units.Px(0.375f));
         poop.Init(EffectiveDamage(PoopBaseDamage));   // Init after AddChild
         poop.GravityScale = GravityScale;             // it falls as the seagull would
+        PlayAnim("poop", restart: true);              // NOTE(animation): the strain of the drop
     }
 
     // ── Sight: movement-facing cone, 60°/10 m (120°/12 m improved) ──────────────────
@@ -203,6 +204,30 @@ public partial class SeagullFoe : BaseFoe
         DrawArc(Vector2.Zero, range, center - half, center + half, 24, c, Units.ViewPx(2f));
     }
 
-    // NOTE(animation): empty AnimationPlayer sits in SeagullFoe.tscn; drive Fly/Dash/Poop
-    // clips once real animations land (dash telegraph already a gameplay promise, T30 §2).
+    // ── Animation automata ──────────────────────────────────────────────────────────
+    // The clips live in SeagullFoe.tscn, written by Tools/foe_art/build_foes.py from its clip
+    // table: fly, aggro, telegraph, dash, poop — and death, which a husk plays
+    // (BaseFoe.LeaveHusk). The state below only chooses among them; it changes no gameplay.
+    // The telegraph's red is still the tint (a gameplay promise, T30 §2); the clip adds the pose.
+    protected override void UpdateAnimator(float dt)
+    {
+        if (_dash == DashPhase.Telegraph)
+        {
+            PlayAnim("telegraph");
+            return;
+        }
+        if (_dash == DashPhase.Dashing)
+        {
+            // The dive is drawn level, beak first; here it is turned down the line it flies.
+            // The `dash` clip keys no turn of its own (the recipe's turn="script"), and every
+            // other clip stands the sprite level again when it starts.
+            PlayAnim("dash");
+            if (Mathf.Abs(_dashDir.X) > 0.01f) Sprite.FlipH = _dashDir.X < 0f;   // it faces where it flies
+            float lean = Mathf.Atan2(_dashDir.Y, Mathf.Abs(_dashDir.X));
+            Sprite.Rotation = Sprite.FlipH ? -lean : lean;
+            return;
+        }
+        if (AnimRunning("poop")) return;
+        PlayAnim(IsAggro ? "aggro" : "fly");
+    }
 }

@@ -1,20 +1,23 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Foes/PoopProjectile.cs" id="1"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Seagull/poop_placeholder.svg" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Seagull/poop_fall_still.png" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/Foes/PoopSplat.tscn" id="3"]
 
-[sub_resource type="CircleShape2D" id="1"]
-radius = 16.0
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 16
 
 [node name="Poop" type="Area2D"]
 collision_layer = 16
 collision_mask = 13
 script = ExtResource("1")
+SplatScene = ExtResource("3")
 metadata/pixels_per_meter = 64
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("1")
+shape = SubResource("shape")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.1778, 0.1778)
 texture = ExtResource("2")
-scale = Vector2(2, 2)
+offset = Vector2(0.3813, -69.4945)

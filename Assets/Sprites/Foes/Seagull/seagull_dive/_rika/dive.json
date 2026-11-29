@@ -1,0 +1,70 @@
+{
+  "character": "seagull",
+  "job": "dive",
+  "take": null,
+  "endpoint": "generate-v2",
+  "request": {
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": false,
+      "seed": 6102,
+      "prompt": "Fixed 2D side view. A chibi scruffy bully seagull flies in mid-air facing right: ruffled white head feathers, half-closed mean eyes, a thick yellow beak, a red bandana knotted round its neck, grey wings with dark tips, orange feet. It rears back in the air with its wings raised high and its chest puffed out, glaring, then folds its wings back tight along its body and dives forward beak-first like an arrow, staying in the middle of the picture. Flat solid blue background, no effects, no speed lines, no particles, no shadow."
+    },
+    "references": [
+      "dive_start.png"
+    ],
+    "reference_spec": {
+      "source": "Assets/Sprites/Foes/Seagull/seagull_still.png",
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 140,
+      "anchor": [
+        0.5211,
+        0.476
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128
+    }
+  },
+  "result": {
+    "gen_id": "fab8cc79-2945-41c5-9a5f-ce9014a2b454",
+    "job_type": "animation",
+    "status": "succeeded",
+    "animation_version": 2,
+    "processing_stage": "generating",
+    "input_params": {
+      "seed": 6102,
+      "prompt": "Fixed 2D side view. A chibi scruffy bully seagull flies in mid-air facing right: ruffled white head feathers, half-closed mean eyes, a thick yellow beak, a red bandana knotted round its neck, grey wings with dark tips, orange feet. It rears back in the air with its wings raised high and its chest puffed out, glaring, then folds its wings back tight along its body and dives forward beak-first like an arrow, staying in the middle of the picture. Flat solid blue background, no effects, no speed lines, no particles, no shadow.",
+      "ai_expand": true,
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "output_frames": 16,
+      "color_count": 128,
+      "use_mid_image": false,
+      "use_end_image": false
+    },
+    "output_params": null,
+    "created_at": "2026-11-29T13:15:56.839347+00:00",
+    "updated_at": null,
+    "error": null,
+    "outputs": 1
+  },
+  "seconds": 177.2,
+  "credits": {
+    "before": 94,
+    "after": 78,
+    "spent": 8
+  }
+}

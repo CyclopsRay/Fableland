@@ -1,24 +1,327 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=55 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Foes/SeagullFoe.cs" id="1"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Seagull/seagull_placeholder.svg" id="2"]
-[ext_resource type="PackedScene" path="res://Scenes/Foes/Poop.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Seagull/seagull_fly/seagull_fly.png" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Seagull/seagull_dive/seagull_dive.png" id="3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Seagull/seagull_death/seagull_death.png" id="4"]
+[ext_resource type="PackedScene" path="res://Scenes/Foes/Poop.tscn" id="5"]
 
-[sub_resource type="RectangleShape2D" id="1"]
+[sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(80, 56)
+
+[sub_resource type="AtlasTexture" id="pose_fly_00"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_01"]
+atlas = ExtResource("2")
+region = Rect2(256, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_02"]
+atlas = ExtResource("2")
+region = Rect2(512, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_03"]
+atlas = ExtResource("2")
+region = Rect2(768, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_04"]
+atlas = ExtResource("2")
+region = Rect2(0, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_05"]
+atlas = ExtResource("2")
+region = Rect2(256, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_06"]
+atlas = ExtResource("2")
+region = Rect2(512, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_07"]
+atlas = ExtResource("2")
+region = Rect2(768, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_08"]
+atlas = ExtResource("2")
+region = Rect2(0, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_09"]
+atlas = ExtResource("2")
+region = Rect2(256, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_10"]
+atlas = ExtResource("2")
+region = Rect2(512, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_11"]
+atlas = ExtResource("2")
+region = Rect2(768, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_12"]
+atlas = ExtResource("2")
+region = Rect2(0, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_13"]
+atlas = ExtResource("2")
+region = Rect2(256, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_fly_14"]
+atlas = ExtResource("2")
+region = Rect2(512, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_00"]
+atlas = ExtResource("3")
+region = Rect2(0, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_01"]
+atlas = ExtResource("3")
+region = Rect2(256, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_02"]
+atlas = ExtResource("3")
+region = Rect2(512, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_03"]
+atlas = ExtResource("3")
+region = Rect2(768, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_04"]
+atlas = ExtResource("3")
+region = Rect2(0, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_05"]
+atlas = ExtResource("3")
+region = Rect2(256, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_06"]
+atlas = ExtResource("3")
+region = Rect2(512, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_07"]
+atlas = ExtResource("3")
+region = Rect2(768, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_08"]
+atlas = ExtResource("3")
+region = Rect2(0, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_09"]
+atlas = ExtResource("3")
+region = Rect2(256, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_10"]
+atlas = ExtResource("3")
+region = Rect2(512, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_11"]
+atlas = ExtResource("3")
+region = Rect2(768, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_12"]
+atlas = ExtResource("3")
+region = Rect2(0, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_13"]
+atlas = ExtResource("3")
+region = Rect2(256, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_14"]
+atlas = ExtResource("3")
+region = Rect2(512, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_dive_15"]
+atlas = ExtResource("3")
+region = Rect2(768, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_death_00"]
+atlas = ExtResource("4")
+region = Rect2(0, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_death_01"]
+atlas = ExtResource("4")
+region = Rect2(256, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_death_02"]
+atlas = ExtResource("4")
+region = Rect2(512, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_death_03"]
+atlas = ExtResource("4")
+region = Rect2(768, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_death_04"]
+atlas = ExtResource("4")
+region = Rect2(0, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_death_05"]
+atlas = ExtResource("4")
+region = Rect2(256, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_death_06"]
+atlas = ExtResource("4")
+region = Rect2(512, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_death_07"]
+atlas = ExtResource("4")
+region = Rect2(768, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_death_08"]
+atlas = ExtResource("4")
+region = Rect2(0, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="pose_death_09"]
+atlas = ExtResource("4")
+region = Rect2(256, 512, 256, 256)
+
+[sub_resource type="Animation" id="clip_RESET"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("pose_fly_00")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="clip_fly"]
+resource_name = "fly"
+length = 1.0714
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0, 0.0714, 0.1429, 0.2143, 0.2857, 0.3571, 0.4286, 0.5, 0.5714, 0.6429, 0.7143, 0.7857, 0.8571, 0.9286, 1.0),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("pose_fly_00"), SubResource("pose_fly_01"), SubResource("pose_fly_02"), SubResource("pose_fly_03"), SubResource("pose_fly_04"), SubResource("pose_fly_05"), SubResource("pose_fly_06"), SubResource("pose_fly_07"), SubResource("pose_fly_08"), SubResource("pose_fly_09"), SubResource("pose_fly_10"), SubResource("pose_fly_11"), SubResource("pose_fly_12"), SubResource("pose_fly_13"), SubResource("pose_fly_14")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="clip_aggro"]
+resource_name = "aggro"
+length = 0.75
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("pose_fly_00"), SubResource("pose_fly_01"), SubResource("pose_fly_02"), SubResource("pose_fly_03"), SubResource("pose_fly_04"), SubResource("pose_fly_05"), SubResource("pose_fly_06"), SubResource("pose_fly_07"), SubResource("pose_fly_08"), SubResource("pose_fly_09"), SubResource("pose_fly_10"), SubResource("pose_fly_11"), SubResource("pose_fly_12"), SubResource("pose_fly_13"), SubResource("pose_fly_14")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="clip_telegraph"]
+resource_name = "telegraph"
+length = 0.6667
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("pose_dive_00"), SubResource("pose_dive_01"), SubResource("pose_dive_02"), SubResource("pose_dive_03"), SubResource("pose_dive_04"), SubResource("pose_dive_05"), SubResource("pose_dive_06"), SubResource("pose_dive_07")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="clip_dash"]
+resource_name = "dash"
+length = 0.6667
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("pose_dive_08"), SubResource("pose_dive_09"), SubResource("pose_dive_10"), SubResource("pose_dive_11"), SubResource("pose_dive_12"), SubResource("pose_dive_13"), SubResource("pose_dive_14"), SubResource("pose_dive_15")]
+}
+
+[sub_resource type="Animation" id="clip_death"]
+resource_name = "death"
+length = 1.1333
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("pose_death_00"), SubResource("pose_death_01"), SubResource("pose_death_02"), SubResource("pose_death_03"), SubResource("pose_death_04"), SubResource("pose_death_05"), SubResource("pose_death_06"), SubResource("pose_death_07"), SubResource("pose_death_08"), SubResource("pose_death_09")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="clips"]
+_data = {
+"RESET": SubResource("clip_RESET"),
+"fly": SubResource("clip_fly"),
+"aggro": SubResource("clip_aggro"),
+"telegraph": SubResource("clip_telegraph"),
+"dash": SubResource("clip_dash"),
+"death": SubResource("clip_death")
+}
 
 [node name="SeagullFoe" type="CharacterBody2D"]
 collision_layer = 2
 collision_mask = 4
 script = ExtResource("1")
-PoopScene = ExtResource("3")
+PoopScene = ExtResource("5")
 metadata/pixels_per_meter = 64
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("1")
+shape = SubResource("shape")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("2")
-scale = Vector2(2, 2)
+scale = Vector2(0.7711, 0.7711)
+texture = SubResource("pose_fly_00")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("clips")
+}

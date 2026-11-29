@@ -1,0 +1,70 @@
+{
+  "character": "seagull",
+  "job": "death",
+  "take": null,
+  "endpoint": "generate-v2",
+  "request": {
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": false,
+      "seed": 6103,
+      "prompt": "Fixed 2D side view. A chibi scruffy bully seagull flies in mid-air facing right: ruffled white head feathers, half-closed mean eyes, a thick yellow beak, a red bandana knotted round its neck, grey wings with dark tips, orange feet. It is knocked out in mid-air: it tumbles over once with its wings flopping, its eyes turn into little crosses, a few white feathers come loose, and it hangs limp. Its whole body stays in the middle of the picture at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "references": [
+      "death_start.png"
+    ],
+    "reference_spec": {
+      "source": "Assets/Sprites/Foes/Seagull/seagull_still.png",
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 140,
+      "anchor": [
+        0.5211,
+        0.476
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128
+    }
+  },
+  "result": {
+    "gen_id": "a15e1c94-eea3-41cd-a061-969f680e2cff",
+    "job_type": "animation",
+    "status": "succeeded",
+    "animation_version": 2,
+    "processing_stage": "generating",
+    "input_params": {
+      "seed": 6103,
+      "prompt": "Fixed 2D side view. A chibi scruffy bully seagull flies in mid-air facing right: ruffled white head feathers, half-closed mean eyes, a thick yellow beak, a red bandana knotted round its neck, grey wings with dark tips, orange feet. It is knocked out in mid-air: it tumbles over once with its wings flopping, its eyes turn into little crosses, a few white feathers come loose, and it hangs limp. Its whole body stays in the middle of the picture at the same size. Flat solid blue background, no effects, no particles, no shadow.",
+      "ai_expand": true,
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "output_frames": 16,
+      "color_count": 128,
+      "use_mid_image": false,
+      "use_end_image": false
+    },
+    "output_params": null,
+    "created_at": "2026-11-29T13:18:25.302235+00:00",
+    "updated_at": null,
+    "error": null,
+    "outputs": 1
+  },
+  "seconds": 169.7,
+  "credits": {
+    "before": 86,
+    "after": 78,
+    "spent": 8
+  }
+}

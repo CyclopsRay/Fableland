@@ -9,6 +9,46 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.13.0** — **Foes, engine side of the Vanilla Kingdom redesign.** `Tools/foe_art/build_foes.py` now keeps
+  every size in metres (`body_m`, `foot_m`, optional `width_m`) and reads `Units.PixelsPerMeter` out
+  of `Units.cs`, so a change of the game's scale is `build_foes.py --scenes` and nothing else. A
+  clip can rock the sprite (`rock=[(time, degrees)…]`, `smooth`): the tool writes a second track,
+  `Sprite2D:rotation`, and stands the sprite's node on the ground line with the picture offset back
+  up, so the foe turns about its own feet; every clip of a foe that rocks keys the turn, so a still
+  clip (and the husk's `death`) stands it upright again. The crab's `patrol` rocks 7° and its
+  `aggro` 9° to each side, once per pass of the walk — the owner's "when it walks it tilts left and
+  right". One foe entry may write several scenes: **`BossCrab.tscn` is now written from the crab's
+  entry** — the same sheet, clips and body — and `BossCrab.cs` scales the whole node by `SizeScale`
+  (2) and its `ContactRange` and `HitRadius` by the same factor (the reach of its bite went 80 → 88
+  px, the circle a blow must touch stays 52 px); the placeholder SVG and its red tint are gone from
+  the boss. `SeagullFoe` chooses among `fly`, `aggro`, `telegraph`, `dash` (turned down the line it
+  dives, in code) and `poop`; `PoopProjectile` hands a `SplatScene` to the `PoopHazard` it leaves,
+  which lays that picture on the surface under its box and fades it out (`Hazard.HasOwnArt` keeps
+  the tinted box from painting over it). None of the seagull or poop code shows anything until their
+  scenes hold clips and art: with none, every call is a no-op and the placeholders look as before.
+  `Docs/Art/StyleExploration/vkfoes/stage_foes.gd` stages the foes in the real Arena for captures
+  (clip strips, states, the boss beside the crab, live, and a film mode for Godot's movie writer).
+  **The Vanilla Kingdom's foes, redrawn and animated (2026-11-29).** The owner picked crab A1
+  (facing right, turned, the near claw giant), seagull S2 (the bandana bully) and the white poop
+  from two GPT Image 2.5 concept sheets, and moved animation to Rika. The crab's seven clips come
+  from five Rika takes (`walk`, `aggro`, `jump` cut into jump/fall/land, `death`, `curl` played
+  backwards as `spawn_burst`), the seagull's five from three (`fly`, also its `aggro`; `dive`, cut
+  into telegraph and dash; `death`); the poop's falling drop and puddle are the concept sheet's own
+  drawings. `build_foes.py` writes `CrabFoe.tscn`, `BossCrab.tscn` (the crab at twice the size),
+  `SeagullFoe.tscn`, `Poop.tscn` and the new `PoopSplat.tscn` straight from the Rika clip sheets: a
+  clip's keys name a Rika sheet and span (`rika:jump:0-6`), a jump's frames are re-seated on the
+  body with an atlas margin (`align="core"`), and the crab's picture sits 0.15 m into the sand
+  (`sink_m`; the owner saw it float). Sizes: crab 1.9 m wide, seagull 2.0 m; bodies and every rule
+  unchanged. The pilot's crab sheet and the three placeholder SVGs are gone. `FOES.gdd` §3 and §4
+  have the look and the clip table. Hand-off, with what is left: `Docs/_handoff/vk-foes.md`.
+  **v0.13.0 is the milestone the owner asked for**
+  ("Most sessions already completed their work. Now let's merge and push the version to 0.13"):
+  with v0.12.29 (the mugshot sets) and v0.12.30 (the stun clip) it lands every finished session
+  of the art line; only `vk-kit` (concepts into in-game pieces) is still out.
+  `Tools/rika/ledger.jsonl` was the one conflict (two sessions had each added lines): both sides
+  kept, in order of time. The merged tree: import and build clean; fighters' animators 240,
+  content 1173 (199 tile kinds), boss 298, run 2039, realm 36, flow 100, recruit-and-shelter 418,
+  feedback 251, VFX 1301, zone 6 115, audio 1108.
 - **0.12.30** — **A stunned fighter plays its stun clip.** This was the owner's pick on 2026-11-29. Until now
   every stun froze a fighter's animation on the frame it showed, for up to a second. Now a fighter
   with a `stun` clip plays it from the end of the hit-stop to the end of the stun, if 0.3 s or more
@@ -31,7 +71,7 @@
   at another body size, moved from Pixolotl to the base class. `PixolotlAnimCheck` reads all three
   (146 → 240 checks). Cleopastar, who has no AnimationPlayer, and the foes still hold their frame.
   Hand-off, with what is left: `Docs/_handoff/stun-clip.md`, `Docs/_handoff/stun-loops.md`.
-  @@TAIL-0.12.30@@
+  (Landed on the owner's "let's merge and push the version to 0.13"; build clean at this commit, every suite run on the tree of v0.13.0.)
 - **0.12.29** — **Mugshot sets — a fighter's face follows its HP.** The HUD portrait shows the fighter's own face
   for the band its HP is in: six files per fighter,
   `Assets/Sprites/Protagonists/<Id>/UI/Mugshot_<band>.png` (`full`, `high`, `mid`, `low`,
@@ -46,7 +86,7 @@
   six faces of one square size or none; the fallbacks).
   `Docs/Art/StyleExploration/mugshots/stage_bands.gd` captures a fighter's portrait at every band in
   the real arena. Where the sets live: `Docs/Instructions/50-ART-AUDIO.md` §4. Hand-off, with what
-  is left: `Docs/_handoff/mugshots.md`. @@TAIL-0.12.29@@
+  is left: `Docs/_handoff/mugshots.md`. (Landed on the owner's "let's merge and push the version to 0.13"; build clean at this commit, every suite run on the tree of v0.13.0.)
 - **0.12.28** — **The owner's three yeses, and the line pushed** (docs only). `vk-foes` and
   `mugshots` moved to Opus; the stun change started in its own session (`stun-clip`); `main` and
   `LocalTimeScale` fast-forwarded from v0.12.21 and pushed. House rule 3 answered: a standable

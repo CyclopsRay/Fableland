@@ -1,0 +1,68 @@
+{
+  "foe": "crab",
+  "frame": [
+    256,
+    224
+  ],
+  "baseline": 190,
+  "restWidthPx": 186,
+  "widthM": 1.9,
+  "builtAtPixelsPerMetre": 64.0,
+  "spriteScale": 0.6538,
+  "sinkM": 0.15,
+  "bodyM": [
+    1.375,
+    1.375
+  ],
+  "footM": 0.6875,
+  "clips": {
+    "patrol": {
+      "loop": true,
+      "length": 1.5333,
+      "from": "rika:walk",
+      "frames": 23
+    },
+    "aggro": {
+      "loop": true,
+      "length": 0.9375,
+      "from": "rika:aggro",
+      "frames": 15
+    },
+    "jump": {
+      "loop": false,
+      "length": 0.5833,
+      "from": "rika:jump:0-6",
+      "frames": 7
+    },
+    "fall": {
+      "loop": false,
+      "length": 0.3333,
+      "from": "rika:jump:7-10",
+      "frames": 4
+    },
+    "land": {
+      "loop": false,
+      "length": 0.25,
+      "from": "rika:jump:11-15",
+      "frames": 5
+    },
+    "death": {
+      "loop": false,
+      "length": 1.0,
+      "from": "rika:death",
+      "frames": 5
+    },
+    "spawn_burst": {
+      "loop": false,
+      "length": 0.625,
+      "from": "rika:curl:0-9",
+      "frames": 10
+    }
+  },
+  "scenes": [
+    "Scenes/Foes/CrabFoe.tscn",
+    "Scenes/Missions/BossCrab.tscn"
+  ],
+  "style": "house (the fighters' chibi pixel art) — drawn by GPT Image 2.5, animated by Rika",
+  "pipeline": "Tools/rika (rika.py run, sheet.py build) -> Tools/foe_art/build_foes.py"
+}

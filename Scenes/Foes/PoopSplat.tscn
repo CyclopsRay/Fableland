@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Foes/Seagull/poop_puddle_still.png" id="1"]
+
+[node name="PoopSplat" type="Node2D"]
+metadata/pixels_per_meter = 64
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.2167, 0.2167)
+texture = ExtResource("1")
+offset = Vector2(0, -125.5)
