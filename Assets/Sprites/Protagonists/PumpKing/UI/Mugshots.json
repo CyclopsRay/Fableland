@@ -1,0 +1,97 @@
+{
+  "fighter": "PumpKing",
+  "bands": {
+    "full": "Mugshot_full.png",
+    "high": "Mugshot_high.png",
+    "mid": "Mugshot_mid.png",
+    "low": "Mugshot_low.png",
+    "critical": "Mugshot_critical.png",
+    "dead": "Mugshot_dead.png"
+  },
+  "size": 256,
+  "identity": "high",
+  "source": "MUG-PUMP-B",
+  "layout": [
+    [
+      "full",
+      "high",
+      "mid"
+    ],
+    [
+      "low",
+      "critical",
+      "dead"
+    ]
+  ],
+  "model": "GPT Image 2.5, in Tripo Studio (web), one 16:9 image per prompt, with one input image",
+  "prompt": "Expression sheet for a video game's health portrait: the head of the character in the reference image, drawn six times as six separate die-cut stickers in a clean 3 by 2 grid — three in the top row, three in the bottom row — each centred in its own space with wide empty margins, nothing touching or overlapping. It is the same head every time: the same size, the same three-quarter angle facing slightly to the right, the same outline, the same hat or headgear in the same place. Only the face changes. The six stickers go from full health to defeated, and every face shows this character's own personality. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. The character: PumpKing, a jack-o'-lantern king. His head is a round orange pumpkin with dark cracks down its left side and a crown of dry olive-brown leaves on top; below it shows the collar of his black tailcoat. His face is carved into the pumpkin: two eye holes and a jagged mouth hole, glowing from the candle inside; his moods show in the shape of those carved holes and in the colour of the glow. He is evil, vain and proud: while he is well he looks down on everyone, and when he is hurt he rages. He never cries. Each sticker shows the head and the very top of the shoulders only — no arms, no hands, no weapon, no body. Around each whole sticker runs one even, thick white border, like a die-cut sticker. Tears, sweat drops and sparkles stay small and close against the head, touching or overlapping it, never floating far away. Top row, left to right: (1) full health — supremely smug: his face tilted up, looking down his nose at the viewer, the eye holes narrowed into haughty half-moons, a wide, sly, superior grin, the glow a bright gold; (2) high health — condescending: one eye hole arched high in disdain, the other narrowed, a lopsided sneering smirk, a steady warm glow; (3) middle health — irritated: both eye holes lowered into a scowl, the mouth a tight jagged frown, the glow deepening to orange. Bottom row, left to right: (4) low health — angry: the eye holes slanted sharply down in rage, the mouth bared in a jagged snarl, the glow hot orange-red, a fresh crack in the rind, a small puff of steam; (5) nearly beaten — furious: roaring with rage, the mouth wide open in a jagged howl, small flames licking out of the eye holes and the mouth, the glow red-hot, cracks spreading across the rind; (6) defeated — knocked out: the candle inside snuffed out, the carved eye holes dark and empty and shaped as dizzy spirals, the mouth slack and dark with a thin curl of grey smoke rising from it, three small stars circling low around the leaves, overlapping them. Art style: exactly the style of the reference image — a cute chibi game character with a very large head, a bold dark outline around every shape, soft cel shading with gentle painted texture, saturated colours, crisp white highlights, big expressive eyes, lit from the upper left. Palette: pumpkin orange with burnt-orange ribs and dark brown cracks, glowing amber and yellow light in the carved holes, dry olive-brown leaves, a black collar; black outlines; white sticker borders. No text, no lettering, no numbers, no labels, no watermark, no border around the image.",
+  "pipeline": "Tools/protagonist_art/build_mugshots.py (key, pieces, align on the reference head, one frame)",
+  "measured": {
+    "full": {
+      "scale": 1.0,
+      "overlap": 0.987,
+      "sheet_px_per_px": 1.984,
+      "paint": [
+        24,
+        8,
+        242,
+        250
+      ]
+    },
+    "high": {
+      "scale": 1.0,
+      "overlap": 1.0,
+      "sheet_px_per_px": 1.984,
+      "paint": [
+        26,
+        8,
+        242,
+        250
+      ]
+    },
+    "mid": {
+      "scale": 1.0,
+      "overlap": 0.989,
+      "sheet_px_per_px": 1.984,
+      "paint": [
+        26,
+        8,
+        242,
+        250
+      ]
+    },
+    "low": {
+      "scale": 1.0,
+      "overlap": 0.937,
+      "sheet_px_per_px": 1.984,
+      "paint": [
+        14,
+        7,
+        240,
+        252
+      ]
+    },
+    "critical": {
+      "scale": 1.0,
+      "overlap": 0.976,
+      "sheet_px_per_px": 1.984,
+      "paint": [
+        26,
+        7,
+        241,
+        251
+      ]
+    },
+    "dead": {
+      "scale": 1.0,
+      "overlap": 0.925,
+      "sheet_px_per_px": 1.984,
+      "paint": [
+        26,
+        5,
+        242,
+        251
+      ]
+    }
+  }
+}

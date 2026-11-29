@@ -91,9 +91,48 @@ The contract, already in place for Pomegraknight:
   `Tools/overworld_art/build_kits.py`); the desk, waves, compass, pins, torn edges and the
   burnt VOID are code and never per-world. Kit spec, generation recipe and placement rules:
   **`Docs/Art/OverworldStyle.md`**. Its pins keep the node kinds' shapes as stickers.
-- UI assets live in `Assets/Sprites/UI/` (mugshots by HP band, cooldown rings, ult fill).
-  New HUD elements follow the same set-of-SVG-states pattern. Reserved future HUD:
+- UI assets live in `Assets/Sprites/UI/` (the generic mood faces by HP band, cooldown rings,
+  ult fill). New HUD elements follow the same set-of-SVG-states pattern. Reserved future HUD:
   boss HP bar (FOES §8), day/stamina during Adventure, item slots + CD pips.
+- **A fighter's mugshot set is six faces, one per HP band, in its own folder:**
+  `Assets/Sprites/Protagonists/<Id>/UI/Mugshot_<band>.png`, band being `full` (100 %),
+  `high` (above 70 %), `mid` (above 50 %), `low` (above 20 %), `critical` (above 0) and
+  `dead` — the bands and the file names are `Scripts/Data/MugshotTable.cs`, nowhere else.
+  - **One head, one frame.** The six are 256 × 256, transparent, the same head at the same
+    size in the same place, so the HUD can swap them without a jump. They are drawn together
+    on one sheet and cut by `Tools/protagonist_art/build_mugshots.py`, which lays every head
+    over the first and writes the files and a sidecar (`UI/Mugshots.json`: the sheet, the
+    prompt, what was measured). Never crop or nudge one face by hand: change the sheet or the
+    recipe (`Tools/protagonist_art/mugshot_prompts.json`) and run the tool.
+  - **What each face is (the owner, 2026-11-29).** Every set faces right, and every face is
+    the fighter's own character, not a generic mood. The `critical` face is the fighter at
+    the end of its strength (Pomegraknight bawls, PumpKing rages); the `dead` face is
+    knocked out (spiral or snuffed-out eyes, stars circling). A wide-eyed panic face is not
+    used. Per fighter:
+    - **PumpKing** is evil and proud: smug and condescending while healthy, irritated, then
+      angry, then furious; he never cries. At 0 HP his candle is snuffed out.
+    - **Sifu Pangda** is firm and persevering, never cheerful, always cautious and a little
+      worried; when hurt he grits his teeth and endures.
+    - **Pixolotl** has no eyelids: her gills carry her mood (raised and fanned when well,
+      flat, then drooping and wilted when hurt). Her eyes and mouth change only in a simple
+      cartoon way (>w<). Her faces are aligned on their gold trim, not their outline
+      (`"anchor": "gold"`), so the face holds still while the gills move.
+    - **Cleopastar: TODO.** Her art is to be reworked; her set stays as it is until then.
+      Redraw it from the new art, in her character (`Docs/Cleopastar.gdd`: condescending,
+      unbothered, never overreacts).
+  - **Who shows what.** The HUD portrait shows the face of the band the fighter's normal HP
+    is in (shield and temporary HP do not count). Places with no HP to read — the Switch
+    slot, the shelter's team board, the recruitment grid — show the `high` face
+    (`MugshotTable.Identity`). Everything asks `Fableland.UI.Mugshots`; nothing builds a
+    mugshot path itself.
+  - **A set is whole or absent.** A fighter without one still works: a single face
+    (`UI/Mugshot.png`), if it has one, is shown and tinted as HP falls, and a fighter with no
+    art at all gets the generic mood faces (`Assets/Sprites/UI/mugshot_<band>.svg`, kept for
+    that). Every current fighter has a set, so no `UI/Mugshot.png` is left. `FlowCheck` holds
+    all of this.
+  - **To look at a set in the game:** `Docs/Art/StyleExploration/mugshots/stage_bands.gd`
+    plays the real arena, takes the fighter down band by band and saves a frame at each;
+    `hud_strip.py` beside it lays the six portraits side by side.
 - **Interactive Controls keep `mouse_filter = STOP`; decorative ones get IGNORE** —
   a decorative full-rect Control silently eats world clicks (caveat v0.2.4).
 

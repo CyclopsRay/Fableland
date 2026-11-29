@@ -201,25 +201,91 @@ public partial class FlowCheck : Node
     }
 
     /// <summary>The HUD shows each fighter's own face, in the portrait and in the Switch slot —
-    /// Cleopastar's slot used to vanish whenever she was next (#6).</summary>
+    /// Cleopastar's slot used to vanish whenever she was next (#6) — and the portrait's face
+    /// follows the fighter's HP through the six bands (<see cref="MugshotTable"/>): its own face
+    /// for the band when it has a set, its one old face tinted when it has not, a generic mood
+    /// face when it has no art at all.</summary>
     private async Task CheckHudFaces()
     {
+        (float Hp, HpBand Band)[] edges =
+        {
+            (100f, HpBand.Full), (99.9f, HpBand.High), (70.1f, HpBand.High), (70f, HpBand.Mid), (50.1f, HpBand.Mid),
+            (50f, HpBand.Low), (20.1f, HpBand.Low), (20f, HpBand.Critical), (0.1f, HpBand.Critical), (0f, HpBand.Dead), (-5f, HpBand.Dead),
+        };
+        foreach ((float hp, HpBand band) in edges)
+            Expect(MugshotTable.BandOf(hp, 100f) == band, $"hud: {hp} of 100 HP must be the {MugshotTable.Name(band)} band, not {MugshotTable.Name(MugshotTable.BandOf(hp, 100f))}");
+        Expect(MugshotTable.BandOf(10f, 0f) == HpBand.Dead, "hud: a fighter with no maximum HP is down, not dividing by zero");
+
         var hud = ResourceLoader.Load<PackedScene>("res://Scenes/Hud.tscn").Instantiate<global::Hud>();
         AddChild(hud);
         await Ticks(1);
-        var missing = new List<string>();
+        float[] hpInBand = { 100f, 85f, 60f, 35f, 10f, 0f };
+        var wrong = new List<string>();
+        int sets = 0;
         foreach ((string id, string _) in Debug.ProtagonistRoster.Entries)
         {
+            int own = 0;
+            foreach (HpBand band in MugshotTable.Bands)
+                if (UI.Mugshots.FacePath(id, band) != null) own++;
+            bool set = UI.Mugshots.HasSet(id);
+            if (set) sets++;
+            if (own != 0 && own != MugshotTable.Bands.Length) wrong.Add($"{id} (a set is six faces or none; it has {own})");
+
             hud.SetNextProtagonist(id);
+            string identity = UI.Mugshots.IdentityPath(id);
+            if (identity == null || !hud.SwitchSlotShown || hud.SwitchFacePath != identity || UI.Mugshots.Load(identity) == null)
+                wrong.Add($"{id} (the Switch slot)");
+
             hud.SetPortrait(id);
-            hud.SetHp(50f, 100f);
-            string path = $"res://Assets/Sprites/Protagonists/{id}/UI/Mugshot.png";
-            if (!hud.SwitchSlotShown || hud.SwitchFace?.ResourcePath != path || hud.PortraitFace?.ResourcePath != path) missing.Add(id);
+            var seen = new HashSet<string>();
+            Vector2 size = Vector2.Zero;
+            for (int i = 0; i < MugshotTable.Bands.Length; i++)
+            {
+                HpBand band = MugshotTable.Bands[i];
+                hud.SetHp(hpInBand[i], 100f);
+                string want = set ? MugshotTable.FacePath(id, band) : UI.Mugshots.SingleFacePath(id);
+                Texture2D face = UI.Mugshots.Load(hud.PortraitPath);
+                if (want == null || hud.PortraitBand != band || hud.PortraitPath != want || face == null)
+                {
+                    wrong.Add($"{id} ({MugshotTable.Name(band)}: shows {hud.PortraitPath ?? "nothing"})");
+                    continue;
+                }
+                seen.Add(hud.PortraitPath);
+                bool tinted = hud.PortraitTint != Colors.White;
+                if (set && tinted) wrong.Add($"{id} ({MugshotTable.Name(band)}: a face of a set is never tinted)");
+                if (!set && tinted != (band >= HpBand.Low)) wrong.Add($"{id} ({MugshotTable.Name(band)}: a single face is tinted from the low band down)");
+                if (!set) continue;
+                // one frame for all six, or the swap jumps
+                Vector2 s = face.GetSize();
+                if (i == 0) size = s;
+                if (s != size || !Mathf.IsEqualApprox(s.X, s.Y)) wrong.Add($"{id} ({MugshotTable.Name(band)}: {s.X}x{s.Y}, the set's faces must be one square size)");
+            }
+            if (set && seen.Count != MugshotTable.Bands.Length) wrong.Add($"{id} (six bands must be six faces, not {seen.Count})");
         }
-        Expect(missing.Count == 0, $"hud: every fighter's own face must show in the portrait and the Switch slot — not for {string.Join(", ", missing)} (#6)");
+
+        // a shield is not health: the face stays where the HP is
+        string first = Debug.ProtagonistRoster.Entries[0].Id;
+        hud.SetPortrait(first);
+        hud.SetHp(10f, 100f, 500f, 500f);
+        if (hud.PortraitBand != HpBand.Critical) wrong.Add($"{first} (a shield over 10 % HP must leave the critical face)");
+
+        // a fighter with no art: the generic mood faces, and no Switch slot
+        hud.SetPortrait("Nobody");
+        hud.SetNextProtagonist("Nobody");
+        if (hud.SwitchSlotShown || hud.SwitchFacePath != null) wrong.Add("a fighter with no face (the Switch slot must hide)");
+        for (int i = 0; i < MugshotTable.Bands.Length; i++)
+        {
+            HpBand band = MugshotTable.Bands[i];
+            hud.SetHp(hpInBand[i], 100f);
+            string generic = MugshotTable.GenericPath(band);
+            if (hud.PortraitPath != generic || UI.Mugshots.Load(generic) == null || hud.PortraitTint != Colors.White)
+                wrong.Add($"a fighter with no face ({MugshotTable.Name(band)}: shows {hud.PortraitPath ?? "nothing"})");
+        }
+
+        Expect(wrong.Count == 0, $"hud: every fighter's own face must show in the portrait, for each HP band, and in the Switch slot — not for {string.Join("; ", wrong)} (#6)");
         hud.QueueFree();
         await Ticks(1);
-        GD.Print($"  flow     hud            all {Debug.ProtagonistRoster.Entries.Length} fighters show their own face in the portrait and the Switch slot");
+        GD.Print($"  flow     hud            all {Debug.ProtagonistRoster.Entries.Length} fighters show their own face in the portrait and the Switch slot; {sets} have a face for each of the six HP bands");
     }
 
     // ---------------------------------------------------------------- #18 events

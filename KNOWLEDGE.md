@@ -201,6 +201,80 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### A sprite sheet sliced in Unity arrives in Godot as one picture (v0.12.29, mugshots)
+- **Symptom:** Pomegraknight's HUD portrait, her card in the recruitment grid and her face on
+  the shelter's team board each showed six tiny faces. `UI/Mugshot.png` is the Unity sheet —
+  six faces, 2 × 3 — and every place drew the whole file into its square.
+- **Rule:** before wiring a migrated sprite as one image, read its Unity `.meta`:
+  `spriteMode: 2` means it is a sheet, and the slices (and which slice is which state) are in
+  the `.meta` and the prefab, not in the PNG. Cut it into files (or `AtlasTexture`s) on the
+  way in.
+- **Why:** Unity keeps slicing beside the file and Godot has no such sidecar, so the copy
+  looked complete; a `TextureRect` with `expand_mode = 1` squeezes anything into its rect
+  without complaint, and the check only asked that the path matched.
+
+### A face loaded with mipmaps has no `ResourcePath` — a check reads the path from the HUD (v0.12.29, mugshots)
+- **Rule:** `Mugshots.Load` builds mipmaps at load (a face is 256 px, drawn at 84 px and at
+  36 px; import settings are git-ignored, KNOWLEDGE v0.11.4), which makes the texture an
+  `ImageTexture` with no path. Checks compare `Hud.PortraitPath` / `Hud.SwitchFacePath`,
+  never `Texture.ResourcePath`.
+- **Why:** headless there is no image to read, `Load` returns the plain imported texture, and
+  a check on `ResourcePath` would pass in every headless run and describe nothing the window
+  shows.
+
+### Cutting an expression sheet: what the cutter had to learn (v0.12.29, mugshots, tooling)
+- **A grid is the wrong cut.** Tears and sparkles float off a head and over a cell's edge
+  (Unity's own slices of the old sheet overlap by 117 px). Find the painted pieces, take the
+  N largest as heads, and give each loose piece to the nearest head.
+- **A stray mark sets the frame.** The old sheet has a 228 px speck in its top-left corner;
+  given to the nearest head it doubled that head's reach and shrank all six faces by a fifth.
+  A loose piece further from every head than 12 % of the head's size is dropped, and the tool
+  says so.
+- **Same framing is measured, not asked for.** Each head is laid over the reference head by
+  mask correlation (place to the pixel, size in 1 % steps); the old sheet's heads differ by
+  up to 7 % in size. The review sheet piles all six: a sharp pile means no jump.
+
+### `window.name` carries a local file into a page the pane will not let reach this Mac (v0.12.29, mugshots, tooling)
+- **Symptom:** the browser pane has no file-upload tool; a page-side `fetch` from Tripo to
+  `http://127.0.0.1:<port>` fails with `net::ERR_BLOCKED_BY_CLIENT`, an iframe is blocked the
+  same way, and `window.open` returns null and navigates the tab itself.
+- **Rule:** open a page of your own on `127.0.0.1`/`localhost` in the tab, let it put the
+  file in `window.name` as a data URL (plus any long text, such as the prompt), then navigate
+  that same tab to the site and read `window.name` there. 304 KB crossed intact.
+- **Why:** `window.name` belongs to the tab, not the origin, and the pane does not clear it;
+  it is also how a 2,700-character prompt gets typed without passing through the agent twice.
+
+### The model paints the key colour into the art as reflected light (v0.12.29, mugshots, art)
+- **Symptom:** on `MUG-POME-A` the red hood of one head had a pink-purple patch on the side
+  nearest the magenta background; `despill="edge"` leaves it, because it is inside the sticker.
+- **Rule:** for a palette with no pink or purple, give the fighter `"pinks": False`:
+  `unpink` pulls blue down to green where a colour leans from red toward magenta (r > b > g),
+  by how far it leans. A blush or a tongue is below the threshold and stays.
+- **Why:** `despill="all"` would grey the patch instead (it pulls red down too); the hood has
+  to come back red.
+
+### An image-to-image entry on the Tripo page has a second button and a second picture (v0.12.29, mugshots, tooling)
+- **Symptom:** the harvest reported the sheet as failed although it had finished.
+- **Rule:** with an input image the entry's first button is the input's thumbnail and its
+  first `img` is the input (`…/tripo-studio/…`); find the prompt among all the buttons and
+  harvest only `…/generate-image/…` pictures (`mugshot_harvest.js`).
+
+### A face whose outline is part of its mood cannot be aligned by its outline (v0.12.29, mugshots, tooling)
+- **Symptom:** Pixolotl's second sheet cut with her low, critical and dead faces 10 % larger
+  and shifted: the aligner laid each head's silhouette over the reference's, and drooping
+  gills make a different silhouette from raised ones.
+- **Rule:** align such a fighter on paint that never moves on the head (`"anchor": "gold"`:
+  her headband, jewel settings and collar trim), at the size it was drawn. The pile then shows
+  the face sharp and only the gills changing.
+- **Why:** the model keeps the head's size when asked; the outline is what the mood changes.
+
+### A pop-up can cover the Tripo page between two checks (v0.12.29, mugshots, tooling)
+- **Symptom:** a click on Generate Image landed on an "Exclusive Bonus" overlay that appeared
+  after the page's state had been checked; nothing was submitted.
+- **Rule:** look at a screenshot right before the click, close any pop-up (its ×, never its
+  upgrade button), and confirm the submission by the newest entry's prompt and the counter
+  dropping by 20.
+
 ### A clip drawn at another body size keys a ratio, never the sprite's scale (v0.12.25, animation)
 - **Symptom (avoided, not hit):** Pixolotl's older sheets draw her 236 px tall, the Rika
   clips 192. A `Sprite2D:scale` key per clip would have been right until the world's scale

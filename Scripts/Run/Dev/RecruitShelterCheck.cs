@@ -439,7 +439,7 @@ public partial class RecruitShelterCheck : Node
         {
             await Ticks(60 * 4);   // past the countdown
             hud = arena.GetNodeOrNull<global::Hud>("Hud");
-            Expect(hud != null && hud.SwitchSlotShown && hud.SwitchFace?.ResourcePath == "res://Assets/Sprites/Protagonists/Cleopastar/UI/Mugshot.png",
+            Expect(hud != null && hud.SwitchSlotShown && hud.SwitchFacePath != null && hud.SwitchFacePath == Fableland.UI.Mugshots.IdentityPath("Cleopastar"),
                 $"{where}: the Switch slot must show Cleopastar's face");
             before = Player(GetTree());
             Input.ActionPress("switch_protagonist");

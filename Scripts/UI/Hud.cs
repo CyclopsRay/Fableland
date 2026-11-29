@@ -1,6 +1,8 @@
 using Godot;
 using System;
+using Fableland.Data;
 using Fableland.Items;
+using Fableland.UI;
 
 /// <summary>
 /// Minimal HUD — HP bar, lives (debug only), the mission panel (title/progress/timer/secondary
@@ -60,21 +62,14 @@ public partial class Hud : CanvasLayer
     /// <summary>Fired on a reward-choice press: true = ATK, false = DEF.</summary>
     public event Action<bool> RewardChoicePressed;
 
-    // Indexed by HP-fraction bucket: full, >70%, 50-70%, 20-50%, <20%, dead.
-    private Texture2D[] _mugshotStates;
-
-    // The portrait of the fighter in play (its own mugshot, tinted as its HP falls), and the
-    // magazine shown as pips under it (audit v0.11.1 #6: one face for all five; no magazine).
-    private Texture2D _portrait;
+    // The portrait of the fighter in play: its own face for the HP band it is in
+    // (MugshotTable: six bands, six files), and the magazine shown as pips under it
+    // (audit v0.11.1 #6: one face for all five; no magazine).
+    private string _portraitId;
+    private HpBand _portraitBand = HpBand.Full;
+    private string _portraitPath;           // the file the portrait shows; for checks
+    private string _switchFacePath;         // the same for the Switch slot
     private Label _magazineLabel;
-
-    /// <summary>A protagonist's own mugshot, or null when it has none.</summary>
-    private static Texture2D MugshotOf(string id)
-    {
-        if (string.IsNullOrWhiteSpace(id)) return null;
-        string path = $"res://Assets/Sprites/Protagonists/{id}/UI/Mugshot.png";
-        return ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
-    }
 
     public override void _Ready()
     {
@@ -120,15 +115,9 @@ public partial class Hud : CanvasLayer
         _switchCdOverlay = GetNode<TextureProgressBar>("StatusCluster/SwitchSlot/CooldownOverlay");
         _switchCdLabel = GetNode<Label>("StatusCluster/SwitchSlot/CdLabel");
 
-        _mugshotStates = new Texture2D[]
-        {
-            GD.Load<Texture2D>("res://Assets/Sprites/UI/mugshot_full.svg"),
-            GD.Load<Texture2D>("res://Assets/Sprites/UI/mugshot_high.svg"),
-            GD.Load<Texture2D>("res://Assets/Sprites/UI/mugshot_mid.svg"),
-            GD.Load<Texture2D>("res://Assets/Sprites/UI/mugshot_low.svg"),
-            GD.Load<Texture2D>("res://Assets/Sprites/UI/mugshot_critical.svg"),
-            GD.Load<Texture2D>("res://Assets/Sprites/UI/mugshot_dead.svg"),
-        };
+        // Faces are painted at 256 px and drawn far smaller: both slots filter with mipmaps.
+        Mugshots.Smooth(_mugshot);
+        Mugshots.Smooth(_switchIcon);
 
         _magazineLabel = new Label
         {
@@ -181,13 +170,14 @@ public partial class Hud : CanvasLayer
         }
     }
 
-    /// <summary>Show the next protagonist's mugshot in the Switch slot (the one Tab will
-    /// switch to). Pass null or an unrecognized Id to hide the slot. Placeholder art is
-    /// used until real character mugshots land.</summary>
+    /// <summary>Show the next protagonist's face in the Switch slot (the one Tab will
+    /// switch to). Pass null or an unrecognized Id to hide the slot. The slot has no HP to
+    /// read, so it shows the fighter's identity face.</summary>
     public void SetNextProtagonist(string id)
     {
         _switchNextId = id;
-        Texture2D face = MugshotOf(id);
+        _switchFacePath = Mugshots.IdentityPath(id);
+        Texture2D face = Mugshots.Load(_switchFacePath);
         if (face != null)
         {
             _switchIcon.Texture = face;
@@ -229,18 +219,39 @@ public partial class Hud : CanvasLayer
         _ultRing.Value = cur;
     }
 
-    /// <summary>Read-only, for checks: whether the Switch slot shows, and the faces drawn.</summary>
+    /// <summary>Read-only, for checks: whether the Switch slot shows, and the files the two
+    /// faces are drawn from (a face is loaded with mipmaps, so its texture has no path).</summary>
     public bool SwitchSlotShown => _switchSlot.Visible;
-    public Texture2D SwitchFace => _switchIcon.Texture;
-    public Texture2D PortraitFace => _mugshot.Texture;
+    public string SwitchFacePath => _switchSlot.Visible ? _switchFacePath : null;
+    public string PortraitPath => _portraitPath;
+    public HpBand PortraitBand => _portraitBand;
+    public Color PortraitTint => _mugshot.SelfModulate;
     public string MagazineText => _magazineLabel?.Text ?? "";
 
-    /// <summary>Whose face the portrait shows: the fighter in play. With no mugshot of its own
-    /// the generic mood faces stand in.</summary>
+    /// <summary>Whose face the portrait shows: the fighter in play, in the band its HP was
+    /// last reported in.</summary>
     public void SetPortrait(string protagonistId)
     {
-        _portrait = MugshotOf(protagonistId);
-        _mugshot.SelfModulate = Colors.White;
+        _portraitId = protagonistId;
+        ShowPortrait();
+    }
+
+    /// <summary>The portrait for the fighter and band in hand. Its own face for the band when
+    /// it has a set; else its one old face, flushing red as HP falls and grey when it is down;
+    /// else the generic mood face.</summary>
+    private void ShowPortrait()
+    {
+        string own = Mugshots.FacePath(_portraitId, _portraitBand);
+        string single = own == null ? Mugshots.SingleFacePath(_portraitId) : null;
+        _portraitPath = own ?? single ?? MugshotTable.GenericPath(_portraitBand);
+        _mugshot.Texture = Mugshots.Load(_portraitPath);
+        _mugshot.SelfModulate = single == null ? Colors.White : _portraitBand switch
+        {
+            HpBand.Dead => new Color(0.35f, 0.35f, 0.38f),
+            HpBand.Critical => new Color(1f, 0.45f, 0.45f),
+            HpBand.Low => new Color(1f, 0.72f, 0.72f),
+            _ => Colors.White,
+        };
     }
 
     public void SetHp(float cur, float max, float shield = 0f, float tempHP = 0f)
@@ -250,24 +261,12 @@ public partial class Hud : CanvasLayer
         float total = cur + shield + tempHP;
         _hpLabel.Text = $"{Mathf.CeilToInt(total)} / {Mathf.CeilToInt(max)}";
 
-        // Mugshot state is driven by normal HP ratio — shield and tempHP are
-        // temporary buffers that don't affect the character portrait.
-        float frac = max > 0f ? cur / max : 0f;
-        int state = frac >= 1f ? 0 : frac > 0.7f ? 1 : frac > 0.5f ? 2 : frac > 0.2f ? 3 : frac > 0f ? 4 : 5;
-        if (_portrait == null)
-        {
-            _mugshot.Texture = _mugshotStates[state];
-            return;
-        }
-        // The fighter's own face, flushing red as its HP falls and grey when it is down.
-        _mugshot.Texture = _portrait;
-        _mugshot.SelfModulate = state switch
-        {
-            5 => new Color(0.35f, 0.35f, 0.38f),
-            4 => new Color(1f, 0.45f, 0.45f),
-            3 => new Color(1f, 0.72f, 0.72f),
-            _ => Colors.White,
-        };
+        // The portrait's mood follows normal HP — shield and tempHP are temporary buffers
+        // that do not change the fighter's face.
+        HpBand band = MugshotTable.BandOf(cur, max);
+        if (band == _portraitBand && _portraitPath != null) return;
+        _portraitBand = band;
+        ShowPortrait();
     }
 
     public void SetLives(int lives) => _livesLabel.Text = $"Lives: {lives}";

@@ -1,0 +1,97 @@
+{
+  "fighter": "Sifu Pangda",
+  "bands": {
+    "full": "Mugshot_full.png",
+    "high": "Mugshot_high.png",
+    "mid": "Mugshot_mid.png",
+    "low": "Mugshot_low.png",
+    "critical": "Mugshot_critical.png",
+    "dead": "Mugshot_dead.png"
+  },
+  "size": 256,
+  "identity": "high",
+  "source": "MUG-SIFU-B",
+  "layout": [
+    [
+      "full",
+      "high",
+      "mid"
+    ],
+    [
+      "low",
+      "critical",
+      "dead"
+    ]
+  ],
+  "model": "GPT Image 2.5, in Tripo Studio (web), one 16:9 image per prompt, with one input image",
+  "prompt": "Expression sheet for a video game's health portrait: the head of the character in the reference image, drawn six times as six separate die-cut stickers in a clean 3 by 2 grid — three in the top row, three in the bottom row — each centred in its own space with wide empty margins, nothing touching or overlapping. It is the same head every time: the same size, the same three-quarter angle facing slightly to the right, the same outline, the same hat or headgear in the same place. Only the face changes. The six stickers go from full health to defeated, and every face shows this character's own personality. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. The character: Sifu Pangda, a burly old panda kung-fu master, exactly as in the reference image, which shows him facing right. He has a big round head of shaggy white fur with a tuft on top, round black ears, black patches around small sharp eyes under heavy white brows, a black nose and a firm muzzle; below it shows the collar of his dark brown robe with a gold-embroidered shoulder pad on the left side of the picture. His fur is painted in rough dry ink strokes as in the reference; keep his eyes small. In every sticker his head is turned slightly to the right: his nose and muzzle point toward the right side of the picture. He is a stern, steadfast master: firm and persevering, never cheerful, always watchful and a little worried about what may come. Each sticker shows the head and the very top of the shoulders only — no arms, no hands, no weapon, no body. Around each whole sticker runs one even, thick white border, like a die-cut sticker. Tears, sweat drops and sparkles stay small and close against the head, touching or overlapping it, never floating far away. Top row, left to right: (1) full health — calm and steadfast: a level, steady gaze, brows set, the mouth a firm straight line, only the faintest hint of a satisfied smile; (2) high health — cautious: eyes narrowed and watchful, glancing to the right, brows slightly knit, mouth firm; (3) middle health — worried: brows knit upward with concern, a deep furrow between them, one small bead of sweat, the mouth a tight frown. Bottom row, left to right: (4) low health — straining but persevering: teeth gritted, brows furrowed hard, two sweat drops, a scuff on his cheek, eyes fierce and determined; (5) nearly beaten — refusing to give in: one eye squeezed shut in pain, the other glaring with stubborn resolve, teeth clenched hard, heavy sweat, a bruise on his cheek, his fur ruffled; (6) defeated — knocked out: both eyes are dizzy spirals, the mouth slack and open, three small stars circling low around the top of his head, overlapping it. Art style: exactly the style of the reference image — a cute chibi game character with a very large head, a bold dark outline around every shape, soft cel shading with gentle painted texture, saturated colours, crisp white highlights, big expressive eyes, lit from the upper left. Palette: warm white and cream fur, charcoal black, dark earth brown, antique gold; dark brown-black outlines; white sticker borders. No text, no lettering, no numbers, no labels, no watermark, no border around the image.",
+  "pipeline": "Tools/protagonist_art/build_mugshots.py (key, pieces, align on the reference head, one frame)",
+  "measured": {
+    "full": {
+      "scale": 1.0,
+      "overlap": 0.993,
+      "sheet_px_per_px": 1.907,
+      "paint": [
+        6,
+        19,
+        250,
+        246
+      ]
+    },
+    "high": {
+      "scale": 1.0,
+      "overlap": 1.0,
+      "sheet_px_per_px": 1.907,
+      "paint": [
+        5,
+        20,
+        250,
+        246
+      ]
+    },
+    "mid": {
+      "scale": 1.0,
+      "overlap": 0.992,
+      "sheet_px_per_px": 1.907,
+      "paint": [
+        5,
+        19,
+        249,
+        246
+      ]
+    },
+    "low": {
+      "scale": 1.0,
+      "overlap": 0.992,
+      "sheet_px_per_px": 1.907,
+      "paint": [
+        5,
+        19,
+        250,
+        245
+      ]
+    },
+    "critical": {
+      "scale": 1.0,
+      "overlap": 0.973,
+      "sheet_px_per_px": 1.907,
+      "paint": [
+        6,
+        20,
+        251,
+        246
+      ]
+    },
+    "dead": {
+      "scale": 1.0,
+      "overlap": 0.921,
+      "sheet_px_per_px": 1.907,
+      "paint": [
+        5,
+        10,
+        250,
+        246
+      ]
+    }
+  }
+}

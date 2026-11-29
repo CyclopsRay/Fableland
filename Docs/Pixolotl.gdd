@@ -1,4 +1,4 @@
-# Pixolotl — GDD v1.1
+# Pixolotl — GDD v1.3
 
 > **Godot rework of the Unity kit.** All distances use metres and all ordinary
 > timing uses seconds. Pixolotl additionally owns a **local time rate**; rules that
@@ -27,6 +27,11 @@ the ghost uses the pooled marigold fallback and the bubble uses a rendered **2 m
 fallback matching its collision shape. Core requirements remain external-gill bubble firing,
 marigold-orange papel picado afterimages, time-reversal treatment for bubbles, and cyan
 active-time feedback during E.
+
+**Her face (the owner, 2026-11-29):** an axolotl has no eyelids, so her round eyes stay open
+and her gills carry her expressions — raised and fanned when she is well, flat, then drooping
+and wilted when she is hurt. Her eyes and mouth change only in a simple cartoon way (>w<).
+Her HP mugshots (approved the same day) are drawn this way; `Docs/Instructions/50-ART-AUDIO.md` §4.
 
 ---
 
@@ -339,4 +344,4 @@ ordinary Tab switches; a returning Pixolotl rebinds them by group/owner id.
 - Defined the opening countdown as Arena-owned and universal: ambient spawns, mission
   waves, and boss spawns all wait for its three seconds to complete.
 
-*Last Updated: July 2026 | Version: 1.2*
+*Last Updated: November 2026 (her face, from the owner) | Version: 1.3*

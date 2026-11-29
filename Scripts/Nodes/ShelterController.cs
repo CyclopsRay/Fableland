@@ -407,7 +407,8 @@ public partial class ShelterController : Node2D
         if (board == null) return;
         var faces = new List<Texture2D>();
         string[] team = RunState.Instance?.Graph != null ? RunState.Instance.CaptureBattleTeam().MemberIds : new[] { LeadId() };
-        foreach (string id in team) faces.Add(LoadTexture(MugshotPath(id)));
+        foreach (string id in team) faces.Add(Mugshots.Load(Mugshots.IdentityPath(id)));
+        Mugshots.Smooth(board);     // a face is painted at 256 px and pinned up far smaller
         board.ShowFaces(faces);
     }
 
@@ -774,7 +775,8 @@ public partial class ShelterController : Node2D
         {
             string id = pair.Key;
             bool inTeam = System.Array.IndexOf(teamIds, id) >= 0;
-            var choice = CreateSquareChoice(LoadTexture(MugshotPath(id)), ProtagonistTooltip(id), inTeam);
+            var choice = CreateSquareChoice(Mugshots.Load(Mugshots.IdentityPath(id)), ProtagonistTooltip(id), inTeam);
+            Mugshots.Smooth(choice);    // its picture inherits the filter
             bool owned = rs?.FindProtagonist(id) != null;
             choice.Disabled = !owned;
             if (!owned) choice.TooltipText += "\n" + RecruitHint(id);
@@ -975,7 +977,6 @@ public partial class ShelterController : Node2D
     private static Texture2D LoadTexture(string path) => string.IsNullOrWhiteSpace(path) ? null : GD.Load<Texture2D>(path);
 
     private static string PosterPath(string id) => $"res://Assets/Sprites/Protagonists/{id}/UI/Poster.png";
-    private static string MugshotPath(string id) => $"res://Assets/Sprites/Protagonists/{id}/UI/Mugshot.png";
 
     private static string ProtagonistTooltip(string id) => id switch
     {

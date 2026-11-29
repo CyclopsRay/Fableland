@@ -1,4 +1,4 @@
-# Cleopastar — GDD v2.2
+# Cleopastar — GDD v2.3
 
 > **Ported from the Unity `GloryOfFableland` source.** Numbers reflect the shipped Unity
 > kit; Godot movement derives from `Units.cs` (all speeds/distances in meters·seconds).
@@ -15,6 +15,11 @@
 ---
 
 ## Visual Design
+
+> **TODO (the owner, 2026-11-29): her art is to be reworked.** Her HP mugshots stay as they
+> are until then, and are redrawn from the new art in her personality — condescending,
+> unbothered, never overreacting (the current set's bawling face does not fit her).
+> `Docs/Instructions/50-ART-AUDIO.md` §4.
 
 ### Body & Silhouette
 Cleopastar is a chibi star fruit character with a fully humanoid body — arms, legs, and torso — in the style of Pomegraknight. Her star fruit shape forms her head and upper body, with five prominent spikes:
@@ -359,4 +364,4 @@ Character poster, same design as the reference image. Cleopastar stands in a thr
 
 ---
 
-*Last Updated: July 2026 | Version: 2.2 | Source: Unity CharacterGDD.md*
+*Last Updated: November 2026 (the art TODO) | Version: 2.3 | Source: Unity CharacterGDD.md*

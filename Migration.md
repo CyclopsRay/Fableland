@@ -9,6 +9,21 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.12.29** — **Mugshot sets — a fighter's face follows its HP.** The HUD portrait shows the fighter's own face
+  for the band its HP is in: six files per fighter,
+  `Assets/Sprites/Protagonists/<Id>/UI/Mugshot_<band>.png` (`full`, `high`, `mid`, `low`,
+  `critical`, `dead`), 256 × 256, one head in one frame. `Scripts/Data/MugshotTable.cs` (pure) owns
+  the bands, their edges and the file names; `Scripts/UI/Mugshots.cs` finds and loads a face (with
+  mipmaps) for the HUD, the Switch slot, the shelter's team board and the recruitment grid, which
+  show the `high` face where there is no HP to read. A fighter without a set keeps its one old face,
+  tinted; one with no art gets the generic mood faces. The sets are cut from one sheet per fighter
+  by `Tools/protagonist_art/build_mugshots.py`, which finds the heads, gives each loose tear and
+  sparkle to its head, lays every head over the first and writes the files and a sidecar.
+  `FlowCheck` grew from 88 to 100 checks (the bands' edges; every fighter in every band; a set is
+  six faces of one square size or none; the fallbacks).
+  `Docs/Art/StyleExploration/mugshots/stage_bands.gd` captures a fighter's portrait at every band in
+  the real arena. Where the sets live: `Docs/Instructions/50-ART-AUDIO.md` §4. Hand-off, with what
+  is left: `Docs/_handoff/mugshots.md`. @@TAIL-0.12.29@@
 - **0.12.28** — **The owner's three yeses, and the line pushed** (docs only). `vk-foes` and
   `mugshots` moved to Opus; the stun change started in its own session (`stun-clip`); `main` and
   `LocalTimeScale` fast-forwarded from v0.12.21 and pushed. House rule 3 answered: a standable
