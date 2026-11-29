@@ -94,8 +94,10 @@ public partial class Pixolotl : CharacterController
     }
 
     /// <summary>A hit that reached her HP: the flinch. The clip starts ON the flinch frame
-    /// and is put on screen now, because the base class holds a stunned body on whatever
-    /// frame it shows (the gain-no rule) from its next frame; the recovery plays after.</summary>
+    /// and is put on screen now, because from her next frame the base class holds the frame
+    /// on show for the hit-stop, and for the whole of a short stun. A stun that lasts plays
+    /// her stun loop instead, which starts and ends on this frame (the stun rule,
+    /// <see cref="CharacterController.StunClip"/>). The recovery plays after either.</summary>
     private void OnDirectDamageTaken(float amount)
     {
         if (Anim == null || !Anim.HasAnimation("hurt")) return;
@@ -104,7 +106,8 @@ public partial class Pixolotl : CharacterController
     }
 
     /// <summary>The base class stops calling <see cref="UpdateAnimator"/> for a dead body, and
-    /// may have left the player held at speed 0 by the stun of the blow that killed. It also
+    /// may have left the player held at speed 0 by the stun of the blow that killed, or
+    /// playing her stun loop. It also
     /// dims a dead body to 40 %, its stand-in for a death clip: hers fades to white, which
     /// the dim turned grey, so she is shown as drawn (Respawn sets the same white).</summary>
     private void OnDied()
@@ -226,10 +229,14 @@ public partial class Pixolotl : CharacterController
 
         // Unity's "Pixolotl" animator (idle / walk / jump, attack on a volley, the run clip
         // for as long as Sobrecarga is on, dead), plus the clips it never had: rewind, hurt,
-        // overcharge and swim. Not called while she is stunned or dead: the base class holds
-        // the frame through a stun, and OnDied starts the death clip.
-        // "stun" is in the library and played by nothing, for that same rule.
+        // overcharge and swim. Not called while she is stunned or dead: through a stun the
+        // base class holds the frame or plays her "stun" loop (the stun rule), and OnDied
+        // starts the death clip.
         if (_state == TemporalState.ShiftRewind) { PlayAnim("rewind"); return; }   // loops while Shift is held
+
+        // The stun loop is over: the recovery is hurt from its flinch, the frame the loop was
+        // drawn from. After a stun too short for the loop, the held flinch just runs on.
+        if (LastAnim == StunClip && Anim.HasAnimation("hurt")) { PlayAnim("hurt", restart: true); return; }
 
         if (OneShots.Contains(LastAnim) && Anim != null && Anim.IsPlaying()) return;
 

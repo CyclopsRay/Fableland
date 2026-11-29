@@ -32,8 +32,8 @@ using Fableland.Run;
 ///  - Soul Form entry resets pump stacks to 0 (not just the shield) — the GDD's Pump Up
 ///    section keeps shield == stacks×20 as an invariant; Unity only cleared the shield.
 ///  - No dead/stun body clip exists in the delivered art — death freezes the last frame
-///    (base gray tint carries the "dead" read) and stun uses the base's universal
-///    Anim.SpeedScale freeze, same as every other character.
+///    (base gray tint carries the "dead" read) and a stun holds the frame on show, the
+///    base's rule for a fighter without a "stun" clip (CharacterController.StunClip).
 ///  - Soul free-flight ignores transient knockback impulses and gravity while active
 ///    (ghost form), while continuous environmental velocities still apply — damage
 ///    still lands normally via TakeHit.

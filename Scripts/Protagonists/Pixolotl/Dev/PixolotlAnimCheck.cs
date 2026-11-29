@@ -3,6 +3,7 @@ namespace Fableland.Protagonists.Dev;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using Fableland.Data;
 using Godot;
 
 /// <summary>
@@ -11,11 +12,18 @@ using Godot;
 ///     Godot --headless --path . res://Scenes/Dev/PixolotlAnimCheck.tscn      # exit 0 = clean
 ///
 /// It reads her scene's clip library (every clip there, every key a frame that is on its
-/// sheet, every clip keying its size ratio), then puts a body through each state with a
-/// virtual pad and real hits and reads which clip is on show: idle, walk, jump, a bubble
-/// volley, E (overcharge, then run), a hit (the flinch held for the stun, then the
-/// recovery), Shift held (rewind), water (the lead-in, then the stroke) and death. After
-/// every clip of the smaller sheets the sprite must be back at the scene's own scale.
+/// sheet, every clip keying its size ratio, the stun clip a loop), then puts a body through
+/// each state with a virtual pad and real hits and reads which clip is on show: idle, walk,
+/// jump, a bubble volley, E (overcharge, then run), hits, Shift held (rewind), water (the
+/// lead-in, then the stroke) and death. After every clip of the smaller sheets the sprite
+/// must be back at the scene's own scale.
+///
+/// Hits follow the stun rule (<c>Docs/Art/RikaAnimation.md</c> §8): the flinch at once; a
+/// short stun holds it, a long one plays the stun loop once the hit-stop lets go; both end
+/// in the recovery. The check reads both, the line between them, a body in the loop that
+/// is shoved and presses buttons, her body with the stun clip taken out (which must hold
+/// the flinch as every stun did before), death in a held flinch and in the loop, and last
+/// Pomegraknight, the other fighter with a stun clip.
 ///
 /// What a headless run cannot see is the picture. In a window with <c>-- --shots=/abs/dir</c>
 /// it saves a square around her every few ticks of each state (<c>state_NN.png</c>), under a
@@ -26,15 +34,25 @@ using Godot;
 public partial class PixolotlAnimCheck : Node
 {
     private const string ScenePath = "res://Scenes/Pixolotl.tscn";
+    private const string PomegraknightPath = "res://Scenes/Pomegraknight.tscn";
     private const int HeadlessSpeedUp = 6;
     private const int FilmEveryTicks = 4;
     private const float CloseUp = 3f;        // the shots' camera, times the world's rest zoom
     private const int ShotSide = 400;        // design pixels of screen kept around her
+    private const string StunClip = CharacterController.StunClip;
+    /// <summary>A stun too short for the loop whatever the hit-stop: under the line itself.</summary>
+    private const float ShortStun = 0.25f;
+    /// <summary>A stun that plays the loop whatever the hit-stop (a player's is 150 ms at most).</summary>
+    private const float LongStun = 0.8f;
 
     private static readonly string[] Library =
         { "idle", "walk", "run", "jump", "attack", "dead", "hurt", "overcharge", "stun", "swim_in", "swim", "rewind" };
     /// <summary>The clips drawn on the smaller sheets: these, and only these, are fitted.</summary>
     private static readonly HashSet<string> Fitted = new() { "hurt", "overcharge", "stun", "swim_in", "swim", "rewind" };
+
+    /// <summary>What a body showed in one frame: read at the start of the frame, so it is what
+    /// the frame before drew (this node runs before its children).</summary>
+    private readonly record struct Look(string Clip, Texture2D Frame, float Speed, bool Playing, bool Stunned, bool HitStop);
 
     private readonly List<string> _problems = new();
     private readonly List<VirtualPad> _pads = new();
@@ -43,8 +61,10 @@ public partial class PixolotlAnimCheck : Node
     private string _shots;
     private Camera2D _eye;
     private CharacterController _watched;
+    private bool _watchedIsHer;
     private float _restScale;
     private string _lastClip = "";
+    private List<Look> _timeline;            // while set, every frame's look at the watched body
 
     private static float FloorY => Units.Px(10f);
     private static Vector2 Start => new(Units.Px(30f), FloorY - Units.Px(1f));
@@ -53,6 +73,8 @@ public partial class PixolotlAnimCheck : Node
     {
         foreach (VirtualPad pad in _pads) pad.StepProcess();
         if (!IsInstanceValid(_watched)) return;
+        _timeline?.Add(LookAt(_watched));
+        if (!_watchedIsHer) return;
         // This node runs before its children, so what it reads is the frame just shown. A
         // clip is "assigned" the moment it is asked for, but a player that had stopped (a
         // one-shot ran out) only starts again on its next frame: until then the sprite still
@@ -105,10 +127,15 @@ public partial class PixolotlAnimCheck : Node
             await ProbeGround();
             await ProbeOvercharge();
             await ProbeHurt();
+            await ProbeStun();
+            await ProbeStunLine();
+            await ProbeStunnedBody();
+            await ProbeNoStunClip();
             await ProbeRewind();
             await ProbeSwim();
             await ProbeDeath();
             CheckFits();
+            await ProbePomegraknight();
         }
         finally
         {
@@ -155,6 +182,9 @@ public partial class PixolotlAnimCheck : Node
                     $"library: '{name}' keys the size ratio {ratio:0.###}");
             }
         }
+        // A stun clip stands in for the whole stun, whose length it cannot know: it loops.
+        Expect(player.HasAnimation(StunClip) && player.GetAnimation(StunClip).LoopMode != Animation.LoopModeEnum.None,
+            "library: her stun clip does not loop");
         body.Free();
     }
 
@@ -216,24 +246,118 @@ public partial class PixolotlAnimCheck : Node
         Retire(body, pad);
     }
 
+    /// <summary>A hit whose stun is too short for the loop: the flinch at once, held to the end
+    /// of the stun, then the rest of hurt (the recovery), then idle.</summary>
     private async Task ProbeHurt()
     {
         (CharacterController body, VirtualPad pad) = await Spawn(Start);
         float hp = body.CurrentHP;
-        body.TakeHit(new HitInfo(20f, Vector2.Zero, 0.4f));
+        body.TakeHit(new HitInfo(20f, Vector2.Zero, ShortStun));
         Texture2D flinch = Sprite(body).Texture;
         Expect(body.CurrentHP < hp && Clip(body) == "hurt", $"hurt: a hit shows '{Clip(body)}', not hurt");
-        Expect(flinch is AtlasTexture { Atlas: not null } first && first.Atlas.ResourcePath.EndsWith("Pixo_hurt.png")
-               && first.Region.Position == new Vector2(768f, 0f),
-            "hurt: the frame on show at the hit is not the flinch (frame 3 of Pixo_hurt)");
+        Expect(IsFlinch(flinch), "hurt: the frame on show at the hit is not the flinch (frame 3 of Pixo_hurt)");
         Expect(Fit(body) > 1.05f, "hurt: the flinch is on show at the scale of the larger sheets");
-        await Ticks(12);                           // inside the 0.4 s stun
-        Expect(Sprite(body).Texture == flinch, "hurt: the flinch was not held through the stun");
+        _timeline = new List<Look>();
         await Film(body, "hurt", 24);
+        List<Look> looks = Reel();
+        Expect(HeldWhileStunned(looks, flinch), $"hurt: a {ShortStun} s stun did not hold the flinch to its end");
         await Until(() => !(Clip(body) == "hurt" && Player(body).IsPlaying()), 240);
         await Ticks(6);
         Expect(Sprite(body).Texture != flinch && Clip(body) == "idle" && AtRest(body),
             $"hurt: after it she shows '{Clip(body)}' at {Fit(body):0.###}x, not idle at 1x");
+        Retire(body, pad);
+    }
+
+    /// <summary>A hit whose stun lasts: the flinch at once, held for the hit-stop, then the stun
+    /// loop, moving, for the rest of the stun, then the recovery from the flinch and idle. The
+    /// film runs from the hit to idle.</summary>
+    private async Task ProbeStun()
+    {
+        (CharacterController body, VirtualPad pad) = await Spawn(Start);
+        body.TakeHit(LongHit());
+        Texture2D flinch = Sprite(body).Texture;
+        Expect(Clip(body) == "hurt" && IsFlinch(flinch), $"stun: a hit shows '{Clip(body)}', not the flinch");
+        Expect(body.InHitStop, "stun: the hit did not hold her (the test's own premise)");
+        _timeline = new List<Look>();
+        await Film(body, "stun", 40);              // the hit-stop, 0.8 s of stun, 1.1 s of recovery, idle
+        List<Look> after = ExpectStunLoop("stun", Reel(), flinch, "Pixo_stun.png");
+        bool recovers = after.Count > 4 && after.GetRange(0, 4).Exists(l => l.Clip == "hurt" && l.Frame == flinch);
+        Expect(recovers, "stun: the recovery after the loop is not hurt from its flinch");
+        await Until(() => !(Clip(body) == "hurt" && Player(body).IsPlaying()), 240);
+        await Ticks(6);
+        Expect(Clip(body) == "idle" && AtRest(body), $"stun: after the recovery she shows '{Clip(body)}' at {Fit(body):0.###}x, not idle at 1x");
+        Retire(body, pad);
+    }
+
+    /// <summary>The line: a stun that leaves less than <see cref="CharacterController.StunClipMinSeconds"/>
+    /// once the hit-stop lets go holds the flinch, whatever the hit-stop; one that leaves more
+    /// after the longest hit-stop plays the loop.</summary>
+    private async Task ProbeStunLine()
+    {
+        float line = CharacterController.StunClipMinSeconds;
+        float loops = line + FeedbackTable.PlayerVictimMaxSeconds + 0.05f;
+        foreach (float stun in new[] { 0.1f, line, loops })
+        {
+            (CharacterController body, VirtualPad pad) = await Spawn(Start);
+            body.TakeHit(new HitInfo(20f, Vector2.Zero, stun));
+            Texture2D flinch = Sprite(body).Texture;
+            _timeline = new List<Look>();
+            await Until(() => !Stunned(body), 120);
+            await Ticks(2);
+            List<Look> looks = Reel();
+            bool looped = looks.Exists(l => l.Clip == StunClip);
+            if (stun < loops)
+                Expect(!looped && HeldWhileStunned(looks, flinch), $"stun line: a {stun:0.##} s stun did not hold the flinch (the loop showed: {looped})");
+            else
+                Expect(looped, $"stun line: a {stun:0.##} s stun did not play the loop");
+            Retire(body, pad);
+        }
+    }
+
+    /// <summary>The loop moves the pose and nothing else: a body in it is still shoved, and its
+    /// buttons do nothing — no walk, no volley, no E — then or after.</summary>
+    private async Task ProbeStunnedBody()
+    {
+        (CharacterController body, VirtualPad pad) = await Spawn(Start);
+        body.TakeHit(new HitInfo(20f, Vector2.Zero, LongStun));
+        await Until(() => Clip(body) == StunClip, 60);
+        Expect(Clip(body) == StunClip, $"stunned body: the loop never showed (the test's own premise; '{Clip(body)}')");
+        float x = body.GlobalPosition.X;
+        pad.Hold(ControlAction.MoveLeft);
+        pad.Tap(ControlAction.Attack);
+        pad.Tap(ControlAction.Skill2);
+        await Ticks(8);
+        Expect(Mathf.Abs(body.GlobalPosition.X - x) < Units.Px(0.05f),
+            $"stunned body: holding left in the loop moved her {(body.GlobalPosition.X - x) / Units.Px(1f):0.##} m");
+        pad.ReleaseAll();
+        x = body.GlobalPosition.X;
+        body.AddImpulse(new Vector2(Units.Px(8f), 0f));
+        await Ticks(8);
+        Expect(body.GlobalPosition.X > x + Units.Px(0.5f),
+            $"stunned body: a shove moved her {(body.GlobalPosition.X - x) / Units.Px(1f):0.##} m in the loop");
+        Expect(Clip(body) == StunClip && Stunned(body), $"stunned body: pressed and shoved in the loop, she shows '{Clip(body)}'");
+        await Until(() => !Stunned(body), 120);
+        await Ticks(4);
+        Expect(Clip(body) == "hurt" && Player(body).SpeedScale < 1.01f,
+            $"stunned body: after the stun she shows '{Clip(body)}' at speed {Player(body).SpeedScale:0.##}: a button pressed in it acted");
+        Retire(body, pad);
+    }
+
+    /// <summary>A fighter without a stun clip keeps the rule as it was: her body with the clip
+    /// taken out of its library holds the flinch for the whole of a long stun.</summary>
+    private async Task ProbeNoStunClip()
+    {
+        (CharacterController body, VirtualPad pad) = await Spawn(Start, withoutStunClip: true);
+        Expect(!Player(body).HasAnimation(StunClip), "no stun clip: it is still in her library (the test's own premise)");
+        body.TakeHit(new HitInfo(20f, Vector2.Zero, LongStun));
+        Texture2D flinch = Sprite(body).Texture;
+        _timeline = new List<Look>();
+        await Until(() => !Stunned(body), 120);
+        List<Look> looks = Reel();
+        Expect(IsFlinch(flinch) && HeldWhileStunned(looks, flinch), $"no stun clip: a {LongStun} s stun did not hold the flinch to its end");
+        // Read on the tick the stun ended: the body's frame that ended it has already run.
+        Expect(Clip(body) == "hurt" && Player(body).IsPlaying() && Player(body).SpeedScale > 0f,
+            $"no stun clip: after the stun she shows '{Clip(body)}' at speed {Player(body).SpeedScale:0.##}, not the recovery running on");
         Retire(body, pad);
     }
 
@@ -287,21 +411,34 @@ public partial class PixolotlAnimCheck : Node
         water.QueueFree();
     }
 
+    /// <summary>Death in a held flinch (a short stun: the player held at speed 0) and in the
+    /// stun loop: both show the death clip at speed 1, to its end; a respawn shows idle.</summary>
     private async Task ProbeDeath()
     {
         (CharacterController body, VirtualPad pad) = await Spawn(Start);
-        body.TakeHit(new HitInfo(10f, Vector2.Zero, 0.5f));   // stunned: the player is held at speed 0
+        body.TakeHit(new HitInfo(10f, Vector2.Zero, ShortStun));   // stunned: the player is held at speed 0
         await Ticks(4);
-        Expect(Mathf.IsZeroApprox(Player(body).SpeedScale), "death: a stunned body's clip is not held (the test's own premise)");
+        Expect(Mathf.IsZeroApprox(Player(body).SpeedScale), "death: a short stun's flinch is not held (the test's own premise)");
         body.TakeHit(new HitInfo(9999f));
         Expect(Clip(body) == "dead" && Player(body).IsPlaying() && Mathf.IsEqualApprox(Player(body).SpeedScale, 1f),
-            $"death: dying stunned shows '{Clip(body)}' at speed {Player(body).SpeedScale:0.##}, not dead at 1");
+            $"death: dying in a held flinch shows '{Clip(body)}' at speed {Player(body).SpeedScale:0.##}, not dead at 1");
         await Film(body, "dead", 30);
         await Ticks(120);
         Expect(Clip(body) == "dead" && !Player(body).IsPlaying() && AtRest(body), "death: the death clip did not end and hold its last frame");
         body.Respawn();
         await Ticks(10);
         Expect(Clip(body) == "idle" && Player(body).IsPlaying(), $"death: back alive she shows '{Clip(body)}', not idle");
+        Retire(body, pad);
+
+        (body, pad) = await Spawn(Start);
+        body.TakeHit(new HitInfo(10f, Vector2.Zero, LongStun));
+        await Until(() => Clip(body) == StunClip, 60);
+        Expect(Clip(body) == StunClip && Player(body).SpeedScale > 0f, $"death: the loop never showed (the test's own premise; '{Clip(body)}')");
+        body.TakeHit(new HitInfo(9999f));
+        Expect(Clip(body) == "dead" && Player(body).IsPlaying() && Mathf.IsEqualApprox(Player(body).SpeedScale, 1f),
+            $"death: dying in the stun loop shows '{Clip(body)}' at speed {Player(body).SpeedScale:0.##}, not dead at 1");
+        await Ticks(200);
+        Expect(Clip(body) == "dead" && !Player(body).IsPlaying() && AtRest(body), "death: after the loop, the death clip did not end and hold its last frame");
         Retire(body, pad);
     }
 
@@ -317,13 +454,116 @@ public partial class PixolotlAnimCheck : Node
             Expect(right, $"size: '{clip}' was on show at {min:0.###}x to {max:0.###}x of the scene's scale");
         }
         foreach (string clip in Library)
-            if (clip != "stun")   // in the library, played by nothing: a stunned body holds its frame
-                Expect(_fits.ContainsKey(clip), $"states: '{clip}' was never on show");
+            Expect(_fits.ContainsKey(clip), $"states: '{clip}' was never on show");
     }
+
+    /// <summary>The stun rule is the base class's, so it reaches the other fighter with a stun
+    /// clip. Pomegraknight's has four frames and he has no hurt clip: a short stun holds the
+    /// frame on show, as before; a long one holds it for the hit-stop, then loops his clip for
+    /// the rest of the stun, longer than the clip, and his animator picks idle after it.</summary>
+    private async Task ProbePomegraknight()
+    {
+        (CharacterController body, VirtualPad pad) = await Spawn(Start, scene: PomegraknightPath);
+        AnimationPlayer player = Player(body);
+        Expect(player.HasAnimation(StunClip) && player.GetAnimation(StunClip).LoopMode != Animation.LoopModeEnum.None,
+            "Pomegraknight: his stun clip does not loop");
+        Expect(Clip(body) == "idle" && player.IsPlaying(), $"Pomegraknight: at rest he shows '{Clip(body)}', not idle");
+
+        body.TakeHit(new HitInfo(20f, Vector2.Zero, ShortStun));
+        Texture2D atHit = Sprite(body).Texture;
+        _timeline = new List<Look>();
+        await Until(() => !Stunned(body), 120);
+        await Ticks(4);
+        List<Look> looks = Reel();
+        Expect(!looks.Exists(l => l.Clip == StunClip) && HeldWhileStunned(looks, atHit),
+            $"Pomegraknight: a {ShortStun} s stun did not hold the frame on show");
+        Expect(Clip(body) == "idle" && player.IsPlaying(), $"Pomegraknight: after a short stun he shows '{Clip(body)}', not idle");
+        await Ticks(60);
+
+        body.TakeHit(LongHit());
+        atHit = Sprite(body).Texture;
+        _timeline = new List<Look>();
+        await Film(body, "pome_stun", 30);         // the hit-stop, 0.8 s of stun, idle
+        List<Look> after = ExpectStunLoop("Pomegraknight", Reel(), atHit, "pome_stun.png");
+        Expect(after.Count > 4 && after.GetRange(2, after.Count - 2).TrueForAll(l => l.Clip == "idle" && l.Playing),
+            "Pomegraknight: after the loop his animator did not pick idle");
+        Retire(body, pad);
+    }
+
+    // ---------------------------------------------------------------- reading a stun
+
+    /// <summary>The long stun of the filmed probes. Heavy, so its hit-stop (about 0.12 s) spans
+    /// several frames even headless, where a frame is drawn every two or three ticks.</summary>
+    private static HitInfo LongHit() => new(20f, Vector2.Zero, LongStun) { Weight = HitWeight.Heavy };
+
+    /// <summary>A long stun, frame by frame from the hit: the frame on show at the hit held for
+    /// the hit-stop, then the stun clip playing, and moving through its sheet, for the rest of
+    /// the stun. Returns the looks after the stun.</summary>
+    private List<Look> ExpectStunLoop(string who, List<Look> looks, Texture2D atHit, string sheet)
+    {
+        int i = 0;
+        bool held = true;
+        for (; i < looks.Count && looks[i].HitStop; i++)
+            held &= looks[i].Frame == atHit && (i == 0 || Mathf.IsZeroApprox(looks[i].Speed));
+        // The first look is from before the body's frame ran: a hold needs one more.
+        Expect(i > 1 && held, $"{who}: the frame on show at the hit was not held for the hit-stop ({i} frames)");
+
+        int start = i;
+        while (i < looks.Count && looks[i].Stunned) i++;
+        // The frame the stop let go in, and the next, may still show what was held.
+        List<Look> loop = looks.GetRange(start, i - start);
+        List<Look> shown = loop.Count > 2 ? loop.GetRange(2, loop.Count - 2) : new List<Look>();
+        Expect(shown.Count >= 8 && shown.TrueForAll(l => l.Clip == StunClip && l.Playing && l.Speed > 0f),
+            $"{who}: the stun clip did not play through the rest of the stun ({Describe(loop)})");
+        var frames = new HashSet<Texture2D>();
+        foreach (Look look in shown) frames.Add(look.Frame);
+        Expect(frames.Count >= 3, $"{who}: the stun showed {frames.Count} frame(s) in {shown.Count}: it did not move");
+        Expect(shown.TrueForAll(l => l.Frame is AtlasTexture { Atlas: not null } a && a.Atlas.ResourcePath.EndsWith(sheet)),
+            $"{who}: a frame on show in the stun is not on {sheet}");
+        return looks.GetRange(i, looks.Count - i);
+    }
+
+    /// <summary>Whether every frame drawn while stunned showed <paramref name="held"/> with the
+    /// player stopped (the first look may be from before the body's frame ran).</summary>
+    private static bool HeldWhileStunned(List<Look> looks, Texture2D held)
+    {
+        bool any = false;
+        for (int i = 0; i < looks.Count; i++)
+        {
+            if (!looks[i].Stunned) continue;
+            any = true;
+            if (looks[i].Frame != held || (i > 0 && !Mathf.IsZeroApprox(looks[i].Speed))) return false;
+        }
+        return any;
+    }
+
+    private static string Describe(List<Look> looks)
+    {
+        var parts = new List<string>();
+        foreach (Look l in looks) parts.Add($"{l.Clip}{(l.Playing ? "" : "!")}@{l.Speed:0.#}");
+        return parts.Count == 0 ? "no frame in it" : string.Join(" ", parts.Count > 12 ? parts.GetRange(0, 12) : parts);
+    }
+
+    private List<Look> Reel()
+    {
+        List<Look> looks = _timeline ?? new List<Look>();
+        _timeline = null;
+        return looks;
+    }
+
+    private static bool IsFlinch(Texture2D frame) =>
+        frame is AtlasTexture { Atlas: not null } first && first.Atlas.ResourcePath.EndsWith("Pixo_hurt.png")
+        && first.Region.Position == new Vector2(768f, 0f);
+
+    private static bool Stunned(CharacterController body) => (body.FeedbackState & FeedbackState.Stunned) != 0;
+
+    private static Look LookAt(CharacterController body) => new(
+        Clip(body), Sprite(body).Texture, Player(body).SpeedScale, Player(body).IsPlaying(), Stunned(body), body.InHitStop);
 
     // ---------------------------------------------------------------- stage and helpers
 
-    private async Task<(CharacterController, VirtualPad)> Spawn(Vector2 at, int settle = 40)
+    private async Task<(CharacterController, VirtualPad)> Spawn(
+        Vector2 at, int settle = 40, string scene = ScenePath, bool withoutStunClip = false)
     {
         if (GetNodeOrNull("Floor") == null)
         {
@@ -335,7 +575,8 @@ public partial class PixolotlAnimCheck : Node
                 floor.AddChild(Slab(new Rect2(Units.Px(metre), -Units.Px(2f), Units.ViewPx(2f), Units.Px(0.4f)), new Color(0.5f, 0.52f, 0.58f)));
             AddChild(floor);
         }
-        var body = ResourceLoader.Load<PackedScene>(ScenePath).Instantiate<CharacterController>();
+        var body = ResourceLoader.Load<PackedScene>(scene).Instantiate<CharacterController>();
+        if (withoutStunClip) TakeOutStunClip(body);
         AddChild(body);
         body.GlobalPosition = at;
         body.SetSpawnPoint(at);
@@ -343,11 +584,26 @@ public partial class PixolotlAnimCheck : Node
         body.UseControls(pad);
         _pads.Add(pad);
         if (_shots != null) body.ShowDebugRanges = false;
-        _restScale = Sprite(body).Scale.X;     // read before any clip of hers has played
+        _restScale = Sprite(body).Scale.X;     // read before any clip has played
         _watched = body;
+        _watchedIsHer = scene == ScenePath;    // her clip sizes are measured; another fighter's are not hers
+        _lastClip = "";
         _eye?.MakeCurrent();
         await Ticks(settle);
         return (body, pad);
+    }
+
+    /// <summary>Give a body, before it enters the tree, a library of its own without the stun
+    /// clip (the scene's library is shared with every other body made from it).</summary>
+    private static void TakeOutStunClip(CharacterController body)
+    {
+        AnimationPlayer player = Player(body);
+        AnimationLibrary all = player.GetAnimationLibrary("");
+        var bare = new AnimationLibrary();
+        foreach (StringName name in all.GetAnimationList())
+            if (name != StunClip) bare.AddAnimation(name, all.GetAnimation(name));
+        player.RemoveAnimationLibrary("");
+        player.AddAnimationLibrary("", bare);
     }
 
     private void FollowHer()
@@ -368,6 +624,7 @@ public partial class PixolotlAnimCheck : Node
     private void Retire(CharacterController body, VirtualPad pad)
     {
         _watched = null;
+        _timeline = null;
         _pads.Remove(pad);
         body.QueueFree();
     }

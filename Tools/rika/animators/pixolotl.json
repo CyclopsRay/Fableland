@@ -34,11 +34,11 @@
       "note": "Unity's Pixo_dead.anim: the fade to white, then the last frame held.",
       "keys": [[0, 0], [0.0833, 1], [0.1667, 2], [0.25, 3], [0.3333, 4], [0.4, 5], [0.5, 6], [0.5833, 7], [0.6667, 8], [0.75, 9], [0.85, 10], [0.9667, 11], [1.0833, 12], [1.2167, 13], [1.35, 14], [1.4833, 15], [1.6, 15], [3.0167, 15]]},
     "hurt": {"family": "rika", "record": "Pixo_hurt/Pixo_hurt.json", "frames": [3, 15],
-      "note": "Starts on the flinch (frame 3): the game holds a body that was hit on its frame for the stun window, and this is the frame it holds. Frames 0 to 2 lead in from idle and are not used."},
+      "note": "Starts on the flinch (frame 3), the frame on show at the hit: a hit-stop and a short stun hold it, the stun loop starts and ends on it, and the recovery runs on from it (the stun rule, RikaAnimation.md section 8). Frames 0 to 2 lead in from idle and are not used."},
     "overcharge": {"family": "rika", "record": "Pixo_overcharge/Pixo_overcharge.json",
       "note": "Once, when E starts; the run clip follows for as long as E lasts."},
     "stun": {"family": "rika", "record": "Pixo_stun/Pixo_stun.json",
-      "note": "In the library, played by nothing: a stunned body holds its frame (KNOWLEDGE, the gain-no rule), as Pomegraknight's stun clip does."},
+      "note": "Played by the base class for a stun that lasts (CharacterController.StunClip): from the end of the hit-stop to the end of the stun, if at least 0.3 s of it is left. Drawn from the flinch of hurt, so it starts and ends on it; hurt from the flinch is the recovery."},
     "swim_in": {"family": "rika", "record": "Pixo_swim/Pixo_swim.json", "frames": [0, 11], "loop": false,
       "note": "The lead-in: she tips forward out of idle, once."},
     "swim": {"family": "rika", "record": "Pixo_swim/Pixo_swim.json", "frames": [12, 23], "loop": true,
@@ -53,7 +53,8 @@
     "groups": {
       "ingame_ground": ["idle", "walk", "walk_left", "jump", "attack"],
       "ingame_skills": ["overcharge", "hurt", "rewind"],
-      "ingame_water_death": ["swim", "swim_stroke", "swim_left", "dead"]
+      "ingame_water_death": ["swim", "swim_stroke", "swim_left", "dead"],
+      "ingame_stun": ["stun"]
     },
     "sheet": "ingame_states",
     "sheet_tile": 160,
