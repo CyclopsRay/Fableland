@@ -225,7 +225,10 @@ the demo page writer: `Tools/realm_art/parallax_demo.py`.
 ### 10.1 The standard layers
 
 Every scene uses these names, far to near. They are the map creator's layer roles; a scene uses
-the ones it needs, and splits one into two runs when its things overlap (10.2).
+the ones it needs, and splits one into two runs when its things overlap (10.2). A layer that needs
+two parallax steps is numbered far to near — the harbour town's Middle 1 (the hillside across the
+bay, 0.2) and Middle 2 (the pier, the hut on stilts and the moored boats behind the quay, 0.6), each
+its own run.
 
 | Layer | In the map | Parallax (default) | Holds | Sheet |
 |---|---|---|---|---|

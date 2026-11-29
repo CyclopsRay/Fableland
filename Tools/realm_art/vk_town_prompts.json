@@ -92,6 +92,15 @@
    "kept": null,
    "what": "Free, the realm's foam kit — three long strips that code makes loop and three splashes for the feet of posts, for every waterline (key first).",
    "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Pieces of sea foam for the waterline of a harbour, painted exactly like the foam where the quay meets the water in the attached picture: the same painter, the same chalky gouache brushwork with dry-brushed edges, cream-white foam with pale turquoise shadows, no outlines. Top half: three long, low strips of foam, each running the whole width of the image, one above the other with wide magenta gaps between them, with broken, frothy edges above and below. Bottom half: three small splashes of white water, each as it breaks around the foot of a wooden post, separate from each other. Nothing else: no water, no posts, no stone. {tail}"
+  },
+  "VKC-VK-TOWN-HARBOUR": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "layer": "Middle 2",
+   "kept": null,
+   "what": "Middle 2, in place — the harbour things standing in the water behind the quay (pier, hut on stilts, moored boats), their own run so they move between the hillside and the quay; every other layer's things named and taken away.",
+   "prompt": "Edit the attached picture: keep only the harbour things standing in the water behind the quay, each exactly where it is — the wooden pier on its stilts, the thatched hut on stilts at the pier, the two sailing boats moored at the pier with their masts and sails, and the small boat beside them. {like} {inplace} {complete} Take away everything else, and paint in what it hid of these things: the green hillside and its houses across the water, the houses with their balcony and the timber pergola, the market stalls and their awnings, the crane and the crates, the quay with its posts and chains, the far headland and the lighthouse, the mountains, the clouds, the sun and the sky, the sea, the palm, the leaves and flowers, the boat in the corner, and the two little fighters. {waterline} {key} {tail}"
   }
  }
 }

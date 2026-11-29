@@ -67,6 +67,7 @@ def build(src: Path):
     props = V.magenta(src, "VKC-VK-TOWN-PROPS")
     quay = V.magenta(src, "VKC-VK-TOWN-QUAY")
     fore = V.green(src, "VKC-VK-TOWN-FORE-B")
+    harbour = V.magenta_strict(src, "VKC-VK-TOWN-HARBOUR")       # Middle 2: the pier, the hut on stilts, the moored boats
     far[260:640, 1120:1338, 3] = 0.0                     # the Far run repeated the sun and its reflection: the Sky's
     qtop = V.alpha_box(np.where(np.arange(FH)[:, None] < WALK_Y, quay[..., 3], 0.0), 0.3)[1]
     props[int(qtop) + 3:, :, 3] = 0.0                    # the Props run painted the quay under them: the Quay's
@@ -74,15 +75,20 @@ def build(src: Path):
     # (that took cream houses for a cream wall and hollowed the island; the owner saw it):
     # * the Far run repeated the boats moored in the harbour: they are the Middle run's
     far[412:, 640:1060, 3] = 0.0
-    # * the hut on stilts stands on the Middle run's pier: it moves from the Near run to the Middle
-    #   one, so it never slides off its own pier (things that stand together are one layer)
-    hut = np.zeros_like(near)
-    hut[395:700, 425:700] = near[395:700, 425:700]
+    # * the harbour things (pier, hut on stilts, moored boats) have their own run and layer
+    #   (Middle 2): things that stand together are one layer, and they move between the hillside
+    #   across the bay and the quay. The Near run's hut goes (the Harbour run has it); the Middle
+    #   run keeps only the hillside: nothing below its waterline, and where the harbour's masts and
+    #   sails stood in front of its foot, the notch is filled from the rock around it
     near[395:700, 425:700, 3] = 0.0
-    a = hut[..., 3:4]
-    mid[..., :3] = hut[..., :3] * a + mid[..., :3] * (1 - a)
-    mid[..., 3] = np.maximum(mid[..., 3], hut[..., 3])
-    dedup = {}
+    solid = mid[..., 3] > 0.5
+    low = np.where(solid.any(axis=0), FH - 1 - np.argmax(solid[::-1], axis=0), -1)
+    island_wl = int(np.median(low[150:640][low[150:640] > 0]))
+    mid[island_wl + 6:, :, 3] = 0.0
+    taken = V.dilate(harbour[..., 3] > 0.3, 3) & (mid[..., 3] > 0.3)
+    mid[..., 3] = np.where(taken, 0.0, mid[..., 3])
+    V.fill_from_around(mid, taken & (np.arange(FH)[:, None] < island_wl), radius=12.0)
+    dedup = {"island waterline": island_wl}
 
     # where the concept shows its background (no structure, no corner foliage, no boat)
     struct = (near[..., 3] > 0.3) | (props[..., 3] > 0.3) | (quay[..., 3] > 0.3)
@@ -99,7 +105,9 @@ def build(src: Path):
     horizon_m = V.screen_y(horizon_y)
 
     bd = B.Backdrop(REALM, SET, "VK", CLASS, horizon_m, V.CANVAS, provenance=provenance, area=AREA)
-    for name, px, front in V.STANDARD_FAR:
+    # the standard layers; this scene's Middle is two parallax steps (RealmRepaintPipeline.md §10.1)
+    for name, px, front in (("Sky", 0.02, False), ("Far", 0.06, False), ("Middle 1", 0.2, False),
+                            ("Middle 2", 0.6, False), ("Foreground", 1.2, True)):
         bd.layer(name, px, front=front)
     brief = ("Vanilla Kingdom harbour town at golden hour, mid-century gouache: one run per standard layer from the "
              "approved concept VKC-VK-TOWN-A (GPT Image 2.5, image-to-image), cut by Tools/realm_art/vk_town.py.")
@@ -140,9 +148,19 @@ def build(src: Path):
     # Middle — the hillside town, the moored boats, the pier
     mg = V.grade(mid, concept, background & (mid[..., 3] > 0.9))
     for i, (mask, box) in enumerate(V.separate(mg[..., 3])):
-        with_reflection(f"deco.vkt_mid_{i + 1}", f"Middle {i + 1}", "Middle", mg * mask[..., None], box,
-                        "The middle distance across the harbour: the hillside town, a moored boat, the wooden pier.",
+        with_reflection(f"deco.vkt_mid_{i + 1}", f"Hillside {i + 1}", "Middle 1", mg * mask[..., None], box,
+                        "The hillside town across the bay: small white houses, palms, cypresses, its rocky foot.",
                         "VKC-VK-TOWN-MIDDLE")
+
+    # Middle 2 — the harbour things behind the quay, from their own run
+    hg = V.grade(harbour, concept, background & (harbour[..., 3] > 0.9))
+    for i, (mask, box) in enumerate(V.separate(hg[..., 3], min_px=800)):
+        # a boat whose waterline lies well above the harbour's is out on the bay: it moves with the hillside
+        out_on_bay = box[3] < island_wl + 40
+        with_reflection(f"deco.vkt_harbour_{i + 1}", f"Harbour {i + 1}", "Middle 1" if out_on_bay else "Middle 2",
+                        hg * mask[..., None], box,
+                        "A harbour thing standing in the water behind the quay: the pier on stilts, the thatched hut, a moored boat.",
+                        "VKC-VK-TOWN-HARBOUR")
 
     # Near — two runs: the buildings, then what stands on the quay before them (cut at the walking line)
     def kit(tile, name, img, box, subject, sheet, layer="Near", **meta):

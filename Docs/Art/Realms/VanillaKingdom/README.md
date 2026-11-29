@@ -43,6 +43,7 @@ change those and run the tool; do not edit this page by hand.
 | [`components/VKC-VK-TOWN-QUAY.jpg`](components/VKC-VK-TOWN-QUAY.jpg) | `VKC-VK-TOWN-QUAY` | Battlefield and Front, one run, in place — the quay whole: its paved top (split off by code at the walking line) and its stone face, steps and posts, on magenta. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
 | [`components/VKC-VK-TOWN-FORE-B.jpg`](components/VKC-VK-TOWN-FORE-B.jpg) | `VKC-VK-TOWN-FORE-B` | Foreground, free, second roll — the same four pieces with the green key FIRST in the prompt. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
 | [`components/VKC-VK-TOWN-FOAM.jpg`](components/VKC-VK-TOWN-FOAM.jpg) | `VKC-VK-TOWN-FOAM` | Free, the realm's foam kit — three long strips that code makes loop and three splashes for the feet of posts, for every waterline (key first). | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-TOWN-HARBOUR.jpg`](components/VKC-VK-TOWN-HARBOUR.jpg) | `VKC-VK-TOWN-HARBOUR` | Middle 2, in place — the harbour things standing in the water behind the quay (pier, hut on stilts, moored boats), their own run so they move between the hillside and the quay; every other layer's things named and taken away. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
 
 ## The backdrop's layer set
 
@@ -73,7 +74,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-28 images generated for this realm since the pick, 560 credits. Every prompt as typed, the model, the day and
+29 images generated for this realm since the pick, 580 credits. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

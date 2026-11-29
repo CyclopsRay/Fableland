@@ -643,6 +643,29 @@
    "credits": 20,
    "kept": null,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-TOWN-FOAM.jpg"
+  },
+  {
+   "file": "VKC-VK-TOWN-HARBOUR.jpg",
+   "original": "VKC-VK-TOWN-HARBOUR.png",
+   "id": "VKC-VK-TOWN-HARBOUR",
+   "world": "VK",
+   "letter": "HARBOUR",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1495851,
+   "generated": "2026-11-29 18:19",
+   "source": "Tripo Studio web / generate-image/20261129/745ce4de-c08b-4aef-8cbf-79e6b14cf2d8/image.png",
+   "prompt": "Edit the attached picture: keep only the harbour things standing in the water behind the quay, each exactly where it is — the wooden pier on its stilts, the thatched hut on stilts at the pier, the two sailing boats moored at the pier with their masts and sails, and the small boat beside them. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it. Take away everything else, and paint in what it hid of these things: the green hillside and its houses across the water, the houses with their balcony and the timber pergola, the market stalls and their awnings, the crane and the crates, the quay with its posts and chains, the far headland and the lighthouse, the mountains, the clouds, the sun and the sky, the sea, the palm, the leaves and flowers, the boat in the corner, and the two little fighters. The base of each thing on the water is one straight level waterline, with no water painted under it. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "kind": "components",
+   "what": "Middle 2, in place — the harbour things standing in the water behind the quay (pier, hut on stilts, moored boats), their own run so they move between the hillside and the quay; every other layer's things named and taken away.",
+   "input": "VKC-VK-TOWN-A",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-TOWN-HARBOUR.jpg"
   }
  ],
  "note": "Every image generated for this realm since the pick. Originals are not in git: Tools/art_originals.py finds one by id."

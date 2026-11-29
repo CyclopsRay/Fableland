@@ -6,7 +6,7 @@ its backdrop. Written by `Tools/style_exploration/realm_homes.py`; the facts are
 
 | Realm | Home | Picked direction | Concept | Explored | Since the pick |
 |---|---|---|---|---:|---:|
-| **Vanilla Kingdom** — Beach — Pomegraknight's home (`VK`) | [`VanillaKingdom/`](VanillaKingdom/README.md) | **VK-B** — mid-century gouache picture book | [`VK-B.jpg`](VanillaKingdom/concept/VK-B.jpg) | 7 | 28 |
+| **Vanilla Kingdom** — Beach — Pomegraknight's home (`VK`) | [`VanillaKingdom/`](VanillaKingdom/README.md) | **VK-B** — mid-century gouache picture book | [`VK-B.jpg`](VanillaKingdom/concept/VK-B.jpg) | 7 | 29 |
 | **Starland** — Starfield (`SL`) | [`Starland/`](Starland/README.md) | **SL-A** — flat minimalist poster | [`SL-A.jpg`](Starland/concept/SL-A.jpg) | 3 | 0 |
 | **Banboo Maze** — Wulin 武林 (`BM`) | [`BambooMaze/`](BambooMaze/README.md) | **BM-A** — freehand ink 写意 | [`BM-A.jpg`](BambooMaze/concept/BM-A.jpg) | 2 | 0 |
 | **HollowCastle** — Dungeon (`HC`) | [`HollowCastle/`](HollowCastle/README.md) | **HC-C** — dark fairy-tale gouache | [`HC-C.jpg`](HollowCastle/concept/HC-C.jpg) | 7 | 0 |

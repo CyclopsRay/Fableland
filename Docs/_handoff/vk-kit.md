@@ -66,6 +66,14 @@ scenes). Town v4, castle v5. Known compromise: the Middle layer now holds the hi
 bay and the harbour things behind the quay at one parallax (0.2); a run per group (the hillside;
 the pier, the hut and the boats) would let them move apart — a prompt for the next scene.
 
+**The harbour's own layer (2026-11-29, the owner: "Yes, one image"):** `VKC-VK-TOWN-HARBOUR`
+(18:19, 20 credits, kept; counter 1560 → 1540) — the pier, the hut on stilts and the moored boats
+in their own run, every other layer's things named and taken away. Middle 1 (the hillside, 0.2)
+keeps nothing below its waterline and has the notch the harbour's masts and sails left at its foot
+filled from the rock around it; Middle 2 (0.6) holds the harbour; a boat out on the bay (its
+waterline high) goes with Middle 1. Keyed strictly (the sails had a magenta rim). Town v5.
+**Session total: 25 images, 500 credits.**
+
 **Town verdict:** per-layer runs rebuild the scene as well as the castle's feature sheets did,
 in half the images. Lost: the white foam along the quay's waterline (cut away — next time a thin
 Front piece of its own), the palms' thin trunks on the lighthouse headland, and the corner details

@@ -208,6 +208,17 @@ def trim_foot(part: np.ndarray, sea: np.ndarray, frac: float = 0.12, tol: float 
     return int(water.sum())
 
 
+def fill_from_around(img: np.ndarray, holes: np.ndarray, radius: float = 10.0) -> None:
+    """Paint `holes` from the paint around them (a normalised blur of the sheet's own colours),
+    opaque where the surroundings are: the notch a nearer run's mast or sail leaves in a hillside's
+    foot, seen only when the layers slide apart."""
+    keep = ((img[..., 3] > 0.5) & ~holes).astype(np.float32)
+    w = C.blur(keep, radius)
+    for ch in range(3):
+        img[..., ch] = np.where(holes, C.blur(img[..., ch] * keep, radius) / np.maximum(w, 1e-3), img[..., ch])
+    img[..., 3] = np.where(holes, np.clip(w * 1.6, 0.0, 1.0), img[..., 3])
+
+
 def reflect(piece: np.ndarray, sea: np.ndarray, horizon_y: float, squash: float = 0.7, depth_m: float = 3.0,
             strength: float = 0.55, fade: float = 1.5, tint: float = 0.35):
     """The reflection of a thing standing in the water, in place, column by column: each column of
