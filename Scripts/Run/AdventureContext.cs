@@ -40,4 +40,8 @@ public sealed class AdventureContext
     /// and role, the seals the run carries. Computed by <see cref="RunState"/> at entry; the
     /// arena applies it to every body and never asks the run why.</summary>
     public ArenaRules Rules = ArenaRules.None;
+    /// <summary>The foe level this fight is fought at when something sets it directly — Testing's
+    /// foe-level setting (Docs/TestingMode.gdd §3.4). 0 = the rule: the day's outside zone 6,
+    /// 7 at a gate, 8 at the core (FOES §2). A run never sets it.</summary>
+    public int FoeLevel;
 }

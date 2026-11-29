@@ -200,6 +200,55 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### A fight played through `RunState` outside a run must stop at the run's doors (v0.13.4, testing-mode; designed around)
+- **Symptom (avoided):** `SaveActiveRun` claims slot 1 whenever no slot is active, every goal
+  resolution and day end checkpoints, and `EndRun` deletes the active slot. A feature that reuses
+  the run's fight (Testing) would write into, or delete, the player's save.
+- **Rule:** guard the doors themselves, at their top — the one writer (`SaveActiveRun`), the one
+  deleter (`EndRun`), and every exit (`EndDay`, `ReturnToMap`, `SaveAndQuit`,
+  `TryRecoverFromBossFailure`) — and have `NewRun` and a slot load clear the flag. Prove it with
+  a real save in the scratch folder, held in memory, compared byte and time before and after
+  (`TestingCheck` holds the player's run in slot 2).
+- **Why:** the arena must not know it is in a test (it is the run's own fight); the run is the
+  one owner of saving, so the guard belongs where saving is decided.
+
+### Code that walks the overworld on a fight's result must ask for the overworld first (v0.13.4, testing-mode; designed around)
+- **Symptom (avoided):** `OnCapitalWon` → `UnleashClaw` walks `Graph.Nodes`. A sandbox run (and
+  any run state without a map) has `Graph == null`, so a held Claw at a test's 4-1 would have
+  thrown.
+- **Rule:** an effect that changes the overworld asks `Graph != null` before it starts; with no
+  overworld it does nothing (the Claw: nothing to crack).
+- **Why:** a fight is no longer always entered from the run's map: Testing builds a run with no
+  overworld at all.
+
+### An `OptionButton` widens to its longest entry (v0.13.4, testing-mode, the Testing screen; designed around)
+- **Symptom (avoided):** `fit_to_longest_item` is on by default, so a dropdown of 47 map names
+  ("… · Wulin · claim, protect, destroy, slaughter") sets its column's minimum width to the
+  longest — wider than the window.
+- **Rule:** in a column, `FitToLongestItem = false`, `ClipText = true`,
+  `TextOverrunBehavior = TrimEllipsis`, `SizeFlagsHorizontal = ExpandFill`
+  (`TestingSetupController.NewOptions`).
+- **Why:** a container sizes a column by its children's minimum widths, and that default makes
+  the longest entry the dropdown's minimum.
+
+### A `SpinBox` rounds its value to its step — a 0.05 step turned gravity ×0.64 into ×0.65 (v0.13.4, testing-mode, the Testing screen; found in a capture)
+- **Symptom:** the Void Frontier's gravity, set to 0.64 (two gates won: 0.8 × 0.8), showed as
+  0.65 in the Testing screen; the next edit of any field would have saved 0.65.
+- **Rule:** a box's step is its precision. Give a value the precision it really takes (the
+  gravity ladder: three decimals, step 0.001) and move the arrows by `CustomArrowStep`. Read a
+  shown setup back from the controls in the check (`TestingSetupController.ReadBack`): showing
+  must not edit.
+- **Why:** the same lesson as the map dialog that could not show "*" (v0.10.7): a control that
+  cannot hold a value changes it silently on the next Apply.
+
+### The debug overlay's DBG / SKIP / TEST column covers a page's right edge (v0.13.4, testing-mode, the Testing screen; found in the first capture)
+- **Symptom:** the first capture of the Testing screen had DBG*, SKIP and TEST over its third
+  column's dropdown arrows and the backpack's Enchanted box.
+- **Rule:** a full-screen page built while DEBUG may be on leaves the right ~76 px free (the
+  buttons sit `BtnW + BtnMargin` = 66 px from the edge, centred vertically).
+- **Why:** the debug buttons are an overlay drawn over every scene, so a page cannot lay itself
+  out around them.
+
 ### Tripo edits for the main page: what the generator had to learn (v0.13.3, mainpage, tooling)
 - **Swap an input picture by closing the attached one first.** Click the attached thumbnail's
   close button (the `button` holding `.i-tripo:close`, class `right-1`), then set the new file,

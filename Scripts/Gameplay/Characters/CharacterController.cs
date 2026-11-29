@@ -40,7 +40,10 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	[ExportGroup("Stats")]
 	[Export] public float MaxHP = 200f;
 	[Export] public int MaxLives = 3;
-	[Export] public float MaxUltCharge = 1500f;
+	/// <summary>Every kit's ult ring unless its scene says otherwise (none does, v0.13.2): what
+	/// Testing's ult % is a share of (Docs/TestingMode.gdd §3.3).</summary>
+	public const float DefaultMaxUltCharge = 1500f;
+	[Export] public float MaxUltCharge = DefaultMaxUltCharge;
 	[Export] public float UltChargeDealtRate = 1f;     // charge per point of damage dealt
 	[Export] public float UltChargeReceivedRate = 2f;  // charge per point of damage received
 	/// <summary>Charge gained every second the body is alive. 0 for protagonists; a boss's row

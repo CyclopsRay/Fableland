@@ -9,6 +9,19 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.13.4** — **Testing mode (DEBUG → TEST).** The `testing-mode` session's branch
+  (`claude/upbeat-mccarthy-4d93f9`, 3 unversioned commits on v0.13.2) merged on the owner's
+  "Yes, land it", with no conflict. Any fight set up freely — place, boss, map, rules, zone 6, a
+  team of up to five with their state, backpack, day, foe level, seed — and played as the run's
+  own fight through its handshake (`RunState.BeginTestFight` over `BuildAdventure`, extracted
+  from `BeginAdventure` with no change in behaviour), never saved, back to the unchanged setup
+  after every way out; presets and the last fight (the default; a run's too, in debug builds) in
+  `user://testing/`. The run's save writer, deleter and exits refuse a sandbox run; the arena's
+  only change is `AdventureContext.FoeLevel` (0 = the rule). New: `Scenes/Testing/`,
+  `Scripts/Testing/`, `RunState.Sandbox.cs`, `TestingCheck` (89 checks). Docs:
+  `Docs/TestingMode.gdd` (v1), `Docs/DEBUG_MODE.md` §12, `Docs/Instructions/40-QA.md`,
+  `HANDOFF.md` §0, `CLAUDE.md` and `AGENTS.md` (the testing check in "Verify before committing"),
+  KNOWLEDGE v0.13.4; the session's own record is `Docs/_handoff/testing-mode.md`.
 - **0.13.3** — **The main page and the save book, as concepts.** The `mainpage-concept`
   session's branch (`claude/mainpage-concept-d266c2`, 12 unversioned commits on v0.13.1) merged
   on the owner's "main page and save page session completed its mission. Now push that part",

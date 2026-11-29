@@ -44,7 +44,9 @@ live in `Migration.md` (see §0 for the delivered prototype).
   headless content check in `Docs/Instructions/40-QA.md` §(2); for bosses, kits, input, hit
   intake or slopes also the boss check, `res://Scenes/Bosses/BossFightCheck.tscn`; for the
   world pool, map generation, saves, the run flow or a shipped map also the run check,
-  `res://Scenes/Run/RunWalkCheck.tscn` — it plays real runs and never touches `user://`).
+  `res://Scenes/Run/RunWalkCheck.tscn` — it plays real runs and never touches `user://`; for
+  Testing, the sandbox run or the run's save and exit doors also the testing check,
+  `res://Scenes/Testing/TestingCheck.tscn`).
 
 ## Conventions (details in KNOWLEDGE.md / Units.cs)
 - **Units (v0.12.23):** 64 px/m, shown at 32 — the world camera rests at zoom 0.5

@@ -39,7 +39,9 @@ live in `Migration.md` (see §0 for the delivered prototype).
   match scenes). Remember static checks miss type/API-existence errors — do a real build
   when a toolchain is available (`dotnet build Fableland.csproj`), then the headless checks
   in `Docs/Instructions/40-QA.md` §(2) that cover what you touched: map content, boss
-  fights, and the run walk (it plays real runs and never touches `user://`).
+  fights, the run walk (it plays real runs and never touches `user://`), and for Testing, the
+  sandbox run or the run's save and exit doors the testing check
+  (`res://Scenes/Testing/TestingCheck.tscn`).
 
 ## Conventions (details in KNOWLEDGE.md / Units.cs)
 - **Units (v0.12.23):** 64 px/m, shown at 32 — the world camera rests at zoom 0.5

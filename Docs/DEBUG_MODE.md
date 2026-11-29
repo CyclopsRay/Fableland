@@ -4,7 +4,7 @@ Everything the debug/QA tooling does, in one place. Cross-referenced from
 `Docs/Instructions/40-QA.md` §1(4) (in-game debug harnesses). Code lives in
 `Scripts/Debug/` (`DebugManager.cs`, `ProtagonistRoster.cs`, `DebugLogEntry.cs`)
 plus per-system knobs noted below. Current as of **v0.11.0** (§10: boss fights; §11: tooling
-that starts a run).
+that starts a run; §12: Testing, 2026-11-30).
 
 `DebugManager` is a **`CanvasLayer` autoload** — it persists across every scene
 (Menu, Map, Arena, Shelter, Event, RunOver), so all of its controls are reachable
@@ -21,6 +21,7 @@ Top-right corner, **always visible** in every scene. Click to toggle debug mode
 
 Debug mode ON gates:
 - The **SKIP** button (appears under `DBG`).
+- The **TEST** button (appears under SKIP) — Testing, the DIY fight mode (§12).
 - **Key 4** — the protagonist page (§4).
 - **The shelter Team Build menu's item & roster visibility** (§9) — with debug ON it
   additionally lists PumpKing and all 13 catalog items for assignment.
@@ -199,6 +200,28 @@ must be kept off the real slots:
   FABLELAND_SAVE_DIR=/tmp/scratch -a Godot --args --path . -s capture.gd`.
 - A capture script that opens arenas itself must let one leave the tree before adding the
   next: an arena adopts the first node in group `player` it finds (KNOWLEDGE.md, v0.11.0).
+
+## 12. Testing — the TEST button (unversioned, 2026-11-30)
+
+Testing lives under DEBUG mode (the owner: no icon of its own). While DBG is on, a **TEST**
+button sits under SKIP. It opens the Testing screen (`Scenes/Testing/TestingSetup.tscn`,
+`Docs/TestingMode.gdd`) from anywhere no run is being played — the title screen, the map
+editor's browser, the run-over screen, a debug arena. On a run's map, in a shelter, an event or a
+run's fight it does not open, and says why ("Save & Quit first"). In a test fight it reads
+**SETUP** and goes back to the setup.
+
+The screen sets every input a real fight reads — place (an outer realm, or zone 6's gates and
+core), world, node level, band, goal, any of the 13 bosses, any map (dealt as a run would, picked,
+or the legacy arena), the VOID drawing, realm law, zone 6's variant, gravity and seals, Māra's
+sealed powers, day, foe level, seed, node id, a team of up to five with each fighter's HP, bonuses,
+ult ring, held item, mushroom and cooldowns, and the backpack — and **FIGHT** plays it as a real
+run's fight: permadeath, Tab switching, items, rewards. Every way out comes back to the setup as it
+was, with a line saying what happened and what the run would have paid. It opens on **the last
+fight** — a test's, or (debug builds) the last fight a run entered. Presets: Save / Save as… /
+Delete, in `user://testing/` (never the save slots; a test never saves or deletes a slot).
+
+Unlike §10's staged boss fights (the no-run debug arena: three lives, R to restart), a test fight is
+the run's path. Both stay. The check is `Scenes/Testing/TestingCheck.tscn` (`40-QA.md`).
 
 ---
 

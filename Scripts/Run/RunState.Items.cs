@@ -305,7 +305,8 @@ public partial class RunState
         if (!clawReady)
             foreach ((string defId, string _) in PossessionItems(null))
                 if (defId == ClawItemId) clawReady = true;
-        if (clawReady) UnleashClaw(node);
+        // A Testing fight has no overworld: no realm to crack, nowhere to be thrown.
+        if (clawReady && Graph != null) UnleashClaw(node);
         if (node.Zone == ClawWorldAbbr && !OwnsItem(ClawItemId))
         {
             AddItem(ClawItemId);

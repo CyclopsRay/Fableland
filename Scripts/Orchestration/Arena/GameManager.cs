@@ -250,8 +250,10 @@ public partial class GameManager : Node2D
         // Foe level (FOES §2): day-based outside zone 6; zone 6 is per-node — LV5 nodes fight
         // level-7 ("Hellish"), the LV6 core fights level-8 ("God-Forbid"). The debug knob is
         // only consulted when NO run exists (its default of 1 must never clamp a real run).
+        // A handshake that names a foe level (Testing's setting) is fought at it.
         FoeLevel = _hasRun
-            ? (_nodeLevel >= 6 ? 8 : _nodeLevel == 5 ? 7 : FoeStats.LevelForDay(day))
+            ? (adv.FoeLevel > 0 ? Mathf.Clamp(adv.FoeLevel, 1, 8)
+               : _nodeLevel >= 6 ? 8 : _nodeLevel == 5 ? 7 : FoeStats.LevelForDay(day))
             : (DebugFoeLevel > 0 ? DebugFoeLevel : FoeStats.LevelForDay(day));
 
         // Determinism (C2): every arena random draw flows from this seed-derived stream, never
