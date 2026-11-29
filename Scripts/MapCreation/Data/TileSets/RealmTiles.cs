@@ -154,12 +154,14 @@ internal static class RealmTiles
     /// this are generated (`Tools/realm_art/backdrop.py`).
     /// </summary>
     public static TileDef Backdrop(string set, string realmDir, string id, string name,
-        float widthMeters, float heightMeters, string color, string stem) => new()
+        float widthMeters, float heightMeters, string color, string stem, string waterFx = null) => new()
     {
         Id = id, DisplayName = name, Category = TileCategory.Decoration, TileSet = set,
         FootprintW = CellsOf(widthMeters), FootprintH = CellsOf(heightMeters),
         AllowedRoles = LayerRoleMask.Any, EditorColor = color,
         SpriteSlot = Sprite(realmDir, "Backdrop", stem), SpriteFillFootprint = true,
+        // a piece of water (the sea, a reflection, foam, the near water's mirror) moves in play
+        Props = string.IsNullOrWhiteSpace(waterFx) ? null : new Dictionary<string, string> { [TileProps.WaterFx] = waterFx },
     };
 
     private static int CellsOf(float meters) =>
