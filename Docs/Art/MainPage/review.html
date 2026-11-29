@@ -99,6 +99,19 @@ textarea { width: 100%; box-sizing: border-box; min-height: 46px; resize: vertic
 .made img { width: 100%; height: auto; border-radius: 4px; display: block; border: 1px solid var(--line); }
 .made figcaption, .small { font-size: 13px; color: var(--ink-2); }
 code { font: 12.5px var(--mono); }
+/* round 1b: the hero picture, its zone marks, the brief checklist, the layer strip */
+.heroimg { position: relative; max-width: 100%; }
+.heroimg img { display: block; width: 100%; height: auto; border-radius: 6px; cursor: zoom-in; box-shadow: 0 18px 40px -24px rgba(0,0,0,.45); }
+.marks span { position: absolute; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; background: rgba(18,16,22,.82);
+  color: #fff; border: 2px solid #fff; display: grid; place-items: center; font: 700 18px var(--display); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.marks.on span { opacity: 1; }
+.checks { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 80ch; color: var(--ink-2); }
+.checks b { color: var(--ink); font-weight: 600; }
+.layers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.layers figure { margin: 0; display: grid; gap: 6px; }
+.layers img { width: 100%; height: auto; border-radius: 4px; display: block; border: 1px solid var(--line); cursor: zoom-in; }
+.layers figcaption { font-size: 13px; color: var(--ink-2); }
+@media (max-width: 860px) { .layers { grid-template-columns: minmax(0, 1fr); } }
 dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; }
 dialog::backdrop { background: rgba(10,8,14,.86); }
 dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4px; }
@@ -108,16 +121,69 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
 
 <div class="wrap">
   <header class="lede">
-    <div class="eyebrow">Fableland · main page · concept round 1 · 29 Nov 2026</div>
-    <h1>The main page: first concepts</h1>
-    <p>Five realms around the VOID, drawn in Tripo (GPT Image 2.5) from your sketch, the five protagonists' pictures and a swatch of each realm's picked style. Three versions of the page at rest, and two hover states drawn on version A. Nothing is built in the game yet: this round is for discussion.</p>
-    <p class="quote">“The main theme vibe is pale, all the realms beneath the protagonists are ruined and devoured by the VOID, and are losing their color. Only those protagonists still have their original color.”</p>
-    <div class="status"><b>5 pictures</b> · 100 credits (1440 → 1340) · tap your answers below; they save here for the sessions to read · <span class="save" id="save">connecting…</span></div>
+    <div class="eyebrow">Fableland · main page · concept round 1b · 29 Nov 2026</div>
+    <h1>The main page: the continent from above</h1>
+    <p>Your new brief: the whole continent, our map, from high above in extreme perspective; the void spreading from the middle and cutting it apart; every land seen from above; the fighters in new poses, the near ones large and the far ones small; all in watercolour. Painted layer by layer in Tripo (GPT Image 2.5). Round 1's pictures are further down for reference. Nothing is built in the game yet.</p>
+    <p class="quote">“The whole theme should looks like a bird view over the whole continent, our map.”</p>
+    <div class="status"><b>8 pictures</b> · 160 credits (1440 → 1280) · 2 left in this round · tap your answers below; they save here for the sessions to read · <span class="save" id="save">connecting…</span></div>
   </header>
 
+  <section aria-labelledby="b-h">
+    <h2 id="b-h">MP-D · the continent, cut apart by the void</h2>
+    <div class="heroimg">
+      <img id="mpd" src="img/MP-D.jpg" alt="The continent seen from high above, split by black chasms of void around a central abyss; five protagonists flying above their lands">
+      <div class="marks" id="marks" aria-hidden="true">
+        <span style="left:33%;top:11%">1</span><span style="left:73%;top:10%">2</span><span style="left:9%;top:44%">3</span>
+        <span style="left:94%;top:40%">4</span><span style="left:61%;top:72%">5</span><span style="left:57%;top:7%">6</span>
+      </div>
+    </div>
+    <div class="controls"><button class="chip" id="marksBtn" aria-pressed="false">Show zone numbers</button></div>
+    <ul class="checks">
+      <li><b>Bird's-eye, extreme perspective:</b> the near lands fill the bottom, the far ones shrink toward the horizon.</li>
+      <li><b>Near three large, far two small:</b> Cleopastar, Sifu Pangda and Pomegraknight near; Pixolotl and PumpKing far and hazier.</li>
+      <li><b>Lands from above, with features:</b> the Vanilla Kingdom's coast, harbour, lighthouse and castles; Starland's stone head, obelisks and sword; the Banboo Maze's karst peaks and temple; the Forgotten City's pyramid; the Kingdom of Horror's castle and dead wood.</li>
+      <li><b>The void from the middle:</b> chasms spread out from the abyss and cut the continent; rivers fall in as waterfalls, broken pieces tumble into the dark, stars inside.</li>
+      <li><b>New poses:</b> none of the five stands as it does in the game.</li>
+      <li><b>Watercolour:</b> one painting over the layers below.</li>
+    </ul>
+    <div class="layers">
+      <figure><img src="img/MP-L1.jpg" alt="Layer 1: the continent alone" loading="lazy"><figcaption>1 · the continent alone, from a perspective layout</figcaption></figure>
+      <figure><img src="img/MP-L2.jpg" alt="Layer 2: the five fighters in new poses on magenta" loading="lazy"><figcaption>2 · the fighters in new poses, cut out</figcaption></figure>
+      <figure><img src="img/composite.jpg" alt="The fighters placed on the continent in perspective" loading="lazy"><figcaption>3 · placed in perspective, then repainted as one watercolour → MP-D</figcaption></figure>
+    </div>
+    <div class="qs">
+      <div class="q">
+        <h3>Is this the direction?</h3>
+        <div class="opts" data-q="direction_d">
+          <button class="chip" data-v="yes">Yes, this is it</button>
+          <button class="chip" data-v="close">Close: change what I note</button>
+          <button class="chip" data-v="no">No</button>
+        </div>
+        <textarea id="direction_note" data-note="direction_note" placeholder="What to change, move, add or remove"></textarea>
+      </div>
+      <div class="q">
+        <h3>The watercolour grain</h3>
+        <p class="why">The final pass added a heavy speckled granulation all over.</p>
+        <div class="opts" data-q="texture">
+          <button class="chip" data-v="keep">Keep it</button>
+          <button class="chip" data-v="smoother">Smoother, wetter washes</button>
+        </div>
+      </div>
+      <div class="q">
+        <h3>How grey are the lands at rest?</h3>
+        <p class="why">Hovering a zone would give its land its colour back (layer 1 shows those colours).</p>
+        <div class="opts" data-q="pale">
+          <button class="chip" data-v="right">Right as in MP-D</button>
+          <button class="chip" data-v="paler">Paler still</button>
+          <button class="chip" data-v="less">Keep more colour</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section aria-labelledby="try-h">
-    <h2 id="try-h">Try the hover</h2>
-    <p>Move the cursor over a zone (on a phone: tap it). Zone 5 and zone 6 have hover pictures; zones 1 to 4 behave like zone 5 and get theirs once you pick a direction. The six round icons are where the interface buttons would go, not part of the painting.</p>
+    <h2 id="try-h">Round 1 (superseded) · try the hover</h2>
+    <p>Round 1 painted your sketch flat, before the new brief. It stays here because it shows the hover idea: move the cursor over a zone (on a phone, tap it). Zones 5 and 6 have hover pictures. The new direction gets its own once you approve it. The six round icons mark where the interface buttons would go; they are not part of the painting.</p>
     <div class="stage" id="stage">
       <img id="im-rest" src="img/MP-A.jpg" alt="Concept A at rest: five pale realms around the VOID king, the protagonists in colour">
       <img id="im-5" class="off" src="img/MP-H5.jpg" alt="Zone 5 hovered: the Vanilla Kingdom in colour, Pomegraknight running">
@@ -142,8 +208,8 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
   </section>
 
   <section aria-labelledby="pick-h">
-    <h2 id="pick-h">1 · Which direction?</h2>
-    <p>The same layout and characters in three treatments of the VOID. Tap a picture to see it large.</p>
+    <h2 id="pick-h">Round 1's three versions (superseded)</h2>
+    <p>The same flat layout in three treatments of the VOID. Tap a picture to see it large.</p>
     <div class="cards" id="cards">
       <article class="card" data-c="A">
         <figure><img src="img/MP-A.jpg" alt="Concept A, torn pages" loading="lazy"></figure>
@@ -164,14 +230,6 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
         <p>Each realm's colour is pulled away in a ribbon into the tornado. The palest of the three, and its VOID king is the plainest shadow. The zone borders are faint.</p>
       </article>
     </div>
-    <div class="pickrow" data-q="concept">
-      <button class="chip" data-v="A">Pick A</button>
-      <button class="chip" data-v="B">Pick B</button>
-      <button class="chip" data-v="C">Pick C</button>
-      <button class="chip" data-v="mix">A mix (say which below)</button>
-    </div>
-    <textarea id="concept_note" data-note="concept_note" placeholder="Optional: what to take from which, e.g. A's torn pages with C's paleness"></textarea>
-    <p class="small">One thing none of them does yet: each realm in its own medium (pixel art, shadow theatre, flat poster…). One AI picture paints everything in one style. In the game each realm would be its own layer, painted in its own medium.</p>
   </section>
 
   <section aria-labelledby="zones-h">
@@ -180,14 +238,14 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
       <img src="img/zones.jpg" alt="Concept A with the six zones outlined and numbered" loading="lazy">
       <div class="tablebox">
         <table>
-          <thead><tr><th>Zone</th><th>Protagonist</th><th>Realm</th></tr></thead>
+          <thead><tr><th>Zone</th><th>Protagonist</th><th>Realm</th><th>In MP-D</th></tr></thead>
           <tbody>
-            <tr><td class="n">1</td><td>Pixolotl</td><td>The Forgotten · pixel art</td></tr>
-            <tr><td class="n">2</td><td>PumpKing</td><td>Kingdom of Horror · shadow theatre</td></tr>
-            <tr><td class="n">3</td><td>Cleopastar</td><td>Starland · flat poster <span class="tbd">(see 3)</span></td></tr>
-            <tr><td class="n">4</td><td>Sifu Pangda</td><td>Banboo Maze · ink <span class="tbd">(see 3)</span></td></tr>
-            <tr><td class="n">5</td><td>Pomegraknight</td><td>Vanilla Kingdom · gouache picture book</td></tr>
-            <tr><td class="n">6</td><td>the VOID king</td><td>the VOID · click to enter the game</td></tr>
+            <tr><td class="n">1</td><td>Pixolotl</td><td>The Forgotten</td><td>far</td></tr>
+            <tr><td class="n">2</td><td>PumpKing</td><td>Kingdom of Horror</td><td>far</td></tr>
+            <tr><td class="n">3</td><td>Cleopastar</td><td>Starland <span class="tbd">(see 3)</span></td><td>near</td></tr>
+            <tr><td class="n">4</td><td>Sifu Pangda</td><td>Banboo Maze <span class="tbd">(see 3)</span></td><td>near</td></tr>
+            <tr><td class="n">5</td><td>Pomegraknight</td><td>Vanilla Kingdom</td><td>near</td></tr>
+            <tr><td class="n">6</td><td>the VOID king</td><td>the VOID · click to enter the game</td><td>centre</td></tr>
           </tbody>
         </table>
       </div>
@@ -220,25 +278,15 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
         <textarea id="realm_note" data-note="realm_note" placeholder="Optional"></textarea>
       </div>
       <div class="q">
-        <h3>4 · How pale at rest?</h3>
-        <div class="opts" data-q="pale">
-          <button class="chip" data-v="paler">Paler than all three</button>
-          <button class="chip" data-v="C">Like C</button>
-          <button class="chip" data-v="A">Like A</button>
-          <button class="chip" data-v="less">Less pale</button>
-        </div>
-      </div>
-      <div class="q">
-        <h3>5 · Anything to move?</h3>
-        <p class="why">I read the knight in zone 5 as seen from behind, facing the VOID king (her face isn't drawn in the sketch).</p>
+        <h3>4 · Pomegraknight from behind?</h3>
+        <p class="why">In MP-D she flies away from us toward the VOID king, seen from behind (her face isn't drawn in your sketch either).</p>
         <div class="opts" data-q="pome_view">
           <button class="chip" data-v="behind">Yes, from behind</button>
           <button class="chip" data-v="face">Show her face</button>
         </div>
-        <textarea id="move_note" data-note="move_note" placeholder="Anything else to move, add or remove"></textarea>
       </div>
       <div class="q">
-        <h3>6 · Who is the VOID king?</h3>
+        <h3>5 · Who is the VOID king?</h3>
         <p class="why">The game's final stage is already called Zone 6. Its Void Frontier is ruled by the Unwritten, a faceless figure of torn pages; Avīci's ruler is Māra.</p>
         <div class="opts" data-q="void_king">
           <button class="chip" data-v="unwritten">The Unwritten</button>
@@ -248,7 +296,7 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
         </div>
       </div>
       <div class="q">
-        <h3>7 · Clicking zone 6 enters the game. Then what?</h3>
+        <h3>6 · Clicking zone 6 enters the game. Then what?</h3>
         <p class="why">Today, Play opens the three save slots.</p>
         <div class="opts" data-q="zone6_click">
           <button class="chip" data-v="slots">Open the save slots</button>
@@ -256,7 +304,7 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
         </div>
       </div>
       <div class="q">
-        <h3>8 · Where does Quit go?</h3>
+        <h3>7 · Where does Quit go?</h3>
         <p class="why">Today's title screen has a Quit button; it isn't among your six icons.</p>
         <div class="opts" data-q="quit">
           <button class="chip" data-v="icon">A seventh icon</button>
@@ -265,7 +313,7 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
         </div>
       </div>
       <div class="q">
-        <h3>9 · What is “testing”?</h3>
+        <h3>8 · What is “testing”?</h3>
         <p class="why">Map creation is hidden from players in release builds today.</p>
         <div class="opts" data-q="testing_release">
           <button class="chip" data-v="hide">Hide it from players too</button>
@@ -274,7 +322,7 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
         <textarea id="testing_note" data-note="testing_note" placeholder="Which screen it opens"></textarea>
       </div>
       <div class="q">
-        <h3>10 · Clicking zones 1 to 5</h3>
+        <h3>9 · Clicking zones 1 to 5</h3>
         <div class="opts" data-q="zones_click">
           <button class="chip" data-v="nothing">Nothing happens</button>
           <button class="chip" data-v="card">Shows that protagonist</button>
@@ -287,7 +335,7 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
 
   <section aria-labelledby="made-h">
     <h2 id="made-h">How they were made</h2>
-    <p>Tripo takes one input picture per job, so everything went onto a reference board, with no text on it. A was drawn from the sheet, B and C from the collage, the two hover pictures by editing A.</p>
+    <p>Tripo takes one input picture per job, so everything went onto a board with no text on it. Round 1: A from the sheet, B and C from the collage, the two hover pictures by editing A. Round 1b: the continent from a perspective layout drawn in code (five lands, chasms, the abyss), the fighters from their designs, then the cut-out fighters placed on the continent and the whole repainted.</p>
     <div class="made">
       <figure><img src="img/sketch.jpg" alt="The owner's sketch" loading="lazy"><figcaption>Your sketch</figcaption></figure>
       <figure><img src="img/board_sheet.jpg" alt="Reference sheet" loading="lazy"><figcaption>Reference sheet: the sketch, each protagonist beside its realm</figcaption></figure>
@@ -373,7 +421,9 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
 
   // large view
   const big = document.getElementById("big");
-  document.querySelectorAll(".card figure img").forEach(im => im.addEventListener("click", () => {
+  const marks = document.getElementById("marks"), marksBtn = document.getElementById("marksBtn");
+  marksBtn.addEventListener("click", () => { const on = !marks.classList.contains("on"); marks.classList.toggle("on", on); marksBtn.setAttribute("aria-pressed", String(on)); });
+  document.querySelectorAll(".card figure img, #mpd, .layers img").forEach(im => im.addEventListener("click", () => {
     big.querySelector("img").src = im.src; big.querySelector("img").alt = im.alt;
     if (big.showModal) big.showModal();
   }));

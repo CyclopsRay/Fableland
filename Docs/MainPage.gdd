@@ -1,7 +1,8 @@
 # Main page (the title screen) — GDD v0.0 — DRAFT
 
 > **Status: DRAFT for discussion, 2026-11-29. Nothing is built.** This holds the owner's sketch
-> and words, the first round of concept art and the questions they raise. The owner's plan:
+> and words, two rounds of concept art (round 1, then round 1b after the owner's new brief —
+> **MP-D** is the current picture) and the questions they raise. The owner's plan:
 > *"Let's first create the concept, then discuss, then separate into detail."* After the
 > owner's review this becomes a real GDD (numbers, decisions) and the build is split into
 > detail sessions (§8). Every number here is **provisional**; every unknown is marked **TBD**.
@@ -29,20 +30,36 @@ The sketch: `Docs/Art/MainPage/owner_sketch.jpg` (original in
 3. "Enter the game is click on zone 6."
 4. "All the irrelevant settings go below, at the left corner: settings, map creation, testing,
    credits, trophy and dictionary."
+5. After round 1 (the direction this draft now follows): "no, you don't get my point. The whole
+   theme should looks like a bird view over the whole continent, our map.
+   整个图片应该符合透视原理，近处的三个角色更大，远处的小一些。所有的城市都是俯视图，比如VK就有海岸线，小城市和城堡等。不用全部画出来，但是需要有些特征。希望有极致的透视。然后每个角色的动作都需要有所变化，你可以喂一些ref，但是每个角色的动作都不能像游戏里那样。整个图片应该是那种水彩风，极致的张力。
+   然后每个realm自建区分的黑色线，其实就是地图从中间像四周扩散的虚空，将每个大陆切分开来。我们应该还能看到每个realm和虚空的交互，比如realm中的河流向虚空中流下去，虚空背后的黑暗，城市崩塌的碎片向虚空中掉落等。虚空中零星点缀着一些星星之类的。如果你觉得一次性画不好这么多，可以分一层一层的画。"
+   *(In short: the whole continent, our map, seen from above in extreme perspective; the near
+   three protagonists larger, the far two smaller; every city seen from above with a few
+   features — VK's coastline, small towns, castles; new poses, not the game's; all watercolour
+   with extreme tension; the black lines are the void spreading from the middle of the map and
+   cutting the continent apart, with rivers pouring into it, the darkness behind it, pieces of
+   collapsing cities falling in, a few stars in it; paint it layer by layer if need be.)*
 
 ## 2. The page
 
-One screen, 16:9, no scrolling. Five lines radiate from a vortex a little above the middle and
-cut the page into five zones around a sixth (the sketch): two rise to the top edge, framing a
-funnel around the VOID king; one runs to each side edge at mid-height; two run down to the
-bottom edge, framing a road between castle walls that leads from the viewer up to the vortex.
+One screen, 16:9, no scrolling: **a bird's-eye view over the whole continent — the game's map
+— in extreme perspective**, painted in watercolour with extreme tension. The near lands fill
+the bottom of the page, the far ones shrink toward a hazy horizon near the top. **The VOID has
+burst out of the middle of the map:** an abyss a little above the centre, and from it chasms of
+void spreading outward cut the continent into five lands (the sketch's five dividing lines);
+a gulf of void runs from the abyss to the horizon behind the VOID king. Inside the void:
+darkness and a scattering of stars. Rivers pour over the broken edges into it; pieces of towns
+and castles break off and fall. Every land is seen from above with a few telling features
+(the Vanilla Kingdom's coastline, harbour town and castles…), not everything.
 
 - **The vibe is pale.** The realms below are ruined, devoured by the VOID and losing their
   colour. Only the protagonists keep their original colour.
-- **The protagonists are in the sky**, large; each realm lies far below its protagonist —
-  small, a little blurred, **in its own world's medium** (`Docs/Art/RealmStyleBible.md` §0,
-  the picks in `Docs/Art/StyleExploration/PICKS.md`), with some of its buildings if there is
-  room.
+- **The protagonists fly in the sky above their lands, in perspective:** the near three
+  (zones 3, 4, 5) large, the far two (zones 1, 2) smaller and hazier, each in a **new action
+  pose** unlike the game's. *(Round 1 asked for each realm in its own world's medium; the
+  owner's round-1b brief makes the whole page one watercolour, the realms told apart by their
+  features and tints.)*
 - **The centre is zone 6:** the VOID king — a shadow, a black coat, red eyes — standing on a
   tornado. *The owner's "zone 6" is also the name of the game's final stage (`Docs/Zone6.gdd`,
   第六区), whose Void Frontier is ruled by the Unwritten (无名者); whether the VOID king is the
@@ -59,6 +76,9 @@ bottom edge, framing a road between castle walls that leads from the viewer up t
 | 4 | right | Sifu Pangda | Banboo Maze · Wulin (BM) — **TBD**: his GDD names Gui Lin (GL), which has no world yet | BM-A freehand ink | bamboo, a house |
 | 5 | bottom centre | Pomegraknight, seen from behind, sword raised at the VOID king | Vanilla Kingdom (VK) | VK-B gouache picture book | the road between castle walls, houses |
 | 6 | centre | the VOID king | the VOID | — (the VOID's own black) | the tornado under him |
+
+In the bird's-eye view (round 1b) zones 3, 4 and 5 are **near** (their protagonists large), 1
+and 2 **far** (small, hazy), 6 the centre: the abyss, the tornado and the VOID king on it.
 
 ## 4. States
 
@@ -108,7 +128,24 @@ originals: `ArtOriginals/MainPage/`.
 | MP-H5 | Hover on zone 5 — the Vanilla Kingdom in colour again, Pomegraknight moving | MP-A |
 | MP-H6 | Hover on zone 6 — the evil smile, the spiralling tornado gilded gold | MP-A |
 
-What round 1 shows (to discuss, not decided):
+### Round 1b — the continent from above (the owner's brief 5), painted in layers
+
+| Id | What | Input |
+|---|---|---|
+| MP-L1 | Layer 1: the continent alone, bird's-eye, cut apart by the void; no protagonists | `ref/layout_continent.jpg`, a perspective layout drawn by `Tools/mainpage/build_layers.py --layout` |
+| MP-L2 | Layer 2: the five protagonists in new flying poses, seen from above, on flat magenta | `ref/fighters_ref.jpg` (their designs, `--fighters`) |
+| — | The figures cut out of MP-L2 and placed on MP-L1 at perspective sizes (code, not Tripo) | `ref/composite.jpg` (`--composite`) |
+| **MP-D** | The composite repainted as one watercolour; lands drained, the VOID king a smoke-coated shadow | `ref/composite.jpg` |
+
+What round 1b shows (to discuss, not decided):
+
+- The layers are also how the page would be built: a continent layer (in colour, and drained),
+  one layer per protagonist (so each can animate on hover), the VOID king and the tornado.
+- MP-D's final pass added a heavy speckled grain over everything; the owner's call (§9).
+- The lands are drained to greys while the sea stays blue; MP-L1 shows the colours a hovered
+  land would get back.
+
+What round 1 showed (superseded by the owner's brief 5):
 
 - One AI picture draws all five realms in **one** painterly look; the realms do not keep
   their own media (pixel art, shadow theatre and flat poster read weakly). A built page
@@ -121,8 +158,9 @@ What round 1 shows (to discuss, not decided):
 
 ## 8. How it could be split into detail sessions (after the review; not decided)
 
-1. **Art — the realms:** five realm vignettes, each in its own medium, each as a coloured and a
-   devoured version (or one coloured layer plus a void mask and a desaturating shader).
+1. **Art — the continent:** the bird's-eye continent in watercolour, as a coloured and a drained
+   version (or one coloured layer plus a desaturating shader with a mask per zone), and the void
+   (chasms, stars, waterfalls, falling pieces) as layers of their own if they are to move.
 2. **Art — zone 6:** the VOID king (rest + smile) and the vortex (still + spiralling, the gold
    rim); the spiral cursor.
 3. **Animation:** a hover clip per protagonist (floating, moving — the Rika route,
@@ -135,12 +173,13 @@ What round 1 shows (to discuss, not decided):
 
 ## 9. Open questions for the owner
 
-1. Which concept — MP-A, MP-B, MP-C — or a mix (e.g. A's torn pages with C's paleness)?
-2. Is the zone numbering in §3 right?
+1. Is MP-D the direction (yes / close, with changes / no)? Keep its grain or smoother washes?
+   Are its lands grey enough at rest?
+2. Is the zone numbering in §3 right (near 3, 4, 5; far 1, 2)?
 3. Cleopastar's realm: Starland (SL) or the Palace of LOOING (PL, her GDD)? Sifu Pangda's:
    Banboo Maze (Wulin), standing in for Gui Lin (his GDD)?
-4. How pale should the rest state be (MP-C's drained greys, MP-A's faded colour, or paler)?
-5. Anything to move? (This draft reads Pomegraknight as seen from behind, facing the VOID king.)
+4. Pomegraknight seen from behind, flying at the VOID king — right?
+5. Anything to move, add or remove in MP-D?
 6. The VOID king: the Unwritten (Zone 6's dark leader), or a figure of his own for this page?
 7. Clicking zone 6: open the save slots (as Play does today) or continue the last save?
 8. Where does Quit go — a seventh icon, Esc, or inside settings?
@@ -153,3 +192,4 @@ What round 1 shows (to discuss, not decided):
 |---|---|---|---|
 | 2026-11-29 | The page: five realms around the VOID, pale, protagonists in colour in the sky; hover restores a zone; zone 6 enters the game; six icons bottom-left. | The owner's brief (§1). | the owner |
 | 2026-11-29 | The zone numbering of §3 (provisional). | The concept session's reading of the sketch. | provisional |
+| 2026-11-29 | The page is a bird's-eye view over the whole continent (the map) in extreme perspective, all in watercolour; the dividing lines are the void spreading from the middle of the map; the near three protagonists large, the far two small; new poses, unlike the game's. Round 1's flat layouts are superseded. | The owner's brief 5 (§1), after seeing round 1. | the owner |

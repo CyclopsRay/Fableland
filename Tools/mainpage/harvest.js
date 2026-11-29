@@ -14,6 +14,10 @@
     ["MP-C", REST, "stolen colour", 0],
     ["MP-H5", EDIT, "its realm gets its colour back", 0],
     ["MP-H6", EDIT, "The VOID king now smiles", 0],
+    // round 1b: the bird's-eye view, painted in layers
+    ["MP-L1", "Title-screen background for a 2.5D fighting game", "breathtaking bird's-eye view", 0],
+    ["MP-L2", "Character art sheet for a storybook fighting game", "NEW, dynamic flying action pose", 0],
+    ["MP-D", "Repaint the attached picture as one seamless", "bird's-eye view of the continent", 0],
   ];
   const list = Array.from(document.querySelectorAll('div')).find(d => {
     const c = (d.className || '').toString();

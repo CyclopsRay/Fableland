@@ -24,8 +24,31 @@ Date: 2026-11-29. Status: **waiting for the owner's review.** No game code was t
 3. "Enter the game is click on zone 6."
 4. "All the irrelevant settings go below, at the left corner: settings, map creation, testing,
    credits, trophy and dictionary."
+5. After seeing round 1 (quoted in full in `Docs/MainPage.gdd` §1): "no, you don't get my
+   point. The whole theme should looks like a bird view over the whole continent, our map." —
+   then, in Chinese: extreme perspective, the near three protagonists larger and the far two
+   smaller; every city seen from above with a few features (VK: coastline, small towns,
+   castles); every pose changed from the game's; all watercolour, extreme tension; the black
+   lines are the void spreading from the middle of the map and cutting the continent apart,
+   with rivers pouring into it, darkness behind it, collapsing city pieces falling, a few stars;
+   paint it layer by layer if need be.
 
-## 2. What was made
+## 2a. Round 1b — the current concept (after brief 5)
+
+| Id | What | Preview (tracked) | Original (outside git) |
+|---|---|---|---|
+| MP-L1 | Layer 1: the continent alone, from `ref/layout_continent.jpg` | `Docs/Art/MainPage/MP-L1.jpg` | `/Users/cyclops/fableland/ArtOriginals/MainPage/MP-L1.png` |
+| MP-L2 | Layer 2: the five fighters in new poses on magenta, from `ref/fighters_ref.jpg` | `Docs/Art/MainPage/MP-L2.jpg` | `/Users/cyclops/fableland/ArtOriginals/MainPage/MP-L2.png` |
+| — | The fighters cut out and placed in perspective (code) | `Docs/Art/MainPage/ref/composite.jpg` | — |
+| **MP-D** | The composite repainted as one watercolour — **the current picture** | `Docs/Art/MainPage/MP-D.jpg` | `/Users/cyclops/fableland/ArtOriginals/MainPage/MP-D.png` |
+
+`Tools/mainpage/build_layers.py` draws the perspective layout (`--layout`), the fighters' design
+board (`--fighters`) and the composite (`--composite BG SHEET "x,y,h;…"`, the spots used:
+`520,205,200;1220,200,204;360,520,530;1490,540,437;880,760,512`). Round 1b cost 3 images
+(60 credits): **8 images, 160 credits in all** (1440 → 1280), 2 left under the cap of 10.
+All were sent to the owner. The review page leads with MP-D now (version 2).
+
+## 2. Round 1 — what was made first (superseded by brief 5)
 
 | Id | What | Input | Preview (tracked) | Original (full size, outside git) |
 |---|---|---|---|---|
@@ -46,9 +69,8 @@ prompt as typed).
 — the three concepts, a try-it view (hover or tap zone 5 / zone 6 swaps in the hover picture;
 zone 6 gets a spiral cursor), the zone numbering and ten questions. The source is
 `Docs/Art/MainPage/review.html` (republish it with the same `files` map to keep the URL). **The
-owner's taps are saved in its database:** collection `answers`, document `owner` (fields
-`concept`, `numbering`, `cleo_realm`, `sifu_realm`, `pale`, `pome_view`, `void_king`,
-`zone6_click`, `quit`, `testing_release`, `zones_click` and `*_note` texts). Read it with
+owner's taps are saved in its database:** collection `answers`, document `owner` (the fields
+are listed with the questions in §4, plus `*_note` texts and `updated`). Read it with
 `ArtifactData` `get` before interpreting a short chat answer.
 
 `Docs/MainPage.gdd` — the DRAFT design: zones, states, the icons, what exists today
@@ -67,20 +89,21 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 - The game already has a **Zone 6** (`Docs/Zone6.gdd`, the final stage) whose Void Frontier is
   ruled by **the Unwritten**; the owner's "zone 6" may mean the same. Asked (Q6).
 
-## 4. The owner's open questions (also on the page)
+## 4. The owner's open questions (also on the page; the page's database field in brackets)
 
-1. Which concept — A, B, C — or a mix?
-2. The zone numbering: 1 Pixolotl (top-left), 2 PumpKing (top-right), 3 Cleopastar (left),
-   4 Sifu Pangda (right), 5 Pomegraknight (bottom), 6 the VOID king (centre)?
+1. Is MP-D the direction (`direction_d`, `direction_note`)? Keep its heavy grain or smoother
+   washes (`texture`)? Are the lands grey enough at rest (`pale`: right / paler / less)?
+2. The zone numbering: 1 Pixolotl (far left), 2 PumpKing (far right), 3 Cleopastar (near left),
+   4 Sifu Pangda (near right), 5 Pomegraknight (near, bottom), 6 the VOID king (centre)?
+   (`numbering`)
 3. Cleopastar's realm: Starland or the Palace of LOOING (her GDD)? Sifu Pangda's: Banboo Maze
-   (Wulin) or Gui Lin (his GDD; no world yet)?
-4. How pale at rest?
-5. Anything to move? (Pomegraknight drawn from behind.)
-6. The VOID king: the Unwritten, Māra, or his own figure?
-7. Clicking zone 6: open the save slots or continue the last save?
-8. Where does Quit go (not among the six icons)?
-9. What is "testing", and is it hidden from players like map creation?
-10. Clicking zones 1–5: anything?
+   (Wulin) or Gui Lin (his GDD; no world yet)? (`cleo_realm`, `sifu_realm`)
+4. Pomegraknight seen from behind, flying at the VOID king? (`pome_view`)
+5. The VOID king: the Unwritten, Māra, or his own figure? (`void_king`)
+6. Clicking zone 6: open the save slots or continue the last save? (`zone6_click`)
+7. Where does Quit go (not among the six icons)? (`quit`)
+8. What is "testing", and is it hidden from players like map creation? (`testing_release`, `testing_note`)
+9. Clicking zones 1–5: anything? (`zones_click`)
 
 ## 5. For the integrator
 
@@ -99,8 +122,9 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 
 ## 6. Next, after the owner's answers
 
-- Round 2 (≤ 5 images left): the picked direction refined (paleness, the VOID king, realms in
-  their media), and hover states for zones 1–4 by editing the picked picture.
+- Next round (2 images left under this round's cap; more needs the owner's or the integrator's
+  OK): MP-D refined from the owner's notes, then hover states for zones 1–6 by editing the
+  approved picture ("keep everything exactly as it is except …" worked well for MP-H5/MP-H6).
 - Then the detail sessions of `Docs/MainPage.gdd` §8: realm vignettes in their media (coloured
   + devoured), the VOID king and vortex, the protagonists' hover clips (Rika), the page scene
   replacing `Menu.tscn`'s look, the icon set.
