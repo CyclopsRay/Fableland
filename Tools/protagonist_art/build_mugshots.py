@@ -60,6 +60,12 @@ FIGHTERS = {
         "layout": SEVEN,
         "ref": "high",
     },
+    "pumpking": {"folder": "PumpKing", "sheet": "MUG-PUMP-A", "keyed": "magenta", "layout": SEVEN, "ref": "high",
+                 "pinks": False},        # orange, black, olive
+    "pixolotl": {"folder": "Pixolotl", "sheet": "MUG-PIXO-A", "keyed": "magenta", "layout": SEVEN, "ref": "high"},     # she is pink
+    "cleopastar": {"folder": "Cleopastar", "sheet": "MUG-CLEO-A", "keyed": "magenta", "layout": SEVEN, "ref": "high"},  # purple hair
+    "sifu_pangda": {"folder": "Sifu Pangda", "sheet": "MUG-SIFU-A", "keyed": "magenta", "layout": SEVEN, "ref": "high",
+                    "despill": "all"},   # white, black, brown, gold: a pink cast on white fur goes back to white
     "pomegraknight_unity": {
         "folder": "Pomegraknight",
         # The owner's own sheet from the Unity original (2026-03): six sticker faces, 2 x 3,
@@ -86,13 +92,15 @@ def prompt(sheet_id: str) -> str:
 
 # ------------------------------------------------------------------------ finding the heads
 
-def load_sheet(path: Path, keyed: str, pinks: bool = True) -> np.ndarray:
+def load_sheet(path: Path, keyed: str, pinks: bool = True, despill: str = "edge") -> np.ndarray:
     """A sheet as float RGBA. A generated sheet is keyed off its flat magenta; `despill="edge"`
-    because fighters own pinks and purples (KNOWLEDGE v0.11.4). One whose palette has neither
-    (`pinks=False`) is also cleared of the magenta the model paints into it as reflected light."""
+    because fighters own pinks and purples (KNOWLEDGE v0.11.4) — `"all"` only for a palette of
+    neutrals and earth colours, where any magenta-hued paint is the background's and is pulled
+    back to grey. A palette with red but no pink (`pinks=False`) is also cleared of the magenta
+    the model paints into it as reflected light, back to red."""
     if keyed == "alpha":
         return np.asarray(Image.open(path).convert("RGBA")).astype(np.float32) / 255.0
-    rgba = A.key(A.load_rgb(path), despill="edge")
+    rgba = A.key(A.load_rgb(path), despill=despill)
     return rgba if pinks else unpink(rgba)
 
 
@@ -312,7 +320,7 @@ def export(name: str, src: Path, sheet_path=None, write=True) -> bool:
     if not original.is_file():
         print(f"  {name}: skipped — no sheet {original}")
         return False
-    faces, measured = build(spec, load_sheet(original, spec["keyed"], spec.get("pinks", True)))
+    faces, measured = build(spec, load_sheet(original, spec["keyed"], spec.get("pinks", True), spec.get("despill", "edge")))
     ui = REPO / "Assets" / "Sprites" / "Protagonists" / spec["folder"] / "UI"
     if write:
         ui.mkdir(parents=True, exist_ok=True)

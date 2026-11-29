@@ -10,8 +10,13 @@
 // Every mugshot prompt opens with the same words, so WANT also names a phrase from the
 // fighter's own sentence: [id, the prompt's first words, a phrase only this sheet has].
 (() => {
+  const P = "Expression sheet for a video game's health portrait";
   const WANT = [
-    ["MUG-POME-A", "Expression sheet for a video game's health portrait", "Pomegraknight, a little knight girl"],
+    ["MUG-POME-A", P, "The character: Pomegraknight"],
+    ["MUG-PUMP-A", P, "The character: PumpKing"],
+    ["MUG-PIXO-A", P, "The character: Pixolotl"],
+    ["MUG-CLEO-A", P, "The character: Cleopastar"],
+    ["MUG-SIFU-A", P, "The character: Sifu Pangda"],
   ];
   const list = Array.from(document.querySelectorAll('div')).find(d => {
     const c = (d.className || '').toString();

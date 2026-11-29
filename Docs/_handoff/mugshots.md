@@ -1,11 +1,10 @@
 # Hand-off — `mugshots`: a face per HP band for every protagonist
 
 Session `mugshots`, branch `claude/protagonist-mugshots-32ce28`, cut from v0.12.22 (`127f3b0`).
-**The branch contains v0.12.24**: the art line (`49a9882`: 64 px per metre and the 1 m grid, the
-Rika tool and Pixolotl's clips) was merged in on 2026-11-29 (`526c55d`, no conflicts; the version
-trio is the line's). Landing it is therefore a fast-forward-style merge of the mugshot commits only.
-Commits are unversioned: the integrator applies the version trio and moves the caveats below
-into `KNOWLEDGE.md` and the changelog paragraph into `Migration.md`.
+**The branch contains v0.12.25**: the art line was merged in twice on 2026-11-29 (`526c55d` at
+v0.12.24, `3afcae2` at v0.12.25 — 64 px per metre and the 1 m grid, the Rika tool, Pixolotl
+animated), both without conflicts; the version trio is the line's. Landing this branch brings
+only the mugshot commits.
 
 ## 1. Where it stands
 
@@ -13,8 +12,9 @@ into `KNOWLEDGE.md` and the changelog paragraph into `Migration.md`.
 |---|---|
 | HUD swaps a fighter's face by HP band; fallbacks; the other places that show a mugshot | **done**, checked |
 | The sheet cutter (`Tools/protagonist_art/build_mugshots.py`) and the capture tooling | **done** |
-| Pomegraknight's set | **redrawn, awaiting the owner's yes** (sheet `MUG-POME-A`, sent 2026-11-29 07:48 local) |
-| PumpKing, Pixolotl, Cleopastar, Sifu Pangda | **no set**: their one old face, tinted, as before — not drawn until the owner approves Pomegraknight's |
+| Pomegraknight's set | **redrawn and approved** — the owner, 2026-11-29: "Pomo mugshot good" (relayed by the lead session) |
+| PumpKing, Pixolotl, Cleopastar, Sifu Pangda | **redrawn, awaiting the owner's review** — one sheet each, all first rolls, sent 2026-11-29 08:50 local |
+| The `dead` band's face | **open**: bawling is wired for all five; every sheet also carries a knocked-out head (`ko`) so the other answer costs no redraw |
 | The way a local picture and a prompt reach the Tripo page | **done**, proven end to end (§5) |
 
 ## 2. The facts the work stands on
@@ -141,36 +141,43 @@ again. An agent must not sign in for the owner. The steps that worked for `MUG-P
 
 | # | Sheet id | What | Credits | Kept? |
 |---|---|---|---:|---|
-| 1 | `MUG-POME-A` | Pomegraknight, seven heads (six bands + `ko`), 16:9, input `ref/Pomegraknight.jpg`; submitted 2026-11-29 07:44 local | 20 | **yes, pending the owner's review** — first roll, nothing re-rolled |
+| 1 | `MUG-POME-A` | Pomegraknight, seven heads (six bands + `ko`), 16:9, input `ref/Pomegraknight.jpg`; 2026-11-29 07:44 local | 20 | **yes** — approved by the owner |
+| 2 | `MUG-PUMP-A` | PumpKing, the same sheet, input `ref/PumpKing.jpg`; 08:44 | 20 | **yes**, pending the owner's review |
+| 3 | `MUG-PIXO-A` | Pixolotl, input `ref/Pixolotl.jpg`; 08:45 | 20 | **yes**, pending the owner's review |
+| 4 | `MUG-CLEO-A` | Cleopastar, input `ref/Cleopastar.jpg`; 08:46 | 20 | **yes**, pending the owner's review |
+| 5 | `MUG-SIFU-A` | Sifu Pangda, input `ref/SifuPangda.jpg`; 08:46 | 20 | **yes**, pending the owner's review |
 
-One image, 20 credits (the counter read 2200 before and 2180 after; two other sessions spend from the same account). Eleven images are left under this session's cap of 12.
+Five images, 100 credits, nothing re-rolled (the counter read 2200 before the first and 2100
+after the last; two other sessions spend from the same account, and their images fell between
+mine). Seven images are left under this session's cap of 12. The full-size originals are in
+this worktree's `Docs/Art/StyleExploration/_originals/` only (git-ignored, about 2.5 MB each);
+previews and the manifest are tracked in `Docs/Art/StyleExploration/mugshots/`.
 
 ## 7. Not done, in order
 
-1. **The owner's yes on Pomegraknight's set** — and their pick for the `dead` band: bawling
-   (wired now, as in the Unity set) or knocked out (`ko`, on the sheet, shown beside the six;
-   to use it, swap the two names in the fighter's `layout` and run the tool).
-2. **The other four**, the same way, one sheet each: PumpKing, Pixolotl, Cleopastar, Sifu
-   Pangda. Their cards are built (`Docs/Art/StyleExploration/mugshots/ref/`). Each needs its
-   own two sentences in `mugshot_prompts.json` (`frame` shows where) and a `FIGHTERS` row.
-   `"pinks": False` only for a palette with no pink or purple (PumpKing, Sifu Pangda);
-   Pixolotl is pink and Cleopastar's hair is purple — leave it out for them. PumpKing's face
-   is carved: say how each mood shows in the eye and mouth holes and the candle's glow.
-3. `UI/Mugshot.png` of each fighter becomes unused the day its set lands; delete the four
-   placeholders then, and decide with the owner whether Pomegraknight's old Unity sheet stays
-   (it is their art; `build_mugshots.py pomegraknight_unity` cuts the stand-in set from it).
-4. The portrait is 84 px inside a 112 px disc; a face would read better a little larger, but
-   the magazine pips hang off the portrait's bottom edge, so that is a HUD layout change —
-   not made here.
-5. `Tools/style_exploration/tripo_harvest.js` still assumes a text-only generation; the
+1. **The owner's review of the four new sets**, and their answer on the `dead` band: bawling
+   (wired) or knocked out. To switch a fighter, swap `"dead"` and `"ko"` in its `layout`
+   (`SEVEN` is shared by the five generated sheets, so one edit switches all) and run
+   `build_mugshots.py`, then `--import`.
+2. **The four old single faces are still in the repository** (`UI/Mugshot.png` of PumpKing,
+   Pixolotl, Cleopastar, Sifu Pangda — the off-model placeholders) and are used by nothing
+   now. Delete them once the owner has approved the sets. Pomegraknight's `UI/Mugshot.png` is
+   the owner's Unity sheet; `build_mugshots.py pomegraknight_unity` still cuts the old set
+   from it. Whether it stays is the owner's call.
+3. The portrait is 84 px inside a 112 px disc; a face would read better a little larger —
+   Pixolotl's most of all, because her gills make her set the widest — but the magazine pips
+   hang off the portrait's bottom edge, so that is a HUD layout change, not made here.
+4. `Tools/style_exploration/tripo_harvest.js` still assumes a text-only generation; the
    mugshots' own copy (`Tools/protagonist_art/mugshot_harvest.js`) has the two fixes. Fold
    them into the shared one when the art line's tooling is merged (beach-art changed it too).
+5. A durable home for the five originals (HANDOFF §0 has the same open point for the pilot's).
 
 ## 8. Checks at the last commit
 
-On the merged tree (v0.12.24 + the mugshot commits), 2026-11-29: `dotnet build` 0 warnings
-0 errors · `MapContentCheck` OK (1173 checks, 199 tile kinds) · `FlowCheck` OK (100) ·
-`RecruitShelterCheck` OK (418) · `FeedbackCheck` OK (251). The in-game strip was captured
-again on the merged tree (`shots/pomegraknight_redraw_in_game.jpg` shows v0.12.24): the HUD
-is a canvas layer and kept its size; `stage_bands.gd` now places its crabs in metres. Not
-run: boss, run, realm, VFX, zone 6 (nothing they cover was touched by this branch).
+On the merged tree (v0.12.25 + the mugshot commits, all five sets in place), 2026-11-29:
+`dotnet build` 0 warnings 0 errors · `MapContentCheck` OK (1173 checks, 199 tile kinds) ·
+`FlowCheck` OK (100; its HUD line reads "5 have a face for each of the six HP bands") ·
+`RecruitShelterCheck` OK (418) · `FeedbackCheck` OK (251). Every fighter's portrait was
+captured in the real arena at every band on this tree (`shots/<fighter>_redraw_in_game.jpg`;
+Pomegraknight's strip is from v0.12.24). Not run: boss, run, realm, VFX, zone 6 (nothing they
+cover was touched by this branch).
