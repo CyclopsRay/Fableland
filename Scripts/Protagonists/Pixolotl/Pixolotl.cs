@@ -39,6 +39,30 @@ public partial class Pixolotl : CharacterController
     private float _eRealTimer;
     private int _eFramesGenerated;
 
+    // ── Animation ────────────────────────────────────────────────────────────────────
+    // Her clips are data: Tools/rika/animators/pixolotl.json, written into the scene by
+    // Tools/rika/animator.py. A one-shot plays to its end before the states below pick a
+    // clip again; anything she DOES (a volley, E, Shift, being hit) replaces it at once.
+    private static readonly HashSet<string> OneShots = new() { "attack", "hurt", "overcharge" };
+    private const float WalkSpeedThresholdMps = 0.25f;   // Unity: Speed > 0.1
+    private Vector2 _spriteRestScale = Vector2.One;
+    private float _spriteFit = 1f;
+
+    /// <summary>How many times larger than the scene's <c>Sprite2D</c> scale the clip on show
+    /// is drawn. Her sheets draw her at two sizes (the older ones 235.5 px tall, the Rika
+    /// clips 192), so every clip keys this RATIO; none keys <c>Sprite2D:scale</c>, which is in
+    /// world units and is changed by whatever changes the world's scale.</summary>
+    [Export]
+    public float SpriteFit
+    {
+        get => _spriteFit;
+        set
+        {
+            _spriteFit = value;
+            if (Sprite != null) Sprite.Scale = _spriteRestScale * value;
+        }
+    }
+
     public override float LocalTimeRate => _state == TemporalState.EActive
         ? CharacterTable.Pixolotl.ELocalTimeRate
         : LocalTime.DefaultRate;
@@ -62,6 +86,33 @@ public partial class Pixolotl : CharacterController
         ConfigureAmmo("Pixolotl");
         RegisterExistingBubbles();
         WarmBubblePool();
+
+        _spriteRestScale = Sprite.Scale;   // the scene's scale, written for the reference clip
+        SpriteFit = _spriteFit;
+        DirectDamageTaken += OnDirectDamageTaken;
+        Died += OnDied;
+    }
+
+    /// <summary>A hit that reached her HP: the flinch. The clip starts ON the flinch frame
+    /// and is put on screen now, because the base class holds a stunned body on whatever
+    /// frame it shows (the gain-no rule) from its next frame; the recovery plays after.</summary>
+    private void OnDirectDamageTaken(float amount)
+    {
+        if (Anim == null || !Anim.HasAnimation("hurt")) return;
+        PlayAnim("hurt", restart: true);
+        Anim.Seek(0.0, true);
+    }
+
+    /// <summary>The base class stops calling <see cref="UpdateAnimator"/> for a dead body, and
+    /// may have left the player held at speed 0 by the stun of the blow that killed. It also
+    /// dims a dead body to 40 %, its stand-in for a death clip: hers fades to white, which
+    /// the dim turned grey, so she is shown as drawn (Respawn sets the same white).</summary>
+    private void OnDied()
+    {
+        if (Anim == null || !Anim.HasAnimation("dead")) return;
+        Anim.SpeedScale = 1f;
+        PlayAnim("dead", restart: true);
+        Sprite.Modulate = Colors.White;
     }
 
     public override void SaveCooldownsToState(ProtagonistState p)
@@ -134,6 +185,7 @@ public partial class Pixolotl : CharacterController
             bubble.Activate(this, origin, direction * speed + inheritedVelocity, DamageDealtMultiplier);
         }
 
+        PlayAnim("attack", restart: true);   // Unity: the Branquias trigger, from any state
         StartAmmoAttackInterval();
         if (Ammo != null && Ammo.Current == 0) RequestAmmoReload();
     }
@@ -157,6 +209,7 @@ public partial class Pixolotl : CharacterController
         _eCd = ScaleCooldown(CharacterTable.Pixolotl.ESkillCooldown);
         _eRealTimer = 0f;
         _eFramesGenerated = 0;
+        PlayAnim("overcharge", restart: true);
     }
 
     protected override void HandleSkillUlt()
@@ -170,6 +223,36 @@ public partial class Pixolotl : CharacterController
         // the GDD. Base status tinting runs first, so it remains visible while boosted.
         if (_state == TemporalState.EActive)
             Sprite.SelfModulate = new Color(0.48f, 0.94f, 1f, 1f);
+
+        // Unity's "Pixolotl" animator (idle / walk / jump, attack on a volley, the run clip
+        // for as long as Sobrecarga is on, dead), plus the clips it never had: rewind, hurt,
+        // overcharge and swim. Not called while she is stunned or dead: the base class holds
+        // the frame through a stun, and OnDied starts the death clip.
+        // "stun" is in the library and played by nothing, for that same rule.
+        if (_state == TemporalState.ShiftRewind) { PlayAnim("rewind"); return; }   // loops while Shift is held
+
+        if (OneShots.Contains(LastAnim) && Anim != null && Anim.IsPlaying()) return;
+
+        if (Swimming)
+        {
+            // The lead-in tips her forward out of idle once; the stroke then loops.
+            if (LastAnim != "swim_in" && LastAnim != "swim") PlayAnim("swim_in");
+            else if (LastAnim == "swim_in" && !Anim.IsPlaying()) PlayAnim("swim");
+            return;
+        }
+
+        if (_state == TemporalState.EActive) { PlayAnim("run"); return; }
+
+        if (!IsOnFloor())
+        {
+            // Once for each time she leaves the ground; the clip then holds its last frame
+            // (a finished clip is no longer "current", so asking again would replay it).
+            if (LastAnim != "jump") PlayAnim("jump");
+            return;
+        }
+
+        if (Mathf.Abs(Velocity.X) > Units.Px(WalkSpeedThresholdMps)) PlayAnim("walk");
+        else PlayAnim("idle");
     }
 
     public override void ResetDebugCombatState()

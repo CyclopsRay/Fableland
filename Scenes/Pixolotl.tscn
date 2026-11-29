@@ -1,12 +1,1140 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=216 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Protagonists/Pixolotl/Pixolotl.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Scenes/PixolotlBubble.tscn" id="2"]
 [ext_resource type="Script" path="res://Scripts/UI/ShakeCamera2D.cs" id="3"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixolotl_InGame.png" id="4"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_idle/Pixo_idle.png" id="anim_sheet_Pixo_idle"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_walking/Pixo_walk.png" id="anim_sheet_Pixo_walk"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_running/Pixo_running.png" id="anim_sheet_Pixo_running"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_jump/Pixo_jump.png" id="anim_sheet_Pixo_jump"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_attaking/Pixo_attaking.png" id="anim_sheet_Pixo_attaking"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_dead/rika_dc186c82.png" id="anim_sheet_rika_dc186c82"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_hurt/Pixo_hurt.png" id="anim_sheet_Pixo_hurt"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_overcharge/Pixo_overcharge.png" id="anim_sheet_Pixo_overcharge"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_stun/Pixo_stun.png" id="anim_sheet_Pixo_stun"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_swim/Pixo_swim.png" id="anim_sheet_Pixo_swim"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_rewind/Pixo_rewind.png" id="anim_sheet_Pixo_rewind"]
 
 [sub_resource type="RectangleShape2D" id="1"]
 size = Vector2(96, 128)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_00"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(0, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_01"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(256, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_02"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(512, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_03"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(768, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_04"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(0, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_05"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(256, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_06"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(512, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_07"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(768, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_08"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(0, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_09"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(256, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_10"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(512, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_11"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(768, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_12"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(0, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_13"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(256, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_14"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(512, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_idle_15"]
+atlas = ExtResource("anim_sheet_Pixo_idle")
+region = Rect2(768, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_00"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(0, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_01"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(256, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_02"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(512, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_03"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(768, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_04"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(0, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_05"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(256, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_06"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(512, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_07"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(768, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_08"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(0, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_09"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(256, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_10"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(512, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_11"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(768, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_12"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(0, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_13"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(256, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_14"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(512, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_walk_15"]
+atlas = ExtResource("anim_sheet_Pixo_walk")
+region = Rect2(768, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_00"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(0, 0, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_01"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(384, 0, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_02"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(768, 0, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_03"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(1152, 0, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_04"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(0, 384, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_05"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(384, 384, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_06"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(768, 384, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_07"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(1152, 384, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_08"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(0, 768, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_09"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(384, 768, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_10"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(768, 768, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_11"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(1152, 768, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_12"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(0, 1152, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_13"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(384, 1152, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_14"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(768, 1152, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_running_15"]
+atlas = ExtResource("anim_sheet_Pixo_running")
+region = Rect2(1152, 1152, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_00"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(0, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_01"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(256, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_02"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(512, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_03"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(768, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_04"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(0, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_05"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(256, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_06"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(512, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_07"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(768, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_08"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(0, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_09"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(256, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_10"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(512, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_11"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(768, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_12"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(0, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_13"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(256, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_jump_14"]
+atlas = ExtResource("anim_sheet_Pixo_jump")
+region = Rect2(512, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_00"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(0, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_01"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(256, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_02"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(512, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_03"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(768, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_04"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(0, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_05"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(256, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_06"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(512, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_07"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(768, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_08"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(0, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_09"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(256, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_10"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(512, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_11"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(768, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_12"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(0, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_13"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(256, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_14"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(512, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_attaking_15"]
+atlas = ExtResource("anim_sheet_Pixo_attaking")
+region = Rect2(768, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_00"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(0, 0, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_01"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(384, 0, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_02"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(768, 0, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_03"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(1152, 0, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_04"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(0, 384, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_05"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(384, 384, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_06"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(768, 384, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_07"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(1152, 384, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_08"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(0, 768, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_09"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(384, 768, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_10"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(768, 768, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_11"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(1152, 768, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_12"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(0, 1152, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_13"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(384, 1152, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_14"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(768, 1152, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_rika_dc186c82_15"]
+atlas = ExtResource("anim_sheet_rika_dc186c82")
+region = Rect2(1152, 1152, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_03"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(768, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_04"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(0, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_05"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(256, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_06"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(512, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_07"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(768, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_08"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(0, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_09"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(256, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_10"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(512, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_11"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(768, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_12"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(0, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_13"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(256, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_14"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(512, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_hurt_15"]
+atlas = ExtResource("anim_sheet_Pixo_hurt")
+region = Rect2(768, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_00"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(0, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_01"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(256, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_02"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(512, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_03"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(768, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_04"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(0, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_05"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(256, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_06"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(512, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_07"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(768, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_08"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(0, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_09"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(256, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_10"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(512, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_11"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(768, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_12"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(0, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_13"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(256, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_14"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(512, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_overcharge_15"]
+atlas = ExtResource("anim_sheet_Pixo_overcharge")
+region = Rect2(768, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_00"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(0, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_01"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(256, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_02"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(512, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_03"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(768, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_04"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(0, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_05"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(256, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_06"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(512, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_07"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(768, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_08"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(0, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_09"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(256, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_10"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(512, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_11"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(768, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_12"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(0, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_13"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(256, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_stun_14"]
+atlas = ExtResource("anim_sheet_Pixo_stun")
+region = Rect2(512, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_00"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(0, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_01"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(256, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_02"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(512, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_03"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(768, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_04"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(0, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_05"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(256, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_06"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(512, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_07"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(768, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_08"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(0, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_09"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(256, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_10"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(512, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_11"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(768, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_12"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(0, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_13"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(256, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_14"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(512, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_15"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(768, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_16"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(0, 1024, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_17"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(256, 1024, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_18"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(512, 1024, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_19"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(768, 1024, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_20"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(0, 1280, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_21"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(256, 1280, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_22"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(512, 1280, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_swim_23"]
+atlas = ExtResource("anim_sheet_Pixo_swim")
+region = Rect2(768, 1280, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_00"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(0, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_01"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(256, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_02"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(512, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_03"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(768, 0, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_04"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(0, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_05"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(256, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_06"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(512, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_07"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(768, 256, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_08"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(0, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_09"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(256, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_10"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(512, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_11"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(768, 512, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_12"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(0, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_13"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(256, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_14"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(512, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_15"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(768, 768, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_16"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(0, 1024, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_17"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(256, 1024, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_18"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(512, 1024, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_19"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(768, 1024, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_20"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(0, 1280, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_21"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(256, 1280, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_rewind_22"]
+atlas = ExtResource("anim_sheet_Pixo_rewind")
+region = Rect2(512, 1280, 256, 256)
+margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
+
+[sub_resource type="Animation" id="anim_clip_RESET"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("anim_Pixo_idle_00")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
+
+[sub_resource type="Animation" id="anim_clip_idle"]
+resource_name = "idle"
+length = 2.0167
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167, 1, 1.0833, 1.1667, 1.25, 1.3333, 1.4167, 1.5, 1.5833, 1.6667, 1.75, 1.8333, 1.9167, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_Pixo_idle_00"), SubResource("anim_Pixo_idle_01"), SubResource("anim_Pixo_idle_02"), SubResource("anim_Pixo_idle_03"), SubResource("anim_Pixo_idle_04"), SubResource("anim_Pixo_idle_05"), SubResource("anim_Pixo_idle_06"), SubResource("anim_Pixo_idle_07"), SubResource("anim_Pixo_idle_08"), SubResource("anim_Pixo_idle_09"), SubResource("anim_Pixo_idle_10"), SubResource("anim_Pixo_idle_11"), SubResource("anim_Pixo_idle_12"), SubResource("anim_Pixo_idle_13"), SubResource("anim_Pixo_idle_14"), SubResource("anim_Pixo_idle_15"), SubResource("anim_Pixo_idle_14"), SubResource("anim_Pixo_idle_13"), SubResource("anim_Pixo_idle_12"), SubResource("anim_Pixo_idle_12"), SubResource("anim_Pixo_idle_10"), SubResource("anim_Pixo_idle_09"), SubResource("anim_Pixo_idle_08"), SubResource("anim_Pixo_idle_07"), SubResource("anim_Pixo_idle_06")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
+
+[sub_resource type="Animation" id="anim_clip_walk"]
+resource_name = "walk"
+length = 1.45
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167, 1, 1.0833, 1.1667, 1.25, 1.3333, 1.4333),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_Pixo_walk_00"), SubResource("anim_Pixo_walk_01"), SubResource("anim_Pixo_walk_02"), SubResource("anim_Pixo_walk_03"), SubResource("anim_Pixo_walk_04"), SubResource("anim_Pixo_walk_05"), SubResource("anim_Pixo_walk_06"), SubResource("anim_Pixo_walk_07"), SubResource("anim_Pixo_walk_08"), SubResource("anim_Pixo_walk_09"), SubResource("anim_Pixo_walk_10"), SubResource("anim_Pixo_walk_11"), SubResource("anim_Pixo_walk_12"), SubResource("anim_Pixo_walk_13"), SubResource("anim_Pixo_walk_14"), SubResource("anim_Pixo_walk_15"), SubResource("anim_Pixo_walk_15"), SubResource("anim_Pixo_walk_00")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
+
+[sub_resource type="Animation" id="anim_clip_run"]
+resource_name = "run"
+length = 1.2667
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167, 1, 1.0833, 1.1667, 1.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_Pixo_running_00"), SubResource("anim_Pixo_running_01"), SubResource("anim_Pixo_running_02"), SubResource("anim_Pixo_running_03"), SubResource("anim_Pixo_running_04"), SubResource("anim_Pixo_running_05"), SubResource("anim_Pixo_running_06"), SubResource("anim_Pixo_running_07"), SubResource("anim_Pixo_running_08"), SubResource("anim_Pixo_running_09"), SubResource("anim_Pixo_running_10"), SubResource("anim_Pixo_running_11"), SubResource("anim_Pixo_running_12"), SubResource("anim_Pixo_running_13"), SubResource("anim_Pixo_running_14"), SubResource("anim_Pixo_running_15")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
+
+[sub_resource type="Animation" id="anim_clip_jump"]
+resource_name = "jump"
+length = 1.9333
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167, 1, 1.0833, 1.1667, 1.25, 1.3333, 1.4167, 1.5, 1.5833, 1.6667, 1.8333, 1.9167),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_Pixo_jump_00"), SubResource("anim_Pixo_jump_01"), SubResource("anim_Pixo_jump_02"), SubResource("anim_Pixo_jump_03"), SubResource("anim_Pixo_jump_04"), SubResource("anim_Pixo_jump_05"), SubResource("anim_Pixo_jump_06"), SubResource("anim_Pixo_jump_07"), SubResource("anim_Pixo_jump_08"), SubResource("anim_Pixo_jump_09"), SubResource("anim_Pixo_jump_10"), SubResource("anim_Pixo_jump_11"), SubResource("anim_Pixo_jump_12"), SubResource("anim_Pixo_jump_13"), SubResource("anim_Pixo_jump_14"), SubResource("anim_Pixo_jump_12"), SubResource("anim_Pixo_jump_13"), SubResource("anim_Pixo_jump_14"), SubResource("anim_Pixo_jump_12"), SubResource("anim_Pixo_jump_13"), SubResource("anim_Pixo_jump_14"), SubResource("anim_Pixo_jump_13"), SubResource("anim_Pixo_jump_14")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
+
+[sub_resource type="Animation" id="anim_clip_attack"]
+resource_name = "attack"
+length = 1.7667
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.2333, 0.3167, 0.3833, 0.4667, 0.55, 0.6167, 0.7, 0.7833, 0.85, 0.9333, 1, 1.0833, 1.1667, 1.25, 1.3333, 1.4167, 1.5, 1.5833, 1.6667, 1.75),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_Pixo_attaking_00"), SubResource("anim_Pixo_attaking_01"), SubResource("anim_Pixo_attaking_02"), SubResource("anim_Pixo_attaking_03"), SubResource("anim_Pixo_attaking_04"), SubResource("anim_Pixo_attaking_05"), SubResource("anim_Pixo_attaking_06"), SubResource("anim_Pixo_attaking_07"), SubResource("anim_Pixo_attaking_08"), SubResource("anim_Pixo_attaking_09"), SubResource("anim_Pixo_attaking_10"), SubResource("anim_Pixo_attaking_11"), SubResource("anim_Pixo_attaking_12"), SubResource("anim_Pixo_attaking_13"), SubResource("anim_Pixo_attaking_14"), SubResource("anim_Pixo_attaking_15"), SubResource("anim_Pixo_attaking_07"), SubResource("anim_Pixo_attaking_11"), SubResource("anim_Pixo_attaking_12"), SubResource("anim_Pixo_attaking_13"), SubResource("anim_Pixo_attaking_13"), SubResource("anim_Pixo_attaking_14"), SubResource("anim_Pixo_attaking_15")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
+
+[sub_resource type="Animation" id="anim_clip_dead"]
+resource_name = "dead"
+length = 3.0333
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.25, 0.3333, 0.4, 0.5, 0.5833, 0.6667, 0.75, 0.85, 0.9667, 1.0833, 1.2167, 1.35, 1.4833, 1.6, 3.0167),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_rika_dc186c82_00"), SubResource("anim_rika_dc186c82_01"), SubResource("anim_rika_dc186c82_02"), SubResource("anim_rika_dc186c82_03"), SubResource("anim_rika_dc186c82_04"), SubResource("anim_rika_dc186c82_05"), SubResource("anim_rika_dc186c82_06"), SubResource("anim_rika_dc186c82_07"), SubResource("anim_rika_dc186c82_08"), SubResource("anim_rika_dc186c82_09"), SubResource("anim_rika_dc186c82_10"), SubResource("anim_rika_dc186c82_11"), SubResource("anim_rika_dc186c82_12"), SubResource("anim_rika_dc186c82_13"), SubResource("anim_rika_dc186c82_14"), SubResource("anim_rika_dc186c82_15"), SubResource("anim_rika_dc186c82_15"), SubResource("anim_rika_dc186c82_15")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
+
+[sub_resource type="Animation" id="anim_clip_hurt"]
+resource_name = "hurt"
+length = 1.0833
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_Pixo_hurt_03"), SubResource("anim_Pixo_hurt_04"), SubResource("anim_Pixo_hurt_05"), SubResource("anim_Pixo_hurt_06"), SubResource("anim_Pixo_hurt_07"), SubResource("anim_Pixo_hurt_08"), SubResource("anim_Pixo_hurt_09"), SubResource("anim_Pixo_hurt_10"), SubResource("anim_Pixo_hurt_11"), SubResource("anim_Pixo_hurt_12"), SubResource("anim_Pixo_hurt_13"), SubResource("anim_Pixo_hurt_14"), SubResource("anim_Pixo_hurt_15")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.226562]
+}
+
+[sub_resource type="Animation" id="anim_clip_overcharge"]
+resource_name = "overcharge"
+length = 1.3333
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167, 1, 1.0833, 1.1667, 1.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_Pixo_overcharge_00"), SubResource("anim_Pixo_overcharge_01"), SubResource("anim_Pixo_overcharge_02"), SubResource("anim_Pixo_overcharge_03"), SubResource("anim_Pixo_overcharge_04"), SubResource("anim_Pixo_overcharge_05"), SubResource("anim_Pixo_overcharge_06"), SubResource("anim_Pixo_overcharge_07"), SubResource("anim_Pixo_overcharge_08"), SubResource("anim_Pixo_overcharge_09"), SubResource("anim_Pixo_overcharge_10"), SubResource("anim_Pixo_overcharge_11"), SubResource("anim_Pixo_overcharge_12"), SubResource("anim_Pixo_overcharge_13"), SubResource("anim_Pixo_overcharge_14"), SubResource("anim_Pixo_overcharge_15")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.226562]
+}
+
+[sub_resource type="Animation" id="anim_clip_stun"]
+resource_name = "stun"
+length = 1.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_Pixo_stun_00"), SubResource("anim_Pixo_stun_01"), SubResource("anim_Pixo_stun_02"), SubResource("anim_Pixo_stun_03"), SubResource("anim_Pixo_stun_04"), SubResource("anim_Pixo_stun_05"), SubResource("anim_Pixo_stun_06"), SubResource("anim_Pixo_stun_07"), SubResource("anim_Pixo_stun_08"), SubResource("anim_Pixo_stun_09"), SubResource("anim_Pixo_stun_10"), SubResource("anim_Pixo_stun_11"), SubResource("anim_Pixo_stun_12"), SubResource("anim_Pixo_stun_13"), SubResource("anim_Pixo_stun_14")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.226562]
+}
+
+[sub_resource type="Animation" id="anim_clip_swim_in"]
+resource_name = "swim_in"
+length = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_Pixo_swim_00"), SubResource("anim_Pixo_swim_01"), SubResource("anim_Pixo_swim_02"), SubResource("anim_Pixo_swim_03"), SubResource("anim_Pixo_swim_04"), SubResource("anim_Pixo_swim_05"), SubResource("anim_Pixo_swim_06"), SubResource("anim_Pixo_swim_07"), SubResource("anim_Pixo_swim_08"), SubResource("anim_Pixo_swim_09"), SubResource("anim_Pixo_swim_10"), SubResource("anim_Pixo_swim_11")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.226562]
+}
+
+[sub_resource type="Animation" id="anim_clip_swim"]
+resource_name = "swim"
+length = 1
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_Pixo_swim_12"), SubResource("anim_Pixo_swim_13"), SubResource("anim_Pixo_swim_14"), SubResource("anim_Pixo_swim_15"), SubResource("anim_Pixo_swim_16"), SubResource("anim_Pixo_swim_17"), SubResource("anim_Pixo_swim_18"), SubResource("anim_Pixo_swim_19"), SubResource("anim_Pixo_swim_20"), SubResource("anim_Pixo_swim_21"), SubResource("anim_Pixo_swim_22"), SubResource("anim_Pixo_swim_23")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.226562]
+}
+
+[sub_resource type="Animation" id="anim_clip_rewind"]
+resource_name = "rewind"
+length = 1.9167
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167, 1, 1.0833, 1.1667, 1.25, 1.3333, 1.4167, 1.5, 1.5833, 1.6667, 1.75, 1.8333),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_Pixo_rewind_00"), SubResource("anim_Pixo_rewind_01"), SubResource("anim_Pixo_rewind_02"), SubResource("anim_Pixo_rewind_03"), SubResource("anim_Pixo_rewind_04"), SubResource("anim_Pixo_rewind_05"), SubResource("anim_Pixo_rewind_06"), SubResource("anim_Pixo_rewind_07"), SubResource("anim_Pixo_rewind_08"), SubResource("anim_Pixo_rewind_09"), SubResource("anim_Pixo_rewind_10"), SubResource("anim_Pixo_rewind_11"), SubResource("anim_Pixo_rewind_12"), SubResource("anim_Pixo_rewind_13"), SubResource("anim_Pixo_rewind_14"), SubResource("anim_Pixo_rewind_15"), SubResource("anim_Pixo_rewind_16"), SubResource("anim_Pixo_rewind_17"), SubResource("anim_Pixo_rewind_18"), SubResource("anim_Pixo_rewind_19"), SubResource("anim_Pixo_rewind_20"), SubResource("anim_Pixo_rewind_21"), SubResource("anim_Pixo_rewind_22")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.226562]
+}
+
+[sub_resource type="AnimationLibrary" id="anim_library"]
+_data = {
+"RESET": SubResource("anim_clip_RESET"),
+"idle": SubResource("anim_clip_idle"),
+"walk": SubResource("anim_clip_walk"),
+"run": SubResource("anim_clip_run"),
+"jump": SubResource("anim_clip_jump"),
+"attack": SubResource("anim_clip_attack"),
+"dead": SubResource("anim_clip_dead"),
+"hurt": SubResource("anim_clip_hurt"),
+"overcharge": SubResource("anim_clip_overcharge"),
+"stun": SubResource("anim_clip_stun"),
+"swim_in": SubResource("anim_clip_swim_in"),
+"swim": SubResource("anim_clip_swim"),
+"rewind": SubResource("anim_clip_rewind")
+}
 
 [node name="Pixolotl" type="CharacterBody2D"]
 collision_layer = 1
@@ -20,11 +1148,16 @@ metadata/pixels_per_meter = 64
 shape = SubResource("1")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("4")
-scale = Vector2(0.21, 0.21)
+texture = SubResource("anim_Pixo_idle_00")
+scale = Vector2(0.502, 0.502)
 
 [node name="FirePoint" type="Marker2D" parent="."]
 position = Vector2(44, -40)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("anim_library")
+}
 
 [node name="Camera2D" type="Camera2D" parent="."]
 script = ExtResource("3")

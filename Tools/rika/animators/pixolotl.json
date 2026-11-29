@@ -1,0 +1,63 @@
+{
+  "character": "pixolotl",
+  "what": "Pixolotl's AnimationPlayer as data. animator.py writes it into the scene: one AtlasTexture per frame, one Animation per clip, each keying Sprite2D:texture and the size ratio of its sheet.",
+  "scene": "Scenes/Pixolotl.tscn",
+  "sprite_node": "Sprite2D",
+  "player_node": "AnimationPlayer",
+  "player_before": "Camera2D",
+  "fit_property": "SpriteFit",
+  "art_root": "Assets/Sprites/Protagonists/Pixolotl",
+  "reference_clip": "idle",
+  "rest": {"clip": "idle", "frame": 0},
+  "sprite_scale_note": "The scene's Sprite2D scale is written for the reference clip and is the only number in world units: 0.21 (the scale of the 612 px still she was drawn from, at 64 px per metre) x 612 / 256 = 0.502, so a 256 px frame of the older sheets is as tall as the still was. Every clip keys a ratio to it, never a scale, so a change of world scale changes one number in the scene.",
+  "families": {
+    "unity": {"body_height": 235.5, "body_centre": [1.67, 5.23], "note": "Her nine older sheets are the 408 x 612 still scaled to a 256 px frame (x 256/612), in a 256 or a padded 384 px cell. Its body is 563 px tall and its middle sits (4, 12.5) px right of and below the middle of the still. animator.py measure prints frame 0 of every sheet: 236 px tall, (2, 5) off centre."},
+    "rika": {"body_height": 192, "body_centre": [0, 0], "note": "The API clips of Tools/rika/jobs: the body 192 px tall in the middle of a 256 px frame (the record beside each sheet says so)."}
+  },
+  "clips": {
+    "idle": {"family": "unity", "sheet": "Pixo_idle/Pixo_idle.png", "cell": [256, 256], "columns": 4, "length": 2.0167, "loop": true,
+      "note": "Unity's Pixo_idle.anim: out through the sixteen frames and part of the way back.",
+      "keys": [[0, 0], [0.0833, 1], [0.1667, 2], [0.25, 3], [0.3333, 4], [0.4167, 5], [0.5, 6], [0.5833, 7], [0.6667, 8], [0.75, 9], [0.8333, 10], [0.9167, 11], [1, 12], [1.0833, 13], [1.1667, 14], [1.25, 15], [1.3333, 14], [1.4167, 13], [1.5, 12], [1.5833, 12], [1.6667, 10], [1.75, 9], [1.8333, 8], [1.9167, 7], [2, 6]]},
+    "walk": {"family": "unity", "sheet": "Pixo_walking/Pixo_walk.png", "cell": [256, 256], "columns": 4, "length": 1.45, "loop": true,
+      "note": "Unity's Pixo_walking.anim. Its last key named frame 0 of the run sheet, the same picture as this sheet's frame 0, which is used here.",
+      "keys": [[0, 0], [0.0833, 1], [0.1667, 2], [0.25, 3], [0.3333, 4], [0.4167, 5], [0.5, 6], [0.5833, 7], [0.6667, 8], [0.75, 9], [0.8333, 10], [0.9167, 11], [1, 12], [1.0833, 13], [1.1667, 14], [1.25, 15], [1.3333, 15], [1.4333, 0]]},
+    "run": {"family": "unity", "sheet": "Pixo_running/Pixo_running.png", "cell": [384, 384], "columns": 4, "length": 1.2667, "loop": true,
+      "note": "Unity's Pixo_running.anim. Unity played it for as long as E (Sobrecarga) was on, not for moving fast.",
+      "keys": [[0, 0], [0.0833, 1], [0.1667, 2], [0.25, 3], [0.3333, 4], [0.4167, 5], [0.5, 6], [0.5833, 7], [0.6667, 8], [0.75, 9], [0.8333, 10], [0.9167, 11], [1, 12], [1.0833, 13], [1.1667, 14], [1.25, 15]]},
+    "jump": {"family": "unity", "sheet": "Pixo_jump/Pixo_jump.png", "cell": [256, 256], "columns": 4, "length": 1.9333, "loop": false,
+      "note": "Unity's Pixo_jump.anim: fifteen frames, then the last three again as a hover. Plays once and holds.",
+      "keys": [[0, 0], [0.0833, 1], [0.1667, 2], [0.25, 3], [0.3333, 4], [0.4167, 5], [0.5, 6], [0.5833, 7], [0.6667, 8], [0.75, 9], [0.8333, 10], [0.9167, 11], [1, 12], [1.0833, 13], [1.1667, 14], [1.25, 12], [1.3333, 13], [1.4167, 14], [1.5, 12], [1.5833, 13], [1.6667, 14], [1.8333, 13], [1.9167, 14]]},
+    "attack": {"family": "unity", "sheet": "Pixo_attaking/Pixo_attaking.png", "cell": [256, 256], "columns": 4, "length": 1.7667, "loop": false,
+      "note": "Unity's Pixo_attaking.anim, played whole on every bubble volley (Branquias).",
+      "keys": [[0, 0], [0.0833, 1], [0.1667, 2], [0.2333, 3], [0.3167, 4], [0.3833, 5], [0.4667, 6], [0.55, 7], [0.6167, 8], [0.7, 9], [0.7833, 10], [0.85, 11], [0.9333, 12], [1, 13], [1.0833, 14], [1.1667, 15], [1.25, 7], [1.3333, 11], [1.4167, 12], [1.5, 13], [1.5833, 13], [1.6667, 14], [1.75, 15]]},
+    "dead": {"family": "unity", "sheet": "Pixo_dead/rika_dc186c82.png", "cell": [384, 384], "columns": 4, "length": 3.0333, "loop": false,
+      "note": "Unity's Pixo_dead.anim: the fade to white, then the last frame held.",
+      "keys": [[0, 0], [0.0833, 1], [0.1667, 2], [0.25, 3], [0.3333, 4], [0.4, 5], [0.5, 6], [0.5833, 7], [0.6667, 8], [0.75, 9], [0.85, 10], [0.9667, 11], [1.0833, 12], [1.2167, 13], [1.35, 14], [1.4833, 15], [1.6, 15], [3.0167, 15]]},
+    "hurt": {"family": "rika", "record": "Pixo_hurt/Pixo_hurt.json", "frames": [3, 15],
+      "note": "Starts on the flinch (frame 3): the game holds a body that was hit on its frame for the stun window, and this is the frame it holds. Frames 0 to 2 lead in from idle and are not used."},
+    "overcharge": {"family": "rika", "record": "Pixo_overcharge/Pixo_overcharge.json",
+      "note": "Once, when E starts; the run clip follows for as long as E lasts."},
+    "stun": {"family": "rika", "record": "Pixo_stun/Pixo_stun.json",
+      "note": "In the library, played by nothing: a stunned body holds its frame (KNOWLEDGE, the gain-no rule), as Pomegraknight's stun clip does."},
+    "swim_in": {"family": "rika", "record": "Pixo_swim/Pixo_swim.json", "frames": [0, 11], "loop": false,
+      "note": "The lead-in: she tips forward out of idle, once."},
+    "swim": {"family": "rika", "record": "Pixo_swim/Pixo_swim.json", "frames": [12, 23], "loop": true,
+      "note": "The stroke, looping from the record's loop_from."},
+    "rewind": {"family": "rika", "record": "Pixo_rewind/Pixo_rewind.json",
+      "note": "Loops for as long as Shift is held."}
+  },
+  "film": {
+    "what": "How the squares PixolotlAnimCheck saves in a window (-- --shots=dir) are joined for a person to look at: animator.py film pixolotl dir.",
+    "out": "Docs/Art/RikaAnimation",
+    "frame_ms": 83,
+    "groups": {
+      "ingame_ground": ["idle", "walk", "walk_left", "jump", "attack"],
+      "ingame_skills": ["overcharge", "hurt", "rewind"],
+      "ingame_water_death": ["swim", "swim_stroke", "swim_left", "dead"]
+    },
+    "sheet": "ingame_states",
+    "sheet_tile": 160,
+    "sheet_across": 8
+  },
+  "not_in_the_library": {"super": "Pixo_super: her ultimate is not designed.", "levelup": "Pixo_levelup: levelling in a run was dropped (v0.3.7).", "idle_smiling": "Pixo_walking/Pixo_idle_smiling: Unity never cut it into a clip."}
+}

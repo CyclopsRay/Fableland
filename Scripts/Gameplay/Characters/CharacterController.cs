@@ -294,6 +294,8 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	private bool _jumpedSinceGrounded; // whether a manual jump has used the grace window
 	private bool _dead;
 	protected bool Dead => _dead;
+	/// <summary>In a soft volume that is swum in (water), and alive: what a swim clip reads.</summary>
+	protected bool Swimming => _softVolumes.Swims && !_dead;
 	private bool _dropping;
 	private float _dropReleaseTimer;
 	private float _jumpCdTimer;
@@ -820,9 +822,10 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 
 		// Inside a soft volume a fighter swims: Up and Down steer as Left and Right do, and
 		// the volume's slow drop stands in for gravity (SoftVolumeSet.SwimVertical).
-		// NOTE(animation): `swimming` and `rise` are the state a swim / float clip would read.
+		// NOTE(animation): a swim clip reads `Swimming` (Pixolotl does); `rise` is the state a
+		// float-up / sink clip would read, and has no accessor yet.
 		bool controllable = !Frozen && !Trapped;
-		bool swimming = _softVolumes.Swims && !_dead;
+		bool swimming = Swimming;
 		float swimSpeed = MoveSpeed * MoveMultiplier * MoveSpeedScale;
 		float rise = 0f;   // −1 swims up, +1 swims down
 		if (swimming && controllable)

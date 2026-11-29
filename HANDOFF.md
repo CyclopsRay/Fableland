@@ -10,19 +10,20 @@ shelter, merged from a parallel session), **v0.12.10** (the plantation and the e
 altar in the hub's room), **v0.12.11** (PumpKing's ultimate, the Black Prison, merged from the
 other parallel session), **v0.12.12** (THE VOID's darkness — every item now has its behaviour)
 **v0.12.13** (the owner's answers: the Black Prison's size rule, silenced items, each
-fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) and **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another). **Replace this file at every hand-off:** it describes
+fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) and **v0.12.25** (Pixolotl animated in the game: twelve clips). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
 ## 0. The art line — 64 px per metre and the Rika clips landed, the owner's answers, the sessions still out (2026-11-29)
 
-*Written at v0.12.22 and brought up to date at each landing (now v0.12.24); §1 onward is as
+*Written at v0.12.22 and brought up to date at each landing (now v0.12.25); §1 onward is as
 v0.12.21 left it, except the pilot's bullet in §1, the table and the check counts in §2, the
 answered questions in §4 and three lines in §5.*
 
-- **Branch `claude/art-pilot-phase-1-8db562`, v0.12.24** (worktree
+- **Branch `claude/art-pilot-phase-1-8db562`, v0.12.25** (worktree
   `.claude/worktrees/recruitment-shelter-map-4f6988`): `main`'s v0.12.21, the art pilot's two
-  commits merged (v0.12.22), the `scale-64` session's branch merged (v0.12.23) and the
-  `rika-anim` session's five commits merged (v0.12.24). **Not
+  commits merged (v0.12.22), the `scale-64` session's branch merged (v0.12.23), and the
+  `rika-anim` session's work merged twice (v0.12.24 the tool and five clips, v0.12.25 the
+  hook-up). **Not
   pushed; `main` and `LocalTimeScale` are still v0.12.21.** It is the branch the sessions' work
   is landed on, one at a time, on the owner's word, by whoever integrates. The version trio,
   `KNOWLEDGE.md`, `Migration.md`, `CLAUDE.md` / `AGENTS.md` and this file are the integrator's:
@@ -48,23 +49,32 @@ answered questions in §4 and three lines in §5.*
   (`hurt`, `overcharge`, `stun`, `swim`, `rewind`) and her bubble art from Unity, and
   `Docs/Art/RikaAnimation.md` — read its §0 (the verdict, and its advice for the crab) before
   animating anything. 142 Rika credits are left of 206 (8 per 256 px clip, three jobs at a
-  time). **No clip is played by the game yet.**
-- **Still out, each on its own branch cut from v0.12.22** (state on 2026-11-29; every session
-  was told to merge this branch into its own before its next scene, map or unit change —
-  `Tools/scale64/README.md` §2 has a paragraph per session):
-  - `claude/rika-pixolotl-animation-ff90e0` — **the hook-up of Pixolotl's clips.** After the
-    five clips the owner told that session "Yes, hook them up" (its note). Started in its
-    worktree and uncommitted on 2026-11-29: a newer `Docs/_handoff/rika-anim.md` (the plan:
-    track layout, two body sizes, `SpriteFit`, the states) and
-    `Tools/rika/animators/pixolotl.json`; nothing under `Scenes/` or `Scripts/` is changed
-    yet. The `rika-anim.md` in this tree is the older, committed one.
+  time).
+- **Landed 2026-11-29 (v0.12.25): Pixolotl is animated**, after the owner saw the pictures
+  ("Pixolotl's looks good"). Her scene's AnimationPlayer is written from data by
+  `Tools/rika/animator.py`; twelve clips; `PixolotlAnimCheck` (111) proves each state on the
+  real body. Read `Docs/Art/RikaAnimation.md` §7 and §8 before animating the next fighter, and
+  KNOWLEDGE v0.12.25. **Follow-ups, none done:** her animator has not been looked at inside a
+  real run or played by hand; Pomegraknight's death clip never plays (his kit needs the three
+  lines of `Pixolotl.OnDied`); her route markers and `ShowDebugRanges` are drawn over her in
+  play; the cyan tint of E covers `overcharge` and `run`; her bubble art is unused; her scene
+  loads eleven sheets (about 61 MB as RGBA; T40 has no budget for it); `SpriteFit` moves to
+  `CharacterController` when a second fighter has sheets of two sizes; the stun loop waits for
+  the owner (§4).
+- **Still out, each on its own branch** (cut from v0.12.22; on 2026-11-29 each merged v0.12.24
+  into itself by `Tools/scale64/README.md` §2, reported its suites passing, and merged cleanly
+  into this branch). **Each is stopped at a question for the owner** — the review page in §4
+  has all of them with their pictures:
+  - `claude/vk-foes-crab-redesign-06f308` — the crab's walking tilt, sizes in metres, the boss
+    crab at 2×, the seagull and poop tooling. Two design sheets sent (six crabs A1–B3, three
+    gulls S1–S3, white or brown poop; 2 images): **waits for the pick.**
+  - `claude/protagonist-mugshots-32ce28` — the HUD swaps a face per HP band; Pomegraknight's
+    set redrawn (`MUG-POME-A`, 1 image) and in the HUD: **waits for the owner's yes** before
+    the other four fighters, and for the face at 0 HP (bawling or knocked out).
   - `claude/beach-look-c-art-pipeline-4aab17` — a home per realm for concept art
     (`Docs/Art/Realms/<Realm>/`), the old watercolour ground deleted, the backdrop-as-layers
-    tooling; four town and castle concepts generated for the owner's review.
-  - `claude/vk-foes-crab-redesign-06f308` — the crab's walking tilt, sizes in metres, the boss
-    crab at 2×, the seagull and poop tooling on stand-in art; the crab design sheet is next.
-  - `claude/protagonist-mugshots-32ce28` — the HUD swaps a face per HP band (Unity's six faces
-    as stand-ins); Pomegraknight's redrawn set (`MUG-POME-A`) is next.
+    tooling; four town and castle concepts (TOWN-A, TOWN-B, CITY-A, CASTLE-A; 4 images):
+    **waits for the owner's review**, and for where the full-size originals are to live.
 - **The owner's answers to the pilot's seven questions (2026-11-28):**
   1. **Beach look: C, closer to the concept's glow.** "We need to generate the background
      picture separately, give Tripo our concept map as input (I'd suggest first generate art
@@ -188,9 +198,10 @@ answered questions in §4 and three lines in §5.*
 | 0.12.21 | `4075aff` | **The Black Prison is a sub-realm** (realm build steps 2 and 3): the arena builds every realm its fight's owners can open from map documents before the countdown (`ArenaRealmSpaces`); the camera held to a space's art inside, a window onto it outside (`RealmView`, `RealmWindow`); the prison opens `realm.kh.black_prison` (patch `Maps/Realms/kh_black_prison.json`): everyone in the circle pulled in, his enemies silenced, nothing else; pumpkins at random in the patch; the recast blinks him in through `Admit`. Foes drop a player in another realm at once. Screenshots sent | `Realms.gdd` §12, `PumpKing.gdd` §Q (v1.6), `T50-REALMS.md` §6, §8, KNOWLEDGE v0.12.21 |
 | 0.12.22 | `127f3b0` | **The art pilot joins the line** (a merge): v0.12.21 and the pilot's v0.12.16–17 as one tree; the owner's answers to the pilot's seven questions recorded; `.secrets/` ignored | §0, KNOWLEDGE v0.12.22 |
 | 0.12.23 | `b98a867` | **64 px per metre on a 1 m grid** (the `scale-64` session's branch, merged): `Units.PixelsPerMeter` 64 with the world camera at zoom 0.5; map format 3 and `MapGridUpgrade`; footprints doubled, `autotileSpan` 2 for atlases painted on the 2 m cell; typed pixel numbers in world code became metres; effects meet the world in `VfxDirector.WorldScale`; saved maps go to `user://maps_1m`; `Tools/scale64/` | `Tools/scale64/README.md`, `Docs/_handoff/scale-64.md`, KNOWLEDGE Conventions and v0.12.23 |
-| 0.12.24 | — | **Rika animation, tried on Pixolotl** (the `rika-anim` session's branch, merged): `Tools/rika/`, five 256 px clips her kit had no art for, her bubble art from Unity, the write-up and verdict. Art, tools and docs; no clip is played yet. Also: the boss check's unsteady "black prison on foes" probe fixed (it failed 1 run in 6) | `Docs/Art/RikaAnimation.md`, KNOWLEDGE v0.12.24 |
+| 0.12.24 | `49a9882` | **Rika animation, tried on Pixolotl** (the `rika-anim` session's branch, merged): `Tools/rika/`, five 256 px clips her kit had no art for, her bubble art from Unity, the write-up and verdict. Art, tools and docs; no clip is played yet. Also: the boss check's unsteady "black prison on foes" probe fixed (it failed 1 run in 6) | `Docs/Art/RikaAnimation.md`, KNOWLEDGE v0.12.24 |
+| 0.12.25 | — | **Pixolotl is animated** (the `rika-anim` session's hook-up, merged): twelve clips written into her scene from data by `Tools/rika/animator.py`; `SpriteFit` for sheets of two sizes; hurt from the flinch frame, dead from `Died`; `PixolotlAnimCheck` (111) | `Docs/Art/RikaAnimation.md` §7–§8, `40-QA.md` §(2), KNOWLEDGE v0.12.25 |
 
-**Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.12.23, all passing (at v0.12.24, which added no game code and fixed one unsteady probe of the boss check, the content and boss checks were run again):
+**Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.12.25, all passing:
 
 | Check | Scene | Count |
 |---|---|---|
@@ -203,6 +214,7 @@ answered questions in §4 and three lines in §5.*
 | Run | `Scenes/Run/RunWalkCheck.tscn` | 2039 without `--saves` (the ult rings walk; every boss arena builds the prison before the fight; 2005 at v0.12.1 with `-- --saves=<copy of the owner's slots>`) |
 | Flow (new, v0.12.4) | `Scenes/Run/FlowCheck.tscn` | 88 at v0.12.13 — the audit's Part 2 fixes on real bodies, the HUD's faces, settings, events, the wonder items' lifecycles, DD, item passives, THE VOID's darkness, no item while silenced |
 | Realms (new, v0.12.20) | `Scenes/Run/RealmCheck.tscn` | 36 — the realm core on test patches, adoption, `Admit`, a respawn let go (`40-QA.md`); ten + four mutants |
+| Pixolotl's animator (new, v0.12.25) | `Scenes/Dev/PixolotlAnimCheck.tscn` | 111 — her library and every state on the real body; `-- --shots=dir` in a window for pictures |
 | Recruit + shelter (new, v0.12.9) | `Scenes/Run/RecruitShelterCheck.tscn` | 418 at v0.12.10 — homes, the starting roster, recruits at the capitals, saves keep their roster, the station table, every station against the exits rule, each kind of shelter walked with the keys, the plantation and the altar used (`-- --shots=dir` in a window for pictures) |
 
 **Look and listen without a fight:**
@@ -294,6 +306,14 @@ camera, T50 §6). In parallel, the art pilot's phase 2 once the owner answers it
 
 ## 4. Waiting on the owner
 
+- **The review page (made 2026-11-29, at the owner's request — session results cannot be seen
+  over Remote Control):** https://claude.ai/artifact/KeG54TxRRKSCFMycLAXmYF — fifteen
+  questions with their pictures: the crab (A1–B3), the seagull (S1–S3) and its poop;
+  Pomegraknight's faces and the face at 0 HP; the four town and castle concepts; where the
+  full-size originals live; the stun clip; PumpKing shoved out of his prison; the two house
+  rules; pushing to GitHub. The owner's picks are saved in the page's database (collection
+  `answers`, document `owner`; read it with `ArtifactData` `get`) and are then passed to the
+  session that waits for each.
 - **The art pilot's seven questions — answered 2026-11-28** (§0). Still open from question 5: a
   light cap on every walkable top, and nothing hanging into the fighting band. The Vanilla
   Kingdom's lock has both (`BeachTileSet.md` §2, §4); whether they are house rules for all nine
