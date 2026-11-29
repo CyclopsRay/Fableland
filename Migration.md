@@ -9,6 +9,25 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.12.25** — **Pixolotl is animated** (the `rika-anim` session's hook-up, merged after the owner
+  saw the pictures: "Pixolotl's looks good"). Her scene held one still; it now holds an
+  AnimationPlayer with twelve clips, written from data (`Tools/rika/animators/pixolotl.json`) by
+  `Tools/rika/animator.py` (`build`, `check`, `measure`, `film`). Idle, walk, jump, attack and dead
+  are the clips Unity played, on its timings; `run` plays for as long as E lasts, as Unity's
+  Sobrecarga did; the Rika clips add the flinch of a hit, the burst that opens E, the backflip
+  held under Shift and a swim with a lead-in. Her sheets draw her at two sizes, so each clip keys
+  a ratio (`SpriteFit`) to the one scale in the scene, and the smaller frames carry a margin that
+  puts her where the older ones do. A hit shows the flinch at once and the game's stun rule holds
+  it there; the stun loop is in the library and unused for that same rule. Her death clip plays
+  (no fighter's did) and is shown undimmed. The base class gained one accessor (`Swimming`). New
+  check `PixolotlAnimCheck` (111): the real body through every state, and the pictures
+  (`Docs/Art/RikaAnimation/ingame_*`). `RikaAnimation.md` §7 and §8 say what plays when and what
+  the next fighter needs. Six caveats (KNOWLEDGE v0.12.25). **Not done:** her animator was not
+  looked at inside a real run and nobody has played it by hand; Pomegraknight's death clip still
+  never plays; her route markers and debug ranges are drawn over her in play; the cyan tint of E
+  covers `overcharge` and `run`; her bubbles are still circles. The merged tree: import and build
+  clean; Pixolotl's animator 111, content 1173, boss 298, run 2039, realm 36, flow 88,
+  recruit-and-shelter 418, feedback 251, VFX 1301, zone 6 115, audio 1108.
 - **0.12.24** — **Rika animation, tried on Pixolotl** (the `rika-anim` session's branch, merged on
   the owner's "Yes, land both"; art, tools and docs — the session changed no script, scene or table).
   rika-ai.com (the owner's choice over GPT Image 2.5 for animation) turns one still and a line of
