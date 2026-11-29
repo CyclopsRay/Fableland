@@ -136,3 +136,46 @@ Decided, written into `backdrop.py`'s header, not yet proven in the renderer:
 ## Image ledger (Tripo Studio, GPT Image 2.5, 20 credits each)
 
 None yet.
+
+## 2026-11-29 04:45 local (UTC+4) - stopped by the usage limit, mid step 2
+
+**Tripo is signed in again** (the owner, about 04:33 local, from this session's pane; the pane's
+profile is shared by every desktop session). Counter 2350 before, 2270 after.
+
+**Image ledger** (GPT Image 2.5, 16:9, 1 image, 20 credits each, input picture `VK-B` attached):
+
+| id | submitted (local) | credits | state | kept |
+|---|---|---|---|---|
+| VKC-VK-TOWN-A | 2026-11-29 04:41 | 20 | submitted, not harvested | undecided |
+| VKC-VK-TOWN-B | 2026-11-29 04:42 | 20 | submitted, not harvested | undecided |
+| VKC-VK-CITY-A | 2026-11-29 04:42 | 20 | submitted, not harvested | undecided |
+| VKC-VK-CASTLE-A | 2026-11-29 04:42 | 20 | submitted, not harvested | undecided |
+
+Session total: 4 images, 80 credits (limit before asking: 30 images, 600 credits).
+
+**Next, in order:** (1) harvest and fetch the four (`fetch_tripo_images.py --want ... --recipe
+Tools/realm_art/vk_lookc_prompts.json` prints the page script; then `... <transcript.jsonl>
+--only-missing --realm VK --recipe ...`); (2) send each to the owner with SendUserFile and wait
+for the review before separating anything from them; (3) step 3, which needs no review of these
+(it works from `VK-B`): `VKC-VK-PLATE`, then the seven layer sheets, `Tools/realm_art/vk_backdrop.py`,
+the band-map hooks, before/after captures (the "before" set exists only in scratch and was not sent).
+
+**Caveat - attaching an input picture on the Tripo page** (symptom -> rule -> why).
+Symptom: the history list showed 9 entries and scrolling to its bottom loaded nothing, so the old
+concept could not be found; and there is no way to hand the page a local file. Rule: load history
+by scrolling the list AWAY from the bottom and back (scrollTop = scrollHeight - clientHeight - 900,
+wait, then scrollTop = scrollHeight, wait 2 s; 16 more entries per round, 9 rounds reached
+25 Nov); find the picture by its path (`img[src*="<uuid>"]`, the uuid is in the manifest's
+`source`); `fetch(img.src, {mode:'cors', credentials:'omit'})` returns the full-size picture
+(1792x1024 webp, 2.4 MB); make a `File`, put it in a `DataTransfer`, assign it to the one
+`input[type=file]` and dispatch `input` and `change`. The thumbnail (a `blob:` image under the
+prompt box) then stays attached for every later submission until the page reloads. Why: the list
+loads on a sentinel entering view, so it must leave view first; history pictures are served with
+CORS, local files are not reachable (`127.0.0.1` is blocked).
+
+**Caveat - typing a long prompt into the page.** Set the textarea through the native value setter
+and dispatch `input`; build the prompt in the page from the shared blocks and compare length and a
+checksum with the recipe (all four matched). Clicks by coordinate use the screenshot frame, which
+is 800 px wide whatever the page's width (page 1363 px -> factor 0.587; Generate at page
+(191,1078) is clicked at (112,633)). Before each click check: cost line 20, one attachment,
+"1" and "16:9" on, model GPT Image 2.5.
