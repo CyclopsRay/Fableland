@@ -83,7 +83,9 @@ FIGHTERS = {
         # of which Unity wired five (grin >80 %, normal, holding tears, crying <20 %, dead)
         # and left the sixth, the blissful one, unused. Read here onto the six bands. It was
         # the stand-in before the redraw; built only when named.
-        "sheet": "unity:Assets/Sprites/Protagonists/Pomegraknight/UI/Mugshot.png",
+        # The sheet left this repository on 2026-11-29 (the owner: the old mugshots can go); the
+        # Unity project keeps the identical file, and so does git history before that day.
+        "sheet": "unity:/Users/cyclops/GloryOfFableland/Assets/Sprites/Characters/Pomegraknight/UI/Mugshot.png",
         "keyed": "alpha",
         "layout": [["high", "mid"], ["low", "critical"], ["dead", "full"]],
         "ref": "high",

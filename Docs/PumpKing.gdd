@@ -1,4 +1,4 @@
-# PumpKing — GDD v1.5
+# PumpKing — GDD v1.7
 
 > **Ported from the Unity `GloryOfFableland` source.** Numbers reflect the shipped Unity
 > kit; Godot movement derives from `Units.cs` (all speeds/distances in meters·seconds).
@@ -10,13 +10,17 @@
 * **Role:** Tank / Guard
 * **Realm:** Kingdom of Horror
 * **HP:** 200
-* **Personality:** Stoic, protective, implacable. A silent guardian who speaks through action. Detaching his own head is not a party trick — it's a tactical decision.
+* **Personality:** Evil, vain and proud (the owner, 2026-11-29). While he is winning he is condescending and looks down on everyone; when he is hurt he turns angry, then furious — he never cries. Detaching his own head is not a party trick — it's a tactical decision.
 
 ---
 
 ## Visual Design
 
 **TODO** — visual design and image prompts are deferred to a future art pass.
+
+**HP mugshots (2026-11-29, approved):** his personality, band by band — smug and condescending at
+full and high health, irritated, angry, then furious with flames from his carved eyes and mouth;
+at 0 HP his candle is snuffed out. `Docs/Instructions/50-ART-AUDIO.md` §4.
 Key elements from the code: head detaches as a rolling projectile, scales with pump
 stacks (5 sizes), neck head child GameObject with its own Animator.
 
@@ -379,6 +383,10 @@ HP/ATK/DEF pools (Rest excess, Sharpen), not a level ladder.
 
 ## Design Notes
 
+- **Personality revised by the owner, 2026-11-29.** It read "stoic, protective, implacable. A
+  silent guardian who speaks through action"; he is now evil, vain and proud, as above. His HP
+  mugshots follow the new wording.
+
 * PumpKing is a two-phase character: build phase (pump up, stack shield, position)
   and release phase (fire head, detonate, repeat). The rhythm is pump → fire → detonate
   → survive → pump again.
@@ -653,4 +661,4 @@ when the magazine is full.
   - **Found:** with the cast range and the radius both 8 m he is always in his own circle when he
     casts it; he is pulled in unless he steps out in the warning. Flagged to the owner.
 
-*Last Updated: November 2026 (the prison as a sub-realm) | Version: 1.6 | Generated from Unity source PumpKing.cs + PumpKingHead.cs*
+*Last Updated: November 2026 (his personality, from the owner) | Version: 1.7 | Generated from Unity source PumpKing.cs + PumpKingHead.cs*

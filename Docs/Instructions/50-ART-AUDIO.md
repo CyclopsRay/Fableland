@@ -125,9 +125,11 @@ The contract, already in place for Pomegraknight:
     slot, the shelter's team board, the recruitment grid — show the `high` face
     (`MugshotTable.Identity`). Everything asks `Fableland.UI.Mugshots`; nothing builds a
     mugshot path itself.
-  - **A set is whole or absent.** A fighter without one still works: its one old face
-    (`UI/Mugshot.png`) is shown and tinted as HP falls, and a fighter with no art at all
-    gets the generic mood faces. `FlowCheck` holds all of this.
+  - **A set is whole or absent.** A fighter without one still works: a single face
+    (`UI/Mugshot.png`), if it has one, is shown and tinted as HP falls, and a fighter with no
+    art at all gets the generic mood faces (`Assets/Sprites/UI/mugshot_<band>.svg`, kept for
+    that). Every current fighter has a set, so no `UI/Mugshot.png` is left. `FlowCheck` holds
+    all of this.
   - **To look at a set in the game:** `Docs/Art/StyleExploration/mugshots/stage_bands.gd`
     plays the real arena, takes the fighter down band by band and saves a frame at each;
     `hud_strip.py` beside it lays the six portraits side by side.
