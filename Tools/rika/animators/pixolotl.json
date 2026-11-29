@@ -9,7 +9,7 @@
   "art_root": "Assets/Sprites/Protagonists/Pixolotl",
   "reference_clip": "idle",
   "rest": {"clip": "idle", "frame": 0},
-  "sprite_scale_note": "The scene's Sprite2D scale is written for the reference clip and is the only number in world units: 0.105 (the scale of the 612 px still she was drawn from) x 612 / 256 = 0.251, so a 256 px frame of the older sheets is as tall as the still was. Every clip keys a ratio to it, never a scale, so the move to 64 px per metre doubles one number in the scene.",
+  "sprite_scale_note": "The scene's Sprite2D scale is written for the reference clip and is the only number in world units: 0.21 (the scale of the 612 px still she was drawn from, at 64 px per metre) x 612 / 256 = 0.502, so a 256 px frame of the older sheets is as tall as the still was. Every clip keys a ratio to it, never a scale, so a change of world scale changes one number in the scene.",
   "families": {
     "unity": {"body_height": 235.5, "body_centre": [1.67, 5.23], "note": "Her nine older sheets are the 408 x 612 still scaled to a 256 px frame (x 256/612), in a 256 or a padded 384 px cell. Its body is 563 px tall and its middle sits (4, 12.5) px right of and below the middle of the still. animator.py measure prints frame 0 of every sheet: 236 px tall, (2, 5) off centre."},
     "rika": {"body_height": 192, "body_centre": [0, 0], "note": "The API clips of Tools/rika/jobs: the body 192 px tall in the middle of a 256 px frame (the record beside each sheet says so)."}
@@ -45,6 +45,19 @@
       "note": "The stroke, looping from the record's loop_from."},
     "rewind": {"family": "rika", "record": "Pixo_rewind/Pixo_rewind.json",
       "note": "Loops for as long as Shift is held."}
+  },
+  "film": {
+    "what": "How the squares PixolotlAnimCheck saves in a window (-- --shots=dir) are joined for a person to look at: animator.py film pixolotl dir.",
+    "out": "Docs/Art/RikaAnimation",
+    "frame_ms": 83,
+    "groups": {
+      "ingame_ground": ["idle", "walk", "walk_left", "jump", "attack"],
+      "ingame_skills": ["overcharge", "hurt", "rewind"],
+      "ingame_water_death": ["swim", "swim_stroke", "swim_left", "dead"]
+    },
+    "sheet": "ingame_states",
+    "sheet_tile": 160,
+    "sheet_across": 8
   },
   "not_in_the_library": {"super": "Pixo_super: her ultimate is not designed.", "levelup": "Pixo_levelup: levelling in a run was dropped (v0.3.7).", "idle_smiling": "Pixo_walking/Pixo_idle_smiling: Unity never cut it into a clip."}
 }
