@@ -46,6 +46,17 @@ The sketch: `Docs/Art/MainPage/owner_sketch.jpg` (original in
    and five on the other, Sifu Pangda's feet are odd. The poses are about right; Cleopastar and
    Sifu Pangda could be a little smaller. The VOID in the middle need not be clear: he hides in
    the typhoon, the whole area surrounded by the black typhoon.)*
+7. On MP-D2: "先这样吧。背景和角色分开来存，不用一起生图。Cuz when the cursor hover over the zone, the
+   realm turns, but the protagonist doesn't change, it just float. Pomo还是使用第一版，第二版的脚有点奇怪。其他的都适用新版。"
+   *(Leave it like this for now. Keep the background and the protagonists as separate pictures, not
+   painted together: on hover the realm changes, the protagonist does not, it only floats. Use the
+   first Pomegraknight, the second one's feet look odd; the new version for the other four.)* And:
+   "1. yes current background is good, and grey enough 2. Zone numbering doesn't matter, at least
+   the middle is the zone 6 3. The realm matching is correct too. 4. the VOID king is the
+   unwritten, or others. It actually is not a fixed one, so we just use a blurred figure to
+   represent it. 5. clicking zone 6 means continue the last wave. click pomo means open the save
+   list. Also we need to work on the save list. Currently we cannot delete a save, so add that
+   button. The save page will be a book, which I'll describe later."
 
 ## 2. The page
 
@@ -69,8 +80,8 @@ and castles break off and fall. Every land is seen from above with a few telling
 - **The centre is zone 6:** the VOID king — a shadow, a black coat, red eyes — **hidden in a
   colossal black typhoon** that swallows the whole centre of the map; at most two faint red eyes
   show (the owner's brief 6). *The owner's "zone 6" is also the name of the game's final stage (`Docs/Zone6.gdd`,
-  第六区), whose Void Frontier is ruled by the Unwritten (无名者); whether the VOID king is the
-  Unwritten is a question (§9).*
+  第六区), whose Void Frontier is ruled by the Unwritten (无名者). The owner: the VOID king is not
+  a fixed figure — the Unwritten or another — so a blurred figure stands for him (brief 7).*
 - **The bottom-left corner stays calm** in the art: six icon buttons sit there (§5).
 
 ## 3. The zones — *this draft's reading of the sketch; to be confirmed*
@@ -79,8 +90,8 @@ and castles break off and fall. Every land is seen from above with a few telling
 |---|---|---|---|---|---|
 | 1 | top-left | Pixolotl | The Forgotten · Forgotten City (TF) | TF-B lush modern pixel art | a step pyramid |
 | 2 | top-right | PumpKing | Kingdom of Horror · Dark Wood (KH) | KH-C silhouette shadow theatre | a gothic castle, dead branches |
-| 3 | left | Cleopastar | Starland (SL) — **TBD**: her GDD names the Palace of LOOING (PL) | SL-A flat poster (PL-A gongbi if PL) | a giant sword in the ground |
-| 4 | right | Sifu Pangda | Banboo Maze · Wulin (BM) — **TBD**: his GDD names Gui Lin (GL), which has no world yet | BM-A freehand ink | bamboo, a house |
+| 3 | left | Cleopastar | Starland (SL) — confirmed by the owner (her GDD's Palace of LOOING aside) | SL-A flat poster | a giant sword in the ground |
+| 4 | right | Sifu Pangda | Banboo Maze · Wulin (BM) — confirmed by the owner (his GDD's Gui Lin aside) | BM-A freehand ink | bamboo, a house |
 | 5 | bottom centre | Pomegraknight, seen from behind, sword raised at the VOID king | Vanilla Kingdom (VK) | VK-B gouache picture book | the road between castle walls, houses |
 | 6 | centre | the VOID king | the VOID | — (the VOID's own black) | the tornado under him |
 
@@ -92,10 +103,11 @@ and 2 **far** (small, hazy), 6 the centre: the abyss, the tornado and the VOID k
 | State | What changes | Provisional timing |
 |---|---|---|
 | **Rest** | Everything pale; the realms devoured; the protagonists still, in full colour. | — |
-| **Hover zone 1–5** | That zone's protagonist starts its animation (floating, moving); its realm gets its colour back; the void withdraws from that zone only. The other zones stay at rest. | in 0.4 s, out 0.6 s (TBD) |
+| **Hover zone 1–5** | That zone's **realm** gets its colour back and the void withdraws from it; the **protagonist does not change, it only floats** (a separate layer, bobbing). The other zones stay at rest. | in 0.4 s, out 0.6 s (TBD) |
 | **Hover zone 6** | The VOID king starts his evil smile; the tornado beneath him starts spiralling, gold gilded at its edge; the cursor turns into a dark spiral that seems to drag you inside (first version: a simple spiral cursor — the owner will refine it). | in 0.4 s, out 0.6 s (TBD) |
-| **Click zone 6** | **Enters the game.** What it opens is **TBD** (§9): today Play opens the save-slot choice. | — |
-| **Click zone 1–5** | Nothing in the owner's words. **TBD.** | — |
+| **Click zone 6** | **Continues the last run** ("continue the last wave"). | — |
+| **Click zone 5** (Pomegraknight) | **Opens the save list** — today's slot panel, which gets a delete button (session *Save list: add a delete-save button*); later a book, which the owner will describe. | — |
+| **Click zone 1–4** | Nothing yet (**TBD**). | — |
 
 - Without a mouse (TBD, a proposal): arrows / the stick move a focus between the six zones and
   the icon row; focus counts as hover; confirm on zone 6 enters.
@@ -147,6 +159,23 @@ originals: `ArtOriginals/MainPage/`.
 | — | The corrected figures placed on MP-L1, Cleopastar and Sifu Pangda about 10 % smaller (code) | `ref/composite2.jpg` |
 | **MP-D2** | **The current picture:** repainted as one watercolour, the VOID king hidden in a black typhoon over the centre | `ref/composite2.jpg` |
 
+### The layers (the owner's brief 7) — what the build starts from
+
+`Tools/mainpage/build_layers.py --split` writes `Docs/Art/MainPage/layers/`:
+
+| File | What |
+|---|---|
+| `bg_rest.jpg` (full size: `ArtOriginals/MainPage/layers/bg_rest.png`) | The background at rest: MP-D2 with the five fighters painted out (their areas filled from MP-L1, greyed and tone-matched; the fighters cover them anyway) |
+| `fighter_Pixolotl.png`, `fighter_PumpKing.png`, `fighter_Cleopastar.png`, `fighter_SifuPangda.png` | Cut-outs from MP-L2F (the corrected sheet) |
+| `fighter_Pomegraknight.png` | Cut-out from MP-L2 (the first sheet; the owner's pick) |
+| `layout.json` | Each fighter's zone, centre and height on the 1792 × 1024 background |
+| `preview.jpg` | The layers put together |
+
+Not made yet: the background **in colour** for the hover (each zone's realm restored). Two ways:
+one Tripo edit of `bg_rest` ("restore the lands' colours, keep everything else") or, without a
+generation, `bg_rest`'s light with MP-L1's colours blurred over it (they do not line up exactly).
+Also the VOID king as his own blurred layer in the typhoon, for the zone-6 smile.
+
 What round 1b shows (to discuss, not decided):
 
 - The layers are also how the page would be built: a continent layer (in colour, and drained),
@@ -183,23 +212,22 @@ What round 1 showed (superseded by the owner's brief 5):
 
 ## 9. Open questions for the owner
 
-1. Is MP-D2 the direction (yes / close, with changes / no)? Keep its grain or smoother washes?
-   Are its lands grey enough at rest?
-2. Is the zone numbering in §3 right (near 3, 4, 5; far 1, 2)?
-3. Cleopastar's realm: Starland (SL) or the Palace of LOOING (PL, her GDD)? Sifu Pangda's:
-   Banboo Maze (Wulin), standing in for Gui Lin (his GDD)?
-4. Pomegraknight seen from behind, flying at the VOID king — right?
-5. Anything to move, add or remove in MP-D?
-6. The VOID king: the Unwritten (Zone 6's dark leader), or a figure of his own for this page?
-7. Clicking zone 6: open the save slots (as Play does today) or continue the last save?
-8. Where does Quit go — a seventh icon, Esc, or inside settings?
-9. "Testing": which screen is it, and is it hidden in release builds like map creation?
-10. Clicking zones 1–5: does anything happen?
+Answered 2026-11-29 (§1, brief 7): the background is good and grey enough; the numbering does not
+matter as long as the centre is zone 6; the realms are right; the VOID king is not a fixed figure
+(the Unwritten or another), so a blurred figure stands for him; zone 6 continues the last run,
+Pomegraknight opens the save list. Still open:
+
+1. Where does Quit go — a seventh icon, Esc, or inside settings?
+2. "Testing": which screen is it, and is it hidden in release builds like map creation?
+3. Clicking zones 1–4: does anything happen?
+4. The save list as a book (the owner will describe it).
 
 ## 10. Decisions log
 
 | Date | Decision | Why | By |
 |---|---|---|---|
+| 2026-11-29 | The page is built from layers: the background (`Docs/Art/MainPage/layers/bg_rest.jpg`) and one cut-out per protagonist (`fighter_*.png`, placed by `layout.json`); Pomegraknight from MP-L2, the other four from MP-L2F. On hover the realm changes, the protagonist only floats. | The owner's brief 7. | the owner |
+| 2026-11-29 | Zone 6 click continues the last run; Pomegraknight's click opens the save list; the save list gets a delete button, later becomes a book. The VOID king is a blurred, unfixed figure in the typhoon. Numbering free, centre = zone 6. | The owner's brief 7. | the owner |
 | 2026-11-29 | The page: five realms around the VOID, pale, protagonists in colour in the sky; hover restores a zone; zone 6 enters the game; six icons bottom-left. | The owner's brief (§1). | the owner |
 | 2026-11-29 | The zone numbering of §3 (provisional). | The concept session's reading of the sketch. | provisional |
 | 2026-11-29 | The VOID king is hidden in a black typhoon that swallows the centre; Cleopastar and Sifu Pangda a little smaller; the poses of MP-D kept, their drawing mistakes fixed. | The owner's brief 6, on MP-D. | the owner |

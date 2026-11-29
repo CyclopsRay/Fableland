@@ -225,6 +225,73 @@ def composite(bg_path, sheet_path, spots):
     return out.convert("RGB")
 
 
+ORIG = "/Users/cyclops/fableland/ArtOriginals/MainPage"
+LAYERS = os.path.join(ROOT, "Docs", "Art", "MainPage", "layers")
+# The owner's picks (2026-11-29): Pomegraknight from the first sheet (MP-L2; the corrected one's feet
+# look odd), the other four from the corrected sheet (MP-L2F). Place = (centre x, centre y, height)
+# on the 1792 x 1024 background; Cleopastar and Sifu Pangda a little smaller, as the owner asked.
+FIGHTERS = [  # (name, zone, sheet, index in the sheet left to right, centre x, centre y, height)
+    ("Pixolotl", 1, "MP-L2F", 0, 520, 205, 200),
+    ("PumpKing", 2, "MP-L2F", 1, 1220, 200, 204),
+    ("Cleopastar", 3, "MP-L2F", 2, 360, 520, 480),
+    ("SifuPangda", 4, "MP-L2F", 3, 1490, 540, 395),
+    ("Pomegraknight", 5, "MP-L2", 4, 880, 760, 512),
+]
+D2_SPOTS = [(520, 205, 200), (1220, 200, 204), (360, 520, 480), (1490, 540, 395), (880, 760, 512)]  # composite2
+
+
+def split_layers(orig=ORIG):
+    """The page as separate layers (the owner: the realm changes on hover, the fighter only floats):
+    the background without fighters and one cut-out per fighter, plus layout.json and a preview."""
+    import json
+    import numpy as np
+    from PIL import ImageChops
+    os.makedirs(LAYERS, exist_ok=True)
+    os.makedirs(os.path.join(orig, "layers"), exist_ok=True)
+    sheets = {k: figures_from_sheet(Image.open(os.path.join(orig, k + ".png"))) for k in ("MP-L2", "MP-L2F")}
+    layout = {"note": "Main page layers (concept, 2026-11-29). Positions and heights are in background pixels.",
+              "background": {"rest": "bg_rest.jpg", "size": [W, H],
+                             "made": "MP-D2 with the five fighters painted out: their areas filled from MP-L1, greyed and tone-matched (hidden behind the fighters)"},
+              "fighters": []}
+    for name, zone, sheet, idx, cx, cy, h in FIGHTERS:
+        f = sheets[sheet][idx]
+        f.save(os.path.join(LAYERS, "fighter_%s.png" % name), optimize=True)
+        layout["fighters"].append({"name": name, "zone": zone, "file": "fighter_%s.png" % name, "from": sheet,
+                                   "centre": [cx, cy], "height": h, "size": list(f.size)})
+    # where MP-D2 has figures: the corrected figures as composite2 placed them, grown to cover the repaint's drift
+    mask = Image.new("L", (W, H), 0)
+    for f, (cx, cy, h) in zip(sheets["MP-L2F"], D2_SPOTS):
+        g = f.resize((max(1, int(f.width * h / f.height)), h), Image.LANCZOS)
+        tmp = Image.new("L", (W, H), 0)
+        tmp.paste(g.getchannel("A"), (int(cx - g.width / 2), int(cy - g.height / 2)))
+        mask = ImageChops.lighter(mask, tmp)
+    small = mask.resize((W // 4, H // 4)).point(lambda v: 255 if v > 20 else 0)
+    inner = small.filter(ImageFilter.MaxFilter(11))
+    outer = inner.filter(ImageFilter.MaxFilter(9))
+    m = np.asarray(inner.resize((W, H), Image.BILINEAR).filter(ImageFilter.GaussianBlur(10)), np.float32)[..., None] / 255
+    ring = np.asarray(ImageChops.subtract(outer, inner).resize((W, H)), np.uint8) > 127
+    a = np.asarray(Image.open(os.path.join(orig, "MP-D2.png")).convert("RGB"), np.float32)
+    b = np.asarray(Image.open(os.path.join(orig, "MP-L1.png")).convert("RGB").resize((W, H)), np.float32)
+    lum = lambda x: x @ np.array([0.299, 0.587, 0.114], np.float32)
+    b = lum(b)[..., None] + (b - lum(b)[..., None]) * 0.35                       # MP-L1, greyed
+    sa, sb = lum(a)[ring].std(), lum(b)[ring].std()
+    b = (b - b[ring].mean(0)) * (sa / max(sb, 1e-3)) + a[ring].mean(0)            # tone-matched on the ring
+    out = np.clip(a * (1 - m) + b * m, 0, 255).astype(np.uint8)
+    bg = Image.fromarray(out)
+    bg.save(os.path.join(orig, "layers", "bg_rest.png"))
+    bg.save(os.path.join(LAYERS, "bg_rest.jpg"), "JPEG", quality=90, optimize=True)
+    json.dump(layout, open(os.path.join(LAYERS, "layout.json"), "w"), indent=1)
+    # a preview of the layers put together
+    prev = bg.convert("RGBA")
+    for fi in layout["fighters"]:
+        f = Image.open(os.path.join(LAYERS, fi["file"]))
+        h = fi["height"]
+        g = f.resize((max(1, int(f.width * h / f.height)), h), Image.LANCZOS)
+        prev.alpha_composite(g, (int(fi["centre"][0] - g.width / 2), int(fi["centre"][1] - g.height / 2)))
+    prev.convert("RGB").resize((1600, 914), Image.LANCZOS).save(os.path.join(LAYERS, "preview.jpg"), "JPEG", quality=86)
+    print("layers:", sorted(os.listdir(LAYERS)))
+
+
 def main():
     os.makedirs(REF, exist_ok=True)
     if "--layout" in sys.argv:
@@ -234,6 +301,8 @@ def main():
     if "--fighters" in sys.argv:
         fighters_board().save(os.path.join(REF, "fighters_ref.jpg"), "JPEG", quality=88)
         print("fighters_ref.jpg")
+    if "--split" in sys.argv:
+        split_layers()
     if "--composite" in sys.argv:
         i = sys.argv.index("--composite")
         bg, sheet = sys.argv[i + 1], sys.argv[i + 2]

@@ -2,7 +2,7 @@
 
 Branch `claude/mainpage-concept-d266c2` (from main v0.13.1 `b0fb141`), **unversioned**: the
 integrator lands it, bumps the version trio and writes the shared docs from this note.
-Date: 2026-11-29. Status: **waiting for the owner's review.** No game code was touched.
+Date: 2026-11-29. Status: **concept phase closed by the owner ("先这样吧"): MP-D2, delivered as layers (§2b).** No game code was touched here; the save list's delete button is its own session.
 
 ## 1. The owner's words (verbatim)
 
@@ -37,6 +37,25 @@ Date: 2026-11-29. Status: **waiting for the owner's review.** No game code was t
    fingers on one hand and five on the other, Sifu Pangda's feet odd; the poses are about right;
    Cleopastar and Sifu Pangda a little smaller; the VOID need not be clear — he hides in the
    typhoon, the whole area surrounded by the black typhoon.
+
+7. On MP-D2 (quoted in full in the GDD §1): leave it like this for now; keep the background and
+   the protagonists as **separate** pictures (on hover the realm changes, the protagonist only
+   floats); use the **first** Pomegraknight (MP-L2), the new version for the other four. Answers:
+   the background is good and grey enough; numbering does not matter, the centre is zone 6; the
+   realms are right (Starland, Banboo Maze); the VOID king is not fixed (the Unwritten or
+   another): a blurred figure stands for him; **zone 6 continues the last run, Pomegraknight opens
+   the save list**; the save list needs a **delete button** (now its own session, *Save list: add a
+   delete-save button*, `local_91851f54-d961-43b4-9457-96dbac76176c`, branch
+   `claude/eloquent-meitner-e0caf7`); the save page will be a book, described later.
+
+## 2b. The layers (brief 7) — the deliverable of this phase
+
+`Tools/mainpage/build_layers.py --split` → `Docs/Art/MainPage/layers/`: `bg_rest.jpg` (MP-D2 with
+the fighters painted out; full size `/Users/cyclops/fableland/ArtOriginals/MainPage/layers/bg_rest.png`),
+`fighter_{Pixolotl,PumpKing,Cleopastar,SifuPangda}.png` (from MP-L2F),
+`fighter_Pomegraknight.png` (from MP-L2), `layout.json` (zone, centre, height of each on the
+1792 × 1024 background), `preview.jpg` (put together). No new Tripo image: the background was
+made in code. Not made: the background in colour for the hover, the VOID king's blurred layer.
 
 ## 2a. Round 1b — the current concept (after brief 5)
 
@@ -100,21 +119,12 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 - The game already has a **Zone 6** (`Docs/Zone6.gdd`, the final stage) whose Void Frontier is
   ruled by **the Unwritten**; the owner's "zone 6" may mean the same. Asked (Q6).
 
-## 4. The owner's open questions (also on the page; the page's database field in brackets)
+## 4. Still open (answered ones are in §1, brief 7)
 
-1. Is MP-D2 the direction (`direction_d`, `direction_note`)? Keep its heavy grain or smoother
-   washes (`texture`)? Are the lands grey enough at rest (`pale`: right / paler / less)?
-2. The zone numbering: 1 Pixolotl (far left), 2 PumpKing (far right), 3 Cleopastar (near left),
-   4 Sifu Pangda (near right), 5 Pomegraknight (near, bottom), 6 the VOID king (centre)?
-   (`numbering`)
-3. Cleopastar's realm: Starland or the Palace of LOOING (her GDD)? Sifu Pangda's: Banboo Maze
-   (Wulin) or Gui Lin (his GDD; no world yet)? (`cleo_realm`, `sifu_realm`)
-4. Pomegraknight seen from behind, flying at the VOID king? (`pome_view`)
-5. The VOID king: the Unwritten, Māra, or his own figure? (`void_king`)
-6. Clicking zone 6: open the save slots or continue the last save? (`zone6_click`)
-7. Where does Quit go (not among the six icons)? (`quit`)
-8. What is "testing", and is it hidden from players like map creation? (`testing_release`, `testing_note`)
-9. Clicking zones 1–5: anything? (`zones_click`)
+1. Where does Quit go (not among the six icons)?
+2. What is "testing", and is it hidden from players like map creation?
+3. Clicking zones 1–4: anything?
+4. The save list as a book (the owner will describe it).
 
 ## 5. For the integrator
 
@@ -136,11 +146,14 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
   shrinking the mask until they separate, then growing each back.
 - Nothing to copy: the originals were written straight into `ArtOriginals/MainPage/`.
 
-## 6. Next, after the owner's answers
+## 6. Next
 
-- Next round (this round's cap of 10 is used up; more needs the owner's or the integrator's
-  OK): MP-D refined from the owner's notes, then hover states for zones 1–6 by editing the
-  approved picture ("keep everything exactly as it is except …" worked well for MP-H5/MP-H6).
-- Then the detail sessions of `Docs/MainPage.gdd` §8: realm vignettes in their media (coloured
-  + devoured), the VOID king and vortex, the protagonists' hover clips (Rika), the page scene
-  replacing `Menu.tscn`'s look, the icon set.
+- Art, before the build (each needs the owner's OK for Tripo images; this round's cap is used up):
+  the background **in colour** for the hover — one edit of `bg_rest` ("restore the lands' colours,
+  keep everything else exactly"), then a mask per zone; the VOID king as a **blurred figure** of
+  his own inside the typhoon (and his smile for the zone-6 hover); the typhoon's spin and gold
+  edge as their own layer if they are to move.
+- Then the detail sessions of `Docs/MainPage.gdd` §8: the page scene replacing `Menu.tscn`'s look
+  (layers from `layout.json`, zone polygons, hover colour per zone, the fighters floating, the
+  spiral cursor on zone 6, the icon row), zone 6 → continue the last run, Pomegraknight → the save
+  list, and the save list as a book once the owner describes it.

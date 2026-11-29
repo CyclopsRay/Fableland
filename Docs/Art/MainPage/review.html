@@ -112,6 +112,10 @@ code { font: 12.5px var(--mono); }
 .layers img { width: 100%; height: auto; border-radius: 4px; display: block; border: 1px solid var(--line); cursor: zoom-in; }
 .layers figcaption { font-size: 13px; color: var(--ink-2); }
 @media (max-width: 860px) { .layers { grid-template-columns: minmax(0, 1fr); } }
+.decided { display: grid; gap: 10px; }
+.layersprev { margin: 0; display: grid; gap: 6px; }
+.layersprev img { width: 100%; height: auto; border-radius: 5px; display: block; cursor: zoom-in; }
+.layersprev figcaption { font-size: 13px; color: var(--ink-2); }
 dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; }
 dialog::backdrop { background: rgba(10,8,14,.86); }
 dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4px; }
@@ -153,33 +157,16 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
       <figure><img src="img/composite2.jpg" alt="The fighters placed on the continent in perspective" loading="lazy"><figcaption>3 · placed in perspective, then repainted as one watercolour → MP-D2</figcaption></figure>
       <figure><img src="img/MP-D.jpg" alt="The previous version, MP-D" loading="lazy"><figcaption>before your corrections: MP-D</figcaption></figure>
     </div>
-    <div class="qs">
-      <div class="q">
-        <h3>Is this the direction?</h3>
-        <div class="opts" data-q="direction_d">
-          <button class="chip" data-v="yes">Yes, this is it</button>
-          <button class="chip" data-v="close">Close: change what I note</button>
-          <button class="chip" data-v="no">No</button>
-        </div>
-        <textarea id="direction_note" data-note="direction_note" placeholder="What to change, move, add or remove"></textarea>
-      </div>
-      <div class="q">
-        <h3>The watercolour grain</h3>
-        <p class="why">The final pass added a heavy speckled granulation all over.</p>
-        <div class="opts" data-q="texture">
-          <button class="chip" data-v="keep">Keep it</button>
-          <button class="chip" data-v="smoother">Smoother, wetter washes</button>
-        </div>
-      </div>
-      <div class="q">
-        <h3>How grey are the lands at rest?</h3>
-        <p class="why">Hovering a zone would give its land its colour back (layer 1 shows those colours).</p>
-        <div class="opts" data-q="pale">
-          <button class="chip" data-v="right">Right as in MP-D2</button>
-          <button class="chip" data-v="paler">Paler still</button>
-          <button class="chip" data-v="less">Keep more colour</button>
-        </div>
-      </div>
+    <div class="decided">
+      <h3>Decided on 29 Nov</h3>
+      <ul class="checks">
+        <li><b>This is the direction,</b> and the background is grey enough.</li>
+        <li><b>Layers, not one picture:</b> on hover the realm gets its colour back; the fighter does not change, it only floats. Pomegraknight from the first sheet, the other four from the corrected one.</li>
+        <li><b>Zone 6</b> continues the last run; <b>Pomegraknight</b> opens the save list, which gets a delete button now and becomes a book later.</li>
+        <li><b>The VOID king</b> is not a fixed figure: a blurred shape in the typhoon stands for him.</li>
+        <li>The realms are right; the numbering is free as long as the centre is zone 6.</li>
+      </ul>
+      <figure class="layersprev"><img src="img/layers-preview.jpg" alt="The layers put together: the background without fighters and the five cut-outs on top" loading="lazy"><figcaption>The layers put together: the background (fighters painted out) and five separate cut-outs.</figcaption></figure>
     </div>
   </section>
 
@@ -235,7 +222,8 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
   </section>
 
   <section aria-labelledby="zones-h">
-    <h2 id="zones-h">2 · Is this the numbering you meant?</h2>
+    <h2 id="zones-h">The zones</h2>
+    <p>The numbering is free; the centre is zone 6. Drawn on round 1's picture; the zones are the same in MP-D2.</p>
     <div class="zones">
       <img src="img/zones.jpg" alt="Concept A with the six zones outlined and numbered" loading="lazy">
       <div class="tablebox">
@@ -252,61 +240,13 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
         </table>
       </div>
     </div>
-    <div class="pickrow" data-q="numbering">
-      <button class="chip" data-v="yes">Yes, that's it</button>
-      <button class="chip" data-v="no">No (say how below)</button>
-    </div>
-    <textarea id="numbering_note" data-note="numbering_note" placeholder="Optional"></textarea>
   </section>
 
   <section aria-labelledby="qs-h">
-    <h2 id="qs-h">Questions</h2>
+    <h2 id="qs-h">Still open</h2>
     <div class="qs">
       <div class="q">
-        <h3>3 · Cleopastar's realm</h3>
-        <p class="why">The page shows her over a Starland desert. Her character sheet says her realm is the Palace of LOOING.</p>
-        <div class="opts" data-q="cleo_realm">
-          <button class="chip" data-v="SL">Starland</button>
-          <button class="chip" data-v="PL">Palace of LOOING</button>
-          <button class="chip" data-v="other">Something else</button>
-        </div>
-        <h3>…and Sifu Pangda's</h3>
-        <p class="why">The page uses the Banboo Maze's ink style. His sheet names Gui Lin, which has no world yet.</p>
-        <div class="opts" data-q="sifu_realm">
-          <button class="chip" data-v="BM">Banboo Maze (Wulin)</button>
-          <button class="chip" data-v="GL">Gui Lin, as its own world</button>
-          <button class="chip" data-v="other">Something else</button>
-        </div>
-        <textarea id="realm_note" data-note="realm_note" placeholder="Optional"></textarea>
-      </div>
-      <div class="q">
-        <h3>4 · Pomegraknight from behind?</h3>
-        <p class="why">In MP-D she flies away from us toward the VOID king, seen from behind (her face isn't drawn in your sketch either).</p>
-        <div class="opts" data-q="pome_view">
-          <button class="chip" data-v="behind">Yes, from behind</button>
-          <button class="chip" data-v="face">Show her face</button>
-        </div>
-      </div>
-      <div class="q">
-        <h3>5 · Who is the VOID king?</h3>
-        <p class="why">The game's final stage is already called Zone 6. Its Void Frontier is ruled by the Unwritten, a faceless figure of torn pages; Avīci's ruler is Māra.</p>
-        <div class="opts" data-q="void_king">
-          <button class="chip" data-v="unwritten">The Unwritten</button>
-          <button class="chip" data-v="mara">Māra</button>
-          <button class="chip" data-v="own">A figure of his own</button>
-          <button class="chip" data-v="later">Decide later</button>
-        </div>
-      </div>
-      <div class="q">
-        <h3>6 · Clicking zone 6 enters the game. Then what?</h3>
-        <p class="why">Today, Play opens the three save slots.</p>
-        <div class="opts" data-q="zone6_click">
-          <button class="chip" data-v="slots">Open the save slots</button>
-          <button class="chip" data-v="continue">Continue the last save</button>
-        </div>
-      </div>
-      <div class="q">
-        <h3>7 · Where does Quit go?</h3>
+        <h3>1 · Where does Quit go?</h3>
         <p class="why">Today's title screen has a Quit button; it isn't among your six icons.</p>
         <div class="opts" data-q="quit">
           <button class="chip" data-v="icon">A seventh icon</button>
@@ -315,7 +255,7 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
         </div>
       </div>
       <div class="q">
-        <h3>8 · What is “testing”?</h3>
+        <h3>2 · What is “testing”?</h3>
         <p class="why">Map creation is hidden from players in release builds today.</p>
         <div class="opts" data-q="testing_release">
           <button class="chip" data-v="hide">Hide it from players too</button>
@@ -324,7 +264,8 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
         <textarea id="testing_note" data-note="testing_note" placeholder="Which screen it opens"></textarea>
       </div>
       <div class="q">
-        <h3>9 · Clicking zones 1 to 5</h3>
+        <h3>3 · Clicking zones 1 to 4</h3>
+        <p class="why">Zone 5 (Pomegraknight) opens the save list and zone 6 continues the last run.</p>
         <div class="opts" data-q="zones_click">
           <button class="chip" data-v="nothing">Nothing happens</button>
           <button class="chip" data-v="card">Shows that protagonist</button>
@@ -425,7 +366,7 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
   const big = document.getElementById("big");
   const marks = document.getElementById("marks"), marksBtn = document.getElementById("marksBtn");
   marksBtn.addEventListener("click", () => { const on = !marks.classList.contains("on"); marks.classList.toggle("on", on); marksBtn.setAttribute("aria-pressed", String(on)); });
-  document.querySelectorAll(".card figure img, #mpd, .layers img").forEach(im => im.addEventListener("click", () => {
+  document.querySelectorAll(".card figure img, #mpd, .layers img, .layersprev img").forEach(im => im.addEventListener("click", () => {
     big.querySelector("img").src = im.src; big.querySelector("img").alt = im.alt;
     if (big.showModal) big.showModal();
   }));
