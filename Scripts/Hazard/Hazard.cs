@@ -10,7 +10,7 @@ using System.Collections.Generic;
 /// </summary>
 public abstract partial class Hazard : Area2D
 {
-    [Export] public Vector2 BoxSize = new Vector2(64f, 64f);
+    [Export] public Vector2 BoxSize = new Vector2(Units.Px(2f), Units.Px(2f));
     [Export] public float TickInterval = 0.25f;
     /// <summary>What this hazard is, for feedback — the tag of its <c>hazard</c>/<c>tick</c>
     /// cue ("lava", "spike"). Empty takes the class's own kind (<see cref="DefaultCueKind"/>):
@@ -147,14 +147,14 @@ public abstract partial class Hazard : Area2D
             // Scene-authored hazard with no art of its own: the tinted box IS its look.
             var box = new Rect2(-BoxSize / 2f, BoxSize);
             DrawRect(box, TintFill);
-            DrawRect(box, TintEdge, false, 3f);
+            DrawRect(box, TintEdge, false, Units.ViewPx(3f));
             return;
         }
 
         // Map-authored hazard: the tile's sprite is drawn by the map, so a filled box would
         // paint over the art it describes. Keep the telegraph as an outline only — still the
         // true hit bounds, from the same shapes the collision uses.
-        DrawRect(_runtimeDebugBounds, TintEdge, false, 2f);
+        DrawRect(_runtimeDebugBounds, TintEdge, false, Units.ViewPx(2f));
     }
 
     protected abstract Color TintFill { get; }

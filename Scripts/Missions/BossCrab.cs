@@ -28,7 +28,7 @@ public partial class BossCrab : CrabFoe
         BaseHP *= 8f;              // boss bulk (applied before Init scales by foe level)
         ContactRange *= SizeScale; // its hit shape: the crab's reach, enlarged with it
         HitRadius *= SizeScale;    // its hurt shape: the crab's circle, enlarged with it
-        ContactKnockback = 380f;
+        ContactKnockback = Units.Px(11.875f);
         ContactStun = 0.35f;
         SightInterval = 0.8f;
     }

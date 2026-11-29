@@ -141,15 +141,16 @@ with a message when the originals are missing, so a fresh clone still builds.
 
 | Thing | Painted at | In game |
 |---|---|---|
-| A tile | 128 px per cell, canvas = footprint (pinned) | 64 px per cell (32 px/m) |
-| A strip atlas | 2048 × 512 (16 × 4 cells) | one cell per map cell, group = column mod 4 |
-| A far strip that fills the screen | 64 px per cell — it is far, and it is large | the same |
-| The beach's cap | a quarter of a cell | 0.5 m |
-| A character sheet | the sheet's own pixels, 256 px cells or larger, never resampled | `Sprite2D.scale` 0.2819 — the fighters' own |
-| The crab | 212 px across at rest, cells 256 × 224, ground line on row 190 | 60 px across; collision 44 × 44 |
+| A tile | 128 px per 2 m module = 64 px per 1 m cell, canvas = footprint (pinned) | 1:1 (64 px/m) |
+| A strip atlas | 2048 × 512 (16 × 4 cells of 2 m) | one atlas cell per 2 × 2 map cells (`autotileSpan` 2), group = 2 m column mod 4 |
+| A far strip that fills the screen | 32 px per metre — it is far, and it is large | enlarged 2× |
+| The beach's cap | a quarter of the 2 m module | 0.5 m |
+| A character sheet | the sheet's own pixels, 256 px cells or larger, never resampled | `Sprite2D.scale` 0.5638 — the fighters' own |
+| The crab | 212 px across at rest, cells 256 × 224, ground line on row 190 | 1.87 m (120 px) across; collision 88 × 88 px |
 
 The resolution question of `PICKS.md` is answered for the pilot by what the engine already
-does: 32 px/m with art at twice that. Fine marks were not needed — the medium's shapes are big.
+did then: 32 px/m with art at twice that. Since 2026-11-28 the world itself is 64 px per metre
+on a 1 m grid (the owner's house rule), so that art is shown 1:1. Fine marks were not needed — the medium's shapes are big.
 
 ## 6. Wiring
 

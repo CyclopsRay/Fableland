@@ -14,8 +14,8 @@
     1.375
   ],
   "footM": 0.6875,
-  "builtAtPixelsPerMetre": 32.0,
-  "spriteScale": 0.2819,
+  "builtAtPixelsPerMetre": 64.0,
+  "spriteScale": 0.5639,
   "poses": [
     "walk0",
     "walk1",

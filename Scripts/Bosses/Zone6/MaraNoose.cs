@@ -82,7 +82,7 @@ public partial class MaraNoose : Area2D
     {
         float r = Units.Px(0.35f);
         Vector2 loop = new(0f, -Units.Px(0.45f));
-        DrawArc(loop, r, 0f, Mathf.Tau, 16, new Color(0.96f, 0.78f, 0.28f), 3f);
-        DrawLine(loop + new Vector2(-_direction * r, 0f), loop + new Vector2(-_direction * Units.Px(2.5f), Units.Px(0.15f)), new Color(0.8f, 0.16f, 0.1f), 2f);
+        DrawArc(loop, r, 0f, Mathf.Tau, 16, new Color(0.96f, 0.78f, 0.28f), Units.ViewPx(3f));
+        DrawLine(loop + new Vector2(-_direction * r, 0f), loop + new Vector2(-_direction * Units.Px(2.5f), Units.Px(0.15f)), new Color(0.8f, 0.16f, 0.1f), Units.ViewPx(2f));
     }
 }

@@ -10,10 +10,10 @@ using System.Collections.Generic;
 public partial class TsunamiHazard : Area2D
 {
     public event Action Finished;
-    [Export] public float Width = Units.Px(16f);  // art contract: 16 map cells / 512 px
-    [Export] public float Height = Units.Px(8f);  // art contract: 8 map cells / 256 px
-    [Export] public float Speed = 480f;          // leftward sweep speed
-    [Export] public float DespawnX = -300f;      // freed once swept past here
+    [Export] public float Width = Units.Px(16f);  // art contract: 16 m — 16 map cells, 1024 px
+    [Export] public float Height = Units.Px(8f);  // art contract: 8 m — 8 map cells, 512 px
+    [Export] public float Speed = Units.Px(15f);          // leftward sweep speed
+    [Export] public float DespawnX = -Units.Px(9.375f);      // freed once swept past here
     [Export] public float DamagePercentMaxHP = 0.35f;
     [Export] public float NoControlDuration = 1f; // static, fixed hitstun (not damage-scaled)
 
@@ -115,7 +115,7 @@ public partial class TsunamiHazard : Area2D
         {
             CharacterController c => c.ExternalDamping,
             BaseFoe e => e.ExternalDamping,
-            _ => 900f,
+            _ => Units.Px(28.125f),
         };
         // Solve v0 from d = v0² / (2·damping) so the shove travels ~15m before the
         // target's own knockback friction eats it, regardless of that rate.
@@ -136,6 +136,6 @@ public partial class TsunamiHazard : Area2D
         if (_hasSpriteArt) return;
         Vector2[] pts = TrianglePoints();
         DrawColoredPolygon(pts, new Color(0.2f, 0.5f, 0.85f, 0.6f));
-        DrawPolyline(new[] { pts[0], pts[1], pts[2], pts[0] }, new Color(0.6f, 0.85f, 1f, 0.95f), 3f);
+        DrawPolyline(new[] { pts[0], pts[1], pts[2], pts[0] }, new Color(0.6f, 0.85f, 1f, 0.95f), Units.ViewPx(3f));
     }
 }

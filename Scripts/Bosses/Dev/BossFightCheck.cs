@@ -50,6 +50,11 @@ public partial class BossFightCheck : Node
     private const int SpeedUp = 8;
     private const float Tick = 1f / 60f;
 
+    /// <summary>One design pixel (1/32 m) in world pixels. The stages of this check were laid
+    /// out in typed pixels when a pixel was 1/32 m; a number written `3000f * Dp` is that
+    /// same place, in metres, at any density.</summary>
+    private const float Dp = Units.WorldPerViewPixel;
+
     /// <summary>Pads a probe presses that no boss brain steps (a player-side fighter's): this
     /// node runs before the stage it owns, so a tap is seen by the body that same frame.</summary>
     private readonly List<VirtualPad> _pads = new();
@@ -170,7 +175,7 @@ public partial class BossFightCheck : Node
 
     // ---------------------------------------------------------------- stage
 
-    private const float FloorY = 600f;
+    private const float FloorY = 600f * Dp;
 
     /// <summary>A stage of plain colliders on the Ground layer: a floor from x0 to x1 at
     /// <see cref="FloorY"/>, and optionally a ramp rising to the right at 1:2 — the grade
@@ -179,9 +184,9 @@ public partial class BossFightCheck : Node
     {
         var stage = new Node2D { Name = "Stage" };
         AddChild(stage);
-        AddBox(stage, new Rect2(x0, FloorY, x1 - x0, 200f));
-        AddBox(stage, new Rect2(x0 - 40f, FloorY - 2000f, 40f, 2200f));     // walls: nothing leaves the stage
-        AddBox(stage, new Rect2(x1, FloorY - 2000f, 40f, 2200f));
+        AddBox(stage, new Rect2(x0, FloorY, x1 - x0, 200f * Dp));
+        AddBox(stage, new Rect2(x0 - 40f * Dp, FloorY - 2000f * Dp, 40f * Dp, 2200f * Dp));     // walls: nothing leaves the stage
+        AddBox(stage, new Rect2(x1, FloorY - 2000f * Dp, 40f * Dp, 2200f * Dp));
         if (rampRise > 0f)
         {
             float run = rampRise * 2f;
@@ -239,11 +244,11 @@ public partial class BossFightCheck : Node
     /// the roll friction slows at 3 m/s², stop, and then go off — not die where it lands.</summary>
     private async Task ProbeHeadOnTheFlat()
     {
-        Node2D stage = BuildStage(0f, 4000f);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
         float neck = Units.Px(1.5f);
 
         // A level throw at the kit's launch speed: bounce, then whatever is left rolls.
-        PumpKingHead thrown = LaunchHead(stage, new Vector2(400f, FloorY - neck), new Vector2(Units.Px(16f), 0f));
+        PumpKingHead thrown = LaunchHead(stage, new Vector2(400f * Dp, FloorY - neck), new Vector2(Units.Px(16f), 0f));
         float startX = thrown.GlobalPosition.X;
         int alive = 0;
         float lastX = startX;
@@ -264,7 +269,7 @@ public partial class BossFightCheck : Node
         float roll = Units.Px(6f);
         // Resting on the floor (radius 22 + a hair): dropped from any height it would
         // bounce first, and a bounce keeps only 85% of its speed.
-        PumpKingHead rolling = LaunchHead(stage, new Vector2(400f, FloorY - 22.1f), new Vector2(roll, 0f));
+        PumpKingHead rolling = LaunchHead(stage, new Vector2(400f * Dp, FloorY - 22.1f * Dp), new Vector2(roll, 0f));
         await Ticks(2);
         float from = rolling.GlobalPosition.X;
         await Ticks(30);
@@ -296,11 +301,11 @@ public partial class BossFightCheck : Node
     private async Task ProbeHeadOnASlope()
     {
         float rise = Units.Px(16f);                       // 16 m up over 32 m: the castle slope's grade
-        Node2D stage = BuildStage(0f, 4000f, rampX: 800f, rampRise: rise, plateau: 600f);
-        float topX = 800f + rise * 2f;
+        Node2D stage = BuildStage(0f, 4000f * Dp, rampX: 800f * Dp, rampRise: rise, plateau: 600f * Dp);
+        float topX = 800f * Dp + rise * 2f;
 
         // On the plateau, a nudge toward the slope: it must roll over the lip and down.
-        PumpKingHead head = LaunchHead(stage, new Vector2(topX + 40f, FloorY - rise - 22.1f), new Vector2(-Units.Px(3f), 0f));
+        PumpKingHead head = LaunchHead(stage, new Vector2(topX + 40f * Dp, FloorY - rise - 22.1f * Dp), new Vector2(-Units.Px(3f), 0f));
         var samples = new List<Vector2>();
         int ticks = 0;
         while (GodotObject.IsInstanceValid(head) && !head.Exploded && ticks < 60 * 11)
@@ -313,14 +318,14 @@ public partial class BossFightCheck : Node
         float reachedX = samples.Count > 0 ? samples[^1].X : topX;
         float lowestY = FloorY - rise;
         foreach (Vector2 p in samples) lowestY = Mathf.Max(lowestY, p.Y);
-        float descended = lowestY - (FloorY - rise - 23f);
+        float descended = lowestY - (FloorY - rise - 23f * Dp);
         Expect(descended > rise * 0.9f, $"head on a slope: it came down only {M(descended)} m of a {M(rise)} m slope");
 
         // Speed on the slope, well after it has got going: the horizontal roll cap, 6 m/s.
         float capSpeed = 0f;
         for (int i = 60; i + 30 < samples.Count; i += 30)
         {
-            if (samples[i].X > topX - 64f || samples[i + 30].X < 800f + 64f) continue;   // only while on the ramp
+            if (samples[i].X > topX - 64f * Dp || samples[i + 30].X < 800f * Dp + 64f * Dp) continue;   // only while on the ramp
             capSpeed = Mathf.Max(capSpeed, Mathf.Abs(samples[i + 30].X - samples[i].X) / (30f * Tick));
         }
         Expect(Mathf.Abs(capSpeed - Units.Px(6f)) < Units.Px(0.15f),
@@ -328,8 +333,8 @@ public partial class BossFightCheck : Node
 
         float slopeSeconds = 0f;
         for (int i = 0; i < samples.Count; i++)
-            if (samples[i].X < topX && samples[i].X > 800f) slopeSeconds += Tick;
-        GD.Print($"  boss     head, slope    rolls a 1:2 slope at {M(capSpeed)} m/s across · {M(rise * 2f)} m of slope in {slopeSeconds:0.0} s · came to x={M(reachedX - 800f)} m past its foot, alive {ticks * Tick:0.0} s");
+            if (samples[i].X < topX && samples[i].X > 800f * Dp) slopeSeconds += Tick;
+        GD.Print($"  boss     head, slope    rolls a 1:2 slope at {M(capSpeed)} m/s across · {M(rise * 2f)} m of slope in {slopeSeconds:0.0} s · came to x={M(reachedX - 800f * Dp)} m past its foot, alive {ticks * Tick:0.0} s");
         await Strike(stage);
     }
 
@@ -341,10 +346,10 @@ public partial class BossFightCheck : Node
     private async Task ProbeWalkingASlope()
     {
         float rise = Units.Px(12f);
-        Node2D stage = BuildStage(0f, 4000f, rampX: 800f, rampRise: rise, plateau: 600f);
-        float topX = 800f + rise * 2f;
+        Node2D stage = BuildStage(0f, 4000f * Dp, rampX: 800f * Dp, rampRise: rise, plateau: 600f * Dp);
+        float topX = 800f * Dp + rise * 2f;
 
-        CharacterController walker = Spawn<CharacterController>(stage, PlayerScene, new Vector2(topX + 200f, FloorY - rise - 32f));
+        CharacterController walker = Spawn<CharacterController>(stage, PlayerScene, new Vector2(topX + 200f * Dp, FloorY - rise - 32f * Dp));
         await Ticks(20);                                                    // settle on the plateau
         Expect(walker.IsOnFloor(), "walking a slope: the fighter did not settle on the plateau");
         float runSpeed = walker.MoveSpeed;
@@ -352,11 +357,11 @@ public partial class BossFightCheck : Node
         Input.ActionPress("move_left");
         int offFloor = 0, onSlope = 0;
         float downFrom = 0f, downTicks = 0f;
-        for (int i = 0; i < 60 * 6 && walker.GlobalPosition.X > 800f + 40f; i++)
+        for (int i = 0; i < 60 * 6 && walker.GlobalPosition.X > 800f * Dp + 40f * Dp; i++)
         {
             float before = walker.GlobalPosition.X;
             await Ticks(1);
-            bool overRamp = walker.GlobalPosition.X < topX - 40f && walker.GlobalPosition.X > 800f + 40f;
+            bool overRamp = walker.GlobalPosition.X < topX - 40f * Dp && walker.GlobalPosition.X > 800f * Dp + 40f * Dp;
             if (!overRamp) continue;
             onSlope++;
             if (!walker.IsOnFloor()) offFloor++;
@@ -373,11 +378,11 @@ public partial class BossFightCheck : Node
         Input.ActionPress("move_right");
         float upFrom = 0f, upTicks = 0f;
         int upSlope = 0, upOff = 0;
-        for (int i = 0; i < 60 * 8 && walker.GlobalPosition.X < topX - 40f; i++)
+        for (int i = 0; i < 60 * 8 && walker.GlobalPosition.X < topX - 40f * Dp; i++)
         {
             float before = walker.GlobalPosition.X;
             await Ticks(1);
-            bool overRamp = walker.GlobalPosition.X < topX - 40f && walker.GlobalPosition.X > 800f + 40f;
+            bool overRamp = walker.GlobalPosition.X < topX - 40f * Dp && walker.GlobalPosition.X > 800f * Dp + 40f * Dp;
             if (!overRamp) continue;
             upSlope++;
             if (!walker.IsOnFloor()) upOff++;
@@ -413,11 +418,11 @@ public partial class BossFightCheck : Node
     /// reads the keyboard, and whose attacks land on whom.</summary>
     private async Task ProbeSides()
     {
-        Node2D stage = BuildStage(0f, 4000f);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
         BossDef def = BossTable.PumpKing;
 
-        CharacterController player = Spawn<CharacterController>(stage, PlayerScene, new Vector2(900f, FloorY - 32f));
-        CharacterController boss = Spawn<CharacterController>(stage, def.ScenePath, new Vector2(1500f, FloorY - 32f));
+        CharacterController player = Spawn<CharacterController>(stage, PlayerScene, new Vector2(900f * Dp, FloorY - 32f * Dp));
+        CharacterController boss = Spawn<CharacterController>(stage, def.ScenePath, new Vector2(1500f * Dp, FloorY - 32f * Dp));
         var fighter = (IBossFighter)boss;
         Expect(boss.Controls is VirtualPad, "sides: a Foe-side fighter must not read the keyboard even before a brain is attached");
         fighter.BeginFight(def, 1, new BossArena(new[] { boss.GlobalPosition }, 0));
@@ -457,15 +462,15 @@ public partial class BossFightCheck : Node
         Input.ActionPress("move_right");
         await Ticks(30);
         Input.ActionRelease("move_right");
-        Expect(player.GlobalPosition.X > playerX + 40f, "sides: the player did not move on its own keys");
+        Expect(player.GlobalPosition.X > playerX + 40f * Dp, "sides: the player did not move on its own keys");
         Expect(Mathf.Abs(boss.GlobalPosition.X - bossX) < 2f, "sides: the boss moved when the PLAYER's key was held");
         await Ticks(20);
 
         // The boss takes every hit (no i-frames), with poise; the player keeps its i-frames.
         ICombatTarget target = boss;
         float hp = boss.CurrentHP + boss.Shield;
-        float first = target.TakeHit(new HitInfo(20f, new Vector2(300f, 0f)), player.GlobalPosition);
-        float second = target.TakeHit(new HitInfo(20f, new Vector2(300f, 0f)), player.GlobalPosition);
+        float first = target.TakeHit(new HitInfo(20f, new Vector2(300f * Dp, 0f)), player.GlobalPosition);
+        float second = target.TakeHit(new HitInfo(20f, new Vector2(300f * Dp, 0f)), player.GlobalPosition);
         Expect(Mathf.IsEqualApprox(first, 20f) && Mathf.IsEqualApprox(second, 20f), $"sides: two hits in one frame must both land on a boss (dealt {first} and {second})");
         Expect(Mathf.IsEqualApprox(hp - (boss.CurrentHP + boss.Shield), 40f), "sides: the boss's HP + shell did not drop by the damage dealt");
         float pushed = boss.Velocity.X;
@@ -475,21 +480,21 @@ public partial class BossFightCheck : Node
         for (int i = 0; i < 30 && boss.InHitStop; i++) await Ticks(1);
         await Ticks(1);
         pushed = Mathf.Max(pushed, boss.Velocity.X);
-        Expect(pushed > 0f && pushed < 600f * def.KnockbackTaken + 60f, $"sides: two 300 px/s shoves moved the boss at {pushed:0} px/s; its poise takes {def.KnockbackTaken:0.0#} of a shove");
+        Expect(pushed > 0f && pushed < 600f * Dp * def.KnockbackTaken + 60f * Dp, $"sides: two 300 px/s shoves moved the boss at {pushed:0} px/s; its poise takes {def.KnockbackTaken:0.0#} of a shove");
 
         // His head and the player's head are the same scene on different sides. Each head
         // is set down rolling (at rest height, so it does not bounce first) toward its
         // target, which may be walking away at a crab's pace.
-        var crab = Spawn<CrabFoe>(stage, "res://Scenes/Foes/CrabFoe.tscn", new Vector2(2400f, FloorY - 22f));
+        var crab = Spawn<CrabFoe>(stage, "res://Scenes/Foes/CrabFoe.tscn", new Vector2(2400f * Dp, FloorY - 22f * Dp));
         crab.Init(1);
         await Ticks(2);
         float crabHp = crab.CurrentHp;
-        LaunchHead(stage, crab.GlobalPosition + new Vector2(-70f, -0.1f), new Vector2(190f, 0f), CombatSide.Foe);
+        LaunchHead(stage, crab.GlobalPosition + new Vector2(-70f * Dp, -0.1f), new Vector2(190f * Dp, 0f), CombatSide.Foe);
         await Ticks(120);
         Expect(GodotObject.IsInstanceValid(crab) && Mathf.IsEqualApprox(crab.CurrentHp, crabHp), "sides: a BOSS's head must pass a foe by — it fights for the same side");
         if (GodotObject.IsInstanceValid(crab))
         {
-            LaunchHead(stage, crab.GlobalPosition + new Vector2(-70f, -0.1f), new Vector2(190f, 0f), CombatSide.Player);
+            LaunchHead(stage, crab.GlobalPosition + new Vector2(-70f * Dp, -0.1f), new Vector2(190f * Dp, 0f), CombatSide.Player);
             for (int i = 0; i < 120 && GodotObject.IsInstanceValid(crab) && crab.CurrentHp >= crabHp; i++) await Ticks(1);
             await Ticks(2);
             Expect(!GodotObject.IsInstanceValid(crab) || crab.CurrentHp < crabHp - 60f,
@@ -497,10 +502,10 @@ public partial class BossFightCheck : Node
         }
         // A boss's head thrown at the player lands; the player's own head rolls past them.
         float beforeHead = player.CurrentHP;
-        LaunchHead(stage, player.GlobalPosition + new Vector2(90f, 9.9f), new Vector2(-190f, 0f), CombatSide.Player);
+        LaunchHead(stage, player.GlobalPosition + new Vector2(90f * Dp, 9.9f * Dp), new Vector2(-190f * Dp, 0f), CombatSide.Player);
         await Ticks(120);
         Expect(Mathf.IsEqualApprox(player.CurrentHP, beforeHead), "sides: the player's own head must not hurt the player");
-        LaunchHead(stage, player.GlobalPosition + new Vector2(90f, 9.9f), new Vector2(-190f, 0f), CombatSide.Foe);
+        LaunchHead(stage, player.GlobalPosition + new Vector2(90f * Dp, 9.9f * Dp), new Vector2(-190f * Dp, 0f), CombatSide.Foe);
         for (int i = 0; i < 120 && player.CurrentHP >= beforeHead; i++) await Ticks(1);
         Expect(player.CurrentHP < beforeHead, "sides: a BOSS's head must strike the player");
         // What a touch costs is a design number worth knowing (FOES.gdd §8.3): the head deals
@@ -512,15 +517,15 @@ public partial class BossFightCheck : Node
 
         ICombatTarget victim = player;
         float playerHp = player.CurrentHP;
-        float hitA = victim.TakeHit(new HitInfo(10f, new Vector2(-200f, 0f)), boss.GlobalPosition);
-        float hitB = victim.TakeHit(new HitInfo(10f, new Vector2(-200f, 0f)), boss.GlobalPosition);
+        float hitA = victim.TakeHit(new HitInfo(10f, new Vector2(-200f * Dp, 0f)), boss.GlobalPosition);
+        float hitB = victim.TakeHit(new HitInfo(10f, new Vector2(-200f * Dp, 0f)), boss.GlobalPosition);
         Expect(hitA > 0f && hitB == 0f && Mathf.IsEqualApprox(playerHp - player.CurrentHP, hitA),
             "sides: the player's post-hit i-frames must still swallow a second hit in the same window");
 
         // The killing blow usually comes from a projectile, inside a physics callback. The
         // player's own head finishes him here, and he must still fade and free himself.
         target.TakeHit(new HitInfo(boss.CurrentHP + boss.Shield - 10f), player.GlobalPosition);
-        LaunchHead(stage, boss.GlobalPosition + new Vector2(-80f, 9.9f), new Vector2(190f, 0f), CombatSide.Player);
+        LaunchHead(stage, boss.GlobalPosition + new Vector2(-80f * Dp, 9.9f * Dp), new Vector2(190f * Dp, 0f), CombatSide.Player);
         for (int i = 0; i < 180 && GodotObject.IsInstanceValid(boss) && !boss.IsDefeated; i++) await Ticks(1);
         Expect(!GodotObject.IsInstanceValid(boss) || boss.IsDefeated, "sides: the player's head must be able to finish a boss");
         for (int i = 0; i < 150 && GodotObject.IsInstanceValid(boss); i++) await Ticks(1);
@@ -571,16 +576,16 @@ public partial class BossFightCheck : Node
     private async Task ProbeSwimmingTakesSides()
     {
         BossDef def = BossTable.PumpKing;
-        Node2D stage = BuildStage(0f, 4000f);
-        const float depth = 1700f;
-        SoftVolume sea = AddSea(stage, new Rect2(400f, FloorY - depth, 3200f, depth));
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        const float depth = 1700f * Dp;
+        SoftVolume sea = AddSea(stage, new Rect2(400f * Dp, FloorY - depth, 3200f * Dp, depth));
         Expect(sea is { IsMedium: true, Swimmable: true } && sea.SinkSpeed > 0f,
             $"swimming: the shipped sea ('{SeaTile}') did not build as a medium with a drop that fighters swim in");
         if (sea == null) { await Strike(stage); return; }
 
         float middle = FloorY - depth * 0.5f;
-        CharacterController player = Spawn<CharacterController>(stage, PlayerScene, new Vector2(1200f, middle));
-        CharacterController boss = Spawn<CharacterController>(stage, def.ScenePath, new Vector2(2600f, middle));
+        CharacterController player = Spawn<CharacterController>(stage, PlayerScene, new Vector2(1200f * Dp, middle));
+        CharacterController boss = Spawn<CharacterController>(stage, def.ScenePath, new Vector2(2600f * Dp, middle));
         ((IBossFighter)boss).BeginFight(def, 1, new BossArena(new[] { boss.GlobalPosition }, 0));
         BossBrain brain = boss.GetNode<BossBrain>("BossBrain");
         brain.Sleep();                       // before its first decision: he throws nothing, holds nothing
@@ -663,7 +668,7 @@ public partial class BossFightCheck : Node
     /// <summary>A player that stands where it is put (its own pad, never pressed).</summary>
     private static CharacterController StillPlayer(Node2D stage, float x)
     {
-        CharacterController player = Spawn<CharacterController>(stage, PlayerScene, new Vector2(x, FloorY - 32f));
+        CharacterController player = Spawn<CharacterController>(stage, PlayerScene, new Vector2(x, FloorY - 32f * Dp));
         player.UseControls(new VirtualPad());
         return player;
     }
@@ -676,12 +681,12 @@ public partial class BossFightCheck : Node
     private async Task ProbeTheFerryman()
     {
         BossDef def = BossTable.Ferryman;
-        Node2D stage = BuildStage(0f, 6000f);
-        (CharacterController boss, VirtualPad pad) = StageAsleep(stage, def, new Vector2(3000f, FloorY - 32f));
+        Node2D stage = BuildStage(0f, 6000f * Dp);
+        (CharacterController boss, VirtualPad pad) = StageAsleep(stage, def, new Vector2(3000f * Dp, FloorY - 32f * Dp));
         Expect(boss is Ferryman && def.ScenePath.EndsWith("Ferryman.tscn"), "ferryman: the row does not field the Ferryman's own kit");
         var ferryman = boss as Ferryman;
         if (ferryman == null) { await Strike(stage); return; }
-        CharacterController player = StillPlayer(stage, 3000f - Units.Px(11f));
+        CharacterController player = StillPlayer(stage, 3000f * Dp - Units.Px(11f));
         await Ticks(20);
 
         // Undertow: 2 s of pull measured on a player who does not move.
@@ -703,10 +708,10 @@ public partial class BossFightCheck : Node
         await Strike(stage);
 
         // The toll: an obol that lands takes 150 of the player's ult charge.
-        stage = BuildStage(0f, 6000f);
-        (boss, pad) = StageAsleep(stage, def, new Vector2(3000f, FloorY - 32f));
+        stage = BuildStage(0f, 6000f * Dp);
+        (boss, pad) = StageAsleep(stage, def, new Vector2(3000f * Dp, FloorY - 32f * Dp));
         ferryman = (Ferryman)boss;
-        player = StillPlayer(stage, 3000f - Units.Px(8f));
+        player = StillPlayer(stage, 3000f * Dp - Units.Px(8f));
         await Ticks(20);
         player.GainUltCharge(600f);
         float charge = player.UltCharge;
@@ -723,12 +728,12 @@ public partial class BossFightCheck : Node
         await Strike(stage);
 
         // The Skiff Ram: below half HP; still through the telegraph, then a ride at its speed.
-        stage = BuildStage(0f, 8000f);
-        (boss, pad) = StageAsleep(stage, def, new Vector2(2000f, FloorY - 32f));
+        stage = BuildStage(0f, 8000f * Dp);
+        (boss, pad) = StageAsleep(stage, def, new Vector2(2000f * Dp, FloorY - 32f * Dp));
         ferryman = (Ferryman)boss;
-        player = StillPlayer(stage, 2000f + Units.Px(9f));
+        player = StillPlayer(stage, 2000f * Dp + Units.Px(9f));
         await Ticks(20);
-        boss.TakeHit(new HitInfo(boss.MaxHP * 0.6f), boss.GlobalPosition + new Vector2(-50f, 0f));
+        boss.TakeHit(new HitInfo(boss.MaxHP * 0.6f), boss.GlobalPosition + new Vector2(-50f * Dp, 0f));
         Expect(ferryman.InPhaseTwo, "ferryman: at 40% HP he is not in phase two");
         boss.GetNode<BossBrain>("BossBrain").Sense?.Invoke(0.1f);
         float startX = boss.GlobalPosition.X;
@@ -758,12 +763,12 @@ public partial class BossFightCheck : Node
     private async Task ProbeTheAsura()
     {
         BossDef def = BossTable.Asura;
-        Node2D stage = BuildStage(0f, 6000f);
-        (CharacterController boss, VirtualPad pad) = StageAsleep(stage, def, new Vector2(3000f, FloorY - 32f));
+        Node2D stage = BuildStage(0f, 6000f * Dp);
+        (CharacterController boss, VirtualPad pad) = StageAsleep(stage, def, new Vector2(3000f * Dp, FloorY - 32f * Dp));
         Expect(boss is AsuraWrath && def.ScenePath.EndsWith("AsuraWrath.tscn"), "asura: the row does not field the Asura's own kit");
         var asura = boss as AsuraWrath;
         if (asura == null) { await Strike(stage); return; }
-        CharacterController player = StillPlayer(stage, 3000f - Units.Px(2.5f));
+        CharacterController player = StillPlayer(stage, 3000f * Dp - Units.Px(2.5f));
         var enrages = new List<Cue>();
         void Heard(Cue cue) { if (cue.Owner == "asura_wrath" && cue.Action == "passive.wrath.enrage") enrages.Add(cue); }
         CueBus.Raised += Heard;
@@ -774,7 +779,7 @@ public partial class BossFightCheck : Node
             Expect(Mathf.IsEqualApprox(boss.CooldownScale, 1f) && !asura.Enraged, "asura: at full HP its wrath must scale nothing");
 
             // 51%: wrath ×0.804, not yet enraged. A flurry is three arms.
-            boss.TakeHit(new HitInfo(boss.MaxHP * 0.49f), boss.GlobalPosition + new Vector2(50f, 0f));
+            boss.TakeHit(new HitInfo(boss.MaxHP * 0.49f), boss.GlobalPosition + new Vector2(50f * Dp, 0f));
             await Ticks(2);
             Expect(Mathf.IsEqualApprox(boss.CooldownScale, 1f - 0.4f * 0.49f, 1e-3f) && Mathf.IsEqualApprox(asura.AttackIntervalSeconds, interval * (1f - 0.4f * 0.49f), 1e-3f),
                 $"asura: at 51% HP Rising Wrath must scale cooldowns and the attack interval ×{1f - 0.4f * 0.49f:0.000} (×{boss.CooldownScale:0.000}, {asura.AttackIntervalSeconds:0.00} s of {interval:0.00} s)");
@@ -791,14 +796,14 @@ public partial class BossFightCheck : Node
                 $"asura: a flurry dealt {flurried:0.#}; every arm must land ({AsuraWrath.FlurryHits} × {AsuraWrath.FlurryDamage} × {boss.DamageDealtScale:0.00} = {flurryWants:0.#}) — only the last arm shoves (KNOWLEDGE v0.12.3)");
 
             // 49%: enraged, once; four arms.
-            boss.TakeHit(new HitInfo(boss.MaxHP * 0.02f), boss.GlobalPosition + new Vector2(50f, 0f));
+            boss.TakeHit(new HitInfo(boss.MaxHP * 0.02f), boss.GlobalPosition + new Vector2(50f * Dp, 0f));
             await Ticks(2);
             Expect(asura.Enraged && enrages.Count == 1, $"asura: below half HP it must be enraged and say so once ({enrages.Count} cue(s))");
             await Ticks(Mathf.CeilToInt(asura.AttackIntervalSeconds * 60f) + 20);
             pad.Tap(ControlAction.Attack);
             await Ticks(40);
             Expect(asura.LastFlurryHits == AsuraWrath.EnragedFlurryHits, $"asura: an enraged flurry was {asura.LastFlurryHits} arms; it is {AsuraWrath.EnragedFlurryHits}");
-            boss.TakeHit(new HitInfo(boss.MaxHP * 0.24f), boss.GlobalPosition + new Vector2(50f, 0f));
+            boss.TakeHit(new HitInfo(boss.MaxHP * 0.24f), boss.GlobalPosition + new Vector2(50f * Dp, 0f));
             await Ticks(2);
             Expect(Mathf.IsEqualApprox(boss.CooldownScale, 0.7f, 2e-3f) && enrages.Count == 1, $"asura: at 25% HP wrath must be ×0.70 (×{boss.CooldownScale:0.000}) and the enrage not said again");
             GD.Print($"  boss     asura          Rising Wrath ×1.00 → ×{1f - 0.4f * 0.49f:0.00} at 51% → ×0.70 at 25% on cooldowns and the attack interval · enraged once below 50%: the flurry goes from {AsuraWrath.FlurryHits} arms to {asura.LastFlurryHits}");
@@ -811,10 +816,10 @@ public partial class BossFightCheck : Node
 
         // The vajra: out 12 m and back; a player 4 m away is struck going and coming (the two
         // blows land more than the player's 0.8 s of post-hit grace apart).
-        stage = BuildStage(0f, 6000f);
-        (boss, pad) = StageAsleep(stage, def, new Vector2(3000f, FloorY - 32f));
+        stage = BuildStage(0f, 6000f * Dp);
+        (boss, pad) = StageAsleep(stage, def, new Vector2(3000f * Dp, FloorY - 32f * Dp));
         asura = (AsuraWrath)boss;
-        player = StillPlayer(stage, 3000f - Units.Px(4f));
+        player = StillPlayer(stage, 3000f * Dp - Units.Px(4f));
         await Ticks(20);
         float hp0 = player.CurrentHP;
         pad.Facing = -1f;
@@ -853,12 +858,12 @@ public partial class BossFightCheck : Node
     private async Task ProbeMara()
     {
         BossDef def = BossTable.Mara;
-        Node2D stage = BuildStage(0f, 8000f);
-        (CharacterController boss, VirtualPad pad) = StageAsleep(stage, def, new Vector2(4000f, FloorY - 32f));
+        Node2D stage = BuildStage(0f, 8000f * Dp);
+        (CharacterController boss, VirtualPad pad) = StageAsleep(stage, def, new Vector2(4000f * Dp, FloorY - 32f * Dp));
         Expect(boss is Mara && def.ScenePath.EndsWith("Mara.tscn") && def.Signature == WheelTable.Signature, "māra: the row does not field Māra's own kit and his wheel");
         var mara = boss as Mara;
         if (mara == null) { await Strike(stage); return; }
-        CharacterController player = StillPlayer(stage, 4000f - Units.Px(3f));
+        CharacterController player = StillPlayer(stage, 4000f * Dp - Units.Px(3f));
         await Ticks(20);
         float scale = boss.DamageDealtScale;
 
@@ -882,13 +887,13 @@ public partial class BossFightCheck : Node
         await Strike(stage);
 
         // The Noose: on the floor it catches, yanks and bites; a metre up it passes under.
-        stage = BuildStage(0f, 8000f);
-        (boss, pad) = StageAsleep(stage, def, new Vector2(4000f, FloorY - 32f));
+        stage = BuildStage(0f, 8000f * Dp);
+        (boss, pad) = StageAsleep(stage, def, new Vector2(4000f * Dp, FloorY - 32f * Dp));
         mara = (Mara)boss;
-        player = StillPlayer(stage, 4000f - Units.Px(9f));
-        AddBox(stage, new Rect2(4000f + Units.Px(8f), FloorY - Units.Px(1f), Units.Px(2f), Units.Px(1f)));
-        CharacterController above = StillPlayer(stage, 4000f + Units.Px(9f));
-        above.GlobalPosition = new Vector2(4000f + Units.Px(9f), FloorY - Units.Px(1f) - 32f);
+        player = StillPlayer(stage, 4000f * Dp - Units.Px(9f));
+        AddBox(stage, new Rect2(4000f * Dp + Units.Px(8f), FloorY - Units.Px(1f), Units.Px(2f), Units.Px(1f)));
+        CharacterController above = StillPlayer(stage, 4000f * Dp + Units.Px(9f));
+        above.GlobalPosition = new Vector2(4000f * Dp + Units.Px(9f), FloorY - Units.Px(1f) - 32f * Dp);
         await Ticks(20);
         hp0 = player.CurrentHP;
         float aboveHp = above.CurrentHP;
@@ -912,7 +917,7 @@ public partial class BossFightCheck : Node
         for (int i = 0; i < 60 && thrown == null; i++)
         {
             await Ticks(1);
-            foreach (Node child in stage.GetChildren()) if (child is MaraNoose noose && noose.Position.X > 4000f) thrown = noose;
+            foreach (Node child in stage.GetChildren()) if (child is MaraNoose noose && noose.Position.X > 4000f * Dp) thrown = noose;
         }
         for (int i = 0; i < 90 && thrown != null && GodotObject.IsInstanceValid(thrown); i++) await Ticks(1);
         Expect(thrown != null && Mathf.IsEqualApprox(above.CurrentHP, aboveHp) && !mara.Yanking, $"māra: a fighter a metre up must clear the Noose ({aboveHp:0} → {above.CurrentHP:0})");
@@ -920,10 +925,10 @@ public partial class BossFightCheck : Node
         await Strike(stage);
 
         // The Hand of the Wheel: where the player stood, after a 1 s shadow — a slam and a throw up.
-        stage = BuildStage(0f, 8000f);
-        (boss, pad) = StageAsleep(stage, def, new Vector2(4000f, FloorY - 32f));
+        stage = BuildStage(0f, 8000f * Dp);
+        (boss, pad) = StageAsleep(stage, def, new Vector2(4000f * Dp, FloorY - 32f * Dp));
         mara = (Mara)boss;
-        player = StillPlayer(stage, 4000f - Units.Px(7f));
+        player = StillPlayer(stage, 4000f * Dp - Units.Px(7f));
         await Ticks(20);
         mara.RealmLanded(WheelRealm.Animals, arrival: false);
         mara.RealmLanded(WheelRealm.Hell, arrival: false);     // Hell, as the fight opens: Doubt holds
@@ -945,7 +950,7 @@ public partial class BossFightCheck : Node
             knockUp = Mathf.Min(knockUp, player.Velocity.Y);
         }
         for (int i = 0; i < 10; i++) { await Ticks(1); knockUp = Mathf.Min(knockUp, player.Velocity.Y); }
-        Expect(hand != null && offWheel && Mathf.Abs(handX - (4000f - Units.Px(7f))) < 2f && Mathf.IsEqualApprox(hp0 - player.CurrentHP, Mara.HandDamage * scale, 0.05f)
+        Expect(hand != null && offWheel && Mathf.Abs(handX - (4000f * Dp - Units.Px(7f))) < 2f * Dp && Mathf.IsEqualApprox(hp0 - player.CurrentHP, Mara.HandDamage * scale, 0.05f)
                && knockUp < -Units.Px(8f),
             $"māra: the Hand must fall where the player stood, hold the wheel, deal {Mara.HandDamage * scale:0.#} and throw them up (dealt {hp0 - player.CurrentHP:0.#}, up {-knockUp / Units.PixelsPerMeter:0.0} m/s)");
 
@@ -975,11 +980,11 @@ public partial class BossFightCheck : Node
         await Strike(stage);
 
         // The realms' arrivals.
-        stage = BuildStage(0f, 8000f);
-        var perch = new Vector2(4000f, FloorY - 32f);
+        stage = BuildStage(0f, 8000f * Dp);
+        var perch = new Vector2(4000f * Dp, FloorY - 32f * Dp);
         (boss, pad) = StageAsleep(stage, def, perch);
         mara = (Mara)boss;
-        player = StillPlayer(stage, 4000f - Units.Px(8f));
+        player = StillPlayer(stage, 4000f * Dp - Units.Px(8f));
         boss.GlobalPosition = perch + new Vector2(Units.Px(6f), 0f);
         await Ticks(20);
         Vector2 floorSpot = boss.GlobalPosition;
@@ -997,7 +1002,7 @@ public partial class BossFightCheck : Node
 
         // Gorge: a player 8 m off is pulled in and bitten.
         await Ticks(90);
-        player.GlobalPosition = new Vector2(boss.GlobalPosition.X - Units.Px(8f), FloorY - 32f);
+        player.GlobalPosition = new Vector2(boss.GlobalPosition.X - Units.Px(8f), FloorY - 32f * Dp);
         await Ticks(5);
         hp0 = player.CurrentHP;
         x0 = player.GlobalPosition.X;
@@ -1071,10 +1076,10 @@ public partial class BossFightCheck : Node
     private async Task ProbeHisRules()
     {
         BossDef def = BossTable.PumpKing;
-        var perch = new Vector2(3000f, FloorY - 32f);
+        var perch = new Vector2(3000f * Dp, FloorY - 32f * Dp);
 
         // --- hold perch, on the level: set down 5 m away he walks back and stays.
-        Node2D stage = BuildStage(0f, 6000f);
+        Node2D stage = BuildStage(0f, 6000f * Dp);
         CharacterController boss = StageBoss(stage, def, perch);
         await Ticks(20);
         boss.GlobalPosition = perch + new Vector2(-Units.Px(5f), 0f);
@@ -1096,14 +1101,14 @@ public partial class BossFightCheck : Node
         await Strike(stage);
 
         // --- hold perch, from below: knocked off a ledge 5 m up, he walks under it and jumps back on.
-        stage = BuildStage(0f, 6000f);
+        stage = BuildStage(0f, 6000f * Dp);
         float ledgeTop = FloorY - Units.Px(5f);
-        AddLedge(stage, new Rect2(perch.X - Units.Px(3f), ledgeTop, Units.Px(6f), 12f));
-        var high = new Vector2(perch.X, ledgeTop - 32f);
+        AddLedge(stage, new Rect2(perch.X - Units.Px(3f), ledgeTop, Units.Px(6f), 12f * Dp));
+        var high = new Vector2(perch.X, ledgeTop - 32f * Dp);
         boss = StageBoss(stage, def, high);
         await Ticks(20);
         Expect(boss.IsOnFloor() && boss.GlobalPosition.DistanceTo(high) < Units.Px(0.5f), "his rules: the boss does not stand on a one-way ledge");
-        boss.GlobalPosition = new Vector2(high.X - Units.Px(6f), FloorY - 32f);
+        boss.GlobalPosition = new Vector2(high.X - Units.Px(6f), FloorY - 32f * Dp);
         int climbed = -1;
         for (int i = 0; i < 60 * 6 && climbed < 0; i++)
         {
@@ -1116,9 +1121,9 @@ public partial class BossFightCheck : Node
         // --- detonate: a head that is beside the player, and cannot touch them, he sets off.
         // A wall stands at the player's shoulder, between them: nothing he throws reaches
         // their body, so the only way that head hurts them is the button.
-        stage = BuildStage(0f, 6000f);
+        stage = BuildStage(0f, 6000f * Dp);
         Vector2 stand = perch + new Vector2(-Units.Px(6f), 0f);
-        AddBox(stage, new Rect2(stand.X + 28f, FloorY - Units.Px(6f), 12f, Units.Px(6f)));
+        AddBox(stage, new Rect2(stand.X + 28f * Dp, FloorY - Units.Px(6f), 12f * Dp, Units.Px(6f)));
         CharacterController player = Spawn<CharacterController>(stage, PlayerScene, stand);
         boss = StageBoss(stage, def, perch);
         var pk = (PumpKing)boss;
@@ -1145,7 +1150,7 @@ public partial class BossFightCheck : Node
 
         // --- call back: the player gets behind him while his head is on its way; a head
         // rolling away from them is no use, so he sets it off and has it back sooner.
-        stage = BuildStage(0f, 6000f);
+        stage = BuildStage(0f, 6000f * Dp);
         player = Spawn<CharacterController>(stage, PlayerScene, perch + new Vector2(-Units.Px(12f), 0f));
         boss = StageBoss(stage, def, perch);
         pk = (PumpKing)boss;
@@ -1299,19 +1304,19 @@ public partial class BossFightCheck : Node
         Expect(slopeTo > slopeFrom, "the fight: the boss arena has no slope (a Ground tile with a ramp for its top)");
         if (slopeTo > slopeFrom)
         {
-            player.GlobalPosition = new Vector2(slopeFrom - 96f, player.GlobalPosition.Y);
+            player.GlobalPosition = new Vector2(slopeFrom - 96f * Dp, player.GlobalPosition.Y);
             await Ticks(20);
             Input.ActionPress("move_right");
             int climbTicks = 0, climbOff = 0;
-            for (int i = 0; i < 60 * 20 && player.GlobalPosition.X < slopeTo + 32f; i++)
+            for (int i = 0; i < 60 * 20 && player.GlobalPosition.X < slopeTo + 32f * Dp; i++)
             {
                 await Ticks(1);
-                if (player.GlobalPosition.X < slopeFrom + 48f || player.GlobalPosition.X > slopeTo - 48f) continue;
+                if (player.GlobalPosition.X < slopeFrom + 48f * Dp || player.GlobalPosition.X > slopeTo - 48f * Dp) continue;
                 climbTicks++;
                 if (!player.IsOnFloor()) climbOff++;
             }
             Input.ActionRelease("move_right");
-            float climbSpeed = climbTicks > 0 ? (slopeTo - slopeFrom - 96f) / (climbTicks * Tick) : 0f;
+            float climbSpeed = climbTicks > 0 ? (slopeTo - slopeFrom - 96f * Dp) / (climbTicks * Tick) : 0f;
             Expect(player.GlobalPosition.X >= slopeTo, "the fight: the player could not walk up the arena's slope");
             Expect(climbOff == 0, $"the fight: climbing the tile slope the player left the floor on {climbOff} of {climbTicks} ticks (a joint between blocks?)");
             Expect(Mathf.Abs(climbSpeed - player.MoveSpeed * 0.8f) < player.MoveSpeed * 0.06f,
@@ -1331,7 +1336,7 @@ public partial class BossFightCheck : Node
             for (; ticks < 60 * 22; ticks++)
             {
                 // Stay beside him until he takes off, then stand still and watch.
-                if (!flew) player.GlobalPosition = boss.GlobalPosition + new Vector2(40f, 0f);
+                if (!flew) player.GlobalPosition = boss.GlobalPosition + new Vector2(40f * Dp, 0f);
                 await Ticks(1);
                 if (pk.CurrentState == PumpKing.PKState.Soul) flew = true;
                 if (flew && pk.CurrentState != PumpKing.PKState.Soul && boss.IsOnFloor())
@@ -1388,7 +1393,7 @@ public partial class BossFightCheck : Node
     /// <summary>PumpKing on the player's side, on a pad this check presses.</summary>
     private (PumpKing King, VirtualPad Pad) PlayerPumpKing(Node2D stage, float x)
     {
-        PumpKing king = Spawn<PumpKing>(stage, PumpKingScene, new Vector2(x, FloorY - 32f));
+        PumpKing king = Spawn<PumpKing>(stage, PumpKingScene, new Vector2(x, FloorY - 32f * Dp));
         var pad = new VirtualPad();
         king.UseControls(pad);
         _pads.Add(pad);
@@ -1398,7 +1403,7 @@ public partial class BossFightCheck : Node
     /// <summary>The player's usual body on a pad this check presses.</summary>
     private CharacterController PadPlayer(Node2D stage, float x, out VirtualPad pad)
     {
-        CharacterController player = Spawn<CharacterController>(stage, PlayerScene, new Vector2(x, FloorY - 32f));
+        CharacterController player = Spawn<CharacterController>(stage, PlayerScene, new Vector2(x, FloorY - 32f * Dp));
         pad = new VirtualPad();
         player.UseControls(pad);
         _pads.Add(pad);
@@ -1412,7 +1417,7 @@ public partial class BossFightCheck : Node
         var crab = ResourceLoader.Load<PackedScene>(CrabScene).Instantiate<CrabFoe>();
         crab.Rng = new RandomNumberGenerator { Seed = seed };
         stage.AddChild(crab);
-        crab.GlobalPosition = new Vector2(x, FloorY - 22f);
+        crab.GlobalPosition = new Vector2(x, FloorY - 22f * Dp);
         crab.Init(level);
         crab.OverrideMaxHp(5000f);
         return crab;
@@ -1421,8 +1426,8 @@ public partial class BossFightCheck : Node
     /// <summary>Two walls standing on the floor, so a walker stays where it is measured.</summary>
     private static void Pen(Node2D stage, float left, float right)
     {
-        AddBox(stage, new Rect2(left - 20f, FloorY - 120f, 20f, 120f));
-        AddBox(stage, new Rect2(right, FloorY - 120f, 20f, 120f));
+        AddBox(stage, new Rect2(left - 20f * Dp, FloorY - 120f * Dp, 20f * Dp, 120f * Dp));
+        AddBox(stage, new Rect2(right, FloorY - 120f * Dp, 20f * Dp, 120f * Dp));
     }
 
     /// <summary>The fastest a body went across over the next ticks, px/s. A crab turning at a
@@ -1478,7 +1483,7 @@ public partial class BossFightCheck : Node
     /// <summary>The sub-realm spaces the prison opens into: the real horror patch, built once,
     /// two copies (a player's PumpKing and a boss's), the way the arena does before a fight.</summary>
     private ArenaRealmSpaces _realmSpaces;
-    private static readonly Rect2 RealmMain = new(0f, FloorY - 3000f, 6000f, 3200f);
+    private static readonly Rect2 RealmMain = new(0f, FloorY - 3000f * Dp, 6000f * Dp, 3200f * Dp);
 
     private void PrepareRealmSpaces()
     {
@@ -1542,7 +1547,7 @@ public partial class BossFightCheck : Node
     /// </summary>
     private async Task ProbeTheBlackPrison()
     {
-        Node2D stage = BuildStage(0f, 6000f);
+        Node2D stage = BuildStage(0f, 6000f * Dp);
         var blasts = new List<HitCue>();
         var blinks = new List<Cue>();
         var recasts = new List<Cue>();
@@ -1574,22 +1579,22 @@ public partial class BossFightCheck : Node
                && realmDef.SilenceCastersEnemies,
             "black prison: the owner's numbers moved (1 s warning, 4 s held, a pumpkin every 0.5 s, 8 m, ratio 2, silence)");
 
-        (PumpKing king, VirtualPad pad) = PlayerPumpKing(stage, 2000f);
+        (PumpKing king, VirtualPad pad) = PlayerPumpKing(stage, 2000f * Dp);
         king.SetStunTakenScale("probe.no_stun", 0f);    // a stunned body reads no button (KNOWLEDGE v0.12.11)
-        Vector2 centre = new(2000f + Units.Px(7f), FloorY - 22f);   // 7 m off, at a crab's height
-        Pen(stage, centre.X - 70f, centre.X + 70f);
+        Vector2 centre = new(2000f * Dp + Units.Px(7f), FloorY - 22f * Dp);   // 7 m off, at a crab's height
+        Pen(stage, centre.X - 70f * Dp, centre.X + 70f * Dp);
         CrabFoe walker = Crab(stage, centre.X, 1, 3);
         CrabFoe target = Crab(stage, centre.X, 1, 9);
         target.ApplyTrapped(60f);                          // stays where the mouth will open
         float midX = centre.X + Units.Px(6f);
-        Pen(stage, midX - 70f, midX + 70f);
+        Pen(stage, midX - 70f * Dp, midX + 70f * Dp);
         CrabFoe mid = Crab(stage, midX, 1, 7);
         float farX = centre.X + Units.Px(BlackPrison.RadiusM + 6f);
-        Pen(stage, farX - 70f, farX + 70f);
+        Pen(stage, farX - 70f * Dp, farX + 70f * Dp);
         CrabFoe far = Crab(stage, farX, 1, 5);
         await Ticks(20);
         float walk = await TopSpeedX(walker, 30);
-        Expect(walk > 60f, $"black prison: the penned crab walks {M(walk)} m/s before the cast; the probe needs it walking");
+        Expect(walk > 60f * Dp, $"black prison: the penned crab walks {M(walk)} m/s before the cast; the probe needs it walking");
 
         pad.Aim = centre;
         pad.Tap(ControlAction.Ult);
@@ -1673,7 +1678,7 @@ public partial class BossFightCheck : Node
     /// </summary>
     private async Task ProbeBlackPrisonOnFoes()
     {
-        Node2D stage = BuildStage(0f, 6000f);
+        Node2D stage = BuildStage(0f, 6000f * Dp);
         try { await BlackPrisonOnFoes(stage); }
         finally { _pads.Clear(); }
         await Strike(stage);
@@ -1681,15 +1686,21 @@ public partial class BossFightCheck : Node
 
     private async Task BlackPrisonOnFoes(Node2D stage)
     {
-        const float x = 2000f;
+        const float x = 2000f * Dp;
         (PumpKing king, VirtualPad pad) = PlayerPumpKing(stage, x);
         king.SetStunTakenScale("probe.no_stun", 0f);
-        Pen(stage, x - Units.Px(5.5f) - 35f, x - Units.Px(5.5f) + 35f);
+        // He must stay in his prison for this probe, so nothing shoves him. The crab caught with
+        // him strikes him five times in its 4 s and shoves him 2 m outward; the border is 2.9 m
+        // from where he is set down and is not a wall. The pumpkins fall at random, and each one
+        // that stuns the crab re-times its blows: in 1 run of 120 he was shoved over the border —
+        // back in this world, where the watcher finding him is right (KNOWLEDGE v0.12.24).
+        king.SetKnockbackTakenScale("probe.no_shove", 0f);
+        Pen(stage, x - Units.Px(5.5f) - 35f * Dp, x - Units.Px(5.5f) + 35f * Dp);
         CrabFoe watcher = Crab(stage, x - Units.Px(5.5f), 3, 13);      // 5.5 m to his left: outside a prison 7 m to his right
         for (int i = 0; i < 90 && !watcher.Aggroed; i++) await Ticks(1);
         Expect(watcher.Aggroed, "black prison on foes: the level-3 crab 5.5 m off never saw him — the probe needs it to");
 
-        Vector2 centre = new(x + Units.Px(7f), FloorY - 22f);
+        Vector2 centre = new(x + Units.Px(7f), FloorY - 22f * Dp);
         BlackPrison prison = await CastPrison(king, pad, centre);
         Expect(prison != null, "black prison on foes: no prison opened");
         if (prison == null) return;
@@ -1713,23 +1724,28 @@ public partial class BossFightCheck : Node
         // (the ratio doubles it) — inside its 3 m jump trigger — and silenced at once.
         CrabFoe jumper = Crab(stage, x + Units.Px(1.2f), 6, 11);
         bool jumped = false, turned = false, taken = false, wanted = false, struck = false, struckTurned = false;
+        bool leftEarly = false;
         for (int i = 0; i < 60 * 5 && !prison.Over; i++)
         {
             await Ticks(1);
             if (prison.Over) break;
-            if (jumper.Velocity.Y < -200f && jumper.Silenced) jumped = true;
-            if (watcher.Aggroed) turned = true;
+            if (jumper.Velocity.Y < -200f * Dp && jumper.Silenced) jumped = true;
+            // "In another world" is asked on the tick itself: out of his prison, he is here.
+            bool away = In(prison, king);
+            if (!away) leftEarly = true;
+            if (watcher.Aggroed && away) turned = true;
             if (In(prison, jumper) && jumper.Silenced) taken = true;
             if (In(prison, jumper) && jumper.Aggroed && jumper.GlobalPosition.DistanceTo(king.GlobalPosition) <= Units.Px(3f)) wanted = true;
             if (i == 60)
             {
                 // A blow tells a foe where the player is — not a player in another world.
-                watcher.TakeHit(new HitInfo(1f), watcher.GlobalPosition + new Vector2(40f, 0f));
-                struckTurned = watcher.Aggroed;
+                watcher.TakeHit(new HitInfo(1f), watcher.GlobalPosition + new Vector2(40f * Dp, 0f));
+                struckTurned = watcher.Aggroed && away;
                 struck = true;
             }
         }
         Expect(prison.Over, "black prison on foes: it never ended");
+        Expect(!leftEarly, "black prison on foes: the probe's PumpKing left his prison before it ended — the probe needs him inside to its end");
         Expect(taken, "black prison on foes: a crab placed in the circle while it stands must be taken in, silenced");
         Expect(wanted, "black prison on foes: inside, the level-6 crab never turned on him within its 3 m jump trigger — the probe needs it to want to jump");
         Expect(!jumped, "black prison on foes: a silenced crab in the prison jumped (its Jump is a skill)");
@@ -1740,7 +1756,7 @@ public partial class BossFightCheck : Node
         for (int i = 0; i < 150 && !(jumpsAfter && turnsAfter); i++)
         {
             await Ticks(1);
-            if (jumper.Velocity.Y < -200f) jumpsAfter = true;
+            if (jumper.Velocity.Y < -200f * Dp) jumpsAfter = true;
             if (watcher.Aggroed) turnsAfter = true;
         }
         Expect(jumpsAfter, "black prison on foes: let go, the crab never jumped — the probe's crab must want to");
@@ -1756,15 +1772,15 @@ public partial class BossFightCheck : Node
     /// </summary>
     private async Task ProbePrisonPumpkins()
     {
-        Vector2 from = new(100f, 100f);
+        Vector2 from = new(100f * Dp, 100f * Dp);
         float range = Units.Px(PumpKing.PrisonCastRangeM);
-        Vector2 near = from + new Vector2(50f, -20f);
+        Vector2 near = from + new Vector2(50f * Dp, -20f * Dp);
         Expect(PumpKing.ClampPrisonCentre(from, near, range) == near, "black prison: an aim inside the cast range must be kept");
-        Vector2 diagonal = PumpKing.ClampPrisonCentre(from, from + new Vector2(-900f, -900f), range) - from;
+        Vector2 diagonal = PumpKing.ClampPrisonCentre(from, from + new Vector2(-900f * Dp, -900f * Dp), range) - from;
         Expect(Mathf.Abs(diagonal.Length() - range) < 0.01f && diagonal.Normalized().Dot(new Vector2(-1f, -1f).Normalized()) > 0.9999f,
             $"black prison: an aim 40 m up and behind must come to {PumpKing.PrisonCastRangeM} m along the same line (got {M(diagonal.Length())} m)");
 
-        Node2D stage = BuildStage(0f, 6000f);
+        Node2D stage = BuildStage(0f, 6000f * Dp);
         var thrown = new List<int>();
         var spots = new List<Vector2>();
         var hits = new List<HitCue>();
@@ -1775,20 +1791,20 @@ public partial class BossFightCheck : Node
         CueBus.HitLanded += Landed;
         try
         {
-            (PumpKing king, VirtualPad pad) = PlayerPumpKing(stage, 2000f);
-            float cx = 2000f + range;
+            (PumpKing king, VirtualPad pad) = PlayerPumpKing(stage, 2000f * Dp);
+            float cx = 2000f * Dp + range;
             foreach (float dx in new[] { -210f, -150f, -90f, -30f, 30f, 90f, 150f, 210f })
-                Crab(stage, cx + dx, 1, 17).ApplyTrapped(60f);
+                Crab(stage, cx + dx * Dp, 1, 17).ApplyTrapped(60f);
             await Ticks(10);
             Vector2 at = king.GlobalPosition;
-            Vector2 aim = new(at.X + Units.Px(30f), FloorY - 22f);
+            Vector2 aim = new(at.X + Units.Px(30f), FloorY - 22f * Dp);
             BlackPrison prison = await CastPrison(king, pad, aim);
             Expect(prison != null, "black prison: Q aimed 30 m off opened no prison");
             if (prison != null)
             {
                 prison.Rng = new RandomNumberGenerator { Seed = 20261128 };   // before it forms: nothing drawn yet
                 Vector2 off = prison.Centre - at;
-                Expect(Mathf.Abs(off.Length() - range) < 0.5f && off.Normalized().Dot((aim - at).Normalized()) > 0.9999f,
+                Expect(Mathf.Abs(off.Length() - range) < 0.5f * Dp && off.Normalized().Dot((aim - at).Normalized()) > 0.9999f,
                     $"black prison: aimed 30 m off it must open {PumpKing.PrisonCastRangeM} m along the aim (opened {M(off.Length())} m off)");
                 await WaitForStage(prison, BlackPrison.Phase.Standing, 90);
                 Rect2 patch = prison.Realm?.Space.Bounds ?? new Rect2();
@@ -1828,7 +1844,7 @@ public partial class BossFightCheck : Node
     /// </summary>
     private async Task ProbePrisonTakesSides()
     {
-        Node2D stage = BuildStage(0f, 6000f);
+        Node2D stage = BuildStage(0f, 6000f * Dp);
         var swings = new List<Cue>();
         void Heard(Cue cue) { if (cue.Owner == "pomegraknight" && cue.Action == "ba.swing") swings.Add(cue); }
         CueBus.Raised += Heard;
@@ -1840,22 +1856,22 @@ public partial class BossFightCheck : Node
         }
         await Strike(stage);
 
-        stage = BuildStage(0f, 6000f);
+        stage = BuildStage(0f, 6000f * Dp);
         try { await PrisonOnABoss(stage); }
         finally { _pads.Clear(); }
         await Strike(stage);
 
-        stage = BuildStage(0f, 6000f);
+        stage = BuildStage(0f, 6000f * Dp);
         try { await PrisonTakesASoul(stage); }
         finally { _pads.Clear(); }
         await Strike(stage);
 
-        stage = BuildStage(0f, 6000f);
+        stage = BuildStage(0f, 6000f * Dp);
         try { await PrisonWalkOut(stage); }
         finally { _pads.Clear(); }
         await Strike(stage);
 
-        stage = BuildStage(0f, 6000f);
+        stage = BuildStage(0f, 6000f * Dp);
         try { await PrisonRecastFromOutside(stage); }
         finally { _pads.Clear(); }
         await Strike(stage);
@@ -1867,10 +1883,10 @@ public partial class BossFightCheck : Node
     /// blast hits the crab at the mouth; and he is a member again, out with everyone at the end.</summary>
     private async Task PrisonRecastFromOutside(Node2D stage)
     {
-        (PumpKing king, VirtualPad pad) = PlayerPumpKing(stage, 2000f);
+        (PumpKing king, VirtualPad pad) = PlayerPumpKing(stage, 2000f * Dp);
         king.SetStunTakenScale("probe.no_stun", 0f);
-        Vector2 centre = new(2000f + Units.Px(7f), FloorY - 22f);
-        Pen(stage, centre.X - 70f, centre.X + 70f);
+        Vector2 centre = new(2000f * Dp + Units.Px(7f), FloorY - 22f * Dp);
+        Pen(stage, centre.X - 70f * Dp, centre.X + 70f * Dp);
         CrabFoe target = Crab(stage, centre.X, 1, 9);
         target.ApplyTrapped(60f);
         var blasts = new List<HitCue>();
@@ -1910,8 +1926,8 @@ public partial class BossFightCheck : Node
     /// full speed.</summary>
     private async Task PrisonWalkOut(Node2D stage)
     {
-        (CharacterController boss, VirtualPad bossPad) = StageAsleep(stage, BossTable.PumpKing, new Vector2(3000f, FloorY - 32f));
-        Vector2 centre = new(3000f + Units.Px(PumpKing.PrisonCastRangeM), FloorY - 32f);
+        (CharacterController boss, VirtualPad bossPad) = StageAsleep(stage, BossTable.PumpKing, new Vector2(3000f * Dp, FloorY - 32f * Dp));
+        Vector2 centre = new(3000f * Dp + Units.Px(PumpKing.PrisonCastRangeM), FloorY - 32f * Dp);
         CharacterController player = PadPlayer(stage, centre.X + Units.Px(4f), out VirtualPad pad);
         await Ticks(20);
         BlackPrison prison = await CastPrison((PumpKing)boss, bossPad, centre);
@@ -1938,9 +1954,9 @@ public partial class BossFightCheck : Node
     /// forms on him is taken in, and flies at his soul's full speed — the ratio is the slow.</summary>
     private async Task PrisonTakesASoul(Node2D stage)
     {
-        (CharacterController boss, VirtualPad bossPad) = StageAsleep(stage, BossTable.PumpKing, new Vector2(3000f, FloorY - 32f));
+        (CharacterController boss, VirtualPad bossPad) = StageAsleep(stage, BossTable.PumpKing, new Vector2(3000f * Dp, FloorY - 32f * Dp));
         var soul = (PumpKing)boss;
-        (PumpKing king, VirtualPad pad) = PlayerPumpKing(stage, 3000f - Units.Px(7f));
+        (PumpKing king, VirtualPad pad) = PlayerPumpKing(stage, 3000f * Dp - Units.Px(7f));
         await Ticks(20);
         bossPad.Tap(ControlAction.Skill1);
         for (int i = 0; i < 90 && soul.CurrentState != PumpKing.PKState.Soul; i++) await Ticks(1);
@@ -1962,9 +1978,9 @@ public partial class BossFightCheck : Node
 
     private async Task PrisonOnThePlayer(Node2D stage, List<Cue> swings)
     {
-        (CharacterController boss, VirtualPad bossPad) = StageAsleep(stage, BossTable.PumpKing, new Vector2(3000f, FloorY - 32f));
+        (CharacterController boss, VirtualPad bossPad) = StageAsleep(stage, BossTable.PumpKing, new Vector2(3000f * Dp, FloorY - 32f * Dp));
         // He opens it as far to his right as he may (8 m); the player stands 5 m past its centre.
-        Vector2 centre = new(3000f + Units.Px(PumpKing.PrisonCastRangeM), FloorY - 32f);
+        Vector2 centre = new(3000f * Dp + Units.Px(PumpKing.PrisonCastRangeM), FloorY - 32f * Dp);
         CharacterController player = PadPlayer(stage, centre.X + Units.Px(5f), out VirtualPad pad);
         // What the player sees (T50 §6): the arena's view, on this stage.
         var mainLimits = new Rect2I(0, (int)RealmMain.Position.Y, 6000, (int)RealmMain.Size.Y);
@@ -2039,9 +2055,9 @@ public partial class BossFightCheck : Node
 
     private async Task PrisonOnABoss(Node2D stage)
     {
-        (CharacterController boss, VirtualPad bossPad) = StageAsleep(stage, BossTable.PumpKing, new Vector2(3000f, FloorY - 32f));
+        (CharacterController boss, VirtualPad bossPad) = StageAsleep(stage, BossTable.PumpKing, new Vector2(3000f * Dp, FloorY - 32f * Dp));
         var bossKing = (PumpKing)boss;
-        (PumpKing king, VirtualPad pad) = PlayerPumpKing(stage, 3000f - Units.Px(6f));
+        (PumpKing king, VirtualPad pad) = PlayerPumpKing(stage, 3000f * Dp - Units.Px(6f));
         await Ticks(20);
         var senses = new BossSenses();
         senses.Sample(boss, 0.1f);
@@ -2094,17 +2110,17 @@ public partial class BossFightCheck : Node
     /// </summary>
     private async Task ProbeBossUlt()
     {
-        Node2D stage = BuildStage(0f, 6000f);
+        Node2D stage = BuildStage(0f, 6000f * Dp);
         try { await BossRing(stage); }
         finally { _pads.Clear(); }
         await Strike(stage);
 
-        stage = BuildStage(0f, 6000f);
+        stage = BuildStage(0f, 6000f * Dp);
         try { await BossCastsAhead(stage); }
         finally { _pads.Clear(); }
         await Strike(stage);
 
-        stage = BuildStage(0f, 6000f);
+        stage = BuildStage(0f, 6000f * Dp);
         try { await BossClosesIn(stage); }
         finally { _pads.Clear(); }
         await Strike(stage);
@@ -2112,8 +2128,8 @@ public partial class BossFightCheck : Node
 
     private async Task BossRing(Node2D stage)
     {
-        (CharacterController boss, VirtualPad _) = StageAsleep(stage, BossTable.PumpKing, new Vector2(3000f, FloorY - 32f));
-        CharacterController player = StillPlayer(stage, 3000f - Units.Px(20f));
+        (CharacterController boss, VirtualPad _) = StageAsleep(stage, BossTable.PumpKing, new Vector2(3000f * Dp, FloorY - 32f * Dp));
+        CharacterController player = StillPlayer(stage, 3000f * Dp - Units.Px(20f));
         await Ticks(30);
         Expect(Mathf.IsEqualApprox(boss.UltChargePerSecond, 10f) && Mathf.IsEqualApprox(boss.UltChargeDealtRate, 5f)
                && Mathf.IsEqualApprox(boss.UltChargeReceivedRate, 5f),
@@ -2148,8 +2164,8 @@ public partial class BossFightCheck : Node
 
     private async Task BossCastsAhead(Node2D stage)
     {
-        var king = (BossPumpKing)StageBoss(stage, BossTable.PumpKing, new Vector2(3000f, FloorY - 32f));
-        CharacterController player = PadPlayer(stage, 3000f - Units.Px(14f), out VirtualPad pad);
+        var king = (BossPumpKing)StageBoss(stage, BossTable.PumpKing, new Vector2(3000f * Dp, FloorY - 32f * Dp));
+        CharacterController player = PadPlayer(stage, 3000f * Dp - Units.Px(14f), out VirtualPad pad);
         await Ticks(30);
         king.GainUltCharge(king.MaxUltCharge);
         pad.Hold(ControlAction.MoveRight);                 // walking at him
@@ -2178,8 +2194,8 @@ public partial class BossFightCheck : Node
 
     private async Task BossClosesIn(Node2D stage)
     {
-        var king = (BossPumpKing)StageBoss(stage, BossTable.PumpKing, new Vector2(3000f, FloorY - 32f));
-        CharacterController player = StillPlayer(stage, 3000f - Units.Px(16f));
+        var king = (BossPumpKing)StageBoss(stage, BossTable.PumpKing, new Vector2(3000f * Dp, FloorY - 32f * Dp));
+        CharacterController player = StillPlayer(stage, 3000f * Dp - Units.Px(16f));
         await Ticks(30);
         float startGap = king.GlobalPosition.DistanceTo(player.GlobalPosition);
         king.GainUltCharge(king.MaxUltCharge);

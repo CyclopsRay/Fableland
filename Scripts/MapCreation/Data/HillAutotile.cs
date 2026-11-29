@@ -132,15 +132,82 @@ public static class HillAutotile
     /// construction — which a single repeated Mid tile cannot do for a textured material.
     /// </summary>
     public static void ClassifyStrip(Func<int, int, bool> sameGroupAt, int cellX, int variants,
-        out int row, out int col, out int cols)
+        out int row, out int col, out int cols) =>
+        ClassifyStrip(sameGroupAt, cellX, 0, variants, span: 1, out row, out col, out cols, out _, out _);
+
+    /// <summary>
+    /// <see cref="ClassifyStrip(Func{int,int,bool},int,int,out int,out int,out int)"/> for an
+    /// atlas whose cell spans <paramref name="span"/> map cells each way — every atlas painted
+    /// when a map cell was 2 m is a span-2 atlas on the 1 m grid. A map cell then draws ONE
+    /// PART of an atlas cell: (<paramref name="subCol"/>, <paramref name="subRow"/>) of
+    /// <paramref name="span"/> × <paramref name="span"/>.
+    ///
+    /// The picture is the old one wherever terrain sits on the span lattice (a converted map
+    /// always does): a run of ground is read in blocks of <paramref name="span"/> cells. Edges
+    /// are measured from the edge — the top <paramref name="span"/> rows of a column are
+    /// Layer 1, the next <paramref name="span"/> Layer 2, the bottom <paramref name="span"/>
+    /// Layer 4; the <paramref name="span"/> columns at a side are that side's flank — so a
+    /// cap, an underside or a flank is never cut in half by where the lattice falls. Interior
+    /// cells (Layer 3, Mid) take their part and their variant group from the lattice itself,
+    /// so the paint runs unbroken across a whole map. Terrain off the lattice (a 1 m step)
+    /// still draws; a seam can show where an edge's phase meets the interior's.
+    /// With <paramref name="span"/> 1 this is exactly the one-cell classifier.
+    /// </summary>
+    public static void ClassifyStrip(Func<int, int, bool> sameGroupAt, int cellX, int cellY, int variants, int span,
+        out int row, out int col, out int cols, out int subCol, out int subRow)
     {
-        Classify(sameGroupAt, peakOnEveryLayer: true, out var layer, out var position);
+        if (sameGroupAt == null) throw new ArgumentNullException(nameof(sameGroupAt));
+        int s = Math.Max(1, span);
+
+        // How far the same ground runs from this cell, capped where the answer stops mattering.
+        int up = Run(sameGroupAt, 0, -1, 2 * s);
+        int down = Run(sameGroupAt, 0, 1, s);
+        int left = Run(sameGroupAt, -1, 0, s);
+        int right = Run(sameGroupAt, 1, 0, s);
+
+        HillLayer layer;
+        if (up < s) { layer = HillLayer.Layer1; subRow = up; }
+        else if (down < s) { layer = HillLayer.Layer4; subRow = s - 1 - down; }
+        else if (up < 2 * s) { layer = HillLayer.Layer2; subRow = up - s; }   // hangs from the cap above it
+        else { layer = HillLayer.Layer3; subRow = Mod(cellY, s); }                // deep fill follows the lattice
+
+        bool leftIsAir = left < s, rightIsAir = right < s;
+        HillPosition position = ClassifyPosition(leftIsAir, rightIsAir, allowPeak: true);
+        int column;
+        switch (position)
+        {
+            case HillPosition.Peak:
+            case HillPosition.Left:
+                subCol = left;
+                column = FloorDiv(cellX - left, s);
+                break;
+            case HillPosition.Right:
+                subCol = s - 1 - right;
+                column = FloorDiv(cellX + right - (s - 1), s);
+                break;
+            default:
+                subCol = Mod(cellX, s);
+                column = FloorDiv(cellX, s);
+                break;
+        }
+
         int groups = Math.Max(1, variants);
-        int group = ((cellX % groups) + groups) % groups;
         row = (int)layer;
-        col = group * StripGroupCols + (int)position;
+        col = Mod(column, groups) * StripGroupCols + (int)position;
         cols = groups * StripGroupCols;
     }
+
+    /// <summary>Cells of the same group in a straight line from the classified cell, not
+    /// counting it, up to <paramref name="cap"/>.</summary>
+    private static int Run(Func<int, int, bool> sameGroupAt, int dx, int dy, int cap)
+    {
+        int n = 0;
+        while (n < cap && sameGroupAt(dx * (n + 1), dy * (n + 1))) n++;
+        return n;
+    }
+
+    private static int Mod(int value, int modulus) => ((value % modulus) + modulus) % modulus;
+    private static int FloorDiv(int value, int divisor) => (value - Mod(value, divisor)) / divisor;
 
     /// <summary>Classify + atlas-cell lookup in one call — the convenience form a renderer
     /// actually wants (mirrors `AutotileAtlas.TryGetCell`'s call shape).</summary>
@@ -238,6 +305,44 @@ public static class HillAutotile
         Check(col == (int)HillPosition.Peak, "ClassifyStrip 3-tall spike middle (expected Peak, strips paint one per layer)");
         ClassifyStrip(probeAt(0, 0), cellX: -3, variants: 4, out row, out col, out cols);
         Check(col == 1 * StripGroupCols + (int)HillPosition.Left, "ClassifyStrip negative column wraps to a valid group");
+
+        // A span-2 atlas on the 1 m grid. Every 2 m cell of the mound above becomes 2 x 2
+        // cells; each must draw the part of the atlas cell its old cell drew whole.
+        var fine = new System.Collections.Generic.HashSet<(int, int)>();
+        foreach ((int ox, int oy) in occupied)
+            for (int dy = 0; dy < 2; dy++)
+                for (int dx = 0; dx < 2; dx++)
+                    fine.Add((ox * 2 + dx, oy * 2 + dy));
+        for (int oy = 0; oy < 4; oy++)
+            for (int ox = 0; ox < 3; ox++)
+            {
+                ClassifyStrip(probeAt(ox, oy), cellX: ox, variants: 4, out int oldRow, out int oldCol, out _);
+                for (int dy = 0; dy < 2; dy++)
+                    for (int dx = 0; dx < 2; dx++)
+                    {
+                        int fx = ox * 2 + dx, fy = oy * 2 + dy;
+                        ClassifyStrip((ex, ey) => fine.Contains((fx + ex, fy + ey)), fx, fy, variants: 4, span: 2,
+                            out row, out col, out cols, out int subCol, out int subRow);
+                        Check(row == oldRow && col == oldCol && cols == 16 && subCol == dx && subRow == dy,
+                            $"span 2: cell ({fx},{fy}) must draw part ({dx},{dy}) of the atlas cell the 2 m cell ({ox},{oy}) drew");
+                    }
+            }
+
+        // Off the lattice the edges still hold: a ledge one metre thick, starting on an odd
+        // column and an odd row, shows the cap's top half and both flanks from their outer edge.
+        var ledge = new System.Collections.Generic.HashSet<(int, int)> { (3, 5), (4, 5), (5, 5), (6, 5), (7, 5) };
+        (int Row, int Col, int SubCol, int SubRow) Fine(int fx, int fy)
+        {
+            ClassifyStrip((ex, ey) => ledge.Contains((fx + ex, fy + ey)), fx, fy, variants: 4, span: 2,
+                out int r, out int c, out _, out int sc, out int sr);
+            return (r, c % StripGroupCols, sc, sr);
+        }
+        Check(Fine(3, 5) == (0, (int)HillPosition.Left, 0, 0) && Fine(4, 5) == (0, (int)HillPosition.Left, 1, 0),
+            "span 2, off the lattice: the two cells at a run's left end are the left flank, counted from the edge");
+        Check(Fine(7, 5) == (0, (int)HillPosition.Right, 1, 0) && Fine(6, 5) == (0, (int)HillPosition.Right, 0, 0),
+            "span 2, off the lattice: the two cells at a run's right end are the right flank, counted from the edge");
+        Check(Fine(5, 5).Row == 0 && Fine(5, 5).Col == (int)HillPosition.Mid && Fine(5, 5).SubRow == 0,
+            "span 2, off the lattice: a one-metre ledge shows the top half of the cap");
 
         return failures;
     }

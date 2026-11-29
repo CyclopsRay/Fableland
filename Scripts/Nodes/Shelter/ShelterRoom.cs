@@ -65,7 +65,7 @@ public partial class ShelterRoom : Node2D
         Color wall = WallColour;
         DrawRect(new Rect2(0f, -h, w, h), wall);
         DrawRect(new Rect2(0f, -1.4f * m, w, 1.4f * m), wall.Darkened(0.18f));
-        DrawLine(new Vector2(0f, -1.4f * m), new Vector2(w, -1.4f * m), wall.Darkened(0.35f), 3f);
+        DrawLine(new Vector2(0f, -1.4f * m), new Vector2(w, -1.4f * m), wall.Darkened(0.35f), Units.ViewPx(3f));
         // Two windows onto the world outside (its map colour; the VOID's black past the singularity).
         Color outside = _kind == ShelterKind.Last ? new Color(0.02f, 0.02f, 0.03f) : _accent.Darkened(0.15f);
         foreach (float share in new[] { 0.36f, 0.78f })
@@ -82,6 +82,6 @@ public partial class ShelterRoom : Node2D
         // The floor: planks, then earth below.
         DrawRect(new Rect2(-w, 0f, w * 3f, h), new Color(0.20f, 0.14f, 0.10f));
         DrawRect(new Rect2(0f, 0f, w, 0.45f * m), new Color(0.47f, 0.33f, 0.21f));
-        for (float x = 0f; x < w; x += 2.2f * m) DrawLine(new Vector2(x, 0f), new Vector2(x, 0.45f * m), new Color(0.30f, 0.20f, 0.12f), 2f);
+        for (float x = 0f; x < w; x += 2.2f * m) DrawLine(new Vector2(x, 0f), new Vector2(x, 0.45f * m), new Color(0.30f, 0.20f, 0.12f), Units.ViewPx(2f));
     }
 }

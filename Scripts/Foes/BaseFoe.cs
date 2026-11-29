@@ -32,28 +32,28 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     // ── Base stats (set by subclass InitFoe, then scaled once by Init(level)) ──────
     protected float BaseHP = 70f;
     protected float BaseDamage = 18f;          // contact/skill base; ×AtkMult ×OnFire
-    protected float BaseMoveSpeed = 90f;       // max move/flight speed at level 1
+    protected float BaseMoveSpeed = Units.Px(2.8125f);       // max move/flight speed at level 1
     public float Gravity = Units.Gravity;
     protected bool UseGravity = true;
-    protected float ContactRange = 44f;
+    protected float ContactRange = Units.Px(1.375f);
     protected float ContactCooldown = 0.9f;
-    protected float ContactKnockback = 260f;
+    protected float ContactKnockback = Units.Px(8.125f);
     protected float ContactStun = 0.25f;
     protected bool HasContactDamage = true;
-    protected float FootOffset = 22f;          // center→feet (half collision height)
+    protected float FootOffset = Units.Px(0.6875f);          // center→feet (half collision height)
 
     /// <summary>When true, <see cref="TakeHit"/> and <see cref="ApplyHazard"/> are no-ops —
     /// set on all living foes when the mission resolves so the player can't farm them after
     /// the objective completes (NODES §2.3).</summary>
     public bool Invincible { get; set; }
     public float BurnDamagePerSecond = 14f;
-    public float HitRadius = 26f;              // melee/AoE bounding circle (read by attackers)
+    public float HitRadius = Units.Px(0.8125f);              // melee/AoE bounding circle (read by attackers)
 
     // ── ICombatTarget: a foe is a target on the Foe side (CombatTarget.cs) ──────────
     public CombatSide Side => CombatSide.Foe;
     float ICombatTarget.HitRadius => HitRadius;
     public ulong TargetId => GetInstanceId();
-    public float ExternalDamping = 1200f;      // px/s² decay of knockback (read by TsunamiHazard)
+    public float ExternalDamping = Units.Px(37.5f);      // px/s² decay of knockback (read by TsunamiHazard)
     protected float SightInterval = 1f;        // sight-check period (crab 1 s, gull 2 s)
 
     [ExportGroup("Debug")]
@@ -809,7 +809,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     }
 
     private void PopNumber(float amount) =>
-        DamageNumberManager.Instance?.Pop(GlobalPosition + new Vector2(0f, -28f), amount, false);
+        DamageNumberManager.Instance?.Pop(GlobalPosition + new Vector2(0f, -Units.Px(0.875f)), amount, false);
 
     // ── Feedback: identity, hit-stop, flash (Docs/Feedback.gdd §2, §4, §5) ───────────
 

@@ -33,6 +33,7 @@ var entities: Node
 var floor_y := 0.0
 var x0 := 0.0
 var ppm := 32.0
+var u := 1.0      # world pixels per pixel of the 32 px/m layout these numbers were typed in
 
 
 func _initialize() -> void:
@@ -95,10 +96,10 @@ func _pose(foe: Node2D, clip: String, at: float) -> void:
 func _label(text: String, x: float, y: float, size := 13) -> void:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", int(size * u))
 	l.add_theme_color_override("font_color", Color("#1E3141"))
-	l.position = Vector2(x - 70, y)
-	l.size = Vector2(140, 18)
+	l.position = Vector2(x - 70 * u, y)
+	l.size = Vector2(140 * u, 18 * u)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.z_index = 30
 	entities.add_child(l)
@@ -117,7 +118,7 @@ func _clear(staged: Array) -> void:
 # One clip, `n` moments of it side by side: what the clip does over one pass.
 func _strip(scene: String, clip: String, n: int, gap: float, title: String, shot: String) -> void:
 	var staged: Array = []
-	var probe: Node2D = _foe(scene, x0 + 90.0, 0.0, false)
+	var probe: Node2D = _foe(scene, x0 + 90.0 * u, 0.0, false)
 	var anim: AnimationPlayer = probe.get_node("AnimationPlayer")
 	if not anim.has_animation(clip):
 		print("shot: no clip ", clip, " in ", scene)
@@ -125,15 +126,15 @@ func _strip(scene: String, clip: String, n: int, gap: float, title: String, shot
 		return
 	var length: float = anim.get_animation(clip).length
 	probe.queue_free()
-	var x := x0 + 90.0
+	var x := x0 + 90.0 * u
 	for k in n:
 		var at := length * k / n
 		var foe := _foe(scene, x, 0.0, false)
 		_pose(foe, clip, at)
 		_label("%.2f s" % at, x, floor_y - 2.6 * ppm)
 		staged.append(foe)
-		x += gap
-	_label(title, x0 + 90.0 + gap * (n - 1) * 0.5, floor_y - 3.6 * ppm, 16)
+		x += gap * u
+	_label(title, x0 + 90.0 * u + gap * u * (n - 1) * 0.5, floor_y - 3.6 * ppm, 16)
 	await _frames(4)
 	await _shot(shot)
 	await _clear(staged)
@@ -142,7 +143,7 @@ func _strip(scene: String, clip: String, n: int, gap: float, title: String, shot
 # The same for a flyer: `n` moments of a clip, hanging `up` metres above the floor.
 func _strip_air(scene: String, clip: String, n: int, up: float, title: String, shot: String) -> void:
 	var staged: Array = []
-	var probe: Node2D = _foe(scene, x0 + 90.0, up * ppm, false)
+	var probe: Node2D = _foe(scene, x0 + 90.0 * u, up * ppm, false)
 	var anim: AnimationPlayer = probe.get_node("AnimationPlayer")
 	if not anim.has_animation(clip):
 		print("shot: no clip ", clip, " in ", scene)
@@ -150,15 +151,15 @@ func _strip_air(scene: String, clip: String, n: int, up: float, title: String, s
 		return
 	var length: float = anim.get_animation(clip).length
 	probe.queue_free()
-	var x := x0 + 90.0
+	var x := x0 + 90.0 * u
 	for k in n:
 		var at := length * k / n
 		var foe := _foe(scene, x, up * ppm, false)
 		_pose(foe, clip, at)
 		_label("%.2f s" % at, x, floor_y - (up + 1.9) * ppm)
 		staged.append(foe)
-		x += 86.0
-	_label(title, x0 + 90.0 + 86.0 * (n - 1) * 0.5, floor_y - (up + 2.8) * ppm, 16)
+		x += 86.0 * u
+	_label(title, x0 + 90.0 * u + 86.0 * u * (n - 1) * 0.5, floor_y - (up + 2.8) * ppm, 16)
 	await _frames(4)
 	await _shot(shot)
 	await _clear(staged)
@@ -205,10 +206,11 @@ func _go() -> void:
 
 	# She steps left of centre: the camera stops at the map's edge, which leaves the right two
 	# thirds of the screen for the line.
-	player.global_position.x = 400.0
+	player.global_position.x = 12.5 * 32.0 * (2.0 if player.get_node("CollisionShape2D").shape.size.y >= 96.0 else 1.0)
 	await create_timer(1.6).timeout
 	var body: CollisionShape2D = player.get_node("CollisionShape2D")
 	ppm = 32.0 if body.shape.size.y < 96.0 else 64.0           # a fighter is 2 m tall
+	u = ppm / 32.0
 	floor_y = player.global_position.y + body.shape.size.y * 0.5
 	x0 = player.global_position.x
 	print("shot: floor ", floor_y, " px/m ", ppm)
@@ -219,12 +221,12 @@ func _go() -> void:
 		var cam := root.get_viewport().get_camera_2d()
 		var was := cam.zoom
 		var off := cam.offset
-		cam.zoom = Vector2(2, 2)
+		cam.zoom = was * 2.0
 		cam.offset = off + Vector2(7.0 * ppm, 0)       # she stands at the left; the floor to her right is the stage
 		await create_timer(1.2).timeout
 		var feet: Vector2 = player.get_global_transform_with_canvas() * Vector2(0, body.shape.size.y * 0.5)
 		await _shot("clean_2x")
-		var info := {"zoom": 2.0, "pixelsPerMetre": ppm, "floorY": feet.y, "playerX": feet.x,
+		var info := {"zoom": cam.zoom.x, "pixelsPerMetre": ppm, "floorY": feet.y, "playerX": feet.x,
 			"width": root.get_viewport().get_visible_rect().size.x}
 		var f := FileAccess.open(out_dir.path_join("clean_2x.json"), FileAccess.WRITE)
 		f.store_string(JSON.stringify(info))
@@ -242,14 +244,14 @@ func _go() -> void:
 		var poses := [["patrol", 0.0, 0.0], ["aggro", 0.0, 0.0], ["jump", 0.2, 1.4], ["fall", 0.0, 0.9],
 			["land", 0.0, 0.0], ["death", 0.0, 0.0], ["death", 0.3, 0.0], ["spawn_burst", 0.0, 0.0], ["spawn_burst", 0.2, 0.0]]
 		var staged: Array = []
-		var x := x0 + 84.0
+		var x := x0 + 84.0 * u
 		var k := 0
 		for p in poses:
 			var foe := _foe(CRAB, x, p[2] * ppm, false)
 			_pose(foe, p[0], p[1])
 			_label(p[0], x, floor_y - (3.7 if k % 2 == 0 else 3.1) * ppm)
 			staged.append(foe)
-			x += 76.0
+			x += 76.0 * u
 			k += 1
 		await _frames(4)
 		await _shot("states_crab")
@@ -257,25 +259,25 @@ func _go() -> void:
 
 	if "boss" in todo:
 		var staged: Array = []
-		var crab := _foe(CRAB, x0 + 110.0, 0.0, false)
+		var crab := _foe(CRAB, x0 + 110.0 * u, 0.0, false)
 		_pose(crab, "patrol", 0.0)
-		_label("crab", x0 + 110.0, floor_y - 2.6 * ppm)
-		var boss := _foe(BOSS, x0 + 260.0, 0.0, false)
+		_label("crab", x0 + 110.0 * u, floor_y - 2.6 * ppm)
+		var boss := _foe(BOSS, x0 + 260.0 * u, 0.0, false)
 		boss.scale = Vector2(2, 2)          # its script does this in _Ready, which a posed (disabled) node still runs
 		_pose(boss, "patrol", 0.0)
-		_label("boss crab (the crab, twice the size)", x0 + 260.0, floor_y - 5.2 * ppm)
-		var angry := _foe(BOSS, x0 + 470.0, 0.0, false)
+		_label("boss crab (the crab, twice the size)", x0 + 260.0 * u, floor_y - 5.2 * ppm)
+		var angry := _foe(BOSS, x0 + 470.0 * u, 0.0, false)
 		_pose(angry, "aggro", 0.09)
-		_label("boss crab, chasing", x0 + 470.0, floor_y - 5.2 * ppm)
+		_label("boss crab, chasing", x0 + 470.0 * u, floor_y - 5.2 * ppm)
 		staged = [crab, boss, angry]
 		await _frames(4)
 		await _shot("boss_beside_crab")
 		await _clear(staged)
 
 	if "live" in todo:
-		var chaser := _foe(CRAB, x0 + 150.0, 0.0, true)
+		var chaser := _foe(CRAB, x0 + 150.0 * u, 0.0, true)
 		chaser.Init(3)
-		var walker := _foe(CRAB, x0 + 420.0, 0.0, true)
+		var walker := _foe(CRAB, x0 + 420.0 * u, 0.0, true)
 		walker.Init(1)
 		await create_timer(0.45).timeout
 		await _shot("live_chase_and_patrol")
@@ -284,7 +286,7 @@ func _go() -> void:
 		if is_instance_valid(walker):
 			walker.queue_free()
 		await _frames(3)
-		var big := _foe(BOSS, x0 + 330.0, 0.0, true)
+		var big := _foe(BOSS, x0 + 330.0 * u, 0.0, true)
 		big.Init(3)
 		await create_timer(0.6).timeout
 		await _shot("live_boss")
@@ -298,7 +300,7 @@ func _go() -> void:
 		var poses := [["fly", 0.12, 0.0], ["aggro", 0.0, 0.0], ["telegraph", 0.0, 0.0], ["telegraph", 0.08, 0.0],
 			["dash", 0.0, 40.0], ["poop", 0.0, 0.0], ["death", 0.0, 0.0], ["death", 0.3, 0.0]]
 		var staged: Array = []
-		var x := x0 + 90.0
+		var x := x0 + 90.0 * u
 		var k := 0
 		for q in poses:
 			var foe := _foe(GULL, x, 3.0 * ppm, false)
@@ -307,21 +309,21 @@ func _go() -> void:
 				foe.get_node("Sprite2D").rotation = deg_to_rad(q[2])     # SeagullFoe aims the dive; a posed one is aimed here
 			_label(q[0], x, floor_y - (5.3 if k % 2 == 0 else 4.8) * ppm)
 			staged.append(foe)
-			x += 86.0
+			x += 86.0 * u
 			k += 1
 		var blob: Node2D = load("res://Scenes/Foes/Poop.tscn").instantiate()
 		blob.process_mode = Node.PROCESS_MODE_DISABLED
 		entities.add_child(blob)
-		blob.global_position = Vector2(x0 + 520.0, floor_y - 1.6 * ppm)
+		blob.global_position = Vector2(x0 + 520.0 * u, floor_y - 1.6 * ppm)
 		staged.append(blob)
-		_label("poop, falling", x0 + 520.0, floor_y - 2.6 * ppm)
+		_label("poop, falling", x0 + 520.0 * u, floor_y - 2.6 * ppm)
 		var splat_scene = load("res://Scenes/Foes/PoopSplat.tscn")
 		if splat_scene != null:
 			var splat: Node2D = splat_scene.instantiate()
 			entities.add_child(splat)
-			splat.global_position = Vector2(x0 + 640.0, floor_y)
+			splat.global_position = Vector2(x0 + 640.0 * u, floor_y)
 			staged.append(splat)
-			_label("its puddle", x0 + 640.0, floor_y - 1.4 * ppm)
+			_label("its puddle", x0 + 640.0 * u, floor_y - 1.4 * ppm)
 		await _frames(4)
 		await _shot("states_gull")
 		await _clear(staged)
@@ -349,9 +351,9 @@ func _go() -> void:
 
 	if "film" in todo:
 		# live foes for the movie writer: a patroller walks through the frame, a chaser comes at her
-		var walker := _foe(CRAB, x0 + 260.0, 0.0, true)
+		var walker := _foe(CRAB, x0 + 260.0 * u, 0.0, true)
 		walker.Init(1)
-		var chaser := _foe(CRAB, x0 + 620.0, 0.0, true)
+		var chaser := _foe(CRAB, x0 + 620.0 * u, 0.0, true)
 		chaser.Init(3)
 		await create_timer(4.0).timeout
 

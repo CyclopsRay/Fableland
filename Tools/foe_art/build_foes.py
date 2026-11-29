@@ -65,7 +65,7 @@ def find_original(sheet_id: str, src: Path | None = None) -> Path | None:
 
 def _pixels_per_metre() -> float:
     text = (REPO / "Scripts" / "Foundation" / "Units.cs").read_text(encoding="utf-8")
-    found = re.search(r"PixelsPerMeter\s*=\s*([0-9.]+)f?\s*;", text)
+    found = re.search(r"\bPixelsPerMeter\s*=\s*([0-9.]+)f?\s*;", text)   # not ViewPixelsPerMeter
     if not found:
         raise SystemExit("build_foes: Units.cs no longer says `PixelsPerMeter = <n>f;`")
     return float(found.group(1))
@@ -171,6 +171,12 @@ def recipe():
 def prompt(sheet_id: str) -> str:
     data = recipe()
     return data["sheets"][sheet_id]["prompt"].format(**data["blocks"])
+
+
+# What Tools/scale64 writes on a scene it has converted. A scene written here is already at
+# the game's scale, and the mark says so — it keeps `scale64.py status` quiet and the
+# converter from doubling the scene again.
+MARK = f"metadata/pixels_per_meter = {int(PPM) if PPM == int(PPM) else PPM}"
 
 
 def num(v: float) -> str:
@@ -348,6 +354,7 @@ def write_scene(name: str, spec: dict, variant: dict, baseline: int, scale: floa
     emit('script = ExtResource("1")')
     for line in props:
         emit(line)
+    emit(MARK)
     emit("")
     emit('[node name="CollisionShape2D" type="CollisionShape2D" parent="."]')
     emit('shape = SubResource("shape")')
@@ -393,7 +400,7 @@ def write_poop(spec: dict, boxes: dict) -> list[Path]:
         texture, "",
         '[sub_resource type="AtlasTexture" id="puddle"]', 'atlas = ExtResource("2")',
         f"region = Rect2({px}, {py}, {pw}, {ph})", "",
-        '[node name="PoopSplat" type="Node2D"]', "",
+        '[node name="PoopSplat" type="Node2D"]', MARK, "",
         '[node name="Sprite2D" type="Sprite2D" parent="."]',
         f"scale = Vector2({num(puddle_scale)}, {num(puddle_scale)})",
         'texture = SubResource("puddle")',
@@ -409,7 +416,7 @@ def write_poop(spec: dict, boxes: dict) -> list[Path]:
         f"region = Rect2({bx}, {by}, {bw}, {bh})", "",
         '[node name="Poop" type="Area2D"]',
         f"collision_layer = {poop['layer']}", f"collision_mask = {poop['mask']}",
-        'script = ExtResource("1")', 'SplatScene = ExtResource("3")', "",
+        'script = ExtResource("1")', 'SplatScene = ExtResource("3")', MARK, "",
         '[node name="CollisionShape2D" type="CollisionShape2D" parent="."]', 'shape = SubResource("shape")', "",
         '[node name="Sprite2D" type="Sprite2D" parent="."]',
         f"scale = Vector2({num(blob_scale)}, {num(blob_scale)})",

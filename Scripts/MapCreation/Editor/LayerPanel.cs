@@ -513,18 +513,18 @@ public sealed class LayerPanel
 
         // GridW/GridH — map bounds (GDD §1.2: default 64x36, max 512x256; every layer's
         // grid is independent, so this applies uniformly regardless of role).
-        _gridWSpin = AddSpinRow("Grid W", layer.GridW, 1f, 512f, 1f, false, v =>
+        _gridWSpin = AddSpinRow("Grid W", layer.GridW, 1f, MapLayerData.MaxGridWidth, 1f, false, v =>
         {
             int old = layer.GridW;
-            int @new = Mathf.Clamp((int)v, 1, 512);
+            int @new = Mathf.Clamp((int)v, 1, MapLayerData.MaxGridWidth);
             if (old == @new) return;
             Commit("Grid W", () => layer.GridW = @new, () => layer.GridW = old);
         });
 
-        _gridHSpin = AddSpinRow("Grid H", layer.GridH, 1f, 256f, 1f, false, v =>
+        _gridHSpin = AddSpinRow("Grid H", layer.GridH, 1f, MapLayerData.MaxGridHeight, 1f, false, v =>
         {
             int old = layer.GridH;
-            int @new = Mathf.Clamp((int)v, 1, 256);
+            int @new = Mathf.Clamp((int)v, 1, MapLayerData.MaxGridHeight);
             if (old == @new) return;
             Commit("Grid H", () => layer.GridH = @new, () => layer.GridH = old);
         });

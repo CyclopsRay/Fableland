@@ -1,0 +1,95 @@
+{
+  "character": "Pixolotl",
+  "clip": "hurt",
+  "sheet": "Pixo_hurt.png",
+  "frame": [
+    256,
+    256
+  ],
+  "columns": 4,
+  "frames": 16,
+  "sheet_size": [
+    1024,
+    1024
+  ],
+  "fps": 12,
+  "loop": false,
+  "loop_from": null,
+  "ping_pong": false,
+  "auto_loop": null,
+  "source_frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "character_height_px": 192,
+  "scale_note": "Drawn 192 px tall in a 256 px frame so the body has room to move; her older 256 px sheets draw her about 235 px tall. A scene that shows both scales these clips by 235/192.",
+  "content_box": [
+    38,
+    31,
+    200,
+    236
+  ],
+  "rika": {
+    "endpoint": "generate-v2",
+    "gen_id": "239b21eb-8b89-4987-9181-62468ad5653c",
+    "take": "b",
+    "made": "2026-11-28T18:51:38.852054+00:00",
+    "seconds": 160.3,
+    "credits": 8,
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 4111,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She suddenly flinches in pain: her head and upper body jerk back to the left, eyes squeezed shut, mouth open in a yelp, both arms flung up, gills flattened backward, tail whipping forward. She drifts a short way back, wobbles, then recovers and floats back to her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "output_params": null,
+    "raw": "_rika/hurt_b.png"
+  },
+  "reference": {
+    "source": "Assets/Sprites/Protagonists/Pixolotl/Pixolotl_InGame.png",
+    "canvas": [
+      256,
+      256
+    ],
+    "character_height": 192,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "background": "#0000FF",
+    "resample": "lanczos",
+    "alpha_threshold": 128,
+    "end": "start"
+  },
+  "post": {
+    "background": "#0000FF",
+    "tolerance": 90,
+    "global_tolerance": 60,
+    "fringe": 0,
+    "fringe_tolerance": 150,
+    "speck": 0,
+    "key_excess": 60,
+    "key_excess_global": 90
+  }
+}

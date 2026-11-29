@@ -78,6 +78,7 @@ public partial class MapContentCheck : Node
     {
         string root = ProjectSettings.GlobalizePath("res://");
         Absorb("MapJson", MapJson.RoundTripSelfTest());
+        Absorb("MapGridUpgrade", MapGridUpgrade.SelfTest(root));
         Absorb("TileEffectStore", TileEffectStore.RoundTripSelfTest());
         Absorb("EffectAreaTransform", EffectAreaTransform.SelfTest());
         Absorb("TilePlacement", TilePlacement.SelfTest());
@@ -141,6 +142,9 @@ public partial class MapContentCheck : Node
             Expect(doc != null, $"{name}: does not load");
             foreach (string warning in warnings) _problems.Add($"{name}: {warning}");
             if (doc == null) continue;
+            // A shipped map is on the 1 m grid on disk; only a user's older map is upgraded on load.
+            if (doc.UpgradedFromOlderGrid)
+                _problems.Add($"{name}: still on the 2 m grid (format 2) — run Tools/scale64/scale64.py maps {name}");
 
             Expect(ids.Add(doc.Id), $"{name}: map id '{doc.Id}' is used by another built-in map");
             // The one definition of "finished" the browser and the run's selection share: a

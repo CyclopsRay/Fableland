@@ -4,6 +4,17 @@ Branch `claude/vk-foes-crab-redesign-06f308`, cut from v0.12.22 (`127f3b0`). Unv
 commits; the integrator applies the version trio, `KNOWLEDGE.md`, `Migration.md` and
 `HANDOFF.md` from the text below.
 
+**This branch contains v0.12.24** (`49a9882`: the 64 px/m, 1 m grid change and the Rika
+tool), merged in on 2026-11-29 by `Tools/scale64/README.md` §2: the foe scenes are this
+branch's, rewritten by `build_foes.py --scenes` at 64 px/m (collision 88 × 88, sprite scale
+0.5639) and carrying the converter's mark (`metadata/pixels_per_meter = 64`, which the tool
+now writes on every scene it makes); `BossCrab.cs` keeps this branch's logic with
+`ContactKnockback = Units.Px(11.875f)`; `PoopProjectile.cs` has the converted `LingerBox` and
+this branch's `SplatScene`. After the merge: `scale64.py status` clean, build clean, and all
+nine suites clean — content 1173, boss 298, run 2039, feedback 251, flow 88, realm 36,
+recruit-and-shelter 418, VFX 1301, zone 6 115. Landing it is now a fast-forward-style merge
+with no unit work left.
+
 ## Where it stands
 
 | Step | State |
@@ -128,7 +139,7 @@ over its last 0.4 s. The real sheet only has to be dropped in.
    the puddle's picture. A drop that starts inside ground should land at once, or wait.
 3. **`BossFightCheck` flaked once under load** (caveat above).
 
-## For the `scale-64` landing
+## For the `scale-64` landing (done — kept as the record of how the foe scenes follow the scale)
 
 - The foe scenes hold pixels (collision size, sprite scale and position) that the tool
   derives from metres. After `Units.PixelsPerMeter` changes, run

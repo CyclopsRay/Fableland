@@ -11,7 +11,7 @@ namespace Fableland.Bosses;
 public partial class ObolCoin : Area2D
 {
     public const float Lifetime = 4f;
-    public const float Radius = 9f;
+    public const float Radius = 0.28125f * Units.PixelsPerMeter;
 
     private Vector2 _velocity;
     private float _gravityScale = 1f;
@@ -85,6 +85,6 @@ public partial class ObolCoin : Area2D
     public override void _Draw()
     {
         DrawCircle(Vector2.Zero, Radius, new Color("#C98A2B"));
-        DrawArc(Vector2.Zero, Radius - 2f, 0f, Mathf.Tau, 16, new Color("#FFD27A"), 2f);
+        DrawArc(Vector2.Zero, Radius - Units.ViewPx(2f), 0f, Mathf.Tau, 16, new Color("#FFD27A"), Units.ViewPx(2f));
     }
 }

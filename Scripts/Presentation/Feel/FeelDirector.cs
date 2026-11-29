@@ -182,7 +182,8 @@ public partial class FeelDirector : Node
     private float ViewShare(IFeedbackBody body)
     {
         float radius = body.FeedbackRadius;
-        Vector2 view = _viewport != null ? _viewport.GetVisibleRect().Size : new Vector2(1152f, 648f);
+        // the body's radius is in world pixels, so the view must be too
+        Vector2 view = Units.ViewSize(_viewport != null ? _viewport.GetVisibleRect().Size : new Vector2(1152f, 648f));
         float area = view.X * view.Y;
         return area > 1f ? Mathf.Pi * radius * radius / area : 1f;
     }
