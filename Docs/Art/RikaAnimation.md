@@ -212,19 +212,102 @@ The held pose for Shift: time runs backward, so she turns over backward.
 
 - Every older sheet is byte-identical to the Unity project's; nothing else of hers was left
   behind there.
-- **None of it is played yet.** `Scenes/Pixolotl.tscn` shows one still, and
-  `Pixolotl.UpdateAnimator` only tints her during E.
+- **Twelve clips are played since the hook-up (§8):** the six Unity played and the five
+  new ones (`swim` as a lead-in and a loop). `super`, `levelup` and `idle, smiling` are in
+  no library: nothing in the game would play them.
 - Still without a clip: the arrival when Shift is released, the switch-in landing
   (`Pixolotl.gdd`, "Protagonist Landing Effect"), a fall. Her ultimate is not designed.
 
-## 8. Hooking the clips up (not done)
+## 8. Hooking the clips up (done 2026-11-29, at 64 px per metre)
 
-Left for the owner's verdict, and for after the move to 64 px per metre, which rewrites
-the scene's scale. What a hook-up needs is in each clip's `.json`: the frame size, the
-columns, the frame count, the rate, whether and from where it loops, and the height she is
-drawn at (192; the older 256 px sheets about 235; the 384 px ones about 250), so one body
-size on screen is `scale × 235 / height`. `build_foes.py` shows the scene side: one
-`AtlasTexture` per frame, one `Animation` per clip, each key naming its frame.
+The owner answered "Yes, hook them up". Her scene now holds an `AnimationPlayer`, and
+`Pixolotl.UpdateAnimator` picks the clip.
+
+| When | Clip | Notes |
+|---|---|---|
+| standing | `idle` | Unity's keys: sixteen frames out, nine back |
+| moving on the ground | `walk` | |
+| in the air | `jump` | once for each time she leaves the ground, then its last frame |
+| a bubble volley | `attack` | restarts on every volley; plays to its end unless she does something else |
+| E starts | `overcharge` | once; then **`run` for as long as E lasts**, which is what Unity played for Sobrecarga |
+| a hit that reaches her HP | `hurt` | starts ON the flinch (frame 3); see "the stun rule" below |
+| Shift held | `rewind` | loops |
+| in water | `swim_in`, then `swim` | the lead-in once, then the stroke (the record's `loop_from`) |
+| dead | `dead` | the fade to white, last frame held; a respawn returns her to `idle` |
+| stunned | (none) | `stun` is in the library and **played by nothing**: the stun rule |
+
+**It is data.** `Tools/rika/animators/pixolotl.json` names every clip: the six older ones
+with the key times and frame order of Unity's `.anim` files, the new ones by the record
+beside their sheet. `Tools/rika/animator.py` writes it into the scene.
+
+```bash
+/opt/homebrew/bin/python3 Tools/rika/animator.py build pixolotl     # write the scene's library
+/opt/homebrew/bin/python3 Tools/rika/animator.py check pixolotl     # exit 1 if the scene is stale
+/opt/homebrew/bin/python3 Tools/rika/animator.py measure pixolotl   # frame 0's body box per sheet
+```
+
+`build` writes one `AtlasTexture` per frame, one `Animation` per clip (as
+`Pomegraknight.tscn` has them), the `AnimationPlayer` node and the sprite's rest frame.
+Every id it writes starts with `anim_`; it replaces those blocks whole and leaves the rest
+of the scene alone, so it can be run again after any change to the data.
+
+**Two body sizes, one scale.** All nine older sheets are the 408 × 612 still scaled by
+256/612, in a 256 px cell or a padded 384 px one: frame 0 is 236 px tall in every one of
+them (exact 235.5), its middle (2, 5) px right of and below the middle of the cell. The
+Rika clips are 192 px, centred. Three rules follow:
+
+- The scene's `Sprite2D` scale (0.502 = the still's 0.21 × 612/256) is the only number in
+  world units. It was written for `idle` and no tool rewrites it.
+- No clip keys `Sprite2D:scale`. Each keys **`SpriteFit`**, a ratio (1 for the older
+  sheets, 1.2266 for the Rika clips); the property is on `Pixolotl.cs` and multiplies the
+  scene's scale. A change of the world's scale changes one number in the scene.
+- A Rika frame carries a `margin` on its `AtlasTexture` so her body stands where the older
+  clips put it. A margin mirrors when the sprite is flipped; `Sprite2D.offset` does not.
+
+**The stun rule.** The game holds a hit body on the frame it shows for the stun window
+(KNOWLEDGE, "gain-no"; 0.1 to 1 s for anything that hits a player). So `hurt` is cut to
+start on the flinch, is put on screen at the moment of the hit, is held there by that rule,
+and plays its recovery afterwards. A stun loop cannot play under the rule, which is why
+`stun` is unused, as Pomegraknight's stun clip is. Playing it means changing the rule for
+every fighter: the owner's call.
+
+**Death.** The base class dims a dead body to 40 %, its stand-in for a death clip, and
+never asked a dead body's animator for a clip. Hers starts from the `Died` event and is
+shown undimmed, because the dim turned the fade to white into grey.
+
+**The check, and the pictures.** `Scenes/Dev/PixolotlAnimCheck.tscn` puts the real body
+through every state with a virtual pad and real hits and reads which clip is on show, at
+what size (111 checks):
+
+```bash
+Godot --headless --path . res://Scenes/Dev/PixolotlAnimCheck.tscn      # exit 0 = clean
+```
+
+In a window it also saves a square around her every few ticks, and `animator.py film`
+joins them into `ingame_ground.gif`, `ingame_skills.gif`, `ingame_water_death.gif` and
+`ingame_states.png` in `Docs/Art/RikaAnimation/`:
+
+```bash
+open -g -n -W --env HOME=/scratch -a /Applications/Godot_mono.app --args --path "$PWD" \
+     --resolution 1152x648 res://Scenes/Dev/PixolotlAnimCheck.tscn -- --shots=/abs/dir
+/opt/homebrew/bin/python3 Tools/rika/animator.py film pixolotl /abs/dir
+```
+
+The pictures hide her orange route markers and the range overlay: both are drawn over her
+body in play, and that is how the game looks today.
+
+**What the pictures show that is not right yet** (none of it from the hook-up):
+
+- The cyan tint of E covers the whole of `overcharge` and `run`.
+- The white frames of `dead` carry the teal rim of the old sheet (§1).
+- Her tail dips below the floor line in `walk` and `jump`: the older sheets draw it to the
+  edge of the frame.
+- The bubbles are still circles (`Bubble/` is not used).
+
+**The next fighter:** write `Tools/rika/animators/<name>.json` (run `measure` for the two
+numbers of each family), give the kit a `SpriteFit` property if its sheets are of more
+than one size (move Pixolotl's up to `CharacterController` then), `build`, and copy the
+check.
 
 ## 9. Cost
 

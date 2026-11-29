@@ -1,69 +1,179 @@
-# Hand-off — `rika-anim` (rika-ai.com tried on Pixolotl)
+# Hand-off — `rika-anim` (rika-ai.com tried on Pixolotl, then hooked into her scene)
 
-Branch `claude/rika-pixolotl-animation-ff90e0`, cut from v0.12.22 (`127f3b0`). Five
-unversioned commits; the integrator applies the version trio and moves the text below into
-`KNOWLEDGE.md` / `Migration.md` / `HANDOFF.md`. Nothing was pushed; `main`,
-`LocalTimeScale`, the main checkout and the other worktrees were not written to.
+Branch `claude/rika-pixolotl-animation-ff90e0`. **Part 1** (the tool and the five clips)
+landed as v0.12.24. **Part 2**, first below, is the hook-up the owner asked for on
+2026-11-29 ("Yes, hook them up"). It is built on v0.12.24 (the art line `49a9882` was
+merged into this branch) and is **not landed**: its commits are unversioned, and the
+integrator applies the version trio and moves Part 2's text into `KNOWLEDGE.md`,
+`Migration.md`, `40-QA.md` and `HANDOFF.md`. Nothing was pushed; `main`, `LocalTimeScale`,
+the main checkout and the other worktrees were not written to.
 
-**Status: the five clips are done; hooking them into her scene is started and NOT
-finished.** Five Pixolotl animations at 256 × 256 are in the repo and were shown to the
-owner; the script reproduces them; the doc is `Docs/Art/RikaAnimation.md`. On 2026-11-29
-the owner answered "Yes, hook them up". The usage limit stopped that work after the
-reading and the data file (next section).
+# Part 2 — the hook-up (to land)
 
-## Hooking the clips up — started 2026-11-29, stopped at the usage limit
+**Status: done and checked. The owner has the pictures (`Docs/Art/RikaAnimation/ingame_*`)
+and has not answered yet.** Pixolotl plays twelve clips in the game; one question is open
+(the stun clip, below).
 
-**Nothing under `Scenes/` or `Scripts/` is changed yet.** Her scene still shows one still.
+## What was added
 
-**Done:** `Tools/rika/animators/pixolotl.json` — her AnimationPlayer as data, twelve clips:
-the six Unity played (`idle`, `walk`, `run`, `jump`, `attack`, `dead`; key times and frame
-order copied from Unity's `.anim` files, which are outside the repo) and the new ones
-(`hurt` from its flinch frame, `overcharge`, `stun`, `swim_in` + `swim`, `rewind`). **No
-tool reads it yet**: `Tools/rika/animator.py`, which it names, is not written.
+- `Tools/rika/animators/pixolotl.json` — her AnimationPlayer as data: the six clips Unity
+  played, with the key times and frame order of its `.anim` files (outside the repo), and
+  the five Rika clips by their records (`hurt` from its flinch frame; `swim` as `swim_in`
+  and `swim`). Also how the check's pictures are joined.
+- `Tools/rika/animator.py` — `build` writes that into the scene (ids prefixed `anim_`,
+  replaced whole on the next build; the rest of the scene is left alone; never the sprite's
+  scale), `check` says whether the scene is stale, `measure` prints frame 0's body box per
+  sheet, `film` joins the check's pictures.
+- `Scenes/Pixolotl.tscn` — eleven sheets, 186 frames, thirteen animations (twelve and
+  `RESET`), the `AnimationPlayer`; the sprite shows idle frame 0 at scale 0.502 (it showed
+  the 612 px still at 0.21: the same size on screen). The still is no longer in the scene.
+- `Scripts/Protagonists/Pixolotl/Pixolotl.cs` — the animator (`UpdateAnimator`), the
+  `SpriteFit` property, `hurt` from `DirectDamageTaken`, `dead` from `Died`, `attack` on a
+  volley, `overcharge` when E starts.
+- `Scripts/Gameplay/Characters/CharacterController.cs` — one accessor,
+  `protected bool Swimming`, and the swim note beside it. Nothing else in the base class.
+- `Scenes/Dev/PixolotlAnimCheck.tscn` + `Scripts/Protagonists/Pixolotl/Dev/PixolotlAnimCheck.cs`
+  — the real body through every state; 111 checks; pictures in a window.
+- `Docs/Art/RikaAnimation/ingame_ground.gif`, `ingame_skills.gif`,
+  `ingame_water_death.gif`, `ingame_states.png` — her in the game, from that check.
+- `Docs/Art/RikaAnimation.md` §7 and §8 rewritten: what plays when, the rules, the check,
+  what the next fighter needs. Its "the 384 px sheets draw her about 250 px tall" was wrong
+  and is gone: all nine older sheets draw her 236 px tall.
 
-**Decided, with the reason** (all measured or read in the code; none of it built):
+## Changelog paragraph (for `Migration.md`)
 
-- **Track layout** as `Scenes/Pomegraknight.tscn`: one `Sprite2D:texture` track per clip,
-  one `AtlasTexture` per frame; a `RESET` clip on idle frame 0; no autoplay.
-- **Two body sizes, not three.** Every older sheet is the 408 × 612 still scaled by
-  256/612, in a 256 px or a padded 384 px cell: frame 0 is 236 px tall in all nine (exact
-  235.5), its middle (2, 5) px off the cell's middle. The new clips are 192 px, centred.
-  The doc's "the 384 px ones about 250" is wrong and must be corrected. Ratio 1.2266.
-- **Size: no clip keys `Sprite2D:scale`** (KNOWLEDGE forbids it, and `scale64.py` doubles a
-  node's scale, not a key, so she would land half size). Each clip keys `.:SpriteFit`, a
-  ratio (1 for the older sheets, 1.2266 for the new). `Pixolotl.cs` gets
-  `[Export] public float SpriteFit` whose setter writes `Sprite.Scale = rest × fit`, the
-  rest scale read from the scene in `InitCharacter`. The scene's `Sprite2D` scale goes from
-  0.105 to **0.251** (0.105 × 612/256: same size on screen as today). Move `SpriteFit` to
-  `CharacterController` when a second fighter gets Rika clips.
-- **Place:** a new clip's body must sit (1.36, 4.26) px off its cell's middle to stand
-  where the older ones do: `margin = Rect2(2.72, 8.53, 2.72, 8.53)` on its AtlasTextures.
-  A margin mirrors with `FlipH`; `Sprite2D.offset` does not, so it would be wrong facing left.
-- **States** (Unity's controller, plus the new clips), in this order: Shift held →
-  `rewind`; a one-shot still playing (`attack`, `hurt`, `overcharge`) is left alone;
-  swimming → `swim_in` once, then `swim`; E on → `run` (that is what Unity played for
-  Sobrecarga); in the air → `jump` once, held; else `walk` / `idle`. A bubble volley
-  restarts `attack`; E starting plays `overcharge`.
-- **`hurt`** starts from `DirectDamageTaken` (then `Anim.Seek(0, true)` so the flinch is on
-  screen before the base class freezes the frame for the stun window). **`dead`** starts
-  from `Died`, with `Anim.SpeedScale = 1`.
-- **Base class:** one accessor, `protected bool Swimming => _softVolumes.Swims && !_dead;`
-  beside `Dead` (no other branch touched those lines).
-- **`stun` is in the library and played by nothing.** A stunned body holds its frame (the
-  gain-no rule; Pomegraknight's stun clip is unused for the same reason). Stuns that reach
-  a player last 0.1 to 1 s. Playing the loop means changing that rule: the owner's call.
+**Pixolotl is animated.** Her scene held one still; it now holds an AnimationPlayer with
+twelve clips, written from data (`Tools/rika/animators/pixolotl.json`) by
+`Tools/rika/animator.py`. Idle, walk, jump, attack and dead are the clips Unity played, on
+its timings; `run` plays for as long as E lasts, as Unity's Sobrecarga did; the Rika clips
+add the flinch of a hit, the burst that opens E, the backflip held under Shift and a swim
+with a lead-in. Her sheets draw her at two sizes, so each clip keys a ratio (`SpriteFit`)
+to the one scale in the scene, and the smaller frames carry a margin that puts her where
+the older ones do. A hit shows the flinch at once and the game's stun rule holds it there;
+the stun loop is in the library and unused for that same rule. Her death clip plays (no
+fighter's did) and is shown undimmed. `PixolotlAnimCheck` proves each state on the real
+body and takes the pictures.
 
-**Found on the way, not fixed:** `CharacterController._Process` returns before
-`UpdateAnimator` when the body is dead, so `Pomegraknight`'s `if (Dead) PlayAnim("dead")`
-never runs and no fighter's death clip plays today.
+## Caveats (for `KNOWLEDGE.md`, tagged with the landing version)
 
-**Left, in order:** `Tools/rika/animator.py` (`build`: splice the generated blocks, ids
-prefixed `anim_`, into the scene and leave the rest; `measure`: frame 0's body box per
-sheet); the scene; the kit and the accessor; import, build and every check scene of
-40-QA; run `scale64.py` from its branch on a scratch copy of the new scene and see her at
-the right size; capture her in a window in each state and send the owner the pictures;
-`RikaAnimation.md` §7 and §8; the caveats below for `SpriteFit`, the margin and the death
-clip.
+### A clip drawn at another body size keys a ratio, never the sprite's scale (animation)
+- **Symptom (avoided, not hit):** Pixolotl's older sheets draw her 236 px tall, the Rika
+  clips 192. A `Sprite2D:scale` key per clip would have been right until the world's scale
+  changed: `scale64.py` doubles a node's scale and no key, so she would have landed at
+  half size in six clips.
+- **Rule:** the scene's `Sprite2D` scale is the one number in world units and belongs to
+  the reference clip. Every clip keys `.:SpriteFit` (1 or a ratio) on the fighter, whose
+  setter writes `Sprite.Scale = sceneScale × fit`. Every clip keys it, the ones at 1 too:
+  a player does not put back a track the next clip lacks.
+- **Why:** a ratio between two sheets is the same at any pixels per metre; a scale is not.
+
+### Move a frame with a margin on its AtlasTexture, not with the sprite's offset (animation)
+- **Symptom (avoided):** the Rika frames hold her body (1.4, 4.3) px from where the older
+  frames hold it. `Sprite2D.offset` would have been right facing right and wrong, the
+  other way, facing left.
+- **Rule:** `margin = Rect2(|dx| + dx, |dy| + dy, 2|dx|, 2|dy|)` on the frame moves its
+  picture by (dx, dy), and by (−dx, dy) when the sprite is flipped. `animator.py` writes it.
+- **Why:** `FlipH` mirrors the texture inside its rectangle and a margin is part of the
+  texture; the offset moves the rectangle and is not mirrored.
+
+### A dead body's animator is never asked for a clip (animation)
+- **Symptom:** `Pomegraknight.UpdateAnimator` begins `if (Dead) { PlayAnim("dead"); … }`
+  and his death clip has never played: `CharacterController._Process` returns for a dead
+  body before it calls `UpdateAnimator`. A body killed while stunned also keeps
+  `Anim.SpeedScale = 0`.
+- **Rule:** start a death clip from the `Died` event and set `Anim.SpeedScale = 1` there
+  (Pixolotl's `OnDied`). If the clip has its own look, set `Sprite.Modulate` back to white
+  there too: `Die()` dims the sprite to 40 % before it raises `Died`.
+- **Why:** the dim was the stand-in for a death clip; with both, a fade to white is grey.
+  **Not fixed for Pomegraknight** (a follow-up, below).
+
+### A hit freezes the frame on show: start the hurt clip on the flinch, and show it at once (animation)
+- **Symptom (avoided):** a hurt clip played from its first frame would have been frozen on
+  an idle pose for the whole stun, which is all of the reaction a short hit gets.
+- **Rule:** cut the clip to start on the flinch (data: `"frames": [3, 15]`), start it from
+  `DirectDamageTaken`, and call `Anim.Seek(0, true)` so the frame is on screen before the
+  base class sets the player's speed to 0. The recovery plays when the stun ends. A stun
+  LOOP cannot play under this rule.
+- **Why:** `holdFrame` stops both `UpdateAnimator` and the player from the next frame on.
+
+### A clip asked of a stopped player is on show one frame later (animation, checks)
+- **Symptom:** the new check read "idle at 1.227× the scene's scale". Nothing was drawn
+  wrong: `AssignedAnimation` names the new clip at once, but a player whose one-shot had
+  run out starts again on its next frame, and until then the sprite still shows the clip
+  before, frame and size together.
+- **Rule:** in a check, read a clip's frame or size from its second frame on show. In a
+  kit, `Seek(0, true)` after `Play` when the very first frame matters.
+- **Why:** a node that turns its processing on inside a frame is processed from the next.
+
+### Crop a capture around where the body was drawn, not the middle of the screen (checks)
+- **Symptom:** one picture in twenty-six of the Shift rewind was empty. She jumps several
+  metres inside her own `_Process`; the picture's camera was still where she had been.
+- **Rule:** after `FramePostDraw`, crop around `body.GetGlobalTransformWithCanvas().Origin`.
+  Then scan the saved frames for one without the body's colours before showing them.
+- **Why:** moving the camera at `FramePreDraw` did not cure it (not understood); the crop
+  does not depend on when the camera moves.
+
+## For `40-QA.md` §2 (a new check scene)
+
+```
+Godot --headless --path . res://Scenes/Dev/PixolotlAnimCheck.tscn      # exit 0 = clean
+```
+
+Pixolotl's animator on the real body: her scene's library (every clip present, every key a
+frame on its sheet, every clip keying `SpriteFit`), then idle, walk and facing, jump, a
+volley that walking does not cut short, E (overcharge, then run, at her faster clock), a
+hit (the flinch on show at once, held through the stun, the recovery after), Shift held,
+water (lead-in, then stroke), death while stunned and a respawn; and every clip that was
+on show at the size its sheet needs. 111 checks, about 5 s headless. Run it after a change
+to her kit, her scene, `animator.py` or its data, or to how the base class holds a frame.
+In a window with `-- --shots=/abs/dir` it saves the pictures `animator.py film` joins
+(`RikaAnimation.md` §8). Also run `Tools/rika/animator.py check pixolotl`: exit 1 means the
+scene is not what the data says.
+
+## Verification
+
+On this branch after the merge of the art line (v0.12.24), under a scratch `HOME`:
+
+- `Godot --headless --path . --import`: exit 0. `dotnet build Fableland.csproj`: 0 warnings,
+  0 errors.
+- Every check scene, exit 0 and no `FAIL` line: `MapContentCheck` 1173, `BossFightCheck`
+  298, `FlowCheck` 88, `RealmCheck` 36, `RecruitShelterCheck` 418, `RunWalkCheck` 2039,
+  `FeedbackCheck` 251, `VfxCheck` 1301, `AudioCheck` 1108, `Zone6Check` 115, and the new
+  `PixolotlAnimCheck` 111 (headless, and again in a window while it took the pictures).
+- `animator.py check pixolotl`: the scene is what the data says; `build` run twice changes
+  nothing.
+- The 227 saved frames were scanned for one without her body: none (the frames under the
+  cyan tint of E were looked at by eye). The first pictures had one empty frame; the
+  caveat on captures above is its cause and cure.
+- `rika.py keycheck`: 0 files contain the key, git's object store clean. No Rika credit
+  was spent on the hook-up (142 left).
+- `VERSION`, `GameVersion.cs`, `Hud.tscn`, `KNOWLEDGE.md`, `Migration.md`, `HANDOFF.md` and
+  `CLAUDE.md` are as the art line has them.
+- **Not checked:** her animator inside a real run (the arena, a switch of fighters, a boss
+  fight); the checks that play runs pass, but none of them looks at her clips. Nobody has
+  played it by hand.
+
+## Open, and follow-ups (none of them done)
+
+- **The owner's answer** on the pictures.
+- **The stun clip.** In the library, played by nothing. The owner chooses: keep the rule
+  that a stunned body holds its frame, or let stuns play her loop (a change to
+  `CharacterController._Process` for every fighter, and to this check's premise).
+- **Pomegraknight's death clip never plays** (the caveat above). His kit needs the same
+  three lines as `Pixolotl.OnDied`.
+- **Her route markers are drawn over her body**, and `ShowDebugRanges` is on by default,
+  so in play an orange disc and a thin square sit on her. The pictures hide both.
+- **The cyan tint of E** covers `overcharge` and `run` whole. A lighter tint, or an effect
+  around her, would let the clips read.
+- **Her bubble art** (`Bubble/`) is still not used; the bubbles are circles.
+- **Texture memory:** her scene now loads eleven sheets, about 61 MB as RGBA (the two
+  384 px sheets, `run` and `dead`, are 19 MB of it). Pomegraknight loads more; T40 has no
+  budget for it.
+- `SpriteFit` lives on `Pixolotl.cs`. Move it to `CharacterController` when a second
+  fighter has sheets of two sizes.
+- Still without a clip: the arrival when Shift is released, the switch-in landing, a fall.
+
+# Part 1 — the tool and the five clips (landed as v0.12.24; kept for the record)
 
 ## What was added
 
@@ -187,8 +297,7 @@ One refused submit (three jobs already running) cost nothing. Full lines:
 
 ## Not done
 
-- **Hooking the clips up**: asked for by the owner on 2026-11-29, started, not finished.
-  See "Hooking the clips up" above for what is decided and what is left.
+- **Hooking the clips up**: done since; see Part 2.
 - **The bubble art** is copied, not used.
 - **Not tested** (credits): V1 through the API (`hurt_v1` is written in the job file, 5
   credits, saves under `Docs/Art/RikaAnimation/tests/`); whether a seed reproduces a sheet;
