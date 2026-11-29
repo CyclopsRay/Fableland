@@ -1,0 +1,431 @@
+{
+ "about": "A backdrop layer set, far to near (Tools/realm_art/backdrop.py wrote it; Tools/realm_maps/backdrops.py lays it). Metres; places are on the start screen, x from its left edge, y from the horizon (down is +). Kit pieces move with the battlefield and are placed by the map builder: x from the concept frame's left edge, y from the walking line (up is -).",
+ "realm": "VanillaKingdom",
+ "area": "Town",
+ "tileSet": "vk",
+ "canvas": "#F4A89F",
+ "viewMeters": [
+  36.0,
+  20.25
+ ],
+ "horizonMeters": 8.0625,
+ "parallaxY": 0.04,
+ "layers": [
+  {
+   "name": "Sky",
+   "parallaxX": 0.02,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.vkt_sky",
+     "sizeMeters": [
+      38.0,
+      24.0
+     ],
+     "atMeters": [
+      -1.0,
+      -8.8125
+     ],
+     "waterFx": "sea top=0.3672"
+    },
+    {
+     "tile": "deco.vkt_far_2",
+     "sizeMeters": [
+      8.0,
+      4.0
+     ],
+     "atMeters": [
+      15.0,
+      -1.8125
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Far",
+   "parallaxX": 0.06,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.vkt_far_1",
+     "sizeMeters": [
+      18.0,
+      6.0
+     ],
+     "atMeters": [
+      9.0,
+      -7.8125
+     ]
+    },
+    {
+     "tile": "deco.vkt_far_3",
+     "sizeMeters": [
+      14.0,
+      12.0
+     ],
+     "atMeters": [
+      23.5,
+      -8.8125
+     ]
+    },
+    {
+     "tile": "deco.vkt_far_3_refl",
+     "sizeMeters": [
+      10.0,
+      4.0
+     ],
+     "atMeters": [
+      27.5,
+      0.1875
+     ],
+     "waterFx": "ripple"
+    }
+   ]
+  },
+  {
+   "name": "Middle 1",
+   "parallaxX": 0.2,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.vkt_mid_1",
+     "sizeMeters": [
+      16.0,
+      10.0
+     ],
+     "atMeters": [
+      2.0,
+      -7.3125
+     ]
+    },
+    {
+     "tile": "deco.vkt_mid_1_refl",
+     "sizeMeters": [
+      14.0,
+      6.0
+     ],
+     "atMeters": [
+      4.5,
+      -0.3125
+     ],
+     "waterFx": "ripple"
+    }
+   ]
+  },
+  {
+   "name": "Middle 2",
+   "parallaxX": 0.6,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.vkt_harbour_1",
+     "sizeMeters": [
+      14.0,
+      8.0
+     ],
+     "atMeters": [
+      6.5,
+      -0.8125
+     ]
+    },
+    {
+     "tile": "deco.vkt_harbour_1_refl",
+     "sizeMeters": [
+      14.0,
+      8.0
+     ],
+     "atMeters": [
+      6.5,
+      0.6875
+     ],
+     "waterFx": "ripple"
+    }
+   ]
+  },
+  {
+   "name": "Foreground",
+   "parallaxX": 1.2,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": true,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.vkt_fore_leaves",
+     "sizeMeters": [
+      14.0,
+      8.0
+     ],
+     "atMeters": [
+      -4.0,
+      5.1875
+     ]
+    },
+    {
+     "tile": "deco.vkt_fore_palm",
+     "sizeMeters": [
+      12.0,
+      8.0
+     ],
+     "atMeters": [
+      -3.5,
+      -8.8125
+     ]
+    },
+    {
+     "tile": "deco.vkt_fore_rocks",
+     "sizeMeters": [
+      6.0,
+      4.0
+     ],
+     "atMeters": [
+      8.5,
+      10.1875
+     ]
+    },
+    {
+     "tile": "deco.vkt_fore_boat",
+     "sizeMeters": [
+      10.0,
+      10.0
+     ],
+     "atMeters": [
+      29.0,
+      3.1875
+     ]
+    }
+   ]
+  }
+ ],
+ "kit": [
+  {
+   "tile": "deco.vkt_quay_back",
+   "sizeMeters": [
+    56.0,
+    2.0
+   ],
+   "frameMeters": [
+    -2.0,
+    -2.0
+   ],
+   "layer": "Near",
+   "copiesAt": [
+    -2.0
+   ]
+  },
+  {
+   "tile": "deco.vkt_building_1",
+   "sizeMeters": [
+    14.0,
+    14.0
+   ],
+   "frameMeters": [
+    0.0,
+    -12.5
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.vkt_building_2",
+   "sizeMeters": [
+    10.0,
+    10.0
+   ],
+   "frameMeters": [
+    26.5,
+    -9.5
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.vkt_prop_1",
+   "sizeMeters": [
+    30.0,
+    8.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.5
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.vkt_quay_top",
+   "sizeMeters": [
+    56.0,
+    2.0
+   ],
+   "frameMeters": [
+    -2.0,
+    0.0
+   ],
+   "layer": "Battlefield",
+   "copiesAt": [
+    -2.0
+   ]
+  },
+  {
+   "tile": "deco.vkt_quay_face",
+   "sizeMeters": [
+    56.0,
+    6.0
+   ],
+   "frameMeters": [
+    -2.0,
+    0.0
+   ],
+   "layer": "Front",
+   "copiesAt": [
+    -2.0
+   ],
+   "front": true
+  },
+  {
+   "tile": "deco.vkt_foam_strip_1",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    -2.0,
+    3.0
+   ],
+   "waterFx": "foam",
+   "layer": "Foam",
+   "copiesAt": [
+    -2.0,
+    16.0,
+    34.0,
+    52.0,
+    70.0
+   ]
+  },
+  {
+   "tile": "deco.vkt_foam_strip_2",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    4.0,
+    3.0
+   ],
+   "waterFx": "foam",
+   "layer": "Foam",
+   "copiesAt": [
+    4.0,
+    22.0,
+    40.0,
+    58.0,
+    76.0
+   ]
+  },
+  {
+   "tile": "deco.vkt_foam_strip_3",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    10.0,
+    3.0
+   ],
+   "waterFx": "foam",
+   "layer": "Foam",
+   "copiesAt": [
+    10.0,
+    28.0,
+    46.0,
+    64.0,
+    82.0
+   ]
+  },
+  {
+   "tile": "deco.vkt_foam_splash_1",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    26.0,
+    2.5
+   ],
+   "waterFx": "foam",
+   "layer": "Foam",
+   "copiesAt": [
+    26.0,
+    60.0,
+    30.0,
+    64.0
+   ]
+  },
+  {
+   "tile": "deco.vkt_foam_splash_2",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    27.0,
+    2.5
+   ],
+   "waterFx": "foam",
+   "layer": "Foam",
+   "copiesAt": [
+    27.0,
+    61.0
+   ]
+  },
+  {
+   "tile": "deco.vkt_foam_splash_3",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    28.0,
+    2.5
+   ],
+   "waterFx": "foam",
+   "layer": "Foam",
+   "copiesAt": [
+    28.0,
+    62.0
+   ]
+  },
+  {
+   "tile": "deco.vkt_mirror",
+   "sizeMeters": [
+    8.0,
+    4.0
+   ],
+   "frameMeters": [
+    -2.0,
+    2.0
+   ],
+   "waterFx": "mirror top=0.3438 tint=#6C8B89",
+   "layer": "Mirror",
+   "copiesAt": [
+    -2.0,
+    6.0,
+    14.0,
+    22.0,
+    30.0,
+    38.0,
+    46.0
+   ]
+  }
+ ]
+}

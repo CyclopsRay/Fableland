@@ -1,0 +1,21 @@
+{
+  "id": "ground.vkt_quay",
+  "displayName": "Quay Stone",
+  "role": "Ground",
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "autotileGroup": "terrain.vkt_quay",
+  "autotileKind": "layered_hill_strip",
+  "artSource": "res://Assets/Sprites/Tiles/VanillaKingdom/Ground/ground_vkt_quay_atlas.png",
+  "prompt": "Vanilla Kingdom harbour quay, cut from the Quay run (VKC-VK-TOWN-QUAY) by Tools/realm_art/vk_town.py: its pale cap and big blocks over a streaked stone body.",
+  "source": "VKC-VK-TOWN-QUAY",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "concept": "VKC-VK-TOWN-A",
+  "autotileVariants": 4,
+  "autotileSpan": 2,
+  "tileSet": "vk"
+}

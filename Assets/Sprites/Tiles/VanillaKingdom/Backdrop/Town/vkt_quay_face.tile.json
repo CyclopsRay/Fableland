@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkt_quay_face",
+  "displayName": "Quay face",
+  "role": "Decoration",
+  "footprint": {
+    "w": 56,
+    "h": 6
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Kingdom harbour town at golden hour, mid-century gouache: one run per standard layer from the approved concept VKC-VK-TOWN-A (GPT Image 2.5, image-to-image), cut by Tools/realm_art/vk_town.py. SUBJECT: The quay's stone face of big blocks, the steps, the mooring posts and chains, the jetty posts.",
+  "source": "VKC-VK-TOWN-QUAY",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "concept": "VKC-VK-TOWN-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 56.0,
+    "h": 6.0
+  },
+  "backdropLayer": "kit",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Town"
+}

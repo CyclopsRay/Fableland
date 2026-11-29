@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkt_mirror",
+  "displayName": "Near water mirror",
+  "role": "Decoration",
+  "footprint": {
+    "w": 8,
+    "h": 4
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Kingdom harbour town at golden hour, mid-century gouache: one run per standard layer from the approved concept VKC-VK-TOWN-A (GPT Image 2.5, image-to-image), cut by Tools/realm_art/vk_town.py. SUBJECT: The near water: it mirrors what the screen shows above the waterline, live (WaterFx mirror).",
+  "source": "VKC-VK-TOWN-QUAY",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "concept": "VKC-VK-TOWN-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 8.0,
+    "h": 4.0
+  },
+  "backdropLayer": "kit",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Town"
+}

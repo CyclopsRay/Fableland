@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkt_building_2",
+  "displayName": "Building 2",
+  "role": "Decoration",
+  "footprint": {
+    "w": 10,
+    "h": 10
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Kingdom harbour town at golden hour, mid-century gouache: one run per standard layer from the approved concept VKC-VK-TOWN-A (GPT Image 2.5, image-to-image), cut by Tools/realm_art/vk_town.py. SUBJECT: A building of the harbour: white plaster, coral tiles, a balcony, a hut on stilts, a floating rock ledge.",
+  "source": "VKC-VK-TOWN-NEAR",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "concept": "VKC-VK-TOWN-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 10.0,
+    "h": 10.0
+  },
+  "backdropLayer": "kit",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Town"
+}
