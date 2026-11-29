@@ -1,0 +1,430 @@
+<title>Fableland Main Page</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; the try-it stage runs wide; pale ash paper in light, the void in dark. */
+:root {
+  --paper: #e9e8ec; --sheet: #f6f5f8; --ink: #17151c; --ink-2: #4b4754; --line: #cfccd6;
+  --void: #c3232e; --gilt: #a97a1e; --chip: #ffffff; --chip-on: #17151c; --chip-on-ink: #f6f5f8;
+  --display: "Alegreya", "Iowan Old Style", Georgia, serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121016; --sheet: #1b1820; --ink: #ecebf0; --ink-2: #a9a5b3; --line: #34303d;
+  --void: #e5484f; --gilt: #d9aa4c; --chip: #221f28; --chip-on: #ecebf0; --chip-on-ink: #121016; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #121016; --sheet: #1b1820; --ink: #ecebf0; --ink-2: #a9a5b3; --line: #34303d;
+  --void: #e5484f; --gilt: #d9aa4c; --chip: #221f28; --chip-on: #ecebf0; --chip-on-ink: #121016; color-scheme: dark }
+body { background: var(--paper); color: var(--ink); font: 15px/1.6 var(--text); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 4.6vw, 46px); font-weight: 800; }
+h2 { font-size: clamp(22px, 2.8vw, 28px); font-weight: 700; }
+h3 { font-size: 19px; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+section { display: grid; gap: 16px; min-width: 0; }
+.lede { display: grid; gap: 12px; }
+.quote { border-left: 3px solid var(--line); padding-left: 14px; color: var(--ink-2); font-style: italic; max-width: 70ch; }
+.status { font: 13px/1.4 var(--mono); color: var(--ink-2); }
+.status b { color: var(--ink); font-weight: 500; }
+.save { font: 12px/1.4 var(--mono); color: var(--ink-2); }
+.save.ok { color: var(--gilt); } .save.err { color: var(--void); }
+
+/* the try-it stage */
+.stage { position: relative; width: 100%; aspect-ratio: 1600 / 914; max-width: 100%; border-radius: 6px; overflow: hidden;
+  background: var(--sheet); box-shadow: 0 1px 0 var(--line), 0 18px 40px -24px rgba(0,0,0,.45); }
+.stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .45s ease; }
+.stage img.off { opacity: 0; }
+.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zone { fill: transparent; stroke: transparent; stroke-width: 4; cursor: pointer; transition: stroke .2s; }
+.stage.numbers .zone { stroke: rgba(255,255,255,.85); }
+.zone.hot { stroke: rgba(255,255,255,.95); }
+.zone[data-z="6"].hot { stroke: rgba(214,166,69,.95); }
+.num { pointer-events: none; opacity: 0; transition: opacity .2s; }
+.stage.numbers .num { opacity: 1; }
+.num circle { fill: rgba(18,16,22,.82); stroke: #fff; stroke-width: 3; }
+.num text { fill: #fff; font: 700 40px var(--display); text-anchor: middle; dominant-baseline: central; }
+.icons { position: absolute; left: 2.2%; bottom: 3.4%; display: flex; gap: 1.1%; width: 34%; pointer-events: none; }
+.icons span { flex: 1; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(23,21,28,.75); background: rgba(246,245,248,.7);
+  display: grid; place-items: center; }
+.icons svg { position: static; width: 58%; height: 58%; stroke: #17151c; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.caption { min-height: 3.2em; color: var(--ink-2); max-width: 80ch; }
+.caption b { color: var(--ink); }
+
+/* chips and buttons */
+button { font: inherit; }
+.chip { border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 999px; padding: 7px 14px;
+  font: 500 14px/1.2 var(--text); cursor: pointer; }
+.chip:hover { border-color: var(--ink-2); }
+.chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
+.chip:focus-visible, .zone:focus-visible, textarea:focus-visible { outline: 3px solid var(--gilt); outline-offset: 2px; }
+.chip.void[aria-pressed="true"] { background: var(--void); border-color: var(--void); color: #fff; }
+
+/* the concept cards */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.card { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card figure { margin: 0; cursor: zoom-in; }
+.card img { display: block; width: 100%; height: auto; border-radius: 5px; border: 3px solid transparent; }
+.card.picked img { border-color: var(--gilt); }
+.card .id { font: 500 12px/1 var(--mono); color: var(--ink-2); }
+.card p { color: var(--ink-2); font-size: 14px; }
+.pickrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* zones table */
+.zones { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.zones img { width: 100%; height: auto; border-radius: 5px; display: block; }
+.tablebox { overflow-x: auto; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 11px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+td.n { font: 700 18px/1.2 var(--display); }
+.tbd { color: var(--void); font-weight: 600; }
+
+/* questions */
+.qs { display: grid; gap: 14px; }
+.q { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.q h3 { font-size: 17px; }
+.q .why { color: var(--ink-2); font-size: 14px; }
+.q .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+textarea { width: 100%; box-sizing: border-box; min-height: 46px; resize: vertical; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--chip); color: var(--ink); font: 14px/1.5 var(--text); padding: 8px 10px; }
+.made { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.made figure { margin: 0; display: grid; gap: 6px; }
+.made img { width: 100%; height: auto; border-radius: 4px; display: block; border: 1px solid var(--line); }
+.made figcaption, .small { font-size: 13px; color: var(--ink-2); }
+code { font: 12.5px var(--mono); }
+dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; }
+dialog::backdrop { background: rgba(10,8,14,.86); }
+dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4px; }
+@media (max-width: 860px) { .cards, .made { grid-template-columns: minmax(0, 1fr); } .zones { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .stage img, .zone, .num { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="lede">
+    <div class="eyebrow">Fableland · main page · concept round 1 · 29 Nov 2026</div>
+    <h1>The main page: first concepts</h1>
+    <p>Five realms around the VOID, drawn in Tripo (GPT Image 2.5) from your sketch, the five protagonists' pictures and a swatch of each realm's picked style. Three versions of the page at rest, and two hover states drawn on version A. Nothing is built in the game yet: this round is for discussion.</p>
+    <p class="quote">“The main theme vibe is pale, all the realms beneath the protagonists are ruined and devoured by the VOID, and are losing their color. Only those protagonists still have their original color.”</p>
+    <div class="status"><b>5 pictures</b> · 100 credits (1440 → 1340) · tap your answers below; they save here for the sessions to read · <span class="save" id="save">connecting…</span></div>
+  </header>
+
+  <section aria-labelledby="try-h">
+    <h2 id="try-h">Try the hover</h2>
+    <p>Move the cursor over a zone (on a phone: tap it). Zone 5 and zone 6 have hover pictures; zones 1 to 4 behave like zone 5 and get theirs once you pick a direction. The six round icons are where the interface buttons would go, not part of the painting.</p>
+    <div class="stage" id="stage">
+      <img id="im-rest" src="img/MP-A.jpg" alt="Concept A at rest: five pale realms around the VOID king, the protagonists in colour">
+      <img id="im-5" class="off" src="img/MP-H5.jpg" alt="Zone 5 hovered: the Vanilla Kingdom in colour, Pomegraknight running">
+      <img id="im-6" class="off" src="img/MP-H6.jpg" alt="Zone 6 hovered: the VOID king's red smile, the tornado gilded gold">
+      <svg viewBox="0 0 1600 914" id="zsvg" aria-label="Zones"></svg>
+      <div class="icons" aria-hidden="true">
+        <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span>
+        <span><svg viewBox="0 0 24 24"><path d="M14.5 5.5l4 4M4 20l9-9M12 6l6 6 2-2-6-6z"/></svg></span>
+        <span><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/></svg></span>
+        <span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3.5 19c.8-3.4 3-5 5.5-5s4.7 1.6 5.5 5M14.5 14.2c2.6-.5 5 1 5.8 4.3"/></svg></span>
+        <span><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 21h7M9.5 18h5"/></svg></span>
+        <span><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20M8 7.5h8"/></svg></span>
+      </div>
+    </div>
+    <div class="controls" role="group" aria-label="Show a state">
+      <button class="chip" data-show="rest" aria-pressed="true">At rest</button>
+      <button class="chip" data-show="5" aria-pressed="false">Zone 5 hovered</button>
+      <button class="chip void" data-show="6" aria-pressed="false">Zone 6 hovered</button>
+      <button class="chip" id="numbers" aria-pressed="false">Show zone numbers</button>
+    </div>
+    <p class="caption" id="caption"></p>
+  </section>
+
+  <section aria-labelledby="pick-h">
+    <h2 id="pick-h">1 · Which direction?</h2>
+    <p>The same layout and characters in three treatments of the VOID. Tap a picture to see it large.</p>
+    <div class="cards" id="cards">
+      <article class="card" data-c="A">
+        <figure><img src="img/MP-A.jpg" alt="Concept A, torn pages" loading="lazy"></figure>
+        <div class="id">MP-A · from the reference sheet</div>
+        <h3>A · Torn pages</h3>
+        <p>Each realm is a torn storybook page; the void eats the paper at the centre. Clear zone borders (good for hover areas) and the same paper idea as the run map. The realms keep more colour than asked, and the VOID king wears a tailcoat.</p>
+      </article>
+      <article class="card" data-c="B">
+        <figure><img src="img/MP-B.jpg" alt="Concept B, rifts of void" loading="lazy"></figure>
+        <div class="id">MP-B · from the collage</div>
+        <h3>B · Rifts of void</h3>
+        <p>Black rifts crack outward from the vortex and divide the realms. The closest to your sketch. The VOID king is a plain cone of shadow, and the rifts make the page busier.</p>
+      </article>
+      <article class="card" data-c="C">
+        <figure><img src="img/MP-C.jpg" alt="Concept C, colour drained in ribbons" loading="lazy"></figure>
+        <div class="id">MP-C · from the collage</div>
+        <h3>C · Colour drained</h3>
+        <p>Each realm's colour is pulled away in a ribbon into the tornado. The palest of the three, and its VOID king is the plainest shadow. The zone borders are faint.</p>
+      </article>
+    </div>
+    <div class="pickrow" data-q="concept">
+      <button class="chip" data-v="A">Pick A</button>
+      <button class="chip" data-v="B">Pick B</button>
+      <button class="chip" data-v="C">Pick C</button>
+      <button class="chip" data-v="mix">A mix (say which below)</button>
+    </div>
+    <textarea id="concept_note" data-note="concept_note" placeholder="Optional: what to take from which, e.g. A's torn pages with C's paleness"></textarea>
+    <p class="small">One thing none of them does yet: each realm in its own medium (pixel art, shadow theatre, flat poster…). One AI picture paints everything in one style. In the game each realm would be its own layer, painted in its own medium.</p>
+  </section>
+
+  <section aria-labelledby="zones-h">
+    <h2 id="zones-h">2 · Is this the numbering you meant?</h2>
+    <div class="zones">
+      <img src="img/zones.jpg" alt="Concept A with the six zones outlined and numbered" loading="lazy">
+      <div class="tablebox">
+        <table>
+          <thead><tr><th>Zone</th><th>Protagonist</th><th>Realm</th></tr></thead>
+          <tbody>
+            <tr><td class="n">1</td><td>Pixolotl</td><td>The Forgotten · pixel art</td></tr>
+            <tr><td class="n">2</td><td>PumpKing</td><td>Kingdom of Horror · shadow theatre</td></tr>
+            <tr><td class="n">3</td><td>Cleopastar</td><td>Starland · flat poster <span class="tbd">(see 3)</span></td></tr>
+            <tr><td class="n">4</td><td>Sifu Pangda</td><td>Banboo Maze · ink <span class="tbd">(see 3)</span></td></tr>
+            <tr><td class="n">5</td><td>Pomegraknight</td><td>Vanilla Kingdom · gouache picture book</td></tr>
+            <tr><td class="n">6</td><td>the VOID king</td><td>the VOID · click to enter the game</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="pickrow" data-q="numbering">
+      <button class="chip" data-v="yes">Yes, that's it</button>
+      <button class="chip" data-v="no">No (say how below)</button>
+    </div>
+    <textarea id="numbering_note" data-note="numbering_note" placeholder="Optional"></textarea>
+  </section>
+
+  <section aria-labelledby="qs-h">
+    <h2 id="qs-h">Questions</h2>
+    <div class="qs">
+      <div class="q">
+        <h3>3 · Cleopastar's realm</h3>
+        <p class="why">The page shows her over a Starland desert. Her character sheet says her realm is the Palace of LOOING.</p>
+        <div class="opts" data-q="cleo_realm">
+          <button class="chip" data-v="SL">Starland</button>
+          <button class="chip" data-v="PL">Palace of LOOING</button>
+          <button class="chip" data-v="other">Something else</button>
+        </div>
+        <h3>…and Sifu Pangda's</h3>
+        <p class="why">The page uses the Banboo Maze's ink style. His sheet names Gui Lin, which has no world yet.</p>
+        <div class="opts" data-q="sifu_realm">
+          <button class="chip" data-v="BM">Banboo Maze (Wulin)</button>
+          <button class="chip" data-v="GL">Gui Lin, as its own world</button>
+          <button class="chip" data-v="other">Something else</button>
+        </div>
+        <textarea id="realm_note" data-note="realm_note" placeholder="Optional"></textarea>
+      </div>
+      <div class="q">
+        <h3>4 · How pale at rest?</h3>
+        <div class="opts" data-q="pale">
+          <button class="chip" data-v="paler">Paler than all three</button>
+          <button class="chip" data-v="C">Like C</button>
+          <button class="chip" data-v="A">Like A</button>
+          <button class="chip" data-v="less">Less pale</button>
+        </div>
+      </div>
+      <div class="q">
+        <h3>5 · Anything to move?</h3>
+        <p class="why">I read the knight in zone 5 as seen from behind, facing the VOID king (her face isn't drawn in the sketch).</p>
+        <div class="opts" data-q="pome_view">
+          <button class="chip" data-v="behind">Yes, from behind</button>
+          <button class="chip" data-v="face">Show her face</button>
+        </div>
+        <textarea id="move_note" data-note="move_note" placeholder="Anything else to move, add or remove"></textarea>
+      </div>
+      <div class="q">
+        <h3>6 · Who is the VOID king?</h3>
+        <p class="why">The game's final stage is already called Zone 6. Its Void Frontier is ruled by the Unwritten, a faceless figure of torn pages; Avīci's ruler is Māra.</p>
+        <div class="opts" data-q="void_king">
+          <button class="chip" data-v="unwritten">The Unwritten</button>
+          <button class="chip" data-v="mara">Māra</button>
+          <button class="chip" data-v="own">A figure of his own</button>
+          <button class="chip" data-v="later">Decide later</button>
+        </div>
+      </div>
+      <div class="q">
+        <h3>7 · Clicking zone 6 enters the game. Then what?</h3>
+        <p class="why">Today, Play opens the three save slots.</p>
+        <div class="opts" data-q="zone6_click">
+          <button class="chip" data-v="slots">Open the save slots</button>
+          <button class="chip" data-v="continue">Continue the last save</button>
+        </div>
+      </div>
+      <div class="q">
+        <h3>8 · Where does Quit go?</h3>
+        <p class="why">Today's title screen has a Quit button; it isn't among your six icons.</p>
+        <div class="opts" data-q="quit">
+          <button class="chip" data-v="icon">A seventh icon</button>
+          <button class="chip" data-v="esc">The Esc key</button>
+          <button class="chip" data-v="settings">Inside settings</button>
+        </div>
+      </div>
+      <div class="q">
+        <h3>9 · What is “testing”?</h3>
+        <p class="why">Map creation is hidden from players in release builds today.</p>
+        <div class="opts" data-q="testing_release">
+          <button class="chip" data-v="hide">Hide it from players too</button>
+          <button class="chip" data-v="show">Players see it</button>
+        </div>
+        <textarea id="testing_note" data-note="testing_note" placeholder="Which screen it opens"></textarea>
+      </div>
+      <div class="q">
+        <h3>10 · Clicking zones 1 to 5</h3>
+        <div class="opts" data-q="zones_click">
+          <button class="chip" data-v="nothing">Nothing happens</button>
+          <button class="chip" data-v="card">Shows that protagonist</button>
+          <button class="chip" data-v="other">Something else</button>
+        </div>
+        <textarea id="zones_click_note" data-note="zones_click_note" placeholder="Optional"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="made-h">
+    <h2 id="made-h">How they were made</h2>
+    <p>Tripo takes one input picture per job, so everything went onto a reference board, with no text on it. A was drawn from the sheet, B and C from the collage, the two hover pictures by editing A.</p>
+    <div class="made">
+      <figure><img src="img/sketch.jpg" alt="The owner's sketch" loading="lazy"><figcaption>Your sketch</figcaption></figure>
+      <figure><img src="img/board_sheet.jpg" alt="Reference sheet" loading="lazy"><figcaption>Reference sheet: the sketch, each protagonist beside its realm</figcaption></figure>
+      <figure><img src="img/board_collage.jpg" alt="Reference collage" loading="lazy"><figcaption>Collage laid out like the page (the cone stands in for the VOID king)</figcaption></figure>
+    </div>
+    <p class="small">Files: <code>Docs/Art/MainPage/</code> (previews, prompts and ledger in <code>prompts.json</code>), full size in <code>ArtOriginals/MainPage/</code>. The design draft is <code>Docs/MainPage.gdd</code>.</p>
+  </section>
+</div>
+<dialog id="big"><img alt=""></dialog>
+
+<script>
+(() => {
+  // the six zones of concept A on its 1600 x 914 picture (Tools/mainpage/build_boards.py ZONES)
+  const ZONES = {
+    1: [[0,0],[600,0],[650,200],[620,360],[300,300],[0,255]],
+    2: [[1000,0],[1600,0],[1600,250],[1300,330],[960,380],[940,200]],
+    3: [[0,255],[300,300],[620,360],[640,470],[430,690],[300,914],[0,914]],
+    4: [[960,380],[1300,330],[1600,250],[1600,780],[1250,620],[900,480]],
+    5: [[640,470],[760,520],[900,480],[1250,620],[1600,780],[1600,914],[300,914],[430,690]],
+    6: [[600,0],[1000,0],[940,200],[960,380],[900,480],[760,520],[640,470],[620,360],[650,200]],
+  };
+  const NAMES = { 1: "Pixolotl · The Forgotten", 2: "PumpKing · Kingdom of Horror", 3: "Cleopastar · Starland",
+    4: "Sifu Pangda · Banboo Maze", 5: "Pomegraknight · Vanilla Kingdom", 6: "the VOID king" };
+  const CAP = {
+    rest: "<b>At rest.</b> Everything below the protagonists is pale and devoured; only they keep their colour.",
+    5: "<b>Cursor on zone 5.</b> The Vanilla Kingdom gets its colour back, the void leaves that page, Pomegraknight runs.",
+    6: "<b>Cursor on zone 6.</b> The VOID king smiles, the tornado spirals with gilded gold edges, and the cursor turns into a spiral. Clicking here enters the game.",
+  };
+  const stage = document.getElementById("stage"), svg = document.getElementById("zsvg"), cap = document.getElementById("caption");
+  const NS = "http://www.w3.org/2000/svg";
+  const polys = {};
+  for (const [z, pts] of Object.entries(ZONES)) {
+    const p = document.createElementNS(NS, "polygon");
+    p.setAttribute("points", pts.map(q => q.join(",")).join(" "));
+    p.setAttribute("class", "zone"); p.dataset.z = z;
+    p.setAttribute("tabindex", "0"); p.setAttribute("role", "button");
+    p.setAttribute("aria-label", "Zone " + z + ": " + NAMES[z]);
+    svg.appendChild(p); polys[z] = p;
+    const cx = pts.reduce((s, q) => s + q[0], 0) / pts.length, cy = pts.reduce((s, q) => s + q[1], 0) / pts.length;
+    const g = document.createElementNS(NS, "g"); g.setAttribute("class", "num");
+    const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", 34);
+    const t = document.createElementNS(NS, "text"); t.setAttribute("x", cx); t.setAttribute("y", cy); t.textContent = z;
+    g.append(c, t); svg.appendChild(g);
+  }
+  // a simple spiral cursor for zone 6, as the brief asks for now
+  let d = "M16 16";
+  for (let a = 0; a <= 6 * Math.PI; a += 0.25) { const r = 0.75 * a; d += " L" + (16 + r * Math.cos(a)).toFixed(1) + " " + (16 + r * Math.sin(a)).toFixed(1); }
+  const spiral = "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><path d="' + d + '" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#0d0b10" stroke-width="2" stroke-linecap="round"/></svg>') + "\") 16 16, pointer";
+  polys[6].style.cursor = spiral;
+
+  let shown = "rest", pinned = null;
+  function show(state, zone) {
+    shown = state;
+    document.getElementById("im-5").classList.toggle("off", state !== "5");
+    document.getElementById("im-6").classList.toggle("off", state !== "6");
+    for (const p of Object.values(polys)) p.classList.toggle("hot", p.dataset.z === String(zone));
+    document.querySelectorAll("[data-show]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.show === state && (!zone || zone == 5 || zone == 6))));
+    if (zone && zone <= 4) cap.innerHTML = "<b>Cursor on zone " + zone + "</b> (" + NAMES[zone] + "). No hover picture yet: it works like zone 5 and is drawn after you pick a direction.";
+    else cap.innerHTML = CAP[state];
+  }
+  function zoneState(z) { return z == 5 ? "5" : z == 6 ? "6" : "rest"; }
+  svg.addEventListener("pointerover", e => {
+    if (e.pointerType !== "mouse" || pinned) return;
+    const z = e.target.dataset && e.target.dataset.z; if (z) show(zoneState(z), Number(z));
+  });
+  svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !pinned) show("rest"); });
+  svg.addEventListener("click", e => {
+    const z = e.target.dataset && e.target.dataset.z; if (!z) return;
+    pinned = pinned === z ? null : z;
+    show(pinned ? zoneState(z) : "rest", pinned ? Number(z) : null);
+  });
+  svg.addEventListener("keydown", e => {
+    const z = e.target.dataset && e.target.dataset.z;
+    if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pinned = pinned === z ? null : z; show(pinned ? zoneState(z) : "rest", pinned ? Number(z) : null); }
+  });
+  svg.addEventListener("focusin", e => { const z = e.target.dataset && e.target.dataset.z; if (z && !pinned) show(zoneState(z), Number(z)); });
+  document.querySelectorAll("[data-show]").forEach(b => b.addEventListener("click", () => {
+    pinned = b.dataset.show === "rest" ? null : b.dataset.show; show(b.dataset.show, pinned ? Number(pinned) : null);
+  }));
+  const numBtn = document.getElementById("numbers");
+  numBtn.addEventListener("click", () => { const on = !stage.classList.contains("numbers"); stage.classList.toggle("numbers", on); numBtn.setAttribute("aria-pressed", String(on)); });
+  show("rest");
+
+  // large view
+  const big = document.getElementById("big");
+  document.querySelectorAll(".card figure img").forEach(im => im.addEventListener("click", () => {
+    big.querySelector("img").src = im.src; big.querySelector("img").alt = im.alt;
+    if (big.showModal) big.showModal();
+  }));
+  big.addEventListener("click", () => big.close());
+
+  // answers: one document, answers/owner, saved in the artifact's database
+  const saveEl = document.getElementById("save");
+  const state = {};
+  function setSave(text, cls) { saveEl.textContent = text; saveEl.className = "save" + (cls ? " " + cls : ""); }
+  function paint() {
+    document.querySelectorAll("[data-q]").forEach(group => {
+      group.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", String(state[group.dataset.q] === b.dataset.v)));
+    });
+    document.querySelectorAll(".card").forEach(c => c.classList.toggle("picked", state.concept === c.dataset.c));
+    document.querySelectorAll("[data-note]").forEach(t => { if (document.activeElement !== t) t.value = state[t.dataset.note] || ""; });
+  }
+  let doc = null, writing = false, dirty = false;
+  async function flush() {
+    if (!doc) return;
+    if (writing) { dirty = true; return; }
+    writing = true; setSave("saving…");
+    try {
+      do { dirty = false; await doc.set(Object.assign({}, state, { updated: new Date().toISOString() })); } while (dirty);
+      setSave("saved", "ok");
+    } catch (err) {
+      setSave(err && err.code === "not_granted" ? "this view can't save: answer in chat instead" : "not saved (" + ((err && err.code) || "error") + ")", "err");
+    } finally { writing = false; }
+  }
+  document.querySelectorAll("[data-q]").forEach(group => group.addEventListener("click", e => {
+    const b = e.target.closest("[data-v]"); if (!b) return;
+    const q = group.dataset.q;
+    state[q] = state[q] === b.dataset.v ? null : b.dataset.v;
+    paint(); flush();
+  }));
+  const timers = {};
+  document.querySelectorAll("[data-note]").forEach(t => t.addEventListener("input", () => {
+    state[t.dataset.note] = t.value;
+    clearTimeout(timers[t.id]); timers[t.id] = setTimeout(flush, 700);
+  }));
+  paint();
+  (async () => {
+    const db = window.claude && window.claude.use ? await window.claude.use("db") : null;
+    if (!db) { setSave("answers can't be saved in this view: reply in chat instead", "err"); return; }
+    doc = db.doc("answers/owner");
+    const slow = setTimeout(() => setSave("saved answers can't be reached yet"), 10000);
+    doc.onSnapshot(snap => {
+      const m = snap.metadata || {};
+      if (!m.fromCache) clearTimeout(slow);
+      if (snap.exists && !m.hasPendingWrites && !writing) { Object.assign(state, snap.data()); paint(); }
+      if (!m.fromCache && !writing) setSave(snap.exists ? "saved" : "ready", snap.exists ? "ok" : "");
+    }, err => { clearTimeout(slow); setSave("saved answers can't be reached (" + err.code + ")", "err"); });
+  })();
+})();
+</script>

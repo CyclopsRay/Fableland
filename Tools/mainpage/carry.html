@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>carry</title>
+<body style="font:16px sans-serif;background:#222;color:#eee;padding:24px"><p id="s">loading…</p>
+<script>
+// Main-page concept art: put the input boards and the prompts into window.name, which survives a
+// same-tab navigation to Tripo Studio (the page itself cannot fetch from 127.0.0.1).
+// Serve the repo root on localhost and open
+//   /Tools/mainpage/carry.html?files=Docs/Art/MainPage/ref/board_sheet.jpg,Docs/Art/MainPage/ref/board_collage.jpg&recipe=Docs/Art/MainPage/prompts.json
+// window.name = {kind:'mainpage-carry', imgs:{<file name>: dataUrl}, prompts:{<sheet id>: text}}
+(async () => {
+  const s = document.getElementById('s');
+  try {
+    const q = new URLSearchParams(location.search);
+    const imgs = {};
+    for (const f of q.get('files').split(',')) {
+      const blob = await (await fetch('/' + f)).blob();
+      imgs[f.split('/').pop()] = await new Promise((ok, no) => {
+        const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob);
+      });
+    }
+    const recipe = await (await fetch('/' + q.get('recipe'))).json();
+    const prompts = {};
+    for (const [id, sheet] of Object.entries(recipe.sheets))
+      prompts[id] = sheet.prompt.replace(/\{(\w+)\}/g, (_, k) => recipe.blocks[k]);
+    window.name = JSON.stringify({ kind: 'mainpage-carry', imgs, prompts });
+    s.textContent = 'ready: ' + Object.keys(imgs).map(k => k + ' ' + imgs[k].length).join(', ') +
+      ' | ' + Object.keys(prompts).map(k => k + ' ' + prompts[k].length).join(', ');
+  } catch (e) { s.textContent = 'error: ' + e; }
+})();
+</script>
