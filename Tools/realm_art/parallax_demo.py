@@ -45,7 +45,8 @@ def _at(img: np.ndarray, size_m) -> np.ndarray:
 
 def write_demo(bd, walk_m: float, out_dir: Path, title: str, subtitle: str, concept: Path, concept_top_m: float,
                concept_h_m: float, fighter: dict, walk_cap: dict | None = None, kit_order=None,
-               camera=(0.0, 16.0), notes_html: str = "", water: dict | None = None, sway_tiles=()) -> dict:
+               camera=(0.0, 16.0), notes_html: str = "", water: dict | None = None, sway_tiles=(),
+               ripple_tiles=()) -> dict:
     """Write the page. `fighter` = {"image": RGBA array, "size_m": (w, h), "centre_above_walk_m": 1.0};
     `walk_cap` = {"image", "size_m", "copies"} for the ground's light top (the ground atlas is
     not a piece of the set); `kit_order` lists kit tiles back to front (front kit pieces — an
@@ -72,6 +73,8 @@ def write_demo(bd, walk_m: float, out_dir: Path, title: str, subtitle: str, conc
             entry = dict(src=name, x=p["at_m"][0], y=p["at_m"][1] + horizon, w=p["size_m"][0], h=p["size_m"][1])
             if p["tile"] in sway_tiles:
                 entry["sway"] = True
+            if p["tile"] in ripple_tiles:
+                entry["ripple"] = True
             pieces.append(entry)
         holds = ", ".join(p["name"] for p in bd.pieces if p["layer"] == l["name"])
         layers.append(dict(name=l["name"], parallax=l["px"], front=l["front"], pieces=pieces, kind="far", holds=holds))
@@ -237,17 +240,33 @@ let clock = 0;
 let moving = !!S.water && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const snap = document.createElement('canvas'), sctx = snap.getContext('2d');
 function drawSwayed(im, p, x, k) {
-  // the sea's rows slide sideways in thin bands, barely at the horizon, most near the viewer
+  // the sea: the plate as painted, and over it two copies of its water drifting a little apart and
+  // back, fading in and out by turns — the strokes stay whole and seem to move and glint; the
+  // drift is larger toward the viewer (three zones, each a soft overlap of the next)
   const w8 = S.water, iw = im.naturalWidth, ih = im.naturalHeight, t = clock;
   const y0 = p.y * k, h = p.h * k;
-  const seaY = Math.max(y0, w8.seaTop * k), near = (w8.waterline ?? S.view[1]) * k;
-  const cut = (seaY - y0) / h * ih;
-  if (cut > 0) ctx.drawImage(im, 0, 0, iw, cut, x, y0, p.w * k, seaY - y0);
-  const band = 3, amp = w8.sway * k;
-  for (let dy = seaY; dy < y0 + h; dy += band) {
-    const f = Math.min(1.3, (dy - seaY) / Math.max(1, near - seaY));
-    const off = Math.sin(clock * 0.7 + dy * 0.05) * amp * (0.04 + f * f);
-    ctx.drawImage(im, 0, (dy - y0) / h * ih, iw, band / h * ih, x + off, dy, p.w * k, band);
+  ctx.drawImage(im, x, y0, p.w * k, h);
+  const seaY = Math.max(y0, w8.seaTop * k), bottom = y0 + h;
+  const zones = [[0.0, 0.25, 0.25], [0.2, 0.6, 0.6], [0.55, 1.0, 1.0]];
+  const span = bottom - seaY;
+  for (const [a, b, gain] of zones) {
+    const top = seaY + a * span, hgt = (b - a) * span;
+    const sy = (top - y0) / h * ih, sh = hgt / h * ih;
+    const drift = w8.sway * k * gain;
+    for (const [phase, dir] of [[0, 1], [Math.PI, -1]]) {
+      ctx.globalAlpha = 0.22 + 0.18 * Math.sin(t * 0.8 + phase + a * 3);
+      ctx.drawImage(im, 0, sy, iw, sh, x + dir * drift * Math.sin(t * 0.33 + phase + a * 2), top, p.w * k, hgt);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawRippled(im, p, x, k) {
+  // a reflection breaks into thin streaks that shift a little, smoothly from row to row
+  const ih = im.naturalHeight, iw = im.naturalWidth, t = clock, y0 = p.y * k, h = p.h * k, band = 2;
+  const amp = (S.water ? S.water.wobble : 0.1) * k * 0.6;
+  for (let dy = 0; dy < h; dy += band) {
+    const off = Math.sin(t * 1.3 + (y0 + dy) * 0.12) * amp * (0.3 + dy / h);
+    ctx.drawImage(im, 0, dy / h * ih, iw, band / h * ih, x + off, y0 + dy, p.w * k, band);
   }
 }
 function applyWater(W, H, k) {
@@ -266,7 +285,7 @@ function applyWater(W, H, k) {
       for (let d = 0; d < depth; d += band) {
         const f = d / depth, s = srcH - (d + band) / w8.squash;
         if (s < 0) break;
-        const off = Math.sin(t * 1.6 + d / (0.45 * k) * 6.283) * w8.wobble * k * (0.3 + f);
+        const off = Math.sin(t * 1.3 + d / (0.6 * k) * 6.283) * w8.wobble * k * (0.25 + 0.75 * f);
         ctx.globalAlpha = w8.reflect * Math.pow(1 - f, w8.fade);
         ctx.drawImage(snap, 0, s, W, band / w8.squash, off, wl + d, W, band);
       }
@@ -307,6 +326,7 @@ function draw() {
       const x = (p.x - camera * l.parallax) * k;
       if (x > W || x + p.w * k < 0) continue;
       if (p.sway && water) { drawSwayed(im, p, x, k); continue; }
+      if (p.ripple && water) { drawRippled(im, p, x, k); continue; }
       ctx.drawImage(im, x, p.y * k, p.w * k, p.h * k);
     }
   }
@@ -385,8 +405,8 @@ if (S.water) {
   const li = document.createElement('li');
   li.innerHTML = '<input type="checkbox" checked id="layerWater"><label for="layerWater"><span class="ln">Water</span><span class="holds"></span></label><span class="px">effect</span>';
   li.querySelector('.holds').textContent = S.water.waterline != null
-    ? 'the sea sways, the quay and posts are reflected, foam along the waterline (code, no painting)'
-    : 'the sea sways (code, no painting)';
+    ? 'the sea moves, everything standing in it is reflected, foam along the waterline (code, no painting)'
+    : 'the sea moves (code, no painting)';
   li.querySelector('input').addEventListener('change', ev => { ev.target.checked ? hidden.delete('water') : hidden.add('water'); draw(); });
   list.appendChild(li);
 }

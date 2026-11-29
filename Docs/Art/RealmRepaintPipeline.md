@@ -250,6 +250,13 @@ the ones it needs, and splits one into two runs when its things overlap (10.2).
   things overlap is two runs (the castle's parapet runs behind its tower and gatehouse; the
   town's stalls stand before its houses): one for the continuous thing at the back, one for what
   stands before it. In one run they come back as one blob and the wall cannot repeat.
+- **Name the other layers' things in every run** ("take away the houses, the hut on stilts, the
+  stalls"). The town's per-layer prompts listed only what to keep, and the model kept neighbours in
+  two runs (its moored boats in the Far and the Middle run, its hut on stilts in the Middle and the
+  Near) — at two parallaxes a thing splits in two when the camera moves. The castle's prompts named
+  what to take away and had none. Code removes what is left: `vk_castle.dedupe` takes out of a
+  farther sheet what a nearer one paints alike on the same pixels, and `drop_water` takes out the
+  water a run painted round a thing's foot (it matches the Sky plate's sea there).
 - **A structure that crosses layers is one run.** A walkway (parapet above the walking line,
   floor on it, arches below) or a quay (paved top, stone face, posts) is painted in one run and
   split by code along the walking line, so the Near, Battlefield and Front pieces meet to the
@@ -337,8 +344,15 @@ effects put it back in every realm with water, from parameters alone (prototype:
   tinted toward the water's own colour (sampled from the concept), fading with depth. It reflects
   whatever is on screen — stone, posts, fighters, foes, effects — and moves with them. Settings
   per map: the waterline; per realm: tint, strength, wobble.
-- **Moving water** — the Sky plate's sea rows slide sideways in thin bands, barely at the horizon,
-  most near the viewer; the sun's reflection shimmers because its rows move apart.
+- **Reflections of far things** — every thing that stands in the sea (an island, a headland, a
+  moored boat, a pier) gets a reflection piece made by code in its own layer (`vk_castle.reflect`:
+  mirrored about its own waterline, squashed, fading, tinted toward the sea under it), so it moves
+  with its thing at that layer's parallax. One mirror line on the screen cannot do it: a far island
+  reflects about the horizon, a moored boat about a lower line, the quay about the lowest. The live
+  screen reflection is kept for the near strip only, where it also catches the fighters.
+- **Moving water** — over the Sky plate, two copies of its sea drift a little apart and back and
+  fade in and out by turns, more toward the viewer (three soft zones). Rows sliding in bands — the
+  first try — tore the strokes apart; the cross-fade keeps every stroke whole.
 - **Foam** — one free sheet per realm (three long strips, three splashes; key colour first in the
   prompt), the strips made loopable and laid along every waterline, splashes at the feet of posts
   (found where a structure reaches below its waterline), their opacity and place breathing.

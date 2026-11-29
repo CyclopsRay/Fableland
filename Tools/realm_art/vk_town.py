@@ -67,6 +67,11 @@ def build(src: Path):
     props = V.magenta(src, "VKC-VK-TOWN-PROPS")
     quay = V.magenta(src, "VKC-VK-TOWN-QUAY")
     fore = V.green(src, "VKC-VK-TOWN-FORE-B")
+    far[260:640, 1120:1338, 3] = 0.0                     # the Far run repeated the sun and its reflection: the Sky's
+    qtop = V.alpha_box(np.where(np.arange(FH)[:, None] < WALK_Y, quay[..., 3], 0.0), 0.3)[1]
+    props[int(qtop) + 3:, :, 3] = 0.0                    # the Props run painted the quay under them: the Quay's
+    # one thing, one layer: what a nearer run already paints is taken out of the farther runs
+    dedup = V.dedupe([("Far", far), ("Middle", mid), ("Near", near), ("Props", props), ("Quay", quay)])
 
     # where the concept shows its background (no structure, no corner foliage, no boat)
     struct = (near[..., 3] > 0.3) | (props[..., 3] > 0.3) | (quay[..., 3] > 0.3)
@@ -81,6 +86,9 @@ def build(src: Path):
     grad = np.abs(np.diff(lum[200:700, cols], axis=0)).mean(axis=1)
     horizon_y = 200 + int(np.argmax(grad)) + 1
     horizon_m = V.screen_y(horizon_y)
+    # the water each run painted round a thing's foot is the Sky's sea: taken out, the thing stands on its waterline
+    dedup["water Far"] = V.drop_water(far, sky, horizon_y)
+    dedup["water Middle"] = V.drop_water(mid, sky, horizon_y)
 
     bd = B.Backdrop(REALM, SET, "VK", CLASS, horizon_m, V.CANVAS, provenance=provenance, area=AREA)
     for name, px, front in V.STANDARD_FAR:
@@ -99,21 +107,30 @@ def build(src: Path):
           "The evening sky, the low sun and its glow, the calm sea with the sun's reflection, down to the bottom.",
           "VKC-VK-TOWN-SKY", edge=True, pad_m=0.0)
 
-    # Far — every far thing in one run; the sun and its reflection are the Sky's
-    far[260:640, 1120:1338, 3] = 0.0
+    # Far — every far thing in one run (the sun and its reflection are the Sky's)
     fg = V.grade(far, concept, background & (far[..., 3] > 0.9))
     fg[..., 2] = np.where(fg[..., 1] > fg[..., 0] * 0.7, fg[..., 2], np.minimum(fg[..., 2], fg[..., 1] + 0.03))
+    ripple = set()
+
+    def with_reflection(tile, name, layer, part, box, subject, sheet):
+        piece(tile, name, layer, part, box, subject, sheet)
+        r = V.reflect(part, sk, horizon_y)
+        if r is not None and (r[..., 3] > 0.05).sum() > 300:
+            piece(tile + "_refl", name + " (reflection)", layer, r, V.alpha_box(r[..., 3], 0.02),
+                  "Its reflection in the sea, made by code: mirrored about its waterline, fading, tinted.", sheet)
+            ripple.add(tile + "_refl")
+
     for i, (mask, box) in enumerate(V.separate(fg[..., 3])):
-        piece(f"deco.vkt_far_{i + 1}", f"Far {i + 1}", "Far", fg * mask[..., None], box,
-              "A far thing of the town's view: a cloud, the hazy mountain, the lighthouse headland, a far sail.",
-              "VKC-VK-TOWN-FAR")
+        with_reflection(f"deco.vkt_far_{i + 1}", f"Far {i + 1}", "Far", fg * mask[..., None], box,
+                        "A far thing of the town's view: a cloud, the hazy mountain, the lighthouse headland, a far sail.",
+                        "VKC-VK-TOWN-FAR")
 
     # Middle — the hillside town, the moored boats, the pier
     mg = V.grade(mid, concept, background & (mid[..., 3] > 0.9))
     for i, (mask, box) in enumerate(V.separate(mg[..., 3])):
-        piece(f"deco.vkt_mid_{i + 1}", f"Middle {i + 1}", "Middle", mg * mask[..., None], box,
-              "The middle distance across the harbour: the hillside town, a moored boat, the wooden pier.",
-              "VKC-VK-TOWN-MIDDLE")
+        with_reflection(f"deco.vkt_mid_{i + 1}", f"Middle {i + 1}", "Middle", mg * mask[..., None], box,
+                        "The middle distance across the harbour: the hillside town, a moored boat, the wooden pier.",
+                        "VKC-VK-TOWN-MIDDLE")
 
     # Near — two runs: the buildings, then what stands on the quay before them (cut at the walking line)
     def kit(tile, name, img, box, subject, sheet, layer="Near", **meta):
@@ -145,7 +162,6 @@ def build(src: Path):
             "A building of the harbour: white plaster, coral tiles, a balcony, a hut on stilts, a floating rock ledge.",
             "VKC-VK-TOWN-NEAR")
     pr = props.copy()
-    pr[int(qtop) + 3:, :, 3] = 0.0              # the props sheet painted the quay under them: cut it off, they stand on the Quay's own paving
     for i, (mask, box) in enumerate(V.separate(pr[..., 3], min_px=600)):
         kit(f"deco.vkt_prop_{i + 1}", f"Quay Prop {i + 1}", pr * mask[..., None], box,
             "What stands on the quay: a striped market stall, the crane and its crates, a bollard.",
@@ -244,7 +260,8 @@ def build(src: Path):
         copies = [x - w_m / 2 + period_quay * r for x in xs for r in (0, 1)]
         water["foam"].append(dict(image=crop, size_m=(w_m, h_m), y_m=V.screen_y(wl) - h_m + 0.25, copies=copies,
                                   phase=0.9 + i * 1.3))
-    return bd, concept, dict(horizonY=horizon_y, waterlineY=wl, posts=[round(p) for p in posts], tint=tint, water=water)
+    return bd, concept, dict(horizonY=horizon_y, waterlineY=wl, posts=[round(p) for p in posts], tint=tint, water=water,
+                             removed=dedup, ripple=ripple)
 
 
 def demo(out_dir: Path, src: Path, notes_html: str = "") -> dict:
@@ -259,7 +276,7 @@ def demo(out_dir: Path, src: Path, notes_html: str = "") -> dict:
                         src / f"{CONCEPT}.png", WALK_M - WALK_Y / FPX, FH / FPX,
                         dict(image=fighter, size_m=(f_m, f_m), centre_above_walk_m=1.0),
                         walk_cap=None, kit_order=order, camera=(0.0, 8.0), notes_html=notes_html,
-                        water=notes.pop("water"), sway_tiles={"deco.vkt_sky"})
+                        water=notes.pop("water"), sway_tiles={"deco.vkt_sky"}, ripple_tiles=notes.pop("ripple"))
     return dict(info, notes=notes)
 
 

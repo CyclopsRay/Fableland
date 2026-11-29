@@ -41,6 +41,20 @@ writes its shaders as C# strings: `VoidTreatment.cs`, `BodyFeedback.cs`), a sway
 plate, foam as tiles the map kit lays along waterlines; then the castle map. Credits: 24 images,
 480 credits of mine; the counter went 1640 → 1580 between my runs (60 spent elsewhere), 1560 now.
 
+**The owner's review of the live water (2026-11-29):** "an item appears in the front layers but
+is not removed from the back layers … the kayak and the water house have duplicate shadows · the
+island … still connected to some water · objects in the far background also should have
+reflections … how about just identify the water and make the water region reflect what's above
+it? · the sway of the wave is not very natural, when they move they disconnect". Done, no new
+image: `dedupe` (Far lost 19k px — the moored boats; Middle 51k — the hut on stilts, house
+parts, the pier; Near 16k; Props 2k), `drop_water` (each Far and Middle piece stands on its own
+waterline), `reflect` (a reflection piece per thing standing in the sea, in its own layer — the
+owner's idea made per waterline, since things at different distances mirror about different
+lines), the sea's band slide replaced by a cross-fade drift. Town v3, castle v4. Where a copy was
+taken out of a farther layer, that layer now shows the Sky's sea when the nearer thing slides
+off it — right for a hut standing in the water; a run that names the other layers' things
+(`RealmRepaintPipeline.md` §10.2) avoids the gap.
+
 **Town verdict:** per-layer runs rebuild the scene as well as the castle's feature sheets did,
 in half the images. Lost: the white foam along the quay's waterline (cut away — next time a thin
 Front piece of its own), the palms' thin trunks on the lighthouse headland, and the corner details
