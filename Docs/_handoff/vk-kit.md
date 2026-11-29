@@ -149,7 +149,7 @@ kayak are the same").**
   the gatehouse; the variants (a white sailboat, the thatched house on stilts, a kayak) on a "Sea
   Things" layer at 0.6 east of the opening frame. The Near layers spill 8 m past the east edge so
   the parapet's third copy is whole (`backdrops.lay_kit(spill_m=)`). **It is a second VK boss arena
-  beside the beach's: a run may deal either — the owner should know.**
+  beside the beach's: a run may deal either. The owner was asked and said "Keep it" (2026-11-29).**
 - **Checks:** import 0; build 0/0; `MapContentCheck` OK (1306 checks, 299 kinds); `RunWalkCheck`
   OK (2062 checks, 8 worlds). `BossFightCheck` stages PumpKing's own arena (Dark Wood) and is
   untouched by a VK map: not run.
