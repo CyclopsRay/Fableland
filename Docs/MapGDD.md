@@ -461,12 +461,12 @@ These were resolved to keep the map functional; flag any you want changed:
 
 ## 11. Rendered map (atlas view) — v0.9.0
 
-The topological graph can be viewed two ways, toggled by the **View** button (defaults to
-atlas): the original **schematic** diagram, and a rendered **atlas** that reads like a real
-world map. Same graph, same gameplay — the atlas is a pure render layer
-(`Scripts/Map/MapRenderModel.cs` builds it; `Scripts/Map/MapControllerAtlas.cs` draws it).
-A third view, the island as torn storybook pages, follows the schematic on the same button
-and is described in §11a.
+The map opens on the island as torn storybook pages (§11a — the default since v0.13.1). The
+**View** button also shows the graph two other ways: the original **schematic** diagram, and
+a rendered **atlas** that reads like a real world map (the default until v0.13.1). Same graph,
+same gameplay — the atlas is a pure render layer (`Scripts/Map/MapRenderModel.cs` builds it;
+`Scripts/Map/MapControllerAtlas.cs` draws it). The button is a tool for whoever builds the
+game: a release build hides it, so players see only the pages.
 
 **One island, river realms.** The outer silhouette is one roughly circular, softly irregular
 coastline. The static pentagonal VOID sits near the centre; five river surfaces widen and wander
@@ -488,9 +488,11 @@ lake, and river; Eidolon Shelters appear only on built bridges. Wheel zoom is un
 node, left drag pans the map with the cursor, and right drag rotates it around the current player
 token after centering that token as the pivot.
 
-### 11a. Torn-pages view (a third view — demo, off by default) — v0.11.4
+### 11a. Torn-pages view (the run map's view — built v0.11.4, the default since v0.13.1)
 
-The **View** button cycles *atlas → schematic → pages*; the game still opens on the atlas.
+**The map opens on the pages** (v0.13.1). The owner picked this direction for the overworld,
+OW-B, on 2026-11-28 (`Docs/Art/StyleExploration/PICKS.md`) and made it the default on
+2026-11-29 ("Yes, make it default"). The **View** button cycles *pages → atlas → schematic*.
 The pages view draws the same graph as **five pages torn from five storybooks, laid together
 on a desk of sea-coloured paper**: each realm is one page in its world's medium, the tears
 between pages are the rivers (deep blue paper shows through), the VOID is a hole burnt
@@ -509,3 +511,13 @@ method, the kit specification, the recipe that made the current (AI-made, placeh
 kits, the placement rules, the cost and what is still weak are in
 **`Docs/Art/OverworldStyle.md`**. Try it on any seed and any day in
 `res://Scenes/Dev/OverworldArtDemo.tscn`. The Fields overlay is not drawn in this view.
+
+**The island is cut once per run** (v0.13.1). Its model (every outline, tear, mesh and symbol
+place) takes 150 – 250 ms to cut (`OverworldStyle.md` §8). The map scene is made anew every
+time a fight, a shelter or an event hands back to it, and a scene swap has 200 ms (T40 §1).
+So `MapControllerPages.cs` keeps the model between map scenes and cuts it again only for
+another graph (a new run, a loaded save) or for a graph whose nodes or edges changed (a
+Bridge of Eidolon built or broken). Measured at v0.13.1 in the real renderer: the first map
+of a run drew its first frame in 190 ms, and a return to the map in 7 ms. `RunWalkCheck`
+proves it on every return to the map in its walk: the map opens on the pages, and keeps the
+island the run already cut.

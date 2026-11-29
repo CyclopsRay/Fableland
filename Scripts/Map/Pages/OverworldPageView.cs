@@ -5,9 +5,9 @@ using Godot;
 namespace Fableland.Map.Pages;
 
 /// <summary>
-/// The overworld drawn as <b>torn storybook pages on a desk</b> — a third view of the same
-/// generated map beside the schematic and the atlas (`Docs/Art/OverworldStyle.md`,
-/// `MapGDD.md` §11). It reads a <see cref="MapGraph"/> and adds no gameplay.
+/// The overworld drawn as <b>torn storybook pages on a desk</b> — the run map's view (the
+/// default since v0.13.1), beside the schematic and the atlas (`Docs/Art/OverworldStyle.md`,
+/// `MapGDD.md` §11a). It reads a <see cref="MapGraph"/> and adds no gameplay.
 ///
 /// Back to front: the desk and its cut-paper waves and compass; the shallows; the river
 /// paper; each realm's page (ground, deckle, shadow); char where the VOID has eaten; the
@@ -72,7 +72,13 @@ public partial class OverworldPageView : Node2D
 
     // ---- build (once per generation) --------------------------------------------------
 
-    public void Build(MapGraph graph, bool torn = true)
+    public void Build(MapGraph graph, bool torn = true) => Build(PageModel.Build(graph, torn));
+
+    /// <summary>Build the view over a model made earlier. A model only describes the island,
+    /// and a view never writes to it (its changing meshes are its own), so one model can serve
+    /// any number of views in turn — the run map keeps one for the whole run
+    /// (<c>MapControllerPages.cs</c>).</summary>
+    public void Build(PageModel model)
     {
         foreach (Node child in GetChildren())
         {
@@ -82,7 +88,7 @@ public partial class OverworldPageView : Node2D
         _mist.Clear();
         _stamps.Clear();
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
-        Model = PageModel.Build(graph, torn);
+        Model = model;
         PageFurniture furniture = PageFurniture.Shared;
         _additive ??= new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
         _multiply ??= new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Mul };

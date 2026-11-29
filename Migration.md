@@ -9,6 +9,22 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.13.1** — **The run map opens on the torn pages.** At v0.13.0 the owner checked the map and
+  found it was not in the paper-torn style they had picked for the overworld (OW-B, 2026-11-28).
+  The pages view had been built in v0.11.4 as a third view, off by default, and the pick was
+  recorded at v0.12.14 without changing the default. On the owner's "Yes, make it default"
+  (2026-11-29) the map opens on the pages (`MapControllerPages.OpensOnPages`). The View button
+  (a tool that release builds hide) cycles pages → atlas → schematic. The Map scene is made anew
+  after every fight, shelter and event, so the island's model (150 – 250 ms to cut) is now kept
+  between map scenes. It is cut again only for another graph or for one whose nodes or edges
+  changed (`IslandModel`, keyed by the graph and its shape). `OverworldPageView.Build(PageModel)`
+  builds a view over a model made earlier. Measured in the real renderer
+  (`OverworldArtDemo --map`, whose sequence now starts on the pages and times a return): the
+  first map of a run drew its first frame in 190 ms, a return to the map in 7 ms, the island
+  reused. `RunWalkCheck` checks every return to the map in its walk: it opens on the pages
+  and keeps the island. Docs: `MapGDD.md` §11 and §11a, `OverworldStyle.md` (status, §1, §8),
+  `PICKS.md`, `50-ART-AUDIO.md`, `40-QA.md`, `HANDOFF.md`, KNOWLEDGE v0.13.1. Committed on
+  `claude/game-prototype-completion-d9792d`, fast-forwarded to v0.13.0 first.
 - **0.13.0** — **Foes, engine side of the Vanilla Kingdom redesign.** `Tools/foe_art/build_foes.py` now keeps
   every size in metres (`body_m`, `foot_m`, optional `width_m`) and reads `Units.PixelsPerMeter` out
   of `Units.cs`, so a change of the game's scale is `build_foes.py --scenes` and nothing else. A

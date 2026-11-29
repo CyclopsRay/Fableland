@@ -86,7 +86,7 @@ The contract, already in place for Pomegraknight:
 - Map iconography is currently semantic shapes (circle/diamond/triangle/?) — an easy,
   high-value art pass later, but **keep silhouettes distinct at min zoom**.
 - **Overworld art is a page kit per world plus furniture shared by every island** — the
-  torn-pages view (`MapGDD.md` §11a). A kit is one ground and nine map symbols in the
+  torn-pages view the run map opens on (`MapGDD.md` §11a). A kit is one ground and nine map symbols in the
   world's medium (`Assets/Sprites/Map/Overworld/<W>/`, built by
   `Tools/overworld_art/build_kits.py`); the desk, waves, compass, pins, torn edges and the
   burnt VOID are code and never per-world. Kit spec, generation recipe and placement rules:

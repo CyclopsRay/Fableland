@@ -25,9 +25,12 @@ namespace Fableland.Map.Pages.Dev;
 ///     open -g -n -W -a /Applications/Godot_mono.app --args --path "$PWD" --resolution 1600x900 \
 ///          res://Scenes/Dev/OverworldArtDemo.tscn -- --shots=/abs/dir [--seeds=A,B,C,D] [--map]
 ///
-/// <c>--map</c> also photographs the real Map scene switched to its pages view (flat, tilted
-/// boss-up, mist). That starts a run, so it first points the save service at a scratch folder
-/// inside the output directory — the player's own slots are never opened.
+/// <c>--map</c> also photographs the real Map scene, which opens on its pages view (v0.13.1):
+/// flat, mist, tilted boss-up, then the atlas, the schematic and the pages again. It then makes
+/// the scene a second time, as a return from a fight does, and prints both first frames' times
+/// and whether the island's model was reused. That starts a run, so it first points the save
+/// service at a scratch folder inside the output directory — the player's own slots are never
+/// opened.
 /// </summary>
 public partial class OverworldArtDemo : Node2D
 {
@@ -433,8 +436,10 @@ public partial class OverworldArtDemo : Node2D
         GetTree().Quit();
     }
 
-    /// <summary>The real Map scene, switched to its pages view with its own View button —
-    /// proof that the third view mode works in the game, under every camera mode. Runs
+    /// <summary>The real Map scene, which opens on its pages view (v0.13.1), stepped through its
+    /// other views with its own View button — proof that the default and the toggles work in the
+    /// game, under every camera mode — and then made again over the same run, as a return from a
+    /// fight makes it: the island's model must be reused, and both first frames are timed. Runs
     /// against a scratch save folder.</summary>
     private async Task<int> ShootRealMap(string dir, string seed)
     {
@@ -449,30 +454,60 @@ public partial class OverworldArtDemo : Node2D
             _leftClip.Visible = false;
             _rightClip.Visible = false;
             _panel.Visible = false;
-            if (ResourceLoader.Load<PackedScene>("res://Scenes/Map.tscn")?.Instantiate() is not Node map) return 0;
-            AddChild(map);
+            var scene = ResourceLoader.Load<PackedScene>("res://Scenes/Map.tscn");
+            (Node map, double firstMs) = await OpenMap(scene);
+            if (map == null) return 0;
             for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             var view = map.GetNode<Button>("UI/RenderButton");
-            written += await Shot(dir, "map_scene_1_atlas");
-            view.EmitSignal(BaseButton.SignalName.Pressed);       // atlas → schematic
-            view.EmitSignal(BaseButton.SignalName.Pressed);       // schematic → pages
-            written += await Shot(dir, "map_scene_2_pages_flat");
+            PageModel island = map.GetNodeOrNull<OverworldPageView>("PagesView")?.Model;
+            GD.Print($"OverworldArtDemo: the map opened on '{view.Text}' (island cut: {island != null}); first frame {firstMs:0} ms");
+            written += await Shot(dir, "map_scene_1_pages");
             map.GetNode<Button>("UI/MistButton").EmitSignal(BaseButton.SignalName.Pressed);
-            written += await Shot(dir, "map_scene_3_pages_mist");
+            written += await Shot(dir, "map_scene_2_pages_mist");
             map.GetNode<Button>("UI/MistButton").EmitSignal(BaseButton.SignalName.Pressed);
-            map.GetNode<Button>("UI/ViewModeButton").EmitSignal(BaseButton.SignalName.Pressed);   // boss-up: rotated and tilted
+            var camera = map.GetNode<Button>("UI/ViewModeButton");
+            camera.EmitSignal(BaseButton.SignalName.Pressed);     // boss-up: rotated and tilted
             for (int i = 0; i < 90; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            written += await Shot(dir, "map_scene_4_pages_boss_up");
-            view.EmitSignal(BaseButton.SignalName.Pressed);       // pages → atlas: it must come back
-            written += await Shot(dir, "map_scene_5_atlas_again");
+            written += await Shot(dir, "map_scene_3_pages_boss_up");
+            camera.EmitSignal(BaseButton.SignalName.Pressed);     // heading-up
+            camera.EmitSignal(BaseButton.SignalName.Pressed);     // flat again
+            for (int i = 0; i < 90; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            view.EmitSignal(BaseButton.SignalName.Pressed);       // pages → atlas
+            written += await Shot(dir, "map_scene_4_atlas");
+            view.EmitSignal(BaseButton.SignalName.Pressed);       // atlas → schematic
+            written += await Shot(dir, "map_scene_5_schematic");
+            view.EmitSignal(BaseButton.SignalName.Pressed);       // schematic → pages: they must come back
+            written += await Shot(dir, "map_scene_6_pages_again");
             map.QueueFree();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
+            // A return to the map, as after a fight: a new Map scene over the same run.
+            (Node again, double againMs) = await OpenMap(scene);
+            if (again != null)
+            {
+                PageModel reused = again.GetNodeOrNull<OverworldPageView>("PagesView")?.Model;
+                GD.Print($"OverworldArtDemo: the map came back; first frame {againMs:0} ms; island reused: {island != null && ReferenceEquals(reused, island)}");
+                written += await Shot(dir, "map_scene_7_return");
+                again.QueueFree();
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
         }
         finally
         {
             SaveGameService.DirectoryOverride = savesBefore;
         }
         return written;
+    }
+
+    /// <summary>Make the Map scene and wait for the end of its first drawn frame — the time a
+    /// scene swap to the map adds, give or take a frame of waiting for the screen.</summary>
+    private async Task<(Node Map, double Ms)> OpenMap(PackedScene scene)
+    {
+        ulong start = Time.GetTicksUsec();
+        if (scene?.Instantiate() is not Node map) return (null, 0);
+        AddChild(map);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        return (map, (Time.GetTicksUsec() - start) / 1000.0);
     }
 
     private async Task<int> Shot(string dir, string name)

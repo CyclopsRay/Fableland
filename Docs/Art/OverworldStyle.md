@@ -1,9 +1,9 @@
 # The overworld as torn storybook pages — method
 
-*A demo and the method behind it. Status: a third view of the generated map, off by default
-(`MapGDD.md` §11a); the art kits are AI-made placeholders. **The owner picked this direction,
-OW-B, on 2026-11-28** (`StyleExploration/PICKS.md`); the default view and the fidelity are
-still open. Captures in
+*The run map's view and the method behind it. Status: **the map opens on the pages since
+v0.13.1** (`MapGDD.md` §11a); the art kits are AI-made placeholders. **The owner picked this
+direction, OW-B, on 2026-11-28** (`StyleExploration/PICKS.md`) **and made it the default on
+2026-11-29**; the fidelity is still open. Captures in
 `Docs/Art/Overworld/captures/`. Everything below describes what is built and measured, not a
 plan — except §9 and §10, which say so.*
 
@@ -39,7 +39,7 @@ inward from the rim.
 | | |
 |---|---|
 | Demo | `res://Scenes/Dev/OverworldArtDemo.tscn` — any seed, "New seed", a day slider (1 → 45+), pan / zoom / `F` to fit; toggles for symbols, torn edges, mist, labels, the atlas side by side, MSAA |
-| In the game | the map's **View** button now cycles *atlas → schematic → pages*. The game still opens on the atlas. |
+| In the game | **the run map opens on the pages** (v0.13.1); its **View** button (a tool that release builds hide) cycles *pages → atlas → schematic*. The island is cut once per run and kept between map scenes (§8). |
 | Renderer | `Scripts/Map/Pages/` — `PageModel` (everything precomputed), `OverworldPageView` (the node tree and the three things that redraw), `PaperCut` (tearing and meshes), `PageKit` (kit and furniture loading) |
 | Kit pipeline | `Tools/overworld_art/build_kits.py` (per-world kits) and `shared.py` (the furniture) |
 | Assets | `Assets/Sprites/Map/Overworld/<W>/` × 8 and `_shared/` — **95 files, 5.09 MB** |
@@ -52,8 +52,11 @@ open -g -n -W -a /Applications/Godot_mono.app --args --path "$PWD" --resolution 
      res://Scenes/Dev/OverworldArtDemo.tscn -- --shots=/abs/dir [--seeds=A,B,C,D] [--map]
 ```
 
-`--map` also photographs the real Map scene switched to its pages view; it points the save
-service at a scratch folder first, so no slot of yours is opened.
+`--map` also photographs the real Map scene: it opens on the pages, then shows mist and
+boss-up, then the atlas, the schematic and the pages again. It then makes the scene a second
+time, as a return from a fight does, and prints both first frames' times and whether the
+island was reused. It points the save service at a scratch folder first, so no slot of yours
+is opened.
 
 ## 2. What makes any island read as a map (code — identical on every run)
 
@@ -324,7 +327,18 @@ Measured on the dev Mac (M5 Pro, Mobile renderer, 1600 × 900, MSAA 4×):
 | per frame | two transforms and two modulates; the symbol and pin layers re-submit their quads (≈ 50 + ≈ 560) only when the view actually moved | not measured — no frame-time capture was taken |
 
 A quarter of a second per generation is a visible hitch if the view is switched on in the
-middle of play; it happens once, when the pages view is first shown for a map. Symbol
+middle of play; it happens once, when the pages view is first shown for a map. **Since the
+map opens on the pages (v0.13.1), the cut is paid once per run.** The map scene is made
+anew after every fight, shelter and event, so `MapControllerPages.cs` keeps the island's
+model between map scenes. It cuts the model again only for another graph (a new run, a
+loaded save) or for a graph whose nodes or edges changed (a Bridge of Eidolon built or
+broken). Measured with `--map` at v0.13.1: the first map of a run drew its first frame in
+190 ms, and a return to the map in 7 ms, against a 200 ms scene swap (T40 §1). **Not done:**
+the first map of a run (or of a loaded save) still pays the cut — 190 ms on the dev Mac,
+just inside the budget, so slower hardware will be over it. The fix is to cut the island
+behind the run's opening (in `RunState.NewRun` and on load) or under a fade. The model
+stays in memory while a fight is played (about 78 000 vertices in about 25 meshes; the
+kits' textures are cached for the session anyway). Symbol
 placement is a large share of it: raising the tries per symbol from 70 to 120 (eight
 probes each against a ~650-point outline) moved the build from about 80 – 160 ms to
 155 – 245 ms. Testing against a coarser outline would cut it — not done.

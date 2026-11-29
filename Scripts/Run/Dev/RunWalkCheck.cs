@@ -154,6 +154,33 @@ public partial class RunWalkCheck : Node
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
     }
 
+    // The run map opens on the torn pages (the owner's pick, OW-B; v0.13.1) and keeps one model
+    // of the island for the run: coming back to the map must not cut the pages again — a quarter
+    // of a second, against a scene swap's 200 ms (T40 §1, OverworldStyle.md §8).
+    private Fableland.Map.Pages.PageModel _islandSeen;
+    private int _islandNodes, _islandEdges, _mapsOnPages, _islandReused;
+
+    private async Task ExpectTornPages(string where, MapController map)
+    {
+        // The pages are cut at the map's first draw, after its _Ready.
+        for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (!IsInstanceValid(map)) return;
+        MapGraph graph = RunState.Instance?.Graph;
+        var pages = map.GetNodeOrNull<Fableland.Map.Pages.OverworldPageView>("PagesView");
+        bool shown = graph != null && pages is { Visible: true } && pages.Model?.Graph == graph;
+        Expect(shown, $"{where}: the map did not open on the torn pages");
+        if (!shown) return;
+        _mapsOnPages++;
+        if (_islandSeen != null && _islandSeen.Graph == graph && _islandNodes == graph.Nodes.Count && _islandEdges == graph.Edges.Count)
+        {
+            Expect(ReferenceEquals(pages.Model, _islandSeen), $"{where}: coming back to the map cut the island's pages again");
+            _islandReused++;
+        }
+        _islandSeen = pages.Model;
+        _islandNodes = graph.Nodes.Count;
+        _islandEdges = graph.Edges.Count;
+    }
+
     private static string M(float px) => (px / Units.PixelsPerMeter).ToString("0.0");
 
     // ---------------------------------------------------------------- 1. the pool
@@ -868,6 +895,7 @@ public partial class RunWalkCheck : Node
                 Expect(File.Exists(Path.Combine(SaveGameService.DirectoryOverride, "slot_1.json")), $"{where}: the day end wrote no checkpoint");
                 nodesWalked++;
                 if (map == null) break;
+                await ExpectTornPages(where, map);
             }
 
             // The stops between fights: a Transportation Hub and an event, in this world.
@@ -882,7 +910,9 @@ public partial class RunWalkCheck : Node
                 Node scene = kind == NodeKind.TransportHub ? await SceneIs<ShelterController>(600) : await SceneIs<EventController>(600);
                 Expect(scene != null, $"walk: {world.Abbr} {stop.Id}: entering the {what} did not open its scene");
                 run.ReturnToMap();
-                Expect(await SceneIs<MapController>(600) != null, $"walk: {world.Abbr} {stop.Id}: leaving the {what} did not return to the map");
+                MapController back = await SceneIs<MapController>(600);
+                Expect(back != null, $"walk: {world.Abbr} {stop.Id}: leaving the {what} did not return to the map");
+                if (back != null) await ExpectTornPages($"walk: {world.Abbr} {stop.Id}: back from the {what}", back);
                 stopsWalked++;
             }
 
@@ -950,6 +980,7 @@ public partial class RunWalkCheck : Node
         }
 
         GD.Print($"  run      the walk       {nodesWalked} fights entered through the run across {WorldDef.Pool.Count} worlds — each altitude band and each capital — and played to their goal · {stopsWalked} hubs and events opened");
+        GD.Print($"  run      the run map    opened on the torn pages {_mapsOnPages} times; {_islandReused} of those returns kept the island the run had already cut");
         GD.Print($"  run      boss by day    {string.Join(" · ", bossLines)}");
     }
 

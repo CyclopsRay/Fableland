@@ -200,6 +200,22 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Whatever the Map scene builds is paid again on every return to it — keep the run's island between scenes (v0.13.1, the run map's torn pages; designed in)
+- **Symptom (avoided):** with the torn pages as the map's default, every return to the map
+  would have cut the island again. That is 150 – 250 ms on the first frame of each Map
+  scene, against a 200 ms scene swap (T40 §1). The Map scene is made anew after every fight,
+  shelter and event: `ChangeSceneToFile` frees the scene and everything it built.
+- **Rule:** build what depends only on the run's graph once per run, and keep it in a
+  static. Key it by the graph object and its shape (its nodes and edges, by identity:
+  `MapControllerPages.IslandModel`). The view only reads that model and owns whatever it
+  changes (roads, char, mist). Measured in the real renderer: the first map of a run drew its
+  first frame in 190 ms, a return to the map in 7 ms. `RunWalkCheck` fails if a return cuts
+  the island again.
+- **Why:** only autoloads (`RunState`) and statics outlive a scene swap, and the graph object
+  is what names the run's island. A new run or a loaded save makes a new graph, and a Bridge of
+  Eidolon adds or removes nodes and edges. The shape key catches both, so the cache can never
+  show another island.
+
 ### A sprite that must rock about its feet: stand the node on the ground line, offset the picture (v0.13.0, vk-foes, foe animation; designed in)
 - **Rule:** `Sprite2D.rotation` turns a sprite about its node's origin, and a foe's sprite was
   centred on the body — a rock there swings the feet through the floor. `build_foes.py` puts
@@ -3195,6 +3211,8 @@ is a mistake already paid for once.
   differ by icon only. Difficulty/reward scaling by level is documented, not coded.
 
 ### Rendered "atlas" map view (reference, v0.8.0)
+- *(Since v0.13.1 the map opens on a third view, the torn pages, `MapGDD.md` §11a; `_rendered`
+  picks between the two below while the pages are off.)*
 - Two views, toggled by the **View** button (`_rendered`, defaults to atlas): the original
   **schematic** (`MapController._Draw` fall-through) and the **atlas** (`MapControllerAtlas.cs`,
   a partial of `MapController`). Both read the SAME `MapGraph` + live state — the atlas adds no

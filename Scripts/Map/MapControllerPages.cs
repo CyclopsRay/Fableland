@@ -3,22 +3,58 @@ using Fableland.Map;
 using Fableland.Map.Pages;
 
 /// <summary>
-/// The third map view: the island as torn storybook pages (`Docs/Art/OverworldStyle.md`,
-/// `MapGDD.md` §11). Off by default; the View button cycles atlas → schematic → pages.
+/// The run map's view: the island as torn storybook pages (`Docs/Art/OverworldStyle.md`,
+/// `MapGDD.md` §11a) — the owner's pick for the overworld, OW-B, and the view the map opens on
+/// since v0.13.1. The View button (a tool: release builds hide it) cycles
+/// pages → atlas → schematic.
 ///
 /// The pages are drawn by a child, <see cref="OverworldPageView"/>, not by this node's
 /// <c>_Draw</c> (which renders behind its children). This partial only feeds it: the same
 /// projection every other view uses, expressed as one transform, and the same run state
-/// (mist, visited, reachable, devoured). It keeps no state of its own and writes none —
-/// input, hit-testing and movement are exactly the other views'.
+/// (mist, visited, reachable, devoured). Input, hit-testing and movement are exactly the other
+/// views'. The one thing it keeps beyond the scene is the island's model (<see cref="IslandModel"/>).
 /// </summary>
 public partial class MapController : Node2D
 {
+    /// <summary>The map opens on the torn pages (the owner's pick, OW-B; v0.13.1).</summary>
+    private const bool OpensOnPages = true;
+
     private bool _pages;                       // true while the pages view is the one shown
     private OverworldPageView _pagesView;
     private System.Collections.Generic.Dictionary<MapNode, int> _pagesSteps;
     private int _pagesStamp = -1;              // signature of the run state the view last showed
     private Viewport.Msaa _msaaBeforePages;
+
+    // The island's model, kept between map scenes. Building it takes about a quarter of a second
+    // (OverworldStyle.md §8), and the map scene is made anew every time a fight, a shelter or an
+    // event hands back to it, while a scene swap has 200 ms (T40 §1). A model only reads the
+    // graph and a view never writes to it, so one model serves every return to the map; it is
+    // built again only for another graph (a new run, a loaded save) or one whose nodes and edges
+    // changed (a bridge of Eidolon built or broken) — exactly when a new scene used to see a
+    // different island.
+    private static PageModel _islandModel;
+    private static int _islandShape;
+
+    private static PageModel IslandModel(MapGraph graph)
+    {
+        int shape = ShapeOf(graph);
+        if (_islandModel == null || _islandModel.Graph != graph || _islandShape != shape)
+        {
+            _islandModel = PageModel.Build(graph);
+            _islandShape = shape;
+        }
+        return _islandModel;
+    }
+
+    /// <summary>Which nodes and edges the graph holds (by identity, in order): what a model
+    /// was cut from. Day-to-day state — devoured, visited, mist — is not part of it.</summary>
+    private static int ShapeOf(MapGraph graph)
+    {
+        var hash = new System.HashCode();
+        foreach (MapNode node in graph.Nodes) hash.Add(node);
+        foreach (MapEdge edge in graph.Edges) hash.Add(edge);
+        return hash.ToHashCode();
+    }
 
     private string RenderButtonText() => _pages ? "View: pages" : _rendered ? "View: atlas" : "View: schematic";
 
@@ -66,7 +102,7 @@ public partial class MapController : Node2D
         _pagesSteps = steps;
         if (_pagesView.Model?.Graph != _graph)
         {
-            _pagesView.Build(_graph);
+            _pagesView.Build(IslandModel(_graph));
             _pagesStamp = -1;
         }
 

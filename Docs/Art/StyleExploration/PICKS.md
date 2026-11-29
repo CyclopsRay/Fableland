@@ -22,7 +22,7 @@ the owner approves it) — `Docs/Art/BeachTileSet.md`.
 | **KH** — Kingdom of Horror · Dark Wood | **KH-C** — silhouette shadow theatre | — | C — the same |
 | **TF** — The Forgotten · Forgotten City | **TF-B** — lush modern pixel art | TF-A | A (B only as borrowed effects) |
 | **CC** — Cloud Court | **CC-B** — embroidered silk | — | B — the same |
-| **OW** — the overworld (the run map) | **OW-B** — torn storybook pages | — | B — the same; it is the view built in v0.11.4 |
+| **OW** — the overworld (the run map) | **OW-B** — torn storybook pages | — | B — the same; it is the view built in v0.11.4, the run map's default since v0.13.1 |
 
 The owner gave no reasons (the gallery's notes are empty). Seven picks match the review; VK,
 TD and TF are the owner's own departures from it. The gallery's summary names each pick by its
@@ -72,5 +72,6 @@ took a position on the rest, for the owner to confirm with the reference slice.
 6. **Order** — **answered: one world first, as the reference.** It is the Vanilla Kingdom:
    every run starts there, its hero is the reference kit, and both foes live only there.
 
-For the overworld (`OverworldStyle.md`): OW-B confirms the direction; whether it becomes the
-default view, its fidelity, and the seat symbol's size are still open (HANDOFF §4).
+For the overworld (`OverworldStyle.md`): OW-B confirms the direction. **It is the run map's
+default view since v0.13.1** (the owner, 2026-11-29: "Yes, make it default"). Its fidelity
+and the seat symbol's size are still open (HANDOFF §4).

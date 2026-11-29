@@ -57,7 +57,7 @@ public partial class MapController : Node2D
     //   BossUp     — tilted; the map spins so the VOID (final boss) is always UP, player at
     //                the bottom, so you're always heading toward the finale (b).
     //   HeadingUp  — tilted; after each move the map spins so the step you just took points UP (c).
-    private bool _rendered = true;                 // start in the atlas; toggle back to schematic
+    private bool _rendered = true;                 // with the pages off: the atlas, or the schematic
     private MapRenderModel.RenderedMap _render;
 
     public enum ViewMode { Flat, BossUp, HeadingUp }
@@ -135,6 +135,7 @@ public partial class MapController : Node2D
         _featherButton.Pressed += OnFeatherRewind;
         _fieldsButton = GetNode<Button>("UI/FieldsButton");
         _fieldsButton.Pressed += OnToggleCityFields;
+        SetPagesView(OpensOnPages);   // the torn pages (MapControllerPages.cs), built at the first draw
         _renderButton.Text = RenderButtonText();
         UpdateViewModeButton();
 
@@ -283,8 +284,8 @@ public partial class MapController : Node2D
 
     private void OnToggleRender()
     {
-        // atlas → schematic → pages → atlas. The torn-pages view (MapControllerPages.cs) is a
-        // third reading of the same map; the game still opens on the atlas.
+        // pages → atlas → schematic → pages. The game opens on the torn pages
+        // (MapControllerPages.cs, v0.13.1); the other two are tools for whoever builds the game.
         if (_pages) { SetPagesView(false); _rendered = true; }
         else if (_rendered) _rendered = false;
         else SetPagesView(true);
