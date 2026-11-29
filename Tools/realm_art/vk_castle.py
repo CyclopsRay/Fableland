@@ -44,7 +44,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 import aikit as A
 import backdrop as B
@@ -99,6 +99,26 @@ def prompt(sheet_id: str) -> str:
 def magenta(src: Path, sheet_id: str) -> np.ndarray:
     """A sheet keyed off magenta. The realm owns pinks and mauve: only the edge is despilled."""
     return A.key(A.load_rgb(src / f"{sheet_id}.png"), despill="edge")
+
+
+def magenta_strict(src: Path, sheet_id: str) -> np.ndarray:
+    """A sheet whose subject is itself pink — evening clouds with rose undersides, mauve far
+    land — keyed by distance to pure magenta alone: the chroma matte read the clouds' own
+    rose shading as background and left holes. Edge pixels are un-mixed from the magenta."""
+    rgb = A.load_rgb(src / f"{sheet_id}.png")
+    key = np.array([1.0, 0.0, 1.0], np.float32)
+    dist = np.sqrt(((rgb - key) ** 2).sum(axis=2))
+    alpha = C.smoothstep(0.30, 0.55, dist)
+    # the model's edge pixels are a mix of the subject and the key: un-mix, then pull the edge
+    # in by two pixels so no rose-magenta rim is left round a cloud
+    alpha = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))).astype(np.float32) / 255.0
+    a = np.maximum(alpha, 1e-3)[..., None]
+    colour = np.clip((rgb - (1.0 - alpha)[..., None] * key) / a, 0.0, 1.0)
+    colour = np.where(alpha[..., None] > 0.98, rgb, colour)
+    # magenta seen between dry strokes inside a thin streak is a hole, not paint
+    hole = colour[..., 1] < 0.55 * np.minimum(colour[..., 0], colour[..., 2])
+    alpha = np.where(hole, 0.0, alpha)
+    return np.dstack([colour, alpha]).astype(np.float32)
 
 
 def green(src: Path, sheet_id: str) -> np.ndarray:
@@ -275,10 +295,12 @@ def build(src: Path):
     props = magenta(src, "VKC-VK-CASTLE-PROPS")
     tower_b = magenta(src, "VKC-VK-CASTLE-TOWER-B")
     sky = opaque(src, "VKC-VK-CASTLE-SKY")
-    clouds = magenta(src, "VKC-VK-CASTLE-CLOUDS")
-    far = magenta(src, "VKC-VK-CASTLE-FAR")
+    clouds = magenta_strict(src, "VKC-VK-CASTLE-CLOUDS")
+    far = magenta_strict(src, "VKC-VK-CASTLE-FAR")
     headland = magenta(src, "VKC-VK-CASTLE-HEADLAND")
-    sea = magenta(src, "VKC-VK-CASTLE-SEA")
+    sea = opaque(src, "VKC-VK-CASTLE-SEA")                  # mostly sea: cut at the horizon, not keyed
+    s_rgb = sea[..., :3]
+    sea[..., 3] = 1.0 - ((s_rgb[..., 0] > 0.75) & (s_rgb[..., 2] > 0.75) & (s_rgb[..., 1] < 0.35))
     rocks = magenta(src, "VKC-VK-CASTLE-ROCKS")
     near = green(src, "VKC-VK-CASTLE-NEAR-C")
 
@@ -333,10 +355,11 @@ def build(src: Path):
     sun = np.zeros((FH, FW, 4), np.float32)
     sun[sy0:sy1, sx0:sx1, :3] = sky[sy0:sy1, sx0:sx1, :3]
     sun[sy0:sy1, sx0:sx1, 3] = disc
-    ring = (C.blur(disc, 18) > 0.02) & (disc < 0.02)
-    fill = np.median(sky[sy0:sy1, sx0:sx1, :3][ring], axis=0)
+    keep = 1.0 - C.blur(disc, 3)
+    region = sky[sy0:sy1, sx0:sx1, :3]
+    fill = np.dstack([C.blur(region[..., c] * keep, 40) for c in range(3)]) / np.maximum(C.blur(keep, 40), 1e-3)[..., None]
     sky_plate = sky.copy()
-    sky_plate[sy0:sy1, sx0:sx1, :3] = sky[sy0:sy1, sx0:sx1, :3] * (1 - disc[..., None]) + fill * disc[..., None]
+    sky_plate[sy0:sy1, sx0:sx1, :3] = region * keep[..., None] + fill * (1.0 - keep[..., None])
     far_piece("deco.vkc_sky", "Castle Sky", "Sky", sky_plate, (-1.0 * FPX, frame_y(-0.75), FW + 1.0 * FPX, horizon_y + 3 * FPX),
               "The evening sky alone: vanilla pink at the top through rose and peach to the apricot glow of the "
               "horizon, the sun's warm glow in it. No sun disc (a piece of its own), no cloud, no land.",
@@ -347,6 +370,9 @@ def build(src: Path):
 
     # -- clouds: one piece (they never part at this distance), edges faded where the frame cut them
     cl = grade(clouds, concept, background & (clouds[..., 3] > 0.9))
+    # the realm's clouds are cream, apricot and rose: never more blue than green. Paint blended
+    # with the key between dry strokes is pulled back into that range (the far range keeps its mauve)
+    cl[..., 2] = np.minimum(cl[..., 2], cl[..., 1] + 0.03)
     fade = np.ones(FW, np.float32)
     fade[:40] = np.linspace(0.0, 1.0, 40)
     fade[-40:] = np.linspace(1.0, 0.0, 40)
@@ -358,31 +384,41 @@ def build(src: Path):
 
     # -- the far things: one cut-out each, sorted into their layers by what they are
     fg = grade(far, concept, background & (far[..., 3] > 0.9))
-    boxes = components(fg[..., 3])
-    named = {"range": [], "islet": None, "boats": [], "stack": None}
-    for box in boxes:
-        x0, y0, x1, y1 = box
-        w, h = x1 - x0, y1 - y0
-        if w > 260 and h < 140:
-            named["range"].append(box)
-        elif w > 150:
-            named["islet"] = box
-        elif y0 > horizon_y + 40 and w > 50:
-            named["stack"] = box
-        else:
-            named["boats"].append(box)
-    notes["far"] = {k: v for k, v in named.items()}
-    for i, box in enumerate(named["range"]):
-        far_piece(f"deco.vkc_range_{'ab'[i]}", f"Far Range {'AB'[i]}", "Far Range", _only(fg, box), box,
+    # The far things touch on the sheet (the range's foot runs into the islet), so they are
+    # told apart by where they are, like a sheet's pieces in reading order.
+    yy, xx = np.mgrid[0:FH, 0:FW]
+    wl = horizon_y - 2                                       # the far waterline
+    masks = {
+        "range_a": (xx < 830) & (yy < wl) & (xx > 300),
+        "range_b": (xx >= 1300),
+        "boat_a": (xx >= 655) & (xx < 725) & (yy >= wl) & (yy < 490),
+        "stack": (xx < 725) & (yy >= 480),
+        "islet": ((xx >= 830) | ((xx >= 735) & (yy >= wl))) & (xx < 980) & (xx < 1300),
+        "boat_b": (xx >= 980) & (xx < 1300),
+    }
+    named = {}
+    for key, mk in masks.items():
+        part = fg.copy()
+        part[..., 3] *= mk
+        if (part[..., 3] > 0.5).sum() > 150:
+            named[key] = (part, alpha_box(part[..., 3]))
+    notes["far"] = {k: v[1] for k, v in named.items()}
+    named_boxes = {"range": [v for k, v in named.items() if k.startswith("range")],
+                   "boats": [v for k, v in named.items() if k.startswith("boat")],
+                   "islet": named.get("islet"), "stack": named.get("stack")}
+    for i, (part, box) in enumerate(named_boxes["range"]):
+        far_piece(f"deco.vkc_range_{'ab'[i]}", f"Far Range {'AB'[i]}", "Far Range", part, box,
                   "A far mountain range in mauve-pink haze, its base one level waterline.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
-    far_piece("deco.vkc_lighthouse", "Lighthouse Islet", "Lighthouse", _only(fg, named["islet"]), named["islet"],
+    part, box = named_boxes["islet"]
+    far_piece("deco.vkc_lighthouse", "Lighthouse Islet", "Lighthouse", part, box,
               "The islet with the red-and-white striped lighthouse, its house and palms; base one level waterline.",
               "VKC-VK-CASTLE-FAR", pad_m=0.25)
-    for i, box in enumerate(named["boats"]):
-        far_piece(f"deco.vkc_boat_{'ab'[i]}", f"Sailing Boat {'AB'[i]}", "Boats", _only(fg, box), box,
+    for i, (part, box) in enumerate(named_boxes["boats"]):
+        far_piece(f"deco.vkc_boat_{'ab'[i]}", f"Sailing Boat {'AB'[i]}", "Boats", part, box,
                   "A small sailing boat far out, cream sails, seen from the side.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
-    if named["stack"]:
-        far_piece("deco.vkc_sea_stack", "Sea Stack", "Sea Stack", _only(fg, named["stack"]), named["stack"],
+    if named_boxes["stack"]:
+        part, box = named_boxes["stack"]
+        far_piece("deco.vkc_sea_stack", "Sea Stack", "Sea Stack", part, box,
                   "A dark rounded sea stack left of the islet, a little foam at its foot.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
 
     # -- the headland and its town
@@ -397,7 +433,7 @@ def build(src: Path):
     for sheet in (far, headland, rocks):
         sv &= ~dilate(sheet[..., 3] > 0.2, 6)
     sg = grade_rows(sea, concept, sv)
-    hy = int(round(horizon_y))
+    hy = int(round(horizon_y)) + 2                           # under the row where the sheet blended sea into magenta
     sg[:hy, :, 3] = 0.0
     sg[hy:, :, 3] = 1.0
     far_piece("deco.vkc_sea", "Castle Sea", "Sea", sg, (-2.0 * FPX, hy, FW + 2.0 * FPX, frame_y(WALK_M + DROP + 1.0)),
@@ -555,6 +591,7 @@ def build(src: Path):
     junction = _junction(tower_b[..., 3])
     wb[:, :junction, 3] = 0.0
     wall_top = float(np.median(np.argmax(tower_b[:, junction + 40:junction + 200, 3] > 0.5, axis=0)))
+    wb[:int(wall_top) - 4, :, 3] = 0.0                      # the wall alone: not the eave or the plant above it
     wbb = alpha_box(wb[..., 3])
     fw_, fh_ = (wbb[2] - wbb[0]) * scale, (wbb[3] - wbb[1]) * scale
     small = A.resize(wb[wbb[1]:wbb[3], wbb[0]:wbb[2]], fw_, fh_)
@@ -657,7 +694,41 @@ def _kit_tall(bd, kit_meta, tile, name, tall, rows_up, box, shift_px, subject, s
     return canvas
 
 
+FIGHTER_SHEET = C.REPO / "Assets/Sprites/Protagonists/Pomegraknight/pome_idle/Pome_idle.png"
+FIGHTER_CELL = (256, 0, 512, 256)          # the idle frame the scene shows first
+FIGHTER_SCALE = 0.5638                     # the fighters' Sprite2D scale (Scenes/Pomegraknight.tscn)
+
+
+def demo(out_dir: Path, src: Path, notes_html: str = "") -> dict:
+    """The castle as a page to try before the map exists (`parallax_demo.py`)."""
+    import parallax_demo as D
+    bd, concept, notes, parts = build(src)
+    walk = parts["walk"]
+    cap = module(walk, 8.0 * FPX, 16.0 * FPX, WALK_Y, WALK_Y + 0.5 * FPX, 8.0, 0.5, 0.0, seed=413)
+    fighter = np.asarray(Image.open(FIGHTER_SHEET).convert("RGBA").crop(FIGHTER_CELL)).astype(np.float32) / 255.0
+    f_m = 256 * FIGHTER_SCALE / PX
+    order = ["deco.vkc_parapet", "deco.vkc_tower", "deco.vkc_gatehouse", "deco.vkc_tub_tree", "deco.vkc_annex",
+             "deco.vkc_arcade"]
+    info = D.write_demo(bd, WALK_M, out_dir, "Vanilla Castle in Layers",
+                        "The approved castle concept, separated into pieces and laid as the game lays them: one "
+                        "screen is 36 m by 20.25 m. Drag the view, or use the buttons, to move the camera; the far "
+                        "layers slide less than the wall you stand on.",
+                        src / f"{CONCEPT}.png", WALK_M - WALK_Y / FPX, FH / FPX,
+                        dict(image=fighter, size_m=(f_m, f_m), centre_above_walk_m=1.0),
+                        walk_cap=dict(image=cap, size_m=(8.0, 0.5), copies=[x - FRAME_X0 for x in range(0, 80, 8)]),
+                        kit_order=order, camera=(0.0, 16.0), notes_html=notes_html)
+    still = bd.compose(scale=32, walk_m=WALK_M)
+    Image.fromarray((np.clip(still, 0, 1) * 255 + 0.5).astype(np.uint8)).save(Path(out_dir).parent / "castle_still.png")
+    return dict(info, notes=notes)
+
+
 if __name__ == "__main__":
     src = Path(sys.argv[sys.argv.index("--src") + 1]) if "--src" in sys.argv else A.ORIGINALS
-    bd, concept, notes, parts = build(src)
-    print(json.dumps(notes, indent=1, default=str))
+    if "--demo" in sys.argv:
+        out = Path(sys.argv[sys.argv.index("--demo") + 1])
+        notes_file = Path(sys.argv[sys.argv.index("--notes") + 1]) if "--notes" in sys.argv else None
+        res = demo(out, src, notes_file.read_text(encoding="utf-8") if notes_file else "")
+        print(json.dumps({k: v for k, v in res.items() if k != "notes"}, indent=1, default=str))
+    else:
+        bd, concept, notes, parts = build(src)
+        print(json.dumps(notes, indent=1, default=str))

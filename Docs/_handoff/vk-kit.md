@@ -6,18 +6,56 @@ trio, `KNOWLEDGE.md`, `Migration.md`, `HANDOFF.md`, `CLAUDE.md` from this file. 
 still holds for everything it says about the beach plan, the Tripo sign-in and attaching an
 input picture; this file adds the castle.
 
-## Where it stands (2026-11-29, stopped by the usage limit)
+## Where it stands (2026-11-29, evening)
 
 | Step | State |
 |---|---|
 | 1. Pick one picture, tell the owner | **done** — `VKC-VK-CASTLE-A` (the castle wall), sent with the reasons |
 | 2. Separate it (Tripo, GPT Image 2.5) | **done** — 15 images, 300 credits, ledger below; all fetched to `Docs/Art/Realms/VanillaKingdom/{layers,components}/` + `manifest.json` |
-| 3. Standardise | **recipe written, NOT RUN** — `Tools/realm_art/vk_castle.py` (cut, grade, modules, cone, annex, leaves). Export of the ground atlas, platforms and registry class still to add |
+| 3. Standardise | **pieces cut, graded, placed** — `Tools/realm_art/vk_castle.py` builds 14 far pieces on 11 layers + 6 kit pieces (20 m parapet module, 28 m arcade module, gatehouse, tub tree, tower with its cone carried on, annex). Not yet written to `Assets/`: the export, the walk's ground atlas, the platforms and the registry class are step 4's first job |
 | 4. Fight map + capture | not started (plan below) |
-| 5. Side-by-side + verdict to the owner | not started |
+| 5. Show the owner | **interactive demo sent** (the owner's new first deliverable, 2026-11-29): https://claude.ai/artifact/XitTmR3c7vP9CBqpHggLc3 — the pieces as parallax layers at the game's view, a draggable camera, Pomegraknight for scale, a wipe against the concept; with the side-by-side still and the verdict. **Waiting for their answer.** |
 | 6. Method for all realms | waits for the owner's answer to 5 |
 
 Import exit 0 and build 0/0 after the merge. Nothing in C#, scenes, assets or maps changed yet.
+
+**The demo** is rebuilt by `vk_castle.py --demo <dir> --notes <notes.html>` (page writer:
+`Tools/realm_art/parallax_demo.py`, any realm's layer set; 32 px/m, 506 KB in all). Republish
+it to the same URL with the Artifact tool (`url` = the link above). Its verdict: at the opening
+screen the rebuild is almost the concept (framing, light, colours, every feature in place);
+lost: the big cloud's clean inside (blotchier), the tower's climbing plant and two palm fronds
+(cut away), the near leaves (repainted, right clump smaller); invented past the frame: the
+roof tip, the wall east of the tower, the repeats. What separate pieces cannot carry: the
+painting's soft overlaps and its glow across things — a glow layer over the sea is the fix if
+it ever shows.
+
+**Owner's rules received 2026-11-29 (via the lead):** an interactive demo first; every
+standable top lighter than what is around it (house rule, all worlds) — the walk floor, the
+gatehouse top and the annex top are the lightest values in their part of this set; a palette
+that sets the battlefield apart from decoration and background is a later edition (below).
+
+**Originals moved to their home (the owner's pick):** `/Users/cyclops/fableland/ArtOriginals/`,
+git-ignored through the shared `info/exclude` (line `ArtOriginals/`; the main checkout's status
+was the same 4 lines before and after). Copied, not moved: 246 files from six worktrees'
+`_originals/` (sheik-shark 215, vk-kit 15, mugshots 5, agent-a55a 5, beach-art 4, vk-foes 2),
+241 distinct names, every one byte-identical (sha1), 588 MB. `art_originals.py` finds them
+there first. **The old folders can go only when the owner says so.**
+
+**Palette for the later edition (the owner's idea, not built):** three value bands for this
+realm. Battlefield tops: cream to pale sand (`#FCE8C2`–`#F2DDB4`), the lightest thing on
+screen bar the sun. Battlefield structure (walls behind the fight, piers): plaster and stone in
+a mid band (about `#D8C3A0` lit, `#8F8278` shade), warm and low in chroma. Background: the
+sky's pinks and the sea's turquoise keep their colour but stay inside a narrower value range
+near the horizon, so they never out-shout the tops; near leaves stay dark navy silhouettes.
+A grade per layer (the recipe already grades every piece) is where such a palette would act.
+
+**Caveats found while cutting (for KNOWLEDGE.md):** a sheet that is mostly picture (the sea)
+cannot be keyed by its border colour — cut it at its edge instead; the chroma matte read the
+clouds' own rose shading as background (holes) — key pink subjects by distance to pure magenta
+and clamp their blue to their green; the row where a sheet blends its subject into the key
+(the sea's top) prints as a magenta line — start one or two rows under it; pieces that touch on
+an in-place sheet (a range running into an islet) are split by where they are, not by
+connectivity.
 
 ## What was learned (the evidence for the verdict)
 
