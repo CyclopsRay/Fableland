@@ -60,6 +60,16 @@ change those and run the tool; do not edit this page by hand.
 | [`layers/VKC-VK-TOWN-MIDDLE.jpg`](layers/VKC-VK-TOWN-MIDDLE.jpg) | `VKC-VK-TOWN-MIDDLE` | Middle layer, in place — the hillside town, the moored sailing boats, the wooden pier, on magenta. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
 | [`layers/VKC-VK-TOWN-SKY.jpg`](layers/VKC-VK-TOWN-SKY.jpg) | `VKC-VK-TOWN-SKY` | Sky layer, in place — the sky, the sun and the open sea alone: one plate, nothing cut out. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
 
+## Variants: several of a kind of thing, each whole, for substitution
+
+| Preview | Id | What it is | Made from | Model | Kept |
+|---|---|---|---|---|---|
+| [`variants/VKC-VK-ISLANDS.jpg`](variants/VKC-VK-ISLANDS.jpg) | `VKC-VK-ISLANDS` | Free, variants — six islands of the far sea, each whole, for substitution (the owner: 'as long as there is room, you can let it draw more'). | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
+| [`variants/VKC-VK-BOATS.jpg`](variants/VKC-VK-BOATS.jpg) | `VKC-VK-BOATS` | Free, variants — eight small boats and kayaks seen side-on, each whole, for substitution. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
+| [`variants/VKC-VK-LIGHTHOUSES.jpg`](variants/VKC-VK-LIGHTHOUSES.jpg) | `VKC-VK-LIGHTHOUSES` | Free, variants — four lighthouses on their islets, each whole, for substitution. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
+| [`variants/VKC-VK-WATERHOUSES.jpg`](variants/VKC-VK-WATERHOUSES.jpg) | `VKC-VK-WATERHOUSES` | Free, variants — four houses on stilts standing in the water, each whole, for substitution. NOT USED: painted on black with a glowing halo around each house instead of magenta. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | no |
+| [`variants/VKC-VK-WATERHOUSES-B.jpg`](variants/VKC-VK-WATERHOUSES-B.jpg) | `VKC-VK-WATERHOUSES-B` | Free, variants, second roll — the four houses on stilts on chroma green (the magenta roll came back black with a halo). | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
+
 ## Explored, not picked
 
 | Preview | Direction | Model |
@@ -74,7 +84,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-29 images generated for this realm since the pick, 580 credits. Every prompt as typed, the model, the day and
+34 images generated for this realm since the pick, 680 credits. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

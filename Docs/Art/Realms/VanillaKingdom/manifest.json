@@ -666,6 +666,121 @@
    "credits": 20,
    "kept": null,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-TOWN-HARBOUR.jpg"
+  },
+  {
+   "file": "VKC-VK-ISLANDS.jpg",
+   "original": "VKC-VK-ISLANDS.png",
+   "id": "VKC-VK-ISLANDS",
+   "world": "VK",
+   "letter": "ISLANDS",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1142431,
+   "generated": "2026-11-29 19:22",
+   "source": "Tripo Studio web / generate-image/20261129/d4bd79c2-8266-4e71-b7ab-428b6eff255f/image.png",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Six separate small islands for the far sea of the attached picture, painted like the rocky islet and the dark sea stack in it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Each one different: a tall narrow sea stack of dark rock; a low reef of a few flat rocks; a round rocky islet with two palms on top; a long low island with a green top and a small pale beach; two jagged rocks side by side; a small high island with a cypress and an old stone wall. Laid out in a clean 3 by 2 grid, each one whole, each standing on one straight level line at its base where it meets the water, with a thin band of white surf along that line, all six far apart with wide magenta margins around each, none touching another or the edge. Nothing else: no sea, no sky, no reflections, no boats, no lighthouse. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "kind": "variants",
+   "what": "Free, variants — six islands of the far sea, each whole, for substitution (the owner: 'as long as there is room, you can let it draw more').",
+   "input": "VKC-VK-CASTLE-A",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/variants/VKC-VK-ISLANDS.jpg"
+  },
+  {
+   "file": "VKC-VK-BOATS.jpg",
+   "original": "VKC-VK-BOATS.png",
+   "id": "VKC-VK-BOATS",
+   "world": "VK",
+   "letter": "BOATS",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1217998,
+   "generated": "2026-11-29 19:23",
+   "source": "Tripo Studio web / generate-image/20261129/48793b85-a612-46f6-a0f2-da9cc9103509/image.png",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Eight separate small boats for the sea of the attached picture, painted like the little white-sailed boats in it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. All seen exactly from the side, each one different: a small sailboat with a white sail; a small sailboat with a coral sail; a sailing boat with two masts; a wooden rowing boat; a slim kayak with a paddle lying across it; a red-and-white kayak; a little fishing boat with a cabin; a flat wooden barge with crates. Laid out in a clean 4 by 2 grid, each one whole, the hull of each cut by one straight level line where it meets the water, wide magenta margins around each, none touching another or the edge. Nothing else: no water, no wake, no reflections, no people. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "kind": "variants",
+   "what": "Free, variants — eight small boats and kayaks seen side-on, each whole, for substitution.",
+   "input": "VKC-VK-CASTLE-A",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/variants/VKC-VK-BOATS.jpg"
+  },
+  {
+   "file": "VKC-VK-LIGHTHOUSES.jpg",
+   "original": "VKC-VK-LIGHTHOUSES.png",
+   "id": "VKC-VK-LIGHTHOUSES",
+   "world": "VK",
+   "letter": "LIGHTHOUSES",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1810987,
+   "generated": "2026-11-29 19:23",
+   "source": "Tripo Studio web / generate-image/20261129/e307988d-cf5c-4d8f-82a5-8c9c5dd2020e/image.png",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Four separate lighthouses on their islets for the far sea of the attached picture, painted like the islet with the red-and-white striped lighthouse in it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Each one different: a red-and-white striped lighthouse on a rocky islet with a small keeper's house and two palms; a short white lighthouse with a coral roof on a low flat rock; a tall slim pale stone lighthouse with a red lantern room on a steep crag; a small lighthouse at the end of a short stone breakwater. Laid out in a clean 2 by 2 grid, each one whole from the tip of its roof to its base, each standing on one straight level line at its base where it meets the water, with a thin band of white surf along that line, wide magenta margins around each, none touching another or the edge. Nothing else: no sea, no sky, no reflections, no beams of light, no boats. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "kind": "variants",
+   "what": "Free, variants — four lighthouses on their islets, each whole, for substitution.",
+   "input": "VKC-VK-CASTLE-A",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/variants/VKC-VK-LIGHTHOUSES.jpg"
+  },
+  {
+   "file": "VKC-VK-WATERHOUSES.jpg",
+   "original": "VKC-VK-WATERHOUSES.png",
+   "id": "VKC-VK-WATERHOUSES",
+   "world": "VK",
+   "letter": "WATERHOUSES",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2362086,
+   "generated": "2026-11-29 19:23",
+   "source": "Tripo Studio web / generate-image/20261129/59d42a9b-0c4e-44f5-aa29-8862aab92ea8/image.png",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Four separate small houses on stilts standing in shallow water, for the sea of the attached picture, painted in its style: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Each one different: a thatched fisherman's hut on wooden stilts with a ladder; a pale plaster cottage with a coral tiled roof on stone piers; an open wooden boathouse on posts with a little landing stage; a small round hut with a cone of thatch on stilts and a short plank walkway. Laid out in a clean 2 by 2 grid, each one whole from its roof to the feet of its stilts, the stilts ending on one straight level line at the bottom where they meet the water, wide magenta margins around each, none touching another or the edge. Nothing else: no water, no reflections, no boats, no people. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "kind": "variants",
+   "what": "Free, variants — four houses on stilts standing in the water, each whole, for substitution. NOT USED: painted on black with a glowing halo around each house instead of magenta.",
+   "input": "VKC-VK-CASTLE-A",
+   "credits": 20,
+   "kept": false,
+   "path": "Docs/Art/Realms/VanillaKingdom/variants/VKC-VK-WATERHOUSES.jpg"
+  },
+  {
+   "file": "VKC-VK-WATERHOUSES-B.jpg",
+   "original": "VKC-VK-WATERHOUSES-B.png",
+   "id": "VKC-VK-WATERHOUSES-B",
+   "world": "VK",
+   "letter": "B",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1946121,
+   "generated": "2026-11-29 19:25",
+   "source": "Tripo Studio web / generate-image/20261129/c884ece0-840f-4206-9970-554c5d35ed59/image.png",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no light around the houses. Four separate small houses on stilts standing in shallow water, for the sea of the attached picture, painted in its style: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Each one different: a thatched fisherman's hut on wooden stilts with a ladder; a pale plaster cottage with a coral tiled roof on stone piers; an open wooden boathouse on posts with a little landing stage; a small round hut with a cone of thatch on stilts and a short plank walkway. Laid out in a clean 2 by 2 grid, each one whole from its roof to the feet of its stilts, the stilts ending on one straight level line at the bottom where they meet the water, wide green margins around each, none touching another or the edge. Nothing else: no water, no reflections, no boats, no people. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "kind": "variants",
+   "what": "Free, variants, second roll — the four houses on stilts on chroma green (the magenta roll came back black with a halo).",
+   "input": "VKC-VK-CASTLE-A",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/variants/VKC-VK-WATERHOUSES-B.jpg"
   }
  ],
  "note": "Every image generated for this realm since the pick. Originals are not in git: Tools/art_originals.py finds one by id."

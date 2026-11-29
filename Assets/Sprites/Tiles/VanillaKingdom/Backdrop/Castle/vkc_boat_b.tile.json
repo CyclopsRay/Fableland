@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkc_boat_b",
+  "displayName": "Sailing Boat B",
+  "role": "Decoration",
+  "footprint": {
+    "w": 4,
+    "h": 2
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Castle's sea wall at golden hour, mid-century gouache: separated from the approved concept VKC-VK-CASTLE-A by GPT Image 2.5 (image-to-image), cut and standardised by Tools/realm_art/vk_castle.py. SUBJECT: A small sailing boat far out, cream sails, seen from the side.",
+  "source": "VKC-VK-CASTLE-FAR",
+  "model": "GPT Image 2.5 (Tripo Studio web), 1 image per prompt, 20 credits",
+  "concept": "VKC-VK-CASTLE-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 4.0,
+    "h": 2.0
+  },
+  "backdropLayer": "Far",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Castle"
+}

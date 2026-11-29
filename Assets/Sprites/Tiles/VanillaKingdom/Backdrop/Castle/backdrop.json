@@ -1,0 +1,1020 @@
+{
+ "about": "A backdrop layer set, far to near (Tools/realm_art/backdrop.py wrote it; Tools/realm_maps/backdrops.py lays it). Metres; places are on the start screen, x from its left edge, y from the horizon (down is +). Kit pieces move with the battlefield and are placed by the map builder: x from the concept frame's left edge, y from the walking line (up is -).",
+ "realm": "VanillaKingdom",
+ "area": "Castle",
+ "tileSet": "vk",
+ "canvas": "#F4A89F",
+ "viewMeters": [
+  36.0,
+  20.25
+ ],
+ "horizonMeters": 8.564732142857142,
+ "parallaxY": 0.04,
+ "layers": [
+  {
+   "name": "Sky",
+   "parallaxX": 0.02,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.vkc_sky",
+     "sizeMeters": [
+      38.0,
+      14.0
+     ],
+     "atMeters": [
+      -1.0,
+      -9.314732142857142
+     ]
+    },
+    {
+     "tile": "deco.vkc_sun",
+     "sizeMeters": [
+      8.0,
+      8.0
+     ],
+     "atMeters": [
+      21.0,
+      -4.814732142857142
+     ]
+    },
+    {
+     "tile": "deco.vkc_range_a",
+     "sizeMeters": [
+      10.0,
+      4.0
+     ],
+     "atMeters": [
+      8.0,
+      -2.8147321428571423
+     ]
+    },
+    {
+     "tile": "deco.vkc_range_b",
+     "sizeMeters": [
+      10.0,
+      4.0
+     ],
+     "atMeters": [
+      26.5,
+      -2.3147321428571423
+     ]
+    },
+    {
+     "tile": "deco.vkc_sea",
+     "sizeMeters": [
+      40.0,
+      14.0
+     ],
+     "atMeters": [
+      -2.0,
+      -0.31473214285714235
+     ],
+     "waterFx": "sea top=0"
+    }
+   ]
+  },
+  {
+   "name": "Far",
+   "parallaxX": 0.06,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.vkc_clouds",
+     "sizeMeters": [
+      38.0,
+      8.0
+     ],
+     "atMeters": [
+      -0.5,
+      -9.314732142857142
+     ]
+    },
+    {
+     "tile": "deco.vkc_lighthouse",
+     "sizeMeters": [
+      6.0,
+      6.0
+     ],
+     "atMeters": [
+      14.5,
+      -2.3147321428571423
+     ]
+    },
+    {
+     "tile": "deco.vkc_boat_a",
+     "sizeMeters": [
+      4.0,
+      2.0
+     ],
+     "atMeters": [
+      12.5,
+      -0.31473214285714235
+     ]
+    },
+    {
+     "tile": "deco.vkc_boat_b",
+     "sizeMeters": [
+      4.0,
+      2.0
+     ],
+     "atMeters": [
+      19.0,
+      0.6852678571428577
+     ]
+    },
+    {
+     "tile": "deco.vkc_lighthouse_refl",
+     "sizeMeters": [
+      6.0,
+      4.0
+     ],
+     "atMeters": [
+      15.0,
+      1.1852678571428577
+     ],
+     "waterFx": "ripple"
+    },
+    {
+     "tile": "deco.vkc_boat_a_refl",
+     "sizeMeters": [
+      2.0,
+      2.0
+     ],
+     "atMeters": [
+      13.5,
+      0.18526785714285765
+     ],
+     "waterFx": "ripple"
+    },
+    {
+     "tile": "deco.vkc_boat_b_refl",
+     "sizeMeters": [
+      2.0,
+      2.0
+     ],
+     "atMeters": [
+      19.5,
+      1.1852678571428577
+     ],
+     "waterFx": "ripple"
+    }
+   ]
+  },
+  {
+   "name": "Middle",
+   "parallaxX": 0.2,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.vkc_sea_stack",
+     "sizeMeters": [
+      4.0,
+      4.0
+     ],
+     "atMeters": [
+      11.0,
+      0.6852678571428577
+     ]
+    },
+    {
+     "tile": "deco.vkc_headland",
+     "sizeMeters": [
+      16.0,
+      14.0
+     ],
+     "atMeters": [
+      -0.5,
+      -8.814732142857142
+     ]
+    },
+    {
+     "tile": "deco.vkc_sea_stack_refl",
+     "sizeMeters": [
+      4.0,
+      2.0
+     ],
+     "atMeters": [
+      11.5,
+      2.1852678571428577
+     ],
+     "waterFx": "ripple"
+    },
+    {
+     "tile": "deco.vkc_headland_refl",
+     "sizeMeters": [
+      16.0,
+      4.0
+     ],
+     "atMeters": [
+      0.0,
+      2.6852678571428577
+     ],
+     "waterFx": "ripple"
+    },
+    {
+     "tile": "deco.vkc_rocks",
+     "sizeMeters": [
+      50.0,
+      6.0
+     ],
+     "atMeters": [
+      -2.0,
+      7.685267857142858
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Foreground",
+   "parallaxX": 1.2,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": true,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.vkc_leaves_a",
+     "sizeMeters": [
+      10.0,
+      10.0
+     ],
+     "atMeters": [
+      -1.0,
+      4.185267857142858
+     ]
+    },
+    {
+     "tile": "deco.vkc_leaves_b",
+     "sizeMeters": [
+      10.0,
+      8.0
+     ],
+     "atMeters": [
+      29.5,
+      5.685267857142858
+     ]
+    }
+   ]
+  }
+ ],
+ "kit": [
+  {
+   "tile": "deco.vkc_parapet",
+   "sizeMeters": [
+    20.0,
+    4.0
+   ],
+   "frameMeters": [
+    -2.0,
+    -4.0
+   ],
+   "module": true,
+   "periodMeters": 20.0,
+   "stretch": 0.9818,
+   "copiesAt": [
+    -2.0,
+    18.0,
+    38.0,
+    58.0
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.vkc_arcade",
+   "sizeMeters": [
+    28.0,
+    6.0
+   ],
+   "frameMeters": [
+    -2.0,
+    0.0
+   ],
+   "module": true,
+   "periodMeters": 28.0,
+   "stretch": 1.0162,
+   "copiesAt": [
+    -2.0,
+    26.0,
+    54.0
+   ],
+   "front": true,
+   "layer": "Front"
+  },
+  {
+   "tile": "deco.vkc_gatehouse",
+   "sizeMeters": [
+    10.0,
+    8.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.5
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.vkc_tub_tree",
+   "sizeMeters": [
+    6.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -10.5
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.vkc_tower",
+   "sizeMeters": [
+    10.0,
+    22.0
+   ],
+   "frameMeters": [
+    27.5,
+    -21.5
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.vkc_annex",
+   "sizeMeters": [
+    6.0,
+    8.0
+   ],
+   "frameMeters": [
+    33.5,
+    -6.5
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.vkv_island_1",
+   "sizeMeters": [
+    6.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variant": "island",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_island_1_refl",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "island_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_island_2",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variant": "island",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_island_2_refl",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "island_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_island_3",
+   "sizeMeters": [
+    6.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variant": "island",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_island_3_refl",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "island_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_island_4",
+   "sizeMeters": [
+    8.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variant": "island",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_island_4_refl",
+   "sizeMeters": [
+    8.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "island_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_island_5",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variant": "island",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_island_5_refl",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "island_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_island_6",
+   "sizeMeters": [
+    6.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variant": "island",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_island_6_refl",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "island_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_lighthouse_1",
+   "sizeMeters": [
+    8.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library",
+   "variant": "lighthouse",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_lighthouse_1_refl",
+   "sizeMeters": [
+    8.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "lighthouse_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_lighthouse_2",
+   "sizeMeters": [
+    8.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variant": "lighthouse",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_lighthouse_2_refl",
+   "sizeMeters": [
+    8.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "lighthouse_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_lighthouse_3",
+   "sizeMeters": [
+    8.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library",
+   "variant": "lighthouse",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_lighthouse_3_refl",
+   "sizeMeters": [
+    8.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "lighthouse_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_lighthouse_4",
+   "sizeMeters": [
+    8.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variant": "lighthouse",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_lighthouse_4_refl",
+   "sizeMeters": [
+    8.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "lighthouse_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_boat_1",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variant": "boat",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_boat_1_refl",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "boat_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_boat_2",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variant": "boat",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_boat_2_refl",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "boat_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_boat_3",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variant": "boat",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_boat_3_refl",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "boat_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_boat_4",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variant": "boat",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_boat_4_refl",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "boat_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_boat_5",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variant": "boat",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_boat_5_refl",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "boat_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_boat_6",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variant": "boat",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_boat_6_refl",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "boat_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_boat_7",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variant": "boat",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_boat_7_refl",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "boat_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_boat_8",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variant": "boat",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_boat_8_refl",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "boat_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_waterhouse_1",
+   "sizeMeters": [
+    6.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library",
+   "variant": "waterhouse",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_waterhouse_1_refl",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "waterhouse_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_waterhouse_2",
+   "sizeMeters": [
+    8.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library",
+   "variant": "waterhouse",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_waterhouse_2_refl",
+   "sizeMeters": [
+    8.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "waterhouse_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_waterhouse_3",
+   "sizeMeters": [
+    8.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library",
+   "variant": "waterhouse",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_waterhouse_3_refl",
+   "sizeMeters": [
+    8.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "waterhouse_refl",
+   "waterline": "top"
+  },
+  {
+   "tile": "deco.vkv_waterhouse_4",
+   "sizeMeters": [
+    6.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library",
+   "variant": "waterhouse",
+   "waterline": "bottom"
+  },
+  {
+   "tile": "deco.vkv_waterhouse_4_refl",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "waterFx": "ripple",
+   "layer": "Library",
+   "variant": "waterhouse_refl",
+   "waterline": "top"
+  }
+ ],
+ "ledges": {
+  "platform.vkc_gate_top": {
+   "leftMeters": 0.0,
+   "widthMeters": 8.0,
+   "upMeters": 6.0,
+   "kit": "deco.vkc_gatehouse"
+  },
+  "platform.vkc_annex_top": {
+   "leftMeters": 34.5,
+   "widthMeters": 2.0,
+   "upMeters": 6.0,
+   "kit": "deco.vkc_annex"
+  },
+  "platform.vkc_balcony": {
+   "leftMeters": 29.0,
+   "widthMeters": 6.0,
+   "upMeters": 9.0,
+   "kit": "deco.vkc_tower"
+  }
+ }
+}

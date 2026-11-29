@@ -1,0 +1,23 @@
+{
+  "id": "deco.vkc_parapet",
+  "displayName": "Parapet (module)",
+  "role": "Decoration",
+  "footprint": {
+    "w": 20,
+    "h": 4
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Castle's sea wall at golden hour, mid-century gouache: separated from the approved concept VKC-VK-CASTLE-A by GPT Image 2.5 (image-to-image), cut and standardised by Tools/realm_art/vk_castle.py. SUBJECT: The crenellated parapet of the sea wall with the pale floor's far band at its foot: nine merlon bays, seamless, its bottom edge the walking line.",
+  "source": "VKC-VK-CASTLE-WALK",
+  "model": "GPT Image 2.5 (Tripo Studio web), 1 image per prompt, 20 credits",
+  "concept": "VKC-VK-CASTLE-A",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 20.0,
+    "h": 4.0
+  },
+  "backdropLayer": "kit",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "backdropArea": "Castle"
+}
