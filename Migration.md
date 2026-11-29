@@ -9,6 +9,11 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.12.28** — **The owner's three yeses, and the line pushed** (docs only). `vk-foes` and
+  `mugshots` moved to Opus; the stun change started in its own session (`stun-clip`); `main` and
+  `LocalTimeScale` fast-forwarded from v0.12.21 and pushed. House rule 3 answered: a standable
+  top is lighter than what is around it, for now; the owner's idea of a palette that sets the
+  battlefield apart from decoration and background is in `Docs/IDEAS.md`. `HANDOFF.md` §0.
 - **0.12.27** — **The owner's picks, corrected from the review page** (docs only). The page's
   database held three picks the chat did not spell out: a stunned fighter **plays the stun clip**
   (v0.12.26's hand-off had read "fine" as "keep the frozen frame"), PumpKing shoved out of his

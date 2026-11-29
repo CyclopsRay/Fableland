@@ -10,21 +10,21 @@ shelter, merged from a parallel session), **v0.12.10** (the plantation and the e
 altar in the hub's room), **v0.12.11** (PumpKing's ultimate, the Black Prison, merged from the
 other parallel session), **v0.12.12** (THE VOID's darkness — every item now has its behaviour)
 **v0.12.13** (the owner's answers: the Black Prison's size rule, silenced items, each
-fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game). **Replace this file at every hand-off:** it describes
+fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) and **v0.12.28** (the owner's three yeses; pushed). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
 ## 0. The art line — 64 px per metre and the Rika clips landed, the owner's answers, the sessions still out (2026-11-29)
 
-*Written at v0.12.22 and brought up to date at each landing (now v0.12.27); §1 onward is as
+*Written at v0.12.22 and brought up to date at each landing (now v0.12.28); §1 onward is as
 v0.12.21 left it, except the pilot's bullet in §1, the table and the check counts in §2, the
 answered questions in §4 and three lines in §5.*
 
-- **Branch `claude/art-pilot-phase-1-8db562`, v0.12.27** (v0.12.26 and v0.12.27 are docs only; worktree
+- **Branch `claude/art-pilot-phase-1-8db562`, v0.12.28** (v0.12.26 to v0.12.28 are docs only; worktree
   `.claude/worktrees/recruitment-shelter-map-4f6988`): `main`'s v0.12.21, the art pilot's two
   commits merged (v0.12.22), the `scale-64` session's branch merged (v0.12.23), and the
   `rika-anim` session's work merged twice (v0.12.24 the tool and five clips, v0.12.25 the
-  hook-up). **Not
-  pushed; `main` and `LocalTimeScale` are still v0.12.21.** It is the branch the sessions' work
+  hook-up). **Pushed 2026-11-29 on the
+  owner's "All yes": `main`, `LocalTimeScale` (the main checkout) and origin are at v0.12.28.** It is the branch the sessions' work
   is landed on, one at a time, on the owner's word, by whoever integrates. The version trio,
   `KNOWLEDGE.md`, `Migration.md`, `CLAUDE.md` / `AGENTS.md` and this file are the integrator's:
   a session commits unversioned on its own branch and hands its text over in
@@ -92,6 +92,18 @@ answered questions in §4 and three lines in §5.*
   - *Corrected at v0.12.27:* v0.12.26 of this file read the owner's "1, 2 … is fine" as "keep
     the frozen frame" before the page's database had been read. Read the page before reading
     a short chat answer about it.
+  - "All yes. Also for the standable part it should be lighter, for now. But we also can make
+    future edition, for example, create a palate to distinguish the front battlefield and the
+    decorations/background. Move to opus and try to generate an interactive demo for now."
+    The three yeses answered: move `vk-foes` and `mugshots` to Opus (done with
+    `set_session_model`, from their next turn); start the stun change in its own session
+    (**`stun-clip`, on Opus 5.5**, cut from v0.12.27: fighters only, a before-and-after clip for
+    the owner); push (v0.12.28, the line above). **House rule 3 is answered: a standable top
+    is lighter than what is around it, for now.** The palette idea is in `Docs/IDEAS.md`.
+    House rule 4 (nothing hangs into the fighting space) is still open. `vk-kit` was told to
+    make its first deliverable an interactive demo the owner can open over Remote Control: a
+    published page with the separated pieces as parallax layers and a camera that moves. The
+    lead session cannot change its own model; the owner picks it in the model menu.
 - **Usage, 2026-11-29 about 08:55 local:** the weekly Fable limit was at **91 %** (71 % at
   07:40) and the 5-hour window at 79 %. `vk-foes`, `mugshots` and the lead session run on
   Fable; `vk-kit` runs on Opus. A session can be moved to Opus with `set_session_model`: the
@@ -235,7 +247,7 @@ answered questions in §4 and three lines in §5.*
 | 0.12.23 | `b98a867` | **64 px per metre on a 1 m grid** (the `scale-64` session's branch, merged): `Units.PixelsPerMeter` 64 with the world camera at zoom 0.5; map format 3 and `MapGridUpgrade`; footprints doubled, `autotileSpan` 2 for atlases painted on the 2 m cell; typed pixel numbers in world code became metres; effects meet the world in `VfxDirector.WorldScale`; saved maps go to `user://maps_1m`; `Tools/scale64/` | `Tools/scale64/README.md`, `Docs/_handoff/scale-64.md`, KNOWLEDGE Conventions and v0.12.23 |
 | 0.12.24 | `49a9882` | **Rika animation, tried on Pixolotl** (the `rika-anim` session's branch, merged): `Tools/rika/`, five 256 px clips her kit had no art for, her bubble art from Unity, the write-up and verdict. Art, tools and docs; no clip is played yet. Also: the boss check's unsteady "black prison on foes" probe fixed (it failed 1 run in 6) | `Docs/Art/RikaAnimation.md`, KNOWLEDGE v0.12.24 |
 | 0.12.25 | `0960b4a` | **Pixolotl is animated** (the `rika-anim` session's hook-up, merged): twelve clips written into her scene from data by `Tools/rika/animator.py`; `SpriteFit` for sheets of two sizes; hurt from the flinch frame, dead from `Died`; `PixolotlAnimCheck` (111) | `Docs/Art/RikaAnimation.md` §7–§8, `40-QA.md` §(2), KNOWLEDGE v0.12.25 |
-| 0.12.26–27 | `4dcb14c`, — | **The owner's picks of 2026-11-29 recorded** (docs only): crab A1, seagull S2, white poop, Pomegraknight's faces approved, the four town and castle concepts approved; the `vk-kit` session on Opus takes the concept-to-game work over from `beach-art`; v0.12.27 corrects the stun answer (the owner picked "play the stun clip") and records the originals' folder; the stun change waits for its own session | §0, §4 |
+| 0.12.26–28 | `4dcb14c`, `1875bfc`, — | **The owner's picks of 2026-11-29 recorded** (docs only): crab A1, seagull S2, white poop, Pomegraknight's faces approved, the four town and castle concepts approved; the `vk-kit` session on Opus takes the concept-to-game work over from `beach-art`; v0.12.27 corrects the stun answer (the owner picked "play the stun clip") and records the originals' folder; the stun change waits for its own session | §0, §4 |
 
 **Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.12.25, all passing:
 
@@ -350,10 +362,10 @@ camera, T50 §6). In parallel, the art pilot's phase 2 once the owner answers it
   rules; pushing to GitHub. The owner's picks are saved in the page's database (collection
   `answers`, document `owner`; read it with `ArtifactData` `get`) and are then passed to the
   session that waits for each.
-- **The art pilot's seven questions — answered 2026-11-28** (§0). Still open from question 5: a
-  light cap on every walkable top, and nothing hanging into the fighting band. The Vanilla
-  Kingdom's lock has both (`BeachTileSet.md` §2, §4); whether they are house rules for all nine
-  worlds is the owner's to say.
+- **The art pilot's seven questions — answered 2026-11-28** (§0). From question 5, the light
+  top is answered (2026-11-29: "for the standable part it should be lighter, for now"); nothing
+  hanging into the fighting band is still open. The Vanilla Kingdom's lock has both
+  (`BeachTileSet.md` §2, §4).
 - **From the sessions (2026-11-29):** where the full-size art originals are to live (538 MB,
   git-ignored, in one worktree — `beach-art` asks for a durable folder); whether a stunned
   fighter plays a `stun` loop (a stunned body holds its frame today — `rika-anim`'s note); the
