@@ -434,7 +434,8 @@ public partial class PixolotlAnimCheck : Node
         body.TakeHit(new HitInfo(10f, Vector2.Zero, LongStun));
         await Until(() => Clip(body) == StunClip, 60);
         Expect(Clip(body) == StunClip && Player(body).SpeedScale > 0f, $"death: the loop never showed (the test's own premise; '{Clip(body)}')");
-        body.TakeHit(new HitInfo(9999f));
+        // A hit that kills shows the flinch first; a hazard tick does not: she dies out of the loop.
+        body.ApplyHazard(9999f, Vector2.Zero);
         Expect(Clip(body) == "dead" && Player(body).IsPlaying() && Mathf.IsEqualApprox(Player(body).SpeedScale, 1f),
             $"death: dying in the stun loop shows '{Clip(body)}' at speed {Player(body).SpeedScale:0.##}, not dead at 1");
         await Ticks(200);
@@ -487,6 +488,17 @@ public partial class PixolotlAnimCheck : Node
         List<Look> after = ExpectStunLoop("Pomegraknight", Reel(), atHit, "pome_stun.png");
         Expect(after.Count > 4 && after.GetRange(2, after.Count - 2).TrueForAll(l => l.Clip == "idle" && l.Playing),
             "Pomegraknight: after the loop his animator did not pick idle");
+
+        // Killed in the loop: his kit starts no death clip, so the loop holds its frame, as a
+        // body killed in a held stun is held.
+        body.TakeHit(LongHit());
+        await Until(() => Clip(body) == StunClip && !body.InHitStop, 60);
+        await Ticks(6);
+        body.TakeHit(new HitInfo(99999f));
+        Texture2D atDeath = Sprite(body).Texture;
+        await Ticks(30);
+        Expect(body.IsDefeated && Clip(body) == StunClip && Mathf.IsZeroApprox(player.SpeedScale) && Sprite(body).Texture == atDeath,
+            $"Pomegraknight: killed in the loop he shows '{Clip(body)}' at speed {player.SpeedScale:0.##}, not its frame held");
         Retire(body, pad);
     }
 

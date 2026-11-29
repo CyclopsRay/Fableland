@@ -1589,6 +1589,9 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		LivesRemaining = Mathf.Max(0, LivesRemaining - 1);
 		Sprite.Modulate = new Color(0.4f, 0.4f, 0.4f);
 		Velocity = _intentVel = _externalVel = Vector2.Zero;
+		// _Process stops at a dead body, so a stun clip would loop on: hold its frame, as a body
+		// killed in a held stun is held. A kit with a death clip starts it from Died, after this.
+		if (Anim != null && LastAnim == StunClip) Anim.SpeedScale = 0f;
 		_stunTimer = 0f;
 		_trappedTimer = 0f;
 		IsBurning = false;
