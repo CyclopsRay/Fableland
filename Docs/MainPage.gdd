@@ -104,6 +104,9 @@ The sketch: `Docs/Art/MainPage/owner_sketch.jpg` (original in
    implemented for now. Also, it doesn't share the normal save spot. Only when the lamp is off will
    show the endless mode, and it only have one save." (And on the old question about Testing: "I
    don't understand the last question".)
+14. 2026-11-30: "We dont need a seperate testing bottom. It is the DEBUG. everything related to
+   testing and debugging should be enabled under the debug mode. To put the quill back, click its
+   original place, or esc, both are fine."
 
 ## 2. The page
 
@@ -161,17 +164,20 @@ and 2 **far** (small, hazy), 6 the centre: the abyss, the tornado and the VOID k
 - One zone is "hovered" at a time; the zones' hit areas are the polygons the dividing lines
   cut, the VOID king's figure and vortex being zone 6.
 
-## 5. The six icons (bottom-left)
+## 5. The icons (bottom-left)
 
 Round icon buttons in one row in the bottom-left corner, in the sketch's order: **settings,
-map creation, testing, credits, trophy, dictionary**. They are interface (Godot buttons), not
-painted into the art. Today Map Creation shows in debug builds only (audit v0.11.1 #4); whether
-testing does the same is TBD. Testing, credits, trophy and dictionary have no screens yet.
+map creation, credits, trophy, dictionary**. They are interface (Godot buttons), not painted into
+the art. Today Map Creation shows in debug builds only (audit v0.11.1 #4). Credits, trophy and
+dictionary have no screens yet. **The sketch's sixth icon, testing, is gone** (brief 14): testing
+is part of DEBUG mode, not a button of its own.
 
 - **Quit** sits on its own in the **bottom-right corner** (the owner, brief 8).
 - **Testing**, the owner's definition (brief 8): pick any level and play **a real match** in it,
   configuring the items, the character set, the day, the tier and so on — like Map Creation's
-  playtest, but a real match. Building it is a later detail session.
+  playtest, but a real match. **It lives under DEBUG mode** (brief 14): everything for testing and
+  debugging is enabled by the DBG switch (`DebugManager.Instance.Enabled`), with no separate
+  button. Building it is a later detail session.
 
 ## 5b. The save page — a book (the owner's sketch, 2026-11-30)
 
@@ -242,8 +248,8 @@ Clicking a page plays that save (this draft's proposal, not contradicted).
 page becomes blank again. So a page is emptied either by finishing its run or by writing a new game
 over it with the quill (which marks the erased run as defeated); there is no separate delete in the
 book. (The delete button of branch `claude/eloquent-meitner-e0caf7` serves today's slot panel until
-the book replaces it.) *TBD:* how the quill is put back without using it (click the post again, or
-Esc, is this draft's guess).
+the book replaces it.) **Putting the quill back** without using it: click its place on the post,
+or press Esc (brief 14).
 
 ### Starting a new game (the owner, brief 11)
 
@@ -378,23 +384,16 @@ What round 1 showed (superseded by the owner's brief 5):
 
 ## 9. Open questions for the owner
 
-Answered so far (§1, briefs 7–13): the background, the zones and the realms; the VOID king (a
-blurred, unfixed figure); zone 6 continues the last run, Pomegraknight opens the save book; Quit
-bottom-right; Testing; zones 1–4 hover only; the save book (SB-A, three cycling pages, the page
-contents, the lamp and Endless darkness with its own single save, the seed typed on the keyboard,
-the quill, a finished run emptying its page, the new-game bubble, picking and unlocking a world,
-the Vanilla Kingdom always open, DEBUG mode, the Cloud Court's colour). Still open:
+All answered (§1, briefs 1–14) except what the owner has set aside for later:
 
-1. **Testing in the players' version.** When the game is exported for players, the DBG button and
-   Map Creation are hidden — they only show when the game runs from the Godot editor. Should the
-   Testing icon be hidden the same way, or should players see Testing too?
-2. How the quill is put back without using it (this draft: click the post again, or Esc).
-3. Endless darkness: what the mode does — later (not to be built now).
+1. Endless darkness: what the mode does, and its save page — not to be built now.
+2. The Cloud Court as a playable world: its `WorldDef` and its realm (its colour is settled).
 
 ## 10. Decisions log
 
 | Date | Decision | Why | By |
 |---|---|---|---|
+| 2026-11-30 | No Testing icon: testing and every debugging tool live under DEBUG mode (the DBG switch). The quill goes back by clicking its place or Esc. | The owner's brief 14. | the owner |
 | 2026-11-30 | DEBUG mode = the DBG button's switch. The Cloud Court's colour = its silk background's purple. A finished run (won or lost) empties its page. Seeds are typed on the keyboard. Endless darkness has one save of its own, shown only while the lamp is out; not built for now. | The owner's brief 13. | the owner |
 | 2026-11-30 | The Vanilla Kingdom's page is always open. | The owner: "Yes, always open". | the owner |
 | 2026-11-30 | Picking a world page chooses the starting kingdom: its name appears under the opening line in its colour with a question mark; the page again or the name starts the game. A page unlocks once its realm's BOSS has been beaten in an earlier game; DEBUG mode unlocks all. | The owner's brief 12. | the owner |

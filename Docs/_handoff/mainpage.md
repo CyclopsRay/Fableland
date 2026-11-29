@@ -220,11 +220,12 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 
 ## 4. Still open
 
-1. **Testing in the players' version:** exported builds hide the DBG button and Map Creation (they
-   show only when run from the Godot editor). Hide the Testing icon the same way, or show it to
-   players? (Reworded: the owner did not understand the first wording.)
-2. How the quill is put back without using it (draft: click the post again, or Esc).
-3. Endless darkness: what the mode does — later.
+The owner answered everything (brief 14, 2026-11-30: "We dont need a seperate testing bottom. It is
+the DEBUG. everything related to testing and debugging should be enabled under the debug mode. To
+put the quill back, click its original place, or esc, both are fine."). Set aside for later by the
+owner: Endless darkness (the mode and its single save) and the Cloud Court as a playable world (a
+`WorldDef` and a realm; its colour is settled). The concept phase is complete; the build is the
+detail sessions of `Docs/MainPage.gdd` §8.
 
 ## 5. For the integrator
 
