@@ -150,6 +150,29 @@ over its last 0.4 s. The real sheet only has to be dropped in.
 - `PoopHazard.LayArt` looks for the surface through the box's own height, so it follows
   `LingerBox`.
 
+## The plan once the owner has picked (crab, gull, poop)
+
+1. **The crab's pose sheet** — `VKF-CRAB`, GPT Image 2.5, 1:1, 20 Tripo credits, with the
+   picked candidate attached as the input picture (it is in the page's history, a few entries
+   down; beach-art's hand-off says how to put a history picture on the page's file input).
+   Sixteen key poses on the pilot's contract (`walk0-3`, `angry0-3`, `crouch`, `spring`,
+   `apex`, `land`, `dead`, `shell`, `ball`, `pop`), so every clip the scene has today exists
+   the same day, with the code-driven rock. The `FOES["crab"]` entry then only changes its
+   `sheet` id (and `width_m` if the new crab should be a set width).
+2. **Rika for the two walks** (`Docs/Art/RikaAnimation.md` §0, its advice for the crab): the
+   rest pose as start and end picture, a tilted sheet pose as the middle one; `patrol` first,
+   shown to the owner, then `aggro`. 8 Rika credits a clip, so 16, and up to 24 with the one
+   re-roll the write-up budgets for two clips; 142 were left on 2026-11-29 and the rika
+   session may need some. **Tell the owner the count and the cost before the first call.**
+   All seven clips through Rika would be 56 credits plus re-rolls; the one-shots (`jump`,
+   `fall`, `land`, `death`, `spawn_burst`) read well as key poses, so they are not worth it.
+3. **The seagull's sheet** — `VKF-GULL` (the draft prompt is in the recipe; fill `gull_look`
+   and `poop_look` from the pick, attach the picked gull), 20 credits; `build_foes.py seagull`
+   then writes `SeagullFoe.tscn`, `Poop.tscn`, `PoopSplat.tscn`. Its `fly` loop is the Rika
+   candidate there (8 credits), after the crab's walk has shown what Rika does with a foe.
+4. Captures (`stage_foes.gd --do=strips,states,boss,live,gull` and the two films), the
+   suites, `FOES.gdd` §3/§4 "Look and animation", this file.
+
 ## Not done / left
 
 - Everything that needs an image (see "Where it stands").
