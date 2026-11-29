@@ -159,6 +159,70 @@
    "input": "MP-L2 (from the Tripo history)",
    "what": "Round 1c: MP-L2 with its anatomy corrected (the owner: Cleopastar has an extra hand, Pixolotl's hands merge and she has a second tail, PumpKing's gloves have four and five fingers, Sifu Pangda's feet are odd); the poses kept.",
    "prompt": "Edit the attached character sheet. Keep everything exactly as it is (the five characters, their poses, sizes and places, their designs and colours, the watercolour-and-ink style and the flat magenta background) and fix only these drawing mistakes. 1, Pixolotl (left): her two outstretched hands are drawn merged into one; draw them as two separate small hands. Remove the extra curled tail at her top left; she keeps only the long tail below her. 2, PumpKing: make his two black gloves match, each with four fingers and a thumb. 3, Cleopastar (middle): there is an extra third hand beside her shoulder; remove it. She keeps one hand holding the staff up and one hand casting the ring of stars. 4, Sifu Pangda: his kicking foot floats near his shoulder, detached; attach it properly to the end of his kicking leg, which thrusts out to the left; his other leg bends beneath him with its foot. 5, Pomegraknight (right, seen from behind): show her second armoured boot below the cape and her left gauntlet at her side. No other changes, no text."
+  },
+  {
+   "id": "MP-VK",
+   "file": "MP-VK.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-VK.png",
+   "size": [
+    1024,
+    1792
+   ],
+   "bytes": 1722954,
+   "generated": "2026-11-30 00:40",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/540bdfb1-217b-4f50-8d82-926a030e290c/image.png",
+   "input": "Docs/Art/MainPage/ref/vk_ref.jpg",
+   "what": "Round 2: the VOID king as his own layer, a blurred figure, painted on white so it can be cut out by its darkness.",
+   "prompt": "A single character figure for a storybook game's title screen, painted in loose watercolour and ink like the storm in the attached picture: the shadow king of the void, a tall silhouette in a long black hooded coat, softly blurred, its edges dissolving into swirling wisps of black ink; inside the hood only darkness and two small red glowing points. Front view, the whole figure, centred, about two thirds of the picture's height, on one perfectly flat pure white background. No ground, no shadow, no scenery, nothing else, no text."
+  },
+  {
+   "id": "MP-VKS",
+   "file": "MP-VKS.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-VKS.png",
+   "size": [
+    1024,
+    1792
+   ],
+   "bytes": 1755181,
+   "generated": "2026-11-30 00:42",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/f357da17-8f1a-4bd2-9024-a87cfa9da70d/image.png",
+   "input": "MP-VK (from the Tripo history)",
+   "what": "Round 2: the VOID king's evil smile (the zone-6 hover), an edit of MP-VK.",
+   "prompt": "Edit the attached picture. Keep everything exactly as it is: the figure, its shape, its blurred ink wisps, the two red points and the pure white background. Add only a smile: a wide, thin crescent grin glowing red in the darkness of the hood, just below the two red points. No text."
+  },
+  {
+   "id": "SB-A",
+   "file": "SB-A.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/SB-A.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3745358,
+   "generated": "2026-11-30 00:38",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/2fefbc1b-933b-485a-998c-d36abadd057b/image.png",
+   "input": "Docs/Art/MainPage/ref/savebook_board.jpg",
+   "what": "Round 2: the save book, on a desk at the edge of the void.",
+   "prompt": "Concept art for the save screen of a 2.5D fighting game whose worlds are torn from storybooks, 16:9, painted in the same loose watercolour and ink as the reference painting at the top right of the attached board: washed, pale tones, rough paper, dramatic light. Follow the hand-drawn sketch on the left of the board for the layout. A large open book lies in the middle, seen slightly from above; each save is one spread, and the edges of many pages are stacked on its left side. On the left page: a heading, a row of three small round portrait medallions of fighters (faces like those at the bottom right of the board), each with a small round gem beneath it, then two short lines of text. A ribbon bookmark hangs from the top of the gutter with a little paper tag on it. The right page holds a few handwritten lines. Top left: an oil lamp on a tall stand, its small flame glowing. Top right: a round-topped wooden post with a big white feather quill leaning against it. Bottom left and bottom right: a simple painted arrow on each side for turning the pages. Setting: the book rests on an old wooden desk lit by the lamp; at the edges of the picture the darkness of the VOID creeps in, scattered with tiny stars. Text: write only Save 1 as the heading, Day 12 as the second line and SEED on the bookmark's tag; every other line is illegible handwriting. No logo, no interface frame."
+  },
+  {
+   "id": "SB-B",
+   "file": "SB-B.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/SB-B.png",
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 1706606,
+   "generated": "2026-11-30 00:38",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/7cc46de6-d8d0-45e0-871c-3aa3e6f6d497/image.png",
+   "input": "Docs/Art/MainPage/ref/savebook_board.jpg",
+   "what": "Round 2: the save book, floating above the continent of the title screen.",
+   "prompt": "Concept art for the save screen of a 2.5D fighting game whose worlds are torn from storybooks, 16:9, painted in the same loose watercolour and ink as the reference painting at the top right of the attached board: washed, pale tones, rough paper, dramatic light. Follow the hand-drawn sketch on the left of the board for the layout. A large open book lies in the middle, seen slightly from above; each save is one spread, and the edges of many pages are stacked on its left side. On the left page: a heading, a row of three small round portrait medallions of fighters (faces like those at the bottom right of the board), each with a small round gem beneath it, then two short lines of text. A ribbon bookmark hangs from the top of the gutter with a little paper tag on it. The right page holds a few handwritten lines. Top left: an oil lamp on a tall stand, its small flame glowing. Top right: a round-topped wooden post with a big white feather quill leaning against it. Bottom left and bottom right: a simple painted arrow on each side for turning the pages. Setting: the book, the lamp and the post float in the pale sky high above the ruined continent of the title screen, the black typhoon of the VOID far behind them, a few torn pages drifting. Text: write only Save 1 as the heading, Day 12 as the second line and SEED on the bookmark's tag; every other line is illegible handwriting. No logo, no interface frame."
   }
  ],
  "note": "Main-page concept art. Originals live outside git, in ArtOriginals/MainPage/."

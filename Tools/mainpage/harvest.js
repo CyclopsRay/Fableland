@@ -21,6 +21,12 @@
     // round 1c: the owner's corrections
     ["MP-L2F", "Edit the attached character sheet", "fix only these drawing mistakes", 0],
     ["MP-D2", "Repaint the attached picture as one seamless", "colossal black typhoon", 0],
+    // round 2 (2026-11-30): the main page's two missing layers, the save book
+    ["MP-BGC", "Edit the attached painting", "paint them in full, warm, living colours", 0],
+    ["MP-VK", "A single character figure", "the shadow king of the void", 0],
+    ["MP-VKS", "Edit the attached picture", "Add only a smile", 0],
+    ["SB-A", "Concept art for the save screen", "old wooden desk", 0],
+    ["SB-B", "Concept art for the save screen", "float in the pale sky", 0],
   ];
   const list = Array.from(document.querySelectorAll('div')).find(d => {
     const c = (d.className || '').toString();

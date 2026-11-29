@@ -62,6 +62,35 @@
    "what": "Round 1c: the final pass again, on a composite of MP-L1 and the corrected figures (Cleopastar and Sifu Pangda a little smaller), the VOID king hidden in a black typhoon.",
    "input": "Docs/Art/MainPage/ref/composite2.jpg",
    "prompt": "Repaint the attached picture as one seamless, finished watercolour illustration: the title screen of a storybook fighting game. Keep the composition and the camera exactly: the steep bird's-eye view of the continent, the five lands, the chasms of void with their stars, the waterfalls and the falling pieces of land, and the five flying protagonists at the same places and sizes. Keep the five protagonists exactly as they are in the attached picture, with their designs, poses and anatomy: the same hands, fingers, arms, legs, feet and tails; add or remove no limbs. Make it one painting: loose wet-on-wet watercolour on rough paper, soft natural granulation rather than a uniform speckle, ink accents and splatters, extreme perspective, enormous tension. The protagonists fly high above the land, lit by the same pale sky, wind tearing at their capes and robes; the two far ones (top left and top right) are softened by atmospheric haze. In the centre, replace the thin tornado and the dark figure with a colossal black typhoon: a vast spiral storm of black cloud that engulfs the whole central region of the map, its arms sweeping over the abyss and the inner ends of the chasms. The VOID king is hidden inside it: no clear figure, at most a dim suggestion of a shape and two faint red eyes deep in the storm. Drain the lands of colour: faded greys and the palest tints, ruined and dying; only the protagonists keep their full colour, and only the void and the typhoon are deep black. Keep the bottom-left corner quiet. No text, no lettering, no logo, no interface, no borders."
+  },
+  "MP-BGC": {
+   "what": "Round 2 (2026-11-30): the background in colour, what a hovered zone switches to; an edit of bg_rest so the two line up.",
+   "input": "Docs/Art/MainPage/layers/bg_rest.jpg",
+   "prompt": "Edit the attached painting. Keep the picture exactly as it is (the composition, every line and shape, the void with its stars, the waterfalls, the falling pieces, the dark storm in the middle, the paper texture) and change only the colours of the five lands: paint them in full, warm, living colours, as they were before the void came. Bottom: green fields, red roofs, a golden road and a blue harbour. Left: golden sand and warm sunlit stone. Right: jade bamboo forests and misty green mountains. Top left: lush green jungle around a sunlit stone pyramid. Top right: violet dusk, purple trees and warm lit windows in the castle. The void and the storm stay black. No text.",
+   "failed_first_prompt": "Edit the attached painting. Keep everything exactly as it is: the composition, every line and shape, the bird's-eye view, the chasms of void with their stars, the waterfalls, the falling pieces, the black typhoon and its two faint red eyes, the watercolour paper texture. Change only the colour of the five lands: give them back their full, living colours, as if the void had never touched them. Bottom: the Vanilla Kingdom's green fields, warm red roofs, golden road and blue harbour. Left: Starland's golden sand and warm sunlit stone. Right: the Banboo Maze's jade bamboo forests and misty green mountains. Top left: the Forgotten City's lush jungle green and sunlit stone pyramid. Top right: the Kingdom of Horror's violet dusk, dark purple trees and warm lit windows. The void, the chasms and the typhoon stay deep black. No text.",
+   "note": "The first wording failed in Tripo at 00:37 (refunded); reworded."
+  },
+  "MP-VK": {
+   "what": "Round 2: the VOID king as his own layer, a blurred figure, painted on white so it can be cut out by its darkness.",
+   "input": "Docs/Art/MainPage/ref/vk_ref.jpg",
+   "prompt": "A single character figure for a storybook game's title screen, painted in loose watercolour and ink like the storm in the attached picture: the shadow king of the void, a tall silhouette in a long black hooded coat, softly blurred, its edges dissolving into swirling wisps of black ink; inside the hood only darkness and two small red glowing points. Front view, the whole figure, centred, about two thirds of the picture's height, on one perfectly flat pure white background. No ground, no shadow, no scenery, nothing else, no text.",
+   "failed_first_prompt": "A single figure for a game's title screen, painted in loose watercolour and ink like the storm in the attached picture: the VOID king, a tall, faceless, blurred shadow in a long black hooded coat, its outline smudged and dissolving into swirling black wisps like the typhoon, only two small glowing red eyes in the dark of the hood. Front view, the whole figure, centred, filling about two thirds of the picture's height. On one perfectly flat, pure white background: no ground, no shadow, no scenery, no storm around it, nothing else, no text.",
+   "note": "The first wording failed in Tripo at 00:38 (refunded); reworded."
+  },
+  "MP-VKS": {
+   "what": "Round 2: the VOID king's evil smile (the zone-6 hover), an edit of MP-VK.",
+   "input": "MP-VK (from the Tripo history)",
+   "prompt": "Edit the attached picture. Keep everything exactly as it is: the figure, its shape, its blurred ink wisps, the two red points and the pure white background. Add only a smile: a wide, thin crescent grin glowing red in the darkness of the hood, just below the two red points. No text."
+  },
+  "SB-A": {
+   "what": "Round 2: the save book, on a desk at the edge of the void.",
+   "input": "Docs/Art/MainPage/ref/savebook_board.jpg",
+   "prompt": "Concept art for the save screen of a 2.5D fighting game whose worlds are torn from storybooks, 16:9, painted in the same loose watercolour and ink as the reference painting at the top right of the attached board: washed, pale tones, rough paper, dramatic light. Follow the hand-drawn sketch on the left of the board for the layout. A large open book lies in the middle, seen slightly from above; each save is one spread, and the edges of many pages are stacked on its left side. On the left page: a heading, a row of three small round portrait medallions of fighters (faces like those at the bottom right of the board), each with a small round gem beneath it, then two short lines of text. A ribbon bookmark hangs from the top of the gutter with a little paper tag on it. The right page holds a few handwritten lines. Top left: an oil lamp on a tall stand, its small flame glowing. Top right: a round-topped wooden post with a big white feather quill leaning against it. Bottom left and bottom right: a simple painted arrow on each side for turning the pages. Setting: the book rests on an old wooden desk lit by the lamp; at the edges of the picture the darkness of the VOID creeps in, scattered with tiny stars. Text: write only Save 1 as the heading, Day 12 as the second line and SEED on the bookmark's tag; every other line is illegible handwriting. No logo, no interface frame."
+  },
+  "SB-B": {
+   "what": "Round 2: the save book, floating above the continent of the title screen.",
+   "input": "Docs/Art/MainPage/ref/savebook_board.jpg",
+   "prompt": "Concept art for the save screen of a 2.5D fighting game whose worlds are torn from storybooks, 16:9, painted in the same loose watercolour and ink as the reference painting at the top right of the attached board: washed, pale tones, rough paper, dramatic light. Follow the hand-drawn sketch on the left of the board for the layout. A large open book lies in the middle, seen slightly from above; each save is one spread, and the edges of many pages are stacked on its left side. On the left page: a heading, a row of three small round portrait medallions of fighters (faces like those at the bottom right of the board), each with a small round gem beneath it, then two short lines of text. A ribbon bookmark hangs from the top of the gutter with a little paper tag on it. The right page holds a few handwritten lines. Top left: an oil lamp on a tall stand, its small flame glowing. Top right: a round-topped wooden post with a big white feather quill leaning against it. Bottom left and bottom right: a simple painted arrow on each side for turning the pages. Setting: the book, the lamp and the post float in the pale sky high above the ruined continent of the title screen, the black typhoon of the VOID far behind them, a few torn pages drifting. Text: write only Save 1 as the heading, Day 12 as the second line and SEED on the bookmark's tag; every other line is illegible handwriting. No logo, no interface frame."
   }
  },
  "ledger": [
@@ -225,9 +254,98 @@
    "input": "MP-L2",
    "result": "failed in Tripo, refunded",
    "kept": "no"
+  },
+  {
+   "id": "SB-A",
+   "time": "2026-11-30 00:38 (Tripo's clock)",
+   "model": "GPT Image 2.5",
+   "aspect": "16:9",
+   "images": 1,
+   "credits": 20,
+   "input": "Docs/Art/MainPage/ref/savebook_board.jpg",
+   "result": [
+    1792,
+    1024
+   ],
+   "tripo": "20261130/2fefbc1b-933b-485a-998c-d36abadd057b/image.png",
+   "kept": "for the owner's review"
+  },
+  {
+   "id": "SB-B",
+   "time": "2026-11-30 00:38 (Tripo's clock)",
+   "model": "GPT Image 2.5",
+   "aspect": "16:9",
+   "images": 1,
+   "credits": 20,
+   "input": "Docs/Art/MainPage/ref/savebook_board.jpg",
+   "result": [
+    1376,
+    768
+   ],
+   "tripo": "20261130/7cc46de6-d8d0-45e0-871c-3aa3e6f6d497/image.png",
+   "kept": "for the owner's review"
+  },
+  {
+   "id": "MP-VK",
+   "time": "2026-11-30 00:40 (Tripo's clock)",
+   "model": "GPT Image 2.5",
+   "aspect": "9:16",
+   "images": 1,
+   "credits": 20,
+   "input": "Docs/Art/MainPage/ref/vk_ref.jpg",
+   "result": [
+    1024,
+    1792
+   ],
+   "tripo": "20261130/540bdfb1-217b-4f50-8d82-926a030e290c/image.png",
+   "kept": "for the owner's review"
+  },
+  {
+   "id": "MP-VKS",
+   "time": "2026-11-30 00:42 (Tripo's clock)",
+   "model": "GPT Image 2.5",
+   "aspect": "9:16",
+   "images": 1,
+   "credits": 20,
+   "input": "MP-VK (from the Tripo history)",
+   "result": [
+    1024,
+    1792
+   ],
+   "tripo": "20261130/f357da17-8f1a-4bd2-9024-a87cfa9da70d/image.png",
+   "kept": "for the owner's review"
+  },
+  {
+   "id": "MP-BGC (first wording)",
+   "time": "2026-11-30 00:37",
+   "model": "GPT Image 2.5",
+   "images": 0,
+   "credits": 0,
+   "result": "failed in Tripo, refunded",
+   "kept": "no"
+  },
+  {
+   "id": "MP-VK (first wording)",
+   "time": "2026-11-30 00:38",
+   "model": "GPT Image 2.5",
+   "images": 0,
+   "credits": 0,
+   "result": "failed in Tripo, refunded",
+   "kept": "no"
+  },
+  {
+   "id": "MP-BGC (second wording)",
+   "time": "2026-11-30 00:39",
+   "model": "GPT Image 2.5",
+   "images": 0,
+   "credits": 0,
+   "result": "failed in Tripo, refunded",
+   "kept": "no"
   }
  ],
  "ledger_note": "Round 1: 5 images (MP-A..MP-H6); round 1b: 3 (MP-L1, MP-L2, MP-D); round 1c after the owner's corrections: 2 (MP-L2F, MP-D2), one failed attempt refunded. 10 images, 200 credits in all (the counter read 1440 before the first job and 1240 after MP-D2): the cap of 10 is used up.",
  "owner_round_1b": "The owner, 2026-11-29, after round 1: a bird's-eye view over the whole continent (our map), extreme perspective, the near three protagonists larger and the far two smaller, every city seen from above with a few features (VK: coastline, small towns, castles), new poses unlike the game's, all in watercolour with extreme tension; the black lines are the void spreading from the middle of the map and cutting the continent apart, with rivers pouring into it, the darkness behind it, collapsing city pieces falling, a few stars in it; paint layer by layer if one picture cannot hold it all.",
- "owner_round_1c": "The owner, 2026-11-29, on MP-D: the idea is right, but all five figures have problems: Cleopastar has an extra hand, Pixolotl's two hands merge and she has an extra tail, PumpKing has four fingers on one hand and five on the other, Sifu Pangda's feet are odd; the poses are about right; Cleopastar and Sifu Pangda could be a little smaller; the VOID in the middle need not be clear: he hides in the typhoon, the whole area surrounded by the black typhoon."
+ "owner_round_1c": "The owner, 2026-11-29, on MP-D: the idea is right, but all five figures have problems: Cleopastar has an extra hand, Pixolotl's two hands merge and she has an extra tail, PumpKing has four fingers on one hand and five on the other, Sifu Pangda's feet are odd; the poses are about right; Cleopastar and Sifu Pangda could be a little smaller; the VOID in the middle need not be clear: he hides in the typhoon, the whole area surrounded by the black typhoon.",
+ "owner_round_2": "The owner, 2026-11-30 (via the integrator): '1 main page yes let's generate it. Quit is right bottom corner. Testing is that we can select an arbitrary level to test, basically what we already have in the map creation, but a real match that you can config your item, character set, day, tier and so on. The page is like this. The feather pen is for deleting a slot. on the page is the details' (with the save-book sketch, owner_sketch_savebook.jpg). Round 2 cap: 10 images.",
+ "ledger_note_round2": "Round 2 (2026-11-30): 4 images, 80 credits (1240 -> 1160): SB-A, SB-B, MP-VK, MP-VKS; three failed attempts refunded (MP-BGC twice, MP-VK once). The colour background was made in code instead (build_round2.py --colour). Cap 10: 6 left."
 }

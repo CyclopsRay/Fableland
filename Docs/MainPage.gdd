@@ -57,6 +57,12 @@ The sketch: `Docs/Art/MainPage/owner_sketch.jpg` (original in
    represent it. 5. clicking zone 6 means continue the last wave. click pomo means open the save
    list. Also we need to work on the save list. Currently we cannot delete a save, so add that
    button. The save page will be a book, which I'll describe later."
+8. 2026-11-30 (relayed by the integrator session), with the save-book sketch
+   (`Docs/Art/MainPage/owner_sketch_savebook.jpg`): "1 main page yes let's generate it. Quit is
+   right bottom corner. Testing is that we can select an arbitrary level to test, basically what
+   we already have in the map creation, but a real match that you can config your item,
+   character set, day, tier and so on. The page is like this. The feather pen is for deleting a
+   slot. on the page is the details"
 
 ## 2. The page
 
@@ -106,7 +112,7 @@ and 2 **far** (small, hazy), 6 the centre: the abyss, the tornado and the VOID k
 | **Hover zone 1–5** | That zone's **realm** gets its colour back and the void withdraws from it; the **protagonist does not change, it only floats** (a separate layer, bobbing). The other zones stay at rest. | in 0.4 s, out 0.6 s (TBD) |
 | **Hover zone 6** | The VOID king starts his evil smile; the tornado beneath him starts spiralling, gold gilded at its edge; the cursor turns into a dark spiral that seems to drag you inside (first version: a simple spiral cursor — the owner will refine it). | in 0.4 s, out 0.6 s (TBD) |
 | **Click zone 6** | **Continues the last run** ("continue the last wave"). | — |
-| **Click zone 5** (Pomegraknight) | **Opens the save list** — today's slot panel, which gets a delete button (session *Save list: add a delete-save button*); later a book, which the owner will describe. | — |
+| **Click zone 5** (Pomegraknight) | **Opens the save list: the save book** (§5b). Until it is built, today's slot panel, which got a delete button (branch `claude/eloquent-meitner-e0caf7`, `92f9985`, not landed yet). | — |
 | **Click zone 1–4** | Nothing yet (**TBD**). | — |
 
 - Without a mouse (TBD, a proposal): arrows / the stick move a focus between the six zones and
@@ -120,6 +126,30 @@ Round icon buttons in one row in the bottom-left corner, in the sketch's order: 
 map creation, testing, credits, trophy, dictionary**. They are interface (Godot buttons), not
 painted into the art. Today Map Creation shows in debug builds only (audit v0.11.1 #4); whether
 testing does the same is TBD. Testing, credits, trophy and dictionary have no screens yet.
+
+- **Quit** sits on its own in the **bottom-right corner** (the owner, brief 8).
+- **Testing**, the owner's definition (brief 8): pick any level and play **a real match** in it,
+  configuring the items, the character set, the day, the tier and so on — like Map Creation's
+  playtest, but a real match. Building it is a later detail session.
+
+## 5b. The save page — a book (the owner's sketch, 2026-11-30)
+
+The sketch: `Docs/Art/MainPage/owner_sketch_savebook.jpg`. Concepts: `SB-A.jpg` (the book on a
+lamp-lit desk at the edge of the void) and `SB-B.jpg` (the book floating above the title screen's
+continent), both in the main page's watercolour.
+
+- **An open book** in the middle of the screen, **one save per page**, the edges of the other
+  pages stacked at its left.
+- **The left page:** "Save 1"; a row of the save's fighters as portraits, each with a small circle
+  under it (**TBD** what the circle shows); "Day …"; "details …".
+- **The right page:** more detail lines (**TBD** which details).
+- **A ribbon bookmark** at the gutter with a tag marked **SEED** (the run's seed).
+- **Top left:** an oil lamp on a stand (decoration; **TBD** whether it does anything).
+- **Top right:** a round-topped post with a big **feather quill** leaning on it: **the quill
+  deletes the slot** (the owner), through the save service's delete and its in-panel confirmation
+  (branch `claude/eloquent-meitner-e0caf7`).
+- **Bottom left and right:** arrows that turn the pages.
+- Text on the pages is the game's own (labels), not painted: the art leaves the page blank.
 
 ## 6. What exists today
 
@@ -171,10 +201,14 @@ originals: `ArtOriginals/MainPage/`.
 | `layout.json` | Each fighter's zone, centre and height on the 1792 × 1024 background |
 | `preview.jpg` | The layers put together |
 
-Not made yet: the background **in colour** for the hover (each zone's realm restored). Two ways:
-one Tripo edit of `bg_rest` ("restore the lands' colours, keep everything else") or, without a
-generation, `bg_rest`'s light with MP-L1's colours blurred over it (they do not line up exactly).
-Also the VOID king as his own blurred layer in the typhoon, for the zone-6 smile.
+Made in round 2 (2026-11-30, `Tools/mainpage/build_round2.py`):
+
+| File | What |
+|---|---|
+| `bg_colour.jpg` (full size `ArtOriginals/MainPage/layers/bg_colour.png`) | The background in colour, what a hovered zone switches to: `bg_rest`'s light and shade with MP-L1's colours, blurred and strengthened (two Tripo edits of `bg_rest` failed, so it was made in code; it lines up with `bg_rest` exactly) |
+| `void_king.png`, `void_king_smile.png` | The VOID king at rest and smiling (MP-VK, MP-VKS), cut out by darkness on one 1024 × 1792 canvas, so the two swap without a jump |
+| `void_king_blur.png`, `void_king_smile_blur.png` | The same, blurred (the owner: "a blurred figure") |
+| `hover_demo.jpg` | The layers together: zone 5 hovered (its land in colour) and zone 6 hovered (the smile) |
 
 What round 1b shows (to discuss, not decided):
 
@@ -220,12 +254,14 @@ Pomegraknight opens the save list. Still open:
 1. Where does Quit go — a seventh icon, Esc, or inside settings?
 2. "Testing": which screen is it, and is it hidden in release builds like map creation?
 3. Clicking zones 1–4: does anything happen?
-4. The save list as a book (the owner will describe it).
+4. The save book: which of SB-A / SB-B (or neither); what the circle under each portrait shows;
+   which details go on the pages; whether the lamp does anything; how many pages (saves).
 
 ## 10. Decisions log
 
 | Date | Decision | Why | By |
 |---|---|---|---|
+| 2026-11-30 | Quit in the bottom-right corner. Testing = a real match in any level with its items, character set, day and tier configured (like Map Creation's playtest). The save page is a book (the owner's sketch); its feather quill deletes a slot. | The owner's brief 8. | the owner |
 | 2026-11-29 | The page is built from layers: the background (`Docs/Art/MainPage/layers/bg_rest.jpg`) and one cut-out per protagonist (`fighter_*.png`, placed by `layout.json`); Pomegraknight from MP-L2, the other four from MP-L2F. On hover the realm changes, the protagonist only floats. | The owner's brief 7. | the owner |
 | 2026-11-29 | Zone 6 click continues the last run; Pomegraknight's click opens the save list; the save list gets a delete button, later becomes a book. The VOID king is a blurred, unfixed figure in the typhoon. Numbering free, centre = zone 6. | The owner's brief 7. | the owner |
 | 2026-11-29 | The page: five realms around the VOID, pale, protagonists in colour in the sky; hover restores a zone; zone 6 enters the game; six icons bottom-left. | The owner's brief (§1). | the owner |

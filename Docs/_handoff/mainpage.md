@@ -78,6 +78,29 @@ is used up.** One more attempt failed in Tripo and was refunded (see §5). The c
 for MP-D2: `520,205,200;1220,200,204;360,520,480;1490,540,395;880,760,512` with
 `--out composite2.jpg`. All were sent to the owner. The review page leads with MP-D2 (version 3).
 
+## 2c. Round 2 (2026-11-30) — the owner's brief 8
+
+The owner (via the integrator): "1 main page yes let's generate it. Quit is right bottom corner.
+Testing is that we can select an arbitrary level to test, basically what we already have in the
+map creation, but a real match that you can config your item, character set, day, tier and so
+on. The page is like this. The feather pen is for deleting a slot. on the page is the details",
+with the save-book sketch (copy: `Docs/Art/MainPage/owner_sketch_savebook.jpg`).
+
+| Id / file | What | Path |
+|---|---|---|
+| `layers/bg_colour.jpg` | The background in colour (what a hovered zone switches to), made **in code** (`build_round2.py --colour`): two Tripo edits of `bg_rest` failed | `/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/layers/bg_colour.jpg` |
+| MP-VK → `layers/void_king.png` (+ `_blur`) | The VOID king, painted on white, cut out by darkness | `/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/MP-VK.jpg` |
+| MP-VKS → `layers/void_king_smile.png` (+ `_blur`) | The same with the evil smile (an edit of MP-VK; same canvas) | `/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/MP-VKS.jpg` |
+| `layers/hover_demo.jpg` | The layers together: zone 5 hovered, zone 6 hovered (code) | `/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/layers/hover_demo.jpg` |
+| SB-A | The save book on a lamp-lit desk at the edge of the void | `/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/SB-A.jpg` |
+| SB-B | The save book floating above the title screen's continent | `/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/SB-B.jpg` |
+
+Originals: `/Users/cyclops/fableland/ArtOriginals/MainPage/` (MP-VK.png, MP-VKS.png, SB-A.png,
+SB-B.png; `layers/bg_colour.png`). **4 images, 80 credits (1240 → 1160)**; three failed attempts
+refunded (MP-BGC twice, MP-VK once, first wordings in `prompts.json`). Round-2 cap 10: 6 left.
+All sent to the owner; the review page shows them. Recorded in `Docs/MainPage.gdd`: Quit
+bottom-right, the owner's definition of Testing (§5), the save book (§5b), the new layers (§7).
+
 ## 2. Round 1 — what was made first (superseded by brief 5)
 
 | Id | What | Input | Preview (tracked) | Original (full size, outside git) |
@@ -119,12 +142,11 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 - The game already has a **Zone 6** (`Docs/Zone6.gdd`, the final stage) whose Void Frontier is
   ruled by **the Unwritten**; the owner's "zone 6" may mean the same. Asked (Q6).
 
-## 4. Still open (answered ones are in §1, brief 7)
+## 4. Still open
 
-1. Where does Quit go (not among the six icons)?
-2. What is "testing", and is it hidden from players like map creation?
-3. Clicking zones 1–4: anything?
-4. The save list as a book (the owner will describe it).
+1. Clicking zones 1–4: anything?
+2. The save book: SB-A or SB-B (or neither); what the circle under each portrait shows; which
+   details go on the pages; whether the lamp does anything; how many pages (saves).
 
 ## 5. For the integrator
 
@@ -148,12 +170,9 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 
 ## 6. Next
 
-- Art, before the build (each needs the owner's OK for Tripo images; this round's cap is used up):
-  the background **in colour** for the hover — one edit of `bg_rest` ("restore the lands' colours,
-  keep everything else exactly"), then a mask per zone; the VOID king as a **blurred figure** of
-  his own inside the typhoon (and his smile for the zone-6 hover); the typhoon's spin and gold
-  edge as their own layer if they are to move.
-- Then the detail sessions of `Docs/MainPage.gdd` §8: the page scene replacing `Menu.tscn`'s look
-  (layers from `layout.json`, zone polygons, hover colour per zone, the fighters floating, the
-  spiral cursor on zone 6, the icon row), zone 6 → continue the last run, Pomegraknight → the save
-  list, and the save list as a book once the owner describes it.
+- The owner's pick between SB-A and SB-B, and the save book's details (§4); then the book as
+  layers like the main page (book, desk or sky, lamp, post, quill, arrows), its text being labels.
+- The page scene and the save book are detail sessions (`Docs/MainPage.gdd` §8): the layers are in
+  `Docs/Art/MainPage/layers/` with `layout.json`; the quill calls the delete of
+  `claude/eloquent-meitner-e0caf7` once that branch is landed.
+- Testing (a real match in any level, configured) and Quit (bottom-right) go with the icon row.

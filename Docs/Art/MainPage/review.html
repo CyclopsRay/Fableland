@@ -116,6 +116,11 @@ code { font: 12.5px var(--mono); }
 .layersprev { margin: 0; display: grid; gap: 6px; }
 .layersprev img { width: 100%; height: auto; border-radius: 5px; display: block; cursor: zoom-in; }
 .layersprev figcaption { font-size: 13px; color: var(--ink-2); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pair figure { margin: 0; display: grid; gap: 6px; }
+.pair img { width: 100%; height: auto; border-radius: 5px; display: block; cursor: zoom-in; border: 1px solid var(--line); }
+.pair figcaption { font-size: 13px; color: var(--ink-2); }
+@media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } }
 dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; }
 dialog::backdrop { background: rgba(10,8,14,.86); }
 dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4px; }
@@ -125,11 +130,11 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
 
 <div class="wrap">
   <header class="lede">
-    <div class="eyebrow">Fableland · main page · concept round 1c · 29 Nov 2026</div>
+    <div class="eyebrow">Fableland · main page · round 2 · 30 Nov 2026</div>
     <h1>The main page: the continent from above</h1>
     <p>Your new brief: the whole continent, our map, from high above in extreme perspective; the void spreading from the middle and cutting it apart; every land seen from above; the fighters in new poses, the near ones large and the far ones small; all in watercolour. Painted layer by layer in Tripo (GPT Image 2.5). Round 1's pictures are further down for reference. Nothing is built in the game yet.</p>
     <p class="quote">“The whole theme should looks like a bird view over the whole continent, our map.”</p>
-    <div class="status"><b>10 pictures</b> · 200 credits (1440 → 1240) · this round's cap of 10 is used up · tap your answers below; they save here for the sessions to read · <span class="save" id="save">connecting…</span></div>
+    <div class="status"><b>Round 2: 4 pictures</b> · 80 credits (1240 → 1160) · 6 left in this round · tap your answers below; they save here for the sessions to read · <span class="save" id="save">connecting…</span></div>
   </header>
 
   <section aria-labelledby="b-h">
@@ -167,6 +172,27 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
         <li>The realms are right; the numbering is free as long as the centre is zone 6.</li>
       </ul>
       <figure class="layersprev"><img src="img/layers-preview.jpg" alt="The layers put together: the background without fighters and the five cut-outs on top" loading="lazy"><figcaption>The layers put together: the background (fighters painted out) and five separate cut-outs.</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="r2-h">
+    <h2 id="r2-h">Round 2 · the hover layers and the save book</h2>
+    <p>The background in colour and the VOID king are their own layers now. Below, the layers put together: zone 5 hovered (its land gets its colour back, Pomegraknight lifts) and zone 6 hovered (the VOID king surfaces in the typhoon and smiles). Quit goes in the bottom-right corner; Testing is a real match in any level, set up with its items, fighters, day and tier.</p>
+    <figure class="layersprev"><img src="img/hover_demo.jpg" alt="Two hover states built from the layers: zone 5 in colour, then the VOID king smiling in the typhoon" loading="lazy"><figcaption>Top: cursor on zone 5. Bottom: cursor on zone 6.</figcaption></figure>
+    <h3>The save book, from your sketch</h3>
+    <div class="pair">
+      <figure><img src="img/SB-A.jpg" alt="Save book A: on a lamp-lit desk at the edge of the void" loading="lazy"><figcaption>SB-A · on a lamp-lit desk at the edge of the void</figcaption></figure>
+      <figure><img src="img/SB-B.jpg" alt="Save book B: floating above the title screen's continent" loading="lazy"><figcaption>SB-B · floating above the title screen's continent</figcaption></figure>
+    </div>
+    <p class="small">The feather quill deletes the slot; the arrows turn the pages; the SEED tag is the run's seed. The words on the pages will be the game's own text, not painted.</p>
+    <div class="q">
+      <h3>Which save book?</h3>
+      <div class="opts" data-q="savebook">
+        <button class="chip" data-v="A">SB-A, the desk</button>
+        <button class="chip" data-v="B">SB-B, above the continent</button>
+        <button class="chip" data-v="neither">Neither (say why)</button>
+      </div>
+      <textarea id="savebook_note" data-note="savebook_note" placeholder="What the circle under each fighter shows, which details go on the pages, whether the lamp does anything…"></textarea>
     </div>
   </section>
 
@@ -366,7 +392,7 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
   const big = document.getElementById("big");
   const marks = document.getElementById("marks"), marksBtn = document.getElementById("marksBtn");
   marksBtn.addEventListener("click", () => { const on = !marks.classList.contains("on"); marks.classList.toggle("on", on); marksBtn.setAttribute("aria-pressed", String(on)); });
-  document.querySelectorAll(".card figure img, #mpd, .layers img, .layersprev img").forEach(im => im.addEventListener("click", () => {
+  document.querySelectorAll(".card figure img, #mpd, .layers img, .layersprev img, .pair img").forEach(im => im.addEventListener("click", () => {
     big.querySelector("img").src = im.src; big.querySelector("img").alt = im.alt;
     if (big.showModal) big.showModal();
   }));
