@@ -5,9 +5,65 @@ unversioned commits; the integrator applies the version trio and moves the text 
 `KNOWLEDGE.md` / `Migration.md` / `HANDOFF.md`. Nothing was pushed; `main`,
 `LocalTimeScale`, the main checkout and the other worktrees were not written to.
 
-**Status: done.** Five Pixolotl animations at 256 × 256 are in the repo and were shown to
-the owner; the script reproduces them; the doc is `Docs/Art/RikaAnimation.md`. The owner's
-verdict on quality is still to come.
+**Status: the five clips are done; hooking them into her scene is started and NOT
+finished.** Five Pixolotl animations at 256 × 256 are in the repo and were shown to the
+owner; the script reproduces them; the doc is `Docs/Art/RikaAnimation.md`. On 2026-11-29
+the owner answered "Yes, hook them up". The usage limit stopped that work after the
+reading and the data file (next section).
+
+## Hooking the clips up — started 2026-11-29, stopped at the usage limit
+
+**Nothing under `Scenes/` or `Scripts/` is changed yet.** Her scene still shows one still.
+
+**Done:** `Tools/rika/animators/pixolotl.json` — her AnimationPlayer as data, twelve clips:
+the six Unity played (`idle`, `walk`, `run`, `jump`, `attack`, `dead`; key times and frame
+order copied from Unity's `.anim` files, which are outside the repo) and the new ones
+(`hurt` from its flinch frame, `overcharge`, `stun`, `swim_in` + `swim`, `rewind`). **No
+tool reads it yet**: `Tools/rika/animator.py`, which it names, is not written.
+
+**Decided, with the reason** (all measured or read in the code; none of it built):
+
+- **Track layout** as `Scenes/Pomegraknight.tscn`: one `Sprite2D:texture` track per clip,
+  one `AtlasTexture` per frame; a `RESET` clip on idle frame 0; no autoplay.
+- **Two body sizes, not three.** Every older sheet is the 408 × 612 still scaled by
+  256/612, in a 256 px or a padded 384 px cell: frame 0 is 236 px tall in all nine (exact
+  235.5), its middle (2, 5) px off the cell's middle. The new clips are 192 px, centred.
+  The doc's "the 384 px ones about 250" is wrong and must be corrected. Ratio 1.2266.
+- **Size: no clip keys `Sprite2D:scale`** (KNOWLEDGE forbids it, and `scale64.py` doubles a
+  node's scale, not a key, so she would land half size). Each clip keys `.:SpriteFit`, a
+  ratio (1 for the older sheets, 1.2266 for the new). `Pixolotl.cs` gets
+  `[Export] public float SpriteFit` whose setter writes `Sprite.Scale = rest × fit`, the
+  rest scale read from the scene in `InitCharacter`. The scene's `Sprite2D` scale goes from
+  0.105 to **0.251** (0.105 × 612/256: same size on screen as today). Move `SpriteFit` to
+  `CharacterController` when a second fighter gets Rika clips.
+- **Place:** a new clip's body must sit (1.36, 4.26) px off its cell's middle to stand
+  where the older ones do: `margin = Rect2(2.72, 8.53, 2.72, 8.53)` on its AtlasTextures.
+  A margin mirrors with `FlipH`; `Sprite2D.offset` does not, so it would be wrong facing left.
+- **States** (Unity's controller, plus the new clips), in this order: Shift held →
+  `rewind`; a one-shot still playing (`attack`, `hurt`, `overcharge`) is left alone;
+  swimming → `swim_in` once, then `swim`; E on → `run` (that is what Unity played for
+  Sobrecarga); in the air → `jump` once, held; else `walk` / `idle`. A bubble volley
+  restarts `attack`; E starting plays `overcharge`.
+- **`hurt`** starts from `DirectDamageTaken` (then `Anim.Seek(0, true)` so the flinch is on
+  screen before the base class freezes the frame for the stun window). **`dead`** starts
+  from `Died`, with `Anim.SpeedScale = 1`.
+- **Base class:** one accessor, `protected bool Swimming => _softVolumes.Swims && !_dead;`
+  beside `Dead` (no other branch touched those lines).
+- **`stun` is in the library and played by nothing.** A stunned body holds its frame (the
+  gain-no rule; Pomegraknight's stun clip is unused for the same reason). Stuns that reach
+  a player last 0.1 to 1 s. Playing the loop means changing that rule: the owner's call.
+
+**Found on the way, not fixed:** `CharacterController._Process` returns before
+`UpdateAnimator` when the body is dead, so `Pomegraknight`'s `if (Dead) PlayAnim("dead")`
+never runs and no fighter's death clip plays today.
+
+**Left, in order:** `Tools/rika/animator.py` (`build`: splice the generated blocks, ids
+prefixed `anim_`, into the scene and leave the rest; `measure`: frame 0's body box per
+sheet); the scene; the kit and the accessor; import, build and every check scene of
+40-QA; run `scale64.py` from its branch on a scratch copy of the new scene and see her at
+the right size; capture her in a window in each state and send the owner the pictures;
+`RikaAnimation.md` §7 and §8; the caveats below for `SpriteFit`, the margin and the death
+clip.
 
 ## What was added
 
@@ -131,10 +187,8 @@ One refused submit (three jobs already running) cost nothing. Full lines:
 
 ## Not done
 
-- **The owner's verdict** on the five clips (GIFs and contact sheets were sent).
-- **Hooking the clips up.** `Scenes/Pixolotl.tscn` shows one still and none of her fourteen
-  sheets is played. Left for the verdict and for after `scale-64`, which rewrites the
-  scene's scale. `RikaAnimation.md` §8 says what a hook-up needs.
+- **Hooking the clips up**: asked for by the owner on 2026-11-29, started, not finished.
+  See "Hooking the clips up" above for what is decided and what is left.
 - **The bubble art** is copied, not used.
 - **Not tested** (credits): V1 through the API (`hurt_v1` is written in the job file, 5
   credits, saves under `Docs/Art/RikaAnimation/tests/`); whether a seed reproduces a sheet;
