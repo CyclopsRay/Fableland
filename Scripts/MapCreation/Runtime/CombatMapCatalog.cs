@@ -167,6 +167,32 @@ public static class CombatMapCatalog
         return null;
     }
 
+    /// <summary>
+    /// Every map that can be fought on — shipped, and the player's own when
+    /// <paramref name="includeUserMaps"/> — whatever its world, levels, goals or band, in stable
+    /// id order: what Testing picks from (Docs/TestingMode.gdd §3.1). The same readiness rule and
+    /// the same precedence as every deal: a finished copy of a shipped map stands in for it.
+    /// </summary>
+    public static List<CombatMapSelection> AllPlayable(bool includeUserMaps = true)
+    {
+        var loaded = new List<CombatMapSelection>();
+        var seenIds = new HashSet<string>();
+        if (includeUserMaps)
+        {
+            string user = ProjectSettings.GlobalizePath(UserDirectory);
+            LoadDirectory(UserMapStore.FolderIn(user), false, loaded, seenIds);
+            LoadDirectory(UserMapStore.OlderFolderIn(user), false, loaded, seenIds);
+        }
+        LoadDirectory(ProjectSettings.GlobalizePath(BuiltInDirectory), true, loaded, seenIds);
+        loaded.Sort((a, b) => string.CompareOrdinal(a.Document.Id, b.Document.Id));
+        return loaded;
+    }
+
+    /// <summary>Whether a selection is one of the shipped maps (not the player's own).</summary>
+    public static bool IsShipped(CombatMapSelection map) =>
+        map?.AbsolutePath != null && Path.GetFullPath(map.AbsolutePath)
+            .StartsWith(Path.GetFullPath(ProjectSettings.GlobalizePath(BuiltInDirectory)), StringComparison.Ordinal);
+
     /// <summary>Load the exact selection stored in AdventureContext. A missing/corrupt map is a
     /// content error, not a run-ending error: callers fall back to the legacy Arena scene.</summary>
     public static MapDocument LoadDocument(string absolutePath)

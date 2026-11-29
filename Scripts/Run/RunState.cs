@@ -172,6 +172,7 @@ public partial class RunState : Node
         if (!SaveGameService.TryRead(slot, out RunSaveData save, out error)) return false;
         try
         {
+            ClearSandbox();   // a loaded run is never a test's
             HydrateSave(save);
             ActiveSaveSlot = slot;
             _saveTemplate = save;
@@ -189,6 +190,8 @@ public partial class RunState : Node
     /// the same pause command remains useful outside the title menu.</summary>
     public bool SaveActiveRun(out string error)
     {
+        // A Testing fight is never saved: it claims no slot and writes none (Docs/TestingMode.gdd §7).
+        if (IsSandbox) { error = null; return true; }
         if (Graph == null) { error = "There is no run to save."; return false; }
         if (ActiveSaveSlot < 0) ActiveSaveSlot = 0;
         return SaveGameService.TryWrite(ActiveSaveSlot, BuildSaveData(), out error);
@@ -198,6 +201,8 @@ public partial class RunState : Node
     /// handshake behind. This is the shared Save &amp; Quit endpoint for map and arena pause menus.</summary>
     public bool SaveAndQuit(bool resumeUnfinishedBattle = false)
     {
+        // A Testing fight's Save & Quit abandons it and goes back to the setup, saving nothing.
+        if (IsSandbox) { LeaveTestFight(TestOutcome.Abandoned); return true; }
         _pendingBattleResumeNodeId = resumeUnfinishedBattle && CurrentAdventure != null
             && (CurrentAdventure.Kind == NodeKind.Combat || CurrentAdventure.Kind == NodeKind.Boss)
             ? CurrentAdventure.NodeId : null;
@@ -232,6 +237,7 @@ public partial class RunState : Node
     /// <summary>Start a brand-new run: generate the map, reset everything, day 1, stamina full.</summary>
     public void NewRun(string seed)
     {
+        ClearSandbox();   // a real run is never a test's
         seed = string.IsNullOrWhiteSpace(seed) ? DetRandom.NewSeed() : seed.Trim().ToUpperInvariant();
         Seed = seed;
         Rng = new DetRandom(seed);
@@ -317,6 +323,35 @@ public partial class RunState : Node
         else OnChallengeNode(node);
 
         var kind = node?.Kind ?? NodeKind.Combat;
+        AdventureContext adventure = BuildAdventure(node, nodeId, revisitCombat);
+        bool isCombat = kind == NodeKind.Combat || kind == NodeKind.Boss;
+        CurrentAdventure = adventure;
+        if (isCombat) Stamina = 0; // entering any combat node depletes all stamina (NODES §2.3)
+        // Testing opens on the last fight (Docs/TestingMode.gdd §6): a debug build remembers it.
+        if (isCombat) RememberLastFight(adventure, node);
+
+        string scene = kind switch
+        {
+            NodeKind.Combat or NodeKind.Boss => "res://Scenes/Arena.tscn",
+            NodeKind.TransportHub => "res://Scenes/Shelter.tscn",
+            NodeKind.Shelter => "res://Scenes/Shelter.tscn",
+            NodeKind.Event => "res://Scenes/Event.tscn",
+            _ => null, // River (and any future inert kind): no Adventure scene — stay on the map
+        };
+        if (scene == null) { CurrentAdventure = null; return; }
+        GetTree().ChangeSceneToFile(scene);
+    }
+
+    /// <summary>
+    /// The handshake for entering <paramref name="node"/> (T10 §3): its level, goal and band, the
+    /// boss that holds it and who beating it recruits, the map it is dealt, the battle team and the
+    /// rules of the place. The one builder a run's node and a Testing fight share
+    /// (Docs/TestingMode.gdd §5.2) — so a test is the run's own fight. It reads the run and
+    /// changes nothing; <see cref="BeginAdventure"/> does the rest of entering.
+    /// </summary>
+    internal AdventureContext BuildAdventure(MapNode node, string nodeId, bool revisitCombat)
+    {
+        var kind = node?.Kind ?? NodeKind.Combat;
         var adventure = new AdventureContext
         {
             NodeId = nodeId,
@@ -357,7 +392,7 @@ public partial class RunState : Node
             bool inVoid = node.WorldIndex == -1;
             // Dealt for the mission the NODE rolled — a zone-6 gate's map is the one it was
             // dealt before v0.12.0 (no map moves, none is orphaned); the fight on it is a boss's.
-            var selected = DealCombatMap(Seed, node, Graph?.Worlds.ConvertAll(world => world.Abbr), Zone6.Variant,
+            var selected = DealCombatMap(Seed, node, RunWorldAbbrs(), Zone6.Variant,
                 node.Mission, adventure.Terrain);
             adventure.CombatMapPath = selected?.AbsolutePath ?? "";
             adventure.VoidTouched = inVoid && selected != null;
@@ -370,20 +405,13 @@ public partial class RunState : Node
         // an outer node carries its realm's law, a zone-6 node its variant's rules; seals the
         // run carries go everywhere.
         if (isCombat && node != null) adventure.Rules = ArenaRules.Build(node.Zone, Zone6, zone6Role);
-        CurrentAdventure = adventure;
-        if (isCombat) Stamina = 0; // entering any combat node depletes all stamina (NODES §2.3)
-
-        string scene = kind switch
-        {
-            NodeKind.Combat or NodeKind.Boss => "res://Scenes/Arena.tscn",
-            NodeKind.TransportHub => "res://Scenes/Shelter.tscn",
-            NodeKind.Shelter => "res://Scenes/Shelter.tscn",
-            NodeKind.Event => "res://Scenes/Event.tscn",
-            _ => null, // River (and any future inert kind): no Adventure scene — stay on the map
-        };
-        if (scene == null) { CurrentAdventure = null; return; }
-        GetTree().ChangeSceneToFile(scene);
+        return adventure;
     }
+
+    /// <summary>The run's worlds, as abbreviations: the map's, or the recorded pool before a map
+    /// exists (a Testing fight has no overworld; its pool is every world).</summary>
+    private List<string> RunWorldAbbrs() =>
+        Graph != null ? Graph.Worlds.ConvertAll(world => world.Abbr) : new List<string>(_worldPool);
 
     /// <summary>
     /// An Adventure reports its outcome (T10 §3). Success: mark completed, apply rewards, bump
@@ -392,6 +420,7 @@ public partial class RunState : Node
     /// </summary>
     public void ReportGoal(bool success, RewardBundle rewards)
     {
+        if (IsSandbox) _testGoalSucceeded = success;   // what a test fight came to (Docs/TestingMode.gdd §5.4)
         var node = FindNode(CurrentAdventure?.NodeId);
         LastZone6Note = "";
         LastRewardLine = "";
@@ -516,6 +545,8 @@ public partial class RunState : Node
     public void EndDay()
     {
         if (RunFinished) return;
+        // A Testing fight has no day to end: Finish the Day goes back to the setup.
+        if (IsSandbox) { LeaveTestFight(TestGoalOutcome()); return; }
         // Notes the day left (the capital yielding TwistedReality, a recruit) are kept for this
         // summary — clearing them first threw them away (audit v0.11.1 #2).
         _pipeline.Run(this);
@@ -541,6 +572,7 @@ public partial class RunState : Node
     public void ReturnToMap()
     {
         if (RunFinished) return;
+        if (IsSandbox) { LeaveTestFight(TestGoalOutcome()); return; }   // no map in a test
         GetTree().ChangeSceneToFile("res://Scenes/Map.tscn");
     }
 
@@ -548,6 +580,8 @@ public partial class RunState : Node
     public void EndRun(RunEndKind kind)
     {
         if (RunFinished) return;
+        // A Testing fight ends back on the setup — and never reaches the slot deletion below.
+        if (IsSandbox) { LeaveTestFight(TestOutcomeOf(kind)); return; }
         RunFinished = true;
         LastEndKind = kind;
         _pendingBattleResumeNodeId = null;
@@ -565,6 +599,8 @@ public partial class RunState : Node
     /// paths; ordinary deaths remain terminal.</summary>
     public bool TryRecoverFromBossFailure()
     {
+        // A Testing fight has no day before it to rewind to: the loss stands, and the result says so.
+        if (IsSandbox) { NoteTwistedRealityInTest(); return false; }
         if (!HasTwistedReality() || _lastDayCheckpoint == null) return false;
         RunSaveData checkpoint = SaveGameService.CloneRunSave(_lastDayCheckpoint);
         if (checkpoint == null) return false;
@@ -977,7 +1013,7 @@ public partial class RunState : Node
 
     /// <summary>Party size is a query so later item/meta modifiers can raise it without
     /// rewriting the shelter UI or battle handoff.</summary>
-    public int PartyCap() => 3;
+    public int PartyCap() => IsSandbox ? MaxPartyCap : 3;
 
     /// <summary>Validate and atomically replace the shelter-configured team order.
     /// Only owned, unique protagonists may be fielded; a team always has at least one

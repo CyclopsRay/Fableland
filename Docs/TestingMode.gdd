@@ -1,14 +1,15 @@
-# Fableland — Testing Mode GDD v0.0 — DRAFT
+# Fableland — Testing Mode GDD v1
 
-> **Status: DRAFT for the owner's review, 2026-11-30. Nothing is built.** This is the design for
-> step 1: every parameter a real fight reads (from the code, §3), the screen that edits them (§4),
-> how a setup becomes a real fight and comes back (§5), presets (§6), and the questions the
-> owner's answers settle (§11). Step 2 builds v1 on the owner's OK. Every choice not in the
-> owner's words is **provisional** and marked so. Review page (sent 2026-11-30):
-> https://claude.ai/artifact/GK9T5SixPoAEsazRWatvfh
+> **Status: v1 built, 2026-11-30 (unversioned: the integrator lands it).** The owner answered the
+> review (§11): Q1 by ruling (under DEBUG, no icon), Q2–Q6 "as recommended", and two additions —
+> Testing opens on **the last fight**, and a team can field **up to 5**. Every parameter a real
+> fight reads (§3), the screen (§4), the run's own path in and back (§5), presets and the last
+> fight (§6), save safety (§7), what was built (§8) and its check (§9). Review page:
+> https://claude.ai/artifact/GK9T5SixPoAEsazRWatvfh. Screens as built: `Docs/Art/Testing/captures/`.
 
-Code (proposed, §8): `Scripts/Testing/` (the setup, its store, the screen), a sandbox seam in
-`RunState` (`Scripts/Run/RunState.Sandbox.cs`). Check (proposed, §9): `Scenes/Testing/TestingCheck.tscn`.
+Code (§8): `Scripts/Testing/` (the setup, its store, the screen), the sandbox run in
+`Scripts/Run/RunState.Sandbox.cs`, the TEST button in `Scripts/Debug/DebugManager.cs`. Check (§9):
+`Scenes/Testing/TestingCheck.tscn`.
 
 ---
 
@@ -29,6 +30,8 @@ Code (proposed, §8): `Scripts/Testing/` (the setup, its store, the screen), a s
    fight. For the first version it doesn't need to be artistically beautiful, but must allow to
    edit everything, then we can test a fight. This mode is also useful if we want to test a
    particular fight, say a boss fight using a pariticular protagonist."
+5. 2026-11-30, answering the review: "Yes also add a default setting is the last fight. Also the team
+   build can be increased at most 5"
 
 | Ask | Here |
 |-----|------|
@@ -98,7 +101,7 @@ by" says where the value comes from in a real run; the last column is what Testi
 
 | Parameter | Values | Lives in | A run sets it by | Testing v1 |
 |---|---|---|---|---|
-| **Who** | 1 to 3 of Pomegraknight, PumpKing, Cleopastar, Pixolotl, Sifu Pangda, in order | `RunState.ActiveBuild` (party cap 3, `RunState.PartyCap`), `ProtagonistRoster` | recruits + the shelter's Team Build | three slots |
+| **Who** | 1 to 5 of Pomegraknight, PumpKing, Cleopastar, Pixolotl, Sifu Pangda, in order (the owner: "at most 5"; a run's party cap stays 3) | `RunState.ActiveBuild`, `RunState.PartyCap` (5 in a test: `RunState.MaxPartyCap`), `ProtagonistRoster` | recruits + the shelter's Team Build | five slots |
 | **Who opens** | slot 1–3 | `RunState.ActiveProtagonistIndex` → `BattleTeamSnapshot.InitialIndex` | the shelter | radio |
 | Levels or upgrades | there are no protagonist levels; what a run grows is the Blessings below | — | — | — |
 | **HP** | 1–100 % of max (a fight starts with the HP the last left) | `HpRatio` | fights, rests | spin box |
@@ -117,7 +120,7 @@ by" says where the value comes from in a real run; the last column is what Testi
 | Parameter | Values | Lives in | A run sets it by | Testing v1 |
 |---|---|---|---|---|
 | **Day** | 1–45 | `AdventureContext.Day` | the clock | spin box |
-| → **Foe level** | 1 Fairytale, 2–3 Mundane, 4–5 Challenging, 6 Demonic (days 1–10, 11–20, 21–30, 31–35, 36–40, 41+); 7 Hellish and 8 God-Forbid only in zone 6 | `FoeStats.LevelForDay`; zone 6 per node | the day | shown beside the day; set directly only if the owner wants it (Q2) |
+| → **Foe level** | 1 Fairytale, 2–3 Mundane, 4–5 Challenging, 6 Demonic (days 1–10, 11–20, 21–30, 31–35, 36–40, 41+); 7 Hellish and 8 God-Forbid only in zone 6 | `FoeStats.LevelForDay`; zone 6 per node; `AdventureContext.FoeLevel` when set | the day | shown beside the day; **Foe level** sets it directly, 1–8, or "from the day" (the owner's Q2 answer) |
 | What the foe level changes | foe HP/ATK/speed ×1 … ×5/×3/×2; aggro from 2, sight 3, skill 1 at 4, skill 2 at 6; a boss's HP and damage | `FoeStats`, `BossTable` | follows | shown, read-only |
 | **Backpack** | any number of the 14 items | `RunState.Items` | finds, rewards | list with add/remove |
 | What the backpack changes | every item with a Possession passive (TwistedReality, THE VOID, anything enchanted) works on the body in play from the backpack too | `RunState.PossessionItems`, `ItemLedger.EnchantedPossession` | follows | automatic; "enchanted by Shieldon" a check box per item (Advanced) |
@@ -187,7 +190,7 @@ boxes, check boxes, item lists). Nothing painted, no art. Sketch: `Docs/Art/Test
   open ground"), a map with no enemy spawn, a zone-6 boss fought outside zone 6 ("without its
   variant's rules"), a held item that only works on the overworld. **FIGHT** is refused only when
   the team is empty.
-- **Last result** after a fight (§5.4). **FIGHT** starts it.
+- **Last test fight** — the result of the last test (§5.4). **FIGHT** starts the setup on screen; **Fight again** replays the last one fought.
 
 ### 4.4 A boss with a protagonist, in two clicks
 
@@ -207,7 +210,7 @@ Testing has **no icon or button of its own**; it lives under **DEBUG mode**, "th
 always on the screen in the game": the **DBG** button (`DebugManager.Instance.Enabled`; the button
 shows in debug builds). The main page's icon row has no Testing (`Docs/MainPage.gdd` §5b, §9).
 
-- While DBG is on, a **TESTING** button appears under it, beside SKIP, the way SKIP appears. The
+- While DBG is on, a **TEST** button appears under it, beside SKIP, the way SKIP appears. The
   DBG overlay is the same on every screen, so this is the entry on today's menu and on the new main
   page alike, and the menu itself is not changed. (Placement provisional.)
 - It opens the setup when no run is being played: from the title screen, the map editor's browser
@@ -254,7 +257,7 @@ key 5's log.
 | TwistedReality on a boss loss | rewinds a day | no day to rewind: a loss, said so |
 
 The setup is shown **as it was** before FIGHT: the throwaway run's HP, items and rings are
-discarded (Q4 asks whether to offer carrying them over). The **last result** line says what
+discarded (Q4: the setup comes back unchanged). The **last test fight** line says what
 happened: the outcome, the time, each fighter's HP left, and the reward the run would have paid
 (the same line the arena's toast shows — `RunState.LastRewardLine`, `LastZone6Note`).
 
@@ -263,14 +266,23 @@ happened: the outcome, the time, each fighter's HP left, and the reward the run 
 **Back** returns to the title screen and clears the sandbox: no adventure, no slot, no run left in
 `RunState` (the key-4 page's staged fights refuse while an adventure is set, so this matters).
 
-## 6. Presets (proposal)
+## 6. Presets and the last fight
 
+- **The last fight is the default** (the owner, 2026-11-30). Testing opens on it, under the preset
+  name **Last fight**: every test fight is remembered, and so — in a debug build — is every fight a
+  run enters (`RunState.RememberLastFight`): its place, map, boss, day, seed and node id (so the
+  arena draws the same way), the battle team as it entered (HP, bonuses, rings, held items,
+  cooldowns, today's mushroom), the backpack and zone 6. A hard fight in a run is one TEST press
+  away from being fought again. File: `user://testing/last_fight.json`.
 - **Save / Save as… / Delete**: a setup is saved by name as `user://testing/presets/<name>.json`
-  (versioned, properties with `{ get; set; }`, atomic writes — `MapCreation.gdd` §8's rules).
-- **The last setup** is kept in `user://testing/last.json` and reopens next time.
-- A preset names content by id (protagonist, item, boss, map id); a preset naming something that no
-  longer exists loads with that field at its default and a note — never an error.
-- Presets live beside the save slots, never in them: the slot folder is not touched (§7).
+  (versioned, properties with `{ get; set; }`, enums as names, atomic writes — `MapCreation.gdd`
+  §8's rules). The owner's own presets only (Q5).
+- Back from a fight the screen shows the setup exactly as it was when FIGHT was pressed, saved or
+  not (`TestingSession`); Back clears that, so the next visit opens on the last fight again.
+- A preset names content by id; a value out of range is put back in range (`TestSetup.Clamp`), an
+  unknown item or map is skipped or refused with a note — never a crash.
+- When a tool points the save service at a scratch folder (a check, `FABLELAND_SAVE_DIR`), these
+  files go to `<folder>/testing` instead, so a scripted run never overwrites the owner's.
 
 ## 7. Safety: the player's saves, maps and seed
 
@@ -278,68 +290,87 @@ happened: the outcome, the time, each fighter's HP left, and the reward the run 
 code: `SaveActiveRun` claims **slot 1** when no slot is active; every goal resolution and day end
 checkpoints; `EndRun` **deletes** the active slot. A test must never reach them.
 
-1. **The sandbox flag.** While `RunState` holds a sandbox run, `SaveActiveRun` writes nothing,
-   `ActiveSaveSlot` stays −1 (so `EndRun` deletes nothing), and every exit of §5.4 goes to the
-   setup instead of the map, RUN OVER or the title screen.
-2. **A second lock.** While the sandbox is live the slot folder is redirected
-   (`SaveGameService.DirectoryOverride`) to `user://testing/scratch`, and restored on leaving — so a
-   path missed in (1) writes into scratch, never into a slot.
-3. **The check proves it** (§9): it records the real slot folder's files before and after, and
-   fails on any change.
+1. **The sandbox flag, at the run's own doors.** While `RunState` holds a sandbox run, the one
+   writer of a slot (`SaveActiveRun`) writes nothing, the one deleter (`EndRun`) leaves before its
+   deletion, `ActiveSaveSlot` is −1, and every exit of §5.4 goes to the setup instead of the map,
+   RUN OVER or the title screen. No other code writes or deletes a slot (`SaveGameService.TryWrite`
+   / `Delete` have no other callers). A real run — started or loaded — clears the flag first.
+2. **No overworld to save.** A sandbox has no map graph, so even an unguarded save would refuse
+   ("There is no run to save"). The draft's second lock, redirecting the slot folder during a test,
+   was dropped: it guarded nothing the doors do not, and it would have moved Testing's own files.
+3. **The check proves it** (§9): the player's run is saved in slot 2 and held in memory, as after
+   Save & Quit; after every test fight its file is byte-for-byte and time-for-time what it was.
 4. **Your maps are read, never written.** Picking a user map reads it; the editor's copy rules
    stay the editor's.
 5. **Determinism.** Every draw comes from the setup's seed (`DetRandom`), so the same setup plays
    the same fight; the dice changes only the seed.
 
-## 8. Engineering (proposal for step 2)
+## 8. Engineering (as built)
 
 | Piece | Layer (T00) | What |
 |---|---|---|
-| `Scripts/Testing/TestSetup.cs` | domain data | Every parameter of §3, plain C#, no `using Godot`; defaults; `Validate()` → notes. |
-| `Scripts/Testing/TestSetupStore.cs` | orchestration | Presets and the last setup in `user://testing/` (§6). |
-| `Scripts/Run/RunState.Sandbox.cs` | orchestration | `BeginTestFight(TestSetup)`: the sandbox run (§5.2), the exits (§5.4), `LeaveSandbox()`; the flag that guards saving (§7). |
-| `RunState.BuildAdventure(node, …)` | orchestration | Extracted from `BeginAdventure` with no change in behaviour; both paths call it. The run check proves the run path unchanged. |
-| `Scripts/Testing/TestingSetupController.cs` + `Scenes/Testing/TestingSetup.tscn` | presentation | The screen (§4), built in code like the debug pages. |
-| `DebugManager` | presentation (debug) | The TESTING button under DBG, shown while debug is on (§5.1): opens the setup, refuses during a run, abandons a test fight. `MenuController` is not touched. |
-| The arena (`GameManager`) | — | **No change.** (One optional nicety, Q-free: the HUD's *Finish the Day* reads "Back to setup" in a sandbox, a label the run supplies.) |
+| `Scripts/Testing/TestSetup.cs` | domain data | Every parameter of §3, plain C#, no `using Godot`: `TestSetup`, `TestFighter`, `TestBackpackItem`; defaults, `Clamp()`, `Fielded()`, `Refusal()`, the effective level, goal and node id. |
+| `Scripts/Testing/TestSetupStore.cs` | orchestration | Presets and the last fight in `user://testing/` (§6); `TestingSession`, what the screen holds across a fight. |
+| `Scripts/Run/RunState.Sandbox.cs` | orchestration | `BeginTestFight`: the sandbox run (§5.2), `TestNodeFor`, the tester's choices over the handshake; `LeaveTestFight` (every exit, §5.4), `AbandonTestFight`, `LeaveTesting` (§5.5); `TestResult`; `RememberLastFight` / `TestSetupOf` (§6). |
+| `RunState.BuildAdventure(node, …)` | orchestration | Extracted from `BeginAdventure`, no change in behaviour; both a run's node and a test call it. The run's worlds come from `RunWorldAbbrs()` (the map's, or the recorded pool). |
+| `RunState` doors | orchestration | `SaveActiveRun`, `SaveAndQuit`, `EndDay`, `ReturnToMap`, `EndRun`, `TryRecoverFromBossFailure`, `ReportGoal` check the flag first; `NewRun` and a slot load clear it; `PartyCap()` is 5 in a test. |
+| `AdventureContext.FoeLevel` | handshake | 0 = the rule; 1–8 forces it (Q2). `GameManager` reads it — the arena's only change. |
+| `CombatMapCatalog.AllPlayable`, `IsShipped` | orchestration | Every fightable map, shipped and the player's, under the deal's own readiness rule. |
+| `Scripts/Testing/TestingSetupController.cs` + `Scenes/Testing/TestingSetup.tscn` | presentation | The screen (§4), built in code; a lane on the right for the debug buttons. |
+| `DebugManager` | presentation (debug) | TEST under DBG (§5.1): opens the setup, refuses in a run's scenes, reads SETUP in a test fight. `MenuController` is not touched. |
+| `CharacterController.DefaultMaxUltCharge`, `OnCapitalWon` | — | The ring size a test's ult % is a share of (no kit changes it); the Claw does not fire with no overworld to crack. |
 
-Additive: no table, kit or mission changes. Two seams in core files — the builder extraction and
-the sandbox exits — both in `RunState`, the module that owns them (T00 rule 2). The entry is one
-button on the debug overlay.
+Additive: no table, kit or mission changes. The arena's code reads one new handshake field; nothing
+in it knows about tests. The HUD's *Finish the Day* keeps its words (it ends a test as it ends a day).
 
-## 9. QA (proposal for step 2)
+## 9. QA (as built)
 
-`Scenes/Testing/TestingCheck.tscn`, headless, exit 0 = clean (`40-QA.md` §2 gets a line):
+`Scenes/Testing/TestingCheck.tscn`, headless, exit 0 = clean (89 checks, about 6 s; `40-QA.md` §2):
 
-1. **A boss with a chosen protagonist** — BOSS PumpKing at the Kingdom of Horror's 4-1 with Sifu
-   Pangda alone: the arena is PumpKing's Castle, the boss stands, the body in play is Sifu Pangda,
-   the foe level is the day's.
-2. **A zone-6 gate** — Avīci, gate 2 (Anger's warden), seals in you set, a team of three with held
-   items: the rules lines, the seals on every body, the boss is the gate's.
-3. **An outer fight on a picked map** — Slaughter on a picked user-style map with a backpack
-   possession item: the map is the one picked, the possession runtime is on the body.
-4. **Every way out** of §5.4 — resolved + Finish, fall, boss timer, final boss, abandon — returns to
-   the setup with the setup unchanged and no adventure left in `RunState`.
-5. **The saves** — the slot folder's files are byte-for-byte and time-for-time unchanged.
-6. **The run is unchanged** — the run check (`RunWalkCheck`) and the boss check (`BossFightCheck`)
-   pass on the refactored `BeginAdventure`.
+1. **The setup as data** — defaults, every range, a team of five, a fighter in two slots, zone 6's
+   node ids and roles, the home capital's index; presets saved, listed, read back, refused
+   nameless, deleted.
+2. **The entry** — TEST hidden while DEBUG is off, shown when on, opens the setup from the title
+   screen.
+3. **BOSS PumpKing with Sifu Pangda alone** at the Kingdom of Horror's 4-1: PumpKing's Castle, the
+   boss stands, Sifu Pangda in play with the ring the setup gave, the day's foe level, a sandbox
+   with no slot; won and Finished: back on the unchanged setup, "PumpKing joins you" said.
+4. **An Avīci gate** with seals in you, a power sealed in Māra and a team of three (the second
+   opens, held items): the gate's boss, its rules and seals, foe level 7, drawn VOID-touched; lost
+   by a fall: the variant's penalty said, the setup unchanged.
+5. **A Wulin map in a Vanilla Kingdom Slaughter** with five fighters, a forced law, a forced foe
+   level, THE VOID and an enchanted DD in the backpack, a mushroom: each reaches the fight; SETUP
+   abandons it.
+6. **Every other way out** — a fall, a boss timer, the final boss (the Unwritten on his fixed floor,
+   gravity as set), Save & Quit — lands on the setup with the right outcome; Back leaves no test run
+   and a run's party cap is 3 again.
+7. **The saves** — the player's run in slot 2 is untouched by all of the above.
+8. **The last fight of a run** — a real run's LV1 fight is remembered and Testing opens on it.
+
+Five mutants were run (2026-11-30), each caught: the `EndRun` door removed, a test's party cap at 3,
+a run's fight not remembered, an adventure left behind, a gravity box that rounds 0.64 to 0.65.
+Four setups are also read back from the screen's controls: showing a setup must not change it. With `-- --shots=/abs/dir` in a window the
+check photographs the screen (`Docs/Art/Testing/captures/`). The run check, the boss check, the
+flow check and the recruit check pass on the refactored `BeginAdventure`.
 
 ## 10. Out of scope for v1
 
-Art and layout polish; editing table numbers (the tuning overlay, Q3); a foe-mix or foe-level
-override beyond what a run can produce (Q2, Q3); several fights in a row with the aftermath carried
-(Q4); shipped presets (Q5); the overworld (phantoms, devour, day end); recording or replaying input.
+Art and layout polish; editing table numbers (the tuning overlay, `30-DATA-AND-BALANCE.md` §4);
+changes no run can make — a foe mix, boss HP, timers, stats (Q3; a "no extra foes" switch is the
+first candidate); carrying a fight's aftermath into the next (Q4); built-in presets (Q5); the
+overworld (phantoms, devour, day end); recording or replaying input.
 
-## 11. Questions for the owner
+## 11. The owner's answers (2026-11-30)
 
-| # | Question | Recommendation |
+| # | Question | Answer |
 |---|---|---|
-| Q1 | ~~Where does Testing open from?~~ **Settled by the owner (2026-11-30):** under DEBUG mode, no icon of its own. The design puts a TESTING button under DBG while debug is on (§5.1). | — |
-| Q2 | "Tier" — is it the **node level** LV1–6 (Trip … Rout: how hard the goal is), or the **foe level** 1–8 (Fairytale … God-Forbid: how strong foes are)? Today the day sets the foe level (7–8 only in zone 6). Should the foe level also be settable directly, apart from the day? | Tier = node level. Add a direct foe-level setting (one new handshake field; default "from the day"). |
-| Q3 | v1 sets everything a *run* can produce. Should it also change things a run cannot — a foe mix (none / crabs / gulls), boss HP or damage, mission timers, character stats? | Not in v1. Table numbers belong to the tuning overlay (30-DATA §4) — a later page Testing can open. A "no periodic foes" switch is the one worth adding soon. |
-| Q4 | After a fight, the setup comes back unchanged. Also offer "carry the aftermath" (HP left, rings, items used) for fights in a row? | Unchanged in v1, with **Fight again**. |
-| Q5 | Presets: named setups in `user://testing/`, the last one reopening. Ship a few built-in presets (e.g. each boss with each protagonist)? | Yours only in v1. |
-| Q6 | The key-4 page's staged boss and zone-6 *Fight* buttons (3 lives, R restart) overlap Testing. Keep them? | Keep them for now; retire them once Testing has covered them for a while. |
+| Q1 | Where does Testing open from? | Under DEBUG mode, no icon of its own (the ruling): TEST under DBG (§5.1). |
+| Q2 | "Tier": node level or foe level? A direct foe level? | As recommended: tier = node level; the foe level is also settable directly, defaulting to the day's. |
+| Q3 | Change what no run can (foe mix, boss HP, timers, stats)? | As recommended: not in v1; the tuning overlay's job. |
+| Q4 | Carry a fight's aftermath into the next? | As recommended: the setup comes back unchanged; **Fight again**. |
+| Q5 | Built-in presets? | As recommended: the owner's own only. |
+| Q6 | Keep the key-4 page's staged fights? | As recommended: keep them for now. |
+| + | (the owner's additions) | The default setting is **the last fight**; a team can be **up to 5**. |
 
 ## Decisions log
 
@@ -347,6 +378,10 @@ override beyond what a run can produce (Q2, Q3); several fights in a row with th
 |---|---|---|---|
 | 2026-11-30 | Testing is a real match: the run's arena entered through the run's handshake; no fight code knows it is a test. | The owner: "a real match"; the task: no special-case fight code. | the owner (brief), design |
 | 2026-11-30 | No icon or button of its own: Testing is entered under DEBUG mode (the DBG switch, the button always on screen); the main page's icon row has no Testing. | The owner's briefs 13–14, relayed as a ruling for this design. | the owner |
-| 2026-11-30 | (provisional) The entry is a TESTING button under DBG, beside SKIP, while debug is on; it opens from outside a run and refuses during one. | "Under DEBUG" taken literally: the same entry on every screen, nothing added to the menu the main page will replace. | design |
+| 2026-11-30 | The entry is a TEST button under DBG, beside SKIP, while debug is on; it opens from outside a run and refuses during one (built as designed). | "Under DEBUG" taken literally: the same entry on every screen, nothing added to the menu the main page will replace. | design |
 | 2026-11-30 | (provisional) A sandbox run that is never saved, with every exit leading back to an unchanged setup; the slot folder redirected while it lives. | `SaveActiveRun` claims slot 1 and `EndRun` deletes the active slot; the player's saves must be untouchable. | design |
-| 2026-11-30 | (provisional) v1 edits every input a fight reads — the handshake and the run state — and shows table numbers read-only. | The owner: "edit everything … then we can test a fight"; table editing is the tuning overlay's job. | design, Q3 |
+| 2026-11-30 | v1 edits every input a fight reads — the handshake and the run state — and shows table numbers read-only. | The owner: "edit everything … then we can test a fight"; Q3 answered as recommended. | the owner |
+| 2026-11-30 | Tier = node level; the foe level is also settable directly (`AdventureContext.FoeLevel`, 0 = the rule). The setup comes back unchanged after a fight, with Fight again. The owner's own presets only. The staged debug fights stay. | Q2, Q4, Q5, Q6 answered "as recommended". | the owner |
+| 2026-11-30 | Testing opens on the last fight — a test's, or (debug builds) a run's as it was entered. | The owner: "add a default setting is the last fight". | the owner |
+| 2026-11-30 | A test team fields 1–5; a run's party cap stays 3. | The owner: "the team build can be increased at most 5". | the owner |
+| 2026-11-30 | No slot-folder redirect during a test: the run's one writer and one deleter refuse a sandbox at their top, a sandbox has no map to save, and the check proves the player's slot untouched. | The redirect guarded nothing more and would have moved Testing's own files. | design |

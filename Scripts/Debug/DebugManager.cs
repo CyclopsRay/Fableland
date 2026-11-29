@@ -42,6 +42,11 @@ public partial class DebugManager : CanvasLayer
     // ---- UI ----
     private Button _toggleBtn;
     private Button _skipBtn;
+    // Testing lives under DEBUG (Docs/TestingMode.gdd §5.1): TEST opens its setup screen; during a
+    // test fight it reads SETUP and goes back to it.
+    private Button _testBtn;
+    private Label _testNote;
+    private float _testNoteSeconds;
     private Panel _logPanel;
     private RichTextLabel _logContent;
     private Label _logTitle;
@@ -99,6 +104,28 @@ public partial class DebugManager : CanvasLayer
         };
         _skipBtn.Pressed += () => SkipRequested?.Invoke();
         AddChild(_skipBtn);
+
+        // ---- test button (visible only when debug is on) ----
+        _testBtn = new Button
+        {
+            Text = "TEST",
+            CustomMinimumSize = new Vector2(BtnW, BtnH),
+            Visible = false,
+            TooltipText = "Testing: set up any fight and play it (Docs/TestingMode.gdd)",
+        };
+        _testBtn.Pressed += OnTestPressed;
+        AddChild(_testBtn);
+        _testNote = new Label
+        {
+            Visible = false,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            CustomMinimumSize = new Vector2(380f, 0f),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        _testNote.AddThemeColorOverride("font_color", new Color(0.94f, 0.75f, 0.38f));
+        _testNote.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _testNote.AddThemeConstantOverride("outline_size", 4);
+        AddChild(_testNote);
 
         // ---- log viewer panel (hidden until key 5) ----
         BuildLogPanel();
@@ -286,6 +313,15 @@ public partial class DebugManager : CanvasLayer
         // Reposition on every frame so buttons keep hugging the right edge after resize.
         RepositionButtons();
 
+        // TEST reads SETUP during a test fight (it goes back to the setup), and its note fades.
+        RunState run = RunState.Instance;
+        _testBtn.Text = run != null && run.IsSandbox && run.CurrentAdventure != null ? "SETUP" : "TEST";
+        if (_testNoteSeconds > 0f)
+        {
+            _testNoteSeconds -= (float)delta;
+            if (_testNoteSeconds <= 0f) _testNote.Visible = false;
+        }
+
         // Key 5: toggle log viewer all the time (even when debug is off, so the user can
         // still see a log if they enabled debug earlier and it wrote something).
         if (Input.IsActionJustPressed("debug_log_viewer"))
@@ -368,8 +404,42 @@ public partial class DebugManager : CanvasLayer
         Enabled = !Enabled;
         _toggleBtn.Text = Enabled ? "DBG*" : "DBG";
         _skipBtn.Visible = Enabled;
+        _testBtn.Visible = Enabled;
+        if (!Enabled) _testNote.Visible = false;
         if (Enabled) LogSystem("Debug mode ON");
         else if (_protagonistPageVisible) ToggleProtagonistPage();   // force-close on debug OFF
+    }
+
+    /// <summary>Scenes a run is played in: Testing does not open there (it would replace the run's
+    /// unsaved progress); the title screen, the map editor and the run-over screen are fine.</summary>
+    private static readonly string[] RunScenes =
+    {
+        "res://Scenes/Map.tscn", "res://Scenes/Shelter.tscn", "res://Scenes/Event.tscn",
+    };
+
+    /// <summary>TEST: open Testing's setup (Docs/TestingMode.gdd §5.1). During a test fight it is
+    /// SETUP, back to the setup; during a run it does not open, and says why.</summary>
+    private void OnTestPressed()
+    {
+        RunState run = RunState.Instance;
+        if (run != null && run.IsSandbox && run.CurrentAdventure != null)
+        {
+            run.AbandonTestFight();
+            return;
+        }
+        string scene = GetTree().CurrentScene?.SceneFilePath ?? "";
+        if (scene == RunState.TestingScenePath) return;
+        bool inRunFight = scene == "res://Scenes/Arena.tscn" && run?.CurrentAdventure != null && !run.RunFinished;
+        if (inRunFight || Array.IndexOf(RunScenes, scene) >= 0)
+        {
+            _testNote.Text = "Testing opens from the title screen: Save & Quit first.";
+            _testNote.Visible = true;
+            _testNoteSeconds = 3.5f;
+            return;
+        }
+        if (_protagonistPageVisible) ToggleProtagonistPage();
+        GetTree().Paused = false;
+        GetTree().ChangeSceneToFile(RunState.TestingScenePath);
     }
 
     private void ToggleLogViewer()
@@ -688,6 +758,8 @@ public partial class DebugManager : CanvasLayer
         float midY = (vp.Y - BtnH) / 2f;
         _toggleBtn.Position = new Vector2(right, midY);
         _skipBtn.Position = new Vector2(right, midY + BtnH + 4f);
+        _testBtn.Position = new Vector2(right, midY + 2f * (BtnH + 4f));
+        _testNote.Position = new Vector2(right - _testNote.CustomMinimumSize.X - 8f, midY + 2f * (BtnH + 4f) + 10f);
     }
 
     private void OpenLogFile()
