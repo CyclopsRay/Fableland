@@ -1,0 +1,126 @@
+{
+  "character": "PumpKing",
+  "raw_dir": "Assets/Sprites/Protagonists/PumpKing/Pump_{job}/_rika",
+  "clip_path": "Assets/Sprites/Protagonists/PumpKing/Pump_{job}/Pump_{job}.png",
+  "show_dir": "Docs/Art/RikaAnimation/PumpKing",
+  "show_columns": 8,
+  "show_fps": 12,
+  "compare": {
+    "sheet": "Assets/Sprites/Protagonists/PumpKing/Pump_Idle/Pump_idle_1.png",
+    "cell": [
+      256,
+      256
+    ],
+    "fps": 12,
+    "label": "existing: idle",
+    "character_height": 226
+  },
+  "scale_note": "Drawn 192 px tall in a 256 px frame so the body has room to move; his idle sheets draw the body 226 px tall in the same frame. A scene that shows both scales these clips by 226/192. The body is headless, as in every sheet of his: the head is its own sprite (NeckHead).",
+  "defaults": {
+    "endpoint": "generate-v2",
+    "reference": {
+      "source": {
+        "sheet": "Assets/Sprites/Protagonists/PumpKing/Pump_Idle/Pump_idle_1.png",
+        "cell": [
+          256,
+          256
+        ],
+        "index": 0
+      },
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 192,
+      "anchor": [
+        0.49,
+        0.5
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128
+    },
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": false
+    },
+    "post": {
+      "tolerance": 90,
+      "global_tolerance": 60,
+      "fringe": 0,
+      "fringe_tolerance": 150,
+      "speck": 0,
+      "key_excess": 60,
+      "key_excess_global": 90
+    },
+    "clip": {
+      "columns": 4,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "prompt_parts": {
+    "who": "Fixed 2D side view. A gentleman's body in a long black frock coat with silver embroidery stands facing right: a white ruffled cravat, a red brooch on his chest, black gloves and dark brown boots.",
+    "close": "His whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+  },
+  "jobs": {
+    "stun": {
+      "about": "Dazed sway while stunned (the stun rule, RikaAnimation.md §8). He has no hurt clip, so it starts and ends on his idle pose (frame 0 of Pump_idle_1) and loops through it; the last frame, the first again, is dropped.",
+      "reference": {
+        "end": "start"
+      },
+      "params": {
+        "seed": 5201,
+        "use_end_image": true,
+        "prompt": "{who} He is dazed and groggy: his shoulders slump, his arms hang loose, and his whole body sways unsteadily left and right on the spot as if about to topple over, his knees wobbling, his feet staying planted. He ends in the same pose he started in, still facing right. {close}"
+      },
+      "clip": {
+        "fps": 10,
+        "loop": true,
+        "frames": [
+          0,
+          14
+        ]
+      },
+      "takes": {
+        "a": {
+          "note": "Used. A groggy stagger: knees buckle, shoulders slump about 5 px, arms spread for balance, then he recovers; more a wobble than a side-to-side sway. Headless on every frame. The cyan patch is cut by post.cut_family."
+        }
+      },
+      "use": "a",
+      "scene": {
+        "path": "Scenes/PumpKing.tscn",
+        "cut": "atlas",
+        "rest_keys": {
+          ".:SpriteFit": "1.0",
+          ".:NeckSway": "Vector2(0, 0)"
+        },
+        "neck": {
+          "property": "NeckSway",
+          "box": [
+            95,
+            32,
+            160,
+            95
+          ],
+          "search": 24
+        },
+        "note": "His clips are AtlasTextures keyed on Sprite2D:texture, written by hand. The head is its own sprite (NeckHead) and rides on the collar: the loop keys NeckSway, measured here; every other clip keys it at (0, 0)."
+      },
+      "post": {
+        "cut_family": {
+          "colour": "#00FFFF",
+          "excess": 40,
+          "why": "Take a painted a bright cyan patch (up to 345 px a frame) between coat and arm, grown from the 36 px of the website's #004040 ground his idle frame 0 carries in that gap; nothing of his leans cyan (measured: no body pixel leans 20 to 50)."
+        }
+      }
+    }
+  }
+}

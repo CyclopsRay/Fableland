@@ -1,0 +1,106 @@
+{
+  "character": "PumpKing",
+  "clip": "stun",
+  "sheet": "Pump_stun.png",
+  "frame": [
+    256,
+    256
+  ],
+  "columns": 4,
+  "frames": 15,
+  "sheet_size": [
+    1024,
+    1024
+  ],
+  "fps": 10,
+  "loop": true,
+  "loop_from": null,
+  "ping_pong": false,
+  "auto_loop": null,
+  "source_frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "character_height_px": 192,
+  "scale_note": "Drawn 192 px tall in a 256 px frame so the body has room to move; his idle sheets draw the body 226 px tall in the same frame. A scene that shows both scales these clips by 226/192. The body is headless, as in every sheet of his: the head is its own sprite (NeckHead).",
+  "content_box": [
+    26,
+    32,
+    232,
+    224
+  ],
+  "rika": {
+    "endpoint": "generate-v2",
+    "gen_id": "032e9ac8-712d-42b9-9ae1-805c975053e4",
+    "take": "a",
+    "made": "2026-11-29T13:31:02.224597+00:00",
+    "seconds": 178.3,
+    "credits": 8,
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 5201,
+      "prompt": "Fixed 2D side view. A gentleman's body in a long black frock coat with silver embroidery stands facing right: a white ruffled cravat, a red brooch on his chest, black gloves and dark brown boots. He is dazed and groggy: his shoulders slump, his arms hang loose, and his whole body sways unsteadily left and right on the spot as if about to topple over, his knees wobbling, his feet staying planted. He ends in the same pose he started in, still facing right. His whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "output_params": null,
+    "raw": "_rika/stun_a.png"
+  },
+  "reference": {
+    "source": {
+      "sheet": "Assets/Sprites/Protagonists/PumpKing/Pump_Idle/Pump_idle_1.png",
+      "cell": [
+        256,
+        256
+      ],
+      "index": 0
+    },
+    "canvas": [
+      256,
+      256
+    ],
+    "character_height": 192,
+    "anchor": [
+      0.49,
+      0.5
+    ],
+    "background": "#0000FF",
+    "resample": "lanczos",
+    "alpha_threshold": 128,
+    "end": "start"
+  },
+  "post": {
+    "background": "#0000FF",
+    "tolerance": 90,
+    "global_tolerance": 60,
+    "fringe": 0,
+    "fringe_tolerance": 150,
+    "speck": 0,
+    "key_excess": 60,
+    "key_excess_global": 90,
+    "cut_family": {
+      "colour": "#00FFFF",
+      "excess": 40,
+      "why": "Take a painted a bright cyan patch (up to 345 px a frame) between coat and arm, grown from the 36 px of the website's #004040 ground his idle frame 0 carries in that gap; nothing of his leans cyan (measured: no body pixel leans 20 to 50)."
+    }
+  }
+}

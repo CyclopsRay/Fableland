@@ -1,0 +1,101 @@
+{
+  "character": "Sifu Pangda",
+  "clip": "stun",
+  "sheet": "Sifu_stun.png",
+  "frame": [
+    256,
+    256
+  ],
+  "columns": 4,
+  "frames": 15,
+  "sheet_size": [
+    1024,
+    1024
+  ],
+  "fps": 10,
+  "loop": true,
+  "loop_from": null,
+  "ping_pong": false,
+  "auto_loop": null,
+  "source_frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "character_height_px": 192,
+  "scale_note": "Drawn 192 px tall in a 256 px frame so the body has room to move; his older sheets draw him 241 px tall in a 384 px cell. A scene that shows both scales these clips by 241/192.",
+  "content_box": [
+    43,
+    33,
+    202,
+    225
+  ],
+  "rika": {
+    "endpoint": "generate-v2",
+    "gen_id": "f643ded2-c05f-47a5-9634-084d8062cb36",
+    "take": "a",
+    "made": "2026-11-29T13:31:06.14081+00:00",
+    "seconds": 180.0,
+    "credits": 8,
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 5301,
+      "prompt": "Fixed 2D side view. A stout old kung-fu master panda stands facing right: a brown wrap robe with gold trim, a red-and-gold sash, a round gourd hanging at his hip. He is dazed and groggy: his eyes squeeze shut, his head lolls and rolls in a slow circle, his arms hang loose at his sides, and his whole body sways unsteadily left and right on the spot as if about to topple over, his feet staying planted. He ends in the same pose he started in, still facing right. His whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "output_params": null,
+    "raw": "_rika/stun_a.png"
+  },
+  "reference": {
+    "source": {
+      "sheet": "Assets/Sprites/Protagonists/Sifu Pangda/Sifu_Idle.png",
+      "cell": [
+        384,
+        384
+      ],
+      "index": 0
+    },
+    "canvas": [
+      256,
+      256
+    ],
+    "character_height": 192,
+    "anchor": [
+      0.4844,
+      0.5047
+    ],
+    "background": "#0000FF",
+    "resample": "lanczos",
+    "alpha_threshold": 128,
+    "end": "start"
+  },
+  "post": {
+    "background": "#0000FF",
+    "tolerance": 90,
+    "global_tolerance": 60,
+    "fringe": 0,
+    "fringe_tolerance": 150,
+    "speck": 0,
+    "key_excess": 60,
+    "key_excess_global": 90
+  }
+}

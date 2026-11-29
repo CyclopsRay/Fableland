@@ -256,6 +256,15 @@ def key_frame(rgb: np.ndarray, post: dict) -> np.ndarray:
                 break
             reach = more
         out = reach
+    cut = post.get("cut_family")
+    if cut:
+        # A colour family that is none of the character's anywhere, cut wherever it is, at
+        # any brightness. PumpKing's older sheets carry the website's dark teal ground in a
+        # gap between coat and arm; Rika grew it into a bright cyan patch, which is ground.
+        c = np.array(colour(cut["colour"]), dtype=np.float32)
+        hi = [i for i in range(3) if c[i] >= 128]
+        lo = [i for i in range(3) if c[i] < 128]
+        out |= (f[..., hi].min(-1) - f[..., lo].max(-1)) > cut["excess"]
     for _ in range(int(post.get("fringe", 0))):
         # A pixel on the edge whose colour leans toward the key colour is a blend: cut it.
         solid = ~out
