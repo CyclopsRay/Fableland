@@ -1,10 +1,9 @@
 # Hand-off — `mugshots`: a face per HP band for every protagonist
 
 Session `mugshots`, branch `claude/protagonist-mugshots-32ce28`, cut from v0.12.22 (`127f3b0`).
-**The branch contains v0.12.25**: the art line was merged in twice on 2026-11-29 (`526c55d` at
-v0.12.24, `3afcae2` at v0.12.25 — 64 px per metre and the 1 m grid, the Rika tool, Pixolotl
-animated), both without conflicts; the version trio is the line's. Landing this branch brings
-only the mugshot commits.
+**The branch contains v0.12.28**: the art line was merged in three times on 2026-11-29
+(`526c55d` at v0.12.24, `3afcae2` at v0.12.25, then v0.12.28), each without conflicts; the
+version trio is the line's. Landing this branch brings only the mugshot commits.
 
 ## 1. Where it stands
 
@@ -12,10 +11,10 @@ only the mugshot commits.
 |---|---|
 | HUD swaps a fighter's face by HP band; fallbacks; the other places that show a mugshot | **done**, checked |
 | The sheet cutter (`Tools/protagonist_art/build_mugshots.py`) and the capture tooling | **done** |
-| Pomegraknight's set | **approved** ("Pomo mugshot good", 2026-11-29); re-cut the same day for the new band mapping |
-| PumpKing, Pixolotl, Sifu Pangda | **redrawn a second time** in their own characters (the owner's review, 2026-11-29); awaiting their look |
+| Pomegraknight, PumpKing, Pixolotl, Sifu Pangda | **approved by the owner** — Pomegraknight on 2026-11-29 ("Pomo mugshot good"), the other three the same day after their second round ("Yes, all three") |
 | Cleopastar | **TODO (the owner)**: her art will be reworked; her set stays as drawn (`MUG-CLEO-A`), re-cut for the new band mapping |
 | The `critical` and `dead` faces | **decided** by the owner: `critical` = the bawling face (or the fighter's own breaking point), `dead` = knocked out; the panic face is dropped |
+| The old single faces | PumpKing's, Pixolotl's and Sifu Pangda's off-model `UI/Mugshot.png` **deleted** once their sets were approved; Cleopastar's kept with the rest of her folder until her rework; Pomegraknight's is the owner's Unity sheet and stays |
 | The way a local picture and a prompt reach the Tripo page | **done**, proven end to end (§5) |
 
 ## 2. The facts the work stands on
@@ -163,44 +162,51 @@ again. An agent must not sign in for the owner. The steps that worked for `MUG-P
 | 3 | `MUG-PIXO-A` | Pixolotl, input `ref/Pixolotl.jpg`; 08:45 | 20 | **no** — superseded: she has no eyelids, her gills must carry the mood |
 | 4 | `MUG-CLEO-A` | Cleopastar, input `ref/Cleopastar.jpg`; 08:46 | 20 | **yes** — stays until her art is reworked (TODO) |
 | 5 | `MUG-SIFU-A` | Sifu Pangda, input `ref/SifuPangda.jpg`; 08:46 | 20 | **no** — superseded: he faced left and looked too cheerful |
-| 6 | `MUG-PUMP-B` | PumpKing, six faces in his character (proud, condescending → angry, furious; snuffed out at 0 HP); 17:23 | 20 | **yes**, pending the owner's look — first roll |
-| 7 | `MUG-PIXO-B` | Pixolotl, six faces told by her gills, >w< eyes at the low end; 17:24 | 20 | **yes**, pending — first roll |
-| 8 | `MUG-SIFU-B` | Sifu Pangda facing right (input `ref/SifuPangda-right.jpg`, his card mirrored), firm, cautious, worried, enduring; 17:25 | 20 | **yes**, pending — first roll |
+| 6 | `MUG-PUMP-B` | PumpKing, six faces in his character (proud, condescending → angry, furious; snuffed out at 0 HP); 17:23 | 20 | **yes** — approved, first roll |
+| 7 | `MUG-PIXO-B` | Pixolotl, six faces told by her gills, >w< eyes at the low end; 17:24 | 20 | **yes** — approved, first roll |
+| 8 | `MUG-SIFU-B` | Sifu Pangda facing right (input `ref/SifuPangda-right.jpg`, his card mirrored), firm, cautious, worried, enduring; 17:25 | 20 | **yes** — approved, first roll |
 
 Eight images, 160 credits, nothing re-rolled (the counter read 2200 before the first and
 1580 after the last; the other sessions' spending falls between mine). Four images are left
-under this session's cap of 12. The full-size originals are in this worktree's
-`Docs/Art/StyleExploration/_originals/` only (git-ignored, about 2.5 MB each);
+under this session's cap of 12. **Full-size originals:** the owner's chosen home is
+`/Users/cyclops/fableland/ArtOriginals/` (v0.12.27). The five A sheets are already there; the
+three B sheets — the ones the shipped sets of PumpKing, Pixolotl and Sifu Pangda are cut from —
+are still only in this worktree's `Docs/Art/StyleExploration/_originals/` (git-ignored), and
+this session may not write in the main checkout. **The integrator copies them over:**
+`cp Docs/Art/StyleExploration/_originals/MUG-{PUMP,PIXO,SIFU}-B.png /Users/cyclops/fableland/ArtOriginals/`;
 previews and the manifest are tracked in `Docs/Art/StyleExploration/mugshots/`.
 
 ## 7. Not done, in order
 
-1. **The owner's look at the three second-round sets** (PumpKing, Pixolotl, Sifu Pangda).
+1. **Copy the three B originals to `ArtOriginals/`** (§6), before this worktree is removed:
+   without them the shipped sets of PumpKing, Pixolotl and Sifu Pangda cannot be rebuilt.
+   `build_mugshots.py` still reads `Docs/Art/StyleExploration/_originals/` (`aikit.ORIGINALS`);
+   pass `--src /Users/cyclops/fableland/ArtOriginals` to build from the new home.
 2. **Cleopastar — TODO (the owner, 2026-11-29):** her art is to be reworked; then redraw her
    set from the new art as a B sheet, in her character (`Docs/Cleopastar.gdd`: condescending,
    unbothered, never overreacts — her current set bawls, which she would not). Marked in
-   `build_mugshots.py`, `mugshot_prompts.json` (`todo`) and `50-ART-AUDIO.md` §4.
+   `build_mugshots.py`, `mugshot_prompts.json` (`todo`) and `50-ART-AUDIO.md` §4. Her old
+   single face (`UI/Mugshot.png`, unused) goes then too.
 3. **Two GDDs disagree with the owner's mugshot direction:** `Docs/PumpKing.gdd` says "stoic,
    protective, implacable" (the owner: "evil and proud"), and `Docs/Sifu Pangda.gdd` says
    "calm, centered, unhurried" (the owner: "perseverant and firm… always worried… cautious").
    The sets follow the owner; whether the GDDs change is theirs to say. Not edited here.
-4. **The four old single faces** (`UI/Mugshot.png` of PumpKing, Pixolotl, Cleopastar, Sifu
-   Pangda) are used by nothing; delete them once the sets are approved. Pomegraknight's
-   `UI/Mugshot.png` is the owner's Unity sheet (`build_mugshots.py pomegraknight_unity`).
+4. Pomegraknight's `UI/Mugshot.png` is the owner's Unity sheet, unused by the game now
+   (`build_mugshots.py pomegraknight_unity` cuts the old set from it); whether it stays is
+   the owner's call.
 5. Pixolotl's gills make her set the widest, so her face is drawn about a quarter smaller in
    the portrait than the others'. A larger portrait would help everyone, but the magazine
    pips hang off its bottom edge: a HUD layout change, not made here.
 6. `Tools/style_exploration/tripo_harvest.js` still assumes a text-only generation; the
    mugshots' own copy (`Tools/protagonist_art/mugshot_harvest.js`) has the two fixes. Fold
    them into the shared one when the art line's tooling is merged.
-7. A durable home for the originals (HANDOFF §0 has the same open point for the pilot's).
 
 ## 8. Checks at the last commit
 
-On the merged tree (v0.12.25 + the mugshot commits, the second-round sets in place),
-2026-11-29: `dotnet build` 0 warnings 0 errors · `MapContentCheck` OK (1173 checks, 199 tile
-kinds) · `FlowCheck` OK (100; "5 have a face for each of the six HP bands") ·
-`RecruitShelterCheck` OK (418) · `FeedbackCheck` OK (251). All five portraits were captured
-in the real arena at every band on this tree (`shots/<fighter>_redraw_in_game.jpg`, and all
-five together in `shots/all_five_hud.jpg`). Not run: boss, run, realm, VFX, zone 6 (nothing
-they cover was touched by this branch).
+On the merged tree (v0.12.28 + the mugshot commits, the approved sets in place, the three old
+single faces removed), 2026-11-29: `dotnet build` 0 warnings 0 errors · `MapContentCheck` OK
+(1173 checks, 199 tile kinds) · `FlowCheck` OK (100; "5 have a face for each of the six HP
+bands") · `RecruitShelterCheck` OK (418) · `FeedbackCheck` OK (251). All five portraits were
+captured in the real arena at every band (`shots/<fighter>_redraw_in_game.jpg`, all five in
+`shots/all_five_hud.jpg`; taken at v0.12.25 — v0.12.26..28 changed nothing the HUD draws).
+Not run: boss, run, realm, VFX, zone 6 (nothing they cover was touched by this branch).
