@@ -1,0 +1,663 @@
+#!/usr/bin/env python3
+"""Vanilla Castle's sea wall — the approved concept VKC-VK-CASTLE-A, separated and made a kit.
+
+The owner's method (2026-11-28): a concept is reviewed, then the image model separates it into
+its components, every feature of the background on its own so that each can have its own
+parallax. This is the recipe for the castle concept, and the worked example of the rules
+`Docs/Art/RealmRepaintPipeline.md` §10 sets for every realm:
+
+**The frame.** Every in-place sheet (`vk_castle_prompts.json`) keeps the concept's 1792 x 1024
+frame, so a piece's place in the sheet IS its place on the opening screen. The frame is one
+screen, 36 m wide, so it is painted at 49.8 px per metre; the walking line is where the
+concept's fighters stand (row 720), six metres above the map's bottom edge. Code resamples
+every piece to 64 px per metre.
+
+**Three kinds of piece.**
+* *Far pieces* (sky, sun, clouds, far range, sea, islet, boats, headland, sea stack, rocks):
+  each on its own parallax layer of the area's layer set (`backdrop.py`), cut where it was
+  painted, on a canvas of whole even metres whose corner lies on the half-metre lattice the
+  map kit can place exactly. A plate the camera can slide past (sky, sea, rocks) is made
+  periodic (`aikit.wrap`) and laid wider than the screen.
+* *Kit pieces* (parallax 1: the parapet, the arcade, the gatehouse, the tower, the wall
+  beside it, the potted tree): what the fighters stand among. Anything that repeats is a
+  MODULE — a whole number of its own features (9 merlon bays, 3 arches) cut from the sheet
+  between two like points, stretched to whole metres (under 2 %), made seamless and rolled
+  so that, laid from the map's left edge, it falls where the concept painted it. The rest
+  are single pieces placed by the map builder in map coordinates.
+* *Tiles that play* (the walk's ground, the ledges): a strip atlas cut from the walk's own
+  floor (its light near band is the cap; the walking line is straight because it is a cut),
+  and one-way platforms whose sprite is the very band of the building they lie on, so the
+  collider and the painted top are the same line.
+
+**Agreement.** Pieces from different sheets are graded to the concept where the concept
+shows them (gain and offset per channel; row by row for the sky and the sea), so a far piece
+painted from the plate keeps the concept's colours, not the plate's drift.
+
+Usage:  /opt/homebrew/bin/python3 Tools/realm_art/vk_castle.py [--sheet out.png] [--src DIR]
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+import aikit as A
+import backdrop as B
+import common as C
+
+REALM, SET, AREA = "VanillaKingdom", "vk", "Castle"
+CLASS = "VanillaKingdomCastleTileSet"
+RECIPE = Path(__file__).with_name("vk_castle_prompts.json")
+CONCEPT = "VKC-VK-CASTLE-A"
+CANVAS = "#F4A89F"                       # vanilla pink: the sky's top, the map's canvas
+
+# ------------------------------------------------------------------------- the frame
+FW, FH = 1792, 1024                      # every in-place sheet
+FPX = FW / B.VIEW_M[0]                   # 49.78 frame px per metre: the frame is one screen wide
+WALK_Y = 720.0                           # the walking line in the frame: the concept's fighters' feet
+DROP = 6.0                               # walking line -> the map's bottom edge, whole metres
+WALK_M = B.VIEW_M[1] - DROP              # 14.25: the walking line on the start screen, from its top
+PX = B.PX_PER_M                          # 64 px per metre in the game
+FRAME_X0 = 2.0                           # the castle map puts the frame's left edge here (its west wall is 0-2 m)
+CAP_M = 0.32                             # the walk's light near band: the ground's cap; the arcade starts under it
+
+
+def screen_y(py: float) -> float:
+    """Frame row -> metres from the start screen's top."""
+    return (py - WALK_Y) / FPX + WALK_M
+
+
+def frame_y(m: float) -> float:
+    """Metres from the start screen's top -> frame row."""
+    return WALK_Y + (m - WALK_M) * FPX
+
+
+def even_up(v: float) -> float:
+    return 2.0 * math.ceil(v / 2.0 - 1e-6)
+
+
+def half_down(v: float, base: float = 0.0) -> float:
+    """The half-metre lattice through `base`, at or below v."""
+    return base + 0.5 * math.floor((v - base) / 0.5 + 1e-6)
+
+
+# --------------------------------------------------------------------------- sheets
+def recipe():
+    return json.loads(RECIPE.read_text(encoding="utf-8"))
+
+
+def prompt(sheet_id: str) -> str:
+    data = recipe()
+    return data["sheets"][sheet_id]["prompt"].format(**data["blocks"])
+
+
+def magenta(src: Path, sheet_id: str) -> np.ndarray:
+    """A sheet keyed off magenta. The realm owns pinks and mauve: only the edge is despilled."""
+    return A.key(A.load_rgb(src / f"{sheet_id}.png"), despill="edge")
+
+
+def green(src: Path, sheet_id: str) -> np.ndarray:
+    """A sheet keyed off chroma green (the near leaves: asked for magenta twice, the model
+    painted dark foliage on black both times). A pixel greener than its red and blue by a
+    wide margin is background; what green is left at an edge is pulled down to the brighter
+    of the other two."""
+    rgb = A.load_rgb(src / f"{sheet_id}.png")
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    excess = g - np.maximum(r, b)
+    alpha = 1.0 - C.smoothstep(0.16, 0.40, excess)
+    g2 = np.where(excess > 0.04, np.minimum(g, np.maximum(r, b) + 0.04), g)
+    return np.dstack([r, g2, b, alpha]).astype(np.float32)
+
+
+def opaque(src: Path, sheet_id: str) -> np.ndarray:
+    rgb = A.load_rgb(src / f"{sheet_id}.png")
+    return np.dstack([rgb, np.ones(rgb.shape[:2], np.float32)])
+
+
+def sample(img: np.ndarray, fx0: float, fy0: float, fx1: float, fy1: float, ow: int, oh: int,
+           edge: bool = False) -> np.ndarray:
+    """The frame rectangle (fx0, fy0)-(fx1, fy1), which may run past the sheet, resampled to
+    ow x oh in premultiplied alpha. Outside the sheet it is clear — or, with `edge`, the
+    sheet's edge pixels carried on (for a plate)."""
+    h, w = img.shape[:2]
+    pad = int(math.ceil(max(0.0, -fx0, -fy0, fx1 - w, fy1 - h))) + 4
+    padded = np.pad(img, ((pad, pad), (pad, pad), (0, 0)), mode="edge" if edge else "constant")
+    pil = C.to_pil(padded).convert("RGBa")
+    out = pil.resize((ow, oh), Image.LANCZOS, box=(fx0 + pad, fy0 + pad, fx1 + pad, fy1 + pad)).convert("RGBA")
+    return np.asarray(out).astype(np.float32) / 255.0
+
+
+def inplace(img: np.ndarray, box, edge: bool = False, pad_m: float = 0.0, min_size=(0.0, 0.0), origin: int = 0):
+    """Cut an in-place piece onto a canvas of whole even metres whose top-left corner lies on
+    the half-metre lattice the map kit places exactly (x from the screen's left edge; y
+    through the walking line). `box` is in frame px; `origin` is where the frame's (0, 0)
+    lies in `img` when the image has room around the frame. Returns (canvas, (x_m, y_m) of
+    the corner on the start screen, (w_m, h_m))."""
+    x0, y0, x1, y1 = box
+    xm = half_down(x0 / FPX - pad_m)
+    ym = half_down(screen_y(y0) - pad_m, WALK_M)
+    wm = even_up(max(x1 / FPX + pad_m - xm, min_size[0]))
+    hm = even_up(max(screen_y(y1) + pad_m - ym, min_size[1]))
+    canvas = sample(img, xm * FPX + origin, frame_y(ym) + origin, (xm + wm) * FPX + origin, frame_y(ym + hm) + origin,
+                    int(wm * PX), int(hm * PX), edge)
+    return canvas, (xm, ym), (wm, hm)
+
+
+def place_free(crop: np.ndarray, fx0: float, fy0: float, fw: float, fh: float, margin: int = 900):
+    """A free piece (painted whole, not in place) scaled to fw x fh frame px with its corner
+    at (fx0, fy0) of a frame that has `margin` px of room all round. Returns (image, margin)."""
+    img = np.zeros((FH + 2 * margin, FW + 2 * margin, 4), np.float32)
+    small = A.resize(crop, fw, fh)
+    x, y = int(round(fx0)) + margin, int(round(fy0)) + margin
+    img[y:y + small.shape[0], x:x + small.shape[1]] = small
+    return img, margin
+
+
+def alpha_box(alpha: np.ndarray, thr: float = 0.3):
+    ys, xs = np.nonzero(alpha > thr)
+    return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+
+
+def components(alpha: np.ndarray, min_px: int = 400):
+    """Boxes of the separate pieces of an in-place sheet, left to right."""
+    return sorted(A.objects(alpha, join=14, min_share=min_px / alpha.size), key=lambda b: b[0])
+
+
+# --------------------------------------------------------------------------- grading
+def grade(piece: np.ndarray, ref: np.ndarray, mask: np.ndarray, limits=(0.75, 1.35)) -> np.ndarray:
+    """Carry a piece's colours onto the reference's where both show the same thing: per
+    channel, the gain that matches the spread and the offset that matches the mean."""
+    out = piece.copy()
+    m = mask & (piece[..., 3] > 0.95)
+    if m.sum() < 500:
+        return out
+    for c in range(3):
+        p, r = piece[..., c][m], ref[..., c][m]
+        gain = float(np.clip(r.std() / max(p.std(), 1e-3), *limits))
+        off = float(r.mean() - gain * p.mean())
+        out[..., c] = np.clip(piece[..., c] * gain + off, 0.0, 1.0)
+    return out
+
+
+def grade_rows(piece: np.ndarray, ref: np.ndarray, mask: np.ndarray, sigma: float = 18.0) -> np.ndarray:
+    """A plate's vertical colour profile matched to the reference's, row by row (the median of
+    each row where the reference shows it), smoothed so no band appears; rows the reference
+    never shows take the nearest measured correction."""
+    out = piece.copy()
+    h = piece.shape[0]
+    rows = np.arange(h)
+    corr = np.full((h, 3), np.nan, np.float32)
+    for y in range(h):
+        m = mask[y] & (piece[y, :, 3] > 0.95)
+        if m.sum() >= 40:
+            corr[y] = np.median(ref[y][m][:, :3], axis=0) - np.median(piece[y][m][:, :3], axis=0)
+    have = ~np.isnan(corr[:, 0])
+    if have.sum() < 10:
+        return out
+    for c in range(3):
+        corr[:, c] = np.interp(rows, rows[have], corr[have, c])
+    k = np.exp(-0.5 * (np.arange(-3 * sigma, 3 * sigma + 1) / sigma) ** 2)
+    k /= k.sum()
+    for c in range(3):
+        padded = np.pad(corr[:, c], (len(k) // 2, len(k) // 2), mode="edge")
+        corr[:, c] = np.convolve(padded, k, mode="valid")[:h]
+    out[..., :3] = np.clip(piece[..., :3] + corr[:, None, :], 0.0, 1.0)
+    return out
+
+
+def dilate(mask: np.ndarray, r: int) -> np.ndarray:
+    return C.blur(mask.astype(np.float32), r) > 0.02
+
+
+# --------------------------------------------------------------------------- modules
+def module(img: np.ndarray, fx0: float, fx1: float, fy0: float, fy1: float, w_m: float, h_m: float,
+           roll_m: float, seed: int, overlap_m: float = 1.0) -> np.ndarray:
+    """A repeating piece of the frame: the band between two like points (fx0, fx1: pier to
+    pier, gap to gap), stretched to `w_m` whole metres, made seamless and rolled by `roll_m`
+    so its copies, laid from x = 0, fall where the frame painted them. The wrap cuts hard
+    (stone overlaps stone, a soft blend would ghost)."""
+    span = fx1 - fx0
+    ov_src = overlap_m * span / w_m
+    W, H, OV = int(round(w_m * PX)), int(round(h_m * PX)), int(round(overlap_m * PX))
+    strip = sample(img, fx0, fy0, fx1 + ov_src, fy1, W + OV, H)
+    tile = A.wrap(strip, W, OV, seed, hard_from=0)
+    return np.roll(tile, int(round(roll_m * PX)), axis=1)
+
+
+def roll_for(fx0: float, fx1: float, w_m: float) -> float:
+    """The roll that lays a module cut from frame px fx0..fx1 back where it was painted, its
+    copies starting at map x = 0 and the frame starting at FRAME_X0."""
+    centre_m = (fx0 + fx1) / 2.0 / FPX
+    return (centre_m + FRAME_X0 - w_m / 2.0) % w_m
+
+
+def extrude_cone(img: np.ndarray, rows_up: int, slope: float, band: int = 70) -> np.ndarray:
+    """A cone roof the frame cut off at its top, carried on upward: each new row is a row of
+    the roof's top band (mirrored back and forth, so the tiles do not repeat in step) squeezed
+    to the cone's width there, until the width comes to a point. `slope` is the width lost per
+    row. Returns the image with `rows_up` rows added on top."""
+    h, w = img.shape[:2]
+    out = np.zeros((h + rows_up, w, 4), np.float32)
+    out[rows_up:] = img
+    solid = img[0, :, 3] > 0.5
+    xs = np.nonzero(solid)[0]
+    left, right = float(xs.min()), float(xs.max() + 1)
+    centre, width0 = (left + right) / 2.0, right - left
+    for k in range(1, rows_up + 1):
+        width = width0 - slope * k
+        if width < 2.0:
+            break
+        src_y = (k - 1) % (2 * band)
+        src_y = src_y if src_y < band else 2 * band - 1 - src_y
+        row = img[src_y:src_y + 1, int(left):int(right)]
+        nw = max(1, int(round(width)))
+        squeezed = A.resize(row, nw, 1)[0]
+        x = int(round(centre - nw / 2.0))
+        out[rows_up - k, x:x + nw] = squeezed
+    return out
+
+
+# ---------------------------------------------------------------------------- build
+def provenance(sheet_id: str) -> dict:
+    return {"source": sheet_id, "model": recipe()["model"], "concept": CONCEPT}
+
+
+def build(src: Path):
+    """The area's layer set and kit, and the tiles that play. Returns (backdrop, tiles, notes)."""
+    concept = opaque(src, CONCEPT)
+    walk = magenta(src, "VKC-VK-CASTLE-WALK")
+    gate = magenta(src, "VKC-VK-CASTLE-GATE")
+    props = magenta(src, "VKC-VK-CASTLE-PROPS")
+    tower_b = magenta(src, "VKC-VK-CASTLE-TOWER-B")
+    sky = opaque(src, "VKC-VK-CASTLE-SKY")
+    clouds = magenta(src, "VKC-VK-CASTLE-CLOUDS")
+    far = magenta(src, "VKC-VK-CASTLE-FAR")
+    headland = magenta(src, "VKC-VK-CASTLE-HEADLAND")
+    sea = magenta(src, "VKC-VK-CASTLE-SEA")
+    rocks = magenta(src, "VKC-VK-CASTLE-ROCKS")
+    near = green(src, "VKC-VK-CASTLE-NEAR-C")
+
+    # Where the concept shows its background: not the castle, not the near leaves.
+    castle = (walk[..., 3] > 0.3) | (gate[..., 3] > 0.3) | (props[..., 3] > 0.3)
+    castle[400:740, 1660:] = True                        # the wall beside the tower (not in place) and its plant
+    castle[220:440, 1690:] = True
+    castle[600:, :560] = True                            # the near leaves, bottom left and right
+    castle[650:, 1440:] = True
+    background = ~dilate(castle, 6)
+
+    # The horizon: the sea sheet's top edge, column by column, away from the sun.
+    sea_top = np.argmax(sea[..., 3] > 0.5, axis=0).astype(np.float32)
+    cols = np.r_[0:1000, 1450:FW]
+    horizon_y = float(np.median(sea_top[cols]))
+    horizon_m = screen_y(horizon_y)
+
+    bd = B.Backdrop(REALM, SET, "VK", CLASS, horizon_m, CANVAS, provenance=provenance, area=AREA)
+    notes = {"horizonY": horizon_y, "horizonM": round(horizon_m, 3)}
+    brief = ("Vanilla Castle's sea wall at golden hour, mid-century gouache: separated from the approved concept "
+             "VKC-VK-CASTLE-A by GPT Image 2.5 (image-to-image), cut and standardised by Tools/realm_art/vk_castle.py.")
+
+    def far_piece(tile, name, layer, img, box, subject, sheet, edge=False, pad_m=0.0, min_size=(0.0, 0.0)):
+        canvas, (xm, ym), size = inplace(img, box, edge=edge, pad_m=pad_m, min_size=min_size)
+        bd.piece(tile, name, layer, canvas, size, (xm, ym - horizon_m), subject, sheet)
+        return canvas, (xm, ym), size
+
+    # ---- layers, far to near (parallax X); the vertical parallax is the set's one PY
+    bd.layer("Sky", 0.02)
+    bd.layer("Sun", 0.03)
+    bd.layer("Clouds", 0.04)
+    bd.layer("Far Range", 0.06)
+    bd.layer("Sea", 0.07)
+    bd.layer("Lighthouse", 0.10)
+    bd.layer("Boats", 0.12)
+    bd.layer("Headland", 0.14)
+    bd.layer("Sea Stack", 0.20)
+    bd.layer("Rocks", 0.45)
+    bd.layer("Near Leaves", 1.2, front=True)
+
+    # -- the sky, with the sun lifted out of it
+    others = np.zeros((FH, FW), bool)
+    for sheet in (clouds, far, headland):
+        others |= sheet[..., 3] > 0.2
+    sky_visible = background & ~dilate(others, 8)
+    sky_visible[int(horizon_y) - 4:] = False
+    sky = grade_rows(sky, concept, sky_visible)
+    lum = sky[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+    sy0, sy1, sx0, sx1 = int(horizon_y) - 260, int(horizon_y) + 140, 1000, 1450
+    window = lum[sy0:sy1, sx0:sx1]
+    disc = C.smoothstep(window.max() - 0.075, window.max() - 0.035, window)
+    sun = np.zeros((FH, FW, 4), np.float32)
+    sun[sy0:sy1, sx0:sx1, :3] = sky[sy0:sy1, sx0:sx1, :3]
+    sun[sy0:sy1, sx0:sx1, 3] = disc
+    ring = (C.blur(disc, 18) > 0.02) & (disc < 0.02)
+    fill = np.median(sky[sy0:sy1, sx0:sx1, :3][ring], axis=0)
+    sky_plate = sky.copy()
+    sky_plate[sy0:sy1, sx0:sx1, :3] = sky[sy0:sy1, sx0:sx1, :3] * (1 - disc[..., None]) + fill * disc[..., None]
+    far_piece("deco.vkc_sky", "Castle Sky", "Sky", sky_plate, (-1.0 * FPX, frame_y(-0.75), FW + 1.0 * FPX, horizon_y + 3 * FPX),
+              "The evening sky alone: vanilla pink at the top through rose and peach to the apricot glow of the "
+              "horizon, the sun's warm glow in it. No sun disc (a piece of its own), no cloud, no land.",
+              "VKC-VK-CASTLE-SKY", edge=True)
+    far_piece("deco.vkc_sun", "Castle Sun", "Sun", sun, alpha_box(sun[..., 3], 0.05),
+              "The low sun: one cream disc. It sits on the horizon; the sea layer covers its lower half.",
+              "VKC-VK-CASTLE-SKY", pad_m=0.25)
+
+    # -- clouds: one piece (they never part at this distance), edges faded where the frame cut them
+    cl = grade(clouds, concept, background & (clouds[..., 3] > 0.9))
+    fade = np.ones(FW, np.float32)
+    fade[:40] = np.linspace(0.0, 1.0, 40)
+    fade[-40:] = np.linspace(1.0, 0.0, 40)
+    cl[..., 3] *= fade[None, :]
+    far_piece("deco.vkc_clouds", "Castle Clouds", "Clouds", cl, alpha_box(cl[..., 3]),
+              "The evening clouds: a tall cream cumulus over the town and long high streaks to the right, "
+              "apricot-pink undersides. Finished with dry-brushed edges where the frame cut them.",
+              "VKC-VK-CASTLE-CLOUDS", pad_m=0.25)
+
+    # -- the far things: one cut-out each, sorted into their layers by what they are
+    fg = grade(far, concept, background & (far[..., 3] > 0.9))
+    boxes = components(fg[..., 3])
+    named = {"range": [], "islet": None, "boats": [], "stack": None}
+    for box in boxes:
+        x0, y0, x1, y1 = box
+        w, h = x1 - x0, y1 - y0
+        if w > 260 and h < 140:
+            named["range"].append(box)
+        elif w > 150:
+            named["islet"] = box
+        elif y0 > horizon_y + 40 and w > 50:
+            named["stack"] = box
+        else:
+            named["boats"].append(box)
+    notes["far"] = {k: v for k, v in named.items()}
+    for i, box in enumerate(named["range"]):
+        far_piece(f"deco.vkc_range_{'ab'[i]}", f"Far Range {'AB'[i]}", "Far Range", _only(fg, box), box,
+                  "A far mountain range in mauve-pink haze, its base one level waterline.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
+    far_piece("deco.vkc_lighthouse", "Lighthouse Islet", "Lighthouse", _only(fg, named["islet"]), named["islet"],
+              "The islet with the red-and-white striped lighthouse, its house and palms; base one level waterline.",
+              "VKC-VK-CASTLE-FAR", pad_m=0.25)
+    for i, box in enumerate(named["boats"]):
+        far_piece(f"deco.vkc_boat_{'ab'[i]}", f"Sailing Boat {'AB'[i]}", "Boats", _only(fg, box), box,
+                  "A small sailing boat far out, cream sails, seen from the side.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
+    if named["stack"]:
+        far_piece("deco.vkc_sea_stack", "Sea Stack", "Sea Stack", _only(fg, named["stack"]), named["stack"],
+                  "A dark rounded sea stack left of the islet, a little foam at its foot.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
+
+    # -- the headland and its town
+    hd = grade(headland, concept, background & (headland[..., 3] > 0.9))
+    far_piece("deco.vkc_headland", "Headland Town", "Headland", hd, alpha_box(hd[..., 3]),
+              "The cliff at the upper left: the hilltop town (cream houses, coral roofs, two towers with flags), "
+              "palms and pomegranate trees, the rocky face with its thin waterfall, surf at its foot.",
+              "VKC-VK-CASTLE-HEADLAND", pad_m=0.25)
+
+    # -- the sea: from the horizon down, its top made one straight line, wider than the screen
+    sv = background & (sea[..., 3] > 0.95)
+    for sheet in (far, headland, rocks):
+        sv &= ~dilate(sheet[..., 3] > 0.2, 6)
+    sg = grade_rows(sea, concept, sv)
+    hy = int(round(horizon_y))
+    sg[:hy, :, 3] = 0.0
+    sg[hy:, :, 3] = 1.0
+    far_piece("deco.vkc_sea", "Castle Sea", "Sea", sg, (-2.0 * FPX, hy, FW + 2.0 * FPX, frame_y(WALK_M + DROP + 1.0)),
+              "The evening sea from the horizon down: hazy lilac water at the horizon deepening to turquoise and teal, "
+              "long strokes of swell, the sun's pink-gold reflection under the sun. Its top is the horizon, one straight line.",
+              "VKC-VK-CASTLE-SEA", edge=True)
+
+    # -- the rocks the arches look out on: made periodic, laid wider than the camera can slide them
+    rg = grade(rocks, concept, background & (rocks[..., 3] > 0.9))
+    rb = alpha_box(rg[..., 3], 0.2)
+    period_m, over_m = 34.0, 2.0
+    band = sample(rg, 0, rb[1], FW, FH, int(round(B.VIEW_M[0] * PX)), int(round((FH - rb[1]) / FPX * PX)))
+    tile = A.wrap(band, int(period_m * PX), int(over_m * PX), seed=71, hard_from=0)
+    wide_m = 50.0
+    reps = int(math.ceil(wide_m / period_m)) + 1
+    strip = np.concatenate([tile] * reps, axis=1)
+    lead = int(round(2.0 * PX))                    # the strip starts 2 m left of the screen: the tile's phase is the frame's
+    strip = np.roll(strip, lead, axis=1)[:, :int(wide_m * PX)]
+    ym = half_down(screen_y(rb[1]), WALK_M)
+    top_px = int(round((screen_y(rb[1]) - ym) * PX))
+    hm = even_up((strip.shape[0] + top_px) / PX)
+    canvas = C.new(int(hm * PX), int(wide_m * PX))
+    canvas[top_px:top_px + strip.shape[0]] = strip[:int(hm * PX) - top_px]
+    bd.piece("deco.vkc_rocks", "Rocks and Surf", "Rocks", canvas, (wide_m, hm), (-2.0, ym - horizon_m),
+             "A row of low dark rounded rocks with white surf at their feet, the water close round them: what the "
+             "arches look out on. Periodic (34 m).", "VKC-VK-CASTLE-ROCKS")
+
+    # -- the near leaves: two clumps framing the bottom corners, as in the concept
+    nb = components(near[..., 3], min_px=4000)
+    left_box, right_box = nb[0], nb[-1]
+    # The free sheet's colours are the concept's own corner leaves' (graded on the concept's
+    # dark pixels there); each clump is fitted to the corner it frames: its height, its middle,
+    # its base a little under the screen's bottom edge.
+    corner = np.zeros((FH, FW), bool)
+    corner[700:, :420] = True
+    corner[760:, 1500:] = True
+    corner &= concept[..., :3].mean(axis=2) < 0.33
+    dark = near[..., 3] > 0.95
+    leaves = near.copy()
+    for c in range(3):
+        p, r = near[..., c][dark], concept[..., c][corner]
+        gain = float(np.clip(r.std() / max(p.std(), 1e-3), 0.75, 1.35))
+        leaves[..., c] = np.clip(near[..., c] * gain + float(r.mean() - gain * p.mean()), 0.0, 1.0)
+    base_y = frame_y(B.VIEW_M[1] + 0.6)
+    for side, box, (cx_m, tall_m) in (("a", left_box, (3.6, 8.0)), ("b", right_box, (33.8, 6.5))):
+        x0, y0, x1, y1 = box
+        s = tall_m * FPX / (y1 - y0)
+        fw, fh = (x1 - x0) * s, (y1 - y0) * s
+        img, margin = place_free(leaves[y0:y1, x0:x1], cx_m * FPX - fw / 2, base_y - fh, fw, fh)
+        fb = (cx_m * FPX - fw / 2, base_y - fh, cx_m * FPX + fw / 2, base_y)
+        canvas, (xm, ym), size = inplace(img, fb, origin=margin)
+        bd.piece(f"deco.vkc_leaves_{side}", f"Near Leaves {side.upper()}", "Near Leaves", canvas, size,
+                 (xm, ym - horizon_m),
+                 "A clump of big dark navy and teal leaves with red pomegranates, nearer than the fight; its base "
+                 "a straight cut below the screen's bottom edge.", "VKC-VK-CASTLE-NEAR-C")
+
+    # ================================================================ the kit (parallax 1)
+    kit_meta = {}
+
+    def kit(tile, name, img, frame_box, subject, sheet, shift_y_px=0.0, **meta):
+        """A single kit piece cut where the frame painted it (moved by `shift_y_px` frame rows
+        to meet a ledge exactly). `frame_box` is in frame px."""
+        x0, y0, x1, y1 = frame_box
+        moved = np.zeros_like(img)
+        dy = int(round(shift_y_px))
+        if dy >= 0:
+            moved[dy:] = img[:img.shape[0] - dy]
+        else:
+            moved[:dy] = img[-dy:]
+        xm = half_down(x0 / FPX)
+        top_m = half_down((y0 + dy - WALK_Y) / FPX)                 # from the walking line, up is negative
+        wm = even_up(x1 / FPX - xm)
+        hm = even_up((y1 + dy - WALK_Y) / FPX - top_m)
+        canvas = sample(moved, xm * FPX, WALK_Y + top_m * FPX, (xm + wm) * FPX, WALK_Y + (top_m + hm) * FPX,
+                        int(wm * PX), int(hm * PX))
+        bd.kit_piece(tile, name, canvas, (wm, hm), (xm, top_m), subject, sheet, **meta)
+        kit_meta[tile] = dict(frame=(xm, top_m), size=(wm, hm))
+        return canvas
+
+    # -- the parapet module: nine merlon bays, gap to gap, with the floor's far band at its foot
+    gaps = _gaps(walk[..., 3])
+    g0 = min(gaps, key=lambda g: abs(g - 7.39 * FPX))
+    g1 = gaps[gaps.index(g0) + 9]
+    par_w = 2.0 * round((g1 - g0) / FPX / 2.0)
+    par_roll = roll_for(g0, g1, par_w)
+    parapet = module(walk, g0, g1, WALK_Y - 4.0 * FPX, WALK_Y, par_w, 4.0, par_roll, seed=401)
+    copies = [x for x in np.arange(0.0, 80.0, par_w)]
+    bd.kit_piece("deco.vkc_parapet", "Parapet (module)", parapet, (par_w, 4.0), (-FRAME_X0, -4.0),
+                 "The crenellated parapet of the sea wall with the pale floor's far band at its foot: nine merlon "
+                 "bays, seamless, its bottom edge the walking line.", "VKC-VK-CASTLE-WALK",
+                 module=True, periodMeters=par_w, stretch=round(par_w / ((g1 - g0) / FPX), 4),
+                 copiesAt=[c - FRAME_X0 for c in copies])
+    notes["parapet"] = dict(cut_px=(g0, g1), metres=par_w, roll=round(par_roll, 3))
+
+    # -- the arcade module: three arches, pier to pier, from under the floor's near band down
+    piers = _piers(walk[..., 3])
+    p0 = min(piers, key=lambda p: abs(p - 4.42 * FPX))
+    p1 = piers[piers.index(p0) + 3]
+    arc_w = 2.0 * round((p1 - p0) / FPX / 2.0)
+    arc_roll = roll_for(p0, p1, arc_w)
+    arcade = module(walk, p0, p1, WALK_Y, WALK_Y + DROP * FPX, arc_w, DROP, arc_roll, seed=409)
+    arcade[:int(round(CAP_M * PX)), :, 3] = 0.0
+    copies = [x for x in np.arange(0.0, 80.0, arc_w)]
+    bd.kit_piece("deco.vkc_arcade", "Arcade (module)", arcade, (arc_w, DROP), (-FRAME_X0, 0.0),
+                 "The sea wall's bridge under the walk: the course of big stones under the floor, round arches on "
+                 "square piers, the openings clear. Three arches, seamless; laid in FRONT of the ground from just "
+                 "under its light cap down.", "VKC-VK-CASTLE-WALK",
+                 module=True, periodMeters=arc_w, stretch=round(arc_w / ((p1 - p0) / FPX), 4),
+                 copiesAt=[c - FRAME_X0 for c in copies], front=True)
+    notes["arcade"] = dict(cut_px=(p0, p1), metres=arc_w, roll=round(arc_roll, 3))
+
+    # -- the gatehouse, its top moved onto the 6 m ledge
+    gb = alpha_box(gate[..., 3])
+    gate_top = float(np.median(np.argmax(gate[:, 60:400, 3] > 0.5, axis=0)))
+    ledge_y = WALK_Y - 6.0 * FPX
+    gate_shift = ledge_y - gate_top
+    kit("deco.vkc_gatehouse", "Gatehouse", gate, gb,
+        "The gatehouse on the west of the walk: a pale stone block with a round-arched dark doorway, ivy and "
+        "flowers over its left part, two low steps before the door; its flat top is a ledge.",
+        "VKC-VK-CASTLE-GATE", shift_y_px=gate_shift)
+    notes["gatehouse"] = dict(top_px=gate_top, shift_px=round(gate_shift, 2))
+
+    # -- the potted tree on the gatehouse (the props sheet's, its tub moved onto the same ledge)
+    pa = props[..., 3]
+    tub_base = float(np.median(np.argmax(pa[:, 210:420] > 0.5, axis=0)))      # the props sheet's own gatehouse top
+    tree = props.copy()
+    tree[int(tub_base):, :, 3] = 0.0
+    tree[:, 230:, 3] = 0.0
+    tb = alpha_box(tree[..., 3])
+    kit("deco.vkc_tub_tree", "Potted Pomegranate", tree, tb,
+        "A small pomegranate tree in a round stone tub, dark leaves and red fruit; the tub's foot is level.",
+        "VKC-VK-CASTLE-PROPS", shift_y_px=ledge_y - tub_base)
+
+    # -- the tower, its stair and its potted tree: in place, the cone carried on past the frame
+    tw = props.copy()
+    tw[:, :1300, 3] = 0.0
+    rail = _rail_top(tw[..., 3])
+    balcony_y = WALK_Y - 9.0 * FPX
+    tower_shift = balcony_y - rail
+    rows_up = 340
+    slope = _cone_slope(tw[..., 3])
+    tall = extrude_cone(tw, rows_up, slope)
+    tbx = alpha_box(tall[..., 3])
+    tall_box = (tbx[0], tbx[1] - rows_up, tbx[2], tbx[3] - rows_up)
+    # `kit` samples in frame coordinates: hand it the tall image with its origin moved up by rows_up
+    canvas = _kit_tall(bd, kit_meta, "deco.vkc_tower", "Sea Tower", tall, rows_up, tall_box, tower_shift,
+                       "The round sea tower: coral cone roof (carried on to its point past the concept's frame), "
+                       "cream plaster, dark arched windows, a stone balcony on corbels half way up; at its foot a "
+                       "flight of pale steps and a potted pomegranate tree.", "VKC-VK-CASTLE-PROPS")
+    notes["tower"] = dict(rail_px=rail, shift_px=round(tower_shift, 2), cone_slope=round(slope, 3))
+
+    # -- the low wall beside the tower (the free tower sheet's), fitted to the in-place tower's scale
+    scale = _tower_scale(tw[..., 3], tower_b[..., 3])
+    wb = tower_b.copy()
+    junction = _junction(tower_b[..., 3])
+    wb[:, :junction, 3] = 0.0
+    wall_top = float(np.median(np.argmax(tower_b[:, junction + 40:junction + 200, 3] > 0.5, axis=0)))
+    wbb = alpha_box(wb[..., 3])
+    fw_, fh_ = (wbb[2] - wbb[0]) * scale, (wbb[3] - wbb[1]) * scale
+    small = A.resize(wb[wbb[1]:wbb[3], wbb[0]:wbb[2]], fw_, fh_)
+    placed = np.zeros((FH + 400, FW + 400, 4), np.float32)
+    fx0 = 1680.0
+    fy0 = ledge_y - (wall_top - wbb[1]) * scale
+    placed[int(round(fy0)):int(round(fy0)) + small.shape[0], int(round(fx0)):int(round(fx0)) + small.shape[1]] = small
+    kit("deco.vkc_annex", "Tower Annex", placed, (fx0, fy0, fx0 + fw_, fy0 + fh_),
+        "The low wall joined to the sea tower's east side: pale stone, a round-arched dark doorway, a flat top "
+        "that is a ledge, the tower's climbing plant over its west end.", "VKC-VK-CASTLE-TOWER-B")
+    notes["annex"] = dict(scale=round(scale, 4), junction=junction, wall_top_px=wall_top)
+
+    return bd, concept, notes, dict(walk=walk, gate=gate, props=props, tower=tall, rows_up=rows_up,
+                                    tower_shift=tower_shift, gate_shift=gate_shift, annex=placed)
+
+
+def _only(img: np.ndarray, box) -> np.ndarray:
+    """The sheet with everything outside `box` cleared (a far piece and its neighbours)."""
+    out = np.zeros_like(img)
+    x0, y0, x1, y1 = box
+    out[y0:y1, x0:x1] = img[y0:y1, x0:x1]
+    return out
+
+
+def _gaps(alpha: np.ndarray) -> list:
+    """Frame x of the middle of each gap between merlons."""
+    band = alpha[590:615].mean(axis=0) > 0.5
+    out, start = [], None
+    for x, on in enumerate(band):
+        if not on and start is None:
+            start = x
+        elif on and start is not None:
+            if 20 < x - start < 80:
+                out.append((start + x) / 2.0)
+            start = None
+    return out
+
+
+def _piers(alpha: np.ndarray) -> list:
+    """Frame x of the middle of each pier at the frame's foot."""
+    band = alpha[995:1015].mean(axis=0) > 0.5
+    out, start = [], None
+    for x, on in enumerate(band):
+        if on and start is None:
+            start = x
+        elif not on and start is not None:
+            if x - start > 120:
+                out.append((start + x) / 2.0)
+            start = None
+    if start is not None and len(band) - start > 120:
+        out.append((start + len(band)) / 2.0)
+    return out
+
+
+def _rail_top(alpha: np.ndarray) -> float:
+    """The balcony's top rail: the first row where the tower's outline juts out west of its body."""
+    body_left = np.median([np.argmax(alpha[y] > 0.5) for y in range(150, 240)])
+    for y in range(200, 400):
+        if np.argmax(alpha[y] > 0.5) < body_left - 40:
+            return float(y)
+    raise ValueError("no balcony found")
+
+
+def _cone_slope(alpha: np.ndarray) -> float:
+    """Width the roof gains per row just under the frame's top edge."""
+    def width(y):
+        xs = np.nonzero(alpha[y] > 0.5)[0]
+        return float(xs.max() - xs.min())
+    return (width(60) - width(0)) / 60.0
+
+
+def _tower_scale(in_place: np.ndarray, free: np.ndarray) -> float:
+    """Frame px per free-sheet px: the two towers' bodies, measured between roof and balcony."""
+    def body(alpha, rows):
+        ws = []
+        for y in rows:
+            xs = np.nonzero(alpha[y] > 0.5)[0]
+            ws.append(xs.max() - xs.min())
+        return float(np.median(ws))
+    return body(in_place, range(150, 240)) / body(free, range(620, 760))
+
+
+def _junction(alpha: np.ndarray) -> int:
+    """Where the free sheet's low wall leaves the tower: the tower body's east edge."""
+    return int(np.median([np.nonzero(alpha[y] > 0.5)[0].max() for y in range(620, 760)]))
+
+
+def _kit_tall(bd, kit_meta, tile, name, tall, rows_up, box, shift_px, subject, sheet):
+    """A kit piece from an image that has `rows_up` rows of new paint above the frame."""
+    x0, y0, x1, y1 = box
+    dy = shift_px
+    xm = half_down(x0 / FPX)
+    top_m = half_down((y0 + dy - WALK_Y) / FPX)
+    wm = even_up(x1 / FPX - xm)
+    hm = even_up((y1 + dy - WALK_Y) / FPX - top_m)
+    fy0 = WALK_Y + top_m * FPX - dy + rows_up
+    canvas = sample(tall, xm * FPX, fy0, (xm + wm) * FPX, fy0 + hm * FPX, int(wm * PX), int(hm * PX))
+    bd.kit_piece(tile, name, canvas, (wm, hm), (xm, top_m), subject, sheet)
+    kit_meta[tile] = dict(frame=(xm, top_m), size=(wm, hm))
+    return canvas
+
+
+if __name__ == "__main__":
+    src = Path(sys.argv[sys.argv.index("--src") + 1]) if "--src" in sys.argv else A.ORIGINALS
+    bd, concept, notes, parts = build(src)
+    print(json.dumps(notes, indent=1, default=str))

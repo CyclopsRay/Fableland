@@ -28,8 +28,10 @@ SUB = 4                                    # nudge steps per cell (TilePlacement
 
 
 @lru_cache(maxsize=None)
-def load(realm_dir: str) -> dict:
-    path = REPO / "Assets" / "Sprites" / "Tiles" / realm_dir / "Backdrop" / "backdrop.json"
+def load(realm_dir: str, area: str | None = None) -> dict:
+    """A realm's layer set — its one set, or one area's (`Backdrop/<area>/backdrop.json`)."""
+    folder = REPO / "Assets" / "Sprites" / "Tiles" / realm_dir / "Backdrop"
+    path = (folder / area if area else folder) / "backdrop.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -39,10 +41,12 @@ def _quarter(value: float) -> tuple[int, int]:
     return q // SUB, q % SUB
 
 
-def lay(m, realm_dir: str, front: bool = False) -> list:
+def lay(m, realm_dir: str, front: bool = False, area: str | None = None) -> list:
     """Add the set's far layers (or, with `front`, its near ones) to map `m`. The map's spawn
-    must be set first: it is the anchor every parallax layer is composed around."""
-    data = load(realm_dir)
+    must be set first: it is the anchor every parallax layer is composed around. `area` picks
+    one of the realm's sets (a concept of its own: `Backdrop/<area>/`). Kit pieces are not
+    laid here — they move with the battlefield and the map builder places them."""
+    data = load(realm_dir, area)
     mpc = data["viewMeters"][0] / VIEW_W                    # metres per plan cell (2)
     px_per_m = 64.0 / mpc                                   # in the plan's pixels (64 per plan cell); the writer doubles them
     py = data["parallaxY"]

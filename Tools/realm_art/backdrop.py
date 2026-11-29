@@ -32,6 +32,17 @@ Rules the set is built on (`Docs/Art/RealmRepaintPipeline.md` has the reasons):
   glow — is a piece of its own.
 * **Places are on the START screen**: x from its left edge, y from the horizon (down is +).
 
+**One set per area (v0.12.26, vk-kit).** A realm has more than one concept — a beach, a town,
+a castle — and each is its own layer set: `Backdrop(..., area="Castle")` writes under
+`Backdrop/Castle/` (the json, the pieces, a registry class of its own), and
+`backdrops.lay(m, realm, area="Castle")` lays it. Without `area` the set is the realm's one
+set, as before. A set may also carry **kit pieces** (`kit_piece`): parts of the playable
+structure that move with the battlefield (a parapet module, an arcade, a tower). They are
+exported, sidecar'd and registered like any piece, but `backdrops.lay` does not lay them: the
+map builder places them in map coordinates, because they must meet the ground to the pixel.
+`extra_defs` takes registry lines for tiles the recipe writes itself (a ground, a platform),
+so one generated class holds the whole area.
+
 Deterministic like everything in `aikit`: the same originals give the same bytes.
 """
 
@@ -57,13 +68,26 @@ class Backdrop:
     """Collects a realm's layers and pieces, then writes them."""
 
     def __init__(self, realm_dir: str, set_id: str, code: str, class_name: str, horizon_m: float,
-                 canvas_hex: str, provenance=None):
+                 canvas_hex: str, provenance=None, area: str | None = None):
         self.realm_dir, self.set_id, self.code, self.class_name = realm_dir, set_id, code, class_name
         self.horizon_m = float(horizon_m)          # the horizon's height on the start screen, from its top
         self.canvas_hex = canvas_hex
         self.provenance = provenance or (lambda sheet: {})
+        self.area = area                           # None: the realm's one set; else a folder of its own
         self.layers: list[dict] = []
         self.pieces: list[dict] = []
+        self.kit: list[dict] = []                  # pieces the map builder places (not laid by backdrops.lay)
+        self.extra_defs: list[str] = []            # registry lines for tiles the recipe writes itself
+
+    @property
+    def folder(self) -> Path:
+        base = C.TILES_ROOT / self.realm_dir / "Backdrop"
+        return base / self.area if self.area else base
+
+    def _stem(self, tile: str) -> str:
+        """The sprite's path under `Backdrop/` as the registry names it ("Castle/sky")."""
+        name = tile.split(".", 1)[1]
+        return f"{self.area}/{name}" if self.area else name
 
     def layer(self, name: str, px: float, loop_m: float = 0.0, drift_mps: float = 0.0, front: bool = False,
               opacity: float = 1.0):
@@ -94,32 +118,56 @@ class Backdrop:
         self.pieces.append(dict(tile=tile, name=name, layer=layer, img=img, size_m=(float(w_m), float(h_m)),
                                 at_m=(float(at_m[0]), float(at_m[1])), subject=subject, sheet=sheet,
                                 colour=colour or self.canvas_hex, seen_from_m=seen_from_m,
-                                stem=tile.split(".", 1)[1]))
+                                file=tile.split(".", 1)[1], stem=self._stem(tile)))
+
+    def kit_piece(self, tile: str, name: str, img: np.ndarray, size_m, frame_m, subject: str, sheet: str = "",
+                  colour: str | None = None, density: int = PX_PER_M, **meta):
+        """A piece of the playable structure that moves with the battlefield (parallax 1): a
+        parapet module, an arcade, a tower. `frame_m` = (x, y) of its top-left corner in the
+        concept's frame: x from the frame's left edge, y from the WALKING LINE (up is
+        negative). It is exported and registered like a layer piece; the map builder places it
+        (`backdrop.json` lists it under "kit", with `meta` — a module's period, its phase)."""
+        w_m, h_m = size_m
+        for v in (w_m, h_m):
+            if v <= 0 or abs(v / 2.0 - round(v / 2.0)) > 1e-6:
+                raise ValueError(f"{tile}: sizes are whole even metres (got {size_m})")
+        W, H = int(round(w_m * density)), int(round(h_m * density))
+        if img.shape[1] != W or img.shape[0] != H:
+            img = np.clip(C.resize(img, W, H), 0.0, 1.0)
+        self.kit.append(dict(tile=tile, name=name, img=img, size_m=(float(w_m), float(h_m)),
+                             frame_m=(float(frame_m[0]), float(frame_m[1])), subject=subject, sheet=sheet,
+                             colour=colour or self.canvas_hex, file=tile.split(".", 1)[1], stem=self._stem(tile),
+                             meta=meta))
 
     # ------------------------------------------------------------------ writing
 
-    def export(self, brief: str):
-        out_dir = C.TILES_ROOT / self.realm_dir / "Backdrop"
+    def export(self, brief: str, keep=()):
+        """Write every piece (PNG + sidecar), `backdrop.json` and the registry class. `keep`
+        names further files in the folder that the recipe wrote itself and must survive the
+        clean-up of pieces that left the recipe."""
+        out_dir = self.folder
         out_dir.mkdir(parents=True, exist_ok=True)
-        wanted = set()
-        for p in self.pieces:
-            path = out_dir / f"{p['stem']}.png"
+        wanted = set(keep) | {"backdrop.json"}
+        for p in self.pieces + self.kit:
+            path = out_dir / f"{p['file']}.png"
             C.to_pil(p["img"]).save(path, optimize=True)
             wanted.update({path.name, path.name[:-4] + ".tile.json"})
             modules = (round(p["size_m"][0] / M_PER_MODULE), round(p["size_m"][1] / M_PER_MODULE))
             extra = dict(self.provenance(p["sheet"]), tileSet=self.set_id,
                          sizeMeters={"w": p["size_m"][0], "h": p["size_m"][1]},
-                         backdropLayer=p["layer"], pipeline="Tools/realm_art/backdrop.py")
+                         backdropLayer=p.get("layer", "kit"), pipeline="Tools/realm_art/backdrop.py")
+            if self.area:
+                extra["backdropArea"] = self.area
             C.write_manifest(path, p["tile"], p["name"], "Decoration", modules[0], modules[1],
                              brief + " SUBJECT: " + p["subject"], fill=True, extra=extra)
-            print(f"  {p['tile']:26s} {p['img'].shape[1]}x{p['img'].shape[0]}  {p['size_m'][0]:g} x {p['size_m'][1]:g} m  [{p['layer']}]")
+            print(f"  {p['tile']:30s} {p['img'].shape[1]}x{p['img'].shape[0]}  {p['size_m'][0]:g} x {p['size_m'][1]:g} m  [{p.get('layer', 'kit')}]")
         for stale in sorted(out_dir.glob("*")):          # a piece that left the recipe leaves the folder
-            if stale.suffix in (".png", ".json") and stale.name not in wanted and stale.name != "backdrop.json":
+            if stale.is_file() and stale.suffix in (".png", ".json") and stale.name not in wanted:
                 stale.unlink()
                 Path(str(stale) + ".import").unlink(missing_ok=True)
         data = {
-            "about": "A backdrop layer set, far to near (Tools/realm_art/backdrop.py wrote it; Tools/realm_maps/backdrops.py lays it). Metres; places are on the start screen, x from its left edge, y from the horizon (down is +).",
-            "realm": self.realm_dir, "tileSet": self.set_id, "canvas": self.canvas_hex,
+            "about": "A backdrop layer set, far to near (Tools/realm_art/backdrop.py wrote it; Tools/realm_maps/backdrops.py lays it). Metres; places are on the start screen, x from its left edge, y from the horizon (down is +). Kit pieces move with the battlefield and are placed by the map builder: x from the concept frame's left edge, y from the walking line (up is -).",
+            "realm": self.realm_dir, "area": self.area, "tileSet": self.set_id, "canvas": self.canvas_hex,
             "viewMeters": list(VIEW_M), "horizonMeters": self.horizon_m, "parallaxY": PY,
             "layers": [dict(name=l["name"], parallaxX=l["px"], loopMeters=l["loop_m"], driftMetersPerSecond=l["drift_mps"],
                             front=l["front"], opacity=l["opacity"],
@@ -127,6 +175,8 @@ class Backdrop:
                                          **({"seenFromMeters": p["seen_from_m"]} if p["seen_from_m"] is not None else {}))
                                     for p in self.pieces if p["layer"] == l["name"]])
                        for l in self.layers],
+            "kit": [dict(tile=k["tile"], sizeMeters=list(k["size_m"]), frameMeters=list(k["frame_m"]), **k["meta"])
+                    for k in self.kit],
         }
         (out_dir / "backdrop.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         self._write_registry()
@@ -136,20 +186,23 @@ class Backdrop:
         """The tiles' registry lines, as a generated C# file: sizes stay in metres there too
         (`RealmTiles.Backdrop` divides by `MapGrid.MetersPerCell`)."""
         rows = []
-        for p in self.pieces:
+        for p in self.pieces + self.kit:
             rows.append('        yield return RealmTiles.Backdrop(Set, Dir, "%s", "%s", %gf, %gf, "%s", "%s");'
                         % (p["tile"], p["name"].replace('"', "'"), p["size_m"][0], p["size_m"][1], p["colour"], p["stem"]))
+        rows += ["        " + line for line in self.extra_defs]
+        where = f"Backdrop/{self.area}/" if self.area else "Backdrop/"
+        what = (f"the {self.area} area's layer set and kit" if self.area else "the backdrop's layer set")
         text = f"""namespace Fableland.MapCreation.Data;
 
 using System.Collections.Generic;
 
 /// <summary>
-/// The {self.realm_dir} backdrop's layer set: one Decoration tile per separated feature (sky,
-/// sun, each cloud bank, far land, the sea's strips, near foliage). WRITTEN BY
-/// `Tools/realm_art/backdrop.py` from the realm's recipe — do not edit by hand; change the
-/// recipe and run it. Sizes are metres. Which layer each piece lies on, its parallax and its
-/// place are in `Assets/Sprites/Tiles/{self.realm_dir}/Backdrop/backdrop.json`, which
-/// `Tools/realm_maps/backdrops.py` lays behind a map. Method: `Docs/Art/RealmRepaintPipeline.md`.
+/// The {self.realm_dir} {what}: one Decoration tile per separated feature (sky,
+/// sun, each cloud bank, far land, the sea's strips, near foliage, the structure's modules).
+/// WRITTEN BY `Tools/realm_art/backdrop.py` from the realm's recipe — do not edit by hand;
+/// change the recipe and run it. Sizes are metres. Which layer each piece lies on, its
+/// parallax and its place are in `Assets/Sprites/Tiles/{self.realm_dir}/{where}backdrop.json`,
+/// which `Tools/realm_maps/backdrops.py` lays behind a map. Method: `Docs/Art/RealmRepaintPipeline.md`.
 /// </summary>
 internal static class {self.class_name}
 {{
@@ -167,15 +220,21 @@ internal static class {self.class_name}
 
     # ------------------------------------------------------------------ looking
 
-    def compose(self, camera_m: float = 0.0, scale: int = 32, only=None) -> np.ndarray:
+    def compose(self, camera_m: float = 0.0, scale: int = 32, only=None, walk_m: float | None = None) -> np.ndarray:
         """The set as the start screen shows it (RGB, `scale` px per metre), or as it looks
-        after the camera has travelled `camera_m` metres east. `only` limits it to some layers."""
+        after the camera has travelled `camera_m` metres east. `only` limits it to some layers.
+        With `walk_m` (the walking line's height on the start screen) the kit pieces are drawn
+        too, at parallax 1 between the far layers and the front ones, as the frame placed them."""
         W, H = int(VIEW_M[0] * scale), int(VIEW_M[1] * scale)
         rgb = np.array([int(self.canvas_hex[i:i + 2], 16) / 255.0 for i in (1, 3, 5)], np.float32)
         out = np.tile(rgb[None, None, :], (H, W, 1))
+        kit_drawn = walk_m is None or only is not None
         for l in self.layers:
             if only is not None and l["name"] not in only:
                 continue
+            if l["front"] and not kit_drawn:
+                self._compose_kit(out, camera_m, scale, walk_m)
+                kit_drawn = True
             shift = -camera_m * l["px"]
             for p in (q for q in self.pieces if q["layer"] == l["name"]):
                 w, h = int(round(p["size_m"][0] * scale)), int(round(p["size_m"][1] * scale))
@@ -189,13 +248,25 @@ internal static class {self.class_name}
                     xs = range(x % period - period, W, period)
                 for xx in xs:
                     _over(out, img, xx, y, l["opacity"])
+        if not kit_drawn:
+            self._compose_kit(out, camera_m, scale, walk_m)
         return out
 
-    def previews(self, camera_stops=(0.0, 30.0, 60.0)):
+    def _compose_kit(self, out: np.ndarray, camera_m: float, scale: int, walk_m: float) -> None:
+        for k in self.kit:
+            w, h = int(round(k["size_m"][0] * scale)), int(round(k["size_m"][1] * scale))
+            img = np.clip(C.resize(k["img"], w, h), 0.0, 1.0)
+            for copy in k["meta"].get("copiesAt", [k["frame_m"][0]]):
+                _over(out, img, int(round((copy - camera_m) * scale)), int(round((walk_m + k["frame_m"][1]) * scale)))
+
+    def previews(self, camera_stops=(0.0, 30.0, 60.0), walk_m: float | None = None):
         """`layers/NN_<layer>.jpg` (each layer alone, on the canvas colour), `layer_set.jpg`
         (the set composed) and `layer_set_travel.jpg` (the same screen after the camera has
-        travelled — the layers slide apart)."""
+        travelled — the layers slide apart). An area writes under `layers/<area>/`; with
+        `walk_m` the composed views include the kit pieces."""
         folder = DOCS / self.realm_dir / "layers"
+        if self.area:
+            folder = folder / self.area
         folder.mkdir(parents=True, exist_ok=True)
         for old in folder.glob("[0-9][0-9]_*.jpg"):
             old.unlink()
@@ -204,8 +275,8 @@ internal static class {self.class_name}
             name = "%02d_%s.jpg" % (i + 1, l["name"].lower().replace(" ", "_").replace("'", ""))
             _save_jpg(self.compose(only={l["name"]}), folder / name)
             written.append(name)
-        _save_jpg(self.compose(), folder / "layer_set.jpg")
-        frames = [self.compose(camera_m=c, scale=16) for c in camera_stops]
+        _save_jpg(self.compose(walk_m=walk_m), folder / "layer_set.jpg")
+        frames = [self.compose(camera_m=c, scale=16, walk_m=walk_m) for c in camera_stops]
         _save_jpg(np.concatenate(frames, axis=0), folder / "layer_set_travel.jpg")
         return written
 

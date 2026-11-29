@@ -1,0 +1,136 @@
+{
+ "about": "The Vanilla Kingdom's castle wall — the approved concept VKC-VK-CASTLE-A separated into pieces, then standardised into a kit and a layer set (the vk-kit session, 2026-11-29). Every sheet is image-to-image: GPT Image 2.5 in Tripo Studio with the `input` picture attached. An IN-PLACE sheet keeps the input's 16:9 frame, so each piece lands on the start screen where the concept painted it; a FREE sheet paints one object whole on magenta and is fitted to the concept by code. The plate (the background with the castle taken away) is the input of every far piece, so what the castle hid is painted once and every far piece agrees about it. Filed by `Tools/style_exploration/fetch_tripo_images.py --realm VK --recipe <this file>`; cut by `Tools/realm_art/vk_castle.py`. Method: `Docs/Art/RealmRepaintPipeline.md`. `kept`: true = used, false = not used, null = not judged yet.",
+ "model": "GPT Image 2.5 (Tripo Studio web), 1 image per prompt, 20 credits",
+ "blocks": {
+  "like": "Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines.",
+  "inplace": "Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything.",
+  "complete": "Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it.",
+  "key": "Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them.",
+  "free_key": "Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadow on the background, no ground, no frame. Opaque paint right up to the object's own edge, and a wide empty magenta margin all round it.",
+  "tail": "No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "like_free": "Paint it exactly like the attached picture: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines.",
+  "free_key_b": "Background: one perfectly flat solid magenta (#FF00FF) everywhere around the object — not black, not dark, no glow, no halo, no light and no shadow around the object, no vignette, no ground, no frame. Opaque paint right up to the object's own edge, and a wide empty magenta margin all round it."
+ },
+ "sheets": {
+  "VKC-VK-CASTLE-PLATE": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": null,
+   "what": "In place — the castle concept's background on its own: the same view with the castle taken away and what it hid painted in. The input of every far piece.",
+   "prompt": "Edit the attached picture into the background plate of a 2D game level: the same view with the whole castle taken away. {like} {inplace} Keep, exactly where they are: the vanilla-pink evening sky and all of its clouds; the low sun on the horizon and its glow; the hilltop town with its towers, palms and flags on the green cliff at the upper left, and the cliff's thin waterfall; the hazy mauve mountains; the islet with the red-and-white striped lighthouse, its house and palms; the dark sea stack left of the islet; the two small sailing boats; the calm sea with the sun's shimmering pink-gold reflection. Take away all of the castle and everything near: the stone bridge and its arches, the walkway, the crenellated parapet, the gatehouse on the left, the tall tower with the balcony and the wall beside it on the right, the stairs, the potted pomegranate trees, the climbing plants, the dark leaves and fruit in the bottom corners, and the two little fighters. Where they were, continue what was behind them: the cliff and its rocky foot down to the water on the left, the sky and its clouds on the right, and below the horizon open sea all the way down, the horizon one straight level line at exactly the same height as now. Along the bottom edge, a band of low dark rocks with white surf breaking at their feet, like the rocks seen through the arches. {tail}"
+  },
+  "VKC-VK-CASTLE-WALK": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": null,
+   "what": "In place — the wall walk whole across the frame: the crenellated parapet, the floor and the arched bridge under it. Cut by code into the parapet module, the walk's ground slab and the arcade module.",
+   "prompt": "Edit the attached picture: keep only the castle's wall walk and paint it whole from the left edge of the picture to the right edge — the crenellated parapet, the pale stone floor in front of it, and the stone bridge under the floor with its round arches and square piers. {like} {inplace} Where the gatehouse, the tower, the wall at the far right, the stairs, the potted trees, the climbing plants, the dark leaves and the two little fighters hid it, paint it in, continuing it evenly: the same merlons and gaps at the same spacing, the same floor of pale flagstones, the same course of big stones along the front of the floor, the same round arches on the same square piers at the same spacing, all the way across. Nothing is seen through the gaps between the merlons or through the arches: those openings are magenta too. {key} {tail}"
+  },
+  "VKC-VK-CASTLE-GATE": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": null,
+   "what": "In place — the gatehouse on the left: the wall block, its arched doorway, its flat top, the ivy, the two steps.",
+   "prompt": "Edit the attached picture: keep only the gatehouse on the left — the pale stone wall block with its round-arched dark doorway and its flat top, the climbing ivy and flowering plants on its left part, and the two low stone steps in front of the doorway. {like} {inplace} {complete} The potted pomegranate tree on its top and the dark leaves in front of it are taken away, and the flat top runs level and clear from end to end. {key} {tail}"
+  },
+  "VKC-VK-CASTLE-PROPS": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": null,
+   "what": "In place — the two potted pomegranate trees and the stair on the right.",
+   "prompt": "Edit the attached picture: keep only three things, each exactly at its place — the potted pomegranate tree in its stone tub standing on top of the gatehouse at the upper left; the potted pomegranate tree in its stone tub on the right, beside the tower; and the flight of pale stone stairs on the right that climbs toward the tower. {like} {inplace} {complete} Each one is whole: the tubs and the stairs complete down to their level bases, nothing cut off. {key} {tail}"
+  },
+  "VKC-VK-CASTLE-TOWER": {
+   "kind": "components",
+   "aspect": "9:16",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": false,
+   "what": "Free — the sea tower whole, from the tip of its cone roof to its foot, with the low wall and doorway beside it. NOT USED: painted on black with a glowing halo instead of magenta (the shared 'soft painted glow' words), and it kept the stairs, the potted tree and a flag.",
+   "prompt": "Sprite of the tall round tower on the right of the attached picture, alone and whole, for a 2D game. {like} Paint the whole tower from the tip of its coral cone roof down to its foot: the coral tiled cone roof with the darker band under its eave, the round cream plaster tower with its dark arched windows, the stone balcony with balusters on curved corbels half way up, and the climbing plant on its right side; beside it on the right, joined to its foot, the lower wall with a round-arched dark doorway and a flat top. What the picture does not show is painted in: the tip of the roof above the top of the picture, and the tower's foot behind the stairs and the potted tree, plain cream wall down to one straight level base. Seen side-on and straight, at the same angle and in the same light as in the picture. The tower stands centred and fills most of the height of the image. {free_key} {tail}"
+  },
+  "VKC-VK-CASTLE-NEAR": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": false,
+   "what": "Free — the two clumps of dark foreground leaves and pomegranates from the bottom corners, each whole. NOT USED: painted on black with a glowing halo instead of magenta.",
+   "prompt": "Sprite sheet of the two clumps of dark foreground leaves from the bottom corners of the attached picture, for the nearest layer of a 2D game, each painted whole. {like} Left half of the image: the clump from the bottom-left corner — big broad dark navy and teal leaves with a branch of red pomegranates. Right half: the clump from the bottom-right corner — long dark leaves with a few red pomegranates. Each clump ends at its base in one straight level cut, a little above the bottom edge of the image, and is complete on every other side: no leaf is cut off by the edge of the image. Almost silhouettes, a few leaf edges catching the warm light. Nothing touches another clump. {free_key} {tail}"
+  },
+  "VKC-VK-CASTLE-SKY": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-PLATE",
+   "kept": null,
+   "what": "In place — the sky alone, with the sun as a whole disc and its glow; no clouds, no land, no sea.",
+   "prompt": "Edit the attached picture: keep only its sky. {like} {inplace} The sky fills the whole picture edge to edge and top to bottom: the same vanilla pink at the top, warming through rose and peach to the apricot-gold glow along the horizon, the sun's warm glow around it, and the low sun as one whole round cream disc where it is now. Below the horizon the glowing sky continues down to the bottom edge instead of the sea. Where the clouds, the town, the cliff, the mountains and the islet were, the sky is painted in. Nothing else at all: no clouds, no birds, no land, no sea, no lighthouse, no boats. {tail}"
+  },
+  "VKC-VK-CASTLE-CLOUDS": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-PLATE",
+   "kept": null,
+   "what": "In place — the clouds alone, each where it is, finished where the frame or the town cut it.",
+   "prompt": "Edit the attached picture: keep only its clouds, each one exactly where it is. {like} {inplace} Every cloud is whole: where the town's towers, the cliff or the edge of the picture cut a cloud off, finish it with a soft dry-brushed edge inside the picture. No sun, no sky colour around the clouds. {key} {tail}"
+  },
+  "VKC-VK-CASTLE-FAR": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-PLATE",
+   "kept": null,
+   "what": "In place — the far things on the sea: the mountain ranges, the lighthouse islet, the sea stack, the two boats.",
+   "prompt": "Edit the attached picture: keep only the far things on the sea, each exactly where it is — the hazy mauve mountains, the islet with the red-and-white striped lighthouse, its house and palms, the dark sea stack left of the islet, and the two small sailing boats. {like} {inplace} {complete} The base of each one is where it meets the water: cut it off along one straight level waterline, with no water painted under it. {key} {tail}"
+  },
+  "VKC-VK-CASTLE-HEADLAND": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-PLATE",
+   "kept": null,
+   "what": "In place — the cliff at the upper left with the hilltop town and the waterfall.",
+   "prompt": "Edit the attached picture: keep only the cliff at the upper left with everything on it — the green clifftop, the town with its cream houses, coral roofs, towers and flags, its palms and pomegranate trees, the rocky cliff face with its thin waterfall, down to its rocky foot and the white surf where it meets the water — exactly where it is. {like} {inplace} {complete} Its base is where it meets the water: cut it off along one straight level waterline. {key} {tail}"
+  },
+  "VKC-VK-CASTLE-SEA": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-PLATE",
+   "kept": null,
+   "what": "In place — the sea alone, from the horizon down, with the sun's reflection.",
+   "prompt": "Edit the attached picture: keep only the sea. {like} {inplace} The sea fills everything from the horizon down to the bottom edge, exactly as now: the horizon one straight level line at the same height, the pale hazy water near it, the sun's shimmering pink-gold reflection under the sun, the turquoise water deepening to teal toward the bottom, long horizontal strokes of gentle swell. Where the islet, the sea stack, the boats, the cliff's foot and the rocks were, open water is painted in. Nothing else: no land, no rocks, no boats, no foam. {key} {tail}"
+  },
+  "VKC-VK-CASTLE-ROCKS": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-PLATE",
+   "kept": null,
+   "what": "In place — the band of near rocks and surf along the bottom: what the arches look out on.",
+   "prompt": "Edit the attached picture: keep only the band of low dark rocks and white surf along the bottom of the picture, with the water right around them, exactly where they are. {like} {inplace} The band runs from the left edge to the right edge as one continuous row of rounded dark rocks of different sizes with white surf breaking at their feet, the same at the left edge as at the right. Above the band everything is magenta. {key} {tail}"
+  },
+  "VKC-VK-CASTLE-TOWER-B": {
+   "kind": "components",
+   "aspect": "9:16",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": null,
+   "what": "Free, second roll — the sea tower whole, roof tip included, with the low wall and doorway beside it; for the part of the roof the frame cuts off and for that wall.",
+   "prompt": "Sprite of the tall round tower on the right of the attached picture, alone and whole, for a 2D game. {like_free} Paint only the tower and the low wall joined to its right side: the coral tiled cone roof whole up to its pointed tip, with the darker band under its eave and no flag; the round cream plaster tower with its dark arched windows; the stone balcony with balusters on curved corbels half way up; the climbing plant on the tower's right side; and on the right, joined to the tower's foot, the lower wall with a round-arched dark doorway and a flat top. Leave out the stairs and the potted tree: the tower's foot is plain cream wall down to one straight level base. Seen side-on and straight, at the same angle and in the same light as in the picture. The tower stands centred and fills most of the height of the image. {free_key_b} {tail}"
+  },
+  "VKC-VK-CASTLE-NEAR-B": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": false,
+   "what": "Free, second roll — the two clumps of dark foreground leaves and pomegranates from the bottom corners, each whole. NOT USED: black ground and a glowing halo again, even with the glow words gone; keyed off black it kept a wide brown halo.",
+   "prompt": "Sprite sheet of the two clumps of dark foreground leaves from the bottom corners of the attached picture, for the nearest layer of a 2D game, each painted whole. {like_free} Left half of the image: the clump from the bottom-left corner — big broad dark navy and teal leaves with a branch of red pomegranates. Right half: the clump from the bottom-right corner — long dark leaves with a few red pomegranates. Each clump ends at its base in one straight level cut a little above the bottom edge of the image, and is complete on every other side: no leaf is cut off by the edge of the image. Almost silhouettes, a few leaf edges catching the warm light. The two clumps do not touch. {free_key_b} {tail}"
+  },
+  "VKC-VK-CASTLE-NEAR-C": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": null,
+   "what": "Free, third roll — the near leaves on chroma green: dark foliage was painted on black twice when asked for magenta.",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Two separate clumps of foreground plants, copied from the dark leaves in the bottom corners of the attached picture and painted like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Left half: the clump from the bottom-left corner — big broad dark navy and teal leaves with a branch of red pomegranates. Right half: the clump from the bottom-right corner — long dark leaves with a few red pomegranates. Each clump ends at its base in one straight level cut a little above the bottom edge, and is complete on every other side; the two clumps do not touch, with wide green margins around each. {tail}"
+  }
+ }
+}

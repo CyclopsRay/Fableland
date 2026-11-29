@@ -25,6 +25,31 @@ change those and run the tool; do not edit this page by hand.
 | [`concept/VKC-VK-CITY-A.jpg`](concept/VKC-VK-CITY-A.jpg) | `VKC-VK-CITY-A` | Area concept — Vanilla City, the avenue below the castle | `VK-B` | GPT Image 2.5 | for review |
 | [`concept/VKC-VK-TOWN-B.jpg`](concept/VKC-VK-TOWN-B.jpg) | `VKC-VK-TOWN-B` | Area concept — a hillside town of terraces and orchards | `VK-B` | GPT Image 2.5 | for review |
 
+## Components separated from a concept
+
+| Preview | Id | What it is | Made from | Model | Kept |
+|---|---|---|---|---|---|
+| [`components/VKC-VK-CASTLE-WALK.jpg`](components/VKC-VK-CASTLE-WALK.jpg) | `VKC-VK-CASTLE-WALK` | In place — the wall walk whole across the frame: the crenellated parapet, the floor and the arched bridge under it. Cut by code into the parapet module, the walk's ground slab and the arcade module. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-CASTLE-GATE.jpg`](components/VKC-VK-CASTLE-GATE.jpg) | `VKC-VK-CASTLE-GATE` | In place — the gatehouse on the left: the wall block, its arched doorway, its flat top, the ivy, the two steps. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-CASTLE-NEAR.jpg`](components/VKC-VK-CASTLE-NEAR.jpg) | `VKC-VK-CASTLE-NEAR` | Free — the two clumps of dark foreground leaves and pomegranates from the bottom corners, each whole. NOT USED: painted on black with a glowing halo instead of magenta. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | no |
+| [`components/VKC-VK-CASTLE-PROPS.jpg`](components/VKC-VK-CASTLE-PROPS.jpg) | `VKC-VK-CASTLE-PROPS` | In place — the two potted pomegranate trees and the stair on the right. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-CASTLE-TOWER.jpg`](components/VKC-VK-CASTLE-TOWER.jpg) | `VKC-VK-CASTLE-TOWER` | Free — the sea tower whole, from the tip of its cone roof to its foot, with the low wall and doorway beside it. NOT USED: painted on black with a glowing halo instead of magenta (the shared 'soft painted glow' words), and it kept the stairs, the potted tree and a flag. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | no |
+| [`components/VKC-VK-CASTLE-TOWER-B.jpg`](components/VKC-VK-CASTLE-TOWER-B.jpg) | `VKC-VK-CASTLE-TOWER-B` | Free, second roll — the sea tower whole, roof tip included, with the low wall and doorway beside it; for the part of the roof the frame cuts off and for that wall. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-CASTLE-NEAR-B.jpg`](components/VKC-VK-CASTLE-NEAR-B.jpg) | `VKC-VK-CASTLE-NEAR-B` | Free, second roll — the two clumps of dark foreground leaves and pomegranates from the bottom corners, each whole. NOT USED: black ground and a glowing halo again, even with the glow words gone; keyed off black it kept a wide brown halo. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | no |
+| [`components/VKC-VK-CASTLE-NEAR-C.jpg`](components/VKC-VK-CASTLE-NEAR-C.jpg) | `VKC-VK-CASTLE-NEAR-C` | Free, third roll — the near leaves on chroma green: dark foliage was painted on black twice when asked for magenta. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
+
+## The backdrop's layer set
+
+| Preview | Id | What it is | Made from | Model | Kept |
+|---|---|---|---|---|---|
+| [`layers/VKC-VK-CASTLE-PLATE.jpg`](layers/VKC-VK-CASTLE-PLATE.jpg) | `VKC-VK-CASTLE-PLATE` | In place — the castle concept's background on its own: the same view with the castle taken away and what it hid painted in. The input of every far piece. | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
+| [`layers/VKC-VK-CASTLE-CLOUDS.jpg`](layers/VKC-VK-CASTLE-CLOUDS.jpg) | `VKC-VK-CASTLE-CLOUDS` | In place — the clouds alone, each where it is, finished where the frame or the town cut it. | `VKC-VK-CASTLE-PLATE` | GPT Image 2.5 | for review |
+| [`layers/VKC-VK-CASTLE-SKY.jpg`](layers/VKC-VK-CASTLE-SKY.jpg) | `VKC-VK-CASTLE-SKY` | In place — the sky alone, with the sun as a whole disc and its glow; no clouds, no land, no sea. | `VKC-VK-CASTLE-PLATE` | GPT Image 2.5 | for review |
+| [`layers/VKC-VK-CASTLE-FAR.jpg`](layers/VKC-VK-CASTLE-FAR.jpg) | `VKC-VK-CASTLE-FAR` | In place — the far things on the sea: the mountain ranges, the lighthouse islet, the sea stack, the two boats. | `VKC-VK-CASTLE-PLATE` | GPT Image 2.5 | for review |
+| [`layers/VKC-VK-CASTLE-HEADLAND.jpg`](layers/VKC-VK-CASTLE-HEADLAND.jpg) | `VKC-VK-CASTLE-HEADLAND` | In place — the cliff at the upper left with the hilltop town and the waterfall. | `VKC-VK-CASTLE-PLATE` | GPT Image 2.5 | for review |
+| [`layers/VKC-VK-CASTLE-ROCKS.jpg`](layers/VKC-VK-CASTLE-ROCKS.jpg) | `VKC-VK-CASTLE-ROCKS` | In place — the band of near rocks and surf along the bottom: what the arches look out on. | `VKC-VK-CASTLE-PLATE` | GPT Image 2.5 | for review |
+| [`layers/VKC-VK-CASTLE-SEA.jpg`](layers/VKC-VK-CASTLE-SEA.jpg) | `VKC-VK-CASTLE-SEA` | In place — the sea alone, from the horizon down, with the sun's reflection. | `VKC-VK-CASTLE-PLATE` | GPT Image 2.5 | for review |
+
 ## Explored, not picked
 
 | Preview | Direction | Model |
@@ -39,7 +64,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-4 images generated for this realm since the pick, 80 credits. Every prompt as typed, the model, the day and
+19 images generated for this realm since the pick, 380 credits. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere
