@@ -344,6 +344,28 @@ layer over the Sky is the remedy if it shows. Past the concept's edges the scene
 **Later edition (the owner's idea, not built):** a palette that sets the Battlefield apart from
 the decoration and the background — fixed value bands per layer, applied by the per-layer grade.
 
+### 10.6b Variants for substitution (the owner, 2026-11-29)
+
+"Each layer should have their own drawing. For example when drawing the sea level, there shouldn't
+have any island or kayak. When drawing the island, even on the concept there is only one or two,
+but as long as there is room, you can let it draw more for substitution. Water house, lighthouse
+and kayak are the same." So:
+
+- **The sea level is a drawing of its own and holds nothing standing in it** — no island, no boat
+  (the castle's SEA sheet already was; the town's Sky plate keeps only sky, sun and sea).
+- **Every kind of thing that stands in the water gets a VARIANT sheet**: one free sheet per kind,
+  as many as fit in a clean grid (islands 6 in 3×2, lighthouses 4 in 2×2, boats and kayaks 8 in
+  4×2, houses on stilts 4 in 2×2), each whole, each standing on one straight level line at its base
+  (its waterline), painted from the area's concept so they share its hand. Key colour first;
+  a sheet that comes back black with a halo is re-rolled on chroma green (the houses were).
+- **Each variant is a tile with a reflection of its own** (`vk_variants.py`): cut, scaled with its
+  sheet (one scale per sheet, so a reef stays smaller than a sea stack), its waterline on its
+  canvas's bottom edge, mirrored about that one line (`WaterFx` ripple). They join the area's set as
+  LIBRARY pieces (`backdrop.json` "kit", `"layer": "Library"`, `"variant"`: the kind), which no
+  layer lays by itself; a map builder stands them where it has room (`backdrops.sea_layer`,
+  `backdrops.stand`) — east of the opening frame on the castle wall, where the camera's travel
+  brings them in. The concept's own things stay where the concept put them.
+
 ### 10.7 Live water — code, not painting (the owner's question, 2026-11-29)
 
 What a still concept has that separated pieces lose is mostly the water acting as water. Three

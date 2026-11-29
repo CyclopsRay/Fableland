@@ -13,7 +13,7 @@ input picture; this file adds the castle.
 | 1. Pick one picture, tell the owner | **done** — `VKC-VK-CASTLE-A` (the castle wall), sent with the reasons |
 | 2. Separate it (Tripo, GPT Image 2.5) | **done** — 15 images, 300 credits, ledger below; all fetched to `Docs/Art/Realms/VanillaKingdom/{layers,components}/` + `manifest.json` |
 | 3. Standardise | **pieces cut, graded, placed** — `Tools/realm_art/vk_castle.py` builds 14 far pieces on 11 layers + 6 kit pieces (20 m parapet module, 28 m arcade module, gatehouse, tub tree, tower with its cone carried on, annex). Not yet written to `Assets/`: the export, the walk's ground atlas, the platforms and the registry class are step 4's first job |
-| 4. Fight map + capture | not started (plan below) |
+| 4. Fight map + capture | **done, sent** (2026-11-29, night) — the castle sea wall is a boss arena, `Maps/castle_sea_wall.json`, with live water and the realm's sea-thing variants; the harbour town before it (row 8). Section "The castle in the game" |
 | 5. Show the owner | **interactive demo sent** (the owner's new first deliverable, 2026-11-29): https://claude.ai/artifact/XitTmR3c7vP9CBqpHggLc3 — the pieces as parallax layers at the game's view, a draggable camera, Pomegraknight for scale, a wipe against the concept; with the side-by-side still and the verdict. **Waiting for their answer.** |
 | 6. Method for all realms | **written** — `Docs/Art/RealmRepaintPipeline.md` §10, the owner's per-layer method (2026-11-29: "make each scene with different layers … generate all the items in one layer simultaneously"), refined by both scenes |
 | 7. Per-layer test on TOWN-A | **done, sent** — 7 runs + 1 re-roll (the owner's yes to going past 20 images); `Tools/realm_art/vk_town.py`, demo https://claude.ai/artifact/Ak5KhJnX2RfoR2mQ1F739Q. Castle regrouped into the standard layers (same castle link, version 2). **Waiting for the owner's answer.** |
@@ -125,6 +125,40 @@ Import exit 0 and build 0/0 after the merge.
   grid); the sky plate is 3.8 MB at 64 px/m (32 px/m would be ~1 MB). Demo v5 does not have the
   art fixes yet — `vk_town.py --demo` and republish to its link if the owner wants it.
 
+**The castle in the game (2026-11-29, night; the owner: "Yes the castle. Remember that each layer
+should have their own drawing … when drawing the sea level, there shouldn't have any island or
+kayak. When drawing the island … let it draw more for substitution. Water house, lighthouse and
+kayak are the same").**
+- **New drawings: five images, 100 credits** (counter 1540 → 1440), GPT Image 2.5 with the castle
+  concept attached (fetched from the page's history by its id, `19c25be7…`): `VKC-VK-ISLANDS` (6),
+  `-LIGHTHOUSES` (4), `-BOATS` (8: sailboats, a two-master, a rowing boat, two kayaks, a fishing boat,
+  a barge), `-WATERHOUSES` **no** (black with a halo), `-WATERHOUSES-B` (4, chroma green) — all kept
+  bar the first houses. The castle's sea (`VKC-VK-CASTLE-SEA`) already held nothing standing in it.
+  **Session total: 30 images, 600 credits.**
+- **Variants** (`Tools/realm_art/vk_variants.py`, method `RealmRepaintPipeline.md` §10.6b): 22 tiles
+  `deco.vkv_<kind>_<n>` each with a `_refl` (ripple), library pieces of the Castle set.
+- **The castle's export** (`vk_castle.py --export`): reflections for everything standing in the
+  sea (lighthouse islet, both boats, sea stack, headland), the sea moves (`sea top=0`), the walk's
+  ground `ground.vkc_walk` (its pale cap over the big stones; the arcade covers the rest), and
+  three one-way platforms that draw nothing, measured on the kit's tops: `platform.vkc_gate_top`
+  (8 m, 6 m up), `platform.vkc_annex_top` (2 m, 6 m up), `platform.vkc_balcony` (6 m on the rail,
+  9 m up) — `backdrop.json` "ledges". `VanillaKingdomCastleTileSet` (73 kinds) is registered.
+- **The map** `Maps/castle_sea_wall.json` (id `castle_sea_wall_vk`, VK, goal `boss`, hardship 4,
+  every band): 28 × 14 plan, the walk at row 11, walls at both ends, spawn as the harbour's; perches
+  the annex top (first: the boss opens by the tower) then the balcony (3 m up, one hop); a nest on
+  the gatehouse; the variants (a white sailboat, the thatched house on stilts, a kayak) on a "Sea
+  Things" layer at 0.6 east of the opening frame. The Near layers spill 8 m past the east edge so
+  the parapet's third copy is whole (`backdrops.lay_kit(spill_m=)`). **It is a second VK boss arena
+  beside the beach's: a run may deal either — the owner should know.**
+- **Checks:** import 0; build 0/0; `MapContentCheck` OK (1306 checks, 299 kinds); `RunWalkCheck`
+  OK (2062 checks, 8 worlds). `BossFightCheck` stages PumpKing's own arena (Dark Wood) and is
+  untouched by a VK map: not run.
+- **Shared tools:** `backdrops.lay_kit`, `sea_layer`, `stand` (the harbour builder uses `lay_kit`
+  now; its map is byte-identical); `realm_homes.KINDS` has "variants".
+- **Known limits:** the 56 m map gives the far layers little room (at 0.06 the camera reveals
+  1.2 m), so the variants show only on the nearer sea layer — a wider map, or another area, is
+  where most of the library will be used; the end walls are plain stone columns, as in the harbour.
+
 **For KNOWLEDGE.md (caveats, v-next):**
 - A `canvas_item` shader that samples `TEXTURE` itself and writes `COLOR` drops the sprite's
   modulate (a map layer's tint and opacity) → keep the vertex `COLOR` in a varying and multiply
@@ -137,6 +171,12 @@ Import exit 0 and build 0/0 after the merge.
   further layers at the same parallax, in the set's order (`backdrops.lay` does).
 - A waterline measured as a median over columns that include a pier measured the pier's feet
   (596 for ~505) → measure a thing on its own rows and columns, off what another run has.
+- A kit module whose last copy would end past the map's edge was left out without a word: the
+  castle's parapet stopped at 40 m of 56 → a parallax-1 layer behind the fight may be wider than
+  the battlefield (the camera is clamped to it): `lay_kit(spill_m=)` lays the copy whole.
+- An image-to-image free sheet of pale things on stilts came back on black with a glow, as dark
+  foliage had → re-roll on chroma green named first (`VKC-VK-WATERHOUSES-B`); `vk_castle.green`
+  keys it, small green leaves in the subject survive.
 
 **The demo** is rebuilt by `vk_castle.py --demo <dir> --notes <notes.html>` (page writer:
 `Tools/realm_art/parallax_demo.py`, any realm's layer set; 32 px/m, 506 KB in all). Republish
