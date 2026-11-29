@@ -9,6 +9,20 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.13.3** — **The main page and the save book, as concepts.** The `mainpage-concept`
+  session's branch (`claude/mainpage-concept-d266c2`, 12 unversioned commits on v0.13.1) merged
+  on the owner's "main page and save page session completed its mission. Now push that part",
+  with no conflict. No game code. From the owner's sketch and fourteen briefs: the title screen
+  is a bird's-eye view of the continent, pale and cut apart by the void, with the five
+  protagonists floating above their realms in colour and a blurred VOID king in a black typhoon
+  at the centre (MP-D2), delivered as layers in `Docs/Art/MainPage/layers/` (the grey and the
+  coloured continent, five fighter cut-outs with `layout.json`, the VOID king at rest and
+  smiling, the quill cursor, six world pages); the save book SB-A (three cycling pages, one per
+  slot; the quill starts or overwrites a game; the SEED tag; the lamp for an Endless darkness
+  set aside for now). Testing has no icon: it lives under DEBUG mode. The design is the DRAFT
+  `Docs/MainPage.gdd`; its §8 splits the build into detail sessions. Tools: `Tools/mainpage/`.
+  Docs: `HANDOFF.md` §0, KNOWLEDGE v0.13.3 (Tripo tooling); the session's own record is
+  `Docs/_handoff/mainpage.md`.
 - **0.13.2** — **The Vanilla Kingdom's harbour town and castle sea wall, with live water.**
   Version 0.13's goal, in the owner's words: "import the remade map for vanilla kingdom, and
   update the map's art". The `vk-kit` session's branch (`claude/vk-concept-to-game-c45803`,

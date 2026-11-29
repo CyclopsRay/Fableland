@@ -161,6 +161,13 @@ appears in your backpack; one is `Perishable(1d)`, guess which).
   wonder cores** and in-run character leveling was cut in v0.3.7 — cores are now the
   run currency foes drop, not a level-up cost. This idea would re-theme that currency,
   not resurrect leveling.)*
+- **The main page remembers** (spark, 2026-11-29; the page is `Docs/MainPage.gdd`, a
+  DRAFT): at rest every realm is pale and devoured, and a hover gives one back its colour
+  for a moment. A realm whose boss the player has beaten could stay a little coloured at
+  rest, so the title screen itself shows how far the player has pushed the VOID back.
+- **Click a protagonist on the main page** (spark): zones 1–5 do nothing yet in the
+  owner's brief; a click could open that protagonist's card (story, kit, mugshots) without
+  leaving the page.
 
 ---
 

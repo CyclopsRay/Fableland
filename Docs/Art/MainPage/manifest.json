@@ -1,0 +1,293 @@
+{
+ "images": [
+  {
+   "id": "MP-A",
+   "file": "MP-A.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-A.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3841251,
+   "generated": "2026-11-29 20:46",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/90182f5a-7a8b-4bee-80e9-99f2c31125c2/image.png",
+   "input": "Docs/Art/MainPage/ref/board_sheet.jpg",
+   "what": "The page at rest. Treatment: torn storybook pages.",
+   "prompt": "Title-screen key art for a 2.5D arena fighting game whose worlds are torn from storybooks: one seamless, finished illustration, 16:9 widescreen. The attached reference board shows, on its left, the hand-drawn layout sketch to follow, and on its right the five protagonists exactly as they are designed (keep each one's shape, face, costume and colours), each beside a swatch of its realm's art style, placed as on the page. Layout: five lines radiate from a vortex a little above the middle of the page and cut it into five realms. Two lines rise from the vortex to the top edge, framing a narrow funnel of dark storm behind the VOID king; one line runs out to each side edge at mid-height; two lines run down to the bottom edge, framing a road between crenellated castle walls that leads from the viewer up to the vortex. Centre: the VOID king, a tall faceless shadow in a long black hooded coat, the hood a pit of darkness with only two glowing red eyes in it, standing on a churning black tornado where the lines meet; the hem of his coat frays into black smoke that feeds the vortex. Each protagonist floats high in the sky of its own zone, large, close to us and in full colour, while its realm lies far below it, small and distant. 1, top-left: Pixolotl, the pink axolotl girl with feathery frond gills, green and gold feathered robes and a turquoise jewel headband; far below her, a ruined jungle city with a step pyramid, in lush modern pixel art. 2, top-right: PumpKing, a jack-o'-lantern head with a crown of dry leaves on a black gothic tailcoat with silver trim; far below him, a ruined gothic castle among dead, twisted branches, in black silhouette shadow-theatre cut-outs. 3, left: Cleopastar, the girl in a golden five-pointed-star headdress with a black bob, a white and gold Egyptian dress and a golden cobra-headed staff; far below her, a desert of stone heads and obelisks with a giant sword stuck in the sand, in a flat minimalist poster style. 4, right: Sifu Pangda, the burly panda kung-fu master in a brown robe with a golden gourd, fists raised; far below him, bamboo, waterfalls and a small house, in freehand Chinese ink wash. 5, bottom centre: Pomegraknight, the small knight with a red pomegranate helmet, silver armour and a red cape, seen from behind, raising her sword toward the VOID king; far below her, the road between the castle walls and a harbour town painted like a sunny mid-century gouache picture book. Mood: pale. Every realm below the protagonists is in ruins and being devoured by the VOID: buildings broken, edges dissolving into drifting black ash, colour drained away to faded greys and the palest tints, softened by distance and haze, yet each realm still keeps its own art style. The sky is a pale, misty off-white. Only the five protagonists keep their full original colour; they are the brightest things on the page. The VOID king and his vortex are the only deep black. Treatment: the page is a storybook torn into five pieces; each realm is a torn page, the dividing lines are ragged paper tears, and the vortex is a hole where the pages are being eaten away, their edges curling and charring black. Keep the bottom-left corner calm and empty, plain pale mist, for a row of interface icons added later. No text, no lettering, no logo, no title, no interface, no frames or borders."
+  },
+  {
+   "id": "MP-B",
+   "file": "MP-B.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-B.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3694635,
+   "generated": "2026-11-29 20:46",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/3ab33fdb-b863-40b8-b62b-8619f92d078e/image.png",
+   "input": "Docs/Art/MainPage/ref/board_collage.jpg",
+   "what": "The page at rest. Treatment: rifts of void.",
+   "prompt": "Title-screen key art for a 2.5D arena fighting game whose worlds are torn from storybooks: one seamless, finished illustration, 16:9 widescreen. The attached picture is a rough collage of this exact layout: keep where everything is, but repaint it as one finished illustration. Keep the five protagonists exactly as they are designed (shape, face, costume and colours). The crude black cone in the centre is only a placeholder for the VOID king. Layout: five lines radiate from a vortex a little above the middle of the page and cut it into five realms. Two lines rise from the vortex to the top edge, framing a narrow funnel of dark storm behind the VOID king; one line runs out to each side edge at mid-height; two lines run down to the bottom edge, framing a road between crenellated castle walls that leads from the viewer up to the vortex. Centre: the VOID king, a tall faceless shadow in a long black hooded coat, the hood a pit of darkness with only two glowing red eyes in it, standing on a churning black tornado where the lines meet; the hem of his coat frays into black smoke that feeds the vortex. Each protagonist floats high in the sky of its own zone, large, close to us and in full colour, while its realm lies far below it, small and distant. 1, top-left: Pixolotl, the pink axolotl girl with feathery frond gills, green and gold feathered robes and a turquoise jewel headband; far below her, a ruined jungle city with a step pyramid, in lush modern pixel art. 2, top-right: PumpKing, a jack-o'-lantern head with a crown of dry leaves on a black gothic tailcoat with silver trim; far below him, a ruined gothic castle among dead, twisted branches, in black silhouette shadow-theatre cut-outs. 3, left: Cleopastar, the girl in a golden five-pointed-star headdress with a black bob, a white and gold Egyptian dress and a golden cobra-headed staff; far below her, a desert of stone heads and obelisks with a giant sword stuck in the sand, in a flat minimalist poster style. 4, right: Sifu Pangda, the burly panda kung-fu master in a brown robe with a golden gourd, fists raised; far below him, bamboo, waterfalls and a small house, in freehand Chinese ink wash. 5, bottom centre: Pomegraknight, the small knight with a red pomegranate helmet, silver armour and a red cape, seen from behind, raising her sword toward the VOID king; far below her, the road between the castle walls and a harbour town painted like a sunny mid-century gouache picture book. Mood: pale. Every realm below the protagonists is in ruins and being devoured by the VOID: buildings broken, edges dissolving into drifting black ash, colour drained away to faded greys and the palest tints, softened by distance and haze, yet each realm still keeps its own art style. The sky is a pale, misty off-white. Only the five protagonists keep their full original colour; they are the brightest things on the page. The VOID king and his vortex are the only deep black. Treatment: the dividing lines are deep black rifts of void that spread outwards from the vortex like cracks through the world, with black ink tendrils creeping from them into every realm. Keep the bottom-left corner calm and empty, plain pale mist, for a row of interface icons added later. No text, no lettering, no logo, no title, no interface, no frames or borders."
+  },
+  {
+   "id": "MP-C",
+   "file": "MP-C.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-C.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3424962,
+   "generated": "2026-11-29 20:46",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/b6ba8148-ec4b-4bce-8812-da352567858d/image.png",
+   "input": "Docs/Art/MainPage/ref/board_collage.jpg",
+   "what": "The page at rest. Treatment: the realms' colour drained into the vortex.",
+   "prompt": "Title-screen key art for a 2.5D arena fighting game whose worlds are torn from storybooks: one seamless, finished illustration, 16:9 widescreen. The attached picture is a rough collage of this exact layout: keep where everything is, but repaint it as one finished illustration. Keep the five protagonists exactly as they are designed (shape, face, costume and colours). The crude black cone in the centre is only a placeholder for the VOID king. Layout: five lines radiate from a vortex a little above the middle of the page and cut it into five realms. Two lines rise from the vortex to the top edge, framing a narrow funnel of dark storm behind the VOID king; one line runs out to each side edge at mid-height; two lines run down to the bottom edge, framing a road between crenellated castle walls that leads from the viewer up to the vortex. Centre: the VOID king, a tall faceless shadow in a long black hooded coat, the hood a pit of darkness with only two glowing red eyes in it, standing on a churning black tornado where the lines meet; the hem of his coat frays into black smoke that feeds the vortex. Each protagonist floats high in the sky of its own zone, large, close to us and in full colour, while its realm lies far below it, small and distant. 1, top-left: Pixolotl, the pink axolotl girl with feathery frond gills, green and gold feathered robes and a turquoise jewel headband; far below her, a ruined jungle city with a step pyramid, in lush modern pixel art. 2, top-right: PumpKing, a jack-o'-lantern head with a crown of dry leaves on a black gothic tailcoat with silver trim; far below him, a ruined gothic castle among dead, twisted branches, in black silhouette shadow-theatre cut-outs. 3, left: Cleopastar, the girl in a golden five-pointed-star headdress with a black bob, a white and gold Egyptian dress and a golden cobra-headed staff; far below her, a desert of stone heads and obelisks with a giant sword stuck in the sand, in a flat minimalist poster style. 4, right: Sifu Pangda, the burly panda kung-fu master in a brown robe with a golden gourd, fists raised; far below him, bamboo, waterfalls and a small house, in freehand Chinese ink wash. 5, bottom centre: Pomegraknight, the small knight with a red pomegranate helmet, silver armour and a red cape, seen from behind, raising her sword toward the VOID king; far below her, the road between the castle walls and a harbour town painted like a sunny mid-century gouache picture book. Mood: pale. Every realm below the protagonists is in ruins and being devoured by the VOID: buildings broken, edges dissolving into drifting black ash, colour drained away to faded greys and the palest tints, softened by distance and haze, yet each realm still keeps its own art style. The sky is a pale, misty off-white. Only the five protagonists keep their full original colour; they are the brightest things on the page. The VOID king and his vortex are the only deep black. Treatment: thin ribbons of each realm's stolen colour (pink, orange, gold, jade and red) are pulled up out of the ruined lands and spiral into the tornado under the VOID king, the only colour left below the protagonists. Keep the bottom-left corner calm and empty, plain pale mist, for a row of interface icons added later. No text, no lettering, no logo, no title, no interface, no frames or borders."
+  },
+  {
+   "id": "MP-D",
+   "file": "MP-D.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-D.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 4509292,
+   "generated": "2026-11-29 21:09",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/02eb5d4b-a54c-41bd-9498-5aa401b9248a/image.png",
+   "input": "Docs/Art/MainPage/ref/composite.jpg",
+   "what": "Round 1b, the unifying pass: the composite (MP-L1 + the five figures cut from MP-L2, placed at perspective sizes by build_layers.py) repainted as one watercolour.",
+   "prompt": "Repaint the attached picture as one seamless, finished watercolour illustration: the title screen of a storybook fighting game. Keep the composition and the camera exactly: the steep bird's-eye view of the continent, the five lands, the chasms of void with their stars, the waterfalls and the falling pieces of land, the black tornado rising from the abyss, and the five flying protagonists at the same places and sizes, with their designs and poses. Make it one painting: loose wet-on-wet watercolour on rough paper, granulation, ink accents and splatters, extreme perspective, enormous tension. The protagonists fly high above the land, lit by the same pale sky, wind tearing at their capes and robes; the two far ones (top left and top right) are softened by atmospheric haze. On top of the tornado, replace the black cone with the VOID king: a tall faceless shadow in a long black coat billowing like smoke, only two glowing red eyes in it. Drain the lands of colour: faded greys and the palest tints, ruined and dying; only the protagonists keep their full colour, and only the void is deep black. Keep the bottom-left corner quiet. No text, no lettering, no logo, no interface, no borders."
+  },
+  {
+   "id": "MP-D2",
+   "file": "MP-D2.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-D2.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 4012260,
+   "generated": "2026-11-29 21:53",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/4abaa73c-65c8-4abf-9dab-cdfb0cefefcd/image.png",
+   "input": "Docs/Art/MainPage/ref/composite2.jpg",
+   "what": "Round 1c: the final pass again, on a composite of MP-L1 and the corrected figures (Cleopastar and Sifu Pangda a little smaller), the VOID king hidden in a black typhoon.",
+   "prompt": "Repaint the attached picture as one seamless, finished watercolour illustration: the title screen of a storybook fighting game. Keep the composition and the camera exactly: the steep bird's-eye view of the continent, the five lands, the chasms of void with their stars, the waterfalls and the falling pieces of land, and the five flying protagonists at the same places and sizes. Keep the five protagonists exactly as they are in the attached picture, with their designs, poses and anatomy: the same hands, fingers, arms, legs, feet and tails; add or remove no limbs. Make it one painting: loose wet-on-wet watercolour on rough paper, soft natural granulation rather than a uniform speckle, ink accents and splatters, extreme perspective, enormous tension. The protagonists fly high above the land, lit by the same pale sky, wind tearing at their capes and robes; the two far ones (top left and top right) are softened by atmospheric haze. In the centre, replace the thin tornado and the dark figure with a colossal black typhoon: a vast spiral storm of black cloud that engulfs the whole central region of the map, its arms sweeping over the abyss and the inner ends of the chasms. The VOID king is hidden inside it: no clear figure, at most a dim suggestion of a shape and two faint red eyes deep in the storm. Drain the lands of colour: faded greys and the palest tints, ruined and dying; only the protagonists keep their full colour, and only the void and the typhoon are deep black. Keep the bottom-left corner quiet. No text, no lettering, no logo, no interface, no borders."
+  },
+  {
+   "id": "MP-H5",
+   "file": "MP-H5.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-H5.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3750230,
+   "generated": "2026-11-29 20:50",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/f5fe83bc-b47c-4f02-944b-12dc61002c71/image.png",
+   "input": "(the chosen rest picture, from the page's history)",
+   "what": "Hover on zone 5: Pomegraknight's realm gets its colour back, she moves. Input: the chosen rest picture.",
+   "prompt": "Edit the attached title-screen illustration. Keep everything exactly as it is (composition, characters, the pale ruined realms, the VOID king) except the bottom-centre zone, Pomegraknight's: its realm gets its colour back. The road, the castle walls and the harbour town below her return to full, warm, sunny gouache picture-book colour, mended and alive, and the void and ash withdraw from that zone only, stopping at its two dividing lines. Pomegraknight is in motion: rising, her red cape billowing, her sword raised and gleaming. The other four realms stay pale and devoured. No text, no lettering, no interface."
+  },
+  {
+   "id": "MP-H6",
+   "file": "MP-H6.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-H6.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3579248,
+   "generated": "2026-11-29 20:50",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/a19ca471-5c31-4002-b8e9-098c6ae48048/image.png",
+   "input": "(the chosen rest picture, from the page's history)",
+   "what": "Hover on zone 6: the VOID king's evil smile, the tornado spirals with gilded edges. Input: the chosen rest picture.",
+   "prompt": "Edit the attached title-screen illustration. Keep everything exactly as it is (composition, the five protagonists, the pale ruined realms) except the centre. The VOID king now smiles: a wide, thin, evil crescent grin glowing red opens in the darkness of his hood under his red eyes. The black tornado beneath him spins: a fast spiral whirlpool with motion streaks, its rims gilded with bright gold leaf. Stronger menace, a faint red glow on the nearby clouds. No text, no lettering, no interface."
+  },
+  {
+   "id": "MP-L1",
+   "file": "MP-L1.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-L1.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 4264809,
+   "generated": "2026-11-29 21:05",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/8081328e-aa1b-41f7-afc8-adbde73d917b/image.png",
+   "input": "Docs/Art/MainPage/ref/layout_continent.jpg",
+   "what": "Round 1b, layer 1: the continent seen from high above in extreme perspective, cut apart by the void; no protagonists.",
+   "prompt": "Title-screen background for a 2.5D fighting game whose worlds are torn from storybooks: a breathtaking bird's-eye view from high above the whole continent, its world map, in steep, extreme perspective. Painted in loose, expressive watercolour on rough paper: wet-on-wet washes, granulation, blooms, ink accents and splatters; enormous tension. 16:9. Follow the attached layout for the camera and for where everything is: the near lands are huge at the bottom of the picture, the far lands shrink toward a hazy horizon near the top, the sea and a coastline run along the bottom edge. The VOID has burst out of the middle of the map: a vast black abyss a little above the centre of the picture, and from it chasms of void spread outward and cut the continent into five lands, widest at the abyss and tapering toward the coast; a wide gulf of void runs from the abyss to the far horizon. Inside the void: deep, bottomless darkness scattered with tiny stars, like a night sky seen through holes in the world. The lands are falling into it: rivers pour over the broken edges as long waterfalls into the dark, chunks of land, houses, towers and castle walls break away and tumble into the void, dust and torn-paper fragments drift down. A black tornado rises from the abyss; on top of it stands the VOID king, a tall faceless shadow in a long black coat with two glowing red eyes. Each land is seen from straight above, like a painted map, with a few telling features, not everything. Near, bottom centre: the Vanilla Kingdom, the sunny coastline, a harbour town of tiny houses, a castle on a headland, a road climbing from the coast to the abyss. Near, left: Starland, dunes, giant stone heads, obelisks, a huge sword stuck in the sand. Near, right: the Banboo Maze (Wulin), bamboo forests, misty ink mountains, waterfalls, a small temple. Far, top-left: the Forgotten City, jungle, step pyramids, overgrown ruins. Far, top-right: the Kingdom of Horror, a dark wood of dead trees, a gothic castle. Mood: pale and dying. Every land is drained of colour, faded greys and the palest tints of its own colours; only the void is deep black, and only the VOID king's eyes are red. Keep the bottom-left corner quiet. No other characters, no text, no lettering, no logo, no interface, no borders."
+  },
+  {
+   "id": "MP-L2",
+   "file": "MP-L2.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-L2.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2724988,
+   "generated": "2026-11-29 21:05",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/71570d32-fd14-4d71-879e-2af91066e532/image.png",
+   "input": "Docs/Art/MainPage/ref/fighters_ref.jpg",
+   "what": "Round 1b, layer 2: the five protagonists in new flying poses, seen from above, on flat magenta for cutting out.",
+   "prompt": "Character art sheet for a storybook fighting game: the five protagonists in the attached reference, each redrawn in a NEW, dynamic flying action pose (never their standing poses from the reference), as seen by someone flying high above them: from above, with strong foreshortening. Expressive watercolour with fine ink lines, vivid full colour, wind in every cloth, extreme tension. Keep each design exactly: face, proportions, costume, colours. Five separate full-body figures, well spaced in one row, on one perfectly flat solid magenta (#FF00FF) background: no shadows, no ground, no overlap, clean silhouette edges with no paint splashes or drips outside the figures, no text. From left to right. 1, Pixolotl, the pink axolotl girl with feathery frond gills: swimming through the air as if through water, body arched, tail sweeping in an S, gills flared, a few pixel sparkles trailing; she heads to the right. 2, PumpKing, the jack-o'-lantern head with a crown of dry leaves on a black gothic tailcoat with silver trim: arms flung wide in a theatrical laugh, coat tails and cuffs flaring, his carved eyes and grin blazing orange; he faces left. 3, Cleopastar, the girl in the golden five-pointed-star headdress with a black bob, a white and gold Egyptian dress and a golden cobra staff: floating upright, imperious and unbothered, the staff raised overhead, her free hand casting a ring of small stars, robes billowing; she faces right. 4, Sifu Pangda, the burly panda kung-fu master in a brown robe with a golden gourd: a soaring flying kick to the left, one leg thrust out, fists ready, robe whipping behind him. 5, Pomegraknight, the small knight with the red pomegranate helmet, silver armour and red cape: seen from behind and above, flying away from the viewer toward the top of the picture, sword thrust ahead, red cape streaming back toward the viewer."
+  },
+  {
+   "id": "MP-L2F",
+   "file": "MP-L2F.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-L2F.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2493298,
+   "generated": "2026-11-29 21:49",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/50c809e6-b2d5-409f-bc7a-7705e61b76d6/image.png",
+   "input": "MP-L2 (from the Tripo history)",
+   "what": "Round 1c: MP-L2 with its anatomy corrected (the owner: Cleopastar has an extra hand, Pixolotl's hands merge and she has a second tail, PumpKing's gloves have four and five fingers, Sifu Pangda's feet are odd); the poses kept.",
+   "prompt": "Edit the attached character sheet. Keep everything exactly as it is (the five characters, their poses, sizes and places, their designs and colours, the watercolour-and-ink style and the flat magenta background) and fix only these drawing mistakes. 1, Pixolotl (left): her two outstretched hands are drawn merged into one; draw them as two separate small hands. Remove the extra curled tail at her top left; she keeps only the long tail below her. 2, PumpKing: make his two black gloves match, each with four fingers and a thumb. 3, Cleopastar (middle): there is an extra third hand beside her shoulder; remove it. She keeps one hand holding the staff up and one hand casting the ring of stars. 4, Sifu Pangda: his kicking foot floats near his shoulder, detached; attach it properly to the end of his kicking leg, which thrusts out to the left; his other leg bends beneath him with its foot. 5, Pomegraknight (right, seen from behind): show her second armoured boot below the cape and her left gauntlet at her side. No other changes, no text."
+  },
+  {
+   "id": "MP-VK",
+   "file": "MP-VK.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-VK.png",
+   "size": [
+    1024,
+    1792
+   ],
+   "bytes": 1722954,
+   "generated": "2026-11-30 00:40",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/540bdfb1-217b-4f50-8d82-926a030e290c/image.png",
+   "input": "Docs/Art/MainPage/ref/vk_ref.jpg",
+   "what": "Round 2: the VOID king as his own layer, a blurred figure, painted on white so it can be cut out by its darkness.",
+   "prompt": "A single character figure for a storybook game's title screen, painted in loose watercolour and ink like the storm in the attached picture: the shadow king of the void, a tall silhouette in a long black hooded coat, softly blurred, its edges dissolving into swirling wisps of black ink; inside the hood only darkness and two small red glowing points. Front view, the whole figure, centred, about two thirds of the picture's height, on one perfectly flat pure white background. No ground, no shadow, no scenery, nothing else, no text."
+  },
+  {
+   "id": "MP-VKS",
+   "file": "MP-VKS.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-VKS.png",
+   "size": [
+    1024,
+    1792
+   ],
+   "bytes": 1755181,
+   "generated": "2026-11-30 00:42",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/f357da17-8f1a-4bd2-9024-a87cfa9da70d/image.png",
+   "input": "MP-VK (from the Tripo history)",
+   "what": "Round 2: the VOID king's evil smile (the zone-6 hover), an edit of MP-VK.",
+   "prompt": "Edit the attached picture. Keep everything exactly as it is: the figure, its shape, its blurred ink wisps, the two red points and the pure white background. Add only a smile: a wide, thin crescent grin glowing red in the darkness of the hood, just below the two red points. No text."
+  },
+  {
+   "id": "QUILL",
+   "file": "QUILL.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/QUILL.png",
+   "size": [
+    1024,
+    1792
+   ],
+   "bytes": 1455802,
+   "generated": "2026-11-30 01:51",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/4667b343-71d1-4bb3-8400-a3095e95a429/image.png",
+   "input": "Docs/Art/MainPage/ref/quill_ref.jpg",
+   "what": "The quill cursor (the owner, 2026-11-30): the quill redrawn vertical; on magenta to cut out.",
+   "prompt": "A single feather quill pen for a game's cursor, painted in the same watercolour style as the quill in the attached picture: a long white feather with soft grey barbs and a dark, ink-stained nib, standing perfectly vertical with the nib pointing straight down, centred and filling most of the picture's height. On one perfectly flat solid magenta (#FF00FF) background: no shadow, no ground, no post, nothing else, no text."
+  },
+  {
+   "id": "SB-A",
+   "file": "SB-A.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/SB-A.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3745358,
+   "generated": "2026-11-30 00:38",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/2fefbc1b-933b-485a-998c-d36abadd057b/image.png",
+   "input": "Docs/Art/MainPage/ref/savebook_board.jpg",
+   "what": "Round 2: the save book, on a desk at the edge of the void.",
+   "prompt": "Concept art for the save screen of a 2.5D fighting game whose worlds are torn from storybooks, 16:9, painted in the same loose watercolour and ink as the reference painting at the top right of the attached board: washed, pale tones, rough paper, dramatic light. Follow the hand-drawn sketch on the left of the board for the layout. A large open book lies in the middle, seen slightly from above; each save is one spread, and the edges of many pages are stacked on its left side. On the left page: a heading, a row of three small round portrait medallions of fighters (faces like those at the bottom right of the board), each with a small round gem beneath it, then two short lines of text. A ribbon bookmark hangs from the top of the gutter with a little paper tag on it. The right page holds a few handwritten lines. Top left: an oil lamp on a tall stand, its small flame glowing. Top right: a round-topped wooden post with a big white feather quill leaning against it. Bottom left and bottom right: a simple painted arrow on each side for turning the pages. Setting: the book rests on an old wooden desk lit by the lamp; at the edges of the picture the darkness of the VOID creeps in, scattered with tiny stars. Text: write only Save 1 as the heading, Day 12 as the second line and SEED on the bookmark's tag; every other line is illegible handwriting. No logo, no interface frame."
+  },
+  {
+   "id": "SB-A-CLEAN",
+   "file": "SB-A-CLEAN.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/SB-A-CLEAN.png",
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 2069585,
+   "generated": "2026-11-30 01:25",
+   "model": "Nano Banana Pro",
+   "source": "Tripo Studio web / generate-image/20261130/ce7044cc-7a8d-4207-95ee-40e0adaf1de4/image.png",
+   "input": "SB-A (from the Tripo history)",
+   "what": "The owner picked SB-A (2026-11-30): its pages clean (the save's content is the game's own), the tag blank (the game writes the seed).",
+   "prompt": "Edit the attached picture. Keep everything exactly as it is: the desk, the open book and its stacked page edges, the lamp and its flame, the post with the feather quill, the two arrows, the red ribbon bookmark and its paper tag, the darkness with stars at the edges, the watercolour style and the light. Change only this: the two pages are clean, empty aged paper, with no writing, no heading, no portraits, no gems and no drawings or decorations on them; and the bookmark's paper tag is blank. No text anywhere."
+  },
+  {
+   "id": "SB-A-DARK",
+   "file": "SB-A-DARK.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/SB-A-DARK.png",
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 1630907,
+   "generated": "2026-11-30 01:26",
+   "model": "Nano Banana Pro",
+   "source": "Tripo Studio web / generate-image/20261130/759fc3bd-9adb-4964-a6bd-ddbb6ed32a86/image.png",
+   "input": "SB-A-CLEAN (from the Tripo history)",
+   "what": "Endless darkness (the owner, 2026-11-30): the lamp clicked out; a soft light from the right on the pages, everything else dark. An edit of SB-A-CLEAN so the two states line up.",
+   "prompt": "Edit the attached picture. Keep everything exactly as it is: the composition, the desk, the open book with its clean empty pages, the post with the feather quill, the ribbon bookmark with its blank tag, the watercolour style. Change only the light: the lamp has gone out (no flame, a thin curl of smoke rising from the wick) and the whole scene is sunk in darkness; a single soft, cool beam of light falls from the right side across the open pages, like moonlight but with no moon in sight, so the pages glow faintly while everything around them fades into deep shadow. No text."
+  },
+  {
+   "id": "SB-B",
+   "file": "SB-B.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/SB-B.png",
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 1706606,
+   "generated": "2026-11-30 00:38",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/7cc46de6-d8d0-45e0-871c-3aa3e6f6d497/image.png",
+   "input": "Docs/Art/MainPage/ref/savebook_board.jpg",
+   "what": "Round 2: the save book, floating above the continent of the title screen.",
+   "prompt": "Concept art for the save screen of a 2.5D fighting game whose worlds are torn from storybooks, 16:9, painted in the same loose watercolour and ink as the reference painting at the top right of the attached board: washed, pale tones, rough paper, dramatic light. Follow the hand-drawn sketch on the left of the board for the layout. A large open book lies in the middle, seen slightly from above; each save is one spread, and the edges of many pages are stacked on its left side. On the left page: a heading, a row of three small round portrait medallions of fighters (faces like those at the bottom right of the board), each with a small round gem beneath it, then two short lines of text. A ribbon bookmark hangs from the top of the gutter with a little paper tag on it. The right page holds a few handwritten lines. Top left: an oil lamp on a tall stand, its small flame glowing. Top right: a round-topped wooden post with a big white feather quill leaning against it. Bottom left and bottom right: a simple painted arrow on each side for turning the pages. Setting: the book, the lamp and the post float in the pale sky high above the ruined continent of the title screen, the black typhoon of the VOID far behind them, a few torn pages drifting. Text: write only Save 1 as the heading, Day 12 as the second line and SEED on the bookmark's tag; every other line is illegible handwriting. No logo, no interface frame."
+  },
+  {
+   "id": "WP-SHEET",
+   "file": "WP-SHEET.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/WP-SHEET.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3657572,
+   "generated": "2026-11-30 01:51",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/9df76787-fa10-4ba2-a746-df0964fab823/image.png",
+   "input": "Docs/Art/MainPage/ref/worlds_board.jpg",
+   "what": "The new-game thought bubble's six world pages (the owner, 2026-11-30): each world on its own culture's paper, 4:3 horizontal, with a simplified painting of the world; on magenta to cut out.",
+   "prompt": "Six separate story pages for a storybook fighting game, laid out in a neat grid of three columns and two rows on one perfectly flat solid magenta (#FF00FF) background, evenly spaced, none touching. Every page is a horizontal 4:3 sheet, lying flat and seen from straight above, made of its own world's traditional material and carrying a simplified, charming painting of that world (after the matching picture in the same place on the attached board), in that material's own traditional technique. Top row, left: the Vanilla Kingdom, a medieval illuminated manuscript leaf on cream vellum with a gilded, vine-scrolled border around a painted miniature of a seaside castle town. Top row, middle: Starland, a sheet of Egyptian papyrus with visible crossed reed fibres and ragged edges, painted in flat Egyptian style with a starry desert, a great stone head and obelisks. Top row, right: the Banboo Maze, a section of a horizontal Chinese handscroll on xuan paper mounted with silk brocade edges, with a freehand ink-wash landscape of misty peaks, waterfalls and bamboo. Bottom row, left: the Forgotten City, a sheet of Mexican amate bark paper, brown and fibrous, painted in bright Aztec codex style with a step pyramid in a jungle. Bottom row, middle: the Kingdom of Horror, a yellowed, foxed page of a Victorian gothic storybook with a black mourning border, telling an old Irish Samhain tale, with a black silhouette woodcut of a gothic castle, dead trees and a jack-o'-lantern moon. Bottom row, right: the Cloud Court, a panel of embroidered silk with a cloud palace among swirling clouds stitched in fine coloured threads. Soft, even light, no shadows on the background, clean edges against the magenta. No text, no lettering, no captions."
+  }
+ ],
+ "note": "Main-page concept art. Originals live outside git, in ArtOriginals/MainPage/."
+}

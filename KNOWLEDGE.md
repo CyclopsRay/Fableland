@@ -200,6 +200,22 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Tripo edits for the main page: what the generator had to learn (v0.13.3, mainpage, tooling)
+- **Swap an input picture by closing the attached one first.** Click the attached thumbnail's
+  close button (the `button` holding `.i-tripo:close`, class `right-1`), then set the new file,
+  then check that exactly one `blob:` thumbnail of the right size is attached.
+  `Tools/mainpage/carry.html` carries several input pictures and all the prompts in one
+  `window.name` (the v0.12.29 caveat on `window.name`).
+- **A wording can be refused.** An edit prompt that listed a chibi girl's "anatomy" (arms,
+  legs, feet) failed and was refunded; the same fixes worded as "drawing mistakes" (hands,
+  boot, gauntlet) went through — likely a content filter.
+- **When GPT Image 2.5 fails an edit twice, change the route.** It could not clean the save
+  book's pages (twice, refunded); Nano Banana Pro did it (its output is 1376 × 768). The
+  background in colour failed twice as an edit and was made in code instead
+  (`Tools/mainpage/build_round2.py --colour`, which keeps the grey picture's light and shade).
+- **Touching figures on one sheet:** `build_layers.py` shrinks the mask until they separate,
+  then grows each piece back.
+
 ### A shader that samples `TEXTURE` and writes `COLOR` drops the sprite's modulate — carry the vertex colour in a varying (v0.13.2, vk-kit, live water)
 - **Symptom:** a map layer's tint and opacity reach its sprites as their modulate. A
   `canvas_item` shader that reads `TEXTURE` at a UV of its own and assigns `COLOR` (the sea's

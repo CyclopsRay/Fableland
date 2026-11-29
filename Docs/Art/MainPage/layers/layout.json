@@ -1,0 +1,88 @@
+{
+ "note": "Main page layers (concept, 2026-11-29). Positions and heights are in background pixels.",
+ "background": {
+  "rest": "bg_rest.jpg",
+  "size": [
+   1792,
+   1024
+  ],
+  "made": "MP-D2 with the five fighters painted out: their areas filled from MP-L1, greyed and tone-matched (hidden behind the fighters)"
+ },
+ "fighters": [
+  {
+   "name": "Pixolotl",
+   "zone": 1,
+   "file": "fighter_Pixolotl.png",
+   "from": "MP-L2F",
+   "centre": [
+    520,
+    205
+   ],
+   "height": 200,
+   "size": [
+    416,
+    600
+   ]
+  },
+  {
+   "name": "PumpKing",
+   "zone": 2,
+   "file": "fighter_PumpKing.png",
+   "from": "MP-L2F",
+   "centre": [
+    1220,
+    200
+   ],
+   "height": 204,
+   "size": [
+    460,
+    680
+   ]
+  },
+  {
+   "name": "Cleopastar",
+   "zone": 3,
+   "file": "fighter_Cleopastar.png",
+   "from": "MP-L2F",
+   "centre": [
+    360,
+    520
+   ],
+   "height": 480,
+   "size": [
+    460,
+    812
+   ]
+  },
+  {
+   "name": "SifuPangda",
+   "zone": 4,
+   "file": "fighter_SifuPangda.png",
+   "from": "MP-L2F",
+   "centre": [
+    1490,
+    540
+   ],
+   "height": 395,
+   "size": [
+    420,
+    672
+   ]
+  },
+  {
+   "name": "Pomegraknight",
+   "zone": 5,
+   "file": "fighter_Pomegraknight.png",
+   "from": "MP-L2",
+   "centre": [
+    880,
+    760
+   ],
+   "height": 512,
+   "size": [
+    352,
+    788
+   ]
+  }
+ ]
+}

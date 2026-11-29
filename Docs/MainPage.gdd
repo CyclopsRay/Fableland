@@ -1,0 +1,409 @@
+# Main page (the title screen) — GDD v0.0 — DRAFT
+
+> **Status: DRAFT for discussion, 2026-11-29. Nothing is built.** This holds the owner's sketch
+> and words, two rounds of concept art (round 1, then round 1b after the owner's new brief —
+> **MP-D2**, with the owner's corrections, is the current picture) and the questions they raise. The owner's plan:
+> *"Let's first create the concept, then discuss, then separate into detail."* After the
+> owner's review this becomes a real GDD (numbers, decisions) and the build is split into
+> detail sessions (§8). Every number here is **provisional**; every unknown is marked **TBD**.
+
+## 1. The owner's brief (verbatim, 2026-11-29)
+
+The sketch: `Docs/Art/MainPage/owner_sketch.jpg` (original in
+`ArtOriginals/MainPage/owner_sketch_2026-11-29.jpg`).
+
+1. "We need to craft the mainpage of the game. The draft is as follow. Use tripo image to draw.
+   Give it the reference of their own world and the character pics. What sits in the middle is
+   just some random shadow, black coat and red eyes in it. The page is separated into 5 parts,
+   each part is a realm and their representing protagonists, and some buildings around (if we
+   have enough space for them). All the protagonists are in the sky, so the city below should
+   be very small, or even a bit blurred, but retain their own art style. Let's first create the
+   concept, then discuss, then separate into detail."
+2. "The main theme vibe is pale, all the realms beneath the protagonists are ruined and devoured
+   by the VOID, and are losing their color. Only those protagonists still have their original
+   color. When the cursor moves over each zone (1-6), the protagonist in that zone will start
+   animation (some floating, moving), and the realm will have their color back, the void will
+   disappear. When the cursor moves over zone 6, the VOID king will start his evil smile, and
+   the tornado beneath starts spiraling, with gold gilded at the edge. The cursor will turn into
+   a dark spiral that tries to drag you inside (we will refine this later; now just a simple
+   spiral)."
+3. "Enter the game is click on zone 6."
+4. "All the irrelevant settings go below, at the left corner: settings, map creation, testing,
+   credits, trophy and dictionary."
+5. After round 1 (the direction this draft now follows): "no, you don't get my point. The whole
+   theme should looks like a bird view over the whole continent, our map.
+   整个图片应该符合透视原理，近处的三个角色更大，远处的小一些。所有的城市都是俯视图，比如VK就有海岸线，小城市和城堡等。不用全部画出来，但是需要有些特征。希望有极致的透视。然后每个角色的动作都需要有所变化，你可以喂一些ref，但是每个角色的动作都不能像游戏里那样。整个图片应该是那种水彩风，极致的张力。
+   然后每个realm自建区分的黑色线，其实就是地图从中间像四周扩散的虚空，将每个大陆切分开来。我们应该还能看到每个realm和虚空的交互，比如realm中的河流向虚空中流下去，虚空背后的黑暗，城市崩塌的碎片向虚空中掉落等。虚空中零星点缀着一些星星之类的。如果你觉得一次性画不好这么多，可以分一层一层的画。"
+   *(In short: the whole continent, our map, seen from above in extreme perspective; the near
+   three protagonists larger, the far two smaller; every city seen from above with a few
+   features — VK's coastline, small towns, castles; new poses, not the game's; all watercolour
+   with extreme tension; the black lines are the void spreading from the middle of the map and
+   cutting the continent apart, with rivers pouring into it, the darkness behind it, pieces of
+   collapsing cities falling in, a few stars in it; paint it layer by layer if need be.)*
+6. On MP-D: "意思正确，但是五个人物全部都有问题呀。cleo多了一只手，pixo两只手混到一起去了并且多了一条尾巴，pump一个手四个指头一个五个，Sifu的脚也是怪怪的。但是姿势擦不多。非要说的话就是cleo和sifu可以稍微小一点点。然后中间的void不需要非常清晰，他应该就会在台风中隐身，整个一片区域都被黑色的台风包围。"
+   *(The idea is right, but all five figures have problems: Cleopastar has an extra hand,
+   Pixolotl's two hands merge and she has an extra tail, PumpKing has four fingers on one hand
+   and five on the other, Sifu Pangda's feet are odd. The poses are about right; Cleopastar and
+   Sifu Pangda could be a little smaller. The VOID in the middle need not be clear: he hides in
+   the typhoon, the whole area surrounded by the black typhoon.)*
+7. On MP-D2: "先这样吧。背景和角色分开来存，不用一起生图。Cuz when the cursor hover over the zone, the
+   realm turns, but the protagonist doesn't change, it just float. Pomo还是使用第一版，第二版的脚有点奇怪。其他的都适用新版。"
+   *(Leave it like this for now. Keep the background and the protagonists as separate pictures, not
+   painted together: on hover the realm changes, the protagonist does not, it only floats. Use the
+   first Pomegraknight, the second one's feet look odd; the new version for the other four.)* And:
+   "1. yes current background is good, and grey enough 2. Zone numbering doesn't matter, at least
+   the middle is the zone 6 3. The realm matching is correct too. 4. the VOID king is the
+   unwritten, or others. It actually is not a fixed one, so we just use a blurred figure to
+   represent it. 5. clicking zone 6 means continue the last wave. click pomo means open the save
+   list. Also we need to work on the save list. Currently we cannot delete a save, so add that
+   button. The save page will be a book, which I'll describe later."
+8. 2026-11-30 (relayed by the integrator session), with the save-book sketch
+   (`Docs/Art/MainPage/owner_sketch_savebook.jpg`): "1 main page yes let's generate it. Quit is
+   right bottom corner. Testing is that we can select an arbitrary level to test, basically what
+   we already have in the map creation, but a real match that you can config your item,
+   character set, day, tier and so on. The page is like this. The feather pen is for deleting a
+   slot. on the page is the details"
+9. 2026-11-30 (relayed): "Currently zone 1-4 doesn't do anything. In the book, should show the
+   detail of the game, like what you find is important in the save file, day pasts, protagonist
+   pool, items, and such. The book should have 3 pages, each is one save, periodic. Seed is the
+   seed for the game."
+10. 2026-11-30, on the save book: "SB-A is good. The lamp is for Extreme challenge, once the player
+   finished the game without any protagonist dying, the "Endless darkness" mode can be activate.
+   By clicking the lamp, the light would gone. And when creating a new save now, the mode will be
+   the endless darkness. Haven't think of what that mode is like, but we can create the visual
+   for now. The visual would be like, a moonlight (actually not a moon, some soft light) shred
+   from the right to the paper, and everything is dark. Also, the page content is subject to the
+   save, you shouldn't put anything on that. When writing words on it, make sure it is curved as
+   the page roll. it is a good idea to add that shadow fade on the surrounding for decoration,
+   but having think of what to draw upon. Let's just leave the page clean for now. Also, the
+   bookmark says the seed of the game. As for how to use seed to generate the game, the
+   requirement is as follow: Once the first time beat the game, when clicking the feather pen
+   first, you can then click the seed to load the seed."
+11. 2026-11-30: "Yes. Also please notice that sometimes the protagonist list could be extended to 5 at
+   most. So we should give the list a certain window, and if the list is longer than 3, each will
+   be smaller. So the way quill works is click it first, then the cursor will be replace by the
+   quill, vertical (needs a redraw). Then you can click a page. If it is empty, or not empty, but
+   pop a window ask "want to overwrite? The erased campaign will be marked as defeated" and "yes",
+   then is the process of starting a new game. If first time starting a new game, directly start
+   from the Vanilla Kingdom. If not, a thought bubble pop out taking the majority of the screen,
+   It says: "A long, long time ago, there was a kingdom called......" Then is each realms' sheet
+   of paper and their worlds drawing. The paper of each world is characterized by its own
+   civilization, for example, From Sifu it is 横轴中国写意山水画. For egypt is Papayus. Pixo's world
+   is from Mexico, Pomo is from Medievel, and Pumpkin is from horror stories (if you can align it
+   with a culture background it is good). Every page is 4:3, horizontal. I think you can generate
+   them together. Let's add another world, the cloud palace, which is the emboild painting. So we
+   will have 2*3 = 6 little pages. On each kind of paper is the concept image, but a simplified
+   version."
+12. 2026-11-30: "Yes. When picking a world page, the worlds name appears below the title (in its
+   symbolic color), with a question mark. Click it again, or click the realm's name, will start the
+   game. World unlock rule: you have defeated the BOSS of that realm once in the previous game. If
+   DEBUG mode on, all realms are unlocked."
+13. 2026-11-30: "debug mode is that bottom that always on the screen in the game. Cloud court should
+   be that purple in the background. If the save of that game is completed, win or lose, that page
+   is gonna be empty. Seed in typed in through keyboard. Endless darkness doesn't need to be
+   implemented for now. Also, it doesn't share the normal save spot. Only when the lamp is off will
+   show the endless mode, and it only have one save." (And on the old question about Testing: "I
+   don't understand the last question".)
+14. 2026-11-30: "We dont need a seperate testing bottom. It is the DEBUG. everything related to
+   testing and debugging should be enabled under the debug mode. To put the quill back, click its
+   original place, or esc, both are fine."
+
+## 2. The page
+
+One screen, 16:9, no scrolling: **a bird's-eye view over the whole continent — the game's map
+— in extreme perspective**, painted in watercolour with extreme tension. The near lands fill
+the bottom of the page, the far ones shrink toward a hazy horizon near the top. **The VOID has
+burst out of the middle of the map:** an abyss a little above the centre, and from it chasms of
+void spreading outward cut the continent into five lands (the sketch's five dividing lines);
+a gulf of void runs from the abyss to the horizon behind the VOID king. Inside the void:
+darkness and a scattering of stars. Rivers pour over the broken edges into it; pieces of towns
+and castles break off and fall. Every land is seen from above with a few telling features
+(the Vanilla Kingdom's coastline, harbour town and castles…), not everything.
+
+- **The vibe is pale.** The realms below are ruined, devoured by the VOID and losing their
+  colour. Only the protagonists keep their original colour.
+- **The protagonists fly in the sky above their lands, in perspective:** the near three
+  (zones 3, 4, 5) large, the far two (zones 1, 2) smaller and hazier, each in a **new action
+  pose** unlike the game's. *(Round 1 asked for each realm in its own world's medium; the
+  owner's round-1b brief makes the whole page one watercolour, the realms told apart by their
+  features and tints.)*
+- **The centre is zone 6:** the VOID king — a shadow, a black coat, red eyes — **hidden in a
+  colossal black typhoon** that swallows the whole centre of the map; at most two faint red eyes
+  show (the owner's brief 6). *The owner's "zone 6" is also the name of the game's final stage (`Docs/Zone6.gdd`,
+  第六区), whose Void Frontier is ruled by the Unwritten (无名者). The owner: the VOID king is not
+  a fixed figure — the Unwritten or another — so a blurred figure stands for him (brief 7).*
+- **The bottom-left corner stays calm** in the art: six icon buttons sit there (§5).
+
+## 3. The zones — *this draft's reading of the sketch; to be confirmed*
+
+| Zone | Where | Protagonist | Realm (world) | Medium (pick) | In the sketch |
+|---|---|---|---|---|---|
+| 1 | top-left | Pixolotl | The Forgotten · Forgotten City (TF) | TF-B lush modern pixel art | a step pyramid |
+| 2 | top-right | PumpKing | Kingdom of Horror · Dark Wood (KH) | KH-C silhouette shadow theatre | a gothic castle, dead branches |
+| 3 | left | Cleopastar | Starland (SL) — confirmed by the owner (her GDD's Palace of LOOING aside) | SL-A flat poster | a giant sword in the ground |
+| 4 | right | Sifu Pangda | Banboo Maze · Wulin (BM) — confirmed by the owner (his GDD's Gui Lin aside) | BM-A freehand ink | bamboo, a house |
+| 5 | bottom centre | Pomegraknight, seen from behind, sword raised at the VOID king | Vanilla Kingdom (VK) | VK-B gouache picture book | the road between castle walls, houses |
+| 6 | centre | the VOID king | the VOID | — (the VOID's own black) | the tornado under him |
+
+In the bird's-eye view (round 1b) zones 3, 4 and 5 are **near** (their protagonists large), 1
+and 2 **far** (small, hazy), 6 the centre: the abyss, the tornado and the VOID king on it.
+
+## 4. States
+
+| State | What changes | Provisional timing |
+|---|---|---|
+| **Rest** | Everything pale; the realms devoured; the protagonists still, in full colour. | — |
+| **Hover zone 1–5** | That zone's **realm** gets its colour back and the void withdraws from it; the **protagonist does not change, it only floats** (a separate layer, bobbing). The other zones stay at rest. | in 0.4 s, out 0.6 s (TBD) |
+| **Hover zone 6** | The VOID king starts his evil smile; the tornado beneath him starts spiralling, gold gilded at its edge; the cursor turns into a dark spiral that seems to drag you inside (first version: a simple spiral cursor — the owner will refine it). | in 0.4 s, out 0.6 s (TBD) |
+| **Click zone 6** | **Continues the last run** ("continue the last wave"). | — |
+| **Click zone 5** (Pomegraknight) | **Opens the save list: the save book** (§5b). Until it is built, today's slot panel, which got a delete button (branch `claude/eloquent-meitner-e0caf7`, `92f9985`, not landed yet). | — |
+| **Click zone 1–4** | Nothing, for now: hover only (the owner, brief 9). | — |
+
+- Without a mouse (TBD, a proposal): arrows / the stick move a focus between the six zones and
+  the icon row; focus counts as hover; confirm on zone 6 enters.
+- One zone is "hovered" at a time; the zones' hit areas are the polygons the dividing lines
+  cut, the VOID king's figure and vortex being zone 6.
+
+## 5. The icons (bottom-left)
+
+Round icon buttons in one row in the bottom-left corner, in the sketch's order: **settings,
+map creation, credits, trophy, dictionary**. They are interface (Godot buttons), not painted into
+the art. Today Map Creation shows in debug builds only (audit v0.11.1 #4). Credits, trophy and
+dictionary have no screens yet. **The sketch's sixth icon, testing, is gone** (brief 14): testing
+is part of DEBUG mode, not a button of its own.
+
+- **Quit** sits on its own in the **bottom-right corner** (the owner, brief 8).
+- **Testing**, the owner's definition (brief 8): pick any level and play **a real match** in it,
+  configuring the items, the character set, the day, the tier and so on — like Map Creation's
+  playtest, but a real match. **It lives under DEBUG mode** (brief 14): everything for testing and
+  debugging is enabled by the DBG switch (`DebugManager.Instance.Enabled`), with no separate
+  button. Building it is a later detail session.
+
+## 5b. The save page — a book (the owner's sketch, 2026-11-30)
+
+The sketch: `Docs/Art/MainPage/owner_sketch_savebook.jpg`. **The owner picked `SB-A`** (the book on
+a lamp-lit desk at the edge of the void; `SB-B`, floating above the continent, is set aside).
+From it: `SB-A-CLEAN` (the pages and the tag blank) and `SB-A-DARK` (Endless darkness).
+
+- **An open book** in the middle of the screen, **one save per page**, the edges of the other
+  pages stacked at its left.
+- **The left page:** "Save 1"; a row of the save's fighters as portraits, each with a small circle
+  under it (**TBD** what the circle shows); "Day …"; "details …".
+- **The right page:** more detail lines (**TBD** which details).
+- **A ribbon bookmark** at the gutter with a tag that **shows the run's seed** (the game writes it).
+  **Loading a seed** (the owner, brief 10): once the player has beaten the game for the first
+  time, clicking the feather quill and then the seed tag lets the player **type a seed on the
+  keyboard** for a new run (brief 13).
+- **Top left:** an oil lamp on a stand: the **Endless darkness** switch (the owner, brief 10).
+  After the player has finished the game **without any protagonist dying**, clicking the lamp
+  puts its light out. **Endless darkness has its own single save**, apart from the three normal
+  pages: only while the lamp is out does the book show it — one page — and a new game there starts
+  in Endless darkness (brief 13). The look: the lamp out, everything dark, a soft cool light (not a
+  moon) falling from the right onto the pages (`SB-A-DARK`). **Not to be built for now** (the owner):
+  neither the mode nor its save page.
+- **Top right:** a round-topped post with a big **feather quill** leaning on it: **the quill
+  deletes the slot** (the owner), through the save service's delete and its in-panel confirmation
+  (branch `claude/eloquent-meitner-e0caf7`).
+- **Bottom left and right:** arrows that turn the pages.
+- **The pages stay clean** (the owner, brief 10): the save's content is the game's own; the art
+  paints nothing on them (`SB-A-CLEAN`). **Text written on a page follows its curl** — the lines
+  bend with the page's roll toward the gutter (a curved baseline or a warp, not flat labels).
+- The shadow fading in at the edges (the void with its stars) stays, as decoration.
+- **Three pages, one save each, periodic** (the owner, brief 9): the game has exactly three slots
+  today (`SaveGameService.SlotCount = 3`); the arrows cycle, page 3 → page 1 and back.
+- **The SEED tag** shows the run's seed (`RunSaveData.Seed`).
+
+**What a page shows — this draft's proposal from the save file** (`RunSaveData`,
+`Scripts/Run/SaveGameService.cs`; the owner asked for "day pasts, protagonist pool, items, and
+such"; to confirm):
+
+| Where | Shows | From the save |
+|---|---|---|
+| Left page, heading | Save 1 / 2 / 3 | the slot |
+| Left page, portraits | the protagonist pool: one portrait per owned fighter, the active team first, the fighter in play marked; each face is the fighter's **HP-band mugshot** (full … critical), so the page shows how they are | `Owned` (`Id`, `HpRatio`), `ActiveBuild`, `ActiveProtagonistIndex` |
+| Left page, the circle under each portrait | **proposal:** that fighter's **held item** as a small icon; an empty circle when it holds none | `Owned[].HeldItemDefId` |
+| Left page | **Day N** — the days passed ("Day ???" in the VOID, as the slot label says today) | `Day`, `InVoid` |
+| Left page | wonder cores and stamina | `WonderCores`, `Stamina` |
+| Right page | the run's five worlds as small emblems, the visited ones inked, the rest faint; zone 6's variant once it is known | `WorldPool`, `WorldsVisited`, `Zone6.VariantId` |
+| Right page | the backpack: a row of item icons (+N past one row) | `Items[].DefId` |
+| Right page | the run's tally: places crossed, goals met, fighters and items found | `NodesTraversed`, `GoalsSucceeded`, `ProtagonistsCollected`, `ItemsCollected` |
+| Right page | "A battle waits" when the run was saved mid-fight | `ResumeBattleNodeId` |
+| Empty slot | a blank page that starts a new story | no save file |
+| Unreadable save | a smudged page saying so; the quill can still delete it | `SaveSlotInfo.Error` |
+
+The owner confirmed these contents (brief 11). **The fighters' row has a fixed window:** up to
+five portraits fit it; with more than three, each portrait shrinks so the row keeps its width.
+Clicking a page plays that save (this draft's proposal, not contradicted).
+
+### The quill (the owner, brief 11)
+
+1. Click the quill: **the cursor becomes the quill, standing vertical** (its own drawing:
+   `layers/quill_cursor.png`).
+2. Click a page with it. **An empty page** starts a new game at once. **A written page** asks
+   first, in a small window: *"Want to overwrite? The erased campaign will be marked as
+   defeated."* — **Yes** erases it (the run counts as a defeat) and starts a new game there.
+3. After the first win, quill then **the seed tag** loads a seed instead (brief 10).
+
+**A finished run empties its page** (brief 13): when the game on a page ends, won or lost, that
+page becomes blank again. So a page is emptied either by finishing its run or by writing a new game
+over it with the quill (which marks the erased run as defeated); there is no separate delete in the
+book. (The delete button of branch `claude/eloquent-meitner-e0caf7` serves today's slot panel until
+the book replaces it.) **Putting the quill back** without using it: click its place on the post,
+or press Esc (brief 14).
+
+### Starting a new game (the owner, brief 11)
+
+- **The very first new game** starts straight in **the Vanilla Kingdom**.
+- **Every later one:** a **thought bubble** fills most of the screen, opening with *"A long, long
+  time ago, there was a kingdom called……"*, and below it **six little pages, 3 × 2, each 4:3
+  and horizontal**, one per world, each on its own civilisation's paper with a simplified
+  painting of the world (`WP-SHEET`, cut into `layers/page_<world>.png`):
+
+| Page | World | Paper |
+|---|---|---|
+| top left | the Vanilla Kingdom (Pomegraknight) | a medieval illuminated manuscript leaf on vellum |
+| top middle | Starland (Cleopastar) | Egyptian papyrus |
+| top right | the Banboo Maze (Sifu Pangda) | a Chinese horizontal handscroll, freehand ink landscape (横轴写意山水) |
+| bottom left | the Forgotten City (Pixolotl) | Mexican amate bark paper, Aztec codex style |
+| bottom middle | the Kingdom of Horror (PumpKing) | a Victorian gothic storybook page telling an Irish Samhain tale — the jack-o'-lantern's own folklore |
+| bottom right | the Cloud Court (no protagonist yet) | embroidered silk |
+
+- **Picking a page chooses the kingdom the story starts in** (confirmed, brief 12).
+- **Picking:** clicking a page picks it (it lifts); **the world's name appears below the opening
+  line, in the world's own colour, with a question mark** — *"Starland?"*. Clicking the same page
+  again, **or clicking the name**, starts the game there; clicking another page picks that one.
+- **Colours:** each world's colour in the pool (`Scripts/Map/MapData.cs`, `WorldDef`): the
+  Vanilla Kingdom pink (0.95, 0.55, 0.75), Starland orange (0.95, 0.55, 0.15), the Banboo Maze
+  green (0.20, 0.48, 0.28), the Forgotten teal (0.10, 0.66, 0.62), the Kingdom of Horror red
+  (0.78, 0.20, 0.24). **The Cloud Court's colour is the purple of its page's embroidered silk
+  background** (brief 13) — sampled from `layers/page_CC.png` at about RGB (51, 62, 82), a deep
+  indigo-violet; the name may need a lighter shade of that hue to read on the bubble's paper, and it
+  must stay apart from the Palace of LOOING's purple (0.62, 0.38, 0.78). **The Cloud Court is not in
+  the pool yet**: it needs a `WorldDef` with that colour and its realm before its page can be
+  played.
+- **Unlocking** (brief 12): a world's page is open once **that realm's BOSS has been defeated**
+  in an earlier game — a record that outlives the run, kept beside the settings rather than in a
+  save slot. A locked page shows, dimmed and sealed, and cannot be picked. **The Vanilla Kingdom
+  is always open** (the owner, 2026-11-30: "Yes, always open").
+- **DEBUG mode** unlocks every page (brief 13): the game's debug switch, the always-visible
+  **DBG** button (`Scripts/Debug/DebugManager.cs`, `DebugManager.Instance.Enabled`; the button
+  itself shows only in debug builds).
+
+## 6. What exists today
+
+`Scenes/Menu.tscn` + `Scripts/Menu/MenuController.cs` (the project's main scene): a
+"FABLELAND" label and a column of buttons — **Map Creation** (debug builds only) →
+`Scenes/MapCreation/MapBrowser.tscn`; **Play** → the save-slot panel (three slots: continue or
+new game; Back); **Settings** → `SettingsDialog`; **Quit**. The new page replaces the look and
+keeps the flows: Play → zone 6, Settings → icon 1, Map Creation → icon 2. **Quit is not among
+the six icons** (TBD, §9).
+
+## 7. Concept art — round 1 (2026-11-29)
+
+Tripo Studio web, GPT Image 2.5, 16:9, one image per job. Each job had one input picture, a
+reference board built by `Tools/mainpage/build_boards.py` (no text on it): `board_sheet.jpg`
+(the sketch + each protagonist beside a swatch of its realm, placed as the zones are) or
+`board_collage.jpg` (a rough collage laid out like the page). Prompts as typed and the ledger:
+`Docs/Art/MainPage/prompts.json`; files: `Docs/Art/MainPage/manifest.json`; full-size
+originals: `ArtOriginals/MainPage/`.
+
+| Id | What | Input |
+|---|---|---|
+| MP-A | At rest — the realms as **torn storybook pages** around the void | board_sheet |
+| MP-B | At rest — **black rifts of void** divide the realms | board_collage |
+| MP-C | At rest — each realm's **colour pulled away in a ribbon** into the tornado | board_collage |
+| MP-H5 | Hover on zone 5 — the Vanilla Kingdom in colour again, Pomegraknight moving | MP-A |
+| MP-H6 | Hover on zone 6 — the evil smile, the spiralling tornado gilded gold | MP-A |
+
+### Round 1b — the continent from above (the owner's brief 5), painted in layers
+
+| Id | What | Input |
+|---|---|---|
+| MP-L1 | Layer 1: the continent alone, bird's-eye, cut apart by the void; no protagonists | `ref/layout_continent.jpg`, a perspective layout drawn by `Tools/mainpage/build_layers.py --layout` |
+| MP-L2 | Layer 2: the five protagonists in new flying poses, seen from above, on flat magenta | `ref/fighters_ref.jpg` (their designs, `--fighters`) |
+| — | The figures cut out of MP-L2 and placed on MP-L1 at perspective sizes (code, not Tripo) | `ref/composite.jpg` (`--composite`) |
+| MP-D | The composite repainted as one watercolour; lands drained, the VOID king a smoke-coated shadow | `ref/composite.jpg` |
+| MP-L2F | Round 1c: MP-L2 edited to fix only the drawing mistakes the owner found (hands, tail, gloves, feet), poses kept | MP-L2 (from the Tripo history) |
+| — | The corrected figures placed on MP-L1, Cleopastar and Sifu Pangda about 10 % smaller (code) | `ref/composite2.jpg` |
+| **MP-D2** | **The current picture:** repainted as one watercolour, the VOID king hidden in a black typhoon over the centre | `ref/composite2.jpg` |
+
+### The layers (the owner's brief 7) — what the build starts from
+
+`Tools/mainpage/build_layers.py --split` writes `Docs/Art/MainPage/layers/`:
+
+| File | What |
+|---|---|
+| `bg_rest.jpg` (full size: `ArtOriginals/MainPage/layers/bg_rest.png`) | The background at rest: MP-D2 with the five fighters painted out (their areas filled from MP-L1, greyed and tone-matched; the fighters cover them anyway) |
+| `fighter_Pixolotl.png`, `fighter_PumpKing.png`, `fighter_Cleopastar.png`, `fighter_SifuPangda.png` | Cut-outs from MP-L2F (the corrected sheet) |
+| `fighter_Pomegraknight.png` | Cut-out from MP-L2 (the first sheet; the owner's pick) |
+| `layout.json` | Each fighter's zone, centre and height on the 1792 × 1024 background |
+| `preview.jpg` | The layers put together |
+
+Made in round 2 (2026-11-30, `Tools/mainpage/build_round2.py`):
+
+| File | What |
+|---|---|
+| `bg_colour.jpg` (full size `ArtOriginals/MainPage/layers/bg_colour.png`) | The background in colour, what a hovered zone switches to: `bg_rest`'s light and shade with MP-L1's colours, blurred and strengthened (two Tripo edits of `bg_rest` failed, so it was made in code; it lines up with `bg_rest` exactly) |
+| `void_king.png`, `void_king_smile.png` | The VOID king at rest and smiling (MP-VK, MP-VKS), cut out by darkness on one 1024 × 1792 canvas, so the two swap without a jump |
+| `void_king_blur.png`, `void_king_smile_blur.png` | The same, blurred (the owner: "a blurred figure") |
+| `hover_demo.jpg` | The layers together: zone 5 hovered (its land in colour) and zone 6 hovered (the smile) |
+
+What round 1b shows (to discuss, not decided):
+
+- The layers are also how the page would be built: a continent layer (in colour, and drained),
+  one layer per protagonist (so each can animate on hover), the VOID king and the tornado.
+- MP-D's final pass added a heavy speckled grain over everything; the owner's call (§9).
+- The lands are drained to greys while the sea stays blue; MP-L1 shows the colours a hovered
+  land would get back.
+
+What round 1 showed (superseded by the owner's brief 5):
+
+- One AI picture draws all five realms in **one** painterly look; the realms do not keep
+  their own media (pixel art, shadow theatre and flat poster read weakly). A built page
+  would paint each zone's realm as its own layer, in its own medium — the concept is for
+  layout, mood and the hover idea, not for the realms' finish.
+- MP-A's torn-page edges give each zone a clear border, which is what a hover highlight and
+  a hit area need, and they echo the run map's torn pages (OW-B). MP-C is the palest and its
+  VOID king is the plainest shadow.
+- The realms sit nearer than "very small" in all three; the owner's call how far below.
+
+## 8. How it could be split into detail sessions (after the review; not decided)
+
+1. **Art — the continent:** the bird's-eye continent in watercolour, as a coloured and a drained
+   version (or one coloured layer plus a desaturating shader with a mask per zone), and the void
+   (chasms, stars, waterfalls, falling pieces) as layers of their own if they are to move.
+2. **Art — zone 6:** the VOID king (rest + smile) and the vortex (still + spiralling, the gold
+   rim); the spiral cursor.
+3. **Animation:** a hover clip per protagonist (floating, moving — the Rika route,
+   `Docs/Art/RikaAnimation.md`).
+4. **Engineering:** the page scene replacing `Menu.tscn`'s look: zone polygons, the hover state
+   machine, colour restore per zone, the cursor, the icon row, keyboard/gamepad focus, the
+   existing flows (§6).
+5. **The icon set** and the screens that do not exist yet (testing, credits, trophy,
+   dictionary) — each its own GDD line.
+
+## 9. Open questions for the owner
+
+All answered (§1, briefs 1–14) except what the owner has set aside for later:
+
+1. Endless darkness: what the mode does, and its save page — not to be built now.
+2. The Cloud Court as a playable world: its `WorldDef` and its realm (its colour is settled).
+
+## 10. Decisions log
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 2026-11-30 | No Testing icon: testing and every debugging tool live under DEBUG mode (the DBG switch). The quill goes back by clicking its place or Esc. | The owner's brief 14. | the owner |
+| 2026-11-30 | DEBUG mode = the DBG button's switch. The Cloud Court's colour = its silk background's purple. A finished run (won or lost) empties its page. Seeds are typed on the keyboard. Endless darkness has one save of its own, shown only while the lamp is out; not built for now. | The owner's brief 13. | the owner |
+| 2026-11-30 | The Vanilla Kingdom's page is always open. | The owner: "Yes, always open". | the owner |
+| 2026-11-30 | Picking a world page chooses the starting kingdom: its name appears under the opening line in its colour with a question mark; the page again or the name starts the game. A page unlocks once its realm's BOSS has been beaten in an earlier game; DEBUG mode unlocks all. | The owner's brief 12. | the owner |
+| 2026-11-30 | The book's page contents as proposed; the fighters' row fits up to five, shrinking past three. The quill becomes a vertical cursor; on a page it starts a new game, asking first on a written page ("Want to overwrite? The erased campaign will be marked as defeated."). The first new game starts in the Vanilla Kingdom; later ones open the thought bubble with six world pages, each on its culture's paper; the Cloud Court is the sixth. | The owner's brief 11. | the owner |
+| 2026-11-30 | The save book is SB-A, its pages clean, text on them curved with the page. The lamp switches Endless darkness (after a win with no protagonist dying): out, new saves start in that mode; the look is SB-A-DARK. After the first win, quill then seed tag loads a seed. | The owner's brief 10. | the owner |
+| 2026-11-30 | Zones 1–4 do nothing for now (hover only). The save book has three pages, one save each, cycling; it shows what matters in the save (days, the protagonist pool, items…); the SEED tag is the run's seed. | The owner's brief 9. | the owner |
+| 2026-11-30 | Quit in the bottom-right corner. Testing = a real match in any level with its items, character set, day and tier configured (like Map Creation's playtest). The save page is a book (the owner's sketch); its feather quill deletes a slot. | The owner's brief 8. | the owner |
+| 2026-11-29 | The page is built from layers: the background (`Docs/Art/MainPage/layers/bg_rest.jpg`) and one cut-out per protagonist (`fighter_*.png`, placed by `layout.json`); Pomegraknight from MP-L2, the other four from MP-L2F. On hover the realm changes, the protagonist only floats. | The owner's brief 7. | the owner |
+| 2026-11-29 | Zone 6 click continues the last run; Pomegraknight's click opens the save list; the save list gets a delete button, later becomes a book. The VOID king is a blurred, unfixed figure in the typhoon. Numbering free, centre = zone 6. | The owner's brief 7. | the owner |
+| 2026-11-29 | The page: five realms around the VOID, pale, protagonists in colour in the sky; hover restores a zone; zone 6 enters the game; six icons bottom-left. | The owner's brief (§1). | the owner |
+| 2026-11-29 | The zone numbering of §3 (provisional). | The concept session's reading of the sketch. | provisional |
+| 2026-11-29 | The VOID king is hidden in a black typhoon that swallows the centre; Cleopastar and Sifu Pangda a little smaller; the poses of MP-D kept, their drawing mistakes fixed. | The owner's brief 6, on MP-D. | the owner |
+| 2026-11-29 | The page is a bird's-eye view over the whole continent (the map) in extreme perspective, all in watercolour; the dividing lines are the void spreading from the middle of the map; the near three protagonists large, the far two small; new poses, unlike the game's. Round 1's flat layouts are superseded. | The owner's brief 5 (§1), after seeing round 1. | the owner |

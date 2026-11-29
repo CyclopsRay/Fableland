@@ -10,15 +10,57 @@ shelter, merged from a parallel session), **v0.12.10** (the plantation and the e
 altar in the hub's room), **v0.12.11** (PumpKing's ultimate, the Black Prison, merged from the
 other parallel session), **v0.12.12** (THE VOID's darkness — every item now has its behaviour)
 **v0.12.13** (the owner's answers: the Black Prison's size rule, silenced items, each
-fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed). **Replace this file at every hand-off:** it describes
+fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
 ## 0. The art line — 64 px per metre and the Rika clips landed, the owner's answers, the sessions still out (2026-11-29)
 
-*Written at v0.12.22 and brought up to date at each landing (now v0.13.2); §1 onward is as
+*Written at v0.12.22 and brought up to date at each landing (now v0.13.3); §1 onward is as
 v0.12.21 left it, except the pilot's bullet in §1, the table and the check counts in §2, the
 answered questions in §4 and three lines in §5.*
 
+- **v0.13.3 — the main page and the save book, as concepts (2026-11-30; the
+  `mainpage-concept` session's branch, landed on the owner's word: "main page and save page
+  session completed its mission. Now push that part").** No game code: the concept phase is
+  closed, and the build is the detail sessions of `Docs/MainPage.gdd` §8.
+  `claude/mainpage-concept-d266c2` (`4871792`, 12 unversioned commits on v0.13.1) was merged
+  with no conflict. Its record is `Docs/_handoff/mainpage.md` (kept as it is).
+  - **What landed.** `Docs/MainPage.gdd` (DRAFT: the owner's fourteen briefs verbatim and the
+    decisions). The art under `Docs/Art/MainPage/` (previews; the originals are in
+    `/Users/cyclops/fableland/ArtOriginals/MainPage/`): the chosen picture **MP-D2**, the
+    continent from above cut apart by the void, the VOID king hidden in a black typhoon, as
+    layers (`layers/`: the grey `bg_rest` and `bg_colour` for a hovered zone, five fighter
+    cut-outs placed by `layout.json`, the VOID king at rest and smiling with blurred copies, the
+    quill cursor, the six world pages of a new game); the save book **SB-A** with
+    `SB-A-CLEAN` and `SB-A-DARK`; the owner's two sketches. The tools are in
+    `Tools/mainpage/`; `Docs/IDEAS.md` §7 got two sparks. Review page:
+    https://claude.ai/artifact/LbMsUjRDCReULdbQ7fXw4e.
+  - **The owner's decisions (2026-11-29 and 30).** The page is a bird's-eye view of the whole
+    continent, pale and cut apart by the void; the five protagonists float above their realms in
+    full colour (Pixolotl over the Forgotten City, PumpKing the Dark Wood, Cleopastar Starland,
+    Sifu Pangda the Banboo Maze, Pomegraknight the Vanilla Kingdom); the background and the
+    fighters are separate pictures. Hovering a zone gives its realm its colour back and floats
+    its protagonist. Clicking zones 1–4 does nothing. Zone 6, the centre (a blurred VOID king,
+    not a fixed character), continues the last run; Pomegraknight (zone 5) opens the save book.
+    Quit is at the bottom right. **There is no Testing icon:** testing and debugging live under
+    DEBUG mode (the DBG button). The save book (SB-A) has three pages, one per save slot, and its
+    arrows cycle; a page shows its save (the fighters with their HP faces and held items, the
+    day, wonder cores, stamina, the worlds visited, zone 6's variant, the backpack, the tally); the
+    SEED tag shows the run's seed, and seeds are typed; a finished run, won or lost, empties its
+    page. The quill is a vertical cursor: on an empty page it starts a new game, on a written
+    one it asks to overwrite ("The erased campaign will be marked as defeated"); clicking its
+    place or Esc puts it back. The first new game starts in the Vanilla Kingdom; later ones open
+    a thought bubble with six world pages on their cultures' papers, and a world is unlocked by
+    beating its boss once in an earlier game (DEBUG unlocks all). The lamp is the Endless
+    darkness switch, which is set aside, with one save of its own; so is the Cloud Court as a
+    playable world (its colour, its page's silk purple, is settled).
+  - **Open.** The build: the detail sessions of `MainPage.gdd` §8 (the continent in colour and
+    drained, zone 6's VOID king and vortex, a hover clip per protagonist, the page scene that
+    replaces `Scenes/Menu.tscn`'s look, the save book). The quill's overwrite needs a slot
+    delete: the delete-save branch (§0, "Waiting to land") has one. Tripo: round 2 used 8 of its
+    10 images (the counter read 1080).
+  - **Checks:** no game code changed; on the merged tree import 0 and `dotnet build` 0 warnings,
+    0 errors (for the version trio).
 - **v0.13.2 — the Vanilla Kingdom's harbour town and castle sea wall, with live water
   (2026-11-29; the `vk-kit` session's branch, landed on the owner's word).** Version 0.13's
   goal, in the owner's words: "import the remade map for vanilla kingdom, and update the map's
@@ -63,9 +105,10 @@ answered questions in §4 and three lines in §5.*
     later edition, not built. The `_originals/` folders in six worktrees can go only on the
     owner's word, and so can the `vk-kit` worktree and branch.
   - **Where it is:** branch `claude/vk-map-import-v0132-292d95` (worktree
-    `.claude/worktrees/tripo-cli-setup-login-59ba8b`), cut from `main` at v0.13.1. **Not
-    pushed:** `main` and `LocalTimeScale` move to it only on the owner's word. The art line
-    (`claude/art-pilot-phase-1-8db562`) is at v0.13.0 and can fast-forward to `main` after that.
+    `.claude/worktrees/tripo-cli-setup-login-59ba8b`), cut from `main` at v0.13.1. **Pushed**
+    on the owner's "Yes, push" (2026-11-29): `main`, `LocalTimeScale` and origin moved to it.
+    The art line (`claude/art-pilot-phase-1-8db562`) is at v0.13.0 and can fast-forward to
+    `main`.
   - **Checks on the merged tree** (scratch `HOME`): import 0; `dotnet build` 0 warnings,
     0 errors; `MapContentCheck` OK (1306 checks, 299 tile kinds, both maps built, every world
     39/39); `RunWalkCheck` OK (2134 checks, 8 worlds); `BossFightCheck` OK (298 checks, 13
@@ -198,20 +241,22 @@ answered questions in §4 and three lines in §5.*
   and the shared `info/exclude`). The sessions `scale-64`, `rika-anim`, `vk-foes`, `mugshots`,
   `stun-clip`, `stun-loops` and `vk-kit` are finished and landed; their worktrees and
   branches can go when the owner says so.
-- **Out now: `mainpage-concept`** (Opus 5.5; branch `claude/mainpage-concept-d266c2`, cut from
-  `main` at v0.13.1), started 2026-11-29 on the owner's word: the game's main page, from the
-  owner's sketch (`/Users/cyclops/fableland/ArtOriginals/MainPage/owner_sketch_2026-11-29.jpg`).
-  Five zones, each a realm with its protagonist floating in the sky above it (Pixolotl and the
-  Forgotten City, PumpKing and the Dark Wood, Cleopastar and Starland, Sifu Pangda and the
-  Banboo Maze — those two realms provisional — and Pomegraknight and the Vanilla Kingdom),
-  and a sixth in the middle: the VOID king, a shadow in a black coat with red eyes, on a
-  tornado. At rest the realms are pale and
-  eaten by the void; a zone under the cursor gets its colour back and its protagonist moves;
-  zone 6 smiles, spins its gold-edged tornado and turns the cursor into a dark spiral, and a
-  click on it enters the game. Settings, map creation, testing, credits, trophy and dictionary
-  are six icons at the bottom left. The owner's order: concept first (Tripo), then discuss,
-  then split into detail sessions. That session commits unversioned and hands over in
-  `Docs/_handoff/mainpage.md`.
+- **`mainpage-concept` is landed (v0.13.3, above):** branch `claude/mainpage-concept-d266c2`,
+  worktree `.claude/worktrees/vk-foes-crab-redesign-06f308` (the app reuses old worktree
+  folders for new branches: a folder's name says nothing about its branch). Its worktree and
+  branch stay until the owner says they can go.
+- **Waiting to land: the delete-save branch** `claude/eloquent-meitner-e0caf7` (`92f9985`, on
+  v0.13.2; session *Save list: add a delete-save button*, started by `mainpage-concept`):
+  a Delete beside each save in today's save list, confirmed inside the panel; build clean, run
+  check 2152 and audio 1108, the real saves untouched; hand-off `Docs/_handoff/save-delete.md`.
+  The owner has not said to land it.
+- **Out now: `testing-mode`** (Opus 5.5; branch `claude/upbeat-mccarthy-4d93f9`, worktree
+  `.claude/worktrees/upbeat-mccarthy-4d93f9`, cut from `main` at v0.13.2), started 2026-11-30
+  on the owner's word: the DIY fight setup ("build your team freely and challenge any level
+  freely … set everything related to the game fight"; useful to test, say, a boss fight with a
+  particular protagonist), reached under DEBUG mode. It designs first (`Docs/TestingMode.gdd`,
+  an Artifact page, questions), stops for the owner, then builds v1; it hands over in
+  `Docs/_handoff/testing-mode.md`.
 - **The owner's answers to the pilot's seven questions (2026-11-28):**
   1. **Beach look: C, closer to the concept's glow.** "We need to generate the background
      picture separately, give Tripo our concept map as input (I'd suggest first generate art
@@ -344,7 +389,8 @@ answered questions in §4 and three lines in §5.*
 | 0.12.30 | `7a09f55` | **A stunned fighter plays its stun clip** (the `stun-clip` and `stun-loops` branches, merged): the 0.3 s rule; four fighters have a loop; `SpriteFit` on the base class | `Docs/Art/RikaAnimation.md` §8 and §11, `Docs/_handoff/stun-clip.md`, KNOWLEDGE v0.12.30 |
 | 0.13.0 | `46149ec` | **The Vanilla Kingdom's foes, redrawn and animated** (the `vk-foes` branch, merged): crab A1, seagull S2, the white poop, Rika clips, the boss crab at twice the size; foe sizes in metres in `build_foes.py`. **The milestone, pushed** | `Docs/_handoff/vk-foes.md`, KNOWLEDGE v0.13.0 |
 | 0.13.1 | `b0fb141` | **The run map opens on the torn pages** (OW-B, the owner's "Yes, make it default"); the island's model is kept for the run, so a return to the map costs 7 ms instead of about 190 ms; `RunWalkCheck` checks every return. Pushed | `MapGDD.md` §11a, `OverworldStyle.md` §8, KNOWLEDGE v0.13.1 |
-| 0.13.2 | — | **The Vanilla Kingdom's harbour town and castle sea wall, with live water** (the `vk-kit` branch, merged): `WaterFx` (sea, ripple, foam, mirror) asked for by a tile's `waterFx` prop; `Maps/harbour_town.json` (every band) and `Maps/castle_sea_wall.json` (a second VK boss arena); the Town and Castle tile sets with 22 sea-thing variants; the per-layer separation pipeline | `Docs/_handoff/vk-kit.md`, `RealmRepaintPipeline.md` §10, KNOWLEDGE v0.13.2 |
+| 0.13.2 | `2bbf5c6` | **The Vanilla Kingdom's harbour town and castle sea wall, with live water** (the `vk-kit` branch, merged): `WaterFx` (sea, ripple, foam, mirror) asked for by a tile's `waterFx` prop; `Maps/harbour_town.json` (every band) and `Maps/castle_sea_wall.json` (a second VK boss arena); the Town and Castle tile sets with 22 sea-thing variants; the per-layer separation pipeline. Pushed | `Docs/_handoff/vk-kit.md`, `RealmRepaintPipeline.md` §10, KNOWLEDGE v0.13.2 |
+| 0.13.3 | — | **The main page and the save book, as concepts** (the `mainpage-concept` branch, merged): MP-D2 as layers (grey and coloured continent, five fighters, the VOID king at rest and smiling, the quill, six world pages), the save book SB-A, the DRAFT `Docs/MainPage.gdd` with the owner's fourteen briefs. No game code | `Docs/MainPage.gdd`, `Docs/_handoff/mainpage.md`, KNOWLEDGE v0.13.3 |
 
 **Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.13.0, all passing; map content, run and boss re-run at v0.13.2 (all passing):
 
