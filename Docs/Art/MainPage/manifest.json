@@ -65,6 +65,22 @@
    "prompt": "Repaint the attached picture as one seamless, finished watercolour illustration: the title screen of a storybook fighting game. Keep the composition and the camera exactly: the steep bird's-eye view of the continent, the five lands, the chasms of void with their stars, the waterfalls and the falling pieces of land, the black tornado rising from the abyss, and the five flying protagonists at the same places and sizes, with their designs and poses. Make it one painting: loose wet-on-wet watercolour on rough paper, granulation, ink accents and splatters, extreme perspective, enormous tension. The protagonists fly high above the land, lit by the same pale sky, wind tearing at their capes and robes; the two far ones (top left and top right) are softened by atmospheric haze. On top of the tornado, replace the black cone with the VOID king: a tall faceless shadow in a long black coat billowing like smoke, only two glowing red eyes in it. Drain the lands of colour: faded greys and the palest tints, ruined and dying; only the protagonists keep their full colour, and only the void is deep black. Keep the bottom-left corner quiet. No text, no lettering, no logo, no interface, no borders."
   },
   {
+   "id": "MP-D2",
+   "file": "MP-D2.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-D2.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 4012260,
+   "generated": "2026-11-29 21:53",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/4abaa73c-65c8-4abf-9dab-cdfb0cefefcd/image.png",
+   "input": "Docs/Art/MainPage/ref/composite2.jpg",
+   "what": "Round 1c: the final pass again, on a composite of MP-L1 and the corrected figures (Cleopastar and Sifu Pangda a little smaller), the VOID king hidden in a black typhoon.",
+   "prompt": "Repaint the attached picture as one seamless, finished watercolour illustration: the title screen of a storybook fighting game. Keep the composition and the camera exactly: the steep bird's-eye view of the continent, the five lands, the chasms of void with their stars, the waterfalls and the falling pieces of land, and the five flying protagonists at the same places and sizes. Keep the five protagonists exactly as they are in the attached picture, with their designs, poses and anatomy: the same hands, fingers, arms, legs, feet and tails; add or remove no limbs. Make it one painting: loose wet-on-wet watercolour on rough paper, soft natural granulation rather than a uniform speckle, ink accents and splatters, extreme perspective, enormous tension. The protagonists fly high above the land, lit by the same pale sky, wind tearing at their capes and robes; the two far ones (top left and top right) are softened by atmospheric haze. In the centre, replace the thin tornado and the dark figure with a colossal black typhoon: a vast spiral storm of black cloud that engulfs the whole central region of the map, its arms sweeping over the abyss and the inner ends of the chasms. The VOID king is hidden inside it: no clear figure, at most a dim suggestion of a shape and two faint red eyes deep in the storm. Drain the lands of colour: faded greys and the palest tints, ruined and dying; only the protagonists keep their full colour, and only the void and the typhoon are deep black. Keep the bottom-left corner quiet. No text, no lettering, no logo, no interface, no borders."
+  },
+  {
    "id": "MP-H5",
    "file": "MP-H5.jpg",
    "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-H5.png",
@@ -127,6 +143,22 @@
    "input": "Docs/Art/MainPage/ref/fighters_ref.jpg",
    "what": "Round 1b, layer 2: the five protagonists in new flying poses, seen from above, on flat magenta for cutting out.",
    "prompt": "Character art sheet for a storybook fighting game: the five protagonists in the attached reference, each redrawn in a NEW, dynamic flying action pose (never their standing poses from the reference), as seen by someone flying high above them: from above, with strong foreshortening. Expressive watercolour with fine ink lines, vivid full colour, wind in every cloth, extreme tension. Keep each design exactly: face, proportions, costume, colours. Five separate full-body figures, well spaced in one row, on one perfectly flat solid magenta (#FF00FF) background: no shadows, no ground, no overlap, clean silhouette edges with no paint splashes or drips outside the figures, no text. From left to right. 1, Pixolotl, the pink axolotl girl with feathery frond gills: swimming through the air as if through water, body arched, tail sweeping in an S, gills flared, a few pixel sparkles trailing; she heads to the right. 2, PumpKing, the jack-o'-lantern head with a crown of dry leaves on a black gothic tailcoat with silver trim: arms flung wide in a theatrical laugh, coat tails and cuffs flaring, his carved eyes and grin blazing orange; he faces left. 3, Cleopastar, the girl in the golden five-pointed-star headdress with a black bob, a white and gold Egyptian dress and a golden cobra staff: floating upright, imperious and unbothered, the staff raised overhead, her free hand casting a ring of small stars, robes billowing; she faces right. 4, Sifu Pangda, the burly panda kung-fu master in a brown robe with a golden gourd: a soaring flying kick to the left, one leg thrust out, fists ready, robe whipping behind him. 5, Pomegraknight, the small knight with the red pomegranate helmet, silver armour and red cape: seen from behind and above, flying away from the viewer toward the top of the picture, sword thrust ahead, red cape streaming back toward the viewer."
+  },
+  {
+   "id": "MP-L2F",
+   "file": "MP-L2F.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/MP-L2F.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2493298,
+   "generated": "2026-11-29 21:49",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/50c809e6-b2d5-409f-bc7a-7705e61b76d6/image.png",
+   "input": "MP-L2 (from the Tripo history)",
+   "what": "Round 1c: MP-L2 with its anatomy corrected (the owner: Cleopastar has an extra hand, Pixolotl's hands merge and she has a second tail, PumpKing's gloves have four and five fingers, Sifu Pangda's feet are odd); the poses kept.",
+   "prompt": "Edit the attached character sheet. Keep everything exactly as it is (the five characters, their poses, sizes and places, their designs and colours, the watercolour-and-ink style and the flat magenta background) and fix only these drawing mistakes. 1, Pixolotl (left): her two outstretched hands are drawn merged into one; draw them as two separate small hands. Remove the extra curled tail at her top left; she keeps only the long tail below her. 2, PumpKing: make his two black gloves match, each with four fingers and a thumb. 3, Cleopastar (middle): there is an extra third hand beside her shoulder; remove it. She keeps one hand holding the staff up and one hand casting the ring of stars. 4, Sifu Pangda: his kicking foot floats near his shoulder, detached; attach it properly to the end of his kicking leg, which thrusts out to the left; his other leg bends beneath him with its foot. 5, Pomegraknight (right, seen from behind): show her second armoured boot below the cape and her left gauntlet at her side. No other changes, no text."
   }
  ],
  "note": "Main-page concept art. Originals live outside git, in ArtOriginals/MainPage/."

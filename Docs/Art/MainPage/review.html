@@ -107,7 +107,7 @@ code { font: 12.5px var(--mono); }
 .marks.on span { opacity: 1; }
 .checks { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 80ch; color: var(--ink-2); }
 .checks b { color: var(--ink); font-weight: 600; }
-.layers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.layers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .layers figure { margin: 0; display: grid; gap: 6px; }
 .layers img { width: 100%; height: auto; border-radius: 4px; display: block; border: 1px solid var(--line); cursor: zoom-in; }
 .layers figcaption { font-size: 13px; color: var(--ink-2); }
@@ -121,24 +121,25 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
 
 <div class="wrap">
   <header class="lede">
-    <div class="eyebrow">Fableland · main page · concept round 1b · 29 Nov 2026</div>
+    <div class="eyebrow">Fableland · main page · concept round 1c · 29 Nov 2026</div>
     <h1>The main page: the continent from above</h1>
     <p>Your new brief: the whole continent, our map, from high above in extreme perspective; the void spreading from the middle and cutting it apart; every land seen from above; the fighters in new poses, the near ones large and the far ones small; all in watercolour. Painted layer by layer in Tripo (GPT Image 2.5). Round 1's pictures are further down for reference. Nothing is built in the game yet.</p>
     <p class="quote">“The whole theme should looks like a bird view over the whole continent, our map.”</p>
-    <div class="status"><b>8 pictures</b> · 160 credits (1440 → 1280) · 2 left in this round · tap your answers below; they save here for the sessions to read · <span class="save" id="save">connecting…</span></div>
+    <div class="status"><b>10 pictures</b> · 200 credits (1440 → 1240) · this round's cap of 10 is used up · tap your answers below; they save here for the sessions to read · <span class="save" id="save">connecting…</span></div>
   </header>
 
   <section aria-labelledby="b-h">
-    <h2 id="b-h">MP-D · the continent, cut apart by the void</h2>
+    <h2 id="b-h">MP-D2 · the continent, cut apart by the void</h2>
     <div class="heroimg">
-      <img id="mpd" src="img/MP-D.jpg" alt="The continent seen from high above, split by black chasms of void around a central abyss; five protagonists flying above their lands">
+      <img id="mpd" src="img/MP-D2.jpg" alt="The continent seen from high above, split by black chasms of void; a colossal black typhoon swallows the centre, two faint red eyes inside; five protagonists flying above their lands">
       <div class="marks" id="marks" aria-hidden="true">
-        <span style="left:33%;top:11%">1</span><span style="left:73%;top:10%">2</span><span style="left:9%;top:44%">3</span>
-        <span style="left:94%;top:40%">4</span><span style="left:61%;top:72%">5</span><span style="left:57%;top:7%">6</span>
+        <span style="left:35%;top:10%">1</span><span style="left:74%;top:7%">2</span><span style="left:11%;top:36%">3</span>
+        <span style="left:94%;top:31%">4</span><span style="left:60%;top:64%">5</span><span style="left:56%;top:11%">6</span>
       </div>
     </div>
     <div class="controls"><button class="chip" id="marksBtn" aria-pressed="false">Show zone numbers</button></div>
     <ul class="checks">
+      <li><b>Your corrections to MP-D:</b> Cleopastar's third hand removed, Pixolotl's hands separated and her second tail removed, PumpKing's gloves matched, Sifu Pangda's kicking foot put back on his leg (and Pomegraknight given both legs and her left gauntlet); Cleopastar and Sifu Pangda a little smaller; the VOID king hidden in a colossal black typhoon that swallows the centre.</li>
       <li><b>Bird's-eye, extreme perspective:</b> the near lands fill the bottom, the far ones shrink toward the horizon.</li>
       <li><b>Near three large, far two small:</b> Cleopastar, Sifu Pangda and Pomegraknight near; Pixolotl and PumpKing far and hazier.</li>
       <li><b>Lands from above, with features:</b> the Vanilla Kingdom's coast, harbour, lighthouse and castles; Starland's stone head, obelisks and sword; the Banboo Maze's karst peaks and temple; the Forgotten City's pyramid; the Kingdom of Horror's castle and dead wood.</li>
@@ -148,8 +149,9 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
     </ul>
     <div class="layers">
       <figure><img src="img/MP-L1.jpg" alt="Layer 1: the continent alone" loading="lazy"><figcaption>1 · the continent alone, from a perspective layout</figcaption></figure>
-      <figure><img src="img/MP-L2.jpg" alt="Layer 2: the five fighters in new poses on magenta" loading="lazy"><figcaption>2 · the fighters in new poses, cut out</figcaption></figure>
-      <figure><img src="img/composite.jpg" alt="The fighters placed on the continent in perspective" loading="lazy"><figcaption>3 · placed in perspective, then repainted as one watercolour → MP-D</figcaption></figure>
+      <figure><img src="img/MP-L2F.jpg" alt="Layer 2: the five fighters in new poses on magenta, corrected" loading="lazy"><figcaption>2 · the fighters in new poses, corrected, cut out</figcaption></figure>
+      <figure><img src="img/composite2.jpg" alt="The fighters placed on the continent in perspective" loading="lazy"><figcaption>3 · placed in perspective, then repainted as one watercolour → MP-D2</figcaption></figure>
+      <figure><img src="img/MP-D.jpg" alt="The previous version, MP-D" loading="lazy"><figcaption>before your corrections: MP-D</figcaption></figure>
     </div>
     <div class="qs">
       <div class="q">
@@ -173,7 +175,7 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
         <h3>How grey are the lands at rest?</h3>
         <p class="why">Hovering a zone would give its land its colour back (layer 1 shows those colours).</p>
         <div class="opts" data-q="pale">
-          <button class="chip" data-v="right">Right as in MP-D</button>
+          <button class="chip" data-v="right">Right as in MP-D2</button>
           <button class="chip" data-v="paler">Paler still</button>
           <button class="chip" data-v="less">Keep more colour</button>
         </div>

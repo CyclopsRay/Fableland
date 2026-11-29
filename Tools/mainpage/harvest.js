@@ -17,7 +17,10 @@
     // round 1b: the bird's-eye view, painted in layers
     ["MP-L1", "Title-screen background for a 2.5D fighting game", "breathtaking bird's-eye view", 0],
     ["MP-L2", "Character art sheet for a storybook fighting game", "NEW, dynamic flying action pose", 0],
-    ["MP-D", "Repaint the attached picture as one seamless", "bird's-eye view of the continent", 0],
+    ["MP-D", "Repaint the attached picture as one seamless", "replace the black cone with the VOID king", 0],
+    // round 1c: the owner's corrections
+    ["MP-L2F", "Edit the attached character sheet", "fix only these drawing mistakes", 0],
+    ["MP-D2", "Repaint the attached picture as one seamless", "colossal black typhoon", 0],
   ];
   const list = Array.from(document.querySelectorAll('div')).find(d => {
     const c = (d.className || '').toString();

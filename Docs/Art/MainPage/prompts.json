@@ -50,6 +50,18 @@
    "what": "Round 1b, the unifying pass: the composite (MP-L1 + the five figures cut from MP-L2, placed at perspective sizes by build_layers.py) repainted as one watercolour.",
    "input": "Docs/Art/MainPage/ref/composite.jpg",
    "prompt": "Repaint the attached picture as one seamless, finished watercolour illustration: the title screen of a storybook fighting game. Keep the composition and the camera exactly: the steep bird's-eye view of the continent, the five lands, the chasms of void with their stars, the waterfalls and the falling pieces of land, the black tornado rising from the abyss, and the five flying protagonists at the same places and sizes, with their designs and poses. Make it one painting: loose wet-on-wet watercolour on rough paper, granulation, ink accents and splatters, extreme perspective, enormous tension. The protagonists fly high above the land, lit by the same pale sky, wind tearing at their capes and robes; the two far ones (top left and top right) are softened by atmospheric haze. On top of the tornado, replace the black cone with the VOID king: a tall faceless shadow in a long black coat billowing like smoke, only two glowing red eyes in it. Drain the lands of colour: faded greys and the palest tints, ruined and dying; only the protagonists keep their full colour, and only the void is deep black. Keep the bottom-left corner quiet. No text, no lettering, no logo, no interface, no borders."
+  },
+  "MP-L2F": {
+   "what": "Round 1c: MP-L2 with its anatomy corrected (the owner: Cleopastar has an extra hand, Pixolotl's hands merge and she has a second tail, PumpKing's gloves have four and five fingers, Sifu Pangda's feet are odd); the poses kept.",
+   "input": "MP-L2 (from the Tripo history)",
+   "prompt": "Edit the attached character sheet. Keep everything exactly as it is (the five characters, their poses, sizes and places, their designs and colours, the watercolour-and-ink style and the flat magenta background) and fix only these drawing mistakes. 1, Pixolotl (left): her two outstretched hands are drawn merged into one; draw them as two separate small hands. Remove the extra curled tail at her top left; she keeps only the long tail below her. 2, PumpKing: make his two black gloves match, each with four fingers and a thumb. 3, Cleopastar (middle): there is an extra third hand beside her shoulder; remove it. She keeps one hand holding the staff up and one hand casting the ring of stars. 4, Sifu Pangda: his kicking foot floats near his shoulder, detached; attach it properly to the end of his kicking leg, which thrusts out to the left; his other leg bends beneath him with its foot. 5, Pomegraknight (right, seen from behind): show her second armoured boot below the cape and her left gauntlet at her side. No other changes, no text.",
+   "failed_first_prompt": "Edit the attached character sheet. Keep everything else exactly as it is: the five characters, their poses, sizes and places, their designs and colours, the watercolour-and-ink style and the flat magenta (#FF00FF) background. Correct only their anatomy. 1, Pixolotl (far left): exactly two arms, both reaching forward to the right, the two hands clearly separate, each with small distinct fingers; exactly one tail, the long one curling below her; remove the second tail-like curl at her top left. 2, PumpKing: both black gloved hands complete and alike, each with four fingers and a thumb. 3, Cleopastar (middle): exactly two arms; her raised right arm holds the cobra staff and her left hand casts the ring of stars in front of her; remove the third hand beside her shoulder. 4, Sifu Pangda: a clean flying kick; the kicking leg thrust out to the left with its foot, sole and paw pads toward us, firmly attached to that leg; the other leg bent beneath him with its foot; exactly two legs, two feet and two arms with fists. 5, Pomegraknight (far right), seen from behind: both armoured legs visible below the red cape, her right arm raising the sword, her left arm visible at her side. No new elements, no text.",
+   "note": "The first wording (failed_first_prompt) failed in Tripo at 21:48 (refunded); reworded as drawing corrections."
+  },
+  "MP-D2": {
+   "what": "Round 1c: the final pass again, on a composite of MP-L1 and the corrected figures (Cleopastar and Sifu Pangda a little smaller), the VOID king hidden in a black typhoon.",
+   "input": "Docs/Art/MainPage/ref/composite2.jpg",
+   "prompt": "Repaint the attached picture as one seamless, finished watercolour illustration: the title screen of a storybook fighting game. Keep the composition and the camera exactly: the steep bird's-eye view of the continent, the five lands, the chasms of void with their stars, the waterfalls and the falling pieces of land, and the five flying protagonists at the same places and sizes. Keep the five protagonists exactly as they are in the attached picture, with their designs, poses and anatomy: the same hands, fingers, arms, legs, feet and tails; add or remove no limbs. Make it one painting: loose wet-on-wet watercolour on rough paper, soft natural granulation rather than a uniform speckle, ink accents and splatters, extreme perspective, enormous tension. The protagonists fly high above the land, lit by the same pale sky, wind tearing at their capes and robes; the two far ones (top left and top right) are softened by atmospheric haze. In the centre, replace the thin tornado and the dark figure with a colossal black typhoon: a vast spiral storm of black cloud that engulfs the whole central region of the map, its arms sweeping over the abyss and the inner ends of the chasms. The VOID king is hidden inside it: no clear figure, at most a dim suggestion of a shape and two faint red eyes deep in the storm. Drain the lands of colour: faded greys and the palest tints, ruined and dying; only the protagonists keep their full colour, and only the void and the typhoon are deep black. Keep the bottom-left corner quiet. No text, no lettering, no logo, no interface, no borders."
   }
  },
  "ledger": [
@@ -172,8 +184,50 @@
    ],
    "tripo": "20261130/02eb5d4b-a54c-41bd-9498-5aa401b9248a/image.png",
    "kept": "for the owner's review"
+  },
+  {
+   "id": "MP-L2F",
+   "time": "2026-11-29 21:49 (Tripo's clock, the owner's local time)",
+   "model": "GPT Image 2.5",
+   "aspect": "16:9",
+   "images": 1,
+   "credits": 20,
+   "input": "MP-L2 (from the Tripo history)",
+   "result": [
+    1792,
+    1024
+   ],
+   "tripo": "20261130/50c809e6-b2d5-409f-bc7a-7705e61b76d6/image.png",
+   "kept": "for the owner's review"
+  },
+  {
+   "id": "MP-D2",
+   "time": "2026-11-29 21:53 (Tripo's clock, the owner's local time)",
+   "model": "GPT Image 2.5",
+   "aspect": "16:9",
+   "images": 1,
+   "credits": 20,
+   "input": "Docs/Art/MainPage/ref/composite2.jpg",
+   "result": [
+    1792,
+    1024
+   ],
+   "tripo": "20261130/4abaa73c-65c8-4abf-9dab-cdfb0cefefcd/image.png",
+   "kept": "for the owner's review"
+  },
+  {
+   "id": "MP-L2F (first wording)",
+   "time": "2026-11-29 21:48",
+   "model": "GPT Image 2.5",
+   "aspect": "16:9",
+   "images": 0,
+   "credits": 0,
+   "input": "MP-L2",
+   "result": "failed in Tripo, refunded",
+   "kept": "no"
   }
  ],
- "ledger_note": "Round 1: 5 images (MP-A..MP-H6), then round 1b after the owner's new brief: 3 images (MP-L1, MP-L2, MP-D) — 8 images, 160 credits in all (the counter read 1440 before the first job, 1340 after round 1, 1280 after MP-D). Cap: 10 images; 2 left.",
- "owner_round_1b": "The owner, 2026-11-29, after round 1: a bird's-eye view over the whole continent (our map), extreme perspective, the near three protagonists larger and the far two smaller, every city seen from above with a few features (VK: coastline, small towns, castles), new poses unlike the game's, all in watercolour with extreme tension; the black lines are the void spreading from the middle of the map and cutting the continent apart, with rivers pouring into it, the darkness behind it, collapsing city pieces falling, a few stars in it; paint layer by layer if one picture cannot hold it all."
+ "ledger_note": "Round 1: 5 images (MP-A..MP-H6); round 1b: 3 (MP-L1, MP-L2, MP-D); round 1c after the owner's corrections: 2 (MP-L2F, MP-D2), one failed attempt refunded. 10 images, 200 credits in all (the counter read 1440 before the first job and 1240 after MP-D2): the cap of 10 is used up.",
+ "owner_round_1b": "The owner, 2026-11-29, after round 1: a bird's-eye view over the whole continent (our map), extreme perspective, the near three protagonists larger and the far two smaller, every city seen from above with a few features (VK: coastline, small towns, castles), new poses unlike the game's, all in watercolour with extreme tension; the black lines are the void spreading from the middle of the map and cutting the continent apart, with rivers pouring into it, the darkness behind it, collapsing city pieces falling, a few stars in it; paint layer by layer if one picture cannot hold it all.",
+ "owner_round_1c": "The owner, 2026-11-29, on MP-D: the idea is right, but all five figures have problems: Cleopastar has an extra hand, Pixolotl's two hands merge and she has an extra tail, PumpKing has four fingers on one hand and five on the other, Sifu Pangda's feet are odd; the poses are about right; Cleopastar and Sifu Pangda could be a little smaller; the VOID in the middle need not be clear: he hides in the typhoon, the whole area surrounded by the black typhoon."
 }

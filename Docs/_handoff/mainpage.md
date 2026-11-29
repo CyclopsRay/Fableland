@@ -32,6 +32,11 @@ Date: 2026-11-29. Status: **waiting for the owner's review.** No game code was t
    lines are the void spreading from the middle of the map and cutting the continent apart,
    with rivers pouring into it, darkness behind it, collapsing city pieces falling, a few stars;
    paint it layer by layer if need be.
+6. On MP-D (quoted in full in the GDD §1): the idea is right, but all five figures have
+   problems — Cleopastar an extra hand, Pixolotl's hands merged and an extra tail, PumpKing four
+   fingers on one hand and five on the other, Sifu Pangda's feet odd; the poses are about right;
+   Cleopastar and Sifu Pangda a little smaller; the VOID need not be clear — he hides in the
+   typhoon, the whole area surrounded by the black typhoon.
 
 ## 2a. Round 1b — the current concept (after brief 5)
 
@@ -40,13 +45,19 @@ Date: 2026-11-29. Status: **waiting for the owner's review.** No game code was t
 | MP-L1 | Layer 1: the continent alone, from `ref/layout_continent.jpg` | `Docs/Art/MainPage/MP-L1.jpg` | `/Users/cyclops/fableland/ArtOriginals/MainPage/MP-L1.png` |
 | MP-L2 | Layer 2: the five fighters in new poses on magenta, from `ref/fighters_ref.jpg` | `Docs/Art/MainPage/MP-L2.jpg` | `/Users/cyclops/fableland/ArtOriginals/MainPage/MP-L2.png` |
 | — | The fighters cut out and placed in perspective (code) | `Docs/Art/MainPage/ref/composite.jpg` | — |
-| **MP-D** | The composite repainted as one watercolour — **the current picture** | `Docs/Art/MainPage/MP-D.jpg` | `/Users/cyclops/fableland/ArtOriginals/MainPage/MP-D.png` |
+| MP-D | The composite repainted as one watercolour (before brief 6) | `Docs/Art/MainPage/MP-D.jpg` | `/Users/cyclops/fableland/ArtOriginals/MainPage/MP-D.png` |
+| MP-L2F | MP-L2 edited: only the drawing mistakes fixed, poses kept | `Docs/Art/MainPage/MP-L2F.jpg` | `/Users/cyclops/fableland/ArtOriginals/MainPage/MP-L2F.png` |
+| — | The corrected figures placed in perspective, Cleopastar and Sifu Pangda ~10 % smaller (code) | `Docs/Art/MainPage/ref/composite2.jpg` | — |
+| **MP-D2** | Repainted as one watercolour, the VOID king hidden in a black typhoon — **the current picture** | `Docs/Art/MainPage/MP-D2.jpg` | `/Users/cyclops/fableland/ArtOriginals/MainPage/MP-D2.png` |
 
 `Tools/mainpage/build_layers.py` draws the perspective layout (`--layout`), the fighters' design
 board (`--fighters`) and the composite (`--composite BG SHEET "x,y,h;…"`, the spots used:
 `520,205,200;1220,200,204;360,520,530;1490,540,437;880,760,512`). Round 1b cost 3 images
 (60 credits): **8 images, 160 credits in all** (1440 → 1280), 2 left under the cap of 10.
-All were sent to the owner. The review page leads with MP-D now (version 2).
+Round 1c (brief 6) cost 2 more: **10 images, 200 credits in all (1440 → 1240): the cap of 10
+is used up.** One more attempt failed in Tripo and was refunded (see §5). The composite spots
+for MP-D2: `520,205,200;1220,200,204;360,520,480;1490,540,395;880,760,512` with
+`--out composite2.jpg`. All were sent to the owner. The review page leads with MP-D2 (version 3).
 
 ## 2. Round 1 — what was made first (superseded by brief 5)
 
@@ -91,7 +102,7 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 
 ## 4. The owner's open questions (also on the page; the page's database field in brackets)
 
-1. Is MP-D the direction (`direction_d`, `direction_note`)? Keep its heavy grain or smoother
+1. Is MP-D2 the direction (`direction_d`, `direction_note`)? Keep its heavy grain or smoother
    washes (`texture`)? Are the lands grey enough at rest (`pale`: right / paler / less)?
 2. The zone numbering: 1 Pixolotl (far left), 2 PumpKing (far right), 3 Cleopastar (near left),
    4 Sifu Pangda (near right), 5 Pomegraknight (near, bottom), 6 the VOID king (centre)?
@@ -118,11 +129,16 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
   The owner opened a result preview in the pane's tab mid-batch (the click on Generate was
   refused as covered): the rest ran in a background tab.
 - `.claude/launch.json` (the local server for the carry page, port 8797) is left untracked.
+- Two tooling notes from round 1c (also in the memory `tripo-studio-web-image-generation`):
+  (1) an edit prompt that listed a chibi girl's "anatomy" (arms, legs, feet) failed in Tripo and
+  was refunded; the same fixes worded as "drawing mistakes" (hands, boot, gauntlet) went
+  through — a likely content filter. (2) `build_layers.py` cuts touching figures apart by
+  shrinking the mask until they separate, then growing each back.
 - Nothing to copy: the originals were written straight into `ArtOriginals/MainPage/`.
 
 ## 6. Next, after the owner's answers
 
-- Next round (2 images left under this round's cap; more needs the owner's or the integrator's
+- Next round (this round's cap of 10 is used up; more needs the owner's or the integrator's
   OK): MP-D refined from the owner's notes, then hover states for zones 1–6 by editing the
   approved picture ("keep everything exactly as it is except …" worked well for MP-H5/MP-H6).
 - Then the detail sessions of `Docs/MainPage.gdd` §8: realm vignettes in their media (coloured

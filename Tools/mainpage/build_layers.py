@@ -149,40 +149,70 @@ def key_magenta(sheet):
     return out
 
 
-def figures_from_sheet(sheet, n=5):
-    """The n largest opaque blobs, left to right."""
-    rgba = key_magenta(sheet)
-    alpha = rgba.getchannel("A").point(lambda v: 255 if v > 40 else 0)
-    small = alpha.resize((alpha.width // 4, alpha.height // 4))
-    sp = small.load()
-    seen, blobs = set(), []
-    for y in range(small.height):
-        for x in range(small.width):
-            if sp[x, y] and (x, y) not in seen:
+def _components(img):
+    """4-connected components of a mode-L image's non-zero pixels, as lists of points."""
+    px, w, h = img.load(), img.width, img.height
+    seen, comps = set(), []
+    for y in range(h):
+        for x in range(w):
+            if px[x, y] and (x, y) not in seen:
                 stack, pts = [(x, y)], []
                 seen.add((x, y))
                 while stack:
                     cx, cy = stack.pop()
                     pts.append((cx, cy))
                     for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
-                        if 0 <= nx < small.width and 0 <= ny < small.height and sp[nx, ny] and (nx, ny) not in seen:
+                        if 0 <= nx < w and 0 <= ny < h and px[nx, ny] and (nx, ny) not in seen:
                             seen.add((nx, ny)); stack.append((nx, ny))
-                xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-                blobs.append((len(pts), (min(xs) * 4, min(ys) * 4, (max(xs) + 1) * 4, (max(ys) + 1) * 4), pts))
-    blobs = sorted(blobs, key=lambda b: -b[0])[:n]
+                comps.append(pts)
+    return comps
+
+
+def figures_from_sheet(sheet, n=5, min_pts=500):
+    """The n figures of a sheet, left to right, each masked to its own pixels. Figures that
+    touch are split: the mask is shrunk until n large parts separate, then each part grows
+    back over the original mask (a breadth-first flood from all parts at once)."""
+    rgba = key_magenta(sheet)
+    alpha = rgba.getchannel("A").point(lambda v: 255 if v > 40 else 0)
+    small = alpha.resize((alpha.width // 4, alpha.height // 4))
+    seeds, probe = [], small
+    for _ in range(12):
+        big = [c for c in _components(probe) if len(c) >= (min_pts if probe is small else min_pts // 3)]
+        if len(big) >= n:
+            seeds = sorted(big, key=len, reverse=True)[:n]
+            break
+        probe = probe.filter(ImageFilter.MinFilter(3))
+    if not seeds:
+        raise SystemExit("could not find %d figures in the sheet" % n)
+    sp, w, h = small.load(), small.width, small.height
+    label = {}
+    frontier = []
+    for i, comp in enumerate(seeds):
+        for pt in comp:
+            label[pt] = i
+            frontier.append(pt)
+    while frontier:                                       # grow every part at the same pace
+        nxt = []
+        for x, y in frontier:
+            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= nx < w and 0 <= ny < h and sp[nx, ny] and (nx, ny) not in label:
+                    label[(nx, ny)] = label[(x, y)]
+                    nxt.append((nx, ny))
+        frontier = nxt
     out = []
-    for _, box, pts in sorted(blobs, key=lambda b: b[1][0]):
-        # keep only this blob's own pixels: a neighbour's limb inside the box is cut away
+    for i in range(len(seeds)):
+        pts = [pt for pt, l in label.items() if l == i]
         m = Image.new("L", small.size, 0)
         mp = m.load()
         for x, y in pts:
             mp[x, y] = 255
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        box = (min(xs) * 4, min(ys) * 4, (max(xs) + 1) * 4, (max(ys) + 1) * 4)
         m = m.resize(rgba.size, Image.NEAREST).filter(ImageFilter.MaxFilter(9))
-        a = Image.composite(rgba.getchannel("A"), Image.new("L", rgba.size, 0), m)
         fig = rgba.copy()
-        fig.putalpha(a)
-        out.append(fig.crop(box))
-    return out
+        fig.putalpha(Image.composite(rgba.getchannel("A"), Image.new("L", rgba.size, 0), m))
+        out.append((box[0], fig.crop(box)))
+    return [f for _, f in sorted(out, key=lambda t: t[0])]
 
 
 def composite(bg_path, sheet_path, spots):
@@ -209,8 +239,9 @@ def main():
         bg, sheet = sys.argv[i + 1], sys.argv[i + 2]
         # Pixolotl, PumpKing, Cleopastar, Sifu Pangda, Pomegraknight: (centre x, centre y, height)
         spots = [tuple(int(v) for v in s.split(",")) for s in sys.argv[i + 3].split(";")]
-        composite(bg, sheet, spots).save(os.path.join(REF, "composite.jpg"), "JPEG", quality=90)
-        print("composite.jpg")
+        name = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else "composite.jpg"
+        composite(bg, sheet, spots).save(os.path.join(REF, name), "JPEG", quality=90)
+        print(name)
 
 
 if __name__ == "__main__":
