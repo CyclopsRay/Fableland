@@ -201,6 +201,63 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### A clip drawn at another body size keys a ratio, never the sprite's scale (v0.12.25, animation)
+- **Symptom (avoided, not hit):** Pixolotl's older sheets draw her 236 px tall, the Rika
+  clips 192. A `Sprite2D:scale` key per clip would have been right until the world's scale
+  changed: `scale64.py` doubles a node's scale and no key, so she would have landed at
+  half size in six clips.
+- **Rule:** the scene's `Sprite2D` scale is the one number in world units and belongs to
+  the reference clip. Every clip keys `.:SpriteFit` (1 or a ratio) on the fighter, whose
+  setter writes `Sprite.Scale = sceneScale × fit`. Every clip keys it, the ones at 1 too:
+  a player does not put back a track the next clip lacks.
+- **Why:** a ratio between two sheets is the same at any pixels per metre; a scale is not.
+
+### Move a frame with a margin on its AtlasTexture, not with the sprite's offset (v0.12.25, animation)
+- **Symptom (avoided):** the Rika frames hold her body (1.4, 4.3) px from where the older
+  frames hold it. `Sprite2D.offset` would have been right facing right and wrong, the
+  other way, facing left.
+- **Rule:** `margin = Rect2(|dx| + dx, |dy| + dy, 2|dx|, 2|dy|)` on the frame moves its
+  picture by (dx, dy), and by (−dx, dy) when the sprite is flipped. `animator.py` writes it.
+- **Why:** `FlipH` mirrors the texture inside its rectangle and a margin is part of the
+  texture; the offset moves the rectangle and is not mirrored.
+
+### A dead body's animator is never asked for a clip (v0.12.25, animation)
+- **Symptom:** `Pomegraknight.UpdateAnimator` begins `if (Dead) { PlayAnim("dead"); … }`
+  and his death clip has never played: `CharacterController._Process` returns for a dead
+  body before it calls `UpdateAnimator`. A body killed while stunned also keeps
+  `Anim.SpeedScale = 0`.
+- **Rule:** start a death clip from the `Died` event and set `Anim.SpeedScale = 1` there
+  (Pixolotl's `OnDied`). If the clip has its own look, set `Sprite.Modulate` back to white
+  there too: `Die()` dims the sprite to 40 % before it raises `Died`.
+- **Why:** the dim was the stand-in for a death clip; with both, a fade to white is grey.
+  **Not fixed for Pomegraknight** (a follow-up, below).
+
+### A hit freezes the frame on show: start the hurt clip on the flinch, and show it at once (v0.12.25, animation)
+- **Symptom (avoided):** a hurt clip played from its first frame would have been frozen on
+  an idle pose for the whole stun, which is all of the reaction a short hit gets.
+- **Rule:** cut the clip to start on the flinch (data: `"frames": [3, 15]`), start it from
+  `DirectDamageTaken`, and call `Anim.Seek(0, true)` so the frame is on screen before the
+  base class sets the player's speed to 0. The recovery plays when the stun ends. A stun
+  LOOP cannot play under this rule.
+- **Why:** `holdFrame` stops both `UpdateAnimator` and the player from the next frame on.
+
+### A clip asked of a stopped player is on show one frame later (v0.12.25, animation, checks)
+- **Symptom:** the new check read "idle at 1.227× the scene's scale". Nothing was drawn
+  wrong: `AssignedAnimation` names the new clip at once, but a player whose one-shot had
+  run out starts again on its next frame, and until then the sprite still shows the clip
+  before, frame and size together.
+- **Rule:** in a check, read a clip's frame or size from its second frame on show. In a
+  kit, `Seek(0, true)` after `Play` when the very first frame matters.
+- **Why:** a node that turns its processing on inside a frame is processed from the next.
+
+### Crop a capture around where the body was drawn, not the middle of the screen (v0.12.25, checks)
+- **Symptom:** one picture in twenty-six of the Shift rewind was empty. She jumps several
+  metres inside her own `_Process`; the picture's camera was still where she had been.
+- **Rule:** after `FramePostDraw`, crop around `body.GetGlobalTransformWithCanvas().Origin`.
+  Then scan the saved frames for one without the body's colours before showing them.
+- **Why:** moving the camera at `FramePreDraw` did not cure it (not understood); the crop
+  does not depend on when the camera moves.
+
 ### A probe must hold its premise, and ask it on the tick — a crab shoved PumpKing out of his own prison in 1 run of 120 (v0.12.24, the boss check; found at a landing that added no code)
 - **Symptom:** `BossFightCheck` failed once in six whole runs with "black prison on foes: a crab
   outside turned on a player who was in another world". Run alone 120 times, the probe failed
