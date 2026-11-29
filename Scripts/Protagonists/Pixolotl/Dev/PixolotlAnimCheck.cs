@@ -64,9 +64,9 @@ public partial class PixolotlAnimCheck : Node
         int Cell, float Scale);
 
     /// <summary>PumpKing's head in one frame, read with the <see cref="Look"/>: where it is, whether
-    /// it shows, and what his body says it should do.</summary>
+    /// it shows, what his body says it should do, and whether he is a soul.</summary>
     private readonly record struct HeadLook(string Clip, Vector2 Head, bool HeadVisible, bool BodyVisible,
-        Vector2 Sway, bool Flip, bool Stunned);
+        Vector2 Sway, bool Flip, bool Stunned, bool Soul);
 
     private readonly List<string> _problems = new();
     private readonly List<VirtualPad> _pads = new();
@@ -94,7 +94,7 @@ public partial class PixolotlAnimCheck : Node
         {
             Sprite2D head = king.GetNode<Sprite2D>("NeckHead");
             _heads.Add(new HeadLook(Clip(king), head.Position, head.Visible, Sprite(king).Visible,
-                king.NeckSway, Sprite(king).FlipH, Stunned(king)));
+                king.NeckSway, Sprite(king).FlipH, Stunned(king), king.CurrentState == PumpKing.PKState.Soul));
         }
         if (!_watchedIsHer) return;
         // This node runs before its children, so what it reads is the frame just shown. A
@@ -635,12 +635,16 @@ public partial class PixolotlAnimCheck : Node
         await Until(() => king.SoulCommitted, 30);
         body.TakeHit(LongHit());
         _timeline = new List<Look>();
+        _heads = new List<HeadLook>();             // read in the same frames: it says when he is a soul
         await Until(() => !Stunned(body), 120);
         await Ticks(4);
         looks = Reel();
-        int soul = looks.FindIndex(l => l.Clip == "soul");
-        bool premise = soul > 0 && looks.GetRange(0, soul).Exists(l => l.Clip == StunClip && l.Speed > 0f)
-            && soul + 2 < looks.Count && looks[soul + 1].Stunned;
+        heads = _heads;
+        _heads = null;
+        // The premise from his state, not from the clip on show: the clip is what is tested.
+        int soul = heads.FindIndex(h => h.Soul);
+        bool premise = soul > 0 && soul + 2 < looks.Count && heads[soul].Stunned && heads[soul + 1].Stunned
+            && looks.GetRange(0, soul).Exists(l => l.Clip == StunClip && l.Speed > 0f);
         Expect(premise, $"PumpKing: the soul did not begin inside the loop (the test's own premise; {Describe(looks)})");
         if (premise)
         {
