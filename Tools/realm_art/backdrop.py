@@ -100,7 +100,8 @@ class Backdrop:
         return name
 
     def piece(self, tile: str, name: str, layer: str, img: np.ndarray, size_m, at_m, subject: str,
-              sheet: str = "", density: int = PX_PER_M, colour: str | None = None, seen_from_m: float | None = None):
+              sheet: str = "", density: int = PX_PER_M, colour: str | None = None, seen_from_m: float | None = None,
+              fx: str | None = None):
         """One feature. `img` is the RGBA cut-out already on its canvas (aspect = `size_m`);
         it is resampled to `density` px per metre (plates that fill the screen take 32).
         `at_m` = (x, y) of its top-left corner on the start screen: x from the left edge, y from
@@ -118,10 +119,10 @@ class Backdrop:
         self.pieces.append(dict(tile=tile, name=name, layer=layer, img=img, size_m=(float(w_m), float(h_m)),
                                 at_m=(float(at_m[0]), float(at_m[1])), subject=subject, sheet=sheet,
                                 colour=colour or self.canvas_hex, seen_from_m=seen_from_m,
-                                file=tile.split(".", 1)[1], stem=self._stem(tile)))
+                                file=tile.split(".", 1)[1], stem=self._stem(tile), fx=fx))
 
     def kit_piece(self, tile: str, name: str, img: np.ndarray, size_m, frame_m, subject: str, sheet: str = "",
-                  colour: str | None = None, density: int = PX_PER_M, **meta):
+                  colour: str | None = None, density: int = PX_PER_M, fx: str | None = None, **meta):
         """A piece of the playable structure that moves with the battlefield (parallax 1): a
         parapet module, an arcade, a tower. `frame_m` = (x, y) of its top-left corner in the
         concept's frame: x from the frame's left edge, y from the WALKING LINE (up is
@@ -137,7 +138,7 @@ class Backdrop:
         self.kit.append(dict(tile=tile, name=name, img=img, size_m=(float(w_m), float(h_m)),
                              frame_m=(float(frame_m[0]), float(frame_m[1])), subject=subject, sheet=sheet,
                              colour=colour or self.canvas_hex, file=tile.split(".", 1)[1], stem=self._stem(tile),
-                             meta=meta))
+                             meta=meta, fx=fx))
 
     # ------------------------------------------------------------------ writing
 
@@ -172,10 +173,12 @@ class Backdrop:
             "layers": [dict(name=l["name"], parallaxX=l["px"], loopMeters=l["loop_m"], driftMetersPerSecond=l["drift_mps"],
                             front=l["front"], opacity=l["opacity"],
                             pieces=[dict(tile=p["tile"], sizeMeters=list(p["size_m"]), atMeters=list(p["at_m"]),
-                                         **({"seenFromMeters": p["seen_from_m"]} if p["seen_from_m"] is not None else {}))
+                                         **({"seenFromMeters": p["seen_from_m"]} if p["seen_from_m"] is not None else {}),
+                                         **({"waterFx": p["fx"]} if p.get("fx") else {}))
                                     for p in self.pieces if p["layer"] == l["name"]])
                        for l in self.layers],
-            "kit": [dict(tile=k["tile"], sizeMeters=list(k["size_m"]), frameMeters=list(k["frame_m"]), **k["meta"])
+            "kit": [dict(tile=k["tile"], sizeMeters=list(k["size_m"]), frameMeters=list(k["frame_m"]),
+                         **({"waterFx": k["fx"]} if k.get("fx") else {}), **k["meta"])
                     for k in self.kit],
         }
         (out_dir / "backdrop.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -187,8 +190,9 @@ class Backdrop:
         (`RealmTiles.Backdrop` divides by `MapGrid.MetersPerCell`)."""
         rows = []
         for p in self.pieces + self.kit:
-            rows.append('        yield return RealmTiles.Backdrop(Set, Dir, "%s", "%s", %gf, %gf, "%s", "%s");'
-                        % (p["tile"], p["name"].replace('"', "'"), p["size_m"][0], p["size_m"][1], p["colour"], p["stem"]))
+            fx = (', "%s"' % p["fx"]) if p.get("fx") else ""
+            rows.append('        yield return RealmTiles.Backdrop(Set, Dir, "%s", "%s", %gf, %gf, "%s", "%s"%s);'
+                        % (p["tile"], p["name"].replace('"', "'"), p["size_m"][0], p["size_m"][1], p["colour"], p["stem"], fx))
         rows += ["        " + line for line in self.extra_defs]
         where = f"Backdrop/{self.area}/" if self.area else "Backdrop/"
         what = (f"the {self.area} area's layer set and kit" if self.area else "the backdrop's layer set")

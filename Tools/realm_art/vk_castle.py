@@ -208,15 +208,37 @@ def trim_foot(part: np.ndarray, sea: np.ndarray, frac: float = 0.12, tol: float 
     return int(water.sum())
 
 
-def fill_from_around(img: np.ndarray, holes: np.ndarray, radius: float = 10.0) -> None:
+def fill_from_around(img: np.ndarray, holes: np.ndarray, radius: float = 10.0, grow: bool = False) -> None:
     """Paint `holes` from the paint around them (a normalised blur of the sheet's own colours),
     opaque where the surroundings are: the notch a nearer run's mast or sail leaves in a hillside's
-    foot, seen only when the layers slide apart."""
-    keep = ((img[..., 3] > 0.5) & ~holes).astype(np.float32)
-    w = C.blur(keep, radius)
-    for ch in range(3):
-        img[..., ch] = np.where(holes, C.blur(img[..., ch] * keep, radius) / np.maximum(w, 1e-3), img[..., ch])
-    img[..., 3] = np.where(holes, np.clip(w * 1.6, 0.0, 1.0), img[..., 3])
+    foot, seen only when the layers slide apart. `grow` fills a hole wider than the blur, ring by
+    ring from its edge inward, and makes it all opaque (one blur leaves a big hole's middle empty)."""
+    keep = (img[..., 3] > 0.5) & ~holes
+    if not grow:
+        k = keep.astype(np.float32)
+        w = C.blur(k, radius)
+        for ch in range(3):
+            img[..., ch] = np.where(holes, C.blur(img[..., ch] * k, radius) / np.maximum(w, 1e-3), img[..., ch])
+        img[..., 3] = np.where(holes, np.clip(w * 1.6, 0.0, 1.0), img[..., 3])
+        return
+    todo = holes.copy()
+    rgb = img[..., :3].copy()
+    for _ in range(400):
+        if not todo.any():
+            break
+        k = keep.astype(np.float32)
+        w = C.blur(k, radius)
+        ring = todo & (w > 0.15)
+        if not ring.any():
+            break
+        for ch in range(3):
+            est = C.blur(rgb[..., ch] * k, radius) / np.maximum(w, 1e-3)
+            rgb[..., ch] = np.where(ring, est, rgb[..., ch])
+        keep |= ring
+        todo &= ~ring
+    filled = holes & ~todo
+    img[..., :3] = np.where(filled[..., None], rgb, img[..., :3])
+    img[..., 3] = np.where(filled, 1.0, img[..., 3])
 
 
 def reflect(piece: np.ndarray, sea: np.ndarray, horizon_y: float, squash: float = 0.7, depth_m: float = 3.0,

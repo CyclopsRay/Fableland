@@ -10,6 +10,7 @@ the quay — Near's second run), Quay (Battlefield and Front in one run, split a
 line), Foreground (free, chroma green).
 
 Usage:  /opt/homebrew/bin/python3 Tools/realm_art/vk_town.py --demo <dir> [--notes notes.html]
+        /opt/homebrew/bin/python3 Tools/realm_art/vk_town.py --export     # the game's tiles (then build_harbour_map.py)
 """
 
 from __future__ import annotations
@@ -30,6 +31,8 @@ REALM, SET, AREA = "VanillaKingdom", "vk", "Town"
 CLASS = "VanillaKingdomTownTileSet"
 CONCEPT = "VKC-VK-TOWN-A"
 RECIPE = Path(__file__).with_name("vk_town_prompts.json")
+MAP_W_M = 56.0            # the harbour map's width (Tools/realm_maps/build_harbour_map.py): the quay's strips span it
+BELOW_M = 6.0             # the map's bottom under the walking line: the start screen's (20.25 - 14.25)
 FW, FH, FPX, WALK_Y, WALK_M, PX = V.FW, V.FH, V.FPX, V.WALK_Y, V.WALK_M, V.PX
 
 
@@ -37,7 +40,7 @@ def provenance(sheet_id: str) -> dict:
     return {"source": sheet_id, "model": "GPT Image 2.5 (Tripo Studio web)", "concept": CONCEPT}
 
 
-def periodic(img: np.ndarray, y0: float, y1: float, period_m: float = 34.0, over_m: float = 2.0, wide_m: float = 50.0,
+def periodic(img: np.ndarray, y0: float, y1: float, period_m: float = 34.0, over_m: float = 2.0, wide_m: float = MAP_W_M,
              lead_m: float = 2.0, seed: int = 0) -> np.ndarray:
     """A full-width band of an in-place sheet (frame rows y0..y1) made periodic and laid wider
     than the screen, its phase the frame's: the strip starts `lead_m` left of the screen."""
@@ -68,6 +71,11 @@ def build(src: Path):
     quay = V.magenta(src, "VKC-VK-TOWN-QUAY")
     fore = V.green(src, "VKC-VK-TOWN-FORE-B")
     harbour = V.magenta_strict(src, "VKC-VK-TOWN-HARBOUR")       # Middle 2: the pier, the hut on stilts, the moored boats
+    # the horizon: the sky plate's strongest level edge, away from the sun
+    lum = sky[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+    cols = np.r_[100:1050, 1450:1700]
+    grad = np.abs(np.diff(lum[200:700, cols], axis=0)).mean(axis=1)
+    horizon_y = 200 + int(np.argmax(grad)) + 1
     far[260:640, 1120:1338, 3] = 0.0                     # the Far run repeated the sun and its reflection: the Sky's
     qtop = V.alpha_box(np.where(np.arange(FH)[:, None] < WALK_Y, quay[..., 3], 0.0), 0.3)[1]
     props[int(qtop) + 3:, :, 3] = 0.0                    # the Props run painted the quay under them: the Quay's
@@ -75,19 +83,51 @@ def build(src: Path):
     # (that took cream houses for a cream wall and hollowed the island; the owner saw it):
     # * the Far run repeated the boats moored in the harbour: they are the Middle run's
     far[412:, 640:1060, 3] = 0.0
+    # * it painted sea beside its far land too (by the sun's column, at the headland's foot) and
+    #   streaks under it: far land meets the horizon and only the headland stands in the sea, so
+    #   below the horizon the Far run keeps the headland's mass alone (from x 1400 down to its
+    #   waterline). Its far range then lies on the horizon and goes with the Sky, as it should
+    far[horizon_y + 2:, :1400, 3] = 0.0
+    far[462:, :, 3] = 0.0
+    far[370:, 1300:1400, 3] = 0.0                        # the far land the patch held: cut square, it read as a stub
+    far[:, FW - 48:, 3] *= np.linspace(1.0, 0.0, 48, dtype=np.float32)   # a cloud the frame cut fades out, not a square edge
     # * the harbour things (pier, hut on stilts, moored boats) have their own run and layer
     #   (Middle 2): things that stand together are one layer, and they move between the hillside
     #   across the bay and the quay. The Near run's hut goes (the Harbour run has it); the Middle
     #   run keeps only the hillside: nothing below its waterline, and where the harbour's masts and
     #   sails stood in front of its foot, the notch is filled from the rock around it
     near[395:700, 425:700, 3] = 0.0
-    solid = mid[..., 3] > 0.5
-    low = np.where(solid.any(axis=0), FH - 1 - np.argmax(solid[::-1], axis=0), -1)
-    island_wl = int(np.median(low[150:640][low[150:640] > 0]))
-    mid[island_wl + 6:, :, 3] = 0.0
-    taken = V.dilate(harbour[..., 3] > 0.3, 3) & (mid[..., 3] > 0.3)
+    # The hillside's waterline is measured on the hillside alone: above the pier's deck (row 540)
+    # and off what the harbour run has (its median over every column took the pier's feet: 596).
+    # Where the harbour's sails and hut stood before its foot, the notch is grown in from the rock
+    # around it, between the hillside's top edge and its waterline — never into the sky above it
+    rows = np.arange(FH)[:, None]
+    taken = V.dilate(harbour[..., 3] > 0.3, 8) & (mid[..., 3] > 0.3)     # 8 px: the two runs' masts differ by a few
+    above = (mid[..., 3] > 0.5) & ~taken & (rows < 540)
+    has = above.any(axis=0)
+    foot = np.where(has, FH - 1 - np.argmax(above[::-1], axis=0), -1)
+    top = np.where(has, np.argmax(above, axis=0), FH)
+    island_wl = int(np.percentile(foot[has], 90))
     mid[..., 3] = np.where(taken, 0.0, mid[..., 3])
-    V.fill_from_around(mid, taken & (np.arange(FH)[:, None] < island_wl), radius=12.0)
+    # under the notch the foot is the one on either side of it (the lowest foot within 150 px), and
+    # each column of the notch takes the rock just above it, mirrored down: the paint's own grain
+    # (a blur smeared it, and pulled the foam's white up into the sails' shapes)
+    reach = np.array([foot[max(0, x - 150):x + 151].max() for x in range(FW)])
+    notch = taken & has[None, :] & (rows >= top[None, :]) & (rows < reach[None, :])
+    for x in np.nonzero(notch.any(axis=0))[0]:
+        ys = np.nonzero(notch[:, x])[0]
+        starts = np.r_[ys[0], ys[1:][np.diff(ys) > 1]]
+        for a in starts:
+            b = a
+            while b < FH and notch[b, x]:
+                b += 1
+            rock = np.nonzero(above[int(top[x]):a, x])[0][::-1] + int(top[x])     # painted rows above the run, nearest first
+            if not len(rock):
+                continue
+            for i in range(b - a):
+                mid[a + i, x, :3] = mid[rock[i % len(rock)], x, :3]
+            mid[a:b, x, 3] = 1.0
+    mid[island_wl + 6:, :, 3] = 0.0
     dedup = {"island waterline": island_wl}
 
     # where the concept shows its background (no structure, no corner foliage, no boat)
@@ -97,11 +137,6 @@ def build(src: Path):
     struct[560:, 1540:] = True
     background = ~V.dilate(struct, 6)
 
-    # the horizon: the sky plate's strongest level edge, away from the sun
-    lum = sky[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
-    cols = np.r_[100:1050, 1450:1700]
-    grad = np.abs(np.diff(lum[200:700, cols], axis=0)).mean(axis=1)
-    horizon_y = 200 + int(np.argmax(grad)) + 1
     horizon_m = V.screen_y(horizon_y)
 
     bd = B.Backdrop(REALM, SET, "VK", CLASS, horizon_m, V.CANVAS, provenance=provenance, area=AREA)
@@ -277,7 +312,8 @@ def build(src: Path):
         p_m = tile.shape[1] / PX
         n = len(strips)
         copies = [-2.0 + (n * j + i) * p_m for j in range(int(60 / (n * p_m)) + 2)]
-        water["foam"].append(dict(image=tile, size_m=(p_m, tall_m), y_m=V.screen_y(wl) - 0.34, copies=copies, phase=i * 2.1))
+        water["foam"].append(dict(image=tile, size_m=(p_m, tall_m), y_m=V.screen_y(wl) - 0.34, copies=copies, phase=i * 2.1,
+                                  kind="strip"))
     splash = foam.copy()
     splash[:splash_top, :, 3] = 0.0
     sparts = V.separate(splash[..., 3], min_px=1500)
@@ -289,9 +325,78 @@ def build(src: Path):
         xs = [px / FPX for j, px in enumerate(posts) if j % len(sparts[:3]) == i]
         copies = [x - w_m / 2 + period_quay * r for x in xs for r in (0, 1)]
         water["foam"].append(dict(image=crop, size_m=(w_m, h_m), y_m=V.screen_y(wl) - h_m + 0.25, copies=copies,
-                                  phase=0.9 + i * 1.3))
+                                  phase=0.9 + i * 1.3, kind="splash"))
     return bd, concept, dict(horizonY=horizon_y, waterlineY=wl, posts=[round(p) for p in posts], tint=tint, water=water,
-                             removed=dedup, ripple=ripple)
+                             removed=dedup, ripple=ripple, quay=quay, quay_face_cols=face_cols)
+
+
+def export(src: Path) -> dict:
+    """The town as GAME tiles (`Docs/Art/RealmRepaintPipeline.md` §10.7): the layer set and the
+    kit with their water effects (`WaterFx`), the foam kit, the near water's mirror and the quay's
+    ground. `Tools/realm_maps/build_harbour_map.py` lays them as the concept stands them."""
+    bd, concept, notes = build(src)
+    water = notes["water"]
+    for p in bd.pieces:                                   # the sea moves below the horizon; reflections ripple
+        if p["tile"] == "deco.vkt_sky":
+            p["fx"] = "sea top=%.4f" % (-p["at_m"][1] / p["size_m"][1])
+        elif p["tile"] in notes["ripple"]:
+            p["fx"] = "ripple"
+    # the foam kit: the strips along the waterline, the splashes at the posts' feet. A kit place is
+    # on the half-metre lattice through the walking line; the foam sits inside its canvas where the
+    # page draws it
+    k = {"strip": 0, "splash": 0}
+    for f in water["foam"]:
+        kind = f["kind"]
+        k[kind] += 1
+        w_m, h_m = f["size_m"]
+        top = f["y_m"] - WALK_M
+        top0 = V.half_down(top)
+        off = top - top0
+        cw, ch = (w_m if kind == "strip" else V.even_up(w_m)), V.even_up(off + h_m)
+        canvas = C.new(int(round(ch * PX)), int(round(cw * PX)))
+        img = A.resize(f["image"], int(round(w_m * PX)), int(round(h_m * PX)))
+        y = int(round(off * PX))
+        canvas[y:y + img.shape[0], :img.shape[1]] = img[:canvas.shape[0] - y]
+        copies = [round(x * 2.0) / 2.0 for x in f["copies"]]
+        bd.kit_piece(f"deco.vkt_foam_{kind}_{k[kind]}", f"Foam {kind} {k[kind]}", canvas, (cw, ch), (copies[0], top0),
+                     "Foam where the sea meets the quay: a breaking strip along the waterline, or the splash at a post's foot.",
+                     "VKC-VK-TOWN-FOAM", fx="foam", layer="Foam", copiesAt=copies)
+    # the near water's mirror: from the waterline down to the map's bottom, in modules the map repeats
+    wl_m = water["waterline_m"] - WALK_M
+    mh = V.even_up(BELOW_M - wl_m)
+    mtop = BELOW_M - mh
+    mw = 8.0
+    mirror = np.ones((int(mh * PX), int(mw * PX), 4), np.float32)
+    bd.kit_piece("deco.vkt_mirror", "Near water mirror", mirror, (mw, mh), (-2.0, mtop),
+                 "The near water: it mirrors what the screen shows above the waterline, live (WaterFx mirror).",
+                 "VKC-VK-TOWN-QUAY", fx="mirror top=%.4f tint=%s" % ((wl_m - mtop) / mh, notes["tint"]), layer="Mirror",
+                 copiesAt=[-2.0 + mw * j for j in range(int(MAP_W_M // mw))])
+    # the quay's ground: a strip atlas from the quay's own cap and stones (the walls, the floor's cells)
+    quay, cols = notes["quay"], np.nonzero(notes["quay_face_cols"])[0]
+    W0 = int(WALK_Y)
+    slab = A.flatten_top(quay[W0:W0 + 80, cols.min():cols.max()])
+    # the body is the cap's sunlit stone a shade down (the face's own is in shadow: as a wall at the
+    # map's end it read as a hole); the cap stays the lightest thing, as every standable top must
+    stone = quay[W0 + 2:W0 + 14, cols.min():cols.max()]
+    stone = stone[stone[..., 3] > 0.9][:, :3]
+    base = np.median(stone, axis=0) * 0.82
+    hexc = lambda c: "#%02X%02X%02X" % tuple(int(round(min(max(v, 0.0), 1.0) * 255)) for v in c)
+    body = A.streaked(4, hexc(base), [(hexc(base * 0.86), 0.22), (hexc(base * 1.07), 0.12)], 707, length=230.0, width=9.0)
+    atlas = A.slab_atlas(slab, body, seed=711, shade=C.rgb(hexc(base * 0.55)), reach=25, hard_from=40)
+    atlas_path = C.save_fill(atlas, REALM, "Ground", "ground_vkt_quay_atlas")
+    path = C.save_fill(atlas[0:C.CELL, C.CELL:2 * C.CELL], REALM, "Ground", "ground_vkt_quay")
+    C.write_manifest(path, "ground.vkt_quay", "Quay Stone", "Ground", 1, 1,
+                     "Vanilla Kingdom harbour quay, cut from the Quay run (VKC-VK-TOWN-QUAY) by Tools/realm_art/vk_town.py: "
+                     "its pale cap and big blocks over a streaked stone body.", fill=True, autotile_group="terrain.vkt_quay",
+                     autotile_kind="layered_hill_strip", art_source="res://" + atlas_path.relative_to(C.REPO).as_posix(),
+                     extra=dict(provenance("VKC-VK-TOWN-QUAY"), autotileVariants=4, autotileSpan=2, tileSet=SET))
+    bd.extra_defs.append('yield return RealmTiles.Ground(Set, Dir, "ground.vkt_quay", "Quay Stone", "%s", "ground_vkt_quay", '
+                         '"terrain.vkt_quay");' % hexc(base))
+    brief = ("Vanilla Kingdom harbour town at golden hour, mid-century gouache: one run per standard layer from the "
+             "approved concept VKC-VK-TOWN-A (GPT Image 2.5, image-to-image), cut by Tools/realm_art/vk_town.py.")
+    data = bd.export(brief)
+    return dict(pieces=len(bd.pieces), kit=len(bd.kit), waterline_below_walk_m=round(wl_m, 3), tint=notes["tint"],
+                quay=hexc(base), layers=[(l["name"], len(l["pieces"])) for l in data["layers"]])
 
 
 def demo(out_dir: Path, src: Path, notes_html: str = "") -> dict:
@@ -312,6 +417,9 @@ def demo(out_dir: Path, src: Path, notes_html: str = "") -> dict:
 
 if __name__ == "__main__":
     src = Path(sys.argv[sys.argv.index("--src") + 1]) if "--src" in sys.argv else A.ORIGINALS
+    if "--export" in sys.argv:
+        print(json.dumps(export(src), indent=1))
+        sys.exit(0)
     out = Path(sys.argv[sys.argv.index("--demo") + 1])
     notes = Path(sys.argv[sys.argv.index("--notes") + 1]).read_text(encoding="utf-8") if "--notes" in sys.argv else ""
     res = demo(out, src, notes)

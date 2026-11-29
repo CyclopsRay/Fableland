@@ -22,7 +22,7 @@ import json
 import math
 from functools import lru_cache
 
-from mapkit import Layer, REPO, VIEW_W, VIEW_H, tiles
+from mapkit import Layer, MapError, REPO, VIEW_W, VIEW_H, tiles
 
 SUB = 4                                    # nudge steps per cell (TilePlacement.SubcellsPerCell)
 
@@ -58,10 +58,17 @@ def lay(m, realm_dir: str, front: bool = False, area: str | None = None) -> list
         loop = spec["loopMeters"] > 0
         grid_h = m.h + int(math.ceil(VIEW_H * 2))           # far layers are taller than the map: they slide
         grid_w = int(round(spec["loopMeters"] / mpc)) if loop else int(math.ceil(max(m.w, m.w * px))) + int(math.ceil(VIEW_W))
-        layer = Layer(m, "closeview" if front else "farview", spec["name"], grid_w, grid_h, (px, py if not front else 1.0),
-                      loop, False, None, spec["opacity"], (spec["driftMetersPerSecond"] * px_per_m, 0.0))
-        m.layers.append(layer)
-        for piece in spec["pieces"]:
+        def new_layer(suffix=""):
+            made_layer = Layer(m, "closeview" if front else "farview", spec["name"] + suffix, grid_w, grid_h,
+                               (px, py if not front else 1.0), loop, False, None, spec["opacity"],
+                               (spec["driftMetersPerSecond"] * px_per_m, 0.0))
+            m.layers.append(made_layer)
+            made.append(made_layer)
+            return made_layer
+
+        stack = [new_layer()]          # one map layer holds one tile per cell: overlapping pieces of a
+        layer = stack[0]               # set layer go to further map layers at the same parallax, drawn
+        for piece in spec["pieces"]:   # over it in the set's order
             info = tiles()[piece["tile"]]
             y_m = data["horizonMeters"] + piece["atMeters"][1]
             row, sub_y = _quarter(layer.srow(y_m / mpc))
@@ -82,6 +89,15 @@ def lay(m, realm_dir: str, front: bool = False, area: str | None = None) -> list
                 row, sub_y = 0, 0
             if row + info["h"] > layer.grid_h:
                 row, sub_y = layer.grid_h - info["h"], 0
-            layer.put(piece["tile"], col, row, nudge=(sub_x, sub_y))
-        made.append(layer)
+            for level, target in enumerate(stack + [None]):
+                if target is None:
+                    target = new_layer(" %d" % (level + 1))
+                    stack.append(target)
+                try:
+                    target.put(piece["tile"], col, row, nudge=(sub_x, sub_y))
+                    break
+                except MapError:
+                    if not all(target.free(col + dx, row + dy) for dx in range(info["w"]) for dy in range(info["h"])):
+                        continue
+                    raise
     return made
