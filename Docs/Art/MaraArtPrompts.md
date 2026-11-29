@@ -38,7 +38,7 @@ Reject a sheet that shows any of these.
 
 | Id | What it is for | Target in game |
 |---|---|---|
-| `MARA-SPR-EMANATION` | the emanation, his fighting body | 4 m = 128 px tall; drawn at 384 px, keyed |
+| `MARA-SPR-EMANATION` | the emanation, his fighting body | 4 m = 256 px tall in the world (64 px per metre); drawn at 384 px, keyed |
 | `MARA-SPR-CROWN` | the crown's overlays: one skull-flame, one closed gold lotus | small overlays on the five skulls |
 | `MARA-BG-COLOSSUS` | the colossus behind the arena, chest up, without the wheel | backdrop layer, about 14 m wide |
 | `MARA-BG-WHEEL` | the Wheel of Life alone, straight-on, so it can turn | about 10 m across; must be a clean circle |
@@ -180,7 +180,7 @@ If the mouth will not sit over the rim, ask Fable for an upper-jaw cut.
   is the traditional English for the asuras, and it keeps the image model away from the
   game's own Asura of Wrath. Keep or change it.
 - **Matching the medium.** The emanation is cel-shaded like the Asura's sprite, so he reads
-  at 128 px in the fight. The backdrop is in the nagtang medium. Check the two still look like
+  at 256 px in the fight. The backdrop is in the nagtang medium. Check the two still look like
   one character.
 - **The colossus at screen size.** The colossus may be off screen in a wide arena. The
   `WheelIndicator` at the top right of the screen is what the player always sees. Decide

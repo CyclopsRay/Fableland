@@ -62,7 +62,7 @@ public static class TileManifestLoader
         if (!string.IsNullOrWhiteSpace(manifest.ArtSource) ||
             !string.IsNullOrWhiteSpace(manifest.Prompt) ||
             !string.IsNullOrWhiteSpace(manifest.AutotileKind) ||
-            manifest.AutotileVariants.HasValue)
+            manifest.AutotileVariants.HasValue || manifest.AutotileSpan.HasValue)
         {
             props = new Dictionary<string, string>();
             if (!string.IsNullOrWhiteSpace(manifest.ArtSource)) props[TileProps.ArtSource] = manifest.ArtSource;
@@ -70,6 +70,8 @@ public static class TileManifestLoader
             if (!string.IsNullOrWhiteSpace(manifest.AutotileKind)) props[TileProps.AutotileKind] = manifest.AutotileKind;
             if (manifest.AutotileVariants.HasValue)
                 props[TileProps.AutotileVariants] = manifest.AutotileVariants.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (manifest.AutotileSpan.HasValue)
+                props[TileProps.AutotileSpan] = manifest.AutotileSpan.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
 
         return new TileDef

@@ -17,9 +17,16 @@ using System.Text.Json.Serialization;
 /// </summary>
 public sealed class MapDocument
 {
-    public const int CurrentVersion = 2;
+    /// <summary>3 = the 1 m grid. Versions 1 and 2 were authored in 2 m cells;
+    /// <see cref="MapJson.Load"/> brings them over through <see cref="MapGridUpgrade"/>.</summary>
+    public const int CurrentVersion = MapGridUpgrade.MetreGridVersion;
 
     public int Version { get; set; } = CurrentVersion;
+
+    /// <summary>Set by the loader when this document came from a file on the old 2 m grid
+    /// and was upgraded in memory. Never written.</summary>
+    [JsonIgnore]
+    public bool UpgradedFromOlderGrid { get; set; }
     public string Id { get; set; } = "";
     public string Name { get; set; } = "Untitled";
 

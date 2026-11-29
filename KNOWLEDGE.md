@@ -11,9 +11,20 @@ For architecture, controls, and the file map, see `Migration.md` §0.
 ## Conventions
 
 **Units / physics** (`Scripts/Foundation/Units.cs`) — derive everything from these, don't hardcode:
-- Scale is **32 px/m**. A player is **2 m** (64 px) tall; jump height **8 m**; a ground
-  jump takes **1 s** (0.5 s up / down). ⇒ gravity **64 m/s² = 2048 px/s²**, launch
-  speed **32 m/s = 1024 px/s**.
+- Scale is **64 px/m** (32 until v0.12.22). A player is **2 m** (128 px) tall; jump height
+  **8 m**; a ground jump takes **1 s** (0.5 s up / down). ⇒ gravity **64 m/s² = 4096 px/s²**,
+  launch speed **32 m/s = 2048 px/s**. The VIEW shows a metre as 32 design pixels: the world
+  camera rests at zoom 0.5 (`Units.ViewZoom`), so a screen is still 36 m × 20.25 m; the HUD
+  and menus are in design pixels.
+- Three kinds of pixel number: a physical size, speed or range is metres (`Units.Px(10f)`);
+  a size meant for the eye in the world — a stroke, a shake, a label's offset — is design
+  pixels (`Units.ViewPx(3f)`); a HUD or menu size is a plain number. Never a typed pixel
+  number in world code (caveat v0.12.23).
+- A map cell is **1 m = 64 px** on every layer (map format 3; `MapGridUpgrade` brings an
+  older document over as it loads). The first nine tile kits were drawn on the old 2 m cell —
+  the 2 m module (`MapGrid.ModulePx`): their footprints are even, their ground atlases carry
+  `autotileSpan` 2. `Tools/scale64/README.md` has the rules, and the recipe for a branch cut
+  before the change.
 
 **Collision layers** (1-based numbers; names fixed):
 `1 Player, 2 Foes, 3 Ground, 4 Platform, 5 Projectile, 6 Hazard`.
@@ -189,6 +200,71 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 ---
 
 ## Caveats / gotchas (grow this on every bug fix)
+
+### A typed pixel number is a unit bug waiting for the next change of scale (v0.12.23, scale-64)
+- **Symptom:** after `PixelsPerMeter` went from 32 to 64, a fighter ran at half speed, foes
+  reached half as far, the tornado's box was a quarter of its area, a boss check's fighters
+  stood half a metre into the floor — everywhere a number had been typed (`MoveSpeed = 320f`,
+  `new Vector2(0f, -28f)`, `FloorY - 32f`) instead of derived.
+- **Rule:** in world code write metres (`Units.Px(10f)`) or, for something sized for the eye,
+  design pixels (`Units.ViewPx(3f)`). In a check's stage write `3000f * Dp`
+  (`Dp = Units.WorldPerViewPixel`) or metres. `Tools/scale64/px_literals.py` rewrites a list
+  of file:line numbers exactly (the value in metres is what it was).
+- **Why:** about 290 numbers in world code and 490 in six checks' stages had to be found by
+  sweep, by failing checks and by comparing captures. The checks found the ones that play; only the captures found the ones
+  that are merely drawn.
+
+### "Same picture" has a cheap proof: capture before, capture after, compare the pixels (v0.12.23, scale-64)
+- **Symptom:** a change that must not move anything (units, the grid, a refactor of the map
+  builder) cannot be reviewed by reading 300 files.
+- **Rule:** run `MapScreenshot` (every map, four views), `SceneShots` on a fight, the
+  shelter's `--shots` and the effects gallery before the change and after it, at the same
+  resolution, and diff. All 180 map pictures were identical to the pixel; the effects'
+  strokes at half width showed at once.
+- **Why:** the check suites assert what plays, not what is seen.
+
+### A node's scale does not reach particles that live in the world (v0.12.23, scale-64)
+- **Symptom:** scaling a `CpuParticles2D` with `LocalCoords = false` moves where its particles
+  are born and scales their launch velocity, but not their size, their gravity or their
+  damping.
+- **Rule:** scale a world-space burst's numbers (`ScaleAmount*`, `Gravity`, `Damping*`,
+  `InitialVelocity*`, the emission radius) explicitly — `VfxDirector.Bits` does; scale a
+  drawn node (`_Draw`) by its `Scale`.
+- **Why:** the engine rebuilds each particle's basis from its own rotation and scale every
+  frame and draws it through the inverse of the emitter's transform.
+
+### A camera's zoom makes "the viewport's size" the wrong number in the world (v0.12.23, scale-64)
+- **Symptom:** with the camera at zoom 0.5 a room's camera limits left half the room out, the
+  effects' off-screen cull and ambient box covered a quarter of the screen.
+- **Rule:** world code that needs "one screen" asks `Units.ViewSize(viewportSize)` (or
+  inverts the canvas transform, as `VfxDirector.ViewRect` does); `Camera2D.Offset` and
+  limits are world pixels; a HUD on a canvas layer never sees any of it.
+- **Why:** `GetViewportRect()` is in design pixels; the world is seen through the zoom.
+
+### A rule that says "nothing fits here, stop" must not stop the whole zone (v0.12.23, scale-64)
+- **Symptom:** on the 1 m grid the cloud zones dealt no clouds for 10 seeds in 16: the first
+  shuffled cell where the smallest cloud (2 × 2) did not fit ended the zone.
+- **Rule:** a rule zone places on the lattice of its spawn table (the largest step dividing
+  every footprint in it) and names its random stream by that lattice; a candidate where
+  nothing fits is skipped, not fatal.
+- **Why:** on the 2 m grid every cell fitted the 1 × 1 cloud, so the early exit had never
+  fired; with the lattice a converted zone deals exactly the tiles it dealt before.
+
+### `user://` is shared by every checkout: a new file format needs a file of its own (v0.12.23, scale-64)
+- **Symptom (avoided):** a build from before the 1 m grid would read a format-3 map as 2 m
+  cells, and saving it there would write those numbers back as format 2 — doubled again on
+  the next load here.
+- **Rule:** this build saves maps to `user://maps_1m` and effect areas to
+  `user://tile_effects_1m.json`, and only reads the older ones (`UserMapStore`,
+  `TileEffectStore.LoadFromFolder`).
+- **Why:** the owner runs older worktrees, and five sessions were running at once.
+
+### A converter must leave a mark, and must never be run over the whole tree twice (v0.12.23, scale-64)
+- **Rule:** a map has its `Version`, a sidecar `"cellMeters": 1`, a scene
+  `metadata/pixels_per_meter = 64` on its root; `scale64.py incoming <base> <branch>`
+  converts exactly what a branch brought. A scene made after the change has no mark and
+  needs none.
+- **Why:** a scene has no version, and doubling one twice is silent.
 
 ### API keys live in `.secrets/` of the main checkout — ignored twice, found from any worktree (v0.12.22, reference)
 - **Rule:** a key file goes in `/Users/cyclops/fableland/.secrets/` (the folder 700, the file 600),
@@ -1903,7 +1979,7 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
   (a tower floating above its floor), and a platform whose paint stopped short of its canvas
   top left the player hovering above it.
 - **Rule:** play now uses the same used-rect fit as the editor (`MapVisualBuilder`). Painted
-  realm sprites go further: the canvas *is* the footprint (`footprint × 128 px`) with the four
+  realm sprites go further: the canvas *is* the footprint (`footprint × 64 px` since v0.12.23, when a footprint began to count 1 m cells; `× 128 px` on the old 2 m cell) with the four
   corner pixels at alpha 1/255 so the used rect is the whole canvas, and platforms put their
   walking line on the top row. `TileSetAudit` fails a painted sprite whose canvas is not its
   footprint's shape, and `save_sprite(walk_top=…)` refuses a platform painted too low.
@@ -2554,7 +2630,7 @@ is a mistake already paid for once.
 - **Ability mapping is fixed:** Unity `HandleBA`→`HandleBA`, Shift→`HandleSkill1`, E→
   `HandleSkill2`, Ult→`HandleSkillUlt`. Override `ShiftCooldown`/`ESkillCooldown` for the HUD
   icons. BA that should fire on press (not hold) just gates inside `HandleBA`.
-- **Derive every distance/speed from `Units` (32 px/m); never hardcode Unity metres.** Unity
+- **Derive every distance/speed from `Units` (64 px/m since v0.12.23); never hardcode Unity metres.** Unity
   `x` m/s → `Units.Px(x)`; gravity/jump come from `Units`.
 - **Scene: mirror `Scenes/Pomegraknight.tscn`.** CharacterBody2D (layer 1, mask 12) + Collision
   Shape2D + body Sprite2D + FirePoint(Marker2D) + AnimationPlayer(AnimationLibrary) + Camera2D

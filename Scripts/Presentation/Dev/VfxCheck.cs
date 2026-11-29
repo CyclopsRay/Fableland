@@ -56,6 +56,7 @@ public partial class VfxCheck : Node
             CheckTables();
             await CheckCoverage();
             await CheckMediumAndGeometry();
+            CheckWorldScale();
             await CheckPools();
             await CheckBudget();
             await CheckLoops();
@@ -151,6 +152,10 @@ public partial class VfxCheck : Node
 
     private void Reset(bool unlimited, bool cull)
     {
+        // This check's stage is a sheet in DESIGN pixels: its bodies, its cue sizes and the
+        // sizes it expects back are numbers for the eye. `CheckWorldScale` covers the one
+        // place they meet the world, and the arena stage runs at the world's own scale.
+        _d.WorldScale = 1f;
         _d.ForceStyle = null;
         _d.Unlimited = unlimited;
         _d.CullOffscreen = cull;
@@ -461,6 +466,32 @@ public partial class VfxCheck : Node
 
     // ---------------------------------------------------------------- 4. pools
 
+    /// <summary>The director's one boundary (<see cref="VfxDirector.WorldScale"/>): a cue
+    /// measures the world, a mark is drawn for the eye.</summary>
+    private void CheckWorldScale()
+    {
+        Reset(unlimited: true, cull: false);
+        const float k = Units.WorldPerViewPixel;
+        var pome = Body("pomegraknight", CueOwners.Fighter);
+        long serial = _d.Serial;
+        CueBus.Emit(pome, "ba.swing", variant: 1, size: 130f, direction: Vector2.Right, extents: CueShapes.Cone(130f, 40f));
+        VfxMark sheet = Find(serial, VfxMarkKind.Arc);
+        float onSheet = sheet?.S.Size ?? -1f;
+        Vector2 sheetOffset = sheet != null ? sheet.Position - pome.GlobalPosition : Vector2.Zero;
+
+        _d.WorldScale = k;
+        serial = _d.Serial;
+        CueBus.Emit(pome, "ba.swing", variant: 1, size: 130f * k, direction: Vector2.Right, extents: CueShapes.Cone(130f * k, 40f));
+        VfxMark world = Find(serial, VfxMarkKind.Arc);
+        Expect(sheet != null && world != null && Mathf.IsEqualApprox(world.S.Size, onSheet) && Mathf.IsEqualApprox(world.S.Arc, sheet.S.Arc),
+            $"world scale: a reach of {130f * k} world px is the mark a {130f} px reach was — drawn {world?.S.Size} px, was {onSheet}");
+        Expect(world != null && world.Scale.IsEqualApprox(Vector2.One * k) && sheet.Scale.IsEqualApprox(Vector2.One),
+            $"world scale: the mark's node carries the scale ({world?.Scale}); on a sheet it is 1 ({sheet?.Scale})");
+        Expect(world != null && (world.Position - pome.GlobalPosition).IsEqualApprox(sheetOffset * k),
+            $"world scale: a piece's offset from its effect's origin is scaled with it ({(world != null ? world.Position - pome.GlobalPosition : Vector2.Zero)} against {sheetOffset} on the sheet)");
+        _d.WorldScale = 1f;
+    }
+
     private async Task CheckPools()
     {
         Reset(unlimited: false, cull: false);
@@ -648,6 +679,7 @@ public partial class VfxCheck : Node
     private async Task CheckArena()
     {
         Reset(unlimited: false, cull: true);
+        _d.WorldScale = Units.WorldPerViewPixel;   // a real arena: the world's own scale
         await Frames(2);
         int nodes = _d.PoolNodes, children = _d.GetChildCount();
 

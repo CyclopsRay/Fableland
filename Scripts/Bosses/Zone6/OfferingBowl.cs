@@ -40,8 +40,11 @@ public partial class OfferingBowl : Area2D
         _price = new Label
         {
             HorizontalAlignment = HorizontalAlignment.Center,
-            Position = new Vector2(-Units.Px(4f), -Units.Px(HeightM) - 30f),
-            Size = new Vector2(Units.Px(8f), 24f),
+            // A label in the world: laid out in design pixels and scaled to the world's
+            // density, so its text is the size it always was on screen.
+            Scale = Vector2.One * Units.WorldPerViewPixel,
+            Position = new Vector2(-Units.Px(4f), -Units.Px(HeightM) - Units.ViewPx(30f)),
+            Size = new Vector2(Units.Px(8f) / Units.WorldPerViewPixel, 24f),
         };
         _price.AddThemeFontSizeOverride("font_size", 12);
         AddChild(_price);
@@ -90,7 +93,7 @@ public partial class OfferingBowl : Area2D
         float w = Units.Px(WidthM), h = Units.Px(HeightM) * 0.45f;
         var gold = new Color(0.96f, 0.78f, 0.28f);
         DrawColoredPolygon(new[] { new Vector2(-w * 0.5f, -h), new Vector2(w * 0.5f, -h), new Vector2(w * 0.3f, 0f), new Vector2(-w * 0.3f, 0f) }, gold);
-        DrawRect(new Rect2(-w * 0.45f, -h - 5f, w * 0.9f, 5f), new Color(0.6f, 0.1f, 0.08f));
-        DrawArc(new Vector2(0f, -h), w * 0.55f, Mathf.Pi * 1.1f, Mathf.Pi * 1.9f, 12, new Color(1f, 0.9f, 0.55f, 0.7f), 2f);
+        DrawRect(new Rect2(-w * 0.45f, -h - Units.ViewPx(5f), w * 0.9f, Units.ViewPx(5f)), new Color(0.6f, 0.1f, 0.08f));
+        DrawArc(new Vector2(0f, -h), w * 0.55f, Mathf.Pi * 1.1f, Mathf.Pi * 1.9f, 12, new Color(1f, 0.9f, 0.55f, 0.7f), Units.ViewPx(2f));
     }
 }

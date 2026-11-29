@@ -7,3 +7,4 @@
 [node name="BossPumpKing" instance=ExtResource("1")]
 script = ExtResource("2")
 PumpKingHeadScene = ExtResource("3")
+metadata/pixels_per_meter = 64

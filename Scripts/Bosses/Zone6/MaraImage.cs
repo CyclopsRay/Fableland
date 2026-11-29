@@ -30,13 +30,13 @@ public partial class MaraImage : StaticBody2D, ICombatTarget
         SetCollisionLayerValue(Units.LayerFoes, true);
         AddChild(new CollisionShape2D
         {
-            Shape = new RectangleShape2D { Size = new Vector2(64f, 120f) },
-            Position = new Vector2(0f, -28f),
+            Shape = new RectangleShape2D { Size = new Vector2(Units.Px(2f), Units.Px(3.75f)) },
+            Position = new Vector2(0f, -Units.Px(0.875f)),
         });
         // The figure faces by its parent sprite's FlipH, as his does.
         _frame = new Sprite2D { Name = "Sprite2D" };
         AddChild(_frame);
-        _figure = new MaraFigure { Name = "Figure", Image = true, UseParentMaterial = true };
+        _figure = new MaraFigure { Name = "Figure", Image = true, UseParentMaterial = true, Scale = MaraFigure.WorldScale };
         _frame.AddChild(_figure);
         AddToGroup(CombatTargets.EnemyGroup);
     }

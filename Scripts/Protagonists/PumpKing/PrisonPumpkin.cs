@@ -162,12 +162,12 @@ public partial class PrisonPumpkin : Node2D
             DrawCircle(Vector2.Zero, r * 0.45f, new Color(Glow, 0.8f));
             return;
         }
-        if (Growing) DrawLine(new Vector2(0f, -r), new Vector2(0f, -r - Units.Px(0.6f)), Stem, 2f);   // the vine it hangs from
+        if (Growing) DrawLine(new Vector2(0f, -r), new Vector2(0f, -r - Units.Px(0.6f)), Stem, Units.ViewPx(2f));   // the vine it hangs from
         DrawCircle(Vector2.Zero, r, Rind);
-        DrawArc(Vector2.Zero, r * 0.55f, -1.2f, 1.2f, 8, RindDeep, 1.5f);
-        DrawArc(Vector2.Zero, r * 0.55f, Mathf.Pi - 1.2f, Mathf.Pi + 1.2f, 8, RindDeep, 1.5f);
-        DrawArc(Vector2.Zero, r, 0f, Mathf.Tau, 20, Colors.Black, 1.5f);
-        DrawLine(new Vector2(0f, -r), new Vector2(r * 0.2f, -r * 1.35f), Stem, 2.5f);
+        DrawArc(Vector2.Zero, r * 0.55f, -1.2f, 1.2f, 8, RindDeep, Units.ViewPx(1.5f));
+        DrawArc(Vector2.Zero, r * 0.55f, Mathf.Pi - 1.2f, Mathf.Pi + 1.2f, 8, RindDeep, Units.ViewPx(1.5f));
+        DrawArc(Vector2.Zero, r, 0f, Mathf.Tau, 20, Colors.Black, Units.ViewPx(1.5f));
+        DrawLine(new Vector2(0f, -r), new Vector2(r * 0.2f, -r * 1.35f), Stem, Units.ViewPx(2.5f));
         DrawColoredPolygon(new[] { new Vector2(-r * 0.35f, -r * 0.1f), new Vector2(-r * 0.1f, -r * 0.1f), new Vector2(-r * 0.22f, -r * 0.35f) }, Glow);
         DrawColoredPolygon(new[] { new Vector2(r * 0.1f, -r * 0.1f), new Vector2(r * 0.35f, -r * 0.1f), new Vector2(r * 0.22f, -r * 0.35f) }, Glow);
     }

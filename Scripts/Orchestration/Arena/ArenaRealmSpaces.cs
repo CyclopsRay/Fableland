@@ -16,7 +16,7 @@ using Fableland.Realms;
 public partial class ArenaRealmSpaces : Node2D, IRealmSpaces
 {
     /// <summary>Spaces are this far apart, and the first this far above the battlefield.</summary>
-    public const float Spacing = 40000f;
+    public const float Spacing = 1250f * Units.PixelsPerMeter;
 
     /// <summary>One prepared space: what the view needs to show it.</summary>
     public sealed class Prepared

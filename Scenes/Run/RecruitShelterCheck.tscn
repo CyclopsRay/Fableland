@@ -4,3 +4,4 @@
 
 [node name="RecruitShelterCheck" type="Node"]
 script = ExtResource("1")
+metadata/pixels_per_meter = 64

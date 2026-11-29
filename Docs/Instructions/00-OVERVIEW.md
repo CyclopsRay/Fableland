@@ -97,7 +97,7 @@ These override convenience. Every department doc assumes them.
    in logic, and never a constant when the design says it can be modified in-game
    (party cap, held slots, gravity, move speed are all modifiable by items!). See
    `30-DATA-AND-BALANCE.md`.
-4. **Units are derived.** 32 px/m, 2 m player, 8 m/1 s jump ⇒ g = 2048 px/s². Everything
+4. **Units are derived.** 64 px/m (shown at 32: the camera rests at zoom 0.5), a 1 m map grid, 2 m player, 8 m/1 s jump ⇒ g = 4096 px/s². Everything
    comes from `Units.cs`. GDDs speak meters/seconds; code converts once, at the edge.
 5. **Versioning trio.** Every commit bumps the patch and keeps `Scripts/Foundation/GameVersion.cs`,
    root `VERSION`, and the HUD `VersionLabel` in sync. Minor version = GDD milestone.

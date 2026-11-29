@@ -85,7 +85,7 @@ These are checked at editor boot and by the headless content check (`TileSetAudi
 
 ### 2.1 The canvas is the footprint ("pinned canvas")
 
-A prop's PNG is exactly `footprint × 128 px` and its four corner pixels carry alpha 1/255
+A prop's PNG is exactly `footprint × 64 px` (a cell is 1 m = 64 px; the kits painted on the 2 m module are 128 px per module) and its four corner pixels carry alpha 1/255
 (`common.pin_corners`). The map editor trims a sprite to its used rect before fitting it in
 the footprint; pinning makes that rect the whole canvas, so art lands where it was painted,
 identically in the editor and in play. Consequences worth knowing:
@@ -108,7 +108,7 @@ A ground material (and a fill hazard such as lava) is a `layered_hill_strip` atl
 
 ```
 rows    = depth layer   L1 surface · L2 just under it · L3 body · L4 underside
-columns = 4 groups × [Left, Mid, Right, Peak]        (16 columns, 128 px cells)
+columns = 4 groups × [Left, Mid, Right, Peak]        (16 columns, 128 px cells — a cell of these atlases is 2 m, two map cells: `autotileSpan` 2)
 ```
 
 A cell at map column *x* uses group `x mod 4`. The painter cuts all four groups from **one
@@ -817,8 +817,13 @@ Recorded here rather than silently chosen (`00-OVERVIEW.md` §5):
    sprites may enter a kit; one world goes first as the reference — the Vanilla Kingdom
    (v0.12.16, phase 1; `RealmRepaintPipeline.md`); and characters, foes included, keep one
    house style in every world. The pilot kept collision on the 2 m grid and art at twice
-   32 px/m; both are the owner's to confirm with the slice (`PICKS.md`, "What the picks did
-   not decide").
+   32 px/m; the owner then set the house rule for all nine worlds (2026-11-28): **64 px per
+   metre, and a 1 m grid for everything, decoration too** — built the next day
+   (`Docs/MapCreation.gdd` §2.1). The kits in this document were drawn on the 2 m cell and
+   stay as they are, shown 1:1: "a cell" in the sections below is that 2 m module unless a
+   section says otherwise, and a kit drawn for the 1 m grid counts 1 m cells. Still the
+   owner's to decide: the light edge on every walkable top, and nothing hanging into the
+   fighting band (`PICKS.md`, "What the picks did not decide").
 
 ## Decisions log
 

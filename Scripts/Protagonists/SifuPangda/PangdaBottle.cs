@@ -60,6 +60,6 @@ public partial class PangdaBottle : Area2D
     public override void _Draw()
     {
         DrawCircle(Vector2.Zero, _radiusPx, new Color(0.78f, 0.58f, 0.24f, 0.9f));
-        DrawArc(Vector2.Zero, _radiusPx, 0f, Mathf.Tau, 16, new Color(1f, 0.9f, 0.55f), 2f);
+        DrawArc(Vector2.Zero, _radiusPx, 0f, Mathf.Tau, 16, new Color(1f, 0.9f, 0.55f), Units.ViewPx(2f));
     }
 }

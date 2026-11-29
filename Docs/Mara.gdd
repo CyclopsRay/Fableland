@@ -388,7 +388,7 @@ of the Wheel).
   - A tiger skin at the waist, bare claws, a noose of gold-and-red cord at his belt, and a
     small aureole.
   - No wheel in his hands: the colossus holds it.
-- **Size:** **4 m** tall, which is 128 px in game. The sheet is drawn at 384 px, like the
+- **Size:** **4 m** tall, which is 256 px in game (64 px per metre). The sheet is drawn at 384 px, like the
   Asura's.
 - **The sheet:** side view facing left, keyed from magenta as the Asura's was (`Zone6.gdd`
   §7.3).
