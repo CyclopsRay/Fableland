@@ -101,6 +101,21 @@ refunded (MP-BGC twice, MP-VK once, first wordings in `prompts.json`). Round-2 c
 All sent to the owner; the review page shows them. Recorded in `Docs/MainPage.gdd`: Quit
 bottom-right, the owner's definition of Testing (§5), the save book (§5b), the new layers (§7).
 
+## 2d. The owner's brief 9 (2026-11-30, relayed)
+
+"Currently zone 1-4 doesn't do anything. In the book, should show the detail of the game, like
+what you find is important in the save file, day pasts, protagonist pool, items, and such. The
+book should have 3 pages, each is one save, periodic. Seed is the seed for the game."
+
+Recorded in `Docs/MainPage.gdd` §4 (zones 1–4: hover only) and §5b: three pages that cycle
+(the game has exactly three slots, `SaveGameService.SlotCount = 3`), the SEED tag = the run's seed,
+and **a proposal of what a page shows**, picked from `RunSaveData`: the protagonist pool as
+HP-band mugshots (`Owned`, `HpRatio`; active team first), the circle under each = its **held
+item** (`HeldItemDefId`), Day N ("Day ???" in the VOID), wonder cores and stamina; on the right
+page the run's five worlds (visited ones inked) and zone 6's variant, the backpack's items, the
+run's tally, "a battle waits" for a mid-fight save; a blank page for an empty slot, a smudged one
+for an unreadable save; clicking a page plays it, the quill deletes it. No new pictures.
+
 ## 2. Round 1 — what was made first (superseded by brief 5)
 
 | Id | What | Input | Preview (tracked) | Original (full size, outside git) |
@@ -144,9 +159,9 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 
 ## 4. Still open
 
-1. Clicking zones 1–4: anything?
-2. The save book: SB-A or SB-B (or neither); what the circle under each portrait shows; which
-   details go on the pages; whether the lamp does anything; how many pages (saves).
+1. The save book: SB-A or SB-B (or neither); whether the lamp does anything.
+2. To confirm: the book's fields and the held item in the portrait circle (`MainPage.gdd` §5b);
+   whether clicking a page plays that save.
 
 ## 5. For the integrator
 

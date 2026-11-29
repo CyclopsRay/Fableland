@@ -63,6 +63,10 @@ The sketch: `Docs/Art/MainPage/owner_sketch.jpg` (original in
    we already have in the map creation, but a real match that you can config your item,
    character set, day, tier and so on. The page is like this. The feather pen is for deleting a
    slot. on the page is the details"
+9. 2026-11-30 (relayed): "Currently zone 1-4 doesn't do anything. In the book, should show the
+   detail of the game, like what you find is important in the save file, day pasts, protagonist
+   pool, items, and such. The book should have 3 pages, each is one save, periodic. Seed is the
+   seed for the game."
 
 ## 2. The page
 
@@ -113,7 +117,7 @@ and 2 **far** (small, hazy), 6 the centre: the abyss, the tornado and the VOID k
 | **Hover zone 6** | The VOID king starts his evil smile; the tornado beneath him starts spiralling, gold gilded at its edge; the cursor turns into a dark spiral that seems to drag you inside (first version: a simple spiral cursor — the owner will refine it). | in 0.4 s, out 0.6 s (TBD) |
 | **Click zone 6** | **Continues the last run** ("continue the last wave"). | — |
 | **Click zone 5** (Pomegraknight) | **Opens the save list: the save book** (§5b). Until it is built, today's slot panel, which got a delete button (branch `claude/eloquent-meitner-e0caf7`, `92f9985`, not landed yet). | — |
-| **Click zone 1–4** | Nothing yet (**TBD**). | — |
+| **Click zone 1–4** | Nothing, for now: hover only (the owner, brief 9). | — |
 
 - Without a mouse (TBD, a proposal): arrows / the stick move a focus between the six zones and
   the icon row; focus counts as hover; confirm on zone 6 enters.
@@ -150,6 +154,30 @@ continent), both in the main page's watercolour.
   (branch `claude/eloquent-meitner-e0caf7`).
 - **Bottom left and right:** arrows that turn the pages.
 - Text on the pages is the game's own (labels), not painted: the art leaves the page blank.
+- **Three pages, one save each, periodic** (the owner, brief 9): the game has exactly three slots
+  today (`SaveGameService.SlotCount = 3`); the arrows cycle, page 3 → page 1 and back.
+- **The SEED tag** shows the run's seed (`RunSaveData.Seed`).
+
+**What a page shows — this draft's proposal from the save file** (`RunSaveData`,
+`Scripts/Run/SaveGameService.cs`; the owner asked for "day pasts, protagonist pool, items, and
+such"; to confirm):
+
+| Where | Shows | From the save |
+|---|---|---|
+| Left page, heading | Save 1 / 2 / 3 | the slot |
+| Left page, portraits | the protagonist pool: one portrait per owned fighter, the active team first, the fighter in play marked; each face is the fighter's **HP-band mugshot** (full … critical), so the page shows how they are | `Owned` (`Id`, `HpRatio`), `ActiveBuild`, `ActiveProtagonistIndex` |
+| Left page, the circle under each portrait | **proposal:** that fighter's **held item** as a small icon; an empty circle when it holds none | `Owned[].HeldItemDefId` |
+| Left page | **Day N** — the days passed ("Day ???" in the VOID, as the slot label says today) | `Day`, `InVoid` |
+| Left page | wonder cores and stamina | `WonderCores`, `Stamina` |
+| Right page | the run's five worlds as small emblems, the visited ones inked, the rest faint; zone 6's variant once it is known | `WorldPool`, `WorldsVisited`, `Zone6.VariantId` |
+| Right page | the backpack: a row of item icons (+N past one row) | `Items[].DefId` |
+| Right page | the run's tally: places crossed, goals met, fighters and items found | `NodesTraversed`, `GoalsSucceeded`, `ProtagonistsCollected`, `ItemsCollected` |
+| Right page | "A battle waits" when the run was saved mid-fight | `ResumeBattleNodeId` |
+| Empty slot | a blank page that starts a new story | no save file |
+| Unreadable save | a smudged page saying so; the quill can still delete it | `SaveSlotInfo.Error` |
+
+Also a proposal: **clicking a page plays that save** (continue it, or start a new run on a blank
+page); the quill deletes the page's save after the in-panel confirmation.
 
 ## 6. What exists today
 
@@ -253,14 +281,14 @@ Pomegraknight opens the save list. Still open:
 
 1. Where does Quit go — a seventh icon, Esc, or inside settings?
 2. "Testing": which screen is it, and is it hidden in release builds like map creation?
-3. Clicking zones 1–4: does anything happen?
-4. The save book: which of SB-A / SB-B (or neither); what the circle under each portrait shows;
-   which details go on the pages; whether the lamp does anything; how many pages (saves).
+3. The save book: SB-A or SB-B (or neither); whether the lamp does anything; whether §5b's
+   fields and the held item in the portrait circle are right; whether clicking a page plays it.
 
 ## 10. Decisions log
 
 | Date | Decision | Why | By |
 |---|---|---|---|
+| 2026-11-30 | Zones 1–4 do nothing for now (hover only). The save book has three pages, one save each, cycling; it shows what matters in the save (days, the protagonist pool, items…); the SEED tag is the run's seed. | The owner's brief 9. | the owner |
 | 2026-11-30 | Quit in the bottom-right corner. Testing = a real match in any level with its items, character set, day and tier configured (like Map Creation's playtest). The save page is a book (the owner's sketch); its feather quill deletes a slot. | The owner's brief 8. | the owner |
 | 2026-11-29 | The page is built from layers: the background (`Docs/Art/MainPage/layers/bg_rest.jpg`) and one cut-out per protagonist (`fighter_*.png`, placed by `layout.json`); Pomegraknight from MP-L2, the other four from MP-L2F. On hover the realm changes, the protagonist only floats. | The owner's brief 7. | the owner |
 | 2026-11-29 | Zone 6 click continues the last run; Pomegraknight's click opens the save list; the save list gets a delete button, later becomes a book. The VOID king is a blurred, unfixed figure in the typhoon. Numbering free, centre = zone 6. | The owner's brief 7. | the owner |

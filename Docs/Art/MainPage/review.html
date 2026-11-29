@@ -184,7 +184,14 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
       <figure><img src="img/SB-A.jpg" alt="Save book A: on a lamp-lit desk at the edge of the void" loading="lazy"><figcaption>SB-A · on a lamp-lit desk at the edge of the void</figcaption></figure>
       <figure><img src="img/SB-B.jpg" alt="Save book B: floating above the title screen's continent" loading="lazy"><figcaption>SB-B · floating above the title screen's continent</figcaption></figure>
     </div>
-    <p class="small">The feather quill deletes the slot; the arrows turn the pages; the SEED tag is the run's seed. The words on the pages will be the game's own text, not painted.</p>
+    <p class="small">Three pages, one save each; the arrows cycle (page 3 → page 1). The feather quill deletes the page's save; the SEED tag is the run's seed. The words on the pages are the game's own text, not painted.</p>
+    <h3>What a page shows (my proposal, from the save file)</h3>
+    <ul class="checks">
+      <li><b>Left page:</b> Save 1/2/3; the fighters you own, each portrait its HP face (full → critical), the active team first; <b>under each, a circle with the item it holds</b> (empty if none); Day N; wonder cores and stamina.</li>
+      <li><b>Right page:</b> the run's five worlds (visited ones inked), zone 6's variant once known; the backpack's items; the tally (places crossed, goals met, fighters and items found); "a battle waits" if saved mid-fight.</li>
+      <li><b>Empty slot:</b> a blank page that starts a new story. <b>Unreadable save:</b> a smudged page the quill can still delete.</li>
+      <li><b>Clicking a page</b> plays that save.</li>
+    </ul>
     <div class="q">
       <h3>Which save book?</h3>
       <div class="opts" data-q="savebook">
@@ -192,7 +199,19 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
         <button class="chip" data-v="B">SB-B, above the continent</button>
         <button class="chip" data-v="neither">Neither (say why)</button>
       </div>
-      <textarea id="savebook_note" data-note="savebook_note" placeholder="What the circle under each fighter shows, which details go on the pages, whether the lamp does anything…"></textarea>
+      <textarea id="savebook_note" data-note="savebook_note" placeholder="Anything to change in what a page shows"></textarea>
+    </div>
+    <div class="q">
+      <h3>The lamp, and the proposal</h3>
+      <div class="opts" data-q="lamp">
+        <button class="chip" data-v="decor">The lamp is decoration</button>
+        <button class="chip" data-v="does">The lamp does something (say what)</button>
+      </div>
+      <div class="opts" data-q="book_fields">
+        <button class="chip" data-v="ok">The page contents are right</button>
+        <button class="chip" data-v="change">Change them (note above)</button>
+      </div>
+      <textarea id="lamp_note" data-note="lamp_note" placeholder="What the lamp does, if anything"></textarea>
     </div>
   </section>
 
@@ -269,36 +288,9 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
   </section>
 
   <section aria-labelledby="qs-h">
-    <h2 id="qs-h">Still open</h2>
+    <h2 id="qs-h">Answered</h2>
+    <p>Quit sits in the bottom-right corner. Testing is a real match in any level, set up with its items, fighters, day and tier. Zones 1–4 do nothing for now (hover only). The save book has three pages that cycle; SEED is the run's seed.</p>
     <div class="qs">
-      <div class="q">
-        <h3>1 · Where does Quit go?</h3>
-        <p class="why">Today's title screen has a Quit button; it isn't among your six icons.</p>
-        <div class="opts" data-q="quit">
-          <button class="chip" data-v="icon">A seventh icon</button>
-          <button class="chip" data-v="esc">The Esc key</button>
-          <button class="chip" data-v="settings">Inside settings</button>
-        </div>
-      </div>
-      <div class="q">
-        <h3>2 · What is “testing”?</h3>
-        <p class="why">Map creation is hidden from players in release builds today.</p>
-        <div class="opts" data-q="testing_release">
-          <button class="chip" data-v="hide">Hide it from players too</button>
-          <button class="chip" data-v="show">Players see it</button>
-        </div>
-        <textarea id="testing_note" data-note="testing_note" placeholder="Which screen it opens"></textarea>
-      </div>
-      <div class="q">
-        <h3>3 · Clicking zones 1 to 4</h3>
-        <p class="why">Zone 5 (Pomegraknight) opens the save list and zone 6 continues the last run.</p>
-        <div class="opts" data-q="zones_click">
-          <button class="chip" data-v="nothing">Nothing happens</button>
-          <button class="chip" data-v="card">Shows that protagonist</button>
-          <button class="chip" data-v="other">Something else</button>
-        </div>
-        <textarea id="zones_click_note" data-note="zones_click_note" placeholder="Optional"></textarea>
-      </div>
     </div>
   </section>
 
