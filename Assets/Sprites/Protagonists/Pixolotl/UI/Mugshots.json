@@ -10,88 +10,87 @@
   },
   "size": 256,
   "identity": "high",
-  "source": "MUG-PIXO-A",
+  "source": "MUG-PIXO-B",
   "layout": [
     [
       "full",
       "high",
-      "mid",
-      "low"
+      "mid"
     ],
     [
+      "low",
       "critical",
-      "dead",
-      "ko"
+      "dead"
     ]
   ],
   "model": "GPT Image 2.5, in Tripo Studio (web), one 16:9 image per prompt, with one input image",
-  "prompt": "Expression sheet for a video game's health portrait: the head of the character in the reference image, drawn seven times as seven separate die-cut stickers — four in the top row, three in the bottom row — each centred in its own space with wide empty margins, nothing touching or overlapping. It is the same head every time: the same size, the same three-quarter angle facing slightly to the right, the same outline, the same hat or headgear in the same place. Only the face changes. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. The character: Pixolotl, a small pink axolotl spirit. She has a round, pale pink head with a wide gentle mouth and very large glossy violet eyes; three feathery gills fan out on each side of her head, pink feathers tipped with turquoise; a golden headband with a stepped fret pattern and a round teal jewel sits on her forehead, teal jewels hang by her cheeks, and small golden glyph marks are painted on her cheeks; at her shoulders shows the green and gold patterned collar of her cloak. Her pinks are soft pastel pink and rose, never the hot magenta of the background. Each sticker shows the head and the very top of the shoulders only — no arms, no hands, no weapon, no body. Around each whole sticker runs one even, thick white border, like a die-cut sticker. Tears, sweat drops and sparkles stay small and close against the head, touching or overlapping it, never floating far away. Top row, left to right: (1) overjoyed — eyes closed in happy arcs, rosy cheeks, a wide open-mouthed smile, two tiny sparkles; (2) confident — eyes open and shining, a bright cheerful smile; (3) wary — a serious look, brows lowered, mouth a small firm frown, one small sweat drop; (4) hurting — eyes squeezed shut, a teardrop at the corner of each eye, mouth open in a pained cry, a small scuff mark on the cheek. Bottom row, left to right: (5) panicking — eyes wide and white with tiny pupils, tears streaming down both cheeks, mouth wide open in alarm; (6) defeated and bawling — eyes shut tight, two thick waterfalls of tears, mouth stretched wide in a loud wail; (7) knocked out — both eyes are dizzy spirals, mouth slack and open with the tongue out, three small stars circling above the head. Art style: exactly the style of the reference image — a cute chibi game character with a very large head, a bold dark outline around every shape, soft cel shading with gentle painted texture, saturated colours, crisp white highlights, big expressive eyes, lit from the upper left. Palette: soft pastel pink and rose, turquoise feather tips, violet eyes, gold, teal jewels, green and gold cloth; dark plum-brown outlines; white sticker borders. No text, no lettering, no numbers, no labels, no watermark, no border around the image.",
+  "prompt": "Expression sheet for a video game's health portrait: the head of the character in the reference image, drawn six times as six separate die-cut stickers in a clean 3 by 2 grid — three in the top row, three in the bottom row — each centred in its own space with wide empty margins, nothing touching or overlapping. It is the same head every time: the same size, the same three-quarter angle facing slightly to the right, the same outline, the same hat or headgear in the same place. Only the face changes. The six stickers go from full health to defeated, and every face shows this character's own personality. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. The character: Pixolotl, a small pink axolotl spirit. She has a round, pale pink head with a wide gentle mouth and very large glossy violet eyes; three feathery gills fan out on each side of her head, pink feathers tipped with turquoise; a golden headband with a stepped fret pattern and a round teal jewel sits on her forehead, teal jewels hang by her cheeks, and small golden glyph marks are painted on her cheeks; at her shoulders shows the green and gold patterned collar of her cloak. Her pinks are soft pastel pink and rose, never the hot magenta of the background. She is playful and curious. She is an axolotl: her eyes have no eyelids, so her six gills show how she feels — they rise and fan out when she is happy and droop and wilt when she is hurt — and her mouth and eyes change only in a simple cartoon way, like a >w< face. Each sticker shows the head and the very top of the shoulders only — no arms, no hands, no weapon, no body. Around each whole sticker runs one even, thick white border, like a die-cut sticker. Tears, sweat drops and sparkles stay small and close against the head, touching or overlapping it, never floating far away. Top row, left to right: (1) full health — delighted and playful: all six gills raised high and fanned wide, their tips fluttering, eyes round and sparkling with big highlights, a wide happy cat-like w-shaped mouth, two tiny sparkles; (2) high health — curious: gills perked up and spread, her head tilted a little, eyes round and bright with wonder, a small open smile; (3) middle health — uneasy: gills spread flat out to the sides, half lowered, eyes round with small worried highlights, the mouth a small wavy line, one sweat drop. Bottom row, left to right: (4) low health — hurting: gills drooping down, their tips curling, eyes squeezed into cartoon > and < shapes, the mouth a small wobbly frown, one tear at each eye; (5) nearly beaten — bawling: gills hanging limp and wilted down the sides of her head, pale at the tips, eyes as cartoon > and < shapes with streams of tears, the mouth open in a wobbly wail; (6) defeated — knocked out: gills limp and flat against her head, both eyes are dizzy spirals, the tongue out, three small stars circling low around the top of her head, overlapping it. Art style: exactly the style of the reference image — a cute chibi game character with a very large head, a bold dark outline around every shape, soft cel shading with gentle painted texture, saturated colours, crisp white highlights, big expressive eyes, lit from the upper left. Palette: soft pastel pink and rose, turquoise feather tips, violet eyes, gold, teal jewels, green and gold cloth; dark plum-brown outlines; white sticker borders. No text, no lettering, no numbers, no labels, no watermark, no border around the image.",
   "pipeline": "Tools/protagonist_art/build_mugshots.py (key, pieces, align on the reference head, one frame)",
   "measured": {
     "full": {
       "scale": 1.0,
-      "overlap": 0.931,
-      "sheet_px_per_px": 1.842,
+      "overlap": 0.253,
+      "sheet_px_per_px": 2.415,
       "paint": [
         7,
-        23,
-        247,
-        235
+        33,
+        237,
+        225
       ]
     },
     "high": {
       "scale": 1.0,
       "overlap": 1.0,
-      "sheet_px_per_px": 1.842,
+      "sheet_px_per_px": 2.415,
       "paint": [
-        10,
-        22,
-        244,
-        234
+        4,
+        31,
+        239,
+        223
       ]
     },
     "mid": {
       "scale": 1.0,
-      "overlap": 0.973,
-      "sheet_px_per_px": 1.842,
+      "overlap": 0.233,
+      "sheet_px_per_px": 2.415,
       "paint": [
-        9,
-        21,
-        244,
-        233
+        7,
+        49,
+        252,
+        221
       ]
     },
     "low": {
-      "scale": 0.99,
-      "overlap": 0.961,
-      "sheet_px_per_px": 1.861,
+      "scale": 1.0,
+      "overlap": 0.256,
+      "sheet_px_per_px": 2.415,
       "paint": [
-        7,
-        25,
-        245,
-        234
+        20,
+        76,
+        240,
+        224
       ]
     },
     "critical": {
-      "scale": 0.97,
-      "overlap": 0.938,
-      "sheet_px_per_px": 1.899,
+      "scale": 1.0,
+      "overlap": 0.318,
+      "sheet_px_per_px": 2.415,
       "paint": [
-        6,
-        24,
-        247,
-        233
+        23,
+        79,
+        241,
+        224
       ]
     },
     "dead": {
-      "scale": 0.97,
-      "overlap": 0.922,
-      "sheet_px_per_px": 1.899,
+      "scale": 1.0,
+      "overlap": 0.311,
+      "sheet_px_per_px": 2.415,
       "paint": [
-        5,
-        24,
-        251,
-        231
+        15,
+        53,
+        249,
+        221
       ]
     }
   }

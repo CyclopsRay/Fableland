@@ -104,6 +104,22 @@ The contract, already in place for Pomegraknight:
     over the first and writes the files and a sidecar (`UI/Mugshots.json`: the sheet, the
     prompt, what was measured). Never crop or nudge one face by hand: change the sheet or the
     recipe (`Tools/protagonist_art/mugshot_prompts.json`) and run the tool.
+  - **What each face is (the owner, 2026-11-29).** Every set faces right, and every face is
+    the fighter's own character, not a generic mood. The `critical` face is the fighter at
+    the end of its strength (Pomegraknight bawls, PumpKing rages); the `dead` face is
+    knocked out (spiral or snuffed-out eyes, stars circling). A wide-eyed panic face is not
+    used. Per fighter:
+    - **PumpKing** is evil and proud: smug and condescending while healthy, irritated, then
+      angry, then furious; he never cries. At 0 HP his candle is snuffed out.
+    - **Sifu Pangda** is firm and persevering, never cheerful, always cautious and a little
+      worried; when hurt he grits his teeth and endures.
+    - **Pixolotl** has no eyelids: her gills carry her mood (raised and fanned when well,
+      flat, then drooping and wilted when hurt). Her eyes and mouth change only in a simple
+      cartoon way (>w<). Her faces are aligned on their gold trim, not their outline
+      (`"anchor": "gold"`), so the face holds still while the gills move.
+    - **Cleopastar: TODO.** Her art is to be reworked; her set stays as it is until then.
+      Redraw it from the new art, in her character (`Docs/Cleopastar.gdd`: condescending,
+      unbothered, never overreacts).
   - **Who shows what.** The HUD portrait shows the face of the band the fighter's normal HP
     is in (shield and temporary HP do not count). Places with no HP to read — the Switch
     slot, the shelter's team board, the recruitment grid — show the `high` face

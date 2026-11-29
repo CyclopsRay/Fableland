@@ -49,22 +49,33 @@ REACH = 0.12          # a loose piece belongs to a head within this share of the
 # name, or any other word for a head that is drawn but not shipped as a band (it is still
 # aligned, and saved beside the review sheet as an alternative). `ref`: the head every other
 # is laid over. `keyed`: "magenta" for a generated sheet, "alpha" for one already cut out.
-SEVEN = [["full", "high", "mid", "low"], ["critical", "dead", "ko"]]   # a generated sheet: 4 + 3 heads
+# The heads of a sheet, in reading order. The owner (2026-11-29): the critical band is the
+# fighter at the end of its strength (Pomegraknight bawls), the dead band is knocked out; a
+# wide-eyed panic face read wrong next to them and is not used.
+#   SEVEN: the A sheets' shared seven faces, 4 + 3 (overjoyed, confident, wary, hurting, panic,
+#          bawling, knocked out).
+#   SIX:   a sheet of the six bands, 3 + 3, each fighter's faces in its own character (B sheets).
+SEVEN = [["full", "high", "mid", "low"], ["panic", "critical", "dead"]]
+SIX = [["full", "high", "mid"], ["low", "critical", "dead"]]
 
 FIGHTERS = {
     "pomegraknight": {
         "folder": "Pomegraknight",
-        "sheet": "MUG-POME-A",
+        "sheet": "MUG-POME-A",           # approved by the owner, 2026-11-29
         "keyed": "magenta",
         "pinks": False,                 # red, steel, brown, green, gold: any magenta is the background's
         "layout": SEVEN,
         "ref": "high",
     },
-    "pumpking": {"folder": "PumpKing", "sheet": "MUG-PUMP-A", "keyed": "magenta", "layout": SEVEN, "ref": "high",
+    "pumpking": {"folder": "PumpKing", "sheet": "MUG-PUMP-B", "keyed": "magenta", "layout": SIX, "ref": "high",
                  "pinks": False},        # orange, black, olive
-    "pixolotl": {"folder": "Pixolotl", "sheet": "MUG-PIXO-A", "keyed": "magenta", "layout": SEVEN, "ref": "high"},     # she is pink
+    "pixolotl": {"folder": "Pixolotl", "sheet": "MUG-PIXO-B", "keyed": "magenta", "layout": SIX, "ref": "high",
+                 "anchor": "gold"},     # she is pink; her gills carry her mood, so her face is pinned by its gold trim
+    # TODO(owner, 2026-11-29): Cleopastar's art is to be reworked; redraw her set from the new art
+    # then, in her own character (Docs/Cleopastar.gdd: condescending, never overreacts). Until then
+    # she keeps MUG-CLEO-A as it is.
     "cleopastar": {"folder": "Cleopastar", "sheet": "MUG-CLEO-A", "keyed": "magenta", "layout": SEVEN, "ref": "high"},  # purple hair
-    "sifu_pangda": {"folder": "Sifu Pangda", "sheet": "MUG-SIFU-A", "keyed": "magenta", "layout": SEVEN, "ref": "high",
+    "sifu_pangda": {"folder": "Sifu Pangda", "sheet": "MUG-SIFU-B", "keyed": "magenta", "layout": SIX, "ref": "high",
                     "despill": "all"},   # white, black, brown, gold: a pink cast on white fur goes back to white
     "pomegraknight_unity": {
         "folder": "Pomegraknight",
@@ -233,19 +244,38 @@ def align(ref: np.ndarray, mov: np.ndarray) -> tuple[float, int, int, float]:
     return best, dx, dy, iou
 
 
+def gold(rgba: np.ndarray) -> np.ndarray:
+    """The gold paint of a cut-out: r > g > b, warm and bright (headbands, jewel settings, trim)."""
+    r, g, b, a = rgba[..., 0], rgba[..., 1], rgba[..., 2], rgba[..., 3]
+    return (a > 0.5) & (r > g) & (g > b) & (r - b > 0.25) & (g - b > 0.12) & (r > 0.45)
+
+
 def build(spec: dict, sheet: np.ndarray):
-    """Every head of the sheet on one SIZE x SIZE frame: {name: RGBA}, and what was measured."""
+    """Every head of the sheet on one SIZE x SIZE frame: {name: RGBA}, and what was measured.
+
+    A head is laid over the reference by its silhouette — unless the fighter's silhouette is
+    part of its mood (Pixolotl's gills rise and droop: `"anchor": "gold"`). Then it is laid
+    over by its gold trim alone (headband, jewel settings, collar), which never moves on the
+    head, at the size it was drawn, so the face stays put and only the gills change."""
     names = [n for row in spec["layout"] for n in row]
     faces = dict(zip(names, group(sheet[..., 3], spec["layout"])))
     ref = faces[spec["ref"]]
     rx0, ry0, rx1, ry1 = ref["head_box"]
     ref_mask = ref["head"][ry0:ry1, rx0:rx1]
+    anchor = spec.get("anchor", "silhouette")
+
+    def rigid(face):
+        x0, y0, x1, y1 = face["head_box"]
+        return gold(sheet[y0:y1, x0:x1]) & face["head"][y0:y1, x0:x1]
 
     placed = {}
     for name, f in faces.items():
         x0, y0, x1, y1 = f["head_box"]
         if f is ref:
             s, dx, dy, iou = 1.0, 0, 0, 1.0
+        elif anchor == "gold":
+            s = 1.0
+            dx, dy, iou = best_shift(rigid(ref), rigid(f))
         else:
             s, dx, dy, iou = align(ref_mask, f["head"][y0:y1, x0:x1])
         ax0, ay0, ax1, ay1 = f["all_box"]

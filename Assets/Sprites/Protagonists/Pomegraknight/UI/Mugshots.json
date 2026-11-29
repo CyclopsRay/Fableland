@@ -19,9 +19,9 @@
       "low"
     ],
     [
+      "panic",
       "critical",
-      "dead",
-      "ko"
+      "dead"
     ]
   ],
   "model": "GPT Image 2.5, in Tripo Studio (web), one 16:9 image per prompt, with one input image",
@@ -31,7 +31,7 @@
     "full": {
       "scale": 1.0,
       "overlap": 0.993,
-      "sheet_px_per_px": 1.798,
+      "sheet_px_per_px": 1.802,
       "paint": [
         9,
         5,
@@ -42,55 +42,55 @@
     "high": {
       "scale": 1.0,
       "overlap": 1.0,
-      "sheet_px_per_px": 1.798,
+      "sheet_px_per_px": 1.802,
       "paint": [
         9,
         5,
-        247,
+        246,
         251
       ]
     },
     "mid": {
       "scale": 1.0,
       "overlap": 0.997,
-      "sheet_px_per_px": 1.798,
+      "sheet_px_per_px": 1.802,
       "paint": [
         9,
         5,
-        247,
+        246,
         251
       ]
     },
     "low": {
       "scale": 1.0,
       "overlap": 0.994,
-      "sheet_px_per_px": 1.798,
+      "sheet_px_per_px": 1.802,
       "paint": [
         8,
         5,
-        247,
+        246,
         251
       ]
     },
     "critical": {
       "scale": 1.0,
-      "overlap": 0.972,
-      "sheet_px_per_px": 1.798,
+      "overlap": 0.973,
+      "sheet_px_per_px": 1.802,
       "paint": [
-        6,
+        7,
         5,
-        250,
+        249,
         251
       ]
     },
     "dead": {
-      "scale": 1.0,
-      "overlap": 0.973,
-      "sheet_px_per_px": 1.798,
+      "scale": 0.98,
+      "overlap": 0.945,
+      "sheet_px_per_px": 1.839,
       "paint": [
-        7,
+        8,
         5,
-        250,
+        248,
         251
       ]
     }

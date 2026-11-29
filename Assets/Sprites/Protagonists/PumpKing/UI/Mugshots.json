@@ -10,87 +10,86 @@
   },
   "size": 256,
   "identity": "high",
-  "source": "MUG-PUMP-A",
+  "source": "MUG-PUMP-B",
   "layout": [
     [
       "full",
       "high",
-      "mid",
-      "low"
+      "mid"
     ],
     [
+      "low",
       "critical",
-      "dead",
-      "ko"
+      "dead"
     ]
   ],
   "model": "GPT Image 2.5, in Tripo Studio (web), one 16:9 image per prompt, with one input image",
-  "prompt": "Expression sheet for a video game's health portrait: the head of the character in the reference image, drawn seven times as seven separate die-cut stickers — four in the top row, three in the bottom row — each centred in its own space with wide empty margins, nothing touching or overlapping. It is the same head every time: the same size, the same three-quarter angle facing slightly to the right, the same outline, the same hat or headgear in the same place. Only the face changes. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. The character: PumpKing, a jack-o'-lantern gentleman. His head is a round orange pumpkin with dark cracks down its left side and a crown of dry olive-brown leaves on top; below it shows the collar of his black tailcoat. His face is carved into the pumpkin: two eye holes and a jagged mouth hole, glowing amber from the candle inside, with a bright point of light in each eye. His moods show only in the shape of those carved holes and in the glow: read every brow below as the upper edge of an eye hole, every tear as a drop of molten candle wax, a blush as a warmer glow on the rind, and instead of a tongue let a thin wisp of candle smoke drift from the slack mouth. Each sticker shows the head and the very top of the shoulders only — no arms, no hands, no weapon, no body. Around each whole sticker runs one even, thick white border, like a die-cut sticker. Tears, sweat drops and sparkles stay small and close against the head, touching or overlapping it, never floating far away. Top row, left to right: (1) overjoyed — eyes closed in happy arcs, rosy cheeks, a wide open-mouthed smile, two tiny sparkles; (2) confident — eyes open and shining, a bright cheerful smile; (3) wary — a serious look, brows lowered, mouth a small firm frown, one small sweat drop; (4) hurting — eyes squeezed shut, a teardrop at the corner of each eye, mouth open in a pained cry, a small scuff mark on the cheek. Bottom row, left to right: (5) panicking — eyes wide and white with tiny pupils, tears streaming down both cheeks, mouth wide open in alarm; (6) defeated and bawling — eyes shut tight, two thick waterfalls of tears, mouth stretched wide in a loud wail; (7) knocked out — both eyes are dizzy spirals, mouth slack and open with the tongue out, three small stars circling above the head. Art style: exactly the style of the reference image — a cute chibi game character with a very large head, a bold dark outline around every shape, soft cel shading with gentle painted texture, saturated colours, crisp white highlights, big expressive eyes, lit from the upper left. Palette: pumpkin orange with burnt-orange ribs and dark brown cracks, glowing amber and yellow light in the carved holes, dry olive-brown leaves, a black collar; black outlines; white sticker borders. No text, no lettering, no numbers, no labels, no watermark, no border around the image.",
+  "prompt": "Expression sheet for a video game's health portrait: the head of the character in the reference image, drawn six times as six separate die-cut stickers in a clean 3 by 2 grid — three in the top row, three in the bottom row — each centred in its own space with wide empty margins, nothing touching or overlapping. It is the same head every time: the same size, the same three-quarter angle facing slightly to the right, the same outline, the same hat or headgear in the same place. Only the face changes. The six stickers go from full health to defeated, and every face shows this character's own personality. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. The character: PumpKing, a jack-o'-lantern king. His head is a round orange pumpkin with dark cracks down its left side and a crown of dry olive-brown leaves on top; below it shows the collar of his black tailcoat. His face is carved into the pumpkin: two eye holes and a jagged mouth hole, glowing from the candle inside; his moods show in the shape of those carved holes and in the colour of the glow. He is evil, vain and proud: while he is well he looks down on everyone, and when he is hurt he rages. He never cries. Each sticker shows the head and the very top of the shoulders only — no arms, no hands, no weapon, no body. Around each whole sticker runs one even, thick white border, like a die-cut sticker. Tears, sweat drops and sparkles stay small and close against the head, touching or overlapping it, never floating far away. Top row, left to right: (1) full health — supremely smug: his face tilted up, looking down his nose at the viewer, the eye holes narrowed into haughty half-moons, a wide, sly, superior grin, the glow a bright gold; (2) high health — condescending: one eye hole arched high in disdain, the other narrowed, a lopsided sneering smirk, a steady warm glow; (3) middle health — irritated: both eye holes lowered into a scowl, the mouth a tight jagged frown, the glow deepening to orange. Bottom row, left to right: (4) low health — angry: the eye holes slanted sharply down in rage, the mouth bared in a jagged snarl, the glow hot orange-red, a fresh crack in the rind, a small puff of steam; (5) nearly beaten — furious: roaring with rage, the mouth wide open in a jagged howl, small flames licking out of the eye holes and the mouth, the glow red-hot, cracks spreading across the rind; (6) defeated — knocked out: the candle inside snuffed out, the carved eye holes dark and empty and shaped as dizzy spirals, the mouth slack and dark with a thin curl of grey smoke rising from it, three small stars circling low around the leaves, overlapping them. Art style: exactly the style of the reference image — a cute chibi game character with a very large head, a bold dark outline around every shape, soft cel shading with gentle painted texture, saturated colours, crisp white highlights, big expressive eyes, lit from the upper left. Palette: pumpkin orange with burnt-orange ribs and dark brown cracks, glowing amber and yellow light in the carved holes, dry olive-brown leaves, a black collar; black outlines; white sticker borders. No text, no lettering, no numbers, no labels, no watermark, no border around the image.",
   "pipeline": "Tools/protagonist_art/build_mugshots.py (key, pieces, align on the reference head, one frame)",
   "measured": {
     "full": {
       "scale": 1.0,
-      "overlap": 0.989,
-      "sheet_px_per_px": 1.847,
+      "overlap": 0.987,
+      "sheet_px_per_px": 1.984,
       "paint": [
-        22,
-        5,
-        232,
-        251
+        24,
+        8,
+        242,
+        250
       ]
     },
     "high": {
       "scale": 1.0,
       "overlap": 1.0,
-      "sheet_px_per_px": 1.847,
+      "sheet_px_per_px": 1.984,
       "paint": [
-        23,
-        5,
-        234,
-        251
+        26,
+        8,
+        242,
+        250
       ]
     },
     "mid": {
       "scale": 1.0,
-      "overlap": 0.995,
-      "sheet_px_per_px": 1.847,
+      "overlap": 0.989,
+      "sheet_px_per_px": 1.984,
       "paint": [
-        23,
-        5,
-        234,
-        251
+        26,
+        8,
+        242,
+        250
       ]
     },
     "low": {
       "scale": 1.0,
-      "overlap": 0.988,
-      "sheet_px_per_px": 1.847,
+      "overlap": 0.937,
+      "sheet_px_per_px": 1.984,
       "paint": [
-        23,
-        5,
-        235,
-        251
+        14,
+        7,
+        240,
+        252
       ]
     },
     "critical": {
       "scale": 1.0,
-      "overlap": 0.983,
-      "sheet_px_per_px": 1.847,
+      "overlap": 0.976,
+      "sheet_px_per_px": 1.984,
       "paint": [
-        21,
-        5,
-        234,
+        26,
+        7,
+        241,
         251
       ]
     },
     "dead": {
       "scale": 1.0,
-      "overlap": 0.987,
-      "sheet_px_per_px": 1.847,
+      "overlap": 0.925,
+      "sheet_px_per_px": 1.984,
       "paint": [
-        22,
+        26,
         5,
-        235,
+        242,
         251
       ]
     }

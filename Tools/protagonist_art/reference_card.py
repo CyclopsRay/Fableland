@@ -37,6 +37,11 @@ CARDS = {
 }
 
 
+# Extra cards: file stem -> (fighter, mirrored). Every set faces right (the owner, 2026-11-29);
+# Sifu Pangda's art faces left, so his card is mirrored before the model sees it.
+EXTRA = {"SifuPangda-right": ("Sifu Pangda", True)}
+
+
 def painted(im: Image.Image) -> Image.Image:
     """The picture cropped to its paint."""
     box = im.getchannel("A").point(lambda a: 255 if a > 16 else 0).getbbox()
@@ -48,9 +53,14 @@ def fit(im: Image.Image, w: int, h: int) -> Image.Image:
     return im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
 
 
-def card(name: str) -> Image.Image:
+def card(name: str, mirrored: bool = False) -> Image.Image:
     path, head = CARDS[name]
     figure = painted(Image.open(ART / path).convert("RGBA"))
+    if mirrored:
+        figure = figure.transpose(Image.FLIP_LEFT_RIGHT)
+        if head is not None:
+            x0, y0, x1, y1 = head
+            head = (1.0 - x1, y0, 1.0 - x0, y1)
     out = Image.new("RGBA", (W, H), GROUND + (255,))
     pad = 48
     if head is None:
@@ -70,14 +80,17 @@ def card(name: str) -> Image.Image:
 def main() -> int:
     out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else OUT
     skip = {sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--out" and i + 1 < len(sys.argv)}
-    wanted = [a for a in sys.argv[1:] if not a.startswith("--") and a not in skip] or list(CARDS)
+    jobs = {n.replace(" ", ""): (n, False) for n in CARDS} | EXTRA
+    wanted = [a for a in sys.argv[1:] if not a.startswith("--") and a not in skip] or list(jobs)
     out.mkdir(parents=True, exist_ok=True)
-    for name in wanted:
-        if name not in CARDS:
-            print(f"unknown fighter '{name}' (have: {', '.join(CARDS)})", file=sys.stderr)
+    for stem in wanted:
+        stem = stem.replace(" ", "")
+        if stem not in jobs:
+            print(f"unknown card '{stem}' (have: {', '.join(jobs)})", file=sys.stderr)
             return 2
-        dst = out / f"{name.replace(' ', '')}.jpg"
-        card(name).save(dst, quality=92, optimize=True)
+        name, mirrored = jobs[stem]
+        dst = out / f"{stem}.jpg"
+        card(name, mirrored).save(dst, quality=92, optimize=True)
         print(f"  {name}: {dst.relative_to(REPO) if dst.is_relative_to(REPO) else dst} ({dst.stat().st_size // 1024} KB)")
     return 0
 
