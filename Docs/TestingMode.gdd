@@ -17,9 +17,13 @@ Code (proposed, §8): `Scripts/Testing/` (the setup, its store, the screen), a s
 1. 2026-11-30, with the main page: "Testing is that we can select an arbitrary level to test,
    basically what we already have in the map creation, but a real match that you can config your
    item, character set, day, tier and so on."
-2. 2026-11-30: "We dont need a seperate testing bottom. It is the DEBUG. everything related to
-   testing and debugging should be enabled under the debug mode." (`Docs/MainPage.gdd` brief 14)
-3. 2026-11-30: "Now let's design the testing mode. The testing mode is basically an DIY mode that
+2. 2026-11-30: "debug mode is that bottom that always on the screen in the game."
+   (`Docs/MainPage.gdd` brief 13)
+3. 2026-11-30: "We dont need a seperate testing bottom. It is the DEBUG. everything related to
+   testing and debugging should be enabled under the debug mode." (`Docs/MainPage.gdd` brief 14;
+   relayed to this design by the integrator as the owner's ruling: Testing has no icon of its own,
+   it lives under DEBUG mode)
+4. 2026-11-30: "Now let's design the testing mode. The testing mode is basically an DIY mode that
    you can build your team freely and challenge any level freely. We already have that feature in
    the map creation, but now only that we should be able to set everything related to the game
    fight. For the first version it doesn't need to be artistically beautiful, but must allow to
@@ -197,15 +201,22 @@ Esc = Back (to the title screen). Enter = FIGHT. Tab moves between fields (Godot
 
 ## 5. The flow
 
-### 5.1 Getting in — under DEBUG
+### 5.1 Getting in — under DEBUG (the owner's ruling)
 
-The owner's brief 14: there is no Testing button of its own; testing lives under the **DBG** switch
-(`DebugManager.Instance.Enabled`, the always-visible button in debug builds).
+Testing has **no icon or button of its own**; it lives under **DEBUG mode**, "that bottom that
+always on the screen in the game": the **DBG** button (`DebugManager.Instance.Enabled`; the button
+shows in debug builds). The main page's icon row has no Testing (`Docs/MainPage.gdd` §5b, §9).
 
-- **Today** (`Scenes/Menu.tscn`): a **Testing** button in the menu column, shown only while DBG is
-  on (it appears and disappears as DBG is switched).
-- **On the new main page** (`Docs/MainPage.gdd`, not built): it has no icon for it — where it
-  appears there is the owner's call (Q1).
+- While DBG is on, a **TESTING** button appears under it, beside SKIP, the way SKIP appears. The
+  DBG overlay is the same on every screen, so this is the entry on today's menu and on the new main
+  page alike, and the menu itself is not changed. (Placement provisional.)
+- It opens the setup when no run is being played: from the title screen, the map editor's browser
+  or the run-over screen. During a run (the map, a shelter, an event, a run's fight) it does not
+  open, and says why: "Testing opens from the title screen — Save & Quit first", since a run's
+  progress since its last checkpoint lives only in memory. (Provisional.)
+- During a test fight it reads **SETUP** and abandons the fight back to the setup, the same as the
+  pause menu's Save & Quit there.
+- Switching DBG off hides the button; a Testing screen already open stays usable until you leave it.
 
 ### 5.2 Launching — the run's own path
 
@@ -289,11 +300,12 @@ checkpoints; `EndRun` **deletes** the active slot. A test must never reach them.
 | `Scripts/Run/RunState.Sandbox.cs` | orchestration | `BeginTestFight(TestSetup)`: the sandbox run (§5.2), the exits (§5.4), `LeaveSandbox()`; the flag that guards saving (§7). |
 | `RunState.BuildAdventure(node, …)` | orchestration | Extracted from `BeginAdventure` with no change in behaviour; both paths call it. The run check proves the run path unchanged. |
 | `Scripts/Testing/TestingSetupController.cs` + `Scenes/Testing/TestingSetup.tscn` | presentation | The screen (§4), built in code like the debug pages. |
-| `MenuController` | presentation | The Testing button, shown while DBG is on (a `DebugManager.EnabledChanged` event). |
+| `DebugManager` | presentation (debug) | The TESTING button under DBG, shown while debug is on (§5.1): opens the setup, refuses during a run, abandons a test fight. `MenuController` is not touched. |
 | The arena (`GameManager`) | — | **No change.** (One optional nicety, Q-free: the HUD's *Finish the Day* reads "Back to setup" in a sandbox, a label the run supplies.) |
 
 Additive: no table, kit or mission changes. Two seams in core files — the builder extraction and
-the sandbox exits — both in `RunState`, the module that owns them (T00 rule 2).
+the sandbox exits — both in `RunState`, the module that owns them (T00 rule 2). The entry is one
+button on the debug overlay.
 
 ## 9. QA (proposal for step 2)
 
@@ -322,7 +334,7 @@ override beyond what a run can produce (Q2, Q3); several fights in a row with th
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q1 | Where does Testing open from? Today: a Testing button on the title menu while DBG is on. On the new main page there is no icon — show a small "Testing" button next to DBG while it is on, or put it on the debug page (key 4)? | The title screen while DBG is on (menu today; next to DBG on the new page). |
+| Q1 | ~~Where does Testing open from?~~ **Settled by the owner (2026-11-30):** under DEBUG mode, no icon of its own. The design puts a TESTING button under DBG while debug is on (§5.1). | — |
 | Q2 | "Tier" — is it the **node level** LV1–6 (Trip … Rout: how hard the goal is), or the **foe level** 1–8 (Fairytale … God-Forbid: how strong foes are)? Today the day sets the foe level (7–8 only in zone 6). Should the foe level also be settable directly, apart from the day? | Tier = node level. Add a direct foe-level setting (one new handshake field; default "from the day"). |
 | Q3 | v1 sets everything a *run* can produce. Should it also change things a run cannot — a foe mix (none / crabs / gulls), boss HP or damage, mission timers, character stats? | Not in v1. Table numbers belong to the tuning overlay (30-DATA §4) — a later page Testing can open. A "no periodic foes" switch is the one worth adding soon. |
 | Q4 | After a fight, the setup comes back unchanged. Also offer "carry the aftermath" (HP left, rings, items used) for fights in a row? | Unchanged in v1, with **Fight again**. |
@@ -334,6 +346,7 @@ override beyond what a run can produce (Q2, Q3); several fights in a row with th
 | Date | Decision | Why | By |
 |---|---|---|---|
 | 2026-11-30 | Testing is a real match: the run's arena entered through the run's handshake; no fight code knows it is a test. | The owner: "a real match"; the task: no special-case fight code. | the owner (brief), design |
-| 2026-11-30 | It lives under DEBUG: shown only while the DBG switch is on; no icon of its own. | The owner's brief 14. | the owner |
+| 2026-11-30 | No icon or button of its own: Testing is entered under DEBUG mode (the DBG switch, the button always on screen); the main page's icon row has no Testing. | The owner's briefs 13–14, relayed as a ruling for this design. | the owner |
+| 2026-11-30 | (provisional) The entry is a TESTING button under DBG, beside SKIP, while debug is on; it opens from outside a run and refuses during one. | "Under DEBUG" taken literally: the same entry on every screen, nothing added to the menu the main page will replace. | design |
 | 2026-11-30 | (provisional) A sandbox run that is never saved, with every exit leading back to an unchanged setup; the slot folder redirected while it lives. | `SaveActiveRun` claims slot 1 and `EndRun` deletes the active slot; the player's saves must be untouchable. | design |
 | 2026-11-30 | (provisional) v1 edits every input a fight reads — the handshake and the run state — and shows table numbers read-only. | The owner: "edit everything … then we can test a fight"; table editing is the tuning overlay's job. | design, Q3 |
