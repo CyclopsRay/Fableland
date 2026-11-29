@@ -56,6 +56,23 @@ public static class SaveGameService
         return new SaveSlotInfo(slot, true, $"{seed}  •  {day}");
     }
 
+    /// <summary>The slot whose file was written last — the run the title page's zone 6
+    /// continues (Docs/MainPage.gdd §4) — or -1 when every slot is empty. A file that cannot be
+    /// read still counts: it is the last run, and loading it says why it cannot go on.</summary>
+    public static int LastWrittenSlot()
+    {
+        int last = -1;
+        DateTime newest = DateTime.MinValue;
+        for (int slot = 0; slot < SlotCount; slot++)
+        {
+            string path = SlotPath(slot);
+            if (!File.Exists(path)) continue;
+            DateTime written = File.GetLastWriteTimeUtc(path);
+            if (last < 0 || written > newest) { last = slot; newest = written; }
+        }
+        return last;
+    }
+
     public static bool TryRead(int slot, out RunSaveData save, out string error)
     {
         save = null;

@@ -1,6 +1,95 @@
-[gd_scene load_steps=2 format=3 uid="uid://bmenu0fableland01"]
+[gd_scene load_steps=22 format=3 uid="uid://bmenu0fableland01"]
 
 [ext_resource type="Script" path="res://Scripts/Menu/MenuController.cs" id="1"]
+[ext_resource type="Script" path="res://Scripts/Menu/MainPage.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/bg_rest.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/bg_colour.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/void_king_blur.png" id="5"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/void_king_smile.png" id="6"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/fighter_Pixolotl.png" id="7"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/fighter_PumpKing.png" id="8"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/fighter_Cleopastar.png" id="9"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/fighter_SifuPangda.png" id="10"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/fighter_Pomegraknight.png" id="11"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/icon_settings.svg" id="12"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/icon_mapcreation.svg" id="13"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/icon_credits.svg" id="14"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/icon_trophy.svg" id="15"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/icon_dictionary.svg" id="16"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/icon_quit.svg" id="17"]
+
+[sub_resource type="StyleBoxFlat" id="IconNormal"]
+content_margin_left = 13.0
+content_margin_top = 13.0
+content_margin_right = 13.0
+content_margin_bottom = 13.0
+bg_color = Color(0.07, 0.06, 0.09, 0.62)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.88, 0.8, 0.62, 0.55)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+corner_detail = 12
+
+[sub_resource type="StyleBoxFlat" id="IconHover"]
+content_margin_left = 13.0
+content_margin_top = 13.0
+content_margin_right = 13.0
+content_margin_bottom = 13.0
+bg_color = Color(0.1, 0.08, 0.12, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.86, 0.6, 0.95)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+corner_detail = 12
+
+[sub_resource type="StyleBoxFlat" id="IconPressed"]
+content_margin_left = 13.0
+content_margin_top = 13.0
+content_margin_right = 13.0
+content_margin_bottom = 13.0
+bg_color = Color(0.03, 0.02, 0.04, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.93, 0.76, 0.38, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+corner_detail = 12
+
+[sub_resource type="StyleBoxFlat" id="IconFocus"]
+content_margin_left = 13.0
+content_margin_top = 13.0
+content_margin_right = 13.0
+content_margin_bottom = 13.0
+draw_center = false
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.93, 0.76, 0.38, 0.85)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+corner_detail = 12
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
 
 [node name="Menu" type="Control"]
 anchors_preset = 15
@@ -8,42 +97,244 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
 
-[node name="Bg" type="ColorRect" parent="."]
+[node name="Page" type="Control" parent="."]
+clip_contents = true
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.06, 0.06, 0.09, 1)
+script = ExtResource("2")
+LandInColour = ExtResource("4")
 
-[node name="Title" type="Label" parent="."]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -200.0
-offset_top = 120.0
-offset_right = 200.0
-offset_bottom = 170.0
-theme_override_font_sizes/font_size = 40
-text = "FABLELAND"
-horizontal_alignment = 1
+[node name="Stage" type="Node2D" parent="Page"]
+
+[node name="Land" type="Sprite2D" parent="Page/Stage"]
+texture = ExtResource("3")
+centered = false
+
+[node name="VoidKing" type="Sprite2D" parent="Page/Stage"]
+modulate = Color(1, 1, 1, 0.55)
+position = Vector2(751.1, 76.5)
+scale = Vector2(0.2638, 0.2638)
+texture = ExtResource("5")
+centered = false
+
+[node name="VoidKingSmile" type="Sprite2D" parent="Page/Stage"]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(761.7, 87.1)
+scale = Vector2(0.2638, 0.2638)
+texture = ExtResource("6")
+centered = false
+
+[node name="Fighter1" type="Sprite2D" parent="Page/Stage"]
+editor_description = "Zone 1: Pixolotl"
+position = Vector2(520, 205)
+scale = Vector2(0.333333, 0.333333)
+texture = ExtResource("7")
+
+[node name="Fighter2" type="Sprite2D" parent="Page/Stage"]
+editor_description = "Zone 2: PumpKing"
+position = Vector2(1220, 200)
+scale = Vector2(0.300000, 0.300000)
+texture = ExtResource("8")
+
+[node name="Fighter3" type="Sprite2D" parent="Page/Stage"]
+editor_description = "Zone 3: Cleopastar"
+position = Vector2(360, 520)
+scale = Vector2(0.591133, 0.591133)
+texture = ExtResource("9")
+
+[node name="Fighter4" type="Sprite2D" parent="Page/Stage"]
+editor_description = "Zone 4: SifuPangda"
+position = Vector2(1490, 540)
+scale = Vector2(0.587798, 0.587798)
+texture = ExtResource("10")
+
+[node name="Fighter5" type="Sprite2D" parent="Page/Stage"]
+editor_description = "Zone 5: Pomegraknight"
+position = Vector2(880, 760)
+scale = Vector2(0.649746, 0.649746)
+texture = ExtResource("11")
+
+[node name="Zone1" type="Polygon2D" parent="Page/Stage"]
+visible = false
+color = Color(0, 0.78, 0.7, 0.35)
+polygon = PackedVector2Array(0, 0, 620, 0, 690, 80, 700, 180, 680, 260, 640, 330, 620, 410, 580, 390, 500, 365, 400, 345, 300, 325, 200, 310, 100, 278, 0, 262)
+
+[node name="Zone2" type="Polygon2D" parent="Page/Stage"]
+visible = false
+color = Color(0.86, 0.16, 0.24, 0.35)
+polygon = PackedVector2Array(1150, 0, 1792, 0, 1792, 268, 1700, 285, 1600, 305, 1500, 325, 1400, 335, 1300, 345, 1200, 362, 1150, 390, 1170, 300, 1110, 230, 1060, 140, 1080, 80)
+
+[node name="Zone3" type="Polygon2D" parent="Page/Stage"]
+visible = false
+color = Color(1, 0.55, 0, 0.35)
+polygon = PackedVector2Array(0, 262, 100, 278, 200, 310, 300, 325, 400, 345, 500, 365, 580, 390, 620, 410, 650, 550, 600, 640, 560, 720, 490, 790, 450, 860, 420, 1024, 0, 1024)
+
+[node name="Zone4" type="Polygon2D" parent="Page/Stage"]
+visible = false
+color = Color(0.16, 0.63, 0.24, 0.35)
+polygon = PackedVector2Array(1150, 390, 1200, 362, 1300, 345, 1400, 335, 1500, 325, 1600, 305, 1700, 285, 1792, 268, 1792, 1024, 1430, 1024, 1380, 840, 1300, 770, 1240, 700, 1170, 620, 1080, 550, 1140, 470)
+
+[node name="Zone5" type="Polygon2D" parent="Page/Stage"]
+visible = false
+color = Color(1, 0.35, 0.67, 0.35)
+polygon = PackedVector2Array(650, 550, 760, 615, 860, 560, 930, 505, 1000, 545, 1080, 550, 1170, 620, 1240, 700, 1300, 770, 1380, 840, 1430, 1024, 420, 1024, 450, 860, 490, 790, 560, 720, 600, 640)
+
+[node name="Zone6" type="Polygon2D" parent="Page/Stage"]
+visible = false
+color = Color(0.55, 0.24, 1, 0.35)
+polygon = PackedVector2Array(620, 0, 1150, 0, 1080, 80, 1060, 140, 1110, 230, 1170, 300, 1150, 390, 1140, 470, 1080, 550, 1000, 545, 930, 505, 860, 560, 760, 615, 650, 550, 620, 410, 640, 330, 680, 260, 700, 180, 690, 80)
+
+[node name="Shade" type="ColorRect" parent="Page"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.02, 0.04, 0.62)
+
+[node name="Chrome" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Icons" type="HBoxContainer" parent="Chrome"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -80.0
+offset_right = 340.0
+offset_bottom = -24.0
+grow_vertical = 0
+theme_override_constants/separation = 12
+
+[node name="SettingsButton" type="Button" parent="Chrome/Icons"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+tooltip_text = "Settings"
+theme_override_colors/icon_normal_color = Color(0.95, 0.91, 0.82, 1)
+theme_override_colors/icon_focus_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_pressed_color = Color(0.93, 0.76, 0.38, 1)
+theme_override_styles/focus = SubResource("IconFocus")
+theme_override_styles/hover = SubResource("IconHover")
+theme_override_styles/pressed = SubResource("IconPressed")
+theme_override_styles/normal = SubResource("IconNormal")
+icon = ExtResource("12")
+icon_alignment = 1
+expand_icon = true
+
+[node name="MapCreationButton" type="Button" parent="Chrome/Icons"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+tooltip_text = "Map Creation"
+theme_override_colors/icon_normal_color = Color(0.95, 0.91, 0.82, 1)
+theme_override_colors/icon_focus_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_pressed_color = Color(0.93, 0.76, 0.38, 1)
+theme_override_styles/focus = SubResource("IconFocus")
+theme_override_styles/hover = SubResource("IconHover")
+theme_override_styles/pressed = SubResource("IconPressed")
+theme_override_styles/normal = SubResource("IconNormal")
+icon = ExtResource("13")
+icon_alignment = 1
+expand_icon = true
+
+[node name="CreditsButton" type="Button" parent="Chrome/Icons"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+tooltip_text = "Credits"
+theme_override_colors/icon_normal_color = Color(0.95, 0.91, 0.82, 1)
+theme_override_colors/icon_focus_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_pressed_color = Color(0.93, 0.76, 0.38, 1)
+theme_override_styles/focus = SubResource("IconFocus")
+theme_override_styles/hover = SubResource("IconHover")
+theme_override_styles/pressed = SubResource("IconPressed")
+theme_override_styles/normal = SubResource("IconNormal")
+icon = ExtResource("14")
+icon_alignment = 1
+expand_icon = true
+
+[node name="TrophyButton" type="Button" parent="Chrome/Icons"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+tooltip_text = "Trophy"
+theme_override_colors/icon_normal_color = Color(0.95, 0.91, 0.82, 1)
+theme_override_colors/icon_focus_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_pressed_color = Color(0.93, 0.76, 0.38, 1)
+theme_override_styles/focus = SubResource("IconFocus")
+theme_override_styles/hover = SubResource("IconHover")
+theme_override_styles/pressed = SubResource("IconPressed")
+theme_override_styles/normal = SubResource("IconNormal")
+icon = ExtResource("15")
+icon_alignment = 1
+expand_icon = true
+
+[node name="DictionaryButton" type="Button" parent="Chrome/Icons"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+tooltip_text = "Dictionary"
+theme_override_colors/icon_normal_color = Color(0.95, 0.91, 0.82, 1)
+theme_override_colors/icon_focus_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_pressed_color = Color(0.93, 0.76, 0.38, 1)
+theme_override_styles/focus = SubResource("IconFocus")
+theme_override_styles/hover = SubResource("IconHover")
+theme_override_styles/pressed = SubResource("IconPressed")
+theme_override_styles/normal = SubResource("IconNormal")
+icon = ExtResource("16")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Note" type="Label" parent="Chrome"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 26.0
+offset_top = -120.0
+offset_right = 526.0
+offset_bottom = -90.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.96, 0.93, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.07, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+
+[node name="QuitButton" type="Button" parent="Chrome"]
+custom_minimum_size = Vector2(56, 56)
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -80.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+tooltip_text = "Quit"
+theme_override_colors/icon_normal_color = Color(0.95, 0.91, 0.82, 1)
+theme_override_colors/icon_focus_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_pressed_color = Color(0.93, 0.76, 0.38, 1)
+theme_override_styles/focus = SubResource("IconFocus")
+theme_override_styles/hover = SubResource("IconHover")
+theme_override_styles/pressed = SubResource("IconPressed")
+theme_override_styles/normal = SubResource("IconNormal")
+icon = ExtResource("17")
+icon_alignment = 1
+expand_icon = true
 
 [node name="Center" type="CenterContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-
-[node name="VBox" type="VBoxContainer" parent="Center"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 16
-
-[node name="MapCreationButton" type="Button" parent="Center/VBox"]
-custom_minimum_size = Vector2(200, 56)
-layout_mode = 2
-text = "Map Creation"
-
-[node name="StartButton" type="Button" parent="Center/VBox"]
-custom_minimum_size = Vector2(200, 56)
-layout_mode = 2
-text = "Play"
+mouse_filter = 2
 
 [node name="SlotPanel" type="VBoxContainer" parent="Center"]
 visible = false

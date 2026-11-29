@@ -855,7 +855,8 @@ public partial class AudioCheck : Node
             Expect(heard.Contains("flow/menu.enter"), "screens: the title menu did not raise flow/menu.enter");
             Expect(_d.Profile?.Id == MusicProfiles.Menu, "screens: the title menu did not ask for the menu's music");
             var back = menu.GetNode<Button>("Center/SlotPanel/BackButton");
-            var start = menu.GetNode<Button>("Center/VBox/StartButton");
+            // Any icon of the title page will do; Credits only shows a note (no screen yet).
+            var start = menu.GetNode<Button>("Chrome/Icons/CreditsButton");
             start.EmitSignal(Control.SignalName.MouseEntered);
             start.EmitSignal(BaseButton.SignalName.Pressed);
             back.EmitSignal(BaseButton.SignalName.Pressed);

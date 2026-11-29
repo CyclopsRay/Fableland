@@ -1,0 +1,225 @@
+namespace Fableland.Menu.Dev;
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
+using Fableland.Run;
+using Godot;
+
+/// <summary>
+/// Dev check and capture for the title page (Docs/MainPage.gdd §4): opens the real Menu scene,
+/// points the mouse at each zone the way a player does (pushed input) and checks what answers —
+/// the hovered zone, a protagonist answering for its realm over a chasm, the VOID king's smile,
+/// the save slots on zone 5, zone 6 with nothing to continue and with a broken save, nothing on
+/// zones 1–4 — and that "the last run" is the slot written last.
+///
+///     Godot --headless --path . res://Scenes/Dev/MainPageCheck.tscn            # exit 0 = clean
+///     open -g -n -W --env HOME=/scratch -a /Applications/Godot_mono.app --args --path "$PWD" \
+///         --resolution 1152x648 res://Scenes/Dev/MainPageCheck.tscn -- --out=/abs/dir
+///
+/// In a window, <c>--out</c> also saves the page at rest, with zone 5 hovered, with zone 6 hovered
+/// (the spiral is the system cursor, which no capture holds, so it is painted into that picture
+/// where the mouse is) and with the save slots open. Saves go to a scratch folder: the player's
+/// own slots are never touched.
+/// </summary>
+public partial class MainPageCheck : Node
+{
+    // Points of the background (its pixels) that belong to one zone and no protagonist.
+    private static readonly Vector2[] Probe =
+    {
+        Vector2.Zero,
+        new(300f, 90f),     // 1 the Forgotten City
+        new(1560f, 120f),   // 2 the Kingdom of Horror
+        new(150f, 760f),    // 3 Starland
+        new(1680f, 820f),   // 4 the Banboo Maze
+        new(1150f, 900f),   // 5 the Vanilla Kingdom's harbour
+        new(890f, 330f),    // 6 the typhoon
+    };
+
+    private readonly List<string> _failures = new();
+    private string _outDir;
+    private string _scratch;
+    private Control _menu;
+    private MainPage _page;
+
+    public override async void _Ready()
+    {
+        foreach (string arg in OS.GetCmdlineUserArgs())
+            if (arg.StartsWith("--out=")) _outDir = arg["--out=".Length..];
+        string savesBefore = SaveGameService.DirectoryOverride;
+        _scratch = Path.Combine(Path.GetTempPath(), "fableland-mainpage-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(_scratch);
+            SaveGameService.DirectoryOverride = _scratch;          // never the player's own slots
+            if (Fableland.Debug.DebugManager.Instance is { } debug) debug.Visible = false;   // its DBG button is in every picture otherwise
+            if (!string.IsNullOrEmpty(_outDir)) Directory.CreateDirectory(_outDir);
+            CheckLastWrittenSlot();
+            await Run();
+        }
+        catch (Exception e)
+        {
+            _failures.Add("the check threw: " + e);
+        }
+        finally
+        {
+            SaveGameService.DirectoryOverride = savesBefore;
+            try { Directory.Delete(_scratch, true); } catch { /* a leftover temp folder is harmless */ }
+        }
+        foreach (string failure in _failures) GD.PrintErr("MainPageCheck: FAIL " + failure);
+        GD.Print(_failures.Count == 0 ? "MainPageCheck: clean" : $"MainPageCheck: {_failures.Count} failure(s)");
+        GetTree().Quit(_failures.Count == 0 ? 0 : 1);
+    }
+
+    private async Task Run()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        _menu = ResourceLoader.Load<PackedScene>("res://Scenes/Menu.tscn").Instantiate<Control>();
+        AddChild(_menu);
+        GD.Print($"MainPageCheck: the title page opened in {clock.ElapsedMilliseconds} ms (load, mipmaps, masks)");
+        _page = _menu.GetNode<MainPage>("Page");
+        var slots = _menu.GetNode<Control>("Center/SlotPanel");
+        var status = _menu.GetNode<Label>("Center/SlotPanel/Status");
+        var back = _menu.GetNode<Button>("Center/SlotPanel/BackButton");
+        await Frames(3);
+
+        // Where the mouse is decides the zone: each realm, the typhoon, and a protagonist over a
+        // chasm answering for its own realm.
+        for (int zone = 1; zone <= MainPage.Zones; zone++)
+            Expect(_page.ZoneAt(Page(Probe[zone])) == zone, $"the probe of zone {zone} reads zone {_page.ZoneAt(Page(Probe[zone]))}");
+        bool pictures = _page.GetNode<Sprite2D>("Stage/Fighter5").Texture.GetImage() != null;
+        if (pictures)
+        {
+            // Pomegraknight's raised sword reaches into the abyss (zone 6's outline); Cleopastar's
+            // cobra staff reaches over the chasm into zone 1's. Each answers for its own realm,
+            // and the void just beyond each picture does not.
+            Expect(_page.ZoneAt(Page(new Vector2(980f, 526f))) == 5, "Pomegraknight's sword over the abyss is not zone 5");
+            Expect(_page.ZoneAt(Page(new Vector2(975f, 480f))) == MainPage.Typhoon, "the abyss above the sword is not the typhoon");
+            Expect(_page.ZoneAt(Page(new Vector2(246f, 300f))) == 3, "Cleopastar's staff over zone 1 is not zone 3");
+            Expect(_page.ZoneAt(Page(new Vector2(246f, 270f))) == 1, "zone 1 just above Cleopastar's staff is not zone 1");
+        }
+        else GD.Print("MainPageCheck: no pictures to read (headless) — the protagonists' own shapes are not checked");
+
+        await Shoot("mainpage_rest");
+
+        await Hover(Probe[5]);
+        Expect(_page.HoveredZone == 5, $"pointing at zone 5 hovers zone {_page.HoveredZone}");
+        await Shoot("mainpage_zone5");
+
+        await Hover(Probe[MainPage.Typhoon]);
+        Expect(_page.HoveredZone == MainPage.Typhoon, $"pointing at the typhoon hovers zone {_page.HoveredZone}");
+        var smile = _page.GetNode<Sprite2D>("Stage/VoidKingSmile");
+        Expect(smile.Modulate.A > 0.99f, $"the VOID king's smile shows at {smile.Modulate.A:0.00} on hover");
+        await Shoot("mainpage_zone6", cursorAt: Page(Probe[MainPage.Typhoon]));
+
+        // Clicks. Zones 1–4: nothing. Zone 5: the save slots, the page shaded and quiet.
+        for (int zone = 1; zone <= 4; zone++)
+        {
+            await Click(Probe[zone]);
+            Expect(!slots.Visible, $"a click on zone {zone} opened the save slots");
+        }
+        await Click(Probe[5]);
+        Expect(slots.Visible, "a click on Pomegraknight's realm did not open the save slots");
+        await Frames(2);
+        Expect(_page.HoveredZone == 0 && _page.GetNode<Control>("Shade").Visible, "the page is not quiet and shaded under the save slots");
+        await Shoot("mainpage_slots");
+        back.EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames(2);
+        Expect(!slots.Visible, "Back did not close the save slots");
+
+        // Zone 6 with nothing to continue: the save slots, where an empty one starts a new game.
+        await Click(Probe[MainPage.Typhoon]);
+        Expect(slots.Visible && !status.Visible, "zone 6 with no save did not open the save slots, quietly");
+        back.EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames(2);
+
+        // Zone 6 when the last save is broken: the save slots, saying why.
+        File.WriteAllText(Path.Combine(_scratch, "slot_2.json"), "{ this is not a save");
+        await Click(Probe[MainPage.Typhoon]);
+        Expect(slots.Visible && status.Visible && status.Text.Contains("slot 2"),
+            $"zone 6 with a broken last save did not say so in the save slots (status: \"{status.Text}\")");
+        back.EmitSignal(BaseButton.SignalName.Pressed);
+        File.Delete(Path.Combine(_scratch, "slot_2.json"));
+
+        _menu.QueueFree();
+        await Frames(2);
+    }
+
+    /// <summary>"The last run" is the slot written last, whatever its number; none is -1.</summary>
+    private void CheckLastWrittenSlot()
+    {
+        Expect(SaveGameService.LastWrittenSlot() == -1, "an empty save folder has a last run");
+        string first = Path.Combine(_scratch, "slot_1.json"), third = Path.Combine(_scratch, "slot_3.json");
+        File.WriteAllText(first, "{}");
+        File.WriteAllText(third, "{}");
+        File.SetLastWriteTimeUtc(third, DateTime.UtcNow.AddMinutes(-5));
+        Expect(SaveGameService.LastWrittenSlot() == 0, $"slot 1, written last, is not the last run ({SaveGameService.LastWrittenSlot()})");
+        File.SetLastWriteTimeUtc(third, DateTime.UtcNow.AddMinutes(5));
+        Expect(SaveGameService.LastWrittenSlot() == 2, $"slot 3, written last, is not the last run ({SaveGameService.LastWrittenSlot()})");
+        File.Delete(first);
+        File.Delete(third);
+    }
+
+    private Vector2 Page(Vector2 backgroundPixel) => _page.PagePoint(backgroundPixel);
+
+    /// <summary>Hold the mouse on a point for a second (the fades take 0.4 s in, 0.6 s out). In
+    /// a window the system's own cursor sends events too — or leaves the window — and takes the
+    /// hover back, so the pushed one is pushed again every frame.</summary>
+    private async Task Hover(Vector2 backgroundPixel)
+    {
+        Vector2 at = Page(backgroundPixel);
+        ulong until = Time.GetTicksMsec() + 1000;
+        while (Time.GetTicksMsec() < until)
+        {
+            GetViewport().PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at }, true);
+            await Frames(1);
+        }
+    }
+
+    private async Task Click(Vector2 backgroundPixel)
+    {
+        Vector2 at = Page(backgroundPixel);
+        GetViewport().PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at }, true);
+        await Frames(1);
+        foreach (bool pressed in new[] { true, false })
+            GetViewport().PushInput(new InputEventMouseButton
+            {
+                Position = at, GlobalPosition = at, ButtonIndex = MouseButton.Left,
+                ButtonMask = pressed ? MouseButtonMask.Left : 0, Pressed = pressed,
+            }, true);
+        await Frames(2);
+    }
+
+    private async Task Shoot(string name, Vector2? cursorAt = null)
+    {
+        if (string.IsNullOrEmpty(_outDir) || DisplayServer.GetName() == "headless") return;
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        Image image = GetViewport().GetTexture().GetImage();
+        if (cursorAt is Vector2 at && _page.SpiralCursor?.GetImage() is Image spiral)
+        {
+            // The viewport may be drawn at a larger scale than its own size (a hi-dpi screen).
+            // Its picture has no alpha: blending into it needs one, or the cursor is a square.
+            float scale = image.GetWidth() / GetViewport().GetVisibleRect().Size.X;
+            image.Convert(Image.Format.Rgba8);
+            spiral.Convert(Image.Format.Rgba8);
+            Vector2I size = new(Mathf.RoundToInt(spiral.GetWidth() * scale), Mathf.RoundToInt(spiral.GetHeight() * scale));
+            spiral.Resize(size.X, size.Y, Image.Interpolation.Bilinear);
+            image.BlendRect(spiral, new Rect2I(Vector2I.Zero, size), (Vector2I)(at * scale) - size / 2);
+        }
+        string file = Path.Combine(_outDir, name + ".png");
+        Error error = image.SavePng(file);
+        Expect(error == Error.Ok, $"could not write {file}: {error}");
+        GD.Print($"MainPageCheck: wrote {file} ({image.GetWidth()}x{image.GetHeight()})");
+    }
+
+    private async Task Frames(int count)
+    {
+        for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private void Expect(bool condition, string failure)
+    {
+        if (!condition) _failures.Add(failure);
+    }
+}
