@@ -209,6 +209,38 @@
    "prompt": "Concept art for the save screen of a 2.5D fighting game whose worlds are torn from storybooks, 16:9, painted in the same loose watercolour and ink as the reference painting at the top right of the attached board: washed, pale tones, rough paper, dramatic light. Follow the hand-drawn sketch on the left of the board for the layout. A large open book lies in the middle, seen slightly from above; each save is one spread, and the edges of many pages are stacked on its left side. On the left page: a heading, a row of three small round portrait medallions of fighters (faces like those at the bottom right of the board), each with a small round gem beneath it, then two short lines of text. A ribbon bookmark hangs from the top of the gutter with a little paper tag on it. The right page holds a few handwritten lines. Top left: an oil lamp on a tall stand, its small flame glowing. Top right: a round-topped wooden post with a big white feather quill leaning against it. Bottom left and bottom right: a simple painted arrow on each side for turning the pages. Setting: the book rests on an old wooden desk lit by the lamp; at the edges of the picture the darkness of the VOID creeps in, scattered with tiny stars. Text: write only Save 1 as the heading, Day 12 as the second line and SEED on the bookmark's tag; every other line is illegible handwriting. No logo, no interface frame."
   },
   {
+   "id": "SB-A-CLEAN",
+   "file": "SB-A-CLEAN.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/SB-A-CLEAN.png",
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 2069585,
+   "generated": "2026-11-30 01:25",
+   "model": "Nano Banana Pro",
+   "source": "Tripo Studio web / generate-image/20261130/ce7044cc-7a8d-4207-95ee-40e0adaf1de4/image.png",
+   "input": "SB-A (from the Tripo history)",
+   "what": "The owner picked SB-A (2026-11-30): its pages clean (the save's content is the game's own), the tag blank (the game writes the seed).",
+   "prompt": "Edit the attached picture. Keep everything exactly as it is: the desk, the open book and its stacked page edges, the lamp and its flame, the post with the feather quill, the two arrows, the red ribbon bookmark and its paper tag, the darkness with stars at the edges, the watercolour style and the light. Change only this: the two pages are clean, empty aged paper, with no writing, no heading, no portraits, no gems and no drawings or decorations on them; and the bookmark's paper tag is blank. No text anywhere."
+  },
+  {
+   "id": "SB-A-DARK",
+   "file": "SB-A-DARK.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/SB-A-DARK.png",
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 1630907,
+   "generated": "2026-11-30 01:26",
+   "model": "Nano Banana Pro",
+   "source": "Tripo Studio web / generate-image/20261130/759fc3bd-9adb-4964-a6bd-ddbb6ed32a86/image.png",
+   "input": "SB-A-CLEAN (from the Tripo history)",
+   "what": "Endless darkness (the owner, 2026-11-30): the lamp clicked out; a soft light from the right on the pages, everything else dark. An edit of SB-A-CLEAN so the two states line up.",
+   "prompt": "Edit the attached picture. Keep everything exactly as it is: the composition, the desk, the open book with its clean empty pages, the post with the feather quill, the ribbon bookmark with its blank tag, the watercolour style. Change only the light: the lamp has gone out (no flame, a thin curl of smoke rising from the wick) and the whole scene is sunk in darkness; a single soft, cool beam of light falls from the right side across the open pages, like moonlight but with no moon in sight, so the pages glow faintly while everything around them fades into deep shadow. No text."
+  },
+  {
    "id": "SB-B",
    "file": "SB-B.jpg",
    "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/SB-B.png",

@@ -134,7 +134,7 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
     <h1>The main page: the continent from above</h1>
     <p>Your new brief: the whole continent, our map, from high above in extreme perspective; the void spreading from the middle and cutting it apart; every land seen from above; the fighters in new poses, the near ones large and the far ones small; all in watercolour. Painted layer by layer in Tripo (GPT Image 2.5). Round 1's pictures are further down for reference. Nothing is built in the game yet.</p>
     <p class="quote">“The whole theme should looks like a bird view over the whole continent, our map.”</p>
-    <div class="status"><b>Round 2: 4 pictures</b> · 80 credits (1240 → 1160) · 6 left in this round · tap your answers below; they save here for the sessions to read · <span class="save" id="save">connecting…</span></div>
+    <div class="status"><b>Round 2: 6 pictures</b> · 120 credits (1240 → 1120) · 4 left in this round · tap your answers below; they save here for the sessions to read · <span class="save" id="save">connecting…</span></div>
   </header>
 
   <section aria-labelledby="b-h">
@@ -179,12 +179,18 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
     <h2 id="r2-h">Round 2 · the hover layers and the save book</h2>
     <p>The background in colour and the VOID king are their own layers now. Below, the layers put together: zone 5 hovered (its land gets its colour back, Pomegraknight lifts) and zone 6 hovered (the VOID king surfaces in the typhoon and smiles). Quit goes in the bottom-right corner; Testing is a real match in any level, set up with its items, fighters, day and tier.</p>
     <figure class="layersprev"><img src="img/hover_demo.jpg" alt="Two hover states built from the layers: zone 5 in colour, then the VOID king smiling in the typhoon" loading="lazy"><figcaption>Top: cursor on zone 5. Bottom: cursor on zone 6.</figcaption></figure>
-    <h3>The save book, from your sketch</h3>
+    <h3>The save book: SB-A, picked</h3>
     <div class="pair">
-      <figure><img src="img/SB-A.jpg" alt="Save book A: on a lamp-lit desk at the edge of the void" loading="lazy"><figcaption>SB-A · on a lamp-lit desk at the edge of the void</figcaption></figure>
-      <figure><img src="img/SB-B.jpg" alt="Save book B: floating above the title screen's continent" loading="lazy"><figcaption>SB-B · floating above the title screen's continent</figcaption></figure>
+      <figure><img src="img/SB-A-CLEAN.jpg" alt="SB-A with clean pages and a blank seed tag" loading="lazy"><figcaption>The lamp lit: clean pages and a blank tag. The game writes the save and the seed; the arrows become buttons.</figcaption></figure>
+      <figure><img src="img/SB-A-DARK.jpg" alt="Endless darkness: the lamp out, a soft light from the right on the pages" loading="lazy"><figcaption>Endless darkness: the lamp out, everything dark, a soft light from the right on the pages.</figcaption></figure>
     </div>
-    <p class="small">Three pages, one save each; the arrows cycle (page 3 → page 1). The feather quill deletes the page's save; the SEED tag is the run's seed. The words on the pages are the game's own text, not painted.</p>
+    <ul class="checks">
+      <li><b>Three pages, one save each;</b> the arrows cycle (page 3 → page 1).</li>
+      <li><b>The pages stay clean:</b> what is written comes from the save, and every line curves with the page's roll.</li>
+      <li><b>The lamp:</b> after a win with no fighter dying, clicking it puts the light out; while it is out, a new save starts in <b>Endless darkness</b>.</li>
+      <li><b>The seed tag</b> shows the run's seed; after the first win, the quill and then the tag loads a seed.</li>
+      <li><b>The quill</b> deletes the page's save, with a confirmation on the page.</li>
+    </ul>
     <h3>What a page shows (my proposal, from the save file)</h3>
     <ul class="checks">
       <li><b>Left page:</b> Save 1/2/3; the fighters you own, each portrait its HP face (full → critical), the active team first; <b>under each, a circle with the item it holds</b> (empty if none); Day N; wonder cores and stamina.</li>
@@ -193,25 +199,12 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
       <li><b>Clicking a page</b> plays that save.</li>
     </ul>
     <div class="q">
-      <h3>Which save book?</h3>
-      <div class="opts" data-q="savebook">
-        <button class="chip" data-v="A">SB-A, the desk</button>
-        <button class="chip" data-v="B">SB-B, above the continent</button>
-        <button class="chip" data-v="neither">Neither (say why)</button>
-      </div>
-      <textarea id="savebook_note" data-note="savebook_note" placeholder="Anything to change in what a page shows"></textarea>
-    </div>
-    <div class="q">
-      <h3>The lamp, and the proposal</h3>
-      <div class="opts" data-q="lamp">
-        <button class="chip" data-v="decor">The lamp is decoration</button>
-        <button class="chip" data-v="does">The lamp does something (say what)</button>
-      </div>
+      <h3>Are the page contents right?</h3>
       <div class="opts" data-q="book_fields">
-        <button class="chip" data-v="ok">The page contents are right</button>
-        <button class="chip" data-v="change">Change them (note above)</button>
+        <button class="chip" data-v="ok">Yes</button>
+        <button class="chip" data-v="change">Change them (say how)</button>
       </div>
-      <textarea id="lamp_note" data-note="lamp_note" placeholder="What the lamp does, if anything"></textarea>
+      <textarea id="savebook_note" data-note="savebook_note" placeholder="What to add, drop or move; how a seed is entered"></textarea>
     </div>
   </section>
 

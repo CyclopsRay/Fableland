@@ -116,6 +116,25 @@ page the run's five worlds (visited ones inked) and zone 6's variant, the backpa
 run's tally, "a battle waits" for a mid-fight save; a blank page for an empty slot, a smudged one
 for an unreadable save; clicking a page plays it, the quill deletes it. No new pictures.
 
+## 2e. The owner's brief 10 (2026-11-30) — SB-A, the lamp, the seed
+
+The owner picked **SB-A** and set the book's rules (quoted in full in the GDD §1, item 10): the
+pages stay clean (the save's content is the game's own) and text on them curves with the page;
+the edge shadow stays as decoration; **the lamp** is the **Endless darkness** switch — after a
+win with no protagonist dying, clicking it puts the light out and new saves start in that mode
+(not designed yet; the look now: everything dark, a soft light from the right on the pages);
+**the SEED tag** shows the run's seed, and after the first win, **quill then seed tag** loads a
+seed. Recorded in `Docs/MainPage.gdd` §5b and §10.
+
+| Id | What | Path |
+|---|---|---|
+| SB-A-CLEAN | SB-A with blank pages and a blank tag (its painted arrows went too: they become buttons) | `/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/SB-A-CLEAN.jpg` |
+| SB-A-DARK | Endless darkness: the lamp out, a soft light from the right; an edit of SB-A-CLEAN, so the two line up | `/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/SB-A-DARK.jpg` |
+
+Both made with **Nano Banana Pro** (GPT Image 2.5 failed the clean edit twice, refunded); output
+1376 × 768. Round 2 now: **6 images, 120 credits (1240 → 1120), 4 left**. Tripo was set back to
+GPT Image 2.5, 1 image, 16:9.
+
 ## 2. Round 1 — what was made first (superseded by brief 5)
 
 | Id | What | Input | Preview (tracked) | Original (full size, outside git) |
@@ -159,9 +178,9 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 
 ## 4. Still open
 
-1. The save book: SB-A or SB-B (or neither); whether the lamp does anything.
-2. To confirm: the book's fields and the held item in the portrait circle (`MainPage.gdd` §5b);
-   whether clicking a page plays that save.
+1. The save book: are §5b's fields right (and the held item in the portrait circle)? Does
+   clicking a page play that save? How is a seed entered once the quill has opened the tag?
+2. Endless darkness: what the mode does (not designed yet, the owner).
 
 ## 5. For the integrator
 

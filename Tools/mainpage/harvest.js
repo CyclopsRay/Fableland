@@ -27,6 +27,8 @@
     ["MP-VKS", "Edit the attached picture", "Add only a smile", 0],
     ["SB-A", "Concept art for the save screen", "old wooden desk", 0],
     ["SB-B", "Concept art for the save screen", "float in the pale sky", 0],
+    ["SB-A-CLEAN", "Edit the attached picture", "the two pages are clean, empty aged paper", 0],
+    ["SB-A-DARK", "Edit the attached picture", "the lamp has gone out", 0],
   ];
   const list = Array.from(document.querySelectorAll('div')).find(d => {
     const c = (d.className || '').toString();

@@ -91,6 +91,19 @@
    "what": "Round 2: the save book, floating above the continent of the title screen.",
    "input": "Docs/Art/MainPage/ref/savebook_board.jpg",
    "prompt": "Concept art for the save screen of a 2.5D fighting game whose worlds are torn from storybooks, 16:9, painted in the same loose watercolour and ink as the reference painting at the top right of the attached board: washed, pale tones, rough paper, dramatic light. Follow the hand-drawn sketch on the left of the board for the layout. A large open book lies in the middle, seen slightly from above; each save is one spread, and the edges of many pages are stacked on its left side. On the left page: a heading, a row of three small round portrait medallions of fighters (faces like those at the bottom right of the board), each with a small round gem beneath it, then two short lines of text. A ribbon bookmark hangs from the top of the gutter with a little paper tag on it. The right page holds a few handwritten lines. Top left: an oil lamp on a tall stand, its small flame glowing. Top right: a round-topped wooden post with a big white feather quill leaning against it. Bottom left and bottom right: a simple painted arrow on each side for turning the pages. Setting: the book, the lamp and the post float in the pale sky high above the ruined continent of the title screen, the black typhoon of the VOID far behind them, a few torn pages drifting. Text: write only Save 1 as the heading, Day 12 as the second line and SEED on the bookmark's tag; every other line is illegible handwriting. No logo, no interface frame."
+  },
+  "SB-A-CLEAN": {
+   "what": "The owner picked SB-A (2026-11-30): its pages clean (the save's content is the game's own), the tag blank (the game writes the seed).",
+   "input": "SB-A (from the Tripo history)",
+   "prompt": "Edit the attached picture. Keep everything exactly as it is: the desk, the open book and its stacked page edges, the lamp and its flame, the post with the feather quill, the two arrows, the red ribbon bookmark and its paper tag, the darkness with stars at the edges, the watercolour style and the light. Change only this: the two pages are clean, empty aged paper, with no writing, no heading, no portraits, no gems and no drawings or decorations on them; and the bookmark's paper tag is blank. No text anywhere.",
+   "note": "GPT Image 2.5 failed twice on this edit (01:23, 01:24, refunded); made with Nano Banana Pro (01:25), which also removed the arrows painted on the pages (they will be interface buttons). Output 1376 x 768.",
+   "model": "Nano Banana Pro"
+  },
+  "SB-A-DARK": {
+   "what": "Endless darkness (the owner, 2026-11-30): the lamp clicked out; a soft light from the right on the pages, everything else dark. An edit of SB-A-CLEAN so the two states line up.",
+   "input": "SB-A-CLEAN (from the Tripo history)",
+   "prompt": "Edit the attached picture. Keep everything exactly as it is: the composition, the desk, the open book with its clean empty pages, the post with the feather quill, the ribbon bookmark with its blank tag, the watercolour style. Change only the light: the lamp has gone out (no flame, a thin curl of smoke rising from the wick) and the whole scene is sunk in darkness; a single soft, cool beam of light falls from the right side across the open pages, like moonlight but with no moon in sight, so the pages glow faintly while everything around them fades into deep shadow. No text.",
+   "model": "Nano Banana Pro"
   }
  },
  "ledger": [
@@ -341,11 +354,60 @@
    "credits": 0,
    "result": "failed in Tripo, refunded",
    "kept": "no"
+  },
+  {
+   "id": "SB-A-CLEAN",
+   "time": "2026-11-30 01:25 (Tripo's clock)",
+   "model": "Nano Banana Pro",
+   "aspect": "16:9",
+   "images": 1,
+   "credits": 20,
+   "input": "SB-A (from the Tripo history)",
+   "result": [
+    1376,
+    768
+   ],
+   "tripo": "20261130/ce7044cc-7a8d-4207-95ee-40e0adaf1de4/image.png",
+   "kept": "for the owner's review"
+  },
+  {
+   "id": "SB-A-DARK",
+   "time": "2026-11-30 01:26 (Tripo's clock)",
+   "model": "Nano Banana Pro",
+   "aspect": "16:9",
+   "images": 1,
+   "credits": 20,
+   "input": "SB-A-CLEAN (from the Tripo history)",
+   "result": [
+    1376,
+    768
+   ],
+   "tripo": "20261130/759fc3bd-9adb-4964-a6bd-ddbb6ed32a86/image.png",
+   "kept": "for the owner's review"
+  },
+  {
+   "id": "SB-A-CLEAN (GPT Image 2.5)",
+   "time": "2026-11-30 01:23",
+   "model": "GPT Image 2.5",
+   "images": 0,
+   "credits": 0,
+   "result": "failed in Tripo, refunded",
+   "kept": "no"
+  },
+  {
+   "id": "SB-A-CLEAN (GPT Image 2.5)",
+   "time": "2026-11-30 01:24",
+   "model": "GPT Image 2.5",
+   "images": 0,
+   "credits": 0,
+   "result": "failed in Tripo, refunded",
+   "kept": "no"
   }
  ],
  "ledger_note": "Round 1: 5 images (MP-A..MP-H6); round 1b: 3 (MP-L1, MP-L2, MP-D); round 1c after the owner's corrections: 2 (MP-L2F, MP-D2), one failed attempt refunded. 10 images, 200 credits in all (the counter read 1440 before the first job and 1240 after MP-D2): the cap of 10 is used up.",
  "owner_round_1b": "The owner, 2026-11-29, after round 1: a bird's-eye view over the whole continent (our map), extreme perspective, the near three protagonists larger and the far two smaller, every city seen from above with a few features (VK: coastline, small towns, castles), new poses unlike the game's, all in watercolour with extreme tension; the black lines are the void spreading from the middle of the map and cutting the continent apart, with rivers pouring into it, the darkness behind it, collapsing city pieces falling, a few stars in it; paint layer by layer if one picture cannot hold it all.",
  "owner_round_1c": "The owner, 2026-11-29, on MP-D: the idea is right, but all five figures have problems: Cleopastar has an extra hand, Pixolotl's two hands merge and she has an extra tail, PumpKing has four fingers on one hand and five on the other, Sifu Pangda's feet are odd; the poses are about right; Cleopastar and Sifu Pangda could be a little smaller; the VOID in the middle need not be clear: he hides in the typhoon, the whole area surrounded by the black typhoon.",
  "owner_round_2": "The owner, 2026-11-30 (via the integrator): '1 main page yes let's generate it. Quit is right bottom corner. Testing is that we can select an arbitrary level to test, basically what we already have in the map creation, but a real match that you can config your item, character set, day, tier and so on. The page is like this. The feather pen is for deleting a slot. on the page is the details' (with the save-book sketch, owner_sketch_savebook.jpg). Round 2 cap: 10 images.",
- "ledger_note_round2": "Round 2 (2026-11-30): 4 images, 80 credits (1240 -> 1160): SB-A, SB-B, MP-VK, MP-VKS; three failed attempts refunded (MP-BGC twice, MP-VK once). The colour background was made in code instead (build_round2.py --colour). Cap 10: 6 left."
+ "ledger_note_round2": "Round 2 (2026-11-30): 6 images, 120 credits (1240 -> 1120): SB-A, SB-B, MP-VK, MP-VKS (GPT Image 2.5), SB-A-CLEAN, SB-A-DARK (Nano Banana Pro, after GPT Image 2.5 failed the clean edit twice); five failed attempts refunded. bg_colour made in code. Cap 10: 4 left.",
+ "owner_round_2b": "The owner, 2026-11-30: 'SB-A is good. The lamp is for Extreme challenge, once the player finished the game without any protagonist dying, the \"Endless darkness\" mode can be activate. By clicking the lamp, the light would gone. And when creating a new save now, the mode will be the endless darkness. Haven't think of what that mode is like, but we can create the visual for now. The visual would be like, a moonlight (actually not a moon, some soft light) shred from the right to the paper, and everything is dark. Also, the page content is subject to the save, you shouldn't put anything on that. When writing words on it, make sure it is curved as the page roll. it is a good idea to add that shadow fade on the surrounding for decoration, but having think of what to draw upon. Let's just leave the page clean for now. Also, the bookmark says the seed of the game. As for how to use seed to generate the game, the requirement is as follow: Once the first time beat the game, when clicking the feather pen first, you can then click the seed to load the seed.'"
 }
