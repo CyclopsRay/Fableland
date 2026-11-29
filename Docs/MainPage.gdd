@@ -79,6 +79,21 @@ The sketch: `Docs/Art/MainPage/owner_sketch.jpg` (original in
    bookmark says the seed of the game. As for how to use seed to generate the game, the
    requirement is as follow: Once the first time beat the game, when clicking the feather pen
    first, you can then click the seed to load the seed."
+11. 2026-11-30: "Yes. Also please notice that sometimes the protagonist list could be extended to 5 at
+   most. So we should give the list a certain window, and if the list is longer than 3, each will
+   be smaller. So the way quill works is click it first, then the cursor will be replace by the
+   quill, vertical (needs a redraw). Then you can click a page. If it is empty, or not empty, but
+   pop a window ask "want to overwrite? The erased campaign will be marked as defeated" and "yes",
+   then is the process of starting a new game. If first time starting a new game, directly start
+   from the Vanilla Kingdom. If not, a thought bubble pop out taking the majority of the screen,
+   It says: "A long, long time ago, there was a kingdom called......" Then is each realms' sheet
+   of paper and their worlds drawing. The paper of each world is characterized by its own
+   civilization, for example, From Sifu it is 横轴中国写意山水画. For egypt is Papayus. Pixo's world
+   is from Mexico, Pomo is from Medievel, and Pumpkin is from horror stories (if you can align it
+   with a culture background it is good). Every page is 4:3, horizontal. I think you can generate
+   them together. Let's add another world, the cloud palace, which is the emboild painting. So we
+   will have 2*3 = 6 little pages. On each kind of paper is the concept image, but a simplified
+   version."
 
 ## 2. The page
 
@@ -198,8 +213,40 @@ such"; to confirm):
 | Empty slot | a blank page that starts a new story | no save file |
 | Unreadable save | a smudged page saying so; the quill can still delete it | `SaveSlotInfo.Error` |
 
-Also a proposal: **clicking a page plays that save** (continue it, or start a new run on a blank
-page); the quill deletes the page's save after the in-panel confirmation.
+The owner confirmed these contents (brief 11). **The fighters' row has a fixed window:** up to
+five portraits fit it; with more than three, each portrait shrinks so the row keeps its width.
+Clicking a page plays that save (this draft's proposal, not contradicted).
+
+### The quill (the owner, brief 11)
+
+1. Click the quill: **the cursor becomes the quill, standing vertical** (its own drawing:
+   `layers/quill_cursor.png`).
+2. Click a page with it. **An empty page** starts a new game at once. **A written page** asks
+   first, in a small window: *"Want to overwrite? The erased campaign will be marked as
+   defeated."* — **Yes** erases it (the run counts as a defeat) and starts a new game there.
+3. After the first win, quill then **the seed tag** loads a seed instead (brief 10).
+
+*TBD:* whether a page can be emptied without starting a new game (the delete of branch
+`claude/eloquent-meitner-e0caf7` does exactly that today), and how the quill is put back.
+
+### Starting a new game (the owner, brief 11)
+
+- **The very first new game** starts straight in **the Vanilla Kingdom**.
+- **Every later one:** a **thought bubble** fills most of the screen, opening with *"A long, long
+  time ago, there was a kingdom called……"*, and below it **six little pages, 3 × 2, each 4:3
+  and horizontal**, one per world, each on its own civilisation's paper with a simplified
+  painting of the world (`WP-SHEET`, cut into `layers/page_<world>.png`):
+
+| Page | World | Paper |
+|---|---|---|
+| top left | the Vanilla Kingdom (Pomegraknight) | a medieval illuminated manuscript leaf on vellum |
+| top middle | Starland (Cleopastar) | Egyptian papyrus |
+| top right | the Banboo Maze (Sifu Pangda) | a Chinese horizontal handscroll, freehand ink landscape (横轴写意山水) |
+| bottom left | the Forgotten City (Pixolotl) | Mexican amate bark paper, Aztec codex style |
+| bottom middle | the Kingdom of Horror (PumpKing) | a Victorian gothic storybook page telling an Irish Samhain tale — the jack-o'-lantern's own folklore |
+| bottom right | the Cloud Court (no protagonist yet) | embroidered silk |
+
+- This draft's reading, to confirm: **picking a page chooses the kingdom the story starts in**.
 
 ## 6. What exists today
 
@@ -303,14 +350,15 @@ Pomegraknight opens the save list. Still open:
 
 1. Where does Quit go — a seventh icon, Esc, or inside settings?
 2. "Testing": which screen is it, and is it hidden in release builds like map creation?
-3. The save book: are the fields of §5b right (and the held item in the portrait circle)? Does
-   clicking a page play that save? How is a seed entered once the quill has opened the tag?
+3. The save book: can a page be emptied without starting a new game? How is a seed entered once
+   the quill has opened the tag? Does picking a world page choose the starting kingdom?
 4. Endless darkness: what the mode does (the owner: not designed yet).
 
 ## 10. Decisions log
 
 | Date | Decision | Why | By |
 |---|---|---|---|
+| 2026-11-30 | The book's page contents as proposed; the fighters' row fits up to five, shrinking past three. The quill becomes a vertical cursor; on a page it starts a new game, asking first on a written page ("Want to overwrite? The erased campaign will be marked as defeated."). The first new game starts in the Vanilla Kingdom; later ones open the thought bubble with six world pages, each on its culture's paper; the Cloud Court is the sixth. | The owner's brief 11. | the owner |
 | 2026-11-30 | The save book is SB-A, its pages clean, text on them curved with the page. The lamp switches Endless darkness (after a win with no protagonist dying): out, new saves start in that mode; the look is SB-A-DARK. After the first win, quill then seed tag loads a seed. | The owner's brief 10. | the owner |
 | 2026-11-30 | Zones 1–4 do nothing for now (hover only). The save book has three pages, one save each, cycling; it shows what matters in the save (days, the protagonist pool, items…); the SEED tag is the run's seed. | The owner's brief 9. | the owner |
 | 2026-11-30 | Quit in the bottom-right corner. Testing = a real match in any level with its items, character set, day and tier configured (like Map Creation's playtest). The save page is a book (the owner's sketch); its feather quill deletes a slot. | The owner's brief 8. | the owner |

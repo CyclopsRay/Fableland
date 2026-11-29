@@ -104,6 +104,16 @@
    "input": "SB-A-CLEAN (from the Tripo history)",
    "prompt": "Edit the attached picture. Keep everything exactly as it is: the composition, the desk, the open book with its clean empty pages, the post with the feather quill, the ribbon bookmark with its blank tag, the watercolour style. Change only the light: the lamp has gone out (no flame, a thin curl of smoke rising from the wick) and the whole scene is sunk in darkness; a single soft, cool beam of light falls from the right side across the open pages, like moonlight but with no moon in sight, so the pages glow faintly while everything around them fades into deep shadow. No text.",
    "model": "Nano Banana Pro"
+  },
+  "WP-SHEET": {
+   "what": "The new-game thought bubble's six world pages (the owner, 2026-11-30): each world on its own culture's paper, 4:3 horizontal, with a simplified painting of the world; on magenta to cut out.",
+   "input": "Docs/Art/MainPage/ref/worlds_board.jpg",
+   "prompt": "Six separate story pages for a storybook fighting game, laid out in a neat grid of three columns and two rows on one perfectly flat solid magenta (#FF00FF) background, evenly spaced, none touching. Every page is a horizontal 4:3 sheet, lying flat and seen from straight above, made of its own world's traditional material and carrying a simplified, charming painting of that world (after the matching picture in the same place on the attached board), in that material's own traditional technique. Top row, left: the Vanilla Kingdom, a medieval illuminated manuscript leaf on cream vellum with a gilded, vine-scrolled border around a painted miniature of a seaside castle town. Top row, middle: Starland, a sheet of Egyptian papyrus with visible crossed reed fibres and ragged edges, painted in flat Egyptian style with a starry desert, a great stone head and obelisks. Top row, right: the Banboo Maze, a section of a horizontal Chinese handscroll on xuan paper mounted with silk brocade edges, with a freehand ink-wash landscape of misty peaks, waterfalls and bamboo. Bottom row, left: the Forgotten City, a sheet of Mexican amate bark paper, brown and fibrous, painted in bright Aztec codex style with a step pyramid in a jungle. Bottom row, middle: the Kingdom of Horror, a yellowed, foxed page of a Victorian gothic storybook with a black mourning border, telling an old Irish Samhain tale, with a black silhouette woodcut of a gothic castle, dead trees and a jack-o'-lantern moon. Bottom row, right: the Cloud Court, a panel of embroidered silk with a cloud palace among swirling clouds stitched in fine coloured threads. Soft, even light, no shadows on the background, clean edges against the magenta. No text, no lettering, no captions."
+  },
+  "QUILL": {
+   "what": "The quill cursor (the owner, 2026-11-30): the quill redrawn vertical; on magenta to cut out.",
+   "input": "Docs/Art/MainPage/ref/quill_ref.jpg",
+   "prompt": "A single feather quill pen for a game's cursor, painted in the same watercolour style as the quill in the attached picture: a long white feather with soft grey barbs and a dark, ink-stained nib, standing perfectly vertical with the nib pointing straight down, centred and filling most of the picture's height. On one perfectly flat solid magenta (#FF00FF) background: no shadow, no ground, no post, nothing else, no text."
   }
  },
  "ledger": [
@@ -402,12 +412,43 @@
    "credits": 0,
    "result": "failed in Tripo, refunded",
    "kept": "no"
+  },
+  {
+   "id": "WP-SHEET",
+   "time": "2026-11-30 01:51 (Tripo's clock)",
+   "model": "GPT Image 2.5",
+   "aspect": "16:9",
+   "images": 1,
+   "credits": 20,
+   "input": "Docs/Art/MainPage/ref/worlds_board.jpg",
+   "result": [
+    1792,
+    1024
+   ],
+   "tripo": "20261130/9df76787-fa10-4ba2-a746-df0964fab823/image.png",
+   "kept": "for the owner's review"
+  },
+  {
+   "id": "QUILL",
+   "time": "2026-11-30 01:51 (Tripo's clock)",
+   "model": "GPT Image 2.5",
+   "aspect": "9:16",
+   "images": 1,
+   "credits": 20,
+   "input": "Docs/Art/MainPage/ref/quill_ref.jpg",
+   "result": [
+    1024,
+    1792
+   ],
+   "tripo": "20261130/4667b343-71d1-4bb3-8400-a3095e95a429/image.png",
+   "kept": "for the owner's review"
   }
  ],
  "ledger_note": "Round 1: 5 images (MP-A..MP-H6); round 1b: 3 (MP-L1, MP-L2, MP-D); round 1c after the owner's corrections: 2 (MP-L2F, MP-D2), one failed attempt refunded. 10 images, 200 credits in all (the counter read 1440 before the first job and 1240 after MP-D2): the cap of 10 is used up.",
  "owner_round_1b": "The owner, 2026-11-29, after round 1: a bird's-eye view over the whole continent (our map), extreme perspective, the near three protagonists larger and the far two smaller, every city seen from above with a few features (VK: coastline, small towns, castles), new poses unlike the game's, all in watercolour with extreme tension; the black lines are the void spreading from the middle of the map and cutting the continent apart, with rivers pouring into it, the darkness behind it, collapsing city pieces falling, a few stars in it; paint layer by layer if one picture cannot hold it all.",
  "owner_round_1c": "The owner, 2026-11-29, on MP-D: the idea is right, but all five figures have problems: Cleopastar has an extra hand, Pixolotl's two hands merge and she has an extra tail, PumpKing has four fingers on one hand and five on the other, Sifu Pangda's feet are odd; the poses are about right; Cleopastar and Sifu Pangda could be a little smaller; the VOID in the middle need not be clear: he hides in the typhoon, the whole area surrounded by the black typhoon.",
  "owner_round_2": "The owner, 2026-11-30 (via the integrator): '1 main page yes let's generate it. Quit is right bottom corner. Testing is that we can select an arbitrary level to test, basically what we already have in the map creation, but a real match that you can config your item, character set, day, tier and so on. The page is like this. The feather pen is for deleting a slot. on the page is the details' (with the save-book sketch, owner_sketch_savebook.jpg). Round 2 cap: 10 images.",
- "ledger_note_round2": "Round 2 (2026-11-30): 6 images, 120 credits (1240 -> 1120): SB-A, SB-B, MP-VK, MP-VKS (GPT Image 2.5), SB-A-CLEAN, SB-A-DARK (Nano Banana Pro, after GPT Image 2.5 failed the clean edit twice); five failed attempts refunded. bg_colour made in code. Cap 10: 4 left.",
- "owner_round_2b": "The owner, 2026-11-30: 'SB-A is good. The lamp is for Extreme challenge, once the player finished the game without any protagonist dying, the \"Endless darkness\" mode can be activate. By clicking the lamp, the light would gone. And when creating a new save now, the mode will be the endless darkness. Haven't think of what that mode is like, but we can create the visual for now. The visual would be like, a moonlight (actually not a moon, some soft light) shred from the right to the paper, and everything is dark. Also, the page content is subject to the save, you shouldn't put anything on that. When writing words on it, make sure it is curved as the page roll. it is a good idea to add that shadow fade on the surrounding for decoration, but having think of what to draw upon. Let's just leave the page clean for now. Also, the bookmark says the seed of the game. As for how to use seed to generate the game, the requirement is as follow: Once the first time beat the game, when clicking the feather pen first, you can then click the seed to load the seed.'"
+ "ledger_note_round2": "Round 2 (2026-11-30): 8 images, 160 credits (1240 -> 1080): SB-A, SB-B, MP-VK, MP-VKS, WP-SHEET, QUILL (GPT Image 2.5), SB-A-CLEAN, SB-A-DARK (Nano Banana Pro); five failed attempts refunded. bg_colour and the demos made in code. Cap 10: 2 left.",
+ "owner_round_2b": "The owner, 2026-11-30: 'SB-A is good. The lamp is for Extreme challenge, once the player finished the game without any protagonist dying, the \"Endless darkness\" mode can be activate. By clicking the lamp, the light would gone. And when creating a new save now, the mode will be the endless darkness. Haven't think of what that mode is like, but we can create the visual for now. The visual would be like, a moonlight (actually not a moon, some soft light) shred from the right to the paper, and everything is dark. Also, the page content is subject to the save, you shouldn't put anything on that. When writing words on it, make sure it is curved as the page roll. it is a good idea to add that shadow fade on the surrounding for decoration, but having think of what to draw upon. Let's just leave the page clean for now. Also, the bookmark says the seed of the game. As for how to use seed to generate the game, the requirement is as follow: Once the first time beat the game, when clicking the feather pen first, you can then click the seed to load the seed.'",
+ "owner_round_2c": "The owner, 2026-11-30: 'Yes. Also please notice that sometimes the protagonist list could be extended to 5 at most. So we should give the list a certain window, and if the list is longer than 3, each will be smaller. So the way quill works is click it first, then the cursor will be replace by the quill, vertical (needs a redraw). Then you can click a page. If it is empty, or not empty, but pop a window ask \"want to overwrite? The erased campaign will be marked as defeated\" and \"yes\", then is the process of starting a new game. If first time starting a new game, directly start from the Vanilla Kingdom. If not, a thought bubble pop out taking the majority of the screen, It says: \"A long, long time ago, there was a kingdom called......\" Then is each realms' sheet of paper and their worlds drawing. The paper of each world is characterized by its own civilization, for example, From Sifu it is 横轴中国写意山水画. For egypt is Papayus. Pixo's world is from Mexico, Pomo is from Medievel, and Pumpkin is from horror stories (if you can align it with a culture background it is good). Every page is 4:3, horizontal. I think you can generate them together. Let's add another world, the cloud palace, which is the emboild painting. So we will have 2*3 = 6 little pages. On each kind of paper is the concept image, but a simplified version.'"
 }

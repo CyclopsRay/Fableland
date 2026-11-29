@@ -29,6 +29,8 @@
     ["SB-B", "Concept art for the save screen", "float in the pale sky", 0],
     ["SB-A-CLEAN", "Edit the attached picture", "the two pages are clean, empty aged paper", 0],
     ["SB-A-DARK", "Edit the attached picture", "the lamp has gone out", 0],
+    ["WP-SHEET", "Six separate story pages", "Victorian gothic storybook", 0],
+    ["QUILL", "A single feather quill pen", "standing perfectly vertical", 0],
   ];
   const list = Array.from(document.querySelectorAll('div')).find(d => {
     const c = (d.className || '').toString();

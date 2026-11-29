@@ -92,6 +92,103 @@ def colour_background(boost=1.45, blur=8):
     print("bg_colour.jpg")
 
 
+# The new-game "thought bubble" (the owner, 2026-11-30): six worlds, each on its culture's paper.
+WORLDS = [("VK", "VK-B"), ("SL", "SL-A"), ("BM", "BM-A"),      # top row: Vanilla Kingdom, Starland, Banboo Maze
+          ("TF", "TF-B"), ("KH", "KH-C"), ("CC", "CC-B")]      # bottom row: the Forgotten, Kingdom of Horror, Cloud Court
+
+
+def world_inputs():
+    """The six worlds' picked concept art in the same 3 x 2 grid as the pages, and a crop of SB-A's quill."""
+    W, H = 1792, 1024
+    b = Image.new("RGB", (W, H), (242, 240, 236))
+    cw, ch = W // 3, H // 2
+    for k, (code, pick) in enumerate(WORLDS):
+        im = Image.open("/Users/cyclops/fableland/ArtOriginals/%s.png" % pick).convert("RGB")
+        im = ImageOps.fit(im, (520, 390), Image.LANCZOS)                       # 4:3, as the pages
+        b.paste(im, ((k % 3) * cw + (cw - 520) // 2, (k // 3) * ch + (ch - 390) // 2))
+    b.save(os.path.join(REF, "worlds_board.jpg"), "JPEG", quality=88)
+    Image.open(os.path.join(MP, "SB-A-CLEAN.jpg")).convert("RGB").resize((1376, 768)).crop((1130, 0, 1376, 620)).save(
+        os.path.join(REF, "quill_ref.jpg"), "JPEG", quality=90)
+    print("worlds_board.jpg, quill_ref.jpg")
+
+
+def despill(rgba):
+    """Take the magenta tint out of the half-transparent edge pixels a key leaves behind."""
+    import numpy as np
+    from PIL import ImageFilter
+    a = np.asarray(rgba, np.int16).copy()
+    clear = Image.fromarray(((a[..., 3] < 250) * 255).astype(np.uint8), "L")
+    edge = np.asarray(clear.filter(ImageFilter.MaxFilter(13))) > 0                 # a 6 px band along every edge
+    edge &= (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) > 30                    # and only where it is pink
+    g = a[..., 1]
+    for c in (0, 2):
+        a[..., c] = np.where(edge, np.minimum(a[..., c], g + 25), a[..., c])
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+
+
+def cut_new_game():
+    """WP-SHEET's six pages (one per grid cell) and QUILL, keyed off their magenta into layers."""
+    sys.path.insert(0, HERE)
+    from build_layers import key_magenta
+    L = os.path.join(MP, "layers")
+    sheet = Image.open("/Users/cyclops/fableland/ArtOriginals/MainPage/WP-SHEET.png").convert("RGB")
+    cw, ch = sheet.width // 3, sheet.height // 2
+    for k, (code, _) in enumerate(WORLDS):
+        cell = despill(key_magenta(sheet.crop(((k % 3) * cw, (k // 3) * ch, (k % 3 + 1) * cw, (k // 3 + 1) * ch))))
+        a = cell.getchannel("A").point(lambda v: 255 if v > 40 else 0)
+        cell.crop(a.getbbox()).save(os.path.join(L, "page_%s.png" % code), optimize=True)
+    q = despill(key_magenta(Image.open("/Users/cyclops/fableland/ArtOriginals/MainPage/QUILL.png").convert("RGB")))
+    q.crop(q.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()).save(os.path.join(L, "quill_cursor.png"), optimize=True)
+    print("page_*.png x6, quill_cursor.png")
+
+
+def bubble_demo():
+    """The new-game thought bubble over the dimmed book: the opening line and the six world pages."""
+    from PIL import ImageDraw, ImageFilter, ImageFont, ImageEnhance
+    L = os.path.join(MP, "layers")
+    W, H = 1792, 1024
+    book = Image.open(os.path.join(MP, "SB-A-CLEAN.jpg")).convert("RGB").resize((W, H), Image.LANCZOS)
+    out = ImageEnhance.Brightness(book).enhance(0.42).convert("RGBA")
+    shape = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(shape)
+    for cx, cy, rx, ry in [(896, 500, 760, 420), (420, 230, 330, 200), (1370, 230, 330, 200), (896, 140, 420, 150),
+                           (330, 720, 300, 220), (1460, 720, 300, 220), (896, 860, 560, 150)]:
+        d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=255)
+    for cx, cy, r in [(170, 930, 34), (110, 985, 20)]:                          # the bubble's trail
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+    shape = shape.filter(ImageFilter.GaussianBlur(2))
+    ring = shape.filter(ImageFilter.MaxFilter(9))
+    ink = Image.new("RGBA", (W, H), (60, 54, 72, 0)); ink.putalpha(ring)
+    out.alpha_composite(ink)
+    paper = Image.new("RGBA", (W, H), (246, 241, 229, 0)); paper.putalpha(shape.point(lambda v: v * 245 // 255))
+    out.alpha_composite(paper)
+    font = None
+    for f in ("/System/Library/Fonts/Supplemental/Georgia Italic.ttf", "/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf"):
+        if os.path.exists(f):
+            font = ImageFont.truetype(f, 46)
+            break
+    text = "A long, long time ago, there was a kingdom called……"
+    dd = ImageDraw.Draw(out)
+    tw = dd.textlength(text, font=font) if font else 600
+    dd.text(((W - tw) / 2, 120), text, fill=(52, 44, 60, 255), font=font)
+    pw, ph = 420, 315
+    xs, ys = [896 - 470, 896, 896 + 470], [400, 745]
+    for k, (code, _) in enumerate(WORLDS):
+        pg = Image.open(os.path.join(L, "page_%s.png" % code)).convert("RGBA")
+        pg.thumbnail((pw, ph), Image.LANCZOS)
+        sh = Image.new("RGBA", (pg.width + 24, pg.height + 24), (0, 0, 0, 0))
+        sh.paste(Image.new("RGBA", pg.size, (30, 24, 20, 90)), (12, 16), pg.getchannel("A"))
+        sh = sh.filter(ImageFilter.GaussianBlur(7))
+        x, y = xs[k % 3] - pg.width // 2, ys[k // 3] - pg.height // 2
+        out.alpha_composite(sh, (x - 12, y - 12))
+        out.alpha_composite(pg, (x, y))
+    q = Image.open(os.path.join(L, "quill_cursor.png")).convert("RGBA")
+    q = q.resize((round(q.width * 170 / q.height), 170), Image.LANCZOS)
+    out.alpha_composite(q, (xs[0] + 150, ys[0] - 60))                         # the quill cursor over the first page
+    out.convert("RGB").save(os.path.join(L, "newgame_bubble_demo.jpg"), "JPEG", quality=88)
+    print("newgame_bubble_demo.jpg")
+
+
 # zone 5's land on the background (a rough outline, for the demo only; the build draws real zone shapes)
 ZONE5 = [(760, 450), (1040, 450), (1180, 640), (1420, 1024), (420, 1024), (600, 640)]
 EYES_ON_BG = (896, 162)            # where the typhoon's two red eyes sit on bg_rest
@@ -157,6 +254,12 @@ def demo():
 if __name__ == "__main__":
     if "--inputs" in sys.argv:
         inputs()
+    if "--cut-new" in sys.argv:
+        cut_new_game()
+    if "--bubble" in sys.argv:
+        bubble_demo()
+    if "--worlds-inputs" in sys.argv:
+        world_inputs()
     if "--demo" in sys.argv:
         demo()
     if "--colour" in sys.argv:

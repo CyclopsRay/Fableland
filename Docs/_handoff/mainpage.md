@@ -135,6 +135,23 @@ Both made with **Nano Banana Pro** (GPT Image 2.5 failed the clean edit twice, r
 1376 × 768. Round 2 now: **6 images, 120 credits (1240 → 1120), 4 left**. Tripo was set back to
 GPT Image 2.5, 1 image, 16:9.
 
+## 2f. The owner's brief 11 (2026-11-30) — the quill, a new game, six world pages
+
+Quoted in full in the GDD §1, item 11; recorded in §5b. The page contents are confirmed; the
+fighters' row fits up to five (shrinking past three). The quill becomes a vertical cursor; on an
+empty page it starts a new game, on a written one it first asks "Want to overwrite? The erased
+campaign will be marked as defeated." The first new game starts in the Vanilla Kingdom; later ones
+open a thought bubble ("A long, long time ago, there was a kingdom called……") with six world
+pages, each on its civilisation's paper; the Cloud Court is the sixth world.
+
+| Id / file | What | Path |
+|---|---|---|
+| WP-SHEET → `layers/page_{VK,SL,BM,TF,KH,CC}.png` | The six world pages (vellum, papyrus, ink handscroll, amate, Victorian gothic Samhain page, embroidered silk), cut from magenta | `/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/WP-SHEET.jpg` |
+| QUILL → `layers/quill_cursor.png` | The quill redrawn vertical, for the cursor | `/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/QUILL.jpg` |
+| `layers/newgame_bubble_demo.jpg` | The thought bubble over the dimmed book, composed in code (`build_round2.py --bubble`) | `/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/layers/newgame_bubble_demo.jpg` |
+
+Round 2 now: **8 images, 160 credits (1240 → 1080), 2 left**.
+
 ## 2. Round 1 — what was made first (superseded by brief 5)
 
 | Id | What | Input | Preview (tracked) | Original (full size, outside git) |
@@ -178,9 +195,10 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 
 ## 4. Still open
 
-1. The save book: are §5b's fields right (and the held item in the portrait circle)? Does
-   clicking a page play that save? How is a seed entered once the quill has opened the tag?
-2. Endless darkness: what the mode does (not designed yet, the owner).
+1. Can a page be emptied without starting a new game (the delete of `claude/eloquent-meitner-e0caf7`)?
+2. How is a seed entered once the quill has opened the tag?
+3. Does picking a world page choose the kingdom the story starts in (this draft's reading)?
+4. Endless darkness: what the mode does (not designed yet).
 
 ## 5. For the integrator
 

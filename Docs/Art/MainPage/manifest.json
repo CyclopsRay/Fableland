@@ -193,6 +193,22 @@
    "prompt": "Edit the attached picture. Keep everything exactly as it is: the figure, its shape, its blurred ink wisps, the two red points and the pure white background. Add only a smile: a wide, thin crescent grin glowing red in the darkness of the hood, just below the two red points. No text."
   },
   {
+   "id": "QUILL",
+   "file": "QUILL.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/QUILL.png",
+   "size": [
+    1024,
+    1792
+   ],
+   "bytes": 1455802,
+   "generated": "2026-11-30 01:51",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/4667b343-71d1-4bb3-8400-a3095e95a429/image.png",
+   "input": "Docs/Art/MainPage/ref/quill_ref.jpg",
+   "what": "The quill cursor (the owner, 2026-11-30): the quill redrawn vertical; on magenta to cut out.",
+   "prompt": "A single feather quill pen for a game's cursor, painted in the same watercolour style as the quill in the attached picture: a long white feather with soft grey barbs and a dark, ink-stained nib, standing perfectly vertical with the nib pointing straight down, centred and filling most of the picture's height. On one perfectly flat solid magenta (#FF00FF) background: no shadow, no ground, no post, nothing else, no text."
+  },
+  {
    "id": "SB-A",
    "file": "SB-A.jpg",
    "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/SB-A.png",
@@ -255,6 +271,22 @@
    "input": "Docs/Art/MainPage/ref/savebook_board.jpg",
    "what": "Round 2: the save book, floating above the continent of the title screen.",
    "prompt": "Concept art for the save screen of a 2.5D fighting game whose worlds are torn from storybooks, 16:9, painted in the same loose watercolour and ink as the reference painting at the top right of the attached board: washed, pale tones, rough paper, dramatic light. Follow the hand-drawn sketch on the left of the board for the layout. A large open book lies in the middle, seen slightly from above; each save is one spread, and the edges of many pages are stacked on its left side. On the left page: a heading, a row of three small round portrait medallions of fighters (faces like those at the bottom right of the board), each with a small round gem beneath it, then two short lines of text. A ribbon bookmark hangs from the top of the gutter with a little paper tag on it. The right page holds a few handwritten lines. Top left: an oil lamp on a tall stand, its small flame glowing. Top right: a round-topped wooden post with a big white feather quill leaning against it. Bottom left and bottom right: a simple painted arrow on each side for turning the pages. Setting: the book, the lamp and the post float in the pale sky high above the ruined continent of the title screen, the black typhoon of the VOID far behind them, a few torn pages drifting. Text: write only Save 1 as the heading, Day 12 as the second line and SEED on the bookmark's tag; every other line is illegible handwriting. No logo, no interface frame."
+  },
+  {
+   "id": "WP-SHEET",
+   "file": "WP-SHEET.jpg",
+   "original": "/Users/cyclops/fableland/ArtOriginals/MainPage/WP-SHEET.png",
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3657572,
+   "generated": "2026-11-30 01:51",
+   "model": "GPT Image 2.5",
+   "source": "Tripo Studio web / generate-image/20261130/9df76787-fa10-4ba2-a746-df0964fab823/image.png",
+   "input": "Docs/Art/MainPage/ref/worlds_board.jpg",
+   "what": "The new-game thought bubble's six world pages (the owner, 2026-11-30): each world on its own culture's paper, 4:3 horizontal, with a simplified painting of the world; on magenta to cut out.",
+   "prompt": "Six separate story pages for a storybook fighting game, laid out in a neat grid of three columns and two rows on one perfectly flat solid magenta (#FF00FF) background, evenly spaced, none touching. Every page is a horizontal 4:3 sheet, lying flat and seen from straight above, made of its own world's traditional material and carrying a simplified, charming painting of that world (after the matching picture in the same place on the attached board), in that material's own traditional technique. Top row, left: the Vanilla Kingdom, a medieval illuminated manuscript leaf on cream vellum with a gilded, vine-scrolled border around a painted miniature of a seaside castle town. Top row, middle: Starland, a sheet of Egyptian papyrus with visible crossed reed fibres and ragged edges, painted in flat Egyptian style with a starry desert, a great stone head and obelisks. Top row, right: the Banboo Maze, a section of a horizontal Chinese handscroll on xuan paper mounted with silk brocade edges, with a freehand ink-wash landscape of misty peaks, waterfalls and bamboo. Bottom row, left: the Forgotten City, a sheet of Mexican amate bark paper, brown and fibrous, painted in bright Aztec codex style with a step pyramid in a jungle. Bottom row, middle: the Kingdom of Horror, a yellowed, foxed page of a Victorian gothic storybook with a black mourning border, telling an old Irish Samhain tale, with a black silhouette woodcut of a gothic castle, dead trees and a jack-o'-lantern moon. Bottom row, right: the Cloud Court, a panel of embroidered silk with a cloud palace among swirling clouds stitched in fine coloured threads. Soft, even light, no shadows on the background, clean edges against the magenta. No text, no lettering, no captions."
   }
  ],
  "note": "Main-page concept art. Originals live outside git, in ArtOriginals/MainPage/."

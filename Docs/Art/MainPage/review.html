@@ -134,7 +134,7 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
     <h1>The main page: the continent from above</h1>
     <p>Your new brief: the whole continent, our map, from high above in extreme perspective; the void spreading from the middle and cutting it apart; every land seen from above; the fighters in new poses, the near ones large and the far ones small; all in watercolour. Painted layer by layer in Tripo (GPT Image 2.5). Round 1's pictures are further down for reference. Nothing is built in the game yet.</p>
     <p class="quote">“The whole theme should looks like a bird view over the whole continent, our map.”</p>
-    <div class="status"><b>Round 2: 6 pictures</b> · 120 credits (1240 → 1120) · 4 left in this round · tap your answers below; they save here for the sessions to read · <span class="save" id="save">connecting…</span></div>
+    <div class="status"><b>Round 2: 8 pictures</b> · 160 credits (1240 → 1080) · 2 left in this round · tap your answers below; they save here for the sessions to read · <span class="save" id="save">connecting…</span></div>
   </header>
 
   <section aria-labelledby="b-h">
@@ -198,13 +198,25 @@ dialog img { max-width: 96vw; max-height: 90vh; display: block; border-radius: 4
       <li><b>Empty slot:</b> a blank page that starts a new story. <b>Unreadable save:</b> a smudged page the quill can still delete.</li>
       <li><b>Clicking a page</b> plays that save.</li>
     </ul>
+    <p class="small"><b>Confirmed on 30 Nov.</b> The fighters' row fits up to five portraits; past three, each gets smaller.</p>
+    <h3>The quill, and starting a new game</h3>
+    <ul class="checks">
+      <li><b>Click the quill:</b> the cursor becomes the quill, standing vertical. <b>Click a page:</b> an empty page starts a new game; a written page first asks "Want to overwrite? The erased campaign will be marked as defeated."</li>
+      <li><b>The first new game</b> starts in the Vanilla Kingdom. <b>Every later one</b> opens the thought bubble below: "A long, long time ago, there was a kingdom called……" and six pages, one per world, each on its culture's paper.</li>
+      <li>After the first win, the quill and then the seed tag loads a seed.</li>
+    </ul>
+    <figure class="layersprev"><img src="img/newgame_bubble_demo.jpg" alt="The thought bubble over the book: the opening line and six world pages" loading="lazy"><figcaption>Composed from the layers: the bubble over the dimmed book, the quill cursor on the first page.</figcaption></figure>
+    <div class="pair">
+      <figure><img src="img/WP-SHEET.jpg" alt="The six world pages on magenta" loading="lazy"><figcaption>The six pages as generated: vellum, papyrus, ink handscroll / amate, gothic Samhain page, embroidered silk.</figcaption></figure>
+      <figure><img src="img/QUILL.jpg" alt="The vertical quill for the cursor" loading="lazy"><figcaption>The quill redrawn vertical, for the cursor.</figcaption></figure>
+    </div>
     <div class="q">
-      <h3>Are the page contents right?</h3>
-      <div class="opts" data-q="book_fields">
-        <button class="chip" data-v="ok">Yes</button>
-        <button class="chip" data-v="change">Change them (say how)</button>
+      <h3>Three things to settle</h3>
+      <div class="opts" data-q="pick_start">
+        <button class="chip" data-v="yes">Picking a page chooses the starting kingdom</button>
+        <button class="chip" data-v="no">It means something else (say what)</button>
       </div>
-      <textarea id="savebook_note" data-note="savebook_note" placeholder="What to add, drop or move; how a seed is entered"></textarea>
+      <textarea id="newgame_note" data-note="newgame_note" placeholder="Can a page be emptied without starting a new game? How is a seed entered after the quill opens the tag?"></textarea>
     </div>
   </section>
 
