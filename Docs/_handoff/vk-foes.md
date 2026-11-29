@@ -25,7 +25,7 @@ with no unit work left.
 | The seagull and its poop | **done, in the game**: five clips from three Rika takes; the white drop and its puddle |
 | Old art | **removed**: the pilot's `crab_sheet.png/.json`, `crab_placeholder.svg`, `seagull_placeholder.svg`, `poop_placeholder.svg` |
 | Captures for the owner | sent: `Docs/Art/StyleExploration/vkfoes/rika/crab_ingame.gif`, `seagull_ingame.gif`, `crab_jump_ingame.gif` (`stage_foes.gd --do=jumpfilm`: three crabs held on the spot and launched), and the stills of every state |
-| The owner's review (2026-11-29) | "Apart from [the jump, not seen in the first clip], all others are good" — the walk, chase, death, newborn, boss, seagull and poop approved; the jump clip sent the same evening, waiting for a word |
+| The owner's review (2026-11-29) | **all approved**: "apart from [the jump, not seen in the first clip], all others are good"; then, of the jump clip, "good as it is" |
 
 ## Blocked (lifted 2026-11-29, about 04:35 local, when the owner signed in again)
 
@@ -261,10 +261,10 @@ picture of the crab on its back, which a re-roll could take from death frame 5.
 
 ## Not done / left
 
-- **Re-roll candidates** (8 Rika credits each; 16 of the lead's 80 are left, the account has 78):
-  the crab's `death` with an end picture cut from death frame 5 (on its back), so it ends lying
-  there; the crab's `jump` asking for a crouch and a squash (it has neither). Both read well
-  enough now.
+- **No re-roll is wanted**: the owner took the crab's `death` and `jump` as they are
+  (2026-11-29). If either is ever redone: the death with an end picture cut from death frame 5
+  (on its back), the jump asking for a crouch and a squash. 8 Rika credits each; the account
+  had 78 at the end of this session.
 - The seagull has no `poop` clip (the drop simply leaves it); `SeagullFoe.DropPoop` still asks
   for one, which is a no-op until a clip exists.
 - `Docs/Art/RealmRepaintPipeline.md` §5 and §9 still describe the pilot's crab and say "the
