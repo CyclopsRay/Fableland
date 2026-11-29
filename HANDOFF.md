@@ -10,16 +10,16 @@ shelter, merged from a parallel session), **v0.12.10** (the plantation and the e
 altar in the hub's room), **v0.12.11** (PumpKing's ultimate, the Black Prison, merged from the
 other parallel session), **v0.12.12** (THE VOID's darkness — every item now has its behaviour)
 **v0.12.13** (the owner's answers: the Black Prison's size rule, silenced items, each
-fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game). **Replace this file at every hand-off:** it describes
+fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
 ## 0. The art line — 64 px per metre and the Rika clips landed, the owner's answers, the sessions still out (2026-11-29)
 
-*Written at v0.12.22 and brought up to date at each landing (now v0.12.26); §1 onward is as
+*Written at v0.12.22 and brought up to date at each landing (now v0.12.27); §1 onward is as
 v0.12.21 left it, except the pilot's bullet in §1, the table and the check counts in §2, the
 answered questions in §4 and three lines in §5.*
 
-- **Branch `claude/art-pilot-phase-1-8db562`, v0.12.26** (v0.12.26 is docs only; worktree
+- **Branch `claude/art-pilot-phase-1-8db562`, v0.12.27** (v0.12.26 and v0.12.27 are docs only; worktree
   `.claude/worktrees/recruitment-shelter-map-4f6988`): `main`'s v0.12.21, the art pilot's two
   commits merged (v0.12.22), the `scale-64` session's branch merged (v0.12.23), and the
   `rika-anim` session's work merged twice (v0.12.24 the tool and five clips, v0.12.25 the
@@ -75,10 +75,23 @@ answered questions in §4 and three lines in §5.*
     capture, with a plain verdict on the doubt (cap: 20 images). **`beach-art` is left asleep
     — do not resume it** (two writers on the same files); `Docs/_handoff/beach-art.md` is the
     successor's starting point and `Docs/_handoff/vk-kit.md` will be its own.
-  - "As for 5 questions, 1,2,5 is fine I don't get point 3 and 4." Read as: a stunned fighter
-    keeps the frozen frame, and PumpKing can still be shoved out of his prison (both left as
-    they are). The push (question 5) was asked again for a plain yes, because "fine" can be
-    read both ways. The two house rules (3, 4) were explained again and are still open.
+  - "As for 5 questions, 1,2,5 is fine I don't get point 3 and 4." The owner had answered 1
+    and 2 on the review page (its database, read the same hour): **a stunned fighter plays the
+    stun clip** (not the frozen frame), and PumpKing shoved out of his prison is **left as it
+    is**. Also picked there: **the full-size originals go to `fableland/ArtOriginals/`**. **The
+    stun change is not started:** the app's permission check refused a new session for it,
+    because the owner had not asked for one in words, so it waits for the owner's "start it"
+    (the brief: fighters only; a hit-stop still holds the frame; the flinch, then the loop,
+    then the recovery; no loop for a very short stun; a fighter without a clip as today;
+    `PixolotlAnimCheck`'s premise changes). `vk-kit` was told to make the originals' folder (the one
+    write allowed in the main checkout, with `ArtOriginals/` added to the shared
+    `info/exclude` first). The push (question 5) was asked again for a plain yes, because
+    "fine" can be read both ways. The two house rules (3, 4) were explained again and are
+    still open; the page holds a "No" for the light edge, tapped before the owner wrote that
+    the point was unclear, so it is not taken as an answer.
+  - *Corrected at v0.12.27:* v0.12.26 of this file read the owner's "1, 2 … is fine" as "keep
+    the frozen frame" before the page's database had been read. Read the page before reading
+    a short chat answer about it.
 - **Usage, 2026-11-29 about 08:55 local:** the weekly Fable limit was at **91 %** (71 % at
   07:40) and the 5-hour window at 79 %. `vk-foes`, `mugshots` and the lead session run on
   Fable; `vk-kit` runs on Opus. A session can be moved to Opus with `set_session_model`: the
@@ -222,7 +235,7 @@ answered questions in §4 and three lines in §5.*
 | 0.12.23 | `b98a867` | **64 px per metre on a 1 m grid** (the `scale-64` session's branch, merged): `Units.PixelsPerMeter` 64 with the world camera at zoom 0.5; map format 3 and `MapGridUpgrade`; footprints doubled, `autotileSpan` 2 for atlases painted on the 2 m cell; typed pixel numbers in world code became metres; effects meet the world in `VfxDirector.WorldScale`; saved maps go to `user://maps_1m`; `Tools/scale64/` | `Tools/scale64/README.md`, `Docs/_handoff/scale-64.md`, KNOWLEDGE Conventions and v0.12.23 |
 | 0.12.24 | `49a9882` | **Rika animation, tried on Pixolotl** (the `rika-anim` session's branch, merged): `Tools/rika/`, five 256 px clips her kit had no art for, her bubble art from Unity, the write-up and verdict. Art, tools and docs; no clip is played yet. Also: the boss check's unsteady "black prison on foes" probe fixed (it failed 1 run in 6) | `Docs/Art/RikaAnimation.md`, KNOWLEDGE v0.12.24 |
 | 0.12.25 | `0960b4a` | **Pixolotl is animated** (the `rika-anim` session's hook-up, merged): twelve clips written into her scene from data by `Tools/rika/animator.py`; `SpriteFit` for sheets of two sizes; hurt from the flinch frame, dead from `Died`; `PixolotlAnimCheck` (111) | `Docs/Art/RikaAnimation.md` §7–§8, `40-QA.md` §(2), KNOWLEDGE v0.12.25 |
-| 0.12.26 | — | **The owner's picks of 2026-11-29 recorded** (docs only): crab A1, seagull S2, white poop, Pomegraknight's faces approved, the four town and castle concepts approved; the `vk-kit` session on Opus takes the concept-to-game work over from `beach-art` | §0, §4 |
+| 0.12.26–27 | `4dcb14c`, — | **The owner's picks of 2026-11-29 recorded** (docs only): crab A1, seagull S2, white poop, Pomegraknight's faces approved, the four town and castle concepts approved; the `vk-kit` session on Opus takes the concept-to-game work over from `beach-art`; v0.12.27 corrects the stun answer (the owner picked "play the stun clip") and records the originals' folder; the stun change waits for its own session | §0, §4 |
 
 **Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.12.25, all passing:
 

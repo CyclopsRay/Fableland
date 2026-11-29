@@ -9,6 +9,12 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.12.27** — **The owner's picks, corrected from the review page** (docs only). The page's
+  database held three picks the chat did not spell out: a stunned fighter **plays the stun clip**
+  (v0.12.26's hand-off had read "fine" as "keep the frozen frame"), PumpKing shoved out of his
+  prison is left as it is, and the full-size originals go to `fableland/ArtOriginals/`. The stun
+  change for fighters is not started: it waits for the owner's word to start its session.
+  `HANDOFF.md` §0.
 - **0.12.26** — **The owner's picks of 2026-11-29, recorded** (docs only; no code, art or data).
   Crab A1, seagull S2, the white poop, and Rika to animate the foes; Pomegraknight's faces
   approved, so the other four fighters are drawn the same way; the four town and castle concepts
