@@ -513,17 +513,21 @@ def build(src: Path):
     for i, (part, box) in enumerate(named_boxes["range"]):
         far_piece(f"deco.vkc_range_{'ab'[i]}", f"Far Range {'AB'[i]}", "Sky", part, box,
                   "A far mountain range in mauve-pink haze, its base one level waterline.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
+    standing = []                                            # what stands in the sea gets a reflection (below)
     part, box = named_boxes["islet"]
     far_piece("deco.vkc_lighthouse", "Lighthouse Islet", "Far", part, box,
               "The islet with the red-and-white striped lighthouse, its house and palms; base one level waterline.",
               "VKC-VK-CASTLE-FAR", pad_m=0.25)
+    standing.append(("deco.vkc_lighthouse", "Lighthouse Islet", "Far", part))
     for i, (part, box) in enumerate(named_boxes["boats"]):
         far_piece(f"deco.vkc_boat_{'ab'[i]}", f"Sailing Boat {'AB'[i]}", "Far", part, box,
                   "A small sailing boat far out, cream sails, seen from the side.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
+        standing.append((f"deco.vkc_boat_{'ab'[i]}", f"Sailing Boat {'AB'[i]}", "Far", part))
     if named_boxes["stack"]:
         part, box = named_boxes["stack"]
         far_piece("deco.vkc_sea_stack", "Sea Stack", "Middle", part, box,
                   "A dark rounded sea stack left of the islet, a little foam at its foot.", "VKC-VK-CASTLE-FAR", pad_m=0.25)
+        standing.append(("deco.vkc_sea_stack", "Sea Stack", "Middle", part))
 
     # -- the headland and its town
     hd = grade(headland, concept, background & (headland[..., 3] > 0.9))
@@ -531,6 +535,7 @@ def build(src: Path):
               "The cliff at the upper left: the hilltop town (cream houses, coral roofs, two towers with flags), "
               "palms and pomegranate trees, the rocky face with its thin waterfall, surf at its foot.",
               "VKC-VK-CASTLE-HEADLAND", pad_m=0.25)
+    standing.append(("deco.vkc_headland", "Headland Town", "Middle", hd))
 
     # -- the sea: from the horizon down, its top made one straight line, wider than the screen
     sv = background & (sea[..., 3] > 0.95)
@@ -544,6 +549,16 @@ def build(src: Path):
               "The evening sea from the horizon down: hazy lilac water at the horizon deepening to turquoise and teal, "
               "long strokes of swell, the sun's pink-gold reflection under the sun. Its top is the horizon, one straight line.",
               "VKC-VK-CASTLE-SEA", edge=True)
+
+    # -- every thing standing in the sea is mirrored in it: a reflection piece in its own layer,
+    # column by column about its own waterline (the owner: "objects in the far background also
+    # should have reflections"); the far ranges lie on the horizon and mirror nothing
+    for tile, name, layer, part in standing:
+        r = reflect(part, sg, horizon_y)
+        if r is not None and (r[..., 3] > 0.05).sum() > 300:
+            far_piece(tile + "_refl", name + " (reflection)", layer, r, alpha_box(r[..., 3], 0.02),
+                      "Its reflection in the sea, made by code: mirrored about its waterline, fading, tinted.",
+                      "VKC-VK-CASTLE-SEA")
 
     # -- the rocks the arches look out on: made periodic, laid wider than the camera can slide them
     rg = grade(rocks, concept, background & (rocks[..., 3] > 0.9))
@@ -799,6 +814,93 @@ def _kit_tall(bd, kit_meta, tile, name, tall, rows_up, box, shift_px, subject, s
     return canvas
 
 
+def _longest_run(flags: np.ndarray):
+    """(start, end) of the longest run of True in a 1-D array, end exclusive."""
+    best, start = (0, 0), None
+    for i, f in enumerate(list(flags) + [False]):
+        if f and start is None:
+            start = i
+        elif not f and start is not None:
+            if i - start > best[1] - best[0]:
+                best = (start, i)
+            start = None
+    return best
+
+
+def export(src: Path) -> dict:
+    """The castle as GAME tiles (`Docs/Art/RealmRepaintPipeline.md` §10.7): the layer set and the
+    kit with their water effects, the realm's sea-thing variants (`vk_variants`), the walk's ground
+    and one-way platforms on the tops the kit paints. `Tools/realm_maps/build_castle_wall.py`
+    lays them."""
+    import vk_variants as VV
+    bd, concept, notes, parts = build(src)
+    for p in bd.pieces:                                   # the sea moves; reflections ripple
+        if p["tile"] == "deco.vkc_sea":
+            p["fx"] = "sea top=0"
+        elif p["tile"].endswith("_refl"):
+            p["fx"] = "ripple"
+    sea = opaque(src, "VKC-VK-CASTLE-SEA")
+    hy = int(notes["horizonY"])
+    sea_rgb = sea[hy + 20:hy + 120, 100:1700, :3].reshape(-1, 3).mean(axis=0)
+    notes["variants"] = {k: len(v) for k, v in VV.add(bd, src, sea_rgb).items()}
+    hexc = lambda c: "#%02X%02X%02X" % tuple(int(round(min(max(v, 0.0), 1.0) * 255)) for v in c)
+
+    # the walk's ground: its pale cap over the course of big stones (the arcade covers all of it but
+    # the cap, CAP_M), a streaked body in the walk's own sunlit stone a shade down — the town's quay
+    # ground, made the same way; seen whole only in the walls at the map's ends
+    walk = parts["walk"]
+    W0 = int(WALK_Y)
+    slab = A.flatten_top(walk[W0:W0 + 80, 400:1400])
+    stone = walk[W0 + 2:W0 + 14, 400:1400]
+    stone = stone[stone[..., 3] > 0.9][:, :3]
+    base = np.median(stone, axis=0) * 0.82
+    body = A.streaked(4, hexc(base), [(hexc(base * 0.86), 0.22), (hexc(base * 1.07), 0.12)], 811, length=230.0, width=9.0)
+    atlas = A.slab_atlas(slab, body, seed=813, shade=C.rgb(hexc(base * 0.55)), reach=25, hard_from=40)
+    atlas_path = C.save_fill(atlas, REALM, "Ground", "ground_vkc_walk_atlas")
+    path = C.save_fill(atlas[0:C.CELL, C.CELL:2 * C.CELL], REALM, "Ground", "ground_vkc_walk")
+    C.write_manifest(path, "ground.vkc_walk", "Castle Walk Stone", "Ground", 1, 1,
+                     "Vanilla Castle's sea wall walk, cut from VKC-VK-CASTLE-WALK by Tools/realm_art/vk_castle.py: "
+                     "its pale cap over the big stones, a streaked body in its sunlit stone.", fill=True,
+                     autotile_group="terrain.vkc_walk", autotile_kind="layered_hill_strip",
+                     art_source="res://" + atlas_path.relative_to(C.REPO).as_posix(),
+                     extra=dict(provenance("VKC-VK-CASTLE-WALK"), autotileVariants=4, autotileSpan=2, tileSet=SET))
+    bd.extra_defs.append('yield return RealmTiles.Ground(Set, Dir, "ground.vkc_walk", "Castle Walk Stone", "%s", '
+                         '"ground_vkc_walk", "terrain.vkc_walk");' % hexc(base))
+
+    # the ledges: a one-way platform on each top the kit paints — its line where the kit put the
+    # top (6 m: the gatehouse's and the annex's; 9 m: the balcony's rail), as wide as the solid top
+    # under it in whole even metres, centred. The platform draws nothing: the kit is its look
+    ledges = {}
+    for tile, name, kit_tile, up_m in (("platform.vkc_gate_top", "Gatehouse Top", "deco.vkc_gatehouse", 6.0),
+                                       ("platform.vkc_annex_top", "Annex Top", "deco.vkc_annex", 6.0),
+                                       ("platform.vkc_balcony", "Tower Balcony", "deco.vkc_tower", 9.0)):
+        k = next(k for k in bd.kit if k["tile"] == kit_tile)
+        img, (xm, top_m) = k["img"], k["frame_m"]
+        row = int(round((-up_m - top_m) * PX))
+        c0, c1 = _longest_run(img[row + 3:row + 12, :, 3].min(axis=0) > 0.5)
+        x0, x1 = xm + c0 / PX, xm + c1 / PX
+        w = max(2, int(2 * math.floor((x1 - x0) / 2.0 + 1e-6)))
+        left = half_down((x0 + x1) / 2.0 - w / 2.0 + 0.25)
+        stem = tile.replace(".", "_")
+        ppath = C.TILES_ROOT / REALM / "Platform" / f"{stem}.png"
+        ppath.parent.mkdir(parents=True, exist_ok=True)
+        C.to_pil(np.zeros((2 * PX, w * PX, 4), np.float32)).save(ppath, optimize=True)
+        C.write_manifest(ppath, tile, name, "Platform", w // 2, 1,
+                         f"Vanilla Castle: the walkable top of the {name.lower()}, a one-way platform that draws "
+                         "nothing — the kit piece under it is its look.", extra=dict(tileSet=SET, invisible=True))
+        bd.extra_defs.append('yield return RealmTiles.Platform(Set, Dir, "%s", "%s", %d, 2, "#F2E6CF", "%s");'
+                             % (tile, name, w, stem))
+        ledges[tile] = dict(leftMeters=left, widthMeters=float(w), upMeters=up_m, kit=kit_tile)
+    bd.extra["ledges"] = ledges
+    notes["ledges"] = ledges
+    brief = ("Vanilla Castle's sea wall at golden hour, mid-century gouache: separated from the approved concept "
+             "VKC-VK-CASTLE-A by GPT Image 2.5 (image-to-image), cut and standardised by Tools/realm_art/vk_castle.py.")
+    data = bd.export(brief)
+    return dict(pieces=len(bd.pieces), kit=len(bd.kit), walk=hexc(base), variants=notes["variants"], ledges=ledges,
+                layers=[(l["name"], len(l["pieces"])) for l in data["layers"]],
+                kit_places={k["tile"]: (k["frame_m"], k["size_m"]) for k in bd.kit if k["meta"].get("layer") != "Library"})
+
+
 FIGHTER_SHEET = C.REPO / "Assets/Sprites/Protagonists/Pomegraknight/pome_idle/Pome_idle.png"
 FIGHTER_CELL = (256, 0, 512, 256)          # the idle frame the scene shows first
 FIGHTER_SCALE = 0.5638                     # the fighters' Sprite2D scale (Scenes/Pomegraknight.tscn)
@@ -830,7 +932,9 @@ def demo(out_dir: Path, src: Path, notes_html: str = "") -> dict:
 
 if __name__ == "__main__":
     src = Path(sys.argv[sys.argv.index("--src") + 1]) if "--src" in sys.argv else A.ORIGINALS
-    if "--demo" in sys.argv:
+    if "--export" in sys.argv:
+        print(json.dumps(export(src), indent=1, default=str))
+    elif "--demo" in sys.argv:
         out = Path(sys.argv[sys.argv.index("--demo") + 1])
         notes_file = Path(sys.argv[sys.argv.index("--notes") + 1]) if "--notes" in sys.argv else None
         res = demo(out, src, notes_file.read_text(encoding="utf-8") if notes_file else "")

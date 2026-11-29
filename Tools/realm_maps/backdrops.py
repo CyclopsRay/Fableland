@@ -101,3 +101,67 @@ def lay(m, realm_dir: str, front: bool = False, area: str | None = None) -> list
                         continue
                     raise
     return made
+
+
+# ------------------------------------------------------------------ kit and library (map builders)
+
+def _kit_layer(m, role, name, stack, grid_w):
+    """A further map layer at the battlefield's parallax for overlapping kit pieces."""
+    layer = Layer(m, role, name if not stack else f"{name} {len(stack) + 1}", grid_w, m.h, (1.0, 1.0), False, False)
+    m.layers.append(layer)
+    stack.append(layer)
+    return layer
+
+
+def lay_kit(m, kit, layer_names, role, name, floor_row, frame_x0_m, spill_m=0.0):
+    """Place every copy of the set's kit pieces whose `layer` is one of `layer_names`, in the
+    set's order, where the concept stands them: x from the concept frame's left edge (which lies
+    `frame_x0_m` from the map's west edge), y from the walking line (the top of plan row
+    `floor_row`). A piece that overlaps one already laid goes to the next layer, drawn over it;
+    a copy past the map's edge is left out — or, up to `spill_m` past its east edge, laid on a
+    layer that wide (a module whose last copy would end past the edge: the camera, clamped to the
+    battlefield, never sees the spill). Returns the layers made."""
+    mpc = 2.0
+    grid_w = m.w + int(math.ceil(spill_m / mpc))
+    stack = []
+    for k in kit:
+        if k.get("layer") not in layer_names:
+            continue
+        info = tiles()[k["tile"]]
+        row, sub_y = _quarter(floor_row + k["frameMeters"][1] / mpc)
+        for x_m in k.get("copiesAt") or [k["frameMeters"][0]]:
+            col, sub_x = _quarter((x_m + frame_x0_m) / mpc)
+            if col < 0 or col + info["w"] > grid_w or row < 0 or row + info["h"] > m.h:
+                continue
+            for target in stack + [None]:
+                if target is None:
+                    target = _kit_layer(m, role, name, stack, grid_w)
+                if all(target.free(col + dx, row + dy) for dx in range(info["w"]) for dy in range(info["h"])):
+                    target.put(k["tile"], col, row, nudge=(sub_x, sub_y))
+                    break
+    return stack
+
+
+def sea_layer(m, realm_dir, name, px, area=None):
+    """A far layer of the set's kind — its vertical parallax, a grid the camera cannot slide off —
+    for the library's variants, which a map builder stands where it wants them (`stand`)."""
+    data = load(realm_dir, area)
+    grid_h = m.h + int(math.ceil(VIEW_H * 2))
+    grid_w = int(math.ceil(max(m.w, m.w * px))) + int(math.ceil(VIEW_W))
+    layer = Layer(m, "farview", name, grid_w, grid_h, (px, data["parallaxY"]), False, False, None, 1.0, (0.0, 0.0))
+    m.layers.append(layer)
+    return layer
+
+
+def stand(layer, tile, x_m, waterline_m, realm_dir, area=None, reflection=True):
+    """Stand a library variant on the START screen: its middle `x_m` from the screen's left edge,
+    its waterline (the canvas's bottom edge) `waterline_m` from the screen's top, its reflection
+    (`<tile>_refl`, whose top edge is the waterline) right under it at the same nudge."""
+    data = load(realm_dir, area)
+    mpc = data["viewMeters"][0] / VIEW_W
+    info = tiles()[tile]
+    col, sub_x = _quarter(layer.scol(x_m / mpc) - info["w"] / 2.0)
+    row, sub_y = _quarter(layer.srow(waterline_m / mpc) - info["h"])
+    layer.put(tile, col, row, nudge=(sub_x, sub_y))
+    if reflection and tile + "_refl" in tiles():
+        layer.put(tile + "_refl", col, row + info["h"], nudge=(sub_x, sub_y))

@@ -34,7 +34,8 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 EXPLORATION = os.path.join(ROOT, "Docs", "Art", "StyleExploration")
 REALMS = os.path.join(ROOT, "Docs", "Art", "Realms")
 KINDS = [("concept", "Concept pictures"), ("components", "Components separated from a concept"),
-         ("layers", "The backdrop's layer set"), ("shots", "Captures")]
+         ("layers", "The backdrop's layer set"),
+         ("variants", "Variants: several of a kind of thing, each whole, for substitution"), ("shots", "Captures")]
 
 sys.path.insert(0, os.path.join(ROOT, "Tools"))
 import art_originals  # noqa: E402

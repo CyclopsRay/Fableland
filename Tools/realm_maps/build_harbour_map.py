@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backdrops  # noqa: E402
-from mapkit import Layer, Map, MapError, REPO, tiles  # noqa: E402
+from mapkit import Map, REPO  # noqa: E402
 
 REALM, AREA = "VanillaKingdom", "Town"
 W, H, FLOOR = 28, 14, 11            # plan cells (2 m): 56 m x 28 m; the walking line is row 11's top (22 m)
@@ -39,35 +39,8 @@ CANVAS = "#F4A89F"
 OUT = REPO / "Maps" / "harbour_town.json"
 
 
-def kit_layer(m, role, name, stack):
-    """A further map layer at the battlefield's parallax for overlapping kit pieces."""
-    layer = Layer(m, role, name if not stack else f"{name} {len(stack) + 1}", m.w, m.h, (1.0, 1.0), False, False)
-    m.layers.append(layer)
-    stack.append(layer)
-    return layer
-
-
 def lay_kit(m, kit, layer_names, role, name):
-    """Place every copy of the kit pieces whose `layer` is one of `layer_names`, in the set's
-    order, at the concept's places (x from the frame's left edge, y from the walking line).
-    A piece that overlaps one already laid goes to the next layer, drawn over it."""
-    stack = []
-    for k in kit:
-        if k.get("layer") not in layer_names:
-            continue
-        info = tiles()[k["tile"]]
-        row, sub_y = backdrops._quarter(FLOOR + k["frameMeters"][1] / MPC)
-        for x_m in k.get("copiesAt") or [k["frameMeters"][0]]:
-            col, sub_x = backdrops._quarter((x_m + FRAME_X0_M) / MPC)
-            if col < 0 or col + info["w"] > m.w or row < 0 or row + info["h"] > m.h:
-                continue                                    # a copy past the map's edge
-            for target in stack + [None]:
-                if target is None:
-                    target = kit_layer(m, role, name, stack)
-                if all(target.free(col + dx, row + dy) for dx in range(info["w"]) for dy in range(info["h"])):
-                    target.put(k["tile"], col, row, nudge=(sub_x, sub_y))
-                    break
-    return stack
+    return backdrops.lay_kit(m, kit, layer_names, role, name, FLOOR, FRAME_X0_M)
 
 
 def build():

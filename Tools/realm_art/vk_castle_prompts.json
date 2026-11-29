@@ -131,6 +131,46 @@
    "kept": null,
    "what": "Free, third roll — the near leaves on chroma green: dark foliage was painted on black twice when asked for magenta.",
    "prompt": "Sprite sheet for a 2D game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Two separate clumps of foreground plants, copied from the dark leaves in the bottom corners of the attached picture and painted like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Left half: the clump from the bottom-left corner — big broad dark navy and teal leaves with a branch of red pomegranates. Right half: the clump from the bottom-right corner — long dark leaves with a few red pomegranates. Each clump ends at its base in one straight level cut a little above the bottom edge, and is complete on every other side; the two clumps do not touch, with wide green margins around each. {tail}"
+  },
+  "VKC-VK-ISLANDS": {
+   "kind": "variants",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": true,
+   "what": "Free, variants — six islands of the far sea, each whole, for substitution (the owner: 'as long as there is room, you can let it draw more').",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Six separate small islands for the far sea of the attached picture, painted like the rocky islet and the dark sea stack in it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Each one different: a tall narrow sea stack of dark rock; a low reef of a few flat rocks; a round rocky islet with two palms on top; a long low island with a green top and a small pale beach; two jagged rocks side by side; a small high island with a cypress and an old stone wall. Laid out in a clean 3 by 2 grid, each one whole, each standing on one straight level line at its base where it meets the water, with a thin band of white surf along that line, all six far apart with wide magenta margins around each, none touching another or the edge. Nothing else: no sea, no sky, no reflections, no boats, no lighthouse. {tail}"
+  },
+  "VKC-VK-LIGHTHOUSES": {
+   "kind": "variants",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": true,
+   "what": "Free, variants — four lighthouses on their islets, each whole, for substitution.",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Four separate lighthouses on their islets for the far sea of the attached picture, painted like the islet with the red-and-white striped lighthouse in it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Each one different: a red-and-white striped lighthouse on a rocky islet with a small keeper's house and two palms; a short white lighthouse with a coral roof on a low flat rock; a tall slim pale stone lighthouse with a red lantern room on a steep crag; a small lighthouse at the end of a short stone breakwater. Laid out in a clean 2 by 2 grid, each one whole from the tip of its roof to its base, each standing on one straight level line at its base where it meets the water, with a thin band of white surf along that line, wide magenta margins around each, none touching another or the edge. Nothing else: no sea, no sky, no reflections, no beams of light, no boats. {tail}"
+  },
+  "VKC-VK-BOATS": {
+   "kind": "variants",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": true,
+   "what": "Free, variants — eight small boats and kayaks seen side-on, each whole, for substitution.",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Eight separate small boats for the sea of the attached picture, painted like the little white-sailed boats in it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. All seen exactly from the side, each one different: a small sailboat with a white sail; a small sailboat with a coral sail; a sailing boat with two masts; a wooden rowing boat; a slim kayak with a paddle lying across it; a red-and-white kayak; a little fishing boat with a cabin; a flat wooden barge with crates. Laid out in a clean 4 by 2 grid, each one whole, the hull of each cut by one straight level line where it meets the water, wide magenta margins around each, none touching another or the edge. Nothing else: no water, no wake, no reflections, no people. {tail}"
+  },
+  "VKC-VK-WATERHOUSES": {
+   "kind": "variants",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": false,
+   "what": "Free, variants — four houses on stilts standing in the water, each whole, for substitution. NOT USED: painted on black with a glowing halo around each house instead of magenta.",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Four separate small houses on stilts standing in shallow water, for the sea of the attached picture, painted in its style: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Each one different: a thatched fisherman's hut on wooden stilts with a ladder; a pale plaster cottage with a coral tiled roof on stone piers; an open wooden boathouse on posts with a little landing stage; a small round hut with a cone of thatch on stilts and a short plank walkway. Laid out in a clean 2 by 2 grid, each one whole from its roof to the feet of its stilts, the stilts ending on one straight level line at the bottom where they meet the water, wide magenta margins around each, none touching another or the edge. Nothing else: no water, no reflections, no boats, no people. {tail}"
+  },
+  "VKC-VK-WATERHOUSES-B": {
+   "kind": "variants",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": true,
+   "what": "Free, variants, second roll — the four houses on stilts on chroma green (the magenta roll came back black with a halo).",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no light around the houses. Four separate small houses on stilts standing in shallow water, for the sea of the attached picture, painted in its style: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Each one different: a thatched fisherman's hut on wooden stilts with a ladder; a pale plaster cottage with a coral tiled roof on stone piers; an open wooden boathouse on posts with a little landing stage; a small round hut with a cone of thatch on stilts and a short plank walkway. Laid out in a clean 2 by 2 grid, each one whole from its roof to the feet of its stilts, the stilts ending on one straight level line at the bottom where they meet the water, wide green margins around each, none touching another or the edge. Nothing else: no water, no reflections, no boats, no people. {tail}"
   }
  }
 }

@@ -78,6 +78,7 @@ class Backdrop:
         self.pieces: list[dict] = []
         self.kit: list[dict] = []                  # pieces the map builder places (not laid by backdrops.lay)
         self.extra_defs: list[str] = []            # registry lines for tiles the recipe writes itself
+        self.extra: dict = {}                      # more for the map builder, written into backdrop.json (ledges)
 
     @property
     def folder(self) -> Path:
@@ -181,6 +182,7 @@ class Backdrop:
                          **({"waterFx": k["fx"]} if k.get("fx") else {}), **k["meta"])
                     for k in self.kit],
         }
+        data.update(self.extra)
         (out_dir / "backdrop.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         self._write_registry()
         return data
