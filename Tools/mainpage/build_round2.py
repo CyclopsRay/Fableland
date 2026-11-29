@@ -142,8 +142,16 @@ def cut_new_game():
     print("page_*.png x6, quill_cursor.png")
 
 
-def bubble_demo():
-    """The new-game thought bubble over the dimmed book: the opening line and the six world pages."""
+# each world's name and colour (Scripts/Map/MapData.cs WorldDef; the Cloud Court has none yet: TBD)
+NAMES = {"VK": ("the Vanilla Kingdom", (242, 140, 191)), "SL": ("Starland", (242, 140, 38)),
+         "BM": ("the Banboo Maze", (51, 122, 71)), "TF": ("the Forgotten", (26, 168, 158)),
+         "KH": ("the Kingdom of Horror", (199, 51, 61)), "CC": ("the Cloud Court", (190, 150, 60))}
+
+
+def bubble_demo(picked=None, locked=(), out_name="newgame_bubble_demo.jpg"):
+    """The new-game thought bubble over the dimmed book: the opening line and the six world pages;
+    with `picked`, that page lifted and its name under the line, in its colour, with a question
+    mark; `locked` pages dimmed and sealed."""
     from PIL import ImageDraw, ImageFilter, ImageFont, ImageEnhance
     L = os.path.join(MP, "layers")
     W, H = 1792, 1024
@@ -171,11 +179,27 @@ def bubble_demo():
     dd = ImageDraw.Draw(out)
     tw = dd.textlength(text, font=font) if font else 600
     dd.text(((W - tw) / 2, 120), text, fill=(52, 44, 60, 255), font=font)
+    if picked:
+        name, colour = NAMES[picked]
+        big = ImageFont.truetype(font.path, 62) if font else None
+        label = name[0].upper() + name[1:] + "?"
+        lw = dd.textlength(label, font=big) if big else 300
+        dd.text(((W - lw) / 2, 178), label, fill=colour + (255,), font=big, stroke_width=1, stroke_fill=(60, 50, 40, 255))
     pw, ph = 420, 315
-    xs, ys = [896 - 470, 896, 896 + 470], [400, 745]
+    xs, ys = [896 - 470, 896, 896 + 470], [420, 760]
     for k, (code, _) in enumerate(WORLDS):
         pg = Image.open(os.path.join(L, "page_%s.png" % code)).convert("RGBA")
         pg.thumbnail((pw, ph), Image.LANCZOS)
+        if code == picked:                                                     # the picked page lifts
+            pg = pg.resize((round(pg.width * 1.1), round(pg.height * 1.1)), Image.LANCZOS)
+        if code in locked:                                                     # a locked page: dimmed, sealed
+            a = pg.getchannel("A")
+            pg = ImageEnhance.Brightness(ImageEnhance.Color(pg.convert("RGB")).enhance(0.1)).enhance(0.6).convert("RGBA")
+            pg.putalpha(a)
+            sd = ImageDraw.Draw(pg)
+            cx, cy, r = pg.width // 2, pg.height // 2, 46
+            sd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(150, 28, 32, 255), outline=(95, 15, 20, 255), width=5)
+            sd.ellipse((cx - r + 14, cy - r + 14, cx + r - 14, cy + r - 14), outline=(205, 80, 80, 255), width=3)
         sh = Image.new("RGBA", (pg.width + 24, pg.height + 24), (0, 0, 0, 0))
         sh.paste(Image.new("RGBA", pg.size, (30, 24, 20, 90)), (12, 16), pg.getchannel("A"))
         sh = sh.filter(ImageFilter.GaussianBlur(7))
@@ -184,9 +208,10 @@ def bubble_demo():
         out.alpha_composite(pg, (x, y))
     q = Image.open(os.path.join(L, "quill_cursor.png")).convert("RGBA")
     q = q.resize((round(q.width * 170 / q.height), 170), Image.LANCZOS)
-    out.alpha_composite(q, (xs[0] + 150, ys[0] - 60))                         # the quill cursor over the first page
-    out.convert("RGB").save(os.path.join(L, "newgame_bubble_demo.jpg"), "JPEG", quality=88)
-    print("newgame_bubble_demo.jpg")
+    k = [c for c, _ in WORLDS].index(picked) if picked else 0
+    out.alpha_composite(q, (xs[k % 3] + 150, ys[k // 3] - 60))                # the quill cursor over the page
+    out.convert("RGB").save(os.path.join(L, out_name), "JPEG", quality=88)
+    print(out_name)
 
 
 # zone 5's land on the background (a rough outline, for the demo only; the build draws real zone shapes)
@@ -258,6 +283,8 @@ if __name__ == "__main__":
         cut_new_game()
     if "--bubble" in sys.argv:
         bubble_demo()
+    if "--bubble-pick" in sys.argv:
+        bubble_demo("SL", ("KH", "CC"), "newgame_bubble_pick_demo.jpg")
     if "--worlds-inputs" in sys.argv:
         world_inputs()
     if "--demo" in sys.argv:

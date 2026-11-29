@@ -152,6 +152,18 @@ pages, each on its civilisation's paper; the Cloud Court is the sixth world.
 
 Round 2 now: **8 images, 160 credits (1240 → 1080), 2 left**.
 
+## 2g. The owner's brief 12 (2026-11-30) — picking and unlocking a world
+
+"Yes. When picking a world page, the worlds name appears below the title (in its symbolic color),
+with a question mark. Click it again, or click the realm's name, will start the game. World unlock
+rule: you have defeated the BOSS of that realm once in the previous game. If DEBUG mode on, all
+realms are unlocked." Recorded in `Docs/MainPage.gdd` §5b. The names use each world's colour from
+`Scripts/Map/MapData.cs` (`WorldDef`); **the Cloud Court is not in the world pool yet** (no
+`WorldDef`, no colour). The unlock record must outlive a run (kept beside the settings, not in a
+slot). A code-only demo: `layers/newgame_bubble_pick_demo.jpg`
+(`/Users/cyclops/fableland/.claude/worktrees/vk-foes-crab-redesign-06f308/Docs/Art/MainPage/layers/newgame_bubble_pick_demo.jpg`):
+Starland picked, two pages locked as an example. No new Tripo images.
+
 ## 2. Round 1 — what was made first (superseded by brief 5)
 
 | Id | What | Input | Preview (tracked) | Original (full size, outside git) |
@@ -197,8 +209,10 @@ two sparks (the main page remembers beaten realms; clicking a protagonist).
 
 1. Can a page be emptied without starting a new game (the delete of `claude/eloquent-meitner-e0caf7`)?
 2. How is a seed entered once the quill has opened the tag?
-3. Does picking a world page choose the kingdom the story starts in (this draft's reading)?
+3. The Cloud Court: its colour and its place in the world pool; is the Vanilla Kingdom open from
+   the start; is "DEBUG mode" the debug build or a setting?
 4. Endless darkness: what the mode does (not designed yet).
+5. Testing: hidden from players in release builds, like Map Creation?
 
 ## 5. For the integrator
 
