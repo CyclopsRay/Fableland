@@ -1,6 +1,9 @@
 # Hand-off — `mugshots`: a face per HP band for every protagonist
 
 Session `mugshots`, branch `claude/protagonist-mugshots-32ce28`, cut from v0.12.22 (`127f3b0`).
+**The branch contains v0.12.24**: the art line (`49a9882`: 64 px per metre and the 1 m grid, the
+Rika tool and Pixolotl's clips) was merged in on 2026-11-29 (`526c55d`, no conflicts; the version
+trio is the line's). Landing it is therefore a fast-forward-style merge of the mugshot commits only.
 Commits are unversioned: the integrator applies the version trio and moves the caveats below
 into `KNOWLEDGE.md` and the changelog paragraph into `Migration.md`.
 
@@ -165,6 +168,9 @@ One image, 20 credits (the counter read 2200 before and 2180 after; two other se
 
 ## 8. Checks at the last commit
 
-`dotnet build` 0 warnings 0 errors · `FlowCheck` OK (100) · `RecruitShelterCheck` OK (418) ·
-`FeedbackCheck` OK (251) — run again with the redrawn set in place (2026-11-29). Not run: content, boss, run, realm, VFX, zone 6 (nothing they cover
-was touched).
+On the merged tree (v0.12.24 + the mugshot commits), 2026-11-29: `dotnet build` 0 warnings
+0 errors · `MapContentCheck` OK (1173 checks, 199 tile kinds) · `FlowCheck` OK (100) ·
+`RecruitShelterCheck` OK (418) · `FeedbackCheck` OK (251). The in-game strip was captured
+again on the merged tree (`shots/pomegraknight_redraw_in_game.jpg` shows v0.12.24): the HUD
+is a canvas layer and kept its size; `stage_bands.gd` now places its crabs in metres. Not
+run: boss, run, realm, VFX, zone 6 (nothing they cover was touched by this branch).

@@ -23,6 +23,10 @@ var map := "beach_sea_level"
 var arena: Node
 var player: Node2D
 
+# World sizes are metres: Units.PixelsPerMeter, which GDScript cannot read from C# (64 since
+# v0.12.23). Change it here if the game's scale changes again.
+const M := 64.0
+
 # [band, the share of HP to stand at] — inside each band, away from its edges
 const STEPS := [["full", 1.0], ["high", 0.85], ["mid", 0.6], ["low", 0.35], ["critical", 0.1], ["dead", 0.0]]
 
@@ -100,11 +104,11 @@ func _go() -> void:
 	await create_timer(1.0).timeout
 
 	# two live crabs, one each side: the fight the damage belongs to
-	var floor_y: float = player.global_position.y + 32.0
-	for dx in [150.0, -210.0]:
+	var floor_y: float = player.global_position.y + 1.0 * M      # a fighter is 2 m tall, centred
+	for dx in [4.7 * M, -6.6 * M]:
 		var foe: Node2D = load("res://Scenes/Foes/CrabFoe.tscn").instantiate()
 		entities.add_child(foe)
-		foe.global_position = Vector2(player.global_position.x + dx, floor_y - 22.0)
+		foe.global_position = Vector2(player.global_position.x + dx, floor_y - 0.7 * M)
 		foe.Init(1)
 	await create_timer(0.4).timeout
 
