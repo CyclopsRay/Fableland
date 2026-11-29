@@ -191,11 +191,12 @@ public static class TileNudge
             return failures;
         }
 
-        // A 12x6 layer: a 2x1 bench at cells 4-5, a flower two cells to its right, floor below.
-        MapLayerData layer = MapLayerData.CreateBattlefield(12, 6);
-        var bench = new PlacedTile { DefId = "platform.bench", X = 4, Y = 3 };
-        var flower = new PlacedTile { DefId = "deco.flower", X = 7, Y = 3 };
-        var floor = new PlacedTile { DefId = "ground.stone", X = 4, Y = 4 };
+        // A 24x12 layer: a 4x2 bench at cells 8-11, a 2x2 flower one free cell to its right
+        // (13-14), a cell of floor below the bench.
+        MapLayerData layer = MapLayerData.CreateBattlefield(24, 12);
+        var bench = new PlacedTile { DefId = "platform.bench", X = 8, Y = 6 };
+        var flower = new PlacedTile { DefId = "deco.flower", X = 13, Y = 6 };
+        var floor = new PlacedTile { DefId = "ground.stone", X = 8, Y = 8 };
         layer.Tiles.Add(bench);
         layer.Tiles.Add(flower);
         layer.Tiles.Add(floor);
@@ -210,18 +211,18 @@ public static class TileNudge
         // Three quarter steps stay on the anchor; the fourth carries into the next cell.
         for (int i = 1; i <= TilePlacement.MaxNudge; i++)
         {
-            Check(Step(1, 0, bench).Ok && bench.X == 4 && bench.SubX == i,
+            Check(Step(1, 0, bench).Ok && bench.X == 8 && bench.SubX == i,
                 $"step {i} right must keep the anchor and add a quarter cell");
         }
         NudgePlan carry = Step(1, 0, bench);
-        Check(carry.Ok && bench.X == 5 && bench.SubX == 0 && carry.Moves[0].MovesAnchor,
+        Check(carry.Ok && bench.X == 9 && bench.SubX == 0 && carry.Moves[0].MovesAnchor,
             "a fourth quarter step must carry the anchor one cell and clear the nudge");
 
-        // Bench now owns cells 5-6, the flower owns 7. Crossing into 7 is refused, and a
-        // refused nudge changes nothing.
+        // Bench now owns cells 9-12, the flower owns 13-14. Crossing into 13 is refused, and
+        // a refused nudge changes nothing.
         for (int i = 0; i < TilePlacement.MaxNudge; i++) Step(1, 0, bench);
         NudgePlan blocked = Step(1, 0, bench);
-        Check(!blocked.Ok && blocked.Moves.Count == 0 && blocked.Blocker != null && bench.X == 5 &&
+        Check(!blocked.Ok && blocked.Moves.Count == 0 && blocked.Blocker != null && bench.X == 9 &&
               bench.SubX == TilePlacement.MaxNudge,
             "a carry into an occupied cell must be refused and change nothing");
         Check(layer.Tiles.Count == 3 && layer.Tiles.Contains(flower), "a nudge must never remove a tile");
@@ -229,34 +230,34 @@ public static class TileNudge
         // Selected together, both carry in the same step and keep their arrangement.
         flower.SubX = TilePlacement.MaxNudge;
         NudgePlan together = Step(1, 0, bench, flower);
-        Check(together.Ok && bench.X == 6 && flower.X == 8 && bench.SubX == 0 && flower.SubX == 0,
+        Check(together.Ok && bench.X == 10 && flower.X == 14 && bench.SubX == 0 && flower.SubX == 0,
             "tiles nudged together must be able to carry into each other's old cells");
 
         // Undo is exact.
         foreach (NudgeMove move in together.Moves) move.Revert();
-        Check(bench.X == 5 && bench.SubX == TilePlacement.MaxNudge && flower.X == 7 &&
+        Check(bench.X == 9 && bench.SubX == TilePlacement.MaxNudge && flower.X == 13 &&
               flower.SubX == TilePlacement.MaxNudge, "reverting a nudge must restore every number");
 
         // Vertical, and the opposite direction passes back through zero.
         bench.SubX = 0; flower.SubX = 0;
-        Check(Step(0, -1, bench).Ok && bench.SubY == -1 && bench.Y == 3, "a step up must be a negative quarter cell");
-        Check(Step(0, 1, bench).Ok && bench.SubY == 0 && bench.Y == 3, "stepping back must return to zero");
+        Check(Step(0, -1, bench).Ok && bench.SubY == -1 && bench.Y == 6, "a step up must be a negative quarter cell");
+        Check(Step(0, 1, bench).Ok && bench.SubY == 0 && bench.Y == 6, "stepping back must return to zero");
 
         // Terrain is held; a selection of only terrain does nothing.
         NudgePlan mixed = Step(-1, 0, bench, floor);
         Check(mixed.Ok && mixed.Held == 1 && mixed.Moves.Count == 1 && floor.SubX == 0 && bench.SubX == -1,
             "terrain in a selection must stay put while the props move");
         NudgePlan onlyTerrain = Step(-1, 0, floor);
-        Check(!onlyTerrain.Ok && onlyTerrain.Blocker != null && floor.X == 4 && floor.SubX == 0,
+        Check(!onlyTerrain.Ok && onlyTerrain.Blocker != null && floor.X == 8 && floor.SubX == 0,
             "a selection of only terrain must not be nudged");
 
         // The layer's edge stops a nudge: left of column 0, and right of the last column.
         var atLeft = new PlacedTile { DefId = "deco.flower", X = 0, Y = 0 };
-        var atRight = new PlacedTile { DefId = "deco.flower", X = 11, Y = 0 };
+        var atRight = new PlacedTile { DefId = "deco.flower", X = 22, Y = 0 };
         layer.Tiles.Add(atLeft);
         layer.Tiles.Add(atRight);
         Check(!Step(-1, 0, atLeft).Ok && atLeft.X == 0 && atLeft.SubX == 0, "a tile must not nudge off the left edge");
-        Check(!Step(1, 0, atRight).Ok && atRight.X == 11 && atRight.SubX == 0, "a tile must not nudge off the right edge");
+        Check(!Step(1, 0, atRight).Ok && atRight.X == 22 && atRight.SubX == 0, "a tile must not nudge off the right edge");
         Check(!Step(0, -1, atLeft).Ok && atLeft.SubY == 0, "a tile must not nudge off the top edge");
         Check(Step(1, 0, atLeft).Ok && atLeft.SubX == 1, "a tile on the edge must still nudge inward");
 
@@ -270,13 +271,13 @@ public static class TileNudge
 
         // A layer shrunk under a nudged tile leaves it sticking out. It must be able to
         // step back inside, and still not step further out.
-        var overhung = new PlacedTile { DefId = "deco.flower", X = 9, Y = 1, SubX = 2 };
+        var overhung = new PlacedTile { DefId = "deco.flower", X = 18, Y = 3, SubX = 2 };
         layer.Tiles.Add(overhung);
-        layer.GridW = 10;
+        layer.GridW = 20;
         Check(!Step(1, 0, overhung).Ok && overhung.SubX == 2, "a tile already past the edge must not step further out");
         Check(Step(-1, 0, overhung).Ok && overhung.SubX == 1, "a tile already past the edge must be able to step back in");
         Check(Step(0, 1, overhung).Ok && overhung.SubY == 1, "a tile past one edge must still move along it");
-        layer.GridW = 12;
+        layer.GridW = 24;
 
         Check(!Plan(layer, new HashSet<PlacedTile>(), 1, 0, Lookup).Ok, "an empty selection must not plan a nudge");
         Check(!Plan(layer, new HashSet<PlacedTile> { bench }, 0, 0, Lookup).Ok, "a zero step must not plan a nudge");

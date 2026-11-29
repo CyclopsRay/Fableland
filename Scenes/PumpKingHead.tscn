@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/PumpKing/Pump_head_explode/Pump_explode_2.png" id="3"]
 
 [sub_resource type="CircleShape2D" id="1"]
-radius = 22.0
+radius = 44.0
 
 [sub_resource type="AtlasTexture" id="2"]
 atlas = ExtResource("2")
@@ -111,13 +111,14 @@ _data = {
 collision_layer = 16
 collision_mask = 14
 script = ExtResource("1")
+metadata/pixels_per_meter = 64
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("1")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = SubResource("2")
-scale = Vector2(0.225, 0.225)
+scale = Vector2(0.45, 0.45)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

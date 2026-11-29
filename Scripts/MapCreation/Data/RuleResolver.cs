@@ -66,12 +66,27 @@ public static class RuleResolver
             }
 
             var rp = ruleDef.RuleProps;
-            var zoneRng = rng.Sub($"zone:{zone.LayerIndex}:{zone.AnchorX}:{zone.AnchorY}");
+
+            // THE ZONE'S LATTICE. A rule places its tiles on the module its spawn table is
+            // made of — the largest step that divides every footprint in it (2 cells for the
+            // clouds, which were drawn on the 2 m cell). The zone is read in blocks of that
+            // step from its own corner: a block wholly inside the zone is one candidate, the
+            // random stream is named by the zone's corner in blocks, and the reserve margin
+            // is rounded in blocks. So a zone painted on the 2 m grid and carried to the 1 m
+            // grid deals exactly the tiles it always dealt, and a table of 1 m tiles gets a
+            // 1 m lattice without a line changing here.
+            int step = LatticeStep(rp);
+            var zoneRng = rng.Sub($"zone:{zone.LayerIndex}:{FloorDiv(zone.AnchorX, step)}:{FloorDiv(zone.AnchorY, step)}");
 
             int countMax = Math.Max(rp.CountMin, rp.CountMax);
             int count = zoneRng.Range(rp.CountMin, countMax); // (1) count first
 
-            var candidates = zone.Cells.ToList();
+            var candidates = new List<(int x, int y)>();
+            foreach (var cell in zone.Cells)
+                if ((cell.x - zone.AnchorX) % step == 0 && (cell.y - zone.AnchorY) % step == 0 &&
+                    FootprintFitsZone(zone.Cells, cell.x, cell.y, step, step))
+                    candidates.Add(cell);
+            if (candidates.Count == 0) continue;   // a zone thinner than one block of its lattice
             candidates.Sort((a, b) => a.y != b.y ? a.y.CompareTo(b.y) : a.x.CompareTo(b.x));
             zoneRng.Shuffle(candidates); // (2) shuffle once
 
@@ -91,7 +106,11 @@ public static class RuleResolver
                 // 2x1 cloud can starve the valid 1x1 cloud forever.
                 List<(string DefId, int Weight)> fittingTable = FittingSpawnTable(rp.SpawnTable, zone.Cells, cx, cy);
                 string chosenDefId = WeightedPick(fittingTable, zoneRng); // (3) per-attempt def roll
-                if (chosenDefId == null) break; // empty/degenerate spawn table: never place anything
+                if (chosenDefId == null)
+                {
+                    if (!HasPlaceableEntry(rp.SpawnTable)) break; // empty/degenerate spawn table: never place anything
+                    continue;                                     // nothing fits at this block; another may
+                }
 
                 if (!TileRegistry.TryGet(chosenDefId, out var chosenDef)) continue;
 
@@ -105,8 +124,8 @@ public static class RuleResolver
                 int totalH = Math.Max(rp.ReserveH, fh);
                 int extraW = totalW - fw;
                 int extraH = totalH - fh;
-                int marginLeft = (extraW + 1) / 2;
-                int marginTop = (extraH + 1) / 2;
+                int marginLeft = (extraW / step + 1) / 2 * step + extraW % step;
+                int marginTop = (extraH / step + 1) / 2 * step + extraH % step;
                 int rx0 = cx - marginLeft;
                 int ry0 = cy - marginTop;
 
@@ -152,12 +171,16 @@ public static class RuleResolver
             {
                 new()
                 {
+                    // A zone of 2 m x 2 m: four cells, and room for the smallest cloud only.
                     Role = MapLayerData.RoleFarview,
-                    GridW = 1,
-                    GridH = 1,
+                    GridW = 2,
+                    GridH = 2,
                     Tiles = new List<PlacedTile>
                     {
                         new() { DefId = "rule.cloudZone", X = 0, Y = 0 },
+                        new() { DefId = "rule.cloudZone", X = 1, Y = 0 },
+                        new() { DefId = "rule.cloudZone", X = 0, Y = 1 },
+                        new() { DefId = "rule.cloudZone", X = 1, Y = 1 },
                     },
                 },
             },
@@ -170,11 +193,43 @@ public static class RuleResolver
             List<ResolvedSpawn> results = Resolve(doc, new DetRandom("rule-fit-" + i), out _);
             bool correct = results.Count == 1 && results[0].DefId == "softvolume.cloud1x1" &&
                 results[0].X == 0 && results[0].Y == 0;
-            if (!correct) failures.Add($"one-cell Cloud Zone seed {i}: expected one cloud1x1, got {results.Count}");
+            if (!correct) failures.Add($"smallest Cloud Zone seed {i}: expected one cloud1x1, got {results.Count}");
         }
 
         return failures;
     }
+
+    /// <summary>The module a rule's spawn table is made of, in cells: the largest step that
+    /// divides every footprint in it (1 when the table is empty or holds an unknown kind).</summary>
+    private static int LatticeStep(RuleProps rule)
+    {
+        int step = 0;
+        if (rule?.SpawnTable != null)
+            foreach (var (defId, weight) in rule.SpawnTable)
+            {
+                if (weight <= 0) continue;
+                if (!TileRegistry.TryGet(defId, out var def)) return 1;
+                step = Gcd(Gcd(step, def.FootprintW), def.FootprintH);
+            }
+        return Math.Max(1, step);
+    }
+
+    private static bool HasPlaceableEntry(List<(string DefId, int Weight)> table)
+    {
+        if (table == null) return false;
+        foreach (var (defId, weight) in table)
+            if (weight > 0 && TileRegistry.TryGet(defId, out _)) return true;
+        return false;
+    }
+
+    private static int Gcd(int a, int b)
+    {
+        while (b != 0) (a, b) = (b, a % b);
+        return Math.Abs(a);
+    }
+
+    private static int FloorDiv(int value, int divisor) =>
+        (value - ((value % divisor) + divisor) % divisor) / divisor;
 
     private static List<(string DefId, int Weight)> FittingSpawnTable(
         List<(string DefId, int Weight)> table, HashSet<(int x, int y)> zoneCells, int anchorX, int anchorY)

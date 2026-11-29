@@ -34,6 +34,20 @@ public partial class MapContentCheck
     private readonly record struct VolumeSnapshot(Vector2 Position, bool Medium, float Stagnation,
         float GravityScale, float SinkSpeed, float Drag, Vector2 Flow);
 
+    // THE PROBE IS LAID OUT ON THE 2 m MODULE. Its maps were composed when a map cell was
+    // 2 m, and every cell number in this file — a tile's place, a body's start, a pool in a
+    // shipped map, a footprint — still counts modules. `Module` turns one into pixels, and a
+    // document built here is a format-2 map carried to the 1 m grid (`OnMetreGrid`) before
+    // the game sees it, exactly as the game carries any older map.
+    private static readonly float Module = MapGrid.ModulePx;
+
+    private static MapDocument OnMetreGrid(MapDocument doc)
+    {
+        doc.Version = 2;
+        MapGridUpgrade.ToMetreGrid(doc);
+        return doc;
+    }
+
     private const string SeaTile = "softvolume.ln_water";
     private const string CurrentTile = "softvolume.ln_current";
     private const string BubbleTile = "softvolume.ln_bubbles";
@@ -103,7 +117,7 @@ public partial class MapContentCheck
         Expect(known, "soft volumes: the sea, current or bubble tile kind is missing from the registry");
         if (!known) return;
 
-        MapDocument doc = SoftVolumeParityMap();
+        MapDocument doc = OnMetreGrid(SoftVolumeParityMap());
 
         var world = new Node2D();
         var hazards = new Node2D();
@@ -130,7 +144,7 @@ public partial class MapContentCheck
         for (int i = 0; i < arena.Count; i++) same &= arena[i] == played[i];
         Expect(same, "soft volumes: the Playtest and the arena disagree on where a volume is or how it behaves");
 
-        float cell = MapGrid.PixelsPerCell;
+        float cell = Module;
         VolumeSnapshot sea = arena[0], current = arena[1], secondSea = arena[2], bubbles = arena[3];
         Expect(sea.Position == Vector2.Zero && secondSea.Position == new Vector2(8f * cell, 0f),
             "soft volumes: a Farview layer's water must be built at its authored cells, whatever the layer's parallax");
@@ -176,7 +190,8 @@ public partial class MapContentCheck
     /// </summary>
     private void CheckEveryMediumCanBeSwumUp()
     {
-        const float run = 320f, accel = 1900f, friction = 700f;   // CharacterController's defaults
+        // CharacterController's defaults
+        const float run = 10f * Units.PixelsPerMeter, accel = 59.375f * Units.PixelsPerMeter, friction = 21.875f * Units.PixelsPerMeter;
         int media = 0, traps = 0;
         string slowest = null;
         float slowestClimb = float.MaxValue;
@@ -229,7 +244,7 @@ public partial class MapContentCheck
     private async Task<ProbeRun> EnterProbe(string what, int spawnX, int spawnY, ProbeTile[] sea, ProbeTile[] field)
     {
         MapDocument doc = MapDocument.CreateNew("Physics probe: " + what);
-        doc.Layers.Clear();
+        doc.Layers.Clear();   // built in modules below, carried to the 1 m grid where it is played
 
         if (sea != null && sea.Length > 0)
         {
@@ -249,7 +264,7 @@ public partial class MapContentCheck
         doc.Layers.Add(battlefield);
 
         var playtest = new MapPlaytestController();
-        playtest.Initialize(doc);
+        playtest.Initialize(OnMetreGrid(doc));
         AddChild(playtest);
         Node entities = playtest.GetNodeOrNull("Entities");
         var run = new ProbeRun
@@ -390,7 +405,7 @@ public partial class MapContentCheck
         Expect(starts, $"physics probe ({what}): the body is not inside the volume this stage is about");
         if (!starts) return inside.Y;
         float surface = inside.Y;
-        while (surface > -MapGrid.PixelsPerCell && Covered(surface - 1f)) surface -= 1f;
+        while (surface > -Module && Covered(surface - 1f)) surface -= 1f;
         return surface;
     }
 
@@ -426,9 +441,9 @@ public partial class MapContentCheck
     /// resized, say so plainly instead of measuring nonsense.</summary>
     private bool ProbeFootprint(string defId, int w, int h)
     {
-        bool ok = TileRegistry.TryGet(defId, out TileDef def) && def.FootprintW == w && def.FootprintH == h &&
-                  def.SoftVolumeTuning != null;
-        Expect(ok, $"physics probe: {defId} is not a {w}x{h} tuned SoftVolume any more — update the probe's layout in MapContentCheckPhysics.cs");
+        bool ok = TileRegistry.TryGet(defId, out TileDef def) && def.FootprintW == w * MapGrid.ModuleCells &&
+                  def.FootprintH == h * MapGrid.ModuleCells && def.SoftVolumeTuning != null;
+        Expect(ok, $"physics probe: {defId} is not a {w}x{h}-module tuned SoftVolume any more — update the probe's layout in MapContentCheckPhysics.cs");
         return ok;
     }
 
@@ -457,7 +472,7 @@ public partial class MapContentCheck
         CombatMapRuntime.Build(doc, world, hazards);
 
         var hero = heroScene.Instantiate<CharacterController>();
-        hero.Position = new Vector2((ShippedSeaCell.X + 0.5f) * MapGrid.PixelsPerCell, (ShippedSeaCell.Y + 0.5f) * MapGrid.PixelsPerCell);
+        hero.Position = new Vector2((ShippedSeaCell.X + 0.5f) * Module, (ShippedSeaCell.Y + 0.5f) * Module);
         world.AddChild(hero);
 
         await Ticks(20);
@@ -529,7 +544,7 @@ public partial class MapContentCheck
         AddChild(hazards);
         CombatMapRuntime.Build(doc, world, hazards);
 
-        float cell = MapGrid.PixelsPerCell;
+        float cell = Module;
         var hero = heroScene.Instantiate<CharacterController>();
         hero.Position = new Vector2((pool.Cell.X + 0.5f) * cell, (pool.Cell.Y + 0.5f) * cell);
         world.AddChild(hero);
@@ -713,7 +728,7 @@ public partial class MapContentCheck
             if (crabScene != null)
             {
                 var crab = crabScene.Instantiate<Node2D>();
-                crab.Position = new Vector2(14.5f * MapGrid.PixelsPerCell, 9f * MapGrid.PixelsPerCell);
+                crab.Position = new Vector2(14.5f * Module, 9f * Module);
                 run.Playtest.GetNode("Entities").AddChild(crab);
                 await Ticks(20);
                 Vector2 crabSink = await MeasureVelocity(crab, 20);
@@ -864,7 +879,7 @@ public partial class MapContentCheck
             if (crabScene != null)
             {
                 var crab = crabScene.Instantiate<Node2D>();
-                crab.Position = new Vector2(11f * MapGrid.PixelsPerCell, 9f * MapGrid.PixelsPerCell);
+                crab.Position = new Vector2(11f * Module, 9f * Module);
                 run.Playtest.GetNode("Entities").AddChild(crab);
                 await Ticks(20);
                 Vector2 crabFall = await MeasureVelocity(crab, 20);

@@ -167,7 +167,7 @@ public partial class MaraStrike : Node2D
                     {
                         float x = -_halfWidth + (k + 0.5f) * _halfWidth * 2f / 7f;
                         float y = Mathf.Lerp(-Units.Px(7f), 0f, Mathf.Clamp(t * 1.2f - (k % 3) * 0.1f, 0f, 1f));
-                        DrawCircle(new Vector2(x, y), 4f, new Color(0.95f, 0.85f, 0.5f, alpha));
+                        DrawCircle(new Vector2(x, y), Units.ViewPx(4f), new Color(0.95f, 0.85f, 0.5f, alpha));
                     }
                 else
                     DrawRect(new Rect2(-_halfWidth, -Units.Px(0.25f), _halfWidth * 2f, Units.Px(0.25f)), new Color(0.9f, 0.35f, 0.1f, 0.65f));

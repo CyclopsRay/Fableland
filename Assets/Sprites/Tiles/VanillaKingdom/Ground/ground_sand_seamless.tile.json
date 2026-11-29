@@ -6,6 +6,7 @@
     "w": 1,
     "h": 1
   },
+  "cellMeters": 1,
   "fillFootprint": true,
   "autotileGroup": "terrain.sand_hill",
   "autotileKind": "layered_hill_strip",
@@ -16,6 +17,7 @@
   "model": "GPT Image 2.5, in Tripo Studio (web), one image per prompt",
   "pipeline": "Tools/realm_art/beach.py (aikit: key, flatten, wrap, slab_atlas)",
   "autotileVariants": 4,
+  "autotileSpan": 2,
   "edges": {
     "top": "open-air-ok",
     "right": "same-fill",

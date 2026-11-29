@@ -52,6 +52,6 @@ public partial class TsunamiTrigger : Area2D
         Color fill = _armed ? new Color(0.9f, 0.75f, 0.1f, 0.9f) : new Color(0.35f, 0.35f, 0.35f, 0.65f);
         Color edge = _armed ? new Color(1f, 0.9f, 0.3f, 1f) : new Color(0.65f, 0.65f, 0.65f, 0.85f);
         DrawRect(rect, fill);
-        DrawRect(rect, edge, false, 3f);
+        DrawRect(rect, edge, false, Units.ViewPx(3f));
     }
 }

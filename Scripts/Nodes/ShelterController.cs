@@ -258,7 +258,7 @@ public partial class ShelterController : Node2D
     {
         Camera2D camera = body.GetNodeOrNull<Camera2D>("Camera2D");
         if (camera == null) return;
-        float viewHeight = GetViewportRect().Size.Y;
+        float viewHeight = Units.ViewSize(GetViewportRect().Size).Y;   // one screen of world, not of design pixels
         camera.LimitLeft = -(int)Units.Px(1f);
         camera.LimitRight = (int)(_room.WidthPx + Units.Px(1f));
         camera.LimitBottom = (int)Units.Px(2.5f);

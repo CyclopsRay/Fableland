@@ -13,7 +13,7 @@ using System.Collections.Generic;
 /// Model: a tile's integer anchor (X, Y) owns its cells — occupancy, erase, selection and
 /// autotile neighbours never look at the nudge. The nudge (SubX, SubY) is a whole number of
 /// quarter cells, −3..3, that slides everything the tile *shows and does* — art, effect
-/// area, marker point — as one rigid piece. A quarter cell is 16 px = 0.5 m: the same 4×4
+/// area, marker point — as one rigid piece. A quarter cell is 16 px = 0.25 m: the same 4×4
 /// sub-grid the effect painter uses (`ShapeDef.SubcellsPerAxis`), so a nudged collider still
 /// lands on that sub-grid.
 ///
@@ -23,7 +23,7 @@ using System.Collections.Generic;
 /// </summary>
 public static class TilePlacement
 {
-    /// <summary>Nudge steps per cell (4 → a step is 16 px = 0.5 m).</summary>
+    /// <summary>Nudge steps per cell (4 → a step is 16 px = 0.25 m).</summary>
     public const int SubcellsPerCell = ShapeDef.SubcellsPerAxis;
 
     /// <summary>Largest nudge in either direction. One step further is a whole cell, which
@@ -58,12 +58,14 @@ public static class TilePlacement
          tile.Y * MapGrid.PixelsPerCell + NudgeY(tile, def) * SubcellPx);
 
     /// <summary>The point a marker tile (character/respawn/enemy spawn, level goal) stands
-    /// for: the middle of its cell, one metre above the cell's floor — a 2 m body's centre
-    /// when its feet are on that floor.</summary>
+    /// for: the middle of its footprint's floor, one metre up — a 2 m body's centre when its
+    /// feet are on that floor. A marker's footprint is 2 × 2 cells, the box of that body, so
+    /// the point is the footprint's centre.</summary>
     public static (float X, float Y) Marker(PlacedTile tile, TileDef def)
     {
         (float x, float y) = Origin(tile, def);
-        return (x + MapGrid.PixelsPerCell * 0.5f, y + MapGrid.PixelsPerCell - Units.Px(1f));
+        int w = def?.FootprintW ?? 1, h = def?.FootprintH ?? 1;
+        return (x + w * MapGrid.PixelsPerCell * 0.5f, y + h * MapGrid.PixelsPerCell - Units.Px(1f));
     }
 
     /// <summary>The nudges that keep a footprint inside its layer: a tile anchored at
@@ -186,8 +188,11 @@ public static class TilePlacement
 
         var marker = new PlacedTile { DefId = spawn.Id, X = 1, Y = 9, SubX = 2 };
         (float mx, float my) = Marker(marker, spawn);
-        Check(Near(mx, 1.5f * cell + 2 * SubcellPx) && Near(my, 10 * cell - Units.Px(1f)),
+        Check(Near(mx, (1f + spawn.FootprintW * 0.5f) * cell + 2 * SubcellPx) &&
+              Near(my, (9 + spawn.FootprintH) * cell - Units.Px(1f)),
             "a nudged marker's point must move with it");
+        Check(spawn.FootprintW == 2 && spawn.FootprintH == 2 && Near(my, 10 * cell),
+            "a marker is the 2 m box of a body: its point is the footprint's centre");
 
         // A 2-wide bench in a 10x6 grid: free in the middle, pinned at the edges.
         Check(NudgeRange(4, 2, 10) == (-MaxNudge, MaxNudge), "mid-grid nudge range is not the full range");

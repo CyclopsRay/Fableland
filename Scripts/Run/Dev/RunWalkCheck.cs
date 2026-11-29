@@ -1275,9 +1275,9 @@ public partial class RunWalkCheck : Node
                     if (child is StyxTideHazard rising) wave = rising;
             }
             Expect(mission?.StyxTide != null && wave != null, $"{coreWhere}: no Styx Tide rose in nine seconds");
-            float feet = player != null ? player.GlobalPosition.Y + 32f : 0f;
+            float feet = player != null ? player.GlobalPosition.Y + Units.PlayerHeightPx * 0.5f : 0f;
             if (wave != null)
-                Expect(Mathf.Abs(wave.FloorY - throne.FloorY) < 1f && player != null && Mathf.Abs(feet - throne.FloorY) < 6f,
+                Expect(Mathf.Abs(wave.FloorY - throne.FloorY) < Units.Px(0.03125f) && player != null && Mathf.Abs(feet - throne.FloorY) < Units.Px(0.1875f),
                     $"{coreWhere}: the wave runs at y {wave.FloorY:0}, the floor is at {throne.FloorY:0} and the player stands at {feet:0}");
             coreLine = $"the Unwritten on {arenaDealt?.Name ?? "no map"} at gravity ×{run.Zone6.Gravity:0.000}, the Styx rising ({mission?.StyxTide?.WavesLaunched} wave(s))";
             throne.CurrentMission.DebugForceComplete();

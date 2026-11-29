@@ -24,8 +24,12 @@ public partial class RealmCheck : Node2D, IRealmSpaces
     private int _checks;
     private const int SpeedUp = 8;
     private const float Tick = 1f / 60f;
-    private const float FloorY = 600f;
-    private const float StageWidth = 6000f;
+
+    /// <summary>One design pixel (1/32 m) in world pixels. This check's stages were laid out in
+    /// typed pixels when a pixel was 1/32 m; `3000f * Dp` is that same place, in metres.</summary>
+    private const float Dp = Units.WorldPerViewPixel;
+    private const float FloorY = 600f * Dp;
+    private const float StageWidth = 6000f * Dp;
     private readonly List<VirtualPad> _pads = new();
 
     // Test realms: ratio 2 like the Black Prison; one with a block where a body would land; one
@@ -34,9 +38,9 @@ public partial class RealmCheck : Node2D, IRealmSpaces
     private const string Blocked = "realm.test.blocked";
     private const string Ride = "realm.test.ride";
 
-    private static readonly Vector2 A = new(2000f, FloorY - 32f);   // the main anchor: a fighter's centre on the floor
+    private static readonly Vector2 A = new(2000f * Dp, FloorY - 32f * Dp);   // the main anchor: a fighter's centre on the floor
 
-    public Rect2 MainBounds => new(0f, FloorY - 2000f, StageWidth, 2000f);
+    public Rect2 MainBounds => new(0f, FloorY - 2000f * Dp, StageWidth, 2000f * Dp);
 
     public override void _Process(double delta) { foreach (VirtualPad pad in _pads) pad.StepProcess(); }
     public override void _PhysicsProcess(double delta) { foreach (VirtualPad pad in _pads) pad.StepPhysics(); }
@@ -119,11 +123,11 @@ public partial class RealmCheck : Node2D, IRealmSpaces
     {
         var root = new Node2D { Name = "Space" + slot };
         AddChild(root);
-        var anchor = new Vector2(2000f, -40000f - 20000f * slot);
+        var anchor = new Vector2(2000f * Dp, -40000f * Dp - 20000f * Dp * slot);
         float extent = Units.Px(def.ArtExtentM);
-        AddBox(root, new Rect2(anchor.X - extent, anchor.Y + 32f, 2f * extent, 200f));
+        AddBox(root, new Rect2(anchor.X - extent, anchor.Y + 32f * Dp, 2f * extent, 200f * Dp));
         // The blocked patch: rock exactly where a body two metres right of the main anchor lands.
-        if (def.Id == Blocked) AddBox(root, new Rect2(anchor.X + Units.Px(4f) - 60f, anchor.Y - 120f, 120f, 152f));
+        if (def.Id == Blocked) AddBox(root, new Rect2(anchor.X + Units.Px(4f) - 60f * Dp, anchor.Y - 120f * Dp, 120f * Dp, 152f * Dp));
         float half = extent + Units.Px(6f);
         return new RealmSpace { Def = def, Anchor = anchor, Root = root, Bounds = new Rect2(anchor.X - half, anchor.Y - half, 2f * half, 2f * half) };
     }
@@ -134,9 +138,9 @@ public partial class RealmCheck : Node2D, IRealmSpaces
     {
         var stage = new Node2D { Name = "Stage" };
         AddChild(stage);
-        AddBox(stage, new Rect2(0f, FloorY, StageWidth, 200f));
-        AddBox(stage, new Rect2(-40f, FloorY - 2000f, 40f, 2200f));
-        AddBox(stage, new Rect2(StageWidth, FloorY - 2000f, 40f, 2200f));
+        AddBox(stage, new Rect2(0f, FloorY, StageWidth, 200f * Dp));
+        AddBox(stage, new Rect2(-40f * Dp, FloorY - 2000f * Dp, 40f * Dp, 2200f * Dp));
+        AddBox(stage, new Rect2(StageWidth, FloorY - 2000f * Dp, 40f * Dp, 2200f * Dp));
         return stage;
     }
 
@@ -165,7 +169,7 @@ public partial class RealmCheck : Node2D, IRealmSpaces
         var crab = ResourceLoader.Load<PackedScene>("res://Scenes/Foes/CrabFoe.tscn").Instantiate<CrabFoe>();
         crab.Rng = new RandomNumberGenerator { Seed = seed };
         stage.AddChild(crab);
-        crab.GlobalPosition = new Vector2(x, FloorY - 22f);
+        crab.GlobalPosition = new Vector2(x, FloorY - 22f * Dp);
         crab.Init(1);
         crab.OverrideMaxHp(5000f);
         return crab;
@@ -175,7 +179,7 @@ public partial class RealmCheck : Node2D, IRealmSpaces
     {
         var objective = ResourceLoader.Load<PackedScene>("res://Scenes/Missions/DestroyObjective.tscn").Instantiate<DestroyObjective>();
         stage.AddChild(objective);
-        objective.GlobalPosition = new Vector2(x, FloorY - 40f);
+        objective.GlobalPosition = new Vector2(x, FloorY - 40f * Dp);
         objective.Init(1);
         return objective;
     }
@@ -206,7 +210,7 @@ public partial class RealmCheck : Node2D, IRealmSpaces
         Expect(realm != null, "realm: Open with a free space must open");
         if (realm == null) { await Strike(stage); return; }
 
-        Vector2 p = new(123.5f, -456.25f);
+        Vector2 p = new(123.5f * Dp, -456.25f * Dp);
         Expect((realm.ToMain(realm.ToSub(p)) - p).Length() < 0.01f, "realm: main → sub → main must come back to the same point");
         Expect(Mathf.Abs(realm.ToSub(A + new Vector2(Units.Px(3f), 0f)).DistanceTo(realm.Space.Anchor) - Units.Px(6f)) < 0.01f,
             "realm: at ratio 2, 3 m from the main anchor is 6 m from the sub anchor");
@@ -380,7 +384,7 @@ public partial class RealmCheck : Node2D, IRealmSpaces
 
         // A member moved out by other means (a respawn teleports the player to the map's spawn):
         // let go where it is — unsilenced, not projected back out of the border.
-        Vector2 respawn = new(A.X - Units.Px(25f), FloorY - 22f);
+        Vector2 respawn = new(A.X - Units.Px(25f), FloorY - 22f * Dp);
         BodyPlacement.Teleport(called, respawn);
         called.ApplyTrapped(1f);
         await Ticks(2);

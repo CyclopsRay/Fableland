@@ -21,7 +21,7 @@ public partial class ProtectCore : Node2D
     /// <summary>The content id the core's cues are raised under (class <c>objective</c>).</summary>
     public const string CueId = "protect_core";
 
-    [Export] public float ContactRange = 64f;
+    [Export] public float ContactRange = Units.Px(2f);
     private float _damagePerHit = 18f;
     private const float HitCooldown = 0.9f;
     private float _cd;
@@ -49,7 +49,7 @@ public partial class ProtectCore : Node2D
                 _cd = HitCooldown;
                 CurrentHp = Mathf.Max(0f, CurrentHp - _damagePerHit);
                 HpChanged?.Invoke(CurrentHp, MaxHp);
-                DamageNumberManager.Instance?.Pop(GlobalPosition + new Vector2(0f, -40f), _damagePerHit, false);
+                DamageNumberManager.Instance?.Pop(GlobalPosition + new Vector2(0f, -Units.Px(1.25f)), _damagePerHit, false);
                 CueBus.EmitAt(CueId, "hurt", GlobalPosition, this, CombatSide.Player, magnitude: _damagePerHit,
                     direction: (GlobalPosition - f.GlobalPosition).Normalized(), ownerClass: CueOwners.Objective);
                 if (CurrentHp <= 0f)

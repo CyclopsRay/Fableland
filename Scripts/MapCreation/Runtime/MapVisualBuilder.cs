@@ -64,6 +64,7 @@ public static class MapVisualBuilder
                 // both are editor-only quads with nothing to show in play.
                 if (def.Category == TileCategory.Rule || IsRuntimeMarker(def.Category)) continue;
                 Node2D visual = CreateTileVisual(tile, def, occupancy, layer.GridW, layer.GridH);
+                if (visual == null) continue;   // its art is part of a neighbour's piece (a whole atlas cell)
                 // Marked before it is added: a looping layer duplicates it, group and all.
                 if (def.Category == TileCategory.Hazard) visual.AddToGroup(HazardArtGroup);
                 node.AddVisual(visual);
@@ -106,23 +107,38 @@ public static class MapVisualBuilder
 
     /// <summary>One placed tile's art, positioned at its authored cell plus its sub-cell
     /// nudge (GDD §2.3). Autotile neighbours are still probed by anchor cell: terrain is
-    /// never nudged, and a nudged prop has no connected look to break.</summary>
+    /// never nudged, and a nudged prop has no connected look to break.
+    ///
+    /// Returns null for a terrain cell whose art another cell draws: where an atlas cell
+    /// spans several map cells (<see cref="TileProps.AutotileSpan"/>) and all of them show
+    /// their own part of the same atlas cell, the block's first cell draws that atlas cell
+    /// whole and the others draw nothing — one piece, no seam inside it, and the node count
+    /// a 2 m map always had.</summary>
     public static Node2D CreateTileVisual(PlacedTile tile, TileDef def, LayerOccupancy occupancy,
         int gridW, int gridH)
     {
         float cell = MapGrid.PixelsPerCell;
         Vector2 footprint = new(def.FootprintW * cell, def.FootprintH * cell);
+
+        int span = TileVisualResolver.SpanOf(def);
+        TileVisual VisualAt(int x, int y) => TileVisualResolver.Resolve(def, x, y,
+            (dx, dy) => AutotileProbe.SameGroup(occupancy, gridW, gridH, x + dx, y + dy, def.AutotileGroup, Lookup, span),
+            authoringView: false);
+        TileVisual visual = VisualAt(tile.X, tile.Y);
+
+        bool wholeBlock = visual.HasRegion && visual.Span > 1 && IsWholeBlock(tile, def, occupancy, visual, VisualAt);
+        if (wholeBlock)
+        {
+            if (visual.SubCol != 0 || visual.SubRow != 0) return null;
+            footprint *= visual.Span;
+        }
+
         (float originX, float originY) = TilePlacement.Origin(tile, def);
         var host = new Node2D
         {
             Name = def.Id.Replace('.', '_'),
             Position = new Vector2(originX, originY),
         };
-
-        TileVisual visual = TileVisualResolver.Resolve(def, tile.X,
-            (dx, dy) => AutotileProbe.SameGroup(occupancy, gridW, gridH, tile.X + dx, tile.Y + dy,
-                def.AutotileGroup, Lookup),
-            authoringView: false);
 
         string texturePath = visual.TexturePath;
         Texture2D texture = LoadTexture(texturePath);
@@ -148,8 +164,8 @@ public static class MapVisualBuilder
         if (region)
         {
             Vector2 size = texture.GetSize();
-            float cw = size.X / Mathf.Max(1, visual.Cols), ch = size.Y / Mathf.Max(1, visual.Rows);
-            source = new Rect2(visual.Col * cw, visual.Row * ch, cw, ch);
+            visual.Region(size.X, size.Y, wholeBlock, out float rx, out float ry, out float rw, out float rh);
+            source = new Rect2(rx, ry, rw, rh);
         }
         else if (def.SpriteFillFootprint)
         {
@@ -179,6 +195,29 @@ public static class MapVisualBuilder
             Scale = drawSize / source.Size,
         });
         return host;
+    }
+
+    /// <summary>True when this cell and the others of its atlas-cell block — located from
+    /// the part this cell draws — are all the same kind, unflipped, and each draws its own
+    /// part of one and the same atlas cell.</summary>
+    private static bool IsWholeBlock(PlacedTile tile, TileDef def, LayerOccupancy occupancy, TileVisual visual,
+        System.Func<int, int, TileVisual> visualAt)
+    {
+        if (tile.FlipX || def.FootprintW != 1 || def.FootprintH != 1) return false;
+        int left = tile.X - visual.SubCol, top = tile.Y - visual.SubRow;
+        for (int subRow = 0; subRow < visual.Span; subRow++)
+        for (int subCol = 0; subCol < visual.Span; subCol++)
+        {
+            int x = left + subCol, y = top + subRow;
+            if (x == tile.X && y == tile.Y) continue;
+            PlacedTile other = occupancy?.TileAt(x, y);
+            if (other == null || other.FlipX || other.DefId != tile.DefId || other.X != x || other.Y != y) return false;
+            TileVisual there = visualAt(x, y);
+            if (!there.HasRegion || there.TexturePath != visual.TexturePath || there.Col != visual.Col ||
+                there.Row != visual.Row || there.SubCol != subCol || there.SubRow != subRow)
+                return false;
+        }
+        return true;
     }
 
     private static TileDef Lookup(string id) => TileRegistry.TryGet(id, out TileDef def) ? def : null;

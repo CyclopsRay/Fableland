@@ -4,20 +4,21 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Gameplay/World/platform_placeholder.svg" id="2"]
 
 [sub_resource type="RectangleShape2D" id="1"]
-size = Vector2(800, 32)
+size = Vector2(1600, 64)
 
 [node name="Demo" type="Node2D"]
+metadata/pixels_per_meter = 64
 
 [node name="Platform" type="StaticBody2D" parent="."]
-position = Vector2(400, 300)
+position = Vector2(800, 600)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform"]
 shape = SubResource("1")
 
 [node name="Sprite2D" type="Sprite2D" parent="Platform"]
 texture = ExtResource("2")
-position = Vector2(-400, -16)
-scale = Vector2(6.25, 1)
+position = Vector2(-800, -32)
+scale = Vector2(12.5, 2)
 
 [node name="Player" parent="." instance=ExtResource("1")]
-position = Vector2(400, 200)
+position = Vector2(800, 400)

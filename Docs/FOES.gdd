@@ -66,7 +66,7 @@ The grounded melee bruiser. A simplified port of the Unity BaseFoe/CrabFoe.
 | Base HP | 70 |
 | Base ATK | 18 |
 | Base SPD | 90 px/s |
-| Gravity | 2048 px/s² (Units.Gravity) |
+| Gravity | 64 m/s² (Units.Gravity; 4096 px/s² at 64 px/m) |
 | Contact range | 44 px |
 | Contact cooldown | 0.9 s |
 | Contact knockback | 260 px/s |

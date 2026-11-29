@@ -486,7 +486,7 @@ public partial class SifuPangda : CharacterController
                 diveImpact, false, _state == PangdaState.HeliDive ? 4f : 2f);
 
             float half = Units.Px(Def.HeliDashCheckBoxM * 0.5f);
-            DrawRect(new Rect2(_dashDirection * half - new Vector2(half, half), new Vector2(half * 2f, half * 2f)), heli, false, 2f);
+            DrawRect(new Rect2(_dashDirection * half - new Vector2(half, half), new Vector2(half * 2f, half * 2f)), heli, false, Units.ViewPx(2f));
         }
     }
 }

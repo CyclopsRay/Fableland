@@ -334,7 +334,7 @@ public partial class GameManager : Node2D
         var camera = _player?.GetNodeOrNull<Camera2D>("Camera2D");
         var limits = camera != null
             ? new Rect2I(camera.LimitLeft, camera.LimitTop, camera.LimitRight - camera.LimitLeft, camera.LimitBottom - camera.LimitTop)
-            : new Rect2I(0, 0, 4000, 2000);
+            : new Rect2I(0, 0, (int)Units.Px(125f), (int)Units.Px(62.5f));
         Rect2 main = _usingAuthoredMap
             ? new Rect2(0f, 0f, _authoredMapWidth, _authoredMapHeight)
             : new Rect2(limits.Position, limits.Size);
@@ -1388,7 +1388,7 @@ public partial class GameManager : Node2D
             float upPx = Units.Px(rng.Range(3, 5));
             return new Vector2(x, ArenaBuilder.GroundTopY - upPx);
         }
-        return new Vector2(x, ArenaBuilder.GroundTopY - 20f);
+        return new Vector2(x, ArenaBuilder.GroundTopY - Units.Px(0.625f));
     }
 
     /// <summary>Whether this map contains at least one valid nest for crab (ground) or seagull
@@ -1436,7 +1436,7 @@ public partial class GameManager : Node2D
         if (_surfacePoints.Count > 0 && rng.Chance(0.5))
             return _surfacePoints[rng.Range(0, _surfacePoints.Count - 1)];
         float x = rng.Range((int)ArenaBuilder.PlayLeft, (int)ArenaBuilder.PlayRight);
-        return new Vector2(x, ArenaBuilder.GroundTopY - 30f);
+        return new Vector2(x, ArenaBuilder.GroundTopY - Units.Px(0.9375f));
     }
 
     /// <summary>

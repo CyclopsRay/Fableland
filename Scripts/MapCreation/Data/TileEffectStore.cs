@@ -15,8 +15,14 @@ using System.Text.Json;
 /// code-defined <see cref="TileDef.EffectArea"/>; otherwise the code default stands.
 ///
 /// v2: multi-cell tiles store one 16-bit mask PER FOOTPRINT CELL (row-major, length =
-/// FootprintW × FootprintH). A 3×1 sun lounger stores 3 masks; a 1×1 ground tile stores
+/// FootprintW × FootprintH). A 6×2 sun lounger stores 12 masks; a 1×1 ground tile stores
 /// 1. The mask for footprint cell (cx, cy) is at index [cy * FootprintW + cx].
+///
+/// v3: the same, on the 1 m grid — a footprint cell is 1 m and a sub-cell 0.25 m. It is a
+/// file of its own (<see cref="FileName"/>): <c>user://</c> is shared with every checkout of
+/// the game, and a build from before the 1 m grid would read these masks as 2 m cells. The
+/// older file (<see cref="OlderFileName"/>) is only ever read, to carry its shapes over
+/// (<see cref="LoadFromFolder"/>); a build on the old grid keeps the file it knows.
 ///
 /// Pure C# — callers (Editor layer) globalize the <c>user://</c> path and pass an absolute
 /// one in, exactly like <see cref="MapJson"/>.
@@ -24,6 +30,15 @@ using System.Text.Json;
 public static class TileEffectStore
 {
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
+
+    /// <summary>The store's file under <c>user://</c> since the 1 m grid (format 3).</summary>
+    public const string FileName = "tile_effects_1m.json";
+
+    /// <summary>The file a build on the 2 m grid wrote (formats 1 and 2). Read-only here.</summary>
+    public const string OlderFileName = "tile_effects.json";
+
+    /// <summary>The first format whose masks are on the 1 m grid.</summary>
+    public const int MetreGridVersion = 3;
 
     // defId -> per-footprint-cell masks (row-major, length = FootprintW × FootprintH).
     // Each element is a 16-bit sub-cell mask (4×4 per cell). Presence = "override exists"
@@ -39,7 +54,7 @@ public static class TileEffectStore
     /// the same rule that guards <see cref="MapJson"/>).</summary>
     public sealed class StoreFile
     {
-        public int Version { get; set; } = 2;
+        public int Version { get; set; } = MetreGridVersion;
         /// <summary>defId → per-footprint-cell masks (row-major). Each mask is a 16-bit
         /// 4×4 sub-cell bitfield for one cell of the tile's footprint.</summary>
         public Dictionary<string, int[]> Masks { get; set; } = new();
@@ -153,6 +168,73 @@ public static class TileEffectStore
     /// <summary>Loads overrides from an absolute path. Handles both v1 (single int per def)
     /// and v2 (int[] per def) formats. Never throws: a missing/corrupt file leaves the store
     /// empty with a warning (same degrade-don't-crash contract as MapJson).</summary>
+    /// <summary>Loads the store from the user folder (an absolute path): this build's file if
+    /// it exists, otherwise the older one, brought onto the 1 m grid in memory. Returns the
+    /// path a <see cref="Save"/> should write — always this build's file.</summary>
+    public static string LoadFromFolder(string userFolderAbs, out List<string> warnings)
+    {
+        string current = Path.Combine(userFolderAbs ?? "", FileName);
+        string older = Path.Combine(userFolderAbs ?? "", OlderFileName);
+        Load(File.Exists(current) || !File.Exists(older) ? current : older, out warnings);
+        return current;
+    }
+
+    /// <summary>
+    /// One kind's masks from the 2 m grid, on the 1 m grid: each old footprint cell is 2 × 2
+    /// cells and each old sub-cell (0.5 m) is 2 × 2 sub-cells (0.25 m), so the painted shape
+    /// is the same shape. <paramref name="oldW"/> × <paramref name="oldH"/> is the footprint
+    /// the masks were painted for; a shorter array is read as "the rest is empty".
+    /// </summary>
+    public static int[] ToMetreGrid(int[] oldMasks, int oldW, int oldH)
+    {
+        int n = ShapeDef.SubcellsPerAxis, half = n / 2;
+        int newW = Math.Max(1, oldW) * 2, newH = Math.Max(1, oldH) * 2;
+        var masks = new int[newW * newH];
+        if (oldMasks == null) return masks;
+        for (int oy = 0; oy < oldH; oy++)
+        for (int ox = 0; ox < oldW; ox++)
+        {
+            int index = oy * oldW + ox;
+            int old = index < oldMasks.Length ? oldMasks[index] : 0;
+            for (int row = 0; row < n; row++)
+            for (int col = 0; col < n; col++)
+            {
+                if ((old & (1 << (row * n + col))) == 0) continue;
+                int cell = (oy * 2 + row / half) * newW + ox * 2 + col / half;
+                for (int dy = 0; dy < 2; dy++)
+                for (int dx = 0; dx < 2; dx++)
+                    masks[cell] |= 1 << (((row % half) * 2 + dy) * n + (col % half) * 2 + dx);
+            }
+        }
+        return masks;
+    }
+
+    /// <summary>Brings every entry of a file from the 2 m grid onto the 1 m grid, kind by
+    /// kind, and says what could not be carried.</summary>
+    private static void UpgradeToMetreGrid(List<string> warnings)
+    {
+        var upgraded = new Dictionary<string, int[]>(_masks.Count);
+        foreach (var entry in _masks)
+        {
+            if (!TileRegistry.TryGet(entry.Key, out TileDef def))
+            {
+                warnings.Add($"tile effects: '{entry.Key}' is not a tile kind any more; its painted shape was dropped");
+                continue;
+            }
+            if (MapGridUpgrade.Splits(def))
+            {
+                // One cell of ground was 2 m and is now four cells sharing one mask: only a
+                // shape that is the same in every quarter can be carried.
+                int old = entry.Value.Length > 0 ? entry.Value[0] & ShapeDef.FullMask : 0;
+                if (old == ShapeDef.FullMask || old == 0) upgraded[entry.Key] = new[] { old };
+                else warnings.Add($"tile effects: the shape painted on '{entry.Key}' was for a 2 m cell and cannot be carried to 1 m cells; paint it again");
+                continue;
+            }
+            upgraded[entry.Key] = ToMetreGrid(entry.Value, Math.Max(1, def.FootprintW / 2), Math.Max(1, def.FootprintH / 2));
+        }
+        _masks = upgraded;
+    }
+
     public static void Load(string absPath, out List<string> warnings)
     {
         warnings = new List<string>();
@@ -197,6 +279,10 @@ public static class TileEffectStore
                     // Unknown kind → skip silently.
                 }
             }
+
+            int version = root.TryGetProperty("Version", out var versionEl) || root.TryGetProperty("version", out versionEl)
+                ? (versionEl.ValueKind == JsonValueKind.Number ? versionEl.GetInt32() : 1) : 1;
+            if (version < MetreGridVersion) UpgradeToMetreGrid(warnings);
         }
         catch (Exception e)
         {
@@ -209,7 +295,7 @@ public static class TileEffectStore
     /// exceptions PROPAGATE — the Editor caller catches and surfaces via GD.PushError.</summary>
     public static void Save(string absPath)
     {
-        var file = new StoreFile { Version = 2, Masks = new Dictionary<string, int[]>(_masks) };
+        var file = new StoreFile { Version = MetreGridVersion, Masks = new Dictionary<string, int[]>(_masks) };
         string json = JsonSerializer.Serialize(file, WriteOptions);
 
         string dir = Path.GetDirectoryName(absPath);
@@ -240,10 +326,30 @@ public static class TileEffectStore
             if (!TryGetMasks("hazard.bonfire", out var m2) || m2.Length != 2 || m2[0] != 0x0660 || m2[1] != 0x0000) failures.Add("hazard.bonfire masks mismatch");
             if (HasOverride("ground.stone")) failures.Add("phantom override survived round-trip");
 
-            // A v1 single-int entry must still load as the anchor-cell mask.
-            File.WriteAllText(tmpPath, "{\"Version\":1,\"Masks\":{\"platform.sun_lounger\":4660}}");
+            // A file from the 2 m grid is carried to the 1 m grid as it loads. The lounger was
+            // 3 x 1 cells with the same bar on each (0x0F00: the third of a cell's four
+            // sub-rows). It is 6 x 2 cells now, and the bar is the top half of its lower row.
+            File.WriteAllText(tmpPath, "{\"Version\":2,\"Masks\":{\"platform.sun_lounger\":[3840,3840,3840],\"ground.grass\":[65535],\"ground.sand\":[255],\"no.such.kind\":[1]}}");
             Load(tmpPath, out warnings);
-            foreach (var w in warnings) failures.Add("unexpected v1 load warning: " + w);
+            if (warnings.Count != 2) failures.Add($"a 2 m file: expected a warning for the half-painted ground and one for the unknown kind, got {warnings.Count}");
+            if (!TryGetMasks("platform.sun_lounger", out var lounger) || lounger.Length != 12)
+                failures.Add("a 2 m file: the lounger's masks were not carried to its 6 x 2 footprint");
+            else
+                for (int i = 0; i < 12; i++)
+                    if (lounger[i] != (i < 6 ? 0 : 0x00FF)) { failures.Add($"a 2 m file: lounger cell {i} is {lounger[i]:X4}, expected {(i < 6 ? 0 : 0x00FF):X4}"); break; }
+            if (!TryGetMasks("ground.grass", out var grass) || grass.Length != 1 || grass[0] != ShapeDef.FullMask)
+                failures.Add("a 2 m file: a fully painted ground cell must stay fully painted");
+            if (HasOverride("ground.sand") || HasOverride("no.such.kind"))
+                failures.Add("a 2 m file: a half-painted ground cell and an unknown kind cannot be carried and must be dropped");
+            int[] quarter = ToMetreGrid(new[] { 1 << 0, 1 << 15 }, 2, 1);
+            if (quarter.Length != 8 || quarter[0] != 0x0033 || quarter[7] != 0xCC00 ||
+                quarter[1] != 0 || quarter[2] != 0 || quarter[3] != 0 || quarter[4] != 0 || quarter[5] != 0 || quarter[6] != 0)
+                failures.Add("ToMetreGrid: a corner sub-cell must become the 2 x 2 corner of the corner cell");
+
+            // A v1 single-int entry is still read as the anchor-cell mask (format 3 keeps the reader).
+            File.WriteAllText(tmpPath, "{\"Version\":3,\"Masks\":{\"platform.sun_lounger\":4660}}");
+            Load(tmpPath, out warnings);
+            foreach (var w in warnings) failures.Add("unexpected single-mask load warning: " + w);
             if (!TryGetMasks("platform.sun_lounger", out var legacy) ||
                 legacy.Length != 1 || legacy[0] != 0x1234)
                 failures.Add("v1 single-mask compatibility mismatch");

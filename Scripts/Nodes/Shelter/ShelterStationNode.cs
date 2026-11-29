@@ -77,6 +77,9 @@ public partial class ShelterStationNode : Node2D
     }
 
     private static float M => Units.PixelsPerMeter;
+
+    /// <summary>A font size for text drawn in the world: design pixels, at the world's density.</summary>
+    private static int WorldFont(int designPixels) => Mathf.RoundToInt(Units.ViewPx(designPixels));
     private static readonly Color Wood = new(0.45f, 0.30f, 0.18f);
     private static readonly Color DarkWood = new(0.28f, 0.18f, 0.11f);
     private static readonly Color Iron = new(0.30f, 0.31f, 0.36f);
@@ -112,8 +115,8 @@ public partial class ShelterStationNode : Node2D
         Font font = ThemeDB.FallbackFont;
         float width = Mathf.Max(WidthPx, 5f * M);
         var at = new Vector2(-width / 2f, -4.6f * M);
-        DrawStringOutline(font, at, Def.Name, HorizontalAlignment.Center, width, 15, 5, new Color(0.10f, 0.07f, 0.05f, 0.9f));
-        DrawString(font, at, Def.Name, HorizontalAlignment.Center, width, 15,
+        DrawStringOutline(font, at, Def.Name, HorizontalAlignment.Center, width, WorldFont(15), WorldFont(5), new Color(0.10f, 0.07f, 0.05f, 0.9f));
+        DrawString(font, at, Def.Name, HorizontalAlignment.Center, width, WorldFont(15),
             Current ? new Color(1f, 0.90f, 0.55f) : new Color(0.96f, 0.92f, 0.84f));
     }
 
@@ -125,9 +128,9 @@ public partial class ShelterStationNode : Node2D
         if (!Offer.Enabled) return;
         var bubble = new Rect2(-0.55f * M, -6.2f * M, 1.1f * M, 1.1f * M);
         DrawRect(bubble, new Color(0.10f, 0.09f, 0.12f, 0.92f));
-        DrawRect(bubble, new Color(1f, 0.86f, 0.45f), false, 2f);
+        DrawRect(bubble, new Color(1f, 0.86f, 0.45f), false, Units.ViewPx(2f));
         DrawString(ThemeDB.FallbackFont, new Vector2(bubble.Position.X, bubble.End.Y - 0.3f * M), _keyGlyph,
-            HorizontalAlignment.Center, bubble.Size.X, 18, Colors.White);
+            HorizontalAlignment.Center, bubble.Size.X, WorldFont(18), Colors.White);
     }
 
     private void DrawReserved()
@@ -137,12 +140,12 @@ public partial class ShelterStationNode : Node2D
         Color line = new(0.30f, 0.25f, 0.20f, 0.6f);
         for (float x = spot.Position.X; x < spot.End.X; x += 0.5f * M)
         {
-            DrawLine(new Vector2(x, spot.Position.Y), new Vector2(Mathf.Min(x + 0.25f * M, spot.End.X), spot.Position.Y), line, 2f);
-            DrawLine(new Vector2(x, 0f), new Vector2(Mathf.Min(x + 0.25f * M, spot.End.X), 0f), line, 2f);
+            DrawLine(new Vector2(x, spot.Position.Y), new Vector2(Mathf.Min(x + 0.25f * M, spot.End.X), spot.Position.Y), line, Units.ViewPx(2f));
+            DrawLine(new Vector2(x, 0f), new Vector2(Mathf.Min(x + 0.25f * M, spot.End.X), 0f), line, Units.ViewPx(2f));
         }
         float width = Mathf.Max(WidthPx, 6f * M);
         DrawString(ThemeDB.FallbackFont, new Vector2(-width / 2f, -3f * M), $"(reserved: {Def.Name})",
-            HorizontalAlignment.Center, width, 13, line);
+            HorizontalAlignment.Center, width, WorldFont(13), line);
     }
 
     // ── Placeholders (TODO(art)) ─────────────────────────────────────────────────────
@@ -171,7 +174,7 @@ public partial class ShelterStationNode : Node2D
             var slot = new Rect2(board.Position.X + 0.2f * M + i * 1.0f * M, board.Position.Y + 0.55f * M, 0.9f * M, 0.9f * M);
             Texture2D face = i < _faces.Count ? _faces[i] : null;
             if (face != null) DrawTextureRect(face, slot, false);
-            else DrawRect(slot, new Color(0.40f, 0.30f, 0.20f), false, 2f);
+            else DrawRect(slot, new Color(0.40f, 0.30f, 0.20f), false, Units.ViewPx(2f));
         }
     }
 
@@ -206,7 +209,7 @@ public partial class ShelterStationNode : Node2D
         Vector2 hub = new(0f, -1.5f * M);
         DrawCircle(hub, 0.8f * M, Stone.Darkened(0.2f));
         DrawCircle(hub, 0.62f * M, Stone);
-        DrawLine(hub, hub + new Vector2(0.6f * M, 0f), Stone.Darkened(0.4f), 2f);
+        DrawLine(hub, hub + new Vector2(0.6f * M, 0f), Stone.Darkened(0.4f), Units.ViewPx(2f));
         DrawCircle(hub, 0.12f * M, Iron);
     }
 
@@ -227,7 +230,7 @@ public partial class ShelterStationNode : Node2D
         foreach (float x in new[] { -1.3f, 1.3f })
         {
             DrawRect(new Rect2((x - 1f) * M, -0.5f * M, 2f * M, 0.5f * M), new Color(0.36f, 0.24f, 0.14f));
-            DrawLine(new Vector2(x * M, -0.5f * M), new Vector2(x * M, -1.1f * M), new Color(0.35f, 0.62f, 0.25f), 3f);
+            DrawLine(new Vector2(x * M, -0.5f * M), new Vector2(x * M, -1.1f * M), new Color(0.35f, 0.62f, 0.25f), Units.ViewPx(3f));
         }
     }
 
@@ -235,6 +238,6 @@ public partial class ShelterStationNode : Node2D
     {
         DrawRect(new Rect2(-1.0f * M, -1.2f * M, 2.0f * M, 1.2f * M), Stone);
         DrawRect(new Rect2(-1.2f * M, -1.45f * M, 2.4f * M, 0.25f * M), Stone.Lightened(0.15f));
-        DrawArc(new Vector2(0f, -0.6f * M), 0.35f * M, 0f, Mathf.Tau, 24, _accent, 3f);
+        DrawArc(new Vector2(0f, -0.6f * M), 0.35f * M, 0f, Mathf.Tau, 24, _accent, Units.ViewPx(3f));
     }
 }

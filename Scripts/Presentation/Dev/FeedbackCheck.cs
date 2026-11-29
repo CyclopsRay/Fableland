@@ -46,7 +46,11 @@ public partial class FeedbackCheck : Node
 
     private const int SpeedUp = 8;
     private const float Tick = 1f / 60f;
-    private const float FloorY = 600f;
+
+    /// <summary>One design pixel (1/32 m) in world pixels. This check's stages were laid out in
+    /// typed pixels when a pixel was 1/32 m; `3000f * Dp` is that same place, in metres.</summary>
+    private const float Dp = Units.WorldPerViewPixel;
+    private const float FloorY = 600f * Dp;
     private const string PomeScene = "res://Scenes/Pomegraknight.tscn";
     private const string DummyScene = "res://Scenes/Missions/DestroyObjective.tscn";
 
@@ -208,9 +212,9 @@ public partial class FeedbackCheck : Node
     {
         var stage = new Node2D { Name = "Stage" };
         AddChild(stage);
-        AddBox(stage, new Rect2(x0, FloorY, x1 - x0, 200f));
-        AddBox(stage, new Rect2(x0 - 40f, FloorY - 3000f, 40f, 3200f));     // walls: nothing leaves the stage
-        AddBox(stage, new Rect2(x1, FloorY - 3000f, 40f, 3200f));
+        AddBox(stage, new Rect2(x0, FloorY, x1 - x0, 200f * Dp));
+        AddBox(stage, new Rect2(x0 - 40f * Dp, FloorY - 3000f * Dp, 40f * Dp, 3200f * Dp));     // walls: nothing leaves the stage
+        AddBox(stage, new Rect2(x1, FloorY - 3000f * Dp, 40f * Dp, 3200f * Dp));
         return stage;
     }
 
@@ -241,7 +245,7 @@ public partial class FeedbackCheck : Node
     /// <summary>A fighter on the check's pad, standing on the stage floor.</summary>
     private CharacterController SpawnFighter(Node2D stage, string scenePath, float x, float above = 0f)
     {
-        var body = Spawn<CharacterController>(stage, scenePath, new Vector2(x, FloorY - 32f - above));
+        var body = Spawn<CharacterController>(stage, scenePath, new Vector2(x, FloorY - 32f * Dp - above));
         body.UseControls(_pad);
         body.ShowDebugRanges = false;
         return body;
@@ -250,7 +254,7 @@ public partial class FeedbackCheck : Node
     /// <summary>A target that takes hits and does nothing else — so the probe owns every hit.</summary>
     private static DestroyObjective SpawnDummy(Node2D stage, float x, float hp = 100000f)
     {
-        var dummy = Spawn<DestroyObjective>(stage, DummyScene, new Vector2(x, FloorY - 22f));
+        var dummy = Spawn<DestroyObjective>(stage, DummyScene, new Vector2(x, FloorY - 22f * Dp));
         dummy.OverrideMaxHp(hp);
         return dummy;
     }
@@ -279,7 +283,7 @@ public partial class FeedbackCheck : Node
         Expect(FeedbackIds.FromTypeName("SifuPangda") == "sifu_pangda" && FeedbackIds.FromTypeName("CrabFoe") == "crab_foe",
             "ids: a class name must default to snake_case");
 
-        var plain = new HitInfo(10f, new Vector2(5f, 0f), 0.2f);
+        var plain = new HitInfo(10f, new Vector2(5f * Dp, 0f), 0.2f);
         Expect(plain.Attacker == null && plain.CueOwner == null && plain.Weight == HitWeight.Auto && !plain.Ranged,
             "HitInfo: a hit that names nothing must carry no feedback metadata");
         HitInfo ranged = plain.FromRanged("pomegraknight", "s2.seed", null, 2, HitWeight.Light);
@@ -323,9 +327,9 @@ public partial class FeedbackCheck : Node
     /// attack that threw them; the attacker held for one stop; each victim held for its own.</summary>
     private async Task ProbeHits()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        var player = (Pomegraknight)SpawnFighter(stage, PomeScene, 900f);
-        var dummies = new[] { SpawnDummy(stage, 960f), SpawnDummy(stage, 990f), SpawnDummy(stage, 1015f) };
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        var player = (Pomegraknight)SpawnFighter(stage, PomeScene, 900f * Dp);
+        var dummies = new[] { SpawnDummy(stage, 960f * Dp), SpawnDummy(stage, 990f * Dp), SpawnDummy(stage, 1015f * Dp) };
         await Ticks(30);
 
         ClearLog();
@@ -394,7 +398,7 @@ public partial class FeedbackCheck : Node
         // The kill: the cue says so, the victim is not held (it is gone), the attacker feels it.
         await Ticks(30);
         foreach (DestroyObjective dummy in dummies) dummy.QueueFree();
-        DestroyObjective weak = SpawnDummy(stage, 960f, 10f);
+        DestroyObjective weak = SpawnDummy(stage, 960f * Dp, 10f);
         await Ticks(20);
         ClearLog();
         _pad.Tap(ControlAction.Attack);
@@ -412,10 +416,10 @@ public partial class FeedbackCheck : Node
         Expect(!GodotObject.IsInstanceValid(weak), "hits: a foe that dies still frees itself");
 
         // The player being hit: felt by what it costs, held at least 50 ms.
-        DestroyObjective striker = SpawnDummy(stage, 860f);
+        DestroyObjective striker = SpawnDummy(stage, 860f * Dp);
         await Ticks(20);
         ClearLog();
-        float cost = player.TakeHit(new HitInfo(18f, new Vector2(200f, -80f), 0.25f).From(striker, "contact"), striker.GlobalPosition);
+        float cost = player.TakeHit(new HitInfo(18f, new Vector2(200f * Dp, -80f * Dp), 0.25f).From(striker, "contact"), striker.GlobalPosition);
         float score = FeedbackTable.ImpactScore(cost, true, player.MaxHP);
         Expect(_hits.Count == 1 && _hits[0].VictimIsPlayer && _hits[0].Weight == FeedbackTable.WeightFor(score) && ReferenceEquals(_hits[0].Attacker, striker),
             "hits: a hit on the player must say so, weighed by the share of HP it cost");
@@ -435,8 +439,8 @@ public partial class FeedbackCheck : Node
 
     private async Task ProbeHitStop()
     {
-        Node2D stage = BuildStage(0f, 6000f);
-        var player = (Pomegraknight)SpawnFighter(stage, PomeScene, 600f);
+        Node2D stage = BuildStage(0f, 6000f * Dp);
+        var player = (Pomegraknight)SpawnFighter(stage, PomeScene, 600f * Dp);
         await Ticks(30);
 
         // On the ground, running: held where it stands, then on at the speed it had.
@@ -511,13 +515,13 @@ public partial class FeedbackCheck : Node
         _pad.Tap(ControlAction.Jump);
         await Ticks(2);
         Expect(player.GlobalPosition.DistanceTo(ground) < 0.01f && Count(_cues, "pomegraknight", "jump") == 0, "hit-stop: a held body must not jump until the stop ends");
-        bool jumped = await Until(() => player.GlobalPosition.Y < ground.Y - 20f, 40);
+        bool jumped = await Until(() => player.GlobalPosition.Y < ground.Y - 20f * Dp, 40);
         Expect(jumped && Count(_cues, "pomegraknight", "jump") == 1, "hit-stop: Jump pressed during a stop was lost");
         await Until(() => player.IsOnFloor(), 120);
         await Ticks(30);
 
         // The player's setting switches it off — and the hit still lands and is still told.
-        DestroyObjective dummy = SpawnDummy(stage, player.GlobalPosition.X + 70f);
+        DestroyObjective dummy = SpawnDummy(stage, player.GlobalPosition.X + 70f * Dp);
         await Ticks(20);
         FeedbackSettings.HitStop = 0f;
         ClearLog();
@@ -559,14 +563,14 @@ public partial class FeedbackCheck : Node
         int holdTicks = TicksFor(0.10f);
 
         // Sifu Pangda's dive: a body the kit moves after the base tick.
-        Node2D stage = BuildStage(0f, 4000f);
-        CharacterController pangda = SpawnFighter(stage, "res://Scenes/SifuPangda.tscn", 800f);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        CharacterController pangda = SpawnFighter(stage, "res://Scenes/SifuPangda.tscn", 800f * Dp);
         await Ticks(30);
         _pad.Tap(ControlAction.Jump);
         await Ticks(24);
         float high = pangda.GlobalPosition.Y;
         _pad.Tap(ControlAction.Attack);
-        bool diving = await Until(() => pangda.LocksPhysicalMotion && pangda.GlobalPosition.Y > high + 20f, 40);
+        bool diving = await Until(() => pangda.LocksPhysicalMotion && pangda.GlobalPosition.Y > high + 20f * Dp, 40);
         Expect(diving, "kit physics: Sifu Pangda never went into his dive");
         if (diving)
         {
@@ -591,8 +595,8 @@ public partial class FeedbackCheck : Node
         await Strike(stage);
 
         // PumpKing's Soul Form: a body that never reaches the base tick.
-        stage = BuildStage(0f, 4000f);
-        var pumpKing = (PumpKing)SpawnFighter(stage, "res://Scenes/PumpKing.tscn", 800f);
+        stage = BuildStage(0f, 4000f * Dp);
+        var pumpKing = (PumpKing)SpawnFighter(stage, "res://Scenes/PumpKing.tscn", 800f * Dp);
         await Ticks(30);
         _pad.Tap(ControlAction.Skill1);
         bool soul = await Until(() => pumpKing.CurrentState == PumpKing.PKState.Soul, 120);
@@ -625,13 +629,13 @@ public partial class FeedbackCheck : Node
         await Strike(stage);
 
         // PumpKing's head: a projectile. Its hits are ranged, and the blast is one cue.
-        stage = BuildStage(0f, 4000f);
-        CharacterController owner = SpawnFighter(stage, "res://Scenes/PumpKing.tscn", 600f);
-        DestroyObjective target = SpawnDummy(stage, 1200f);
+        stage = BuildStage(0f, 4000f * Dp);
+        CharacterController owner = SpawnFighter(stage, "res://Scenes/PumpKing.tscn", 600f * Dp);
+        DestroyObjective target = SpawnDummy(stage, 1200f * Dp);
         await Ticks(30);
         ClearLog();
-        var head = Spawn<PumpKingHead>(stage, "res://Scenes/PumpKingHead.tscn", target.GlobalPosition + new Vector2(-70f, -0.1f));
-        head.Init(new Vector2(190f, 0f), owner, 1f, 1f, Units.Px(3f), 50f, Units.Px(15f), null, CombatSide.Player);
+        var head = Spawn<PumpKingHead>(stage, "res://Scenes/PumpKingHead.tscn", target.GlobalPosition + new Vector2(-70f * Dp, -0.1f));
+        head.Init(new Vector2(190f * Dp, 0f), owner, 1f, 1f, Units.Px(3f), 50f, Units.Px(15f), null, CombatSide.Player);
         bool heldOwner = false;
         for (int i = 0; i < 120 && _hits.Count < 2; i++)
         {
@@ -653,18 +657,18 @@ public partial class FeedbackCheck : Node
 
     private async Task ProbeBodyCues()
     {
-        Node2D stage = BuildStage(0f, 4000f);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
         ClearLog();
-        float drop = 240f;
-        CharacterController player = SpawnFighter(stage, PomeScene, 900f, drop);
+        float drop = 240f * Dp;
+        CharacterController player = SpawnFighter(stage, PomeScene, 900f * Dp, drop);
         await Until(() => Count(_cues, "pomegraknight", "land") > 0, 120);
 
         Expect(Count(_cues, "pomegraknight", "spawn") == 1, "cues: a body raises one spawn, on its first tick");
-        Expect(Find(_cues, "pomegraknight", "spawn", out Cue spawn) && spawn.Position.DistanceTo(new Vector2(900f, FloorY - 32f - drop)) < 8f && spawn.OwnerClass == CueOwners.Fighter,
+        Expect(Find(_cues, "pomegraknight", "spawn", out Cue spawn) && spawn.Position.DistanceTo(new Vector2(900f * Dp, FloorY - 32f * Dp - drop)) < 8f * Dp && spawn.OwnerClass == CueOwners.Fighter,
             "cues: spawn must be raised where the spawner put the body, not at the scene origin");
         float predicted = Mathf.Sqrt(2f * Units.Gravity * drop);
         Expect(Count(_cues, "pomegraknight", "land") == 1 && Find(_cues, "pomegraknight", "land", out Cue land)
-            && Mathf.Abs(land.Magnitude - predicted) < predicted * 0.06f && Mathf.Abs(land.Position.Y - FloorY) < 2f,
+            && Mathf.Abs(land.Magnitude - predicted) < predicted * 0.06f && Mathf.Abs(land.Position.Y - FloorY) < 2f * Dp,
             $"cues: a {M(drop)} m drop lands once, at the feet, at about {predicted:0} px/s");
         await Ticks(20);
 
@@ -698,7 +702,7 @@ public partial class FeedbackCheck : Node
 
         // Death and respawn.
         ClearLog();
-        player.TakeHit(new HitInfo(99999f), player.GlobalPosition + new Vector2(-50f, 0f));
+        player.TakeHit(new HitInfo(99999f), player.GlobalPosition + new Vector2(-50f * Dp, 0f));
         Expect(_hits.Count == 1 && _hits[0].Killed && _hits[0].VictimIsPlayer, "cues: the hit that kills the player is told as a kill");
         Expect(Count(_cues, "pomegraknight", "death") == 1 && player.FeedbackState == FeedbackState.Dead, "cues: a fighter that dies raises one death");
         player.Respawn();
@@ -707,7 +711,7 @@ public partial class FeedbackCheck : Node
 
         // A body the arena swaps in arrives as switch.in — not as a second spawn.
         ClearLog();
-        var incoming = Spawn<CharacterController>(stage, "res://Scenes/PumpKing.tscn", new Vector2(1400f, FloorY - 32f));
+        var incoming = Spawn<CharacterController>(stage, "res://Scenes/PumpKing.tscn", new Vector2(1400f * Dp, FloorY - 32f * Dp));
         incoming.UseControls(new VirtualPad());
         player.NotifySwitchedOut();
         incoming.NotifySwitchedIn();
@@ -722,9 +726,9 @@ public partial class FeedbackCheck : Node
 
     private async Task ProbeStatusAndHurt()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        CharacterController player = SpawnFighter(stage, PomeScene, 900f);
-        DestroyObjective dummy = SpawnDummy(stage, 1500f);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        CharacterController player = SpawnFighter(stage, PomeScene, 900f * Dp);
+        DestroyObjective dummy = SpawnDummy(stage, 1500f * Dp);
         await Ticks(30);
 
         // Each loop starts once and stops once.
@@ -763,7 +767,7 @@ public partial class FeedbackCheck : Node
         await Ticks(150);                                  // past the respawn's 2 s of invulnerability
 
         // A standing burn deals damage every tick and must not raise a cue every tick.
-        dummy = SpawnDummy(stage, 1500f);
+        dummy = SpawnDummy(stage, 1500f * Dp);
         await Ticks(20);
         ClearLog();
         float hpBefore = dummy.CurrentHp;
@@ -781,7 +785,7 @@ public partial class FeedbackCheck : Node
         // A hazard: its own tick cue at the victim, the victim's hurt.tick, no hit, no stop.
         ClearLog();
         var spikes = ResourceLoader.Load<PackedScene>("res://Scenes/SpikeHazard.tscn").Instantiate<Hazard>();
-        spikes.BoxSize = new Vector2(200f, 120f);
+        spikes.BoxSize = new Vector2(200f * Dp, 120f * Dp);
         stage.AddChild(spikes);
         spikes.GlobalPosition = player.GlobalPosition;
         bool everHeld = false;
@@ -791,7 +795,7 @@ public partial class FeedbackCheck : Node
             everHeld |= player.InHitStop;
         }
         int hazardTicks = Count(_cues, CueOwners.Hazard, "tick", "spike");
-        Expect(hazardTicks >= 2 && Find(_cues, CueOwners.Hazard, "tick", out Cue tick) && tick.Position.DistanceTo(player.GlobalPosition) < 40f
+        Expect(hazardTicks >= 2 && Find(_cues, CueOwners.Hazard, "tick", out Cue tick) && tick.Position.DistanceTo(player.GlobalPosition) < 40f * Dp
             && ReferenceEquals(tick.Source, spikes) && tick.Magnitude > 0f && tick.Side == CombatSide.Player,
             $"hazard: spikes under the player raise hazard/tick tagged 'spike' at the victim ({hazardTicks} in 1.5 s)");
         int hurt = Count(_cues, "pomegraknight", HurtTickMeter.Action, "hazard");
@@ -826,9 +830,9 @@ public partial class FeedbackCheck : Node
     /// <summary>A sea laid as two tiles is entered once and left once.</summary>
     private async Task ProbeWorld()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        SoftVolume left = AddSea(stage, new Rect2(800f, FloorY - 400f, 300f, 400f));
-        SoftVolume right = AddSea(stage, new Rect2(1100f, FloorY - 400f, 300f, 400f));
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        SoftVolume left = AddSea(stage, new Rect2(800f * Dp, FloorY - 400f * Dp, 300f * Dp, 400f * Dp));
+        SoftVolume right = AddSea(stage, new Rect2(1100f * Dp, FloorY - 400f * Dp, 300f * Dp, 400f * Dp));
         Expect(left != null && right != null && left.MediumKind == "water", $"world: the sea tile must read as water, not '{left?.MediumKind}'");
         if (left == null || right == null) { await Strike(stage); return; }
         var plain = new SoftVolume();
@@ -840,9 +844,9 @@ public partial class FeedbackCheck : Node
         current.Free();
 
         ClearLog();
-        CharacterController player = SpawnFighter(stage, PomeScene, 1000f, 520f);       // above the sea
+        CharacterController player = SpawnFighter(stage, PomeScene, 1000f * Dp, 520f * Dp);       // above the sea
         bool entered = await Until(() => Count(_cues, CueOwners.World, "soft.enter") > 0, 120);
-        Expect(entered && Find(_cues, CueOwners.World, "soft.enter", out Cue enter) && enter.Tag == "water" && enter.Magnitude > 100f
+        Expect(entered && Find(_cues, CueOwners.World, "soft.enter", out Cue enter) && enter.Tag == "water" && enter.Magnitude > 100f * Dp
             && ReferenceEquals(enter.Source, player) && enter.Direction.Y > 0.9f,
             "world: falling into the sea raises soft.enter tagged 'water', with the body, its speed and its direction");
         await Ticks(30);
@@ -853,11 +857,11 @@ public partial class FeedbackCheck : Node
         Expect(settled && Count(_cues, "pomegraknight", "land") == 0,
             $"cues: settling on the sea bed at the sink speed must raise no land (under {FeedbackTable.LandCueMinSpeed:0} px/s is not a landing) — {Count(_cues, "pomegraknight", "land")} raised");
         _pad.Hold(ControlAction.MoveRight);
-        await Until(() => player.GlobalPosition.X > 1250f, 400);
+        await Until(() => player.GlobalPosition.X > 1250f * Dp, 400);
         _pad.Hold(ControlAction.MoveRight, false);
-        Expect(player.GlobalPosition.X > 1250f && Count(_cues, CueOwners.World, "soft.enter") == 1 && Count(_cues, CueOwners.World, "soft.exit") == 0,
+        Expect(player.GlobalPosition.X > 1250f * Dp && Count(_cues, CueOwners.World, "soft.enter") == 1 && Count(_cues, CueOwners.World, "soft.exit") == 0,
             $"world: swimming across the joint of two sea tiles raised {Count(_cues, CueOwners.World, "soft.enter")} soft.enter and {Count(_cues, CueOwners.World, "soft.exit")} soft.exit — one sea is entered once");
-        player.GlobalPosition = new Vector2(2400f, FloorY - 32f);
+        player.GlobalPosition = new Vector2(2400f * Dp, FloorY - 32f * Dp);
         bool left0 = await Until(() => Count(_cues, CueOwners.World, "soft.exit") > 0, 30);
         Expect(left0 && Count(_cues, CueOwners.World, "soft.exit") == 1 && Find(_cues, CueOwners.World, "soft.exit", out Cue exit) && exit.Tag == "water",
             "world: leaving the sea raises one soft.exit tagged 'water'");
@@ -869,22 +873,22 @@ public partial class FeedbackCheck : Node
 
     private async Task ProbeFoes()
     {
-        Node2D stage = BuildStage(0f, 6000f);
-        CharacterController player = SpawnFighter(stage, PomeScene, 600f);
+        Node2D stage = BuildStage(0f, 6000f * Dp);
+        CharacterController player = SpawnFighter(stage, PomeScene, 600f * Dp);
         player.Invincible = true;                                  // the foes may try; nothing lands
         await Ticks(20);
 
         // A crab dropped from 4 m: spawn (with its level), land; hit, it turns on the player.
         ClearLog();
-        var crab = Spawn<CrabFoe>(stage, "res://Scenes/Foes/CrabFoe.tscn", new Vector2(3000f, FloorY - 22f - 128f));
+        var crab = Spawn<CrabFoe>(stage, "res://Scenes/Foes/CrabFoe.tscn", new Vector2(3000f * Dp, FloorY - 22f * Dp - 128f * Dp));
         crab.Init(3);
         await Until(() => Count(_cues, "crab", "land") > 0, 120);
-        Expect(Find(_cues, "crab", "spawn", out Cue spawn) && spawn.Variant == 3 && spawn.OwnerClass == CueOwners.Foe && spawn.Position.DistanceTo(new Vector2(3000f, FloorY - 150f)) < 8f,
+        Expect(Find(_cues, "crab", "spawn", out Cue spawn) && spawn.Variant == 3 && spawn.OwnerClass == CueOwners.Foe && spawn.Position.DistanceTo(new Vector2(3000f * Dp, FloorY - 150f * Dp)) < 8f,
             "foes: a foe raises spawn where it was placed, with its level");
         Expect(Count(_cues, "crab", "land") == 1, "foes: a foe that falls onto the floor raises one land");
         ClearLog();
-        crab.TakeHit(new HitInfo(1f), crab.GlobalPosition + new Vector2(-40f, 0f));
-        crab.TakeHit(new HitInfo(1f), crab.GlobalPosition + new Vector2(-40f, 0f));
+        crab.TakeHit(new HitInfo(1f), crab.GlobalPosition + new Vector2(-40f * Dp, 0f));
+        crab.TakeHit(new HitInfo(1f), crab.GlobalPosition + new Vector2(-40f * Dp, 0f));
         Expect(Count(_cues, "crab", "aggro") == 1, $"foes: a foe turning on the player raises aggro once, not on every hit ({Count(_cues, "crab", "aggro")})");
 
         // Evolution after 25 s in the fight.
@@ -896,7 +900,7 @@ public partial class FeedbackCheck : Node
         // A level-6 crab beside the player jumps to their height: jump, then land.
         // (It sees the player on its first sight check and jumps as soon as it stands.)
         ClearLog();
-        var jumper = Spawn<CrabFoe>(stage, "res://Scenes/Foes/CrabFoe.tscn", new Vector2(660f, FloorY - 22f));
+        var jumper = Spawn<CrabFoe>(stage, "res://Scenes/Foes/CrabFoe.tscn", new Vector2(660f * Dp, FloorY - 22f * Dp));
         jumper.Init(6);
         bool leapt = await Until(() => Count(_cues, "crab", "jump") > 0, 240);
         Expect(Count(_cues, "crab", "aggro") == 1, "foes: a foe that sees the player raises aggro");
@@ -909,7 +913,7 @@ public partial class FeedbackCheck : Node
         // (A gull faces left or right at random: half the time it sees the player at once.
         // A hit turns the other half on them, so the dash is ready either way.)
         ClearLog();
-        var gull = Spawn<SeagullFoe>(stage, "res://Scenes/Foes/SeagullFoe.tscn", new Vector2(900f, FloorY - 200f));
+        var gull = Spawn<SeagullFoe>(stage, "res://Scenes/Foes/SeagullFoe.tscn", new Vector2(900f * Dp, FloorY - 200f * Dp));
         gull.Init(6);
         await Ticks(3);
         if (Count(_starts, "seagull", "telegraph") == 0) gull.TakeHit(new HitInfo(1f), gull.GlobalPosition);
@@ -943,7 +947,7 @@ public partial class FeedbackCheck : Node
         gull.QueueFree();
 
         // A walking foe held by a stop stands exactly where it is, then walks on as it was.
-        var doomed = Spawn<CrabFoe>(stage, "res://Scenes/Foes/CrabFoe.tscn", new Vector2(3000f, FloorY - 22f));
+        var doomed = Spawn<CrabFoe>(stage, "res://Scenes/Foes/CrabFoe.tscn", new Vector2(3000f * Dp, FloorY - 22f * Dp));
         doomed.Init(1);                                            // level 1: no sight, it only patrols
         await Ticks(20);
         float cx = doomed.GlobalPosition.X;
@@ -975,9 +979,9 @@ public partial class FeedbackCheck : Node
 
     private async Task ProbePomegraknight()
     {
-        Node2D stage = BuildStage(0f, 6000f);
-        var player = (Pomegraknight)SpawnFighter(stage, PomeScene, 900f);
-        DestroyObjective dummy = SpawnDummy(stage, 970f);
+        Node2D stage = BuildStage(0f, 6000f * Dp);
+        var player = (Pomegraknight)SpawnFighter(stage, PomeScene, 900f * Dp);
+        DestroyObjective dummy = SpawnDummy(stage, 970f * Dp);
         await Ticks(30);
 
         // The combo: three swings, three stages, the third heavier.
@@ -1082,7 +1086,7 @@ public partial class FeedbackCheck : Node
         }
         int expired = Count(_cues, "pomegraknight", "s2.seed.expire");
         Expect(seedHits + expired == 24, $"pome: 24 seeds each end in a hit or an expiry — {seedHits} hits, {expired} expired");
-        Expect(expired > 0 && Find(_cues, "pomegraknight", "s2.seed.expire", out Cue gone) && gone.Source == null && gone.OwnerClass == CueOwners.Projectile && gone.Position.Y > FloorY - 40f,
+        Expect(expired > 0 && Find(_cues, "pomegraknight", "s2.seed.expire", out Cue gone) && gone.Source == null && gone.OwnerClass == CueOwners.Projectile && gone.Position.Y > FloorY - 40f * Dp,
             "pome: a seed that dies on terrain raises s2.seed.expire where it died, with no source");
         Expect(!heldBySeeds, "hit-stop: her seeds must never hold her");
         GD.Print($"  feel     the reference  Pomegraknight: 3 slashes (ba.swing #1–3, the third {FeedbackTable.WeightFor(30f)}) · Blush + a 5-tick tornado loop · 24 seeds told in 3 wave cues, {seedHits} hit and {expired} expired on the floor");
@@ -1133,10 +1137,10 @@ public partial class FeedbackCheck : Node
 
     private async Task ProbeFeel()
     {
-        Node2D stage = BuildStage(0f, 8000f);
-        CharacterController player = SpawnFighter(stage, PomeScene, 900f);
+        Node2D stage = BuildStage(0f, 8000f * Dp);
+        CharacterController player = SpawnFighter(stage, PomeScene, 900f * Dp);
         var dummies = new List<DestroyObjective>();
-        for (int i = 0; i < 12; i++) dummies.Add(SpawnDummy(stage, 2000f + i * 300f));
+        for (int i = 0; i < 12; i++) dummies.Add(SpawnDummy(stage, 2000f * Dp + i * 300f * Dp));
         await Ticks(30);
         ShakeCamera2D view = ShakeCamera2D.Instance;
         FeelDirector director = FeelDirector.Instance;
@@ -1184,7 +1188,7 @@ public partial class FeedbackCheck : Node
         Expect(view.Zoom == restZoom && view.IgnoreRotation && view.Rotation == 0f && view.AppliedOffset == Vector2.Zero && view.KickOffset == Vector2.Zero,
             "feel: once it has played out the camera is exactly as it was — zoom, rotation, offset");
 
-        dummies[3].TakeHit(new HitInfo(15f), dummies[3].GlobalPosition + new Vector2(-100f, 0f));
+        dummies[3].TakeHit(new HitInfo(15f), dummies[3].GlobalPosition + new Vector2(-100f * Dp, 0f));
         Expect(Mathf.IsEqualApprox(view.KickOffset.Length(), light.KickPx) && view.KickOffset.X > 0f,
             $"feel: a Light hit from the left kicks the view {view.KickOffset.Length():0.0} px to the right; the table says {light.KickPx:0.0}");
         await Until(() => view.Trauma <= 0f && view.KickOffset == Vector2.Zero, 240);
@@ -1203,14 +1207,14 @@ public partial class FeedbackCheck : Node
         await Frames(1);
 
         // Being hit is felt more than hitting: the player's camera reads one tier up.
-        player.TakeHit(new HitInfo(18f, new Vector2(100f, 0f), 0f), player.GlobalPosition + new Vector2(-60f, 0f));
+        player.TakeHit(new HitInfo(18f, new Vector2(100f * Dp, 0f), 0f), player.GlobalPosition + new Vector2(-60f * Dp, 0f));
         Expect(Mathf.Abs(view.Trauma - medium.ShakeAdd) < 0.001f, $"feel: a Light hit on the player shakes like a Medium ({view.Trauma:0.00}, the table says {medium.ShakeAdd:0.00})");
         await Ticks(60);
 
         // A killing hit adds a little, whatever its weight.
         await Until(() => view.Trauma <= 0f && view.PunchAmount <= 0f, 600);
         await Frames(1);
-        DestroyObjective fragile = SpawnDummy(stage, 5800f, 5f);
+        DestroyObjective fragile = SpawnDummy(stage, 5800f * Dp, 5f);
         await Ticks(4);
         fragile.TakeHit(new HitInfo(15f), far);
         float killTrauma = view.Trauma;
@@ -1277,7 +1281,7 @@ public partial class FeedbackCheck : Node
         await RealSeconds(0.15f);
         Sprite2D playerSprite = player.GetNode<Sprite2D>("Sprite2D");
         Color playerTint = playerSprite.Modulate, playerSelf = playerSprite.SelfModulate;
-        player.TakeHit(new HitInfo(18f, new Vector2(60f, 0f), 0f), player.GlobalPosition + new Vector2(-60f, 0f));
+        player.TakeHit(new HitInfo(18f, new Vector2(60f * Dp, 0f), 0f), player.GlobalPosition + new Vector2(-60f * Dp, 0f));
         Expect(FlashOf(player) != null && Mathf.IsEqualApprox(FlashAmount(player), 1f), "flash: the player's body flashes when hit");
         Expect(playerSprite.Modulate == playerTint && playerSprite.SelfModulate == playerSelf, "flash: the player's flash leaves Modulate and SelfModulate alone");
         await Ticks(12);
@@ -1337,9 +1341,9 @@ public partial class FeedbackCheck : Node
 
     private async Task ProbeTheBus()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        CharacterController player = SpawnFighter(stage, PomeScene, 900f);
-        DestroyObjective dummy = SpawnDummy(stage, 1400f);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        CharacterController player = SpawnFighter(stage, PomeScene, 900f * Dp);
+        DestroyObjective dummy = SpawnDummy(stage, 1400f * Dp);
         await Ticks(30);
 
         // A listener that throws: the hit still lands, and the listeners after it still hear.
@@ -1354,7 +1358,7 @@ public partial class FeedbackCheck : Node
         CueBus.HitLanded += AfterHitThrower;
         _afterThrower = 0;
         float hp = dummy.CurrentHp;
-        float dealt = dummy.TakeHit(new HitInfo(20f, new Vector2(50f, 0f)).From(player, "probe"), player.GlobalPosition);
+        float dealt = dummy.TakeHit(new HitInfo(20f, new Vector2(50f * Dp, 0f)).From(player, "probe"), player.GlobalPosition);
         dummy.SetBurning(0.05f);
         player.Heal(1f);
         await Ticks(12);
@@ -1386,8 +1390,8 @@ public partial class FeedbackCheck : Node
         CueBus.LoopStarted += Quiet;
         CueBus.LoopStopped += Quiet;
         CueBus.HitLanded += QuietHit;
-        var probe = new HitInfo(15f, new Vector2(40f, 0f)).From(player, "ba", 1);
-        var heavy = new HitInfo(80f, new Vector2(40f, 0f)).FromRanged("pomegraknight", "s2.seed");
+        var probe = new HitInfo(15f, new Vector2(40f * Dp, 0f)).From(player, "ba", 1);
+        var heavy = new HitInfo(80f, new Vector2(40f * Dp, 0f)).FromRanged("pomegraknight", "s2.seed");
         for (int i = 0; i < 300; i++) RaiseOneOfEach(player, dummy, probe, heavy);
         long before = GC.GetAllocatedBytesForCurrentThread();
         const int rounds = 2000;
@@ -1407,11 +1411,11 @@ public partial class FeedbackCheck : Node
     /// <summary>Seven cues: two one-shots, a loop's start and stop, a world cue, two hits.</summary>
     private static void RaiseOneOfEach(CharacterController player, DestroyObjective dummy, in HitInfo melee, in HitInfo ranged)
     {
-        CueBus.Emit(player, "ba.swing", variant: 2, size: 130f, magnitude: 15f, direction: Vector2.Right, tag: "burning");
+        CueBus.Emit(player, "ba.swing", variant: 2, size: 130f * Dp, magnitude: 15f, direction: Vector2.Right, tag: "burning");
         CueBus.Emit(dummy, HurtTickMeter.Action, magnitude: 3f, tag: "burn");
-        CueBus.Start(player, "s1.tornado", size: 128f, extents: new Vector2(128f, 40f));
+        CueBus.Start(player, "s1.tornado", size: 128f * Dp, extents: new Vector2(128f * Dp, 40f * Dp));
         CueBus.Stop(player, "s1.tornado");
-        CueBus.EmitAt(CueOwners.World, "soft.enter", dummy.GlobalPosition, dummy, CombatSide.Foe, magnitude: 300f, tag: "water");
+        CueBus.EmitAt(CueOwners.World, "soft.enter", dummy.GlobalPosition, dummy, CombatSide.Foe, magnitude: 300f * Dp, tag: "water");
         CueBus.EmitHit(new HitCue(dummy, melee, HitWeight.Light, 15f, melee.Knockback, player.GlobalPosition, false, 0.044f));
         CueBus.EmitHit(new HitCue(player, ranged, HitWeight.Heavy, 80f, ranged.Knockback, dummy.GlobalPosition, false, 0.1f));
     }
@@ -1474,7 +1478,7 @@ public partial class FeedbackCheck : Node
             Vector2 where = boss.GlobalPosition;
             boss.TakeHit(new HitInfo(1e7f), where);
             bool resolved = await Until(() => Count(_cues, CueOwners.Flow, "mission.success") > 0, 30);
-            Expect(Find(_cues, CueOwners.Flow, "boss.defeated", out Cue fell) && fell.Tag == "boss_crab" && fell.Position.DistanceTo(where) < 64f,
+            Expect(Find(_cues, CueOwners.Flow, "boss.defeated", out Cue fell) && fell.Tag == "boss_crab" && fell.Position.DistanceTo(where) < 64f * Dp,
                 "flow: a boss that falls raises boss.defeated where it stood");
             Expect(resolved && Find(_cues, CueOwners.Flow, "mission.success", out Cue won) && won.Tag == "boss" && Count(_cues, CueOwners.Flow, "mission.fail") == 0,
                 "flow: the mission resolving raises mission.success, tagged with its type");

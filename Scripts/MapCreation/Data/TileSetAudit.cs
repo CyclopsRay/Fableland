@@ -80,7 +80,12 @@ public static class TileSetAudit
             TileDef fromFile;
             try
             {
-                fromFile = TileManifestLoader.ToTileDef(TileManifestLoader.LoadManifest(path), path);
+                TileManifest manifest = TileManifestLoader.LoadManifest(path);
+                fromFile = TileManifestLoader.ToTileDef(manifest, path);
+                // The footprint counts 1 m cells. A sidecar that does not say so is from the
+                // 2 m grid — a kit made on a branch cut before the change, usually.
+                if (manifest.CellMeters != (int)MapGrid.MetersPerCell)
+                    problems.Add($"{label}: footprint is not marked as 1 m cells (\"cellMeters\": 1) — run Tools/scale64/scale64.py sidecars on it, and double the kind's footprint in the registry");
             }
             catch (Exception e)
             {
@@ -113,7 +118,7 @@ public static class TileSetAudit
                 Differs("autotileGroup", fromFile.AutotileGroup, def.AutotileGroup);
             if (!string.Equals(fromFile.TileSet, def.TileSet, StringComparison.Ordinal))
                 Differs("tileSet", fromFile.TileSet, def.TileSet);
-            foreach (string key in new[] { TileProps.ArtSource, TileProps.AutotileKind, TileProps.AutotileVariants })
+            foreach (string key in new[] { TileProps.ArtSource, TileProps.AutotileKind, TileProps.AutotileVariants, TileProps.AutotileSpan })
             {
                 string a = Prop(fromFile, key) ?? "", b = Prop(def, key) ?? "";
                 if (!string.Equals(a, b, StringComparison.Ordinal)) Differs(key, a, b);

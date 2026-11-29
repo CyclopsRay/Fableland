@@ -68,8 +68,8 @@ public partial class ChainHook : Node2D
     {
         if (_faded) return;
         var iron = new Color(0.62f, 0.64f, 0.70f);
-        DrawLine(Vector2.Zero, new Vector2(-_direction * Units.Px(4f), 0f), new Color(0.45f, 0.45f, 0.5f), 2f);
-        DrawArc(new Vector2(_direction * 4f, 0f), 7f, -Mathf.Pi * 0.5f, Mathf.Pi * 0.5f, 8, iron, 3f);
-        DrawLine(new Vector2(_direction * 4f, 7f), new Vector2(_direction * 10f, 2f), iron, 3f);
+        DrawLine(Vector2.Zero, new Vector2(-_direction * Units.Px(4f), 0f), new Color(0.45f, 0.45f, 0.5f), Units.ViewPx(2f));
+        DrawArc(new Vector2(_direction * Units.ViewPx(4f), 0f), Units.ViewPx(7f), -Mathf.Pi * 0.5f, Mathf.Pi * 0.5f, 8, iron, Units.ViewPx(3f));
+        DrawLine(new Vector2(_direction * Units.ViewPx(4f), Units.ViewPx(7f)), new Vector2(_direction * Units.ViewPx(10f), Units.ViewPx(2f)), iron, Units.ViewPx(3f));
     }
 }

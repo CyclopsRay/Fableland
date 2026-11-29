@@ -16,10 +16,10 @@ public partial class BossCrab : CrabFoe
     {
         base.InitFoe();
         BaseHP *= 8f;              // boss bulk (applied before Init scales by foe level)
-        ContactRange = 80f;
-        ContactKnockback = 380f;
+        ContactRange = Units.Px(2.5f);
+        ContactKnockback = Units.Px(11.875f);
         ContactStun = 0.35f;
-        HitRadius = 52f;
+        HitRadius = Units.Px(1.625f);
         SightInterval = 0.8f;
     }
 
