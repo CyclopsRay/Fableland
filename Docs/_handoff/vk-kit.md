@@ -17,6 +17,7 @@ input picture; this file adds the castle.
 | 5. Show the owner | **interactive demo sent** (the owner's new first deliverable, 2026-11-29): https://claude.ai/artifact/XitTmR3c7vP9CBqpHggLc3 — the pieces as parallax layers at the game's view, a draggable camera, Pomegraknight for scale, a wipe against the concept; with the side-by-side still and the verdict. **Waiting for their answer.** |
 | 6. Method for all realms | **written** — `Docs/Art/RealmRepaintPipeline.md` §10, the owner's per-layer method (2026-11-29: "make each scene with different layers … generate all the items in one layer simultaneously"), refined by both scenes |
 | 7. Per-layer test on TOWN-A | **done, sent** — 7 runs + 1 re-roll (the owner's yes to going past 20 images); `Tools/realm_art/vk_town.py`, demo https://claude.ai/artifact/Ak5KhJnX2RfoR2mQ1F739Q. Castle regrouped into the standard layers (same castle link, version 2). **Waiting for the owner's answer.** |
+| 8. Live water in the game | **done, sent** (the owner: "Yes, in the game") — `WaterFx` shaders on tiles, the town exported as game tiles, a playable map `Maps/harbour_town.json` (VK, every band), captured in the real renderer. Section below |
 
 **The standard layers (§10.1):** Canvas · Sky (plate: sky, sun, sea) · Far · Middle · Near (often
 two runs) · Battlefield · Front · Foreground (free, chroma green). `vk_castle.STANDARD_FAR` holds
@@ -80,7 +81,62 @@ Front piece of its own), the palms' thin trunks on the lighthouse headland, and 
 of the free foreground pieces. The Middle and the props stay one piece each because their things
 touch — fine within one layer.
 
-Import exit 0 and build 0/0 after the merge. Nothing in C#, scenes, assets or maps changed yet.
+Import exit 0 and build 0/0 after the merge.
+
+**Live water in the game (2026-11-29, night; the owner: "Yes, in the game").** No new image.
+- **Engine** (`Scripts/MapCreation/Runtime/WaterFx.cs`, new): four `canvas_item` shaders as C#
+  strings — `sea` (the Sky plate below `top`: two copies drift apart and back, cross-faded),
+  `ripple` (reflection pieces), `foam` (strips and splashes breathe; the phase comes from where a
+  copy lies), `mirror` (the near water mirrors the screen above its line `top`, via
+  `hint_screen_texture`). A tile asks by its kind's prop `waterFx` = `name key=value …`
+  (`TileProps.WaterFx`; `RealmTiles.Backdrop(..., waterFx)`); `MapVisualBuilder.CreateTileVisual`
+  hands every sprite to `WaterFx.Apply`. Every shader passes the sprite's modulate through a
+  varying (`tint_in = COLOR` in `vertex()`), so a layer's tint and opacity still apply.
+  `MapContentCheck` runs `WaterFx.SelfTest()` (each kind compiles — a failed shader declares no
+  uniforms — and every tile's settings are uniforms of its kind).
+- **Tools:** `backdrop.py` carries `fx=` on pieces and kit pieces into the registry line and
+  `backdrop.json`; `backdrops.lay` puts overlapping pieces of one set layer on further map layers
+  at the same parallax (a map layer holds one tile per cell); `vk_town.py --export` writes the town
+  (`Backdrop/Town/`, 26 pieces, `VanillaKingdomTownTileSet`, registered in `TileRegistry.cs`), the
+  foam kit (3 strips, 3 splashes), the mirror strip (8 × 4 m, `mirror top=0.3438 tint=#6C8B89`) and
+  the quay's ground `ground.vkt_quay` (strip atlas from the Quay run's cap over a streaked body in the
+  cap's sunlit stone, `#BE865D`); `Tools/realm_maps/build_harbour_map.py` lays it all.
+- **The map** `Maps/harbour_town.json` (id `harbour_town_vk`, VK, terrain `*`, the four goals):
+  28 × 14 plan (56 × 28 m), the quay one plan row at row 11, a wall each end, spawn plan (10, 11)
+  nudged −1 m so the opening screen is the concept's frame; 21 layers (Sky ×2, Far, Middle 1 ×2,
+  Middle 2 ×2, Near ×3, field, Quay ×2, Near Water, Foam ×4, Foreground ×2), 100 tiles. **It joins
+  the VK pool for every band — runs can now deal it; the owner should know.**
+- **Art fixes found in the engine capture** (the same flaws were in demo v5; not republished): the
+  Far run had painted sea beside its far land (by the sun's column, at the headland's foot) and
+  streaks under it — below the horizon the Far run now keeps only the headland (a layout mask), so
+  the far range lies on the horizon and moves with the Sky, as the owner asked; the hillside's
+  waterline is measured above the pier's deck (it was 596, the pier's feet; now its own foot), and
+  the notch the harbour's sails left is filled with the rock just above it, mirrored down
+  (`fill_from_around(grow=True)` exists too: a blur smeared it); a cloud the frame cut fades out.
+- **Checks:** import 0; `dotnet build` 0 warnings 0 errors; `MapContentCheck` OK (1218 checks, 226
+  tile kinds, the harbour among the maps); `RunWalkCheck` OK (2045 checks, 8 worlds).
+- **Captures** (`stage_backdrop.gd --map=harbour_town`, 1920×1080): opening, 15 / 50 / 85 % of
+  the map; a 9 s clip of the opening (`harbour_water_live.webp`, 48 frames at ~5 fps): the foam
+  breathes, the sea shimmers around the sun's path, the near water wobbles and mirrors the quay.
+- **Known limits:** the near water is only 2.6 m deep at the camera's lowest, so the mirror shows
+  the quay's face, not the fighters (they stand 3.4 m above it); the sealing walls at both ends are
+  plain sandstone columns (dress them with a building's end); a cypress-green streak where the notch
+  fill mirrored a tree; the foam line stops 2 m short of the east wall (a strip copy would leave the
+  grid); the sky plate is 3.8 MB at 64 px/m (32 px/m would be ~1 MB). Demo v5 does not have the
+  art fixes yet — `vk_town.py --demo` and republish to its link if the owner wants it.
+
+**For KNOWLEDGE.md (caveats, v-next):**
+- A `canvas_item` shader that samples `TEXTURE` itself and writes `COLOR` drops the sprite's
+  modulate (a map layer's tint and opacity) → keep the vertex `COLOR` in a varying and multiply
+  it in → in `fragment()` `COLOR` already holds texture × modulate, and overwriting it loses it.
+- A screen-reading shader (`hint_screen_texture`) sees only what was drawn before it → the
+  mirror's layer comes after the structure it mirrors and before what it must not (foam,
+  foreground) → Godot copies the screen once, when the first such item draws.
+- A map layer holds one tile per cell: two backdrop pieces whose boxes share a cell (a thing and
+  its reflection, splashes at neighbouring posts) raise `MapError … overlaps` → stack them on
+  further layers at the same parallax, in the set's order (`backdrops.lay` does).
+- A waterline measured as a median over columns that include a pier measured the pier's feet
+  (596 for ~505) → measure a thing on its own rows and columns, off what another run has.
 
 **The demo** is rebuilt by `vk_castle.py --demo <dir> --notes <notes.html>` (page writer:
 `Tools/realm_art/parallax_demo.py`, any realm's layer set; 32 px/m, 506 KB in all). Republish
@@ -172,7 +228,11 @@ worktree before they have a durable home); the concept itself is read from `beac
   own registry class), `kit_piece()` (parallax-1 structure placed by the map builder, listed
   under "kit" in `backdrop.json` with `copiesAt`/`periodMeters`), `extra_defs` (registry lines
   for the ground and platforms), previews with the kit. Defaults unchanged; nobody else used it.
-- `Tools/realm_maps/backdrops.py`: `load/lay(..., area=)`.
+- `Tools/realm_maps/backdrops.py`: `load/lay(..., area=)`; overlapping pieces of one set layer
+  go to further map layers at the same parallax (named "<layer> 2", "<layer> 3").
+- `backdrop.py`: `piece/kit_piece(..., fx=)` → the registry line's `waterFx` and `backdrop.json`.
+- `vk_castle.fill_from_around(..., grow=True)`: fills a hole wider than the blur, ring by ring.
+- New: `vk_town.py --export`, `Tools/realm_maps/build_harbour_map.py`.
 
 ## Next, in order
 

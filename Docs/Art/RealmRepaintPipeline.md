@@ -370,3 +370,26 @@ effects put it back in every realm with water, from parameters alone (prototype:
 
 Thin dark strokes (palm trunks, masts) are kept by the strict key: only rose-tinted edge pixels
 are trimmed. Not built yet: a glow and haze overlay per scene (sun position, colours).
+
+**In the game (vk-kit, 2026-11-29).** The same four effects are shaders
+(`Scripts/MapCreation/Runtime/WaterFx.cs`), and a TILE asks for one: its kind carries the
+`waterFx` prop, `name key=value …` (`TileProps.WaterFx`; for a generated piece, the last argument
+of its `RealmTiles.Backdrop` line). `MapVisualBuilder` hands every tile sprite to `WaterFx.Apply`,
+which gives it a material or leaves it alone — nothing about what a tile does changes.
+
+| kind | on | settings (defaults: the Vanilla Kingdom's) |
+|---|---|---|
+| `sea` | the Sky plate | `top` the horizon as a share of the plate's height, `drift`, `speed` |
+| `ripple` | every reflection piece | `amp`, `freq` |
+| `foam` | each foam strip and splash (kit pieces) | `drift`; the phase comes from where a copy lies, so copies never breathe in step |
+| `mirror` | the near water, a white kit strip on a front layer after the structure | `top` the waterline as a share of the strip's height, `tint`, `tint_amount`, `strength`, `squash`, `wobble`, `fade` |
+
+The recipe sets them (`vk_town.py --export`: the sea's `top` from the plate's place, `ripple` on
+every `_refl` piece, the foam kit and the mirror from the page's water settings), and the map builder
+lays the foam and the mirror as kit pieces (`Tools/realm_maps/build_harbour_map.py`). The mirror reads
+the screen (`hint_screen_texture`): its layer must come after everything it should mirror and before
+what it must not (the foam, the foreground). `MapContentCheck` compiles every kind and checks every
+tile's settings (`WaterFx.SelfTest`): a shader that fails to compile fails no node count, so the
+self-test is what catches it. Overlapping pieces of one layer go to further map layers at the same
+parallax (a map layer holds one tile per cell): `backdrops.lay` and the harbour builder both stack
+them in the set's order.
