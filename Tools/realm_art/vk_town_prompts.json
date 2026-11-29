@@ -83,6 +83,15 @@
    "kept": null,
    "what": "Foreground, free, second roll — the same four pieces with the green key FIRST in the prompt.",
    "prompt": "Sprite sheet for a 2D game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Four separate foreground pieces copied from the attached picture and painted like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Top left: the clump of big dark navy and teal leaves with red-pink flowers from the bottom-left corner. Top right: the leaning palm from the top-left corner, whole, its trunk and its fan of dark fronds. Bottom left: the dark rounded rocks from the bottom of the picture. Bottom right: the small moored wooden boat from the bottom-right corner, whole, with its mast. Each piece is complete, none cut off by the edge of the image, with wide green margins around each; the pieces do not touch. {tail}"
+  },
+  "VKC-VK-TOWN-FOAM": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "layer": "Front",
+   "kept": null,
+   "what": "Free, the realm's foam kit — three long strips that code makes loop and three splashes for the feet of posts, for every waterline (key first).",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Pieces of sea foam for the waterline of a harbour, painted exactly like the foam where the quay meets the water in the attached picture: the same painter, the same chalky gouache brushwork with dry-brushed edges, cream-white foam with pale turquoise shadows, no outlines. Top half: three long, low strips of foam, each running the whole width of the image, one above the other with wide magenta gaps between them, with broken, frothy edges above and below. Bottom half: three small splashes of white water, each as it breaks around the foot of a wooden post, separate from each other. Nothing else: no water, no posts, no stone. {tail}"
   }
  }
 }

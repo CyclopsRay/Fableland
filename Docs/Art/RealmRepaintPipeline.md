@@ -325,3 +325,23 @@ layer over the Sky is the remedy if it shows. Past the concept's edges the scene
 
 **Later edition (the owner's idea, not built):** a palette that sets the Battlefield apart from
 the decoration and the background — fixed value bands per layer, applied by the per-layer grade.
+
+### 10.7 Live water — code, not painting (the owner's question, 2026-11-29)
+
+What a still concept has that separated pieces lose is mostly the water acting as water. Three
+effects put it back in every realm with water, from parameters alone (prototype:
+`parallax_demo.py`, `water=`; the game's effect uses the same maths):
+
+- **Reflection** — on the strip of near water under a structure's waterline: the screen just above
+  the waterline, mirrored (squashed to ~0.8), shifted sideways in thin bands by a slow sine,
+  tinted toward the water's own colour (sampled from the concept), fading with depth. It reflects
+  whatever is on screen — stone, posts, fighters, foes, effects — and moves with them. Settings
+  per map: the waterline; per realm: tint, strength, wobble.
+- **Moving water** — the Sky plate's sea rows slide sideways in thin bands, barely at the horizon,
+  most near the viewer; the sun's reflection shimmers because its rows move apart.
+- **Foam** — one free sheet per realm (three long strips, three splashes; key colour first in the
+  prompt), the strips made loopable and laid along every waterline, splashes at the feet of posts
+  (found where a structure reaches below its waterline), their opacity and place breathing.
+
+Thin dark strokes (palm trunks, masts) are kept by the strict key: only rose-tinted edge pixels
+are trimmed. Not built yet: a glow and haze overlay per scene (sun position, colours).

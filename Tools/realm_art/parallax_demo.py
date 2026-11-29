@@ -45,12 +45,20 @@ def _at(img: np.ndarray, size_m) -> np.ndarray:
 
 def write_demo(bd, walk_m: float, out_dir: Path, title: str, subtitle: str, concept: Path, concept_top_m: float,
                concept_h_m: float, fighter: dict, walk_cap: dict | None = None, kit_order=None,
-               camera=(0.0, 16.0), notes_html: str = "") -> dict:
+               camera=(0.0, 16.0), notes_html: str = "", water: dict | None = None, sway_tiles=()) -> dict:
     """Write the page. `fighter` = {"image": RGBA array, "size_m": (w, h), "centre_above_walk_m": 1.0};
     `walk_cap` = {"image", "size_m", "copies"} for the ground's light top (the ground atlas is
     not a piece of the set); `kit_order` lists kit tiles back to front (front kit pieces — an
     arcade — after the fighter); `camera` is how far the camera may travel east of the start
-    (metres, min and max)."""
+    (metres, min and max).
+
+    `water` makes the water live (the page animates it): {"sea_top_m": the horizon, "sway_m": how far
+    the sea's strokes sway at the waterline, "waterline_m": where near water meets the structure
+    (None: no reflection), "tint", "tint_alpha", "reflect", "squash", "wobble_m", "foam": [{"image",
+    "size_m", "y_m", "copies", "phase"}]}. Pieces whose tile is in `sway_tiles` are the sea that
+    sways. The reflection mirrors whatever the screen shows above the waterline — the structure,
+    the fighters — wobbled in thin bands, tinted and fading with depth: the same maths as the
+    game's effect will use."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("p_*.*"):
@@ -61,7 +69,10 @@ def write_demo(bd, walk_m: float, out_dir: Path, title: str, subtitle: str, conc
         pieces = []
         for p in (q for q in bd.pieces if q["layer"] == l["name"]):
             name = _save(_at(p["img"], p["size_m"]), out_dir / f"p_{p['file']}")
-            pieces.append(dict(src=name, x=p["at_m"][0], y=p["at_m"][1] + horizon, w=p["size_m"][0], h=p["size_m"][1]))
+            entry = dict(src=name, x=p["at_m"][0], y=p["at_m"][1] + horizon, w=p["size_m"][0], h=p["size_m"][1])
+            if p["tile"] in sway_tiles:
+                entry["sway"] = True
+            pieces.append(entry)
         holds = ", ".join(p["name"] for p in bd.pieces if p["layer"] == l["name"])
         layers.append(dict(name=l["name"], parallax=l["px"], front=l["front"], pieces=pieces, kind="far", holds=holds))
     kit = {k["tile"]: k for k in bd.kit}
@@ -85,6 +96,17 @@ def write_demo(bd, walk_m: float, out_dir: Path, title: str, subtitle: str, conc
     Image.open(concept).convert("RGB").resize((1152, round(1152 * concept_h_m / 36.0)), Image.LANCZOS).save(
         out_dir / cname, "JPEG", quality=84, optimize=True, progressive=True)
 
+    live = None
+    if water is not None:
+        foam = []
+        for i, fm in enumerate(water.get("foam", [])):
+            name = _save(_at(fm["image"], fm["size_m"]), out_dir / f"p_foam_{i + 1}")
+            foam.append(dict(src=name, y=fm["y_m"], w=fm["size_m"][0], h=fm["size_m"][1], copies=fm["copies"],
+                             phase=fm.get("phase", i * 1.7)))
+        live = dict(seaTop=water["sea_top_m"], sway=water.get("sway_m", 0.12), waterline=water.get("waterline_m"),
+                    tint=water.get("tint", "#2f6f86"), tintAlpha=water.get("tint_alpha", 0.35),
+                    reflect=water.get("reflect", 0.5), squash=water.get("squash", 0.85),
+                    wobble=water.get("wobble_m", 0.14), fade=water.get("fade", 1.4), foam=foam)
     far_back = [l for l in layers if not l["front"]]
     far_front = [l for l in layers if l["front"]]
     scene = dict(view=[36.0, 20.25], walk=walk_m, horizon=horizon, canvas=bd.canvas_hex, camera=list(camera),
@@ -93,7 +115,7 @@ def write_demo(bd, walk_m: float, out_dir: Path, title: str, subtitle: str, conc
                                                              y=walk_m - fighter["centre_above_walk_m"] - fighter["size_m"][1] / 2,
                                                              w=fighter["size_m"][0], h=fighter["size_m"][1])])]
                  + front + far_front,
-                 concept=dict(src=cname, top=concept_top_m, h=concept_h_m))
+                 concept=dict(src=cname, top=concept_top_m, h=concept_h_m), water=live)
     html = PAGE.replace("__TITLE__", title).replace("__SUBTITLE__", subtitle).replace("__NOTES__", notes_html)
     html = html.replace("__SCENE__", json.dumps(scene, separators=(",", ":")))
     (out_dir / "index.html").write_text(html, encoding="utf-8")
@@ -172,6 +194,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     <div class="range"><label for="cam">Camera</label><input id="cam" type="range" step="0.1"></div>
     <button id="home" class="primary">Opening screen</button>
     <button id="compare" aria-pressed="false">Compare with the concept</button>
+    <button id="waves" aria-pressed="true" hidden>Water moves</button>
   </div>
   <div class="range" id="wipeRow" hidden><label for="wipe">Concept &#8596; game</label><input id="wipe" type="range" min="0" max="100" value="50"></div>
   <div class="grid">
@@ -210,11 +233,66 @@ function size() {
   const r = stage.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); draw();
 }
+let clock = 0;
+let moving = !!S.water && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const snap = document.createElement('canvas'), sctx = snap.getContext('2d');
+function drawSwayed(im, p, x, k) {
+  // the sea's rows slide sideways in thin bands, barely at the horizon, most near the viewer
+  const w8 = S.water, iw = im.naturalWidth, ih = im.naturalHeight, t = clock;
+  const y0 = p.y * k, h = p.h * k;
+  const seaY = Math.max(y0, w8.seaTop * k), near = (w8.waterline ?? S.view[1]) * k;
+  const cut = (seaY - y0) / h * ih;
+  if (cut > 0) ctx.drawImage(im, 0, 0, iw, cut, x, y0, p.w * k, seaY - y0);
+  const band = 3, amp = w8.sway * k;
+  for (let dy = seaY; dy < y0 + h; dy += band) {
+    const f = Math.min(1.3, (dy - seaY) / Math.max(1, near - seaY));
+    const off = Math.sin(clock * 0.7 + dy * 0.05) * amp * (0.04 + f * f);
+    ctx.drawImage(im, 0, (dy - y0) / h * ih, iw, band / h * ih, x + off, dy, p.w * k, band);
+  }
+}
+function applyWater(W, H, k) {
+  const w8 = S.water, t = clock;
+  if (w8.waterline != null) {
+    // the reflection: what the screen shows just above the waterline, mirrored, wobbled, tinted
+    const wl = Math.round(w8.waterline * k), depth = H - wl;
+    if (depth > 0) {
+      const srcH = Math.min(wl, Math.ceil(depth / w8.squash) + 4);
+      snap.width = W; snap.height = srcH;
+      sctx.globalCompositeOperation = 'source-over'; sctx.globalAlpha = 1;
+      sctx.drawImage(cv, 0, wl - srcH, W, srcH, 0, 0, W, srcH);
+      sctx.globalCompositeOperation = 'source-atop'; sctx.globalAlpha = w8.tintAlpha;
+      sctx.fillStyle = w8.tint; sctx.fillRect(0, 0, W, srcH);
+      const band = 2;
+      for (let d = 0; d < depth; d += band) {
+        const f = d / depth, s = srcH - (d + band) / w8.squash;
+        if (s < 0) break;
+        const off = Math.sin(t * 1.6 + d / (0.45 * k) * 6.283) * w8.wobble * k * (0.3 + f);
+        ctx.globalAlpha = w8.reflect * Math.pow(1 - f, w8.fade);
+        ctx.drawImage(snap, 0, s, W, band / w8.squash, off, wl + d, W, band);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  for (const fm of w8.foam) {
+    const im = images.get(fm.src); if (!im || !im.complete || !im.naturalWidth) continue;
+    for (const c of fm.copies) {
+      const ph = fm.phase + c * 0.37;
+      const x = (c - camera + Math.sin(t * 0.6 + ph) * 0.12) * k;
+      if (x > W || x + fm.w * k < 0) continue;
+      ctx.globalAlpha = 0.7 + 0.3 * Math.sin(t * 0.9 + ph);
+      ctx.drawImage(im, x, fm.y * k, fm.w * k, fm.h * k);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
 function draw() {
   const W = cv.width, H = cv.height, k = W / S.view[0];
   ctx.fillStyle = S.canvas; ctx.fillRect(0, 0, W, H);
   ctx.imageSmoothingQuality = 'high';
+  const water = S.water && !hidden.has('water');
+  let watered = false;
   for (const [li, l] of S.stack.entries()) {
+    if (water && !watered && l.kind === 'far' && l.front) { applyWater(W, H, k); watered = true; }
     if (hidden.has(li)) continue;
     for (const p of l.pieces) {
       const im = images.get(p.src); if (!im || !im.complete || !im.naturalWidth) continue;
@@ -228,9 +306,11 @@ function draw() {
       }
       const x = (p.x - camera * l.parallax) * k;
       if (x > W || x + p.w * k < 0) continue;
+      if (p.sway && water) { drawSwayed(im, p, x, k); continue; }
       ctx.drawImage(im, x, p.y * k, p.w * k, p.h * k);
     }
   }
+  if (water && !watered) applyWater(W, H, k);
   if (comparing && concept.complete && concept.naturalWidth) {
     const split = W * wipe.value / 100;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, split, H); ctx.clip();
@@ -291,6 +371,25 @@ S.stack.forEach((l, i) => {
   li.querySelector('input').addEventListener('change', ev => { ev.target.checked ? hidden.delete(i) : hidden.add(i); draw(); });
   list.appendChild(li);
 });
+if (S.water) {
+  (S.water.foam || []).forEach(f => load(f.src));
+  const waves = document.getElementById('waves');
+  waves.hidden = false;
+  waves.setAttribute('aria-pressed', String(moving));
+  const loop = ts => { clock = ts / 1000; draw(); if (moving) requestAnimationFrame(loop); };
+  waves.addEventListener('click', () => {
+    moving = !moving; waves.setAttribute('aria-pressed', String(moving));
+    if (moving) requestAnimationFrame(loop); else draw();
+  });
+  if (moving) requestAnimationFrame(loop);
+  const li = document.createElement('li');
+  li.innerHTML = '<input type="checkbox" checked id="layerWater"><label for="layerWater"><span class="ln">Water</span><span class="holds"></span></label><span class="px">effect</span>';
+  li.querySelector('.holds').textContent = S.water.waterline != null
+    ? 'the sea sways, the quay and posts are reflected, foam along the waterline (code, no painting)'
+    : 'the sea sways (code, no painting)';
+  li.querySelector('input').addEventListener('change', ev => { ev.target.checked ? hidden.delete('water') : hidden.add('water'); draw(); });
+  list.appendChild(li);
+}
 new ResizeObserver(size).observe(stage);
 size();
 </script>

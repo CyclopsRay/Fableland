@@ -29,6 +29,18 @@ the paving) · `-QUAY` yes (split at the walking line: far band → Near, cap �
 Front; periodic 34 m) · `-FORE` **no** (black + halo; green key at the end) · `-FORE-B` yes (green key
 first). Session total: **23 images, 460 credits** (2100 → 1640). Prompts: `vk_town_prompts.json`.
 
+**Live water (2026-11-29, the owner: "we are missing a lot of the detail … the reflection of
+everything in the water, the dynamic of the water … an easy workaround? reusable?"; then "Sure" to
+prototyping it on the town demo first):** built in the page writer (`parallax_demo.py`, `water=` and
+`sway_tiles=`): the sea sways, the strip under the quay reflects what is above it, foam breathes
+along the waterline (`VKC-VK-TOWN-FOAM`, 17:35, 20 credits, kept). Both demos republished (town v2,
+castle v3 — its sea sways). Thin trunks are kept now (`magenta_strict` trims only rose edges).
+`RealmRepaintPipeline.md` §10.7 has the method. **Next:** the same three effects in the game — a
+`canvas_item` shader reading the screen texture on a water strip at the waterline (the codebase
+writes its shaders as C# strings: `VoidTreatment.cs`, `BodyFeedback.cs`), a sway shader on the Sky
+plate, foam as tiles the map kit lays along waterlines; then the castle map. Credits: 24 images,
+480 credits of mine; the counter went 1640 → 1580 between my runs (60 spent elsewhere), 1560 now.
+
 **Town verdict:** per-layer runs rebuild the scene as well as the castle's feature sheets did,
 in half the images. Lost: the white foam along the quay's waterline (cut away — next time a thin
 Front piece of its own), the palms' thin trunks on the lighthouse headland, and the corner details

@@ -197,7 +197,54 @@ def build(src: Path):
         canvas, (xm, ym), size = V.inplace(img, (cx_m * FPX - fw / 2, base_y - fh, cx_m * FPX + fw / 2, base_y), origin=margin)
         bd.piece(f"deco.vkt_fore_{name}", f"Foreground {name}", "Foreground", canvas, size, (xm, ym - horizon_m),
                  f"The foreground {name}, nearer than the fight.", "VKC-VK-TOWN-FORE-B")
-    return bd, concept, dict(horizonY=horizon_y)
+    # ---- the water, live (the page and, later, the game's effect): where the quay meets it, the
+    # feet of the posts, its colour in the concept, and the realm's foam kit laid along it
+    cols = np.arange(FW)
+    solid = qf[..., 3] > 0.5
+    bottoms = np.where(solid.any(axis=0), FH - 1 - np.argmax(solid[::-1], axis=0), -1)
+    face_cols = (cols > 200) & (cols < 1300) & (bottoms > 0)
+    wl = float(np.median(bottoms[face_cols]))
+    deep = bottoms > wl + 12
+    posts, start = [], None
+    for x in range(FW):
+        if deep[x] and start is None:
+            start = x
+        elif not deep[x] and start is not None:
+            if 8 <= x - start <= 120:
+                posts.append((start + x) / 2.0)
+            start = None
+    below = concept[int(wl) + 30:int(wl) + 110, 500:1300, :3].reshape(-1, 3).mean(axis=0)
+    tint = "#%02X%02X%02X" % tuple(int(round(v * 255)) for v in below)
+    foam = V.magenta(src, "VKC-VK-TOWN-FOAM")
+    period_quay = 34.0
+    water = dict(sea_top_m=horizon_m, sway_m=0.12, waterline_m=V.screen_y(wl), tint=tint, tint_alpha=0.22,
+                 reflect=0.8, squash=0.8, wobble_m=0.12, fade=0.7, foam=[])
+    rows = A.bands(foam[..., 3], min_rows=20)             # the strips, top to bottom, then the row of splashes
+    strips, splash_top = rows[:-1], rows[-1][0]
+    tall_m = 0.45
+    for i, (y0, y1) in enumerate(strips):
+        band = foam[y0:y1]
+        scale = tall_m * PX / (y1 - y0)
+        wide = A.resize(band, band.shape[1] * scale, tall_m * PX)
+        period = int(max(2.0, 2.0 * np.floor((wide.shape[1] / PX - 1.0) / 2.0)) * PX)     # whole even metres, a metre to spare for the wrap
+        tile = A.wrap(wide, period, min(PX, wide.shape[1] - period), seed=600 + i, hard_from=0)
+        p_m = tile.shape[1] / PX
+        n = len(strips)
+        copies = [-2.0 + (n * j + i) * p_m for j in range(int(60 / (n * p_m)) + 2)]
+        water["foam"].append(dict(image=tile, size_m=(p_m, tall_m), y_m=V.screen_y(wl) - 0.34, copies=copies, phase=i * 2.1))
+    splash = foam.copy()
+    splash[:splash_top, :, 3] = 0.0
+    sparts = V.separate(splash[..., 3], min_px=1500)
+    for i, (mask, box) in enumerate(sparts[:3]):
+        x0, y0, x1, y1 = box
+        crop = (splash * mask[..., None])[y0:y1, x0:x1]
+        h_m = 1.1
+        w_m = (x1 - x0) * h_m / (y1 - y0)
+        xs = [px / FPX for j, px in enumerate(posts) if j % len(sparts[:3]) == i]
+        copies = [x - w_m / 2 + period_quay * r for x in xs for r in (0, 1)]
+        water["foam"].append(dict(image=crop, size_m=(w_m, h_m), y_m=V.screen_y(wl) - h_m + 0.25, copies=copies,
+                                  phase=0.9 + i * 1.3))
+    return bd, concept, dict(horizonY=horizon_y, waterlineY=wl, posts=[round(p) for p in posts], tint=tint, water=water)
 
 
 def demo(out_dir: Path, src: Path, notes_html: str = "") -> dict:
@@ -211,7 +258,8 @@ def demo(out_dir: Path, src: Path, notes_html: str = "") -> dict:
                         "them: one screen is 36 m by 20.25 m. Drag the view, or use the buttons, to move the camera.",
                         src / f"{CONCEPT}.png", WALK_M - WALK_Y / FPX, FH / FPX,
                         dict(image=fighter, size_m=(f_m, f_m), centre_above_walk_m=1.0),
-                        walk_cap=None, kit_order=order, camera=(0.0, 8.0), notes_html=notes_html)
+                        walk_cap=None, kit_order=order, camera=(0.0, 8.0), notes_html=notes_html,
+                        water=notes.pop("water"), sway_tiles={"deco.vkt_sky"})
     return dict(info, notes=notes)
 
 

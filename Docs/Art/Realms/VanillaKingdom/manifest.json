@@ -620,6 +620,29 @@
    "credits": 20,
    "kept": null,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-TOWN-FORE-B.jpg"
+  },
+  {
+   "file": "VKC-VK-TOWN-FOAM.jpg",
+   "original": "VKC-VK-TOWN-FOAM.png",
+   "id": "VKC-VK-TOWN-FOAM",
+   "world": "VK",
+   "letter": "FOAM",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1847340,
+   "generated": "2026-11-29 17:35",
+   "source": "Tripo Studio web / generate-image/20261129/c484681b-045f-4fa1-baac-44a9c3c82a10/image.png",
+   "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette. Pieces of sea foam for the waterline of a harbour, painted exactly like the foam where the quay meets the water in the attached picture: the same painter, the same chalky gouache brushwork with dry-brushed edges, cream-white foam with pale turquoise shadows, no outlines. Top half: three long, low strips of foam, each running the whole width of the image, one above the other with wide magenta gaps between them, with broken, frothy edges above and below. Bottom half: three small splashes of white water, each as it breaks around the foot of a wooden post, separate from each other. Nothing else: no water, no posts, no stone. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "kind": "components",
+   "what": "Free, the realm's foam kit — three long strips that code makes loop and three splashes for the feet of posts, for every waterline (key first).",
+   "input": "VKC-VK-TOWN-A",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-TOWN-FOAM.jpg"
   }
  ],
  "note": "Every image generated for this realm since the pick. Originals are not in git: Tools/art_originals.py finds one by id."

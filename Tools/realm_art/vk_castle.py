@@ -114,12 +114,15 @@ def magenta_strict(src: Path, sheet_id: str) -> np.ndarray:
     key = np.array([1.0, 0.0, 1.0], np.float32)
     dist = np.sqrt(((rgb - key) ** 2).sum(axis=2))
     alpha = C.smoothstep(0.30, 0.55, dist)
-    # the model's edge pixels are a mix of the subject and the key: un-mix, then pull the edge
-    # in by two pixels so no rose-magenta rim is left round a cloud
-    alpha = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))).astype(np.float32) / 255.0
+    # the model's edge pixels are a mix of the subject and the key: un-mix them
     a = np.maximum(alpha, 1e-3)[..., None]
     colour = np.clip((rgb - (1.0 - alpha)[..., None] * key) / a, 0.0, 1.0)
     colour = np.where(alpha[..., None] > 0.98, rgb, colour)
+    # then pull in by two pixels only the edge that is still rose-magenta (a cloud's rim); a thin
+    # dark stroke — a palm's trunk, a mast — is left whole (trimming every edge erased them)
+    eroded = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))).astype(np.float32) / 255.0
+    rosy = (colour[..., 2] > colour[..., 1] + 0.02) & (colour[..., 0] > colour[..., 1] + 0.05)
+    alpha = np.where(rosy, eroded, alpha)
     # magenta seen between dry strokes inside a thin streak is a hole, not paint
     hole = colour[..., 1] < 0.55 * np.minimum(colour[..., 0], colour[..., 2])
     alpha = np.where(hole, 0.0, alpha)
@@ -736,7 +739,8 @@ def demo(out_dir: Path, src: Path, notes_html: str = "") -> dict:
                         src / f"{CONCEPT}.png", WALK_M - WALK_Y / FPX, FH / FPX,
                         dict(image=fighter, size_m=(f_m, f_m), centre_above_walk_m=1.0),
                         walk_cap=dict(image=cap, size_m=(8.0, 0.5), copies=[x - FRAME_X0 for x in range(0, 80, 8)]),
-                        kit_order=order, camera=(0.0, 16.0), notes_html=notes_html)
+                        kit_order=order, camera=(0.0, 16.0), notes_html=notes_html,
+                        water=dict(sea_top_m=bd.horizon_m, sway_m=0.1, waterline_m=None), sway_tiles={"deco.vkc_sea"})
     still = bd.compose(scale=32, walk_m=WALK_M)
     Image.fromarray((np.clip(still, 0, 1) * 255 + 0.5).astype(np.uint8)).save(Path(out_dir).parent / "castle_still.png")
     return dict(info, notes=notes)
