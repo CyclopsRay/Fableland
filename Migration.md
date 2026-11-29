@@ -9,6 +9,13 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.12.26** — **The owner's picks of 2026-11-29, recorded** (docs only; no code, art or data).
+  Crab A1, seagull S2, the white poop, and Rika to animate the foes; Pomegraknight's faces
+  approved, so the other four fighters are drawn the same way; the four town and castle concepts
+  approved, with the owner's doubt that the game can look the same, for which a new session on
+  Opus (`vk-kit`) separates one concept into standardised pieces and shows it in the game beside
+  the picture. `HANDOFF.md` §0 has the words, who was told what, and the usage figures (the
+  weekly Fable limit at 91 %).
 - **0.12.25** — **Pixolotl is animated** (the `rika-anim` session's hook-up, merged after the owner
   saw the pictures: "Pixolotl's looks good"). Her scene held one still; it now holds an
   AnimationPlayer with twelve clips, written from data (`Tools/rika/animators/pixolotl.json`) by
