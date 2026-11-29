@@ -1689,6 +1689,12 @@ public partial class BossFightCheck : Node
         const float x = 2000f * Dp;
         (PumpKing king, VirtualPad pad) = PlayerPumpKing(stage, x);
         king.SetStunTakenScale("probe.no_stun", 0f);
+        // He must stay in his prison for this probe, so nothing shoves him. The crab caught with
+        // him strikes him five times in its 4 s and shoves him 2 m outward; the border is 2.9 m
+        // from where he is set down and is not a wall. The pumpkins fall at random, and each one
+        // that stuns the crab re-times its blows: in 1 run of 120 he was shoved over the border —
+        // back in this world, where the watcher finding him is right (KNOWLEDGE v0.12.24).
+        king.SetKnockbackTakenScale("probe.no_shove", 0f);
         Pen(stage, x - Units.Px(5.5f) - 35f * Dp, x - Units.Px(5.5f) + 35f * Dp);
         CrabFoe watcher = Crab(stage, x - Units.Px(5.5f), 3, 13);      // 5.5 m to his left: outside a prison 7 m to his right
         for (int i = 0; i < 90 && !watcher.Aggroed; i++) await Ticks(1);
@@ -1718,23 +1724,28 @@ public partial class BossFightCheck : Node
         // (the ratio doubles it) — inside its 3 m jump trigger — and silenced at once.
         CrabFoe jumper = Crab(stage, x + Units.Px(1.2f), 6, 11);
         bool jumped = false, turned = false, taken = false, wanted = false, struck = false, struckTurned = false;
+        bool leftEarly = false;
         for (int i = 0; i < 60 * 5 && !prison.Over; i++)
         {
             await Ticks(1);
             if (prison.Over) break;
             if (jumper.Velocity.Y < -200f * Dp && jumper.Silenced) jumped = true;
-            if (watcher.Aggroed) turned = true;
+            // "In another world" is asked on the tick itself: out of his prison, he is here.
+            bool away = In(prison, king);
+            if (!away) leftEarly = true;
+            if (watcher.Aggroed && away) turned = true;
             if (In(prison, jumper) && jumper.Silenced) taken = true;
             if (In(prison, jumper) && jumper.Aggroed && jumper.GlobalPosition.DistanceTo(king.GlobalPosition) <= Units.Px(3f)) wanted = true;
             if (i == 60)
             {
                 // A blow tells a foe where the player is — not a player in another world.
                 watcher.TakeHit(new HitInfo(1f), watcher.GlobalPosition + new Vector2(40f * Dp, 0f));
-                struckTurned = watcher.Aggroed;
+                struckTurned = watcher.Aggroed && away;
                 struck = true;
             }
         }
         Expect(prison.Over, "black prison on foes: it never ended");
+        Expect(!leftEarly, "black prison on foes: the probe's PumpKing left his prison before it ended — the probe needs him inside to its end");
         Expect(taken, "black prison on foes: a crab placed in the circle while it stands must be taken in, silenced");
         Expect(wanted, "black prison on foes: inside, the level-6 crab never turned on him within its 3 m jump trigger — the probe needs it to want to jump");
         Expect(!jumped, "black prison on foes: a silenced crab in the prison jumped (its Jump is a skill)");

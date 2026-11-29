@@ -9,6 +9,31 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.12.24** — **Rika animation, tried on Pixolotl** (the `rika-anim` session's branch, merged on
+  the owner's "Yes, land both"; art, tools and docs — the session changed no script, scene or table).
+  rika-ai.com (the owner's choice over GPT Image 2.5 for animation) turns one still and a line of
+  text into a sprite sheet. `Tools/rika/` calls its API and does what the API leaves out: it sets
+  the character on a measured key colour at the 256 px the service animates, keys the returned
+  sheet, cuts it and writes a four-column sheet with a record beside it (`rika.py`, `sheet.py`,
+  `jobs/pixolotl.json`, `ledger.jsonl`; `rika.py keycheck` proves the key is in no file git
+  carries). Five clips Pixolotl's kit had no art for were made at 256 × 256 — `hurt`,
+  `overcharge` (E), `stun`, `swim` and `rewind` (Shift), under
+  `Assets/Sprites/Protagonists/Pixolotl/Pixo_<clip>/` — in eight calls, 64 credits of 206 (142
+  left). Her bubble art was copied from the Unity project (`Pixolotl/Bubble/`). The service
+  holds the character on every frame and returns to the pose when the end is pinned with a
+  picture; it drifts without one, paints effects nobody asked for, and knows an action only by
+  its everyday name. `Docs/Art/RikaAnimation.md` has the settings, the price and the verdict
+  against the GPT Image 2.5 sheet method: use Rika to animate a character that already has a
+  still. **None of her clips is played by the game yet** — `Scenes/Pixolotl.tscn` still shows one
+  still and `PixolotlBubble.cs` still draws a circle; the owner has since told the session to
+  hook the clips up, and that work is on its branch. Five caveats (KNOWLEDGE v0.12.24).
+  **At this landing the boss check failed once in six runs** on a tree with no new code: its
+  "black prison on foes" probe let the crab caught in the prison shove the standing PumpKing over
+  the border (1 run in 120 when the probe runs alone), and then read the watcher finding him as a
+  fault. The probe now holds him still, asks "in another world" on the tick and asserts that he
+  stayed in (KNOWLEDGE v0.12.24): 120 of 120, and the check counts 298. The merged tree: import
+  clean (the seven new sheets import, nothing under `_rika/` does), build clean; content 1173,
+  boss 298 — the other eight suites last ran at v0.12.23, one commit below.
 - **0.12.23** — **The world is 64 px per metre on a 1 m grid** (the owner's house rule for all nine
   worlds, 2026-11-28; the `scale-64` session's branch, merged on the owner's "Yes, land both").
   Nothing changed in metres or seconds. `Units.PixelsPerMeter` is 64; the world camera rests at

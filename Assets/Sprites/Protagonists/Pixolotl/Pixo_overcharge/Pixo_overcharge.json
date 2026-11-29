@@ -1,0 +1,95 @@
+{
+  "character": "Pixolotl",
+  "clip": "overcharge",
+  "sheet": "Pixo_overcharge.png",
+  "frame": [
+    256,
+    256
+  ],
+  "columns": 4,
+  "frames": 16,
+  "sheet_size": [
+    1024,
+    1024
+  ],
+  "fps": 12,
+  "loop": false,
+  "loop_from": null,
+  "ping_pong": false,
+  "auto_loop": null,
+  "source_frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "character_height_px": 192,
+  "scale_note": "Drawn 192 px tall in a 256 px frame so the body has room to move; her older 256 px sheets draw her about 235 px tall. A scene that shows both scales these clips by 235/192.",
+  "content_box": [
+    60,
+    30,
+    199,
+    231
+  ],
+  "rika": {
+    "endpoint": "generate-v2",
+    "gen_id": "0b3da5b0-7d09-4af3-b637-fc601770cf9b",
+    "take": "a",
+    "made": "2026-11-28T18:55:56.615725+00:00",
+    "seconds": 178.9,
+    "credits": 8,
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 4104,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She pulls her arms and tail in tight and hunches forward. Then she springs open: arms thrown wide, chest out, head thrown back, mouth open in a happy shout, every gill fanned out to its full spread, the poncho and tail flaring outward. She holds this wide-open pose for a beat, then relaxes back into her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "output_params": null,
+    "raw": "_rika/overcharge_a.png"
+  },
+  "reference": {
+    "source": "Assets/Sprites/Protagonists/Pixolotl/Pixolotl_InGame.png",
+    "canvas": [
+      256,
+      256
+    ],
+    "character_height": 192,
+    "anchor": [
+      0.5,
+      0.5
+    ],
+    "background": "#0000FF",
+    "resample": "lanczos",
+    "alpha_threshold": 128,
+    "end": "start"
+  },
+  "post": {
+    "background": "#0000FF",
+    "tolerance": 90,
+    "global_tolerance": 60,
+    "fringe": 0,
+    "fringe_tolerance": 150,
+    "speck": 0,
+    "key_excess": 60,
+    "key_excess_global": 90
+  }
+}
