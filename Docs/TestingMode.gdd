@@ -1,0 +1,339 @@
+# Fableland — Testing Mode GDD v0.0 — DRAFT
+
+> **Status: DRAFT for the owner's review, 2026-11-30. Nothing is built.** This is the design for
+> step 1: every parameter a real fight reads (from the code, §3), the screen that edits them (§4),
+> how a setup becomes a real fight and comes back (§5), presets (§6), and the questions the
+> owner's answers settle (§11). Step 2 builds v1 on the owner's OK. Every choice not in the
+> owner's words is **provisional** and marked so. Review page (sent 2026-11-30):
+> https://claude.ai/artifact/GK9T5SixPoAEsazRWatvfh
+
+Code (proposed, §8): `Scripts/Testing/` (the setup, its store, the screen), a sandbox seam in
+`RunState` (`Scripts/Run/RunState.Sandbox.cs`). Check (proposed, §9): `Scenes/Testing/TestingCheck.tscn`.
+
+---
+
+## 1. The owner's brief (verbatim)
+
+1. 2026-11-30, with the main page: "Testing is that we can select an arbitrary level to test,
+   basically what we already have in the map creation, but a real match that you can config your
+   item, character set, day, tier and so on."
+2. 2026-11-30: "We dont need a seperate testing bottom. It is the DEBUG. everything related to
+   testing and debugging should be enabled under the debug mode." (`Docs/MainPage.gdd` brief 14)
+3. 2026-11-30: "Now let's design the testing mode. The testing mode is basically an DIY mode that
+   you can build your team freely and challenge any level freely. We already have that feature in
+   the map creation, but now only that we should be able to set everything related to the game
+   fight. For the first version it doesn't need to be artistically beautiful, but must allow to
+   edit everything, then we can test a fight. This mode is also useful if we want to test a
+   particular fight, say a boss fight using a pariticular protagonist."
+
+| Ask | Here |
+|-----|------|
+| A DIY mode: build any team, challenge any level | §3 (what can be set), §4 (the screen) |
+| A real match, not the editor's Playtest | §2, §5 — the run's own fight, through the run's own handshake |
+| Configure items, the character set, day, tier "and so on" — everything about the fight | §3: every input a fight reads, found in the code |
+| v1 plain but complete | §4: lists, dropdowns, spin boxes; nothing painted |
+| A particular boss with a particular protagonist | §4.4 (a boss in two clicks), §9 (the check fights exactly that) |
+| Lives under DEBUG, no button of its own | §5.1 |
+
+## 2. What Testing is — and what it is not
+
+- **A real fight.** The Map Creation Playtest (`MapCreation.gdd` §7.1a) drops Pomegraknight on a
+  map with no mission, no foes, no HUD rules. Testing plays the **run's arena** — mission, foes,
+  boss, HUD, realm law, zone-6 rules, team switching, held items, ult rings, permadeath — exactly
+  as a run would, because it enters it the way a run does: through the Adventure handshake
+  (`AdventureContext`, T10 §3) and `RunState`.
+- **Not the debug arena.** F5 on `Arena.tscn` and the key-4 page's staged boss fights run the
+  arena's *no-run* fallback: three lives, R to restart, no team, no items, no write-back
+  (`DEBUG_MODE.md` §6–§10). Testing is the run path; the fallback stays as it is.
+- **No special-case fight code.** The arena never learns it is being tested. Everything the tester
+  sets is either run state (`RunState`: the team, the backpack, the day, zone 6) or a field of the
+  handshake the arena already reads (`AdventureContext`: level, goal, boss, map, rules). The only
+  new code is on the run's side: a **sandbox run** that is never saved and whose exits lead back to
+  the setup (§5.3).
+- **Never the player's saves.** A test never writes, deletes or loads a save slot, and leaves no
+  run behind when you leave the mode (§7).
+- **Your setup is kept.** After the fight you are back on the setup exactly as you left it; the
+  fight's damage, spent items and filled rings belong to the throwaway run (§5.4).
+
+## 3. Every parameter a real fight reads (inventory from the code)
+
+Found by reading what `GameManager._Ready` and its fight loop read: the handshake
+(`Scripts/Run/AdventureContext.cs`), the run (`Scripts/Run/RunState*.cs`, `ProtagonistState`,
+`ItemLedger`, `Zone6State`), the rules (`ArenaRules`) and the tables behind them. "A run sets it
+by" says where the value comes from in a real run; the last column is what Testing v1 offers.
+
+### 3.1 The place and the goal
+
+| Parameter | Values | Lives in | A run sets it by | Testing v1 |
+|---|---|---|---|---|
+| **Place** | an outer realm, or zone 6 | `MapNode.WorldIndex` (−1 = zone 6) | the node you enter | choice |
+| **World** | the 8 of the pool: Starland SL, HollowCastle HC, Vanilla Kingdom VK, TheDeserted TD, Palace of LOOING PL, Banboo Maze BM, Kingdom of Horror KH, The Forgotten TF | `WorldDef.Pool`, `MapNode.Zone` | the node's realm | dropdown (outer) |
+| **Node level** — the owner's "tier"? (TBD, Q2) | LV1 Trip, LV2 Adventure, LV3 March, LV4 Confrontation, LV5 Reincarnation, LV6 Rout | `AdventureContext.NodeLevel`; the maps call it *hardship* | the node | dropdown 1–6 |
+| What the level changes | at LV1/2/3/5: Collection 10/15/20/25 cores; time limit (Protect's survival) 40/60/80/100 s; Destroy 2/3/4/5 objectives of 60/90/120/150 HP; Slaughter 2/3/4/5 waves; Protect core 150/200/250/300 HP. Boss timer 240 s, 360 s at LV6. The map's foe mix for that level. (LV4 and LV6 are boss-only in a run: an ordinary goal there takes LV1's numbers.) | `MissionTable`, `MapDocument.FoeCompositions` | follows the level | shown, read-only |
+| **Altitude band** | sea-level, low-ground, high-ground | `AdventureContext.Terrain` | the node's altitude | dropdown (only steers a *dealt* map) |
+| **Goal (mission)** | Collection, Protect, Destroy, Slaughter, Boss | `AdventureContext.Mission` | rolled at map generation; Boss at a 4-1 and in zone 6 | dropdown |
+| **Boss** | BOSS PumpKing (realm boss; stands in for every realm) · Void Frontier: Ferryman, Weigher of Hearts, Meng Po, Xolotl, Stingy Jack; final: the Unwritten · Avīci: Preta, Asura, Boar of Delusion, Fallen Deva, Ox-Head & Horse-Face; final: Māra · or none (the placeholder crab boss) | `AdventureContext.BossId` → `BossTable` (13 rows) | a 4-1: `BossTable.ForWorld`; zone 6: the variant's boss for that gate / the core | dropdown, any boss on any map (§4.4) |
+| **Recruit on a win** | the world's home protagonist, or nobody | `AdventureContext.RecruitId` | a realm's 4-1 recruits its home protagonist | automatic, as a run; the recruit joins the throwaway run only |
+| **Node kind** | Combat / Boss | `AdventureContext.Kind` | the node | automatic (Boss when the goal is Boss) |
+| **Map** | any of the 47 shipped combat maps (9 boss arenas: Beach, Castle Sea Wall, Dungeon, Forgotten, Ghost Town, PumpKing's Castle, Loong's Nest, Starfield, Wulin), any finished map of yours (`user://maps_1m`), or the legacy arena (no map) | `AdventureContext.CombatMapPath` | dealt by `CombatMapCatalog.Select` (world, level, goal, band, seed, node) — zone 6 by `SelectForVoid`, the Unwritten on his fixed floor | **dealt as a run would** (default) or **picked** from a filtered list |
+| **Drawn as the VOID left it** | on / off | `AdventureContext.VoidTouched` | on for every zone-6 fight on an authored map | automatic in zone 6; a switch (Q-free, provisional) |
+
+### 3.2 The rules of the place (`ArenaRules`, `Docs/Zone6.gdd` §7)
+
+| Parameter | Values | Lives in | A run sets it by | Testing v1 |
+|---|---|---|---|---|
+| **Realm law** | none · Wulin's Qinggong (one more jump, each 75 % as high; fighters only) — the only law today | `ArenaRules.Law*` ← `RealmLawTable` | the node's world | "from the world" (default), or forced: none / Qinggong |
+| **Zone-6 variant** | The Void Frontier · Avīci | `Zone6State.VariantId` | drawn from the seed | dropdown |
+| **Zone-6 fight** | gate 1–5 (the variant's five mini-bosses, in order) or the core (its final boss) | node id `XX-5-1…5` / `XX-6-1` → `Zone6Role` | the node | dropdown; it picks the boss (overridable) |
+| Gate/core consequences | node level 5 → foe level 7, core 6 → foe level 8; a gate lost is survivable (HP floored at 25 %, the variant's penalty paid); the core won ends the run in victory | `GameManager`, `RunState.ReportGoal` | follow the fight | automatic |
+| **Gravity** (Void Frontier) | ×0.25 … ×2.00 (arrival ×1.00; each gate won ×0.8, lost ×1.1) | `Zone6State.Gravity` | the gates won and lost | spin box |
+| **Seals in you** (Avīci) | Greed, Anger, Delusion, Pride, Doubt — 0 to 3 stacks each (reload, damage taken, cooldowns, move speed, attack interval) | `Zone6State.PlayerSeals` | gates lost | five spin boxes 0–3 |
+| **Powers sealed in Māra** | any of the five | `Zone6State.MaraSealed` | gates won | five check boxes |
+
+### 3.3 The team (`ProtagonistState`, one per fighter)
+
+| Parameter | Values | Lives in | A run sets it by | Testing v1 |
+|---|---|---|---|---|
+| **Who** | 1 to 3 of Pomegraknight, PumpKing, Cleopastar, Pixolotl, Sifu Pangda, in order | `RunState.ActiveBuild` (party cap 3, `RunState.PartyCap`), `ProtagonistRoster` | recruits + the shelter's Team Build | three slots |
+| **Who opens** | slot 1–3 | `RunState.ActiveProtagonistIndex` → `BattleTeamSnapshot.InitialIndex` | the shelter | radio |
+| Levels or upgrades | there are no protagonist levels; what a run grows is the Blessings below | — | — | — |
+| **HP** | 1–100 % of max (a fight starts with the HP the last left) | `HpRatio` | fights, rests | spin box |
+| **ATK bonus** | +0 … (+10 per Sharpen / Slaughter choice) | `BonusAtk` | Blessings (global) | spin box |
+| **DEF bonus** | +0 … | `BonusDef` | Blessings (global) | spin box |
+| **Max HP bonus** | percentage points (+10 per full-HP Rest's excess, +20 per eaten Weird Mushroom) | `MaxHpPercentPoints` | Rests, the mushroom | spin box |
+| **Ult ring** | 0–100 % of that fighter's ring (each kit's own size) | `UltCharge` (v0.12.13: per fighter, carried fight to fight) | the fights it played | spin box |
+| **Held item** | one of the 14 catalog items, or none | `HeldItemDefId` (one held slot, ITEMS.gdd §1.1) | Team Build | dropdown |
+| Held item's cooldowns | combat seconds left; days left | `HeldItemSecondCooldownRemaining`, `HeldItemDayCooldownRemaining` | use | spin boxes (an *Advanced* row, default 0 = ready) |
+| **Today's mushroom** | none · Frail (max HP −40 pp) · Swapped (left/right) · Fleet (speed ×4) · Springy (jump ×4) | `ItemLedger.MushroomToday` | the morning after eating one | dropdown |
+| Skill cooldowns | Shift / E seconds left (and the alternate set) | `ShiftCdRemaining`, `ESkillCdRemaining`, `…Alt…` | carried between fights | Advanced row, default 0 = ready |
+| Magazine | full on entry | `Ammo*` | carried | not offered: starts full (provisional) |
+
+### 3.4 The run around the fight
+
+| Parameter | Values | Lives in | A run sets it by | Testing v1 |
+|---|---|---|---|---|
+| **Day** | 1–45 | `AdventureContext.Day` | the clock | spin box |
+| → **Foe level** | 1 Fairytale, 2–3 Mundane, 4–5 Challenging, 6 Demonic (days 1–10, 11–20, 21–30, 31–35, 36–40, 41+); 7 Hellish and 8 God-Forbid only in zone 6 | `FoeStats.LevelForDay`; zone 6 per node | the day | shown beside the day; set directly only if the owner wants it (Q2) |
+| What the foe level changes | foe HP/ATK/speed ×1 … ×5/×3/×2; aggro from 2, sight 3, skill 1 at 4, skill 2 at 6; a boss's HP and damage | `FoeStats`, `BossTable` | follows | shown, read-only |
+| **Backpack** | any number of the 14 items | `RunState.Items` | finds, rewards | list with add/remove |
+| What the backpack changes | every item with a Possession passive (TwistedReality, THE VOID, anything enchanted) works on the body in play from the backpack too | `RunState.PossessionItems`, `ItemLedger.EnchantedPossession` | follows | automatic; "enchanted by Shieldon" a check box per item (Advanced) |
+| **Seed** | 8 characters | `RunState.Seed` → the arena's stream `arena:<node>`, the map deal | the run | text + dice; fixed by default, so a fight replays the same |
+| **World pool** | which worlds zone 6 can borrow a map from | `Graph.Worlds` | the five worlds of the run | all eight (provisional) |
+
+### 3.5 What exists but is not a setting (and why)
+
+| What | Why it is not in v1 |
+|---|---|
+| Hazards, water, slopes | They are the map's (its tiles); pick the map. |
+| Weather / the tsunami | Only the legacy arena has the tsunami trigger (`ArenaEnvironmentController`); no authored map has weather yet. |
+| Foe types and mix | Crabs and seagulls in the map's per-level mix (`FoeCompositions`); missions spawn their own. A *foe mix* override (none / crabs / gulls) is a new handshake field — Q3. |
+| Sub-realms (the Black Prison) | Built from the kits in the fight (`RealmTable.SourcesOf`): automatic. |
+| THE VOID's phantoms | They walk the overworld's roads; a test has no overworld. (A "phantoms catch you: N" setting would be run state — later, if wanted.) |
+| TwistedReality's rewind | It rewinds to the last day's checkpoint; a test has no day before it, so a boss loss is a loss (the result line says it would have rewound). |
+| The countdown (3 s), Tab cooldown (12 s), benched-cooldown rate, party cap 3 | Rules of every fight; constants or scene exports. |
+| Table numbers — boss HP and damage, mission timers and counts, foe multipliers, character stats | Balance data (`Scripts/Data/`). Editing it live is the planned tuning overlay (`30-DATA-AND-BALANCE.md` §4), which Testing would pair with — Q3. |
+| Settings (controls, feel) | The player's own, as in a run. |
+
+## 4. The screen (v1: plain)
+
+`Scenes/Testing/TestingSetup.tscn` — one screen, Godot controls only (option buttons, spin
+boxes, check boxes, item lists). Nothing painted, no art. Sketch: `Docs/Art/Testing/testing_setup_sketch.svg`.
+
+### 4.1 Layout
+
+```
+┌ TESTING ·  DEBUG ─────────────── Preset [ PumpKing vs Pome ▾ ] [Save] [Save as…] [Delete]  [Back] ┐
+│ ┌ 1 · THE FIGHT ─────────────┐ ┌ 2 · THE TEAM (1–3, in order) ─────────┐ ┌ 3 · AROUND IT ──────────┐ │
+│ │ Place  ◉ Outer realm       │ │ ① [Pomegraknight ▾]  ◉ opens          │ │ Day    [ 12 ] → foe LV2 │ │
+│ │        ○ Zone 6            │ │   HP%[100] ATK+[0] DEF+[0] MaxHP+[0]  │ │        Mundane          │ │
+│ │ World  [Kingdom of Horror▾]│ │   Ult%[0]  Held [Yukai's Rope ▾]      │ │ Seed   [TEST0001] [Roll] │ │
+│ │ Level  [4 · Confrontation▾]│ │   Mushroom [none ▾]   ▸ Advanced       │ │ Backpack                │ │
+│ │ Band   [sea-level ▾]       │ │ ② [PumpKing ▾]       ○ opens          │ │  THE VOID          [–]  │ │
+│ │ Goal   [Boss ▾]            │ │   HP%[ 60] …                           │ │  [+ add item ▾]         │ │
+│ │ Boss   [BOSS PumpKing ▾]   │ │ ③ [— empty — ▾]      ○ opens          │ │ Realm law [from world▾] │ │
+│ │ Map    ◉ dealt as a run    │ │                                        │ │ ─ Zone 6 ─ (greyed out  │ │
+│ │        ○ pick [list ▾]     │ │                                        │ │   unless Place = Zone 6)│ │
+│ │  → PumpKing's Castle (KH)  │ │                                        │ │ Variant [Avīci ▾]       │ │
+│ │ ☐ drawn as the VOID left it│ │                                        │ │ Fight   [Gate 2 ▾]      │ │
+│ │ Level brings: boss 240 s   │ │                                        │ │ Gravity [1.00]          │ │
+│ └────────────────────────────┘ └────────────────────────────────────────┘ │ Seals  G[0] A[1] D[0]…  │ │
+│                                                                          │ In Māra ☐G ☑A ☐D ☐P ☐Do │ │
+│                                                                          └─────────────────────────┘ │
+│ This fight: Mundane Confrontation — Boss · BOSS PumpKing · PumpKing's Castle · day 12 · TEST0001    │
+│ ⚠ notes (e.g. "this map is not authored for Protect — goal markers fall back")                        │
+│ Last result: WON in 2:13 · Pomegraknight 41 % · PumpKing joins you                [ ▶ FIGHT ]      │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 4.2 The three columns
+
+1. **The fight** — place, world, level, band, goal, boss, map, VOID drawing (§3.1). Under it, one
+   read-only line of what the level brings (cores, seconds, waves, objectives, boss timer).
+2. **The team** — three slots in battle order, each with its fighter, its numbers (§3.3) and an
+   *Advanced* fold (skill cooldowns, the held item's cooldowns). A fighter can be in one slot only.
+   The radio marks who opens.
+3. **Around it** — day (and the foe level it gives), seed, backpack, realm law, and the zone-6
+   block, greyed unless the place is zone 6 (§3.2, §3.4).
+
+### 4.3 The bottom bar
+
+- **This fight:** one line saying what will happen, in the HUD's own words (the mission title,
+  the map's name and world, the foe level, the seed, the rules lines).
+- **Notes**, never blocks: a picked map not authored for the goal ("goal markers fall back to
+  open ground"), a map with no enemy spawn, a zone-6 boss fought outside zone 6 ("without its
+  variant's rules"), a held item that only works on the overworld. **FIGHT** is refused only when
+  the team is empty.
+- **Last result** after a fight (§5.4). **FIGHT** starts it.
+
+### 4.4 A boss with a protagonist, in two clicks
+
+Choosing a **boss** sets the goal to Boss and the level to its node's (a realm boss 4, a gate 5, a
+final boss 6) and, when the map is *dealt*, the arena a run would deal it. Choosing a fighter in
+slot 1 is the second click. Everything else keeps its value.
+
+### 4.5 Keys
+
+Esc = Back (to the title screen). Enter = FIGHT. Tab moves between fields (Godot's own focus).
+
+## 5. The flow
+
+### 5.1 Getting in — under DEBUG
+
+The owner's brief 14: there is no Testing button of its own; testing lives under the **DBG** switch
+(`DebugManager.Instance.Enabled`, the always-visible button in debug builds).
+
+- **Today** (`Scenes/Menu.tscn`): a **Testing** button in the menu column, shown only while DBG is
+  on (it appears and disappears as DBG is switched).
+- **On the new main page** (`Docs/MainPage.gdd`, not built): it has no icon for it — where it
+  appears there is the owner's call (Q1).
+
+### 5.2 Launching — the run's own path
+
+Pressing **FIGHT**:
+
+1. `RunState` becomes a **sandbox run** built from the setup: seed, day, the team (`Owned`,
+   `ActiveBuild`, who opens), each fighter's numbers and held item, the backpack, today's
+   mushrooms, zone 6 (variant, gravity, seals, Māra's sealed powers). No overworld is generated,
+   no save slot is claimed.
+2. The handshake is built by the **same code** `BeginAdventure` uses — refactored out of it into
+   one builder that both call — from a synthetic node (world, level, goal, band, kind, a node id:
+   `TEST-<world>-<level>`, or zone 6's own `XX-5-k` / `XX-6-1` so a gate is a gate). Map dealing,
+   the boss of a 4-1 or a gate, the recruit, the battle team and the rules all come out of that
+   builder exactly as in a run.
+3. Only then are the tester's explicit choices written over the handshake: a picked map, a boss
+   other than the place's own, a forced law. Each is a field the arena already reads.
+4. The scene changes to `Scenes/Arena.tscn`, as `BeginAdventure` does.
+
+### 5.3 During the fight
+
+It is a run's fight: permadeath (no lives), Tab switching, held items, the reward choice, the
+HUD's rules lines. Every debug tool that works in a run works here: SKIP, F9, key 4's body swap,
+key 5's log.
+
+### 5.4 Coming back — every way out leads to the setup
+
+| Way out | In a run | In a test |
+|---|---|---|
+| Goal resolved → **Finish the Day** | `RunState.EndDay` → day-end pipeline → the map | back to the setup (no day end) |
+| The last fighter falls | `EndRun(Death)` → RUN OVER | back to the setup: "FELL" |
+| A boss's timer runs out | `EndRun(BossTimer)` | back: "TIME" |
+| The final boss falls | `EndRun(Victory)` | back: "WON — the run would end in victory" |
+| A zone-6 gate lost | the run goes on (HP floored, penalty) | back: "LOST — the variant's penalty: …" |
+| Pause → **Save & Quit** | checkpoint, title screen | back: "ABANDONED" (nothing saved) |
+| TwistedReality on a boss loss | rewinds a day | no day to rewind: a loss, said so |
+
+The setup is shown **as it was** before FIGHT: the throwaway run's HP, items and rings are
+discarded (Q4 asks whether to offer carrying them over). The **last result** line says what
+happened: the outcome, the time, each fighter's HP left, and the reward the run would have paid
+(the same line the arena's toast shows — `RunState.LastRewardLine`, `LastZone6Note`).
+
+### 5.5 Leaving
+
+**Back** returns to the title screen and clears the sandbox: no adventure, no slot, no run left in
+`RunState` (the key-4 page's staged fights refuse while an adventure is set, so this matters).
+
+## 6. Presets (proposal)
+
+- **Save / Save as… / Delete**: a setup is saved by name as `user://testing/presets/<name>.json`
+  (versioned, properties with `{ get; set; }`, atomic writes — `MapCreation.gdd` §8's rules).
+- **The last setup** is kept in `user://testing/last.json` and reopens next time.
+- A preset names content by id (protagonist, item, boss, map id); a preset naming something that no
+  longer exists loads with that field at its default and a note — never an error.
+- Presets live beside the save slots, never in them: the slot folder is not touched (§7).
+
+## 7. Safety: the player's saves, maps and seed
+
+`user://` is one folder for every checkout (KNOWLEDGE v0.11.0, v0.12.23). The hazards, from the
+code: `SaveActiveRun` claims **slot 1** when no slot is active; every goal resolution and day end
+checkpoints; `EndRun` **deletes** the active slot. A test must never reach them.
+
+1. **The sandbox flag.** While `RunState` holds a sandbox run, `SaveActiveRun` writes nothing,
+   `ActiveSaveSlot` stays −1 (so `EndRun` deletes nothing), and every exit of §5.4 goes to the
+   setup instead of the map, RUN OVER or the title screen.
+2. **A second lock.** While the sandbox is live the slot folder is redirected
+   (`SaveGameService.DirectoryOverride`) to `user://testing/scratch`, and restored on leaving — so a
+   path missed in (1) writes into scratch, never into a slot.
+3. **The check proves it** (§9): it records the real slot folder's files before and after, and
+   fails on any change.
+4. **Your maps are read, never written.** Picking a user map reads it; the editor's copy rules
+   stay the editor's.
+5. **Determinism.** Every draw comes from the setup's seed (`DetRandom`), so the same setup plays
+   the same fight; the dice changes only the seed.
+
+## 8. Engineering (proposal for step 2)
+
+| Piece | Layer (T00) | What |
+|---|---|---|
+| `Scripts/Testing/TestSetup.cs` | domain data | Every parameter of §3, plain C#, no `using Godot`; defaults; `Validate()` → notes. |
+| `Scripts/Testing/TestSetupStore.cs` | orchestration | Presets and the last setup in `user://testing/` (§6). |
+| `Scripts/Run/RunState.Sandbox.cs` | orchestration | `BeginTestFight(TestSetup)`: the sandbox run (§5.2), the exits (§5.4), `LeaveSandbox()`; the flag that guards saving (§7). |
+| `RunState.BuildAdventure(node, …)` | orchestration | Extracted from `BeginAdventure` with no change in behaviour; both paths call it. The run check proves the run path unchanged. |
+| `Scripts/Testing/TestingSetupController.cs` + `Scenes/Testing/TestingSetup.tscn` | presentation | The screen (§4), built in code like the debug pages. |
+| `MenuController` | presentation | The Testing button, shown while DBG is on (a `DebugManager.EnabledChanged` event). |
+| The arena (`GameManager`) | — | **No change.** (One optional nicety, Q-free: the HUD's *Finish the Day* reads "Back to setup" in a sandbox, a label the run supplies.) |
+
+Additive: no table, kit or mission changes. Two seams in core files — the builder extraction and
+the sandbox exits — both in `RunState`, the module that owns them (T00 rule 2).
+
+## 9. QA (proposal for step 2)
+
+`Scenes/Testing/TestingCheck.tscn`, headless, exit 0 = clean (`40-QA.md` §2 gets a line):
+
+1. **A boss with a chosen protagonist** — BOSS PumpKing at the Kingdom of Horror's 4-1 with Sifu
+   Pangda alone: the arena is PumpKing's Castle, the boss stands, the body in play is Sifu Pangda,
+   the foe level is the day's.
+2. **A zone-6 gate** — Avīci, gate 2 (Anger's warden), seals in you set, a team of three with held
+   items: the rules lines, the seals on every body, the boss is the gate's.
+3. **An outer fight on a picked map** — Slaughter on a picked user-style map with a backpack
+   possession item: the map is the one picked, the possession runtime is on the body.
+4. **Every way out** of §5.4 — resolved + Finish, fall, boss timer, final boss, abandon — returns to
+   the setup with the setup unchanged and no adventure left in `RunState`.
+5. **The saves** — the slot folder's files are byte-for-byte and time-for-time unchanged.
+6. **The run is unchanged** — the run check (`RunWalkCheck`) and the boss check (`BossFightCheck`)
+   pass on the refactored `BeginAdventure`.
+
+## 10. Out of scope for v1
+
+Art and layout polish; editing table numbers (the tuning overlay, Q3); a foe-mix or foe-level
+override beyond what a run can produce (Q2, Q3); several fights in a row with the aftermath carried
+(Q4); shipped presets (Q5); the overworld (phantoms, devour, day end); recording or replaying input.
+
+## 11. Questions for the owner
+
+| # | Question | Recommendation |
+|---|---|---|
+| Q1 | Where does Testing open from? Today: a Testing button on the title menu while DBG is on. On the new main page there is no icon — show a small "Testing" button next to DBG while it is on, or put it on the debug page (key 4)? | The title screen while DBG is on (menu today; next to DBG on the new page). |
+| Q2 | "Tier" — is it the **node level** LV1–6 (Trip … Rout: how hard the goal is), or the **foe level** 1–8 (Fairytale … God-Forbid: how strong foes are)? Today the day sets the foe level (7–8 only in zone 6). Should the foe level also be settable directly, apart from the day? | Tier = node level. Add a direct foe-level setting (one new handshake field; default "from the day"). |
+| Q3 | v1 sets everything a *run* can produce. Should it also change things a run cannot — a foe mix (none / crabs / gulls), boss HP or damage, mission timers, character stats? | Not in v1. Table numbers belong to the tuning overlay (30-DATA §4) — a later page Testing can open. A "no periodic foes" switch is the one worth adding soon. |
+| Q4 | After a fight, the setup comes back unchanged. Also offer "carry the aftermath" (HP left, rings, items used) for fights in a row? | Unchanged in v1, with **Fight again**. |
+| Q5 | Presets: named setups in `user://testing/`, the last one reopening. Ship a few built-in presets (e.g. each boss with each protagonist)? | Yours only in v1. |
+| Q6 | The key-4 page's staged boss and zone-6 *Fight* buttons (3 lives, R restart) overlap Testing. Keep them? | Keep them for now; retire them once Testing has covered them for a while. |
+
+## Decisions log
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 2026-11-30 | Testing is a real match: the run's arena entered through the run's handshake; no fight code knows it is a test. | The owner: "a real match"; the task: no special-case fight code. | the owner (brief), design |
+| 2026-11-30 | It lives under DEBUG: shown only while the DBG switch is on; no icon of its own. | The owner's brief 14. | the owner |
+| 2026-11-30 | (provisional) A sandbox run that is never saved, with every exit leading back to an unchanged setup; the slot folder redirected while it lives. | `SaveActiveRun` claims slot 1 and `EndRun` deletes the active slot; the player's saves must be untouchable. | design |
+| 2026-11-30 | (provisional) v1 edits every input a fight reads — the handshake and the run state — and shows table numbers read-only. | The owner: "edit everything … then we can test a fight"; table editing is the tuning overlay's job. | design, Q3 |
