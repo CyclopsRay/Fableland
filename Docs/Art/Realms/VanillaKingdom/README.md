@@ -16,6 +16,15 @@ change those and run the tool; do not edit this page by hand.
 
 `concept/VK-B.jpg` — Mid-century gouache picture book, GPT Image 2.5, 1792 × 1024, generated 2026-11-25 19:46. Full size on disk: yes.
 
+## Concept pictures — made since the pick
+
+| Preview | Id | What it is | Made from | Model | Kept |
+|---|---|---|---|---|---|
+| [`concept/VKC-VK-TOWN-A.jpg`](concept/VKC-VK-TOWN-A.jpg) | `VKC-VK-TOWN-A` | Area concept — a harbour town on the kingdom's shore | `VK-B` | GPT Image 2.5 | for review |
+| [`concept/VKC-VK-CASTLE-A.jpg`](concept/VKC-VK-CASTLE-A.jpg) | `VKC-VK-CASTLE-A` | Area concept — Vanilla Castle's sea terrace, where the kingdom's boss is fought | `VK-B` | GPT Image 2.5 | for review |
+| [`concept/VKC-VK-CITY-A.jpg`](concept/VKC-VK-CITY-A.jpg) | `VKC-VK-CITY-A` | Area concept — Vanilla City, the avenue below the castle | `VK-B` | GPT Image 2.5 | for review |
+| [`concept/VKC-VK-TOWN-B.jpg`](concept/VKC-VK-TOWN-B.jpg) | `VKC-VK-TOWN-B` | Area concept — a hillside town of terraces and orchards | `VK-B` | GPT Image 2.5 | for review |
+
 ## Explored, not picked
 
 | Preview | Direction | Model |
@@ -27,6 +36,11 @@ change those and run the tool; do not edit this page by hand.
 | [`explored/VK-A.jpg`](explored/VK-A.jpg) | VK-A — Storybook watercolour & ink | GPT Image 2.5 |
 | [`explored/VK-C.jpg`](explored/VK-C.jpg) | VK-C — Torn-paper collage | GPT Image 2.5 |
 | [`explored/VK-D.jpg`](explored/VK-D.jpg) | VK-D — Seaside candy kingdom | GPT Image 2.5 |
+
+## Ledger
+
+4 images generated for this realm since the pick, 80 credits. Every prompt as typed, the model, the day and
+the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere
 

@@ -1,0 +1,97 @@
+{
+ "images": [
+  {
+   "file": "VKC-VK-TOWN-A.jpg",
+   "original": "VKC-VK-TOWN-A.png",
+   "id": "VKC-VK-TOWN-A",
+   "world": "VK",
+   "letter": "A",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3161184,
+   "generated": "2026-11-29 04:41",
+   "source": "Tripo Studio web / generate-image/20261129/e89636e0-fd6b-4c0c-873e-d55e0a69f6bd/image.png",
+   "prompt": "Concept picture of a harbour town, in the same world as the attached picture. Match the attached picture exactly: the same painter, the same golden-hour light and soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same palette, no outlines. Side-view 2D platform-fighter arena, game environment concept art, 16:9 widescreen, camera straight-on. Scene: a small fishing and market town on the Vanilla Kingdom's shore at golden hour — a cobbled quay is the ground, with a low harbour wall and steps down to the water; cream-plastered houses with coral tiled roofs stand beside thatched huts on driftwood stilts; awnings in coral and cream stripes shade market stalls; a driftwood balcony, a stall's flat roof, a crane's timber arm and a house roof with a cream ridge serve as ledges; fishing boats are moored behind the quay; pomegranate trees grow on a far hillside; the striped lighthouse and the low sun stand far off across the sea. Composition: one long uneven ground line across the lower third, three or four ledges at different heights a character could jump between, open space above for jumping, layered depth (far, middle, near). Two tiny chibi fighters stand on the ground for scale, each about one-tenth of the image height. Medium: mid-century gouache picture-book illustration — opaque shapes with chalky dry-brush texture, no outlines, simplified geometric shapes, overlapping shapes making new colours, soft warm glow from the low sun. Palette: vanilla pink sky, peach, apricot, cream, turquoise sea, warm sand, coral roofs and stripes, one deep navy for shadows; never pure black. Buildings: a wall is one light shape of vanilla plaster or driftwood and one shade shape; a door, window or arch is a single deep-navy shape; a roof is a single flat shape of coral tile or thatch with a darker band under its eave; masonry is a few short dry dashes, never drawn stone by stone. The walls directly behind the fighters are quiet and pale. Nothing hangs down into the space where the fighters jump: no bunting, no washing lines, no lanterns on strings. Organic hand-made shapes, irregular silhouettes, nothing tile-like or grid-aligned, no repeated stamps. No text, no lettering, no signs with writing, no UI, no watermark, no border.",
+   "kind": "concept",
+   "what": "Area concept — a harbour town on the kingdom's shore",
+   "input": "VK-B",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/concept/VKC-VK-TOWN-A.jpg"
+  },
+  {
+   "file": "VKC-VK-CASTLE-A.jpg",
+   "original": "VKC-VK-CASTLE-A.png",
+   "id": "VKC-VK-CASTLE-A",
+   "world": "VK",
+   "letter": "A",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2540840,
+   "generated": "2026-11-29 04:42",
+   "source": "Tripo Studio web / generate-image/20261129/19c25be7-930c-4b89-b52d-89b624d2bb82/image.png",
+   "prompt": "Concept picture of a castle terrace where a boss is fought, in the same world as the attached picture. Match the attached picture exactly: the same painter, the same golden-hour light and soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same palette, no outlines. Side-view 2D platform-fighter arena, game environment concept art, 16:9 widescreen, camera straight-on. Scene: the great sea terrace of Vanilla Castle at golden hour, high above the water and open to the sky — a wide flat floor of pale stone slabs is the ground, almost level from side to side; on the right stands a tall cream tower with a coral cone roof and a balcony half way up; on the left a lower broken wall with a flat top; behind the floor runs a crenellated parapet and an arcade of round arches open to the pink sky; through the arches, far below, the turquoise sea, the striped lighthouse on its headland and the low sun; pomegranate trees in stone tubs stand at the far edges; flags fly only on distant towers. The middle of the terrace is wide and empty, with room for a large boss. Composition: one long uneven ground line across the lower third, three or four ledges at different heights a character could jump between, open space above for jumping, layered depth (far, middle, near). Two tiny chibi fighters stand on the ground for scale, each about one-tenth of the image height. Medium: mid-century gouache picture-book illustration — opaque shapes with chalky dry-brush texture, no outlines, simplified geometric shapes, overlapping shapes making new colours, soft warm glow from the low sun. Palette: vanilla pink sky, peach, apricot, cream, turquoise sea, warm sand, coral roofs and stripes, one deep navy for shadows; never pure black. Buildings: a wall is one light shape of vanilla plaster or driftwood and one shade shape; a door, window or arch is a single deep-navy shape; a roof is a single flat shape of coral tile or thatch with a darker band under its eave; masonry is a few short dry dashes, never drawn stone by stone. The walls directly behind the fighters are quiet and pale. Nothing hangs down into the space where the fighters jump: no bunting, no washing lines, no lanterns on strings. Organic hand-made shapes, irregular silhouettes, nothing tile-like or grid-aligned, no repeated stamps. No text, no lettering, no signs with writing, no UI, no watermark, no border.",
+   "kind": "concept",
+   "what": "Area concept — Vanilla Castle's sea terrace, where the kingdom's boss is fought",
+   "input": "VK-B",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/concept/VKC-VK-CASTLE-A.jpg"
+  },
+  {
+   "file": "VKC-VK-CITY-A.jpg",
+   "original": "VKC-VK-CITY-A.png",
+   "id": "VKC-VK-CITY-A",
+   "world": "VK",
+   "letter": "A",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3170932,
+   "generated": "2026-11-29 04:42",
+   "source": "Tripo Studio web / generate-image/20261129/06e9dd9e-1064-4b02-afcb-4ca216030962/image.png",
+   "prompt": "Concept picture of a capital city, in the same world as the attached picture. Match the attached picture exactly: the same painter, the same golden-hour light and soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same palette, no outlines. Side-view 2D platform-fighter arena, game environment concept art, 16:9 widescreen, camera straight-on. Scene: Vanilla City at golden hour — a wide paved avenue is the ground, crossing a low stone bridge over a canal; tall cream town houses with coral tiled roofs and arcades of round arches line the far side; a fountain, a clock-less tower and rows of orange trees; a balcony, an arcade's flat top, a tiled roof with a cream ridge and a stone gateway serve as ledges; behind and above the roofs rises Vanilla Castle in the middle distance — cream towers with coral cone roofs, crenellated walls, arcades open to the pink sky, small flags only on its far towers; the sea and the low sun show at one side. Composition: one long uneven ground line across the lower third, three or four ledges at different heights a character could jump between, open space above for jumping, layered depth (far, middle, near). Two tiny chibi fighters stand on the ground for scale, each about one-tenth of the image height. Medium: mid-century gouache picture-book illustration — opaque shapes with chalky dry-brush texture, no outlines, simplified geometric shapes, overlapping shapes making new colours, soft warm glow from the low sun. Palette: vanilla pink sky, peach, apricot, cream, turquoise sea, warm sand, coral roofs and stripes, one deep navy for shadows; never pure black. Buildings: a wall is one light shape of vanilla plaster or driftwood and one shade shape; a door, window or arch is a single deep-navy shape; a roof is a single flat shape of coral tile or thatch with a darker band under its eave; masonry is a few short dry dashes, never drawn stone by stone. The walls directly behind the fighters are quiet and pale. Nothing hangs down into the space where the fighters jump: no bunting, no washing lines, no lanterns on strings. Organic hand-made shapes, irregular silhouettes, nothing tile-like or grid-aligned, no repeated stamps. No text, no lettering, no signs with writing, no UI, no watermark, no border.",
+   "kind": "concept",
+   "what": "Area concept — Vanilla City, the avenue below the castle",
+   "input": "VK-B",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/concept/VKC-VK-CITY-A.jpg"
+  },
+  {
+   "file": "VKC-VK-TOWN-B.jpg",
+   "original": "VKC-VK-TOWN-B.png",
+   "id": "VKC-VK-TOWN-B",
+   "world": "VK",
+   "letter": "B",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2834601,
+   "generated": "2026-11-29 04:42",
+   "source": "Tripo Studio web / generate-image/20261129/47c212df-ece2-44d9-b95d-264c6683f976/image.png",
+   "prompt": "Concept picture of a hillside town, in the same world as the attached picture. Match the attached picture exactly: the same painter, the same golden-hour light and soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same palette, no outlines. Side-view 2D platform-fighter arena, game environment concept art, 16:9 widescreen, camera straight-on. Scene: a town of the Vanilla Kingdom climbing a hill above the sea at golden hour — a paved lane is the ground, stepping up once in the middle; terraces held by pale stone walls rise behind it; cream-plastered houses with coral tiled roofs, a bell tower with a coral cap, a round stone well and a small arched bridge; a terrace wall top, a flat roof with a cream ridge, a timber pergola and the bridge serve as ledges; an orchard of pomegranate trees, dark leaves heavy with fruit, fills the far slope; far below, the turquoise sea, a sail and the low sun. Composition: one long uneven ground line across the lower third, three or four ledges at different heights a character could jump between, open space above for jumping, layered depth (far, middle, near). Two tiny chibi fighters stand on the ground for scale, each about one-tenth of the image height. Medium: mid-century gouache picture-book illustration — opaque shapes with chalky dry-brush texture, no outlines, simplified geometric shapes, overlapping shapes making new colours, soft warm glow from the low sun. Palette: vanilla pink sky, peach, apricot, cream, turquoise sea, warm sand, coral roofs and stripes, one deep navy for shadows; never pure black. Buildings: a wall is one light shape of vanilla plaster or driftwood and one shade shape; a door, window or arch is a single deep-navy shape; a roof is a single flat shape of coral tile or thatch with a darker band under its eave; masonry is a few short dry dashes, never drawn stone by stone. The walls directly behind the fighters are quiet and pale. Nothing hangs down into the space where the fighters jump: no bunting, no washing lines, no lanterns on strings. Organic hand-made shapes, irregular silhouettes, nothing tile-like or grid-aligned, no repeated stamps. No text, no lettering, no signs with writing, no UI, no watermark, no border.",
+   "kind": "concept",
+   "what": "Area concept — a hillside town of terraces and orchards",
+   "input": "VK-B",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/concept/VKC-VK-TOWN-B.jpg"
+  }
+ ],
+ "note": "Every image generated for this realm since the pick. Originals are not in git: Tools/art_originals.py finds one by id."
+}

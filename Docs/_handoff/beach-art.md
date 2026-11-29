@@ -9,10 +9,28 @@ unversioned; the integrator applies the version trio, `KNOWLEDGE.md`, `Migration
 | Step | State |
 |---|---|
 | 1. A home per realm | **done** — `Docs/Art/Realms/` |
-| 2. Town and castle concepts for the owner's review | prompts written (`Tools/realm_art/vk_lookc_prompts.json`, four sheets); not generated — Tripo Studio was signed out in the browser pane from 2026-11-28 22:40 |
-| 3. The beach backdrop as parallax layers, from the picked concept | prompts written (eight sheets) and the layer-set tooling committed, **not yet run on real pieces**; nothing generated |
+| 2. Town and castle concepts for the owner's review | **generated and sent 2026-11-29** — four pictures (`Docs/Art/Realms/VanillaKingdom/concept/VKC-VK-TOWN-A`, `-TOWN-B`, `-CITY-A`, `-CASTLE-A`), each painted from `VK-B` as the input picture; **waiting for the owner's review** — nothing is separated from them before it |
+| 3. The beach backdrop as parallax layers, from the picked concept | prompts written (eight sheets) and the layer-set tooling committed, **not yet run on real pieces**; nothing generated. Held: no map, sidecar, scene or tile-registry change until the starting session says v0.12.23 (64 px/m, 1 m grid) and v0.12.24 are on the art line and this branch has merged it |
 | 4. Ledges, remaining pieces, older maps' sky, run-map page, cleanup, band maps | **cleanup done** (the owner had already said yes to it); the rest needs the owner's yes to the look |
 | 5. The method, written for all nine realms | not started |
+
+## What the owner decided inside this session (for `HANDOFF.md`)
+
+The owner wrote to this session twice, both times about the Tripo sign-in; **no art decision has
+been made here yet**.
+
+- 2026-11-29: "Please open the app browser and I'll sign in again. Is there any ways to avoid the
+  sign in?" and, after signing in, "signed in. Why it is keep logging out, and can we avoid signin
+  everytime?" - answered from the pane's cookie record (see the sign-in caveat below).
+
+Asked and **not yet answered**:
+
+- Where the full-size originals are to live for good (563 MB, today only in the
+  `sheik-shark-medical-city-1ade9e` worktree). Recommended: `/Users/cyclops/fableland/ArtOriginals/`
+  (git-ignored, found by `Tools/art_originals.py` from every worktree). Nothing has been copied.
+- The review of the four town and castle concepts.
+- Told, no reply needed: `Assets/Arts/ArtStyleSelection.pdf` (25 Nov) shows "VK C" and "TD A";
+  this session works from the picks confirmed on 28 Nov (VK-B, TD-C).
 
 ## Changelog paragraphs (for `Migration.md` §0)
 
@@ -146,14 +164,14 @@ profile is shared by every desktop session). Counter 2350 before, 2270 after.
 
 | id | submitted (local) | credits | state | kept |
 |---|---|---|---|---|
-| VKC-VK-TOWN-A | 2026-11-29 04:41 | 20 | submitted, not harvested | undecided |
-| VKC-VK-TOWN-B | 2026-11-29 04:42 | 20 | submitted, not harvested | undecided |
-| VKC-VK-CITY-A | 2026-11-29 04:42 | 20 | submitted, not harvested | undecided |
-| VKC-VK-CASTLE-A | 2026-11-29 04:42 | 20 | submitted, not harvested | undecided |
+| VKC-VK-TOWN-A | 2026-11-29 04:41 | 20 | fetched, sent to the owner | awaiting the review |
+| VKC-VK-TOWN-B | 2026-11-29 04:42 | 20 | fetched, sent to the owner | awaiting the review |
+| VKC-VK-CITY-A | 2026-11-29 04:42 | 20 | fetched, sent to the owner | awaiting the review |
+| VKC-VK-CASTLE-A | 2026-11-29 04:42 | 20 | fetched, sent to the owner | awaiting the review |
 
 Session total: 4 images, 80 credits (limit before asking: 30 images, 600 credits).
 
-**Next, in order:** (1) harvest and fetch the four (`fetch_tripo_images.py --want ... --recipe
+**Next, in order (written before the fetch; (1) and the sending in (2) are done):** (1) harvest and fetch the four (`fetch_tripo_images.py --want ... --recipe
 Tools/realm_art/vk_lookc_prompts.json` prints the page script; then `... <transcript.jsonl>
 --only-missing --realm VK --recipe ...`); (2) send each to the owner with SendUserFile and wait
 for the review before separating anything from them; (3) step 3, which needs no review of these
@@ -179,3 +197,25 @@ checksum with the recipe (all four matched). Clicks by coordinate use the screen
 is 800 px wide whatever the page's width (page 1363 px -> factor 0.587; Generate at page
 (191,1078) is clicked at (112,633)). Before each click check: cost line 20, one attachment,
 "1" and "16:9" on, model GPT Image 2.5.
+
+**Caveat - the harvest missed every picture made from an input picture** (fixed in
+`Tools/style_exploration/tripo_harvest.js`). Symptom: the four concepts were on the page, finished,
+and the harvest reported all four as not found. Rule: find an entry by the button whose text starts
+with the prompt's first words, not by the entry's first button, and take only pictures whose path
+starts with `/generate-image/`. Why: an entry made with an input picture puts that picture's
+thumbnail first (a button with no text, an image under `/tripo-studio/.../input.webp`), so the
+prompt is the second button and the entry holds two pictures.
+
+**Caveat - the Tripo sign-in** (symptom -> rule -> why). Symptom: the pane was found signed out on
+2026-11-28 22:40 local although the owner had signed in on the 25th, and a later "Signed in" from
+the owner did not show in the pane. Rule: the pane's sign-in is the cookie `ory_kratos_session` on
+`.tripo3d.ai`; read its dates (never its value) from
+`~/Library/Application Support/Claude/Partitions/launch-preview-cowork-shared/Cookies`
+(`sqlite3`, `mode=ro&immutable=1`). The one set on 2026-11-29 00:34 UTC is persistent and runs to
+2026-12-29, so the browser does not drop it and it does not lapse in days. Why the earlier one
+ended is not proven: it ended between 16:26 (a "Generate Multi-Views" entry, not made by a session
+of this group as far as this session knows) and 22:40 local on the 28th, which points at Tripo
+ending it when the account was signed in or used somewhere else. Ask the owner to use Tripo in the
+pane only while sessions work, and when it drops again, note what was done elsewhere just before.
+The pane's profile is shared by every desktop session; the pane itself closes when a turn ends, so
+anything kept in a page (an attached input picture) has to be set up again.
