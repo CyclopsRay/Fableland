@@ -349,6 +349,33 @@ func _go() -> void:
 					seen.append("gull %s rot %.0f" % [n.get_node("AnimationPlayer").current_animation, rad_to_deg(n.get_node("Sprite2D").rotation)])
 			print("shot: t=%.1f floor=%.0f " % [tick * 0.5, floor_y], seen)
 
+	if "jumpfilm" in todo:
+		# The jump, fall and land clips in motion: three crabs kept on the spot (their walk plays
+		# in place) and launched straight up in turns, about 2.5 m. A level-6 crab plays the same
+		# clips when it uses its Jump skill (about 1 m when she stands on its ground).
+		var cam := root.get_viewport().get_camera_2d()
+		var was := cam.zoom
+		var off := cam.offset
+		cam.zoom = was * 2.0
+		cam.offset = off + Vector2(4.5 * ppm, -1.0 * ppm)
+		var crabs := []
+		for k in 3:
+			var c := _foe(CRAB, x0 + (2.4 + 2.4 * k) * ppm, 0.0, true)
+			c.Init(1)
+			c.SetMoveSpeedScale("stage", 0.0)
+			crabs.append(c)
+		await create_timer(0.8).timeout
+		var feet: Vector2 = player.get_global_transform_with_canvas() * Vector2(0, body.shape.size.y * 0.5)
+		print("shot: jumpfilm floor on screen at ", feet.y)
+		for round in 3:
+			for c in crabs:
+				if is_instance_valid(c):
+					c.AddImpulse(Vector2(0, -22.5 * ppm))
+				await create_timer(0.3).timeout
+			await create_timer(1.1).timeout
+		cam.zoom = was
+		cam.offset = off
+
 	if "film" in todo:
 		# live foes for the movie writer: a patroller walks through the frame, a chaser comes at her
 		var walker := _foe(CRAB, x0 + 260.0 * u, 0.0, true)

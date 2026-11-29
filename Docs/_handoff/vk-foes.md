@@ -24,7 +24,8 @@ with no unit work left.
 | The boss crab | **done**: the same crab at twice the size (`BossCrab.SizeScale`), its hit and hurt shapes scaled with it |
 | The seagull and its poop | **done, in the game**: five clips from three Rika takes; the white drop and its puddle |
 | Old art | **removed**: the pilot's `crab_sheet.png/.json`, `crab_placeholder.svg`, `seagull_placeholder.svg`, `poop_placeholder.svg` |
-| Captures for the owner | sent: `Docs/Art/StyleExploration/vkfoes/rika/crab_ingame.gif`, `seagull_ingame.gif`, and the stills of every state |
+| Captures for the owner | sent: `Docs/Art/StyleExploration/vkfoes/rika/crab_ingame.gif`, `seagull_ingame.gif`, `crab_jump_ingame.gif` (`stage_foes.gd --do=jumpfilm`: three crabs held on the spot and launched), and the stills of every state |
+| The owner's review (2026-11-29) | "Apart from [the jump, not seen in the first clip], all others are good" — the walk, chase, death, newborn, boss, seagull and poop approved; the jump clip sent the same evening, waiting for a word |
 
 ## Blocked (lifted 2026-11-29, about 04:35 local, when the owner signed in again)
 
