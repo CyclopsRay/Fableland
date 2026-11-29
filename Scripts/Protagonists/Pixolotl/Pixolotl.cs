@@ -43,25 +43,10 @@ public partial class Pixolotl : CharacterController
     // Her clips are data: Tools/rika/animators/pixolotl.json, written into the scene by
     // Tools/rika/animator.py. A one-shot plays to its end before the states below pick a
     // clip again; anything she DOES (a volley, E, Shift, being hit) replaces it at once.
+    // Her sheets draw her at two sizes (the older ones 235.5 px tall, the Rika clips 192), so
+    // every clip keys the base class's SpriteFit, a ratio, and none keys Sprite2D:scale.
     private static readonly HashSet<string> OneShots = new() { "attack", "hurt", "overcharge" };
     private const float WalkSpeedThresholdMps = 0.25f;   // Unity: Speed > 0.1
-    private Vector2 _spriteRestScale = Vector2.One;
-    private float _spriteFit = 1f;
-
-    /// <summary>How many times larger than the scene's <c>Sprite2D</c> scale the clip on show
-    /// is drawn. Her sheets draw her at two sizes (the older ones 235.5 px tall, the Rika
-    /// clips 192), so every clip keys this RATIO; none keys <c>Sprite2D:scale</c>, which is in
-    /// world units and is changed by whatever changes the world's scale.</summary>
-    [Export]
-    public float SpriteFit
-    {
-        get => _spriteFit;
-        set
-        {
-            _spriteFit = value;
-            if (Sprite != null) Sprite.Scale = _spriteRestScale * value;
-        }
-    }
 
     public override float LocalTimeRate => _state == TemporalState.EActive
         ? CharacterTable.Pixolotl.ELocalTimeRate
@@ -87,8 +72,6 @@ public partial class Pixolotl : CharacterController
         RegisterExistingBubbles();
         WarmBubblePool();
 
-        _spriteRestScale = Sprite.Scale;   // the scene's scale, written for the reference clip
-        SpriteFit = _spriteFit;
         DirectDamageTaken += OnDirectDamageTaken;
         Died += OnDied;
     }

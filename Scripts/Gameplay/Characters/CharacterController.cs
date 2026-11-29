@@ -225,6 +225,31 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	protected Node2D FirePoint;            // optional projectile origin
 	protected ShakeCamera2D CameraShake;   // optional; present on the player
 
+	private Vector2 _spriteRestScale = Vector2.One;
+	private float _spriteFit = 1f;
+
+	/// <summary>How many times larger than the scene's <c>Sprite2D</c> scale the clip on show
+	/// is drawn. A fighter whose sheets draw the body at more than one size (a Rika clip draws
+	/// it 192 px tall in its 256 px frame) keys this RATIO in every clip, the ones at 1 too: a
+	/// player does not put back a track the next clip lacks. No clip keys
+	/// <c>Sprite2D:scale</c>, which is in world units and is changed by whatever changes the
+	/// world's scale (<c>Docs/Art/RikaAnimation.md</c> §8). Pixolotl, PumpKing and Sifu Pangda
+	/// key it.</summary>
+	[Export]
+	public float SpriteFit
+	{
+		get => _spriteFit;
+		set
+		{
+			_spriteFit = value;
+			if (Sprite != null) Sprite.Scale = _spriteRestScale * value;
+		}
+	}
+
+	/// <summary>The scene's <c>Sprite2D</c> scale: world pixels per pixel of the reference
+	/// clip's sheet, whatever clip is on show.</summary>
+	protected Vector2 SpriteRestScale => _spriteRestScale;
+
 	// Hazard-driven statuses (distinct from the kit-level Burn status above):
 	// OnFire boosts move + damage dealt while decaying itself as damage; Frozen
 	// slows + grants defense the same way. Both are stackable "points" (max 99).
@@ -345,6 +370,8 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	public override void _Ready()
 	{
 		Sprite = GetNode<Sprite2D>("Sprite2D");
+		_spriteRestScale = Sprite.Scale;   // the scene's scale, written for the reference clip
+		SpriteFit = _spriteFit;
 		Anim = GetNodeOrNull<AnimationPlayer>("AnimationPlayer");   // room for animation
 		FirePoint = GetNodeOrNull<Node2D>("FirePoint");
 		CameraShake = GetNodeOrNull<ShakeCamera2D>("Camera2D");
@@ -1063,13 +1090,23 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	/// frames of a loop read as a twitch.</summary>
 	public const float StunClipMinSeconds = 0.3f;
 
+	/// <summary>Whether this body's stun may show its <see cref="StunClip"/> now. A kit answers
+	/// false while it wears a form the clip does not draw (PumpKing's soul): a stun then holds
+	/// the frame on show, as it does for a fighter without the clip.</summary>
+	protected virtual bool CanPlayStunClip => true;
+
+	/// <summary>The gain-no window is open: the body cannot act, and its pose follows the stun
+	/// rule.</summary>
+	protected bool Stunned => _stunTimer > 0f;
+
 	/// <summary>Whether a stunned body that no hit-stop holds shows its <see cref="StunClip"/>
 	/// this frame, rather than holding the frame on show. A clip already started plays to the
 	/// end of the stun; one not started starts only if <see cref="StunClipMinSeconds"/> of the
-	/// stun is left. A fighter without the clip holds its frame for every stun, as before.</summary>
+	/// stun is left. A fighter without the clip holds its frame for every stun, as before, and
+	/// so does one whose form has no stun pose (<see cref="CanPlayStunClip"/>).</summary>
 	private bool StunPose()
 	{
-		if (Anim == null || !Anim.HasAnimation(StunClip)) return false;
+		if (Anim == null || !CanPlayStunClip || !Anim.HasAnimation(StunClip)) return false;
 		if (LastAnim == StunClip) return true;
 		if (_stunTimer < StunClipMinSeconds) return false;
 		PlayAnim(StunClip, restart: true);

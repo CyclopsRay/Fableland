@@ -20,20 +20,22 @@ using Fableland.Run;
 ///          its 3 m heart. Q again while it stands (free, once): its mouth opens, he blinks into
 ///          it and his head goes off there at its biggest. <see cref="BlackPrison"/>.
 ///
-/// Animation automata mirrors the Unity "PumpKing" animator — only idle/walk/jump/
-/// soul body clips exist in the source art (no dead/stun clip); the neck-head child
-/// (NeckHead) is driven separately by <see cref="SyncNeckHead"/> + <see cref="RefreshHeadVisual"/>
-/// rather than its own AnimationPlayer, since its "animation" is just a static per-stage
-/// sprite + code-driven scale. `// NOTE(animation)` markers call out where a future
-/// call-method track pass should move inline logic (mirrors the Pomegraknight/PumpKingHead
-/// convention).
+/// Animation automata mirrors the Unity "PumpKing" animator — idle/walk/jump/soul body
+/// clips from the source art (no dead clip), and a stun loop made with Rika
+/// (Tools/rika/jobs/pumpking.json); the neck-head child (NeckHead) is driven separately by
+/// <see cref="SyncNeckHead"/> + <see cref="RefreshHeadVisual"/> rather than its own
+/// AnimationPlayer, since its "animation" is just a static per-stage sprite + code-driven
+/// scale, riding on the collar (<see cref="NeckSway"/>). `// NOTE(animation)` markers call
+/// out where a future call-method track pass should move inline logic (mirrors the
+/// Pomegraknight/PumpKingHead convention).
 ///
 /// DEVIATIONS from the Unity source (called out inline where they occur):
 ///  - Soul Form entry resets pump stacks to 0 (not just the shield) — the GDD's Pump Up
 ///    section keeps shield == stacks×20 as an invariant; Unity only cleared the shield.
-///  - No dead/stun body clip exists in the delivered art — death freezes the last frame
-///    (base gray tint carries the "dead" read) and a stun holds the frame on show, the
-///    base's rule for a fighter without a "stun" clip (CharacterController.StunClip).
+///  - No dead body clip exists in the delivered art — death freezes the last frame (base
+///    gray tint carries the "dead" read). Unity had no stun clip either: a stun that lasts
+///    plays the Rika loop (the stun rule, CharacterController.StunClip), and a stunned soul
+///    holds its frame, the soul has no stun pose (<see cref="CanPlayStunClip"/>).
 ///  - Soul free-flight ignores transient knockback impulses and gravity while active
 ///    (ghost form), while continuous environmental velocities still apply — damage
 ///    still lands normally via TakeHit.
@@ -112,6 +114,25 @@ public partial class PumpKing : CharacterController
     private Sprite2D _neckHead;
     private AtlasTexture _neckAtlas;
     private Vector2 _neckBaseScale;
+    private Vector2 _neckRest;
+    private Vector2 _neckSway;
+
+    /// <summary>How far his collar stands from where the idle frame has it, in pixels of his
+    /// reference sheet (<c>Pump_idle_1</c>, the sprite's scene scale): the head rides on it.
+    /// Every clip keys it, (0, 0) where the collar keeps still; the stun loop keys it frame by
+    /// frame, measured on its sheet. A sheet's pixels, not the world's, so a change of the
+    /// world's scale needs no new key (the rule of <see cref="CharacterController.SpriteFit"/>).
+    /// Mirrored with the body.</summary>
+    [Export]
+    public Vector2 NeckSway
+    {
+        get => _neckSway;
+        set
+        {
+            _neckSway = value;
+            PlaceNeckHead();
+        }
+    }
 
     // ── Read-only kit state (the HUD, tests, and a BOSS variant's brain read these) ──
     public int PumpStacks => _pumpStacks;
@@ -150,6 +171,7 @@ public partial class PumpKing : CharacterController
 
         _neckHead = GetNode<Sprite2D>("NeckHead");
         _neckBaseScale = _neckHead.Scale;
+        _neckRest = _neckHead.Position;
 
         // The NeckHead's AtlasTexture is a shared resource — mutating .Region in place
         // would corrupt every PumpKing instance sharing it. Duplicate once per-instance.
@@ -179,6 +201,10 @@ public partial class PumpKing : CharacterController
     {
         base._Process(delta);
         TickTimers((float)delta);
+        // On every frame he lives, a held or stunned one too: the base does not ask the
+        // animator for a clip then, and the head must still blink, tint, turn and sway with
+        // the body (the stun loop moves the collar).
+        if (!Dead) SyncNeckHead();
     }
 
     private void TickTimers(float dt)
@@ -288,7 +314,17 @@ public partial class PumpKing : CharacterController
         RefreshHeadVisual(0);
         CurrentState = PKState.Soul;
         _soulActive = SoulFormDuration;
+        // Entered in a stun (the windup runs on through one): the soul has no stun pose, so
+        // its first frame goes on show now, and the rest of the stun holds it.
+        if (Stunned)
+        {
+            PlayAnim("soul", restart: true);
+            Anim?.Seek(0.0, true);
+        }
     }
+
+    /// <summary>The stun loop draws his body; a soul is held on its frame instead.</summary>
+    protected override bool CanPlayStunClip => CurrentState != PKState.Soul;
 
     private void ExitSoul()
     {
@@ -490,8 +526,6 @@ public partial class PumpKing : CharacterController
     {
         if (Dead) { Anim?.Pause(); return; }   // no dead clip in the source art; freeze + base gray tint
 
-        SyncNeckHead();
-
         if (CurrentState == PKState.Soul) { PlayAnim("soul"); return; }
         if (!IsOnFloor()) { PlayAnim("jump"); return; }
 
@@ -507,6 +541,16 @@ public partial class PumpKing : CharacterController
         _neckHead.FlipH = Sprite.FlipH;
         _neckHead.Visible = _neckShown && Sprite.Visible;
         _neckHead.SelfModulate = Sprite.SelfModulate;
+        PlaceNeckHead();
+    }
+
+    /// <summary>The head on the collar: its scene position, moved by <see cref="NeckSway"/>.</summary>
+    private void PlaceNeckHead()
+    {
+        if (_neckHead == null) return;
+        Vector2 sway = _neckSway * SpriteRestScale;
+        if (Sprite.FlipH) sway.X = -sway.X;
+        _neckHead.Position = _neckRest + sway;
     }
 
     // ── Range telegraphs ─────────────────────────────────────────────────────
