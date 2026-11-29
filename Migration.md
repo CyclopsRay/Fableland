@@ -9,6 +9,59 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.12.24** — **Rika animation, tried on Pixolotl** (the `rika-anim` session's branch, merged on
+  the owner's "Yes, land both"; art, tools and docs — the session changed no script, scene or table).
+  rika-ai.com (the owner's choice over GPT Image 2.5 for animation) turns one still and a line of
+  text into a sprite sheet. `Tools/rika/` calls its API and does what the API leaves out: it sets
+  the character on a measured key colour at the 256 px the service animates, keys the returned
+  sheet, cuts it and writes a four-column sheet with a record beside it (`rika.py`, `sheet.py`,
+  `jobs/pixolotl.json`, `ledger.jsonl`; `rika.py keycheck` proves the key is in no file git
+  carries). Five clips Pixolotl's kit had no art for were made at 256 × 256 — `hurt`,
+  `overcharge` (E), `stun`, `swim` and `rewind` (Shift), under
+  `Assets/Sprites/Protagonists/Pixolotl/Pixo_<clip>/` — in eight calls, 64 credits of 206 (142
+  left). Her bubble art was copied from the Unity project (`Pixolotl/Bubble/`). The service
+  holds the character on every frame and returns to the pose when the end is pinned with a
+  picture; it drifts without one, paints effects nobody asked for, and knows an action only by
+  its everyday name. `Docs/Art/RikaAnimation.md` has the settings, the price and the verdict
+  against the GPT Image 2.5 sheet method: use Rika to animate a character that already has a
+  still. **None of her clips is played by the game yet** — `Scenes/Pixolotl.tscn` still shows one
+  still and `PixolotlBubble.cs` still draws a circle; the owner has since told the session to
+  hook the clips up, and that work is on its branch. Five caveats (KNOWLEDGE v0.12.24).
+  **At this landing the boss check failed once in six runs** on a tree with no new code: its
+  "black prison on foes" probe let the crab caught in the prison shove the standing PumpKing over
+  the border (1 run in 120 when the probe runs alone), and then read the watcher finding him as a
+  fault. The probe now holds him still, asks "in another world" on the tick and asserts that he
+  stayed in (KNOWLEDGE v0.12.24): 120 of 120, and the check counts 298. The merged tree: import
+  clean (the seven new sheets import, nothing under `_rika/` does), build clean; content 1173,
+  boss 298 — the other eight suites last ran at v0.12.23, one commit below.
+- **0.12.23** — **The world is 64 px per metre on a 1 m grid** (the owner's house rule for all nine
+  worlds, 2026-11-28; the `scale-64` session's branch, merged on the owner's "Yes, land both").
+  Nothing changed in metres or seconds. `Units.PixelsPerMeter` is 64; the world camera rests at
+  `Units.ViewZoom` (0.5), so one screen is still 36 m × 20.25 m and the HUD and menus keep their
+  size. Three kinds of pixel number exist now: metres (`Units.Px`), design pixels for the eye
+  (`Units.ViewPx`: a stroke, a shake, a label), and plain HUD numbers. A map cell is 1 m
+  (`MapGrid`): map format 3, with `MapGridUpgrade` bringing a format 1/2 document over as it
+  loads — each 2 m cell becomes 2 × 2 cells; ground, fills and rule zones split into four tiles,
+  every other tile keeps one anchor at twice the coordinates. Tile footprints doubled (markers are
+  2 × 2, the box of a body); ground atlases painted on the 2 m cell keep their look through
+  `autotileSpan` 2 (a map cell draws a quarter of an atlas cell; four that make a whole are drawn
+  as one piece). Rule zones place on the lattice of their spawn table, so the cloud zones deal the
+  clouds they always dealt. Typed pixel numbers in world code became metres (about 290, and 490 in
+  six checks' stages); labels and the drawn Māra figure are laid out in design pixels and scaled;
+  the effects layer is drawn in design pixels and meets the world in one place
+  (`VfxDirector.WorldScale`). The map editor opens at the game's view and its grid limits doubled.
+  `user://` is shared by every checkout, so this build saves maps to `user://maps_1m` and painted
+  effect areas to `user://tile_effects_1m.json`, and only reads the older ones. `Tools/scale64/`
+  holds the conversion as tools (maps, sidecars, scenes, typed numbers) with the recipe for landing
+  a branch cut before the change; `Scenes/Dev/SceneShots.tscn` captures any scene at given physics
+  ticks. **The picture is the same, not sharper:** the session compared captures before and after —
+  all 180 map pictures identical to the pixel, a boss fight and the arena within 0.1 %, the shelter
+  within 0.8 % (text smoothing). Art drawn at 32 px/m is enlarged 2× until it is repainted
+  (`Docs/_handoff/scale-64.md` §5). Not done: ground art for a 1 m step, a 1 m plan in the map kit,
+  the map editor driven by hand on the new grid. `CLAUDE.md`, `AGENTS.md` and KNOWLEDGE's
+  Conventions state the new unit; seven caveats (KNOWLEDGE v0.12.23). The merged tree: build clean;
+  content 1173 (199 tile kinds), boss 297, run 2039, realm 36, flow 88, recruit-and-shelter 418,
+  feedback 251, VFX 1301, zone 6 115, audio 1108.
 - **0.12.22** — **The art pilot joins the line** (a merge; no new game code). `main`'s v0.12.21 and
   the pilot's v0.12.16–17 (the Vanilla Kingdom's VK-B slice, the animated crab) are one tree on
   `claude/art-pilot-phase-1-8db562`; the version trio, this changelog and `KNOWLEDGE.md` keep both

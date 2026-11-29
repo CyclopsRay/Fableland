@@ -28,7 +28,7 @@ public sealed class ShelterWalkControls : ICharacterControls
     public bool JustReleased(ControlAction action) => Passes(action) && _source.JustReleased(action);
 
     /// <summary>Nobody aims in a shelter: straight ahead of the body.</summary>
-    public Vector2 AimPoint(Node2D body) => body.GlobalPosition + new Vector2(64f, 0f);
+    public Vector2 AimPoint(Node2D body) => body.GlobalPosition + new Vector2(Units.Px(2f), 0f);
 
     public float FacingHint => Frozen ? 0f : _source.FacingHint;
 }

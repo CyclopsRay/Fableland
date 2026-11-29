@@ -394,7 +394,7 @@ public partial class Pixolotl : CharacterController
     protected override void DrawDebug()
     {
         foreach (PapelPicadoFrame frame in _frames)
-            DrawCircle(ToLocal(frame.Position), 4f, new Color(1f, 0.55f, 0.15f, 0.35f));
+            DrawCircle(ToLocal(frame.Position), Units.ViewPx(4f), new Color(1f, 0.55f, 0.15f, 0.35f));
         DrawRect(new Rect2(new Vector2(-Units.Px(1.5f), -Units.Px(1.5f)), new Vector2(Units.Px(3f), Units.Px(3f))),
             new Color(1f, 0.55f, 0.15f, 0.18f), false, 1f);
     }

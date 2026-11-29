@@ -1,0 +1,72 @@
+{
+  "character": "pixolotl",
+  "job": "rewind",
+  "take": "b",
+  "endpoint": "generate-v2",
+  "request": {
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 24,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 4113,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She tucks her knees up to her chest, eyes closed in concentration, and does one slow backflip on the spot: her whole body rotates backward, head going back and down and tail coming up and over, all the way round, staying side-on to the camera the whole time. She finishes the backflip upright in her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+    },
+    "references": [
+      "rewind_b_start.png",
+      "rewind_b_end.png"
+    ],
+    "reference_spec": {
+      "source": "Assets/Sprites/Protagonists/Pixolotl/Pixolotl_InGame.png",
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128,
+      "end": "start"
+    }
+  },
+  "result": {
+    "gen_id": "e97c1b83-0658-48e8-9a81-3d8b0fa66928",
+    "job_type": "animation",
+    "status": "succeeded",
+    "animation_version": 2,
+    "processing_stage": "generating",
+    "input_params": {
+      "seed": 4113,
+      "prompt": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail. She tucks her knees up to her chest, eyes closed in concentration, and does one slow backflip on the spot: her whole body rotates backward, head going back and down and tail coming up and over, all the way round, staying side-on to the camera the whole time. She finishes the backflip upright in her starting pose. Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow.",
+      "ai_expand": true,
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "output_frames": 24,
+      "color_count": 128,
+      "use_mid_image": false,
+      "use_end_image": true
+    },
+    "output_params": null,
+    "created_at": "2026-11-28T22:35:42.687482+00:00",
+    "updated_at": null,
+    "error": null,
+    "outputs": 1
+  },
+  "seconds": 303.4,
+  "credits": {
+    "before": 150,
+    "after": 142,
+    "spent": 8
+  }
+}

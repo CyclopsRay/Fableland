@@ -86,7 +86,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     {
         base._Draw();
         float top = -Units.Px(2.3f);
-        Vector2[] mark = { new(-9f, top), new(9f, top), new(0f, top + 14f) };
+        Vector2[] mark = { new(-Units.ViewPx(9f), top), new(Units.ViewPx(9f), top), new(0f, top + Units.ViewPx(14f)) };
         DrawColoredPolygon(mark, new Color("#D8323A"));
         DrawPolyline(new[] { mark[0], mark[1], mark[2], mark[0] }, new Color("#FFF1A8"), 1.5f, antialiased: true);
     }

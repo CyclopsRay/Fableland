@@ -8,8 +8,10 @@ See `Docs/Art/RealmStyleBible.md` for the per-realm art direction this toolkit
 implements, and `Docs/Art/BeachTileSet.md` for the older AI-generated beach set.
 
 Conventions (binding for every realm module):
-  * `CELL` output pixels per 64 px map cell (2x the in-game size, so sprites stay
-    crisp when the canvas_items stretch scales the 1152x648 base view up).
+  * `CELL` output pixels per MODULE: the 2 m square the kits are drawn on, two map cells
+    since the map grid became 1 m (2026-11-28). 128 px per 2 m is the world's own 64 px
+    per metre, so a sprite is shown 1:1. Every `w, h` in the realm scripts counts modules;
+    `write_manifest` writes the footprint in 1 m cells (`Tools/scale64/grid.py`).
   * Images are float32 HxWx4 arrays, straight (non-premultiplied) RGB + alpha in
     [0, 1], composited with `over`. sRGB-space maths: this is stylised art.
   * Everything random takes an explicit integer seed. No global RNG state.
@@ -27,8 +29,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-CELL = 128                      # output px per map cell
+CELL = 128                      # output px per 2 m module (= 64 px per metre)
 REPO = Path(__file__).resolve().parents[2]
+import sys  # noqa: E402
+sys.path.insert(0, str(REPO / "Tools" / "scale64"))
+import grid as metre_grid  # noqa: E402  (the 2 m -> 1 m rules)
 TILES_ROOT = REPO / "Assets" / "Sprites" / "Tiles"
 
 # --------------------------------------------------------------------- colour
@@ -746,6 +751,7 @@ def write_manifest(png_path, tile_id, display_name, role, w, h, prompt, fill=Fal
     data["prompt"] = prompt
     if extra:
         data.update(extra)
+    metre_grid.upgrade_sidecar(data)        # w, h were modules (2 m); the sidecar counts 1 m cells
     side = Path(str(png_path)[:-4] + ".tile.json")
     side.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return side

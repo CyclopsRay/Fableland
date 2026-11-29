@@ -23,7 +23,7 @@ public partial class WonderCorePickup : Area2D
     public override void _Process(double delta)
     {
         _t += (float)delta;
-        Position = new Vector2(Position.X, _baseY + Mathf.Sin(_t * 3f) * 5f);
+        Position = new Vector2(Position.X, _baseY + Mathf.Sin(_t * 3f) * Units.ViewPx(5f));
     }
 
     private void OnBodyEntered(Node2D body)

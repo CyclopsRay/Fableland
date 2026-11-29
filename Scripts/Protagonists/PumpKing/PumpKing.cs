@@ -83,7 +83,7 @@ public partial class PumpKing : CharacterController
     // idle frame's alpha bounds) and the head graphic's own half-height (~21.5 px at
     // scale 0.25) hangs below its anchor, so the neck anchor must sit above the collar
     // by that much: -48 px puts the chin right at the collar instead of at the waist.
-    [Export] public Vector2 NeckOffset = new Vector2(0f, -48f);
+    [Export] public Vector2 NeckOffset = new Vector2(0f, -Units.Px(1.5f));
 
     // Neck-head stage sub-sprites on pump_head_static_final.png (612x408), Godot regions.
     private static readonly Rect2[] NeckRegions =
@@ -522,16 +522,16 @@ public partial class PumpKing : CharacterController
         DrawConeLocal(ExplosionRadius, Mathf.Pi, Mathf.DegToRad(60f), col, w);
 
         // Explosion radius ring around self.
-        DrawArc(Vector2.Zero, ExplosionRadius, 0f, Mathf.Tau, 48, new Color(1f, 0.5f, 0.1f, 0.4f), 2f);
+        DrawArc(Vector2.Zero, ExplosionRadius, 0f, Mathf.Tau, 48, new Color(1f, 0.5f, 0.1f, 0.4f), Units.ViewPx(2f));
 
         // TODO(art): the Black Prison's aim preview (PumpKing.gdd). While Q would open one: where
         // it would go, and how far it can. The player's only: a boss's aim is his brain's business.
         if (UltReady && !Dead && Side == CombatSide.Player)
         {
             Vector2 centre = ClampPrisonCentre(GlobalPosition, Controls.AimPoint(this), Units.Px(PrisonCastRangeM)) - GlobalPosition;
-            DrawArc(centre, Units.Px(BlackPrison.RadiusM), 0f, Mathf.Tau, 160, new Color(0.85f, 0.2f, 0.23f, 0.7f), 2f);
-            DrawArc(centre, ExplosionRadius, 0f, Mathf.Tau, 48, new Color(0.85f, 0.2f, 0.23f, 0.35f), 1f);   // its heart
-            DrawArc(Vector2.Zero, Units.Px(PrisonCastRangeM), 0f, Mathf.Tau, 96, new Color(0.85f, 0.2f, 0.23f, 0.18f), 1f);
+            DrawArc(centre, Units.Px(BlackPrison.RadiusM), 0f, Mathf.Tau, 160, new Color(0.85f, 0.2f, 0.23f, 0.7f), Units.ViewPx(2f));
+            DrawArc(centre, ExplosionRadius, 0f, Mathf.Tau, 48, new Color(0.85f, 0.2f, 0.23f, 0.35f), Units.ViewPx(1f));   // its heart
+            DrawArc(Vector2.Zero, Units.Px(PrisonCastRangeM), 0f, Mathf.Tau, 96, new Color(0.85f, 0.2f, 0.23f, 0.18f), Units.ViewPx(1f));
         }
     }
 }

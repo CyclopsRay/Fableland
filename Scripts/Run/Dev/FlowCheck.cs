@@ -36,7 +36,11 @@ public partial class FlowCheck : Node
 
     private const int SpeedUp = 8;
     private const float Tick = 1f / 60f;
-    private const float FloorY = 600f;
+
+    /// <summary>One design pixel (1/32 m) in world pixels. This check's stages were laid out in
+    /// typed pixels when a pixel was 1/32 m; `3000f * Dp` is that same place, in metres.</summary>
+    private const float Dp = Units.WorldPerViewPixel;
+    private const float FloorY = 600f * Dp;
 
     private readonly List<VirtualPad> _pads = new();
 
@@ -110,9 +114,9 @@ public partial class FlowCheck : Node
     {
         var stage = new Node2D { Name = "Stage" };
         AddChild(stage);
-        AddBox(stage, new Rect2(x0, FloorY, x1 - x0, 200f));
-        AddBox(stage, new Rect2(x0 - 40f, FloorY - 2000f, 40f, 2200f));
-        AddBox(stage, new Rect2(x1, FloorY - 2000f, 40f, 2200f));
+        AddBox(stage, new Rect2(x0, FloorY, x1 - x0, 200f * Dp));
+        AddBox(stage, new Rect2(x0 - 40f * Dp, FloorY - 2000f * Dp, 40f * Dp, 2200f * Dp));
+        AddBox(stage, new Rect2(x1, FloorY - 2000f * Dp, 40f * Dp, 2200f * Dp));
         return stage;
     }
 
@@ -358,8 +362,8 @@ public partial class FlowCheck : Node
 
     private async Task ProbeResolvedInvincibility()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        CharacterController pixo = Fighter(stage, "Pixolotl", new Vector2(1000f, FloorY - 32f), out VirtualPad pad);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        CharacterController pixo = Fighter(stage, "Pixolotl", new Vector2(1000f * Dp, FloorY - 32f * Dp), out VirtualPad pad);
         pad.Hold(ControlAction.MoveRight);
         await Ticks(40);                      // walk a little: frames for the Shift to rewind
         pad.ReleaseAll();
@@ -387,9 +391,9 @@ public partial class FlowCheck : Node
 
     private async Task ProbeYukaisRope()
     {
-        Node2D stage = BuildStage(0f, 3000f);
-        AddBox(stage, new Rect2(1600f, FloorY - 600f, 60f, 600f));       // a wall 18 m to her right
-        CharacterController pome = Fighter(stage, "Pomegraknight", new Vector2(1040f, FloorY - 32f), out VirtualPad pad);
+        Node2D stage = BuildStage(0f, 3000f * Dp);
+        AddBox(stage, new Rect2(1600f * Dp, FloorY - 600f * Dp, 60f * Dp, 600f * Dp));       // a wall 18 m to her right
+        CharacterController pome = Fighter(stage, "Pomegraknight", new Vector2(1040f * Dp, FloorY - 32f * Dp), out VirtualPad pad);
         await Ticks(20);
         var state = new ProtagonistState("Pomegraknight") { HeldItemDefId = "yukais_rope", HeldItemInstanceId = "check" };
         var rope = new ItemRuntime(pome, state);
@@ -409,7 +413,7 @@ public partial class FlowCheck : Node
             if (!rope.RopeDragging) { letGo = true; break; }
         }
         await Ticks(20);
-        float gap = 1600f - pome.GlobalPosition.X;
+        float gap = 1600f * Dp - pome.GlobalPosition.X;
         Expect(used, $"rope: Yukai's Rope found no wall 18 m ahead ({reason})");
         Expect(letGo && seconds <= YukaisRopeBehavior.MaxDragSeconds + 0.05f, $"rope: the drag must let go at the wall, not hold on for ever ({(letGo ? $"let go after {seconds:0.00} s" : "still pulling after 4 s")}) (#12)");
         Expect(gap < Units.Px(1.5f) && Mathf.Abs(pome.Velocity.X) < Units.Px(1f), $"rope: she must end at the wall, at rest ({M(gap)} m short, moving {M(pome.Velocity.X)} m/s)");
@@ -433,11 +437,11 @@ public partial class FlowCheck : Node
     /// <summary>A volume a fighter swims in refills her jumps; a kit volume does not.</summary>
     private async Task ProbeKitVolumeJumps()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        Volume(stage, new Rect2(600f, FloorY - 1200f, 400f, 1000f), swimmable: false);
-        Volume(stage, new Rect2(2600f, FloorY - 1200f, 400f, 1000f), swimmable: true);
-        CharacterController inKit = Fighter(stage, "Pomegraknight", new Vector2(800f, FloorY - 700f), out _);
-        CharacterController inSea = Fighter(stage, "Pomegraknight", new Vector2(2800f, FloorY - 700f), out _);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        Volume(stage, new Rect2(600f * Dp, FloorY - 1200f * Dp, 400f * Dp, 1000f * Dp), swimmable: false);
+        Volume(stage, new Rect2(2600f * Dp, FloorY - 1200f * Dp, 400f * Dp, 1000f * Dp), swimmable: true);
+        CharacterController inKit = Fighter(stage, "Pomegraknight", new Vector2(800f * Dp, FloorY - 700f * Dp), out _);
+        CharacterController inSea = Fighter(stage, "Pomegraknight", new Vector2(2800f * Dp, FloorY - 700f * Dp), out _);
         await Ticks(40);                      // past the coyote grace: her one jump is forfeited
         Expect(inKit.JumpsRemaining == 0, $"jumps: inside a kit volume (not swimmable) her jump must stay spent, not refill every tick ({inKit.JumpsRemaining}) (#17)");
         Expect(inSea.JumpsRemaining == inSea.JumpCharges, $"jumps: inside a volume she swims in her jumps stay full ({inSea.JumpsRemaining}/{inSea.JumpCharges})");
@@ -449,8 +453,8 @@ public partial class FlowCheck : Node
     /// star — it explodes — and launches her.</summary>
     private async Task ProbeStarJump()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        CharacterController cleo = Fighter(stage, "Cleopastar", new Vector2(1000f, FloorY - 32f), out VirtualPad pad);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        CharacterController cleo = Fighter(stage, "Cleopastar", new Vector2(1000f * Dp, FloorY - 32f * Dp), out VirtualPad pad);
         await Ticks(110);                     // her magazine starts empty: one Glow per 1.5 s
         // A star thrown up and to the right: it flies its 8 m, then hovers.
         pad.Aim = cleo.GlobalPosition + new Vector2(Units.Px(5f), -Units.Px(8f));
@@ -496,9 +500,9 @@ public partial class FlowCheck : Node
         var lines = new List<string>();
 
         // Sifu Pangda's palm is a melee blow to anything that listens for one (Kashaya).
-        Node2D stage = BuildStage(0f, 4000f);
-        CharacterController pangda = Fighter(stage, "Sifu Pangda", new Vector2(1000f, FloorY - 32f), out VirtualPad pad);
-        CharacterController dummy = Dummy(stage, new Vector2(1000f + Units.Px(1.5f), FloorY - 32f));
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        CharacterController pangda = Fighter(stage, "Sifu Pangda", new Vector2(1000f * Dp, FloorY - 32f * Dp), out VirtualPad pad);
+        CharacterController dummy = Dummy(stage, new Vector2(1000f * Dp + Units.Px(1.5f), FloorY - 32f * Dp));
         int melee = 0;
         pangda.MeleeDamageDealt += (_, dealt) => { if (dealt > 0f) melee++; };
         await Ticks(20);
@@ -512,9 +516,9 @@ public partial class FlowCheck : Node
         // Cleopastar's star and PumpKing's head credit their thrower.
         foreach ((string id, float range) in new[] { ("Cleopastar", 4f), ("PumpKing", 3f) })
         {
-            stage = BuildStage(0f, 4000f);
-            CharacterController thrower = Fighter(stage, id, new Vector2(1000f, FloorY - 32f), out pad);
-            dummy = Dummy(stage, new Vector2(1000f + Units.Px(range), FloorY - 32f));
+            stage = BuildStage(0f, 4000f * Dp);
+            CharacterController thrower = Fighter(stage, id, new Vector2(1000f * Dp, FloorY - 32f * Dp), out pad);
+            dummy = Dummy(stage, new Vector2(1000f * Dp + Units.Px(range), FloorY - 32f * Dp));
             float credited = 0f;
             thrower.DamageDealt += dealt => credited += dealt;
             await Ticks(110);                 // Cleopastar's magazine starts empty: one Glow per 1.5 s
@@ -533,9 +537,9 @@ public partial class FlowCheck : Node
 
     private async Task ProbeFireTornado()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        var pome = (Pomegraknight)Fighter(stage, "Pomegraknight", new Vector2(1000f, FloorY - 32f), out VirtualPad pad);
-        CharacterController dummy = Dummy(stage, new Vector2(1000f + Units.Px(2.5f), FloorY - 32f));
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        var pome = (Pomegraknight)Fighter(stage, "Pomegraknight", new Vector2(1000f * Dp, FloorY - 32f * Dp), out VirtualPad pad);
+        CharacterController dummy = Dummy(stage, new Vector2(1000f * Dp + Units.Px(2.5f), FloorY - 32f * Dp));
         var hits = new List<string>();
         void Heard(HitCue hit) { if (hit.Victim == dummy) hits.Add(hit.AttackAction); }
         CueBus.HitLanded += Heard;
@@ -580,13 +584,13 @@ public partial class FlowCheck : Node
 
     private async Task ProbePoopPuddle()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        CharacterController pome = Fighter(stage, "Pomegraknight", new Vector2(1000f, FloorY - 32f), out _);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        CharacterController pome = Fighter(stage, "Pomegraknight", new Vector2(1000f * Dp, FloorY - 32f * Dp), out _);
         await Ticks(20);
         float hp = pome.CurrentHP;
-        var puddle = new PoopHazard { BoxSize = new Vector2(96f, 24f), Damage = 30f, Life = 3f };
+        var puddle = new PoopHazard { BoxSize = new Vector2(96f * Dp, 24f * Dp), Damage = 30f, Life = 3f };
         stage.AddChild(puddle);
-        puddle.GlobalPosition = new Vector2(1000f, FloorY - 12f);
+        puddle.GlobalPosition = new Vector2(1000f * Dp, FloorY - 12f * Dp);
         await Ticks(200);                     // its whole 3 s and more
         float lost = hp - pome.CurrentHP;
         Expect(Mathf.IsEqualApprox(lost, 30f, 0.5f), $"puddle: standing in a seagull's puddle for its 3 s cost {lost:0} HP; FOES §4 says 30 on contact (#11)");
@@ -796,9 +800,9 @@ public partial class FlowCheck : Node
     /// turns at the wall, comes back and is reclaimed by walking into it; its two days start.</summary>
     private async Task ProbeDd()
     {
-        Node2D stage = BuildStage(600f, 2200f);
-        CharacterController pome = Fighter(stage, "Pomegraknight", new Vector2(1000f, FloorY - 32f), out VirtualPad pad);
-        CharacterController target = Dummy(stage, new Vector2(1400f, FloorY - 32f));
+        Node2D stage = BuildStage(600f * Dp, 2200f * Dp);
+        CharacterController pome = Fighter(stage, "Pomegraknight", new Vector2(1000f * Dp, FloorY - 32f * Dp), out VirtualPad pad);
+        CharacterController target = Dummy(stage, new Vector2(1400f * Dp, FloorY - 32f * Dp));
         await Ticks(20);
         var state = new ProtagonistState("Pomegraknight") { HeldItemDefId = RunState.DdItemId, HeldItemInstanceId = "dd-check" };
         var dd = new ItemRuntime(pome, state);
@@ -839,8 +843,8 @@ public partial class FlowCheck : Node
     /// its max HP grows keeping its share; swapped keys walk it the other way.</summary>
     private async Task ProbeItemBodies()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        CharacterController body = Fighter(stage, "Pomegraknight", new Vector2(2000f, FloorY - 32f), out VirtualPad pad);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        CharacterController body = Fighter(stage, "Pomegraknight", new Vector2(2000f * Dp, FloorY - 32f * Dp), out VirtualPad pad);
         await Ticks(10);
         ItemRuntime feather = ItemRuntime.ForPossession(body, RunState.FeatherItemId, "feather-check");
         Expect(Mathf.IsEqualApprox(body.GravityScale, 0.8f) && !feather.IsUsable && !feather.TryUse(out _),
@@ -876,7 +880,7 @@ public partial class FlowCheck : Node
         var crab = ResourceLoader.Load<PackedScene>("res://Scenes/Foes/CrabFoe.tscn").Instantiate<CrabFoe>();
         crab.Rng = new RandomNumberGenerator { Seed = seed };
         stage.AddChild(crab);
-        crab.GlobalPosition = new Vector2(x, FloorY - 22f);
+        crab.GlobalPosition = new Vector2(x, FloorY - 22f * Dp);
         crab.Init(1);
         crab.OverrideMaxHp(5000f);
         return crab;
@@ -888,10 +892,10 @@ public partial class FlowCheck : Node
     /// side never went dark; its two days start.</summary>
     private async Task ProbeTheVoid()
     {
-        Node2D stage = BuildStage(0f, 4000f);
-        CharacterController pome = Fighter(stage, "Pomegraknight", new Vector2(1000f, FloorY - 32f), out _);
-        CharacterController boss = Dummy(stage, new Vector2(1800f, FloorY - 32f));
-        CrabFoe crab = Crab(stage, 2400f, 7);
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        CharacterController pome = Fighter(stage, "Pomegraknight", new Vector2(1000f * Dp, FloorY - 32f * Dp), out _);
+        CharacterController boss = Dummy(stage, new Vector2(1800f * Dp, FloorY - 32f * Dp));
+        CrabFoe crab = Crab(stage, 2400f * Dp, 7);
         await Ticks(10);
         var state = new ProtagonistState("Pomegraknight") { HeldItemDefId = RunState.VoidItemId, HeldItemInstanceId = "void-check" };
         var theVoid = new ItemRuntime(pome, state);
@@ -908,7 +912,7 @@ public partial class FlowCheck : Node
         Expect(state.HeldItemDayCooldownRemaining == 2, $"void: its two days must start ({state.HeldItemDayCooldownRemaining})");
         theVoid.Dispose();                     // the holder is switched out: the darkness stays
         await Ticks(120);
-        CrabFoe late = Crab(stage, 3000f, 9);  // a foe that arrives in the dark
+        CrabFoe late = Crab(stage, 3000f * Dp, 9);  // a foe that arrives in the dark
         await Ticks(2);
         Expect(late.SightLimitPx == 0f && boss.SightLimitPx == 0f,
             $"void: a foe arriving in the dark must be blinded too, and a switch must not lift it (late {M(late.SightLimitPx)} m, boss {M(boss.SightLimitPx)} m)");

@@ -3,9 +3,9 @@ using System;
 
 public partial class Player : CharacterBody2D
 {
-    [Export] public float Speed = 300f;
-    [Export] public float JumpVelocity = -450f;
-    [Export] public float Gravity = 980f;
+    [Export] public float Speed = Units.Px(9.375f);
+    [Export] public float JumpVelocity = -Units.Px(14.0625f);
+    [Export] public float Gravity = Units.Px(30.625f);
     [Export] public float AttackDuration = 0.2f;
 
     private Sprite2D _sprite;

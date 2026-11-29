@@ -9,7 +9,7 @@ public partial class WindSway : Node
 {
     [Export] public NodePath VisualPath = "../Sprite2D";
     [Export] public float MaxAngleDegrees = 7f;
-    [Export] public float MaxOffsetPixels = 8f;
+    [Export] public float MaxOffsetPixels = Units.ViewPx(8f);
     [Export] public float CyclesPerSecond = 1.7f;
     [Export] public float PhaseOffset = 0f;
 

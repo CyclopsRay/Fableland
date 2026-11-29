@@ -137,8 +137,7 @@ public partial class MapEditor : Control
 
 		// Item 6: load the global per-tile-kind effect overrides before the first draw so the
 		// "Show effect areas" overlay already reflects saved masks.
-		_effectStorePath = ProjectSettings.GlobalizePath("user://tile_effects.json");
-		TileEffectStore.Load(_effectStorePath, out var effectWarnings);
+		_effectStorePath = TileEffectStore.LoadFromFolder(ProjectSettings.GlobalizePath("user://"), out var effectWarnings);
 		foreach (var w in effectWarnings) GD.PushWarning("[MapEditor] " + w);
 
 		BuildUi();
@@ -175,18 +174,26 @@ public partial class MapEditor : Control
 		doc = null;
 		savePath = null;
 
+		// A map is opened from this build's folder, or from the older build's if this build
+		// has no copy yet (it is upgraded to the 1 m grid as it loads); it is always saved to
+		// this build's folder (UserMapStore).
+		string userRoot = ProjectSettings.GlobalizePath("user://");
 		if (EditorLaunch.MapId != null)
 		{
-			savePath = ProjectSettings.GlobalizePath("user://maps/" + EditorLaunch.MapId + ".json");
-			doc = MapJson.Load(savePath, out var warnings);
-			foreach (var w in warnings) GD.PushWarning("[MapEditor] " + w);
+			string openPath = UserMapStore.Find(userRoot, EditorLaunch.MapId);
+			if (openPath != null)
+			{
+				doc = MapJson.Load(openPath, out var warnings);
+				foreach (var w in warnings) GD.PushWarning("[MapEditor] " + w);
+			}
+			savePath = UserMapStore.SavePath(userRoot, EditorLaunch.MapId);
 		}
 		EditorLaunch.MapId = null;
 
 		if (doc == null)
 		{
 			doc = MapDocument.CreateNew("Untitled");
-			savePath = ProjectSettings.GlobalizePath("user://maps/" + doc.Id + ".json");
+			savePath = UserMapStore.SavePath(userRoot, doc.Id);
 		}
 	}
 
@@ -506,7 +513,7 @@ public partial class MapEditor : Control
 		_nudgeLabel = new Label
 		{
 			Text = "",
-			TooltipText = "Alt + arrow keys slide the selected tiles a quarter cell (0.5 m).\n" +
+			TooltipText = "Alt + arrow keys slide the selected tiles a quarter cell (0.25 m).\n" +
 				"Ground and other terrain stay on the grid.",
 			MouseFilter = Control.MouseFilterEnum.Pass,
 		};
@@ -584,9 +591,9 @@ public partial class MapEditor : Control
 		body.AddChild(new Label { Text = "Foe-spawn marker row rules (−1 means no limit)" });
 		var rows = new HBoxContainer();
 		rows.AddChild(new Label { Text = "Crab max Y", CustomMinimumSize = new Vector2(92f, 0f) });
-		_mapCrabMaxY = MakeMetadataSpin(-1, 255, -1); rows.AddChild(_mapCrabMaxY);
+		_mapCrabMaxY = MakeMetadataSpin(-1, MapLayerData.MaxGridHeight - 1, -1); rows.AddChild(_mapCrabMaxY);
 		rows.AddChild(new Label { Text = "Seagull min Y", CustomMinimumSize = new Vector2(98f, 0f) });
-		_mapSeagullMinY = MakeMetadataSpin(-1, 255, -1); rows.AddChild(_mapSeagullMinY);
+		_mapSeagullMinY = MakeMetadataSpin(-1, MapLayerData.MaxGridHeight - 1, -1); rows.AddChild(_mapSeagullMinY);
 		body.AddChild(rows);
 
 		_mapAttributesDialog.GetOkButton().Text = "Apply";
@@ -896,11 +903,12 @@ public partial class MapEditor : Control
 		_effectGridCols = def.FootprintW * ShapeDef.SubcellsPerAxis;
 		int rows = def.FootprintH * ShapeDef.SubcellsPerAxis;
 
-		// Scale sub-cells so the grid fits within ~320×240 px.
-		const float maxGridW = 320f;
-		const float maxGridH = 240f;
+		// Scale sub-cells so the grid fits within ~420×400 px: a footprint counts 1 m cells now,
+		// so the tallest kind (the lifeguard tower, 8 × 16) is 32 × 64 sub-cells.
+		const float maxGridW = 420f;
+		const float maxGridH = 400f;
 		const float maxSubCell = 42f;
-		const float minSubCell = 12f;
+		const float minSubCell = 6f;
 		_effectSubCellSize = Mathf.Clamp(
 			Mathf.Min(maxGridW / _effectGridCols, maxGridH / rows),
 			minSubCell, maxSubCell);

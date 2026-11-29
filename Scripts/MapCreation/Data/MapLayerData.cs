@@ -18,9 +18,14 @@ public sealed class MapLayerData
     public const string RoleFarview = "farview";
     public const string RoleBattlefield = "battlefield";
     public const string RoleCloseview = "closeview";
-    public const int DefaultGridWidth = 64;
-    public const int DefaultGridHeight = 36;
-    public const int DefaultLoopGridWidth = 16;
+    // In 1 m cells: a new battlefield is 128 m × 72 m, a new loop strip repeats every 32 m.
+    public const int DefaultGridWidth = 128;
+    public const int DefaultGridHeight = 72;
+    public const int DefaultLoopGridWidth = 32;
+
+    /// <summary>The largest grid a layer may have (the loader clamps to it): 1024 m × 512 m.</summary>
+    public const int MaxGridWidth = 1024;
+    public const int MaxGridHeight = 512;
 
     public string Role { get; set; } = RoleBattlefield;
     public string Name { get; set; } = "Layer";
@@ -52,8 +57,8 @@ public sealed class MapLayerData
     public float AutoScrollX { get; set; }
     public float AutoScrollY { get; set; }
 
-    /// <summary>Per-layer grid size; battlefield/non-loop default 64x36 and a new looping
-    /// Farview defaults to a 16-cell-wide repeat strip (GDD §1.2).</summary>
+    /// <summary>Per-layer grid size; battlefield/non-loop default 128x72 and a new looping
+    /// Farview defaults to a 32-cell-wide repeat strip (GDD §1.2).</summary>
     public int GridW { get; set; } = DefaultGridWidth;
     public int GridH { get; set; } = DefaultGridHeight;
 

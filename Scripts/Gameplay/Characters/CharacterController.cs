@@ -48,7 +48,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	public float UltChargePerSecond;
 
 	[ExportGroup("Movement")]
-	[Export] public float MoveSpeed = 320f;              // ~10 m/s target
+	[Export] public float MoveSpeed = Units.Px(10f);              // ~10 m/s target
 	[Export] public float JumpVelocity = -Units.JumpSpeed; // -1024 px/s (8 m jump)
 	[Export] public float Gravity = Units.Gravity;         // 2048 px/s²
 	[Export] public int MaxJumps = 2;                      // jumps before touching down again
@@ -56,11 +56,11 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	[Export] public float CoyoteTime = 0.2f;               // grace window after leaving a surface
 
 	[ExportGroup("Momentum")]
-	[Export] public float GroundAccel = 3200f;   // intent horizontal accel on ground
-	[Export] public float AirAccel = 1900f;      // …in the air
-	[Export] public float GroundFriction = 3000f;// intent decel when no input, grounded
-	[Export] public float AirFriction = 700f;    // …in the air
-	[Export] public float ExternalDamping = 900f;// px/s² decay of external (knockback) velocity
+	[Export] public float GroundAccel = Units.Px(100f);   // intent horizontal accel on ground
+	[Export] public float AirAccel = Units.Px(59.375f);      // …in the air
+	[Export] public float GroundFriction = Units.Px(93.75f);// intent decel when no input, grounded
+	[Export] public float AirFriction = Units.Px(21.875f);    // …in the air
+	[Export] public float ExternalDamping = Units.Px(28.125f);// px/s² decay of external (knockback) velocity
 
 	[ExportGroup("Debug")]
 	[Export] public bool ShowDebugRanges = true;

@@ -6,3 +6,4 @@
 [node name="TsunamiTrigger" type="Area2D"]
 script = ExtResource("1")
 TsunamiScene = ExtResource("2")
+metadata/pixels_per_meter = 64

@@ -106,6 +106,9 @@ public partial class VfxGallery : Node2D
         try
         {
             if (director == null) throw new InvalidOperationException("no VfxDirector autoload");
+            // The sheets are laid out in design pixels and looked at with no camera; only the
+            // fights at the end are the world (Fight sets the world's scale for itself).
+            director.WorldScale = 1f;
             await Frames(8);
             director.Unlimited = true;
             director.CullOffscreen = false;
@@ -361,6 +364,7 @@ public partial class VfxGallery : Node2D
         _backdrop.Visible = false;
         ClearFurniture();
         _missionStarted = false;
+        VfxDirector.Instance.WorldScale = Units.WorldPerViewPixel;   // a real arena, through a fighter's camera
         var arena = ResourceLoader.Load<PackedScene>("res://Scenes/Arena.tscn").Instantiate<GameManager>();
         arena.DebugMission = MissionType.Slaughter;
         arena.DebugCombatMapPath = "res://Maps/" + map + ".json";
@@ -393,7 +397,7 @@ public partial class VfxGallery : Node2D
         {
             var crab = ResourceLoader.Load<PackedScene>("res://Scenes/Foes/CrabFoe.tscn").Instantiate<CrabFoe>();
             entities.AddChild(crab);
-            crab.GlobalPosition = player.GlobalPosition + new Vector2(dx, -6f);
+            crab.GlobalPosition = player.GlobalPosition + new Vector2(dx, -6f) * Units.WorldPerViewPixel;   // staged in design pixels
             crab.Init(3);
             return crab;
         }
@@ -428,7 +432,7 @@ public partial class VfxGallery : Node2D
 
         // A kill: the third slash finishing a crab (a Medium hit, as her real one is).
         await Stage(80f);
-        staged[0].TakeHit(new HitInfo(4000f, new Vector2(260f, -160f)).From(player, "ba", 3, Fableland.Data.HitWeight.Medium), player.GlobalPosition);
+        staged[0].TakeHit(new HitInfo(4000f, new Vector2(260f, -160f) * Units.WorldPerViewPixel).From(player, "ba", 3, Fableland.Data.HitWeight.Medium), player.GlobalPosition);
         await Shot(tag + "_4a_kill_flash");
         LogCamera("a kill");
         await Frames(6);
@@ -438,7 +442,7 @@ public partial class VfxGallery : Node2D
         // The player is hit: the flash on her, in this arena's flash colour.
         await Stage(72f);
         player.Invincible = false;
-        player.TakeHit(new HitInfo(36f, new Vector2(-220f, -120f)).From(staged[0], "contact"), staged[0].GlobalPosition);
+        player.TakeHit(new HitInfo(36f, new Vector2(-220f, -120f) * Units.WorldPerViewPixel).From(staged[0], "contact"), staged[0].GlobalPosition);
         await Shot(tag + "_5a_player_hit");
         LogCamera("the player hit");
         await Frames(2);
@@ -487,6 +491,7 @@ public partial class VfxGallery : Node2D
         GetTree().Paused = false;
         arena.QueueFree();
         await Frames(6);
+        VfxDirector.Instance.WorldScale = 1f;
     }
 
     /// <summary>Press the debug overlay's own toggle, as a user would.</summary>

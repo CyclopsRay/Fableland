@@ -20,29 +20,29 @@ internal static class LoongTileSet
 
     public static IEnumerable<TileDef> Defs()
     {
-        float cell = MapGrid.PixelsPerCell;
+        float module = MapGrid.ModulePx;   // effect areas below are fractions of the 2 m module this kit was drawn on
 
         yield return RealmTiles.Ground(Set, Dir, "ground.pl_terrace", "Palace Terrace", "#4B2A7A", "ground_pl_terrace", "terrain.pl_terrace");
 
-        yield return RealmTiles.Platform(Set, Dir, "platform.pl_bridge", "Moon Bridge", 4, 1, "#1E4FA3", "platform_pl_bridge");
-        yield return RealmTiles.Platform(Set, Dir, "platform.pl_lotus", "Lotus Pad", 2, 1, "#74C095", "platform_pl_lotus");
-        yield return RealmTiles.Platform(Set, Dir, "platform.pl_roof", "Palace Roof", 5, 1, "#EDBE3C", "platform_pl_roof");
+        yield return RealmTiles.Platform(Set, Dir, "platform.pl_bridge", "Moon Bridge", 8, 2, "#1E4FA3", "platform_pl_bridge");
+        yield return RealmTiles.Platform(Set, Dir, "platform.pl_lotus", "Lotus Pad", 4, 2, "#74C095", "platform_pl_lotus");
+        yield return RealmTiles.Platform(Set, Dir, "platform.pl_roof", "Palace Roof", 10, 2, "#EDBE3C", "platform_pl_roof");
 
-        yield return RealmTiles.Soft(Set, Dir, "softvolume.pl_cloud", "Auspicious Cloud", 3, 2, "#F4EAD4", "softvolume_pl_cloud", CloudStagnation);
-        yield return RealmTiles.Soft(Set, Dir, "softvolume.pl_cloud_trail", "Trailing Cloud", 4, 2, "#F4EAD4", "softvolume_pl_cloud_trail", CloudStagnation);
-        yield return RealmTiles.Soft(Set, Dir, "softvolume.pl_cloud_small", "Cloud Wisp", 2, 1, "#F4EAD4", "softvolume_pl_cloud_small", CloudStagnation);
+        yield return RealmTiles.Soft(Set, Dir, "softvolume.pl_cloud", "Auspicious Cloud", 6, 4, "#F4EAD4", "softvolume_pl_cloud", CloudStagnation);
+        yield return RealmTiles.Soft(Set, Dir, "softvolume.pl_cloud_trail", "Trailing Cloud", 8, 4, "#F4EAD4", "softvolume_pl_cloud_trail", CloudStagnation);
+        yield return RealmTiles.Soft(Set, Dir, "softvolume.pl_cloud_small", "Cloud Wisp", 4, 2, "#F4EAD4", "softvolume_pl_cloud_small", CloudStagnation);
 
         // The cold is the pearl and its rime, not the stand it sits on.
-        yield return RealmTiles.Hazard(Set, Dir, "hazard.pl_frost_pearl", "Frost Pearl", 2, 1, "#7FD6EC", "hazard_pl_frost_pearl",
-            "res://Scenes/FreezeHazard.tscn", ShapeDef.Circle(cell, cell * 0.42f, cell * 0.40f));
+        yield return RealmTiles.Hazard(Set, Dir, "hazard.pl_frost_pearl", "Frost Pearl", 4, 2, "#7FD6EC", "hazard_pl_frost_pearl",
+            "res://Scenes/FreezeHazard.tscn", ShapeDef.Circle(module, module * 0.42f, module * 0.40f));
 
-        yield return RealmTiles.Deco(Set, Dir, "deco.pl_dragon_column", "Dragon Column", 1, 5, "#C5382C", "deco_pl_dragon_column");
-        yield return RealmTiles.Deco(Set, Dir, "deco.pl_moon_gate", "Moon Gate", 4, 4, "#F4EAD4", "deco_pl_moon_gate");
-        yield return RealmTiles.Deco(Set, Dir, "deco.pl_palace_far", "Far Palace", 10, 6, "#8A6A3A", "deco_pl_palace_far");
-        yield return RealmTiles.Deco(Set, Dir, "deco.pl_cloud_sea", "Sea of Clouds", 16, 4, "#2CB5A8", "deco_pl_cloud_sea");
-        yield return RealmTiles.Deco(Set, Dir, "deco.pl_lantern", "Palace Lantern", 1, 2, "#C5382C", "deco_pl_lantern");
-        yield return RealmTiles.Deco(Set, Dir, "deco.pl_moon", "Night Pearl", 4, 4, "#F4EAD4", "deco_pl_moon");
-        yield return RealmTiles.Deco(Set, Dir, "deco.pl_sky", "Heaven's Night", 8, 10, "#5A2E86", "deco_pl_sky");
-        yield return RealmTiles.Deco(Set, Dir, "deco.pl_banner", "Court Banner", 1, 3, "#1E4FA3", "deco_pl_banner");
+        yield return RealmTiles.Deco(Set, Dir, "deco.pl_dragon_column", "Dragon Column", 2, 10, "#C5382C", "deco_pl_dragon_column");
+        yield return RealmTiles.Deco(Set, Dir, "deco.pl_moon_gate", "Moon Gate", 8, 8, "#F4EAD4", "deco_pl_moon_gate");
+        yield return RealmTiles.Deco(Set, Dir, "deco.pl_palace_far", "Far Palace", 20, 12, "#8A6A3A", "deco_pl_palace_far");
+        yield return RealmTiles.Deco(Set, Dir, "deco.pl_cloud_sea", "Sea of Clouds", 32, 8, "#2CB5A8", "deco_pl_cloud_sea");
+        yield return RealmTiles.Deco(Set, Dir, "deco.pl_lantern", "Palace Lantern", 2, 4, "#C5382C", "deco_pl_lantern");
+        yield return RealmTiles.Deco(Set, Dir, "deco.pl_moon", "Night Pearl", 8, 8, "#F4EAD4", "deco_pl_moon");
+        yield return RealmTiles.Deco(Set, Dir, "deco.pl_sky", "Heaven's Night", 16, 20, "#5A2E86", "deco_pl_sky");
+        yield return RealmTiles.Deco(Set, Dir, "deco.pl_banner", "Court Banner", 2, 6, "#1E4FA3", "deco_pl_banner");
     }
 }

@@ -11,7 +11,7 @@ using System.Collections.Generic;
 /// </summary>
 public partial class PomeSeed : Area2D
 {
-    [Export] public float FallGravity = 1200f;   // avoid hiding Area2D.Gravity
+    [Export] public float FallGravity = Units.Px(37.5f);   // avoid hiding Area2D.Gravity
     [Export] public float Lifetime = 6f;
     [Export] public float DamageFirst = 30f;
     [Export] public float DamageSubsequent = 6f;
@@ -88,7 +88,7 @@ public partial class PomeSeed : Area2D
                 _waveHits?.Add(id);
             }
 
-            Vector2 knock = (_velocity.LengthSquared() > 0.01f ? _velocity.Normalized() : Vector2.Down) * 80f;
+            Vector2 knock = (_velocity.LengthSquared() > 0.01f ? _velocity.Normalized() : Vector2.Down) * Units.Px(2.5f);
             // A projectile's hit: the victim is held for it, the owner never is.
             float dealt = e.TakeHit(new HitInfo(dmg * _dmgMult, knock, 0.1f)   // small gain-no for seeds
                 .FromRanged(_cueOwner, "s2.seed", _damageOwner), GlobalPosition);

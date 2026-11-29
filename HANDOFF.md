@@ -10,21 +10,61 @@ shelter, merged from a parallel session), **v0.12.10** (the plantation and the e
 altar in the hub's room), **v0.12.11** (PumpKing's ultimate, the Black Prison, merged from the
 other parallel session), **v0.12.12** (THE VOID's darkness — every item now has its behaviour)
 **v0.12.13** (the owner's answers: the Black Prison's size rule, silenced items, each
-fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) and **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window). **Replace this file at every hand-off:** it describes
+fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) and **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. The art line — the pilot merged, the owner's answers, five parallel sessions (2026-11-28)
+## 0. The art line — 64 px per metre and the Rika clips landed, the owner's answers, the sessions still out (2026-11-29)
 
-*Written at v0.12.22, on the art line's branch; §1 onward is as v0.12.21 left it, except the
-pilot's bullet in §1.*
+*Written at v0.12.22 and brought up to date at each landing (now v0.12.24); §1 onward is as
+v0.12.21 left it, except the pilot's bullet in §1, the table and the check counts in §2, the
+answered questions in §4 and three lines in §5.*
 
-- **Branch `claude/art-pilot-phase-1-8db562`, v0.12.22** (worktree
-  `.claude/worktrees/recruitment-shelter-map-4f6988`): `main`'s v0.12.21 plus the art pilot's
-  two commits (v0.12.16 the VK-B arena slice, v0.12.17 the crab), merged. **Not pushed; `main`
-  and `LocalTimeScale` are still v0.12.21.** It is the common base of the five sessions below
-  and the branch their work is landed on, one at a time, by whoever integrates. The version
-  trio, `KNOWLEDGE.md`, `Migration.md` and this file are the integrator's: a session commits
-  unversioned on its own branch and hands its text over in `Docs/_handoff/<name>.md`.
+- **Branch `claude/art-pilot-phase-1-8db562`, v0.12.24** (worktree
+  `.claude/worktrees/recruitment-shelter-map-4f6988`): `main`'s v0.12.21, the art pilot's two
+  commits merged (v0.12.22), the `scale-64` session's branch merged (v0.12.23) and the
+  `rika-anim` session's five commits merged (v0.12.24). **Not
+  pushed; `main` and `LocalTimeScale` are still v0.12.21.** It is the branch the sessions' work
+  is landed on, one at a time, on the owner's word, by whoever integrates. The version trio,
+  `KNOWLEDGE.md`, `Migration.md`, `CLAUDE.md` / `AGENTS.md` and this file are the integrator's:
+  a session commits unversioned on its own branch and hands its text over in
+  `Docs/_handoff/<name>.md` (those files stay in the tree as each session's record).
+- **Landed 2026-11-29, on the owner's "Yes, land both": the world is 64 px per metre on a 1 m
+  grid (v0.12.23).** Nothing changed in metres or seconds, and the view is the same: the camera
+  rests at zoom 0.5 (`Units.ViewZoom`), a screen is still 36 m × 20.25 m. **The picture is the
+  same, not sharper** — what changed is that art drawn at 64 px/m sits 1:1 on the world's
+  pixels, and every position, shape and tile is on a grid twice as fine. Read
+  `Tools/scale64/README.md` (the rules; the recipe for a branch cut before the change) and
+  `Docs/_handoff/scale-64.md` (§5 the art that is now enlarged 2× and waits for a repaint; §6
+  what is not done). **Not done there:** ground art for a 1 m step (the atlases are painted for
+  the 2 m cell, so a 1 m step can show a seam); the map kit still composes on the 2 m plan; the
+  map browser and the editor were opened once on the new grid and not driven by hand (painting,
+  the effect painter, saving, the playtest); no capture at a 2× window. **Saved maps:** this
+  build writes `user://maps_1m` and `user://tile_effects_1m.json` and only reads the older
+  ones, so a checkout at v0.12.22 or older and this one do not see each other's later edits.
+- **Landed with it (v0.12.24): Rika is the animation tool for a character that has a still**
+  (the owner: "for the animation generation, let's use rika-ai.com instead of image-2.5 from
+  tripo"). `Tools/rika/` (`rika.py` the API client and `keycheck`; `sheet.py` the reference
+  going in and the keyed sheet coming out; jobs as data), five Pixolotl clips at 256 × 256
+  (`hurt`, `overcharge`, `stun`, `swim`, `rewind`) and her bubble art from Unity, and
+  `Docs/Art/RikaAnimation.md` — read its §0 (the verdict, and its advice for the crab) before
+  animating anything. 142 Rika credits are left of 206 (8 per 256 px clip, three jobs at a
+  time). **No clip is played by the game yet.**
+- **Still out, each on its own branch cut from v0.12.22** (state on 2026-11-29; every session
+  was told to merge this branch into its own before its next scene, map or unit change —
+  `Tools/scale64/README.md` §2 has a paragraph per session):
+  - `claude/rika-pixolotl-animation-ff90e0` — **the hook-up of Pixolotl's clips.** After the
+    five clips the owner told that session "Yes, hook them up" (its note). Started in its
+    worktree and uncommitted on 2026-11-29: a newer `Docs/_handoff/rika-anim.md` (the plan:
+    track layout, two body sizes, `SpriteFit`, the states) and
+    `Tools/rika/animators/pixolotl.json`; nothing under `Scenes/` or `Scripts/` is changed
+    yet. The `rika-anim.md` in this tree is the older, committed one.
+  - `claude/beach-look-c-art-pipeline-4aab17` — a home per realm for concept art
+    (`Docs/Art/Realms/<Realm>/`), the old watercolour ground deleted, the backdrop-as-layers
+    tooling; four town and castle concepts generated for the owner's review.
+  - `claude/vk-foes-crab-redesign-06f308` — the crab's walking tilt, sizes in metres, the boss
+    crab at 2×, the seagull and poop tooling on stand-in art; the crab design sheet is next.
+  - `claude/protagonist-mugshots-32ce28` — the HUD swaps a face per HP band (Unity's six faces
+    as stand-ins); Pomegraknight's redrawn set (`MUG-POME-A`) is next.
 - **The owner's answers to the pilot's seven questions (2026-11-28):**
   1. **Beach look: C, closer to the concept's glow.** "We need to generate the background
      picture separately, give Tripo our concept map as input (I'd suggest first generate art
@@ -38,8 +78,8 @@ pilot's bullet in §1.*
   4. **The five older `seashore*` maps: A** — the evening sky.
   5. **House rules for all nine worlds: 64 px per metre, and the grid 1 m, decoration too** —
      "everything is more fine-grained. This is a fundamental and systematic change and needs
-     to be done asap." (The light cap on walkable tops and "nothing hangs into the fighting
-     band" were not answered.)
+     to be done asap." **Built: v0.12.23.** (The light cap on walkable tops and "nothing hangs
+     into the fighting band" were not answered, and stand as the pilot left them.)
   6. **Phase 2: B** — the rest of the beach pieces, the seagull and its poop, plus the beach's
      run-map page.
   7. **Delete the old watercolour ground: yes. Boss crab: the new crab, simply enlarged 2×** —
@@ -47,9 +87,9 @@ pilot's bullet in §1.*
 - **Also asked that day:** each protagonist's mugshot set (one face per HP band) redrawn;
   animation generation tried on **rika-ai.com** instead of GPT Image 2.5, first on Pixolotl
   (five of her missing animations, 256 × 256).
-- **Five sessions, each in its own worktree and branch cut from v0.12.22** (branch slugs; the
-  app adds a prefix and a suffix): `scale-64px-1m-grid`, `beach-look-c-art-pipeline`,
-  `vk-foes-crab-redesign`, `protagonist-mugshots`, `rika-pixolotl-animation`.
+- **Five sessions were started for them, each in its own worktree and branch cut from
+  v0.12.22:** `scale-64` (landed, above), and `rika-anim`, `beach-art`, `vk-foes`, `mugshots`
+  (still out, above).
 - **Superseded by the answers:** "no town or castle piece is generated until the map plan is
   settled" (concept pictures of the towns and the castle are now asked for, for review); the
   pilot's flat handling of VK-B (answer 1); 32 px/m and the 2 m grid (answer 5).
@@ -59,7 +99,8 @@ pilot's bullet in §1.*
 - **Read first for art:** `Docs/Art/RealmRepaintPipeline.md` (the pilot's pipeline: prompts,
   Tripo settings, tools, sizes, the ledger), `Docs/Art/BeachTileSet.md` (the style lock),
   KNOWLEDGE v0.12.16 and v0.12.17. The pilot's captures: `Docs/Art/StyleExploration/vkb/shots/`.
-- **Concept art is not yet filed per realm.** All 78 previews are in one folder,
+- **Concept art is not yet filed per realm on this branch** (`beach-art`'s branch moves it to
+  `Docs/Art/Realms/<Realm>/`). Here all 78 previews are in one folder,
   `Docs/Art/StyleExploration/img/` (`<WORLD>-<LETTER>[-mjN].jpg`; the picks in `PICKS.md`).
   The full-size originals are git-ignored and exist only on disk, in
   `.claude/worktrees/sheik-shark-medical-city-1ade9e/Docs/Art/StyleExploration/_originals/`
@@ -70,8 +111,16 @@ pilot's bullet in §1.*
   originals have a durable home.**
 - **API keys:** `.secrets/` in the main checkout (`/Users/cyclops/fableland/.secrets/rika_api_key`),
   ignored by `.gitignore` and by the repository's `info/exclude` (KNOWLEDGE v0.12.22).
-- **Tripo credits:** the pilot spent 5 images, 100 credits (2535 → 2435); the month's free
-  images are gone, so every GPT Image 2.5 image costs 20 credits.
+- **Tripo:** the pilot spent 5 images, 100 credits (2535 → 2435); the month's free images are
+  gone, so every GPT Image 2.5 image costs 20 credits. The app's browser pane was signed out
+  from 2026-11-28 22:40 until the owner signed in again on 2026-11-29 (about 04:33, from
+  `beach-art`'s session); `beach-art` reported 2270 credits after its four concepts. Image caps
+  given to the sessions: `beach-art` 30, `vk-foes` 12, `mugshots` 12 — the owner is asked
+  before any is exceeded.
+- **Usage (2026-11-29, 07:40 local):** the weekly Fable limit stood at 71 % with five and a
+  half days to its reset (2026-12-04, 22:00 local), and Fable is the only model that works in
+  the desktop app here (§5). The sessions were told to work lean: no subagents, small commits,
+  a stop at each owner review.
 
 ## 1. Where the work is
 
@@ -136,17 +185,20 @@ pilot's bullet in §1.*
 | 0.12.18 | `883c7c5` | **The realm system, designed with the owner** — sub-realms joined to the battlefield by (anchor, anchor, ratio); who crosses; no cross-realm attacks in v1; the window and lenses; the dreamcore sound; the Black Prison and the tsunami as its first users; BOSS PumpKing's ult. Docs only | `Docs/Realms.gdd`, `Docs/Tech/T50-REALMS.md` |
 | 0.12.19 | `006455e` | **BOSS PumpKing casts his ult** (realm build step 1): a boss's ring fills +10/s and +5 per damage dealt or taken (a hit now credits its attacker); his brain opens the Black Prison 5 m ahead of the player's movement, closes in when out of reach, recasts the moment it forms | `Realms.gdd` §13, `FOES.gdd` §8.3 |
 | 0.12.20 | `612f592` | **The realm core** (realm build step 2, first half): `Realm` / `RealmInstance` / `BodyPlacement` / `RealmTable` — sub-realms as far-off spaces joined by (anchor, anchor, ratio); membership by position; going in (nudged inside, nearest open spot) and out (border, close, ride timer; sideways nudge, the map's edge, a 0.5 s grace); no nesting; the realm filter where lookups ignore distance; objectives immune. New `RealmCheck` (28) | `T50-REALMS.md`, `Realms.gdd` §16 |
-| 0.12.21 | — | **The Black Prison is a sub-realm** (realm build steps 2 and 3): the arena builds every realm its fight's owners can open from map documents before the countdown (`ArenaRealmSpaces`); the camera held to a space's art inside, a window onto it outside (`RealmView`, `RealmWindow`); the prison opens `realm.kh.black_prison` (patch `Maps/Realms/kh_black_prison.json`): everyone in the circle pulled in, his enemies silenced, nothing else; pumpkins at random in the patch; the recast blinks him in through `Admit`. Foes drop a player in another realm at once. Screenshots sent | `Realms.gdd` §12, `PumpKing.gdd` §Q (v1.6), `T50-REALMS.md` §6, §8, KNOWLEDGE v0.12.21 |
+| 0.12.21 | `4075aff` | **The Black Prison is a sub-realm** (realm build steps 2 and 3): the arena builds every realm its fight's owners can open from map documents before the countdown (`ArenaRealmSpaces`); the camera held to a space's art inside, a window onto it outside (`RealmView`, `RealmWindow`); the prison opens `realm.kh.black_prison` (patch `Maps/Realms/kh_black_prison.json`): everyone in the circle pulled in, his enemies silenced, nothing else; pumpkins at random in the patch; the recast blinks him in through `Admit`. Foes drop a player in another realm at once. Screenshots sent | `Realms.gdd` §12, `PumpKing.gdd` §Q (v1.6), `T50-REALMS.md` §6, §8, KNOWLEDGE v0.12.21 |
+| 0.12.22 | `127f3b0` | **The art pilot joins the line** (a merge): v0.12.21 and the pilot's v0.12.16–17 as one tree; the owner's answers to the pilot's seven questions recorded; `.secrets/` ignored | §0, KNOWLEDGE v0.12.22 |
+| 0.12.23 | `b98a867` | **64 px per metre on a 1 m grid** (the `scale-64` session's branch, merged): `Units.PixelsPerMeter` 64 with the world camera at zoom 0.5; map format 3 and `MapGridUpgrade`; footprints doubled, `autotileSpan` 2 for atlases painted on the 2 m cell; typed pixel numbers in world code became metres; effects meet the world in `VfxDirector.WorldScale`; saved maps go to `user://maps_1m`; `Tools/scale64/` | `Tools/scale64/README.md`, `Docs/_handoff/scale-64.md`, KNOWLEDGE Conventions and v0.12.23 |
+| 0.12.24 | — | **Rika animation, tried on Pixolotl** (the `rika-anim` session's branch, merged): `Tools/rika/`, five 256 px clips her kit had no art for, her bubble art from Unity, the write-up and verdict. Art, tools and docs; no clip is played yet. Also: the boss check's unsteady "black prison on foes" probe fixed (it failed 1 run in 6) | `Docs/Art/RikaAnimation.md`, KNOWLEDGE v0.12.24 |
 
-**Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.12.21, all passing:
+**Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.12.23, all passing (at v0.12.24, which added no game code and fixed one unsteady probe of the boss check, the content and boss checks were run again):
 
 | Check | Scene | Count |
 |---|---|---|
 | Feedback | `Scenes/Feedback/FeedbackCheck.tscn` | 251 |
-| VFX | `Scenes/Feedback/VfxCheck.tscn` | 1298 |
+| VFX | `Scenes/Feedback/VfxCheck.tscn` | 1301 |
 | Audio | `Scenes/Feedback/AudioCheck.tscn` | 1108 |
-| Map content | `Scenes/MapCreation/MapContentCheck.tscn` | 1171 |
-| Boss | `Scenes/Bosses/BossFightCheck.tscn` | 297 (the Black Prison as a sub-realm on the real patch, its view and window; BOSS PumpKing's ult; ~2 min) |
+| Map content | `Scenes/MapCreation/MapContentCheck.tscn` | 1173 (the grid-upgrade self-test since v0.12.23) |
+| Boss | `Scenes/Bosses/BossFightCheck.tscn` | 298 (the Black Prison as a sub-realm on the real patch, its view and window; BOSS PumpKing's ult; ~2 min) |
 | Zone 6 | `Scenes/Run/Zone6Check.tscn` | 115 |
 | Run | `Scenes/Run/RunWalkCheck.tscn` | 2039 without `--saves` (the ult rings walk; every boss arena builds the prison before the fight; 2005 at v0.12.1 with `-- --saves=<copy of the owner's slots>`) |
 | Flow (new, v0.12.4) | `Scenes/Run/FlowCheck.tscn` | 88 at v0.12.13 — the audit's Part 2 fixes on real bodies, the HUD's faces, settings, events, the wonder items' lifecycles, DD, item passives, THE VOID's darkness, no item while silenced |
@@ -242,21 +294,23 @@ camera, T50 §6). In parallel, the art pilot's phase 2 once the owner answers it
 
 ## 4. Waiting on the owner
 
-- **The art pilot's seven questions** (asked 2026-11-28, pictures sent): (1) the beach look — as
-  built / richer (near leaves, a headland and lighthouse) / closer to the concept's glow; (2) the crab
-  as the characters' style; (3) ledges — keep the lounger and bench or add driftwood decks and turf
-  islands (a map change); (4) the five older Seashore maps — evening sky / own times of day /
-  retire; (5) three house rules — the 2 m collision grid, 32 px/m with art at 2×, light caps and
-  nothing hanging into the fighting band; (6) phase 2 scope (8–12 images, 20 credits each — the free
-  monthly images are used up); (7) housekeeping — delete the old watercolour ground, give the boss
-  crab the new crab at 2×. My recommendations: B, A, B, A, yes ×3, B (with the overworld page), yes ×2.
+- **The art pilot's seven questions — answered 2026-11-28** (§0). Still open from question 5: a
+  light cap on every walkable top, and nothing hanging into the fighting band. The Vanilla
+  Kingdom's lock has both (`BeachTileSet.md` §2, §4); whether they are house rules for all nine
+  worlds is the owner's to say.
+- **From the sessions (2026-11-29):** where the full-size art originals are to live (538 MB,
+  git-ignored, in one worktree — `beach-art` asks for a durable folder); whether a stunned
+  fighter plays a `stun` loop (a stunned body holds its frame today — `rika-anim`'s note); the
+  owner's review of `beach-art`'s four town and castle concepts.
 - **Realm open questions** #88–#95 (`10-DESIGN.md`): the tsunami's numbers, the weather catalogue,
   lenses, a time ratio, portal skills, nesting, hearing the inside, the VOID's space.
 - **The Black Prison as built (v0.12.21), raised with the owner:** with the cast range and the
   radius both 8 m, PumpKing is always in his own circle when he casts it, and is pulled in unless
   he steps out in the 1 s warning (kept as "anyone in scope"; a longer cast range would let him
   watch from outside). Also decided for him to overrule: invincibility does not keep a body out;
-  pumpkins grow within 85 % of the exit border.
+  pumpkins grow within 85 % of the exit border. Seen at v0.12.24: a foe caught with him can
+  shove a standing PumpKing over the border and out of his own prison (1 cast in 120 in the boss
+  check's staging) — the rule as written, whoever crosses the border leaves.
 
 - **Style picks — made 2026-11-28**, recorded in `Docs/Art/StyleExploration/PICKS.md` (and in the
   gallery's database, collection `picks`, doc `owner`): VK-B, SL-A, BM-A, HC-C, TD-C, PL-A, KH-C,
@@ -265,8 +319,8 @@ camera, T50 §6). In parallel, the art pilot's phase 2 once the owner answers it
   - whether AI art may enter kits — **answered: yes**;
   - which world to pilot first — **answered: one world as the reference; the Vanilla Kingdom**;
   - fighters' one house style — **answered: yes, and foes too**;
-  - grid collision versus painterly art — the pilot kept the 2 m grid; the owner's to confirm;
-  - 32 versus 64 px/m — the pilot kept 32 px/m with art at twice that; the owner's to confirm.
+  - grid collision versus painterly art — **answered: the grid is 1 m, decoration too** (built v0.12.23);
+  - 32 versus 64 px/m — **answered: 64 px per metre** (built v0.12.23).
 - **Overworld pages:**
   - is this the direction, at this fidelity?
   - should it be the default view?
@@ -344,6 +398,7 @@ camera, T50 §6). In parallel, the art pilot's phase 2 once the owner answers it
   - Resume a stopped agent with `SendMessage`; do not start a new one.
   - Keep briefs targeted: name the files and caveat headings to read.
   - Commit in versioned pieces as each piece is verified.
+  - Read `get_usage` before starting sessions in parallel: on 2026-11-29 the weekly Fable limit was at 71 % a day and a half into its week.
 - **Reading.** `KNOWLEDGE.md` is 185 KB (155 caveats) and `Migration.md` 129 KB; do not read
   either whole. Read KNOWLEDGE's Conventions, run `grep -n '^### ' KNOWLEDGE.md`, and open only
   the caveats for your area (named per task above).
@@ -355,5 +410,7 @@ camera, T50 §6). In parallel, the art pilot's phase 2 once the owner answers it
 - **Parallel branches:** have one integrator land them.
   - Each agent writes its changelog, caveats and TBDs to `Docs/_handoff/<name>.md`; only the integrator edits `Migration.md`, `KNOWLEDGE.md` and the version trio.
   - A branch that re-applied a base from a patch merges cleanly only with `git cherry-pick -n <base>..<tip>`.
+  - A session whose branch was cut before a change of units or grid merges the line into its own branch first (`Tools/scale64/README.md` §2); the integrator's merge is then clean.
+- **Units, and "nothing moved":** never type a pixel number in world code — `Units.Px` for metres, `Units.ViewPx` for design pixels. After a change of units, grid or map builder, capture before and after and compare the pixels (KNOWLEDGE v0.12.23): the suites assert what plays, not what is seen.
 - **Images:** Tripo Studio web in the browser pane (memory note). The month's free images are
   94/100 used.

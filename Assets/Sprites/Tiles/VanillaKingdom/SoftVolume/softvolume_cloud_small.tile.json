@@ -3,9 +3,10 @@
   "displayName": "Cloud (1x1)",
   "role": "SoftVolume",
   "footprint": {
-    "w": 1,
-    "h": 1
+    "w": 2,
+    "h": 2
   },
+  "cellMeters": 1,
   "fillFootprint": false,
   "prompt": "Sprite sheet of sky pieces for a 2D side-view platform game — four separate objects in a clean 2 by 2 grid, each centred in its cell with wide empty margins, nothing touching or overlapping. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. Top left: a low evening sun — a plain cream-white disc with one thin paler ring around it, no face, no rays. Top right: a large flat cloud, one and a half times as wide as it is tall — a rounded bank of cream and peach with a flat apricot underside. Bottom left: a long thin cloud, twice as wide as it is tall, in the same colours. Bottom right: a small round puff of cloud, as wide as it is tall. Medium: mid-century gouache picture-book illustration — flat opaque shapes of chalky matte paint, dry-brush texture kept inside the shapes, crisp cut silhouettes, no outlines, no ink lines, no gradients, no airbrush, no glow, no glossy highlights. Every cloud is built from two or three flat shapes: a cream light shape on top and an apricot shade shape underneath. Lit softly from directly above. Palette: cream, peach, apricot, warm sand; no pink, no purple, no grey, no navy on these pieces. No faces, no birds, no rain, no sky behind the pieces. No text, no lettering, no numbers, no labels, no watermark, no border. SUBJECT: A small round puff of cloud. Enterable.",
   "tileSet": "vk",

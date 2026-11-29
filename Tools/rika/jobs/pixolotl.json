@@ -1,0 +1,229 @@
+{
+  "character": "Pixolotl",
+  "raw_dir": "Assets/Sprites/Protagonists/Pixolotl/Pixo_{job}/_rika",
+  "clip_path": "Assets/Sprites/Protagonists/Pixolotl/Pixo_{job}/Pixo_{job}.png",
+  "show_dir": "Docs/Art/RikaAnimation",
+  "show_columns": 8,
+  "show_fps": 12,
+  "compare": {
+    "sheet": "Assets/Sprites/Protagonists/Pixolotl/Pixo_idle/Pixo_idle.png",
+    "cell": [
+      256,
+      256
+    ],
+    "fps": 8,
+    "label": "existing: idle",
+    "character_height": 235
+  },
+  "scale_note": "Drawn 192 px tall in a 256 px frame so the body has room to move; her older 256 px sheets draw her about 235 px tall. A scene that shows both scales these clips by 235/192.",
+  "defaults": {
+    "endpoint": "generate-v2",
+    "reference": {
+      "source": "Assets/Sprites/Protagonists/Pixolotl/Pixolotl_InGame.png",
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "background": "#0000FF",
+      "resample": "lanczos",
+      "alpha_threshold": 128
+    },
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 128,
+      "output_frames": 16,
+      "use_mid_image": false,
+      "use_end_image": false
+    },
+    "post": {
+      "tolerance": 90,
+      "global_tolerance": 60,
+      "fringe": 0,
+      "fringe_tolerance": 150,
+      "speck": 0,
+      "key_excess": 60,
+      "key_excess_global": 90
+    },
+    "clip": {
+      "columns": 4,
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "prompt_parts": {
+    "who": "Fixed 2D side view. A chibi pink axolotl girl floats in mid-air facing right: feathery pink gills on her head, a green embroidered poncho, a long patterned tail.",
+    "close": "Her whole body stays in frame at the same size. Flat solid blue background, no effects, no particles, no shadow."
+  },
+  "jobs": {
+    "hurt": {
+      "about": "On-hit flinch: struck from the front, snaps back, recovers to the idle pose. One-shot.",
+      "reference": {
+        "end": "start"
+      },
+      "params": {
+        "seed": 4111,
+        "use_end_image": true,
+        "prompt": "{who} She suddenly flinches in pain: her head and upper body jerk back to the left, eyes squeezed shut, mouth open in a yelp, both arms flung up, gills flattened backward, tail whipping forward. She drifts a short way back, wobbles, then recovers and floats back to her starting pose. {close}"
+      },
+      "use": "b",
+      "takes": {
+        "a": {
+          "prompt": "{who} She is struck in the chest by an unseen blow coming from the right: her head and upper body snap back to the left, eyes squeezed shut, mouth open in pain, both arms flung up, gills flattened backward, tail whipping forward. She is knocked a short way back, wobbles, then recovers and floats back to her starting pose. {close}",
+          "seed": 4101,
+          "note": "Motion good; 'an unseen blow coming from the right' was drawn as a blue-white gust of wind across frames 1-5."
+        },
+        "b": {
+          "note": "Used."
+        }
+      }
+    },
+    "stun": {
+      "about": "Dizzy sway while stunned: starts and ends on a dazed, eyes-shut frame of the hurt clip, so it loops without passing through the idle pose.",
+      "params": {
+        "seed": 4112,
+        "output_frames": 16,
+        "use_end_image": true,
+        "prompt": "{who} She is dazed, her eyes shut tight: her head lolls and rolls in a slow circle, her gills droop, her arms dangle limp, and her whole body sways loosely left and right as if about to faint, the tail hanging slack and swinging gently. She ends in the same dazed pose she started in, still facing right. {close}"
+      },
+      "clip": {
+        "fps": 10,
+        "loop": true,
+        "frames": [
+          0,
+          14
+        ]
+      },
+      "takes": {
+        "a": {
+          "prompt": "{who} She is dazed and dizzy: her eyes turn into swirls, her mouth hangs open, her head lolls and rolls in a slow circle, her gills droop, her arms dangle limp, and her whole body sways loosely left and right as if about to faint, the tail hanging slack and swinging gently. She keeps swaying dizzily to the very end. {close}",
+          "seed": 4102,
+          "output_frames": 24,
+          "reference": "the idle still, no end image",
+          "note": "Failed. With no end image she turned to face the camera by frame 12 and stayed there; the face came out cheerful, not dazed; white sparkles were painted round her head. Text alone did not change her expression or hold her facing."
+        },
+        "b": {
+          "note": "Used. Her half-open eyes come out amber, not purple; a little paler than the clips made from the still."
+        }
+      },
+      "reference": {
+        "source": {
+          "raw": "Assets/Sprites/Protagonists/Pixolotl/Pixo_hurt/_rika/hurt_b.png",
+          "cell": [
+            256,
+            256
+          ],
+          "index": 3
+        },
+        "end": "start"
+      },
+      "use": "b"
+    },
+    "rewind": {
+      "about": "Shift (RANIBOBER), held: time runs backward. She shuts her eyes and turns one slow backflip that ends where it began, so it loops.",
+      "reference": {
+        "end": "start"
+      },
+      "params": {
+        "seed": 4113,
+        "output_frames": 24,
+        "use_end_image": true,
+        "prompt": "{who} She tucks her knees up to her chest, eyes closed in concentration, and does one slow backflip on the spot: her whole body rotates backward, head going back and down and tail coming up and over, all the way round, staying side-on to the camera the whole time. She finishes the backflip upright in her starting pose. {close}"
+      },
+      "clip": {
+        "fps": 12,
+        "loop": true,
+        "frames": [
+          0,
+          22
+        ]
+      },
+      "takes": {
+        "a": {
+          "prompt": "{who} She curls up tight into a ball, hugging her knees, eyes closed in concentration, her tail wrapped around her body, and turns one full slow backward somersault on the spot, rolling counter-clockwise, her gills and poncho trailing behind the spin. She completes the turn and uncurls into her starting pose. {close}",
+          "seed": 4103,
+          "output_frames": 24,
+          "note": "Not what was asked: 'one full slow backward somersault, rolling counter-clockwise' came back as a pirouette about her vertical axis (back view at frame 8, front view at 12-17) inside a painted ring of white sparkles. She stays on-model through the whole turn. Usable as a spin; kept as the fallback. Rebuild it by setting use to a and post to {\"main_only\": true}.",
+          "post": {
+            "main_only": true
+          }
+        },
+        "b": {
+          "note": "Used. 'Does one slow backflip on the spot' was drawn as the backflip. One upside-down frame (12) has an eye open."
+        }
+      },
+      "use": "b",
+      "post": {}
+    },
+    "overcharge": {
+      "about": "E (SOBRECARGA), on the click: gathers, bursts open, settles back to idle. One-shot.",
+      "reference": {
+        "end": "start"
+      },
+      "params": {
+        "seed": 4104,
+        "output_frames": 16,
+        "use_end_image": true,
+        "prompt": "{who} She pulls her arms and tail in tight and hunches forward. Then she springs open: arms thrown wide, chest out, head thrown back, mouth open in a happy shout, every gill fanned out to its full spread, the poncho and tail flaring outward. She holds this wide-open pose for a beat, then relaxes back into her starting pose. {close}"
+      },
+      "clip": {
+        "fps": 12,
+        "loop": false
+      },
+      "use": "a",
+      "takes": {
+        "a": {
+          "note": "Used, first take."
+        }
+      }
+    },
+    "swim": {
+      "about": "Swimming in a water volume. Frames 0-11 tip her forward out of the idle pose; frames 12-23 are one tail beat that closes on itself, which is the loop.",
+      "params": {
+        "seed": 4105,
+        "output_frames": 24,
+        "prompt": "{who} She tips forward and stretches out flat like a swimming axolotl, belly down, head leading to the right, arms tucked back along her sides, and swims on the spot: her long tail swishes up and down in a steady rhythm behind her, her gills streaming backward, her body gently undulating. She keeps swimming the same way to the very end. {close}"
+      },
+      "clip": {
+        "fps": 12,
+        "loop": true,
+        "loop_from": 12
+      },
+      "use": "a",
+      "takes": {
+        "a": {
+          "note": "Used, first take. She leans forward rather than lying flat; loop 12..23 picked by eye from sheet.best_loop's candidates (13..22 scored best, 12..23 keeps the whole beat)."
+        }
+      }
+    },
+    "hurt_v1": {
+      "about": "TEST, not one of the five: the same flinch through the cheaper preset mode (V1, motion_type hit, the web app's own preset prompt), to compare the two modes.",
+      "endpoint": "generate",
+      "raw_dir": "Docs/Art/RikaAnimation/tests/{job}",
+      "clip_path": "Docs/Art/RikaAnimation/tests/{job}/{job}.png",
+      "own_params": true,
+      "params": {
+        "prompt": "side-view, 2D game character getting hit and knocked backward.",
+        "motion_type": "hit",
+        "pixel_size": "256",
+        "seed": 4121,
+        "noise_strength": 0.6,
+        "length": 33,
+        "use_mid_image": false,
+        "use_end_image": false
+      },
+      "clip": {
+        "fps": 12,
+        "loop": false
+      }
+    }
+  }
+}

@@ -45,15 +45,18 @@ public partial class DamageNumberManager : Node
 			MouseFilter = Control.MouseFilterEnum.Ignore,
 		};
 
-		var root = new Node2D { ZIndex = 100 };
+		// A label in the world: laid out in design pixels and scaled to the world's density,
+		// so a number is the size on screen it always was. Its jitter and its rise are
+		// design pixels too.
+		var root = new Node2D { ZIndex = 100, Scale = Vector2.One * Units.WorldPerViewPixel };
 		root.AddChild(label);
 
 		Node container = GetTree().CurrentScene ?? (Node)this;
 		container.AddChild(root);
-		root.GlobalPosition = worldPos + new Vector2((float)GD.RandRange(-12.0, 12.0), -8f);
+		root.GlobalPosition = worldPos + new Vector2((float)GD.RandRange(-12.0, 12.0), -8f) * Units.WorldPerViewPixel;
 
 		Tween tween = root.CreateTween();
-		tween.TweenProperty(root, "position", root.Position + new Vector2(0f, -RiseHeight), Lifetime)
+		tween.TweenProperty(root, "position", root.Position + new Vector2(0f, -Units.ViewPx(RiseHeight)), Lifetime)
 			 .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
 		tween.Parallel().TweenProperty(root, "modulate:a", 0f, Lifetime)
 			 .SetDelay(Lifetime * 0.35f);
