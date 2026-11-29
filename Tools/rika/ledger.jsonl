@@ -14,3 +14,5 @@
 {"at": "2026-11-28T23:03:38+0400", "event": "succeeded", "character": "pixolotl", "job": "swim_a", "gen_id": "61689d35-3c89-43b6-8b09-787d5d4f7098", "balance_after": 150, "spent": 8, "seconds": 254.9}
 {"at": "2026-11-29T02:35:43+0400", "event": "submit", "character": "pixolotl", "job": "rewind_b", "endpoint": "generate-v2", "gen_id": "e97c1b83-0658-48e8-9a81-3d8b0fa66928", "balance_before": 150, "charged": 8}
 {"at": "2026-11-29T02:40:48+0400", "event": "succeeded", "character": "pixolotl", "job": "rewind_b", "gen_id": "e97c1b83-0658-48e8-9a81-3d8b0fa66928", "balance_after": 142, "spent": 8, "seconds": 303.4}
+{"at": "2026-11-29T08:44:50+0400", "event": "submit", "character": "crab", "job": "walk", "endpoint": "generate-v2", "gen_id": "76ae3123-b431-4a58-a013-3e7c107433c1", "balance_before": 142, "charged": 8}
+{"at": "2026-11-29T08:49:12+0400", "event": "succeeded", "character": "crab", "job": "walk", "gen_id": "76ae3123-b431-4a58-a013-3e7c107433c1", "balance_after": 134, "spent": 8, "seconds": 260.2}

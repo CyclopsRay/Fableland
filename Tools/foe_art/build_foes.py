@@ -135,7 +135,7 @@ FOES = {
         png="Assets/Sprites/Foes/Seagull/seagull_sheet.png",
         layer=2, mask=4,
         ext=[("PackedScene", "res://Scenes/Foes/Poop.tscn")],
-        props=['PoopScene = ExtResource("3")'],
+        props=['PoopScene = ExtResource("{ext0}")'],
         scenes=[dict(scene="Scenes/Foes/SeagullFoe.tscn", script="res://Scripts/Foes/SeagullFoe.cs", root="SeagullFoe")],
         poses=["fly0", "fly1", "fly2", "fly3",
                "angry0", "angry1", "angry2", "angry3",
@@ -269,6 +269,55 @@ def build_sheet(name: str, spec: dict, original: Path):
     return sheet, baseline, measured, scale
 
 
+def rika_clip(path: str) -> dict:
+    """What `Tools/rika/sheet.py build` wrote beside a clip sheet: frame size, count, rate."""
+    return json.loads((REPO / path).with_suffix(".json").read_text(encoding="utf-8"))
+
+
+def expand_clips(spec: dict):
+    """The clip table with every `"rika:<clip>[:first-last]"` written out as keys.
+
+    A clip's keys are either [(time, pose), ...] — poses of the foe's own pose sheet — or a
+    string naming a Rika clip sheet of `spec["rika"]` (`Tools/rika/jobs/<foe>.json` made it):
+    every frame of it, or frames first..last, at the sheet's own rate unless the extras give
+    `fps`; `reverse=True` plays them backwards, `hold=<s>` rests on the last one. Returns the
+    clips as (loop, length, keys, extras) and, for every frame they name, where its picture is:
+    {frame name: (sheet path, (x, y, w, h))}."""
+    cw, ch = spec["cell"]
+    where, clips = {}, {}
+    if spec.get("png"):
+        cols = spec["grid"][0]
+        for i, pose in enumerate(spec["poses"]):
+            where[pose] = (spec["png"], ((i % cols) * cw, (i // cols) * ch, cw, ch))
+
+    def rika_frame(clip: str, i: int) -> str:
+        rec = rika_clip(spec["rika"][clip])
+        if list(rec["frame"]) != [cw, ch]:
+            raise ValueError(f"{clip}: frames are {rec['frame']}, the foe's cell is {[cw, ch]}")
+        cols = rec.get("columns", 4)
+        key = f"{clip}_{i:02d}"
+        where[key] = (spec["rika"][clip], ((i % cols) * cw, (i // cols) * ch, cw, ch))
+        return key
+
+    for clip, (loop, length, keys, extras) in spec["clips"].items():
+        if isinstance(keys, str):
+            _, src, *span = keys.split(":")
+            rec = rika_clip(spec["rika"][src])
+            first, last = (int(v) for v in span[0].split("-")) if span else (0, rec["frames"] - 1)
+            order = list(range(first, last + 1))
+            if extras.get("reverse"):
+                order.reverse()
+            fps = float(extras.get("fps", rec.get("fps", 12)))
+            keys = [(round(k / fps, 4), rika_frame(src, i)) for k, i in enumerate(order)]
+            length = round(len(order) / fps + float(extras.get("hold", 0.0)), 4)
+        clips[clip] = (loop, length, keys, extras)
+    rest = spec["rest"]
+    if rest.startswith("rika:"):
+        _, src, i = rest.split(":")
+        rest = rika_frame(src, int(i))
+    return clips, where, rest
+
+
 def write_scene(name: str, spec: dict, variant: dict, baseline: int, scale: float) -> Path:
     """One of the foe's scenes, written whole: script, collision, sprite, clips. Node names
     and types are the ones `BaseFoe` asks for (`Sprite2D`, `AnimationPlayer`).
@@ -277,28 +326,36 @@ def write_scene(name: str, spec: dict, variant: dict, baseline: int, scale: floa
     offset back up, so the cell is drawn where a centred sprite would draw it and a turn of
     the node rocks the foe about its own feet."""
     cw, ch = spec["cell"]
-    cols = spec["grid"][0]
-    poses = spec["poses"]
-    extra = variant.get("ext", spec.get("ext", []))          # [(type, path), ...] -> ids "3", "4", …
-    props = variant.get("props", spec.get("props", []))      # raw lines for the root node
-    rocks = any(extras.get("rock") or extras.get("turn") == "script" for _, _, _, extras in spec["clips"].values())
+    clips, where, rest = expand_clips(spec)
+    used = [rest] + [pose for _, _, keys, _ in clips.values() for _, pose in keys]
+    poses = [pose for pose in where if pose in used]         # only the frames a clip shows
+    sheets = list(dict.fromkeys(where[pose][0] for pose in poses))
+    extra = variant.get("ext", spec.get("ext", []))          # [(type, path), ...]
+    props = variant.get("props", spec.get("props", []))      # raw lines for the root node; "{ext0}" is the first extra's id
+    rocks = any(extras.get("rock") or extras.get("turn") == "script" for _, _, _, extras in clips.values())
     lines = []
     emit = lines.append
-    steps = 2 + len(extra) + 1 + len(poses) + (len(spec["clips"]) + 1) + 1 + 1
+    steps = 1 + len(sheets) + len(extra) + 1 + len(poses) + (len(clips) + 1) + 1 + 1
     emit(f"[gd_scene load_steps={steps} format=3]")
     emit("")
     emit(f'[ext_resource type="Script" path="{variant["script"]}" id="1"]')
-    emit(f'[ext_resource type="Texture2D" path="res://{spec["png"]}" id="2"]')
+    sheet_id = {}
+    for k, path in enumerate(sheets):
+        sheet_id[path] = str(2 + k)
+        emit(f'[ext_resource type="Texture2D" path="res://{path}" id="{2 + k}"]')
+    ext_ids = [str(2 + len(sheets) + k) for k in range(len(extra))]
     for k, (kind, path) in enumerate(extra):
-        emit(f'[ext_resource type="{kind}" path="{path}" id="{3 + k}"]')
+        emit(f'[ext_resource type="{kind}" path="{path}" id="{ext_ids[k]}"]')
+    props = [line.format(**{f"ext{k}": ext_ids[k] for k in range(len(extra))}) for line in props]
     emit("")
     emit('[sub_resource type="RectangleShape2D" id="shape"]')
     emit(f"size = Vector2({num(spec['body_m'][0] * PPM)}, {num(spec['body_m'][1] * PPM)})")
     emit("")
-    for i, pose in enumerate(poses):
+    for pose in poses:
+        path, (x, y, w, h) = where[pose]
         emit(f'[sub_resource type="AtlasTexture" id="pose_{pose}"]')
-        emit('atlas = ExtResource("2")')
-        emit(f"region = Rect2({(i % cols) * cw}, {(i // cols) * ch}, {cw}, {ch})")
+        emit(f'atlas = ExtResource("{sheet_id[path]}")')
+        emit(f"region = Rect2({x}, {y}, {w}, {h})")
         emit("")
 
     def animation(clip, loop, length, keys, extras):
@@ -332,8 +389,8 @@ def write_scene(name: str, spec: dict, variant: dict, baseline: int, scale: floa
             emit("}")
         emit("")
 
-    animation("RESET", False, 0.001, [(0.0, spec["rest"])], {})
-    for clip, (loop, length, keys, extras) in spec["clips"].items():
+    animation("RESET", False, 0.001, [(0.0, rest)], {})
+    for clip, (loop, length, keys, extras) in clips.items():
         unknown = [pose for _, pose in keys if pose not in poses]
         if unknown or keys[0][0] != 0.0 or keys[-1][0] >= length:
             raise ValueError(f"{name}/{clip}: bad keys {keys} (unknown {unknown}; first must be 0, last under {length})")
@@ -343,7 +400,7 @@ def write_scene(name: str, spec: dict, variant: dict, baseline: int, scale: floa
         animation(clip, loop, length, keys, extras)
     emit('[sub_resource type="AnimationLibrary" id="clips"]')
     emit("_data = {")
-    names = ["RESET"] + list(spec["clips"])
+    names = ["RESET"] + list(clips)
     for k, clip in enumerate(names):
         emit(f'"{clip}": SubResource("clip_{clip}")' + ("," if k + 1 < len(names) else ""))
     emit("}")
@@ -362,9 +419,9 @@ def write_scene(name: str, spec: dict, variant: dict, baseline: int, scale: floa
     emit('[node name="Sprite2D" type="Sprite2D" parent="."]')
     lift = baseline - ch // 2                      # sheet px from the cell's middle down to the ground line
     if lift:
-        emit(f"position = Vector2(0, {num(lift * scale)})")
+        emit(f"position = Vector2(0, {num(spec['foot_m'] * PPM)})")     # the body's feet (FootOffset)
     emit(f"scale = Vector2({num(scale)}, {num(scale)})")
-    emit(f'texture = SubResource("pose_{spec["rest"]}")')
+    emit(f'texture = SubResource("pose_{rest}")')
     if lift:
         emit(f"offset = Vector2(0, {num(-lift)})")
     emit("")
@@ -438,7 +495,7 @@ def write_scenes(name: str, spec: dict, baseline: int, scale: float, boxes: dict
 
 def clips_meta(spec: dict) -> dict:
     out = {}
-    for clip, (loop, length, keys, extras) in spec["clips"].items():
+    for clip, (loop, length, keys, extras) in expand_clips(spec)[0].items():
         entry = {"loop": loop, "length": length, "keys": [[t, pose] for t, pose in keys]}
         if extras.get("rock"):
             entry["rockDegrees"] = [[t, d] for t, d in extras["rock"]]

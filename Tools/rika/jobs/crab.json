@@ -1,0 +1,89 @@
+{
+ "character": "Crab",
+ "raw_dir": "Assets/Sprites/Foes/Crab/crab_{job}/_rika",
+ "clip_path": "Assets/Sprites/Foes/Crab/crab_{job}/crab_{job}.png",
+ "show_dir": "Docs/Art/StyleExploration/vkfoes/rika",
+ "show_columns": 8,
+ "show_fps": 12,
+ "compare": {
+  "sheet": "Assets/Sprites/Foes/Crab/crab_sheet.png",
+  "cell": [
+   256,
+   224
+  ],
+  "fps": 7,
+  "label": "the pilot's crab (every pose)",
+  "character_height": 122
+ },
+ "scale_note": "Drawn 180 px wide (130 px tall) in a 256 x 224 frame, feet on row 190, so the body has room to rock; a scene shows it 1.9 m wide (Tools/foe_art/build_foes.py, width_m).",
+ "defaults": {
+  "endpoint": "generate-v2",
+  "reference": {
+   "source": "Assets/Sprites/Foes/Crab/crab_still.png",
+   "canvas": [
+    256,
+    224
+   ],
+   "character_height": 130,
+   "anchor": [
+    0.5,
+    0.558
+   ],
+   "background": "#0000FF",
+   "resample": "lanczos",
+   "alpha_threshold": 128
+  },
+  "params": {
+   "pixel_size": {
+    "x": 256,
+    "y": 224
+   },
+   "ai_expand": true,
+   "color_count": 128,
+   "output_frames": 16,
+   "use_mid_image": false,
+   "use_end_image": false
+  },
+  "post": {
+   "tolerance": 90,
+   "global_tolerance": 60,
+   "fringe": 0,
+   "fringe_tolerance": 150,
+   "speck": 0,
+   "key_excess": 60,
+   "key_excess_global": 90
+  },
+  "clip": {
+   "columns": 4,
+   "fps": 12,
+   "loop": false
+  }
+ },
+ "prompt_parts": {
+  "who": "Fixed 2D side view. A chibi orange-red cartoon crab stands on the ground facing right, turned a little toward the viewer: a round shell, two big eyes on stalks, one giant claw held low in front of its body, a small claw behind it, stubby legs.",
+  "close": "Its whole body stays in frame at the same size and its feet stay on the same ground line. Flat solid blue background, no effects, no dust, no particles, no shadow."
+ },
+ "jobs": {
+  "walk": {
+   "about": "The walk (CrabFoe's `patrol`, and `aggro` played faster until it has its own): a waddle on the spot that rocks left and right, the owner's 2026-11-28 note. Loops through the rest pose (the picked still, A1).",
+   "reference": {
+    "end": "start"
+   },
+   "params": {
+    "seed": 5101,
+    "output_frames": 24,
+    "use_end_image": true,
+    "prompt": "{who} It walks forward on the spot with a jaunty waddle: its little legs scuttle quickly one after another, and with every step its whole body rocks like a wind-up toy, tipping to the left, then to the right, the giant claw swaying with it. It keeps waddling the same way to the very end. {close}"
+   },
+   "clip": {
+    "fps": 12,
+    "loop": true,
+    "frames": [
+     0,
+     22
+    ]
+   },
+   "takes": {}
+  }
+ }
+}

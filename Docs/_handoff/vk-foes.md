@@ -150,28 +150,49 @@ over its last 0.4 s. The real sheet only has to be dropped in.
 - `PoopHazard.LayArt` looks for the surface through the box's own height, so it follows
   `LingerBox`.
 
-## The plan once the owner has picked (crab, gull, poop)
+## The owner's pick (2026-11-29) and what follows from it
 
-1. **The crab's pose sheet** — `VKF-CRAB`, GPT Image 2.5, 1:1, 20 Tripo credits, with the
-   picked candidate attached as the input picture (it is in the page's history, a few entries
-   down; beach-art's hand-off says how to put a history picture on the page's file input).
-   Sixteen key poses on the pilot's contract (`walk0-3`, `angry0-3`, `crouch`, `spring`,
-   `apex`, `land`, `dead`, `shell`, `ball`, `pop`), so every clip the scene has today exists
-   the same day, with the code-driven rock. The `FOES["crab"]` entry then only changes its
-   `sheet` id (and `width_m` if the new crab should be a set width).
-2. **Rika for the two walks** (`Docs/Art/RikaAnimation.md` §0, its advice for the crab): the
-   rest pose as start and end picture, a tilted sheet pose as the middle one; `patrol` first,
-   shown to the owner, then `aggro`. 8 Rika credits a clip, so 16, and up to 24 with the one
-   re-roll the write-up budgets for two clips; 142 were left on 2026-11-29 and the rika
-   session may need some. **Tell the owner the count and the cost before the first call.**
-   All seven clips through Rika would be 56 credits plus re-rolls; the one-shots (`jump`,
-   `fall`, `land`, `death`, `spawn_burst`) read well as key poses, so they are not worth it.
-3. **The seagull's sheet** — `VKF-GULL` (the draft prompt is in the recipe; fill `gull_look`
-   and `poop_look` from the pick, attach the picked gull), 20 credits; `build_foes.py seagull`
-   then writes `SeagullFoe.tscn`, `Poop.tscn`, `PoopSplat.tscn`. Its `fly` loop is the Rika
-   candidate there (8 credits), after the crab's walk has shown what Rika does with a foe.
-4. Captures (`stage_foes.gd --do=strips,states,boss,live,gull` and the two films), the
-   suites, `FOES.gdd` §3/§4 "Look and animation", this file.
+**Crab A1** (the near claw is the giant one, orange-red), **seagull S2** (the bully with the
+red bandana), **the white poop**; "now can ask [Rika] to generate anime for the foes". The
+boss crab stays the new crab at twice the size. The picked stills are cut out of the concept
+sheets, keyed, as `Assets/Sprites/Foes/Crab/crab_still.png`,
+`Assets/Sprites/Foes/Seagull/seagull_still.png`, `poop_fall_still.png`, `poop_puddle_still.png`.
+
+**Animation is Rika's** (the owner's standing rule; the lead's brief of 2026-11-29: up to 80
+Rika credits, ten calls, on the foes without asking). Jobs: `Tools/rika/jobs/crab.json`
+(frames 256 × 224, the crab 181 px wide with its feet on row 190, blue ground).
+`build_foes.py` now builds a clip from a Rika clip sheet: a clip's keys may be
+`"rika:<clip>"` or `"rika:<clip>:<first>-<last>"` (extras `fps`, `reverse`, `hold`), next to
+clips keyed on a pose sheet; only the frames a clip shows become `AtlasTexture`s.
+`Tools/foe_art/walk_preview.py` makes the GIF a walk is judged by (the clip crossing the
+beach beside Pomegraknight at its real speed, at twice the game's size and at game size).
+
+### Which clip comes from which tool
+
+| Foe | Clip | Tool | State |
+|---|---|---|---|
+| crab | `patrol` (the walk, with its tilt) | Rika, job `walk`, plus a rotation track in the scene | clip made; shown; not in the scene yet |
+| crab | `aggro` | Rika (an angry walk), or `walk` played faster | planned |
+| crab | `jump`, `fall`, `land` | Rika, one job `jump` cut into three | planned |
+| crab | `death` | Rika (flips on its back) | planned |
+| crab | `spawn_burst` | Rika: "curls into a ball", played backwards | planned |
+| seagull | `fly`, `aggro` | Rika | planned |
+| seagull | `telegraph`, `dash` | Rika (rears back, dives) | planned |
+| seagull | `poop`, `death` | Rika | planned |
+| poop | falling blob, puddle | the concept sheet's own two drawings (GPT Image 2.5) — nothing moves | cut out |
+
+### Rika ledger (this session; 8 credits a 256 px clip)
+
+| # | Job | Take | Credits | Kept? |
+|---|---|---|---:|---|
+| 1 | `crab` / `walk` (24 frames, start and end on the A1 still, seed 5101; job `76ae3123`) | first | 8 | shown to the owner 2026-11-29 (two GIFs in `Docs/Art/StyleExploration/vkfoes/rika/`); waiting for the yes |
+
+Balance 142 → 134. What the first take showed: the crab is A1 on every frame; the legs
+scuttle about four steps in the 23 frames kept (a step is six frames); the body rocks, but
+only a little (its upper half shifts about 12 px against its feet, twice per pass). So the
+scene's rotation track is kept and timed to Rika's own rock — `6° × cos(2π × 2 × (frame − 4) /
+23)` — which is the second GIF. Played at 15 frames a second: at the crab's 2.8 m/s a step
+then covers about 1.1 m.
 
 ## Not done / left
 
