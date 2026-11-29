@@ -9,14 +9,14 @@ commits; the integrator applies the version trio, `KNOWLEDGE.md`, `Migration.md`
 | Step | State |
 |---|---|
 | Engine side of the redesign (walking tilt, sizes in metres, boss = crab × 2, seagull and poop hooks) | **done**, on the pilot's sheet; checks clean |
-| Crab design sheet + cast concept sheet for the owner | **blocked**: Tripo Studio was signed out in the browser pane (see "Blocked") |
+| Crab design sheet + cast concept sheet for the owner | **sent 2026-11-29**, waiting for the pick (`Docs/Art/StyleExploration/vkfoes/review/`) |
 | The picked crab, animated | waits for the pick |
 | Seagull and poop art | waits for the concept review; the code and the tool are in and proven on stand-in art |
 | Boss crab | **done** as far as it can be: it already is the crab's sheet at twice the size, so it takes the new crab the moment the sheet is replaced |
 
-## Blocked
+## Blocked (lifted 2026-11-29, about 04:35 local, when the owner signed in again)
 
-- **Tripo Studio is signed out** in the desktop app's browser pane (2026-11-28, about 22:35
+- **Tripo Studio was signed out** in the desktop app's browser pane (2026-11-28, about 22:35
   local): `https://studio.tripo3d.ai/workspace/generate-image` shows "Sign in" and "Create
   your first image!"; its own requests answer 401. The owner has to sign in there; a session
   may not enter credentials. Told to the lead session at once. No image was generated and no
@@ -26,7 +26,11 @@ commits; the integrator applies the version trio, `KNOWLEDGE.md`, `Migration.md`
 
 | # | Id | What | Model, aspect | Credits | Kept? |
 |---|---|---|---|---:|---|
-| — | — | nothing generated yet | | 0 | |
+| 1 | `VKF-CRAB-CONCEPT` | six crab candidates: near claw giant (A1–A3), leading claw giant (B1–B3), three colourways | GPT Image 2.5, 16:9 | 20 | **yes** — the design sheet sent to the owner 2026-11-29; first roll |
+| 2 | `VKF-GULL-CONCEPT` | three seagull candidates, one diving, white and brown poop (falling, puddle) | GPT Image 2.5, 16:9 | 20 | **yes** — the cast sheet sent to the owner 2026-11-29; first roll |
+
+Two images, 40 credits (the counter read 2240 before and 2200 after; other sessions spend from
+the same account). Cap before asking: 12 images, 240 credits.
 
 Prompts are in `Tools/foe_art/foe_prompts.json` (`VKF-CRAB-CONCEPT`, `VKF-GULL-CONCEPT` are
 written and waiting); `build_foes.py --prompts` prints them filled in. On the Tripo page this

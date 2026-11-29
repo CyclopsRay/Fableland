@@ -1,0 +1,39 @@
+{
+ "images": [
+  {
+   "file": "VKF-CRAB-CONCEPT.jpg",
+   "original": "_originals/VKF-CRAB-CONCEPT.png",
+   "id": "VKF-CRAB-CONCEPT",
+   "world": "CRAB",
+   "letter": "CONCEPT",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1697712,
+   "generated": "2026-11-29 07:43",
+   "source": "Tripo Studio web / generate-image/20261129/8002b3fa-3c0b-4010-b13d-8784f688bc82/image.png",
+   "prompt": "Foe design sheet for a 2D side-scrolling action game: six candidate designs of one cute chibi beach crab monster, in a clean grid of 3 columns by 2 rows, each crab centred in its own cell with wide empty margins, nothing touching or overlapping, all six the same size, each filling about two thirds of its cell. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. Every one is a cartoon crab: a small round shell wider than it is tall, a cream belly, two big shiny eyes on short stalks, six stubby legs, a cheeky smile. Every one is seen in three-quarter view and facing the right side of the picture: its body is turned so that its face and both eyes look to the right and a little toward the viewer, as if it walks to the right. Every one stands still on all its legs with its body level. Top row — the claw nearest the viewer is the giant one: in each of these three crabs the near claw, in the foreground, is hugely oversized, about as big as the whole shell, held low in front of the body, and the far claw is small. Bottom row — the leading claw is the giant one: in each of these three crabs the claw at the front, on the right, reaching toward where the crab walks, is hugely oversized, about as big as the whole shell, and the other claw, nearer the viewer, is small and tucked in. Colours, by column, the same in both rows: left column, an orange-red shell with a coral sheen and darker crimson shading; middle column, a deep brick-red shell, darker and less orange, with a golden-orange giant claw; right column, a sunny golden-orange shell with an orange-red giant claw. All with a cream belly, a dark-brown outline and white highlights. Art style: chibi pixel-art game sprite, like a monster from a classic 2D side-scrolling online RPG — a bold dark-brown outline around every shape, detailed cel shading with soft pixel dithering, saturated colours, crisp glossy white highlights, big expressive eyes, lit from the upper left. No pink, no purple. No text, no lettering, no numbers, no labels, no watermark, no border."
+  },
+  {
+   "file": "VKF-GULL-CONCEPT.jpg",
+   "original": "_originals/VKF-GULL-CONCEPT.png",
+   "id": "VKF-GULL-CONCEPT",
+   "world": "GULL",
+   "letter": "CONCEPT",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1661735,
+   "generated": "2026-11-29 07:43",
+   "source": "Tripo Studio web / generate-image/20261129/861107d3-6b1d-4540-9aa2-4ec1277746f2/image.png",
+   "prompt": "Foe design sheet for a 2D side-scrolling action game: the seagull foe of a cartoon beach and its droppings, in a clean grid of 4 columns by 2 rows, each drawing centred in its own cell with wide empty margins, nothing touching or overlapping. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. Top row, first three cells — three candidate designs of one cute chibi seagull monster, each flying toward the right side of the picture, seen in three-quarter view from the side, wings spread wide, all three the same size, each filling about two thirds of its cell: first, a plump round white gull with grey wings tipped black, a big yellow beak and a cheeky grin; second, a scruffy bully gull with ruffled head feathers, half-closed mean eyes, a thick orange beak and a red bandana round its neck; third, a tiny round fluffball gull with huge sparkling eyes, a small beak, short stubby wings and a little blue sailor cap. Top row, fourth cell: the first gull again, diving beak-first toward the lower right with its wings swept back and angry eyebrows. Bottom row — its droppings, drawn large, one per cell: a falling teardrop blob of white bird dropping with a grey-green tint; the same white dropping splattered into a low flat puddle seen from the side, with small drips; a falling brown cartoon swirl of poop with a glossy highlight; the same brown poop splattered into a low flat puddle seen from the side. Art style: chibi pixel-art game sprite, like a monster from a classic 2D side-scrolling online RPG — a bold dark-brown outline around every shape, detailed cel shading with soft pixel dithering, saturated colours, crisp glossy white highlights, big expressive eyes, lit from the upper left. Palette: white and warm grey feathers, yellow-orange beaks and feet, dark-brown outline, white highlights. No pink, no purple. No text, no lettering, no numbers, no labels, no watermark, no border."
+  }
+ ],
+ "note": "Concept images for the owner to choose from. Originals are not in git (see .gitignore)."
+}

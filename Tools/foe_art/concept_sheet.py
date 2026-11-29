@@ -53,9 +53,12 @@ CONCEPTS = {
         grid=(4, 2),
         rows=["Seagull: S1 plump, S2 bully, S3 fluffball - and S1 diving", "Its poop: falling, then the puddle it leaves"],
         cells=[dict(label="S1", width_m=2.0, at=3.6, x_m=2.8), dict(label="S2", width_m=2.0, at=3.6, x_m=6.0),
-               dict(label="S3", width_m=2.0, at=3.6, x_m=9.2), dict(label="S1 dive", width_m=2.0, at=2.0, x_m=13.0),
+               dict(label="S3", width_m=2.0, at=3.6, x_m=9.2), dict(label="S1 diving", width_m=2.0, at=4.3, x_m=11.6),
                dict(label="white", width_m=0.55, at=1.4, x_m=2.8), dict(label="white puddle", width_m=1.25, at="ground", x_m=4.6),
                dict(label="brown", width_m=0.55, at=1.4, x_m=7.6), dict(label="brown puddle", width_m=1.25, at="ground", x_m=9.4)],
+        # the rest of the cast, borrowed from another sheet: the boss is the crab at twice the size
+        extras=[dict(sheet="VKF-CRAB-CONCEPT", grid=(3, 2), cell=3, label="BOSS crab = your pick, x2",
+                     width_m=3.8, at="ground", x_m=13.9)],
     ),
 }
 
@@ -108,7 +111,13 @@ def in_game(spec: dict, crops, clean: Path, out: Path) -> Path:
     px_per_m = info["pixelsPerMetre"] * info["zoom"]          # screen px per metre in the capture
     floor, x0 = info["floorY"], info["playerX"]
     draw = ImageDraw.Draw(stage)
-    for crop, cell in zip(crops, spec["cells"]):
+    crops, cells = list(crops), list(spec["cells"])
+    for extra in spec.get("extras", []):
+        other = spec["src"] / f"{extra['sheet']}.png"
+        if other.is_file():
+            crops.append(cut(other, extra["grid"])[extra["cell"]])
+            cells.append(extra)
+    for crop, cell in zip(crops, cells):
         k = cell["width_m"] * px_per_m / crop.width
         small = crop.resize((max(1, round(crop.width * k)), max(1, round(crop.height * k))), Image.LANCZOS)
         cx = x0 + cell["x_m"] * px_per_m
@@ -136,6 +145,7 @@ def main() -> int:
 
     src = opt("--src", C.REPO / "Docs" / "Art" / "StyleExploration" / "vkfoes" / "originals")
     original = opt("--file", src / f"{args[0]}.png")
+    spec["src"] = src
     out = opt("--out", Path("."))
     clean = opt("--clean")
     if not original.is_file():
