@@ -274,6 +274,11 @@ public partial class DebugManager : CanvasLayer
         clearBoss.Pressed += ClearStagedBoss;
         vbox.AddChild(clearBoss);
 
+        // The save book (Docs/MainPage.gdd §5b), to try it before the title page opens it.
+        var saveBook = new Button { Text = "Open the save book (from the title screen)" };
+        saveBook.Pressed += OpenSaveBook;
+        vbox.AddChild(saveBook);
+
         // Status feedback label.
         _protagonistStatus = new Label { Text = "" };
         vbox.AddChild(_protagonistStatus);
@@ -468,6 +473,19 @@ public partial class DebugManager : CanvasLayer
         if (_protagonistPageVisible) ToggleProtagonistPage();
         GetTree().Paused = false;
         GetTree().ChangeSceneToFile("res://Scenes/Arena.tscn");
+    }
+
+    /// <summary>Open the save book in place of the title screen; it closes back to the title.
+    /// Refused anywhere else: playing or writing a page there would replace the run in progress.</summary>
+    private void OpenSaveBook()
+    {
+        if (GetTree().CurrentScene?.SceneFilePath != Fableland.Menu.SaveBook.TitleScenePath)
+        {
+            _protagonistStatus.Text = "Open the save book from the title screen.";
+            return;
+        }
+        if (_protagonistPageVisible) ToggleProtagonistPage();
+        GetTree().ChangeSceneToFile(Fableland.Menu.SaveBook.ScenePath);
     }
 
     // ---- the run's roster (NODES §3.1) -----------------------------------------------

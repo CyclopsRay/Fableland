@@ -86,7 +86,7 @@ public static class SaveGameService
         if (save == null) { error = "There is no run to save."; return false; }
 
         string destination = SlotPath(slot);
-        string temporary = destination + ".tmp";
+        string temporary = TemporaryPath(destination);
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(destination));
@@ -105,21 +105,34 @@ public static class SaveGameService
         }
     }
 
-    public static void Delete(int slot)
+    /// <summary>Delete a slot for good — the save book's quill writing a new game over a page
+    /// (Docs/MainPage.gdd §5b): every file the slot owns — <see cref="SlotFiles"/> — and nothing
+    /// else in the folder, which holds the other slots and, when redirected, <c>settings.json</c>
+    /// and <c>progress.json</c>. An unreadable slot is deleted like any other. An empty slot is
+    /// already deleted: true. False, with the reason, if the disk refuses.
+    /// (From branch <c>claude/eloquent-meitner-e0caf7</c>, whose title-panel Delete the book's
+    /// quill replaces.)</summary>
+    public static bool DeleteSlot(int slot, out string error)
     {
-        if (!IsValidSlot(slot)) return;
+        error = null;
+        if (!IsValidSlot(slot)) { error = "Save slot is out of range."; return false; }
         try
         {
-            string destination = SlotPath(slot);
-            if (File.Exists(destination)) File.Delete(destination);
-            string temporary = destination + ".tmp";
-            if (File.Exists(temporary)) File.Delete(temporary);
+            foreach (string path in SlotFiles(slot))
+                if (File.Exists(path)) File.Delete(path);
+            return true;
         }
         catch (Exception ex)
         {
-            GD.PushError($"[SaveGame] Could not delete save slot {slot + 1}: {ex.Message}");
+            error = $"Could not delete save slot {slot + 1}: {ex.Message}";
+            GD.PushError($"[SaveGame] {error}");
+            return false;
         }
     }
+
+    /// <summary>A finished run's slot (permadeath, victory): <see cref="DeleteSlot"/>, where a
+    /// failure is only logged.</summary>
+    public static void Delete(int slot) => DeleteSlot(slot, out _);
 
     /// <summary>Deep-copy a DTO at a persistence boundary. Rewind checkpoints deliberately do
     /// not nest another checkpoint, keeping save size bounded to two run states.</summary>
@@ -275,6 +288,16 @@ public static class SaveGameService
     private static string SlotPath(int slot) => string.IsNullOrWhiteSpace(DirectoryOverride)
         ? ProjectSettings.GlobalizePath($"user://saves/slot_{slot + 1}.json")
         : Path.Combine(DirectoryOverride, $"slot_{slot + 1}.json");
+    private static string TemporaryPath(string slotPath) => slotPath + ".tmp";
+
+    /// <summary>Every file a slot owns: the save, and the temporary file <see cref="TryWrite"/>
+    /// writes first (left behind only if the final replace failed). A new file a slot writes —
+    /// a backup, say — joins this list, so that deleting the slot deletes it too.</summary>
+    private static string[] SlotFiles(int slot)
+    {
+        string path = SlotPath(slot);
+        return new[] { path, TemporaryPath(path) };
+    }
 }
 
 /// <summary>Small title-menu projection of a save slot. It deliberately exposes no mutable run data.</summary>
@@ -289,6 +312,11 @@ public sealed class RunSaveData
     /// <summary>The world pool the run's map was generated from, as abbreviations in pool
     /// order (v4). Seed + this list regenerate the map; the pool may have grown since.</summary>
     public List<string> WorldPool { get; set; } = new();
+    /// <summary>The world the run started in — the map's home, its first realm (the save book's
+    /// world pages, Docs/MainPage.gdd §5b). It is fed to the map generator with the seed, so it is
+    /// part of the save. Optional: null or empty (every save before it) is the Vanilla Kingdom,
+    /// where every run started until then — so the save version stays 4.</summary>
+    public string HomeWorld { get; set; }
     public int Day { get; set; } = 1;
     public bool InVoid { get; set; }
     public int Stamina { get; set; }

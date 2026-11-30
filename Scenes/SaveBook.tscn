@@ -1,0 +1,29 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Menu/SaveBook/SaveBook.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/SaveBook/book_lit.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/SaveBook/book_dark.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/SaveBook/quill_lit.png" id="4"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/SaveBook/quill_dark.png" id="5"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/SaveBook/quill_cursor.png" id="6"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/SaveBook/arrow.png" id="7"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/SaveBook/bubble.png" id="8"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/SaveBook/seal.png" id="9"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/SaveBook/dark_light.png" id="10"]
+
+[node name="SaveBook" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+BookLit = ExtResource("2")
+BookDark = ExtResource("3")
+QuillLit = ExtResource("4")
+QuillDark = ExtResource("5")
+QuillCursor = ExtResource("6")
+Arrow = ExtResource("7")
+Bubble = ExtResource("8")
+Seal = ExtResource("9")
+DarkLight = ExtResource("10")
