@@ -200,6 +200,39 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### A body synced to physics takes ONE transform write per tick, or it never moves (after v0.14.4, the `vk-object-motion` session)
+- **Symptom:** every moving solid and one-way built by `MapObjectPhysics` (an `AnimatableBody2D`
+  with `SyncToPhysics`) stood still in physics while its art moved — the crane's net, the boats'
+  decks and the windmill demo's cloud alike; a body on the net stayed in the air where the net had
+  been. Since phase 4; the cloud probe passed anyway because its 2.2 m tolerance covered the cloud's
+  whole 2 m drift, and the arena-vs-Playtest parity compared two equally stale bodies.
+- **Rule:** pose a synced body with ONE write — `Node.Transform = new Transform2D(rot, scale, 0,
+  pos)` (`MapObjectMotion.Apply`) — never `Position` then `Rotation`. Read where it is only after a
+  physics step. A probe that a thing moves must use a tolerance smaller than the movement, and the
+  proof that riders ride is a ride (`ProbeVkRide`), not a pose comparison.
+- **Why:** with `sync_to_physics` each transform write is sent to the physics server and the node
+  snaps back to its last synced transform at once; the second write (the rotation) therefore sent
+  the OLD position again, and that is what the server kept. A scratch test reproduces it in ten
+  lines of GDScript (position then rotation: still; one transform: moves and carries a rider).
+
+### A converter that drops what it does not know leaves kinds standing still (after v0.14.4, the `vk-object-motion` session)
+- **Symptom:** of the eight VK sidecars that describe motion only the windmill's sails moved:
+  `objectkit from-art` carried `rotate` and silently returned nothing for `bob` (a whole-kind motion
+  the engine had no field for), `swing`, `flicker`, `loop` and the crane's `path` (whose stops the
+  sidecar left to "the map"). The kinds validated and every check passed.
+- **Rule:** a converter maps every value it is given or stops, naming what it could not map
+  (`objectkit` now exits on an unknown art motion and on a path with no stops). Numbers a sidecar
+  gives only in words are made numbers once, in one table (`ART_MOTIONS`, `ART_PATHS`).
+- **Why:** a dropped motion looks exactly like a thing that does not move, so nothing downstream can
+  tell; the gap surfaced only when someone listed every kind by what it does.
+
+### The arena builds hazards under their own root (after v0.14.4)
+- **Symptom:** a parity check walking the arena's `world` and the Playtest found 16 and 17 pieces:
+  the campfire's fire was missing from the arena's count.
+- **Rule:** `CombatMapRuntime.Build(doc, world, hazards)` puts hazards under `hazards`, the Playtest
+  under its own `Hazards` child; walk both roots on the arena's side.
+- **Why:** the run keeps hazards in one layer of its own (they are hit by fighters, not stood on).
+
 ### An art sidecar's `kind` is a catalogue entry, not an object id (v0.14.4, rigging the VK art)
 - **Symptom:** `objectkit from-art` over the art kit's 79 sidecars gave a content check of 53
   problems: 15 "id 'vk.cloud' is already used by cloud_l.object.json" (six clouds, five palms,

@@ -51,6 +51,7 @@ A kind is a data file next to its art, in `res://`, so it ships. Adding a kind i
 | `colliders` | list of colliders (§4), in the kind's local frame: px from the pivot, +x right, +y down |
 | `sockets` | named points: `goal`, `item`, `nest`, `spawn`, `attach:<name>` — where markers and children go |
 | `parts` | optional child pieces with their own art, colliders, sockets and **motion** (§7): the windmill's sails, the crane's trolley net, a boat's mast |
+| `motion` | optional motion of the **whole** object (§7): a boat's bob — art, colliders, sockets, parts and children ride it; a placed object's own `Motion` replaces it |
 | `behaviours` | optional interactive behaviours (§8) |
 | `tags` | kind-level tags (`house`, `tree`, …) for palette search |
 | `family` | optional: the catalogue entry this kind is a variant of (`vk.cloud` for `vk.cloud_s_b`); the palette shows a family as one tile (§10a). Absent: the kind is its own family |
@@ -130,10 +131,26 @@ integration, no randomness — so a seed replays it, a paused fight freezes it a
 
 | Motion | Parameters | Example |
 |---|---|---|
-| `rotate` | `degPerSec`, `phaseDeg`, about the part's pivot | the windmill's sails |
-| `pendulum` | `amplitudeDeg`, `periodSec`, `phase` | a hanging sign, a mast's sway |
-| `bob` | `amplitude` (x, y px), `periodSec`, `phase` | a boat on the swell |
-| `path` | points, `periodSec` or `speed`, `mode` (`loop`, `pingpong`), `holdSec` at stops, easing | the crane's net, a cloud's drift |
+| `rotate` | `degPerSec` (positive = clockwise on screen), `phaseDeg`, about the part's pivot | the windmill's sails |
+| `pendulum` | `amplitudeDeg`, `periodSec`, `phase`; with `settleSec` it is **struck** (below) | a hanging sign, a mast's sway; the bell (struck) |
+| `bob` | `amplitude` (x, y px), `periodSec`, `phase` | a boat on the swell (the boats' kind-level `motion`) |
+| `path` | points, `periodSec` or `speed`, `mode` (`loop`, `pingpong`), `holdSec` at stops, `easing` (`smooth`); `axis` (`x`/`y`) | the crane's net, a cloud's drift; the crane's trolley (the net's path on `x`) |
+| `flicker` | `amplitudeDeg` (a sway), `stretch` (a share: 0.1 = 0.9–1.1), `periodSec`, `phase` | the campfire's flame, the fountain's jet |
+
+- **A whole object moves** by its kind's `motion` (a boat's bob) or by a placed object's own
+  `Motion`, which replaces the kind's (a map giving a boat its own phase writes the bob with it).
+  Every part rides the object's motion and adds its own.
+- **`axis`** keeps a path's whole timing but moves along one axis only: a trolley on its rail takes
+  its load's path with `axis: x` and is over the load at every instant. (A path's legs share its
+  travel time by their length and it holds alike at every stop, so a separate rail-only path could
+  never keep step with a load that also rises and falls.)
+- **Struck.** A pendulum with `settleSec` rests until its object is **struck** — the `bell`
+  behaviour's toll strikes it (§8) — then swings out at once and dies away to rest in `settleSec`.
+  It is posed by the time since the strike (`MapObjectMotion.Strike`); the editor's preview and
+  `ObjectPlacement` pose it as struck at 0. A struck part carries art only (no colliders, sockets
+  or parts), so nothing the checks or a run read off it depends on when it was struck.
+- **A flicker's stretch is a look:** the art stretches along the part's own y about its pivot; the
+  part's colliders and sockets follow its sway only.
 
 - **Riders are carried.** A moving `solid`/`oneway` collider is an `AnimatableBody2D` with
   `SyncToPhysics`, so a fighter standing on it moves with it (Godot's moving-platform handling).
@@ -366,6 +383,13 @@ favourites and recent — `ObjectLibraryPrefs`); `ObjectKind.Family`; the palett
 layout in `MapEditor.LayoutPaletteDock`. Content check: the catalogue line; `ObjectEditorCheck`: the
 classification and the palette (72 checks). Hand-off: `Docs/_handoff/object-library.md`.
 
+**The VK kinds move (2026-12-01).** The kind-level `motion` (`ObjectKind.Motion`, the boats' bob),
+the struck `pendulum` (`settleSec`, `MapObjectMotion.Strike`, struck by `BellBehaviour`), `flicker`
+(`ObjectMotion.Stretch`, drawn by `MapObjectArt` and the editor's canvas) and the path's `axis`;
+`objectkit.py from-art` carries every sidecar motion; `vk.crane`, `vk.boat_*`, `vk.bell_tower`,
+`vk.campfire` and `vk.fountain` regenerated (only `motion` added). Proof: `Maps/Dev/vk_motion_demo.json`
+(`Tools/map_objects/build_vk_motion_demo.py`), the content check's `vk motion` parity and ride probe.
+
 Not yet (open items, `Docs/_handoff/map-objects.md`): the `crabSafe` reach probe (the redrawn crab),
 the walker's claim-point check on the VK maps, projectiles striking map targets, Protect/Destroy
 objectives riding or breakable, a `From: west` tsunami.
@@ -472,6 +496,36 @@ objectives riding or breakable, a `From: west` tsunami.
 - **2026-11-30 — in the Objects mode the dock is the library:** it sits between the rail and the
   right panel (so the inspector keeps its full height), is opaque, opens at 300 px and ⇕ drags it
   between 150 px and the window less 220 px; the other tools keep the old full-width 132 px strip.
+- **2026-12-01 — a whole-kind motion is the kind's `motion`, not a part** (the boats' bob). Wrapping
+  a boat in a moving part would take its art and colliders off the kind's root (the palette's
+  picture, picking by art, the outline all read the root); a kind-level `motion` is the hook
+  `ObjectPlacement` already had for an instance `Motion`, so the instance rule stays: a placed
+  object's own `Motion` replaces the kind's. `ObjectFacts` counts it (Moves; "bob" in its doings).
+- **2026-12-01 — the art sidecars' motions in the engine's words** (`objectkit from-art`, which now
+  stops on a motion it does not know instead of dropping it — it had carried only `rotate`):
+  `rotate` `degPerSecond` → `degPerSec`; `bob` `ampM`, `periodS` → `amplitude` [0, ampM × 64] px,
+  `periodSec` (the boats: ±0.40 / 0.45 / 0.50 m over 3.6 / 4.4 / 5.0 s, S2's numbers); `swing`
+  (the bell: "rung: swings and settles in 2 s", 18°) → a struck `pendulum`, 18°, 0.8 s a swing,
+  `settleSec` 2; `flicker` (the flame: "scale y 0.9–1.1 and sway ±3°, ~0.6 s") → a new `flicker`
+  motion, stretch 0.1, sway 3°, 0.6 s; `loop` (the jet: "the water column shimmers") → a `flicker`
+  without sway, stretch 0.03 on a 1.2 s surge (a shimmer would be a `WaterFx` on its art: the art
+  session's); `path` (the crane, no stops in its sidecar: "the map sets the loop") → blueprint S2's
+  loop fitted to the art: the net's pallet on the quay (5.16 m out, clear of the brace), lifted till
+  its ring meets the trolley's hook (its floor 5.75 m up, a jump below the jib), carried to the
+  jib's tip (9.02 m out), lowered till its floor is 1.5 m below the quay; ping-pong, 14 s, holds
+  1.5 s at every stop, smooth; the trolley takes the same path on `x`. Numbers the sidecars give in
+  words are written once, in objectkit (`ART_MOTIONS`, `ART_PATHS`).
+- **2026-12-01 — the bell swings only when rung** (a struck pendulum, not a constant one): it is the
+  toll's feedback, and a bell always swinging would read as always ringing through its 20 s
+  cooldown. Gameplay is untouched — the bell part has no collider; the trigger stays on the tower.
+- **2026-12-01 — `flicker` is a motion of its own, its stretch art-only:** a ±3° sway alone moves a
+  1.3 m flame's tip two screen pixels; the stretch is what reads as fire (and as a jet's surge). It
+  scales only the drawn part, so no collider changes size; frames carry no scale.
+- **2026-12-01 — the moving decks and the net keep the blueprint's numbers.** The net's 14 s with
+  1.5 s holds at all four stops leaves 5 s to travel ~31 m: it averages ~6 m/s (peaks ~9 m/s), but its
+  smooth starts and stops stay under gravity, so a rider is neither thrown at the top nor left behind
+  going down (the content check rides a body round the whole loop). A map cannot yet set a part's
+  motion (the crane's loop, a flame's phase): it is the kind's; per-copy phases are a follow-up.
 - **2026-11-30 — the tsunami event reuses the storm:** the runner arms an unreachable
   `TsunamiTrigger` and fires it; the wave's top sits on the safe line (`SafeAboveM` above the main
   floor). Only `From: east` exists (the wave sweeps west).
