@@ -17,10 +17,13 @@ using Fableland.MapCreation.Playtest;
 ///     open -g -n -W --env HOME=/scratch -a /Applications/Godot_mono.app --args --path "$PWD" \
 ///       --log-file /abs/shots.log res://Scenes/MapCreation/MapObjectShots.tscn -- \
 ///       --map=res://Maps/Dev/objects_demo.json --out=/abs/dir [--spots=label:x:h;label:x:h] [--plain]
+///       [--times=0,0.5,1 [--strike]]
 ///
 /// Spots are metres (x from the west edge, h above the map's floor line = its `bottom`, given as
 /// --floor=metres-from-top). Without --spots it shoots the overview only. --plain leaves the
-/// collision drawing off (the art as a player sees it).
+/// collision drawing off (the art as a player sees it). --times shoots the overview with the motion
+/// clock held at each time (a time-lapse); --strike strikes every object at 0 s first, so a struck
+/// part (a rung bell) swings in it.
 /// </summary>
 public partial class MapObjectShots : Node2D
 {
@@ -28,7 +31,7 @@ public partial class MapObjectShots : Node2D
     {
         string map = null, outDir = null, spotsArg = "", timesArg = "";
         float floorFromTop = -1f;
-        bool plain = false;
+        bool plain = false, strike = false;
         foreach (string arg in OS.GetCmdlineUserArgs())
         {
             if (arg.StartsWith("--map=")) map = arg.Substring(6);
@@ -36,6 +39,7 @@ public partial class MapObjectShots : Node2D
             else if (arg.StartsWith("--spots=")) spotsArg = arg.Substring(8);
             else if (arg.StartsWith("--floor=")) floorFromTop = float.Parse(arg.Substring(8), CultureInfo.InvariantCulture);
             else if (arg == "--plain") plain = true;
+            else if (arg == "--strike") strike = true;
             else if (arg.StartsWith("--times=")) timesArg = arg.Substring(8);
         }
         if (map == null || outDir == null)
@@ -66,13 +70,20 @@ public partial class MapObjectShots : Node2D
         AddChild(new GoalRings { Document = doc, Motion = playtest.Motion, ZIndex = 50 });
 
         // The whole map.
-        var overview = new Camera2D { Zoom = Vector2.One * Mathf.Min(1152f / width, 648f / height) * 0.98f, Position = new Vector2(width, height) * 0.5f };
+        Vector2 view = GetViewport().GetVisibleRect().Size;   // the window (--resolution): a bigger one shows more detail
+        var overview = new Camera2D { Zoom = Vector2.One * Mathf.Min(view.X / width, view.Y / height) * 0.98f, Position = new Vector2(width, height) * 0.5f };
         AddChild(overview);
         overview.MakeCurrent();
         await Frames(6);
         Save(outDir, $"overview_{tag}");
 
         // A time-lapse of the map's motion (MapObjects.gdd §7): the clock held at each time.
+        if (strike && timesArg.Length > 0)
+        {
+            playtest.Motion.Stop();
+            playtest.Motion.SetTime(0);
+            foreach (PlacedObject o in field.Objects) playtest.Motion.Strike(o.Id);
+        }
         foreach (string time in timesArg.Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
             double t = double.Parse(time, CultureInfo.InvariantCulture);

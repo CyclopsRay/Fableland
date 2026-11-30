@@ -23,6 +23,7 @@ Usage:
   objectkit.py new     KIND.object.json --id vk.x --name "X" --realm vk --category structure --sprite res://... [--pivot X Y]
   objectkit.py add     KIND.object.json --role oneway --tags rooftop  (--topedge A B [--y0 C --y1 D] | --trace | --json '{...}')
   objectkit.py from-art NAME.art.json [--out KIND.object.json]   a kind from the art session's sidecar
+                                                                (its motions in the engine's names)
 
 Pure Python + Pillow (no numpy: it is broken on the dev Mac).
 """
@@ -265,10 +266,86 @@ def _collider_from_art(c):
     return out
 
 
-def _motion_from_art(m):
-    if not m or m.get("type") != "rotate":
-        return None                                  # a flicker is a look, not a motion (§7)
-    return {"type": "rotate", "degPerSec": num(m.get("degPerSecond", m.get("degPerSec", 0)))}
+PX = 64.0   # px per metre (Units.PixelsPerMeter)
+
+# The engine's motion fields in the order the game writes them (MotionDef, ObjectKind.cs).
+MOTION_KEYS = ("type", "degPerSec", "phaseDeg", "amplitudeDeg", "periodSec", "phase", "amplitude", "points",
+               "speed", "mode", "holdSec", "easing", "follows", "axis", "settleSec", "stretch")
+
+# A sidecar types some of a motion's numbers (`degPerSecond`, `ampM`, `periodS`, `deg`) and leaves the
+# rest to its `note`; those are made numbers once, here (MapObjects.gdd §7, Decisions 2026-12-01).
+ART_MOTIONS = {
+    # "rung: swings and settles in 2 s" — a STRUCK pendulum about the bell's yoke (`deg` is its swing)
+    "swing": {"type": "pendulum", "periodSec": 0.8, "settleSec": 2},
+    # "scale y 0.9-1.1 and sway +-3 deg, ~0.6 s"
+    "flicker": {"type": "flicker", "amplitudeDeg": 3, "periodSec": 0.6, "stretch": 0.1},
+    # the fountain's jet, "the water column shimmers": it surges, without a sway
+    "loop": {"type": "flicker", "periodSec": 1.2, "stretch": 0.03},
+}
+
+# Paths a sidecar leaves to the map ("the map sets the loop"): per kind, per part, the stops of the
+# part's PIVOT in the KIND's frame (px from the kind's pivot, +y down) and the path's timing — the
+# kind's default; a map gives a copy its own (`PartMotions`). A part that `follows` another is written
+# as a follower (`follows`, `axis`): the engine gives it its leader's motion — as each copy runs it —
+# on that axis, so it is over (or beside) it at every instant: a trolley on its rail over the load it
+# carries, whatever loop the map sets (MapObjects.gdd §7).
+ART_PATHS = {
+    "vk.crane": {
+        # Blueprint S2: "lifted on the quay, carried over the water, lowered to the boats and back
+        # (14 s, 1.5 s holds)". The net's ring at its pivot: on the quay its pallet rests on the base
+        # line (pivot 203 px up: its height); lifted, its ring meets the trolley's hook (the trolley's
+        # bottom, 485 px up: the floor at 5.75 m, a jump below the jib); lowered at the jib's end, its
+        # floor is 1.5 m below the quay (a boat's deck). It turns round at x 330, clear of the brace
+        # where it meets the jib; the far end is the art's own rest place (577.1, the jib's tip).
+        "net": {"stops": [[330, -203], [330, -485], [577.1, -485], [577.1, -21]],
+                "periodSec": 14, "holdSec": 1.5, "mode": "pingpong", "easing": "smooth"},
+        "trolley": {"follows": "net", "axis": "x"},
+    },
+}
+
+
+def _ordered_motion(m):
+    """A motion's fields in the game's order; unset ones (0, empty) left out, as the game leaves them."""
+    return {k: m[k] for k in MOTION_KEYS if k == "type" or m.get(k) not in (None, 0, "", [])}
+
+
+def _motion_from_art(m, kind_id, part=None, parts=None):
+    """One sidecar motion (a part's, or the whole kind's with `part` None) in the engine's names
+    (`ObjectMotion`). A motion the converter does not know stops the conversion: a motion dropped
+    silently is a kind that stands still (the v0.14.4 crane, boats, bell, flame and jet)."""
+    if not m:
+        return None
+    t = m.get("type")
+    out = {"type": t}
+    if t == "rotate":
+        out["degPerSec"] = num(m.get("degPerSecond", m.get("degPerSec", 0)))
+        out["phaseDeg"] = num(m.get("phaseDeg", 0))
+    elif t == "bob":
+        # The swell lifts and drops (ampM, metres); the map sets each copy's phase (an instance motion).
+        out["periodSec"] = num(m.get("periodS", m.get("periodSec", 0)))
+        out["amplitude"] = [0, num(m.get("ampM", 0) * PX)]
+    elif t in ART_MOTIONS:
+        out = dict(ART_MOTIONS[t])
+        if t == "swing" and m.get("deg") is not None:
+            out["amplitudeDeg"] = num(m["deg"])
+    elif t == "path":
+        own = ART_PATHS.get(kind_id, {}).get(part)
+        if own is None:
+            raise SystemExit(f"{kind_id}: part '{part}' has a path with no stops — add them to ART_PATHS")
+        if own.get("follows"):
+            if own["follows"] not in ART_PATHS[kind_id] or "follows" in ART_PATHS[kind_id][own["follows"]]:
+                raise SystemExit(f"{kind_id}: part '{part}' follows '{own['follows']}', which has no stops of its own")
+            out["follows"] = own["follows"]
+        else:
+            origin = next(q for q in parts if q["name"] == part)["at"]
+            out.update({k: v for k, v in own.items() if k != "stops"})
+            out["points"] = [[num(x - origin[0]), num(y - origin[1])] for x, y in own["stops"]]
+        if own.get("axis"):
+            out["axis"] = own["axis"]
+    else:
+        raise SystemExit(f"{kind_id}: unknown art motion '{t}'" + (f" on part '{part}'" if part else "") +
+                         " — map it to an engine motion in objectkit (MapObjects.gdd §7)")
+    return _ordered_motion(out)
 
 
 def kind_from_art(sidecar_path, realm="vk", realm_dir="VanillaKingdom"):
@@ -300,7 +377,7 @@ def kind_from_art(sidecar_path, realm="vk", realm_dir="VanillaKingdom"):
                 "art": {"sprite": base + p["sprite"], "pivot": [num(v) for v in p["pivotPx"]]}}
         if p.get("colliders"):
             part["colliders"] = [_collider_from_art(c) for c in p["colliders"]]
-        motion = _motion_from_art(p.get("motion"))
+        motion = _motion_from_art(p.get("motion"), kid, p["name"], d.get("parts", []))
         if motion:
             part["motion"] = motion
         parts.append(part)
@@ -317,6 +394,9 @@ def kind_from_art(sidecar_path, realm="vk", realm_dir="VanillaKingdom"):
         kind["sockets"] = sockets
     if parts:
         kind["parts"] = parts
+    whole = _motion_from_art(d.get("motion"), kid)      # the whole object moves (the boats' bob)
+    if whole:
+        kind["motion"] = whole
     if behaviours:
         kind["behaviours"] = behaviours
     kind["provenance"] = d.get("provenance", {})

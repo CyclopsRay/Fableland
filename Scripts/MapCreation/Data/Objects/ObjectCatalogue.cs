@@ -413,7 +413,7 @@ public static class ObjectCatalogue
         if (kind.IsAdapter) size = new ObjectSize(kind.AdapterTile.FootprintW, kind.AdapterTile.FootprintH);
         else if (kind.Art != null && ArtBox(kind.Art, ObjectFrame.Identity) is float[] box)
         {
-            AddParts(kind.Parts, ObjectFrame.Identity, box);
+            AddParts(kind.Parts, ObjectFrame.Identity, box, new CopyMotion(kind, null), "");
             float m = MapGrid.PixelsPerCell;
             size = new ObjectSize((box[2] - box[0]) / m, (box[3] - box[1]) / m);
         }
@@ -421,19 +421,19 @@ public static class ObjectCatalogue
         return size;
     }
 
-    private static void AddParts(List<PartDef> parts, ObjectFrame parent, float[] box)
+    private static void AddParts(List<PartDef> parts, ObjectFrame parent, float[] box, CopyMotion kind, string prefix)
     {
         if (parts == null) return;
         foreach (PartDef part in parts)
         {
             if (part == null) continue;
-            ObjectFrame frame = ObjectPlacement.PartFrame(parent, part, 0);
+            ObjectFrame frame = ObjectPlacement.PartFrame(parent, part, 0, kind, prefix + part.Name);   // the kind as drawn, at 0
             if (part.Art != null && ArtBox(part.Art, frame) is float[] own)
             {
                 box[0] = Math.Min(box[0], own[0]); box[1] = Math.Min(box[1], own[1]);
                 box[2] = Math.Max(box[2], own[2]); box[3] = Math.Max(box[3], own[3]);
             }
-            AddParts(part.Parts, frame, box);
+            AddParts(part.Parts, frame, box, kind, prefix + part.Name + "/");
         }
     }
 

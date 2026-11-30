@@ -9,6 +9,23 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.14.5** — **The classified object library, a paint-program editor, buildings that pass
+  through, and every VK motion** (the owner: "Yes" to landing; they had approved the editor in its
+  session). Two merges: `claude/object-library-f50efd` (`bd29c6f`) — a catalogue per realm
+  (`Assets/Objects/<Realm>/<realm>.catalogue.json`: areas and order) plus facts derived from each
+  kind (standable, solid, soft, hides, moves, interactive, hazard), the palette browsing realm → area
+  → category with variant families as one tile, coloured filter dots, search, favourites and recents,
+  a large collider preview; the editor laid out like a paint program (a six-icon rail with tool
+  groups and names after 2 s, the library and layers as tabs, drag a tile onto the map); the
+  collider studio's ellipse, rectangle and rubber-band polygon; VK buildings pass through (bodies do
+  not collide, their tops are one-way; the owner, 2026-12-01). Then `claude/quizzical-sammet-0a796b`
+  (`b8b2854`, on `claude/unruffled-robinson-908355`): the art sidecars' motions in the kinds (the
+  boats bob, the crane's net rides its loop with the trolley following, the bell swings when rung,
+  the flame flickers, the jet surges), moving bodies synced to physics finally move, and each placed
+  copy runs its own clock and part motions (`PhaseSec`, `PartMotions`, `follows`). The two doc
+  conflicts (40-QA, MapObjects decisions) kept both sides. The map browser and the new-map dialog now
+  name the realm "Vanilla Kingdom" (it said "Beach"; the owner: "VK needs a tag"). Records:
+  `Docs/_handoff/object-library.md`, `vk-object-motion.md`, `vk-copy-motion.md`. KNOWLEDGE v0.14.5.
 - **0.14.4** — **Every VK art piece is a placeable object.** `objectkit from-art` rigged the 79
   remaining sidecars into kinds (85 VK kinds with the windmill, the miller's hut and the four castle
   pieces): 67 standable lines, 44 solids, 27 soft volumes, 14 screens, behaviours `temporary` ×6,

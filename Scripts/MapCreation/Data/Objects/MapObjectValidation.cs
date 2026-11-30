@@ -45,6 +45,7 @@ public static class MapObjectValidation
                 if (!float.IsFinite(o.Rot)) o.Rot = 0f;
             }
             o.Rot = NormalizeDegrees(o.Rot);
+            RepairMotions(o, where, warnings);
 
             if (o.Parent != null && (!byId.ContainsKey(o.Parent) || o.Parent == o.Id))
             {
@@ -88,6 +89,95 @@ public static class MapObjectValidation
                 if (!ObjectKindRegistry.TryGet(o.Kind, out _))
                     warnings.Add($"{where}: object '{o.Id}' is of unknown kind '{o.Kind}'; kept, not built");
         }
+    }
+
+    /// <summary>§7 — a copy's say over its kind's motion. A clock offset that is not a number is 0; a
+    /// struck motion where nothing may be struck (the whole object, or a part that carries more than
+    /// art) is dropped, since the run poses it by its strike and the checks by the clock; a part path
+    /// the kind does not have is kept (a later kind may have it) and not built.</summary>
+    private static void RepairMotions(PlacedObject o, string where, List<string> warnings)
+    {
+        if (!float.IsFinite(o.PhaseSec))
+        {
+            warnings.Add($"{where}: object '{o.Id}' had a PhaseSec that is not a number; set to 0");
+            o.PhaseSec = 0f;
+        }
+        if (ObjectMotion.IsStruck(o.Motion))
+        {
+            warnings.Add($"{where}: object '{o.Id}' had a struck motion of its own; a whole object cannot be struck, dropped");
+            o.Motion = null;
+        }
+        if (o.PartMotions == null) return;
+        ObjectKindRegistry.EnsureLoaded();
+        ObjectKind kind = ObjectKindRegistry.IsLoaded && ObjectKindRegistry.TryGet(o.Kind, out ObjectKind k) ? k : null;
+        foreach (string path in new List<string>(o.PartMotions.Keys))
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                warnings.Add($"{where}: object '{o.Id}' gave a part motion with no part; dropped");
+                o.PartMotions.Remove(path);
+                continue;
+            }
+            if (kind == null) continue;   // an unknown kind is reported below
+            PartDef part = ObjectPlacement.FindPart(kind, path);
+            if (part == null)
+            {
+                warnings.Add($"{where}: object '{o.Id}' moves part '{path}', which '{o.Kind}' does not have; kept, not built");
+                continue;
+            }
+            if (ObjectMotion.IsStruck(o.PartMotions[path]) && (part.Colliders is { Count: > 0 } || part.Sockets is { Count: > 0 } || part.Parts is { Count: > 0 }))
+            {
+                warnings.Add($"{where}: object '{o.Id}' made part '{path}' struck, but it carries more than art; dropped");
+                o.PartMotions.Remove(path);
+            }
+        }
+        if (o.PartMotions.Count == 0) o.PartMotions = null;
+    }
+
+    /// <summary>§7 — what is wrong with a copy's say over its kind's motion, for the content check (a
+    /// shipped map must have none): its own motions are well-formed, name parts the kind has and are
+    /// struck only where that is allowed, and every part that follows another still has a leader that
+    /// moves on the clock, of its type, in this copy. Empty when all is well.</summary>
+    public static List<string> MotionProblems(PlacedObject o, ObjectKind kind)
+    {
+        var problems = new List<string>();
+        if (o == null || kind == null) return problems;
+        string who = $"object '{o.Id}' ({o.Kind})";
+        if (!float.IsFinite(o.PhaseSec)) problems.Add($"{who}: PhaseSec is not a number");
+        foreach (string problem in ObjectMotion.Problems(o.Motion)) problems.Add($"{who}: its motion: {problem}");
+        if (ObjectMotion.IsStruck(o.Motion)) problems.Add($"{who}: a whole object cannot be struck");
+        if (o.PartMotions != null)
+            foreach ((string path, MotionDef m) in o.PartMotions)
+            {
+                PartDef part = ObjectPlacement.FindPart(kind, path);
+                if (part == null) { problems.Add($"{who}: moves part '{path}', which its kind does not have"); continue; }
+                foreach (string problem in ObjectMotion.Problems(m)) problems.Add($"{who}: part '{path}': {problem}");
+                if (ObjectMotion.IsStruck(m) && (part.Colliders is { Count: > 0 } || part.Sockets is { Count: > 0 } || part.Parts is { Count: > 0 }))
+                    problems.Add($"{who}: part '{path}' is struck but carries more than art");
+            }
+        void Followers(List<PartDef> parts, string prefix)
+        {
+            if (parts == null) return;
+            foreach (PartDef part in parts)
+            {
+                if (part == null) continue;
+                string path = prefix + part.Name;
+                MotionDef own = o.PartMotions != null && o.PartMotions.TryGetValue(path, out MotionDef given) ? given : part.Motion;
+                if (own?.Follows != null)
+                {
+                    // A leader this copy stopped (a null part motion) stops its follower: that is a say, not a fault.
+                    string leader = prefix + own.Follows;
+                    MotionDef lead = null;
+                    bool copyGives = o.PartMotions != null && o.PartMotions.TryGetValue(leader, out lead);
+                    if (!copyGives) lead = ObjectPlacement.FindPart(kind, leader)?.Motion;
+                    if (!(copyGives && lead == null))
+                        foreach (string problem in ObjectKindRegistry.FollowerProblems(own, lead)) problems.Add($"{who}: part '{path}' {problem}");
+                }
+                Followers(part.Parts, path + "/");
+            }
+        }
+        Followers(kind.Parts, "");
+        return problems;
     }
 
     /// <summary>The first `o<n>` not in use.</summary>

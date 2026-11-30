@@ -347,6 +347,8 @@ public static class ObjectKindRegistry
         ValidateColliders(kind.Colliders, "", projectRoot, Fail);
         ValidateSockets(kind.Sockets, "", Fail);
         ValidateParts(kind.Parts, "", projectRoot, Fail);
+        foreach (string problem in ObjectMotion.Problems(kind.Motion)) Fail("motion: " + problem);
+        if (ObjectMotion.IsStruck(kind.Motion)) Fail("motion: a whole object cannot be struck — give the swing to a part");
 
         if (kind.Behaviours != null)
             foreach (BehaviourDef b in kind.Behaviours)
@@ -459,11 +461,38 @@ public static class ObjectKindRegistry
             if (!names.Add(p.Name)) fail($"{where}is named twice");
             if (p.At is not { Length: 2 }) fail($"{where}: at is [x, y]");
             if (p.Art != null) ValidateArt(p.Art, where + "art", projectRoot, fail);
-            if (p.Motion != null && !ObjectMotion.IsKnown(p.Motion.Type)) fail($"{where}: unknown motion '{p.Motion.Type}'");
+            foreach (string problem in ObjectMotion.Problems(p.Motion)) fail($"{where}: {problem}");
+            // A struck part is posed by its strike in play and as if struck at 0 elsewhere, so it
+            // carries nothing the checks or the run read off it: art only (MapObjects.gdd §7).
+            if (ObjectMotion.IsStruck(p.Motion) && (p.Colliders is { Count: > 0 } || p.Sockets is { Count: > 0 } || p.Parts is { Count: > 0 }))
+                fail($"{where}: a struck part carries art only (no colliders, sockets or parts)");
             ValidateColliders(p.Colliders, where, projectRoot, fail);
             ValidateSockets(p.Sockets, where, fail);
             ValidateParts(p.Parts, prefix + p.Name + "/", projectRoot, fail);
         }
+        foreach (PartDef p in parts)
+            if (p?.Motion?.Follows is string lead)
+                foreach (string problem in FollowerProblems(p.Motion, parts.Find(q => q?.Name == lead)?.Motion))
+                    fail($"part '{prefix}{p.Name}' : {problem}");
+    }
+
+    /// <summary>What is wrong with a part that follows another (§7): its leader must be a part beside
+    /// it that moves on the clock (not still, struck or itself a follower), of its type, and what the
+    /// follower takes from it must be a well-formed motion. Kinds and maps (a copy's leader) alike.</summary>
+    public static List<string> FollowerProblems(MotionDef follower, MotionDef leader)
+    {
+        var problems = new List<string>();
+        if (follower?.Follows == null) return problems;
+        if (leader == null)
+            problems.Add($"follows '{follower.Follows}', which is not a moving part beside it");
+        else if (leader.Follows != null || ObjectMotion.IsStruck(leader))
+            problems.Add($"follows '{follower.Follows}', which {(leader.Follows != null ? "follows another itself" : "is struck")}: a leader moves on the clock");
+        else if (leader.Type != follower.Type)
+            problems.Add($"follows '{follower.Follows}', a {leader.Type}, as a {follower.Type}: a follower's type is its leader's");
+        else
+            foreach (string problem in ObjectMotion.Problems(leader.FollowedOn(follower.Axis)))
+                problems.Add($"following '{follower.Follows}': {problem}");
+        return problems;
     }
 
     public static bool IsKindId(string id)

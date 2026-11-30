@@ -17,6 +17,10 @@ public sealed class MapBehaviourContext
     public Node2D Hazards;
     public string LogTag;
 
+    /// <summary>The map's motion driver (null in a build without one): a behaviour strikes its
+    /// object's struck parts through it (the bell swings when rung, MapObjects.gdd §7).</summary>
+    public MapObjectMotion Motion;
+
     /// <summary>The object's root colliders (world, at rest) and the node each became.</summary>
     public readonly List<(SampledCollider Collider, Node Node)> Built = new();
 
@@ -370,6 +374,7 @@ public partial class BellBehaviour : Node
         if (_cooldown > 0) return;
         _cooldown = _ctx.Number("cooldownSec", 20f);
         Rings++;
+        _ctx.Motion?.Strike(_ctx.Object.Id);   // the bell part swings and settles
         float reach = Units.Px(_ctx.Number("radiusM", 10f)), earshot = Units.Px(_ctx.Number("crabAggroRadiusM", 20f));
         float push = Units.Px(_ctx.Number("knockback", 10f));
         foreach (ICombatTarget foe in new List<ICombatTarget>(CombatTargets.HostileTo(GetTree(), CombatSide.Player)))

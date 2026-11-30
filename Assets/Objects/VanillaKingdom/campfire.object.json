@@ -51,6 +51,12 @@
           22,
           83
         ]
+      },
+      "motion": {
+        "type": "flicker",
+        "amplitudeDeg": 3,
+        "periodSec": 0.6,
+        "stretch": 0.1
       }
     }
   ],

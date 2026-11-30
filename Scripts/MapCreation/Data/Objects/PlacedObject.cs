@@ -43,9 +43,23 @@ public sealed class PlacedObject
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string Socket { get; set; }
 
-    /// <summary>A per-instance motion that replaces the kind's (§7).</summary>
+    /// <summary>A per-instance motion of the whole object that replaces the kind's (§7).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public MotionDef Motion { get; set; }
+
+    /// <summary>Seconds this copy's motions run AHEAD of the fight clock (§7): every motion of it —
+    /// its own, its kind's and its parts' — is posed at fight time + this, so two copies of a kind are
+    /// out of step (a boat's swell, a flame's flicker). A struck motion keeps the time since its strike.
+    /// Children ride the copy as it moves; their own motions take their own.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public float PhaseSec { get; set; }
+
+    /// <summary>Per-instance motions of the kind's parts, by part path (`net`, `arm/net`): each
+    /// replaces that part's motion in this copy (§7) — the crane's loop set by the map. A part that
+    /// follows another (<see cref="MotionDef.Follows"/>, the trolley) follows this copy's. A null
+    /// value stops the part at its rest place. Ask <see cref="CopyMotion"/>, never read it yourself.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, MotionDef> PartMotions { get; set; }
 
     /// <summary>Per-instance values: a nest's foe, a goal's modes, a behaviour's numbers.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

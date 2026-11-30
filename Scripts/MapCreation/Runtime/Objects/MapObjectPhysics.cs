@@ -83,13 +83,13 @@ public static class MapObjectPhysics
                 BuildColliders(ctx, o.Id, ObjectPlacement.LocalColliders(o, kind), frame, pose);
                 ctx.CollectingRoot = false;
                 ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
-                if (geometry != null) BuildParts(ctx, o.Id, geometry.Parts, frame, pose);
+                if (geometry != null) BuildParts(ctx, o.Id, geometry.Parts, frame, pose, new CopyMotion(kind, o), "");
 
                 // §8: the kind's behaviours (an instance's Props tune them), on the battlefield only.
                 if (battlefield && kind.Behaviours is { Count: > 0 })
                     foreach (BehaviourDef def in kind.Behaviours)
                     {
-                        var bctx = new MapBehaviourContext { Object = o, Kind = kind, Def = def, Physics = physics, Hazards = hazards, LogTag = logTag };
+                        var bctx = new MapBehaviourContext { Object = o, Kind = kind, Def = def, Physics = physics, Hazards = hazards, LogTag = logTag, Motion = motion };
                         bctx.Built.AddRange(ctx.RootBuilt);
                         Node behaviour = MapBehaviourRegistry.Create(bctx);
                         if (behaviour == null) continue;
@@ -130,17 +130,21 @@ public static class MapObjectPhysics
     }
 
     private static void BuildParts(Ctx ctx, string objectId, IReadOnlyList<PartGeometry> parts,
-        ObjectFrame parentFrame, Func<double, ObjectFrame> parentPose)
+        ObjectFrame parentFrame, Func<double, ObjectFrame> parentPose, CopyMotion copy, string prefix)
     {
         foreach (PartGeometry part in parts)
         {
-            ObjectFrame frame = ObjectPlacement.PartFrame(parentFrame, part.Def, 0);
             PartDef def = part.Def;
-            Func<double, ObjectFrame> pose = parentPose == null && def.Motion == null ? null
-                : t => ObjectPlacement.PartFrame(parentPose?.Invoke(t) ?? parentFrame, def, t);
+            string path = prefix + def.Name;
+            // The part's motion as this copy runs it (§7), resolved once. A struck part carries no
+            // colliders (the registry and the load repair see to it), so the copy's clock is right here.
+            MotionDef m = copy.Part(def, path);
+            ObjectFrame frame = ObjectPlacement.PartFrameAt(parentFrame, def, m, copy.At(m, 0));
+            Func<double, ObjectFrame> pose = parentPose == null && m == null ? null
+                : t => ObjectPlacement.PartFrameAt(parentPose?.Invoke(t) ?? parentFrame, def, m, copy.At(m, t));
             if (ctx.Motion == null) pose = null;
             BuildColliders(ctx, objectId + "/" + def.Name, part.Colliders, frame, pose);
-            BuildParts(ctx, objectId + "/" + def.Name, part.Parts, frame, pose);
+            BuildParts(ctx, objectId + "/" + def.Name, part.Parts, frame, pose, copy, path + "/");
         }
     }
 

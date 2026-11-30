@@ -57,7 +57,7 @@ public partial class ObjectKindPicture : Control
         if (geometry != null)
         {
             foreach (SampledCollider c in geometry.Colliders) colliders.Add(c);
-            AddParts(geometry.Parts, ObjectFrame.Identity, looks, colliders, Grow);
+            AddParts(geometry.Parts, ObjectFrame.Identity, looks, colliders, Grow, new CopyMotion(_kind, null), "");
         }
         if (_kind.Sockets != null) foreach (SocketDef s in _kind.Sockets) sockets.Add(new Vector2(s.Point.X, s.Point.Y));
         if (looks.Count == 0 || _colliders)
@@ -132,11 +132,12 @@ public partial class ObjectKindPicture : Control
     }
 
     private static void AddParts(IReadOnlyList<PartGeometry> parts, ObjectFrame parent,
-        List<(Texture2D, Rect2, Rect2, ObjectFrame)> looks, List<SampledCollider> colliders, System.Action<Rect2> grow)
+        List<(Texture2D, Rect2, Rect2, ObjectFrame)> looks, List<SampledCollider> colliders, System.Action<Rect2> grow,
+        CopyMotion kind, string prefix)
     {
         foreach (PartGeometry part in parts)
         {
-            ObjectFrame frame = ObjectPlacement.PartFrame(parent, part.Def, 0);
+            ObjectFrame frame = ObjectPlacement.PartFrame(parent, part.Def, 0, kind, prefix + part.Def.Name);   // the kind as drawn, at 0
             if (Art(part.Def.Art) is (Texture2D tex, Rect2 source, Rect2 local))
             {
                 looks.Add((tex, source, local, frame));
@@ -146,7 +147,7 @@ public partial class ObjectKindPicture : Control
                 grow(world);
             }
             foreach (SampledCollider c in part.Colliders) colliders.Add(frame.Apply(c));
-            AddParts(part.Parts, frame, looks, colliders, grow);
+            AddParts(part.Parts, frame, looks, colliders, grow, kind, prefix + part.Def.Name + "/");
         }
     }
 

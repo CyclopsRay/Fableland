@@ -50,7 +50,7 @@ public static class ObjectFacts
         new("soft", "Soft", ObjectFact.Soft, "9CCB5A", "Soft — a crown, hay, a net or a current you move through"),
         new("water", "Water", ObjectFact.Water, "4FA3E0", "Water — you swim in it"),
         new("hides", "Hides", ObjectFact.Screen | ObjectFact.SkyCover, "9B6BD6", "Hides you — a screen (from every foe) or sky cover (from gulls)"),
-        new("moving", "Moves", ObjectFact.Moving, "3EC1C9", "Moving — a part turns, bobs, swings or travels"),
+        new("moving", "Moves", ObjectFact.Moving, "3EC1C9", "Moving — it or a part turns, bobs, swings, travels or flickers"),
         new("interactive", "Acts", ObjectFact.Interactive, "E8C33A", "Interactive — a behaviour (springboard, temporary, shake, bell, breakable) or a trigger"),
         new("hazard", "Hazard", ObjectFact.Hazard, "F08A24", "Hazard — hurts"),
         new("marker", "Marker", ObjectFact.Marker, "F2D16B", "Marker — spawn, respawn, nest, goal, perch"),
@@ -110,6 +110,7 @@ public static class ObjectFacts
                 Parts(p.Parts);
             }
         }
+        if (kind.Motion != null) f |= ObjectFact.Moving;   // the whole object moves (a boat's bob)
         ObjectGeometry g = ObjectKindRegistry.GeometryOf(kind);
         if (g != null)
         {
@@ -194,6 +195,7 @@ public static class ObjectFacts
                 Parts(p?.Parts);
             }
         }
+        if (kind?.Motion != null && !string.IsNullOrEmpty(kind.Motion.Type)) words.Add(kind.Motion.Type);   // the whole object: "bob"
         Parts(kind?.Parts);
         if (kind?.Marker != null) words.Add("marker: " + kind.Marker);
         return string.Join(" · ", words);

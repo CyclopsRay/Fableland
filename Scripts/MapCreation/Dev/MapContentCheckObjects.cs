@@ -138,7 +138,10 @@ public partial class MapContentCheck
             foreach (MapLayerData layer in doc.Layers)
                 if (layer?.Objects != null)
                     foreach (PlacedObject o in layer.Objects)
-                        Expect(ObjectKindRegistry.TryGet(o.Kind, out _), $"{name}: object '{o.Id}' is of unknown kind '{o.Kind}'");
+                    {
+                        Expect(ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind), $"{name}: object '{o.Id}' is of unknown kind '{o.Kind}'");
+                        foreach (string problem in MapObjectValidation.MotionProblems(o, kind)) _problems.Add($"{name}: {problem}");   // §7
+                    }
 
             var world = new Node2D();
             var hazards = new Node2D();
@@ -665,6 +668,334 @@ public partial class MapContentCheck
         playtest.Free();
     }
 
+    private const string VkMotionDemoMap = "res://Maps/Dev/vk_motion_demo.json";
+
+    /// <summary>Every art node that moves, by owner: object hosts by id, their parts as `id/part`.</summary>
+    private static Dictionary<string, Node2D> MovingArt(Node root)
+    {
+        var art = new Dictionary<string, Node2D>();
+        foreach ((string id, Node2D host) in ArtHosts(root))
+        {
+            art[id] = host;
+            void Parts(Node node, string prefix)
+            {
+                foreach (Node c in node.GetChildren())
+                    if (c is Node2D part && c.HasMeta("map_part"))
+                    {
+                        string path = prefix + c.GetMeta("map_part").AsString();
+                        art[id + "/" + path] = part;
+                        Parts(c, path + "/");
+                    }
+            }
+            Parts(host, "");
+        }
+        return art;
+    }
+
+    /// <summary>The VK kinds that move (2026-12-01; MapObjects.gdd §7): on `vk_motion_demo`, every
+    /// moving body, volume and piece of art is posed alike in the arena and the Playtest and where
+    /// ObjectPlacement says (a flicker's stretch included); each of the seven kinds moves; the crane's
+    /// trolley stays over its net on the jib; the bell rests until it is rung, then swings and settles.</summary>
+    private void CheckVkMotion()
+    {
+        MapDocument doc = MapJson.Load(ProjectSettings.GlobalizePath(VkMotionDemoMap), out _);
+        Expect(doc != null, $"{VkMotionDemoMap}: does not load");
+        if (doc == null) return;
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        string IdOf(string kind) => field.Objects.Find(o => o.Kind == kind)?.Id;
+
+        var world = new Node2D();
+        var hazards = new Node2D();
+        AddChild(world);
+        AddChild(hazards);
+        CombatMapBuild build = CombatMapRuntime.Build(doc, world, hazards);
+        var playtest = new MapPlaytestController();
+        playtest.Initialize(doc);
+        AddChild(playtest);
+        Dictionary<string, Node2D> arenaArt = MovingArt(world.GetNode("AuthoredMapVisuals")), playArt = MovingArt(playtest.GetNode("WorldVisual"));
+
+        // Where ObjectPlacement puts a piece of art at t (its frame, with a flicker's stretch on a probe point).
+        Vector2? Want(string key, double t)
+        {
+            string[] split = key.Split('/', 2);
+            if (!index.TryGetValue(split[0], out PlacedObject o) || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind)) return null;
+            ObjectFrame frame = ObjectPlacement.FrameOf(o, index, t);
+            var probe = new MapPoint(40f, -400f);   // far from the pivot, so a 3 % stretch shows
+            if (split.Length > 1)
+            {
+                var copy = new CopyMotion(kind, o);   // each copy on its own clock, with its own part motions
+                MotionDef m = null;
+                List<PartDef> level = kind.Parts;
+                string path = "";
+                foreach (string name in split[1].Split('/'))
+                {
+                    PartDef def = level?.Find(p => p?.Name == name);
+                    if (def == null) return null;
+                    path = path.Length == 0 ? name : path + "/" + name;
+                    m = copy.Part(def, path);
+                    // Never struck here, a struck part is at rest (-1 s since its strike), whatever its PhaseSec.
+                    frame = ObjectPlacement.PartFrameAt(frame, def, m, ObjectMotion.IsStruck(m) ? -1.0 : copy.At(m, t));
+                    level = def.Parts;
+                }
+                probe = new MapPoint(probe.X, probe.Y * copy.Stretch(m, t));
+            }
+            MapPoint w = frame.Apply(probe);
+            return new Vector2(w.X, w.Y);
+        }
+        static Vector2 Probe(Node2D n) => n.GlobalTransform * new Vector2(40f, -400f);
+
+        double[] times = { 1.1, 3.2, 6.4, 9.7 };
+        var moved = new HashSet<string>(StringComparer.Ordinal);
+        var first = new Dictionary<string, Vector2>(StringComparer.Ordinal);
+        int compared = 0;
+        bool trolleyOver = true, trolleyLevel = true;
+        float? railY = null;
+        string crane = IdOf("vk.crane");
+        foreach (double t in times)
+        {
+            build.Motion.SetTime(t);
+            playtest.Motion.SetTime(t);
+            // Volumes, hazards and anchors take their pose at once; a body synced to physics only at the
+            // next physics step, so where the decks and the net carry riders is the ride probe's to prove.
+            Dictionary<string, (Vector2 At, float Rot)> a = MovingPoses(world), p = MovingPoses(playtest);
+            foreach ((string key, var pose) in MovingPoses(hazards)) a[key] = pose;   // the arena keeps hazards apart (the campfire's fire)
+            if (!(a.Count >= 4 && a.Count == p.Count))
+            {
+                var odd = new List<string>();
+                foreach (string k in a.Keys) if (!p.ContainsKey(k)) odd.Add("arena only: " + k);
+                foreach (string k in p.Keys) if (!a.ContainsKey(k)) odd.Add("Playtest only: " + k);
+                Expect(false, $"vk motion: the arena moves {a.Count} bodies and volumes, the Playtest {p.Count} ({string.Join("; ", odd)})");
+            }
+            foreach ((string key, (Vector2 at, float rot)) in a)
+                Expect(p.TryGetValue(key, out var q) && q.At.DistanceTo(at) < 0.05f && Mathf.Abs(Mathf.AngleDifference(Mathf.DegToRad(q.Rot), Mathf.DegToRad(rot))) < 1e-4f,
+                    $"vk motion: '{key}' is posed differently at {t} s in the arena and the Playtest");
+
+            foreach ((string key, Node2D node) in arenaArt)
+            {
+                Vector2? want = Want(key, t);
+                if (want == null) continue;
+                compared++;
+                Vector2 at = Probe(node);
+                Expect(at.DistanceTo(want.Value) < 0.05f, $"vk motion: the arena's art '{key}' is not where ObjectPlacement puts it at {t} s");
+                Expect(playArt.TryGetValue(key, out Node2D twin) && Probe(twin).DistanceTo(at) < 0.05f,
+                    $"vk motion: the Playtest's art '{key}' is not where the arena's is at {t} s");
+                if (first.TryGetValue(key, out Vector2 before)) { if (before.DistanceTo(at) > 1f) moved.Add(key.Split('/')[0]); }
+                else first[key] = at;
+            }
+            if (crane != null && arenaArt.TryGetValue(crane + "/trolley", out Node2D trolley) && arenaArt.TryGetValue(crane + "/net", out Node2D net))
+            {
+                trolleyOver &= Mathf.Abs(trolley.GlobalPosition.X - net.GlobalPosition.X) < 0.05f;
+                railY ??= trolley.GlobalPosition.Y;
+                trolleyLevel &= Mathf.Abs(trolley.GlobalPosition.Y - railY.Value) < 0.05f;
+            }
+        }
+        Expect(compared >= 40, $"vk motion: only {compared} art poses were compared");
+        foreach (string kind in new[] { "vk.boat_fishing", "vk.boat_rowing", "vk.boat_sail", "vk.crane", "vk.campfire", "vk.fountain" })
+            Expect(IdOf(kind) is string id && moved.Contains(id), $"vk motion: '{kind}' does not move");
+        Expect(crane != null && railY != null && trolleyOver && trolleyLevel, "vk motion: the crane's trolley must stay over its net, on the jib");
+
+        // Each copy on its own clock (§7: PlacedObject.PhaseSec, PartMotions), measured against the
+        // map's numbers BY HAND — not through CopyMotion, which the parity above shares with the runtime.
+        int outOfStep = 0;
+        foreach (string kindId in new[] { "vk.campfire", "vk.boat_rowing" })
+        {
+            List<PlacedObject> copies = field.Objects.FindAll(o => o.Kind == kindId);
+            Expect(copies.Count >= 2 && copies.Exists(c => c.PhaseSec != 0f), $"vk motion: the demo has two copies of '{kindId}', one out of step");
+            if (copies.Count < 2 || !ObjectKindRegistry.TryGet(kindId, out ObjectKind k)) continue;
+            bool whole = k.Motion != null;   // a boat bobs as a whole; a campfire's flame flickers
+            MotionDef m = whole ? k.Motion : k.Parts?.Find(q => q.Name == "flame")?.Motion;
+            if (m == null || !arenaArt.ContainsKey(copies[0].Id) || !arenaArt.ContainsKey(copies[1].Id)) { Expect(false, $"vk motion: '{kindId}' lost its motion"); continue; }
+            // What a copy shows: a boat's lift off its pivot; a flame's sway and stretch about its own pivot.
+            (Vector2 Lift, float Turn, float Scale) Shown(PlacedObject c)
+            {
+                if (whole) return (arenaArt[c.Id].GlobalPosition - new Vector2(c.X, c.Y), 0f, 1f);
+                Node2D flame = arenaArt[c.Id + "/flame"];
+                return (Vector2.Zero, flame.RotationDegrees, flame.Scale.Y);
+            }
+            (Vector2 Lift, float Turn, float Scale) Expected(PlacedObject c, double t)
+            {
+                double at = t + c.PhaseSec;
+                ObjectFrame pose = ObjectMotion.Pose(m, at);
+                return whole ? (new Vector2(pose.Origin.X, pose.Origin.Y), 0f, 1f) : (Vector2.Zero, pose.RotDeg, ObjectMotion.Stretch(m, at));
+            }
+            bool asMapSays = true, apart = false;
+            foreach (double t in times)
+            {
+                build.Motion.SetTime(t);
+                var one = Shown(copies[0]);
+                var two = Shown(copies[1]);
+                foreach ((PlacedObject c, var shown) in new[] { (copies[0], one), (copies[1], two) })
+                {
+                    var want = Expected(c, t);
+                    asMapSays &= shown.Lift.DistanceTo(want.Lift) < 0.05f && Mathf.Abs(shown.Scale - want.Scale) < 1e-4f &&
+                                 Mathf.Abs(Mathf.AngleDifference(Mathf.DegToRad(shown.Turn), Mathf.DegToRad(want.Turn))) < 1e-4f;
+                }
+                apart |= one.Lift.DistanceTo(two.Lift) > Units.Px(0.25f) || Mathf.Abs(one.Turn - two.Turn) > 2f;
+            }
+            Expect(asMapSays, $"vk motion: a copy of '{kindId}' is not where its PhaseSec puts it");
+            Expect(apart, $"vk motion: the two copies of '{kindId}' move in step");
+            if (asMapSays && apart) outOfStep++;
+        }
+
+        // The crane runs the loop the map gave it (PartMotions "net"), on its own clock; its trolley
+        // follows that loop (checked above). The kind's 14 s loop would put the net elsewhere.
+        PlacedObject craneCopy = crane == null ? null : index[crane];
+        PartDef netDef = craneCopy != null && ObjectKindRegistry.TryGet(craneCopy.Kind, out ObjectKind ck) ? ck.Parts?.Find(q => q.Name == "net") : null;
+        MotionDef mapLoop = craneCopy?.PartMotions != null && craneCopy.PartMotions.TryGetValue("net", out MotionDef given) ? given : null;
+        Expect(netDef != null && mapLoop != null && craneCopy.PhaseSec != 0f, "vk motion: the demo's crane has a loop of its own and a PhaseSec");
+        bool onMapLoop = netDef != null && mapLoop != null, offKindLoop = false;
+        if (onMapLoop)
+            foreach (double t in times)
+            {
+                build.Motion.SetTime(t);
+                Vector2 local = arenaArt[crane + "/net"].Position;   // in the crane's frame (it is neither turned nor flipped)
+                MapPoint want = netDef.Origin + ObjectMotion.Pose(mapLoop, t + craneCopy.PhaseSec).Origin;
+                MapPoint kindWould = netDef.Origin + ObjectMotion.Pose(netDef.Motion, t).Origin;
+                onMapLoop &= local.DistanceTo(new Vector2(want.X, want.Y)) < 0.05f;
+                offKindLoop |= local.DistanceTo(new Vector2(kindWould.X, kindWould.Y)) > Units.Px(0.5f);
+            }
+        Expect(onMapLoop && offKindLoop,
+            $"vk motion: the crane's net must run the map's {ObjectMotion.PeriodOf(mapLoop):0.#} s loop on its own clock, not the kind's");
+
+        // The bell: at rest until rung; a hit on its target rings it, and it swings and settles.
+        string tower = IdOf("vk.bell_tower");
+        Node2D bell = tower != null && arenaArt.TryGetValue(tower + "/bell", out Node2D b) ? b : null;
+        var target = tower == null ? null : Find<MapHitTarget>(world.GetNode("AuthoredMapPhysics"), tower + "_bell_target");
+        Expect(bell != null && target != null, "vk motion: the bell tower has its swinging bell and its bell target");
+        // The tower runs 0.4 s ahead (PhaseSec), which a struck bell ignores: it swings from its strike.
+        Expect(tower != null && index[tower].PhaseSec != 0f, "vk motion: the demo's bell tower has a PhaseSec (a struck bell must ignore it)");
+        if (bell != null && target != null)
+        {
+            build.Motion.SetTime(5.0);
+            float rest = bell.GlobalRotationDegrees;
+            target.TakeHit(new HitInfo { Damage = 10f }, target.GlobalPosition);
+            build.Motion.SetTime(5.2);
+            float swung = Mathf.AngleDifference(Mathf.DegToRad(rest), Mathf.DegToRad(bell.GlobalRotationDegrees));
+            build.Motion.SetTime(7.5);
+            float settled = Mathf.AngleDifference(Mathf.DegToRad(rest), Mathf.DegToRad(bell.GlobalRotationDegrees));
+            Expect(Mathf.Abs(Mathf.RadToDeg(swung)) > 10f && Mathf.Abs(settled) < 1e-4f,
+                $"vk motion: a rung bell must swing ({Mathf.RadToDeg(swung):0.#}° after 0.2 s) and settle in 2 s ({Mathf.RadToDeg(settled):0.#}° after 2.5 s)");
+            moved.Add(tower);
+        }
+        Expect(build.Motion.MovingBodies <= MaxMovingBodies, $"vk motion: {build.Motion.MovingBodies} moving bodies; the budget is {MaxMovingBodies}");
+        GD.Print($"  objects  vk motion: {compared} art poses agree in the arena, the Playtest and ObjectPlacement · " +
+                 $"{moved.Count} copies move · {outOfStep} kinds' two copies out of step as their PhaseSec says · " +
+                 $"the crane on the map's {ObjectMotion.PeriodOf(mapLoop):0.#} s loop, the trolley over its net · " +
+                 $"the bell swings from its strike whatever its tower's PhaseSec");
+        world.Free();
+        hazards.Free();
+        playtest.Free();
+    }
+
+    /// <summary>A body that steps onto the crane's net on the quay rides its whole loop — lifted,
+    /// carried out over the water, lowered and brought back — never thrown off nor left behind (§7).</summary>
+    private async Task ProbeVkRide()
+    {
+        MapDocument doc = MapJson.Load(ProjectSettings.GlobalizePath(VkMotionDemoMap), out _);
+        if (doc == null) return;
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        PlacedObject crane = field.Objects.Find(o => o.Kind == "vk.crane");
+        ObjectKind craneKind = null;
+        Expect(crane != null && ObjectKindRegistry.TryGet(crane.Kind, out craneKind), "ride probe: the motion demo has its crane");
+        if (craneKind == null) return;
+        // The loop THIS copy runs — the map's own (PartMotions) — on its clock (PhaseSec): an offset copy.
+        var craneCopy = new CopyMotion(craneKind, crane);
+        MotionDef loop = craneCopy.Part(craneKind.Parts?.Find(q => q.Name == "net"), "net");
+        Expect(loop != null && crane.PhaseSec != 0f && crane.PartMotions != null,
+            "ride probe: the motion demo's crane is an offset copy with a loop of its own");
+        if (loop == null) return;
+
+        InputDefaults.Ensure();
+        int ticksBefore = Engine.PhysicsTicksPerSecond;
+        double scaleBefore = Engine.TimeScale;
+        Engine.PhysicsTicksPerSecond = 60 * ProbeSpeedUp;
+        Engine.TimeScale = ProbeSpeedUp;
+        var playtest = new MapPlaytestController();
+        try
+        {
+            await Ticks(1);
+            playtest.Initialize(doc);
+            AddChild(playtest);
+            var body = playtest.GetNode("Entities").GetChild(0) as CharacterController;
+            await Ticks(2);
+            (_, float feet) = BodyExtent(body);
+            MapObjectMotion motion = playtest.Motion;
+
+            // The middle of the net's floor (its one-way) in the world at t.
+            Vector2 Floor(double t)
+            {
+                foreach ((SampledCollider c, string part) in ObjectPlacement.WorldColliders(crane, craneKind, index, t))
+                    if (part == "net" && c.Points.Length >= 2) return (new Vector2(c.Points[0].X, c.Points[0].Y) + new Vector2(c.Points[^1].X, c.Points[^1].Y)) * 0.5f;
+                return new Vector2(float.NaN, float.NaN);
+            }
+            // Step on where this copy's loop starts — on the quay, holding — whatever its PhaseSec.
+            double cycle = ObjectMotion.PeriodOf(loop);
+            double t0 = cycle <= 0 ? 0 : ((-craneCopy.Shift % cycle) + cycle) % cycle;
+            motion.SetTime(t0);
+            Vector2 start = Floor(t0);
+            body.GlobalPosition = new Vector2(start.X, start.Y - feet - 2f);
+            body.Velocity = Vector2.Zero;
+            await Ticks(10);
+            int samples = 0, held = 0;
+            float top = float.MaxValue, bottom = float.MinValue, east = float.MinValue;
+            double period = ObjectMotion.PeriodOf(loop);
+            for (double waited = 0; waited < period; waited += 0.25)
+            {
+                await Ticks(15);
+                samples++;
+                Vector2 at = Floor(motion.Time), feetAt = body.GlobalPosition + new Vector2(0f, feet);
+                if (MathF.Abs(feetAt.Y - at.Y) < Units.Px(0.35f) && MathF.Abs(feetAt.X - at.X) < Units.Px(0.9f)) held++;
+                top = MathF.Min(top, feetAt.Y);
+                bottom = MathF.Max(bottom, feetAt.Y);
+                east = MathF.Max(east, feetAt.X - start.X);
+            }
+            Expect(held == samples, $"ride probe: a body on the crane's net stayed on it in {held} of {samples} samples over its {period:0.#} s loop");
+            Expect(bottom - top > Units.Px(6f) && east > Units.Px(3f),
+                $"ride probe: the net carried the body {Metres(bottom - top)} m up and down and {Metres(east)} m out (want > 6 and > 3)");
+
+            // The fishing boat: a body on its stern deck rises and falls with the swell for a period.
+            PlacedObject boat = field.Objects.Find(o => o.Kind == "vk.boat_fishing");
+            ObjectKindRegistry.TryGet("vk.boat_fishing", out ObjectKind boatKind);
+            Expect(boat != null && boat.PhaseSec != 0f, "ride probe: the motion demo's fishing boat is an offset copy");
+            Vector2 Stern(double t)
+            {
+                foreach ((SampledCollider c, string part) in ObjectPlacement.WorldColliders(boat, boatKind, index, t))
+                    if (part == null && c.HasTag("deck") && c.Points.Length >= 2) return new Vector2(c.Points[0].X + Units.Px(0.75f), c.Points[0].Y);
+                return new Vector2(float.NaN, float.NaN);
+            }
+            Vector2 deck = Stern(motion.Time);
+            body.GlobalPosition = new Vector2(deck.X, deck.Y - feet - 2f);
+            body.Velocity = Vector2.Zero;
+            await Ticks(10);
+            int boatSamples = 0, boatHeld = 0;
+            float high = float.MaxValue, low = float.MinValue;
+            double swell = ObjectMotion.PeriodOf(boatKind?.Motion);
+            for (double waited = 0; waited < swell; waited += 0.25)
+            {
+                await Ticks(15);
+                boatSamples++;
+                Vector2 at = Stern(motion.Time), feetAt = body.GlobalPosition + new Vector2(0f, feet);
+                if (MathF.Abs(feetAt.Y - at.Y) < Units.Px(0.2f) && MathF.Abs(feetAt.X - at.X) < Units.Px(0.5f)) boatHeld++;
+                high = MathF.Min(high, feetAt.Y);
+                low = MathF.Max(low, feetAt.Y);
+            }
+            Expect(boatSamples > 0 && boatHeld == boatSamples && low - high > Units.Px(0.6f),
+                $"ride probe: a body on the fishing boat's deck rode its swell in {boatHeld} of {boatSamples} samples, {Metres(low - high)} m up and down (want > 0.6)");
+            GD.Print($"  objects  ride probe: a body rides the crane's net (a copy {crane.PhaseSec:0.#} s ahead, on the map's loop) for its {period:0.#} s loop ({held}/{samples}) · " +
+                     $"{Metres(bottom - top)} m up and down, {Metres(east)} m out over the water · the fishing boat's deck ({boat.PhaseSec:0.#} s ahead) " +
+                     $"for its {swell:0.#} s swell ({boatHeld}/{boatSamples}), {Metres(low - high)} m");
+        }
+        finally
+        {
+            if (IsInstanceValid(playtest)) playtest.QueueFree();
+            await Ticks(1);
+            Engine.PhysicsTicksPerSecond = ticksBefore;
+            Engine.TimeScale = scaleBefore;
+        }
+    }
+
     /// <summary>§13 motion probes: a body on a moving one-way stays on it for a full period; a body
     /// in a turning sail is carried round.</summary>
     private async Task ProbeMotion()
@@ -719,14 +1050,15 @@ public partial class MapContentCheck
                 await Ticks(30);
                 samples++;
                 float x = body.GlobalPosition.X, top = SurfaceY(motion.Time, x);
-                if (MathF.Abs(body.GlobalPosition.Y + feet - top) < Units.Px(0.35f) && MathF.Abs(x - CloudMid(motion.Time)) < Units.Px(2.2f)) held++;
+                // Within 0.75 m of the cloud's middle: it drifts 2 m, so a body left behind fails.
+                if (MathF.Abs(body.GlobalPosition.Y + feet - top) < Units.Px(0.35f) && MathF.Abs(x - CloudMid(motion.Time)) < Units.Px(0.75f)) held++;
             }
             Expect(held == samples, $"motion probe: a body on the drifting cloud stayed on it in {held} of {samples} samples over a {period:0.#} s period");
 
             // The sails: a body in a sail, 7 m out, is carried round with it.
             ObjectFrame millFrame = ObjectPlacement.FrameOf(mill, index);
             PartDef sails = millKind.Parts.Find(q => q.Name == "sails");
-            ObjectFrame hubAt(double t) => ObjectPlacement.PartFrame(millFrame, sails, t);
+            ObjectFrame hubAt(double t) => ObjectPlacement.PartFrame(millFrame, sails, t, new CopyMotion(millKind, mill), "sails");
             ObjectFrame hub = hubAt(motion.Time);
             // The sail pointing most nearly straight up now (one turned down would reach into the tower).
             float sailAngle = 0f, best = float.MaxValue;

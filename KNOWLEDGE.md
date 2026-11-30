@@ -200,6 +200,81 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The object library and the paint-program editor — ten caveats (v0.14.5, the `object-library` session, landed)
+- **A one-letter search word matches everything** ("lean r" listed all six palms: "r" is in "shore",
+  their area). Match a query word at the start of a word, and anywhere only from three letters
+  ("oof" still finds "rooftop"): a substring search over one long text makes short words meaningless.
+- **This project's panel style is see-through,** by design for the docked strips: a panel floating
+  over the canvas (hover preview, variant strip) gets its own opaque `StyleBoxFlat`
+  (`ObjectPalettePanel.Opaque()`), or it is unreadable over the map.
+- **A `TopLevel` control floats a panel from inside a container:** containers skip it in layout,
+  it still hides with its parent; size it with `ResetSize()` + `GetCombinedMinimumSize()`, then set
+  `GlobalPosition`.
+- **`timeout` does not exist on macOS** (no GNU coreutils): `timeout 280 Godot --import` printed
+  nothing useful and the new scripts got no `.cs.uid`. Background the command and read its exit code.
+- **A new script's `.cs.uid` is written by `--import`, not by running a scene:** run
+  `Godot --headless --path . --import` before committing a new script.
+- **Derived caches key on `ObjectKindRegistry.Generation`** (facts, catalogue, search text): a studio
+  Save reloads the kinds and everything is derived again; a cache keyed on a kind's id keeps the old
+  answer.
+- **Godot's tooltip delay is one project-wide setting** (`gui/timers/tooltip_delay_sec`) for the
+  whole game's UI: the editor's "name after 2 s" is its own label (`HoverName`), and a control that
+  uses it sets no `TooltipText` (or Godot's tooltip shows first, at 0.5 s).
+- **A plain Button can be a drag source:** `SetDragForwarding(Callable.From<Vector2, Variant>(…), new
+  Callable(), new Callable())`; the drop target overrides `_CanDropData` / `_DropData`, and
+  `NotificationDragEnd` clears the drag ghost.
+- **Icons without imported files:** `Image.LoadSvgFromString(svg, 2f)` → `ImageTexture` renders an
+  SVG at runtime; rasterise at 2× and cap the drawn size with `icon_max_width` so it stays sharp.
+- **Place a `PopupMenu` beside a control with `GetScreenTransform()`,** which includes the window's
+  stretch; `GlobalPosition` does not, and the menu lands off by the stretch factor.
+
+### A part's motion is its copy's — read it through `CopyMotion`, and prove a copy's say by hand (after v0.14.4, the `vk-copy-motion` session; designed in)
+- **Symptom (avoided):** with per-copy motion (`PlacedObject.PhaseSec`, `PartMotions`) and followers
+  (`MotionDef.Follows`), code that reads `PartDef.Motion` itself poses the crane's trolley at its rest
+  place (a follower has no points of its own), ignores the loop a map gave the net and runs every
+  copy in step. And the vk-motion parity (arena = Playtest = `ObjectPlacement`) passed with a demo
+  copy whose `PartMotions` was ignored on all three sides — they share `CopyMotion`.
+- **Rule:** pose a part with `ObjectPlacement.PartFrame(…, copy, path)` or resolve once with
+  `CopyMotion.Part(def, path)` and pose with `PartFrameAt(…, m, copy.At(m, t))` (struck: the time since
+  the strike). Pass the part's PATH from the kind's root (`arm/net`): overrides and followers are keyed
+  by it. A check of a copy's say compares against the MAP's numbers posed by hand
+  (`ObjectMotion.Pose(map loop, t + PhaseSec)`), and against what the kind alone would give.
+- **Why:** a kind's part motion is now a default; the copy decides. A comparison between views that ask
+  the same resolver can only prove they agree, not that the resolver obeys the map.
+
+### A body synced to physics takes ONE transform write per tick, or it never moves (after v0.14.4, the `vk-object-motion` session)
+- **Symptom:** every moving solid and one-way built by `MapObjectPhysics` (an `AnimatableBody2D`
+  with `SyncToPhysics`) stood still in physics while its art moved — the crane's net, the boats'
+  decks and the windmill demo's cloud alike; a body on the net stayed in the air where the net had
+  been. Since phase 4; the cloud probe passed anyway because its 2.2 m tolerance covered the cloud's
+  whole 2 m drift, and the arena-vs-Playtest parity compared two equally stale bodies.
+- **Rule:** pose a synced body with ONE write — `Node.Transform = new Transform2D(rot, scale, 0,
+  pos)` (`MapObjectMotion.Apply`) — never `Position` then `Rotation`. Read where it is only after a
+  physics step. A probe that a thing moves must use a tolerance smaller than the movement, and the
+  proof that riders ride is a ride (`ProbeVkRide`), not a pose comparison.
+- **Why:** with `sync_to_physics` each transform write is sent to the physics server and the node
+  snaps back to its last synced transform at once; the second write (the rotation) therefore sent
+  the OLD position again, and that is what the server kept. A scratch test reproduces it in ten
+  lines of GDScript (position then rotation: still; one transform: moves and carries a rider).
+
+### A converter that drops what it does not know leaves kinds standing still (after v0.14.4, the `vk-object-motion` session)
+- **Symptom:** of the eight VK sidecars that describe motion only the windmill's sails moved:
+  `objectkit from-art` carried `rotate` and silently returned nothing for `bob` (a whole-kind motion
+  the engine had no field for), `swing`, `flicker`, `loop` and the crane's `path` (whose stops the
+  sidecar left to "the map"). The kinds validated and every check passed.
+- **Rule:** a converter maps every value it is given or stops, naming what it could not map
+  (`objectkit` now exits on an unknown art motion and on a path with no stops). Numbers a sidecar
+  gives only in words are made numbers once, in one table (`ART_MOTIONS`, `ART_PATHS`).
+- **Why:** a dropped motion looks exactly like a thing that does not move, so nothing downstream can
+  tell; the gap surfaced only when someone listed every kind by what it does.
+
+### The arena builds hazards under their own root (after v0.14.4)
+- **Symptom:** a parity check walking the arena's `world` and the Playtest found 16 and 17 pieces:
+  the campfire's fire was missing from the arena's count.
+- **Rule:** `CombatMapRuntime.Build(doc, world, hazards)` puts hazards under `hazards`, the Playtest
+  under its own `Hazards` child; walk both roots on the arena's side.
+- **Why:** the run keeps hazards in one layer of its own (they are hit by fighters, not stood on).
+
 ### An art sidecar's `kind` is a catalogue entry, not an object id (v0.14.4, rigging the VK art)
 - **Symptom:** `objectkit from-art` over the art kit's 79 sidecars gave a content check of 53
   problems: 15 "id 'vk.cloud' is already used by cloud_l.object.json" (six clouds, five palms,

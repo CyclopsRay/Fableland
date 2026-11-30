@@ -420,6 +420,103 @@ def norm_deg(d):
     return 0 if d == 0 else num(d)
 
 
+# A motion's fields (`MotionDef`): a kind file names them in camelCase, a map file in PascalCase.
+MOTION_FIELDS = ("type", "degPerSec", "phaseDeg", "amplitudeDeg", "periodSec", "phase", "amplitude", "points",
+                 "speed", "mode", "holdSec", "easing", "follows", "axis", "settleSec", "stretch")
+
+
+def _camel(m):
+    return {k[0].lower() + k[1:]: v for k, v in (m or {}).items()}
+
+
+def map_motion(m):
+    """A motion in the map file's names (PascalCase: `PlacedObject.Motion`, `PartMotions`), from a
+    kind file's (camelCase) or the map's own, in the order given; None stays None (a still part).
+    S2 can take the crane's loop from its kind file, change its numbers and give it to a copy."""
+    if m is None:
+        return None
+    for k in m:
+        if k[0].lower() + k[1:] not in MOTION_FIELDS:
+            raise MapError(f"unknown motion field '{k}' (one of {', '.join(MOTION_FIELDS)})")
+    if not _camel(m).get("type"):
+        raise MapError(f"a motion needs a type: {m}")
+    return {k[0].upper() + k[1:]: v for k, v in m.items()}
+
+
+def motion_period(m):
+    """A motion's period in seconds (`ObjectMotion.PeriodOf`), in either naming; 0 when it has none."""
+    m = _camel(m)
+    t = m.get("type")
+    if t == "rotate":
+        d = float(m.get("degPerSec", 0))
+        return 0.0 if d == 0 else 360.0 / abs(d)
+    if t == "pendulum" and float(m.get("settleSec", 0)) > 0:
+        return float(m["settleSec"])
+    if t in ("pendulum", "bob", "flicker"):
+        return max(0.0, float(m.get("periodSec", 0)))
+    if t == "path":
+        pts = m.get("points") or []
+        if len(pts) < 2:
+            return 0.0
+        ping = m.get("mode") == "pingpong"
+        length = sum(math.dist(pts[i], pts[i - 1]) for i in range(1, len(pts)))
+        length = length * 2 if ping else length + math.dist(pts[-1], pts[0])
+        legs = (len(pts) - 1) * 2 if ping else len(pts)
+        hold = max(0.0, float(m.get("holdSec", 0)))
+        if float(m.get("periodSec", 0)) > 0:
+            travel = max(0.0, float(m["periodSec"]) - legs * hold)
+        elif float(m.get("speed", 0)) > 0:
+            travel = length / float(m["speed"])
+        else:
+            travel = 0.0
+        return 0.0 if travel <= 0 else travel + legs * hold
+    return 0.0
+
+
+def is_struck(m):
+    """A struck motion keeps the time since its strike (the bell): no copy's clock moves it."""
+    m = _camel(m)
+    return m.get("type") == "pendulum" and float(m.get("settleSec", 0)) > 0
+
+
+def kind_part(kind, path):
+    """A kind's part (dict) at a path from its root (`net`, `arm/net`), or None."""
+    part, level = None, object_kinds().get(kind, {}).get("parts")
+    for name in path.split("/"):
+        part = next((q for q in level or [] if q.get("name") == name), None)
+        if part is None:
+            return None
+        level = part.get("parts")
+    return part
+
+
+def copy_motions(kind, motion=None, part_motions=None):
+    """Every motion a placed copy runs on its clock (struck ones left out), as `CopyMotion` gives them:
+    the whole object's (the copy's own, else the kind's) and each part's (the copy's own for that path,
+    else the kind's; a follower takes its leader's as the copy has it). [(path or None, motion)]."""
+    k = object_kinds().get(kind, {})
+    pm = part_motions or {}
+    out = []
+    whole = motion or k.get("motion")
+    if whole and not is_struck(whole):
+        out.append((None, whole))
+
+    def walk(parts, prefix):
+        for q in parts or []:
+            path = prefix + q["name"]
+            m = pm[path] if path in pm else q.get("motion")
+            lead = _camel(m).get("follows") if m else None
+            if lead:
+                lead_path = prefix + lead
+                m = pm[lead_path] if lead_path in pm else (kind_part(kind, lead_path) or {}).get("motion")
+            if m and not is_struck(m):
+                out.append((path, m))
+            walk(q.get("parts"), path + "/")
+
+    walk(k.get("parts"), "")
+    return out
+
+
 class ObjectMap:
     """A map in MapObjects.gdd's format 4, composed in METRES: terrain on the 1 m grid (the
     `Layer` methods, in 1 m cells), everything else as objects placed anywhere.
@@ -534,10 +631,20 @@ class ObjectMap:
         return oid
 
     def place(self, kind, x, h, rot=0, flip=False, props=None, geometry=None, oid=None,
-              parent=None, socket=None, motion=None, layer=None):
+              parent=None, socket=None, motion=None, layer=None, phase=None, phase_sec=None, part_motions=None):
         """Place an object of `kind` with its pivot (the middle of its base) at (x, h) metres.
         For a child (`parent` = another object's id), (x, h) is an offset in metres from the
-        parent's socket, in the parent's frame (h up). Returns the object's id."""
+        parent's socket, in the parent's frame (h up). Returns the object's id.
+
+        A copy's say over its kind's motion (MapObjects.gdd §7):
+          motion=       the whole object's own motion (replaces the kind's: a cloud's drift)
+          part_motions= {part path: motion} — a part's own motion in this copy (the crane's `net`
+                        loop; its trolley follows it); None stops that part. Either naming (see
+                        `map_motion`); written in the map's.
+          phase_sec=    seconds this copy runs ahead of the fight clock (`PhaseSec`), every motion
+                        of it but a struck one (the bell keeps the time of its strike)
+          phase=        the same as a share of the copy's period (0.5 = half a swell out of step) —
+                        refused when its motions run on different periods (give phase_sec)"""
         layer = layer or self.battlefield
         if layer is None:
             raise MapError(f"{self.name}: call field() before placing objects")
@@ -562,7 +669,25 @@ class ObjectMap:
         if socket is not None:
             o["Socket"] = socket
         if motion:
-            o["Motion"] = motion
+            o["Motion"] = map_motion(motion)
+        if part_motions:
+            for path in part_motions:
+                if kind_part(kind, path) is None:
+                    raise MapError(f"{self.name}: '{kind}' has no part '{path}' to give a motion")
+        if phase is not None:
+            if phase_sec is not None:
+                raise MapError(f"{self.name}: '{kind}': give phase or phase_sec, not both")
+            periods = sorted({round(motion_period(m), 6) for _, m in copy_motions(kind, motion, part_motions)} - {0.0})
+            if not periods:
+                raise MapError(f"{self.name}: nothing of '{kind}' runs on the clock, so a phase is a share of "
+                               "nothing (a struck part keeps the time of its strike)")
+            if len(periods) > 1:
+                raise MapError(f"{self.name}: '{kind}' runs motions of {periods} s; a phase of which? Give phase_sec")
+            phase_sec = float(phase) * periods[0]
+        if phase_sec:
+            o["PhaseSec"] = num(phase_sec)
+        if part_motions:
+            o["PartMotions"] = {path: map_motion(m) for path, m in part_motions.items()}
         if props:
             o["Props"] = {str(k): str(v) for k, v in props.items()}
         if geometry:

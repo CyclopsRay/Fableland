@@ -55,7 +55,7 @@ public static class TileSets
     {
         new() { Id = Core, DisplayName = "Shared", RealmName = "Shared", WorldAbbr = null, CanvasColor = "#87CEEB" },
         // The Beach's canvas is the top band of its evening sky since the VK-B repaint (v0.12.16).
-        new() { Id = VanillaKingdom, DisplayName = "Vanilla Kingdom · Beach", RealmName = "Beach", WorldAbbr = "VK", CanvasColor = "#F4A89F" },
+        new() { Id = VanillaKingdom, DisplayName = "Vanilla Kingdom", RealmName = "Vanilla Kingdom", WorldAbbr = "VK", CanvasColor = "#F4A89F" },
         new() { Id = Starland, DisplayName = "Starland · Starfield", RealmName = "Starfield", WorldAbbr = "SL", CanvasColor = "#17133A" },
         new() { Id = BambooMaze, DisplayName = "Banboo Maze · Wulin", RealmName = "Wulin", WorldAbbr = "BM", CanvasColor = "#E4E9E8" },
         new() { Id = HollowCastle, DisplayName = "HollowCastle · Dungeon", RealmName = "Dungeon", WorldAbbr = "HC", CanvasColor = "#0E0D12" },

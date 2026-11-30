@@ -59,6 +59,14 @@ v0.13 line as it landed, kept for its details; §1 onward is older.*
   with in-engine pictures (`Docs/Art/Realms/VanillaKingdom/ingame/`). Content OK (2930), editor 25,
   studio 19. The owner then asked for a session to classify the objects in the editor's palette
   (`object-library`, cut from this commit).
+- **v0.14.5 (2026-12-01, the owner's "Yes, and clean the current map editor. VK needs a tag."):**
+  the object library (classified palette, paint-program editor, buildings pass through) and the VK
+  motion work (boats, crane, bell, flame, jet; per-copy clocks) landed; the realm reads "Vanilla
+  Kingdom" in the map browser. Checks: build 0/0; content 3192; run 2134; boss 298; testing 90;
+  editor 87; studio 27. **Sessions out:** `vk-maps` (builds the ten maps with art and retires the old
+  eleven, branch `claude/vk-maps-…`, cut from `f2b9a44`, told to merge v0.14.5) and `object-library`
+  (asked to clean the editor: fold each layer's settings, move the terrain tile palette out of the
+  bottom dock, drop leftovers). Weekly usage at 89 % on 2026-12-01 (resets 2026-12-04 22:00).
 - **Where:** `main` = `LocalTimeScale` = origin = v0.14.0 once pushed (v0.13.7 `ea81273` before
   it). The main checkout `/Users/cyclops/fableland` (on `LocalTimeScale`) holds the owner's
   uncommitted `project.godot` and untracked art (`Assets/Arts/`, `Pomegraknight/Poster/`,
