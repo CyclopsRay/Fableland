@@ -381,6 +381,13 @@ behaviours wait for the engine's phases 4–5: sails, boats, the crane's net and
 where the blueprint draws them; awnings do not bounce, trees do not shake, the bell does not ring.
 In-engine overviews with collision drawn: `Docs/VanillaKingdomMaps/greybox/` (`contact_sheet.jpg`).
 
+**Where it stands (v0.14, 2026-12-01).** The ten maps are built with their art and are the
+kingdom's whole pool: `python3 Tools/realm_maps/build_vk_maps.py [S1 …]` writes `Maps/vk_<name>.json`,
+fitted to the art (the per-map differences and their reasons: `Docs/_handoff/vk-maps.md`); pictures
+in `Docs/VanillaKingdomMaps/maps/`. The eleven old maps of §1 and the ten greyboxes are retired.
+Sizes that grew for the art: S2 68 m, L2 60 m, H2 60 × 42 m, B2 60 m wide. The run check does not
+yet walk every claim point (step 3's acceptance): the reaches were planned by §2.1 and photographed.
+
 ## 7. Open questions for the owner
 
 - **Q1** Columns: screens you hide behind (proposed) or solid walls?
@@ -392,6 +399,16 @@ In-engine overviews with collision drawn: `Docs/VanillaKingdomMaps/greybox/` (`c
   (BOSS PumpKing) and its perch rule. Keep it so for now?
 
 ## Decisions log
+
+- **2026-12-01 — Q1–Q5 taken as proposed** for the build (columns are screens; the tsunami after 25 s
+  of calm; 2/3/3/2; fruit hurts foes only; the castle maps built for BOSS PumpKing). The owner may
+  still overturn any of them; each is one map builder's line.
+- **2026-12-01 — the maps follow the art, not the art the maps.** Where a measured height differs
+  from §3 the map moves its goal or its neighbours, never the art: the windmill's balcony (16.3 m)
+  is H1's stay point; the bell tower is 27 m, so H2 is 42 m tall and cypresses lift you to its belfry;
+  the colonnade is one storey, so H3's west is the low side; the washing lines stand on their posts,
+  so L1's lines are springboards in the gaps; there is no slope or terrace art, so H1 and H2 climb in
+  whole-metre steps (3 m, the stair art's rise).
 
 - **2026-11-30 — ten maps in four tiers, each map with one language.** The owner asked for at least
   two variants per tier and ten maps; the shore gets two (the beach and the port are its two faces),

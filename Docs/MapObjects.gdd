@@ -603,6 +603,10 @@ objectives riding or breakable, a `From: west` tsunami.
   it, on its own axis; the kind file no longer repeats the net's points in the trolley (objectkit
   writes `follows`). A copy may still give the follower a motion of its own, which replaces the
   following. Followers do not chain, and a struck part cannot lead.
+- **2026-12-01 — hidden helpers** (the VK maps): a greybox instance with `Props {"draw": "none"}`
+  collides as any greybox but is not drawn in play (`MapObjectArt.IsHiddenHelper`); the editor draws
+  it so it can be found. Art maps need collision under painted art — a painted sea's water, a seabed
+  — and a greybox is otherwise drawn from its colliders.
 - **2026-11-30 — the tsunami event reuses the storm:** the runner arms an unreachable
   `TsunamiTrigger` and fires it; the wave's top sits on the safe line (`SafeAboveM` above the main
   floor). Only `From: east` exists (the wave sweeps west).

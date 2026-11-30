@@ -36,7 +36,7 @@ FRAME_X0_M = 2.0                    # the concept frame's left edge, metres from
 SPAWN_X = 10                        # with a nudge of -1 m: the start camera's left edge is the frame's
 GROUND = "ground.vkt_quay"
 CANVAS = "#F4A89F"
-OUT = REPO / "Maps" / "harbour_town.json"
+OUT = REPO / "Maps" / "Dev" / "harbour_town.json"    # retired from the pool in v0.14 (S2 vk_harbour_quay is the port): a dev map if rebuilt
 
 
 def lay_kit(m, kit, layer_names, role, name):

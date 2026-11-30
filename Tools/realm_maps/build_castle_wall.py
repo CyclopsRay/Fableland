@@ -40,7 +40,7 @@ FRAME_X0_M = 2.0                    # the concept frame's left edge, metres from
 SPAWN_X = 10                        # with a nudge of -1 m: the start camera's left edge is the frame's
 GROUND = "ground.vkc_walk"
 CANVAS = "#F4A89F"
-OUT = REPO / "Maps" / "castle_sea_wall.json"
+OUT = REPO / "Maps" / "Dev" / "castle_sea_wall.json"    # retired from the pool in v0.14 (B1 vk_castle_sea_wall reuses its art): a dev map if rebuilt
 
 # the variants on the near sea layer: (tile, middle x on the start screen, m) — east of the frame
 # (36 m), where the camera's 20 m of travel brings 12 m in at parallax 0.6

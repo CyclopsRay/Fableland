@@ -83,7 +83,7 @@ public partial class VfxGallery : Node2D
     {
         ProcessPriority = -100;
         ProcessPhysicsPriority = -100;
-        string only = null, maps = "beach_sea_level,wulin_sea_level,dungeon_sea_level";
+        string only = null, maps = "vk_sunset_beach,wulin_sea_level,dungeon_sea_level";
         foreach (string arg in OS.GetCmdlineUserArgs())
         {
             if (arg.StartsWith("--shots=")) _shots = arg.Substring("--shots=".Length);
