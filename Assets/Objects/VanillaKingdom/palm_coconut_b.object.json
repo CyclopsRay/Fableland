@@ -1,0 +1,61 @@
+{
+  "id": "vk.palm_coconut_b",
+  "displayName": "Palm Coconut B",
+  "realm": "vk",
+  "category": "plant",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/palm_coconut_b.png",
+    "pivot": [
+      160.5,
+      640
+    ]
+  },
+  "colliders": [
+    {
+      "role": "soft",
+      "shape": "ellipse",
+      "center": [
+        11,
+        -516
+      ],
+      "size": [
+        341,
+        242
+      ],
+      "tags": [
+        "crown"
+      ],
+      "soft": {
+        "stagnationIndex": 0.3
+      }
+    }
+  ],
+  "family": "vk.palm_coconut",
+  "sockets": [
+    {
+      "name": "goal",
+      "at": [
+        11,
+        -640
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-BEACH-PALMS",
+    "piece": 0,
+    "boxInSheet": [
+      65,
+      27,
+      574,
+      977
+    ],
+    "scale": 0.6737,
+    "input": "VKC-VK-BEACH-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 06:48",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Three separate coconut palms copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Each palm is whole, from the foot of its trunk to the tips of its fronds, and fills the full height of the picture: on the left a palm growing straight up; in the middle a palm whose trunk curves and leans to the left; on the right a palm whose trunk curves and leans to the right. Each has a slender ringed trunk of warm grey-brown, a full crown of long arching fronds in deep teal and navy-green, and a bunch of brown coconuts under the crown. Each trunk stands on one straight level base line at the bottom. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/6d4fdc58-c518-414c-b297-3dcd64d66680/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py"
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "id": "vk.gazebo",
+  "displayName": "Gazebo",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/gazebo.png",
+    "pivot": [
+      284,
+      704
+    ]
+  },
+  "colliders": [
+    {
+      "role": "solid",
+      "shape": "polygon",
+      "points": [
+        [
+          -284,
+          0
+        ],
+        [
+          -283.5,
+          -48
+        ],
+        [
+          -275.5,
+          -54
+        ],
+        [
+          -270.5,
+          -52
+        ],
+        [
+          -264.5,
+          -86
+        ],
+        [
+          -259.5,
+          -88
+        ],
+        [
+          -258.5,
+          -81
+        ],
+        [
+          -256.5,
+          -99
+        ],
+        [
+          -255.5,
+          -90
+        ],
+        [
+          -253.5,
+          -99
+        ],
+        [
+          -129.5,
+          -99
+        ],
+        [
+          -128.5,
+          -96
+        ],
+        [
+          -124.5,
+          -99
+        ],
+        [
+          -57.5,
+          -99
+        ],
+        [
+          -56.5,
+          -95
+        ],
+        [
+          15.5,
+          -94
+        ],
+        [
+          50.5,
+          -94
+        ],
+        [
+          51.5,
+          -99
+        ],
+        [
+          124.5,
+          -99
+        ],
+        [
+          125.5,
+          -96
+        ],
+        [
+          126.5,
+          -99
+        ],
+        [
+          245.5,
+          -99
+        ],
+        [
+          253.5,
+          -97
+        ],
+        [
+          258.5,
+          -78
+        ],
+        [
+          262.5,
+          -78
+        ],
+        [
+          265.5,
+          -72
+        ],
+        [
+          266.5,
+          -57
+        ],
+        [
+          274.5,
+          -50
+        ],
+        [
+          275,
+          0
+        ]
+      ],
+      "tags": [
+        "plinth"
+      ]
+    },
+    {
+      "role": "screen",
+      "shape": "polygon",
+      "points": [
+        [
+          -215,
+          -352
+        ],
+        [
+          -145,
+          -352
+        ],
+        [
+          -145,
+          -113
+        ],
+        [
+          -215,
+          -113
+        ]
+      ],
+      "tags": [
+        "column"
+      ]
+    },
+    {
+      "role": "screen",
+      "shape": "polygon",
+      "points": [
+        [
+          -107,
+          -352
+        ],
+        [
+          -73,
+          -352
+        ],
+        [
+          -73,
+          -113
+        ],
+        [
+          -107,
+          -113
+        ]
+      ],
+      "tags": [
+        "column"
+      ]
+    },
+    {
+      "role": "screen",
+      "shape": "polygon",
+      "points": [
+        [
+          67,
+          -352
+        ],
+        [
+          102,
+          -352
+        ],
+        [
+          102,
+          -113
+        ],
+        [
+          67,
+          -113
+        ]
+      ],
+      "tags": [
+        "column"
+      ]
+    },
+    {
+      "role": "screen",
+      "shape": "polygon",
+      "points": [
+        [
+          121,
+          -352
+        ],
+        [
+          197,
+          -352
+        ],
+        [
+          197,
+          -113
+        ],
+        [
+          121,
+          -113
+        ]
+      ],
+      "tags": [
+        "column"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -217,
+          -453
+        ],
+        [
+          196,
+          -453
+        ]
+      ],
+      "tags": [
+        "ring"
+      ]
+    },
+    {
+      "role": "solid",
+      "shape": "polyline",
+      "points": [
+        [
+          -216.5,
+          -487
+        ],
+        [
+          -202.5,
+          -491
+        ],
+        [
+          -195.5,
+          -515
+        ],
+        [
+          -177.5,
+          -550
+        ],
+        [
+          -161.5,
+          -572
+        ],
+        [
+          -137.5,
+          -596
+        ],
+        [
+          -86.5,
+          -628
+        ],
+        [
+          -53.5,
+          -640
+        ],
+        [
+          -27.5,
+          -644
+        ],
+        [
+          -23.5,
+          -653
+        ],
+        [
+          -16.5,
+          -654
+        ],
+        [
+          -15.5,
+          -683
+        ],
+        [
+          -7.5,
+          -689
+        ],
+        [
+          -1.5,
+          -704
+        ],
+        [
+          2.5,
+          -688
+        ],
+        [
+          10.5,
+          -683
+        ],
+        [
+          11.5,
+          -655
+        ],
+        [
+          18.5,
+          -653
+        ],
+        [
+          22.5,
+          -644
+        ],
+        [
+          53.5,
+          -638
+        ],
+        [
+          92.5,
+          -622
+        ],
+        [
+          134.5,
+          -592
+        ],
+        [
+          151.5,
+          -574
+        ],
+        [
+          169.5,
+          -548
+        ],
+        [
+          186.5,
+          -512
+        ],
+        [
+          192.5,
+          -491
+        ],
+        [
+          207.5,
+          -486
+        ]
+      ],
+      "tags": [
+        "dome",
+        "round"
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-GARD-GAZEBO",
+    "piece": 0,
+    "boxInSheet": [
+      137,
+      30,
+      877,
+      962
+    ],
+    "scale": 0.7554,
+    "input": "VKC-VK-GARDEN-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 07:20",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. One object copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. The open white gazebo of a royal garden, whole and alone: a low round stone plinth with two steps, four slender white columns, a round entablature ring on top of them, and a coral dome with a small finial. It stands on one straight level base line and fills most of the picture. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/ac990658-4557-4923-a744-f5a1887ea8ce/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py"
+  }
+}

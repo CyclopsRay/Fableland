@@ -226,6 +226,23 @@ SCENES = {"FireHazard": "res://Scenes/FireHazard.tscn", "FreezeHazard": "res://S
           "LavaHazard": "res://Scenes/LavaHazard.tscn", "SpikeHazard": "res://Scenes/SpikeHazard.tscn"}
 
 
+# The art sidecars' words for a few engine names (MapBehaviours.cs reads the right-hand ones).
+BEHAVIOUR_TYPES = {"toll": "bell"}
+BEHAVIOUR_PARAMS = {"cooldownSeconds": "cooldownSec", "holdSeconds": "holdSec", "reformSeconds": "reformSec",
+                    "knockbackRadiusM": "radiusM", "gullScatterSeconds": "gullFleeSec"}
+TAG_SPELLING = {"crowsnest": "crowsNest"}
+
+
+def _behaviour_from_art(b):
+    out = {}
+    for k, v in b.items():
+        if k == "type":
+            out["type"] = BEHAVIOUR_TYPES.get(v, v)
+        else:
+            out[BEHAVIOUR_PARAMS.get(k, k)] = v
+    return out
+
+
 def _collider_from_art(c):
     """One sidecar collider (vk-art-kit's `.art.json`) as a kind collider (ObjectKind.cs)."""
     geometry = c.get("geometry") or c.get("shape")
@@ -239,7 +256,7 @@ def _collider_from_art(c):
     if c.get("name"):
         out["name"] = c["name"]
     if c.get("tags"):
-        out["tags"] = list(c["tags"])
+        out["tags"] = [TAG_SPELLING.get(t, t) for t in c["tags"]]
     if c["role"] == "hazard":
         scene = c.get("scene") or "FireHazard"
         out["scene"] = scene if scene.startswith("res://") else SCENES.get(scene, f"res://Scenes/{scene}.tscn")
@@ -259,16 +276,22 @@ def kind_from_art(sidecar_path, realm="vk", realm_dir="VanillaKingdom"):
     pivot, colliders, parts, sockets and behaviours, in the kind's frame. Sizes stay the sprite's."""
     d = json.loads(Path(sidecar_path).read_text(encoding="utf-8"))
     base = f"res://Assets/Objects/{realm_dir}/"
-    kid = d["kind"]
-    name = kid.split(".", 1)[1].replace("_", " ").title()
+    # The id is the file's own name: several sprites of one catalogue entry (cloud_s, cloud_m_b …)
+    # share the sidecar's `kind`, which is kept as the kind's `family` (the palette groups by it).
+    stem = Path(sidecar_path).name[: -len(".art.json")]
+    kid = f"{realm}.{stem}"
+    family = d.get("kind") or kid
+    name = stem.replace("_", " ").title()
     kind = {"id": kid, "displayName": name, "realm": realm, "category": d.get("category", "prop"),
             "art": {"sprite": base + d["sprite"], "pivot": [num(v) for v in d["pivotPx"]]},
             "colliders": [_collider_from_art(c) for c in d.get("colliders", [])]}
+    if family != kid:
+        kind["family"] = family
     behaviours = []
     for i, c in enumerate(d.get("colliders", [])):
         b = c.get("behaviour")
         if isinstance(b, dict) and b.get("type"):
-            entry = dict(b)
+            entry = _behaviour_from_art(b)
             entry.setdefault("collider", i)
             behaviours.append(entry)
     parts = []

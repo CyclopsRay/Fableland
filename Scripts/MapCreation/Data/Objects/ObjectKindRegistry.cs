@@ -91,6 +91,9 @@ public static class ColliderTags
         "crabSafe", "item", "dovecote", "greybox",
         // the art kit's own words (vk-art-kit sidecars, 2026-11-30)
         "backrest", "seat", "cap", "round", "tower", "rock", "sacks", "sandcastle", "cloud", "fire", "carry",
+        // …and the later kits' (harbour, lower town, orchard, city, garden; v0.14.4)
+        "gallery", "rail", "post", "pillar", "plinth", "stair", "bed", "tub", "pot", "vines", "rope", "laundry",
+        "hull", "cabinRoof", "bell", "bollard", "barrels", "crates", "topiary", "current",
     };
 
     /// <summary>Tags on which a 2 m body must land and stand (§13 physics probes).</summary>

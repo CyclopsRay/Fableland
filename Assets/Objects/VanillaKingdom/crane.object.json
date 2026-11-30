@@ -1,0 +1,149 @@
+{
+  "id": "vk.crane",
+  "displayName": "Crane",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/crane.png",
+    "pivot": [
+      156.5,
+      704
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -98.5,
+          -675
+        ],
+        [
+          693.5,
+          -675
+        ]
+      ],
+      "tags": [
+        "jib"
+      ]
+    },
+    {
+      "role": "solid",
+      "shape": "polygon",
+      "points": [
+        [
+          -156.5,
+          0
+        ],
+        [
+          -156,
+          -5
+        ],
+        [
+          -150,
+          -38
+        ],
+        [
+          -142,
+          -46
+        ],
+        [
+          -138,
+          -100
+        ],
+        [
+          -127,
+          -108
+        ],
+        [
+          -101,
+          -110
+        ],
+        [
+          -100,
+          -620
+        ],
+        [
+          99,
+          -620
+        ],
+        [
+          99.5,
+          0
+        ]
+      ],
+      "tags": [
+        "post"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "trolley",
+      "at": [
+        577.1,
+        -612.5
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/VanillaKingdom/crane_trolley.png",
+        "pivot": [
+          38.5,
+          0
+        ]
+      }
+    },
+    {
+      "name": "net",
+      "at": [
+        577.1,
+        -352
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/VanillaKingdom/crane_net.png",
+        "pivot": [
+          83,
+          0
+        ]
+      },
+      "colliders": [
+        {
+          "role": "oneway",
+          "shape": "polyline",
+          "points": [
+            [
+              -61,
+              117
+            ],
+            [
+              61,
+              117
+            ]
+          ],
+          "tags": [
+            "net",
+            "lift"
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-HARB-CRANE",
+    "piece": 0,
+    "boxInSheet": [
+      72,
+      112,
+      1036,
+      908
+    ],
+    "scale": 0.8844,
+    "input": "VKC-VK-TOWN-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 07:19",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Three separate parts of a wooden harbour crane copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Left, large: the crane itself — a tall square timber post on a stone foot and a long straight horizontal timber jib reaching out to the right from the top of the post, braced by a diagonal strut, nothing hanging from it. Middle: the crane's trolley alone — a small wooden carriage with two wheels and a pulley, a rope hanging down from it to an iron hook. Right: a cargo net alone — a rope net full of crates and sacks, its bottom a flat wooden pallet. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/c478c5eb-e263-456f-8691-2e6da2d14336/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py"
+  }
+}

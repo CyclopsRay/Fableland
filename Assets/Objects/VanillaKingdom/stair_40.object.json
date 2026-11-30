@@ -1,0 +1,105 @@
+{
+  "id": "vk.stair_40",
+  "displayName": "Stair 40",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/stair_40.png",
+    "pivot": [
+      52,
+      242
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -50.5,
+          -32.4
+        ],
+        [
+          -44.5,
+          -34.4
+        ],
+        [
+          -41.5,
+          -54.4
+        ],
+        [
+          -35.5,
+          -60.4
+        ],
+        [
+          -21.5,
+          -57.4
+        ],
+        [
+          -17.5,
+          -34.4
+        ],
+        [
+          -11.5,
+          -33.4
+        ],
+        [
+          211.5,
+          -148.4
+        ],
+        [
+          214.5,
+          -155.4
+        ],
+        [
+          221.5,
+          -156.4
+        ],
+        [
+          223.5,
+          -174.4
+        ],
+        [
+          230.5,
+          -183.4
+        ],
+        [
+          245.5,
+          -179.4
+        ],
+        [
+          248.5,
+          -156.4
+        ],
+        [
+          254.5,
+          -155.4
+        ]
+      ],
+      "tags": [
+        "stair"
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-CITY-PROPS",
+    "piece": 3,
+    "boxInSheet": [
+      1174,
+      484,
+      1740,
+      930
+    ],
+    "scale": 0.5428,
+    "input": "VKC-VK-CITY-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 07:19",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Four separate objects copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Top row: an orange tree in a big round terracotta pot, its round crown of dark leaves full of oranges; a small orange tree in a smaller pot. Bottom row: a stone canal bridge seen side-on — a flat paved deck with a low parapet over one wide shallow arch, four times as wide as it is tall; a straight stone stair with a balustrade, climbing from left to right at forty degrees. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/20612927-fedb-45e2-b405-9fedb32222e1/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py",
+    "notes": [
+      "stair: the top edge moved 0.9 m down; check it in the collider studio"
+    ]
+  }
+}

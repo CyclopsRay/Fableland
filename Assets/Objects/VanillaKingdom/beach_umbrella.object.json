@@ -1,0 +1,102 @@
+{
+  "id": "vk.beach_umbrella",
+  "displayName": "Beach Umbrella",
+  "realm": "vk",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/beach_umbrella.png",
+    "pivot": [
+      134.5,
+      205
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -134,
+          -127
+        ],
+        [
+          -128,
+          -139
+        ],
+        [
+          -99,
+          -159
+        ],
+        [
+          -55,
+          -180
+        ],
+        [
+          -12,
+          -190
+        ],
+        [
+          5,
+          -205
+        ],
+        [
+          10,
+          -195
+        ],
+        [
+          15,
+          -195
+        ],
+        [
+          18,
+          -190
+        ],
+        [
+          59,
+          -180
+        ],
+        [
+          100,
+          -160
+        ],
+        [
+          128,
+          -141
+        ],
+        [
+          134,
+          -135
+        ],
+        [
+          137,
+          -125
+        ]
+      ],
+      "tags": [
+        "canopy",
+        "awning"
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-BEACH-PROPS",
+    "piece": 1,
+    "boxInSheet": [
+      638,
+      48,
+      1231,
+      495
+    ],
+    "scale": 0.4582,
+    "input": "VKC-VK-BEACH-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 06:48",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Seven separate beach objects copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Top row, left to right: a wooden sun lounger standing on four tall legs, its long flat seat with a cream cushion high off the ground and a short tilted backrest at its left end; a beach umbrella with coral and cream stripes, open, its canopy a wide shallow dome on a straight wooden pole; a low bench made of one split log lying on two short stumps, its flat top level. Bottom row, left to right: a campfire's crossed logs on a ring of round stones, with only glowing embers and no flame; the campfire's flame alone, a tall tongue of orange and gold flame with a few sparks, standing on its own; a sandcastle of pale damp sand with three round turrets and a crenellated wall; a second, bigger sandcastle with a tall middle tower between two lower towers and a little shell on top. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/6e733e03-2d85-41bd-8e8f-9c63e5b37bd5/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py",
+    "notes": [
+      "canopy from 1.56 m (rim) to 3.2 m (top); its outer slopes are steeper than 45 deg and slide"
+    ]
+  }
+}

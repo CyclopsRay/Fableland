@@ -1,0 +1,216 @@
+{
+  "id": "vk.bell_tower",
+  "displayName": "Bell Tower",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/bell_tower.png",
+    "pivot": [
+      217,
+      1728
+    ]
+  },
+  "colliders": [
+    {
+      "role": "solid",
+      "shape": "polyline",
+      "points": [
+        [
+          -129.5,
+          -1539
+        ],
+        [
+          -108.5,
+          -1564
+        ],
+        [
+          -82.5,
+          -1585
+        ],
+        [
+          -59.5,
+          -1597
+        ],
+        [
+          -30.5,
+          -1606
+        ],
+        [
+          -29.5,
+          -1616
+        ],
+        [
+          -25.5,
+          -1621
+        ],
+        [
+          -23.5,
+          -1662
+        ],
+        [
+          -13.5,
+          -1676
+        ],
+        [
+          -5.5,
+          -1678
+        ],
+        [
+          -2.5,
+          -1724
+        ],
+        [
+          1.5,
+          -1728
+        ],
+        [
+          4.5,
+          -1726
+        ],
+        [
+          8.5,
+          -1679
+        ],
+        [
+          18.5,
+          -1674
+        ],
+        [
+          26.5,
+          -1662
+        ],
+        [
+          28.5,
+          -1620
+        ],
+        [
+          32.5,
+          -1606
+        ],
+        [
+          61.5,
+          -1598
+        ],
+        [
+          90.5,
+          -1582
+        ],
+        [
+          128.5,
+          -1545
+        ]
+      ],
+      "tags": [
+        "dome",
+        "round"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -203,
+          -1428
+        ],
+        [
+          190,
+          -1428
+        ]
+      ],
+      "tags": [
+        "eave"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -211,
+          -1072
+        ],
+        [
+          207,
+          -1072
+        ]
+      ],
+      "tags": [
+        "ledge"
+      ]
+    },
+    {
+      "role": "trigger",
+      "shape": "polygon",
+      "points": [
+        [
+          -52.5,
+          -1347.8
+        ],
+        [
+          51.5,
+          -1347.8
+        ],
+        [
+          51.5,
+          -1192.3
+        ],
+        [
+          -52.5,
+          -1192.3
+        ]
+      ],
+      "tags": [
+        "bell"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "bell",
+      "at": [
+        -0.5,
+        -1321.9
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/VanillaKingdom/bell_tower_bell.png",
+        "pivot": [
+          64,
+          0
+        ]
+      }
+    }
+  ],
+  "behaviours": [
+    {
+      "type": "bell",
+      "cooldownSec": 20,
+      "radiusM": 10,
+      "gullFleeSec": 5,
+      "crabAggroRadiusM": 20,
+      "crabAggroSeconds": 5,
+      "collider": 3
+    }
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-CITY-BELL",
+    "piece": 0,
+    "boxInSheet": [
+      92,
+      18,
+      520,
+      1728
+    ],
+    "scale": 1.0105,
+    "input": "VKC-VK-TOWN-B",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 07:18",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Two separate objects copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Left, filling the full height of the picture: the town's bell tower, whole and alone — a tall square tower of cream plaster with a few small deep-navy windows, an open belfry near the top with a round arch and a bronze bell hanging in it, a narrow stone ledge with a railing running round the foot of the belfry, a cornice ring above the belfry, and a coral dome with a small finial on top. Right, small, near the bottom: the same bronze bell alone, with its wooden yoke. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/6f17482d-a812-427b-abfd-72b4f2d3f77c/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py",
+    "notes": [
+      "the bell part hangs from its yoke in the belfry; any hit inside the trigger rings it"
+    ]
+  }
+}

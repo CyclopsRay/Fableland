@@ -1,0 +1,90 @@
+{
+  "id": "vk.cloud_m_b",
+  "displayName": "Cloud M B",
+  "realm": "vk",
+  "category": "platform",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/cloud_m_b.png",
+    "pivot": [
+      160,
+      72
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -121.5,
+          -16.7
+        ],
+        [
+          -86.5,
+          -23.1
+        ],
+        [
+          -52.5,
+          -42.8
+        ],
+        [
+          -21.5,
+          -42.8
+        ],
+        [
+          10.5,
+          -65.4
+        ],
+        [
+          34.5,
+          -71.2
+        ],
+        [
+          57.5,
+          -65.7
+        ],
+        [
+          84.5,
+          -43.9
+        ],
+        [
+          120.5,
+          -23.1
+        ]
+      ],
+      "tags": [
+        "cloud"
+      ]
+    }
+  ],
+  "family": "vk.cloud",
+  "behaviours": [
+    {
+      "type": "temporary",
+      "holdSec": 1.5,
+      "reformSec": 4.0,
+      "collider": 0
+    }
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-BEACH-CLOUDS-B",
+    "piece": 3,
+    "boxInSheet": [
+      956,
+      388,
+      1711,
+      558
+    ],
+    "scale": 0.4238,
+    "input": "VKC-VK-BEACH-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 06:52",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Six separate clouds copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. They are puffy clouds of cream and peach with rose-pink undersides, painted with opaque chalky strokes like the clouds in the attached picture. Each cloud is a wide, low, rounded shape whose top is a gentle, almost flat curve one could stand on, and whose bottom is flat. Top row: two small clouds, each twice as wide as it is tall. Middle row: two medium clouds, each two and a half times as wide as tall. Bottom row: two large clouds, each three times as wide as tall. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/cda47d8f-beee-4746-a6dd-91957ba1325f/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py",
+    "notes": [
+      "motion: drift x +-2 m / 10 s (the map sets it); the engine fades the sprite while it thins"
+    ]
+  }
+}

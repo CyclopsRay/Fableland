@@ -1,0 +1,194 @@
+{
+  "id": "vk.rose_arch",
+  "displayName": "Rose Arch",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/rose_arch.png",
+    "pivot": [
+      168,
+      319
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -167.5,
+          -4
+        ],
+        [
+          -163.5,
+          -33
+        ],
+        [
+          -159.5,
+          -37
+        ],
+        [
+          -158.5,
+          -62
+        ],
+        [
+          -154.5,
+          -64
+        ],
+        [
+          -151.5,
+          -194
+        ],
+        [
+          -145.5,
+          -198
+        ],
+        [
+          -139.5,
+          -230
+        ],
+        [
+          -135.5,
+          -230
+        ],
+        [
+          -134.5,
+          -243
+        ],
+        [
+          -130.5,
+          -245
+        ],
+        [
+          -126.5,
+          -262
+        ],
+        [
+          -117.5,
+          -264
+        ],
+        [
+          -116.5,
+          -274
+        ],
+        [
+          -100.5,
+          -283
+        ],
+        [
+          -68.5,
+          -288
+        ],
+        [
+          -61.5,
+          -296
+        ],
+        [
+          -40.5,
+          -300
+        ],
+        [
+          -34.5,
+          -308
+        ],
+        [
+          -13.5,
+          -309
+        ],
+        [
+          -8.5,
+          -315
+        ],
+        [
+          31.5,
+          -312
+        ],
+        [
+          39.5,
+          -310
+        ],
+        [
+          42.5,
+          -305
+        ],
+        [
+          63.5,
+          -302
+        ],
+        [
+          64.5,
+          -298
+        ],
+        [
+          82.5,
+          -292
+        ],
+        [
+          85.5,
+          -282
+        ],
+        [
+          116.5,
+          -277
+        ],
+        [
+          120.5,
+          -270
+        ],
+        [
+          129.5,
+          -266
+        ],
+        [
+          130.5,
+          -253
+        ],
+        [
+          137.5,
+          -252
+        ],
+        [
+          144.5,
+          -242
+        ],
+        [
+          145.5,
+          -193
+        ],
+        [
+          152.5,
+          -161
+        ],
+        [
+          153.5,
+          -58
+        ],
+        [
+          168.5,
+          -58
+        ]
+      ],
+      "tags": [
+        "arch"
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-GARD-PROPS",
+    "piece": 4,
+    "boxInSheet": [
+      52,
+      417,
+      589,
+      925
+    ],
+    "scale": 0.6299,
+    "input": "VKC-VK-GARDEN-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 07:20",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Seven separate objects of a royal garden copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Top row: a long clipped box hedge with a flat top and straight sides, three times as long as it is tall; a short clipped hedge; a big round topiary ball on a short trunk in a stone pot; a small round topiary ball in a pot. Bottom row: a rose arch of white trellis covered in coral and cream roses; a small round garden fountain with a stone basin and a little spout; a cream stone balustrade segment with an urn on its end post. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/fb048088-6d09-484e-b01e-8254c62af441/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py"
+  }
+}

@@ -200,6 +200,21 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### An art sidecar's `kind` is a catalogue entry, not an object id (v0.14.4, rigging the VK art)
+- **Symptom:** `objectkit from-art` over the art kit's 79 sidecars gave a content check of 53
+  problems: 15 "id 'vk.cloud' is already used by cloud_l.object.json" (six clouds, five palms,
+  three cottages … each sidecar named its catalogue entry as its `kind`), 37 unknown collider tags
+  (`gallery`, `post`, `rope`, `hull`, `crowsnest` …) and an unknown behaviour `toll`.
+- **Rule:** a kind's id is its file's name (`vk.<file>`); the sidecar's `kind` becomes the kind's
+  `family` (the palette groups variants by it). The converter maps the art's words to the
+  engine's (`toll` → `bell`, `holdSeconds` → `holdSec`, `cooldownSeconds` → `cooldownSec`,
+  `knockbackRadiusM` → `radiusM`, `gullScatterSeconds` → `gullFleeSec`, `crowsnest` → `crowsNest`);
+  a new descriptive collider tag is added to `ColliderTags.Known` (that list guards typos, so
+  extend it, do not loosen it).
+- **Why:** the art session wrote catalogue ids from the design (`VanillaKingdomMaps.gdd` §4), one
+  per entry, while the engine keys kinds by id; and the behaviours' parameter names were the art
+  session's guesses — with the wrong names a behaviour silently runs on its defaults.
+
 ### The map editor's Objects mode, the collider studio and moving parts — ten caveats (v0.14.3, the `map-objects` session's phases 2–5, landed)
 - **Synthetic mouse events do not reach the GUI in a headless run** (keys do): a scripted click
   through `Viewport.PushInput` or `Input.ParseInputEvent` never reached the canvas. Rule: a headless

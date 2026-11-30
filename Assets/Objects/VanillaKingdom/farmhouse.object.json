@@ -1,0 +1,157 @@
+{
+  "id": "vk.farmhouse",
+  "displayName": "Farmhouse",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/farmhouse.png",
+    "pivot": [
+      608,
+      544
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -311.5,
+          -358
+        ],
+        [
+          -276.5,
+          -370
+        ],
+        [
+          -159.5,
+          -423
+        ],
+        [
+          -156.5,
+          -411
+        ],
+        [
+          -59.5,
+          -411
+        ],
+        [
+          -58.5,
+          -421
+        ],
+        [
+          42.5,
+          -371
+        ],
+        [
+          158.5,
+          -320
+        ],
+        [
+          161.5,
+          -281
+        ],
+        [
+          164.5,
+          -281
+        ]
+      ],
+      "tags": [
+        "rooftop"
+      ]
+    },
+    {
+      "role": "solid",
+      "shape": "polygon",
+      "points": [
+        [
+          -157,
+          -411
+        ],
+        [
+          -157,
+          -544
+        ],
+        [
+          -59,
+          -544
+        ],
+        [
+          -59,
+          -411
+        ]
+      ],
+      "tags": [
+        "dovecote"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          179,
+          -274
+        ],
+        [
+          470,
+          -274
+        ]
+      ],
+      "tags": [
+        "rooftop",
+        "terrace"
+      ]
+    },
+    {
+      "role": "soft",
+      "shape": "ellipse",
+      "center": [
+        -454.5,
+        -202.5
+      ],
+      "size": [
+        307,
+        403
+      ],
+      "tags": [
+        "crown",
+        "skyCover"
+      ],
+      "soft": {
+        "stagnationIndex": 0.3
+      }
+    }
+  ],
+  "sockets": [
+    {
+      "name": "goal",
+      "at": [
+        -108,
+        -544
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-ORCH-FARM",
+    "piece": 0,
+    "boxInSheet": [
+      165,
+      154,
+      1599,
+      840
+    ],
+    "scale": 0.793,
+    "input": "VKC-VK-ORCHARD-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 07:18",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. One object copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. The whitewashed farmhouse of a pomegranate orchard, whole and alone, seen from its gable end: the main house is one storey with a loft, its roof a wide triangle of coral tiles — two straight slopes of about twenty-five degrees meeting at one ridge — and a small white dovecote with a little coral cap standing on the middle of the ridge; joined on its right, a lower flat-roofed wing with a low parapet round its roof terrace and a deep-navy door. It stands on one straight level base line. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/0995ed66-bc29-4b0b-b511-7905b0f6e1bc/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py",
+    "notes": [
+      "dovecote top 8.5 m (the map's high point)",
+      "ridge 6.61 m, terrace wing 4.28 m; the terrace door is the destroy target (map socket)"
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "id": "vk.orange_pot_small",
+  "displayName": "Orange Pot Small",
+  "realm": "vk",
+  "category": "plant",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/orange_pot_small.png",
+    "pivot": [
+      54.5,
+      160
+    ]
+  },
+  "colliders": [
+    {
+      "role": "soft",
+      "shape": "ellipse",
+      "center": [
+        2.5,
+        -116
+      ],
+      "size": [
+        112,
+        86
+      ],
+      "tags": [
+        "crown"
+      ],
+      "soft": {
+        "stagnationIndex": 0.3
+      }
+    },
+    {
+      "role": "solid",
+      "shape": "polygon",
+      "points": [
+        [
+          -30.5,
+          0
+        ],
+        [
+          -30,
+          -46
+        ],
+        [
+          -20,
+          -52
+        ],
+        [
+          -7,
+          -49
+        ],
+        [
+          -6,
+          -64
+        ],
+        [
+          5,
+          -64
+        ],
+        [
+          7,
+          -47
+        ],
+        [
+          15,
+          -52
+        ],
+        [
+          24,
+          -51
+        ],
+        [
+          31,
+          -39
+        ],
+        [
+          31.5,
+          0
+        ]
+      ],
+      "tags": [
+        "tub"
+      ]
+    }
+  ],
+  "family": "vk.orange_pot",
+  "provenance": {
+    "sheet": "VKC-VK-CITY-PROPS",
+    "piece": 1,
+    "boxInSheet": [
+      1100,
+      183,
+      1356,
+      543
+    ],
+    "scale": 0.4444,
+    "input": "VKC-VK-CITY-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 07:19",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Four separate objects copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Top row: an orange tree in a big round terracotta pot, its round crown of dark leaves full of oranges; a small orange tree in a smaller pot. Bottom row: a stone canal bridge seen side-on — a flat paved deck with a low parapet over one wide shallow arch, four times as wide as it is tall; a straight stone stair with a balustrade, climbing from left to right at forty degrees. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/20612927-fedb-45e2-b405-9fedb32222e1/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py"
+  }
+}

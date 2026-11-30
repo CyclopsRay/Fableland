@@ -1,0 +1,130 @@
+{
+  "id": "vk.lifeguard_tower",
+  "displayName": "Lifeguard Tower",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/lifeguard_tower.png",
+    "pivot": [
+      172.5,
+      677
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -169.5,
+          -384
+        ],
+        [
+          126.5,
+          -384
+        ]
+      ],
+      "tags": [
+        "deck"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -162,
+          -569
+        ],
+        [
+          -134,
+          -585
+        ],
+        [
+          -82,
+          -621
+        ],
+        [
+          -80,
+          -625
+        ],
+        [
+          -71,
+          -628
+        ],
+        [
+          -27,
+          -659
+        ],
+        [
+          -24,
+          -673
+        ],
+        [
+          -15,
+          -677
+        ],
+        [
+          -7,
+          -671
+        ],
+        [
+          -4,
+          -660
+        ],
+        [
+          45,
+          -627
+        ],
+        [
+          50,
+          -620
+        ],
+        [
+          123,
+          -568
+        ]
+      ],
+      "tags": [
+        "rooftop"
+      ]
+    }
+  ],
+  "sockets": [
+    {
+      "name": "protect",
+      "at": [
+        -22,
+        -384
+      ]
+    },
+    {
+      "name": "goal",
+      "at": [
+        -16.5,
+        -677
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-BEACH-TOWER-B",
+    "piece": 0,
+    "boxInSheet": [
+      87,
+      80,
+      961,
+      1650
+    ],
+    "scale": 0.3873,
+    "input": "VKC-VK-BEACH-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 06:52",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. One object copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. The tall wooden lifeguard tower from the attached picture, whole and alone: four straight wooden stilts with cross braces, a wooden ladder leaning on its right side, a railed wooden deck at about two-thirds of its height whose floor is one straight level line, and on the deck a small hut of cream boards with one dark window and a coral pitched roof whose ridge is the tower's top. It stands on one straight level base line near the bottom of the picture and its roof nearly reaches the top. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/57d571ab-7756-4935-85db-cc75d7cb946c/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py",
+    "notes": [
+      "stilts stretched x1.24 so the deck floor lies 6.0 m up; the roof's ridge is 10.58 m up (above the tsunami's safe line, h 9)"
+    ]
+  }
+}

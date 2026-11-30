@@ -54,6 +54,11 @@ v0.13 line as it landed, kept for its details; §1 onward is older.*
   with art, then retire the old VK maps (`VanillaKingdomMaps.gdd` §6).
   Checks on the merged tree (scratch `HOME`): build 0 warnings, 0 errors; content OK (2716, 340
   tile kinds); run OK (2134); boss OK (298); testing OK (90); editor OK (25); studio OK (19).
+- **v0.14.4 (2026-11-30):** every VK art piece rigged as a kind from its sidecar (85 VK kinds;
+  ids are file names, variants share a `family`), six kit showcase maps in `Maps/Dev/vk_kit_*.json`
+  with in-engine pictures (`Docs/Art/Realms/VanillaKingdom/ingame/`). Content OK (2930), editor 25,
+  studio 19. The owner then asked for a session to classify the objects in the editor's palette
+  (`object-library`, cut from this commit).
 - **Where:** `main` = `LocalTimeScale` = origin = v0.14.0 once pushed (v0.13.7 `ea81273` before
   it). The main checkout `/Users/cyclops/fableland` (on `LocalTimeScale`) holds the owner's
   uncommitted `project.godot` and untracked art (`Assets/Arts/`, `Pomegraknight/Poster/`,

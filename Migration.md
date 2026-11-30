@@ -9,6 +9,16 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.14.4** — **Every VK art piece is a placeable object.** `objectkit from-art` rigged the 79
+  remaining sidecars into kinds (85 VK kinds with the windmill, the miller's hut and the four castle
+  pieces): 67 standable lines, 44 solids, 27 soft volumes, 14 screens, behaviours `temporary` ×6,
+  `springboard` ×4, `shake` ×3, `bell`. The converter now names a kind by its file (`vk.<file>`),
+  keeps the catalogue entry as `family` (16 families of variants) and maps the art's behaviour and
+  tag words to the engine's; `ColliderTags.Known` takes the later kits' descriptive tags. Six
+  showcase dev maps, one per kit (`Tools/map_objects/build_vk_showcase.py` →
+  `Maps/Dev/vk_kit_*.json`), and their in-engine pictures
+  (`Docs/Art/Realms/VanillaKingdom/ingame/kits_in_engine.jpg`); the at-scale sheet of every piece
+  (`objects_at_scale.jpg`). KNOWLEDGE v0.14.4.
 - **0.14.3** — **The map editor's object tools, moving and interactive objects, and the Vanilla
   Kingdom's object art** (the owner: "yes" to landing both). One octopus merge, no conflict:
   `claude/map-objects-engine-5cb372` at `bce6fd3` (phases 2–5 of `MapObjects.gdd`, with v0.14.2

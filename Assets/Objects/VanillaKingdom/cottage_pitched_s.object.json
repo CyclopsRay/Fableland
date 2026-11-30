@@ -1,0 +1,124 @@
+{
+  "id": "vk.cottage_pitched_s",
+  "displayName": "Cottage Pitched S",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/cottage_pitched_s.png",
+    "pivot": [
+      206,
+      371
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -194.5,
+          -233
+        ],
+        [
+          -102.5,
+          -284
+        ],
+        [
+          -98.5,
+          -340
+        ],
+        [
+          -91.5,
+          -341
+        ],
+        [
+          -90.5,
+          -324
+        ],
+        [
+          -59.5,
+          -340
+        ],
+        [
+          -41.5,
+          -340
+        ],
+        [
+          -40.5,
+          -357
+        ],
+        [
+          -33.5,
+          -320
+        ],
+        [
+          14.5,
+          -344
+        ],
+        [
+          194.5,
+          -234
+        ]
+      ],
+      "tags": [
+        "rooftop"
+      ]
+    },
+    {
+      "role": "solid",
+      "shape": "polygon",
+      "points": [
+        [
+          -91,
+          -324
+        ],
+        [
+          -91,
+          -371
+        ],
+        [
+          -41,
+          -371
+        ],
+        [
+          -41,
+          -340
+        ]
+      ],
+      "tags": [
+        "chimney"
+      ]
+    }
+  ],
+  "family": "vk.cottage_pitched",
+  "sockets": [
+    {
+      "name": "goal",
+      "at": [
+        -40.5,
+        -357
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-LOW-COTTAGES",
+    "piece": 0,
+    "boxInSheet": [
+      55,
+      327,
+      423,
+      665
+    ],
+    "scale": 1.0982,
+    "input": "VKC-VK-TOWN-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 07:08",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Three separate one-storey cottages of a fishing village copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Each cottage is seen straight from its gable end, so its roof is a wide, low triangle: two straight slopes of coral tiles meeting at one ridge, a gentle pitch of about twenty-five degrees, a darker band under the eaves, and a small stone chimney on one slope. Whitewashed walls with one shade side, a deep-navy door and one or two small deep-navy windows. Left: a narrow cottage, about one and a third times as wide as it is tall. Middle: a cottage about one and three-quarters times as wide as tall. Right: a long cottage about twice as wide as it is tall. All three stand on one straight level base line. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/d45de9b3-8fd2-47b8-9be2-1967e40abe40/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py",
+    "notes": [
+      "eaves 3.64 m, ridge 5.58 m; the house body is not solid (the street runs in front)"
+    ]
+  }
+}
