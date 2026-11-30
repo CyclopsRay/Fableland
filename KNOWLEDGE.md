@@ -200,6 +200,20 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### A part's motion is its copy's — read it through `CopyMotion`, and prove a copy's say by hand (after v0.14.4, the `vk-copy-motion` session; designed in)
+- **Symptom (avoided):** with per-copy motion (`PlacedObject.PhaseSec`, `PartMotions`) and followers
+  (`MotionDef.Follows`), code that reads `PartDef.Motion` itself poses the crane's trolley at its rest
+  place (a follower has no points of its own), ignores the loop a map gave the net and runs every
+  copy in step. And the vk-motion parity (arena = Playtest = `ObjectPlacement`) passed with a demo
+  copy whose `PartMotions` was ignored on all three sides — they share `CopyMotion`.
+- **Rule:** pose a part with `ObjectPlacement.PartFrame(…, copy, path)` or resolve once with
+  `CopyMotion.Part(def, path)` and pose with `PartFrameAt(…, m, copy.At(m, t))` (struck: the time since
+  the strike). Pass the part's PATH from the kind's root (`arm/net`): overrides and followers are keyed
+  by it. A check of a copy's say compares against the MAP's numbers posed by hand
+  (`ObjectMotion.Pose(map loop, t + PhaseSec)`), and against what the kind alone would give.
+- **Why:** a kind's part motion is now a default; the copy decides. A comparison between views that ask
+  the same resolver can only prove they agree, not that the resolver obeys the map.
+
 ### A body synced to physics takes ONE transform write per tick, or it never moves (after v0.14.4, the `vk-object-motion` session)
 - **Symptom:** every moving solid and one-way built by `MapObjectPhysics` (an `AnimatableBody2D`
   with `SyncToPhysics`) stood still in physics while its art moved — the crane's net, the boats'
