@@ -494,7 +494,7 @@ def s2_harbour_quay():
     the seabed: its top 5.5 m, the gallery 8.8 m (designed 11); the crow's nest 8.6 m (9)."""
     W, SURFACE, BED = 68, -1.2, -6
     m = new_map("vk_harbour_quay", "Harbour Quay", "sea-level", W, 32, -7, crab=50, gull=50,
-                area="Town", spawn=(6, 0))
+                area="Town", spawn=(6, 0), front=False)      # the set's front boat hid the quay's edge
     # The quay to x 32, a step at the waterline, the seabed under the harbour.
     ground(m, "ground.vkt_quay", [[0, 0], [32, 0], [32, -1], [33, -1], [33, BED], [W, BED]])
     m.grey("water", rect=[33, BED, 62, SURFACE], tags=["water", "sea"], props=HIDDEN)
@@ -550,15 +550,112 @@ def s2_harbour_quay():
     return done(m)
 
 
+# ================================================================== L2 · Market Day
+
+def l2_market_day():
+    """Bounce around the fountain (low-ground, 60 x 26 m, symmetric). A small plaza: two market stalls
+    each side, the fountain in the middle, a two-storey house closing each end. The ground is flat
+    but nothing is slow: the stalls' striped awnings throw you to 12 m, the fountain's jet lifts you
+    to 14 m. A ring of launchers around a lift — choose where you come down: gulls above, crabs below.
+
+    Fitted to the art: 60 m wide (the art's stalls are 5.6 m and the fountain 10 m); the balconies
+    are the houses' own (5.1 m and 4.5 m), the dish 5.0 m, the jet's top 14 m."""
+    m = new_map("vk_market_day", "Market Day", "low-ground", 60, 26, -2, crab=50, gull=50,
+                area="Town", spawn=(6, 0), front=False)
+    ground(m, "ground.vkc_walk", [[0, 0], [60, 0]])
+    # The end houses (the west's door is a destroy target), the stalls in pairs with a tub tree
+    # between them, the fountain in the middle.
+    m.place("vk.house_2storey", 4.2, 0, oid="house_w")
+    m.place("vk.house_2storey_b", 56.6, 0, flip=True, oid="house_e")
+    stalls = [("vk.awning_stall", 11.0, False), ("vk.awning_stall_b", 20.0, False),
+              ("vk.awning_stall_b", 40.0, True), ("vk.awning_stall", 49.0, True)]
+    for i, (k, x, flip) in enumerate(stalls):
+        m.place(k, x, 0, flip=flip, oid=f"stall_{i + 1}")
+    m.place("vk.castle_tub_tree", 15.5, 0)
+    m.place("vk.castle_tub_tree", 44.5, 0, flip=True)
+    m.place("vk.fountain", 30.0, 0, oid="fountain")
+
+    # Markers.
+    m.marker("respawn", 52.4, 0)
+    m.marker("respawn", 23.9, 0)
+    m.marker("nest", 11.0, 0, foe="crab")          # crabs under the outer stalls
+    m.marker("nest", 49.0, 0, foe="crab")
+    m.marker("nest", 20.0, 17, foe="gull")         # gulls hover over the stalls
+    m.marker("nest", 40.0, 17, foe="gull")
+    # Claim: the jet's top, the dish, both balconies, the west roof.
+    at_socket(m, "goal", "vk.fountain", 30.0, 0, "goal", for_=("claim",), dh=-1.0)
+    dx0, dx1, dish = span("vk.fountain", "dish")
+    goal(m, 30.0 + (dx0 + dx1) / 2, dish, "claim", "protect")      # protect: the dish
+    bx0, bx1, balcony = span("vk.house_2storey", "balcony")
+    goal(m, 4.2 + (bx0 + bx1) / 2, balcony, "claim")
+    ex0, ex1, east_balcony = span("vk.house_2storey_b", "balcony", flip=True)
+    goal(m, 56.6 + (ex0 + ex1) / 2, east_balcony, "claim")
+    goal(m, 4.2, span("vk.house_2storey", "rooftop")[2], "claim")
+    # Destroy: stalls 2 and 3, the west house's door.
+    at_socket(m, "goal", "vk.awning_stall_b", 20.0, 0, "destroy", for_=("destroy",), dh=-0.39)
+    at_socket(m, "goal", "vk.awning_stall_b", 40.0, 0, "destroy", flip=True, for_=("destroy",), dh=-0.37)
+    goal(m, 4.2 - 0.6, 0, "destroy")
+    return done(m)
+
+
+# ================================================================== L3 · Pomegranate Orchard
+
+def l3_pomegranate_orchard():
+    """The harvest falls (low-ground, 60 x 24 m). Pomegraknight's home ground: a flat orchard of four
+    pomegranate trees around a farmhouse. Inside a crown the gulls cannot see you (sky cover); hit a
+    trunk and three fruit fall on whoever is below (15 s a tree). Low stone walls pen the crabs into
+    three fields (a crab turns at a wall).
+
+    Fitted to the art: the farmhouse brings its own tree on its west side, so the four orchard trees
+    stand two each side of it; its pitched roof 6.6 m, the terrace wing 4.3 m, the dovecote 8.5 m."""
+    m = new_map("vk_pomegranate_orchard", "Pomegranate Orchard", "low-ground", 60, 24, -2, crab=55, gull=45,
+                area="Orchard", spawn=(11, 0))
+    ground(m, "ground.grass", [[0, 0], [60, 0]])
+    m.place("vk.hay_cart", 3.3, 0, oid="hay_cart")
+    trees = [("vk.pomegranate_tree_tall", 8.0, False, "tree_1"), ("vk.pomegranate_tree", 18.2, False, "tree_2"),
+             ("vk.pomegranate_tree", 43.6, True, "tree_3"), ("vk.pomegranate_tree_tall", 53.0, True, "tree_4")]
+    for k, x, flip, oid in trees:
+        m.place(k, x, 0, flip=flip, oid=oid)
+    m.place("vk.stone_wall_low_short", 14.3, 0)
+    m.place("vk.farmhouse", 31.0, 0, oid="farmhouse")
+    m.place("vk.stone_wall_low_short", 48.6, 0, flip=True, oid="wall_e")
+    m.place("vk.well", 57.6, 0, oid="well")
+
+    # Markers.
+    m.marker("respawn", 23.0, 0)
+    m.marker("respawn", 41.0, 0)
+    m.marker("nest", 6.0, 0, foe="crab")
+    m.marker("nest", 33.0, 0, foe="crab")
+    m.marker("nest", 55.0, 0, foe="crab")
+    m.marker("nest", 14.0, 11, foe="gull")         # gulls patrol just over the crowns
+    m.marker("nest", 46.0, 11, foe="gull")
+    # Claim: tree 1's crown, the dovecote top, tree 3's crown, the well's roof, the east wall's top.
+    for k, x, flip, _ in (trees[0], trees[2]):
+        cx0, cx1, ctop = span(k, "crown", flip=flip)
+        goal(m, round(x + (cx0 + cx1) / 2, 2), round(ctop - 2.5, 2), "claim")      # inside, under its top
+    at_socket(m, "goal", "vk.farmhouse", 31.0, 0, "goal", for_=("claim",))
+    wx0, wx1, wtop = span("vk.well", "rooftop")
+    goal(m, 57.6 + (wx0 + wx1) / 2, wtop, "claim")
+    goal(m, 48.6, span("vk.stone_wall_low_short", "wall")[2], "claim")
+    # Protect: the farmhouse yard. Destroy: the hay cart, the well, the terrace wing's door.
+    goal(m, 31.0, 0, "protect")
+    at_socket(m, "goal", "vk.hay_cart", 3.3, 0, "destroy", for_=("destroy",), dh=0.17)
+    at_socket(m, "goal", "vk.well", 57.6, 0, "destroy", for_=("destroy",), dh=-0.34)
+    goal(m, 31.0 + 5.4, 0, "destroy")
+    return done(m)
+
+
 MAPS = {
     "S1": s1_sunset_beach,
     "H1": h1_windmill_hill,
     "L1": l1_fishermens_row,
     "B1": b1_castle_sea_wall,
     "S2": s2_harbour_quay,
+    "L2": l2_market_day,
+    "L3": l3_pomegranate_orchard,
 }
 IDS = {"S1": "vk_sunset_beach", "H1": "vk_windmill_hill", "L1": "vk_fishermens_row", "B1": "vk_castle_sea_wall",
-       "S2": "vk_harbour_quay"}
+       "S2": "vk_harbour_quay", "L2": "vk_market_day", "L3": "vk_pomegranate_orchard"}
 
 
 def main(argv):
