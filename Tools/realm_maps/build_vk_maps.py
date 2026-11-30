@@ -133,12 +133,14 @@ def lay_backdrop(m, area, spawn, front=False):
             m.place(piece["tile"], round(left + w / 2.0, 3), round(m.top_h - (top + h), 3), layer=layer)
 
 
-def new_map(map_id, name, band, w, h, bottom, crab, gull, area, spawn):
-    """A sealed metre-mode map with its band's goals, its area's far backdrop and an empty field."""
+def new_map(map_id, name, band, w, h, bottom, crab, gull, area, spawn, front=True):
+    """A sealed metre-mode map with its band's goals, its area's far backdrop and an empty field.
+    `front`: lay the set's front pieces too (the Town set's were composed for the harbour's quay
+    edge — a boat and a palm — and stand in a street's way)."""
     boss = band == "boss"
     m = ObjectMap(map_id, name, "VK", w, h, bottom=bottom, canvas=CANVAS, terrain="*" if boss else band,
                   goals=("boss",) if boss else ALL_GOALS, hardship=(4,) if boss else (), crab=crab, seagull=gull)
-    m.area, m.spawn_at = area, spawn
+    m.area, m.spawn_at, m.front = area, spawn, front
     lay_backdrop(m, area, spawn)
     m.field()
     return m
@@ -147,7 +149,8 @@ def new_map(map_id, name, band, w, h, bottom, crab, gull, area, spawn):
 def done(m):
     """The front backdrop pieces, the spawn marker, the checks mapkit makes; then the file."""
     m.marker("spawn", *m.spawn_at)
-    lay_backdrop(m, m.area, m.spawn_at, front=True)
+    if m.front:
+        lay_backdrop(m, m.area, m.spawn_at, front=True)
     m.finish()
     path = OUT_DIR / f"{m.id}.json"
     doc = m.write(path)
@@ -345,11 +348,67 @@ def h1_windmill_hill():
     return done(m)
 
 
+# ================================================================== L1 · Fishermen's Row
+
+def l1_fishermens_row():
+    """Roofs or street: pick your enemy (low-ground, 60 x 24 m). Five one-storey cottages: the street
+    belongs to the crabs, the rooftops to the gulls; every roof is one jump high (eaves 3.6-4.6 m,
+    ridges 5.6-6.5 m), so you change lanes anywhere, at the cost of time in the air.
+
+    Fitted to the art: the washing lines came with their own posts, so they stand in the street in
+    the gaps between the houses — springboards (3 m) from the street up to the roof lane, their sheets
+    screens to hide behind — and the roof lane is run by hopping roof to roof (gaps 3.5-4.5 m)."""
+    m = new_map("vk_fishermens_row", "Fishermen's Row", "low-ground", 60, 24, -2, crab=65, gull=35,
+                area="Town", spawn=(5.6, 0), front=False)   # the Town set's middle plate needs the spawn >= 5.5 m in
+    ground(m, "ground.vkt_quay", [[0, 0], [60, 0]])
+
+    # The row, west to east: pitched M, flat with a lemon tree, pitched L (the tallest), flat with the
+    # pergola (the row's high point), pitched S. A washing line stands in each gap.
+    houses = [("vk.cottage_pitched_m", 6.4, False, "c1"), ("vk.cottage_flat", 16.2, False, "c2"),
+              ("vk.cottage_pitched_l", 29.1, False, "c3"), ("vk.cottage_flat_pergola", 42.4, False, "c4"),
+              ("vk.cottage_pitched_s", 52.4, True, "c5")]
+    for k, x, flip, oid in houses:
+        m.place(k, x, 0, flip=flip, oid=oid)
+    for k, x in (("vk.washing_line", 12.3), ("vk.washing_line_b", 20.5), ("vk.washing_line", 37.55),
+                 ("vk.washing_line_b", 47.3)):
+        m.place(k, x, 0)
+    # The street: upturned boats (curved solid tops), drying nets (soft, slow), crab pots (the nests).
+    m.place("vk.upturned_boat", 9.2, 0, oid="boat_1")
+    m.place("vk.upturned_boat", 44.2, 0, flip=True)
+    m.place("vk.net_frame", 25.2, 0)
+    m.place("vk.net_frame", 51.2, 0, flip=True)
+    pots = [("vk.crab_pot", 17.8), ("vk.crab_pot_small", 33.4), ("vk.crab_pot", 57.4)]
+    for k, x in pots:
+        m.place(k, x, 0)
+
+    # Markers.
+    m.marker("respawn", 34.6, 0)
+    m.marker("respawn", 55.6, 0)
+    for k, x in pots:
+        at_socket(m, "nest", k, x, 0, "nest", foe="crab")
+    m.marker("nest", 15, 10, foe="gull")       # gulls patrol just above the ridges
+    m.marker("nest", 45, 10, foe="gull")
+    # Claim: the three ridges, the pergola, upturned boat 1.
+    at_socket(m, "goal", "vk.cottage_pitched_m", 6.4, 0, "goal", for_=("claim",))
+    at_socket(m, "goal", "vk.cottage_pitched_l", 29.1, 0, "goal", for_=("claim",))
+    at_socket(m, "goal", "vk.cottage_pitched_s", 52.4, 0, "goal", flip=True, for_=("claim",))
+    x0, x1, top = span("vk.cottage_flat_pergola", "pergola")
+    goal(m, 42.4 + (x0 + x1) / 2, top, "claim")
+    goal(m, 9.2, span("vk.upturned_boat", "hull")[2], "claim")
+    # Protect: the middle of the street under the tallest roof (it forces you down to the crabs).
+    goal(m, 29.1, 0, "protect")
+    # Destroy: the three crab pots.
+    for k, x in pots:
+        at_socket(m, "goal", k, x, 0, "destroy", for_=("destroy",), dh=span(k, "pot")[2] - sock(k, "destroy")[1])
+    return done(m)
+
+
 MAPS = {
     "S1": s1_sunset_beach,
     "H1": h1_windmill_hill,
+    "L1": l1_fishermens_row,
 }
-IDS = {"S1": "vk_sunset_beach", "H1": "vk_windmill_hill"}
+IDS = {"S1": "vk_sunset_beach", "H1": "vk_windmill_hill", "L1": "vk_fishermens_row"}
 
 
 def main(argv):
