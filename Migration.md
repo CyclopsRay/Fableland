@@ -9,6 +9,12 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.14.0** — **v0.13 closed; v0.14 begins.** The owner (2026-11-30): "we can jump to v 0.14 now.
+  Main page and save page all done. Then we'll start a new chat". The version trio and the hand-off
+  only: `HANDOFF.md` §0 is rewritten as the next chat's starting point (where the work is, what
+  v0.13 delivered, what is open for the owner, the sessions, how work lands, the checks); the v0.13
+  line moved to §0a. v0.13 delivered the Vanilla Kingdom's foes, maps and live water, the run map
+  on the torn pages, the title page, the save book and Testing mode (0.13.0–0.13.7 below).
 - **0.13.7** — **Zone 6 with nothing to continue opens the save book** (the owner, 2026-11-30:
   "Yes, the book"). With no save, or a last save that will not load, clicking the typhoon opens the
   book on its first page (the quill starts a new game) or on that save's smudged page
