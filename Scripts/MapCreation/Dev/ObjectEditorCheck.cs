@@ -66,6 +66,10 @@ public partial class ObjectEditorCheck : Node
         MapJson.Save(demo, UserMapStore.SavePath(user, demo.Id));
         MapDocument original = MapJson.Load(UserMapStore.SavePath(user, demo.Id), out _);
 
+        // The palette's memory (favourites, recent) is the owner's, in user://: start from none.
+        string prefs = ProjectSettings.GlobalizePath("user://object_library.json");
+        if (OS.GetEnvironment("HOME").Contains("scratch") && File.Exists(prefs)) File.Delete(prefs);
+
         EditorLaunch.MapId = demo.Id;
         _editor = ResourceLoader.Load<PackedScene>("res://Scenes/MapCreation/MapEditor.tscn").Instantiate<MapEditor>();
         AddChild(_editor);
@@ -84,6 +88,10 @@ public partial class ObjectEditorCheck : Node
         await Key(Godot.Key.O);
         Expect(_state.ActiveTool == EditorState.EditorTool.Objects, "O enters the Objects mode");
         await Shot("objects_mode");
+
+        // The palette's classification and the library built on it (§10a).
+        CheckCatalogue();
+        await CheckLibrary(prefs);
 
         // Place: arm a kind, click.
         _state.ObjectBrushKind = "vk.castle_tub_tree";
@@ -198,6 +206,206 @@ public partial class ObjectEditorCheck : Node
         _editor.QueueFree();
         await Frames(1);
     }
+
+    // ---------------------------------------------------------------- the object library (§10a)
+
+    /// <summary>The classification in data: the catalogue is whole, the areas are the realm's,
+    /// families group their variants in order with labels and roles, sizes come from the art
+    /// (parts included), and what a kind does is read from its colliders, parts and behaviours.</summary>
+    private void CheckCatalogue()
+    {
+        List<string> problems = ObjectCatalogue.Validate();
+        Expect(problems.Count == 0, "the object catalogue validates: " + string.Join("; ", problems));
+        Expect(ObjectCatalogue.TryGetRealm("vk", out CatalogueRealm vk) &&
+               string.Join(",", vk.Areas.ConvertAll(a => a.Id)) == "shore,harbour,lower_town,orchard,hill,city,garden,castle",
+            "the Vanilla Kingdom's areas are shore, harbour, lower town, orchard, hill, city, garden, castle");
+        int filed = 0, vkKinds = 0;
+        foreach (ObjectKind k in ObjectKindRegistry.FileKinds)
+        {
+            if (k.Realm != "vk") continue;
+            vkKinds++;
+            if (ObjectCatalogue.FamilyOf(k) is ObjectFamily f && f.Areas.Count > 0 && !f.Areas[0].Unsorted) filed++;
+        }
+        Expect(vkKinds >= 85 && filed == vkKinds, $"every VK kind sits in an area ({filed} of {vkKinds})");
+
+        ObjectFamily cloud = ObjectCatalogue.Family("vk.cloud");
+        Expect(cloud != null && string.Join(",", cloud.Variants.ConvertAll(v => v.Label)) == "S,S B,M,M B,L,L B" &&
+               cloud.Variants[0].Role == VariantRole.Base && cloud.Variants[1].Role == VariantRole.Alternate && cloud.Variants[2].Role == VariantRole.Size,
+            "the cloud family: six variants S … L B in order, S B an alternate, M a size" +
+            (cloud == null ? "" : $" (got {string.Join(",", cloud.Variants.ConvertAll(v => $"{v.Label}:{v.Role}"))})"));
+        ObjectFamily palm = ObjectCatalogue.FamilyOf("vk.palm_coconut_lean_r_b");
+        Expect(palm?.Id == "vk.palm_coconut" && palm.Variants.Count == 6 && palm.Variants[0].Kind.Id == "vk.palm_coconut" &&
+               palm.Variants[0].Label == "A" && palm.VariantOf("vk.palm_coconut_lean_r_b")?.Label == "Lean R B" &&
+               palm.VariantOf("vk.palm_coconut_lean_l")?.Role == VariantRole.Alternate,
+            "the palm family: the base first as A, Lean R B labelled, a lean an alternate");
+        ObjectFamily cottage = ObjectCatalogue.Family("vk.cottage_pitched");
+        Expect(cottage != null && string.Join(",", cottage.Variants.ConvertAll(v => v.Label)) == "S,M,L" &&
+               cottage.Variants[1].Role == VariantRole.Size, "the pitched cottages: S, M, L, sizes");
+
+        ObjectSize? mill = ObjectCatalogue.SizeOf(Kind("vk.windmill"));
+        Expect(mill is ObjectSize m && m.WidthM > 20f && m.HeightM > 20f, $"the windmill's size takes in its sails ({mill?.Text})");
+        Expect(ObjectCatalogue.SizeOf(Kind("vk.cloud_s")) is ObjectSize c && Math.Abs(c.WidthM - 4f) < 0.05f, "a cloud S is 4 m wide");
+
+        void Has(string id, ObjectFact want, ObjectFact not = ObjectFact.None)
+        {
+            ObjectFact f = ObjectFacts.Of(Kind(id));
+            Expect((f & want) == want && (f & not) == 0, $"{id} does {ObjectFacts.Words(want)}{(not != ObjectFact.None ? " and not " + ObjectFacts.Words(not) : "")} (it does {ObjectFacts.Words(f)})");
+        }
+        Has("vk.windmill", ObjectFact.Moving | ObjectFact.Standable | ObjectFact.Solid | ObjectFact.Soft);
+        Has("vk.cloud_s", ObjectFact.Standable | ObjectFact.Interactive, ObjectFact.Solid);
+        Has("vk.palm_coconut", ObjectFact.Soft, ObjectFact.Standable | ObjectFact.Solid);
+        Has("vk.pomegranate_tree", ObjectFact.SkyCover | ObjectFact.Interactive);
+        Has("vk.colonnade_bay", ObjectFact.Screen | ObjectFact.Standable);
+        Has("vk.fountain", ObjectFact.Water);
+        Has("vk.campfire", ObjectFact.Hazard);
+        Has("vk.stone_wall_low", ObjectFact.Solid | ObjectFact.Standable);
+        Has("vk.beach_grass", ObjectFact.ArtOnly, ObjectFact.Standable);
+        Has("core.goal", ObjectFact.Marker, ObjectFact.ArtOnly);
+        Has("core.grey_solid", ObjectFact.Greybox | ObjectFact.Solid | ObjectFact.Standable);
+        Has("core.grey_water", ObjectFact.Greybox | ObjectFact.Water, ObjectFact.Soft);
+
+        // The whole table, for a reader of the log (what the palette files where).
+        foreach (ObjectFamily f in ObjectCatalogue.Families)
+            foreach (ObjectVariant v in f.Variants)
+                GD.Print($"  library  {v.Kind.Id,-28} {(f.HasVariants ? f.Id + " " + v.Label + " (" + v.Role.ToString().ToLowerInvariant() + ")" : ""),-36} " +
+                         $"{string.Join("/", f.Areas.ConvertAll(a => a.Id)),-18} {v.Kind.Category,-11} {v.Size?.Text ?? "-",-14} {ObjectFacts.Words(ObjectFacts.Of(v.Kind))}");
+    }
+
+    /// <summary>The palette as a hand uses it: browse, search, filter, families and their variants,
+    /// recent and favourites (kept in user://), the large preview, tile kinds apart, the dock.</summary>
+    private async Task CheckLibrary(string prefsPath)
+    {
+        ObjectPalettePanel lib = _editor.ObjectPalette;
+        Expect(lib != null, "the editor has an object palette");
+        if (lib == null) return;
+        lib.SelectRealm("vk");
+        lib.SelectPlace(ObjectLibrary.AllKey);
+        await Frames(2);
+
+        // The dock: between the rail and the right panel in the Objects mode, as tall as the palette says.
+        Control dock = _editor.PaletteDock;
+        Expect(dock.OffsetLeft > 0f && dock.OffsetRight < 0f && Math.Abs(-dock.OffsetTop - 28f - lib.DockHeight) < 0.5f,
+            $"the object dock sits between the rail and the right panel at its height (left {dock.OffsetLeft}, right {dock.OffsetRight}, top {dock.OffsetTop})");
+        lib.ResizeDock(340f);
+        Expect(Math.Abs(-dock.OffsetTop - 28f - 340f) < 0.5f, "dragging ⇕ makes the object dock taller");
+
+        // All: every area of the realm in order, then the shared markers and greyboxes.
+        var areaTitles = new List<string>();
+        foreach (LibrarySection s in lib.Sections) if (s.Level == 0) areaTitles.Add(s.Title);
+        Expect(string.Join(",", areaTitles) == "Shore,Harbour,Lower town,Orchard,Hill,City,Garden,Castle,Markers,Greybox",
+            $"All shows every area, then the shared ones ({string.Join(",", areaTitles)})");
+        Expect(lib.TileOf("vk.cloud") != null && lib.TileOf("vk.cloud_m") == null, "a family is one tile (the cloud, not each cloud)");
+        await Shot("library_all");
+
+        // An area: its categories, each family of it.
+        lib.SelectPlace("vk/shore");
+        await Frames(1);
+        bool shoreOnly = lib.Sections.Count > 0;
+        foreach (LibrarySection s in lib.Sections)
+            foreach (LibraryEntry e in s.Entries)
+                shoreOnly &= s.Level == 1 && e.Family.Areas.Exists(a => a.Key == "vk/shore");
+        Expect(shoreOnly && lib.Sections[0].Title == "Structures", "an area shows its own families by category");
+        await Shot("library_shore");
+
+        // Search: across names, ids, tags and families; a search looks through every area.
+        lib.SetQuery("palm");
+        Expect(string.Join(",", lib.ShownKeys()) == "vk.palm_coconut", $"'palm' finds the palm family ({string.Join(",", lib.ShownKeys())})");
+        lib.SetQuery("lean r");
+        Expect(lib.Sections.Count > 0 && new List<LibrarySection>(lib.Sections).Exists(s => s.Entries.Exists(e => e.Family.Id == "vk.palm_coconut" && e.Variants.Count == 2)),
+            "'lean r' finds the two right-leaning palms");
+        lib.SetQuery("cloud");
+        List<string> clouds = lib.ShownKeys();
+        Expect(clouds.Contains("vk.cloud") && clouds.Contains("core.grey_cloud"), $"'cloud' finds the cloud family and the cloud greybox ({string.Join(",", clouds)})");
+        lib.SetQuery("rooftop");
+        List<string> roofs = lib.ShownKeys();
+        Expect(roofs.Contains("vk.cottage_pitched") && roofs.Contains("vk.house_harbour") && !roofs.Contains("vk.palm_coconut"), "a collider tag finds the kinds that carry it");
+        await Shot("library_search");
+        lib.SetQuery("");
+
+        // Filters by what a kind does: each shown variant does all that is asked.
+        lib.SelectPlace(ObjectLibrary.AllKey);
+        lib.SetFilter("moving", true);
+        List<string> moving = lib.ShownKeys();
+        bool allMove = moving.Count > 0;
+        foreach (string key in moving) allMove &= ObjectCatalogue.Family(key)?.Variants.Exists(v => (ObjectFacts.Of(v.Kind) & ObjectFact.Moving) != 0) == true;
+        Expect(allMove && moving.Contains("vk.windmill") && !moving.Contains("vk.house_harbour"), $"Moves shows what moves ({string.Join(",", moving)})");
+        lib.SetFilter("moving", false);
+        lib.SetFilter("standable", true);
+        lib.SetFilter("hides", true);
+        bool all = lib.Sections.Count > 0;
+        foreach (LibrarySection s in lib.Sections)
+            foreach (LibraryEntry e in s.Entries)
+                foreach (ObjectVariant v in e.Variants)
+                {
+                    ObjectFact f = ObjectFacts.Of(v.Kind);
+                    all &= (f & ObjectFact.Standable) != 0 && (f & (ObjectFact.Screen | ObjectFact.SkyCover)) != 0;
+                }
+        Expect(all && lib.ShownKeys().Contains("vk.colonnade"), "Stand + Hides shows only standable kinds that hide you (the colonnade among them)");
+        await Shot("library_filters");
+        lib.ClearFilters();
+
+        // A family's variants: ▾ opens the strip; a pick arms it and the tile shows it from then on.
+        Expect(lib.OpenVariants("vk.cloud") && lib.OpenVariantsFamily == "vk.cloud", "▾ opens a family's variants");
+        await Shot("library_variants");
+        Expect(lib.ChooseVariant("vk.cloud", "vk.cloud_m") && _state.ObjectBrushKind == "vk.cloud_m" && lib.OpenVariantsFamily == null,
+            "picking a variant arms it and closes the strip");
+        Expect(lib.TileOf("vk.cloud")?.GetChild(0) is ObjectKindPicture pic && pic.Kind?.Id == "vk.cloud_m" && lib.Prefs.Variants["vk.cloud"] == "vk.cloud_m",
+            "the family's tile shows the variant picked");
+        Expect(lib.TileOf("vk.cloud").ButtonPressed, "the armed family's tile is lit");
+        await Key(Godot.Key.Escape);
+        Expect(_state.ObjectBrushKind == null, "Esc puts the armed kind down");
+
+        // A click on a tile arms its kind; a second click puts it down.
+        Expect(lib.ArmFamily("vk.lifeguard_tower") && _state.ObjectBrushKind == "vk.lifeguard_tower", "a click on a tile arms its kind");
+        lib.ArmFamily("vk.lifeguard_tower");
+        Expect(_state.ObjectBrushKind == null, "a second click puts it down");
+
+        // Recent: newest first, each kind alone (the variant that was used).
+        lib.SelectPlace(ObjectLibrary.RecentKey);
+        List<string> recent = lib.ShownKeys();
+        Expect(recent.Count >= 2 && recent[0] == "vk.lifeguard_tower" && recent[1] == "vk.cloud_m", $"Recent lists what was picked, newest first ({string.Join(",", recent)})");
+
+        // Favourites: ☆ keeps a family; the memory is the owner's file in user://.
+        Expect(lib.ToggleFavourite("vk.windmill"), "☆ makes a favourite");
+        lib.ToggleFavourite("vk.fountain");
+        lib.SelectPlace(ObjectLibrary.FavouritesKey);
+        Expect(string.Join(",", lib.ShownKeys()) == "vk.fountain,vk.windmill", $"Favourites lists them, newest first ({string.Join(",", lib.ShownKeys())})");
+        ObjectLibraryPrefs saved = ObjectLibraryPrefs.Load(prefsPath);
+        Expect(saved.Favourites.Contains("vk.windmill") && saved.Recent.Count >= 2 && saved.Variants.TryGetValue("vk.cloud", out string cm) && cm == "vk.cloud_m",
+            "favourites, recent and chosen variants are kept in user://object_library.json");
+
+        // The large preview: the kind with its colliders, its size and what it does.
+        lib.SelectPlace("vk/hill");
+        await Frames(1);
+        Expect(lib.Hover("vk.windmill") && lib.PreviewKind?.Id == "vk.windmill", "hovering a tile shows it large");
+        await Frames(1);
+        Button millTile = lib.TileOf("vk.windmill");
+        Expect(millTile != null && !lib.PreviewRect.Intersects(millTile.GetGlobalRect()) && lib.PreviewRect.Size.Y > 300f,
+            $"the preview is tall and leaves the hovered tile in sight (preview {lib.PreviewRect}, tile {millTile?.GetGlobalRect()})");
+        await Frames(2);
+        await Shot("library_preview");
+        lib.HidePreview();
+
+        // Tile kinds apart: only in their own place, each one a tile kind.
+        bool noAdapters = true;
+        foreach (LibrarySection s in lib.Sections) foreach (LibraryEntry e in s.Entries) noAdapters &= !e.Family.First.IsAdapter;
+        lib.SelectPlace(ObjectLibrary.TilesKey);
+        bool onlyAdapters = lib.Sections.Count > 0;
+        foreach (LibrarySection s in lib.Sections) foreach (LibraryEntry e in s.Entries) onlyAdapters &= e.Family.First.IsAdapter;
+        Expect(noAdapters && onlyAdapters, "tile kinds have their own place and nowhere else");
+        await Shot("library_tiles");
+
+        // Leave it as a hand would find it, and the dock as it was for the other tools.
+        lib.SelectPlace(ObjectLibrary.AllKey);
+        lib.ResizeDock(ObjectPalettePanel.DefaultDockHeight);
+        await Key(Godot.Key.B);
+        Expect(dock.OffsetLeft == 0f && dock.OffsetRight == 0f, "out of the Objects mode the dock spans the window again");
+        await Key(Godot.Key.O);
+        _state.ObjectBrushKind = null;
+        _state.RaiseStateChanged();
+    }
+
+    private static ObjectKind Kind(string id) => ObjectKindRegistry.TryGet(id, out ObjectKind k) ? k : null;
 
     // ---------------------------------------------------------------- driving
 

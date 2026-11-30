@@ -128,8 +128,36 @@ public partial class MapEditor : Control
 
 	/// <summary>Bottom offset (from the control's bottom edge) where the left rail and right
 	/// panel stop — above both the status bar and the palette dock.</summary>
-	private float SidePanelBottomOffset => -(StatusBarHeight + (_paletteDockFolded ? FoldedBarThickness : PaletteDockHeight));
+	private float SidePanelBottomOffset => ObjectsDock ? -StatusBarHeight : -(StatusBarHeight + (_paletteDockFolded ? FoldedBarThickness : PaletteDockHeight));
 	private bool _paletteDockFolded;
+
+	/// <summary>MapObjects.gdd §10a: in the Objects mode the dock is the object library — between
+	/// the rail and the right panel (both run down to the status bar) and as tall as the owner
+	/// dragged it.</summary>
+	/// <summary>The object palette (the editor check drives it).</summary>
+	public ObjectPalettePanel ObjectPalette => _objectPalette;
+
+	/// <summary>The bottom dock (the editor check reads its place).</summary>
+	public Control PaletteDock => _paletteDockPanel;
+
+	private bool ObjectsDock => _state?.ActiveTool == EditorState.EditorTool.Objects;
+
+	private float DockHeight => _paletteDockFolded ? FoldedBarThickness
+		: ObjectsDock ? (_objectPalette?.DockHeight ?? ObjectPalettePanel.DefaultDockHeight) : PaletteDockHeight;
+
+	/// <summary>Lays the dock and the side panels out for the active tool, the folds and the dock's height.</summary>
+	private void LayoutPaletteDock()
+	{
+		if (_paletteDockPanel == null || _leftRailPanel == null || _rightPanel == null) return;
+		_paletteDockPanel.OffsetTop = -(StatusBarHeight + DockHeight);
+		_paletteDockPanel.OffsetLeft = ObjectsDock ? _leftRailPanel.OffsetRight : 0f;
+		_paletteDockPanel.OffsetRight = ObjectsDock ? _rightPanel.OffsetLeft : 0f;
+		_leftRailPanel.OffsetBottom = SidePanelBottomOffset;
+		_rightPanel.OffsetBottom = SidePanelBottomOffset;
+		// The object library reads better on an opaque dock than over the busy map.
+		if (ObjectsDock) _paletteDockPanel.AddThemeStyleboxOverride("panel", ObjectPalettePanel.Opaque());
+		else _paletteDockPanel.RemoveThemeStyleboxOverride("panel");
+	}
 
 	public override void _Ready()
 	{
@@ -149,7 +177,7 @@ public partial class MapEditor : Control
 		// self-manages via its own EditorState subscriptions from here on.
 		_layerPanel = new LayerPanel(_state, LayersBox);
 		_palettePanel = new PalettePanel(_state, _paletteDockContent, OnConfigureEffect);
-		_objectPalette = new ObjectPalettePanel(_state, _paletteDockContent, kind => OpenColliderStudio(kind));
+		_objectPalette = new ObjectPalettePanel(_state, _paletteDockContent, kind => OpenColliderStudio(kind), LayoutPaletteDock);
 		_objectInspector = new ObjectInspector(_state, _rightPanelBox);
 
 		_gridView.State = _state;
@@ -402,6 +430,7 @@ public partial class MapEditor : Control
 			foldBtn.Text = folded ? "▸" : "▾";
 			rail.Visible = !folded;
 			_leftRailPanel.OffsetRight = folded ? FoldedRailWidth : RailWidth;
+			LayoutPaletteDock();
 		};
 	}
 
@@ -446,6 +475,7 @@ public partial class MapEditor : Control
 			layersFoldBtn.Text = folded ? "▸" : "▾";
 			layersScroll.Visible = !folded;
 			_rightPanel.OffsetLeft = folded ? -FoldedPanelWidth : -SidePanelWidth;
+			LayoutPaletteDock();
 		};
 	}
 
@@ -487,12 +517,8 @@ public partial class MapEditor : Control
 			_paletteDockFolded = !_paletteDockFolded;
 			foldBtn.Text = _paletteDockFolded ? "▸" : "▾";
 			body.Visible = !_paletteDockFolded;
-			_paletteDockPanel.OffsetTop = _paletteDockFolded
-				? -(StatusBarHeight + FoldedBarThickness)
-				: -(StatusBarHeight + PaletteDockHeight);
 			// Let the side panels reclaim (or yield) the freed space.
-			_leftRailPanel.OffsetBottom = SidePanelBottomOffset;
-			_rightPanel.OffsetBottom = SidePanelBottomOffset;
+			LayoutPaletteDock();
 		};
 	}
 
@@ -1234,6 +1260,7 @@ public partial class MapEditor : Control
 			_lastActiveTool = _state.ActiveTool;
 			// MapObjects.gdd §10: the Objects mode has its own palette in the dock.
 			_objectPalette?.SetActive(_state.ActiveTool == EditorState.EditorTool.Objects);
+			LayoutPaletteDock();
 			if (_state.ActiveTool != EditorState.EditorTool.Objects) _state.ObjectBrushKind = null;
 		}
 

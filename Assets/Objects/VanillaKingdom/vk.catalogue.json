@@ -1,0 +1,52 @@
+{
+  "realm": "vk",
+  "name": "Vanilla Kingdom",
+  "areas": [
+    {
+      "id": "shore", "name": "Shore", "maps": ["S1"],
+      "kinds": ["vk.lifeguard_tower", "vk.beach_umbrella", "vk.sun_lounger", "vk.log_bench", "vk.palm_coconut",
+                "vk.cloud", "vk.sandcastle", "vk.rocks_shore", "vk.breakwater", "vk.campfire", "vk.beach_grass"]
+    },
+    {
+      "id": "harbour", "name": "Harbour", "maps": ["S2"],
+      "kinds": ["vk.house_harbour", "vk.lighthouse", "vk.crane", "vk.boat_sail", "vk.boat_fishing", "vk.boat_rowing",
+                "vk.market_stall", "vk.crate_stack", "vk.barrels", "vk.bollard"]
+    },
+    {
+      "id": "lower_town", "name": "Lower town", "maps": ["L1", "L2"],
+      "kinds": ["vk.cottage_pitched", "vk.cottage_flat", "vk.house_2storey", "vk.fountain", "vk.awning_stall",
+                "vk.washing_line", "vk.upturned_boat", "vk.net_frame", "vk.crab_pot", "vk.castle_tub_tree"]
+    },
+    {
+      "id": "orchard", "name": "Orchard", "maps": ["L3"],
+      "kinds": ["vk.farmhouse", "vk.pomegranate_tree", "vk.well", "vk.hay_cart", "vk.stone_wall_low", "vk.pomegranate_fruit"]
+    },
+    {
+      "id": "hill", "name": "Hill", "maps": ["H1", "H2"],
+      "kinds": ["vk.windmill", "vk.bell_tower", "vk.miller_hut", "vk.pergola", "vk.stair_40", "vk.umbrella_pine",
+                "vk.cypress", "vk.grain_sacks"]
+    },
+    {
+      "id": "city", "name": "City", "maps": ["H3"],
+      "kinds": ["vk.house_3storey", "vk.house_2storey_pitched", "vk.colonnade", "vk.bridge_canal", "vk.orange_pot"]
+    },
+    {
+      "id": "garden", "name": "Garden", "maps": ["B2"],
+      "kinds": ["vk.gazebo", "vk.garden_fountain", "vk.rose_arch", "vk.balustrade", "vk.hedge", "vk.topiary"]
+    },
+    {
+      "id": "castle", "name": "Castle", "maps": ["B1"],
+      "kinds": ["vk.castle_tower", "vk.castle_gatehouse", "vk.castle_annex", "vk.castle_tub_tree"]
+    }
+  ],
+  "families": [
+    { "id": "vk.cloud", "name": "Cloud",
+      "variants": ["vk.cloud_s", "vk.cloud_s_b", "vk.cloud_m", "vk.cloud_m_b", "vk.cloud_l", "vk.cloud_l_b"] },
+    { "id": "vk.cottage_pitched", "name": "Pitched cottage",
+      "variants": ["vk.cottage_pitched_s", "vk.cottage_pitched_m", "vk.cottage_pitched_l"] },
+    { "id": "vk.pomegranate_tree",
+      "variants": ["vk.pomegranate_tree_young", "vk.pomegranate_tree", "vk.pomegranate_tree_tall"] },
+    { "id": "vk.colonnade", "name": "Colonnade", "variants": ["vk.colonnade_bay", "vk.colonnade_3bay"] },
+    { "id": "vk.palm_coconut", "name": "Coconut palm" }
+  ]
+}

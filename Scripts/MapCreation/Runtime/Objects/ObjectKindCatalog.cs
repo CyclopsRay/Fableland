@@ -18,7 +18,11 @@ public static class ObjectKindCatalog
     // assembly, and the initializer only stores a lambda — nothing runs before Godot is up.
 #pragma warning disable CA2255
     [ModuleInitializer]
-    internal static void Install() => ObjectKindRegistry.RootProvider = () => ProjectSettings.GlobalizePath(ResRoot);
+    internal static void Install()
+    {
+        ObjectKindRegistry.RootProvider = () => ProjectSettings.GlobalizePath(ResRoot);
+        ObjectKindRegistry.ProjectRootProvider = () => ProjectSettings.GlobalizePath("res://");
+    }
 #pragma warning restore CA2255
 
     /// <summary>Reads the kind files again (after the studio saved one).</summary>

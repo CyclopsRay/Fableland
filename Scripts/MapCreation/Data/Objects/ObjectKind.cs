@@ -32,6 +32,12 @@ public sealed class ObjectKind
 
     public List<ColliderDef> Colliders { get; set; } = new();
 
+    /// <summary>The catalogue entry this kind is a variant of (`vk.cloud` for `vk.cloud_s_b`): the
+    /// palette shows a family as one tile with a variant picker (<see cref="ObjectCatalogue"/>).
+    /// Null: the kind is its own family. Written after the colliders, where objectkit puts it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string Family { get; set; }
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<SocketDef> Sockets { get; set; }
 
@@ -75,6 +81,9 @@ public sealed class ObjectKind
     [JsonIgnore] public TileDef AdapterTile { get; set; }
 
     [JsonIgnore] public bool IsAdapter => AdapterTile != null;
+
+    /// <summary>The id of the family this kind belongs to: its <see cref="Family"/>, or its own id.</summary>
+    [JsonIgnore] public string FamilyId => string.IsNullOrWhiteSpace(Family) ? Id : Family;
     [JsonIgnore] public bool IsMarker => !string.IsNullOrEmpty(Marker);
 
     public bool HasTag(string tag) => Tags != null && Tags.Contains(tag);
