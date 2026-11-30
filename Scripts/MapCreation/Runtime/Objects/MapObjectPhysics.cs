@@ -89,7 +89,7 @@ public static class MapObjectPhysics
                 if (battlefield && kind.Behaviours is { Count: > 0 })
                     foreach (BehaviourDef def in kind.Behaviours)
                     {
-                        var bctx = new MapBehaviourContext { Object = o, Kind = kind, Def = def, Physics = physics, Hazards = hazards, LogTag = logTag };
+                        var bctx = new MapBehaviourContext { Object = o, Kind = kind, Def = def, Physics = physics, Hazards = hazards, LogTag = logTag, Motion = motion };
                         bctx.Built.AddRange(ctx.RootBuilt);
                         Node behaviour = MapBehaviourRegistry.Create(bctx);
                         if (behaviour == null) continue;

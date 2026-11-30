@@ -1,5 +1,6 @@
 namespace Fableland.MapCreation.Runtime;
 
+using System;
 using System.Collections.Generic;
 using Godot;
 using Fableland.MapCreation.Data;
@@ -62,13 +63,13 @@ public static class MapObjectArt
         else AddGreybox(host, ObjectPlacement.LocalColliders(o, kind));
 
         ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
-        if (geometry != null) AddParts(host, geometry.Parts, drawColliders: kind.Art == null && !kind.IsAdapter, motion);
+        if (geometry != null) AddParts(host, geometry.Parts, drawColliders: kind.Art == null && !kind.IsAdapter, motion, o.Id);
 
         if (HasScreen(o, kind)) host.ZIndex = MapVisualBuilder.CloseviewZIndex;
         return host;
     }
 
-    private static void AddParts(Node2D parent, IReadOnlyList<PartGeometry> parts, bool drawColliders, MapObjectMotion motion)
+    private static void AddParts(Node2D parent, IReadOnlyList<PartGeometry> parts, bool drawColliders, MapObjectMotion motion, string objectId)
     {
         foreach (PartGeometry part in parts)
         {
@@ -87,9 +88,15 @@ public static class MapObjectArt
             if (motion != null && part.Def.Motion != null)
             {
                 PartDef def = part.Def;   // a part's pose in its parent's frame, at fight time
-                motion.Add(node, t => ObjectPlacement.PartFrame(ObjectFrame.Identity, def, t), mirror: false);
+                MotionDef m = def.Motion;
+                // A struck part (the bell) is posed by the time since its object was struck.
+                Func<double, ObjectFrame> posed = ObjectMotion.IsStruck(m)
+                    ? t => ObjectPlacement.PartFrame(ObjectFrame.Identity, def, motion.SinceStrike(objectId, t))
+                    : t => ObjectPlacement.PartFrame(ObjectFrame.Identity, def, t);
+                Func<double, float> stretch = m.Type == ObjectMotion.Flicker && m.Stretch != 0f ? t => ObjectMotion.Stretch(m, t) : null;
+                motion.Add(node, posed, mirror: false, stretch);
             }
-            AddParts(node, part.Parts, drawColliders, motion);
+            AddParts(node, part.Parts, drawColliders, motion, objectId);
         }
     }
 

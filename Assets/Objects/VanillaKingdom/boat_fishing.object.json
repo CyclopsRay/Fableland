@@ -70,6 +70,14 @@
       ]
     }
   ],
+  "motion": {
+    "type": "bob",
+    "periodSec": 4.4,
+    "amplitude": [
+      0,
+      28.8
+    ]
+  },
   "provenance": {
     "sheet": "VKC-VK-HARB-BOATS",
     "piece": 1,

@@ -178,6 +178,12 @@
           64,
           0
         ]
+      },
+      "motion": {
+        "type": "pendulum",
+        "amplitudeDeg": 18,
+        "periodSec": 0.8,
+        "settleSec": 2
       }
     }
   ],

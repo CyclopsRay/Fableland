@@ -45,6 +45,12 @@ public sealed class ObjectKind
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<PartDef> Parts { get; set; }
 
+    /// <summary>§7: a motion of the WHOLE object about its pivot — art, colliders, sockets, parts and
+    /// children ride it (a boat's bob). A placed object's own <see cref="PlacedObject.Motion"/>
+    /// replaces it (<see cref="ObjectPlacement.MotionOf"/>). Written after the parts, where objectkit puts it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MotionDef Motion { get; set; }
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<BehaviourDef> Behaviours { get; set; }
 
@@ -305,6 +311,18 @@ public sealed class MotionDef
 
     /// <summary>path: linear · smooth.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string Easing { get; set; }
+
+    /// <summary>path: `x` or `y` — move along that axis only, on the WHOLE path's timing. A trolley on
+    /// its rail takes its load's path with `axis: x` and stays over it at every instant (the crane).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string Axis { get; set; }
+
+    /// <summary>pendulum: a STRUCK swing — at rest until its object is struck (the bell's toll,
+    /// <see cref="ObjectMotion.IsStruck"/>), then it swings and dies away over this many seconds.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public float SettleSec { get; set; }
+
+    /// <summary>flicker: how far the art stretches along the part's own y about its pivot, a share
+    /// of its height (0.1 = 0.9–1.1). A look: colliders and sockets never stretch.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public float Stretch { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement> Extra { get; set; }

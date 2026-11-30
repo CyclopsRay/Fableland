@@ -329,6 +329,11 @@ public partial class ObjectEditorCheck : Node
         bool allMove = moving.Count > 0;
         foreach (string key in moving) allMove &= ObjectCatalogue.Family(key)?.Variants.Exists(v => (ObjectFacts.Of(v.Kind) & ObjectFact.Moving) != 0) == true;
         Expect(allMove && moving.Contains("vk.windmill") && !moving.Contains("vk.house_harbour"), $"Moves shows what moves ({string.Join(",", moving)})");
+        // The VK kinds that move by their sidecars (2026-12-01): a whole boat bobs, the crane's net
+        // travels, the bell swings when rung, the flame flickers, the jet surges.
+        string[] movers = { "vk.boat_fishing", "vk.boat_rowing", "vk.boat_sail", "vk.crane", "vk.bell_tower", "vk.campfire", "vk.fountain" };
+        Expect(Array.TrueForAll(movers, moving.Contains) && ObjectFacts.Doings(Kind("vk.boat_sail")).Contains("bob"),
+            $"Moves lists the boats, the crane, the bell tower, the campfire and the fountain ({string.Join(",", moving)})");
         lib.SetFilter("moving", false);
         lib.SetFilter("standable", true);
         lib.SetFilter("hides", true);

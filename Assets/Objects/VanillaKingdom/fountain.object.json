@@ -280,6 +280,11 @@
           96.5,
           576
         ]
+      },
+      "motion": {
+        "type": "flicker",
+        "periodSec": 1.2,
+        "stretch": 0.03
       }
     }
   ],

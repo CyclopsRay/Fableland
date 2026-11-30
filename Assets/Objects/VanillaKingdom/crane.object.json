@@ -91,6 +91,32 @@
           38.5,
           0
         ]
+      },
+      "motion": {
+        "type": "path",
+        "periodSec": 14,
+        "points": [
+          [
+            -247.1,
+            149
+          ],
+          [
+            -247.1,
+            -133
+          ],
+          [
+            0,
+            -133
+          ],
+          [
+            0,
+            331
+          ]
+        ],
+        "mode": "pingpong",
+        "holdSec": 1.5,
+        "easing": "smooth",
+        "axis": "x"
       }
     },
     {
@@ -125,7 +151,32 @@
             "lift"
           ]
         }
-      ]
+      ],
+      "motion": {
+        "type": "path",
+        "periodSec": 14,
+        "points": [
+          [
+            -247.1,
+            149
+          ],
+          [
+            -247.1,
+            -133
+          ],
+          [
+            0,
+            -133
+          ],
+          [
+            0,
+            331
+          ]
+        ],
+        "mode": "pingpong",
+        "holdSec": 1.5,
+        "easing": "smooth"
+      }
     }
   ],
   "provenance": {

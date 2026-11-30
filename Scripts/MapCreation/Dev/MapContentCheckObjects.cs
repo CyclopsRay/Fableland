@@ -665,6 +665,254 @@ public partial class MapContentCheck
         playtest.Free();
     }
 
+    private const string VkMotionDemoMap = "res://Maps/Dev/vk_motion_demo.json";
+
+    /// <summary>Every art node that moves, by owner: object hosts by id, their parts as `id/part`.</summary>
+    private static Dictionary<string, Node2D> MovingArt(Node root)
+    {
+        var art = new Dictionary<string, Node2D>();
+        foreach ((string id, Node2D host) in ArtHosts(root))
+        {
+            art[id] = host;
+            void Parts(Node node, string prefix)
+            {
+                foreach (Node c in node.GetChildren())
+                    if (c is Node2D part && c.HasMeta("map_part"))
+                    {
+                        string path = prefix + c.GetMeta("map_part").AsString();
+                        art[id + "/" + path] = part;
+                        Parts(c, path + "/");
+                    }
+            }
+            Parts(host, "");
+        }
+        return art;
+    }
+
+    /// <summary>The VK kinds that move (2026-12-01; MapObjects.gdd §7): on `vk_motion_demo`, every
+    /// moving body, volume and piece of art is posed alike in the arena and the Playtest and where
+    /// ObjectPlacement says (a flicker's stretch included); each of the seven kinds moves; the crane's
+    /// trolley stays over its net on the jib; the bell rests until it is rung, then swings and settles.</summary>
+    private void CheckVkMotion()
+    {
+        MapDocument doc = MapJson.Load(ProjectSettings.GlobalizePath(VkMotionDemoMap), out _);
+        Expect(doc != null, $"{VkMotionDemoMap}: does not load");
+        if (doc == null) return;
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        string IdOf(string kind) => field.Objects.Find(o => o.Kind == kind)?.Id;
+
+        var world = new Node2D();
+        var hazards = new Node2D();
+        AddChild(world);
+        AddChild(hazards);
+        CombatMapBuild build = CombatMapRuntime.Build(doc, world, hazards);
+        var playtest = new MapPlaytestController();
+        playtest.Initialize(doc);
+        AddChild(playtest);
+        Dictionary<string, Node2D> arenaArt = MovingArt(world.GetNode("AuthoredMapVisuals")), playArt = MovingArt(playtest.GetNode("WorldVisual"));
+
+        // Where ObjectPlacement puts a piece of art at t (its frame, with a flicker's stretch on a probe point).
+        Vector2? Want(string key, double t)
+        {
+            string[] split = key.Split('/', 2);
+            if (!index.TryGetValue(split[0], out PlacedObject o) || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind)) return null;
+            ObjectFrame frame = ObjectPlacement.FrameOf(o, index, t);
+            var probe = new MapPoint(40f, -400f);   // far from the pivot, so a 3 % stretch shows
+            if (split.Length > 1)
+            {
+                PartDef def = null;
+                List<PartDef> level = kind.Parts;
+                foreach (string name in split[1].Split('/'))
+                {
+                    def = level?.Find(p => p?.Name == name);
+                    if (def == null) return null;
+                    // Never struck here, a struck part is at rest (-1 s since its strike).
+                    frame = ObjectPlacement.PartFrame(frame, def, ObjectMotion.IsStruck(def.Motion) ? -1.0 : t);
+                    level = def.Parts;
+                }
+                probe = new MapPoint(probe.X, probe.Y * ObjectMotion.Stretch(def?.Motion, t));
+            }
+            MapPoint w = frame.Apply(probe);
+            return new Vector2(w.X, w.Y);
+        }
+        static Vector2 Probe(Node2D n) => n.GlobalTransform * new Vector2(40f, -400f);
+
+        double[] times = { 1.1, 3.2, 6.4, 9.7 };
+        var moved = new HashSet<string>(StringComparer.Ordinal);
+        var first = new Dictionary<string, Vector2>(StringComparer.Ordinal);
+        int compared = 0;
+        bool trolleyOver = true, trolleyLevel = true;
+        float? railY = null;
+        string crane = IdOf("vk.crane");
+        foreach (double t in times)
+        {
+            build.Motion.SetTime(t);
+            playtest.Motion.SetTime(t);
+            // Volumes, hazards and anchors take their pose at once; a body synced to physics only at the
+            // next physics step, so where the decks and the net carry riders is the ride probe's to prove.
+            Dictionary<string, (Vector2 At, float Rot)> a = MovingPoses(world), p = MovingPoses(playtest);
+            foreach ((string key, var pose) in MovingPoses(hazards)) a[key] = pose;   // the arena keeps hazards apart (the campfire's fire)
+            if (!(a.Count >= 4 && a.Count == p.Count))
+            {
+                var odd = new List<string>();
+                foreach (string k in a.Keys) if (!p.ContainsKey(k)) odd.Add("arena only: " + k);
+                foreach (string k in p.Keys) if (!a.ContainsKey(k)) odd.Add("Playtest only: " + k);
+                Expect(false, $"vk motion: the arena moves {a.Count} bodies and volumes, the Playtest {p.Count} ({string.Join("; ", odd)})");
+            }
+            foreach ((string key, (Vector2 at, float rot)) in a)
+                Expect(p.TryGetValue(key, out var q) && q.At.DistanceTo(at) < 0.05f && Mathf.Abs(Mathf.AngleDifference(Mathf.DegToRad(q.Rot), Mathf.DegToRad(rot))) < 1e-4f,
+                    $"vk motion: '{key}' is posed differently at {t} s in the arena and the Playtest");
+
+            foreach ((string key, Node2D node) in arenaArt)
+            {
+                Vector2? want = Want(key, t);
+                if (want == null) continue;
+                compared++;
+                Vector2 at = Probe(node);
+                Expect(at.DistanceTo(want.Value) < 0.05f, $"vk motion: the arena's art '{key}' is not where ObjectPlacement puts it at {t} s");
+                Expect(playArt.TryGetValue(key, out Node2D twin) && Probe(twin).DistanceTo(at) < 0.05f,
+                    $"vk motion: the Playtest's art '{key}' is not where the arena's is at {t} s");
+                if (first.TryGetValue(key, out Vector2 before)) { if (before.DistanceTo(at) > 1f) moved.Add(key.Split('/')[0]); }
+                else first[key] = at;
+            }
+            if (crane != null && arenaArt.TryGetValue(crane + "/trolley", out Node2D trolley) && arenaArt.TryGetValue(crane + "/net", out Node2D net))
+            {
+                trolleyOver &= Mathf.Abs(trolley.GlobalPosition.X - net.GlobalPosition.X) < 0.05f;
+                railY ??= trolley.GlobalPosition.Y;
+                trolleyLevel &= Mathf.Abs(trolley.GlobalPosition.Y - railY.Value) < 0.05f;
+            }
+        }
+        Expect(compared >= 40, $"vk motion: only {compared} art poses were compared");
+        foreach (string kind in new[] { "vk.boat_fishing", "vk.boat_rowing", "vk.boat_sail", "vk.crane", "vk.campfire", "vk.fountain" })
+            Expect(IdOf(kind) is string id && moved.Contains(id), $"vk motion: '{kind}' does not move");
+        Expect(crane != null && railY != null && trolleyOver && trolleyLevel, "vk motion: the crane's trolley must stay over its net, on the jib");
+
+        // The bell: at rest until rung; a hit on its target rings it, and it swings and settles.
+        string tower = IdOf("vk.bell_tower");
+        Node2D bell = tower != null && arenaArt.TryGetValue(tower + "/bell", out Node2D b) ? b : null;
+        var target = tower == null ? null : Find<MapHitTarget>(world.GetNode("AuthoredMapPhysics"), tower + "_bell_target");
+        Expect(bell != null && target != null, "vk motion: the bell tower has its swinging bell and its bell target");
+        if (bell != null && target != null)
+        {
+            build.Motion.SetTime(5.0);
+            float rest = bell.GlobalRotationDegrees;
+            target.TakeHit(new HitInfo { Damage = 10f }, target.GlobalPosition);
+            build.Motion.SetTime(5.2);
+            float swung = Mathf.AngleDifference(Mathf.DegToRad(rest), Mathf.DegToRad(bell.GlobalRotationDegrees));
+            build.Motion.SetTime(7.5);
+            float settled = Mathf.AngleDifference(Mathf.DegToRad(rest), Mathf.DegToRad(bell.GlobalRotationDegrees));
+            Expect(Mathf.Abs(Mathf.RadToDeg(swung)) > 10f && Mathf.Abs(settled) < 1e-4f,
+                $"vk motion: a rung bell must swing ({Mathf.RadToDeg(swung):0.#}° after 0.2 s) and settle in 2 s ({Mathf.RadToDeg(settled):0.#}° after 2.5 s)");
+            moved.Add(tower);
+        }
+        Expect(build.Motion.MovingBodies <= MaxMovingBodies, $"vk motion: {build.Motion.MovingBodies} moving bodies; the budget is {MaxMovingBodies}");
+        GD.Print($"  objects  vk motion: {compared} art poses agree in the arena, the Playtest and ObjectPlacement · " +
+                 $"{moved.Count} kinds move · the trolley rides over its net · the bell swings when rung");
+        world.Free();
+        hazards.Free();
+        playtest.Free();
+    }
+
+    /// <summary>A body that steps onto the crane's net on the quay rides its whole loop — lifted,
+    /// carried out over the water, lowered and brought back — never thrown off nor left behind (§7).</summary>
+    private async Task ProbeVkRide()
+    {
+        MapDocument doc = MapJson.Load(ProjectSettings.GlobalizePath(VkMotionDemoMap), out _);
+        if (doc == null) return;
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        PlacedObject crane = field.Objects.Find(o => o.Kind == "vk.crane");
+        ObjectKind craneKind = null;
+        Expect(crane != null && ObjectKindRegistry.TryGet(crane.Kind, out craneKind), "ride probe: the motion demo has its crane");
+        if (craneKind == null) return;
+        MotionDef loop = craneKind.Parts?.Find(q => q.Name == "net")?.Motion;
+
+        InputDefaults.Ensure();
+        int ticksBefore = Engine.PhysicsTicksPerSecond;
+        double scaleBefore = Engine.TimeScale;
+        Engine.PhysicsTicksPerSecond = 60 * ProbeSpeedUp;
+        Engine.TimeScale = ProbeSpeedUp;
+        var playtest = new MapPlaytestController();
+        try
+        {
+            await Ticks(1);
+            playtest.Initialize(doc);
+            AddChild(playtest);
+            var body = playtest.GetNode("Entities").GetChild(0) as CharacterController;
+            await Ticks(2);
+            (_, float feet) = BodyExtent(body);
+            MapObjectMotion motion = playtest.Motion;
+
+            // The middle of the net's floor (its one-way) in the world at t.
+            Vector2 Floor(double t)
+            {
+                foreach ((SampledCollider c, string part) in ObjectPlacement.WorldColliders(crane, craneKind, index, t))
+                    if (part == "net" && c.Points.Length >= 2) return (new Vector2(c.Points[0].X, c.Points[0].Y) + new Vector2(c.Points[^1].X, c.Points[^1].Y)) * 0.5f;
+                return new Vector2(float.NaN, float.NaN);
+            }
+            motion.SetTime(0);   // the loop starts on the quay, holding 1.5 s: step on there
+            Vector2 start = Floor(0);
+            body.GlobalPosition = new Vector2(start.X, start.Y - feet - 2f);
+            body.Velocity = Vector2.Zero;
+            await Ticks(10);
+            int samples = 0, held = 0;
+            float top = float.MaxValue, bottom = float.MinValue, east = float.MinValue;
+            double period = ObjectMotion.PeriodOf(loop);
+            for (double waited = 0; waited < period; waited += 0.25)
+            {
+                await Ticks(15);
+                samples++;
+                Vector2 at = Floor(motion.Time), feetAt = body.GlobalPosition + new Vector2(0f, feet);
+                if (MathF.Abs(feetAt.Y - at.Y) < Units.Px(0.35f) && MathF.Abs(feetAt.X - at.X) < Units.Px(0.9f)) held++;
+                top = MathF.Min(top, feetAt.Y);
+                bottom = MathF.Max(bottom, feetAt.Y);
+                east = MathF.Max(east, feetAt.X - start.X);
+            }
+            Expect(held == samples, $"ride probe: a body on the crane's net stayed on it in {held} of {samples} samples over its {period:0.#} s loop");
+            Expect(bottom - top > Units.Px(6f) && east > Units.Px(3f),
+                $"ride probe: the net carried the body {Metres(bottom - top)} m up and down and {Metres(east)} m out (want > 6 and > 3)");
+
+            // The fishing boat: a body on its stern deck rises and falls with the swell for a period.
+            PlacedObject boat = field.Objects.Find(o => o.Kind == "vk.boat_fishing");
+            ObjectKindRegistry.TryGet("vk.boat_fishing", out ObjectKind boatKind);
+            Vector2 Stern(double t)
+            {
+                foreach ((SampledCollider c, string part) in ObjectPlacement.WorldColliders(boat, boatKind, index, t))
+                    if (part == null && c.HasTag("deck") && c.Points.Length >= 2) return new Vector2(c.Points[0].X + Units.Px(0.75f), c.Points[0].Y);
+                return new Vector2(float.NaN, float.NaN);
+            }
+            Vector2 deck = Stern(motion.Time);
+            body.GlobalPosition = new Vector2(deck.X, deck.Y - feet - 2f);
+            body.Velocity = Vector2.Zero;
+            await Ticks(10);
+            int boatSamples = 0, boatHeld = 0;
+            float high = float.MaxValue, low = float.MinValue;
+            double swell = ObjectMotion.PeriodOf(boatKind?.Motion);
+            for (double waited = 0; waited < swell; waited += 0.25)
+            {
+                await Ticks(15);
+                boatSamples++;
+                Vector2 at = Stern(motion.Time), feetAt = body.GlobalPosition + new Vector2(0f, feet);
+                if (MathF.Abs(feetAt.Y - at.Y) < Units.Px(0.2f) && MathF.Abs(feetAt.X - at.X) < Units.Px(0.5f)) boatHeld++;
+                high = MathF.Min(high, feetAt.Y);
+                low = MathF.Max(low, feetAt.Y);
+            }
+            Expect(boatSamples > 0 && boatHeld == boatSamples && low - high > Units.Px(0.6f),
+                $"ride probe: a body on the fishing boat's deck rode its swell in {boatHeld} of {boatSamples} samples, {Metres(low - high)} m up and down (want > 0.6)");
+            GD.Print($"  objects  ride probe: a body rides the crane's net for its {period:0.#} s loop ({held}/{samples}) · " +
+                     $"{Metres(bottom - top)} m up and down, {Metres(east)} m out over the water · the fishing boat's deck " +
+                     $"for its {swell:0.#} s swell ({boatHeld}/{boatSamples}), {Metres(low - high)} m");
+        }
+        finally
+        {
+            if (IsInstanceValid(playtest)) playtest.QueueFree();
+            await Ticks(1);
+            Engine.PhysicsTicksPerSecond = ticksBefore;
+            Engine.TimeScale = scaleBefore;
+        }
+    }
+
     /// <summary>§13 motion probes: a body on a moving one-way stays on it for a full period; a body
     /// in a turning sail is carried round.</summary>
     private async Task ProbeMotion()
@@ -719,7 +967,8 @@ public partial class MapContentCheck
                 await Ticks(30);
                 samples++;
                 float x = body.GlobalPosition.X, top = SurfaceY(motion.Time, x);
-                if (MathF.Abs(body.GlobalPosition.Y + feet - top) < Units.Px(0.35f) && MathF.Abs(x - CloudMid(motion.Time)) < Units.Px(2.2f)) held++;
+                // Within 0.75 m of the cloud's middle: it drifts 2 m, so a body left behind fails.
+                if (MathF.Abs(body.GlobalPosition.Y + feet - top) < Units.Px(0.35f) && MathF.Abs(x - CloudMid(motion.Time)) < Units.Px(0.75f)) held++;
             }
             Expect(held == samples, $"motion probe: a body on the drifting cloud stayed on it in {held} of {samples} samples over a {period:0.#} s period");
 

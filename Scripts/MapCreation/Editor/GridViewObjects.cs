@@ -159,7 +159,9 @@ public partial class GridView
                 MapPoint pivot = part.Def.Art.PivotPoint;
                 Vector2 size = texture.GetSize();
                 float frameW = size.X / part.Def.Art.FrameCount;
-                DrawSetTransformMatrix(ViewTransform * FrameTransform(frame));
+                // A flicker stretches the art along the part's own y about its pivot (a look, §7).
+                float stretch = ObjectMotion.Stretch(part.Def.Motion, T);
+                DrawSetTransformMatrix(ViewTransform * FrameTransform(frame) * new Transform2D(0f, new Vector2(1f, stretch), 0f, Vector2.Zero));
                 DrawTextureRectRegion(texture, new Rect2(-pivot.X, -pivot.Y, frameW, size.Y), new Rect2(0f, 0f, frameW, size.Y), modulate);
                 DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
             }

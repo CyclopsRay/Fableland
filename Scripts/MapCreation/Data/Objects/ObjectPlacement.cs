@@ -65,14 +65,18 @@ public static class ObjectPlacement
     private static ObjectFrame OwnFrame(PlacedObject o, double t)
     {
         var frame = new ObjectFrame(new MapPoint(o.X, o.Y), o.Rot, o.FlipX);
-        // An instance motion moves the whole object about its pivot (a boat's bob, a cloud's drift).
-        if (o.Motion != null) frame = frame.Then(ObjectMotion.Pose(o.Motion, t));
+        // A whole-object motion moves it about its pivot (a boat's bob, a cloud's drift).
+        MotionDef motion = MotionOf(o);
+        if (motion != null) frame = frame.Then(ObjectMotion.Pose(motion, t));
         return frame;
     }
 
-    /// <summary>The kind-level motion that moves a whole object (none today: parts carry motion),
-    /// kept as the hook an instance motion overrides.</summary>
-    private static MotionDef MotionOf(PlacedObject o, ObjectKind kind) => null;
+    /// <summary>The motion that moves a whole placed object (§7): its own <see cref="PlacedObject.Motion"/>,
+    /// else its kind's <see cref="ObjectKind.Motion"/> (a boat's bob); null when it stands still.</summary>
+    public static MotionDef MotionOf(PlacedObject o) =>
+        o == null ? null : o.Motion ?? (ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind) ? kind.Motion : null);
+
+    private static MotionDef MotionOf(PlacedObject o, ObjectKind kind) => o?.Motion ?? kind?.Motion;
 
     /// <summary>The frame of a socket (`name` or `part/name`) inside an object whose frame is
     /// <paramref name="objectFrame"/>. An unknown socket is the object's pivot.</summary>
@@ -204,7 +208,7 @@ public static class ObjectPlacement
     public static bool Moves(PlacedObject o, IReadOnlyDictionary<string, PlacedObject> layer, int depth = 0)
     {
         if (o == null || depth > MaxDepth) return false;
-        if (o.Motion != null) return true;
+        if (MotionOf(o) != null) return true;
         if (o.Parent == null || layer == null || !layer.TryGetValue(o.Parent, out PlacedObject parent)) return false;
         if (ObjectKindRegistry.TryGet(parent.Kind, out ObjectKind kind) && SocketOnMovingPart(kind, o.Socket)) return true;
         return Moves(parent, layer, depth + 1);
@@ -224,6 +228,9 @@ public static class ObjectPlacement
         }
         return false;
     }
+
+    /// <summary>Whether a kind moves at all: as a whole (<see cref="ObjectKind.Motion"/>) or by a part.</summary>
+    public static bool KindMoves(ObjectKind kind) => kind != null && (kind.Motion != null || HasMovingParts(kind.Parts));
 
     /// <summary>Whether a kind has any part that moves (the editor offers its motion preview then).</summary>
     public static bool HasMovingParts(List<PartDef> parts)

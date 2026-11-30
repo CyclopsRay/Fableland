@@ -23,10 +23,14 @@ public partial class MapObjectMotion : Node
     {
         public Node2D Node;
         public Func<double, ObjectFrame> Pose;
+        public Func<double, float> Stretch;   // a flicker's art stretch along y (§7), or null
         public bool Mirror;   // art hosts take the frame's mirror as a scale; physics never does
     }
 
     private readonly List<Entry> _entries = new();
+
+    /// <summary>When each struck object was last struck (fight time), by object id.</summary>
+    private readonly Dictionary<string, double> _struck = new(StringComparer.Ordinal);
 
     /// <summary>Seconds of fight time.</summary>
     public double Time { get; private set; }
@@ -45,10 +49,10 @@ public partial class MapObjectMotion : Node
 
     /// <summary>Registers a node posed each tick: <paramref name="pose"/> gives its frame in its
     /// parent's space at a time.</summary>
-    public void Add(Node2D node, Func<double, ObjectFrame> pose, bool mirror)
+    public void Add(Node2D node, Func<double, ObjectFrame> pose, bool mirror, Func<double, float> stretch = null)
     {
         if (node == null || pose == null) return;
-        _entries.Add(new Entry { Node = node, Pose = pose, Mirror = mirror });
+        _entries.Add(new Entry { Node = node, Pose = pose, Mirror = mirror, Stretch = stretch });
         if (node is AnimatableBody2D) MovingBodies++;
         Apply(_entries[^1], Time);
     }
@@ -58,6 +62,20 @@ public partial class MapObjectMotion : Node
 
     /// <summary>Holds the clock (a tool that photographs a moment).</summary>
     public void Stop() => Running = false;
+
+    /// <summary>Strikes an object (the bell's toll): its struck parts swing from now and settle
+    /// (<see cref="ObjectMotion.IsStruck"/>). A second strike starts the swing again.</summary>
+    public void Strike(string objectId)
+    {
+        if (string.IsNullOrEmpty(objectId)) return;
+        _struck[objectId] = Time;
+        foreach (Entry e in _entries) Apply(e, Time);
+    }
+
+    /// <summary>The time a struck motion of <paramref name="objectId"/> is posed at, at fight time
+    /// <paramref name="t"/>: seconds since its last strike, or −1 (at rest) if it was never struck.</summary>
+    public double SinceStrike(string objectId, double t) =>
+        objectId != null && _struck.TryGetValue(objectId, out double at) ? t - at : -1.0;
 
     /// <summary>Puts every piece where it is at <paramref name="seconds"/> (checks, the editor's preview).</summary>
     public void SetTime(double seconds)
@@ -77,9 +95,13 @@ public partial class MapObjectMotion : Node
     {
         if (!GodotObject.IsInstanceValid(e.Node)) return;
         ObjectFrame f = e.Pose(t);
-        e.Node.Position = new Vector2(f.Origin.X, f.Origin.Y);
-        e.Node.RotationDegrees = f.RotDeg;
-        if (e.Mirror) e.Node.Scale = new Vector2(f.Flip ? -1f : 1f, 1f);
+        Vector2 scale = e.Mirror ? new Vector2(f.Flip ? -1f : 1f, 1f) : e.Node.Scale;
+        if (e.Stretch != null) scale = new Vector2(scale.X, e.Stretch(t));
+        // ONE transform write. A body synced to physics sends each write to the physics server and
+        // snaps back to its last synced place, so a Position and then a Rotation sent its OLD place
+        // again: moving solids and one-ways never moved (KNOWLEDGE.md, 2026-12-01). Its node shows
+        // the new pose after the next physics step.
+        e.Node.Transform = new Transform2D(Mathf.DegToRad(f.RotDeg), scale, 0f, new Vector2(f.Origin.X, f.Origin.Y));
     }
 
     /// <summary>The velocity (px/s) of the material point of a moving frame that is at

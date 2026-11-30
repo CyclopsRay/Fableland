@@ -8,6 +8,11 @@ using System.Collections.Generic;
 /// randomness, so a seed replays it, a paused fight freezes it, and a check can ask "where is it
 /// at 3.2 s?". <see cref="Pose"/> answers that as a frame relative to the moved thing's rest
 /// place (turn about its pivot, or an offset from it). Pure C#.
+///
+/// Two motions take a different clock or add a look: a STRUCK pendulum (<see cref="IsStruck"/>)
+/// is posed by the seconds since its object was struck (the runtime keeps that time; here, t is
+/// it, so a pure caller sees it struck at 0), and a flicker's <see cref="Stretch"/> scales the
+/// art only.
 /// </summary>
 public static class ObjectMotion
 {
@@ -16,7 +21,11 @@ public static class ObjectMotion
     public const string Bob = "bob";
     public const string Path = "path";
 
-    public static readonly string[] All = { Rotate, Pendulum, Bob, Path };
+    /// <summary>A flame's flicker or a jet's surge: a sway (<see cref="MotionDef.AmplitudeDeg"/>) and
+    /// an art-only stretch (<see cref="MotionDef.Stretch"/>), both on <see cref="MotionDef.PeriodSec"/>.</summary>
+    public const string Flicker = "flicker";
+
+    public static readonly string[] All = { Rotate, Pendulum, Bob, Path, Flicker };
 
     public static bool IsKnown(string type) => Array.IndexOf(All, type) >= 0;
 
@@ -32,6 +41,20 @@ public static class ObjectMotion
             {
                 if (m.PeriodSec <= 0f) return ObjectFrame.Identity;
                 double a = 2.0 * Math.PI * (t / m.PeriodSec + m.Phase);
+                double amplitude = m.AmplitudeDeg;
+                if (m.SettleSec > 0f)
+                {
+                    // Struck: t is the time since the strike; it dies away to rest at SettleSec.
+                    if (t < 0 || t >= m.SettleSec) return ObjectFrame.Identity;
+                    double left = 1.0 - t / m.SettleSec;
+                    amplitude *= left * left;
+                }
+                return new ObjectFrame(MapPoint.Zero, (float)(amplitude * Math.Sin(a)), false);
+            }
+            case Flicker:
+            {
+                if (m.PeriodSec <= 0f) return ObjectFrame.Identity;
+                double a = 2.0 * Math.PI * (t / m.PeriodSec + m.Phase);
                 return new ObjectFrame(MapPoint.Zero, (float)(m.AmplitudeDeg * Math.Sin(a)), false);
             }
             case Bob:
@@ -42,7 +65,12 @@ public static class ObjectMotion
                 return new ObjectFrame(new MapPoint(m.Amplitude[0] * s, m.Amplitude[1] * s), 0f, false);
             }
             case Path:
-                return new ObjectFrame(PathPoint(m, t), 0f, false);
+            {
+                MapPoint p = PathPoint(m, t);
+                if (m.Axis == "x") p = new MapPoint(p.X, 0f);
+                else if (m.Axis == "y") p = new MapPoint(0f, p.Y);
+                return new ObjectFrame(p, 0f, false);
+            }
             default:
                 return ObjectFrame.Identity;
         }
@@ -59,15 +87,49 @@ public static class ObjectMotion
         return (pb - pa) * (float)(1.0 / (2.0 * h));
     }
 
-    /// <summary>The period of a motion in seconds, or 0 when it has none.</summary>
+    /// <summary>A flicker's stretch of the art along the part's own y about its pivot at t (1 = none;
+    /// every other motion is 1). A look: colliders and sockets are posed by <see cref="Pose"/> alone.</summary>
+    public static float Stretch(MotionDef m, double t)
+    {
+        if (m == null || m.Type != Flicker || m.PeriodSec <= 0f || m.Stretch == 0f) return 1f;
+        double a = 2.0 * Math.PI * (t / m.PeriodSec + m.Phase);
+        return (float)(1.0 + m.Stretch * Math.Sin(a));
+    }
+
+    /// <summary>A motion posed by the time since its object was struck (a rung bell), not by the
+    /// fight clock: at rest until then (<see cref="MotionDef.SettleSec"/>).</summary>
+    public static bool IsStruck(MotionDef m) => m != null && m.Type == Pendulum && m.SettleSec > 0f;
+
+    /// <summary>What is wrong with a motion, for the registry (§13); empty when it is well-formed.</summary>
+    public static List<string> Problems(MotionDef m)
+    {
+        var problems = new List<string>();
+        if (m == null) return problems;
+        if (!IsKnown(m.Type)) { problems.Add($"unknown motion '{m.Type}'"); return problems; }
+        if (m.Axis != null && (m.Type != Path || (m.Axis != "x" && m.Axis != "y")))
+            problems.Add($"a {m.Type} motion's axis '{m.Axis}': only a path takes one, x or y");
+        if (m.SettleSec != 0f && (m.Type != Pendulum || m.SettleSec < 0f))
+            problems.Add($"a {m.Type} motion's settleSec {m.SettleSec}: only a pendulum is struck, for a positive time");
+        if (m.Stretch != 0f && (m.Type != Flicker || m.Stretch < 0f || m.Stretch > 0.5f))
+            problems.Add($"a {m.Type} motion's stretch {m.Stretch}: only a flicker stretches, by 0 to 0.5");
+        if (m.Type is Pendulum or Bob or Flicker && m.PeriodSec <= 0f)
+            problems.Add($"a {m.Type} motion needs a positive periodSec");
+        if (m.Type == Path && ColliderSampling.PointsOf(m.Points).Length < 2)
+            problems.Add("a path needs at least two points");
+        return problems;
+    }
+
+    /// <summary>The period of a motion in seconds, or 0 when it has none (a struck swing: the
+    /// time it takes to settle).</summary>
     public static double PeriodOf(MotionDef m)
     {
         if (m == null) return 0;
         switch (m.Type)
         {
             case Rotate: return m.DegPerSec == 0f ? 0 : 360.0 / Math.Abs(m.DegPerSec);
-            case Pendulum:
-            case Bob: return Math.Max(0f, m.PeriodSec);
+            case Pendulum: return IsStruck(m) ? m.SettleSec : Math.Max(0f, m.PeriodSec);
+            case Bob:
+            case Flicker: return Math.Max(0f, m.PeriodSec);
             case Path:
             {
                 (double travel, int legs) = PathTravel(m);
@@ -160,6 +222,34 @@ public static class ObjectMotion
         Check(Near(Pose(net, 5.5).Origin, new MapPoint(640f, 0f)), "a ping-pong path holds at its far stop");
         Check(Near(Pose(net, 3.0).Origin, new MapPoint(320f, 0f)), "a path moves evenly between stops");
         Check(Near(Pose(net, 13.0).Origin, Pose(net, 3.0).Origin), "a path repeats on its period");
+
+        // The crane: a load lifted, carried and lowered; its trolley takes the same path on x only.
+        var load = new MotionDef { Type = Path, Points = new[] { new[] { -247f, 149f }, new[] { -247f, -133f }, new[] { 0f, -133f }, new[] { 0f, 331f } },
+                                   PeriodSec = 14f, HoldSec = 1.5f, Mode = "pingpong", Easing = "smooth" };
+        var trolley = new MotionDef { Type = Path, Points = load.Points, PeriodSec = 14f, HoldSec = 1.5f, Mode = "pingpong", Easing = "smooth", Axis = "x" };
+        bool over = true, level = true;
+        for (double s = 0; s < 14.0; s += 0.1)
+        {
+            over &= Math.Abs(Pose(trolley, s).Origin.X - Pose(load, s).Origin.X) < 0.01f;
+            level &= Pose(trolley, s).Origin.Y == 0f;
+        }
+        Check(over && level, "a trolley on axis x stays over its load and on its rail at every instant");
+        Check(Math.Abs(Pose(load, 4.0).Origin.Y - Pose(load, 0.5).Origin.Y) > 100f, "the crane's load leaves its first stop");
+
+        // The bell: struck, it swings and settles; never struck (t < 0), it rests.
+        var bell = new MotionDef { Type = Pendulum, AmplitudeDeg = 18f, PeriodSec = 0.8f, SettleSec = 2f };
+        Check(IsStruck(bell) && Pose(bell, -1.0).RotDeg == 0f && Pose(bell, 2.0).RotDeg == 0f && Pose(bell, 5.0).RotDeg == 0f,
+            "a struck swing rests before its strike and after it settles");
+        Check(Math.Abs(Pose(bell, 0.2).RotDeg) > 10f && Math.Abs(Pose(bell, 1.8).RotDeg) < Math.Abs(Pose(bell, 0.2).RotDeg),
+            "a struck swing swings out at once and dies away");
+
+        // The flame: it flickers (a look) and sways, at rest at 0.
+        var flame = new MotionDef { Type = Flicker, AmplitudeDeg = 3f, Stretch = 0.1f, PeriodSec = 0.6f };
+        Check(Stretch(flame, 0) == 1f && Math.Abs(Stretch(flame, 0.15) - 1.1f) < 1e-4f && Math.Abs(Stretch(flame, 0.45) - 0.9f) < 1e-4f,
+            "a flicker stretches its art by its share, on its period");
+        Check(Math.Abs(Pose(flame, 0.15).RotDeg - 3f) < 1e-4f && Stretch(sails, 1.0) == 1f, "a flicker sways; other motions never stretch");
+        Check(Problems(flame).Count == 0 && Problems(new MotionDef { Type = Bob, PeriodSec = 2f, Axis = "x" }).Count == 1 &&
+              Problems(new MotionDef { Type = "swing" }).Count == 1, "motion problems: a well-formed flicker passes; an axis off a path and an unknown type fail");
         return failures;
     }
 }
