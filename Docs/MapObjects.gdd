@@ -53,6 +53,7 @@ A kind is a data file next to its art, in `res://`, so it ships. Adding a kind i
 | `parts` | optional child pieces with their own art, colliders, sockets and **motion** (§7): the windmill's sails, the crane's trolley net, a boat's mast |
 | `behaviours` | optional interactive behaviours (§8) |
 | `tags` | kind-level tags (`house`, `tree`, …) for palette search |
+| `family` | optional: the catalogue entry this kind is a variant of (`vk.cloud` for `vk.cloud_s_b`); the palette shows a family as one tile (§10a). Absent: the kind is its own family |
 | `provenance` | prompt, source image, model, pipeline (as the `.tile.json` sidecars today) |
 
 Sizes are never typed: they are the sprite's pixels at 64 px/m (`Units.PixelsPerMeter`).
@@ -182,6 +183,54 @@ The map editor (`MapEditor`, `GridView`) gains an **Objects** mode beside the ti
   (violet), trigger (gold), sockets (dots), motion paths (dashed) — the colours of the design sketches.
 - Undo/redo as today (`CommandStack`): one gesture is one step.
 
+## 10a. The object library — every kind classified, quick to find
+
+> The owner (2026-11-30): "the map editor needs a rework to classify all those objects, so if I
+> want to create a map I can easily find them."
+
+**The classification is data, and mostly derived.** One catalogue file per realm,
+`res://Assets/Objects/<Realm>/<realm>.catalogue.json`, says only what cannot be read from a kind:
+
+| Field | Meaning |
+|---|---|
+| `realm`, `name` | the realm code and its palette name |
+| `areas[]` | `id`, `name`, `maps` (shown, never enforced), `kinds` — the area's entries **in display order**. An entry names a family by its id or any member's id; the family shows whole. A kind may sit in two areas (the tub tree: lower town and castle) |
+| `families[]` | optional: `id`, a palette `name`, the `variants` in order (members not listed follow) |
+
+Everything else is read from the kinds, so a kind rigged again is filed again by itself:
+- **category** — the kind file's `category` (§3); the palette groups an area by it.
+- **family** — the kind file's `family`, else the kind alone. Variants are labelled from their
+  names minus the family's ("Cloud S B" → "S B"; a base beside a "B" is "A"), and each is the
+  **base**, another **size** (width or height off by a tenth and at least ¼ m) or an **alternate**.
+- **size** — the box of the art and its parts' art at rest, in metres (a tile kind: its footprint).
+- **what it does** (`ObjectFacts`) — standable (a one-way, or a solid top flatter than 45° and at
+  least ¼ m wide), solid, soft, water (soft tagged `water`), hides you (a screen, or sky cover), moving
+  (a part's motion), interactive (behaviours or a trigger), hazard, marker, greybox, art only.
+
+The VK areas follow `VanillaKingdomMaps.gdd` §4's kits: **shore** (S1), **harbour** (S2), **lower
+town** (L1, L2), **orchard** (L3), **hill** (H1, H2), **city** (H3), **garden** (B2), **castle** (B1).
+The shared realm (`core`) has **markers** and **greybox**; every realm's palette shows them too.
+
+**The palette** (the dock, while the Objects tool is active; it then sits between the rail and the
+right panel, opaque, and ⇕ drags it taller): the realm; places — ★ favourites, ⟲ recent, all,
+each area, the shared areas, ▦ tile kinds (by tile set, apart, so ~340 tiles never flood the
+list); a search (every word must be found in a name, id, label, family, category, area or tag —
+at the start of a word, or anywhere for three letters or more; a search looks through every
+area); eleven quick filters by what a kind does (all asked must hold); tiles grouped by area and
+category. A tile is a family: its art, name, size in metres and coloured dots for what it does;
+☆ makes it a favourite, ▾ (or a right-click) opens its variants, each with its size and role.
+Hovering a tile shows the kind large, its colliders drawn in the §10 colours, sockets and pivot,
+its facts, behaviours, motion and tags, on the side of the dock away from the tile. A click arms
+the kind (again, or Esc, puts it down); placing is the Objects tool's, unchanged. Favourites,
+recent kinds, the variant last picked per family, the dock's height and the last place are the
+owner's, in `user://object_library.json` — never shipped.
+
+**Checks:** the content check validates the catalogue (files parse; areas are named, unique and
+non-empty; every entry and family description resolves in its realm; a kind's `family` is an id
+of its realm; **every kind of a catalogued realm sits in an area**) and that every kind with art
+has a size. A kind no area names still shows, under "Unsorted" — and fails the check until filed.
+`ObjectEditorCheck` drives the palette (§13, `40-QA.md`).
+
 ## 11. The collider studio — drawing an object's collision
 
 Opened from a kind in the palette (⚙), replacing the 4×4 sub-cell painter for object kinds.
@@ -308,6 +357,15 @@ cover). `MapEventRunner.cs`: the tsunami on calm or on lingering, through the ex
 carry each behaviour (`core.grey_cloud · _springboard · _bell · _fruit_tree · _breakable`);
 `Maps/Dev/behaviours_demo.json` is the proof.
 
+**The object library (§10a, v0.14, branch `claude/object-library-f50efd`).** Catalogues
+`Assets/Objects/VanillaKingdom/vk.catalogue.json` and `Assets/Objects/Core/core.catalogue.json`;
+`Data/Objects/ObjectCatalogue.cs` (files, families, variant labels and roles, sizes, validation),
+`ObjectFacts.cs` (what a kind does, the quick filters), `ObjectLibrary.cs` (browse, search,
+favourites and recent — `ObjectLibraryPrefs`); `ObjectKind.Family`; the palette
+`Editor/ObjectPalettePanel.cs` and its pictures `Editor/ObjectKindPicture.cs`; the dock's Objects
+layout in `MapEditor.LayoutPaletteDock`. Content check: the catalogue line; `ObjectEditorCheck`: the
+classification and the palette (72 checks). Hand-off: `Docs/_handoff/object-library.md`.
+
 Not yet (open items, `Docs/_handoff/map-objects.md`): the `crabSafe` reach probe (the redrawn crab),
 the walker's claim-point check on the VK maps, projectiles striking map targets, Protect/Destroy
 objectives riding or breakable, a `From: west` tsunami.
@@ -402,6 +460,18 @@ objectives riding or breakable, a `From: west` tsunami.
   The bell "scatters gulls" by capping their sight for `gullFleeSec` and pushes foes in reach away;
   crabs in earshot are provoked. A shaken tree drops its fruit evenly across its crown (no
   randomness). A springboard throws fighters (foes do not bounce).
+- **2026-11-30 — the palette's classification is one catalogue file per realm plus derived facts**
+  (§10a), not new fields in every kind file: the map building that follows edits kinds too, and an
+  area list is easier to keep in one place than spread over 85 files. Category and family stay in
+  the kind (they describe the kind); area membership and order live in the catalogue; size and what
+  a kind does are computed, so they cannot go stale. Filing a kind is one line in its realm's
+  catalogue; the content check fails a kind no area names.
+- **2026-11-30 — favourites and recent kinds are the owner's** (`user://object_library.json`, with
+  the variant last picked per family, the dock's height and the last place); the checks run under a
+  scratch HOME and start from none.
+- **2026-11-30 — in the Objects mode the dock is the library:** it sits between the rail and the
+  right panel (so the inspector keeps its full height), is opaque, opens at 300 px and ⇕ drags it
+  between 150 px and the window less 220 px; the other tools keep the old full-width 132 px strip.
 - **2026-11-30 — the tsunami event reuses the storm:** the runner arms an unreachable
   `TsunamiTrigger` and fires it; the wave's top sits on the safe line (`SafeAboveM` above the main
   floor). Only `From: east` exists (the wave sweeps west).
