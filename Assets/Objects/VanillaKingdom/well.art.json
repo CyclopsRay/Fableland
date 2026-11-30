@@ -1,0 +1,137 @@
+{
+ "kind": "vk.well",
+ "category": "structure",
+ "sprite": "well.png",
+ "sizePx": [
+  226,
+  224
+ ],
+ "sizeM": [
+  3.53,
+  3.5
+ ],
+ "pivotPx": [
+  109.5,
+  224.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -98.0,
+     -188.0
+    ],
+    [
+     -81.0,
+     -207.0
+    ],
+    [
+     -77.0,
+     -219.0
+    ],
+    [
+     -68.0,
+     -224.0
+    ],
+    [
+     41.0,
+     -220.0
+    ],
+    [
+     78.0,
+     -222.0
+    ],
+    [
+     105.0,
+     -188.0
+    ]
+   ],
+   "tags": [
+    "rooftop"
+   ],
+   "heightM": 3.5
+  },
+  {
+   "role": "solid",
+   "geometry": "polygon",
+   "points": [
+    [
+     -102.5,
+     0.0
+    ],
+    [
+     -102.0,
+     -9.0
+    ],
+    [
+     -99.0,
+     -18.0
+    ],
+    [
+     -94.0,
+     -15.0
+    ],
+    [
+     -93.0,
+     -90.0
+    ],
+    [
+     93.0,
+     -90.0
+    ],
+    [
+     94.0,
+     -16.0
+    ],
+    [
+     99.0,
+     -20.0
+    ],
+    [
+     100.0,
+     -11.0
+    ],
+    [
+     104.0,
+     -11.0
+    ],
+    [
+     104.5,
+     0.0
+    ]
+   ],
+   "tags": [
+    "rim"
+   ]
+  }
+ ],
+ "parts": [],
+ "sockets": {
+  "destroy": [
+   3.5,
+   -112.0
+  ]
+ },
+ "notes": [],
+ "provenance": {
+  "sheet": "VKC-VK-ORCH-PROPS",
+  "piece": 3,
+  "boxInSheet": [
+   1124,
+   482,
+   1530,
+   884
+  ],
+  "scale": 0.5572,
+  "input": "VKC-VK-ORCHARD-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 07:18",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Four separate objects copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Top row: a long low dry-stone wall of rough pale stones with a flat top, four times as long as it is tall; a short dry-stone wall, as long as it is tall. Bottom row: a wooden hay cart with two big wheels, piled high with golden hay; a round stone well with a small coral-tiled roof on two wooden posts and a wooden bucket on the rim. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/d07039f9-da64-4e8d-a82f-7cb27fe75ad2/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}

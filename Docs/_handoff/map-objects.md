@@ -71,3 +71,127 @@ All headless runs under a scratch `HOME`.
 - File names: the art session names its sprites `<kind>.png`; kind files here are `<name>.object.json`
   (id without the realm prefix). If the art files use the full id, kinds still find them by the
   `art.sprite` path; only the pairing by eye differs.
+
+## Phase 2 — the editor's Objects mode (landed)
+
+**What landed** — `Objects (O)` on the rail. The dock swaps to an object palette: realm, search
+(name, id, tag), "Tile kinds" to place any tile's art freely, and the snap step (off · 1 px · ¼ m ·
+½ m · 1 m). On the canvas: objects drawn after each layer's tiles (dimmed off the current layer),
+markers as lettered rings, the "Effect areas" toggle draws every collider in its role colour with
+sockets and pivots. Click places the armed kind (Shift: onto the surface below); otherwise click
+picks (art alpha, or collider with the overlay on), drag moves (snapped; Shift drops a lone object;
+let go on a socket to attach), the round handle turns, an empty drag box-selects, Tab walks the
+stack under the cursor. Keys: F flip, arrows 1 px / Shift ¼ m, Ctrl+D, Del, [ ] draw order, Ctrl+A,
+Esc. Inspector under the layers: id · kind, X/Y in metres, turn, flip, parent and Detach,
+Duplicate/Delete/Forward/Back/Drop. Every gesture is one undo step. New maps from the browser
+start sealed.
+
+**Checks** — build 0 warnings; content `OK (2092 checks)`; the new editor check
+`ObjectEditorCheck: OK (25 checks)` (40-QA.md).
+
+**KNOWLEDGE caveats learnt**
+- *Synthetic mouse events do not reach the GUI in a headless run* (keys do). Symptom: a scripted
+  click through `Viewport.PushInput` or `Input.ParseInputEvent` never reached the canvas. Rule: a
+  headless check drives a Control by calling its `_GuiInput` with local positions, and the Control
+  must read the cursor from the events it gets (`GridView.MouseWorld`), not from
+  `GetLocalMousePosition()`. Why: there is no OS cursor in a headless display server.
+- *An undo step swaps in copies.* `ObjectsCommand` restores the layer's object list from a snapshot,
+  so any reference to a `PlacedObject` held across a gesture goes stale — selection is kept by id.
+
+## Phase 3 — the collider studio and objectkit (landed)
+
+**What landed** — the studio (⚙ in the object palette): pens, shapes, vertex edit, Mirror, Top edge,
+Trace, sockets, snapping, a drop-test body, Save to `res://` in dev runs. `ArtOutline` (C#) and
+`objectkit.py` share the Top edge / Trace rule exactly; Trace stays within 64 points by raising its
+tolerance. `objectkit.py from-art NAME.art.json` makes a kind from the art session's sidecar (parts,
+sockets, rotate motion, behaviours, hazard scene). `render_map_preview.py` draws objects, their
+colliders (`--colliders`) and marker objects (`--markers`). New kind: `vk.miller_hut` (roof one-way
+`rooftop`). Art copied, blob-identical, from `claude/vk-art-kit-aaf05d` 9e195f7: `miller_hut`,
+`windmill`, `windmill_sails` (PNG + `.art.json`) — if that session re-cuts them, take its version.
+
+**Checks** — build 0 warnings; content `OK (2093)`; editor `OK (25)`; studio `OK (19)`.
+
+**KNOWLEDGE caveats learnt**
+- *A word-wrapped Label in a container with no width runs away in height.* Symptom: the studio's
+  canvas came out 7,529 px tall and its art was off-screen. Rule: give every autowrap Label a
+  minimum width (or a parent that fixes one). Why: wrapping at width 0 puts each word on a line.
+- *`SetAnchorsPreset(FullRect)` keeps the offsets*: a Control made in code is still 0 × 0 after it.
+  Use `SetAnchorsAndOffsetsPreset`.
+- *Frame a view on its first draw with a real size*, not in `_Ready` (or deferred): the size is 0
+  until layout runs.
+- *Pillow's `ImageDraw` on an RGBA image writes the colour, it does not blend*: draw translucent
+  overlays on a layer of their own and `alpha_composite` it.
+
+## Phase 4 — motion and attachment (landed)
+
+**What landed** — one motion clock per built map (`MapObjectMotion`), started by `GameManager` at the
+countdown's end (the Playtest starts at once); every moving part, everything attached to it, and
+any object with an instance `Motion` is posed from it (rotate, pendulum, bob, path — pure functions
+of time). Moving solids/one-ways are AnimatableBody2D (riders ride); moving soft volumes carry what
+is inside by their velocity at the body's point (`SoftVolumeSet.FlowAt`, used by
+`CharacterController` and `BaseFoe`). Goals on moving parts ride: `CombatMapBuild.LevelGoalAnchors`
++ `GameManager.PlaceAtLevelGoal` (the Collection mission uses it). Editor: ▶ and a time scrubber in
+the object dock play every motion on the canvas. `vk.windmill` (from the art sidecar: tower, balcony,
+cap, sails part turning −20°/s with four soft sails and four tip sockets) and
+`Maps/Dev/windmill_demo.json` (goals on the tips, a drifting one-way cloud).
+Blueprint `rotor` → `place("vk.windmill", x, h)` + `marker("goal", 0, -1, parent=…, socket="sails/attach:sail_tip_45")`.
+Blueprint `motion`/`path` → `motion={"Type": "path" | "bob" | "pendulum" | "rotate", …}` on `place`/`grey`.
+
+**Checks** — build 0 warnings; content `OK (2135)` (motion parity: 12 moving pieces agree at 3.2 s,
+4 goals ride; the cloud holds a body 21/21 over its 10 s period; a body in a sail is carried −20.4°
+in 1 s); run `OK (2134)`; boss `OK (298)`; editor `OK (25)`; studio `OK (19)`.
+
+**KNOWLEDGE caveats learnt**
+- *Godot renames sibling nodes that share a name to `@Type@<id>`*, an id that differs between two
+  builds. Symptom: arena-vs-Playtest pose parity failed on three sail volumes. Rule: give siblings
+  unique names (`o1_sails_soft0…3`) and never key a comparison on an auto-renamed name.
+- *A carry probe must start where the moving thing is now*: after a 10 s probe the sails had turned
+  200°, and the "up-right" sail pointed into the tower; pick the piece by its current pose.
+
+**Open question** — the art note says the sails turn "−20°/s (clockwise on screen)", but in this
+engine positive degrees are clockwise on screen (Godot's sense), so −20°/s turns them
+counter-clockwise (as the time-lapse shows). One sign in `windmill.object.json` flips it if the
+owner wants clockwise.
+
+## Phase 5 — behaviours, events, screens and sky cover (landed)
+
+**What landed** — behaviours by name (`MapBehaviourRegistry`): `temporary` (holdSec 1.5, reformSec 4),
+`springboard` (launchM), `shake` (count, cooldownSec, damage — fruit falls evenly over the crown and
+hurts foes), `bell` (radiusM, knockback, gullFleeSec, crabAggroRadiusM, cooldownSec), `breakable` (hp);
+kind defaults, placed-object `Props` override. Screens (`screen` role) and sky cover (soft + tag
+`skyCover`) as `MapHidingZone`s that `BaseFoe`'s sight check consults (gulls honour sky cover).
+`MapEventRunner`: `tsunami` on calm / linger, reusing the storm through `TsunamiTrigger.Fire`.
+Nest objects' `foe` filters the arena's spawner. `GameManager.MainFloorY` now asks
+`MapDocumentQueries.MainFloorY` (same rule, in data). New public hooks:
+`CharacterController.Launch(upSpeed)`, `BaseFoe.Provoke()`, `BaseFoe.SkyCoverHides`,
+`TsunamiTrigger.Fire()/Armed`. Greybox kinds: `core.grey_cloud`, `core.grey_springboard`,
+`core.grey_bell`, `core.grey_fruit_tree`, `core.grey_breakable` (mapkit `grey("cloud" | "springboard"
+| "bell" | "fruit_tree" | "breakable", …, props={…})`). Blueprint `behaviour` strings → these kinds
+plus `props` (`"springboard 12 m"` → `grey("springboard", line=…, props={"launchM": 12})`).
+
+**Checks** — build 0 warnings; content `OK (2169)`; run `OK (2134)`; boss `OK (298)`; testing
+`OK (90)`; editor `OK (25)`; studio `OK (19)`.
+
+**Open questions / not done**
+- §13's "a `crabSafe` top is out of a crab's reach (the redrawn crab's contact box)" is not checked:
+  the crab redesign lives on another branch; the tag is carried and ready.
+- §13's "every VK map: every claim point is reached by the run check's walker" waits for the maps.
+- A `MapHitTarget` is struck by melee (radius) attacks; a projectile that only collides with bodies
+  passes through it. Protect's core and Destroy's objectives do not ride moving parts yet, and the
+  Destroy mission does not use `breakable` objects yet (its objectives are still spawned).
+- A behaviour's hit target stays where its object was at rest (a moving bell would leave it behind).
+- The tsunami runs from the east only (`From: "west"` needs the wave to sweep east).
+
+## After v0.14.2 (merged back)
+
+- v0.14.2 (f8edbc0) is merged into this branch (701a4c3). The three `.cs.uid` files both sides
+  generated take the landed ids; the uids of every script added since are committed.
+- New content-check rule, from the integrator's seabed fix: every water object must have a bed —
+  ground, a solid or a one-way between its top and the map's bottom under every half metre of its
+  width (ground running under the sea counts). A self-test proves it fails a pool with no floor.
+  The ten VK greyboxes pass. Content `OK (2592)`; run 2134, boss 298, testing 90, editor 25,
+  studio 19 on the merged tree.
+- KNOWLEDGE caveat: *Godot writes a `.cs.uid` beside a new script on its first import/run, and the
+  repo tracks them* — two branches that each import a new script get different ids for it (an
+  add/add conflict). Rule: commit the uid with the script; on a conflict take the side that
+  landed first (scenes here name scripts by path, so the id is not referenced).

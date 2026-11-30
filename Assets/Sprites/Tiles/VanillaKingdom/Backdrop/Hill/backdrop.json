@@ -1,0 +1,159 @@
+{
+ "about": "A backdrop layer set, far to near (Tools/realm_art/backdrop.py wrote it; Tools/realm_maps/backdrops.py lays it). Metres; places are on the start screen, x from its left edge, y from the horizon (down is +). Kit pieces move with the battlefield and are placed by the map builder: x from the concept frame's left edge, y from the walking line (up is -).",
+ "realm": "VanillaKingdom",
+ "area": "Hill",
+ "tileSet": "vk",
+ "canvas": "#F4A89F",
+ "viewMeters": [
+  36.0,
+  20.25
+ ],
+ "horizonMeters": 11.256696428571429,
+ "parallaxY": 0.04,
+ "layers": [
+  {
+   "name": "Sky",
+   "parallaxX": 0.02,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.vkh_sky",
+     "sizeMeters": [
+      38.0,
+      24.0
+     ],
+     "atMeters": [
+      -1.0,
+      -12.006696428571429
+     ],
+     "waterFx": "sea top=0.5003"
+    },
+    {
+     "tile": "deco.vkh_far_2",
+     "sizeMeters": [
+      20.0,
+      4.0
+     ],
+     "atMeters": [
+      9.5,
+      -2.506696428571429
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Far",
+   "parallaxX": 0.06,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.vkh_far_1",
+     "sizeMeters": [
+      22.0,
+      8.0
+     ],
+     "atMeters": [
+      -0.5,
+      -11.006696428571429
+     ]
+    },
+    {
+     "tile": "deco.vkh_far_3",
+     "sizeMeters": [
+      10.0,
+      2.0
+     ],
+     "atMeters": [
+      18.5,
+      -7.006696428571429
+     ]
+    },
+    {
+     "tile": "deco.vkh_far_4",
+     "sizeMeters": [
+      12.0,
+      6.0
+     ],
+     "atMeters": [
+      25.0,
+      -12.006696428571429
+     ]
+    },
+    {
+     "tile": "deco.vkh_far_5",
+     "sizeMeters": [
+      10.0,
+      2.0
+     ],
+     "atMeters": [
+      28.0,
+      -6.506696428571429
+     ]
+    },
+    {
+     "tile": "deco.vkh_far_6",
+     "sizeMeters": [
+      8.0,
+      4.0
+     ],
+     "atMeters": [
+      30.0,
+      -2.506696428571429
+     ]
+    },
+    {
+     "tile": "deco.vkh_far_6_refl",
+     "sizeMeters": [
+      2.0,
+      2.0
+     ],
+     "atMeters": [
+      31.5,
+      0.4933035714285712
+     ],
+     "waterFx": "ripple"
+    }
+   ]
+  },
+  {
+   "name": "Middle",
+   "parallaxX": 0.2,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.vkh_mid_1",
+     "sizeMeters": [
+      32.0,
+      10.0
+     ],
+     "atMeters": [
+      -0.5,
+      -5.006696428571429
+     ]
+    },
+    {
+     "tile": "deco.vkh_mid_1_refl",
+     "sizeMeters": [
+      32.0,
+      6.0
+     ],
+     "atMeters": [
+      -0.5,
+      1.9933035714285712
+     ],
+     "waterFx": "ripple"
+    }
+   ]
+  }
+ ],
+ "kit": []
+}

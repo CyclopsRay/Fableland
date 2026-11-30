@@ -886,6 +886,7 @@ public partial class MapBrowser : Control
     {
         string name = _createName.Text?.Trim();
         var doc = MapDocument.CreateNew(string.IsNullOrEmpty(name) ? "Untitled" : name);
+        doc.Bounds = MapBounds.Sealed;   // MapObjects.gdd §9: a new map is sealed
 
         int choice = _createRealm.Selected;
         string set = choice >= 0 && choice < _createRealmIds.Count ? _createRealmIds[choice] : null;

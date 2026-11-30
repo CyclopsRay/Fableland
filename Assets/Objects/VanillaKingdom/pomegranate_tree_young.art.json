@@ -1,0 +1,105 @@
+{
+ "kind": "vk.pomegranate_tree",
+ "category": "plant",
+ "sprite": "pomegranate_tree_young.png",
+ "sizePx": [
+  345,
+  352
+ ],
+ "sizeM": [
+  5.39,
+  5.5
+ ],
+ "pivotPx": [
+  163.5,
+  352.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "soft",
+   "geometry": "ellipse",
+   "centre": [
+    9.0,
+    -229.5
+   ],
+   "radii": [
+    171.5,
+    121.5
+   ],
+   "tags": [
+    "crown",
+    "skyCover"
+   ],
+   "heightM": [
+    1.69,
+    5.48
+   ]
+  },
+  {
+   "role": "trigger",
+   "geometry": "polygon",
+   "points": [
+    [
+     -18.5,
+     -99.0
+    ],
+    [
+     36.5,
+     -99.0
+    ],
+    [
+     36.5,
+     0.0
+    ],
+    [
+     -18.5,
+     0.0
+    ]
+   ],
+   "tags": [
+    "trunk"
+   ],
+   "behaviour": {
+    "type": "shake",
+    "drops": "vk.pomegranate_fruit",
+    "count": 3,
+    "cooldownSeconds": 15
+   }
+  }
+ ],
+ "parts": [],
+ "sockets": {
+  "fruit_1": [
+   -53.5,
+   -176.0
+  ],
+  "fruit_2": [
+   8.5,
+   -155.0
+  ],
+  "fruit_3": [
+   71.5,
+   -176.0
+  ]
+ },
+ "notes": [],
+ "provenance": {
+  "sheet": "VKC-VK-ORCH-TREES",
+  "piece": 2,
+  "boxInSheet": [
+   1286,
+   403,
+   1695,
+   820
+  ],
+  "scale": 0.8441,
+  "input": "VKC-VK-ORCHARD-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 07:18",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Four separate objects copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Three pomegranate trees, each whole from the foot of its trunk to the top of its crown: a short twisted grey-brown trunk and a broad round crown of dark green leaves heavy with ripe red pomegranates — left a wide tree, middle a taller tree, right a smaller young tree. Bottom right corner, small: one single ripe red pomegranate fruit. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/39b464b5-f52e-4f16-be98-20e618f4c786/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}

@@ -1,0 +1,407 @@
+{
+ "kind": "vk.lighthouse",
+ "category": "structure",
+ "sprite": "lighthouse.png",
+ "sizePx": [
+  773,
+  1280
+ ],
+ "sizeM": [
+  12.08,
+  20.0
+ ],
+ "pivotPx": [
+  386.5,
+  1280.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "solid",
+   "geometry": "polygon",
+   "points": [
+    [
+     -385.5,
+     0.0
+    ],
+    [
+     -385.0,
+     -9.0
+    ],
+    [
+     -360.0,
+     -94.0
+    ],
+    [
+     -351.0,
+     -144.0
+    ],
+    [
+     -335.0,
+     -199.0
+    ],
+    [
+     -325.0,
+     -218.0
+    ],
+    [
+     -324.0,
+     -279.0
+    ],
+    [
+     -299.0,
+     -368.0
+    ],
+    [
+     -298.0,
+     -664.0
+    ],
+    [
+     -292.0,
+     -674.0
+    ],
+    [
+     -279.0,
+     -681.0
+    ],
+    [
+     -278.0,
+     -698.0
+    ],
+    [
+     -250.0,
+     -700.0
+    ],
+    [
+     -246.0,
+     -706.0
+    ],
+    [
+     -230.0,
+     -706.0
+    ],
+    [
+     -228.0,
+     -693.0
+    ],
+    [
+     -212.0,
+     -691.0
+    ],
+    [
+     -209.0,
+     -671.0
+    ],
+    [
+     -193.0,
+     -671.0
+    ],
+    [
+     -182.0,
+     -734.0
+    ],
+    [
+     -166.0,
+     -734.0
+    ],
+    [
+     -161.0,
+     -703.0
+    ],
+    [
+     -140.0,
+     -701.0
+    ],
+    [
+     -123.0,
+     -707.0
+    ],
+    [
+     -120.0,
+     -742.0
+    ],
+    [
+     91.0,
+     -742.0
+    ],
+    [
+     102.0,
+     -733.0
+    ],
+    [
+     105.0,
+     -724.0
+    ],
+    [
+     113.0,
+     -723.0
+    ],
+    [
+     116.0,
+     -712.0
+    ],
+    [
+     135.0,
+     -712.0
+    ],
+    [
+     137.0,
+     -722.0
+    ],
+    [
+     153.0,
+     -722.0
+    ],
+    [
+     154.0,
+     -646.0
+    ],
+    [
+     176.0,
+     -644.0
+    ],
+    [
+     179.0,
+     -646.0
+    ],
+    [
+     180.0,
+     -741.0
+    ],
+    [
+     197.0,
+     -742.0
+    ],
+    [
+     198.0,
+     -642.0
+    ],
+    [
+     201.0,
+     -634.0
+    ],
+    [
+     205.0,
+     -633.0
+    ],
+    [
+     210.0,
+     -568.0
+    ],
+    [
+     218.0,
+     -563.0
+    ],
+    [
+     219.0,
+     -552.0
+    ],
+    [
+     227.0,
+     -550.0
+    ],
+    [
+     229.0,
+     -540.0
+    ],
+    [
+     235.0,
+     -539.0
+    ],
+    [
+     238.0,
+     -531.0
+    ],
+    [
+     240.0,
+     -406.0
+    ],
+    [
+     255.0,
+     -366.0
+    ],
+    [
+     265.0,
+     -291.0
+    ],
+    [
+     271.0,
+     -282.0
+    ],
+    [
+     298.0,
+     -271.0
+    ],
+    [
+     307.0,
+     -263.0
+    ],
+    [
+     320.0,
+     -242.0
+    ],
+    [
+     340.0,
+     -173.0
+    ],
+    [
+     346.0,
+     -121.0
+    ],
+    [
+     367.0,
+     -77.0
+    ],
+    [
+     385.0,
+     -5.0
+    ],
+    [
+     385.5,
+     0.0
+    ]
+   ],
+   "tags": [
+    "rock"
+   ]
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -103.5,
+     -948.0
+    ],
+    [
+     31.5,
+     -948.0
+    ]
+   ],
+   "tags": [
+    "gallery"
+   ],
+   "heightM": 14.81
+  },
+  {
+   "role": "solid",
+   "geometry": "polyline",
+   "points": [
+    [
+     -77.0,
+     -1228.0
+    ],
+    [
+     -61.0,
+     -1244.0
+    ],
+    [
+     -48.0,
+     -1251.0
+    ],
+    [
+     -46.0,
+     -1272.0
+    ],
+    [
+     -37.0,
+     -1278.0
+    ],
+    [
+     -30.0,
+     -1275.0
+    ],
+    [
+     -27.0,
+     -1270.0
+    ],
+    [
+     -24.0,
+     -1251.0
+    ],
+    [
+     -6.0,
+     -1239.0
+    ],
+    [
+     11.0,
+     -1217.0
+    ],
+    [
+     20.0,
+     -1212.0
+    ],
+    [
+     21.0,
+     -1146.0
+    ],
+    [
+     37.0,
+     -1145.0
+    ],
+    [
+     39.0,
+     -848.0
+    ],
+    [
+     48.0,
+     -745.0
+    ],
+    [
+     49.0,
+     -740.0
+    ],
+    [
+     56.0,
+     -750.0
+    ],
+    [
+     63.0,
+     -748.0
+    ],
+    [
+     67.0,
+     -751.0
+    ],
+    [
+     68.0,
+     -827.0
+    ],
+    [
+     77.0,
+     -838.0
+    ]
+   ],
+   "tags": [
+    "dome",
+    "round"
+   ]
+  }
+ ],
+ "parts": [],
+ "sockets": {
+  "nest": [
+   -0.5,
+   -1203.0
+  ]
+ },
+ "notes": [],
+ "provenance": {
+  "sheet": "VKC-VK-HARB-LIGHT",
+  "piece": 0,
+  "boxInSheet": [
+   30,
+   87,
+   995,
+   1684
+  ],
+  "scale": 0.8015,
+  "input": "VKC-VK-TOWN-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 07:20",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. One object copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. The harbour's lighthouse on its rock, whole and alone: a red-and-white striped round tower with a railed gallery near the top and a domed lantern room, standing on a rugged rock of warm stone that steps down in two broad ledges to its base; the rock's base is one straight level waterline, with no water. It fills the full height of the picture. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/3c73e1cf-d583-47d9-b0c1-bad154cfd8d4/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}

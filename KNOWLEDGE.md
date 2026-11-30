@@ -200,6 +200,57 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The map editor's Objects mode, the collider studio and moving parts — ten caveats (v0.14.3, the `map-objects` session's phases 2–5, landed)
+- **Synthetic mouse events do not reach the GUI in a headless run** (keys do): a scripted click
+  through `Viewport.PushInput` or `Input.ParseInputEvent` never reached the canvas. Rule: a headless
+  check drives a Control by calling its `_GuiInput` with local positions, and the Control reads the
+  cursor from the events it gets (`GridView.MouseWorld`), never `GetLocalMousePosition()`. Why: a
+  headless display server has no OS cursor.
+- **An undo step swaps in copies:** `ObjectsCommand` restores the layer's object list from a
+  snapshot, so a `PlacedObject` reference held across a gesture goes stale — keep selection by id.
+- **A word-wrapped Label in a container with no width runs away in height** (the studio's canvas
+  came out 7,529 px tall): give every autowrap Label a minimum width or a parent that fixes one;
+  wrapping at width 0 puts each word on its own line.
+- **`SetAnchorsPreset(FullRect)` keeps the offsets:** a Control made in code is still 0 × 0 after
+  it. Use `SetAnchorsAndOffsetsPreset`.
+- **Frame a view on its first draw with a real size,** not in `_Ready` (nor deferred): the size is
+  0 until layout runs.
+- **Pillow's `ImageDraw` on an RGBA image writes the colour, it does not blend:** draw translucent
+  overlays on a layer of their own and `alpha_composite` it.
+- **Godot renames siblings that share a name to `@Type@<id>`,** an id that differs between builds:
+  the arena-vs-Playtest pose parity failed on three sail volumes. Give siblings unique names
+  (`o1_sails_soft0…3`) and never key a comparison on an auto-renamed name.
+- **A carry probe must start where the moving thing is now:** after a 10 s probe the sails had
+  turned 200° and the "up-right" sail pointed into the tower; pick the piece by its current pose.
+- **Rotation sign: positive degrees turn clockwise on screen** (Godot's y-down sense). The art note
+  said "−20°/s (clockwise)" in a y-up habit and the sails turned the wrong way; `windmill` turns at
+  +20°/s. The design blueprints (`Docs/VanillaKingdomMaps/blueprints.json`) are h-up: there −20 is
+  clockwise, so a builder flips the sign.
+- **A new script's `.cs.uid` is written on its first import, and the repo tracks them:** two
+  branches that each import a new script get different ids (an add/add conflict at the merge).
+  Commit the uid with the script; on a conflict take the side that landed first (scenes here name
+  scripts by path, so the id is not referenced).
+
+### Tripo free sheets: "black with a halo" is a transparent PNG, and the pane's background tabs stall (v0.14.3, the `vk-art-kit` session, landed)
+- **"Black with a halo" is not a failure (corrects the v0.13.2 caveats that re-rolled such sheets).**
+  Symptom: free sheets looked black with glowing halos in Tripo's page and in JPG previews and were
+  re-rolled six times here (earlier sessions marked `VKC-VK-CASTLE-TOWER`, `-CASTLE-NEAR`,
+  `-CASTLE-NEAR-B`, `-TOWN-FORE`, `-WATERHOUSES` "no" for the same look). Rule: read the original's
+  alpha before re-rolling — GPT Image 2.5 often returns RGBA with alpha 0 behind the pieces (the
+  halo is colour left in clear pixels); `vk_objects.sheet` takes that alpha as the matte and
+  `fetch_tripo_images.py` previews a transparent original on a checkerboard. Why: the page and a JPG
+  drop the alpha.
+- **A background tab of the built-in browser stalls page scripts:** timers throttle to once a
+  minute and lazy lists never load, so a batch stalled half-submitted. Check
+  `document.visibilityState`; if `hidden`, open the page in a new tab (it comes up visible) and
+  close the stale one.
+- **Tripo's page traps:** a promo dialog swallows the Generate click (close any `[role=dialog]`
+  first); free sheets all start with the same key sentence, so harvest by a phrase unique to each;
+  a run of submissions in one JS call outlives the tool's 45 s (start it detached, log to `window`);
+  an aspect button toggles (click only when its `data-state` is not `on`); a history picture can
+  come back as 2.4 KB of XML (fetch with `cache: 'no-store'` and check the size). The full list:
+  `Docs/_handoff/vk-art-kit.md`.
+
 ### Map objects (format 4) — six caveats from building phase 1 (v0.14.2, the `map-objects` session's branch, landed)
 - **Node names cannot carry data.** Symptom: bodies named `o1:solid` / `o1/sails` were not found by
   name. Rule: Godot replaces `. : @ / " %` in node names; keep an object's id in meta

@@ -1,0 +1,402 @@
+{
+ "kind": "vk.gazebo",
+ "category": "structure",
+ "sprite": "gazebo.png",
+ "sizePx": [
+  559,
+  704
+ ],
+ "sizeM": [
+  8.73,
+  11.0
+ ],
+ "pivotPx": [
+  284.0,
+  704.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "solid",
+   "geometry": "polygon",
+   "points": [
+    [
+     -284.0,
+     0.0
+    ],
+    [
+     -283.5,
+     -48.0
+    ],
+    [
+     -275.5,
+     -54.0
+    ],
+    [
+     -270.5,
+     -52.0
+    ],
+    [
+     -264.5,
+     -86.0
+    ],
+    [
+     -259.5,
+     -88.0
+    ],
+    [
+     -258.5,
+     -81.0
+    ],
+    [
+     -256.5,
+     -99.0
+    ],
+    [
+     -255.5,
+     -90.0
+    ],
+    [
+     -253.5,
+     -99.0
+    ],
+    [
+     -129.5,
+     -99.0
+    ],
+    [
+     -128.5,
+     -96.0
+    ],
+    [
+     -124.5,
+     -99.0
+    ],
+    [
+     -57.5,
+     -99.0
+    ],
+    [
+     -56.5,
+     -95.0
+    ],
+    [
+     15.5,
+     -94.0
+    ],
+    [
+     50.5,
+     -94.0
+    ],
+    [
+     51.5,
+     -99.0
+    ],
+    [
+     124.5,
+     -99.0
+    ],
+    [
+     125.5,
+     -96.0
+    ],
+    [
+     126.5,
+     -99.0
+    ],
+    [
+     245.5,
+     -99.0
+    ],
+    [
+     253.5,
+     -97.0
+    ],
+    [
+     258.5,
+     -78.0
+    ],
+    [
+     262.5,
+     -78.0
+    ],
+    [
+     265.5,
+     -72.0
+    ],
+    [
+     266.5,
+     -57.0
+    ],
+    [
+     274.5,
+     -50.0
+    ],
+    [
+     275.0,
+     0.0
+    ]
+   ],
+   "tags": [
+    "plinth"
+   ]
+  },
+  {
+   "role": "screen",
+   "geometry": "polygon",
+   "points": [
+    [
+     -215.0,
+     -352.0
+    ],
+    [
+     -145.0,
+     -352.0
+    ],
+    [
+     -145.0,
+     -113.0
+    ],
+    [
+     -215.0,
+     -113.0
+    ]
+   ],
+   "tags": [
+    "column"
+   ]
+  },
+  {
+   "role": "screen",
+   "geometry": "polygon",
+   "points": [
+    [
+     -107.0,
+     -352.0
+    ],
+    [
+     -73.0,
+     -352.0
+    ],
+    [
+     -73.0,
+     -113.0
+    ],
+    [
+     -107.0,
+     -113.0
+    ]
+   ],
+   "tags": [
+    "column"
+   ]
+  },
+  {
+   "role": "screen",
+   "geometry": "polygon",
+   "points": [
+    [
+     67.0,
+     -352.0
+    ],
+    [
+     102.0,
+     -352.0
+    ],
+    [
+     102.0,
+     -113.0
+    ],
+    [
+     67.0,
+     -113.0
+    ]
+   ],
+   "tags": [
+    "column"
+   ]
+  },
+  {
+   "role": "screen",
+   "geometry": "polygon",
+   "points": [
+    [
+     121.0,
+     -352.0
+    ],
+    [
+     197.0,
+     -352.0
+    ],
+    [
+     197.0,
+     -113.0
+    ],
+    [
+     121.0,
+     -113.0
+    ]
+   ],
+   "tags": [
+    "column"
+   ]
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -217.0,
+     -453.0
+    ],
+    [
+     196.0,
+     -453.0
+    ]
+   ],
+   "tags": [
+    "ring"
+   ],
+   "heightM": 7.08
+  },
+  {
+   "role": "solid",
+   "geometry": "polyline",
+   "points": [
+    [
+     -216.5,
+     -487.0
+    ],
+    [
+     -202.5,
+     -491.0
+    ],
+    [
+     -195.5,
+     -515.0
+    ],
+    [
+     -177.5,
+     -550.0
+    ],
+    [
+     -161.5,
+     -572.0
+    ],
+    [
+     -137.5,
+     -596.0
+    ],
+    [
+     -86.5,
+     -628.0
+    ],
+    [
+     -53.5,
+     -640.0
+    ],
+    [
+     -27.5,
+     -644.0
+    ],
+    [
+     -23.5,
+     -653.0
+    ],
+    [
+     -16.5,
+     -654.0
+    ],
+    [
+     -15.5,
+     -683.0
+    ],
+    [
+     -7.5,
+     -689.0
+    ],
+    [
+     -1.5,
+     -704.0
+    ],
+    [
+     2.5,
+     -688.0
+    ],
+    [
+     10.5,
+     -683.0
+    ],
+    [
+     11.5,
+     -655.0
+    ],
+    [
+     18.5,
+     -653.0
+    ],
+    [
+     22.5,
+     -644.0
+    ],
+    [
+     53.5,
+     -638.0
+    ],
+    [
+     92.5,
+     -622.0
+    ],
+    [
+     134.5,
+     -592.0
+    ],
+    [
+     151.5,
+     -574.0
+    ],
+    [
+     169.5,
+     -548.0
+    ],
+    [
+     186.5,
+     -512.0
+    ],
+    [
+     192.5,
+     -491.0
+    ],
+    [
+     207.5,
+     -486.0
+    ]
+   ],
+   "tags": [
+    "dome",
+    "round"
+   ]
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "VKC-VK-GARD-GAZEBO",
+  "piece": 0,
+  "boxInSheet": [
+   137,
+   30,
+   877,
+   962
+  ],
+  "scale": 0.7554,
+  "input": "VKC-VK-GARDEN-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 07:20",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. One object copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. The open white gazebo of a royal garden, whole and alone: a low round stone plinth with two steps, four slender white columns, a round entablature ring on top of them, and a coral dome with a small finial. It stands on one straight level base line and fills most of the picture. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/ac990658-4557-4923-a744-f5a1887ea8ce/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}

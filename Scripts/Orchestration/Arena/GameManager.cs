@@ -147,6 +147,7 @@ public partial class GameManager : Node2D
     private System.Collections.Generic.List<Vector2> _surfacePoints = new();
     private readonly System.Collections.Generic.List<CombatMapSpawnPoint> _authoredEnemySpawns = new();
     private readonly System.Collections.Generic.List<Vector2> _authoredLevelGoalSpawns = new();
+    private CombatMapBuild _mapBuild;
     private readonly System.Collections.Generic.List<Vector2> _authoredRespawnSpawns = new();
     private bool _usingAuthoredMap;
     private float _authoredMapWidth;
@@ -485,6 +486,7 @@ public partial class GameManager : Node2D
         _authoredEnemySpawns.AddRange(build.EnemySpawns);
         // A goal object may serve only some goals (MapObjects.gdd §5 `for`); a tile goal serves all.
         _authoredLevelGoalSpawns.AddRange(build.LevelGoalsFor(CombatMapCatalog.GoalFor(_missionType)));
+        _mapBuild = build;   // its motion starts when the countdown ends (MapObjects.gdd §7)
         _authoredRespawnSpawns.AddRange(build.RespawnSpawns);
         _authoredFoeSpawnRules = document.FoeSpawnRules;
         _floorY = MainFloorY(document);
@@ -566,27 +568,8 @@ public partial class GameManager : Node2D
     /// on (full-height side walls ignored) — the broad floor a fight happens on, not a ledge
     /// or a tower. Read from the document, so it is known before physics has run.
     /// </summary>
-    public static float MainFloorY(MapDocument document)
-    {
-        MapLayerData battlefield = null;
-        foreach (MapLayerData layer in document?.Layers ?? new System.Collections.Generic.List<MapLayerData>())
-            if (layer.Role == MapLayerData.RoleBattlefield) { battlefield = layer; break; }
-        if (battlefield == null) return ArenaBuilder.GroundTopY;
-
-        var top = new System.Collections.Generic.Dictionary<int, int>();
-        foreach (PlacedTile tile in battlefield.Tiles)
-        {
-            if (tile?.DefId == null || !tile.DefId.StartsWith("ground.", System.StringComparison.Ordinal)) continue;
-            top[tile.X] = top.TryGetValue(tile.X, out int y) ? Mathf.Min(y, tile.Y) : tile.Y;
-        }
-        var votes = new System.Collections.Generic.Dictionary<int, int>();
-        foreach (int row in top.Values)
-            if (row > 1) votes[row] = votes.TryGetValue(row, out int n) ? n + 1 : 1;   // row ≤ 1: a side wall
-        int best = -1, bestVotes = 0;
-        foreach (var vote in votes)
-            if (vote.Value > bestVotes || (vote.Value == bestVotes && vote.Key > best)) { best = vote.Key; bestVotes = vote.Value; }
-        return best < 0 ? ArenaBuilder.GroundTopY : best * MapGrid.PixelsPerCell;
-    }
+    public static float MainFloorY(MapDocument document) =>
+        MapDocumentQueries.MainFloorY(document, ArenaBuilder.GroundTopY);
 
     private static void ClearChildren(Node parent)
     {
@@ -1033,6 +1016,7 @@ public partial class GameManager : Node2D
         {
             // Grace just ended — release all deferred waves, then let the mission resume.
             _graceTimer = -1f;
+            _mapBuild?.Motion?.Start();   // map motion runs on the fight clock (MapObjects.gdd §7)
             Spawner?.OpenSpawnGate();
             RaiseFlow("countdown.go");
             RaiseFlow("mission.start", MissionTag(_missionType), _nodeLevel);
@@ -1406,6 +1390,8 @@ public partial class GameManager : Node2D
 
     private bool IsEligibleFoeSpawn(CombatMapSpawnPoint point, bool aerial)
     {
+        // A nest object may serve one foe type (MapObjects.gdd §5, its `foe` prop): crab or gull.
+        if (point.Foe != null && point.Foe != (aerial ? "gull" : "crab")) return false;
         if (!aerial)
         {
             int? maxY = _authoredFoeSpawnRules?.CrabMaxCellY;
@@ -1452,6 +1438,22 @@ public partial class GameManager : Node2D
         if (_authoredLevelGoalSpawns.Count > 0)
             return _authoredLevelGoalSpawns[rng.Range(0, _authoredLevelGoalSpawns.Count - 1)];
         return RandomPlacementPoint(rng);
+    }
+
+    /// <summary>Puts a mission's objective on a Level Goal point — the same draw as
+    /// <see cref="RandomLevelGoalPoint"/> — and, when that goal rides a moving part (a windmill's
+    /// sail, MapObjects.gdd §7), parents it there so it rides along.</summary>
+    public void PlaceAtLevelGoal(Node2D node, DetRandom rng)
+    {
+        Vector2 point = RandomLevelGoalPoint(rng);
+        Node2D anchor = _mapBuild?.LevelGoalAnchorAt(point);
+        if (anchor != null && node.GetParent() != null)
+        {
+            node.Reparent(anchor, keepGlobalTransform: false);
+            node.Position = Vector2.Zero;
+            return;
+        }
+        node.GlobalPosition = point;
     }
 
     private Vector2 NextRespawnPoint()

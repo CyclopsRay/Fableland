@@ -19,7 +19,7 @@ public static class MapObjectArt
 
     /// <summary>Adds the art of a layer's objects to its parallax node, in list order (after the
     /// layer's tiles, so objects stand in front of the terrain they are placed on).</summary>
-    public static void AddLayerObjects(MapLayerData layer, MapParallaxLayer node, string logTag)
+    public static void AddLayerObjects(MapLayerData layer, MapParallaxLayer node, string logTag, MapObjectMotion motion = null)
     {
         if (layer?.Objects == null || node == null) return;
         Dictionary<string, PlacedObject> index = ObjectPlacement.Index(layer);
@@ -32,15 +32,20 @@ public static class MapObjectArt
                 continue;
             }
             if (kind.IsMarker) continue;    // markers are gameplay points, with nothing to show in play
-            Node2D host = Create(o, kind, ObjectPlacement.FrameOf(o, index));
+            Node2D host = Create(o, kind, ObjectPlacement.FrameOf(o, index), motion);
             if (host == null) continue;
+            if (motion != null && ObjectPlacement.Moves(o, index))
+            {
+                PlacedObject placed = o;
+                motion.Add(host, t => ObjectPlacement.FrameOf(placed, index, t), mirror: true);   // it rides
+            }
             if (IsHazardKind(kind)) host.AddToGroup(MapVisualBuilder.HazardArtGroup);
             node.AddVisual(host);
         }
     }
 
     /// <summary>One object's art under a host at <paramref name="frame"/>.</summary>
-    public static Node2D Create(PlacedObject o, ObjectKind kind, ObjectFrame frame)
+    public static Node2D Create(PlacedObject o, ObjectKind kind, ObjectFrame frame, MapObjectMotion motion = null)
     {
         var host = new Node2D
         {
@@ -57,13 +62,13 @@ public static class MapObjectArt
         else AddGreybox(host, ObjectPlacement.LocalColliders(o, kind));
 
         ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
-        if (geometry != null) AddParts(host, geometry.Parts, drawColliders: kind.Art == null && !kind.IsAdapter);
+        if (geometry != null) AddParts(host, geometry.Parts, drawColliders: kind.Art == null && !kind.IsAdapter, motion);
 
         if (HasScreen(o, kind)) host.ZIndex = MapVisualBuilder.CloseviewZIndex;
         return host;
     }
 
-    private static void AddParts(Node2D parent, IReadOnlyList<PartGeometry> parts, bool drawColliders)
+    private static void AddParts(Node2D parent, IReadOnlyList<PartGeometry> parts, bool drawColliders, MapObjectMotion motion)
     {
         foreach (PartGeometry part in parts)
         {
@@ -79,7 +84,12 @@ public static class MapObjectArt
             if (part.Def.Art != null) AddSprite(node, part.Def.Art);
             else if (drawColliders) AddGreybox(node, part.Colliders);
             parent.AddChild(node);
-            AddParts(node, part.Parts, drawColliders);
+            if (motion != null && part.Def.Motion != null)
+            {
+                PartDef def = part.Def;   // a part's pose in its parent's frame, at fight time
+                motion.Add(node, t => ObjectPlacement.PartFrame(ObjectFrame.Identity, def, t), mirror: false);
+            }
+            AddParts(node, part.Parts, drawColliders, motion);
         }
     }
 

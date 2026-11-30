@@ -1,6 +1,6 @@
 {
   "id": "core.spawn",
-  "displayName": "Character spawn",
+  "displayName": "Spawn",
   "realm": "core",
   "category": "marker",
   "colliders": [],

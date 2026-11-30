@@ -1,0 +1,540 @@
+{
+  "id": "vk.windmill",
+  "displayName": "Windmill",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/windmill.png",
+    "pivot": [
+      358.5,
+      1280
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -270.5,
+          -657
+        ],
+        [
+          258.5,
+          -657
+        ]
+      ],
+      "tags": [
+        "balcony"
+      ]
+    },
+    {
+      "role": "solid",
+      "shape": "polygon",
+      "points": [
+        [
+          -358.5,
+          0
+        ],
+        [
+          -358,
+          -76
+        ],
+        [
+          -353,
+          -85
+        ],
+        [
+          -350,
+          -122
+        ],
+        [
+          -340,
+          -127
+        ],
+        [
+          -338,
+          -156
+        ],
+        [
+          -331,
+          -164
+        ],
+        [
+          -324,
+          -158
+        ],
+        [
+          -317,
+          -161
+        ],
+        [
+          -316,
+          -313
+        ],
+        [
+          -309,
+          -331
+        ],
+        [
+          -301,
+          -333
+        ],
+        [
+          -300,
+          -347
+        ],
+        [
+          -294,
+          -351
+        ],
+        [
+          -293,
+          -464
+        ],
+        [
+          -289,
+          -481
+        ],
+        [
+          -282,
+          -484
+        ],
+        [
+          -276,
+          -474
+        ],
+        [
+          -271,
+          -492
+        ],
+        [
+          -264,
+          -490
+        ],
+        [
+          -263,
+          -477
+        ],
+        [
+          -262,
+          -540
+        ],
+        [
+          -257,
+          -556
+        ],
+        [
+          -252,
+          -557
+        ],
+        [
+          -247,
+          -617
+        ],
+        [
+          232,
+          -617
+        ],
+        [
+          233,
+          -397
+        ],
+        [
+          252,
+          -116
+        ],
+        [
+          256,
+          -108
+        ],
+        [
+          264,
+          -121
+        ],
+        [
+          271,
+          -116
+        ],
+        [
+          275,
+          -123
+        ],
+        [
+          277,
+          -106
+        ],
+        [
+          285,
+          -113
+        ],
+        [
+          293,
+          -87
+        ],
+        [
+          296,
+          -112
+        ],
+        [
+          300,
+          -87
+        ],
+        [
+          306,
+          -92
+        ],
+        [
+          310,
+          -86
+        ],
+        [
+          324,
+          -85
+        ],
+        [
+          330,
+          -58
+        ],
+        [
+          331,
+          -86
+        ],
+        [
+          337,
+          -85
+        ],
+        [
+          339,
+          -68
+        ],
+        [
+          344,
+          -69
+        ],
+        [
+          351,
+          -57
+        ],
+        [
+          355,
+          -37
+        ],
+        [
+          355.5,
+          0
+        ]
+      ],
+      "tags": [
+        "tower"
+      ]
+    },
+    {
+      "role": "solid",
+      "shape": "polyline",
+      "points": [
+        [
+          -226,
+          -938
+        ],
+        [
+          -181,
+          -997
+        ],
+        [
+          -175,
+          -1010
+        ],
+        [
+          -147,
+          -1043
+        ],
+        [
+          -141,
+          -1056
+        ],
+        [
+          -82,
+          -1124
+        ],
+        [
+          -79,
+          -1136
+        ],
+        [
+          -19,
+          -1203
+        ],
+        [
+          -18,
+          -1247
+        ],
+        [
+          -13,
+          -1255
+        ],
+        [
+          -2,
+          -1262
+        ],
+        [
+          0,
+          -1275
+        ],
+        [
+          10,
+          -1279
+        ],
+        [
+          15,
+          -1262
+        ],
+        [
+          28,
+          -1248
+        ],
+        [
+          29,
+          -1203
+        ],
+        [
+          83,
+          -1138
+        ],
+        [
+          85,
+          -1125
+        ],
+        [
+          107,
+          -1100
+        ],
+        [
+          109,
+          -1092
+        ],
+        [
+          141,
+          -1051
+        ],
+        [
+          142,
+          -1044
+        ],
+        [
+          220,
+          -937
+        ]
+      ],
+      "tags": [
+        "cap",
+        "round"
+      ]
+    }
+  ],
+  "sockets": [
+    {
+      "name": "item",
+      "at": [
+        -6.5,
+        -657
+      ]
+    },
+    {
+      "name": "attach:sails",
+      "at": [
+        -13.5,
+        -954
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "sails",
+      "at": [
+        -13.5,
+        -954
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/VanillaKingdom/windmill_sails.png",
+        "pivot": [
+          834,
+          834
+        ]
+      },
+      "colliders": [
+        {
+          "role": "soft",
+          "shape": "polygon",
+          "points": [
+            [
+              224.3,
+              13.3
+            ],
+            [
+              671.2,
+              460.2
+            ],
+            [
+              473.7,
+              657.7
+            ],
+            [
+              26.8,
+              210.8
+            ]
+          ],
+          "tags": [
+            "sail",
+            "carry"
+          ],
+          "soft": {
+            "stagnationIndex": 0.3
+          }
+        },
+        {
+          "role": "soft",
+          "shape": "polygon",
+          "points": [
+            [
+              -14.1,
+              212.1
+            ],
+            [
+              -466.7,
+              664.7
+            ],
+            [
+              -675.2,
+              456.2
+            ],
+            [
+              -222.6,
+              3.6
+            ]
+          ],
+          "tags": [
+            "sail",
+            "carry"
+          ],
+          "soft": {
+            "stagnationIndex": 0.3
+          }
+        },
+        {
+          "role": "soft",
+          "shape": "polygon",
+          "points": [
+            [
+              -204.8,
+              -32.8
+            ],
+            [
+              -668.7,
+              -496.7
+            ],
+            [
+              -488.2,
+              -677.2
+            ],
+            [
+              -24.3,
+              -213.3
+            ]
+          ],
+          "tags": [
+            "sail",
+            "carry"
+          ],
+          "soft": {
+            "stagnationIndex": 0.3
+          }
+        },
+        {
+          "role": "soft",
+          "shape": "polygon",
+          "points": [
+            [
+              25.3,
+              -212.3
+            ],
+            [
+              483.5,
+              -670.5
+            ],
+            [
+              674,
+              -480
+            ],
+            [
+              215.8,
+              -21.8
+            ]
+          ],
+          "tags": [
+            "sail",
+            "carry"
+          ],
+          "soft": {
+            "stagnationIndex": 0.3
+          }
+        }
+      ],
+      "motion": {
+        "type": "rotate",
+        "degPerSec": 20
+      },
+      "sockets": [
+        {
+          "name": "attach:sail_tip_45",
+          "at": [
+            543.1,
+            543.1
+          ]
+        },
+        {
+          "name": "attach:sail_tip_135",
+          "at": [
+            -543.1,
+            543.1
+          ]
+        },
+        {
+          "name": "attach:sail_tip_225",
+          "at": [
+            -543.1,
+            -543.1
+          ]
+        },
+        {
+          "name": "attach:sail_tip_315",
+          "at": [
+            543.1,
+            -543.1
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-HILL-MILL",
+    "piece": 0,
+    "boxInSheet": [
+      48,
+      40,
+      978,
+      1705
+    ],
+    "scale": 0.7688,
+    "input": "VKC-VK-HILL-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 06:49",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. One object copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. The big round windmill from the attached picture, whole and alone, WITHOUT its sails: the tall tower of whitewashed stone from its foot to its coral conical cap, with its arched door, small deep-navy windows and a few short dashes of masonry; just under the cap a wooden balcony with a railing rings the tower, its floor one straight level line; on the front of the cap the round wooden hub where the sails would be fixed, with no sails on it. The tower stands on one straight level base line at the bottom of the picture and the cap's tip nearly reaches the top. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/0097e55d-d111-4a0c-a5f5-ff5074975a47/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py",
+    "notes": [
+      "balcony floor 10.27 m up, hub 14.91 m up (the sails' pivot); the tower is solid only under the balcony floor, so the balcony is a whole floor to stand on"
+    ]
+  }
+}

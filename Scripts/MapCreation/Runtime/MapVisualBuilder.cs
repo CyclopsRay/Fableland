@@ -36,7 +36,7 @@ public static class MapVisualBuilder
 
     /// <summary>Adds one <see cref="MapParallaxLayer"/> per map layer under
     /// <paramref name="parent"/> and returns them so the caller can anchor the parallax.</summary>
-    public static List<MapParallaxLayer> Build(MapDocument document, Node2D parent, string logTag)
+    public static List<MapParallaxLayer> Build(MapDocument document, Node2D parent, string logTag, MapObjectMotion motion = null)
     {
         var layers = new List<MapParallaxLayer>();
         if (document?.Layers == null || parent == null) return layers;
@@ -51,7 +51,7 @@ public static class MapVisualBuilder
             layers.Add(node);
             if (layer.Tiles == null)
             {
-                MapObjectArt.AddLayerObjects(layer, node, logTag);
+                MapObjectArt.AddLayerObjects(layer, node, logTag, motion);
                 continue;
             }
 
@@ -73,8 +73,9 @@ public static class MapVisualBuilder
                 if (def.Category == TileCategory.Hazard) visual.AddToGroup(HazardArtGroup);
                 node.AddVisual(visual);
             }
-            // MapObjects.gdd §5: a layer's objects draw after its tiles, in list order.
-            MapObjectArt.AddLayerObjects(layer, node, logTag);
+            // MapObjects.gdd §5: a layer's objects draw after its tiles, in list order; moving ones
+            // are posed by the map's motion (§7) when the caller plays the map.
+            MapObjectArt.AddLayerObjects(layer, node, logTag, motion);
         }
         return layers;
     }

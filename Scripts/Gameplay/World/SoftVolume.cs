@@ -55,6 +55,11 @@ public partial class SoftVolume : Area2D
     [Export] public float SinkSpeed = 0f;
     [Export] public float Drag = 1f;
     [Export] public Vector2 Flow = Vector2.Zero;
+
+    /// <summary>MapObjects.gdd §7 — a volume that moves (a windmill's sail) carries what is inside
+    /// with its own velocity at the body's point (px/s; for a turn, ω × r). Set by the map's motion
+    /// pass; null for a volume that stays put.</summary>
+    public System.Func<Vector2, Vector2> MotionCarry;
     [Export] public bool IsMedium = true;
     [Export] public bool Swimmable = true;
 
@@ -264,6 +269,16 @@ public sealed class SoftVolumeSet
     public float SinkSpeed { get; private set; }
     public float ExternalDampingMult { get; private set; } = 1f;
     public Vector2 Flow { get; private set; }
+
+    /// <summary>The carry at a body's point: the volumes' steady <see cref="Flow"/> plus, for each
+    /// moving volume the body is in, that volume's own velocity there (MapObjects.gdd §7).</summary>
+    public Vector2 FlowAt(Vector2 point)
+    {
+        Vector2 flow = Flow;
+        foreach (SoftVolume volume in _inside)
+            if (GodotObject.IsInstanceValid(volume) && volume.MotionCarry != null) flow += volume.MotionCarry(point);
+        return flow;
+    }
 
     /// <summary>The downward speed a swimmer settles on when it stops steering: the medium's
     /// absolute SinkSpeed if it sets one (water), else GravityIndex × the body's top speed.</summary>

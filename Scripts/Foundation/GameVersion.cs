@@ -5,5 +5,5 @@
 /// </summary>
 public static class GameVersion
 {
-    public const string Current = "0.14.2";
+    public const string Current = "0.14.3";
 }

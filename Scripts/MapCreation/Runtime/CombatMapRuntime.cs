@@ -27,8 +27,12 @@ public static class CombatMapRuntime
         var physics = new Node2D { Name = "AuthoredMapPhysics" };
         world.AddChild(visuals);
         world.AddChild(physics);
+        // MapObjects.gdd §7: one clock for everything that moves; GameManager starts it when the
+        // countdown ends.
+        result.Motion = new MapObjectMotion();
+        world.AddChild(result.Motion);
 
-        result.ParallaxLayers.AddRange(MapVisualBuilder.Build(document, visuals, LogTag));
+        result.ParallaxLayers.AddRange(MapVisualBuilder.Build(document, visuals, LogTag, result.Motion));
 
         foreach (MapLayerData layer in document.Layers)
         {
@@ -110,13 +114,14 @@ public static class CombatMapRuntime
         }
 
         // Objects (MapObjects.gdd §5) and the map's bounds (§9): the same pass the Playtest runs.
-        MapObjectBuild objects = MapObjectPhysics.Build(document, physics, hazards, LogTag);
+        MapObjectBuild objects = MapObjectPhysics.Build(document, physics, hazards, LogTag, result.Motion);
         result.CharacterSpawns.AddRange(objects.CharacterSpawns);
         result.RespawnSpawns.AddRange(objects.RespawnSpawns);
         result.EnemySpawns.AddRange(objects.EnemySpawns);
-        for (int i = 0; i < result.LevelGoalSpawns.Count; i++) result.LevelGoalFor.Add(null);   // tile goals serve every goal
+        for (int i = 0; i < result.LevelGoalSpawns.Count; i++) { result.LevelGoalFor.Add(null); result.LevelGoalAnchors.Add(null); }   // tile goals serve every goal, and stay put
         result.LevelGoalSpawns.AddRange(objects.LevelGoalSpawns);
         result.LevelGoalFor.AddRange(objects.LevelGoalFor);
+        result.LevelGoalAnchors.AddRange(objects.LevelGoalAnchors);
         result.ObjectShapeCount = objects.ShapeCount;
         result.ObjectBodyCount = objects.BodyCount;
 
@@ -150,6 +155,22 @@ public sealed class CombatMapBuild
     /// <summary>Parallel to <see cref="LevelGoalSpawns"/>: the map goals a point serves (a goal
     /// object's `for`, a perch's `boss`), or null for every goal (every tile goal marker).</summary>
     public readonly List<string[]> LevelGoalFor = new();
+
+    /// <summary>Parallel to <see cref="LevelGoalSpawns"/>: the node a goal on a moving part rides
+    /// (MapObjects.gdd §7), or null.</summary>
+    public readonly List<Node2D> LevelGoalAnchors = new();
+
+    /// <summary>Moves the map's moving pieces from the fight clock (MapObjects.gdd §7). Started by
+    /// the arena at the countdown's end.</summary>
+    public MapObjectMotion Motion;
+
+    /// <summary>The anchor of the goal point at <paramref name="point"/>, if that goal rides a moving part.</summary>
+    public Node2D LevelGoalAnchorAt(Vector2 point)
+    {
+        for (int i = 0; i < LevelGoalSpawns.Count && i < LevelGoalAnchors.Count; i++)
+            if (LevelGoalAnchors[i] != null && LevelGoalSpawns[i].DistanceTo(point) < 0.5f) return LevelGoalAnchors[i];
+        return null;
+    }
 
     /// <summary>Shapes and bodies the map's objects and bounds built (MapObjects.gdd §14 budgets).</summary>
     public int ObjectShapeCount;

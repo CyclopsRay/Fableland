@@ -1,0 +1,340 @@
+{
+ "kind": "vk.fountain",
+ "category": "interactive",
+ "sprite": "fountain.png",
+ "sizePx": [
+  640,
+  469
+ ],
+ "sizeM": [
+  10.0,
+  7.33
+ ],
+ "pivotPx": [
+  317.5,
+  469.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "solid",
+   "geometry": "polygon",
+   "points": [
+    [
+     -316.5,
+     0.0
+    ],
+    [
+     -316.0,
+     -140.0
+    ],
+    [
+     -309.0,
+     -151.0
+    ],
+    [
+     -287.0,
+     -157.0
+    ],
+    [
+     -166.0,
+     -168.0
+    ],
+    [
+     -163.0,
+     -169.0
+    ],
+    [
+     -159.0,
+     -188.0
+    ],
+    [
+     -118.0,
+     -188.0
+    ],
+    [
+     -114.0,
+     -171.0
+    ],
+    [
+     -80.0,
+     -173.0
+    ],
+    [
+     -77.0,
+     -188.0
+    ],
+    [
+     -61.0,
+     -188.0
+    ],
+    [
+     -58.0,
+     -173.0
+    ],
+    [
+     -48.0,
+     -174.0
+    ],
+    [
+     -43.0,
+     -188.0
+    ],
+    [
+     53.0,
+     -188.0
+    ],
+    [
+     54.0,
+     -174.0
+    ],
+    [
+     62.0,
+     -173.0
+    ],
+    [
+     67.0,
+     -174.0
+    ],
+    [
+     68.0,
+     -188.0
+    ],
+    [
+     71.0,
+     -188.0
+    ],
+    [
+     74.0,
+     -173.0
+    ],
+    [
+     88.0,
+     -173.0
+    ],
+    [
+     90.0,
+     -188.0
+    ],
+    [
+     98.0,
+     -188.0
+    ],
+    [
+     100.0,
+     -173.0
+    ],
+    [
+     104.0,
+     -172.0
+    ],
+    [
+     125.0,
+     -172.0
+    ],
+    [
+     126.0,
+     -188.0
+    ],
+    [
+     160.0,
+     -188.0
+    ],
+    [
+     165.0,
+     -169.0
+    ],
+    [
+     231.0,
+     -165.0
+    ],
+    [
+     302.0,
+     -155.0
+    ],
+    [
+     316.0,
+     -150.0
+    ],
+    [
+     322.0,
+     -137.0
+    ],
+    [
+     322.5,
+     0.0
+    ]
+   ],
+   "tags": [
+    "rim"
+   ]
+  },
+  {
+   "role": "soft",
+   "geometry": "polygon",
+   "points": [
+    [
+     -279.5,
+     -169.0
+    ],
+    [
+     284.5,
+     -169.0
+    ],
+    [
+     284.5,
+     -84.0
+    ],
+    [
+     -279.5,
+     -84.0
+    ]
+   ],
+   "tags": [
+    "water"
+   ],
+   "tuning": "shallow water"
+  },
+  {
+   "role": "solid",
+   "geometry": "polygon",
+   "points": [
+    [
+     -29.5,
+     -328.0
+    ],
+    [
+     34.5,
+     -328.0
+    ],
+    [
+     34.5,
+     -169.0
+    ],
+    [
+     -29.5,
+     -169.0
+    ]
+   ],
+   "tags": [
+    "pillar"
+   ]
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -121.5,
+     -317.0
+    ],
+    [
+     128.5,
+     -317.0
+    ]
+   ],
+   "tags": [
+    "dish"
+   ],
+   "heightM": 4.95
+  },
+  {
+   "role": "soft",
+   "geometry": "polygon",
+   "tags": [
+    "current",
+    "lift"
+   ],
+   "tuning": "upward current",
+   "points": [
+    [
+     -38.4,
+     -317.0
+    ],
+    [
+     38.4,
+     -317.0
+    ],
+    [
+     38.4,
+     -893.0
+    ],
+    [
+     -38.4,
+     -893.0
+    ]
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "jet",
+   "sprite": "fountain_jet.png",
+   "pivotPx": [
+    96.5,
+    576.0
+   ],
+   "at": [
+    2.5,
+    -317.0
+   ],
+   "motion": {
+    "type": "loop",
+    "note": "the water column shimmers; the current is the collider"
+   },
+   "provenance": {
+    "sheet": "VKC-VK-LOW-FOUNTAIN",
+    "piece": 1,
+    "boxInSheet": [
+     1279,
+     148,
+     1506,
+     849
+    ],
+    "scale": 0.8217,
+    "input": "VKC-VK-CITY-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 07:18",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Two separate objects copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Left: a town fountain, whole — a wide round stone basin seen side-on with a curved rim and clear turquoise water inside it, a stone pillar rising from its middle and a round stone dish on top of the pillar. Right: the fountain's jet alone — a tall straight column of white and pale turquoise water rising from a small spout and spraying out at its top. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/e776b5a8-0abe-415e-b2e2-98f22ea334f7/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py"
+   },
+   "sizePx": [
+    187,
+    576
+   ],
+   "sizeM": [
+    2.92,
+    9.0
+   ]
+  }
+ ],
+ "sockets": {
+  "goal": [
+   0.0,
+   -893.0
+  ]
+ },
+ "notes": [
+  "dish 4.95 m up; the jet (part) and its current rise 9 m above the dish"
+ ],
+ "provenance": {
+  "sheet": "VKC-VK-LOW-FOUNTAIN",
+  "piece": 0,
+  "boxInSheet": [
+   143,
+   130,
+   1125,
+   849
+  ],
+  "scale": 0.6517,
+  "input": "VKC-VK-CITY-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 07:18",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Two separate objects copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Left: a town fountain, whole — a wide round stone basin seen side-on with a curved rim and clear turquoise water inside it, a stone pillar rising from its middle and a round stone dish on top of the pillar. Right: the fountain's jet alone — a tall straight column of white and pale turquoise water rising from a small spout and spraying out at its top. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/e776b5a8-0abe-415e-b2e2-98f22ea334f7/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}

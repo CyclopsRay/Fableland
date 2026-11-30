@@ -29,6 +29,7 @@ public partial class MapPlaytestController : Node2D
     private ArenaEnvironmentController _environment;
     private CharacterController _player;
     private readonly List<MapParallaxLayer> _visualLayers = new();
+    private MapObjectMotion _motion;
     private float _battlefieldWidth;
     private float _battlefieldHeight;
     private bool _escWasDown;
@@ -144,7 +145,10 @@ public partial class MapPlaytestController : Node2D
 
         // Presentation loops repeat every kind of artwork. Physics is built by the separate
         // fixed-world pass below, so a repeated cloud sprite never implies repeated collision.
-        _visualLayers.AddRange(MapVisualBuilder.Build(_document, _worldVisual, LogTag));
+        // Moving pieces (MapObjects.gdd §7) share one clock, which a Playtest starts at once.
+        _motion = new MapObjectMotion();
+        AddChild(_motion);
+        _visualLayers.AddRange(MapVisualBuilder.Build(_document, _worldVisual, LogTag, _motion));
     }
 
     private void BuildPhysicsMap()
@@ -202,8 +206,12 @@ public partial class MapPlaytestController : Node2D
         }
 
         // Objects and the map's bounds (MapObjects.gdd §5, §9): the very pass the arena runs.
-        MapObjectPhysics.Build(_document, _physics, _hazards, LogTag);
+        MapObjectPhysics.Build(_document, _physics, _hazards, LogTag, _motion);
+        _motion.Start();
     }
+
+    /// <summary>The map's motion clock (MapObjects.gdd §7), for checks.</summary>
+    public MapObjectMotion Motion => _motion;
 
     private void CreateStaticCollider(string kind, Vector2 origin, IReadOnlyList<MapCollisionSpec> specs,
         int collisionLayer, bool oneWay)

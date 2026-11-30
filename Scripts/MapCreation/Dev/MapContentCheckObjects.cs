@@ -23,6 +23,8 @@ public partial class MapContentCheck
 
     /// <summary>§14 budgets, per map.</summary>
     private const int MaxShapesPerMap = 600;
+    private const int MaxMovingBodies = 16;
+    private const string WindmillDemoMap = "res://Maps/Dev/windmill_demo.json";
 
     private void RunObjectSelfTests()
     {
@@ -31,6 +33,7 @@ public partial class MapContentCheck
         Absorb("ColliderSampling", ColliderSampling.SelfTest());
         Absorb("ObjectPlacement", ObjectPlacement.SelfTest());
         Absorb("ObjectMotion", ObjectMotion.SelfTest());
+        Absorb("ObjectEditing", ObjectEditing.SelfTest());
         Absorb("MapJson objects", MapJson.ObjectsRoundTripSelfTest());
         Absorb("ObjectKindRegistry", ObjectKindRegistry.Validate(root));
     }
@@ -91,6 +94,7 @@ public partial class MapContentCheck
     /// resolve, the shape budget holds, and a map with no objects is still written as format 3.</summary>
     private void CheckObjectMaps()
     {
+        SelfTestWaterBed();
         var paths = new List<string>(Directory.GetFiles(ProjectSettings.GlobalizePath("res://Maps"), "*.json", SearchOption.TopDirectoryOnly));
         string dev = ProjectSettings.GlobalizePath("res://Maps/Dev");
         if (Directory.Exists(dev)) paths.AddRange(Directory.GetFiles(dev, "*.json", SearchOption.TopDirectoryOnly));
@@ -131,6 +135,9 @@ public partial class MapContentCheck
             // one body per cell, and is reported beside it.
             int shapes = build.ObjectShapeCount, terrain = CountShapes(world) + CountShapes(hazards) - shapes;
             Expect(shapes <= MaxShapesPerMap, $"{name}: its objects build {shapes} collision shapes; the budget is {MaxShapesPerMap} (MapObjects.gdd §14)");
+            Expect(build.Motion == null || build.Motion.MovingBodies <= MaxMovingBodies,
+                $"{name}: {build.Motion?.MovingBodies} moving bodies; the budget is {MaxMovingBodies} (MapObjects.gdd §14)");
+            _waterRegions += CheckWaterHasABed(name, doc);
             Expect(!MapBounds.IsSealed(doc) || world.GetNode("AuthoredMapPhysics").HasNode("BoundsWest") &&
                    world.GetNode("AuthoredMapPhysics").HasNode("BoundsEast"), $"{name}: sealed, but no bounds walls were built");
             GD.Print($"  objects  {name,-34} {objects,3} objects · {shapes,3} shapes (+{terrain} terrain) · {build.ObjectBodyCount,3} bodies · " +
@@ -139,10 +146,80 @@ public partial class MapContentCheck
             world.Free();
             hazards.Free();
         }
-        GD.Print($"  objects  {withObjects} map(s) with objects · {formatThree} still format 3, and written so");
+        GD.Print($"  objects  {withObjects} map(s) with objects · {formatThree} still format 3, and written so · " +
+                 $"{_waterRegions} water region(s), each with a bed inside its map");
     }
 
-    private static string SaveToText(MapDocument doc)
+    private int _waterRegions;
+
+    /// <summary>A water region with nothing under it inside the map is a hole a body sinks out of
+    /// (the v0.14.2 harbour and canal had no seabed): under every half metre of a water object's
+    /// width, between its top and the map's bottom edge, there must be ground, a solid or a one-way.</summary>
+    private int CheckWaterHasABed(string name, MapDocument doc)
+    {
+        List<string> holes = WaterHoles(doc, out int regions);
+        foreach (string hole in holes) Expect(false, $"{name}: {hole}");
+        if (holes.Count == 0) _checks++;
+        return regions;
+    }
+
+    /// <summary>Each water object's stretch with no bed under it inside the map, as a sentence.</summary>
+    private static List<string> WaterHoles(MapDocument doc, out int regions)
+    {
+        var holes = new List<string>();
+        regions = 0;
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        if (field?.Objects == null) return holes;
+        float bottom = field.GridH * MapGrid.PixelsPerCell;
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        foreach (PlacedObject o in field.Objects)
+        {
+            if (!ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind)) continue;
+            foreach ((SampledCollider c, _) in ObjectPlacement.WorldColliders(o, kind, index))
+            {
+                if (c.Role != ColliderRoles.Soft || !c.HasTag("water")) continue;
+                regions++;
+                // From the water's top down: ground inside the water (a beach running under the sea)
+                // is a bed as much as ground below it.
+                var (minX, minY, maxX, _) = MapGeometry.Bounds(c.Outline());
+                float holeFrom = float.NaN, holeTo = float.NaN;
+                for (float x = minX + 8f; x <= maxX - 8f; x += MapGrid.PixelsPerCell * 0.5f)
+                {
+                    float? bed = ObjectEditing.SurfaceBelow(field, new MapPoint(x, minY), new[] { o });
+                    if (bed is float y && y <= bottom) continue;
+                    if (float.IsNaN(holeFrom)) holeFrom = x;
+                    holeTo = x;
+                }
+                if (!float.IsNaN(holeFrom))
+                    holes.Add($"water '{o.Id}' has no bed under x {holeFrom / MapGrid.PixelsPerCell:0.#}–{holeTo / MapGrid.PixelsPerCell:0.#} m " +
+                              "inside the map — a body would sink out of it (lay ground or a solid under the water)");
+            }
+        }
+        return holes;
+    }
+
+    /// <summary>The bed check itself, on a pool with and without a floor under it.</summary>
+    private void SelfTestWaterBed()
+    {
+        MapDocument doc = MapDocument.CreateNew("water bed");
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        field.GridW = 20;
+        field.GridH = 10;
+        var pool = new PlacedObject
+        {
+            Id = "sea", Kind = "core.grey_water", X = 640f, Y = 640f,
+            Geometry = new ColliderDef { Shape = ColliderShapes.Rect, Center = new[] { 0f, -128f }, Size = new[] { 384f, 256f } },
+        };
+        field.Objects = new List<PlacedObject> { pool };
+        List<string> open = WaterHoles(doc, out _);
+        for (int x = 0; x < 20; x++) field.Tiles.Add(new PlacedTile { DefId = "ground.stone", X = x, Y = 9 });
+        pool.Y = 576f;   // the pool now sits on the floor row
+        List<string> floored = WaterHoles(doc, out _);
+        Expect(open.Count == 1 && floored.Count == 0,
+            $"water bed: a pool reaching the map's bottom must fail ({open.Count}) and one on a floor pass ({floored.Count})");
+    }
+
+        private static string SaveToText(MapDocument doc)
     {
         string path = Path.Combine(Path.GetTempPath(), "fableland_fmt3_" + Guid.NewGuid().ToString("N") + ".json");
         try
@@ -490,6 +567,290 @@ public partial class MapContentCheck
                 if (stands) landed++;
             }
             GD.Print($"  objects  landing probe: {landed} standable colliders land and hold a body · {slid} steep sides slide it off");
+        }
+        finally
+        {
+            if (IsInstanceValid(playtest)) playtest.QueueFree();
+            await Ticks(1);
+            Engine.PhysicsTicksPerSecond = ticksBefore;
+            Engine.TimeScale = scaleBefore;
+        }
+    }
+
+    // ---------------------------------------------------------------- motion (§7, §13)
+
+    /// <summary>Every moving node of a build, by owner, as (position, rotation) — the pose to compare.</summary>
+    private static Dictionary<string, (Vector2 At, float Rot)> MovingPoses(Node root)
+    {
+        var poses = new Dictionary<string, (Vector2, float)>();
+        void Walk(Node n)
+        {
+            // Volumes, hazards, anchors and moving bodies (a plain StaticBody2D never moves).
+            bool candidate = n is AnimatableBody2D || (n is not StaticBody2D && n.HasMeta(MapObjectPhysics.ObjectMeta));
+            if (candidate && n is Node2D node && n.HasMeta(MapObjectPhysics.ObjectMeta))
+            {
+                string key = n.GetMeta(MapObjectPhysics.ObjectMeta).AsString() + ":" + n.GetType().Name + ":" + n.Name;
+                poses[key] = (node.GlobalPosition, node.GlobalRotationDegrees);
+            }
+            foreach (Node c in n.GetChildren()) Walk(c);
+        }
+        Walk(root);
+        return poses;
+    }
+
+    /// <summary>A part's pose at t is the same in the arena and the Playtest, and where
+    /// ObjectPlacement says; goals on the sails ride them.</summary>
+    private void CheckMotionParity()
+    {
+        MapDocument doc = MapJson.Load(ProjectSettings.GlobalizePath(WindmillDemoMap), out _);
+        Expect(doc != null, $"{WindmillDemoMap}: does not load");
+        if (doc == null) return;
+        const double t = 3.2;
+
+        var world = new Node2D();
+        var hazards = new Node2D();
+        AddChild(world);
+        AddChild(hazards);
+        CombatMapBuild build = CombatMapRuntime.Build(doc, world, hazards);
+        build.Motion.SetTime(t);
+        var playtest = new MapPlaytestController();
+        playtest.Initialize(doc);
+        AddChild(playtest);
+        playtest.Motion.SetTime(t);
+
+        Dictionary<string, (Vector2 At, float Rot)> a = MovingPoses(world), p = MovingPoses(playtest);
+        Expect(a.Count >= 6 && a.Count == p.Count, $"motion parity: the arena moves {a.Count} pieces, the Playtest {p.Count}");
+        foreach ((string key, (Vector2 at, float rot)) in a)
+            Expect(p.TryGetValue(key, out var q) && q.At.DistanceTo(at) < 0.05f && Mathf.Abs(Mathf.AngleDifference(Mathf.DegToRad(q.Rot), Mathf.DegToRad(rot))) < 1e-4f,
+                $"motion parity: '{key}' is posed differently at {t} s in the arena and the Playtest");
+
+        // ObjectPlacement agrees: the sails' volumes sit on the sails' frame at t; each goal anchor
+        // is on its sail tip at t (it rides).
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        PlacedObject mill = field.Objects.Find(o => o.Kind == "vk.windmill");
+        ObjectKindRegistry.TryGet("core.goal", out ObjectKind goalKind);
+        int riding = 0;
+        foreach (PlacedObject g in field.Objects)
+        {
+            if (g.Kind != "core.goal" || g.Parent != mill?.Id) continue;
+            MapPoint want = ObjectPlacement.MarkerPoint(g, goalKind, index, t);
+            Node2D anchor = null;
+            for (int i = 0; i < build.LevelGoalAnchors.Count; i++)
+                if (build.LevelGoalAnchors[i]?.GetMeta(MapObjectPhysics.ObjectMeta).AsString() == g.Id) anchor = build.LevelGoalAnchors[i];
+            Expect(anchor != null && anchor.GlobalPosition.DistanceTo(new Vector2(want.X, want.Y)) < 0.05f,
+                $"motion: the goal '{g.Id}' on a sail tip is not where ObjectPlacement puts it at {t} s");
+            MapPoint start = ObjectPlacement.MarkerPoint(g, goalKind, index, 0);
+            if (anchor != null && anchor.GlobalPosition.DistanceTo(new Vector2(start.X, start.Y)) > Units.Px(2f)) riding++;
+        }
+        Expect(riding == 4, $"motion: {riding} of the 4 goals on the sails moved with them by {t} s");
+        Expect(build.Motion.MovingBodies <= MaxMovingBodies, "motion: the windmill demo is over the moving-bodies budget");
+        GD.Print($"  objects  motion parity at {t} s: {a.Count} moving pieces agree in the arena and the Playtest · {riding} goals ride the sails");
+        world.Free();
+        hazards.Free();
+        playtest.Free();
+    }
+
+    /// <summary>§13 motion probes: a body on a moving one-way stays on it for a full period; a body
+    /// in a turning sail is carried round.</summary>
+    private async Task ProbeMotion()
+    {
+        MapDocument doc = MapJson.Load(ProjectSettings.GlobalizePath(WindmillDemoMap), out _);
+        if (doc == null) return;
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        PlacedObject cloud = field.Objects.Find(o => o.Motion != null && o.Kind == "core.grey_oneway");
+        PlacedObject mill = field.Objects.Find(o => o.Kind == "vk.windmill");
+        Expect(cloud != null && mill != null, "motion probe: the windmill demo has its drifting cloud and its windmill");
+        if (cloud == null || mill == null) return;
+        ObjectKindRegistry.TryGet(cloud.Kind, out ObjectKind cloudKind);
+        ObjectKindRegistry.TryGet(mill.Kind, out ObjectKind millKind);
+
+        InputDefaults.Ensure();
+        int ticksBefore = Engine.PhysicsTicksPerSecond;
+        double scaleBefore = Engine.TimeScale;
+        Engine.PhysicsTicksPerSecond = 60 * ProbeSpeedUp;
+        Engine.TimeScale = ProbeSpeedUp;
+        var playtest = new MapPlaytestController();
+        try
+        {
+            await Ticks(1);
+            playtest.Initialize(doc);
+            AddChild(playtest);
+            var body = playtest.GetNode("Entities").GetChild(0) as CharacterController;
+            await Ticks(2);
+            (_, float feet) = BodyExtent(body);
+            MapObjectMotion motion = playtest.Motion;
+
+            // The cloud: a 4 m plank drifting 2 m and back every 10 s.
+            float SurfaceY(double t, float x)
+            {
+                foreach ((SampledCollider c, _) in ObjectPlacement.WorldColliders(cloud, cloudKind, index, t))
+                    if (c.Points.Length >= 2) return c.Points[0].Y + (c.Points[^1].Y - c.Points[0].Y) * (x - c.Points[0].X) / (c.Points[^1].X - c.Points[0].X);
+                return float.NaN;
+            }
+            float CloudMid(double t)
+            {
+                foreach ((SampledCollider c, _) in ObjectPlacement.WorldColliders(cloud, cloudKind, index, t))
+                    return (c.Points[0].X + c.Points[^1].X) * 0.5f;
+                return float.NaN;
+            }
+            body.GlobalPosition = new Vector2(CloudMid(motion.Time), SurfaceY(motion.Time, CloudMid(motion.Time)) - feet - 2f);
+            body.Velocity = Vector2.Zero;
+            await Ticks(20);
+            int samples = 0, held = 0;
+            double period = ObjectMotion.PeriodOf(cloud.Motion);
+            for (double waited = 0; waited < period + 0.5; waited += 0.5)
+            {
+                await Ticks(30);
+                samples++;
+                float x = body.GlobalPosition.X, top = SurfaceY(motion.Time, x);
+                if (MathF.Abs(body.GlobalPosition.Y + feet - top) < Units.Px(0.35f) && MathF.Abs(x - CloudMid(motion.Time)) < Units.Px(2.2f)) held++;
+            }
+            Expect(held == samples, $"motion probe: a body on the drifting cloud stayed on it in {held} of {samples} samples over a {period:0.#} s period");
+
+            // The sails: a body in a sail, 7 m out, is carried round with it.
+            ObjectFrame millFrame = ObjectPlacement.FrameOf(mill, index);
+            PartDef sails = millKind.Parts.Find(q => q.Name == "sails");
+            ObjectFrame hubAt(double t) => ObjectPlacement.PartFrame(millFrame, sails, t);
+            ObjectFrame hub = hubAt(motion.Time);
+            // The sail pointing most nearly straight up now (one turned down would reach into the tower).
+            float sailAngle = 0f, best = float.MaxValue;
+            foreach (float baseDeg in new[] { 45f, 135f, 225f, 315f })
+            {
+                float a = baseDeg + hub.RotDeg;
+                float off = Mathf.Abs(Mathf.AngleDifference(Mathf.DegToRad(a), Mathf.DegToRad(270f)));
+                if (off < best) { best = off; sailAngle = a; }
+            }
+            Vector2 centre = new(hub.Origin.X, hub.Origin.Y);
+            Vector2 dir = Vector2.Right.Rotated(Mathf.DegToRad(sailAngle));
+            body.GlobalPosition = centre + dir * Units.Px(7f);
+            body.Velocity = Vector2.Zero;
+            await Ticks(2);
+            float before = Mathf.RadToDeg((body.GlobalPosition - centre).Angle());
+            await Ticks(60);
+            float after = Mathf.RadToDeg((body.GlobalPosition - centre).Angle());
+            float turned = Mathf.RadToDeg(Mathf.AngleDifference(Mathf.DegToRad(before), Mathf.DegToRad(after)));
+            float expected = sails.Motion.DegPerSec * 1f;
+            Expect(MathF.Sign(turned) == MathF.Sign(expected) && MathF.Abs(turned) >= MathF.Abs(expected) * 0.45f,
+                $"motion probe: a body in a turning sail was carried {turned:0.#}° round the hub in 1 s (the sail turns {expected:0.#}°)");
+            GD.Print($"  objects  motion probe: a body rides the drifting cloud for its {period:0.#} s period ({held}/{samples}) · " +
+                     $"a body in a sail is carried {turned:0.#}° in 1 s (the sail turns {expected:0.#}°)");
+        }
+        finally
+        {
+            if (IsInstanceValid(playtest)) playtest.QueueFree();
+            await Ticks(1);
+            Engine.PhysicsTicksPerSecond = ticksBefore;
+            Engine.TimeScale = scaleBefore;
+        }
+    }
+
+    // ---------------------------------------------------------------- behaviours, hiding, events (§6, §8, §9)
+
+    private const string BehavioursDemoMap = "res://Maps/Dev/behaviours_demo.json";
+    private const int MaxBehaviours = 12;
+
+    private static T Find<T>(Node root, string name) where T : Node
+    {
+        if (root is T t && root.Name.ToString().StartsWith(name, StringComparison.Ordinal)) return t;
+        foreach (Node c in root.GetChildren())
+            if (Find<T>(c, name) is T found) return found;
+        return null;
+    }
+
+    private async Task ProbeBehaviours()
+    {
+        // Data and registry agree on the names (a behaviour a kind names must have a class).
+        foreach (string type in MapBehaviourTypes.All)
+            Expect(MapBehaviourRegistry.IsKnown(type), $"behaviour '{type}' is listed for kinds but has no class (MapBehaviourRegistry)");
+
+        MapDocument doc = MapJson.Load(ProjectSettings.GlobalizePath(BehavioursDemoMap), out _);
+        Expect(doc != null, $"{BehavioursDemoMap}: does not load");
+        if (doc == null) return;
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        float floor = MapDocumentQueries.MainFloorY(doc, 0f);
+        float H(float metres) => floor - Units.Px(metres);   // y of a height above the floor
+
+        InputDefaults.Ensure();
+        int ticksBefore = Engine.PhysicsTicksPerSecond;
+        double scaleBefore = Engine.TimeScale;
+        Engine.PhysicsTicksPerSecond = 60 * ProbeSpeedUp;
+        Engine.TimeScale = ProbeSpeedUp;
+        var playtest = new MapPlaytestController();
+        try
+        {
+            await Ticks(1);
+            playtest.Initialize(doc);
+            AddChild(playtest);
+            var body = playtest.GetNode("Entities").GetChild(0) as CharacterController;
+            await Ticks(3);
+            (_, float feet) = BodyExtent(body);
+            Node physics = playtest.GetNode("Physics");
+            int behaviours = 0;
+            foreach (Node n in physics.GetChildren()) if (n.Name.ToString().Contains('_') && n is not CollisionObject2D && n is not Node2D) behaviours++;
+            Expect(behaviours <= MaxBehaviours, $"behaviours: {behaviours} ticking; the budget is {MaxBehaviours} (MapObjects.gdd §14)");
+
+            // temporary: holds a body 1.5 s, lets it through, is back 4 s later.
+            var cloud = Find<TemporaryBehaviour>(physics, "cloud_temporary");
+            Expect(cloud != null, "behaviours: the cloud has no temporary behaviour");
+            body.GlobalPosition = new Vector2(Units.Px(8f), H(4f) - feet - 4f);
+            body.Velocity = Vector2.Zero;
+            await Ticks(48);   // 0.8 s
+            bool heldAt08 = MathF.Abs(body.GlobalPosition.Y + feet - H(4f)) < Units.Px(0.3f);
+            await Ticks(66);   // 1.9 s
+            bool fellBy19 = body.GlobalPosition.Y + feet > H(4f) + Units.Px(1f) && cloud?.Solid == false;
+            await Ticks(240);  // +4 s
+            Expect(heldAt08 && fellBy19 && cloud?.Solid == true,
+                $"behaviours: the temporary cloud must hold a body (held {heldAt08}), drop it after 1.5 s (dropped {fellBy19}) and re-form after 4 s (solid {cloud?.Solid})");
+
+            // springboard: a landing throws a fighter to its height (±0.5 m).
+            body.GlobalPosition = new Vector2(Units.Px(15.5f), H(1f) - feet - Units.Px(1f));
+            body.Velocity = Vector2.Zero;
+            float apex = float.MaxValue;
+            for (int i = 0; i < 150; i++)
+            {
+                await Ticks(1);
+                apex = MathF.Min(apex, body.GlobalPosition.Y + feet);
+            }
+            float rose = (H(1f) - apex) / Units.PixelsPerMeter;
+            Expect(MathF.Abs(rose - 3f) <= 0.5f, $"behaviours: the springboard threw a body {rose:0.##} m (its launchM is 3 ± 0.5)");
+
+            // screen and sky cover (§6): the column hides from every foe, the crown from gulls only.
+            Vector2 inColumn = new(Units.Px(40.6f), H(1f)), inCrown = new(Units.Px(34f), H(3.5f)), open = new(Units.Px(22f), H(1f));
+            Expect(MapHiding.IsHidden(GetTree(), inColumn, skyCoverHides: false) && MapHiding.IsHidden(GetTree(), inColumn, skyCoverHides: true),
+                "hiding: a body behind the column must be hidden from every foe");
+            Expect(MapHiding.IsHidden(GetTree(), inCrown, skyCoverHides: true) && !MapHiding.IsHidden(GetTree(), inCrown, skyCoverHides: false),
+                "hiding: a body in a tree's crown must be hidden from gulls only");
+            Expect(!MapHiding.IsHidden(GetTree(), open, true), "hiding: a body in the open is seen");
+
+            // bell, shake, breakable: struck as a fighter's attack strikes a target.
+            var bell = Find<BellBehaviour>(physics, "bell_bell");
+            var bellTarget = Find<MapHitTarget>(physics, "bell_bell_target");
+            bellTarget?.TakeHit(new HitInfo { Damage = 10f }, bellTarget.GlobalPosition);
+            bellTarget?.TakeHit(new HitInfo { Damage = 10f }, bellTarget.GlobalPosition);
+            Expect(bell?.Rings == 1, $"behaviours: a hit must ring the bell once, and its cooldown hold the second ({bell?.Rings} rings)");
+            var tree = Find<ShakeBehaviour>(physics, "tree_shake");
+            Find<MapHitTarget>(physics, "tree_shake_target")?.TakeHit(new HitInfo { Damage = 10f }, Vector2.Zero);
+            Expect(tree?.Drops == 3, $"behaviours: a hit must shake 3 fruit from the tree ({tree?.Drops})");
+            var crate = Find<BreakableBehaviour>(physics, "crate_breakable");
+            MapHitTarget crateTarget = Find<MapHitTarget>(physics, "crate_break_target");
+            crateTarget?.TakeHit(new HitInfo { Damage = 20f }, Vector2.Zero);
+            bool standing = crate?.Broken == false;
+            crateTarget?.TakeHit(new HitInfo { Damage = 20f }, Vector2.Zero);
+            await Ticks(2);
+            Expect(standing && crate?.Broken == true && Find<StaticBody2D>(physics, "crate_solid") == null,
+                "behaviours: the crate (hp 30) must stand one 20-point hit and break on the second, its collider gone");
+
+            // §9: the tsunami comes after 4 calm seconds.
+            var runner = Find<MapEventRunner>(physics, "MapEvent_tsunami");
+            Expect(runner != null, "events: the behaviours demo's tsunami has no runner");
+            body.GlobalPosition = new Vector2(Units.Px(22f), H(0f) - feet - 4f);
+            int waited = 0;
+            while (runner != null && runner.Fired == 0 && waited < 60 * 8) { await Ticks(10); waited += 10; }
+            Expect(runner?.Fired >= 1, $"events: the tsunami did not come after {waited / 60f:0.#} calm seconds (calm {runner?.Calm:0.#} s)");
+            GD.Print($"  objects  behaviours: cloud holds/drops/re-forms · springboard {rose:0.##} m · column and crown hide · " +
+                     $"bell {bell?.Rings} ring · tree {tree?.Drops} fruit · crate broken {crate?.Broken} · tsunami after {waited / 60f:0.#} calm s");
         }
         finally
         {

@@ -1,6 +1,6 @@
 {
   "id": "core.grey_screen",
-  "displayName": "Greybox: screen (hide behind)",
+  "displayName": "Screen",
   "realm": "core",
   "category": "greybox",
   "colliders": [

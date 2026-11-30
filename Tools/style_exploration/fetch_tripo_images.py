@@ -115,6 +115,29 @@ def find_harvest(path):
     return best
 
 
+def preview_rgb(path):
+    """An original as RGB for its preview. GPT Image 2.5 sometimes returns a TRANSPARENT sheet
+    (RGBA, alpha 0 behind the pieces); dropping the alpha shows the colour left in the clear
+    pixels — black with a glowing halo — and such sheets were taken for failures. A transparent
+    original is shown on a light checkerboard instead, so its preview says what it is."""
+    from PIL import Image
+    im = Image.open(path)
+    if im.mode in ("RGBA", "LA", "PA") or (im.mode == "P" and "transparency" in im.info):
+        im = im.convert("RGBA")
+        lo, hi = im.getchannel("A").getextrema()
+        if lo < 128:
+            w, h = im.size
+            board = Image.new("RGB", (w, h), (226, 226, 226))
+            cell = max(8, w // 64)
+            dark = Image.new("RGB", (cell, cell), (200, 200, 200))
+            for y in range(0, h, cell):
+                for x in range((y // cell) % 2 * cell, w, 2 * cell):
+                    board.paste(dark, (x, y))
+            board.paste(im, (0, 0), im)
+            return board
+    return im.convert("RGB")
+
+
 def signed_url(kp, record):
     path, epoch, signature = record.split("|")
     resource = BASE + path
@@ -231,7 +254,7 @@ def main():
                 continue
             with open(original, "wb") as f:
                 f.write(data)
-            im = Image.open(original).convert("RGB")
+            im = preview_rgb(original)
             w, h = im.size
             limit = 1600 if w >= h * 1.2 else 1100
             if max(w, h) > limit:

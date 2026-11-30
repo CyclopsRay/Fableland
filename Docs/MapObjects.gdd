@@ -269,8 +269,48 @@ phase 1, dressed as art arrives, moving and interactive pieces as phases 4–5 l
 | The demo map (the proof) and its builder | `Maps/Dev/objects_demo.json`, `Tools/map_objects/build_objects_demo.py` |
 | Content check objects part (§13), Playtest pictures | `Dev/MapContentCheckObjects.cs`, `Dev/MapObjectShots.cs` + `Scenes/MapCreation/MapObjectShots.tscn` |
 
-Not yet: the editor (phase 2), the collider studio and `render_map_preview.py` drawing objects (phase 3),
-motion drivers and the carry (phase 4), screens' hiding, triggers and behaviours, events (phase 5).
+**Phase 2 — the editor's Objects mode.** `Objects (O)` on the tool rail: `Editor/Tools/ObjectTool.cs`
+(place, pick by opaque art — or by collider with the overlay on, markers and greyboxes always —
+snapped drag, Shift onto the surface below, the turn handle, box select, drop on a socket to
+attach), `ObjectPalettePanel.cs` (the dock: realm, search by name/tag, tile kinds, snap step),
+`ObjectInspector.cs` (`ObjectActions`: flip, nudge, numbers, duplicate, delete, order, drop,
+detach), `GridViewObjects.cs` (art, overlays, selection, sockets, ghost), `ObjectCommands.cs` (one
+gesture = one undo step), `Data/Objects/ObjectEditing.cs` (snap, surface below, pick by collider).
+Checked by `Dev/ObjectEditorCheck.cs` (`Scenes/MapCreation/ObjectEditorCheck.tscn`, 40-QA.md).
+
+**Phase 3 — the collider studio and objectkit.** `Editor/ColliderStudio.cs`, opened from the object
+palette (⚙ Collider studio, for the armed kind or the selected object's): the art over a
+checkerboard, pivot, 1 m / 1 px grid; polygon · polyline · bezier pens, circle, rect, capsule,
+vertex edit (drag; Ctrl+click inserts; Del removes; numbers), Mirror, Top edge, Trace (threshold,
+tolerance), sockets, snapping (pixels, alpha edge, vertices), the drop-test body, Save (dev runs only).
+`Data/Objects/ArtOutline.cs` is objectkit's Top edge and Trace step for step; `objectkit.py
+from-art` turns the art session's `.art.json` sidecars into kind files; `render_map_preview.py`
+draws objects (`--colliders`, `--markers`). The proof — `vk.miller_hut`, rigged by objectkit, rigged
+again in the studio, identical — is `Dev/ColliderStudioCheck.cs`.
+
+**Phase 4 — motion and attachment.** `Runtime/Objects/MapObjectMotion.cs`: one clock per built
+map (the arena starts it at the countdown's end, the Playtest at once) poses every moving piece by
+`ObjectPlacement`/`ObjectMotion` — art hosts and part nodes, AnimatableBody2D colliders (riders
+ride), volumes, hazards and goal anchors. `SoftVolume.MotionCarry` + `SoftVolumeSet.FlowAt` give a
+body inside a moving volume that volume's velocity at its point. Goals on moving parts carry an
+anchor (`CombatMapBuild.LevelGoalAnchors`); `GameManager.PlaceAtLevelGoal` parents a mission's
+objective to it (the Collection mission's cores ride). The editor's object dock has the motion
+preview (▶ and a time scrubber; a click on the canvas returns to rest). `vk.windmill` comes from the
+art sidecar (`objectkit.py from-art`); `Maps/Dev/windmill_demo.json` is the proof.
+
+**Phase 5 — behaviours, events, screens and sky cover.** `Runtime/Objects/MapBehaviours.cs`: a
+registry by name (`MapBehaviourRegistry`) and the five behaviours — `temporary`, `springboard`,
+`shake` (with `MapFallingDrop`), `bell`, `breakable` — their numbers from the kind, a placed object's
+`Props` of the same name over them; struck objects expose a `MapHitTarget` (a foe-side combat target).
+`MapHiding.cs`: screens and sky cover as zones a foe's sight check asks (`BaseFoe`; gulls honour sky
+cover). `MapEventRunner.cs`: the tsunami on calm or on lingering, through the existing storm
+(`TsunamiTrigger.Fire`). A nest object's `foe` now limits what the arena spawns there. Greybox kinds
+carry each behaviour (`core.grey_cloud · _springboard · _bell · _fruit_tree · _breakable`);
+`Maps/Dev/behaviours_demo.json` is the proof.
+
+Not yet (open items, `Docs/_handoff/map-objects.md`): the `crabSafe` reach probe (the redrawn crab),
+the walker's claim-point check on the VK maps, projectiles striking map targets, Protect/Destroy
+objectives riding or breakable, a `From: west` tsunami.
 
 ## Decisions log
 
@@ -321,3 +361,47 @@ motion drivers and the carry (phase 4), screens' hiding, triggers and behaviours
   body per 1 m cell (the format-3 grid) and is reported beside it.
 - **2026-11-30 — adapters collide as their tile does,** painted `user://` masks included, so a tile
   placed as an object behaves as that tile; rigging the kind (and `replaces`) is how collision ships.
+- **2026-11-30 — the editor's Objects mode is a tenth rail tool, `Objects (O)`** (phase 2), with its
+  own palette in the dock and an inspector under the layers; F, arrows, Tab, [ ], Ctrl+D, Del and
+  Esc mean object things while it is active (F is Bucket elsewhere). Snap opens at ¼ m.
+- **2026-11-30 — editor gestures:** the turn handle turns relative to where it was grabbed (Shift:
+  15° steps); letting go of a lone dragged object with its pivot on a socket attaches it there
+  (offset 0, turn 0); deleting a parent leaves its children where they stand, detached; a duplicate
+  lands a metre east; picking reads the art's alpha (> 25 %) and falls back to colliders for
+  markers, greyboxes and whenever the overlay is on.
+- **2026-11-30 — Trace keeps the §14 budget by itself:** both the studio and objectkit raise the
+  simplify tolerance in 0.5 px steps until an outline has at most 64 points (the hut's outline: 61
+  at 3.5 px), so a trace never writes a polygon the checks would refuse.
+- **2026-11-30 — the studio works on a copy and saves only whole kinds:** a drop test uses the draft
+  under its own id (`studio.draft`), so the registry's kind changes only on Save; Save refuses a
+  kind that does not validate, and an exported build (or a tile-kind adapter, which has no file)
+  says why instead of saving.
+- **2026-11-30 — art from the art session comes in as exact copies** of its commit (the PNG and the
+  `.art.json`), so the two branches merge without a conflict; kinds made from them are this
+  branch's (`objectkit.py from-art` or rigged by hand).
+- **2026-11-30 — motion is posed, not simulated** (phase 4): each moving node is set from the clock
+  each physics tick, before the bodies move; a moving solid or one-way is an AnimatableBody2D synced
+  to physics, so Godot's moving-platform handling carries riders. The clock is the map's own (the
+  arena starts it when the countdown ends) and ignores local time.
+- **2026-11-30 — the carry of a moving volume is the material's velocity at the body's point**, by a
+  central difference of the volume's pose (exact for ω × r), added to the steady currents
+  (`SoftVolumeSet.FlowAt`); fighters and foes ask for it where they stand.
+- **2026-11-30 — a goal on a moving part is a riding anchor:** the run still draws a goal point by
+  the same RNG call; if that point rides, the objective is parented to its anchor. Today the
+  Collection mission's cores ride; Protect's core and Destroy's objects still stand where the point
+  was when they appeared.
+- **2026-11-30 — hiding is a question, not a state** (phase 5): screens and sky-cover crowns are
+  zones; a foe's sight check asks whether the player's centre is in one (`MapHiding.IsHidden`).
+  Sky cover is a soft collider tagged `skyCover` and hides only from foes that see from the air
+  (`BaseFoe.SkyCoverHides`, the gull). Nothing is stored on the body, so nothing can go stale.
+- **2026-11-30 — behaviours are tuned by data at two levels:** the kind's `behaviours` entry gives the
+  defaults, a placed object's `Props` of the same name override them (`launchM`, `hp`, …), and a
+  behaviour finds its collider by `collider` (index or name) or by role.
+- **2026-11-30 — a struck object is a foe-side combat target (`MapHitTarget`)**, so every fighter's
+  attack reaches it the way it reaches a foe (by radius); it takes no damage unless it is breakable.
+  The bell "scatters gulls" by capping their sight for `gullFleeSec` and pushes foes in reach away;
+  crabs in earshot are provoked. A shaken tree drops its fruit evenly across its crown (no
+  randomness). A springboard throws fighters (foes do not bounce).
+- **2026-11-30 — the tsunami event reuses the storm:** the runner arms an unreachable
+  `TsunamiTrigger` and fires it; the wave's top sits on the safe line (`SafeAboveM` above the main
+  floor). Only `From: east` exists (the wave sweeps west).

@@ -89,6 +89,8 @@ public static class ColliderTags
         "column", "screen", "skyCover",
         // rules
         "crabSafe", "item", "dovecote", "greybox",
+        // the art kit's own words (vk-art-kit sidecars, 2026-11-30)
+        "backrest", "seat", "cap", "round", "tower", "rock", "sacks", "sandcastle", "cloud", "fire", "carry",
     };
 
     /// <summary>Tags on which a 2 m body must land and stand (§13 physics probes).</summary>

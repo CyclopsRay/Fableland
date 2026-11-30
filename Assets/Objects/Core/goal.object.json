@@ -1,6 +1,6 @@
 {
   "id": "core.goal",
-  "displayName": "Level goal",
+  "displayName": "Goal",
   "realm": "core",
   "category": "marker",
   "colliders": [],

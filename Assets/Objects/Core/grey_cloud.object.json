@@ -1,0 +1,39 @@
+{
+  "id": "core.grey_cloud",
+  "displayName": "Cloud (temporary)",
+  "realm": "core",
+  "category": "greybox",
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -128,
+          0
+        ],
+        [
+          128,
+          0
+        ]
+      ],
+      "tags": [
+        "cloud"
+      ]
+    }
+  ],
+  "behaviours": [
+    {
+      "type": "temporary",
+      "holdSec": 1.5,
+      "reformSec": 4
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "A greybox kind with a behaviour (MapObjects.gdd phase 5): each instance gives its own geometry; its Props tune the behaviour (same names)."
+  }
+}

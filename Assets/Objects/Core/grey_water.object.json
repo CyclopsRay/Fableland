@@ -1,6 +1,6 @@
 {
   "id": "core.grey_water",
-  "displayName": "Greybox: water",
+  "displayName": "Water",
   "realm": "core",
   "category": "greybox",
   "colliders": [

@@ -1,6 +1,6 @@
 {
   "id": "core.grey_hazard",
-  "displayName": "Greybox: fire hazard",
+  "displayName": "Fire",
   "realm": "core",
   "category": "greybox",
   "colliders": [

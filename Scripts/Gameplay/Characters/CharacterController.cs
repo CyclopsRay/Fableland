@@ -719,6 +719,16 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		Velocity = (_intentVel + _externalVel) * LocalTime.ClampRate(LocalTimeRate);
 	}
 
+	/// <summary>A map piece throws this body upward (a springboard, MapObjects.gdd §8): its own
+	/// vertical velocity becomes <paramref name="upSpeed"/> px/s upward, as a jump's would, and it
+	/// leaves the floor this tick. Not a kit's business — the map calls it.</summary>
+	public void Launch(float upSpeed)
+	{
+		if (_dead || upSpeed <= 0f) return;
+		_intentVel.Y = -upSpeed;
+		Velocity = (_intentVel + _externalVel) * LocalTime.ClampRate(LocalTimeRate);
+	}
+
 	/// <summary>Capture both velocity channels for a temporal rewind. A total Velocity alone
 	/// loses the distinction between controllable intent and decaying external impulses.</summary>
 	protected (Vector2 Intent, Vector2 External) CaptureMovementVelocityState() => (_intentVel, _externalVel);
@@ -849,7 +859,8 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		// Soft volumes: forget any that were freed, then let their currents carry the body.
 		// Refreshed every tick (not on enter/exit) so a respawn inside a current keeps it.
 		_softVolumes.Prune();
-		if (_softVolumes.Flow != Vector2.Zero && !_dead) SetContinuousExternalVelocity(SoftVolumeFlowSource, _softVolumes.Flow);
+		Vector2 softFlow = _softVolumes.FlowAt(GlobalPosition);   // a moving volume carries by where the body is
+		if (softFlow != Vector2.Zero && !_dead) SetContinuousExternalVelocity(SoftVolumeFlowSource, softFlow);
 		else ClearContinuousExternalVelocity(SoftVolumeFlowSource);
 
 		// Inside a soft volume a fighter swims: Up and Down steer as Left and Right do, and

@@ -1,6 +1,6 @@
 {
   "id": "core.respawn",
-  "displayName": "Respawn point",
+  "displayName": "Respawn",
   "realm": "core",
   "category": "marker",
   "colliders": [],

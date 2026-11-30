@@ -1,0 +1,43 @@
+{
+  "id": "core.grey_fruit_tree",
+  "displayName": "Fruit tree (shake)",
+  "realm": "core",
+  "category": "greybox",
+  "colliders": [
+    {
+      "role": "soft",
+      "shape": "ellipse",
+      "center": [
+        0,
+        -160
+      ],
+      "size": [
+        320,
+        224
+      ],
+      "tags": [
+        "crown",
+        "skyCover"
+      ],
+      "soft": {
+        "stagnationIndex": 0.3
+      }
+    }
+  ],
+  "behaviours": [
+    {
+      "type": "shake",
+      "drop": "fruit",
+      "count": 3,
+      "cooldownSec": 15,
+      "damage": 12
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "A greybox kind with a behaviour (MapObjects.gdd phase 5): each instance gives its own geometry; its Props tune the behaviour (same names)."
+  }
+}

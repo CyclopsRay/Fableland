@@ -46,6 +46,11 @@ public static class ObjectPlacement
         return ParentFrame(o, layer, timeSec, 0).Then(own);
     }
 
+    /// <summary>The frame an object's own X, Y, Rot are given in: the identity for a root, its
+    /// parent's socket frame for a child (§5). The editor turns a drag into it.</summary>
+    public static ObjectFrame AttachFrame(PlacedObject o, IReadOnlyDictionary<string, PlacedObject> layer, double timeSec = 0) =>
+        o?.Parent == null || layer == null ? ObjectFrame.Identity : ParentFrame(o, layer, timeSec, 0);
+
     /// <summary>The frame a child is attached in: its parent's socket (or pivot), with the socket's
     /// part and that part's motion.</summary>
     private static ObjectFrame ParentFrame(PlacedObject child, IReadOnlyDictionary<string, PlacedObject> layer, double t, int depth)
@@ -193,6 +198,40 @@ public static class ObjectPlacement
         Soft = geometry.Soft ?? template.Soft,
         Scene = geometry.Scene ?? template.Scene,
     };
+
+    /// <summary>Whether an object's frame changes with fight time (§7): it has a motion of its
+    /// own, or rides a moving part's socket, or its parent moves.</summary>
+    public static bool Moves(PlacedObject o, IReadOnlyDictionary<string, PlacedObject> layer, int depth = 0)
+    {
+        if (o == null || depth > MaxDepth) return false;
+        if (o.Motion != null) return true;
+        if (o.Parent == null || layer == null || !layer.TryGetValue(o.Parent, out PlacedObject parent)) return false;
+        if (ObjectKindRegistry.TryGet(parent.Kind, out ObjectKind kind) && SocketOnMovingPart(kind, o.Socket)) return true;
+        return Moves(parent, layer, depth + 1);
+    }
+
+    /// <summary>Whether a socket path (`part/…/name`) passes through a part that has a motion.</summary>
+    public static bool SocketOnMovingPart(ObjectKind kind, string socket)
+    {
+        if (kind == null || string.IsNullOrEmpty(socket) || socket.IndexOf('/') < 0) return false;
+        List<PartDef> level = kind.Parts;
+        foreach (string name in socket.Substring(0, socket.LastIndexOf('/')).Split('/'))
+        {
+            PartDef part = level?.Find(p => p?.Name == name);
+            if (part == null) return false;
+            if (part.Motion != null) return true;
+            level = part.Parts;
+        }
+        return false;
+    }
+
+    /// <summary>Whether a kind has any part that moves (the editor offers its motion preview then).</summary>
+    public static bool HasMovingParts(List<PartDef> parts)
+    {
+        if (parts == null) return false;
+        foreach (PartDef p in parts) if (p != null && (p.Motion != null || HasMovingParts(p.Parts))) return true;
+        return false;
+    }
 
     /// <summary>A lookup of a layer's objects by id, for <see cref="FrameOf"/>.</summary>
     public static Dictionary<string, PlacedObject> Index(MapLayerData layer)

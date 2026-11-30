@@ -9,6 +9,23 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.14.3** — **The map editor's object tools, moving and interactive objects, and the Vanilla
+  Kingdom's object art** (the owner: "yes" to landing both). One octopus merge, no conflict:
+  `claude/map-objects-engine-5cb372` at `bce6fd3` (phases 2–5 of `MapObjects.gdd`, with v0.14.2
+  already merged back) and `claude/vk-art-kit-aaf05d` at `470bc4b`. Engine: the editor's Objects
+  mode (palette, place, pick by art, move, turn, flip, attach, inspector, overlays, snap), the
+  collider studio (pens, shapes, Top edge, Trace, sockets, drop test, save to `res://`) and
+  `objectkit` from-art, objects drawn by `render_map_preview.py`; motion on the fight clock (rotate,
+  pendulum, bob, path) with riders and attached goals carried and a moving soft volume carrying
+  what is inside, previewed in the editor; behaviours `temporary`, `springboard`, `shake`, `bell`,
+  `breakable`; screens and sky cover hide bodies from foes' sight; the `tsunami` map event on calm
+  or linger; a nest's `foe` filters the spawner; a content-check rule that every water object has a
+  bed. New checks `ObjectEditorCheck`, `ColliderStudioCheck`. Art: 81 VK objects in look C
+  (`Assets/Objects/VanillaKingdom/`, 87 sprites with parts, each with a measured `.art.json`), the
+  four area concepts the owner approved (`VKC-VK-BEACH-A`, `-HILL-A`, `-ORCHARD-A`, `-GARDEN-A`), four
+  backdrop sets (Beach, Hill, Orchard, Garden) and `ground.vk_sand`; 1,000 Tripo credits, 80 left.
+  The windmill's sails now turn clockwise (+20°/s: positive is clockwise on screen). Records:
+  `Docs/_handoff/map-objects.md`, `Docs/_handoff/vk-art-kit.md`. KNOWLEDGE v0.14.3.
 - **0.14.2** — **Map objects, phase 1, and the ten Vanilla Kingdom greyboxes** (the owner: "Yes,
   land it"). The `map-objects` session's phase-1 commit `a0e570d` (branch
   `claude/map-objects-engine-5cb372`) merged `--no-ff` with no conflict: map format 4 (`Objects`

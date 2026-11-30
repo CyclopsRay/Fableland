@@ -1,0 +1,36 @@
+{
+  "id": "core.grey_breakable",
+  "displayName": "Breakable",
+  "realm": "core",
+  "category": "greybox",
+  "colliders": [
+    {
+      "role": "solid",
+      "shape": "rect",
+      "center": [
+        0,
+        -48
+      ],
+      "size": [
+        160,
+        96
+      ],
+      "tags": [
+        "sandcastle"
+      ]
+    }
+  ],
+  "behaviours": [
+    {
+      "type": "breakable",
+      "hp": 30
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "A greybox kind with a behaviour (MapObjects.gdd phase 5): each instance gives its own geometry; its Props tune the behaviour (same names)."
+  }
+}

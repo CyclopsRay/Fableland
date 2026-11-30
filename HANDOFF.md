@@ -38,9 +38,22 @@ v0.13 line as it landed, kept for its details; §1 onward is older.*
   Objects mode, on `claude/map-objects-engine-5cb372` — merge only its later commits next time) and
   `vk-art-kit` (Tripo art, `Docs/_handoff/vk-art-kit.md` when it reports). The owner's answers to
   the design questions arrive on the review page https://claude.ai/artifact/AxRkTb9JPkbEXPgmCt9Wjz
-  (database collection `feedback`). Not pushed: v0.14.0–v0.14.2 wait for the owner's word.
+  (database collection `feedback`).
   Checks on the merged tree (scratch `HOME`): build 0 warnings, 0 errors; content OK (2490 checks,
-  the ten greyboxes among them); run OK (2134); boss OK (298); testing OK (90).
+  the ten greyboxes among them); run OK (2134); boss OK (298); testing OK (90). Pushed on the
+  owner's "Yes, push" (main, LocalTimeScale, origin).
+- **v0.14.3 (2026-11-30, the owner's "yes"):** both sessions' work landed in one merge — the engine's
+  phases 2–5 (`MapObjects.gdd` complete: the editor's Objects mode, the collider studio, motion,
+  behaviours, screens and sky cover, the tsunami event, nest foes) and the art kit (81 VK objects
+  with measured sidecars, four backdrop sets, `ground.vk_sand`; records in `Docs/_handoff/`). Both
+  sessions are idle with their briefs done. Not made: a terrace ground (H2) and a grass ground
+  (H1, L3) — Tripo is down to 80 credits; the owner was asked about more. The art differs from the
+  design's numbers in places (`vk-art-kit.md` lists them: the windmill's balcony is 4.6 m under
+  the hub, the colonnade is one storey, the lighthouse gallery is at 14.8 m …); the map builder
+  fits the maps to the art. Next: rig every art kind (`objectkit from-art`) and build the ten maps
+  with art, then retire the old VK maps (`VanillaKingdomMaps.gdd` §6).
+  Checks on the merged tree (scratch `HOME`): build 0 warnings, 0 errors; content OK (2716, 340
+  tile kinds); run OK (2134); boss OK (298); testing OK (90); editor OK (25); studio OK (19).
 - **Where:** `main` = `LocalTimeScale` = origin = v0.14.0 once pushed (v0.13.7 `ea81273` before
   it). The main checkout `/Users/cyclops/fableland` (on `LocalTimeScale`) holds the owner's
   uncommitted `project.godot` and untracked art (`Assets/Arts/`, `Pomegraknight/Poster/`,

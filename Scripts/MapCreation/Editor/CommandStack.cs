@@ -42,6 +42,9 @@ public sealed class CommandStack
     public event Action Changed;
 
     public bool CanUndo => _cursor > 0;
+
+    /// <summary>How many steps can be undone (a scripted check counts gestures with it).</summary>
+    public int UndoDepth => _cursor;
     public bool CanRedo => _cursor < _commands.Count;
     public bool IsDirty => _cursor != _savedPosition;
 

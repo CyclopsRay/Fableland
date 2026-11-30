@@ -1,0 +1,175 @@
+{
+ "kind": "vk.cottage_flat",
+ "category": "structure",
+ "sprite": "cottage_flat_pergola.png",
+ "sizePx": [
+  385,
+  479
+ ],
+ "sizeM": [
+  6.02,
+  7.48
+ ],
+ "pivotPx": [
+  189.5,
+  479.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -170.5,
+     -296.0
+    ],
+    [
+     170.5,
+     -296.0
+    ]
+   ],
+   "tags": [
+    "rooftop"
+   ],
+   "heightM": 4.62
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -170.0,
+     -445.0
+    ],
+    [
+     -159.0,
+     -445.0
+    ],
+    [
+     -153.0,
+     -452.0
+    ],
+    [
+     -140.0,
+     -452.0
+    ],
+    [
+     -134.0,
+     -446.0
+    ],
+    [
+     -113.0,
+     -446.0
+    ],
+    [
+     -94.0,
+     -455.0
+    ],
+    [
+     -75.0,
+     -457.0
+    ],
+    [
+     -66.0,
+     -464.0
+    ],
+    [
+     -60.0,
+     -460.0
+    ],
+    [
+     -57.0,
+     -465.0
+    ],
+    [
+     -28.0,
+     -465.0
+    ],
+    [
+     -25.0,
+     -469.0
+    ],
+    [
+     -21.0,
+     -465.0
+    ],
+    [
+     29.0,
+     -466.0
+    ],
+    [
+     32.0,
+     -469.0
+    ],
+    [
+     38.0,
+     -466.0
+    ],
+    [
+     74.0,
+     -468.0
+    ],
+    [
+     100.0,
+     -465.0
+    ],
+    [
+     119.0,
+     -466.0
+    ],
+    [
+     128.0,
+     -472.0
+    ],
+    [
+     144.0,
+     -468.0
+    ],
+    [
+     150.0,
+     -472.0
+    ],
+    [
+     152.0,
+     -468.0
+    ],
+    [
+     175.0,
+     -463.0
+    ],
+    [
+     176.0,
+     -454.0
+    ]
+   ],
+   "tags": [
+    "pergola"
+   ],
+   "heightM": 7.38
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [
+  "the pergola's top is the row's high point (7.5 m)"
+ ],
+ "provenance": {
+  "sheet": "VKC-VK-LOW-HOUSES",
+  "piece": 1,
+  "boxInSheet": [
+   464,
+   300,
+   884,
+   824
+  ],
+  "scale": 0.916,
+  "input": "VKC-VK-TOWN-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 07:17",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Four separate houses of a seaside town copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. From left to right, all on one straight level base line and at one scale: a small one-storey whitewashed cottage with a flat roof terrace edged by a low parapet, a lemon tree in a terracotta pot on the terrace; a second small flat-roofed cottage whose roof terrace carries a timber pergola covered in green vines; a two-storey whitewashed town house with a wooden balcony across its upper floor and a flat roof terrace with a low parapet; a narrower two-storey town house with coral shutters, a small iron balcony and a flat roof terrace. Doors and windows are single deep-navy shapes. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/489a34fa-dae7-4d9c-8212-71f0d52e62cf/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}

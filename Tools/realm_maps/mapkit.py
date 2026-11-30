@@ -708,3 +708,7 @@ def _grey_geometry(rect, pts, line, ellipse, dome, circle):
     if len(rel) < 2:
         raise MapError("a line needs two points")
     return {"Shape": "polyline", "Points": rel}, pivot
+
+
+GREY_KINDS.update({"cloud": "core.grey_cloud", "springboard": "core.grey_springboard", "bell": "core.grey_bell",
+                   "fruit_tree": "core.grey_fruit_tree", "breakable": "core.grey_breakable"})

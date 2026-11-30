@@ -1,6 +1,6 @@
 {
   "id": "core.grey_soft",
-  "displayName": "Greybox: soft (foliage, cloud)",
+  "displayName": "Soft",
   "realm": "core",
   "category": "greybox",
   "colliders": [

@@ -89,7 +89,7 @@ public sealed class CollectionMission : Mission
         _arena.Entities.AddChild(node);
         // Claim maps author Level Goal tiles as Wonder Core spawn points. The arena keeps a
         // normal-placement fallback for legacy maps and direct-F5 debug play.
-        node.GlobalPosition = _arena.RandomLevelGoalPoint(_rng);
+        _arena.PlaceAtLevelGoal(node, _rng);   // a core on a moving sail rides it (MapObjects.gdd §7)
         var core = new Core { Node = node, Despawn = DespawnTime };
         node.Collected += () => OnCollected(core);
         _cores.Add(core);

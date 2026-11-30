@@ -1,0 +1,131 @@
+{
+ "kind": "vk.grain_sacks",
+ "category": "prop",
+ "sprite": "grain_sacks.png",
+ "sizePx": [
+  155,
+  90
+ ],
+ "sizeM": [
+  2.42,
+  1.41
+ ],
+ "pivotPx": [
+  77.5,
+  90.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "solid",
+   "geometry": "polygon",
+   "points": [
+    [
+     -77.5,
+     0.0
+    ],
+    [
+     -77.0,
+     -3.0
+    ],
+    [
+     -71.0,
+     -11.0
+    ],
+    [
+     -61.0,
+     -50.0
+    ],
+    [
+     -45.0,
+     -53.0
+    ],
+    [
+     -36.0,
+     -86.0
+    ],
+    [
+     -23.0,
+     -90.0
+    ],
+    [
+     -6.0,
+     -86.0
+    ],
+    [
+     -5.0,
+     -73.0
+    ],
+    [
+     1.0,
+     -61.0
+    ],
+    [
+     12.0,
+     -88.0
+    ],
+    [
+     26.0,
+     -90.0
+    ],
+    [
+     38.0,
+     -86.0
+    ],
+    [
+     47.0,
+     -52.0
+    ],
+    [
+     62.0,
+     -50.0
+    ],
+    [
+     63.0,
+     -37.0
+    ],
+    [
+     69.0,
+     -29.0
+    ],
+    [
+     77.0,
+     -3.0
+    ],
+    [
+     77.5,
+     0.0
+    ]
+   ],
+   "tags": [
+    "sacks"
+   ]
+  }
+ ],
+ "parts": [],
+ "sockets": {
+  "destroy": [
+   0.0,
+   -45.0
+  ]
+ },
+ "notes": [],
+ "provenance": {
+  "sheet": "VKC-VK-HILL-PROPS",
+  "piece": 3,
+  "boxInSheet": [
+   1377,
+   750,
+   1729,
+   953
+  ],
+  "scale": 0.4414,
+  "input": "VKC-VK-HILL-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 06:50",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Four separate objects copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. From left to right: a tall umbrella pine, whole from the foot of its trunk to its wide flat dark crown, filling the full height of the picture; a tall narrow dark cypress, whole, filling the full height of the picture; a small miller's hut of white plaster with a coral pitched roof, a deep-navy door and one small window; a pile of five plump grain sacks of pale linen tied at the top. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/fb51b7dd-2ee0-40b5-8e29-60bd601c25ab/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}
