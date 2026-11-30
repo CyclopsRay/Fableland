@@ -432,7 +432,8 @@ def draw_objects(layer, surf, paint, scale, off_x, off_y, colliders=False):
             for part in kind.get("parts") or []:
                 if part.get("art"):
                     _draw_sprite(surf, paint, part["art"], fr.then(_part_rest(part)), k, ox, oy)
-        shapes = kind_colliders(o, kind) if not art or colliders else []
+        hidden = kind.get("greybox") and (o.get("Props") or {}).get("draw") == "none"   # a helper under art (MapObjectArt.IsHiddenHelper)
+        shapes = kind_colliders(o, kind) if (not art and not hidden) or colliders else []
         for c, role, tags in shapes:
             pts, closed = outline(c)
             if len(pts) < 2:

@@ -60,7 +60,7 @@ public static class MapObjectArt
 
         if (kind.IsAdapter) AddAdapterArt(host, kind.AdapterTile);
         else if (kind.Art != null) AddSprite(host, kind.Art);
-        else AddGreybox(host, ObjectPlacement.LocalColliders(o, kind));
+        else if (!IsHiddenHelper(o, kind)) AddGreybox(host, ObjectPlacement.LocalColliders(o, kind));
 
         ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
         if (geometry != null)
@@ -141,6 +141,14 @@ public static class MapObjectArt
         visual.Position = new Vector2(-def.FootprintW * cell * 0.5f, -def.FootprintH * cell);
         host.AddChild(visual);
     }
+
+    /// <summary>Prop <see cref="DrawProp"/> = <see cref="DrawNone"/> on a greybox instance: a helper under
+    /// painted art (a seabed, the water of a painted sea, a bank's exact slope) collides as any greybox but
+    /// is not drawn in play. The editor still draws it, so it can be found and moved.</summary>
+    public const string DrawProp = "draw", DrawNone = "none";
+
+    public static bool IsHiddenHelper(PlacedObject o, ObjectKind kind) =>
+        kind != null && kind.Greybox && o?.Prop(DrawProp) == DrawNone;
 
     /// <summary>A kind with no picture, drawn from its colliders: flat shapes in the role colours.</summary>
     private static void AddGreybox(Node2D host, IReadOnlyList<SampledCollider> colliders)
