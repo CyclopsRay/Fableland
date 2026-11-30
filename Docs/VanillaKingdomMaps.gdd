@@ -372,6 +372,15 @@ Each is specified in `MapObjects.gdd`; listed here so the design can be checked 
 4. **Retire** the eleven old VK maps (§1) once the ten pass; the content check must still find a VK
    map for every band and the boss.
 
+**Where it stands (v0.14.2, 2026-11-30).** Step 1's phase 1 landed. The ten greyboxes exist:
+`python3 Tools/realm_maps/build_vk_greyboxes.py [id …]` writes `Maps/Dev/vk_<name>_greybox.json`
+from the blueprints (dev maps: the content check builds and probes them, runs never deal them).
+Ground is laid on the grid where whole cells fit under the blueprint's line and as exact solid
+polygons where it leaves the grid (slopes, fractional floors), so no slope is a staircase. Motion and
+behaviours wait for the engine's phases 4–5: sails, boats, the crane's net and the clouds stand
+where the blueprint draws them; awnings do not bounce, trees do not shake, the bell does not ring.
+In-engine overviews with collision drawn: `Docs/VanillaKingdomMaps/greybox/` (`contact_sheet.jpg`).
+
 ## 7. Open questions for the owner
 
 - **Q1** Columns: screens you hide behind (proposed) or solid walls?

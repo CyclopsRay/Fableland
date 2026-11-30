@@ -1,49 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="748" height="526" viewBox="0 0 748 526">
+<svg xmlns="http://www.w3.org/2000/svg" width="748" height="538" viewBox="0 0 748 538">
 <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#8E6CC4" stroke-width="2" opacity="0.55"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A6FA5"/></marker></defs>
-<rect x="0" y="0" width="748" height="526" fill="#FFFFFF"/>
-<rect x="14" y="58" width="720" height="408" fill="#FBE9E4"/>
-<line x1="14" y1="58" x2="14" y2="466" stroke="#D9C2B8" stroke-width="0.8"/>
-<text x="14.0" y="477.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">0</text>
-<line x1="38" y1="58" x2="38" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="62" y1="58" x2="62" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="86" y1="58" x2="86" y2="466" stroke="#D9C2B8" stroke-width="0.8"/>
-<text x="86.0" y="477.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">6</text>
-<line x1="110" y1="58" x2="110" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="134" y1="58" x2="134" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="158" y1="58" x2="158" y2="466" stroke="#D9C2B8" stroke-width="0.8"/>
-<text x="158.0" y="477.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">12</text>
-<line x1="182" y1="58" x2="182" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="206" y1="58" x2="206" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="230" y1="58" x2="230" y2="466" stroke="#D9C2B8" stroke-width="0.8"/>
-<text x="230.0" y="477.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">18</text>
-<line x1="254" y1="58" x2="254" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="278" y1="58" x2="278" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="302" y1="58" x2="302" y2="466" stroke="#D9C2B8" stroke-width="0.8"/>
-<text x="302.0" y="477.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">24</text>
-<line x1="326" y1="58" x2="326" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="350" y1="58" x2="350" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="374" y1="58" x2="374" y2="466" stroke="#D9C2B8" stroke-width="0.8"/>
-<text x="374.0" y="477.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">30</text>
-<line x1="398" y1="58" x2="398" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="422" y1="58" x2="422" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="446" y1="58" x2="446" y2="466" stroke="#D9C2B8" stroke-width="0.8"/>
-<text x="446.0" y="477.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">36</text>
-<line x1="470" y1="58" x2="470" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="494" y1="58" x2="494" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="518" y1="58" x2="518" y2="466" stroke="#D9C2B8" stroke-width="0.8"/>
-<text x="518.0" y="477.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">42</text>
-<line x1="542" y1="58" x2="542" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="566" y1="58" x2="566" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="590" y1="58" x2="590" y2="466" stroke="#D9C2B8" stroke-width="0.8"/>
-<text x="590.0" y="477.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">48</text>
-<line x1="614" y1="58" x2="614" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="638" y1="58" x2="638" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="662" y1="58" x2="662" y2="466" stroke="#D9C2B8" stroke-width="0.8"/>
-<text x="662.0" y="477.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">54</text>
-<line x1="686" y1="58" x2="686" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="710" y1="58" x2="710" y2="466" stroke="#E9D9D2" stroke-width="0.5"/>
-<line x1="734" y1="58" x2="734" y2="466" stroke="#D9C2B8" stroke-width="0.8"/>
-<text x="734.0" y="477.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">60</text>
+<rect x="0" y="0" width="748" height="538" fill="#FFFFFF"/>
+<rect x="14" y="58" width="720" height="420" fill="#FBE9E4"/>
+<line x1="14" y1="58" x2="14" y2="478" stroke="#D9C2B8" stroke-width="0.8"/>
+<text x="14.0" y="489.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">0</text>
+<line x1="38" y1="58" x2="38" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="62" y1="58" x2="62" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="86" y1="58" x2="86" y2="478" stroke="#D9C2B8" stroke-width="0.8"/>
+<text x="86.0" y="489.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">6</text>
+<line x1="110" y1="58" x2="110" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="134" y1="58" x2="134" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="158" y1="58" x2="158" y2="478" stroke="#D9C2B8" stroke-width="0.8"/>
+<text x="158.0" y="489.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">12</text>
+<line x1="182" y1="58" x2="182" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="206" y1="58" x2="206" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="230" y1="58" x2="230" y2="478" stroke="#D9C2B8" stroke-width="0.8"/>
+<text x="230.0" y="489.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">18</text>
+<line x1="254" y1="58" x2="254" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="278" y1="58" x2="278" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="302" y1="58" x2="302" y2="478" stroke="#D9C2B8" stroke-width="0.8"/>
+<text x="302.0" y="489.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">24</text>
+<line x1="326" y1="58" x2="326" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="350" y1="58" x2="350" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="374" y1="58" x2="374" y2="478" stroke="#D9C2B8" stroke-width="0.8"/>
+<text x="374.0" y="489.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">30</text>
+<line x1="398" y1="58" x2="398" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="422" y1="58" x2="422" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="446" y1="58" x2="446" y2="478" stroke="#D9C2B8" stroke-width="0.8"/>
+<text x="446.0" y="489.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">36</text>
+<line x1="470" y1="58" x2="470" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="494" y1="58" x2="494" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="518" y1="58" x2="518" y2="478" stroke="#D9C2B8" stroke-width="0.8"/>
+<text x="518.0" y="489.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">42</text>
+<line x1="542" y1="58" x2="542" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="566" y1="58" x2="566" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="590" y1="58" x2="590" y2="478" stroke="#D9C2B8" stroke-width="0.8"/>
+<text x="590.0" y="489.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">48</text>
+<line x1="614" y1="58" x2="614" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="638" y1="58" x2="638" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="662" y1="58" x2="662" y2="478" stroke="#D9C2B8" stroke-width="0.8"/>
+<text x="662.0" y="489.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">54</text>
+<line x1="686" y1="58" x2="686" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="710" y1="58" x2="710" y2="478" stroke="#E9D9D2" stroke-width="0.5"/>
+<line x1="734" y1="58" x2="734" y2="478" stroke="#D9C2B8" stroke-width="0.8"/>
+<text x="734.0" y="489.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">60</text>
 <line x1="14" y1="466" x2="734" y2="466" stroke="#D9C2B8" stroke-width="0.8"/>
 <text x="11.0" y="469.0" font-size="8" text-anchor="end" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">-6</text>
 <line x1="14" y1="442" x2="734" y2="442" stroke="#E9D9D2" stroke-width="0.5"/>
@@ -69,13 +69,11 @@
 <line x1="14" y1="82" x2="734" y2="82" stroke="#E9D9D2" stroke-width="0.5"/>
 <line x1="14" y1="58" x2="734" y2="58" stroke="#E9D9D2" stroke-width="0.5"/>
 <text x="14.0" y="20.0" font-size="15" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="bold">H3 · Arcade &amp; Canal — “Hide in the colonnade, strike across the water”</text>
-<text x="14.0" y="38.0" font-size="10" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">Upper City · high-ground · 60 × 34 m · crab 45 / gull 55</text>
+<text x="14.0" y="38.0" font-size="10" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">Upper City · high-ground · 60 × 35 m · crab 45 / gull 55</text>
 <rect x="254.0" y="430.0" width="240.0" height="36.0" fill="#69B7C9" stroke="#69B7C9" stroke-width="1" opacity="0.55"/>
 <text x="374.0" y="441.4" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">canal</text>
-<polygon points="14.0,466.0 14.0,394.0 254.0,394.0 297.2,430.0 297.2,466.0 297.2,466.0" fill="#E8CFA2" stroke="none"/>
-<polyline points="14.0,394.0 254.0,394.0 297.2,430.0 297.2,466.0" fill="none" stroke="#9C7B54" stroke-width="2.2"/>
-<polygon points="450.8,466.0 450.8,466.0 450.8,430.0 494.0,394.0 734.0,394.0 734.0,466.0" fill="#E8CFA2" stroke="none"/>
-<polyline points="450.8,466.0 450.8,430.0 494.0,394.0 734.0,394.0" fill="none" stroke="#9C7B54" stroke-width="2.2"/>
+<polygon points="14.0,478.0 14.0,394.0 254.0,394.0 297.2,430.0 297.2,466.0 450.8,466.0 450.8,430.0 494.0,394.0 734.0,394.0 734.0,478.0" fill="#E8CFA2" stroke="none"/>
+<polyline points="14.0,394.0 254.0,394.0 297.2,430.0 297.2,466.0 450.8,466.0 450.8,430.0 494.0,394.0 734.0,394.0" fill="none" stroke="#9C7B54" stroke-width="2.2"/>
 <rect x="26.0" y="262.0" width="240.0" height="132.0" fill="none" stroke="#9A8F86" stroke-width="1.0" opacity="1.0" stroke-dasharray="3,2"/>
 <text x="146.0" y="259.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">colonnade</text>
 <rect x="518.0" y="226.0" width="96.0" height="168.0" fill="none" stroke="#9A8F86" stroke-width="1.0" opacity="1.0" stroke-dasharray="3,2"/>
@@ -124,21 +122,21 @@
 <path d="M78.4,241 L86.4,249 M86.4,241 L78.4,249" stroke="#B03A2E" stroke-width="2.2"/>
 <path d="M186.39999999999998,241 L194.39999999999998,249 M194.39999999999998,241 L186.39999999999998,249" stroke="#B03A2E" stroke-width="2.2"/>
 <path d="M503.20000000000005,370.6 L511.20000000000005,378.6 M511.20000000000005,370.6 L503.20000000000005,378.6" stroke="#B03A2E" stroke-width="2.2"/>
-<line x1="14" y1="497" x2="28" y2="497" stroke="#1E7A4C" stroke-width="3"/>
-<text x="32.0" y="500.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">standable (one-way)</text>
-<rect x="131.39999999999998" y="492" width="14" height="9" fill="#B9A58C" opacity="0.8"/>
-<text x="149.4" y="500.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">solid</text>
-<rect x="184.39999999999998" y="492" width="14" height="9" fill="#7FB77E" opacity="0.8"/>
-<text x="202.4" y="500.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">soft volume</text>
-<rect x="265.0" y="492" width="14" height="9" fill="#69B7C9" opacity="0.8"/>
-<text x="283.0" y="500.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">water</text>
-<rect x="318.0" y="492" width="14" height="9" fill="#E8743B" opacity="0.8"/>
-<text x="336.0" y="500.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">hazard</text>
-<rect x="375.6" y="492" width="14" height="9" fill="#8E6CC4" opacity="0.8"/>
-<text x="393.6" y="500.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">screen</text>
-<rect x="433.20000000000005" y="492" width="14" height="9" fill="#F2C230" opacity="0.8"/>
-<text x="451.2" y="500.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">interactive</text>
-<rect x="513.8000000000001" y="492" width="14" height="9" fill="none" stroke="#9A8F86" stroke-dasharray="3,2"/>
-<text x="531.8" y="500.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">art only</text>
-<text x="14.0" y="515.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">star = claim · shield = protect · red x = destroy · C / G = crab / gull nest · P1, P2 = boss perches · triangles = spawn, respawn · dashed line = moves · grid 1 m, labels every 6 m (a clean jump)</text>
+<line x1="14" y1="509" x2="28" y2="509" stroke="#1E7A4C" stroke-width="3"/>
+<text x="32.0" y="512.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">standable (one-way)</text>
+<rect x="131.39999999999998" y="504" width="14" height="9" fill="#B9A58C" opacity="0.8"/>
+<text x="149.4" y="512.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">solid</text>
+<rect x="184.39999999999998" y="504" width="14" height="9" fill="#7FB77E" opacity="0.8"/>
+<text x="202.4" y="512.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">soft volume</text>
+<rect x="265.0" y="504" width="14" height="9" fill="#69B7C9" opacity="0.8"/>
+<text x="283.0" y="512.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">water</text>
+<rect x="318.0" y="504" width="14" height="9" fill="#E8743B" opacity="0.8"/>
+<text x="336.0" y="512.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">hazard</text>
+<rect x="375.6" y="504" width="14" height="9" fill="#8E6CC4" opacity="0.8"/>
+<text x="393.6" y="512.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">screen</text>
+<rect x="433.20000000000005" y="504" width="14" height="9" fill="#F2C230" opacity="0.8"/>
+<text x="451.2" y="512.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">interactive</text>
+<rect x="513.8000000000001" y="504" width="14" height="9" fill="none" stroke="#9A8F86" stroke-dasharray="3,2"/>
+<text x="531.8" y="512.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">art only</text>
+<text x="14.0" y="527.0" font-size="8" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">star = claim · shield = protect · red x = destroy · C / G = crab / gull nest · P1, P2 = boss perches · triangles = spawn, respawn · dashed line = moves · grid 1 m, labels every 6 m (a clean jump)</text>
 </svg>

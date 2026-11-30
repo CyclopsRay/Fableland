@@ -60,9 +60,8 @@
       "size": [64, 32], "bottom": -7,
       "foes": {"crab": 50, "gull": 50},
       "items": [
-        {"t": "ground", "pts": [[0, 0], [33, 0], [37, -3], [38, -3], [38, -7]], "kind": "ground.vkt_quay"},
-        {"t": "ground", "pts": [[57, -7], [57, 0], [59, 0], [59, 5], [64, 5], [64, -7]], "kind": "vk.lighthouse_rock"},
-        {"t": "water", "rect": [37, -7, 57, -3], "label": "harbour"},
+        {"t": "ground", "pts": [[0, 0], [33, 0], [37, -3], [38, -3], [38, -6], [57, -6], [57, 0], [59, 0], [59, 5], [64, 5]], "kind": "ground.vkt_quay", "label": "quay, seabed, lighthouse rock"},
+        {"t": "water", "rect": [37, -6, 57, -3], "label": "harbour"},
         {"t": "deco", "rect": [0, 0, 9, 9.5], "kind": "vk.house_harbour", "label": "house"},
         {"t": "oneway", "line": [[2, 5], [8, 5]], "tags": ["balcony"]},
         {"t": "oneway", "line": [[0, 9.5], [9, 9.5]], "tags": ["rooftop"]},
@@ -302,11 +301,10 @@
     {
       "id": "vk_arcade_canal", "code": "H3", "name": "Arcade & Canal", "tier": "Upper City", "band": "high-ground",
       "language": "Hide in the colonnade, strike across the water",
-      "size": [60, 34], "bottom": -6,
+      "size": [60, 35], "bottom": -7,
       "foes": {"crab": 45, "gull": 55},
       "items": [
-        {"t": "ground", "pts": [[0, 0], [20, 0], [23.6, -3], [23.6, -6]], "kind": "ground.vk_paving"},
-        {"t": "ground", "pts": [[36.4, -6], [36.4, -3], [40, 0], [60, 0]], "kind": "ground.vk_paving"},
+        {"t": "ground", "pts": [[0, 0], [20, 0], [23.6, -3], [23.6, -6], [36.4, -6], [36.4, -3], [40, 0], [60, 0]], "kind": "ground.vk_paving", "label": "plazas, ramps, canal bed"},
         {"t": "water", "rect": [20, -6, 40, -3], "label": "canal"},
         {"t": "solid", "rect": [24, -0.8, 36, 0], "kind": "vk.bridge_canal", "label": "bridge"},
         {"t": "deco", "rect": [1, 0, 21, 11], "kind": "vk.colonnade", "label": "colonnade"},
