@@ -298,8 +298,19 @@ objective to it (the Collection mission's cores ride). The editor's object dock 
 preview (▶ and a time scrubber; a click on the canvas returns to rest). `vk.windmill` comes from the
 art sidecar (`objectkit.py from-art`); `Maps/Dev/windmill_demo.json` is the proof.
 
-Not yet:
-motion drivers and the carry (phase 4), screens' hiding, triggers and behaviours, events (phase 5).
+**Phase 5 — behaviours, events, screens and sky cover.** `Runtime/Objects/MapBehaviours.cs`: a
+registry by name (`MapBehaviourRegistry`) and the five behaviours — `temporary`, `springboard`,
+`shake` (with `MapFallingDrop`), `bell`, `breakable` — their numbers from the kind, a placed object's
+`Props` of the same name over them; struck objects expose a `MapHitTarget` (a foe-side combat target).
+`MapHiding.cs`: screens and sky cover as zones a foe's sight check asks (`BaseFoe`; gulls honour sky
+cover). `MapEventRunner.cs`: the tsunami on calm or on lingering, through the existing storm
+(`TsunamiTrigger.Fire`). A nest object's `foe` now limits what the arena spawns there. Greybox kinds
+carry each behaviour (`core.grey_cloud · _springboard · _bell · _fruit_tree · _breakable`);
+`Maps/Dev/behaviours_demo.json` is the proof.
+
+Not yet (open items, `Docs/_handoff/map-objects.md`): the `crabSafe` reach probe (the redrawn crab),
+the walker's claim-point check on the VK maps, projectiles striking map targets, Protect/Destroy
+objectives riding or breakable, a `From: west` tsunami.
 
 ## Decisions log
 
@@ -379,3 +390,18 @@ motion drivers and the carry (phase 4), screens' hiding, triggers and behaviours
   the same RNG call; if that point rides, the objective is parented to its anchor. Today the
   Collection mission's cores ride; Protect's core and Destroy's objects still stand where the point
   was when they appeared.
+- **2026-11-30 — hiding is a question, not a state** (phase 5): screens and sky-cover crowns are
+  zones; a foe's sight check asks whether the player's centre is in one (`MapHiding.IsHidden`).
+  Sky cover is a soft collider tagged `skyCover` and hides only from foes that see from the air
+  (`BaseFoe.SkyCoverHides`, the gull). Nothing is stored on the body, so nothing can go stale.
+- **2026-11-30 — behaviours are tuned by data at two levels:** the kind's `behaviours` entry gives the
+  defaults, a placed object's `Props` of the same name override them (`launchM`, `hp`, …), and a
+  behaviour finds its collider by `collider` (index or name) or by role.
+- **2026-11-30 — a struck object is a foe-side combat target (`MapHitTarget`)**, so every fighter's
+  attack reaches it the way it reaches a foe (by radius); it takes no damage unless it is breakable.
+  The bell "scatters gulls" by capping their sight for `gullFleeSec` and pushes foes in reach away;
+  crabs in earshot are provoked. A shaken tree drops its fruit evenly across its crown (no
+  randomness). A springboard throws fighters (foes do not bounce).
+- **2026-11-30 — the tsunami event reuses the storm:** the runner arms an unreachable
+  `TsunamiTrigger` and fires it; the wave's top sits on the safe line (`SafeAboveM` above the main
+  floor). Only `From: east` exists (the wave sweeps west).

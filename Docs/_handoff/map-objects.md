@@ -152,3 +152,32 @@ in 1 s); run `OK (2134)`; boss `OK (298)`; editor `OK (25)`; studio `OK (19)`.
 engine positive degrees are clockwise on screen (Godot's sense), so −20°/s turns them
 counter-clockwise (as the time-lapse shows). One sign in `windmill.object.json` flips it if the
 owner wants clockwise.
+
+## Phase 5 — behaviours, events, screens and sky cover (landed)
+
+**What landed** — behaviours by name (`MapBehaviourRegistry`): `temporary` (holdSec 1.5, reformSec 4),
+`springboard` (launchM), `shake` (count, cooldownSec, damage — fruit falls evenly over the crown and
+hurts foes), `bell` (radiusM, knockback, gullFleeSec, crabAggroRadiusM, cooldownSec), `breakable` (hp);
+kind defaults, placed-object `Props` override. Screens (`screen` role) and sky cover (soft + tag
+`skyCover`) as `MapHidingZone`s that `BaseFoe`'s sight check consults (gulls honour sky cover).
+`MapEventRunner`: `tsunami` on calm / linger, reusing the storm through `TsunamiTrigger.Fire`.
+Nest objects' `foe` filters the arena's spawner. `GameManager.MainFloorY` now asks
+`MapDocumentQueries.MainFloorY` (same rule, in data). New public hooks:
+`CharacterController.Launch(upSpeed)`, `BaseFoe.Provoke()`, `BaseFoe.SkyCoverHides`,
+`TsunamiTrigger.Fire()/Armed`. Greybox kinds: `core.grey_cloud`, `core.grey_springboard`,
+`core.grey_bell`, `core.grey_fruit_tree`, `core.grey_breakable` (mapkit `grey("cloud" | "springboard"
+| "bell" | "fruit_tree" | "breakable", …, props={…})`). Blueprint `behaviour` strings → these kinds
+plus `props` (`"springboard 12 m"` → `grey("springboard", line=…, props={"launchM": 12})`).
+
+**Checks** — build 0 warnings; content `OK (2169)`; run `OK (2134)`; boss `OK (298)`; testing
+`OK (90)`; editor `OK (25)`; studio `OK (19)`.
+
+**Open questions / not done**
+- §13's "a `crabSafe` top is out of a crab's reach (the redrawn crab's contact box)" is not checked:
+  the crab redesign lives on another branch; the tag is carried and ready.
+- §13's "every VK map: every claim point is reached by the run check's walker" waits for the maps.
+- A `MapHitTarget` is struck by melee (radius) attacks; a projectile that only collides with bodies
+  passes through it. Protect's core and Destroy's objectives do not ride moving parts yet, and the
+  Destroy mission does not use `breakable` objects yet (its objectives are still spawned).
+- A behaviour's hit target stays where its object was at rest (a moving bell would leave it behind).
+- The tsunami runs from the east only (`From: "west"` needs the wave to sweep east).
