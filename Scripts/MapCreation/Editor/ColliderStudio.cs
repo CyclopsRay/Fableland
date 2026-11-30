@@ -20,7 +20,18 @@ using Fableland.MapCreation.Runtime;
 /// </summary>
 public partial class ColliderStudio : Control
 {
-    public enum StudioTool { Edit, Polygon, Polyline, Bezier, Circle, Rect, Capsule, TopEdge, Socket, Test }
+    public enum StudioTool { Edit, Polygon, Polyline, Bezier, Circle, Rect, Capsule, TopEdge, Socket, Test, Ellipse }
+
+    /// <summary>The tool grid, basic shapes first (owner, 2026-12-01: "ovals (Shift: circle),
+    /// rectangles (Shift: square), and dots + Enter for a many-sided shape"); the circle tool
+    /// stays for old habits and the checks, the ellipse with Shift makes circles now.</summary>
+    private static readonly (StudioTool Tool, string Icon)[] ToolGrid =
+    {
+        (StudioTool.Edit, "edit"), (StudioTool.Rect, "rect"), (StudioTool.Ellipse, "ellipse"),
+        (StudioTool.Polygon, "polygon"), (StudioTool.Polyline, "polyline"), (StudioTool.Bezier, "bezier"),
+        (StudioTool.Capsule, "capsule"), (StudioTool.TopEdge, "topedge"), (StudioTool.Socket, "socket"),
+        (StudioTool.Test, "test"),
+    };
 
     public ObjectKind Kind { get; private set; }
     public string SavePath { get; private set; }
@@ -105,17 +116,31 @@ public partial class ColliderStudio : Control
         var tools = new VBoxContainer { CustomMinimumSize = new Vector2(132f, 0f) };
         root.AddChild(tools);
         tools.AddChild(new Label { Text = "Collider studio" });
+        var grid = new GridContainer { Columns = 3 };
+        grid.AddThemeConstantOverride("h_separation", 3);
+        grid.AddThemeConstantOverride("v_separation", 3);
+        tools.AddChild(grid);
         var group = new ButtonGroup();
-        foreach (StudioTool t in Enum.GetValues<StudioTool>())
+        foreach ((StudioTool t, string icon) in ToolGrid)
         {
-            var b = new Button { Text = ToolLabel(t), ToggleMode = true, ButtonGroup = group, ButtonPressed = t == Tool };
+            Button b = EditorIcons.Button(icon, ToolLabel(t), toggle: true, side: 40f);
+            b.ButtonGroup = group;
+            b.ButtonPressed = t == Tool;
             StudioTool tool = t;
             b.Pressed += () => SetTool(tool);
-            tools.AddChild(b);
+            _toolButtons[t] = b;
+            grid.AddChild(b);
         }
+        Button mirror = EditorIcons.Button("mirror", "Mirror (M) — a copy of the shape across the pivot", side: 40f);
+        mirror.Pressed += MirrorSelected;
+        grid.AddChild(mirror);
+        Button trace = EditorIcons.Button("trace", "Trace — the art's outline as a polygon", side: 40f);
+        trace.Pressed += () => Trace();
+        grid.AddChild(trace);
+        _hint = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(128f, 0f), Modulate = new Color(1f, 0.9f, 0.6f) };
+        _hint.AddThemeFontSizeOverride("font_size", 12);
+        tools.AddChild(_hint);
         tools.AddChild(new HSeparator());
-        AddButton(tools, "Mirror (M)", "a copy of the shape mirrored across the pivot", MirrorSelected);
-        AddButton(tools, "Trace", "the art's alpha outline as a polygon", () => Trace());
         tools.AddChild(Slider("alpha ≥", 1, 255, 1, Threshold, v => Threshold = (int)v));
         tools.AddChild(Slider("simplify px", 0, 12, 0.5, Tolerance, v => Tolerance = (float)v));
         var snapA = new CheckBox { Text = "snap: alpha edge", ButtonPressed = SnapAlpha };
@@ -165,6 +190,7 @@ public partial class ColliderStudio : Control
         side.AddChild(_status);
 
         RefreshList();
+        _hint.Text = ToolHint(Tool);
         Say(CanSave(out string why) ? $"Saves to {SavePath}" : why);
     }
 
@@ -173,11 +199,12 @@ public partial class ColliderStudio : Control
     private static string ToolLabel(StudioTool t) => t switch
     {
         StudioTool.Edit => "Vertex edit (V)",
-        StudioTool.Polygon => "Polygon pen (P)",
+        StudioTool.Polygon => "Polygon (P) — click points, Enter closes",
         StudioTool.Polyline => "Polyline pen (L)",
         StudioTool.Bezier => "Bezier pen (B)",
-        StudioTool.Circle => "Circle (C)",
-        StudioTool.Rect => "Rect (R)",
+        StudioTool.Circle => "Circle (from its centre)",
+        StudioTool.Ellipse => "Ellipse (E) — Shift: circle",
+        StudioTool.Rect => "Rectangle (R) — Shift: square",
         StudioTool.Capsule => "Capsule (K)",
         StudioTool.TopEdge => "Top edge (T)",
         StudioTool.Socket => "Socket (S)",
@@ -226,8 +253,29 @@ public partial class ColliderStudio : Control
         _pen.Clear();
         _dragFrom = null;
         if (tool != StudioTool.Test) StopTest();
+        if (_toolButtons.TryGetValue(tool, out Button b)) b.SetPressedNoSignal(true);
+        if (_hint != null) _hint.Text = ToolHint(tool);
         _canvas?.QueueRedraw();
     }
+
+    private readonly Dictionary<StudioTool, Button> _toolButtons = new();
+    private Label _hint;
+
+    /// <summary>How to use the tool in hand, under the tool grid.</summary>
+    private static string ToolHint(StudioTool t) => t switch
+    {
+        StudioTool.Edit => "Click a shape; drag its points. Ctrl+click adds a point, Del removes one.",
+        StudioTool.Rect => "Drag a box. Shift: a square.",
+        StudioTool.Ellipse => "Drag a box. Shift: a circle.",
+        StudioTool.Circle => "Drag from the centre out.",
+        StudioTool.Polygon => "Click the corners. Enter (or a click on the first point) closes the shape. Backspace takes the last point back, Esc drops it.",
+        StudioTool.Polyline => "Click the points of a line. Enter ends it.",
+        StudioTool.Bezier => "Click the anchors. Enter ends; drag the handles in Edit.",
+        StudioTool.Capsule => "Drag a box taller than wide.",
+        StudioTool.TopEdge => "Drag across the art: its top edge becomes a line.",
+        StudioTool.Socket => "Click where the named socket goes.",
+        _ => "Click to drop a 2 m body onto the shapes.",
+    };
 
     // ---------------------------------------------------------------- frames
 
@@ -432,7 +480,7 @@ public partial class ColliderStudio : Control
         if (mb.ButtonIndex != MouseButton.Left) return;
         Vector2 k = SnapPoint(ToKind(mb.Position));
         if (mb.Pressed) Press(k, mb);
-        else Release(k);
+        else Release(k, mb.ShiftPressed);
         _canvas.QueueRedraw();
     }
 
@@ -458,6 +506,7 @@ public partial class ColliderStudio : Control
                 return;
             case StudioTool.Circle:
             case StudioTool.Rect:
+            case StudioTool.Ellipse:
             case StudioTool.Capsule:
             case StudioTool.TopEdge:
                 _dragFrom = k;
@@ -477,17 +526,31 @@ public partial class ColliderStudio : Control
         }
     }
 
-    public void Release(Vector2 k)
+    /// <summary>A drag's far corner, squared when Shift is held (a square, a circle).</summary>
+    private static Vector2 Squared(Vector2 a, Vector2 b)
+    {
+        Vector2 d = b - a;
+        float side = Mathf.Max(Mathf.Abs(d.X), Mathf.Abs(d.Y));
+        return a + new Vector2(d.X < 0f ? -side : side, d.Y < 0f ? -side : side);
+    }
+
+    public void Release(Vector2 k, bool shift = false)
     {
         if (_dragFrom is Vector2 from)
         {
             _dragFrom = null;
-            Vector2 a = from, b = k;
+            Vector2 a = from, b = shift && Tool is StudioTool.Rect or StudioTool.Ellipse ? Squared(from, k) : k;
             Vector2 c = (a + b) * 0.5f, size = (b - a).Abs();
             switch (Tool)
             {
                 case StudioTool.Rect when size.X >= 1f && size.Y >= 1f:
                     Add(new ColliderDef { Shape = ColliderShapes.Rect, Center = new[] { c.X, c.Y }, Size = new[] { size.X, size.Y } });
+                    break;
+                case StudioTool.Ellipse when shift && size.X >= 2f:
+                    Add(new ColliderDef { Shape = ColliderShapes.Circle, Center = new[] { c.X, c.Y }, Radius = Mathf.Round(size.X) / 2f });
+                    break;
+                case StudioTool.Ellipse when size.X >= 2f && size.Y >= 2f:
+                    Add(new ColliderDef { Shape = ColliderShapes.Ellipse, Center = new[] { c.X, c.Y }, Size = new[] { size.X, size.Y } });
                     break;
                 case StudioTool.Circle when a.DistanceTo(b) >= 1f:
                     Add(new ColliderDef { Shape = ColliderShapes.Circle, Center = new[] { a.X, a.Y }, Radius = Mathf.Round(a.DistanceTo(b) * 2f) / 2f });
@@ -585,13 +648,14 @@ public partial class ColliderStudio : Control
         StudioTool? tool = key.Keycode switch
         {
             Key.V => StudioTool.Edit, Key.P => StudioTool.Polygon, Key.L => StudioTool.Polyline, Key.B => StudioTool.Bezier,
-            Key.C => StudioTool.Circle, Key.R => StudioTool.Rect, Key.K => StudioTool.Capsule, Key.T => StudioTool.TopEdge,
+            Key.C or Key.E => StudioTool.Ellipse, Key.R => StudioTool.Rect, Key.K => StudioTool.Capsule, Key.T => StudioTool.TopEdge,
             Key.S when !key.CtrlPressed && !key.MetaPressed => StudioTool.Socket, Key.X => StudioTool.Test, _ => null,
         };
         if (tool != null) SetTool(tool.Value);
         else if (key.Keycode == Key.Enter || key.Keycode == Key.KpEnter) FinishPen();
         else if (key.Keycode == Key.M) MirrorSelected();
         else if (key.Keycode == Key.S && (key.CtrlPressed || key.MetaPressed)) Save();
+        else if (key.Keycode == Key.Backspace && _pen.Count > 0) _pen.RemoveAt(_pen.Count - 1);   // the pen's last point back
         else if (key.Keycode == Key.Delete || key.Keycode == Key.Backspace)
         {
             if (_dragVertex >= 0 && Selected >= 0 && Kind.Colliders[Selected].Points is float[][] pts && pts.Length > 2)
@@ -765,16 +829,40 @@ public partial class ColliderStudio : Control
         c.DrawLine(pv - new Vector2(10f, 0f), pv + new Vector2(10f, 0f), new Color("FF5A5A"), 2f);
         c.DrawLine(pv - new Vector2(0f, 10f), pv + new Vector2(0f, 10f), new Color("FF5A5A"), 2f);
 
-        // the pen and drags
+        // the pen and drags: the points so far, a rubber band to the cursor and — for a polygon —
+        // the closing side back to the first point, which is ringed (a click on it closes)
         for (int i = 0; i < _pen.Count; i++)
         {
             c.DrawCircle(ToCanvas(_pen[i]), 4f, Colors.Yellow);
             if (i > 0) c.DrawLine(ToCanvas(_pen[i - 1]), ToCanvas(_pen[i]), Colors.Yellow, 2f);
         }
+        if (_pen.Count > 0)
+        {
+            Vector2 cursor = ToCanvas(SnapPoint(ToKind(_mouse)));
+            c.DrawDashedLine(ToCanvas(_pen[^1]), cursor, new Color(1f, 1f, 0.4f, 0.8f), 1.5f, 6f);
+            if (Tool == StudioTool.Polygon && _pen.Count >= 2)
+            {
+                c.DrawDashedLine(cursor, ToCanvas(_pen[0]), new Color(1f, 1f, 0.4f, 0.4f), 1.5f, 6f);
+                c.DrawArc(ToCanvas(_pen[0]), 8f, 0f, Mathf.Tau, 20, Colors.Yellow, 2f, true);
+            }
+        }
         if (_dragFrom is Vector2 from)
         {
             Vector2 to = SnapPoint(ToKind(_mouse));
-            c.DrawRect(new Rect2(ToCanvas(from), (to - from) * _zoom).Abs(), Colors.Yellow, false, 1.5f);
+            if (Input.IsKeyPressed(Key.Shift) && Tool is StudioTool.Rect or StudioTool.Ellipse) to = Squared(from, to);
+            var box = new Rect2(ToCanvas(from), (to - from) * _zoom).Abs();
+            if (Tool == StudioTool.Ellipse)
+            {
+                var ring = new Vector2[49];
+                for (int i = 0; i <= 48; i++)
+                {
+                    float t = i / 48f * Mathf.Tau;
+                    ring[i] = box.GetCenter() + new Vector2(Mathf.Cos(t) * box.Size.X * 0.5f, Mathf.Sin(t) * box.Size.Y * 0.5f);
+                }
+                c.DrawPolyline(ring, Colors.Yellow, 1.5f, true);
+                c.DrawRect(box, new Color(1f, 1f, 0.4f, 0.35f), false, 1f);
+            }
+            else c.DrawRect(box, Colors.Yellow, false, 1.5f);
         }
 
         if (TestFeet is Vector2 feet)
