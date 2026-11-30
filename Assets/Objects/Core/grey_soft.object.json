@@ -1,0 +1,30 @@
+{
+  "id": "core.grey_soft",
+  "displayName": "Greybox: soft (foliage, cloud)",
+  "realm": "core",
+  "category": "greybox",
+  "colliders": [
+    {
+      "role": "soft",
+      "shape": "ellipse",
+      "center": [
+        0,
+        -96
+      ],
+      "size": [
+        256,
+        192
+      ],
+      "soft": {
+        "stagnationIndex": 0.3
+      }
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "A greybox kind (MapObjects.gdd phase 1): its one collider gives the role, tags and tuning; each placed instance gives its own geometry (PlacedObject.Geometry)."
+  }
+}

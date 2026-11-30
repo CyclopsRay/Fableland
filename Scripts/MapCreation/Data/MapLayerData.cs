@@ -65,6 +65,12 @@ public sealed class MapLayerData
     /// <summary>Sparse, anchor-only placed tiles (GDD §2.1).</summary>
     public List<PlacedTile> Tiles { get; set; } = new();
 
+    /// <summary>MapObjects.gdd §5 — objects placed anywhere on this layer, list order = draw order,
+    /// drawn after the layer's tiles. Null when there are none, so a map without objects is
+    /// written byte for byte as a format-3 map (`MapJson.Save` turns an emptied list back into null).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<PlacedObject> Objects { get; set; }
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement> Extra { get; set; }
 

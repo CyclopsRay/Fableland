@@ -1,0 +1,20 @@
+{
+  "id": "core.nest",
+  "displayName": "Foe nest",
+  "realm": "core",
+  "category": "marker",
+  "colliders": [],
+  "sockets": [
+    {
+      "name": "point",
+      "at": [
+        0,
+        -64
+      ]
+    }
+  ],
+  "marker": "nest",
+  "provenance": {
+    "note": "Where foes come from. Props: foe = crab | gull (empty = any). The pivot is where its feet stand; the point is a metre above (a 2 m body's centre)."
+  }
+}

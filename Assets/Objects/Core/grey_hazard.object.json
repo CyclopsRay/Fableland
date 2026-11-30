@@ -1,0 +1,28 @@
+{
+  "id": "core.grey_hazard",
+  "displayName": "Greybox: fire hazard",
+  "realm": "core",
+  "category": "greybox",
+  "colliders": [
+    {
+      "role": "hazard",
+      "shape": "rect",
+      "center": [
+        0,
+        -48
+      ],
+      "size": [
+        160,
+        96
+      ],
+      "scene": "res://Scenes/FireHazard.tscn"
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "A greybox kind (MapObjects.gdd phase 1): its one collider gives the role, tags and tuning; each placed instance gives its own geometry (PlacedObject.Geometry)."
+  }
+}

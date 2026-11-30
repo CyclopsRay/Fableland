@@ -29,6 +29,7 @@ give the kit a `plan=1` mode when the first one is wanted.
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -88,7 +89,7 @@ class Layer:
         `nudge` slides what the tile shows and does - art, collision, a marker's point - by
         whole quarter plan cells (0.5 m), each of -3..3, without changing the cells it
         owns (MapCreation.gdd 2.3). Terrain cannot be nudged."""
-        info = tiles().get(def_id)
+        info = self.owner.tile_table().get(def_id)
         if info is None:
             raise MapError(f"{self.owner.name}/{self.name}: unknown tile '{def_id}'")
         x, y = int(x), int(y)
@@ -140,7 +141,7 @@ class Layer:
 
     def stand(self, def_id, x, floor_y, flip=False, nudge=(0, 0)):
         """Place a tile so it STANDS on row `floor_y` (its bottom edge on that row's top)."""
-        return self.put(def_id, x, floor_y - tiles()[def_id]["h"], flip, nudge)
+        return self.put(def_id, x, floor_y - self.owner.tile_table()[def_id]["h"], flip, nudge)
 
     def fill(self, def_id, x0, y0, x1, y1):
         """Fill the inclusive cell rectangle with a 1x1 tile; cells already taken are skipped
@@ -156,7 +157,7 @@ class Layer:
         box = {(x, y) for y in range(int(y0), int(y1) + 1) for x in range(int(x0), int(x1) + 1)}
         keep = []
         for t in self.tiles:
-            info = tiles()[t["DefId"]]
+            info = self.owner.tile_table()[t["DefId"]]
             if info["w"] == 1 and info["h"] == 1 and (t["X"], t["Y"]) in box:
                 del self._occ[(t["X"], t["Y"])]
             else:
@@ -182,7 +183,7 @@ class Layer:
         row `floor` (default: the bottom of the layer), so nothing can get beneath it.
         Returns (column where the ramp ends, row whose top is the summit): lay the plateau
         from there. For a ramp rising to the left, place the blocks yourself with flip=True."""
-        info = tiles().get(def_id)
+        info = self.owner.tile_table().get(def_id)
         if info is None:
             raise MapError(f"{self.owner.name}/{self.name}: unknown tile '{def_id}'")
         run = info["w"]
@@ -196,7 +197,7 @@ class Layer:
 
     def tile_x(self, def_id, y, x0=0, x1=None, flip_alternate=False):
         """Lay a tiling sprite end to end across the layer (looping horizons, mist, walls)."""
-        w = tiles()[def_id]["w"]
+        w = self.owner.tile_table()[def_id]["w"]
         x1 = self.grid_w if x1 is None else x1
         i = 0
         x = x0
@@ -250,7 +251,7 @@ class Layer:
         things than you expect: at parallax p, a tile W cells wide uses up W / p cells of travel."""
         _, c0y = self.owner.start_camera()
         x, _ = self.at_camera(cam_x, c0y)
-        info = tiles()[def_id]
+        info = self.owner.tile_table()[def_id]
         return self.put(def_id, round(x - info["w"] / 2.0), round(self.srow(base_screen_row)) - info["h"], flip)
 
     def to_json(self):
@@ -362,6 +363,10 @@ class Map:
         Path(path).write_text(metre_grid.map_text(doc), encoding="utf-8")
         return doc
 
+    def tile_table(self):
+        """Tile metadata in this map's cells: PLAN cells (2 m)."""
+        return tiles()
+
     def ascii(self):
         """The battlefield as text — one character per cell — for review in a terminal."""
         bf = self.battlefield
@@ -376,3 +381,330 @@ class Map:
                 for dx in range(info["w"]):
                     g[t["Y"] + dy][t["X"] + dx] = ("\\" if t.get("FlipX") else "/") if ramp and dy == 0 else ch
         return "\n".join(f"{y:3d} " + "".join(row) for y, row in enumerate(g))
+
+
+# ======================================================================== format 4, in metres
+
+OBJECTS_DIR = REPO / "Assets" / "Objects"
+PX = 64                                   # px per metre (Units.PixelsPerMeter); a map cell is 1 m
+MARKER_KINDS = {"spawn": "core.spawn", "respawn": "core.respawn", "nest": "core.nest",
+                "goal": "core.goal", "perch": "core.perch"}
+GREY_KINDS = {"solid": "core.grey_solid", "oneway": "core.grey_oneway", "soft": "core.grey_soft",
+              "water": "core.grey_water", "current": "core.grey_current", "screen": "core.grey_screen",
+              "hazard": "core.grey_hazard", "trigger": "core.grey_trigger", "deco": "core.grey_deco"}
+_KINDS = None
+
+
+def object_kinds():
+    """Object kind id -> its kind file (dict), from `Assets/Objects/**/*.object.json`."""
+    global _KINDS
+    if _KINDS is None:
+        _KINDS = {}
+        for f in sorted(OBJECTS_DIR.rglob("*.object.json")):
+            d = json.loads(f.read_text(encoding="utf-8"))
+            _KINDS[d["id"]] = d
+    return _KINDS
+
+
+def num(v):
+    """A number as the game writes it: whole values without a decimal point."""
+    r = round(float(v), 3)
+    return int(r) if r == int(r) else r
+
+
+def norm_deg(d):
+    """A turn as the loader keeps it: within (-180, 180] (`MapObjectValidation.NormalizeDegrees`)."""
+    d = float(d) % 360.0
+    if d > 180.0:
+        d -= 360.0
+    return 0 if d == 0 else num(d)
+
+
+class ObjectMap:
+    """A map in MapObjects.gdd's format 4, composed in METRES: terrain on the 1 m grid (the
+    `Layer` methods, in 1 m cells), everything else as objects placed anywhere.
+
+    Coordinates are the blueprints' (VanillaKingdomMaps.gdd §2.2): `x` metres from the map's
+    west edge, `h` metres ABOVE THE MAIN FLOOR (h = 0), up positive. `bottom` is the h of the
+    map's bottom edge (e.g. -5: the map reaches 5 m below its floor), so the floor line is
+    `h_total + bottom` metres below the top. The kit checks what the loader would repair
+    (an object's pivot inside its layer, unique ids, known kinds, parents that exist) and
+    raises instead, so a script cannot write a map the game would silently change.
+
+        m = ObjectMap("vk_sunset_beach", "Sunset Beach", "VK", 72, 30, bottom=-5, terrain="sea-level")
+        m.field()
+        m.grey("solid", rect=[0, 0, 2, 3])                     # a solid box, metres
+        m.grey("oneway", line=[[13, 1.4], [16.5, 1.4]], tags=["crabSafe"])
+        m.grey("soft", ellipse=[9.5, 7.8, 3, 2.2], tags=["crown"])
+        m.place("vk.castle_tub_tree", 20, 0, flip=True)        # a rigged kind, its pivot at (20 m, h 0)
+        m.marker("spawn", 11, 0); m.marker("goal", 46.25, 9.5, **{"for": "claim"})
+        m.event("tsunami", From="east", SafeAboveM=9, CooldownSec=20,
+                Trigger={"CalmSeconds": 25, "LingerZone": [62, 72], "LingerSeconds": 5})
+        m.write(REPO / "Maps" / "vk_sunset_beach.json")
+    """
+
+    def __init__(self, map_id, name, world, w, h, bottom=0.0, canvas="#87CEEB", terrain="*",
+                 goals=("claim", "protect", "destroy", "slaughter"), hardship=(), crab=50, seagull=50,
+                 bounds="sealed", stamp=STAMP):
+        self.id, self.name, self.world = map_id, name, world
+        self.w, self.h = int(w), int(h)
+        if self.w != w or self.h != h:
+            raise MapError(f"{name}: a map is whole metres wide and tall (the terrain grid), got {w} x {h}")
+        self.bottom = float(bottom)
+        self.canvas, self.terrain = canvas, terrain
+        self.goals, self.hardship = list(goals), list(hardship)
+        self.crab, self.seagull = crab, seagull
+        self.bounds = bounds
+        self.stamp = stamp
+        self.layers = []
+        self.battlefield = None
+        self.events = []
+        self._objects = {}       # layer -> list of object dicts
+        self._ids = set()
+
+    # ---------------------------------------------------------------- frame
+
+    def tile_table(self):
+        """Tile metadata in this map's cells: 1 m."""
+        return preview.load_tiles()
+
+    @property
+    def top_h(self):
+        """The h of the map's top edge."""
+        return self.bottom + self.h
+
+    def px(self, x, h):
+        """Layer pixels of the point x metres east, h metres above the floor."""
+        return (float(x) * PX, (self.top_h - float(h)) * PX)
+
+    def row(self, h):
+        """The terrain row whose TOP is at height h (a floor at h stands on this row)."""
+        r = self.top_h - float(h)
+        if r != int(r):
+            raise MapError(f"{self.name}: terrain is on the 1 m grid; h = {h} is not a whole metre")
+        return int(r)
+
+    # ---------------------------------------------------------------- layers
+
+    def farview(self, name, parallax, loop=False, grid=None, tint=None, opacity=1.0, autoscroll=(0.0, 0.0),
+                collision=False):
+        gw, gh = grid or ((32 if loop else self.w), self.h)
+        layer = Layer(self, "farview", name, gw, gh, parallax, loop, bool(collision) and not loop, tint, opacity, autoscroll)
+        self.layers.append(layer)
+        return layer
+
+    def field(self):
+        self.battlefield = Layer(self, "battlefield", "Battlefield", self.w, self.h, (1.0, 1.0), False, True)
+        self.layers.append(self.battlefield)
+        return self.battlefield
+
+    def closeview(self, name="Foreground", tint=None, opacity=1.0):
+        layer = Layer(self, "closeview", name, self.w, self.h, (1.0, 1.0), False, False, tint, opacity)
+        self.layers.append(layer)
+        return layer
+
+    def fill_under(self, def_id, pts, layer=None, down_to=None):
+        """Terrain: fill every 1 m cell whose centre lies under the polyline `pts` ([[x, h], ...],
+        metres), down to the map's bottom (or to height `down_to`). A slope becomes a staircase on
+        the grid — draw the exact slope as a `grey("solid", pts=...)` or a slope kind on top."""
+        layer = layer or self.battlefield
+        lo = self.bottom if down_to is None else float(down_to)
+        for cx in range(layer.grid_w):
+            xm = cx + 0.5
+            top = _height_at(pts, xm)
+            if top is None:
+                continue
+            for r in range(layer.grid_h):
+                hm = self.top_h - (r + 0.5)        # the cell centre's height
+                if lo <= hm <= top and layer.free(cx, r):
+                    layer.put(def_id, cx, r)
+        return layer
+
+    # ---------------------------------------------------------------- objects
+
+    def _new_id(self, oid):
+        if oid is None:
+            n = len(self._ids) + 1
+            while f"o{n}" in self._ids:
+                n += 1
+            oid = f"o{n}"
+        if oid in self._ids:
+            raise MapError(f"{self.name}: object id '{oid}' is used twice")
+        self._ids.add(oid)
+        return oid
+
+    def place(self, kind, x, h, rot=0, flip=False, props=None, geometry=None, oid=None,
+              parent=None, socket=None, motion=None, layer=None):
+        """Place an object of `kind` with its pivot (the middle of its base) at (x, h) metres.
+        For a child (`parent` = another object's id), (x, h) is an offset in metres from the
+        parent's socket, in the parent's frame (h up). Returns the object's id."""
+        layer = layer or self.battlefield
+        if layer is None:
+            raise MapError(f"{self.name}: call field() before placing objects")
+        if kind not in object_kinds() and kind not in self.tile_table():
+            raise MapError(f"{self.name}: unknown object kind '{kind}'")
+        objs = self._objects.setdefault(layer, [])
+        if parent is not None:
+            if parent not in {o["Id"] for o in objs}:
+                raise MapError(f"{self.name}: parent '{parent}' is not on layer '{layer.name}'")
+            X, Y = float(x) * PX, -float(h) * PX
+        else:
+            X, Y = self.px(x, h)
+            if not (0 <= X <= layer.grid_w * PX and 0 <= Y <= layer.grid_h * PX):
+                raise MapError(f"{self.name}: '{kind}' at ({x}, {h}) has its pivot outside the layer")
+        o = {"Id": self._new_id(oid), "Kind": kind, "X": num(X), "Y": num(Y)}
+        if norm_deg(rot):
+            o["Rot"] = norm_deg(rot)
+        if flip:
+            o["FlipX"] = True
+        if parent is not None:
+            o["Parent"] = parent
+        if socket is not None:
+            o["Socket"] = socket
+        if motion:
+            o["Motion"] = motion
+        if props:
+            o["Props"] = {str(k): str(v) for k, v in props.items()}
+        if geometry:
+            if not object_kinds().get(kind, {}).get("greybox"):
+                raise MapError(f"{self.name}: '{kind}' is not a greybox kind; only those take a geometry")
+            o["Geometry"] = geometry
+        objs.append(o)
+        return o["Id"]
+
+    def grey(self, what, rect=None, pts=None, line=None, ellipse=None, dome=None, circle=None,
+             tags=None, tuning=None, soft=None, layer=None, oid=None, motion=None, props=None):
+        """A greybox shape (MapObjects.gdd phase 1), in metres: `what` is solid, oneway, soft,
+        water, current, screen, hazard, trigger or deco (the `core.grey_*` kinds).
+
+          rect=[x0, h0, x1, h1]       a box
+          pts=[[x, h], ...]           a polygon (concave is fine)
+          line=[[x, h], ...]          a polyline (a one-way plank, a sloped roof)
+          ellipse=[cx, ch, rx, rh]    an ellipse (a crown, a cloud)
+          circle=[cx, ch, r]          a circle
+          dome=[cx, h, rx, rh]        the top half of an ellipse standing on h (a dome, a rim)
+
+        The pivot is the middle of the shape's base; the geometry is written relative to it."""
+        kind = GREY_KINDS.get(what)
+        if kind is None:
+            raise MapError(f"{self.name}: no greybox kind '{what}' (one of {', '.join(GREY_KINDS)})")
+        g, (px_, ph) = _grey_geometry(rect, pts, line, ellipse, dome, circle)
+        if tags:
+            g["Tags"] = list(tags)
+        if tuning:
+            g["Tuning"] = tuning
+        if soft:
+            g["Soft"] = soft
+        return self.place(kind, px_, ph, geometry=g, layer=layer, oid=oid, motion=motion, props=props)
+
+    def marker(self, what, x, h, oid=None, parent=None, socket=None, **props):
+        """A marker object: spawn, respawn, nest (foe=crab|gull), goal (for="claim,protect"),
+        perch. Its feet stand at (x, h); its point is a metre above. With `parent` (and
+        `socket`), (x, h) is an offset from that socket and the marker rides its parent."""
+        kind = MARKER_KINDS.get(what)
+        if kind is None:
+            raise MapError(f"{self.name}: no marker '{what}' (one of {', '.join(MARKER_KINDS)})")
+        props = {k: (",".join(v) if isinstance(v, (list, tuple)) else v) for k, v in props.items() if v is not None}
+        return self.place(kind, x, h, props=props or None, oid=oid, parent=parent, socket=socket)
+
+    def event(self, type_, **fields):
+        """A map rule (MapObjects.gdd §9), fields as the map file names them (PascalCase)."""
+        e = {"Type": type_}
+        e.update(fields)
+        self.events.append(e)
+        return self
+
+    # ---------------------------------------------------------------- output
+
+    def finish(self):
+        bf = self.battlefield
+        if bf is None:
+            raise MapError(f"{self.name}: no battlefield")
+        kinds = [o["Kind"] for o in self._objects.get(bf, [])]
+        need = {"spawn": "core.spawn", "respawn": "core.respawn", "nest": "core.nest"}
+        for what, kind in need.items():
+            tile = {"spawn": "spawn.character", "respawn": "spawn.respawn", "nest": "spawn.enemy"}[what]
+            if kind not in kinds and not any(t["DefId"] == tile for t in bf.tiles):
+                raise MapError(f"{self.name}: needs a {what} marker")
+        if kinds.count("core.spawn") + sum(1 for t in bf.tiles if t["DefId"] == "spawn.character") != 1:
+            raise MapError(f"{self.name}: needs exactly one spawn")
+        wants_goal = any(g != "slaughter" for g in self.goals)
+        if wants_goal and not ({"core.goal", "core.perch"} & set(kinds)) and not any(t["DefId"] == "goal.level" for t in bf.tiles):
+            raise MapError(f"{self.name}: needs a goal (or perch) marker")
+        return self
+
+    def to_json(self):
+        doc = {
+            "Version": 4 if (self.bounds or self.events or any(self._objects.values())) else 3,
+            "Id": self.id, "Name": self.name, "World": self.world, "Worlds": [self.world] if self.world else [],
+            "HardshipLevels": self.hardship, "Goals": self.goals, "Terrain": self.terrain,
+            "FoeCompositions": [{"Level": 0, "CrabWeight": self.crab, "SeagullWeight": self.seagull}],
+            "FoeSpawnRules": {"CrabMaxCellY": None, "SeagullMinCellY": None},
+            "CreatedUtc": self.stamp, "ModifiedUtc": self.stamp,
+            "Canvas": {"Type": "solidColor", "Color": self.canvas, "ModeId": None},
+        }
+        if self.bounds:
+            doc["Bounds"] = self.bounds
+        if self.events:
+            doc["Events"] = self.events
+        doc["Layers"] = []
+        for layer in self.layers:
+            d = layer.to_json()
+            objs = self._objects.get(layer)
+            if objs:
+                d["Objects"] = objs
+            doc["Layers"].append(d)
+        return doc
+
+    def write(self, path):
+        """Write the map as the game reads it (format 4 when it has objects, events or bounds)."""
+        doc = self.to_json()
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(metre_grid.map_text(doc), encoding="utf-8")
+        return doc
+
+
+def _height_at(pts, x):
+    """The height of a polyline [[x, h], ...] at x (None outside it)."""
+    for (x0, h0), (x1, h1) in zip(pts, pts[1:]):
+        if min(x0, x1) <= x <= max(x0, x1):
+            if x1 == x0:
+                return max(h0, h1)
+            return h0 + (h1 - h0) * (x - x0) / (x1 - x0)
+    return None
+
+
+def _grey_geometry(rect, pts, line, ellipse, dome, circle):
+    """(geometry dict in px from the pivot, (pivot x, pivot h) in metres) for `ObjectMap.grey`."""
+    given = [g for g in (rect, pts, line, ellipse, dome, circle) if g is not None]
+    if len(given) != 1:
+        raise MapError("a greybox shape takes exactly one of rect, pts, line, ellipse, dome, circle")
+    if rect is not None:
+        x0, h0, x1, h1 = map(float, rect)
+        x0, x1 = min(x0, x1), max(x0, x1)
+        h0, h1 = min(h0, h1), max(h0, h1)
+        w, hh = (x1 - x0) * PX, (h1 - h0) * PX
+        return {"Shape": "rect", "Center": [0, num(-hh / 2)], "Size": [num(w), num(hh)]}, ((x0 + x1) / 2, h0)
+    if ellipse is not None:
+        cx, ch, rx, rh = map(float, ellipse)
+        return {"Shape": "ellipse", "Center": [0, num(-rh * PX)], "Size": [num(2 * rx * PX), num(2 * rh * PX)]}, (cx, ch - rh)
+    if circle is not None:
+        cx, ch, r = map(float, circle)
+        return {"Shape": "circle", "Center": [0, num(-r * PX)], "Radius": num(r * PX)}, (cx, ch - r)
+    if dome is not None:
+        cx, h, rx, rh = map(float, dome)
+        n = 24
+        ring = [[num(rx * PX * math.cos(math.pi * (1 + i / n))), num(rh * PX * math.sin(math.pi * (1 + i / n)))] for i in range(n + 1)]
+        return {"Shape": "polygon", "Points": ring}, (cx, h)
+    pl = pts if pts is not None else line
+    xs = [float(p[0]) for p in pl]
+    hs = [float(p[1]) for p in pl]
+    pivot = ((min(xs) + max(xs)) / 2, min(hs))
+    rel = [[num((float(x) - pivot[0]) * PX), num(-(float(h) - pivot[1]) * PX)] for x, h in pl]
+    if pts is not None:
+        if len(rel) < 3:
+            raise MapError("a polygon needs three points")
+        return {"Shape": "polygon", "Points": rel}, pivot
+    if len(rel) < 2:
+        raise MapError("a line needs two points")
+    return {"Shape": "polyline", "Points": rel}, pivot

@@ -249,6 +249,29 @@ into parts).
 The VK maps are built on top (`VanillaKingdomMaps.gdd` §6): greyboxes from the blueprints after
 phase 1, dressed as art arrives, moving and interactive pieces as phases 4–5 land.
 
+## 16. Built (implementation status)
+
+**Phase 1 — data + runtime, static objects (v0.14, branch `claude/map-objects-engine-5cb372`).**
+
+| Piece | Where |
+|---|---|
+| Kind model (`ObjectKind`, `ObjectArt`, `ColliderDef`, `SocketDef`, `PartDef`, `MotionDef`, `BehaviourDef`), roles/shapes/categories/markers | `Scripts/MapCreation/Data/Objects/ObjectKind.cs` |
+| Sampling (the one rule), the `function` whitelist, geometry helpers | `ColliderSampling.cs`, `ColliderExpression.cs`, `MapGeometry.cs` |
+| `PlacedObject`, `MapEventData`, `MapBounds`; format 4 on `MapLayerData.Objects`, `MapDocument.Bounds`/`Events` | `PlacedObject.cs`, `MapLayerData.cs`, `MapDocument.cs`, `MapJson.cs` (+ `MapJsonObjects.cs`), load repair `MapObjectValidation.cs` |
+| `ObjectPlacement` (frames, parents, sockets, parts, markers), `ObjectMotion` (pure, ready for phase 4) | `ObjectPlacement.cs`, `ObjectMotion.cs` |
+| Registry (kind files, `replaces`, validation, budgets), tile-kind adapter | `ObjectKindRegistry.cs`, `TileKindAdapter.cs`; folder set at assembly load by `Runtime/Objects/ObjectKindCatalog.cs` |
+| Shared builders: art (in `MapVisualBuilder`, so Playtest, arena, cards and screenshots draw objects) and physics + bounds (one pass for Playtest and arena) | `Runtime/Objects/MapObjectArt.cs`, `MapObjectPhysics.cs`, `ObjectCollision.cs` |
+| Readiness and spawn queries count marker and standable objects; goals by mission (`for`) | `MapReadiness.cs`, `CombatMapBuild.LevelGoalsFor`, `GameManager` |
+| Greybox and marker kinds | `Assets/Objects/Core/*.object.json` |
+| VK castle pieces rigged on their art | `Assets/Objects/VanillaKingdom/castle_*.object.json`, `Tools/map_objects/rig_vk_castle.py` |
+| `objectkit.py` (Top edge, Trace, new/add — §11's headless twin, first cut) | `Tools/map_objects/objectkit.py` |
+| `mapkit.py` metre mode: `ObjectMap` — objects, greybox shapes, markers, events, bounds, terrain under a line | `Tools/realm_maps/mapkit.py` |
+| The demo map (the proof) and its builder | `Maps/Dev/objects_demo.json`, `Tools/map_objects/build_objects_demo.py` |
+| Content check objects part (§13), Playtest pictures | `Dev/MapContentCheckObjects.cs`, `Dev/MapObjectShots.cs` + `Scenes/MapCreation/MapObjectShots.tscn` |
+
+Not yet: the editor (phase 2), the collider studio and `render_map_preview.py` drawing objects (phase 3),
+motion drivers and the carry (phase 4), screens' hiding, triggers and behaviours, events (phase 5).
+
 ## Decisions log
 
 - **2026-11-30 — keep terrain on the grid, put everything else in free objects.** The ground atlases
@@ -260,3 +283,41 @@ phase 1, dressed as art arrives, moving and interactive pieces as phases 4–5 l
   preview in the editor, and riders still get real moving-platform physics.
 - **2026-11-30 — curves are sampled once, by one rule.** Godot has no curve colliders; sampling at load
   with a fixed rule keeps every view identical.
+- **2026-11-30 — greybox kinds take an instance geometry** (phase 1). Map builders need boxes,
+  planks, crowns and pools of any size before art exists. A kind marked `greybox: true` has one
+  collider (role, default tags, tuning); a placed instance may give its own `Geometry` (same schema,
+  PascalCase in the map file, px from the pivot) and tags. Real kinds never do. `core.grey_solid ·
+  _oneway · _soft · _water · _current · _screen · _hazard · _trigger · _deco`.
+- **2026-11-30 — two additions to the closed sets:** the `ellipse` geometry (sampled to a polygon:
+  crowns, clouds) and the `art` role (drawn, never collides: a greybox placeholder for art to come).
+- **2026-11-30 — the sampling rule, exactly:** each segment is at most 8 px long OR turns at most
+  6° — whichever needs FEWER segments — spaced evenly along the curve's parameter (a 4 m dome's half
+  is 30 steps, not 101). Length and turn are measured on a dense pre-sample. Ellipses have ≥ 8 points.
+- **2026-11-30 — soft tuning by name:** a soft collider's `tuning` borrows a SoftVolume tile kind's
+  tuning by id (`softvolume.ln_water`); `soft` writes single values over it (MapCreation.gdd §2.2a
+  rules apply to the result).
+- **2026-11-30 — kind files:** `<name>.object.json` (the id without its realm prefix) in camelCase;
+  the registry scans `res://Assets/Objects/**`. The art session's `<kind>.png` / `.art.json` sit
+  beside them and are only read.
+- **2026-11-30 — markers:** a marker kind's point is its `point` socket, one metre above its pivot
+  (a 2 m body's centre, as a tile marker). A nest object's foe-spawn row is `floor(pointY / 64) − 1`
+  (the anchor row of a 2 × 2 nest tile with that point); its `foe` prop is carried on the spawn point
+  (`CombatMapSpawnPoint.Foe`) for the spawner. A goal's `for` (claim, protect, destroy) limits which
+  missions use it (`CombatMapBuild.LevelGoalsFor`; a point naming nothing serves all; if none fit,
+  all do). A perch is a goal point for `boss`, in list order.
+- **2026-11-30 — attachment:** a child's `X`, `Y`, `Rot` are relative to its socket in the parent's
+  frame; flips compose; a socket is `name` (on the kind) or `part/name`. Frames compose mirror →
+  turn → move, Godot's order.
+- **2026-11-30 — physics bodies are never mirrored by scale:** colliders are mirrored in data and the
+  body only moves and turns, so one-way "up" stays up after a flip and turns with a rotation (§4).
+- **2026-11-30 — unknown kinds are kept, not dropped**, on load: a build that lacks a kind cannot
+  delete objects by saving. Builders skip them; the content check fails a shipped map that has one.
+- **2026-11-30 — format version moves with use:** written as 4 only when a map has objects, events
+  or bounds; a version below 3 (a check standing in for an older build's file) is left alone.
+- **2026-11-30 — who is sealed:** `MapDocument.CreateNew` stays open (the checks' probe maps build
+  through it and must not grow walls); a map made in mapkit's metre mode is sealed by default, and the
+  editor's New Map will be (phase 2). Seal walls are 1 m thick, from 16 m above the top to the bottom.
+- **2026-11-30 — the §14 shape budget counts what objects and bounds build;** terrain is still one
+  body per 1 m cell (the format-3 grid) and is reported beside it.
+- **2026-11-30 — adapters collide as their tile does,** painted `user://` masks included, so a tile
+  placed as an object behaves as that tile; rigging the kind (and `replaces`) is how collision ships.

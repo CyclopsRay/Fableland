@@ -1,0 +1,114 @@
+{
+  "id": "vk.castle_gatehouse",
+  "displayName": "Castle Gatehouse",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Sprites/Tiles/VanillaKingdom/Backdrop/Castle/vkc_gatehouse.png",
+    "pivot": [
+      282.5,
+      412
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "name": "roof",
+      "shape": "polyline",
+      "points": [
+        [
+          -132,
+          -385
+        ],
+        [
+          -119,
+          -377
+        ],
+        [
+          214,
+          -382
+        ],
+        [
+          273,
+          -371
+        ]
+      ],
+      "tags": [
+        "rooftop"
+      ]
+    },
+    {
+      "role": "solid",
+      "name": "walls",
+      "shape": "polygon",
+      "tags": [
+        "wall"
+      ],
+      "points": [
+        [
+          -162.5,
+          -352
+        ],
+        [
+          272.5,
+          -352
+        ],
+        [
+          272.5,
+          0
+        ],
+        [
+          35.5,
+          0
+        ],
+        [
+          35.5,
+          -242
+        ],
+        [
+          3.5,
+          -266
+        ],
+        [
+          -28.5,
+          -274
+        ],
+        [
+          -60.5,
+          -266
+        ],
+        [
+          -92.5,
+          -242
+        ],
+        [
+          -92.5,
+          0
+        ],
+        [
+          -162.5,
+          0
+        ]
+      ]
+    }
+  ],
+  "replaces": [
+    "deco.vkc_gatehouse"
+  ],
+  "tags": [
+    "castle"
+  ],
+  "provenance": {
+    "source": "VK castle backdrop set (v0.13.2, RealmRepaintPipeline.md §10)",
+    "pipeline": "Tools/map_objects/rig_vk_castle.py (objectkit Top edge / Trace + drawn shapes)"
+  },
+  "sockets": [
+    {
+      "name": "goal",
+      "at": [
+        67.5,
+        -382
+      ]
+    }
+  ]
+}

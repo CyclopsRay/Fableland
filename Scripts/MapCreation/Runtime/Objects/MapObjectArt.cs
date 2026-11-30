@@ -1,0 +1,198 @@
+namespace Fableland.MapCreation.Runtime;
+
+using System.Collections.Generic;
+using Godot;
+using Fableland.MapCreation.Data;
+
+/// <summary>
+/// MapObjects.gdd §3, §5 — an object's look, for everything that draws a map in play (the Playtest,
+/// the arena, the map cards, the screenshot tool — all through <see cref="MapVisualBuilder"/>).
+/// One host node per object at its world frame (<see cref="ObjectPlacement"/>): the sprite hangs
+/// off it by its pivot, parts at their places, a flip is the host's mirror. A kind without a
+/// picture (a greybox) is drawn from its colliders in the overlay colours of §10. An object with a
+/// screen collider draws above the fighters (§6, the closeview rule per object).
+/// </summary>
+public static class MapObjectArt
+{
+    /// <summary>Group on the host of every object's art.</summary>
+    public const string ObjectArtGroup = "map_object_art";
+
+    /// <summary>Adds the art of a layer's objects to its parallax node, in list order (after the
+    /// layer's tiles, so objects stand in front of the terrain they are placed on).</summary>
+    public static void AddLayerObjects(MapLayerData layer, MapParallaxLayer node, string logTag)
+    {
+        if (layer?.Objects == null || node == null) return;
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(layer);
+        foreach (PlacedObject o in layer.Objects)
+        {
+            if (o == null) continue;
+            if (!ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind))
+            {
+                GD.PushWarning($"[{logTag}] skipped object '{o.Id}' of unknown kind '{o.Kind}'.");
+                continue;
+            }
+            if (kind.IsMarker) continue;    // markers are gameplay points, with nothing to show in play
+            Node2D host = Create(o, kind, ObjectPlacement.FrameOf(o, index));
+            if (host == null) continue;
+            if (IsHazardKind(kind)) host.AddToGroup(MapVisualBuilder.HazardArtGroup);
+            node.AddVisual(host);
+        }
+    }
+
+    /// <summary>One object's art under a host at <paramref name="frame"/>.</summary>
+    public static Node2D Create(PlacedObject o, ObjectKind kind, ObjectFrame frame)
+    {
+        var host = new Node2D
+        {
+            Name = string.IsNullOrEmpty(o.Id) ? "Object" : o.Id,
+            Position = ObjectCollision.ToVector(frame.Origin),
+            RotationDegrees = frame.RotDeg,
+            Scale = frame.Flip ? new Vector2(-1f, 1f) : Vector2.One,
+        };
+        host.AddToGroup(ObjectArtGroup);
+        host.SetMeta(MapObjectPhysics.ObjectMeta, o.Id);
+
+        if (kind.IsAdapter) AddAdapterArt(host, kind.AdapterTile);
+        else if (kind.Art != null) AddSprite(host, kind.Art);
+        else AddGreybox(host, ObjectPlacement.LocalColliders(o, kind));
+
+        ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
+        if (geometry != null) AddParts(host, geometry.Parts, drawColliders: kind.Art == null && !kind.IsAdapter);
+
+        if (HasScreen(o, kind)) host.ZIndex = MapVisualBuilder.CloseviewZIndex;
+        return host;
+    }
+
+    private static void AddParts(Node2D parent, IReadOnlyList<PartGeometry> parts, bool drawColliders)
+    {
+        foreach (PartGeometry part in parts)
+        {
+            // The rest pose (t = 0); a moving part is posed by its motion driver (§7).
+            ObjectFrame pose = ObjectPlacement.PartFrame(ObjectFrame.Identity, part.Def, 0);
+            var node = new Node2D
+            {
+                Name = "Part_" + part.Def.Name,
+                Position = ObjectCollision.ToVector(pose.Origin),
+                RotationDegrees = pose.RotDeg,
+            };
+            node.SetMeta("map_part", part.Def.Name);
+            if (part.Def.Art != null) AddSprite(node, part.Def.Art);
+            else if (drawColliders) AddGreybox(node, part.Colliders);
+            parent.AddChild(node);
+            AddParts(node, part.Parts, drawColliders);
+        }
+    }
+
+    private static void AddSprite(Node2D host, ObjectArt art)
+    {
+        Texture2D texture = string.IsNullOrWhiteSpace(art.Sprite) ? null : ResourceLoader.Load<Texture2D>(art.Sprite);
+        if (texture == null)
+        {
+            GD.PushWarning($"[MapObjectArt] sprite '{art.Sprite}' does not load; drawn as a box.");
+            host.AddChild(new Polygon2D { Polygon = ColliderSampling_Box(), Color = Colors.Magenta });
+            return;
+        }
+        MapPoint pivot = art.PivotPoint;
+        var sprite = new Sprite2D
+        {
+            Texture = texture,
+            Centered = false,
+            Position = new Vector2(-pivot.X, -pivot.Y),
+            Hframes = art.FrameCount,
+        };
+        host.AddChild(sprite);
+        if (art.FrameCount > 1 && art.Fps > 0f) sprite.AddChild(new MapObjectFrames { Fps = art.Fps, FrameCount = art.FrameCount });
+    }
+
+    private static Vector2[] ColliderSampling_Box() =>
+        new[] { new Vector2(-32f, -64f), new Vector2(32f, -64f), new Vector2(32f, 0f), new Vector2(-32f, 0f) };
+
+    /// <summary>A tile-kind adapter (§12) looks exactly as its tile does in a format-3 map: the
+    /// tile pipeline draws it in its footprint, and the footprint's base middle is the pivot.</summary>
+    private static void AddAdapterArt(Node2D host, TileDef def)
+    {
+        var tile = new PlacedTile { DefId = def.Id, X = 0, Y = 0 };
+        Node2D visual = MapVisualBuilder.CreateTileVisual(tile, def, null, def.FootprintW, def.FootprintH);
+        if (visual == null) return;
+        float cell = MapGrid.PixelsPerCell;
+        visual.Position = new Vector2(-def.FootprintW * cell * 0.5f, -def.FootprintH * cell);
+        host.AddChild(visual);
+    }
+
+    /// <summary>A kind with no picture, drawn from its colliders: flat shapes in the role colours.</summary>
+    private static void AddGreybox(Node2D host, IReadOnlyList<SampledCollider> colliders)
+    {
+        foreach (SampledCollider c in colliders)
+        {
+            Color color = RoleColor(c);
+            Vector2[] outline = ObjectCollision.ToVectors(c.Outline());
+            if (c.IsClosed && c.Role != ColliderRoles.Art)
+                host.AddChild(new Polygon2D { Polygon = outline, Color = color with { A = color.A * 0.55f } });
+            var line = new Line2D
+            {
+                Points = outline,
+                Closed = c.IsClosed,
+                Width = c.IsClosed ? 3f : 8f,
+                DefaultColor = color,
+                JointMode = Line2D.LineJointMode.Round,
+            };
+            host.AddChild(line);
+        }
+    }
+
+    /// <summary>MapObjects.gdd §10's overlay colours: standable green, solid stone, soft leaf,
+    /// water blue, hazard orange, screen violet, trigger gold.</summary>
+    public static Color RoleColor(SampledCollider c)
+    {
+        if (c.Role == ColliderRoles.Soft && (c.HasTag("water") || c.HasTag("lift"))) return new Color("4FA3E0");
+        return c.Role switch
+        {
+            ColliderRoles.Solid => new Color("8C8577"),
+            ColliderRoles.OneWay => new Color("5DBB63"),
+            ColliderRoles.Soft => new Color("9CCB5A"),
+            ColliderRoles.Hazard => new Color("F08A24"),
+            ColliderRoles.Screen => new Color("9B6BD6"),
+            ColliderRoles.Trigger => new Color("E8C33A"),
+            _ => new Color("D8D2C4"),
+        };
+    }
+
+    private static bool HasScreen(PlacedObject o, ObjectKind kind)
+    {
+        foreach (SampledCollider c in ObjectPlacement.LocalColliders(o, kind))
+            if (c.Role == ColliderRoles.Screen) return true;
+        ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
+        return geometry != null && PartsHave(geometry.Parts, ColliderRoles.Screen);
+    }
+
+    private static bool PartsHave(IReadOnlyList<PartGeometry> parts, string role)
+    {
+        foreach (PartGeometry p in parts)
+        {
+            foreach (SampledCollider c in p.Colliders) if (c.Role == role) return true;
+            if (PartsHave(p.Parts, role)) return true;
+        }
+        return false;
+    }
+
+    private static bool IsHazardKind(ObjectKind kind)
+    {
+        foreach (ColliderDef c in kind.Colliders) if (c?.Role == ColliderRoles.Hazard) return true;
+        return false;
+    }
+}
+
+/// <summary>Plays a kind's looping frames (§3 `frames`/`fps`) on its parent sprite.</summary>
+public partial class MapObjectFrames : Node
+{
+    public float Fps { get; set; } = 8f;
+    public int FrameCount { get; set; } = 1;
+    private double _time;
+
+    public override void _Process(double delta)
+    {
+        if (GetParent() is not Sprite2D sprite || FrameCount < 2) return;
+        _time += delta;
+        sprite.Frame = (int)(_time * Fps) % FrameCount;
+    }
+}

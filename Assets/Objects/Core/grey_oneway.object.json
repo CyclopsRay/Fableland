@@ -1,0 +1,29 @@
+{
+  "id": "core.grey_oneway",
+  "displayName": "Greybox: one-way platform",
+  "realm": "core",
+  "category": "greybox",
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -96,
+          0
+        ],
+        [
+          96,
+          0
+        ]
+      ]
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "A greybox kind (MapObjects.gdd phase 1): its one collider gives the role, tags and tuning; each placed instance gives its own geometry (PlacedObject.Geometry)."
+  }
+}

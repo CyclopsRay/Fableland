@@ -171,13 +171,16 @@ def map_text(doc) -> str:
     for li, layer in enumerate(layers):
         lines.append("    {")
         for k, v in layer.items():
-            if k != "Tiles":
+            if k not in ("Tiles", "Objects"):
                 lines.append(f"      {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)},")
-        lines.append('      "Tiles": [')
-        tl = layer.get("Tiles") or []
-        for ti, t in enumerate(tl):
-            lines.append("        " + json.dumps(t, ensure_ascii=False) + ("," if ti < len(tl) - 1 else ""))
-        lines.append("      ]")
+        # Tiles, then (a format-4 map, MapObjects.gdd) Objects: one line each.
+        lists = ["Tiles"] + (["Objects"] if layer.get("Objects") else [])
+        for n, key in enumerate(lists):
+            lines.append(f'      "{key}": [')
+            tl = layer.get(key) or []
+            for ti, t in enumerate(tl):
+                lines.append("        " + json.dumps(t, ensure_ascii=False) + ("," if ti < len(tl) - 1 else ""))
+            lines.append("      ]" + ("," if n < len(lists) - 1 else ""))
         lines.append("    }" + ("," if li < len(layers) - 1 else ""))
     lines.append("  ]")
     lines.append("}")

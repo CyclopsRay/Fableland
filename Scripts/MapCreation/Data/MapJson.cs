@@ -10,7 +10,7 @@ using System.Text.Json;
 /// (the Editor/presentation layer) pass ABSOLUTE filesystem paths, globalizing
 /// `user://maps/...` before calling in — this class never touches Godot.
 /// </summary>
-public static class MapJson
+public static partial class MapJson
 {
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
 
@@ -21,6 +21,7 @@ public static class MapJson
     public static void Save(MapDocument doc, string absPath)
     {
         doc.ModifiedUtc = DateTime.UtcNow.ToString("o");
+        PrepareForWrite(doc);
         string json = JsonSerializer.Serialize(doc, WriteOptions);
 
         string dir = Path.GetDirectoryName(absPath);
@@ -29,6 +30,21 @@ public static class MapJson
         string tmpPath = absPath + ".tmp";
         File.WriteAllText(tmpPath, json);
         File.Move(tmpPath, absPath, overwrite: true);
+    }
+
+    /// <summary>MapObjects.gdd §2: a map that uses no format-4 field is written as format 3, byte
+    /// for byte — an emptied object list or event list goes back to null (not written), and the
+    /// version moves between 3 and 4 with what the map uses. A version below 3 (a test standing in
+    /// for an older build's file) is left alone.</summary>
+    public static void PrepareForWrite(MapDocument doc)
+    {
+        if (doc == null) return;
+        if (doc.Events is { Count: 0 }) doc.Events = null;
+        if (doc.Bounds == MapBounds.Open) doc.Bounds = null;
+        if (doc.Layers != null)
+            foreach (MapLayerData layer in doc.Layers)
+                if (layer?.Objects is { Count: 0 }) layer.Objects = null;
+        if (doc.Version >= MapDocument.CurrentVersion) doc.Version = MapDocument.FormatVersionFor(doc);
     }
 
     /// <summary>Load + post-load validation. Never throws: missing/unreadable/corrupt files
@@ -83,8 +99,8 @@ public static class MapJson
             return null;
         }
 
-        if (doc.Version > MapDocument.CurrentVersion)
-            warnings.Add($"map file '{absPath}' has unknown version {doc.Version}; best-effort parse as v{MapDocument.CurrentVersion}");
+        if (doc.Version > MapDocument.ObjectsVersion)
+            warnings.Add($"map file '{absPath}' has unknown version {doc.Version}; best-effort parse as v{MapDocument.ObjectsVersion}");
 
         // A file from before the 1 m grid: every 2 m cell becomes 2 x 2 cells, in memory. It
         // is done before validation, which must see today's footprints and grid bounds.
@@ -142,7 +158,6 @@ public static class MapJson
         doc.FoeCompositions.RemoveAll(c => c == null || c.Level < 0 || c.Level > 6 ||
             c.CrabWeight < 0 || c.SeagullWeight < 0 || c.CrabWeight + c.SeagullWeight <= 0);
         doc.FoeSpawnRules ??= new FoeSpawnRules();
-        doc.Version = MapDocument.CurrentVersion;
 
         doc.Layers ??= new List<MapLayerData>();
 
@@ -198,7 +213,21 @@ public static class MapJson
                 kept.Add(tile);
             }
             layer.Tiles = kept;
+            MapObjectValidation.Repair(layer, warnings);
         }
+
+        if (doc.Events != null)
+        {
+            doc.Events.RemoveAll(e => e == null || string.IsNullOrWhiteSpace(e.Type));
+            if (doc.Events.Count == 0) doc.Events = null;
+        }
+        if (doc.Bounds != null && doc.Bounds != MapBounds.Sealed && doc.Bounds != MapBounds.Open)
+        {
+            warnings.Add($"unknown bounds '{doc.Bounds}'; the map is open");
+            doc.Bounds = null;
+        }
+        if (doc.Bounds == MapBounds.Open) doc.Bounds = null;
+        doc.Version = MapDocument.FormatVersionFor(doc);
     }
 
     /// <summary>GDD §11.2 — the structural guard against the STJ-"public fields are

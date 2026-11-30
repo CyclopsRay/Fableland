@@ -1,0 +1,73 @@
+# Map objects engine — hand-off for the integrator
+
+Branch `claude/map-objects-engine-5cb372` builds `Docs/MapObjects.gdd` (map format 4). Commits are
+unversioned; the integrator bumps the version trio and copies the caveats below into `KNOWLEDGE.md`.
+The spec's own §16 lists every file; its Decisions log holds every call made where it was silent.
+
+## Phase 1 — data + runtime, static objects (landed)
+
+**What landed**
+- Format 4: `Objects` on each layer, `Bounds` and `Events` on the map. A map with none of them is
+  written exactly as format 3 (checked on all 47 shipped/dev maps). Old builds read a format-4 file
+  with a version warning and keep the new fields in `Extra`.
+- Object kinds as files, `res://Assets/Objects/<Realm>/<name>.object.json`, every geometry of §4
+  (polygon incl. concave, polyline, circle, capsule, rect, ellipse, arc, bezier, function) sampled
+  once by one rule; parts, sockets, motion and behaviour data are in the model (built in phases 4–5).
+- `ObjectPlacement` — the one placement answer (frames, parents/sockets, parts, marker points).
+- One physics pass for the Playtest and the arena (`MapObjectPhysics`): solid, one-way (turns with
+  the object, stays up after a flip), soft (tuned), hazard; markers; sealed bounds. Object art is
+  drawn by `MapVisualBuilder`, so cards and screenshots show objects too. Screens already draw above
+  the fighters; their hiding is phase 5.
+- The tile-kind adapter: any tile id can be placed as an object (art and effect area as the tile).
+- Kinds: 9 greybox kinds (`core.grey_solid/oneway/soft/water/current/screen/hazard/trigger/deco`), 5
+  marker kinds (`core.spawn/respawn/nest/goal/perch`), 4 VK castle pieces rigged on their art
+  (`vk.castle_gatehouse/tower/annex/tub_tree`, each `replaces` its `deco.vkc_*` tile).
+- **For the greybox builders — `Tools/realm_maps/mapkit.py`, class `ObjectMap`** (metres, blueprint
+  coordinates: x from the west edge, h above the main floor, `bottom` = h of the map's bottom edge):
+  `field()`, `fill_under(ground_id, pts)` (terrain cells under a line), `grey(what, rect= | pts= |
+  line= | ellipse= | circle= | dome=, tags=, tuning=, soft=)`, `place(kind, x, h, rot=, flip=,
+  props=, parent=, socket=)`, `marker(spawn|respawn|nest|goal|perch, x, h, foe=, for=)`,
+  `event("tsunami", Trigger={...}, From=..., SafeAboveM=..., CooldownSec=...)`, `write(path)`. Sealed
+  by default. Worked example: `Tools/map_objects/build_objects_demo.py` → `Maps/Dev/objects_demo.json`.
+  Blueprint item → call: ground→`fill_under` (+ `grey("solid", pts=…)` for an exact slope),
+  solid/oneway/soft/water/screen/hazard→`grey(...)` (soft `lift` → `grey("current", ...,
+  soft={"medium": False, "flowY": -6})`), deco→`grey("deco", ...)` until the kind has art, markers→
+  `marker`, goals' `for` → `**{"for": "claim"}`, perch→`marker("perch", ...)` in order.
+  Rotors, moving paths and behaviours wait for phases 4–5 (place them as static greyboxes now).
+- `Tools/map_objects/objectkit.py` (Top edge, Trace, `new`, `add`) rigs a kind from its art; the art
+  session's `.art.json` sidecars are read, never written.
+- Goals: a goal object's `for` now limits which missions use it (`GameManager` asks
+  `CombatMapBuild.LevelGoalsFor`). Tile goals serve every mission, as before.
+
+**Checks** — `dotnet build` 0 warnings; content check `OK (2091 checks, 299 tile kinds)` (was 1306),
+new lines `objects …` (18 kind files, 298 tiles adapted, parity over 15 objects, landing probe: 5
+standable colliders hold a body, 2 steep flanks slide it off); run check `OK (2134 checks, 8 worlds)`.
+All headless runs under a scratch `HOME`.
+
+**KNOWLEDGE caveats learnt** (symptom → rule → why)
+- *Node names cannot carry data.* Symptom: bodies named `o1:solid` / `o1/sails` were not found by
+  name. Rule: Godot replaces `. : @ / " %` in node names; put an object's id in meta
+  (`MapObjectPhysics.ObjectMeta`) and only a sanitised label in the name. Why: the rename is silent.
+- *A flat-bottomed body stands on a dome's shoulder.* Symptom: Pomegraknight dropped centred on a
+  2.5 m dome's 60° flank stayed up. Rule: his collider is a 1.5 m box; its inner corner touches first,
+  where the dome is flatter than 45°, so a dome slides you off only beyond its 45° line by half a body
+  width. Probe a flank with the body's leading corner over the steep point. Why: the floor test is
+  the contact normal's angle, and a box's contact is its corner.
+- *A cone's tip is a perch.* A drop on the steepest point next to a 17 px flat apex rests on it.
+  Probe a third of the way down a flank.
+- *`[ModuleInitializer]` warns CA2255.* Rule: in this (application) assembly it is right for setting
+  a lazy provider; suppress with a pragma and a reason. Why: the build must stay at 0 warnings.
+- *Format-3 byte-safety.* Rule: a new map-level list is `[JsonIgnore(WhenWritingNull)]` AND
+  `MapJson.Save` turns an emptied list back into null; the version moves 3↔4 with what the map uses.
+  Why: STJ writes `[]` for an empty list, which would rewrite every map an editor opened.
+- *`MapDocument.CreateNew` is used by the checks' probe maps* — making it sealed would add walls to
+  every physics probe. Defaults for new maps belong to the editor / kit, not the constructor.
+
+**Open questions**
+- `render_map_preview.py` does not draw objects yet (planned with objectkit in phase 3). Until then
+  look at a greybox with `MapObjectShots` (40-QA.md) or the Playtest.
+- Nest `foe` is carried to the spawn point but the foe spawner does not filter on it yet (phase 5,
+  with the other map rules) — say if the greyboxes need it sooner.
+- File names: the art session names its sprites `<kind>.png`; kind files here are `<name>.object.json`
+  (id without the realm prefix). If the art files use the full id, kinds still find them by the
+  `art.sprite` path; only the pairing by eye differs.
