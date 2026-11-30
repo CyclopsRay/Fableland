@@ -83,6 +83,23 @@ public static class MapGenerator
     }
 
     /// <summary>
+    /// A run's five realms, home first, as <see cref="Generate"/> deals them: the home world, then
+    /// four drawn from the rest of the pool by the seed's own stream. The one place this is
+    /// decided — the save book lists a save's worlds with it without building the map.
+    /// </summary>
+    public static List<WorldDef> PickWorlds(string seed, string homeAbbr = PomegraknightHome, IReadOnlyList<WorldDef> worlds = null)
+    {
+        var worldRng = new DetRandom(seed ?? "");
+        var pool = new List<WorldDef>(worlds is { Count: >= MapGenTable.RealmCount } ? worlds : WorldDef.Pool);
+        WorldDef home = pool.Find(world => world.Abbr == homeAbbr) ?? pool[0];
+        pool.RemoveAll(world => world.Abbr == home.Abbr);
+        worldRng.Shuffle(pool);
+        var picked = new List<WorldDef> { home };
+        picked.AddRange(pool.Take(MapGenTable.RealmCount - 1));
+        return picked;
+    }
+
+    /// <summary>
     /// Builds the overworld for a seed. <paramref name="worlds"/> is the pool the run draws
     /// its five realms from, in pool order — a run records it (<c>RunState.WorldPool</c>), so
     /// a save made when the pool was smaller regenerates the map it was made on. Null (or a
@@ -100,13 +117,7 @@ public static class MapGenerator
             LakeRadius = LakeRadius,
         };
 
-        var worldRng = new DetRandom(seed);
-        var pool = new List<WorldDef>(worlds is { Count: >= MapGenTable.RealmCount } ? worlds : WorldDef.Pool);
-        WorldDef home = pool.Find(world => world.Abbr == homeAbbr) ?? pool[0];
-        pool.RemoveAll(world => world.Abbr == home.Abbr);
-        worldRng.Shuffle(pool);
-        graph.Worlds = new List<WorldDef> { home };
-        graph.Worlds.AddRange(pool.Take(MapGenTable.RealmCount - 1));
+        graph.Worlds = PickWorlds(seed, homeAbbr, worlds);
 
         var countRng = new DetRandom(seed + ":outer-counts");
         var plans = new List<WorldPlan>();

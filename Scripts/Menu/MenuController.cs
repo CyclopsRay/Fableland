@@ -124,7 +124,7 @@ public partial class MenuController : Control
     private void OnZonePressed(int zone)
     {
         if (zone == Fableland.Menu.MainPage.Typhoon) ContinueLastRun();
-        else if (zone == PomegraknightZone) ShowSaveSlots();
+        else if (zone == PomegraknightZone) Fableland.Menu.SaveBook.Open(this);   // the save book (Docs/MainPage.gdd §5b)
         else return;                                   // zones 1–4: hover only (the owner, brief 9)
         CueBus.EmitAt(CueOwners.Ui, "press", GetGlobalMousePosition(), size: 96f);
     }

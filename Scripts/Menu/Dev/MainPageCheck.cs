@@ -113,20 +113,21 @@ public partial class MainPageCheck : Node
         Expect(smile.Modulate.A > 0.99f, $"the VOID king's smile shows at {smile.Modulate.A:0.00} on hover");
         await Shoot("mainpage_zone6", cursorAt: Page(Probe[MainPage.Typhoon]));
 
-        // Clicks. Zones 1–4: nothing. Zone 5: the save slots, the page shaded and quiet.
+        // Clicks. Zones 1–4: nothing. Zone 5: the save book over the page (v0.13.6).
         for (int zone = 1; zone <= 4; zone++)
         {
             await Click(Probe[zone]);
-            Expect(!slots.Visible, $"a click on zone {zone} opened the save slots");
+            Expect(!slots.Visible && OpenBook() == null, $"a click on zone {zone} opened the save slots or the save book");
         }
         await Click(Probe[5]);
-        Expect(slots.Visible, "a click on Pomegraknight's realm did not open the save slots");
         await Frames(2);
-        Expect(_page.HoveredZone == 0 && _page.GetNode<Control>("Shade").Visible, "the page is not quiet and shaded under the save slots");
-        await Shoot("mainpage_slots");
-        back.EmitSignal(BaseButton.SignalName.Pressed);
-        await Frames(2);
-        Expect(!slots.Visible, "Back did not close the save slots");
+        Fableland.Menu.SaveBook book = OpenBook();
+        Expect(book != null, "a click on Pomegraknight's realm did not open the save book");
+        Expect(!slots.Visible, "Pomegraknight's realm opened the old save slots, not the save book");
+        await Shoot("mainpage_savebook");
+        book?.Close();
+        await Frames(3);
+        Expect(OpenBook() == null, "closing the save book left it on the title page");
 
         // Zone 6 with nothing to continue: the save slots, where an empty one starts a new game.
         await Click(Probe[MainPage.Typhoon]);
@@ -159,6 +160,14 @@ public partial class MainPageCheck : Node
         Expect(SaveGameService.LastWrittenSlot() == 2, $"slot 3, written last, is not the last run ({SaveGameService.LastWrittenSlot()})");
         File.Delete(first);
         File.Delete(third);
+    }
+
+    /// <summary>The save book lying on the title page, if one is open and not on its way out.</summary>
+    private Fableland.Menu.SaveBook OpenBook()
+    {
+        foreach (Node child in _menu.GetChildren())
+            if (child is Fableland.Menu.SaveBook book && !book.IsQueuedForDeletion()) return book;
+        return null;
     }
 
     private Vector2 Page(Vector2 backgroundPixel) => _page.PagePoint(backgroundPixel);

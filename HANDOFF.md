@@ -10,15 +10,53 @@ shelter, merged from a parallel session), **v0.12.10** (the plantation and the e
 altar in the hub's room), **v0.12.11** (PumpKing's ultimate, the Black Prison, merged from the
 other parallel session), **v0.12.12** (THE VOID's darkness — every item now has its behaviour)
 **v0.12.13** (the owner's answers: the Black Prison's size rule, silenced items, each
-fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed). **Replace this file at every hand-off:** it describes
+fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
 ## 0. The art line — 64 px per metre and the Rika clips landed, the owner's answers, the sessions still out (2026-11-29)
 
-*Written at v0.12.22 and brought up to date at each landing (now v0.13.4); §1 onward is as
+*Written at v0.12.22 and brought up to date at each landing (now v0.13.6); §1 onward is as
 v0.12.21 left it, except the pilot's bullet in §1, the table and the check counts in §2, the
 answered questions in §4 and three lines in §5.*
 
+- **v0.13.6 — the save book and the look of Endless darkness (2026-11-30; the save book
+  session's branch, landed on the owner's standing word: "Keep an eye on the sessions, and merge
+  and push them once finished").** The owner: "Seems we don't need the delete-save branch anymore,
+  if the new save method is implemented. Let's implement the save book and the visual for endless
+  darkness for now." `claude/agitated-bell-645e4a` (`d52cc88`, two unversioned commits on v0.13.3)
+  was merged with no conflict. Its record is `Docs/_handoff/savebook.md` (kept as it is).
+  - **What landed.** `Scenes/SaveBook.tscn` + `Scripts/Menu/SaveBook/`, the book (SB-A) laid over
+    the screen: three pages, one per slot, cycling (3 → 1); a written page shows its save in ink
+    that bends into the gutter (the fighters as HP faces, battle team first, the held item in the
+    circle under each, five at most; the day, wonder cores, stamina, "Began in …"; the run's five
+    worlds, zone 6's variant once reached, the backpack, the tally, "A battle waits."); the SEED tag;
+    a blank page for an empty slot, a smudged one for an unreadable save; a click plays a page. The
+    quill: a new game on an empty page, "Want to overwrite? The erased campaign will be marked as
+    defeated." on a written one; its place, Esc or a right click puts it back. A new game: the
+    first in the Vanilla Kingdom, later ones through the thought bubble's six world pages; a world
+    opens once its boss fell in an earlier game, DEBUG opens all but the Cloud Court (not in the
+    pool yet); a game can begin in any open world (`RunSaveData.HomeWorld`, absent = VK). The lamp:
+    the dark art and one blank Endless page, the look only. `GameProgress` (`progress.json`, beside
+    the settings): games started, wins, defeats, bosses beaten. The slot delete came from the
+    delete-save branch.
+  - **The integrator's part.** Zone 5 opens the book (`MenuController.OnZonePressed`, the one
+    line the hand-off gave); the page check now opens and closes the book there. **A Testing fight
+    could have fed the record:** the sandbox puts its fight's node in the index, so a won test fight
+    against a capital would have opened that world's page — `!IsSandbox` now guards
+    `NoteBossDefeated`, and `TestingCheck` asserts the Kingdom of Horror's page stays shut after
+    its boss win (a mutant with the guard taken out fails it). KNOWLEDGE v0.13.6.
+  - **For the owner to confirm (its §5):** the page arrows on the pages' bottom corners (the sketch
+    had them outside the book); a faint folio on each page; the lamp works for everyone for now
+    (the GDD's gate, a win with no protagonist dying, waits for the mode); the seed tag also writes
+    under DEBUG; the Cloud Court sealed even under DEBUG; zone 6's variant shown once reached;
+    "Began in …" on the left page. **Open:** zone 6's "nothing to continue" still opens the old
+    slot panel (the title page's §3 question 1); the same line would open the book. Endless
+    darkness's mode and save are not built.
+  - **Checks on the merged tree** (v0.13.4, v0.13.5 and this one, scratch `HOME`): import 0;
+    `dotnet build` 0 warnings, 0 errors; `TestingCheck` OK (90); `MainPageCheck` clean;
+    `SaveBookCheck` OK (116); `RunWalkCheck` OK (2134, 8 worlds); `AudioCheck` OK (1108);
+    `FlowCheck` OK (100); `RecruitShelterCheck` OK (418). The guard's mutant: `TestingCheck` failed
+    ("a test fight's win fed the record that outlives runs") with the guard taken out.
 - **v0.13.5 — the title page, first playable (2026-11-30; the `build-the-new-main-page`
   session's branch, landed on the owner's standing word: "Keep an eye on the sessions, and merge
   and push them once finished").** `claude/nervous-robinson-bcc8c3` (`6e9bfa2`, started by
@@ -309,17 +347,13 @@ answered questions in §4 and three lines in §5.*
   its slot delete for the quill's overwrite. The branch stays until the owner says it can go.
 - **`testing-mode` is landed (v0.13.4, above):** branch `claude/upbeat-mccarthy-4d93f9`,
   worktree `.claude/worktrees/upbeat-mccarthy-4d93f9`; they stay until the owner says.
-- **Out now, both on Opus 5.5 and cut from `main`:**
-  - *Build the new main page in the game* (branch `claude/nervous-robinson-bcc8c3`, started by
-    `mainpage-concept` from its card): the title screen from the v0.13.3 layers (hover colour
-    per zone, the floating fighters, zone 6's smile and spiral cursor, zone 6 continues the last
-    run, Pomegraknight opens the saves, Quit bottom right).
-  - *Build the save book and the Endless darkness look* (branch `claude/agitated-bell-645e4a`,
-    started 2026-11-30 on the owner's "Let's implement the save book and the visual for endless
-    darkness for now"): the book as its own scene with one entry point (the line that opens it
-    from the new page is named in its hand-off, `Docs/_handoff/savebook.md`), the quill, new
-    games and world pages, the SEED tag, and the lamp's darkness look only. It touches the save
-    code, as v0.13.4 did (`RunState.cs`): expect to merge with care.
+- **Landed too:** *Build the new main page in the game* (v0.13.5, branch
+  `claude/nervous-robinson-bcc8c3`, worktree `.claude/worktrees/nervous-robinson-bcc8c3`) and
+  *Build the save book and the Endless darkness look* (v0.13.6, branch
+  `claude/agitated-bell-645e4a`, worktree `.claude/worktrees/agitated-bell-645e4a`). **No session
+  is out.** The owner's standing word (2026-11-30): "Keep an eye on the sessions, and merge and
+  push them once finished". Every finished session's worktree and branch stays until the owner
+  says it can go.
 - **The owner's answers to the pilot's seven questions (2026-11-28):**
   1. **Beach look: C, closer to the concept's glow.** "We need to generate the background
      picture separately, give Tripo our concept map as input (I'd suggest first generate art
@@ -454,9 +488,11 @@ answered questions in §4 and three lines in §5.*
 | 0.13.1 | `b0fb141` | **The run map opens on the torn pages** (OW-B, the owner's "Yes, make it default"); the island's model is kept for the run, so a return to the map costs 7 ms instead of about 190 ms; `RunWalkCheck` checks every return. Pushed | `MapGDD.md` §11a, `OverworldStyle.md` §8, KNOWLEDGE v0.13.1 |
 | 0.13.2 | `2bbf5c6` | **The Vanilla Kingdom's harbour town and castle sea wall, with live water** (the `vk-kit` branch, merged): `WaterFx` (sea, ripple, foam, mirror) asked for by a tile's `waterFx` prop; `Maps/harbour_town.json` (every band) and `Maps/castle_sea_wall.json` (a second VK boss arena); the Town and Castle tile sets with 22 sea-thing variants; the per-layer separation pipeline. Pushed | `Docs/_handoff/vk-kit.md`, `RealmRepaintPipeline.md` §10, KNOWLEDGE v0.13.2 |
 | 0.13.3 | `1939533` | **The main page and the save book, as concepts** (the `mainpage-concept` branch, merged): MP-D2 as layers (grey and coloured continent, five fighters, the VOID king at rest and smiling, the quill, six world pages), the save book SB-A, the DRAFT `Docs/MainPage.gdd` with the owner's fourteen briefs. No game code. Pushed | `Docs/MainPage.gdd`, `Docs/_handoff/mainpage.md`, KNOWLEDGE v0.13.3 |
-| 0.13.4 | — | **Testing mode** (the `testing-mode` branch, merged): DBG → TEST opens a setup of any fight (place, boss, map, rules, zone 6, a team of up to five, backpack, day, foe level, seed) played as the run's own fight in a sandbox run that never saves; presets and the last fight in `user://testing/`; `TestingCheck` | `Docs/TestingMode.gdd`, `Docs/_handoff/testing-mode.md`, KNOWLEDGE v0.13.4 |
+| 0.13.4 | `0a7591b` | **Testing mode** (the `testing-mode` branch, merged): DBG → TEST opens a setup of any fight (place, boss, map, rules, zone 6, a team of up to five, backpack, day, foe level, seed) played as the run's own fight in a sandbox run that never saves; presets and the last fight in `user://testing/`; `TestingCheck`. Pushed | `Docs/TestingMode.gdd`, `Docs/_handoff/testing-mode.md`, KNOWLEDGE v0.13.4 |
+| 0.13.5 | `de5c65c` | **The title page, first playable** (the main page build's branch, merged): the continent's six zones, each realm taking its colour back on hover, the VOID king's smile and a spiral cursor over the typhoon; zone 6 continues the save written last; the icon row and Quit; `MainPageCheck` | `Docs/MainPage.gdd` §6, `Docs/_handoff/mainpage-build.md`, KNOWLEDGE v0.13.5 |
+| 0.13.6 | — | **The save book and the look of Endless darkness** (the save book's branch, merged, wired to zone 5): three cycling pages written with the page's curl, the quill (new game, overwrite), the world bubble and the unlock rule, games begun in any open world, the SEED tag, the lamp's dark look; `GameProgress`; a Testing fight kept out of the record; `SaveBookCheck` | `Docs/MainPage.gdd` §5b, `Docs/_handoff/savebook.md`, KNOWLEDGE v0.13.6 |
 
-**Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.13.0, all passing; map content re-run at v0.13.2, run and boss at v0.13.4, testing new at v0.13.4 (all passing):
+**Checks.** All are headless, each with a scratch `HOME`; commands are in `40-QA.md`. Counts at v0.13.0, all passing; map content re-run at v0.13.2, boss at v0.13.4; run, audio, flow, recruit + shelter and testing at v0.13.6, with the title page and the save book new (all passing):
 
 | Check | Scene | Count |
 |---|---|---|
@@ -465,7 +501,9 @@ answered questions in §4 and three lines in §5.*
 | Audio | `Scenes/Feedback/AudioCheck.tscn` | 1108 |
 | Map content | `Scenes/MapCreation/MapContentCheck.tscn` | 1306 at v0.13.2, 299 tile kinds (the water shaders' self-test, the harbour and the castle sea wall; 1173 at v0.13.0, the grid-upgrade self-test since v0.12.23) |
 | Boss | `Scenes/Bosses/BossFightCheck.tscn` | 298 (the Black Prison as a sub-realm on the real patch, its view and window; BOSS PumpKing's ult; ~2 min) |
-| Testing (new, v0.13.4) | `Scenes/Testing/TestingCheck.tscn` | 89 — setups played as the run's own fight in a sandbox run (a boss with a chosen protagonist among them), presets and the last fight, every way back to the setup, the player's save held in slot 2 and found untouched; five mutants caught |
+| Title page (new, v0.13.5) | `Scenes/Dev/MainPageCheck.tscn` | clean (no count printed) — every zone's probe, the protagonists' pictures answering for their realms, hovers, clicks (zone 5 opens and closes the save book since v0.13.6), zone 6 with no save and a broken one, `LastWrittenSlot` |
+| Save book (new, v0.13.6) | `Scenes/Dev/SaveBookCheck.tscn` | 116 headless (127 in a window with `--shots`) — pages, the quill, the overwrite question, new games and the unlock rule, a non-VK home saved and loaded, the seed tag, the lamp (`40-QA.md`) |
+| Testing (new, v0.13.4) | `Scenes/Testing/TestingCheck.tscn` | 90 at v0.13.6 (a test fight never feeds the record; 89 at v0.13.4) — setups played as the run's own fight in a sandbox run (a boss with a chosen protagonist among them), presets and the last fight, every way back to the setup, the player's save held in slot 2 and found untouched; five mutants caught |
 | Zone 6 | `Scenes/Run/Zone6Check.tscn` | 115 |
 | Run | `Scenes/Run/RunWalkCheck.tscn` | 2134 at v0.13.2 (the two new VK maps, +23); 2111 without `--saves` (v0.13.1: every return to the map in the walk opens on the torn pages and keeps the island, +72; 2039 at v0.13.0; the ult rings walk; every boss arena builds the prison before the fight; 2005 at v0.12.1 with `-- --saves=<copy of the owner's slots>`) |
 | Flow (new, v0.12.4) | `Scenes/Run/FlowCheck.tscn` | 100 (the mugshot bands since v0.12.29; 88 at v0.12.13) — the audit's Part 2 fixes on real bodies, the HUD's faces, settings, events, the wonder items' lifecycles, DD, item passives, THE VOID's darkness, no item while silenced |

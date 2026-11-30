@@ -9,6 +9,25 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.13.6** — **The save book, and the look of Endless darkness.** The save book session's branch
+  (`claude/agitated-bell-645e4a`, two unversioned commits on v0.13.3) merged on the owner's "Keep
+  an eye on the sessions, and merge and push them once finished", with no conflict, and wired to
+  the title page: zone 5 (Pomegraknight) opens it (`SaveBook.Open` in `MenuController.OnZonePressed`).
+  The book (`Docs/MainPage.gdd` §5b; `Scenes/SaveBook.tscn`, `Scripts/Menu/SaveBook/`): three save
+  pages that cycle, written with the curl of the page (the fighters' HP faces with their held items,
+  the day, wonder cores, stamina, the run's worlds, zone 6's variant, the backpack, the tally, "A
+  battle waits."); blank and smudged pages; the quill (a new game on an empty page; "Want to
+  overwrite? The erased campaign will be marked as defeated." on a written one); the thought
+  bubble's six world pages and the unlock rule (a world opens once its boss fell in an earlier game;
+  DEBUG opens all but the Cloud Court); games begun in any open world, the home saved
+  (`RunSaveData.HomeWorld`, absent = the Vanilla Kingdom); the SEED tag; the lamp's Endless
+  darkness, the look only. `GameProgress` (`progress.json`) is the record that outlives runs; the
+  slot delete came from the delete-save branch, which the owner set aside. At the merge: a Testing
+  fight can no longer feed the record (`!IsSandbox` at `NoteBossDefeated`; `TestingCheck` asserts
+  it, proved by a mutant), and the page check opens and closes the book on zone 5. Zone 6's
+  "nothing to continue" still opens the old slot panel. New check: `Scenes/Dev/SaveBookCheck.tscn`.
+  Docs: `40-QA.md`, `HANDOFF.md` §0, KNOWLEDGE v0.13.6; the session's own record is
+  `Docs/_handoff/savebook.md`.
 - **0.13.5** — **The title page, first playable.** The `build-the-new-main-page` session's branch
   (`claude/nervous-robinson-bcc8c3`, one unversioned commit on v0.13.3) merged on the owner's
   "Keep an eye on the sessions, and merge and push them once finished", with no conflict. The game

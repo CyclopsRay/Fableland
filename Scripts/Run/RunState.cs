@@ -46,6 +46,11 @@ public partial class RunState : Node
     /// become since (v0.11.0).</summary>
     public IReadOnlyList<string> WorldPool => _worldPool;
     private List<string> _worldPool = new();
+    /// <summary>The world this run started in — the map's home and first realm, whose
+    /// protagonist the run starts with (NODES §3.1). Picked on the save book's world pages
+    /// (Docs/MainPage.gdd §5b); the Vanilla Kingdom unless a new game chose another. Fed to the
+    /// map generator with the seed, so it is saved with it.</summary>
+    public string HomeWorld { get; private set; } = MapGenerator.PomegraknightHome;
     public string CurrentNodeId;
     public string PreviousNodeId;         // node moved FROM (combat-failure bounce, NODES §2.3)
     public readonly HashSet<string> VisitedNodeIds = new();
@@ -150,7 +155,13 @@ public partial class RunState : Node
 
     /// <summary>Start a fresh seeded run in the selected slot and immediately claim it with an
     /// initial snapshot. The title UI never has to know the save-file format.</summary>
-    public bool StartNewRunInSlot(int slot, string seed, out string error)
+    public bool StartNewRunInSlot(int slot, string seed, out string error) =>
+        StartNewRunInSlot(slot, seed, MapGenerator.PomegraknightHome, out error);
+
+    /// <summary>A new game in the selected slot that starts in <paramref name="homeAbbr"/>'s world
+    /// (the save book's world pages): its map is built around that home and the run starts with
+    /// its protagonist. Counts as a new game in <see cref="GameProgress"/>.</summary>
+    public bool StartNewRunInSlot(int slot, string seed, string homeAbbr, out string error)
     {
         error = null;
         if (slot < 0 || slot >= SaveGameService.SlotCount)
@@ -158,9 +169,16 @@ public partial class RunState : Node
             error = "Save slot is out of range.";
             return false;
         }
+        if (WorldDef.ByAbbr(homeAbbr) == null)
+        {
+            error = $"There is no world '{homeAbbr}' to start in.";
+            return false;
+        }
         ActiveSaveSlot = slot;
-        NewRun(seed);
-        return SaveActiveRun(out error);
+        NewRun(seed, homeAbbr);
+        if (!SaveActiveRun(out error)) return false;
+        GameProgress.NoteNewGame();
+        return true;
     }
 
     /// <summary>Hydrate a slot into RunState. A normal checkpoint resumes on the map; an
@@ -235,14 +253,15 @@ public partial class RunState : Node
     }
 
     /// <summary>Start a brand-new run: generate the map, reset everything, day 1, stamina full.</summary>
-    public void NewRun(string seed)
+    public void NewRun(string seed, string homeAbbr = MapGenerator.PomegraknightHome)
     {
         ClearSandbox();   // a real run is never a test's
         seed = string.IsNullOrWhiteSpace(seed) ? DetRandom.NewSeed() : seed.Trim().ToUpperInvariant();
         Seed = seed;
         Rng = new DetRandom(seed);
         _worldPool = WorldDef.PoolAbbrs();
-        Graph = MapGenerator.Generate(seed, MapGenerator.PomegraknightHome, WorldDef.Resolve(_worldPool));
+        HomeWorld = WorldDef.ByAbbr(homeAbbr)?.Abbr ?? MapGenerator.PomegraknightHome;
+        Graph = MapGenerator.Generate(seed, HomeWorld, WorldDef.Resolve(_worldPool));
         RebuildNodeIndex();
 
         Day = 1;
@@ -267,7 +286,7 @@ public partial class RunState : Node
 
         // NODES §3.1: a run starts with its home world's protagonist alone; the others are
         // recruited (§4.5). The debug page can still start runs with all five.
-        StartRoster(MapGenerator.PomegraknightHome);
+        StartRoster(HomeWorld);
         WonderCores = 0;
         Items.Clear();
         _nextItemInstanceOrdinal = 1;
@@ -452,6 +471,12 @@ public partial class RunState : Node
                 }
                 // A realm capital's fall: the QiongFeng Claw fires, the Palace of LOOING yields one.
                 OnCapitalWon(node, newlyDone);
+                // …and its realm's BOSS is beaten: the world's page opens in the save book's
+                // new-game bubble from the next game on (Docs/MainPage.gdd §5b).
+                // Never a Testing fight's: the sandbox puts its fight's node in the index, so the
+                // node is found here as in a run (v0.13.6).
+                if (!IsSandbox && newlyDone && node.Kind == NodeKind.Boss && node.Level == 4 && node.WorldIndex >= 0)
+                    GameProgress.NoteBossDefeated(node.Zone);
             }
             int ownedBefore = Owned.Count;
             ApplyRewards(rewards);
@@ -585,6 +610,9 @@ public partial class RunState : Node
         RunFinished = true;
         LastEndKind = kind;
         _pendingBattleResumeNodeId = null;
+        // A run on the overworld ended, won or lost (a staged fight has no map): the record that
+        // outlives runs counts it — the first win lets the save book's quill write a seed.
+        if (Graph != null) GameProgress.NoteRunEnded(kind == RunEndKind.Victory);
         // Permadeath and victory close the run; retaining the checkpoint would turn a terminal
         // state into a Continue option. Auto-saves that happened just before this call are
         // therefore intentionally removed.
@@ -1287,6 +1315,7 @@ public partial class RunState : Node
         save.Version = SaveGameService.CurrentVersion;
         save.Seed = Seed ?? "";
         save.WorldPool = new List<string>(_worldPool);
+        save.HomeWorld = HomeWorld;
         save.Day = Day;
         save.InVoid = InVoid;
         save.Stamina = Stamina;
@@ -1381,7 +1410,11 @@ public partial class RunState : Node
         List<WorldDef> worlds = WorldDef.Resolve(_worldPool);
         if (worlds.Count < _worldPool.Count)
             GD.PushWarning($"[RunState] the save's world pool ({string.Join(", ", _worldPool)}) names a world this build does not have; the map may differ from the one it was saved on.");
-        Graph = MapGenerator.Generate(Seed, MapGenerator.PomegraknightHome, worlds);
+        // The world the run started in (no record before it: the Vanilla Kingdom, as every run then).
+        HomeWorld = string.IsNullOrWhiteSpace(save.HomeWorld) ? MapGenerator.PomegraknightHome : save.HomeWorld.Trim().ToUpperInvariant();
+        if (!worlds.Exists(world => world.Abbr == HomeWorld))
+            GD.PushWarning($"[RunState] the save started in '{HomeWorld}', a world this build does not have; the map may differ from the one it was saved on.");
+        Graph = MapGenerator.Generate(Seed, HomeWorld, worlds);
         RebuildNodeIndex();
 
         var devoured = new HashSet<string>(save.Map?.DevouredNodeIds ?? new List<string>(), StringComparer.Ordinal);

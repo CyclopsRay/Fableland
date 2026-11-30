@@ -207,6 +207,8 @@ public partial class TestingCheck : Node
         arena.CurrentMission.DebugForceComplete();
         for (int i = 0; i < 300 && !arena.GoalResolved; i++) await Ticks(1);
         Expect(arena.GoalResolved, $"{where}: the goal never resolved");
+        Expect(!GameProgress.Current.HasBeatenBossOf("KH"),
+            $"{where}: a test fight's win fed the record that outlives runs (the Kingdom of Horror's page opened)");
         run.EndDay();                              // the HUD's Finish the Day, once confirmed
         TestingSetupController screen = await Screen();
         TestResult result = run.LastTestResult;

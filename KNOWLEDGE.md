@@ -200,6 +200,38 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### What outlives a run must refuse a Testing fight — the sandbox puts its fight's node in the index (v0.13.6, integrating the save book with Testing; found at the merge)
+- **Symptom:** the save book's record (`GameProgress`, `progress.json`) opens a world's page when
+  its realm's capital falls (`ReportGoal` → `NoteBossDefeated`). `BeginTestFight` adds the test
+  fight's node to the run's node index so that its report "finds it as in a run", so a won test
+  fight against a capital (the testing check's BOSS PumpKing at KH 4) would have opened the Kingdom
+  of Horror's page for good. The run-end and new-game hooks were safe (`EndRun` returns for a
+  sandbox at its top; a sandbox never calls `StartNewRunInSlot`).
+- **Rule:** anything written outside the run — the record, settings, unlocks — checks
+  `!IsSandbox` where it writes, not where it reads. `TestingCheck` asserts the KH page stays
+  shut after its boss win; with the guard taken out it fails (mutant run at the merge).
+- **Why:** the sandbox is built to look like a run to the run's own code; a new writer added
+  after it inherits that disguise unless it asks.
+
+### A `PanelContainer` takes its size when it enters the tree — centre a dialog with a `CenterContainer` (v0.13.6, the save book's overwrite question; found in the first window capture)
+- **Symptom:** the overwrite question showed in the top-left corner in the first window capture;
+  the headless check passed.
+- **Rule:** centre a dialog with a `CenterContainer` the size of its stage, and check its place
+  in the check (`SaveBookCheck` asserts the panel's middle).
+- **Why:** the container sizes its child as soon as it sorts it, before code after `AddChild`
+  can listen: a `Resized` handler connected after `AddChild` never runs.
+
+### What a world page starts is part of the save (v0.13.6, the save book; designed in)
+- **Symptom (avoided):** the run's home is fed to `MapGenerator.Generate` with the seed; a run
+  begun in the Kingdom of Horror would wake up in the Vanilla Kingdom's map — every node id
+  gone — if the home were not saved.
+- **Rule:** v0.11.0's caveat again ("anything a seed is fed is part of the save"):
+  `RunSaveData.HomeWorld`, absent = the Vanilla Kingdom. An older build ignores the field and
+  would rebuild such a save around the Vanilla Kingdom: do not play a non-VK save in a build from
+  before v0.13.6.
+- **Why:** a save stores the seed and the choices, not the map; the map is regrown from what
+  was fed to the generator.
+
 ### A viewport capture has no alpha — convert it before blending into it (v0.13.5, the title page's check; found in a capture)
 - **Symptom:** the spiral cursor painted into the zone-6 screenshot came out as a gold square.
 - **Rule:** `Convert(Image.Format.Rgba8)` both the capture and the overlay before `BlendRect`.
