@@ -89,24 +89,16 @@
       ]
     },
     {
-      "role": "solid",
-      "shape": "polygon",
+      "role": "oneway",
+      "shape": "polyline",
       "points": [
         [
           -175.5,
-          -360
-        ],
-        [
-          -175.5,
           -397
         ],
         [
           -114.5,
           -397
-        ],
-        [
-          -114.5,
-          -360
         ]
       ],
       "tags": [

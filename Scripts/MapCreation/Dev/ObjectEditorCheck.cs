@@ -251,7 +251,10 @@ public partial class ObjectEditorCheck : Node
             ObjectFact f = ObjectFacts.Of(Kind(id));
             Expect((f & want) == want && (f & not) == 0, $"{id} does {ObjectFacts.Words(want)}{(not != ObjectFact.None ? " and not " + ObjectFacts.Words(not) : "")} (it does {ObjectFacts.Words(f)})");
         }
-        Has("vk.windmill", ObjectFact.Moving | ObjectFact.Standable | ObjectFact.Solid | ObjectFact.Soft);
+        // Buildings pass through (owner, 2026-12-01): the tower is scenery, its balcony and cap one-way.
+        Has("vk.windmill", ObjectFact.Moving | ObjectFact.Standable | ObjectFact.Soft, ObjectFact.Solid);
+        Has("vk.crane", ObjectFact.Standable, ObjectFact.Solid);
+        Has("vk.crate_stack", ObjectFact.Solid | ObjectFact.Standable);
         Has("vk.cloud_s", ObjectFact.Standable | ObjectFact.Interactive, ObjectFact.Solid);
         Has("vk.palm_coconut", ObjectFact.Soft, ObjectFact.Standable | ObjectFact.Solid);
         Has("vk.pomegranate_tree", ObjectFact.SkyCover | ObjectFact.Interactive);

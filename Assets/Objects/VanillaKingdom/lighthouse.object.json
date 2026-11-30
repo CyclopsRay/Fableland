@@ -278,7 +278,7 @@
       ]
     },
     {
-      "role": "solid",
+      "role": "oneway",
       "shape": "polyline",
       "points": [
         [
