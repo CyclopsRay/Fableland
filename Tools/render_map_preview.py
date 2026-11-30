@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -256,7 +257,231 @@ def hex_rgba(h, a=255):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
 
 
-def render(doc, tiles, scale=24, markers=False, view=None):
+# ------------------------------------------------------------------ objects (MapObjects.gdd §5)
+# Mirrors ObjectPlacement (mirror, then turn, then move; children ride their parent's socket) and
+# draws what MapObjectArt draws: a kind's sprite hung from its pivot, a greybox from its shapes.
+
+OBJECTS = REPO / "Assets" / "Objects"
+ROLE_COLOURS = {"solid": "#8C8577", "oneway": "#5DBB63", "soft": "#9CCB5A", "hazard": "#F08A24",
+                "screen": "#9B6BD6", "trigger": "#E8C33A", "art": "#D8D2C4"}
+_KINDS = None
+
+
+def object_kinds():
+    global _KINDS
+    if _KINDS is None:
+        _KINDS = {}
+        for f in sorted(OBJECTS.rglob("*.object.json")):
+            k = json.loads(f.read_text(encoding="utf-8"))
+            _KINDS[k["id"]] = k
+            for t in k.get("replaces") or []:
+                _KINDS.setdefault("~" + t, k)
+    return _KINDS
+
+
+def kind_of(kid):
+    ks = object_kinds()
+    return ks.get(kid) or ks.get("~" + kid)
+
+
+class Frame:
+    def __init__(self, ox=0.0, oy=0.0, rot=0.0, flip=False):
+        self.ox, self.oy, self.rot, self.flip = ox, oy, rot, flip
+
+    def apply(self, x, y):
+        if self.flip:
+            x = -x
+        r = math.radians(self.rot)
+        c, s = math.cos(r), math.sin(r)
+        return (x * c - y * s + self.ox, x * s + y * c + self.oy)
+
+    def then(self, inner):
+        ox, oy = self.apply(inner.ox, inner.oy)
+        return Frame(ox, oy, self.rot + (-inner.rot if self.flip else inner.rot), self.flip != inner.flip)
+
+
+def _socket_frame(kind, frame, socket):
+    if not socket:
+        return frame
+    if "/" not in socket:
+        for s in kind.get("sockets") or []:
+            if s["name"] == socket:
+                return frame.then(Frame(s["at"][0], s["at"][1]))
+        return frame
+    path, name = socket.rsplit("/", 1)
+    level, f = kind.get("parts") or [], frame
+    part = None
+    for pname in path.split("/"):
+        part = next((p for p in level if p["name"] == pname), None)
+        if part is None:
+            return frame
+        f = f.then(_part_rest(part))
+        level = part.get("parts") or []
+    for s in part.get("sockets") or []:
+        if s["name"] == name:
+            return f.then(Frame(s["at"][0], s["at"][1]))
+    return f
+
+
+def _part_rest(part):
+    m = part.get("motion") or {}
+    rot = float(m.get("phaseDeg", 0)) if m.get("type") == "rotate" else 0.0
+    return Frame(part["at"][0], part["at"][1], rot)
+
+
+def object_frame(o, by_id, depth=0):
+    own = Frame(float(o.get("X", 0)), float(o.get("Y", 0)), float(o.get("Rot", 0)), bool(o.get("FlipX")))
+    parent = by_id.get(o.get("Parent")) if o.get("Parent") else None
+    if parent is None or depth > 16:
+        return own
+    pkind = kind_of(parent["Kind"]) or {}
+    return _socket_frame(pkind, object_frame(parent, by_id, depth + 1), o.get("Socket")).then(own)
+
+
+_ALLOWED = {"x", "pi", "e", "sin", "cos", "abs", "sqrt", "pow", "min", "max"}
+
+
+def _expr(expr):
+    """The whitelisted y = f(x) of ColliderExpression, checked by name before it is evaluated."""
+    import ast
+    tree = ast.parse(expr.replace("^", "**"), mode="eval")
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and node.id not in _ALLOWED:
+            raise ValueError(f"'{node.id}' is not allowed")
+        if isinstance(node, (ast.Attribute, ast.Subscript, ast.Lambda)):
+            raise ValueError("not allowed")
+    code = compile(tree, "<collider>", "eval")
+    env = {"__builtins__": {}, "pi": math.pi, "e": math.e, "sin": math.sin, "cos": math.cos, "abs": abs,
+           "sqrt": math.sqrt, "pow": pow, "min": min, "max": max}
+    return lambda x: eval(code, env, {"x": x})
+
+
+def outline(c):
+    """(points, closed) of an authored collider in its frame — near enough the sampled shape to draw."""
+    shape = c.get("shape") or c.get("Shape")
+    g = {k[0].lower() + k[1:]: v for k, v in c.items()}          # map files are PascalCase
+    cx, cy = (g.get("center") or [0, 0])[:2]
+    if shape in ("polygon", "polyline"):
+        return [tuple(p) for p in g.get("points") or []], shape == "polygon"
+    if shape == "rect":
+        w, h = g["size"]
+        a = math.radians(g.get("angle", 0))
+        pts = [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
+        return [(x * math.cos(a) - y * math.sin(a) + cx, x * math.sin(a) + y * math.cos(a) + cy) for x, y in pts], True
+    if shape in ("circle", "ellipse", "capsule"):
+        rx, ry = ((g["radius"], g["radius"]) if shape == "circle" else
+                  (g["size"][0] / 2, g["size"][1] / 2) if shape == "ellipse" else (g["radius"], g["height"] / 2))
+        return [(cx + rx * math.cos(2 * math.pi * i / 32), cy + ry * math.sin(2 * math.pi * i / 32)) for i in range(32)], True
+    if shape == "arc":
+        r, a0, a1 = g["radius"], g.get("startDeg", 0), g.get("endDeg", 0)
+        n = max(2, int(abs(a1 - a0) / 6))
+        rim = [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+        if g.get("filled"):
+            return rim + [(cx, cy)], True
+        if g.get("thickness"):
+            t = r - g["thickness"]
+            inner = [(cx + t * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + t * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n, -1, -1)]
+            return rim + inner, True
+        return rim, False
+    if shape == "bezier":
+        p = [tuple(q) for q in g.get("points") or []]
+        out = [p[0]] if p else []
+        for i in range(0, len(p) - 3, 3):
+            a, b, cc, d = p[i:i + 4]
+            for k in range(1, 17):
+                t = k / 16
+                u = 1 - t
+                out.append(tuple(a[j] * u ** 3 + b[j] * 3 * u * u * t + cc[j] * 3 * u * t * t + d[j] * t ** 3 for j in (0, 1)))
+        return out, bool(g.get("closed"))
+    if shape == "function":
+        f = _expr(g["expr"])
+        x0, x1 = g.get("x0", 0), g.get("x1", 0)
+        pts = [(x0 + (x1 - x0) * i / 64, f(x0 + (x1 - x0) * i / 64)) for i in range(65)]
+        if g.get("fillTo") is not None:
+            return pts + [(x1, g["fillTo"]), (x0, g["fillTo"])], True
+        return pts, False
+    return [], False
+
+
+def kind_colliders(o, kind):
+    """(collider dict, role) of an object's root: the kind's, or a greybox instance's geometry."""
+    cols = kind.get("colliders") or []
+    if kind.get("greybox") and o.get("Geometry") and cols:
+        g = dict(o["Geometry"])
+        return [(g, cols[0]["role"], g.get("Tags") or cols[0].get("tags") or [])]
+    return [(c, c.get("role"), c.get("tags") or []) for c in cols]
+
+
+def draw_objects(layer, surf, paint, scale, off_x, off_y, colliders=False):
+    objs = layer.get("Objects") or []
+    if not objs:
+        return
+    by_id = {o["Id"]: o for o in objs}
+    k = scale / 64.0                                              # preview px per world px
+    over = Image.new("RGBA", surf.size, (0, 0, 0, 0))             # shapes blend over the art
+    d = ImageDraw.Draw(over)
+    ox, oy = off_x * scale, off_y * scale
+    for o in objs:
+        kind = kind_of(o["Kind"])
+        if kind is None or kind.get("marker"):
+            continue
+        fr = object_frame(o, by_id)
+        art = kind.get("art")
+        if art and art.get("sprite"):
+            _draw_sprite(surf, paint, art, fr, k, ox, oy)
+            for part in kind.get("parts") or []:
+                if part.get("art"):
+                    _draw_sprite(surf, paint, part["art"], fr.then(_part_rest(part)), k, ox, oy)
+        shapes = kind_colliders(o, kind) if not art or colliders else []
+        for c, role, tags in shapes:
+            pts, closed = outline(c)
+            if len(pts) < 2:
+                continue
+            col = hex_rgba(ROLE_COLOURS.get(role, "#FFFFFF"))
+            if role == "soft" and ("water" in tags or "lift" in tags):
+                col = hex_rgba("#4FA3E0")
+            xy = [(fr.apply(x, y)[0] * k + ox, fr.apply(x, y)[1] * k + oy) for x, y in pts]
+            if closed and len(xy) >= 3:
+                d.polygon(xy, fill=col[:3] + ((150 if not art else 70) if role != "art" else 0,), outline=col)
+            else:
+                d.line(xy, fill=col, width=max(2, round(6 * k)))
+        if shapes and art:
+            surf.alpha_composite(over)
+            over = Image.new("RGBA", surf.size, (0, 0, 0, 0))
+            d = ImageDraw.Draw(over)
+    surf.alpha_composite(over)
+
+
+def _draw_sprite(surf, paint, art, fr, k, ox, oy):
+    """A sprite whose pivot sits at frame `fr`: an affine map from output pixels back to the sprite."""
+    rel = art["sprite"][len("res://"):] if art["sprite"].startswith("res://") else art["sprite"]
+    im = paint.image(rel)
+    if im is None:
+        return
+    frames = max(1, int(art.get("frames") or 1))
+    if frames > 1:
+        im = im.crop((0, 0, im.width // frames, im.height))
+    pvx, pvy = art.get("pivot") or [0, 0]
+    corners = [fr.apply(x - pvx, y - pvy) for x, y in ((0, 0), (im.width, 0), (im.width, im.height), (0, im.height))]
+    xs = [cx * k + ox for cx, _ in corners]
+    ys = [cy * k + oy for _, cy in corners]
+    bx, by = math.floor(min(xs)), math.floor(min(ys))
+    bw, bh = math.ceil(max(xs)) - bx, math.ceil(max(ys)) - by
+    if bw <= 0 or bh <= 0 or bx >= surf.width or by >= surf.height or bx + bw <= 0 or by + bh <= 0:
+        return
+    f = -1.0 if fr.flip else 1.0
+    r = math.radians(-fr.rot)
+    c, s = math.cos(r), math.sin(r)
+    qx0, qy0 = bx - fr.ox * k - ox, by - fr.oy * k - oy
+    a, b = f * c / k, -f * s / k
+    d, e = s / k, c / k
+    c0 = pvx + f * (c * qx0 - s * qy0) / k
+    f0 = pvy + (s * qx0 + c * qy0) / k
+    patch = im.transform((bw, bh), Image.AFFINE, (a, b, c0, d, e, f0), resample=Image.BILINEAR)
+    comp(surf, patch, bx, by)
+
+
+def render(doc, tiles, scale=24, markers=False, view=None, colliders=False):
     if int(doc.get("Version", 1)) < metre_grid.MAP_VERSION:
         doc = json.loads(json.dumps(doc))
         metre_grid.upgrade_map(doc, tiles, strict=False)
@@ -284,7 +509,7 @@ def render(doc, tiles, scale=24, markers=False, view=None):
 
     for layer in layers:
         lt = layer.get("Tiles") or []
-        if not lt:
+        if not lt and not layer.get("Objects"):
             continue
         px, py = layer.get("ParallaxX", 1.0), layer.get("ParallaxY", 1.0)
         off_x = (cam[0] - anchor[0]) * (1.0 - px)
@@ -354,6 +579,9 @@ def render(doc, tiles, scale=24, markers=False, view=None):
             else:
                 draw_at(t, info, tx + off_x, ty + off_y)
 
+        # A layer's objects draw after its tiles, in list order (MapObjects.gdd §5).
+        draw_objects(layer, surf, paint, scale, off_x, off_y, colliders)
+
         tint = layer.get("Tint")
         opacity = float(layer.get("Opacity", 1.0))
         if tint or opacity < 1.0:
@@ -367,6 +595,20 @@ def render(doc, tiles, scale=24, markers=False, view=None):
 
     if markers and bf:
         d = ImageDraw.Draw(canvas)
+        by_id = {o["Id"]: o for o in bf.get("Objects") or []}
+        letters = {"spawn": ("#FFFFFF", "S"), "respawn": ("#9AD0FF", "R"), "nest": ("#FF7A6B", "N"),
+                   "goal": ("#FFE15A", "G"), "perch": ("#FFB347", "P")}
+        for o in bf.get("Objects") or []:
+            kind = kind_of(o["Kind"]) or {}
+            if not kind.get("marker"):
+                continue
+            pt = next((s["at"] for s in kind.get("sockets") or [] if s["name"] == "point"), [0, 0])
+            px_, py_ = object_frame(o, by_id).apply(pt[0], pt[1])
+            col, ch = letters.get(kind["marker"], ("#FFFFFF", "?"))
+            r = max(4, scale // 2)
+            cx, cy = px_ * scale / 64.0, py_ * scale / 64.0
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=hex_rgba(col), width=2)
+            d.text((cx - r * 0.35, cy - r * 0.6), ch, fill=hex_rgba(col))
         for t in bf.get("Tiles", []):
             if t["DefId"] in MARKERS:
                 col, ch = MARKERS[t["DefId"]]
@@ -392,6 +634,7 @@ def main():
     ap.add_argument("--out-dir", help="output directory (default: alongside the map as <name>.preview.png in the cwd)")
     ap.add_argument("--markers", action="store_true", help="draw spawn / goal markers")
     ap.add_argument("--view", help="camera centre 'x,y' in cells: render one in-game screen with parallax")
+    ap.add_argument("--colliders", action="store_true", help="draw every object's colliders over its art")
     args = ap.parse_args()
 
     paths = [Path(p) for p in args.maps]
@@ -403,7 +646,7 @@ def main():
     view = tuple(float(v) for v in args.view.split(",")) if args.view else None
     for p in paths:
         doc = json.loads(Path(p).read_text(encoding="utf-8"))
-        img = render(doc, tiles, args.scale, args.markers, view)
+        img = render(doc, tiles, args.scale, args.markers, view, args.colliders)
         if args.out and len(paths) == 1:
             out = Path(args.out)
         else:

@@ -16,7 +16,7 @@ public sealed class ObjectPalettePanel
 {
     private readonly EditorState _state;
     private readonly Control _container;
-    private readonly Action _onArmed;
+    private readonly Action<ObjectKind> _openStudio;
     private readonly Dictionary<string, Button> _chips = new();
     private HBoxContainer _root;
     private HBoxContainer _strip;
@@ -26,11 +26,11 @@ public sealed class ObjectPalettePanel
     private Button _snap;
     private readonly List<string> _realmIds = new();
 
-    public ObjectPalettePanel(EditorState state, Control container, Action onArmed)
+    public ObjectPalettePanel(EditorState state, Control container, Action<ObjectKind> openStudio)
     {
         _state = state;
         _container = container;
-        _onArmed = onArmed;
+        _openStudio = openStudio;
         Build();
         _state.StateChanged += Refresh;
     }
@@ -67,6 +67,14 @@ public sealed class ObjectPalettePanel
         };
         row.AddChild(_snap);
         side.AddChild(row);
+        var studio = new Button { Text = "⚙ Collider studio", TooltipText = "Draw the colliders of the armed kind (or of the selected object's kind) — MapObjects.gdd §11" };
+        studio.Pressed += () =>
+        {
+            string id = _state.ObjectBrushKind;
+            if (id == null && _state.SelectedObjects() is { Count: 1 } one) id = one[0].Kind;
+            if (id != null && ObjectKindRegistry.TryGet(id, out ObjectKind kind)) _openStudio?.Invoke(kind);
+        };
+        side.AddChild(studio);
 
         _root.AddChild(new VSeparator());
         var scroll = new ScrollContainer
@@ -81,6 +89,9 @@ public sealed class ObjectPalettePanel
         scroll.AddChild(_strip);
         Rebuild();
     }
+
+    /// <summary>Rebuilds the chips (after the studio saved a kind).</summary>
+    public void Reload() => Rebuild();
 
     /// <summary>Shows this palette (hiding the tile palette beside it) or the other way round.</summary>
     public void SetActive(bool active)
@@ -172,7 +183,6 @@ public sealed class ObjectPalettePanel
         {
             _state.ObjectBrushKind = _state.ObjectBrushKind == kind.Id ? null : kind.Id;
             _state.ActiveTool = EditorState.EditorTool.Objects;
-            _onArmed?.Invoke();
             _state.RaiseStateChanged();
         };
         _chips[kind.Id] = chip;

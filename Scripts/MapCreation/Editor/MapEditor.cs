@@ -149,7 +149,7 @@ public partial class MapEditor : Control
 		// self-manages via its own EditorState subscriptions from here on.
 		_layerPanel = new LayerPanel(_state, LayersBox);
 		_palettePanel = new PalettePanel(_state, _paletteDockContent, OnConfigureEffect);
-		_objectPalette = new ObjectPalettePanel(_state, _paletteDockContent, null);
+		_objectPalette = new ObjectPalettePanel(_state, _paletteDockContent, kind => OpenColliderStudio(kind));
 		_objectInspector = new ObjectInspector(_state, _rightPanelBox);
 
 		_gridView.State = _state;
@@ -1508,6 +1508,8 @@ public partial class MapEditor : Control
 		// While the isolated playtest owns the screen, suppress every editor shortcut so
 		// nothing paints/undoes behind Pomegraknight's runtime session.
 		if (_previewActive) return;
+		// The collider studio, while open, owns the keys (it handles its own first).
+		foreach (Node child in GetChildren()) if (child is ColliderStudio) return;
 
 		if (@event.IsActionPressed("mapedit_save")) { DoSave(); Accept(); return; }
 		if (HandleObjectKeys(@event)) { Accept(); return; }
@@ -1657,6 +1659,21 @@ public partial class MapEditor : Control
 	}
 
 	private void Accept() => GetViewport().SetInputAsHandled();
+
+	/// <summary>MapObjects.gdd §11 — the collider studio over the editor for one kind. When it
+	/// saved, the canvas and the palette read the kind again.</summary>
+	public ColliderStudio OpenColliderStudio(ObjectKind kind)
+	{
+		ColliderStudio studio = ColliderStudio.Open(this, kind);
+		studio.Closed += saved =>
+		{
+			if (!saved) return;
+			_gridView.ForgetObjectLooks();
+			_objectPalette?.Reload();
+			_state.RaiseStateChanged();
+		};
+		return studio;
+	}
 
 	/// <summary>MapObjects.gdd §10 — the Objects mode's keys, checked before the tile shortcuts
 	/// (F is Bucket elsewhere, arrows nudge 1 px here). O enters the mode from any tool.</summary>

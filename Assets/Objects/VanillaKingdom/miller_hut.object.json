@@ -1,0 +1,131 @@
+{
+  "id": "vk.miller_hut",
+  "displayName": "Miller's Hut",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/VanillaKingdom/miller_hut.png",
+    "pivot": [
+      171,
+      288
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -153.5,
+          -169
+        ],
+        [
+          -118.5,
+          -204
+        ],
+        [
+          -83.5,
+          -245
+        ],
+        [
+          -77.5,
+          -259
+        ],
+        [
+          -62.5,
+          -262
+        ],
+        [
+          -41.5,
+          -257
+        ],
+        [
+          -31.5,
+          -259
+        ],
+        [
+          -22.5,
+          -255
+        ],
+        [
+          -9.5,
+          -257
+        ],
+        [
+          -1.5,
+          -254
+        ],
+        [
+          12.5,
+          -256
+        ],
+        [
+          17.5,
+          -253
+        ],
+        [
+          46.5,
+          -252
+        ],
+        [
+          50.5,
+          -253
+        ],
+        [
+          51.5,
+          -276
+        ],
+        [
+          63.5,
+          -285
+        ],
+        [
+          74.5,
+          -287
+        ],
+        [
+          86.5,
+          -286
+        ],
+        [
+          95.5,
+          -275
+        ],
+        [
+          96.5,
+          -230
+        ],
+        [
+          161.5,
+          -168
+        ]
+      ],
+      "name": "roof",
+      "tags": [
+        "rooftop"
+      ]
+    }
+  ],
+  "tags": [
+    "house"
+  ],
+  "provenance": {
+    "sheet": "VKC-VK-HILL-PROPS",
+    "piece": 2,
+    "boxInSheet": [
+      903,
+      581,
+      1333,
+      953
+    ],
+    "scale": 0.7742,
+    "input": "VKC-VK-HILL-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 06:50",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Four separate objects copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. From left to right: a tall umbrella pine, whole from the foot of its trunk to its wide flat dark crown, filling the full height of the picture; a tall narrow dark cypress, whole, filling the full height of the picture; a small miller's hut of white plaster with a coral pitched roof, a deep-navy door and one small window; a pile of five plump grain sacks of pale linen tied at the top. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/fb51b7dd-2ee0-40b5-8e29-60bd601c25ab/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py",
+    "rig": "objectkit.py new + add --topedge 17 333 (Top edge, tol 2): the roof as one one-way rooftop line, walls walked in front of"
+  }
+}

@@ -8,7 +8,8 @@ The collider studio's two "from the art" tools, on the command line, writing the
     to a polyline (a roof's line in one call). Rule: column x (0-based) gives the point
     (x + 0.5, top), `top` = the first row whose alpha >= the threshold (searched inside an
     optional [y0, y1) band); columns with no such pixel end the line there.
-  * Trace — the outline of the opaque area (the largest one), simplified to a polygon.
+  * Trace — the outline of the opaque area (the largest one), simplified to a polygon; the
+    tolerance rises in 0.5 px steps until it has at most 64 points (the §14 budget).
 
 Both simplify with Douglas-Peucker at a tolerance in pixels (`MapGeometry.Simplify` in C#).
 Coordinates printed and written are in the kind's frame: px from the pivot (+x right, +y down).
@@ -21,6 +22,7 @@ Usage:
   objectkit.py trace   SPRITE [--pivot X Y] [--alpha 128] [--tol 3]
   objectkit.py new     KIND.object.json --id vk.x --name "X" --realm vk --category structure --sprite res://... [--pivot X Y]
   objectkit.py add     KIND.object.json --role oneway --tags rooftop  (--topedge A B [--y0 C --y1 D] | --trace | --json '{...}')
+  objectkit.py from-art NAME.art.json [--out KIND.object.json]   a kind from the art session's sidecar
 
 Pure Python + Pillow (no numpy: it is broken on the dev Mac).
 """
@@ -165,6 +167,19 @@ def trace(w, h, rows, alpha=128, tol=3.0):
     return a[:-1] + b[:-1]
 
 
+MAX_POINTS = 64     # §14: the most vertices an authored polygon may have (ColliderSampling.MaxPolygonVertices)
+
+
+def trace_within_budget(w, h, rows, alpha=128, tol=3.0, max_points=MAX_POINTS):
+    """Trace, raising the tolerance in 0.5 px steps until the outline fits the budget
+    (`ArtOutline.TraceWithinBudget`). Returns (points, tolerance used)."""
+    pts = trace(w, h, rows, alpha, tol)
+    while len(pts) > max_points and tol < 64.0:
+        tol += 0.5
+        pts = trace(w, h, rows, alpha, tol)
+    return pts, tol
+
+
 def area(loop):
     s = 0.0
     for i in range(len(loop)):
@@ -207,6 +222,86 @@ def new_kind(kind_id, name, realm, category, sprite=None, pivot=None):
     return kind
 
 
+SCENES = {"FireHazard": "res://Scenes/FireHazard.tscn", "FreezeHazard": "res://Scenes/FreezeHazard.tscn",
+          "LavaHazard": "res://Scenes/LavaHazard.tscn", "SpikeHazard": "res://Scenes/SpikeHazard.tscn"}
+
+
+def _collider_from_art(c):
+    """One sidecar collider (vk-art-kit's `.art.json`) as a kind collider (ObjectKind.cs)."""
+    geometry = c.get("geometry") or c.get("shape")
+    out = {"role": c["role"]}
+    if geometry == "ellipse":
+        cx, cy = c["centre"]
+        rx, ry = c["radii"]
+        out.update(shape="ellipse", center=[num(cx), num(cy)], size=[num(2 * rx), num(2 * ry)])
+    else:
+        out.update(shape=geometry, points=[[num(x), num(y)] for x, y in c["points"]])
+    if c.get("name"):
+        out["name"] = c["name"]
+    if c.get("tags"):
+        out["tags"] = list(c["tags"])
+    if c["role"] == "hazard":
+        scene = c.get("scene") or "FireHazard"
+        out["scene"] = scene if scene.startswith("res://") else SCENES.get(scene, f"res://Scenes/{scene}.tscn")
+    if c["role"] == "soft" and "soft" not in c and "tuning" not in c:
+        out["soft"] = {"stagnationIndex": 0.3}      # foliage / cloud (MapCreation.gdd §2.2a)
+    return out
+
+
+def _motion_from_art(m):
+    if not m or m.get("type") != "rotate":
+        return None                                  # a flicker is a look, not a motion (§7)
+    return {"type": "rotate", "degPerSec": num(m.get("degPerSecond", m.get("degPerSec", 0)))}
+
+
+def kind_from_art(sidecar_path, realm="vk", realm_dir="VanillaKingdom"):
+    """A kind file from an art sidecar (`<name>.art.json`, written by the art session): its sprite,
+    pivot, colliders, parts, sockets and behaviours, in the kind's frame. Sizes stay the sprite's."""
+    d = json.loads(Path(sidecar_path).read_text(encoding="utf-8"))
+    base = f"res://Assets/Objects/{realm_dir}/"
+    kid = d["kind"]
+    name = kid.split(".", 1)[1].replace("_", " ").title()
+    kind = {"id": kid, "displayName": name, "realm": realm, "category": d.get("category", "prop"),
+            "art": {"sprite": base + d["sprite"], "pivot": [num(v) for v in d["pivotPx"]]},
+            "colliders": [_collider_from_art(c) for c in d.get("colliders", [])]}
+    behaviours = []
+    for i, c in enumerate(d.get("colliders", [])):
+        b = c.get("behaviour")
+        if isinstance(b, dict) and b.get("type"):
+            entry = dict(b)
+            entry.setdefault("collider", i)
+            behaviours.append(entry)
+    parts = []
+    for p in d.get("parts", []):
+        part = {"name": p["name"], "at": [num(v) for v in p["at"]],
+                "art": {"sprite": base + p["sprite"], "pivot": [num(v) for v in p["pivotPx"]]}}
+        if p.get("colliders"):
+            part["colliders"] = [_collider_from_art(c) for c in p["colliders"]]
+        motion = _motion_from_art(p.get("motion"))
+        if motion:
+            part["motion"] = motion
+        parts.append(part)
+    sockets = []
+    for sname, at in (d.get("sockets") or {}).items():
+        if isinstance(at, dict):
+            target = next((q for q in parts if q["name"] == at.get("part")), None)
+            if target is None:
+                continue
+            target.setdefault("sockets", []).append({"name": sname, "at": [num(v) for v in at["at"]]})
+        else:
+            sockets.append({"name": sname, "at": [num(v) for v in at]})
+    if sockets:
+        kind["sockets"] = sockets
+    if parts:
+        kind["parts"] = parts
+    if behaviours:
+        kind["behaviours"] = behaviours
+    kind["provenance"] = d.get("provenance", {})
+    if d.get("notes"):
+        kind["provenance"] = dict(kind["provenance"], notes=d["notes"])
+    return kind
+
+
 def pivot_of(kind):
     p = (kind.get("art") or {}).get("pivot") or [0, 0]
     return (float(p[0]), float(p[1]))
@@ -242,6 +337,10 @@ def main(argv=None):
     n.add_argument("--sprite")
     n.add_argument("--pivot", nargs=2, type=float)
 
+    fa = sub.add_parser("from-art", help="a kind file from an art sidecar (<name>.art.json)")
+    fa.add_argument("sidecar")
+    fa.add_argument("--out", help="default: <name>.object.json beside the sidecar")
+
     a = sub.add_parser("add")
     a.add_argument("kind")
     a.add_argument("--role", required=True)
@@ -269,8 +368,16 @@ def main(argv=None):
         if args.cmd == "topedge":
             pts = top_edge(w, h, rows, args.x0, args.x1, args.y0, args.y1, args.alpha, args.tol)
         else:
-            pts = trace(w, h, rows, args.alpha, args.tol)
+            pts, _ = trace_within_budget(w, h, rows, args.alpha, args.tol)
         print(json.dumps(to_kind_frame(pts, pivot)))
+        return 0
+
+    if args.cmd == "from-art":
+        kind = kind_from_art(args.sidecar)
+        out = args.out or str(Path(args.sidecar)).replace(".art.json", ".object.json")
+        write_kind(out, kind)
+        print(f"wrote {out}: {len(kind['colliders'])} colliders, {len(kind.get('parts', []))} parts, "
+              f"{len(kind.get('sockets', []))} sockets")
         return 0
 
     if args.cmd == "new":
@@ -292,7 +399,7 @@ def main(argv=None):
                                args.tol if args.tol is not None else 2.0)
                 collider = {"shape": "polyline", "points": to_kind_frame(pts, pivot)}
             else:
-                pts = trace(w, h, rows, args.alpha, args.tol if args.tol is not None else 3.0)
+                pts, _ = trace_within_budget(w, h, rows, args.alpha, args.tol if args.tol is not None else 3.0)
                 collider = {"shape": "polygon", "points": to_kind_frame(pts, pivot)}
         collider = {"role": args.role, **collider}
         if args.name:

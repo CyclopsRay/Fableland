@@ -97,3 +97,27 @@ start sealed.
   `GetLocalMousePosition()`. Why: there is no OS cursor in a headless display server.
 - *An undo step swaps in copies.* `ObjectsCommand` restores the layer's object list from a snapshot,
   so any reference to a `PlacedObject` held across a gesture goes stale — selection is kept by id.
+
+## Phase 3 — the collider studio and objectkit (landed)
+
+**What landed** — the studio (⚙ in the object palette): pens, shapes, vertex edit, Mirror, Top edge,
+Trace, sockets, snapping, a drop-test body, Save to `res://` in dev runs. `ArtOutline` (C#) and
+`objectkit.py` share the Top edge / Trace rule exactly; Trace stays within 64 points by raising its
+tolerance. `objectkit.py from-art NAME.art.json` makes a kind from the art session's sidecar (parts,
+sockets, rotate motion, behaviours, hazard scene). `render_map_preview.py` draws objects, their
+colliders (`--colliders`) and marker objects (`--markers`). New kind: `vk.miller_hut` (roof one-way
+`rooftop`). Art copied, blob-identical, from `claude/vk-art-kit-aaf05d` 9e195f7: `miller_hut`,
+`windmill`, `windmill_sails` (PNG + `.art.json`) — if that session re-cuts them, take its version.
+
+**Checks** — build 0 warnings; content `OK (2093)`; editor `OK (25)`; studio `OK (19)`.
+
+**KNOWLEDGE caveats learnt**
+- *A word-wrapped Label in a container with no width runs away in height.* Symptom: the studio's
+  canvas came out 7,529 px tall and its art was off-screen. Rule: give every autowrap Label a
+  minimum width (or a parent that fixes one). Why: wrapping at width 0 puts each word on a line.
+- *`SetAnchorsPreset(FullRect)` keeps the offsets*: a Control made in code is still 0 × 0 after it.
+  Use `SetAnchorsAndOffsetsPreset`.
+- *Frame a view on its first draw with a real size*, not in `_Ready` (or deferred): the size is 0
+  until layout runs.
+- *Pillow's `ImageDraw` on an RGBA image writes the colour, it does not blend*: draw translucent
+  overlays on a layer of their own and `alpha_composite` it.

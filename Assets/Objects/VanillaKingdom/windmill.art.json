@@ -1,0 +1,567 @@
+{
+ "kind": "vk.windmill",
+ "category": "structure",
+ "sprite": "windmill.png",
+ "sizePx": [
+  715,
+  1280
+ ],
+ "sizeM": [
+  11.17,
+  20.0
+ ],
+ "pivotPx": [
+  358.5,
+  1280.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -270.5,
+     -657.0
+    ],
+    [
+     258.5,
+     -657.0
+    ]
+   ],
+   "tags": [
+    "balcony"
+   ],
+   "heightM": 10.27
+  },
+  {
+   "role": "solid",
+   "geometry": "polygon",
+   "points": [
+    [
+     -358.5,
+     0.0
+    ],
+    [
+     -358.0,
+     -76.0
+    ],
+    [
+     -353.0,
+     -85.0
+    ],
+    [
+     -350.0,
+     -122.0
+    ],
+    [
+     -340.0,
+     -127.0
+    ],
+    [
+     -338.0,
+     -156.0
+    ],
+    [
+     -331.0,
+     -164.0
+    ],
+    [
+     -324.0,
+     -158.0
+    ],
+    [
+     -317.0,
+     -161.0
+    ],
+    [
+     -316.0,
+     -313.0
+    ],
+    [
+     -309.0,
+     -331.0
+    ],
+    [
+     -301.0,
+     -333.0
+    ],
+    [
+     -300.0,
+     -347.0
+    ],
+    [
+     -294.0,
+     -351.0
+    ],
+    [
+     -293.0,
+     -464.0
+    ],
+    [
+     -289.0,
+     -481.0
+    ],
+    [
+     -282.0,
+     -484.0
+    ],
+    [
+     -276.0,
+     -474.0
+    ],
+    [
+     -271.0,
+     -492.0
+    ],
+    [
+     -264.0,
+     -490.0
+    ],
+    [
+     -263.0,
+     -477.0
+    ],
+    [
+     -262.0,
+     -540.0
+    ],
+    [
+     -257.0,
+     -556.0
+    ],
+    [
+     -252.0,
+     -557.0
+    ],
+    [
+     -247.0,
+     -617.0
+    ],
+    [
+     232.0,
+     -617.0
+    ],
+    [
+     233.0,
+     -397.0
+    ],
+    [
+     252.0,
+     -116.0
+    ],
+    [
+     256.0,
+     -108.0
+    ],
+    [
+     264.0,
+     -121.0
+    ],
+    [
+     271.0,
+     -116.0
+    ],
+    [
+     275.0,
+     -123.0
+    ],
+    [
+     277.0,
+     -106.0
+    ],
+    [
+     285.0,
+     -113.0
+    ],
+    [
+     293.0,
+     -87.0
+    ],
+    [
+     296.0,
+     -112.0
+    ],
+    [
+     300.0,
+     -87.0
+    ],
+    [
+     306.0,
+     -92.0
+    ],
+    [
+     310.0,
+     -86.0
+    ],
+    [
+     324.0,
+     -85.0
+    ],
+    [
+     330.0,
+     -58.0
+    ],
+    [
+     331.0,
+     -86.0
+    ],
+    [
+     337.0,
+     -85.0
+    ],
+    [
+     339.0,
+     -68.0
+    ],
+    [
+     344.0,
+     -69.0
+    ],
+    [
+     351.0,
+     -57.0
+    ],
+    [
+     355.0,
+     -37.0
+    ],
+    [
+     355.5,
+     0.0
+    ]
+   ],
+   "tags": [
+    "tower"
+   ]
+  },
+  {
+   "role": "solid",
+   "geometry": "polyline",
+   "points": [
+    [
+     -226.0,
+     -938.0
+    ],
+    [
+     -181.0,
+     -997.0
+    ],
+    [
+     -175.0,
+     -1010.0
+    ],
+    [
+     -147.0,
+     -1043.0
+    ],
+    [
+     -141.0,
+     -1056.0
+    ],
+    [
+     -82.0,
+     -1124.0
+    ],
+    [
+     -79.0,
+     -1136.0
+    ],
+    [
+     -19.0,
+     -1203.0
+    ],
+    [
+     -18.0,
+     -1247.0
+    ],
+    [
+     -13.0,
+     -1255.0
+    ],
+    [
+     -2.0,
+     -1262.0
+    ],
+    [
+     0.0,
+     -1275.0
+    ],
+    [
+     10.0,
+     -1279.0
+    ],
+    [
+     15.0,
+     -1262.0
+    ],
+    [
+     28.0,
+     -1248.0
+    ],
+    [
+     29.0,
+     -1203.0
+    ],
+    [
+     83.0,
+     -1138.0
+    ],
+    [
+     85.0,
+     -1125.0
+    ],
+    [
+     107.0,
+     -1100.0
+    ],
+    [
+     109.0,
+     -1092.0
+    ],
+    [
+     141.0,
+     -1051.0
+    ],
+    [
+     142.0,
+     -1044.0
+    ],
+    [
+     220.0,
+     -937.0
+    ]
+   ],
+   "tags": [
+    "cap",
+    "round"
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "sails",
+   "sprite": "windmill_sails.png",
+   "pivotPx": [
+    834,
+    834
+   ],
+   "at": [
+    -13.5,
+    -954.0
+   ],
+   "colliders": [
+    {
+     "role": "soft",
+     "geometry": "polygon",
+     "points": [
+      [
+       224.3,
+       13.3
+      ],
+      [
+       671.2,
+       460.2
+      ],
+      [
+       473.7,
+       657.7
+      ],
+      [
+       26.8,
+       210.8
+      ]
+     ],
+     "tags": [
+      "sail",
+      "carry"
+     ],
+     "angleDeg": 45,
+     "canvasFromM": 2.62,
+     "canvasToM": 12.5
+    },
+    {
+     "role": "soft",
+     "geometry": "polygon",
+     "points": [
+      [
+       -14.1,
+       212.1
+      ],
+      [
+       -466.7,
+       664.7
+      ],
+      [
+       -675.2,
+       456.2
+      ],
+      [
+       -222.6,
+       3.6
+      ]
+     ],
+     "tags": [
+      "sail",
+      "carry"
+     ],
+     "angleDeg": 135,
+     "canvasFromM": 2.5,
+     "canvasToM": 12.5
+    },
+    {
+     "role": "soft",
+     "geometry": "polygon",
+     "points": [
+      [
+       -204.8,
+       -32.8
+      ],
+      [
+       -668.7,
+       -496.7
+      ],
+      [
+       -488.2,
+       -677.2
+      ],
+      [
+       -24.3,
+       -213.3
+      ]
+     ],
+     "tags": [
+      "sail",
+      "carry"
+     ],
+     "angleDeg": 225,
+     "canvasFromM": 2.62,
+     "canvasToM": 12.88
+    },
+    {
+     "role": "soft",
+     "geometry": "polygon",
+     "points": [
+      [
+       25.3,
+       -212.3
+      ],
+      [
+       483.5,
+       -670.5
+      ],
+      [
+       674.0,
+       -480.0
+      ],
+      [
+       215.8,
+       -21.8
+      ]
+     ],
+     "tags": [
+      "sail",
+      "carry"
+     ],
+     "angleDeg": 315,
+     "canvasFromM": 2.62,
+     "canvasToM": 12.75
+    }
+   ],
+   "motion": {
+    "type": "rotate",
+    "degPerSecond": -20,
+    "note": "clockwise on screen, one turn in 18 s; riders carried"
+   },
+   "provenance": {
+    "sheet": "VKC-VK-HILL-SAILS",
+    "piece": 0,
+    "boxInSheet": [
+     30,
+     28,
+     995,
+     991
+    ],
+    "scale": 1.3994,
+    "input": "VKC-VK-HILL-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 06:50",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. One object copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. The four sails of the windmill in the attached picture, alone, seen straight from the front: one cross of four long sails at exact right angles to each other, a plus sign turned diagonally like an X, all four the same length, centred on a round wooden hub in the exact middle of the picture. Each sail is a long timber lattice frame with cream canvas stretched over most of it. The cross fills the picture, the tips of the sails close to the corners but not touching the edge. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/9b4572db-7bc7-4f3d-890c-6f13c696a507/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py"
+   },
+   "sizePx": [
+    1668,
+    1668
+   ],
+   "sizeM": [
+    26.06,
+    26.06
+   ]
+  }
+ ],
+ "sockets": {
+  "item": [
+   -6.5,
+   -657.0
+  ],
+  "attach:sails": [
+   -13.5,
+   -954.0
+  ],
+  "attach:sail_tip_45": {
+   "part": "sails",
+   "at": [
+    543.1,
+    543.1
+   ],
+   "note": "a claim point rides here, 12 m out"
+  },
+  "attach:sail_tip_135": {
+   "part": "sails",
+   "at": [
+    -543.1,
+    543.1
+   ],
+   "note": "a claim point rides here, 12 m out"
+  },
+  "attach:sail_tip_225": {
+   "part": "sails",
+   "at": [
+    -543.1,
+    -543.1
+   ],
+   "note": "a claim point rides here, 12 m out"
+  },
+  "attach:sail_tip_315": {
+   "part": "sails",
+   "at": [
+    543.1,
+    -543.1
+   ],
+   "note": "a claim point rides here, 12 m out"
+  }
+ },
+ "notes": [
+  "balcony floor 10.27 m up, hub 14.91 m up (the sails' pivot); the tower is solid only under the balcony floor, so the balcony is a whole floor to stand on"
+ ],
+ "provenance": {
+  "sheet": "VKC-VK-HILL-MILL",
+  "piece": 0,
+  "boxInSheet": [
+   48,
+   40,
+   978,
+   1705
+  ],
+  "scale": 0.7688,
+  "input": "VKC-VK-HILL-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 06:49",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. One object copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. The big round windmill from the attached picture, whole and alone, WITHOUT its sails: the tall tower of whitewashed stone from its foot to its coral conical cap, with its arched door, small deep-navy windows and a few short dashes of masonry; just under the cap a wooden balcony with a railing rings the tower, its floor one straight level line; on the front of the cap the round wooden hub where the sails would be fixed, with no sails on it. The tower stands on one straight level base line at the bottom of the picture and the cap's tip nearly reaches the top. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/0097e55d-d111-4a0c-a5f5-ff5074975a47/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}
