@@ -181,3 +181,17 @@ plus `props` (`"springboard 12 m"` → `grey("springboard", line=…, props={"la
   Destroy mission does not use `breakable` objects yet (its objectives are still spawned).
 - A behaviour's hit target stays where its object was at rest (a moving bell would leave it behind).
 - The tsunami runs from the east only (`From: "west"` needs the wave to sweep east).
+
+## After v0.14.2 (merged back)
+
+- v0.14.2 (f8edbc0) is merged into this branch (701a4c3). The three `.cs.uid` files both sides
+  generated take the landed ids; the uids of every script added since are committed.
+- New content-check rule, from the integrator's seabed fix: every water object must have a bed —
+  ground, a solid or a one-way between its top and the map's bottom under every half metre of its
+  width (ground running under the sea counts). A self-test proves it fails a pool with no floor.
+  The ten VK greyboxes pass. Content `OK (2592)`; run 2134, boss 298, testing 90, editor 25,
+  studio 19 on the merged tree.
+- KNOWLEDGE caveat: *Godot writes a `.cs.uid` beside a new script on its first import/run, and the
+  repo tracks them* — two branches that each import a new script get different ids for it (an
+  add/add conflict). Rule: commit the uid with the script; on a conflict take the side that
+  landed first (scenes here name scripts by path, so the id is not referenced).

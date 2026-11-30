@@ -94,6 +94,7 @@ public partial class MapContentCheck
     /// resolve, the shape budget holds, and a map with no objects is still written as format 3.</summary>
     private void CheckObjectMaps()
     {
+        SelfTestWaterBed();
         var paths = new List<string>(Directory.GetFiles(ProjectSettings.GlobalizePath("res://Maps"), "*.json", SearchOption.TopDirectoryOnly));
         string dev = ProjectSettings.GlobalizePath("res://Maps/Dev");
         if (Directory.Exists(dev)) paths.AddRange(Directory.GetFiles(dev, "*.json", SearchOption.TopDirectoryOnly));
@@ -136,6 +137,7 @@ public partial class MapContentCheck
             Expect(shapes <= MaxShapesPerMap, $"{name}: its objects build {shapes} collision shapes; the budget is {MaxShapesPerMap} (MapObjects.gdd §14)");
             Expect(build.Motion == null || build.Motion.MovingBodies <= MaxMovingBodies,
                 $"{name}: {build.Motion?.MovingBodies} moving bodies; the budget is {MaxMovingBodies} (MapObjects.gdd §14)");
+            _waterRegions += CheckWaterHasABed(name, doc);
             Expect(!MapBounds.IsSealed(doc) || world.GetNode("AuthoredMapPhysics").HasNode("BoundsWest") &&
                    world.GetNode("AuthoredMapPhysics").HasNode("BoundsEast"), $"{name}: sealed, but no bounds walls were built");
             GD.Print($"  objects  {name,-34} {objects,3} objects · {shapes,3} shapes (+{terrain} terrain) · {build.ObjectBodyCount,3} bodies · " +
@@ -144,10 +146,80 @@ public partial class MapContentCheck
             world.Free();
             hazards.Free();
         }
-        GD.Print($"  objects  {withObjects} map(s) with objects · {formatThree} still format 3, and written so");
+        GD.Print($"  objects  {withObjects} map(s) with objects · {formatThree} still format 3, and written so · " +
+                 $"{_waterRegions} water region(s), each with a bed inside its map");
     }
 
-    private static string SaveToText(MapDocument doc)
+    private int _waterRegions;
+
+    /// <summary>A water region with nothing under it inside the map is a hole a body sinks out of
+    /// (the v0.14.2 harbour and canal had no seabed): under every half metre of a water object's
+    /// width, between its top and the map's bottom edge, there must be ground, a solid or a one-way.</summary>
+    private int CheckWaterHasABed(string name, MapDocument doc)
+    {
+        List<string> holes = WaterHoles(doc, out int regions);
+        foreach (string hole in holes) Expect(false, $"{name}: {hole}");
+        if (holes.Count == 0) _checks++;
+        return regions;
+    }
+
+    /// <summary>Each water object's stretch with no bed under it inside the map, as a sentence.</summary>
+    private static List<string> WaterHoles(MapDocument doc, out int regions)
+    {
+        var holes = new List<string>();
+        regions = 0;
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        if (field?.Objects == null) return holes;
+        float bottom = field.GridH * MapGrid.PixelsPerCell;
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        foreach (PlacedObject o in field.Objects)
+        {
+            if (!ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind)) continue;
+            foreach ((SampledCollider c, _) in ObjectPlacement.WorldColliders(o, kind, index))
+            {
+                if (c.Role != ColliderRoles.Soft || !c.HasTag("water")) continue;
+                regions++;
+                // From the water's top down: ground inside the water (a beach running under the sea)
+                // is a bed as much as ground below it.
+                var (minX, minY, maxX, _) = MapGeometry.Bounds(c.Outline());
+                float holeFrom = float.NaN, holeTo = float.NaN;
+                for (float x = minX + 8f; x <= maxX - 8f; x += MapGrid.PixelsPerCell * 0.5f)
+                {
+                    float? bed = ObjectEditing.SurfaceBelow(field, new MapPoint(x, minY), new[] { o });
+                    if (bed is float y && y <= bottom) continue;
+                    if (float.IsNaN(holeFrom)) holeFrom = x;
+                    holeTo = x;
+                }
+                if (!float.IsNaN(holeFrom))
+                    holes.Add($"water '{o.Id}' has no bed under x {holeFrom / MapGrid.PixelsPerCell:0.#}–{holeTo / MapGrid.PixelsPerCell:0.#} m " +
+                              "inside the map — a body would sink out of it (lay ground or a solid under the water)");
+            }
+        }
+        return holes;
+    }
+
+    /// <summary>The bed check itself, on a pool with and without a floor under it.</summary>
+    private void SelfTestWaterBed()
+    {
+        MapDocument doc = MapDocument.CreateNew("water bed");
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        field.GridW = 20;
+        field.GridH = 10;
+        var pool = new PlacedObject
+        {
+            Id = "sea", Kind = "core.grey_water", X = 640f, Y = 640f,
+            Geometry = new ColliderDef { Shape = ColliderShapes.Rect, Center = new[] { 0f, -128f }, Size = new[] { 384f, 256f } },
+        };
+        field.Objects = new List<PlacedObject> { pool };
+        List<string> open = WaterHoles(doc, out _);
+        for (int x = 0; x < 20; x++) field.Tiles.Add(new PlacedTile { DefId = "ground.stone", X = x, Y = 9 });
+        pool.Y = 576f;   // the pool now sits on the floor row
+        List<string> floored = WaterHoles(doc, out _);
+        Expect(open.Count == 1 && floored.Count == 0,
+            $"water bed: a pool reaching the map's bottom must fail ({open.Count}) and one on a floor pass ({floored.Count})");
+    }
+
+        private static string SaveToText(MapDocument doc)
     {
         string path = Path.Combine(Path.GetTempPath(), "fableland_fmt3_" + Guid.NewGuid().ToString("N") + ".json");
         try
