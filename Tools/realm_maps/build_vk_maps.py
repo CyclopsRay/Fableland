@@ -93,6 +93,28 @@ def span(k, tag, flip=False, part=None):
 
 # ------------------------------------------------------------------ the map and its layers
 
+def start_screen(m, area, spawn):
+    """(set data, anchor x, anchor y, start camera x, y) in metres from the map's top left: the
+    spawn's marker point (the parallax anchor of the arena and the Playtest) and the camera's centre
+    when the fight starts (the spawn, clamped so the screen stays on the battlefield)."""
+    data = backdrops.load(REALM, area)
+    vw, vh = data["viewMeters"]
+    ax, ay = float(spawn[0]), m.top_h - (float(spawn[1]) + 1.0)
+    c0x = min(max(ax, vw / 2), max(vw / 2, m.w - vw / 2))
+    c0y = min(max(ay, vh / 2), max(vh / 2, m.h - vh / 2))
+    return data, ax, ay, c0x, c0y
+
+
+def parallax_layer(m, name, px, py, role="farview", opacity=1.0, drift=0.0, extra_w=0):
+    """A layer that holds objects at parallax (px, py), wide and tall enough for the camera's travel."""
+    data_v = (36.0, 20.25)
+    grid_w = int(math.ceil(max(m.w, m.w * px))) + int(math.ceil(data_v[0])) + extra_w
+    grid_h = m.h + int(math.ceil(data_v[1] * 2))
+    layer = mapkit.Layer(m, role, name, grid_w, grid_h, (px, py), False, False, None, opacity, (drift * PX, 0.0))
+    m.layers.append(layer)
+    return layer
+
+
 def lay_backdrop(m, area, spawn, front=False):
     """The area's backdrop layer set (`backdrops.load`; its front pieces with `front`), each piece an
     OBJECT on its parallax layer, where `backdrops.lay` would put its tile — on the start screen,
@@ -103,12 +125,8 @@ def lay_backdrop(m, area, spawn, front=False):
     shows the bare canvas (the old VK maps all spawned 19.5 m in). An object needs only its pivot
     inside the layer; its art may hang past the edge. The tile kinds' living water (`WaterFx`) comes
     with them (`MapObjectArt` draws an adapter as its tile)."""
-    data = backdrops.load(REALM, area)
+    data, ax, ay, c0x, c0y = start_screen(m, area, spawn)
     vw, vh = data["viewMeters"]
-    py = data["parallaxY"]
-    ax, ay = float(spawn[0]), m.top_h - (float(spawn[1]) + 1.0)            # metres from the top left
-    c0x = min(max(ax, vw / 2), max(vw / 2, m.w - vw / 2))                 # the camera at the start
-    c0y = min(max(ay, vh / 2), max(vh / 2, m.h - vh / 2))
     tiles = mapkit.preview.load_tiles()
     for spec in data["layers"]:
         if bool(spec["front"]) != front or not spec["pieces"]:
@@ -116,13 +134,9 @@ def lay_backdrop(m, area, spawn, front=False):
         if spec["loopMeters"] > 0:
             raise MapError(f"{m.name}: backdrop layer '{spec['name']}' loops; lay it with backdrops.lay")
         px = spec["parallaxX"]
-        grid_w = int(math.ceil(max(m.w, m.w * px))) + int(math.ceil(vw))
-        grid_h = m.h + int(math.ceil(vh * 2))
-        layer = mapkit.Layer(m, "closeview" if front else "farview", spec["name"], grid_w, grid_h,
-                             (px, 1.0 if front else py), False, False, None, spec["opacity"],
-                             (spec["driftMetersPerSecond"] * PX, 0.0))
-        m.layers.append(layer)
-        lpy = 1.0 if front else py
+        lpy = 1.0 if front else data["parallaxY"]
+        layer = parallax_layer(m, spec["name"], px, lpy, "closeview" if front else "farview",
+                               spec["opacity"], spec["driftMetersPerSecond"])
         for piece in spec["pieces"]:
             w, h = tiles[piece["tile"]]["w"], tiles[piece["tile"]]["h"]
             top = ay + (data["horizonMeters"] + piece["atMeters"][1] - vh / 2) + lpy * (c0y - ay)
@@ -133,15 +147,32 @@ def lay_backdrop(m, area, spawn, front=False):
             m.place(piece["tile"], round(left + w / 2.0, 3), round(m.top_h - (top + h), 3), layer=layer)
 
 
-def new_map(map_id, name, band, w, h, bottom, crab, gull, area, spawn, front=True):
+def stand_variant(m, layer, tile, x_m, waterline_m):
+    """A library variant (`backdrops.stand`) on a far layer: its middle `x_m` from the start screen's
+    left edge, its waterline `waterline_m` from the screen's top, its reflection right under it."""
+    data, ax, ay, c0x, c0y = start_screen(m, m.area, m.spawn_at)
+    vw, vh = data["viewMeters"]
+    px, py = layer.parallax
+    tiles = mapkit.preview.load_tiles()
+    left_mid = ax + (x_m - vw / 2) + px * (c0x - ax)
+    line = ay + (waterline_m - vh / 2) + py * (c0y - ay)
+    m.place(tile, round(left_mid, 3), round(m.top_h - line, 3), layer=layer)
+    if tile + "_refl" in tiles:
+        m.place(tile + "_refl", round(left_mid, 3), round(m.top_h - line - tiles[tile + "_refl"]["h"], 3), layer=layer)
+
+
+def new_map(map_id, name, band, w, h, bottom, crab, gull, area, spawn, front=True, far=None):
     """A sealed metre-mode map with its band's goals, its area's far backdrop and an empty field.
     `front`: lay the set's front pieces too (the Town set's were composed for the harbour's quay
-    edge — a boat and a palm — and stand in a street's way)."""
+    edge — a boat and a palm — and stand in a street's way). `far(m)` adds the map's own far layers
+    (behind the battlefield, in front of the set's)."""
     boss = band == "boss"
     m = ObjectMap(map_id, name, "VK", w, h, bottom=bottom, canvas=CANVAS, terrain="*" if boss else band,
                   goals=("boss",) if boss else ALL_GOALS, hardship=(4,) if boss else (), crab=crab, seagull=gull)
     m.area, m.spawn_at, m.front = area, spawn, front
     lay_backdrop(m, area, spawn)
+    if far:
+        far(m)
     m.field()
     return m
 
@@ -160,9 +191,10 @@ def done(m):
     return doc
 
 
-def ground(m, def_id, pts):
-    """Terrain under a polyline of [x, h]: every 1 m cell wholly under it; where the line leaves the
-    grid (a slope, a fractional floor) a hidden exact solid carries the walking line."""
+def ground(m, def_id, pts, down_to=None):
+    """Terrain under a polyline of [x, h]: every 1 m cell wholly under it, down to the map's bottom
+    (or to h `down_to`: a walk on arches); where the line leaves the grid (a slope, a fractional
+    floor) a hidden exact solid carries the walking line."""
     layer = m.battlefield
     for cx in range(layer.grid_w):
         lows = []
@@ -178,7 +210,7 @@ def ground(m, def_id, pts):
         low = min(lows)
         for r in range(layer.grid_h):
             top = m.top_h - r
-            if top - 1 >= m.bottom - 1e-6 and top <= low + 1e-6 and layer.free(cx, r):
+            if top - 1 >= (m.bottom if down_to is None else down_to) - 1e-6 and top <= low + 1e-6 and layer.free(cx, r):
                 layer.put(def_id, cx, r)
     for (x0, h0), (x1, h1) in zip(pts, pts[1:]):
         if x0 == x1 or (h0 == h1 and float(h0).is_integer() and float(x0).is_integer() and float(x1).is_integer()):
@@ -403,12 +435,58 @@ def l1_fishermens_row():
     return done(m)
 
 
+# ================================================================== B1 · Castle Sea Wall
+
+def b1_castle_sea_wall():
+    """Hold the wall (boss, 60 x 30 m). VKC-VK-CASTLE-A rebuilt with objects (the v0.13.2 art, now
+    rigged kinds): a long, straight, exposed wall walk between two strong points. The gatehouse is
+    yours; the sea tower is the boss's — he holds its balcony, and the annex below it is the step
+    that brings you to him. Two potted pomegranate trees are the only cover on the walk.
+
+    Fitted to the art: the tower's balcony is 7.9 m (designed 9), the annex top 6.2 m, one hop
+    apart; the castle stays solid (a wall map). Built for the stand-in BOSS PumpKing (Q5)."""
+    def sea_things(m):
+        """The library's variants on a nearer sea layer: they come into view as the camera travels."""
+        sea = parallax_layer(m, "Sea Things", 0.6, backdrops.load(REALM, "Castle")["parallaxY"])
+        for tile, x_m in (("deco.vkv_boat_1", 26.0), ("deco.vkv_waterhouse_1", 31.0), ("deco.vkv_boat_5", 36.5)):
+            stand_variant(m, sea, tile, x_m, 12.0)
+
+    m = new_map("vk_castle_sea_wall", "Castle Sea Wall", "boss", 60, 30, -6, crab=50, gull=50,
+                area="Castle", spawn=(13, 0), far=sea_things)
+    # The walk, wall to wall, 2 m thick: the arches under it open on the sea.
+    ground(m, "ground.vkc_walk", [[0, 0], [60, 0]], down_to=-2)
+    for x in (10, 30, 50):
+        m.place("deco.vkc_parapet", x, 0)
+    # The gatehouse (yours), the two tub trees on the walk, the annex, the sea tower (the boss's).
+    m.place("vk.castle_gatehouse", 4.4, 0, oid="gatehouse")
+    m.place("vk.castle_tub_tree", 18.0, 0)
+    m.place("vk.castle_tub_tree", 38.0, 0, flip=True)
+    m.place("vk.castle_annex", 46.5, 0, oid="annex")
+    m.place("vk.castle_tower", 53.5, 0, oid="tower")
+    # Under the walk, in front: the arcade (its third copy hangs past the east edge, unseen).
+    arcade = mapkit.Layer(m, "closeview", "Arcade", m.w + 24, m.h, (1.0, 1.0), False, False)
+    m.layers.append(arcade)
+    for left in (0, 28, 56):
+        m.place("deco.vkc_arcade", left + 14, -6, layer=arcade)
+
+    # Markers: two respawns on the walk; helper nests on the gatehouse top and over the walk;
+    # the perches, the tower balcony first (farthest from the spawn), then the annex top.
+    m.marker("respawn", 22.0, 0)
+    m.marker("respawn", 34.0, 0)
+    at_socket(m, "nest", "vk.castle_gatehouse", 4.4, 0, "goal", foe="crab")
+    m.marker("nest", 30.0, 8, foe="gull")
+    at_socket(m, "perch", "vk.castle_tower", 53.5, 0, "goal")
+    m.marker("perch", 46.5, span("vk.castle_annex", "rooftop")[2])
+    return done(m)
+
+
 MAPS = {
     "S1": s1_sunset_beach,
     "H1": h1_windmill_hill,
     "L1": l1_fishermens_row,
+    "B1": b1_castle_sea_wall,
 }
-IDS = {"S1": "vk_sunset_beach", "H1": "vk_windmill_hill", "L1": "vk_fishermens_row"}
+IDS = {"S1": "vk_sunset_beach", "H1": "vk_windmill_hill", "L1": "vk_fishermens_row", "B1": "vk_castle_sea_wall"}
 
 
 def main(argv):
