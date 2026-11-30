@@ -11,7 +11,7 @@ using Godot;
 /// Dev check and capture for the title page (Docs/MainPage.gdd §4): opens the real Menu scene,
 /// points the mouse at each zone the way a player does (pushed input) and checks what answers —
 /// the hovered zone, a protagonist answering for its realm over a chasm, the VOID king's smile,
-/// the save slots on zone 5, zone 6 with nothing to continue and with a broken save, nothing on
+/// the save book on zone 5, and on zone 6 with nothing to continue or a broken last save, nothing on
 /// zones 1–4 — and that "the last run" is the slot written last.
 ///
 ///     Godot --headless --path . res://Scenes/Dev/MainPageCheck.tscn            # exit 0 = clean
@@ -79,9 +79,7 @@ public partial class MainPageCheck : Node
         AddChild(_menu);
         GD.Print($"MainPageCheck: the title page opened in {clock.ElapsedMilliseconds} ms (load, mipmaps, masks)");
         _page = _menu.GetNode<MainPage>("Page");
-        var slots = _menu.GetNode<Control>("Center/SlotPanel");
-        var status = _menu.GetNode<Label>("Center/SlotPanel/Status");
-        var back = _menu.GetNode<Button>("Center/SlotPanel/BackButton");
+        var slots = _menu.GetNode<Control>("Center/SlotPanel");   // the old slot panel: no zone opens it now
         await Frames(3);
 
         // Where the mouse is decides the zone: each realm, the typhoon, and a protagonist over a
@@ -129,18 +127,26 @@ public partial class MainPageCheck : Node
         await Frames(3);
         Expect(OpenBook() == null, "closing the save book left it on the title page");
 
-        // Zone 6 with nothing to continue: the save slots, where an empty one starts a new game.
+        // Zone 6 with nothing to continue: the save book on its first page, where the quill starts
+        // a new game (the owner, 2026-11-30: "Yes, the book").
         await Click(Probe[MainPage.Typhoon]);
-        Expect(slots.Visible && !status.Visible, "zone 6 with no save did not open the save slots, quietly");
-        back.EmitSignal(BaseButton.SignalName.Pressed);
         await Frames(2);
+        book = OpenBook();
+        Expect(book != null && book.Page == 0 && !slots.Visible,
+            $"zone 6 with no save did not open the save book on its first page (book {book != null}, page {book?.Page})");
+        book?.Close();
+        await Frames(3);
 
-        // Zone 6 when the last save is broken: the save slots, saying why.
+        // Zone 6 when the last save is broken: the book, open on that save's smudged page.
         File.WriteAllText(Path.Combine(_scratch, "slot_2.json"), "{ this is not a save");
         await Click(Probe[MainPage.Typhoon]);
-        Expect(slots.Visible && status.Visible && status.Text.Contains("slot 2"),
-            $"zone 6 with a broken last save did not say so in the save slots (status: \"{status.Text}\")");
-        back.EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames(2);
+        book = OpenBook();
+        Expect(book != null && book.Page == 1 && book.Showing?.Kind == Fableland.Menu.BookPage.Kinds.Smudged && !slots.Visible,
+            $"zone 6 with a broken last save did not open the book on its smudged page (page {book?.Page}, {book?.Showing?.Kind})");
+        book?.Close();
+        await Frames(3);
+        Expect(OpenBook() == null, "closing the save book after zone 6 left it on the title page");
         File.Delete(Path.Combine(_scratch, "slot_2.json"));
 
         _menu.QueueFree();

@@ -9,6 +9,11 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.13.7** — **Zone 6 with nothing to continue opens the save book** (the owner, 2026-11-30:
+  "Yes, the book"). With no save, or a last save that will not load, clicking the typhoon opens the
+  book on its first page (the quill starts a new game) or on that save's smudged page
+  (`SaveBook.Open(host, slot)`); the old slot panel opens only if the run system is missing. The
+  title page check tests both cases. Docs: `Docs/MainPage.gdd` §6, `40-QA.md`, `HANDOFF.md` §0.
 - **0.13.6** — **The save book, and the look of Endless darkness.** The save book session's branch
   (`claude/agitated-bell-645e4a`, two unversioned commits on v0.13.3) merged on the owner's "Keep
   an eye on the sessions, and merge and push them once finished", with no conflict, and wired to

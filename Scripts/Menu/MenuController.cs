@@ -131,22 +131,26 @@ public partial class MenuController : Control
 
     private const int PomegraknightZone = 5;
 
-    /// <summary>Zone 6: continue the last run — the save written last. With nothing to continue
-    /// it opens the save slots, where an empty one starts a new game; a save that will not load
-    /// opens them with the reason, as picking that slot would.</summary>
+    /// <summary>Zone 6: continue the last run — the save written last. With nothing to continue,
+    /// or a last save that will not load, the save book opens (the owner, 2026-11-30: "Yes, the
+    /// book"): on its first page, where the quill starts a new game, or on that save's page, which
+    /// shows it smudged.</summary>
     private void ContinueLastRun()
     {
         RunState run = RunState.Instance;
+        if (run == null)
+        {
+            ShowSaveSlots();
+            ShowSlotError("Run system is unavailable.");
+            return;
+        }
         int slot = SaveGameService.LastWrittenSlot();
-        string error = null;
-        if (run != null && slot >= 0 && run.TryLoadRunFromSlot(slot, out error))
+        if (slot >= 0 && run.TryLoadRunFromSlot(slot, out _))
         {
             run.ResumeLoadedRun();
             return;
         }
-        ShowSaveSlots();
-        if (run == null) ShowSlotError("Run system is unavailable.");
-        else if (slot >= 0) ShowSlotError(error);
+        Fableland.Menu.SaveBook.Open(this, Mathf.Max(slot, 0));
     }
 
     /// <summary>A line above the icons for a moment — for the icons whose screens do not exist yet.</summary>

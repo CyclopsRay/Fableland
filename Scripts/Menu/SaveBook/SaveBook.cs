@@ -145,12 +145,14 @@ public partial class SaveBook : Control
     private Image _lightImage;
     private bool _closing;
 
-    /// <summary>Lay the book over a screen (the title page's zone 5 opens it so). The book closes
-    /// itself; <see cref="Closed"/> says when.</summary>
-    public static SaveBook Open(Node host)
+    /// <summary>Lay the book over a screen, open on a slot's page: the title page's zone 5 opens it
+    /// on the first; zone 6, with nothing to continue or a last save that will not load, on that
+    /// save's page (v0.13.7). The book closes itself; <see cref="Closed"/> says when.</summary>
+    public static SaveBook Open(Node host, int slot = 0)
     {
         var book = GD.Load<PackedScene>(ScenePath).Instantiate<SaveBook>();
         host.AddChild(book);
+        if (slot != 0) book.ShowPage(slot);
         return book;
     }
 
