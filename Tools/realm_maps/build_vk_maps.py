@@ -645,6 +645,157 @@ def l3_pomegranate_orchard():
     return done(m)
 
 
+# ================================================================== H2 · Bell Terraces
+
+def h2_bell_terraces():
+    """Climb to the bell (high-ground, 60 x 42 m, symmetric). From VKC-VK-TOWN-B: terraced gardens
+    stepping up both sides to a piazza and its bell tower. King of the hill: everything climbs to the
+    middle; the higher you are the more you see and are seen. The bell is the map's voice — any hit
+    rings it (20 s): foes within 10 m knocked back, gulls scatter 5 s, crabs within 20 m turn on you.
+
+    Fitted to the art: the terraces step 3 m (the stair art rises 2.9 m: foot 0 · 3 · 6 · piazza 9);
+    the bell tower is 27 m tall (ledge 16.75, eave ring 22.3, dome 27 above its foot), so the map is
+    42 m tall and a cypress either side of the tower is the lift from the piazza to the belfry ledge
+    (crown top 24 m, ledge 25.75); a flat cottage on each upper terrace (roof 10.5) stands for the
+    houses built into them; the pergolas' vine tops (6.6-6.9 m) bridge the lower terraces to the
+    upper ones; their posts are screens."""
+    W = 60
+    m = new_map("vk_bell_terraces", "Bell Terraces", "high-ground", W, 42, -2, crab=50, gull=50,
+                area="Hill", spawn=(4.5, 0))
+    steps = [[0, 0], [7, 0], [7, 3], [14, 3], [14, 6], [20, 6], [20, 9], [40, 9], [40, 6], [46, 6], [46, 3],
+             [53, 3], [53, 0], [W, 0]]
+    ground(m, "ground.vkc_walk", steps)
+    sx0, sx1, _ = span("vk.stair_40", "stair")
+    for side, flip in ((0, False), (W, True)):
+        def x(v, side=side, flip=flip):                 # mirror the west side's numbers for the east
+            return W - v if flip else v
+        m.place("vk.umbrella_pine", x(1.0), 0, flip=flip)
+        m.place("vk.stair_40", x(7.0 - sx1), 0, flip=flip)                    # foot -> lower terrace
+        m.place("vk.pergola", x(11.6), 3, flip=flip, oid=f"pergola_{'e' if flip else 'w'}")
+        m.place("vk.cottage_flat", x(17.0), 6, flip=flip, oid=f"house_{'e' if flip else 'w'}")
+    m.place("vk.well", 22.6, 9, oid="well")
+    m.place("vk.cypress", 25.8, 9)
+    m.place("vk.bell_tower", 30.0, 9, oid="bell_tower")
+    m.place("vk.cypress", 34.2, 9, flip=True)
+    m.place("vk.orange_pot_small", 38.2, 9)
+
+    # Markers.
+    m.marker("respawn", W - 2.5, 0)
+    m.marker("respawn", 38.6 - 1.6, 9)
+    m.marker("nest", 9.0, 3, foe="crab")           # crabs start on the lower terraces
+    m.marker("nest", W - 9.0, 3, foe="crab")
+    m.marker("nest", 12.0, 30, foe="gull")         # gulls circle the tower
+    m.marker("nest", W - 12.0, 30, foe="gull")
+    # Claim: the belfry ledge, the dome's top, both pergolas, the well's roof.
+    lx0, lx1, ledge = span("vk.bell_tower", "ledge")
+    goal(m, 30.0 + lx0 + 0.8, 9 + ledge, "claim")
+    goal(m, 30.0, 9 + span("vk.bell_tower", "dome")[2], "claim")
+    px0, px1, vines = span("vk.pergola", "vines")
+    goal(m, 11.6 + (px0 + px1) / 2, 3 + vines, "claim")
+    goal(m, W - 11.6 - (px0 + px1) / 2, 3 + vines, "claim")
+    wx0, wx1, wtop = span("vk.well", "rooftop")
+    goal(m, 22.6 + (wx0 + wx1) / 2, 9 + wtop, "claim")
+    # Protect: the piazza. Destroy: the well and the two houses' doors.
+    goal(m, 30.0, 9, "protect")
+    at_socket(m, "goal", "vk.well", 22.6, 9, "destroy", for_=("destroy",), dh=-0.34)
+    goal(m, 17.0, 6, "destroy")
+    goal(m, W - 17.0, 6, "destroy")
+    return done(m)
+
+
+# ================================================================== H3 · Arcade & Canal
+
+def h3_arcade_canal():
+    """Hide in the colonnade, strike across the water (high-ground, 60 x 35 m). From VKC-VK-CITY-A: a
+    colonnade on the west, tall houses on the east, a canal between them crossed by one bridge. The
+    colonnade's columns are screens — a place to lose your pursuers and ambush them; the houses'
+    balconies across the water are the long sight lines; the protect point sits on the bridge.
+
+    Fitted to the art: the colonnade is one storey (gallery 4.8 m, its balustrade 5.9 m) — the west is
+    the low hiding side, two orange trees in pots stand on it; the east is the tall side (the
+    3-storey house: balconies 4.5 and 8.6 m, flat roof 14 m; the pitched house: balcony 5.1 m, ridge
+    13.9 m). The canal is 16 m wide with the 12 m bridge in its middle: the 2 m left open at each
+    end is where you fall in and, up two steps, climb out."""
+    W, SURFACE, BED = 60, -3, -6
+    m = new_map("vk_arcade_canal", "Arcade & Canal", "high-ground", W, 35, -7, crab=45, gull=55,
+                area="Hill", spawn=(2.5, 0))
+    ground(m, "ground.vkc_walk", [[0, 0], [22, 0], [22, -1], [23, -1], [23, -2], [24, -2], [24, BED], [36, BED],
+                                  [36, -2], [37, -2], [37, -1], [38, -1], [38, 0], [W, 0]])
+    m.grey("water", rect=[22, BED, 38, SURFACE], tags=["water", "canal"], props=HIDDEN)
+    near_water(m, 22, 38, SURFACE)
+    # West: the colonnade, two 3-bay modules, its columns screens; orange trees in pots on its gallery.
+    m.place("vk.colonnade_3bay", 6.3, 0, oid="colonnade_w")
+    m.place("vk.colonnade_3bay", 16.8, 0, oid="colonnade_e")
+    gallery = span("vk.colonnade_3bay", "gallery")[2]
+    m.place("vk.orange_pot", 4.2, gallery, oid="pot_1")
+    m.place("vk.orange_pot", 14.6, gallery, flip=True, oid="pot_2")
+    # The bridge: its deck flush with the plazas, its arch in the canal.
+    deck = span("vk.bridge_canal", "deck")[2]
+    m.place("vk.bridge_canal", 30.0, -deck, oid="bridge")
+    # East: the third orange tree on the bank, the 3-storey house, the pitched 2-storey house.
+    m.place("vk.orange_pot", 39.4, 0, oid="pot_3")
+    m.place("vk.house_3storey", 44.5, 0, oid="house_1")
+    m.place("vk.house_2storey_pitched", 54.7, 0, oid="house_2")
+
+    # Markers.
+    m.marker("respawn", W - 2.0, 0)
+    m.marker("respawn", 9.0, gallery)
+    m.marker("nest", 9.0, 0, foe="crab")
+    m.marker("nest", 51.0, 0, foe="crab")
+    m.marker("nest", 15.0, 18, foe="gull")         # gulls patrol 16-20 m and lose you in the colonnade
+    m.marker("nest", 46.0, 18, foe="gull")
+    # Claim: the colonnade's top, the gallery, the high balcony, the pitched roof's ridge, the bridge.
+    goal(m, 20.0, span("vk.colonnade_3bay", "rail")[2], "claim")
+    goal(m, 10.5, gallery, "claim")
+    hx0, hx1, high = span("vk.house_3storey", "balcony")
+    goal(m, 44.5 + (hx0 + hx1) / 2, high, "claim")
+    rx0, rx1, ridge = span("vk.house_2storey_pitched", "rooftop")
+    goal(m, 54.7 + (rx0 + rx1) / 2, ridge, "claim")
+    goal(m, 30.0, 0, "claim", "protect")           # protect: the middle of the bridge
+    # Destroy: the three potted orange trees.
+    tub = span("vk.orange_pot", "tub")[2]
+    goal(m, 4.2, gallery + tub, "destroy")
+    goal(m, 14.6, gallery + tub, "destroy")
+    goal(m, 39.4, tub, "destroy")
+    return done(m)
+
+
+# ================================================================== B2 · The Royal Garden
+
+def b2_royal_garden():
+    """The King's lawn (boss, 52 x 30 m, symmetric). The castle's formal garden: terraces at both ends
+    (west the player's, east the boss's), clipped hedges you stand on, topiary you hide in, rose
+    arches, and in the middle a gazebo whose dome is the highest point — only its very top holds you.
+    The boss holds court on the far terrace and the rose arch below it; the gazebo is contested.
+
+    Fitted to the art: the gazebo's ring 7.1 m and its dome's top 11 m; hedges 2.5 m; the rose arches'
+    tops 4.9 m; small fountains (rims 1.1 m) at the terraces' feet are the steps up to 6 m.
+    Built for the stand-in BOSS PumpKing (Q5)."""
+    W = 52
+    m = new_map("vk_royal_garden", "The Royal Garden", "boss", W, 30, -2, crab=50, gull=50,
+                area="Garden", spawn=(2.5, 6))
+    ground(m, "ground.grass", [[0, 6], [5, 6], [5, 0], [W - 5, 0], [W - 5, 6], [W, 6]])
+    for side, flip in ((0, False), (W, True)):
+        def x(v, flip=flip):
+            return W - v if flip else v
+        m.place("vk.balustrade", x(4.1), 6, flip=flip)
+        m.place("vk.garden_fountain", x(7.4), 0, flip=flip)
+        m.place("vk.hedge_short", x(12.4), 0, flip=flip, oid=f"hedge_{'e' if flip else 'w'}")
+        m.place("vk.rose_arch", x(17.0), 0, flip=flip, oid=f"arch_{'e' if flip else 'w'}")
+        m.place("vk.topiary", x(20.4), 0, flip=flip)
+    m.place("vk.gazebo", 26.0, 0, oid="gazebo")
+
+    # Markers: respawns on the west hedge and the gazebo's ring; helper nests on the gazebo's plinth
+    # and over the east hedge; the perches, the east terrace first, then the east rose arch.
+    m.marker("respawn", 12.4, span("vk.hedge_short", "hedge")[2])
+    m.marker("respawn", 26.0 - 2.0, span("vk.gazebo", "ring")[2])
+    m.marker("nest", 26.0, span("vk.gazebo", "plinth")[2], foe="crab")
+    m.marker("nest", W - 12.4, 10, foe="gull")
+    m.marker("perch", W - 2.5, 6)
+    m.marker("perch", W - 17.0, span("vk.rose_arch", "arch")[2])
+    return done(m)
+
+
 MAPS = {
     "S1": s1_sunset_beach,
     "H1": h1_windmill_hill,
@@ -653,9 +804,13 @@ MAPS = {
     "S2": s2_harbour_quay,
     "L2": l2_market_day,
     "L3": l3_pomegranate_orchard,
+    "H2": h2_bell_terraces,
+    "H3": h3_arcade_canal,
+    "B2": b2_royal_garden,
 }
 IDS = {"S1": "vk_sunset_beach", "H1": "vk_windmill_hill", "L1": "vk_fishermens_row", "B1": "vk_castle_sea_wall",
-       "S2": "vk_harbour_quay", "L2": "vk_market_day", "L3": "vk_pomegranate_orchard"}
+       "S2": "vk_harbour_quay", "L2": "vk_market_day", "L3": "vk_pomegranate_orchard", "H2": "vk_bell_terraces",
+       "H3": "vk_arcade_canal", "B2": "vk_royal_garden"}
 
 
 def main(argv):
