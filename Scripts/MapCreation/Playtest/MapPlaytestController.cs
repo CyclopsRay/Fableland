@@ -200,6 +200,9 @@ public partial class MapPlaytestController : Node2D
                 if (hazard != null) _hazards.AddChild(hazard);
             }
         }
+
+        // Objects and the map's bounds (MapObjects.gdd §5, §9): the very pass the arena runs.
+        MapObjectPhysics.Build(_document, _physics, _hazards, LogTag);
     }
 
     private void CreateStaticCollider(string kind, Vector2 origin, IReadOnlyList<MapCollisionSpec> specs,

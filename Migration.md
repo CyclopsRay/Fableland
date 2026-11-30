@@ -9,6 +9,20 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.14.2** — **Map objects, phase 1, and the ten Vanilla Kingdom greyboxes** (the owner: "Yes,
+  land it"). The `map-objects` session's phase-1 commit `a0e570d` (branch
+  `claude/map-objects-engine-5cb372`) merged `--no-ff` with no conflict: map format 4 (`Objects`
+  on layers, `Bounds`, `Events`; a map using none is still written byte for byte as format 3),
+  object kinds as files at `res://Assets/Objects/**/<name>.object.json` with every collider
+  geometry of `MapObjects.gdd` §4 sampled by one rule, `ObjectPlacement`, one physics pass for the
+  Playtest and the arena (`MapObjectPhysics`), sealed bounds, the tile-kind adapter, a goal's `for`
+  (which missions use the point), greybox and marker kinds, four castle pieces rigged on their art,
+  `mapkit.ObjectMap` (maps in metres), `Tools/map_objects/objectkit.py`, the objects part of the
+  content check and `MapObjectShots`. Its record: `Docs/_handoff/map-objects.md`. Then the greyboxes:
+  `Tools/realm_maps/build_vk_greyboxes.py` turns `Docs/VanillaKingdomMaps/blueprints.json` into
+  `Maps/Dev/vk_<name>_greybox.json` (ten dev maps, never dealt to runs); the harbour and canal
+  blueprints gained the seabed they lacked; in-engine overviews in
+  `Docs/VanillaKingdomMaps/greybox/`. KNOWLEDGE v0.14.2 (eight caveats).
 - **0.14.1** — **The Vanilla Kingdom's map pool and the map-object editor, designed** (docs and a
   sketch tool; no game code). The owner (2026-11-30) asked for ten VK maps in tiers (port, lower
   ground, higher ground, boss; at least two each), each with its own "language", replacing every VK

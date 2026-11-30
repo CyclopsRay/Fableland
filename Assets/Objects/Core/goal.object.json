@@ -1,0 +1,20 @@
+{
+  "id": "core.goal",
+  "displayName": "Level goal",
+  "realm": "core",
+  "category": "marker",
+  "colliders": [],
+  "sockets": [
+    {
+      "name": "point",
+      "at": [
+        0,
+        -64
+      ]
+    }
+  ],
+  "marker": "goal",
+  "provenance": {
+    "note": "A claim / protect / destroy point. Props: for = claim,protect,destroy (empty = every goal). The pivot is where its feet stand; the point is a metre above (a 2 m body's centre)."
+  }
+}

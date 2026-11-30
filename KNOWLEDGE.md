@@ -200,6 +200,45 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Map objects (format 4) — six caveats from building phase 1 (v0.14.2, the `map-objects` session's branch, landed)
+- **Node names cannot carry data.** Symptom: bodies named `o1:solid` / `o1/sails` were not found by
+  name. Rule: Godot replaces `. : @ / " %` in node names; keep an object's id in meta
+  (`MapObjectPhysics.ObjectMeta`) and only a sanitised label in the name. Why: the rename is silent.
+- **A flat-bottomed body stands on a dome's shoulder.** Symptom: Pomegraknight dropped centred on a
+  2.5 m dome's 60° flank stayed up. Rule: his collider is a 1.5 m box whose inner corner touches
+  first, where the dome is flatter than 45°, so a dome slides a body off only beyond its 45° line
+  by half a body width; probe a flank with the body's leading corner over the steep point. Why: the
+  floor test is the contact normal's angle, and a box touches with its corner.
+- **A cone's tip is a perch.** A drop on the steepest point beside a 17 px flat apex rests on it;
+  probe a third of the way down a flank.
+- **`[ModuleInitializer]` warns CA2255.** In this application assembly it is right (it sets a lazy
+  provider): suppress with a pragma and a reason, because the build must stay at 0 warnings.
+- **Format-3 byte-safety.** Rule: a new map-level list is `[JsonIgnore(WhenWritingNull)]` and
+  `MapJson.Save` turns an emptied list back into null; the version moves 3↔4 with what the map
+  uses. Why: System.Text.Json writes `[]` for an empty list, which would rewrite every map an editor
+  opened.
+- **`MapDocument.CreateNew` builds the checks' probe maps.** Making it sealed would add walls to
+  every physics probe: defaults for new maps belong to the editor and the kit, not the constructor.
+
+### Water drawn down to the map's bottom edge has no bed (v0.14.2, greyboxing the VK blueprints)
+- **Symptom:** the Harbour Quay's harbour and the Arcade's canal were drawn as water reaching the
+  map's bottom edge, with no ground under them: a fighter who sank would have left the map — there
+  is no kill plane — and the content check had nothing to complain about (water is a soft volume).
+- **Rule:** every pool sits on ground inside the map: give the blueprint's ground line a bed under
+  the water (the harbour's seabed at −6 m, the canal's bed at −6 m with the map's bottom at −7 m).
+- **Why:** sealed bounds close a map's west and east sides only; its bottom is what the author
+  drew.
+
+### A copied `.godot` is not an import (v0.14.2, checking a branch in a scratch checkout)
+- **Symptom:** a scratch worktree given another worktree's `.godot` folder failed the content check
+  with 311 problems: "No loader found for resource" on every ground texture, the fighter scene not
+  loading, the Playtest spawning nobody. Its `dotnet build` "succeeded" in 3 s, because
+  `.godot/mono/temp` held the other checkout's compiled code.
+- **Rule:** in a new checkout run `Godot --headless --path . --import` once (40-QA.md); never seed it
+  with another checkout's `.godot`. If you ever do, delete `.godot/mono/temp` and Rebuild.
+- **Why:** the `*.import` sidecars are git-ignored, so a new worktree has none: without them Godot
+  knows no importer for its pictures, whatever the cache holds.
+
 ### What outlives a run must refuse a Testing fight — the sandbox puts its fight's node in the index (v0.13.6, integrating the save book with Testing; found at the merge)
 - **Symptom:** the save book's record (`GameProgress`, `progress.json`) opens a world's page when
   its realm's capital falls (`ReportGoal` → `NoteBossDefeated`). `BeginTestFight` adds the test

@@ -1,0 +1,20 @@
+{
+  "id": "core.respawn",
+  "displayName": "Respawn point",
+  "realm": "core",
+  "category": "marker",
+  "colliders": [],
+  "sockets": [
+    {
+      "name": "point",
+      "at": [
+        0,
+        -64
+      ]
+    }
+  ],
+  "marker": "respawn",
+  "provenance": {
+    "note": "Where a fallen fighter comes back (in turn). The pivot is where its feet stand; the point is a metre above (a 2 m body's centre)."
+  }
+}

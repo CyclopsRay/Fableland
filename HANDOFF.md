@@ -30,6 +30,17 @@ v0.13 line as it landed, kept for its details; §1 onward is older.*
   engine and the art run as sessions cut from it, committing unversioned with hand-offs in
   `Docs/_handoff/`. The owner's original beach was the Unity `MainArena.unity`
   (`/Users/cyclops/GloryOfFableland`): its layout is S1's source.
+- **v0.14.2 (2026-11-30, the owner's "Yes, land it"):** the `map-objects` session's phase 1
+  (`a0e570d`, map format 4 and the greybox kit; record `Docs/_handoff/map-objects.md`) merged, and
+  the ten VK greyboxes built from the blueprints (`Tools/realm_maps/build_vk_greyboxes.py` →
+  `Maps/Dev/vk_*_greybox.json`, dev maps never dealt to runs; pictures in
+  `Docs/VanillaKingdomMaps/greybox/`). Sessions still out: `map-objects` (phase 2, the editor's
+  Objects mode, on `claude/map-objects-engine-5cb372` — merge only its later commits next time) and
+  `vk-art-kit` (Tripo art, `Docs/_handoff/vk-art-kit.md` when it reports). The owner's answers to
+  the design questions arrive on the review page https://claude.ai/artifact/AxRkTb9JPkbEXPgmCt9Wjz
+  (database collection `feedback`). Not pushed: v0.14.0–v0.14.2 wait for the owner's word.
+  Checks on the merged tree (scratch `HOME`): build 0 warnings, 0 errors; content OK (2490 checks,
+  the ten greyboxes among them); run OK (2134); boss OK (298); testing OK (90).
 - **Where:** `main` = `LocalTimeScale` = origin = v0.14.0 once pushed (v0.13.7 `ea81273` before
   it). The main checkout `/Users/cyclops/fableland` (on `LocalTimeScale`) holds the owner's
   uncommitted `project.godot` and untracked art (`Assets/Arts/`, `Pomegraknight/Poster/`,

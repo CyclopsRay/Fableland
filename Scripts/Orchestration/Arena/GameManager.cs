@@ -483,7 +483,8 @@ public partial class GameManager : Node2D
         _authoredMapWidth = build.WidthPx;
         _authoredMapHeight = build.HeightPx;
         _authoredEnemySpawns.AddRange(build.EnemySpawns);
-        _authoredLevelGoalSpawns.AddRange(build.LevelGoalSpawns);
+        // A goal object may serve only some goals (MapObjects.gdd §5 `for`); a tile goal serves all.
+        _authoredLevelGoalSpawns.AddRange(build.LevelGoalsFor(CombatMapCatalog.GoalFor(_missionType)));
         _authoredRespawnSpawns.AddRange(build.RespawnSpawns);
         _authoredFoeSpawnRules = document.FoeSpawnRules;
         _floorY = MainFloorY(document);

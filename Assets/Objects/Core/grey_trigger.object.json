@@ -1,0 +1,27 @@
+{
+  "id": "core.grey_trigger",
+  "displayName": "Greybox: trigger",
+  "realm": "core",
+  "category": "greybox",
+  "colliders": [
+    {
+      "role": "trigger",
+      "shape": "rect",
+      "center": [
+        0,
+        -64
+      ],
+      "size": [
+        128,
+        128
+      ]
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "A greybox kind (MapObjects.gdd phase 1): its one collider gives the role, tags and tuning; each placed instance gives its own geometry (PlacedObject.Geometry)."
+  }
+}

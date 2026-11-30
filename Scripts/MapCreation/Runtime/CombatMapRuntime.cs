@@ -109,6 +109,17 @@ public static class CombatMapRuntime
             }
         }
 
+        // Objects (MapObjects.gdd §5) and the map's bounds (§9): the same pass the Playtest runs.
+        MapObjectBuild objects = MapObjectPhysics.Build(document, physics, hazards, LogTag);
+        result.CharacterSpawns.AddRange(objects.CharacterSpawns);
+        result.RespawnSpawns.AddRange(objects.RespawnSpawns);
+        result.EnemySpawns.AddRange(objects.EnemySpawns);
+        for (int i = 0; i < result.LevelGoalSpawns.Count; i++) result.LevelGoalFor.Add(null);   // tile goals serve every goal
+        result.LevelGoalSpawns.AddRange(objects.LevelGoalSpawns);
+        result.LevelGoalFor.AddRange(objects.LevelGoalFor);
+        result.ObjectShapeCount = objects.ShapeCount;
+        result.ObjectBodyCount = objects.BodyCount;
+
         if (result.WidthPx <= 0f) result.WidthPx = MapGrid.PixelsPerCell * MapLayerData.DefaultGridWidth;
         if (result.HeightPx <= 0f) result.HeightPx = MapGrid.PixelsPerCell * MapLayerData.DefaultGridHeight;
         return result;
@@ -136,6 +147,27 @@ public sealed class CombatMapBuild
     public readonly List<CombatMapSpawnPoint> EnemySpawns = new();
     public readonly List<Vector2> LevelGoalSpawns = new();
 
+    /// <summary>Parallel to <see cref="LevelGoalSpawns"/>: the map goals a point serves (a goal
+    /// object's `for`, a perch's `boss`), or null for every goal (every tile goal marker).</summary>
+    public readonly List<string[]> LevelGoalFor = new();
+
+    /// <summary>Shapes and bodies the map's objects and bounds built (MapObjects.gdd §14 budgets).</summary>
+    public int ObjectShapeCount;
+    public int ObjectBodyCount;
+
+    /// <summary>The goal points a mission's map goal (claim, protect, destroy, boss) may use: the
+    /// points that name it or name nothing. If none do, every point (a map is never left without).</summary>
+    public List<Vector2> LevelGoalsFor(string goal)
+    {
+        var points = new List<Vector2>();
+        for (int i = 0; i < LevelGoalSpawns.Count; i++)
+        {
+            string[] modes = i < LevelGoalFor.Count ? LevelGoalFor[i] : null;
+            if (modes == null || System.Array.IndexOf(modes, goal) >= 0) points.Add(LevelGoalSpawns[i]);
+        }
+        return points.Count > 0 ? points : new List<Vector2>(LevelGoalSpawns);
+    }
+
     /// <summary>The map's art layers, back to front. Call <see cref="AnchorParallax"/> once
     /// the entering character has been placed.</summary>
     public readonly List<MapParallaxLayer> ParallaxLayers = new();
@@ -155,5 +187,10 @@ public readonly struct CombatMapSpawnPoint
 {
     public readonly Vector2 Position;
     public readonly int CellY;
-    public CombatMapSpawnPoint(Vector2 position, int cellY) { Position = position; CellY = cellY; }
+
+    /// <summary>The one foe type this nest serves (`crab`, `gull`), or null for any — a nest
+    /// object's `foe` prop (MapObjects.gdd §5). Tile nests serve any.</summary>
+    public readonly string Foe;
+
+    public CombatMapSpawnPoint(Vector2 position, int cellY, string foe = null) { Position = position; CellY = cellY; Foe = foe; }
 }

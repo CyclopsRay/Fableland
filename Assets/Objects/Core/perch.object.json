@@ -1,0 +1,20 @@
+{
+  "id": "core.perch",
+  "displayName": "Boss perch",
+  "realm": "core",
+  "category": "marker",
+  "colliders": [],
+  "sockets": [
+    {
+      "name": "point",
+      "at": [
+        0,
+        -64
+      ]
+    }
+  ],
+  "marker": "perch",
+  "provenance": {
+    "note": "A boss arena's perch (FOES.gdd §8.5), in list order. The pivot is where its feet stand; the point is a metre above (a 2 m body's centre)."
+  }
+}

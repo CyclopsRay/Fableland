@@ -35,9 +35,47 @@ public static class MapDocumentQueries
     public static bool TryGetCharacterSpawnPoint(MapDocument doc, out float x, out float y)
     {
         x = y = 0f;
-        if (!TryGetCharacterSpawn(doc, out PlacedTile tile, out TileDef def)) return false;
-        (x, y) = TilePlacement.Marker(tile, def);
-        return true;
+        if (TryGetCharacterSpawn(doc, out PlacedTile tile, out TileDef def))
+        {
+            (x, y) = TilePlacement.Marker(tile, def);
+            return true;
+        }
+        // A format-4 map's spawn may be a marker object (MapObjects.gdd §5).
+        MapLayerData field = Battlefield(doc);
+        if (field?.Objects == null) return false;
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        foreach (PlacedObject o in field.Objects)
+        {
+            if (o == null || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind) || kind.Marker != ObjectMarkers.Spawn) continue;
+            MapPoint p = ObjectPlacement.MarkerPoint(o, kind, index);
+            (x, y) = (p.X, p.Y);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>How many objects on a layer are markers of <paramref name="marker"/>.</summary>
+    public static int MarkerObjects(MapLayerData layer, string marker)
+    {
+        int n = 0;
+        if (layer?.Objects == null) return 0;
+        foreach (PlacedObject o in layer.Objects)
+            if (o != null && ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind) && kind.Marker == marker) n++;
+        return n;
+    }
+
+    /// <summary>Objects on a layer with something to stand on (a solid or one-way collider).</summary>
+    public static int StandableObjects(MapLayerData layer)
+    {
+        int n = 0;
+        if (layer?.Objects == null) return 0;
+        foreach (PlacedObject o in layer.Objects)
+        {
+            if (o == null || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind)) continue;
+            foreach (SampledCollider c in ObjectPlacement.LocalColliders(o, kind))
+                if (ColliderRoles.IsStandable(c.Role)) { n++; break; }
+        }
+        return n;
     }
 
     private static bool TryGetCharacterSpawn(MapDocument doc, out PlacedTile spawn, out TileDef spawnDef)
@@ -64,6 +102,16 @@ public static class MapDocumentQueries
         if (doc?.Layers == null) return 0;
         foreach (MapLayerData layer in doc.Layers)
             if (layer?.Tiles != null) count += layer.Tiles.Count;
+        return count;
+    }
+
+    /// <summary>Total placed objects across every layer.</summary>
+    public static int ObjectCount(MapDocument doc)
+    {
+        int count = 0;
+        if (doc?.Layers == null) return 0;
+        foreach (MapLayerData layer in doc.Layers)
+            if (layer?.Objects != null) count += layer.Objects.Count;
         return count;
     }
 }
@@ -105,6 +153,16 @@ public static class MapReadiness
                     case TileCategory.LevelGoal: goals++; break;
                 }
             }
+        }
+
+        // MapObjects.gdd §5: marker objects count as markers, and objects you can stand on as ground.
+        if (field.Objects != null)
+        {
+            total += field.Objects.Count;
+            ground += MapDocumentQueries.StandableObjects(field);
+            spawns += MapDocumentQueries.MarkerObjects(field, ObjectMarkers.Spawn);
+            nests += MapDocumentQueries.MarkerObjects(field, ObjectMarkers.Nest);
+            goals += MapDocumentQueries.MarkerObjects(field, ObjectMarkers.Goal) + MapDocumentQueries.MarkerObjects(field, ObjectMarkers.Perch);
         }
 
         if (total == 0)

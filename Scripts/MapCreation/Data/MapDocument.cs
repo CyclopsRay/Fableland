@@ -18,8 +18,25 @@ using System.Text.Json.Serialization;
 public sealed class MapDocument
 {
     /// <summary>3 = the 1 m grid. Versions 1 and 2 were authored in 2 m cells;
-    /// <see cref="MapJson.Load"/> brings them over through <see cref="MapGridUpgrade"/>.</summary>
+    /// <see cref="MapJson.Load"/> brings them over through <see cref="MapGridUpgrade"/>.
+    /// A map that uses no format-4 field is still written as version 3 (<see cref="FormatVersionFor"/>).</summary>
     public const int CurrentVersion = MapGridUpgrade.MetreGridVersion;
+
+    /// <summary>4 = format 3 + objects on layers + map events + bounds (MapObjects.gdd §2). The
+    /// newest version this build reads.</summary>
+    public const int ObjectsVersion = 4;
+
+    /// <summary>The version a document is written as: 4 when it uses objects, events or bounds,
+    /// otherwise 3 — so a map with none of them is the same file it always was (MapObjects.gdd §2).</summary>
+    public static int FormatVersionFor(MapDocument doc)
+    {
+        if (doc == null) return CurrentVersion;
+        if (!string.IsNullOrEmpty(doc.Bounds) || doc.Events is { Count: > 0 }) return ObjectsVersion;
+        if (doc.Layers != null)
+            foreach (MapLayerData layer in doc.Layers)
+                if (layer?.Objects is { Count: > 0 }) return ObjectsVersion;
+        return CurrentVersion;
+    }
 
     public int Version { get; set; } = CurrentVersion;
 
@@ -75,6 +92,16 @@ public sealed class MapDocument
     public string ModifiedUtc { get; set; } = "";
 
     public CanvasData Canvas { get; set; } = new();
+
+    /// <summary>MapObjects.gdd §9 — <see cref="MapBounds.Sealed"/> builds invisible walls on the
+    /// west and east edges. Null (every format-3 map) = open. A map made in the editor or by the map
+    /// kit's metre mode starts sealed; <see cref="CreateNew"/> itself (used by the checks) stays open.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string Bounds { get; set; }
+
+    /// <summary>MapObjects.gdd §9 — map rules (the tsunami on calm). Null when there are none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<MapEventData> Events { get; set; }
 
     /// <summary>Back-to-front draw order: farview sublayers…, battlefield, closeview
     /// sublayers…. List order IS draw order (T00 rule 3: explicit order, no z-index).

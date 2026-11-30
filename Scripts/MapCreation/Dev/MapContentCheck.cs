@@ -48,7 +48,12 @@ public partial class MapContentCheck : Node
             CheckEveryMapIsDealt();
             CheckSoftVolumeParity();
             CheckEveryMediumCanBeSwumUp();
+            RunObjectSelfTests();
+            CheckObjectKindAssets();
+            CheckObjectMaps();
+            CheckObjectParity();
             await ProbeSoftVolumePhysics();   // runs physics frames; everything above is immediate
+            await ProbeObjectLanding();
         }
         catch (Exception e)
         {

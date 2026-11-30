@@ -70,12 +70,10 @@
 <text x="11.0" y="73.0" font-size="8" text-anchor="end" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">24</text>
 <text x="14.0" y="20.0" font-size="15" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="bold">S2 · Harbour Quay — “The sea keeps time”</text>
 <text x="14.0" y="38.0" font-size="10" text-anchor="start" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">The Shore · sea-level · 64 × 32 m · crab 50 / gull 50</text>
-<rect x="458.0" y="394.0" width="240.0" height="48.0" fill="#69B7C9" stroke="#69B7C9" stroke-width="1" opacity="0.55"/>
+<rect x="458.0" y="394.0" width="240.0" height="36.0" fill="#69B7C9" stroke="#69B7C9" stroke-width="1" opacity="0.55"/>
 <text x="578.0" y="405.4" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">harbour</text>
-<polygon points="14.0,442.0 14.0,358.0 410.0,358.0 458.0,394.0 470.0,394.0 470.0,442.0 470.0,442.0" fill="#E8CFA2" stroke="none"/>
-<polyline points="14.0,358.0 410.0,358.0 458.0,394.0 470.0,394.0 470.0,442.0" fill="none" stroke="#9C7B54" stroke-width="2.2"/>
-<polygon points="698.0,442.0 698.0,442.0 698.0,358.0 722.0,358.0 722.0,298.0 782.0,298.0 782.0,442.0 782.0,442.0" fill="#E8CFA2" stroke="none"/>
-<polyline points="698.0,442.0 698.0,358.0 722.0,358.0 722.0,298.0 782.0,298.0 782.0,442.0" fill="none" stroke="#9C7B54" stroke-width="2.2"/>
+<polygon points="14.0,442.0 14.0,358.0 410.0,358.0 458.0,394.0 470.0,394.0 470.0,430.0 698.0,430.0 698.0,358.0 722.0,358.0 722.0,298.0 782.0,298.0 782.0,442.0" fill="#E8CFA2" stroke="none"/>
+<polyline points="14.0,358.0 410.0,358.0 458.0,394.0 470.0,394.0 470.0,430.0 698.0,430.0 698.0,358.0 722.0,358.0 722.0,298.0 782.0,298.0" fill="none" stroke="#9C7B54" stroke-width="2.2"/>
 <rect x="14.0" y="244.0" width="108.0" height="114.0" fill="none" stroke="#9A8F86" stroke-width="1.0" opacity="1.0" stroke-dasharray="3,2"/>
 <text x="68.0" y="241.0" font-size="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#3B2F2F" font-weight="normal">house</text>
 <rect x="146.0" y="310.0" width="48.0" height="48.0" fill="none" stroke="#9A8F86" stroke-width="1.0" opacity="1.0" stroke-dasharray="3,2"/>

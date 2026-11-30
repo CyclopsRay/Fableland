@@ -43,9 +43,15 @@ public static class MapCollision
     /// to build. The caller parents the result.
     /// </summary>
     public static SoftVolume CreateSoftVolume(TileDef def, bool flipX, Vector2 origin,
+        IReadOnlyList<MapCollisionSpec> specs, string logTag) =>
+        def == null ? null : CreateSoftVolume(def.SoftVolumeTuning, flipX, origin, specs, logTag);
+
+    /// <summary>The same, for a tuning that is not a tile kind's — a soft collider of a map object
+    /// (MapObjects.gdd §4), whose tuning is borrowed from a tile kind and/or written inline.</summary>
+    public static SoftVolume CreateSoftVolume(SoftVolumeTuning tuning, bool flipX, Vector2 origin,
         IReadOnlyList<MapCollisionSpec> specs, string logTag)
     {
-        if (def == null || specs == null || specs.Count == 0) return null;
+        if (specs == null || specs.Count == 0) return null;
         PackedScene scene = ResourceLoader.Load<PackedScene>(SoftVolumeScenePath);
         if (scene == null)
         {
@@ -54,7 +60,7 @@ public static class MapCollision
         }
 
         var volume = scene.Instantiate<SoftVolume>();
-        ApplyTuning(volume, def.SoftVolumeTuning, flipX);
+        ApplyTuning(volume, tuning, flipX);
         var shapes = new List<Shape2D>(specs.Count);
         var positions = new List<Vector2>(specs.Count);
         foreach (MapCollisionSpec spec in specs)

@@ -1,0 +1,502 @@
+namespace Fableland.MapCreation.Dev;
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
+using Godot;
+using Fableland.MapCreation.Data;
+using Fableland.MapCreation.Playtest;
+using Fableland.MapCreation.Runtime;
+
+/// <summary>
+/// MapObjects.gdd §13 — the objects part of the content check: every kind file parses and every
+/// collider is well-formed; every shipped and dev map's objects resolve within the budgets (§14);
+/// a format-3 map is still written as format 3; PARITY — art, colliders and marker points land on
+/// the same world points in the arena, the Playtest and <see cref="ObjectPlacement"/>, flipped,
+/// turned and attached; the bounds seal; and a real Pomegraknight dropped on every standable
+/// collider of the demo map lands and stands, while a dome's side slides it off.
+/// </summary>
+public partial class MapContentCheck
+{
+    private const string ObjectsDemoMap = "res://Maps/Dev/objects_demo.json";
+
+    /// <summary>§14 budgets, per map.</summary>
+    private const int MaxShapesPerMap = 600;
+
+    private void RunObjectSelfTests()
+    {
+        string root = ProjectSettings.GlobalizePath("res://");
+        ObjectKindCatalog.Reload();
+        Absorb("ColliderSampling", ColliderSampling.SelfTest());
+        Absorb("ObjectPlacement", ObjectPlacement.SelfTest());
+        Absorb("ObjectMotion", ObjectMotion.SelfTest());
+        Absorb("MapJson objects", MapJson.ObjectsRoundTripSelfTest());
+        Absorb("ObjectKindRegistry", ObjectKindRegistry.Validate(root));
+    }
+
+    /// <summary>Every kind's sprites load as textures and every hazard collider's scene is a
+    /// stationary Hazard; every tile kind adapts (§12) and samples cleanly.</summary>
+    private void CheckObjectKindAssets()
+    {
+        int kinds = 0, adapters = 0;
+        foreach (ObjectKind kind in ObjectKindRegistry.FileKinds)
+        {
+            kinds++;
+            foreach ((ObjectArt art, string where) in ArtOf(kind))
+                Expect(ResourceLoader.Load<Texture2D>(art.Sprite) != null, $"{kind.Id}: {where} sprite '{art.Sprite}' does not load as a texture");
+            foreach (ColliderDef c in kind.Colliders)
+            {
+                if (c?.Role != ColliderRoles.Hazard || string.IsNullOrWhiteSpace(c.Scene)) continue;
+                PackedScene scene = ResourceLoader.Load<PackedScene>(c.Scene);
+                Node instance = scene?.Instantiate();
+                Expect(instance is Hazard, $"{kind.Id}: hazard scene '{c.Scene}' is not a stationary Hazard");
+                instance?.Free();
+            }
+        }
+        foreach (TileDef def in TileRegistry.All)
+        {
+            if (def.Category == TileCategory.Rule) continue;
+            adapters++;
+            bool found = ObjectKindRegistry.TryGet(def.Id, out ObjectKind adapter);
+            Expect(found, $"{def.Id}: has no tile-kind adapter");
+            if (!found || !adapter.IsAdapter) continue;   // a rigged kind replaces it (checked as a file kind)
+            ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(adapter);
+            foreach (string error in geometry.Errors) _problems.Add($"{def.Id} (adapter): {error}");
+            Expect(adapter.IsMarker || def.Category == TileCategory.Decoration || def.Category == TileCategory.Misc ||
+                   MapHazardFactory.IsEventTrigger(def) || geometry.Colliders.Count > 0,
+                $"{def.Id} (adapter): a {def.Category} tile must give its adapter a collider");
+        }
+        GD.Print($"  objects  {kinds} kind files · {adapters} tile kinds adapted");
+    }
+
+    private static IEnumerable<(ObjectArt Art, string Where)> ArtOf(ObjectKind kind)
+    {
+        if (kind.Art != null) yield return (kind.Art, "art");
+        var stack = new Stack<(List<PartDef>, string)>();
+        stack.Push((kind.Parts, ""));
+        while (stack.Count > 0)
+        {
+            (List<PartDef> parts, string prefix) = stack.Pop();
+            if (parts == null) continue;
+            foreach (PartDef p in parts)
+            {
+                if (p?.Art != null) yield return (p.Art, $"part '{prefix}{p.Name}'");
+                if (p?.Parts != null) stack.Push((p.Parts, prefix + p.Name + "/"));
+            }
+        }
+    }
+
+    /// <summary>Shipped maps (`res://Maps/*.json`) and dev maps (`res://Maps/Dev/*.json`): objects
+    /// resolve, the shape budget holds, and a map with no objects is still written as format 3.</summary>
+    private void CheckObjectMaps()
+    {
+        var paths = new List<string>(Directory.GetFiles(ProjectSettings.GlobalizePath("res://Maps"), "*.json", SearchOption.TopDirectoryOnly));
+        string dev = ProjectSettings.GlobalizePath("res://Maps/Dev");
+        if (Directory.Exists(dev)) paths.AddRange(Directory.GetFiles(dev, "*.json", SearchOption.TopDirectoryOnly));
+        paths.Sort(StringComparer.Ordinal);
+
+        int withObjects = 0, formatThree = 0;
+        foreach (string path in paths)
+        {
+            string name = Path.GetRelativePath(ProjectSettings.GlobalizePath("res://Maps"), path);
+            MapDocument doc = MapJson.Load(path, out List<string> warnings);
+            if (doc == null) continue;   // reported by the built-in map pass (shipped) or below (dev)
+            if (name.StartsWith("Dev", StringComparison.Ordinal))
+                foreach (string warning in warnings) _problems.Add($"{name}: {warning}");
+
+            int objects = MapDocumentQueries.ObjectCount(doc);
+            if (objects == 0)
+            {
+                // §2: a map without format-4 fields is written byte for byte as a format-3 map.
+                string text = SaveToText(doc);
+                Expect(text != null && text.Contains("\"Version\": 3") && !text.Contains("\"Objects\"") &&
+                       !text.Contains("\"Bounds\"") && !text.Contains("\"Events\""),
+                    $"{name}: a map without objects must still be written as format 3");
+                formatThree++;
+                continue;
+            }
+            withObjects++;
+            foreach (MapLayerData layer in doc.Layers)
+                if (layer?.Objects != null)
+                    foreach (PlacedObject o in layer.Objects)
+                        Expect(ObjectKindRegistry.TryGet(o.Kind, out _), $"{name}: object '{o.Id}' is of unknown kind '{o.Kind}'");
+
+            var world = new Node2D();
+            var hazards = new Node2D();
+            AddChild(world);
+            AddChild(hazards);
+            CombatMapBuild build = CombatMapRuntime.Build(doc, world, hazards);
+            // §14 counts what objects (and the bounds) build: terrain is still the format-3 grid,
+            // one body per cell, and is reported beside it.
+            int shapes = build.ObjectShapeCount, terrain = CountShapes(world) + CountShapes(hazards) - shapes;
+            Expect(shapes <= MaxShapesPerMap, $"{name}: its objects build {shapes} collision shapes; the budget is {MaxShapesPerMap} (MapObjects.gdd §14)");
+            Expect(!MapBounds.IsSealed(doc) || world.GetNode("AuthoredMapPhysics").HasNode("BoundsWest") &&
+                   world.GetNode("AuthoredMapPhysics").HasNode("BoundsEast"), $"{name}: sealed, but no bounds walls were built");
+            GD.Print($"  objects  {name,-34} {objects,3} objects · {shapes,3} shapes (+{terrain} terrain) · {build.ObjectBodyCount,3} bodies · " +
+                     $"spawns {build.CharacterSpawns.Count} · goals {build.LevelGoalSpawns.Count} · nests {build.EnemySpawns.Count} · " +
+                     $"{(MapBounds.IsSealed(doc) ? "sealed" : "open")}");
+            world.Free();
+            hazards.Free();
+        }
+        GD.Print($"  objects  {withObjects} map(s) with objects · {formatThree} still format 3, and written so");
+    }
+
+    private static string SaveToText(MapDocument doc)
+    {
+        string path = Path.Combine(Path.GetTempPath(), "fableland_fmt3_" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            MapJson.Save(doc, path);
+            return File.ReadAllText(path);
+        }
+        catch (Exception) { return null; }
+        finally { try { File.Delete(path); } catch { /* best effort */ } }
+    }
+
+    private static int CountShapes(Node node)
+    {
+        int n = node is CollisionShape2D or CollisionPolygon2D ? 1 : 0;
+        foreach (Node child in node.GetChildren()) n += CountShapes(child);
+        return n;
+    }
+
+    // ---------------------------------------------------------------- parity (§13)
+
+    /// <summary>A small map with every way an object can be placed — flipped, turned, attached to
+    /// a socket, a greybox geometry, a tile adapter — on top of the demo map's rigged kinds.</summary>
+    private static MapDocument ObjectParityMap()
+    {
+        MapDocument doc = MapJson.Load(ProjectSettings.GlobalizePath(ObjectsDemoMap), out _) ?? MapDocument.CreateNew("Parity");
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        field.Objects ??= new List<PlacedObject>();
+        field.Objects.Add(new PlacedObject { Id = "p_turned", Kind = "vk.castle_gatehouse", X = 1500f, Y = 900f, Rot = 33f, FlipX = true });
+        field.Objects.Add(new PlacedObject { Id = "p_child", Kind = "core.grey_solid", X = 40f, Y = -20f, Rot = 10f, Parent = "p_turned", Socket = "goal",
+            Geometry = new ColliderDef { Shape = ColliderShapes.Polygon, Points = new[] { new[] { -40f, 0f }, new[] { 40f, 0f }, new[] { 0f, -70f } } } });
+        field.Objects.Add(new PlacedObject { Id = "p_goal", Kind = "core.goal", X = 0f, Y = 0f, Parent = "p_turned", Socket = "goal" });
+        field.Objects.Add(new PlacedObject { Id = "p_bench", Kind = "platform.bench", X = 2300f, Y = 1200f, Rot = -20f, FlipX = true });
+        field.Objects.Add(new PlacedObject { Id = "p_arc", Kind = "core.grey_oneway", X = 2700f, Y = 1000f, FlipX = true,
+            Geometry = new ColliderDef { Shape = ColliderShapes.Arc, Center = new[] { 0f, -200f }, Radius = 220f, StartDeg = 40f, EndDeg = 110f } });
+        field.Objects.Add(new PlacedObject { Id = "p_curve", Kind = "core.grey_solid", X = 3000f, Y = 1600f, Rot = 15f,
+            Geometry = new ColliderDef { Shape = ColliderShapes.Function, Expr = "-48 - 24*sin(x/48)", X0 = -160f, X1 = 160f, FillTo = 0f } });
+        return doc;
+    }
+
+    /// <summary>Every physics shape under <paramref name="physics"/>, by owner name, as world points.</summary>
+    private static Dictionary<string, List<Vector2>> BuiltPoints(Node physics, Node hazards)
+    {
+        var points = new Dictionary<string, List<Vector2>>();
+        void Collect(Node owner)
+        {
+            if (owner is not CollisionObject2D body || !body.HasMeta(MapObjectPhysics.ObjectMeta)) return;
+            string id = body.GetMeta(MapObjectPhysics.ObjectMeta).AsString();
+            if (!points.TryGetValue(id, out List<Vector2> list)) points[id] = list = new List<Vector2>();
+            foreach (Node child in body.GetChildren())
+            {
+                if (child is not CollisionShape2D { Shape: not null } cs) continue;
+                Transform2D t = body.GlobalTransform * cs.Transform;
+                switch (cs.Shape)
+                {
+                    case ConvexPolygonShape2D convex: foreach (Vector2 p in convex.Points) list.Add(t * p); break;
+                    case SegmentShape2D seg: list.Add(t * seg.A); list.Add(t * seg.B); break;
+                    case RectangleShape2D rect:
+                        Vector2 h = rect.Size * 0.5f;
+                        list.Add(t * new Vector2(-h.X, -h.Y)); list.Add(t * new Vector2(h.X, -h.Y));
+                        list.Add(t * new Vector2(h.X, h.Y)); list.Add(t * new Vector2(-h.X, h.Y));
+                        break;
+                    default: list.Add(t * Vector2.Zero); break;    // circles and capsules: their centre
+                }
+            }
+        }
+        foreach (Node node in physics.GetChildren()) Collect(node);
+        if (hazards != null) foreach (Node node in hazards.GetChildren()) Collect(node);
+        return points;
+    }
+
+    /// <summary>What <see cref="ObjectPlacement"/> says each object's colliders are, as the same
+    /// kind of points the builders produce (a circle or capsule by its centre).</summary>
+    private static Dictionary<string, List<Vector2>> PlacementPoints(MapDocument doc)
+    {
+        var points = new Dictionary<string, List<Vector2>>();
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        foreach (PlacedObject o in field.Objects)
+        {
+            if (!ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind) || kind.IsMarker) continue;
+            foreach ((SampledCollider c, string part) in ObjectPlacement.WorldColliders(o, kind, index))
+            {
+                if (c.Role is ColliderRoles.Art or ColliderRoles.Trigger or ColliderRoles.Screen) continue;
+                string id = part == null ? o.Id : o.Id + "/" + part;
+                if (!points.TryGetValue(id, out List<Vector2> list)) points[id] = list = new List<Vector2>();
+                if (c.Form is SampledForm.Circle or SampledForm.Capsule) list.Add(new Vector2(c.Center.X, c.Center.Y));
+                else foreach (MapPoint p in c.Outline()) list.Add(new Vector2(p.X, p.Y));
+            }
+        }
+        return points;
+    }
+
+    /// <summary>Two point bags hold the same points (each within 0.05 px of one in the other).</summary>
+    private static bool SamePoints(List<Vector2> a, List<Vector2> b)
+    {
+        if (a == null || b == null) return a == b;
+        foreach (Vector2 p in a) if (!b.Exists(q => q.DistanceTo(p) < 0.05f)) return false;
+        foreach (Vector2 p in b) if (!a.Exists(q => q.DistanceTo(p) < 0.05f)) return false;
+        return true;
+    }
+
+    private void CheckObjectParity()
+    {
+        MapDocument doc = ObjectParityMap();
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        Dictionary<string, List<Vector2>> expected = PlacementPoints(doc);
+
+        // The arena.
+        var world = new Node2D();
+        var hazards = new Node2D();
+        AddChild(world);
+        AddChild(hazards);
+        CombatMapBuild build = CombatMapRuntime.Build(doc, world, hazards);
+        Dictionary<string, List<Vector2>> arena = BuiltPoints(world.GetNode("AuthoredMapPhysics"), hazards);
+        Dictionary<string, Node2D> arenaArt = ArtHosts(world.GetNode("AuthoredMapVisuals"));
+
+        // The Playtest.
+        var playtest = new MapPlaytestController();
+        playtest.Initialize(doc);
+        AddChild(playtest);
+        Dictionary<string, List<Vector2>> play = BuiltPoints(playtest.GetNode("Physics"), playtest.GetNode("Hazards"));
+        Dictionary<string, Node2D> playArt = ArtHosts(playtest.GetNode("WorldVisual"));
+
+        int compared = 0;
+        foreach ((string id, List<Vector2> want) in expected)
+        {
+            compared++;
+            arena.TryGetValue(id, out List<Vector2> a);
+            play.TryGetValue(id, out List<Vector2> p);
+            Expect(SamePoints(want, a), $"object parity: '{id}' — the arena's colliders are not where ObjectPlacement puts them");
+            Expect(SamePoints(want, p), $"object parity: '{id}' — the Playtest's colliders are not where ObjectPlacement puts them");
+        }
+        Expect(compared >= 12, $"object parity: only {compared} objects with colliders were compared");
+
+        foreach (PlacedObject o in field.Objects)
+        {
+            if (!ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind) || kind.IsMarker) continue;
+            ObjectFrame frame = ObjectPlacement.FrameOf(o, index);
+            foreach ((string where, Dictionary<string, Node2D> hosts) in new[] { ("arena", arenaArt), ("Playtest", playArt) })
+            {
+                bool built = hosts.TryGetValue(o.Id, out Node2D host);
+                Expect(built, $"object parity: '{o.Id}' has no art in the {where}");
+                if (!built) continue;
+                Transform2D t = host.GlobalTransform;
+                Vector2 probe = t * new Vector2(37f, -11f);
+                MapPoint want = frame.Apply(new MapPoint(37f, -11f));
+                Expect(probe.DistanceTo(new Vector2(want.X, want.Y)) < 0.05f,
+                    $"object parity: '{o.Id}' — its art in the {where} is not on its frame (flip, turn, socket)");
+            }
+        }
+
+        // Marker points: the arena hands a run exactly ObjectPlacement's points (the goal on the
+        // turned, flipped gatehouse's socket included).
+        if (ObjectKindRegistry.TryGet("core.goal", out ObjectKind goalKind))
+        {
+            MapPoint socketGoal = ObjectPlacement.MarkerPoint(index["p_goal"], goalKind, index);
+            Expect(build.LevelGoalSpawns.Exists(g => g.DistanceTo(new Vector2(socketGoal.X, socketGoal.Y)) < 0.05f),
+                "object parity: a goal attached to a turned, flipped object's socket is not where ObjectPlacement puts it");
+        }
+        Expect(build.CharacterSpawns.Count == 1 && MapDocumentQueries.TryGetCharacterSpawnPoint(doc, out float sx, out float sy) &&
+               build.CharacterSpawns[0].DistanceTo(new Vector2(sx, sy)) < 0.05f,
+            "object parity: the arena's character spawn and the Playtest's (MapDocumentQueries) differ");
+        List<Vector2> destroy = build.LevelGoalsFor(CombatMapGoals.Destroy), protect = build.LevelGoalsFor(CombatMapGoals.Protect);
+        // The demo's goals name their missions; the parity map's socket goal names none, so serves all.
+        Expect(destroy.Count == 4 && protect.Count == 2, $"object parity: goals by mission — destroy {destroy.Count} (want 4), protect {protect.Count} (want 2)");
+
+        GD.Print($"  objects  parity: {compared} objects' colliders and art agree in the arena, the Playtest and ObjectPlacement");
+        world.Free();
+        hazards.Free();
+        playtest.Free();
+    }
+
+    private static Dictionary<string, Node2D> ArtHosts(Node root)
+    {
+        var hosts = new Dictionary<string, Node2D>();
+        void Walk(Node node)
+        {
+            if (node is Node2D n2 && node.IsInGroup(MapObjectArt.ObjectArtGroup))
+                hosts[node.GetMeta(MapObjectPhysics.ObjectMeta).AsString()] = n2;
+            foreach (Node child in node.GetChildren()) Walk(child);
+        }
+        Walk(root);
+        return hosts;
+    }
+
+    // ---------------------------------------------------------------- physics probes (§13)
+
+    /// <summary>A probe drop. For a slide, <see cref="Outward"/> is the side the flank faces
+    /// (−1 west, +1 east): the body is dropped so its bottom corner on the flank's side of it —
+    /// the corner that touches first — lands on the steep point. (Pomegraknight's body is a flat
+    /// 1.5 m box: centred on a dome's flank its inner corner rests on the dome's shoulder, where
+    /// it is flatter than 45°, and it stands — real physics, not a slide test.)</summary>
+    private readonly record struct LandingSpot(string What, Vector2 Surface, bool ShouldSlide, int Outward = 0);
+
+    /// <summary>Where to drop a body on each standable collider of the demo map, and the points
+    /// on its domes and cones where a body must slide.</summary>
+    private static List<LandingSpot> LandingSpots(MapDocument doc)
+    {
+        var spots = new List<LandingSpot>();
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        foreach (PlacedObject o in field.Objects)
+        {
+            if (!ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind)) continue;
+            foreach ((SampledCollider c, _) in ObjectPlacement.WorldColliders(o, kind, index))
+            {
+                if (!ColliderRoles.IsStandable(c.Role)) continue;
+                string what = $"{o.Id} ({o.Kind}) {c.Source?.Name ?? string.Join("/", c.Tags)}";
+                bool standable = false;
+                foreach (string tag in ColliderTags.Standable) standable |= c.HasTag(tag);
+                if (standable && SurfaceMiddle(c) is Vector2 top) spots.Add(new LandingSpot(what, top, false));
+                if (c.HasTag("dome") || c.HasTag("roof"))
+                    if (SteepSide(c) is Vector2 side)
+                    {
+                        MapPoint[] chain = c.Form == SampledForm.Polygon ? TopChain(c.Points) : c.Points;
+                        MapPoint apex = chain[0];
+                        foreach (MapPoint p in chain) if (p.Y < apex.Y) apex = p;
+                        spots.Add(new LandingSpot(what + " side", side, true, side.X < apex.X ? -1 : 1));
+                    }
+            }
+        }
+        return spots;
+    }
+
+    /// <summary>The middle of a collider's widest walkable stretch (a segment flatter than 45°, on
+    /// the top of a polygon).</summary>
+    private static Vector2? SurfaceMiddle(SampledCollider c)
+    {
+        MapPoint[] line = c.Form == SampledForm.Polygon ? TopChain(c.Points) : c.Form == SampledForm.Polyline ? c.Points : null;
+        if (line == null) return c.Form == SampledForm.Rect ? new Vector2(c.Center.X, c.Center.Y - c.Height * 0.5f) : null;
+        Vector2? best = null;
+        float widest = 0f;
+        for (int i = 1; i < line.Length; i++)
+        {
+            MapPoint a = line[i - 1], b = line[i];
+            float run = MathF.Abs(b.X - a.X);
+            if (MapGeometry.SlopeDegrees(a, b) >= 40f || run <= widest) continue;
+            widest = run;
+            best = new Vector2((a.X + b.X) * 0.5f, (a.Y + b.Y) * 0.5f);
+        }
+        return widest >= 24f ? best : null;
+    }
+
+    /// <summary>A point on the top of a collider whose slope, measured over 48 px of its outline,
+    /// is between 60° and 85° — a cone's or a dome's flank, where a body must not stay. Of those
+    /// points the one a third of the way down is taken: clear of the apex (a cone's tip is a
+    /// perch) and high enough that sliding off it is a clear drop.</summary>
+    private static Vector2? SteepSide(SampledCollider c)
+    {
+        MapPoint[] line = c.Form == SampledForm.Polygon ? TopChain(c.Points) : c.Points;
+        var steep = new List<MapPoint>();
+        for (int i = 0; i < line.Length; i++)
+        {
+            int lo = i, hi = i;
+            while (lo > 0 && line[i].DistanceTo(line[lo]) < 24f) lo--;
+            while (hi < line.Length - 1 && line[i].DistanceTo(line[hi]) < 24f) hi++;
+            if (line[lo].DistanceTo(line[hi]) < 40f) continue;
+            float slope = MapGeometry.SlopeDegrees(line[lo], line[hi]);
+            if (slope > 60f && slope < 85f) steep.Add(line[i]);
+        }
+        if (steep.Count == 0) return null;
+        steep.Sort((a, b) => a.Y.CompareTo(b.Y));
+        MapPoint upper = steep[steep.Count / 3];   // a third of the way down the steep stretch
+        return new Vector2(upper.X, upper.Y);
+    }
+
+    /// <summary>The part of a polygon's outline that faces up: its points sorted by x, each the
+    /// topmost vertex in its column — enough for the probes' tops.</summary>
+    private static MapPoint[] TopChain(MapPoint[] polygon)
+    {
+        var top = new List<MapPoint>();
+        var (minX, _, maxX, _) = MapGeometry.Bounds(polygon);
+        foreach (MapPoint p in polygon)
+        {
+            bool covered = false;
+            for (int i = 0; i < polygon.Length && !covered; i++)
+            {
+                MapPoint a = polygon[i], b = polygon[(i + 1) % polygon.Length];
+                if (MathF.Min(a.X, b.X) > p.X || MathF.Max(a.X, b.X) < p.X || MathF.Abs(b.X - a.X) < 1e-3f) continue;
+                float y = a.Y + (b.Y - a.Y) * (p.X - a.X) / (b.X - a.X);
+                covered = y < p.Y - 0.5f;
+            }
+            if (!covered) top.Add(p);
+        }
+        top.Sort((a, b) => a.X.CompareTo(b.X));
+        return top.Count >= 2 ? top.ToArray() : new[] { new MapPoint(minX, polygon[0].Y), new MapPoint(maxX, polygon[0].Y) };
+    }
+
+    private static float BodyHalfWidth(Node body)
+    {
+        foreach (Node child in body.GetChildren())
+            if (child is CollisionShape2D { Shape: not null } shape) return shape.Shape.GetRect().Size.X * 0.5f;
+        return Units.Px(0.5f);
+    }
+
+    private async Task ProbeObjectLanding()
+    {
+        MapDocument doc = MapJson.Load(ProjectSettings.GlobalizePath(ObjectsDemoMap), out _);
+        Expect(doc != null, $"{ObjectsDemoMap}: does not load");
+        if (doc == null) return;
+        List<LandingSpot> spots = LandingSpots(doc);
+        Expect(spots.Count >= 6, $"landing probe: only {spots.Count} standable spots found on the demo map");
+
+        InputDefaults.Ensure();
+        int ticksBefore = Engine.PhysicsTicksPerSecond;
+        double scaleBefore = Engine.TimeScale;
+        Engine.PhysicsTicksPerSecond = 60 * ProbeSpeedUp;
+        Engine.TimeScale = ProbeSpeedUp;
+        var playtest = new MapPlaytestController();
+        try
+        {
+            await Ticks(1);
+            playtest.Initialize(doc);
+            AddChild(playtest);
+            Node entities = playtest.GetNodeOrNull("Entities");
+            var body = entities != null && entities.GetChildCount() > 0 ? entities.GetChild(0) as CharacterController : null;
+            Expect(body != null, "landing probe: the Playtest did not spawn a character");
+            if (body == null) return;
+            await Ticks(2);
+            (_, float feet) = BodyExtent(body);
+            float halfWidth = BodyHalfWidth(body);
+
+            int landed = 0, slid = 0;
+            foreach (LandingSpot spot in spots)
+            {
+                float x = spot.Surface.X + spot.Outward * (halfWidth - 2f);
+                body.GlobalPosition = new Vector2(x, spot.Surface.Y - feet - Units.Px(1.5f));
+                body.Velocity = Vector2.Zero;
+                await Ticks(spot.ShouldSlide ? 150 : 90);
+                float feetY = body.GlobalPosition.Y + feet;
+                if (spot.ShouldSlide)
+                {
+                    bool off = feetY > spot.Surface.Y + Units.Px(0.5f) || MathF.Abs(body.GlobalPosition.X - x) > Units.Px(0.75f);
+                    Expect(off, $"landing probe: {spot.What} — a body stayed on a slope steeper than 45° " +
+                                $"(dropped at ({Metres(spot.Surface.X)}, {Metres(spot.Surface.Y)}) m, now at " +
+                                $"({Metres(body.GlobalPosition.X)}, {Metres(feetY)}) m, on floor {body.IsOnFloor()})");
+                    if (off) slid++;
+                    continue;
+                }
+                bool stands = body.IsOnFloor() && MathF.Abs(feetY - spot.Surface.Y) < Units.Px(0.3f) &&
+                              MathF.Abs(body.GlobalPosition.X - spot.Surface.X) < Units.Px(0.5f);
+                Expect(stands, $"landing probe: {spot.What} — a 2 m body dropped on it did not land and stand " +
+                               $"(on floor {body.IsOnFloor()}, feet {Metres(feetY - spot.Surface.Y)} m off the surface)");
+                if (stands) landed++;
+            }
+            GD.Print($"  objects  landing probe: {landed} standable colliders land and hold a body · {slid} steep sides slide it off");
+        }
+        finally
+        {
+            if (IsInstanceValid(playtest)) playtest.QueueFree();
+            await Ticks(1);
+            Engine.PhysicsTicksPerSecond = ticksBefore;
+            Engine.TimeScale = scaleBefore;
+        }
+    }
+}

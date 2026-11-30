@@ -1,0 +1,31 @@
+{
+  "id": "core.grey_water",
+  "displayName": "Greybox: water",
+  "realm": "core",
+  "category": "greybox",
+  "colliders": [
+    {
+      "role": "soft",
+      "shape": "rect",
+      "center": [
+        0,
+        -128
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "tags": [
+        "water"
+      ],
+      "tuning": "softvolume.ln_water"
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "A greybox kind (MapObjects.gdd phase 1): its one collider gives the role, tags and tuning; each placed instance gives its own geometry (PlacedObject.Geometry)."
+  }
+}

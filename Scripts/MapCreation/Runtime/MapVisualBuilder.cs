@@ -49,7 +49,11 @@ public static class MapVisualBuilder
             if (layer.Role == MapLayerData.RoleCloseview) node.ZIndex = CloseviewZIndex;
             parent.AddChild(node);
             layers.Add(node);
-            if (layer.Tiles == null) continue;
+            if (layer.Tiles == null)
+            {
+                MapObjectArt.AddLayerObjects(layer, node, logTag);
+                continue;
+            }
 
             LayerOccupancy occupancy = LayerOccupancy.Build(layer, Lookup);
             foreach (PlacedTile tile in layer.Tiles)
@@ -69,6 +73,8 @@ public static class MapVisualBuilder
                 if (def.Category == TileCategory.Hazard) visual.AddToGroup(HazardArtGroup);
                 node.AddVisual(visual);
             }
+            // MapObjects.gdd §5: a layer's objects draw after its tiles, in list order.
+            MapObjectArt.AddLayerObjects(layer, node, logTag);
         }
         return layers;
     }

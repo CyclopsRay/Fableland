@@ -1,0 +1,164 @@
+{
+  "id": "vk.castle_tower",
+  "displayName": "Castle Sea Tower",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Sprites/Tiles/VanillaKingdom/Backdrop/Castle/vkc_tower.png",
+    "pivot": [
+      287.5,
+      1381
+    ]
+  },
+  "colliders": [
+    {
+      "role": "solid",
+      "name": "cone",
+      "shape": "polygon",
+      "points": [
+        [
+          -199,
+          -792
+        ],
+        [
+          -169,
+          -834
+        ],
+        [
+          21,
+          -1354
+        ],
+        [
+          38,
+          -1354
+        ],
+        [
+          44,
+          -1343
+        ],
+        [
+          224,
+          -848
+        ],
+        [
+          252,
+          -804
+        ],
+        [
+          252,
+          -781
+        ],
+        [
+          -199,
+          -781
+        ]
+      ],
+      "tags": [
+        "roof"
+      ]
+    },
+    {
+      "role": "oneway",
+      "name": "balcony",
+      "shape": "polyline",
+      "points": [
+        [
+          -251.5,
+          -504
+        ],
+        [
+          30.5,
+          -504
+        ]
+      ],
+      "tags": [
+        "balcony"
+      ]
+    },
+    {
+      "role": "solid",
+      "name": "stair",
+      "shape": "polygon",
+      "tags": [
+        "step"
+      ],
+      "points": [
+        [
+          -247.5,
+          0
+        ],
+        [
+          -247.5,
+          -36
+        ],
+        [
+          -37.5,
+          -145
+        ],
+        [
+          -1.5,
+          -145
+        ],
+        [
+          -1.5,
+          0
+        ]
+      ]
+    },
+    {
+      "role": "solid",
+      "name": "tub",
+      "shape": "rect",
+      "center": [
+        64.5,
+        -43
+      ],
+      "size": [
+        140,
+        86
+      ],
+      "tags": [
+        "rim"
+      ]
+    },
+    {
+      "role": "soft",
+      "name": "crown",
+      "shape": "ellipse",
+      "center": [
+        57.5,
+        -241
+      ],
+      "size": [
+        290,
+        220
+      ],
+      "tags": [
+        "crown",
+        "skyCover"
+      ],
+      "soft": {
+        "stagnationIndex": 0.3
+      }
+    }
+  ],
+  "replaces": [
+    "deco.vkc_tower"
+  ],
+  "tags": [
+    "castle"
+  ],
+  "provenance": {
+    "source": "VK castle backdrop set (v0.13.2, RealmRepaintPipeline.md §10)",
+    "pipeline": "Tools/map_objects/rig_vk_castle.py (objectkit Top edge / Trace + drawn shapes)"
+  },
+  "sockets": [
+    {
+      "name": "goal",
+      "at": [
+        -107.5,
+        -504
+      ]
+    }
+  ]
+}

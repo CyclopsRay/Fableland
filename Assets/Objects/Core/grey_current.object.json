@@ -1,0 +1,34 @@
+{
+  "id": "core.grey_current",
+  "displayName": "Greybox: current (lift)",
+  "realm": "core",
+  "category": "greybox",
+  "colliders": [
+    {
+      "role": "soft",
+      "shape": "rect",
+      "center": [
+        0,
+        -192
+      ],
+      "size": [
+        64,
+        384
+      ],
+      "tags": [
+        "lift"
+      ],
+      "soft": {
+        "medium": false,
+        "flowY": -6
+      }
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "A greybox kind (MapObjects.gdd phase 1): its one collider gives the role, tags and tuning; each placed instance gives its own geometry (PlacedObject.Geometry)."
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "vk.castle_tub_tree",
+  "displayName": "Potted Pomegranate",
+  "realm": "vk",
+  "category": "plant",
+  "art": {
+    "sprite": "res://Assets/Sprites/Tiles/VanillaKingdom/Backdrop/Castle/vkc_tub_tree.png",
+    "pivot": [
+      126.5,
+      288
+    ]
+  },
+  "colliders": [
+    {
+      "role": "solid",
+      "name": "tub",
+      "shape": "rect",
+      "center": [
+        0,
+        -22
+      ],
+      "size": [
+        118,
+        44
+      ],
+      "tags": [
+        "rim"
+      ]
+    },
+    {
+      "role": "soft",
+      "name": "crown",
+      "shape": "ellipse",
+      "center": [
+        0,
+        -160
+      ],
+      "size": [
+        250,
+        190
+      ],
+      "tags": [
+        "crown",
+        "skyCover"
+      ],
+      "soft": {
+        "stagnationIndex": 0.3
+      }
+    }
+  ],
+  "replaces": [
+    "deco.vkc_tub_tree"
+  ],
+  "tags": [
+    "castle"
+  ],
+  "provenance": {
+    "source": "VK castle backdrop set (v0.13.2, RealmRepaintPipeline.md §10)",
+    "pipeline": "Tools/map_objects/rig_vk_castle.py (objectkit Top edge / Trace + drawn shapes)"
+  }
+}

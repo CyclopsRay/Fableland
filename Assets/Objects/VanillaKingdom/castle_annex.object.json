@@ -1,0 +1,59 @@
+{
+  "id": "vk.castle_annex",
+  "displayName": "Castle Annex",
+  "realm": "vk",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Sprites/Tiles/VanillaKingdom/Backdrop/Castle/vkc_annex.png",
+    "pivot": [
+      148.5,
+      427
+    ]
+  },
+  "colliders": [
+    {
+      "role": "solid",
+      "name": "block",
+      "shape": "polygon",
+      "points": [
+        [
+          -132.5,
+          -398
+        ],
+        [
+          131.5,
+          -389
+        ],
+        [
+          131.5,
+          -357
+        ],
+        [
+          114.5,
+          -347
+        ],
+        [
+          111.5,
+          -1
+        ],
+        [
+          -132.5,
+          0
+        ]
+      ],
+      "tags": [
+        "rooftop"
+      ]
+    }
+  ],
+  "replaces": [
+    "deco.vkc_annex"
+  ],
+  "tags": [
+    "castle"
+  ],
+  "provenance": {
+    "source": "VK castle backdrop set (v0.13.2, RealmRepaintPipeline.md §10)",
+    "pipeline": "Tools/map_objects/rig_vk_castle.py (objectkit Top edge / Trace + drawn shapes)"
+  }
+}
