@@ -1,0 +1,395 @@
+# Vanilla Kingdom — the map pool (v0.14)
+
+**Status: DRAFT for the owner's review** (written 2026-11-30 from the owner's brief of that day).
+Coordinates live in `Docs/VanillaKingdomMaps/blueprints.json` (one source for the sketches, this
+document and the map builder); sketches in `Docs/VanillaKingdomMaps/sketches/`. The engine work
+these maps need is `Docs/MapObjects.gdd`. Art direction is the realm's look C
+(`Docs/Art/Realms/VanillaKingdom/README.md`, concepts `VKC-VK-TOWN-A/B`, `-CITY-A`, `-CASTLE-A`).
+
+> The owner (2026-11-30): "A map doesn't need to be very big, but it need to be well defined. What
+> is the goal, what is the ideology of the map, what make the map interesting, what kind of hazard
+> and foes can live … A map has its own language, so different protagonists with different
+> abilities can go cross and adapt to them."
+
+## 1. What this replaces
+
+Every map the Vanilla Kingdom deals today leaves the pool when these land: the four generated
+band maps (`beach_sea_level`, `beach_low_ground`, `beach_high_ground`, `beach_boss_arena`), the
+owner's five hand-made maps (`seashore`, `seashore_1/3/4/5`), and the two v0.13.2 showcase maps
+(`harbour_town`, `castle_sea_wall` — their art is reused). The ten maps below are built with the
+object editor (`MapObjects.gdd`), not the 1 m tile grid.
+
+## 2. The tiers — one kingdom, from the sea up to the castle
+
+The kingdom is read as a climb: the shore, the old town by the water, the city on the hill, the
+castle at the top. Each tier is a terrain band the run already deals (`MapCreation.gdd` §9).
+
+| Tier | Band | Maps | Its grammar |
+|---|---|---|---|
+| **The Shore** — the port and the beach | `sea-level` | S1 Sunset Beach · S2 Harbour Quay | Open and flat by the water. Few hard walls; height comes from furniture and things that float. The sea is the edge and a threat. |
+| **Lower Town** | `low-ground` | L1 Fishermen's Row · L2 Market Day · L3 Pomegranate Orchard | **Flat ground, a few low houses, many crabs and gulls.** Every house is jumpable: a roof's highest point is **≤ 6.5 m** (a ground jump rises 8 m; 6 m lands clean). Roofs are standable. |
+| **Upper City** | `high-ground` | H1 Windmill Hill · H2 Bell Terraces · H3 Arcade & Canal | **Complex and layered.** More standing points in the middle; houses of two and three storeys with marked rooftops and balconies; columns to hide behind; gardens, tall towers, the windmill. |
+| **Vanilla Castle** | boss (LV4) | B1 Castle Sea Wall · B2 The Royal Garden | Built for one boss: two perches within one flight of each other (`FOES.gdd` §8.5). |
+
+Ten maps, every tier at least two. Every ordinary map serves all four ordinary goals (claim,
+protect, destroy, slaughter) and every hardship level; the boss maps serve `boss` at LV4.
+
+### 2.1 Rules every VK map keeps
+
+- **Small and readable.** 52–72 m wide, 24–40 m tall: one and a half to two screens (a screen is
+  36 × 20.25 m). The whole idea of a map is visible within its first two screens.
+- **The jump budget.** A ground jump rises 8 m and carries about 10 m at 10 m/s (6.5 m for Sifu
+  Pangda). A ledge 6 m up lands clean; gaps are ≤ 4 m unless something carries you. A soft volume
+  is a lift and its top a springboard (`RealmStyleBible.md` §8).
+- **What you can stand on is marked.** Every rooftop, balcony, ledge and deck is a collider of its
+  object with a tag (`rooftop`, `balcony`, `deck`, …); a roof is its real slope, not a box. Below
+  45° is floor; steeper (a dome's sides, a cone roof) slides you off.
+- **Columns hide.** A column (and laundry, and a crown of leaves) is a **screen**: drawn in front of
+  the fighters, it hides whoever stands behind it, and a foe's sight check does not see a hidden
+  body (`MapObjects.gdd` §6). Walls that block bodies are **solid** and are drawn as walls.
+  *Owner question Q1: is that what "columns that block the character (so you can hide?)" meant —
+  or should columns be solid?*
+- **Sealed.** Solid floor edge to edge and the map's bounds closed on both sides (`MapObjects.gdd`
+  §9 — the bounds seal themselves; no more hand-built edge walls).
+- **Foes.** Crabs walk, patrol and turn at walls; gulls fly at a fixed height set by their nest
+  and poop on whatever is below (`FOES.gdd` §3–4). A map sets the mix and where the nests are.
+- **Marked for every goal.** One spawn, two respawns, crab and gull nests, five claim points, one
+  protect point, three destroy points (boss maps: two perches and two helper nests).
+
+### 2.2 Coordinates
+
+`x` is metres from the map's west edge; `h` is metres **above the map's main floor** (h = 0), up
+positive. The builder turns them into pixels (64 px/m). Sizes are the intended look; the builder
+fits each to its finished art and keeps every reach in §2.1 true.
+
+## 3. The maps
+
+### S1 · Sunset Beach — *"Two fronts, and the calm that kills"* (sea-level, 72 × 30 m)
+
+**The idea.** The kingdom's first map, the owner's original beach remade in look C. Crabs own the
+sand and gulls own the sky, so you are always squeezed between two fronts. The beach is flat and
+open — nowhere to hide — and every safe spot is a piece of furniture: a lounger lifts you out of a
+crab's reach, a palm crown is a slow, sticky perch, a cloud holds you only a moment, the lifeguard
+tower is the one real high ground. A campfire burns in the middle of the best landing ground, so
+every jump asks *where will I come down?* And caution is punished: go too long without a scratch
+and the sea comes for you. **The calm is the hazard.**
+
+**What happens.**
+- Loungers (tops at 1.4 m) are **crab-safe**: a crab cannot reach a body on one (checked against
+  the redrawn crab's contact box — the owner's doubt — `MapObjects.gdd` §11). Gulls still can.
+- Five clouds drift ±2 m. A cloud is a **temporary perch**: it holds a body 1.5 s, then thins and
+  lets it drop; it re-forms after 4 s.
+- **Tsunami on calm.** If no protagonist has taken damage for **25 s** (owner TBD; the Unity beach
+  used 60 s), or someone lingers 5 s at the waterline, the sky greys (3 s) and a wave sweeps in from
+  the sea (east → west). Everything below **h 9** is hit (35 % max HP, shove). Safe: the tower roof
+  (9.5), the top of a palm crown (10), the clouds. Cooldown 20 s after it passes.
+- The campfire burns (`FireHazard`) — the log benches beside it are low perches.
+
+**Foes.** Crab 60 / gull 40. Crab nests on the sand and at the waterline (crabs walk up out of the
+sea); gull nests high at both ends, gulls patrolling at cloud height.
+
+**Goals.** Claim: tower roof, lounger 1, palm A's crown, sandcastle B's top, above cloud 3 · Protect:
+the tower deck · Destroy: both sandcastles, umbrella 2.
+
+**How the kits read it.** Pomegraknight plunges from a lounger onto a crab's soft shell (double
+damage from above); PumpKing's head runs the whole flat beach; Pixolotl's rising bubbles reach
+the clouds; Sifu Pangda's Falling Crane drops from a cloud onto the sand.
+
+### S2 · Harbour Quay — *"The sea keeps time"* (sea-level, 64 × 32 m)
+
+**The idea.** The port of `VKC-VK-TOWN-A`. The quay is solid, safe and crowded; everything of
+value is out on the water, and everything on the water moves to one slow rhythm. Boats rise and
+fall on the swell, the crane's net swings out over the harbour and back, the lighthouse waits at
+the harbour mouth. You cross by **timing**, not by height. Miss the beat and you are swimming.
+
+**What happens.**
+- Three moored boats **bob** (±0.4–0.5 m, periods 3.6 / 4.4 / 5.0 s, out of phase), so the gaps
+  between them open and close. The sailboat's mast has a crow's nest at 9 m.
+- The **crane**: a fixed post and a jib you can stand on (11 m); along the jib a trolley carries a
+  **cargo net** (a one-way platform) on a loop — lifted on the quay, carried over the water, lowered
+  to the boats and back (14 s, 1.5 s holds). It is the lift to the jib and the ferry to the boats.
+- The harbour is water: fall in and you swim (`MapCreation.gdd` §2.2a); the quay steps lead out.
+- The **lighthouse** on its rock: ledges at 0 and 5 m, a gallery at 11 m — the shore's tall tower
+  and the answer to "lighthouse (do we need?)": yes, here, as the place you sail to.
+
+**Foes.** Crab 50 / gull 50. Crabs on the quay and on the lighthouse rock; gulls nest on the
+lighthouse and the mast and hold the air over the boats.
+
+**Goals.** Claim: the jib's end, the crow's nest, the lighthouse gallery, the house roof, the
+fishing boat's cabin roof (it bobs) · Protect: the quay in front of the stalls · Destroy: stall 1,
+the crates, the bollard.
+
+**How the kits read it.** A slow fighter (Sifu Pangda) rides the net; a quick one hops the boats
+on the beat; PumpKing's Soul Form floats over the water; Pixolotl can rewind a missed jump.
+
+### L1 · Fishermen's Row — *"Roofs or street: pick your enemy"* (low-ground, 60 × 24 m)
+
+**The idea.** A flat street of five one-storey cottages. Two lanes run the map side by side: the
+**street**, which belongs to the crabs, and the **rooftops**, which belong to the gulls. Every house
+is one jump high (eaves 3.5–4 m, ridges 5.5–6.5 m), so you can change lanes anywhere — but every
+lane change costs time in the air. Washing lines strung between the roofs let you run the roof lane
+without touching the street.
+
+**What happens.**
+- Pitched roofs are real slopes (20–27°) you walk up and down; flat-roofed cottages are terraces
+  (one with a lemon tree in a pot, one with a pergola at 7.5 m — the row's high point).
+- **Washing lines** sag under you and give a small bounce (a springboard of 3 m); the sheets hanging
+  from them are screens — a fighter behind a sheet is hidden.
+- In the street: upturned boats (curved tops at 1.2 m), drying nets (soft: they slow you), crab
+  pots (the crab nests, and the destroy targets).
+
+**Foes.** Crab 65 / gull 35 — the street is crowded; gulls patrol just above the ridges (10–12 m).
+
+**Goals.** Claim: the three ridges, the pergola, upturned boat 1 · Protect: the middle of the
+street, under the tallest roof (the protect goal forces you down into the crabs) · Destroy: the
+three crab pots.
+
+### L2 · Market Day — *"Bounce around the fountain"* (low-ground, 56 × 26 m, symmetric)
+
+**The idea.** A small plaza: two market stalls on each side, a fountain in the middle, a
+two-storey house closing each end. The ground is flat, but nothing here is slow: the stalls'
+striped **awnings throw you higher than any jump**, and the fountain's **jet lifts you** up into the
+sky. The plaza is a ring of launchers around a lift. The skill is choosing where you come down —
+gulls wait above, crabs below.
+
+**What happens.**
+- Four awnings are **springboards** (landing on one launches you to 12 m); the counters under them
+  are low perches.
+- The **fountain**: a round basin (curved rims, shallow water), a pillar and a dish at 4 m, and the
+  **jet** — an upward current from the dish to 13 m (hold inside and it carries you up; jump out at
+  the top). A claim point floats at the jet's top.
+- The end houses: balconies at 6 m, roof terraces at 10 m — reached from a bounce.
+- Two pomegranate trees in tubs (soft crowns).
+
+**Foes.** Crab 50 / gull 50. Crabs nest under the outer stalls; gulls hover over the stalls.
+
+**Goals.** Claim: the jet's top, the dish, both balconies, the west roof · Protect: the fountain's
+dish (gulls come at it from above; crabs only from LV6, when they jump) · Destroy: stalls 2 and 3,
+the west house's door.
+
+### L3 · Pomegranate Orchard — *"The harvest falls"* (low-ground, 60 × 24 m)
+
+**The idea.** Pomegraknight's home ground: a flat orchard of four pomegranate trees around a
+farmhouse. The trees are everything. Inside a crown **the gulls cannot see you** (sky cover); hit a
+trunk and **the fruit falls** on whoever is below. Low stone walls pen the crabs into fields (a crab
+turns at a wall).
+
+**What happens.**
+- Tree crowns (3–8.5 m) are soft volumes tagged **sky cover**: a body inside is hidden from gulls'
+  sight.
+- **Shake a tree**: any hit on a trunk drops three pomegranates from its crown; each bursts where it
+  lands (25 damage to foes within 1.5 m). 15 s per tree.
+- The farmhouse: a pitched roof (ridge 6 m), a terrace wing (4 m) and a dovecote on the ridge
+  (top 8.5 m, the map's high point). A hay cart (bed 1.5 m, hay soft) and a well (roof frame 3.5 m).
+- Walls at 1.2 m split the orchard into three fields.
+
+**Foes.** Crab 55 / gull 45. Gulls patrol just over the crowns and dive at whoever is outside them.
+
+**Goals.** Claim: tree 1's crown, the dovecote top, tree 3's crown, the well's roof, the east wall's
+top · Protect: the farmhouse yard · Destroy: the hay cart, the well, the terrace door.
+
+### H1 · Windmill Hill — *"Ride the wind"* (high-ground, 56 × 40 m, symmetric) — the owner's design
+
+**The idea** (the owner's words, built as given). "The major is big windmill, which keeps spinning,
+and a lot of seagulls flying around. The fans are softvolumes and you need to always control your
+position to jump among them, to collect the target that also tag to the fans. 2 trees sits on
+besides to provide a jump point to jump back to the fans, and a balcony at the middle of the fans
+to stay (and also a point that generate the wonder item). It is symmetric, the goal is simple, but
+what happen in the map is interesting."
+
+**What happens.**
+- A hill: flat foot both sides, 1:2 slopes up to a plateau at 6 m, the mill's round stone tower in
+  the middle (8 m wide, cap to 26 m).
+- **Four sails turn** clockwise around the hub at 21 m (20°/s, one turn in 18 s; reach 13 m, so a
+  sail's tip passes 2 m above the plateau). Each sail is a **soft volume that carries you round**:
+  enter it when it sweeps low, hold Up to climb it, jump off at the height you want.
+- **Claim points ride the sail tips** (one per sail, 12 m out): you collect them while they turn.
+- The **hub balcony** (19 m): the place to stand still, and where the wonder item appears (`item`
+  socket — the claim's last core, and the drop point once fights drop items, `FOES.gdd` §7).
+- **Two tall trees** on the slopes (crowns 6–16 m) — the way back up to the sails after a fall.
+- Miller's huts at the foot of each slope (roofs 4.5 m).
+
+**Foes.** Gull 65 / crab 35 — a flock circling the sails (patrol 24–30 m); crabs climb the slopes.
+
+**Goals.** Claim: the four sail tips, the hub balcony · Protect: the hub balcony · Destroy: the two
+grain-sack piles on the plateau, the east slope's cart.
+
+### H2 · Bell Terraces — *"Climb to the bell"* (high-ground, 56 × 38 m, symmetric)
+
+**The idea.** From `VKC-VK-TOWN-B`: terraced gardens stepping up the hill on both sides to a
+piazza and its bell tower. King of the hill: everything climbs toward the middle, and the higher
+you are the more you see and the more you are seen. **The bell is the map's voice** — ring it to
+clear the sky and shake the crabs off, but then everyone knows where you are.
+
+**What happens.**
+- Terraces at 4 m and 8 m (retaining walls you jump; a 40° stair between the two on each side),
+  the piazza at 12 m. A house built into each upper terrace: its flat roof extends the piazza.
+- Pergolas on the lower terraces: vine-covered tops at 8 m (bridges to the upper terrace); their
+  posts are screens.
+- The **bell tower**: a ledge round the belfry at 18 m, the eave ring at 24 m, the dome's top at
+  26.6 m (its sides slide). **The bell** hangs at 20.5 m: any hit rings it (20 s cooldown) — foes
+  within 10 m are knocked back, gulls scatter for 5 s, and every crab within 20 m turns on the
+  ringer for 5 s.
+- Cypresses (tall, narrow soft volumes) at the foot of each side; a well on the piazza.
+
+**Foes.** Crab 50 / gull 50. Crabs start on the lower terraces; gulls circle the tower (20–26 m).
+
+**Goals.** Claim: the belfry ledge, the dome's top, both pergolas, the well · Protect: the piazza
+· Destroy: the well and the two houses' doors.
+
+### H3 · Arcade & Canal — *"Hide in the colonnade, strike across the water"* (high-ground, 60 × 34 m)
+
+**The idea.** From `VKC-VK-CITY-A`: a colonnade on the west, tall houses on the east, a canal
+between them crossed by one bridge. The first map where **hiding** matters: the colonnade's columns
+are screens, so the arcade is a place to lose your pursuers and ambush them; the houses' balconies
+across the water are the long sight lines. The bridge is the only straight way across, and the
+protect point sits on it.
+
+**What happens.**
+- The colonnade: five columns (screens) under a gallery at 5.5 m, a roof terrace at 11 m with two
+  orange trees in pots.
+- The canal: water 3 m below the plaza, a ramp down into it at each bank (fall in, walk out); the
+  bridge spans the middle 12 m.
+- East: a three-storey house (balconies 5 and 9.5 m, flat roof 14 m) and a two-storey one (balcony
+  7 m, pitched roof to 14 m). An orange tree in a big pot on the east bank.
+
+**Foes.** Gull 55 / crab 45. Gulls patrol 16–20 m and lose you in the colonnade.
+
+**Goals.** Claim: the colonnade roof, the gallery, the high balcony, the pitched roof's ridge, the
+bridge · Protect: the middle of the bridge · Destroy: the three potted orange trees.
+
+### B1 · Castle Sea Wall — *"Hold the wall"* (boss, 60 × 32 m)
+
+**The idea.** `VKC-VK-CASTLE-A`, rebuilt with objects (the v0.13.2 art reused): a long, straight,
+exposed wall walk between two strong points. The gatehouse is yours; the sea tower is the boss's —
+he holds its balcony with the height advantage, and the annex below it is the step that brings
+you to him. Two potted pomegranate trees are the only cover on the walk.
+
+**What happens.** The gatehouse top at 6 m (west), the annex top at 6 m and the tower balcony at
+9 m (east, one hop apart), the tubs (solid tubs, soft crowns) on the walk.
+
+**Boss.** Perches: the tower balcony (first — farthest from the spawn), the annex top (6.5 m away).
+Helper nests: the gatehouse top and the middle of the walk. Spawn at the gatehouse's foot.
+
+### B2 · The Royal Garden — *"The King's lawn"* (boss, 52 × 30 m, symmetric)
+
+**The idea.** The castle's formal garden: terraces at both ends, clipped hedges you can stand on,
+round topiary you can hide in, rose arches, and in the middle a **gazebo** whose dome is the
+highest point — but only its very top holds you (round: its sides slide). The boss holds court on
+the far terrace and the rose arch below it; the gazebo between you is contested height.
+
+**What happens.** Terraces at 6 m (west: the player's; east: the boss's), hedges 2.5 m (solid,
+standable), topiary (soft), rose arches with tops at 5 m, the gazebo: a plinth at 1 m, four thin
+columns (screens), the entablature ring at 7 m, the dome's top at 10.5 m. Small round fountains at
+the terraces' feet are the steps up.
+
+**Boss.** Perches: the east terrace (first), the east rose arch (15 m away). Helper nests: the
+gazebo's plinth and the east hedge. Spawn on the west terrace.
+
+## 4. The object catalogue — the variants to place
+
+Every object is a kind in `MapObjects.gdd` terms: its art, its own colliders (drawn on the art) and
+its tags. **Art:** *have* = exists (may need cutting or colliders), *new* = to make with Tripo in look
+C (`Docs/Art/RealmRepaintPipeline.md` §10; always from a look-C concept as the input picture).
+
+| Kit | Kind | Size (m) | Colliders / behaviour | Maps | Art |
+|---|---|---|---|---|---|
+| Shore | `vk.sun_lounger` | 3.5 × 1.4 | one-way top `crabSafe` | S1 | new (look-B one exists) |
+| Shore | `vk.beach_umbrella` | 3 × 3.2 | one-way canopy | S1 | new |
+| Shore | `vk.lifeguard_tower` | 4.5 × 9.5 | one-way deck 6, one-way roof 9.5 | S1 | new (look-B one exists) |
+| Shore | `vk.palm_coconut` ×3 | 6 × 10 | soft crown; leaning variants | S1 | new |
+| Shore | `vk.campfire` | 2.5 × 1.6 | fire hazard; animated flame | S1 | new |
+| Shore | `vk.log_bench` | 2 × 0.5 | one-way top | S1 | new |
+| Shore | `vk.sandcastle` ×2 | 2.5 × 1.6 | solid, standable; destroy target | S1 | new |
+| Shore | `vk.cloud` S/M/L | 4/5/6 × 2 | one-way, **temporary**, drifts | S1 | new |
+| Shore | `vk.rocks_shore`, `vk.breakwater` | 2–3 × 3 | solid (edge seal look) | S1 | new |
+| Shore | `ground.vk_sand` (look C) | strip | terrain | S1 | new |
+| Harbour | `ground.vkt_quay` | strip | terrain | S2 | have |
+| Harbour | `vk.house_harbour` | 9 × 9.5 | one-way balcony 5, roof terrace 9.5 | S2 | cut from TOWN-A ("Building 1") |
+| Harbour | `vk.market_stall` ×2 | 4 × 4 | one-way awning (sloped), counter 1.2 | S2, L2 | cut from TOWN-A props |
+| Harbour | `vk.crate_stack`, `vk.bollard` | 3 × 3 | solid | S2 | cut from TOWN-A props |
+| Harbour | `vk.crane` (post + jib + trolley net) | 20 × 11 | post solid, jib one-way, **net moves on a path** | S2 | cut from TOWN-A props + new net |
+| Harbour | `vk.boat_rowing`, `vk.boat_fishing`, `vk.boat_sail` | 4–6 × 2–14 | one-way deck(s), **bob**; mast + crow's nest | S2 | variants exist at far scale → new near-scale sheet |
+| Harbour | `vk.lighthouse` + rock | 7 × 20 | rock solid ledges, gallery one-way, dome round | S2 | variants exist at far scale → new near-scale |
+| Lower town | `vk.cottage_pitched` ×3 | 8–14 × 5.5–6.5 | roof slopes one-way `rooftop`; chimney solid | L1 | new |
+| Lower town | `vk.cottage_flat` ×2 | 6 × 4.5 | terrace one-way `rooftop`; pergola one-way | L1 | new |
+| Lower town | `vk.washing_line` | 3–4 m span | sagging one-way, **springboard 3 m**; sheets = screen | L1 | new |
+| Lower town | `vk.upturned_boat` | 4 × 1.2 | solid, curved top | L1 | new |
+| Lower town | `vk.net_frame` | 2 × 2.5 | soft (slows) | L1 | new |
+| Lower town | `vk.crab_pot` | 1 × 0.8 | nest + destroy target | L1 | new |
+| Lower town | `vk.awning_stall` ×2 | 5 × 3.9 | one-way awning **springboard 12 m**; counter | L2 | new (stripe of TOWN-A) |
+| Lower town | `vk.fountain` | 10 × 4.4 (+ jet) | round rims solid, water soft, pillar solid, dish one-way, **jet = upward current** | L2 | new (CITY-A has one) |
+| Lower town | `vk.house_2storey` ×2 | 6–9 × 10 | one-way balcony 5–7, roof terrace | L2, S2, H3 | new |
+| Lower town | `vk.pomegranate_tub` | 3 × 5.5 | tub solid, crown soft | L2, B1 | have (castle tub tree) |
+| Orchard | `vk.pomegranate_tree` ×2 | 7 × 8.5 | crown soft `skyCover`, **shake → fruit** | L3 | new |
+| Orchard | `vk.farmhouse` | 13 × 8.5 | pitched roof, terrace, dovecote top | L3 | new |
+| Orchard | `vk.stone_wall_low`, `vk.hay_cart`, `vk.well` | 1–4 × 1–3.5 | solid / one-way + soft / round rim | L3, H2 | new |
+| Upper city | `vk.windmill` (tower + cap + **sails** part + hub balcony) | 8 × 26, sails r 13 | tower solid, cap round, **sails rotate, soft, carry**, attach sockets | H1 | new |
+| Upper city | `vk.cypress`, `vk.umbrella_pine` | 3–5 × 14–16 | soft crown | H1, H2 | new |
+| Upper city | `vk.miller_hut`, `vk.grain_sacks` | 4 × 4.5 | roof one-way; solid | H1 | new |
+| Upper city | `ground.vk_terrace` + `vk.stair_40` | strip / 4.8 × 4 | terrain; slope | H2 | new (TOWN-B) |
+| Upper city | `vk.bell_tower` (+ `vk.bell`) | 8 × 27 | belfry ledge, eave ring, dome round; **bell: hit → toll** | H2 | cut from TOWN-B + new whole |
+| Upper city | `vk.pergola` | 3–5 × 8 | vine top one-way; posts screens | H2 | cut from TOWN-B |
+| Upper city | `vk.colonnade` (bay module) | 4 × 11 | columns **screens**, gallery one-way, roof one-way | H3 | cut from CITY-A + new |
+| Upper city | `vk.house_3storey`, `vk.house_2storey_pitched` | 8–9 × 14 | balconies, roofs | H3 | new (CITY-A) |
+| Upper city | `vk.bridge_canal`, canal water | 12 × 1 | solid deck; water | H3 | cut from CITY-A |
+| Upper city | `vk.orange_pot` | 2 × 4 | tub solid, crown soft | H3 | cut from CITY-A |
+| Castle | parapet, arcade, gatehouse, tower, annex, tub tree | have | colliders drawn on them (replace the invisible ledges) | B1 | have (v0.13.2) |
+| Garden | `vk.gazebo` | 8 × 11 | plinth solid, columns screens, ring one-way, **dome round** | B2 | new |
+| Garden | `vk.hedge` ×2, `vk.topiary` ×2, `vk.rose_arch` | 3–5 × 1.5–5 | solid / soft / one-way top | B2 | new |
+| Garden | `vk.garden_fountain`, `vk.balustrade` | 3 × 0.9 | round rim; one-way | B2 | new |
+| Every map | backdrop layer sets (sky, far, middle, near) | — | none | all | Town and Castle sets have; Beach, Orchard, Hill, Garden new |
+
+## 5. New things the maps ask of the engine
+
+Each is specified in `MapObjects.gdd`; listed here so the design can be checked against it.
+
+| # | Mechanic | Used by |
+|---|---|---|
+| N1 | Objects placed anywhere (not on the 1 m grid), overlapping, flipped, rotated | all |
+| N2 | Colliders drawn on each object: polygons (concave), polylines (sloped roofs), arcs (domes, rims) | all |
+| N3 | Moving parts — rotate (sails), path (crane net), bob (boats), drift (clouds), sway (mast) — deterministic from the fight clock; riders carried | H1, S2, S1 |
+| N4 | Things attached to a moving part (claim points on the sails, a core on a boat) | H1, S2 |
+| N5 | A soft volume that carries what is inside with its own motion | H1 |
+| N6 | Temporary perch (holds 1.5 s, re-forms 4 s) | S1 |
+| N7 | Springboard (launch height per kind) | L1, L2 |
+| N8 | Screens: drawn over fighters, hide them from foes' sight; sky cover (hidden from gulls only) | L1, L3, H2, H3, B2 |
+| N9 | Interactive objects: shake a tree (fruit drop), ring a bell (toll) | L3, H2 |
+| N10 | Map events: the tsunami on calm (and on lingering at the waterline) with a safe line | S1 |
+| N11 | Crab-safe surfaces measured, not assumed | S1 |
+| N12 | Map bounds that seal themselves | all |
+
+## 6. Building order and acceptance
+
+1. **Engine** (`MapObjects.gdd` phases 1–5) — a session of its own.
+2. **Art** (§4, in this order: beach kit · windmill · cottages, stalls, fountain · orchard · city
+   houses, colonnade, bell tower, terraces · harbour pieces at near scale · garden) — a session of
+   its own; every picture sent to the owner.
+3. **Maps**, by tier, each first as a greybox from `blueprints.json` (shapes only) and played, then
+   dressed with its art. A map is accepted when: every claim point is reachable by every protagonist
+   (the run check walks it), the content check passes, the in-engine capture matches this page's
+   idea, and the owner has seen it.
+4. **Retire** the eleven old VK maps (§1) once the ten pass; the content check must still find a VK
+   map for every band and the boss.
+
+## 7. Open questions for the owner
+
+- **Q1** Columns: screens you hide behind (proposed) or solid walls?
+- **Q2** Sunset Beach's calm timer: 25 s (proposed), or the Unity beach's 60 s?
+- **Q3** The tier split 2 / 3 / 3 / 2 (shore / lower town / upper city / castle), or another?
+- **Q4** Fruit from a shaken tree: damage to foes only (proposed), or also a small heal for whoever
+  catches one?
+- **Q5** VK's own boss (BOSS Pomegraknight?) is not built; boss maps are designed for the stand-in
+  (BOSS PumpKing) and its perch rule. Keep it so for now?
+
+## Decisions log
+
+- **2026-11-30 — ten maps in four tiers, each map with one language.** The owner asked for at least
+  two variants per tier and ten maps; the shore gets two (the beach and the port are its two faces),
+  the lower town and upper city three each (their grammar has the most room for variety), the castle
+  two. Each map is built around one idea a player can name after one fight.
+- **2026-11-30 — coordinates in one blueprint file.** The owner: "we should have a list of object
+  variants to place, and you already have their coordinates." The sketches, this page and the map
+  builder read one file, so a moved object cannot disagree between them.
+- **2026-11-30 — the lighthouse goes in the port.** It is the shore tier's tall tower and S2's
+  destination, and stays a landmark in other maps' backdrops.

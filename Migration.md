@@ -9,6 +9,19 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.14.1** — **The Vanilla Kingdom's map pool and the map-object editor, designed** (docs and a
+  sketch tool; no game code). The owner (2026-11-30) asked for ten VK maps in tiers (port, lower
+  ground, higher ground, boss; at least two each), each with its own "language", replacing every VK
+  map shipped today, and for a map editor that places objects freely and gives each object its own
+  drawn collision (lines, curves, functions), with moving and interactive objects to come.
+  `Docs/VanillaKingdomMaps.gdd`: S1 Sunset Beach (the original Unity beach remade: crab-safe loungers,
+  temporary clouds, the tsunami on calm), S2 Harbour Quay, L1 Fishermen's Row, L2 Market Day,
+  L3 Pomegranate Orchard, H1 Windmill Hill (the owner's design), H2 Bell Terraces, H3 Arcade & Canal,
+  B1 Castle Sea Wall, B2 The Royal Garden; the object catalogue; questions Q1–Q5. Coordinates:
+  `Docs/VanillaKingdomMaps/blueprints.json`, drawn by `Tools/realm_maps/blueprint_sketch.py`.
+  `Docs/MapObjects.gdd`: map format 4 (terrain stays on the grid; objects anywhere; object kinds in
+  `res://` carry art, colliders, sockets, parts, motion and behaviours), the editor's Objects mode,
+  the collider studio, checks, budgets, five build phases.
 - **0.14.0** — **v0.13 closed; v0.14 begins.** The owner (2026-11-30): "we can jump to v 0.14 now.
   Main page and save page all done. Then we'll start a new chat". The version trio and the hand-off
   only: `HANDOFF.md` §0 is rewritten as the next chat's starting point (where the work is, what

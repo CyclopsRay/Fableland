@@ -19,6 +19,17 @@ fighter's own ult ring kept between fights) **v0.12.14** (the owner's style pick
 done. Then we'll start a new chat". This section is the state of the game at v0.14.0; §0a is the
 v0.13 line as it landed, kept for its details; §1 onward is older.*
 
+- **v0.14's goal (the owner, 2026-11-30):** rework the map editor and give the Vanilla Kingdom a
+  pool of ten designed maps that replaces every VK map shipped today. **v0.14.1** wrote the design:
+  `Docs/VanillaKingdomMaps.gdd` (four tiers — shore, lower town, upper city, castle — ten maps, each
+  with its "language"; the object catalogue; open questions Q1–Q5) with every coordinate in
+  `Docs/VanillaKingdomMaps/blueprints.json` (sketches: `Tools/realm_maps/blueprint_sketch.py --png`
+  → `Docs/VanillaKingdomMaps/sketches/`), and the editor rework `Docs/MapObjects.gdd` (format 4: free
+  objects whose kinds carry their own drawn colliders, motion, behaviours, map events; five build
+  phases). This chat's branch `claude/vanilla-kingdom-map-variants-8593bf` is v0.14's integrator; the
+  engine and the art run as sessions cut from it, committing unversioned with hand-offs in
+  `Docs/_handoff/`. The owner's original beach was the Unity `MainArena.unity`
+  (`/Users/cyclops/GloryOfFableland`): its layout is S1's source.
 - **Where:** `main` = `LocalTimeScale` = origin = v0.14.0 once pushed (v0.13.7 `ea81273` before
   it). The main checkout `/Users/cyclops/fableland` (on `LocalTimeScale`) holds the owner's
   uncommitted `project.godot` and untracked art (`Assets/Arts/`, `Pomegraknight/Poster/`,

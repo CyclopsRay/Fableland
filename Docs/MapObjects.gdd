@@ -1,0 +1,262 @@
+# Map Objects GDD — free placement and drawn collision (map format 4)
+
+**Status: DESIGN, to build in v0.14** (written 2026-11-30 from the owner's brief). Extends
+`Docs/MapCreation.gdd` (format 3: the 1 m grid); the maps it is built for are
+`Docs/VanillaKingdomMaps.gdd`. Engine law: `Docs/Tech/T10`/`T20`/`T40`; read `KNOWLEDGE.md` first.
+
+> The owner (2026-11-30): "The current creator is not very fine-grained … in the future a lot of
+> features cannot be installed. Like moving objects, interactive objects, round objects, slopes and
+> such. … we should allow each object to have their collision boundary defined by itself, maybe by
+> functions, curves, lines, no longer by cubes. Then, we should allow to place the objects more
+> freely, not only each meter, and can collide. The way to create the collision layer for each object
+> should also change to maybe functions, or like drawing, use some drawing tools to align within each
+> objects."
+
+## 1. What is wrong with format 3 (why this exists)
+
+| Format 3 today | Consequence |
+|---|---|
+| A tile is anchored to a 1 m cell; a nudge moves it at most ¾ m in quarter cells | Nothing sits where its art wants to; free placement is impossible |
+| One tile per cell per layer | Overlapping things need extra layers (the harbour has 21) |
+| Collision is per tile **kind**: a box, a circle, a convex polygon, or 16 px sub-cell squares | Roofs are staircases of squares; no concave shapes, no lines, no curves |
+| A kind's painted collision is saved in `user://tile_effects_1m.json` | What the owner draws never ships; every checkout disagrees |
+| Art and collision are separate tiles (the castle's ledges are invisible platforms) | Move the art and its ledge stays behind |
+| Nothing moves; nothing reacts | No windmill, no boats, no bell |
+
+## 2. The model
+
+A map keeps its **terrain** on the grid and gains **objects** off it.
+
+- **Terrain** (unchanged): ground strip atlases, autotiled fills, rule zones — painted cell by cell
+  (`MapCreation.gdd` §2). Slopes may stay as terrain blocks or be drawn as objects.
+- **Objects** (new): every other thing — buildings, props, platforms, soft volumes, hazards,
+  decoration, markers. An object is an instance of an **object kind** placed at any point, at any
+  rotation, flipped or not, overlapping anything. Its kind carries its art **and its own colliders**,
+  so the art and what you stand on can never come apart.
+
+Format 4 = format 3 + `Objects` on each layer + `Events` and `Bounds` on the map. Format 3 maps load
+unchanged; a map with no objects is written byte for byte as before. Nothing is migrated by force
+(§12).
+
+## 3. Object kinds — `res://Assets/Objects/<Realm>/<kind>.object.json`
+
+A kind is a data file next to its art, in `res://`, so it ships. Adding a kind is adding a file
+(T00 rule 1): no registry switch.
+
+| Field | Meaning |
+|---|---|
+| `id` | `vk.lifeguard_tower` (realm prefix + name) |
+| `displayName`, `realm`, `category` | palette label; realm filter; `structure`, `platform`, `prop`, `plant`, `water`, `hazard`, `marker`, `decoration`, `interactive` |
+| `art` | `sprite` (res path), `pivot` (px in the sprite — by convention the **middle of the base**, where the thing stands), optional `frames`/`fps` for a looping animation, optional `fx` (`WaterFx`) |
+| `colliders` | list of colliders (§4), in the kind's local frame: px from the pivot, +x right, +y down |
+| `sockets` | named points: `goal`, `item`, `nest`, `spawn`, `attach:<name>` — where markers and children go |
+| `parts` | optional child pieces with their own art, colliders, sockets and **motion** (§7): the windmill's sails, the crane's trolley net, a boat's mast |
+| `behaviours` | optional interactive behaviours (§8) |
+| `tags` | kind-level tags (`house`, `tree`, …) for palette search |
+| `provenance` | prompt, source image, model, pipeline (as the `.tile.json` sidecars today) |
+
+Sizes are never typed: they are the sprite's pixels at 64 px/m (`Units.PixelsPerMeter`).
+
+## 4. Colliders — drawn, not boxed
+
+A collider is a **role** + a **geometry** + **tags**.
+
+| Role | Engine | Notes |
+|---|---|---|
+| `solid` | `StaticBody2D`, layer 3 (Ground) | blocks bodies and shots; its tops are floor where flatter than 45° |
+| `oneway` | `StaticBody2D`, layer 4 (Platform), one-way | lands from above, passes from below; rooftops, balconies, decks, awnings |
+| `soft` | the `SoftVolume` scene | foliage, cloud, water, current; tuning by name (`MapCreation.gdd` §2.2a) |
+| `hazard` | the hazard scene named in the collider | fire, spikes, … (`props.scene` as today) |
+| `trigger` | `Area2D` | events (§9), behaviours (§8) |
+| `screen` | `Area2D` + the object's art drawn above actors | a body behind it is **hidden** (§6) |
+
+| Geometry | Authored as | Built as |
+|---|---|---|
+| `polygon` | points, **concave allowed**, no self-intersection | `CollisionPolygon2D` (solids) — Godot decomposes; `Geometry2D.DecomposePolygonInConvex` for checks |
+| `polyline` | an open chain of points | one `SegmentShape2D` per segment (a sloped roof, a sagging rope, a deck) |
+| `circle`, `capsule`, `rect` | centre/size | the matching shape |
+| `arc` | centre, radius, start/end angle, thickness or `filled` | sampled to a polyline or a polygon (a dome, a basin's rim, an upturned hull) |
+| `bezier` | cubic segments with handles | sampled to a polyline or polygon |
+| `function` | `y = f(x)` over `[x0, x1]` from a small whitelisted expression set (`sin`, `cos`, `abs`, `pow`, `+ − × ÷`, constants) | sampled to a polyline (a wave, a hill's crest) |
+
+- **Sampling** happens at load, at a fixed rule (segment ≤ 8 px or ≤ 6° of turn), so a curve is the
+  same polyline in the editor, the Playtest, the arena and the checks.
+- **Floor or wall** is the slope: flatter than 45° is floor (`Units.FloorSnapPx` keeps feet on it),
+  steeper slides. A dome's sides slide you off; only its top holds you.
+- **Tags** say what a collider is for: `rooftop`, `balcony`, `deck`, `ledge`, `awning`, `column`,
+  `crown`, `skyCover`, `crabSafe`, `water`, `lift`, … The editor colours by tag (§10) and the checks
+  read them (§13).
+- **Flip and rotation** transform the whole kind (art, colliders, sockets, parts) about its pivot.
+  One-way stays "up" in the world after a flip; a rotated one-way platform turns its "up" with it.
+
+## 5. Placement — objects anywhere
+
+`MapLayerData.Objects` is a list of `PlacedObject`, in draw order (list order — T00 rule 3).
+
+| Field | Meaning |
+|---|---|
+| `Id` | short stable id within the map (`o17`) — parents and events point at it |
+| `Kind` | the object kind's id |
+| `X`, `Y` | the pivot in layer pixels (floats; the editor shows metres) |
+| `Rot` | degrees, default 0 (omitted) |
+| `FlipX` | mirror, default false (omitted) |
+| `Parent`, `Socket` | attach to another object (or one of its parts) at a named socket: the child rides it (§7) |
+| `Motion` | per-instance motion override (§7) |
+| `Props` | per-instance values (a nest's foe, a goal's modes, a behaviour's numbers) |
+
+- **No occupancy.** Objects overlap freely; colliders of different objects may touch or cross. The
+  only placement rule left: an object's pivot stays inside its layer.
+- **Markers are objects** (`core.spawn`, `core.respawn`, `core.nest`, `core.goal`, `core.perch`)
+  with a point and props; a goal on a moving sail is just a child of the sail (§7).
+- **One placement answer.** `ObjectPlacement` (pure data, no Godot) turns a placed object into its
+  world transform and every collider/socket into world points — the role `TilePlacement` has for
+  tiles. Editor, Playtest, arena, cards, `mapkit.py` and `render_map_preview.py` ask it or mirror it.
+
+## 6. Screens and sky cover — hiding
+
+- A **screen** collider (a column, laundry, a gazebo post) draws its object above the fighters (the
+  closeview rule of `MapCreation.gdd` §1, per object instead of per layer) and marks every body whose
+  centre is inside it **hidden**.
+- **Sky cover** (a tree's crown) hides a body from **gulls only**.
+- A hidden body fails a foe's sight check (`FOES.gdd` §6): it is not seen, so a foe that loses it
+  goes through its usual misses and de-aggroes. Damage still lands; a hidden body is not invulnerable.
+
+## 7. Motion and attachment — things that move
+
+A part (or a whole object) may move. Motion is a **pure function of fight time** — no physics
+integration, no randomness — so a seed replays it, a paused fight freezes it and the checks can ask
+"where is it at 3.2 s?".
+
+| Motion | Parameters | Example |
+|---|---|---|
+| `rotate` | `degPerSec`, `phaseDeg`, about the part's pivot | the windmill's sails |
+| `pendulum` | `amplitudeDeg`, `periodSec`, `phase` | a hanging sign, a mast's sway |
+| `bob` | `amplitude` (x, y px), `periodSec`, `phase` | a boat on the swell |
+| `path` | points, `periodSec` or `speed`, `mode` (`loop`, `pingpong`), `holdSec` at stops, easing | the crane's net, a cloud's drift |
+
+- **Riders are carried.** A moving `solid`/`oneway` collider is an `AnimatableBody2D` with
+  `SyncToPhysics`, so a fighter standing on it moves with it (Godot's moving-platform handling).
+- **A moving soft volume carries what is inside** with its own velocity at the body's point (for a
+  rotation, ω × r): a fighter in a sail goes round with it (`SoftVolume` gains a carry-by-motion term).
+- **Attachment.** A child placed on a part's socket is parented to it in the scene, so goals, nests,
+  pickups and decoration ride the part. Each child keeps its own role.
+- The clock is the arena's fight clock (it starts at the countdown's end). A realm or a local-time
+  skill does not bend map motion.
+
+## 8. Behaviours — interactive objects
+
+A behaviour is a small C# class implementing `IMapBehaviour` (enter/exit, hit, tick), found by name
+from data (`"type": "temporary"`) — T20's registry pattern; the builders never `switch` on kinds.
+
+| Behaviour | Parameters | Used by |
+|---|---|---|
+| `temporary` | `holdSec`, `reformSec` — a one-way that holds a body that long, then lets it through and fades; back after `reformSec` | clouds (S1) |
+| `springboard` | `launchM` — landing launches the body to that height | awnings (L2), washing lines (L1) |
+| `shake` | `drop` (a projectile kind), `count`, `cooldownSec` — a hit on its trigger drops things from a socket region | pomegranate trees (L3) |
+| `bell` | `radiusM`, `knockback`, `gullFleeSec`, `crabAggroRadiusM`, `cooldownSec` — a hit rings it | the bell (H2) |
+| `breakable` | `hp`, `debris` — a destroy objective that is a real object | sandcastles, crates |
+
+## 9. Map rules — events and bounds
+
+- **`Events`** on the map: `{ "Type": "tsunami", "Trigger": { "CalmSeconds": 25, "LingerZone":
+  [x0, x1], "LingerSeconds": 5 }, "From": "east", "SafeAboveM": 9, "CooldownSec": 20 }` — the calm
+  trigger: no protagonist took damage for `CalmSeconds`. The existing storm sequence and
+  `TsunamiHazard` are reused (`Gameplay.gdd` §A.6.1); the 1×1 trigger tile keeps working.
+- **`Bounds`**: `"sealed"` (default for new maps) builds invisible solid walls on the west and east
+  edges to the map's top, so no map needs hand-built edge walls; the bottom stays as authored.
+
+## 10. The editor — placing objects
+
+The map editor (`MapEditor`, `GridView`) gains an **Objects** mode beside the tile tools.
+
+- **Palette:** object kinds by realm and category, thumbnails from their art, search by tag.
+- **Place:** click to drop at the cursor; **snap** cycles `off · 1 px · ¼ m · ½ m · 1 m`; **drop to
+  surface** (hold Shift) slides the object down until its base meets the collider below.
+- **Select by what you see:** a click picks the topmost object whose art is opaque under the cursor
+  (or whose collider is, with the overlay on). Box select; Tab cycles stacked objects.
+- **Transform:** drag to move, a rotate handle, `F` flip, arrows nudge 1 px (Shift ¼ m), numeric X/Y/Rot
+  in the inspector; duplicate, delete, bring forward / send back (list order), group move.
+- **Attach:** drag an object onto a part's socket to make it a child; the inspector shows the parent.
+- **Motion preview:** a time scrubber plays every motion in the editor; Play runs the Playtest.
+- **Overlays:** standable (green), solid (stone), soft (leaf), water (blue), hazard (orange), screen
+  (violet), trigger (gold), sockets (dots), motion paths (dashed) — the colours of the design sketches.
+- Undo/redo as today (`CommandStack`): one gesture is one step.
+
+## 11. The collider studio — drawing an object's collision
+
+Opened from a kind in the palette (⚙), replacing the 4×4 sub-cell painter for object kinds.
+
+- The kind's art at zoom over a checkerboard; the pivot shown; a 1 m and a 1 px grid.
+- **Tools:** polygon pen · polyline pen · bezier pen (drag handles) · arc/circle · rect · capsule ·
+  vertex edit (move, insert on a segment, delete, numeric entry) · mirror a shape across the pivot.
+- **From the art:** *Trace* (the alpha outline at a threshold, simplified with a tolerance slider —
+  Douglas–Peucker) and *Top edge* (pick an x range; it follows the topmost opaque pixel per column and
+  simplifies it to a polyline — a roof's line in one drag).
+- **Snap** to pixels, to the art's alpha edge, to other shapes' vertices.
+- Each shape gets its role and tags from the inspector; sockets are placed the same way.
+- **Test:** drop a 2 m body onto the object in the studio and watch it land, slide or fall through.
+- **Save** writes the kind's `.object.json` in `res://` when the game runs from the project (a dev
+  run); an exported build cannot save kinds (it shows why). The old `user://` effect store stays only
+  for format-3 tile kinds.
+- **Headless twin:** `Tools/map_objects/objectkit.py` does Trace and Top edge from the command line and
+  writes the same file, so an agent can rig a kind from its art and the owner can refine it in the
+  studio. `render_map_preview.py` draws objects and their colliders.
+
+## 12. Old maps and old kinds
+
+- Format 3 maps load and play as they do. The editor offers **Convert tiles to objects** (selection
+  or whole map): each non-terrain tile becomes an object at its exact pixel place (anchor + nudge),
+  its effect area becoming its kind's colliders; markers become marker objects.
+- A **tile-kind adapter** exposes every existing `TileDef` as an object kind (art = its sprite,
+  colliders = its effect area), so old art can be placed freely at once; a kind rigged in the studio
+  replaces its adapter.
+- Converting the other realms' maps is not part of v0.14.
+
+## 13. Checks (`40-QA.md`)
+
+`MapContentCheck` grows an objects part, and the content and run checks cover the new maps:
+- every kind file parses; every collider is well-formed (a polygon is simple and has an area; a
+  polyline has two points; roles, tags, behaviours and motion types are known); sampling of curves
+  is stable;
+- every shipped map's objects resolve; **parity**: art, colliders and sockets land at the same world
+  points in the Playtest and the arena, flipped and rotated;
+- **motion**: a part's pose at time t is the same on two builds; a body on a moving `oneway` stays on
+  it for a full period; a body in a turning sail is carried round;
+- **physics probes**: a 2 m body dropped on every `rooftop`/`balcony`/`deck`/`ledge` collider lands
+  and stands; on a dome's side it slides; a `crabSafe` top is out of a crab's reach (the redrawn
+  crab's contact box); a `screen` hides a body from a foe's sight check; a `springboard` launches to
+  its height ±0.5 m;
+- every VK map: every claim point is reached by the run check's walker; the map is sealed.
+
+## 14. Budgets (`T40-PERFORMANCE.md`)
+
+Per map: ≤ 600 collision shapes after sampling and decomposition, ≤ 16 moving bodies, ≤ 64 vertices
+per authored polygon, ≤ 12 behaviours ticking. A kind's sprite ≤ 2048 px a side (split larger art
+into parts).
+
+## 15. Build phases — each ends committed, checked and shown to the owner
+
+1. **Data + runtime, static objects:** kinds, colliders (all geometries), `PlacedObject`, format 4
+   load/save round-trip, `ObjectPlacement`, the builders for Playtest and arena, `Bounds`, the
+   tile-kind adapter, the content-check part. Proof: a test map of a few rigged VK kinds plays.
+2. **Editor placement:** the Objects mode of §10 (without motion preview). Proof: a short screen
+   recording / screenshots sent to the owner.
+3. **Collider studio** (§11) and `objectkit.py`. Proof: a VK house rigged both ways.
+4. **Motion and attachment** (§7), the carry term in `SoftVolume`, the editor's motion preview.
+   Proof: a windmill greybox turning with goals on its sails.
+5. **Behaviours and events** (§8, §9), screens and sky cover (§6). Proof: each on a greybox.
+
+The VK maps are built on top (`VanillaKingdomMaps.gdd` §6): greyboxes from the blueprints after
+phase 1, dressed as art arrives, moving and interactive pieces as phases 4–5 land.
+
+## Decisions log
+
+- **2026-11-30 — keep terrain on the grid, put everything else in free objects.** The ground atlases
+  are cell-based and work; what the owner hit was everything standing on them. Two systems side by
+  side, but each simple, and format 3 maps untouched.
+- **2026-11-30 — collision belongs to the object kind and ships in `res://`.** One drawing per kind,
+  reused by every map; per-instance changes go through parts and props, not by redrawing.
+- **2026-11-30 — motion is a function of fight time.** Deterministic for seeds and checks, cheap to
+  preview in the editor, and riders still get real moving-platform physics.
+- **2026-11-30 — curves are sampled once, by one rule.** Godot has no curve colliders; sampling at load
+  with a fixed rule keeps every view identical.
