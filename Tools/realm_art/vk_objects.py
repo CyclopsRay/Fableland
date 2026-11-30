@@ -208,6 +208,56 @@ def stretch_rows(img: np.ndarray, y0: int, factor: float) -> np.ndarray:
     return np.concatenate([top, band], axis=0)
 
 
+def odd(n: float) -> int:
+    n = max(3, int(round(n)))
+    return n if n % 2 else n + 1
+
+
+def roof_and_chimneys(img: np.ndarray, x0: int, x1: int, rise_m: float = 0.25, window_m: float = 1.1, tol: float = 2.5):
+    """A roof's top edge over [x0, x1) as a polyline, with anything narrow standing on it (a
+    chimney, a dovecote) lifted out as its own solid: where the top is higher than a running
+    median of it by more than `rise_m`, the roof is the median and the bump is a box."""
+    prof = top_profile(img, x0, x1).astype(float)
+    good = prof >= 0
+    prof[~good] = np.interp(np.nonzero(~good)[0], np.nonzero(good)[0], prof[good]) if (~good).any() else prof[~good]
+    base = running_median(prof, odd(window_m * PPM))
+    bump = prof < base - rise_m * PPM
+    roof = [(x0 + i + 0.5, float(base[i] if bump[i] else prof[i])) for i in range(len(prof))]
+    solids = []
+    i = 0
+    while i < len(bump):
+        if bump[i]:
+            j = i
+            while j < len(bump) and bump[j]:
+                j += 1
+            top = float(prof[i:j].min())
+            solids.append([(x0 + i, float(base[i])), (x0 + i, top), (x0 + j, top), (x0 + j, float(base[j - 1]))])
+            i = j
+        else:
+            i += 1
+    return simplify(roof, tol), solids
+
+
+def flat_top(img: np.ndarray, x0: int, x1: int, q: float = 50) -> float:
+    """The level of a flat top over [x0, x1): a percentile of the top profile there."""
+    prof = top_profile(img, x0, x1)
+    return float(np.percentile(prof[prof >= 0], q))
+
+
+def crown_of(img: np.ndarray, x0: int, x1: int, min_w_m: float = 1.2) -> list:
+    """A tree's crown in [x0, x1) as an ellipse: the rows whose paint there is wider than
+    `min_w_m`, from the top down to where the trunk takes over."""
+    m = solid_mask(img)[:, x0:x1]
+    widths = m.sum(axis=1)
+    y1 = int(np.argmax(widths))                 # from the widest row down to where the trunk takes over
+    while y1 + 1 < len(widths) and widths[y1 + 1] > min_w_m * PPM:
+        y1 += 1
+    y1 += 1
+    mm = np.zeros_like(solid_mask(img))
+    mm[:y1, x0:x1] = m[:y1]
+    return ellipse_of(mm)
+
+
 # --------------------------------------------------------------------------- writing
 def recipe_sheet(sheet_id: str) -> dict:
     data = json.loads(RECIPE.read_text(encoding="utf-8"))
@@ -236,6 +286,7 @@ class Obj:
         self.kit, self.name, self.kind, self.img, self.prov, self.category = kit, name, kind, img, prov, category
         self.pivot = pivot or foot(img)
         self.colliders, self.parts, self.sockets, self.notes = [], [], {}, []
+        self.motion = None
 
     def m(self, px: float) -> float:
         return round(px / PPM, 2)
@@ -262,6 +313,7 @@ class Obj:
                 "sizePx": [w, h], "sizeM": [self.m(w), self.m(h)],
                 "pivotPx": [round(self.pivot[0], 1), round(self.pivot[1], 1)], "frame": FRAME,
                 "colliders": self.colliders, "parts": [], "sockets": self.sockets, "notes": self.notes,
+                **({"motion": self.motion} if self.motion else {}),
                 "provenance": self.prov}
         for p in self.parts:
             save_png(p["img"], OUT / p["sprite"])
@@ -269,6 +321,212 @@ class Obj:
             data["parts"].append({k: v for k, v in p.items() if k != "img"} | {"sizePx": [pw, ph], "sizeM": [self.m(pw), self.m(ph)]})
         (OUT / f"{self.name}.art.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         return data
+
+
+# --------------------------------------------------------------------------- rules: one object = a fit + measuring rules
+# Fractions are of the fitted sprite: x from its left edge, y from its TOP edge (0..1).
+RAIL = None
+
+
+def _rows_where(img: np.ndarray, pred) -> np.ndarray:
+    rgb, a = img[..., :3], img[..., 3] > 0.5
+    return (pred(rgb) & a).sum(axis=1)
+
+
+def railing(rgb: np.ndarray) -> np.ndarray:
+    """Wood or iron: a railing, a balcony's boards, a beam — browner or darker than plaster."""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    v = rgb.max(axis=2)
+    wood = (r > g) & (g > b) & (r - b > 0.16) & (v < 0.72)
+    iron = v < 0.30
+    return wood | iron
+
+
+def first_wide_row(img: np.ndarray, frac: float = 0.8, y0: int = 0, y1: int | None = None) -> int:
+    w = row_widths(img)
+    seg = w[y0:y1]
+    return y0 + int(np.argmax(seg >= frac * seg.max()))
+
+
+def fit_spec(crop: np.ndarray, spec):
+    kind = spec[0]
+    if kind == "h":
+        return fit(crop, height_m=spec[1])
+    if kind == "w":
+        return fit(crop, width_m=spec[1])
+    if kind == "widetop":                      # this wide row (a roof terrace's parapet) lands spec[2] m up
+        y = first_wide_row(crop, spec[1])
+        s = spec[2] * PPM / (crop.shape[0] - y)
+        return A.resize(crop, crop.shape[1] * s, crop.shape[0] * s), s
+    raise ValueError(spec)
+
+
+def band_top(img: np.ndarray, y0f: float, y1f: float, frac: float = 0.9, which: str = "last") -> tuple[int, int, int]:
+    """In the rows y0f..y1f, the bands of rows whose width is at least `frac` of the widest row
+    there; returns the top row of the first or last band and that row's x extent."""
+    h = img.shape[0]
+    y0, y1 = int(y0f * h), max(int(y0f * h) + 2, int(y1f * h))
+    w = row_widths(img)[y0:y1]
+    wide = np.nonzero(w >= frac * w.max())[0]
+    groups = np.split(wide, np.nonzero(np.diff(wide) > 1)[0] + 1)
+    g = groups[-1] if which == "last" else groups[0]
+    y = y0 + int(g[0])
+    xs = np.nonzero(solid_mask(img)[min(h - 1, y + 2)])[0]
+    return y, int(xs.min()), int(xs.max()) + 1
+
+
+def apply_rule(o: "Obj", r) -> None:
+    img, (w, h) = o.img, (o.img.shape[1], o.img.shape[0])
+    X = lambda f: int(round(f * w))            # noqa: E731
+    Y = lambda f: int(round(f * h))            # noqa: E731
+    op = r[0]
+    if op == "roof":                           # a roof: real slopes; chimneys and turrets solid
+        _, tag, rise, win = (list(r) + [None, None])[:4] if len(r) < 4 else r
+        widths = row_widths(img)
+        eave = int(np.argmax(widths[: int(h * 0.6)]))
+        prof = top_profile(img)
+        cols = [x for x in range(w) if 0 <= prof[x] <= eave + 2]
+        roof, bumps = roof_and_chimneys(img, cols[0], cols[-1] + 1, rise_m=rise or 0.35, window_m=win or 2.2)
+        o.line("oneway", roof, [tag], heightM=o.height_of(min(y for _, y in roof)))
+        for b in bumps:
+            o.poly("solid", b, ["chimney"])
+    elif op == "widetop":                      # a flat roof or terrace: the first row as wide as the house
+        _, tag, frac = r
+        y = first_wide_row(img, frac)
+        xs = np.nonzero(solid_mask(img)[min(h - 1, y + 2)])[0]
+        o.line("oneway", [(xs.min(), y), (xs.max() + 1, y)], [tag], heightM=o.height_of(y))
+    elif op == "top":                          # the top edge over x0f..x1f as a polyline
+        _, tag, x0f, x1f = r[:4]
+        extra = r[4] if len(r) > 4 else {}
+        smooth = extra.pop("smooth", 0) if extra else 0
+        xa, xb = X(x0f), X(x1f)
+        prof = top_profile(img, xa, xb).astype(float)
+        if smooth:
+            prof = running_median(prof, odd(smooth * PPM))
+        pts = simplify([(xa + i + 0.5, y) for i, y in enumerate(prof) if y >= 0], 2.5)
+        o.line(extra.pop("role", "oneway") if extra else "oneway", pts, [tag] if isinstance(tag, str) else tag,
+               heightM=o.height_of(min(y for _, y in pts)), **(extra or {}))
+    elif op == "band":                         # a floor: the top of a solid band of rows (deck, ring, counter)
+        _, tag, y0f, y1f = r[:4]
+        frac = r[4] if len(r) > 4 else 0.9
+        which = r[5] if len(r) > 5 else "last"
+        y, xa, xb = band_top(img, y0f, y1f, frac, which)
+        o.line("oneway", [(xa, y), (xb, y)], [tag], heightM=o.height_of(y))
+    elif op == "rail":                         # a balcony seen from the front: its railing band's foot
+        _, tag, y0f, y1f = r[:4]
+        x0f, x1f = (r[4] if len(r) > 4 else (0.0, 1.0))
+        y0, y1 = Y(y0f), Y(y1f)
+        cnt = _rows_where(img[:, X(x0f):X(x1f)], railing)[y0:y1].astype(float)
+        cnt = np.convolve(cnt, np.ones(5) / 5, mode="same")
+        peak = int(np.argmax(cnt))
+        yb = peak
+        while yb + 1 < len(cnt) and cnt[yb + 1] > 0.45 * cnt[peak]:
+            yb += 1
+        y = y0 + yb + 1
+        cols = np.nonzero(railing(img[max(0, y - 6):y, X(x0f):X(x1f), :3]).any(axis=0) & solid_mask(img)[max(0, y - 6):y, X(x0f):X(x1f)].any(axis=0))[0]
+        xa, xb = X(x0f) + int(cols.min()), X(x0f) + int(cols.max()) + 1
+        o.line("oneway", [(xa, y), (xb, y)], [tag], heightM=o.height_of(y))
+        o.notes.append(f"{tag}: found by its railing's colour at {o.height_of(y)} m; check it in the collider studio")
+    elif op == "solid":                        # a heightfield solid (optionally only the rows below y0f)
+        _, tag = r[:2]
+        y0f = r[2] if len(r) > 2 else 0.0
+        smooth = r[3] if len(r) > 3 else 0
+        sub = img.copy()
+        sub[: Y(y0f), :, 3] = 0
+        if r[4:] and r[4]:
+            sub[:, : X(r[4][0]), 3] = 0
+            sub[:, X(r[4][1]):, 3] = 0
+        o.poly("solid", heightfield(sub, tol=2.5, smooth=odd(smooth * PPM) if smooth else 0), [tag])
+    elif op == "crown":                        # a soft crown (ellipse) over x0f..x1f, above y1f
+        _, tags, x0f, x1f = r[:4]
+        minw = r[4] if len(r) > 4 else 1.2
+        lim = r[5] if len(r) > 5 else None
+        sub = img
+        if lim is not None:
+            y1 = first_wide_row(img, 0.85) if lim == "widetop" else Y(lim)
+            sub = img.copy()
+            sub[y1:, :, 3] = 0
+        e = crown_of(sub, X(x0f), X(x1f), min_w_m=minw)
+        o.ellipse("soft", e, tags, heightM=[o.height_of(e[1] + e[3]), o.height_of(e[1] - e[3])])
+    elif op in ("soft_rect", "screen_rect", "hazard_rect", "solid_rect", "trigger_rect"):
+        _, tag, x0f, y0f, x1f, y1f = r[:6]
+        role = op.split("_")[0]
+        extra = r[6] if len(r) > 6 else {}
+        o.poly(role, [(X(x0f), Y(y0f)), (X(x1f), Y(y0f)), (X(x1f), Y(y1f)), (X(x0f), Y(y1f))], [tag] if isinstance(tag, str) else tag, **extra)
+    elif op == "columns":                      # the shafts between y0f and y1f, found as opaque runs: screens
+        _, tag, y0f, y1f = r[:4]
+        mid = solid_mask(img)[Y((y0f + y1f) / 2)]
+        runs, x = [], 0
+        while x < w:
+            if mid[x]:
+                x2 = x
+                while x2 < w and mid[x2]:
+                    x2 += 1
+                if x2 - x >= 0.15 * PPM:
+                    runs.append((x, x2))
+                x = x2
+            else:
+                x += 1
+        for xa, xb in runs:
+            o.poly("screen", [(xa, Y(y0f)), (xb, Y(y0f)), (xb, Y(y1f)), (xa, Y(y1f))], [tag])
+    elif op == "dome":                         # a round top: solid, its sides slide
+        _, x0f, x1f = r[:3]
+        o.line("solid", profile_line(img, X(x0f), X(x1f), tol=2.0), ["dome", "round"])
+    elif op == "deck":                         # a solid deck: the top edge and the same edge depth_m lower
+        _, tag, depth = r[:3]
+        top = profile_line(img, 0, w, tol=2.0)
+        o.poly("solid", top + [(x, y + depth * PPM) for x, y in reversed(top)], [tag])
+    elif op == "top_off":                      # a top edge moved down by dy_m (a stair's treads under its balustrade)
+        _, tag, x0f, x1f, dy = r[:5]
+        pts = [(x, y + dy * PPM) for x, y in profile_line(img, X(x0f), X(x1f), tol=3.0)]
+        o.line("oneway", pts, [tag], heightM=o.height_of(min(y for _, y in pts)))
+        o.notes.append(f"{tag}: the top edge moved {dy} m down; check it in the collider studio")
+    elif op == "socket":
+        _, name, xf, yf = r
+        o.sockets[name] = rel([(X(xf), Y(yf))], o.pivot)[0]
+    elif op == "motion":
+        o.motion = r[1]
+    elif op == "note":
+        o.notes.append(r[1])
+    else:
+        raise ValueError(op)
+
+
+def run_sheet(kit: str, sid: str, specs: list, order: str = "reading", min_px: int = 2500) -> list:
+    """Cut every piece of a sheet by its spec: (name, kind, category, fit, rules)."""
+    rgba = sheet(sid)
+    pcs = pieces(rgba, min_px=min_px)
+    if order == "x":
+        pcs = sorted(pcs, key=lambda t: t[1][0])
+    if len(pcs) < len(specs):
+        raise SystemExit(f"{sid}: {len(pcs)} pieces for {len(specs)} specs")
+    out = []
+    for i, sp in enumerate(specs):
+        if sp is None:
+            continue
+        name, kind, cat, fspec, rules = sp
+        img, s = fit_spec(cut(rgba, *pcs[i]), fspec)
+        o = Obj(kit, name, kind, clean(img), provenance(sid, pcs[i][1], s, i), category=cat)
+        for r in rules:
+            apply_rule(o, r)
+        out.append(o)
+    return out
+
+
+def part_from(o: "Obj", sid: str, index: int, name: str, fspec, at_frac, motion: dict, colliders=None, pivot="foot") -> dict:
+    """Another piece of a sheet made a part of `o`, its pivot placed at `at_frac` of o's sprite."""
+    rgba = sheet(sid)
+    pcs = pieces(rgba)
+    img, s = fit_spec(cut(rgba, *pcs[index]), fspec)
+    img = clean(img)
+    pv = foot(img) if pivot == "foot" else (img.shape[1] / 2, 0.0) if pivot == "top" else (img.shape[1] / 2, img.shape[0] / 2)
+    at = rel([(at_frac[0] * o.img.shape[1], at_frac[1] * o.img.shape[0])], o.pivot)[0]
+    part = {"name": name, "sprite": f"{o.name}_{name}.png", "img": img, "pivotPx": [round(pv[0], 1), round(pv[1], 1)],
+            "at": at, "motion": motion, "provenance": provenance(sid, pcs[index][1], s, index)}
+    if colliders:
+        part["colliders"] = colliders(img, pv)
+    o.parts.append(part)
+    return part
 
 
 # --------------------------------------------------------------------------- the beach (S1)
@@ -591,8 +849,247 @@ def hill() -> list:
     return out
 
 
-SHEET_SCALE = {"beach": 0.75, "hill": 0.375}           # the cut sheet's px per sprite px
-KITS = {"beach": (beach, beach_tower, beach_shore, beach_palms, beach_clouds), "hill": (hill,)}
+# --------------------------------------------------------------------------- the lower town (L1, L2)
+def low_cottages() -> list:
+    """Three one-storey cottages, gable end on: roofs are real slopes; the chimney is solid."""
+    out = []
+    sid = "VKC-VK-LOW-COTTAGES"
+    rgba = sheet(sid)
+    pcs = sorted(pieces(rgba), key=lambda t: t[1][0])[:3]
+    for i, (name, hm) in enumerate((("cottage_pitched_s", 5.8), ("cottage_pitched_m", 6.2), ("cottage_pitched_l", 6.5))):
+        img, s = fit(cut(rgba, *pcs[i]), height_m=hm)
+        o = Obj("low", name, "vk.cottage_pitched", clean(img), provenance(sid, pcs[i][1], s, i), category="structure")
+        w, h = o.img.shape[1], o.img.shape[0]
+        widths = row_widths(o.img)
+        eave_y = int(np.argmax(widths[: int(h * 0.6)]))           # the roof's widest row: its eaves
+        prof = top_profile(o.img)
+        cols = [x for x in range(w) if 0 <= prof[x] <= eave_y + 2]
+        roof, chims = roof_and_chimneys(o.img, cols[0], cols[-1] + 1, rise_m=0.35, window_m=2.2)
+        ridge = min(y for _, y in roof)
+        o.line("oneway", roof, ["rooftop"], heightM=o.height_of(ridge))
+        for c in chims:
+            o.poly("solid", c, ["chimney"])
+        o.sockets["goal"] = rel([(next(x for x, y in roof if y == ridge), ridge)], o.pivot)[0]
+        o.notes.append(f"eaves {o.height_of(eave_y)} m, ridge {o.height_of(ridge)} m; the house body is not solid (the street runs in front)")
+        out.append(o)
+    return out
+
+
+# --------------------------------------------------------------------------- the orchard (L3)
+def orch_farm() -> list:
+    """The farmhouse: the main roof (gable end on) with the dovecote on its ridge, the flat-roofed
+    wing, and the pomegranate tree the sheet painted against its left wall (a soft crown).
+    The x-ranges of the three parts are read off the sheet (fractions of the piece's width)."""
+    sid = "VKC-VK-ORCH-FARM"
+    rgba = sheet(sid)
+    pcs = pieces(rgba)
+    big = max(range(len(pcs)), key=lambda i: (pcs[i][1][2] - pcs[i][1][0]) * (pcs[i][1][3] - pcs[i][1][1]))
+    img, s = fit(cut(rgba, *pcs[big]), height_m=8.5)
+    o = Obj("orchard", "farmhouse", "vk.farmhouse", clean(img), provenance(sid, pcs[big][1], s, big), category="structure")
+    w, h = o.img.shape[1], o.img.shape[0]
+    X = lambda f: int(round(f * w))  # noqa: E731
+    roof, bumps = roof_and_chimneys(o.img, X(FARM["roof"][0]), X(FARM["roof"][1]), rise_m=0.8, window_m=4.5)
+    ridge = min(y for _, y in roof)
+    o.line("oneway", roof, ["rooftop"], heightM=o.height_of(ridge))
+    for b in bumps:
+        o.poly("solid", b, ["dovecote"])
+        top = min(y for _, y in b)
+        o.sockets["goal"] = rel([((b[0][0] + b[2][0]) / 2, top)], o.pivot)[0]
+        o.notes.append(f"dovecote top {o.height_of(top)} m (the map's high point)")
+    wy = flat_top(o.img, X(FARM["wing"][0]) + 4, X(FARM["wing"][1]) - 4, q=50)
+    on = [x for x in range(X(FARM["wing"][0]), X(FARM["wing"][1])) if abs(top_profile(o.img, x, x + 1)[0] - wy) <= 6]
+    o.line("oneway", [(on[0], wy), (on[-1] + 1, wy)], ["rooftop", "terrace"], heightM=o.height_of(wy))
+    o.ellipse("soft", crown_of(o.img, X(FARM["tree"][0]), X(FARM["tree"][1])), ["crown", "skyCover"])
+    o.notes.append(f"ridge {o.height_of(ridge)} m, terrace wing {o.height_of(wy)} m; the terrace door is the destroy target (map socket)")
+    return [o]
+
+
+FARM = {"tree": (0.0, 0.27), "roof": (0.26, 0.68), "wing": (0.69, 0.99)}
+
+
+# --------------------------------------------------------------------------- the lower town, the orchard, the city, the harbour, the garden
+SPRING = lambda m: {"behaviour": {"type": "springboard", "launchM": m}}  # noqa: E731
+DESTROY = ("socket", "destroy", 0.5, 0.5)
+BOB = lambda amp, period: ("motion", {"type": "bob", "ampM": amp, "periodS": period, "note": "the map sets phase"})  # noqa: E731
+
+
+def low_rest() -> list:
+    out = run_sheet("low", "VKC-VK-LOW-HOUSES", [
+        ("cottage_flat", "vk.cottage_flat", "structure", ("widetop", 0.85, 4.5),
+         [("widetop", "rooftop", 0.85), ("crown", ["crown"], 0.0, 0.75, 0.5, "widetop")]),
+        ("cottage_flat_pergola", "vk.cottage_flat", "structure", ("h", 7.5),
+         [("band", "rooftop", 0.38, 0.65, 0.92, "first"), ("top", "pergola", 0.05, 0.95, {"smooth": 0.4}),
+          ("note", "the pergola's top is the row's high point (7.5 m)")]),
+        ("house_2storey", "vk.house_2storey", "structure", ("widetop", 0.85, 10.0),
+         [("widetop", "rooftop", 0.85), ("rail", "balcony", 0.35, 0.68)]),
+        ("house_2storey_b", "vk.house_2storey", "structure", ("widetop", 0.85, 10.0),
+         [("widetop", "rooftop", 0.85), ("rail", "balcony", 0.30, 0.62)]),
+    ], order="x")
+    out += run_sheet("low", "VKC-VK-LOW-PROPS", [
+        ("washing_line", "vk.washing_line", "platform", ("w", 4.0),
+         [("top", "rope", 0.08, 0.92, SPRING(3)), ("screen_rect", "laundry", 0.1, 0.22, 0.9, 0.8)]),
+        ("washing_line_b", "vk.washing_line", "platform", ("w", 4.0),
+         [("top", "rope", 0.08, 0.92, SPRING(3)), ("screen_rect", "laundry", 0.1, 0.22, 0.9, 0.8)]),
+        ("upturned_boat", "vk.upturned_boat", "structure", ("w", 4.0), [("solid", "hull")]),
+        ("net_frame", "vk.net_frame", "prop", ("h", 2.5), [("soft_rect", "net", 0.12, 0.15, 0.88, 0.85, {"tuning": "slow"})]),
+        ("crab_pot", "vk.crab_pot", "prop", ("w", 1.0), [("solid", "pot"), ("socket", "nest", 0.5, 0.0), DESTROY]),
+        ("crab_pot_small", "vk.crab_pot", "prop", ("w", 0.8), [("solid", "pot"), ("socket", "nest", 0.5, 0.0), DESTROY]),
+    ])
+    out += run_sheet("low", "VKC-VK-LOW-STALLS", [
+        ("awning_stall", "vk.awning_stall", "platform", ("h", 3.9),
+         [("top", "awning", 0.03, 0.97, SPRING(12)), ("band", "counter", 0.45, 0.85, 0.9, "first"), DESTROY]),
+        ("awning_stall_b", "vk.awning_stall", "platform", ("h", 3.9),
+         [("top", "awning", 0.03, 0.97, SPRING(12)), ("band", "counter", 0.45, 0.85, 0.9, "first"), DESTROY]),
+        ("market_stall", "vk.market_stall", "platform", ("h", 4.0),
+         [("top", "awning", 0.03, 0.97), ("band", "counter", 0.45, 0.85, 0.9, "first"), DESTROY]),
+        ("market_stall_b", "vk.market_stall", "platform", ("h", 4.0),
+         [("top", "awning", 0.03, 0.97), ("band", "counter", 0.45, 0.85, 0.9, "first"), DESTROY]),
+    ])
+    # the fountain: basin rim solid, water soft, pillar solid, dish one-way; the jet is a part and an upward current
+    f = run_sheet("low", "VKC-VK-LOW-FOUNTAIN", [
+        ("fountain", "vk.fountain", "interactive", ("w", 10.0),
+         [("solid", "rim", 0.6), ("soft_rect", "water", 0.06, 0.64, 0.94, 0.82, {"tuning": "shallow water"}),
+          ("solid_rect", "pillar", 0.45, 0.3, 0.55, 0.64), ("band", "dish", 0.12, 0.5, 0.9, "first")]),
+        None], order="x")[0]
+    dish = next(c for c in f.colliders if "dish" in c["tags"])
+    dy = dish["points"][0][1]                                  # px from the pivot (negative: up)
+    h = f.img.shape[0]
+    part_from(f, "VKC-VK-LOW-FOUNTAIN", 1, "jet", ("h", 9.0), (0.5, (f.pivot[1] + dy) / h), {"type": "loop", "note": "the water column shimmers; the current is the collider"})
+    f.colliders.append({"role": "soft", "geometry": "polygon", "tags": ["current", "lift"], "tuning": "upward current",
+                        "points": [[-0.6 * PPM, dy], [0.6 * PPM, dy], [0.6 * PPM, dy - 9 * PPM], [-0.6 * PPM, dy - 9 * PPM]]})
+    f.sockets["goal"] = [0.0, round(dy - 9 * PPM, 1)]
+    f.notes.append(f"dish {round(-dy / PPM, 2)} m up; the jet (part) and its current rise 9 m above the dish")
+    out.append(f)
+    return out
+
+
+def orch_rest() -> list:
+    shake = {"behaviour": {"type": "shake", "drops": "vk.pomegranate_fruit", "count": 3, "cooldownSeconds": 15}}
+    tree = lambda name, hm: (name, "vk.pomegranate_tree", "plant", ("h", hm),  # noqa: E731
+                             [("crown", ["crown", "skyCover"], 0.0, 1.0, 1.5),
+                              ("trigger_rect", "trunk", 0.42, 0.72, 0.58, 1.0, shake),
+                              ("socket", "fruit_1", 0.32, 0.5), ("socket", "fruit_2", 0.5, 0.56), ("socket", "fruit_3", 0.68, 0.5)])
+    out = run_sheet("orchard", "VKC-VK-ORCH-TREES", [tree("pomegranate_tree", 7.5), tree("pomegranate_tree_tall", 8.5),
+                                                    tree("pomegranate_tree_young", 5.5),
+                                                    ("pomegranate_fruit", "vk.pomegranate_fruit", "prop", ("w", 0.45), [])], order="x")
+    out += run_sheet("orchard", "VKC-VK-ORCH-PROPS", [
+        ("stone_wall_low", "vk.stone_wall_low", "structure", ("h", 1.2), [("solid", "wall")]),
+        ("stone_wall_low_short", "vk.stone_wall_low", "structure", ("h", 1.2), [("solid", "wall")]),
+        ("hay_cart", "vk.hay_cart", "prop", ("w", 4.0),
+         [("soft_rect", "hay", 0.18, 0.0, 0.82, 0.5, {"tuning": "soft"}), ("band", "bed", 0.42, 0.75, 0.9, "first"), DESTROY]),
+        ("well", "vk.well", "structure", ("h", 3.5), [("top", "rooftop", 0.05, 0.95), ("solid", "rim", 0.6), DESTROY]),
+    ])
+    return out
+
+
+def city() -> list:
+    out = []
+    t = run_sheet("city", "VKC-VK-CITY-BELL", [
+        ("bell_tower", "vk.bell_tower", "structure", ("h", 27.0),
+         [("dome", 0.2, 0.8), ("band", "eave", 0.08, 0.24, 0.95, "last"), ("band", "ledge", 0.24, 0.42, 0.9, "last")]), None], order="x")[0]
+    part_from(t, "VKC-VK-CITY-BELL", 1, "bell", ("w", 2.0), (0.5, 0.235),
+              {"type": "swing", "deg": 18, "note": "rung: swings and settles in 2 s"}, pivot="top")
+    t.colliders.append({"role": "trigger", "geometry": "polygon", "tags": ["bell"], "points": rel(
+        [(0.38 * t.img.shape[1], 0.22 * t.img.shape[0]), (0.62 * t.img.shape[1], 0.22 * t.img.shape[0]),
+         (0.62 * t.img.shape[1], 0.31 * t.img.shape[0]), (0.38 * t.img.shape[1], 0.31 * t.img.shape[0])], t.pivot),
+        "behaviour": {"type": "toll", "cooldownSeconds": 20, "knockbackRadiusM": 10, "gullScatterSeconds": 5, "crabAggroRadiusM": 20, "crabAggroSeconds": 5}})
+    t.notes.append("the bell part hangs from its yoke in the belfry; any hit inside the trigger rings it")
+    out.append(t)
+    out += run_sheet("city", "VKC-VK-CITY-HOUSES", [
+        ("house_3storey", "vk.house_3storey", "structure", ("widetop", 0.85, 14.0),
+         [("widetop", "rooftop", 0.85), ("rail", "balcony", 0.28, 0.5), ("rail", "balcony", 0.5, 0.74)]),
+        ("house_2storey_pitched", "vk.house_2storey_pitched", "structure", ("h", 14.0),
+         [("roof", "rooftop", 0.35, 2.4), ("rail", "balcony", 0.4, 0.72)])], order="x")
+    arc = run_sheet("city", "VKC-VK-CITY-ARCADE", [
+        ("colonnade_3bay", "vk.colonnade", "structure", ("h", 6.5),
+         [("band", "gallery", 0.05, 0.45, 0.95, "last"), ("widetop", "rail", 0.9), ("columns", "column", 0.55, 0.97)]),
+        ("pergola", "vk.pergola", "structure", ("h", 4.0), [("top", "vines", 0.0, 1.0, {"smooth": 0.5}), ("columns", "post", 0.45, 0.95)])], order="x")
+    out += arc
+    out.append(bay_module(arc[0]))
+    out += run_sheet("city", "VKC-VK-CITY-PROPS", [
+        ("orange_pot", "vk.orange_pot", "plant", ("h", 4.0), [("crown", ["crown"], 0.0, 1.0, 1.2, 0.6), ("solid", "tub", 0.62)]),
+        ("orange_pot_small", "vk.orange_pot", "plant", ("h", 2.5), [("crown", ["crown"], 0.0, 1.0, 0.8, 0.6), ("solid", "tub", 0.6)]),
+        ("bridge_canal", "vk.bridge_canal", "structure", ("w", 12.0), [("deck", "deck", 0.7)]),
+        ("stair_40", "vk.stair_40", "structure", ("w", 4.8), [("top_off", "stair", 0.0, 1.0, 0.9)])])
+    return out
+
+
+def bay_module(o: "Obj") -> "Obj":
+    """One bay of the colonnade, cut between the middle two column centres: a module that repeats."""
+    cols = [c for c in o.colliders if "column" in c["tags"]]
+    cx = sorted((c["points"][0][0] + c["points"][1][0]) / 2 + o.pivot[0] for c in cols)
+    mid = len(cx) // 2
+    xa, xb = int(round(cx[mid - 1])), int(round(cx[mid]))
+    img = o.img[:, xa:xb].copy()
+    m = Obj("city", "colonnade_bay", "vk.colonnade", img, dict(o.prov, note="one bay of colonnade_3bay, cut between two column centres"), category="structure")
+    m.pivot = (img.shape[1] / 2, float(img.shape[0]))
+    for c in o.colliders:
+        pts = [(x + o.pivot[0] - xa, y + o.pivot[1]) for x, y in c["points"]]
+        if "column" in c["tags"]:
+            pts = [(min(max(x, 0), img.shape[1]), y) for x, y in pts]
+            if max(x for x, _ in pts) - min(x for x, _ in pts) < 2:
+                continue
+        elif c["geometry"] == "polyline":
+            pts = [(0, pts[0][1]), (img.shape[1], pts[-1][1])]
+        m.colliders.append(dict(c, points=rel(pts, m.pivot)))
+    m.notes.append(f"a module {round(img.shape[1] / PPM, 2)} m wide: copies laid side by side meet at half columns")
+    return m
+
+
+def harbour() -> list:
+    out = run_sheet("harbour", "VKC-VK-HARB-HOUSE", [
+        ("house_harbour", "vk.house_harbour", "structure", ("widetop", 0.85, 9.5),
+         [("widetop", "rooftop", 0.85), ("rail", "balcony", 0.32, 0.66)]),
+        ("crate_stack", "vk.crate_stack", "prop", ("h", 1.8), [("solid", "crates"), DESTROY]),
+        ("bollard", "vk.bollard", "prop", ("h", 0.9), [("solid", "bollard"), DESTROY]),
+        ("barrels", "vk.barrels", "prop", ("h", 1.0), [("solid", "barrels")])], order="x")
+    c = run_sheet("harbour", "VKC-VK-HARB-CRANE", [
+        ("crane", "vk.crane", "structure", ("h", 11.0),
+         [("band", "jib", 0.0, 0.2, 0.9, "first"), ("solid", "post", 0.12, 0, (0.0, 0.3))]), None, None], order="x")[0]
+    xs = sorted(range(len(pieces(sheet("VKC-VK-HARB-CRANE")))), key=lambda i: pieces(sheet("VKC-VK-HARB-CRANE"))[i][1][0])
+    part_from(c, "VKC-VK-HARB-CRANE", xs[1], "trolley", ("w", 1.2), (0.86, 0.13),
+              {"type": "path", "note": "runs along the jib; the map sets the loop (14 s, 1.5 s holds)"}, pivot="top")
+
+    def net_top(img, pv):
+        y = first_wide_row(img, 0.7)
+        xs_ = np.nonzero(solid_mask(img)[y + 2])[0]
+        return [{"role": "oneway", "geometry": "polyline", "tags": ["net", "lift"], "points": rel([(xs_.min(), y), (xs_.max() + 1, y)], pv)}]
+    part_from(c, "VKC-VK-HARB-CRANE", xs[2], "net", ("w", 2.6), (0.86, 0.5),
+              {"type": "path", "note": "hangs under the trolley: lifted on the quay, carried over the water, lowered to the boats"},
+              colliders=net_top, pivot="top")
+    out.append(c)
+    out += run_sheet("harbour", "VKC-VK-HARB-BOATS", [
+        ("boat_rowing", "vk.boat_rowing", "platform", ("w", 4.0), [("top", "deck", 0.15, 0.85, {"smooth": 0.6}), BOB(0.4, 3.6)]),
+        ("boat_fishing", "vk.boat_fishing", "platform", ("w", 6.0),
+         [("band", "deck", 0.5, 0.85, 0.9, "first"), ("top", "cabinRoof", 0.3, 0.55, {"smooth": 0.3}), BOB(0.45, 4.4)]),
+        ("boat_sail", "vk.boat_sail", "platform", ("h", 14.0),
+         [("band", "deck", 0.78, 0.95, 0.9, "first"), ("band", "crowsnest", 0.05, 0.35, 0.9, "first"), BOB(0.5, 5.0),
+          ("note", "the mast may sway (MapObjects.gdd motion 'sway'); the crow's nest is its band near the top")])], order="x")
+    out += run_sheet("harbour", "VKC-VK-HARB-LIGHT", [
+        ("lighthouse", "vk.lighthouse", "structure", ("h", 20.0),
+         [("solid", "rock", 0.42, 0.5), ("band", "gallery", 0.04, 0.3, 0.9, "last"), ("dome", 0.4, 0.6), ("socket", "nest", 0.5, 0.06)])])
+    return out
+
+
+def garden() -> list:
+    out = run_sheet("garden", "VKC-VK-GARD-GAZEBO", [
+        ("gazebo", "vk.gazebo", "structure", ("h", 11.0),
+         [("solid", "plinth", 0.86), ("columns", "column", 0.5, 0.84), ("band", "ring", 0.28, 0.5, 0.95, "last"), ("dome", 0.12, 0.88)])])
+    out += run_sheet("garden", "VKC-VK-GARD-PROPS", [
+        ("hedge", "vk.hedge", "structure", ("h", 2.5), [("solid", "hedge")]),
+        ("hedge_short", "vk.hedge", "structure", ("h", 2.5), [("solid", "hedge")]),
+        ("topiary", "vk.topiary", "plant", ("h", 3.0), [("crown", ["topiary"], 0.0, 1.0, 0.8, 0.7), ("solid", "pot", 0.7)]),
+        ("topiary_small", "vk.topiary", "plant", ("h", 2.0), [("crown", ["topiary"], 0.0, 1.0, 0.6, 0.65), ("solid", "pot", 0.65)]),
+        ("rose_arch", "vk.rose_arch", "structure", ("h", 5.0), [("top", "arch", 0.0, 1.0, {"smooth": 0.4})]),
+        ("garden_fountain", "vk.garden_fountain", "structure", ("w", 3.0), [("solid", "rim", 0.45)]),
+        ("balustrade", "vk.balustrade", "structure", ("h", 1.6), [("top", "rail", 0.0, 0.7, {"smooth": 0.3})])])
+    return out
+
+
+SHEET_SCALE = {"beach": 0.75, "hill": 0.375, "low": 0.5, "orchard": 0.5, "city": 0.375, "harbour": 0.375, "garden": 0.5}           # the cut sheet's px per sprite px
+KITS = {"beach": (beach, beach_tower, beach_shore, beach_palms, beach_clouds), "hill": (hill,),
+        "low": (low_cottages, low_rest), "orchard": (orch_farm, orch_rest), "city": (city,), "harbour": (harbour,),
+        "garden": (garden,)}
 
 
 # --------------------------------------------------------------------------- the cut sheet

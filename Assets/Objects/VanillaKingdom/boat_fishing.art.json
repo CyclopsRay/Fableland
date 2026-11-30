@@ -1,0 +1,107 @@
+{
+ "kind": "vk.boat_fishing",
+ "category": "platform",
+ "sprite": "boat_fishing.png",
+ "sizePx": [
+  384,
+  226
+ ],
+ "sizeM": [
+  6.0,
+  3.53
+ ],
+ "pivotPx": [
+  188.0,
+  226.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -187.0,
+     -86.0
+    ],
+    [
+     196.0,
+     -86.0
+    ]
+   ],
+   "tags": [
+    "deck"
+   ],
+   "heightM": 1.34
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -72.5,
+     -183.0
+    ],
+    [
+     -55.5,
+     -182.0
+    ],
+    [
+     -54.5,
+     -211.0
+    ],
+    [
+     -35.5,
+     -212.0
+    ],
+    [
+     -33.5,
+     -182.0
+    ],
+    [
+     3.5,
+     -179.0
+    ],
+    [
+     4.5,
+     -119.0
+    ],
+    [
+     22.5,
+     -120.0
+    ]
+   ],
+   "tags": [
+    "cabinRoof"
+   ],
+   "heightM": 3.31
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "motion": {
+  "type": "bob",
+  "ampM": 0.45,
+  "periodS": 4.4,
+  "note": "the map sets phase"
+ },
+ "provenance": {
+  "sheet": "VKC-VK-HARB-BOATS",
+  "piece": 1,
+  "boxInSheet": [
+   551,
+   544,
+   1128,
+   884
+  ],
+  "scale": 0.6655,
+  "input": "VKC-VK-TOWN-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 07:19",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Three separate boats copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Each boat is whole and seen exactly side-on, its waterline one straight level line at its bottom, no water. Left: a small wooden rowing boat with two oars. Middle: a fishing boat with a small wooden cabin with a flat roof on its deck. Right, the tallest: a sailboat with one tall mast reaching the top of the picture, its sail furled on the boom, and a small round crow's nest high on the mast. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/91afc195-dc4f-4a7e-9a27-eab06281c8c5/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "kind": "vk.house_harbour",
+ "category": "structure",
+ "sprite": "house_harbour.png",
+ "sizePx": [
+  682,
+  719
+ ],
+ "sizeM": [
+  10.66,
+  11.23
+ ],
+ "pivotPx": [
+  328.0,
+  719.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -303.0,
+     -608.0
+    ],
+    [
+     286.0,
+     -608.0
+    ]
+   ],
+   "tags": [
+    "rooftop"
+   ],
+   "heightM": 9.5
+  },
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -261.0,
+     -269.0
+    ],
+    [
+     347.0,
+     -269.0
+    ]
+   ],
+   "tags": [
+    "balcony"
+   ],
+   "heightM": 4.2
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [
+  "balcony: found by its railing's colour at 4.2 m; check it in the collider studio"
+ ],
+ "provenance": {
+  "sheet": "VKC-VK-HARB-HOUSE",
+  "piece": 0,
+  "boxInSheet": [
+   33,
+   66,
+   847,
+   925
+  ],
+  "scale": 0.8375,
+  "input": "VKC-VK-TOWN-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 07:19",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Four separate objects of a harbour copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Left, large: a two-storey harbour house of whitewashed plaster with a wooden balcony across its upper floor, a deep-navy arched door, and a flat roof terrace with a low parapet. Right, small, left to right: a stack of three wooden cargo crates; a short wooden mooring bollard with a coil of rope; two wooden barrels side by side. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/a8b0e575-86c6-4363-ab97-31865b2c839f/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}

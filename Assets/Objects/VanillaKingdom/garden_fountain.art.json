@@ -1,0 +1,158 @@
+{
+ "kind": "vk.garden_fountain",
+ "category": "structure",
+ "sprite": "garden_fountain.png",
+ "sizePx": [
+  192,
+  124
+ ],
+ "sizeM": [
+  3.0,
+  1.94
+ ],
+ "pivotPx": [
+  95.5,
+  124.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "solid",
+   "geometry": "polygon",
+   "points": [
+    [
+     -95.5,
+     0.0
+    ],
+    [
+     -95.0,
+     -3.0
+    ],
+    [
+     -93.0,
+     -34.0
+    ],
+    [
+     -85.0,
+     -39.0
+    ],
+    [
+     -83.0,
+     -46.0
+    ],
+    [
+     -79.0,
+     -41.0
+    ],
+    [
+     -68.0,
+     -51.0
+    ],
+    [
+     -32.0,
+     -54.0
+    ],
+    [
+     -31.0,
+     -65.0
+    ],
+    [
+     -29.0,
+     -54.0
+    ],
+    [
+     -16.0,
+     -54.0
+    ],
+    [
+     -15.0,
+     -68.0
+    ],
+    [
+     15.0,
+     -68.0
+    ],
+    [
+     16.0,
+     -54.0
+    ],
+    [
+     19.0,
+     -68.0
+    ],
+    [
+     20.0,
+     -54.0
+    ],
+    [
+     30.0,
+     -54.0
+    ],
+    [
+     32.0,
+     -68.0
+    ],
+    [
+     33.0,
+     -54.0
+    ],
+    [
+     35.0,
+     -61.0
+    ],
+    [
+     36.0,
+     -54.0
+    ],
+    [
+     78.0,
+     -49.0
+    ],
+    [
+     80.0,
+     -37.0
+    ],
+    [
+     84.0,
+     -38.0
+    ],
+    [
+     92.0,
+     -29.0
+    ],
+    [
+     96.0,
+     -7.0
+    ],
+    [
+     96.5,
+     0.0
+    ]
+   ],
+   "tags": [
+    "rim"
+   ]
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "VKC-VK-GARD-PROPS",
+  "piece": 5,
+  "boxInSheet": [
+   635,
+   570,
+   1183,
+   925
+  ],
+  "scale": 0.3504,
+  "input": "VKC-VK-GARDEN-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 07:20",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Seven separate objects of a royal garden copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Top row: a long clipped box hedge with a flat top and straight sides, three times as long as it is tall; a short clipped hedge; a big round topiary ball on a short trunk in a stone pot; a small round topiary ball in a pot. Bottom row: a rose arch of white trellis covered in coral and cream roses; a small round garden fountain with a stone basin and a little spout; a cream stone balustrade segment with an urn on its end post. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/fb048088-6d09-484e-b01e-8254c62af441/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}

@@ -1,0 +1,158 @@
+{
+ "kind": "vk.stone_wall_low",
+ "category": "structure",
+ "sprite": "stone_wall_low.png",
+ "sizePx": [
+  594,
+  77
+ ],
+ "sizeM": [
+  9.28,
+  1.2
+ ],
+ "pivotPx": [
+  298.5,
+  77.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "solid",
+   "geometry": "polygon",
+   "points": [
+    [
+     -296.5,
+     0.0
+    ],
+    [
+     -296.0,
+     -24.0
+    ],
+    [
+     -292.0,
+     -36.0
+    ],
+    [
+     -288.0,
+     -28.0
+    ],
+    [
+     -286.0,
+     -69.0
+    ],
+    [
+     -276.0,
+     -75.0
+    ],
+    [
+     -205.0,
+     -76.0
+    ],
+    [
+     -194.0,
+     -72.0
+    ],
+    [
+     -183.0,
+     -76.0
+    ],
+    [
+     -70.0,
+     -76.0
+    ],
+    [
+     -57.0,
+     -72.0
+    ],
+    [
+     -38.0,
+     -76.0
+    ],
+    [
+     2.0,
+     -74.0
+    ],
+    [
+     19.0,
+     -77.0
+    ],
+    [
+     56.0,
+     -73.0
+    ],
+    [
+     82.0,
+     -76.0
+    ],
+    [
+     108.0,
+     -72.0
+    ],
+    [
+     121.0,
+     -76.0
+    ],
+    [
+     171.0,
+     -73.0
+    ],
+    [
+     181.0,
+     -76.0
+    ],
+    [
+     210.0,
+     -73.0
+    ],
+    [
+     269.0,
+     -76.0
+    ],
+    [
+     283.0,
+     -69.0
+    ],
+    [
+     285.0,
+     -22.0
+    ],
+    [
+     291.0,
+     -25.0
+    ],
+    [
+     294.0,
+     -18.0
+    ],
+    [
+     294.5,
+     0.0
+    ]
+   ],
+   "tags": [
+    "wall"
+   ]
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "VKC-VK-ORCH-PROPS",
+  "piece": 0,
+  "boxInSheet": [
+   116,
+   177,
+   1245,
+   323
+  ],
+  "scale": 0.526,
+  "input": "VKC-VK-ORCHARD-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 07:18",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Four separate objects copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Top row: a long low dry-stone wall of rough pale stones with a flat top, four times as long as it is tall; a short dry-stone wall, as long as it is tall. Bottom row: a wooden hay cart with two big wheels, piled high with golden hay; a round stone well with a small coral-tiled roof on two wooden posts and a wooden bucket on the rim. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/d07039f9-da64-4e8d-a82f-7cb27fe75ad2/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}

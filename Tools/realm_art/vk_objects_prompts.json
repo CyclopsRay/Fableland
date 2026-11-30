@@ -212,6 +212,231 @@
    "kept": false,
    "what": "Three coconut palms, third roll from the hill concept, lit from the front named — NOT a black ground: a TRANSPARENT PNG (RGBA, alpha 0 behind the pieces); the page and the JPG preview show the colour left in the clear pixels as black with a halo. Usable; olive fronds drift from the concept's teal.",
    "prompt": "{green_first} Three separate coconut palms {free_lit} Each palm is whole, from the foot of its trunk to the tips of its fronds, and fills the full height of the picture: on the left a palm growing straight up; in the middle a palm whose trunk curves and leans to the left; on the right a palm whose trunk curves and leans to the right. Each has a slender ringed trunk of warm grey-brown, a full crown of long arching fronds in teal and olive green, and a bunch of brown coconuts under the crown. Each trunk stands on one straight level base line at the bottom. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-LOW-COTTAGES": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "kept": true,
+   "what": "Lower town: three one-storey pitched cottages (gable end on), narrow / medium / long",
+   "prompt": "{green_first} Three separate one-storey cottages of a fishing village {free} {side} Each cottage is seen straight from its gable end, so its roof is a wide, low triangle: two straight slopes of coral tiles meeting at one ridge, a gentle pitch of about twenty-five degrees, a darker band under the eaves, and a small stone chimney on one slope. Whitewashed walls with one shade side, a deep-navy door and one or two small deep-navy windows. Left: a narrow cottage, about one and a third times as wide as it is tall. Middle: a cottage about one and three-quarters times as wide as tall. Right: a long cottage about twice as wide as it is tall. All three stand on one straight level base line. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-LOW-HOUSES": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "kept": true,
+   "what": "Lower town: two flat-roofed cottages (lemon tree, pergola) and two two-storey houses with balconies and roof terraces",
+   "prompt": "{green_first} Four separate houses of a seaside town {free} {side} From left to right, all on one straight level base line and at one scale: a small one-storey whitewashed cottage with a flat roof terrace edged by a low parapet, a lemon tree in a terracotta pot on the terrace; a second small flat-roofed cottage whose roof terrace carries a timber pergola covered in green vines; a two-storey whitewashed town house with a wooden balcony across its upper floor and a flat roof terrace with a low parapet; a narrower two-storey town house with coral shutters, a small iron balcony and a flat roof terrace. Doors and windows are single deep-navy shapes. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-LOW-PROPS": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "kept": true,
+   "what": "Lower town props: two washing lines with sheets, an upturned boat, a net on its frame, two crab pots",
+   "prompt": "{green_first} Six separate objects of a fishing village {free} {side} Top row: a washing line — one rope sagging gently between its two free ends, with two white sheets and a coral-striped towel pegged on it, hanging straight down; a second washing line with one long cream sheet and two small shirts. Bottom row, left to right: an upturned wooden rowing boat lying on the ground, its curved hull up; a fishing net hung to dry on a simple wooden frame of two posts and a crossbar; a woven wicker crab pot; a smaller wicker crab pot with a rope. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-LOW-STALLS": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "kept": true,
+   "what": "Market stalls: two with flat awnings (springboards), two with sloping awnings",
+   "prompt": "{green_first} Four separate market stalls {free} {side} Each is a wooden counter on legs under a striped coral-and-cream canvas awning held by two wooden posts. Top row: two stalls whose awnings are flat and level, stretched taut like a trampoline — one selling oranges and lemons, one selling pomegranates and figs. Bottom row: two stalls whose awnings slope down from the back to the front in one straight slope — one with baskets of fish, one with pots and flowers. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-LOW-FOUNTAIN": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-CITY-A",
+   "kept": true,
+   "what": "The plaza fountain (basin, pillar, dish) and its jet alone",
+   "prompt": "{green_first} Two separate objects {free} {side} Left: a town fountain, whole — a wide round stone basin seen side-on with a curved rim and clear turquoise water inside it, a stone pillar rising from its middle and a round stone dish on top of the pillar. Right: the fountain's jet alone — a tall straight column of white and pale turquoise water rising from a small spout and spraying out at its top. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-ORCH-TREES": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-ORCHARD-A",
+   "kept": true,
+   "what": "Three pomegranate trees and one pomegranate fruit",
+   "prompt": "{green_first} Four separate objects {free} {side} Three pomegranate trees, each whole from the foot of its trunk to the top of its crown: a short twisted grey-brown trunk and a broad round crown of dark green leaves heavy with ripe red pomegranates — left a wide tree, middle a taller tree, right a smaller young tree. Bottom right corner, small: one single ripe red pomegranate fruit. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-ORCH-FARM": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-ORCHARD-A",
+   "kept": true,
+   "what": "The farmhouse whole: pitched roof (gable end on) with a dovecote on the ridge, a flat-roofed wing",
+   "prompt": "{green_first} One object {free} {side} The whitewashed farmhouse of a pomegranate orchard, whole and alone, seen from its gable end: the main house is one storey with a loft, its roof a wide triangle of coral tiles — two straight slopes of about twenty-five degrees meeting at one ridge — and a small white dovecote with a little coral cap standing on the middle of the ridge; joined on its right, a lower flat-roofed wing with a low parapet round its roof terrace and a deep-navy door. It stands on one straight level base line. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-ORCH-PROPS": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-ORCHARD-A",
+   "kept": true,
+   "what": "Orchard props: a long and a short dry-stone wall, the hay cart, the well",
+   "prompt": "{green_first} Four separate objects {free} {side} Top row: a long low dry-stone wall of rough pale stones with a flat top, four times as long as it is tall; a short dry-stone wall, as long as it is tall. Bottom row: a wooden hay cart with two big wheels, piled high with golden hay; a round stone well with a small coral-tiled roof on two wooden posts and a wooden bucket on the rim. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-CITY-BELL": {
+   "kind": "components",
+   "aspect": "9:16",
+   "input": "VKC-VK-TOWN-B",
+   "kept": true,
+   "what": "The bell tower whole (belfry ledge, cornice ring, dome) and the bell alone",
+   "prompt": "{green_first} Two separate objects {free} {side} Left, filling the full height of the picture: the town's bell tower, whole and alone — a tall square tower of cream plaster with a few small deep-navy windows, an open belfry near the top with a round arch and a bronze bell hanging in it, a narrow stone ledge with a railing running round the foot of the belfry, a cornice ring above the belfry, and a coral dome with a small finial on top. Right, small, near the bottom: the same bronze bell alone, with its wooden yoke. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-CITY-HOUSES": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-CITY-A",
+   "kept": true,
+   "what": "City houses: a three-storey house with balconies and a roof terrace; a two-storey house with a pitched roof",
+   "prompt": "{green_first} Two separate town houses of the capital {free} {side} Left: a tall three-storey house of cream plaster with coral shutters, a wooden balcony on the second floor and an iron balcony on the third floor, and a flat roof terrace with a low parapet. Right: a two-storey house with a balcony on its upper floor and a coral pitched roof seen from its gable end, a wide triangle with a small chimney. Both stand on one straight level base line, at the same scale. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-CITY-ARCADE": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-CITY-A",
+   "kept": true,
+   "what": "Three bays of the colonnade (cut to a one-bay module by code) and a vine pergola",
+   "prompt": "{green_first} Two separate objects {free} {side} Left, wide: a straight run of three bays of a two-storey colonnade of cream stone, seen straight from the front — slender round columns on the ground floor carrying round arches, above them a gallery walkway with a low balustrade, and on top a flat roof terrace with a parapet; the three bays are exactly alike. Right: a timber pergola on four posts, its flat top covered in green vines and a few purple grapes. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-CITY-PROPS": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-CITY-A",
+   "kept": true,
+   "what": "Orange trees in pots (big, small), the canal bridge, a 40-degree stair",
+   "prompt": "{green_first} Four separate objects {free} {side} Top row: an orange tree in a big round terracotta pot, its round crown of dark leaves full of oranges; a small orange tree in a smaller pot. Bottom row: a stone canal bridge seen side-on — a flat paved deck with a low parapet over one wide shallow arch, four times as wide as it is tall; a straight stone stair with a balustrade, climbing from left to right at forty degrees. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-HARB-HOUSE": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "kept": true,
+   "what": "Harbour: the two-storey harbour house, a crate stack, a bollard, barrels",
+   "prompt": "{green_first} Four separate objects of a harbour {free} {side} Left, large: a two-storey harbour house of whitewashed plaster with a wooden balcony across its upper floor, a deep-navy arched door, and a flat roof terrace with a low parapet. Right, small, left to right: a stack of three wooden cargo crates; a short wooden mooring bollard with a coil of rope; two wooden barrels side by side. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-HARB-CRANE": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "kept": true,
+   "what": "Harbour crane: post and jib, the trolley with its hook, the cargo net",
+   "prompt": "{green_first} Three separate parts of a wooden harbour crane {free} {side} Left, large: the crane itself — a tall square timber post on a stone foot and a long straight horizontal timber jib reaching out to the right from the top of the post, braced by a diagonal strut, nothing hanging from it. Middle: the crane's trolley alone — a small wooden carriage with two wheels and a pulley, a rope hanging down from it to an iron hook. Right: a cargo net alone — a rope net full of crates and sacks, its bottom a flat wooden pallet. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-HARB-BOATS": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "kept": true,
+   "what": "Harbour boats at near scale: rowing boat, fishing boat with a cabin, sailboat with a crow's nest",
+   "prompt": "{green_first} Three separate boats {free} {side} Each boat is whole and seen exactly side-on, its waterline one straight level line at its bottom, no water. Left: a small wooden rowing boat with two oars. Middle: a fishing boat with a small wooden cabin with a flat roof on its deck. Right, the tallest: a sailboat with one tall mast reaching the top of the picture, its sail furled on the boom, and a small round crow's nest high on the mast. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-HARB-LIGHT": {
+   "kind": "components",
+   "aspect": "9:16",
+   "input": "VKC-VK-TOWN-A",
+   "kept": true,
+   "what": "The lighthouse on its rock",
+   "prompt": "{green_first} One object {free} {side} The harbour's lighthouse on its rock, whole and alone: a red-and-white striped round tower with a railed gallery near the top and a domed lantern room, standing on a rugged rock of warm stone that steps down in two broad ledges to its base; the rock's base is one straight level waterline, with no water. It fills the full height of the picture. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-GARD-GAZEBO": {
+   "kind": "components",
+   "aspect": "1:1",
+   "input": "VKC-VK-GARDEN-A",
+   "kept": true,
+   "what": "The gazebo whole: plinth, four columns, ring, dome",
+   "prompt": "{green_first} One object {free} {side} The open white gazebo of a royal garden, whole and alone: a low round stone plinth with two steps, four slender white columns, a round entablature ring on top of them, and a coral dome with a small finial. It stands on one straight level base line and fills most of the picture. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-GARD-PROPS": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "VKC-VK-GARDEN-A",
+   "kept": true,
+   "what": "Garden props: long and short hedges, two topiaries, the rose arch, a small fountain, a balustrade with an urn",
+   "prompt": "{green_first} Seven separate objects of a royal garden {free} {side} Top row: a long clipped box hedge with a flat top and straight sides, three times as long as it is tall; a short clipped hedge; a big round topiary ball on a short trunk in a stone pot; a small round topiary ball in a pot. Bottom row: a rose arch of white trellis covered in coral and cream roses; a small round garden fountain with a stone basin and a little spout; a cream stone balustrade segment with an urn on its end post. {cut} {green_last} {tail}"
+  },
+  "VKC-VK-HILL-SKY": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-HILL-A",
+   "kept": true,
+   "layer": "Sky",
+   "what": "Hill: sky layer, in place — the sky, the sun and the open sea alone: one plate.",
+   "prompt": "Edit the attached picture into the sky layer of a 2D game scene: the same view with everything taken away except the sky, the sun and the open sea. {like_inplace} {inplace} Keep, exactly where they are: the vanilla-pink evening sky, the low sun on the horizon and its glow, and the calm turquoise sea with the sun's shimmering path. Take away everything else — the clouds, the far mountains, the city and its bell tower on the left, the sail, the hill, the windmill, the trees, the huts, the rocks, the flowers and the two little fighters — and paint the sky and the open sea in where they were: the sky down to the horizon, and below it open sea all the way to the bottom edge, the horizon one straight level line at exactly the same height as now. {tail}"
+  },
+  "VKC-VK-HILL-FAR": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-HILL-A",
+   "kept": true,
+   "layer": "Far",
+   "what": "Hill: far layer, in place — on magenta.",
+   "prompt": "Edit the attached picture: keep only the clouds and the far land, each exactly where it is — the soft evening clouds in the sky, the hazy mauve mountains on the horizon and the small white sail on the sea. {like_inplace} {inplace} {complete} {waterline} The sky itself is NOT kept: the pink sky behind the clouds and the mountains, the sun and its glow, and the sea all become flat magenta. Take away the city and its bell tower on the left, the hill, the windmill, the trees, the huts, the rocks and the flowers. {key_m} {tail}"
+  },
+  "VKC-VK-HILL-MIDDLE": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-HILL-A",
+   "kept": true,
+   "layer": "Middle",
+   "what": "Hill: middle layer, in place — on magenta.",
+   "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the cream city on the left with its coral roofs, its bell tower, cypresses and palms, down to its cliffs at the water, and anything standing on the far shore on the right. {like_inplace} {inplace} {complete} {waterline} Take away the clouds, the far mountains, the sail, the hill, the windmill, the umbrella pine, the cypress on the right, the huts, the rocks and the flowers in front. {key_m} {tail}"
+  },
+  "VKC-VK-ORCH-SKY": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-ORCHARD-A",
+   "kept": true,
+   "layer": "Sky",
+   "what": "Orchard: sky layer, in place — the sky, the sun and the open sea alone: one plate.",
+   "prompt": "Edit the attached picture into the sky layer of a 2D game scene: the same view with everything taken away except the sky, the sun and the open sea. {like_inplace} {inplace} Keep, exactly where they are: the vanilla-pink evening sky, the low sun on the horizon and its glow, and the calm turquoise sea with the sun's shimmering path. Take away everything else — the clouds, the far mountains, the hills, the village, the cypresses, the sail, the farmhouse, the trees, the walls, the cart, the well, the grass, the rocks and the two little fighters — and paint the sky and the open sea in where they were: the sky down to the horizon, and below it open sea all the way to the bottom edge, the horizon one straight level line at exactly the same height as now. {tail}"
+  },
+  "VKC-VK-ORCH-FAR": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-ORCHARD-A",
+   "kept": true,
+   "layer": "Far",
+   "what": "Orchard: far layer, in place — on magenta.",
+   "prompt": "Edit the attached picture: keep only the clouds and the far land, each exactly where it is — the soft evening clouds in the sky, the hazy mauve mountains on the horizon and the small white sail on the sea. {like_inplace} {inplace} {complete} {waterline} The sky itself is NOT kept: the pink sky behind the clouds and the mountains, the sun and its glow, and the sea all become flat magenta. Take away the green hills, the village and the cypresses, the farmhouse, the trees, the walls, the cart, the well, the grass and the rocks. {key_m} {tail}"
+  },
+  "VKC-VK-ORCH-MIDDLE": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-ORCHARD-A",
+   "kept": true,
+   "layer": "Middle",
+   "what": "Orchard: middle layer, in place — on magenta. Kept the sun and a strip of sea beside the hills: trim at the hills' end when cutting.",
+   "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the green hills rolling down to the sea with their white village houses and dark cypress trees. {like_inplace} {inplace} {complete} {waterline} Take away the clouds, the far mountains, the sail, the farmhouse, the pomegranate trees, the stone walls, the hay cart, the well, the near grass, the rocks and the flowers. {key_m} {tail}"
+  },
+  "VKC-VK-GARD-SKY": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-GARDEN-A",
+   "kept": true,
+   "layer": "Sky",
+   "what": "Garden: sky layer, in place — the sky, the sun and the open sea alone: one plate.",
+   "prompt": "Edit the attached picture into the sky layer of a 2D game scene: the same view with everything taken away except the sky, the sun and the open sea. {like_inplace} {inplace} Keep, exactly where they are: the vanilla-pink evening sky, the low sun on the horizon and its glow, and the calm turquoise sea with the sun's shimmering path. Take away everything else — the clouds, the far mountains, the sail, the castle and its towers, the cypresses, the terraces, the balustrades, the fountains, the hedges, the topiary, the rose arches, the gazebo, the lawn, the flowers and the two little fighters — and paint the sky and the open sea in where they were: the sky down to the horizon, and below it open sea all the way to the bottom edge, the horizon one straight level line at exactly the same height as now. {tail}"
+  },
+  "VKC-VK-GARD-FAR": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-GARDEN-A",
+   "kept": true,
+   "layer": "Far",
+   "what": "Garden: far layer, in place — on magenta.",
+   "prompt": "Edit the attached picture: keep only the clouds and the far land, each exactly where it is — the soft evening clouds in the sky, the hazy mauve mountains on the horizon and the small white sail on the sea. {like_inplace} {inplace} {complete} {waterline} The sky itself is NOT kept: the pink sky behind the clouds and the mountains, the sun and its glow, and the sea all become flat magenta. Take away the castle and its towers, the cypresses and the whole garden. {key_m} {tail}"
+  },
+  "VKC-VK-GARD-MIDDLE": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "VKC-VK-GARDEN-A",
+   "kept": true,
+   "layer": "Middle",
+   "what": "Garden: middle layer, in place — on magenta.",
+   "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the castle's cream walls and towers with their coral cones and flags, and the dark cypresses and trees around them. {like_inplace} {inplace} {complete} {waterline} Take away the clouds, the far mountains, the sail, the terraces, the balustrades and urns, the fountains, the hedges, the topiary, the rose arches, the gazebo, the lawn and the flowers in front. {key_m} {tail}"
   }
  }
 }

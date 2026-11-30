@@ -1,0 +1,213 @@
+{
+ "kind": "vk.crane",
+ "category": "structure",
+ "sprite": "crane.png",
+ "sizePx": [
+  853,
+  704
+ ],
+ "sizeM": [
+  13.33,
+  11.0
+ ],
+ "pivotPx": [
+  156.5,
+  704.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -98.5,
+     -675.0
+    ],
+    [
+     693.5,
+     -675.0
+    ]
+   ],
+   "tags": [
+    "jib"
+   ],
+   "heightM": 10.55
+  },
+  {
+   "role": "solid",
+   "geometry": "polygon",
+   "points": [
+    [
+     -156.5,
+     0.0
+    ],
+    [
+     -156.0,
+     -5.0
+    ],
+    [
+     -150.0,
+     -38.0
+    ],
+    [
+     -142.0,
+     -46.0
+    ],
+    [
+     -138.0,
+     -100.0
+    ],
+    [
+     -127.0,
+     -108.0
+    ],
+    [
+     -101.0,
+     -110.0
+    ],
+    [
+     -100.0,
+     -620.0
+    ],
+    [
+     99.0,
+     -620.0
+    ],
+    [
+     99.5,
+     0.0
+    ]
+   ],
+   "tags": [
+    "post"
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "trolley",
+   "sprite": "crane_trolley.png",
+   "pivotPx": [
+    38.5,
+    0.0
+   ],
+   "at": [
+    577.1,
+    -612.5
+   ],
+   "motion": {
+    "type": "path",
+    "note": "runs along the jib; the map sets the loop (14 s, 1.5 s holds)"
+   },
+   "provenance": {
+    "sheet": "VKC-VK-HARB-CRANE",
+    "piece": 1,
+    "boxInSheet": [
+     761,
+     397,
+     1051,
+     877
+    ],
+    "scale": 0.2648,
+    "input": "VKC-VK-TOWN-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 07:19",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Three separate parts of a wooden harbour crane copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Left, large: the crane itself — a tall square timber post on a stone foot and a long straight horizontal timber jib reaching out to the right from the top of the post, braced by a diagonal strut, nothing hanging from it. Middle: the crane's trolley alone — a small wooden carriage with two wheels and a pulley, a rope hanging down from it to an iron hook. Right: a cargo net alone — a rope net full of crates and sacks, its bottom a flat wooden pallet. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/c478c5eb-e263-456f-8691-2e6da2d14336/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py"
+   },
+   "sizePx": [
+    77,
+    127
+   ],
+   "sizeM": [
+    1.2,
+    1.98
+   ]
+  },
+  {
+   "name": "net",
+   "sprite": "crane_net.png",
+   "pivotPx": [
+    83.0,
+    0.0
+   ],
+   "at": [
+    577.1,
+    -352.0
+   ],
+   "motion": {
+    "type": "path",
+    "note": "hangs under the trolley: lifted on the quay, carried over the water, lowered to the boats"
+   },
+   "provenance": {
+    "sheet": "VKC-VK-HARB-CRANE",
+    "piece": 2,
+    "boxInSheet": [
+     1240,
+     329,
+     1714,
+     908
+    ],
+    "scale": 0.3511,
+    "input": "VKC-VK-TOWN-A",
+    "model": "GPT Image 2.5 (Tripo Studio web)",
+    "time": "2026-11-30 07:19",
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Three separate parts of a wooden harbour crane copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Left, large: the crane itself — a tall square timber post on a stone foot and a long straight horizontal timber jib reaching out to the right from the top of the post, braced by a diagonal strut, nothing hanging from it. Middle: the crane's trolley alone — a small wooden carriage with two wheels and a pulley, a rope hanging down from it to an iron hook. Right: a cargo net alone — a rope net full of crates and sacks, its bottom a flat wooden pallet. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261130/c478c5eb-e263-456f-8691-2e6da2d14336/image.png",
+    "pipeline": "Tools/realm_art/vk_objects.py"
+   },
+   "colliders": [
+    {
+     "role": "oneway",
+     "geometry": "polyline",
+     "tags": [
+      "net",
+      "lift"
+     ],
+     "points": [
+      [
+       -61.0,
+       117.0
+      ],
+      [
+       61.0,
+       117.0
+      ]
+     ]
+    }
+   ],
+   "sizePx": [
+    166,
+    203
+   ],
+   "sizeM": [
+    2.59,
+    3.17
+   ]
+  }
+ ],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "VKC-VK-HARB-CRANE",
+  "piece": 0,
+  "boxInSheet": [
+   72,
+   112,
+   1036,
+   908
+  ],
+  "scale": 0.8844,
+  "input": "VKC-VK-TOWN-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 07:19",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Three separate parts of a wooden harbour crane copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Left, large: the crane itself — a tall square timber post on a stone foot and a long straight horizontal timber jib reaching out to the right from the top of the post, braced by a diagonal strut, nothing hanging from it. Middle: the crane's trolley alone — a small wooden carriage with two wheels and a pulley, a rope hanging down from it to an iron hook. Right: a cargo net alone — a rope net full of crates and sacks, its bottom a flat wooden pallet. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/c478c5eb-e263-456f-8691-2e6da2d14336/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}

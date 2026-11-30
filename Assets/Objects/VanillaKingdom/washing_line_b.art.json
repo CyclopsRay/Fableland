@@ -1,0 +1,180 @@
+{
+ "kind": "vk.washing_line",
+ "category": "platform",
+ "sprite": "washing_line_b.png",
+ "sizePx": [
+  256,
+  148
+ ],
+ "sizeM": [
+  4.0,
+  2.31
+ ],
+ "pivotPx": [
+  129.5,
+  148.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -109.0,
+     -132.0
+    ],
+    [
+     -107.0,
+     -127.0
+    ],
+    [
+     -98.0,
+     -123.0
+    ],
+    [
+     -91.0,
+     -129.0
+    ],
+    [
+     -89.0,
+     -120.0
+    ],
+    [
+     -76.0,
+     -116.0
+    ],
+    [
+     -35.0,
+     -110.0
+    ],
+    [
+     -17.0,
+     -110.0
+    ],
+    [
+     -15.0,
+     -118.0
+    ],
+    [
+     -12.0,
+     -110.0
+    ],
+    [
+     4.0,
+     -110.0
+    ],
+    [
+     5.0,
+     -117.0
+    ],
+    [
+     8.0,
+     -110.0
+    ],
+    [
+     37.0,
+     -111.0
+    ],
+    [
+     39.0,
+     -119.0
+    ],
+    [
+     41.0,
+     -112.0
+    ],
+    [
+     48.0,
+     -112.0
+    ],
+    [
+     57.0,
+     -114.0
+    ],
+    [
+     58.0,
+     -121.0
+    ],
+    [
+     62.0,
+     -115.0
+    ],
+    [
+     67.0,
+     -115.0
+    ],
+    [
+     91.0,
+     -121.0
+    ],
+    [
+     92.0,
+     -129.0
+    ],
+    [
+     96.0,
+     -123.0
+    ],
+    [
+     106.0,
+     -127.0
+    ]
+   ],
+   "tags": [
+    "rope"
+   ],
+   "heightM": 2.06,
+   "behaviour": {
+    "type": "springboard",
+    "launchM": 3
+   }
+  },
+  {
+   "role": "screen",
+   "geometry": "polygon",
+   "points": [
+    [
+     -103.5,
+     -115.0
+    ],
+    [
+     100.5,
+     -115.0
+    ],
+    [
+     100.5,
+     -30.0
+    ],
+    [
+     -103.5,
+     -30.0
+    ]
+   ],
+   "tags": [
+    "laundry"
+   ]
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "VKC-VK-LOW-PROPS",
+  "piece": 1,
+  "boxInSheet": [
+   978,
+   100,
+   1666,
+   497
+  ],
+  "scale": 0.3721,
+  "input": "VKC-VK-TOWN-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 07:18",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Six separate objects of a fishing village copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Top row: a washing line — one rope sagging gently between its two free ends, with two white sheets and a coral-striped towel pegged on it, hanging straight down; a second washing line with one long cream sheet and two small shirts. Bottom row, left to right: an upturned wooden rowing boat lying on the ground, its curved hull up; a fishing net hung to dry on a simple wooden frame of two posts and a crossbar; a woven wicker crab pot; a smaller wicker crab pot with a rope. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/60f6d2e2-e291-43d0-928d-7fe612896a27/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}
