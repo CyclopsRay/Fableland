@@ -45,6 +45,9 @@ public partial class MapEditor : Control
 	// MC5: the panels themselves (built after the scaffolds exist, in _Ready).
 	private LayerPanel _layerPanel;
 	private PalettePanel _palettePanel;
+	private ObjectPalettePanel _objectPalette;   // MapObjects.gdd §10
+	private ObjectInspector _objectInspector;
+	private VBoxContainer _rightPanelBox;
 
 	/// <summary>GDD §6 — scratch seed of the most recent "Preview generation" roll, shown
 	/// appended to the button text; null/empty while no preview is showing.</summary>
@@ -146,6 +149,8 @@ public partial class MapEditor : Control
 		// self-manages via its own EditorState subscriptions from here on.
 		_layerPanel = new LayerPanel(_state, LayersBox);
 		_palettePanel = new PalettePanel(_state, _paletteDockContent, OnConfigureEffect);
+		_objectPalette = new ObjectPalettePanel(_state, _paletteDockContent, null);
+		_objectInspector = new ObjectInspector(_state, _rightPanelBox);
 
 		_gridView.State = _state;
 		_gridView.CursorCellChanged += OnCursorCellChanged;
@@ -193,6 +198,7 @@ public partial class MapEditor : Control
 		if (doc == null)
 		{
 			doc = MapDocument.CreateNew("Untitled");
+			doc.Bounds = MapBounds.Sealed;   // MapObjects.gdd §9: a new map is sealed
 			savePath = UserMapStore.SavePath(userRoot, doc.Id);
 		}
 	}
@@ -385,6 +391,7 @@ public partial class MapEditor : Control
 		AddTool("Move (V)", EditorState.EditorTool.Move);
 		AddTool("Eyedrop (I)", EditorState.EditorTool.Eyedropper);
 		AddTool("Bucket (F)", EditorState.EditorTool.Bucket);
+		AddTool("Objects (O)", EditorState.EditorTool.Objects);   // MapObjects.gdd §10
 
 		SyncRailHighlight();
 
@@ -412,6 +419,7 @@ public partial class MapEditor : Control
 		var vbox = new VBoxContainer();
 		vbox.AddThemeConstantOverride("separation", 4);
 		_rightPanel.AddChild(vbox);
+		_rightPanelBox = vbox;
 
 		var layersHeader = new HBoxContainer();
 		var layersFoldBtn = BuildFoldButton("Fold layers panel");
@@ -424,6 +432,9 @@ public partial class MapEditor : Control
 			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
 			CustomMinimumSize = new Vector2(0, 100),
 		};
+		// The Objects inspector sits under the layers (MapObjects.gdd §10); the panel clips what
+		// does not fit rather than drawing over the palette dock.
+		_rightPanel.ClipContents = true;
 		LayersBox = new VBoxContainer();
 		layersScroll.AddChild(LayersBox);
 		vbox.AddChild(layersScroll);
@@ -1198,6 +1209,13 @@ public partial class MapEditor : Control
 
 	private void OnCursorCellChanged(Vector2I? cell)
 	{
+		if (_state?.ActiveTool == EditorState.EditorTool.Objects && cell.HasValue)
+		{
+			// Objects are placed anywhere: the read-out is the cursor in metres.
+			Vector2 m = _gridView.MouseWorld / MapGrid.PixelsPerCell;
+			_cursorCellLabel.Text = $"x {m.X:0.00} m, y {m.Y:0.00} m";
+			return;
+		}
 		_cursorCellLabel.Text = cell.HasValue ? $"Cell: {cell.Value.X}, {cell.Value.Y}" : "Cell: —";
 	}
 
@@ -1214,13 +1232,18 @@ public partial class MapEditor : Control
 		{
 			_tools?.Get(_lastActiveTool)?.OnDeactivated();
 			_lastActiveTool = _state.ActiveTool;
+			// MapObjects.gdd §10: the Objects mode has its own palette in the dock.
+			_objectPalette?.SetActive(_state.ActiveTool == EditorState.EditorTool.Objects);
+			if (_state.ActiveTool != EditorState.EditorTool.Objects) _state.ObjectBrushKind = null;
 		}
 
 		_gridView.QueueRedraw();
 		SyncRailHighlight();
 		_gridToggleBtn.SetPressedNoSignal(_state.ShowGrid);
 		_effectAreasToggleBtn.SetPressedNoSignal(_state.ShowEffectAreas);
-		_selectionCountLabel.Text = $"Sel: {_state.Selection.Count}";
+		_selectionCountLabel.Text = _state.ActiveTool == EditorState.EditorTool.Objects
+			? $"Objects: {_state.ObjectSelection.Count} · snap {ObjectEditing.SnapNames[_state.ObjectSnapIndex]}"
+			: $"Sel: {_state.Selection.Count}";
 
 		// A nudge notice is shown by the state change that carries it, then gives way to
 		// the plain readout on the next one (any click or key).
@@ -1487,6 +1510,7 @@ public partial class MapEditor : Control
 		if (_previewActive) return;
 
 		if (@event.IsActionPressed("mapedit_save")) { DoSave(); Accept(); return; }
+		if (HandleObjectKeys(@event)) { Accept(); return; }
 
 		if (@event.IsActionPressed("mapedit_grid"))
 		{
@@ -1633,6 +1657,53 @@ public partial class MapEditor : Control
 	}
 
 	private void Accept() => GetViewport().SetInputAsHandled();
+
+	/// <summary>MapObjects.gdd §10 — the Objects mode's keys, checked before the tile shortcuts
+	/// (F is Bucket elsewhere, arrows nudge 1 px here). O enters the mode from any tool.</summary>
+	private bool HandleObjectKeys(InputEvent @event)
+	{
+		if (@event is not InputEventKey { Pressed: true } key) return false;
+		bool command = key.CtrlPressed || key.MetaPressed;
+		if (key.Keycode == Key.O && !command && !key.AltPressed)
+		{
+			SetTool(EditorState.EditorTool.Objects);
+			return true;
+		}
+		if (_state.ActiveTool != EditorState.EditorTool.Objects) return false;
+
+		float step = key.ShiftPressed ? MapGrid.PixelsPerCell / 4f : 1f;
+		switch (key.Keycode)
+		{
+			case Key.Left when !command: ObjectActions.Nudge(_state, -step, 0f); return true;
+			case Key.Right when !command: ObjectActions.Nudge(_state, step, 0f); return true;
+			case Key.Up when !command: ObjectActions.Nudge(_state, 0f, -step); return true;
+			case Key.Down when !command: ObjectActions.Nudge(_state, 0f, step); return true;
+			case Key.F when !command: ObjectActions.Flip(_state); return true;
+			case Key.D when command: ObjectActions.Duplicate(_state); return true;
+			case Key.A when command: ObjectActions.SelectAll(_state); return true;
+			case Key.Delete:
+			case Key.Backspace: ObjectActions.Delete(_state); return true;
+			case Key.Bracketright:
+			case Key.Pageup: ObjectActions.Reorder(_state, 1); return true;
+			case Key.Bracketleft:
+			case Key.Pagedown: ObjectActions.Reorder(_state, -1); return true;
+			case Key.Tab:
+			{
+				var tool = (ObjectTool)_tools.Get(EditorState.EditorTool.Objects);
+				List<PlacedObject> sel = _state.SelectedObjects();
+				PlacedObject next = tool.PickTopmost(_state.CurrentLayer, _gridView.MouseWorld, sel.Count == 1 ? sel[0] : null);
+				if (next != null) { _state.ObjectSelection.Clear(); _state.ObjectSelection.Add(next.Id); }
+				_state.RaiseStateChanged();
+				return true;
+			}
+			case Key.Escape:
+				if (_state.ObjectBrushKind != null) _state.ObjectBrushKind = null;
+				else _state.ObjectSelection.Clear();
+				_state.RaiseStateChanged();
+				return true;
+		}
+		return false;
+	}
 
 	/// <summary>Hex string to Color, with a caller-supplied fallback for bad/missing
 	/// strings (GDD §5 canvas default is skyblue, not magenta, unlike tile colors).</summary>

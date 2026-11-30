@@ -31,6 +31,7 @@ public partial class MapContentCheck
         Absorb("ColliderSampling", ColliderSampling.SelfTest());
         Absorb("ObjectPlacement", ObjectPlacement.SelfTest());
         Absorb("ObjectMotion", ObjectMotion.SelfTest());
+        Absorb("ObjectEditing", ObjectEditing.SelfTest());
         Absorb("MapJson objects", MapJson.ObjectsRoundTripSelfTest());
         Absorb("ObjectKindRegistry", ObjectKindRegistry.Validate(root));
     }

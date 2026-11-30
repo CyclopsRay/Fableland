@@ -269,7 +269,16 @@ phase 1, dressed as art arrives, moving and interactive pieces as phases 4–5 l
 | The demo map (the proof) and its builder | `Maps/Dev/objects_demo.json`, `Tools/map_objects/build_objects_demo.py` |
 | Content check objects part (§13), Playtest pictures | `Dev/MapContentCheckObjects.cs`, `Dev/MapObjectShots.cs` + `Scenes/MapCreation/MapObjectShots.tscn` |
 
-Not yet: the editor (phase 2), the collider studio and `render_map_preview.py` drawing objects (phase 3),
+**Phase 2 — the editor's Objects mode.** `Objects (O)` on the tool rail: `Editor/Tools/ObjectTool.cs`
+(place, pick by opaque art — or by collider with the overlay on, markers and greyboxes always —
+snapped drag, Shift onto the surface below, the turn handle, box select, drop on a socket to
+attach), `ObjectPalettePanel.cs` (the dock: realm, search by name/tag, tile kinds, snap step),
+`ObjectInspector.cs` (`ObjectActions`: flip, nudge, numbers, duplicate, delete, order, drop,
+detach), `GridViewObjects.cs` (art, overlays, selection, sockets, ghost), `ObjectCommands.cs` (one
+gesture = one undo step), `Data/Objects/ObjectEditing.cs` (snap, surface below, pick by collider).
+Checked by `Dev/ObjectEditorCheck.cs` (`Scenes/MapCreation/ObjectEditorCheck.tscn`, 40-QA.md).
+
+Not yet: the collider studio and `render_map_preview.py` drawing objects (phase 3),
 motion drivers and the carry (phase 4), screens' hiding, triggers and behaviours, events (phase 5).
 
 ## Decisions log
@@ -321,3 +330,11 @@ motion drivers and the carry (phase 4), screens' hiding, triggers and behaviours
   body per 1 m cell (the format-3 grid) and is reported beside it.
 - **2026-11-30 — adapters collide as their tile does,** painted `user://` masks included, so a tile
   placed as an object behaves as that tile; rigging the kind (and `replaces`) is how collision ships.
+- **2026-11-30 — the editor's Objects mode is a tenth rail tool, `Objects (O)`** (phase 2), with its
+  own palette in the dock and an inspector under the layers; F, arrows, Tab, [ ], Ctrl+D, Del and
+  Esc mean object things while it is active (F is Bucket elsewhere). Snap opens at ¼ m.
+- **2026-11-30 — editor gestures:** the turn handle turns relative to where it was grabbed (Shift:
+  15° steps); letting go of a lone dragged object with its pivot on a socket attaches it there
+  (offset 0, turn 0); deleting a parent leaves its children where they stand, detached; a duplicate
+  lands a metre east; picking reads the art's alpha (> 25 %) and falls back to colliders for
+  markers, greyboxes and whenever the overlay is on.

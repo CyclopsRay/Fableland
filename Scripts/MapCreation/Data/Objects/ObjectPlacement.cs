@@ -46,6 +46,11 @@ public static class ObjectPlacement
         return ParentFrame(o, layer, timeSec, 0).Then(own);
     }
 
+    /// <summary>The frame an object's own X, Y, Rot are given in: the identity for a root, its
+    /// parent's socket frame for a child (§5). The editor turns a drag into it.</summary>
+    public static ObjectFrame AttachFrame(PlacedObject o, IReadOnlyDictionary<string, PlacedObject> layer, double timeSec = 0) =>
+        o?.Parent == null || layer == null ? ObjectFrame.Identity : ParentFrame(o, layer, timeSec, 0);
+
     /// <summary>The frame a child is attached in: its parent's socket (or pivot), with the socket's
     /// part and that part's motion.</summary>
     private static ObjectFrame ParentFrame(PlacedObject child, IReadOnlyDictionary<string, PlacedObject> layer, double t, int depth)

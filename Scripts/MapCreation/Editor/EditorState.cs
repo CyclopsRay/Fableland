@@ -39,7 +39,7 @@ public sealed class EditorState
         {
             int count = Document?.Layers?.Count ?? 0;
             int clamped = count <= 0 ? 0 : Math.Clamp(value, 0, count - 1);
-            if (clamped != _currentLayerIndex) Selection.Clear();
+            if (clamped != _currentLayerIndex) { Selection.Clear(); ObjectSelection.Clear(); }
             _currentLayerIndex = clamped;
         }
     }
@@ -50,7 +50,29 @@ public sealed class EditorState
             : null;
 
     /// <summary>GDD §7.2 — the left tool rail, in top-to-bottom order.</summary>
-    public enum EditorTool { Paint, Erase, Rect, Marquee, Lasso, Move, Eyedropper, Bucket }
+    public enum EditorTool { Paint, Erase, Rect, Marquee, Lasso, Move, Eyedropper, Bucket, Objects }
+
+    // ------------------------------------------------------------ Objects mode (MapObjects.gdd §10)
+
+    /// <summary>The object kind the palette has armed for placing, or null (then a click selects).</summary>
+    public string ObjectBrushKind;
+
+    /// <summary>Selected objects on the current layer, by id — ids survive the snapshot copies
+    /// an undo step swaps in, where object references would not.</summary>
+    public readonly HashSet<string> ObjectSelection = new(StringComparer.Ordinal);
+
+    /// <summary>Index into <see cref="ObjectEditing.SnapSteps"/>: off · 1 px · ¼ m · ½ m · 1 m.</summary>
+    public int ObjectSnapIndex = 2;
+
+    /// <summary>The selected objects of the current layer, in list (draw) order.</summary>
+    public List<PlacedObject> SelectedObjects()
+    {
+        var list = new List<PlacedObject>();
+        if (CurrentLayer?.Objects == null) return list;
+        foreach (PlacedObject o in CurrentLayer.Objects)
+            if (o != null && ObjectSelection.Contains(o.Id)) list.Add(o);
+        return list;
+    }
 
     public EditorTool ActiveTool = EditorTool.Paint;
 

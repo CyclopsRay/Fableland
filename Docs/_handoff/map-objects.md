@@ -71,3 +71,29 @@ All headless runs under a scratch `HOME`.
 - File names: the art session names its sprites `<kind>.png`; kind files here are `<name>.object.json`
   (id without the realm prefix). If the art files use the full id, kinds still find them by the
   `art.sprite` path; only the pairing by eye differs.
+
+## Phase 2 — the editor's Objects mode (landed)
+
+**What landed** — `Objects (O)` on the rail. The dock swaps to an object palette: realm, search
+(name, id, tag), "Tile kinds" to place any tile's art freely, and the snap step (off · 1 px · ¼ m ·
+½ m · 1 m). On the canvas: objects drawn after each layer's tiles (dimmed off the current layer),
+markers as lettered rings, the "Effect areas" toggle draws every collider in its role colour with
+sockets and pivots. Click places the armed kind (Shift: onto the surface below); otherwise click
+picks (art alpha, or collider with the overlay on), drag moves (snapped; Shift drops a lone object;
+let go on a socket to attach), the round handle turns, an empty drag box-selects, Tab walks the
+stack under the cursor. Keys: F flip, arrows 1 px / Shift ¼ m, Ctrl+D, Del, [ ] draw order, Ctrl+A,
+Esc. Inspector under the layers: id · kind, X/Y in metres, turn, flip, parent and Detach,
+Duplicate/Delete/Forward/Back/Drop. Every gesture is one undo step. New maps from the browser
+start sealed.
+
+**Checks** — build 0 warnings; content `OK (2092 checks)`; the new editor check
+`ObjectEditorCheck: OK (25 checks)` (40-QA.md).
+
+**KNOWLEDGE caveats learnt**
+- *Synthetic mouse events do not reach the GUI in a headless run* (keys do). Symptom: a scripted
+  click through `Viewport.PushInput` or `Input.ParseInputEvent` never reached the canvas. Rule: a
+  headless check drives a Control by calling its `_GuiInput` with local positions, and the Control
+  must read the cursor from the events it gets (`GridView.MouseWorld`), not from
+  `GetLocalMousePosition()`. Why: there is no OS cursor in a headless display server.
+- *An undo step swaps in copies.* `ObjectsCommand` restores the layer's object list from a snapshot,
+  so any reference to a `PlacedObject` held across a gesture goes stale — selection is kept by id.

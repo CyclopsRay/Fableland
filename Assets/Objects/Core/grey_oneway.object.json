@@ -1,6 +1,6 @@
 {
   "id": "core.grey_oneway",
-  "displayName": "Greybox: one-way platform",
+  "displayName": "One-way",
   "realm": "core",
   "category": "greybox",
   "colliders": [

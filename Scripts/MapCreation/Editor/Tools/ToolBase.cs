@@ -113,6 +113,7 @@ public sealed class ToolRegistry
             [EditorState.EditorTool.Move] = new MoveTool(state, view),
             [EditorState.EditorTool.Eyedropper] = new EyedropperTool(state, view),
             [EditorState.EditorTool.Bucket] = new BucketTool(state, view),
+            [EditorState.EditorTool.Objects] = new ObjectTool(state, view),
         };
     }
 

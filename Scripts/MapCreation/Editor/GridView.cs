@@ -173,6 +173,7 @@ public partial class GridView : Control
 
     private void HandleMouseButton(InputEventMouseButton mb)
     {
+        _lastMouse = mb.Position;
         if (mb.Pressed && mb.ButtonIndex == MouseButton.WheelUp)
         {
             ApplyZoom(_zoom * ZoomFactor, mb.Position);
@@ -231,6 +232,7 @@ public partial class GridView : Control
 
     private void HandleMouseMotion(InputEventMouseMotion mm)
     {
+        _lastMouse = mm.Position;
         RefreshPanning();
 
         if (IsPanning)
@@ -278,7 +280,9 @@ public partial class GridView : Control
         for (int i = 0; i < doc.Layers.Count; i++)
         {
             var layer = doc.Layers[i];
-            if (layer != null) DrawLayerTiles(i, layer);
+            if (layer == null) continue;
+            DrawLayerTiles(i, layer);
+            DrawLayerObjects(i, layer);   // MapObjects.gdd §10: a layer's objects after its tiles
         }
 
         var currentLayer = State.CurrentLayer;
@@ -291,11 +295,16 @@ public partial class GridView : Control
             DrawNudgeTethers(currentLayer, State.AccentOf(State.CurrentLayerIndex), visible);
 
             if (State.ShowEffectAreas)
+            {
                 DrawEffectAreas(currentLayer, visible);
+                DrawObjectOverlays(currentLayer);
+            }
         }
 
         DrawPreview();
         DrawSelection();
+        DrawObjectSelection(currentLayer);
+        DrawObjectGhost(currentLayer);
         DrawGhost(); // GDD §7.2 tool ghosts — above selection, below grid lines (brief §C)
 
         if (currentLayer != null)

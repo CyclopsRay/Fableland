@@ -1,6 +1,6 @@
 {
   "id": "core.grey_trigger",
-  "displayName": "Greybox: trigger",
+  "displayName": "Trigger",
   "realm": "core",
   "category": "greybox",
   "colliders": [

@@ -1,6 +1,6 @@
 {
   "id": "core.grey_current",
-  "displayName": "Greybox: current (lift)",
+  "displayName": "Current",
   "realm": "core",
   "category": "greybox",
   "colliders": [
