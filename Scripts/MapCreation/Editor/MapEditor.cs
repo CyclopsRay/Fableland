@@ -39,7 +39,6 @@ public partial class MapEditor : Control
 	// MC5 palette/layer panel scaffolds — kept as fields per this phase's contract.
 	internal VBoxContainer LayersBox;
 	// Item 1: the palette now lives in a bottom dock (its own foldable strip), not the right panel.
-	private Control _paletteDockContent;
 	internal Button PreviewButton;
 
 	// MC5: the panels themselves (built after the scaffolds exist, in _Ready).
@@ -54,6 +53,21 @@ public partial class MapEditor : Control
 	private string _previewScratchSeed;
 
 	private Label _mapNameLabel;
+	private Label _mapRealmLabel;
+
+	/// <summary>The map's realm beside its name — "Vanilla Kingdom", never a bare code.</summary>
+	private void SyncMapRealm()
+	{
+		if (_mapRealmLabel == null) return;
+		var names = new List<string>();
+		foreach (string w in _state.Document?.Worlds ?? new List<string>())
+		{
+			string set = TileSets.ForWorldAbbr((w ?? "").Trim());
+			string name = set != null && TileSets.TryGet(set, out TileSets.Info info) ? info.RealmName : w;
+			if (!string.IsNullOrWhiteSpace(name) && !names.Contains(name)) names.Add(name);
+		}
+		_mapRealmLabel.Text = names.Count == 0 ? "" : "  · " + string.Join(", ", names);
+	}
 	private Button _gridToggleBtn;
 	private Button _effectAreasToggleBtn;
 	private Label _zoomLabel;
@@ -88,7 +102,6 @@ public partial class MapEditor : Control
 	private PanelContainer _leftRailPanel;
 	private PanelContainer _rightPanel;
 	private PanelContainer _statusBarPanel;
-	private PanelContainer _paletteDockPanel;
 
 	// Item 6: per-tile-kind effect-area painter (global store, TileEffectStore).
 	private AcceptDialog _effectDialog;
@@ -119,41 +132,34 @@ public partial class MapEditor : Control
 	private const float StatusBarHeight = 28f;
 	private const float RailWidth = 48f;
 	private const float SidePanelWidth = 300f;
-	private const float PaletteDockHeight = 132f;
 
 	private const float FoldedBarThickness = 22f;
 	private const float FoldedPanelWidth = 140f;
 
 	/// <summary>Bottom offset (from the control's bottom edge) where the left rail and right
 	/// panel stop — above both the status bar and the palette dock.</summary>
-	private float SidePanelBottomOffset => ObjectsDock ? -StatusBarHeight : -(StatusBarHeight + (_paletteDockFolded ? FoldedBarThickness : PaletteDockHeight));
-	private bool _paletteDockFolded;
+	private float SidePanelBottomOffset => -StatusBarHeight;
 
 	/// <summary>The object palette (the editor check drives it).</summary>
 	public ObjectPalettePanel ObjectPalette => _objectPalette;
 
-	/// <summary>The bottom dock (the editor check reads its place).</summary>
-	public Control PaletteDock => _paletteDockPanel;
-
 	/// <summary>The rail (the editor check reads its width).</summary>
 	public Control Rail => _leftRailPanel;
+
+	/// <summary>The layer list (the editor check folds a layer's settings open and shut).</summary>
+	public LayerPanel Layers => _layerPanel;
 
 	/// <summary>The selected object's bar (the editor check reads whether it shows).</summary>
 	public ObjectInspector ObjectBar => _objectInspector;
 
-	/// <summary>MapObjects.gdd §10a: in the Objects mode the library is in the right column and the
-	/// bottom dock (the tile palette) steps away, so the map and the side panels run down to the
-	/// status bar.</summary>
+	/// <summary>MapObjects.gdd §10a: the Objects mode browses the object library, every other tool the
+	/// tile palette — both in the right column's first tab; there is no bottom dock.</summary>
 	private bool ObjectsDock => _state?.ActiveTool == EditorState.EditorTool.Objects;
 
-	private float DockHeight => _paletteDockFolded ? FoldedBarThickness : PaletteDockHeight;
-
-	/// <summary>Lays the dock and the side panels out for the active tool and the folds.</summary>
+	/// <summary>Lays the side panels out (they run down to the status bar) and shows the right tab.</summary>
 	private void LayoutPaletteDock()
 	{
-		if (_paletteDockPanel == null || _leftRailPanel == null || _rightPanel == null) return;
-		_paletteDockPanel.Visible = !ObjectsDock && !_previewActive;
-		_paletteDockPanel.OffsetTop = -(StatusBarHeight + DockHeight);
+		if (_leftRailPanel == null || _rightPanel == null) return;
 		_leftRailPanel.OffsetBottom = SidePanelBottomOffset;
 		_rightPanel.OffsetBottom = SidePanelBottomOffset;
 		SyncRightTabs();
@@ -176,7 +182,7 @@ public partial class MapEditor : Control
 		// LayersBox / the palette dock exist now (built inside BuildUi); each panel
 		// self-manages via its own EditorState subscriptions from here on.
 		_layerPanel = new LayerPanel(_state, LayersBox);
-		_palettePanel = new PalettePanel(_state, _paletteDockContent, OnConfigureEffect);
+		_palettePanel = new PalettePanel(_state, _tilesHost, OnConfigureEffect);
 		_objectPalette = new ObjectPalettePanel(_state, _libraryHost, kind => OpenColliderStudio(kind));
 		_objectInspector = new ObjectInspector(_state, _objectBarHost, kind => OpenColliderStudio(kind));
 
@@ -265,7 +271,6 @@ public partial class MapEditor : Control
 		BuildTopBar();
 		BuildLeftRail();
 		BuildRightPanel();
-		BuildPaletteDock();
 		BuildStatusBar();
 		BuildPreviewHint();
 		BuildDialogs();
@@ -286,86 +291,63 @@ public partial class MapEditor : Control
 		var foldBtn = BuildFoldButton("Fold top bar");
 		outer.AddChild(foldBtn);
 
+		// The top bar (2026-12-01, a tidy paint-program screen): the map's name and realm, then icons
+		// whose names show after a 2 s hover — map info, play, save · grid, effect areas · preview and
+		// stamp generation · flip the tile selection · zoom and the cell size · back to the browser.
 		var hbox = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		hbox.AddThemeConstantOverride("separation", 10);
+		hbox.AddThemeConstantOverride("separation", 3);
 		outer.AddChild(hbox);
 
-		_mapNameLabel = new Label { Text = _state.Document.Name, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+		_mapNameLabel = new Label { Text = _state.Document.Name, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
 		hbox.AddChild(_mapNameLabel);
+		_mapRealmLabel = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+		_mapRealmLabel.AddThemeFontSizeOverride("font_size", 12);
+		_mapRealmLabel.AddThemeColorOverride("font_color", new Color("F2D16B"));
+		hbox.AddChild(_mapRealmLabel);
+		SyncMapRealm();
 
-		var mapInfoBtn = new Button { Text = "Map info", TooltipText = "World, hardship, goal, terrain, and foe-spawn rules" };
-		mapInfoBtn.Pressed += OpenMapAttributes;
-		hbox.AddChild(mapInfoBtn);
-
-		// Enters an isolated runtime playtest of this map.
-		var playBtn = new Button
+		Button Icon(string icon, string name, System.Action run, bool toggle = false)
 		{
-			Text = "▶ Play",
-			TooltipText = "Playtest this map as Pomegraknight. Esc returns to editing.",
-		};
-		playBtn.Pressed += EnterPreview;
-		hbox.AddChild(playBtn);
+			Button b = EditorIcons.Button(icon, name, toggle, side: 34f);
+			b.Pressed += run;
+			hbox.AddChild(b);
+			return b;
+		}
+		void Gap() => hbox.AddChild(new Control { CustomMinimumSize = new Vector2(8f, 0f) });
 
-		var saveBtn = new Button { Text = "Save" };
-		saveBtn.Pressed += DoSave;
-		hbox.AddChild(saveBtn);
-
-		_gridToggleBtn = new Button { Text = "Grid", ToggleMode = true };
-		_gridToggleBtn.SetPressedNoSignal(_state.ShowGrid);
-		_gridToggleBtn.Pressed += () =>
+		Icon("info", "Map info — world, hardship, goals, terrain, foe-spawn rules", OpenMapAttributes);
+		Icon("play", "Play — playtest this map as Pomegraknight (Esc returns)", EnterPreview);
+		Icon("save", "Save (Ctrl+S)", DoSave);
+		Gap();
+		_gridToggleBtn = Icon("grid", "Grid", () =>
 		{
 			_state.ShowGrid = _gridToggleBtn.ButtonPressed;
 			_state.RaiseStateChanged();
-		};
-		hbox.AddChild(_gridToggleBtn);
-
-		_effectAreasToggleBtn = new Button { Text = "Effect areas", ToggleMode = true };
-		_effectAreasToggleBtn.SetPressedNoSignal(_state.ShowEffectAreas);
-		_effectAreasToggleBtn.Pressed += () =>
+		}, toggle: true);
+		_gridToggleBtn.SetPressedNoSignal(_state.ShowGrid);
+		_effectAreasToggleBtn = Icon("overlay", "Effect areas — every collider in its colour", () =>
 		{
 			_state.ShowEffectAreas = _effectAreasToggleBtn.ButtonPressed;
 			_state.RaiseStateChanged();
-		};
-		hbox.AddChild(_effectAreasToggleBtn);
+		}, toggle: true);
+		_effectAreasToggleBtn.SetPressedNoSignal(_state.ShowEffectAreas);
+		Gap();
+		// GDD §6 — rolls a scratch seed and previews rule-tile generation (Esc clears); Generate
+		// stamps the rule zones into real, undoable tiles (item 4).
+		PreviewButton = Icon("dice", "Preview generation — a scratch seed for the rule zones (Esc clears)", OnPreviewGenPressed);
+		Icon("stamp", "Generate — stamp real tiles from the rule zones (undoable)", OnGeneratePressed);
+		Icon("flip", "Flip the selected tiles (H)", FlipSelectionHorizontal);
+		Gap();
 
-		// GDD §6 — rolls a scratch seed and previews rule-tile generation; Esc clears
-		// (handled in _UnhandledKeyInput's mapedit_deselect branch, already wired).
-		PreviewButton = new Button
-		{
-			Text = "Preview gen",
-			TooltipText = "Roll a scratch seed and preview rule-tile generation (Esc clears)",
-		};
-		PreviewButton.Pressed += OnPreviewGenPressed;
-		hbox.AddChild(PreviewButton);
-
-		// Item 4 — commit rule-tile generation as REAL, undoable tiles (Preview gen only
-		// shows a throwaway overlay; this stamps the clouds into the layers).
-		var generateBtn = new Button
-		{
-			Text = "Generate",
-			TooltipText = "Stamp real tiles from rule zones into the map (undoable)",
-		};
-		generateBtn.Pressed += OnGeneratePressed;
-		hbox.AddChild(generateBtn);
-
-		var flipBtn = new Button
-		{
-			Text = "Flip H",
-			TooltipText = "Flip selected object tiles horizontally (H)",
-		};
-		flipBtn.Pressed += FlipSelectionHorizontal;
-		hbox.AddChild(flipBtn);
-
-		_zoomLabel = new Label { Text = "100%" };
+		_zoomLabel = new Label { Text = "100%", SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+		_zoomLabel.AddThemeFontSizeOverride("font_size", 12);
 		hbox.AddChild(_zoomLabel);
-
 		// Computed, never a literal — GDD §7.5 permanent cell-size indicator.
-		var cellLabel = new Label { Text = $"Cell = {(int)MapGrid.PixelsPerCell} px = {MapGrid.MetersPerCell:0} m" };
+		var cellLabel = new Label { Text = $"· {MapGrid.MetersPerCell:0} m = {(int)MapGrid.PixelsPerCell} px", SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+		cellLabel.AddThemeFontSizeOverride("font_size", 12);
 		hbox.AddChild(cellLabel);
-
-		var backBtn = new Button { Text = "Back" };
-		backBtn.Pressed += OnBackPressed;
-		hbox.AddChild(backBtn);
+		Gap();
+		Icon("back", "Back to the map browser", OnBackPressed);
 
 		bool folded = false;
 		foldBtn.Pressed += () =>
@@ -486,11 +468,12 @@ public partial class MapEditor : Control
 	/// dock, <see cref="BuildPaletteDock"/>), so the Layers scroll expands to the full panel
 	/// height instead of splitting space with the palette.</summary>
 	private Control _libraryHost;
+	private Control _tilesHost;
 	private Control _objectBarHost;
 	private ScrollContainer _layersScroll;
-	private Button _libraryTab, _layersTab;
+	private Button _assetsTab, _layersTab;
 	private bool _rightFolded;
-	private bool _layersChosenInObjects;
+	private bool _layersChosenInObjects, _layersChosenInTiles;
 
 	/// <summary>The right column (owner, 2026-12-01: "simplify the right part", Photoshop-like):
 	/// a header with the fold and two tabs — Library (the object library, in the Objects mode)
@@ -522,10 +505,10 @@ public partial class MapEditor : Control
 			header.AddChild(b);
 			return b;
 		}
-		_libraryTab = Tab("Library");
+		_assetsTab = Tab("Library");
 		_layersTab = Tab("Layers");
-		_libraryTab.Pressed += () => { _layersChosenInObjects = false; SyncRightTabs(); };
-		_layersTab.Pressed += () => { if (ObjectsDock) _layersChosenInObjects = true; SyncRightTabs(); };
+		_assetsTab.Pressed += () => { ChooseLayers(false); SyncRightTabs(); };
+		_layersTab.Pressed += () => { ChooseLayers(true); SyncRightTabs(); };
 		vbox.AddChild(header);
 
 		_objectBarHost = new VBoxContainer();
@@ -533,6 +516,8 @@ public partial class MapEditor : Control
 
 		_libraryHost = new MarginContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, Visible = false };
 		vbox.AddChild(_libraryHost);
+		_tilesHost = new MarginContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, Visible = false };
+		vbox.AddChild(_tilesHost);
 		_layersScroll = new ScrollContainer
 		{
 			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
@@ -553,20 +538,31 @@ public partial class MapEditor : Control
 		SyncRightTabs();
 	}
 
-	/// <summary>Shows the chosen tab: in the Objects mode the library unless Layers was picked;
-	/// in the tile tools only the layers (the tile palette is the bottom dock's).</summary>
+	private void ChooseLayers(bool layers)
+	{
+		if (ObjectsDock) _layersChosenInObjects = layers;
+		else _layersChosenInTiles = layers;
+	}
+
+	/// <summary>Shows the chosen tab. The first tab is what the tool in hand places — the object
+	/// Library in the Objects mode, the Tiles palette otherwise; the second is the Layers. Each
+	/// mode remembers which of the two was last open.</summary>
 	private void SyncRightTabs()
 	{
-		if (_libraryTab == null) return;
+		if (_assetsTab == null) return;
 		bool objects = ObjectsDock;
-		bool library = objects && !_layersChosenInObjects;
-		_libraryTab.Visible = objects;
-		_libraryTab.SetPressedNoSignal(library);
-		_layersTab.SetPressedNoSignal(!library);
-		_libraryHost.Visible = library && !_rightFolded;
-		_layersScroll.Visible = !library && !_rightFolded;
+		bool layers = objects ? _layersChosenInObjects : _layersChosenInTiles;
+		_assetsTab.Text = objects ? "Library" : "Tiles";
+		_assetsTab.SetPressedNoSignal(!layers);
+		_layersTab.SetPressedNoSignal(layers);
+		_libraryHost.Visible = objects && !layers && !_rightFolded;
+		_tilesHost.Visible = !objects && !layers && !_rightFolded;
+		_layersScroll.Visible = layers && !_rightFolded;
 		_objectBarHost.Visible = objects && !_rightFolded;
 	}
+
+	/// <summary>The tile palette's place in the right column (the editor check).</summary>
+	public bool TilesShown => _tilesHost != null && _tilesHost.IsVisibleInTree();
 
 	/// <summary>Which tab of the right column shows (the editor check reads it).</summary>
 	public bool LibraryShown => _libraryHost != null && _libraryHost.IsVisibleInTree();
@@ -574,51 +570,8 @@ public partial class MapEditor : Control
 	/// <summary>Shows the library or the layers tab, as a click on it would (the checks).</summary>
 	public void ShowRightTab(bool library)
 	{
-		_layersChosenInObjects = !library;
+		ChooseLayers(!library);
 		SyncRightTabs();
-	}
-
-	/// <summary>Item 1 — the tile palette as a full-width foldable dock strip along the bottom,
-	/// above the status bar (a horizontal scroll of category-grouped tile chips, built by
-	/// <see cref="PalettePanel"/>). Folding it collapses to a header strip and lets the left
-	/// rail / right panel reclaim the freed vertical space (<see cref="SidePanelBottomOffset"/>).</summary>
-	private void BuildPaletteDock()
-	{
-		_paletteDockPanel = new PanelContainer();
-		_paletteDockPanel.AnchorLeft = 0f; _paletteDockPanel.AnchorRight = 1f;
-		_paletteDockPanel.AnchorTop = 1f; _paletteDockPanel.AnchorBottom = 1f;
-		_paletteDockPanel.OffsetTop = -(StatusBarHeight + PaletteDockHeight);
-		_paletteDockPanel.OffsetBottom = -StatusBarHeight;
-		AddChild(_paletteDockPanel);
-
-		var outer = new HBoxContainer();
-		outer.AddThemeConstantOverride("separation", 4);
-		_paletteDockPanel.AddChild(outer);
-
-		var foldBtn = BuildFoldButton("Fold palette dock");
-		outer.AddChild(foldBtn);
-
-		var body = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		outer.AddChild(body);
-		body.AddChild(new Label { Text = "Palette", MouseFilter = Control.MouseFilterEnum.Ignore });
-
-		// A MarginContainer lays out PalettePanel's single scroll child to fill the dock body.
-		var content = new MarginContainer
-		{
-			SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-		};
-		body.AddChild(content);
-		_paletteDockContent = content;
-
-		foldBtn.Pressed += () =>
-		{
-			_paletteDockFolded = !_paletteDockFolded;
-			foldBtn.Text = _paletteDockFolded ? "▸" : "▾";
-			body.Visible = !_paletteDockFolded;
-			// Let the side panels reclaim (or yield) the freed space.
-			LayoutPaletteDock();
-		};
 	}
 
 	private void BuildStatusBar()
@@ -1190,7 +1143,6 @@ public partial class MapEditor : Control
 		_topBarPanel.Visible = false;
 		_leftRailPanel.Visible = false;
 		_rightPanel.Visible = false;
-		_paletteDockPanel.Visible = false;
 		_statusBarPanel.Visible = false;
 		_previewHint.Visible = false;
 		_canvasBg.Visible = false;
@@ -1367,6 +1319,7 @@ public partial class MapEditor : Control
 		SyncRailHighlight();
 		_gridToggleBtn.SetPressedNoSignal(_state.ShowGrid);
 		_effectAreasToggleBtn.SetPressedNoSignal(_state.ShowEffectAreas);
+		SyncMapRealm();
 		_selectionCountLabel.Text = _state.ActiveTool == EditorState.EditorTool.Objects
 			? $"Objects: {_state.ObjectSelection.Count} · snap {ObjectEditing.SnapNames[_state.ObjectSnapIndex]}"
 			: $"Sel: {_state.Selection.Count}";
@@ -1382,11 +1335,13 @@ public partial class MapEditor : Control
 		// that can change it (cheap: one hex-parse + ColorRect write).
 		_canvasBg.Color = ColorFromHex(_state.Document.Canvas?.Color, new Color(0.53f, 0.81f, 0.92f));
 
-		// GDD §6 — button text carries the active scratch seed; resets when Esc clears
-		// State.Preview (mapedit_deselect branch below) or before the first roll.
-		PreviewButton.Text = _state.Preview != null && !string.IsNullOrEmpty(_previewScratchSeed)
-			? $"Preview gen [{_previewScratchSeed}]"
-			: "Preview gen";
+		// GDD §6 — the button carries the active scratch seed (beside the dice, and in its name);
+		// it resets when Esc clears State.Preview (mapedit_deselect branch below) or before the first roll.
+		bool previewing = _state.Preview != null && !string.IsNullOrEmpty(_previewScratchSeed);
+		PreviewButton.Text = previewing ? _previewScratchSeed : "";
+		HoverName.Rename(PreviewButton, previewing
+			? $"Preview generation [{_previewScratchSeed}] — Esc clears"
+			: "Preview generation — a scratch seed for the rule zones (Esc clears)");
 	}
 
 	private void OnCommandsChanged()

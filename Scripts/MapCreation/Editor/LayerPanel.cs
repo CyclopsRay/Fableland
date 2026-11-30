@@ -84,10 +84,10 @@ public sealed class LayerPanel
         _addButtonsContainer = new HBoxContainer();
         _root.AddChild(_addButtonsContainer);
 
-        _root.AddChild(new HSeparator());
-        _root.AddChild(new Label { Text = "Properties" });
-
-        _propsContainer = new VBoxContainer();
+        // A layer's settings fold behind the ⚙ on its row (2026-12-01: a tidy right column).
+        _propsSeparator = new HSeparator { Visible = false };
+        _root.AddChild(_propsSeparator);
+        _propsContainer = new VBoxContainer { Visible = false };
         _root.AddChild(_propsContainer);
 
         _removeConfirmDialog = new ConfirmationDialog { Title = "Remove layer?" };
@@ -126,7 +126,7 @@ public sealed class LayerPanel
         if (doc?.Layers == null) return "nodoc";
 
         var sb = new StringBuilder();
-        sb.Append(_canvasSelected ? '1' : '0').Append('|');
+        sb.Append(_canvasSelected ? '1' : '0').Append(_propsOpen ? 'o' : 'c').Append('|');
         sb.Append(_state.CurrentLayerIndex).Append('|');
         foreach (var l in doc.Layers)
             sb.Append(l.Role).Append(':').Append(l.Name).Append(';');
@@ -149,7 +149,34 @@ public sealed class LayerPanel
         _rowsContainer.AddChild(BuildCanvasRow());
 
         BuildAddButtons(doc);
-        BuildPropertiesPanel();
+        _propsSeparator.Visible = _propsOpen;
+        _propsContainer.Visible = _propsOpen;
+        if (_propsOpen) BuildPropertiesPanel();
+    }
+
+    private HSeparator _propsSeparator;
+    private bool _propsOpen;
+
+    /// <summary>Whether a layer's settings are unfolded (the editor check).</summary>
+    public bool SettingsOpen => _propsOpen;
+
+    /// <summary>The ⚙ of a row: shows that layer's (or the canvas's) settings, or folds them away
+    /// when they are already showing.</summary>
+    public void ToggleSettings(int docIdx, bool canvas = false)
+    {
+        bool showing = _propsOpen && _canvasSelected == canvas && (canvas || _state.CurrentLayerIndex == docIdx);
+        _propsOpen = !showing;
+        _canvasSelected = canvas;
+        if (!canvas) _state.CurrentLayerIndex = docIdx;
+        _state.RaiseStateChanged();
+    }
+
+    private Button SettingsButton(bool open, System.Action toggle)
+    {
+        Button gear = EditorIcons.Button("studio", "This layer's settings", toggle: true, side: 26f);
+        gear.SetPressedNoSignal(open);
+        gear.Pressed += toggle;
+        return gear;
     }
 
     /// <summary>Detaches every child immediately (so a same-frame AddChild right after
@@ -214,6 +241,7 @@ public sealed class LayerPanel
             removeBtn.Pressed += () => RequestRemove(layer);
             hbox.AddChild(removeBtn);
         }
+        hbox.AddChild(SettingsButton(_propsOpen && isCurrent, () => ToggleSettings(docIdx)));
 
         panel.GuiInput += ev =>
         {
@@ -243,7 +271,8 @@ public sealed class LayerPanel
             MouseFilter = Control.MouseFilterEnum.Ignore,
         });
 
-        hbox.AddChild(new Label { Text = "Canvas [backdrop]", MouseFilter = Control.MouseFilterEnum.Ignore });
+        hbox.AddChild(new Label { Text = "Canvas [backdrop]", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
+        hbox.AddChild(SettingsButton(_propsOpen && _canvasSelected, () => ToggleSettings(-1, canvas: true)));
 
         panel.GuiInput += ev =>
         {
@@ -618,6 +647,7 @@ public sealed class LayerPanel
     /// text so it can never clobber an in-progress edit.</summary>
     private void RefreshPropsInPlace()
     {
+        if (!_propsOpen) return;   // folded: its controls were freed with the last rebuild
         if (_canvasSelected)
         {
             var canvas = _state.Document?.Canvas;

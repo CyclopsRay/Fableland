@@ -265,13 +265,20 @@ there at its real size and places it where it is let go** (snapped; Shift onto t
 undo step. Favourites, recent kinds, the variant last picked per family and the last place are the
 owner's, in `user://object_library.json` — never shipped.
 
-**The editor around it** (same review): the tool rail is six icons — Objects, Move, Select
+**The editor around it** (same review, tidied 2026-12-01 at the owner's "clean the current map
+editor"): one paint-program screen with no bottom dock in any mode. The top bar holds the map's
+name and realm ("Objects Demo · Vanilla Kingdom") and icons — map info, play, save · grid, effect
+areas · preview generation (its seed shows beside the dice), stamp generation, flip the tile
+selection · zoom and the cell size · back. The tool rail is six icons — Objects, Move, Select
 (Marquee · Lasso), Paint (Brush · Rectangle · Bucket), Eraser, Eyedropper; a grouped icon shows the
 tool in use (a corner mark), a right-click lists the group; every shortcut still works and moves
-the icon. An icon's name shows after the mouse rests on it 2 s (`HoverName`; icons are SVG drawn at
-runtime, `EditorIcons`). The right column has Library | Layers tabs; the selected object's bar
-(name · id, X / Y / turn, icon actions: flip, duplicate, delete, forward, back, drop, detach, edit
-its collision) sits above them and shows only while something is selected.
+the icon. Every icon's name shows after the mouse rests on it 2 s (`HoverName`; icons are SVG drawn
+at runtime, `EditorIcons`). The right column's first tab is what the tool in hand places — the
+object Library in the Objects mode, the Tiles palette (the realm, then each tile set's categories,
+chips wrapping) otherwise — and its second is Layers, where each row's ⚙ unfolds that layer's (or
+the canvas's) settings beneath the list. The selected object's bar (name · id, X / Y / turn, icon
+actions: flip, duplicate, delete, forward, back, drop, detach, edit its collision) sits above the
+tabs and shows only while something is selected.
 
 **Checks:** the content check validates the catalogue (files parse; areas are named, unique and
 non-empty; every entry and family description resolves in its realm; a kind's `family` is an id

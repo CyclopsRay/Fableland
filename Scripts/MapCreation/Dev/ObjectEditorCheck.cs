@@ -324,9 +324,8 @@ public partial class ObjectEditorCheck : Node
 
         // The layout (owner, 2026-12-01): a narrow icon rail, the library in the right column, no
         // bottom dock in the Objects mode — the map runs down to the status bar.
-        Control dock = _editor.PaletteDock;
-        Expect(!dock.Visible && _editor.LibraryShown && _editor.Rail.OffsetRight <= 48f,
-            $"in the Objects mode the library is in the right column and the bottom dock is gone (dock {dock.Visible}, rail {_editor.Rail.OffsetRight} px)");
+        Expect(_editor.LibraryShown && !_editor.TilesShown && _editor.Rail.OffsetRight <= 48f,
+            $"in the Objects mode the right column shows the library and the rail is narrow (rail {_editor.Rail.OffsetRight} px)");
         Expect(lib.Rect.Size.X > 250f && lib.Rect.Size.Y > 400f, $"the library fills the right column ({lib.Rect.Size})");
         await CheckRail();
 
@@ -466,7 +465,21 @@ public partial class ObjectEditorCheck : Node
 
         // Leave it as a hand would find it, and the dock as it was for the other tools.
         await Key(Godot.Key.B);
-        Expect(dock.Visible && !_editor.LibraryShown, "out of the Objects mode the bottom dock is back and the right column shows the layers");
+        await Frames(1);
+        Expect(_editor.TilesShown && !_editor.LibraryShown, "the terrain tools' first tab is the tile palette, in the same right column");
+        await Shot("tiles_palette");
+
+        // A layer's settings fold behind the ⚙ on its row.
+        _editor.ShowRightTab(false);
+        await Frames(1);
+        Expect(!_editor.Layers.SettingsOpen, "the layer list opens with every layer's settings folded");
+        _editor.Layers.ToggleSettings(_state.CurrentLayerIndex);
+        await Frames(1);
+        Expect(_editor.Layers.SettingsOpen, "the ⚙ on a layer's row shows its settings");
+        await Shot("layer_settings");
+        _editor.Layers.ToggleSettings(_state.CurrentLayerIndex);
+        Expect(!_editor.Layers.SettingsOpen, "a second click folds them away");
+        _editor.ShowRightTab(true);
         await Key(Godot.Key.O);
         _state.ObjectBrushKind = null;
         _state.RaiseStateChanged();

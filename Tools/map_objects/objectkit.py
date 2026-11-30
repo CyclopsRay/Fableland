@@ -348,6 +348,36 @@ def _motion_from_art(m, kind_id, part=None, parts=None):
     return _ordered_motion(out)
 
 
+# Buildings pass through (the owner, 2026-12-01; MapObjects.gdd Decisions): fighters walk in front
+# of a building. On a structure, a solid body (tagged tower or post) does not collide, and a solid
+# top (tagged dome, cap, chimney or dovecote) is a one-way — a dome's or cap's line keeps its
+# points, a chimney's or dovecote's box becomes its top edge. Props, rocks, walls and rims stay solid.
+PASS_THROUGH_BODY = {"tower", "post"}
+PASS_THROUGH_TOP = {"dome", "cap", "chimney", "dovecote"}
+
+
+def pass_through(colliders, category):
+    """The colliders of a kind of this category with the buildings-pass-through rule applied."""
+    if category != "structure":
+        return colliders
+    out = []
+    for c in colliders:
+        tags = set(c.get("tags") or [])
+        if c.get("role") != "solid":
+            out.append(c)
+        elif tags & PASS_THROUGH_BODY:
+            continue
+        elif tags & PASS_THROUGH_TOP and c.get("shape") == "polyline":
+            out.append(dict(c, role="oneway"))
+        elif tags & PASS_THROUGH_TOP and c.get("shape") == "polygon":
+            y = min(p[1] for p in c["points"])
+            xs = [p[0] for p in c["points"]]
+            out.append({"role": "oneway", "shape": "polyline", "points": [[min(xs), y], [max(xs), y]], "tags": c.get("tags")})
+        else:
+            out.append(c)
+    return out
+
+
 def kind_from_art(sidecar_path, realm="vk", realm_dir="VanillaKingdom"):
     """A kind file from an art sidecar (`<name>.art.json`, written by the art session): its sprite,
     pivot, colliders, parts, sockets and behaviours, in the kind's frame. Sizes stay the sprite's."""
@@ -362,6 +392,7 @@ def kind_from_art(sidecar_path, realm="vk", realm_dir="VanillaKingdom"):
     kind = {"id": kid, "displayName": name, "realm": realm, "category": d.get("category", "prop"),
             "art": {"sprite": base + d["sprite"], "pivot": [num(v) for v in d["pivotPx"]]},
             "colliders": [_collider_from_art(c) for c in d.get("colliders", [])]}
+    kind["colliders"] = pass_through(kind["colliders"], kind["category"])
     if family != kid:
         kind["family"] = family
     behaviours = []
