@@ -1,0 +1,52 @@
+{
+ "about": "The Vanilla Kingdom's object art for the v0.14 map pool (Docs/VanillaKingdomMaps.gdd §4) in look C: area concepts for the new areas (beach, windmill hill, orchard, garden), their layer runs, and free object sheets painted image-to-image from the look-C concepts. GPT Image 2.5 in Tripo Studio web with the `input` picture attached. Filed by `Tools/style_exploration/fetch_tripo_images.py --realm VK --recipe <this file>`; cut by `Tools/realm_art/vk_objects.py`. `kept`: true = used, false = not used, null = waiting for the owner's review. Method: Docs/Art/RealmRepaintPipeline.md §10.",
+ "model": "GPT Image 2.5 (Tripo Studio web), 1 image per prompt, 20 credits",
+ "blocks": {
+  "like": "Match the attached picture exactly: the same painter, the same golden-hour light and soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same palette, no outlines.",
+  "frame": "Side-view 2D platform-fighter arena, game environment concept art, 16:9 widescreen, camera straight-on.",
+  "medium": "Medium: mid-century gouache picture-book illustration — opaque shapes with chalky dry-brush texture, no outlines, simplified geometric shapes, overlapping shapes making new colours, soft warm glow from the low sun.",
+  "palette": "Palette: vanilla pink sky, peach, apricot, cream, turquoise sea, warm sand, coral roofs and stripes, one deep navy for shadows; never pure black.",
+  "buildings": "Buildings: a wall is one light shape of vanilla plaster or driftwood and one shade shape; a door, window or arch is a single deep-navy shape; a roof is a single flat shape of coral tile or thatch with a darker band under its eave; masonry is a few short dry dashes, never drawn stone by stone. The walls directly behind the fighters are quiet and pale. Nothing hangs down into the space where the fighters jump: no bunting, no washing lines, no lanterns on strings.",
+  "concept_tail": "Organic hand-made shapes, irregular silhouettes, nothing tile-like or grid-aligned, no repeated stamps. No text, no lettering, no signs with writing, no UI, no watermark, no border.",
+  "tail": "No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "like_free": "Paint it exactly like the attached picture: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines.",
+  "green_first": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green.",
+  "cut": "Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green.",
+  "side": "Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line.",
+  "scale2": "Two tiny chibi fighters stand on the ground for scale, each about one-tenth of the image height."
+ },
+ "sheets": {
+  "VKC-VK-BEACH-A": {
+   "kind": "concept",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-A",
+   "kept": null,
+   "what": "Area concept — Sunset Beach (S1), the owner's original beach remade in look C",
+   "prompt": "Concept picture of a sunset beach, in the same world as the attached picture. {like} {frame} Scene: the Vanilla Kingdom's beach at sunset — a long, flat beach of warm pale sand is the ground across the lower third; on the right it slopes gently down into the turquoise sea, where a low breakwater of big rounded stones runs out into the water; on the far left a cluster of rounded dune rocks with tufts of beach grass. Standing on the sand, spaced out from left to right: a small sandcastle with three turrets; a tall coconut palm leaning a little, coconuts under its crown; a low wooden sun lounger with a cream cushion; a beach umbrella with coral and cream stripes; a campfire of crossed logs with a bright flame, between two low log benches; a second sun lounger; a second sandcastle; the tall wooden lifeguard tower on four stilts with a ladder, a railed deck halfway up and a small hut with a coral pitched roof on top; a second leaning palm near the water. Soft, puffy evening clouds float low over the beach at different heights, like stepping stones in the sky. The low sun sits on the horizon over the sea, with its shimmering pink-gold path on the water; far off, hazy mauve headlands and one small sail. Composition: one long flat ground line of sand across the lower third with the beach furniture standing on it, open sky above for jumping, layered depth (the far sea and headlands, the surf, the near beach). {scale2} {medium} {palette} {concept_tail}"
+  },
+  "VKC-VK-HILL-A": {
+   "kind": "concept",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-B",
+   "kept": null,
+   "what": "Area concept — Windmill Hill (H1): the big windmill on its hill above the city",
+   "prompt": "Concept picture of a windmill hill, in the same world as the attached picture. {like} {frame} Scene: a grassy hill above the Vanilla Kingdom's city at golden hour — the ground is flat at both sides of the picture and rises up two gentle slopes to a flat hilltop in the middle. On the hilltop stands a big round windmill: a tall tower of whitewashed stone with a few small deep-navy windows and an arched door, a coral conical cap, and four huge lattice sails of timber and cream canvas on a hub high on the cap; a small wooden balcony with a railing rings the tower just under the hub. A tall umbrella pine grows on the left slope and a tall dark cypress on the right slope; at the foot of each slope a small miller's hut of white plaster with a coral roof; a few grain sacks lean on the tower's foot. Far below, the cream city with coral roofs, its bell tower, the turquoise sea and the low sun on the horizon. The windmill is the centre of the picture and its sails nearly reach the top of the frame. Two tiny chibi fighters stand on the slopes for scale, each about one-fifteenth of the image height. {medium} {palette} {buildings} {concept_tail}"
+  },
+  "VKC-VK-ORCHARD-A": {
+   "kind": "concept",
+   "aspect": "16:9",
+   "input": "VKC-VK-TOWN-B",
+   "kept": null,
+   "what": "Area concept — Pomegranate Orchard (L3): Pomegraknight's home ground",
+   "prompt": "Concept picture of a pomegranate orchard, in the same world as the attached picture. {like} {frame} Scene: a pomegranate orchard in the Vanilla Kingdom's countryside at golden hour — flat grassy fields are the ground, split by low dry-stone walls; four broad pomegranate trees with round, dark leafy crowns heavy with red fruit; a whitewashed farmhouse with a coral pitched roof, a flat-roofed terrace wing with a little door, and a small white dovecote on its ridge; a wooden hay cart piled with golden hay; a round stone well with a small coral-tiled roof on two wooden posts. Behind, the hills roll down to the turquoise sea under a vanilla-pink sky and the low sun. Composition: one long flat ground line across the lower third with the trees, walls and buildings standing on it, open sky above for jumping, layered depth (far sea and hills, middle fields, the near orchard). {scale2} {medium} {palette} {buildings} {concept_tail}"
+  },
+  "VKC-VK-GARDEN-A": {
+   "kind": "concept",
+   "aspect": "16:9",
+   "input": "VKC-VK-CASTLE-A",
+   "kept": null,
+   "what": "Area concept — The Royal Garden (B2): the castle's formal garden",
+   "prompt": "Concept picture of a royal garden, in the same world as the attached picture. {like} {frame} Scene: the formal garden of Vanilla Castle at golden hour — a lawn with pale gravel paths is the ground; at both ends it rises to a raised stone terrace with a cream balustrade, a small round fountain at each terrace's foot; along the lawn, clipped box hedges with flat tops, round topiary balls on short trunks, and two rose arches covered in coral and cream roses; in the middle an open white gazebo on a low round plinth, with four slender columns and a coral dome. Behind, the castle's cream walls and towers with coral cones, and beyond them the turquoise sea and the low sun. Composition: one long flat ground line across the lower third, the terraces at both ends, open sky above for jumping, layered depth (far sea, the castle, the near garden). {scale2} {medium} {palette} {buildings} {concept_tail}"
+  }
+ }
+}

@@ -24,6 +24,10 @@ change those and run the tool; do not edit this page by hand.
 | [`concept/VKC-VK-CASTLE-A.jpg`](concept/VKC-VK-CASTLE-A.jpg) | `VKC-VK-CASTLE-A` | Area concept — Vanilla Castle's sea terrace, where the kingdom's boss is fought | `VK-B` | GPT Image 2.5 | for review |
 | [`concept/VKC-VK-CITY-A.jpg`](concept/VKC-VK-CITY-A.jpg) | `VKC-VK-CITY-A` | Area concept — Vanilla City, the avenue below the castle | `VK-B` | GPT Image 2.5 | for review |
 | [`concept/VKC-VK-TOWN-B.jpg`](concept/VKC-VK-TOWN-B.jpg) | `VKC-VK-TOWN-B` | Area concept — a hillside town of terraces and orchards | `VK-B` | GPT Image 2.5 | for review |
+| [`concept/VKC-VK-BEACH-A.jpg`](concept/VKC-VK-BEACH-A.jpg) | `VKC-VK-BEACH-A` | Area concept — Sunset Beach (S1), the owner's original beach remade in look C | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
+| [`concept/VKC-VK-HILL-A.jpg`](concept/VKC-VK-HILL-A.jpg) | `VKC-VK-HILL-A` | Area concept — Windmill Hill (H1): the big windmill on its hill above the city | `VKC-VK-TOWN-B` | GPT Image 2.5 | for review |
+| [`concept/VKC-VK-GARDEN-A.jpg`](concept/VKC-VK-GARDEN-A.jpg) | `VKC-VK-GARDEN-A` | Area concept — The Royal Garden (B2): the castle's formal garden | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
+| [`concept/VKC-VK-ORCHARD-A.jpg`](concept/VKC-VK-ORCHARD-A.jpg) | `VKC-VK-ORCHARD-A` | Area concept — Pomegranate Orchard (L3): Pomegraknight's home ground | `VKC-VK-TOWN-B` | GPT Image 2.5 | for review |
 
 ## Components separated from a concept
 
@@ -84,7 +88,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-34 images generated for this realm since the pick, 680 credits. Every prompt as typed, the model, the day and
+38 images generated for this realm since the pick, 760 credits. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

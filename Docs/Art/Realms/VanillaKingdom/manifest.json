@@ -781,6 +781,98 @@
    "credits": 20,
    "kept": null,
    "path": "Docs/Art/Realms/VanillaKingdom/variants/VKC-VK-WATERHOUSES-B.jpg"
+  },
+  {
+   "file": "VKC-VK-BEACH-A.jpg",
+   "original": "VKC-VK-BEACH-A.png",
+   "id": "VKC-VK-BEACH-A",
+   "world": "VK",
+   "letter": "A",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3106008,
+   "generated": "2026-11-30 06:16",
+   "source": "Tripo Studio web / generate-image/20261130/9516eb22-cc79-4560-9ff9-24238e19a0f7/image.png",
+   "prompt": "Concept picture of a sunset beach, in the same world as the attached picture. Match the attached picture exactly: the same painter, the same golden-hour light and soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same palette, no outlines. Side-view 2D platform-fighter arena, game environment concept art, 16:9 widescreen, camera straight-on. Scene: the Vanilla Kingdom's beach at sunset — a long, flat beach of warm pale sand is the ground across the lower third; on the right it slopes gently down into the turquoise sea, where a low breakwater of big rounded stones runs out into the water; on the far left a cluster of rounded dune rocks with tufts of beach grass. Standing on the sand, spaced out from left to right: a small sandcastle with three turrets; a tall coconut palm leaning a little, coconuts under its crown; a low wooden sun lounger with a cream cushion; a beach umbrella with coral and cream stripes; a campfire of crossed logs with a bright flame, between two low log benches; a second sun lounger; a second sandcastle; the tall wooden lifeguard tower on four stilts with a ladder, a railed deck halfway up and a small hut with a coral pitched roof on top; a second leaning palm near the water. Soft, puffy evening clouds float low over the beach at different heights, like stepping stones in the sky. The low sun sits on the horizon over the sea, with its shimmering pink-gold path on the water; far off, hazy mauve headlands and one small sail. Composition: one long flat ground line of sand across the lower third with the beach furniture standing on it, open sky above for jumping, layered depth (the far sea and headlands, the surf, the near beach). Two tiny chibi fighters stand on the ground for scale, each about one-tenth of the image height. Medium: mid-century gouache picture-book illustration — opaque shapes with chalky dry-brush texture, no outlines, simplified geometric shapes, overlapping shapes making new colours, soft warm glow from the low sun. Palette: vanilla pink sky, peach, apricot, cream, turquoise sea, warm sand, coral roofs and stripes, one deep navy for shadows; never pure black. Organic hand-made shapes, irregular silhouettes, nothing tile-like or grid-aligned, no repeated stamps. No text, no lettering, no signs with writing, no UI, no watermark, no border.",
+   "kind": "concept",
+   "what": "Area concept — Sunset Beach (S1), the owner's original beach remade in look C",
+   "input": "VKC-VK-TOWN-A",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/concept/VKC-VK-BEACH-A.jpg"
+  },
+  {
+   "file": "VKC-VK-HILL-A.jpg",
+   "original": "VKC-VK-HILL-A.png",
+   "id": "VKC-VK-HILL-A",
+   "world": "VK",
+   "letter": "A",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2868762,
+   "generated": "2026-11-30 06:17",
+   "source": "Tripo Studio web / generate-image/20261130/1fe6b145-0854-4d41-9f9c-5729de7cce82/image.png",
+   "prompt": "Concept picture of a windmill hill, in the same world as the attached picture. Match the attached picture exactly: the same painter, the same golden-hour light and soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same palette, no outlines. Side-view 2D platform-fighter arena, game environment concept art, 16:9 widescreen, camera straight-on. Scene: a grassy hill above the Vanilla Kingdom's city at golden hour — the ground is flat at both sides of the picture and rises up two gentle slopes to a flat hilltop in the middle. On the hilltop stands a big round windmill: a tall tower of whitewashed stone with a few small deep-navy windows and an arched door, a coral conical cap, and four huge lattice sails of timber and cream canvas on a hub high on the cap; a small wooden balcony with a railing rings the tower just under the hub. A tall umbrella pine grows on the left slope and a tall dark cypress on the right slope; at the foot of each slope a small miller's hut of white plaster with a coral roof; a few grain sacks lean on the tower's foot. Far below, the cream city with coral roofs, its bell tower, the turquoise sea and the low sun on the horizon. The windmill is the centre of the picture and its sails nearly reach the top of the frame. Two tiny chibi fighters stand on the slopes for scale, each about one-fifteenth of the image height. Medium: mid-century gouache picture-book illustration — opaque shapes with chalky dry-brush texture, no outlines, simplified geometric shapes, overlapping shapes making new colours, soft warm glow from the low sun. Palette: vanilla pink sky, peach, apricot, cream, turquoise sea, warm sand, coral roofs and stripes, one deep navy for shadows; never pure black. Buildings: a wall is one light shape of vanilla plaster or driftwood and one shade shape; a door, window or arch is a single deep-navy shape; a roof is a single flat shape of coral tile or thatch with a darker band under its eave; masonry is a few short dry dashes, never drawn stone by stone. The walls directly behind the fighters are quiet and pale. Nothing hangs down into the space where the fighters jump: no bunting, no washing lines, no lanterns on strings. Organic hand-made shapes, irregular silhouettes, nothing tile-like or grid-aligned, no repeated stamps. No text, no lettering, no signs with writing, no UI, no watermark, no border.",
+   "kind": "concept",
+   "what": "Area concept — Windmill Hill (H1): the big windmill on its hill above the city",
+   "input": "VKC-VK-TOWN-B",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/concept/VKC-VK-HILL-A.jpg"
+  },
+  {
+   "file": "VKC-VK-GARDEN-A.jpg",
+   "original": "VKC-VK-GARDEN-A.png",
+   "id": "VKC-VK-GARDEN-A",
+   "world": "VK",
+   "letter": "A",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3105656,
+   "generated": "2026-11-30 06:18",
+   "source": "Tripo Studio web / generate-image/20261130/29f119f5-92d4-4938-b6e1-948c4391313d/image.png",
+   "prompt": "Concept picture of a royal garden, in the same world as the attached picture. Match the attached picture exactly: the same painter, the same golden-hour light and soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same palette, no outlines. Side-view 2D platform-fighter arena, game environment concept art, 16:9 widescreen, camera straight-on. Scene: the formal garden of Vanilla Castle at golden hour — a lawn with pale gravel paths is the ground; at both ends it rises to a raised stone terrace with a cream balustrade, a small round fountain at each terrace's foot; along the lawn, clipped box hedges with flat tops, round topiary balls on short trunks, and two rose arches covered in coral and cream roses; in the middle an open white gazebo on a low round plinth, with four slender columns and a coral dome. Behind, the castle's cream walls and towers with coral cones, and beyond them the turquoise sea and the low sun. Composition: one long flat ground line across the lower third, the terraces at both ends, open sky above for jumping, layered depth (far sea, the castle, the near garden). Two tiny chibi fighters stand on the ground for scale, each about one-tenth of the image height. Medium: mid-century gouache picture-book illustration — opaque shapes with chalky dry-brush texture, no outlines, simplified geometric shapes, overlapping shapes making new colours, soft warm glow from the low sun. Palette: vanilla pink sky, peach, apricot, cream, turquoise sea, warm sand, coral roofs and stripes, one deep navy for shadows; never pure black. Buildings: a wall is one light shape of vanilla plaster or driftwood and one shade shape; a door, window or arch is a single deep-navy shape; a roof is a single flat shape of coral tile or thatch with a darker band under its eave; masonry is a few short dry dashes, never drawn stone by stone. The walls directly behind the fighters are quiet and pale. Nothing hangs down into the space where the fighters jump: no bunting, no washing lines, no lanterns on strings. Organic hand-made shapes, irregular silhouettes, nothing tile-like or grid-aligned, no repeated stamps. No text, no lettering, no signs with writing, no UI, no watermark, no border.",
+   "kind": "concept",
+   "what": "Area concept — The Royal Garden (B2): the castle's formal garden",
+   "input": "VKC-VK-CASTLE-A",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/concept/VKC-VK-GARDEN-A.jpg"
+  },
+  {
+   "file": "VKC-VK-ORCHARD-A.jpg",
+   "original": "VKC-VK-ORCHARD-A.png",
+   "id": "VKC-VK-ORCHARD-A",
+   "world": "VK",
+   "letter": "A",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3002701,
+   "generated": "2026-11-30 06:18",
+   "source": "Tripo Studio web / generate-image/20261130/38c378b1-2488-42cd-b417-ddd90375f83e/image.png",
+   "prompt": "Concept picture of a pomegranate orchard, in the same world as the attached picture. Match the attached picture exactly: the same painter, the same golden-hour light and soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same palette, no outlines. Side-view 2D platform-fighter arena, game environment concept art, 16:9 widescreen, camera straight-on. Scene: a pomegranate orchard in the Vanilla Kingdom's countryside at golden hour — flat grassy fields are the ground, split by low dry-stone walls; four broad pomegranate trees with round, dark leafy crowns heavy with red fruit; a whitewashed farmhouse with a coral pitched roof, a flat-roofed terrace wing with a little door, and a small white dovecote on its ridge; a wooden hay cart piled with golden hay; a round stone well with a small coral-tiled roof on two wooden posts. Behind, the hills roll down to the turquoise sea under a vanilla-pink sky and the low sun. Composition: one long flat ground line across the lower third with the trees, walls and buildings standing on it, open sky above for jumping, layered depth (far sea and hills, middle fields, the near orchard). Two tiny chibi fighters stand on the ground for scale, each about one-tenth of the image height. Medium: mid-century gouache picture-book illustration — opaque shapes with chalky dry-brush texture, no outlines, simplified geometric shapes, overlapping shapes making new colours, soft warm glow from the low sun. Palette: vanilla pink sky, peach, apricot, cream, turquoise sea, warm sand, coral roofs and stripes, one deep navy for shadows; never pure black. Buildings: a wall is one light shape of vanilla plaster or driftwood and one shade shape; a door, window or arch is a single deep-navy shape; a roof is a single flat shape of coral tile or thatch with a darker band under its eave; masonry is a few short dry dashes, never drawn stone by stone. The walls directly behind the fighters are quiet and pale. Nothing hangs down into the space where the fighters jump: no bunting, no washing lines, no lanterns on strings. Organic hand-made shapes, irregular silhouettes, nothing tile-like or grid-aligned, no repeated stamps. No text, no lettering, no signs with writing, no UI, no watermark, no border.",
+   "kind": "concept",
+   "what": "Area concept — Pomegranate Orchard (L3): Pomegraknight's home ground",
+   "input": "VKC-VK-TOWN-B",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/concept/VKC-VK-ORCHARD-A.jpg"
   }
  ],
  "note": "Every image generated for this realm since the pick. Originals are not in git: Tools/art_originals.py finds one by id."
