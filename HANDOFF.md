@@ -19,6 +19,28 @@ fighter's own ult ring kept between fights) **v0.12.14** (the owner's style pick
 v0.12.21 left it, except the pilot's bullet in §1, the table and the check counts in §2, the
 answered questions in §4 and three lines in §5.*
 
+- **v0.13.5 — the title page, first playable (2026-11-30; the `build-the-new-main-page`
+  session's branch, landed on the owner's standing word: "Keep an eye on the sessions, and merge
+  and push them once finished").** `claude/nervous-robinson-bcc8c3` (`6e9bfa2`, started by
+  `mainpage-concept` from its card) was merged with no conflict. Its record is
+  `Docs/_handoff/mainpage-build.md` (kept as it is); what is built is `Docs/MainPage.gdd` §6.
+  - **What landed.** The game opens on the continent (`Scenes/Menu.tscn`, still the main scene,
+    rebuilt around `Scripts/Menu/MainPage.cs`; `MenuController` keeps its flows). Zones 1–5
+    crossfade their realm into colour on hover (a soft mask per zone; the protagonist lifts and
+    bobs); zone 6 brings up the VOID king's smile and a spiral cursor; zone 6 continues the save
+    written last, zone 5 opens the saves (the save book from v0.13.6), zones 1–4 do nothing.
+    Bottom left: Settings, Map Creation (debug builds), Credits, Trophy, Dictionary ("not built
+    yet"); Quit bottom right. A protagonist's own picture counts as its realm wherever it reaches.
+    New check `Scenes/Dev/MainPageCheck.tscn` (`40-QA.md`).
+  - **For the owner to confirm (its §3):** zone 6 with no save opens the saves (or start a new
+    game at once?); "the last run" is the slot file written last; a broken last save opens the
+    saves with the reason, with no fallback to an older one; the VOID king blurred at 55 % at rest,
+    sharp and smiling on hover; the spiral cursor and the six icons are placeholders drawn in code;
+    the page covers the window (a 4:3 window cuts into Sifu Pangda's right edge). **Not seen yet:**
+    the real spiral cursor on a real screen and its size on a Retina screen.
+  - **Next there:** zone 6's tornado spinning with its gold rim, the protagonists' own hover clips,
+    keyboard and gamepad focus over the zones, the owner's refined cursor. Seen in passing: the
+    audio check leaks 99 audio-stream objects at exit (older than this build).
 - **v0.13.4 — Testing mode, under DEBUG (2026-11-30; the `testing-mode` session's branch,
   landed on the owner's "Yes, land it").** The owner: "The testing mode is basically an DIY mode
   that you can build your team freely and challenge any level freely … useful if we want to test

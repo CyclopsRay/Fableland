@@ -9,6 +9,19 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.13.5** — **The title page, first playable.** The `build-the-new-main-page` session's branch
+  (`claude/nervous-robinson-bcc8c3`, one unversioned commit on v0.13.3) merged on the owner's
+  "Keep an eye on the sessions, and merge and push them once finished", with no conflict. The game
+  opens on the continent and its six zones (`Scenes/Menu.tscn`, still the main scene, rebuilt;
+  `Scripts/Menu/MainPage.cs`): hovering zones 1–5 crossfades that realm into colour through its own
+  soft mask and lifts its protagonist into a bob; hovering zone 6 brings up the VOID king's smile and
+  a spiral cursor (drawn in code, dark with a gold rim); zone 6 continues the save written last
+  (`SaveGameService.LastWrittenSlot`), zone 5 opens the save slots, zones 1–4 do nothing; the icons
+  bottom left (Settings; Map Creation in debug builds; Credits, Trophy and Dictionary say "not built
+  yet") and Quit bottom right. The layers are in `Assets/Sprites/UI/MainPage/`. New check:
+  `Scenes/Dev/MainPageCheck.tscn`; the audio check now presses `Chrome/Icons/CreditsButton`. Docs:
+  `Docs/MainPage.gdd` §6, `40-QA.md`, `HANDOFF.md` §0, KNOWLEDGE v0.13.5; the session's own record
+  is `Docs/_handoff/mainpage-build.md`.
 - **0.13.4** — **Testing mode (DEBUG → TEST).** The `testing-mode` session's branch
   (`claude/upbeat-mccarthy-4d93f9`, 3 unversioned commits on v0.13.2) merged on the owner's
   "Yes, land it", with no conflict. Any fight set up freely — place, boss, map, rules, zone 6, a

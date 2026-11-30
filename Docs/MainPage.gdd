@@ -1,6 +1,7 @@
 # Main page (the title screen) — GDD v0.0 — DRAFT
 
-> **Status: DRAFT for discussion, 2026-11-29. Nothing is built.** This holds the owner's sketch
+> **Status: DRAFT for discussion, 2026-11-29. The first playable page is built (§6, 2026-11-30);
+> the save book (§5b) is not.** This holds the owner's sketch
 > and words, two rounds of concept art (round 1, then round 1b after the owner's new brief —
 > **MP-D2**, with the owner's corrections, is the current picture) and the questions they raise. The owner's plan:
 > *"Let's first create the concept, then discuss, then separate into detail."* After the
@@ -289,14 +290,32 @@ or press Esc (brief 14).
   **DBG** button (`Scripts/Debug/DebugManager.cs`, `DebugManager.Instance.Enabled`; the button
   itself shows only in debug builds).
 
-## 6. What exists today
+## 6. What exists today (the first playable page, 2026-11-30)
 
-`Scenes/Menu.tscn` + `Scripts/Menu/MenuController.cs` (the project's main scene): a
-"FABLELAND" label and a column of buttons — **Map Creation** (debug builds only) →
-`Scenes/MapCreation/MapBrowser.tscn`; **Play** → the save-slot panel (three slots: continue or
-new game; Back); **Settings** → `SettingsDialog`; **Quit**. The new page replaces the look and
-keeps the flows: Play → zone 6, Settings → icon 1, Map Creation → icon 2. **Quit is not among
-the six icons** (TBD, §9).
+`Scenes/Menu.tscn` (still the project's main scene) + `Scripts/Menu/MenuController.cs` (the
+flows) + `Scripts/Menu/MainPage.cs` (the page). The old look — a "FABLELAND" label and a column
+of buttons — is gone; its flows are kept. Hand-off: `Docs/_handoff/mainpage-build.md`.
+
+- **The page** is the layers of §7, copied to `Assets/Sprites/UI/MainPage/`: `bg_rest` under a
+  shader that crossfades each realm to `bg_colour` through a soft mask made from its zone; the
+  five protagonists at `layout.json`'s places; the VOID king, blurred, at 55 % at rest. The page
+  covers the window (cropped at the edges, never letterboxed). No title text: the concept has none.
+- **The zones** are the scene's `Page/Stage/Zone1`…`Zone6` polygons, in the background's pixels,
+  drawn along the chasms (hidden; show one in the editor to adjust it). A protagonist's own
+  picture counts for its zone wherever it reaches (Pomegraknight's sword over the abyss is zone 5).
+- **Hover 1–5:** the realm takes its colour back (in 0.4 s, out 0.6 s); its protagonist rises
+  10 px and floats ±7 px every 1.7 s (background pixels). **Hover 6:** the sharp, smiling VOID
+  king fades in over the blurred one, and the cursor becomes a spiral (32 px, drawn in code: two
+  dark arms with a gold rim, so it shows on the storm).
+- **Click 6:** continues the save written last (`SaveGameService.LastWrittenSlot`). With no save
+  it opens the save slots, where an empty one starts a new game; a save that will not load opens
+  them with the reason. **Click 5:** the save slots, over the darkened page. **Click 1–4:** nothing.
+- **The icons** (round interface buttons, `icon_*.svg`), bottom left: settings → `SettingsDialog`;
+  map creation (debug builds only) → the map browser; credits, trophy, dictionary → a short note
+  "not built yet". **Quit** bottom right.
+- **Not built yet:** the tornado's spin and gold rim, the protagonists' own hover clips (§8.3),
+  keyboard or gamepad focus over the zones (§4), the save book (§5b), Endless darkness, the
+  Cloud Court.
 
 ## 7. Concept art — round 1 (2026-11-29)
 

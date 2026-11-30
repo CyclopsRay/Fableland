@@ -9,6 +9,9 @@ using Fableland.Run;
 public partial class MenuController : Control
 {
     private Control _mainChoices;
+    private Label _note;
+    private Tween _noteTween;
+
     private Control _slotPanel;
     private Label _slotStatus;
     private readonly Button[] _slotButtons = new Button[SaveGameService.SlotCount];
@@ -16,20 +19,25 @@ public partial class MenuController : Control
     public override void _Ready()
     {
         Fableland.Run.SettingsStore.EnsureLoaded();
-        var mapCreation = GetNode<Button>("Center/VBox/MapCreationButton");
+        // The title page (Docs/MainPage.gdd): the typhoon, zone 6, continues the last run;
+        // Pomegraknight's realm, zone 5, opens the save slots (until the save book); zones 1–4
+        // only answer the hover for now. The page goes quiet while the slots are up.
+        var page = GetNode<Fableland.Menu.MainPage>("Page");
+        page.ZonePressed += OnZonePressed;
+        page.Blocker = GetNode<Control>("Center/SlotPanel");
+        _mainChoices = GetNode<Control>("Chrome");
+        _note = GetNode<Label>("Chrome/Note");
+        var mapCreation = GetNode<Button>("Chrome/Icons/MapCreationButton");
         mapCreation.Pressed += OnMapCreation;
         // The map editor is a tool for whoever builds the game: an exported release hides it
         // (audit v0.11.1 #4). Running from the editor is a debug build, so it stays there.
         mapCreation.Visible = OS.IsDebugBuild();
-        GetNode<Button>("Center/VBox/StartButton").Pressed += ShowSaveSlots;
-        _mainChoices = GetNode<Control>("Center/VBox");
-        // Settings and Quit on the title (audit v0.11.1 #20: the title had no Quit).
-        var settings = new Button { Name = "SettingsButton", Text = "Settings" };
-        settings.Pressed += () => Fableland.UI.SettingsDialog.Open(this);
-        _mainChoices.AddChild(settings);
-        var quit = new Button { Name = "QuitButton", Text = "Quit" };
-        quit.Pressed += () => GetTree().Quit();
-        _mainChoices.AddChild(quit);
+        // Settings bottom left and Quit bottom right (audit v0.11.1 #20: the title had no Quit).
+        // Credits, trophy and dictionary have no screens yet; testing lives under DEBUG mode.
+        GetNode<Button>("Chrome/Icons/SettingsButton").Pressed += () => Fableland.UI.SettingsDialog.Open(this);
+        GetNode<Button>("Chrome/QuitButton").Pressed += () => GetTree().Quit();
+        foreach (string name in new[] { "Credits", "Trophy", "Dictionary" })
+            GetNode<Button>($"Chrome/Icons/{name}Button").Pressed += () => ShowNote($"{name}: not built yet");
         _slotPanel = GetNode<Control>("Center/SlotPanel");
         _slotStatus = GetNode<Label>("Center/SlotPanel/Status");
         _slotPanel.Visible = false;
@@ -111,5 +119,44 @@ public partial class MenuController : Control
     {
         _slotStatus.Text = string.IsNullOrWhiteSpace(text) ? "Unable to use that slot." : text;
         _slotStatus.Visible = true;
+    }
+
+    private void OnZonePressed(int zone)
+    {
+        if (zone == Fableland.Menu.MainPage.Typhoon) ContinueLastRun();
+        else if (zone == PomegraknightZone) ShowSaveSlots();
+        else return;                                   // zones 1–4: hover only (the owner, brief 9)
+        CueBus.EmitAt(CueOwners.Ui, "press", GetGlobalMousePosition(), size: 96f);
+    }
+
+    private const int PomegraknightZone = 5;
+
+    /// <summary>Zone 6: continue the last run — the save written last. With nothing to continue
+    /// it opens the save slots, where an empty one starts a new game; a save that will not load
+    /// opens them with the reason, as picking that slot would.</summary>
+    private void ContinueLastRun()
+    {
+        RunState run = RunState.Instance;
+        int slot = SaveGameService.LastWrittenSlot();
+        string error = null;
+        if (run != null && slot >= 0 && run.TryLoadRunFromSlot(slot, out error))
+        {
+            run.ResumeLoadedRun();
+            return;
+        }
+        ShowSaveSlots();
+        if (run == null) ShowSlotError("Run system is unavailable.");
+        else if (slot >= 0) ShowSlotError(error);
+    }
+
+    /// <summary>A line above the icons for a moment — for the icons whose screens do not exist yet.</summary>
+    private void ShowNote(string text)
+    {
+        _note.Text = text;
+        _noteTween?.Kill();
+        _note.Modulate = Colors.White;
+        _noteTween = CreateTween();
+        _noteTween.TweenInterval(1.6);
+        _noteTween.TweenProperty(_note, "modulate:a", 0.0, 0.6);
     }
 }

@@ -200,6 +200,19 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### A viewport capture has no alpha — convert it before blending into it (v0.13.5, the title page's check; found in a capture)
+- **Symptom:** the spiral cursor painted into the zone-6 screenshot came out as a gold square.
+- **Rule:** `Convert(Image.Format.Rgba8)` both the capture and the overlay before `BlendRect`.
+- **Why:** `GetViewport().GetTexture().GetImage()` is RGB8; converting the overlay to the
+  capture's format threw its alpha away.
+
+### A pushed mouse loses to the real one in a windowed check — push it every frame you wait (v0.13.5, the title page's check)
+- **Symptom:** one windowed run of the page check failed "pointing at the typhoon hovers zone 0",
+  the smile at 0.89 and fading: the system's cursor took the hover back during a one-second wait.
+- **Rule:** hold a pushed pointer by pushing the same motion each frame (`MainPageCheck.Hover`).
+- **Why:** headless has no real mouse, so only a windowed run shows it; in a window the real
+  cursor's own motion events keep arriving and win.
+
 ### A fight played through `RunState` outside a run must stop at the run's doors (v0.13.4, testing-mode; designed around)
 - **Symptom (avoided):** `SaveActiveRun` claims slot 1 whenever no slot is active, every goal
   resolution and day end checkpoints, and `EndRun` deletes the active slot. A feature that reuses
@@ -2292,6 +2305,9 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
   reports `tail`'s, which is always 0.
 - **Why:** a missing cache looks exactly like 124 broken assets, and a green exit code from
   the wrong process is worse than no exit code.
+- **And (v0.13.5, the title page):** art added **after** `--import` is not imported either: a
+  headless run then printed "No loader found for resource: …icon_settings.svg". Run `--import`
+  again after adding art.
 
 ### Driving the map editor from a script: what reaches it and what does not (v0.10.8, reference)
 - Extends the v0.10.7 note below on out-of-project `SceneTree` scripts and scratch `HOME`.
