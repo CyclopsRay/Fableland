@@ -285,12 +285,13 @@ public partial class ObjectEditorCheck : Node
         lib.SelectPlace(ObjectLibrary.AllKey);
         await Frames(2);
 
-        // The dock: between the rail and the right panel in the Objects mode, as tall as the palette says.
+        // The layout (owner, 2026-12-01): a narrow icon rail, the library in the right column, no
+        // bottom dock in the Objects mode — the map runs down to the status bar.
         Control dock = _editor.PaletteDock;
-        Expect(dock.OffsetLeft > 0f && dock.OffsetRight < 0f && Math.Abs(-dock.OffsetTop - 28f - lib.DockHeight) < 0.5f,
-            $"the object dock sits between the rail and the right panel at its height (left {dock.OffsetLeft}, right {dock.OffsetRight}, top {dock.OffsetTop})");
-        lib.ResizeDock(340f);
-        Expect(Math.Abs(-dock.OffsetTop - 28f - 340f) < 0.5f, "dragging ⇕ makes the object dock taller");
+        Expect(!dock.Visible && _editor.LibraryShown && _editor.Rail.OffsetRight <= 48f,
+            $"in the Objects mode the library is in the right column and the bottom dock is gone (dock {dock.Visible}, rail {_editor.Rail.OffsetRight} px)");
+        Expect(lib.Rect.Size.X > 250f && lib.Rect.Size.Y > 400f, $"the library fills the right column ({lib.Rect.Size})");
+        await CheckRail();
 
         // All: every area of the realm in order, then the shared markers and greyboxes.
         var areaTitles = new List<string>();
@@ -348,6 +349,7 @@ public partial class ObjectEditorCheck : Node
         lib.ClearFilters();
 
         // A family's variants: ▾ opens the strip; a pick arms it and the tile shows it from then on.
+        await Frames(1);   // the tiles are laid out (a hand clicks ▾ on a tile it can see)
         Expect(lib.OpenVariants("vk.cloud") && lib.OpenVariantsFamily == "vk.cloud", "▾ opens a family's variants");
         await Shot("library_variants");
         Expect(lib.ChooseVariant("vk.cloud", "vk.cloud_m") && _state.ObjectBrushKind == "vk.cloud_m" && lib.OpenVariantsFamily == null,
@@ -383,8 +385,8 @@ public partial class ObjectEditorCheck : Node
         Expect(lib.Hover("vk.windmill") && lib.PreviewKind?.Id == "vk.windmill", "hovering a tile shows it large");
         await Frames(1);
         Button millTile = lib.TileOf("vk.windmill");
-        Expect(millTile != null && !lib.PreviewRect.Intersects(millTile.GetGlobalRect()) && lib.PreviewRect.Size.Y > 300f,
-            $"the preview is tall and leaves the hovered tile in sight (preview {lib.PreviewRect}, tile {millTile?.GetGlobalRect()})");
+        Expect(millTile != null && !lib.PreviewRect.Intersects(lib.Rect) && lib.PreviewRect.Size.Y > 250f,
+            $"the preview is large and sits left of the library, leaving it in sight (preview {lib.PreviewRect}, library {lib.Rect})");
         await Frames(2);
         await Shot("library_preview");
         lib.HidePreview();
@@ -398,14 +400,61 @@ public partial class ObjectEditorCheck : Node
         Expect(noAdapters && onlyAdapters, "tile kinds have their own place and nowhere else");
         await Shot("library_tiles");
 
-        // Leave it as a hand would find it, and the dock as it was for the other tools.
+        // A tile dragged onto the map: the map shows the kind under the cursor, and the drop
+        // places it there, snapped, selected, as one undo step; the object bar shows for it.
         lib.SelectPlace(ObjectLibrary.AllKey);
-        lib.ResizeDock(ObjectPalettePanel.DefaultDockHeight);
+        _state.ObjectSelection.Clear();
+        _state.RaiseStateChanged();
+        Expect(!_editor.ObjectBar.Shown, "the object bar hides while nothing is selected");
+        var data = new Godot.Collections.Dictionary { [GridView.DragKey] = "vk.crate_stack" };
+        Vector2 at = _view.WorldToScreen(new Vector2(Units.Px(26.1f), Units.Px(21.9f)));
+        Expect(_view._CanDropData(at, data) && _view.DragKind == "vk.crate_stack", "dragging a tile over the map shows its kind there");
+        int depth = UndoDepth(), objects = _state.CurrentLayer.Objects.Count;
+        PlacedObject dropped = _view.DropKind("vk.crate_stack", at);
+        await Frames(1);
+        Expect(dropped != null && _state.CurrentLayer.Objects.Count == objects + 1 && UndoDepth() == depth + 1 &&
+               Math.Abs(dropped.X - Units.Px(26f)) < 0.01f && Math.Abs(dropped.Y - Units.Px(22f)) < 0.01f,
+            $"dropping a tile on the map places it there, snapped, as one undo step ({dropped?.X / 64f:0.##}, {dropped?.Y / 64f:0.##} m)");
+        Expect(_editor.ObjectBar.Shown, "the object bar shows for the dropped (selected) object");
+        await Shot("library_dropped");
+        _state.Commands.Undo();
+        _state.ObjectSelection.Clear();
+        _state.RaiseStateChanged();
+        Expect(_state.CurrentLayer.Objects.Count == objects, "undo takes the drop back");
+
+        // Leave it as a hand would find it, and the dock as it was for the other tools.
         await Key(Godot.Key.B);
-        Expect(dock.OffsetLeft == 0f && dock.OffsetRight == 0f, "out of the Objects mode the dock spans the window again");
+        Expect(dock.Visible && !_editor.LibraryShown, "out of the Objects mode the bottom dock is back and the right column shows the layers");
         await Key(Godot.Key.O);
         _state.ObjectBrushKind = null;
         _state.RaiseStateChanged();
+    }
+
+    /// <summary>The icon rail (owner, 2026-12-01): six icons; a name shows after a 2 s hover and goes
+    /// with the mouse; a group's right-click choice becomes its tool, and a shortcut does too.</summary>
+    private async Task CheckRail()
+    {
+        IReadOnlyList<Button> rail = _editor.RailButtons;
+        Expect(rail.Count == 6 && new List<Button>(rail).TrueForAll(b => b.Icon != null && string.IsNullOrEmpty(b.Text)),
+            $"the rail is six icons ({rail.Count})");
+        Button objects = rail[0];
+        objects.EmitSignal(Control.SignalName.MouseEntered);
+        await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+        Expect(HoverName.Shown == null, "no name before two seconds");
+        await ToSignal(GetTree().CreateTimer(1.2), SceneTreeTimer.SignalName.Timeout);
+        Expect(HoverName.Shown != null && HoverName.Shown.StartsWith("Objects (O)"), $"after two seconds the icon's name shows ({HoverName.Shown})");
+        await Shot("rail_name");
+        objects.EmitSignal(Control.SignalName.MouseExited);
+        Expect(HoverName.Shown == null, "the name goes with the mouse");
+
+        _editor.ChooseRailTool(EditorState.EditorTool.Rect);
+        await Frames(1);
+        Button paint = rail[3];
+        Expect(_state.ActiveTool == EditorState.EditorTool.Rect && paint.ButtonPressed && paint.Icon == EditorIcons.Get("rect") &&
+               HoverName.NameOf(paint).StartsWith("Rectangle"), "a group's chosen tool is used and shown on its icon");
+        await Key(Godot.Key.B);
+        Expect(_state.ActiveTool == EditorState.EditorTool.Paint && paint.Icon == EditorIcons.Get("brush"), "a shortcut picks a group's tool and its icon follows");
+        await Key(Godot.Key.O);
     }
 
     private static ObjectKind Kind(string id) => ObjectKindRegistry.TryGet(id, out ObjectKind k) ? k : null;

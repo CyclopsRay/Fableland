@@ -80,7 +80,6 @@ public partial class MapEditor : Control
 	private SpinBox _mapCrabMaxY;
 	private SpinBox _mapSeagullMinY;
 
-	private readonly System.Collections.Generic.List<(Button Btn, EditorState.EditorTool Tool)> _toolButtons = new();
 
 	// Bug-fix (user report): every bar/panel can be folded to a header-only strip so it
 	// stops covering the canvas. Panel refs kept so each fold closure (built where the bar
@@ -118,12 +117,11 @@ public partial class MapEditor : Control
 
 	private const float TopBarHeight = 44f;
 	private const float StatusBarHeight = 28f;
-	private const float RailWidth = 130f;
-	private const float SidePanelWidth = 260f;
+	private const float RailWidth = 48f;
+	private const float SidePanelWidth = 300f;
 	private const float PaletteDockHeight = 132f;
 
 	private const float FoldedBarThickness = 22f;
-	private const float FoldedRailWidth = 26f;
 	private const float FoldedPanelWidth = 140f;
 
 	/// <summary>Bottom offset (from the control's bottom edge) where the left rail and right
@@ -131,32 +129,34 @@ public partial class MapEditor : Control
 	private float SidePanelBottomOffset => ObjectsDock ? -StatusBarHeight : -(StatusBarHeight + (_paletteDockFolded ? FoldedBarThickness : PaletteDockHeight));
 	private bool _paletteDockFolded;
 
-	/// <summary>MapObjects.gdd §10a: in the Objects mode the dock is the object library — between
-	/// the rail and the right panel (both run down to the status bar) and as tall as the owner
-	/// dragged it.</summary>
 	/// <summary>The object palette (the editor check drives it).</summary>
 	public ObjectPalettePanel ObjectPalette => _objectPalette;
 
 	/// <summary>The bottom dock (the editor check reads its place).</summary>
 	public Control PaletteDock => _paletteDockPanel;
 
+	/// <summary>The rail (the editor check reads its width).</summary>
+	public Control Rail => _leftRailPanel;
+
+	/// <summary>The selected object's bar (the editor check reads whether it shows).</summary>
+	public ObjectInspector ObjectBar => _objectInspector;
+
+	/// <summary>MapObjects.gdd §10a: in the Objects mode the library is in the right column and the
+	/// bottom dock (the tile palette) steps away, so the map and the side panels run down to the
+	/// status bar.</summary>
 	private bool ObjectsDock => _state?.ActiveTool == EditorState.EditorTool.Objects;
 
-	private float DockHeight => _paletteDockFolded ? FoldedBarThickness
-		: ObjectsDock ? (_objectPalette?.DockHeight ?? ObjectPalettePanel.DefaultDockHeight) : PaletteDockHeight;
+	private float DockHeight => _paletteDockFolded ? FoldedBarThickness : PaletteDockHeight;
 
-	/// <summary>Lays the dock and the side panels out for the active tool, the folds and the dock's height.</summary>
+	/// <summary>Lays the dock and the side panels out for the active tool and the folds.</summary>
 	private void LayoutPaletteDock()
 	{
 		if (_paletteDockPanel == null || _leftRailPanel == null || _rightPanel == null) return;
+		_paletteDockPanel.Visible = !ObjectsDock && !_previewActive;
 		_paletteDockPanel.OffsetTop = -(StatusBarHeight + DockHeight);
-		_paletteDockPanel.OffsetLeft = ObjectsDock ? _leftRailPanel.OffsetRight : 0f;
-		_paletteDockPanel.OffsetRight = ObjectsDock ? _rightPanel.OffsetLeft : 0f;
 		_leftRailPanel.OffsetBottom = SidePanelBottomOffset;
 		_rightPanel.OffsetBottom = SidePanelBottomOffset;
-		// The object library reads better on an opaque dock than over the busy map.
-		if (ObjectsDock) _paletteDockPanel.AddThemeStyleboxOverride("panel", ObjectPalettePanel.Opaque());
-		else _paletteDockPanel.RemoveThemeStyleboxOverride("panel");
+		SyncRightTabs();
 	}
 
 	public override void _Ready()
@@ -177,8 +177,8 @@ public partial class MapEditor : Control
 		// self-manages via its own EditorState subscriptions from here on.
 		_layerPanel = new LayerPanel(_state, LayersBox);
 		_palettePanel = new PalettePanel(_state, _paletteDockContent, OnConfigureEffect);
-		_objectPalette = new ObjectPalettePanel(_state, _paletteDockContent, kind => OpenColliderStudio(kind), LayoutPaletteDock);
-		_objectInspector = new ObjectInspector(_state, _rightPanelBox);
+		_objectPalette = new ObjectPalettePanel(_state, _libraryHost, kind => OpenColliderStudio(kind));
+		_objectInspector = new ObjectInspector(_state, _objectBarHost, kind => OpenColliderStudio(kind));
 
 		_gridView.State = _state;
 		_gridView.CursorCellChanged += OnCursorCellChanged;
@@ -377,6 +377,36 @@ public partial class MapEditor : Control
 		};
 	}
 
+	/// <summary>One icon of the tool rail: a tool, or a group of tools that shows the one in use
+	/// (Photoshop's tool groups — a right-click lists the others).</summary>
+	private sealed class RailGroup
+	{
+		public Button Btn;
+		public EditorState.EditorTool[] Tools;
+		public EditorState.EditorTool Current;
+	}
+
+	private readonly System.Collections.Generic.List<RailGroup> _railGroups = new();
+
+	/// <summary>The rail's icons, top to bottom (the editor check reads them).</summary>
+	public System.Collections.Generic.IReadOnlyList<Button> RailButtons => _railGroups.ConvertAll(g => g.Btn);
+
+	private static (string Icon, string Name) ToolLook(EditorState.EditorTool tool) => tool switch
+	{
+		EditorState.EditorTool.Objects => ("objects", "Objects (O) — place and edit map objects"),
+		EditorState.EditorTool.Move => ("move", "Move (V) — move the selected tiles"),
+		EditorState.EditorTool.Marquee => ("marquee", "Marquee select (M)"),
+		EditorState.EditorTool.Lasso => ("lasso", "Lasso select (L)"),
+		EditorState.EditorTool.Paint => ("brush", "Brush (B) — paint terrain tiles"),
+		EditorState.EditorTool.Rect => ("rect", "Rectangle (R) — fill a box of tiles"),
+		EditorState.EditorTool.Bucket => ("bucket", "Bucket (F) — fill an area"),
+		EditorState.EditorTool.Erase => ("eraser", "Eraser (E)"),
+		_ => ("eyedrop", "Eyedropper (I) — pick what is under the cursor"),
+	};
+
+	/// <summary>The tool rail (owner, 2026-12-01: "use icons … just like Photoshop"): six icons,
+	/// their names after a 2 s hover; the selection and paint icons are groups — a click uses the
+	/// tool shown, a right-click (or the corner mark) lists the group. Every shortcut still works.</summary>
 	private void BuildLeftRail()
 	{
 		_leftRailPanel = new PanelContainer();
@@ -385,64 +415,94 @@ public partial class MapEditor : Control
 		_leftRailPanel.OffsetTop = TopBarHeight; _leftRailPanel.OffsetBottom = SidePanelBottomOffset;
 		AddChild(_leftRailPanel);
 
-		var outer = new VBoxContainer();
-		outer.AddThemeConstantOverride("separation", 4);
-		_leftRailPanel.AddChild(outer);
-
-		var foldBtn = BuildFoldButton("Fold tool rail");
-		outer.AddChild(foldBtn);
-
 		var rail = new VBoxContainer();
 		rail.AddThemeConstantOverride("separation", 4);
-		outer.AddChild(rail);
+		_leftRailPanel.AddChild(rail);
 
-		var group = new ButtonGroup();
-		void AddTool(string label, EditorState.EditorTool tool)
+		void AddGroup(params EditorState.EditorTool[] tools)
 		{
-			var btn = new Button
+			var g = new RailGroup { Tools = tools, Current = tools[0] };
+			(string icon, string name) = ToolLook(g.Current);
+			g.Btn = EditorIcons.Button(icon, name, toggle: true, side: 40f);
+			g.Btn.Pressed += () => SetTool(g.Current);
+			if (tools.Length > 1)
 			{
-				Text = label,
-				ToggleMode = true,
-				ButtonGroup = group,
-				CustomMinimumSize = new Vector2(0, 32),
-			};
-			btn.Pressed += () => SetTool(tool);
-			rail.AddChild(btn);
-			_toolButtons.Add((btn, tool));
+				var mark = new Label { Text = "◢", MouseFilter = Control.MouseFilterEnum.Ignore, Position = new Vector2(30f, 27f), Size = new Vector2(10f, 12f) };
+				mark.AddThemeFontSizeOverride("font_size", 8);
+				mark.AddThemeColorOverride("font_color", new Color(0.93f, 0.9f, 0.84f, 0.8f));
+				g.Btn.AddChild(mark);
+				g.Btn.GuiInput += e =>
+				{
+					if (e is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }) ShowRailGroup(g);
+				};
+			}
+			rail.AddChild(g.Btn);
+			_railGroups.Add(g);
 		}
 
-		AddTool("Paint (B)", EditorState.EditorTool.Paint);
-		AddTool("Erase (E)", EditorState.EditorTool.Erase);
-		AddTool("Rect (R)", EditorState.EditorTool.Rect);
-		AddTool("Marquee (M)", EditorState.EditorTool.Marquee);
-		AddTool("Lasso (L)", EditorState.EditorTool.Lasso);
-		AddTool("Move (V)", EditorState.EditorTool.Move);
-		AddTool("Eyedrop (I)", EditorState.EditorTool.Eyedropper);
-		AddTool("Bucket (F)", EditorState.EditorTool.Bucket);
-		AddTool("Objects (O)", EditorState.EditorTool.Objects);   // MapObjects.gdd §10
+		AddGroup(EditorState.EditorTool.Objects);   // MapObjects.gdd §10
+		AddGroup(EditorState.EditorTool.Move);
+		AddGroup(EditorState.EditorTool.Marquee, EditorState.EditorTool.Lasso);
+		AddGroup(EditorState.EditorTool.Paint, EditorState.EditorTool.Rect, EditorState.EditorTool.Bucket);
+		AddGroup(EditorState.EditorTool.Erase);
+		AddGroup(EditorState.EditorTool.Eyedropper);
 
 		SyncRailHighlight();
+	}
 
-		bool folded = false;
-		foldBtn.Pressed += () =>
+	/// <summary>Lists a group's tools beside its icon; picking one makes it the group's tool.</summary>
+	private void ShowRailGroup(RailGroup g)
+	{
+		var menu = new PopupMenu();
+		for (int i = 0; i < g.Tools.Length; i++)
 		{
-			folded = !folded;
-			foldBtn.Text = folded ? "▸" : "▾";
-			rail.Visible = !folded;
-			_leftRailPanel.OffsetRight = folded ? FoldedRailWidth : RailWidth;
-			LayoutPaletteDock();
-		};
+			(string icon, string name) = ToolLook(g.Tools[i]);
+			menu.AddIconItem(EditorIcons.Get(icon), name, i);
+		}
+		menu.IdPressed += id => ChooseRailTool(g, g.Tools[(int)id]);
+		menu.PopupHide += () => menu.QueueFree();
+		AddChild(menu);
+		menu.Position = (Vector2I)(g.Btn.GetScreenTransform() * new Vector2(g.Btn.Size.X + 4f, 0f));
+		menu.Popup();
+	}
+
+	/// <summary>Makes <paramref name="tool"/> its group's tool and uses it (the group menu; the checks).</summary>
+	public void ChooseRailTool(EditorState.EditorTool tool)
+	{
+		RailGroup g = _railGroups.Find(x => System.Array.IndexOf(x.Tools, tool) >= 0);
+		if (g != null) ChooseRailTool(g, tool);
+	}
+
+	private void ChooseRailTool(RailGroup g, EditorState.EditorTool tool)
+	{
+		g.Current = tool;
+		(string icon, string name) = ToolLook(tool);
+		g.Btn.Icon = EditorIcons.Get(icon);
+		HoverName.Rename(g.Btn, name);
+		SetTool(tool);
 	}
 
 	/// <summary>Item 1 — the right panel is now Layers-only (the palette moved to the bottom
 	/// dock, <see cref="BuildPaletteDock"/>), so the Layers scroll expands to the full panel
 	/// height instead of splitting space with the palette.</summary>
+	private Control _libraryHost;
+	private Control _objectBarHost;
+	private ScrollContainer _layersScroll;
+	private Button _libraryTab, _layersTab;
+	private bool _rightFolded;
+	private bool _layersChosenInObjects;
+
+	/// <summary>The right column (owner, 2026-12-01: "simplify the right part", Photoshop-like):
+	/// a header with the fold and two tabs — Library (the object library, in the Objects mode)
+	/// and Layers — and above them the selected object's compact bar (<see cref="ObjectInspector"/>).
+	/// The library lives here, not in the bottom dock, so the map keeps its full height.</summary>
 	private void BuildRightPanel()
 	{
 		_rightPanel = new PanelContainer();
 		_rightPanel.AnchorLeft = 1f; _rightPanel.AnchorRight = 1f; _rightPanel.AnchorTop = 0f; _rightPanel.AnchorBottom = 1f;
 		_rightPanel.OffsetLeft = -SidePanelWidth;
 		_rightPanel.OffsetTop = TopBarHeight; _rightPanel.OffsetBottom = SidePanelBottomOffset;
+		_rightPanel.ClipContents = true;
 		AddChild(_rightPanel);
 
 		var vbox = new VBoxContainer();
@@ -450,33 +510,72 @@ public partial class MapEditor : Control
 		_rightPanel.AddChild(vbox);
 		_rightPanelBox = vbox;
 
-		var layersHeader = new HBoxContainer();
-		var layersFoldBtn = BuildFoldButton("Fold layers panel");
-		layersHeader.AddChild(layersFoldBtn);
-		layersHeader.AddChild(new Label { Text = "Layers", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
-		vbox.AddChild(layersHeader);
+		var header = new HBoxContainer();
+		header.AddThemeConstantOverride("separation", 2);
+		var foldBtn = BuildFoldButton("Fold the right panel");
+		header.AddChild(foldBtn);
+		var tabs = new ButtonGroup();
+		Button Tab(string text)
+		{
+			var b = new Button { Text = text, ToggleMode = true, ButtonGroup = tabs, FocusMode = Control.FocusModeEnum.None, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+			b.AddThemeFontSizeOverride("font_size", 13);
+			header.AddChild(b);
+			return b;
+		}
+		_libraryTab = Tab("Library");
+		_layersTab = Tab("Layers");
+		_libraryTab.Pressed += () => { _layersChosenInObjects = false; SyncRightTabs(); };
+		_layersTab.Pressed += () => { if (ObjectsDock) _layersChosenInObjects = true; SyncRightTabs(); };
+		vbox.AddChild(header);
 
-		var layersScroll = new ScrollContainer
+		_objectBarHost = new VBoxContainer();
+		vbox.AddChild(_objectBarHost);
+
+		_libraryHost = new MarginContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, Visible = false };
+		vbox.AddChild(_libraryHost);
+		_layersScroll = new ScrollContainer
 		{
 			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
 			CustomMinimumSize = new Vector2(0, 100),
 		};
-		// The Objects inspector sits under the layers (MapObjects.gdd §10); the panel clips what
-		// does not fit rather than drawing over the palette dock.
-		_rightPanel.ClipContents = true;
 		LayersBox = new VBoxContainer();
-		layersScroll.AddChild(LayersBox);
-		vbox.AddChild(layersScroll);
+		_layersScroll.AddChild(LayersBox);
+		vbox.AddChild(_layersScroll);
 
-		bool folded = false;
-		layersFoldBtn.Pressed += () =>
+		foldBtn.Pressed += () =>
 		{
-			folded = !folded;
-			layersFoldBtn.Text = folded ? "▸" : "▾";
-			layersScroll.Visible = !folded;
-			_rightPanel.OffsetLeft = folded ? -FoldedPanelWidth : -SidePanelWidth;
+			_rightFolded = !_rightFolded;
+			foldBtn.Text = _rightFolded ? "▸" : "▾";
+			_rightPanel.OffsetLeft = _rightFolded ? -FoldedPanelWidth : -SidePanelWidth;
+			SyncRightTabs();
 			LayoutPaletteDock();
 		};
+		SyncRightTabs();
+	}
+
+	/// <summary>Shows the chosen tab: in the Objects mode the library unless Layers was picked;
+	/// in the tile tools only the layers (the tile palette is the bottom dock's).</summary>
+	private void SyncRightTabs()
+	{
+		if (_libraryTab == null) return;
+		bool objects = ObjectsDock;
+		bool library = objects && !_layersChosenInObjects;
+		_libraryTab.Visible = objects;
+		_libraryTab.SetPressedNoSignal(library);
+		_layersTab.SetPressedNoSignal(!library);
+		_libraryHost.Visible = library && !_rightFolded;
+		_layersScroll.Visible = !library && !_rightFolded;
+		_objectBarHost.Visible = objects && !_rightFolded;
+	}
+
+	/// <summary>Which tab of the right column shows (the editor check reads it).</summary>
+	public bool LibraryShown => _libraryHost != null && _libraryHost.IsVisibleInTree();
+
+	/// <summary>Shows the library or the layers tab, as a click on it would (the checks).</summary>
+	public void ShowRightTab(bool library)
+	{
+		_layersChosenInObjects = !library;
+		SyncRightTabs();
 	}
 
 	/// <summary>Item 1 — the tile palette as a full-width foldable dock strip along the bottom,
@@ -1118,8 +1217,8 @@ public partial class MapEditor : Control
 		_topBarPanel.Visible = true;
 		_leftRailPanel.Visible = true;
 		_rightPanel.Visible = true;
-		_paletteDockPanel.Visible = true;
 		_statusBarPanel.Visible = true;
+		LayoutPaletteDock();
 		_previewHint.Visible = false;
 		_canvasBg.Visible = true;
 		_gridView.Visible = true;
@@ -1519,8 +1618,19 @@ public partial class MapEditor : Control
 
 	private void SyncRailHighlight()
 	{
-		foreach (var (btn, tool) in _toolButtons)
-			btn.SetPressedNoSignal(tool == _state.ActiveTool);
+		foreach (RailGroup g in _railGroups)
+		{
+			bool mine = System.Array.IndexOf(g.Tools, _state.ActiveTool) >= 0;
+			// A shortcut can pick a group's other tool: the icon follows.
+			if (mine && g.Current != _state.ActiveTool)
+			{
+				g.Current = _state.ActiveTool;
+				(string icon, string name) = ToolLook(g.Current);
+				g.Btn.Icon = EditorIcons.Get(icon);
+				HoverName.Rename(g.Btn, name);
+			}
+			g.Btn.SetPressedNoSignal(mine);
+		}
 	}
 
 	// ---------------------------------------------------------------- shortcuts

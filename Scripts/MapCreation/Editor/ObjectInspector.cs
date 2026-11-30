@@ -137,73 +137,82 @@ public static class ObjectActions
 }
 
 /// <summary>
-/// The Objects mode's inspector, under the Layers panel: the selection's kind and id, X / Y in
-/// metres, its turn, flip, parent and socket, and the actions of <see cref="ObjectActions"/>.
-/// A typed number is one undo step.
+/// MapObjects.gdd §10 — the selected object's bar at the top of the right column (owner,
+/// 2026-12-01: "simplify the right part"): shown only while something is selected in the Objects
+/// mode. A title (id · kind), X / Y in metres and the turn, one row of icon actions — flip,
+/// duplicate, delete, forward, back, drop onto the surface, detach, edit its collision in the
+/// studio — their names after a 2 s hover, and the parent's line only when it is attached.
 /// </summary>
 public sealed class ObjectInspector
 {
     private readonly EditorState _state;
+    private readonly Action<ObjectKind> _openStudio;
     private readonly VBoxContainer _root;
     private readonly Label _title;
     private readonly SpinBox _x, _y, _rot;
-    private readonly CheckBox _flip;
+    private readonly Button _flip;
     private readonly Label _parent;
     private readonly Button _detach;
+    private readonly Button _collision;
     private bool _syncing;
 
-    public ObjectInspector(EditorState state, Control container)
+    public ObjectInspector(EditorState state, Control container, Action<ObjectKind> openStudio = null)
     {
         _state = state;
+        _openStudio = openStudio;
         _root = new VBoxContainer { Visible = false };
         _root.AddThemeConstantOverride("separation", 3);
         container.AddChild(_root);
-        _root.AddChild(new HSeparator());
-        _title = new Label { Text = "Object", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _title = new Label { Text = "Object", ClipText = true, CustomMinimumSize = new Vector2(200f, 0f) };
+        _title.AddThemeFontSizeOverride("font_size", 13);
+        _title.AddThemeColorOverride("font_color", new Color("F2D16B"));
         _root.AddChild(_title);
 
+        var numbers = new HBoxContainer();
+        numbers.AddThemeConstantOverride("separation", 2);
+        _root.AddChild(numbers);
         SpinBox Number(string label, double min, double max, double step, Action<double> apply)
         {
-            var row = new HBoxContainer();
-            row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(34f, 0f) });
+            var l = new Label { Text = label };
+            l.AddThemeFontSizeOverride("font_size", 12);
+            numbers.AddChild(l);
             var spin = new SpinBox { MinValue = min, MaxValue = max, Step = step, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, AllowGreater = true, AllowLesser = true };
+            spin.GetLineEdit().AddThemeFontSizeOverride("font_size", 12);
             spin.ValueChanged += v => { if (!_syncing) apply(v); };
-            row.AddChild(spin);
-            _root.AddChild(row);
+            numbers.AddChild(spin);
             return spin;
         }
-        _x = Number("X m", 0, 1024, 0.01, v => Set("Move object", o => o.X = (float)(v * MapGrid.PixelsPerCell)));
-        _y = Number("Y m", 0, 512, 0.01, v => Set("Move object", o => o.Y = (float)(v * MapGrid.PixelsPerCell)));
-        _rot = Number("Rot °", -180, 180, 0.5, v => Set("Turn object", o => o.Rot = MapObjectValidation.NormalizeDegrees((float)v)));
-        _flip = new CheckBox { Text = "Flip (F)" };
-        _flip.Toggled += on => { if (!_syncing) Set("Flip object", o => o.FlipX = on); };
-        _root.AddChild(_flip);
+        _x = Number("X", 0, 1024, 0.01, v => Set("Move object", o => o.X = (float)(v * MapGrid.PixelsPerCell)));
+        _y = Number("Y", 0, 512, 0.01, v => Set("Move object", o => o.Y = (float)(v * MapGrid.PixelsPerCell)));
+        _rot = Number("°", -180, 180, 0.5, v => Set("Turn object", o => o.Rot = MapObjectValidation.NormalizeDegrees((float)v)));
 
-        var parentRow = new HBoxContainer();
-        _parent = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true };
-        parentRow.AddChild(_parent);
-        _detach = new Button { Text = "Detach" };
-        _detach.Pressed += () => ObjectActions.Detach(_state);
-        parentRow.AddChild(_detach);
-        _root.AddChild(parentRow);
-
-        var actions = new GridContainer { Columns = 2 };
-        void Action(string text, string tip, Action run)
+        var actions = new HBoxContainer();
+        actions.AddThemeConstantOverride("separation", 2);
+        _root.AddChild(actions);
+        Button Icon(string icon, string name, Action run, bool toggle = false)
         {
-            var b = new Button { Text = text, TooltipText = tip, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            Button b = EditorIcons.Button(icon, name, toggle, side: 31f);
             b.Pressed += run;
             actions.AddChild(b);
+            return b;
         }
-        Action("Duplicate", "Ctrl+D", () => ObjectActions.Duplicate(_state));
-        Action("Delete", "Del", () => ObjectActions.Delete(_state));
-        Action("Forward", "] — draw in front", () => ObjectActions.Reorder(_state, 1));
-        Action("Back", "[ — draw behind", () => ObjectActions.Reorder(_state, -1));
-        Action("Drop", "onto the surface below (Shift while dragging)", () => ObjectActions.DropToSurface(_state));
-        _root.AddChild(actions);
-        _title.TooltipText = "click: place (a kind armed) or pick · drag: move (Shift: onto the surface below; onto a socket: attach)\n" +
-                             "○ handle: turn (Shift: 15°) · F flip · arrows 1 px (Shift ¼ m) · Tab: next under the cursor\n" +
-                             "Ctrl+D duplicate · Del delete · [ ] draw order · Esc: put the kind down / deselect";
-        _title.MouseFilter = Control.MouseFilterEnum.Pass;
+        _flip = Icon("flip", "Flip (F)", () => { if (!_syncing) ObjectActions.Flip(_state); });
+        Icon("duplicate", "Duplicate (Ctrl+D)", () => ObjectActions.Duplicate(_state));
+        Icon("delete", "Delete (Del)", () => ObjectActions.Delete(_state));
+        Icon("forward", "Bring forward (])", () => ObjectActions.Reorder(_state, 1));
+        Icon("back", "Send back ([)", () => ObjectActions.Reorder(_state, -1));
+        Icon("drop", "Drop onto the surface below (Shift while dragging)", () => ObjectActions.DropToSurface(_state));
+        _detach = Icon("detach", "Detach from its parent", () => ObjectActions.Detach(_state));
+        _collision = Icon("collision", "Edit its collision (the collider studio)", () =>
+        {
+            List<PlacedObject> sel = _state.SelectedObjects();
+            if (sel.Count == 1 && ObjectKindRegistry.TryGet(sel[0].Kind, out ObjectKind kind)) _openStudio?.Invoke(kind);
+        });
+
+        _parent = new Label { ClipText = true, CustomMinimumSize = new Vector2(200f, 0f) };
+        _parent.AddThemeFontSizeOverride("font_size", 11);
+        _root.AddChild(_parent);
+        _root.AddChild(new HSeparator());
         _state.StateChanged += Refresh;
         Refresh();
     }
@@ -211,34 +220,39 @@ public sealed class ObjectInspector
     private void Set(string name, Action<PlacedObject> apply) =>
         ObjectActions.Edit(_state, name, (_, sel) => { foreach (PlacedObject o in sel) apply(o); });
 
+    /// <summary>Whether the bar shows (the checks).</summary>
+    public bool Shown => _root.IsVisibleInTree();
+
     private void Refresh()
     {
-        _root.Visible = _state.ActiveTool == EditorState.EditorTool.Objects;
-        if (!_root.Visible) return;
         List<PlacedObject> sel = _state.SelectedObjects();
+        _root.Visible = _state.ActiveTool == EditorState.EditorTool.Objects && sel.Count > 0;
+        if (!_root.Visible) return;
         bool one = sel.Count == 1;
         _syncing = true;
-        _title.Text = sel.Count switch
+        if (one)
         {
-            0 => string.IsNullOrEmpty(_state.ObjectBrushKind) ? "No object selected" : "Placing " + _state.ObjectBrushKind,
-            1 => $"{sel[0].Id} · {sel[0].Kind}",
-            _ => $"{sel.Count} objects",
-        };
+            string name = ObjectKindRegistry.TryGet(sel[0].Kind, out ObjectKind kind) ? kind.DisplayName : sel[0].Kind;
+            _title.Text = $"{name} · {sel[0].Id}";
+            _title.TooltipText = sel[0].Kind;
+        }
+        else _title.Text = $"{sel.Count} objects";
         foreach (SpinBox s in new[] { _x, _y, _rot }) s.Editable = one;
-        _flip.Disabled = sel.Count == 0;
+        _collision.Disabled = !one;
         if (one)
         {
             PlacedObject o = sel[0];
             _x.Value = o.X / MapGrid.PixelsPerCell;
             _y.Value = o.Y / MapGrid.PixelsPerCell;
             _rot.Value = o.Rot;
-            _flip.ButtonPressed = o.FlipX;
-            _parent.Text = o.Parent == null ? "no parent" : $"on {o.Parent}{(o.Socket != null ? " · " + o.Socket : "")} (X/Y: offset)";
+            _flip.SetPressedNoSignal(o.FlipX);
+            _parent.Text = o.Parent == null ? "" : $"on {o.Parent}{(o.Socket != null ? " · " + o.Socket : "")} — X/Y are the offset";
+            _parent.Visible = o.Parent != null;
             _detach.Disabled = o.Parent == null;
         }
         else
         {
-            _parent.Text = "";
+            _parent.Visible = false;
             _detach.Disabled = true;
         }
         _syncing = false;

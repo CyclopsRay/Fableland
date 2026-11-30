@@ -43,6 +43,25 @@ public sealed class ObjectTool : ToolBase
         return at;
     }
 
+    /// <summary>Places a kind at the cursor's world point — snapped, or (Shift) onto the surface
+    /// below — selects it, and records it as one undo step. A click with an armed kind and a
+    /// library tile dropped on the canvas both come here.</summary>
+    public static PlacedObject PlaceKind(EditorState state, string kindId, Vector2 world)
+    {
+        MapLayerData layer = state.CurrentLayer;
+        if (layer == null || string.IsNullOrEmpty(kindId) || !ObjectKindRegistry.TryGet(kindId, out _)) return null;
+        List<PlacedObject> before = ObjectEditing.CloneAll(layer.Objects);
+        var selectionBefore = new HashSet<string>(state.ObjectSelection);
+        MapPoint at = PlacePoint(state, layer, world);
+        var placed = new PlacedObject { Id = ObjectEditing.NewId(layer), Kind = kindId, X = at.X, Y = at.Y };
+        layer.Objects ??= new List<PlacedObject>();
+        layer.Objects.Add(placed);
+        state.ObjectSelection.Clear();
+        state.ObjectSelection.Add(placed.Id);
+        state.Commands.Push(new ObjectsCommand(state, state.CurrentLayerIndex, before, selectionBefore, $"Place {kindId}"));
+        return placed;
+    }
+
     public override void OnPressed(Vector2I cell, InputEventMouseButton ev)
     {
         MapLayerData layer = State.CurrentLayer;
@@ -58,13 +77,8 @@ public sealed class ObjectTool : ToolBase
         // Place.
         if (!string.IsNullOrEmpty(State.ObjectBrushKind) && ObjectKindRegistry.TryGet(State.ObjectBrushKind, out _))
         {
-            MapPoint at = PlacePoint(State, layer, world);
-            var placed = new PlacedObject { Id = ObjectEditing.NewId(layer), Kind = State.ObjectBrushKind, X = at.X, Y = at.Y };
-            layer.Objects ??= new List<PlacedObject>();
-            layer.Objects.Add(placed);
-            State.ObjectSelection.Clear();
-            State.ObjectSelection.Add(placed.Id);
-            Commit($"Place {placed.Kind}");
+            _before = null;
+            PlaceKind(State, State.ObjectBrushKind, world);
             return;
         }
 

@@ -6,33 +6,30 @@ using Godot;
 using Fableland.MapCreation.Data;
 
 /// <summary>
-/// MapObjects.gdd §10a — the object palette (the object library), in the bottom dock while the
-/// Objects tool is active; the dock then sits between the tool rail and the right panel and is
-/// taller (drag ⇕ to resize). Left: the realm, and the places to browse — the owner's favourites
-/// and recent kinds, everything, each area of the realm (shore, harbour, …), the shared markers and
-/// greyboxes, and the tile kinds apart. Right: a search across names, ids, tags and families, quick
-/// filters by what a kind does, and the kinds grouped by area and category. A family is one tile
-/// (its variants behind ▾ or a right-click); a tile shows the art, the name, the size in metres and
-/// dots for what it does. Hovering a tile shows it large with its colliders drawn. A click arms the
-/// kind for placing (click it again, or Esc, to put it down); placing is the Objects tool's, as before.
+/// MapObjects.gdd §10a — the object library, the Library tab of the editor's right column while
+/// the Objects tool is active (owner, 2026-12-01: condensed, Photoshop-like). Top: the realm and
+/// the place to browse (favourites, recent, all, each area, the shared markers and greyboxes, tile
+/// kinds), a search across names, ids, tags and families, the snap step, the studio and the motion
+/// preview, and a row of coloured dots — the quick filters by what a kind does. Below: the kinds by
+/// area and category, four small tiles a row. A family is one tile (▾ or a right-click opens its
+/// variants); a tile shows the art, the name, the size and dots for what it does; ☆ keeps it.
+/// Hovering a tile shows the kind large, colliders drawn, to the left over the map. A click arms
+/// the kind (again, or Esc, puts it down); a drag onto the map places it where it is let go.
 /// </summary>
 public sealed class ObjectPalettePanel
 {
-    public const float DefaultDockHeight = 300f;
-    public const float MinDockHeight = 150f;
     private const string PrefsFile = "user://object_library.json";
-    private const float TileW = 100f, TileH = 100f;
+    private const float TileW = 66f, TileH = 78f;
 
     private readonly EditorState _state;
     private readonly Control _container;
     private readonly Action<ObjectKind> _openStudio;
-    private readonly Action _dockResized;
     private readonly string _prefsPath;
 
-    private HBoxContainer _root;
+    private VBoxContainer _root;
     private OptionButton _realm;
     private readonly List<string> _realmIds = new();
-    private ItemList _places;
+    private OptionButton _place;
     private List<LibraryPlace> _placeList = new();
     private OptionButton _tileSet;
     private readonly List<string> _tileSetIds = new();
@@ -46,7 +43,6 @@ public sealed class ObjectPalettePanel
     private MotionPreviewClock _clock;
     private VBoxContainer _sections;
     private readonly Dictionary<string, (Button Tile, LibraryEntry Entry)> _tiles = new();
-    private bool _resizing;
 
     private PanelContainer _preview;
     private ObjectKindPicture _previewPicture;
@@ -59,15 +55,14 @@ public sealed class ObjectPalettePanel
     private HBoxContainer _variantRow;
     private string _variantsFamily;
 
-    /// <summary>The owner's palette memory (favourites, recent, chosen variants, dock height).</summary>
+    /// <summary>The owner's palette memory (favourites, recent, chosen variants, the last place).</summary>
     public ObjectLibraryPrefs Prefs { get; }
 
     /// <summary>What the palette shows now (the checks read it).</summary>
     public IReadOnlyList<LibrarySection> Sections { get; private set; } = Array.Empty<LibrarySection>();
 
-    public float DockHeight => Prefs.DockHeight >= MinDockHeight ? Prefs.DockHeight : DefaultDockHeight;
     public string Realm => _realmIds.Count == 0 ? null : _realmIds[Math.Max(0, _realm.Selected)];
-    public LibraryPlace Place => _placeList.Count == 0 ? null : _placeList[Math.Clamp(SelectedPlace(), 0, _placeList.Count - 1)];
+    public LibraryPlace Place => _placeList.Count == 0 ? null : _placeList[Math.Clamp(_place.Selected, 0, _placeList.Count - 1)];
     public IReadOnlyList<LibraryPlace> Places => _placeList;
 
     /// <summary>The kind the large preview shows, or null when it is hidden.</summary>
@@ -76,12 +71,14 @@ public sealed class ObjectPalettePanel
     /// <summary>The family whose variant strip is open, or null.</summary>
     public string OpenVariantsFamily => _variants != null && _variants.Visible ? _variantsFamily : null;
 
-    public ObjectPalettePanel(EditorState state, Control container, Action<ObjectKind> openStudio, Action dockResized = null)
+    /// <summary>The library's own area on screen (the checks).</summary>
+    public Rect2 Rect => _root.GetGlobalRect();
+
+    public ObjectPalettePanel(EditorState state, Control container, Action<ObjectKind> openStudio)
     {
         _state = state;
         _container = container;
         _openStudio = openStudio;
-        _dockResized = dockResized;
         _prefsPath = ProjectSettings.GlobalizePath(PrefsFile);
         Prefs = ObjectLibraryPrefs.Load(_prefsPath);
         Build();
@@ -92,35 +89,23 @@ public sealed class ObjectPalettePanel
 
     private void Build()
     {
-        _root = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill, Visible = false };
-        _root.AddThemeConstantOverride("separation", 6);
+        _root = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill, Visible = false };
+        _root.AddThemeConstantOverride("separation", 3);
         _container.AddChild(_root);
 
-        // Left: the realm and the places to browse.
-        var side = new VBoxContainer { CustomMinimumSize = new Vector2(168f, 0f) };
-        _root.AddChild(side);
-        var head = new HBoxContainer();
-        side.AddChild(head);
-        var grip = new Label
-        {
-            Text = "⇕",
-            TooltipText = "Drag up or down to make the object dock taller or shorter",
-            MouseFilter = Control.MouseFilterEnum.Stop,
-            MouseDefaultCursorShape = Control.CursorShape.Vsize,
-            CustomMinimumSize = new Vector2(16f, 0f),
-        };
-        grip.GuiInput += OnGripInput;
-        head.AddChild(grip);
-        _realm = new OptionButton { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, FocusMode = Control.FocusModeEnum.None, ClipText = true };
-        head.AddChild(_realm);
+        // The realm and the place to browse.
+        var where = new HBoxContainer();
+        where.AddThemeConstantOverride("separation", 2);
+        _root.AddChild(where);
+        _realm = Picker("The realm whose objects are shown");
+        where.AddChild(_realm);
         FillRealms();
         _realm.ItemSelected += _ => { Prefs.Realm = Realm; FillPlaces(); SavePrefs(); Rebuild(); };
-
-        _places = new ItemList { SizeFlagsVertical = Control.SizeFlags.ExpandFill, FocusMode = Control.FocusModeEnum.None, SameColumnWidth = true };
-        _places.AddThemeFontSizeOverride("font_size", 13);
-        _places.ItemSelected += _ => { Prefs.Place = Place?.Key; SavePrefs(); SyncTileSetPicker(); Rebuild(); };
-        side.AddChild(_places);
-        _tileSet = new OptionButton { FocusMode = Control.FocusModeEnum.None, Visible = false, ClipText = true, TooltipText = "The tile set whose tile kinds are shown" };
+        _place = Picker("What to browse: your favourites and recent kinds, everything, an area, the shared markers and greyboxes, or tile kinds");
+        where.AddChild(_place);
+        _place.ItemSelected += _ => { Prefs.Place = Place?.Key; SavePrefs(); SyncTileSetPicker(); Rebuild(); };
+        _tileSet = Picker("The tile set whose tile kinds are shown");
+        _tileSet.Visible = false;
         foreach (TileSets.Info info in TileSets.All)
         {
             if (!HasTiles(info.Id)) continue;
@@ -128,36 +113,31 @@ public sealed class ObjectPalettePanel
             _tileSetIds.Add(info.Id);
         }
         _tileSet.ItemSelected += _ => Rebuild();
-        side.AddChild(_tileSet);
+        _root.AddChild(_tileSet);
 
-        _root.AddChild(new VSeparator());
-
-        // Right: search, tools, filters, the tiles.
-        var main = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-        main.AddThemeConstantOverride("separation", 3);
-        _root.AddChild(main);
+        // Search, the snap step, the studio.
         var top = new HBoxContainer();
-        main.AddChild(top);
+        top.AddThemeConstantOverride("separation", 2);
+        _root.AddChild(top);
         _search = new LineEdit
         {
-            PlaceholderText = "search names, ids, tags, families…",
+            PlaceholderText = "search…",
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             ClearButtonEnabled = true,
-            TooltipText = "Every word must match a name, id, tag, family, category or area; a search looks through every area",
+            TooltipText = "Names, ids, tags, families, categories, areas — every word must match; a search looks through every area",
         };
+        _search.AddThemeFontSizeOverride("font_size", 13);
         _search.TextChanged += _ => Rebuild();
         top.AddChild(_search);
-        _count = new Label { CustomMinimumSize = new Vector2(70f, 0f), HorizontalAlignment = HorizontalAlignment.Right };
-        _count.AddThemeFontSizeOverride("font_size", 11);
-        top.AddChild(_count);
         _snap = new Button { FocusMode = Control.FocusModeEnum.None, TooltipText = "Snap step (cycles): off · 1 px · ¼ m · ½ m · 1 m" };
+        _snap.AddThemeFontSizeOverride("font_size", 12);
         _snap.Pressed += () =>
         {
             _state.ObjectSnapIndex = (_state.ObjectSnapIndex + 1) % ObjectEditing.SnapSteps.Length;
             _state.RaiseStateChanged();
         };
         top.AddChild(_snap);
-        var studio = new Button { Text = "⚙", FocusMode = Control.FocusModeEnum.None, TooltipText = "Collider studio: draw the colliders of the armed kind (or of the selected object's kind) — MapObjects.gdd §11" };
+        Button studio = EditorIcons.Button("studio", "Collider studio — the armed kind's, or the selected object's", side: 28f);
         studio.Pressed += () =>
         {
             string id = _state.ObjectBrushKind;
@@ -165,31 +145,37 @@ public sealed class ObjectPalettePanel
             if (id != null && ObjectKindRegistry.TryGet(id, out ObjectKind kind)) _openStudio?.Invoke(kind);
         };
         top.AddChild(studio);
-        // The motion preview (§10): scrub fight time, or play it, to see every motion on the map.
-        _play = new Button { Text = "▶", ToggleMode = true, FocusMode = Control.FocusModeEnum.None, TooltipText = "Play the map's motion (a click on the canvas stops it at rest)" };
+
+        // The motion preview (§10): play or scrub fight time; the count of what is shown.
+        var motion = new HBoxContainer();
+        motion.AddThemeConstantOverride("separation", 2);
+        _root.AddChild(motion);
+        _play = EditorIcons.Button("play", "Play the map's motion (a click on the map stops it at rest)", toggle: true, side: 24f);
         _play.Toggled += on => { _state.MotionPlaying = on; _state.RaiseStateChanged(); };
-        top.AddChild(_play);
-        _scrub = new HSlider { MinValue = 0, MaxValue = 60, Step = 0.05, CustomMinimumSize = new Vector2(80f, 0f), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, FocusMode = Control.FocusModeEnum.None, TooltipText = "fight time, s" };
+        motion.AddChild(_play);
+        _scrub = new HSlider { MinValue = 0, MaxValue = 60, Step = 0.05, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, FocusMode = Control.FocusModeEnum.None, TooltipText = "fight time, s" };
         _scrub.ValueChanged += v => { _state.MotionTime = v; _state.RaiseStateChanged(); };
-        top.AddChild(_scrub);
+        motion.AddChild(_scrub);
+        _count = new Label { HorizontalAlignment = HorizontalAlignment.Right, CustomMinimumSize = new Vector2(58f, 0f), MouseFilter = Control.MouseFilterEnum.Pass };
+        _count.AddThemeFontSizeOverride("font_size", 10);
+        motion.AddChild(_count);
         _clock = new MotionPreviewClock { State = _state };
         _root.AddChild(_clock);
 
-        var filters = new HFlowContainer();
-        filters.AddThemeConstantOverride("h_separation", 2);
-        filters.AddThemeConstantOverride("v_separation", 2);
-        main.AddChild(filters);
+        // What it does: a row of coloured dots, their names after a 2 s hover.
+        var filters = new HBoxContainer();
+        filters.AddThemeConstantOverride("separation", 1);
+        _root.AddChild(filters);
         foreach (ObjectFactFilter f in ObjectFacts.Filters)
         {
-            var b = new Button { Text = f.Label, ToggleMode = true, Icon = Dot(f.Color), TooltipText = f.Tip, FocusMode = Control.FocusModeEnum.None };
-            b.AddThemeFontSizeOverride("font_size", 11);
-            b.AddThemeConstantOverride("h_separation", 3);
-            Compact(b);
+            var b = new Button { ToggleMode = true, Icon = Dot(f.Color), FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(22f, 22f), IconAlignment = HorizontalAlignment.Center, ExpandIcon = true };
+            b.AddThemeConstantOverride("icon_max_width", 12);
+            HoverName.Attach(b, f.Tip);
             b.Toggled += _ => Rebuild();
             filters.AddChild(b);
             _filterButtons.Add((f, b));
         }
-        _clearFilters = new Button { Text = "✕", Flat = true, FocusMode = Control.FocusModeEnum.None, TooltipText = "Clear the filters" };
+        _clearFilters = EditorIcons.Button("close", "Clear the filters", side: 22f);
         _clearFilters.Pressed += ClearFilters;
         filters.AddChild(_clearFilters);
 
@@ -199,7 +185,7 @@ public sealed class ObjectPalettePanel
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
         };
-        main.AddChild(scroll);
+        _root.AddChild(scroll);
         _sections = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _sections.AddThemeConstantOverride("separation", 2);
         scroll.AddChild(_sections);
@@ -209,6 +195,13 @@ public sealed class ObjectPalettePanel
         SelectRealm(Prefs.Realm, rebuild: false);
         FillPlaces();
         Rebuild();
+    }
+
+    private static OptionButton Picker(string tip)
+    {
+        var o = new OptionButton { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, FocusMode = Control.FocusModeEnum.None, ClipText = true, TooltipText = tip, FitToLongestItem = false };
+        o.AddThemeFontSizeOverride("font_size", 13);
+        return o;
     }
 
     private void FillRealms()
@@ -229,11 +222,11 @@ public sealed class ObjectPalettePanel
     {
         string keep = Place?.Key ?? Prefs.Place;
         _placeList = ObjectLibrary.PlacesFor(Realm);
-        _places.Clear();
-        foreach (LibraryPlace p in _placeList) _places.AddItem(p.Title);
+        _place.Clear();
+        foreach (LibraryPlace p in _placeList) _place.AddItem(p.Title);
         int at = _placeList.FindIndex(p => p.Key == keep);
         if (at < 0) at = Math.Max(0, _placeList.FindIndex(p => p.Kind == LibraryPlaceKind.All));
-        _places.Select(at);
+        _place.Select(at);
         SyncTileSetPicker();
     }
 
@@ -242,8 +235,6 @@ public sealed class ObjectPalettePanel
         foreach (TileDef d in TileRegistry.All) if (d.TileSet == tileSet && d.Category != TileCategory.Rule) return true;
         return false;
     }
-
-    private int SelectedPlace() => _places.GetSelectedItems() is { Length: > 0 } s ? s[0] : 0;
 
     private void SyncTileSetPicker()
     {
@@ -274,30 +265,32 @@ public sealed class ObjectPalettePanel
         foreach (LibrarySection section in Sections)
         {
             var title = new Label { Text = section.Title, MouseFilter = Control.MouseFilterEnum.Ignore };
-            title.AddThemeFontSizeOverride("font_size", section.Level == 0 ? 15 : 12);
-            title.AddThemeColorOverride("font_color", section.Level == 0 ? new Color("F2D16B") : new Color(0.8f, 0.78f, 0.72f));
+            title.AddThemeFontSizeOverride("font_size", section.Level == 0 ? 13 : 10);
+            title.AddThemeColorOverride("font_color", section.Level == 0 ? new Color("F2D16B") : new Color(0.78f, 0.75f, 0.7f));
             _sections.AddChild(title);
             var flow = new HFlowContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-            flow.AddThemeConstantOverride("h_separation", 4);
-            flow.AddThemeConstantOverride("v_separation", 4);
+            flow.AddThemeConstantOverride("h_separation", 3);
+            flow.AddThemeConstantOverride("v_separation", 3);
             _sections.AddChild(flow);
             foreach (LibraryEntry entry in section.Entries)
             {
-                string key = TileKey(section, entry);
+                string key = TileKey(entry);
                 if (_tiles.ContainsKey(key)) continue;
                 flow.AddChild(Tile(entry, key));
                 families++;
                 kinds += entry.Variants.Count;
             }
         }
-        if (families == 0) _sections.AddChild(new Label { Text = EmptyHint(), MouseFilter = Control.MouseFilterEnum.Ignore });
-        _count.Text = families == 0 ? "" : families == kinds ? $"{families} kinds" : $"{families} · {kinds} kinds";
+        if (families == 0)
+            _sections.AddChild(new Label { Text = EmptyHint(), MouseFilter = Control.MouseFilterEnum.Ignore, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(200f, 0f) });
+        _count.Text = families == 0 ? "" : families == kinds ? $"{families}" : $"{families} · {kinds}";
+        _count.TooltipText = families == kinds ? $"{families} kinds" : $"{families} tiles, {kinds} kinds with their variants";
         _clearFilters.Visible = ActiveFilters().Count > 0;
         Refresh();
     }
 
     /// <summary>A tile's key: the family, or (in Recent, where variants stand alone) the kind.</summary>
-    private string TileKey(LibrarySection section, LibraryEntry entry) =>
+    private string TileKey(LibraryEntry entry) =>
         Place?.Kind == LibraryPlaceKind.Recent ? entry.Variants[0].Kind.Id : entry.Family.Id;
 
     private string EmptyHint()
@@ -311,33 +304,38 @@ public sealed class ObjectPalettePanel
         };
     }
 
+    private ObjectVariant ShownOf(LibraryEntry entry) =>
+        Place?.Kind == LibraryPlaceKind.Recent ? entry.Variants[0] : Prefs.ShownVariant(entry);
+
     private Button Tile(LibraryEntry entry, string key)
     {
-        ObjectVariant shown = Place?.Kind == LibraryPlaceKind.Recent ? entry.Variants[0] : Prefs.ShownVariant(entry);
+        ObjectVariant shown = ShownOf(entry);
         var tile = new Button { ToggleMode = true, CustomMinimumSize = new Vector2(TileW, TileH), FocusMode = Control.FocusModeEnum.None, ClipContents = true };
-        tile.TooltipText = TileTip(entry, shown);
-        var picture = new ObjectKindPicture { Kind = shown.Kind, ShowFactDots = true, Position = new Vector2(3f, 3f), Size = new Vector2(TileW - 6f, 60f) };
+        var picture = new ObjectKindPicture { Kind = shown.Kind, ShowFactDots = true, Position = new Vector2(2f, 2f), Size = new Vector2(TileW - 4f, 48f) };
         tile.AddChild(picture);
         tile.AddChild(SmallLabel(Place?.Kind == LibraryPlaceKind.Recent && entry.Family.HasVariants ? $"{entry.Family.Name} {shown.Label}" : entry.Family.Name,
-            new Vector2(2f, 63f), new Vector2(TileW - 4f, 18f), 11, new Color(0.95f, 0.93f, 0.88f)));
-        tile.AddChild(SmallLabel(SizeText(shown), new Vector2(2f, 80f), new Vector2(TileW - 4f, 16f), 10, new Color(0.75f, 0.72f, 0.66f)));
+            new Vector2(1f, 50f), new Vector2(TileW - 2f, 14f), 10, new Color(0.95f, 0.93f, 0.88f)));
+        tile.AddChild(SmallLabel(SizeText(shown), new Vector2(1f, 63f), new Vector2(TileW - 2f, 12f), 9, new Color(0.72f, 0.69f, 0.63f)));
 
-        var star = new Button { Flat = true, FocusMode = Control.FocusModeEnum.None, Position = new Vector2(1f, 1f), Size = new Vector2(20f, 18f), TooltipText = "Favourite" };
-        star.AddThemeFontSizeOverride("font_size", 12);
+        var star = new Button { Flat = true, FocusMode = Control.FocusModeEnum.None, Position = new Vector2(0f, 0f), Size = new Vector2(16f, 15f) };
+        star.AddThemeFontSizeOverride("font_size", 10);
+        HoverName.Attach(star, "Favourite");
         star.Pressed += () => ToggleFavourite(entry.Family.Id);
-        star.MouseEntered += () => ShowPreview(entry.Family, shown, tile);
+        star.MouseEntered += () => ShowPreview(entry.Family, ShownOf(entry), tile);
         tile.AddChild(star);
         if (entry.Variants.Count > 1 && Place?.Kind != LibraryPlaceKind.Recent)
         {
-            var badge = new Button { Text = $"▾{entry.Variants.Count}", Flat = true, FocusMode = Control.FocusModeEnum.None, Position = new Vector2(TileW - 31f, 1f), Size = new Vector2(30f, 18f), TooltipText = $"{entry.Variants.Count} variants — pick one (or right-click the tile)" };
-            badge.AddThemeFontSizeOverride("font_size", 11);
+            var badge = new Button { Text = $"▾{entry.Variants.Count}", Flat = true, FocusMode = Control.FocusModeEnum.None, Position = new Vector2(TileW - 24f, 0f), Size = new Vector2(24f, 15f) };
+            badge.AddThemeFontSizeOverride("font_size", 9);
             badge.AddThemeColorOverride("font_color", new Color("F2D16B"));
+            HoverName.Attach(badge, $"{entry.Variants.Count} variants — pick one (or right-click the tile)");
             badge.Pressed += () => ToggleVariants(entry, tile);
-            badge.MouseEntered += () => ShowPreview(entry.Family, Prefs.ShownVariant(entry), tile);
+            badge.MouseEntered += () => ShowPreview(entry.Family, ShownOf(entry), tile);
             tile.AddChild(badge);
         }
-        tile.Pressed += () => Arm(entry.Family, Place?.Kind == LibraryPlaceKind.Recent ? shown : Prefs.ShownVariant(entry));
-        tile.MouseEntered += () => ShowPreview(entry.Family, Place?.Kind == LibraryPlaceKind.Recent ? shown : Prefs.ShownVariant(entry), tile);
+        tile.Pressed += () => Arm(entry.Family, ShownOf(entry));
+        Draggable(tile, () => ShownOf(entry)?.Kind);
+        tile.MouseEntered += () => ShowPreview(entry.Family, ShownOf(entry), tile);
         tile.MouseExited += () => HidePreviewIfOutside(tile);
         tile.GuiInput += e =>
         {
@@ -345,6 +343,24 @@ public sealed class ObjectPalettePanel
         };
         _tiles[key] = (tile, entry);
         return tile;
+    }
+
+    /// <summary>A tile can be dragged onto the map (owner, 2026-12-01): the map shows the object
+    /// at its real size under the cursor while it is dragged and places it where it is let go
+    /// (`GridView._DropData`); the small picture beside the cursor says what is carried.</summary>
+    private void Draggable(Button tile, Func<ObjectKind> kind)
+    {
+        tile.SetDragForwarding(Callable.From<Vector2, Variant>(_ =>
+        {
+            ObjectKind k = kind();
+            if (k == null) return default;
+            HidePreview();
+            HideVariants();
+            var holder = new Control { Modulate = new Color(1f, 1f, 1f, 0.75f) };
+            holder.AddChild(new ObjectKindPicture { Kind = k, Position = new Vector2(14f, 14f), Size = new Vector2(56f, 44f) });
+            tile.SetDragPreview(holder);
+            return new Godot.Collections.Dictionary { [GridView.DragKey] = k.Id };
+        }), new Callable(), new Callable());
     }
 
     private static Label SmallLabel(string text, Vector2 at, Vector2 size, int font, Color color)
@@ -369,13 +385,6 @@ public sealed class ObjectPalettePanel
         if (v.Kind.IsMarker) return "point";
         if (v.Kind.Greybox) return "any size";
         return "";
-    }
-
-    private static string TileTip(LibraryEntry entry, ObjectVariant shown)
-    {
-        string tip = $"{entry.Family.Name}{(entry.Family.HasVariants ? " — " + shown.Label : "")}\n{shown.Kind.Id} · {SizeText(shown)}\n{ObjectFacts.Words(ObjectFacts.Of(shown.Kind))}";
-        if (entry.Variants.Count > 1) tip += $"\n{entry.Variants.Count} variants: ▾ or right-click to pick";
-        return tip;
     }
 
     // ------------------------------------------------------------------ arming, favourites, variants
@@ -406,7 +415,6 @@ public sealed class ObjectPalettePanel
         {
             if (t.Tile.GetChild(0) is ObjectKindPicture picture) picture.Kind = v.Kind;
             if (t.Tile.GetChild(2) is Label size) size.Text = SizeText(v);
-            t.Tile.TooltipText = TileTip(t.Entry, v);
         }
         _state.ObjectBrushKind = null;      // Arm toggles: make sure this arms
         Arm(family, v);
@@ -462,28 +470,29 @@ public sealed class ObjectPalettePanel
     {
         foreach (Node child in _variantRow.GetChildren()) { _variantRow.RemoveChild(child); child.QueueFree(); }
         _variantsFamily = entry.Family.Id;
+        const float w = 86f;
         foreach (ObjectVariant v in entry.Variants)
         {
-            var b = new Button { ToggleMode = true, CustomMinimumSize = new Vector2(TileW - 6f, TileH + 4f), FocusMode = Control.FocusModeEnum.None, ClipContents = true };
+            var b = new Button { ToggleMode = true, CustomMinimumSize = new Vector2(w, 98f), FocusMode = Control.FocusModeEnum.None, ClipContents = true };
             b.SetPressedNoSignal(v.Kind.Id == _state.ObjectBrushKind);
-            b.TooltipText = $"{v.Kind.DisplayName}\n{v.Kind.Id} · {SizeText(v)} · {RoleWord(v.Role)}";
-            b.AddChild(new ObjectKindPicture { Kind = v.Kind, ShowFactDots = true, Position = new Vector2(3f, 3f), Size = new Vector2(TileW - 12f, 58f) });
-            b.AddChild(SmallLabel(v.Label, new Vector2(2f, 62f), new Vector2(TileW - 10f, 18f), 12, new Color(0.95f, 0.93f, 0.88f)));
-            b.AddChild(SmallLabel(SizeText(v), new Vector2(2f, 79f), new Vector2(TileW - 10f, 14f), 10, new Color(0.75f, 0.72f, 0.66f)));
-            b.AddChild(SmallLabel(RoleWord(v.Role), new Vector2(2f, 91f), new Vector2(TileW - 10f, 13f), 9, new Color("F2D16B")));
+            b.AddChild(new ObjectKindPicture { Kind = v.Kind, ShowFactDots = true, Position = new Vector2(3f, 3f), Size = new Vector2(w - 6f, 56f) });
+            b.AddChild(SmallLabel(v.Label, new Vector2(2f, 60f), new Vector2(w - 4f, 16f), 12, new Color(0.95f, 0.93f, 0.88f)));
+            b.AddChild(SmallLabel(SizeText(v), new Vector2(2f, 75f), new Vector2(w - 4f, 12f), 9, new Color(0.75f, 0.72f, 0.66f)));
+            b.AddChild(SmallLabel(RoleWord(v.Role), new Vector2(2f, 86f), new Vector2(w - 4f, 11f), 9, new Color("F2D16B")));
             ObjectVariant chosen = v;
             b.Pressed += () => ChooseVariant(entry.Family.Id, chosen.Kind.Id);
-            b.MouseEntered += () => ShowPreview(entry.Family, chosen, tile);
+            Draggable(b, () => chosen.Kind);
             _variantRow.AddChild(b);
         }
         _variants.Visible = true;
         _variants.ResetSize();
         Vector2 size = _variants.GetCombinedMinimumSize();
-        Rect2 view = _root.GetViewportRect();
-        Vector2 at = tile.GlobalPosition + new Vector2(0f, -size.Y - 4f);
-        at.X = Mathf.Clamp(at.X, 4f, Mathf.Max(4f, view.Size.X - size.X - 4f));
-        at.Y = Mathf.Max(4f, at.Y);
-        _variants.GlobalPosition = at;
+        Rect2 column = _root.GetGlobalRect();
+        Rect2 t = tile.GetGlobalRect();
+        // To the left of the column, level with the tile: the library stays in sight.
+        float x = Mathf.Max(4f, column.Position.X - size.X - 6f);
+        float y = Mathf.Clamp(t.Position.Y, 4f, Mathf.Max(4f, _root.GetViewportRect().Size.Y - size.Y - 4f));
+        _variants.GlobalPosition = new Vector2(x, y);
     }
 
     private static string RoleWord(VariantRole role) => role switch
@@ -512,7 +521,7 @@ public sealed class ObjectPalettePanel
         _previewTitle.AddThemeFontSizeOverride("font_size", 16);
         _previewTitle.AddThemeColorOverride("font_color", new Color("F2D16B"));
         box.AddChild(_previewTitle);
-        _previewPicture = new ObjectKindPicture { ShowColliders = true, MaxScale = 3f, CustomMinimumSize = new Vector2(320f, 230f) };
+        _previewPicture = new ObjectKindPicture { ShowColliders = true, MaxScale = 3f, CustomMinimumSize = new Vector2(340f, 230f) };
         box.AddChild(_previewPicture);
         _previewInfo = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(340f, 0f), AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _previewInfo.AddThemeFontSizeOverride("font_size", 12);
@@ -525,39 +534,6 @@ public sealed class ObjectPalettePanel
         _previewMore.AddThemeColorOverride("font_color", new Color(0.78f, 0.75f, 0.7f));
         box.AddChild(_previewMore);
         _root.AddChild(_preview);
-    }
-
-    /// <summary>Shows a kind large, colliders drawn (hovering a tile; the checks call it directly).</summary>
-    public void ShowPreview(ObjectFamily family, ObjectVariant v, Control near = null)
-    {
-        if (family == null || v == null || !_root.Visible) return;
-        ObjectKind k = v.Kind;
-        _previewTitle.Text = family.HasVariants ? $"{family.Name} — {v.Label}" : family.Name;
-        _previewPicture.Kind = k;
-        string areas = family.Areas.Count == 0 ? "" : " · " + string.Join(", ", family.Areas.ConvertAll(a => a.Name));
-        string category = family.TileCategory is TileCategory tc ? $"tile · {tc}" : ObjectLibrary.CategoryTitle(k.Category);
-        _previewInfo.Text = $"{k.Id} · {SizeText(v)} · {category}{areas}";
-        var facts = new List<string>();
-        foreach (ObjectFactFilter f in ObjectFacts.BadgesOf(ObjectFacts.Of(k))) facts.Add($"[color=#{f.Color}]●[/color] {f.Tip.Split(" — ")[0]}");
-        _previewFacts.Text = facts.Count == 0 ? "" : string.Join("   ", facts);
-        var more = new List<string>();
-        string doings = ObjectFacts.Doings(k);
-        if (doings.Length > 0) more.Add(doings);
-        SortedSet<string> tags = ObjectFacts.ColliderTagsOf(k);
-        if (tags.Count > 0) more.Add("tags: " + string.Join(", ", tags));
-        if (family.HasVariants) more.Add($"{family.Variants.Count} variants: " + string.Join(" · ", family.Variants.ConvertAll(x => x.Label)));
-        _previewMore.Text = string.Join("\n", more);
-        // Tall — from under the top bar down to the dock's bottom — and on the side of the dock
-        // away from the tile under the mouse, so the tile stays in sight.
-        Rect2 dock = _root.GetGlobalRect();
-        float room = dock.End.Y - PreviewTop;
-        _previewPicture.CustomMinimumSize = new Vector2(340f, Mathf.Clamp(room - 140f, 120f, 400f));
-        _preview.Visible = true;
-        _preview.ResetSize();
-        Vector2 size = _preview.GetCombinedMinimumSize();
-        bool tileOnRight = near != null && near.GetGlobalRect().GetCenter().X > dock.GetCenter().X;
-        float x = tileOnRight ? dock.Position.X + 4f : dock.End.X - size.X - 4f;
-        _preview.GlobalPosition = new Vector2(Mathf.Max(4f, x), Mathf.Max(PreviewTop, dock.End.Y - size.Y));
     }
 
     /// <summary>The preview stays below the editor's top bar.</summary>
@@ -573,6 +549,41 @@ public sealed class ObjectPalettePanel
         ContentMarginLeft = 8f, ContentMarginRight = 8f, ContentMarginTop = 6f, ContentMarginBottom = 6f,
     };
 
+    /// <summary>Shows a kind large, colliders drawn, to the left of the library over the map,
+    /// level with the tile under the mouse (hovering it; the checks call it directly).</summary>
+    public void ShowPreview(ObjectFamily family, ObjectVariant v, Control near = null)
+    {
+        if (family == null || v == null || !_root.IsVisibleInTree()) return;
+        ObjectKind k = v.Kind;
+        _previewTitle.Text = family.HasVariants ? $"{family.Name} — {v.Label}" : family.Name;
+        _previewPicture.Kind = k;
+        string areas = family.Areas.Count == 0 ? "" : " · " + string.Join(", ", family.Areas.ConvertAll(a => a.Name));
+        string category = family.TileCategory is TileCategory tc ? $"tile · {tc}" : ObjectLibrary.CategoryTitle(k.Category);
+        _previewInfo.Text = $"{k.Id} · {SizeText(v)} · {category}{areas}";
+        var facts = new List<string>();
+        foreach (ObjectFactFilter f in ObjectFacts.BadgesOf(ObjectFacts.Of(k))) facts.Add($"[color=#{f.Color}]●[/color] {f.Tip.Split(" — ")[0]}");
+        _previewFacts.Text = facts.Count == 0 ? "" : string.Join("   ", facts);
+        var more = new List<string>();
+        string doings = ObjectFacts.Doings(k);
+        if (doings.Length > 0) more.Add(doings);
+        SortedSet<string> tags = ObjectFacts.ColliderTagsOf(k);
+        if (tags.Count > 0) more.Add("tags: " + string.Join(", ", tags));
+        if (family.HasVariants) more.Add($"{family.Variants.Count} variants: " + string.Join(" · ", family.Variants.ConvertAll(x => x.Label)));
+        more.Add("click: pick it to place · or drag it onto the map");
+        _previewMore.Text = string.Join("\n", more);
+
+        Rect2 column = _root.GetGlobalRect();
+        float viewH = _root.GetViewportRect().Size.Y;
+        float room = viewH - PreviewTop - 34f;
+        _previewPicture.CustomMinimumSize = new Vector2(340f, Mathf.Clamp(room - 170f, 120f, 360f));
+        _preview.Visible = true;
+        _preview.ResetSize();
+        Vector2 size = _preview.GetCombinedMinimumSize();
+        float y = near == null ? PreviewTop : near.GetGlobalRect().GetCenter().Y - size.Y * 0.5f;
+        y = Mathf.Clamp(y, PreviewTop, Mathf.Max(PreviewTop, viewH - 30f - size.Y));
+        _preview.GlobalPosition = new Vector2(Mathf.Max(4f, column.Position.X - size.X - 8f), y);
+    }
+
     /// <summary>Shows a kind's preview by its id (the checks).</summary>
     public bool Hover(string kindId)
     {
@@ -583,7 +594,7 @@ public sealed class ObjectPalettePanel
         return PreviewKind == v.Kind;
     }
 
-    /// <summary>Where the preview is on screen (the checks: it must leave the hovered tile in sight).</summary>
+    /// <summary>Where the preview is on screen (the checks: it must leave the library in sight).</summary>
     public Rect2 PreviewRect => _preview.GetGlobalRect();
 
     private void HidePreviewIfOutside(Control tile)
@@ -639,7 +650,7 @@ public sealed class ObjectPalettePanel
     {
         int at = _placeList.FindIndex(p => p.Key == key);
         if (at < 0) return false;
-        _places.Select(at);
+        _place.Select(at);
         Prefs.Place = key;
         SyncTileSetPicker();
         Rebuild();
@@ -656,31 +667,10 @@ public sealed class ObjectPalettePanel
         foreach (LibrarySection s in Sections)
             foreach (LibraryEntry e in s.Entries)
             {
-                string key = Place?.Kind == LibraryPlaceKind.Recent ? e.Variants[0].Kind.Id : e.Family.Id;
+                string key = TileKey(e);
                 if (!keys.Contains(key)) keys.Add(key);
             }
         return keys;
-    }
-
-    // ------------------------------------------------------------------ the dock
-
-    private void OnGripInput(InputEvent e)
-    {
-        if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left } b)
-        {
-            _resizing = b.Pressed;
-            if (!b.Pressed) SavePrefs();
-        }
-        else if (e is InputEventMouseMotion m && _resizing && (m.ButtonMask & MouseButtonMask.Left) != 0)
-            ResizeDock(DockHeight - m.Relative.Y);
-    }
-
-    /// <summary>Sets the dock's height (kept within the window) and lays the editor out again.</summary>
-    public void ResizeDock(float height)
-    {
-        float max = Mathf.Max(MinDockHeight, _root.GetViewportRect().Size.Y - 220f);
-        Prefs.DockHeight = Mathf.Clamp(height, MinDockHeight, max);
-        _dockResized?.Invoke();
     }
 
     /// <summary>Rebuilds the tiles (after the studio saved a kind).</summary>
@@ -693,11 +683,10 @@ public sealed class ObjectPalettePanel
         Rebuild();
     }
 
-    /// <summary>Shows this palette (hiding the tile palette beside it) or the other way round.</summary>
+    /// <summary>Shows the library (the Objects mode) or hides it.</summary>
     public void SetActive(bool active)
     {
-        foreach (Node child in _container.GetChildren())
-            if (child is Control c) c.Visible = active ? c == _root : c != _root;
+        _root.Visible = active;
         if (!active) { HidePreview(); HideVariants(); }
         if (active && Prefs.Realm == null) SelectRealmOfMap();
     }
@@ -713,7 +702,7 @@ public sealed class ObjectPalettePanel
 
     private void Refresh()
     {
-        if (_snap != null) _snap.Text = "Snap " + ObjectEditing.SnapNames[_state.ObjectSnapIndex];
+        if (_snap != null) _snap.Text = ObjectEditing.SnapNames[_state.ObjectSnapIndex];
         if (_play != null) _play.SetPressedNoSignal(_state.MotionPlaying);
         if (_scrub != null) _scrub.SetValueNoSignal(_state.MotionTime % 60.0);
         string armed = _state.ObjectBrushKind;
@@ -731,29 +720,18 @@ public sealed class ObjectPalettePanel
         }
     }
 
-    /// <summary>Narrow margins, so the eleven filters fit one row of the dock.</summary>
-    private static void Compact(Button b)
-    {
-        foreach (string style in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled" })
-        {
-            if (!b.HasThemeStylebox(style) || b.GetThemeStylebox(style)?.Duplicate() is not StyleBox box) continue;
-            box.ContentMarginLeft = 4f; box.ContentMarginRight = 5f;
-            box.ContentMarginTop = 1f; box.ContentMarginBottom = 1f;
-            b.AddThemeStyleboxOverride(style, box);
-        }
-    }
-
-    /// <summary>A small round swatch for a filter button, in the filter's colour.</summary>
+    /// <summary>A small round swatch for a filter, in the filter's colour.</summary>
     private static Texture2D Dot(string hex)
     {
-        const int n = 10;
+        const int n = 24;
         Image image = Image.CreateEmpty(n, n, false, Image.Format.Rgba8);
         var color = new Color(hex);
         for (int y = 0; y < n; y++)
             for (int x = 0; x < n; x++)
             {
                 float d = new Vector2(x + 0.5f - n * 0.5f, y + 0.5f - n * 0.5f).Length();
-                image.SetPixel(x, y, d <= n * 0.5f - 0.5f ? color : new Color(0f, 0f, 0f, 0f));
+                float a = Mathf.Clamp(n * 0.5f - 1f - d, 0f, 1f);   // a soft edge
+                image.SetPixel(x, y, color with { A = a });
             }
         return ImageTexture.CreateFromImage(image);
     }

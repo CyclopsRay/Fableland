@@ -90,3 +90,56 @@ not run (nothing they cover changed).
   empty thumbnails; the rigged castle kinds replace them anyway.
 - Not built: dragging a tile onto the canvas (placing stays arm-then-click), a keyboard shortcut to
   focus the search.
+
+## Round 2 — the owner's review (2026-12-01)
+
+The owner looked at the palette and asked five things; all built, each committed and checked:
+
+1. **Solid vs one-way, and buildings.** Answer: one-way lands from above, passes from the sides and
+   below, S + Space drops through it; solid blocks every side (and shots) and holds you only on its
+   flat top — no drop-through. "Standable" in the palette means either. The owner chose *buildings
+   pass through* (`MapObjects.gdd` Decisions): windmill tower body and crane post dropped; windmill
+   cap, bell tower / lighthouse / gazebo domes, chimneys and the dovecote one-way tops (commit
+   `5946a4d`). The gazebo's plinth, the fountain's pillar and rims, the lighthouse's rock, the
+   castle and every prop stay solid — say if any should change.
+2. **Tools like Photoshop.** A six-icon rail (Objects, Move, Select = Marquee/Lasso, Paint =
+   Brush/Rectangle/Bucket, Eraser, Eyedropper); groups show the tool in use and a right-click lists
+   the rest; shortcuts unchanged; names after a 2 s hover (`Editor/EditorIcons.cs`: SVG icons drawn
+   at runtime + `HoverName`). **Drag a library tile onto the map** to place it — the map shows the
+   kind at real size under the cursor while dragging (`GridView._CanDropData/_DropData`,
+   `ObjectTool.PlaceKind` shared with the click).
+3. **The palette condensed.** It moved to the right column's Library tab: realm and place
+   dropdowns, search + snap + studio, play/scrub, a row of filter dots, 4 small tiles a row; the
+   preview opens left of the column. In the Objects mode the bottom dock is gone (full-height map).
+4. **The right part simplified.** Library | Layers tabs; the selected object's bar (title, X/Y/turn,
+   eight icon actions incl. "edit its collision") only while something is selected.
+5. **Collision tools.** In the studio: Ellipse (E; Shift = circle), Rectangle (R; Shift = square),
+   Polygon (P; click corners, Enter or the ringed first point closes, Backspace undoes a point,
+   Esc drops it), a rubber band to the cursor; tools are an icon grid with a hint under it
+   (commit `bba34a2`). The studio also opens from the object bar's collision icon.
+
+**Checks:** build 0 warnings · content `OK (2932)` · editor `ObjectEditorCheck: OK (85 checks)` ·
+studio `OK (27)` · run `OK (2134 checks, 8 worlds)` — all headless under a scratch HOME; the editor
+check also in a window with `--shots`.
+
+**KNOWLEDGE caveats learnt (round 2)**
+- *Godot's tooltip delay is one project-wide setting* (`gui/timers/tooltip_delay_sec`), read for
+  the whole game's UI. Rule: an editor-only "name after 2 s" is our own label (`HoverName`), and a
+  control that uses it sets no `TooltipText` (or Godot's tooltip shows first, at 0.5 s).
+- *A plain Button can be a drag source:* `SetDragForwarding(Callable.From<Vector2, Variant>(…),
+  new Callable(), new Callable())` — no subclass; the drop target overrides `_CanDropData` /
+  `_DropData`, and `NotificationDragEnd` is where a drag ghost is cleared.
+- *Icons without imported files:* `Image.LoadSvgFromString(svg, 2f)` → `ImageTexture` renders an SVG
+  at runtime (ThorVG: dashes, fill-opacity work); rasterise at 2× and cap the drawn size with the
+  button's `icon_max_width` so it stays sharp at the window's stretch.
+- *Place a `PopupMenu` beside a control with `GetScreenTransform()`*, which includes the window's
+  stretch; `GlobalPosition` does not, and the menu lands off by the stretch factor.
+
+**Open (round 2)**
+- `LayerPanel`'s own contents (the layer list and each layer's properties form) are unchanged —
+  only moved behind the Layers tab. Folding each layer's properties behind a ⚙ is the next step if
+  the owner wants it smaller still.
+- The tile palette for the terrain tools is still the bottom dock (as before); moving it into the
+  right column too would make every mode the same.
+- `objectkit.py from-art` does not apply the pass-through rule yet: regenerating a building from
+  its sidecar would make it solid again. To add once the motion session's objectkit change lands.

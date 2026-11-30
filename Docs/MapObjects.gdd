@@ -211,19 +211,30 @@ The VK areas follow `VanillaKingdomMaps.gdd` §4's kits: **shore** (S1), **harbo
 town** (L1, L2), **orchard** (L3), **hill** (H1, H2), **city** (H3), **garden** (B2), **castle** (B1).
 The shared realm (`core`) has **markers** and **greybox**; every realm's palette shows them too.
 
-**The palette** (the dock, while the Objects tool is active; it then sits between the rail and the
-right panel, opaque, and ⇕ drags it taller): the realm; places — ★ favourites, ⟲ recent, all,
-each area, the shared areas, ▦ tile kinds (by tile set, apart, so ~340 tiles never flood the
-list); a search (every word must be found in a name, id, label, family, category, area or tag —
-at the start of a word, or anywhere for three letters or more; a search looks through every
-area); eleven quick filters by what a kind does (all asked must hold); tiles grouped by area and
-category. A tile is a family: its art, name, size in metres and coloured dots for what it does;
-☆ makes it a favourite, ▾ (or a right-click) opens its variants, each with its size and role.
-Hovering a tile shows the kind large, its colliders drawn in the §10 colours, sockets and pivot,
-its facts, behaviours, motion and tags, on the side of the dock away from the tile. A click arms
-the kind (again, or Esc, puts it down); placing is the Objects tool's, unchanged. Favourites,
-recent kinds, the variant last picked per family, the dock's height and the last place are the
+**The palette** — the Library tab of the editor's right column while the Objects tool is active
+(the owner's review, 2026-12-01: "condensed, Photoshop-like"; the bottom dock, the tile palette,
+steps away in that mode, so the map runs down to the status bar). Top: the realm and the place to
+browse — ★ favourites, ⟲ recent, all, each area, the shared areas, ▦ tile kinds (by tile set,
+apart, so ~340 tiles never flood the list) — a search (every word must be found in a name, id,
+label, family, category, area or tag — at the start of a word, or anywhere for three letters or
+more; a search looks through every area), the snap step, the studio, the motion preview, and a row
+of eleven coloured dots: the quick filters by what a kind does (all asked must hold). Below, the
+kinds by area and category, four tiles a row. A tile is a family: its art, name, size in metres
+and coloured dots for what it does; ☆ makes it a favourite, ▾ (or a right-click) opens its
+variants, each with its size and role. Hovering a tile shows the kind large to the left of the
+column, over the map: colliders in the §10 colours, sockets, pivot, facts, behaviours, motion, tags.
+A click arms the kind (again, or Esc, puts it down); **a tile dragged onto the map shows the kind
+there at its real size and places it where it is let go** (snapped; Shift onto the surface), one
+undo step. Favourites, recent kinds, the variant last picked per family and the last place are the
 owner's, in `user://object_library.json` — never shipped.
+
+**The editor around it** (same review): the tool rail is six icons — Objects, Move, Select
+(Marquee · Lasso), Paint (Brush · Rectangle · Bucket), Eraser, Eyedropper; a grouped icon shows the
+tool in use (a corner mark), a right-click lists the group; every shortcut still works and moves
+the icon. An icon's name shows after the mouse rests on it 2 s (`HoverName`; icons are SVG drawn at
+runtime, `EditorIcons`). The right column has Library | Layers tabs; the selected object's bar
+(name · id, X / Y / turn, icon actions: flip, duplicate, delete, forward, back, drop, detach, edit
+its collision) sits above them and shows only while something is selected.
 
 **Checks:** the content check validates the catalogue (files parse; areas are named, unique and
 non-empty; every entry and family description resolves in its realm; a kind's `family` is an id
@@ -472,6 +483,23 @@ objectives riding or breakable, a `From: west` tsunami.
 - **2026-11-30 — in the Objects mode the dock is the library:** it sits between the rail and the
   right panel (so the inspector keeps its full height), is opaque, opens at 300 px and ⇕ drags it
   between 150 px and the window less 220 px; the other tools keep the old full-width 132 px strip.
+- **2026-12-01 — buildings pass through** (the owner, reviewing the windmill: "the tower body
+  shouldn't be a blockway … jump from the door to the fans"). A building's body does not collide —
+  fighters walk in front of it — and its tops are one-way: roofs, balconies, the windmill's cap,
+  domes, chimneys, the dovecote. Solid is for what you must jump over or stand behind: crates,
+  barrels, sacks, bollards, pots, rocks and the breakwater, hedges, low walls, sandcastles, the
+  upturned boat, well and fountain rims, the castle's walls (B1 is a wall map). Applied to the
+  windmill, crane, bell tower, lighthouse, gazebo, cottages, pitched house and farmhouse kinds;
+  `objectkit.py from-art` is to carry the rule (after the motion work lands).
+- **2026-12-01 — the editor is laid out like a paint program:** a six-icon rail with tool groups,
+  names after a 2 s hover (not Godot's tooltip: its delay is one project-wide setting for the
+  whole game), the library and the layers as tabs of the right column, the object's bar only while
+  something is selected, and no bottom dock in the Objects mode. Drag-and-drop from the library
+  places; the click-to-arm way stays.
+- **2026-12-01 — the studio's basic shapes:** Ellipse drags a box (Shift: a circle, saved as a
+  `circle`), Rectangle drags a box (Shift: a square), Polygon is clicked corners closed by Enter or
+  by a click on the ringed first point (Backspace takes the last point back). The old circle tool
+  (from the centre) stays reachable for old habits.
 - **2026-11-30 — the tsunami event reuses the storm:** the runner arms an unreachable
   `TsunamiTrigger` and fires it; the wave's top sits on the safe line (`SafeAboveM` above the main
   floor). Only `From: east` exists (the wave sweeps west).
