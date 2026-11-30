@@ -137,6 +137,7 @@ def lay_backdrop(m, area, spawn, front=False):
         lpy = 1.0 if front else data["parallaxY"]
         layer = parallax_layer(m, spec["name"], px, lpy, "closeview" if front else "farview",
                                spec["opacity"], spec["driftMetersPerSecond"])
+        places = []
         for piece in spec["pieces"]:
             w, h = tiles[piece["tile"]]["w"], tiles[piece["tile"]]["h"]
             top = ay + (data["horizonMeters"] + piece["atMeters"][1] - vh / 2) + lpy * (c0y - ay)
@@ -144,7 +145,15 @@ def lay_backdrop(m, area, spawn, front=False):
                 left = ax + px * (c0x + piece["seenFromMeters"] - ax) - w / 2.0
             else:
                 left = ax + (piece["atMeters"][0] - vw / 2) + px * (c0x - ax)
-            m.place(piece["tile"], round(left + w / 2.0, 3), round(m.top_h - (top + h), 3), layer=layer)
+            places.append((piece["tile"], left + w / 2.0, m.top_h - (top + h)))
+        # A piece whose middle falls west of the layer (a spawn close to the west edge, a nearer
+        # layer) cannot be placed: the whole layer moves east as one, so pairs (a piece and its
+        # reflection) stay together; at the far layers' parallax the start screen hardly shows it.
+        shift = max(0.0, -min(x for _, x, _ in places))
+        if shift:
+            print(f"  {m.id}: backdrop layer '{spec['name']}' composed {shift:.2f} m east of the start screen's frame")
+        for tile, x, hh in places:
+            m.place(tile, round(x + shift, 3), round(hh, 3), layer=layer)
 
 
 def stand_variant(m, layer, tile, x_m, waterline_m):
@@ -661,7 +670,7 @@ def h2_bell_terraces():
     upper ones; their posts are screens."""
     W = 60
     m = new_map("vk_bell_terraces", "Bell Terraces", "high-ground", W, 42, -2, crab=50, gull=50,
-                area="Hill", spawn=(4.5, 0))
+                area="Hill", spawn=(8.0, 3))         # the Hill set's far plate needs the spawn >= 6.9 m in
     steps = [[0, 0], [7, 0], [7, 3], [14, 3], [14, 6], [20, 6], [20, 9], [40, 9], [40, 6], [46, 6], [46, 3],
              [53, 3], [53, 0], [W, 0]]
     ground(m, "ground.vkc_walk", steps)
@@ -718,7 +727,7 @@ def h3_arcade_canal():
     end is where you fall in and, up two steps, climb out."""
     W, SURFACE, BED = 60, -3, -6
     m = new_map("vk_arcade_canal", "Arcade & Canal", "high-ground", W, 35, -7, crab=45, gull=55,
-                area="Hill", spawn=(2.5, 0))
+                area="Hill", spawn=(7.6, 0))         # in the colonnade (the Hill set: spawn >= 6.9 m in)
     ground(m, "ground.vkc_walk", [[0, 0], [22, 0], [22, -1], [23, -1], [23, -2], [24, -2], [24, BED], [36, BED],
                                   [36, -2], [37, -2], [37, -1], [38, -1], [38, 0], [W, 0]])
     m.grey("water", rect=[22, BED, 38, SURFACE], tags=["water", "canal"], props=HIDDEN)
@@ -763,36 +772,38 @@ def h3_arcade_canal():
 # ================================================================== B2 · The Royal Garden
 
 def b2_royal_garden():
-    """The King's lawn (boss, 52 x 30 m, symmetric). The castle's formal garden: terraces at both ends
+    """The King's lawn (boss, 60 x 30 m, symmetric). The castle's formal garden: terraces at both ends
     (west the player's, east the boss's), clipped hedges you stand on, topiary you hide in, rose
     arches, and in the middle a gazebo whose dome is the highest point — only its very top holds you.
     The boss holds court on the far terrace and the rose arch below it; the gazebo is contested.
 
     Fitted to the art: the gazebo's ring 7.1 m and its dome's top 11 m; hedges 2.5 m; the rose arches'
-    tops 4.9 m; small fountains (rims 1.1 m) at the terraces' feet are the steps up to 6 m.
-    Built for the stand-in BOSS PumpKing (Q5)."""
-    W = 52
+    tops 4.9 m; small fountains (rims 1.1 m) at the terraces' feet are the steps up to 6 m. The
+    terraces are 11 m wide (the Garden set's castle headland is composed for a spawn at least 8.6 m
+    in; nearer, it had to be moved and its cut edge showed). Built for the stand-in BOSS PumpKing (Q5)."""
+    W, T = 60, 11
     m = new_map("vk_royal_garden", "The Royal Garden", "boss", W, 30, -2, crab=50, gull=50,
-                area="Garden", spawn=(2.5, 6))
-    ground(m, "ground.grass", [[0, 6], [5, 6], [5, 0], [W - 5, 0], [W - 5, 6], [W, 6]])
+                area="Garden", spawn=(9.0, 6))
+    ground(m, "ground.grass", [[0, 6], [T, 6], [T, 0], [W - T, 0], [W - T, 6], [W, 6]])
     for side, flip in ((0, False), (W, True)):
         def x(v, flip=flip):
             return W - v if flip else v
-        m.place("vk.balustrade", x(4.1), 6, flip=flip)
-        m.place("vk.garden_fountain", x(7.4), 0, flip=flip)
-        m.place("vk.hedge_short", x(12.4), 0, flip=flip, oid=f"hedge_{'e' if flip else 'w'}")
-        m.place("vk.rose_arch", x(17.0), 0, flip=flip, oid=f"arch_{'e' if flip else 'w'}")
-        m.place("vk.topiary", x(20.4), 0, flip=flip)
-    m.place("vk.gazebo", 26.0, 0, oid="gazebo")
+        m.place("vk.balustrade", x(T - 0.9), 6, flip=flip)
+        m.place("vk.topiary_small", x(3.0), 6, flip=flip)
+        m.place("vk.garden_fountain", x(T + 2.4), 0, flip=flip)
+        m.place("vk.hedge_short", x(T + 6.6), 0, flip=flip, oid=f"hedge_{'e' if flip else 'w'}")
+        m.place("vk.rose_arch", x(T + 11.0), 0, flip=flip, oid=f"arch_{'e' if flip else 'w'}")
+        m.place("vk.topiary", x(T + 13.9), 0, flip=flip)
+    m.place("vk.gazebo", W / 2, 0, oid="gazebo")
 
     # Markers: respawns on the west hedge and the gazebo's ring; helper nests on the gazebo's plinth
     # and over the east hedge; the perches, the east terrace first, then the east rose arch.
-    m.marker("respawn", 12.4, span("vk.hedge_short", "hedge")[2])
-    m.marker("respawn", 26.0 - 2.0, span("vk.gazebo", "ring")[2])
-    m.marker("nest", 26.0, span("vk.gazebo", "plinth")[2], foe="crab")
-    m.marker("nest", W - 12.4, 10, foe="gull")
-    m.marker("perch", W - 2.5, 6)
-    m.marker("perch", W - 17.0, span("vk.rose_arch", "arch")[2])
+    m.marker("respawn", T + 6.6, span("vk.hedge_short", "hedge")[2])
+    m.marker("respawn", W / 2 - 2.0, span("vk.gazebo", "ring")[2])
+    m.marker("nest", W / 2, span("vk.gazebo", "plinth")[2], foe="crab")
+    m.marker("nest", W - T - 6.6, 10, foe="gull")
+    m.marker("perch", W - T + 2.0, 6)
+    m.marker("perch", W - T - 11.0, span("vk.rose_arch", "arch")[2])
     return done(m)
 
 
