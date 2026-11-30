@@ -23,6 +23,8 @@ public partial class MapContentCheck
 
     /// <summary>§14 budgets, per map.</summary>
     private const int MaxShapesPerMap = 600;
+    private const int MaxMovingBodies = 16;
+    private const string WindmillDemoMap = "res://Maps/Dev/windmill_demo.json";
 
     private void RunObjectSelfTests()
     {
@@ -132,6 +134,8 @@ public partial class MapContentCheck
             // one body per cell, and is reported beside it.
             int shapes = build.ObjectShapeCount, terrain = CountShapes(world) + CountShapes(hazards) - shapes;
             Expect(shapes <= MaxShapesPerMap, $"{name}: its objects build {shapes} collision shapes; the budget is {MaxShapesPerMap} (MapObjects.gdd §14)");
+            Expect(build.Motion == null || build.Motion.MovingBodies <= MaxMovingBodies,
+                $"{name}: {build.Motion?.MovingBodies} moving bodies; the budget is {MaxMovingBodies} (MapObjects.gdd §14)");
             Expect(!MapBounds.IsSealed(doc) || world.GetNode("AuthoredMapPhysics").HasNode("BoundsWest") &&
                    world.GetNode("AuthoredMapPhysics").HasNode("BoundsEast"), $"{name}: sealed, but no bounds walls were built");
             GD.Print($"  objects  {name,-34} {objects,3} objects · {shapes,3} shapes (+{terrain} terrain) · {build.ObjectBodyCount,3} bodies · " +
@@ -491,6 +495,175 @@ public partial class MapContentCheck
                 if (stands) landed++;
             }
             GD.Print($"  objects  landing probe: {landed} standable colliders land and hold a body · {slid} steep sides slide it off");
+        }
+        finally
+        {
+            if (IsInstanceValid(playtest)) playtest.QueueFree();
+            await Ticks(1);
+            Engine.PhysicsTicksPerSecond = ticksBefore;
+            Engine.TimeScale = scaleBefore;
+        }
+    }
+
+    // ---------------------------------------------------------------- motion (§7, §13)
+
+    /// <summary>Every moving node of a build, by owner, as (position, rotation) — the pose to compare.</summary>
+    private static Dictionary<string, (Vector2 At, float Rot)> MovingPoses(Node root)
+    {
+        var poses = new Dictionary<string, (Vector2, float)>();
+        void Walk(Node n)
+        {
+            // Volumes, hazards, anchors and moving bodies (a plain StaticBody2D never moves).
+            bool candidate = n is AnimatableBody2D || (n is not StaticBody2D && n.HasMeta(MapObjectPhysics.ObjectMeta));
+            if (candidate && n is Node2D node && n.HasMeta(MapObjectPhysics.ObjectMeta))
+            {
+                string key = n.GetMeta(MapObjectPhysics.ObjectMeta).AsString() + ":" + n.GetType().Name + ":" + n.Name;
+                poses[key] = (node.GlobalPosition, node.GlobalRotationDegrees);
+            }
+            foreach (Node c in n.GetChildren()) Walk(c);
+        }
+        Walk(root);
+        return poses;
+    }
+
+    /// <summary>A part's pose at t is the same in the arena and the Playtest, and where
+    /// ObjectPlacement says; goals on the sails ride them.</summary>
+    private void CheckMotionParity()
+    {
+        MapDocument doc = MapJson.Load(ProjectSettings.GlobalizePath(WindmillDemoMap), out _);
+        Expect(doc != null, $"{WindmillDemoMap}: does not load");
+        if (doc == null) return;
+        const double t = 3.2;
+
+        var world = new Node2D();
+        var hazards = new Node2D();
+        AddChild(world);
+        AddChild(hazards);
+        CombatMapBuild build = CombatMapRuntime.Build(doc, world, hazards);
+        build.Motion.SetTime(t);
+        var playtest = new MapPlaytestController();
+        playtest.Initialize(doc);
+        AddChild(playtest);
+        playtest.Motion.SetTime(t);
+
+        Dictionary<string, (Vector2 At, float Rot)> a = MovingPoses(world), p = MovingPoses(playtest);
+        Expect(a.Count >= 6 && a.Count == p.Count, $"motion parity: the arena moves {a.Count} pieces, the Playtest {p.Count}");
+        foreach ((string key, (Vector2 at, float rot)) in a)
+            Expect(p.TryGetValue(key, out var q) && q.At.DistanceTo(at) < 0.05f && Mathf.Abs(Mathf.AngleDifference(Mathf.DegToRad(q.Rot), Mathf.DegToRad(rot))) < 1e-4f,
+                $"motion parity: '{key}' is posed differently at {t} s in the arena and the Playtest");
+
+        // ObjectPlacement agrees: the sails' volumes sit on the sails' frame at t; each goal anchor
+        // is on its sail tip at t (it rides).
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        PlacedObject mill = field.Objects.Find(o => o.Kind == "vk.windmill");
+        ObjectKindRegistry.TryGet("core.goal", out ObjectKind goalKind);
+        int riding = 0;
+        foreach (PlacedObject g in field.Objects)
+        {
+            if (g.Kind != "core.goal" || g.Parent != mill?.Id) continue;
+            MapPoint want = ObjectPlacement.MarkerPoint(g, goalKind, index, t);
+            Node2D anchor = null;
+            for (int i = 0; i < build.LevelGoalAnchors.Count; i++)
+                if (build.LevelGoalAnchors[i]?.GetMeta(MapObjectPhysics.ObjectMeta).AsString() == g.Id) anchor = build.LevelGoalAnchors[i];
+            Expect(anchor != null && anchor.GlobalPosition.DistanceTo(new Vector2(want.X, want.Y)) < 0.05f,
+                $"motion: the goal '{g.Id}' on a sail tip is not where ObjectPlacement puts it at {t} s");
+            MapPoint start = ObjectPlacement.MarkerPoint(g, goalKind, index, 0);
+            if (anchor != null && anchor.GlobalPosition.DistanceTo(new Vector2(start.X, start.Y)) > Units.Px(2f)) riding++;
+        }
+        Expect(riding == 4, $"motion: {riding} of the 4 goals on the sails moved with them by {t} s");
+        Expect(build.Motion.MovingBodies <= MaxMovingBodies, "motion: the windmill demo is over the moving-bodies budget");
+        GD.Print($"  objects  motion parity at {t} s: {a.Count} moving pieces agree in the arena and the Playtest · {riding} goals ride the sails");
+        world.Free();
+        hazards.Free();
+        playtest.Free();
+    }
+
+    /// <summary>§13 motion probes: a body on a moving one-way stays on it for a full period; a body
+    /// in a turning sail is carried round.</summary>
+    private async Task ProbeMotion()
+    {
+        MapDocument doc = MapJson.Load(ProjectSettings.GlobalizePath(WindmillDemoMap), out _);
+        if (doc == null) return;
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        PlacedObject cloud = field.Objects.Find(o => o.Motion != null && o.Kind == "core.grey_oneway");
+        PlacedObject mill = field.Objects.Find(o => o.Kind == "vk.windmill");
+        Expect(cloud != null && mill != null, "motion probe: the windmill demo has its drifting cloud and its windmill");
+        if (cloud == null || mill == null) return;
+        ObjectKindRegistry.TryGet(cloud.Kind, out ObjectKind cloudKind);
+        ObjectKindRegistry.TryGet(mill.Kind, out ObjectKind millKind);
+
+        InputDefaults.Ensure();
+        int ticksBefore = Engine.PhysicsTicksPerSecond;
+        double scaleBefore = Engine.TimeScale;
+        Engine.PhysicsTicksPerSecond = 60 * ProbeSpeedUp;
+        Engine.TimeScale = ProbeSpeedUp;
+        var playtest = new MapPlaytestController();
+        try
+        {
+            await Ticks(1);
+            playtest.Initialize(doc);
+            AddChild(playtest);
+            var body = playtest.GetNode("Entities").GetChild(0) as CharacterController;
+            await Ticks(2);
+            (_, float feet) = BodyExtent(body);
+            MapObjectMotion motion = playtest.Motion;
+
+            // The cloud: a 4 m plank drifting 2 m and back every 10 s.
+            float SurfaceY(double t, float x)
+            {
+                foreach ((SampledCollider c, _) in ObjectPlacement.WorldColliders(cloud, cloudKind, index, t))
+                    if (c.Points.Length >= 2) return c.Points[0].Y + (c.Points[^1].Y - c.Points[0].Y) * (x - c.Points[0].X) / (c.Points[^1].X - c.Points[0].X);
+                return float.NaN;
+            }
+            float CloudMid(double t)
+            {
+                foreach ((SampledCollider c, _) in ObjectPlacement.WorldColliders(cloud, cloudKind, index, t))
+                    return (c.Points[0].X + c.Points[^1].X) * 0.5f;
+                return float.NaN;
+            }
+            body.GlobalPosition = new Vector2(CloudMid(motion.Time), SurfaceY(motion.Time, CloudMid(motion.Time)) - feet - 2f);
+            body.Velocity = Vector2.Zero;
+            await Ticks(20);
+            int samples = 0, held = 0;
+            double period = ObjectMotion.PeriodOf(cloud.Motion);
+            for (double waited = 0; waited < period + 0.5; waited += 0.5)
+            {
+                await Ticks(30);
+                samples++;
+                float x = body.GlobalPosition.X, top = SurfaceY(motion.Time, x);
+                if (MathF.Abs(body.GlobalPosition.Y + feet - top) < Units.Px(0.35f) && MathF.Abs(x - CloudMid(motion.Time)) < Units.Px(2.2f)) held++;
+            }
+            Expect(held == samples, $"motion probe: a body on the drifting cloud stayed on it in {held} of {samples} samples over a {period:0.#} s period");
+
+            // The sails: a body in a sail, 7 m out, is carried round with it.
+            ObjectFrame millFrame = ObjectPlacement.FrameOf(mill, index);
+            PartDef sails = millKind.Parts.Find(q => q.Name == "sails");
+            ObjectFrame hubAt(double t) => ObjectPlacement.PartFrame(millFrame, sails, t);
+            ObjectFrame hub = hubAt(motion.Time);
+            // The sail pointing most nearly straight up now (one turned down would reach into the tower).
+            float sailAngle = 0f, best = float.MaxValue;
+            foreach (float baseDeg in new[] { 45f, 135f, 225f, 315f })
+            {
+                float a = baseDeg + hub.RotDeg;
+                float off = Mathf.Abs(Mathf.AngleDifference(Mathf.DegToRad(a), Mathf.DegToRad(270f)));
+                if (off < best) { best = off; sailAngle = a; }
+            }
+            Vector2 centre = new(hub.Origin.X, hub.Origin.Y);
+            Vector2 dir = Vector2.Right.Rotated(Mathf.DegToRad(sailAngle));
+            body.GlobalPosition = centre + dir * Units.Px(7f);
+            body.Velocity = Vector2.Zero;
+            await Ticks(2);
+            float before = Mathf.RadToDeg((body.GlobalPosition - centre).Angle());
+            await Ticks(60);
+            float after = Mathf.RadToDeg((body.GlobalPosition - centre).Angle());
+            float turned = Mathf.RadToDeg(Mathf.AngleDifference(Mathf.DegToRad(before), Mathf.DegToRad(after)));
+            float expected = sails.Motion.DegPerSec * 1f;
+            Expect(MathF.Sign(turned) == MathF.Sign(expected) && MathF.Abs(turned) >= MathF.Abs(expected) * 0.45f,
+                $"motion probe: a body in a turning sail was carried {turned:0.#}° round the hub in 1 s (the sail turns {expected:0.#}°)");
+            GD.Print($"  objects  motion probe: a body rides the drifting cloud for its {period:0.#} s period ({held}/{samples}) · " +
+                     $"a body in a sail is carried {turned:0.#}° in 1 s (the sail turns {expected:0.#}°)");
         }
         finally
         {

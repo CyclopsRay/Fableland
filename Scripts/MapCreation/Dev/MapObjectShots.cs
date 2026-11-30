@@ -26,7 +26,7 @@ public partial class MapObjectShots : Node2D
 {
     public override async void _Ready()
     {
-        string map = null, outDir = null, spotsArg = "";
+        string map = null, outDir = null, spotsArg = "", timesArg = "";
         float floorFromTop = -1f;
         bool plain = false;
         foreach (string arg in OS.GetCmdlineUserArgs())
@@ -36,6 +36,7 @@ public partial class MapObjectShots : Node2D
             else if (arg.StartsWith("--spots=")) spotsArg = arg.Substring(8);
             else if (arg.StartsWith("--floor=")) floorFromTop = float.Parse(arg.Substring(8), CultureInfo.InvariantCulture);
             else if (arg == "--plain") plain = true;
+            else if (arg.StartsWith("--times=")) timesArg = arg.Substring(8);
         }
         if (map == null || outDir == null)
         {
@@ -61,12 +62,26 @@ public partial class MapObjectShots : Node2D
         var body = playtest.GetNode("Entities").GetChildCount() > 0 ? playtest.GetNode("Entities").GetChild(0) as CharacterController : null;
         string tag = plain ? "plain" : "colliders";
 
+        // Goal points drawn as rings, where they are at the moment shown (they ride moving parts).
+        AddChild(new GoalRings { Document = doc, Motion = playtest.Motion, ZIndex = 50 });
+
         // The whole map.
         var overview = new Camera2D { Zoom = Vector2.One * Mathf.Min(1152f / width, 648f / height) * 0.98f, Position = new Vector2(width, height) * 0.5f };
         AddChild(overview);
         overview.MakeCurrent();
         await Frames(6);
         Save(outDir, $"overview_{tag}");
+
+        // A time-lapse of the map's motion (MapObjects.gdd §7): the clock held at each time.
+        foreach (string time in timesArg.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            double t = double.Parse(time, CultureInfo.InvariantCulture);
+            playtest.Motion.Stop();
+            playtest.Motion.SetTime(t);
+            await Frames(3);
+            Save(outDir, $"time_{t:00.00}_{tag}");
+        }
+        playtest.Motion.Start();
 
         // The fighter, dropped on each spot.
         Camera2D follow = body?.GetNodeOrNull<Camera2D>("Camera2D");
@@ -101,5 +116,28 @@ public partial class MapObjectShots : Node2D
         string file = Path.Combine(dir, name + ".png");
         Error e = image.SavePng(file);
         GD.Print(e == Error.Ok ? $"MapObjectShots: {file}" : $"MapObjectShots: could not write {file}: {e}");
+    }
+}
+
+/// <summary>Yellow rings on every goal marker's point at the motion's current time.</summary>
+public partial class GoalRings : Node2D
+{
+    public MapDocument Document;
+    public Runtime.MapObjectMotion Motion;
+
+    public override void _Process(double delta) => QueueRedraw();
+
+    public override void _Draw()
+    {
+        MapLayerData field = MapDocumentQueries.Battlefield(Document);
+        if (field?.Objects == null) return;
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
+        foreach (PlacedObject o in field.Objects)
+        {
+            if (!ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind) || kind.Marker != ObjectMarkers.Goal) continue;
+            MapPoint p = ObjectPlacement.MarkerPoint(o, kind, index, Motion?.Time ?? 0);
+            DrawCircle(new Vector2(p.X, p.Y), 34f, new Color(1f, 0.88f, 0.3f, 0.35f));
+            DrawArc(new Vector2(p.X, p.Y), 34f, 0f, Mathf.Tau, 32, new Color(1f, 0.88f, 0.3f), 6f);
+        }
     }
 }

@@ -121,3 +121,34 @@ colliders (`--colliders`) and marker objects (`--markers`). New kind: `vk.miller
   until layout runs.
 - *Pillow's `ImageDraw` on an RGBA image writes the colour, it does not blend*: draw translucent
   overlays on a layer of their own and `alpha_composite` it.
+
+## Phase 4 — motion and attachment (landed)
+
+**What landed** — one motion clock per built map (`MapObjectMotion`), started by `GameManager` at the
+countdown's end (the Playtest starts at once); every moving part, everything attached to it, and
+any object with an instance `Motion` is posed from it (rotate, pendulum, bob, path — pure functions
+of time). Moving solids/one-ways are AnimatableBody2D (riders ride); moving soft volumes carry what
+is inside by their velocity at the body's point (`SoftVolumeSet.FlowAt`, used by
+`CharacterController` and `BaseFoe`). Goals on moving parts ride: `CombatMapBuild.LevelGoalAnchors`
++ `GameManager.PlaceAtLevelGoal` (the Collection mission uses it). Editor: ▶ and a time scrubber in
+the object dock play every motion on the canvas. `vk.windmill` (from the art sidecar: tower, balcony,
+cap, sails part turning −20°/s with four soft sails and four tip sockets) and
+`Maps/Dev/windmill_demo.json` (goals on the tips, a drifting one-way cloud).
+Blueprint `rotor` → `place("vk.windmill", x, h)` + `marker("goal", 0, -1, parent=…, socket="sails/attach:sail_tip_45")`.
+Blueprint `motion`/`path` → `motion={"Type": "path" | "bob" | "pendulum" | "rotate", …}` on `place`/`grey`.
+
+**Checks** — build 0 warnings; content `OK (2135)` (motion parity: 12 moving pieces agree at 3.2 s,
+4 goals ride; the cloud holds a body 21/21 over its 10 s period; a body in a sail is carried −20.4°
+in 1 s); run `OK (2134)`; boss `OK (298)`; editor `OK (25)`; studio `OK (19)`.
+
+**KNOWLEDGE caveats learnt**
+- *Godot renames sibling nodes that share a name to `@Type@<id>`*, an id that differs between two
+  builds. Symptom: arena-vs-Playtest pose parity failed on three sail volumes. Rule: give siblings
+  unique names (`o1_sails_soft0…3`) and never key a comparison on an auto-renamed name.
+- *A carry probe must start where the moving thing is now*: after a 10 s probe the sails had turned
+  200°, and the "up-right" sail pointed into the tower; pick the piece by its current pose.
+
+**Open question** — the art note says the sails turn "−20°/s (clockwise on screen)", but in this
+engine positive degrees are clockwise on screen (Godot's sense), so −20°/s turns them
+counter-clockwise (as the time-lapse shows). One sign in `windmill.object.json` flips it if the
+owner wants clockwise.

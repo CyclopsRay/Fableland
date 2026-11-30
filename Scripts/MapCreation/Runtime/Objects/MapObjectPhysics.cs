@@ -1,5 +1,6 @@
 namespace Fableland.MapCreation.Runtime;
 
+using System;
 using System.Collections.Generic;
 using Godot;
 using Fableland.MapCreation.Data;
@@ -15,6 +16,11 @@ public sealed class MapObjectBuild
     /// <summary>Parallel to <see cref="LevelGoalSpawns"/>: the map goals each point serves
     /// (claim, protect, destroy, boss), or null for every goal.</summary>
     public readonly List<string[]> LevelGoalFor = new();
+
+    /// <summary>Parallel to <see cref="LevelGoalSpawns"/>: a node that carries a goal on a moving
+    /// part (posed by the motion), or null where the goal stays put. A mission parents what it
+    /// places there so it rides (§7).</summary>
+    public readonly List<Node2D> LevelGoalAnchors = new();
 
     /// <summary>Bodies, volumes and hazards built, for the budgets (§14) and the checks.</summary>
     public int ShapeCount;
@@ -37,7 +43,8 @@ public sealed class MapObjectBuild
 /// </summary>
 public static class MapObjectPhysics
 {
-    public static MapObjectBuild Build(MapDocument document, Node2D physics, Node2D hazards, string logTag)
+    public static MapObjectBuild Build(MapDocument document, Node2D physics, Node2D hazards, string logTag,
+        MapObjectMotion motion = null)
     {
         var result = new MapObjectBuild();
         if (document?.Layers == null || physics == null) return result;
@@ -54,17 +61,21 @@ public static class MapObjectPhysics
             foreach (PlacedObject o in layer.Objects)
             {
                 if (o == null || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind)) continue;   // reported by the art pass
+                bool moves = motion != null && ObjectPlacement.Moves(o, index);
                 if (kind.IsMarker)
                 {
-                    if (markers) AddMarker(o, kind, index, result);
+                    if (markers) AddMarker(o, kind, index, result, physics, moves ? motion : null);
                     continue;
                 }
                 if (!battlefield && !farSoft) continue;
 
                 ObjectFrame frame = ObjectPlacement.FrameOf(o, index);
-                BuildColliders(physics, hazards, o.Id, ObjectPlacement.LocalColliders(o, kind), frame, farSoft && !battlefield, result, logTag);
+                PlacedObject placed = o;
+                Func<double, ObjectFrame> pose = moves ? t => ObjectPlacement.FrameOf(placed, index, t) : null;
+                var ctx = new Ctx { Physics = physics, Hazards = hazards, SoftOnly = farSoft && !battlefield, Result = result, LogTag = logTag, Motion = motion };
+                BuildColliders(ctx, o.Id, ObjectPlacement.LocalColliders(o, kind), frame, pose);
                 ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
-                if (geometry != null) BuildParts(physics, hazards, o.Id, geometry.Parts, frame, farSoft && !battlefield, result, logTag);
+                if (geometry != null) BuildParts(ctx, o.Id, geometry.Parts, frame, pose);
             }
         }
 
@@ -72,23 +83,44 @@ public static class MapObjectPhysics
         return result;
     }
 
-    private static void BuildParts(Node2D physics, Node2D hazards, string objectId, IReadOnlyList<PartGeometry> parts,
-        ObjectFrame parentFrame, bool softOnly, MapObjectBuild result, string logTag)
+    /// <summary>What one map's object pass carries down to each collider.</summary>
+    private sealed class Ctx
+    {
+        public Node2D Physics, Hazards;
+        public bool SoftOnly;
+        public MapObjectBuild Result;
+        public string LogTag;
+        public MapObjectMotion Motion;
+    }
+
+    private static void BuildParts(Ctx ctx, string objectId, IReadOnlyList<PartGeometry> parts,
+        ObjectFrame parentFrame, Func<double, ObjectFrame> parentPose)
     {
         foreach (PartGeometry part in parts)
         {
             ObjectFrame frame = ObjectPlacement.PartFrame(parentFrame, part.Def, 0);
-            BuildColliders(physics, hazards, objectId + "/" + part.Def.Name, part.Colliders, frame, softOnly, result, logTag);
-            BuildParts(physics, hazards, objectId + "/" + part.Def.Name, part.Parts, frame, softOnly, result, logTag);
+            PartDef def = part.Def;
+            Func<double, ObjectFrame> pose = parentPose == null && def.Motion == null ? null
+                : t => ObjectPlacement.PartFrame(parentPose?.Invoke(t) ?? parentFrame, def, t);
+            if (ctx.Motion == null) pose = null;
+            BuildColliders(ctx, objectId + "/" + def.Name, part.Colliders, frame, pose);
+            BuildParts(ctx, objectId + "/" + def.Name, part.Parts, frame, pose);
         }
     }
 
     /// <summary>One frame's colliders: solids and one-ways gathered into one body each, a volume
-    /// or a hazard per collider.</summary>
-    private static void BuildColliders(Node2D physics, Node2D hazards, string name, IReadOnlyList<SampledCollider> colliders,
-        ObjectFrame frame, bool softOnly, MapObjectBuild result, string logTag)
+    /// or a hazard per collider. With a <paramref name="pose"/> the frame moves: its bodies are
+    /// AnimatableBody2D, and every node is posed by the motion each tick (§7).</summary>
+    private static void BuildColliders(Ctx ctx, string name, IReadOnlyList<SampledCollider> colliders,
+        ObjectFrame frame, Func<double, ObjectFrame> pose)
     {
+        Node2D physics = ctx.Physics, hazards = ctx.Hazards;
+        bool softOnly = ctx.SoftOnly;
+        MapObjectBuild result = ctx.Result;
+        string logTag = ctx.LogTag;
+        MapObjectMotion motion = ctx.Motion;
         StaticBody2D solid = null, oneWay = null;
+        int softs = 0, hazardsBuilt = 0;   // several volumes of one frame get names of their own
         Vector2 origin = ObjectCollision.ToVector(frame.Origin);
         float rotation = Mathf.DegToRad(frame.RotDeg);
 
@@ -102,12 +134,12 @@ public static class MapObjectPhysics
             switch (local.Role)
             {
                 case ColliderRoles.Solid:
-                    solid ??= Body(physics, name, "solid", origin, rotation, Units.LayerGround, result);
+                    solid ??= Body(physics, name, "solid", origin, rotation, Units.LayerGround, result, pose, motion);
                     AddShapes(solid, specs, oneWay: false, local);
                     result.ShapeCount += specs.Count;
                     break;
                 case ColliderRoles.OneWay:
-                    oneWay ??= Body(physics, name, "oneway", origin, rotation, Units.LayerPlatform, result);
+                    oneWay ??= Body(physics, name, "oneway", origin, rotation, Units.LayerPlatform, result, pose, motion);
                     AddShapes(oneWay, specs, oneWay: true, local);
                     result.ShapeCount += specs.Count;
                     break;
@@ -116,10 +148,15 @@ public static class MapObjectPhysics
                     SoftVolume volume = MapCollision.CreateSoftVolume(ObjectKindRegistry.TuningOf(local.Source), frame.Flip,
                         origin, specs, logTag);
                     if (volume == null) break;
-                    Name(volume, name, "soft");
+                    Name(volume, name, "soft" + softs++);
                     volume.Rotation = rotation;
                     Tag(volume, local);
                     physics.AddChild(volume);
+                    if (pose != null)
+                    {
+                        motion.Add(volume, pose, mirror: false);
+                        volume.MotionCarry = p => motion.VelocityAt(pose, p);   // what's inside rides along
+                    }
                     result.ShapeCount += specs.Count;
                     result.BodyCount++;
                     break;
@@ -129,8 +166,15 @@ public static class MapObjectPhysics
                     if (hazards == null) break;
                     Hazard hazard = CreateHazard(local, specs, origin, rotation, logTag);
                     if (hazard == null) break;
-                    Name(hazard, name, "hazard");
+                    Name(hazard, name, "hazard" + hazardsBuilt++);
                     hazards.AddChild(hazard);
+                    if (pose != null)
+                    {
+                        // A hazard's node sits at the centre of its shapes: pose that point.
+                        Vector2 centre = MapCollision.BoundsOf(specs).GetCenter();
+                        var c = new MapPoint(centre.X, centre.Y);
+                        motion.Add(hazard, t => pose(t).Then(new ObjectFrame(c, 0f, false)), mirror: false);
+                    }
                     result.ShapeCount += specs.Count;
                     result.BodyCount++;
                     break;
@@ -139,12 +183,20 @@ public static class MapObjectPhysics
         }
     }
 
-    private static StaticBody2D Body(Node2D parent, string owner, string role, Vector2 origin, float rotation, int layer, MapObjectBuild result)
+    private static StaticBody2D Body(Node2D parent, string owner, string role, Vector2 origin, float rotation, int layer,
+        MapObjectBuild result, Func<double, ObjectFrame> pose, MapObjectMotion motion)
     {
-        var body = new StaticBody2D { Position = origin, Rotation = rotation, CollisionMask = 0 };
+        // A moving collider is an AnimatableBody2D synced to physics: what stands on it rides it.
+        StaticBody2D body = pose != null
+            ? new AnimatableBody2D { SyncToPhysics = true }
+            : new StaticBody2D();
+        body.Position = origin;
+        body.Rotation = rotation;
+        body.CollisionMask = 0;
         Name(body, owner, role);
         body.SetCollisionLayerValue(layer, true);
         parent.AddChild(body);
+        if (pose != null) motion.Add(body, pose, mirror: false);
         result.BodyCount++;
         return body;
     }
@@ -209,10 +261,21 @@ public static class MapObjectPhysics
         return hazard;
     }
 
-    private static void AddMarker(PlacedObject o, ObjectKind kind, Dictionary<string, PlacedObject> index, MapObjectBuild result)
+    private static void AddMarker(PlacedObject o, ObjectKind kind, Dictionary<string, PlacedObject> index, MapObjectBuild result,
+        Node2D physics, MapObjectMotion motion)
     {
         MapPoint p = ObjectPlacement.MarkerPoint(o, kind, index);
         var point = new Vector2(p.X, p.Y);
+        Node2D anchor = null;
+        if (motion != null && (kind.Marker == ObjectMarkers.Goal || kind.Marker == ObjectMarkers.Perch))
+        {
+            // A goal on a moving part: a node at its point, posed with it, for a mission to ride.
+            anchor = new Node2D { Position = point };
+            Name(anchor, o.Id, "anchor");
+            physics.AddChild(anchor);
+            PlacedObject marker = o;
+            motion.Add(anchor, t => new ObjectFrame(ObjectPlacement.MarkerPoint(marker, kind, index, t), 0f, false), mirror: false);
+        }
         switch (kind.Marker)
         {
             case ObjectMarkers.Spawn: result.CharacterSpawns.Add(point); break;
@@ -226,10 +289,12 @@ public static class MapObjectPhysics
             case ObjectMarkers.Goal:
                 result.LevelGoalSpawns.Add(point);
                 result.LevelGoalFor.Add(GoalModes(o));
+                result.LevelGoalAnchors.Add(anchor);
                 break;
             case ObjectMarkers.Perch:
                 result.LevelGoalSpawns.Add(point);
                 result.LevelGoalFor.Add(new[] { CombatMapGoals.Boss });
+                result.LevelGoalAnchors.Add(anchor);
                 break;
         }
     }

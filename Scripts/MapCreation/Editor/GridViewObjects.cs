@@ -43,6 +43,9 @@ public partial class GridView
 
     private Transform2D ViewTransform => new(0f, new Vector2(_zoom, _zoom), 0f, _pan);
 
+    /// <summary>The fight time the canvas shows moving parts at (the motion preview, §10).</summary>
+    private double T => State?.MotionTime ?? 0;
+
     private static Transform2D FrameTransform(ObjectFrame f) =>
         new(Mathf.DegToRad(f.RotDeg), new Vector2(f.Flip ? -1f : 1f, 1f), 0f, new Vector2(f.Origin.X, f.Origin.Y));
 
@@ -118,7 +121,7 @@ public partial class GridView
                 DrawRect(new Rect2(at - new Vector2(8f, 8f), new Vector2(16f, 16f)), MagentaFallback);
                 continue;
             }
-            DrawObject(o, kind, ObjectPlacement.FrameOf(o, index), modulate, isCurrent);
+            DrawObject(o, kind, ObjectPlacement.FrameOf(o, index, T), modulate, isCurrent);
         }
     }
 
@@ -150,7 +153,7 @@ public partial class GridView
     {
         foreach (PartGeometry part in parts)
         {
-            ObjectFrame frame = ObjectPlacement.PartFrame(parent, part.Def, 0);
+            ObjectFrame frame = ObjectPlacement.PartFrame(parent, part.Def, T);
             if (part.Def.Art?.Sprite is string sprite && ResourceLoader.Load<Texture2D>(sprite) is Texture2D texture)
             {
                 MapPoint pivot = part.Def.Art.PivotPoint;
@@ -206,7 +209,7 @@ public partial class GridView
         MapPoint p = ObjectPlacement.MarkerPoint(o, kind, null);
         // A child marker's point comes through its parent; recompute through the layer index.
         if (o.Parent != null && State?.CurrentLayer != null)
-            p = ObjectPlacement.MarkerPoint(o, kind, ObjectPlacement.Index(State.CurrentLayer));
+            p = ObjectPlacement.MarkerPoint(o, kind, ObjectPlacement.Index(State.CurrentLayer), T);
         Vector2 point = WorldToScreen(new Vector2(p.X, p.Y));
         Vector2 feet = WorldToScreen(new Vector2(frame.Origin.X, frame.Origin.Y));
         Color color = kind.Marker switch
@@ -238,9 +241,9 @@ public partial class GridView
         foreach (PlacedObject o in layer.Objects)
         {
             if (o == null || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind)) continue;
-            foreach ((SampledCollider c, _) in ObjectPlacement.WorldColliders(o, kind, index))
+            foreach ((SampledCollider c, _) in ObjectPlacement.WorldColliders(o, kind, index, T))
                 DrawCollider(c, 1f, filled: true, fillAlpha: 0.28f);
-            ObjectFrame frame = ObjectPlacement.FrameOf(o, index);
+            ObjectFrame frame = ObjectPlacement.FrameOf(o, index, T);
             Vector2 pivot = WorldToScreen(new Vector2(frame.Origin.X, frame.Origin.Y));
             DrawLine(pivot - new Vector2(5f, 0f), pivot + new Vector2(5f, 0f), Colors.White, 1.5f);
             DrawLine(pivot - new Vector2(0f, 5f), pivot + new Vector2(0f, 5f), Colors.White, 1.5f);
@@ -269,32 +272,32 @@ public partial class GridView
         foreach (PlacedObject o in layer.Objects)
         {
             if (o == null || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind) || kind.IsMarker) continue;
-            ObjectFrame frame = ObjectPlacement.FrameOf(o, index);
+            ObjectFrame frame = ObjectPlacement.FrameOf(o, index, T);
             if (kind.Sockets != null)
                 foreach (SocketDef s in kind.Sockets)
                 {
                     MapPoint p = frame.Apply(s.Point);
                     result.Add((o, s.Name, new Vector2(p.X, p.Y)));
                 }
-            AddPartSockets(kind.Parts, frame, "", o, result);
+            AddPartSockets(kind.Parts, frame, "", o, result, T);
         }
         return result;
     }
 
     private static void AddPartSockets(List<PartDef> parts, ObjectFrame parent, string prefix, PlacedObject owner,
-        List<(PlacedObject, string, Vector2)> result)
+        List<(PlacedObject, string, Vector2)> result, double t)
     {
         if (parts == null) return;
         foreach (PartDef part in parts)
         {
-            ObjectFrame frame = ObjectPlacement.PartFrame(parent, part, 0);
+            ObjectFrame frame = ObjectPlacement.PartFrame(parent, part, t);
             if (part.Sockets != null)
                 foreach (SocketDef s in part.Sockets)
                 {
                     MapPoint p = frame.Apply(s.Point);
                     result.Add((owner, prefix + part.Name + "/" + s.Name, new Vector2(p.X, p.Y)));
                 }
-            AddPartSockets(part.Parts, frame, prefix + part.Name + "/", owner, result);
+            AddPartSockets(part.Parts, frame, prefix + part.Name + "/", owner, result, t);
         }
     }
 

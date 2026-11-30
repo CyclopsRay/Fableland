@@ -525,7 +525,8 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     private void Integrate(float dt)
     {
         _softVolumes.Prune();
-        if (_softVolumes.Flow != Vector2.Zero) SetContinuousExternalVelocity(SoftVolumeFlowSource, _softVolumes.Flow);
+        Vector2 softFlow = _softVolumes.FlowAt(GlobalPosition);   // a moving volume carries by where the body is
+        if (softFlow != Vector2.Zero) SetContinuousExternalVelocity(SoftVolumeFlowSource, softFlow);
         else ClearContinuousExternalVelocity(SoftVolumeFlowSource);
 
         float damp = ExternalDamping * _softVolumes.ExternalDampingMult;

@@ -25,6 +25,9 @@ public sealed class ObjectPalettePanel
     private CheckBox _tiles;
     private Button _snap;
     private readonly List<string> _realmIds = new();
+    private Button _play;
+    private HSlider _scrub;
+    private MotionPreviewClock _clock;
 
     public ObjectPalettePanel(EditorState state, Control container, Action<ObjectKind> openStudio)
     {
@@ -75,6 +78,18 @@ public sealed class ObjectPalettePanel
             if (id != null && ObjectKindRegistry.TryGet(id, out ObjectKind kind)) _openStudio?.Invoke(kind);
         };
         side.AddChild(studio);
+
+        // The motion preview (§10): scrub fight time, or play it, to see every motion on the map.
+        var motionRow = new HBoxContainer();
+        _play = new Button { Text = "▶", TooltipText = "Play the map's motion (a click on the canvas stops it at rest)", ToggleMode = true };
+        _play.Toggled += on => { _state.MotionPlaying = on; _state.RaiseStateChanged(); };
+        motionRow.AddChild(_play);
+        _scrub = new HSlider { MinValue = 0, MaxValue = 60, Step = 0.05, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, TooltipText = "fight time, s" };
+        _scrub.ValueChanged += v => { _state.MotionTime = v; _state.RaiseStateChanged(); };
+        motionRow.AddChild(_scrub);
+        side.AddChild(motionRow);
+        _clock = new MotionPreviewClock { State = _state };
+        _root.AddChild(_clock);
 
         _root.AddChild(new VSeparator());
         var scroll = new ScrollContainer
@@ -225,7 +240,22 @@ public sealed class ObjectPalettePanel
     private void Refresh()
     {
         if (_snap != null) _snap.Text = "Snap " + ObjectEditing.SnapNames[_state.ObjectSnapIndex];
+        if (_play != null) _play.SetPressedNoSignal(_state.MotionPlaying);
+        if (_scrub != null) _scrub.SetValueNoSignal(_state.MotionTime % 60.0);
         foreach ((string id, Button chip) in _chips)
             if (GodotObject.IsInstanceValid(chip)) chip.SetPressedNoSignal(id == _state.ObjectBrushKind);
+    }
+}
+
+/// <summary>Advances the motion preview's time while Play is on and redraws the canvas.</summary>
+public partial class MotionPreviewClock : Node
+{
+    public EditorState State;
+
+    public override void _Process(double delta)
+    {
+        if (State == null || !State.MotionPlaying) return;
+        State.MotionTime += delta;
+        State.RaiseStateChanged();
     }
 }

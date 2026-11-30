@@ -49,6 +49,8 @@ public sealed class ObjectTool : ToolBase
         if (layer == null) return;
         Vector2 world = View.ScreenToWorld(ev.Position);
         _pressWorld = world;
+        // Editing happens at rest: a click stops the motion preview (§10) and shows t = 0.
+        if (State.MotionTime != 0) { State.MotionTime = 0; State.MotionPlaying = false; }
         _before = ObjectEditing.CloneAll(layer.Objects);
         _selectionBefore = new HashSet<string>(State.ObjectSelection);
         _additive = ev.CtrlPressed || ev.MetaPressed || ev.ShiftPressed;

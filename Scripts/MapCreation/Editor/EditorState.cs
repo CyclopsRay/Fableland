@@ -61,6 +61,13 @@ public sealed class EditorState
     /// an undo step swaps in, where object references would not.</summary>
     public readonly HashSet<string> ObjectSelection = new(StringComparer.Ordinal);
 
+    /// <summary>MapObjects.gdd §10 motion preview: the fight time the canvas poses moving parts at
+    /// (0 = at rest, where editing happens).</summary>
+    public double MotionTime;
+
+    /// <summary>The preview's Play toggle: the time advances in real time while it is on.</summary>
+    public bool MotionPlaying;
+
     /// <summary>Index into <see cref="ObjectEditing.SnapSteps"/>: off · 1 px · ¼ m · ½ m · 1 m.</summary>
     public int ObjectSnapIndex = 2;
 

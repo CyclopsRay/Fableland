@@ -52,8 +52,10 @@ public partial class MapContentCheck : Node
             CheckObjectKindAssets();
             CheckObjectMaps();
             CheckObjectParity();
+            CheckMotionParity();
             await ProbeSoftVolumePhysics();   // runs physics frames; everything above is immediate
             await ProbeObjectLanding();
+            await ProbeMotion();
         }
         catch (Exception e)
         {

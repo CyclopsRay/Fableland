@@ -849,7 +849,8 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		// Soft volumes: forget any that were freed, then let their currents carry the body.
 		// Refreshed every tick (not on enter/exit) so a respawn inside a current keeps it.
 		_softVolumes.Prune();
-		if (_softVolumes.Flow != Vector2.Zero && !_dead) SetContinuousExternalVelocity(SoftVolumeFlowSource, _softVolumes.Flow);
+		Vector2 softFlow = _softVolumes.FlowAt(GlobalPosition);   // a moving volume carries by where the body is
+		if (softFlow != Vector2.Zero && !_dead) SetContinuousExternalVelocity(SoftVolumeFlowSource, softFlow);
 		else ClearContinuousExternalVelocity(SoftVolumeFlowSource);
 
 		// Inside a soft volume a fighter swims: Up and Down steer as Left and Right do, and
