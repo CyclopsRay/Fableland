@@ -480,13 +480,85 @@ def b1_castle_sea_wall():
     return done(m)
 
 
+# ================================================================== S2 · Harbour Quay
+
+def s2_harbour_quay():
+    """The sea keeps time (sea-level, 68 x 32 m). The port of VKC-VK-TOWN-A: the quay is solid,
+    safe and crowded; everything of value is out on the water, and everything on the water moves
+    to one slow rhythm — three boats bob out of step, the crane's net swings out over the harbour
+    and back, the lighthouse waits on its rock. You cross by timing, not by height.
+
+    Fitted to the art: 68 m wide (three boats and the lighthouse's 12 m rock need the room); the
+    crane's net (its kind's four stops) rests on the quay, lifts to 5.75 m, crosses, and lowers to the
+    fishing boat's deck 1.5 m below the quay — the loop slowed to 20 s; the lighthouse rock stands on
+    the seabed: its top 5.5 m, the gallery 8.8 m (designed 11); the crow's nest 8.6 m (9)."""
+    W, SURFACE, BED = 68, -1.2, -6
+    m = new_map("vk_harbour_quay", "Harbour Quay", "sea-level", W, 32, -7, crab=50, gull=50,
+                area="Town", spawn=(6, 0))
+    # The quay to x 32, a step at the waterline, the seabed under the harbour.
+    ground(m, "ground.vkt_quay", [[0, 0], [32, 0], [32, -1], [33, -1], [33, BED], [W, BED]])
+    m.grey("water", rect=[33, BED, 62, SURFACE], tags=["water", "sea"], props=HIDDEN)
+
+    # On the quay: the house, two stalls, crates and barrels, the crane, a bollard at the edge.
+    m.place("vk.house_harbour", 5.4, 0, oid="house")
+    m.place("vk.market_stall", 13.7, 0, oid="stall_1")
+    m.place("vk.market_stall_b", 19.2, 0, oid="stall_2")
+    m.place("vk.crate_stack", 22.9, 0, oid="crates")
+    m.place("vk.barrels", 31.0, 0)
+    crane = 26.0
+    loop = dict(kind("vk.crane")["parts"][1]["motion"], periodSec=20, holdSec=1.5)
+    m.place("vk.crane", crane, 0, oid="crane", part_motions={"net": loop})
+    m.place("vk.bollard", 29.4, 0, oid="bollard")
+
+    # On the water, out of step: the fishing boat where the net comes down (its deck 1.5 m under the
+    # quay), the rowing boat, the sailboat with its crow's nest; the lighthouse on its rock.
+    fishing_deck = span("vk.boat_fishing", "deck")[2]
+    boats = [("vk.boat_fishing", crane + 9.02, -1.5 - fishing_deck, 0.5, "boat_fishing"),
+             ("vk.boat_rowing", 41.5, -1.4 - span("vk.boat_rowing", "deck")[2] + 0.07, 0.0, "boat_rowing"),
+             ("vk.boat_sail", 49.5, -1.26 - span("vk.boat_sail", "deck")[2], 0.25, "boat_sail")]
+    for k, x, h, phase, oid in boats:
+        m.place(k, round(x, 3), round(h, 3), phase=phase, oid=oid)
+    m.place("vk.lighthouse", 62.0, BED, oid="lighthouse")
+    for i, x in enumerate((36.5, 46.0)):
+        m.place(f"deco.vkt_foam_strip_{i + 2}", x, SURFACE - 0.75)
+    near_water(m, 33, 57, SURFACE)
+
+    # Markers.
+    m.marker("respawn", 16.4, 0)
+    m.marker("respawn", 60.0, span("vk.lighthouse", "rock")[2] + BED)
+    m.marker("nest", 9.6, 0, foe="crab")
+    m.marker("nest", 27.6, 0, foe="crab")
+    m.marker("nest", 59.0, span("vk.lighthouse", "rock")[2] + BED, foe="crab")       # on the lighthouse rock
+    at_socket(m, "nest", "vk.lighthouse", 62.0, BED, "nest", foe="gull")                # the lantern's top
+    m.marker("nest", 47.0, 15.0, foe="gull")                                            # over the boats
+    # Claim: the jib's end, the crow's nest (rides the sailboat), the lighthouse gallery, the house
+    # roof, the fishing boat's cabin roof (rides the boat).
+    x0, x1, jib = span("vk.crane", "jib")
+    goal(m, crane + x1 - 0.6, jib, "claim")
+    nx0, nx1, nest_top = span("vk.boat_sail", "crowsNest")
+    m.marker("goal", (nx0 + nx1) / 2, nest_top, parent="boat_sail", **{"for": "claim"})
+    gx0, gx1, gallery = span("vk.lighthouse", "gallery")
+    goal(m, 62.0 + (gx0 + gx1) / 2, BED + gallery, "claim")
+    goal(m, 5.4, span("vk.house_harbour", "rooftop")[2], "claim")
+    cx0, cx1, cabin = span("vk.boat_fishing", "cabinRoof")
+    m.marker("goal", (cx0 + cx1) / 2, cabin, parent="boat_fishing", **{"for": "claim"})
+    # Protect: the quay in front of the stalls. Destroy: stall 1, the crates, the bollard.
+    goal(m, 16.4, 0, "protect")
+    at_socket(m, "goal", "vk.market_stall", 13.7, 0, "destroy", for_=("destroy",), dh=-0.06)
+    at_socket(m, "goal", "vk.crate_stack", 22.9, 0, "destroy", for_=("destroy",), dh=0.89)
+    at_socket(m, "goal", "vk.bollard", 29.4, 0, "destroy", for_=("destroy",), dh=0.44)
+    return done(m)
+
+
 MAPS = {
     "S1": s1_sunset_beach,
     "H1": h1_windmill_hill,
     "L1": l1_fishermens_row,
     "B1": b1_castle_sea_wall,
+    "S2": s2_harbour_quay,
 }
-IDS = {"S1": "vk_sunset_beach", "H1": "vk_windmill_hill", "L1": "vk_fishermens_row", "B1": "vk_castle_sea_wall"}
+IDS = {"S1": "vk_sunset_beach", "H1": "vk_windmill_hill", "L1": "vk_fishermens_row", "B1": "vk_castle_sea_wall",
+       "S2": "vk_harbour_quay"}
 
 
 def main(argv):
