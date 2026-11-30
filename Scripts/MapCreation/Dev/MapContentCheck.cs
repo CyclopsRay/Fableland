@@ -56,6 +56,7 @@ public partial class MapContentCheck : Node
             await ProbeSoftVolumePhysics();   // runs physics frames; everything above is immediate
             await ProbeObjectLanding();
             await ProbeMotion();
+            await ProbeBehaviours();
         }
         catch (Exception e)
         {

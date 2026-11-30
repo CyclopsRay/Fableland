@@ -25,6 +25,13 @@ public sealed class MapObjectBuild
     /// <summary>Bodies, volumes and hazards built, for the budgets (§14) and the checks.</summary>
     public int ShapeCount;
     public int BodyCount;
+
+    /// <summary>§8: the behaviour nodes built (≤ 12 per map, §14), and §9: the event runners.</summary>
+    public readonly List<Node> Behaviours = new();
+    public readonly List<MapEventRunner> Events = new();
+
+    /// <summary>§6: the hiding zones built (screens and sky cover).</summary>
+    public int HidingZones;
 }
 
 /// <summary>
@@ -72,14 +79,39 @@ public static class MapObjectPhysics
                 ObjectFrame frame = ObjectPlacement.FrameOf(o, index);
                 PlacedObject placed = o;
                 Func<double, ObjectFrame> pose = moves ? t => ObjectPlacement.FrameOf(placed, index, t) : null;
-                var ctx = new Ctx { Physics = physics, Hazards = hazards, SoftOnly = farSoft && !battlefield, Result = result, LogTag = logTag, Motion = motion };
+                var ctx = new Ctx { Physics = physics, Hazards = hazards, SoftOnly = farSoft && !battlefield, Result = result, LogTag = logTag, Motion = motion, CollectingRoot = true };
                 BuildColliders(ctx, o.Id, ObjectPlacement.LocalColliders(o, kind), frame, pose);
+                ctx.CollectingRoot = false;
                 ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
                 if (geometry != null) BuildParts(ctx, o.Id, geometry.Parts, frame, pose);
+
+                // §8: the kind's behaviours (an instance's Props tune them), on the battlefield only.
+                if (battlefield && kind.Behaviours is { Count: > 0 })
+                    foreach (BehaviourDef def in kind.Behaviours)
+                    {
+                        var bctx = new MapBehaviourContext { Object = o, Kind = kind, Def = def, Physics = physics, Hazards = hazards, LogTag = logTag };
+                        bctx.Built.AddRange(ctx.RootBuilt);
+                        Node behaviour = MapBehaviourRegistry.Create(bctx);
+                        if (behaviour == null) continue;
+                        physics.AddChild(behaviour);
+                        result.Behaviours.Add(behaviour);
+                    }
             }
         }
 
         if (MapBounds.IsSealed(document)) BuildBounds(document, physics, result);
+
+        // §9: the map's rules.
+        MapLayerData field = MapDocumentQueries.Battlefield(document);
+        if (field != null)
+        {
+            float width = field.GridW * MapGrid.PixelsPerCell, floor = MapDocumentQueries.MainFloorY(document, field.GridH * MapGrid.PixelsPerCell);
+            foreach (MapEventRunner runner in MapEventRunner.For(document, width, floor, logTag))
+            {
+                physics.AddChild(runner);
+                result.Events.Add(runner);
+            }
+        }
         return result;
     }
 
@@ -91,6 +123,10 @@ public static class MapObjectPhysics
         public MapObjectBuild Result;
         public string LogTag;
         public MapObjectMotion Motion;
+
+        /// <summary>The current object's root colliders and the node each became (for its behaviours).</summary>
+        public readonly List<(SampledCollider, Node)> RootBuilt = new();
+        public bool CollectingRoot;
     }
 
     private static void BuildParts(Ctx ctx, string objectId, IReadOnlyList<PartGeometry> parts,
@@ -131,17 +167,37 @@ public static class MapObjectPhysics
             List<MapCollisionSpec> specs = ObjectCollision.Specs(local);
             if (specs.Count == 0) continue;
 
+            // §6: a screen hides whoever's centre is in it; a soft crown tagged skyCover hides from gulls.
+            if (local.Role == ColliderRoles.Screen || (local.Role == ColliderRoles.Soft && local.HasTag("skyCover")))
+            {
+                var zone = new MapHidingZone
+                {
+                    Position = origin, Rotation = rotation, SkyOnly = local.Role != ColliderRoles.Screen,
+                    Polygon = ObjectCollision.ToVectors(local.Outline()),
+                };
+                Name(zone, name, local.Role == ColliderRoles.Screen ? "screen" : "skycover");
+                physics.AddChild(zone);
+                if (pose != null) motion.Add(zone, pose, mirror: false);
+                result.HidingZones++;
+                if (ctx.CollectingRoot) ctx.RootBuilt.Add((frame.Apply(world), zone));
+            }
+
             switch (local.Role)
             {
                 case ColliderRoles.Solid:
                     solid ??= Body(physics, name, "solid", origin, rotation, Units.LayerGround, result, pose, motion);
                     AddShapes(solid, specs, oneWay: false, local);
                     result.ShapeCount += specs.Count;
+                    if (ctx.CollectingRoot) ctx.RootBuilt.Add((frame.Apply(world), solid));
                     break;
                 case ColliderRoles.OneWay:
                     oneWay ??= Body(physics, name, "oneway", origin, rotation, Units.LayerPlatform, result, pose, motion);
                     AddShapes(oneWay, specs, oneWay: true, local);
                     result.ShapeCount += specs.Count;
+                    if (ctx.CollectingRoot) ctx.RootBuilt.Add((frame.Apply(world), oneWay));
+                    break;
+                case ColliderRoles.Trigger:
+                    if (ctx.CollectingRoot) ctx.RootBuilt.Add((frame.Apply(world), null));   // a behaviour's own target
                     break;
                 case ColliderRoles.Soft:
                 {
@@ -152,6 +208,7 @@ public static class MapObjectPhysics
                     volume.Rotation = rotation;
                     Tag(volume, local);
                     physics.AddChild(volume);
+                    if (ctx.CollectingRoot) ctx.RootBuilt.Add((frame.Apply(world), volume));
                     if (pose != null)
                     {
                         motion.Add(volume, pose, mirror: false);

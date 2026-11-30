@@ -673,4 +673,119 @@ public partial class MapContentCheck
             Engine.TimeScale = scaleBefore;
         }
     }
+
+    // ---------------------------------------------------------------- behaviours, hiding, events (§6, §8, §9)
+
+    private const string BehavioursDemoMap = "res://Maps/Dev/behaviours_demo.json";
+    private const int MaxBehaviours = 12;
+
+    private static T Find<T>(Node root, string name) where T : Node
+    {
+        if (root is T t && root.Name.ToString().StartsWith(name, StringComparison.Ordinal)) return t;
+        foreach (Node c in root.GetChildren())
+            if (Find<T>(c, name) is T found) return found;
+        return null;
+    }
+
+    private async Task ProbeBehaviours()
+    {
+        // Data and registry agree on the names (a behaviour a kind names must have a class).
+        foreach (string type in MapBehaviourTypes.All)
+            Expect(MapBehaviourRegistry.IsKnown(type), $"behaviour '{type}' is listed for kinds but has no class (MapBehaviourRegistry)");
+
+        MapDocument doc = MapJson.Load(ProjectSettings.GlobalizePath(BehavioursDemoMap), out _);
+        Expect(doc != null, $"{BehavioursDemoMap}: does not load");
+        if (doc == null) return;
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        float floor = MapDocumentQueries.MainFloorY(doc, 0f);
+        float H(float metres) => floor - Units.Px(metres);   // y of a height above the floor
+
+        InputDefaults.Ensure();
+        int ticksBefore = Engine.PhysicsTicksPerSecond;
+        double scaleBefore = Engine.TimeScale;
+        Engine.PhysicsTicksPerSecond = 60 * ProbeSpeedUp;
+        Engine.TimeScale = ProbeSpeedUp;
+        var playtest = new MapPlaytestController();
+        try
+        {
+            await Ticks(1);
+            playtest.Initialize(doc);
+            AddChild(playtest);
+            var body = playtest.GetNode("Entities").GetChild(0) as CharacterController;
+            await Ticks(3);
+            (_, float feet) = BodyExtent(body);
+            Node physics = playtest.GetNode("Physics");
+            int behaviours = 0;
+            foreach (Node n in physics.GetChildren()) if (n.Name.ToString().Contains('_') && n is not CollisionObject2D && n is not Node2D) behaviours++;
+            Expect(behaviours <= MaxBehaviours, $"behaviours: {behaviours} ticking; the budget is {MaxBehaviours} (MapObjects.gdd §14)");
+
+            // temporary: holds a body 1.5 s, lets it through, is back 4 s later.
+            var cloud = Find<TemporaryBehaviour>(physics, "cloud_temporary");
+            Expect(cloud != null, "behaviours: the cloud has no temporary behaviour");
+            body.GlobalPosition = new Vector2(Units.Px(8f), H(4f) - feet - 4f);
+            body.Velocity = Vector2.Zero;
+            await Ticks(48);   // 0.8 s
+            bool heldAt08 = MathF.Abs(body.GlobalPosition.Y + feet - H(4f)) < Units.Px(0.3f);
+            await Ticks(66);   // 1.9 s
+            bool fellBy19 = body.GlobalPosition.Y + feet > H(4f) + Units.Px(1f) && cloud?.Solid == false;
+            await Ticks(240);  // +4 s
+            Expect(heldAt08 && fellBy19 && cloud?.Solid == true,
+                $"behaviours: the temporary cloud must hold a body (held {heldAt08}), drop it after 1.5 s (dropped {fellBy19}) and re-form after 4 s (solid {cloud?.Solid})");
+
+            // springboard: a landing throws a fighter to its height (±0.5 m).
+            body.GlobalPosition = new Vector2(Units.Px(15.5f), H(1f) - feet - Units.Px(1f));
+            body.Velocity = Vector2.Zero;
+            float apex = float.MaxValue;
+            for (int i = 0; i < 150; i++)
+            {
+                await Ticks(1);
+                apex = MathF.Min(apex, body.GlobalPosition.Y + feet);
+            }
+            float rose = (H(1f) - apex) / Units.PixelsPerMeter;
+            Expect(MathF.Abs(rose - 3f) <= 0.5f, $"behaviours: the springboard threw a body {rose:0.##} m (its launchM is 3 ± 0.5)");
+
+            // screen and sky cover (§6): the column hides from every foe, the crown from gulls only.
+            Vector2 inColumn = new(Units.Px(40.6f), H(1f)), inCrown = new(Units.Px(34f), H(3.5f)), open = new(Units.Px(22f), H(1f));
+            Expect(MapHiding.IsHidden(GetTree(), inColumn, skyCoverHides: false) && MapHiding.IsHidden(GetTree(), inColumn, skyCoverHides: true),
+                "hiding: a body behind the column must be hidden from every foe");
+            Expect(MapHiding.IsHidden(GetTree(), inCrown, skyCoverHides: true) && !MapHiding.IsHidden(GetTree(), inCrown, skyCoverHides: false),
+                "hiding: a body in a tree's crown must be hidden from gulls only");
+            Expect(!MapHiding.IsHidden(GetTree(), open, true), "hiding: a body in the open is seen");
+
+            // bell, shake, breakable: struck as a fighter's attack strikes a target.
+            var bell = Find<BellBehaviour>(physics, "bell_bell");
+            var bellTarget = Find<MapHitTarget>(physics, "bell_bell_target");
+            bellTarget?.TakeHit(new HitInfo { Damage = 10f }, bellTarget.GlobalPosition);
+            bellTarget?.TakeHit(new HitInfo { Damage = 10f }, bellTarget.GlobalPosition);
+            Expect(bell?.Rings == 1, $"behaviours: a hit must ring the bell once, and its cooldown hold the second ({bell?.Rings} rings)");
+            var tree = Find<ShakeBehaviour>(physics, "tree_shake");
+            Find<MapHitTarget>(physics, "tree_shake_target")?.TakeHit(new HitInfo { Damage = 10f }, Vector2.Zero);
+            Expect(tree?.Drops == 3, $"behaviours: a hit must shake 3 fruit from the tree ({tree?.Drops})");
+            var crate = Find<BreakableBehaviour>(physics, "crate_breakable");
+            MapHitTarget crateTarget = Find<MapHitTarget>(physics, "crate_break_target");
+            crateTarget?.TakeHit(new HitInfo { Damage = 20f }, Vector2.Zero);
+            bool standing = crate?.Broken == false;
+            crateTarget?.TakeHit(new HitInfo { Damage = 20f }, Vector2.Zero);
+            await Ticks(2);
+            Expect(standing && crate?.Broken == true && Find<StaticBody2D>(physics, "crate_solid") == null,
+                "behaviours: the crate (hp 30) must stand one 20-point hit and break on the second, its collider gone");
+
+            // §9: the tsunami comes after 4 calm seconds.
+            var runner = Find<MapEventRunner>(physics, "MapEvent_tsunami");
+            Expect(runner != null, "events: the behaviours demo's tsunami has no runner");
+            body.GlobalPosition = new Vector2(Units.Px(22f), H(0f) - feet - 4f);
+            int waited = 0;
+            while (runner != null && runner.Fired == 0 && waited < 60 * 8) { await Ticks(10); waited += 10; }
+            Expect(runner?.Fired >= 1, $"events: the tsunami did not come after {waited / 60f:0.#} calm seconds (calm {runner?.Calm:0.#} s)");
+            GD.Print($"  objects  behaviours: cloud holds/drops/re-forms · springboard {rose:0.##} m · column and crown hide · " +
+                     $"bell {bell?.Rings} ring · tree {tree?.Drops} fruit · crate broken {crate?.Broken} · tsunami after {waited / 60f:0.#} calm s");
+        }
+        finally
+        {
+            if (IsInstanceValid(playtest)) playtest.QueueFree();
+            await Ticks(1);
+            Engine.PhysicsTicksPerSecond = ticksBefore;
+            Engine.TimeScale = scaleBefore;
+        }
+    }
 }

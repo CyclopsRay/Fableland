@@ -1,0 +1,38 @@
+{
+  "id": "core.grey_springboard",
+  "displayName": "Springboard",
+  "realm": "core",
+  "category": "greybox",
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -96,
+          0
+        ],
+        [
+          96,
+          0
+        ]
+      ],
+      "tags": [
+        "awning"
+      ]
+    }
+  ],
+  "behaviours": [
+    {
+      "type": "springboard",
+      "launchM": 3
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "A greybox kind with a behaviour (MapObjects.gdd phase 5): each instance gives its own geometry; its Props tune the behaviour (same names)."
+  }
+}

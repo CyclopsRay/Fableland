@@ -1,0 +1,37 @@
+{
+  "id": "core.grey_bell",
+  "displayName": "Bell",
+  "realm": "core",
+  "category": "greybox",
+  "colliders": [
+    {
+      "role": "trigger",
+      "shape": "rect",
+      "center": [
+        0,
+        -64
+      ],
+      "size": [
+        96,
+        112
+      ]
+    }
+  ],
+  "behaviours": [
+    {
+      "type": "bell",
+      "radiusM": 10,
+      "knockback": 10,
+      "gullFleeSec": 5,
+      "crabAggroRadiusM": 20,
+      "cooldownSec": 20
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "A greybox kind with a behaviour (MapObjects.gdd phase 5): each instance gives its own geometry; its Props tune the behaviour (same names)."
+  }
+}

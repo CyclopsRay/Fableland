@@ -95,6 +95,28 @@ public static class MapDocumentQueries
         return false;
     }
 
+    /// <summary>The y (px) of the map's main floor: the row most ground columns top out on (rows 0–1
+    /// are side walls, not floor); <paramref name="fallback"/> when the battlefield has no ground
+    /// tile. Read from the document, so it is known before physics runs (the arena, map events).</summary>
+    public static float MainFloorY(MapDocument document, float fallback)
+    {
+        MapLayerData battlefield = Battlefield(document);
+        if (battlefield?.Tiles == null) return fallback;
+        var top = new Dictionary<int, int>();
+        foreach (PlacedTile tile in battlefield.Tiles)
+        {
+            if (tile?.DefId == null || !tile.DefId.StartsWith("ground.", System.StringComparison.Ordinal)) continue;
+            top[tile.X] = top.TryGetValue(tile.X, out int y) ? System.Math.Min(y, tile.Y) : tile.Y;
+        }
+        var votes = new Dictionary<int, int>();
+        foreach (int row in top.Values)
+            if (row > 1) votes[row] = votes.TryGetValue(row, out int n) ? n + 1 : 1;
+        int best = -1, bestVotes = 0;
+        foreach (var vote in votes)
+            if (vote.Value > bestVotes || (vote.Value == bestVotes && vote.Key > best)) { best = vote.Key; bestVotes = vote.Value; }
+        return best < 0 ? fallback : best * MapGrid.PixelsPerCell;
+    }
+
     /// <summary>Total placed tiles across every layer.</summary>
     public static int TileCount(MapDocument doc)
     {

@@ -85,23 +85,40 @@ public partial class MapObjectShots : Node2D
 
         // The fighter, dropped on each spot.
         Camera2D follow = body?.GetNodeOrNull<Camera2D>("Camera2D");
+        // A spot is label:x:h[:ticks[:target]] — drop the fighter at (x, h) metres, strike the named
+        // hit target (a bell, a tree, a crate: MapObjects.gdd §8) if one is given, wait `ticks`
+        // physics ticks (default 90; "-" keeps the fighter where the last spot left it), shoot.
         foreach (string spot in spotsArg.Split(';', StringSplitOptions.RemoveEmptyEntries))
         {
             string[] p = spot.Split(':');
             if (p.Length < 3 || body == null) continue;
-            float x = Units.Px(float.Parse(p[1], CultureInfo.InvariantCulture));
-            float h = Units.Px(float.Parse(p[2], CultureInfo.InvariantCulture));
-            body.GlobalPosition = new Vector2(x, floorY - h - Units.Px(2.5f));
-            body.Velocity = Vector2.Zero;
+            int ticks = p.Length > 3 && int.TryParse(p[3], out int n) ? n : 90;
+            if (p[1] != "-")
+            {
+                float x = Units.Px(float.Parse(p[1], CultureInfo.InvariantCulture));
+                float h = Units.Px(float.Parse(p[2], CultureInfo.InvariantCulture));
+                body.GlobalPosition = new Vector2(x, floorY - h - Units.Px(2.5f));
+                body.Velocity = Vector2.Zero;
+            }
+            if (p.Length > 4 && FindNamed(playtest, p[4]) is ICombatTarget target)
+                target.TakeHit(new HitInfo { Damage = 40f }, target.GlobalPosition);
             follow?.MakeCurrent();
             follow?.ResetSmoothing();
-            for (int i = 0; i < 90; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            for (int i = 0; i < ticks; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
             follow?.ResetSmoothing();
             await Frames(3);
             Save(outDir, $"{p[0]}_{tag}");
         }
         GD.Print($"MapObjectShots: done ({outDir})");
         GetTree().Quit();
+    }
+
+    private static Node FindNamed(Node root, string name)
+    {
+        if (root.Name.ToString() == name) return root;
+        foreach (Node c in root.GetChildren())
+            if (FindNamed(c, name) is Node found) return found;
+        return null;
     }
 
     private async System.Threading.Tasks.Task Frames(int n)

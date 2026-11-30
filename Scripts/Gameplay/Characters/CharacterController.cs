@@ -719,6 +719,16 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		Velocity = (_intentVel + _externalVel) * LocalTime.ClampRate(LocalTimeRate);
 	}
 
+	/// <summary>A map piece throws this body upward (a springboard, MapObjects.gdd §8): its own
+	/// vertical velocity becomes <paramref name="upSpeed"/> px/s upward, as a jump's would, and it
+	/// leaves the floor this tick. Not a kit's business — the map calls it.</summary>
+	public void Launch(float upSpeed)
+	{
+		if (_dead || upSpeed <= 0f) return;
+		_intentVel.Y = -upSpeed;
+		Velocity = (_intentVel + _externalVel) * LocalTime.ClampRate(LocalTimeRate);
+	}
+
 	/// <summary>Capture both velocity channels for a temporal rewind. A total Velocity alone
 	/// loses the distinction between controllable intent and decaying external impulses.</summary>
 	protected (Vector2 Intent, Vector2 External) CaptureMovementVelocityState() => (_intentVel, _externalVel);

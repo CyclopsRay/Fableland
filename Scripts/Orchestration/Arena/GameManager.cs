@@ -568,27 +568,8 @@ public partial class GameManager : Node2D
     /// on (full-height side walls ignored) — the broad floor a fight happens on, not a ledge
     /// or a tower. Read from the document, so it is known before physics has run.
     /// </summary>
-    public static float MainFloorY(MapDocument document)
-    {
-        MapLayerData battlefield = null;
-        foreach (MapLayerData layer in document?.Layers ?? new System.Collections.Generic.List<MapLayerData>())
-            if (layer.Role == MapLayerData.RoleBattlefield) { battlefield = layer; break; }
-        if (battlefield == null) return ArenaBuilder.GroundTopY;
-
-        var top = new System.Collections.Generic.Dictionary<int, int>();
-        foreach (PlacedTile tile in battlefield.Tiles)
-        {
-            if (tile?.DefId == null || !tile.DefId.StartsWith("ground.", System.StringComparison.Ordinal)) continue;
-            top[tile.X] = top.TryGetValue(tile.X, out int y) ? Mathf.Min(y, tile.Y) : tile.Y;
-        }
-        var votes = new System.Collections.Generic.Dictionary<int, int>();
-        foreach (int row in top.Values)
-            if (row > 1) votes[row] = votes.TryGetValue(row, out int n) ? n + 1 : 1;   // row ≤ 1: a side wall
-        int best = -1, bestVotes = 0;
-        foreach (var vote in votes)
-            if (vote.Value > bestVotes || (vote.Value == bestVotes && vote.Key > best)) { best = vote.Key; bestVotes = vote.Value; }
-        return best < 0 ? ArenaBuilder.GroundTopY : best * MapGrid.PixelsPerCell;
-    }
+    public static float MainFloorY(MapDocument document) =>
+        MapDocumentQueries.MainFloorY(document, ArenaBuilder.GroundTopY);
 
     private static void ClearChildren(Node parent)
     {
@@ -1409,6 +1390,8 @@ public partial class GameManager : Node2D
 
     private bool IsEligibleFoeSpawn(CombatMapSpawnPoint point, bool aerial)
     {
+        // A nest object may serve one foe type (MapObjects.gdd §5, its `foe` prop): crab or gull.
+        if (point.Foe != null && point.Foe != (aerial ? "gull" : "crab")) return false;
         if (!aerial)
         {
             int? maxY = _authoredFoeSpawnRules?.CrabMaxCellY;

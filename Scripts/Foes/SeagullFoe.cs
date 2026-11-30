@@ -176,6 +176,9 @@ public partial class SeagullFoe : BaseFoe
         PlayAnim("poop", restart: true);              // NOTE(animation): the strain of the drop
     }
 
+    /// <summary>A gull looks down from the air: a tree's crown (sky cover) hides a body from it.</summary>
+    protected override bool SkyCoverHides => true;
+
     // ── Sight: movement-facing cone, 60°/10 m (120°/12 m improved) ──────────────────
     protected override bool CanSeePlayer(CharacterController player)
     {

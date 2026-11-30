@@ -1,4 +1,5 @@
 using Godot;
+using Fableland.MapCreation.Runtime;
 using Fableland.Data;
 using Fableland.Debug;
 using System.Collections.Generic;
@@ -461,7 +462,10 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         if (_sightTimer > 0f) return;
         _sightTimer = SightInterval;
 
-        bool seen = player != null && InSightRange(player) && CanSeePlayer(player);
+        // A body behind a screen (or, for a foe that flies, under sky cover) is not seen
+        // (MapObjects.gdd §6): the usual misses follow and the foe gives up on it.
+        bool seen = player != null && InSightRange(player) && CanSeePlayer(player) &&
+                    !MapHiding.IsHidden(GetTree(), player.GlobalPosition, SkyCoverHides);
         if (seen) { EnterAggro(); _missCount = 0; }             // hit → aggro, reset misses
         else if (State == FoeState.Aggro)                        // misses counted only while AGGRO
         {
@@ -471,6 +475,19 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
             // player now (the Black Prison, PumpKing.gdd).
             if (_missCount >= 3 || _sightLimits.Count > 0) { State = FoeState.Patrol; _missCount = 0; }
         }
+    }
+
+    /// <summary>Whether sky cover (a tree's crown, tag `skyCover`) hides a body from this foe:
+    /// true for a foe that looks down from the air (the gull). Screens hide from every foe.</summary>
+    protected virtual bool SkyCoverHides => false;
+
+    /// <summary>A map piece turns this foe on the player now (a bell rung within reach,
+    /// MapObjects.gdd §8), as if it had seen them.</summary>
+    public void Provoke()
+    {
+        if (!FoeStats.HasAggro(CurrentLevel)) return;
+        _missCount = 0;
+        EnterAggro();
     }
 
     /// <summary>Turn on the player. Raises <c>aggro</c> once, on the change — not on every

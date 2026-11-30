@@ -46,6 +46,20 @@ public partial class TsunamiTrigger : Area2D
     /// <summary>Controller-only arming gate. The trigger never owns duration/cooldown data.</summary>
     public void SetArmed(bool armed) { _armed = armed; QueueRedraw(); }
 
+    /// <summary>Whether the environment has armed it (calm, not sweeping, not recovering).</summary>
+    public bool Armed => _armed;
+
+    /// <summary>Starts the tsunami without a body walking in: a map event fires it (MapObjects.gdd
+    /// §9 — the calm and linger triggers). Does nothing while disarmed.</summary>
+    public bool Fire()
+    {
+        if (!_armed || TsunamiScene == null || Activated == null) return false;
+        _armed = false;
+        Activated.Invoke(this);
+        QueueRedraw();
+        return true;
+    }
+
     public override void _Draw()
     {
         var rect = new Rect2(-BoxSize / 2f, BoxSize);
