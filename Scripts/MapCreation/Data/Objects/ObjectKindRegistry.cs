@@ -470,6 +470,29 @@ public static class ObjectKindRegistry
             ValidateSockets(p.Sockets, where, fail);
             ValidateParts(p.Parts, prefix + p.Name + "/", projectRoot, fail);
         }
+        foreach (PartDef p in parts)
+            if (p?.Motion?.Follows is string lead)
+                foreach (string problem in FollowerProblems(p.Motion, parts.Find(q => q?.Name == lead)?.Motion))
+                    fail($"part '{prefix}{p.Name}' : {problem}");
+    }
+
+    /// <summary>What is wrong with a part that follows another (§7): its leader must be a part beside
+    /// it that moves on the clock (not still, struck or itself a follower), of its type, and what the
+    /// follower takes from it must be a well-formed motion. Kinds and maps (a copy's leader) alike.</summary>
+    public static List<string> FollowerProblems(MotionDef follower, MotionDef leader)
+    {
+        var problems = new List<string>();
+        if (follower?.Follows == null) return problems;
+        if (leader == null)
+            problems.Add($"follows '{follower.Follows}', which is not a moving part beside it");
+        else if (leader.Follows != null || ObjectMotion.IsStruck(leader))
+            problems.Add($"follows '{follower.Follows}', which {(leader.Follows != null ? "follows another itself" : "is struck")}: a leader moves on the clock");
+        else if (leader.Type != follower.Type)
+            problems.Add($"follows '{follower.Follows}', a {leader.Type}, as a {follower.Type}: a follower's type is its leader's");
+        else
+            foreach (string problem in ObjectMotion.Problems(leader.FollowedOn(follower.Axis)))
+                problems.Add($"following '{follower.Follows}': {problem}");
+        return problems;
     }
 
     public static bool IsKindId(string id)

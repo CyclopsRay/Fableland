@@ -92,6 +92,7 @@ public partial class ObjectEditorCheck : Node
         // The palette's classification and the library built on it (§10a).
         CheckCatalogue();
         await CheckLibrary(prefs);
+        CheckCopyClock();
 
         // Place: arm a kind, click.
         _state.ObjectBrushKind = "vk.castle_tub_tree";
@@ -205,6 +206,42 @@ public partial class ObjectEditorCheck : Node
 
         _editor.QueueFree();
         await Frames(1);
+    }
+
+    /// <summary>§7: the canvas runs each copy on its own clock (`PhaseSec`) — of two windmills, the one
+    /// 4.5 s ahead shows its sails' sockets where the other's are 4.5 s later (a quarter turn on), not
+    /// where they are now. A layer of its own: the document is untouched.</summary>
+    private void CheckCopyClock()
+    {
+        var layer = new MapLayerData
+        {
+            Role = MapLayerData.RoleBattlefield, GridW = 80, GridH = 40,
+            Objects = new List<PlacedObject>
+            {
+                new() { Id = "w1", Kind = "vk.windmill", X = Units.Px(20f), Y = Units.Px(30f) },
+                new() { Id = "w2", Kind = "vk.windmill", X = Units.Px(50f), Y = Units.Px(30f), PhaseSec = 4.5f },
+            },
+        };
+        double before = _state.MotionTime;
+        Dictionary<string, Vector2> Tips(double t)
+        {
+            _state.MotionTime = t;
+            var tips = new Dictionary<string, Vector2>(StringComparer.Ordinal);
+            foreach ((PlacedObject owner, string socket, Vector2 world) in _view.SocketsOf(layer))
+                if (socket.StartsWith("sails/", StringComparison.Ordinal)) tips[owner.Id + ":" + socket] = world - new Vector2(owner.X, owner.Y);
+            return tips;
+        }
+        Dictionary<string, Vector2> now = Tips(2.0), later = Tips(6.5);
+        _state.MotionTime = before;
+        bool shifted = now.Count == 8, apart = false;
+        foreach ((string key, Vector2 at) in now)
+        {
+            if (!key.StartsWith("w2:", StringComparison.Ordinal)) continue;
+            string twin = "w1:" + key.Substring(3);
+            shifted &= later.TryGetValue(twin, out Vector2 ahead) && ahead.DistanceTo(at) < 0.05f;
+            apart |= now.TryGetValue(twin, out Vector2 same) && same.DistanceTo(at) > Units.Px(1f);
+        }
+        Expect(shifted && apart, $"the canvas runs each copy on its own clock: a windmill 4.5 s ahead shows its sails where the other's are 4.5 s later ({now.Count} sail sockets)");
     }
 
     // ---------------------------------------------------------------- the object library (§10a)

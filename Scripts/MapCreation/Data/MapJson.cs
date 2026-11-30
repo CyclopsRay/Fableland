@@ -43,7 +43,12 @@ public static partial class MapJson
         if (doc.Bounds == MapBounds.Open) doc.Bounds = null;
         if (doc.Layers != null)
             foreach (MapLayerData layer in doc.Layers)
+            {
                 if (layer?.Objects is { Count: 0 }) layer.Objects = null;
+                if (layer?.Objects != null)
+                    foreach (PlacedObject o in layer.Objects)
+                        if (o?.PartMotions is { Count: 0 }) o.PartMotions = null;   // §7: an emptied say is no say
+            }
         if (doc.Version >= MapDocument.CurrentVersion) doc.Version = MapDocument.FormatVersionFor(doc);
     }
 

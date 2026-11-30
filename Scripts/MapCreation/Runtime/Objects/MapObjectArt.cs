@@ -63,40 +63,46 @@ public static class MapObjectArt
         else AddGreybox(host, ObjectPlacement.LocalColliders(o, kind));
 
         ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
-        if (geometry != null) AddParts(host, geometry.Parts, drawColliders: kind.Art == null && !kind.IsAdapter, motion, o.Id);
+        if (geometry != null)
+            AddParts(host, geometry.Parts, drawColliders: kind.Art == null && !kind.IsAdapter, motion, o.Id, new CopyMotion(kind, o), "");
 
         if (HasScreen(o, kind)) host.ZIndex = MapVisualBuilder.CloseviewZIndex;
         return host;
     }
 
-    private static void AddParts(Node2D parent, IReadOnlyList<PartGeometry> parts, bool drawColliders, MapObjectMotion motion, string objectId)
+    private static void AddParts(Node2D parent, IReadOnlyList<PartGeometry> parts, bool drawColliders, MapObjectMotion motion,
+        string objectId, CopyMotion copy, string prefix)
     {
         foreach (PartGeometry part in parts)
         {
-            // The rest pose (t = 0); a moving part is posed by its motion driver (§7).
-            ObjectFrame pose = ObjectPlacement.PartFrame(ObjectFrame.Identity, part.Def, 0);
+            PartDef def = part.Def;
+            string path = prefix + def.Name;
+            // The part's motion as this copy runs it (its own for the part, its clock, §7): its pose at
+            // the fight's start; a moving part is then posed by its motion driver.
+            MotionDef m = copy.Part(def, path);
+            ObjectFrame pose = ObjectPlacement.PartFrameAt(ObjectFrame.Identity, def, m, copy.At(m, 0));
             var node = new Node2D
             {
-                Name = "Part_" + part.Def.Name,
+                Name = "Part_" + def.Name,
                 Position = ObjectCollision.ToVector(pose.Origin),
                 RotationDegrees = pose.RotDeg,
+                Scale = new Vector2(1f, copy.Stretch(m, 0)),
             };
-            node.SetMeta("map_part", part.Def.Name);
-            if (part.Def.Art != null) AddSprite(node, part.Def.Art);
+            node.SetMeta("map_part", def.Name);
+            if (def.Art != null) AddSprite(node, def.Art);
             else if (drawColliders) AddGreybox(node, part.Colliders);
             parent.AddChild(node);
-            if (motion != null && part.Def.Motion != null)
+            if (motion != null && m != null)
             {
-                PartDef def = part.Def;   // a part's pose in its parent's frame, at fight time
-                MotionDef m = def.Motion;
-                // A struck part (the bell) is posed by the time since its object was struck.
+                // A part's pose in its parent's frame at fight time, on this copy's clock — except a
+                // struck part (the bell), posed by the time since its object was struck.
                 Func<double, ObjectFrame> posed = ObjectMotion.IsStruck(m)
-                    ? t => ObjectPlacement.PartFrame(ObjectFrame.Identity, def, motion.SinceStrike(objectId, t))
-                    : t => ObjectPlacement.PartFrame(ObjectFrame.Identity, def, t);
-                Func<double, float> stretch = m.Type == ObjectMotion.Flicker && m.Stretch != 0f ? t => ObjectMotion.Stretch(m, t) : null;
+                    ? t => ObjectPlacement.PartFrameAt(ObjectFrame.Identity, def, m, motion.SinceStrike(objectId, t))
+                    : t => ObjectPlacement.PartFrameAt(ObjectFrame.Identity, def, m, copy.At(m, t));
+                Func<double, float> stretch = m.Type == ObjectMotion.Flicker && m.Stretch != 0f ? t => copy.Stretch(m, t) : null;
                 motion.Add(node, posed, mirror: false, stretch);
             }
-            AddParts(node, part.Parts, drawColliders, motion, objectId);
+            AddParts(node, part.Parts, drawColliders, motion, objectId, copy, path + "/");
         }
     }
 

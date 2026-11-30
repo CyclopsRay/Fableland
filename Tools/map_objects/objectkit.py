@@ -270,7 +270,7 @@ PX = 64.0   # px per metre (Units.PixelsPerMeter)
 
 # The engine's motion fields in the order the game writes them (MotionDef, ObjectKind.cs).
 MOTION_KEYS = ("type", "degPerSec", "phaseDeg", "amplitudeDeg", "periodSec", "phase", "amplitude", "points",
-               "speed", "mode", "holdSec", "easing", "axis", "settleSec", "stretch")
+               "speed", "mode", "holdSec", "easing", "follows", "axis", "settleSec", "stretch")
 
 # A sidecar types some of a motion's numbers (`degPerSecond`, `ampM`, `periodS`, `deg`) and leaves the
 # rest to its `note`; those are made numbers once, here (MapObjects.gdd §7, Decisions 2026-12-01).
@@ -284,9 +284,11 @@ ART_MOTIONS = {
 }
 
 # Paths a sidecar leaves to the map ("the map sets the loop"): per kind, per part, the stops of the
-# part's PIVOT in the KIND's frame (px from the kind's pivot, +y down) and the path's timing. A part
-# that `follows` another takes the same points on one `axis`, so it is over (or beside) it at every
-# instant — a trolley on its rail over the load it carries.
+# part's PIVOT in the KIND's frame (px from the kind's pivot, +y down) and the path's timing — the
+# kind's default; a map gives a copy its own (`PartMotions`). A part that `follows` another is written
+# as a follower (`follows`, `axis`): the engine gives it its leader's motion — as each copy runs it —
+# on that axis, so it is over (or beside) it at every instant: a trolley on its rail over the load it
+# carries, whatever loop the map sets (MapObjects.gdd §7).
 ART_PATHS = {
     "vk.crane": {
         # Blueprint S2: "lifted on the quay, carried over the water, lowered to the boats and back
@@ -330,15 +332,14 @@ def _motion_from_art(m, kind_id, part=None, parts=None):
         own = ART_PATHS.get(kind_id, {}).get(part)
         if own is None:
             raise SystemExit(f"{kind_id}: part '{part}' has a path with no stops — add them to ART_PATHS")
-        leader = own
         if own.get("follows"):
-            leader = ART_PATHS[kind_id][own["follows"]]
-            led = next(q for q in parts if q["name"] == own["follows"])
-            origin = led["at"]
+            if own["follows"] not in ART_PATHS[kind_id] or "follows" in ART_PATHS[kind_id][own["follows"]]:
+                raise SystemExit(f"{kind_id}: part '{part}' follows '{own['follows']}', which has no stops of its own")
+            out["follows"] = own["follows"]
         else:
             origin = next(q for q in parts if q["name"] == part)["at"]
-        out.update({k: v for k, v in leader.items() if k not in ("stops", "follows")})
-        out["points"] = [[num(x - origin[0]), num(y - origin[1])] for x, y in leader["stops"]]
+            out.update({k: v for k, v in own.items() if k != "stops"})
+            out["points"] = [[num(x - origin[0]), num(y - origin[1])] for x, y in own["stops"]]
         if own.get("axis"):
             out["axis"] = own["axis"]
     else:

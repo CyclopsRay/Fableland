@@ -108,6 +108,18 @@ public static class ObjectMotion
         if (!IsKnown(m.Type)) { problems.Add($"unknown motion '{m.Type}'"); return problems; }
         if (m.Axis != null && (m.Type != Path || (m.Axis != "x" && m.Axis != "y")))
             problems.Add($"a {m.Type} motion's axis '{m.Axis}': only a path takes one, x or y");
+        if (m.Follows != null)
+        {
+            // A follower takes its leader's numbers (CopyMotion.Part): whether its leader is beside it,
+            // moves on the clock and is of its type is the registry's to say.
+            if (m.Follows.Length == 0 || m.Follows.Contains('/'))
+                problems.Add($"follows '{m.Follows}': name a part beside this one");
+            if (m.DegPerSec != 0f || m.PhaseDeg != 0f || m.AmplitudeDeg != 0f || m.PeriodSec != 0f || m.Phase != 0f ||
+                m.Amplitude != null || m.Points != null || m.Speed != 0f || m.Mode != null || m.HoldSec != 0f ||
+                m.Easing != null || m.SettleSec != 0f || m.Stretch != 0f)
+                problems.Add($"a motion that follows '{m.Follows}' takes its leader's numbers: give only its type and axis");
+            return problems;
+        }
         if (m.SettleSec != 0f && (m.Type != Pendulum || m.SettleSec < 0f))
             problems.Add($"a {m.Type} motion's settleSec {m.SettleSec}: only a pendulum is struck, for a positive time");
         if (m.Stretch != 0f && (m.Type != Flicker || m.Stretch < 0f || m.Stretch > 0.5f))

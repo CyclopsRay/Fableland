@@ -284,7 +284,7 @@ public sealed class PartDef
 /// <summary>§7 — a motion: a pure function of fight time (<see cref="ObjectMotion"/>).</summary>
 public sealed class MotionDef
 {
-    /// <summary>rotate · pendulum · bob · path.</summary>
+    /// <summary>rotate · pendulum · bob · path · flicker.</summary>
     public string Type { get; set; } = "";
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public float DegPerSec { get; set; }
@@ -312,6 +312,12 @@ public sealed class MotionDef
     /// <summary>path: linear · smooth.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string Easing { get; set; }
 
+    /// <summary>A part's motion only: the name of a sibling part whose motion this one takes — as each
+    /// placed copy runs it (<see cref="CopyMotion"/>, a map's <see cref="PlacedObject.PartMotions"/>) —
+    /// on its own <see cref="Axis"/>. A follower gives only its type (its leader's), this and an axis:
+    /// the crane's trolley follows its net on x, so a map that sets the net's loop moves the trolley too.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string Follows { get; set; }
+
     /// <summary>path: `x` or `y` — move along that axis only, on the WHOLE path's timing. A trolley on
     /// its rail takes its load's path with `axis: x` and stays over it at every instant (the crane).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string Axis { get; set; }
@@ -326,6 +332,16 @@ public sealed class MotionDef
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement> Extra { get; set; }
+
+    /// <summary>This motion as a follower takes it (§7): the same numbers on <paramref name="axis"/>
+    /// (null keeps this motion's own), following nothing itself. A new object; this one is untouched.</summary>
+    public MotionDef FollowedOn(string axis)
+    {
+        var copy = (MotionDef)MemberwiseClone();
+        copy.Axis = axis ?? Axis;
+        copy.Follows = null;
+        return copy;
+    }
 }
 
 /// <summary>§8 — an interactive behaviour, found by <see cref="Type"/> in a registry. Its other

@@ -146,21 +146,26 @@ public partial class GridView
         }
 
         ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
-        if (geometry != null) DrawPartArt(geometry.Parts, frame, modulate, look == null);
+        if (geometry != null) DrawPartArt(geometry.Parts, frame, modulate, look == null, new CopyMotion(kind, o), "");
     }
 
-    private void DrawPartArt(IReadOnlyList<PartGeometry> parts, ObjectFrame parent, Color modulate, bool drawColliders)
+    /// <summary>A copy's parts at the preview time, each moved as THIS copy runs it (its clock, its
+    /// own part motions, §7).</summary>
+    private void DrawPartArt(IReadOnlyList<PartGeometry> parts, ObjectFrame parent, Color modulate, bool drawColliders,
+        CopyMotion copy, string prefix)
     {
         foreach (PartGeometry part in parts)
         {
-            ObjectFrame frame = ObjectPlacement.PartFrame(parent, part.Def, T);
+            string path = prefix + part.Def.Name;
+            MotionDef m = copy.Part(part.Def, path);
+            ObjectFrame frame = ObjectPlacement.PartFrameAt(parent, part.Def, m, copy.At(m, T));
             if (part.Def.Art?.Sprite is string sprite && ResourceLoader.Load<Texture2D>(sprite) is Texture2D texture)
             {
                 MapPoint pivot = part.Def.Art.PivotPoint;
                 Vector2 size = texture.GetSize();
                 float frameW = size.X / part.Def.Art.FrameCount;
                 // A flicker stretches the art along the part's own y about its pivot (a look, §7).
-                float stretch = ObjectMotion.Stretch(part.Def.Motion, T);
+                float stretch = copy.Stretch(m, T);
                 DrawSetTransformMatrix(ViewTransform * FrameTransform(frame) * new Transform2D(0f, new Vector2(1f, stretch), 0f, Vector2.Zero));
                 DrawTextureRectRegion(texture, new Rect2(-pivot.X, -pivot.Y, frameW, size.Y), new Rect2(0f, 0f, frameW, size.Y), modulate);
                 DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
@@ -169,7 +174,7 @@ public partial class GridView
             {
                 foreach (SampledCollider c in part.Colliders) DrawCollider(frame.Apply(c), modulate.A, filled: true);
             }
-            DrawPartArt(part.Parts, frame, modulate, drawColliders);
+            DrawPartArt(part.Parts, frame, modulate, drawColliders, copy, path + "/");
         }
     }
 
@@ -281,25 +286,25 @@ public partial class GridView
                     MapPoint p = frame.Apply(s.Point);
                     result.Add((o, s.Name, new Vector2(p.X, p.Y)));
                 }
-            AddPartSockets(kind.Parts, frame, "", o, result, T);
+            AddPartSockets(kind.Parts, frame, "", o, result, T, new CopyMotion(kind, o));
         }
         return result;
     }
 
     private static void AddPartSockets(List<PartDef> parts, ObjectFrame parent, string prefix, PlacedObject owner,
-        List<(PlacedObject, string, Vector2)> result, double t)
+        List<(PlacedObject, string, Vector2)> result, double t, CopyMotion copy)
     {
         if (parts == null) return;
         foreach (PartDef part in parts)
         {
-            ObjectFrame frame = ObjectPlacement.PartFrame(parent, part, t);
+            ObjectFrame frame = ObjectPlacement.PartFrame(parent, part, t, copy, prefix + part.Name);
             if (part.Sockets != null)
                 foreach (SocketDef s in part.Sockets)
                 {
                     MapPoint p = frame.Apply(s.Point);
                     result.Add((owner, prefix + part.Name + "/" + s.Name, new Vector2(p.X, p.Y)));
                 }
-            AddPartSockets(part.Parts, frame, prefix + part.Name + "/", owner, result, t);
+            AddPartSockets(part.Parts, frame, prefix + part.Name + "/", owner, result, t, copy);
         }
     }
 

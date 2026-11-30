@@ -44,16 +44,25 @@ public static partial class MapJson
             new() { Id = "o3", Kind = "core.grey_oneway", X = 1024f, Y = 960f,
                 Geometry = new ColliderDef { Shape = ColliderShapes.Polyline, Points = new[] { new[] { -128f, 0f }, new[] { 128f, -48f } }, Tags = new List<string> { "ledge" } },
                 Motion = new MotionDef { Type = ObjectMotion.Bob, Amplitude = new[] { 0f, 12f }, PeriodSec = 4f } },
+            // §7: a copy's clock and its parts' own motions (a null one stops the part).
+            new() { Id = "o4", Kind = "vk.crane", X = 2048f, Y = 1536f, PhaseSec = 2.5f,
+                PartMotions = new Dictionary<string, MotionDef>
+                {
+                    ["net"] = new MotionDef { Type = ObjectMotion.Path, Points = new[] { new[] { 0f, 0f }, new[] { 0f, 300f } }, PeriodSec = 18f, Mode = "pingpong" },
+                    ["trolley"] = null,
+                } },
+            new() { Id = "o5", Kind = "vk.crane", X = 3072f, Y = 1536f, PartMotions = new Dictionary<string, MotionDef>() },
         };
         string text = WriteToTemp(doc, out MapDocument back, failures);
         Check(text != null && text.Contains("\"Version\": 4"), "a map with objects must be written as format 4");
-        Check(text != null && !text.Contains("\"Rot\": 0") && !text.Contains("\"FlipX\": false"),
-            "an object's defaults must not be written");
+        Check(text != null && !text.Contains("\"Rot\": 0") && !text.Contains("\"FlipX\": false") &&
+              !text.Contains("\"PhaseSec\": 0") && !text.Contains("\"PartMotions\": {}"),
+            "an object's defaults must not be written (an emptied PartMotions included)");
         if (back == null) { failures.Add("objects round-trip: the format-4 map did not load"); return failures; }
         foreach (string difference in Differences(doc, back)) failures.Add("objects round-trip: " + difference);
         MapLayerData backField = MapDocumentQueries.Battlefield(back);
-        Check(backField.Objects is { Count: 3 }, "three objects must come back");
-        if (backField.Objects is { Count: 3 })
+        Check(backField.Objects is { Count: 5 }, "five objects must come back");
+        if (backField.Objects is { Count: 5 })
         {
             PlacedObject a = backField.Objects[0], b = backField.Objects[1], c = backField.Objects[2];
             Check(a.Kind == "vk.castle_gatehouse" && a.X == 768.5f && a.Y == 1536f && a.Rot == -12.5f && a.FlipX,
@@ -62,6 +71,11 @@ public static partial class MapJson
             Check(c.Geometry?.Shape == ColliderShapes.Polyline && c.Geometry.Points?.Length == 2 &&
                   c.Geometry.Points[1][1] == -48f && c.Geometry.Tags?[0] == "ledge", "a greybox geometry");
             Check(c.Motion?.Type == ObjectMotion.Bob && c.Motion.Amplitude?[1] == 12f && c.Motion.PeriodSec == 4f, "a motion");
+            PlacedObject d = backField.Objects[3], e = backField.Objects[4];
+            Check(d.PhaseSec == 2.5f && d.PartMotions is { Count: 2 } && d.PartMotions["net"]?.PeriodSec == 18f &&
+                  d.PartMotions["net"].Points?[1][1] == 300f && d.PartMotions.ContainsKey("trolley") && d.PartMotions["trolley"] == null,
+                "a copy's PhaseSec and part motions (a null one kept as a stop)");
+            Check(e.PhaseSec == 0f && e.PartMotions == null, "an emptied PartMotions comes back as none");
         }
         Check(back.Bounds == MapBounds.Sealed, "bounds");
         Check(back.Events is { Count: 1 } && back.Events[0].Trigger?.CalmSeconds == 25f &&
