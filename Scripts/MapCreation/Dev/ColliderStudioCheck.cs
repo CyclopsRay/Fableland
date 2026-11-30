@@ -97,6 +97,31 @@ public partial class ColliderStudioCheck : Node
         Expect(studio.Kind.Colliders.Count == before + 6, $"rect, circle, capsule, polygon, polyline and bezier each made a shape ({studio.Kind.Colliders.Count - before})");
         foreach (ColliderDef c in studio.Kind.Colliders.GetRange(before, studio.Kind.Colliders.Count - before))
             Expect(ColliderSampling.Sample(c, null, out string err) != null, $"a studio {c.Shape} samples: {err}");
+
+        // The basic shapes as the owner asked (2026-12-01): a dragged box is an ellipse, Shift makes
+        // it a circle; Shift makes a rectangle square; a polygon is its clicked points, closed.
+        int shapes = studio.Kind.Colliders.Count;
+        Drag(studio, ColliderStudio.StudioTool.Ellipse, new Vector2(100f, -100f), new Vector2(160f, -60f));
+        ColliderDef oval = studio.Kind.Colliders[^1];
+        Expect(studio.Kind.Colliders.Count == shapes + 1 && oval.Shape == ColliderShapes.Ellipse && oval.Size?[0] == 60f && oval.Size?[1] == 40f &&
+               oval.Center?[0] == 130f && oval.Center?[1] == -80f, $"a dragged box makes an ellipse in it ({oval.Shape} {oval.Size?[0]}×{oval.Size?[1]})");
+        Drag(studio, ColliderStudio.StudioTool.Ellipse, new Vector2(100f, -100f), new Vector2(160f, -80f), shift: true);
+        ColliderDef round = studio.Kind.Colliders[^1];
+        Expect(round.Shape == ColliderShapes.Circle && round.Radius == 30f && round.Center?[0] == 130f && round.Center?[1] == -70f,
+            $"Shift makes the ellipse a circle ({round.Shape} r {round.Radius} at {round.Center?[0]}, {round.Center?[1]})");
+        Drag(studio, ColliderStudio.StudioTool.Rect, new Vector2(0f, 0f), new Vector2(-50f, -20f), shift: true);
+        ColliderDef square = studio.Kind.Colliders[^1];
+        Expect(square.Shape == ColliderShapes.Rect && square.Size?[0] == 50f && square.Size?[1] == 50f && square.Center?[0] == -25f && square.Center?[1] == -25f,
+            $"Shift makes the rectangle a square, grown from where the drag began ({square.Size?[0]}×{square.Size?[1]})");
+        studio.SetTool(ColliderStudio.StudioTool.Polygon);
+        foreach (Vector2 p in new[] { new Vector2(0f, -300f), new Vector2(40f, -300f), new Vector2(60f, -330f), new Vector2(20f, -360f) }) studio.Press(p);
+        studio.FinishPen();
+        ColliderDef many = studio.Kind.Colliders[^1];
+        Expect(many.Shape == ColliderShapes.Polygon && many.Points?.Length == 4, "clicked points and Enter close a four-sided polygon");
+        foreach (ColliderDef c in studio.Kind.Colliders.GetRange(shapes, studio.Kind.Colliders.Count - shapes))
+            Expect(ColliderSampling.Sample(c, null, out string err2) != null, $"a studio {c.Shape} samples: {err2}");
+        studio.Kind.Colliders.RemoveRange(shapes, studio.Kind.Colliders.Count - shapes);
+
         studio.Select(before);   // the rect at x −40 … 40, centre (0, −35)
         int count = studio.Kind.Colliders.Count;
         ColliderDef rect = studio.Kind.Colliders[before];
@@ -134,11 +159,11 @@ public partial class ColliderStudioCheck : Node
         await Frames(1);
     }
 
-    private static void Drag(ColliderStudio s, ColliderStudio.StudioTool tool, Vector2 a, Vector2 b)
+    private static void Drag(ColliderStudio s, ColliderStudio.StudioTool tool, Vector2 a, Vector2 b, bool shift = false)
     {
         s.SetTool(tool);
         s.Press(a);
-        s.Release(b);
+        s.Release(b, shift);
     }
 
     private static void Pen(ColliderStudio s, ColliderStudio.StudioTool tool, params Vector2[] points)

@@ -119,10 +119,30 @@ public static class ObjectKindRegistry
 
     public static bool IsLoaded { get; private set; }
 
+    /// <summary>Counts every change to the set of kinds (a load, a registered kind), so what is
+    /// derived from them (<see cref="ObjectCatalogue"/>) knows when to derive again.</summary>
+    public static int Generation { get; private set; }
+
+    /// <summary>The folder the kind files were read from (absolute), or null.</summary>
+    public static string Root { get { EnsureLoaded(); return _root; } }
+
     /// <summary>Where the kind files are (absolute), asked the first time a kind is looked up. The
     /// runtime sets it at assembly load (`ObjectKindCatalog`, to `res://Assets/Objects`); a pure
     /// test leaves it null and registers its own kinds.</summary>
     public static Func<string> RootProvider { get; set; }
+
+    /// <summary>The folder `res://` stands for (absolute), so the data layer can read a sprite's
+    /// size from its file (<see cref="ObjectCatalogue.SizeOf"/>). Set by the runtime with
+    /// <see cref="RootProvider"/>; null in a pure test (sizes are then unknown).</summary>
+    public static Func<string> ProjectRootProvider { get; set; }
+
+    /// <summary>The absolute file a `res://` path names, or null when there is no project folder.</summary>
+    public static string ResolveRes(string resPath)
+    {
+        if (string.IsNullOrEmpty(resPath) || !resPath.StartsWith("res://", StringComparison.Ordinal) || ProjectRootProvider == null) return null;
+        try { return Path.Combine(ProjectRootProvider(), resPath.Substring("res://".Length)); }
+        catch (Exception) { return null; }
+    }
 
     /// <summary>Loads the kind files once, from <see cref="RootProvider"/>, if nothing is loaded yet.</summary>
     public static void EnsureLoaded()
@@ -152,6 +172,7 @@ public static class ObjectKindRegistry
         _loadProblems.Clear();
         _root = absRoot;
         IsLoaded = true;
+        Generation++;
         if (string.IsNullOrEmpty(absRoot) || !Directory.Exists(absRoot)) return;
 
         string[] files;
@@ -200,6 +221,7 @@ public static class ObjectKindRegistry
         _order.Add(kind);
         if (kind.Replaces != null) foreach (string tileId in kind.Replaces) if (!string.IsNullOrEmpty(tileId)) _replaced[tileId] = kind;
         IsLoaded = true;
+        Generation++;
     }
 
     /// <summary>A kind by id: a kind file; else the rigged kind that replaces that tile id; else the
@@ -444,7 +466,7 @@ public static class ObjectKindRegistry
         }
     }
 
-    private static bool IsKindId(string id)
+    public static bool IsKindId(string id)
     {
         if (string.IsNullOrEmpty(id)) return false;
         int dot = id.IndexOf('.');

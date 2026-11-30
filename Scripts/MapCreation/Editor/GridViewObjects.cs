@@ -383,10 +383,59 @@ public partial class GridView
 
     /// <summary>The ghost of the kind the palette has armed, at the snapped cursor (dropped to the
     /// surface below while Shift is held).</summary>
+    // ---------------------------------------------------------------- dropping a library tile (§10a)
+
+    /// <summary>The kind being dragged from the library over the canvas, drawn as the ghost.</summary>
+    public string DragKind { get; private set; }
+
+    /// <summary>The library's drag data: <c>{ "object_kind": id }</c>.</summary>
+    public const string DragKey = "object_kind";
+
+    public override bool _CanDropData(Vector2 atPosition, Variant data)
+    {
+        string kind = KindOf(data);
+        if (kind == null) return false;
+        DragKind = kind;
+        _lastMouse = atPosition;
+        QueueRedraw();
+        return true;
+    }
+
+    public override void _DropData(Vector2 atPosition, Variant data)
+    {
+        DragKind = null;
+        DropKind(KindOf(data), atPosition);
+    }
+
+    /// <summary>Places a kind where a library tile was let go (the checks call it as a drop would).</summary>
+    public PlacedObject DropKind(string kindId, Vector2 screenPos)
+    {
+        if (kindId == null || State == null) return null;
+        _lastMouse = screenPos;
+        State.ActiveTool = EditorState.EditorTool.Objects;
+        PlacedObject placed = Tools.ObjectTool.PlaceKind(State, kindId, ScreenToWorld(screenPos));
+        State.RaiseStateChanged();
+        return placed;
+    }
+
+    private static string KindOf(Variant data) =>
+        data.VariantType == Variant.Type.Dictionary && data.AsGodotDictionary() is var d && d.ContainsKey(DragKey) ? (string)d[DragKey] : null;
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationDragEnd || what == NotificationMouseExit)
+        {
+            if (DragKind == null) return;
+            DragKind = null;
+            QueueRedraw();
+        }
+    }
+
     private void DrawObjectGhost(MapLayerData layer)
     {
-        if (State?.ActiveTool != EditorState.EditorTool.Objects || string.IsNullOrEmpty(State.ObjectBrushKind)) return;
-        if (!ObjectKindRegistry.TryGet(State.ObjectBrushKind, out ObjectKind kind) || !_lastCursorCell.HasValue) return;
+        string ghostKind = DragKind ?? (State?.ActiveTool == EditorState.EditorTool.Objects ? State.ObjectBrushKind : null);
+        if (string.IsNullOrEmpty(ghostKind) || !ObjectKindRegistry.TryGet(ghostKind, out ObjectKind kind)) return;
+        if (DragKind == null && !_lastCursorCell.HasValue) return;
         MapPoint at = Tools.ObjectTool.PlacePoint(State, layer, MouseWorld);
         var ghost = new PlacedObject { Id = "~ghost", Kind = kind.Id, X = at.X, Y = at.Y };
         DrawObject(ghost, kind, ObjectPlacement.FrameOf(ghost, null), new Color(1f, 1f, 1f, 0.55f), isCurrent: true);

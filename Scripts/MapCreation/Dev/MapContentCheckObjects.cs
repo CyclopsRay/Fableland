@@ -71,6 +71,20 @@ public partial class MapContentCheck
                 $"{def.Id} (adapter): a {def.Category} tile must give its adapter a collider");
         }
         GD.Print($"  objects  {kinds} kind files · {adapters} tile kinds adapted");
+
+        // §10a: the palette's catalogue — every kind of a catalogued realm sits in an area, every
+        // entry and family description resolves, and every kind's size and facts can be told.
+        Absorb("ObjectCatalogue", ObjectCatalogue.Validate());
+        int sized = 0, sizable = 0;
+        foreach (ObjectFamily family in ObjectCatalogue.Families)
+            foreach (ObjectVariant v in family.Variants)
+            {
+                if (v.Kind.Art == null) continue;
+                sizable++;
+                if (v.Size is ObjectSize s && s.WidthM > 0f && s.HeightM > 0f) sized++;
+            }
+        Expect(sized == sizable, $"object catalogue: {sizable - sized} kind(s) with art have no size (their sprite cannot be read)");
+        GD.Print($"  objects  catalogue: {ObjectCatalogue.Summary()} · {sized} sized from their art");
     }
 
     private static IEnumerable<(ObjectArt Art, string Where)> ArtOf(ObjectKind kind)
