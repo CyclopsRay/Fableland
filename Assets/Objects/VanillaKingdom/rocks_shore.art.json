@@ -1,0 +1,138 @@
+{
+ "kind": "vk.rocks_shore",
+ "category": "structure",
+ "sprite": "rocks_shore.png",
+ "sizePx": [
+  348,
+  192
+ ],
+ "sizeM": [
+  5.44,
+  3.0
+ ],
+ "pivotPx": [
+  175.0,
+  192.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "solid",
+   "geometry": "polygon",
+   "points": [
+    [
+     -173.0,
+     0.0
+    ],
+    [
+     -172.5,
+     -42.0
+    ],
+    [
+     -166.5,
+     -52.0
+    ],
+    [
+     -164.5,
+     -87.0
+    ],
+    [
+     -159.5,
+     -89.0
+    ],
+    [
+     -158.5,
+     -98.0
+    ],
+    [
+     -144.5,
+     -107.0
+    ],
+    [
+     -116.5,
+     -155.0
+    ],
+    [
+     -95.5,
+     -163.0
+    ],
+    [
+     -60.5,
+     -166.0
+    ],
+    [
+     -16.5,
+     -190.0
+    ],
+    [
+     11.5,
+     -191.0
+    ],
+    [
+     40.5,
+     -179.0
+    ],
+    [
+     68.5,
+     -148.0
+    ],
+    [
+     106.5,
+     -143.0
+    ],
+    [
+     110.5,
+     -138.0
+    ],
+    [
+     121.5,
+     -140.0
+    ],
+    [
+     140.5,
+     -129.0
+    ],
+    [
+     143.5,
+     -93.0
+    ],
+    [
+     156.5,
+     -77.0
+    ],
+    [
+     171.5,
+     -8.0
+    ],
+    [
+     172.0,
+     0.0
+    ]
+   ],
+   "tags": [
+    "rock"
+   ]
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "VKC-VK-BEACH-ROCKS",
+  "piece": 0,
+  "boxInSheet": [
+   30,
+   384,
+   748,
+   780
+  ],
+  "scale": 0.4848,
+  "input": "VKC-VK-BEACH-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-11-30 06:52",
+  "credits": 20,
+  "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. Three separate objects copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. Left: a cluster of big rounded sandstone dune rocks in warm grey and sand colours with a few tufts of beach grass, about as wide as it is tall. Middle: a breakwater, a tall narrow heap of big rounded sea-worn stones, twice as tall as it is wide, with a fairly flat top. Right: a clump of tall beach grass in olive and sage green with a few pink flowers. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "Tripo Studio web / generate-image/20261130/6d618e96-3c79-49f6-a80f-8293e2083adb/image.png",
+  "pipeline": "Tools/realm_art/vk_objects.py"
+ }
+}

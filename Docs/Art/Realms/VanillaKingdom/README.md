@@ -24,10 +24,10 @@ change those and run the tool; do not edit this page by hand.
 | [`concept/VKC-VK-CASTLE-A.jpg`](concept/VKC-VK-CASTLE-A.jpg) | `VKC-VK-CASTLE-A` | Area concept — Vanilla Castle's sea terrace, where the kingdom's boss is fought | `VK-B` | GPT Image 2.5 | for review |
 | [`concept/VKC-VK-CITY-A.jpg`](concept/VKC-VK-CITY-A.jpg) | `VKC-VK-CITY-A` | Area concept — Vanilla City, the avenue below the castle | `VK-B` | GPT Image 2.5 | for review |
 | [`concept/VKC-VK-TOWN-B.jpg`](concept/VKC-VK-TOWN-B.jpg) | `VKC-VK-TOWN-B` | Area concept — a hillside town of terraces and orchards | `VK-B` | GPT Image 2.5 | for review |
-| [`concept/VKC-VK-BEACH-A.jpg`](concept/VKC-VK-BEACH-A.jpg) | `VKC-VK-BEACH-A` | Area concept — Sunset Beach (S1), the owner's original beach remade in look C | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
-| [`concept/VKC-VK-HILL-A.jpg`](concept/VKC-VK-HILL-A.jpg) | `VKC-VK-HILL-A` | Area concept — Windmill Hill (H1): the big windmill on its hill above the city | `VKC-VK-TOWN-B` | GPT Image 2.5 | for review |
-| [`concept/VKC-VK-GARDEN-A.jpg`](concept/VKC-VK-GARDEN-A.jpg) | `VKC-VK-GARDEN-A` | Area concept — The Royal Garden (B2): the castle's formal garden | `VKC-VK-CASTLE-A` | GPT Image 2.5 | for review |
-| [`concept/VKC-VK-ORCHARD-A.jpg`](concept/VKC-VK-ORCHARD-A.jpg) | `VKC-VK-ORCHARD-A` | Area concept — Pomegranate Orchard (L3): Pomegraknight's home ground | `VKC-VK-TOWN-B` | GPT Image 2.5 | for review |
+| [`concept/VKC-VK-BEACH-A.jpg`](concept/VKC-VK-BEACH-A.jpg) | `VKC-VK-BEACH-A` | Area concept — Sunset Beach (S1), the owner's original beach remade in look C | `VKC-VK-TOWN-A` | GPT Image 2.5 | yes |
+| [`concept/VKC-VK-HILL-A.jpg`](concept/VKC-VK-HILL-A.jpg) | `VKC-VK-HILL-A` | Area concept — Windmill Hill (H1): the big windmill on its hill above the city | `VKC-VK-TOWN-B` | GPT Image 2.5 | yes |
+| [`concept/VKC-VK-GARDEN-A.jpg`](concept/VKC-VK-GARDEN-A.jpg) | `VKC-VK-GARDEN-A` | Area concept — The Royal Garden (B2): the castle's formal garden | `VKC-VK-CASTLE-A` | GPT Image 2.5 | yes |
+| [`concept/VKC-VK-ORCHARD-A.jpg`](concept/VKC-VK-ORCHARD-A.jpg) | `VKC-VK-ORCHARD-A` | Area concept — Pomegranate Orchard (L3): Pomegraknight's home ground | `VKC-VK-TOWN-B` | GPT Image 2.5 | yes |
 
 ## Components separated from a concept
 
@@ -48,6 +48,20 @@ change those and run the tool; do not edit this page by hand.
 | [`components/VKC-VK-TOWN-FORE-B.jpg`](components/VKC-VK-TOWN-FORE-B.jpg) | `VKC-VK-TOWN-FORE-B` | Foreground, free, second roll — the same four pieces with the green key FIRST in the prompt. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
 | [`components/VKC-VK-TOWN-FOAM.jpg`](components/VKC-VK-TOWN-FOAM.jpg) | `VKC-VK-TOWN-FOAM` | Free, the realm's foam kit — three long strips that code makes loop and three splashes for the feet of posts, for every waterline (key first). | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
 | [`components/VKC-VK-TOWN-HARBOUR.jpg`](components/VKC-VK-TOWN-HARBOUR.jpg) | `VKC-VK-TOWN-HARBOUR` | Middle 2, in place — the harbour things standing in the water behind the quay (pier, hut on stilts, moored boats), their own run so they move between the hillside and the quay; every other layer's things named and taken away. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-BEACH-CLOUDS.jpg`](components/VKC-VK-BEACH-CLOUDS.jpg) | `VKC-VK-BEACH-CLOUDS` | Beach objects, free sheet on green: six evening clouds in three sizes (the temporary perches) NOT USED: black ground with halos — re-rolled as CLOUDS-B | `VKC-VK-BEACH-A` | GPT Image 2.5 | no |
+| [`components/VKC-VK-BEACH-PALMS.jpg`](components/VKC-VK-BEACH-PALMS.jpg) | `VKC-VK-BEACH-PALMS` | Beach objects, free sheet on green: three coconut palms (upright, leaning left, leaning right) NOT USED: black ground with halos — re-rolled as PALMS-B | `VKC-VK-BEACH-A` | GPT Image 2.5 | no |
+| [`components/VKC-VK-BEACH-PROPS.jpg`](components/VKC-VK-BEACH-PROPS.jpg) | `VKC-VK-BEACH-PROPS` | Beach objects, free sheet on green: lounger, umbrella, log bench, campfire logs, campfire flame, two sandcastles | `VKC-VK-BEACH-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-BEACH-TOWER.jpg`](components/VKC-VK-BEACH-TOWER.jpg) | `VKC-VK-BEACH-TOWER` | Beach objects, free sheet on green: the lifeguard tower whole, dune rocks, breakwater, a foreground grass clump NOT USED: black ground with halos (the known trap) — re-rolled as TOWER-B (alone, 9:16) and ROCKS | `VKC-VK-BEACH-A` | GPT Image 2.5 | no |
+| [`components/VKC-VK-HILL-MILL.jpg`](components/VKC-VK-HILL-MILL.jpg) | `VKC-VK-HILL-MILL` | Windmill tower and cap whole, without sails, with the hub and the hub balcony, free sheet on green | `VKC-VK-HILL-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-HILL-PROPS.jpg`](components/VKC-VK-HILL-PROPS.jpg) | `VKC-VK-HILL-PROPS` | Windmill hill objects, free sheet on green: umbrella pine, cypress, miller's hut, grain sacks | `VKC-VK-HILL-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-HILL-SAILS.jpg`](components/VKC-VK-HILL-SAILS.jpg) | `VKC-VK-HILL-SAILS` | Windmill sails alone: one cross of four sails at right angles, centred on the hub, free sheet on green | `VKC-VK-HILL-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-BEACH-CLOUDS-B.jpg`](components/VKC-VK-BEACH-CLOUDS-B.jpg) | `VKC-VK-BEACH-CLOUDS-B` | Six clouds in three sizes, free sheet on green, second roll (the green key first and last) | `VKC-VK-BEACH-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-BEACH-PALMS-B.jpg`](components/VKC-VK-BEACH-PALMS-B.jpg) | `VKC-VK-BEACH-PALMS-B` | Three coconut palms, free sheet on green, second roll (the green key first and last) NOT USED: black ground with halos again — re-rolled from HILL-A as PALMS-C | `VKC-VK-BEACH-A` | GPT Image 2.5 | no |
+| [`components/VKC-VK-BEACH-ROCKS.jpg`](components/VKC-VK-BEACH-ROCKS.jpg) | `VKC-VK-BEACH-ROCKS` | Shore pieces, free sheet on green: dune rocks with grass, the breakwater, a foreground grass clump NOT USED: black ground with halos — re-rolled from HILL-A as ROCKS-B | `VKC-VK-BEACH-A` | GPT Image 2.5 | no |
+| [`components/VKC-VK-BEACH-TOWER-B.jpg`](components/VKC-VK-BEACH-TOWER-B.jpg) | `VKC-VK-BEACH-TOWER-B` | The lifeguard tower whole and alone, free sheet on green, second roll (portrait, the green key first and last) NOT USED: black ground with halos again — the beach concept paints the tower backlit; re-rolled from HILL-A as TOWER-C | `VKC-VK-BEACH-A` | GPT Image 2.5 | no |
+| [`components/VKC-VK-BEACH-PALMS-C.jpg`](components/VKC-VK-BEACH-PALMS-C.jpg) | `VKC-VK-BEACH-PALMS-C` | Three coconut palms, third roll from the hill concept, lit from the front named | `VKC-VK-HILL-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-BEACH-ROCKS-B.jpg`](components/VKC-VK-BEACH-ROCKS-B.jpg) | `VKC-VK-BEACH-ROCKS-B` | Shore pieces, second roll from the hill concept: dune rocks with grass, the breakwater, a grass clump | `VKC-VK-HILL-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-BEACH-TOWER-C.jpg`](components/VKC-VK-BEACH-TOWER-C.jpg) | `VKC-VK-BEACH-TOWER-C` | The lifeguard tower whole, third roll: from the front-lit hill concept, lit from the front named | `VKC-VK-HILL-A` | GPT Image 2.5 | for review |
 
 ## The backdrop's layer set
 
@@ -63,6 +77,11 @@ change those and run the tool; do not edit this page by hand.
 | [`layers/VKC-VK-TOWN-FAR.jpg`](layers/VKC-VK-TOWN-FAR.jpg) | `VKC-VK-TOWN-FAR` | Far layer, in place — clouds, mountains, the lighthouse headland, far boats, on magenta. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
 | [`layers/VKC-VK-TOWN-MIDDLE.jpg`](layers/VKC-VK-TOWN-MIDDLE.jpg) | `VKC-VK-TOWN-MIDDLE` | Middle layer, in place — the hillside town, the moored sailing boats, the wooden pier, on magenta. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
 | [`layers/VKC-VK-TOWN-SKY.jpg`](layers/VKC-VK-TOWN-SKY.jpg) | `VKC-VK-TOWN-SKY` | Sky layer, in place — the sky, the sun and the open sea alone: one plate, nothing cut out. | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
+| [`layers/VKC-VK-BEACH-FAR.jpg`](layers/VKC-VK-BEACH-FAR.jpg) | `VKC-VK-BEACH-FAR` | Far layer, in place — clouds, the far mauve headlands and mountains, the far sail, on magenta. NOT USED: kept the sky itself (only the sea went magenta) — re-rolled as FAR-B | `VKC-VK-BEACH-A` | GPT Image 2.5 | no |
+| [`layers/VKC-VK-BEACH-MIDDLE.jpg`](layers/VKC-VK-BEACH-MIDDLE.jpg) | `VKC-VK-BEACH-MIDDLE` | Middle layer, in place — the green hillside on the left with its white town, palms and cypresses, on magenta. | `VKC-VK-BEACH-A` | GPT Image 2.5 | yes |
+| [`layers/VKC-VK-BEACH-SAND.jpg`](layers/VKC-VK-BEACH-SAND.jpg) | `VKC-VK-BEACH-SAND` | Battlefield, in place — the sand beach alone, whole from edge to edge (the ground strip is cut from its top band), on magenta. | `VKC-VK-BEACH-A` | GPT Image 2.5 | yes |
+| [`layers/VKC-VK-BEACH-SKY.jpg`](layers/VKC-VK-BEACH-SKY.jpg) | `VKC-VK-BEACH-SKY` | Sky layer, in place — the sky, the sun and the open sea alone: one plate, nothing cut out. | `VKC-VK-BEACH-A` | GPT Image 2.5 | yes |
+| [`layers/VKC-VK-BEACH-FAR-B.jpg`](layers/VKC-VK-BEACH-FAR-B.jpg) | `VKC-VK-BEACH-FAR-B` | Far layer, in place, second roll — the clouds, the far mauve headlands and mountains, the far sail; the sky itself named as taken away, on magenta. | `VKC-VK-BEACH-A` | GPT Image 2.5 | yes |
 
 ## Variants: several of a kind of thing, each whole, for substitution
 
@@ -88,7 +107,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-38 images generated for this realm since the pick, 760 credits. Every prompt as typed, the model, the day and
+57 images generated for this realm since the pick, 1140 credits. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere
