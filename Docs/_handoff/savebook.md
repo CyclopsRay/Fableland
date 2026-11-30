@@ -112,7 +112,8 @@ SB-A's arrow, draws the bubble, the seal and the dark light map). Changed:
   of `Generate` unchanged (one function: the page lists a save's worlds without building the map).
 - `Scripts/Debug/DebugManager.cs` — the debug page's "Open the save book" button.
 
-**Merging.** Nothing here touches the title page's files (`Scenes/Menu.tscn`, `MenuController.cs`,
+**Merging.** `git merge-tree --write-tree` of this branch (`8534a78`) with `claude/nervous-robinson-bcc8c3`
+and with `claude/upbeat-mccarthy-4d93f9`: **both clean, no conflicts** (2026-11-30). Nothing here touches the title page's files (`Scenes/Menu.tscn`, `MenuController.cs`,
 `MainPage.cs`). Shared files, in hunks of their own: `SaveGameService.cs` (the title-page branch adds
 `LastWrittenSlot` after `GetSlotInfo`); `RunState.cs` and `DebugManager.cs` (the Testing branch
 `claude/upbeat-mccarthy-4d93f9`: its `ClearSandbox()` goes in on the line after `NewRun`'s brace, whose
