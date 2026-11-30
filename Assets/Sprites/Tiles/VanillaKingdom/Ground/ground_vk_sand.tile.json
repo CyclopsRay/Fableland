@@ -1,0 +1,21 @@
+{
+  "id": "ground.vk_sand",
+  "displayName": "Sunset Sand",
+  "role": "Ground",
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "autotileGroup": "terrain.vk_sand",
+  "autotileKind": "layered_hill_strip",
+  "artSource": "res://Assets/Sprites/Tiles/VanillaKingdom/Ground/ground_vk_sand_atlas.png",
+  "prompt": "Edit the attached picture: keep only the sandy beach and paint it whole from the left edge of the picture to the right edge — the band of warm pale sand the fighters stand on, with its soft ripples. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where the palms, the umbrella, the loungers, the campfire and benches, the sandcastles, the lifeguard tower, the rocks, the grass, the breakwater and the two little fighters hid it, paint the sand in, continuing it evenly; on the right, where the sea came up to the sand, continue the flat sand to the right edge. The back edge of the sand, where it meets the sea, is one straight level line, and the sand's top band is its lightest part. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "sourceImage": "VKC-VK-BEACH-SAND",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "pipeline": "Tools/realm_art/vk_areas.py",
+  "autotileVariants": 4,
+  "autotileSpan": 2,
+  "tileSet": "vk"
+}

@@ -258,6 +258,11 @@ public static class TileRegistry
         _order.AddRange(VanillaKingdomTownTileSet.Defs());
         // ... and its castle sea wall, with the realm's sea-thing variants (vk-kit).
         _order.AddRange(VanillaKingdomCastleTileSet.Defs());
+        // ... and the v0.14 pool's four new areas (vk-art-kit): sky, far, middle; the beach's sand ground.
+        _order.AddRange(VanillaKingdomBeachTileSet.Defs());
+        _order.AddRange(VanillaKingdomHillTileSet.Defs());
+        _order.AddRange(VanillaKingdomOrchardTileSet.Defs());
+        _order.AddRange(VanillaKingdomGardenTileSet.Defs());
         // Realm tile sets, in TileSets.All order.
         _order.AddRange(StarlandTileSet.Defs());
         _order.AddRange(WulinTileSet.Defs());

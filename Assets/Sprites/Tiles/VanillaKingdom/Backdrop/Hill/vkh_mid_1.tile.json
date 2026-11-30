@@ -1,0 +1,22 @@
+{
+  "id": "deco.vkh_mid_1",
+  "displayName": "Middle 1",
+  "role": "Decoration",
+  "footprint": {
+    "w": 32,
+    "h": 10
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the cream city on the left with its coral roofs, its bell tower, cypresses and palms, down to its cliffs at the water, and anything standing on the far shore on the right. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it. The base of each thing on the water is one straight level waterline, with no water painted under it. Take away the clouds, the far mountains, the sail, the hill, the windmill, the umbrella pine, the cypress on the right, the huts, the rocks and the flowers in front. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "sourceImage": "VKC-VK-HILL-MIDDLE",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 32.0,
+    "h": 10.0
+  },
+  "backdropLayer": "Middle",
+  "backdropArea": "Hill"
+}

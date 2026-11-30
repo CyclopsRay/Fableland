@@ -1,0 +1,22 @@
+{
+  "id": "deco.vkh_sky",
+  "displayName": "Hill Sky and Sea",
+  "role": "Decoration",
+  "footprint": {
+    "w": 38,
+    "h": 24
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Edit the attached picture into the sky layer of a 2D game scene: the same view with everything taken away except the sky, the sun and the open sea. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Keep, exactly where they are: the vanilla-pink evening sky, the low sun on the horizon and its glow, and the calm turquoise sea with the sun's shimmering path. Take away everything else — the clouds, the far mountains, the city and its bell tower on the left, the sail, the hill, the windmill, the trees, the huts, the rocks, the flowers and the two little fighters — and paint the sky and the open sea in where they were: the sky down to the horizon, and below it open sea all the way to the bottom edge, the horizon one straight level line at exactly the same height as now. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "sourceImage": "VKC-VK-HILL-SKY",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 38.0,
+    "h": 24.0
+  },
+  "backdropLayer": "Sky",
+  "backdropArea": "Hill"
+}

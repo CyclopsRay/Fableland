@@ -1,0 +1,22 @@
+{
+  "id": "deco.vko_far_4",
+  "displayName": "Far 4",
+  "role": "Decoration",
+  "footprint": {
+    "w": 8,
+    "h": 2
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Edit the attached picture: keep only the clouds and the far land, each exactly where it is — the soft evening clouds in the sky, the hazy mauve mountains on the horizon and the small white sail on the sea. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it. The base of each thing on the water is one straight level waterline, with no water painted under it. The sky itself is NOT kept: the pink sky behind the clouds and the mountains, the sun and its glow, and the sea all become flat magenta. Take away the green hills, the village and the cypresses, the farmhouse, the trees, the walls, the cart, the well, the grass and the rocks. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "sourceImage": "VKC-VK-ORCH-FAR",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 8.0,
+    "h": 2.0
+  },
+  "backdropLayer": "Sky",
+  "backdropArea": "Orchard"
+}
