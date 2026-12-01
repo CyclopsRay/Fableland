@@ -59,6 +59,30 @@ Two builder techniques the earlier builders did not have:
 colliders, the start screen, the key reaches), all sent to the owner. Made with `MapObjectShots`
 (40-QA.md) in a window under a scratch HOME.
 
+## Compact variants (owner, 2026-12-01: "For map you may copy and edit. Keep all the variants then I'll choose.")
+
+The four maps that grew for the art stay exactly as they are; each has an edited copy at the design's
+size, its own map in the pool (same band, goals and tags) until the owner chooses. Pictures, each pair
+side by side: `Docs/VanillaKingdomMaps/maps/variants/<id>_pair.jpg` (sent to the owner).
+
+| Variant | Size (m) | What changed |
+|---|---|---|
+| `vk_harbour_quay_compact` S2 | 64 × 32 | the lighthouse is `vk.lighthouse_small` (75 %: rock 9 m wide) on a rock shelf 3 m under the quay, so its rock top (5.7 m) and gallery (8.1 m) stand about where the full one's do; the harbour water runs over the shelf |
+| `vk_market_day_compact` L2 | 56 × 26 | no piece smaller: the stalls stand shoulder to shoulder, the tub trees between them, the narrow house at the east end |
+| `vk_bell_terraces_compact` H2 | 56 × 38 | `vk.bell_tower_small` (60 %, 16.2 m: ledge 10, eave 13.4, dome 16.2 above the piazza) and no cypress lifts — the well beside the tower is the step (its roof 12.5 m, the belfry 19 m: one jump); cypresses at the foot as designed; gulls at 20–26 m. This one copy answers both "closer to the design's size" and "a shorter tower that reaches its belfry without the lifts" |
+| `vk_royal_garden_compact` B2 | 52 × 30 | the design's 5 m terraces with the sides swapped: the player's terrace is the east one and the boss holds the west terrace and west arch (the Garden set's castle headland needs a spawn at least 8.6 m in from the west edge) |
+
+New kinds, made by `python3 Tools/map_objects/scale_kind.py <kind> <scale> <name> ["Display name"]`
+(the art resampled with premultiplied alpha; every pixel measure — pivot, colliders, sockets, parts,
+motion amplitudes — scaled; angles, periods and behaviour numbers kept; the copy joins its original's
+family, so the catalogue files it with no edit): `vk.lighthouse_small` (×0.75),
+`vk.bell_tower_small` (×0.6, its bell part and toll trigger with it). The originals are untouched.
+After adding pictures, `Godot --headless --path . --import`.
+
+Checks with the variants (scratch HOME): build 0 warnings; content 3404 (catalogue 106 kinds in 78
+families; coverage VK 39/39; 50 shipped maps all dealt), run 2163, boss 298, testing 90, editor 90;
+content again after S2 compact's water reached over its shelf: 3405.
+
 ## The maps, fitted to the art (where they differ from the GDD)
 
 - **S1** — as designed. The sea is the Beach set's painted sea; its shelf steps down a metre at a
@@ -150,7 +174,6 @@ taken alongside; alone it passed. Run the checks with nothing else on the machin
 
 ## Open questions for the owner
 
-- The sizes that grew for the art (S2 68 m, L2 60 m, H2 60 × 42 m, B2 60 m) — keep, or should the
-  art be cut smaller?
-- H2's tower: the cypress lifts are the way up the 27 m bell tower — or should the tower be painted
-  shorter?
+- Which of each pair to keep (S2, L2, H2, B2: as built or compact) — both are in the pool until then.
+- Ground art: a grass and a terrace ground may come from the last 80 Tripo credits; until then the
+  maps keep `ground.grass` / `ground.vkc_walk`.
