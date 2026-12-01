@@ -53,6 +53,13 @@ public static class EditorIcons
         ["collision"] = "<path d='M4 18l4-11 6 3 6-5' stroke-dasharray='2.4 2'/><path d='M14 21l2-6 5-5-1-1-5 5-6 2z'/>",
         ["studio"] = "<circle cx='12' cy='12' r='3'/><path d='M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1'/>",
         ["play"] = "<path d='M7 4l13 8-13 8z' fill='#EDE6D6'/>",
+        // the top bar
+        ["info"] = "<circle cx='12' cy='12' r='9'/><path d='M12 11v6M12 7.4v.4'/>",
+        ["grid"] = "<path d='M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16'/>",
+        ["overlay"] = "<rect x='3.5' y='3.5' width='17' height='17' rx='1.5' stroke-dasharray='2.5 2'/><path d='M7 16.5l3.5-6 3 4 2-2.5 2.5 4.5z' fill='#EDE6D6' fill-opacity='0.45'/>",
+        ["dice"] = "<rect x='4' y='4' width='16' height='16' rx='3'/><circle cx='8.5' cy='8.5' r='1.3' fill='#EDE6D6'/><circle cx='12' cy='12' r='1.3' fill='#EDE6D6'/><circle cx='15.5' cy='15.5' r='1.3' fill='#EDE6D6'/>",
+        ["stamp"] = "<path d='M9.5 3h5v5.5l3 2.5v3h-11v-3l3-2.5z'/><path d='M5 17.5h14v3.5H5z'/>",
+        ["back"] = "<path d='M10 6l-6 6 6 6M4 12h16'/>",
         ["star"] = "<path d='M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.8z'/>",
     };
 

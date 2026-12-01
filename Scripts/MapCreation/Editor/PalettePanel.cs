@@ -37,7 +37,7 @@ public sealed class PalettePanel
     private OptionButton _setFilter;
 
     private const float ThumbSize = 32f;
-    private const float ChipWidth = 76f;
+    private const float ChipWidth = 66f;
 
     public PalettePanel(EditorState state, Control container, Action<string> onConfigureEffect)
     {
@@ -50,34 +50,34 @@ public sealed class PalettePanel
 
     private void Build(Control container)
     {
-        var dock = new HBoxContainer
+        // The Tiles tab of the right column (2026-12-01: no bottom dock any more): the realm on
+        // top, then the (tile set, category) groups one under the other, their chips wrapping.
+        var dock = new VBoxContainer
         {
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
         };
-        dock.AddThemeConstantOverride("separation", 8);
+        dock.AddThemeConstantOverride("separation", 4);
         container.AddChild(dock);
 
         dock.AddChild(BuildRealmFilter());
-        dock.AddChild(new VSeparator());
 
         var scroll = new ScrollContainer
         {
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Auto,
-            VerticalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
         };
         dock.AddChild(scroll);
 
-        // One horizontal strip of per-(tile set, category) groups.
-        var strip = new HBoxContainer();
-        strip.AddThemeConstantOverride("separation", 12);
+        var strip = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        strip.AddThemeConstantOverride("separation", 6);
         scroll.AddChild(strip);
 
         TileCategory? lastCategory = null;
         string lastSet = null;
-        HBoxContainer chipsRow = null;
+        HFlowContainer chipsRow = null;
 
         foreach (var def in TileRegistry.All)
         {
@@ -89,7 +89,7 @@ public sealed class PalettePanel
                 Control separator = null;
                 if (_groups.Count > 0)
                 {
-                    separator = new VSeparator();
+                    separator = new HSeparator();
                     strip.AddChild(separator);
                 }
 
@@ -98,14 +98,18 @@ public sealed class PalettePanel
                 strip.AddChild(group);
                 _groups.Add((group, separator, def.TileSet));
 
-                group.AddChild(new Label
+                var title = new Label
                 {
                     Text = GroupTitle(def),
                     MouseFilter = Control.MouseFilterEnum.Ignore,
-                });
+                };
+                title.AddThemeFontSizeOverride("font_size", 12);
+                title.AddThemeColorOverride("font_color", new Color("F2D16B"));
+                group.AddChild(title);
 
-                chipsRow = new HBoxContainer();
-                chipsRow.AddThemeConstantOverride("separation", 4);
+                chipsRow = new HFlowContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+                chipsRow.AddThemeConstantOverride("h_separation", 3);
+                chipsRow.AddThemeConstantOverride("v_separation", 3);
                 group.AddChild(chipsRow);
             }
 
@@ -127,9 +131,8 @@ public sealed class PalettePanel
 
     private Control BuildRealmFilter()
     {
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(190, 0) };
+        var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 2);
-        box.AddChild(new Label { Text = "Realm", MouseFilter = Control.MouseFilterEnum.Ignore });
 
         _setFilter = new OptionButton
         {
@@ -225,12 +228,16 @@ public sealed class PalettePanel
             topRow.AddChild(gear);
         }
 
-        vbox.AddChild(new Label
+        var name = new Label
         {
             Text = def.DisplayName,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             MouseFilter = Control.MouseFilterEnum.Ignore,
-        });
+            CustomMinimumSize = new Vector2(ChipWidth - 2f, 0f),   // a wrapped label needs a width of its own
+            MaxLinesVisible = 2,
+        };
+        name.AddThemeFontSizeOverride("font_size", 10);
+        vbox.AddChild(name);
 
         string defId = def.Id;
         panel.GuiInput += ev =>

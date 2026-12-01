@@ -67,6 +67,18 @@ v0.13 line as it landed, kept for its details; §1 onward is older.*
   eleven, branch `claude/vk-maps-…`, cut from `f2b9a44`, told to merge v0.14.5) and `object-library`
   (asked to clean the editor: fold each layer's settings, move the terrain tile palette out of the
   bottom dock, drop leftovers). Weekly usage at 89 % on 2026-12-01 (resets 2026-12-04 22:00).
+- **v0.14.6 (2026-12-01, "you may edit the map, the editor cleanup and land them all"):** the ten VK
+  maps with art are the realm's whole pool (the eleven old ones and the greyboxes retired) and the
+  editor is tidied (record: `Docs/_handoff/vk-maps.md`, `object-library.md`). Checks: build 0/0;
+  content 3178; run 2128; boss 298; testing 90; editor 90; studio 27. **The owner's other asks that
+  day:** map variants — "For map you may copy and edit. Keep all the variants then I'll choose" (sent
+  to `vk-maps`: compact copies of S2, L2, H2, B2 and a shorter H2 tower, all kept); the ground — "what
+  do you think best suit the game? … concatenate and have edge performance" (proposed: grassy earth
+  and terrace stone as layered strip atlases like sand / quay / walk, one Tripo image each from the
+  80 credits left; waiting for the owner's yes); old saves — run saves keep only the seed (safe), but
+  four of the owner's own saved maps are old VK maps a run can still deal (`user://maps_1m/
+  castle_sea_wall_vk.json`, `user://maps/vk_seashore_1/2/3…`): asked whether to move them to an
+  archive folder. Not pushed since v0.14.2.
 - **Where:** `main` = `LocalTimeScale` = origin = v0.14.0 once pushed (v0.13.7 `ea81273` before
   it). The main checkout `/Users/cyclops/fableland` (on `LocalTimeScale`) holds the owner's
   uncommitted `project.godot` and untracked art (`Assets/Arts/`, `Pomegraknight/Poster/`,

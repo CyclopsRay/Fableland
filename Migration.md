@@ -9,6 +9,20 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.14.6** — **The Vanilla Kingdom's ten maps, with their art, are its whole pool; the editor is
+  tidied** (the owner: "you may edit the map, the editor cleanup and land them all"). One merge of
+  `claude/vk-maps-5e5338` (`914f7ab`: S1 Sunset Beach, H1 Windmill Hill, L1 Fishermen's Row, B1 Castle
+  Sea Wall, S2 Harbour Quay, L2 Market Day, L3 Pomegranate Orchard, H2 Bell Terraces, H3 Arcade &
+  Canal, B2 The Royal Garden — `Maps/vk_*.json`, built by `Tools/realm_maps/build_vk_maps.py` with
+  backdrops, art objects, motion, behaviours, S1's tsunami, nests by foe, goals by mission and
+  perches; pictures in `Docs/VanillaKingdomMaps/maps/`) — which retires the eleven old VK maps
+  (`beach_*`, `seashore*`, `harbour_town`, `castle_sea_wall`, VK's band-map row) and the greyboxes —
+  and `claude/object-library-f50efd` (`01b3e75`: no bottom dock in any mode, the tile palette a tab
+  of the right column, each layer's settings behind a ⚙, an icon top bar with the realm's tag;
+  `objectkit from-art` carries "buildings pass through"). Open: no grass or terrace ground (H1, H2, L3,
+  B2 borrow `ground.grass` / `ground.vkc_walk`), the run check does not walk claim points, the
+  Orchard backdrop's second sun; the owner's own saved maps include four old VK maps a run can still
+  deal. Records: `Docs/_handoff/vk-maps.md`, `object-library.md`. KNOWLEDGE v0.14.6.
 - **0.14.5** — **The classified object library, a paint-program editor, buildings that pass
   through, and every VK motion** (the owner: "Yes" to landing; they had approved the editor in its
   session). Two merges: `claude/object-library-f50efd` (`bd29c6f`) — a catalogue per realm

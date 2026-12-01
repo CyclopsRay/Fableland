@@ -200,6 +200,25 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Building the ten VK maps with art, and a tidy editor — five caveats (v0.14.6, the `vk-maps` and `object-library` sessions, landed)
+- **A backdrop laid as tiles is pushed east when the spawn is near the west edge:** S1's sky and sea
+  filled only the east two-thirds of the screen. Lay backdrop pieces as objects
+  (`build_vk_maps.lay_backdrop`), or keep the spawn at least half a screen plus the plate's margin
+  (~19.5 m) from the west edge. Why: a plate is authored where it lands on the start screen, left of
+  the layer's origin for a spawn near the edge; `backdrops.lay` clamps a negative column to 0, and at
+  parallax 0.02 the error never scrolls away.
+- **A nearer backdrop plate shows its cut edge if moved:** B2's headland (parallax 0.2) moved 4.9 m to
+  keep its pivot in the layer, and its painted-off left edge stood in the start screen. Give the map
+  its spawn far enough in (the builder prints any move): a plate is painted to be cut by the screen.
+- **A greybox shape is drawn in play:** water under painted art showed as a flat blue polygon. A
+  helper under art carries `draw: none` — a kind without a picture is drawn from its colliders so
+  greyboxes can be played; art maps need the opposite.
+- **Checks that time physics fail under load:** the boss check's Black-Prison speed line failed once
+  while `MapObjectShots` ran in a window. Run the headless checks alone.
+- **A `Label` with `ClipText` and no width flag shrinks to nothing in an `HBoxContainer`:** the top
+  bar's map name vanished. A label that must show gets its text's width or an expand flag / minimum
+  width: with clipping on, its minimum width is 0, and a box gives it only its minimum.
+
 ### The object library and the paint-program editor — ten caveats (v0.14.5, the `object-library` session, landed)
 - **A one-letter search word matches everything** ("lean r" listed all six palms: "r" is in "shore",
   their area). Match a query word at the start of a word, and anywhere only from three letters

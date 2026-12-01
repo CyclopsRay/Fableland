@@ -143,3 +143,37 @@ check also in a window with `--shots`.
   right column too would make every mode the same.
 - `objectkit.py from-art` does not apply the pass-through rule yet: regenerating a building from
   its sidecar would make it solid again. To add once the motion session's objectkit change lands.
+
+## Round 3 — "clean the current map editor" (2026-12-01, on v0.14.5 `798b952`)
+
+The owner: "Yes, and clean the current map editor. VK needs a tag." This branch was fast-forwarded
+onto v0.14.5 (which holds rounds 1–2 and both motion branches), then:
+
+- **No bottom dock in any mode.** The tile palette (`PalettePanel`) moved into the right column: its
+  first tab is **Tiles** in the terrain tools and **Library** in the Objects mode, beside **Layers**;
+  each mode remembers which tab was open. The palette is a column now — the realm on top, each
+  (tile set, category) group under the other, chips wrapping, names in two small lines. The dock's
+  builder, its fold, its height and its offsets are gone from `MapEditor`.
+- **Layer settings fold behind a ⚙** on each row (and on the canvas row): the Layers tab opens with
+  the list alone; the ⚙ shows that layer's settings under it, a second click folds them away
+  (`LayerPanel.ToggleSettings`; a folded panel skips its in-place refresh, its controls are freed).
+- **The top bar is icons too** (names after 2 s): map info, play, save · grid, effect areas ·
+  preview generation (the seed shows beside the dice), stamp generation, flip the tile selection ·
+  "50% · 1 m = 64 px" · back. The old "Realm" label and "Palette" header are gone.
+- **VK's tag:** the top bar shows the map's realm beside its name ("· Vanilla Kingdom", from its
+  worlds); the tile palette's groups read "VK · Ground" and its realm picker "Vanilla Kingdom"
+  (the v0.14.5 `TileSets` names). No other bare "Beach" is left in the editor.
+- **objectkit `from-art` applies "buildings pass through"** (`pass_through`): on a structure, a solid
+  tagged tower/post is dropped, one tagged dome/cap/chimney/dovecote becomes a one-way (a box → its
+  top edge). Regenerating every sidecar now gives the colliders of 80 of the 81 kinds exactly (the
+  ten buildings included); `miller_hut` differs as before — it was rigged by trace and the studio,
+  not from its sidecar.
+
+**Checks:** build 0 warnings · content `OK (3192 checks, 340 tile kinds)` (v0.14.5's base) · editor
+`ObjectEditorCheck: OK (90 checks)` · studio `OK (27)` · run `OK (2134 checks, 8 worlds)` — headless
+under a scratch HOME (the editor check also in a window with `--shots`).
+
+**KNOWLEDGE caveat (round 3)** — *a `Label` with `ClipText` and no width flag shrinks to nothing in
+an `HBoxContainer`.* Symptom: the top bar's map name vanished when it got `ClipText`. Rule: a label
+that must show gets its text's width (no `ClipText`) or an expand flag / minimum width. Why: with
+clipping on, a label's minimum width is 0, and a box gives it only its minimum.

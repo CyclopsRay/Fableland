@@ -68,15 +68,6 @@ def pinned(m, name, parallax, items):
     return layer
 
 
-def sky_beach(m):
-    # VK-B (v0.12.16): the evening sky and the sea are one looping strip whose horizon lies on
-    # start-screen row 5.3 - under the fighters' heads, so they stand against the flat water.
-    # The sun sits low over that line; the clouds keep to the upper sky.
-    horizon(m, "Vanilla Sky", (0.02, 0.04), "deco.vk_sky", -2.9)
-    pinned(m, "Sailor's Horizon", (0.05, 0.06),
-           [("deco.sun", 15.2, 2.8), ("softvolume.cloud3x2", 2.6, 0.8), ("softvolume.cloud2x1", 8.2, 2.2)])
-
-
 def sky_starfield(m):
     horizon(m, "Dusk Sky", (0.02, 0.04), "deco.sl_horizon", -1.9)
     stars = m.farview("Stars", (0.03, 0.05), loop=True, grid=(16, _gh(m)))
@@ -151,9 +142,7 @@ def sky_forgotten(m):
 # pit: what the realm keeps in its low ground (a function, below).
 
 REALMS = [
-    dict(world="VK", slug="beach", realm="Beach", canvas="#F4A89F", sky=sky_beach,
-         floor="ground.sand", mass="ground.grass", ledge="platform.sun_lounger",
-         soft="softvolume.palm_tree", bite="hazard.bonfire", props=("deco.sand_castle", "deco.caution_sign")),
+    # The Vanilla Kingdom left this list in v0.14: its ten designed maps are Tools/realm_maps/build_vk_maps.py.
     dict(world="SL", slug="starfield", realm="Starfield", canvas="#17133A", sky=sky_starfield,
          floor="ground.sl_sand", mass="ground.sl_sandstone", ledge="platform.sl_slab",
          soft="softvolume.sl_stardust", bite="hazard.sl_fallen_star", props=("deco.sl_obelisk", "deco.sl_broken_column")),
@@ -224,11 +213,6 @@ def markers(f, respawns, nests, goals):
 # furniture keeps off those, and off the ledge over the middle (row bed-3, columns
 # x0+6..x0+9).
 
-def pit_beach(f, x0, x1, bed):                 # a hollow where the palms grow: two to climb into
-    for x in (x0 + 1, x1 - 3):
-        f.stand("softvolume.palm_tree", x, bed)
-
-
 def pit_starfield(f, x0, x1, bed):             # stardust settles where the ground dips
     for x in (x0 + 2, x1 - 4):
         f.put("softvolume.sl_stardust", x, bed - 4)
@@ -268,7 +252,7 @@ def pit_forgotten(f, x0, x1, bed):             # swamp: the canal itself is a la
     f.stand("softvolume.tf_reeds", 44, bed - 6)    # and the east
 
 
-PITS = {"VK": pit_beach, "SL": pit_starfield, "BM": pit_wulin, "HC": pit_dungeon, "TD": pit_ghost_town,
+PITS = {"SL": pit_starfield, "BM": pit_wulin, "HC": pit_dungeon, "TD": pit_ghost_town,
         "PL": pit_loongs_nest, "KH": pit_dark_wood, "TF": pit_forgotten}
 
 
