@@ -74,6 +74,12 @@ print each prompt exactly as it was typed.
 
 ## 3. Generating — Tripo Studio, in the built-in browser
 
+**Or the same model through OpenAI's API (from 2026-12-01).** Tripo's "GPT Image 2.5" is
+OpenAI's model. `Tools/openai_image/openai_image.py` calls it directly, reading the same recipe
+and filing the same way, at about $0.04 a picture against Tripo's 20 credits ($0.13–0.20). It
+needs no browser, harvest or sign-in. It works once the owner has saved an OpenAI key; the
+manual is `OpenAIImages.md`.
+
 The owner's plan is the web one; the API has no credits and the `tripo` CLI must not be used.
 
 1. Open `https://studio.tripo3d.ai/workspace/generate-image` in the desktop app's browser
@@ -324,6 +330,8 @@ its stone stair"), and what was in front of it.
 ```bash
 # fetch a run's images into the realm's home (prompts from the recipe)
 /opt/homebrew/bin/python3 Tools/style_exploration/fetch_tripo_images.py <transcript.jsonl> --only-missing --realm VK --recipe Tools/realm_art/vk_castle_prompts.json
+# or paint the recipe's sheets through OpenAI's API instead: same recipe, same filing (OpenAIImages.md)
+/opt/homebrew/bin/python3 Tools/openai_image/openai_image.py run Tools/realm_art/vk_castle_prompts.json --all --realm VK
 # cut, grade, place; write the demo page (publish its folder as an Artifact)
 /opt/homebrew/bin/python3 Tools/realm_art/vk_castle.py --demo <dir> --notes <notes.html>
 ```

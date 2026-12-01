@@ -172,10 +172,11 @@ def realm_page(realm, exploration, titles):
         out.append("")
     if own:
         credits = sum(int(im.get("credits", 0)) for im in own)
+        usd = sum(float(im.get("usd") or 0) for im in own)   # pictures made through OpenAI's API
         out.append("## Ledger")
         out.append("")
-        out.append("%d images generated for this realm since the pick, %d credits. Every prompt as typed, the model, the day and"
-                   % (len(own), credits))
+        out.append("%d images generated for this realm since the pick, %d credits%s. Every prompt as typed, the model, the day and"
+                   % (len(own), credits, (" and $%.2f on OpenAI's API" % usd) if usd else ""))
         out.append("the input image are in [`manifest.json`](manifest.json).")
         out.append("")
     if realm.get("elsewhere"):
