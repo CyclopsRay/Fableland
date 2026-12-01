@@ -9,6 +9,15 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.0** — **v0.14 closed; v0.15 begins.** The owner (2026-12-01): "All map finished? Let's merge
+  and push. After everything, version bump to 0.15." Every session branch was already landed (the
+  last in 0.14.8); the version trio and the hand-off only: `HANDOFF.md` §0 is rewritten as the next
+  chat's start (where the work is, what v0.14 delivered, what is open for the owner, the sessions,
+  how work lands, the checks); the v0.14 line moved to §0a, v0.13's to §0b. v0.14 delivered map
+  format 4 and the reworked editor (objects anywhere with drawn colliders, motion, behaviours, events;
+  the collider studio; the classified library; a paint-program layout), the Vanilla Kingdom's art in
+  look C (85 kinds, backdrops, grounds) and its ten designed maps with compact variants of four,
+  replacing every VK map shipped before (0.14.1–0.14.8 below).
 - **0.14.8** — **The Vanilla Kingdom's grass and terrace grounds** (the owner: "make the ground", then
   "Land and push"). `claude/vk-art-kit-aaf05d` (`1f0486a`): `ground.vk_grass` (a sunlit grass lip over
   ochre soil and pale stones) and `ground.vk_terrace` (a limestone coping over a whitewashed wall), each
