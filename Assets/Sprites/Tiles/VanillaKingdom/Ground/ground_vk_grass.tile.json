@@ -1,0 +1,26 @@
+{
+  "id": "ground.vk_grass",
+  "displayName": "Hill Grass",
+  "role": "Ground",
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "autotileGroup": "terrain.vk_grass",
+  "autotileKind": "layered_hill_strip",
+  "artSource": "res://Assets/Sprites/Tiles/VanillaKingdom/Ground/ground_vk_grass_atlas.png",
+  "prompt": "Vanilla Kingdom grassy earth: a sunlit grass lip rolling over warm ochre soil with a few pale stones, look C, cut from VKC-VK-GROUND-GRASS by Tools/realm_art/vk_grounds.py.",
+  "sheet": "VKC-VK-GROUND-GRASS",
+  "input": "VKC-VK-HILL-A",
+  "model": "GPT Image 2.5 (Tripo Studio web)",
+  "time": "2026-12-01 10:02",
+  "credits": 20,
+  "source": "Tripo Studio web / generate-image/20261201/a7c6c679-3f80-41c3-b65c-c83851725ad1/image.png",
+  "pipeline": "Tools/realm_art/vk_grounds.py",
+  "sourcePrompt": "Material sheet for the ground of a 2D side-view platform game, on one perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — no texture, no gradient, no shadow, no glow, no frame. Two long horizontal slabs of the same grassy ground, one above the other with a wide gap of magenta between them, painted exactly like the grassy hill in the attached picture: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun, no outlines. Each slab is seen exactly side-on as a flat cross-section — its top surface is not visible — and each runs off both the left and the right edge of the image. Each slab's top edge is one perfectly straight, level horizontal line. Its top band is a sunlit lip of short grass in fresh sage and warm yellow-green, the lightest thing in the slab, rolling over a thin dark band where the turf meets the soil; below it a deep body of warm ochre and umber soil in large flat shapes with a few pale rounded stones set in it; its bottom edge is ragged broken earth. The paint has the same density from left to right, so a slab could repeat sideways. No plants standing up from the top, no flowers, no objects, nothing above or between the slabs. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "autotileVariants": 4,
+  "autotileSpan": 2,
+  "tileSet": "vk"
+}

@@ -25,8 +25,7 @@ into `.object.json` kinds (format note also in the group's shared notes folder,
 sets in `Assets/Sprites/Tiles/VanillaKingdom/Backdrop/{Beach,Hill,Orchard,Garden}/` (Sky 0.02,
 Far 0.06, Middle 0.2; reflections ripple, the sea moves), registered as
 `VanillaKingdom{Beach,Hill,Orchard,Garden}TileSet` in `TileRegistry.cs`. `dotnet build`: 0 warnings,
-0 errors. Not made: `ground.vk_terrace` (H2's terrace strip) and a grass ground for H1/L3 — no
-credits left for their runs (80); the `castle` row of §4 was already art (v0.13.2).
+0 errors. The grass and terrace grounds followed on 2026-12-01 (section below); the `castle` row of §4 was already art (v0.13.2).
 
 **Tools:** `Tools/realm_art/vk_objects.py [kit …] [--sheet DIR]` rebuilds every object from the
 originals (deterministic) and writes a cut sheet per kit; `Tools/realm_art/vk_areas.py [area …]
@@ -60,9 +59,42 @@ wide (2.5); dune rocks 5.4 m wide; cottages' ridges 5.6 / 5.9 / 6.5 m ✓; fount
 GDD's roof terrace at 11 m would be a second module on top); sailboat crow's nest 11.8 (9);
 lighthouse gallery 14.8 (11); the washing lines came with their own posts.
 
+## The grass and terrace grounds (2026-12-01)
+
+The owner approved them ("make the ground"), asking that they "concatenate and have edge
+performance, like tiles in those 2d scroll games". Branch fast-forwarded to v0.14.7 (`3b19a90`) first.
+
+- **Two materials, one sheet each** (GPT Image 2.5, image-to-image): `VKC-VK-GROUND-GRASS` from
+  HILL-A (two side-on slabs on magenta: a sunlit grass lip over ochre soil with pale stones) and
+  `VKC-VK-GROUND-TERRACE` from TOWN-B (two slabs, returned transparent: a limestone coping over a
+  whitewashed wall on a stone footing). Both kept on the first roll.
+- **`Tools/realm_art/vk_grounds.py`** cuts each into a `layered_hill_strip` atlas exactly like
+  `ground.vk_sand` / `vkt_quay` (`aikit.slab_atlas`: L1 cap · L2 · L3 body · L4 underside, 4 groups ×
+  Left/Mid/Right/Peak from one continuous slab, boundary-neutral rows, edges as overlays), checks
+  that the cap is the lightest value (grass 0.80 against a body p95 of 0.41; terrace 0.92 against
+  0.71; it would lift the cap with `light_cap` if not), and builds a **1:2 slope block** per
+  material (§2.3a: two rows of the body, the L1 cap sheared up the ramp, cap and body made periodic
+  over the block's 4 m so blocks chain with no joints; footprint 4 × 4 cells, `run 4, rise 2,
+  solidRows 2` like `ground.kh_slope`).
+- **Tiles:** `ground.vk_grass` "Hill Grass" (`terrain.vk_grass`, body #875B2F),
+  `ground.vk_grass_slope`, `ground.vk_terrace` "Terrace Stone" (`terrain.vk_terrace`, #BFA690),
+  `ground.vk_terrace_slope` "Terrace Ramp" — in `Assets/Sprites/Tiles/VanillaKingdom/Ground/`, the
+  generated class `VanillaKingdomGroundTileSet`, registered in `TileRegistry.cs`.
+- **Maps** (`Tools/realm_maps/build_vk_maps.py`, rebuilt): grass for H1, L3, B2 and B2c (was the
+  look-B `ground.grass`), terrace for H2 and H2c (was `ground.vkc_walk`). The slope blocks are not
+  placed yet: H1's "1:2 slopes up to the plateau" are still steps — a map change for the map session.
+- **Checks:** `dotnet build` 0/0; under a scratch HOME after `--import`: `MapContentCheck` OK (3419 checks,
+  344 tile kinds), `RunWalkCheck` OK (2163 checks, 8 worlds), `BossFightCheck` OK (298 checks, 13 bosses),
+  `ObjectEditorCheck` OK (90 checks).
+- **Sent to the owner:** the test strip (both grounds: two-row floor, four-deep step, peak,
+  one- and two-row ledges, three slope blocks onto a plateau) and the six rebuilt maps
+  (`Tools/render_map_preview.py`, 16 px/m).
+
 ## Credit ledger (Tripo Studio web, GPT Image 2.5, 1 image, 20 credits each)
 
-Counter 1080 at the start (2026-11-30 06:15 local) → **80** now. **50 images, 1,000 credits**;
+Counter 1080 at the start (2026-11-30 06:15 local) → 80 that night; on 2026-12-01 the account showed
+**280** (the monthly plan seems to have refreshed) → **240** after the two grounds. **52 images, 1,040
+credits** in all;
 44 used, 6 spare or unused. The owner allowed every download of this session's Tripo pictures at
 once (2026-11-30).
 
@@ -118,6 +150,8 @@ once (2026-11-30).
 | 07:21 | VKC-VK-GARD-SKY | GARDEN-A | 16:9 | yes |
 | 07:21 | VKC-VK-ORCH-FAR | ORCHARD-A | 16:9 | yes |
 | 07:21 | VKC-VK-ORCH-MIDDLE | ORCHARD-A | 16:9 | yes |
+| 10:02 (12-01) | VKC-VK-GROUND-GRASS | HILL-A | 16:9 | yes |
+| 10:02 (12-01) | VKC-VK-GROUND-TERRACE | TOWN-B | 16:9 | yes |
 
 ## Caveats learnt (for `KNOWLEDGE.md`, symptom → rule → why)
 
@@ -158,4 +192,4 @@ once (2026-11-30).
 - The lounger's legs were lengthened so its seat is crab-safe at 1.4 m — does it read as a lounger?
 - The colonnade came back one storey with a balustrade on top: is a second module on top (for the
   11 m roof terrace) fine, or should I paint a true two-storey colonnade (credits: 80 left)?
-- More credits for `ground.vk_terrace` (H2) and a grass ground (H1, L3)?
+- H1's slopes: lay the new `ground.vk_grass_slope` blocks for the GDD's 1:2 slopes (now steps)?
