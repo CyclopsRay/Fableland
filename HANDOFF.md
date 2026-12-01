@@ -79,6 +79,10 @@ v0.13 line as it landed, kept for its details; §1 onward is older.*
   four of the owner's own saved maps are old VK maps a run can still deal (`user://maps_1m/
   castle_sea_wall_vk.json`, `user://maps/vk_seashore_1/2/3…`): asked whether to move them to an
   archive folder. Not pushed since v0.14.2.
+- **v0.14.7 (2026-12-01):** the four compact variants (S2, L2, H2, B2 `*_compact`) landed beside the
+  maps as built, with a 75 % lighthouse and a 60 % bell tower; the owner chooses between each pair
+  (pictures: `Docs/VanillaKingdomMaps/maps/variants/`). Checks: content 3405, run 2163, boss 298,
+  testing 90, editor 90.
 - **Where:** `main` = `LocalTimeScale` = origin = v0.14.0 once pushed (v0.13.7 `ea81273` before
   it). The main checkout `/Users/cyclops/fableland` (on `LocalTimeScale`) holds the owner's
   uncommitted `project.godot` and untracked art (`Assets/Arts/`, `Pomegraknight/Poster/`,

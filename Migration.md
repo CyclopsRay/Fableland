@@ -9,6 +9,14 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.14.7** — **Compact variants of four VK maps, beside the maps as built** (the owner: "For map
+  you may copy and edit. Keep all the variants then I'll choose."). `claude/vk-maps-5e5338`
+  (`98c324e`): `vk_harbour_quay_compact`, `vk_market_day_compact`, `vk_bell_terraces_compact`,
+  `vk_royal_garden_compact` at the design's sizes, all in the pool until the owner picks; two scaled
+  kinds made by `Tools/map_objects/scale_kind.py` (`vk.lighthouse_small` 75 %, `vk.bell_tower_small`
+  60 %, its belfry reached without the cypress lifts); side-by-side pictures in
+  `Docs/VanillaKingdomMaps/maps/variants/`. Checks: content 3405, run 2163, boss 298, testing 90,
+  editor 90.
 - **0.14.6** — **The Vanilla Kingdom's ten maps, with their art, are its whole pool; the editor is
   tidied** (the owner: "you may edit the map, the editor cleanup and land them all"). One merge of
   `claude/vk-maps-5e5338` (`914f7ab`: S1 Sunset Beach, H1 Windmill Hill, L1 Fishermen's Row, B1 Castle

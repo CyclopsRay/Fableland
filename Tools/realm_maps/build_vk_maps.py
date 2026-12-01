@@ -807,6 +807,173 @@ def b2_royal_garden():
     return done(m)
 
 
+# ================================================================== compact variants (owner, 2026-12-01)
+# "For map you may copy and edit. Keep all the variants then I'll choose." The four maps that grew to
+# fit the art keep their size; each gets an edited copy at the design's size, its own map in the pool,
+# so both can be played (Testing mode) and one chosen. Big pieces come as downscaled copies of their
+# kinds (`Tools/map_objects/scale_kind.py`); the originals are untouched.
+
+def s2_harbour_quay_compact():
+    """S2 at the design's 64 m: the same quay, crane and boats; the lighthouse is `vk.lighthouse_small`
+    (a 75 % copy: rock 9 m wide) on a rock shelf 3 m under the quay, so its rock top (5.7 m) and gallery
+    (8.1 m) stand about where the full-size one's do, in 3 m less of the harbour's mouth."""
+    W, SURFACE, BED, SHELF = 64, -1.2, -6, -3
+    m = new_map("vk_harbour_quay_compact", "Harbour Quay (compact)", "sea-level", W, 32, -7, crab=50, gull=50,
+                area="Town", spawn=(6, 0), front=False)
+    ground(m, "ground.vkt_quay", [[0, 0], [32, 0], [32, -1], [33, -1], [33, BED], [54, BED], [54, SHELF], [W, SHELF]])
+    m.grey("water", rect=[33, BED, W, SURFACE], tags=["water", "sea"], props=HIDDEN)   # over the shelf too
+    m.place("vk.house_harbour", 5.4, 0, oid="house")
+    m.place("vk.market_stall", 13.7, 0, oid="stall_1")
+    m.place("vk.market_stall_b", 19.2, 0, oid="stall_2")
+    m.place("vk.crate_stack", 22.9, 0, oid="crates")
+    m.place("vk.barrels", 31.0, 0)
+    crane = 26.0
+    loop = dict(kind("vk.crane")["parts"][1]["motion"], periodSec=20, holdSec=1.5)
+    m.place("vk.crane", crane, 0, oid="crane", part_motions={"net": loop})
+    m.place("vk.bollard", 29.4, 0, oid="bollard")
+    fishing_deck = span("vk.boat_fishing", "deck")[2]
+    boats = [("vk.boat_fishing", crane + 9.02, -1.5 - fishing_deck, 0.5, "boat_fishing"),
+             ("vk.boat_rowing", 41.5, -1.4 - span("vk.boat_rowing", "deck")[2] + 0.07, 0.0, "boat_rowing"),
+             ("vk.boat_sail", 49.5, -1.26 - span("vk.boat_sail", "deck")[2], 0.25, "boat_sail")]
+    for k, x, h, phase, oid in boats:
+        m.place(k, round(x, 3), round(h, 3), phase=phase, oid=oid)
+    LH = 59.4
+    m.place("vk.lighthouse_small", LH, SHELF, oid="lighthouse")
+    for i, x in enumerate((36.5, 46.0)):
+        m.place(f"deco.vkt_foam_strip_{i + 2}", x, SURFACE - 0.75)
+    near_water(m, 33, W, SURFACE)
+    rock = SHELF + span("vk.lighthouse_small", "rock")[2]
+    m.marker("respawn", 16.4, 0)
+    m.marker("respawn", LH - 0.9, rock)
+    m.marker("nest", 9.6, 0, foe="crab")
+    m.marker("nest", 27.6, 0, foe="crab")
+    m.marker("nest", LH - 1.8, rock, foe="crab")
+    at_socket(m, "nest", "vk.lighthouse_small", LH, SHELF, "nest", foe="gull")
+    m.marker("nest", 47.0, 15.0, foe="gull")
+    x0, x1, jib = span("vk.crane", "jib")
+    goal(m, crane + x1 - 0.6, jib, "claim")
+    nx0, nx1, nest_top = span("vk.boat_sail", "crowsNest")
+    m.marker("goal", (nx0 + nx1) / 2, nest_top, parent="boat_sail", **{"for": "claim"})
+    gx0, gx1, gallery = span("vk.lighthouse_small", "gallery")
+    goal(m, LH + (gx0 + gx1) / 2, SHELF + gallery, "claim")
+    goal(m, 5.4, span("vk.house_harbour", "rooftop")[2], "claim")
+    cx0, cx1, cabin = span("vk.boat_fishing", "cabinRoof")
+    m.marker("goal", (cx0 + cx1) / 2, cabin, parent="boat_fishing", **{"for": "claim"})
+    goal(m, 16.4, 0, "protect")
+    at_socket(m, "goal", "vk.market_stall", 13.7, 0, "destroy", for_=("destroy",), dh=-0.06)
+    at_socket(m, "goal", "vk.crate_stack", 22.9, 0, "destroy", for_=("destroy",), dh=0.89)
+    at_socket(m, "goal", "vk.bollard", 29.4, 0, "destroy", for_=("destroy",), dh=0.44)
+    return done(m)
+
+
+def l2_market_day_compact():
+    """L2 at the design's 56 m: the same plaza, no piece made smaller — the stalls stand shoulder to
+    shoulder, each tub tree between a pair, and the east house is the narrow one."""
+    W = 56
+    m = new_map("vk_market_day_compact", "Market Day (compact)", "low-ground", W, 26, -2, crab=50, gull=50,
+                area="Town", spawn=(6, 0), front=False)
+    ground(m, "ground.vkc_walk", [[0, 0], [W, 0]])
+    m.place("vk.house_2storey", 4.2, 0, oid="house_w")
+    m.place("vk.house_2storey_b", 52.6, 0, flip=True, oid="house_e")
+    stalls = [("vk.awning_stall", 10.6, False), ("vk.awning_stall_b", 18.4, False),
+              ("vk.awning_stall_b", 37.6, True), ("vk.awning_stall", 45.4, True)]
+    for i, (k, x, flip) in enumerate(stalls):
+        m.place(k, x, 0, flip=flip, oid=f"stall_{i + 1}")
+    m.place("vk.castle_tub_tree", 14.6, 0)
+    m.place("vk.castle_tub_tree", 41.4, 0, flip=True)
+    m.place("vk.fountain", 28.0, 0, oid="fountain")
+    m.marker("respawn", 48.9, 0)
+    m.marker("respawn", 22.1, 0)
+    m.marker("nest", 10.6, 0, foe="crab")
+    m.marker("nest", 45.4, 0, foe="crab")
+    m.marker("nest", 18.4, 17, foe="gull")
+    m.marker("nest", 37.6, 17, foe="gull")
+    at_socket(m, "goal", "vk.fountain", 28.0, 0, "goal", for_=("claim",), dh=-1.0)
+    dx0, dx1, dish = span("vk.fountain", "dish")
+    goal(m, 28.0 + (dx0 + dx1) / 2, dish, "claim", "protect")
+    bx0, bx1, balcony = span("vk.house_2storey", "balcony")
+    goal(m, 4.2 + (bx0 + bx1) / 2, balcony, "claim")
+    ex0, ex1, east_balcony = span("vk.house_2storey_b", "balcony", flip=True)
+    goal(m, 52.6 + (ex0 + ex1) / 2, east_balcony, "claim")
+    goal(m, 4.2, span("vk.house_2storey", "rooftop")[2], "claim")
+    at_socket(m, "goal", "vk.awning_stall_b", 18.4, 0, "destroy", for_=("destroy",), dh=-0.39)
+    at_socket(m, "goal", "vk.awning_stall_b", 37.6, 0, "destroy", flip=True, for_=("destroy",), dh=-0.37)
+    goal(m, 4.2 - 0.6, 0, "destroy")
+    return done(m)
+
+
+def h2_bell_terraces_compact():
+    """H2 at the design's 56 x 38 m with a shorter bell tower: `vk.bell_tower_small` (a 60 % copy, 16 m:
+    belfry ledge 10 m, eave ring 13.4 m, dome top 16.2 m above the piazza). No cypress lifts: the well
+    beside the tower is the step — from its roof (12.5 m) one jump reaches the belfry (19 m). The
+    cypresses stand at the foot of each side, as designed; gulls circle the tower at 20-26 m."""
+    W = 56
+    m = new_map("vk_bell_terraces_compact", "Bell Terraces (compact)", "high-ground", W, 38, -2, crab=50, gull=50,
+                area="Hill", spawn=(8.0, 3))
+    steps = [[0, 0], [6, 0], [6, 3], [13, 3], [13, 6], [19, 6], [19, 9], [37, 9], [37, 6], [43, 6], [43, 3],
+             [50, 3], [50, 0], [W, 0]]
+    ground(m, "ground.vkc_walk", steps)
+    sx0, sx1, _ = span("vk.stair_40", "stair")
+    for side, flip in ((0, False), (W, True)):
+        def x(v, flip=flip):
+            return W - v if flip else v
+        m.place("vk.cypress", x(1.0), 0, flip=flip)
+        m.place("vk.stair_40", x(6.0 - sx1), 0, flip=flip)
+        m.place("vk.pergola", x(10.6), 3, flip=flip, oid=f"pergola_{'e' if flip else 'w'}")
+        m.place("vk.cottage_flat", x(16.0), 6, flip=flip, oid=f"house_{'e' if flip else 'w'}")
+    TOWER, WELL = 28.0, 25.6
+    m.place("vk.well", WELL, 9, oid="well")
+    m.place("vk.bell_tower_small", TOWER, 9, oid="bell_tower")
+    m.place("vk.orange_pot_small", 33.4, 9)
+    m.marker("respawn", W - 2.5, 0)
+    m.marker("respawn", 35.0, 9)
+    m.marker("nest", 7.5, 3, foe="crab")
+    m.marker("nest", W - 7.5, 3, foe="crab")
+    m.marker("nest", 12.0, 22, foe="gull")
+    m.marker("nest", W - 12.0, 22, foe="gull")
+    lx0, lx1, ledge = span("vk.bell_tower_small", "ledge")
+    goal(m, TOWER + lx0 + 0.6, 9 + ledge, "claim")
+    goal(m, TOWER, 9 + span("vk.bell_tower_small", "dome")[2], "claim")
+    px0, px1, vines = span("vk.pergola", "vines")
+    goal(m, 10.6 + (px0 + px1) / 2, 3 + vines, "claim")
+    goal(m, W - 10.6 - (px0 + px1) / 2, 3 + vines, "claim")
+    wx0, wx1, wtop = span("vk.well", "rooftop")
+    goal(m, WELL + (wx0 + wx1) / 2, 9 + wtop, "claim")
+    goal(m, 31.0, 9, "protect")
+    at_socket(m, "goal", "vk.well", WELL, 9, "destroy", for_=("destroy",), dh=-0.34)
+    goal(m, 16.0, 6, "destroy")
+    goal(m, W - 16.0, 6, "destroy")
+    return done(m)
+
+
+def b2_royal_garden_compact():
+    """B2 at the design's 52 m with the design's 5 m terraces — and its sides swapped: the player's
+    terrace is the EAST one, the boss holds the west terrace and the west rose arch. (The Garden set's
+    castle headland is composed for a spawn at least 8.6 m in from the west edge; a spawn on a 5 m west
+    terrace would have shown its cut edge.)"""
+    W, T = 52, 5
+    m = new_map("vk_royal_garden_compact", "The Royal Garden (compact)", "boss", W, 30, -2, crab=50, gull=50,
+                area="Garden", spawn=(W - 2.5, 6))
+    ground(m, "ground.grass", [[0, 6], [T, 6], [T, 0], [W - T, 0], [W - T, 6], [W, 6]])
+    for side, flip in ((0, False), (W, True)):
+        def x(v, flip=flip):
+            return W - v if flip else v
+        m.place("vk.balustrade", x(T - 0.9), 6, flip=flip)
+        m.place("vk.topiary_small", x(1.8), 6, flip=flip)
+        m.place("vk.garden_fountain", x(T + 2.4), 0, flip=flip)
+        m.place("vk.hedge_short", x(T + 7.4), 0, flip=flip, oid=f"hedge_{'e' if flip else 'w'}")
+        m.place("vk.rose_arch", x(T + 12.0), 0, flip=flip, oid=f"arch_{'e' if flip else 'w'}")
+        m.place("vk.topiary", x(T + 15.4), 0, flip=flip)
+    m.place("vk.gazebo", W / 2, 0, oid="gazebo")
+    m.marker("respawn", W - T - 7.4, span("vk.hedge_short", "hedge")[2])
+    m.marker("respawn", W / 2 + 2.0, span("vk.gazebo", "ring")[2])
+    m.marker("nest", W / 2, span("vk.gazebo", "plinth")[2], foe="crab")
+    m.marker("nest", T + 7.4, 10, foe="gull")
+    m.marker("perch", T - 2.5, 6)                                         # the west terrace, first
+    m.marker("perch", T + 12.0, span("vk.rose_arch", "arch")[2])         # then the west rose arch
+    return done(m)
+
+
 MAPS = {
     "S1": s1_sunset_beach,
     "H1": h1_windmill_hill,
@@ -818,10 +985,15 @@ MAPS = {
     "H2": h2_bell_terraces,
     "H3": h3_arcade_canal,
     "B2": b2_royal_garden,
+    "S2c": s2_harbour_quay_compact,
+    "L2c": l2_market_day_compact,
+    "H2c": h2_bell_terraces_compact,
+    "B2c": b2_royal_garden_compact,
 }
 IDS = {"S1": "vk_sunset_beach", "H1": "vk_windmill_hill", "L1": "vk_fishermens_row", "B1": "vk_castle_sea_wall",
        "S2": "vk_harbour_quay", "L2": "vk_market_day", "L3": "vk_pomegranate_orchard", "H2": "vk_bell_terraces",
-       "H3": "vk_arcade_canal", "B2": "vk_royal_garden"}
+       "H3": "vk_arcade_canal", "B2": "vk_royal_garden", "S2c": "vk_harbour_quay_compact",
+       "L2c": "vk_market_day_compact", "H2c": "vk_bell_terraces_compact", "B2c": "vk_royal_garden_compact"}
 
 
 def main(argv):
