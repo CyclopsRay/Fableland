@@ -62,24 +62,26 @@ change those and run the tool; do not edit this page by hand.
 | [`components/VKC-VK-BEACH-PALMS-C.jpg`](components/VKC-VK-BEACH-PALMS-C.jpg) | `VKC-VK-BEACH-PALMS-C` | Three coconut palms, third roll from the hill concept, lit from the front named — NOT a black ground: a TRANSPARENT PNG (RGBA, alpha 0 behind the pieces); the page and the JPG preview show the colour left in the clear pixels as black with a halo. Usable; olive fronds drift from the concept's teal. | `VKC-VK-HILL-A` | GPT Image 2.5 | no |
 | [`components/VKC-VK-BEACH-ROCKS-B.jpg`](components/VKC-VK-BEACH-ROCKS-B.jpg) | `VKC-VK-BEACH-ROCKS-B` | Shore pieces, second roll from the hill concept: dune rocks with grass, the breakwater, a grass clump — NOT a black ground: a TRANSPARENT PNG (RGBA, alpha 0 behind the pieces); the page and the JPG preview show the colour left in the clear pixels as black with a halo. Usable spare; ROCKS (from the beach concept) chosen. | `VKC-VK-HILL-A` | GPT Image 2.5 | no |
 | [`components/VKC-VK-BEACH-TOWER-C.jpg`](components/VKC-VK-BEACH-TOWER-C.jpg) | `VKC-VK-BEACH-TOWER-C` | The lifeguard tower whole, third roll: from the front-lit hill concept, lit from the front named — NOT a black ground: a TRANSPARENT PNG (RGBA, alpha 0 behind the pieces); the page and the JPG preview show the colour left in the clear pixels as black with a halo. Usable; drifted toward a rendered look — TOWER-B chosen. | `VKC-VK-HILL-A` | GPT Image 2.5 | no |
-| [`components/VKC-VK-LOW-COTTAGES.jpg`](components/VKC-VK-LOW-COTTAGES.jpg) | `VKC-VK-LOW-COTTAGES` | Lower town: three one-storey pitched cottages (gable end on), narrow / medium / long | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-LOW-HOUSES.jpg`](components/VKC-VK-LOW-HOUSES.jpg) | `VKC-VK-LOW-HOUSES` | Lower town: two flat-roofed cottages (lemon tree, pergola) and two two-storey houses with balconies and roof terraces | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-CITY-BELL.jpg`](components/VKC-VK-CITY-BELL.jpg) | `VKC-VK-CITY-BELL` | The bell tower whole (belfry ledge, cornice ring, dome) and the bell alone | `VKC-VK-TOWN-B` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-LOW-FOUNTAIN.jpg`](components/VKC-VK-LOW-FOUNTAIN.jpg) | `VKC-VK-LOW-FOUNTAIN` | The plaza fountain (basin, pillar, dish) and its jet alone | `VKC-VK-CITY-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-LOW-PROPS.jpg`](components/VKC-VK-LOW-PROPS.jpg) | `VKC-VK-LOW-PROPS` | Lower town props: two washing lines with sheets, an upturned boat, a net on its frame, two crab pots | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-LOW-STALLS.jpg`](components/VKC-VK-LOW-STALLS.jpg) | `VKC-VK-LOW-STALLS` | Market stalls: two with flat awnings (springboards), two with sloping awnings | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-ORCH-FARM.jpg`](components/VKC-VK-ORCH-FARM.jpg) | `VKC-VK-ORCH-FARM` | The farmhouse whole: pitched roof (gable end on) with a dovecote on the ridge, a flat-roofed wing | `VKC-VK-ORCHARD-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-ORCH-PROPS.jpg`](components/VKC-VK-ORCH-PROPS.jpg) | `VKC-VK-ORCH-PROPS` | Orchard props: a long and a short dry-stone wall, the hay cart, the well | `VKC-VK-ORCHARD-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-ORCH-TREES.jpg`](components/VKC-VK-ORCH-TREES.jpg) | `VKC-VK-ORCH-TREES` | Three pomegranate trees and one pomegranate fruit | `VKC-VK-ORCHARD-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-CITY-ARCADE.jpg`](components/VKC-VK-CITY-ARCADE.jpg) | `VKC-VK-CITY-ARCADE` | Three bays of the colonnade (cut to a one-bay module by code) and a vine pergola | `VKC-VK-CITY-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-CITY-HOUSES.jpg`](components/VKC-VK-CITY-HOUSES.jpg) | `VKC-VK-CITY-HOUSES` | City houses: a three-storey house with balconies and a roof terrace; a two-storey house with a pitched roof | `VKC-VK-CITY-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-CITY-PROPS.jpg`](components/VKC-VK-CITY-PROPS.jpg) | `VKC-VK-CITY-PROPS` | Orange trees in pots (big, small), the canal bridge, a 40-degree stair | `VKC-VK-CITY-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-HARB-BOATS.jpg`](components/VKC-VK-HARB-BOATS.jpg) | `VKC-VK-HARB-BOATS` | Harbour boats at near scale: rowing boat, fishing boat with a cabin, sailboat with a crow's nest | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-HARB-CRANE.jpg`](components/VKC-VK-HARB-CRANE.jpg) | `VKC-VK-HARB-CRANE` | Harbour crane: post and jib, the trolley with its hook, the cargo net | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-HARB-HOUSE.jpg`](components/VKC-VK-HARB-HOUSE.jpg) | `VKC-VK-HARB-HOUSE` | Harbour: the two-storey harbour house, a crate stack, a bollard, barrels | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-GARD-GAZEBO.jpg`](components/VKC-VK-GARD-GAZEBO.jpg) | `VKC-VK-GARD-GAZEBO` | The gazebo whole: plinth, four columns, ring, dome | `VKC-VK-GARDEN-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-GARD-PROPS.jpg`](components/VKC-VK-GARD-PROPS.jpg) | `VKC-VK-GARD-PROPS` | Garden props: long and short hedges, two topiaries, the rose arch, a small fountain, a balustrade with an urn | `VKC-VK-GARDEN-A` | GPT Image 2.5 | for review |
-| [`components/VKC-VK-HARB-LIGHT.jpg`](components/VKC-VK-HARB-LIGHT.jpg) | `VKC-VK-HARB-LIGHT` | The lighthouse on its rock | `VKC-VK-TOWN-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-LOW-COTTAGES.jpg`](components/VKC-VK-LOW-COTTAGES.jpg) | `VKC-VK-LOW-COTTAGES` | Lower town: three one-storey pitched cottages (gable end on), narrow / medium / long | `VKC-VK-TOWN-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-LOW-HOUSES.jpg`](components/VKC-VK-LOW-HOUSES.jpg) | `VKC-VK-LOW-HOUSES` | Lower town: two flat-roofed cottages (lemon tree, pergola) and two two-storey houses with balconies and roof terraces | `VKC-VK-TOWN-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-CITY-BELL.jpg`](components/VKC-VK-CITY-BELL.jpg) | `VKC-VK-CITY-BELL` | The bell tower whole (belfry ledge, cornice ring, dome) and the bell alone | `VKC-VK-TOWN-B` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-LOW-FOUNTAIN.jpg`](components/VKC-VK-LOW-FOUNTAIN.jpg) | `VKC-VK-LOW-FOUNTAIN` | The plaza fountain (basin, pillar, dish) and its jet alone | `VKC-VK-CITY-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-LOW-PROPS.jpg`](components/VKC-VK-LOW-PROPS.jpg) | `VKC-VK-LOW-PROPS` | Lower town props: two washing lines with sheets, an upturned boat, a net on its frame, two crab pots | `VKC-VK-TOWN-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-LOW-STALLS.jpg`](components/VKC-VK-LOW-STALLS.jpg) | `VKC-VK-LOW-STALLS` | Market stalls: two with flat awnings (springboards), two with sloping awnings | `VKC-VK-TOWN-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-ORCH-FARM.jpg`](components/VKC-VK-ORCH-FARM.jpg) | `VKC-VK-ORCH-FARM` | The farmhouse whole: pitched roof (gable end on) with a dovecote on the ridge, a flat-roofed wing | `VKC-VK-ORCHARD-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-ORCH-PROPS.jpg`](components/VKC-VK-ORCH-PROPS.jpg) | `VKC-VK-ORCH-PROPS` | Orchard props: a long and a short dry-stone wall, the hay cart, the well | `VKC-VK-ORCHARD-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-ORCH-TREES.jpg`](components/VKC-VK-ORCH-TREES.jpg) | `VKC-VK-ORCH-TREES` | Three pomegranate trees and one pomegranate fruit | `VKC-VK-ORCHARD-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-CITY-ARCADE.jpg`](components/VKC-VK-CITY-ARCADE.jpg) | `VKC-VK-CITY-ARCADE` | Three bays of the colonnade (cut to a one-bay module by code) and a vine pergola | `VKC-VK-CITY-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-CITY-HOUSES.jpg`](components/VKC-VK-CITY-HOUSES.jpg) | `VKC-VK-CITY-HOUSES` | City houses: a three-storey house with balconies and a roof terrace; a two-storey house with a pitched roof | `VKC-VK-CITY-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-CITY-PROPS.jpg`](components/VKC-VK-CITY-PROPS.jpg) | `VKC-VK-CITY-PROPS` | Orange trees in pots (big, small), the canal bridge, a 40-degree stair | `VKC-VK-CITY-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-HARB-BOATS.jpg`](components/VKC-VK-HARB-BOATS.jpg) | `VKC-VK-HARB-BOATS` | Harbour boats at near scale: rowing boat, fishing boat with a cabin, sailboat with a crow's nest | `VKC-VK-TOWN-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-HARB-CRANE.jpg`](components/VKC-VK-HARB-CRANE.jpg) | `VKC-VK-HARB-CRANE` | Harbour crane: post and jib, the trolley with its hook, the cargo net | `VKC-VK-TOWN-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-HARB-HOUSE.jpg`](components/VKC-VK-HARB-HOUSE.jpg) | `VKC-VK-HARB-HOUSE` | Harbour: the two-storey harbour house, a crate stack, a bollard, barrels | `VKC-VK-TOWN-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-GARD-GAZEBO.jpg`](components/VKC-VK-GARD-GAZEBO.jpg) | `VKC-VK-GARD-GAZEBO` | The gazebo whole: plinth, four columns, ring, dome | `VKC-VK-GARDEN-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-GARD-PROPS.jpg`](components/VKC-VK-GARD-PROPS.jpg) | `VKC-VK-GARD-PROPS` | Garden props: long and short hedges, two topiaries, the rose arch, a small fountain, a balustrade with an urn | `VKC-VK-GARDEN-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-HARB-LIGHT.jpg`](components/VKC-VK-HARB-LIGHT.jpg) | `VKC-VK-HARB-LIGHT` | The lighthouse on its rock | `VKC-VK-TOWN-A` | GPT Image 2.5 | yes |
+| [`components/VKC-VK-GROUND-GRASS.jpg`](components/VKC-VK-GROUND-GRASS.jpg) | `VKC-VK-GROUND-GRASS` | Ground material: ground.vk_grass — a sunlit grass lip over warm ochre soil with pale stones (H1, L3, B2), two slabs on magenta | `VKC-VK-HILL-A` | GPT Image 2.5 | for review |
+| [`components/VKC-VK-GROUND-TERRACE.jpg`](components/VKC-VK-GROUND-TERRACE.jpg) | `VKC-VK-GROUND-TERRACE` | Ground material: ground.vk_terrace — whitewashed retaining wall under a pale limestone coping (H2, plazas), two slabs on green | `VKC-VK-TOWN-B` | GPT Image 2.5 | for review |
 
 ## The backdrop's layer set
 
@@ -100,15 +102,15 @@ change those and run the tool; do not edit this page by hand.
 | [`layers/VKC-VK-BEACH-SAND.jpg`](layers/VKC-VK-BEACH-SAND.jpg) | `VKC-VK-BEACH-SAND` | Battlefield, in place — the sand beach alone, whole from edge to edge (the ground strip is cut from its top band), on magenta. | `VKC-VK-BEACH-A` | GPT Image 2.5 | yes |
 | [`layers/VKC-VK-BEACH-SKY.jpg`](layers/VKC-VK-BEACH-SKY.jpg) | `VKC-VK-BEACH-SKY` | Sky layer, in place — the sky, the sun and the open sea alone: one plate, nothing cut out. | `VKC-VK-BEACH-A` | GPT Image 2.5 | yes |
 | [`layers/VKC-VK-BEACH-FAR-B.jpg`](layers/VKC-VK-BEACH-FAR-B.jpg) | `VKC-VK-BEACH-FAR-B` | Far layer, in place, second roll — the clouds, the far mauve headlands and mountains, the far sail; the sky itself named as taken away, on magenta. | `VKC-VK-BEACH-A` | GPT Image 2.5 | yes |
-| [`layers/VKC-VK-HILL-FAR.jpg`](layers/VKC-VK-HILL-FAR.jpg) | `VKC-VK-HILL-FAR` | Hill: far layer, in place — on magenta. | `VKC-VK-HILL-A` | GPT Image 2.5 | for review |
-| [`layers/VKC-VK-HILL-MIDDLE.jpg`](layers/VKC-VK-HILL-MIDDLE.jpg) | `VKC-VK-HILL-MIDDLE` | Hill: middle layer, in place — on magenta. | `VKC-VK-HILL-A` | GPT Image 2.5 | for review |
-| [`layers/VKC-VK-HILL-SKY.jpg`](layers/VKC-VK-HILL-SKY.jpg) | `VKC-VK-HILL-SKY` | Hill: sky layer, in place — the sky, the sun and the open sea alone: one plate. | `VKC-VK-HILL-A` | GPT Image 2.5 | for review |
-| [`layers/VKC-VK-ORCH-SKY.jpg`](layers/VKC-VK-ORCH-SKY.jpg) | `VKC-VK-ORCH-SKY` | Orchard: sky layer, in place — the sky, the sun and the open sea alone: one plate. | `VKC-VK-ORCHARD-A` | GPT Image 2.5 | for review |
-| [`layers/VKC-VK-GARD-FAR.jpg`](layers/VKC-VK-GARD-FAR.jpg) | `VKC-VK-GARD-FAR` | Garden: far layer, in place — on magenta. | `VKC-VK-GARDEN-A` | GPT Image 2.5 | for review |
-| [`layers/VKC-VK-GARD-MIDDLE.jpg`](layers/VKC-VK-GARD-MIDDLE.jpg) | `VKC-VK-GARD-MIDDLE` | Garden: middle layer, in place — on magenta. | `VKC-VK-GARDEN-A` | GPT Image 2.5 | for review |
-| [`layers/VKC-VK-GARD-SKY.jpg`](layers/VKC-VK-GARD-SKY.jpg) | `VKC-VK-GARD-SKY` | Garden: sky layer, in place — the sky, the sun and the open sea alone: one plate. | `VKC-VK-GARDEN-A` | GPT Image 2.5 | for review |
-| [`layers/VKC-VK-ORCH-FAR.jpg`](layers/VKC-VK-ORCH-FAR.jpg) | `VKC-VK-ORCH-FAR` | Orchard: far layer, in place — on magenta. | `VKC-VK-ORCHARD-A` | GPT Image 2.5 | for review |
-| [`layers/VKC-VK-ORCH-MIDDLE.jpg`](layers/VKC-VK-ORCH-MIDDLE.jpg) | `VKC-VK-ORCH-MIDDLE` | Orchard: middle layer, in place — on magenta. | `VKC-VK-ORCHARD-A` | GPT Image 2.5 | for review |
+| [`layers/VKC-VK-HILL-FAR.jpg`](layers/VKC-VK-HILL-FAR.jpg) | `VKC-VK-HILL-FAR` | Hill: far layer, in place — on magenta. | `VKC-VK-HILL-A` | GPT Image 2.5 | yes |
+| [`layers/VKC-VK-HILL-MIDDLE.jpg`](layers/VKC-VK-HILL-MIDDLE.jpg) | `VKC-VK-HILL-MIDDLE` | Hill: middle layer, in place — on magenta. | `VKC-VK-HILL-A` | GPT Image 2.5 | yes |
+| [`layers/VKC-VK-HILL-SKY.jpg`](layers/VKC-VK-HILL-SKY.jpg) | `VKC-VK-HILL-SKY` | Hill: sky layer, in place — the sky, the sun and the open sea alone: one plate. | `VKC-VK-HILL-A` | GPT Image 2.5 | yes |
+| [`layers/VKC-VK-ORCH-SKY.jpg`](layers/VKC-VK-ORCH-SKY.jpg) | `VKC-VK-ORCH-SKY` | Orchard: sky layer, in place — the sky, the sun and the open sea alone: one plate. | `VKC-VK-ORCHARD-A` | GPT Image 2.5 | yes |
+| [`layers/VKC-VK-GARD-FAR.jpg`](layers/VKC-VK-GARD-FAR.jpg) | `VKC-VK-GARD-FAR` | Garden: far layer, in place — on magenta. | `VKC-VK-GARDEN-A` | GPT Image 2.5 | yes |
+| [`layers/VKC-VK-GARD-MIDDLE.jpg`](layers/VKC-VK-GARD-MIDDLE.jpg) | `VKC-VK-GARD-MIDDLE` | Garden: middle layer, in place — on magenta. | `VKC-VK-GARDEN-A` | GPT Image 2.5 | yes |
+| [`layers/VKC-VK-GARD-SKY.jpg`](layers/VKC-VK-GARD-SKY.jpg) | `VKC-VK-GARD-SKY` | Garden: sky layer, in place — the sky, the sun and the open sea alone: one plate. | `VKC-VK-GARDEN-A` | GPT Image 2.5 | yes |
+| [`layers/VKC-VK-ORCH-FAR.jpg`](layers/VKC-VK-ORCH-FAR.jpg) | `VKC-VK-ORCH-FAR` | Orchard: far layer, in place — on magenta. | `VKC-VK-ORCHARD-A` | GPT Image 2.5 | yes |
+| [`layers/VKC-VK-ORCH-MIDDLE.jpg`](layers/VKC-VK-ORCH-MIDDLE.jpg) | `VKC-VK-ORCH-MIDDLE` | Orchard: middle layer, in place — on magenta. Kept the sun and a strip of sea beside the hills: trim at the hills' end when cutting. | `VKC-VK-ORCHARD-A` | GPT Image 2.5 | yes |
 
 ## Variants: several of a kind of thing, each whole, for substitution
 
@@ -134,7 +136,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-84 images generated for this realm since the pick, 1680 credits. Every prompt as typed, the model, the day and
+86 images generated for this realm since the pick, 1720 credits. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

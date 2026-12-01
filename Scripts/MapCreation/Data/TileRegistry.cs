@@ -263,6 +263,8 @@ public static class TileRegistry
         _order.AddRange(VanillaKingdomHillTileSet.Defs());
         _order.AddRange(VanillaKingdomOrchardTileSet.Defs());
         _order.AddRange(VanillaKingdomGardenTileSet.Defs());
+        // ... and its grass and terrace grounds, each with a 1:2 slope block (vk-art-kit, 2026-12-01).
+        _order.AddRange(VanillaKingdomGroundTileSet.Defs());
         // Realm tile sets, in TileSets.All order.
         _order.AddRange(StarlandTileSet.Defs());
         _order.AddRange(WulinTileSet.Defs());

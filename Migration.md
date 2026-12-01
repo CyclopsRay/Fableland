@@ -9,6 +9,15 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.14.8** — **The Vanilla Kingdom's grass and terrace grounds** (the owner: "make the ground", then
+  "Land and push"). `claude/vk-art-kit-aaf05d` (`1f0486a`): `ground.vk_grass` (a sunlit grass lip over
+  ochre soil and pale stones) and `ground.vk_terrace` (a limestone coping over a whitewashed wall), each
+  a layered strip atlas in the format of the realm's other grounds (four depth rows × four groups of
+  left / mid / right / peak, cut from one strip so every seam matches) with a 1:2 slope block
+  (`*_slope`); `VanillaKingdomGroundTileSet`, `Tools/realm_art/vk_grounds.py`. Swapped into H1, L3, B2,
+  B2 compact (grass) and H2, H2 compact (terrace). Two Tripo images; the monthly allowance refreshed,
+  240 credits left. Open: H1's slopes are still steps (the slope blocks are not laid yet); below the
+  top 2 m both bodies are the plain streaked fill the quay and walk use. Checks: content 3419, run 2163.
 - **0.14.7** — **Compact variants of four VK maps, beside the maps as built** (the owner: "For map
   you may copy and edit. Keep all the variants then I'll choose."). `claude/vk-maps-5e5338`
   (`98c324e`): `vk_harbour_quay_compact`, `vk_market_day_compact`, `vk_bell_terraces_compact`,

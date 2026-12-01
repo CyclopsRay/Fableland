@@ -355,7 +355,7 @@ def h1_windmill_hill():
     balcony is the art's, 10.3 m above the tower's foot (16.3 m), the hub 20.9 m as designed."""
     m = new_map("vk_windmill_hill", "Windmill Hill", "high-ground", 56, 40, -2, crab=35, gull=65,
                 area="Hill", spawn=(8, 0))
-    ground(m, "ground.grass", [[0, 0], [10, 0], [10, 3], [17, 3], [17, 6], [39, 6], [39, 3], [46, 3], [46, 0], [56, 0]])
+    ground(m, "ground.vk_grass", [[0, 0], [10, 0], [10, 3], [17, 3], [17, 6], [39, 6], [39, 3], [46, 3], [46, 0], [56, 0]])
 
     # The foot: a miller's hut each side, an umbrella pine beside it (hut roof → crown → terrace).
     m.place("vk.miller_hut", 4.5, 0)
@@ -619,7 +619,7 @@ def l3_pomegranate_orchard():
     stand two each side of it; its pitched roof 6.6 m, the terrace wing 4.3 m, the dovecote 8.5 m."""
     m = new_map("vk_pomegranate_orchard", "Pomegranate Orchard", "low-ground", 60, 24, -2, crab=55, gull=45,
                 area="Orchard", spawn=(11, 0))
-    ground(m, "ground.grass", [[0, 0], [60, 0]])
+    ground(m, "ground.vk_grass", [[0, 0], [60, 0]])
     m.place("vk.hay_cart", 3.3, 0, oid="hay_cart")
     trees = [("vk.pomegranate_tree_tall", 8.0, False, "tree_1"), ("vk.pomegranate_tree", 18.2, False, "tree_2"),
              ("vk.pomegranate_tree", 43.6, True, "tree_3"), ("vk.pomegranate_tree_tall", 53.0, True, "tree_4")]
@@ -673,7 +673,7 @@ def h2_bell_terraces():
                 area="Hill", spawn=(8.0, 3))         # the Hill set's far plate needs the spawn >= 6.9 m in
     steps = [[0, 0], [7, 0], [7, 3], [14, 3], [14, 6], [20, 6], [20, 9], [40, 9], [40, 6], [46, 6], [46, 3],
              [53, 3], [53, 0], [W, 0]]
-    ground(m, "ground.vkc_walk", steps)
+    ground(m, "ground.vk_terrace", steps)
     sx0, sx1, _ = span("vk.stair_40", "stair")
     for side, flip in ((0, False), (W, True)):
         def x(v, side=side, flip=flip):                 # mirror the west side's numbers for the east
@@ -784,7 +784,7 @@ def b2_royal_garden():
     W, T = 60, 11
     m = new_map("vk_royal_garden", "The Royal Garden", "boss", W, 30, -2, crab=50, gull=50,
                 area="Garden", spawn=(9.0, 6))
-    ground(m, "ground.grass", [[0, 6], [T, 6], [T, 0], [W - T, 0], [W - T, 6], [W, 6]])
+    ground(m, "ground.vk_grass", [[0, 6], [T, 6], [T, 0], [W - T, 0], [W - T, 6], [W, 6]])
     for side, flip in ((0, False), (W, True)):
         def x(v, flip=flip):
             return W - v if flip else v
@@ -912,7 +912,7 @@ def h2_bell_terraces_compact():
                 area="Hill", spawn=(8.0, 3))
     steps = [[0, 0], [6, 0], [6, 3], [13, 3], [13, 6], [19, 6], [19, 9], [37, 9], [37, 6], [43, 6], [43, 3],
              [50, 3], [50, 0], [W, 0]]
-    ground(m, "ground.vkc_walk", steps)
+    ground(m, "ground.vk_terrace", steps)
     sx0, sx1, _ = span("vk.stair_40", "stair")
     for side, flip in ((0, False), (W, True)):
         def x(v, flip=flip):
@@ -954,7 +954,7 @@ def b2_royal_garden_compact():
     W, T = 52, 5
     m = new_map("vk_royal_garden_compact", "The Royal Garden (compact)", "boss", W, 30, -2, crab=50, gull=50,
                 area="Garden", spawn=(W - 2.5, 6))
-    ground(m, "ground.grass", [[0, 6], [T, 6], [T, 0], [W - T, 0], [W - T, 6], [W, 6]])
+    ground(m, "ground.vk_grass", [[0, 6], [T, 6], [T, 0], [W - T, 0], [W - T, 6], [W, 6]])
     for side, flip in ((0, False), (W, True)):
         def x(v, flip=flip):
             return W - v if flip else v

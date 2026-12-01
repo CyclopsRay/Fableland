@@ -1331,7 +1331,7 @@
    "what": "Lower town: three one-storey pitched cottages (gable end on), narrow / medium / long",
    "input": "VKC-VK-TOWN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-LOW-COTTAGES.jpg"
   },
   {
@@ -1354,7 +1354,7 @@
    "what": "Lower town: two flat-roofed cottages (lemon tree, pergola) and two two-storey houses with balconies and roof terraces",
    "input": "VKC-VK-TOWN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-LOW-HOUSES.jpg"
   },
   {
@@ -1377,7 +1377,7 @@
    "what": "The bell tower whole (belfry ledge, cornice ring, dome) and the bell alone",
    "input": "VKC-VK-TOWN-B",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-CITY-BELL.jpg"
   },
   {
@@ -1400,7 +1400,7 @@
    "what": "The plaza fountain (basin, pillar, dish) and its jet alone",
    "input": "VKC-VK-CITY-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-LOW-FOUNTAIN.jpg"
   },
   {
@@ -1423,7 +1423,7 @@
    "what": "Lower town props: two washing lines with sheets, an upturned boat, a net on its frame, two crab pots",
    "input": "VKC-VK-TOWN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-LOW-PROPS.jpg"
   },
   {
@@ -1446,7 +1446,7 @@
    "what": "Market stalls: two with flat awnings (springboards), two with sloping awnings",
    "input": "VKC-VK-TOWN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-LOW-STALLS.jpg"
   },
   {
@@ -1469,7 +1469,7 @@
    "what": "The farmhouse whole: pitched roof (gable end on) with a dovecote on the ridge, a flat-roofed wing",
    "input": "VKC-VK-ORCHARD-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-ORCH-FARM.jpg"
   },
   {
@@ -1492,7 +1492,7 @@
    "what": "Orchard props: a long and a short dry-stone wall, the hay cart, the well",
    "input": "VKC-VK-ORCHARD-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-ORCH-PROPS.jpg"
   },
   {
@@ -1515,7 +1515,7 @@
    "what": "Three pomegranate trees and one pomegranate fruit",
    "input": "VKC-VK-ORCHARD-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-ORCH-TREES.jpg"
   },
   {
@@ -1538,7 +1538,7 @@
    "what": "Three bays of the colonnade (cut to a one-bay module by code) and a vine pergola",
    "input": "VKC-VK-CITY-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-CITY-ARCADE.jpg"
   },
   {
@@ -1561,7 +1561,7 @@
    "what": "City houses: a three-storey house with balconies and a roof terrace; a two-storey house with a pitched roof",
    "input": "VKC-VK-CITY-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-CITY-HOUSES.jpg"
   },
   {
@@ -1584,7 +1584,7 @@
    "what": "Orange trees in pots (big, small), the canal bridge, a 40-degree stair",
    "input": "VKC-VK-CITY-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-CITY-PROPS.jpg"
   },
   {
@@ -1607,7 +1607,7 @@
    "what": "Harbour boats at near scale: rowing boat, fishing boat with a cabin, sailboat with a crow's nest",
    "input": "VKC-VK-TOWN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-HARB-BOATS.jpg"
   },
   {
@@ -1630,7 +1630,7 @@
    "what": "Harbour crane: post and jib, the trolley with its hook, the cargo net",
    "input": "VKC-VK-TOWN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-HARB-CRANE.jpg"
   },
   {
@@ -1653,7 +1653,7 @@
    "what": "Harbour: the two-storey harbour house, a crate stack, a bollard, barrels",
    "input": "VKC-VK-TOWN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-HARB-HOUSE.jpg"
   },
   {
@@ -1676,7 +1676,7 @@
    "what": "The gazebo whole: plinth, four columns, ring, dome",
    "input": "VKC-VK-GARDEN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-GARD-GAZEBO.jpg"
   },
   {
@@ -1699,7 +1699,7 @@
    "what": "Garden props: long and short hedges, two topiaries, the rose arch, a small fountain, a balustrade with an urn",
    "input": "VKC-VK-GARDEN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-GARD-PROPS.jpg"
   },
   {
@@ -1722,7 +1722,7 @@
    "what": "The lighthouse on its rock",
    "input": "VKC-VK-TOWN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-HARB-LIGHT.jpg"
   },
   {
@@ -1745,7 +1745,7 @@
    "what": "Hill: far layer, in place — on magenta.",
    "input": "VKC-VK-HILL-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/layers/VKC-VK-HILL-FAR.jpg"
   },
   {
@@ -1768,7 +1768,7 @@
    "what": "Hill: middle layer, in place — on magenta.",
    "input": "VKC-VK-HILL-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/layers/VKC-VK-HILL-MIDDLE.jpg"
   },
   {
@@ -1791,7 +1791,7 @@
    "what": "Hill: sky layer, in place — the sky, the sun and the open sea alone: one plate.",
    "input": "VKC-VK-HILL-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/layers/VKC-VK-HILL-SKY.jpg"
   },
   {
@@ -1814,7 +1814,7 @@
    "what": "Orchard: sky layer, in place — the sky, the sun and the open sea alone: one plate.",
    "input": "VKC-VK-ORCHARD-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/layers/VKC-VK-ORCH-SKY.jpg"
   },
   {
@@ -1837,7 +1837,7 @@
    "what": "Garden: far layer, in place — on magenta.",
    "input": "VKC-VK-GARDEN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/layers/VKC-VK-GARD-FAR.jpg"
   },
   {
@@ -1860,7 +1860,7 @@
    "what": "Garden: middle layer, in place — on magenta.",
    "input": "VKC-VK-GARDEN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/layers/VKC-VK-GARD-MIDDLE.jpg"
   },
   {
@@ -1883,7 +1883,7 @@
    "what": "Garden: sky layer, in place — the sky, the sun and the open sea alone: one plate.",
    "input": "VKC-VK-GARDEN-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/layers/VKC-VK-GARD-SKY.jpg"
   },
   {
@@ -1906,7 +1906,7 @@
    "what": "Orchard: far layer, in place — on magenta.",
    "input": "VKC-VK-ORCHARD-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/layers/VKC-VK-ORCH-FAR.jpg"
   },
   {
@@ -1926,11 +1926,57 @@
    "source": "Tripo Studio web / generate-image/20261130/5a48c33f-a3e7-444c-b623-9e3dd8852604/image.png",
    "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the green hills rolling down to the sea with their white village houses and dark cypress trees. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it. The base of each thing on the water is one straight level waterline, with no water painted under it. Take away the clouds, the far mountains, the sail, the farmhouse, the pomegranate trees, the stone walls, the hay cart, the well, the near grass, the rocks and the flowers. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
    "kind": "layers",
-   "what": "Orchard: middle layer, in place — on magenta.",
+   "what": "Orchard: middle layer, in place — on magenta. Kept the sun and a strip of sea beside the hills: trim at the hills' end when cutting.",
    "input": "VKC-VK-ORCHARD-A",
    "credits": 20,
-   "kept": null,
+   "kept": true,
    "path": "Docs/Art/Realms/VanillaKingdom/layers/VKC-VK-ORCH-MIDDLE.jpg"
+  },
+  {
+   "file": "VKC-VK-GROUND-GRASS.jpg",
+   "original": "VKC-VK-GROUND-GRASS.png",
+   "id": "VKC-VK-GROUND-GRASS",
+   "world": "VK",
+   "letter": "GRASS",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2098389,
+   "generated": "2026-12-01 10:02",
+   "source": "Tripo Studio web / generate-image/20261201/a7c6c679-3f80-41c3-b65c-c83851725ad1/image.png",
+   "prompt": "Material sheet for the ground of a 2D side-view platform game, on one perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — no texture, no gradient, no shadow, no glow, no frame. Two long horizontal slabs of the same grassy ground, one above the other with a wide gap of magenta between them, painted exactly like the grassy hill in the attached picture: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun, no outlines. Each slab is seen exactly side-on as a flat cross-section — its top surface is not visible — and each runs off both the left and the right edge of the image. Each slab's top edge is one perfectly straight, level horizontal line. Its top band is a sunlit lip of short grass in fresh sage and warm yellow-green, the lightest thing in the slab, rolling over a thin dark band where the turf meets the soil; below it a deep body of warm ochre and umber soil in large flat shapes with a few pale rounded stones set in it; its bottom edge is ragged broken earth. The paint has the same density from left to right, so a slab could repeat sideways. No plants standing up from the top, no flowers, no objects, nothing above or between the slabs. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "kind": "components",
+   "what": "Ground material: ground.vk_grass — a sunlit grass lip over warm ochre soil with pale stones (H1, L3, B2), two slabs on magenta",
+   "input": "VKC-VK-HILL-A",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-GROUND-GRASS.jpg"
+  },
+  {
+   "file": "VKC-VK-GROUND-TERRACE.jpg",
+   "original": "VKC-VK-GROUND-TERRACE.png",
+   "id": "VKC-VK-GROUND-TERRACE",
+   "world": "VK",
+   "letter": "TERRACE",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2110739,
+   "generated": "2026-12-01 10:02",
+   "source": "Tripo Studio web / generate-image/20261201/cd460312-5352-47e1-a743-69ead9cef6b5/image.png",
+   "prompt": "Material sheet for the ground of a 2D side-view platform game, on one perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, no glow, no halo, no shadow, no frame. Two long horizontal slabs of the same terrace stonework, one above the other with a wide gap of green between them, painted exactly like the terrace walls in the attached picture: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun, no outlines. Each slab is seen exactly side-on as a flat cross-section — its top surface is not visible — and each runs off both the left and the right edge of the image. Each slab's top edge is one perfectly straight, level horizontal line. Its top band is a coping of pale cream limestone, the lightest thing in the slab, with a thin shadow line under its lip; below it a whitewashed retaining wall of plaster over stone in soft warm creams, a few short dry dashes of masonry showing through; its bottom edge is a ragged line of rough stone footing. The paint has the same density from left to right, so a slab could repeat sideways. No plants, no doors, no windows, no objects, nothing above or between the slabs. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "kind": "components",
+   "what": "Ground material: ground.vk_terrace — whitewashed retaining wall under a pale limestone coping (H2, plazas), two slabs on green",
+   "input": "VKC-VK-TOWN-B",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-GROUND-TERRACE.jpg"
   }
  ],
  "note": "Every image generated for this realm since the pick. Originals are not in git: Tools/art_originals.py finds one by id."

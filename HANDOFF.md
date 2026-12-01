@@ -83,6 +83,11 @@ v0.13 line as it landed, kept for its details; §1 onward is older.*
   maps as built, with a 75 % lighthouse and a 60 % bell tower; the owner chooses between each pair
   (pictures: `Docs/VanillaKingdomMaps/maps/variants/`). Checks: content 3405, run 2163, boss 298,
   testing 90, editor 90.
+- **v0.14.7 pushed** (2026-12-01, the owner's "push"). The owner's four old VK saved maps were moved
+  to `user://maps_archive_vk_2026-12-01/` ("archive the old"; README there). **v0.14.8:** the grass and
+  terrace grounds landed and are in H1, L3, B2, H2 and the compact copies (record:
+  `Docs/_handoff/vk-art-kit.md`); pushed on "Land and push". Open: H1's slopes as slope blocks; a richer
+  ground body if wanted (240 Tripo credits).
 - **Where:** `main` = `LocalTimeScale` = origin = v0.14.0 once pushed (v0.13.7 `ea81273` before
   it). The main checkout `/Users/cyclops/fableland` (on `LocalTimeScale`) holds the owner's
   uncommitted `project.godot` and untracked art (`Assets/Arts/`, `Pomegraknight/Poster/`,
