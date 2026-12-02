@@ -16,7 +16,8 @@ public partial class PapelPicadoTrail : Node2D
     private const int Stride = 3;                 // a point of string every 3 ticks (0.05 s)
     private const int MaxPoints = 64;             // the 3 s tape at that stride, and a few over
     private const int MaxFlags = 16;
-    private const int FlagW = 40, FlagH = 48;     // world px: 0.62 m × 0.75 m
+    private const int FlagW = 40, FlagH = 48;     // the flag's texture
+    private const float FlagScale = 1.4f;         // drawn 0.9 m × 1.05 m: a third of a fighter's height on screen
     private const float HangSeconds = 0.12f;      // a new flag unfolds
     private const float TailSeconds = 0.35f;      // the oldest end thins out
 
@@ -123,7 +124,7 @@ public partial class PapelPicadoTrail : Node2D
             float alpha = Mathf.Lerp(0.95f, 0.4f, age / tapeTicks)
                 * Mathf.Clamp((tapeTicks - age) / (TailSeconds * RewindTimeline.TicksPerSecond), 0f, 1f);
             float swing = Mathf.Sin(_sway * 2.6f + i * 1.7f) * 0.09f;
-            DrawSetTransform(flag.Pos + lift, swing, new Vector2(1f, unfold));
+            DrawSetTransform(flag.Pos + lift, swing, new Vector2(FlagScale, FlagScale * unfold));
             DrawTexture(_flagTexture, new Vector2(-FlagW * 0.5f, 0f), new Color(Paper[flag.Paper], alpha));
         }
         DrawSetTransform(Vector2.Zero, 0f, Vector2.One);

@@ -377,6 +377,19 @@ realm's work: its `realm.*` cues (T50 §9) are not built yet.
 | `ult.blink` | one-shot, on him | — | where he lands · magnitude = how far px · direction | *PumpKing.LandInPrisonMouth* |
 | `ult.blast` | one-shot | — | at the mouth, the patch's centre (since v0.12.21) · size = its heart, his head's blast (3 m; the whole prison before v0.12.13) · magnitude = its damage | *PumpKing.LandInPrisonMouth* |
 
+### 6.7 The field's tape, Pixolotl's Shift — owners `pixolotl` and `world` (v0.15, `Docs/Pixolotl.gdd`)
+
+Her Shift winds the field's tape back (`RewindTimeline`). She raises her own three moments;
+the timeline raises the two that belong to the whole field, as the world.
+
+| Owner · Action | Kind | Size · Magnitude · Position | Raised by |
+|---|---|---|---|
+| `pixolotl` · `shift.catch` | one-shot, on her | magnitude = tape seconds behind her | *Pixolotl.BeginShift* (the press) |
+| `pixolotl` · `shift.rewind` | **loop** | magnitude = tape seconds behind her when it starts to roll | *Pixolotl.TickShift → ResolveShift / StopTape* |
+| `pixolotl` · `shift.arrive` | one-shot, on her | size = the arrival square's half-side (1.5 m) · magnitude = tape seconds wound back | *Pixolotl.ResolveShift*; the square's hits are named `shift.arrive` too |
+| `world` · `rewind` | **loop**, sourced from the timeline | at the driver · magnitude = tape seconds available | *RewindTimeline.Begin → End* — the whole view's treatment listens to this one (`RewindTapeView`) |
+| `world` · `rewind.unspawn` | one-shot | where a shot wound back past its launch was born | *RewindTimeline.Unspawn* |
+
 ---
 
 ## 7. Comfort settings
