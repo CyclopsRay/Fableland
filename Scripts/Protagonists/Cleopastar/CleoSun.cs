@@ -68,6 +68,12 @@ public partial class CleoSun : Node2D
 
     public CharacterController Thrower { get; private set; }
 
+    /// <summary>A body switched in for her by Tab adopts her sun: its burns are credited to it.</summary>
+    public void Adopt(CharacterController thrower)
+    {
+        if (thrower != null && IsInstanceValid(thrower)) Thrower = thrower;
+    }
+
     // ── State (pixo-rewind: Docs/_handoff/cleo.md) ──
     private int _absorbed;
     private float _age;

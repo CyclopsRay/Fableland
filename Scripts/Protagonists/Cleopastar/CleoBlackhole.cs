@@ -101,10 +101,13 @@ public partial class CleoBlackhole : Node2D
     private static Shader _lensShader;
 
     /// <summary>Open it, born clear of <paramref name="caster"/> along <paramref name="direction"/>.
-    /// Call right after AddChild. False when the realm would not open (from inside a sub-realm,
-    /// or in a scene with no realm spaces): the caller frees it and spends nothing.</summary>
+    /// Call right after AddChild. False when the realm would not open — she is inside a sub-realm
+    /// (no nesting: tested on her, since the hole is placed on the battlefield and would pass the
+    /// realm's own test; v0.15 review), or the scene has no realm spaces: the caller frees it and
+    /// spends nothing.</summary>
     public bool Begin(Cleopastar caster, Vector2 direction, float damageMultiplier)
     {
+        if (caster != null && Realm.Of(caster) != null) return false;
         _caster = caster;
         _side = caster?.Side ?? CombatSide.Player;
         _damageMultiplier = damageMultiplier;
@@ -134,12 +137,32 @@ public partial class CleoBlackhole : Node2D
         return true;
     }
 
+    /// <summary>Whether a laser from <paramref name="cleo"/>'s way-out point along
+    /// <paramref name="aim"/> would cross the battlefield at all. Swum past the map's projection and
+    /// aiming away, it would not: her shot is then refused, and costs nothing (v0.15 review).</summary>
+    public bool LaserReaches(Cleopastar cleo, Vector2 aim)
+    {
+        RealmInstance duat = Duat;
+        if (duat == null || cleo == null || !duat.Holds(cleo)) return false;
+        if (!_main.HasArea()) return true;
+        Vector2 direction = aim.LengthSquared() > 1e-6f ? aim.Normalized() : Vector2.Right;
+        return CleoLaser.RayLengthIn(duat.ToMain(cleo.GlobalPosition), direction, _main) > Units.Px(0.5f);
+    }
+
+    /// <summary>A body switched in for her by Tab adopts her open hole: the white holes' damage is
+    /// credited to it (the body that opened it is gone).</summary>
+    public void Adopt(Cleopastar cleo)
+    {
+        if (cleo != null && IsInstanceValid(cleo)) _caster = cleo;
+    }
+
     /// <summary>Cleopastar's basic attack from inside: a laser on the battlefield, from where she
     /// would come out, along her aim (angles survive the projection), across the whole map.</summary>
     public bool FireLaser(Cleopastar cleo, Vector2 aim)
     {
         RealmInstance duat = Duat;
         if (duat == null || cleo == null || !duat.Holds(cleo) || GetParent() == null) return false;
+        if (!LaserReaches(cleo, aim)) return false;
         Vector2 origin = duat.ToMain(cleo.GlobalPosition);
         var laser = new CleoLaser { Name = "CleoLaser" };
         GetParent().AddChild(laser);
@@ -286,11 +309,19 @@ public partial class CleoBlackhole : Node2D
         _collapse = CollapseSeconds;
         CueBus.StopAt(CueOwner, "ult.blackhole", this, ownerClass: CueOwners.Fighter);
         CueBus.EmitAt(CueOwner, "ult.close", GlobalPosition, this, _side, size: _radius, ownerClass: CueOwners.Fighter);
-        // Everyone still inside comes out where they are headed — each with a white hole.
-        if (_realm != null && _realm.IsOpen) _realm.Close();
-        Unhook();
-        TearDownInside();
-        Active.Remove(this);
+        // Everyone still inside comes out where they are headed — each with a white hole. Whatever
+        // happens there, the hole lets go of its realm and its inside (v0.15 review: a throw in the
+        // close once left an invisible realm swallowing bodies at the hole's last spot).
+        try
+        {
+            if (_realm != null && _realm.IsOpen) _realm.Close();
+        }
+        finally
+        {
+            Unhook();
+            TearDownInside();
+            Active.Remove(this);
+        }
     }
 
     private void Unhook()
@@ -303,13 +334,15 @@ public partial class CleoBlackhole : Node2D
     public override void _ExitTree()
     {
         Active.Remove(this);
-        if (!_begun || Stage != Phase.Open) return;
-        // Freed early (the arena is going): no white holes into a world that is leaving.
+        if (!_begun) return;
+        bool wasOpen = Stage == Phase.Open;
+        // Freed (the arena is going, or its collapse is over): no white holes into a world that is
+        // leaving — and never a realm left open behind it, whatever stage it was in.
         _tearingDown = true;
         if (_realm != null && _realm.IsOpen && _realm.IsInsideTree()) _realm.Close();
         Unhook();
         TearDownInside();
-        CueBus.StopAt(CueOwner, "ult.blackhole", this, ownerClass: CueOwners.Fighter);
+        if (wasOpen) CueBus.StopAt(CueOwner, "ult.blackhole", this, ownerClass: CueOwners.Fighter);
         Stage = Phase.Collapsing;
     }
 

@@ -69,6 +69,7 @@ public partial class RealmCheck : Node2D, IRealmSpaces
             await ProbeMapEdge();
             await ProbeAdoptAndAdmit();
             await ProbePassage();
+            await ProbeCloseWithAFreedMember();
         }
         catch (Exception e)
         {
@@ -458,5 +459,31 @@ public partial class RealmCheck : Node2D, IRealmSpaces
         await Strike(stage);
     }
 
+    /// <summary>A realm closed by whoever opened it may be closed before it ticks again: a member
+    /// freed since (a death, a Tab switch) is skipped, not brought out — and the close finishes,
+    /// so no realm is left open (v0.15 review: <c>Exit</c> asked a freed body its id and threw).</summary>
+    private async Task ProbeCloseWithAFreedMember()
+    {
+        Node2D stage = BuildStage();
+        CrabFoe kept = Crab(stage, A.X, 43);
+        CrabFoe freed = Crab(stage, A.X + Units.Px(1f), 47);
+        CharacterController watcher = Fighter(stage, A + new Vector2(Units.Px(20f), 0f), out _);
+        for (int i = 0; i < 10; i++) { await Ticks(1); kept.ApplyTrapped(1f); freed.ApplyTrapped(1f); }
+        RealmInstance realm = Realm.Open(watcher, Ratio2, A, Units.Px(3f), CombatSide.Player, "check.freed");
+        Expect(realm != null && Realm.Of(kept) == realm && Realm.Of(freed) == realm, "realm: the freed-member probe's realm must take both crabs");
+        if (realm == null) { await Strike(stage); return; }
+        freed.Free();
+        string threw = null;
+        try { realm.Close(); }
+        catch (Exception e) { threw = e.GetType().Name; }
+        await Ticks(2);
+        Expect(threw == null && !realm.IsOpen && !RealmInstance.Active.Contains(realm) && Realm.Of(kept) == null,
+            $"realm: a close with a member freed since the last tick must skip it and finish ({threw ?? "no throw"}, {(RealmInstance.Active.Contains(realm) ? "still active" : "closed")})");
+        GD.Print("  realm    freed member   a close with a member freed this frame skips it and finishes");
+        await Strike(stage);
+    }
+
+    /// <summary>Only bodies that move themselves ride (v0.15 review): fighters and foes, never an
+    /// objective, a map's hit target or a mirror image.</summary>
     private static RealmDef Def(string id) => RealmTable.TryGet(id, out RealmDef def) ? def : null;
 }

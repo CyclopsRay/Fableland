@@ -55,6 +55,12 @@ public partial class RealmInstance : Node
     public event System.Action<Node2D, RealmExit, Vector2> Exited;
     /// <summary>Who is inside now (read-only: the opener may draw them — the Duat's starlight).</summary>
     public IEnumerable<Node2D> Members => _members.Values;
+    /// <summary>Who may ride a realm: a body that moves itself — a fighter or a foe (a
+    /// <c>CharacterBody2D</c>) — and is not marked immune (objectives). A map's hit target (an
+    /// <c>Area2D</c>: a bell, a shaking tree) and Māra's mirror image (a <c>StaticBody2D</c>) are
+    /// targets, not riders: `Realms.gdd` §5, never props (v0.15 review).</summary>
+    public static bool CanRide(Node node) => node is CharacterBody2D && node is ICombatTarget && node is not IRealmImmune;
+
     /// <summary>Seconds of its ride a member has left; 0 when it rides no timer.</summary>
     public float RideLeft(Node2D body) => body != null && _ride.TryGetValue(body.GetInstanceId(), out float left) ? left : 0f;
 
@@ -145,7 +151,7 @@ public partial class RealmInstance : Node
         {
             foreach (Node node in tree.GetNodesInGroup(group))
             {
-                if (node is not Node2D body || node is not ICombatTarget target || node is IRealmImmune) continue;
+                if (node is not Node2D body || node is not ICombatTarget target || !CanRide(node)) continue;
                 if (node.IsQueuedForDeletion()) continue;
                 ulong id = node.GetInstanceId();
                 if (_members.ContainsKey(id) || !Space.Bounds.HasPoint(body.GlobalPosition)) continue;
@@ -187,7 +193,13 @@ public partial class RealmInstance : Node
         _scratch.Clear();
         foreach (ulong id in _members.Keys) _scratch.Add(id);
         foreach (ulong id in _scratch)
-            if (_members.TryGetValue(id, out Node2D body)) Exit(body, RealmExit.Close);
+        {
+            if (!_members.TryGetValue(id, out Node2D body)) continue;
+            // Freed or leaving since this realm last ticked (a Tab switch, a death; whoever closes
+            // it may tick first — v0.15 review): there is nobody to bring out.
+            if (!GodotObject.IsInstanceValid(body) || !body.IsInsideTree() || body.IsQueuedForDeletion()) continue;
+            Exit(body, RealmExit.Close);
+        }
         _members.Clear();
         IsOpen = false;
         Active.Remove(this);
@@ -217,7 +229,7 @@ public partial class RealmInstance : Node
         {
             foreach (Node node in tree.GetNodesInGroup(group))
             {
-                if (node is not Node2D body || node is not ICombatTarget target || node is IRealmImmune) continue;
+                if (node is not Node2D body || node is not ICombatTarget target || !CanRide(node)) continue;
                 if (!GodotObject.IsInstanceValid(node) || target.CurrentHp <= 0f) continue;
                 ulong id = node.GetInstanceId();
                 if (_members.ContainsKey(id) || _grace.ContainsKey(id)) continue;
@@ -274,9 +286,18 @@ public partial class RealmInstance : Node
         }
         Rect2 bounds = _spaces?.MainBounds ?? new Rect2(spot, Vector2.Zero);
         if (bounds.Size != Vector2.Zero)
+        {
             spot = new Vector2(Mathf.Clamp(spot.X, bounds.Position.X + hit, bounds.End.X - hit),
                                Mathf.Clamp(spot.Y, bounds.Position.Y + hit, bounds.End.Y - hit));
-        spot = BodyPlacement.FreeSpotNear(body, spot, Units.Px(4f)) ?? spot;
+            // Open air on the battlefield, never inside or under its ground: the battlefield's
+            // rectangle holds its floor, and a way out projected deep (a rider of the Duat who swam
+            // down, a seagull diving for its height) lands in it. Not below, then straight up to the
+            // surface (v0.15 review; it used to take the nearest spot within 4 m, down included).
+            // (Grown a pixel: a Rect2's far edges are outside it, and the clamp puts spots on them.)
+            Rect2 inside = new Rect2(bounds.Position + Vector2.One * hit, bounds.Size - Vector2.One * 2f * hit).Grow(1f);
+            spot = BodyPlacement.OpenAirNear(body, spot, inside, Units.Px(4f));
+        }
+        else spot = BodyPlacement.FreeSpotNear(body, spot, Units.Px(4f)) ?? spot;
 
         BodyPlacement.Teleport(body, spot);
         if (body is ICombatTarget left) left.SetSilenced(Source, false);

@@ -2,6 +2,7 @@ using Godot;
 using System.Collections.Generic;
 using Fableland.Data;
 using Fableland.Realms;
+using Fableland.Run;
 
 /// <summary>
 /// Cleopastar — precision sniper (Docs/Cleopastar.gdd v3). Her five shared-ammo Glows become
@@ -67,13 +68,38 @@ public partial class Cleopastar : CharacterController
         ConfigureAmmo("Cleopastar");
         // Stars are player-owned projectiles, so they survive a Tab switch. A fresh
         // Cleo body adopts them when she returns and can command them again.
+        // Their damage is credited to her again: the body that threw them is gone (v0.15 review).
         foreach (Node node in GetTree().GetNodesInGroup(CleoStar.Group))
-            if (node is CleoStar star) RegisterStar(star);
+            if (node is CleoStar star && !star.IsQueuedForDeletion())
+            {
+                RegisterStar(star);
+                star.Thrower = this;
+            }
         foreach (Node node in GetParent()?.GetChildren() ?? new Godot.Collections.Array<Node>())
         {
-            if (node is CleoSun sun && sun.Stage != CleoSun.Phase.Over) _sun = sun;
-            if (node is CleoBlackhole hole && hole.Standing) _blackhole = hole;
+            if (node is CleoSun sun && sun.Stage != CleoSun.Phase.Over) { _sun = sun; sun.Adopt(this); }
+            if (node is CleoBlackhole hole && hole.Standing) { _blackhole = hole; hole.Adopt(this); }
         }
+    }
+
+    /// <summary>Glows in the magazine now (checks and a HUD read it).</summary>
+    public int Glows => Ammo?.Current ?? 0;
+
+    // Background-CD persistence (NODES §3.3): a Tab out and back keeps Nut's Decree's and the
+    // Eye of Ra's cooldowns, ticking on the bench as every protagonist's do (v0.15 review: hers
+    // were the only ones that came back at 0).
+    public override void SaveCooldownsToState(ProtagonistState p)
+    {
+        if (p == null) return;
+        p.ShiftCdRemaining = _shiftCooldown;
+        p.ESkillCdRemaining = _sunCooldown;
+    }
+
+    public override void LoadCooldownsFromState(ProtagonistState p)
+    {
+        if (p == null) return;
+        _shiftCooldown = Mathf.Max(0f, p.ShiftCdRemaining);
+        _sunCooldown = Mathf.Max(0f, p.ESkillCdRemaining);
     }
 
     public override void _Process(double delta)
@@ -136,13 +162,16 @@ public partial class Cleopastar : CharacterController
     }
 
     /// <summary>Inside the Duat a shot is a laser on the battlefield. It costs its Glow, and its
-    /// attack interval starts at once: it has no flight. The five-star cap does not apply.</summary>
+    /// attack interval starts at once: it has no flight. The five-star cap does not apply. A laser
+    /// that would not cross the battlefield (her way out lies past it and she aims away) is
+    /// refused before the Glow is spent (v0.15 review).</summary>
     private void FireLaserFrom(RealmInstance duat)
     {
         CleoBlackhole hole = CleoBlackhole.For(duat);
         if (hole == null || IsInstanceValid(_flightStar)) return;
-        if (!TryConsumeAmmo()) return;
         Vector2 aim = AimDirection(GlobalPosition, Controls.AimPoint(this));
+        if (!hole.LaserReaches(this, aim)) return;
+        if (!TryConsumeAmmo()) return;
         if (!hole.FireLaser(this, aim)) return;
         // In the void, the flick she makes: her star leaves her hand and is gone through the windows.
         CueBus.Emit(this, "ult.flick", direction: aim, at: FirePoint?.GlobalPosition ?? GlobalPosition);
@@ -231,6 +260,14 @@ public partial class Cleopastar : CharacterController
     protected override void HandleSkillUlt()
     {
         if (!UltReady || GetParent() == null) return;
+        // No nesting (Realms.gdd §11): from inside any sub-realm — her own Duat, a Black Prison —
+        // the gate will not open, and the ring is kept. Asked of her, not of the hole: the hole is
+        // placed on the battlefield and would pass the realm's own test (v0.15 review).
+        if (Realm.Of(this) != null)
+        {
+            CueBus.Emit(this, "ult.refused");
+            return;
+        }
         Vector2 aim = AimDirection(GlobalPosition, Controls.AimPoint(this));
         var hole = new CleoBlackhole { Name = "CleoBlackhole" };
         GetParent().AddChild(hole);
@@ -270,10 +307,15 @@ public partial class Cleopastar : CharacterController
 
     /// <summary>Switched in by Tab, she arrives as a queen gives an audience: every foe within
     /// <see cref="AudienceRadiusM"/> kneels — stunned <see cref="AudienceStunSeconds"/> and hurt
-    /// <see cref="AudienceDamage"/>, no shove (Docs/Cleopastar.gdd v3, Landing).</summary>
-    protected override void OnSwitchedIn()
+    /// <see cref="AudienceDamage"/>, no shove (Docs/Cleopastar.gdd v3, Landing). Deferred to the
+    /// end of the frame, as Pomegraknight's landing is: the arena hydrates her from the run right
+    /// after this hook (her ATK, her ring), and the audience must strike with that ATK and its ult
+    /// charge must land after the ring is loaded, not under it (v0.15 review).</summary>
+    protected override void OnSwitchedIn() => Callable.From(RoyalAudience).CallDeferred();
+
+    private void RoyalAudience()
     {
-        if (!IsInsideTree()) return;
+        if (!IsInstanceValid(this) || !IsInsideTree() || Dead) return;
         float radius = Units.Px(AudienceRadiusM);
         var kneeling = new List<ICombatTarget>();
         foreach (ICombatTarget foe in Realm.HostileTo(this, Side)) kneeling.Add(foe);
