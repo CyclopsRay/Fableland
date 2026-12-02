@@ -1814,7 +1814,15 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	{
 		_spawnCueRaised = true;
 		CueBus.Emit(this, "switch.in");
+		OnSwitchedIn();
 	}
+
+	/// <summary>A kit's own arrival on a Tab switch — the "landing effect" each protagonist's
+	/// GDD left as a TODO (v0.15). Runs once, right after the <c>switch.in</c> cue: the body is
+	/// in the tree, placed where the outgoing one stood and carrying its velocity, but the
+	/// arena has not yet hydrated its HP and cooldowns from the run (that follows). Not called
+	/// for a fight's first <c>spawn</c>. The base does nothing.</summary>
+	protected virtual void OnSwitchedIn() { }
 
 	/// <summary>The arena is about to swap this body out.</summary>
 	public void NotifySwitchedOut() => CueBus.Emit(this, "switch.out");
