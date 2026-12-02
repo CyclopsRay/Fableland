@@ -328,6 +328,16 @@ public partial class RewindTimeline : Node2D
         return track == null || track.Count < 2 ? 0f : (track.Count - 1) * TickSeconds;
     }
 
+    /// <summary>The things the rewind <paramref name="owner"/> drives took when it began (its
+    /// anchor included), or null when it drives none. For whoever shows a rewind: it reads
+    /// the list, it does not keep it.</summary>
+    public IReadOnlyList<Node2D> WoundBy(Node owner)
+    {
+        for (int i = 0; i < _runs.Count; i++)
+            if (ReferenceEquals(_runs[i].Owner, owner)) return _runs[i].Nodes;
+        return null;
+    }
+
     /// <summary>Whether a rewind is winding <paramref name="node"/> back now.</summary>
     public bool IsWinding(Node2D node)
     {

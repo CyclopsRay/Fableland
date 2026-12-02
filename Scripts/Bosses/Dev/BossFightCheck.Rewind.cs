@@ -52,6 +52,7 @@ public partial class BossFightCheck
         Expect(tape != null && tape.IsInsideTree(), "the tape: asked for, it is not in the tree two ticks later");
         if (tape == null || !tape.IsInsideTree()) return;
         Expect(RewindTapeView.ShaderCompiles(), "the tape: the view's rewind treatment does not compile");
+        Expect(RewindEchoView.ShaderCompiles(), "the tape: the paper-cut shader of her ultimate's figures does not compile");
 
         // Shift as the game plays it (her and her side's shots), then with the switch thrown
         // to the whole field: the other side's coin is left alone the first time, and wound
@@ -582,6 +583,12 @@ public partial class BossFightCheck
         boss.Heal(80f);                             // inside the window: the tape will take it back
         near.TakeHit(new HitInfo(100f, Vector2.Zero, 0f), near.GlobalPosition);
         float nearHurt = near.CurrentHp;            // inside the window too: not given back
+        // The foe "uses a skill" here, 1.6 s before the catch: the place its paper-cut figure
+        // must appear when the rewind carries it back past this moment.
+        var echoes = GetTree().Root.FindChild("RewindEchoView", true, false) as RewindEchoView;
+        int notedBefore = echoes?.NotedMoments ?? 0;
+        CueBus.Emit(near, "s1.cast");
+        Expect(echoes != null && echoes.NotedMoments == notedBefore + 1, $"{T}: a body's skill cue was not noted for its paper-cut figure");
         float farHp = far.CurrentHp;
         Expect(boss.CurrentHP > bossLow + 70f, $"{T}: the sleeping boss was healed to {boss.CurrentHP:0} from {bossLow:0} (the probe's premise)");
 
@@ -627,6 +634,8 @@ public partial class BossFightCheck
             $"{T}: through the 0.5 s stun the foe must stand held where it was caught");
         for (int i = 0; i < 40 && bubble.Stage == PixolotlTimeBubble.Phase.Caught; i++) await Ticks(1);
         Expect(bubble.Stage == PixolotlTimeBubble.Phase.Rewinding, $"{T}: after the stun the rewind did not start ({bubble.Stage})");
+        Expect(echoes != null && echoes.Trails >= 3 && echoes.ShownFigures == 0,
+            $"{T}: as the rewind starts, each caught thing's trail is laid ({echoes?.Trails} ribbons) and no figure shows yet ({echoes?.ShownFigures})");
 
         // The rewind: at the tape's place on its own path, tick by tick (it walks a pen, so
         // its path lies over itself: the place is checked against the run's own cursor); she
@@ -659,6 +668,7 @@ public partial class BossFightCheck
         float seconds = rewindTicks * Tick;
         GD.Print($"boss  the ult: {def.UltRewindSeconds:0.#} s wound back in {seconds:0.00} s after a {def.UltCastSeconds:0.#} s cast and a {def.UltCatchStunSeconds:0.#} s hold; the foe within {worstOff:0.000} px of the tape's place on its path");
         Expect(bubble.Stage == PixolotlTimeBubble.Phase.Over, $"{T}: the rewind did not end by itself ({bubble.Stage})");
+        Expect(echoes != null && echoes.ShownFigures >= 1, $"{T}: the foe was carried back past the moment it used a skill, and no paper-cut figure appeared there");
         Expect(worstOff < 0.75f, $"{T}: the caught foe was {worstOff:0.00} px from the tape's place on its path while it was wound back");
         Expect(seconds > 1.6f && seconds < 2.8f, $"{T}: 3 s of tape took {seconds:0.00} s to wind back at Shift's pace");
         Expect(her.GlobalPosition.X - herX > Units.Px(1f), $"{T}: she moved {M(her.GlobalPosition.X - herX)} m while they were wound back — only she is not affected");
