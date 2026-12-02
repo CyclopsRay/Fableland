@@ -194,4 +194,5 @@ the seed leaves the patch it lit.
 | `Scenes/Feedback/AudioCheck.tscn` | OK (1117 checks) |
 | `Scenes/Feedback/VfxCheck.tscn` | OK (1301 checks) |
 | `Scenes/Feedback/FeedbackCheck.tscn` | OK (246 checks) |
+| `Scenes/Run/RunWalkCheck.tscn` | OK (2163 checks, 8 worlds) |
 | `Tools/rika/addclip.py check` | her `tornado_in` / `_loop` / `_out`, PumpKing's and Sifu Pangda's `stun`: as the data says |
