@@ -166,6 +166,10 @@ public static class CharacterTable
         },
     };
 
+    /// <summary>Whether this protagonist's kit winds the field's tape back. A party with one
+    /// records the field from the fight's first tick (<c>RewindTimeline</c>; Pixolotl.gdd, Shift).</summary>
+    public static bool WindsTheTape(string protagonistId) => protagonistId == "Pixolotl";
+
     public static readonly PixolotlDef Pixolotl = new()
     {
         BaseHp = 150f,

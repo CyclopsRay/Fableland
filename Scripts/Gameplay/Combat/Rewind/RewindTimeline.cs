@@ -111,7 +111,10 @@ public partial class RewindTimeline : Node2D
     /// <summary>The longest one tick of this node has taken, in microseconds, since
     /// <see cref="ResetCost"/> (T40: measure against the budget).</summary>
     public double WorstStepMicros { get; private set; }
-    public void ResetCost() => WorstStepMicros = 0.0;
+    /// <summary>Managed bytes this node's ticks have allocated since <see cref="ResetCost"/>:
+    /// zero once the field is warm (T40 §2).</summary>
+    public long StepBytes { get; private set; }
+    public void ResetCost() { WorstStepMicros = 0.0; StepBytes = 0; }
 
     /// <summary>The fight's tape, made if there is none: a child of the scene
     /// <paramref name="from"/> is in, so it ends with that scene. Added deferred — a body asks
@@ -185,15 +188,20 @@ public partial class RewindTimeline : Node2D
 
     private void OnNodeRemoved(Node node)
     {
-        if (node is IRewindable && _byId.TryGetValue(node.GetInstanceId(), out Track track)) track.Dead = true;
+        if (node is not IRewindable || !_byId.TryGetValue(node.GetInstanceId(), out Track track)) return;
+        // Leaving while a rewind holds it: it goes as it was, in case it comes back to a tree.
+        if (track.Held && !track.Gone) Release(track);
+        track.Dead = true;
     }
 
     public override void _PhysicsProcess(double delta)
     {
         long started = Stopwatch.GetTimestamp();
+        long bytes = System.GC.GetAllocatedBytesForCurrentThread();
         Sweep();
         if (_rewinding) StepRewind();
         else Record();
+        StepBytes += System.GC.GetAllocatedBytesForCurrentThread() - bytes;
         double micros = (Stopwatch.GetTimestamp() - started) * 1_000_000.0 / Stopwatch.Frequency;
         if (micros > WorstStepMicros) WorstStepMicros = micros;
     }
@@ -311,7 +319,7 @@ public partial class RewindTimeline : Node2D
                 Place(track, sample.Pos, sample.Rot);
                 track.Thing.RestoreRewind(in sample.State);
             }
-            if (here && track.Held) Release(track);
+            if (here && track.Held && !track.Gone) Release(track);
             track.Held = track.Late = track.Gone = false;
         }
 

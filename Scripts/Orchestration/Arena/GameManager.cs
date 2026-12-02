@@ -741,6 +741,16 @@ public partial class GameManager : Node2D
             return;
         }
 
+        // A party with a fighter who winds the field's tape back needs the tape running from
+        // the fight's first tick, whoever is on the field: what another protagonist fires
+        // before a Tab switch must be on it (Pixolotl.gdd, Shift).
+        foreach (string id in _battlePartyIds)
+        {
+            if (!Fableland.Data.CharacterTable.WindsTheTape(id)) continue;
+            RewindTimeline.Ensure(this, Fableland.Data.CharacterTable.Pixolotl.TapeSeconds);
+            break;
+        }
+
         string initialId = _battlePartyIds[_battlePartyIndex];
         if (_player.Name.ToString() == initialId) return;
         PackedScene scene = ProtagonistRoster.GetScene(initialId);
