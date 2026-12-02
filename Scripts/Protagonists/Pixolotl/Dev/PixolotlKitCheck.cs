@@ -19,6 +19,11 @@ using Godot;
 /// - <b>reach</b>: a foe whose top passes 0.75 m under a level bubble — outside the drawn bubble
 ///   (0.45 m), inside its foe trigger (1 m) — is hit once, by a ranged hit named
 ///   <c>pixolotl / ba.bubble</c>.
+/// - <b>arrival</b>: switched in, she is sealed in a bubble that swallows the first hit whole
+///   (no HP, no shove) and pops, hitting the foe beside her and not the one 6 m away; the next
+///   hit lands; untouched, the bubble pops by itself after 2 s.
+/// - <b>float</b>: her jump still peaks at 8 m, but she floats down (about 0.75 s instead of
+///   0.5); holding Down she drops at full gravity; on the ground her sprite hovers.
 ///
 /// In a window with <c>-- --shots=/abs/dir</c> it saves a picture of each stage at the moments
 /// that show it (<c>stage_NN.png</c>), under a camera of its own: the captures in
@@ -94,6 +99,8 @@ public partial class PixolotlKitCheck : Node2D
             await ProbePlatform();
             await ProbeWall();
             await ProbeReach();
+            await ProbeArrival();
+            await ProbeFloat();
         }
         finally
         {
@@ -226,7 +233,133 @@ public partial class PixolotlKitCheck : Node2D
         Retire(her, pad);
     }
 
+    // ---------------------------------------------------------------- arrival
+
+    private async Task ProbeArrival()
+    {
+        await NewStage();
+        Floor(0f, 80f);
+        Vector2 at = new(M(40f), FloorY - M(1f));
+        DestroyObjective near = Dummy(new Vector2(at.X + M(1.8f), FloorY - M(0.6875f)));
+        DestroyObjective far = Dummy(new Vector2(at.X + M(6f), FloorY - M(0.6875f)));
+        (Pixolotl her, VirtualPad pad) = await Spawn(at);
+        Look(at + new Vector2(M(1.5f), -M(1f)));
+        int cues = _cues.Count;
+        her.NotifySwitchedIn();
+        await Ticks(6);
+        await Shot("arrival_00");
+        Expect(her.ArrivalBubbleUp, "arrival: no bubble round her after a switch-in");
+        Expect(Raised("arrival", cues) == 1, "arrival: the arrival cue was not raised once");
+
+        float hp = her.CurrentHP;
+        float dealt = her.TakeHit(new HitInfo(30f, new Vector2(M(12f), -M(6f))), at + new Vector2(-M(1f), 0f));
+        Expect(dealt == 0f && Mathf.IsEqualApprox(her.CurrentHP, hp), $"arrival: the bubble let a hit through ({hp - her.CurrentHP:0.#} HP)");
+        float nearHp = near.CurrentHp, farHp = far.CurrentHp;
+        await Ticks(3);
+        await Shot("arrival_01");
+        Expect(!her.ArrivalBubbleUp, "arrival: the bubble did not pop on the hit it swallowed");
+        Expect(Mathf.Abs(her.Velocity.X) < M(1f), $"arrival: the swallowed hit still shoved her ({her.Velocity.X / M(1f):0.#} m/s)");
+        Expect(RaisedTagged("arrival.pop", "blocked", cues) == 1, "arrival: the pop was not raised once, tagged blocked");
+        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, CharacterTable.Pixolotl.ArrivalPopDamage),
+            $"arrival: the foe beside her lost {nearHp - near.CurrentHp:0.#} HP, not {CharacterTable.Pixolotl.ArrivalPopDamage}");
+        Expect(Mathf.IsEqualApprox(farHp, far.CurrentHp), "arrival: the pop reached a foe 6 m away");
+        bool named = false;
+        foreach (HitCue hit in _hits)
+            named |= ReferenceEquals(hit.Victim, near) && hit.AttackOwner == "pixolotl" && hit.AttackAction == "arrival.pop" && hit.Ranged;
+        Expect(named, "arrival: the pop's hit is not a ranged pixolotl / arrival.pop");
+
+        hp = her.CurrentHP;
+        her.TakeHit(new HitInfo(30f, Vector2.Zero), at);
+        Expect(her.CurrentHP < hp, "arrival: a hit after the pop did not land");
+
+        cues = _cues.Count;
+        nearHp = near.CurrentHp;
+        her.NotifySwitchedIn();
+        await Ticks(Mathf.CeilToInt(CharacterTable.Pixolotl.ArrivalBubbleSeconds * 60f) + 6);
+        Expect(!her.ArrivalBubbleUp && RaisedTagged("arrival.pop", null, cues) == 1,
+            "arrival: an untouched bubble did not pop by itself, untagged, after its time");
+        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, CharacterTable.Pixolotl.ArrivalPopDamage),
+            "arrival: the timed-out pop did not hit the foe beside her");
+        Retire(her, pad);
+    }
+
+    // ---------------------------------------------------------------- float
+
+    private async Task ProbeFloat()
+    {
+        await NewStage();
+        Floor(0f, 80f);
+        Vector2 at = new(M(40f), FloorY - M(1f));
+        (Pixolotl her, VirtualPad pad) = await Spawn(at, settle: 40);
+        Look(at + new Vector2(0f, -M(3f)));
+        float lift = -her.GetNode<Sprite2D>("Sprite2D").Position.Y / M(1f);
+        PixolotlDef def = CharacterTable.Pixolotl;
+        Expect(lift >= def.HoverHeightM - def.HoverBobM - 0.01f && lift <= def.HoverHeightM + def.HoverBobM + 0.01f,
+            $"float: standing, her sprite rides {lift:0.###} m over her feet, not {def.HoverHeightM} ± {def.HoverBobM}");
+        var shadow = her.GetNodeOrNull<Polygon2D>("HoverShadow");
+        Expect(shadow != null && shadow.Visible, "float: no shadow under her hover");
+        await Shot("float_00");
+
+        (float peak, float up, float down) = await Jump(her, pad, holdDown: false);
+        Expect(Mathf.Abs(peak - 8f) < 0.35f, $"float: her jump peaks at {peak:0.##} m, not 8");
+        Expect(Mathf.Abs(up - 0.5f) < 0.06f, $"float: she rises for {up:0.###} s, not 0.5");
+        float expected = Mathf.Sqrt(2f * 8f / (64f * def.FloatFallGravityScale));
+        Expect(Mathf.Abs(down - expected) < 0.1f, $"float: she comes down in {down:0.###} s, not {expected:0.###}");
+        (_, _, float dropped) = await Jump(her, pad, holdDown: true);
+        Expect(Mathf.Abs(dropped - 0.5f) < 0.08f, $"float: holding Down she comes down in {dropped:0.###} s, not 0.5");
+        GD.Print($"  pixolotl float   peak {peak:0.##} m · up {up:0.###} s · down {down:0.###} s (Down held {dropped:0.###} s) · hover {lift:0.###} m");
+        Retire(her, pad);
+    }
+
+    /// <summary>One ground jump: its peak above where she stood (m), and the seconds up and down.</summary>
+    private async Task<(float Peak, float Up, float Down)> Jump(Pixolotl her, VirtualPad pad, bool holdDown)
+    {
+        await Ticks(10);
+        float ground = her.GlobalPosition.Y;
+        float top = ground;
+        int ticks = 0, apex = 0;
+        bool left = false;
+        pad.Tap(ControlAction.Jump);
+        for (; ticks < 240; ticks++)
+        {
+            await Ticks(1);
+            if (her.GlobalPosition.Y < top) { top = her.GlobalPosition.Y; apex = ticks; }
+            if (!her.IsOnFloor()) left = true;
+            pad.Hold(ControlAction.MoveDown, holdDown && left && ticks > apex + 1 && apex > 0);
+            if (left && her.IsOnFloor()) break;
+        }
+        pad.ReleaseAll();
+        float tick = 1f / Engine.PhysicsTicksPerSecond * (float)Engine.TimeScale;
+        return ((ground - top) / M(1f), (apex + 1) * tick, (ticks - apex) * tick);
+    }
+
     // ---------------------------------------------------------------- stage and helpers
+
+    private DestroyObjective Dummy(Vector2 at)
+    {
+        var dummy = ResourceLoader.Load<PackedScene>(DummyScene).Instantiate<DestroyObjective>();
+        _stage.AddChild(dummy);
+        dummy.GlobalPosition = at;
+        dummy.OverrideMaxHp(100000f);
+        return dummy;
+    }
+
+    private int Raised(string action, int from)
+    {
+        int count = 0;
+        for (int i = from; i < _cues.Count; i++)
+            if (_cues[i].Owner == "pixolotl" && _cues[i].Action == action) count++;
+        return count;
+    }
+
+    private int RaisedTagged(string action, string tag, int from)
+    {
+        int count = 0;
+        for (int i = from; i < _cues.Count; i++)
+            if (_cues[i].Owner == "pixolotl" && _cues[i].Action == action && _cues[i].Tag == tag) count++;
+        return count;
+    }
+
 
     /// <summary>A clean stage. The bubbles of the last one are freed and GONE before she is made
     /// again: a body that enters adopts every bubble still in the group (a Tab switch keeps
