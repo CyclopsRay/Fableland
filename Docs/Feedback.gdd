@@ -411,9 +411,10 @@ for one that lived out its life), E (`e.cast`, the `e.overcharge` loop, `e.end`)
 ### 6.9 Cleopastar — owner `cleopastar` (v0.15.5, `Docs/Cleopastar.gdd` v3.0)
 
 Her star's shot, glide and blast (named hits `ba.star`, `s1.glide`), the Eye of Ra's birth, catches,
-growth and flare (`s2.*`, hit `s2.flare`), the Duat Gate's opening, drift, rides, exit starlight,
-white hole and laser warning and fire (`ult.*`, hits `ult.whitehole`, `ult.laser`), and Royal Audience
-(`switch.land`). The full table is the GDD's "Feedback" section. She is held and holds by the named
+growth, shot and flare (`s2.*`, `s2.shot` since round 2; hits `s2.flare` and a caught star's
+`s2.graze`), the Duat Gate's opening, drift, rides, exit starlight, white hole and laser warning and
+fire (`ult.*`, hits `ult.whitehole`, `ult.laser` — both ways since round 2), and Heliacal Rising
+(`switch.land`, round 2: a throw and five stars, no hit of its own). The full table is the GDD's "Feedback" section. She is held and holds by the named
 rows like Pomegraknight (§6.3).
 
 ## 7. Comfort settings

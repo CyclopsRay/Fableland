@@ -179,7 +179,7 @@ scratched arc per shield stack; Soul Form scratches the body out bottom-up and l
 pale-blue outline; as BOSS his tells and glow turn **red** (the danger code — the telegraph
 row already does this).
 
-**Cleopastar · poster (provisional) — wired in v0.15.5** (rows for every cue; the sun, the blackhole's lens, the white hole, the laser and the exit starlight are drawn live; the table is in `Cleopastar.gdd` "Feedback"; Apep's Maw below is now the Eye of Ra). *Direction as first written:* Star Shot is a gold
+**Cleopastar · poster (provisional) — wired in v0.15.5** (rows for every cue; the sun, the blackhole's lens, the white hole, the laser and the exit starlight are drawn live; the table is in `Cleopastar.gdd` "Feedback"; Apep's Maw below is now the Eye of Ra). *Round 2:* `s2.shot` (a glint as Shift shoots the sun; the sun draws its own comet's tail), the `s2.graze` hit (a small light spark), the laser drawn both ways, Heliacal Rising's ring at 2 m; the Duat's inside is the tesseract (`CleoDuatMirror`'s shader). *Direction as first written:* Star Shot is a gold
 hairline and a four-point pop, stamping a shrinking diamond every 2 m instead of a trail;
 the explosion is a flat disc with a star cut out (the poster's burst core already is);
 Apep's Maw is a black disc in a teal/gold rim whose pull ring contracts in four hard steps —
