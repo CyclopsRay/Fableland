@@ -200,6 +200,36 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Pixolotl's round 2 — eight caveats (v0.15.12, the `pixo-rewind` session, landed; the owner's review answers)
+- **A timer set on a body whose ticks are held is still whole when it is let go.** The ultimate's 0.5 s
+  stun, laid as a hit's stun at the catch, would have run *after* the 2.15 s rewind: the tape switches a
+  caught body's `_Process` and `_PhysicsProcess` off, so its stun clock never moves. When a system holds
+  a body's ticks, anything meant to last "for the hold" is the hold itself (the run's `Rate` stays 0
+  for 0.5 s), not a timer on the held body.
+- **A rewind that takes a thing must write where it stands, or it holds it a tick back.** "Through the
+  0.5 s stun the foe must stand where it was caught" failed by 3 px. Samples are taken at the start of a
+  tick, before anything moves; a driver starts a rewind later. `RewindTimeline.Begin` writes one more
+  sample for each thing it takes.
+- **After a partial rewind, things no longer share a clock: stamp a mark with the thing's own place.**
+  Her garland's flags and the paper-cut figures use `RewindTimeline.SerialOf(node)`, not a global tick;
+  a global tick counted back was right only while every rewind took everything.
+- **A path that lies over itself cannot be checked by "the nearest point along it".** A foe walking a
+  4 m pen "moved forward along its path" while going back: the nearest segment was a later pass over
+  the same ground. Check a rewound thing against the place the run's own cursor says (`Run.Rewound`).
+- **A probe that walks N ticks and expects a distance holds headless and fails in a window.** Set a
+  scene out from where the body actually is (read its position after the walk), never from where the
+  walk should have taken it.
+- **A private field can become a private property with a gate in one line — but then never by `ref`.**
+  `private float _hp { get => _hpNow; set => _hpNow = HeldHp(value); }` keeps every `_hp -= x` compiling
+  and routes each write through one place: the whole HP hold in `BaseFoe` and `CharacterController`.
+- **Every `*.Rewind.cs` says whose it is (`IRewindable.RewindSide`).** Shift takes her side's shots, the
+  ultimate everything that is not hers: a hook that does not say is read wrong by both (the lead, at
+  the merge: `CleoSun.Rewind.cs`, written in parallel, had to be fitted).
+- **A probe that taps on a cooldown's exact length is a coin flip (the integrator, at the merge).** The
+  PumpKing head probe tapped Pump 30 ticks after the last pump — the pump's whole 0.5 s cooldown — and
+  failed once in four runs ("he did not pump to 3"): the cooldown ticks in one loop, the pad is read in
+  another. Wait for the kit's own ready flag (`PumpReady`) before the tap.
+
 ### Cleopastar's round 2 — four caveats (v0.15.11, the `cleo` session, landed; the owner's review answers)
 - **A probe of a short-lived state must fit inside it.** "She comes out with 5 gliding stars (0)"
   passed and failed by turns: the probe's swim, stroke, laser and refusal took longer than her 3 s

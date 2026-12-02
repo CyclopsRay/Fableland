@@ -256,9 +256,11 @@ public partial class VfxCheck : Node
         ("pixolotl", CueOwners.Fighter, "e.overcharge", null),
         ("pixolotl", CueOwners.Fighter, "e.end", null),
         ("pixolotl", CueOwners.Fighter, "arrival", null),
-        ("pixolotl", CueOwners.Fighter, "arrival.pop", new[] { null, "blocked" }),
+        ("pixolotl", CueOwners.Fighter, "arrival.pop", new[] { null, "cc" }),
         ("pixolotl", CueOwners.Fighter, "ult.cast", null),
-        ("pixolotl", CueOwners.Fighter, "ult.resume", null),
+        ("pixolotl", CueOwners.Fighter, "ult.catch", null),
+        ("pixolotl", CueOwners.Fighter, "ult.release", null),
+        ("pixolotl", CueOwners.Projectile, "ult.shell.pop", null),
         // The field's tape (Pixolotl's Shift).
         ("pixolotl", CueOwners.Fighter, "shift.catch", null),
         ("pixolotl", CueOwners.Fighter, "shift.arrive", null),
@@ -282,7 +284,7 @@ public partial class VfxCheck : Node
         ("pumpking", CueOwners.Projectile, "ba.explode"), ("crab", CueOwners.Foe, "contact"), ("seagull", CueOwners.Foe, "contact"),
         ("boss_crab", CueOwners.Foe, "contact"), ("seagull", CueOwners.Foe, "s2.dash"), ("seagull", CueOwners.Projectile, "s1.poop"),
         ("pixolotl", CueOwners.Projectile, "ba.bubble"), ("pixolotl", CueOwners.Fighter, "arrival.pop"),
-        ("pixolotl", CueOwners.Fighter, "ult.seal"), ("pixolotl", CueOwners.Projectile, "ult.pop"),
+        ("pixolotl", CueOwners.Fighter, "ult.catch"),
         (CueOwners.Hazard, null, "tsunami"), (CueOwners.Any, null, ""), (CueOwners.Any, CueOwners.Fighter, ""),
         (CueOwners.Any, CueOwners.Boss, ""), ("cleopastar", CueOwners.Fighter, "an_attack_not_wired_yet"),
     };

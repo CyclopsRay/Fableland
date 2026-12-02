@@ -5,6 +5,7 @@
 public partial class PangdaBottle : IRewindable
 {
     public RewindKind RewindKind => RewindKind.Shot;
+    public CombatSide? RewindSide => CombatSide.Player;
     public bool RewindLive => _initialized;
 
     public void CaptureRewind(ref RewindState state) => state.F0 = _remainingLifetime;

@@ -185,17 +185,19 @@ public partial class Pixolotl : CharacterController
         StartOverchargeLoop();
     }
 
-    /// <summary>Tiempo Muerto (v0.15) — a PROPOSAL for the owner to discuss (Pixolotl.gdd,
-    /// Ultimate). The full ring, spent on the press; with less, the press does nothing and spends
-    /// nothing. Refused while Shift holds her (controls locked) — E may be running.</summary>
+    /// <summary>Her ultimate (v0.15, the owner's design — Pixolotl.gdd, Ultimate): a bubble
+    /// grows from her and winds back what it catches (<see cref="PixolotlTimeBubble"/>). The
+    /// full ring, spent on the press; with less, the press does nothing and spends nothing.
+    /// Refused while Shift holds her (controls locked) — E may be running, and she moves and
+    /// fights through its cast.</summary>
     protected override void HandleSkillUlt()
     {
         if (ControlsLocked || Dead || UltCharge < MaxUltCharge || GetParent() == null) return;
         DrainUltCharge(UltCharge);
-        var timeout = new PixolotlTimeout { Name = "PixolotlTimeout" };
-        GetParent().AddChild(timeout);
-        timeout.Begin(this, FeedbackCenter, DamageDealtMultiplier);
-        PlayAnim("super", restart: true);   // Unity's Pixo_super: she shouts time out
+        var bubble = new PixolotlTimeBubble { Name = "PixolotlTimeBubble" };
+        GetParent().AddChild(bubble);
+        bubble.Begin(this, DamageDealtMultiplier);
+        PlayAnim("super", restart: true);   // Unity's Pixo_super: she calls it
     }
 
     protected override void UpdateAnimator(float dt)
@@ -345,53 +347,87 @@ public partial class Pixolotl : CharacterController
     }
 
     // ── v0.15: her arrival on a Tab switch (Pixolotl.gdd, Protagonist Landing Effect) ────
+    // The owner, 2026-12-02: "on landing, she gain a bubble that reduce 75% to 0% dmg over 3s.
+    // If she receive a CC (crowd control) the bubble explode immediately and deal 20 dmg (just
+    // like a normal bubble do)".
     private const string ArrivalFilter = "pixolotl_arrival";
     private PixolotlShell _arrivalShell;
-    private float _arrivalTimer;
-    private bool _arrivalBlocked;
+    private float _arrivalAge;
+    private bool _arrivalStunned;
 
-    /// <summary>She lands sealed in a bubble. It never touches the Papel Picado frames or her
-    /// local time — only the hit filter, a timer and a drawn shell.</summary>
+    /// <summary>She lands in a bubble. It never touches the garland or her local time — only
+    /// what she takes, a timer and a drawn shell.</summary>
     protected override void OnSwitchedIn() => BeginArrival();
 
     private void BeginArrival()
     {
         EndArrival();
         PixolotlDef def = CharacterTable.Pixolotl;
-        _arrivalTimer = def.ArrivalBubbleSeconds;
-        _arrivalBlocked = false;
+        _arrivalAge = 0f;
+        _arrivalStunned = false;
         _arrivalShell = PixolotlShell.Wrap(this, FeedbackCenter, Units.Px(def.ArrivalBubbleDiameterM), time: false);
-        SetHitFilter(ArrivalFilter, SwallowArrivalHit);
+        SetHitFilter(ArrivalFilter, WatchArrivalHit);
         CueBus.Emit(this, "arrival", size: Units.Px(def.ArrivalBubbleDiameterM * 0.5f),
             magnitude: def.ArrivalBubbleSeconds);
     }
 
-    /// <summary>The first hit that reaches her while the bubble stands is swallowed whole — no
-    /// damage, no shove, no stun, no hit cue — and the bubble pops on her next frame. A second
-    /// hit in the same frame lands as usual. Hazard ticks are not hits and are not stopped.</summary>
-    private bool SwallowArrivalHit(HitInfo hit, Vector2 from)
+    /// <summary>For checks: is her arrival bubble up?</summary>
+    public bool ArrivalBubbleUp => _arrivalShell != null;
+
+    /// <summary>The share of a blow the bubble soaks now: 75 % as it forms, falling in a
+    /// straight line to nothing over its 3 s. Zero without a bubble.</summary>
+    public float ArrivalSoak
     {
-        if (_arrivalShell == null || _arrivalBlocked) return false;
-        _arrivalBlocked = true;
-        return true;
+        get
+        {
+            if (_arrivalShell == null) return 0f;
+            PixolotlDef def = CharacterTable.Pixolotl;
+            return def.ArrivalSoakStart * Mathf.Clamp(1f - _arrivalAge / Mathf.Max(0.0001f, def.ArrivalBubbleSeconds), 0f, 1f);
+        }
     }
+
+    /// <summary>The bubble takes its share of everything that would reach her HP — a hit, a
+    /// hazard's tick, a burn — before anything else soaks the rest.</summary>
+    protected override float AbsorbDamage(float damage) => base.AbsorbDamage(damage * (1f - ArrivalSoak));
+
+    /// <summary>It swallows nothing: it looks at each hit about to land for a stun. A stun of
+    /// <see cref="PixolotlDef.ArrivalCcStunSeconds"/> or more is crowd control; a shorter one is
+    /// a hit's flinch. The hit lands (soaked), and the bubble bursts on her next frame.</summary>
+    private bool WatchArrivalHit(HitInfo hit, Vector2 from)
+    {
+        if (_arrivalShell != null && hit.ResolveStun() >= CharacterTable.Pixolotl.ArrivalCcStunSeconds) _arrivalStunned = true;
+        return false;
+    }
+
+    /// <summary>Crowd control is what takes her controls away: a real stun, being Trapped, or
+    /// being silenced. A shove alone is not — she still steers through it.</summary>
+    private bool ArrivalCrowdControlled => _arrivalStunned || Trapped || Silenced;
 
     private void TickArrival(float dt)
     {
         if (_arrivalShell == null) return;
-        _arrivalTimer -= dt;
-        if (_arrivalBlocked || _arrivalTimer <= 0f) PopArrival();
+        _arrivalAge += dt;
+        if (ArrivalCrowdControlled) { PopArrival(); return; }
+        if (_arrivalAge >= CharacterTable.Pixolotl.ArrivalBubbleSeconds)
+        {
+            // Spent: it soaks nothing any more and is simply gone. Only crowd control bursts it.
+            CueBus.Emit(this, "arrival.end");
+            EndArrival();
+            return;
+        }
+        // It thins as it weakens: the shell is the meter.
+        float left = ArrivalSoak / Mathf.Max(0.0001f, CharacterTable.Pixolotl.ArrivalSoakStart);
+        if (IsInstanceValid(_arrivalShell)) _arrivalShell.Modulate = new Color(1f, 1f, 1f, Mathf.Lerp(0.25f, 1f, left));
     }
 
-    /// <summary>The bubble bursts: every foe whose hit circle is within the pop's radius takes
-    /// a ranged <c>arrival.pop</c>.</summary>
+    /// <summary>Crowd control bursts it: every foe the bubble touches takes a bubble's damage,
+    /// as a ranged <c>arrival.pop</c>. The crowd control itself still lands on her.</summary>
     private void PopArrival()
     {
         PixolotlDef def = CharacterTable.Pixolotl;
-        float radius = Units.Px(def.ArrivalPopRadiusM);
+        float radius = Units.Px(def.ArrivalBubbleDiameterM * 0.5f);
         Vector2 centre = FeedbackCenter;
-        CueBus.Emit(this, "arrival.pop", size: Units.Px(def.ArrivalBubbleDiameterM * 0.5f),
-            tag: _arrivalBlocked ? "blocked" : null);
+        CueBus.Emit(this, "arrival.pop", size: radius, tag: "cc");
         foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), Side))
         {
             if (foe.GlobalPosition.DistanceTo(centre) > radius + foe.HitRadius) continue;
@@ -409,11 +445,8 @@ public partial class Pixolotl : CharacterController
         ClearHitFilter(ArrivalFilter);
         if (IsInstanceValid(_arrivalShell)) _arrivalShell.QueueFree();
         _arrivalShell = null;
-        _arrivalBlocked = false;
+        _arrivalStunned = false;
     }
-
-    /// <summary>For checks: is her arrival bubble up?</summary>
-    public bool ArrivalBubbleUp => _arrivalShell != null;
 
     // ── v0.15: her floating identity (Pixolotl.gdd, Movement) ───────────────────────────
     private const string FloatSource = "pixolotl_float";

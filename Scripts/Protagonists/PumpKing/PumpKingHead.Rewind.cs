@@ -10,6 +10,7 @@ public partial class PumpKingHead : IRewindable
     public const string RewoundBy = "rewind";
 
     public RewindKind RewindKind => RewindKind.Shot;
+    public CombatSide? RewindSide => _side;
     public bool RewindLive => _initialized && !_exploded;
 
     public void CaptureRewind(ref RewindState state)

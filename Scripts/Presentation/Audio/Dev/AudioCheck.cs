@@ -260,7 +260,8 @@ public partial class AudioCheck : Node
         words.Add(new Word(pixo, CueOwners.Fighter, "arrival"));
         words.Add(new Word(pixo, CueOwners.Fighter, "arrival.pop"));
         words.Add(new Word(pixo, CueOwners.Fighter, "ult.cast"));
-        words.Add(new Word(pixo, CueOwners.Fighter, "ult.resume"));
+        words.Add(new Word(pixo, CueOwners.Fighter, "ult.release"));
+        words.Add(new Word(pixo, CueOwners.Fighter, "ult.rewind", 0, null, true));
 
         words.Add(new Word(CueOwners.Flow, null, "arena.enter", 2, "VK"));
         for (int n = 3; n >= 1; n--) words.Add(new Word(CueOwners.Flow, null, "countdown.tick", n));
@@ -317,7 +318,7 @@ public partial class AudioCheck : Node
             ("crab", CueOwners.Foe, "contact"), ("seagull", CueOwners.Foe, "contact"), ("boss_crab", CueOwners.Foe, "contact"), ("a_new_foe", CueOwners.Foe, "contact"),
             ("seagull", CueOwners.Foe, "s2.dash"), ("seagull", CueOwners.Projectile, "s1.poop"), (CueOwners.Hazard, CueOwners.Projectile, "tsunami"),
             ("pixolotl", CueOwners.Projectile, "ba.bubble"), ("pixolotl", CueOwners.Fighter, "arrival.pop"),
-            ("pixolotl", CueOwners.Fighter, "ult.seal"), ("pixolotl", CueOwners.Projectile, "ult.pop"),
+            ("pixolotl", CueOwners.Fighter, "ult.catch"),
             (CueOwners.Any, null, ""), ("cleopastar", CueOwners.Fighter, "ba.star"), ("sifu_pangda", CueOwners.Fighter, "palm"),
         };
         foreach ((string owner, string cls, string action) in attacks)

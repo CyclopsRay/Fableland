@@ -13,6 +13,10 @@ public partial class CleoSun : IRewindable
     private const int RewindGliding = 1;
 
     public RewindKind RewindKind => RewindKind.Body;
+    // Whose it is (IRewindable.RewindSide, added beside this file in parallel): her side. So
+    // Pixolotl's Shift, which takes her side's shots, leaves this body in the present, and her
+    // ultimate, which catches what is not hers, never takes it.
+    public CombatSide? RewindSide => _side;
     public bool RewindLive => _begun && Stage == Phase.Shining;
 
     public void CaptureRewind(ref RewindState state)

@@ -9,6 +9,34 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.12** — **Pixolotl, round 2: the owner's review answers** (2026-12-03). Built on Fable at
+  medium effort. Merged `claude/v015-pixo-rewind-f62841` (`9bab450`); one conflict, `Docs/Audio.gdd` (each kit's newest row kept); `CleoSun.Rewind.cs`, written in parallel, now says its side (`RewindSide => _side`: Shift and the ultimate both leave her sun alone):
+  - **Shift takes her side only** ("It's too overpower if she can also rewind enemies using only
+    shift … refrain "everything" to "everything related to her""): her, her bubbles and her side's
+    shots (what another protagonist fired before the Tab). Foes, bosses, their shots, the waves and a
+    loose DD play on. One switch, `PixolotlDef.ShiftScope` (`Own` / `Side` set / `Field`), read in
+    `Pixolotl.ShiftOrder()`. The tape now runs partial rewinds (`RewindTimeline.Begin(RewindOrder)` →
+    a `Run`); each hook says whose it is (`IRewindable.RewindSide`).
+  - **The owner's ultimate replaces Tiempo Muerto** (removed; its shell art, pop strip, sounds and
+    `super` clip reused), `PixolotlTimeBubble.cs`, name proposed **Camino de Cempasúchil**: a 1.5 s cast
+    (a wave marks 8 m round her, a bubble grows from her to it; both follow her); when it forms,
+    everything inside on the tape and not hers takes 20, is held 0.5 s, then wound back 3 s along its own
+    path at Shift's pace, unable to act; HP follows the tape down only and is held, damage and healing
+    banked to the release; paper-cut figures in random paper colours where a body used something, and a
+    trail for everything caught; she gets back half the HP she lost in the last 3 s. Not the dead, not
+    props, not what is invincible. `CharacterController.CurrentHP` and `BaseFoe._hp` became properties
+    with a one-line gate (`HeldHp`).
+  - **Her arrival soaks**: a bubble that takes 75 % of damage falling to 0 over 3 s; crowd control (a
+    stun of 0.3 s or more, Trapped, silenced; not a flinch, shove or slow) still lands and bursts it for
+    a bubble's 20.
+  - **The integrator:** `PixolotlAnimCheck`'s new PumpKing head probe tapped Pump every 30 ticks, the
+    pump's own 0.5 s cooldown, and failed once on the merged tree ("he did not pump to 3"); it now taps
+    when `PumpReady`.
+  Checks on the merged tree (scratch HOME): build 0 warnings, 0 errors; BossFightCheck 473 (13 bosses, the tape probe); PixolotlKitCheck 68;
+  PixolotlAnimCheck 264 (three runs after the pump probe's fix); CleopastarCheck 68; PomeCheck 27; RealmCheck 44;
+  Zone6Check 115; FeedbackCheck 246; VfxCheck 1739; AudioCheck 1206 (8.57 of 9.00 MB); TestingCheck 90;
+  FlowCheck 100; RunWalkCheck 2163; MapContentCheck 3419.
+
 - **0.15.11** — **Cleopastar, round 2: the owner's review answers** (2026-12-03). Merged
   `claude/v015-cleo-121153` (`0dbf61f`); one conflict, `Docs/Audio.gdd` (both sessions' rows kept):
   - **Heliacal Rising** replaces Royal Audience as her Tab arrival ("Just shoot stars in 5 directions,

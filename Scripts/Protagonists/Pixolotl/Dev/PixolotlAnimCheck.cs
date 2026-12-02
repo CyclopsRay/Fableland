@@ -274,7 +274,7 @@ public partial class PixolotlAnimCheck : Node
         Retire(body, pad);
     }
 
-    /// <summary>Her ultimate (Tiempo Muerto, v0.15): a full ring and the press show Unity's super
+    /// <summary>Her ultimate (v0.15): a full ring and the press show Unity's super
     /// clip once, at the scene's own scale, and idle after it.</summary>
     private async Task ProbeSuper()
     {
@@ -669,6 +669,9 @@ public partial class PixolotlAnimCheck : Node
         {
             if (stage > 0)
             {
+                // Tap only when the pump is ready: its own 0.5 s cooldown is 30 ticks, the same as
+                // the wait below, so a tap timed by ticks alone was refused now and then (v0.15.12).
+                await Until(() => king.PumpReady, 60);
                 pad.Tap(ControlAction.Skill2);
                 await Until(() => king.PumpStacks == stage, 60);
                 await Ticks(30);

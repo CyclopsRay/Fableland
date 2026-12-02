@@ -19,15 +19,19 @@ using Godot;
 /// - <b>reach</b>: a foe whose top passes 0.75 m under a level bubble — outside the drawn bubble
 ///   (0.45 m), inside its foe trigger (1 m) — is hit once, by a ranged hit named
 ///   <c>pixolotl / ba.bubble</c>.
-/// - <b>arrival</b>: switched in, she is sealed in a bubble that swallows the first hit whole
-///   (no HP, no shove) and pops, hitting the foe beside her and not the one 6 m away; the next
-///   hit lands; untouched, the bubble pops by itself after 2 s.
+/// - <b>arrival</b> (the owner's, 2026-12-02): switched in, she wears a bubble that soaks 75 %
+///   of what would reach her HP, falling in a straight line to 0 over 3 s; an ordinary hit and
+///   a shove leave it up; crowd control — a stun of 0.3 s or more, a trap, a silence — still
+///   lands and bursts it for a bubble's 20 on the foe it touches, not the one 6 m away; left
+///   alone it is simply gone after 3 s.
 /// - <b>float</b>: her jump still peaks at 8 m, but she floats down (about 0.75 s instead of
 ///   0.5); holding Down she drops at full gravity; on the ground her sprite hovers.
-/// - <b>ult</b> (Tiempo Muerto, a proposal): with less than a full ring the press does nothing;
-///   with it, the ring is spent, foes within 8 m (counting their hit circles) are sealed —
-///   stunned, Trapped, silenced, a cyan bubble on each — and one 11 m away is not; 3.4 s after
-///   the cast every seal pops for its damage and lets go.
+/// - <b>ult</b> (the owner's design, 2026-12-02): with less than a full ring the press does
+///   nothing; with it, the ring is spent and a bubble grows for 1.5 s, following her; as it
+///   forms, foes within 8 m (counting their hit circles) take 20 and are held — one 11 m away
+///   is not — and she gets back half of what the last 3 s cost her; their HP is then held (a
+///   blow is banked and lands at the release) while the tape winds them back. Things that
+///   move are the boss check's (<c>ProbeTheTape</c>, part 6).
 ///
 /// In a window with <c>-- --shots=/abs/dir</c> it saves a picture of each stage at the moments
 /// that show it (<c>stage_NN.png</c>), under a camera of its own: the captures in
@@ -240,6 +244,9 @@ public partial class PixolotlKitCheck : Node2D
 
     // ---------------------------------------------------------------- arrival
 
+    /// <summary>Her Tab arrival (the owner, 2026-12-02): a bubble that soaks 75 % of a blow as it
+    /// forms and nothing after 3 s, and bursts for a bubble's 20 on the first crowd control —
+    /// a real stun, a trap or a silence; never on an ordinary hit or a shove.</summary>
     private async Task ProbeArrival()
     {
         await NewStage();
@@ -249,6 +256,7 @@ public partial class PixolotlKitCheck : Node2D
         DestroyObjective far = Dummy(new Vector2(at.X + M(6f), FloorY - M(0.6875f)));
         (Pixolotl her, VirtualPad pad) = await Spawn(at);
         Look(at + new Vector2(M(1.5f), -M(1f)));
+        PixolotlDef def = CharacterTable.Pixolotl;
         int cues = _cues.Count;
         her.NotifySwitchedIn();
         await Ticks(6);
@@ -256,35 +264,78 @@ public partial class PixolotlKitCheck : Node2D
         Expect(her.ArrivalBubbleUp, "arrival: no bubble round her after a switch-in");
         Expect(Raised("arrival", cues) == 1, "arrival: the arrival cue was not raised once");
 
+        // As it forms: three quarters of a blow soaked. An ordinary hit (its flinch is 0.2 s)
+        // and a shove do not burst it.
+        float soak = her.ArrivalSoak;
+        Expect(soak > 0.70f && soak <= def.ArrivalSoakStart, $"arrival: just formed, the bubble soaks {soak:P0}, not about {def.ArrivalSoakStart:P0}");
         float hp = her.CurrentHP;
-        float dealt = her.TakeHit(new HitInfo(30f, new Vector2(M(12f), -M(6f))), at + new Vector2(-M(1f), 0f));
-        Expect(dealt == 0f && Mathf.IsEqualApprox(her.CurrentHP, hp), $"arrival: the bubble let a hit through ({hp - her.CurrentHP:0.#} HP)");
-        float nearHp = near.CurrentHp, farHp = far.CurrentHp;
-        await Ticks(3);
+        her.TakeHit(new HitInfo(40f, Vector2.Zero), at + new Vector2(-M(1f), 0f));
+        float lost = hp - her.CurrentHP;
+        Expect(Mathf.Abs(lost - 40f * (1f - soak)) < 0.6f, $"arrival: a 40 blow took {lost:0.#} HP through a bubble soaking {soak:P0}, not {40f * (1f - soak):0.#}");
+        await Frames(3);
+        Expect(her.ArrivalBubbleUp && Raised("arrival.pop", cues) == 0, "arrival: an ordinary hit burst the bubble");
+
+        // Half-way: half the soak.
+        await Until(() => her.ArrivalSoak <= def.ArrivalSoakStart * 0.5f, 240);
+        soak = her.ArrivalSoak;
         await Shot("arrival_01");
-        Expect(!her.ArrivalBubbleUp, "arrival: the bubble did not pop on the hit it swallowed");
-        Expect(Mathf.Abs(her.Velocity.X) < M(1f), $"arrival: the swallowed hit still shoved her ({her.Velocity.X / M(1f):0.#} m/s)");
-        Expect(RaisedTagged("arrival.pop", "blocked", cues) == 1, "arrival: the pop was not raised once, tagged blocked");
-        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, CharacterTable.Pixolotl.ArrivalPopDamage),
-            $"arrival: the foe beside her lost {nearHp - near.CurrentHp:0.#} HP, not {CharacterTable.Pixolotl.ArrivalPopDamage}");
-        Expect(Mathf.IsEqualApprox(farHp, far.CurrentHp), "arrival: the pop reached a foe 6 m away");
+        Expect(Mathf.Abs(soak - def.ArrivalSoakStart * 0.5f) < 0.03f, $"arrival: half-way through, the bubble soaks {soak:P0}, not {def.ArrivalSoakStart * 0.5f:P0}");
+        hp = her.CurrentHP;
+        her.TakeHit(new HitInfo(40f, new Vector2(M(6f), -M(3f))), at + new Vector2(-M(1f), 0f));     // a shove
+        lost = hp - her.CurrentHP;
+        Expect(Mathf.Abs(lost - 40f * (1f - soak)) < 0.8f, $"arrival: half-way, a 40 blow took {lost:0.#} HP, not {40f * (1f - soak):0.#}");
+        await Frames(3);
+        Expect(her.ArrivalBubbleUp && Raised("arrival.pop", cues) == 0, "arrival: a shove burst the bubble — a shove is not crowd control");
+
+        // Crowd control: a real stun. The bubble bursts at once, for a bubble's damage, on what
+        // it touches; the stun still lands.
+        await Ticks(55);                                   // her i-frames after the shove
+        float nearHp = near.CurrentHp, farHp = far.CurrentHp;
+        her.TakeHit(new HitInfo(10f, Vector2.Zero, 0.5f), at + new Vector2(-M(1f), 0f));
+        await Frames(3);
+        await Shot("arrival_02");
+        Expect(!her.ArrivalBubbleUp, "arrival: a 0.5 s stun did not burst the bubble");
+        Expect(RaisedTagged("arrival.pop", "cc", cues) == 1, "arrival: the burst was not raised once, tagged cc");
+        Expect((her.FeedbackState & FeedbackState.Stunned) != 0, "arrival: the stun that burst the bubble did not land on her");
+        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, def.ArrivalPopDamage),
+            $"arrival: the foe touching the bubble lost {nearHp - near.CurrentHp:0.#} HP, not {def.ArrivalPopDamage}");
+        Expect(Mathf.IsEqualApprox(farHp, far.CurrentHp), "arrival: the burst reached a foe 6 m away");
         bool named = false;
         foreach (HitCue hit in _hits)
             named |= ReferenceEquals(hit.Victim, near) && hit.AttackOwner == "pixolotl" && hit.AttackAction == "arrival.pop" && hit.Ranged;
-        Expect(named, "arrival: the pop's hit is not a ranged pixolotl / arrival.pop");
-
+        Expect(named, "arrival: the burst's hit is not a ranged pixolotl / arrival.pop");
+        await Ticks(40);
         hp = her.CurrentHP;
         her.TakeHit(new HitInfo(30f, Vector2.Zero), at);
-        Expect(her.CurrentHP < hp, "arrival: a hit after the pop did not land");
+        Expect(Mathf.Abs(hp - her.CurrentHP - 30f) < 0.01f, $"arrival: after the burst a 30 blow took {hp - her.CurrentHP:0.#} HP");
 
+        // A trap, and a silence, are crowd control too.
+        cues = _cues.Count;
+        her.NotifySwitchedIn();
+        await Frames(2);
+        her.ApplyTrapped(0.4f);
+        await Frames(3);
+        Expect(!her.ArrivalBubbleUp && RaisedTagged("arrival.pop", "cc", cues) == 1, "arrival: being Trapped did not burst the bubble");
+        await Ticks(40);
+        cues = _cues.Count;
+        her.NotifySwitchedIn();
+        await Frames(2);
+        her.SetSilenced("kit-check", true);
+        await Frames(3);
+        Expect(!her.ArrivalBubbleUp && RaisedTagged("arrival.pop", "cc", cues) == 1, "arrival: being silenced did not burst the bubble");
+        her.SetSilenced("kit-check", false);
+
+        // Left alone it is spent after its 3 s: gone, without a burst.
         cues = _cues.Count;
         nearHp = near.CurrentHp;
         her.NotifySwitchedIn();
-        await Ticks(Mathf.CeilToInt(CharacterTable.Pixolotl.ArrivalBubbleSeconds * 60f) + 6);
-        Expect(!her.ArrivalBubbleUp && RaisedTagged("arrival.pop", null, cues) == 1,
-            "arrival: an untouched bubble did not pop by itself, untagged, after its time");
-        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, CharacterTable.Pixolotl.ArrivalPopDamage),
-            "arrival: the timed-out pop did not hit the foe beside her");
+        await Ticks(Mathf.CeilToInt(def.ArrivalBubbleSeconds * 60f) + 8);
+        await Frames(2);
+        Expect(!her.ArrivalBubbleUp && Raised("arrival.pop", cues) == 0 && Raised("arrival.end", cues) == 1,
+            "arrival: an untouched bubble must be gone after its time, without a burst");
+        Expect(Mathf.IsEqualApprox(nearHp, near.CurrentHp), "arrival: a bubble that ran out hurt the foe beside her");
+        Expect(her.ArrivalSoak == 0f, "arrival: with no bubble she still soaks damage");
+        GD.Print($"  pixolotl arrival soak {def.ArrivalSoakStart:P0} → 0 over {def.ArrivalBubbleSeconds:0.#} s · bursts on a stun of {def.ArrivalCcStunSeconds:0.##} s or more, a trap or a silence · {def.ArrivalPopDamage:0} damage");
         Retire(her, pad);
     }
 
@@ -318,69 +369,110 @@ public partial class PixolotlKitCheck : Node2D
 
     // ---------------------------------------------------------------- ult
 
+    /// <summary>Her ultimate on standing targets (the owner's design, 2026-12-02): the cast and
+    /// the bubble that follows her, who is caught, the catch's 20, her heal, the HP that is held
+    /// while they are wound back, and the release. What it does to things that MOVE — walked
+    /// back along their paths, HP wound down — is the boss check's (<c>ProbeTheTape</c>).</summary>
     private async Task ProbeUlt()
     {
         await NewStage();
         Floor(0f, 80f);
         Vector2 at = new(M(40f), FloorY - M(1f));
-        DestroyObjective near = Dummy(new Vector2(at.X + M(3f), FloorY - M(0.6875f)));
-        DestroyObjective edge = Dummy(new Vector2(at.X - M(8.5f), FloorY - M(0.6875f)));
-        DestroyObjective far = Dummy(new Vector2(at.X + M(11f), FloorY - M(0.6875f)));
         (Pixolotl her, VirtualPad pad) = await Spawn(at);
         Look(at + new Vector2(M(1f), -M(1.5f)));
         if (_eye != null) _eye.Zoom = Units.ViewZoomVector * 0.9f;
         PixolotlDef def = CharacterTable.Pixolotl;
+        RewindTimeline tape = RewindTimeline.Current;
+        Expect(tape != null, "ult: her body did not make sure of the field's tape");
 
         // A tap is read in her next PROCESS frame, and under the headless speed-up one frame can
         // span several physics ticks: wait for frames, not ticks, before judging a press.
         pad.Tap(ControlAction.Ult);
         await Frames(3);
-        Expect(GetTree().Root.FindChild("PixolotlTimeout", true, false) == null, "ult: an empty ring started the time-out");
+        Expect(GetTree().Root.FindChild("PixolotlTimeBubble", true, false) == null, "ult: an empty ring started the bubble");
+
+        await Ticks(200);                                  // 3 s and more of tape behind her
+        float hpWhole = her.CurrentHP;
+        her.TakeHit(new HitInfo(60f, Vector2.Zero, 0f), at);     // no flinch: a press made while stunned is lost
+        float hpHurt = her.CurrentHP;
 
         her.GainUltCharge(her.MaxUltCharge);
         int cues = _cues.Count, hits = _hits.Count;
-        float nearHp = near.CurrentHp, edgeHp = edge.CurrentHp, farHp = far.CurrentHp;
         pad.Tap(ControlAction.Ult);
         await Frames(2);
         await Until(() => her.UltCharge == 0f, 60);
-        await Shot("ult_00");
+        var bubble = GetTree().Root.FindChild("PixolotlTimeBubble", true, false) as PixolotlTimeBubble;
         Expect(her.UltCharge == 0f, $"ult: the ring was not spent ({her.UltCharge:0} left)");
         Expect(Raised("ult.cast", cues) == 1, "ult: ult.cast was not raised once");
         Expect(her.GetNode<AnimationPlayer>("AnimationPlayer").AssignedAnimation == "super", "ult: she does not play her super clip");
-        await Ticks(Mathf.CeilToInt(def.UltWaveSeconds * 60f) + 4);
-        await Shot("ult_01");
-        foreach ((DestroyObjective dummy, string name) in new[] { (near, "the near foe"), (edge, "the foe at the edge") })
-        {
-            Expect(dummy.Trapped && dummy.Silenced && (dummy.FeedbackState & FeedbackState.Stunned) != 0,
-                $"ult: {name} is not stunned, Trapped and silenced");
-            Expect(dummy.FindChild("PixolotlSeal", false, false) != null, $"ult: {name} wears no seal");
-        }
-        Expect(!far.Trapped && !far.Silenced && far.FindChild("PixolotlSeal", false, false) == null, "ult: a foe 11 m away was sealed");
-        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, def.UltSealDamage), $"ult: the seal took {nearHp - near.CurrentHp:0.#} HP, not {def.UltSealDamage}");
-        await Ticks(60);
-        await Shot("ult_02");
-        Expect(near.Trapped && near.FindChild("PixolotlSeal", false, false) != null, "ult: the seal let go before the time-out ended");
+        Expect(bubble != null && bubble.Stage == PixolotlTimeBubble.Phase.Casting, "ult: no bubble is being cast");
+        if (bubble == null) { Retire(her, pad); return; }
 
-        await Ticks(Mathf.CeilToInt((def.UltFreezeSeconds - 1f) * 60f) + 2);
-        await Shot("ult_03");
-        await Ticks(8);
-        Expect(Raised("ult.resume", cues) == 1, "ult: ult.resume was not raised once");
+        // She walks left during the cast and the bubble must land where she is THEN: the foes
+        // are set out from where she has come to rest, however far that was — 3 m off, 8.5 m
+        // off (its hit circle reaches inside 8 m) and 11 m off.
+        pad.Hold(ControlAction.MoveLeft);
+        await Ticks(12);
+        pad.ReleaseAll();
+        await Ticks(14);
+        Vector2 lands = her.GlobalPosition;
+        Expect(at.X - lands.X > M(0.5f), $"ult: she walked {(at.X - lands.X) / M(1f):0.##} m during the cast (the probe's premise)");
+        DestroyObjective near = Dummy(new Vector2(lands.X + M(3f), FloorY - M(0.6875f)));
+        DestroyObjective edge = Dummy(new Vector2(lands.X - M(8.5f), FloorY - M(0.6875f)));
+        DestroyObjective far = Dummy(new Vector2(lands.X + M(11f), FloorY - M(0.6875f)));
+        float nearHp = near.CurrentHp, edgeHp = edge.CurrentHp, farHp = far.CurrentHp;
+        await Ticks(6);
+        await Shot("ult_00");
+        float grown = bubble.GrownRadius;
+        Expect(bubble.GlobalPosition.DistanceTo(her.FeedbackCenter) < M(0.05f),
+            $"ult: during the cast the bubble is {bubble.GlobalPosition.DistanceTo(her.FeedbackCenter) / M(1f):0.##} m off her — it must stay centred on her");
+        Expect(grown > M(1f) && grown < bubble.Radius, $"ult: half a second in, the bubble is {grown / M(1f):0.#} m, between her body and {def.UltRadiusM} m");
+        Expect(Mathf.IsEqualApprox(nearHp, near.CurrentHp), "ult: the cast hurt a foe before the bubble formed");
+
+        await Until(() => bubble.Stage != PixolotlTimeBubble.Phase.Casting, 120);
+        await Shot("ult_01");
+        float cast = 0f;
+        for (int i = cues; i < _cues.Count; i++) if (_cues[i].Owner == "pixolotl" && _cues[i].Action == "ult.cast") cast = _cues[i].Magnitude;
+        Expect(Mathf.IsEqualApprox(cast, def.UltCastSeconds), $"ult: the cast says {cast:0.##} s, not {def.UltCastSeconds}");
+        Expect(Raised("ult.catch", cues) == 1, "ult: ult.catch was not raised once when the bubble formed");
         foreach ((DestroyObjective dummy, float before, string name) in new[] { (near, nearHp, "the near foe"), (edge, edgeHp, "the foe at the edge") })
         {
-            Expect(Mathf.IsEqualApprox(before - dummy.CurrentHp, def.UltSealDamage + def.UltPopDamage),
-                $"ult: {name} lost {before - dummy.CurrentHp:0.#} HP, not seal + pop = {def.UltSealDamage + def.UltPopDamage}");
-            Expect(!dummy.Silenced && dummy.FindChild("PixolotlSeal", false, false) == null, $"ult: {name} is still sealed after the pop");
+            Expect(Mathf.IsEqualApprox(before - dummy.CurrentHp, def.UltCatchDamage), $"ult: the catch took {before - dummy.CurrentHp:0.#} HP from {name}, not {def.UltCatchDamage}");
+            Expect(dummy.FindChild("PixolotlSeal", false, false) != null, $"ult: {name} wears no time bubble");
+            Expect(!dummy.IsPhysicsProcessing() && tape != null && tape.IsWinding(dummy), $"ult: {name} is not held by the tape");
         }
-        Expect(Mathf.IsEqualApprox(farHp, far.CurrentHp), "ult: the far foe was hurt");
-        int seals = 0, pops = 0;
+        Expect(Mathf.IsEqualApprox(farHp, far.CurrentHp) && far.IsPhysicsProcessing() && far.FindChild("PixolotlSeal", false, false) == null,
+            "ult: a foe 11 m away was caught");
+        Expect(her.IsPhysicsProcessing() && !her.ControlsLocked, "ult: she is affected by her own ultimate");
+        float healed = her.CurrentHP - hpHurt;
+        Expect(Mathf.Abs(healed - def.UltHealShare * (hpWhole - hpHurt)) < 0.6f,
+            $"ult: she lost {hpWhole - hpHurt:0.#} HP in the last 3 s and got {healed:0.#} back, not {def.UltHealShare:P0} of it");
+
+        // The stun, then the rewind: their HP is held, and what lands meanwhile is banked.
+        Expect(bubble.Stage == PixolotlTimeBubble.Phase.Caught && !near.HpHeld, "ult: through the 0.5 s stun their HP is not held yet");
+        await Until(() => bubble.Stage == PixolotlTimeBubble.Phase.Rewinding, 60);
+        await Ticks(10);
+        await Shot("ult_02");
+        Expect(near.HpHeld && edge.HpHeld && !far.HpHeld, "ult: the HP of what is wound back must be held");
+        float held = near.CurrentHp;
+        float dealt = near.TakeHit(new HitInfo(50f, Vector2.Zero).FromRanged("pixolotl", "ba.bubble"), at);
+        Expect(dealt > 0f && Mathf.IsEqualApprox(near.CurrentHp, held) && Mathf.IsEqualApprox(near.HpBanked, -50f),
+            $"ult: a 50 blow on held HP dealt {dealt:0.#}, moved the HP by {held - near.CurrentHp:0.#} and banked {near.HpBanked:0.#}");
+        await Until(() => bubble.Stage == PixolotlTimeBubble.Phase.Over, 400);
+        await Frames(2);
+        await Shot("ult_03");
+        Expect(Raised("ult.release", cues) == 1, "ult: ult.release was not raised once");
+        Expect(Mathf.IsEqualApprox(held - near.CurrentHp, 50f) && !near.HpHeld,
+            $"ult: when the rewind ended the banked 50 must land at once ({held - near.CurrentHp:0.#} landed)");
+        foreach ((DestroyObjective dummy, string name) in new[] { (near, "the near foe"), (edge, "the foe at the edge") })
+            Expect(dummy.IsPhysicsProcessing() && dummy.FindChild("PixolotlSeal", false, false) == null && tape != null && !tape.IsWinding(dummy),
+                $"ult: {name} is still held after the release");
+        int catches = 0;
         for (int i = hits; i < _hits.Count; i++)
-        {
-            if (_hits[i].AttackOwner != "pixolotl" || !_hits[i].Ranged) continue;
-            if (_hits[i].AttackAction == "ult.seal") seals++;
-            if (_hits[i].AttackAction == "ult.pop") pops++;
-        }
-        Expect(seals == 2 && pops == 2, $"ult: {seals} seal and {pops} pop hits, not 2 and 2");
-        Expect(GetTree().Root.FindChild("PixolotlTimeout", true, false) == null, "ult: the time-out node outlived its pop");
+            if (_hits[i].AttackOwner == "pixolotl" && _hits[i].Ranged && _hits[i].AttackAction == "ult.catch") catches++;
+        Expect(catches == 2, $"ult: {catches} catch hits, not 2");
+        await Ticks(40);
+        Expect(GetTree().Root.FindChild("PixolotlTimeBubble", true, false) == null, "ult: the bubble's node outlived its fade");
         Retire(her, pad);
     }
 

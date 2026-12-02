@@ -56,6 +56,8 @@ public partial class FeelDirector : Node
         _viewport = GetViewport();
         // What the whole view does while the field's tape runs back (Pixolotl.gdd, Shift).
         AddChild(new RewindTapeView { Name = "RewindTapeView" });
+        // The trails and paper-cut figures of what her ultimate winds back (Pixolotl.gdd, Ultimate).
+        AddChild(new RewindEchoView { Name = "RewindEchoView" });
         SetProcess(false);   // everything here happens on a cue
         if (!OS.IsDebugBuild()) return;
         // Boot validation (T10 §5): the tables this director and the bodies run on.

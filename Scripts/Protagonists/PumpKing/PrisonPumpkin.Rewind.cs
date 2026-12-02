@@ -6,6 +6,7 @@
 public partial class PrisonPumpkin : IRewindable
 {
     public RewindKind RewindKind => RewindKind.Shot;
+    public CombatSide? RewindSide => _side;
     public bool RewindLive => _begun && !_done;
 
     public void CaptureRewind(ref RewindState state)

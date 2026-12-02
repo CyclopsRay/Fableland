@@ -15,6 +15,19 @@ using Fableland.Data;
 /// </summary>
 public static class FeelTable
 {
+    /// <summary>Whether a cue a body raised itself is that body USING something — a basic
+    /// attack, a skill, a foe's tell — rather than something happening to it. The paper-cut
+    /// figures of Pixolotl's ultimate mark these moments (<c>RewindEchoView</c>).</summary>
+    public static bool IsSkillMoment(string action)
+    {
+        if (string.IsNullOrEmpty(action)) return false;
+        if (action == "telegraph") return true;                                   // a foe's attack tell
+        if (action.EndsWith(".tick") || action.EndsWith(".end") || action.EndsWith(".ready") || action.EndsWith(".refused"))
+            return false;
+        return action.StartsWith("ba.") || action.StartsWith("s1.") || action.StartsWith("s2.") || action.StartsWith("s3.")
+            || action.StartsWith("e.") || action.StartsWith("ult.") || action.StartsWith("shift.") || action.StartsWith("realm.");
+    }
+
     /// <summary>What a hit of one weight does. The camera columns are read one tier up when
     /// the victim is the player: being hit must be felt more than hitting.</summary>
     public sealed class WeightFeel
@@ -142,14 +155,15 @@ public static class FeelTable
             ShakeAdd = 0.60f, ShakeCap = 0.90f,
             Zoom = 0.06f, ZoomIn = 0.06f, ZoomHold = 0.20f, ZoomOut = 0.50f,
         })
-        // Pixolotl's Tiempo Muerto (v0.15, a proposal): time stops — a slow push in, held; when
-        // it comes back every seal pops at once.
+        // Pixolotl's ultimate (v0.15, the owner's design): a slow push in as she calls it; the
+        // bubble closing is the blow, and letting go a lighter one.
         .Add("pixolotl", "ult.cast", new CueFeel
         {
             ShakeAdd = 0.25f, ShakeCap = 0.5f,
             Zoom = 0.05f, ZoomIn = 0.12f, ZoomHold = 0.35f, ZoomOut = 0.5f,
         })
-        .Add("pixolotl", "ult.resume", new CueFeel { ShakeAdd = 0.35f, ShakeCap = 0.6f })
+        .Add("pixolotl", "ult.catch", new CueFeel { ShakeAdd = 0.35f, ShakeCap = 0.6f })
+        .Add("pixolotl", "ult.release", new CueFeel { ShakeAdd = 0.2f, ShakeCap = 0.4f })
         // PumpKing's head goes off: the blast shakes even when it catches nobody.
         // v0.15: his biggest blast (the Black Prison's recast) also punches in; his Tab landing thuds.
         .Add("pumpking", "ult.blast", new CueFeel

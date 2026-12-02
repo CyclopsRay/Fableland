@@ -8,6 +8,7 @@
 public partial class PixolotlBubble : IRewindable
 {
     public RewindKind RewindKind => RewindKind.Shot;
+    public CombatSide? RewindSide => CombatSide.Player;
     public bool RewindLive => _active;
 
     public void CaptureRewind(ref RewindState state) => state.F0 = _age;

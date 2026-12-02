@@ -14,13 +14,22 @@ using Fableland.Data;
 public partial class Pixolotl
 {
     private RewindTimeline _tape;
+    private RewindTimeline.Run _shiftRun;
     private PapelPicadoTrail _trail;
     private float _shiftCatch;      // the plant before the tape rolls: letting go in it costs nothing
     private float _shiftRoll;       // seconds the tape has been rolling
     private bool _tapeRolling;
 
-    /// <summary>Whether her Shift has the field's tape running back (checks read it).</summary>
+    /// <summary>Whether her Shift has the tape running back (checks read it).</summary>
     public bool Rewinding => _tapeRolling;
+
+    /// <summary>Tape seconds her Shift has wound back so far (checks read it).</summary>
+    public float ShiftRewound => _shiftRun?.Rewound ?? 0f;
+
+    /// <summary>What her Shift winds back with her. The game's switch is the table's
+    /// (<see cref="PixolotlDef.ShiftScope"/>: her side); this lets a check or a debug page try
+    /// another on one body.</summary>
+    public RewindScope ShiftScope { get; set; } = CharacterTable.Pixolotl.ShiftScope;
 
     private RewindTimeline Tape
     {
@@ -55,14 +64,15 @@ public partial class Pixolotl
     {
         EnsureTrail();
         RewindTimeline tape = Tape;
-        if (tape != null) _trail?.Hang(GlobalPosition, tape.Playhead);
+        if (tape != null) _trail?.Hang(GlobalPosition, tape.SerialOf(this));
     }
 
     private void BeginShift()
     {
         PixolotlDef def = CharacterTable.Pixolotl;
         RewindTimeline tape = Tape;
-        if (tape == null || tape.Rewinding || tape.Behind(this) < def.ShiftMinTapeSeconds) return;
+        // Not while another rewind has her (none does today: her ultimate never takes her).
+        if (tape == null || tape.IsWinding(this) || tape.Behind(this) < def.ShiftMinTapeSeconds) return;
 
         _state = TemporalState.ShiftRewind;
         ControlsLocked = true;
@@ -87,7 +97,8 @@ public partial class Pixolotl
             if (_shiftCatch > 0f) return;
 
             RewindTimeline tape = Tape;
-            if (tape == null || !tape.Begin(this)) { CancelShift(); return; }
+            _shiftRun = tape?.Begin(ShiftOrder());
+            if (_shiftRun == null) { CancelShift(); return; }
             _tapeRolling = true;
             _shiftRoll = 0f;
             // Committed: the cooldown starts as the tape starts to roll.
@@ -95,14 +106,51 @@ public partial class Pixolotl
             CueBus.Start(this, "shift.rewind", magnitude: tape.Behind(this));
         }
 
-        if (_tape == null || !IsInstanceValid(_tape) || !_tape.Rewinding) { ResolveShift(); return; }
+        // The tape ended it itself: a realm carried her off, or the tape is gone.
+        if (_shiftRun == null || !_shiftRun.Active) { ResolveShift(); return; }
 
         // The tape winds up like a reel: slow off the catch, then to speed.
         _shiftRoll += realDt;
-        float t = Mathf.Clamp(_shiftRoll / Mathf.Max(0.0001f, def.ShiftRampSeconds), 0f, 1f);
-        _tape.Rate = Mathf.Lerp(def.ShiftRateStart, def.ShiftRateMax, t * t * (3f - 2f * t));
+        _shiftRun.Rate = ReelRate(_shiftRoll);
 
-        if (!held || _tape.Exhausted) ResolveShift();
+        if (!held || _shiftRun.Exhausted) ResolveShift();
+    }
+
+    /// <summary>What this Shift takes with her — the one place the switch is read.
+    /// <list type="bullet">
+    /// <item><see cref="RewindScope.Side"/> (the game's): her, and every SHOT of her side — her
+    /// bubbles and what another protagonist fired before the Tab. Foes, bosses, their shots,
+    /// the world's waves and a loose DD stay in the present and go on acting.</item>
+    /// <item><see cref="RewindScope.Own"/>: her and her own bubbles only.</item>
+    /// <item><see cref="RewindScope.Field"/>: everything on the tape, and whatever comes to
+    /// the field meanwhile waits (v0.15.6).</item>
+    /// </list></summary>
+    private RewindOrder ShiftOrder()
+    {
+        var order = new RewindOrder { Anchor = this, Cue = "rewind" };
+        CombatSide mine = Side;
+        switch (ShiftScope)
+        {
+            case RewindScope.Own:
+                order.Takes = static (_, thing) => thing is PixolotlBubble;
+                break;
+            case RewindScope.Side:
+                order.Takes = (_, thing) => thing.RewindKind == RewindKind.Shot && thing.RewindSide == mine;
+                break;
+            default:
+                order.HoldsNewcomers = true;
+                break;
+        }
+        return order;
+    }
+
+    /// <summary>Tape seconds per second, <paramref name="rolling"/> seconds after the reel
+    /// caught: slow off the catch, then to speed. Her ultimate winds at the same pace.</summary>
+    public static float ReelRate(float rolling)
+    {
+        PixolotlDef def = CharacterTable.Pixolotl;
+        float t = Mathf.Clamp(rolling / Mathf.Max(0.0001f, def.ShiftRampSeconds), 0f, 1f);
+        return Mathf.Lerp(def.ShiftRateStart, def.ShiftRateMax, t * t * (3f - 2f * t));
     }
 
     /// <summary>The tape stops and the field plays on from here. She keeps the place and the
@@ -115,13 +163,14 @@ public partial class Pixolotl
 
         float hpThen = CurrentHP;
         float back = 0f;
-        if (_tapeRolling && _tape != null && IsInstanceValid(_tape) && _tape.Rewinding)
+        if (_tapeRolling && _shiftRun is { Active: true } && _tape != null && IsInstanceValid(_tape))
         {
             if (_tape.Peek(this, out _, out RewindState then)) hpThen = then.F0;
-            back = _tape.End();       // places her and gives her velocity channels back
+            back = _tape.End(_shiftRun);       // places her and gives her velocity channels back
         }
         if (_tapeRolling) CueBus.Stop(this, "shift.rewind");
         _tapeRolling = false;
+        _shiftRun = null;
 
         GlobalPosition = ResolveSafeFramePosition(GlobalPosition);
         Invincible = false;
@@ -149,7 +198,8 @@ public partial class Pixolotl
     {
         if (!_tapeRolling) return;
         _tapeRolling = false;
-        if (_tape != null && IsInstanceValid(_tape) && _tape.Rewinding) _tape.End();
+        if (_shiftRun is { Active: true } && _tape != null && IsInstanceValid(_tape)) _tape.End(_shiftRun);
+        _shiftRun = null;
         CueBus.Stop(this, "shift.rewind");
     }
 

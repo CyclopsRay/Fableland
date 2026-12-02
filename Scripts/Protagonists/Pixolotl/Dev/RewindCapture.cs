@@ -16,6 +16,8 @@ using Fableland.Run;
 /// - <c>run</c> (default): Pomegraknight's seeds, Tab, then Pixolotl runs, jumps and fires two
 ///   volleys for two seconds before Shift is held to the end of her tape — her garland, her
 ///   bubbles and the foes going back with her.
+/// - <c>ult</c>: Pixolotl opens with her ring full, lets the foes come, calls her ultimate and
+///   fires into what its bubble winds back (<c>--walk</c> and <c>--wait</c> tune the approach).
 /// - <c>seeds</c>: Pomegraknight walks <c>--walk</c> ticks, jumps and throws her seeds at the
 ///   top, Tab brings Pixolotl in at once, she fires
 ///   one volley and Shift is held as soon as she has the tape for it — another protagonist's
@@ -26,7 +28,7 @@ using Fableland.Run;
 /// <c>after</c>):
 ///
 ///     Godot --path . --resolution 1152x648 --fixed-fps 60 res://Scenes/Dev/RewindCapture.tscn -- \
-///         --out=/abs/dir [--take=run|seeds] [--world=VK] [--every=3] [--hold=150] [--walk=70] [--wait=12]
+///         --out=/abs/dir [--take=run|seeds|ult] [--world=VK] [--every=3] [--hold=150] [--walk=70] [--wait=12]
 ///
 /// <c>--fixed-fps 60</c> is part of the recipe, not an option: saving a frame takes longer than
 /// a frame, and without a fixed step the game runs several physics ticks for each one this
@@ -85,8 +87,10 @@ public partial class RewindCapture : Node
                 World = _world,
                 Level = 2,
                 Goal = MissionType.Slaughter,
-                Team = new List<TestFighter> { new() { Id = "Pomegraknight" }, new() { Id = "Pixolotl" } },
-                Opener = 0,
+                // The ult's take opens on Pixolotl with her ring full; the others open on
+                // Pomegraknight, who throws before the Tab.
+                Team = new List<TestFighter> { new() { Id = "Pomegraknight" }, new() { Id = "Pixolotl", UltPercent = 100f } },
+                Opener = _take == "ult" ? 1 : 0,
             };
             TestingSession.Current = setup.Clone();
             if (!RunState.Instance.BeginTestFight(setup, out string error))
@@ -106,6 +110,7 @@ public partial class RewindCapture : Node
             await Ticks((int)(arena.PreCombatCountdownSeconds * 60f) + 150);   // the countdown, and the first foes
 
             if (_take == "seeds") await TakeSeeds(arena);
+            else if (_take == "ult") await TakeUlt(arena);
             else await TakeRun(arena);
         }
         catch (Exception e)
@@ -115,7 +120,7 @@ public partial class RewindCapture : Node
         }
         finally
         {
-            foreach (string action in new[] { "move_right", "skill1", "skill2", "attack", "jump", "switch_protagonist" })
+            foreach (string action in new[] { "move_right", "move_left", "skill1", "skill2", "attack", "jump", "ult", "switch_protagonist" })
                 Input.ActionRelease(action);
             SaveGameService.DirectoryOverride = savesBefore;
             TestSetupStore.DirectoryOverride = presetsBefore;
@@ -180,6 +185,32 @@ public partial class RewindCapture : Node
         await Film("after", 60);
     }
 
+    /// <summary>Her ultimate (the owner's design): she lets the wave's foes come to her for
+    /// three seconds — walking, so that they have trails — calls it, steps back during the
+    /// cast, and fires into what the bubble caught while it winds them back.</summary>
+    private async Task TakeUlt(GameManager arena)
+    {
+        GD.Print($"RewindCapture: on the field: {arena.PlayerBody?.Name}, ult {arena.PlayerBody?.UltCharge:0} of {arena.PlayerBody?.MaxUltCharge:0}");
+        await Press("move_right");
+        await Ticks(_walk);
+        Input.ActionRelease("move_right");
+        // No volley yet: a level-2 crab does not outlive one, and a dead thing is not caught.
+        await Ticks(Math.Max(100, _wait * 3));          // the foes close in: three seconds of their paths
+
+        await Film("fwd", 20);
+        await Tap("ult");                               // the wave, and the bubble starts to grow
+        await Press("move_left");
+        await Film("cast", 10);
+        Input.ActionRelease("move_left");
+        await Film("cast", 84);                         // 1.5 s: it forms
+        await Film("held", 26);                         // 0.5 s held
+        await Tap("attack");                            // into what it caught, while they wind back
+        await Film("rew", 50);
+        await Tap("attack");
+        await Film("rew", 90);
+        await Film("after", 70);
+    }
+
     private async Task Ticks(int count)
     {
         for (int i = 0; i < count; i++)
@@ -208,12 +239,20 @@ public partial class RewindCapture : Node
 
     private bool _wasRewinding;
     private float _lastWound;
+    private string _bubbleStage = "";
 
     /// <summary>Says in the log when the tape starts and stops, and how much it wound.</summary>
     private void Report()
     {
         RewindTimeline tape = RewindTimeline.Current;
         if (tape == null) return;
+        var bubble = GetTree().Root.FindChild("PixolotlTimeBubble", true, false) as PixolotlTimeBubble;
+        string stage = bubble == null ? "" : bubble.Stage.ToString();
+        if (stage != _bubbleStage)
+        {
+            _bubbleStage = stage;
+            if (bubble != null) GD.Print($"RewindCapture: t{_tick} the bubble is {stage}; it caught {bubble.CaughtCount} thing(s), {bubble.CaughtBodies.Count} of them bodies");
+        }
         if (tape.Rewinding) _lastWound = tape.Rewound;
         if (tape.Rewinding == _wasRewinding) return;
         _wasRewinding = tape.Rewinding;

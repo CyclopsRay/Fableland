@@ -62,6 +62,7 @@ section.kit > .wrap { display: grid; gap: 18px; }
 .kit-head .role { font-family: var(--mono); font-size: 12px; color: var(--kit); letter-spacing: 0.06em; text-transform: uppercase; }
 #roster { --kit: var(--roster); } #pome { --kit: var(--pome); } #pumpking { --kit: var(--pump); }
 #pixo { --kit: var(--pixo); } #rewind { --kit: var(--time); } #cleo { --kit: var(--cleo); } #open, #review { --kit: var(--muted); }
+#r2, #r1 { --kit: var(--roster); } #r2-pumpking { --kit: var(--pump); } #r2-cleo { --kit: var(--cleo); } #r2-pixo { --kit: var(--pixo); } #r2-open { --kit: var(--muted); }
 
 .asked { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
 .asked .lbl { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -111,14 +112,14 @@ footer { padding-block: 30px 44px; color: var(--muted); font-size: 13px; }
 
 <header class="top">
   <div class="wrap">
-    <div class="eyebrow">Fableland · v0.15 protagonist pass · for your review</div>
+    <div class="eyebrow">Fableland · v0.15 protagonist pass · round 2 for your review</div>
     <h1>Fableland v0.15 Protagonists</h1>
-    <p class="lede">Your v0.15 brief ran as five sessions, one per protagonist, with Pixolotl's Shift on Fable as you asked. All of it is merged on one branch and every check passes. Below is what each character does now, the pictures, and every decision made along the way. Mark each one <b>Keep</b> or <b>Change</b> and add a note where you want something different; your answers save here and I read them before we talk.</p>
+    <p class="lede">Round 2 is your answers, built. Every Change and every note you left is in the game on this branch, and every check passes. At the top: what each character does now, the new pictures, and the new choices the sessions made while building them. Mark each one <b>Keep</b> or <b>Change</b> and add a note where you want something different; your answers save here as before. Round 1, further down, keeps the answers you gave.</p>
     <div class="chips">
       <span class="chip">branch <b>claude/v0-15-protagonist-perf-737039</b></span>
-      <span class="chip"><b>v0.15.2 → v0.15.9</b> on it</span>
+      <span class="chip"><b>v0.15.2 → v0.15.12</b> on it</span>
       <span class="chip"><b>not pushed</b> · main is still v0.15.1</span>
-      <span class="chip"><b>14</b> checks green · every fix tested</span>
+      <span class="chip"><b>14</b> checks green</span>
       <span class="chip">Sifu Pangda <b>untouched</b></span>
     </div>
     <div class="counter"><span id="answered" class="num">0 of 0 answered</span><span class="bar" aria-hidden="true"><i id="answered-bar"></i></span><span id="store-status" class="store">Connecting to saved answers…</span></div>
@@ -127,6 +128,12 @@ footer { padding-block: 30px 44px; color: var(--muted); font-size: 13px; }
 
 <nav class="idx" aria-label="Characters">
   <div class="wrap">
+    <a href="#r2" style="--k: var(--roster)">Round 2</a>
+    <a href="#r2-pumpking" style="--k: var(--pump)">PumpKing · r2</a>
+    <a href="#r2-cleo" style="--k: var(--cleo)">Cleopastar · r2</a>
+    <a href="#r2-pixo" style="--k: var(--pixo)">Pixolotl · r2</a>
+    <a href="#r2-open" style="--k: var(--muted)">Still open</a>
+    <a href="#r1" style="--k: var(--roster)">Round 1 ↓</a>
     <a href="#roster" style="--k: var(--roster)">Whole roster</a>
     <a href="#pome" style="--k: var(--pome)">Pomegraknight</a>
     <a href="#pumpking" style="--k: var(--pump)">PumpKing</a>
@@ -137,6 +144,297 @@ footer { padding-block: 30px 44px; color: var(--muted); font-size: 13px; }
     <a href="#open" style="--k: var(--muted)">Still open</a>
   </div>
 </nav>
+
+<!-- ═══════════════════════════ ROUND 2 ═══════════════════════════ -->
+<section class="kit r2" id="r2">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">Round 2 · v0.15.10 → v0.15.12 · 3 December</span><h2>Your answers, built</h2></div>
+    <ul class="built">
+      <li>Every Change and every note you left below is built, except Pomegraknight's ultimate, which you will design. Pome Grenade stays playable as a placeholder until then, so her Q is not a dead button.</li>
+      <li>Three sessions built them on their own branches: PumpKing (v0.15.10), Cleopastar (v0.15.11) and Pixolotl (v0.15.12, on Fable). I merged them into this branch and ran every check on the result: the build is clean and all 14 checks pass (one test of the PumpKing head was timing-sensitive; I fixed the test).</li>
+      <li>Their new choices are below, each with Keep / Change and a note, like before. Round 1's decisions further down keep the answers you gave.</li>
+      <li>Nothing is pushed: main is still v0.15.1.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="kit" id="r2-pumpking">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">Round 2 · v0.15.10</span><h2>PumpKing</h2></div>
+    <div class="asked"><span class="lbl">You said</span><p><q>Make the speed to 10.5 (50% burst). Needs to give him room to escape</q> · <q>If its flying, it doesn't matter. Only if the head is on his mind then explode</q> · <q>You can also redraw his head. That's totally fine.</q> · <q>Let's make the slope steerer and higher so he can still reach the far. Maybe, the castle can have 2 high tower, and he transmit between the top of them. Also he's boss version should have multiple head shooting at the same time, and shorter CD for shift.</q></p></div>
+    <ul class="built">
+      <li>His soul flies 10.5 m/s. It still lasts 4 s, on a 14 s cooldown.</li>
+      <li>Shift bursts only the head on his neck. A head already flying keeps going and bursts where it lands.</li>
+      <li>His head stays on his body: it grows from its jaw, sitting inside the collar; it follows the collar in every frame of idle, walk and jump; the collar's front is drawn over it; a small spring gives it weight (it lags at most 3 px, tilts at most 5°, squashes on landing).</li>
+      <li>The boss throws three heads at once, recharges his Shift in 8 s, aims by simulating the real flight of a head, and flies back up as a soul when knocked far below his perch.</li>
+      <li>His castle is rebuilt: a 45° terraced climb 24 m high, and two towers he flies between.</li>
+    </ul>
+    <div class="figs">
+      <figure style="grid-column: 1 / -1"><img src="img/r2/pumpking/head_before_after.png" alt="Head on body, before and after" loading="lazy"><figcaption>The same eight frames before (top) and after (bottom): the head now sits in his collar at every size, in the walk, the jump and the stun.</figcaption></figure>
+      <figure style="grid-column: 1 / -1"><img src="img/r2/pumpking/head_in_game.png" alt="Head in game" loading="lazy"><figcaption>In the game: one and five pumps, standing, walking, mid-jump, landing.</figcaption></figure>
+      <figure style="grid-column: 1 / -1"><img src="img/r2/pumpking/castle_map.png" alt="The new castle map" loading="lazy"><figcaption>The whole new castle: the terraced climb on the left, the short front tower and the tall back tower on the right.</figcaption></figure>
+      <figure><img src="img/r2/pumpking/castle_view_climb.png" alt="The climb" loading="lazy"><figcaption>In the game: the climb.</figcaption></figure>
+      <figure><img src="img/r2/pumpking/castle_view_towers.png" alt="The towers" loading="lazy"><figcaption>In the game: the towers.</figcaption></figure>
+    </div>
+    <div class="decs">
+      <div class="decs-title"><h3>New decisions</h3></div>
+
+      <article class="dec" data-id="r2-pk-redraw">
+        <div class="dec-text"><span class="tag">Art</span><h3>His head was not redrawn</h3>
+          <p>The fix is code and his own pixels; nothing was spent. The head now sits 0 px off its seat at every size. If you still want a redraw, flatter stem ends on the six head pictures would let it sit a little deeper.</p>
+          <p class="why">Why: a redraw needs paid image generation, and the code closed the gap.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pk-volley">
+        <div class="dec-text"><span class="tag">Boss</span><h3>Three heads a throw, 9° apart</h3>
+          <p>From a tower they land a few metres apart. The first blast knocks the player back and gives a short invulnerability, so a whole volley rarely lands at once: one hit is about 30 HP at foe level 1.</p>
+          <p class="why">Why: "multiple heads at the same time" without a one-shot.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pk-cd">
+        <div class="dec-text"><span class="tag">Boss</span><h3>His Shift recharges in 8 s</h3>
+          <p>The protagonist keeps 14 s. The boss escapes a crowd about twice as often, still with 4 s of flight.</p>
+          <p class="why">Why: your "shorter CD"; 8 is a first guess for a playtest.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pk-towers">
+        <div class="dec-text"><span class="tag">Castle</span><h3>Two towers, 6 m and 28 m, unequal on purpose</h3>
+          <p>A head flies 16 m/s across and falls at most 15 m/s, so from a perch it can only land in a cone about 43°–60° below him. With equal towers the front one caught every head thrown from the back one. So the front tower is short (a 6 m jump; its perch watches the climb) and the back one tall (its balcony sees over the front tower onto the climb, 40 m out). The foot of each tower is out of his reach: a moment of shelter before you climb.</p>
+          <p class="why">Why: your "maybe two high towers"; this is the layout where both towers can hit you.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pk-home">
+        <div class="dec-text"><span class="tag">Boss</span><h3>Soul home</h3>
+          <p>Knocked more than 7 m below his perch, he flies back up in Soul Form as soon as it is ready.</p>
+          <p class="why">Why: on towers he cannot jump back up.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pk-ladder">
+        <div class="dec-text"><span class="tag">Castle</span><h3>The front tower is a 6 m jump, with no ladder</h3>
+          <p>The back tower's ladder hangs under his balcony, not past it, so his throws fall clear of it. Whether the front tower wants a ladder too needs a playtest; it is a few lines.</p>
+          <p class="why">Why: a ladder under his perch caught every head.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="kit" id="r2-cleo">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">Round 2 · v0.15.11</span><h2>Cleopastar</h2></div>
+    <div class="asked"><span class="lbl">You said</span><p><q>Just shot starts in 5 directions, and bounce back enemies within 2m</q> · <q>No, the sun still can be casted by her Shift. … the sun is just a stronger bullet she can fire at anytime</q> · <q>Stars should also deal dmg on the way if touching the enemies.</q> · <q>Both way, not only where she points to, but also the back.</q> · <q>Please refer to the image I provided for art reference</q></p></div>
+    <ul class="built">
+      <li>Her Tab arrival is now <b>Heliacal Rising</b>: foes within 2 m are thrown back, then the white hole's five stars leave her at the points of a star.</li>
+      <li>Shift (Nut's Decree) shoots a shining sun like a gliding star. It keeps pulling foes and swallowing stars on the way, and flares at its level where it hits a foe, the ground or the end of its line.</li>
+      <li>Stars drifting into the sun hurt foes they touch on the way (10 each), without exploding, so the sun still grows.</li>
+      <li>The laser from inside runs both ways through her way-out point, edge to edge.</li>
+      <li>Inside the blackhole is the tesseract of your Interstellar stills, read for a 2D game: the battlefield's windows in a lattice, their edges smeared into long strands, a second lattice going away down the corridors, and a porthole around the rider that always shows their way out.</li>
+    </ul>
+    <div class="figs">
+      <figure style="grid-column: 1 / -1"><img src="img/r2/cleo/03a_duat_inside.png" alt="Inside the Duat" loading="lazy"><figcaption>Inside the blackhole: live windows onto the battlefield, their edges smeared into strands; the porthole round her shows where she will come out.</figcaption></figure>
+      <figure><img src="img/r2/cleo/03b_duat_inside_swimming.png" alt="Swimming inside" loading="lazy"><figcaption>Swimming inside: the lattice drifts.</figcaption></figure>
+      <figure><img src="img/r2/cleo/03c_duat_inside_still.png" alt="Inside, still" loading="lazy"><figcaption>A still moment: the second lattice down the corridors.</figcaption></figure>
+      <figure><img src="img/r2/cleo/01a_arrival_shove.png" alt="Arrival shove" loading="lazy"><figcaption>Heliacal Rising: the crab beside her thrown back.</figcaption></figure>
+      <figure><img src="img/r2/cleo/01b_arrival_five_stars.png" alt="Arrival five stars" loading="lazy"><figcaption>…and the five stars leaving her.</figcaption></figure>
+      <figure><img src="img/r2/cleo/02b_sun_shot.png" alt="Sun shot" loading="lazy"><figcaption>Shift shoots the sun at a crab: its comet's tail.</figcaption></figure>
+      <figure><img src="img/r2/cleo/02c_sun_flare_on_crab.png" alt="Sun flare" loading="lazy"><figcaption>It flares where it meets the crab (at the picture's edge: the camera follows her).</figcaption></figure>
+      <figure><img src="img/r2/cleo/04b_laser_both_ways_warning.png" alt="Laser warning both ways" loading="lazy"><figcaption>The laser's warning, both ways through her way-out point.</figcaption></figure>
+      <figure><img src="img/r2/cleo/04c_laser_both_ways_fires.png" alt="Laser fires both ways" loading="lazy"><figcaption>The beam fires both ways.</figcaption></figure>
+    </div>
+    <div class="decs">
+      <div class="decs-title"><h3>New decisions</h3></div>
+
+      <article class="dec" data-id="r2-cleo-name">
+        <div class="dec-text"><span class="tag">Tab arrival</span><h3>The arrival's name: Heliacal Rising</h3>
+          <p>The dawn rising of Sirius, which opened the Egyptian year: a star appearing, five points of light. Royal Audience's kneel and damage are gone.</p>
+          <p class="why">Why: it says what happens and keeps her Egyptian sky.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-cleo-throw">
+        <div class="dec-text"><span class="tag">Tab arrival</span><h3>The throw is 8 m/s; the stars are its damage</h3>
+          <p>Foes within 2 m are thrown back at 8 m/s (the white hole's push), less for heavy foes, with no hit, stun or damage of its own. Foes that close usually also take a star, since the stars leave from her centre.</p>
+          <p class="why">Why: your "just" stars and a bounce.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-cleo-sunshot">
+        <div class="dec-text"><span class="tag">Shift</span><h3>The shot sun flies like a gliding star</h3>
+          <p>20 → 40 m/s for up to 3 s, so a Decree's stars and sun arrive together. It flares where it hits. Its 8 s life keeps running, so it must be shot before it burns out by itself.</p>
+          <p class="why">Why: "a stronger bullet she can fire at anytime"; bigger and pulling, it is easier to land.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-cleo-feed">
+        <div class="dec-text"><span class="tag">Shift</span><h3>Aim the Decree at the sun itself to feed it</h3>
+          <p>Aimed at the sun's own disc, the stars glide in and the sun stays. Aimed anywhere else, the sun goes too.</p>
+          <p class="why">Why: it keeps round 1's way to grow the sun fast, which you kept.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-cleo-graze">
+        <div class="dec-text"><span class="tag">E</span><h3>A graze is 10, once per foe per star</h3>
+          <p>A third of a star's 30, and the same as one level-1 flare tick. Four caught stars add at most 40 to a foe sitting at the sun.</p>
+          <p class="why">Why: enough that drifting in matters, small enough that growing the sun still beats exploding its stars.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-cleo-laserline">
+        <div class="dec-text"><span class="tag">Q</span><h3>Both ways means the whole line</h3>
+          <p>The beam runs through her way-out point to both edges. It is refused (free) only when the whole line misses the map.</p>
+          <p class="why">Why: before, a shot aimed away from the map was refused even when its back half would have crossed it.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-cleo-tesseract">
+        <div class="dec-text"><span class="tag">Q · art</span><h3>The tesseract, flat</h3>
+          <p>No tilted room: the windows face you, as in a 2D game. They grew from 3.2 to 4.5 m and the gaps from 0.32 to 1.1 m so the strands have room; the porthole always shows the rider's own exit. It is one shader, at most three texture reads a pixel.</p>
+          <p class="why">Why: a tilted view of the battlefield would break the rider's reading of where they come out.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="kit" id="r2-pixo">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">Round 2 · v0.15.12 · Fable</span><h2>Pixolotl</h2></div>
+    <div class="asked"><span class="lbl">You said</span><p><q>It's too overpower if she can also rewind enemies using only shift. Let's refrain "everything" to "everything related to her". About rewinding everything, we won't waste this skill - we'll make it as her ult.</q> · your ultimate (<q>the ult needs 1.5s to cast … rewind back to 3s before … in a paper cutting style … You can reuse the current shift's code</q>) · <q>on landing, she gain a bubble that reduce 75% to 0% dmg over 3s. If she receive a CC (crowd control) the bubble explode immediately and deal 20 dmg</q></p></div>
+    <ul class="built">
+      <li>Shift rewinds only her side: her, her bubbles, and the shots another protagonist fired before you switched to her. Foes and their shots carry on.</li>
+      <li>Your ultimate replaces Tiempo Muerto. A wave marks 8 m around her and a bubble grows to it over 1.5 s. When it forms, everything inside that is not on her side takes 20, is held 0.5 s, then is wound back 3 s along its own path, unable to act. Its HP only goes down; damage and healing that land meanwhile are added up and applied when it is let go. A paper-cut figure appears wherever a caught body attacked or used a skill. She gets back half the HP she lost in the last 3 s.</li>
+      <li>Her Tab arrival is a bubble that soaks 75 % of damage, falling to 0 over 3 s. Crowd control bursts it for 20.</li>
+    </ul>
+    <div class="figs">
+      <figure style="grid-column: 1 / -1"><img src="img/r2/pixo/ult_strip.png" alt="The ultimate in six frames" loading="lazy"><figcaption>The ultimate in the arena: the wave and the growing bubble · the bubble formed, a crab caught (20) and her heal · the crab wound back along its ribbon · its paper-cut figure where it struck her · further back.</figcaption></figure>
+      <figure><img src="img/r2/pixo/ult_2_caught.png" alt="Caught" loading="lazy"><figcaption>The bubble forms: the crab in its cyan shell.</figcaption></figure>
+      <figure><img src="img/r2/pixo/ult_3_rewind_figures.png" alt="Rewind with figures" loading="lazy"><figcaption>Mid-rewind: its trail, and its shape in flat paper where it attacked.</figcaption></figure>
+      <figure><img src="img/r2/pixo/ult_dummies.png" alt="Ultimate on dummies" loading="lazy"><figcaption>The same on the test stage: two foes inside (one at the very edge), one 11 m away left alone.</figcaption></figure>
+      <figure><img src="img/r2/pixo/arrival.png" alt="Arrival bubble" loading="lazy"><figcaption>Her arrival: the bubble forms, thins as it weakens, and bursts on a stun (20).</figcaption></figure>
+      <figure style="grid-column: 1 / -1"><img src="img/r2/pixo/shift_her_side.png" alt="Shift on her side only" loading="lazy"><figcaption>Shift now: Pomegraknight's seeds and her own volley wind back with her, while the crabs below carry on.</figcaption></figure>
+    </div>
+    <div class="decs">
+      <div class="decs-title"><h3>New decisions</h3></div>
+
+      <article class="dec" data-id="r2-pixo-name">
+        <div class="dec-text"><span class="tag">Ultimate</span><h3>Its name: Camino de Cempasúchil</h3>
+          <p>The marigold path laid on Día de Muertos so the dead can find their way back: each caught thing walks its own trail back, marked in cut paper. Shorter options: El Regreso, Marcha Atrás.</p>
+          <p class="why">Why: her Día de Muertos look, and it says what the skill does.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pixo-side">
+        <div class="dec-text"><span class="tag">Shift</span><h3>"Related to her" = her, her bubbles and her team's shots</h3>
+          <p>Shots another protagonist fired before the Tab still rewind, as your first brief asked. A loose DD is a body and stays in the present. It is one setting: only her own things, her side, or everything.</p>
+          <p class="why">Why: your note was about enemies; your first brief wanted team-mates' bullets to rewind.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pixo-foesact">
+        <div class="dec-text"><span class="tag">Shift</span><h3>Foes keep fighting during her Shift</h3>
+          <p>Before, nothing moved while she rewound; now foes keep acting and strike at her through it. She is invincible while rewinding, so it costs her nothing, but it looks different.</p>
+          <p class="why">Why: it follows from foes no longer rewinding.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pixo-cast">
+        <div class="dec-text"><span class="tag">Ultimate</span><h3>She moves and fights during the 1.5 s cast</h3>
+          <p>The wave and the bubble follow her. The other way would be a rooted channel.</p>
+          <p class="why">Why: "always center by her" only matters if she can move.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pixo-helpless">
+        <div class="dec-text"><span class="tag">Ultimate</span><h3>A caught thing is helpless for about 2.65 s</h3>
+          <p>The 0.5 s hold, then 3 s of tape in about 2.15 s (Shift's pace). A boss's poise does not shorten it.</p>
+          <p class="why">Why: the rewind's speed is Shift's, which you kept.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pixo-hp">
+        <div class="dec-text"><span class="tag">Ultimate</span><h3>"HP only reduces" = the lowest HP of the 3 s</h3>
+          <p>A heal they got in the window is taken away; a wound is never given back; a dip inside the window is applied again. The other reading would compare only with their HP 3 s ago. The catch's 20 lands at once; hits during the rewind still show their numbers, only the bar waits.</p>
+          <p class="why">Why: closest to "their HP will only reduce, wouldn't be restored".</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pixo-heal">
+        <div class="dec-text"><span class="tag">Ultimate</span><h3>Her heal lands when the bubble forms</h3>
+          <p>Half of what she lost in the last 3 s. If you Tab away during the cast, the bubble still forms where it was, but her heal is lost; it could go to her benched HP instead.</p>
+          <p class="why">Why: the heal is owed to the body on the field.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pixo-caught">
+        <div class="dec-text"><span class="tag">Ultimate</span><h3>What the bubble catches</h3>
+          <p>Bodies, the other side's shots (a hostile volley younger than 3 s is wound back into its gun and gone) and the world's waves. Not caught: her own shots and her team's (so her fire keeps hitting what is held), props, anything invincible, the dead.</p>
+          <p class="why">Why: "only herself wouldn't be affected", read as her and her side.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pixo-boss">
+        <div class="dec-text"><span class="tag">Ultimate</span><h3>A boss is caught exactly like a foe</h3>
+          <p>2.65 s helpless is a lot against a boss. A smaller share for bosses would be one number.</p>
+          <p class="why">Why: your design names no exception.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pixo-figures">
+        <div class="dec-text"><span class="tag">Ultimate</span><h3>A paper figure for every action</h3>
+          <p>When the rewind passes a moment where a caught body attacked or used a skill, its flat shape appears there in one of seven paper colours, picked at random, and stays to the end. Everything caught leaves a trail.</p>
+          <p class="why">Why: your paper-cut marks, with "skill" read as any attack too.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pixo-wash">
+        <div class="dec-text"><span class="tag">Look</span><h3>The whole-screen tape look stays Shift's</h3>
+          <p>Under the ultimate only what is in the bubble runs back, so the picture is not washed.</p>
+          <p class="why">Why: washing the whole screen would say everything is rewinding.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pixo-cc">
+        <div class="dec-text"><span class="tag">Tab arrival</span><h3>Crowd control = a stun of 0.3 s or more, Trapped, or silenced</h3>
+          <p>Not a hit's flinch, a shove or a slow. The crowd control still lands on her; the bubble bursts.</p>
+          <p class="why">Why: a knockback leaves her steering; if shoves counted, the first crab to touch her would burst it and the 75 % would never be seen.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="r2-pixo-burst">
+        <div class="dec-text"><span class="tag">Tab arrival</span><h3>The burst reaches 1.3 m, and only on crowd control</h3>
+          <p>The bubble's own size, "just like a normal bubble" (the old arrival's pop reached 2.5 m). Left alone for 3 s, it simply fades.</p>
+          <p class="why">Why: your words; the burst is the answer to crowd control.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="kit" id="r2-open">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">Round 2</span><h2>Still open</h2></div>
+    <ul class="built">
+      <li><b>Landing and pushing:</b> say "land it" and main gets v0.15.12.</li>
+      <li><b>Pomegraknight's ultimate:</b> yours to design; Pome Grenade is a placeholder.</li>
+      <li><b>PumpKing's castle wants a playtest:</b> the front tower's jump, how often the boss escapes, and whether three heads are too much.</li>
+      <li><b>Pixolotl's ultimate</b> with a realm open is not tested; a boss's brain may fire one tap as it is let go; a bubble that catches nothing forms silently.</li>
+      <li>From round 1: the teal halo late in PumpKing's head explosion; nobody has heard the new sounds yet.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ ROUND 1 ═══════════════════════════ -->
+<section class="kit" id="r1">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">Round 1 · v0.15.2 → v0.15.9 · 2 December</span><h2>What you answered</h2></div>
+    <ul class="built"><li>Below is round 1 as you reviewed it, with your answers. What it described has since changed where you asked: round 2 above is the game now.</li></ul>
+  </div>
+</section>
 
 <!-- ═══════════════════════════ ROSTER ═══════════════════════════ -->
 <section class="kit" id="roster">
@@ -721,9 +1019,10 @@ footer { padding-block: 30px 44px; color: var(--muted); font-size: 13px; }
   }
 
   function count() {
-    const n = decs.length;
-    const done = decs.filter(d => state[d.dataset.id].choice).length;
-    answered.textContent = done + ' of ' + n + ' answered';
+    const fresh = decs.filter(d => d.dataset.id.startsWith('r2-'));
+    const n = fresh.length;
+    const done = fresh.filter(d => state[d.dataset.id].choice).length;
+    answered.textContent = done + ' of ' + n + ' new decisions answered';
     bar.style.width = (n ? (100 * done / n) : 0) + '%';
   }
 

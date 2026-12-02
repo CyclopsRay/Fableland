@@ -968,8 +968,8 @@ public static class SfxTable
             c.Medium.Thump(c, 0f, 0.45f, 0.6f);
         }).Vary(1, 0.15f, 1f).Voices(1, 0.12f, 85).Level(-3f, -7f).Keyed().When(FeedbackState.LowHp, -2f, 2f);
 
-        // Her arrival on a Tab switch: a bubble closes round her (a sweep up, water), and pops
-        // with a glassy ping (whether or not it swallowed a hit: the VFX tells that apart).
+        // Her arrival on a Tab switch: a bubble closes round her (a sweep up, water), and bursts
+        // with a glassy ping when crowd control reaches her.
         Row(pixo, "arrival", 0.25f, (c, _, _) =>
         {
             c.Medium.Sweep(c, 0f, 0.16f, T(c, -5f), T(c, 12f), 0.55f);
@@ -984,8 +984,8 @@ public static class SfxTable
             c.Medium.Tone(c, 0.02f, T(c, 31f), 0.12f, 0.3f, ToneKind.Accent);
         }).Vary(1, 0f, 0.5f).Voices(1, 0.2f, 80).Level(-3f, -8f).Keyed();
 
-        // Tiempo Muerto (the ultimate, a proposal): a referee's two-note whistle, then the clock
-        // stops — a fall into one held, frozen note.
+        // Her ultimate (the owner's design): she calls it — two notes — and the clock falls into
+        // one held note while the bubble grows.
         Row(pixo, "ult.cast", 0.55f, (c, _, _) =>
         {
             c.Medium.Tone(c, 0f, T(c, 24f), 0.09f, 0.6f, ToneKind.Accent);
@@ -995,8 +995,8 @@ public static class SfxTable
             c.Medium.Tick(c, 0.22f, 0.9f, 0.6f);
         }).Vary(1, 0f, 0f).Voices(1, 1f, 90).Level(0f, -6f).Keyed();
 
-        // Time comes back: the clock starts — a tick, then the motif up, fast.
-        Row(pixo, "ult.resume", 0.45f, (c, _, _) =>
+        // The rewind is over and the bubble lets go: a tick, then the motif up, fast.
+        Row(pixo, "ult.release", 0.45f, (c, _, _) =>
         {
             int[] motif = MotifOf(pixo);
             c.Medium.Tick(c, 0f, 0.9f, 0.6f);
@@ -1004,20 +1004,25 @@ public static class SfxTable
                 c.Medium.Tone(c, 0.06f + i * 0.05f, T(c, motif[i]) + 12f, 0.07f, 0.45f, i == motif.Length - 1 ? ToneKind.Accent : ToneKind.Short);
         }).Vary(1, 0f, 0f).Voices(1, 0.5f, 85).Level(-2f, -7f).Keyed();
 
-        // The seal closing on a foe: a glassy freeze — a high note that stops dead. Its pop, when
-        // time comes back, is the ult.pop hit (one sound per foe, not a pop and a hit).
-        Attack(pixo, "ult.seal", 0.12f, (c, _, _) =>
+        // The bubble closing on a body: a glassy freeze — a high note that stops dead.
+        Attack(pixo, "ult.catch", 0.12f, (c, _, _) =>
         {
             c.Medium.Tone(c, 0f, T(c, 31f), 0.08f, 0.5f, ToneKind.Accent);
             c.Medium.Tick(c, 0f, 0.95f, 0.4f);
         }).Vary(1, 0f, 1f).Voices(3, 0.02f, 60).Level(-6f, -9f).Keyed();
 
-        Attack(pixo, "ult.pop", 0.15f, (c, _, _) =>
+        // What it caught winds back: the reel's chatter, lower and wider than her Shift's — it
+        // is other things' time running back, not hers.
+        Row(pixo, "ult.rewind", 0.4f, (c, _, _) =>
         {
-            c.Medium.Thump(c, 0f, 0.6f, 0.9f);
-            c.Medium.Sweep(c, 0f, 0.08f, T(c, 12f), T(c, 24f), 0.5f);
-            c.Medium.Tick(c, 0f, 0.8f, 0.5f);
-        }).Vary(1, 0.15f, 1.5f).Voices(3, 0.03f, 70).Level(-4f, -8f).Keyed();
+            for (int chirp = 0; chirp < 4; chirp++)
+            {
+                float at = chirp * 0.1f;
+                c.Medium.Sweep(c, at, 0.09f, T(c, 0f), T(c, 7f), 0.4f);
+                c.Medium.Tick(c, at + 0.05f, 0.3f, 0.25f);
+            }
+            c.Medium.Whoosh(c, 0f, c.Body, 0.3f, 0.7f, 0.35f);
+        }).Looping(0.06f, 0.15f).Voices(1, 0f, 76).Level(-10f, -10f);
 
         Row(pixo, "ult.ready", 0.5f, (c, _, _) =>
         {

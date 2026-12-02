@@ -186,17 +186,10 @@ public static class VfxTable
         .Add("pumpking", "ult.pumpkin", Hit("pumpking_pumpkin_hit", 0.8f, flourishOneIn: 0))
         .Add("pumpking", "ult.blast", Hit("pumpking_ult_blast_hit", 1.3f))
         .Add("pumpking", "ba.explode", Hit("pumpking_blast_hit", 1.2f))
-        // Pixolotl (v0.15) — her bubbles, her arrival's pop, the ultimate's seal and its pop.
+        // Pixolotl (v0.15) — her bubbles, her arrival's burst, and the ultimate's catch.
         .Add("pixolotl", "ba.bubble", Hit("pixo_bubble_hit", 0.8f, VfxElement.Water))
         .Add("pixolotl", "arrival.pop", Hit("pixo_arrival_hit", 0.9f, VfxElement.Water, flourishOneIn: 0))
-        .Add("pixolotl", "ult.seal", Hit("pixo_seal_hit", 0.9f, VfxElement.Light, flourishOneIn: 0))
-        .Add("pixolotl", "ult.pop", new VfxDef
-        {
-            // Time comes back and each seal bursts: the strip in her time cyan (pixo_seal_pop.png),
-            // about a seal across, with the hit's own spark.
-            Id = "pixo_seal_pop", Archetype = VfxArchetype.ExpirePop, Size = 36f, Priority = VfxPriority.Confirm,
-            ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1, Layers = new[] { Hit("pixo_seal_pop_hit", 1.1f, VfxElement.Light) },
-        })
+        .Add("pixolotl", "ult.catch", Hit("pixo_catch_hit", 0.9f, VfxElement.Light, flourishOneIn: 0))
         // Foes.
         .Add(CueOwners.Any, "contact", Hit("contact_hit", 0.9f, layers: new[] { GroundDust }, flourishOneIn: 0))
         .Add("seagull", "s2.dash", Hit("seagull_dash_hit", 1.1f, flourishOneIn: 0))
@@ -638,31 +631,49 @@ public static class VfxTable
         })
         .Add("pixolotl", "arrival.pop", new VfxDef
         {
-            // The bubble's strip (pixo_arrival_pop.png) on the bubble around her; one that swallowed
-            // a hit also shines.
+            // The bubble's strip (pixo_arrival_pop.png) on the bubble around her; crowd control
+            // is what bursts it (the only burst there is, since the owner's answer), and it shines.
             Id = "pixo_arrival_pop", Archetype = VfxArchetype.ExpirePop, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.5f, SizeMax = 96f,
             Priority = VfxPriority.Confirm, ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
             Modifiers = new[]
             {
                 new VfxModifier
                 {
-                    Tag = "blocked",
+                    Tag = "cc",
                     Add = new VfxDef { Id = "pixo_block_shine", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.CueSize,
                         SizeMax = 96f, Element = VfxElement.Light, Priority = VfxPriority.Confirm },
                 },
             },
         })
+        // Her ultimate (the owner's design, 2026-12-02). The wave, the growing bubble and the
+        // ring it stands as are drawn by the bubble itself (PixolotlTimeBubble); the trails and
+        // paper-cut figures of what it winds back are RewindEchoView's.
         .Add("pixolotl", "ult.cast", new VfxDef
         {
-            // Tiempo Muerto: one ring to exactly the radius whose foes were stopped.
+            // The press: one ring to exactly the radius the bubble will land with.
             Id = "pixo_timeout", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, SizeMax = 300f,
             Element = VfxElement.Light, Priority = VfxPriority.Critical, Flags = VfxFlags.Big,
             ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
         })
-        .Add("pixolotl", "ult.resume", new VfxDef
+        .Add("pixolotl", "ult.catch", new VfxDef
         {
-            Id = "pixo_time_in", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.2f,
-            Element = VfxElement.Light, Follow = true, Priority = VfxPriority.Confirm,
+            // The bubble is full and closes on what is inside: a ring at its edge.
+            Id = "pixo_bubble_catch", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, SizeMax = 300f,
+            Element = VfxElement.Light, Priority = VfxPriority.Critical, Flags = VfxFlags.Big,
+            ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
+        })
+        .Add("pixolotl", "ult.release", new VfxDef
+        {
+            // The rewind is over: the bubble lets go.
+            Id = "pixo_time_in", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, SizeMax = 300f,
+            Element = VfxElement.Light, Priority = VfxPriority.Confirm, ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
+        })
+        .Add("pixolotl", "ult.shell.pop", new VfxDef
+        {
+            // Each caught body's time bubble bursts as it is let go: the strip in her time cyan
+            // (pixo_seal_pop.png), about a shell across.
+            Id = "pixo_seal_pop", Archetype = VfxArchetype.ExpirePop, Size = 36f, Priority = VfxPriority.Confirm,
+            ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
         })
 
         // ── world (§6.4): the arena's medium ────────────────────────────────────

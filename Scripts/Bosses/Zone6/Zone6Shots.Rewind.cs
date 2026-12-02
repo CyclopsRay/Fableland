@@ -11,6 +11,7 @@ namespace Fableland.Bosses;
 public partial class ObolCoin : IRewindable
 {
     public RewindKind RewindKind => RewindKind.Shot;
+    public CombatSide? RewindSide => _side;
     public bool RewindLive => !_spent;
 
     public void CaptureRewind(ref RewindState state)
@@ -39,6 +40,7 @@ public partial class Vajra : IRewindable
     private const int RewindReturning = 1;
 
     public RewindKind RewindKind => RewindKind.Shot;
+    public CombatSide? RewindSide => _side;
 
     public void CaptureRewind(ref RewindState state)
     {
@@ -59,6 +61,7 @@ public partial class Vajra : IRewindable
 public partial class WrathFireWave : IRewindable
 {
     public RewindKind RewindKind => RewindKind.Shot;
+    public CombatSide? RewindSide => _side;
     public void CaptureRewind(ref RewindState state) => state.F0 = _left;
     public void RestoreRewind(in RewindState state) => _left = state.F0;
 }
@@ -67,6 +70,7 @@ public partial class WrathFireWave : IRewindable
 public partial class MaraNoose : IRewindable
 {
     public RewindKind RewindKind => RewindKind.Shot;
+    public CombatSide? RewindSide => _side;
     public bool RewindLive => !_done;
     public void CaptureRewind(ref RewindState state) => state.F0 = _left;
     public void RestoreRewind(in RewindState state) => _left = state.F0;
@@ -82,6 +86,7 @@ public partial class MaraNoose : IRewindable
 public partial class ChainHook : IRewindable
 {
     public RewindKind RewindKind => RewindKind.Shot;
+    public CombatSide? RewindSide => _owner != null && IsInstanceValid(_owner) ? _owner.Side : CombatSide.Foe;
     public bool RewindLive => !_faded;
 
     public void CaptureRewind(ref RewindState state)
