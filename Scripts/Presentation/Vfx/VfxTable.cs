@@ -381,12 +381,14 @@ public static class VfxTable
             Id = "pome_seed_expire", Archetype = VfxArchetype.ExpirePop, Size = 7f, Priority = VfxPriority.Cosmetic,
             Modifiers = new[] { WhenBurningTag },
         })
-        // v0.15: a burning seed's fire on the ground. Its flames are its own sprite
-        // (PomeFirePatch); this is the heat under them, on the strip's real extents.
-        .Add("pomegraknight", "s2.patch", new VfxDef
+        // v0.15: a burning seed lights the ground. The fire that lasts is the patch's own
+        // sprite (PomeFirePatch: four frames, grown in and faded out), so its loop, s2.patch,
+        // has no row here (a field mark drew dark strokes over the flames); this is the flare
+        // as it catches.
+        .Add("pomegraknight", "s2.patch.lit", new VfxDef
         {
-            Id = "pome_fire_patch", Archetype = VfxArchetype.FieldLoop, SizeFrom = VfxSizeFrom.CueExtents, Element = VfxElement.Fire,
-            OwnerColours = false, Priority = VfxPriority.Cosmetic, ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
+            Id = "pome_fire_patch_lit", Archetype = VfxArchetype.Sting, SizeFrom = VfxSizeFrom.CueSize, Scale = 0.8f, Element = VfxElement.Fire,
+            OwnerColours = false, Priority = VfxPriority.Cosmetic,
         })
         // Pomegranate Drop, her Tab-in: a burst of fire on its real radius, seeds flung out.
         .Add("pomegraknight", "switch.land", new VfxDef

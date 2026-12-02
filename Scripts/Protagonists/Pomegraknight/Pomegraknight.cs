@@ -138,6 +138,13 @@ public partial class Pomegraknight : CharacterController
     private float _burstTelegraph;      // the landing's / the ult's ring, drawn for a moment
     private float _burstTelegraphRadius;
 
+    // While she spins her body draws over the effects layer (v0.15). The box's field mark is a
+    // Critical loop, drawn at z 30 over every body, and its wash hid the owner's spin clip, which
+    // is now the tornado's picture; 31 puts the spinning fruit in front of its own wind. Her
+    // sprite's z is hers alone (Feedback: the body's other visual properties have their owners).
+    private const int SpinOverEffectsZ = 31;
+    private int _restZ;
+
     // The three parts of the spin's clip (the owner's Rika take, v0.15): read from the library.
     private float _tornadoInSeconds = 0.4f;
     private float _tornadoOutSeconds = 1f / 3f;
@@ -250,8 +257,12 @@ public partial class Pomegraknight : CharacterController
     {
         // A re-cast while one is spinning restarts it; the loop is only started once.
         if (_tornadoActive <= 0f)
+        {
             CueBus.Start(this, "s1.tornado", size: TornadoHalfW, magnitude: TornadoDuration,
                 extents: new Vector2(TornadoHalfW, TornadoHalfH));
+            _restZ = Sprite.ZIndex;
+            Sprite.ZIndex = SpinOverEffectsZ;
+        }
         _tornadoActive = TornadoDuration;
         _tornadoTickTimer = 0f;            // tick on the next frame
         _tornadoTicks = 0;
@@ -266,6 +277,7 @@ public partial class Pomegraknight : CharacterController
     private void EndTornado()
     {
         _tornadoActive = 0f;
+        Sprite.ZIndex = _restZ;
         ClearDefenseSource("FireTornado");
         CueBus.Stop(this, "s1.tornado");
     }

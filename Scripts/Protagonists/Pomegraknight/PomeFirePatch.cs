@@ -16,8 +16,9 @@ using Godot;
 ///
 /// A seed that lands on a live patch of the same owner and side renews it instead of lighting
 /// another (<see cref="Ignite"/>); at most <see cref="MaxLive"/> burn at once per owner — the
-/// oldest goes out early. Cues: loop <c>s2.patch</c> (owner = the seed's owner, class
-/// <c>projectile</c>, extents = the strip's half-extents, magnitude = its seconds).
+/// oldest goes out early. Cues: <c>s2.patch.lit</c> as it catches, then the loop <c>s2.patch</c>
+/// (owner = the seed's owner, class <c>projectile</c>, extents = the strip's half-extents,
+/// magnitude = its seconds).
 ///
 /// Every field that changes is a plain field (<see cref="_life"/>, <see cref="_tick"/>), for the
 /// rewind work (pixo-rewind) to record if it wants to.
@@ -87,7 +88,10 @@ public partial class PomeFirePatch : Node2D
         _cueOwner = cueOwner;
         _life = Lifetime;
         _tick = 0f;                       // the first tick on the next frame
-        CueBus.StartAt(_cueOwner, "s2.patch", this, GlobalPosition + new Vector2(0f, -Height * 0.5f), _side,
+        Vector2 middle = GlobalPosition + new Vector2(0f, -Height * 0.5f);
+        CueBus.EmitAt(_cueOwner, "s2.patch.lit", middle, this, _side, size: HalfWidth,
+            ownerClass: CueOwners.Projectile, extents: new Vector2(HalfWidth, Height * 0.5f));
+        CueBus.StartAt(_cueOwner, "s2.patch", this, middle, _side,
             size: HalfWidth, magnitude: Lifetime, ownerClass: CueOwners.Projectile,
             extents: new Vector2(HalfWidth, Height * 0.5f));
     }

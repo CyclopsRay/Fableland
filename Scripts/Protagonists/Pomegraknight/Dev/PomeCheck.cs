@@ -375,6 +375,7 @@ public partial class PomeCheck : Node
         var airborneClips = new HashSet<string>();
         var walkingClips = new HashSet<string>();
         float fitInSpin = 0f;
+        int spinZ = int.MaxValue;
         int slashes = 0;
         void Heard(Cue c) { if (c.Action == "ba.swing") slashes++; }
         CueBus.Raised += Heard;
@@ -393,6 +394,7 @@ public partial class PomeCheck : Node
                 string clip = Clip(pome);
                 if (shown.Count == 0 || shown[^1] != clip) shown.Add(clip);
                 if (pome.TornadoSpinning && clip.StartsWith("tornado")) fitInSpin = Mathf.Max(fitInSpin, pome.SpriteFit);
+                if (pome.TornadoSpinning) spinZ = Mathf.Min(spinZ, pome.GetNode<Sprite2D>("Sprite2D").ZIndex);
                 if (pome.TornadoSpinning && !pome.IsOnFloor()) airborneClips.Add(clip);
                 if (pome.TornadoSpinning && pome.IsOnFloor() && Mathf.Abs(pome.Velocity.X) > Units.Px(1f)) walkingClips.Add(clip);
                 if (i == 8) pad.Tap(ControlAction.Jump);
@@ -414,6 +416,8 @@ public partial class PomeCheck : Node
             Expect(Mathf.Abs(fitInSpin - 227f / 112f) < 0.01f && Mathf.Abs(pome.SpriteFit - 1f) < 0.001f,
                 $"spin: SpriteFit {fitInSpin:0.000} in the spin (want {227f / 112f:0.000}) and {pome.SpriteFit:0.000} after (want 1)");
             Expect(slashes == 0, $"spin: a BA pressed mid-spin swung ({slashes} slashes)");
+            int restZ = pome.GetNode<Sprite2D>("Sprite2D").ZIndex;
+            Expect(spinZ > 30 && restZ == 0, $"spin: her sprite must draw over the effects (z > 30) while she spins and go back after (z {spinZ} in it, {restZ} after)");
             GD.Print($"  pome     spin           {string.Join(" > ", shown)}; walked {M(walked)} m and jumped in it; fit {fitInSpin:0.000}");
         }
         finally
