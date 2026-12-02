@@ -1,0 +1,55 @@
+{
+  "Version": 3,
+  "Id": "realm_pl_duat",
+  "Name": "Inside the Duat",
+  "World": "PL",
+  "Worlds": [
+    "PL"
+  ],
+  "HardshipLevels": [],
+  "Goals": [],
+  "Terrain": "*",
+  "FoeCompositions": [
+    {
+      "Level": 0,
+      "CrabWeight": 0,
+      "SeagullWeight": 0
+    }
+  ],
+  "FoeSpawnRules": {
+    "CrabMaxCellY": null,
+    "SeagullMinCellY": null
+  },
+  "CreatedUtc": "2026-12-02T00:00:00.0000000Z",
+  "ModifiedUtc": "2026-12-02T00:00:00.0000000Z",
+  "Canvas": {
+    "Type": "solidColor",
+    "Color": "#000000",
+    "ModeId": null
+  },
+  "Layers": [
+    {
+      "Role": "battlefield",
+      "Name": "Void",
+      "ParallaxX": 1.0,
+      "ParallaxY": 1.0,
+      "Loop": false,
+      "Collision": true,
+      "Tint": null,
+      "Opacity": 1.0,
+      "SwayAmplitudePx": 0.0,
+      "SwayPeriodSec": 4.0,
+      "AutoScrollX": 0.0,
+      "AutoScrollY": 0.0,
+      "GridW": 96,
+      "GridH": 64,
+      "Tiles": [
+        {
+          "DefId": "spawn.character",
+          "X": 48,
+          "Y": 32
+        }
+      ]
+    }
+  ]
+}

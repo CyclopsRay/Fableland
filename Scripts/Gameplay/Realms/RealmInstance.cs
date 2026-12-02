@@ -49,6 +49,14 @@ public partial class RealmInstance : Node
     public bool Holds(Node2D body) => body != null && _members.ContainsKey(body.GetInstanceId());
     /// <summary>The last body to come out, and how (checks read them).</summary>
     public RealmExit LastExit { get; private set; }
+    /// <summary>A body was taken in (the pull, or <see cref="Admit"/>) — not one adopted.</summary>
+    public event System.Action<Node2D> Entered;
+    /// <summary>A body came out (any of the three ways), with the spot it landed on, main realm.</summary>
+    public event System.Action<Node2D, RealmExit, Vector2> Exited;
+    /// <summary>Who is inside now (read-only: the opener may draw them — the Duat's starlight).</summary>
+    public IEnumerable<Node2D> Members => _members.Values;
+    /// <summary>Seconds of its ride a member has left; 0 when it rides no timer.</summary>
+    public float RideLeft(Node2D body) => body != null && _ride.TryGetValue(body.GetInstanceId(), out float left) ? left : 0f;
 
     private IRealmSpaces _spaces;
     private readonly Dictionary<ulong, Node2D> _members = new();
@@ -90,10 +98,18 @@ public partial class RealmInstance : Node
 
         _scratch.Clear();
         foreach (KeyValuePair<ulong, Node2D> pair in _members) _scratch.Add(pair.Key);
+        float inheritedRide = 0f;
         foreach (ulong id in _scratch)
         {
             if (!_members.TryGetValue(id, out Node2D body)) continue;
-            if (!GodotObject.IsInstanceValid(body) || !body.IsInsideTree()) { Forget(id); continue; }
+            if (!GodotObject.IsInstanceValid(body) || !body.IsInsideTree())
+            {
+                // Gone from the tree — a Tab switch frees the body; the one switched in stands
+                // where it stood and is adopted below, with what was left of this one's ride.
+                if (_ride.TryGetValue(id, out float left)) inheritedRide = Mathf.Max(inheritedRide, left);
+                Forget(id);
+                continue;
+            }
             if (!Space.Bounds.HasPoint(body.GlobalPosition))
             {
                 // Moved out by other means (a respawn, a teleport): it is where it is now. Let go
@@ -108,16 +124,19 @@ public partial class RealmInstance : Node
                 if (ride <= 0f) { Exit(body, RealmExit.Timer); continue; }
                 _ride[id] = ride;
             }
-            if (PastBorder(body)) Exit(body, RealmExit.Border);
+            if (Def.BorderExit && PastBorder(body)) Exit(body, RealmExit.Border);
         }
 
-        AdoptStrays();
+        AdoptStrays(inheritedRide);
         if (Def.Pull == RealmPull.Continuous) PullIn();
     }
 
     /// <summary>A body standing in the space that is not yet a member — a protagonist switched in
-    /// by Tab where the one before stood — is one now, so it comes out with everyone.</summary>
-    private void AdoptStrays()
+    /// by Tab where the one before stood — is one now, so it comes out with everyone. In a realm
+    /// that carries its riders for a while it rides on what the body it replaced had left
+    /// (<paramref name="inheritedRide"/>), else a whole ride: a passage with no border (the Duat)
+    /// must still let it out.</summary>
+    private void AdoptStrays(float inheritedRide)
     {
         SceneTree tree = GetTree();
         if (tree == null) return;
@@ -129,6 +148,7 @@ public partial class RealmInstance : Node
                 ulong id = node.GetInstanceId();
                 if (_members.ContainsKey(id) || !Space.Bounds.HasPoint(body.GlobalPosition)) continue;
                 _members[id] = body;
+                if (Def.RideSeconds > 0f) _ride[id] = inheritedRide > 0f ? inheritedRide : Def.RideSeconds;
                 if (Def.SilenceCastersEnemies && target.Side != CasterSide) target.SetSilenced(Source, true);
             }
         }
@@ -153,6 +173,7 @@ public partial class RealmInstance : Node
             _grace.Remove(id);
             if (Def.RideSeconds > 0f) _ride[id] = Def.RideSeconds;
             if (Def.SilenceCastersEnemies && target.Side != CasterSide) target.SetSilenced(Source, true);
+            Entered?.Invoke(body);
         }
         return true;
     }
@@ -227,6 +248,7 @@ public partial class RealmInstance : Node
         _members[id] = body;
         if (Def.RideSeconds > 0f) _ride[id] = Def.RideSeconds;
         if (Def.SilenceCastersEnemies && target.Side != CasterSide) target.SetSilenced(Source, true);
+        Entered?.Invoke(body);
     }
 
     private void Exit(Node2D body, RealmExit reason)
@@ -257,8 +279,10 @@ public partial class RealmInstance : Node
         BodyPlacement.Teleport(body, spot);
         if (body is ICombatTarget left) left.SetSilenced(Source, false);
         Forget(id);
-        if (reason != RealmExit.Close) _grace[id] = ReentryGraceSeconds;
+        // One ride each: a grace that never runs out (it counts down from infinity).
+        if (reason != RealmExit.Close) _grace[id] = Def.OneRideEach ? float.PositiveInfinity : ReentryGraceSeconds;
         LastExit = reason;
+        Exited?.Invoke(body, reason, spot);
     }
 
     private void Forget(ulong id)
