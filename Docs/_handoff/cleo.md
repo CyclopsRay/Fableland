@@ -384,6 +384,80 @@ Not run this round (not on the list): FlowCheck, MapContentCheck — no map or r
   the beam running both ways through her way-out point.
 - `05_her_way_out.png` — her white hole and five stars.
 
+## Round 3 — the Duat's inside, as the owner described it (2026-12-03)
+
+The owner rejected the tesseract (r2-cleo-tesseract: change) and described the inside again; every
+other round-2 change was kept. Built on my round-2 tip (`0dbf61f`); no merge was asked for.
+
+### What changed
+
+`CleoDuatMirror` only (presentation; no gameplay, no engine). The round-2 windows, strands and
+porthole are gone.
+
+| | As built | The owner's words |
+|---|---|---|
+| The view | one camera on the battlefield at the rider's **way-out point** (`RealmInstance.ToMain` of the rider), at a fighter's own zoom — what a fighter's camera sees there (36 m × 20 m) — drawn at **30 %** of the screen, its aspect kept | "a camera tracing the main project position in the main realm … resized to 30 % of the full screen" |
+| The stripes | **21 a side** (42 across a line through the view), growing the unit from 30 % to **40 %**: ~0.24 % of the screen per stripe per side (2.7 px across, 1.5 px down at 1152 × 648). Stripe **k** = the view's edge as it was **k × 0.1 s** ago, its edge pixels drawn outward (clamped) — the streaks; a corner takes the corner pixel | "its outliner is repeating the edge of the view with a delay of 0.1 s, that has 21 (42 in total in both sides) stripes, enlarging the view to 40 %" |
+| Moving | the view follows at once; the stripes keep their delays, so the edge ripples outward behind it over 2.1 s | "when the player is moving, the background view is updating too, but the edge also change" |
+| The paving | the 40 % unit tiles the whole screen with no gaps, every tile the same view, the middle tile on the screen's centre — so the rider stands over their own way-out point | "pave densely the whole screen" |
+| The void | the battlefield's sky and far layers stay hidden inside (`RealmView`), so a view's empty space — and its smeared edge — is black | (round 1: "the background is replaced by the void black") |
+
+### Cost (T40)
+
+The view renders at its drawn size (346 × 194 at 1152 × 648; its camera at the fighter's zoom × 0.3),
+not the screen's. Only its edges are kept: every 0.1 s its frame is read back (one GPU→CPU sync of
+~270 KB) and its four edge lines go into a ring of 21 rows — one (2W + 2H) × 21 RGBA texture
+(1080 × 21, ~90 KB), uploaded at 10 Hz. One full-screen quad paves it; the shader reads two
+textures at most a pixel. Nothing of this runs unless the local player rides a Duat.
+
+### Readings (for the owner)
+
+1. **"21 (42 in total in both sides)"** — built as the lead read it: 21 stripes on each side, 42
+   across a line through the view. *The other reading* (21 in all, ten and a half a side) would make
+   each stripe twice as wide (~0.48 % of the screen) and the ripple half as long (1.05 s), with the
+   same 40 % unit.
+2. **"The main project position"** — read as the main protagonist's position on the battlefield;
+   from inside the hole that is the rider's way-out point (it moves twice as fast as the rider swims,
+   the ratio 0.5, which is why the view sweeps when she moves).
+3. **The view's zoom** — a fighter's own (a full screen of battlefield shrunk to 30 %), not the
+   ratio's 2× wider view of round 1: the owner names a camera tracing a position, sized to a share
+   of the screen.
+4. **The tiles are fixed to the screen** (the paving does not scroll; the views in it do), centred on
+   the rider so the middle tile's centre is her way-out point.
+
+### Caveats for KNOWLEDGE.md (round 3)
+
+- **A delayed effect needs only what it shows of the past** (round 3, cleo, rendering). The stripes
+  show a view's edge 0.1–2.1 s back: keep the four edge lines of each past frame (a 21-row ring
+  texture, read back at 10 Hz), not 21 frames. Why: 21 frames of a 346 × 194 view would be ~5.6 MB
+  of GPU memory and 21 viewports; the edges are 90 KB and one readback.
+- **A `ViewportTexture` read back with `GetImage()` is the last rendered frame**, after a GPU sync;
+  keep it small (render the view at its drawn size) and infrequent (10 Hz here).
+
+### Checks (round 3)
+
+On `d370038`, headless, under a scratch `HOME`:
+
+| Check | Result |
+|---|---|
+| `dotnet build Fableland.csproj` | 0 warnings, 0 errors |
+| `res://Scenes/Dev/CleopastarCheck.tscn` | OK (68 checks) |
+| `res://Scenes/Feedback/VfxCheck.tscn` | OK (1726 checks) |
+| `res://Scenes/Bosses/BossFightCheck.tscn` | OK (390 checks, 13 bosses) |
+| Windowed capture (`CleopastarCheck -- --shots=`) | the inside entering, still, moving, turning, still again — `r3/` |
+
+The headless checks never draw the inside (no local player rides with a window); the pictures are
+its proof.
+
+### Pictures (`Docs/_handoff/cleo/r3/`, the real Arena on `loongs_nest_low_ground`)
+
+- `01_inside_entering.png` — just in: the paving starts with every stripe the same edge.
+- `02_inside_still.png` — standing still: each tile the live view at 30 %, framed by its stripes to 40 %.
+- `03_inside_moving.png` — swimming up and right: the views have followed her way out, the stripes
+  still show the edge where it was — stepped streaks trailing the ground's edge.
+- `04_inside_turning.png` — turning back left: the ripple runs the other way.
+- `05_inside_still_again.png` — settled again.
+
 ## Open / not done
 
 - Her BOSS variant does not exist; stars, the sun and the Duat are written side-aware where it was
