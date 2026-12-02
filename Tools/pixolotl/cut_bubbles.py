@@ -13,6 +13,7 @@ centred on the bubble, and sized for the game:
                                        see-through middle, so the body shows inside
   Bubble/pixo_shell_time.png   160 px  the same, turned to her time cyan (the ultimate's seal)
   Assets/Vfx/pixel/pixo_bubble_pop.png  the pop: frames 1-5, a horizontal strip of square
+  Assets/Vfx/pixel/pixo_arrival_pop.png (the same, for her arrival's row: VFX ids are unique)
   Assets/Vfx/pixel/pixo_seal_pop.png    frames for the VFX director (VFX.gdd section 8), pink
                                         and time cyan. A frame is POP_FRAME_SCALE bubble
                                         diameters across, so its row draws it with
@@ -127,6 +128,7 @@ def main():
     for i, frame in enumerate(pops):
         strip.paste(frame, (i * POP_FRAME_PX, 0))
     strip.save(os.path.join(VFX, "pixo_bubble_pop.png"))
+    strip.save(os.path.join(VFX, "pixo_arrival_pop.png"))   # her arrival's pop: same art, its own row id
     timed = Image.fromarray(np.clip(recolour(np.asarray(strip).astype(np.float32), TIME_HUE), 0, 255).astype(np.uint8))
     timed.save(os.path.join(VFX, "pixo_seal_pop.png"))
     print("bubble %d px across in the sheet; pop frames %d px; 5 frames" % (diameter, side))

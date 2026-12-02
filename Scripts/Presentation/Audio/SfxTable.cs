@@ -88,6 +88,7 @@ public static class SfxTable
         Hits();
         Pomegraknight();
         PumpKing();
+        Pixolotl();
         BeachFoes();
         WorldAndHazards();
         FlowAndUi();
@@ -601,6 +602,135 @@ public static class SfxTable
             int[] motif = MotifOf(pump);
             for (int i = 0; i < motif.Length; i++)
                 c.Medium.Tone(c, i * 0.16f, T(c, motif[i]), 0.35f, 0.7f, i == 1 ? ToneKind.Accent : ToneKind.Short);
+        }).Vary(1, 0f, 0f).Voices(1, 1f, 80).Level(-3f, -8f).Keyed();
+    }
+
+    // ── Pixolotl (v0.15), in pixel art: her kit but Shift (pixo-rewind's) ───────────
+    // Her signature is the bubble: a quick sweep UP in the medium's voice (a pulse in her TF),
+    // the blip a bubble makes as it lets go. One clip a row and no bursts: every clip carries
+    // the medium's tail, and the five protagonists share one memory budget (AudioCheck).
+    // Pitch jitter (applied when played) varies them instead.
+    private static void Pixolotl()
+    {
+        const string pixo = "pixolotl";
+
+        // A volley is ONE sound: six blips up her motif (1 - 5 - 1' - 5 - b3, then 1''), and air.
+        Row(pixo, "ba.volley", 0.25f, (c, _, _) =>
+        {
+            int[] motif = MotifOf(pixo);
+            for (int i = 0; i < 6; i++)
+            {
+                float note = T(c, i < motif.Length ? motif[i] : 24) + 12f;
+                c.Medium.Sweep(c, i * 0.026f, 0.045f, note - 7f, note, 0.42f);
+            }
+            c.Medium.Whoosh(c, 0f, 0.1f, 0.5f, 0.9f, 0.25f);
+        }).Vary(1, 0f, 1f).Voices(2, 0.08f, 60).Level(-5f, -10f).Keyed();
+
+        // A bubble that touches a foe: a wet plip and a soft knock — it does not burst.
+        Attack(pixo, "ba.bubble", 0.08f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.05f, T(c, 17f), T(c, 24f), 0.55f);
+            c.Medium.Tick(c, 0f, 0.7f, 0.4f);
+            c.Medium.Thump(c, 0f, 0.12f, 0.3f);
+        }).Vary(1, 0.15f, 1.5f).Voices(3, 0.03f, 45).Level(-7f, -10f).Keyed();
+
+        // A bubble bursts on the ground or at the end of its life (class projectile): the
+        // quietest thing she makes, a click and a tiny blip.
+        Row(pixo, "ba.bubble.pop", 0.06f, (c, _, _) =>
+        {
+            c.Medium.Tick(c, 0f, 0.85f, 0.6f);
+            c.Medium.Sweep(c, 0f, 0.035f, T(c, 24f), T(c, 31f), 0.25f);
+        }).Vary(1, 1f, 2f).Voices(2, 0.05f, 25).Level(-13f, -13f);
+
+        // Sobrecarga: her clock winds up — the motif twice as an arpeggio, an octave apart.
+        Row(pixo, "e.cast", 0.35f, (c, _, _) =>
+        {
+            int[] motif = MotifOf(pixo);
+            for (int i = 0; i < 8; i++)
+                c.Medium.Tone(c, i * 0.035f, T(c, motif[i % motif.Length] + (i >= motif.Length ? 12 : 0)), 0.05f, 0.45f);
+            c.Medium.Sweep(c, 0f, 0.3f, T(c, -12f), T(c, 12f), 0.3f);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.3f, 80).Level(-3f, -8f).Keyed();
+
+        // While it runs: a clock at 1.5x — tick, tock, tick, half a second round.
+        Row(pixo, "e.overcharge", 0.5f, (c, _, _) =>
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                c.Medium.Tick(c, i * 0.1667f, (i & 1) == 0 ? 0.85f : 0.55f, 0.55f);
+                c.Medium.Tone(c, i * 0.1667f, T(c, (i & 1) == 0 ? 24f : 19f), 0.03f, 0.18f);
+            }
+        }).Looping(0.05f, 0.1f).Voices(1, 0f, 70).Level(-11f, -12f);
+
+        // …and winds down.
+        Row(pixo, "e.end", 0.2f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.17f, T(c, 12f), T(c, -5f), 0.4f);
+            c.Medium.Tick(c, 0.16f, 0.4f, 0.45f);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.2f, 60).Level(-6f, -10f).Keyed();
+
+        // Hurt: a squeak that falls — her gills droop (Pixolotl.gdd, her face).
+        Row(pixo, HitTaken, 0.14f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.11f, T(c, 24f), T(c, 17f), 0.5f);
+            c.Medium.Thump(c, 0f, 0.45f, 0.6f);
+        }).Vary(1, 0.15f, 1f).Voices(1, 0.12f, 85).Level(-3f, -7f).Keyed().When(FeedbackState.LowHp, -2f, 2f);
+
+        // Her arrival on a Tab switch: a bubble closes round her (a sweep up, water), and pops
+        // with a glassy ping (whether or not it swallowed a hit: the VFX tells that apart).
+        Row(pixo, "arrival", 0.25f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.16f, T(c, -5f), T(c, 12f), 0.55f);
+            c.Medium.Texture(c, 0.02f, 0.2f, Tex.Water, 0.2f);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.3f, 75).Level(-4f, -8f).Keyed();
+
+        Row(pixo, "arrival.pop", 0.18f, (c, _, _) =>
+        {
+            c.Medium.Tick(c, 0f, 0.9f, 0.7f);
+            c.Medium.Sweep(c, 0f, 0.06f, T(c, 12f), T(c, 24f), 0.45f);
+            c.Medium.Thump(c, 0f, 0.3f, 0.4f);
+            c.Medium.Tone(c, 0.02f, T(c, 31f), 0.12f, 0.3f, ToneKind.Accent);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.2f, 80).Level(-3f, -8f).Keyed();
+
+        // Tiempo Muerto (the ultimate, a proposal): a referee's two-note whistle, then the clock
+        // stops — a fall into one held, frozen note.
+        Row(pixo, "ult.cast", 0.55f, (c, _, _) =>
+        {
+            c.Medium.Tone(c, 0f, T(c, 24f), 0.09f, 0.6f, ToneKind.Accent);
+            c.Medium.Tone(c, 0.1f, T(c, 19f), 0.12f, 0.6f, ToneKind.Accent);
+            c.Medium.Sweep(c, 0.22f, 0.25f, T(c, 12f), T(c, -12f), 0.45f);
+            c.Medium.Tone(c, 0.42f, T(c, -12f), 0.13f, 0.4f, ToneKind.Long);
+            c.Medium.Tick(c, 0.22f, 0.9f, 0.6f);
+        }).Vary(1, 0f, 0f).Voices(1, 1f, 90).Level(0f, -6f).Keyed();
+
+        // Time comes back: the clock starts — a tick, then the motif up, fast.
+        Row(pixo, "ult.resume", 0.45f, (c, _, _) =>
+        {
+            int[] motif = MotifOf(pixo);
+            c.Medium.Tick(c, 0f, 0.9f, 0.6f);
+            for (int i = 0; i < motif.Length; i++)
+                c.Medium.Tone(c, 0.06f + i * 0.05f, T(c, motif[i]) + 12f, 0.07f, 0.45f, i == motif.Length - 1 ? ToneKind.Accent : ToneKind.Short);
+        }).Vary(1, 0f, 0f).Voices(1, 0.5f, 85).Level(-2f, -7f).Keyed();
+
+        // The seal closing on a foe: a glassy freeze — a high note that stops dead. Its pop, when
+        // time comes back, is the ult.pop hit (one sound per foe, not a pop and a hit).
+        Attack(pixo, "ult.seal", 0.12f, (c, _, _) =>
+        {
+            c.Medium.Tone(c, 0f, T(c, 31f), 0.08f, 0.5f, ToneKind.Accent);
+            c.Medium.Tick(c, 0f, 0.95f, 0.4f);
+        }).Vary(1, 0f, 1f).Voices(3, 0.02f, 60).Level(-6f, -9f).Keyed();
+
+        Attack(pixo, "ult.pop", 0.15f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.6f, 0.9f);
+            c.Medium.Sweep(c, 0f, 0.08f, T(c, 12f), T(c, 24f), 0.5f);
+            c.Medium.Tick(c, 0f, 0.8f, 0.5f);
+        }).Vary(1, 0.15f, 1.5f).Voices(3, 0.03f, 70).Level(-4f, -8f).Keyed();
+
+        Row(pixo, "ult.ready", 0.5f, (c, _, _) =>
+        {
+            int[] motif = MotifOf(pixo);
+            for (int i = 0; i < motif.Length; i++)
+                c.Medium.Tone(c, i * 0.09f, T(c, motif[i]), 0.2f, 0.65f, i == motif.Length - 1 ? ToneKind.Accent : ToneKind.Short);
         }).Vary(1, 0f, 0f).Voices(1, 1f, 80).Level(-3f, -8f).Keyed();
     }
 

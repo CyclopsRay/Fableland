@@ -95,6 +95,7 @@ public partial class Pixolotl : CharacterController
     /// the dim turned grey, so she is shown as drawn (Respawn sets the same white).</summary>
     private void OnDied()
     {
+        StopOverchargeLoop();
         if (Anim == null || !Anim.HasAnimation("dead")) return;
         Anim.SpeedScale = 1f;
         PlayAnim("dead", restart: true);
@@ -162,6 +163,7 @@ public partial class Pixolotl : CharacterController
         Vector2 origin = FirePoint != null ? FirePoint.GlobalPosition : GlobalPosition;
         Vector2 inheritedVelocity = LocalMotionVelocity;
         float speed = Units.Px(CharacterTable.Pixolotl.BubbleSpeedMps);
+        int fired = 0;
         foreach (float degrees in CharacterTable.Pixolotl.BubbleAnglesDeg)
         {
             float radians = Mathf.DegToRad(degrees);
@@ -169,7 +171,10 @@ public partial class Pixolotl : CharacterController
             PixolotlBubble bubble = RentBubble();
             if (bubble == null) continue;
             bubble.Activate(this, origin, direction * speed + inheritedVelocity, DamageDealtMultiplier);
+            fired++;
         }
+        // One cue for the volley, with its count (Feedback.gdd §2: a fan is one cue).
+        CueBus.Emit(this, "ba.volley", magnitude: fired, direction: Vector2.Up, at: origin);
 
         PlayAnim("attack", restart: true);   // Unity: the Branquias trigger, from any state
         StartAmmoAttackInterval();
@@ -196,6 +201,8 @@ public partial class Pixolotl : CharacterController
         _eRealTimer = 0f;
         _eFramesGenerated = 0;
         PlayAnim("overcharge", restart: true);
+        CueBus.Emit(this, "e.cast", magnitude: CharacterTable.Pixolotl.ELocalTimeRate);
+        StartOverchargeLoop();
     }
 
     protected override void HandleSkillUlt()
@@ -248,6 +255,7 @@ public partial class Pixolotl : CharacterController
     public override void ResetDebugCombatState()
     {
         base.ResetDebugCombatState();
+        StopOverchargeLoop();
         _state = TemporalState.Normal;
         _shiftCd = 0f;
         _eCd = 0f;
@@ -361,6 +369,7 @@ public partial class Pixolotl : CharacterController
     private void EndE()
     {
         if (_state == TemporalState.EActive) _state = TemporalState.Normal;
+        if (StopOverchargeLoop()) CueBus.Emit(this, "e.end");
     }
 
     private void RewindOwnedBubbles(float localSeconds)
@@ -456,12 +465,35 @@ public partial class Pixolotl : CharacterController
 
     public override void _ExitTree()
     {
+        StopOverchargeLoop();
         foreach (PixolotlBubble bubble in _bubblePool)
             if (IsInstanceValid(bubble) && bubble.TemporalOwner == this)
                 bubble.BindOwner(null);
         foreach (PapelPicadoGhost ghost in _ghostPool)
             if (IsInstanceValid(ghost)) ghost.QueueFree();
         base._ExitTree();
+    }
+
+    // ── v0.15: presentation of E (Sobrecarga) ────────────────────────────────────────
+    private bool _overchargeLoop;
+
+    /// <summary>The loop <c>e.overcharge</c> runs for as long as her clock runs fast; its box is
+    /// her body's, a little wider (the pixel medium draws a field as a box).</summary>
+    private void StartOverchargeLoop()
+    {
+        StopOverchargeLoop();
+        _overchargeLoop = true;
+        CueBus.Start(this, "e.overcharge", magnitude: CharacterTable.Pixolotl.ELocalTimeRate,
+            extents: new Vector2(Units.Px(0.85f), Units.Px(1.1f)));
+    }
+
+    /// <summary>Stops the loop if it runs; true if it did.</summary>
+    private bool StopOverchargeLoop()
+    {
+        if (!_overchargeLoop) return false;
+        _overchargeLoop = false;
+        CueBus.Stop(this, "e.overcharge");
+        return true;
     }
 
     protected override void DrawDebug()

@@ -231,6 +231,19 @@ public partial class AudioCheck : Node
         foreach (string kind in new[] { "fire", "freeze", "lava", "spike", "poop", "damage" })
             words.Add(new Word(CueOwners.Hazard, null, "tick", 0, kind));
 
+        // Pixolotl's kit (v0.15; Shift's cues are pixo-rewind's).
+        const string pixo = "pixolotl";
+        words.Add(new Word(pixo, CueOwners.Fighter, "ba.volley"));
+        words.Add(new Word(pixo, CueOwners.Projectile, "ba.bubble.pop", 0, "terrain"));
+        words.Add(new Word(pixo, CueOwners.Projectile, "ba.bubble.pop", 0, "expire"));
+        words.Add(new Word(pixo, CueOwners.Fighter, "e.cast"));
+        words.Add(new Word(pixo, CueOwners.Fighter, "e.overcharge", 0, null, true));
+        words.Add(new Word(pixo, CueOwners.Fighter, "e.end"));
+        words.Add(new Word(pixo, CueOwners.Fighter, "arrival"));
+        words.Add(new Word(pixo, CueOwners.Fighter, "arrival.pop"));
+        words.Add(new Word(pixo, CueOwners.Fighter, "ult.cast"));
+        words.Add(new Word(pixo, CueOwners.Fighter, "ult.resume"));
+
         words.Add(new Word(CueOwners.Flow, null, "arena.enter", 2, "VK"));
         for (int n = 3; n >= 1; n--) words.Add(new Word(CueOwners.Flow, null, "countdown.tick", n));
         words.Add(new Word(CueOwners.Flow, null, "countdown.go"));
@@ -285,6 +298,8 @@ public partial class AudioCheck : Node
             ("pumpking", CueOwners.Projectile, "ba.head"), ("pumpking", CueOwners.Projectile, "ba.explode"),
             ("crab", CueOwners.Foe, "contact"), ("seagull", CueOwners.Foe, "contact"), ("boss_crab", CueOwners.Foe, "contact"), ("a_new_foe", CueOwners.Foe, "contact"),
             ("seagull", CueOwners.Foe, "s2.dash"), ("seagull", CueOwners.Projectile, "s1.poop"), (CueOwners.Hazard, CueOwners.Projectile, "tsunami"),
+            ("pixolotl", CueOwners.Projectile, "ba.bubble"), ("pixolotl", CueOwners.Fighter, "arrival.pop"),
+            ("pixolotl", CueOwners.Fighter, "ult.seal"), ("pixolotl", CueOwners.Projectile, "ult.pop"),
             (CueOwners.Any, null, ""), ("cleopastar", CueOwners.Fighter, "ba.star"), ("sifu_pangda", CueOwners.Fighter, "palm"),
         };
         foreach ((string owner, string cls, string action) in attacks)
