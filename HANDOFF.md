@@ -15,6 +15,21 @@ fighter's own ult ring kept between fights) **v0.12.14** (the owner's style pick
 
 ## 0. Start here — v0.15.1 (2026-12-02)
 
+> **v0.15.2–v0.15.7 (2026-12-02), the protagonist pass — read this first; the rest of §0 is v0.15.1.**
+> On branch `claude/v0-15-protagonist-perf-737039` (worktree of the same name), NOT pushed (`main`,
+> `LocalTimeScale`, origin at v0.15.1). Five sessions' branches merged: Pomegraknight v0.15.2,
+> PumpKing v0.15.3, Pixolotl v0.15.4, Cleopastar v0.15.5, Pixolotl's Shift (the field's tape, Fable)
+> v0.15.6; docs folded v0.15.7. Each session's record: `Docs/_handoff/{pomo,pumpking,pixo,cleo,
+> pixo-rewind}.md`. Checks at v0.15.6 (scratch HOME): build 0/0; boss 386; testing 90; flow 100;
+> audio 1206 (8.57 of 9.00 MB; the budget was raised from 8 MB in v0.15.3, `Audio.gdd` §15);
+> VFX 1726; feedback 246; anim 247; PixolotlKit 49; Pome 27; Cleopastar 43; realm 42; zone6 115;
+> content 3419; run 2163. The owner asked not to be contacted until all was finished, then to
+> discuss the decisions. **Left when the usage limit hit:** read the two review agents' findings (or
+> rerun a review) and fix real bugs; rewrite this §0; publish
+> `Docs/_handoff/lead/v015_review_page.html` as an Artifact (its `img/...` paths map to
+> `Docs/_handoff/<session>/` files; capabilities `{db: {}}`, answers in collection `answers`) and
+> give the owner the link; then ask about landing and pushing.
+
 *The owner closed v0.14 on 2026-12-01: "All map finished? Let's merge and push. After everything,
 version bump to 0.15." This section is the state of the game at v0.15.0, plus v0.15.1's image route
 (the bullet after **Where**). §0a is the v0.14 line as it landed, §0b the v0.13 line; §1 onward is

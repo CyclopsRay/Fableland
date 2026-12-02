@@ -163,6 +163,26 @@ inside or outside. Pumpkin numbers wait for play tests; for now they are random.
   shows the inside as it is. Inside, the camera is held to the patch's art, which covers the whole
   16 m circle and more, so a prisoner never sees the border or the world's end.
 
+## 12b. The Duat Gate (Cleopastar's ultimate) — *built v0.15.5*
+
+The owner's design (2026-12-02): "Her ult change to pop out blackholes … Player can enter it, and the
+ratio in the sub realm is 0.5 … Everyone can enter the blackhole for 3s … a white hole … Inside the
+blackhole, Cleo can still fire stars, but in the main realm it will be replaced by a straight line
+laser." The second sub-realm, and the first a protagonist opens as a **passage** rather than a prison:
+
+| | |
+|---|---|
+| Realm | `realm.pl.duat` (`RealmTable.DuatId`), source `Cleopastar`; space `Maps/Realms/pl_duat.json` (a 96 × 64 m void, black canvas) |
+| Ratio | **0.5** — a metre inside is two outside, so a rider covers twice the ground |
+| Anchor | moves: the blackhole drifts 1.5 m/s along her aim for 10 s, through everything, and drives `MainAnchor` |
+| Going in | anyone, bosses too, by touching the 2 m hole — **once each** per blackhole (`OneRideEach`) |
+| Inside | no ground, no gravity, one soft volume; the view is the battlefield in windows on black (`CleoDuatMirror`); no exit border (`BorderExit` off) and no window onto it from outside (`Window` off) |
+| Coming out | after the ride's **3 s** (or when the hole closes, everyone at once), at the projected spot, through a **white hole** (3 m, 40, 8 m/s out); faint starlight marks each rider's way out beforehand; she comes out with five gliding stars |
+| Across the border | **the first designed crossing (§8):** her basic attack inside is a laser on the battlefield (0.6 s warning, 1.2 m, 70, along her aim to the map's edge, through anything); her Shift and E also act through the projection. TBD #92 stays open for everything else |
+
+Refused (and free) inside another sub-realm: no nesting. Pixolotl's rewind tape yields to it: a body
+a realm takes in or lets out mid-rewind is left where the realm put it (KNOWLEDGE v0.15.6).
+
 ## 13. BOSS PumpKing casts his ultimate — *built v0.12.19*
 
 - **A boss's ring:** 1500 to fill, **+10 per second** while the fight runs, **+5 per point of
@@ -238,3 +258,8 @@ patch far less; T50 §8 sets the budget.
 - **(v0.12.21) A foe drops a player who goes into another realm at once,** not after the three
   more looks a foe gives a player who slips out of its sight (FOES §6), and a blow does not
   turn it on a player in another realm.
+- **(2026-12-02) The Duat Gate, v0.15.5.** The owner's blackhole, built as the second sub-realm
+  (§12b): ratio 0.5, a moving anchor, one ride each, no border and no window, exits through a white
+  hole, and the first crossing designed in (her laser). The realm engine gained the flags
+  `BorderExit` / `OneRideEach` / `Window` (their defaults keep the Black Prison as it was) and
+  `Entered` / `Exited` events (T50 §13).

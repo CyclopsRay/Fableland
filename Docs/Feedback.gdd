@@ -263,7 +263,7 @@ The attack names in use today:
 | *foe id* / `contact` | — | melee | *BaseFoe.TryContactDamage* |
 | `seagull` / `s2.dash` · `s1.poop` | — | melee · ranged | *SeagullFoe.UpdateSkills · PoopProjectile.OnBodyEntered* |
 | `hazard` / `tsunami` | — | ranged | *TsunamiHazard.OnBodyEntered* |
-| `any` / `""` | — | — | every hit of a kit that is not wired yet (Cleopastar, Pixolotl, PumpKing's own, Sifu Pangda) |
+| `any` / `""` | — | — | every hit of a kit that is not wired yet (Sifu Pangda; since v0.15 the other four name their hits — §6.3, §6.6–§6.9 and each GDD) |
 
 ### 6.2 Bodies — owner = the body's content id
 
@@ -400,6 +400,22 @@ the timeline raises the two that belong to the whole field, as the world.
 
 ---
 
+### 6.8 Pixolotl's kit (everything but Shift) — owner `pixolotl` (v0.15.4, `Docs/Pixolotl.gdd`)
+
+Her volley (`ba.volley`), the bubble's named hit `ba.bubble`, its pop (`ba.bubble.pop`, tag `expire`
+for one that lived out its life), E (`e.cast`, the `e.overcharge` loop, `e.end`), Burbuja de Llegada
+(her Tab arrival: `arrival`, then `arrival.pop` with its named hit), and the proposed ultimate
+(`ult.cast`, `ult.resume`; named hits `ult.seal`, `ult.pop`). The full table — cue, VFX, sound — is
+`Docs/Pixolotl.gdd` "Presentation (v0.15)"; Shift's cues are §6.7.
+
+### 6.9 Cleopastar — owner `cleopastar` (v0.15.5, `Docs/Cleopastar.gdd` v3.0)
+
+Her star's shot, glide and blast (named hits `ba.star`, `s1.glide`), the Eye of Ra's birth, catches,
+growth and flare (`s2.*`, hit `s2.flare`), the Duat Gate's opening, drift, rides, exit starlight,
+white hole and laser warning and fire (`ult.*`, hits `ult.whitehole`, `ult.laser`), and Royal Audience
+(`switch.land`). The full table is the GDD's "Feedback" section. She is held and holds by the named
+rows like Pomegraknight (§6.3).
+
 ## 7. Comfort settings
 
 `FeedbackSettings` (static, 0–1). Since v0.12.6 the **Settings screen** (pause menu and title,
@@ -444,7 +460,7 @@ and dust, splashes, ambience and hazards the realm's (R2 §4.5–4.6).
 | Holding a killed foe on its flash frame | A foe frees itself the frame it dies; needs a death delay in `BaseFoe` |
 | The victim's sprite shaking in place during a stop; squash and stretch | Kits animate their sprites' position and scale; needs a look at each |
 | Pace scaling and per-attack multi-hit decay (R2 §4.3 rules 4, 10) | The stop budget (§4.6) bounds the worst case; the finer rules want real fights to tune against |
-| The other four kits: cues, named hits, attacker stop | Next team — copy Pomegraknight (`20-ENGINEERING.md` §4). Until then their hits are `any`, hold their victims by damage, and never hold their attacker; Pixolotl and Sifu Pangda still shake the camera directly (`ShakeCamera`) |
+| Sifu Pangda's kit: cues, named hits, attacker stop | His rework comes after v0.15, which wired the other four (§6.3, §6.6–§6.9). Until then his hits are `any`, hold their victims by damage, never hold him, and he still shakes the camera directly (as Pixolotl's Shift arrival does) |
 | Particles and drawn effects; all audio; rumble; the low-HP vignette | Next teams, on this bus |
 | Pooling and merging damage numbers | `DamageNumberManager` is untouched |
 | The options screen; saving the settings | §7 |

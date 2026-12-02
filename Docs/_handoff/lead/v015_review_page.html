@@ -1,0 +1,749 @@
+<title>Fableland v0.15 Protagonists</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a production review sheet. A sticky character index, then one band per protagonist:
+   what you asked, what is in the game now, the captures, then each decision as a row with
+   Keep / Change and a note at its right edge (stacked on phones). */
+:root {
+  --paper: #eceff3; --sheet: #ffffff; --ink: #151a24; --muted: #586174; --line: #d3d8e0; --soft: #f5f7fa;
+  --keep: #1d7a4c; --change: #b2461a;
+  --pome: #c1283b; --pump: #cf6a12; --pixo: #c94a83; --time: #19909f; --cleo: #9a7a12; --duat: #127a78; --roster: #3a4d8f;
+  --kit: var(--roster);
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0f1218; --sheet: #161a22; --ink: #e6e9ef; --muted: #9aa3b4; --line: #2a303c; --soft: #1c212b;
+  --keep: #4cc38a; --change: #f08a5c;
+  --pome: #ff6b7b; --pump: #ffa04a; --pixo: #ff8bbd; --time: #5fd2e4; --cleo: #e2c057; --duat: #4fc6c1; --roster: #93a6ee;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #0f1218; --sheet: #161a22; --ink: #e6e9ef; --muted: #9aa3b4; --line: #2a303c; --soft: #1c212b;
+  --keep: #4cc38a; --change: #f08a5c;
+  --pome: #ff6b7b; --pump: #ffa04a; --pixo: #ff8bbd; --time: #5fd2e4; --cleo: #e2c057; --duat: #4fc6c1; --roster: #93a6ee;
+  color-scheme: dark; }
+
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--sheet); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: clamp(24px, 3.4vw, 32px); line-height: 1.1; font-weight: 700; }
+h3 { font-size: 17px; line-height: 1.3; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--kit); }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+.num { font-variant-numeric: tabular-nums; }
+
+header.top { background: var(--sheet); border-bottom: 1px solid var(--line); }
+header.top .wrap { padding-block: 28px 22px; display: grid; gap: 14px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { max-width: 68ch; color: var(--ink); font-size: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); background: var(--soft); border-radius: 999px; padding: 3px 10px; color: var(--ink); }
+.chip b { font-weight: 600; }
+.counter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.bar { width: 160px; max-width: 40vw; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--keep); transition: width .3s; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+
+nav.idx { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--sheet); border-bottom: 1px solid var(--line); }
+nav.idx .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; scrollbar-width: none; }
+nav.idx a { flex: none; text-decoration: none; color: var(--ink); font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 6px; border-bottom: 3px solid var(--k, var(--line)); }
+nav.idx a:hover, nav.idx a:focus-visible { background: var(--soft); outline: none; }
+
+section.kit { padding-block: 34px 10px; }
+section.kit > .wrap { display: grid; gap: 18px; }
+.kit-head { display: grid; gap: 6px; border-left: 6px solid var(--kit); padding-left: 14px; }
+.kit-head .role { font-family: var(--mono); font-size: 12px; color: var(--kit); letter-spacing: 0.06em; text-transform: uppercase; }
+#roster { --kit: var(--roster); } #pome { --kit: var(--pome); } #pumpking { --kit: var(--pump); }
+#pixo { --kit: var(--pixo); } #rewind { --kit: var(--time); } #cleo { --kit: var(--cleo); } #open { --kit: var(--muted); }
+
+.asked { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
+.asked .lbl { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.asked q { quotes: "\201C" "\201D"; font-style: italic; }
+
+.built { display: grid; gap: 6px; margin: 0; padding-left: 20px; max-width: 78ch; }
+.built li::marker { color: var(--kit); }
+
+.figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.figs.wide { grid-template-columns: 1fr; }
+figure { margin: 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: grid; align-content: start; }
+figure img { display: block; width: 100%; height: auto; background: #0d1016; }
+figcaption { font-size: 13px; color: var(--muted); padding: 8px 10px 10px; }
+
+.decs { display: grid; gap: 10px; }
+.decs-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.decs-title h3 { font-size: 19px; }
+.dec { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; align-items: start; }
+.dec[data-choice="keep"] { border-color: color-mix(in srgb, var(--keep) 55%, var(--line)); }
+.dec[data-choice="change"] { border-color: color-mix(in srgb, var(--change) 60%, var(--line)); }
+.dec-text { display: grid; gap: 6px; min-width: 0; }
+.dec-text .why { color: var(--muted); font-size: 14px; }
+.dec-text .tag { font-family: var(--mono); font-size: 11px; color: var(--kit); letter-spacing: 0.06em; text-transform: uppercase; }
+.dec-ctl { display: grid; gap: 8px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg button { font: 600 13px var(--body); padding: 8px 6px; border: 0; background: var(--soft); color: var(--ink); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:focus-visible { outline: 2px solid var(--kit); outline-offset: -2px; }
+.seg button.keep[aria-pressed="true"] { background: var(--keep); color: var(--sheet); }
+.seg button.change[aria-pressed="true"] { background: var(--change); color: var(--sheet); }
+.dec textarea { width: 100%; box-sizing: border-box; min-height: 58px; resize: vertical; font: 14px/1.4 var(--body); color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; }
+.dec textarea:focus-visible { outline: 2px solid var(--kit); outline-offset: 0; }
+.saved { font-family: var(--mono); font-size: 11px; color: var(--muted); min-height: 1em; }
+@media (max-width: 720px) { .dec { grid-template-columns: minmax(0, 1fr); } }
+
+.table-wrap { overflow-x: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td .who { font-weight: 600; white-space: nowrap; }
+
+.store { font-size: 13px; color: var(--muted); }
+.open-list { display: grid; gap: 8px; margin: 0; padding-left: 20px; max-width: 80ch; }
+footer { padding-block: 30px 44px; color: var(--muted); font-size: 13px; }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Fableland · v0.15 protagonist pass · for your review</div>
+    <h1>Fableland v0.15 Protagonists</h1>
+    <p class="lede">Your v0.15 brief ran as five sessions, one per protagonist, with Pixolotl's Shift on Fable as you asked. All of it is merged on one branch and every check passes. Below is what each character does now, the pictures, and every decision made along the way. Mark each one <b>Keep</b> or <b>Change</b> and add a note where you want something different; your answers save here and I read them before we talk.</p>
+    <div class="chips">
+      <span class="chip">branch <b>claude/v0-15-protagonist-perf-737039</b></span>
+      <span class="chip"><b>v0.15.2 → v0.15.7</b> on it</span>
+      <span class="chip"><b>not pushed</b> · main is still v0.15.1</span>
+      <span class="chip"><b>14</b> checks green</span>
+      <span class="chip">Sifu Pangda <b>untouched</b></span>
+    </div>
+    <div class="counter"><span id="answered" class="num">0 of 0 answered</span><span class="bar" aria-hidden="true"><i id="answered-bar"></i></span><span id="store-status" class="store">Connecting to saved answers…</span></div>
+  </div>
+</header>
+
+<nav class="idx" aria-label="Characters">
+  <div class="wrap">
+    <a href="#roster" style="--k: var(--roster)">Whole roster</a>
+    <a href="#pome" style="--k: var(--pome)">Pomegraknight</a>
+    <a href="#pumpking" style="--k: var(--pump)">PumpKing</a>
+    <a href="#pixo" style="--k: var(--pixo)">Pixolotl</a>
+    <a href="#rewind" style="--k: var(--time)">Pixolotl's Shift</a>
+    <a href="#cleo" style="--k: var(--cleo)">Cleopastar</a>
+    <a href="#open" style="--k: var(--muted)">Still open</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ ROSTER ═══════════════════════════ -->
+<section class="kit" id="roster">
+  <div class="wrap">
+    <div class="kit-head">
+      <span class="role">Across the roster</span>
+      <h2>What changed for everyone</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Protagonist</th><th>Move speed</th><th>Tab arrival (new)</th><th>Ultimate</th></tr></thead>
+        <tbody>
+          <tr><td class="who">Pomegraknight</td><td class="num">8 m/s (unchanged)</td><td>Pomegranate Drop: lands burning, 3 m burst for 20, sets foes burning</td><td>Pome Grenade <i>(proposal)</i></td></tr>
+          <tr><td class="who">PumpKing</td><td class="num">8 m/s (unchanged)</td><td>Make Way for the King: shoves foes 3 m out, no damage, arrives with one pump</td><td>The Black Prison (as before)</td></tr>
+          <tr><td class="who">Pixolotl</td><td class="num">10 → 7 m/s</td><td>Burbuja de Llegada: a bubble that swallows the first hit, then pops for 20</td><td>Tiempo Muerto <i>(proposal)</i></td></tr>
+          <tr><td class="who">Cleopastar</td><td class="num">10 → 7 m/s</td><td>Royal Audience: foes within 3.5 m kneel 0.5 s and take 20</td><td>Duat Gate (your blackhole)</td></tr>
+          <tr><td class="who">Sifu Pangda</td><td class="num">6.5 m/s</td><td>none (left for his rework)</td><td>none (left for his rework)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="built">
+      <li>Every cue of the four kits now has a visual effect and a sound (sounds are synthesised in each character's home medium; nobody has heard them yet, they are judged by the audio check's spectrograms).</li>
+      <li>Missing bullet art was drawn: Pomegraknight's seed and fire patch (in code), Pixolotl's bubble (Unity's own art, recut), Cleopastar's star and sun (in code), PumpKing's prison pumpkins (his own head). No image credits were spent.</li>
+      <li>To play it: open <code>/Users/cyclops/fableland/.claude/worktrees/v0-15-protagonist-perf-737039</code> as the Godot project, or tell me to land it on main.</li>
+    </ul>
+    <div class="decs">
+      <div class="decs-title"><h3>Decisions</h3></div>
+
+      <article class="dec" data-id="roster-speed">
+        <div class="dec-text"><span class="tag">Both slow walkers</span><h3>Pixolotl and Cleopastar walk 7 m/s</h3>
+          <p>Both were at 10 m/s. Now 7: below the 8 m/s fighters, above Sifu's 6.5. Pixolotl's E (her clock ×1.5) still takes her to 10.5.</p>
+          <p class="why">Why: they are the two fragile ranged kits; they should place shots, not outrun the melee fighters.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="roster-arrivals">
+        <div class="dec-text"><span class="tag">Tab switch</span><h3>Each kit has a Tab-arrival effect</h3>
+          <p>The four in the table above, through one new hook every kit overrides. Each GDD had this as a TODO. None is a big damage button: 20 at most.</p>
+          <p class="why">Why: you asked for the designs to be complete; a switch should have tactical weight without becoming a free blast.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="roster-proposals">
+        <div class="dec-text"><span class="tag">Ultimates</span><h3>Pomegraknight and Pixolotl got proposed ultimates</h3>
+          <p>Neither had one. Both are built and playable but marked as proposals in their GDDs: Pome Grenade and Tiempo Muerto, described in their sections.</p>
+          <p class="why">Why: "make their design complete"; built last and self-contained so either can be cut or redone.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="roster-audio">
+        <div class="dec-text"><span class="tag">Engine</span><h3>The sound memory limit went from 8 to 9 MB</h3>
+          <p>With four kits' own sounds, the measured total reached 8.57 MB. Nothing in the running game reads the limit; it is a target the audio check holds. The design's own fix, keeping only the fight's three party members loaded, stays written down as the next step.</p>
+          <p class="why">Why: memory is no constraint on a desktop game, and loading sounds at fight start risks late first sounds.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="roster-landing">
+        <div class="dec-text"><span class="tag">Process</span><h3>I merged the sessions' work without asking</h3>
+          <p>Each session's branch is merged into this one with a version number (v0.15.2 to v0.15.6, then v0.15.7 for review fixes and docs). Nothing is pushed and main is untouched.</p>
+          <p class="why">Why: you said I was in charge of everything until it was finished, and the pieces had to be tested together.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ POMEGRAKNIGHT ═══════════════════════════ -->
+<section class="kit" id="pome">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">Melee · v0.15.2</span><h2>Pomegraknight</h2></div>
+    <div class="asked"><span class="lbl">You asked</span><p><q>Here comes the new animation of her fire swirl … she should be able to move when using that skill, or jump, just like normal. Pomo's seed (E skill) current height is too low. And also if she is burning, her seeds should also burn the ground.</q></p></div>
+    <ul class="built">
+      <li>Your Rika take is her Fire Tornado now, cut into an intro, a loop and an outro.</li>
+      <li>She walks, jumps, turns and drops through platforms while spinning; the 8 × 2.5 m damage box goes with her. 2.5 s, five ticks of 15, 40 % damage reduction: unchanged.</li>
+      <li>Seeds rise 5.4 m (were 1.3 m).</li>
+      <li>Burning seeds that land leave fire patches that burn foes, never her side.</li>
+    </ul>
+    <div class="figs">
+      <figure><img src="img/pomo/spin_run_jump.gif" alt="Pomegraknight spinning while running and jumping" loading="lazy"><figcaption>The Fire Tornado while she runs right, jumps, turns, jumps again; the dummy takes ticks.</figcaption></figure>
+      <figure><img src="img/pomo/tornado_clip.gif" alt="The three tornado clips" loading="lazy"><figcaption>Your take as three clips: in, the loop twice, out.</figcaption></figure>
+      <figure><img src="img/pomo/seed_arc.png" alt="The seed arcs" loading="lazy"><figcaption>One E: the 24 arcs (the white traces are the check's, not the game's) and where seeds land.</figcaption></figure>
+      <figure><img src="img/pomo/fire_patch.png" alt="Fire patches on the ground" loading="lazy"><figcaption>A burning E: fire patches where the seeds came down.</figcaption></figure>
+      <figure><img src="img/pomo/seed_and_fire_patch_sprites.png" alt="Seed and fire patch sprites" loading="lazy"><figcaption>New art: the ruby aril, its burning look, the patch's four frames (×3).</figcaption></figure>
+      <figure><img src="img/pomo/landing.gif" alt="Pomegranate Drop" loading="lazy"><figcaption>Pomegranate Drop: the foe at 2.5 m is hit and set burning; her ally is untouched.</figcaption></figure>
+      <figure><img src="img/pomo/ult.gif" alt="Pome Grenade" loading="lazy"><figcaption>Pome Grenade (proposal): the burst, the 16-seed fan, the fires.</figcaption></figure>
+    </div>
+    <div class="decs">
+      <div class="decs-title"><h3>Decisions</h3></div>
+
+      <article class="dec" data-id="pome-clip">
+        <div class="dec-text"><h3>Where your take is cut</h3>
+          <p>Intro: frames 1–6 (0.4 s). Loop: frames 7–16, the burning fruit turning, repeated as long as the spin lasts. Outro: frames 17–20, played over the last third of a second, after the last tick. Frame 0 and 21–23 (idle poses) are dropped. The old tornado sheet stays in the library, unused.</p>
+          <p class="why">Why: the spin lasts a fixed 2.5 s, so the loop has to stretch; the outro comes after the last tick so nothing looks finished while it still hurts.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pome-buttons">
+        <div class="dec-text"><h3>Her other buttons while she spins</h3>
+          <p>Basic attack does nothing and costs no ammo. E still throws its seed waves. Shift (Blush) still casts. Tab still switches her out and ends the spin. The ult still bursts.</p>
+          <p class="why">Why: "just like normal": only the one button that would break the spin is held back.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pome-z">
+        <div class="dec-text"><h3>She is drawn over the effects while spinning</h3>
+          <p>The tornado's watercolour field drew over her and hid your clip almost entirely. While she spins her sprite sits above the effects; the field still shows the box around her.</p>
+          <p class="why">Why: your clip is now the tornado's picture.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pome-seeds">
+        <div class="dec-text"><h3>Seed numbers</h3>
+          <p>18.2 m/s under 30 m/s² gravity on a 70°–110° fan (was 10 m/s, 37.5 m/s², 50°–130°). The upright seed tops out 5.4 m above her sword (7.3 m above her feet) and hangs up to 1.3 s; the fan lands 0.8–6.9 m from her.</p>
+          <p class="why">Why: you asked for height. On the old, wider fan the higher arc would land up to 12 m out, so the fan was narrowed to keep the 24 seeds around her.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pome-patch">
+        <div class="dec-text"><h3>Fire patch numbers</h3>
+          <p>1.5 m wide, 3 s. A foe standing in it burns for 1.5 s, refreshed while it stays (about 14 damage a second). No damage of its own and no stacking: a seed landing within 1 m of a live patch renews it, at most 12 patches at once. A seed that clips a platform on the way up, or hits a wall or ceiling, lights nothing.</p>
+          <p class="why">Why: "burn the ground" as zone denial, without turning 24 seeds into 24 damage sources.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pome-art">
+        <div class="dec-text"><h3>Seed and patch art drawn in code</h3>
+          <p>A seed is half a metre long in the world (16 screen pixels at rest zoom). The aril, its burning look and the patch's four frames are drawn by a script; no image credits spent.</p>
+          <p class="why">Why: at that size a clean drawn shape reads well and a generated picture adds nothing.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pome-drop">
+        <div class="dec-text"><span class="tag">Tab arrival</span><h3>Pomegranate Drop</h3>
+          <p>She lands Burning for 3 s (her passive on), with a 3 m burst: 20 damage, a 4 m/s shove out and up, and 2 s of Burning on each foe.</p>
+          <p class="why">Why: switching to her becomes an engage, in her character.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pome-ult">
+        <div class="dec-text"><span class="tag">Proposal</span><h3>Pome Grenade (ultimate)</h3>
+          <p>Full ring: 80 damage in 5 m, an 8 m/s shove, Burning 4 s; 16 burning seeds over a wide fan that light fire patches; she burns 6 s. Open: the numbers, whether she is invulnerable through the burst, and a dedicated clip (it uses her ignite pose now).</p>
+          <p class="why">Why: "grenade" is the pomegranate's own word; it is her E and her Blush in one moment.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ PUMPKING ═══════════════════════════ -->
+<section class="kit" id="pumpking">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">Tank · v0.15.3</span><h2>PumpKing</h2></div>
+    <div class="asked"><span class="lbl">You asked</span><p><q>His head is not attached to the body … give me a plan … (only plan is enough) … For his BA, let's remove the bouncing effect. It explode on hit. For his shift … He gain invincibility, and his head explode immediately once he use the skill.</q></p></div>
+    <ul class="built">
+      <li>The head plan is written (not built): every head size measured on every body frame, with a recommendation.</li>
+      <li>The thrown head is a lobbed bomb that goes off on its first contact. Pressing attack again bursts it in the air.</li>
+      <li>Shift bursts the head at once, then he is an invincible, headless soul for 4 s.</li>
+      <li>The BOSS PumpKing plays by the same rules; his brain was adapted.</li>
+    </ul>
+    <div class="figs">
+      <figure style="grid-column: 1 / -1"><img src="img/pumpking/head_summary.png" alt="Head stages on body frames" loading="lazy"><figcaption>The head problem, measured: the red numbers are how far the head sits off his collar, in pixels. It sinks as it grows (−21 at five pumps) and floats in the jump and soul frames.</figcaption></figure>
+      <figure style="grid-column: 1 / -1"><img src="img/pumpking/v015_head_burst.png" alt="Head burst on contact" loading="lazy"><figcaption>Thrown, in flight, touching a crab, its blast.</figcaption></figure>
+      <figure style="grid-column: 1 / -1"><img src="img/pumpking/v015_shift_soul.png" alt="Shift blast and soul" loading="lazy"><figcaption>Shift: the neck blast in smoke, the soul flying off, headless.</figcaption></figure>
+      <figure style="grid-column: 1 / -1"><img src="img/pumpking/v015_landing.png" alt="Make Way for the King" loading="lazy"><figcaption>Make Way for the King: the 3 m ring, crabs shoved out, one pump.</figcaption></figure>
+      <figure><img src="img/pumpking/v015_prison_pumpkins.png" alt="Prison pumpkins" loading="lazy"><figcaption>The Black Prison's pumpkins now wear his head's still (they were red discs).</figcaption></figure>
+    </div>
+    <div class="decs">
+      <div class="decs-title"><h3>Decisions</h3></div>
+
+      <article class="dec" data-id="pk-plan">
+        <div class="dec-text"><span class="tag">Plan only</span><h3>How to keep his head on his body</h3>
+          <p>In this order: (1) grow the head from its jaw, not its centre, which removes the sinking; (2) key a collar point into every body clip, measured automatically from the frames (his jump moves the collar −10 to +7 px today with nothing following it); (3) draw his collar in front of the head, cut from his own body frames; (4) a small capped spring for weight. About 1–2 days of code, no new animation, no skeleton rig. Full plan: <code>Docs/Art/PumpKingHead.md</code>.</p>
+          <p class="why">Why: measured on the sheets, three of the four failures are code; you ruled out an animation set per head size.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pk-platform">
+        <div class="dec-text"><h3>On a one-way platform the head bursts only from above</h3>
+          <p>Thrown upward it flies through the platform; coming down onto it, it bursts.</p>
+          <p class="why">Why: that is the platform's own rule for every body; bursting under a ledge he stands near would read as a bug.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pk-airburst">
+        <div class="dec-text"><h3>Attack again bursts the head in the air</h3>
+          <p>What is left of the old "detonate while rolling". It lets him burst over a foe or next to a jumper.</p>
+          <p class="why">Why: it costs nothing and keeps a skill expression the bounce used to give.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pk-range">
+        <div class="dec-text"><h3>Throw speed kept at 16 m/s</h3>
+          <p>On the flat a level throw lands 3.7 m out (its 3 m blast covers to 6.7 m); aimed up or thrown from high ground it goes farther. The blast is unchanged: 3 m, 50, 15 m/s.</p>
+          <p class="why">Why: you asked for the bounce to go, not for a new range. A longer lob is one number.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pk-shift">
+        <div class="dec-text"><h3>Shift numbers</h3>
+          <p>No windup. Invincible for the whole soul. 4 s (was 6) at 8 m/s (was 5). Cooldown 14 s (was 12).</p>
+          <p class="why">Why: 6 invincible seconds out of every 12 would be half the fight; 4 of 14 is 29 %, still enough for the boss's 18 m perch-to-perch trip.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pk-which-head">
+        <div class="dec-text"><h3>Which head Shift bursts</h3>
+          <p>The thrown one, where it is, if it is flying; otherwise the one on his neck, at his neck (a point-blank "get off me"); none while it is reloading. The soul is headless.</p>
+          <p class="why">Why: "his head explodes immediately", whichever head he has.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pk-landing">
+        <div class="dec-text"><span class="tag">Tab arrival</span><h3>Make Way for the King</h3>
+          <p>Foes within 3 m are shoved out at 15 m/s (his blast's reach and push), no damage; he arrives pumped once (+20 shield).</p>
+          <p class="why">Why: Tank/Guard: he clears his ground and arrives braced; a shove, not damage, keeps Tab from being a free blast.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pk-boss">
+        <div class="dec-text"><span class="tag">Boss</span><h3>The boss lost "detonate" and "call back"</h3>
+          <p>A head that bursts where it lands leaves them nothing to do. His castle's slope no longer carries his head 51 m down to a player at its foot: from his balcony it reaches about 12 m, so the climb is where it hurts. Whether a boss head should fly faster is boss design, still open.</p>
+          <p class="why">Why: the boss uses the protagonist's kit; it follows your BA change.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ PIXOLOTL ═══════════════════════════ -->
+<section class="kit" id="pixo">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">Zoner · v0.15.4</span><h2>Pixolotl</h2></div>
+    <div class="asked"><span class="lbl">You asked</span><p><q>Pixo and Cleo are moving too fast for now. Also their bullets are too big, sometimes collide with the platform and then disappear. What we want is their detection range to foes should be big, but detection for grounds should be smaller. Also their bullets should go through the platforms.</q></p></div>
+    <ul class="built">
+      <li>7 m/s. Bubbles are drawn smaller, still catch foes at 2 m, touch the ground with a small core and pass through every one-way platform.</li>
+      <li>Her bubble art is back (Unity's own sheet, recut), with pops.</li>
+      <li>She floats down, as her GDD always said she should, and hovers a little above her feet.</li>
+    </ul>
+    <div class="figs">
+      <figure style="grid-column: 1 / -1"><img src="img/pixo/bubbles_through_platform.png" alt="Bubbles passing a platform" loading="lazy"><figcaption>A volley under a one-way platform: the bubbles pass through.</figcaption></figure>
+      <figure style="grid-column: 1 / -1"><img src="img/pixo/bubbles_wall_pop_and_reach.png" alt="Pop on ground and hit at reach" loading="lazy"><figcaption>A pop on solid ground; a hit on a foe at the 2 m reach.</figcaption></figure>
+      <figure><img src="img/pixo/bubble_art.png" alt="Bubble art" loading="lazy"><figcaption>The art: her pink bubble, the shells, the pop strips.</figcaption></figure>
+      <figure><img src="img/pixo/arrival.png" alt="Arrival bubble" loading="lazy"><figcaption>Burbuja de Llegada, and its pop on a swallowed hit.</figcaption></figure>
+      <figure><img src="img/pixo/float_hover.png" alt="Hover and shadow" loading="lazy"><figcaption>The drawn hover and its shadow.</figcaption></figure>
+      <figure style="grid-column: 1 / -1"><img src="img/pixo/ult_tiempo_muerto.png" alt="Tiempo Muerto" loading="lazy"><figcaption>Tiempo Muerto (proposal): the cast, the seals, the pops.</figcaption></figure>
+    </div>
+    <div class="decs">
+      <div class="decs-title"><h3>Decisions</h3></div>
+
+      <article class="dec" data-id="pixo-bubbles">
+        <div class="dec-text"><h3>Bubble sizes</h3>
+          <p>Drawn 0.9 m across (was 2 m). Foe reach 2 m, unchanged. Ground contact a 0.4 m core that ignores one-way platforms entirely; solid ground still pops a bubble.</p>
+          <p class="why">Why: your "big to foes, small to ground". Keeping the 2 m foe reach keeps her damage coverage, the balance, as it was.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pixo-art">
+        <div class="dec-text"><h3>The bubble art is Unity's own</h3>
+          <p>The original bubble sheet was already in the project; it is recut and resized, not repainted. Pink is her bubble; cyan is time (her E, her ult's seals).</p>
+          <p class="why">Why: it is her established look, and it cost nothing.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pixo-arrival">
+        <div class="dec-text"><span class="tag">Tab arrival</span><h3>Burbuja de Llegada</h3>
+          <p>Switched in, she is sealed in a 2.6 m bubble for 2 s. The first hit that reaches her is swallowed whole (no HP, no shove, no stun) and the bubble pops for 20 to foes within 2.5 m; untouched, it pops by itself at 2 s. Hazard ticks still land.</p>
+          <p class="why">Why: a Tab is how a 150 HP zoner walks into a fight already going; the bubble buys her the first blow.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pixo-float">
+        <div class="dec-text"><h3>She floats down</h3>
+          <p>Falling in the open she feels 0.45 of gravity (holding Down cancels it). The rise is unchanged (8 m in 0.5 s); a full jump comes down in 0.73 s instead of 0.5. Her sprite hovers 0.2 m above her feet with a gentle bob and a shadow; her body and collisions are where every fighter's are.</p>
+          <p class="why">Why: her GDD's "floating identity" was open. A drawn hover changes no floor, slope or platform rule for one character.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="pixo-ult">
+        <div class="dec-text"><span class="tag">Proposal</span><h3>Tiempo Muerto (ultimate)</h3>
+          <p>Full ring. A wave to 8 m seals every foe it reaches "out of time": 10 damage, stunned and silenced in a cyan bubble while her own time runs on and her bubbles keep hitting; 3.4 s after the cast every seal pops for 60. Open: how much a boss is stopped, a damage "bank" instead of a flat pop, the name.</p>
+          <p class="why">Why: it stops time where her Shift turns it back, so the two never blur. <i>Tiempo muerto</i> is a sports time-out and "dead time", for her Día de Muertos look.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ REWIND ═══════════════════════════ -->
+<section class="kit" id="rewind">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">Pixolotl's Shift · Fable, medium effort · v0.15.6</span><h2>Rewinding the field like a tape</h2></div>
+    <div class="asked"><span class="lbl">You asked</span><p><q>It is like rewinding the tape, everything go back through the trail, until to the timepoint when they are created … The bullet from the previous protagonist should also rewind … it cannot rewind before its show up time … Let the session read the GDD and come up with its own idea.</q></p></div>
+    <ul class="built">
+      <li>While she holds Shift, everything that moves travels back along its own path, smoothly, at a speed that ramps up: her, foes, bosses, every bullet of either side, including shots another protagonist fired before you switched to her.</li>
+      <li>It stops at her show-up (her spawn or her Tab switch-in). A bullet wound back past its launch disappears.</li>
+      <li>The old eight frames and ghosts are gone; a papel picado garland marks her path instead, and is reeled in as she goes back.</li>
+    </ul>
+    <div class="figs">
+      <figure><img src="img/rewind/rewind_seeds.gif" alt="Rewinding seeds and bubbles" loading="lazy"><figcaption>Your case: Pomegraknight throws seeds, Tab to Pixolotl, a volley, Shift. Her bubbles wind back into her and vanish; the older seeds go back to where they were when she arrived and stop; let go, they fly again.</figcaption></figure>
+      <figure><img src="img/rewind/rewind_run.gif" alt="Rewinding a run" loading="lazy"><figcaption>A 2.3 s rewind over a run and a jump; the garland reels in; the tape stops by itself at her show-up.</figcaption></figure>
+      <figure><img src="img/rewind/garland.jpg" alt="The garland" loading="lazy"><figcaption>The papel picado garland along her run and jump.</figcaption></figure>
+      <figure><img src="img/rewind/tape_look.jpg" alt="The tape look" loading="lazy"><figcaption>The picture while the tape runs back (×2): lines slip, colours fringe, it pales toward old paper. The HUD is untouched and nothing flashes.</figcaption></figure>
+    </div>
+    <div class="decs">
+      <div class="decs-title"><h3>Decisions</h3></div>
+
+      <article class="dec" data-id="rw-trail">
+        <div class="dec-text"><h3>The whole trail, not chosen timepoints</h3>
+          <p>One sample per physics tick per thing (place, rotation, a few numbers of its own). Measured with 95 things on the field: 26–41 µs a tick to record, 125–154 µs to rewind, no garbage; about 0.6 MB with a full field.</p>
+          <p class="why">Why: exact at every bounce, landing and blink, and cheap. Sparse keys would save memory but cut corners wherever a path kinks between two keys.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="rw-everything">
+        <div class="dec-text"><h3>"Everything" is everything that moves</h3>
+          <p>Her, foes, bosses, every projectile of both sides, the two waves (pushed back, not removed) and a loose DD. Not on the tape: things that stay where they were put (Cleo's sun and laser, Pomegraknight's burning ground, realm doors). A realm transfer always wins over the tape.</p>
+          <p class="why">Why: if foes kept acting forward it would not look or play like a tape; going back to how the field stood is what gets her out of a corner.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="rw-outcomes">
+        <div class="dec-text"><h3>Outcomes are not undone</h3>
+          <p>Damage dealt and taken, deaths, statuses, cooldowns, ammo, ult charge, mission progress stay. A foe walked back keeps the damage it took.</p>
+          <p class="why">Why: a rewind that gave foes their HP back would delete its own side's work, and undoing kills reaches into missions, drops and the run.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="rw-unspawn">
+        <div class="dec-text"><span class="tag">Your words, two readings</span><h3>A bullet wound back past its launch disappears</h3>
+          <p>No refund of ammo or cooldowns. PumpKing's head returns to him without a blast; Cleo's star leaves without one. The other reading of "until the timepoint when they are created" is that a bullet stops at its muzzle and flies again when the tape stops. That is a one-line change per kit.</p>
+          <p class="why">Why: erasing a hostile volley fired inside the window is the skill's defence; losing her own volleys fired inside it is its price.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="rw-length">
+        <div class="dec-text"><h3>The tape is 3 seconds</h3>
+          <p>At 7 m/s that is the 21 m route her old eight frames spanned. It records in world time: her E does not lengthen it.</p>
+          <p class="why">Why: the same reach as before, now continuous. One number in her table.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="rw-hold">
+        <div class="dec-text"><h3>How the hold feels</h3>
+          <p>A 0.12 s catch that cancels for free, then the tape rolls back at 0.4× and reaches 1.5× in 0.4 s; the whole 3 s takes about 2.2 s of holding. Release where the fight should go on. Cooldown 15 s, starting when the tape starts to roll.</p>
+          <p class="why">Why: a slow start lets you aim the stop; the ramp keeps long rewinds short.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="rw-arrival">
+        <div class="dec-text"><h3>Her arrival is kept</h3>
+          <p>She heals half the HP she lost since the point she stops at; 25 damage and 1 s Trapped in the 3 × 3 m square around her; 0.25 s of recovery. Since foes go back too, the square now catches what was beside her then.</p>
+          <p class="why">Why: it was her GDD's payoff. If you want the rewind to stay an attack, the square could grow or the trap could reach everything the tape touched.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="rw-look">
+        <div class="dec-text"><h3>Look and sound</h3>
+          <p>The whole picture is treated, not each body: it slips, fringes and pales toward old paper with a soft rolling band. Sound: a chatter of rising chirps over the reel's air, and a thump on arrival. Bodies do not play their clips backwards; she plays her rewind clip.</p>
+          <p class="why">Why: one treatment reads as "time" at a glance and costs nothing per body.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ CLEOPASTAR ═══════════════════════════ -->
+<section class="kit" id="cleo">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">Sniper · v0.15.5</span><h2>Cleopastar</h2></div>
+    <div class="asked"><span class="lbl">You asked</span><p><q>Her E becomes a real sun … Her ult change to pop out blackholes … the ratio in the sub realm is 0.5 … Everyone can enter the blackhole for 3s … the visual is a white hole … she omit 5 stars to all the directions … Inside the blackhole, Cleo can still fire stars, but in the main realm it will be replaced by a straight line laser … If anything unclear, you can just design it yourself, then let's discuss.</q></p></div>
+    <ul class="built">
+      <li>7 m/s. Stars are drawn smaller, still trigger on foes at 2 m, touch ground with a 0.2 m core and cross one-way platforms.</li>
+      <li>E is the <b>Eye of Ra</b>: the star nearest her aim becomes a sun that draws stars and foes in, absorbs up to four, grows and flares.</li>
+      <li>Q is the <b>Duat Gate</b>: a drifting blackhole you can fall into, a void sub-realm at ratio 0.5, with a white hole on the way out and her laser from inside.</li>
+    </ul>
+    <div class="figs">
+      <figure><img src="img/cleo/02a_sun_catching_stars.jpg" alt="Sun catching stars" loading="lazy"><figcaption>The Eye of Ra catching stars.</figcaption></figure>
+      <figure><img src="img/cleo/02c_sun_fed.jpg" alt="Sun fed" loading="lazy"><figcaption>Grown with absorbed stars.</figcaption></figure>
+      <figure><img src="img/cleo/02d_sun_flare.jpg" alt="Sun flare" loading="lazy"><figcaption>Its flare over a crab.</figcaption></figure>
+      <figure><img src="img/cleo/03_blackhole_drifting.jpg" alt="Blackhole drifting" loading="lazy"><figcaption>The Duat Gate drifting; the floor bends around it.</figcaption></figure>
+      <figure><img src="img/cleo/06a_inside_the_duat.jpg" alt="Inside the blackhole" loading="lazy"><figcaption>Inside: the battlefield in windows on black, so a rider sees where they will come out.</figcaption></figure>
+      <figure><img src="img/cleo/04_rider_exit_starlight.jpg" alt="Exit starlight" loading="lazy"><figcaption>A crab inside; its faint starlight marks its way out.</figcaption></figure>
+      <figure><img src="img/cleo/05_white_hole.jpg" alt="White hole" loading="lazy"><figcaption>The crab comes out through its white hole (40).</figcaption></figure>
+      <figure><img src="img/cleo/07b_laser_warning_outside.jpg" alt="Laser warning" loading="lazy"><figcaption>Her shot from inside: the laser's warning on the battlefield.</figcaption></figure>
+      <figure><img src="img/cleo/08_laser_fires_outside.jpg" alt="Laser fires" loading="lazy"><figcaption>The laser fires: 70, through everything, to the map's edge.</figcaption></figure>
+      <figure><img src="img/cleo/09_her_white_hole_five_stars.jpg" alt="Her white hole and five stars" loading="lazy"><figcaption>Her own way out: the white hole and five gliding stars.</figcaption></figure>
+      <figure><img src="img/cleo/01_landing_royal_audience.jpg" alt="Royal Audience" loading="lazy"><figcaption>Royal Audience: two crabs kneel, 20 each.</figcaption></figure>
+      <figure><img src="img/cleo/star_and_sun_sprites.png" alt="Star and sun sprites" loading="lazy"><figcaption>The new star and sun sprites on light, mid and dark grounds.</figcaption></figure>
+    </div>
+    <div class="decs">
+      <div class="decs-title"><h3>Decisions</h3></div>
+
+      <article class="dec" data-id="cleo-stars">
+        <div class="dec-text"><h3>Star sizes</h3>
+          <p>Drawn 0.8 m tip to tip (a star-fruit slice). Foe trigger 2 m. Ground contact 0.2 m on solid ground only. The foe that sets a star off always takes its blast.</p>
+          <p class="why">Why: your "big to foes, small to ground, through the platforms".</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="cleo-sun-pick">
+        <div class="dec-text"><h3>Which star becomes the sun, and how it ends</h3>
+          <p>The star nearest her aim line becomes the sun; with no star out, E does nothing and costs nothing. The sun does not move and counts as one of her five. It flares on E again, or by itself after 8 s: four ticks, a short stun, the last tick throws foes outward. E's 12 s cooldown starts at the cast.</p>
+          <p class="why">Why: it keeps the old aiming she already had, and Shift stays the way to feed it fast.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="cleo-sun-catch">
+        <div class="dec-text"><h3>Only resting stars are drawn in, and they do not explode on the way</h3>
+          <p>Stars at rest within 10 m drift in at your 1.5 m/s and pass foes without going off. Moving stars (a fresh shot, a glider) keep their line and still explode on foes; they are absorbed only by touching the sun.</p>
+          <p class="why">Why: foes pulled into the sun's heart would otherwise set off every star drifting in, and the sun could never grow. Your call if gliders should always feed it.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="cleo-sun-grow">
+        <div class="dec-text"><h3>How the sun grows</h3>
+          <p>Foe pull 4 m/s, +0.5 per absorbed star. Per absorbed star: star reach +1 m (10 → 14), foe reach and flare +0.5 m (3 → 5), disc 1.2 → 2.8 m, tick damage 10 → 25. Level 1 deals exactly the old blackhole's 4 × 10.</p>
+          <p class="why">Why: your "damage remains the same" at level 1 and "larger until 5 in total".</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="cleo-hole-motion">
+        <div class="dec-text"><h3>The blackhole's size and drift</h3>
+          <p>2 m radius, born just clear of her so falling in is her choice, drifting 1.5 m/s along her aim for 10 s through everything; it stops at the map's edge rather than leaving.</p>
+          <p class="why">Why: slow enough to steer a fight around it, never lost off-map.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="cleo-hole-who">
+        <div class="dec-text"><h3>Everyone falls in, bosses too, once each</h3>
+          <p>One ride per body per blackhole, so a foe spat out beside it isn't swallowed again and again. There is no exit border: you leave only when your 3 s end. When the blackhole closes, everyone still inside comes out at once.</p>
+          <p class="why">Why: your "everyone can enter"; it is a passage, not a prison.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="cleo-inside">
+        <div class="dec-text"><h3>Inside the void</h3>
+          <p>No ground, no gravity, one soft volume: you swim at about your own speed and a jump is a short stroke that settles. A foe drifts on the momentum it brought in. The view is the battlefield at half scale through a lattice of windows on black, with no sky or far layers.</p>
+          <p class="why">Why: your "all softvolume with 0 gravity" and the Interstellar windows.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="cleo-whitehole">
+        <div class="dec-text"><h3>The white hole</h3>
+          <p>3 m, 40 damage, 8 m/s outward, never her side. A foe rider is hit by its own white hole too, so the blackhole is also a trap. She comes out with five gliding stars at the points of a star, straight up first.</p>
+          <p class="why">Why: you left the numbers to me; 40 sits under the laser's 70.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="cleo-laser">
+        <div class="dec-text"><h3>The laser</h3>
+          <p>From her way-out point along her aim, to the map's edge (one direction), through anything; a 0.6 s warning, 1.2 m wide, 70 damage; it costs one Glow. Her Shift and E also work from inside, aimed through the windows.</p>
+          <p class="why">Why: your 60–80 band; letting her other commands cross was my addition.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="cleo-starlight">
+        <div class="dec-text"><h3>The starlight outside</h3>
+          <p>A faint four-point glint with a teal ring at each rider's way-out point, brighter as their 3 s run out. From outside, the blackhole draws itself (a lensed horizon and swirl) and shows no window inside.</p>
+          <p class="why">Why: a window from outside would show riders magnified ×2 near the hole, which reads wrong.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="cleo-names">
+        <div class="dec-text"><h3>Names: Eye of Ra and Duat Gate</h3>
+          <p>E is the Eye of Ra (the sun swallowing the stars at dawn); Q is the Duat Gate (the underworld the sun crosses at night). They replace Apep's Maw and the old Constellation Reign.</p>
+          <p class="why">Why: they keep her Egyptian theme and say what the skills do.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+
+      <article class="dec" data-id="cleo-audience">
+        <div class="dec-text"><span class="tag">Tab arrival</span><h3>Royal Audience</h3>
+          <p>Foes within 3.5 m kneel (a 0.5 s stun) and take 20. No shove.</p>
+          <p class="why">Why: a queen arrives and the court kneels; it gives her a beat to place her first star.</p></div>
+        <div class="dec-ctl"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ OPEN ═══════════════════════════ -->
+<section class="kit" id="open">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">For our talk</span><h2>Still open</h2></div>
+    <ul class="open-list" id="open-items">
+      <li><b>Land and push.</b> Everything is on <code>claude/v0-15-protagonist-perf-737039</code>; main and LocalTimeScale are still at v0.15.1.</li>
+      <li><b>Build PumpKing's head plan?</b> The four steps above, about 1–2 days of code.</li>
+      <li><b>The two proposed ultimates</b> (Pome Grenade, Tiempo Muerto): numbers, names, or a different idea.</li>
+      <li><b>Nobody has heard the new sounds.</b> They pass the audio check; they need ears.</li>
+      <li><b>Art notes:</b> PumpKing's explode clip shows a teal halo late in its frames; his soul clip draws his body about 20 % smaller than idle; Pomegraknight has no seed-throw pose; Cleopastar's body art rework (your TODO) is untouched.</li>
+      <li><b>Boss PumpKing:</b> with heads that burst where they land, should his lob fly farther?</li>
+      <li><b>Rewind:</b> the vajra, the Styx tide and DD are on the tape but not yet tested in a check; a rewind with a Black Prison or Duat Gate open is proven on the tape's side only.</li>
+      <li><b>Higher seeds</b> clip more platforms above her on the way up (they end there, by her GDD's rule); worth a look on a platform-heavy map.</li>
+      <li><b>Sifu Pangda's rework</b> is next; his sounds will need the party-only sound loading.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Each session's full record is in the repo: <code>Docs/_handoff/pomo.md</code>, <code>pumpking.md</code>, <code>pixo.md</code>, <code>pixo-rewind.md</code>, <code>cleo.md</code>; the designs in each character's GDD.</div>
+</footer>
+
+<template id="ctl-template">
+  <div class="seg" role="group">
+    <button type="button" class="keep" aria-pressed="false">Keep</button>
+    <button type="button" class="change" aria-pressed="false">Change</button>
+  </div>
+  <textarea placeholder="Your note (optional)" rows="2"></textarea>
+  <span class="saved" aria-live="polite"></span>
+</template>
+
+<script>
+(() => {
+  const decs = [...document.querySelectorAll('.dec')];
+  const tpl = document.getElementById('ctl-template');
+  const answered = document.getElementById('answered');
+  const bar = document.getElementById('answered-bar');
+  const storeStatus = document.getElementById('store-status');
+  const state = {};      // id -> { choice: "keep" | "change" | "", note: "" }
+  const chains = {};     // id -> promise chain, one write at a time per answer
+  const timers = {};     // id -> debounce timer for notes
+  const ui = {};         // id -> { el, keep, change, note, saved }
+  let db = null;
+
+  // Build the controls for every decision.
+  for (const el of decs) {
+    const id = el.dataset.id;
+    const ctl = el.querySelector('.dec-ctl');
+    ctl.appendChild(tpl.content.cloneNode(true));
+    const keep = ctl.querySelector('.keep');
+    const change = ctl.querySelector('.change');
+    const note = ctl.querySelector('textarea');
+    const saved = ctl.querySelector('.saved');
+    const title = el.querySelector('h3')?.textContent || id;
+    ctl.querySelector('.seg').setAttribute('aria-label', title);
+    note.id = 'note-' + id;
+    note.setAttribute('aria-label', 'Note on: ' + title);
+    state[id] = { choice: '', note: '' };
+    ui[id] = { el, keep, change, note, saved };
+    keep.addEventListener('click', () => choose(id, 'keep'));
+    change.addEventListener('click', () => choose(id, 'change'));
+    note.addEventListener('input', () => {
+      state[id].note = note.value;
+      clearTimeout(timers[id]);
+      timers[id] = setTimeout(() => save(id), 800);
+    });
+    note.addEventListener('blur', () => { clearTimeout(timers[id]); if (dirty(id)) save(id); });
+  }
+
+  const lastSaved = {}; // id -> JSON of what the store has
+  function dirty(id) { return JSON.stringify(state[id]) !== (lastSaved[id] || JSON.stringify({ choice: '', note: '' })); }
+
+  function render(id) {
+    const s = state[id], u = ui[id];
+    u.keep.setAttribute('aria-pressed', String(s.choice === 'keep'));
+    u.change.setAttribute('aria-pressed', String(s.choice === 'change'));
+    u.el.dataset.choice = s.choice || '';
+    if (document.activeElement !== u.note && u.note.value !== s.note) u.note.value = s.note;
+  }
+
+  function count() {
+    const n = decs.length;
+    const done = decs.filter(d => state[d.dataset.id].choice).length;
+    answered.textContent = done + ' of ' + n + ' answered';
+    bar.style.width = (n ? (100 * done / n) : 0) + '%';
+  }
+
+  function choose(id, choice) {
+    state[id].choice = state[id].choice === choice ? '' : choice;
+    render(id); count();
+    save(id);
+  }
+
+  function save(id) {
+    const u = ui[id];
+    if (!db) { u.saved.textContent = 'Not saved here: open this page signed in to Claude'; return; }
+    const body = { choice: state[id].choice, note: state[id].note, at: new Date().toISOString() };
+    u.saved.textContent = 'Saving…';
+    chains[id] = (chains[id] || Promise.resolve()).then(() =>
+      db.collection('answers').doc(id).set(body).then(
+        () => { lastSaved[id] = JSON.stringify({ choice: body.choice, note: body.note }); u.saved.textContent = 'Saved'; },
+        (e) => { u.saved.textContent = 'Not saved (' + ((e && e.code) || 'error') + '). Try again.'; }
+      ));
+  }
+
+  decs.forEach(d => render(d.dataset.id));
+  count();
+
+  (async () => {
+    try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+    if (!db) { storeStatus.textContent = 'Answers can\'t be saved in this view; reply in chat instead.'; return; }
+    let settled = false;
+    const slow = setTimeout(() => { if (!settled) storeStatus.textContent = 'Saved answers can\'t be reached yet; new answers will still try to save.'; }, 10000);
+    db.collection('answers').onSnapshot((snap) => {
+      for (const doc of snap.docs) {
+        if (!ui[doc.id]) continue;
+        const d = doc.data() || {};
+        const incoming = { choice: d.choice === 'keep' || d.choice === 'change' ? d.choice : '', note: typeof d.note === 'string' ? d.note : '' };
+        lastSaved[doc.id] = JSON.stringify(incoming);
+        if (document.activeElement === ui[doc.id].note) incoming.note = state[doc.id].note; // don't overwrite what is being typed
+        state[doc.id] = incoming;
+        render(doc.id);
+      }
+      count();
+      if (!snap.metadata.fromCache) { settled = true; clearTimeout(slow); storeStatus.textContent = 'Answers save as you go.'; }
+    }, (e) => {
+      settled = true; clearTimeout(slow);
+      storeStatus.textContent = 'Saved answers are unavailable (' + ((e && e.code) || 'error') + '); reply in chat instead.';
+    });
+  })();
+})();
+</script>

@@ -13,7 +13,7 @@ reconstructing them at launch.
 
 - **Names are brand assets.** Pomegraknight, Cleopastar, Pixolotl, PumpKing, Sifu
   Pangda, "Fableland", world names (VanillaKindom, Banboo Maze…), skill names
-  (Nut's Decree / Apep's Maw, 破竹, RANIBOBER, SOBRECARGA). Before any name calcifies
+  (Nut's Decree / Eye of Ra, 破竹, RANIBOBER, SOBRECARGA). Before any name calcifies
   into marketing material: search for collisions/trademarks, check meanings in the
   languages you're borrowing from, and keep the intentional misspellings
   (Kindom, Banboo) *consistent everywhere* — a half-fixed "typo" brand is the worst

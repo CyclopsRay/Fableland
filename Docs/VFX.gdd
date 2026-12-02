@@ -179,13 +179,13 @@ scratched arc per shield stack; Soul Form scratches the body out bottom-up and l
 pale-blue outline; as BOSS his tells and glow turn **red** (the danger code — the telegraph
 row already does this).
 
-**Cleopastar · poster (provisional) — generic today.** *Direction:* Star Shot is a gold
+**Cleopastar · poster (provisional) — wired in v0.15.5** (rows for every cue; the sun, the blackhole's lens, the white hole, the laser and the exit starlight are drawn live; the table is in `Cleopastar.gdd` "Feedback"; Apep's Maw below is now the Eye of Ra). *Direction as first written:* Star Shot is a gold
 hairline and a four-point pop, stamping a shrinking diamond every 2 m instead of a trail;
 the explosion is a flat disc with a star cut out (the poster's burst core already is);
 Apep's Maw is a black disc in a teal/gold rim whose pull ring contracts in four hard steps —
 never a screen shader.
 
-**Pixolotl · pixel — generic today.** *Direction:* bubbles are 2-px pixel rings with one
+**Pixolotl · pixel — wired in v0.15.4–6** (bubbles, pops and her arrival use Unity's authored strips in `Assets/Vfx/pixel/`; Shift is a tape treatment of the whole picture, `RewindTapeView`, not per-body afterimages; table in `Pixolotl.gdd`). *Direction as first written:* bubbles are 2-px pixel rings with one
 highlight cluster; a pop is ring → 8 arcs → 8 pixels at 12 fps; RANIBOBER tears scanlines
 ±2 px per rewind step and arrives in an expanding **square** outline; afterimages are 1-bit
 cyan every third step.

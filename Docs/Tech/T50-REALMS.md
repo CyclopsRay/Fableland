@@ -230,3 +230,20 @@ sub-realm (v0.12.21): the real patch, the camera and the window, the recast from
 - **Saving mid-battle with a realm open:** realms are not saved. A resumed battle restarts its
   fight, as it does today.
 - **Determinism:** each instance draws from its own seedable RNG.
+
+## 13. Added in v0.15 — the Duat Gate and the tape
+
+- **`RealmDef` flags** (`Scripts/Data/RealmTable.cs`): `BorderExit` (leave by crossing the border;
+  off for a passage), `OneRideEach` (a body rides an instance once), `Window` (the main realm shows a
+  window onto it). Their defaults keep the Black Prison exactly as it was.
+- **`RealmInstance`**: events `Entered(body)` and `Exited(body, reason, spot)`; `Members`;
+  `RideLeft(body)`; a body adopted in a departing member's place inherits its ride (a Tab switch
+  inside a realm); a member queued for deletion is forgotten and never adopted (KNOWLEDGE v0.15.5).
+- **`RealmView`**: no window for a realm with `Window` off; the battlefield's world-space
+  `Background` is hidden with the far layers while the local player is inside a realm (a mirror
+  `SubViewport` sharing the `World2D` would draw it).
+- **Checks:** `RealmCheck`'s passage probe; `CleopastarCheck` rides it in the real arena.
+- **The rewind tape** (`Scripts/Gameplay/Combat/Rewind/`) never drags a body across a realm's gap:
+  one found more than 300 m from where the tape last put it was carried off by a realm, is left
+  there, and its tape is cut (KNOWLEDGE v0.15.6).
+

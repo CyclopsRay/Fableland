@@ -9,6 +9,15 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.7** — **The v0.15 docs folded in** (2026-12-02, the integrator). `Docs/Feedback.gdd` §6.8 (Pixolotl)
+  and §6.9 (Cleopastar), §6.1 and §9 now name only Sifu Pangda as unwired; `Docs/Audio.gdd` §6 and
+  `Docs/VFX.gdd` §5 rows for the wired kits; `Docs/Realms.gdd` §12b (the Duat Gate, the second
+  sub-realm) and T50 §13 (the realm flags, events, the tape's rule); "Apep's Maw" retired in
+  70-MERCHANDISING. The owner's review page (every v0.15 decision with Keep / Change and a note) is
+  written but NOT yet published: `Docs/_handoff/lead/v015_review_page.html`, with its pictures mapped
+  from `Docs/_handoff/<session>/` (see the file's `img/...` paths). Docs only; v0.15.6's checks stand.
+  Not done when the usage limit was reached: the two read-only review agents' findings (Cleopastar
+  and realms; Pomegraknight, PumpKing, Pixolotl), `HANDOFF.md` §0's rewrite, publishing the page.
 - **0.15.6** — **Pixolotl's Shift rewinds the field like a tape** (2026-12-02). The owner: "Pixo
   gradually travel reverse time, and all its bullets act the same. The reverse should be in motion
   … like rewinding the tape, everything go back through the trail, until to the timepoint when they
