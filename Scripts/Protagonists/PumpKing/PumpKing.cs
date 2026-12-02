@@ -273,7 +273,8 @@ public partial class PumpKing : CharacterController
         _baTelegraph = 0.15f;
         CurrentState = PKState.Rolling;
         // NOTE(animation): a throw clip (the head lifted off and bowled) would start here.
-        CueBus.Emit(this, "ba.throw", variant: stacks, size: ExplosionRadius, magnitude: launch.Length(),
+        // Variant: the head's size, 1 (no pumps) to 6 (five).
+        CueBus.Emit(this, "ba.throw", variant: stacks + 1, size: ExplosionRadius, magnitude: launch.Length(),
             direction: dir, at: HeadLaunchPoint);
     }
 
@@ -382,7 +383,7 @@ public partial class PumpKing : CharacterController
         if (CurrentState == PKState.Normal) _activeHead = null;
         SetInvincible(SoulInvincibleSource, false);
         CueBus.Stop(this, "s1.soul");
-        CueBus.Emit(this, "s1.end", variant: _neckShown ? 1 : 0, size: HitRadius);
+        CueBus.Emit(this, "s1.end", variant: _neckShown ? 2 : 1, size: HitRadius);   // 2: his head is back on
     }
 
     public override void _ExitTree()

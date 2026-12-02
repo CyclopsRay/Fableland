@@ -1,4 +1,4 @@
-# PumpKing — GDD v1.7
+# PumpKing — GDD v1.8
 
 > **Ported from the Unity `GloryOfFableland` source.** Numbers reflect the shipped Unity
 > kit; Godot movement derives from `Units.cs` (all speeds/distances in meters·seconds).
@@ -18,6 +18,11 @@
 
 **TODO** — visual design and image prompts are deferred to a future art pass.
 
+**His head on his body (v0.15, the owner's first concern):** the study of every head size on every
+body frame, and the plan to anchor it (grow about the jaw, a collar socket keyed into every clip,
+the collar drawn in front of the head, a little spring) are in `Docs/Art/PumpKingHead.md`, with
+contact sheets in `Docs/_handoff/pumpking/`. Plan only; not built.
+
 **HP mugshots (2026-11-29, approved):** his personality, band by band — smug and condescending at
 full and high health, irritated, angry, then furious with flames from his carved eyes and mouth;
 at 0 HP his candle is snuffed out. `Docs/Instructions/50-ART-AUDIO.md` §4.
@@ -32,17 +37,16 @@ PumpKing operates in three states:
 
 | State | Description | Entry |
 |-------|-------------|-------|
-| **Normal** | Default state. Shield active. Can pump up or fire head. | Start of game; after head explosion |
-| **Rolling** | Head is detached and rolling autonomously. BA detonates head. | After firing head (BA in Normal) |
-| **Soul** | Free-flying ghost form. Head continues rolling if already fired. | Shift (Soul Form) |
+| **Normal** | Default state. Shield active. Can pump up or throw his head. | Start of game; after his head goes off |
+| **Rolling** | His head is out, in flight (the name is the code's, from when it rolled). BA sets it off in the air. | After a throw (BA in Normal) |
+| **Soul** | Free-flying, invincible, headless ghost. | Shift (Soul Form) |
 
 ```
-Normal  → Rolling : BA (fire head)
-Rolling → Normal  : head explodes (still timer, lifetime, contact, or manual detonate)
-Normal  → Soul    : Shift (0.5 s windup)
-Rolling → Soul    : Shift (0.5 s windup, head becomes autonomous)
-Soul    → Normal  : soul form ends, head gone
-Soul    → Rolling : soul form ends, head still rolling
+Normal  → Rolling : BA (throw the head)
+Rolling → Normal  : the head goes off (its first contact, BA's air burst, its 4 s lifetime)
+Normal  → Soul    : Shift — the head on his neck bursts there (if it has reloaded)
+Rolling → Soul    : Shift — the head in flight bursts where it is
+Soul    → Normal  : soul form ends (4 s); his head is back on if the magazine reloaded meanwhile
 ```
 
 ---
@@ -63,41 +67,36 @@ PumpKing builds a **shield pool** by pumping up (E). The shield is active only i
 
 ## Abilities
 
-### Basic Attack — Fire Head / Detonate Head
+### Basic Attack — Throw Head / Air Burst
 
-**Magazine:** 1 (one head). **Replenish windup:** 1.5 s after explosion (instant refill).
+**Magazine:** 1 (one head). **Replenish windup:** 1.5 s after it goes off (instant refill).
 
-**In Normal state — Fire Head:**
-PumpKing launches his head as a rolling projectile in the aimed direction. The head:
-- Launches at **16 m/s** initial impulse, **plus PumpKing's own current velocity** (a head
-  fired while running carries that momentum into the throw)
-- The **6 m/s horizontal speed cap only applies once the head has touched down** — the
-  initial launch flies free so the impulse actually covers ground before the head settles
-  into a capped roll; vertical speed is capped at **15 m/s** throughout (terminal fall speed)
-- **Bounces** off terrain with **85% speed retention** — while it lands hard enough to
-  leave the surface again at **1.5 m/s** or more
-- **Rolls** once it lands more gently than that: it keeps the speed it has along the surface,
-  slowed only by **3 m/s²** of rolling friction, at most **6 m/s** across (v0.10.11 — see
-  below)
-- Has mouse steering (optional in inspector; off by default — pure physics bounce)
-- Deals **30 contact damage** on hitting an enemy, then explodes
-- **Auto-explodes** after **10 s** lifetime or after sitting still (< 0.1 m/s) for **0.5 s**
+**In Normal state — Throw Head** (v0.15, the owner: "remove the bouncing effect. It explodes on
+hit"). PumpKing throws his head in the aimed direction, a lobbed bomb:
+- Launches at **16 m/s**, **plus PumpKing's own current velocity** (thrown while running it
+  carries that momentum)
+- Falls under his share of gravity (the world's 64 m/s², `Zone6.gdd` §7), at most **15 m/s**
+  down
+- **Goes off on the first thing it touches:**
+  - a body it fights — **30 contact damage**, then the blast (both land: the touch carries no
+    knockback, so it starts no i-frames — 80 in all);
+  - the ground, a wall or a ceiling;
+  - a **one-way platform it comes down onto. It flies up through one** — the platform's own
+    one-way rule, the same that lets a body jump up through it;
+  - soft volumes (water, foliage, cloud) are not touched: it falls through them.
+- **4 s lifetime:** a head that touches nothing (thrown off the world) goes off then.
+- No bounce, no roll, no still-timer (all three until v0.15; decisions log).
 
-**What that adds up to** (measured by the boss check, `40-QA.md`):
+**What that adds up to** (measured by the boss check, `40-QA.md`): thrown level from his neck on
+flat ground it lands and goes off **3.7 m** out after **0.23 s**. Aimed up it carries farther
+(the firing segments allow 60°); from high ground it carries much farther — from his castle's
+balcony 6 m up, his heads land about 12 m out. Its blast is 3 m, so a level throw already covers
+6.7 m ahead of him.
 
-| Ground | What the head does |
-|--------|--------------------|
-| Level | Thrown level at 16 m/s it carries **7.7 m** in flight and bounces, then goes off. Set rolling at 6 m/s it runs **6 m** in 2 s, sits 0.5 s, goes off. |
-| A slope | Gravity down a 1:2 slope (29 m/s²) beats the friction ten times over: it reaches the 6 m/s cap in a quarter of a second and **does not stop** — 32 m of slope in 5.5 s — until something does: a body it fights, the level ground at the foot (where it rolls on, 6 m more), or its 10 s. |
-| The foot of a slope | It keeps rolling. A change of slope is not a fall, so it does not bounce there. |
+On throw: pump stacks reset to 0, shield is removed, neck head hidden, state → Rolling.
 
-So level ground is where the head is weakest and a slope below PumpKing is where it is
-strongest. His castle is built on that (`FOES.gdd` §8.5).
-
-On fire: pump stacks reset to 0, shield is removed, neck head hidden, state → Rolling.
-
-**In Rolling state — Detonate Head:**
-Manual detonation via BA press. The head explodes immediately.
+**In Rolling state — Air Burst:** BA again sets the head off where it is, before it touches
+anything — over a foe's head, beside a jumper. The full blast.
 
 **Explosion (any cause):**
 - **3 m radius** AoE — this is the real, mechanical hit region; the VFX sprite reads only
@@ -106,37 +105,52 @@ Manual detonation via BA press. The head explodes immediately.
 - **50 damage** to all enemies in range
 - **15 m/s knockback** outward from center — against a foe's 1200 px/s² deceleration this
   travels exactly 3 m, i.e. to the edge of the blast radius itself
-- Spawns explosion VFX (prefab, auto-scaled to match radius)
+- Spawns explosion VFX (auto-scaled to the radius); his Shift's blast wears smoke (tag `soul`)
 - Starts the 1.5 s head reload windup
-- State returns to Normal (or Soul → Normal/Rolling if soul form ended)
+- State returns to Normal
 
 **Firing segments:** head can be aimed in two cones — front (−60° to 60°) and back
 (120° to 240°). This allows launching the head behind PumpKing without turning around.
 
-> **Design note:** the head is PumpKing's primary damage tool but also his risk — while
-> Rolling, he has no shield, no head, and must survive until detonation or the head's
-> natural explosion. The 10 s lifetime and still-timer auto-detonate prevent soft-locks.
+> **Design note:** the head is PumpKing's primary damage tool but also his risk — while it
+> is out he has no shield and no head. Since v0.15 that window is short (a throw lands in
+> well under a second) and he chooses where it ends: where it lands, or in the air.
 
 ---
 
 ### Shift — Soul Form
 
-**Cooldown:** 12 s | **Windup:** 0.5 s | **Duration:** 6 s
+**Cooldown:** 14 s | **Windup:** none | **Duration:** 4 s | **Invincible:** the whole 4 s
 
-PumpKing enters a ghostly soul form. During Soul Form:
-- **Free-flying** — full 2D movement including vertical (Space = up, S/Down = down)
-- **Move speed:** 5 m/s (independent of pump-stack penalty)
-- **No shield** (cleared on entry)
-- If a head was rolling, it becomes **autonomous** — continues bouncing and will
-  auto-explode on its own; PumpKing can still manually detonate after Soul ends
-- Head can still be fired before entering Soul (Normal → Rolling → Soul path)
+v0.15, the owner: "he gains invincibility, and his head explodes immediately once he uses the
+skill". On the press:
+1. **His head bursts at once — a real blast** (3 m, 50, the 15 m/s shove), tagged `soul`:
+   - the head **in flight**, where it is; else
+   - the head **on his neck**, at his neck: a point-blank blast around him. It spends the
+     magazine, and the 1.5 s reload runs while he flies;
+   - **none while the magazine reloads** (he has no head to burst).
+2. **He leaves his body as a soul:** free flight in 2D (Space = up, S/Down = down) at **8 m/s**
+   (his own unpumped walk; it ignores the pump penalty, and the stacks are gone anyway), no
+   gravity, no shove (continuous environmental pulls still apply), at the share of speed the
+   rules leave a walker (a Black Prison's ratio, a zone-6 seal).
+3. **Invincible for the whole flight** (source `pumpking.soul`): no damage, no status, no stun.
+   Invincibility does not keep a body out of a Black Prison (a realm is where it is).
+4. **Headless:** his pumps and shell are spent, BA and E do nothing; Q still works.
 
-On exit: returns to Normal (if head gone) or Rolling (if head still out). If head is
-gone and ammo is empty, reload begins automatically.
+On exit (4 s): back in his coat, Normal. The reload finished in flight, so he usually comes
+back with his head on.
 
-> **Design note:** Soul Form is PumpKing's repositioning and evasion tool. The 6 s
-> free-flight lets him cross the arena, dodge hazards, or set up a better angle for
-> the next head launch. The 0.5 s windup adds commitment — it's not a panic button.
+| | v1.7 (until v0.15) | v1.8 |
+|---|---|---|
+| Windup | 0.5 s | none |
+| Duration · speed | 6 s · 5 m/s | **4 s · 8 m/s** (32 m of flight: still his boss's 18 m perch-to-perch trip with the climb) |
+| Cooldown | 12 s | **14 s** — invincible 4 s of every 14 (29 %), where 6 of 12 would have been half the fight |
+| His head | a rolling head went on by itself, with no blast | **bursts at once, a real blast** — the one out, or the one on his neck |
+| Damage taken | normal | **none** |
+
+> **Design note:** Soul Form is his escape and his answer to being crowded: a point-blank blast
+> that throws everyone in 3 m back 3 m, then four untouchable seconds to choose new ground. It
+> costs his head (and the shell he pumped), and nothing can be thrown until he is back.
 
 ---
 
@@ -309,9 +323,9 @@ where you aim, Q again to blink in.
    debug ranges, only while Q is ready.
 9. **TODO(animation)** the cast clip and the recast's windup clip (`NOTE(animation)` markers in
    `HandleSkillUlt`).
-10. **TODO(feedback)** VFX and sound rows for the `ult.*` cues; until then they fall back to
-    `fighter` / `boss` / `any`. The realm's own sound and the muffled battlefield (`Realms.gdd`
-    §9) are not built.
+10. **Placeholder feedback (v0.15):** every `ult.*` cue has a VFX and a sound row of his own now
+    (see *Presentation*), in his scratchboard look until the prison's art and sound pass. The
+    realm's own sound and the muffled battlefield (`Realms.gdd` §9) are not built.
 
 ---
 
@@ -320,13 +334,35 @@ where you aim, Q again to blink in.
 | Skill | Name | CD | Key Mechanic |
 |-------|------|----|--------------|
 | Passive | Pumpkin Shell | — | Shield pool (max 100); speed penalty per pump stack (0–40%) |
-| BA | Fire/Detonate Head | 1.5 s (reload windup) | Launch rolling head (30 contact DMG); detonate for 3 m / 50 DMG AoE |
-| Shift | Soul Form | 12 s | 6 s free-flight, 5 m/s speed, 0.5 s windup |
+| BA | Throw Head / Air Burst | 1.5 s (reload windup) | A lobbed head that bursts on its first contact (30 contact DMG + 3 m / 50 DMG blast); BA again bursts it in the air |
+| Shift | Soul Form | 14 s | His head bursts at once (a real blast); 4 s invincible headless free flight at 8 m/s; no windup |
+| Tab in | Make Way for the King | — | Foes within 3 m shoved out 3 m (no damage); he arrives pumped once (+20 shell) |
 | E | Pump Up | 0.5 s (inner CD) | +20 shield/stack, max 5; head grows; speed penalty |
 | Q (ult) | The Black Prison (黑狱) | the full ring (1500, his own, kept between fights) | 8 m circle within 8 m: 1 s warning, then 4 s in his horror world (ratio 2, a 16 m way out), everyone in it pulled in, his enemies silenced (skills and items); a pumpkin every 0.5 s at random; recast once (free): blink to its centre, 100-damage 3 m blast |
 
 ---
 
+
+---
+
+## Presentation — his cues (v0.15)
+
+Every cue of his kit has a VFX row (`VfxTable`), a sound row (`SfxTable`, scratchboard, his motif
+1 – ♯4 – 1 low) and, for the big beats, a feel row (`FeelTable`). Owner `pumpking`, in his
+class (`fighter`, or `boss` for the BOSS); the head's blast in class `projectile`.
+
+| Cue | When · what it carries | VFX | Sound |
+|---|---|---|---|
+| `ba.throw` | the head leaves his neck · variant = its size 1–6 · direction | a short smoke trail along the throw | a hollow pop (lower for a bigger head), a whoosh |
+| `ba.explode` (projectile) | the blast · size = 3 m · tag `soul` when Shift set it off | a burst to exactly 3 m (in smoke for `soul`) | the gourd's thump, the scratched blast, a wet splat, the tritone stab (+ a rising wail for `soul`) — and a shake |
+| `s1.cast` | Shift · variant 1 if a head burst | the soul leaving, a smoke cast | a rising sweep through air |
+| `s1.soul` (loop) | the whole flight | a smoke aura on him | breath over a low held note |
+| `s1.end` | back in his coat · variant 2 if his head is back on | a smoke pop | a falling sweep and a thump (+ the head's pop) |
+| `s2.pump` | a pump · variant = stacks 1–5 · magnitude = shell | a glint at his head growing with the shell | a rubbery squeeze a step higher per stack |
+| `shield.hit` | the shell takes a blow · tag `break` when it empties | a ring at his head; a burst on the break | a hollow knock; a crack and a low note on the break |
+| `switch.land` | Tab in · size = 3 m · variant = bodies shoved | a 3 m shockwave ring and dust | a heavy thump and his motif — and a shake |
+| `ult.*` | the Black Prison (`Feedback.gdd` §6.6) | cast, the warning on its 8 m, a field, pumpkins growing and splatting, the recast's draw, the mouth, the blink trail, the biggest blast | each its own placeholder, the blast with a camera punch |
+| hits `ba.head` · `ba.explode` · `ult.pumpkin` · `ult.blast` | what his hits look and sound like | hit sparks by weight | knocks and thumps |
 
 ---
 
@@ -356,18 +392,33 @@ within 8 m and his ring is full; recast when the player is near its centre. His 
 from damage he takes, as any boss's. The boss check already proves the kit works for him
 (`ProbePrisonTakesSides`).
 
+**v0.15 changes his fight** (`FOES.gdd` §8.3): his head bursts where it first lands, so it no
+longer runs his castle's slope down to the player — from his balcony it reaches about 12 m. The
+climb toward him is where it hurts. His "detonate" and "call back" rules went with the roll.
+His Soul Form is the protagonist's: the head bursts in the face of whoever crowds him, and his
+four seconds of flight (8 m/s) are invincible.
+
 ---
 
-### Protagonist Landing Effect
+### Protagonist Landing Effect — "Make Way for the King" (v0.15)
 
-**TODO** — define the landing effect triggered when this protagonist is switched
-in via Tab. See `NODES.gdd` §3.3 (Switch Protagonist).
+When he is switched in (Tab, `NODES.gdd` §3.3), the King does not share his ground:
+- every body he fights whose hit circle is within **3 m** (his blast's radius) is **shoved
+  straight out at 15 m/s** (his blast's knockback: 3 m of travel) — **no damage**, no hit (no
+  hit-stop, no stun, no i-frames), poise applies;
+- he arrives **pumped once: +20 shell**, his head a size up, 8 % slower — a guard who arrives
+  braced.
+
+It is `PumpKing.OnSwitchedIn` (the hook every kit overrides), before the arena hydrates his HP and
+cooldowns. Cue `switch.land` (at his feet; size = 3 m, variant = how many he shoved): a
+shockwave ring and dust, a heavy thump with his motif, a camera thud.
+
 ## Movement
 
 | Parameter | Value |
 |-----------|-------|
 | Base move speed | 8 m/s (scaled down by pump stacks, min 4.8 at 5 stacks) |
-| Soul Form speed | 5 m/s (fixed) |
+| Soul Form speed | 8 m/s (fixed; v0.15, 5 until then) |
 | Air control | 1 (full) |
 | Max jumps | 1 |
 
@@ -390,11 +441,11 @@ HP/ATK/DEF pools (Rest excess, Sharpen), not a level ladder.
 * PumpKing is a two-phase character: build phase (pump up, stack shield, position)
   and release phase (fire head, detonate, repeat). The rhythm is pump → fire → detonate
   → survive → pump again.
-* The head is both weapon and liability. While Rolling, PumpKing has no shield and
-  reduced combat presence. Skilled play means timing the detonation for maximum AoE
-  value while minimizing vulnerable time.
-* Soul Form bridges the gap — it provides evasion during the vulnerable Rolling phase
-  or lets PumpKing cross the arena to retrieve positioning after a head launch.
+* The head is both weapon and liability. While it is out, PumpKing has no shield and no
+  head. Skilled play is the arc (since v0.15 the head bursts where it lands) and the air
+  burst over a foe or beside a jumper.
+* Soul Form is his panic button with teeth (v0.15): the head bursts in the face of whoever
+  crowds him, and he has four invincible seconds to choose new ground.
 * The back-facing firing segment (120°–240°) enables retreating head launches without
   turning — fire behind you while running away, then detonate when enemies cluster.
 * The 0.5 s pump inner CD means reaching 5 stacks takes at least 2.5 s of sustained
@@ -566,21 +617,25 @@ BA does nothing in Soul; Pump Up only works in Normal; firing head only works in
 Normal with ammo available.
 
 ### Head Physics
-`PumpKingHead` is a separate MonoBehaviour on the `rollingBallPrefab`. It handles:
-- Rigidbody2D physics (gravity, bouncing, speed caps)
-- Mouse steering (optional, off by default — pure physics)
-- Bounce reflection using pre-collision velocity snapshot (`_prevVelocity`)
-- Four explode conditions: still-timer, lifetime, manual (BA), contact with enemy
-- Own Animator (`PK_Head_Projectile_AC`) with `HeadStage` (int 0–5) and `Explode` trigger
+*Unity's (`rollingBallPrefab`): Rigidbody2D bouncing, optional mouse steering, four explode
+conditions (still-timer, lifetime, manual, contact).* **Since v0.15:** `PumpKingHead`, a
+kinematic `CharacterBody2D`: gravity at the thrower's share and a 15 m/s fall cap, one
+`MoveAndCollide` a tick; the first collision is the blast (a hostile body takes the contact hit
+first). Three ways it goes off: a contact, its thrower's hand (`Explode("air")` from BA,
+`Explode("soul")` from Shift — the tag rides on the blast cue), its 4 s lifetime. Its state while
+it flies is `_velocity` and `_age`; after, `_exploded` and `_freeTimer` (the explode clip, then
+it frees itself).
 
 ### Shield
 Shield pool is managed via `currentShield`/`maxShield` from the base `CharacterController`.
 `hasShield` bool is kept in sync. Shield clears on entering Rolling or Soul.
 
 ### Neck Head Visibility
-The neck head child GameObject (`NeckHead`) has its own SpriteRenderer and Animator
-(`PK_Head_Neck_AC`). It's hidden when the head is fired, shown again on reload
-completion. The resolved explosion callback requests the shared reload.
+The neck head (`NeckHead`, a `Sprite2D`) is hidden when the head is thrown or burst, shown again
+on reload completion — but never on the soul (v0.15: the soul is headless; a head the magazine
+regrows in flight shows when he is back in his coat). The resolved explosion callback requests the
+shared reload. Where the head sits on the collar, and the plan to anchor it, is
+`Docs/Art/PumpKingHead.md`.
 
 ### Ammo
 The shared universal-ammo system has capacity **1**, reload amount **1**, and a **1.5 s**
@@ -596,6 +651,30 @@ when the magazine is full.
 ---
 
 ## Decisions log
+
+- **(v0.15) The owner: "remove the bouncing effect. It explodes on hit."** Decided here, for the
+  owner to overrule:
+  - **What it goes off on:** a body it fights, the ground, walls and ceilings — and a one-way
+    platform **only when it comes down onto it**: it flies up through one, by the platform's own
+    rule, as a body jumps through one.
+  - **The roll, the bounce and the still-timer are gone**; the lifetime is 4 s (only a fall out
+    of the world reaches it). The launch speed stays 16 m/s: on the flat a level throw lands
+    3.7 m out (its 3 m blast covers to 6.7 m); aimed up or from high ground it goes farther.
+  - **The air burst stays:** BA while it flies sets it off, a full blast — the only thing the
+    old Rolling state's detonate is still for.
+  - **The boss lost "detonate" and "call back"**; his castle's slope no longer carries his head
+    to the player at its foot (TBD #2: whether a boss head should fly faster is boss design).
+- **(v0.15) The owner: "He gains invincibility, and his head explodes immediately once he uses
+  the skill."** Decided here: no windup; the head that bursts is the one in flight, else the one
+  on his neck (a point-blank blast that spends the magazine), else none (reloading); invincible
+  for the whole soul; 4 s at 8 m/s, 14 s cooldown (6 s of 12 invincible would be half the
+  fight); headless, so a soul cannot throw, pump or be stunned. The boss flies the same 4 s: his
+  brain's stop window around a perch widened so it never overshoots at 8 m/s.
+- **(v0.15) The landing — "Make Way for the King":** a 3 m shove (his blast's radius and
+  knockback, no damage) and one pump on arrival, his Tank/Guard identity in one beat.
+- **(v0.15) The head on the body** is planned, not built: `Docs/Art/PumpKingHead.md` recommends
+  growing about the jaw, a collar socket keyed into every clip, the collar drawn in front of
+  the head, and a capped spring, with no new animation.
 
 - **(v0.10.11) Bounce or roll, decided by how hard it lands.** The 1.5 m/s threshold, the
   3 m/s² friction and the 6 m/s cap were all already in this document; the code applied the
@@ -664,4 +743,4 @@ when the magazine is full.
   - **Found:** with the cast range and the radius both 8 m he is always in his own circle when he
     casts it; he is pulled in unless he steps out in the warning. Flagged to the owner.
 
-*Last Updated: November 2026 (his personality, from the owner) | Version: 1.7 | Generated from Unity source PumpKing.cs + PumpKingHead.cs*
+*Last Updated: December 2026 (v0.15: the head bursts on contact, Soul Form invincible, the landing, his cues) | Version: 1.8 | Generated from Unity source PumpKing.cs + PumpKingHead.cs*

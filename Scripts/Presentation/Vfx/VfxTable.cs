@@ -172,6 +172,8 @@ public static class VfxTable
         .Add("pomegraknight", "s2.seed", Hit("pome_seed_hit", 0.85f))
         // PumpKing — the head, and the roster's heaviest beat.
         .Add("pumpking", "ba.head", Hit("pumpking_head_hit"))
+        .Add("pumpking", "ult.pumpkin", Hit("pumpking_pumpkin_hit", 0.8f, flourishOneIn: 0))
+        .Add("pumpking", "ult.blast", Hit("pumpking_ult_blast_hit", 1.3f))
         .Add("pumpking", "ba.explode", Hit("pumpking_blast_hit", 1.2f))
         // Foes.
         .Add(CueOwners.Any, "contact", Hit("contact_hit", 0.9f, layers: new[] { GroundDust }, flourishOneIn: 0))
@@ -382,12 +384,67 @@ public static class VfxTable
         .Add(CueOwners.Projectile, "s2.seed.expire", new VfxDef { Id = "projectile_expire", Archetype = VfxArchetype.ExpirePop, Size = 7f, Priority = VfxPriority.Cosmetic })
 
         // ── PumpKing's head ─────────────────────────────────────────────────────
+        // v0.15: his kit's own cues (PumpKing.gdd, Presentation), then the blast itself.
+        .Add("pumpking", "ba.throw", new VfxDef
+        {
+            // The head leaving his neck: a short fan of streaks along the throw.
+            Id = "pumpking_throw", Archetype = VfxArchetype.Trail, Size = 30f, Element = VfxElement.Smoke,
+            Priority = VfxPriority.Cosmetic, Cooldown = 0.1f,
+        })
+        .Add("pumpking", "s1.cast", new VfxDef
+        {
+            // The soul leaving his coat (the head's blast is its own row, tagged "soul").
+            Id = "pumpking_soul_out", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.6f,
+            Element = VfxElement.Smoke, Follow = true, Priority = VfxPriority.Confirm,
+        })
+        .Add("pumpking", "s1.soul", new VfxDef
+        {
+            // Worn for the whole flight: an invincible soul must read as untouchable.
+            Id = "pumpking_soul", Archetype = VfxArchetype.StatusLoop, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.15f,
+            Element = VfxElement.Smoke, Follow = true, Priority = VfxPriority.Critical, Variants = 1, ScaleJitter = 0f, RotJitterDeg = 0f,
+        })
+        .Add("pumpking", "s1.end", new VfxDef
+        {
+            Id = "pumpking_soul_in", Archetype = VfxArchetype.SpawnPop, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.3f,
+            Element = VfxElement.Smoke, Follow = true, Priority = VfxPriority.Confirm,
+        })
+        .Add("pumpking", "s2.pump", new VfxDef
+        {
+            // At his head: a glint that grows with the shell (20 → 100).
+            Id = "pumpking_pump", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.Magnitude, MagLo = 20f, MagHi = 100f,
+            SizeMin = 18f, SizeMax = 40f, Element = VfxElement.Light, Follow = true, Priority = VfxPriority.Confirm,
+        })
+        .Add("pumpking", "shield.hit", new VfxDef
+        {
+            // The shell takes a blow at his head; the blow that empties it cracks it.
+            Id = "pumpking_shell_hit", Archetype = VfxArchetype.Ring, Size = 22f, Element = VfxElement.Light,
+            Follow = true, Priority = VfxPriority.Confirm, Cooldown = 0.08f,
+            ByTag = new[] { ("break", new VfxDef { Id = "pumpking_shell_break", Archetype = VfxArchetype.Burst, Size = 30f, Element = VfxElement.Light, Follow = true, Priority = VfxPriority.Critical, ScaleJitter = 0f }) },
+        })
+        .Add("pumpking", "switch.land", new VfxDef
+        {
+            // "Make way for the King": a shockwave to the real 3 m his shove reaches, and dust.
+            Id = "pumpking_land", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Dust,
+            Priority = VfxPriority.Confirm, ScaleJitter = 0f, RotJitterDeg = 0f, Layers = new[] { GroundDust },
+        })
+        // The Black Prison (Feedback.gdd §6.6): placeholders in his scratchboard until its art exists.
+        .Add("pumpking", "ult.cast", new VfxDef { Id = "pumpking_prison_cast", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.8f, Element = VfxElement.Danger, Follow = true, Priority = VfxPriority.Confirm })
+        .Add("pumpking", "ult.warn", new VfxDef { Id = "pumpking_prison_warn", Archetype = VfxArchetype.Telegraph, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Danger, Priority = VfxPriority.Critical, Variants = 1, ScaleJitter = 0f, RotJitterDeg = 0f })
+        .Add("pumpking", "ult.prison", new VfxDef { Id = "pumpking_prison", Archetype = VfxArchetype.FieldLoop, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Smoke, Priority = VfxPriority.Cosmetic, Variants = 1, ScaleJitter = 0f, RotJitterDeg = 0f })
+        .Add("pumpking", "ult.pumpkin", new VfxDef { Id = "pumpking_pumpkin_grow", Archetype = VfxArchetype.SpawnPop, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.4f, Element = VfxElement.Leaf, Priority = VfxPriority.Cosmetic })
+        .Add("pumpking", "ult.pumpkin.splat", new VfxDef { Id = "pumpking_pumpkin_splat", Archetype = VfxArchetype.ExpirePop, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.2f, Element = VfxElement.Fire, Priority = VfxPriority.Cosmetic })
+        .Add("pumpking", "ult.recast", new VfxDef { Id = "pumpking_recast", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.4f, Element = VfxElement.Danger, Follow = true, Priority = VfxPriority.Confirm, Flags = VfxFlags.Converge })
+        .Add("pumpking", "ult.mouth", new VfxDef { Id = "pumpking_mouth", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Light, Priority = VfxPriority.Confirm, Flags = VfxFlags.Reverse })
+        .Add("pumpking", "ult.blink", new VfxDef { Id = "pumpking_blink", Archetype = VfxArchetype.Trail, Size = 36f, Element = VfxElement.Smoke, Priority = VfxPriority.Confirm })
+        .Add("pumpking", "ult.blast", new VfxDef { Id = "pumpking_ult_blast", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Fire, Priority = VfxPriority.Critical, Flags = VfxFlags.Big, ScaleJitter = 0f })
         .Add(CueOwners.Any, "ba.explode", new VfxDef
         {
-            // To exactly the blast radius. A head that only pops ("dud") is a small pop.
+            // To exactly the blast radius. The one his soul's leaving sets off (Shift, tag "soul",
+            // v0.15) is the same blast in smoke. (Until v0.15 a head that went off with no blast
+            // was "dud", a small pop; no head does now.)
             Id = "blast", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Priority = VfxPriority.Critical,
             ScaleJitter = 0f, Variants = 3, Flags = VfxFlags.Big,
-            ByTag = new[] { ("dud", new VfxDef { Id = "blast_dud", Archetype = VfxArchetype.ExpirePop, Size = 16f, Priority = VfxPriority.Confirm }) },
+            ByTag = new[] { ("soul", new VfxDef { Id = "blast_soul", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Smoke, Priority = VfxPriority.Critical, ScaleJitter = 0f, Variants = 3, Flags = VfxFlags.Big }) },
         })
 
         // ── world (§6.4): the arena's medium ────────────────────────────────────

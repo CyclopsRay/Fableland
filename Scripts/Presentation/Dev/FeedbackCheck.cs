@@ -634,8 +634,10 @@ public partial class FeedbackCheck : Node
         DestroyObjective target = SpawnDummy(stage, 1200f * Dp);
         await Ticks(30);
         ClearLog();
-        var head = Spawn<PumpKingHead>(stage, "res://Scenes/PumpKingHead.tscn", target.GlobalPosition + new Vector2(-70f * Dp, -0.1f));
-        head.Init(new Vector2(190f * Dp, 0f), owner, 1f, 1f, Units.Px(3f), 50f, Units.Px(15f), null, CombatSide.Player);
+        // Thrown level at it from 2 m off: since v0.15 a head bursts on the floor, so it must
+        // reach its target in the air.
+        var head = Spawn<PumpKingHead>(stage, "res://Scenes/PumpKingHead.tscn", target.GlobalPosition + new Vector2(-Units.Px(2f), -Units.Px(0.3f)));
+        head.Init(new Vector2(Units.Px(16f), 0f), owner, 1f, 1f, Units.Px(3f), 50f, Units.Px(15f), null, CombatSide.Player);
         bool heldOwner = false;
         for (int i = 0; i < 120 && _hits.Count < 2; i++)
         {

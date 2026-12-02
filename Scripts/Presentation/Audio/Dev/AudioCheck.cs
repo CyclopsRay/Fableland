@@ -221,7 +221,19 @@ public partial class AudioCheck : Node
         words.Add(new Word(pome, CueOwners.Projectile, "s2.seed.expire"));
         words.Add(new Word(pome, CueOwners.Projectile, "s2.seed.expire", 0, "burning"));
         words.Add(new Word("pumpking", CueOwners.Projectile, "ba.explode"));
-        words.Add(new Word("pumpking", CueOwners.Projectile, "ba.explode", 0, "dud"));
+        for (int size = 1; size <= 6; size++) words.Add(new Word("pumpking", CueOwners.Fighter, "ba.throw", size));
+        words.Add(new Word("pumpking", CueOwners.Fighter, "s1.cast"));
+        words.Add(new Word("pumpking", CueOwners.Fighter, "s1.soul", 0, null, true));
+        for (int back = 1; back <= 2; back++) words.Add(new Word("pumpking", CueOwners.Fighter, "s1.end", back));
+        for (int stack = 1; stack <= 5; stack++) words.Add(new Word("pumpking", CueOwners.Fighter, "s2.pump", stack));
+        words.Add(new Word("pumpking", CueOwners.Fighter, "shield.hit"));
+        words.Add(new Word("pumpking", CueOwners.Fighter, "shield.hit", 0, "break"));
+        words.Add(new Word("pumpking", CueOwners.Fighter, "switch.land"));
+        foreach (string ult in new[] { "ult.cast", "ult.pumpkin", "ult.pumpkin.splat", "ult.recast", "ult.mouth", "ult.blink", "ult.blast" })
+            words.Add(new Word("pumpking", CueOwners.Fighter, ult));
+        words.Add(new Word("pumpking", CueOwners.Fighter, "ult.warn", 0, null, true));
+        words.Add(new Word("pumpking", CueOwners.Fighter, "ult.prison", 0, null, true));
+        words.Add(new Word("pumpking", CueOwners.Projectile, "ba.explode", 0, "soul"));
 
         foreach (string medium in new[] { "water", "foliage", "kit", "cloud" })
         {
