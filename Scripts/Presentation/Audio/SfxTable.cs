@@ -720,7 +720,10 @@ public static class SfxTable
         Row(cleo, "ult.laser.warn", 0.6f, (c, _, _) =>
         {
             c.Medium.Sweep(c, 0f, 0.6f, T(c, 12f), T(c, 31f), 0.35f);
-            for (float at = 0f, gap = 0.12f; at < 0.58f; at += gap, gap *= 0.78f) c.Medium.Tick(c, at, 0.9f, 0.35f);
+            // Nine ticks closing in (a counted loop: the gaps shrink geometrically, so their sum
+            // converges — a loop bounded by time alone would never end).
+            float at = 0f, gap = 0.12f;
+            for (int i = 0; i < 9; i++, at += gap, gap *= 0.78f) c.Medium.Tick(c, at, 0.9f, 0.35f);
         }).Vary(1, 0f, 0.5f).Voices(2, 0.1f, 80).Level(-5f, -9f).Keyed();
 
         // It fires: a sharp bright zap over a heavy thump.

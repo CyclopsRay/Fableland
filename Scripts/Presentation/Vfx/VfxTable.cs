@@ -394,7 +394,8 @@ public static class VfxTable
         // beats around them, in her poster medium, her gold and teal.
         .Add("cleopastar", "ba.shot", new VfxDef
         {
-            Id = "cleo_flick", Archetype = VfxArchetype.Trail, Size = 18f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic,
+            // "A single, precise outward gesture": a glint at her hand, nothing more.
+            Id = "cleo_flick", Archetype = VfxArchetype.Shine, Size = 9f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic,
         })
         .Add("cleopastar", "ba.star.burst", new VfxDef
         {
@@ -469,7 +470,7 @@ public static class VfxTable
         })
         .Add("cleopastar", "ult.flick", new VfxDef
         {
-            Id = "cleo_void_flick", Archetype = VfxArchetype.Trail, Size = 22f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic,
+            Id = "cleo_void_flick", Archetype = VfxArchetype.Shine, Size = 12f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic,
         })
         .Add("cleopastar", "ult.close", new VfxDef
         {
