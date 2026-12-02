@@ -272,7 +272,7 @@ public partial class PixolotlAnimCheck : Node
         Retire(body, pad);
     }
 
-    /// <summary>Her ultimate (Tiempo Muerto, v0.15): a full ring and the press show Unity's super
+    /// <summary>Her ultimate (v0.15): a full ring and the press show Unity's super
     /// clip once, at the scene's own scale, and idle after it.</summary>
     private async Task ProbeSuper()
     {

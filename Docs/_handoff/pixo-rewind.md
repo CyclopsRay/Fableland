@@ -1,11 +1,301 @@
-# pixo-rewind — hand-off (v0.15, Pixolotl's Shift as a rewind of the whole field)
+# pixo-rewind — hand-off (v0.15: Pixolotl's Shift, her ultimate and her arrival)
 
-Branch `claude/v015-pixo-rewind-f62841`: cut from the integrator at `c772692`, and since the
-second turn **merged with the integrator at `f06be48` (v0.15.5)** — pomo, pumpking, pixo and
-cleo are in it. Unversioned commits; nothing pushed; I did not edit the version trio,
-`KNOWLEDGE.md`, `Migration.md` or `HANDOFF.md` (they are the integrator's, as merged). Sifu
-Pangda's kit is untouched (his bottle gained a `PangdaBottle.Rewind.cs` beside it, which the
-brief asked for).
+Branch `claude/v015-pixo-rewind-f62841`. Three turns, newest first below:
+**round 2** (the owner's answers, on the lead's tip `ebe1ff7`, v0.15.9) · the second turn
+(merged with the integrator at `f06be48`, v0.15.5, and fitted to the kits' final code) · the
+first turn (cut from `c772692`: the tape, and Shift as a rewind of the whole field).
+Unversioned commits; nothing pushed; I did not edit the version trio, `KNOWLEDGE.md`,
+`Migration.md` or `HANDOFF.md`. Sifu Pangda's kit is untouched (his bottle has a
+`PangdaBottle.Rewind.cs` beside it, which the first brief asked for).
+
+## Round 2 — the owner's answers (2026-12-02)
+
+Fast-forwarded to the lead's tip (`ebe1ff7`, v0.15.9) and built on it. Three changes, all
+Pixolotl's; six unversioned commits: `fa56524` (the tape's partial rewinds, Shift's scope,
+the ultimate, the arrival) · `1cc3c60` (the tape probes) · `734fd0b` (cue rows, trails and
+paper-cut figures) · `dbc8789` (Pixolotl.gdd v1.6 and the cue docs) · `0286816` (the ult's
+take for the capture tool, the pictures) · and the last, this hand-off's (the probes of the
+switches' other values, of Shift beside the ultimate, of a Tab mid-cast and of a boss's
+phase line; the check table). **This section
+supersedes, where they differ, decisions 2, 7, 11 and 22 and every mention of Tiempo Muerto
+below.**
+
+### 1. Shift takes her and her side's shots only
+
+The owner: *"It's too overpower if she can also rewind enemies using only shift. Let's refrain
+"everything" to "everything related to her"."*
+
+- **THE SWITCH is `PixolotlDef.ShiftScope`** (`Scripts/Data/CharacterTable.cs`, in her row):
+  `RewindScope.Own` — her and her own bubbles; **`RewindScope.Side`** (set) — her and every
+  *shot* of her side (her bubbles, and what another protagonist fired before the Tab);
+  `RewindScope.Field` — everything on the tape, as v0.15.6 did. It is read in one place,
+  `Pixolotl.ShiftOrder()` (`Pixolotl.Rewind.cs`). A body's `ShiftScope` property lets a check
+  or a debug page try another value on one fighter.
+- Foes, bosses, their shots, the world's waves and a loose DD stay in the present and go on
+  acting while she winds back; she is invincible meanwhile. Her arrival square (25 and 1 s
+  Trapped) therefore catches whoever stands on her route *now*, as it did before v0.15.6.
+- Everything else of Shift is as the owner kept it (trail, hold, 3 s, unspawn, outcomes,
+  arrival, look).
+- **How:** the tape now runs *partial* rewinds. `RewindTimeline.Begin(RewindOrder)` returns a
+  `Run`: the things it takes wind back in step on one cursor; everything it did not take
+  plays on and keeps being recorded. A thing is in one run at a time. Each hook says whose it
+  is (`IRewindable.RewindSide`).
+
+### 2. The ultimate — the owner's design (it replaces Tiempo Muerto, which is removed)
+
+The owner's text is quoted whole in `Docs/Pixolotl.gdd`, "Ultimate". As built
+(`PixolotlTimeBubble.cs`, numbers in `PixolotlDef.Ult*`):
+
+| Step | What happens |
+|---|---|
+| Press (full ring) | A wave to 8 m in 0.15 s — where it will land; a bubble grows from her body to that edge over **1.5 s**. Both follow her: she moves and fights through the cast |
+| The bubble forms | Everything inside that is on the tape and **not hers** is caught: a body takes **20** (`ult.catch`) and wears a cyan shell; everything caught is held still **0.5 s**. She gets back **50 %** of the HP she lost over the last 3 s |
+| The rewind | Each caught thing is wound back **3 s** along its own path at Shift's pace (2.15 s measured). It cannot move or act. Its HP follows the tape **down only**, and is **held**: damage and healing that land meanwhile are banked |
+| The release | Everything goes on from where it stands; each body's bank lands at once (and may end it); the shells burst |
+
+Tiempo Muerto's node (`PixolotlTimeout`) and its probes are gone. Kept from it: the cyan
+shell art (`pixo_shell_time.png`, `PixolotlShell`), the shell-pop strip (`pixo_seal_pop.png`,
+now on `ult.shell.pop`), the `ult.cast` ring, sound and camera push, her `super` clip, the
+`ult.seal` hit's sound and spark (now `ult.catch`), and `ult.resume`'s sound (now
+`ult.release`).
+
+**Name proposed: CAMINO DE CEMPASÚCHIL** — the marigold path laid on Día de Muertos so the
+dead can find the way back: each caught thing walks its own trail back, marked in cut paper.
+Shorter alternatives: EL REGRESO, MARCHA ATRÁS. The class is named `PixolotlTimeBubble`, so
+the name is one line in the GDD.
+
+**Her own bubbles count as "herself"** — so do a team-mate's shots and a loose DD. The
+switch is `PixolotlDef.UltTakesHerSide` (false). Reason: the banked damage needs her side's
+fire to keep flying at what is helpless; winding her own volleys back would unspawn them.
+(One bubble's `TakesHerSide` property lets a check or a debug page throw it on a single
+cast, as a body's `ShiftScope` does for Shift.)
+
+### 3. The arrival soaks, and bursts on crowd control
+
+The owner: *"on landing, she gain a bubble that reduce 75% to 0% dmg over 3s. If she receive a
+CC (crowd control) the bubble explode immediately and deal 20 dmg (just like a normal bubble
+do)"*.
+
+- The soak falls in a straight line from 75 % to 0 over 3 s and applies to everything that
+  would reach her HP — hits, a hazard's ticks, a burn (`Pixolotl.AbsorbDamage`). The shell
+  thins as it weakens.
+- **Crowd control = what takes her controls away:** a stun of **0.3 s or more** (the line the
+  stun rule already draws between a flinch and a stun), being **Trapped**, being
+  **silenced**. Not a hit's ordinary flinch, not a shove or launch, not a slow. The crowd
+  control still lands; the bubble bursts on her next frame.
+- The burst deals a bubble's 20 to every foe the bubble touches (its own 1.3 m — pixo's pop
+  reached 2.5 m). Left alone it is simply gone after 3 s, with no burst (`arrival.end`).
+
+### Decisions for the owner (round 2)
+
+R1. **"Her side" is her and her side's *shots*.** A loose DD is a body of her side and stays
+    in the present (the lead's reading). `Own` and `Field` are one word away.
+R2. **What Shift does not take is not held.** In v0.15.6 nothing acted during a rewind; now
+    foes strike at her through it. She is invincible, so it costs her nothing but it is
+    visibly different.
+R3. **She moves and fights through the 1.5 s cast** ("always center by her" only matters if
+    she can move). The alternative is a rooted channel.
+R4. **The 0.5 s stun is the tape holding them still, not a stun timer.** A held body's clocks
+    stand, so a stun set at the catch would still be whole — a second 0.5 s — when the rewind
+    lets it go. A boss's poise therefore does not shorten it.
+R5. **The rewind runs at Shift's pace**: 3 s of tape in about 2.15 s, so a caught thing is
+    helpless for about 2.65 s in all.
+R6. **"HP only reduces" is a running minimum** over the 3 s walked back: a dip inside the
+    window is applied again. The other reading (compare only with the HP of 3 s ago) is one
+    line in `WindHpDown`.
+R7. **The HP hold starts when the rewind starts**, after the 0.5 s — the catch's own 20 and
+    anything in that half second land at once. Hits on held HP still show their numbers and
+    raise their cues; only the bar waits. The bank is the net of damage and healing.
+R8. **Her heal lands as the bubble forms**, from the tape: half of (her HP 3 s ago − now), or
+    since her show-up if that is nearer.
+R9. **What is caught is what is on the tape**: bodies, the other side's shots (a shot
+    younger than 3 s is unspawned at its launch — the bubble erases a hostile volley), the
+    world's waves. Not props that take hits but are not bodies, not another realm, not what
+    is invincible, not the dead.
+R10. **A boss is caught exactly like a foe.** Three seconds back and 2.65 s helpless is a
+     lot against a boss; a share for bosses would be one number.
+R11. **A figure appears for every moment a body *used* something**: a cue it raised itself
+     named `ba.*`, `s1.*`–`s3.*`, `e.*`, `ult.*`, `shift.*`, `realm.*`, a foe's attack tell,
+     or a blow of its own. It appears when the rewind carries the body back past that
+     moment and stays to the end. Trails are laid for everything caught, shots included.
+     Colours are drawn at random from seven paper colours.
+R12. **The whole-view tape wash is Shift's alone.** Under the ultimate only what is in the
+     bubble runs back, so washing the whole picture would say something untrue.
+R13. **The ultimate cannot be cast while Shift holds her; Shift can be used while the
+     ultimate runs** (they take different things; each rewind ends by itself — probed). A
+     Tab during the cast leaves the bubble to form where it was and finish without her
+     (probed); her own 50 % heal is then **not paid**, the body it was owed to being off the
+     field. Paying it to her benched HP instead would be a few lines in `Form()`.
+R14. **A shove is not crowd control** (R-arrival): in this game a knockback leaves her
+     steering. If shoves counted, the first crab to touch her would burst the bubble and the
+     75 % curve would never be seen.
+R15. **The arrival's burst reaches what the bubble touches** (1.3 m), "just like a normal
+     bubble", and nothing at the end of its 3 s.
+
+### Engine and shared files touched in round 2
+
+- `Scripts/Gameplay/Characters/CharacterController.cs` — `CurrentHP` is now a property over
+  `_hpNow` whose setter passes `HeldHp` (4 lines). `Scripts/Foes/BaseFoe.cs` — `_hp` likewise
+  (4 lines). Both gates live in the `.Rewind.cs` partials. Nothing else in either file.
+- `Scripts/Presentation/Feel/FeelDirector.cs` — one more `AddChild` (`RewindEchoView`).
+  `FeelTable.cs` — `IsSkillMoment`, and Pixolotl's ult rows (`ult.catch`, `ult.release`).
+- `VfxTable.cs`, `SfxTable.cs` — Pixolotl's own rows only: `ult.seal` → `ult.catch`,
+  `ult.resume` → `ult.release`, `ult.pop` (a hit) → `ult.shell.pop` (a cue), a new loop
+  `ult.rewind`, `arrival.pop`'s tag `blocked` → `cc`. `VfxCheck.cs`, `AudioCheck.cs` — the
+  same names in their lists.
+- `Docs/Feedback.gdd` §6.7–6.8, one line each in `Docs/VFX.gdd` and `Docs/Audio.gdd`.
+- `Scripts/Protagonists/Pixolotl/Dev/PixolotlKitCheck.cs` — its arrival and ult stages
+  rewritten for the new designs (68 checks).
+- `Scripts/Bosses/Dev/BossFightCheck.Rewind.cs` — `ProbeTheTape` (the parts are listed
+  under "Checks" below). `PixolotlAnimCheck.cs` — a comment's words.
+  `Tools/rika/animators/pixolotl.json` — the `super` clip's note no longer names Tiempo
+  Muerto (words only; the clip and its keys are untouched).
+- New: `PixolotlTimeBubble.cs`, `RewindEchoView.cs`. Removed: `PixolotlTimeout.cs`.
+- Not touched: Cleopastar's and PumpKing's kit files; the version trio, `KNOWLEDGE.md`,
+  `Migration.md`, `HANDOFF.md`.
+
+### Caveats for KNOWLEDGE.md (v0.15, round 2)
+
+#### A timer set on a body whose ticks are held is still whole when it is let go (v0.15, pixo-rewind r2; designed around)
+- **Symptom it would have had:** the ultimate's 0.5 s stun, laid as a hit's stun at the
+  catch, would have run *after* the 2.15 s rewind — the tape switches a caught body's
+  `_Process` and `_PhysicsProcess` off, so its stun clock never moved.
+- **Rule:** when a system holds a body's ticks, anything meant to last "for the hold" is the
+  hold itself (here: the run's `Rate` stays 0 for 0.5 s), not a timer on the held body.
+
+#### A rewind that takes a thing must write where it stands, or it holds it a tick back (v0.15, pixo-rewind r2; found by the probe)
+- **Symptom:** "through the 0.5 s stun the foe must stand held where it was caught" failed
+  by 3 px: the foe snapped back one tick's walk as it was caught.
+- **Rule:** `RewindTimeline.Begin` writes one more sample for each thing it takes.
+- **Why:** samples are taken at the start of a tick, before anything moves; by the time a
+  driver starts a rewind — later in that tick, or in a frame after it — the thing has moved.
+
+#### After a partial rewind, things no longer share a clock: stamp a mark with the thing's own place (v0.15, pixo-rewind r2; designed in)
+- **Rule:** her garland's flags and the paper-cut figures are stamped with
+  `RewindTimeline.SerialOf(node)` — the thing's place on its own tape — not with a global
+  tick. A global tick counted back by a rewind was right only while every rewind took
+  everything.
+
+#### A path that lies over itself cannot be checked by "the nearest point along it" (v0.15, pixo-rewind r2; the boss check)
+- **Symptom:** the ult probe's foe walks a 4 m pen; "it moved forward along its path" fired
+  though it was going back — the nearest segment was a later pass over the same ground.
+- **Rule:** check a rewound thing against the place the run's own cursor says
+  (`Run.Rewound` → an index into the logged path), not against the nearest point.
+
+#### A probe that walks N ticks and expects a distance holds headless and fails in a window (v0.15, pixo-rewind r2; the kit check, found filming it)
+- **Symptom:** `PixolotlKitCheck` passed headless and failed 5 checks with `--shots`: "the
+  foe at the edge" was 8.5 m from where the probe *assumed* she would stop.
+- **Rule:** set a scene out from where the body actually is (read its position after the
+  walk), never from where the walk should have taken it.
+
+#### A private field can become a private property with a gate in one line — but then never by `ref` (v0.15, pixo-rewind r2; reference)
+- `private float _hp;` → `private float _hp { get => _hpNow; set => _hpNow = HeldHp(value); }`
+  keeps every `_hp -= x` in the file compiling and routes each write through one place. That
+  is the whole of the HP hold in `BaseFoe` and `CharacterController`.
+
+Re-met, already in KNOWLEDGE: a constant named `Owner` hides `Node.Owner` (CS0108, v0.10.1 —
+the 0-warnings rule caught it); a press made while flinching is lost (v0.12.11 — the probe's
+60-damage blow stunned her 0.3 s and ate the ult press; its blows now lay no stun).
+
+### Open after round 2
+
+- **The name** is the owner's to confirm.
+- **Not probed:** the ultimate with a realm open. A caught body that a realm carries off
+  is handled by the same lines of `RewindTimeline.Step` that the Shift probe exercises with
+  the whole field ("a foe carried off mid-rewind stayed put"), but no probe opens a realm
+  under her bubble. Everything else on the earlier list is now probed: both other values of
+  Shift's switch, the ultimate's switch thrown, Shift beside the ultimate, a Tab mid-cast, a
+  boss's phase line under the wind-down.
+- **A Tab mid-cast forfeits her heal** (R13) — say if it should be banked for her instead.
+- **A boss's brain keeps pressing its pad** while its body is held; one tap may fire as it is
+  let go.
+- **If the bubble catches nothing its forming is silent** (the catch's sound is each hit's).
+- **Filmed with one foe caught**: the arena's second crab stayed outside 8 m in both takes.
+- **Cleopastar's sun** may start to travel (her Shift will fire it): it then needs a
+  `CleoSun.Rewind.cs` or a word that it stays off the tape — cleo's call.
+
+### Pictures (round 2) — `Docs/_handoff/pixo-rewind/r2/`, small PNGs
+
+| File | Shows |
+|---|---|
+| `ult_strip.png` | The ultimate in the real arena (VK, Slaughter), six frames: the wave and the small bubble · the bubble grown · it forms: a crab caught in its cyan shell, the 20 and her +9 heal · the crab wound back along its ribbon · its paper-cut figure where it struck her, her bubbles flying in · further back |
+| `ult_1_cast.png` | The press: the wave's ring at 8 m, the bubble starting round her |
+| `ult_2_caught.png` | The bubble formed: the caught crab in its shell, the catch's 20, her heal |
+| `ult_3_rewind_figures.png` | Mid-rewind: the ribbon of its trail, the crab's shape in flat lime paper with its shadow, the reel-toothed rim |
+| `ult_4_released.png` | After the release |
+| `ult_dummies.png` | The same four moments on the kit check's stage: two foes inside (one at the very edge), one 11 m off left alone; +30 is her heal |
+| `arrival.png` | Her Tab arrival: the bubble as it forms · half-way, thinner · bursting on a 0.5 s stun (9 = what the soaked blow cost her, 20 = the burst) |
+| `shift_her_side.png` | Shift as the owner asked: Pomegraknight's seeds and her own volley wound back with her (the washed frames) while the crabs below go on; the seeds stop at her show-up and fly again |
+
+Round 1's pictures (`rewind_run.gif`, `rewind_run_strip.jpg`) show foes walking back with
+her: that is `ShiftScope.Field` now, not the game.
+
+### Checks (round 2)
+
+All headless under a scratch `HOME` (`user://` is never touched), on this branch's final
+tree — the one this hand-off's commit holds. `dotnet build Fableland.csproj`: **0 warnings,
+0 errors**. (Exactly: all thirteen ran on one build; after it only comments changed, in
+`BossFightCheck.Rewind.cs`, `PixolotlKitCheck.cs` and `PixolotlAnimCheck.cs`; the tree was
+built again, 0/0, and those three checks run again. Their rows are from that last run.)
+
+| Check | Result | Covers |
+|---|---|---|
+| `PixolotlKitCheck` | OK (68 checks) | her kit: bubbles, the float, Sobrecarga, the arrival's soak and burst, the ultimate on standing dummies |
+| `PixolotlAnimCheck` | OK (247 checks) | her twelve clips |
+| `BossFightCheck` | OK (472 checks, 13 boss(es)) | thirteen bosses, and `ProbeTheTape` (below) |
+| `FeedbackCheck` | OK (246 checks) | every cue row has its feel |
+| `VfxCheck` | OK (1739 checks) | every cue row has its picture |
+| `AudioCheck` | OK (1206 checks) | every cue row has its sound; the PCM budget |
+| `TestingCheck` | OK (90 checks) | Testing and the sandbox run |
+| `RunWalkCheck` | OK (2163 checks, 8 worlds) | real runs through eight worlds |
+| `FlowCheck` | OK (100 checks) | the run flow |
+| `RealmCheck` | OK (44 checks) | realms and their doors |
+| `CleopastarCheck` | OK (64 checks) | Cleopastar's kit (her star is on the tape) |
+| `PomeCheck` | OK (27 checks) | Pomegraknight's kit (his seed is on the tape) |
+| `Zone6Check` | OK (115 checks) | zone 6's foes and shots (five of them on the tape) |
+
+What that run measured (the tape's lines move a little from run to run: Shift reads real
+frame time, and a headless run's frames are not even):
+
+- the tape: 1.12 s of it wound back in 0.87 s; off the flown paths by at most 0.000 px; her longest step 0.3 m
+- the tape: 1.11 s of it wound back in 0.87 s; off the flown paths by at most 0.000 px; her longest step 0.3 m
+- the tape: let go after 0.6 s, 0.70 s wound back; she stands 0.00 px off her own path, 2.27 s of tape left behind her
+- the tape: 9 more kinds wound back 0.65 s, each on its path and on again as it flew
+- the tape: a foe carried off mid-rewind stayed put; carried off herself, her rewind ended 2 tick(s) later
+- the ult: 3 s wound back in 2.15 s after a 1.5 s cast and a 0.5 s hold; the foe within 0.000 px of the tape's place on its path
+- the tape: 95 things on it; its worst tick 48 µs recording (0 bytes allocated in 100 ticks), 85 µs rewinding (budget: gameplay under 4000 µs a frame)
+- audio budget 8.57 MB of PCM with a realm, its music, five protagonists and three foes loaded (budget 9.00 MB) · voices capped at 24 SFX + 4 UI + 4 ambience + 8 stingers
+
+**`ProbeTheTape`** (`Scripts/Bosses/Dev/BossFightCheck.Rewind.cs`), part by part:
+
+| Part | Proves |
+|---|---|
+| 1 `TapeAroundHerShowUp`, twice | Shift as the game plays it (her side): she, her volley and a team-mate's seed wound back on the paths they flew, never past her show-up; a seed, a head and a star thrown after it unspawned without a blast; **the other side's coin not held, falling on**. Then with the switch at `Field`: the coin held and wound back too |
+| 1b `TapeOwnThingsOnly` | The switch at `Own`: her bubbles wound back, a team-mate's seed flying on |
+| 2–3 `TapeLetGoAndTapeEnd` | Let go early (as the game plays it: a foe is not held); held to the tape's end |
+| 4 `TapeOfEveryKind` | Every other hook — nine more kinds — with the whole field wound |
+| 5 `TapeYieldsToARealm` | A realm's transfer wins over a rewind |
+| 6 `TapeUlt` | The ultimate on things that move: a penned crab walked back 3 s along its own path; a sleeping boss's heal taken back, its wound not given back, a heal during the rewind banked; the other side's coin wound to its launch and unspawned; her bubbles, a team-mate's seed, a foe 25 m off and she left alone; trails laid, and a paper-cut figure where the crab "used a skill"; **her Shift held beside it, and outliving it** |
+| 6b `TapeUltSwitchAndTab` | The ultimate's switch thrown on one bubble (a team-mate's seed caught and unspawned; she never); a boss's phase line stops the wind-down at the line; a Tab 0.5 s into the cast — the bubble forms where it was, takes its 20, winds back and ends without her |
+| 7 `TapeCost` | T40's full field (64 shots, 12 foes): the worst tick against the gameplay budget, and no allocation while recording |
+
+**A mutation run** — eight faults put in together, both probes run, the files put back and
+rebuilt. Each was caught by name:
+
+| Fault put in | Caught by |
+|---|---|
+| Shift takes everything though the switch says her side | "her Shift held the other side's coin", "her Shift held a foe — foes stay in the present" |
+| `Own` takes every shot on the field | "(her own things): a team-mate's seed must fly on … (held True; it went forward in 0 of 27 ticks)" |
+| Shift refuses to start beside another rewind | "her Shift, held while her ultimate winds its catch back, must run beside it" |
+| A fighter's HP is not wound down | "the boss stood at 360, was healed 80 … it must end at 390 …, not 450" |
+| The HP hold banks nothing on a foe | kit check: "a 50 blow on held HP dealt 50, moved the HP by 50 and banked 0" |
+| The bubble's switch read backwards | "a team-mate's seed inside the bubble was caught — what is hers plays on"; "with the switch thrown … (seed False)" |
+| The growing bubble follows her without asking whether she is still there | "she left mid-cast: the bubble must form where it was (Casting …)" |
+| Any hit's flinch counts as crowd control | kit check: "an ordinary hit burst the bubble", "a shove burst the bubble — a shove is not crowd control" |
+
+The phase-line probe was added after that run. It expects one exact value — the line — which
+neither "no wind-down" (10 higher) nor "no floor" (50 lower) gives.
+
 
 ## Second turn — the merge, and the tape fitted to the kits' final code
 
@@ -345,16 +635,30 @@ lists, the Shift case of `_Process`, `HandleSkill1`, `StopTape()` in
   the fix was to land two blows — the first is the bubble's.
 - **Why:** without that line the heal check would have passed on 0 HP lost and proved nothing.
 
-## For HANDOFF / Migration (one paragraph)
+## For HANDOFF / Migration (one paragraph; as of round 2)
 
-Pixolotl's Shift rewinds the field: `RewindTimeline` (Scripts/Gameplay/Combat/Rewind) tapes
-everything that travels in a fight whose party has her — fighters, foes, bosses, every
-projectile of both sides — and Shift winds it back in continuous motion, never past her
-show-up. A projectile wound past its launch is unspawned; outcomes (damage, HP, deaths,
-cooldowns) are never undone; what stays where it was put (a sun, a laser, burning ground, a
-realm and its door) is not on the tape and runs on; a realm's transfer always wins over the
-tape. A new projectile joins with a `*.Rewind.cs` beside its kit. `RewindCapture.tscn` films
-it (`--fixed-fps 60`). `40-QA.md` §2 could name `ProbeTheTape` under the boss check.
+`RewindTimeline` (Scripts/Gameplay/Combat/Rewind) tapes everything that travels in a fight
+whose party has Pixolotl — fighters, foes, bosses, every projectile of both sides, with
+bodies' HP — and winds *part* of it back as a `Run` while the rest plays on. **Shift** winds
+her and her side's shots (`PixolotlDef.ShiftScope`: Own / Side / Field), in continuous
+motion, never past her show-up; a shot wound past its launch is unspawned. **Her ultimate**
+(`PixolotlTimeBubble`; name proposed: Camino de Cempasúchil) grows a bubble to 8 m in 1.5 s
+and winds what it catches — everything not hers — back 3 s, with its HP held (`IHpHold`:
+damage and healing banked until the end) and wound down only. Outcomes are never undone;
+what stays where it was put (a sun, a laser, burning ground, a realm and its door) is not on
+the tape; a realm's transfer always wins over it. **Her Tab arrival** is a bubble that soaks
+75 % of a blow falling to 0 over 3 s and bursts for 20 on crowd control (a stun of 0.3 s or
+more, a trap, a silence). A new projectile joins the tape with a `*.Rewind.cs` beside its
+kit, which now also says whose it is (`RewindSide`). `RewindCapture.tscn` films it
+(`--fixed-fps 60`; takes `run`, `seeds`, `ult`). `40-QA.md` §2 could name `ProbeTheTape`
+under the boss check and the kit check's arrival and ult stages.
+
+**Lines of the lead's files that still describe Tiempo Muerto** (I did not edit them):
+`HANDOFF.md` lines 45 and 68, `Migration.md` lines 27, 29 and 106. The open question in two
+of them — "a foe already dashing finishes its dash through a Tiempo Muerto seal" — is gone
+with the seal: a body the new bubble catches is held by the tape, its ticks off, and is
+wound back from the middle of whatever it was doing; let go, it carries on with that from
+where it now stands (the owner: the rewind tracks position and HP, nothing else).
 
 ## Pictures (all in the repo, `Docs/_handoff/pixo-rewind/`, with a `.gdignore`)
 

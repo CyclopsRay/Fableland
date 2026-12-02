@@ -30,6 +30,9 @@ public partial class RewindEchoView : Node2D
     private const int TrailPoints = 64;
     private const int Stride = 3;                 // a point of ribbon every 0.05 s
     private const float FadeSeconds = 0.7f;
+    /// <summary>Every body's picture is its child of this name. Kept: a string turned into a
+    /// path on every noted moment would be garbage in a fight (T40 §2).</summary>
+    private static readonly NodePath SpritePath = "Sprite2D";
 
     private static readonly Color[] Paper =
     {
@@ -162,7 +165,7 @@ void fragment() {
         RewindTimeline tape = RewindTimeline.Current;
         if (tape == null || source is not CharacterBody2D body || body is not IRewindable { RewindKind: RewindKind.Body }) return;
         if (!IsInstanceValid(body) || !body.IsInsideTree() || tape.IsWinding(body)) return;
-        var sprite = body.GetNodeOrNull<Sprite2D>("Sprite2D");
+        var sprite = body.GetNodeOrNull<Sprite2D>(SpritePath);
         Texture2D texture = sprite?.Texture;
         if (texture == null) return;
 

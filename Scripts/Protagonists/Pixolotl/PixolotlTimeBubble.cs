@@ -75,6 +75,10 @@ public partial class PixolotlTimeBubble : Node2D
     public RewindTimeline.Run Run => _run;
     /// <summary>Everything it caught, bodies and shots (checks read it).</summary>
     public int CaughtCount => _run?.Members.Count ?? 0;
+    /// <summary>Whether this bubble also catches what is of her side — never herself. The
+    /// game's switch is the table's (<see cref="PixolotlDef.UltTakesHerSide"/>: no); a check or
+    /// a debug page may throw it on one bubble before it forms.</summary>
+    public bool TakesHerSide { get; set; } = CharacterTable.Pixolotl.UltTakesHerSide;
 
     public void Begin(Pixolotl owner, float damageMultiplier)
     {
@@ -175,7 +179,7 @@ public partial class PixolotlTimeBubble : Node2D
     private bool Takes(Node2D node, IRewindable thing)
     {
         if (ReferenceEquals(node, _owner)) return false;                          // only herself is not affected
-        if (!CharacterTable.Pixolotl.UltTakesHerSide && thing.RewindSide == _side) return false;   // nor what is hers
+        if (!TakesHerSide && thing.RewindSide == _side) return false;             // nor what is hers
         float reach = 0f;
         if (node is ICombatTarget body)
         {

@@ -393,7 +393,9 @@ Shift, or Shift recovery, so a body swap cannot escape their commitments.
    unspawned). It cannot move or do anything.
 4. **HP only goes down.** As a body is wound back, its HP follows the tape *downward*: a
    heal it got in those 3 s is taken back; a wound it took in those 3 s is **not** given
-   back. (A foe that evolved inside the window loses the HP the evolution gave it.)
+   back. (A foe that evolved inside the window loses the HP the evolution gave it.) A line
+   that holds a body's HP up — a boss's phase line — holds here too: the tape takes it down
+   to the line and no further, and so does the bank when it lands.
 5. **HP is held.** From the moment the rewind starts until it ends, whatever damages or
    heals a caught body is *banked*, not applied: the blow lands, shows its number and raises
    its cues, and the HP does not move. When the rewind ends the net of it lands at once —
@@ -411,8 +413,10 @@ Shift, or Shift recovery, so a body swap cannot escape their commitments.
    the dead — nothing comes back to life.
 9. **The tape winds position and HP, nothing else**: not cooldowns, ammo or ult charge.
 10. The bubble belongs to the arena, not her body: a Tab switch or her death mid-way strands
-    nothing, and a fight that ends hands everything back. Her Shift may run at the same time
-    (it takes other things).
+    nothing, and a fight that ends hands everything back. If she leaves during the cast the
+    bubble stops following, forms where it was and does all the rest without her — only her
+    own heal is not paid, the body it was owed to being off the field. Her Shift may run at
+    the same time (it takes other things), and each of the two rewinds ends by itself.
 
 **The switch for "what is hers".** `PixolotlDef.UltTakesHerSide` (false): set true, the
 bubble also takes her own bubbles, a team-mate's shots and a loose DD — "everything", to the

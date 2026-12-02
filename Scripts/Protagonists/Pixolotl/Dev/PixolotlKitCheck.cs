@@ -19,15 +19,19 @@ using Godot;
 /// - <b>reach</b>: a foe whose top passes 0.75 m under a level bubble — outside the drawn bubble
 ///   (0.45 m), inside its foe trigger (1 m) — is hit once, by a ranged hit named
 ///   <c>pixolotl / ba.bubble</c>.
-/// - <b>arrival</b>: switched in, she is sealed in a bubble that swallows the first hit whole
-///   (no HP, no shove) and pops, hitting the foe beside her and not the one 6 m away; the next
-///   hit lands; untouched, the bubble pops by itself after 2 s.
+/// - <b>arrival</b> (the owner's, 2026-12-02): switched in, she wears a bubble that soaks 75 %
+///   of what would reach her HP, falling in a straight line to 0 over 3 s; an ordinary hit and
+///   a shove leave it up; crowd control — a stun of 0.3 s or more, a trap, a silence — still
+///   lands and bursts it for a bubble's 20 on the foe it touches, not the one 6 m away; left
+///   alone it is simply gone after 3 s.
 /// - <b>float</b>: her jump still peaks at 8 m, but she floats down (about 0.75 s instead of
 ///   0.5); holding Down she drops at full gravity; on the ground her sprite hovers.
-/// - <b>ult</b> (Tiempo Muerto, a proposal): with less than a full ring the press does nothing;
-///   with it, the ring is spent, foes within 8 m (counting their hit circles) are sealed —
-///   stunned, Trapped, silenced, a cyan bubble on each — and one 11 m away is not; 3.4 s after
-///   the cast every seal pops for its damage and lets go.
+/// - <b>ult</b> (the owner's design, 2026-12-02): with less than a full ring the press does
+///   nothing; with it, the ring is spent and a bubble grows for 1.5 s, following her; as it
+///   forms, foes within 8 m (counting their hit circles) take 20 and are held — one 11 m away
+///   is not — and she gets back half of what the last 3 s cost her; their HP is then held (a
+///   blow is banked and lands at the release) while the tape winds them back. Things that
+///   move are the boss check's (<c>ProbeTheTape</c>, part 6).
 ///
 /// In a window with <c>-- --shots=/abs/dir</c> it saves a picture of each stage at the moments
 /// that show it (<c>stage_NN.png</c>), under a camera of its own: the captures in

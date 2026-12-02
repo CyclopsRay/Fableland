@@ -17,6 +17,8 @@ using Fableland.Realms;
 ///    back along it; nobody jumps; what was fired after her show-up is unspawned where it was
 ///    born; she stops where she showed up; what was older stands exactly where it was at that
 ///    moment and then flies on exactly as it did. Half the HP she lost since comes back.
+/// 1b. <b>The switch's third value.</b> With Shift on her own things only, her bubbles are
+///    wound back and a team-mate's seed flies on.
 /// 2. <b>Let go early.</b> She stops part-way along her own path, and the tape behind her is
 ///    shorter by what was wound.
 /// 3. <b>The tape's own end.</b> On the field longer than the tape, she goes back the tape's
@@ -29,7 +31,12 @@ using Fableland.Realms;
 /// 5. <b>A realm's word stands.</b> A body carried across a realm's gap while the tape holds
 ///    it stays where it was put; if it is Pixolotl, her rewind ends there.
 /// 6. <b>Her ultimate.</b> What its bubble catches is held 0.5 s, then wound back 3 s with its
-///    HP held and wound down only; what is hers, what is outside and she herself play on.
+///    HP held and wound down only; what is hers, what is outside and she herself play on. Her
+///    Shift, held meanwhile, runs beside it and outlives it.
+/// 6b. <b>Her ultimate's switch; a phase line; a Tab mid-cast.</b> The switch thrown on one
+///    bubble, what is of her side is caught too (never she); a boss's phase line stops the
+///    wind-down; and when a Tab takes her off the field while the bubble grows, it forms where
+///    it was and finishes without her.
 /// 7. <b>Cost.</b> A full field on the tape (64 shots, 12 foes), measured against T40.
 ///
 /// Since the owner's answers (2026-12-02) the game's Shift takes her and her side's shots only
@@ -67,6 +74,10 @@ public partial class BossFightCheck
         await Strike(stage);
 
         stage = BuildStage(0f, 6000f * Dp);
+        await TapeOwnThingsOnly(stage, tape);
+        await Strike(stage);
+
+        stage = BuildStage(0f, 6000f * Dp);
         await TapeLetGoAndTapeEnd(stage, tape);
         await Strike(stage);
 
@@ -80,6 +91,10 @@ public partial class BossFightCheck
 
         stage = BuildStage(0f, 6000f * Dp);
         await TapeUlt(stage, tape);
+        await Strike(stage);
+
+        stage = BuildStage(0f, 6000f * Dp);
+        await TapeUltSwitchAndTab(stage, tape);
         await Strike(stage);
 
         stage = BuildStage(0f, 6000f * Dp);
@@ -315,6 +330,50 @@ public partial class BossFightCheck
         }
         Expect(drift < 0.01f, $"{T}: flying on after the rewind, a shot strayed {drift:0.000} px from the path it flew the first time");
         Expect(!her.ControlsLocked, $"{T}: 20 ticks after the arrival her controls are still locked");
+        pad.ReleaseAll();
+        _pads.Remove(pad);
+    }
+
+    // ---------------------------------------------------------------- 1b. the switch's third value
+
+    /// <summary><see cref="RewindScope.Own"/>: her and her own bubbles — a team-mate's seed,
+    /// though it is of her side, flies on.</summary>
+    private async Task TapeOwnThingsOnly(Node2D stage, RewindTimeline tape)
+    {
+        const string T = "the tape (her own things)";
+        Pixolotl her = PadPixolotl(stage, 3000f * Dp, out VirtualPad pad);
+        her.ShiftScope = RewindScope.Own;
+        await Ticks(50);
+        pad.Tap(ControlAction.Attack);
+        await Ticks(20);
+        PomeSeed seed = ThrowSeed(stage, new Vector2(2000f * Dp, FloorY - Units.Px(60f)), new Vector2(Units.Px(2f), -Units.Px(10f)));
+        await Ticks(20);
+        int volley = LiveBubbles(GetTree());
+        pad.Hold(ControlAction.Skill1);
+        for (int i = 0; i < 40 && !her.Rewinding; i++) await Ticks(1);
+        Expect(her.Rewinding, $"{T}: Shift held for 40 ticks, and the tape is not running back");
+        bool seedHeld = false, bubbleWound = false;
+        int seedTicks = 0, seedFlew = 0;
+        Vector2 seedLast = seed.GlobalPosition;
+        for (int i = 0; i < 30 && her.Rewinding; i++)
+        {
+            await Ticks(1);
+            if (IsInstanceValid(seed) && !seed.IsQueuedForDeletion())
+            {
+                seedTicks++;
+                seedHeld |= tape.IsWinding(seed) || !seed.IsPhysicsProcessing();
+                if (seed.GlobalPosition.X > seedLast.X) seedFlew++;     // thrown to the right: forward is +X
+                seedLast = seed.GlobalPosition;
+            }
+            foreach (Node node in GetTree().GetNodesInGroup("pixolotl_bubble"))
+                if (node is PixolotlBubble { Active: true } live) bubbleWound |= tape.IsWinding(live);
+        }
+        pad.ReleaseAll();
+        for (int i = 0; i < 20 && her.Rewinding; i++) await Ticks(1);
+        Expect(volley > 0 && bubbleWound, $"{T}: her own bubbles ({volley} out) must be wound back with her");
+        Expect(!seedHeld && seedTicks >= 20 && seedFlew == seedTicks,
+            $"{T}: a team-mate's seed must fly on with the switch on her own things (held {seedHeld}; it went forward in {seedFlew} of {seedTicks} ticks)");
+        Expect(!her.Rewinding && !tape.Rewinding, $"{T}: let go, her Shift did not end");
         pad.ReleaseAll();
         _pads.Remove(pad);
     }
@@ -644,7 +703,8 @@ public partial class BossFightCheck
         float worstOff = 0f;
         bool coinGone = false;
         Vector2 coinLast = coin.GlobalPosition;
-        float herX = her.GlobalPosition.X;
+        float herX = her.GlobalPosition.X, movedFreely = 0f;
+        bool shiftDuringUlt = false;
         pad.Hold(ControlAction.MoveRight);
         int rewindTicks = 0;
         for (; rewindTicks < 400 && bubble.Stage == PixolotlTimeBubble.Phase.Rewinding; rewindTicks++)
@@ -655,6 +715,9 @@ public partial class BossFightCheck
             int back = Mathf.Min((int)cursor, formed);
             Vector2 expected = nearPath[formed + 1 - back].Lerp(nearPath[Mathf.Max(0, formed - back)], cursor - (int)cursor);
             worstOff = Mathf.Max(worstOff, near.GlobalPosition.DistanceTo(expected));
+            if (rewindTicks == 40) movedFreely = her.GlobalPosition.X - herX;
+            if (rewindTicks == 44) pad.Hold(ControlAction.Skill1);        // her Shift, while her ultimate runs
+            if (rewindTicks == 70) shiftDuringUlt = her.Rewinding && tape.IsWinding(her) && tape.IsWinding(near);
             if (rewindTicks == 20)
             {
                 pad.ReleaseAll();
@@ -664,14 +727,16 @@ public partial class BossFightCheck
             if (IsInstanceValid(coin) && !coin.IsQueuedForDeletion()) coinLast = coin.GlobalPosition;
             else coinGone = true;
         }
-        pad.ReleaseAll();
+        // Her Shift stays held past her ultimate's end: its arrival (a hit on what stands by
+        // her) must not land in the numbers read below.
         float seconds = rewindTicks * Tick;
         GD.Print($"boss  the ult: {def.UltRewindSeconds:0.#} s wound back in {seconds:0.00} s after a {def.UltCastSeconds:0.#} s cast and a {def.UltCatchStunSeconds:0.#} s hold; the foe within {worstOff:0.000} px of the tape's place on its path");
         Expect(bubble.Stage == PixolotlTimeBubble.Phase.Over, $"{T}: the rewind did not end by itself ({bubble.Stage})");
         Expect(echoes != null && echoes.ShownFigures >= 1, $"{T}: the foe was carried back past the moment it used a skill, and no paper-cut figure appeared there");
         Expect(worstOff < 0.75f, $"{T}: the caught foe was {worstOff:0.00} px from the tape's place on its path while it was wound back");
         Expect(seconds > 1.6f && seconds < 2.8f, $"{T}: 3 s of tape took {seconds:0.00} s to wind back at Shift's pace");
-        Expect(her.GlobalPosition.X - herX > Units.Px(1f), $"{T}: she moved {M(her.GlobalPosition.X - herX)} m while they were wound back — only she is not affected");
+        Expect(movedFreely > Units.Px(1f), $"{T}: she moved {M(movedFreely)} m while they were wound back — only she is not affected");
+        Expect(shiftDuringUlt, $"{T}: her Shift, held while her ultimate winds its catch back, must run beside it — a thing is in one rewind, and they take different things");
 
         // The release: 3 s back; HP down only; what was banked lands.
         Expect(near.GlobalPosition.DistanceTo(nearPath[formed + 1 - 180]) < 1f,
@@ -684,10 +749,102 @@ public partial class BossFightCheck
         Expect(coinGone && coinLast.DistanceTo(coinBirth) < Units.Px(1f),
             $"{T}: the other side's coin, 0.6 s old, must be wound to its launch and unspawned (gone {coinGone}, last seen {M(coinLast.DistanceTo(coinBirth))} m from its launch)");
         Expect(Mathf.IsEqualApprox(farHp, far.CurrentHp), $"{T}: the foe outside the bubble lost HP");
+        // Two rewinds side by side end one by one: her ultimate's end leaves her Shift running.
+        Expect(her.Rewinding && tape.IsWinding(her) && tape.Rewinding, $"{T}: her ultimate's end stopped her Shift (still held) — each rewind ends by itself");
+        pad.ReleaseAll();
+        for (int i = 0; i < 20 && her.Rewinding; i++) await Ticks(1);
+        Expect(!her.Rewinding && !tape.IsWinding(her) && !tape.Rewinding, $"{T}: let go after her ultimate was over, her Shift did not end");
         await Ticks(40);
         Expect(GetTree().Root.FindChild("PixolotlTimeBubble", true, false) == null, $"{T}: the bubble's node outlived its fade");
         pad.ReleaseAll();
         _pads.Remove(pad);
+    }
+
+    // ---------------------------------------------------------------- 6b. her ultimate's switch; a Tab mid-cast
+
+    /// <summary>Cases the game does not play by default or every time: the ultimate's own
+    /// switch thrown on one bubble (what is of her side is caught too — never she); a boss
+    /// whose phase line holds its HP up (the wind-down stops at the line); and a Tab that takes
+    /// her body off the field while the bubble is still growing (it forms where it was,
+    /// catches, winds back and ends without her).</summary>
+    private async Task TapeUltSwitchAndTab(Node2D stage, RewindTimeline tape)
+    {
+        const string T = "the ult (its switch; a Tab mid-cast)";
+        PixolotlDef def = CharacterTable.Pixolotl;
+        float x = 3000f * Dp;
+        Pixolotl her = PadPixolotl(stage, x, out VirtualPad pad);
+        (CharacterController boss, _) = StageAsleep(stage, BossTable.PumpKing, new Vector2(x + Units.Px(4f), FloorY - 32f * Dp));
+        Pen(stage, x - Units.Px(7f), x - Units.Px(3f));
+        CrabFoe near = Crab(stage, x - Units.Px(5f), 1, 41);
+        await Ticks(160);
+        // The boss: hurt, then healed 80, both inside the window the rewind will walk; a
+        // phase line 50 over its low point. Caught at low + 60, the tape would take it to low.
+        boss.TakeHit(new HitInfo(200f, Vector2.Zero, 0f), boss.GlobalPosition);
+        float bossLow = boss.CurrentHP;
+        await Ticks(10);
+        boss.Heal(80f);
+        boss.SetHpFloor("probe", bossLow + 50f);
+        Expect(!def.UltTakesHerSide, $"{T}: the game's ultimate takes her side's things too; the owner asked that only she is spared, and her things were read as hers");
+
+        async Task<PixolotlTimeBubble> Cast()
+        {
+            her.GainUltCharge(her.MaxUltCharge);
+            pad.Tap(ControlAction.Ult);
+            for (int i = 0; i < 30 && her.UltCharge > 0f; i++) await Ticks(1);
+            return GetTree().Root.FindChild("PixolotlTimeBubble", true, false) as PixolotlTimeBubble;
+        }
+
+        // 1. The switch thrown: a team-mate's seed inside is caught with the foe.
+        PixolotlTimeBubble bubble = await Cast();
+        Expect(bubble != null, $"{T}: a full ring and a press cast no bubble");
+        if (bubble == null) return;
+        bubble.TakesHerSide = true;
+        await Ticks(50);
+        Vector2 seedBirth = her.FeedbackCenter + new Vector2(Units.Px(1.5f), -Units.Px(4f));
+        PomeSeed seed = ThrowSeed(stage, seedBirth, new Vector2(0f, -Units.Px(8f)));
+        for (int i = 0; i < 80 && bubble.Stage == PixolotlTimeBubble.Phase.Casting; i++) await Ticks(1);
+        bool seedThere = IsInstanceValid(seed) && !seed.IsQueuedForDeletion();
+        Expect(bubble.Stage == PixolotlTimeBubble.Phase.Caught && seedThere && tape.IsWinding(seed) && tape.IsWinding(near),
+            $"{T}: with the switch thrown, a team-mate's seed inside the bubble is caught with the foe (formed {bubble.Stage}, seed {seedThere && tape.IsWinding(seed)}, foe {tape.IsWinding(near)})");
+        Expect(!tape.IsWinding(her) && her.IsPhysicsProcessing() && !her.ControlsLocked, $"{T}: with the switch thrown she is caught herself — only herself is never affected");
+        float bossCaught = boss.CurrentHP;
+        Expect(tape.IsWinding(boss) && Mathf.Abs(bossCaught - (bossLow + 80f - def.UltCatchDamage)) < 0.5f,
+            $"{T}: the boss stood at {bossLow:0}, was healed 80 and caught: it must be held at {bossLow + 80f - def.UltCatchDamage:0} ({bossCaught:0}, caught {tape.IsWinding(boss)}) — the probe's premise");
+        Vector2 seedLast = seedThere ? seed.GlobalPosition : seedBirth + new Vector2(0f, Units.Px(99f));
+        for (int i = 0; i < 400 && bubble.Stage != PixolotlTimeBubble.Phase.Over; i++)
+        {
+            await Ticks(1);
+            if (IsInstanceValid(seed) && !seed.IsQueuedForDeletion()) seedLast = seed.GlobalPosition;
+        }
+        Expect(bubble.Stage == PixolotlTimeBubble.Phase.Over && !tape.Rewinding, $"{T}: the rewind did not end by itself ({bubble.Stage})");
+        Expect((!IsInstanceValid(seed) || seed.IsQueuedForDeletion()) && seedLast.DistanceTo(seedBirth) < Units.Px(1f),
+            $"{T}: the seed, 0.6 s old, must be wound to its launch and unspawned (last seen {M(seedLast.DistanceTo(seedBirth))} m from it)");
+        Expect(Mathf.Abs(boss.CurrentHP - (bossLow + 50f)) < 0.5f,
+            $"{T}: a boss's phase line at {bossLow + 50f:0} holds its HP up — caught at {bossCaught:0} with {bossLow:0} on the tape behind it, it must end at the line, not {boss.CurrentHP:0}");
+        boss.ClearHpFloor("probe");
+        await Ticks(40);
+        Expect(GetTree().Root.FindChild("PixolotlTimeBubble", true, false) == null, $"{T}: the bubble's node outlived its fade");
+
+        // 2. A Tab takes her away 0.5 s into the cast, as GameManager does it.
+        bubble = await Cast();
+        Expect(bubble != null, $"{T}: the second cast made no bubble");
+        if (bubble == null) return;
+        await Ticks(30);
+        Vector2 castAt = bubble.GlobalPosition;
+        her.NotifySwitchedOut();
+        her.QueueFree();
+        _pads.Remove(pad);
+        float nearHp = near.CurrentHp;
+        for (int i = 0; i < 80 && bubble.Stage == PixolotlTimeBubble.Phase.Casting; i++) await Ticks(1);
+        Expect(bubble.Stage == PixolotlTimeBubble.Phase.Caught && bubble.GlobalPosition.DistanceTo(castAt) < 0.01f,
+            $"{T}: she left mid-cast: the bubble must form where it was ({bubble.Stage}, {M(bubble.GlobalPosition.DistanceTo(castAt))} m off)");
+        Expect(tape.IsWinding(near) && Mathf.Abs(nearHp - near.CurrentHp - def.UltCatchDamage) < 0.01f,
+            $"{T}: without her the catch still takes the foe (caught {tape.IsWinding(near)}) and {def.UltCatchDamage:0} HP ({nearHp - near.CurrentHp:0.#} taken)");
+        for (int i = 0; i < 400 && bubble.Stage != PixolotlTimeBubble.Phase.Over; i++) await Ticks(1);
+        Expect(bubble.Stage == PixolotlTimeBubble.Phase.Over && !tape.Rewinding && !tape.IsWinding(near) && near.IsPhysicsProcessing() && !near.HpHeld,
+            $"{T}: without her the rewind must end and hand the foe back ({bubble.Stage}, held {near.HpHeld})");
+        await Ticks(40);
+        Expect(GetTree().Root.FindChild("PixolotlTimeBubble", true, false) == null, $"{T}: without her the bubble's node outlived its fade");
     }
 
     // ---------------------------------------------------------------- 7. cost
