@@ -1,4 +1,4 @@
-[gd_scene load_steps=162 format=3]
+[gd_scene load_steps=188 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Protagonists/Pomegraknight/Pomegraknight.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Scenes/PomeSeed.tscn" id="2"]
@@ -14,6 +14,9 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pomegraknight/Pome_tornado/Pome_tornado.png" id="12"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pomegraknight/Pome_levelup/rika_3b353396.png" id="13"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pomegraknight/Pome_ignite/Pome_ignite.png" id="14"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pomegraknight/Pome_tornado/Pome_tornado_in.png" id="tornado_in_sheet"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pomegraknight/Pome_tornado/Pome_tornado_loop.png" id="tornado_loop_sheet"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pomegraknight/Pome_tornado/Pome_tornado_out.png" id="tornado_out_sheet"]
 
 [sub_resource type="RectangleShape2D" id="1"]
 size = Vector2(96, 128)
@@ -545,6 +548,14 @@ tracks/0/keys = {
 "update": 1,
 "values": [SubResource("2")]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
 
 [sub_resource type="Animation" id="132"]
 resource_name = "idle"
@@ -557,6 +568,14 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [SubResource("2"), SubResource("3"), SubResource("2"), SubResource("4"), SubResource("3"), SubResource("2"), SubResource("3"), SubResource("2"), SubResource("4"), SubResource("3"), SubResource("2"), SubResource("4"), SubResource("5"), SubResource("6"), SubResource("7"), SubResource("8"), SubResource("9"), SubResource("10"), SubResource("11"), SubResource("12"), SubResource("13"), SubResource("14"), SubResource("15"), SubResource("16"), SubResource("17"), SubResource("16"), SubResource("15"), SubResource("14"), SubResource("13"), SubResource("14"), SubResource("13"), SubResource("14"), SubResource("13"), SubResource("14"), SubResource("13"), SubResource("14"), SubResource("13"), SubResource("14"), SubResource("13"), SubResource("14"), SubResource("16"), SubResource("17"), SubResource("7"), SubResource("6"), SubResource("5"), SubResource("4"), SubResource("2"), SubResource("3"), SubResource("2"), SubResource("3"), SubResource("2"), SubResource("4"), SubResource("5"), SubResource("3")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
 }
 
 [sub_resource type="Animation" id="133"]
@@ -571,6 +590,14 @@ tracks/0/keys = {
 "update": 1,
 "values": [SubResource("18"), SubResource("19"), SubResource("20"), SubResource("21"), SubResource("22"), SubResource("23"), SubResource("24"), SubResource("25"), SubResource("26"), SubResource("27"), SubResource("28"), SubResource("29")]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
 
 [sub_resource type="Animation" id="134"]
 resource_name = "jump"
@@ -582,6 +609,14 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [SubResource("30"), SubResource("31"), SubResource("32"), SubResource("33"), SubResource("34"), SubResource("35"), SubResource("36"), SubResource("37"), SubResource("38"), SubResource("39"), SubResource("40"), SubResource("41"), SubResource("42"), SubResource("43")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
 }
 
 [sub_resource type="Animation" id="135"]
@@ -596,6 +631,14 @@ tracks/0/keys = {
 "update": 1,
 "values": [SubResource("44"), SubResource("45"), SubResource("46"), SubResource("47")]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
 
 [sub_resource type="Animation" id="136"]
 resource_name = "dead"
@@ -607,6 +650,14 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [SubResource("48"), SubResource("49"), SubResource("50"), SubResource("51"), SubResource("52"), SubResource("53"), SubResource("54"), SubResource("55"), SubResource("56"), SubResource("57"), SubResource("58"), SubResource("59")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
 }
 
 [sub_resource type="Animation" id="137"]
@@ -620,6 +671,14 @@ tracks/0/keys = {
 "update": 1,
 "values": [SubResource("60"), SubResource("61"), SubResource("62"), SubResource("63"), SubResource("64"), SubResource("65")]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
 
 [sub_resource type="Animation" id="138"]
 resource_name = "slash2"
@@ -631,6 +690,14 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
 "values": [SubResource("66"), SubResource("67"), SubResource("68"), SubResource("69")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
 }
 
 [sub_resource type="Animation" id="139"]
@@ -644,6 +711,14 @@ tracks/0/keys = {
 "update": 1,
 "values": [SubResource("70"), SubResource("71"), SubResource("72"), SubResource("73"), SubResource("74")]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
 
 [sub_resource type="Animation" id="140"]
 resource_name = "slash1_burning"
@@ -655,6 +730,14 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [SubResource("75"), SubResource("76"), SubResource("77"), SubResource("78"), SubResource("79"), SubResource("80"), SubResource("81")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
 }
 
 [sub_resource type="Animation" id="141"]
@@ -668,6 +751,14 @@ tracks/0/keys = {
 "update": 1,
 "values": [SubResource("82"), SubResource("83"), SubResource("84"), SubResource("85")]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
 
 [sub_resource type="Animation" id="142"]
 resource_name = "slash3_burning"
@@ -679,6 +770,14 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
 "values": [SubResource("85"), SubResource("86"), SubResource("87"), SubResource("88")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
 }
 
 [sub_resource type="Animation" id="143"]
@@ -693,6 +792,14 @@ tracks/0/keys = {
 "update": 1,
 "values": [SubResource("89"), SubResource("90"), SubResource("91"), SubResource("92"), SubResource("93"), SubResource("94"), SubResource("95"), SubResource("96"), SubResource("97"), SubResource("98"), SubResource("92"), SubResource("93"), SubResource("94"), SubResource("95"), SubResource("96"), SubResource("97"), SubResource("98"), SubResource("99"), SubResource("100"), SubResource("101"), SubResource("102"), SubResource("103"), SubResource("104")]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
 
 [sub_resource type="Animation" id="144"]
 resource_name = "erupt"
@@ -704,6 +811,14 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 1,
 "values": [SubResource("2")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
 }
 
 [sub_resource type="Animation" id="145"]
@@ -717,6 +832,14 @@ tracks/0/keys = {
 "update": 1,
 "values": [SubResource("105"), SubResource("106"), SubResource("107"), SubResource("108"), SubResource("109"), SubResource("110"), SubResource("111"), SubResource("112"), SubResource("113"), SubResource("114"), SubResource("115"), SubResource("116"), SubResource("117"), SubResource("118"), SubResource("119"), SubResource("120")]
 }
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
 
 [sub_resource type="Animation" id="146"]
 resource_name = "ignite"
@@ -728,6 +851,155 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [SubResource("121"), SubResource("122"), SubResource("123"), SubResource("124"), SubResource("125"), SubResource("126"), SubResource("127"), SubResource("128"), SubResource("129"), SubResource("130"), SubResource("123"), SubResource("122")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
+
+[sub_resource type="AtlasTexture" id="tornado_in_00"]
+atlas = ExtResource("tornado_in_sheet")
+region = Rect2(0, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_in_01"]
+atlas = ExtResource("tornado_in_sheet")
+region = Rect2(192, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_in_02"]
+atlas = ExtResource("tornado_in_sheet")
+region = Rect2(384, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_in_03"]
+atlas = ExtResource("tornado_in_sheet")
+region = Rect2(576, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_in_04"]
+atlas = ExtResource("tornado_in_sheet")
+region = Rect2(0, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_in_05"]
+atlas = ExtResource("tornado_in_sheet")
+region = Rect2(192, 192, 192, 192)
+
+[sub_resource type="Animation" id="tornado_in_clip"]
+resource_name = "tornado_in"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0667, 0.1333, 0.2, 0.2667, 0.3333),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("tornado_in_00"), SubResource("tornado_in_01"), SubResource("tornado_in_02"), SubResource("tornado_in_03"), SubResource("tornado_in_04"), SubResource("tornado_in_05")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [2.026786]
+}
+
+[sub_resource type="AtlasTexture" id="tornado_loop_00"]
+atlas = ExtResource("tornado_loop_sheet")
+region = Rect2(0, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_loop_01"]
+atlas = ExtResource("tornado_loop_sheet")
+region = Rect2(192, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_loop_02"]
+atlas = ExtResource("tornado_loop_sheet")
+region = Rect2(384, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_loop_03"]
+atlas = ExtResource("tornado_loop_sheet")
+region = Rect2(576, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_loop_04"]
+atlas = ExtResource("tornado_loop_sheet")
+region = Rect2(0, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_loop_05"]
+atlas = ExtResource("tornado_loop_sheet")
+region = Rect2(192, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_loop_06"]
+atlas = ExtResource("tornado_loop_sheet")
+region = Rect2(384, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_loop_07"]
+atlas = ExtResource("tornado_loop_sheet")
+region = Rect2(576, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_loop_08"]
+atlas = ExtResource("tornado_loop_sheet")
+region = Rect2(0, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_loop_09"]
+atlas = ExtResource("tornado_loop_sheet")
+region = Rect2(192, 384, 192, 192)
+
+[sub_resource type="Animation" id="tornado_loop_clip"]
+resource_name = "tornado_loop"
+length = 0.6667
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0667, 0.1333, 0.2, 0.2667, 0.3333, 0.4, 0.4667, 0.5333, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("tornado_loop_00"), SubResource("tornado_loop_01"), SubResource("tornado_loop_02"), SubResource("tornado_loop_03"), SubResource("tornado_loop_04"), SubResource("tornado_loop_05"), SubResource("tornado_loop_06"), SubResource("tornado_loop_07"), SubResource("tornado_loop_08"), SubResource("tornado_loop_09")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [2.026786]
+}
+
+[sub_resource type="AtlasTexture" id="tornado_out_00"]
+atlas = ExtResource("tornado_out_sheet")
+region = Rect2(0, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_out_01"]
+atlas = ExtResource("tornado_out_sheet")
+region = Rect2(192, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_out_02"]
+atlas = ExtResource("tornado_out_sheet")
+region = Rect2(384, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="tornado_out_03"]
+atlas = ExtResource("tornado_out_sheet")
+region = Rect2(576, 0, 192, 192)
+
+[sub_resource type="Animation" id="tornado_out_clip"]
+resource_name = "tornado_out"
+length = 0.3333
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("tornado_out_00"), SubResource("tornado_out_01"), SubResource("tornado_out_02"), SubResource("tornado_out_03")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [2.026786]
 }
 
 [sub_resource type="AnimationLibrary" id="147"]
@@ -747,7 +1019,10 @@ _data = {
 "tornado": SubResource("143"),
 "erupt": SubResource("144"),
 "levelup": SubResource("145"),
-"ignite": SubResource("146")
+"ignite": SubResource("146"),
+"tornado_in": SubResource("tornado_in_clip"),
+"tornado_loop": SubResource("tornado_loop_clip"),
+"tornado_out": SubResource("tornado_out_clip")
 }
 
 [node name="Pomegraknight" type="CharacterBody2D"]
