@@ -82,8 +82,7 @@ public partial class BossFightCheck : Node
             Engine.PhysicsTicksPerSecond = ticksPerSecond * SpeedUp;
             Engine.TimeScale = SpeedUp;
             await Ticks(1);          // every stage starts at the same point of a tick
-            await ProbeHeadOnTheFlat();
-            await ProbeHeadOnASlope();
+            await ProbeHeadBurstsOnContact();
             await ProbeWalkingASlope();
             await ProbeSides();
             await ProbeSwimmingTakesSides();
@@ -238,103 +237,118 @@ public partial class BossFightCheck : Node
         return head;
     }
 
-    // ---------------------------------------------------------------- 3a. the head on level ground
+    // ---------------------------------------------------------------- 3a. the head bursts on contact
 
-    /// <summary>Thrown level along flat ground the head must bounce, settle into a roll that
-    /// the roll friction slows at 3 m/s², stop, and then go off — not die where it lands.</summary>
-    private async Task ProbeHeadOnTheFlat()
+    /// <summary>The head's collision circle, world px (its scene's, times its node's scale).</summary>
+    private static float HeadRadius(PumpKingHead head)
     {
-        Node2D stage = BuildStage(0f, 4000f * Dp);
-        float neck = Units.Px(1.5f);
-
-        // A level throw at the kit's launch speed: bounce, then whatever is left rolls.
-        PumpKingHead thrown = LaunchHead(stage, new Vector2(400f * Dp, FloorY - neck), new Vector2(Units.Px(16f), 0f));
-        float startX = thrown.GlobalPosition.X;
-        int alive = 0;
-        float lastX = startX;
-        while (GodotObject.IsInstanceValid(thrown) && !thrown.Exploded && alive < 60 * 12)
-        {
-            lastX = thrown.GlobalPosition.X;
-            await Ticks(1);
-            alive++;
-        }
-        float thrownTravel = lastX - startX;
-        Expect(alive < 60 * 12, "head on the flat: a thrown head never went off (it must come to rest and explode)");
-        Expect(thrownTravel > Units.Px(3f) && thrownTravel < Units.Px(14f),
-            $"head on the flat: a level 16 m/s throw travelled {M(thrownTravel)} m; expected a few metres of flight and bounce");
-        await Ticks(60);
-
-        // Set down already rolling at the roll cap: it must cover ground, slowing at the roll
-        // friction, instead of losing 15% of its speed every tick (the pre-v0.10.11 bug).
-        float roll = Units.Px(6f);
-        // Resting on the floor (radius 22 + a hair): dropped from any height it would
-        // bounce first, and a bounce keeps only 85% of its speed.
-        PumpKingHead rolling = LaunchHead(stage, new Vector2(400f * Dp, FloorY - 22.1f * Dp), new Vector2(roll, 0f));
-        await Ticks(2);
-        float from = rolling.GlobalPosition.X;
-        await Ticks(30);
-        float halfSecond = rolling.GlobalPosition.X - from;
-        // v0 = 6 m/s, a = −3 m/s²: 0.5 s covers 6·0.5 − ½·3·0.25 = 2.6 m.
-        float expected = roll * 0.5f - 0.5f * Units.Px(3f) * 0.25f;
-        Expect(Mathf.Abs(halfSecond - expected) < Units.Px(0.5f),
-            $"head on the flat: rolling at 6 m/s it covered {M(halfSecond)} m in half a second; the roll friction (3 m/s²) gives {M(expected)} m");
-        int rolledTicks = 32;
-        while (GodotObject.IsInstanceValid(rolling) && !rolling.Exploded && rolledTicks < 60 * 12)
-        {
-            lastX = rolling.GlobalPosition.X;
-            await Ticks(1);
-            rolledTicks++;
-        }
-        float rolled = lastX - (from - roll * 2f * Tick);
-        // 6 m/s against 3 m/s² stops in 2 s after 6 m, then sits still 0.5 s before going off.
-        Expect(Mathf.Abs(rolled - Units.Px(6f)) < Units.Px(1f), $"head on the flat: a 6 m/s roll ran {M(rolled)} m before stopping; expected about 6 m");
-        Expect(rolledTicks > 60 * 2 && rolledTicks < 60 * 4, $"head on the flat: a 6 m/s roll went off after {rolledTicks * Tick:0.0} s; expected about 2.5 s");
-
-        GD.Print($"  boss     head, flat     a level 16 m/s throw carries {M(thrownTravel)} m · a 6 m/s roll runs {M(rolled)} m and goes off after {rolledTicks * Tick:0.0} s");
-        await Strike(stage);
+        var shape = head.GetNode<CollisionShape2D>("CollisionShape2D");
+        return ((CircleShape2D)shape.Shape).Radius * shape.Scale.Y * head.Scale.Y;
     }
 
-    // ---------------------------------------------------------------- 3b. the head on a slope
-
-    /// <summary>Set down at rest at the top of a 1:2 slope the head must run all of it at
-    /// its roll cap — the reason PumpKing's castle stands at the top of one.</summary>
-    private async Task ProbeHeadOnASlope()
+    /// <summary>Fly a head until it goes off (or <paramref name="maxTicks"/>): the ticks it flew,
+    /// the highest point it reached (smallest y) after its first tick, and whether its height
+    /// ever went back up once it had started to fall (a bounce).</summary>
+    private async Task<(int Ticks, float Highest, bool RoseAgain)> Fly(PumpKingHead head, int maxTicks)
     {
-        float rise = Units.Px(16f);                       // 16 m up over 32 m: the castle slope's grade
-        Node2D stage = BuildStage(0f, 4000f * Dp, rampX: 800f * Dp, rampRise: rise, plateau: 600f * Dp);
-        float topX = 800f * Dp + rise * 2f;
-
-        // On the plateau, a nudge toward the slope: it must roll over the lip and down.
-        PumpKingHead head = LaunchHead(stage, new Vector2(topX + 40f * Dp, FloorY - rise - 22.1f * Dp), new Vector2(-Units.Px(3f), 0f));
-        var samples = new List<Vector2>();
         int ticks = 0;
-        while (GodotObject.IsInstanceValid(head) && !head.Exploded && ticks < 60 * 11)
+        float highest = head.GlobalPosition.Y, lastY = head.GlobalPosition.Y;
+        bool falling = false, roseAgain = false;
+        while (GodotObject.IsInstanceValid(head) && !head.Exploded && ticks < maxTicks)
         {
-            samples.Add(head.GlobalPosition);
             await Ticks(1);
             ticks++;
+            if (!GodotObject.IsInstanceValid(head)) break;
+            float y = head.GlobalPosition.Y;
+            highest = Mathf.Min(highest, y);
+            if (y > lastY + 0.01f) falling = true;
+            else if (falling && y < lastY - 0.01f) roseAgain = true;
+            lastY = y;
         }
+        return (ticks, highest, roseAgain);
+    }
 
-        float reachedX = samples.Count > 0 ? samples[^1].X : topX;
-        float lowestY = FloorY - rise;
-        foreach (Vector2 p in samples) lowestY = Mathf.Max(lowestY, p.Y);
-        float descended = lowestY - (FloorY - rise - 23f * Dp);
-        Expect(descended > rise * 0.9f, $"head on a slope: it came down only {M(descended)} m of a {M(rise)} m slope");
+    /// <summary>Since v0.15 his head is a lobbed bomb (the owner: no bounce, it explodes on hit).
+    /// It goes off on the first thing it touches — the floor, a wall, a ceiling, a slope, a
+    /// one-way platform it comes down onto — where it touched it: no bounce, no roll. It flies up
+    /// through a one-way platform (the platform's own rule). One that touches nothing (thrown off
+    /// the world) goes off at its lifetime.</summary>
+    private async Task ProbeHeadBurstsOnContact()
+    {
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        float neck = Units.Px(2.5f);                                     // his neck over his feet
+        float v = Units.Px(16f);
 
-        // Speed on the slope, well after it has got going: the horizontal roll cap, 6 m/s.
-        float capSpeed = 0f;
-        for (int i = 60; i + 30 < samples.Count; i += 30)
-        {
-            if (samples[i].X > topX - 64f * Dp || samples[i + 30].X < 800f * Dp + 64f * Dp) continue;   // only while on the ramp
-            capSpeed = Mathf.Max(capSpeed, Mathf.Abs(samples[i + 30].X - samples[i].X) / (30f * Tick));
-        }
-        Expect(Mathf.Abs(capSpeed - Units.Px(6f)) < Units.Px(0.15f),
-            $"head on a slope: it ran at {M(capSpeed)} m/s across; the roll cap is 6.0");
+        // The flat: a level throw at the kit's launch speed falls to the floor and bursts there.
+        PumpKingHead head = LaunchHead(stage, new Vector2(400f * Dp, FloorY - neck), new Vector2(v, 0f));
+        float r = HeadRadius(head);
+        float startX = head.GlobalPosition.X;
+        (int flatTicks, _, bool bounced) = await Fly(head, 60 * 5);
+        float fall = neck - r;
+        float expectT = Mathf.Sqrt(2f * fall / Units.Gravity);
+        float travel = head.GlobalPosition.X - startX;
+        Expect(head.Exploded, "head bursts: a level throw never went off");
+        Expect(!bounced, "head bursts: a level throw rose again — it bounced");
+        Expect(Mathf.Abs(head.GlobalPosition.Y - (FloorY - r)) < 3f * Dp,
+            $"head bursts: a level throw went off {M(FloorY - r - head.GlobalPosition.Y)} m above the floor; it must go off on it");
+        Expect(Mathf.Abs(travel - v * expectT) < Units.Px(0.4f),
+            $"head bursts: a level 16 m/s throw went off {M(travel)} m out; falling {M(fall)} m it lands at {M(v * expectT)} m");
+        Expect(Mathf.Abs(flatTicks * Tick - expectT) <= 2f * Tick,
+            $"head bursts: a level throw went off after {flatTicks * Tick:0.000} s; it lands at {expectT:0.000} s");
+        await Strike(stage);
 
-        float slopeSeconds = 0f;
-        for (int i = 0; i < samples.Count; i++)
-            if (samples[i].X < topX && samples[i].X > 800f * Dp) slopeSeconds += Tick;
-        GD.Print($"  boss     head, slope    rolls a 1:2 slope at {M(capSpeed)} m/s across · {M(rise * 2f)} m of slope in {slopeSeconds:0.0} s · came to x={M(reachedX - 800f * Dp)} m past its foot, alive {ticks * Tick:0.0} s");
+        // A wall: thrown level at a wall 2 m off, it goes off against the wall, in the air.
+        stage = BuildStage(0f, 4000f * Dp);
+        float wallX = 400f * Dp + Units.Px(2f);
+        AddBox(stage, new Rect2(wallX, FloorY - Units.Px(6f), 40f * Dp, Units.Px(6f)));
+        head = LaunchHead(stage, new Vector2(400f * Dp, FloorY - neck), new Vector2(v, 0f));
+        await Fly(head, 60 * 5);
+        Expect(head.Exploded && Mathf.Abs(head.GlobalPosition.X - (wallX - r)) < 3f * Dp && head.GlobalPosition.Y < FloorY - r - Units.Px(0.5f),
+            $"head bursts: thrown at a wall it went off at ({M(head.GlobalPosition.X - wallX)}, {M(FloorY - head.GlobalPosition.Y)} up) m from it; it must go off against it, in the air");
+
+        // A ceiling: thrown straight up under a slab 1 m over its top, it goes off against it.
+        float ceiling = FloorY - neck - r - Units.Px(1f);
+        AddBox(stage, new Rect2(700f * Dp, ceiling - 40f * Dp, Units.Px(4f), 40f * Dp));
+        head = LaunchHead(stage, new Vector2(700f * Dp + Units.Px(2f), FloorY - neck), new Vector2(0f, -Units.Px(15f)));
+        await Fly(head, 60 * 5);
+        Expect(head.Exploded && Mathf.Abs(head.GlobalPosition.Y - (ceiling + r)) < 3f * Dp,
+            $"head bursts: thrown up at a ceiling it went off {M(head.GlobalPosition.Y - ceiling - r)} m under it; it must go off against it");
+        await Strike(stage);
+
+        // A one-way platform: thrown up from under a thin one, it flies up through it, comes
+        // down onto it and goes off on its top.
+        stage = BuildStage(0f, 4000f * Dp);
+        float ledgeTop = FloorY - Units.Px(4f);
+        AddLedge(stage, new Rect2(1000f * Dp - Units.Px(2f), ledgeTop, Units.Px(4f), 1f * Dp));
+        float under = ledgeTop + 1f * Dp + r + 1f * Dp;                    // just under it: 15 m/s up rises ~1.6 m
+        head = LaunchHead(stage, new Vector2(1000f * Dp, under), new Vector2(0f, -Units.Px(15f)));
+        (int ledgeTicks, float apex, _) = await Fly(head, 60 * 5);
+        Expect(apex + r < ledgeTop, $"head bursts: thrown up under a one-way platform it rose to {M(ledgeTop - apex - r)} m over it; the probe needs it to clear it (its own premise)");
+        Expect(head.Exploded && Mathf.Abs(head.GlobalPosition.Y - (ledgeTop - r)) < 3f * Dp,
+            $"head bursts: a head that rose through a one-way platform went off {M(ledgeTop - r - head.GlobalPosition.Y)} m from its top; it must fly up through it and go off on it");
+        await Strike(stage);
+
+        // A slope: dropped onto the middle of a 1:2 slope it goes off where it lands — it does
+        // not run down it (until v0.15 it rolled the whole slope at 6 m/s).
+        float rise = Units.Px(8f);
+        stage = BuildStage(0f, 4000f * Dp, rampX: 800f * Dp, rampRise: rise, plateau: 300f * Dp);
+        float dropX = 800f * Dp + rise;                                   // half way up the run
+        head = LaunchHead(stage, new Vector2(dropX, FloorY - rise * 0.5f - Units.Px(3f)), Vector2.Zero);
+        await Fly(head, 60 * 5);
+        Expect(head.Exploded && Mathf.Abs(head.GlobalPosition.X - dropX) < 2f * Dp,
+            $"head bursts: dropped on a slope it went off {M(head.GlobalPosition.X - dropX)} m from where it fell; it must go off where it lands");
+        await Strike(stage);
+
+        // The void: past the stage's last wall nothing is under it, and it goes off at its lifetime.
+        stage = BuildStage(0f, 4000f * Dp);
+        head = LaunchHead(stage, new Vector2(4400f * Dp, FloorY - neck), new Vector2(0f, 0f));
+        float lifetime = head.Lifetime;
+        (int voidTicks, _, _) = await Fly(head, 60 * 8);
+        Expect(head.Exploded && Mathf.Abs(voidTicks * Tick - lifetime) <= 2f * Tick,
+            $"head bursts: a head falling through nothing went off after {voidTicks * Tick:0.00} s; its lifetime is {lifetime:0.0} s");
+
+        GD.Print($"  boss     head bursts    a level 16 m/s throw lands and goes off {M(travel)} m out after {flatTicks * Tick:0.00} s, no bounce · "
+            + $"against a wall and a ceiling where it meets them · up through a one-way platform and off on its top ({ledgeTicks * Tick:0.00} s) · where it lands on a slope · {lifetime:0} s in the void");
         await Strike(stage);
     }
 
@@ -483,29 +497,30 @@ public partial class BossFightCheck : Node
         Expect(pushed > 0f && pushed < 600f * Dp * def.KnockbackTaken + 60f * Dp, $"sides: two 300 px/s shoves moved the boss at {pushed:0} px/s; its poise takes {def.KnockbackTaken:0.0#} of a shove");
 
         // His head and the player's head are the same scene on different sides. Each head
-        // is set down rolling (at rest height, so it does not bounce first) toward its
-        // target, which may be walking away at a crab's pace.
+        // is thrown level at its target from 2 m off (since v0.15 a head bursts on the floor,
+        // so it must reach its target in the air); the target may be walking away at a
+        // crab's pace.
         var crab = Spawn<CrabFoe>(stage, "res://Scenes/Foes/CrabFoe.tscn", new Vector2(2400f * Dp, FloorY - 22f * Dp));
         crab.Init(1);
         await Ticks(2);
         float crabHp = crab.CurrentHp;
-        LaunchHead(stage, crab.GlobalPosition + new Vector2(-70f * Dp, -0.1f), new Vector2(190f * Dp, 0f), CombatSide.Foe);
+        LaunchHead(stage, crab.GlobalPosition + new Vector2(-Units.Px(2f), -Units.Px(0.3f)), new Vector2(Units.Px(16f), 0f), CombatSide.Foe);
         await Ticks(120);
         Expect(GodotObject.IsInstanceValid(crab) && Mathf.IsEqualApprox(crab.CurrentHp, crabHp), "sides: a BOSS's head must pass a foe by — it fights for the same side");
         if (GodotObject.IsInstanceValid(crab))
         {
-            LaunchHead(stage, crab.GlobalPosition + new Vector2(-70f * Dp, -0.1f), new Vector2(190f * Dp, 0f), CombatSide.Player);
+            LaunchHead(stage, crab.GlobalPosition + new Vector2(-Units.Px(2f), -Units.Px(0.3f)), new Vector2(Units.Px(16f), 0f), CombatSide.Player);
             for (int i = 0; i < 120 && GodotObject.IsInstanceValid(crab) && crab.CurrentHp >= crabHp; i++) await Ticks(1);
             await Ticks(2);
             Expect(!GodotObject.IsInstanceValid(crab) || crab.CurrentHp < crabHp - 60f,
                 "sides: the PLAYER's head must still strike a foe (30 on contact, 50 from the blast)");
         }
-        // A boss's head thrown at the player lands; the player's own head rolls past them.
+        // A boss's head thrown at the player lands; the player's own head flies through them.
         float beforeHead = player.CurrentHP;
-        LaunchHead(stage, player.GlobalPosition + new Vector2(90f * Dp, 9.9f * Dp), new Vector2(-190f * Dp, 0f), CombatSide.Player);
+        LaunchHead(stage, player.GlobalPosition + new Vector2(Units.Px(2f), -Units.Px(0.3f)), new Vector2(-Units.Px(16f), 0f), CombatSide.Player);
         await Ticks(120);
         Expect(Mathf.IsEqualApprox(player.CurrentHP, beforeHead), "sides: the player's own head must not hurt the player");
-        LaunchHead(stage, player.GlobalPosition + new Vector2(90f * Dp, 9.9f * Dp), new Vector2(-190f * Dp, 0f), CombatSide.Foe);
+        LaunchHead(stage, player.GlobalPosition + new Vector2(Units.Px(2f), -Units.Px(0.3f)), new Vector2(-Units.Px(16f), 0f), CombatSide.Foe);
         for (int i = 0; i < 120 && player.CurrentHP >= beforeHead; i++) await Ticks(1);
         Expect(player.CurrentHP < beforeHead, "sides: a BOSS's head must strike the player");
         // What a touch costs is a design number worth knowing (FOES.gdd §8.3): the head deals
@@ -1118,70 +1133,40 @@ public partial class BossFightCheck : Node
         Expect(climbed >= 0, $"his rules: knocked 5 m down off his perch the boss did not get back onto it (he is {M(boss.GlobalPosition.DistanceTo(high))} m from it)");
         await Strike(stage);
 
-        // --- detonate: a head that is beside the player, and cannot touch them, he sets off.
-        // A wall stands at the player's shoulder, between them: nothing he throws reaches
-        // their body, so the only way that head hurts them is the button.
+        // --- bowl: with the player 6 m off on the flat he pumps once (the range calls for one)
+        // and throws; the head goes off on the first thing it touches — the player, or the floor
+        // beside them — and hurts them. Then the magazine gives it back. (Until v0.15 his head
+        // rolled, and two more rules set it off: "detonate" beside the player and "call back"
+        // when it rolled away. A head that bursts where it lands left them nothing to do.)
         stage = BuildStage(0f, 6000f * Dp);
-        Vector2 stand = perch + new Vector2(-Units.Px(6f), 0f);
-        AddBox(stage, new Rect2(stand.X + 28f * Dp, FloorY - Units.Px(6f), 12f * Dp, Units.Px(6f)));
-        CharacterController player = Spawn<CharacterController>(stage, PlayerScene, stand);
+        CharacterController player = Spawn<CharacterController>(stage, PlayerScene, perch + new Vector2(-Units.Px(6f), 0f));
         boss = StageBoss(stage, def, perch);
         var pk = (PumpKing)boss;
-        await Ticks(20);
-        Expect(boss.FacingDirection.X < 0f, "his rules: on his perch the boss must turn to face a player on his left");
-
-        BossRule detonate = Rule(boss, "detonate");
         float hp = player.CurrentHP;
-        Vector2 headAt = boss.GlobalPosition;
-        bool setOff = false;
-        for (int i = 0; i < 60 * 12 && !setOff; i++)
+        int thrown = -1, pumpsAtThrow = 0;
+        for (int i = 0; i < 60 * 6 && thrown < 0; i++)
         {
-            if (pk.HasLiveHead) headAt = pk.LiveHeadPosition;
+            pumpsAtThrow = pk.PumpStacks;                                   // what he holds going into the tick he throws on
             await Ticks(1);
-            setOff = detonate != null && detonate.Starts > 0;
+            if (pk.HasLiveHead) thrown = i + 1;
         }
-        Expect(setOff, "his rules: his head lay beside the player and the boss never set it off (the 'detonate' rule)");
-        for (int i = 0; i < 3 && pk.HasLiveHead; i++) await Ticks(1);
-        Expect(!setOff || !pk.HasLiveHead, "his rules: the boss pressed the button and his head did not go off");
+        Expect(boss.FacingDirection.X < 0f, "his rules: on his perch the boss must turn to face a player on his left");
+        Expect(Rule(boss, "detonate") == null && Rule(boss, "call back") == null,
+            "his rules: a head that bursts where it lands leaves 'detonate' and 'call back' nothing to do; they must be gone");
+        Expect(thrown >= 0, "his rules: with the player 6 m away the boss never threw his head");
+        Expect(pumpsAtThrow == 1, $"his rules: 6 m away the range calls for one pump before a throw; he threw at {pumpsAtThrow}");
+        int flew = 0;
+        for (; flew < 60 * 3 && pk.HasLiveHead; flew++) await Ticks(1);
         float cost = hp - player.CurrentHP;
-        Expect(!setOff || cost > 0f, $"his rules: the head he set off {M(headAt.DistanceTo(player.GlobalPosition))} m from the player did not hurt them");
-        float setOffAt = headAt.DistanceTo(player.GlobalPosition);
-        await Strike(stage);
-
-        // --- call back: the player gets behind him while his head is on its way; a head
-        // rolling away from them is no use, so he sets it off and has it back sooner.
-        stage = BuildStage(0f, 6000f * Dp);
-        player = Spawn<CharacterController>(stage, PlayerScene, perch + new Vector2(-Units.Px(12f), 0f));
-        boss = StageBoss(stage, def, perch);
-        pk = (PumpKing)boss;
-        BossRule callBack = Rule(boss, "call back");
-        for (int i = 0; i < 60 * 8 && !pk.HasLiveHead; i++) await Ticks(1);
-        Expect(pk.HasLiveHead, "his rules: with the player 12 m away the boss never threw his head");
-
-        player.GlobalPosition = perch + new Vector2(Units.Px(7f), 0f);
-        hp = player.CurrentHP;
-        int away = 0;
-        bool called = false;
-        for (; away < 60 * 8 && pk.HasLiveHead && !called; away++)
-        {
-            await Ticks(1);
-            called = callBack != null && callBack.Starts > 0;
-        }
-        bool wentByItself = !called && !pk.HasLiveHead;
-        Expect(called, wentByItself
-            ? $"his rules: his head rolled away from the player for {away * Tick:0.0} s and went off by itself; he must call it back (the 'call back' rule)"
-            : "his rules: his head rolled away from the player and the boss never called it back (the 'call back' rule)");
-        for (int i = 0; i < 3 && pk.HasLiveHead; i++) await Ticks(1);
-        Expect(!called || !pk.HasLiveHead, "his rules: the boss called his head back and it did not go off");
-        Expect(Mathf.IsEqualApprox(player.CurrentHP, hp), "his rules: a head called back from the far side of the boss must not hurt the player");
-        Expect(boss.FacingDirection.X > 0f, "his rules: the boss must turn to face a player who got behind him");
+        Expect(!pk.HasLiveHead && flew < 60, $"his rules: his head flew {flew * Tick:0.0} s; at 6 m it lands within a second");
+        Expect(cost > 0f, "his rules: the head he threw at a player 6 m away did not hurt them");
         player.Invincible = true;                                           // what he throws next is not this probe's subject
         int reload = 0;
         for (; reload < 60 * 4 && !pk.HeadReady; reload++) await Ticks(1);
-        Expect(pk.HeadReady, "his rules: a head called back must reload");
+        Expect(pk.HeadReady, "his rules: a head that went off must reload");
         await Strike(stage);
 
-        GD.Print($"  boss     his rules      walks 5 m back to his perch in {walked * Tick:0.0} s and stands within {M(wander)} m of it · jumps back onto a ledge 5 m up in {climbed * Tick:0.0} s · sets his head off {M(setOffAt)} m from a player it cannot touch, costing them {cost:0} HP · calls back a head rolling away after {away * Tick:0.0} s and has it again {reload * Tick:0.0} s later");
+        GD.Print($"  boss     his rules      walks 5 m back to his perch in {walked * Tick:0.0} s and stands within {M(wander)} m of it · jumps back onto a ledge 5 m up in {climbed * Tick:0.0} s · pumps {pumpsAtThrow} and throws at a player 6 m off after {thrown * Tick:0.0} s: it lands in {flew * Tick:0.00} s and costs them {cost:0} HP · back on his neck {reload * Tick:0.0} s later");
     }
 
     /// <summary>The map a run's selection deals this boss's 4-1, from the shipped maps
@@ -1269,8 +1254,14 @@ public partial class BossFightCheck : Node
         Expect(above > Units.Px(6f),
             $"the fight: the boss opens {M(above)} m above the player; his arena is meant to give him the high ground");
 
-        // The player stands still at the foot of the slope. The boss must pump, bowl, and the
-        // head must come down the slope and hurt them.
+        // Since v0.15 his head bursts where it first lands, so from his balcony it reaches no
+        // farther than a lob (it used to roll the whole slope down to a player at its foot).
+        // The player comes within his reach — 6 m out from his perch, on whatever is under that
+        // — and stands still. The boss must pump, throw, and a head must hurt them.
+        player.GlobalPosition = open + new Vector2(-Units.Px(6f), 0f);
+        player.Velocity = Vector2.Zero;
+        for (int i = 0; i < 60 * 3 && !player.IsOnFloor(); i++) await Ticks(1);
+        Expect(player.IsOnFloor(), "the fight: set down 6 m out from his perch the player never landed (the probe's own premise)");
         float playerHp = player.CurrentHP;
         int throws = 0, maxStacks = 0;
         bool headOut = false;
@@ -1291,10 +1282,7 @@ public partial class BossFightCheck : Node
             else headOut = false;
         }
         Expect(throws >= 1, "the fight: in 30 s the boss never threw his head");
-        Expect(maxStacks >= 1, "the fight: with the player far away the boss never pumped up");
-        Expect(headFarthest > Units.Px(20f), $"the fight: his head got {M(headFarthest)} m from his perch; down the slope it must go far beyond a flat throw");
-        Expect(headLowest > open.Y + Units.Px(8f), $"the fight: his head came down {M(headLowest - open.Y)} m; it must run the slope");
-        Expect(GodotObject.IsInstanceValid(player) && player.CurrentHP < playerHp, "the fight: a player standing still at the foot of the slope was never hurt by a head");
+        Expect(GodotObject.IsInstanceValid(player) && player.CurrentHP < playerHp, "the fight: a player standing still within his reach was never hurt by a head");
         float hurt = GodotObject.IsInstanceValid(player) ? playerHp - player.CurrentHP : 0f;
 
         // Walk the arena's real slope — tile blocks, joints and all — from its foot to its
@@ -1378,7 +1366,7 @@ public partial class BossFightCheck : Node
         await Ticks(90);
         Expect(!GodotObject.IsInstanceValid(boss), "the fight: a beaten boss must fade and free itself");
 
-        GD.Print($"  boss     the fight      opens {M(above)} m above the player on perch 1 of {arena.LevelGoalPoints.Count} · pumped to {maxStacks} · {throws} head(s) in the time it took to land one · head ran {M(headFarthest)} m out and {M(headLowest - open.Y)} m down · first hit cost the player {hurt:0} HP");
+        GD.Print($"  boss     the fight      opens {M(above)} m above the player on perch 1 of {arena.LevelGoalPoints.Count} · pumped to {maxStacks} · {throws} head(s) in the time it took to land one · head flew {M(headFarthest)} m out and {M(headLowest - open.Y)} m down · first hit cost the player {hurt:0} HP");
 
         GetTree().Paused = false;
         arena.QueueFree();
@@ -2015,7 +2003,10 @@ public partial class BossFightCheck : Node
         Expect(player.ShiftCooldown.Remaining <= 0f, "prison takes sides: a silenced player's Skill 1 went off");
         int before = swings.Count;
         pad.Tap(ControlAction.Attack);
-        for (int i = 0; i < 20 && swings.Count == before; i++) await Ticks(1);
+        // A kit reads its buttons in _Process: under the check's speed-up a handful of physics
+        // ticks can pass before the frame that reads the tap (KNOWLEDGE v0.15.2). Wait on frames.
+        await ProcessFrames(2);
+        for (int i = 0; i < 30 && swings.Count == before; i++) await Ticks(1);
         Expect(swings.Count > before, "prison takes sides: a silenced player's basic attack must still swing");
         pad.Hold(ControlAction.MoveRight);
         float run = await TopSpeedX(player, 30);

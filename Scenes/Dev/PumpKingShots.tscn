@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Protagonists/PumpKing/Dev/PumpKingShots.cs" id="1"]
+
+[node name="PumpKingShots" type="Node"]
+script = ExtResource("1")
+metadata/pixels_per_meter = 64

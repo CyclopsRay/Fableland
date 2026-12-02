@@ -228,7 +228,24 @@ public partial class VfxCheck : Node
         ("pomegraknight", CueOwners.Fighter, "s2.cast", new[] { null, "burning" }),
         ("pomegraknight", CueOwners.Fighter, "s2.wave", new[] { null, "burning" }),
         ("pomegraknight", CueOwners.Projectile, "s2.seed.expire", new[] { null, "burning" }),
-        ("pumpking", CueOwners.Projectile, "ba.explode", new[] { null, "dud" }),
+        ("pumpking", CueOwners.Projectile, "ba.explode", new[] { null, "soul" }),
+        ("pumpking", CueOwners.Fighter, "ba.throw", null),
+        ("pumpking", CueOwners.Fighter, "s1.cast", null),
+        ("pumpking", CueOwners.Fighter, "s1.soul", null),
+        ("pumpking", CueOwners.Fighter, "s1.end", null),
+        ("pumpking", CueOwners.Fighter, "s2.pump", null),
+        ("pumpking", CueOwners.Fighter, "shield.hit", new[] { null, "break" }),
+        ("pumpking", CueOwners.Fighter, "switch.land", null),
+        ("pumpking", CueOwners.Boss, "s1.cast", null),
+        ("pumpking", CueOwners.Fighter, "ult.cast", null),
+        ("pumpking", CueOwners.Fighter, "ult.warn", null),
+        ("pumpking", CueOwners.Fighter, "ult.prison", null),
+        ("pumpking", CueOwners.Fighter, "ult.pumpkin", null),
+        ("pumpking", CueOwners.Fighter, "ult.pumpkin.splat", null),
+        ("pumpking", CueOwners.Fighter, "ult.recast", null),
+        ("pumpking", CueOwners.Fighter, "ult.mouth", null),
+        ("pumpking", CueOwners.Fighter, "ult.blink", null),
+        ("pumpking", CueOwners.Fighter, "ult.blast", null),
         (CueOwners.World, null, "soft.enter", new[] { "water", "foliage", "cloud", "kit", "something_new" }),
         (CueOwners.World, null, "soft.exit", new[] { "water", "foliage", "cloud", "kit", "something_new" }),
         (CueOwners.Hazard, null, "tick", new[] { "fire", "freeze", "lava", "spike", "poop", "damage" }),
@@ -436,8 +453,10 @@ public partial class VfxCheck : Node
         VfxMark blast = MarksSince(serial).Find(m => m.S.Kind == VfxMarkKind.Ring);
         Expect(blast != null && Mathf.IsEqualApprox(blast.S.Size, 96f) && blast.Style.Id == "scratchboard", $"geometry: the head's blast ring goes to exactly its radius, in scratchboard ({blast?.S.Size} px, {blast?.Style.Id})");
         serial = _d.Serial;
-        Emit("pumpking", "ba.explode", At, null, "dud", CueOwners.Projectile, size: 96f);
-        Expect(MarksSince(serial).Count > 0 && !MarksSince(serial).Exists(m => m.S.Kind == VfxMarkKind.Ring), "state: a head that only pops is not a blast");
+        Emit("pumpking", "ba.explode", At, null, "soul", CueOwners.Projectile, size: 96f, magnitude: 60f);
+        VfxMark soulBlast = MarksSince(serial).Find(m => m.S.Kind == VfxMarkKind.Ring);
+        Expect(soulBlast != null && Mathf.IsEqualApprox(soulBlast.S.Size, 96f),
+            $"state: the blast his soul's leaving sets off (v0.15, tag 'soul') is a real blast, to its radius ({soulBlast?.S.Size} px)");
         serial = _d.Serial;
         var direction = new Vector2(-0.8f, 0.6f);
         CueBus.Start(crab, "telegraph", size: 480f, magnitude: 0.6f, direction: direction);

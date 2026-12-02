@@ -200,6 +200,43 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### PumpKing's v0.15 pass — eight caveats (v0.15.3, the `pumpking` session and the integrator, landed)
+- **Merging two kits made a 20-tick wait flaky (v0.15.3, the integrator).** *Symptom:* on the tree
+  with Pomegraknight's and PumpKing's passes, the boss check failed once in three with "prison takes
+  sides: a silenced player's basic attack must still swing"; each branch alone had passed. *Rule:*
+  the probe now waits two process frames after the tap, then up to 30 ticks for the swing (the
+  v0.15.2 rule about taps). *Why:* the probe tapped Attack and allowed only 20 physics ticks; a kit
+  reads its buttons in `_Process`, so how many ticks pass first depends on the load.
+- **A probe that sets a projectile down touching the floor tests the floor.**
+  - *Symptom:* once his head burst on its first contact, the probes that "set it down rolling at
+    rest height" toward a target measured only the blast: FeedbackCheck saw 1 hit of 2, the boss
+    check's crab took 50 not 80, and the camera shake was read after it had decayed.
+  - *Rule:* throw a contact projectile in the air at its target (2 m off, 0.3 m up, at its real
+    speed). *Why:* a probe's launch is part of its premise; a rule that changes what the first
+    touch does changes which touch comes first.
+- **A count reset by the event you wait for must be sampled going into each tick.** "Pumps before
+  the throw" read 0: the probe sampled `PumpStacks` after waiting, and the throw resets the stacks.
+  Sample at the top of each tick and keep the last value before the event; the event and the reset
+  are the same tick.
+- **A VirtualPad nobody steps presses nothing.** A capture tool tapped Attack and Shift and nothing
+  happened. Whoever owns a pad calls `StepProcess()` / `StepPhysics()` every frame before the body
+  reads it (a parent processes before its children), as the checks and `BossBrain` do: `Tap` only
+  queues; the step turns it into a press.
+- **A capture that presses once can lose its premise to a stun.** A crab stunned him as Shift was
+  tapped and the "soul" frames showed him walking with his head on. Press until the kit's state says
+  it took (`SoulCommitted`, `HasLiveHead`), then time the frames from that tick; keep stray foes
+  away (a press in a stun is lost, v0.12.11).
+- **A brain's stop window must be wider than a decision's travel (BOSS PumpKing).** A brain that
+  decides every `DecisionSeconds` stops within `max(reach, speed × period × 0.75)`; at 8 m/s a 0.6 m
+  window saw the soul pass the perch and turn back — between two decisions the held buttons keep
+  moving him.
+- **A kit rule that makes a state unreachable retires its probes, not their asserts.** An invincible
+  soul with no windup can never be stunned; the anim check's "stunned soul holds its frame" sections
+  became a probe of the new rule (a stun on a soul lands nothing, the soul clip plays on, headless).
+- **A sound row's memory is body × variants × stages × (tags + 1).** Pitch a ladder (a stack, a
+  size) with `Keyed(degree, perVariant)` — one render — instead of `Staged(n)`, and keep loops short:
+  the five protagonists share one memory budget (`Docs/Audio.gdd` §11).
+
 ### Pomegraknight's v0.15 pass — six caveats (v0.15.2, the `pomo` session, landed)
 - **A field mark on a body's own box hides the body's clip — lift the sprite, not the mark.**
   - *Symptom:* the owner's new Fire Tornado clip was all but invisible under the tornado's

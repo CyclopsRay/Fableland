@@ -9,11 +9,15 @@ using Fableland.Run;
 ///          active only in Normal state; entering Rolling or Soul clears it. Each
 ///          stack also grows the head visually and applies a linear move-speed
 ///          penalty (0%→40% at 5 stacks).
-/// BA       Normal: fire the head as a rolling projectile (magazine 1, 1.5s reload).
-///          Rolling: detonate the head manually. Soul: no-op.
-/// SHIFT    Soul Form (12s CD, 0.5s windup) — 6s free-flight ghost form; a live head
-///          becomes autonomous (visual bounce only, no AoE on its own explosion).
+/// BA       Normal: throw the head (magazine 1, 1.5s reload); it bursts on the first thing it
+///          touches (v0.15, <see cref="PumpKingHead"/>). Rolling (the head is out, in flight):
+///          set it off in the air. Soul: no-op.
+/// SHIFT    Soul Form (14s CD, no windup; v0.15) — his head bursts at once, a real blast: the
+///          one on his neck, or the one in flight where it is (none while it reloads). Then 4s
+///          of free flight as an invincible soul.
 /// E        Pump Up (0.5s inner CD, max 5 stacks) — Normal state only.
+/// TAB IN   "Make way for the King" (v0.15, <see cref="OnSwitchedIn"/>): foes within his blast's
+///          3 m are shoved out (no damage) and he arrives pumped once (+20 shell).
 /// Q        The Black Prison (黑狱, a full ult ring) — a circle 8 m in radius where he aims
 ///          (8 m at most): 1 s of warning, then 4 s in which every foe inside is slowed, jumps
 ///          low, is silenced (skills and items) and blind past one cell, while pumpkins fly out of
@@ -55,11 +59,13 @@ public partial class PumpKing : CharacterController
     [Export] public float PumpInnerCD = 0.5f;
     [Export] public float MaxMoveSpeedPenalty = 0.4f;
 
+    // v0.15 (the owner: "he gains invincibility, and his head explodes immediately"): no windup,
+    // invincible for the whole flight — so the flight is shorter (6 → 4 s) and faster (5 → 8 m/s,
+    // his own unpumped walk) and comes back later (12 → 14 s): invincible 4 s of every 14.
     [ExportGroup("Soul Form (Shift)")]
-    [Export] public float SoulFormDuration = 6f;
-    [Export] public float SoulWindupTime = 0.5f;
-    [Export] public float SoulCooldown = 12f;
-    [Export] public float SoulMoveSpeed = Units.Px(5f);   // 160 px/s
+    [Export] public float SoulFormDuration = 4f;
+    [Export] public float SoulCooldown = 14f;
+    [Export] public float SoulMoveSpeed = Units.Px(8f);   // 512 px/s
 
     [ExportGroup("Head / Explosion (BA)")]
     [Export] public float HeadLaunchSpeed = Units.Px(16f);    // 512 px/s (was 12 m/s; also PumpKingHead.MaxRollSpeed used to clamp this away on the very first tick — fixed there to only cap once grounded)
@@ -79,6 +85,13 @@ public partial class PumpKing : CharacterController
     /// prison's <see cref="BlackPrison.Heart"/>) and this many times the head's damage. It shoves
     /// nobody: the prison keeps its prisoners.</summary>
     public const float UltBlastDamageScale = 2f;
+
+    /// <summary>The source his Soul Form holds invincibility under (golden rule 7: only this
+    /// kit clears it; a mission's end gate is another source).</summary>
+    public const string SoulInvincibleSource = "pumpking.soul";
+    /// <summary>The landing on a Tab switch: foes within his blast's radius are shoved out at
+    /// its knockback, with no damage, and he arrives pumped this many times.</summary>
+    public const int LandingPumps = 1;
 
     // Unity's headNeckOffset (0.6 m ⇒ 19 px) put the head at chest/waist height on
     // our sprites — the body art's collar sits ~28 px above origin (measured from the
@@ -103,7 +116,6 @@ public partial class PumpKing : CharacterController
     public override float Shield => _shield;
     private float _pumpCd;
     private float _soulCd;
-    private float _soulWindup;
     private float _soulActive;
     private float _baseMoveSpeed;
     private float _baTelegraph;
@@ -138,14 +150,16 @@ public partial class PumpKing : CharacterController
     public int PumpStacks => _pumpStacks;
     /// <summary>The head is on his neck and the magazine can fire it.</summary>
     public bool HeadReady => CurrentState == PKState.Normal && _activeHead == null && Ammo != null && Ammo.CanUse;
-    /// <summary>A fired head is still out there, rolling.</summary>
+    /// <summary>A thrown head is still out there, in flight.</summary>
     public bool HasLiveHead => _activeHead != null && IsInstanceValid(_activeHead) && !_activeHead.Exploded;
     /// <summary>Where the live head is (only meaningful while <see cref="HasLiveHead"/>).</summary>
     public Vector2 LiveHeadPosition => HasLiveHead ? _activeHead.GlobalPosition : GlobalPosition;
-    public bool SoulReady => _soulCd <= 0f && _soulWindup <= 0f && CurrentState != PKState.Soul;
+    public bool SoulReady => _soulCd <= 0f && CurrentState != PKState.Soul;
     public bool PumpReady => CurrentState == PKState.Normal && _pumpCd <= 0f && _pumpStacks < MaxPumpStacks;
-    /// <summary>Soul Form has been cast and has not ended (windup included).</summary>
-    public bool SoulCommitted => _soulWindup > 0f || CurrentState == PKState.Soul;
+    /// <summary>Soul Form has been cast and has not ended (it has had no windup since v0.15).</summary>
+    public bool SoulCommitted => CurrentState == PKState.Soul;
+    /// <summary>Seconds of Soul Form left (0 when he is not a soul).</summary>
+    public float SoulRemaining => CurrentState == PKState.Soul ? Mathf.Max(0f, _soulActive) : 0f;
     /// <summary>Where a fired head leaves his body.</summary>
     public Vector2 HeadLaunchPoint => FirePoint != null ? FirePoint.GlobalPosition : GlobalPosition + NeckOffset;
     /// <summary>The Black Prison he opened, while it stands (warning included); null otherwise.</summary>
@@ -213,12 +227,6 @@ public partial class PumpKing : CharacterController
         if (_soulCd > 0f) _soulCd -= dt;
         if (_baTelegraph > 0f) _baTelegraph -= dt;
 
-        if (_soulWindup > 0f)
-        {
-            _soulWindup -= dt;
-            if (_soulWindup <= 0f) EnterSoul();
-        }
-
         if (_soulActive > 0f)
         {
             _soulActive -= dt;
@@ -232,7 +240,7 @@ public partial class PumpKing : CharacterController
         RefreshHeadVisual(_pumpStacks);   // stacks are 0 after any fire, but stay faithful to state
     }
 
-    // ── BA — Fire / Detonate Head ───────────────────────────────────────────
+    // ── BA — Throw Head / Air Burst ────────────────────────────────────────
     protected override void HandleBA()
     {
         switch (CurrentState)
@@ -242,7 +250,8 @@ public partial class PumpKing : CharacterController
                     FireHead(ResolveLaunchDirection());
                 break;
             case PKState.Rolling:
-                if (IsInstanceValid(_activeHead) && !_activeHead.Exploded) _activeHead.Explode(manual: true);
+                // The air burst: the head goes off where it is, before it touches anything.
+                if (IsInstanceValid(_activeHead) && !_activeHead.Exploded) _activeHead.Explode("air");
                 break;
             case PKState.Soul:
                 break;
@@ -251,30 +260,49 @@ public partial class PumpKing : CharacterController
 
     private void FireHead(Vector2 dir)
     {
-        if (PumpKingHeadScene == null) return;
-
         // Capture the visual scale BEFORE resetting stacks below.
-        float scale = HeadScales[Mathf.Clamp(_pumpStacks, 0, HeadScales.Length - 1)];
+        int stacks = _pumpStacks;
+        // Carry PumpKing's own momentum into the throw (a head thrown while running forward
+        // flies farther than one thrown standing still).
+        Vector2 launch = dir * HeadLaunchSpeed + Velocity;
+        PumpKingHead head = SpawnHead(launch, stacks);
+        if (head == null) return;
 
+        _activeHead = head;
+        LoseHead();
+        _baTelegraph = 0.15f;
+        CurrentState = PKState.Rolling;
+        // NOTE(animation): a throw clip (the head lifted off and bowled) would start here.
+        // Variant: the head's size, 1 (no pumps) to 6 (five).
+        CueBus.Emit(this, "ba.throw", variant: stacks + 1, size: ExplosionRadius, magnitude: launch.Length(),
+            direction: dir, at: HeadLaunchPoint);
+    }
+
+    /// <summary>A head of his, at his neck, flying at <paramref name="velocity"/>. It fights on
+    /// his side: the player's PumpKing throws at foes, the BOSS at the player. Its blast is
+    /// owned by the head, so it lands even after a Tab switch frees this body.</summary>
+    private PumpKingHead SpawnHead(Vector2 velocity, int stacks)
+    {
+        if (PumpKingHeadScene == null || GetParent() == null) return null;
         var head = PumpKingHeadScene.Instantiate<PumpKingHead>();
         GetParent().AddChild(head);
         head.GlobalPosition = HeadLaunchPoint;
-        // Carry PumpKing's own momentum into the throw (a head fired while running
-        // forward should fly farther than one fired standing still). The head fights on
-        // his side: the player's PumpKing bowls at foes, the BOSS bowls at the player.
-        head.Init(dir * HeadLaunchSpeed + Velocity, this, scale, DamageDealtMultiplier,
+        head.Init(velocity, this, HeadScales[Mathf.Clamp(stacks, 0, HeadScales.Length - 1)], DamageDealtMultiplier,
             ExplosionRadius, ExplosionDamage * DamageDealtMultiplier, ExplosionKnockback,
             HandleHeadResolved, Side);
+        return head;
+    }
 
-        _activeHead = head;
+    /// <summary>The head has left his neck (thrown, or burst there): the pumps and the shell
+    /// they built go with it, and his neck stands empty until the magazine reloads.</summary>
+    private void LoseHead()
+    {
         _pumpStacks = 0;
         _shield = 0f;
         NotifyHpChanged();
         RefreshPassive();
         RefreshHeadVisual(0);
         _neckShown = false;
-        _baTelegraph = 0.15f;
-        CurrentState = PKState.Rolling;
     }
 
     /// <summary>Callback from every resolved head explosion. Damage is resolved by the
@@ -288,18 +316,40 @@ public partial class PumpKing : CharacterController
     }
 
     // ── Shift — Soul Form ────────────────────────────────────────────────────
+    /// <summary>
+    /// v0.15 (the owner): his head bursts at once — a real blast, his head's (3 m, 50, the
+    /// shove) — and he is an invincible soul for <see cref="SoulFormDuration"/>. Which head:
+    /// the one in flight, where it is; else the one on his neck, at his neck (it spends the
+    /// magazine, which reloads while he flies); none while it reloads. No windup.
+    /// </summary>
     protected override void HandleSkill1()
     {
         if (_soulCd > 0f || CurrentState == PKState.Soul) return;
 
         _soulCd = ScaleCooldown(SoulCooldown);
-        if (_activeHead != null && IsInstanceValid(_activeHead))
+        bool burst = BurstHead();
+        EnterSoul();
+        // NOTE(animation): the soul clip starts on the next frame (UpdateAnimator); a "soul
+        // leaves the coat" clip (Pump_body/Pump_enter_soul.png) would start here.
+        CueBus.Emit(this, "s1.cast", variant: burst ? 1 : 0, magnitude: SoulFormDuration, size: HitRadius,
+            at: HeadLaunchPoint);
+    }
+
+    /// <summary>The head goes off for the soul's leaving (its blast cue is tagged <c>soul</c>).
+    /// False when he had none to burst (it was reloading).</summary>
+    private bool BurstHead()
+    {
+        if (HasLiveHead)
         {
-            _activeHead.SetAutonomous(true);
-            // Deliberately NOT nulling _activeHead here: ExitSoul() needs it to tell a
-            // still-live released head apart from "no head" (see KNOWLEDGE.md caveat).
+            _activeHead.Explode("soul");          // where it flies; its callback starts the reload
+            return true;
         }
-        _soulWindup = SoulWindupTime;   // normal control persists during windup
+        if (CurrentState != PKState.Normal || _activeHead != null || !TryConsumeAmmo()) return false;
+        PumpKingHead neck = SpawnHead(Vector2.Zero, _pumpStacks);
+        if (neck == null) return false;
+        LoseHead();
+        neck.Explode("soul");                     // at his neck: the reload starts from here
+        return true;
     }
 
     private void EnterSoul()
@@ -314,33 +364,33 @@ public partial class PumpKing : CharacterController
         RefreshHeadVisual(0);
         CurrentState = PKState.Soul;
         _soulActive = SoulFormDuration;
-        // Entered in a stun (the windup runs on through one): the soul has no stun pose, so
-        // its first frame goes on show now, and the rest of the stun holds it.
-        if (Stunned)
-        {
-            PlayAnim("soul", restart: true);
-            Anim?.Seek(0.0, true);
-        }
+        SetInvincible(SoulInvincibleSource, true);
+        CueBus.Start(this, "s1.soul", size: HitRadius, magnitude: SoulFormDuration);
     }
 
-    /// <summary>The stun loop draws his body; a soul is held on its frame instead.</summary>
+    /// <summary>The stun loop draws his body; a soul is held on its frame instead. (Since v0.15
+    /// a soul is invincible and cannot be stunned, and Shift cannot be pressed in a stun; the
+    /// rule stays for whatever stuns past invincibility.)</summary>
     protected override bool CanPlayStunClip => CurrentState != PKState.Soul;
 
     private void ExitSoul()
     {
-        // A head released autonomous on Shift press keeps rolling/bouncing on its own
-        // for the whole 6 s Soul Form — it may still be live (→ Rolling, BA can detonate
-        // it per the GDD) or may already have auto-exploded via its own still-timer/
-        // lifetime while we were away (→ Normal; its callback already started reload).
-        CurrentState = (_activeHead != null && IsInstanceValid(_activeHead) && !_activeHead.Exploded)
+        // Nothing of his can be out when the soul ends: Shift burst the head that was, and BA
+        // does nothing in Soul Form. The magazine reloaded in flight, so he usually comes back
+        // with his head on (OnAmmoReloaded showed it; SyncNeckHead hid it while he flew).
+        CurrentState = _activeHead != null && IsInstanceValid(_activeHead) && !_activeHead.Exploded
             ? PKState.Rolling : PKState.Normal;
+        if (CurrentState == PKState.Normal) _activeHead = null;
+        SetInvincible(SoulInvincibleSource, false);
+        CueBus.Stop(this, "s1.soul");
+        CueBus.Emit(this, "s1.end", variant: _neckShown ? 2 : 1, size: HitRadius);   // 2: his head is back on
+    }
 
-        if (CurrentState == PKState.Normal)
-        {
-            // The normal-explosion callback clears this eagerly. Keep the defensive
-            // cleanup for a head freed externally without reaching its callback.
-            _activeHead = null;
-        }
+    public override void _ExitTree()
+    {
+        // Leaving mid-flight (a Tab switch): end the loop this body started.
+        if (CurrentState == PKState.Soul) CueBus.Stop(this, "s1.soul");
+        base._ExitTree();
     }
 
     // ── E — Pump Up ──────────────────────────────────────────────────────────
@@ -351,11 +401,20 @@ public partial class PumpKing : CharacterController
         if (_pumpCd > 0f) return;   // pumping during reload IS allowed, as in Unity
 
         _pumpCd = ScaleCooldown(PumpInnerCD);
+        Pump();
+    }
+
+    /// <summary>One pump: a stack, its shell, the head a size bigger, a little slower.</summary>
+    private void Pump()
+    {
         _pumpStacks++;
         _shield = Mathf.Min(_shield + ShieldPerPump, MaxPumpStacks * ShieldPerPump);
         NotifyHpChanged();
         RefreshPassive();
         RefreshHeadVisual(_pumpStacks);
+        // NOTE(animation): a pump clip (his chest heaves, the head swells) would start here.
+        CueBus.Emit(this, "s2.pump", variant: _pumpStacks, size: _neckHead.Scale.Y, magnitude: _shield,
+            at: _neckHead.GlobalPosition);
     }
 
     // ── Q — the Black Prison (黑狱) ──────────────────────────────────────────
@@ -437,10 +496,14 @@ public partial class PumpKing : CharacterController
     protected override float AbsorbDamage(float damage)
     {
         damage = base.AbsorbDamage(damage);   // TempHP absorbs first
-        if (_shield <= 0f) return damage;
+        if (_shield <= 0f || damage <= 0f) return damage;
         float absorbed = Mathf.Min(_shield, damage);
         _shield -= absorbed;
         NotifyHpChanged();
+        // The shell takes the blow (tag "break" on the one that empties it). His head keeps its
+        // size: the pumps are spent by a throw or the soul, not by the shell's wear.
+        CueBus.Emit(this, "shield.hit", magnitude: absorbed, size: _shield,
+            tag: _shield <= 0f ? "break" : null, at: _neckHead.GlobalPosition);
         return damage - absorbed;
     }
 
@@ -533,13 +596,12 @@ public partial class PumpKing : CharacterController
         else PlayAnim("idle");
     }
 
-    // Note: the neck head stays visible during Soul if it was never fired — faithful
-    // to the Unity source; whether it should hide during Soul too is an open art-pass
-    // question, not resolved here.
+    // The soul is headless (v0.15): Shift burst the head, and one the magazine regrows in flight
+    // shows only when he is back in his coat.
     private void SyncNeckHead()
     {
         _neckHead.FlipH = Sprite.FlipH;
-        _neckHead.Visible = _neckShown && Sprite.Visible;
+        _neckHead.Visible = _neckShown && Sprite.Visible && CurrentState != PKState.Soul;
         _neckHead.SelfModulate = Sprite.SelfModulate;
         PlaceNeckHead();
     }
@@ -551,6 +613,31 @@ public partial class PumpKing : CharacterController
         Vector2 sway = _neckSway * SpriteRestScale;
         if (Sprite.FlipH) sway.X = -sway.X;
         _neckHead.Position = _neckRest + sway;
+    }
+
+    // ── Tab in — "Make way for the King" ─────────────────────────────────────
+    /// <summary>
+    /// His landing on a Tab switch (v0.15, PumpKing.gdd): the King does not share his ground.
+    /// Every body he fights whose hit circle is within his blast's radius of him is shoved
+    /// straight out at the blast's knockback, with no damage (no hit: no hit-stop, no stun, no
+    /// i-frames), and he arrives pumped <see cref="LandingPumps"/> time(s): +20 shell, his head
+    /// a size up, a little slower. Only in Normal state with a pump to spare — a body switched
+    /// in is always Normal.
+    /// </summary>
+    protected override void OnSwitchedIn()
+    {
+        int shoved = 0;
+        foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), Side))
+        {
+            Vector2 to = foe.GlobalPosition - GlobalPosition;
+            float distance = to.Length();
+            if (distance - foe.HitRadius > ExplosionRadius) continue;
+            foe.AddImpulse((distance > 0.01f ? to / distance : new Vector2(Facing, 0f)) * ExplosionKnockback);
+            shoved++;
+        }
+        for (int i = 0; i < LandingPumps && CurrentState == PKState.Normal && _pumpStacks < MaxPumpStacks; i++) Pump();
+        CueBus.Emit(this, "switch.land", variant: shoved, size: ExplosionRadius, magnitude: ExplosionKnockback,
+            direction: Vector2.Down, at: GlobalPosition + new Vector2(0f, HitRadius));
     }
 
     // ── Range telegraphs ─────────────────────────────────────────────────────

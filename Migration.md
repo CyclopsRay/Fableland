@@ -9,6 +9,31 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.3** — **PumpKing's v0.15 pass: the head bursts on contact, Shift is an invincible soul
+  that blows the head at once, and a plan for his head on his body** (2026-12-02). The owner: "His
+  head is not attached to the body … give me a plan … (only plan is enough) … For his BA, let's
+  remove the bouncing effect. It explode on hit. For his shift … He gain invincibility, and his head
+  explode immediately once he use the skill." Merged `claude/v015-pumpking-9cad91` (`35a00d2`), no
+  conflict:
+  - **The plan, not built:** `Docs/Art/PumpKingHead.md` with contact sheets of every head stage on
+    every body frame (`Docs/_handoff/pumpking/head_*.png`, `Tools/pumpking_head/contact_sheets.py`).
+    Recommended: grow the head about its jaw (it sinks up to 21 px at five pumps today), key a collar
+    socket into every clip, draw the collar in front of the head from the body's own frames, then a
+    capped spring — no new animation, no rig.
+  - **BA:** the head is a lobbed bomb that goes off on its first contact (a foe, ground, walls,
+    ceilings; a one-way platform only from above); BA again = an air burst; no bounce, roll or
+    still-timer; 4 s lifetime; the 3 m / 50 / 15 m/s blast unchanged.
+  - **Shift:** no windup; the head in flight bursts where it is, else the one on his neck at his
+    neck (a real blast), then a 4 s invincible headless soul at 8 m/s; cooldown 14 s. The boss lost
+    "detonate" and "call back" (his heads reach ~12 m from the balcony now).
+  - **Tab-in "Make Way for the King":** foes within 3 m shoved out at 15 m/s, no damage, +1 pump.
+  - A VFX, sound and feel row for every cue of his kit and the Black Prison's; the prison's pumpkins
+    wear his head's still. GDD v1.8; FOES §8.3/§8.5; `Docs/Feedback.gdd` §6.
+  - Capture tool `Scenes/Dev/PumpKingShots.tscn`. Record: `Docs/_handoff/pumpking.md`.
+  - **Integrator:** with two kits' sounds merged, the audio memory passed 8 MB (8.07), as
+    `Docs/Audio.gdd` §11 foresaw; the budget is now 9 MB and the five protagonists' share 4.5 MB
+    (decision in §15; the party hold of §14 stays the way back). The boss check's prison probe waits
+    on frames after a tap (it failed once in three on the merged tree).
 - **0.15.2** — **Pomegraknight's v0.15 pass: the owner's Fire Tornado clip, a spin she moves in,
   higher seeds, burning ground** (2026-12-02). The owner's v0.15 brief ("Pomo: Here comes the new
   animation of her fire swirl … she should be able to move when using that skill, or jump, just

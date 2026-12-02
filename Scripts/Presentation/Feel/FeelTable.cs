@@ -136,6 +136,13 @@ public static class FeelTable
             Zoom = 0.06f, ZoomIn = 0.06f, ZoomHold = 0.20f, ZoomOut = 0.50f,
         })
         // PumpKing's head goes off: the blast shakes even when it catches nobody.
+        // v0.15: his biggest blast (the Black Prison's recast) also punches in; his Tab landing thuds.
+        .Add("pumpking", "ult.blast", new CueFeel
+        {
+            ShakeAdd = 0.60f, ShakeCap = 0.90f, MinMagnitude = 0.01f,
+            Zoom = 0.05f, ZoomIn = 0.06f, ZoomHold = 0.12f, ZoomOut = 0.35f,
+        })
+        .Add("pumpking", "switch.land", new CueFeel { ShakeAdd = 0.30f, ShakeCap = 0.60f })
         .Add("pumpking", "ba.explode", new CueFeel { ShakeAdd = 0.40f, ShakeCap = 0.75f, MinMagnitude = 0.01f })
         // The player stands in something that hurts: a tint, under three a second however
         // many kinds of damage are ticking at once, and a light shake at most once a second.

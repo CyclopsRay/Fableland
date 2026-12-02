@@ -301,8 +301,11 @@ The attack names in use today:
 | `ult.cast` | — | — | the proposed ult, Pome Grenade (v0.15): size = its radius (320 px) · magnitude = damage · up | *Pomegraknight.HandleSkillUlt* |
 
 Also raised under a kit's id: `pumpking` / `ba.explode` (class `projectile`; size = blast
-radius, magnitude = blast damage, 0 and tag `dud` for a head that only pops) —
-*PumpKingHead.Explode*.
+radius, magnitude = blast damage; tag `soul` when his Shift set it off, `air` for BA's air burst;
+until v0.15, magnitude 0 and tag `dud` for a head that only popped) — *PumpKingHead.Explode*.
+His kit's own cues since v0.15 — `ba.throw`, `s1.cast`, loop `s1.soul`, `s1.end`, `s2.pump`,
+`shield.hit` (tag `break`), `switch.land` — and what they carry are in `PumpKing.gdd`,
+*Presentation*; each has a VFX and a sound row.
 
 ### 6.4 World, hazards, flow
 
@@ -362,9 +365,9 @@ Fire's `s1.wrath_fire`.
 ### 6.6 PumpKing's ultimate, the Black Prison — owner `pumpking` (v0.12.11, `Docs/PumpKing.gdd`)
 
 The prison's own cues are raised at a position, sourced from the prison (or its pumpkin), in
-the caster's class (`fighter`, or `boss` for a BOSS PumpKing's). No director has rows for them
-yet: they fall back to the class and `any` until the prison's art and sound exist (PumpKing.gdd,
-TODO(art)). **Since v0.12.21 the prison is a sub-realm** (`Realms.gdd` §12): the warning and the
+the caster's class (`fighter`, or `boss` for a BOSS PumpKing's). Since v0.15 every one has a VFX
+and a sound row of his (placeholders in his scratchboard until the prison's art and sound exist,
+PumpKing.gdd, TODO(art)); `ult.blast` also punches the camera in. **Since v0.12.21 the prison is a sub-realm** (`Realms.gdd` §12): the warning and the
 prison loop sit on the battlefield, at the circle's centre; the mouth, the pumpkins and the blast
 are in the horror patch, at or around its centre (the sub anchor). Taking bodies in is the
 realm's work: its `realm.*` cues (T50 §9) are not built yet.

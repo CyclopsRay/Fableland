@@ -21,14 +21,14 @@ using Fableland.Data;
 ///   hands  recast        — his Black Prison has formed: the second phase, at once
 ///          black prison  — his ring is full: open it 5 m ahead of where the player is moving
 ///                          (Realms.gdd §13), so they walk into its centre during the warning
-///          detonate      — his rolling head is beside the player: set it off
-///          call back     — his head has rolled past the player: set it off, reload
-///          soul away     — the player has been in his face too long: Soul Form, new perch
+///          soul away     — the player has been in his face too long: Soul Form (his head
+///                          bursts in their face, v0.15), new perch
 ///          bowl          — head on his neck and pumped enough for the range: throw it
 ///          pump up       — pump toward the shell the range calls for
 ///
-/// He holds the high ground and throws downhill: on the flat a head dies within a few
-/// metres, on the slope under his balcony it runs all the way down.
+/// He holds the high ground and lobs downhill. Since v0.15 his head bursts where it first
+/// lands (it no longer rolls the slope), so the climb toward him is where it hurts; the
+/// "detonate" and "call back" rules went with the roll (FOES.gdd §8.3).
 /// </summary>
 public partial class BossPumpKing : PumpKing, IBossFighter
 {
@@ -36,12 +36,6 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     protected override CharacterAmmoDef AmmoDefinition => BossTable.PumpKing.Ammo;
 
     // ── Rule tuning (FOES.gdd §8.3; metres and seconds; first pass) ──────────────
-    /// <summary>Share of the blast radius the player must be inside before he detonates.</summary>
-    private const float DetonateShare = 0.8f;
-    /// <summary>A head that has been rolling away from the player this long is called back.</summary>
-    private const float HeadGoneSeconds = 0.9f;
-    /// <summary>…provided it is at least this many blast radii from the player.</summary>
-    private const float HeadGoneRadii = 1.5f;
     /// <summary>"In my face": the player this close, and about level with him…</summary>
     private const float PressureRangeM = 3.5f;
     private const float PressureLevelM = 2.5f;
@@ -71,8 +65,6 @@ public partial class BossPumpKing : PumpKing, IBossFighter
 
     private int _perch;                // index of the perch he is holding / heading for
     private float _pressure;           // seconds the player has been in his face
-    private float _headGone;           // seconds his live head has been rolling away
-    private float _lastHeadDistance;
 
     // ── The boss mark ─────────────────────────────────────────────────────────
 
@@ -127,21 +119,6 @@ public partial class BossPumpKing : PumpKing, IBossFighter
         bool crowded = _senses.HasTarget && _senses.Distance <= Units.Px(PressureRangeM)
             && Mathf.Abs(_senses.ToTarget.Y) <= Units.Px(PressureLevelM);
         _pressure = crowded ? _pressure + dt : Mathf.Max(0f, _pressure - dt * 0.5f);
-
-        // A head that rolls on past the player is wasted time: the magazine is one head and
-        // only reloads once that head has gone off.
-        if (HasLiveHead && _senses.HasTarget)
-        {
-            float distance = LiveHeadPosition.DistanceTo(_senses.TargetPosition);
-            bool leaving = distance > _lastHeadDistance + 0.5f && distance > ExplosionRadius * HeadGoneRadii;
-            _headGone = leaving ? _headGone + dt : 0f;
-            _lastHeadDistance = distance;
-        }
-        else
-        {
-            _headGone = 0f;
-            _lastHeadDistance = float.MaxValue;
-        }
     }
 
     // ── Rules ─────────────────────────────────────────────────────────────────
@@ -169,16 +146,6 @@ public partial class BossPumpKing : PumpKing, IBossFighter
                 pad.Tap(ControlAction.Ult);
             },
             Cooldown = 0.5f,
-        });
-        rules.Add(new BossRule(BossBrain.Act, "detonate", HeadIsBesidePlayer)
-        {
-            OnStart = () => pad.Tap(ControlAction.Attack),
-            Cooldown = 0.3f,
-        });
-        rules.Add(new BossRule(BossBrain.Act, "call back", () => CurrentState == PKState.Rolling && _headGone >= HeadGoneSeconds)
-        {
-            OnStart = () => pad.Tap(ControlAction.Attack),
-            Cooldown = 0.3f,
         });
         rules.Add(new BossRule(BossBrain.Act, "soul away",
             () => SoulReady && _pressure >= PressureSeconds && _arena.Perches.Count > 1)
@@ -240,13 +207,6 @@ public partial class BossPumpKing : PumpKing, IBossFighter
         if (_senses.OnFloor && _senses.OnWall) pad.Tap(ControlAction.Jump);
     }
 
-    private bool HeadIsBesidePlayer()
-    {
-        if (CurrentState != PKState.Rolling || !HasLiveHead || !_senses.HasTarget) return false;
-        float gap = LiveHeadPosition.DistanceTo(_senses.TargetPosition) - _senses.TargetRadius;
-        return gap <= ExplosionRadius * DetonateShare;
-    }
-
     /// <summary>The shell he wants before a throw: the farther the player, the longer he
     /// can afford to pump — and the more he will need it when they arrive.</summary>
     private int WantedPumps()
@@ -258,9 +218,9 @@ public partial class BossPumpKing : PumpKing, IBossFighter
 
     /// <summary>
     /// Where to throw. If a straight (low-arc) throw reaches the player, that; otherwise
-    /// the angle that carries farthest toward them — from a perch above a slope that puts
-    /// the head on the slope, and the slope does the rest. Always inside the kit's firing
-    /// segments (±60° of level, either way).
+    /// the angle that carries farthest toward them, where it bursts short of them (a head
+    /// bursts where it first lands, v0.15): the player climbing toward him walks into it.
+    /// Always inside the kit's firing segments (±60° of level, either way).
     /// </summary>
     private Vector2 ThrowDirection()
     {
@@ -311,15 +271,18 @@ public partial class BossPumpKing : PumpKing, IBossFighter
 
     /// <summary>In Soul Form: climb clear of the higher end, cross, then come down on the
     /// perch. Soul flight has no gravity, so "up" and "down" are held buttons (Jump /
-    /// MoveDown), and holding two directions flies the diagonal at the same 5 m/s.</summary>
+    /// MoveDown), and holding two directions flies the diagonal at the same speed.</summary>
     private void FlyToPerch()
     {
         VirtualPad pad = _brain.Pad;
         Vector2 offset = PerchPoint - GlobalPosition;
-        float near = Units.Px(PerchReachM);
+        // Close enough to stop: wide enough that a decision always falls inside it — a soul
+        // flies 1.2 m between two decisions at 8 m/s (v0.15), and a narrower window would
+        // see him pass the perch and turn back, over and over.
+        float near = Mathf.Max(Units.Px(PerchReachM), SoulMoveSpeed * _brain.DecisionSeconds * 0.75f);
 
         // The crossing height is fixed when the flight starts, just above the higher end:
-        // the whole trip has to fit in six seconds at 5 m/s, so no height is wasted.
+        // the whole trip has to fit in four seconds at 8 m/s (v0.15), so no height is wasted.
         _cruiseY ??= Mathf.Min(GlobalPosition.Y, PerchPoint.Y) - Units.Px(SoulCruiseM);
 
         bool crossing = Mathf.Abs(offset.X) > Units.Px(SoulDescendWithinM);
@@ -328,8 +291,8 @@ public partial class BossPumpKing : PumpKing, IBossFighter
 
         if (Mathf.Abs(offset.X) > near)
             pad.Hold(offset.X > 0f ? ControlAction.MoveRight : ControlAction.MoveLeft);
-        if (dy < -near * 0.5f) pad.Hold(ControlAction.Jump);
-        else if (dy > near * 0.5f) pad.Hold(ControlAction.MoveDown);
+        if (dy < -near * 0.6f) pad.Hold(ControlAction.Jump);
+        else if (dy > near * 0.6f) pad.Hold(ControlAction.MoveDown);
     }
 
     private float? _cruiseY;           // the height the current flight crosses at

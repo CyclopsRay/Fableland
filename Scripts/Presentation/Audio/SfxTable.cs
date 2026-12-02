@@ -629,19 +629,126 @@ public static class SfxTable
 
         Row(pump, "ba.explode", 0.5f, (c, _, tag) =>
         {
-            if (tag == 1)       // a dud: the head only pops
-            {
-                c.Medium.Tick(c, 0f, 0.5f, 0.7f);
-                c.Medium.Whoosh(c, 0f, 0.1f, 0.6f, 0.4f, 0.4f);
-                return;
-            }
             c.Medium.Thump(c, 0f, 1f, 1f);                              // the hollow gourd
             c.Medium.Whoosh(c, 0f, 0.3f, 0.9f, 0.3f, 0.9f);             // the blast, scratched
             for (int i = 0; i < 4; i++)                                 // and the wet splat
                 Gen.Osc(c.Buf, c.Sr, c.S(0.03f + 0.04f * i + c.Rng.Range(0f, 0.01f)), c.S(0.08f), Wave.Sine,
                     c.Rng.Range(700f, 1000f), 220f, Env.Perc(0.002f, 0.07f), 0.3f);
             c.Medium.Tone(c, 0f, T(c), 0.3f, 0.4f, ToneKind.Accent);    // red: the tritone stab
-        }).Tagged("dud").Vary(2, 0.5f, 1f).Voices(2, 0.1f, 85).Level(0f, -4f).Keyed();
+            if (tag == 1)       // his soul leaving (Shift, v0.15): the blast and a wail rising out of it
+                c.Medium.Sweep(c, 0.06f, 0.4f, T(c, -12f), T(c, 6f), 0.35f);
+        }).Tagged("soul").Vary(2, 0.5f, 1f).Voices(2, 0.1f, 85).Level(0f, -4f).Keyed();
+
+        // ── v0.15: the rest of his kit (PumpKing.gdd, Presentation) ──
+        // Lean on purpose: one render each, short bodies, short loops — the five protagonists share
+        // one memory budget (Audio.gdd §11), and pitch by stack or size is the key's, at playback.
+        // The throw: the head popped off his neck. Keyed down a degree for each size up (1–6).
+        Row(pump, "ba.throw", 0.18f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.6f, 0.7f);
+            c.Medium.Tick(c, 0f, 0.5f, 0.5f);
+            c.Medium.Whoosh(c, 0.02f, 0.15f, 0.3f, 0.9f, 0.6f);
+        }).Vary(1, 0f, 1f).Voices(2, 0.05f, 70).Level(-3f, -7f).Keyed(5, -1);
+
+        // Shift: the soul leaves the coat — a rising sweep through scratched air.
+        Row(pump, "s1.cast", 0.35f, (c, _, _) =>
+        {
+            c.Medium.Whoosh(c, 0f, 0.32f, 0.2f, 1f, 0.6f);
+            c.Medium.Sweep(c, 0f, 0.33f, T(c, -12f), T(c, 12f), 0.45f);
+            c.Medium.Tone(c, 0.22f, T(c, 6f), 0.12f, 0.35f, ToneKind.Accent);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.3f, 80).Level(-2f, -6f).Keyed();
+
+        // The soul in flight: breath over a low held note, for as long as it lasts.
+        Row(pump, "s1.soul", 0.3f, (c, _, _) =>
+        {
+            c.Medium.Pad(c, 0f, T(c, -12f), c.Body, 0.35f);
+            c.Medium.Texture(c, 0f, c.Body, Tex.Air, 0.25f);
+        }).Looping(0.15f, 0.3f).Voices(1, 0f, 65).Level(-11f, -10f);
+
+        // Back in his coat: a falling sweep and a thump.
+        Row(pump, "s1.end", 0.25f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.2f, T(c, 12f), T(c, -12f), 0.4f);
+            c.Medium.Thump(c, 0.15f, 0.6f, 0.7f);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.3f, 75).Level(-3f, -7f).Keyed();
+
+        // Pump Up: a rubbery squeeze, keyed a degree higher for every stack (1–5).
+        Row(pump, "s2.pump", 0.15f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.13f, T(c, -6f), T(c, 1f), 0.5f);
+            c.Medium.Thump(c, 0f, 0.25f, 0.35f);
+        }).Vary(1, 0f, 1f).Voices(2, 0.05f, 60).Level(-6f, -8f).Keyed(0, 1);
+
+        // The shell takes a blow: a hollow knock; the blow that empties it cracks it.
+        Row(pump, "shield.hit", 0.18f, (c, _, tag) =>
+        {
+            c.Medium.Thump(c, 0f, 0.5f, 0.7f);
+            c.Medium.Tick(c, 0f, 0.35f, 0.5f);
+            if (tag == 1)
+            {
+                c.Medium.Texture(c, 0.01f, 0.15f, Tex.Rumble, 0.5f);
+                c.Medium.Tone(c, 0.02f, T(c, -12f), 0.15f, 0.4f, ToneKind.Low);
+            }
+        }).Tagged("break").Vary(1, 1f, 1.5f).Voices(3, 0.04f, 70).Level(-5f, -8f);
+
+        // Tab in, "make way for the King": he lands heavy, the shove rolls out, his motif stabs.
+        Row(pump, "switch.land", 0.35f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 1f, 1f);
+            c.Medium.Whoosh(c, 0f, 0.25f, 0.9f, 0.2f, 0.5f);
+            c.Medium.Tone(c, 0.02f, T(c, -12f), 0.25f, 0.5f, ToneKind.Low);
+            c.Medium.Tone(c, 0.1f, T(c, 6f), 0.2f, 0.35f, ToneKind.Accent);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.2f, 85).Level(-1f, -5f).Keyed();
+
+        // The Black Prison (Feedback.gdd §6.6), until its own sound pass.
+        Row(pump, "ult.cast", 0.35f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.33f, T(c, 12f), T(c, -12f), 0.45f);
+            c.Medium.Tone(c, 0f, T(c, -12f), 0.33f, 0.5f, ToneKind.Low);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.5f, 85).Level(-2f, -6f).Keyed();
+        Row(pump, "ult.warn", 0.25f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.45f, 0.6f);                         // a heartbeat, four a second
+            c.Medium.Texture(c, 0f, c.Body, Tex.Buzz, 0.12f);
+        }).Looping(0.02f, 0.1f).Voices(1, 0f, 80).Level(-6f, -8f);
+        Row(pump, "ult.prison", 0.3f, (c, _, _) =>
+        {
+            c.Medium.Pad(c, 0f, T(c, -12f), c.Body, 0.3f);
+            c.Medium.Pad(c, 0f, T(c, -6f), c.Body, 0.2f);
+        }).Looping(0.2f, 0.4f).Voices(1, 0f, 60).Level(-12f, -10f);
+        Row(pump, "ult.pumpkin", 0.12f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.1f, T(c, 0f), T(c, 7f), 0.3f);
+            c.Medium.Tick(c, 0.08f, 0.5f, 0.4f);
+        }).Vary(1, 1f, 1.5f).Voices(2, 0.1f, 40).Level(-10f, -10f);
+        Row(pump, "ult.pumpkin.splat", 0.12f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.4f, 0.6f);
+            Gen.Osc(c.Buf, c.Sr, c.S(0.02f), c.S(0.07f), Wave.Sine, c.Rng.Range(700f, 1000f), 220f, Env.Perc(0.002f, 0.06f), 0.25f);
+        }).Vary(1, 1f, 1.5f).Voices(3, 0.05f, 45).Level(-8f, -9f);
+        Row(pump, "ult.recast", 0.3f, (c, _, _) =>
+        {
+            c.Medium.Whoosh(c, 0f, 0.28f, 0.1f, 1f, 0.6f);                // a deep breath in
+            c.Medium.Tone(c, 0.2f, T(c, 6f), 0.1f, 0.35f, ToneKind.Accent);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.3f, 85).Level(-3f, -6f).Keyed();
+        Row(pump, "ult.mouth", 0.3f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.28f, T(c, -12f), T(c, -6f), 0.4f);   // the jaw creaking open
+            c.Medium.Texture(c, 0f, 0.28f, Tex.Rumble, 0.35f);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.3f, 80).Level(-3f, -6f).Keyed();
+        Row(pump, "ult.blink", 0.12f, (c, _, _) =>
+        {
+            c.Medium.Whoosh(c, 0f, 0.1f, 1f, 0.2f, 0.7f);
+            c.Medium.Tick(c, 0.08f, 0.8f, 0.4f);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.2f, 80).Level(-4f, -7f);
+        Row(pump, "ult.blast", 0.4f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 1f, 1f);                              // his head at its biggest
+            c.Medium.Thump(c, 0.05f, 0.8f, 0.8f);
+            c.Medium.Whoosh(c, 0f, 0.32f, 1f, 0.2f, 1f);
+            c.Medium.Tone(c, 0f, T(c), 0.28f, 0.5f, ToneKind.Accent);
+            c.Medium.Tone(c, 0.08f, T(c, 6f), 0.28f, 0.4f, ToneKind.Accent);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.2f, 90).Level(0f, -3f).Keyed();
 
         Attack(pump, "ba.head", 0.2f, (c, _, _) =>
         {

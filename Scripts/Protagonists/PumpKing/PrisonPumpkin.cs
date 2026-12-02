@@ -8,8 +8,9 @@ using Godot;
 /// ground, or after <see cref="LifetimeSeconds"/>. It outlives the prison that grew it.
 ///
 /// Hits are tested by distance against <see cref="CombatTargets.HostileTo"/>, like the head's
-/// blast, so it needs no collision layers and fights for whichever side grew it. TODO(art): the
-/// placeholder below is a scratchboard pumpkin drawn in code.
+/// blast, so it needs no collision layers and fights for whichever side grew it. Its look (v0.15):
+/// a small jack-o'-lantern of his own — his head's first still — spinning as it flies; its vine
+/// and its split are still drawn in code. TODO(art): the prison's own pumpkins (PumpKing.gdd).
 /// </summary>
 public partial class PrisonPumpkin : Node2D
 {
@@ -143,7 +144,13 @@ public partial class PrisonPumpkin : Node2D
         QueueRedraw();
     }
 
-    // ── Placeholder art (TODO(art), PumpKing.gdd: "the pumpkins") ──────────────
+    // ── Its look (v0.15): his head's first still, small; the rest placeholder (TODO(art)) ──
+    /// <summary>His head's stage-0 still (<c>PumpKing.NeckRegions[0]</c>) — a pumpkin of his.</summary>
+    private static Texture2D _headArt;
+    private static readonly Rect2 HeadRegion = new(26f, 18f, 152f, 172f);
+    /// <summary>Where the round of the pumpkin sits in that still, as shares of it: its leaves
+    /// crown the top, so the body's centre is below the region's.</summary>
+    private const float BodyCentreShareY = 0.58f;
     private static readonly Color Rind = new("#D8323A");
     private static readonly Color RindDeep = new("#7A161C");
     private static readonly Color Stem = new("#3F6FD8");
@@ -163,6 +170,15 @@ public partial class PrisonPumpkin : Node2D
             return;
         }
         if (Growing) DrawLine(new Vector2(0f, -r), new Vector2(0f, -r - Units.Px(0.6f)), Stem, Units.ViewPx(2f));   // the vine it hangs from
+        _headArt ??= GD.Load<Texture2D>("res://Assets/Sprites/Protagonists/PumpKing/Pump_head/pump_head_static_final.png");
+        if (_headArt != null)
+        {
+            // As wide as the pumpkin is (its hit radius), centred on its round, turning with the node.
+            float scale = 2f * r / HeadRegion.Size.X;
+            Vector2 size = HeadRegion.Size * scale;
+            DrawTextureRectRegion(_headArt, new Rect2(new Vector2(-size.X * 0.5f, -size.Y * BodyCentreShareY), size), HeadRegion);
+            return;
+        }
         DrawCircle(Vector2.Zero, r, Rind);
         DrawArc(Vector2.Zero, r * 0.55f, -1.2f, 1.2f, 8, RindDeep, Units.ViewPx(1.5f));
         DrawArc(Vector2.Zero, r * 0.55f, Mathf.Pi - 1.2f, Mathf.Pi + 1.2f, 8, RindDeep, Units.ViewPx(1.5f));
