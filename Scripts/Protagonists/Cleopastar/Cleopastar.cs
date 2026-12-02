@@ -33,11 +33,12 @@ public partial class Cleopastar : CharacterController
     [ExportGroup("Eye of Ra (E)")]
     [Export] public float SunCooldownSeconds = 12f;
 
-    [ExportGroup("Royal Audience (switch-in)")]
-    /// <summary>Foes within it kneel: stunned, and hurt a little (Docs/Cleopastar.gdd v3).</summary>
-    [Export] public float AudienceRadiusM = 3.5f;
-    [Export] public float AudienceDamage = 20f;
-    [Export] public float AudienceStunSeconds = 0.5f;
+    [ExportGroup("Heliacal Rising (switch-in)")]
+    /// <summary>Round 2 (the owner): she arrives as she leaves her Duat — five stars shot to the
+    /// five points of a star — and foes within this reach are thrown back. No hit, no stun.</summary>
+    [Export] public float RisingShoveRadiusM = 2f;
+    /// <summary>The white hole's throw (8 m/s), times the foe's poise.</summary>
+    [Export] public float RisingShoveMps = 8f;
 
     private readonly List<CleoStar> _stars = new();
     private CleoStar _flightStar;
@@ -197,6 +198,10 @@ public partial class Cleopastar : CharacterController
             star.BeginGlide(capturedAim, volley);
             sent++;
         }
+        // Round 2 (the owner): her main cycle — make one star stronger, and shoot it. A shining
+        // sun goes with the stars, toward the same point (CleoSun.Shoot).
+        CleoSun sun = Sun;
+        if (sun != null && sun.Shoot(capturedAim)) sent++;
         // NOTE(animation): the cane raised (Cleopastar.gdd prompt 1, "Shift") starts here.
         CueBus.Emit(this, "s1.cast", variant: sent, magnitude: sent, direction: AimDirection(CommandOrigin, capturedAim));
     }
@@ -288,7 +293,15 @@ public partial class Cleopastar : CharacterController
     /// (they count to her five while they fly).</summary>
     public void BurstFromWhiteHole(Vector2 at, int count)
     {
-        if (CleoStarScene == null || GetParent() == null) return;
+        if (BurstStars(at, count) > 0) CueBus.Emit(this, "ult.burst", variant: count, magnitude: count, at: at);
+    }
+
+    /// <summary>Five stars (or <paramref name="count"/>) Gliding out of <paramref name="at"/> to the
+    /// points of a star, straight up first: one volley, free, hers like any star. Her way out of
+    /// the Duat and her arrival by Tab both shoot them. Returns how many.</summary>
+    private int BurstStars(Vector2 at, int count)
+    {
+        if (CleoStarScene == null || GetParent() == null) return 0;
         var volley = new CleoGlideVolley();
         for (int i = 0; i < count; i++)
         {
@@ -300,34 +313,39 @@ public partial class Cleopastar : CharacterController
             star.Thrower = this;
             RegisterStar(star);
         }
-        CueBus.Emit(this, "ult.burst", variant: count, magnitude: count, at: at);
+        return count;
     }
 
-    // ── Landing: Royal Audience ──────────────────────────────────────────────────────
+    // ── Landing: Heliacal Rising ─────────────────────────────────────────────────────
 
-    /// <summary>Switched in by Tab, she arrives as a queen gives an audience: every foe within
-    /// <see cref="AudienceRadiusM"/> kneels — stunned <see cref="AudienceStunSeconds"/> and hurt
-    /// <see cref="AudienceDamage"/>, no shove (Docs/Cleopastar.gdd v3, Landing). Deferred to the
-    /// end of the frame, as Pomegraknight's landing is: the arena hydrates her from the run right
-    /// after this hook (her ATK, her ring), and the audience must strike with that ATK and its ult
-    /// charge must land after the ring is loaded, not under it (v0.15 review).</summary>
-    protected override void OnSwitchedIn() => Callable.From(RoyalAudience).CallDeferred();
+    /// <summary>Switched in by Tab, she rises as a star does at dawn (round 2, the owner: "just shot
+    /// stars in 5 directions, and bounce back enemies within 2 m"): every foe within
+    /// <see cref="RisingShoveRadiusM"/> is thrown back at <see cref="RisingShoveMps"/> (times its
+    /// poise; no hit, no stun, no damage), then five stars leave her Gliding to the points of a
+    /// star — her way out of the Duat, as an arrival. Deferred to the end of the frame, as
+    /// Pomegraknight's landing is: the arena hydrates her from the run right after this hook, and
+    /// the stars must carry that ATK (v0.15 review).</summary>
+    protected override void OnSwitchedIn() => Callable.From(HeliacalRising).CallDeferred();
 
-    private void RoyalAudience()
+    private void HeliacalRising()
     {
         if (!IsInstanceValid(this) || !IsInsideTree() || Dead) return;
-        float radius = Units.Px(AudienceRadiusM);
-        var kneeling = new List<ICombatTarget>();
-        foreach (ICombatTarget foe in Realm.HostileTo(this, Side)) kneeling.Add(foe);
-        int knelt = 0;
-        foreach (ICombatTarget foe in kneeling)
+        float radius = Units.Px(RisingShoveRadiusM);
+        var near = new List<ICombatTarget>();
+        foreach (ICombatTarget foe in Realm.HostileTo(this, Side)) near.Add(foe);
+        int thrown = 0;
+        foreach (ICombatTarget foe in near)
         {
-            if (foe.GlobalPosition.DistanceTo(GlobalPosition) - foe.HitRadius > radius) continue;
-            float dealt = foe.TakeHit(new HitInfo(AudienceDamage * DamageDealtMultiplier, Vector2.Zero, AudienceStunSeconds)
-                .FromRanged(this, "switch.land"), GlobalPosition);
-            if (dealt > 0f) { knelt++; ReportDamageDealt(dealt); }
+            Vector2 to = foe.GlobalPosition - GlobalPosition;
+            float distance = to.Length();
+            if (distance - foe.HitRadius > radius || foe.Invincible) continue;
+            // Not a hit, so TakeHit's poise is applied here (as PumpKing's landing does).
+            float poise = foe is CharacterController body ? body.KnockbackTakenScale : 1f;
+            foe.AddImpulse((distance > 0.01f ? to / distance : Vector2.Up) * Units.Px(RisingShoveMps) * poise);
+            thrown++;
         }
-        CueBus.Emit(this, "switch.land", variant: knelt, size: radius, magnitude: AudienceDamage * DamageDealtMultiplier);
+        int stars = BurstStars(GlobalPosition, CleoBlackhole.BurstStarCount);
+        CueBus.Emit(this, "switch.land", variant: thrown, size: radius, magnitude: stars, direction: Vector2.Up);
     }
 
     protected override bool TryUseExhaustedJumpSupport()

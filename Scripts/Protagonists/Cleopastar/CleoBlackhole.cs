@@ -146,7 +146,9 @@ public partial class CleoBlackhole : Node2D
         if (duat == null || cleo == null || !duat.Holds(cleo)) return false;
         if (!_main.HasArea()) return true;
         Vector2 direction = aim.LengthSquared() > 1e-6f ? aim.Normalized() : Vector2.Right;
-        return CleoLaser.RayLengthIn(duat.ToMain(cleo.GlobalPosition), direction, _main) > Units.Px(0.5f);
+        // Both ways (round 2): refused only when the whole line misses the battlefield.
+        Vector2 origin = duat.ToMain(cleo.GlobalPosition);
+        return CleoLaser.RayLengthIn(origin, direction, _main) + CleoLaser.RayLengthIn(origin, -direction, _main) > Units.Px(0.5f);
     }
 
     /// <summary>A body switched in for her by Tab adopts her open hole: the white holes' damage is
