@@ -9,6 +9,28 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.10** — **PumpKing, round 2: the owner's review answers** (2026-12-03). The owner answered every
+  decision on the v0.15 review page and sent two Interstellar stills for the Duat's inside; the ledger
+  of all 46 answers, verbatim, with the lead's readings is `Docs/_handoff/lead/v015_round2.md`. Merged
+  `claude/v015-pumpking-9cad91` (`b661b84`), no conflict:
+  - **Soul Form flies 10.5 m/s** ("50% burst … room to escape"); 4 s and 14 s kept.
+  - **Shift bursts only the head on his neck**; a head in flight flies on and goes off on contact.
+  - **His head stays on his body** (the approved plan, built: `PumpKing.Neck.cs`): it grows from its jaw
+    on a seat inside the collar; the seat follows a collar key on every frame of idle, walk and jump
+    (`Tools/pumpking_head/neck_rig.py`); the collar's front is drawn over the head's base from his own
+    frame; a capped spring (lag ≤ 3 px, tilt ≤ 5°, a landing squash). No redraw; nothing spent.
+  - **The BOSS** throws three heads 9° apart, his Shift cools in 8 s, he aims by flying the real head,
+    and a new "soul home" rule flies him back when knocked 7 m under his perch. **His castle**
+    (`Maps/horror_pumpkings_castle.json`, `build_maps.py`) is rebuilt: a 45° terraced climb 24 m up and
+    two staggered towers, 6 m and 28 m (equal towers caught each other's heads); RunWalkCheck's
+    perch-distance bound is 32 m.
+  - Also here: **Pome Grenade is marked a placeholder** in `Pomegraknight.gdd` (the owner: "I'll design
+    their Ult later").
+  Checks on the merged tree (scratch HOME): build 0 warnings, 0 errors; BossFightCheck 391 (on the new
+  castle he hits a player 38 m out and 38 m down within two throws); MapContentCheck 3419; RunWalkCheck
+  2163; Zone6Check 115; FeedbackCheck 246; VfxCheck 1726; AudioCheck 1206; TestingCheck 90;
+  PixolotlAnimCheck 264 (a new head-on-body probe).
+
 - **0.15.9** — **Cleopastar's review fixes; v0.15 ready for the owner's review** (2026-12-02). Merged
   `claude/v015-cleo-121153` (`32f6e9e`), no conflict: the review's seven findings on her kit, each with
   a probe that failed by name when its fix was reverted — Duat riders always come out in open air on

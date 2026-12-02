@@ -18,10 +18,11 @@
 
 **TODO** — visual design and image prompts are deferred to a future art pass.
 
-**His head on his body (v0.15, the owner's first concern):** the study of every head size on every
-body frame, and the plan to anchor it (grow about the jaw, a collar socket keyed into every clip,
-the collar drawn in front of the head, a little spring) are in `Docs/Art/PumpKingHead.md`, with
-contact sheets in `Docs/_handoff/pumpking/`. Plan only; not built.
+**His head on his body (v0.15, the owner's first concern) — built in round 2.** The head is placed
+by its jaw on a seat in the collar's neck hole and grows up from it; the seat rides the collar,
+keyed on every frame of every clip; the collar's front (the body's own frame, clipped) is drawn
+over the head's base; and a little spring makes it lag, lean and squash with his movement
+(`PumpKing.Neck.cs`, `Docs/Art/PumpKingHead.md` §6, pictures in `Docs/_handoff/pumpking/r2/`).
 
 **HP mugshots (2026-11-29, approved):** his personality, band by band — smug and condescending at
 full and high health, irritated, angry, then furious with flames from his carved eyes and mouth;
@@ -123,16 +124,16 @@ anything — over a foe's head, beside a jumper. The full blast.
 **Cooldown:** 14 s | **Windup:** none | **Duration:** 4 s | **Invincible:** the whole 4 s
 
 v0.15, the owner: "he gains invincibility, and his head explodes immediately once he uses the
-skill". On the press:
-1. **His head bursts at once — a real blast** (3 m, 50, the 15 m/s shove), tagged `soul`:
-   - the head **in flight**, where it is; else
-   - the head **on his neck**, at his neck: a point-blank blast around him. It spends the
-     magazine, and the 1.5 s reload runs while he flies;
-   - **none while the magazine reloads** (he has no head to burst).
-2. **He leaves his body as a soul:** free flight in 2D (Space = up, S/Down = down) at **8 m/s**
-   (his own unpumped walk; it ignores the pump penalty, and the stacks are gone anyway), no
-   gravity, no shove (continuous environmental pulls still apply), at the share of speed the
-   rules leave a walker (a Black Prison's ratio, a zone-6 seal).
+skill". Round 2 (the owner): "If it's flying, it doesn't matter. Only if the head is on his neck
+then explode" and "make the speed 10.5 (50% burst). Needs to give him room to escape". On the press:
+1. **The head on his neck bursts at once — a real blast** (3 m, 50, the 15 m/s shove), tagged
+   `soul`, at his neck: a point-blank blast around him. It spends the magazine, and the 1.5 s
+   reload runs while he flies. **A head in flight flies on** and goes off on its contact as usual
+   (round 2; v1.8 burst it too); **none bursts while the magazine reloads**.
+2. **He leaves his body as a soul:** free flight in 2D (Space = up, S/Down = down) at **10.5 m/s**
+   (the owner's number; it ignores the pump penalty, and the stacks are gone anyway), no gravity,
+   no shove (continuous environmental pulls still apply), at the share of speed the rules leave a
+   walker (a Black Prison's ratio, a zone-6 seal).
 3. **Invincible for the whole flight** (source `pumpking.soul`): no damage, no status, no stun.
    Invincibility does not keep a body out of a Black Prison (a realm is where it is).
 4. **Headless:** his pumps and shell are spent, BA and E do nothing; Q still works.
@@ -143,9 +144,9 @@ back with his head on.
 | | v1.7 (until v0.15) | v1.8 |
 |---|---|---|
 | Windup | 0.5 s | none |
-| Duration · speed | 6 s · 5 m/s | **4 s · 8 m/s** (32 m of flight: still his boss's 18 m perch-to-perch trip with the climb) |
+| Duration · speed | 6 s · 5 m/s | **4 s · 10.5 m/s** (round 2, the owner; 8 m/s in v1.8): 42 m of flight |
 | Cooldown | 12 s | **14 s** — invincible 4 s of every 14 (29 %), where 6 of 12 would have been half the fight |
-| His head | a rolling head went on by itself, with no blast | **bursts at once, a real blast** — the one out, or the one on his neck |
+| His head | a rolling head went on by itself, with no blast | **the one on his neck bursts at once, a real blast**; one in flight flies on (round 2) |
 | Damage taken | normal | **none** |
 
 > **Design note:** Soul Form is his escape and his answer to being crowded: a point-blank blast
@@ -337,7 +338,7 @@ where you aim, Q again to blink in.
 |-------|------|----|--------------|
 | Passive | Pumpkin Shell | — | Shield pool (max 100); speed penalty per pump stack (0–40%) |
 | BA | Throw Head / Air Burst | 1.5 s (reload windup) | A lobbed head that bursts on its first contact (30 contact DMG + 3 m / 50 DMG blast); BA again bursts it in the air |
-| Shift | Soul Form | 14 s | His head bursts at once (a real blast); 4 s invincible headless free flight at 8 m/s; no windup |
+| Shift | Soul Form | 14 s | The head on his neck bursts at once (a real blast); 4 s invincible headless free flight at 10.5 m/s; no windup |
 | Tab in | Make Way for the King | — | Foes within 3 m shoved out 3 m (no damage); he arrives pumped once (+20 shell) |
 | E | Pump Up | 0.5 s (inner CD) | +20 shield/stack, max 5; head grows; speed penalty |
 | Q (ult) | The Black Prison (黑狱) | the full ring (1500, his own, kept between fights) | 8 m circle within 8 m: 1 s warning, then 4 s in his horror world (ratio 2, a 16 m way out), everyone in it pulled in, his enemies silenced (skills and items); a pumpkin every 0.5 s at random; recast once (free): blink to its centre, 100-damage 3 m blast |
@@ -395,10 +396,12 @@ from damage he takes, as any boss's. The boss check already proves the kit works
 (`ProbePrisonTakesSides`).
 
 **v0.15 changes his fight** (`FOES.gdd` §8.3): his head bursts where it first lands, so it no
-longer runs his castle's slope down to the player — from his balcony it reaches about 12 m. The
-climb toward him is where it hurts. His "detonate" and "call back" rules went with the roll.
-His Soul Form is the protagonist's: the head bursts in the face of whoever crowds him, and his
-four seconds of flight (8 m/s) are invincible.
+longer runs a slope; his "detonate" and "call back" rules went with the roll. **Round 2 (the
+owner):** he throws **three heads at once**, 9° apart; his Soul Form comes back after **8 s**
+(the protagonist's is 14); and his castle stands on a steeper, higher hill with **two towers**
+whose tops he travels between in Soul Form. Height is what carries a head far now (it falls at
+its 15 m/s cap), so from the tall tower his heads reach the climb 40 m out. Knocked far below a
+perch, he flies home in Soul Form ("soul home").
 
 ---
 
@@ -420,7 +423,7 @@ shockwave ring and dust, a heavy thump with his motif, a camera thud.
 | Parameter | Value |
 |-----------|-------|
 | Base move speed | 8 m/s (scaled down by pump stacks, min 4.8 at 5 stacks) |
-| Soul Form speed | 8 m/s (fixed; v0.15, 5 until then) |
+| Soul Form speed | 10.5 m/s (fixed; the owner, v0.15 round 2; 5 until v0.15, 8 in v1.8) |
 | Air control | 1 (full) |
 | Max jumps | 1 |
 
@@ -653,6 +656,22 @@ when the magazine is full.
 ---
 
 ## Decisions log
+
+- **(v0.15 round 2) The owner's answers (2026-12-02).**
+  - **"Make the speed 10.5 (50% burst)"** — the soul flies 10.5 m/s; its 4 s and the 14 s
+    cooldown stay.
+  - **"If it's flying, it doesn't matter. Only if the head is on his neck then explode"** — read
+    as his neck: Shift bursts only the head on his neck; a flying head flies on.
+  - **The head plan is built** (A–D, `Docs/Art/PumpKingHead.md` §6). Decided here: the head's art
+    is not redrawn (the attachment is code and the body's own pixels; a redraw needs paid
+    generation); the seat is 5 world px deeper than v1.8's.
+  - **The boss:** three heads a throw, 9° apart (a carpet of blasts a few metres apart; the first
+    one's knockback starts the player's i-frames, so they rarely stack); his Shift cooldown 8 s;
+    an aim that flies the head as it really flies (its fall cap, its circle against the ground,
+    a burst on contact); "soul home". His castle: two towers (the owner's "maybe", taken), the
+    front one short and the back one tall, because a head falls at 15 m/s while it flies 16 m/s
+    across — from a perch it reaches only a cone ~43° below him, and a front tower as tall as
+    the back one caught every head.
 
 - **(v0.15) The owner: "remove the bouncing effect. It explodes on hit."** Decided here, for the
   owner to overrule:

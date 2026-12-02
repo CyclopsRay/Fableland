@@ -543,7 +543,8 @@ public partial class RunWalkCheck : Node
                     if (arena.LevelGoalPoints.Count >= 2)
                     {
                         float apart = arena.LevelGoalPoints[0].DistanceTo(arena.LevelGoalPoints[1]);
-                        Expect(apart < Units.Px(21f), $"{where}: its two perches are {M(apart)} m apart; a Soul Form flight covers about 20 m with the climb");
+                        // A Soul Form flight is 4 s at 10.5 m/s since v0.15 round 2: about 30 m with the climb.
+                        Expect(apart < Units.Px(32f), $"{where}: its two perches are {M(apart)} m apart; a Soul Form flight covers about 30 m with the climb");
                     }
 
                     // And he fights there: with a player who only stands, he must get a head

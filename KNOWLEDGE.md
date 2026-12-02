@@ -200,6 +200,27 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### PumpKing's round 2 — six caveats (v0.15.10, the `pumpking` session, landed; the owner's review answers)
+- **A stiff spring stepped once per rendered frame rings headless (PumpKing's head).** The head's lag
+  never settled in the anim check. Integrate a stiff spring in fixed sub-steps (1/240 s) of the body's
+  act-delta: headless, one rendered frame can stand for several physics ticks (v0.12.30's caveat),
+  and ω·dt > 1 rings an explicit step.
+- **Copy a sprite's frame on its `TextureChanged`, not in the owner's `_Process`.** The collar overlay
+  showed the previous frame: the `AnimationPlayer` is a child and changes the frame after the
+  parent's `_Process`. A node that mirrors another sprite's texture follows its `TextureChanged`.
+- **`IsOnFloor()` is the last move's answer.** A player teleported into the air read "on the floor"
+  and the fight probe measured from mid-air (v0.15.4's slope-probe failure was the same). After
+  moving a body, let it tick before asking.
+- **A held jump is not a tap.** Tapping `jump` for one tick gives a hop too low for a 4 m riser; a
+  probe that climbs holds it (14 ticks) for a full jump.
+- **A projectile's reach is a cone when its fall is capped (BOSS PumpKing).** The boss's heads never
+  reached a player: his own tower's roof stopped them, then the front tower, then its balcony. At
+  16 m/s across against a 15 m/s fall cap a head lands only ~43°–60° below its thrower. Aim by flying
+  the real projectile (its cap, its circle cast against the ground, a burst on contact), and lay a
+  boss map so each perch's cone is clear — which is why his castle's towers are 6 m and 28 m, not equal.
+- **A soul that ends under a one-way perch falls through it.** A flight onto a one-way platform
+  finishes from just above it.
+
 ### Cleopastar's review fixes — seven caveats (v0.15.9, the `cleo` session, landed; from the v0.15 review)
 - **A sub-realm's way out must land in open air, not in "the nearest free spot" (realms).** Duat
   riders came out under the map (a 2-cell floor: the nearest free spot was just below the map's

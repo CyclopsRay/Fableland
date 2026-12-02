@@ -782,117 +782,125 @@ def horror_hanging_wood():
 
 
 def horror_pumpkings_castle():
-    """Kingdom of Horror — "PumpKing's Castle": the arena of his BOSS fight (FOES.gdd 8.3).
+    """Kingdom of Horror — "PumpKing's Castle": the arena of his BOSS fight (FOES.gdd 8.3, 8.5).
 
-    INTENT: a map that takes its boss's side. PumpKing's weapon is his own head, bowled:
-    on level ground it bounces, dies within a few metres and goes off; on a slope it does
-    not stop. So his castle stands at the top of one. From the left: a strip of wood where
-    the player arrives — dead trees, pumpkin lanterns to light the way up — then one
-    unbroken slope, nine blocks, eighteen cells along and nine up, with nothing on it to
-    hide behind; then the forecourt, the gate (shut — nobody goes in), and the balcony he
-    comes out onto, three rows above the forecourt and a clean jump from it. The keep
-    behind the balcony is solid to the top of the map and seals the east side.
+    INTENT (v0.15 round 2, the owner: "make the slope steeper and higher so he can still reach
+    the far ... the castle can have 2 high towers, and he transmits between the top of them").
+    Since v0.15 his head bursts where it first lands, so height, not a slope, is what carries it:
+    a head off a tower falls at its 15 m/s cap for seconds and lands 40-50 m out.
 
-    He holds the balcony and bowls downhill; every head that lands on the slope runs it to
-    the bottom. Climbing costs a fifth of a fighter's speed; coming down costs nothing. A
-    gnarled limb hangs over the upper slope: when the player reaches him he leaves for it
-    in Soul Form and bowls from there, and the next time he comes back. Both are perches —
-    the map's two Level Goal markers, the balcony first.
+    From the left: a strip of wood where the player arrives, out of his reach while he stands on
+    the far tower; then the climb to the castle, four terraces of the realm's ramp block, each
+    with a 4 m riser after it (a hop for any fighter) — 45 degrees, 24 m up, everything under it
+    solid; then the bailey; on it two stone towers, their tops 28 m apart, one Soul Form flight
+    (4 s at 10.5 m/s): the front (west) one short, 6 m over the bailey (a jump), watching the climb; the
+    back (east) one 28 m tall, so what he throws from it passes over the front one (a head falls
+    at 15 m/s while it flies 16 m/s across: from a perch it reaches a cone ~43 degrees below him,
+    and nothing steeper than ~60 — a tower of the same height in front caught every head). The
+    back one has a ladder of one-way hoardings up its west face so a fighter can climb to him. The keep seals the east side. The perches are
+    the outer ends of balconies at the towers' tops, standing out past the ladders — the map's two
+    Level Goal markers, the far (east) one first. A head goes far only from height (it falls at its
+    15 m/s cap): from the east tower it reaches the upper climb, from the west one the whole climb
+    and the wood; the bailey under a tower is out of his reach.
 
     A boss arena: goal `boss`, LV4 only, so only this world's 4-1 is ever dealt it.
     """
-    m = Map("horror_pumpkings_castle_kh", "Dark Wood · PumpKing's Castle", "KH", 48, 30, "#111B3D",
+    m = Map("horror_pumpkings_castle_kh", "Dark Wood · PumpKing's Castle", "KH", 60, 42, "#111B3D",
             goals=("boss",), hardship=(4,))
-    FLOOR = 26                       # the wood's floor: the walking surface is the top of this row
-    FOOT, STEPS = 14, 9              # the slope starts at this column and climbs this many rows
-    TOP = FLOOR - STEPS              # the forecourt's floor row (17)
-    COURT = FOOT + 2 * STEPS         # the forecourt's first column (32)
-    KEEP = 40                        # the keep's first column
-    BALCONY = TOP - 3                # the balcony's row: a clean jump above the forecourt
-    m.spawn(9, FLOOR)
+    FLOOR = 38                       # the wood's floor: the walking surface is the top of this row
+    CLIMB = 14                       # the climb starts at this column
+    STEPS = 4                        # terraces: a ramp block (2 wide, 1 up) then a riser (1 wide, 2 up)
+    BAILEY = FLOOR - 3 * STEPS       # the bailey's floor row (26)
+    WEST, EAST = 30, 44              # the towers' first columns (5 wide each)
+    WEST_TOP, EAST_TOP = 23, 12      # the rows their tops stand on: the front one short, the back one tall
+    KEEP = 56                        # the keep's first column
+    m.spawn(7, FLOOR)
 
     # -- far to near ---------------------------------------------------------------
-    moon = m.farview("Moon", (0.03, 0.04), grid=(40, 36))
+    moon = m.farview("Moon", (0.03, 0.04), grid=(40, 50))
     moon.pin("deco.kh_moon", 2.6, 0.6)                                  # low over the wood he looks down on
 
-    wood_far = m.farview("Far Wood", (0.20, 0.22), loop=True, grid=(16, 36))
+    wood_far = m.farview("Far Wood", (0.20, 0.22), loop=True, grid=(16, 50))
     wood_far.put("deco.kh_forest_far", 0, round(wood_far.srow(4.6)))
 
-    trees_far = m.farview("Trees", (0.55, 0.60), grid=(70, 44))
+    trees_far = m.farview("Trees", (0.55, 0.60), grid=(70, 58))
     trees_far.pin("deco.kh_tree_b", 0.6, 1.2)
     trees_far.pin("deco.kh_tree", 8.4, 0.0)
     trees_far.pin("deco.kh_tree_b", 15.6, 2.0)
 
-    # The castle's front, behind the fighters: the same stone as the keep, a tone darker,
-    # so what you can walk into reads apart from what you cannot. It runs down behind the
-    # ground so no underside shows.
-    front = m.farview("Castle Front", (1.0, 1.0), grid=(48, 30), tint="#3D4978")
-    front.fill("ground.kh_stone", 28, 9, KEEP - 1, TOP + 2)
-    for x in (28, 32, 36):
-        front.put("deco.kh_battlement", x, 8)
+    # The castle's curtain wall between the towers, behind the fighters: the same stone a tone
+    # darker, so what you can walk into reads apart from what you cannot. Down behind the ground.
+    front = m.farview("Castle Front", (1.0, 1.0), grid=(60, 42), tint="#3D4978")
+    front.fill("ground.kh_stone", WEST + 5, 23, EAST - 1, BAILEY + 2)
+    for x in (WEST + 5, WEST + 9):
+        front.put("deco.kh_battlement", x, 22)
+    front.fill("ground.kh_stone", EAST + 5, 14, KEEP - 1, BAILEY + 2)
 
     # Trunks and the gate: just behind the battlefield.
-    wood = m.farview("Wood", (1.0, 1.0), grid=(48, 30))
+    wood = m.farview("Wood", (1.0, 1.0), grid=(60, 42))
     wood.stand("deco.kh_tree_b", 3, FLOOR)
-    wood.stand("deco.kh_tree", 6, FLOOR, flip=True)
-    wood.stand("deco.kh_tree_b", 17, 24)                                # on the slope: feet a little into the bank
-    wood.stand("deco.kh_tree", 23, 21)                                  # the tree the limb belongs to
-    wood.put("deco.kh_gate", COURT, TOP - 5)                            # the gate stands on the forecourt
+    wood.stand("deco.kh_tree", 8, FLOOR, flip=True)
+    wood.put("deco.kh_gate", WEST + 7, BAILEY - 5)                     # the gate stands on the bailey
 
-    # Everything that gives light, in front of the trunks: pumpkin lanterns to show the way
-    # up, the castle's lit windows, and his colours over the battlements.
-    lights = m.farview("Lights", (1.0, 1.0), grid=(48, 30))
+    # Everything that gives light, in front of the trunks: lanterns up the climb, the towers'
+    # lit windows, his colours on their tops.
+    lights = m.farview("Lights", (1.0, 1.0), grid=(60, 42))
     lights.stand("deco.kh_lantern", 4, FLOOR)
-    lights.stand("deco.kh_lantern", 12, FLOOR)
-    # Up the slope: the middle of an odd column is a quarter cell above a row line.
-    for x in (15, 21, 29):
-        lights.stand("deco.kh_lantern", x, 32 - x // 2, nudge=(0, 1))
-    lights.stand("deco.kh_lantern", COURT - 1, TOP, nudge=(0, 1))       # one each side of the gate
-    lights.stand("deco.kh_lantern", COURT + 4, TOP)
-    for x, y in ((29, 11), (37, 10)):
-        lights.put("deco.kh_window", x, y)
-    lights.stand("deco.kh_pennant", 30, 8, nudge=(0, 1))                # on the battlements
-    lights.stand("deco.kh_pennant", 37, 8, flip=True, nudge=(0, 1))
-    # The balustrade stands BEHIND whoever is on the balcony: in front it hid the legs of a
+    lights.stand("deco.kh_lantern", 11, FLOOR)
+    for k in range(STEPS):                                              # one on each riser's top
+        lights.stand("deco.kh_lantern", CLIMB + 3 * k + 2, FLOOR - 3 * (k + 1))
+    lights.stand("deco.kh_lantern", WEST - 2, BAILEY)
+    lights.stand("deco.kh_lantern", EAST + 6, BAILEY)
+    lights.stand("deco.kh_pennant", WEST + 6, 22, nudge=(0, 1))          # on the curtain wall's battlements
+    lights.stand("deco.kh_pennant", EAST - 2, 22, flip=True, nudge=(0, 1))
+    # The balustrades stand BEHIND whoever is on a top: in front they hid the legs of a
     # black-coated boss against black stone (style bible 2.6 - a fighter must read first).
-    lights.put("deco.kh_balustrade", KEEP - 4, BALCONY - 1)
+    lights.put("deco.kh_balustrade", WEST, WEST_TOP - 1)
+    lights.put("deco.kh_balustrade", EAST - 4, EAST_TOP - 1)
 
     # -- battlefield -----------------------------------------------------------------
     f = m.field()
-    # The slope goes down first: its lowest block's solid row is part of the wood's floor,
-    # and `fill` leaves taken cells alone.
-    end, top = f.slope("ground.kh_slope", FOOT, FLOOR, STEPS, fill="ground.kh_earth")
-    assert (end, top) == (COURT, TOP)
-    f.fill("ground.kh_stone", KEEP, 0, 47, 29)                          # the keep: east wall, to the top row
-    f.fill("ground.kh_earth", 0, FLOOR, KEEP - 1, 29)                   # floor, from the west wall to the keep
-    f.fill("ground.kh_earth", 0, 0, 1, FLOOR - 1)                       # west wall, to the top row
-    f.fill("ground.kh_earth", COURT, TOP, KEEP - 1, FLOOR - 1)          # the forecourt, solid down to the floor
+    # The climb: terraces, each a ramp block and then a riser, everything under them solid.
+    for k in range(STEPS):
+        x, surface = CLIMB + 3 * k, FLOOR - 3 * k
+        f.put("ground.kh_slope", x, surface - 1)
+        f.fill("ground.kh_earth", x, surface + 1, x + 1, FLOOR - 1)    # under the ramp's solid row
+        f.fill("ground.kh_earth", x + 2, surface - 3, x + 2, FLOOR - 1)   # the riser
+    f.fill("ground.kh_earth", CLIMB + 3 * STEPS, BAILEY, KEEP - 1, FLOOR - 1)   # the bailey, solid down
+    f.fill("ground.kh_earth", 0, FLOOR, KEEP - 1, 41)                   # the floor, west wall to keep
+    f.fill("ground.kh_earth", 0, 0, 1, FLOOR - 1)                       # the west wall, to the top row
+    f.fill("ground.kh_stone", KEEP, 0, 59, 41)                          # the keep: the east wall
+    f.fill("ground.kh_stone", WEST, WEST_TOP, WEST + 4, BAILEY - 1)     # the towers
+    f.fill("ground.kh_stone", EAST, EAST_TOP, EAST + 4, BAILEY - 1)
 
-    f.put("platform.kh_balcony", KEEP - 4, BALCONY)                     # the balcony, against the keep
-    f.put("platform.kh_branch", 24, 17)                                 # the limb over the upper slope
+    # Up each tower's west face, a ladder of hoardings 6 m apart (bailey -> 23 -> 20 ...), and at
+    # its top a balcony that stands out 2 m past them: his perch is its outer end, so what he
+    # throws falls clear of the ladder (a ladder under him caught every head he threw).
+    for y in (BAILEY - 3, BAILEY - 6, BAILEY - 9, BAILEY - 12):
+        f.put("platform.kh_plank", EAST - 3, y)
+    f.put("platform.kh_balcony", EAST - 4, EAST_TOP)
 
     f.stand("softvolume.kh_bramble", 2, FLOOR)                          # the corner is no place to hide
 
-    # Perches (Level Goal markers): the balcony's outer end first, then the limb. From the
-    # balcony's end a head thrown for distance lands on the top of the slope.
-    f.put("goal.level", KEEP - 4, BALCONY - 1)
-    f.put("goal.level", 27, 16)
-    for x, y in ((5, FLOOR - 1), (11, FLOOR - 1)):
+    # Perches (Level Goal markers): the far, taller tower first, then the near one; each at its
+    # top balcony's outer end.
+    f.put("goal.level", EAST - 4, EAST_TOP - 1)
+    f.put("goal.level", WEST, WEST_TOP - 1)                             # the front tower's top, its west edge
+    for x, y in ((9, FLOOR - 1), (12, FLOOR - 1)):
         f.put("spawn.respawn", x, y)
-    for x, y in ((6, FLOOR - 1), (20, 20), (34, TOP - 1)):              # where his two helpers come from at half health
+    for x, y in ((10, FLOOR - 1), (WEST + 8, BAILEY - 1), (KEEP - 3, BAILEY - 1)):   # his two helpers at half health
         f.put("spawn.enemy", x, y)
 
     # -- foreground --------------------------------------------------------------------
     fg = m.closeview("Foreground")
-    fg.put("deco.kh_door", KEEP, BALCONY - 3)                           # the door he came out of, on the keep's face
-    for x, y in ((43, 6), (46, 6), (43, 13), (46, 13), (44, 20), (46, 20)):   # lit windows lie wholly over solid wall
+    fg.put("deco.kh_door", KEEP, BAILEY - 3)                            # the keep's door, on its face
+    for x, y in ((57, 6), (57, 14), (58, 21),                           # lit windows lie wholly over solid wall:
+                 (WEST + 2, WEST_TOP + 1),                              # the keep's, the towers'
+                 (EAST + 2, EAST_TOP + 3), (EAST + 2, EAST_TOP + 7), (EAST + 2, EAST_TOP + 11)):
         fg.put("deco.kh_window", x, y)
-    fg.put("deco.kh_fireflies", 8, 20)
-    fg.put("deco.kh_fireflies", 17, 14)
+    fg.put("deco.kh_fireflies", 8, 30)
+    fg.put("deco.kh_fireflies", 24, 22)
     return m.finish()
-
-
-# ============================================================= The Forgotten
 
 
 def forgotten_canals_of_the_sun():

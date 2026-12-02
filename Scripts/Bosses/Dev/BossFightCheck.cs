@@ -230,6 +230,7 @@ public partial class BossFightCheck : Node
     }
 
     private const string HeadScene = "res://Scenes/PumpKingHead.tscn";
+    private const int PumpKingBossHeads = Fableland.Bosses.BossPumpKing.BossHeadsPerThrow;
     private const string PlayerScene = "res://Scenes/Pomegraknight.tscn";
 
     private static PumpKingHead LaunchHead(Node parent, Vector2 at, Vector2 velocity, CombatSide side = CombatSide.Player)
@@ -1170,6 +1171,30 @@ public partial class BossFightCheck : Node
         Expect(climbed >= 0, $"his rules: knocked 5 m down off his perch the boss did not get back onto it (he is {M(boss.GlobalPosition.DistanceTo(high))} m from it)");
         await Strike(stage);
 
+        // --- soul home (v0.15 round 2): knocked off a perch 12 m up — more than any jump climbs,
+        // a tower's top on his castle — he flies back up in Soul Form.
+        stage = BuildStage(0f, 6000f * Dp);
+        float towerTop = FloorY - Units.Px(12f);
+        AddLedge(stage, new Rect2(perch.X - Units.Px(3f), towerTop, Units.Px(6f), 12f * Dp));
+        var top = new Vector2(perch.X, towerTop - 32f * Dp);
+        boss = StageBoss(stage, def, top);
+        var homing = (PumpKing)boss;
+        await Ticks(20);
+        boss.GlobalPosition = new Vector2(top.X - Units.Px(5f), FloorY - 32f * Dp);
+        int home = -1;
+        bool soared = false;
+        for (int i = 0; i < 60 * 10 && home < 0; i++)
+        {
+            await Ticks(1);
+            soared |= homing.CurrentState == PumpKing.PKState.Soul;
+            if (soared && homing.CurrentState != PumpKing.PKState.Soul && boss.IsOnFloor() && boss.GlobalPosition.DistanceTo(top) < Units.Px(1.5f))
+                home = i + 1;
+        }
+        Expect(soared, "his rules: knocked 12 m below his perch the boss never took to Soul Form (the 'soul home' rule)");
+        Expect(home >= 0, $"his rules: knocked 12 m below his perch the boss did not get back onto it (he is {M(boss.GlobalPosition.DistanceTo(top))} m off)");
+        GD.Print($"  boss     soul home      knocked 12 m below his perch he flies back up in Soul Form and stands on it after {home * Tick:0.0} s");
+        await Strike(stage);
+
         // --- bowl: with the player 6 m off on the flat he pumps once (the range calls for one)
         // and throws; the head goes off on the first thing it touches — the player, or the floor
         // beside them — and hurts them. Then the magazine gives it back. (Until v0.15 his head
@@ -1291,16 +1316,27 @@ public partial class BossFightCheck : Node
         Expect(above > Units.Px(6f),
             $"the fight: the boss opens {M(above)} m above the player; his arena is meant to give him the high ground");
 
-        // Since v0.15 his head bursts where it first lands, so from his balcony it reaches no
-        // farther than a lob (it used to roll the whole slope down to a player at its foot).
-        // The player comes within his reach — 6 m out from his perch, on whatever is under that
-        // — and stands still. The boss must pump, throw, and a head must hurt them.
-        player.GlobalPosition = open + new Vector2(-Units.Px(6f), 0f);
+        // Since v0.15 his head bursts where it first lands; since round 2 he throws three at once
+        // from a tower's top, and only height carries a head far (it falls at its 15 m/s cap
+        // while it flies 16 m/s across: a cone ~43 degrees below him, nothing steeper than ~60).
+        // The player comes within it — 38 m out from his perch, on the climb, which his tall
+        // tower sees over the short one — and stands still. The boss must pump, throw, and a
+        // head must hurt them.
+        Vector2 arrival = player.GlobalPosition;
+        player.GlobalPosition = open + new Vector2(-Units.Px(38f), 0f);
         player.Velocity = Vector2.Zero;
-        for (int i = 0; i < 60 * 3 && !player.IsOnFloor(); i++) await Ticks(1);
-        Expect(player.IsOnFloor(), "the fight: set down 6 m out from his perch the player never landed (the probe's own premise)");
+        await Ticks(3);                                                     // IsOnFloor is the last move's: let it fall first
+        for (int i = 0; i < 60 * 4 && !player.IsOnFloor(); i++) await Ticks(1);
+        await Ticks(10);
+        Expect(player.IsOnFloor(), "the fight: set down 38 m out from his perch the player never landed (the probe's own premise)");
+        if (boss is Fableland.Bosses.BossPumpKing aimer)
+        {
+            Vector2 dir = aimer.ThrowDirectionAt(player.GlobalPosition, player.HitRadius);
+            (Vector2 at, float miss) = aimer.PredictBurst(player.GlobalPosition, dir, player.HitRadius);
+            GD.Print($"  boss     his aim        at a player {M(player.GlobalPosition.X - open.X)} m across and {M(player.GlobalPosition.Y - open.Y)} m down he throws at {Mathf.RadToDeg(Mathf.Atan2(-dir.Y, Mathf.Abs(dir.X))):0} degrees, to burst {M(miss)} m from them at ({M(at.X - open.X)}, {M(at.Y - open.Y)}) m");
+        }
         float playerHp = player.CurrentHP;
-        int throws = 0, maxStacks = 0;
+        int throws = 0, maxStacks = 0, maxHeads = 0;
         bool headOut = false;
         float headLowest = open.Y, headFarthest = 0f;
         var pk = (PumpKing)boss;
@@ -1309,6 +1345,7 @@ public partial class BossFightCheck : Node
             await Ticks(1);
             if (!GodotObject.IsInstanceValid(boss) || !GodotObject.IsInstanceValid(player)) break;
             maxStacks = Mathf.Max(maxStacks, pk.PumpStacks);
+            maxHeads = Mathf.Max(maxHeads, pk.LiveHeadCount);
             if (pk.HasLiveHead)
             {
                 if (!headOut) throws++;
@@ -1320,52 +1357,40 @@ public partial class BossFightCheck : Node
         }
         Expect(throws >= 1, "the fight: in 30 s the boss never threw his head");
         Expect(GodotObject.IsInstanceValid(player) && player.CurrentHP < playerHp, "the fight: a player standing still within his reach was never hurt by a head");
+        Expect(maxHeads >= PumpKingBossHeads, $"the fight: at most {maxHeads} of his heads were out at once; a throw of his sends {PumpKingBossHeads}");
         float hurt = GodotObject.IsInstanceValid(player) ? playerHp - player.CurrentHP : 0f;
 
-        // Walk the arena's real slope — tile blocks, joints and all — from its foot to its
-        // top: every joint must be walked over without a stumble, at the climbing speed.
+        // Climb the arena's real terraces (v0.15 round 2: ramp blocks with a 4 m riser after
+        // each, 45 degrees) from the wood to the bailey: walk the ramps, hop each riser.
         player.Invincible = true;                                           // heads keep coming; this is about feet
         (float slopeFrom, float slopeTo) = SlopeSpan(def);
         Expect(slopeTo > slopeFrom, "the fight: the boss arena has no slope (a Ground tile with a ramp for its top)");
         if (slopeTo > slopeFrom)
         {
-            player.GlobalPosition = new Vector2(slopeFrom - 96f * Dp, player.GlobalPosition.Y);
-            // Set down at the slope's foot from wherever she stood (up to ~16 m above it): wait until
-            // the feet are on the floor, not a fixed handful of ticks. The arena's body is Pixolotl;
-            // since v0.15.4 she walks 7 m/s and her fall floats (0.45 gravity), and 20 ticks left her
-            // still falling when she reached the counted stretch (at 10 m/s she had just landed).
-            // IsOnFloor() still says where she stood until a tick has moved her: tick first.
-            await Ticks(2);
-            for (int i = 0; i < 60 * 5 && !player.IsOnFloor(); i++) await Ticks(1);
-            await Ticks(10);
+            player.GlobalPosition = new Vector2(slopeFrom - 96f * Dp, arrival.Y);
+            player.Velocity = Vector2.Zero;
+            await Ticks(20);
+            float footY = player.GlobalPosition.Y;
             Input.ActionPress("move_right");
-            // The first touch of the slope is a landing, not a joint: where she is set down can be a
-            // ledge she drifts off onto the slope (v0.15.4: the arena's Pixolotl, 7 m/s, floating).
-            // Count from the first tick her feet are on it, and time the walk over what she walked.
-            int climbTicks = 0, climbOff = 0;
-            float countFromX = float.NaN, countToX = 0f;
-            for (int i = 0; i < 60 * 20 && player.GlobalPosition.X < slopeTo + 32f * Dp; i++)
+            int climbTicks = 0, hops = 0, held = 0;
+            for (int i = 0; i < 60 * 20 && player.GlobalPosition.X < slopeTo + 64f * Dp; i++)
             {
-                await Ticks(1);
-                if (player.GlobalPosition.X < slopeFrom + 48f * Dp || player.GlobalPosition.X > slopeTo - 48f * Dp) continue;
-                if (float.IsNaN(countFromX))
+                if (held == 0 && player.IsOnFloor() && player.IsOnWall())
                 {
-                    if (!player.IsOnFloor()) continue;
-                    countFromX = player.GlobalPosition.X;
+                    Input.ActionPress("jump");                              // a riser: hop it, a held jump
+                    held = 14;
+                    hops++;
                 }
-                countToX = player.GlobalPosition.X;
+                await Ticks(1);
+                if (held > 0 && --held == 0) Input.ActionRelease("jump");
                 climbTicks++;
-                if (!player.IsOnFloor()) climbOff++;
             }
+            Input.ActionRelease("jump");
             Input.ActionRelease("move_right");
-            float climbSpeed = climbTicks > 1 ? (countToX - countFromX) / ((climbTicks - 1) * Tick) : 0f;
-            Expect(player.GlobalPosition.X >= slopeTo, "the fight: the player could not walk up the arena's slope");
-            Expect(!float.IsNaN(countFromX) && countFromX - slopeFrom < (slopeTo - slopeFrom) * 0.2f,
-                $"the fight: the player must be on the slope within its first fifth to walk its joints (from {M(float.IsNaN(countFromX) ? slopeTo - slopeFrom : countFromX - slopeFrom)} m)");
-            Expect(climbOff == 0, $"the fight: climbing the tile slope the player left the floor on {climbOff} of {climbTicks} ticks (a joint between blocks?)");
-            Expect(Mathf.Abs(climbSpeed - player.MoveSpeed * 0.8f) < player.MoveSpeed * 0.06f,
-                $"the fight: the player climbed the tile slope at {M(climbSpeed)} m/s across; a 1:2 ramp gives {M(player.MoveSpeed * 0.8f)}");
-            GD.Print($"  boss     the slope      {M(slopeTo - slopeFrom)} m of tile slope climbed at {M(climbSpeed)} m/s across, feet on it every tick");
+            float climbed = footY - player.GlobalPosition.Y;
+            Expect(player.GlobalPosition.X >= slopeTo, $"the fight: the player could not climb the arena's terraces (stopped {M(slopeTo - player.GlobalPosition.X)} m short)");
+            Expect(climbed > Units.Px(20f), $"the fight: the terraces lifted the player {M(climbed)} m; the castle stands 24 m above the wood");
+            GD.Print($"  boss     the climb      {M(climbed)} m up {M(slopeTo - slopeFrom)} m of terraces in {climbTicks * Tick:0.0} s, {hops} hop(s) up the risers");
         }
 
         // Get in his face on the balcony: he must leave in Soul Form for his other perch,

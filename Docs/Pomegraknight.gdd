@@ -7,8 +7,13 @@
 >
 > **v0.15 (the owner's protagonist pass):** the Fire Tornado moves and jumps with her and plays
 > the owner's new Rika clip; E's seeds fly higher; burning seeds set the ground alight; her Tab-in
-> landing effect is designed (Pomegranate Drop); and an ultimate is **proposed** (Pome Grenade,
-> marked below as a proposal for the owner to discuss).
+> landing effect is designed (Pomegranate Drop); and an ultimate was **proposed** (Pome Grenade).
+>
+> **The owner's review (2026-12-02)** kept every other v0.15 decision: the clip's cut, her buttons
+> while spinning, drawing her over the effects, the seed and patch numbers, the drawn art and
+> Pomegranate Drop. It turned the ultimate down — *"I'll design their Ult later."* Pome Grenade
+> stays in the build as a **placeholder** only, so her Q is not a dead button until that design
+> arrives (below).
 
 ## Character Overview
 * **Race:** Pomegranate
@@ -203,7 +208,7 @@ Measured: one burning E (24 seeds) lights about 8 patches around her — the see
 | Shift | Blush | 10 s | Self-ignite for 5 s; enables full passive; grants one Fire Tornado charge (she moves freely in it, v0.15) |
 | E | Pome Seed Eruption | 9 s | 3 waves (6+8+10 seeds), per-wave hit tracking; 18.2 m/s, 70°–110°, rise 5.5 m; burning seeds light fire patches |
 | Tab-in | Pomegranate Drop | (Tab's) | She lands Burning 3 s in a 3 m burst: 20, 4 m/s push, Burning 2 s |
-| Q | Pome Grenade (**proposal**) | ult ring | 80 in 5 m, Burning 4 s, 16 burning seeds, herself Burning 6 s |
+| Q | Pome Grenade (**placeholder**; the owner designs her ult) | ult ring | 80 in 5 m, Burning 4 s, 16 burning seeds, herself Burning 6 s |
 
 ---
 
@@ -232,10 +237,12 @@ cooldowns and ring from the run, so the charge her burst earns is kept.
 
 ---
 
-## Ultimate — Pome Grenade (v0.15, a PROPOSAL for the owner)
+## Ultimate — Pome Grenade (v0.15, a PLACEHOLDER)
 
-> **Proposal, not yet agreed.** Built so it can be played and judged; every number is a first
-> guess. To discuss with the owner before it is final.
+> **Placeholder, not her design.** Proposed in v0.15; at the review (2026-12-02) the owner
+> answered *"I'll design their Ult later."* It stays playable only so her Q does nothing
+> surprising until then; replace it wholesale when the owner's design arrives. Nothing else
+> may come to depend on it.
 
 "Grenade" is the pomegranate's own word (Old French *pome grenate*). With a full ring
 (1500, the default) she bursts like a ripe pomegranate:
