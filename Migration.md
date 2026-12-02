@@ -9,6 +9,27 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.11** — **Cleopastar, round 2: the owner's review answers** (2026-12-03). Merged
+  `claude/v015-cleo-121153` (`0dbf61f`); one conflict, `Docs/Audio.gdd` (both sessions' rows kept):
+  - **Heliacal Rising** replaces Royal Audience as her Tab arrival ("Just shoot stars in 5 directions,
+    and bounce back enemies within 2m"; "the same as she walks out from the black hole"): foes within
+    2 m thrown back at 8 m/s × poise (no hit, stun or damage), then the white hole's five gliding stars.
+  - **Nut's Decree shoots a shining sun** ("the sun is just a stronger bullet she can fire at
+    anytime"): it flies a gliding star's line (20 → 40 m/s, 3 s), still pulling foes and absorbing stars
+    it touches, and flares at its level on a foe, solid ground or its line's end. Aimed at its own disc,
+    the Decree feeds it instead. `CleoSun.Rewind.cs` puts it on the tape.
+  - **Caught stars graze** foes they touch on the way: 10 each, once per foe per star, never exploding.
+  - **The laser runs both ways** through her way-out point, edge to edge; refused (free) only when the
+    whole line misses the map.
+  - **The Duat's inside is the tesseract** of the owner's Interstellar stills, read in 2D
+    (`CleoDuatMirror`'s shader): live windows (4.5 m) graded amber, brown and steel in a drifting
+    lattice; each window's edges smeared outward into time strands; a second lattice receding down the
+    corridors toward a wandering vanishing point; a porthole round the rider always showing their way
+    out. ≤ 3 texture reads a pixel, the same single render. The stills are not in git.
+  Checks on the merged tree (scratch HOME): build 0 warnings, 0 errors; CleopastarCheck 68; RealmCheck 44;
+  BossFightCheck 391; FeedbackCheck 246; VfxCheck 1726; AudioCheck 1206; TestingCheck 90; RunWalkCheck
+  2163; FlowCheck 100.
+
 - **0.15.10** — **PumpKing, round 2: the owner's review answers** (2026-12-03). The owner answered every
   decision on the v0.15 review page and sent two Interstellar stills for the Duat's inside; the ledger
   of all 46 answers, verbatim, with the lead's readings is `Docs/_handoff/lead/v015_round2.md`. Merged

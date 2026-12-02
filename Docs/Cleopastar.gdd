@@ -1,4 +1,4 @@
-# Cleopastar — GDD v3.0
+# Cleopastar — GDD v3.1
 
 > **Ported from the Unity `GloryOfFableland` source.** Numbers reflect the shipped Unity
 > kit; Godot movement derives from `Units.cs` (all speeds/distances in meters·seconds).
@@ -139,8 +139,10 @@ or five stars and sun out, the press is ignored. **Inside her Duat** it is a las
 
 ### Shift — Nut's Decree
 **Cooldown:** 3 s. She raises her cane and captures the aim point; every **Stationary** star
-glides toward it (each its own converging line). Already-Gliding stars are unaffected. **The
-sun is not a star: it does not move.** Each Decree is a fresh volley for the repeated-hit
+glides toward it (each its own converging line). Already-Gliding stars are unaffected. **A
+shining sun goes too** (v3.1, the owner: "this is her main cycle: to make one star stronger and
+shoot it to the enemy"): it is shot toward the same point — unless the point is on the sun's own
+disc, which is a Decree to *feed* it (E, below). Each Decree is a fresh volley for the repeated-hit
 reduction. From inside her Duat she aims at the battlefield through its windows: the aim is
 her cursor's way-out point (Ultimate).
 
@@ -165,7 +167,9 @@ and costs nothing.
 **While it shines (8 s):**
 * **Stars at rest** (hovering or falling) within its **star range** are **caught**: they stop
   falling, drift in at **1.5 m/s**, and **do not explode on foes on the way** — they are the
-  sun's. One that reaches the sun is absorbed.
+  sun's. One that reaches the sun is absorbed. **On the way, a caught star grazes each foe its
+  body touches, once: 10 × her damage multiplier** (v3.1, the owner: "stars should also deal dmg
+  on the way if touching the enemies"; a third of its blast, one level-1 flare tick).
 * **Stars in motion** (a BA star in flight, a Gliding star) keep their line and explode on
   foes as ever; one whose line meets the sun is absorbed. So **Nut's Decree aimed at the sun
   feeds it at once** — unless a foe stands between, which the glider hits instead.
@@ -183,7 +187,16 @@ and costs nothing.
 | 4 | 4 | 2.4 m | 13 m | 4.5 m | 5.5 m/s | 21.25 | 85 |
 | 5 | 5 | 2.8 m | — (full: it lets go of what it held) | 5 m | 6 m/s | 25 | 100 |
 
-**The flare:** E again (free; not in its first 0.25 s), or its 8 s running out. Four ticks
+**Shot (v3.1):** Nut's Decree shoots a shining sun like a gliding star — toward the captured point
+and on along its line, **20 → 40 m/s over 1.5 s, a 3 s line**, its 8 s still running. On its way it
+keeps pulling foes in its foe range (which is what makes it easy to land), catches no star but
+absorbs any it touches, and draws a comet's tail. It **flares at its level** where it meets a foe
+(a hit circle within **2 m** of its heart, or its disc and 1 m once it is larger), **solid ground**
+(one-way platforms do not stop it, as they do not stop a star), or **its line's end**. A Decree
+aimed at the sun's own disc (and half again) shoots it nowhere: the stars glide into it.
+
+**The flare:** E again (free; not in its first 0.25 s), its 8 s running out, or (v3.1) its shot
+meeting something. Four ticks
 0.2 s apart (the first at once) on every foe in its foe range: the tick's damage, a 0.2 s
 stun, and **execute** below 10 % HP — the old Blackhole's sequence and damage at level 1
 (the owner: "its damage remains the same"); the pull holds them through it; **the fourth
@@ -236,12 +249,17 @@ since the hole drifts, that is relative to where the hole is then (a wormhole). 
 open air on the battlefield: a way out that lies inside its ground or under it is lifted to the
 surface above (or the nearest column with room), never left in the floor or under the map.
 
-**The view inside:** the void is black. Behind everyone, the battlefield is drawn **at half
-scale through a lattice of windows** (3.2 m panes, threads of gold-and-teal light between
-them), exactly as the projection puts it: what lies behind any point of the void is the
-battlefield at that point's way out. The battlefield's sky and far layers are left out — its
-ground, its bodies and its effects show, on the void. A rider sees themselves standing over
-their own starlight: where they will come out.
+**The view inside (v3.1, the owner's reference: the tesseract in *Interstellar*):** behind
+everyone, the battlefield is drawn **at half scale through a lattice of windows** — 4.5 m panes,
+exactly as the projection puts it: what lies behind any point of the void is the battlefield at
+that point's way out. Its sky and far layers are left out: a window's empty space is a dim warm
+room, its ground, bodies and effects graded toward amber, brown and steel, its frame catching the
+light. Between the windows each window's edge is **smeared outward into time strands** — fine
+lines of steel and amber, now and then teal, light running along them, darker where two corridors
+cross — and down the middle of each strand corridor **the lattice recedes**: a second, smaller
+one toward a vanishing point that wanders, with faint rays converging on it. The lattice drifts
+slowly; the battlefield in it never moves. **A porthole round the rider is always a window:** the
+rider sees themselves standing over their own starlight — where they will come out.
 
 **The starlight (battlefield):** at each rider's way-out point, a faint four-point glint with
 a teal ring, **brightening as their 3 s run out** — the outside world's warning of where they
@@ -257,9 +275,10 @@ Gliding, one to each point of a star (straight up first), as one volley (the rep
 reduction). They are free and hers like any star.
 
 **Her shots inside — the laser:** each BA (one Glow, the attack interval at once; no star cap)
-lays a laser on the battlefield **from her way-out point, along her aim** (angles survive the
-projection), **to the map's edge**, through ground, platforms and bodies. A shot that would cross no
-battlefield (her way out lies past the map and she aims away) is refused and costs nothing. It **warns for
+lays a laser on the battlefield **along her aim line through her way-out point, both ways** (v3.1,
+the owner: "both way, not only where she points to, but also the back"; angles survive the
+projection), **edge to edge of the map**, through ground, platforms and bodies. A shot whose line
+would cross no battlefield at all is refused and costs nothing. It **warns for
 0.6 s** (its edges in red, its axis dashed gold, a star at its source — drawn thick enough to
 read through the windows), then burns once: **70 × her damage multiplier**, a 3 m/s push along
 it, to every foe within **0.6 m** of its line (hit circles add). In the void she sees her own
@@ -271,13 +290,19 @@ The Duat Gate is refused inside any sub-realm (no nesting), and costs nothing th
 
 ---
 
-### Landing — Royal Audience (v3.0)
+### Landing — Heliacal Rising (v3.1; was Royal Audience)
 
-When she is switched in by Tab, she arrives as a queen gives an audience: **every foe within
-3.5 m kneels — stunned 0.5 s — and takes 20 × her damage multiplier**, no shove (her run's ATK
-counts: it strikes at the end of the switch's frame, after the arena has hydrated her). A gold ring
-to its reach and a glint at her crown (`switch.land`). Only foes in her own realm. Out by Tab and
-back, her stars, sun and blackhole are hers again and her Shift and E cooldowns carry over.
+*The heliacal rising of Sopdet — Sirius, seen again at dawn — opened the Egyptian year.*
+
+The owner: *"Just shoot stars in 5 directions, and bounce back enemies within 2 m"*, and *"Cleo's
+landing effect can be the same as she walks out from the black hole, 5 stars shooting to 5
+angles."* When she is switched in by Tab, **every foe within 2 m is thrown back at 8 m/s** (times
+its poise; no hit, no stun, no damage of its own), and **five stars leave her Gliding, one to each
+point of a star, straight up first** — her way out of the Duat, as an arrival: one volley, free,
+hers like any star. It happens at the end of the switch's frame, after the arena has hydrated her,
+so the stars carry her run's ATK. A gold ring to its reach and a glint at her crown (`switch.land`).
+Only foes in her own realm. Out by Tab and back, her stars, sun and blackhole are hers again and
+her Shift and E cooldowns carry over.
 
 ---
 
@@ -287,10 +312,10 @@ back, her stars, sun and blackhole are hers again and her Shift and E cooldowns 
 |-------|------|----|--------------|
 | Passive | Starlight Charge | 1.5 s / Glow | 5-Glow universal-ammo magazine; reload 1 per 1.5 s |
 | BA | Star Shot | 0.5 s after flight ends | 12 m/s, 8–60 m, hover, fall; 5 stars (sun included); a laser inside her Duat |
-| Shift | Nut's Decree | 3 s | Stationary stars glide toward one captured point; 35 % / 70 % repeated-hit reduction |
-| E | Eye of Ra | 12 s | A star becomes a sun: catches stars (10 m, 1.5 m/s), pulls foes (3 m), grows to 5, flares 4 ticks (40 → 100) |
-| Ult | Duat Gate | ring 1500 | A drifting blackhole (10 s): a 3 s ride at ratio 0.5, a white hole out (40), her five stars, lasers (70) |
-| Landing | Royal Audience | (Tab) | Foes within 3.5 m kneel 0.5 s, 20 damage |
+| Shift | Nut's Decree | 3 s | Stationary stars glide toward one captured point; 35 % / 70 % repeated-hit reduction; shoots her sun too |
+| E | Eye of Ra | 12 s | A star becomes a sun: catches stars (10 m, 1.5 m/s; they graze foes, 10), pulls foes (3 m), grows to 5, flares 4 ticks (40 → 100) — in place, or where Shift's shot meets something |
+| Ult | Duat Gate | ring 1500 | A drifting blackhole (10 s): a 3 s ride at ratio 0.5 in the tesseract, a white hole out (40), her five stars, lasers both ways (70) |
+| Landing | Heliacal Rising | (Tab) | Foes within 2 m thrown back (8 m/s, no hit); five gliding stars to the points of a star |
 
 ---
 
@@ -326,11 +351,13 @@ and its closing are told by their pictures alone.
 | `ult.laser.warn` | one-shot | — | at its source · size = half its width · magnitude = 0.6 s · direction · extents = its half-length × half-width | *CleoLaser.Begin* |
 | `ult.laser.fire` | one-shot | — | at its source · size = its length · magnitude = its damage · direction · extents | *CleoLaser.Fire* |
 | `ult.close` | one-shot | — | at the hole · size = its radius | *CleoBlackhole.Collapse* |
-| `switch.land` | one-shot, on her | foes that knelt | size = 3.5 m · magnitude = its damage | *Cleopastar.OnSwitchedIn* |
+| `s2.shot` (v3.1) | one-shot | its level | at the sun · size = its radius · magnitude = its tick · direction = its line | *CleoSun.Shoot* |
+| `switch.land` | one-shot, on her | foes thrown back | size = 2 m · magnitude = the stars shot (5) · up | *Cleopastar.HeliacalRising* |
 
 Hits name their attack: `ba.star` (variant 0), `s1.glide` (variant 1; also the white hole's
 five), `s2.flare` (variant = the tick), `ult.whitehole` (variant 1 if she was the rider),
-`ult.laser`, `switch.land` — all ranged (they never hold her).
+`ult.laser`, and (v3.1) `s2.graze`, a caught star's touch — all ranged (they never hold her).
+Heliacal Rising's throw is not a hit (none since v3.1).
 
 ---
 
@@ -443,7 +470,18 @@ Character poster, same design as the reference image. Cleopastar stands in a thr
   the white hole 3 m, 40, 8 m/s out, never on her side; the laser 0.6 s warning, 1.2 m wide,
   70, from her way-out point to the map's edge; Shift and E work from inside through the
   projection; a ring of 1500; refused (and free) inside another realm.
-- **(v3.0) Royal Audience** fills the landing TODO: 3.5 m, 0.5 s stun, 20.
+- **(v3.0) Royal Audience** fills the landing TODO: 3.5 m, 0.5 s stun, 20. *(Replaced in v3.1.)*
+- **(v3.1, the owner's answers, 2026-12-02)** — *Heliacal Rising* replaces Royal Audience: a 2 m
+  throw at the white hole's 8 m/s (times poise; no hit, no stun) and the white hole's five gliding
+  stars. *Shift shoots the sun:* a gliding star's speed and 3 s line; it flares where it meets a
+  foe (2 m, or its disc + 1 m — the stars' "big to foes"), solid ground (a 0.3 m probe, Ground
+  only) or its line's end; a Decree aimed at the sun's own disc feeds it instead (the feed combo
+  stays); its 8 s keep running. *Caught stars graze:* 10, once per foe per star — a third of a
+  star's blast and one level-1 tick, so growing the sun still beats exploding its stars, and four
+  caught stars add at most a level-1 flare's 40 to a foe at its heart. *The laser runs both ways*,
+  refused only when its whole line misses the map. *The inside is the tesseract* (the owner's
+  reference). Kept (the owner): the stars, who rides, the starlight, the white hole, the names,
+  the sun's growth, the hole's motion.
 - **(v3.0) A thick void.** Stagnation 0.95, drag 30: she swims at about her own speed and a
   stroke settles in a quarter second. With drag 1 one jump flung a rider for seconds.
 - **Five active stars and a 60 m flight ceiling.** Cleopastar can prepare a meaningful
@@ -468,4 +506,4 @@ Character poster, same design as the reference image. Cleopastar stands in a thr
 
 ---
 
-*Last Updated: December 2026 (v0.15: speed, small stars, the Eye of Ra, the Duat Gate, Royal Audience) | Version: 3.0 | Source: Unity CharacterGDD.md*
+*Last Updated: December 2026 (v0.15 round 2: Heliacal Rising, the shot sun, grazing stars, the laser both ways, the tesseract) | Version: 3.1 | Source: Unity CharacterGDD.md*

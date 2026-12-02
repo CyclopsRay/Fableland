@@ -47,6 +47,22 @@ public partial class CleoSun : Node2D
     public const float RecastAfterSeconds = 0.25f;
     public const float FadeSeconds = 0.35f;
 
+    // ── Round 2: Nut's Decree shoots it (the owner: "the sun is just a stronger bullet she can
+    // fire at any time, that can hit the target more easily") ──
+    /// <summary>A gliding star's speed and line: 20 → 40 m/s over 1.5 s, 3 s long.</summary>
+    public const float GlideStartMps = 20f;
+    public const float GlideMaxMps = 40f;
+    public const float GlideRampSeconds = 1.5f;
+    public const float GlideLifeSeconds = 3f;
+    /// <summary>It meets a foe whose hit circle comes within this of its heart: a star's 2 m, or its
+    /// disc and a metre more once it has grown past that.</summary>
+    public const float TriggerMinM = 2f;
+    public const float TriggerOverCoreM = 1f;
+    /// <summary>What solid ground sees of it (one-way platforms do not stop it, as they do not stop
+    /// a star), ignored for its first tenth of a second.</summary>
+    public const float TerrainProbeM = 0.3f;
+    public const float TerrainWaiverSeconds = 0.1f;
+
     public const string CueOwner = CleoStar.CueOwner;
     public const string SunTexturePath = "res://Assets/Sprites/Protagonists/Cleopastar/Fx/cleo_sun.png";
 
@@ -63,6 +79,9 @@ public partial class CleoSun : Node2D
     public float FoePullSpeed => Units.Px(FoePullMps + FoePullGrowMps * (Level - 1));
     public float DamagePerTick => TickDamage + TickDamageGrow * (Level - 1);
     public int TicksDone => _ticksDone;
+    /// <summary>Shot by Nut's Decree, on its way.</summary>
+    public bool Gliding => _gliding;
+    public float TriggerRadius => Mathf.Max(Units.Px(TriggerMinM), CoreRadius + Units.Px(TriggerOverCoreM));
     /// <summary>Stars it holds now (caught, drifting in).</summary>
     public int CaughtCount => _caught.Count;
 
@@ -89,6 +108,11 @@ public partial class CleoSun : Node2D
     private readonly HashSet<CleoStar> _caught = new();
     private readonly List<CleoStar> _scratch = new();
     private bool _begun;
+    private bool _gliding;
+    private Vector2 _glideDirection = Vector2.Right;
+    private float _glideElapsed;
+    private Vector2 _previousPosition;
+    private CircleShape2D _probeShape;
 
     // ── Presentation ──
     private Sprite2D _disc;
@@ -117,6 +141,30 @@ public partial class CleoSun : Node2D
             ownerClass: CueOwners.Projectile);
     }
 
+    /// <summary>A Decree aimed this close to the sun (its disc, and half again) is a Decree to feed
+    /// it: the stars glide into it and it stays.</summary>
+    public const float FeedAimShare = 1.5f;
+
+    /// <summary>Nut's Decree shoots it (round 2): toward the captured point and on along its line, a
+    /// gliding star's speed. It keeps pulling foes in its foe range as it flies and absorbs stars it
+    /// touches; it flares at its level where it meets a foe, solid ground or its line's end. A Decree
+    /// aimed at the sun itself shoots it nowhere — it feeds it (the stars glide into it) and it
+    /// stays. False when it stays, is not shining or is already on its way.</summary>
+    public bool Shoot(Vector2 capturedAim)
+    {
+        if (Stage != Phase.Shining || _gliding) return false;
+        Vector2 to = capturedAim - GlobalPosition;
+        if (to.Length() <= CoreRadius * FeedAimShare) return false;
+        _glideDirection = to.LengthSquared() > 1e-4f ? to.Normalized() : Vector2.Right;
+        _gliding = true;
+        _glideElapsed = 0f;
+        _previousPosition = GlobalPosition;
+        ReleaseCaught();
+        CueBus.EmitAt(CueOwner, "s2.shot", GlobalPosition, this, _side, variant: Level, size: CoreRadius,
+            magnitude: DamagePerTick * _damageMultiplier, direction: _glideDirection, ownerClass: CueOwners.Projectile);
+        return true;
+    }
+
     /// <summary>E again while it shines: it flares now. False if it is too young or already flaring.</summary>
     public bool Recast()
     {
@@ -135,7 +183,10 @@ public partial class CleoSun : Node2D
         switch (Stage)
         {
             case Phase.Shining:
-                TendStars(dt);
+                _previousPosition = GlobalPosition;
+                if (_gliding) Glide(dt);
+                else TendStars(dt);
+                if (Stage != Phase.Shining) break;      // it met something on its way
                 PullFoes();
                 _life -= dt;
                 if (_life <= 0f) BeginFlare();
@@ -156,6 +207,60 @@ public partial class CleoSun : Node2D
         float target = Stage == Phase.Flaring ? Mathf.Max(CoreRadius, FoeRange * 0.55f) : CoreRadius;
         _shownRadius = Mathf.Lerp(_shownRadius, target, 1f - Mathf.Exp(-dt * 10f));
         QueueRedraw();
+    }
+
+    // ── Shot (round 2) ─────────────────────────────────────────────────────────────
+
+    private void Glide(float dt)
+    {
+        _glideElapsed += dt;
+        float t = Mathf.Clamp(_glideElapsed / GlideRampSeconds, 0f, 1f);
+        GlobalPosition += _glideDirection * Units.Px(Mathf.Lerp(GlideStartMps, GlideMaxMps, t)) * dt;
+        AbsorbTouched();
+        if (MeetsFoe() || (_glideElapsed > TerrainWaiverSeconds && MeetsGround()) || _glideElapsed >= GlideLifeSeconds)
+            BeginFlare();
+    }
+
+    /// <summary>On its way it catches no star — but takes every star it touches, its whole step
+    /// and the star's both counted, so neither can skip the other.</summary>
+    private void AbsorbTouched()
+    {
+        if (Level >= MaxLevel) return;
+        _scratch.Clear();
+        foreach (Node node in GetTree().GetNodesInGroup(CleoStar.Group))
+            if (node is CleoStar star && IsInstanceValid(star) && !star.IsQueuedForDeletion() && !star.Absorbed)
+                _scratch.Add(star);
+        foreach (CleoStar star in _scratch)
+        {
+            if (Level >= MaxLevel) break;
+            float reach = CoreRadius + star.CoreRadius;
+            if (DistanceToSegment(star.GlobalPosition, _previousPosition, GlobalPosition) <= reach
+                || DistanceToSegment(GlobalPosition, star.PreviousPosition, star.GlobalPosition) <= reach)
+                AbsorbStar(star);
+        }
+    }
+
+    private bool MeetsFoe()
+    {
+        float trigger = TriggerRadius;
+        foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), _side))
+            if (DistanceToSegment(foe.GlobalPosition, _previousPosition, GlobalPosition) - foe.HitRadius <= trigger)
+                return true;
+        return false;
+    }
+
+    private bool MeetsGround()
+    {
+        PhysicsDirectSpaceState2D space = GetWorld2D()?.DirectSpaceState;
+        if (space == null) return false;
+        _probeShape ??= new CircleShape2D { Radius = Units.Px(TerrainProbeM) };
+        var query = new PhysicsShapeQueryParameters2D
+        {
+            Shape = _probeShape,
+            Transform = new Transform2D(0f, GlobalPosition),
+            CollisionMask = 1u << (Units.LayerGround - 1),
+        };
+        return space.IntersectShape(query, 1).Count > 0;
     }
 
     // ── Stars ───────────────────────────────────────────────────────────────────
@@ -263,6 +368,7 @@ public partial class CleoSun : Node2D
     private void BeginFlare()
     {
         if (Stage != Phase.Shining) return;
+        _gliding = false;                       // it burns where it met what stopped it
         Stage = Phase.Flaring;
         _flareClock = 0f;
         _ticksDone = 0;
@@ -332,7 +438,15 @@ public partial class CleoSun : Node2D
         if (Stage == Phase.Shining)
         {
             DrawDashedRing(FoeRange, new Color(DeepGold, 0.42f), Units.ViewPx(1.5f), 0.55f);
-            if (Level < MaxLevel) DrawDashedRing(StarRange, new Color(Teal, 0.18f), Units.ViewPx(1f), 0.25f);
+            if (Level < MaxLevel && !_gliding) DrawDashedRing(StarRange, new Color(Teal, 0.18f), Units.ViewPx(1f), 0.25f);
+        }
+        // Shot: a comet's tail of its own light behind it.
+        if (_gliding)
+        {
+            Vector2 back = -_glideDirection * r * (3f + 2f * Mathf.Clamp(_glideElapsed / GlideRampSeconds, 0f, 1f));
+            Vector2 side = new Vector2(-_glideDirection.Y, _glideDirection.X) * r * 0.8f;
+            DrawColoredPolygon(new[] { side, back, -side }, new Color(Amber, 0.35f));
+            DrawColoredPolygon(new[] { side * 0.45f, back * 0.8f, -side * 0.45f }, new Color(Gold, 0.55f));
         }
 
         // The corona: soft layered glow, wider as it grows.

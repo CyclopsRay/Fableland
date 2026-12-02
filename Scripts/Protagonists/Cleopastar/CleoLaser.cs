@@ -25,16 +25,21 @@ public partial class CleoLaser : Node2D
     public bool Fired { get; private set; }
     public int Hit { get; private set; }
     public float Age => _age;
-    public Vector2 From => GlobalPosition;
+    /// <summary>Her way-out point: where it was laid from.</summary>
+    public Vector2 Origin => GlobalPosition;
+    /// <summary>Both ways (round 2, the owner: "not only where she points to, but also the back"):
+    /// the line runs from the map's edge behind her way-out point to the edge ahead of it.</summary>
+    public Vector2 From => GlobalPosition - _direction * _backLength;
     public Vector2 To => GlobalPosition + _direction * _length;
     public Vector2 Direction => _direction;
-    public float Length => _length;
+    public float Length => _length + _backLength;
 
     // ── State (pixo-rewind: Docs/_handoff/cleo.md) ──
     private CharacterController _credit;
     private CombatSide _side = CombatSide.Player;
     private Vector2 _direction = Vector2.Right;
     private float _length;
+    private float _backLength;
     private float _damage;
     private float _age;
     private bool _begun;
@@ -52,9 +57,10 @@ public partial class CleoLaser : Node2D
         ZIndex = CleoBlackhole.Z;
         ZAsRelative = false;
         _length = main.HasArea() ? RayLengthIn(origin, _direction, main) : Units.Px(FallbackLengthM);
+        _backLength = main.HasArea() ? RayLengthIn(origin, -_direction, main) : Units.Px(FallbackLengthM);
         _begun = true;
         CueBus.EmitAt(CueOwner, "ult.laser.warn", origin, this, side, size: Units.Px(HalfWidthM), magnitude: WarnSeconds,
-            direction: _direction, ownerClass: CueOwners.Fighter, extents: new Vector2(_length * 0.5f, Units.Px(HalfWidthM)));
+            direction: _direction, ownerClass: CueOwners.Fighter, extents: new Vector2(Length * 0.5f, Units.Px(HalfWidthM)));
     }
 
     /// <summary>How far a ray from <paramref name="origin"/> runs before it leaves the map; 0 when it
@@ -94,7 +100,7 @@ public partial class CleoLaser : Node2D
     private void Fire()
     {
         Fired = true;
-        Vector2 a = GlobalPosition, b = To;
+        Vector2 a = From, b = To;
         float half = Units.Px(HalfWidthM);
         CharacterController credit = _credit != null && IsInstanceValid(_credit) ? _credit : null;
         var victims = new List<ICombatTarget>();
@@ -107,8 +113,8 @@ public partial class CleoLaser : Node2D
             if (dealt > 0f) Hit++;
             if (dealt > 0f && credit != null) credit.ReportDamageDealt(dealt);
         }
-        CueBus.EmitAt(CueOwner, "ult.laser.fire", a, this, _side, size: _length, magnitude: _damage, direction: _direction,
-            ownerClass: CueOwners.Fighter, extents: new Vector2(_length * 0.5f, half));
+        CueBus.EmitAt(CueOwner, "ult.laser.fire", GlobalPosition, this, _side, size: Length, magnitude: _damage, direction: _direction,
+            ownerClass: CueOwners.Fighter, extents: new Vector2(Length * 0.5f, half));
     }
 
     public static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
@@ -128,8 +134,9 @@ public partial class CleoLaser : Node2D
 
     public override void _Draw()
     {
-        if (!_begun || _length <= 0f) return;
+        if (!_begun || Length <= 0f) return;
         Vector2 end = _direction * _length;
+        Vector2 back = -_direction * _backLength;
         Vector2 side = new(-_direction.Y, _direction.X);
         float half = Units.Px(HalfWidthM);
         if (!Fired)
@@ -139,13 +146,16 @@ public partial class CleoLaser : Node2D
             // her Duat, through its windows.
             float k = Mathf.Clamp(_age / WarnSeconds, 0f, 1f);
             float pulse = 0.5f + 0.5f * Mathf.Sin(_age * Mathf.Lerp(14f, 40f, k));
-            DrawColoredPolygon(new[] { side * half, end + side * half, end - side * half, -side * half }, new Color(Warn, 0.06f + 0.08f * k));
+            DrawColoredPolygon(new[] { back + side * half, end + side * half, end - side * half, back - side * half }, new Color(Warn, 0.06f + 0.08f * k));
             Color edge = new(Warn, 0.35f + 0.45f * pulse);
-            DrawLine(side * half, end + side * half, edge, Units.ViewPx(2.4f));
-            DrawLine(-side * half, end - side * half, edge, Units.ViewPx(2.4f));
+            DrawLine(back + side * half, end + side * half, edge, Units.ViewPx(2.4f));
+            DrawLine(back - side * half, end - side * half, edge, Units.ViewPx(2.4f));
+            // Its axis dashed, running out from her way-out point both ways.
             float dash = Units.Px(1.2f);
             for (float d = (_age * Units.Px(30f)) % (dash * 2f); d < _length; d += dash * 2f)
                 DrawLine(_direction * d, _direction * Mathf.Min(d + dash, _length), new Color(Gold, 0.5f + 0.4f * k), Units.ViewPx(3f));
+            for (float d = (_age * Units.Px(30f)) % (dash * 2f); d < _backLength; d += dash * 2f)
+                DrawLine(-_direction * d, -_direction * Mathf.Min(d + dash, _backLength), new Color(Gold, 0.5f + 0.4f * k), Units.ViewPx(3f));
             DrawCircle(Vector2.Zero, half * (0.6f + 0.4f * k), new Color(WhiteHot, 0.35f + 0.4f * pulse));
             DrawArc(Vector2.Zero, half * 1.4f, 0f, Mathf.Tau, 24, new Color(Teal, 0.7f), Units.ViewPx(1.5f));
             return;
@@ -154,9 +164,9 @@ public partial class CleoLaser : Node2D
         float t = Mathf.Clamp((_age - WarnSeconds) / BeamSeconds, 0f, 1f);
         float fade = 1f - t;
         float width = half * 2f * (1f - 0.6f * t);
-        DrawLine(Vector2.Zero, end, new Color(Teal, 0.35f * fade), width * 1.6f);
-        DrawLine(Vector2.Zero, end, new Color(Gold, 0.8f * fade), width);
-        DrawLine(Vector2.Zero, end, new Color(WhiteHot, fade), width * 0.4f);
+        DrawLine(back, end, new Color(Teal, 0.35f * fade), width * 1.6f);
+        DrawLine(back, end, new Color(Gold, 0.8f * fade), width);
+        DrawLine(back, end, new Color(WhiteHot, fade), width * 0.4f);
         DrawCircle(Vector2.Zero, half * 1.3f * fade + Units.ViewPx(2f), new Color(WhiteHot, fade));
     }
 }

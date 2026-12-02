@@ -200,6 +200,20 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Cleopastar's round 2 — four caveats (v0.15.11, the `cleo` session, landed; the owner's review answers)
+- **A probe of a short-lived state must fit inside it.** "She comes out with 5 gliding stars (0)"
+  passed and failed by turns: the probe's swim, stroke, laser and refusal took longer than her 3 s
+  ride, so she left mid-step and the stars were counted late, 3 m away. Order the presses so each
+  lands in the window, assert the state at each press, and count what a moment makes as it is born
+  (`NodeAdded`), not by where it is afterwards.
+- **A trapped foe takes no shove (checks).** The arrival's throw moved a probe's crab 0 m: the probes
+  hold crabs still with a 1 s trap each tick, and `ApplyTrapped` lasts its whole duration. Don't hold
+  a body you mean to push.
+- **A timed object in a capture or probe can expire before the scripted press.** The sun's 8 s ran
+  out while a capture waited, and it flared in place instead of flying. Script the press inside the life.
+- **A Decree that moves a sun must not shoot it at itself.** Aimed at its own disc the direction is
+  undefined; that aim means "feed" (the stars glide in, the sun stays).
+
 ### PumpKing's round 2 — six caveats (v0.15.10, the `pumpking` session, landed; the owner's review answers)
 - **A stiff spring stepped once per rendered frame rings headless (PumpKing's head).** The head's lag
   never settled in the anim check. Integrate a stiff spring in fixed sub-steps (1/240 s) of the body's

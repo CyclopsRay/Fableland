@@ -67,6 +67,10 @@ public partial class CleoStar : Area2D
     [Export] public float GlideRampDuration = 1.5f;
     [Export] public float GlideLifetime = 3f;
     [Export] public float GlideMaxKnockback = Units.Px(6f);
+    /// <summary>Round 2 (the owner: "stars should also deal dmg on the way if touching the
+    /// enemies"): a star a sun has caught still does not explode, but grazes each foe its body
+    /// touches on the way in, once per foe — a third of its blast, one level-1 flare tick.</summary>
+    [Export] public float CaughtTouchDamage = 10f;
 
     public event Action<CleoStar> FlightEnded;
     public event Action<CleoStar> Removed;
@@ -79,6 +83,8 @@ public partial class CleoStar : Area2D
     public Vector2 PreviousPosition => _previousPosition;
     /// <summary>The star's body, px: what touches a sun.</summary>
     public float CoreRadius => VisualRadius;
+    /// <summary>Her damage multiplier when it was thrown (checks read it).</summary>
+    public float DamageMultiplier => _damageMultiplier;
     /// <summary>Gone into a sun (absorbed, or made into one): it never exploded.</summary>
     public bool Absorbed => _absorbed;
     /// <summary>A sun holds it: it drifts in, and does not explode on foes on the way.</summary>
@@ -105,6 +111,8 @@ public partial class CleoStar : Area2D
     private bool _absorbed;
     private bool _caught;
     private Vector2 _previousPosition;
+    /// <summary>Foes this star has grazed while caught (an outcome: not on the rewind tape).</summary>
+    private readonly HashSet<ulong> _grazed = new();
 
     // ── Nodes and presentation ──
     private CollisionShape2D _contactShape;
@@ -259,6 +267,7 @@ public partial class CleoStar : Area2D
 
         UpdateMotion(dt);
         UpdateTerrainCollisionWaiver(dt);
+        if (_caught) GrazeTouched();
         RecordTrail();
         if (_sprite != null) _sprite.Rotation += dt * (IsGliding ? 9f : 1.2f);
         QueueRedraw();
@@ -323,6 +332,25 @@ public partial class CleoStar : Area2D
         NotifyFlightEnded();
         SetStarVolumeActive(false);
         QueueFree();
+    }
+
+    /// <summary>Caught by a sun, it explodes on nobody — but every foe its body touches on the way
+    /// in is grazed once (<see cref="CaughtTouchDamage"/>, her damage multiplier).</summary>
+    private void GrazeTouched()
+    {
+        if (!IsInsideTree() || _absorbed) return;
+        var touched = new List<ICombatTarget>();
+        foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), CombatSide.Player))
+            if (!_grazed.Contains(foe.TargetId) && foe.GlobalPosition.DistanceTo(GlobalPosition) - foe.HitRadius <= VisualRadius)
+                touched.Add(foe);
+        foreach (ICombatTarget foe in touched)
+        {
+            _grazed.Add(foe.TargetId);
+            Vector2 away = foe.GlobalPosition - GlobalPosition;
+            HitInfo hit = new HitInfo(CaughtTouchDamage * _damageMultiplier, Vector2.Zero)
+                .FromRanged(CueOwner, "s2.graze", LiveThrower);
+            Credit(foe.TakeHit(hit, GlobalPosition - away.Normalized() * 0.01f));
+        }
     }
 
     private void UpdateMotion(float dt)

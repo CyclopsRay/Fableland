@@ -280,6 +280,110 @@ scratch `HOME`:
 | `res://Scenes/Feedback/AudioCheck.tscn` | OK (1206 checks) — Cleopastar 1009 KB; Pomegraknight 892, Pixolotl 802, PumpKing 761, Sifu Pangda 575; total 8.57 of 9.00 MB |
 | `res://Scenes/MapCreation/MapContentCheck.tscn` | OK (3419 checks, 344 tile kinds) |
 
+## Round 2 — the owner's answers (2026-12-02)
+
+Fast-forwarded to the lead tip `ebe1ff7` (v0.15.9), imported, built; then the five changes.
+
+### What changed
+
+| # | The owner | As built | Proven by |
+|---|---|---|---|
+| 1 | "Just shoot stars in 5 directions, and bounce back enemies within 2m"; "the same as she walks out from the black hole" | **Heliacal Rising** replaces Royal Audience: foes within **2 m** thrown back at **8 m/s** × poise (no hit, no stun, no damage); then the white hole's **five gliding stars**, straight up first; deferred to the end of the switch's frame so the stars carry her run's ATK | `ProbeLanding`: 5 stars born, each with the hydrated ×1.5; the crab at 1.5 m thrown; no `switch.land` hit |
+| 2 | "the sun still can be casted by her Shift … a stronger bullet she can fire at anytime" | Nut's Decree **shoots a shining sun** like a gliding star (20 → 40 m/s, a 3 s line), still pulling foes, absorbing stars it touches; it **flares at its level** where it meets a foe (hit circle within 2 m of its heart, or its disc + 1 m), solid ground (0.3 m probe, Ground only) or its line's end. A Decree aimed at the sun's own disc (×1.5) **feeds it** instead — it stays | `ProbeSunShot`: into a crab 13 m off (flew, burnt on it, ≥ 40), into a wall (burnt at its face), into the sky (burnt at 3.02 s); `ProbeSunFed` still feeds to 5 |
+| 3 | "Stars should also deal dmg on the way if touching the enemies" | a caught star still never explodes, but **grazes each foe its body touches, once: 10** × her multiplier (`s2.graze`) | `ProbeSunCatches`: a caught star passes over a crab, grazes it once (10, or 20 through its Soft Shell) and is absorbed |
+| 4 | "Both way, not only where she points to, but also the back" | the laser runs along her aim line **both ways through her way-out point, edge to edge**; same warning, width, damage, one Glow; refused (free) only when its whole line misses the map | `ProbeDuat`: crabs ahead (through a wall) and behind both take 70; a level line 10 m over the map is refused, no Glow spent |
+| 5 | "Please refer to the image I provided" (the tesseract) | `CleoDuatMirror`'s shader: live windows (4.5 m, graded amber/brown/steel, framed) in a slowly drifting lattice; between them each window's edge **smeared outward into time strands** (steel, amber, teal, cream highlights, light running along them, darker crossings); down each corridor a **second lattice recedes** toward a wandering vanishing point with converging rays; a **porthole** round the rider always shows the window they'll come out of. ≤ 3 texture reads a pixel, the same one `SubViewport` | captures `r2/03a–03c`, `04a` |
+
+The no-gravity swimming inside is unchanged. Kept as the owner said: the stars, who rides, the
+starlight, the white hole, the names, the sun's growth and the hole's motion.
+
+### Decisions for the owner (round 2)
+
+1. **The arrival's name: Heliacal Rising** — the dawn rising of Sopdet (Sirius) that opened the
+   Egyptian year: a star appearing, five points of light. Royal Audience's kneel and damage are gone.
+2. **Throw speed 8 m/s** (the white hole's), times the foe's poise, as PumpKing's landing shove;
+   invincible foes are not thrown. Foes within 2 m usually also take a star (the stars leave from
+   her centre and their trigger is 2 m) — that is the arrival's damage.
+3. **The shot sun flies a gliding star's line** (same speed and 3 s), so a Decree's stars and sun
+   arrive together; its trigger is the stars' 2 m ("big to foes") and grows with its disc; it stops
+   where it flares. Its 8 s life keeps running: shoot it in time.
+4. **Aim the Decree at the sun to feed it** (the stars glide in and it stays); anywhere else, the sun
+   goes too. This keeps the round-1 feed combo the owner did not reject.
+5. **The graze is 10**: a third of a star's 30 and one level-1 flare tick — enough that drifting in
+   matters, small enough that growing the sun still beats exploding its stars (four caught stars
+   add at most 40 to a foe at its heart, a whole level-1 flare). Once per foe per star; "touching" is
+   the star's body (0.4 m) reaching the foe's hit circle.
+6. **Both ways means the whole line** through her way-out point; it is refused only when that line
+   misses the map entirely (before, a laser aimed away from the map could be refused even though its
+   back half would cross it).
+7. **The tesseract is a 2D reading** of the stills: the rooms are the battlefield's windows, the
+   strands are their edges smeared, the depth is a second lattice and rays toward a vanishing point;
+   no tilted room (a perspective view of the battlefield would break the rider's reading of where
+   they come out). Windows grew 3.2 → 4.5 m and the gaps 0.32 → 1.1 m so the strands have room; the
+   porthole guarantees the rider's own window.
+8. **The sun is on the rewind tape** (`CleoSun.Rewind.cs`, cheap: ~40 lines): as a *body* — wound back
+   past its making it waits where it was made (the star it came from is not given back); a shining
+   sun only, its flare and its absorbed stars are outcomes.
+
+### Caveats for KNOWLEDGE.md (round 2, v0.15)
+
+- **A probe of a short-lived state must fit inside it** (round 2, cleo). Symptom: "she comes out
+  with 5 gliding stars (0)" passed and failed by turns: the probe's swim, stroke, laser and refusal
+  took longer than her 3 s ride, so she left mid-step and the stars were counted late, 3 m away.
+  Rule: order the presses so each lands in the window, assert the state at each press, and count
+  what a moment makes as it is born (`NodeAdded`), not by where it is afterwards.
+- **A trapped foe takes no shove** (round 2, cleo, checks). Symptom: the arrival's throw moved a
+  probe's crab 0 m. Rule: `ApplyTrapped` lasts its whole duration — don't hold a body you mean to
+  push. Why: the probes hold crabs still with a 1 s trap each tick.
+- **A timed object in a capture or probe can expire before the scripted press** (round 2, cleo):
+  the sun's 8 s ran out while a capture waited, and it flared in place instead of flying. Script
+  the press inside the life.
+- **A Decree that moves a sun must not shoot it at itself**: aimed at its own disc the direction is
+  undefined; treat that aim as "feed" (round 2, cleo).
+
+### Shared files touched (round 2)
+
+`VfxTable.cs` (her block: `s2.shot`, the `s2.graze` hit, the landing's hit row removed);
+`Docs/Realms.gdd` §12b, `Docs/Tech/T50-REALMS.md` §13, `Docs/Feedback.gdd` §6.9, `Docs/VFX.gdd`
+(her line), `Docs/Audio.gdd` (her row). Her own: `Cleopastar.cs`, `CleoStar.cs`, `CleoSun.cs`,
+`CleoSun.Rewind.cs` (new), `CleoLaser.cs`, `CleoBlackhole.cs`, `CleoDuatMirror.cs`, her check and
+captures, `Docs/Cleopastar.gdd` (v3.1). Not touched: Pixolotl's and PumpKing's kits, the engine.
+
+### Checks (round 2)
+
+On `0336b86` (code, shader, pictures), after `--import`, headless, under a scratch `HOME`:
+
+| Check | Result |
+|---|---|
+| `dotnet build Fableland.csproj` | 0 warnings, 0 errors |
+| `res://Scenes/Dev/CleopastarCheck.tscn` | **OK (68 checks)** — stable on three runs; new: the arrival, the graze, the sun shot ×3, the laser both ways and its refusal |
+| `res://Scenes/Run/RealmCheck.tscn` | OK (44 checks) |
+| `res://Scenes/Bosses/BossFightCheck.tscn` | OK (390 checks, 13 bosses) |
+| `res://Scenes/Feedback/FeedbackCheck.tscn` | OK (246 checks) |
+| `res://Scenes/Feedback/VfxCheck.tscn` | OK (1726 checks) |
+| `res://Scenes/Feedback/AudioCheck.tscn` | OK (1206 checks) — Cleopastar still 1009 KB (no new sound); total 8.57 of 9.00 MB |
+| `res://Scenes/Testing/TestingCheck.tscn` | OK (90 checks) |
+| `res://Scenes/Run/RunWalkCheck.tscn` | OK (2163 checks, 8 worlds) |
+| Windowed capture (`CleopastarCheck -- --shots=`) | 15 pictures; 12 kept in `r2/` |
+
+Not run this round (not on the list): FlowCheck, MapContentCheck — no map or run-flow code changed.
+
+### Pictures (round 2, `Docs/_handoff/cleo/r2/`, the real Arena on `loongs_nest_low_ground`)
+
+- `01a_arrival_shove.png`, `01b_arrival_five_stars.png` — Heliacal Rising: the crab beside her
+  thrown, the five stars leaving her.
+- `02a_sun_catching_stars.png` — the sun catching stars (level 3), a crab 12 m off.
+- `02b_sun_shot.png` — Nut's Decree shoots the sun: its comet's tail, on its way to the crab.
+- `02c_sun_flare_on_crab.png` — the shot sun flaring where it met the crab (at the frame's edge: the
+  camera follows her).
+- `03a_duat_inside.png`, `03b_duat_inside_swimming.png`, `03c_duat_inside_still.png` — **the new
+  inside**: the battlefield's windows in a lattice of time strands, the receding lattice down the
+  corridors, the porthole round her.
+- `04a_laser_warning_seen_inside.png` — the laser's warning seen through the windows.
+- `04b_laser_both_ways_warning.png`, `04c_laser_both_ways_fires.png` — from outside: the warning and
+  the beam running both ways through her way-out point.
+- `05_her_way_out.png` — her white hole and five stars.
+
 ## Open / not done
 
 - Her BOSS variant does not exist; stars, the sun and the Duat are written side-aware where it was
