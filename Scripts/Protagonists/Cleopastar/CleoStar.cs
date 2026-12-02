@@ -301,11 +301,12 @@ public partial class CleoStar : Area2D
     /// <summary>A sun catches a star at rest within its star range (it stops hovering and
     /// falling, drifts in, and is the sun's: it does not explode on foes), or lets it go — then
     /// a foe already inside its trigger sets it off, as if it had just come in.</summary>
-    public void SetCaught(bool caught)
+    /// <param name="wake">False when the sun is leaving with the arena: let go, set off nothing.</param>
+    public void SetCaught(bool caught, bool wake = true)
     {
         if (_caught == caught || _absorbed) return;
         _caught = caught;
-        if (caught || !IsInsideTree() || IsQueuedForDeletion()) return;
+        if (caught || !wake || !IsInsideTree() || IsQueuedForDeletion()) return;
         foreach (Node2D body in GetOverlappingBodies())
         {
             OnBodyEntered(body);

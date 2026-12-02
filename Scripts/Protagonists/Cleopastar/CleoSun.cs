@@ -198,10 +198,10 @@ public partial class CleoSun : Node2D
             ownerClass: CueOwners.Projectile);
     }
 
-    private void ReleaseCaught()
+    private void ReleaseCaught(bool wake = true)
     {
         foreach (CleoStar star in _caught)
-            if (IsInstanceValid(star) && !star.IsQueuedForDeletion()) star.SetCaught(false);
+            if (IsInstanceValid(star) && !star.IsQueuedForDeletion()) star.SetCaught(false, wake);
         _caught.Clear();
     }
 
@@ -300,7 +300,9 @@ public partial class CleoSun : Node2D
 
     public override void _ExitTree()
     {
-        ReleaseCaught();
+        // Leaving (its fade is over, or the arena is going): the stars it held are hers again,
+        // but nothing is set off on the way out.
+        ReleaseCaught(wake: false);
         ClearPulls();
         if (_begun && Stage == Phase.Shining)
             CueBus.StopAt(CueOwner, "s2.sun", this, ownerClass: CueOwners.Projectile);
