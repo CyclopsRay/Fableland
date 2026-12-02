@@ -13,6 +13,7 @@ the tech doc for the concern you're touching.
 | `T30-FEATURE-BLUEPRINTS.md` | Concrete implementation designs for the next milestones (RunState, foe FSM, missions, items, save/load, scene flow) |
 | `T40-PERFORMANCE.md` | Lag, GC pressure, pooling, physics/render budgets, profiling without a toolchain |
 | `T50-REALMS.md` | Sub-realms (designed 2026-11-28, not built): far-off spaces joined by a projection, membership and the target filter, going in and out, views, the Elsewhere sound, preloading |
+| `T60-DATA-FILES.md` | The data files (v0.16): a numeric file per identity (`Data/Balance/`), the dictionary's entries (`Data/Dictionary/`), the strict loader, inheritance for bosses, the checks, and how numbers move out of code |
 
 ---
 

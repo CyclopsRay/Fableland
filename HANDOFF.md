@@ -13,17 +13,22 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.15.12 (2026-12-03)
+## 0. Start here — v0.15.13 (2026-12-03)
 
 *v0.15 is the owner's protagonist pass. Their brief (2026-12-02) ran as five parallel sessions ("You
 are in charge of everything … After that, let's discuss what decision you made"); the owner then
 answered every decision on the review page, and round 2 built their answers (v0.15.10–12).
-Everything below is landed on the integrator branch and NOT pushed. §0a is the v0.14 line, §0b
+v0.15.12 is pushed; what came after is landed on the integrator branch and not pushed. §0a is the v0.14 line, §0b
 v0.13; §1 onward is older.*
 
-- **Where:** branch `claude/v0-15-protagonist-perf-737039` (worktree of the same name) = v0.15.12.
-  `main`, `LocalTimeScale` and origin stay at v0.15.1 `344ba97` until the owner's word ("land it",
-  "push"); they have not answered that question yet. The main checkout `/Users/cyclops/fableland`
+- **Now (2026-12-03): round 3, then v0.16.** The owner answered the 26 `r2-*` decisions: eight changes,
+  ledger `Docs/_handoff/lead/v015_round3.md`; sessions `pumpking`, `pixo-rewind` and `cleo` are building them.
+  **v0.16** is the owner's "dictionary of everything" and a numeric file per identity, designed in
+  `Docs/Tech/T60-DATA-FILES.md` (§8 says which session builds what: `data-core`, `dictionary`, then the
+  kit sessions).
+- **Where:** branch `claude/v0-15-protagonist-perf-737039` (worktree of the same name) = v0.15.13.
+  `main`, `LocalTimeScale` and origin are at v0.15.12 `9c67f2b` (pushed 2026-12-03 on the owner's "Land and
+  push now"); push again only on their word. The main checkout `/Users/cyclops/fableland`
   (on `LocalTimeScale`) holds the owner's uncommitted `project.godot` and untracked art, including
   the Rika take `Pome_tornado/rika_b6cdf7d3.png` (v0.15 copied it to
   `Pome_tornado/_rika/tornado_owner.png`): never touch them. v0.15.2–12 touch neither, so a plain

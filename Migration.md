@@ -9,6 +9,20 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.13** — **The v0.16 plan, and round 3 asked for** (2026-12-03, docs only). The owner answered all 26 `r2-*`
+  decisions: eight changes, building in the `pumpking`, `pixo-rewind` and `cleo` sessions (ledger
+  `Docs/_handoff/lead/v015_round3.md`). They then set v0.16: "complete the 'dictionary' of everything, foes, protagonists,
+  items, boss and realms … leave room for labels of protagonists skill … create a numeric file for each identity
+  (protanogist, boss, foes)". New: `Docs/Tech/T60-DATA-FILES.md`, the design.
+  - **Numeric files:** `Data/Balance/<Kind>/<Id>.json`, standard JSON, with `_` keys as notes and units in key
+    suffixes. The fixed fighter sections are `body`, `magazine`, `ba`, `skill1`, `skill2`, `ult`, `arrival`, …;
+    `basedOn` inheritance means a boss file is its protagonist's file patched.
+  - **The loader** reads strictly: an unknown key, a missing key or a wrong type fails.
+  - **Kits read through an instance,** so a boss can differ.
+  - **Dictionary entries:** `Data/Dictionary/<Kind>/<Id>.json`, words only. Numbers come from the numeric file or
+    the registry row; every protagonist ability has an empty `labels` placeholder.
+  - **Checks:** `BalanceCheck` and `DictionaryCheck`.
+  `HANDOFF.md` §0 now says v0.15.12 is pushed.
 - **0.15.12** — **Pixolotl, round 2: the owner's review answers** (2026-12-03). Built on Fable at
   medium effort. Merged `claude/v015-pixo-rewind-f62841` (`9bab450`); one conflict, `Docs/Audio.gdd` (each kit's newest row kept); `CleoSun.Rewind.cs`, written in parallel, now says its side (`RewindSide => _side`: Shift and the ultimate both leave her sun alone):
   - **Shift takes her side only** ("It's too overpower if she can also rewind enemies using only
