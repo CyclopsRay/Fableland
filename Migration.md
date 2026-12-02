@@ -9,6 +9,28 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.4** — **Pixolotl's v0.15 pass (everything but Shift): 7 m/s, bubbles that catch foes wide
+  and pass platforms, her art and sounds, a Tab-arrival bubble, a floaty fall, a proposed ult**
+  (2026-12-02). The owner: "Pixo and Cleo are moving too fast … their bullets are too big, sometimes
+  collide with the platform and then disappear … detection range to foes should be big, but
+  detection for grounds should be smaller … bullets should go through the platforms." Merged
+  `claude/v015-pixo-0a1deb` (`9db82c7`), no conflict:
+  - **Speed** 10 → 7 m/s (E's 1.5× local time makes it 10.5).
+  - **Bubbles:** drawn 0.9 m (Unity's own bubble art, cut by `Tools/pixolotl/cut_bubbles.py`), a
+    2 m foe trigger (her coverage unchanged), a 0.4 m terrain core on Ground only — one-way
+    platforms are passed, solid ground pops; named hit `ba.bubble`; a pop cue.
+  - **Burbuja de Llegada** (Tab-in): a 2.6 m bubble for 2 s swallows the first hit whole, then pops
+    for 20 within 2.5 m. **Floating identity:** 0.45 gravity when falling in the open (Down cancels
+    it) and a drawn 0.2 m hover over a shadow; her collider is unchanged.
+  - **Tiempo Muerto (a proposal):** the full ring; a wave to 8 m seals foes out of time (10, stunned
+    and silenced to the end), 3.4 s later every seal pops for 60. Unity's unused `Pixo_super` sheet
+    is its pose.
+  - VFX/SFX rows for every cue but Shift's. GDD v1.4 (not its Shift section). New check
+    `res://Scenes/Dev/PixolotlKitCheck.tscn` (49). Record: `Docs/_handoff/pixo.md`.
+  - **Integrator:** the boss check's slope climb in "the fight" (its player is the arena's
+    Pixolotl) failed every run on the merged tree: she was set down from a height and was still
+    falling inside the counted stretch at her new speed and fall. The probe now counts from her
+    first tick on the slope (KNOWLEDGE v0.15.4).
 - **0.15.3** — **PumpKing's v0.15 pass: the head bursts on contact, Shift is an invincible soul
   that blows the head at once, and a plan for his head on his body** (2026-12-02). The owner: "His
   head is not attached to the body … give me a plan … (only plan is enough) … For his BA, let's

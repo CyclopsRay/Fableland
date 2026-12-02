@@ -1,4 +1,4 @@
-# Pixolotl — GDD v1.3
+# Pixolotl — GDD v1.4
 
 > **Godot rework of the Unity kit.** All distances use metres and all ordinary
 > timing uses seconds. Pixolotl additionally owns a **local time rate**; rules that
@@ -21,12 +21,22 @@ The papel picado ghosts are marigold-orange path markers, not ominous spectres.
 
 ## Visual Design
 
-The runtime currently has the existing Pixolotl character sheets only; the old-project
-standalone ghost and bubble sprites are absent from this checkout. Until they are supplied,
-the ghost uses the pooled marigold fallback and the bubble uses a rendered **2 m diameter**
-fallback matching its collision shape. Core requirements remain external-gill bubble firing,
-marigold-orange papel picado afterimages, time-reversal treatment for bubbles, and cyan
-active-time feedback during E.
+Core requirements: external-gill bubble firing, marigold-orange papel picado afterimages,
+time-reversal treatment for bubbles, and cyan active-time feedback during E. The ghost still
+uses the pooled marigold fallback (Shift's art).
+
+**Bubbles (v0.15).** Unity's own bubble art was in the checkout all along
+(`Assets/Sprites/Protagonists/Pixolotl/Bubble/PixelBubble.png`: a pink pixel bubble that
+cracks, crumbles and bursts into droplets, six frames). `Tools/pixolotl/cut_bubbles.py` cuts
+it, without repainting, into the projectile (`Bubble/pixo_bubble.png`, drawn **0.9 m** across),
+a see-through bubble to wrap a body in (`Bubble/pixo_shell.png`, pink: her arrival) and the
+same in her **time cyan** (`Bubble/pixo_shell_time.png`: the ultimate's seal), and the pop as
+horizontal strips the VFX director plays in her pixel medium
+(`Assets/Vfx/pixel/pixo_bubble_pop.png`, `pixo_arrival_pop.png`, `pixo_seal_pop.png`; VFX.gdd §8).
+Pink is a bubble of hers; cyan is time.
+
+**She floats (v0.15).** Her sprite rides a drawn hover 0.2 m over her feet, bobbing
+0.06 m at 0.7 Hz over a soft shadow; in water and in death it settles to nothing (Movement).
 
 **Her face (the owner, 2026-11-29):** an axolotl has no eyelids, so her round eyes stay open
 and her gills carry her expressions — raised and fanned when she is well, flat, then drooping
@@ -92,7 +102,9 @@ position forms the final 3 m of the visible route.
 | BA interval | 0.3 local-time s |
 | Reload | 0.9 local-time s, refill to 3 volleys |
 | Damage | 20 per bubble |
-| Bubble diameter | 2 m |
+| Bubble — drawn | 0.9 m across (v0.15; was 2 m) |
+| Bubble — foe reach | 2 m across: touches a foe (the old reach, kept) |
+| Bubble — terrain core | 0.4 m across: touches solid Ground only — never a Platform |
 | Launch speed | 6 m/s, added to Pixolotl's current world velocity |
 | Directional phase | 1.5 local-time s |
 | Horizontal brake after phase | 0.15 local-time s to zero X velocity |
@@ -118,9 +130,12 @@ Angles use +X as right and positive Y as up; they never flip with facing directi
 2. It then brakes its horizontal velocity to zero over 0.15 local-time seconds and
    transitions to direct upward travel at 2 m/s. All bubbles therefore begin their
    rising phase at the same local-time age, regardless of their launch angle.
-3. A bubble cracks and despawns only on Ground or Platform contact, or when its
-   10-second lifetime expires. It passes through SoftVolumes and **does not despawn
-   when it touches an enemy**.
+3. A bubble cracks and despawns only when its **0.4 m core touches solid Ground**, or when
+   its 10-second lifetime expires; either way it pops where it is (`ba.bubble.pop`). It
+   passes through **one-way Platforms** (v0.15, the owner: bubbles died on platforms) and
+   SoftVolumes, and **does not despawn when it touches an enemy**. Foes are found by the
+   **2 m** reach, much wider than the 0.9 m drawn bubble (the owner: "detection range to foes
+   should be big, but detection for grounds should be smaller").
 4. Each bubble keeps a lifetime hit registry: it may damage each target at most once,
    including while retracing its path during Shift. It may continue through other
    enemies that it has not yet hit.
@@ -222,6 +237,50 @@ Shift, or Shift recovery, so a body swap cannot escape their commitments.
 
 ---
 
+## Ultimate — TIEMPO MUERTO (a proposal, v0.15)
+
+> **A PROPOSAL for the owner to discuss — built so it can be played, not settled.** Her
+> ultimate was TBD; the brief was a time/axolotl ultimate that does not overlap Shift's rewind.
+> *Tiempo muerto* is Spanish for a sports **time-out** — and, word for word, "dead time": the
+> Día de Muertos her papel picado comes from. Shift turns time back; the ultimate **stops** it.
+
+| Parameter | Value |
+|---|---:|
+| Cost | The full ult ring (1500), spent on the press; with less, the press does nothing |
+| When | Normal or E Active; never during Shift or its recovery (controls locked) |
+| The wave | From her centre to **8 m** in **0.4 s** (world time) |
+| Who is sealed | Every hostile target whose hit circle the wave reaches (not invincible, same realm) |
+| Seal | 10 damage (ranged `ult.seal`); stunned, Trapped and silenced until the time-out ends |
+| Time-out | Ends 3.4 s after the cast (0.4 + **3 s**): every seal pops at once |
+| Pop | 60 damage (ranged `ult.pop`) to each foe still sealed; it lets go |
+
+1. She shouts time out (Unity's `Pixo_super` clip). A wave runs out from her; each foe it
+   reaches is caught **out of time** in a bubble of her time cyan: a small seal hit whose stun
+   lasts to the end of the time-out (no action; its pose holds), **Trapped** (no shove moves it)
+   and **silenced** (no skill starts).
+2. Her own time runs on. She moves, fires and uses E freely; her bubbles fly and strike what
+   is sealed (each still once). Foes that walk into the radius after the wave are not sealed.
+3. When the time-out ends every seal **pops at once** for 60 and the foe is free.
+4. The time-out belongs to the arena, not her body: a Tab switch or her death does not strand
+   a foe in its seal, and a fight that ends lets every foe go.
+
+> **Design note:** the counter to a zoner is to close in on her; Tiempo Muerto answers it
+> by stopping everyone who did, for three seconds of free bubbles. It is the roster's second
+> field-control ultimate after PumpKing's Black Prison (8 m, 4 s silence): smaller payoff per
+> foe, no pull, no realm. It stops time and never rewinds it, so it cannot be confused with
+> RANIBOBER.
+
+**Open questions for the owner:** the name; whether 3 s of stun on everything within 8 m is
+too strong for bosses (their poise already shortens a stun; a boss could take half); whether
+sealed foes should take *more* from her bubbles (a time-stop "bank" that bursts on the pop)
+instead of a flat 60; whether the seal should be a sub-realm like the Black Prison.
+
+Code: `Pixolotl.HandleSkillUlt` → `PixolotlTimeout` (the wave, the seals, the pop),
+`PixolotlShell` (the cyan bubble on each foe). Cues `ult.cast`, `ult.resume`; hits
+`ult.seal`, `ult.pop`. Numbers in `PixolotlDef` (`Ult*`).
+
+---
+
 ## Skill Summary Table
 
 | Skill | Name | CD / Duration | Key mechanic |
@@ -230,26 +289,63 @@ Shift, or Shift recovery, so a body swap cannot escape their commitments.
 | BA | Branquias | 0.3 local-time s / 0.9 reload | Six non-aimed bubbles spread for 1.5 s, then rise; 20 damage and persistent on foe contact. |
 | Shift | RANIBOBER | 15 local-time s / up to 8 frame jumps | Invulnerable held rewind; release roots a 3 m × 3 m area and retraces bubbles. |
 | E | SOBRECARGA | 10 local-time s / ≤3 real-time s | Click for 1.5× local time until 10 generated frames or the safety limit. |
-| Ult | TBD | TBD | No implementation in this milestone. |
+| Ult | Tiempo Muerto (**proposal**) | the full ring | Foes within 8 m are sealed out of time for 3 s, then their seals pop. |
 
 ---
 
-### Protagonist Landing Effect
+### Protagonist Landing Effect — Burbuja de Llegada (v0.15)
 
-**TODO** — define the landing effect triggered when Pixolotl is switched in via Tab.
-It must not create, consume, or secretly advance Papel Picado frames.
+| Parameter | Value |
+|---|---:|
+| Trigger | Switched in by Tab (not a fight's first spawn) |
+| Bubble | 2.6 m across, round her, for 2 s (world time) |
+| Protection | Swallows the **first hit** that reaches her whole: no damage, no shove, no stun |
+| Pop | When it swallows a hit (her next frame) or when its 2 s run out |
+| Pop damage | 20, ranged, to every foe whose hit circle is within 2.5 m of her |
+
+She lands sealed in one of her bubbles. A Tab switch is how a fragile 150 HP zoner walks
+into a fight already under way; the bubble buys her the first blow, then bursts against
+whoever stands next to her. A second hit in the same frame lands as usual; hazard ticks are
+not hits and are not stopped. It never creates, consumes or advances Papel Picado frames and
+never touches her local time. Cues: `arrival` (size = the bubble's radius), `arrival.pop`
+(tag `blocked` when it swallowed a hit), hits named `arrival.pop`.
+
+> **Design note:** the switch already carries her HP ratio and momentum (Gameplay.gdd A.3);
+> the bubble answers the one thing a switch-in cannot see coming — the blow already on its
+> way. Its pop is small (a fifth of a volley) so the Tab is not a damage button.
 
 ## Movement
 
 | Parameter | Value |
 |---|---:|
-| Base move speed | 10 m/s |
+| Base move speed | 7 m/s (v0.15; was 10) |
 | Max jumps | 1 |
 | Air control | Full |
-| Floating identity | Always hovers; exact vertical hover/descent contract is TBD before implementation |
+| Floating identity | Hovers (drawn) and floats down (v0.15, below) |
 
 Her Local Time Rate advances the movement simulation; E therefore makes her effective
-movement and acceleration 1.5× faster without introducing a separate speed buff.
+movement and acceleration 1.5× faster (10.5 m/s) without introducing a separate speed buff.
+
+**Floating identity (v0.15).** She hovers and she floats down:
+
+| Parameter | Value |
+|---|---:|
+| Gravity while falling | 0.45 of it — in the open, falling, not pressing Down |
+| Gravity while rising | 1 (the jump is still 8 m, 0.5 s up) |
+| A full jump's fall | 0.75 s (was 0.5): a ground jump lasts 1.25 s |
+| Down while falling | Full gravity: she drops as everyone does (0.5 s) |
+| Hover (drawn) | Sprite 0.2 m over her feet, bobbing ± 0.06 m at 0.7 Hz, a shadow under her |
+| In water | She swims (SoftVolume rules); no float, no hover |
+
+The hover is only drawn: her body, its collider and her feet stay where every fighter's are,
+so landing, platforms, slopes and hits are untouched. The float is a named gravity source
+(`pixolotl_float`), set each frame and read by the next physics tick; it stacks with any
+other gravity share. At 7 m/s a flat full jump now covers about 8.7 m.
+
+> **v0.15 (the owner: "Pixo and Cleo are moving too fast").** 7 m/s puts her below the two
+> 8 m/s fighters (Pomegraknight, PumpKing) and above Sifu Pangda's 6.5: a fragile zoner walks,
+> and E is how she outruns them. Her bubbles inherit her velocity, so a level bubble fired at
+> a full run now travels about 19.5 m in its 1.5 s launch (6 + 7 m/s) instead of 24 m.
 
 ---
 
@@ -297,6 +393,12 @@ rendered `Velocity` property.
 
 `PixolotlBubble` is a pooled, deterministic projectile with launch data, phase, local
 simulation age, remaining local lifetime, and a reusable lifetime target-hit registry.
+Since v0.15 it is three circles from `PixolotlDef`: the scene's root shape is the 2 m **foe
+trigger** (mask: Foes only); a child `TerrainProbe` Area2D is the 0.4 m **core** (mask: Ground
+only, so Platforms are passed); the sprite is drawn 0.9 m. The probe is monitorable on no
+layer — a non-monitorable Area2D never sees a StaticBody2D in Godot (KNOWLEDGE v0.15). A
+terrain pop retires the bubble at once and leaves the physics world deferred (Godot refuses an
+area's monitoring switches inside the signals it is flushing).
 It does not need a snapshot every physics tick: Shift changes its deterministic age
 backward by the known consumed-frame intervals and recalculates position/velocity from
 its authored motion phases. The live cap is 18 (three volleys of six); pools also cover
@@ -308,6 +410,27 @@ Shift uses `JustPressed` to enter a state and `JustReleased` to resolve it. E us
 `JustPressed` click to begin its self-contained burst. The arena switch controller must
 respect Pixolotl's skill-state lock. Her bubbles are player-owned projectiles and survive
 ordinary Tab switches; a returning Pixolotl rebinds them by group/owner id.
+
+---
+
+## Presentation (v0.15)
+
+Every moment of her kit but Shift's (pixo-rewind's) raises a cue and has a VFX row (her pixel
+medium) and a sound row (her TF medium) — Feedback.gdd §6:
+
+| Cue / hit | Raised | VFX | Sound |
+|---|---|---|---|
+| `ba.volley` | once per volley, magnitude = bubbles fired, at the gills | a puff ring at her gills | six blips up her motif, and air |
+| hit `ba.bubble` | a bubble touching a foe (ranged) | a water spark | a wet plip and a soft knock |
+| `ba.bubble.pop` (class projectile) | a bubble on Ground (`terrain`) or at the end of its life (`expire`) | Unity's crack-and-burst strip | a click and a tiny blip |
+| `e.cast` · loop `e.overcharge` · `e.end` | E starts · runs · ends | a cast flourish · a boxed field on her · a ring | her motif as a wind-up arpeggio · a clock at 1.5× · a wind-down |
+| `hit.taken` (hers) | she is hurt | — (the generic reaction) | a falling squeak |
+| `arrival` · `arrival.pop` · hit `arrival.pop` | her Tab arrival | a bubble closing · the pop strip (+ a shine when `blocked`) · a spark | a bloop · a pop with a glassy ping |
+| `ult.cast` · `ult.resume` · hits `ult.seal`, `ult.pop` | the ultimate (below) | a ring to the radius · a shine on her · a cold spark · the cyan pop strip | a referee's whistle and the clock stopping · the clock starting · a glassy freeze · a pop |
+| `ult.ready` | the ring fills | (generic) | her motif 1 – 5 – 1′ – 5 – ♭3 |
+
+Her sound rows are one clip each (no variants, no bursts): every clip carries the medium's
+tail, and the five protagonists share one memory budget. Her bank is 765 KB (was 564).
 
 ---
 
@@ -344,4 +467,14 @@ ordinary Tab switches; a returning Pixolotl rebinds them by group/owner id.
 - Defined the opening countdown as Arena-owned and universal: ambient spawns, mission
   waves, and boss spawns all wait for its three seconds to complete.
 
-*Last Updated: November 2026 (her face, from the owner) | Version: 1.3*
+### v1.4 — v0.15, the protagonist performance pass (December 2026)
+
+- Base move speed 10 → 7 m/s (the owner: too fast).
+- Bubbles drawn 0.9 m (Unity's art), foe reach 2 m, terrain core 0.4 m on Ground only: they
+  pass one-way platforms (the owner's three asks).
+- Landing effect: Burbuja de Llegada — a bubble that swallows the first hit and pops.
+- Floating identity: a drawn hover and a 0.45-gravity fall (Down cancels it).
+- Every cue but Shift's has a VFX and a sound row.
+- Ultimate: **Tiempo Muerto, a proposal** for the owner to discuss (below).
+
+*Last Updated: December 2026 (v0.15 pass: speed, bubbles, arrival, float, presentation, ult proposal) | Version: 1.4*

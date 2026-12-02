@@ -34,6 +34,11 @@ public sealed class PixolotlDef
     public float BubbleDirectionalSeconds { get; init; }
     public float BubbleBrakeSeconds { get; init; }
     public float BubbleRiseSpeedMps { get; init; }
+    /// <summary>v0.15 — three circles, not one (the owner: "detection range to foes should be big,
+    /// but detection for grounds should be smaller; bullets should go through the platforms").</summary>
+    public float BubbleVisualDiameterM { get; init; }
+    public float BubbleFoeDiameterM { get; init; }
+    public float BubbleTerrainDiameterM { get; init; }
     public float BubbleLifetime { get; init; }
     public float ShiftCooldown { get; init; }
     public float ShiftFirstIntervals { get; init; }
@@ -46,6 +51,23 @@ public sealed class PixolotlDef
     public float ELocalTimeRate { get; init; }
     public int EFrameLimit { get; init; }
     public float EMaxRealSeconds { get; init; }
+    /// <summary>v0.15 — the Tab arrival (a bubble that swallows one hit, then pops).</summary>
+    public float ArrivalBubbleSeconds { get; init; }
+    public float ArrivalBubbleDiameterM { get; init; }
+    public float ArrivalPopRadiusM { get; init; }
+    public float ArrivalPopDamage { get; init; }
+    /// <summary>v0.15 — her floating identity: the share of gravity she feels while she falls,
+    /// and the hover her sprite rides above her feet (drawn only).</summary>
+    public float FloatFallGravityScale { get; init; }
+    public float HoverHeightM { get; init; }
+    public float HoverBobM { get; init; }
+    public float HoverBobHz { get; init; }
+    /// <summary>v0.15 — the ultimate, Tiempo Muerto (a PROPOSAL for the owner, Pixolotl.gdd).</summary>
+    public float UltRadiusM { get; init; }
+    public float UltWaveSeconds { get; init; }
+    public float UltFreezeSeconds { get; init; }
+    public float UltSealDamage { get; init; }
+    public float UltPopDamage { get; init; }
     public float[] BubbleAnglesDeg { get; init; }
 }
 
@@ -163,7 +185,7 @@ public static class CharacterTable
     public static readonly PixolotlDef Pixolotl = new()
     {
         BaseHp = 150f,
-        MoveSpeedMps = 10f,
+        MoveSpeedMps = 7f,   // v0.15: was 10 (the owner: "moving too fast")
         MaxJumps = 1,
         FrameInterval = 0.3f,
         FrameCapacity = 8,
@@ -174,6 +196,9 @@ public static class CharacterTable
         BubbleDirectionalSeconds = 1.5f,
         BubbleBrakeSeconds = 0.15f,
         BubbleRiseSpeedMps = 2f,
+        BubbleVisualDiameterM = 0.9f,   // drawn
+        BubbleFoeDiameterM = 2f,        // touches a foe: the old 2 m, so its reach is unchanged
+        BubbleTerrainDiameterM = 0.4f,  // touches Ground (never a Platform): its core
         BubbleLifetime = 10f,
         ShiftCooldown = 15f,
         ShiftFirstIntervals = 0.375f,
@@ -186,6 +211,19 @@ public static class CharacterTable
         ELocalTimeRate = 1.5f,
         EFrameLimit = 10,
         EMaxRealSeconds = 3f,
+        ArrivalBubbleSeconds = 2f,
+        ArrivalBubbleDiameterM = 2.6f,
+        ArrivalPopRadiusM = 2.5f,
+        ArrivalPopDamage = 20f,
+        FloatFallGravityScale = 0.45f,
+        HoverHeightM = 0.2f,
+        HoverBobM = 0.06f,
+        HoverBobHz = 0.7f,
+        UltRadiusM = 8f,
+        UltWaveSeconds = 0.4f,
+        UltFreezeSeconds = 3f,
+        UltSealDamage = 10f,
+        UltPopDamage = 60f,
         BubbleAnglesDeg = new[] { 0f, 25f, 65f, 115f, 155f, 180f },
     };
 

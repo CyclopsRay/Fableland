@@ -14,7 +14,7 @@ using Godot;
 /// It reads her scene's clip library (every clip there, every key a frame that is on its
 /// sheet, every clip keying its size ratio, the stun clip a loop), then puts a body through
 /// each state with a virtual pad and real hits and reads which clip is on show: idle, walk,
-/// jump, a bubble volley, E (overcharge, then run), hits, Shift held (rewind), water (the
+/// jump, a bubble volley, E (overcharge, then run), the ultimate (super), hits, Shift held (rewind), water (the
 /// lead-in, then the stroke) and death. After every clip of the smaller sheets the sprite
 /// must be back at the scene's own scale.
 ///
@@ -52,7 +52,7 @@ public partial class PixolotlAnimCheck : Node
     private const float LongStun = 0.8f;
 
     private static readonly string[] Library =
-        { "idle", "walk", "run", "jump", "attack", "dead", "hurt", "overcharge", "stun", "swim_in", "swim", "rewind" };
+        { "idle", "walk", "run", "jump", "attack", "dead", "hurt", "overcharge", "stun", "swim_in", "swim", "rewind", "super" };
     /// <summary>The clips drawn on the smaller sheets: these, and only these, are fitted.</summary>
     private static readonly HashSet<string> Fitted = new() { "hurt", "overcharge", "stun", "swim_in", "swim", "rewind" };
 
@@ -148,6 +148,7 @@ public partial class PixolotlAnimCheck : Node
             CheckLibrary();
             await ProbeGround();
             await ProbeOvercharge();
+            await ProbeSuper();
             await ProbeHurt();
             await ProbeStun();
             await ProbeStunLine();
@@ -268,6 +269,22 @@ public partial class PixolotlAnimCheck : Node
         Expect(_fits.ContainsKey("run"), "E: the run clip never showed while E lasted");
         await Ticks(60);
         Expect(Clip(body) == "idle" && AtRest(body), $"E: after it she shows '{Clip(body)}' at {Fit(body):0.###}x, not idle at 1x");
+        Retire(body, pad);
+    }
+
+    /// <summary>Her ultimate (Tiempo Muerto, v0.15): a full ring and the press show Unity's super
+    /// clip once, at the scene's own scale, and idle after it.</summary>
+    private async Task ProbeSuper()
+    {
+        (CharacterController body, VirtualPad pad) = await Spawn(Start);
+        body.GainUltCharge(body.MaxUltCharge);
+        pad.Tap(ControlAction.Ult);
+        await Until(() => Clip(body) == "super", 60);   // read in her next process frame
+        Expect(Clip(body) == "super", $"ult: casting it shows '{Clip(body)}', not super");
+        await Film(body, "super", 20);
+        await Until(() => !(Clip(body) == "super" && Player(body).IsPlaying()), 240);
+        await Ticks(6);
+        Expect(Clip(body) == "idle" && AtRest(body), $"ult: after it she shows '{Clip(body)}' at {Fit(body):0.###}x, not idle at 1x");
         Retire(body, pad);
     }
 

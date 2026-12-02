@@ -1293,19 +1293,38 @@ public partial class BossFightCheck : Node
         if (slopeTo > slopeFrom)
         {
             player.GlobalPosition = new Vector2(slopeFrom - 96f * Dp, player.GlobalPosition.Y);
-            await Ticks(20);
+            // Set down at the slope's foot from wherever she stood (up to ~16 m above it): wait until
+            // the feet are on the floor, not a fixed handful of ticks. The arena's body is Pixolotl;
+            // since v0.15.4 she walks 7 m/s and her fall floats (0.45 gravity), and 20 ticks left her
+            // still falling when she reached the counted stretch (at 10 m/s she had just landed).
+            // IsOnFloor() still says where she stood until a tick has moved her: tick first.
+            await Ticks(2);
+            for (int i = 0; i < 60 * 5 && !player.IsOnFloor(); i++) await Ticks(1);
+            await Ticks(10);
             Input.ActionPress("move_right");
+            // The first touch of the slope is a landing, not a joint: where she is set down can be a
+            // ledge she drifts off onto the slope (v0.15.4: the arena's Pixolotl, 7 m/s, floating).
+            // Count from the first tick her feet are on it, and time the walk over what she walked.
             int climbTicks = 0, climbOff = 0;
+            float countFromX = float.NaN, countToX = 0f;
             for (int i = 0; i < 60 * 20 && player.GlobalPosition.X < slopeTo + 32f * Dp; i++)
             {
                 await Ticks(1);
                 if (player.GlobalPosition.X < slopeFrom + 48f * Dp || player.GlobalPosition.X > slopeTo - 48f * Dp) continue;
+                if (float.IsNaN(countFromX))
+                {
+                    if (!player.IsOnFloor()) continue;
+                    countFromX = player.GlobalPosition.X;
+                }
+                countToX = player.GlobalPosition.X;
                 climbTicks++;
                 if (!player.IsOnFloor()) climbOff++;
             }
             Input.ActionRelease("move_right");
-            float climbSpeed = climbTicks > 0 ? (slopeTo - slopeFrom - 96f * Dp) / (climbTicks * Tick) : 0f;
+            float climbSpeed = climbTicks > 1 ? (countToX - countFromX) / ((climbTicks - 1) * Tick) : 0f;
             Expect(player.GlobalPosition.X >= slopeTo, "the fight: the player could not walk up the arena's slope");
+            Expect(!float.IsNaN(countFromX) && countFromX - slopeFrom < (slopeTo - slopeFrom) * 0.2f,
+                $"the fight: the player must be on the slope within its first fifth to walk its joints (from {M(float.IsNaN(countFromX) ? slopeTo - slopeFrom : countFromX - slopeFrom)} m)");
             Expect(climbOff == 0, $"the fight: climbing the tile slope the player left the floor on {climbOff} of {climbTicks} ticks (a joint between blocks?)");
             Expect(Mathf.Abs(climbSpeed - player.MoveSpeed * 0.8f) < player.MoveSpeed * 0.06f,
                 $"the fight: the player climbed the tile slope at {M(climbSpeed)} m/s across; a 1:2 ramp gives {M(player.MoveSpeed * 0.8f)}");

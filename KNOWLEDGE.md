@@ -200,6 +200,52 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Pixolotl's v0.15 pass — eight caveats (v0.15.4, the `pixo` session and the integrator, landed)
+- **A probe that sets a body down from a height must count from its landing (v0.15.4, the
+  integrator).**
+  - *Symptom:* with Pixolotl's pass merged, the boss check failed every run with "climbing the tile
+    slope the player left the floor on 2–13 of 353 ticks (a joint between blocks?)". No joint was to
+    blame: the fight's player is the arena's Pixolotl, set down beside the slope's foot at the
+    height she stood (up to ~16 m above it); she landed on a ledge, drifted off it and fell onto the
+    slope inside the counted stretch. At 10 m/s with full gravity she had happened to land just
+    before it; at 7 m/s with her floating fall she had not.
+  - *Rule:* count from the first tick the feet are on the surface under test, and time the walk
+    over the distance actually walked; assert the count began early enough to mean something.
+  - *Why:* a probe's premise (here, "she is walking on the slope") must be read from the state,
+    not assumed from a fixed wait — and a kit's speed or gravity change moves every such wait.
+- **`IsOnFloor()` right after a teleport still says where the body stood.** A wait "until on the
+  floor" that starts the same tick as `GlobalPosition = …` exits at once. Tick first (the flag is
+  set by `MoveAndSlide`), then wait.
+- **A non-monitorable Area2D never sees a StaticBody2D.**
+  - *Symptom:* the bubble's new terrain probe (`Monitorable = false`) flew straight through a solid
+    wall: `GetOverlappingBodies()` was 0 inside it, while a point query found the wall.
+  - *Rule:* an Area2D that must detect static terrain stays **monitorable**; to keep others from
+    finding it, put it on **no layer** (`CollisionLayer = 0`) instead.
+  - *Why:* Godot files a non-monitorable area in its static broadphase tree, which pairs only with
+    moving objects — it still sees fighters and foes, never walls or tiles. Proven in
+    `PixolotlKitCheck`'s wall stage.
+- **An Area2D's monitoring cannot be switched inside the signals it is flushing.** A pooled bubble
+  that hit terrain called `Deactivate()` from its own `body_entered`, which sets `Monitoring =
+  false`; Godot refuses that ("Function blocked during in/out signal") and the area stays monitoring
+  (latent since v1.1). From a physics callback, stop counting at once (`_active = false`, hide) and
+  leave the physics world deferred (`CallDeferred`), re-checking that the object was not rented again
+  in between.
+- **A body that enters adopts every bubble still in the group.** `PixolotlKitCheck` freed the last
+  stage's bubbles and spawned her the same frame; her volley fired nothing: `RegisterExistingBubbles`
+  (Tab-switch survival) adopted 18 bubbles queued for deletion and `WarmBubblePool` added none. After
+  freeing `pixolotl_bubble` nodes, wait a frame before making her again.
+- **Every VFX row needs its own id; an authored strip is per id.** VfxCheck: "two rows share the id
+  'pixo_bubble_pop'". One `Id` per row; two rows that want the same strip get two files
+  (`Assets/Vfx/pixel/pixo_bubble_pop.png`, `pixo_arrival_pop.png`): `VfxTable.SelfTest` checks ids
+  are unique and the sheet lookup is by (style, id).
+- **Under the headless speed-up a tapped button is read a frame later — wait for frames, not
+  ticks.** The ult stage passed twice, then failed ("the ring was not spent") on an unchanged path:
+  it tapped Ult and judged 3 physics ticks later. Wait on the outcome (`Until(...)`) or on
+  `SceneTree.ProcessFrame` (the v0.15.2 rule).
+- **A protagonist's sound bank is priced by its clips, not its seconds.** Her first rows (24 clips,
+  ~5 s of bodies) cost +366 KB. One clip per row (`Vary(1, …)`, pitch jitter instead of variants),
+  no bursts, few tag cases: 14 clips, +201 KB. Every clip carries the medium's tail.
+
 ### PumpKing's v0.15 pass — eight caveats (v0.15.3, the `pumpking` session and the integrator, landed)
 - **Merging two kits made a 20-tick wait flaky (v0.15.3, the integrator).** *Symptom:* on the tree
   with Pomegraknight's and PumpKing's passes, the boss check failed once in three with "prison takes

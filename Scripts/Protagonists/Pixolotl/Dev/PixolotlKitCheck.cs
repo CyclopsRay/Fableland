@@ -1,0 +1,556 @@
+namespace Fableland.Protagonists.Dev;
+
+using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
+using Fableland.Data;
+using Fableland.Missions;
+using Godot;
+
+/// <summary>
+/// Pixolotl's v0.15 kit on the real body, each rule on a stage of its own (40-QA.md §2):
+///
+///     Godot --headless --path . res://Scenes/Dev/PixolotlKitCheck.tscn      # exit 0 = clean
+///
+/// - <b>speed</b>: she walks at 7 m/s.
+/// - <b>platform</b>: a volley under a one-way platform — every bubble lives, two rise through it.
+/// - <b>wall</b>: a volley beside solid ground — the two bubbles that reach it pop there, once
+///   each, and say so (<c>pixolotl / ba.bubble.pop</c>, tag <c>terrain</c>).
+/// - <b>reach</b>: a foe whose top passes 0.75 m under a level bubble — outside the drawn bubble
+///   (0.45 m), inside its foe trigger (1 m) — is hit once, by a ranged hit named
+///   <c>pixolotl / ba.bubble</c>.
+/// - <b>arrival</b>: switched in, she is sealed in a bubble that swallows the first hit whole
+///   (no HP, no shove) and pops, hitting the foe beside her and not the one 6 m away; the next
+///   hit lands; untouched, the bubble pops by itself after 2 s.
+/// - <b>float</b>: her jump still peaks at 8 m, but she floats down (about 0.75 s instead of
+///   0.5); holding Down she drops at full gravity; on the ground her sprite hovers.
+/// - <b>ult</b> (Tiempo Muerto, a proposal): with less than a full ring the press does nothing;
+///   with it, the ring is spent, foes within 8 m (counting their hit circles) are sealed —
+///   stunned, Trapped, silenced, a cyan bubble on each — and one 11 m away is not; 3.4 s after
+///   the cast every seal pops for its damage and lets go.
+///
+/// In a window with <c>-- --shots=/abs/dir</c> it saves a picture of each stage at the moments
+/// that show it (<c>stage_NN.png</c>), under a camera of its own: the captures in
+/// <c>Docs/_handoff/pixo/</c> are made this way.
+/// </summary>
+public partial class PixolotlKitCheck : Node2D
+{
+    private const string ScenePath = "res://Scenes/Pixolotl.tscn";
+    private const string DummyScene = "res://Scenes/Missions/DestroyObjective.tscn";
+    private const int HeadlessSpeedUp = 6;
+
+    private readonly List<string> _problems = new();
+    private readonly List<VirtualPad> _pads = new();
+    private readonly List<Cue> _cues = new();
+    private readonly List<HitCue> _hits = new();
+    private int _checks;
+    private string _shots;
+    private Camera2D _eye;
+    private Node2D _stage;
+
+    private static float FloorY => Units.Px(10f);
+    private static float M(float metres) => Units.Px(metres);
+
+    public override void _Process(double delta)
+    {
+        foreach (VirtualPad pad in _pads) pad.StepProcess();
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        foreach (VirtualPad pad in _pads) pad.StepPhysics();
+    }
+
+    public override void _EnterTree()
+    {
+        CueBus.Raised += OnCue;
+        CueBus.HitLanded += OnHit;
+    }
+
+    public override void _ExitTree()
+    {
+        CueBus.Raised -= OnCue;
+        CueBus.HitLanded -= OnHit;
+    }
+
+    private void OnCue(Cue cue) => _cues.Add(cue);
+    private void OnHit(HitCue hit) => _hits.Add(hit);
+
+    public override async void _Ready()
+    {
+        foreach (string arg in OS.GetCmdlineUserArgs())
+            if (arg.StartsWith("--shots=")) _shots = arg["--shots=".Length..].Trim('"');
+        bool headless = DisplayServer.GetName() == "headless";
+        if (headless) _shots = null;
+        if (_shots != null)
+        {
+            Directory.CreateDirectory(_shots);
+            RenderingServer.SetDefaultClearColor(new Color(0.16f, 0.17f, 0.22f));
+            _eye = new Camera2D { Zoom = Units.ViewZoomVector * 1.6f };
+            AddChild(_eye);
+        }
+
+        int ticksPerSecond = Engine.PhysicsTicksPerSecond;
+        double timeScale = Engine.TimeScale;
+        if (headless)
+        {
+            Engine.PhysicsTicksPerSecond = ticksPerSecond * HeadlessSpeedUp;
+            Engine.TimeScale = HeadlessSpeedUp;
+        }
+        try
+        {
+            await ProbeSpeed();
+            await ProbePlatform();
+            await ProbeWall();
+            await ProbeReach();
+            await ProbeArrival();
+            await ProbeFloat();
+            await ProbeUlt();
+        }
+        finally
+        {
+            Engine.PhysicsTicksPerSecond = ticksPerSecond;
+            Engine.TimeScale = timeScale;
+        }
+        foreach (string problem in _problems) GD.Print("FAIL  " + problem);
+        GD.Print(_problems.Count == 0
+            ? $"PixolotlKitCheck: OK ({_checks} checks)"
+            : $"PixolotlKitCheck: {_problems.Count} problem(s) in {_checks} checks");
+        GetTree().Quit(_problems.Count == 0 ? 0 : 1);
+    }
+
+    // ---------------------------------------------------------------- movement
+
+    private async Task ProbeSpeed()
+    {
+        await NewStage();
+        Floor(0f, 80f);
+        (Pixolotl her, VirtualPad pad) = await Spawn(new Vector2(M(10f), FloorY - M(1f)));
+        Expect(Mathf.IsEqualApprox(her.MoveSpeed, M(7f)), $"speed: her move speed is {her.MoveSpeed / M(1f):0.##} m/s, not 7");
+        pad.Hold(ControlAction.MoveRight);
+        await Ticks(90);
+        float vx = her.Velocity.X / M(1f);
+        Expect(Mathf.Abs(vx - 7f) < 0.05f, $"speed: walking right she moves at {vx:0.##} m/s, not 7");
+        pad.ReleaseAll();
+        Retire(her, pad);
+    }
+
+    // ---------------------------------------------------------------- bubbles
+
+    /// <summary>A volley under a one-way platform 2.5 m above her fire point: nothing pops, and
+    /// the two steep bubbles (65° and 115°) are above it 1.2 s later.</summary>
+    private async Task ProbePlatform()
+    {
+        await NewStage();
+        Floor(0f, 80f);
+        Vector2 at = new(M(40f), FloorY - M(1f));
+        float fireY = at.Y - M(0.625f);
+        float platformY = fireY - M(2.5f);
+        Platform(at.X - M(4f), platformY, M(8f));
+        (Pixolotl her, VirtualPad pad) = await Spawn(at);
+        Look(at + new Vector2(0f, -M(3f)));
+        int pops = CountPops("terrain");
+        pad.Tap(ControlAction.Attack);
+        await Ticks(30);
+        await Shot("platform_00");
+        await Ticks(42);
+        await Shot("platform_01");
+        List<PixolotlBubble> live = LiveBubbles();
+        int above = 0;
+        foreach (PixolotlBubble bubble in live)
+            if (bubble.GlobalPosition.Y < platformY - PixolotlBubble.VisualDiameterPx * 0.5f
+                && Mathf.Abs(bubble.GlobalPosition.X - at.X) < M(4f)) above++;   // over the platform, not beside it
+        Expect(live.Count == 6, $"platform: {live.Count} of the volley's 6 bubbles are alive 1.2 s after it");
+        Expect(above == 2, $"platform: {above} bubbles rose through the one-way platform, not 2");
+        Expect(CountPops("terrain") == pops, "platform: a bubble popped on the platform");
+        await Ticks(60);
+        await Shot("platform_02");
+        Retire(her, pad);
+    }
+
+    /// <summary>A volley beside a 3 m solid wall 3 m to her left: the level and the 155° bubble
+    /// pop there; the other four fly on.</summary>
+    private async Task ProbeWall()
+    {
+        await NewStage();
+        Floor(0f, 80f);
+        Vector2 at = new(M(40f), FloorY - M(1f));
+        Block(new Rect2(at.X - M(4f), FloorY - M(5f), M(1f), M(5f)));
+        (Pixolotl her, VirtualPad pad) = await Spawn(at);
+        Look(at + new Vector2(-M(1f), -M(2f)));
+        int before = CountPops("terrain");
+        pad.Tap(ControlAction.Attack);
+        await Ticks(34);
+        await Shot("wall_00");
+        await Ticks(26);
+        await Shot("wall_01");
+        int popped = CountPops("terrain") - before;
+        Expect(popped == 2, $"wall: {popped} bubbles popped on the wall, not 2");
+        Expect(LiveBubbles().Count == 4, $"wall: {LiveBubbles().Count} bubbles fly on, not 4");
+        bool sized = true;
+        foreach (Cue cue in _cues)
+            if (cue.Action == "ba.bubble.pop" && cue.Tag == "terrain")
+                sized &= cue.Owner == "pixolotl" && cue.OwnerClass == CueOwners.Projectile
+                         && Mathf.IsEqualApprox(cue.Size, PixolotlBubble.VisualDiameterPx * 0.5f);
+        Expect(sized, "wall: a pop cue is not pixolotl / projectile on the bubble's drawn radius");
+        Retire(her, pad);
+    }
+
+    /// <summary>She stands on a 0.5 m step; a dummy on the floor 6 m right of her has its top
+    /// 0.75 m under the level bubble's path. It is hit once — by the bubble's reach, not by its
+    /// picture.</summary>
+    private async Task ProbeReach()
+    {
+        await NewStage();
+        Floor(0f, 80f);
+        Vector2 at = new(M(40f), FloorY - M(0.5f) - M(1f));
+        Block(new Rect2(at.X - M(3f), FloorY - M(0.5f), M(6f), M(0.5f)));
+        var dummy = ResourceLoader.Load<PackedScene>(DummyScene).Instantiate<DestroyObjective>();
+        _stage.AddChild(dummy);
+        dummy.GlobalPosition = new Vector2(at.X + M(6f), FloorY - M(0.6875f));
+        dummy.OverrideMaxHp(100000f);
+        (Pixolotl her, VirtualPad pad) = await Spawn(at);
+        Look(at + new Vector2(M(3f), -M(1f)));
+        await Ticks(20);
+        float pathY = at.Y - M(0.625f);
+        float top = dummy.GlobalPosition.Y - M(0.6875f);
+        float gap = (top - pathY) / M(1f);
+        Expect(gap > CharacterTable.Pixolotl.BubbleVisualDiameterM * 0.5f && gap < CharacterTable.Pixolotl.BubbleFoeDiameterM * 0.5f,
+            $"reach: the stage is wrong — the dummy's top is {gap:0.##} m under the path");
+        int hits = _hits.Count;
+        float hp = dummy.CurrentHp;
+        pad.Tap(ControlAction.Attack);
+        await Ticks(50);
+        await Shot("reach_00");
+        await Ticks(30);
+        int landed = 0;
+        bool named = true;
+        for (int i = hits; i < _hits.Count; i++)
+        {
+            if (!ReferenceEquals(_hits[i].Victim, dummy)) continue;
+            landed++;
+            named &= _hits[i].AttackOwner == "pixolotl" && _hits[i].AttackAction == "ba.bubble" && _hits[i].Ranged;
+        }
+        Expect(landed == 1, $"reach: the dummy was hit {landed} times by the volley, not once");
+        Expect(named, "reach: the bubble's hit is not a ranged pixolotl / ba.bubble");
+        Expect(Mathf.IsEqualApprox(hp - dummy.CurrentHp, CharacterTable.Pixolotl.BubbleDamage),
+            $"reach: the dummy lost {hp - dummy.CurrentHp:0.#} HP, not {CharacterTable.Pixolotl.BubbleDamage}");
+        Retire(her, pad);
+    }
+
+    // ---------------------------------------------------------------- arrival
+
+    private async Task ProbeArrival()
+    {
+        await NewStage();
+        Floor(0f, 80f);
+        Vector2 at = new(M(40f), FloorY - M(1f));
+        DestroyObjective near = Dummy(new Vector2(at.X + M(1.8f), FloorY - M(0.6875f)));
+        DestroyObjective far = Dummy(new Vector2(at.X + M(6f), FloorY - M(0.6875f)));
+        (Pixolotl her, VirtualPad pad) = await Spawn(at);
+        Look(at + new Vector2(M(1.5f), -M(1f)));
+        int cues = _cues.Count;
+        her.NotifySwitchedIn();
+        await Ticks(6);
+        await Shot("arrival_00");
+        Expect(her.ArrivalBubbleUp, "arrival: no bubble round her after a switch-in");
+        Expect(Raised("arrival", cues) == 1, "arrival: the arrival cue was not raised once");
+
+        float hp = her.CurrentHP;
+        float dealt = her.TakeHit(new HitInfo(30f, new Vector2(M(12f), -M(6f))), at + new Vector2(-M(1f), 0f));
+        Expect(dealt == 0f && Mathf.IsEqualApprox(her.CurrentHP, hp), $"arrival: the bubble let a hit through ({hp - her.CurrentHP:0.#} HP)");
+        float nearHp = near.CurrentHp, farHp = far.CurrentHp;
+        await Ticks(3);
+        await Shot("arrival_01");
+        Expect(!her.ArrivalBubbleUp, "arrival: the bubble did not pop on the hit it swallowed");
+        Expect(Mathf.Abs(her.Velocity.X) < M(1f), $"arrival: the swallowed hit still shoved her ({her.Velocity.X / M(1f):0.#} m/s)");
+        Expect(RaisedTagged("arrival.pop", "blocked", cues) == 1, "arrival: the pop was not raised once, tagged blocked");
+        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, CharacterTable.Pixolotl.ArrivalPopDamage),
+            $"arrival: the foe beside her lost {nearHp - near.CurrentHp:0.#} HP, not {CharacterTable.Pixolotl.ArrivalPopDamage}");
+        Expect(Mathf.IsEqualApprox(farHp, far.CurrentHp), "arrival: the pop reached a foe 6 m away");
+        bool named = false;
+        foreach (HitCue hit in _hits)
+            named |= ReferenceEquals(hit.Victim, near) && hit.AttackOwner == "pixolotl" && hit.AttackAction == "arrival.pop" && hit.Ranged;
+        Expect(named, "arrival: the pop's hit is not a ranged pixolotl / arrival.pop");
+
+        hp = her.CurrentHP;
+        her.TakeHit(new HitInfo(30f, Vector2.Zero), at);
+        Expect(her.CurrentHP < hp, "arrival: a hit after the pop did not land");
+
+        cues = _cues.Count;
+        nearHp = near.CurrentHp;
+        her.NotifySwitchedIn();
+        await Ticks(Mathf.CeilToInt(CharacterTable.Pixolotl.ArrivalBubbleSeconds * 60f) + 6);
+        Expect(!her.ArrivalBubbleUp && RaisedTagged("arrival.pop", null, cues) == 1,
+            "arrival: an untouched bubble did not pop by itself, untagged, after its time");
+        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, CharacterTable.Pixolotl.ArrivalPopDamage),
+            "arrival: the timed-out pop did not hit the foe beside her");
+        Retire(her, pad);
+    }
+
+    // ---------------------------------------------------------------- float
+
+    private async Task ProbeFloat()
+    {
+        await NewStage();
+        Floor(0f, 80f);
+        Vector2 at = new(M(40f), FloorY - M(1f));
+        (Pixolotl her, VirtualPad pad) = await Spawn(at, settle: 40);
+        Look(at + new Vector2(0f, -M(3f)));
+        float lift = -her.GetNode<Sprite2D>("Sprite2D").Position.Y / M(1f);
+        PixolotlDef def = CharacterTable.Pixolotl;
+        Expect(lift >= def.HoverHeightM - def.HoverBobM - 0.01f && lift <= def.HoverHeightM + def.HoverBobM + 0.01f,
+            $"float: standing, her sprite rides {lift:0.###} m over her feet, not {def.HoverHeightM} ± {def.HoverBobM}");
+        var shadow = her.GetNodeOrNull<Polygon2D>("HoverShadow");
+        Expect(shadow != null && shadow.Visible, "float: no shadow under her hover");
+        await Shot("float_00");
+
+        (float peak, float up, float down) = await Jump(her, pad, holdDown: false);
+        Expect(Mathf.Abs(peak - 8f) < 0.35f, $"float: her jump peaks at {peak:0.##} m, not 8");
+        Expect(Mathf.Abs(up - 0.5f) < 0.06f, $"float: she rises for {up:0.###} s, not 0.5");
+        float expected = Mathf.Sqrt(2f * 8f / (64f * def.FloatFallGravityScale));
+        Expect(Mathf.Abs(down - expected) < 0.1f, $"float: she comes down in {down:0.###} s, not {expected:0.###}");
+        (_, _, float dropped) = await Jump(her, pad, holdDown: true);
+        Expect(Mathf.Abs(dropped - 0.5f) < 0.08f, $"float: holding Down she comes down in {dropped:0.###} s, not 0.5");
+        GD.Print($"  pixolotl float   peak {peak:0.##} m · up {up:0.###} s · down {down:0.###} s (Down held {dropped:0.###} s) · hover {lift:0.###} m");
+        Retire(her, pad);
+    }
+
+    // ---------------------------------------------------------------- ult
+
+    private async Task ProbeUlt()
+    {
+        await NewStage();
+        Floor(0f, 80f);
+        Vector2 at = new(M(40f), FloorY - M(1f));
+        DestroyObjective near = Dummy(new Vector2(at.X + M(3f), FloorY - M(0.6875f)));
+        DestroyObjective edge = Dummy(new Vector2(at.X - M(8.5f), FloorY - M(0.6875f)));
+        DestroyObjective far = Dummy(new Vector2(at.X + M(11f), FloorY - M(0.6875f)));
+        (Pixolotl her, VirtualPad pad) = await Spawn(at);
+        Look(at + new Vector2(M(1f), -M(1.5f)));
+        if (_eye != null) _eye.Zoom = Units.ViewZoomVector * 0.9f;
+        PixolotlDef def = CharacterTable.Pixolotl;
+
+        // A tap is read in her next PROCESS frame, and under the headless speed-up one frame can
+        // span several physics ticks: wait for frames, not ticks, before judging a press.
+        pad.Tap(ControlAction.Ult);
+        await Frames(3);
+        Expect(GetTree().Root.FindChild("PixolotlTimeout", true, false) == null, "ult: an empty ring started the time-out");
+
+        her.GainUltCharge(her.MaxUltCharge);
+        int cues = _cues.Count, hits = _hits.Count;
+        float nearHp = near.CurrentHp, edgeHp = edge.CurrentHp, farHp = far.CurrentHp;
+        pad.Tap(ControlAction.Ult);
+        await Frames(2);
+        await Until(() => her.UltCharge == 0f, 60);
+        await Shot("ult_00");
+        Expect(her.UltCharge == 0f, $"ult: the ring was not spent ({her.UltCharge:0} left)");
+        Expect(Raised("ult.cast", cues) == 1, "ult: ult.cast was not raised once");
+        Expect(her.GetNode<AnimationPlayer>("AnimationPlayer").AssignedAnimation == "super", "ult: she does not play her super clip");
+        await Ticks(Mathf.CeilToInt(def.UltWaveSeconds * 60f) + 4);
+        await Shot("ult_01");
+        foreach ((DestroyObjective dummy, string name) in new[] { (near, "the near foe"), (edge, "the foe at the edge") })
+        {
+            Expect(dummy.Trapped && dummy.Silenced && (dummy.FeedbackState & FeedbackState.Stunned) != 0,
+                $"ult: {name} is not stunned, Trapped and silenced");
+            Expect(dummy.FindChild("PixolotlSeal", false, false) != null, $"ult: {name} wears no seal");
+        }
+        Expect(!far.Trapped && !far.Silenced && far.FindChild("PixolotlSeal", false, false) == null, "ult: a foe 11 m away was sealed");
+        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, def.UltSealDamage), $"ult: the seal took {nearHp - near.CurrentHp:0.#} HP, not {def.UltSealDamage}");
+        await Ticks(60);
+        await Shot("ult_02");
+        Expect(near.Trapped && near.FindChild("PixolotlSeal", false, false) != null, "ult: the seal let go before the time-out ended");
+
+        await Ticks(Mathf.CeilToInt((def.UltFreezeSeconds - 1f) * 60f) + 2);
+        await Shot("ult_03");
+        await Ticks(8);
+        Expect(Raised("ult.resume", cues) == 1, "ult: ult.resume was not raised once");
+        foreach ((DestroyObjective dummy, float before, string name) in new[] { (near, nearHp, "the near foe"), (edge, edgeHp, "the foe at the edge") })
+        {
+            Expect(Mathf.IsEqualApprox(before - dummy.CurrentHp, def.UltSealDamage + def.UltPopDamage),
+                $"ult: {name} lost {before - dummy.CurrentHp:0.#} HP, not seal + pop = {def.UltSealDamage + def.UltPopDamage}");
+            Expect(!dummy.Silenced && dummy.FindChild("PixolotlSeal", false, false) == null, $"ult: {name} is still sealed after the pop");
+        }
+        Expect(Mathf.IsEqualApprox(farHp, far.CurrentHp), "ult: the far foe was hurt");
+        int seals = 0, pops = 0;
+        for (int i = hits; i < _hits.Count; i++)
+        {
+            if (_hits[i].AttackOwner != "pixolotl" || !_hits[i].Ranged) continue;
+            if (_hits[i].AttackAction == "ult.seal") seals++;
+            if (_hits[i].AttackAction == "ult.pop") pops++;
+        }
+        Expect(seals == 2 && pops == 2, $"ult: {seals} seal and {pops} pop hits, not 2 and 2");
+        Expect(GetTree().Root.FindChild("PixolotlTimeout", true, false) == null, "ult: the time-out node outlived its pop");
+        Retire(her, pad);
+    }
+
+    /// <summary>One ground jump: its peak above where she stood (m), and the seconds up and down.</summary>
+    private async Task<(float Peak, float Up, float Down)> Jump(Pixolotl her, VirtualPad pad, bool holdDown)
+    {
+        await Ticks(10);
+        float ground = her.GlobalPosition.Y;
+        float top = ground;
+        int ticks = 0, apex = 0;
+        bool left = false;
+        pad.Tap(ControlAction.Jump);
+        for (; ticks < 240; ticks++)
+        {
+            await Ticks(1);
+            if (her.GlobalPosition.Y < top) { top = her.GlobalPosition.Y; apex = ticks; }
+            if (!her.IsOnFloor()) left = true;
+            pad.Hold(ControlAction.MoveDown, holdDown && left && ticks > apex + 1 && apex > 0);
+            if (left && her.IsOnFloor()) break;
+        }
+        pad.ReleaseAll();
+        float tick = 1f / Engine.PhysicsTicksPerSecond * (float)Engine.TimeScale;
+        return ((ground - top) / M(1f), (apex + 1) * tick, (ticks - apex) * tick);
+    }
+
+    // ---------------------------------------------------------------- stage and helpers
+
+    private DestroyObjective Dummy(Vector2 at)
+    {
+        var dummy = ResourceLoader.Load<PackedScene>(DummyScene).Instantiate<DestroyObjective>();
+        _stage.AddChild(dummy);
+        dummy.GlobalPosition = at;
+        dummy.OverrideMaxHp(100000f);
+        return dummy;
+    }
+
+    private int Raised(string action, int from)
+    {
+        int count = 0;
+        for (int i = from; i < _cues.Count; i++)
+            if (_cues[i].Owner == "pixolotl" && _cues[i].Action == action) count++;
+        return count;
+    }
+
+    private int RaisedTagged(string action, string tag, int from)
+    {
+        int count = 0;
+        for (int i = from; i < _cues.Count; i++)
+            if (_cues[i].Owner == "pixolotl" && _cues[i].Action == action && _cues[i].Tag == tag) count++;
+        return count;
+    }
+
+
+    /// <summary>A clean stage. The bubbles of the last one are freed and GONE before she is made
+    /// again: a body that enters adopts every bubble still in the group (a Tab switch keeps
+    /// them), so one made in the same frame would adopt 18 bubbles about to be freed.</summary>
+    private async Task NewStage()
+    {
+        foreach (Node node in GetTree().GetNodesInGroup("pixolotl_bubble")) node.QueueFree();
+        _stage?.QueueFree();
+        await Ticks(2);
+        _stage = new Node2D { Name = "Stage" };
+        AddChild(_stage);
+    }
+
+    private void Floor(float fromM, float toM) =>
+        Block(new Rect2(M(fromM), FloorY, M(toM - fromM), M(4f)));
+
+    private void Block(Rect2 rect)
+    {
+        var body = new StaticBody2D { Position = rect.GetCenter(), CollisionLayer = 0, CollisionMask = 0 };
+        body.SetCollisionLayerValue(Units.LayerGround, true);
+        body.AddChild(new CollisionShape2D { Shape = new RectangleShape2D { Size = rect.Size } });
+        body.AddChild(Slab(new Rect2(-rect.Size * 0.5f, rect.Size), new Color(0.36f, 0.33f, 0.42f)));
+        _stage.AddChild(body);
+    }
+
+    private void Platform(float x, float y, float width)
+    {
+        var body = new StaticBody2D { Position = new Vector2(x + width * 0.5f, y + M(0.15f)), CollisionLayer = 0, CollisionMask = 0 };
+        body.SetCollisionLayerValue(Units.LayerPlatform, true);
+        body.AddChild(new CollisionShape2D { Shape = new RectangleShape2D { Size = new Vector2(width, M(0.3f)) }, OneWayCollision = true });
+        body.AddChild(Slab(new Rect2(-width * 0.5f, -M(0.15f), width, M(0.3f)), new Color(0.62f, 0.48f, 0.3f)));
+        _stage.AddChild(body);
+    }
+
+    private static Polygon2D Slab(Rect2 rect, Color colour) => new()
+    {
+        Color = colour,
+        ZIndex = -1,
+        Polygon = new[] { rect.Position, new Vector2(rect.End.X, rect.Position.Y), rect.End, new Vector2(rect.Position.X, rect.End.Y) },
+    };
+
+    private async Task<(Pixolotl, VirtualPad)> Spawn(Vector2 at, int settle = 20)
+    {
+        var body = ResourceLoader.Load<PackedScene>(ScenePath).Instantiate<Pixolotl>();
+        // Her Shift route markers are drawn over her body (and are Shift's own art, pixo-rewind's):
+        // kept out of the pictures, matched by name so this check does not depend on the class.
+        if (_shots != null) _stage.ChildEnteredTree += child =>
+        {
+            if (child.GetType().Name == "PapelPicadoGhost" && child is CanvasItem marker) marker.Modulate = Colors.Transparent;
+        };
+        _stage.AddChild(body);
+        body.GlobalPosition = at;
+        body.SetSpawnPoint(at);
+        var pad = new VirtualPad();
+        body.UseControls(pad);
+        _pads.Add(pad);
+        body.ShowDebugRanges = false;
+        _eye?.MakeCurrent();
+        await Ticks(settle);
+        return (body, pad);
+    }
+
+    private void Retire(CharacterController body, VirtualPad pad)
+    {
+        _pads.Remove(pad);
+        body.QueueFree();
+    }
+
+    private void Look(Vector2 at)
+    {
+        if (_eye != null) _eye.GlobalPosition = at;
+    }
+
+    private List<PixolotlBubble> LiveBubbles()
+    {
+        var live = new List<PixolotlBubble>();
+        foreach (Node node in GetTree().GetNodesInGroup("pixolotl_bubble"))
+            if (node is PixolotlBubble bubble && bubble.Active && !bubble.IsQueuedForDeletion()) live.Add(bubble);
+        return live;
+    }
+
+    private int CountPops(string tag)
+    {
+        int count = 0;
+        foreach (Cue cue in _cues)
+            if (cue.Owner == "pixolotl" && cue.Action == "ba.bubble.pop" && cue.Tag == tag) count++;
+        return count;
+    }
+
+    private void Expect(bool ok, string what)
+    {
+        _checks++;
+        if (!ok) _problems.Add(what);
+    }
+
+    private async Task Frames(int count)
+    {
+        for (int i = 0; i < count; i++)
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private async Task Until(System.Func<bool> done, int atMostTicks)
+    {
+        for (int i = 0; i < atMostTicks && !done(); i++) await Ticks(1);
+    }
+
+    private async Task Ticks(int count)
+    {
+        for (int i = 0; i < count; i++)
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+    }
+
+    /// <summary>With <c>--shots</c>, in a window: save what the eye sees now.</summary>
+    private async Task Shot(string name)
+    {
+        if (_shots == null) return;
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        Image screen = GetViewport().GetTexture().GetImage();
+        screen?.SavePng(Path.Combine(_shots, name + ".png"));
+    }
+}
