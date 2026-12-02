@@ -243,13 +243,18 @@ It must not create, consume, or secretly advance Papel Picado frames.
 
 | Parameter | Value |
 |---|---:|
-| Base move speed | 10 m/s |
+| Base move speed | 7 m/s (v0.15; was 10) |
 | Max jumps | 1 |
 | Air control | Full |
 | Floating identity | Always hovers; exact vertical hover/descent contract is TBD before implementation |
 
 Her Local Time Rate advances the movement simulation; E therefore makes her effective
-movement and acceleration 1.5× faster without introducing a separate speed buff.
+movement and acceleration 1.5× faster (10.5 m/s) without introducing a separate speed buff.
+
+> **v0.15 (the owner: "Pixo and Cleo are moving too fast").** 7 m/s puts her below the two
+> 8 m/s fighters (Pomegraknight, PumpKing) and above Sifu Pangda's 6.5: a fragile zoner walks,
+> and E is how she outruns them. Her bubbles inherit her velocity, so a level bubble fired at
+> a full run now travels about 19.5 m in its 1.5 s launch (6 + 7 m/s) instead of 24 m.
 
 ---
 

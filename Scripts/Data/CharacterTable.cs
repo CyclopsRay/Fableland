@@ -163,7 +163,7 @@ public static class CharacterTable
     public static readonly PixolotlDef Pixolotl = new()
     {
         BaseHp = 150f,
-        MoveSpeedMps = 10f,
+        MoveSpeedMps = 7f,   // v0.15: was 10 (the owner: "moving too fast")
         MaxJumps = 1,
         FrameInterval = 0.3f,
         FrameCapacity = 8,
