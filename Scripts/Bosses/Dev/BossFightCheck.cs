@@ -83,6 +83,7 @@ public partial class BossFightCheck : Node
             Engine.TimeScale = SpeedUp;
             await Ticks(1);          // every stage starts at the same point of a tick
             await ProbeHeadBurstsOnContact();
+            await ProbeVolley();
             await ProbeSoulKeepsNoMomentum();
             await ProbeWalkingASlope();
             await ProbeSides();
@@ -387,6 +388,39 @@ public partial class BossFightCheck : Node
 
         GD.Print($"  boss     head bursts    a level 16 m/s throw lands and goes off {M(travel)} m out after {flatTicks * Tick:0.00} s, no bounce · "
             + $"against a wall and a ceiling where it meets them · up through a one-way platform and off on its top ({ledgeTicks * Tick:0.00} s) · where it lands on a slope · {lifetime:0} s in the void");
+        await Strike(stage);
+    }
+
+    // ---------------------------------------------------------------- 3b. heads falling together
+
+    /// <summary>v0.15 round 3 (the owner): a hit from another head within half a second of a
+    /// head's full hit on the same body deals a quarter of its damage; one head's own blast after
+    /// its own contact stays whole, and past the window a head hits in full again.</summary>
+    private async Task ProbeVolley()
+    {
+        Node2D stage = BuildStage(0f, 4000f * Dp);
+        var crab = Spawn<CrabFoe>(stage, "res://Scenes/Foes/CrabFoe.tscn", new Vector2(2000f * Dp, FloorY - 22f * Dp));
+        crab.Init(6);
+        await Ticks(5);
+        crab.SetPhysicsProcess(false);                                  // still: the probe owns every hit
+        Vector2 beside = crab.GlobalPosition + new Vector2(-Units.Px(1.5f), 0f);   // level with it: not from above
+        float Blast()
+        {
+            float hp = crab.CurrentHp;
+            LaunchHead(stage, beside, Vector2.Zero).Explode("air");
+            return hp - crab.CurrentHp;
+        }
+        float first = Blast();
+        await Ticks(6);
+        float second = Blast();                                          // 0.1 s later: inside the window
+        int gap = Mathf.CeilToInt(PumpKingHead.VolleyWindowSeconds * 60f) + 10;
+        await Ticks(gap);
+        float third = Blast();                                           // past it
+        Expect(first > 0f && Mathf.Abs(second - first * PumpKingHead.VolleyShare) <= first * 0.05f,
+            $"volley: a second head's blast 0.1 s after a first's dealt {second:0.0} to the first's {first:0.0}; it must deal {PumpKingHead.VolleyShare:P0}");
+        Expect(Mathf.Abs(third - first) <= first * 0.05f,
+            $"volley: a head's blast {(gap + 6) / 60f:0.00} s after the first dealt {third:0.0}; past the {PumpKingHead.VolleyWindowSeconds} s window it must deal in full ({first:0.0})");
+        GD.Print($"  boss     volley         a second head within {PumpKingHead.VolleyWindowSeconds:0.0} s of a full hit deals {PumpKingHead.VolleyShare:P0}: blasts of {first:0.0}, {second:0.0} (0.1 s later), {third:0.0} ({(gap + 6) / 60f:0.00} s later) on a level-6 crab");
         await Strike(stage);
     }
 
@@ -1334,6 +1368,20 @@ public partial class BossFightCheck : Node
             Vector2 dir = aimer.ThrowDirectionAt(player.GlobalPosition, player.HitRadius);
             (Vector2 at, float miss) = aimer.PredictBurst(player.GlobalPosition, dir, player.HitRadius);
             GD.Print($"  boss     his aim        at a player {M(player.GlobalPosition.X - open.X)} m across and {M(player.GlobalPosition.Y - open.Y)} m down he throws at {Mathf.RadToDeg(Mathf.Atan2(-dir.Y, Mathf.Abs(dir.X))):0} degrees, to burst {M(miss)} m from them at ({M(at.X - open.X)}, {M(at.Y - open.Y)}) m");
+            // His volley from each perch at that player: the three heads, 20 degrees apart.
+            foreach (Vector2 perch in arena.LevelGoalPoints)
+            {
+                (Vector2 At, float Seconds)[] heads = aimer.PredictVolley(perch, player.GlobalPosition, player.HitRadius);
+                float lo = float.MaxValue, hi = float.MinValue, t0 = float.MaxValue, t1 = float.MinValue;
+                var parts = new List<string>();
+                foreach ((Vector2 burst, float seconds) in heads)
+                {
+                    lo = Mathf.Min(lo, burst.X); hi = Mathf.Max(hi, burst.X);
+                    t0 = Mathf.Min(t0, seconds); t1 = Mathf.Max(t1, seconds);
+                    parts.Add($"{M(burst.X - player.GlobalPosition.X)} m after {seconds:0.00} s");
+                }
+                GD.Print($"  boss     volley {Fableland.Bosses.BossPumpKing.BossHeadSpreadDegrees:0}°    from the perch at ({M(perch.X - player.GlobalPosition.X)}, {M(perch.Y - player.GlobalPosition.Y)}) m of the player: bursts at {string.Join(" · ", parts)} — {M(hi - lo)} m apart over {t1 - t0:0.00} s (window {PumpKingHead.VolleyWindowSeconds:0.0} s)");
+            }
         }
         float playerHp = player.CurrentHP;
         int throws = 0, maxStacks = 0, maxHeads = 0;

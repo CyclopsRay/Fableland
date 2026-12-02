@@ -270,10 +270,11 @@ public partial class BossPumpKing : PumpKing, IBossFighter
         ThrowDirectionAt(_senses.TargetPosition + _senses.TargetVelocity * LeadSeconds, _senses.TargetRadius);
 
     /// <summary><see cref="ThrowDirection"/> at a given point and body radius (for checks).</summary>
-    public Vector2 ThrowDirectionAt(Vector2 to, float targetRadius = 0f)
+    public Vector2 ThrowDirectionAt(Vector2 to, float targetRadius = 0f, Vector2? launch = null)
     {
         _targetReach = targetRadius + HeadRadiusPx;
-        Vector2 from = HeadLaunchPoint;
+        Vector2 from = launch ?? HeadLaunchPoint;
+        Vector2 own = launch.HasValue ? Vector2.Zero : Velocity;   // from elsewhere: standing there
         float side = to.X >= from.X ? 1f : -1f;
         PhysicsDirectSpaceState2D space = IsInsideTree() ? GetWorld2D().DirectSpaceState : null;
         _flight ??= new PhysicsShapeQueryParameters2D { Shape = new CircleShape2D { Radius = HeadRadiusPx } };
@@ -283,7 +284,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
         for (int i = 0; i <= 120; i++)
         {
             float a = Mathf.DegToRad(i - 60);
-            miss[i] = BurstMiss(from, new Vector2(side * Mathf.Cos(a), -Mathf.Sin(a)) * HeadLaunchSpeed + Velocity, to, space);
+            miss[i] = BurstMiss(from, new Vector2(side * Mathf.Cos(a), -Mathf.Sin(a)) * HeadLaunchSpeed + own, to, space);
             best = Mathf.Min(best, miss[i]);
         }
         int pick = -1;
@@ -309,7 +310,27 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     }
 
     private Vector2 _lastBurst;
+    private int _lastBurstTicks;
     private float _targetReach;
+
+    /// <summary>Where each head of one throw from <paramref name="perch"/> (standing there) at
+    /// <paramref name="to"/> is predicted to go off, and after how long — his aim, then the spread
+    /// about it as <see cref="PumpKing"/> throws it (for checks).</summary>
+    public (Vector2 At, float Seconds)[] PredictVolley(Vector2 perch, Vector2 to, float targetRadius)
+    {
+        Vector2 from = perch + (HeadLaunchPoint - GlobalPosition);
+        Vector2 aim = ThrowDirectionAt(to, targetRadius, from);
+        PhysicsDirectSpaceState2D space = IsInsideTree() ? GetWorld2D().DirectSpaceState : null;
+        var heads = new (Vector2 At, float Seconds)[BossHeadsPerThrow];
+        for (int k = 0; k < heads.Length; k++)
+        {
+            Vector2 dir = ClampToFiringSegments(aim.Rotated((k - (heads.Length - 1) * 0.5f) * Mathf.DegToRad(BossHeadSpreadDegrees)),
+                to.X >= from.X ? 1f : -1f);
+            BurstMiss(from, dir * HeadLaunchSpeed, to, space);
+            heads[k] = (_lastBurst, _lastBurstTicks / 60f);
+        }
+        return heads;
+    }
 
     /// <summary>The head's collision circle (Scenes/PumpKingHead.tscn), px.</summary>
     private const float HeadRadiusPx = 44f;
@@ -329,6 +350,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
         Vector2 p = from, v = velocity;
         for (int i = 0; i < 240; i++)
         {
+            _lastBurstTicks = i + 1;
             v.Y = Mathf.Clamp(v.Y + g * dt, -cap, cap);
             Vector2 step = v * dt;
             // The target's body first: the segment's nearest point to its centre.
