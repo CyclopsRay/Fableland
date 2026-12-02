@@ -560,6 +560,7 @@ public partial class Pixolotl : CharacterController
         foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), Side))
         {
             if (foe.GlobalPosition.DistanceTo(centre) > radius + foe.HitRadius) continue;
+            if (foe is Node2D node && !Fableland.Realms.Realm.SameAs(this, node)) continue;   // nothing crosses a realm's border
             float dealt = foe.TakeHit(new HitInfo(def.ArrivalPopDamage * DamageDealtMultiplier, Vector2.Zero)
                 .FromRanged(this, "arrival.pop"), centre);
             ReportDamageDealt(dealt);

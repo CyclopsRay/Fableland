@@ -279,7 +279,7 @@ public partial class PixolotlAnimCheck : Node
         (CharacterController body, VirtualPad pad) = await Spawn(Start);
         body.GainUltCharge(body.MaxUltCharge);
         pad.Tap(ControlAction.Ult);
-        await Ticks(4);
+        await Until(() => Clip(body) == "super", 60);   // read in her next process frame
         Expect(Clip(body) == "super", $"ult: casting it shows '{Clip(body)}', not super");
         await Film(body, "super", 20);
         await Until(() => !(Clip(body) == "super" && Player(body).IsPlaying()), 240);

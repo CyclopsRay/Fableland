@@ -331,15 +331,18 @@ public partial class PixolotlKitCheck : Node2D
         if (_eye != null) _eye.Zoom = Units.ViewZoomVector * 0.9f;
         PixolotlDef def = CharacterTable.Pixolotl;
 
+        // A tap is read in her next PROCESS frame, and under the headless speed-up one frame can
+        // span several physics ticks: wait for frames, not ticks, before judging a press.
         pad.Tap(ControlAction.Ult);
-        await Ticks(4);
+        await Frames(3);
         Expect(GetTree().Root.FindChild("PixolotlTimeout", true, false) == null, "ult: an empty ring started the time-out");
 
         her.GainUltCharge(her.MaxUltCharge);
         int cues = _cues.Count, hits = _hits.Count;
         float nearHp = near.CurrentHp, edgeHp = edge.CurrentHp, farHp = far.CurrentHp;
         pad.Tap(ControlAction.Ult);
-        await Ticks(3);
+        await Frames(2);
+        await Until(() => her.UltCharge == 0f, 60);
         await Shot("ult_00");
         Expect(her.UltCharge == 0f, $"ult: the ring was not spent ({her.UltCharge:0} left)");
         Expect(Raised("ult.cast", cues) == 1, "ult: ult.cast was not raised once");
@@ -523,6 +526,17 @@ public partial class PixolotlKitCheck : Node2D
     {
         _checks++;
         if (!ok) _problems.Add(what);
+    }
+
+    private async Task Frames(int count)
+    {
+        for (int i = 0; i < count; i++)
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private async Task Until(System.Func<bool> done, int atMostTicks)
+    {
+        for (int i = 0; i < atMostTicks && !done(); i++) await Ticks(1);
     }
 
     private async Task Ticks(int count)
