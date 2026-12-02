@@ -437,9 +437,13 @@ tower, 40 m out onto the climb. *Until v0.15 it rolled, and on his castle's 1:2 
 whole slope at 6 m/s to a player at its foot.*
 
 **His own kit numbers (v0.15 round 2, the owner: "multiple heads shooting at the same time, and
-shorter CD for shift"):** a throw sends **three heads, 9° apart** about his aim (they come down
-a few metres apart; the first blast's knockback starts the player's i-frames, so they rarely
-stack), and his **Soul Form comes back after 8 s** (the protagonist's: 14).
+shorter CD for shift"; round 3: "9 is too small. Make it 20" and "Make it 10s"):** a throw sends
+**three heads, 20° apart** about his aim, and his **Soul Form comes back after 10 s** (the
+protagonist's: 14). **Heads falling together lose force (round 3, the owner):** on any body, a
+hit from another head within **0.5 s** of a head's full hit deals **25 %** (a head's own blast
+after its own contact stays whole; the shove stays whole). The boss check measures both towers
+at a player on the climb: from the tall one the three burst 38 m apart over 1.8 s (only one can
+reach the player); from the short one 2.4 m apart within 0.18 s (the rule bites).
 
 His hands and legs are separate rule lists (§8.4), most urgent first:
 
@@ -468,7 +472,7 @@ His hands and legs are separate rule lists (§8.4), most urgent first:
   them wins, the flatter of two that tie. He leads a moving player by 0.25 s.
 - **Changing ground.** Soul Form is his way out, as for the player: no windup, the head on his
   neck bursts at once (a point-blank blast), then 4 s of invincible flight at 10.5 m/s; his
-  cooldown is 8 s. His brain stops within 1.2 m of a perch (a soul covers 1.6 m between two of its
+  cooldown is 10 s (round 3; 8 in round 2). His brain stops within 1.2 m of a perch (a soul covers 1.6 m between two of its
   decisions) and ends the trip from just above it (a one-way balcony lets a soul that ends under
   it fall through). His castle's trip — 20 m across and 22 m up — takes about 3.5 s.
 - **What a head costs** (foe level 1, measured). A head that hits the player deals its contact
