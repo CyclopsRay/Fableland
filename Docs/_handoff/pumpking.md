@@ -194,3 +194,22 @@ Fast-forwarded to the lead tip (v0.15.9 `ebe1ff7`) and built on it; every commit
 
 ### Shared files touched (round 2)
 `Scripts/Protagonists/Pixolotl/Dev/PixolotlAnimCheck.cs` (PumpKing's sections: the seat, the per-frame key rule, `ProbeHeadOnTheBody`), `Scripts/Bosses/Dev/BossFightCheck.cs` (the fight probe on the new castle, "soul home"), `Scripts/Run/Dev/RunWalkCheck.cs` (the perch-distance bound), `Tools/realm_maps/build_maps.py` (`horror_pumpkings_castle` only), `Maps/horror_pumpkings_castle.json`, docs `FOES.gdd` §8.3/§8.5, `Feedback.gdd` §6.3, `VFX.gdd`, `Audio.gdd` (PumpKing rows). `PumpKingHead.Rewind.cs` / `PrisonPumpkin.Rewind.cs` untouched; `PumpKingHead.MaxFallMps` is new (a const the export uses). In `PumpKing`: `_activeHead` became `_heads` (a list; a throw resolves with its last head), `HandleHeadResolved(PumpKingHead)`.
+
+### Checks (round 2, final tree, scratch HOME)
+| Check | Result |
+|---|---|
+| `dotnet build Fableland.csproj` | 0 warnings, 0 errors |
+| BossFightCheck | OK, 391 checks — new: `ProbeHeadBurstsOnContact` unchanged; "soul home" (back on a 12 m perch in 4.2 s); the climb (28 m up the terraces in 4.8 s, 4 hops); the fight (opens 52 m above the player; at a player 38 m out and 38 m down he aims at 28°, hits within two throws for 30 HP; up to 3 heads out at once); soul trips both ways |
+| MapContentCheck | OK, 3419 checks (the castle: 120 × 84 m, 3 nests, 2 perches) |
+| RunWalkCheck | OK, 2163 checks — on all 10 boss arenas he gets a head away at a player who only stands |
+| Zone6Check | OK, 115 checks |
+| FeedbackCheck | OK, 246 checks |
+| VfxCheck | OK, 1726 checks |
+| AudioCheck | OK, 1206 checks (pumpking 761 KB) |
+| TestingCheck | OK, 90 checks |
+| PixolotlAnimCheck | OK, 264 checks — `ProbeHeadOnTheBody`: jaw on its seat at every stage (0.00 px), five pumps raise the top 42 px, the seat takes 7 heights through a jump, the lag ≤ 3 px and settles |
+
+### Open (round 2)
+- The head's art is not redrawn (decision 2); the six stills' round jaws would seat deeper with flatter stem ends.
+- The castle is first-pass geometry: whether the front tower should have a ladder (today a 6 m jump), and whether the 8 s Shift makes him flee too often, want a playtest.
+- The head's explode clip still shows the teal-green halo in its late frames (round 1's note).
