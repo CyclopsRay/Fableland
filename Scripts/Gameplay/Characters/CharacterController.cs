@@ -547,9 +547,20 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	public void SetSilenced(string source, bool on)
 	{
 		if (string.IsNullOrWhiteSpace(source)) return;
+		if (on && ShrugsOff(CrowdControl.Silence, 0f)) return;
 		if (on) _silenceSources.Add(source);
 		else _silenceSources.Remove(source);
 	}
+
+	/// <summary>The kinds of crowd control a kit can shrug off (<see cref="ShrugsOff"/>).</summary>
+	public enum CrowdControl { Stun, Trap, Silence }
+
+	/// <summary>Subclass hook: crowd control is about to take hold of this body — a hit's stun
+	/// or a trap, <paramref name="seconds"/> long, or a silence (no length: its source lifts
+	/// it). Return true to shrug it off: it does not land, and nothing else about what brought
+	/// it changes — a hit still deals its damage and its shove. The base shrugs nothing off.
+	/// (Pixolotl: her arrival bubble takes one; the tape has her while her Shift winds.)</summary>
+	protected virtual bool ShrugsOff(CrowdControl kind, float seconds) => false;
 
 	/// <summary>How far this body sees, in px from its centre: the nearest cap any source holds,
 	/// +∞ with none. A boss brain does not find the player past it (<c>BossSenses</c>); for the
@@ -1354,7 +1365,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		Vector2 knockback = Trapped ? Vector2.Zero : hit.Knockback * ScaleOf(_knockbackTakenScales);
 		AddImpulse(knockback);
 		float stun = hit.ResolveStun() * ScaleOf(_stunTakenScales);
-		if (stun > 0f) _stunTimer = Mathf.Max(_stunTimer, stun);
+		if (stun > 0f && !ShrugsOff(CrowdControl.Stun, stun)) _stunTimer = Mathf.Max(_stunTimer, stun);
 
 		if (playerSide)
 		{
@@ -1570,7 +1581,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	/// New external impulses are rejected while trapped; gravity remains active.</summary>
 	public void ApplyTrapped(float duration)
 	{
-		if (_dead || Invincible || duration <= 0f) return;
+		if (_dead || Invincible || duration <= 0f || ShrugsOff(CrowdControl.Trap, duration)) return;
 		_trappedTimer = Mathf.Max(_trappedTimer, duration);
 		_externalVel.X = 0f;
 	}

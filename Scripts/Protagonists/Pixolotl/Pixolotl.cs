@@ -386,9 +386,25 @@ public partial class Pixolotl : CharacterController
         }
     }
 
-    /// <summary>The bubble takes its share of everything that would reach her HP — a hit, a
-    /// hazard's tick, a burn — before anything else soaks the rest.</summary>
-    protected override float AbsorbDamage(float damage) => base.AbsorbDamage(damage * (1f - ArrivalSoak));
+    /// <summary>What reaches her HP of a hit, a hazard's tick or a burn: her arrival bubble
+    /// takes its share, and so does the tape while her Shift has it rolling (the two multiply),
+    /// before anything else soaks the rest.</summary>
+    protected override float AbsorbDamage(float damage)
+    {
+        float share = 1f - ArrivalSoak;
+        if (Rewinding) share *= 1f - CharacterTable.Pixolotl.ShiftDamageReduction;
+        return base.AbsorbDamage(damage * share);
+    }
+
+    /// <summary>Crowd control she does not take (<see cref="CharacterController.ShrugsOff"/>).
+    /// While her Shift has the tape rolling, a stun or a trap: the tape is placing her body,
+    /// and there is nothing for either to hold. A silence lands as on anyone — it never stops
+    /// a skill under way.</summary>
+    protected override bool ShrugsOff(CrowdControl kind, float seconds)
+    {
+        if (Rewinding && kind != CrowdControl.Silence) return true;
+        return base.ShrugsOff(kind, seconds);
+    }
 
     /// <summary>It swallows nothing: it looks at each hit about to land for a stun. A stun of
     /// <see cref="PixolotlDef.ArrivalCcStunSeconds"/> or more is crowd control; a shorter one is

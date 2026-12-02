@@ -226,7 +226,7 @@ public partial class BossFightCheck
         if (her.Rewinding) Log();   // Where each thing stood when the tape took it: the rewind's newest sample.
         Expect(her.Rewinding && tape.Rewinding, $"{T}: Shift held for 40 ticks, and the tape is not running back");
         if (!her.Rewinding) return;
-        Expect(her.ControlsLocked && her.Invincible, $"{T}: rewinding, she must be locked and invincible");
+        Expect(her.ControlsLocked && !her.Invincible && her.HpHeld, $"{T}: rewinding, she must be locked, NOT invincible (the owner, 2026-12-03), and her HP held (invincible {her.Invincible}, held {her.HpHeld})");
 
         Expect(IsInstanceValid(lateHead) && !lateHead.Exploded && IsInstanceValid(lateStar) && !lateStar.Absorbed,
             $"{T}: the head and the star thrown after her show-up are still in the air (the probe's premise)");

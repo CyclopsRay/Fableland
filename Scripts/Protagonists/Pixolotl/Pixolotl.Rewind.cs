@@ -3,10 +3,16 @@ using Fableland.Data;
 
 /// <summary>
 /// Pixolotl's Shift — RANIBOBER (Pixolotl.gdd): she winds the field's tape back. Held, the
-/// <see cref="RewindTimeline"/> runs everything that moves back along its own path, in step —
-/// herself, foes and bosses, and every projectile of either side, whoever fired it — until she
-/// lets go or reaches her own show-up. Nothing here moves a body: the tape does, and the base
-/// class is told to leave her alone (<c>LocksPhysicalMotion</c>).
+/// <see cref="RewindTimeline"/> runs her and what is hers back along their own paths, in step,
+/// until she lets go or reaches her own show-up; the rest of the field plays on
+/// (<see cref="ShiftOrder"/>). Nothing here moves a body: the tape does, and the base class is
+/// told to leave her alone (<c>LocksPhysicalMotion</c>).
+///
+/// She is NOT invincible meanwhile (the owner, 2026-12-03). While the tape rolls a blow takes
+/// <see cref="PixolotlDef.ShiftDamageReduction"/> less, and it counts: her HP is held and
+/// what she takes is banked, to land when the tape stops (<see cref="IHpHold"/>) — the tape
+/// never winds a blow away. A shove cannot move a body the tape is placing, and a stun or a
+/// trap does not take hold (<see cref="Pixolotl.ShrugsOff"/>).
 ///
 /// Her passive is what shows it: the last seconds of her path strung as a papel picado
 /// garland (<see cref="PapelPicadoTrail"/>), with a flag hung every 0.3 s of her own time.
@@ -19,6 +25,7 @@ public partial class Pixolotl
     private float _shiftCatch;      // the plant before the tape rolls: letting go in it costs nothing
     private float _shiftRoll;       // seconds the tape has been rolling
     private bool _tapeRolling;
+    private bool _shiftHpHeld;      // her HP stands still while the tape rolls; what she takes is banked
 
     /// <summary>Whether her Shift has the tape running back (checks read it).</summary>
     public bool Rewinding => _tapeRolling;
@@ -76,7 +83,6 @@ public partial class Pixolotl
 
         _state = TemporalState.ShiftRewind;
         ControlsLocked = true;
-        Invincible = true;
         _shiftCatch = def.ShiftCatchSeconds;
         _shiftRoll = 0f;
         _tapeRolling = false;
@@ -101,6 +107,8 @@ public partial class Pixolotl
             if (_shiftRun == null) { CancelShift(); return; }
             _tapeRolling = true;
             _shiftRoll = 0f;
+            // From here to the arrival her HP stands still and what she takes is banked.
+            if (!_shiftHpHeld) { _shiftHpHeld = true; BeginHpHold(); }
             // Committed: the cooldown starts as the tape starts to roll.
             _shiftCd = ScaleCooldown(def.ShiftCooldown);
             CueBus.Start(this, "shift.rewind", magnitude: tape.Behind(this));
@@ -154,8 +162,11 @@ public partial class Pixolotl
     }
 
     /// <summary>The tape stops and the field plays on from here. She keeps the place and the
-    /// motion she had at this point of her path, gets back part of the HP she has lost since,
-    /// and what stands in her arrival square is hit and held.</summary>
+    /// motion she had at this point of her path, gets back part of the HP she had lost between
+    /// that point and the moment the tape started to roll, and what stands in her arrival
+    /// square is hit and held. Last, what she took while the tape had her lands — her HP was
+    /// held, so <c>CurrentHP</c> below is still what it was when the tape started, and the
+    /// heal never gives back a blow of the rewind itself.</summary>
     private void ResolveShift()
     {
         if (_state != TemporalState.ShiftRewind) return;
@@ -173,21 +184,29 @@ public partial class Pixolotl
         _shiftRun = null;
 
         GlobalPosition = ResolveSafeFramePosition(GlobalPosition);
-        Invincible = false;
         float owed = def.ShiftHealShare * Mathf.Max(0f, hpThen - CurrentHP);
-        if (owed > 0f) Heal(owed);
+        if (owed > 0f) Heal(owed);                     // banked with the rest while her HP is held
         CueBus.Emit(this, "shift.arrive", size: Units.Px(def.ShiftArrivalHalfM), magnitude: back);
         ApplyArrivalEffect();
         _frameTimer = 0f;
         _recoveryTimer = def.ShiftRecovery;
         _state = TemporalState.ShiftRecovery;
+        ReleaseShiftHp();                              // the bank lands; it may be the end of her
+    }
+
+    /// <summary>Her HP moves again, and the net of what she took and was given while the tape
+    /// had her lands at once. Safe to call on every way out of a Shift.</summary>
+    private void ReleaseShiftHp()
+    {
+        if (!_shiftHpHeld) return;
+        _shiftHpHeld = false;
+        EndHpHold();
     }
 
     /// <summary>Let go before the tape rolled: nothing happened and nothing is owed.</summary>
     private void CancelShift()
     {
         StopTape();
-        Invincible = false;
         ControlsLocked = false;
         _state = TemporalState.Normal;
     }
@@ -196,6 +215,7 @@ public partial class Pixolotl
     /// the tree — must hand the field back: nothing else would.</summary>
     private void StopTape()
     {
+        ReleaseShiftHp();
         if (!_tapeRolling) return;
         _tapeRolling = false;
         if (_shiftRun is { Active: true } && _tape != null && IsInstanceValid(_tape)) _tape.End(_shiftRun);
