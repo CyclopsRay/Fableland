@@ -237,6 +237,50 @@ Shift, or Shift recovery, so a body swap cannot escape their commitments.
 
 ---
 
+## Ultimate — TIEMPO MUERTO (a proposal, v0.15)
+
+> **A PROPOSAL for the owner to discuss — built so it can be played, not settled.** Her
+> ultimate was TBD; the brief was a time/axolotl ultimate that does not overlap Shift's rewind.
+> *Tiempo muerto* is Spanish for a sports **time-out** — and, word for word, "dead time": the
+> Día de Muertos her papel picado comes from. Shift turns time back; the ultimate **stops** it.
+
+| Parameter | Value |
+|---|---:|
+| Cost | The full ult ring (1500), spent on the press; with less, the press does nothing |
+| When | Normal or E Active; never during Shift or its recovery (controls locked) |
+| The wave | From her centre to **8 m** in **0.4 s** (world time) |
+| Who is sealed | Every hostile target whose hit circle the wave reaches (not invincible, same realm) |
+| Seal | 10 damage (ranged `ult.seal`); stunned, Trapped and silenced until the time-out ends |
+| Time-out | Ends 3.4 s after the cast (0.4 + **3 s**): every seal pops at once |
+| Pop | 60 damage (ranged `ult.pop`) to each foe still sealed; it lets go |
+
+1. She shouts time out (Unity's `Pixo_super` clip). A wave runs out from her; each foe it
+   reaches is caught **out of time** in a bubble of her time cyan: a small seal hit whose stun
+   lasts to the end of the time-out (no action; its pose holds), **Trapped** (no shove moves it)
+   and **silenced** (no skill starts).
+2. Her own time runs on. She moves, fires and uses E freely; her bubbles fly and strike what
+   is sealed (each still once). Foes that walk into the radius after the wave are not sealed.
+3. When the time-out ends every seal **pops at once** for 60 and the foe is free.
+4. The time-out belongs to the arena, not her body: a Tab switch or her death does not strand
+   a foe in its seal, and a fight that ends lets every foe go.
+
+> **Design note:** the counter to a zoner is to close in on her; Tiempo Muerto answers it
+> by stopping everyone who did, for three seconds of free bubbles. It is the roster's second
+> field-control ultimate after PumpKing's Black Prison (8 m, 4 s silence): smaller payoff per
+> foe, no pull, no realm. It stops time and never rewinds it, so it cannot be confused with
+> RANIBOBER.
+
+**Open questions for the owner:** the name; whether 3 s of stun on everything within 8 m is
+too strong for bosses (their poise already shortens a stun; a boss could take half); whether
+sealed foes should take *more* from her bubbles (a time-stop "bank" that bursts on the pop)
+instead of a flat 60; whether the seal should be a sub-realm like the Black Prison.
+
+Code: `Pixolotl.HandleSkillUlt` → `PixolotlTimeout` (the wave, the seals, the pop),
+`PixolotlShell` (the cyan bubble on each foe). Cues `ult.cast`, `ult.resume`; hits
+`ult.seal`, `ult.pop`. Numbers in `PixolotlDef` (`Ult*`).
+
+---
+
 ## Skill Summary Table
 
 | Skill | Name | CD / Duration | Key mechanic |
