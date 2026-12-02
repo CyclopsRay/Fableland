@@ -6,6 +6,7 @@
 public partial class PoopProjectile : IRewindable
 {
     public RewindKind RewindKind => RewindKind.Shot;
+    public CombatSide? RewindSide => CombatSide.Foe;
     public bool RewindLive => !_spent;
 
     public void CaptureRewind(ref RewindState state)

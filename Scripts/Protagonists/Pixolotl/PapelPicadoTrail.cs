@@ -88,7 +88,7 @@ public partial class PapelPicadoTrail : Node2D
         if (tape == null || _owner == null || !IsInstanceValid(_owner) || !_owner.IsInsideTree()) return;
 
         float tapeTicks = tape.TapeSeconds * RewindTimeline.TicksPerSecond;
-        float now = tape.Playhead;
+        float now = tape.SerialOf(_owner);
         Vector2 lift = new(0f, -Units.Px(1.15f));    // strung overhead, as papel picado is
 
         // ── the string ──

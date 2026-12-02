@@ -47,6 +47,11 @@ public interface IRewindable
     /// tape is dropped, and the tick it is live again is a new birth.</summary>
     bool RewindLive => true;
 
+    /// <summary>Whose it is: the side it fights for, or null for what belongs to no side (a
+    /// wave of the world). A rewind that takes only one side's things asks this
+    /// (Pixolotl.gdd, Shift: "everything related to her").</summary>
+    CombatSide? RewindSide => null;
+
     /// <summary>Called every recorded tick, before the tick moves anything.</summary>
     void CaptureRewind(ref RewindState state) { }
 
@@ -61,4 +66,27 @@ public interface IRewindable
     /// <summary>The tape went back past this thing's launch: it leaves the field, quietly —
     /// no hit, no blast — and tells whoever is waiting on it that it is over.</summary>
     void UnspawnRewind() => ((Node)this).QueueFree();
+
+    /// <summary>Called every tick of a rewind that winds HP too (Pixolotl's ultimate), with the
+    /// sample being passed: a body's HP follows the tape DOWNWARD only — a heal it got since is
+    /// taken back, a wound it took since is not given back. The base does nothing: only bodies
+    /// have HP.</summary>
+    void WindHpDown(in RewindState state) { }
+}
+
+/// <summary>
+/// A body whose HP can be held still for a while (Pixolotl's ultimate: "their HP will be
+/// frozen during this rewind, and all the damage and healing they receive meanwhile will be
+/// accumulated until the rewind is finished"). While held, every change to its HP — a hit, a
+/// hazard tick, a burn, a heal — is banked instead of applied; hits still land, show their
+/// numbers and raise their cues. Letting go applies the net at once, and the body dies then if
+/// that takes it to nothing. Holds nest: the last one out applies the bank.
+/// </summary>
+public interface IHpHold
+{
+    bool HpHeld { get; }
+    /// <summary>The net change waiting to be applied (negative = damage owed).</summary>
+    float HpBanked { get; }
+    void BeginHpHold();
+    void EndHpHold();
 }

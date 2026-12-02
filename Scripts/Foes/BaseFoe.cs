@@ -161,7 +161,10 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     protected Vector2 IntentVel;
     protected Vector2 ExternalVel;
     private readonly Dictionary<string, Vector2> _continuousExternalVelocity = new();
-    private float _hp;
+    // Every write passes the HP hold's gate (BaseFoe.Rewind.cs, IHpHold): while Pixolotl's
+    // ultimate holds this foe's HP, a change is banked and applied when the hold ends.
+    private float _hp { get => _hpNow; set => _hpNow = HeldHp(value); }
+    private float _hpNow;
     private float _contactTimer;
     private float _stunTimer;
     private float _trappedTimer;

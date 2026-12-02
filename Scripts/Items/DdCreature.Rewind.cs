@@ -10,6 +10,7 @@ namespace Fableland.Items;
 public partial class DdCreature : IRewindable
 {
     public RewindKind RewindKind => RewindKind.Body;
+    public CombatSide? RewindSide => Side;
     public bool RewindLive => !_reclaimed;
 
     public void CaptureRewind(ref RewindState state)

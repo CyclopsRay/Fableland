@@ -106,7 +106,10 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	/// (KNOWLEDGE v0.1.5) — between the half-width and half-height of the 48×64 class shape.</summary>
 	public float HitRadius { get; protected set; } = Units.PlayerHeightPx * 0.45f;
 
-	public float CurrentHP { get; private set; }
+	/// <summary>Every write passes the HP hold's gate (<c>CharacterController.Rewind.cs</c>,
+	/// <see cref="IHpHold"/>): while her ultimate holds this body's HP, a change is banked.</summary>
+	public float CurrentHP { get => _hpNow; private set => _hpNow = HeldHp(value); }
+	private float _hpNow;
 	public bool HasFrozenStatus => _frozenDebuff.Active;
 	public bool HasOnFireStatus => _fire.Active;
 	public Vector2 FacingDirection => new(Facing, 0f);
