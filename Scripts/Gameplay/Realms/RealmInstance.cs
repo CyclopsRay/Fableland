@@ -102,10 +102,11 @@ public partial class RealmInstance : Node
         foreach (ulong id in _scratch)
         {
             if (!_members.TryGetValue(id, out Node2D body)) continue;
-            if (!GodotObject.IsInstanceValid(body) || !body.IsInsideTree())
+            if (!GodotObject.IsInstanceValid(body) || !body.IsInsideTree() || body.IsQueuedForDeletion())
             {
-                // Gone from the tree — a Tab switch frees the body; the one switched in stands
-                // where it stood and is adopted below, with what was left of this one's ride.
+                // Gone, or going — a Tab switch queues the body's free and stands the one switched
+                // in where it stood, in the same call; it is adopted below, with what was left of
+                // this one's ride (a freed body lingers to the frame's end, through physics ticks).
                 if (_ride.TryGetValue(id, out float left)) inheritedRide = Mathf.Max(inheritedRide, left);
                 Forget(id);
                 continue;
@@ -145,6 +146,7 @@ public partial class RealmInstance : Node
             foreach (Node node in tree.GetNodesInGroup(group))
             {
                 if (node is not Node2D body || node is not ICombatTarget target || node is IRealmImmune) continue;
+                if (node.IsQueuedForDeletion()) continue;
                 ulong id = node.GetInstanceId();
                 if (_members.ContainsKey(id) || !Space.Bounds.HasPoint(body.GlobalPosition)) continue;
                 _members[id] = body;
