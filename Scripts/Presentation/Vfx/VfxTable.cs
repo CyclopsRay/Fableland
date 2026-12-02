@@ -170,6 +170,9 @@ public static class VfxTable
         .Add("pomegraknight", "ba", Hit("pome_slash_hit"))
         .Add("pomegraknight", "s1.tornado", Hit("pome_tornado_hit", 0.9f, VfxElement.Fire, ownerColours: false, flourishOneIn: 0))
         .Add("pomegraknight", "s2.seed", Hit("pome_seed_hit", 0.85f))
+        .Add("pomegraknight", "switch.land", Hit("pome_landing_hit", 0.9f, VfxElement.Fire, ownerColours: false))      // v0.15
+        .Add("pomegraknight", "ult.burst", Hit("pome_grenade_hit", 1.2f, VfxElement.Fire, ownerColours: false, flourishOneIn: 0))
+        .Add("pomegraknight", "ult.seed", Hit("pome_grenade_seed_hit", 0.85f))
         // PumpKing — the head, and the roster's heaviest beat.
         .Add("pumpking", "ba.head", Hit("pumpking_head_hit"))
         .Add("pumpking", "ba.explode", Hit("pumpking_blast_hit", 1.2f))
@@ -377,6 +380,34 @@ public static class VfxTable
         {
             Id = "pome_seed_expire", Archetype = VfxArchetype.ExpirePop, Size = 7f, Priority = VfxPriority.Cosmetic,
             Modifiers = new[] { WhenBurningTag },
+        })
+        // v0.15: a burning seed lights the ground. The fire that lasts is the patch's own
+        // sprite (PomeFirePatch: four frames, grown in and faded out), so its loop, s2.patch,
+        // has no row here (a field mark drew dark strokes over the flames); this is the flare
+        // as it catches.
+        .Add("pomegraknight", "s2.patch.lit", new VfxDef
+        {
+            Id = "pome_fire_patch_lit", Archetype = VfxArchetype.Sting, SizeFrom = VfxSizeFrom.CueSize, Scale = 0.8f, Element = VfxElement.Fire,
+            OwnerColours = false, Priority = VfxPriority.Cosmetic,
+        })
+        // Pomegranate Drop, her Tab-in: a burst of fire on its real radius, seeds flung out.
+        .Add("pomegraknight", "switch.land", new VfxDef
+        {
+            Id = "pome_landing", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Fire,
+            OwnerColours = false, Follow = true, Priority = VfxPriority.Confirm, ScaleJitter = 0f,
+            Layers = new[] { new VfxDef { Id = "pome_landing_seeds", Archetype = VfxArchetype.Trail, Size = 44f, Priority = VfxPriority.Cosmetic } },
+        })
+        // Pome Grenade (the proposed ult): the pomegranate bursts, to exactly its radius.
+        .Add("pomegraknight", "ult.cast", new VfxDef
+        {
+            Id = "pome_grenade", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Fire,
+            OwnerColours = false, Follow = true, Priority = VfxPriority.Critical, ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
+            Layers = new[]
+            {
+                new VfxDef { Id = "pome_grenade_ring", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Fire,
+                             OwnerColours = false, Priority = VfxPriority.Confirm, ScaleJitter = 0f, RotJitterDeg = 0f },
+                new VfxDef { Id = "pome_grenade_seeds", Archetype = VfxArchetype.Trail, Size = 64f, Priority = VfxPriority.Cosmetic },
+            },
         })
         // Any projectile that dies on terrain and has no row of its own.
         .Add(CueOwners.Projectile, "s2.seed.expire", new VfxDef { Id = "projectile_expire", Archetype = VfxArchetype.ExpirePop, Size = 7f, Priority = VfxPriority.Cosmetic })

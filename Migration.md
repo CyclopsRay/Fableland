@@ -9,6 +9,30 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.2** — **Pomegraknight's v0.15 pass: the owner's Fire Tornado clip, a spin she moves in,
+  higher seeds, burning ground** (2026-12-02). The owner's v0.15 brief ("Pomo: Here comes the new
+  animation of her fire swirl … she should be able to move when using that skill, or jump, just
+  like normal. Pomo's seed (E skill) current height is too low. And also if she is burning, her
+  seeds should also burn the ground"; plus effects, sounds, missing sprites and "make their design
+  complete" for every protagonist but Sifu; "You are in charge of everything"). Run as five
+  parallel sessions from `claude/v0-15-protagonist-perf-737039`; this is the first landing, with
+  the lead's `c772692` (a virtual `CharacterController.OnSwitchedIn()` for each kit's Tab arrival).
+  Merged `claude/v015-pomo-733a20` (`85f334e`), no conflict:
+  - **The spin:** the owner's Rika take (copied to `Pome_tornado/_rika/tornado_owner.png`, a new
+    path so the main checkout's untracked original never collides) cut into `tornado_in` /
+    `tornado_loop` / `tornado_out`; no control lock — she walks, jumps, turns and drops through
+    platforms while the 8 × 2.5 m box goes with her; BA is held mid-spin, E/Shift/Tab/ult still
+    work; her sprite draws over the effects while she spins.
+  - **Seeds:** 18.2 m/s under 30 m/s² on a 70°–110° fan (was 10 m/s, 37.5, 50°–130°): the upright
+    seed rises 5.4 m above the fire point; the fan lands 0.8–6.9 m from her.
+  - **Fire patches** (`PomeFirePatch`): a burning seed coming down on Ground or a Platform lights
+    1.5 × 0.6 m for 3 s that sets bodies hostile to the seed's side Burning 1.5 s (refreshed every
+    0.25 s); no stacking, a seed within 1 m of a live patch renews it, at most 12.
+  - **Presentation:** rows for every new cue; a ruby aril seed sprite and its burning look, the
+    patch's four frames (`Tools/pome_art/draw.py`, $0).
+  - **Design:** Tab-in **Pomegranate Drop** (she lands Burning; 3 m burst, 20, Burning 2 s) and a
+    **proposed** ult, **Pome Grenade** (80 in 5 m, 16 burning seeds) for the owner to judge.
+  - New check `res://Scenes/Dev/PomeCheck.tscn` (27). Record: `Docs/_handoff/pomo.md`.
 - **0.15.1** — **GPT Image 2.5 through OpenAI's API, without Tripo** (2026-12-02).
   - **Why:** Tripo was down to 240 credits. The owner asked: "what is the cheapest, and more
     reliable, easiest way", then said "Yes, write it" and "Yes, land it".

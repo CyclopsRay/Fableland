@@ -554,6 +554,66 @@ public static class SfxTable
             c.Medium.Tick(c, 0f, 0.3f, 0.7f);
         }).Vary(2, 2f, 2f).Voices(2, 0.05f, 25).Level(-12f, -12f).Bursting(4, expireBurst);
 
+        // v0.15 — a burning seed's fire on the ground: a low crackle for as long as it burns.
+        // Many can burn at once, so two voices at most, and quiet: the fire is a place.
+        Row(pome, "s2.patch", 1.2f, (c, _, _) =>
+        {
+            for (float at = 0f; at < c.Body - 0.3f; at += 0.3f)
+                Puff(c, at, 0.42f, Tex.Fire, Env.Swell(0.1f, 0.18f, 0.12f), 0.35f);
+            for (float at = 0.02f; at < c.Body - 0.06f; at += 0.07f + c.Rng.Range(0f, 0.09f))
+                c.Medium.Tick(c, at, c.Rng.Range(0.4f, 0.9f), c.Rng.Range(0.2f, 0.5f));
+        }).Looping(0.12f, 0.3f).Voices(2, 0f, 30).Level(-13f, -15f);
+
+        // Pomegranate Drop, her Tab-in: a fire whoomp under the crack of a ripe fruit, a few
+        // seeds rattling out, a bright note on top.
+        Row(pome, "switch.land", 0.6f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.7f, 0.9f);
+            Puff(c, 0f, 0.45f, Tex.Fire, Env.Perc(0.01f, 0.38f), 0.8f);
+            c.Medium.Whoosh(c, 0f, 0.3f, 0.3f, 0.9f, 0.6f);
+            for (int i = 0; i < 5; i++)
+                Gen.Modal(c.Buf, c.Sr, c.S(0.04f + i * 0.035f), c.S(0.1f), Dsp.MidiToHz(c.Deg(c.Rng.Int(5)) + 12f), SeedWood, 0.45f, 0.005f);
+            c.Medium.Tone(c, 0.02f, T(c, 12f), 0.25f, 0.4f, ToneKind.Accent);
+        }).Vary(2, 0f, 1f).Voices(1, 0.3f, 75).Level(-3f, -7f).Keyed();
+
+        Attack(pome, "switch.land", 0.15f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.4f, 0.7f);
+            Puff(c, 0f, 0.12f, Tex.Fire, Env.Perc(0.006f, 0.1f), 0.6f);
+            c.Medium.Tick(c, 0f, 0.6f, 0.5f);
+        }).Vary(2, 1f, 1.5f).Voices(2, 0.05f, 50).Level(-5f, -9f);
+
+        // Pome Grenade (the proposed ult): the pomegranate bursts — a deep boom, a roar of fire,
+        // sixteen seeds raining out, and her motif over it.
+        Row(pome, "ult.cast", 1.4f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 1f, 1f);
+            c.Medium.Thump(c, 0.05f, 0.7f, 0.7f);
+            Puff(c, 0f, 1f, Tex.Fire, Env.Perc(0.02f, 0.9f), 0.9f);
+            c.Medium.Whoosh(c, 0f, 0.7f, 0.2f, 0.9f, 0.8f);
+            c.Medium.Sweep(c, 0f, 0.6f, T(c), T(c, -12f), 0.5f);
+            for (int i = 0; i < 16; i++)
+                Gen.Modal(c.Buf, c.Sr, c.S(0.08f + i * 0.04f + c.Rng.Range(0f, 0.01f)), c.S(0.1f),
+                    Dsp.MidiToHz(c.Deg(c.Rng.Int(5)) + 12f), SeedWood, 0.4f, 0.005f);
+            int[] motif = MotifOf(pome);
+            for (int i = 0; i < motif.Length; i++)
+                c.Medium.Tone(c, 0.1f + i * 0.1f, T(c, motif[i]), 0.3f, 0.6f, i == motif.Length - 1 ? ToneKind.Accent : ToneKind.Short);
+        }).Vary(1, 0f, 0.5f).Voices(1, 1f, 90).Level(-1f, -5f).Keyed();
+
+        Attack(pome, "ult.burst", 0.25f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.8f, 0.9f);
+            Puff(c, 0f, 0.2f, Tex.Fire, Env.Perc(0.008f, 0.18f), 0.7f);
+            c.Medium.Tick(c, 0f, 0.9f, 0.7f);
+        }).Vary(2, 1f, 1f).Voices(3, 0.03f, 70).Level(-3f, -8f);
+
+        Attack(pome, "ult.seed", 0.1f, (c, _, _) =>
+        {
+            Gen.Modal(c.Buf, c.Sr, 0, c.S(0.1f), Dsp.MidiToHz(c.Deg(c.Rng.Int(5)) + 12f), SeedWood, 0.7f, 0.005f);
+            c.Medium.Tick(c, 0f, 0.6f, 0.4f);
+            c.Medium.Thump(c, 0f, 0.1f, 0.4f);
+        }).Vary(3, 0f, 2f).Voices(3, 0.03f, 45).Level(-5f, -10f).Keyed().Bursting(4, seedBurst);
+
         Row(pome, "ult.ready", 0.7f, (c, _, _) =>
         {
             int[] motif = MotifOf(pome);

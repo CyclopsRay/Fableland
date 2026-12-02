@@ -200,6 +200,36 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Pomegraknight's v0.15 pass — six caveats (v0.15.2, the `pomo` session, landed)
+- **A field mark on a body's own box hides the body's clip — lift the sprite, not the mark.**
+  - *Symptom:* the owner's new Fire Tornado clip was all but invisible under the tornado's
+    watercolour field.
+  - *Rule:* every VFX mark draws above bodies (VfxDirector `WorldZ` 10, `MustReadZ` 30). When a
+    kit's clip *is* its skill's picture, the kit raises its sprite's `ZIndex` over the effects for
+    the skill's length and restores it after (Pomegraknight `SpinOverEffectsZ` = 31).
+  - *Why:* the director draws all marks on the world canvas at fixed z; a field the size of the
+    fighter's box has no hole for the body.
+- **A probe that taps and reads within two physics ticks at ×8 misses the kit's read.**
+  - *Symptom:* PomeCheck's ult and spin probes failed one run in two.
+  - *Rule:* after a `VirtualPad.Tap`, await two `ProcessFrame`s (or wait on the outcome) before
+    reading. *Why:* kits read buttons in `_Process`; at the checks' ×8, up to eight physics ticks
+    pass per process frame.
+- **`addclip.py` on a fighter with several clips rewrote them out of order** (fixed in the tool).
+  `check` failed for every clip but the last built, because each rebuild moved its blocks to the
+  end. A clip already in the scene is now rewritten where it stands (its ext line, its
+  sub-resources, its library line); `check` compares the whole text.
+- **A Rika take made in the web app has no call record.** Give the job a `raw_stem` and write the
+  record by hand (`_rika/tornado_owner.json`); several clips can then be cut from one take. On the
+  web app's dark teal (#003D3E) turn `key_excess` off (its family test needs a key with a channel
+  ≥ 128) and key by tolerance 90, global 40, fringe 2; global 40 eats her darkest hair in frames
+  21–23 (unused) — check a face before using a frame.
+- **A moving field misses a still target in a check.** FlowCheck #15 wanted four tornado ticks on
+  a dummy; with the box going with her (and a jump) it now wants all five tick cues raised and two
+  on the dummy.
+- **A new one-shot cue in a kit's flow trips FeedbackCheck's "only these cues" count.** The
+  eruption probe lists the cues a burning E may raise; `s2.patch.lit` (one per patch, never per
+  seed) was added to it.
+
 ### GPT Image 2.5 through OpenAI's API — five caveats (v0.15.1, the `openai-image` session, landed)
 - **A key saved in `.secret/` is not ignored.**
   - *Symptom:* the owner saved the OpenAI key as `.secret/gpt-api`, and `git status` in the main

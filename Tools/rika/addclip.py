@@ -212,14 +212,24 @@ def build_text(spec, job, job_spec):
         fail(f"{scene['path']} does not start with [gd_scene")
     exts, subs, rest = [], [], []
     library_seen = False
+    # A clip already in the scene is rewritten where it stands, so a fighter with several
+    # added clips (Pomegraknight's tornado_in, _loop and _out) builds and checks each one
+    # without moving the others; a new clip goes last, its frames before the library.
+    ext_placed = subs_placed = False
     for header, body in parts[1:]:
         kind = header[1:].split(" ", 1)[0]
         marked = (attribute(header, "id") or "").startswith(mark)
         if kind == "ext_resource":
             if not marked:
                 exts.append(header)
+            elif not ext_placed:
+                exts.append(ext_line)
+                ext_placed = True
         elif kind == "sub_resource":
             if marked:
+                if not subs_placed:
+                    subs += sub_blocks
+                    subs_placed = True
                 continue
             kind_of = attribute(header, "type")
             if kind_of == "Animation":
@@ -228,17 +238,24 @@ def build_text(spec, job, job_spec):
                 if library_seen:
                     fail(f"{scene['path']} has more than one AnimationLibrary")
                 library_seen = True
-                entries = [line.rstrip(",") for line in body[1:-1]
-                           if line.strip() and not line.startswith(f'"{job}":')]
-                entries.append(library_line)
+                entries = [line.rstrip(",") for line in body[1:-1] if line.strip()]
+                mine = [i for i, e in enumerate(entries) if e.startswith(f'"{job}":')]
+                if mine:
+                    entries[mine[0]] = library_line
+                    entries = [e for i, e in enumerate(entries) if i not in mine[1:]]
+                else:
+                    entries.append(library_line)
                 body = [body[0]] + [e + ("," if i < len(entries) - 1 else "") for i, e in enumerate(entries)] + ["}"]
-                subs += sub_blocks          # the clip and its frames, before the library that names them
+                if not subs_placed:
+                    subs += sub_blocks      # the clip and its frames, before the library that names them
+                    subs_placed = True
             subs.append("\n".join([header] + body))
         else:
             rest.append("\n".join([header] + body))
     if not library_seen:
         fail(f"{scene['path']} has no AnimationLibrary")
-    exts.append(ext_line)
+    if not ext_placed:
+        exts.append(ext_line)
     head = re.sub(r"load_steps=\d+", f"load_steps={len(exts) + len(subs) + 1}", head)
     return scene_path, "\n\n".join([head, "\n".join(exts)] + subs + rest) + "\n"
 

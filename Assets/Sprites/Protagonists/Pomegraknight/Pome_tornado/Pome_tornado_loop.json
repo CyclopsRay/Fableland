@@ -1,0 +1,69 @@
+{
+  "character": "Pomegraknight",
+  "clip": "tornado_loop",
+  "sheet": "Pome_tornado_loop.png",
+  "frame": [
+    192,
+    192
+  ],
+  "columns": 4,
+  "frames": 10,
+  "sheet_size": [
+    768,
+    576
+  ],
+  "fps": 15,
+  "loop": true,
+  "loop_from": null,
+  "ping_pong": false,
+  "auto_loop": null,
+  "source_frames": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "character_height_px": 112,
+  "scale_note": "The owner's web-app take draws her 112 px tall (calyx tip to soles) in a 192 px frame, feet on row 152; her idle sheet draws her 227 px tall in a 256 px cell, feet on row 243. 227/112 puts both at one body size, and the feet then land within 1.5 px of the idle's, so no frame needs a margin.",
+  "content_box": [
+    28,
+    42,
+    161,
+    152
+  ],
+  "rika": {
+    "endpoint": "web app",
+    "gen_id": "b6cdf7d3",
+    "take": null,
+    "made": "2026-12-02",
+    "seconds": null,
+    "credits": null,
+    "params": {
+      "pixel_size": {
+        "x": 192,
+        "y": 192
+      },
+      "output_frames": 24
+    },
+    "output_params": null,
+    "raw": "_rika/tornado_owner.png"
+  },
+  "reference": {
+    "character_height": 112,
+    "background": "#003D3E"
+  },
+  "post": {
+    "background": "#003D3E",
+    "tolerance": 90,
+    "global_tolerance": 40,
+    "fringe": 2,
+    "fringe_tolerance": 140,
+    "speck": 0
+  }
+}

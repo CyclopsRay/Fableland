@@ -220,6 +220,9 @@ public partial class AudioCheck : Node
         words.Add(new Word(pome, CueOwners.Fighter, "s2.cast", 0, "burning"));
         words.Add(new Word(pome, CueOwners.Projectile, "s2.seed.expire"));
         words.Add(new Word(pome, CueOwners.Projectile, "s2.seed.expire", 0, "burning"));
+        words.Add(new Word(pome, CueOwners.Projectile, "s2.patch", 0, null, true));      // v0.15
+        words.Add(new Word(pome, CueOwners.Fighter, "switch.land"));
+        words.Add(new Word(pome, CueOwners.Fighter, "ult.cast"));
         words.Add(new Word("pumpking", CueOwners.Projectile, "ba.explode"));
         words.Add(new Word("pumpking", CueOwners.Projectile, "ba.explode", 0, "dud"));
 

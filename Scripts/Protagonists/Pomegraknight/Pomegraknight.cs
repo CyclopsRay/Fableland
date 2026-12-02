@@ -16,9 +16,14 @@ using Fableland.Run;
 /// BA       3-stage melee combo (15/15/30), magazine 3, 0.25s between stages,
 ///          0.75s reload. 80 cone, 4m range, knockback + 30% move penalty 0.4s.
 /// SHIFT    Blush (10s CD) — self-ignite 5s (activates passive) + a 3s Fire
-///          Tornado charge; the next BA in that window spawns a 2.5s spin AoE.
+///          Tornado charge; the next BA in that window spawns a 2.5s spin AoE. She walks
+///          and jumps through the spin as she does anywhere else (v0.15).
 /// E        Pome Seed Eruption (9s CD) — 3 waves (6/8/10) of gravity seeds in a
-///          50-130 world cone; 30 first hit / 6 subsequent per wave per target.
+///          70-110 world cone at 18.2 m/s (they rise 5.5 m); 30 first hit / 6 subsequent per
+///          wave per target. Burning seeds that land on a floor light a fire patch (v0.15).
+/// TAB-IN   Pomegranate Drop (v0.15) — she arrives burning (3 s) in a 3 m burst of fire.
+/// Q        Pome Grenade (v0.15, a PROPOSAL for the owner) — with a full ring she bursts like
+///          a ripe pomegranate: 80 in 5 m, Burning, a 16-seed burning fan, herself alight 6 s.
 ///
 /// Debug: BA cone, E launch cone, and Fire Tornado box are drawn as range lines
 /// (toggle with ShowDebugRanges).
@@ -31,6 +36,9 @@ using Fableland.Run;
 ///   s1.tornado  loop (extents = the box) + s1.tornado.tick       hits: FromRanged(this, "s1.tornado")
 ///   s2.cast, then s2.wave #1–3 (magnitude = seeds in the fan)    seeds: FromRanged(owner, "s2.seed")
 ///   s2.seed.expire, at a seed that died on terrain               (raised by PomeSeed)
+///   s2.patch  loop, a burning seed's fire on the ground           (raised by PomeFirePatch)
+///   switch.land (size = radius) — the Tab-in burst               hits: FromRanged(this, "switch.land")
+///   ult.cast (size = radius, magnitude = damage)                 hits: "ult.burst", seeds "ult.seed"
 /// </summary>
 public partial class Pomegraknight : CharacterController
 {
@@ -59,12 +67,32 @@ public partial class Pomegraknight : CharacterController
 
     [ExportGroup("Pome Seed Eruption (Skill 2)")]
     [Export] public PackedScene PomeSeedScene;
-    [Export] public float ESeedSpeed = Units.Px(10f);
+    // v0.15 (the owner: "current height is too low"): 18.2 m/s under the seed's 30 m/s² rises
+    // 5.5 m straight up (was 10 m/s under 37.5: 1.3 m); the fan narrows from 50-130° so the
+    // higher arc still lands within about 8 m of her, not 12 (Pomegraknight.gdd).
+    [Export] public float ESeedSpeed = Units.Px(18.2f);
     [Export] public float ECooldown = 9f;
-    [Export] public float EConeMinDeg = 50f;       // world-space, CCW from +X (Y up)
-    [Export] public float EConeMaxDeg = 130f;
+    [Export] public float EConeMinDeg = 70f;       // world-space, CCW from +X (Y up)
+    [Export] public float EConeMaxDeg = 110f;
     [Export] public float EDrawRange = Units.Px(6.25f);
     private readonly int[] _seedsPerWave = { 6, 8, 10 };
+
+    [ExportGroup("Pomegranate Drop (Tab-in landing effect)")]
+    [Export] public float LandingRadius = Units.Px(3f);
+    [Export] public float LandingDamage = 20f;
+    [Export] public float LandingPush = Units.Px(4f);
+    [Export] public float LandingBurn = 2f;          // on each foe it catches
+    [Export] public float LandingSelfBurn = 3f;      // her passive, on as she lands
+
+    [ExportGroup("Pome Grenade (Q — a proposal)")]
+    [Export] public float UltRadius = Units.Px(5f);
+    [Export] public float UltDamage = 80f;
+    [Export] public float UltPush = Units.Px(8f);
+    [Export] public float UltBurn = 4f;
+    [Export] public float UltSelfBurn = 6f;
+    [Export] public int UltSeeds = 16;
+    [Export] public float UltConeMinDeg = 20f;
+    [Export] public float UltConeMaxDeg = 160f;
 
     // Combo (15/15/30) — passive multiplies by 1.5 while burning.
     private static readonly float[] ComboDamage = { 15f, 15f, 30f };
@@ -107,6 +135,19 @@ public partial class Pomegraknight : CharacterController
 
     private float _eCd;
     private float _eTelegraph;
+    private float _burstTelegraph;      // the landing's / the ult's ring, drawn for a moment
+    private float _burstTelegraphRadius;
+
+    // While she spins her body draws over the effects layer (v0.15). The box's field mark is a
+    // Critical loop, drawn at z 30 over every body, and its wash hid the owner's spin clip, which
+    // is now the tornado's picture; 31 puts the spinning fruit in front of its own wind. Her
+    // sprite's z is hers alone (Feedback: the body's other visual properties have their owners).
+    private const int SpinOverEffectsZ = 31;
+    private int _restZ;
+
+    // The three parts of the spin's clip (the owner's Rika take, v0.15): read from the library.
+    private float _tornadoInSeconds = 0.4f;
+    private float _tornadoOutSeconds = 1f / 3f;
 
     // HUD skill-icon cooldowns: Shift = Blush, E = Pome Seed Eruption.
     public override (float Remaining, float Max) ShiftCooldown => (_blushCd, ScaleCooldown(BlushCooldown));
@@ -117,7 +158,12 @@ public partial class Pomegraknight : CharacterController
         BurnImmune = true;            // Pomegranate Shell
         MaxJumps = 1;                 // Pomegraknight: single jump
         ConfigureAmmo("Pomegraknight");
+        _tornadoInSeconds = ClipSeconds("tornado_in", _tornadoInSeconds);
+        _tornadoOutSeconds = ClipSeconds("tornado_out", _tornadoOutSeconds);
     }
+
+    private float ClipSeconds(string clip, float fallback) =>
+        Anim != null && Anim.HasAnimation(clip) ? (float)Anim.GetAnimation(clip).Length : fallback;
 
     protected override void OnAmmoReloaded(int restored) => _comboStage = 0;
 
@@ -150,12 +196,15 @@ public partial class Pomegraknight : CharacterController
         if (_eCd > 0f) _eCd -= dt;
         if (_baTelegraph > 0f) _baTelegraph -= dt;
         if (_eTelegraph > 0f) _eTelegraph -= dt;
+        if (_burstTelegraph > 0f) _burstTelegraph -= dt;
         if (_tornadoCharge > 0f) _tornadoCharge -= dt;
     }
 
     // ── BA ────────────────────────────────────────────────────────────────
     protected override void HandleBA()
     {
+        // Mid-spin her sword IS the tornado: a press does nothing and costs nothing (v0.15).
+        if (_tornadoActive > 0f) return;
         if (!TryConsumeAmmo()) return;
 
         // Within Blush's window the press is the Fire Tornado INSTEAD of Slash 1: it costs the
@@ -200,7 +249,7 @@ public partial class Pomegraknight : CharacterController
         SetBurning(BlushDuration);         // ignites passive (no self-damage; immune)
         _tornadoCharge = TornadoChargeWindow;
         _blushCd = ScaleCooldown(BlushCooldown);
-        PlayAnim("ignite", restart: true);
+        if (_tornadoActive <= 0f) PlayAnim("ignite", restart: true);   // the spin keeps the body
         CueBus.Emit(this, "s1.cast", magnitude: BlushDuration);
     }
 
@@ -208,22 +257,27 @@ public partial class Pomegraknight : CharacterController
     {
         // A re-cast while one is spinning restarts it; the loop is only started once.
         if (_tornadoActive <= 0f)
+        {
             CueBus.Start(this, "s1.tornado", size: TornadoHalfW, magnitude: TornadoDuration,
                 extents: new Vector2(TornadoHalfW, TornadoHalfH));
+            _restZ = Sprite.ZIndex;
+            Sprite.ZIndex = SpinOverEffectsZ;
+        }
         _tornadoActive = TornadoDuration;
         _tornadoTickTimer = 0f;            // tick on the next frame
         _tornadoTicks = 0;
         SetDefenseSource("FireTornado", TornadoDefense);
-        // She spins in place, locked in the animation, for the whole 2.5 s (the GDD). The lock
-        // is hers alone: no other system sets ControlsLocked on her.
-        ControlsLocked = true;
-        PlayAnim("ignite", restart: true);   // NOTE(animation): a spin clip when one exists
+        // v0.15 (the owner: "she should be able to move when using that skill, or jump, just
+        // like normal"): no lock. She walks, jumps and turns as anywhere else and the box goes
+        // with her; her BA is ignored until the spin ends, E and Shift still go. Until v0.14 she
+        // spun in place, ControlsLocked for the 2.5 s.
+        PlayAnim("tornado_in", restart: true);
     }
 
     private void EndTornado()
     {
         _tornadoActive = 0f;
-        ControlsLocked = false;
+        Sprite.ZIndex = _restZ;
         ClearDefenseSource("FireTornado");
         CueBus.Stop(this, "s1.tornado");
     }
@@ -241,7 +295,7 @@ public partial class Pomegraknight : CharacterController
     private void UpdateTornado(float dt)
     {
         if (_tornadoActive <= 0f) return;
-        if (Dead) { EndTornado(); return; }   // a respawn must not wake up locked
+        if (Dead) { EndTornado(); return; }   // a respawn must not wake up spinning
         _tornadoActive -= dt;
         _tornadoTickTimer -= dt;
         if (_tornadoTickTimer <= 0f)
@@ -279,8 +333,9 @@ public partial class Pomegraknight : CharacterController
         _eCd = ScaleCooldown(ECooldown);
         _eTelegraph = 2.6f;
         // Erupt is a 1s idle-frame hold — Unity's erupt clip was empty (showed
-        // the default sprite), so this is a faithful port, not a placeholder.
-        PlayAnim("erupt", restart: true);
+        // the default sprite), so this is a faithful port, not a placeholder. Thrown from inside
+        // the Fire Tornado, the seeds fly out of the spin, which keeps the body (v0.15).
+        if (_tornadoActive <= 0f) PlayAnim("erupt", restart: true);
         _eruptionWave = 0;
         CueBus.Emit(this, "s2.cast", magnitude: _seedsPerWave.Length, direction: Vector2.Up,
             tag: IsBurning ? "burning" : null);
@@ -304,21 +359,32 @@ public partial class Pomegraknight : CharacterController
 
     private void SpawnSeedWave(int count)
     {
-        var waveHits = new HashSet<ulong>();       // shared: first hit 30, rest 6
         bool burning = IsBurning;                  // passive → burning seeds
-        Vector2 origin = FirePoint != null ? FirePoint.GlobalPosition
-                                           : GlobalPosition + new Vector2(0f, -Units.Px(0.625f));
-        Node container = GetParent();
+        Vector2 origin = SeedOrigin;
 
         // One cue for the whole fan — never one per seed (T40 §2).
         _eruptionWave++;
         CueBus.Emit(this, "s2.wave", variant: _eruptionWave, magnitude: count,
             direction: Vector2.Up, tag: burning ? "burning" : null, at: origin);
+        SpawnSeedFan(count, EConeMinDeg, EConeMaxDeg, burning, "s2.seed");
+    }
 
+    private Vector2 SeedOrigin => FirePoint != null ? FirePoint.GlobalPosition
+                                                    : GlobalPosition + new Vector2(0f, -Units.Px(0.625f));
+
+    /// <summary>A fan of seeds from the fire point, evenly over [min, max]° (world-space, CCW
+    /// from +X, Y up), sharing one hit registry: the first to strike a target deals 30, the
+    /// rest 6. E's waves and the ult's burst both throw them.</summary>
+    private void SpawnSeedFan(int count, float minDeg, float maxDeg, bool burning, string cueAction)
+    {
+        if (PomeSeedScene == null || GetParent() == null) return;
+        var waveHits = new HashSet<ulong>();       // shared: first hit 30, rest 6
+        Vector2 origin = SeedOrigin;
+        Node container = GetParent();
         for (int i = 0; i < count; i++)
         {
             float t = count > 1 ? (i + 0.5f) / count : 0.5f;
-            float deg = Mathf.Lerp(EConeMinDeg, EConeMaxDeg, t);
+            float deg = Mathf.Lerp(minDeg, maxDeg, t);
             float rad = Mathf.DegToRad(deg);
             // World cone is CCW-from-+X with Y up; Godot Y is down, so negate sin.
             Vector2 vel = new Vector2(Mathf.Cos(rad), -Mathf.Sin(rad)) * ESeedSpeed;
@@ -326,8 +392,76 @@ public partial class Pomegraknight : CharacterController
             var seed = PomeSeedScene.Instantiate<PomeSeed>();
             container.AddChild(seed);
             seed.GlobalPosition = origin;
-            seed.Init(vel, waveHits, burning, DamageDealtMultiplier, this);
+            seed.Init(vel, waveHits, burning, DamageDealtMultiplier, this, cueAction);
         }
+    }
+
+    // ── Pomegranate Drop — the Tab-in landing effect (v0.15) ──────────────
+    /// <summary>
+    /// She arrives hot: Burning for <see cref="LandingSelfBurn"/> s (her passive on — the 1.5×
+    /// combo, burning seeds) in a burst of fire <see cref="LandingRadius"/> round her: 20, a
+    /// 4 m/s shove outward and Burning on every hostile it catches. Deferred to the end of the
+    /// frame: the arena hydrates her from the run right after this hook (HP, cooldowns, the
+    /// ring), and the burst's ult charge must land after that, not under it.
+    /// </summary>
+    protected override void OnSwitchedIn() => Callable.From(LandingBurst).CallDeferred();
+
+    private void LandingBurst()
+    {
+        if (!IsInstanceValid(this) || !IsInsideTree() || Dead) return;
+        SetBurning(LandingSelfBurn);
+        CueBus.Emit(this, "switch.land", size: LandingRadius, magnitude: LandingDamage, direction: Vector2.Up);
+        FireBurst("switch.land", LandingRadius, LandingDamage, LandingPush, LandingBurn, HitWeight.Medium);
+        ShowBurst(LandingRadius);
+    }
+
+    /// <summary>A ring of fire from her centre: every hostile whose hit circle the circle
+    /// touches takes <paramref name="damage"/> (her ATK and buffs apply), a shove out and a
+    /// little up, and Burning. A field's hit: ranged, so she is never held for it.</summary>
+    private int FireBurst(string action, float radius, float damage, float push, float burn, HitWeight weight)
+    {
+        Vector2 origin = GlobalPosition;
+        int struck = 0;
+        foreach (ICombatTarget e in CombatTargets.HostileTo(GetTree(), Side))
+        {
+            Vector2 to = e.GlobalPosition - origin;
+            if (to.Length() > radius + e.HitRadius) continue;
+            Vector2 dir = to.LengthSquared() > 1f ? to.Normalized() : Vector2.Up;
+            Vector2 knock = (dir + new Vector2(0f, -0.35f)).Normalized() * push;
+            float dealt = e.TakeHit(new HitInfo(damage * DamageDealtMultiplier, knock)
+                .FromRanged(this, action, 0, weight), origin);
+            ReportDamageDealt(dealt);
+            if (burn > 0f) e.SetBurning(burn);
+            struck++;
+        }
+        return struck;
+    }
+
+    private void ShowBurst(float radius)
+    {
+        _burstTelegraph = 0.35f;
+        _burstTelegraphRadius = radius;
+    }
+
+    // ── Pome Grenade — the ultimate (v0.15, a PROPOSAL: Pomegraknight.gdd) ─
+    /// <summary>
+    /// "Grenade" is the pomegranate's own word. With a full ring she bursts like a ripe one:
+    /// <see cref="UltDamage"/> in <see cref="UltRadius"/>, an 8 m/s shove and
+    /// <see cref="UltBurn"/> s of Burning on every hostile caught; <see cref="UltSeeds"/>
+    /// burning seeds fly out over 20-160° (each lights a fire patch where it lands); and she is
+    /// alight for <see cref="UltSelfBurn"/> s. The whole ring is spent. Self-contained: no other
+    /// system knows of it.
+    /// </summary>
+    protected override void HandleSkillUlt()
+    {
+        if (UltCharge < MaxUltCharge || Dead || GetParent() == null) return;
+        DrainUltCharge(UltCharge);
+        SetBurning(UltSelfBurn);
+        if (_tornadoActive <= 0f) PlayAnim("ignite", restart: true);   // NOTE(animation): a burst clip
+        CueBus.Emit(this, "ult.cast", size: UltRadius, magnitude: UltDamage, direction: Vector2.Up);
+        FireBurst("ult.burst", UltRadius, UltDamage, UltPush, UltBurn, HitWeight.Massive);
+        SpawnSeedFan(UltSeeds, UltConeMinDeg, UltConeMaxDeg, burning: true, "ult.seed");
+        ShowBurst(UltRadius);
     }
 
     // ── Animation automata ───────────────────────────────────────────────
@@ -339,11 +473,24 @@ public partial class Pomegraknight : CharacterController
     {
         if (Dead) { PlayAnim("dead"); return; }              // holds last frame when done
 
+        // The Fire Tornado is the whole body for its 2.5 s, walking, jumping or standing (v0.15):
+        // the owner's take cut in three — the sword drawn and the wind-up, the burning
+        // pomegranate spinning, and the spin falling away into embers over its last third of a
+        // second (after its last tick). Ahead of the one-shot latch, so the Blush roar still
+        // playing when it starts gives way at once. Each part is asked for once: a clip that
+        // does not loop is not restarted because it ended a frame early (KNOWLEDGE v0.12.17).
+        if (_tornadoActive > 0f)
+        {
+            float elapsed = TornadoDuration - _tornadoActive;
+            string part = _tornadoActive <= _tornadoOutSeconds ? "tornado_out"
+                        : elapsed < _tornadoInSeconds ? "tornado_in" : "tornado_loop";
+            if (LastAnim != part) PlayAnim(part);
+            return;
+        }
+
         // A latched one-shot (slash/ignite/erupt) keeps playing to completion
         // before the state machine falls back to movement/idle.
         if (OneShots.Contains(LastAnim) && Anim != null && Anim.IsPlaying()) return;
-
-        if (_tornadoActive > 0f) { PlayAnim("tornado"); return; }   // loops
 
         if (!IsOnFloor()) { PlayAnim("jump"); return; }             // non-loop; holds last frame airborne
 
@@ -369,6 +516,11 @@ public partial class Pomegraknight : CharacterController
                                  new Vector2(TornadoHalfW * 2f, TornadoHalfH * 2f));
             DrawRect(rect, new Color(1f, 0.4f, 0.1f, 0.95f), false, Units.ViewPx(3f));
         }
+
+        // The landing's / the ult's burst, for a moment: its real radius.
+        if (_burstTelegraph > 0f)
+            DrawArc(Vector2.Zero, _burstTelegraphRadius, 0f, Mathf.Tau, 64,
+                new Color(1f, 0.45f, 0.15f, 0.9f * _burstTelegraph / 0.35f), Units.ViewPx(3f));
 
         // E launch cone (during the eruption).
         if (_eTelegraph > 0f)

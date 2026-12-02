@@ -1068,9 +1068,12 @@ public partial class FeedbackCheck : Node
         Expect(Count(_cues, "pomegraknight", "s2.wave") == 3, "pome: three waves are three cues");
         int launchCues = Count(_cues, "pomegraknight", "s2.cast") + Count(_cues, "pomegraknight", "s2.wave");
         int otherHers = 0;
+        // A burning seed that comes down lights a fire patch, told once as it catches (v0.15): one
+        // per patch, never per seed — a seed landing on a live patch renews it silently.
         foreach (Cue cue in _cues)
-            if (cue.Owner == "pomegraknight" && cue.Action != "s2.cast" && cue.Action != "s2.wave" && cue.Action != "s2.seed.expire") otherHers++;
-        Expect(otherHers == 0, $"pome: the eruption raised {otherHers} cues of hers that are neither s2.cast, s2.wave nor a seed's end");
+            if (cue.Owner == "pomegraknight" && cue.Action != "s2.cast" && cue.Action != "s2.wave" && cue.Action != "s2.seed.expire"
+                && cue.Action != "s2.patch.lit") otherHers++;
+        Expect(otherHers == 0, $"pome: the eruption raised {otherHers} cues of hers that are neither s2.cast, s2.wave, a seed's end nor a fire catching");
         Expect(launchCues == 4, $"pome: launching 24 seeds raised {launchCues} cues — s2.cast and three waves, never one per seed");
         for (int i = 0; i < 60 * 7 && CountSeeds(stage) > 0; i++)
         {
