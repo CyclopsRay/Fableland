@@ -541,8 +541,11 @@ public partial class FlowCheck : Node
         var pome = (Pomegraknight)Fighter(stage, "Pomegraknight", new Vector2(1000f * Dp, FloorY - 32f * Dp), out VirtualPad pad);
         CharacterController dummy = Dummy(stage, new Vector2(1000f * Dp + Units.Px(2.5f), FloorY - 32f * Dp));
         var hits = new List<string>();
+        int tickCues = 0;
         void Heard(HitCue hit) { if (hit.Victim == dummy) hits.Add(hit.AttackAction); }
+        void Ticked(Cue cue) { if (cue.Source == pome && cue.Action == "s1.tornado.tick") tickCues++; }
         CueBus.HitLanded += Heard;
+        CueBus.Raised += Ticked;
         try
         {
             await Ticks(20);
@@ -578,7 +581,9 @@ public partial class FlowCheck : Node
             int ticks = hits.FindAll(action => action == "s1.tornado").Count;
             bool burning = (dummy.FeedbackState & FeedbackState.Burning) != 0;
             Expect(spinning && !locked, $"tornado: the press after Blush must start the Fire Tornado and leave her free (spinning {spinning}, locked {locked}) (#15, v0.15)");
-            Expect(!slashed && ticks >= 4, $"tornado: it must replace Slash 1, not come on top of it (a slash hit: {slashed}; {ticks} tornado ticks) (#15)");
+            // The box goes with her (v0.15): the jump lifts it off the dummy for a tick or two, so
+            // all five ticks must be raised and at least two must land on him.
+            Expect(!slashed && tickCues == 5 && ticks >= 2, $"tornado: it must replace Slash 1, not come on top of it (a slash hit: {slashed}; {tickCues} ticks, {ticks} on the dummy) (#15)");
             Expect(walked > Units.Px(1.5f) && rose > Units.Px(2f) && stillSpinning,
                 $"tornado: she must walk and jump while it spins — walked {M(walked)} m, rose {M(rose)} m, still spinning {stillSpinning} (v0.15)");
             Expect(!burning && !pome.ControlsLocked, $"tornado: it sets nothing burning (burning {burning}) and never locks her (locked {pome.ControlsLocked})");
@@ -587,6 +592,7 @@ public partial class FlowCheck : Node
         finally
         {
             CueBus.HitLanded -= Heard;
+            CueBus.Raised -= Ticked;
         }
         await Strike(stage);
     }
