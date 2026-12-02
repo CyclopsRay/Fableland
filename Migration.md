@@ -9,6 +9,103 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.5** — **Cleopastar's v0.15 pass: 7 m/s, small stars through platforms, the Eye of Ra (E),
+  the Duat Gate (Q), Royal Audience** (2026-12-02). The owner: "Her E becomes a real sun, that
+  [pulls] all the stars and foes around it towards it … Her ult change to pop out blackholes … the
+  ratio in the sub realm is 0.5 … Everyone can enter the blackhole for 3s … a white hole … Inside
+  the blackhole, Cleo can still fire stars, but in the main realm it will be replaced by a straight
+  line laser … If anything unclear, you can just design it yourself, then let's discuss." Merged
+  `claude/v015-cleo-121153` (`6255c7a`); one conflict (both sides adding hit rows in
+  `VfxTable.Hits`), both kept:
+  - **Speed** 7 m/s; **stars** drawn 0.8 m (a star-fruit slice), 2 m foe trigger, a 0.2 m terrain
+    probe on Ground only (one-way platforms are crossed); the foe that sets a star off always takes
+    its blast.
+  - **Eye of Ra** (E, `CleoSun`): the star nearest her aim becomes a sun; stars at rest within
+    10 m drift in at 1.5 m/s, foes within 3 m are pulled at 4 m/s; up to 4 absorbed (level 5),
+    growing in size, ranges, pull and damage (ticks 10 → 25); flares on E again or after 8 s.
+  - **Duat Gate** (Q, `CleoBlackhole` + realm `realm.pl.duat`, ratio 0.5): drifts 1.5 m/s along
+    her aim for 10 s through everything; anyone who touches it rides 3 s, once, in a zero-gravity
+    void whose view is the battlefield in windows on black; faint starlight marks each rider's way
+    out; out through a white hole (3 m, 40, 8 m/s); she comes out with 5 gliding stars; her BA
+    inside is a laser on the battlefield (0.6 s warning, 1.2 m wide, 70, to the map's edge, through
+    anything).
+  - **Royal Audience** (Tab-in): foes within 3.5 m kneel 0.5 s and take 20.
+  - Realm engine: `RealmDef` flags `BorderExit` / `OneRideEach` / `Window`, `RealmInstance` events
+    and ride hand-over, `RealmView` hides the battlefield's backdrop inside a realm. VFX/SFX/feel
+    rows for every cue; star and sun sprites (`Tools/cleo_fx/cleo_fx.py`). GDD v3.0. New check
+    `res://Scenes/Dev/CleopastarCheck.tscn` (43); `RealmCheck` gains a passage probe. Record:
+    `Docs/_handoff/cleo.md`.
+- **0.15.4** — **Pixolotl's v0.15 pass (everything but Shift): 7 m/s, bubbles that catch foes wide
+  and pass platforms, her art and sounds, a Tab-arrival bubble, a floaty fall, a proposed ult**
+  (2026-12-02). The owner: "Pixo and Cleo are moving too fast … their bullets are too big, sometimes
+  collide with the platform and then disappear … detection range to foes should be big, but
+  detection for grounds should be smaller … bullets should go through the platforms." Merged
+  `claude/v015-pixo-0a1deb` (`9db82c7`), no conflict:
+  - **Speed** 10 → 7 m/s (E's 1.5× local time makes it 10.5).
+  - **Bubbles:** drawn 0.9 m (Unity's own bubble art, cut by `Tools/pixolotl/cut_bubbles.py`), a
+    2 m foe trigger (her coverage unchanged), a 0.4 m terrain core on Ground only — one-way
+    platforms are passed, solid ground pops; named hit `ba.bubble`; a pop cue.
+  - **Burbuja de Llegada** (Tab-in): a 2.6 m bubble for 2 s swallows the first hit whole, then pops
+    for 20 within 2.5 m. **Floating identity:** 0.45 gravity when falling in the open (Down cancels
+    it) and a drawn 0.2 m hover over a shadow; her collider is unchanged.
+  - **Tiempo Muerto (a proposal):** the full ring; a wave to 8 m seals foes out of time (10, stunned
+    and silenced to the end), 3.4 s later every seal pops for 60. Unity's unused `Pixo_super` sheet
+    is its pose.
+  - VFX/SFX rows for every cue but Shift's. GDD v1.4 (not its Shift section). New check
+    `res://Scenes/Dev/PixolotlKitCheck.tscn` (49). Record: `Docs/_handoff/pixo.md`.
+  - **Integrator:** the boss check's slope climb in "the fight" (its player is the arena's
+    Pixolotl) failed every run on the merged tree: she was set down from a height and was still
+    falling inside the counted stretch at her new speed and fall. The probe now counts from her
+    first tick on the slope (KNOWLEDGE v0.15.4).
+- **0.15.3** — **PumpKing's v0.15 pass: the head bursts on contact, Shift is an invincible soul
+  that blows the head at once, and a plan for his head on his body** (2026-12-02). The owner: "His
+  head is not attached to the body … give me a plan … (only plan is enough) … For his BA, let's
+  remove the bouncing effect. It explode on hit. For his shift … He gain invincibility, and his head
+  explode immediately once he use the skill." Merged `claude/v015-pumpking-9cad91` (`35a00d2`), no
+  conflict:
+  - **The plan, not built:** `Docs/Art/PumpKingHead.md` with contact sheets of every head stage on
+    every body frame (`Docs/_handoff/pumpking/head_*.png`, `Tools/pumpking_head/contact_sheets.py`).
+    Recommended: grow the head about its jaw (it sinks up to 21 px at five pumps today), key a collar
+    socket into every clip, draw the collar in front of the head from the body's own frames, then a
+    capped spring — no new animation, no rig.
+  - **BA:** the head is a lobbed bomb that goes off on its first contact (a foe, ground, walls,
+    ceilings; a one-way platform only from above); BA again = an air burst; no bounce, roll or
+    still-timer; 4 s lifetime; the 3 m / 50 / 15 m/s blast unchanged.
+  - **Shift:** no windup; the head in flight bursts where it is, else the one on his neck at his
+    neck (a real blast), then a 4 s invincible headless soul at 8 m/s; cooldown 14 s. The boss lost
+    "detonate" and "call back" (his heads reach ~12 m from the balcony now).
+  - **Tab-in "Make Way for the King":** foes within 3 m shoved out at 15 m/s, no damage, +1 pump.
+  - A VFX, sound and feel row for every cue of his kit and the Black Prison's; the prison's pumpkins
+    wear his head's still. GDD v1.8; FOES §8.3/§8.5; `Docs/Feedback.gdd` §6.
+  - Capture tool `Scenes/Dev/PumpKingShots.tscn`. Record: `Docs/_handoff/pumpking.md`.
+  - **Integrator:** with two kits' sounds merged, the audio memory passed 8 MB (8.07), as
+    `Docs/Audio.gdd` §11 foresaw; the budget is now 9 MB and the five protagonists' share 4.5 MB
+    (decision in §15; the party hold of §14 stays the way back). The boss check's prison probe waits
+    on frames after a tap (it failed once in three on the merged tree).
+- **0.15.2** — **Pomegraknight's v0.15 pass: the owner's Fire Tornado clip, a spin she moves in,
+  higher seeds, burning ground** (2026-12-02). The owner's v0.15 brief ("Pomo: Here comes the new
+  animation of her fire swirl … she should be able to move when using that skill, or jump, just
+  like normal. Pomo's seed (E skill) current height is too low. And also if she is burning, her
+  seeds should also burn the ground"; plus effects, sounds, missing sprites and "make their design
+  complete" for every protagonist but Sifu; "You are in charge of everything"). Run as five
+  parallel sessions from `claude/v0-15-protagonist-perf-737039`; this is the first landing, with
+  the lead's `c772692` (a virtual `CharacterController.OnSwitchedIn()` for each kit's Tab arrival).
+  Merged `claude/v015-pomo-733a20` (`85f334e`), no conflict:
+  - **The spin:** the owner's Rika take (copied to `Pome_tornado/_rika/tornado_owner.png`, a new
+    path so the main checkout's untracked original never collides) cut into `tornado_in` /
+    `tornado_loop` / `tornado_out`; no control lock — she walks, jumps, turns and drops through
+    platforms while the 8 × 2.5 m box goes with her; BA is held mid-spin, E/Shift/Tab/ult still
+    work; her sprite draws over the effects while she spins.
+  - **Seeds:** 18.2 m/s under 30 m/s² on a 70°–110° fan (was 10 m/s, 37.5, 50°–130°): the upright
+    seed rises 5.4 m above the fire point; the fan lands 0.8–6.9 m from her.
+  - **Fire patches** (`PomeFirePatch`): a burning seed coming down on Ground or a Platform lights
+    1.5 × 0.6 m for 3 s that sets bodies hostile to the seed's side Burning 1.5 s (refreshed every
+    0.25 s); no stacking, a seed within 1 m of a live patch renews it, at most 12.
+  - **Presentation:** rows for every new cue; a ruby aril seed sprite and its burning look, the
+    patch's four frames (`Tools/pome_art/draw.py`, $0).
+  - **Design:** Tab-in **Pomegranate Drop** (she lands Burning; 3 m burst, 20, Burning 2 s) and a
+    **proposed** ult, **Pome Grenade** (80 in 5 m, 16 burning seeds) for the owner to judge.
+  - New check `res://Scenes/Dev/PomeCheck.tscn` (27). Record: `Docs/_handoff/pomo.md`.
 - **0.15.1** — **GPT Image 2.5 through OpenAI's API, without Tripo** (2026-12-02).
   - **Why:** Tripo was down to 240 credits. The owner asked: "what is the cheapest, and more
     reliable, easiest way", then said "Yes, write it" and "Yes, land it".

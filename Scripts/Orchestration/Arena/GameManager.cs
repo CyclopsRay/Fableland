@@ -344,7 +344,7 @@ public partial class GameManager : Node2D
         _realmSpaces = new ArenaRealmSpaces { Name = "RealmSpaces" };
         AddChild(_realmSpaces);
         _realmSpaces.Prepare(realms, main);
-        RealmView.Attach(this, _realmSpaces, _mainParallax, limits, _world);
+        RealmView.Attach(this, _realmSpaces, _mainParallax, limits, _world, GetNodeOrNull<ColorRect>("Background"));
     }
 
     /// <summary>

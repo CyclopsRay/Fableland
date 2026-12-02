@@ -170,9 +170,33 @@ public static class VfxTable
         .Add("pomegraknight", "ba", Hit("pome_slash_hit"))
         .Add("pomegraknight", "s1.tornado", Hit("pome_tornado_hit", 0.9f, VfxElement.Fire, ownerColours: false, flourishOneIn: 0))
         .Add("pomegraknight", "s2.seed", Hit("pome_seed_hit", 0.85f))
+        .Add("pomegraknight", "switch.land", Hit("pome_landing_hit", 0.9f, VfxElement.Fire, ownerColours: false))      // v0.15
+        .Add("pomegraknight", "ult.burst", Hit("pome_grenade_hit", 1.2f, VfxElement.Fire, ownerColours: false, flourishOneIn: 0))
+        .Add("pomegraknight", "ult.seed", Hit("pome_grenade_seed_hit", 0.85f))
+        // Cleopastar (v0.15, Cleopastar.gdd v3): a star's blast, a glider's, the sun's burn, the
+        // white hole, the laser and her landing — gold on gold with her teal, light not impact.
+        .Add("cleopastar", "ba.star", Hit("cleo_star_hit", 0.9f, VfxElement.Light))
+        .Add("cleopastar", "s1.glide", Hit("cleo_glide_hit", 1.05f, VfxElement.Light))
+        .Add("cleopastar", "s2.flare", Hit("cleo_flare_hit", 0.85f, VfxElement.Fire, ownerColours: false, flourishOneIn: 0))
+        .Add("cleopastar", "ult.whitehole", Hit("cleo_whitehole_hit", 1.2f, VfxElement.Light, flourishOneIn: 0))
+        .Add("cleopastar", "ult.laser", Hit("cleo_laser_hit", 1.3f, VfxElement.Light, flourishOneIn: 0))
+        .Add("cleopastar", "switch.land", Hit("cleo_audience_hit", 0.8f, VfxElement.Light, flourishOneIn: 0))
         // PumpKing — the head, and the roster's heaviest beat.
         .Add("pumpking", "ba.head", Hit("pumpking_head_hit"))
+        .Add("pumpking", "ult.pumpkin", Hit("pumpking_pumpkin_hit", 0.8f, flourishOneIn: 0))
+        .Add("pumpking", "ult.blast", Hit("pumpking_ult_blast_hit", 1.3f))
         .Add("pumpking", "ba.explode", Hit("pumpking_blast_hit", 1.2f))
+        // Pixolotl (v0.15) — her bubbles, her arrival's pop, the ultimate's seal and its pop.
+        .Add("pixolotl", "ba.bubble", Hit("pixo_bubble_hit", 0.8f, VfxElement.Water))
+        .Add("pixolotl", "arrival.pop", Hit("pixo_arrival_hit", 0.9f, VfxElement.Water, flourishOneIn: 0))
+        .Add("pixolotl", "ult.seal", Hit("pixo_seal_hit", 0.9f, VfxElement.Light, flourishOneIn: 0))
+        .Add("pixolotl", "ult.pop", new VfxDef
+        {
+            // Time comes back and each seal bursts: the strip in her time cyan (pixo_seal_pop.png),
+            // about a seal across, with the hit's own spark.
+            Id = "pixo_seal_pop", Archetype = VfxArchetype.ExpirePop, Size = 36f, Priority = VfxPriority.Confirm,
+            ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1, Layers = new[] { Hit("pixo_seal_pop_hit", 1.1f, VfxElement.Light) },
+        })
         // Foes.
         .Add(CueOwners.Any, "contact", Hit("contact_hit", 0.9f, layers: new[] { GroundDust }, flourishOneIn: 0))
         .Add("seagull", "s2.dash", Hit("seagull_dash_hit", 1.1f, flourishOneIn: 0))
@@ -378,16 +402,260 @@ public static class VfxTable
             Id = "pome_seed_expire", Archetype = VfxArchetype.ExpirePop, Size = 7f, Priority = VfxPriority.Cosmetic,
             Modifiers = new[] { WhenBurningTag },
         })
+        // v0.15: a burning seed lights the ground. The fire that lasts is the patch's own
+        // sprite (PomeFirePatch: four frames, grown in and faded out), so its loop, s2.patch,
+        // has no row here (a field mark drew dark strokes over the flames); this is the flare
+        // as it catches.
+        .Add("pomegraknight", "s2.patch.lit", new VfxDef
+        {
+            Id = "pome_fire_patch_lit", Archetype = VfxArchetype.Sting, SizeFrom = VfxSizeFrom.CueSize, Scale = 0.8f, Element = VfxElement.Fire,
+            OwnerColours = false, Priority = VfxPriority.Cosmetic,
+        })
+        // Pomegranate Drop, her Tab-in: a burst of fire on its real radius, seeds flung out.
+        .Add("pomegraknight", "switch.land", new VfxDef
+        {
+            Id = "pome_landing", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Fire,
+            OwnerColours = false, Follow = true, Priority = VfxPriority.Confirm, ScaleJitter = 0f,
+            Layers = new[] { new VfxDef { Id = "pome_landing_seeds", Archetype = VfxArchetype.Trail, Size = 44f, Priority = VfxPriority.Cosmetic } },
+        })
+        // Pome Grenade (the proposed ult): the pomegranate bursts, to exactly its radius.
+        .Add("pomegraknight", "ult.cast", new VfxDef
+        {
+            Id = "pome_grenade", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Fire,
+            OwnerColours = false, Follow = true, Priority = VfxPriority.Critical, ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
+            Layers = new[]
+            {
+                new VfxDef { Id = "pome_grenade_ring", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Fire,
+                             OwnerColours = false, Priority = VfxPriority.Confirm, ScaleJitter = 0f, RotJitterDeg = 0f },
+                new VfxDef { Id = "pome_grenade_seeds", Archetype = VfxArchetype.Trail, Size = 64f, Priority = VfxPriority.Cosmetic },
+            },
+        })
         // Any projectile that dies on terrain and has no row of its own.
         .Add(CueOwners.Projectile, "s2.seed.expire", new VfxDef { Id = "projectile_expire", Archetype = VfxArchetype.ExpirePop, Size = 7f, Priority = VfxPriority.Cosmetic })
 
+        // ── Cleopastar (v0.15, Cleopastar.gdd v3 "Feedback") ───────────────────
+        // Her star, sun, blackhole, white hole and laser draw themselves; these rows are the
+        // beats around them, in her poster medium, her gold and teal.
+        .Add("cleopastar", "ba.shot", new VfxDef
+        {
+            // "A single, precise outward gesture": a glint at her hand, nothing more.
+            Id = "cleo_flick", Archetype = VfxArchetype.Shine, Size = 9f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic,
+        })
+        .Add("cleopastar", "ba.star.burst", new VfxDef
+        {
+            // To exactly its 2 m blast. A glider's (variant 1) is brighter and has a second ring.
+            Id = "cleo_star_burst", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Light,
+            Priority = VfxPriority.Confirm, ScaleJitter = 0f, Variants = 3,
+            Modifiers = new[] { new VfxModifier { Stage = 1, Scale = 1.05f, Count = 1.4f, Flags = VfxFlags.Double } },
+        })
+        .Add("cleopastar", "ba.star.fade", new VfxDef
+        {
+            Id = "cleo_star_fade", Archetype = VfxArchetype.ExpirePop, Size = 6f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic,
+        })
+        .Add("cleopastar", "s1.cast", new VfxDef
+        {
+            Id = "cleo_decree_cast", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.2f, Follow = true,
+            Anchor = -1f, Element = VfxElement.Light, Priority = VfxPriority.Confirm,
+        })
+        .Add("cleopastar", "s2.cast", new VfxDef
+        {
+            Id = "cleo_ra_cast", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.4f, Follow = true,
+            Element = VfxElement.Fire, OwnerColours = false, Priority = VfxPriority.Confirm,
+        })
+        .Add("cleopastar", "s2.recast", new VfxDef
+        {
+            Id = "cleo_ra_recast", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 0.9f, Follow = true,
+            Anchor = -1f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic,
+        })
+        .Add("cleopastar", "s2.absorb", new VfxDef
+        {
+            // A star taken into the sun: a closing ring and a glint, bigger as it grows.
+            Id = "cleo_absorb", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.8f, Flags = VfxFlags.Reverse,
+            Element = VfxElement.Light, Priority = VfxPriority.Confirm, ScaleJitter = 0f,
+            Layers = new[] { new VfxDef { Id = "cleo_absorb_glint", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.2f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic } },
+        })
+        .Add("cleopastar", "s2.flare", new VfxDef
+        {
+            // The sun bursting: to exactly its burn's reach.
+            Id = "cleo_flare", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Fire,
+            OwnerColours = false, Flags = VfxFlags.Big, Priority = VfxPriority.Critical, ScaleJitter = 0f,
+        })
+        .Add("cleopastar", "s2.flare.tick", new VfxDef
+        {
+            Id = "cleo_flare_tick", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Fire,
+            OwnerColours = false, Priority = VfxPriority.Confirm, ScaleJitter = 0f, RotJitterDeg = 0f,
+        })
+        .Add("cleopastar", "ult.cast", new VfxDef
+        {
+            Id = "cleo_duat_cast", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.6f, Follow = true,
+            Element = VfxElement.Light, Priority = VfxPriority.Critical,
+        })
+        .Add("cleopastar", "ult.swallow", new VfxDef
+        {
+            // A body falls in: a ring closing on the hole, its pieces drawn inward.
+            Id = "cleo_swallow", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Scale = 2.4f,
+            Flags = VfxFlags.Reverse | VfxFlags.Converge, Element = VfxElement.Light, Priority = VfxPriority.Critical, ScaleJitter = 0f,
+        })
+        .Add("cleopastar", "ult.whitehole", new VfxDef
+        {
+            // A rider comes out: the blast to exactly its 3 m, light pouring outward.
+            Id = "cleo_whitehole", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Light,
+            Flags = VfxFlags.Big, Priority = VfxPriority.Critical, ScaleJitter = 0f,
+        })
+        .Add("cleopastar", "ult.burst", new VfxDef
+        {
+            // Her five stars leaving the white hole: one fan for all five.
+            Id = "cleo_burst_fan", Archetype = VfxArchetype.Trail, Size = 44f, Element = VfxElement.Light, Priority = VfxPriority.Confirm,
+        })
+        .Add("cleopastar", "ult.laser.fire", new VfxDef
+        {
+            // The laser draws its beam; this is the flash at its source.
+            Id = "cleo_laser_flash", Archetype = VfxArchetype.Burst, Size = 26f, Element = VfxElement.Light, Priority = VfxPriority.Critical,
+        })
+        .Add("cleopastar", "ult.flick", new VfxDef
+        {
+            Id = "cleo_void_flick", Archetype = VfxArchetype.Shine, Size = 12f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic,
+        })
+        .Add("cleopastar", "ult.close", new VfxDef
+        {
+            Id = "cleo_duat_close", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.5f, Flags = VfxFlags.Reverse,
+            Element = VfxElement.Light, Priority = VfxPriority.Confirm, ScaleJitter = 0f,
+        })
+        .Add("cleopastar", "switch.land", new VfxDef
+        {
+            // Royal Audience: a ring of light out to exactly its 3.5 m, and a glint at her crown.
+            Id = "cleo_audience", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Light,
+            Priority = VfxPriority.Critical, ScaleJitter = 0f, RotJitterDeg = 0f,
+            Layers = new[] { new VfxDef { Id = "cleo_audience_crown", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.1f, Follow = true, Anchor = -1f, Element = VfxElement.Light, Priority = VfxPriority.Confirm } },
+        })
+
         // ── PumpKing's head ─────────────────────────────────────────────────────
+        // v0.15: his kit's own cues (PumpKing.gdd, Presentation), then the blast itself.
+        .Add("pumpking", "ba.throw", new VfxDef
+        {
+            // The head leaving his neck: a short fan of streaks along the throw.
+            Id = "pumpking_throw", Archetype = VfxArchetype.Trail, Size = 30f, Element = VfxElement.Smoke,
+            Priority = VfxPriority.Cosmetic, Cooldown = 0.1f,
+        })
+        .Add("pumpking", "s1.cast", new VfxDef
+        {
+            // The soul leaving his coat (the head's blast is its own row, tagged "soul").
+            Id = "pumpking_soul_out", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.6f,
+            Element = VfxElement.Smoke, Follow = true, Priority = VfxPriority.Confirm,
+        })
+        .Add("pumpking", "s1.soul", new VfxDef
+        {
+            // Worn for the whole flight: an invincible soul must read as untouchable.
+            Id = "pumpking_soul", Archetype = VfxArchetype.StatusLoop, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.15f,
+            Element = VfxElement.Smoke, Follow = true, Priority = VfxPriority.Critical, Variants = 1, ScaleJitter = 0f, RotJitterDeg = 0f,
+        })
+        .Add("pumpking", "s1.end", new VfxDef
+        {
+            Id = "pumpking_soul_in", Archetype = VfxArchetype.SpawnPop, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.3f,
+            Element = VfxElement.Smoke, Follow = true, Priority = VfxPriority.Confirm,
+        })
+        .Add("pumpking", "s2.pump", new VfxDef
+        {
+            // At his head: a glint that grows with the shell (20 → 100).
+            Id = "pumpking_pump", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.Magnitude, MagLo = 20f, MagHi = 100f,
+            SizeMin = 18f, SizeMax = 40f, Element = VfxElement.Light, Follow = true, Priority = VfxPriority.Confirm,
+        })
+        .Add("pumpking", "shield.hit", new VfxDef
+        {
+            // The shell takes a blow at his head; the blow that empties it cracks it.
+            Id = "pumpking_shell_hit", Archetype = VfxArchetype.Ring, Size = 22f, Element = VfxElement.Light,
+            Follow = true, Priority = VfxPriority.Confirm, Cooldown = 0.08f,
+            ByTag = new[] { ("break", new VfxDef { Id = "pumpking_shell_break", Archetype = VfxArchetype.Burst, Size = 30f, Element = VfxElement.Light, Follow = true, Priority = VfxPriority.Critical, ScaleJitter = 0f }) },
+        })
+        .Add("pumpking", "switch.land", new VfxDef
+        {
+            // "Make way for the King": a shockwave to the real 3 m his shove reaches, and dust.
+            Id = "pumpking_land", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Dust,
+            Priority = VfxPriority.Confirm, ScaleJitter = 0f, RotJitterDeg = 0f, Layers = new[] { GroundDust },
+        })
+        // The Black Prison (Feedback.gdd §6.6): placeholders in his scratchboard until its art exists.
+        .Add("pumpking", "ult.cast", new VfxDef { Id = "pumpking_prison_cast", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.8f, Element = VfxElement.Danger, Follow = true, Priority = VfxPriority.Confirm })
+        .Add("pumpking", "ult.warn", new VfxDef { Id = "pumpking_prison_warn", Archetype = VfxArchetype.Telegraph, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Danger, Priority = VfxPriority.Critical, Variants = 1, ScaleJitter = 0f, RotJitterDeg = 0f })
+        .Add("pumpking", "ult.prison", new VfxDef { Id = "pumpking_prison", Archetype = VfxArchetype.FieldLoop, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Smoke, Priority = VfxPriority.Cosmetic, Variants = 1, ScaleJitter = 0f, RotJitterDeg = 0f })
+        .Add("pumpking", "ult.pumpkin", new VfxDef { Id = "pumpking_pumpkin_grow", Archetype = VfxArchetype.SpawnPop, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.4f, Element = VfxElement.Leaf, Priority = VfxPriority.Cosmetic })
+        .Add("pumpking", "ult.pumpkin.splat", new VfxDef { Id = "pumpking_pumpkin_splat", Archetype = VfxArchetype.ExpirePop, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.2f, Element = VfxElement.Fire, Priority = VfxPriority.Cosmetic })
+        .Add("pumpking", "ult.recast", new VfxDef { Id = "pumpking_recast", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.4f, Element = VfxElement.Danger, Follow = true, Priority = VfxPriority.Confirm, Flags = VfxFlags.Converge })
+        .Add("pumpking", "ult.mouth", new VfxDef { Id = "pumpking_mouth", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Light, Priority = VfxPriority.Confirm, Flags = VfxFlags.Reverse })
+        .Add("pumpking", "ult.blink", new VfxDef { Id = "pumpking_blink", Archetype = VfxArchetype.Trail, Size = 36f, Element = VfxElement.Smoke, Priority = VfxPriority.Confirm })
+        .Add("pumpking", "ult.blast", new VfxDef { Id = "pumpking_ult_blast", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Fire, Priority = VfxPriority.Critical, Flags = VfxFlags.Big, ScaleJitter = 0f })
         .Add(CueOwners.Any, "ba.explode", new VfxDef
         {
-            // To exactly the blast radius. A head that only pops ("dud") is a small pop.
+            // To exactly the blast radius. The one his soul's leaving sets off (Shift, tag "soul",
+            // v0.15) is the same blast in smoke. (Until v0.15 a head that went off with no blast
+            // was "dud", a small pop; no head does now.)
             Id = "blast", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Priority = VfxPriority.Critical,
             ScaleJitter = 0f, Variants = 3, Flags = VfxFlags.Big,
-            ByTag = new[] { ("dud", new VfxDef { Id = "blast_dud", Archetype = VfxArchetype.ExpirePop, Size = 16f, Priority = VfxPriority.Confirm }) },
+            ByTag = new[] { ("soul", new VfxDef { Id = "blast_soul", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Smoke, Priority = VfxPriority.Critical, ScaleJitter = 0f, Variants = 3, Flags = VfxFlags.Big }) },
+        })
+
+        // ── Pixolotl, pixel art (v0.15; Shift's rows are pixo-rewind's) ───────────
+        .Add("pixolotl", "ba.volley", new VfxDef
+        {
+            // One puff at her gills for the six — the bubbles themselves are the projectiles.
+            Id = "pixo_gills", Archetype = VfxArchetype.Ring, Size = 12f, Element = VfxElement.Water,
+            Priority = VfxPriority.Cosmetic, ScaleJitter = 0f, RotJitterDeg = 0f,
+        })
+        .Add("pixolotl", "ba.bubble.pop", new VfxDef
+        {
+            // Unity's crack-and-burst (Assets/Vfx/pixel/pixo_bubble_pop.png) on the drawn bubble: a
+            // frame of the strip is 1.5 bubbles across (Tools/pixolotl/cut_bubbles.py).
+            Id = "pixo_bubble_pop", Archetype = VfxArchetype.ExpirePop, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.5f,
+            Priority = VfxPriority.Cosmetic, ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
+        })
+        .Add("pixolotl", "e.cast", new VfxDef
+        {
+            Id = "pixo_overcharge", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.4f,
+            Element = VfxElement.Light, Follow = true, Priority = VfxPriority.Confirm,
+        })
+        .Add("pixolotl", "e.overcharge", new VfxDef
+        {
+            // For as long as her clock runs fast: a field on her own box (the pixel medium boxes it).
+            Id = "pixo_overcharge_field", Archetype = VfxArchetype.FieldLoop, SizeFrom = VfxSizeFrom.CueExtents,
+            Element = VfxElement.Light, Follow = true, Priority = VfxPriority.Cosmetic, ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
+        })
+        .Add("pixolotl", "e.end", new VfxDef
+        {
+            Id = "pixo_overcharge_end", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.1f,
+            Element = VfxElement.Light, Follow = true, Priority = VfxPriority.Cosmetic, ScaleJitter = 0f, RotJitterDeg = 0f,
+        })
+        .Add("pixolotl", "arrival", new VfxDef
+        {
+            // A Tab switch-in: she lands sealed in a bubble (gameplay draws the bubble itself).
+            Id = "pixo_arrival", Archetype = VfxArchetype.SpawnPop, SizeFrom = VfxSizeFrom.CueSize, SizeMax = 96f,
+            Element = VfxElement.Water, Follow = true, Priority = VfxPriority.Confirm, ScaleJitter = 0f, RotJitterDeg = 0f,
+        })
+        .Add("pixolotl", "arrival.pop", new VfxDef
+        {
+            // The bubble's strip (pixo_arrival_pop.png) on the bubble around her; one that swallowed
+            // a hit also shines.
+            Id = "pixo_arrival_pop", Archetype = VfxArchetype.ExpirePop, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.5f, SizeMax = 96f,
+            Priority = VfxPriority.Confirm, ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
+            Modifiers = new[]
+            {
+                new VfxModifier
+                {
+                    Tag = "blocked",
+                    Add = new VfxDef { Id = "pixo_block_shine", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.CueSize,
+                        SizeMax = 96f, Element = VfxElement.Light, Priority = VfxPriority.Confirm },
+                },
+            },
+        })
+        .Add("pixolotl", "ult.cast", new VfxDef
+        {
+            // Tiempo Muerto: one ring to exactly the radius whose foes were stopped.
+            Id = "pixo_timeout", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, SizeMax = 300f,
+            Element = VfxElement.Light, Priority = VfxPriority.Critical, Flags = VfxFlags.Big,
+            ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
+        })
+        .Add("pixolotl", "ult.resume", new VfxDef
+        {
+            Id = "pixo_time_in", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.2f,
+            Element = VfxElement.Light, Follow = true, Priority = VfxPriority.Confirm,
         })
 
         // ── world (§6.4): the arena's medium ────────────────────────────────────

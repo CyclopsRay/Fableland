@@ -1,0 +1,45 @@
+{
+  "character": "Pomegraknight",
+  "raw_dir": "Assets/Sprites/Protagonists/Pomegraknight/Pome_tornado/_rika",
+  "clip_path": "Assets/Sprites/Protagonists/Pomegraknight/Pome_tornado/Pome_{job}.png",
+  "show_dir": "Docs/_handoff/pomo",
+  "show_columns": 8,
+  "show_fps": 15,
+  "compare": {
+    "sheet": "Assets/Sprites/Protagonists/Pomegraknight/pome_idle/Pome_idle.png",
+    "cell": [256, 256],
+    "index": 1,
+    "fps": 12,
+    "label": "existing: idle",
+    "character_height": 227
+  },
+  "scale_note": "The owner's web-app take draws her 112 px tall (calyx tip to soles) in a 192 px frame, feet on row 152; her idle sheet draws her 227 px tall in a 256 px cell, feet on row 243. 227/112 puts both at one body size, and the feet then land within 1.5 px of the idle's, so no frame needs a margin.",
+  "defaults": {
+    "endpoint": "web app",
+    "reference": {"character_height": 112, "background": "#003D3E"},
+    "params": {"pixel_size": {"x": 192, "y": 192}, "output_frames": 24, "prompt": ""},
+    "post": {"tolerance": 90, "global_tolerance": 40, "fringe": 2, "fringe_tolerance": 140, "speck": 0},
+    "clip": {"columns": 4, "fps": 15, "loop": false}
+  },
+  "jobs": {
+    "tornado_in": {
+      "about": "The Fire Tornado's start: she draws the sword, it catches fire, she winds into the spin (owner's frames 1-6; frame 0 is her idle).",
+      "raw_stem": "tornado_owner",
+      "clip": {"fps": 15, "loop": false, "frames": [1, 6]},
+      "scene": {"path": "Scenes/Pomegraknight.tscn", "cut": "atlas", "rest_keys": {".:SpriteFit": "1.0"},
+                "note": "Her clips are AtlasTextures keyed on Sprite2D:texture, written by hand; these three key SpriteFit 227/112, every other clip 1."}
+    },
+    "tornado_loop": {
+      "about": "The spin: a burning pomegranate whose face comes round once a turn (frames 7-16; the seam 16 -> 7 scores 0.84 of an ordinary step).",
+      "raw_stem": "tornado_owner",
+      "clip": {"fps": 15, "loop": true, "frames": [7, 16]},
+      "scene": {"path": "Scenes/Pomegraknight.tscn", "cut": "atlas", "rest_keys": {".:SpriteFit": "1.0"}}
+    },
+    "tornado_out": {
+      "about": "The spin slows, the flames fall away in embers and she stands (frames 17-20), inside the spin's last third of a second.",
+      "raw_stem": "tornado_owner",
+      "clip": {"fps": 12, "loop": false, "frames": [17, 20]},
+      "scene": {"path": "Scenes/Pomegraknight.tscn", "cut": "atlas", "rest_keys": {".:SpriteFit": "1.0"}}
+    }
+  }
+}

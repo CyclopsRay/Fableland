@@ -21,7 +21,7 @@ using Fableland.Map;
 /// • #17 — a kit volume does not refill jumps, so Cleopastar's star jump fires.
 /// • #14 — Sifu Pangda's blows are melee to a held item; Cleopastar's stars and PumpKing's
 ///   head credit their thrower with what they deal.
-/// • #15 — the Fire Tornado replaces Slash 1, spins in place, burns nothing.
+/// • #15 — the Fire Tornado replaces Slash 1, burns nothing, and (v0.15) lets her walk and jump.
 /// • #11 — a seagull's puddle hits each body once.
 /// • #19 — the wonder items live: perishing, the plantation, the Blessing's enchant, THE VOID's
 ///   phantoms, the Feather's rewind, the mushroom, the Claw, the ledger's save; DD on a real
@@ -541,8 +541,11 @@ public partial class FlowCheck : Node
         var pome = (Pomegraknight)Fighter(stage, "Pomegraknight", new Vector2(1000f * Dp, FloorY - 32f * Dp), out VirtualPad pad);
         CharacterController dummy = Dummy(stage, new Vector2(1000f * Dp + Units.Px(2.5f), FloorY - 32f * Dp));
         var hits = new List<string>();
+        int tickCues = 0;
         void Heard(HitCue hit) { if (hit.Victim == dummy) hits.Add(hit.AttackAction); }
+        void Ticked(Cue cue) { if (cue.Source == pome && cue.Action == "s1.tornado.tick") tickCues++; }
         CueBus.HitLanded += Heard;
+        CueBus.Raised += Ticked;
         try
         {
             await Ticks(20);
@@ -557,25 +560,39 @@ public partial class FlowCheck : Node
                 spinning = pome.TornadoSpinning;
                 locked = pome.ControlsLocked;
             }
-            float x0 = pome.GlobalPosition.X;
+            // v0.15: she is not locked in the spin — she walks and jumps through it "just like
+            // normal" (the owner), and the box goes with her.
+            float x0 = pome.GlobalPosition.X, floorY = pome.GlobalPosition.Y;
             pad.Hold(ControlAction.MoveRight);
-            await Ticks(60);
+            await Ticks(20);
             float walked = pome.GlobalPosition.X - x0;
             pad.ReleaseAll();
+            pad.Tap(ControlAction.Jump);
+            float rose = 0f;
+            for (int i = 0; i < 24; i++)
+            {
+                await Ticks(1);
+                rose = Mathf.Max(rose, floorY - pome.GlobalPosition.Y);
+            }
+            bool stillSpinning = pome.TornadoSpinning;
             for (int i = 0; i < 160 && pome.TornadoSpinning; i++) await Ticks(1);
             await Ticks(4);
             bool slashed = hits.Contains("ba");
             int ticks = hits.FindAll(action => action == "s1.tornado").Count;
             bool burning = (dummy.FeedbackState & FeedbackState.Burning) != 0;
-            Expect(spinning && locked, $"tornado: the press after Blush must start the Fire Tornado and lock her in it (spinning {spinning}, locked {locked}) (#15)");
-            Expect(!slashed && ticks >= 4, $"tornado: it must replace Slash 1, not come on top of it (a slash hit: {slashed}; {ticks} tornado ticks) (#15)");
-            Expect(Mathf.Abs(walked) < Units.Px(0.3f), $"tornado: she must spin in place — she walked {M(walked)} m (#15)");
-            Expect(!burning && !pome.ControlsLocked, $"tornado: it sets nothing burning (burning {burning}) and lets her go when it ends (locked {pome.ControlsLocked})");
-            GD.Print($"  flow     tornado        Blush, then BA: the tornado instead of Slash 1 ({ticks} ticks, no slash), in place ({M(walked)} m), nothing burning");
+            Expect(spinning && !locked, $"tornado: the press after Blush must start the Fire Tornado and leave her free (spinning {spinning}, locked {locked}) (#15, v0.15)");
+            // The box goes with her (v0.15): the jump lifts it off the dummy for a tick or two, so
+            // all five ticks must be raised and at least two must land on him.
+            Expect(!slashed && tickCues == 5 && ticks >= 2, $"tornado: it must replace Slash 1, not come on top of it (a slash hit: {slashed}; {tickCues} ticks, {ticks} on the dummy) (#15)");
+            Expect(walked > Units.Px(1.5f) && rose > Units.Px(2f) && stillSpinning,
+                $"tornado: she must walk and jump while it spins — walked {M(walked)} m, rose {M(rose)} m, still spinning {stillSpinning} (v0.15)");
+            Expect(!burning && !pome.ControlsLocked, $"tornado: it sets nothing burning (burning {burning}) and never locks her (locked {pome.ControlsLocked})");
+            GD.Print($"  flow     tornado        Blush, then BA: the tornado instead of Slash 1 ({ticks} ticks, no slash), walked {M(walked)} m and rose {M(rose)} m in it, nothing burning");
         }
         finally
         {
             CueBus.HitLanded -= Heard;
+            CueBus.Raised -= Ticked;
         }
         await Strike(stage);
     }

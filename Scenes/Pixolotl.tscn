@@ -1,4 +1,4 @@
-[gd_scene load_steps=216 format=3]
+[gd_scene load_steps=233 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Protagonists/Pixolotl/Pixolotl.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Scenes/PixolotlBubble.tscn" id="2"]
@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_stun/Pixo_stun.png" id="anim_sheet_Pixo_stun"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_swim/Pixo_swim.png" id="anim_sheet_Pixo_swim"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_rewind/Pixo_rewind.png" id="anim_sheet_Pixo_rewind"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pixolotl/Pixo_super/Pixo_super.png" id="anim_sheet_Pixo_super"]
 
 [sub_resource type="RectangleShape2D" id="1"]
 size = Vector2(96, 128)
@@ -853,6 +854,66 @@ atlas = ExtResource("anim_sheet_Pixo_rewind")
 region = Rect2(512, 1280, 256, 256)
 margin = Rect2(2.723057, 8.527898, 2.723057, 8.527898)
 
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_00"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(0, 0, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_01"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(384, 0, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_02"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(768, 0, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_03"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(1152, 0, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_04"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(0, 384, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_05"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(384, 384, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_06"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(768, 384, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_07"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(1152, 384, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_08"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(0, 768, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_09"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(384, 768, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_10"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(768, 768, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_11"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(1152, 768, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_12"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(0, 1152, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_13"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(384, 1152, 384, 384)
+
+[sub_resource type="AtlasTexture" id="anim_Pixo_super_14"]
+atlas = ExtResource("anim_sheet_Pixo_super")
+region = Rect2(768, 1152, 384, 384)
+
 [sub_resource type="Animation" id="anim_clip_RESET"]
 resource_name = "RESET"
 length = 0.001
@@ -1119,6 +1180,26 @@ tracks/1/keys = {
 "values": [1.226562]
 }
 
+[sub_resource type="Animation" id="anim_clip_super"]
+resource_name = "super"
+length = 1.25
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167, 1, 1.0833, 1.1667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("anim_Pixo_super_00"), SubResource("anim_Pixo_super_01"), SubResource("anim_Pixo_super_02"), SubResource("anim_Pixo_super_03"), SubResource("anim_Pixo_super_04"), SubResource("anim_Pixo_super_05"), SubResource("anim_Pixo_super_06"), SubResource("anim_Pixo_super_07"), SubResource("anim_Pixo_super_08"), SubResource("anim_Pixo_super_09"), SubResource("anim_Pixo_super_10"), SubResource("anim_Pixo_super_11"), SubResource("anim_Pixo_super_12"), SubResource("anim_Pixo_super_13"), SubResource("anim_Pixo_super_14")]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:SpriteFit")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
+
 [sub_resource type="AnimationLibrary" id="anim_library"]
 _data = {
 "RESET": SubResource("anim_clip_RESET"),
@@ -1133,7 +1214,8 @@ _data = {
 "stun": SubResource("anim_clip_stun"),
 "swim_in": SubResource("anim_clip_swim_in"),
 "swim": SubResource("anim_clip_swim"),
-"rewind": SubResource("anim_clip_rewind")
+"rewind": SubResource("anim_clip_rewind"),
+"super": SubResource("anim_clip_super")
 }
 
 [node name="Pixolotl" type="CharacterBody2D"]

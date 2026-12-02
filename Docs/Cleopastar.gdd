@@ -1,4 +1,4 @@
-# Cleopastar — GDD v2.3
+# Cleopastar — GDD v3.0
 
 > **Ported from the Unity `GloryOfFableland` source.** Numbers reflect the shipped Unity
 > kit; Godot movement derives from `Units.cs` (all speeds/distances in meters·seconds).
@@ -65,166 +65,214 @@ restores **1 Glow** and repeats while the magazine is below capacity. A later sh
 restarts the single reload timer. Glows are lost on death; respawn starts empty with a
 fresh reload timer.
 
-At most **5 CleoStars may exist at once**, counting every movement/effect combination.
-If five exist, BA does nothing even if a Glow is available.
+At most **5 of her stars may exist at once — her sun counts as one** (v3.0). If five
+exist, BA does nothing even if a Glow is available. Inside her Duat a BA is a laser, not a
+star, and the cap does not apply to it.
 
 ---
 
-## Star States
+## Movement
 
-Each star has two **independent, aggregatable** statuses that combine freely:
-
-| | **Normal effect** | **Blackhole effect** |
-|---|-------------------|---------------------|
-| **Stationary** | Immature (hover / fall / SoftVolume) | Stationary Blackhole |
-| **Gliding** | Gliding star | Gliding Blackhole |
-
-**Nut's Decree (Shift)** controls the movement axis: Stationary → Gliding.
-**Apep's Maw (E)** controls the effect axis: Normal ↔ Blackhole.
-Neither skill affects the other axis. A Gliding Blackhole keeps flying; a Stationary Blackhole stays put.
+| Parameter | Value |
+|-----------|-------|
+| Move speed | **7 m/s** (v3.0; was 10 — the owner: "moving too fast"; the same call as Pixolotl's) |
+| Jumps | the base kit's; her stationary stars give an exhausted-jump support (below) |
 
 ---
 
-### Movement Status
+## Stars
 
-#### Stationary
-A star is Stationary when first launched (Immature) and remains so unless Nut's Decree is cast.
+Since v3.0 a star has **one effect**, the Normal explosion: Apep's Maw and its Blackhole
+effect are gone (the Eye of Ra makes a separate sun; the blackhole is the ultimate). A
+star's **movement** is still Stationary (flight → hover → fall) or Gliding (Nut's Decree).
 
-**Flight phase:** The star flies in a **straight line toward the mouse cursor** at
-**12 m/s** for **8–60 m**. Releasing BA is buffered until the 8 m minimum is met; it
-automatically ends at the 60 m maximum. It can hit enemies during this phase.
+### Three sizes, three jobs (v3.0)
 
-**Hover phase:** Once the flight phase ends, the star stops in place and **hovers for 1 second**.
+The owner: *"their bullets are too big, sometimes collide with the platform and then
+disappear. Their detection range to foes should be big, but detection for grounds should be
+smaller. Also their bullets should go through the platforms."*
 
-**Fall phase:** After the hover, the star begins falling:
-- Falls at **0.5 m/s** while unoccupied
-- Its **1 m core is a Cleopastar-only SoftVolume** with **StagnationIndex 0.1**;
-  Cleopastar falls and moves through it rather than standing on it. If she presses
-  jump while inside it with no normal jump charges remaining, it triggers its Normal
-  explosion, vanishes, and provides that jump launch.
-- Gliding and Blackhole stars do not provide this SoftVolume jump support
-- The star is a kit volume, not terrain: it keeps this passive rule (`Swimmable` off). Map
-  soft volumes are swum in since v0.11.1; her star is not.
+| | Size | What it does |
+|---|---|---|
+| **Drawn star** | **0.8 m** tip to tip (was a 1 m disc) | a star-fruit slice, gold with a teal glint (`cleo_star.png`) |
+| **Foe trigger** | **2 m** radius (unchanged) | a foe touching it sets the star off; also its blast radius |
+| **Terrain probe** | **0.2 m** radius, **Ground only** | solid ground stops a star; **one-way platforms never do** |
+| **Jump-support volume** | 1 m (unchanged) | her exhausted-jump star (below) |
 
-* **Lifetime:** 16 seconds from launch
+**The foe that sets a star off always takes its blast** (v3.0). The trigger is the foe's
+body touching the 2 m circle, which can happen before its hit circle is inside it; before
+v3.0 a star could go off on a crab 1.6 m from its line and miss it.
 
-#### Gliding
-A star enters Gliding when **Nut's Decree** is cast, regardless of its current effect status. Its captured aim point determines the initial direction only: each star passes through that point and continues along the same line until it hits Ground/Platform, collides under its effect rules, or expires. It passes through SoftVolumes.
+### Stationary
+**Flight:** a straight line toward the cursor at **12 m/s** for **8–60 m**. Releasing BA is
+buffered until the 8 m minimum; 60 m ends it. It can hit foes in flight.
+**Hover:** it stops and hovers **1 s**. **Fall:** then falls at **0.5 m/s**.
+Its **1 m core is a Cleopastar-only SoftVolume** (StagnationIndex 0.1): she moves through
+it rather than standing on it. If she presses jump inside it with no jump charges left, it
+explodes and gives her that jump. It is a kit volume, not terrain (`Swimmable` off).
+**Lifetime:** 16 s from launch.
 
-* **Speed:** 20 m/s → 40 m/s, accelerating linearly over **1.5 seconds**
-* Speed and damage scaling share the same `t` value
-* **Lifetime:** 3 seconds from entering Gliding
+### Gliding
+Nut's Decree sends every Stationary star toward one captured aim point: each passes through
+it and goes on along its line until solid ground, a foe, or its end.
+**Speed** 20 → 40 m/s over **1.5 s**; damage scales on the same `t`. **Lifetime** 3 s.
 
----
-
-### Effect Status
-
-#### Normal
-The star's default effect. On collision (contact within the trigger radius):
-
-The visible Normal star core is **1 m in diameter**. Its **2 m trigger/explosion
-radius** is gameplay space, not its rendered body.
-
-* **Stationary star:** 30 DMG in a **2 m radius** explosion, then vanishes. Cleopastar never takes damage from her own stars.
-* **Gliding star:** scaled DMG **30→100** (same `t` as speed), knockback **0→6 m/s** radially outward, then vanishes.
-
-#### Blackhole
-Applied by **Apep's Maw**, regardless of movement status. The Blackhole effect is a larger, slower star with a gravity pull:
-
-* **Visible core:** **2.5 m diameter**. The pull ring is **6 m in diameter**
-  (**3 m pull radius**) and is rendered as a subtle indicator rather than a solid disc.
-* **Collision radius:** expanded to **3 m** (from 2 m)
-* **Contact damage:** 0 — the Blackhole deals no direct hit damage
-* **Passive pull (always active):** Enemies and foes within **3 m** are continuously pulled toward the star at **15 m/s**
-* **On collision (within 3 m) or ground/platform contact — 4-tick sequence (0.8 s, one tick every 0.2 s):**
-  * Applies to all enemies within **3 m** per tick:
-    * 10 DMG
-    * 15 m/s pull toward center
-    * 0.2 s Stun
-    * **Execute** any target with HP below 10% of their max
-* After the 4th tick the star vanishes
-* The passive pull continues throughout the tick sequence
-
-If the star also has Gliding status, it continues moving at its current speed while the passive pull and tick sequence are active.
-
-**Toggling back to Normal:**
-Apep's Maw cast on a Blackhole star restores the Normal effect. The star's movement status is unchanged — a Stationary Blackhole becomes a Stationary Normal star (resuming its hover/fall phase); a Gliding Blackhole becomes a Gliding star continuing at its current speed.
+### The explosion
+* **Stationary:** 30 damage within 2 m. She never takes damage from her own stars.
+* **Gliding:** 30 → 100 damage (same `t`), knockback 0 → 6 m/s outward. Marked by its
+  volley: on one target the first hit is full, the second 35 % less, the third and later
+  70 % less (Nut's Decree, and the white hole's burst below).
 
 ---
 
 ## Abilities
 
 ### Passive — Starlight Charge
-- Generates 1 Glow every **1.5 seconds**, up to 5 maximum
-- Glows are displayed on Cleopastar's star spikes (visual only — no numeric HUD)
-- Lost on death; timer resets and begins again on respawn
-
-There is no StarSicking debuff. Repeated-hit reduction belongs solely to the Shift
-volley that created Gliding stars; Normal stationary explosions are never reduced.
-
----
+- 1 Glow every **1.5 s**, up to 5. Shown on her star spikes (visual only).
+- Lost on death; the timer resets on respawn. There is no StarSicking debuff.
 
 ### Basic Attack — Star Shot
-
-**Resource:** 1 Glow per shot
-
-Cleopastar extends her free hand and flicks a star toward the mouse cursor. The star
-flies in a **straight line** at a fixed speed. Holding LMB extends its flight;
-releasing LMB ends it once the 8 m minimum has been met, and 60 m ends it automatically.
-
-* **Launch speed:** Fixed **12 m/s**, no charge variation
-* **Flight distance:** **8 m minimum / 60 m maximum** — even a single click guarantees 8 m
-* **Hover:** After the flight phase ends, the star stops in place for **1 second** before entering its fall phase
-* Stars fly in a **direct line** — no arc, no gravity during flight
-* **BA interval:** **0.5 s** after flight ends. A release before 8 m starts this interval when the buffered release is honored at 8 m (0.67 s flight time).
-* If fired with 0 Glows, the input is ignored silently
-* The star immediately enters **Immature** state on spawn
-
----
+**Resource:** 1 Glow per shot. She flicks a star toward the cursor (12 m/s, 8 m minimum, 60 m
+maximum, hover 1 s, then fall). **BA interval:** 0.5 s after the flight ends. With 0 Glows,
+or five stars and sun out, the press is ignored. **Inside her Duat** it is a laser instead
+(Ultimate, below).
 
 ### Shift — Nut's Decree
-
-**Cooldown:** 3 s
-
-*Named for Nut, Egyptian goddess of the star-filled sky who arches over all creation and governs the stars.*
-
-Cleopastar raises her ankh cane and captures the mouse's **world-space aim point**. All
-**Stationary** stars simultaneously enter Gliding movement toward that same captured
-point — each star therefore takes its own converging line — regardless of effect
-status. A Stationary Blackhole becomes a Gliding Blackhole.
-
-* **Aim input:** Mouse/Keyboard: captured mouse world point at cast time
-* Already-Gliding stars are unaffected by this cast
-* **Consecutive Gliding reduction:** Stars moved by this Shift are marked as its
-  volley. On one target, the first marked Gliding impact deals full damage; the next
-  deals **35% less**; the third and later deal **70% less**. This applies only to
-  marked Normal Gliding impacts, never to Stationary Normal explosions or Blackhole
-  ticks. A later Shift is a new volley and starts a fresh full-damage sequence.
-* The 3 s cooldown reflects a minimum delay between volleys rather than a meaningful resource gate — star availability (Glows) is the primary constraint
+**Cooldown:** 3 s. She raises her cane and captures the aim point; every **Stationary** star
+glides toward it (each its own converging line). Already-Gliding stars are unaffected. **The
+sun is not a star: it does not move.** Each Decree is a fresh volley for the repeated-hit
+reduction. From inside her Duat she aims at the battlefield through its windows: the aim is
+her cursor's way-out point (Ultimate).
 
 ---
 
-### E — Apep's Maw
+### E — Eye of Ra (v3.0)
 
-**Cooldown:** 12 s
+**Cooldown:** 12 s, from the moment the sun is made.
 
-*Named for Apep (Apophis), the Egyptian chaos-serpent who devours stars and opposes the ordered sky — the natural mythological opposite of Nut.*
+*Each dawn Ra rises and the stars vanish into his light.*
 
-Cleopastar collapses a target star's effect into a **Blackhole** — this is a **two-way toggle** (Normal ↔ Blackhole). Movement status is unchanged.
+The owner: *"Her E becomes a real sun, that pulls all the stars and foes around it towards
+it. The initial star range is 10 m and foes 3 m; the stars are drawn at 1.5 m/s (for foes,
+set up a reasonable force). Its damage remains the same, but the more stars it absorbs, the
+larger it gets, until it absorbs 4 stars (so 5 in total) to reach the maximum damage and
+range."*
 
-**Target selection:** The star with the smallest angle from the vector (Cleopastar's position → mouse cursor) is selected. Ties broken by proximity.
+**Which star:** the star nearest her aim line (the smallest angle from her → cursor; ties to
+the nearer) becomes the sun where it is, without exploding. With no star out, E does nothing
+and costs nothing.
 
-* **Normal → Blackhole:** star's collision radius expands to 3 m, direct damage becomes 0, passive 3 m pull activates. Movement continues unchanged.
-* **Blackhole → Normal:** restores the star to Normal effect. Movement continues unchanged.
-* Works as both a zone-denial tool (plant a Stationary Blackhole to block pursuit) and a combo finisher (send a Gliding Blackhole through a group to pull them in, letting the ticks fire mid-flight)
+**While it shines (8 s):**
+* **Stars at rest** (hovering or falling) within its **star range** are **caught**: they stop
+  falling, drift in at **1.5 m/s**, and **do not explode on foes on the way** — they are the
+  sun's. One that reaches the sun is absorbed.
+* **Stars in motion** (a BA star in flight, a Gliding star) keep their line and explode on
+  foes as ever; one whose line meets the sun is absorbed. So **Nut's Decree aimed at the sun
+  feeds it at once** — unless a foe stands between, which the glider hits instead.
+* **Foes** within its **foe range** are pulled toward its heart at **4 m/s** (a walking foe is
+  drawn in; a dashing boss can break away), eased over the last half metre so a foe at the
+  heart is held, not shaken.
+
+**Growth** (level = its own star + those absorbed, 1–5):
+
+| Level | Stars in it | Drawn disc | Star range | Foe range (and flare) | Foe pull | Flare tick | Flare total |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | 1.2 m | 10 m | 3 m | 4 m/s | 10 | 40 |
+| 2 | 2 | 1.6 m | 11 m | 3.5 m | 4.5 m/s | 13.75 | 55 |
+| 3 | 3 | 2.0 m | 12 m | 4 m | 5 m/s | 17.5 | 70 |
+| 4 | 4 | 2.4 m | 13 m | 4.5 m | 5.5 m/s | 21.25 | 85 |
+| 5 | 5 | 2.8 m | — (full: it lets go of what it held) | 5 m | 6 m/s | 25 | 100 |
+
+**The flare:** E again (free; not in its first 0.25 s), or its 8 s running out. Four ticks
+0.2 s apart (the first at once) on every foe in its foe range: the tick's damage, a 0.2 s
+stun, and **execute** below 10 % HP — the old Blackhole's sequence and damage at level 1
+(the owner: "its damage remains the same"); the pull holds them through it; **the fourth
+tick throws them out** at 6 m/s. Then it fades.
 
 ---
 
-### Ultimate — Constellation Reign
+### Ultimate — Duat Gate (v3.0)
 
-**Deferred.** No Cleopastar Ultimate is in the current implementation scope. The prior
-Constellation Reign concept is retained in document history only and must be redesigned
-against the eventual project-wide Ultimate model before it returns to the kit.
+**Ult ring:** 1500, filled as every protagonist's (+1 per damage dealt, +2 per damage taken).
+One blackhole at a time: a full ring waits for hers to close.
+
+*The Duat is the underworld the sun crosses each night, from the western gate to the
+eastern; what goes in at dusk is reborn at dawn.*
+
+The owner: *"pop out blackholes: a totally different mechanism. Player can enter it, and the
+ratio in the sub realm is 0.5 (the player goes faster within the realm). Everyone can enter
+the blackhole for 3 s, then is teleported back to the main realm. Show some starlight in the
+main world where the players within the blackhole go to — a very faint indication. When 3 s
+end, the player shows up in the real world and triggers an explosion (the visual is a white
+hole). If it is herself, she emits 5 stars to all directions (all gliding). Within the
+blackhole it is all soft volume with 0 gravity. The background is the main world's views cut
+in small windows, like Interstellar's blackhole, so the player inside knows where they will
+show up; no background — the void black. The blackhole collides with nothing; once Cleo
+designates a direction it spawns and slowly moves that way. It lasts 10 s. Inside, Cleo can
+still fire stars, but in the main realm each is a straight-line laser, defined only by a
+position and an angle, through the WHOLE map; a short warning, then massive damage (60–80)."*
+
+**The hole (battlefield):**
+
+| | Number |
+|---|---|
+| Born | along her aim, **just clear of her**: its radius + her hit circle + 0.5 m from her centre (3.4 m) |
+| Size | **2 m** radius (4 m across). Touching it is falling in. |
+| Drift | **1.5 m/s** along her aim, through ground and platforms; **stops at the map's edge** |
+| Life | **10 s**, then it closes |
+| Looks | a black horizon with a photon ring and a gold-and-teal accretion swirl; the world around it is **bent by a lens** (screen-space). No window onto the inside. |
+
+**Who falls in:** **anyone** whose hit circle touches it — her, other protagonists (after a
+Tab), every foe, every boss. Never objectives, pickups or props (the realm rule). **One ride
+each**: a body that has come out is never taken back by the same hole.
+
+**The Duat (inside):** a sub-realm (`realm.pl.duat`, `Docs/Realms.gdd`) at **ratio 0.5**:
+everything inside is half as far apart, so whoever moves inside crosses the battlefield at
+twice their speed. A void — no ground, **no gravity**: one soft volume over all of it, swum in
+(Up and Down steer as Left and Right; a jump is a ~5 m stroke that settles in a quarter second;
+a foe drifts on whatever it carried in). **There is no exit border:** a rider leaves only when
+**its 3 s ride ends** (or the hole closes), at **where its place inside projects to now** — and
+since the hole drifts, that is relative to where the hole is then (a wormhole).
+
+**The view inside:** the void is black. Behind everyone, the battlefield is drawn **at half
+scale through a lattice of windows** (3.2 m panes, threads of gold-and-teal light between
+them), exactly as the projection puts it: what lies behind any point of the void is the
+battlefield at that point's way out. The battlefield's sky and far layers are left out — its
+ground, its bodies and its effects show, on the void. A rider sees themselves standing over
+their own starlight: where they will come out.
+
+**The starlight (battlefield):** at each rider's way-out point, a faint four-point glint with
+a teal ring, **brightening as their 3 s run out** — the outside world's warning of where they
+will appear.
+
+**The white hole:** when a rider comes out (its ride over, or the hole closing), a white hole
+goes off where it lands: **40 × her damage multiplier** to every foe within **3 m** — the rider
+too, when the rider is a foe — and a **8 m/s** throw outward from its heart. The white hole
+never hurts her side.
+
+**Her way out:** when the rider is Cleopastar, **five stars burst from the white hole**,
+Gliding, one to each point of a star (straight up first), as one volley (the repeated-hit
+reduction). They are free and hers like any star.
+
+**Her shots inside — the laser:** each BA (one Glow, the attack interval at once; no star cap)
+lays a laser on the battlefield **from her way-out point, along her aim** (angles survive the
+projection), **to the map's edge**, through ground, platforms and bodies. It **warns for
+0.6 s** (its edges in red, its axis dashed gold, a star at its source — drawn thick enough to
+read through the windows), then burns once: **70 × her damage multiplier**, a 3 m/s push along
+it, to every foe within **0.6 m** of its line (hit circles add). In the void she sees her own
+flick, a small streak.
+
+**Her other buttons inside:** Nut's Decree and the Eye of Ra work through the projection —
+she aims at the battlefield through the windows, and the aim is her cursor's way-out point.
+The Duat Gate is refused inside any sub-realm (no nesting), and costs nothing then.
+
+---
+
+### Landing — Royal Audience (v3.0)
+
+When she is switched in by Tab, she arrives as a queen gives an audience: **every foe within
+3.5 m kneels — stunned 0.5 s — and takes 20 × her damage multiplier**, no shove. A gold ring
+to its reach and a glint at her crown (`switch.land`). Only foes in her own realm.
 
 ---
 
@@ -233,89 +281,115 @@ against the eventual project-wide Ultimate model before it returns to the kit.
 | Skill | Name | CD | Key Mechanic |
 |-------|------|----|--------------|
 | Passive | Starlight Charge | 1.5 s / Glow | 5-Glow universal-ammo magazine; reload 1 per 1.5 s |
-| BA | Star Shot | 0.5 s after flight ends | Fixed 12 m/s straight line, 8–60 m, hover then fall; 5 active-star cap |
-| Shift | Nut's Decree | 3 s | All Stationary stars glide toward one captured aim point; consecutive hits reduce 35% then 70% |
-| E | Apep's Maw | 12 s | Normal ↔ Blackhole toggle (two-way) |
-| Ult | Constellation Reign | — | Deferred; not implemented in this scope |
+| BA | Star Shot | 0.5 s after flight ends | 12 m/s, 8–60 m, hover, fall; 5 stars (sun included); a laser inside her Duat |
+| Shift | Nut's Decree | 3 s | Stationary stars glide toward one captured point; 35 % / 70 % repeated-hit reduction |
+| E | Eye of Ra | 12 s | A star becomes a sun: catches stars (10 m, 1.5 m/s), pulls foes (3 m), grows to 5, flares 4 ticks (40 → 100) |
+| Ult | Duat Gate | ring 1500 | A drifting blackhole (10 s): a 3 s ride at ratio 0.5, a white hole out (40), her five stars, lasers (70) |
+| Landing | Royal Audience | (Tab) | Foes within 3.5 m kneel 0.5 s, 20 damage |
 
 ---
 
-## Star State Combination Map
+## Feedback — her cues (v3.0; for `Docs/Feedback.gdd` §6)
 
-```
-                    NORMAL EFFECT              BLACKHOLE EFFECT
-                 ┌─────────────────────┬──────────────────────────┐
-  STATIONARY     │  Hover → Fall       │  Stationary gravity well │
-  (Immature)     │  2 m radius         │  3 m pull radius         │
-                 │  30 DMG on hit      │  3 m trigger → 4-tick seq│
-                 │  SoftVolume jump use│  No direct DMG           │
-                 ├─────────────────────┼──────────────────────────┤
-  GLIDING        │  20→40 m/s          │  20→40 m/s (keeps flying)│
-                 │  2 m radius         │  3 m pull radius         │
-                 │  30→100 DMG on hit  │  3 m trigger → 4-tick seq│
-                 │  0→6 m/s knockback  │  No direct DMG           │
-                 │ Shift-volley reduction│ Ticks fire mid-flight  │
-                 └─────────────────────┴──────────────────────────┘
+Owner `cleopastar`. Her body's cues are in class `fighter`; a star's, a sun's own are in
+class `projectile` (they outlive her body on a Tab); the blackhole's, white hole's and laser's
+in `fighter`. Every one has a VFX row and, where it should be felt, a feel row. Fourteen have a
+sound of their own, kept lean for the 1 MB protagonist audio budget (one render a row; the sun's
+level is a step up the key at play time; one unnamed hit sound serves all her blows); the sun's
+hum, its ticks, the recast, the flick inside the Duat, the five stars' burst, the refusal, the hole's hum
+and its closing are told by their pictures alone.
 
-Nut's Decree  → moves any star from Stationary row to Gliding row (effect unchanged)
-Apep's Maw    → moves any star from Normal column to Blackhole column, or back (movement unchanged)
-```
+| Action | Kind | Variant | Size · Magnitude · Direction · Position | Raised by |
+|---|---|---|---|---|
+| `ba.shot` | one-shot, on her | — | size = the star's drawn radius · direction = the throw · at the muzzle | *Cleopastar.HandleBA* |
+| `ba.star.burst` | one-shot | 0 stationary · 1 gliding | size = 2 m · magnitude = its damage · direction = its travel · at the star | *CleoStar.ExplodeNormal* |
+| `ba.star.fade` | one-shot | — | size = drawn radius · where it ran out | *CleoStar._PhysicsProcess* |
+| `s1.cast` | one-shot, on her | stars sent | magnitude = stars sent · direction = to the aim | *Cleopastar.HandleSkill1* |
+| `s2.cast` | one-shot, on her | — | size = the sun's radius · magnitude = its life (8 s) · direction = to it | *Cleopastar.HandleSkill2* |
+| **loop** `s2.sun` | while it shines | its level | at the sun · size = its radius · magnitude = 8 s | *CleoSun.Begin → BeginFlare (or _ExitTree)* |
+| `s2.absorb` | one-shot | the new level (2–5) | at the sun · size = its radius · magnitude = its tick · direction = the star's way in | *CleoSun.AbsorbStar* |
+| `s2.recast` | one-shot, on her | its level | direction = to the sun | *Cleopastar.HandleSkill2* |
+| `s2.flare` | one-shot | its level | at the sun · size = its foe range · magnitude = its tick | *CleoSun.BeginFlare* |
+| `s2.flare.tick` | one-shot | tick 1–4 | size = its foe range · magnitude = the tick's damage | *CleoSun.FlareTick* |
+| `ult.cast` | one-shot, on her | — | size = the hole's radius · magnitude = 10 s · direction = her aim | *Cleopastar.HandleSkillUlt* |
+| `ult.refused` | one-shot, on her | — | — (a full ring, but inside another realm) | *Cleopastar.HandleSkillUlt* |
+| **loop** `ult.blackhole` | while it stands | — | at the hole · size = its radius · magnitude = 10 s · direction = its drift | *CleoBlackhole.Begin → Collapse (or _ExitTree)* |
+| `ult.swallow` | one-shot | 1 if it is she | at the hole · size = the rider's hit radius · magnitude = 3 s | *CleoBlackhole.OnEntered* |
+| `ult.whitehole` | one-shot | 1 if it is she | where the rider landed · size = 3 m · magnitude = its damage | *CleoWhiteHole.Begin* |
+| `ult.burst` | one-shot, on her | 5 | magnitude = 5 · at the white hole | *Cleopastar.BurstFromWhiteHole* |
+| `ult.flick` | one-shot, on her (in the void) | — | direction = her aim · at the muzzle | *Cleopastar.FireLaserFrom* |
+| `ult.laser.warn` | one-shot | — | at its source · size = half its width · magnitude = 0.6 s · direction · extents = its half-length × half-width | *CleoLaser.Begin* |
+| `ult.laser.fire` | one-shot | — | at its source · size = its length · magnitude = its damage · direction · extents | *CleoLaser.Fire* |
+| `ult.close` | one-shot | — | at the hole · size = its radius | *CleoBlackhole.Collapse* |
+| `switch.land` | one-shot, on her | foes that knelt | size = 3.5 m · magnitude = its damage | *Cleopastar.OnSwitchedIn* |
+
+Hits name their attack: `ba.star` (variant 0), `s1.glide` (variant 1; also the white hole's
+five), `s2.flare` (variant = the tick), `ult.whitehole` (variant 1 if she was the rider),
+`ult.laser`, `switch.land` — all ranged (they never hold her).
 
 ---
 
-### Protagonist Landing Effect
+## Art (v3.0)
 
-**TODO** — define the landing effect triggered when this protagonist is switched
-in via Tab. See `NODES.gdd` §3.3 (Switch Protagonist).
+* **Body:** unchanged — the owner's rework TODO above stands; v3.0 touched effects only.
+* **Star** `Assets/Sprites/Protagonists/Cleopastar/Fx/cleo_star.png` and **sun disc**
+  `cleo_sun.png`: drawn in code by `Tools/cleo_fx/cleo_fx.py` (a star-fruit slice in her gold
+  with a teal glint; a white-hot disc with an amber limb and a corona). The sun's rays, its
+  rings and its level marks, the star's halo and glide tail, the blackhole's lens and
+  accretion, the white hole, the laser and the starlight are drawn live (`_Draw`, shaders).
+* **Captures:** `Docs/_handoff/cleo/` (v0.15).
 
 ---
 
 ## Design Notes
 
-* Cleopastar rewards patience and spatial positioning. Her power scales with how many Immature stars she has arranged before committing a converging Shift volley.
-* Apep's Maw creates genuine tension in the opposing player: engaging her risks walking into a Blackhole's passive pull. Its 3 m pull radius matches the 6 m-diameter ring, while its 3 m trigger keeps the detonation boundary readable.
-* Nut's Decree's 3 s cooldown is intentionally low — it is not the resource gate. Glows are. This lets skilled play feel fluid and expressive.
-* The per-Shift Gliding reduction prevents one converging five-star volley from trivially deleting a target, without weakening Normal stationary-star damage.
-* The Nut / Apep naming pair carries genuine mythological weight: Nut commands the stars, Apep devours them. Cleopastar *is* Nut; Apep's Maw is the weapon she wields against her enemies.
-* Suggested HP: 180 — lower than average, reinforcing the need for self-defense tools (Blackhole zone denial, star SoftVolume mobility) and careful positioning.
+* Cleopastar rewards patience and spatial positioning: stars arranged before a converging
+  Decree; stars fed to a sun before it flares.
+* **The sun is a choice of what a star is for:** caught, it is growth (a bigger, longer
+  flare); in motion, it is still a bomb. A Decree into a sun with foes at its heart spends the
+  stars on the foes; a Decree into a lone sun grows it at once.
+* **The Duat Gate is three things at once:** a zone (whatever walks into it is gone for 3 s
+  and comes back hurt), a passage (she crosses the battlefield at twice her speed, untouchable
+  by anything outside), and a sniper's nest (her lasers cross the whole map, warned).
+* Nut commands the stars; Ra's eye swallows them at dawn; the Duat is the night between.
+  The trio replaces the Nut / Apep pair.
+* HP 180 — low; her safety is distance, the sun's pull and the Duat.
 
 ---
 
 ## Implementation Notes
 
-### Ammo System
-Glows use the shared universal-ammo system: capacity **5**, reload amount **1**, reload
-delay **1.5 s**, successful-shot trigger, timer reset on a later shot, and repeated
-reloads while below capacity. The system, not this character, owns the timer and
-attack-speed modifier hook.
+### Ammo
+Glows use the shared universal-ammo system: capacity 5, reload 1, delay 1.5 s,
+successful-shot trigger, timer reset on a later shot, repeated reloads while below capacity.
+Ammo persists while benched (no free reload by Tab).
 
-### BA Flight & Hover
-The star is launched at fixed 12 m/s in a straight line toward the captured mouse point,
-with no gravity during flight. A distance accumulator enforces the 8 m minimum and 60 m
-maximum. Once release is valid (or the maximum is reached), the star hovers for one
-second, then falls at 0.5 m/s. Input press/release is buffered outside physics; star
-motion belongs in `_PhysicsProcess`.
+### Stars (`CleoStar`)
+A star is an `Area2D` whose own circle (2 m) is the foe trigger, with a child `TerrainProbe`
+(0.2 m, Ground layer only) and a child `StarSoftVolume` (1 m, her jump support). Terrain is
+ignored for the first 0.2 s after launch, then anything still overlapping is resolved. The
+star picture is a child `Sprite2D`; the halo and glide tail are drawn. A sun **catches** a star
+(`SetCaught`: no own motion, no foe trigger; released, a foe already inside sets it off) and
+**absorbs** it (`Absorb`: gone, no explosion).
 
-### Star SoftVolume and jump override
-A hovering/falling Normal star contains a Cleopastar-only `SoftVolume` whose circular
-interior matches its 1 m visual core and has `StagnationIndex = 0.1`. It has no
-Platform-layer body, so stars cannot collide with or stand on each other. Cleopastar's
-jump override checks the active stars only after normal jump charges are exhausted; if
-she is inside one, it consumes that star, invokes its Normal explosion, and authorizes
-the ordinary jump launch. Gliding and Blackhole states disable the volume.
+### The sun (`CleoSun`)
+A `Node2D` beside her, never a star: it tends every star in the `cleopastar_star` group each
+tick (absorbing on the whole step a star took, so a 40 m/s glider cannot skip over it), pulls
+foes through the source-keyed continuous external velocity (`CleoSun:<id>`, cleared as they
+leave or it ends), and flares on its own clock. It outlives her body on a Tab; a body switched
+in adopts it.
 
-### Blackhole Pull vs. CharacterController
-Blackhole pull uses a **source-keyed continuous external-velocity contribution** of
-**15 m/s toward the star** inside its **3 m radius**. It must not repeatedly call the decaying
-`AddImpulse(Δv)` channel. The contribution is cleared as soon as the target leaves the
-3 m radius or the star vanishes.
-
-### Spawn-terrain collision
-The effect trigger radius is deliberately larger than the rendered core, so it is not
-used to collide with terrain. A second, core-sized terrain probe blocks only Ground and
-Platform. It ignores terrain for the first **0.2 s** after launch, then checks any body
-still overlapping when the waiver expires. This removes the FirePoint/near-wall false
-positive without allowing a star to remain inside intended terrain.
+### The blackhole (`CleoBlackhole`, `CleoDuatMirror`, `CleoLaser`, `CleoWhiteHole`)
+The hole opens a realm through `Realm.Open` and moves its main anchor as it drifts. The realm
+definition (`RealmTable.DuatId`) turns off the exit border (`BorderExit`), allows one ride each
+(`OneRideEach`) and asks for no window (`Window`); its space is the void map
+`Maps/Realms/pl_duat.json` (96 × 64 m, a black canvas, nothing else), preloaded for any fight
+with her in the party. While open, the hole lays in its space a soft volume over all of it
+(stagnation 0.95, drag 30, no gravity, named `kit`), walls just past its art, and the mirror;
+it takes them away when it closes. It hears the realm's `Entered` / `Exited` events (the
+swallow; the white hole and her burst). The mirror is presentation: a `SubViewport` sharing
+the world, its camera on the projection of the rider's view at `zoom × ratio`, drawn behind
+everyone through a window shader. The lens is a screen-reading shader on a quad around the hole.
 
 ---
 
@@ -324,25 +398,49 @@ positive without allowing a star to remain inside intended terrain.
 ### Prompt 1: In-Game Chibi Sprite (Reference Sheet)
 *(Feed the approved Cleopastar illustration as reference image. Describe only pose and motion.)*
 
-Chibi pixel art sprite sheet, front-facing full body, isolated on black background. Six frames arranged in a single row: Idle, Walk, Jump, BA (Basic Attack), Shift, E Skill. Same character design as the reference. All animations restrained and elegant — no exaggerated limb swings, no wide stances.
+Chibi pixel art sprite sheet, front-facing full body, isolated on black background. Seven frames arranged in a single row: Idle, Walk, Jump, BA (Basic Attack), Shift, E Skill, Ultimate. Same character design as the reference. All animations restrained and elegant — no exaggerated limb swings, no wide stances.
 - **Idle:** Standing upright, one hand resting lightly on the ankh cane. Subtle slow breathing motion only. Expression neutral and cold.
 - **Walk:** Small measured steps, upright posture maintained at all times. Cane carried at her side, not swinging. Head does not bob. She glides more than she walks.
 - **Jump:** Legs draw up slightly and neatly beneath her. Free hand remains close to the body. No flailing. Composed mid-air posture, as if she is being lifted rather than jumping.
 - **BA (Basic Attack):** A single, precise outward gesture of the free hand — as if flicking something away dismissively. No wind-up, no follow-through. Economy of motion.
 - **Shift (Nut's Decree):** She raises the ankh cane forward in a deliberate, slow-extended point. One fluid motion. Posture unchanged. Like issuing a quiet royal command.
-- **E Skill (Apep's Maw):** She glances downward with mild disdain, raises her free hand slightly palm outward. A restrained, minimal gesture. No dramatic pose.
+- **E Skill (Eye of Ra):** She raises her free hand slightly, palm up, as if lifting a small sun into the sky. A restrained, minimal gesture. No dramatic pose.
+- **Ultimate (Duat Gate):** A slow horizontal sweep of the ankh cane toward one side, as if drawing a curtain open. Unhurried. Her eyes do not follow the cane.
 
 Consistent pixel art style across all frames, bold outlines, clean limited color palette.
 
 ### Prompt 2: Character Poster
 *(Feed the approved Cleopastar illustration as reference image. Describe only pose, expression, and composition.)*
 
-Character poster, same design as the reference image. Cleopastar stands in a three-quarter front pose, weight shifted slightly onto one leg, ankh cane held loosely at her side — neither gripping it tightly nor brandishing it. Her chin is tilted just slightly upward. Eyes half-lidded, gaze directed downward and to the side as if the viewer is barely worth acknowledging. No smile, no frown — the expression of someone who has already decided they are the most important person in the room. Her posture is completely still, composed, regal. Multiple glowing five-pointed stars float at different heights around her — some golden-teal (Immature), one deep violet with a radial distortion haze (Blackhole). Dark starry background with subtle golden light. Dramatic lighting from slightly below, casting a soft upward glow on her face. The overall feeling: a queen who does not need to prove anything.
+Character poster, same design as the reference image. Cleopastar stands in a three-quarter front pose, weight shifted slightly onto one leg, ankh cane held loosely at her side — neither gripping it tightly nor brandishing it. Her chin is tilted just slightly upward. Eyes half-lidded, gaze directed downward and to the side as if the viewer is barely worth acknowledging. No smile, no frown — the expression of someone who has already decided they are the most important person in the room. Her posture is completely still, composed, regal. Multiple glowing five-pointed stars float at different heights around her — golden star-fruit slices with a teal glint — and one small radiant sun hangs above her open palm. Dark starry background with subtle golden light. Dramatic lighting from slightly below, casting a soft upward glow on her face. The overall feeling: a queen who does not need to prove anything.
 
 ---
 
 ## Decisions log
 
+- **(v3.0, v0.15) Speed 7 m/s.** The owner: "moving too fast". 7, below the 8 m/s fighters and
+  above Sifu Pangda's 6.5 — the same call Pixolotl's session made.
+- **(v3.0) Stars: small to see, big to foes, small to ground, blind to platforms.** The
+  owner's words. Drawn 0.8 m, trigger 2 m, probe 0.2 m on Ground only. And the foe that sets a
+  star off always takes the blast (found while testing: a trigger can fire before the blast's
+  circle reaches the foe).
+- **(v3.0) The Eye of Ra replaces Apep's Maw.** The owner's sun. My calls: a sun is made from
+  the star nearest her aim (so it is "star 1 of 5"); it does not move (Shift is its feeder, not
+  its mover); only stars at rest are caught, and caught stars do not explode (so growth works
+  with foes at the sun); stars in motion are absorbed only by touching it; foe pull 4 → 6 m/s;
+  ranges +1 m (stars) and +0.5 m (foes) per level; damage per tick 10 → 25 (40 → 100 over the
+  four ticks); it flares on E again or after 8 s, the last tick throwing outward; it counts in
+  her five.
+- **(v3.0) The Duat Gate replaces the deferred Constellation Reign.** The owner's blackhole.
+  My calls: 2 m radius, born just clear of her, 1.5 m/s for 10 s, stopped by the map's edge;
+  everyone falls in, bosses too, one ride each (no ping-pong of foes in and out); no exit
+  border (a passage, not a prison); at its close everyone still in comes out with a white hole;
+  the white hole 3 m, 40, 8 m/s out, never on her side; the laser 0.6 s warning, 1.2 m wide,
+  70, from her way-out point to the map's edge; Shift and E work from inside through the
+  projection; a ring of 1500; refused (and free) inside another realm.
+- **(v3.0) Royal Audience** fills the landing TODO: 3.5 m, 0.5 s stun, 20.
+- **(v3.0) A thick void.** Stagnation 0.95, drag 30: she swims at about her own speed and a
+  stroke settles in a quarter second. With drag 1 one jump flung a rider for seconds.
 - **Five active stars and a 60 m flight ceiling.** Cleopastar can prepare a meaningful
   formation without filling the arena with unbounded projectiles or firing across the
   entire map.
@@ -361,7 +459,8 @@ Character poster, same design as the reference image. Cleopastar stands in a thr
 - **Ammo persists while benched.** Ammo count and reload progress follow the normal
   background cooldown schedule, preventing Tab from becoming a free reload.
 - **Ultimate deferred.** It will return only after the game-wide Ultimate model exists.
+  *(Superseded in v3.0: the owner designed the Duat Gate.)*
 
 ---
 
-*Last Updated: November 2026 (the art TODO) | Version: 2.3 | Source: Unity CharacterGDD.md*
+*Last Updated: December 2026 (v0.15: speed, small stars, the Eye of Ra, the Duat Gate, Royal Audience) | Version: 3.0 | Source: Unity CharacterGDD.md*

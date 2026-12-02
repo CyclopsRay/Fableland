@@ -30,7 +30,9 @@ using Godot;
 /// off and an Area's monitoring with them, so nothing new happens while the tape runs back.
 /// Something that comes to the field during a rewind waits, switched off, until it ends.</item>
 /// <item>A jump too far to be motion (a realm transfer: the realms are 1250 m apart) cuts a
-/// thing's tape: it is not dragged back across the gap.</item>
+/// thing's tape: it is not dragged back across the gap. That holds during a rewind too —
+/// a body a realm takes in or lets out while the tape holds it stays where the realm put it
+/// and waits there; if it is the driver, the rewind ends on the spot.</item>
 /// </list>
 ///
 /// One per fight, beside the scene's root (<see cref="Ensure"/>): the arena makes it when the
@@ -67,6 +69,7 @@ public partial class RewindTimeline : Node2D
         public bool Late;         // it came to the field while the tape ran back: it waits
         public bool Gone;         // unspawned by this rewind
         public bool WasProcess, WasPhysics, WasMonitoring;
+        public Vector2 Placed;    // where the tape last put it: anything far from here was carried off
     }
 
     private static RewindTimeline _current;
@@ -283,6 +286,7 @@ public partial class RewindTimeline : Node2D
         if (track == null || track.Count < 2) return false;
         _anchor = anchor;
         _anchorTrack = track;
+        track.Placed = anchor.GlobalPosition;
         _cursor = 0f;
         Rate = 0f;
         Exhausted = false;
@@ -300,8 +304,11 @@ public partial class RewindTimeline : Node2D
         if (!_rewinding) return 0f;
         _rewinding = false;
 
-        bool anchorHere = _anchorTrack is { Dead: false } && IsInstanceValid(_anchor);
-        int most = anchorHere ? Mathf.Max(0, _anchorTrack.Count - 1) : 0;
+        // The driver's own tape bounds how far back the field stands. A driver that is gone, or
+        // was carried off mid-rewind (its tape is cut), bounds nothing: the field stops where
+        // the cursor is, each thing within its own tape.
+        bool anchorHere = _anchorTrack is { Dead: false, Count: > 0 } && IsInstanceValid(_anchor);
+        int most = anchorHere ? _anchorTrack.Count - 1 : int.MaxValue;
         int back = Mathf.Clamp(Mathf.RoundToInt(_cursor), 0, most);
 
         for (int i = 0; i < _tracks.Count; i++)
@@ -310,7 +317,8 @@ public partial class RewindTimeline : Node2D
             bool wound = track.Held || ReferenceEquals(track, _anchorTrack);
             if (!wound) continue;
             bool here = !track.Dead && IsInstanceValid(track.Node) && track.Node.IsInsideTree();
-            if (here && !track.Late && !track.Gone && track.Count > 0)
+            // What ended while the tape held it (a bubble that met the ground) stays ended.
+            if (here && !track.Late && !track.Gone && track.Count > 0 && track.Thing.RewindLive)
             {
                 int drop = Mathf.Min(back, track.Count - 1);
                 track.Head = ((track.Head - drop) % _capacity + _capacity) % _capacity;
@@ -382,6 +390,7 @@ public partial class RewindTimeline : Node2D
         Exhausted = _cursor >= limit - 0.0001f;
         int near = (int)_cursor;
         float between = _cursor - near;
+        float cutSq = CutDistance * CutDistance;
 
         for (int i = 0; i < _tracks.Count; i++)
         {
@@ -399,6 +408,26 @@ public partial class RewindTimeline : Node2D
                 track.Late = track.Count == 0;
             }
             if (track.Late || track.Gone || track.Count == 0) continue;
+
+            // It ended while the tape held it: it is not moved any more.
+            if (!anchor && !track.Thing.RewindLive)
+            {
+                Clear(track, whole: true);
+                track.Late = true;
+                continue;
+            }
+            // Carried across a realm's gap while the tape held it: the realm's word stands.
+            if (track.Node.GlobalPosition.DistanceSquaredTo(track.Placed) > cutSq)
+            {
+                Clear(track, whole: false);
+                if (anchor)
+                {
+                    End();
+                    return;
+                }
+                track.Late = true;
+                continue;
+            }
 
             int last = track.Count - 1;
             if (near >= last)
@@ -423,6 +452,7 @@ public partial class RewindTimeline : Node2D
 
     private static void Place(Track track, Vector2 pos, float rot)
     {
+        track.Placed = pos;
         track.Node.GlobalPosition = pos;
         if (track.Turns) track.Node.GlobalRotation = rot;
     }
@@ -431,6 +461,7 @@ public partial class RewindTimeline : Node2D
     {
         Node2D node = track.Node;
         track.Held = true;
+        track.Placed = node.GlobalPosition;
         track.WasProcess = node.IsProcessing();
         track.WasPhysics = node.IsPhysicsProcessing();
         node.SetProcess(false);
@@ -448,7 +479,8 @@ public partial class RewindTimeline : Node2D
         track.Held = false;
         node.SetProcess(track.WasProcess);
         node.SetPhysicsProcess(track.WasPhysics);
-        if (node is Area2D area) area.Monitoring = track.WasMonitoring;
+        // Something that ended meanwhile keeps the monitoring its own ending set.
+        if (node is Area2D area && track.Thing.RewindLive) area.Monitoring = track.WasMonitoring;
     }
 
     /// <summary>Wound back past its launch: it is handed back as it was before the rewind

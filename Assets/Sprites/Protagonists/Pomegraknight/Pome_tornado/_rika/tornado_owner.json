@@ -1,0 +1,11 @@
+{
+  "character": "pomegraknight",
+  "job": "tornado",
+  "take": "owner",
+  "endpoint": "web app",
+  "note": "Made by the owner in Rika's web app (rika_b6cdf7d3.png, 2026-12-02) and handed over as the Fire Tornado's new animation; no API call, so no seed, prompt or credit record. 768 x 1152: 24 frames of 192 px, 4 columns, on the web app's dark teal ground (#003D3E). She draws the sword, spins into a burning pomegranate, and comes back to idle. Copied here from the main checkout, where it is untracked.",
+  "seconds": null,
+  "credits": {"spent": null},
+  "request": {"params": {"pixel_size": {"x": 192, "y": 192}, "output_frames": 24}},
+  "result": {"gen_id": "b6cdf7d3", "created_at": "2026-12-02", "output_params": null}
+}

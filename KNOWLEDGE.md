@@ -200,6 +200,149 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Cleopastar's v0.15 pass — seven caveats (v0.15.5, the `cleo` session, landed)
+- **A star's trigger can fire before its blast reaches the foe that set it off.** A crab 1.6 m from
+  a star's line set it off and took nothing: the trigger is the foe's body *shape* touching the 2 m
+  circle, while the blast tested the foe's centre minus its hit radius (a crab's 88 px box reaches
+  2.69 m out where its hit circle is 0.81 m). The foe that triggers an area blast is always in it
+  (`CleoStar.ExplodeNormal(trigger)`).
+- **A body queued for deletion is gone for a realm's membership (realms).** A protagonist switched
+  in by Tab inside a riding realm got a whole new ride instead of what was left: the arena queues
+  the old body's free and stands the new one in its place in one call, and the freed body lingers
+  to the frame's end, so the new one was adopted first. `RealmInstance` forgets a member that
+  `IsQueuedForDeletion()` (passing its ride on) and never adopts one.
+- **A loop bounded by time over shrinking steps may never end.** The audio check hung rendering
+  `cleopastar/ult.laser.warn`: gaps 0.12 × 0.78ⁿ sum to 0.545 s and never reach a 0.58 s bound.
+  Count such a loop (`for (int i = 0; i < 9; …)`); in a game the first render would hang its thread.
+- **Two taps a process frame apart are one hold on a `VirtualPad`.** The second Q of a probe never
+  fired: `JustPressed` is now-and-not-was, and with no process frame between the taps the second
+  frame's "was" is already true. Let the pad see a release (a few ticks) between taps of one button.
+- **"No gravity" is no acceleration, not no motion.** A passive body (a foe) in a zero-gravity
+  medium keeps the velocity it brought in (the passive rule only caps it). Test the change in
+  velocity, and give a void enough drag that a stroke or a blow settles.
+- **A protagonist's sound bank has a 1 MB budget (see v0.15.3 for the five together).** Her first
+  set cost 2.44 MB, then 1.25. One render a row (`Vary(1, …)`, `Keyed(0, 1)` rather than `Staged`
+  to step the pitch at play time), short bodies, one unnamed `Attack(owner, "")` for every blow, and
+  let pictures carry the minor beats: every variant, stage and tag case is a separate PCM clip, and
+  a fighter's class rows in its own medium already take about 0.48 MB.
+- **A sub-realm window or mirror renders the battlefield's world-space backdrop.** A `SubViewport`
+  sharing the `World2D` draws the arena's `Background` `ColorRect`; `RealmView` now hides it with
+  the far layers while the local player is inside a realm. A capture with its own camera on the
+  battlefield while the player is inside shows grey unless it re-shows it.
+
+### Pixolotl's v0.15 pass — eight caveats (v0.15.4, the `pixo` session and the integrator, landed)
+- **A probe that sets a body down from a height must count from its landing (v0.15.4, the
+  integrator).**
+  - *Symptom:* with Pixolotl's pass merged, the boss check failed every run with "climbing the tile
+    slope the player left the floor on 2–13 of 353 ticks (a joint between blocks?)". No joint was to
+    blame: the fight's player is the arena's Pixolotl, set down beside the slope's foot at the
+    height she stood (up to ~16 m above it); she landed on a ledge, drifted off it and fell onto the
+    slope inside the counted stretch. At 10 m/s with full gravity she had happened to land just
+    before it; at 7 m/s with her floating fall she had not.
+  - *Rule:* count from the first tick the feet are on the surface under test, and time the walk
+    over the distance actually walked; assert the count began early enough to mean something.
+  - *Why:* a probe's premise (here, "she is walking on the slope") must be read from the state,
+    not assumed from a fixed wait — and a kit's speed or gravity change moves every such wait.
+- **`IsOnFloor()` right after a teleport still says where the body stood.** A wait "until on the
+  floor" that starts the same tick as `GlobalPosition = …` exits at once. Tick first (the flag is
+  set by `MoveAndSlide`), then wait.
+- **A non-monitorable Area2D never sees a StaticBody2D.**
+  - *Symptom:* the bubble's new terrain probe (`Monitorable = false`) flew straight through a solid
+    wall: `GetOverlappingBodies()` was 0 inside it, while a point query found the wall.
+  - *Rule:* an Area2D that must detect static terrain stays **monitorable**; to keep others from
+    finding it, put it on **no layer** (`CollisionLayer = 0`) instead.
+  - *Why:* Godot files a non-monitorable area in its static broadphase tree, which pairs only with
+    moving objects — it still sees fighters and foes, never walls or tiles. Proven in
+    `PixolotlKitCheck`'s wall stage.
+- **An Area2D's monitoring cannot be switched inside the signals it is flushing.** A pooled bubble
+  that hit terrain called `Deactivate()` from its own `body_entered`, which sets `Monitoring =
+  false`; Godot refuses that ("Function blocked during in/out signal") and the area stays monitoring
+  (latent since v1.1). From a physics callback, stop counting at once (`_active = false`, hide) and
+  leave the physics world deferred (`CallDeferred`), re-checking that the object was not rented again
+  in between.
+- **A body that enters adopts every bubble still in the group.** `PixolotlKitCheck` freed the last
+  stage's bubbles and spawned her the same frame; her volley fired nothing: `RegisterExistingBubbles`
+  (Tab-switch survival) adopted 18 bubbles queued for deletion and `WarmBubblePool` added none. After
+  freeing `pixolotl_bubble` nodes, wait a frame before making her again.
+- **Every VFX row needs its own id; an authored strip is per id.** VfxCheck: "two rows share the id
+  'pixo_bubble_pop'". One `Id` per row; two rows that want the same strip get two files
+  (`Assets/Vfx/pixel/pixo_bubble_pop.png`, `pixo_arrival_pop.png`): `VfxTable.SelfTest` checks ids
+  are unique and the sheet lookup is by (style, id).
+- **Under the headless speed-up a tapped button is read a frame later — wait for frames, not
+  ticks.** The ult stage passed twice, then failed ("the ring was not spent") on an unchanged path:
+  it tapped Ult and judged 3 physics ticks later. Wait on the outcome (`Until(...)`) or on
+  `SceneTree.ProcessFrame` (the v0.15.2 rule).
+- **A protagonist's sound bank is priced by its clips, not its seconds.** Her first rows (24 clips,
+  ~5 s of bodies) cost +366 KB. One clip per row (`Vary(1, …)`, pitch jitter instead of variants),
+  no bursts, few tag cases: 14 clips, +201 KB. Every clip carries the medium's tail.
+
+### PumpKing's v0.15 pass — eight caveats (v0.15.3, the `pumpking` session and the integrator, landed)
+- **Merging two kits made a 20-tick wait flaky (v0.15.3, the integrator).** *Symptom:* on the tree
+  with Pomegraknight's and PumpKing's passes, the boss check failed once in three with "prison takes
+  sides: a silenced player's basic attack must still swing"; each branch alone had passed. *Rule:*
+  the probe now waits two process frames after the tap, then up to 30 ticks for the swing (the
+  v0.15.2 rule about taps). *Why:* the probe tapped Attack and allowed only 20 physics ticks; a kit
+  reads its buttons in `_Process`, so how many ticks pass first depends on the load.
+- **A probe that sets a projectile down touching the floor tests the floor.**
+  - *Symptom:* once his head burst on its first contact, the probes that "set it down rolling at
+    rest height" toward a target measured only the blast: FeedbackCheck saw 1 hit of 2, the boss
+    check's crab took 50 not 80, and the camera shake was read after it had decayed.
+  - *Rule:* throw a contact projectile in the air at its target (2 m off, 0.3 m up, at its real
+    speed). *Why:* a probe's launch is part of its premise; a rule that changes what the first
+    touch does changes which touch comes first.
+- **A count reset by the event you wait for must be sampled going into each tick.** "Pumps before
+  the throw" read 0: the probe sampled `PumpStacks` after waiting, and the throw resets the stacks.
+  Sample at the top of each tick and keep the last value before the event; the event and the reset
+  are the same tick.
+- **A VirtualPad nobody steps presses nothing.** A capture tool tapped Attack and Shift and nothing
+  happened. Whoever owns a pad calls `StepProcess()` / `StepPhysics()` every frame before the body
+  reads it (a parent processes before its children), as the checks and `BossBrain` do: `Tap` only
+  queues; the step turns it into a press.
+- **A capture that presses once can lose its premise to a stun.** A crab stunned him as Shift was
+  tapped and the "soul" frames showed him walking with his head on. Press until the kit's state says
+  it took (`SoulCommitted`, `HasLiveHead`), then time the frames from that tick; keep stray foes
+  away (a press in a stun is lost, v0.12.11).
+- **A brain's stop window must be wider than a decision's travel (BOSS PumpKing).** A brain that
+  decides every `DecisionSeconds` stops within `max(reach, speed × period × 0.75)`; at 8 m/s a 0.6 m
+  window saw the soul pass the perch and turn back — between two decisions the held buttons keep
+  moving him.
+- **A kit rule that makes a state unreachable retires its probes, not their asserts.** An invincible
+  soul with no windup can never be stunned; the anim check's "stunned soul holds its frame" sections
+  became a probe of the new rule (a stun on a soul lands nothing, the soul clip plays on, headless).
+- **A sound row's memory is body × variants × stages × (tags + 1).** Pitch a ladder (a stack, a
+  size) with `Keyed(degree, perVariant)` — one render — instead of `Staged(n)`, and keep loops short:
+  the five protagonists share one memory budget (`Docs/Audio.gdd` §11).
+
+### Pomegraknight's v0.15 pass — six caveats (v0.15.2, the `pomo` session, landed)
+- **A field mark on a body's own box hides the body's clip — lift the sprite, not the mark.**
+  - *Symptom:* the owner's new Fire Tornado clip was all but invisible under the tornado's
+    watercolour field.
+  - *Rule:* every VFX mark draws above bodies (VfxDirector `WorldZ` 10, `MustReadZ` 30). When a
+    kit's clip *is* its skill's picture, the kit raises its sprite's `ZIndex` over the effects for
+    the skill's length and restores it after (Pomegraknight `SpinOverEffectsZ` = 31).
+  - *Why:* the director draws all marks on the world canvas at fixed z; a field the size of the
+    fighter's box has no hole for the body.
+- **A probe that taps and reads within two physics ticks at ×8 misses the kit's read.**
+  - *Symptom:* PomeCheck's ult and spin probes failed one run in two.
+  - *Rule:* after a `VirtualPad.Tap`, await two `ProcessFrame`s (or wait on the outcome) before
+    reading. *Why:* kits read buttons in `_Process`; at the checks' ×8, up to eight physics ticks
+    pass per process frame.
+- **`addclip.py` on a fighter with several clips rewrote them out of order** (fixed in the tool).
+  `check` failed for every clip but the last built, because each rebuild moved its blocks to the
+  end. A clip already in the scene is now rewritten where it stands (its ext line, its
+  sub-resources, its library line); `check` compares the whole text.
+- **A Rika take made in the web app has no call record.** Give the job a `raw_stem` and write the
+  record by hand (`_rika/tornado_owner.json`); several clips can then be cut from one take. On the
+  web app's dark teal (#003D3E) turn `key_excess` off (its family test needs a key with a channel
+  ≥ 128) and key by tolerance 90, global 40, fringe 2; global 40 eats her darkest hair in frames
+  21–23 (unused) — check a face before using a frame.
+- **A moving field misses a still target in a check.** FlowCheck #15 wanted four tornado ticks on
+  a dummy; with the box going with her (and a jump) it now wants all five tick cues raised and two
+  on the dummy.
+- **A new one-shot cue in a kit's flow trips FeedbackCheck's "only these cues" count.** The
+  eruption probe lists the cues a burning E may raise; `s2.patch.lit` (one per patch, never per
+  seed) was added to it.
+
 ### GPT Image 2.5 through OpenAI's API — five caveats (v0.15.1, the `openai-image` session, landed)
 - **A key saved in `.secret/` is not ignored.**
   - *Symptom:* the owner saved the OpenAI key as `.secret/gpt-api`, and `git status` in the main

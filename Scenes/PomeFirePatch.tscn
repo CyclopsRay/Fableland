@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Protagonists/Pomegraknight/PomeFirePatch.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Protagonists/Pomegraknight/Seed/pome_fire_patch.png" id="2"]
+
+[node name="PomeFirePatch" type="Node2D"]
+z_index = 1
+script = ExtResource("1")
+metadata/pixels_per_meter = 64
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+hframes = 4
+offset = Vector2(0, -32)
+scale = Vector2(0.75, 0.75)

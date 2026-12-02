@@ -331,7 +331,9 @@ def build_clip(character: str, name: str) -> dict:
     spec = load_jobs(character)
     j = job_of(spec, name)
     take = j.get("use")
-    stem = name if not take else f"{name}_{take}"
+    # `raw_stem`: a take made outside this tool (the owner's own, in Rika's web app) that
+    # several clips are cut from - an intro, a loop and an outro of one sheet.
+    stem = j.get("raw_stem") or (name if not take else f"{name}_{take}")
     rdir = raw_dir(spec, name)
     raw_png = rdir / f"{stem}.png"
     if not raw_png.exists():

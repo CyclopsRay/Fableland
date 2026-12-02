@@ -31,7 +31,7 @@ public partial class Pixolotl : CharacterController
     // clip again; anything she DOES (a volley, E, Shift, being hit) replaces it at once.
     // Her sheets draw her at two sizes (the older ones 235.5 px tall, the Rika clips 192), so
     // every clip keys the base class's SpriteFit, a ratio, and none keys Sprite2D:scale.
-    private static readonly HashSet<string> OneShots = new() { "attack", "hurt", "overcharge" };
+    private static readonly HashSet<string> OneShots = new() { "attack", "hurt", "overcharge", "super" };
     private const float WalkSpeedThresholdMps = 0.25f;   // Unity: Speed > 0.1
 
     public override float LocalTimeRate => _state == TemporalState.EActive
@@ -57,6 +57,7 @@ public partial class Pixolotl : CharacterController
         ConfigureAmmo("Pixolotl");
         RegisterExistingBubbles();
         WarmBubblePool();
+        MakeHoverShadow();
 
         DirectDamageTaken += OnDirectDamageTaken;
         Died += OnDied;
@@ -81,6 +82,8 @@ public partial class Pixolotl : CharacterController
     /// the dim turned grey, so she is shown as drawn (Respawn sets the same white).</summary>
     private void OnDied()
     {
+        StopOverchargeLoop();
+        EndArrival();
         if (Anim == null || !Anim.HasAnimation("dead")) return;
         Anim.SpeedScale = 1f;
         PlayAnim("dead", restart: true);
@@ -106,6 +109,8 @@ public partial class Pixolotl : CharacterController
         base._Process(delta);
         float realDt = (float)delta;
         float actDt = GetActDelta(realDt);
+        TickArrival(realDt);
+        UpdateFloat(realDt);
 
         if (_shiftCd > 0f) _shiftCd = Mathf.Max(0f, _shiftCd - actDt);
         if (_eCd > 0f) _eCd = Mathf.Max(0f, _eCd - actDt);
@@ -144,6 +149,7 @@ public partial class Pixolotl : CharacterController
         Vector2 origin = FirePoint != null ? FirePoint.GlobalPosition : GlobalPosition;
         Vector2 inheritedVelocity = LocalMotionVelocity;
         float speed = Units.Px(CharacterTable.Pixolotl.BubbleSpeedMps);
+        int fired = 0;
         foreach (float degrees in CharacterTable.Pixolotl.BubbleAnglesDeg)
         {
             float radians = Mathf.DegToRad(degrees);
@@ -151,7 +157,10 @@ public partial class Pixolotl : CharacterController
             PixolotlBubble bubble = RentBubble();
             if (bubble == null) continue;
             bubble.Activate(this, origin, direction * speed + inheritedVelocity, DamageDealtMultiplier);
+            fired++;
         }
+        // One cue for the volley, with its count (Feedback.gdd §2: a fan is one cue).
+        CueBus.Emit(this, "ba.volley", magnitude: fired, direction: Vector2.Up, at: origin);
 
         PlayAnim("attack", restart: true);   // Unity: the Branquias trigger, from any state
         StartAmmoAttackInterval();
@@ -172,11 +181,21 @@ public partial class Pixolotl : CharacterController
         _eRealTimer = 0f;
         _eFramesGenerated = 0;
         PlayAnim("overcharge", restart: true);
+        CueBus.Emit(this, "e.cast", magnitude: CharacterTable.Pixolotl.ELocalTimeRate);
+        StartOverchargeLoop();
     }
 
+    /// <summary>Tiempo Muerto (v0.15) — a PROPOSAL for the owner to discuss (Pixolotl.gdd,
+    /// Ultimate). The full ring, spent on the press; with less, the press does nothing and spends
+    /// nothing. Refused while Shift holds her (controls locked) — E may be running.</summary>
     protected override void HandleSkillUlt()
     {
-        // Deliberately deferred by Pixolotl.gdd v1.1.
+        if (ControlsLocked || Dead || UltCharge < MaxUltCharge || GetParent() == null) return;
+        DrainUltCharge(UltCharge);
+        var timeout = new PixolotlTimeout { Name = "PixolotlTimeout" };
+        GetParent().AddChild(timeout);
+        timeout.Begin(this, FeedbackCenter, DamageDealtMultiplier);
+        PlayAnim("super", restart: true);   // Unity's Pixo_super: she shouts time out
     }
 
     protected override void UpdateAnimator(float dt)
@@ -225,6 +244,8 @@ public partial class Pixolotl : CharacterController
     {
         base.ResetDebugCombatState();
         StopTape();
+        StopOverchargeLoop();
+        EndArrival();
         _state = TemporalState.Normal;
         _shiftCd = 0f;
         _eCd = 0f;
@@ -253,6 +274,7 @@ public partial class Pixolotl : CharacterController
     private void EndE()
     {
         if (_state == TemporalState.EActive) _state = TemporalState.Normal;
+        if (StopOverchargeLoop()) CueBus.Emit(this, "e.end");
     }
 
     private void RegisterExistingBubbles()
@@ -291,12 +313,155 @@ public partial class Pixolotl : CharacterController
 
     public override void _ExitTree()
     {
+        StopOverchargeLoop();
         foreach (PixolotlBubble bubble in _bubblePool)
             if (IsInstanceValid(bubble) && bubble.TemporalOwner == this)
                 bubble.BindOwner(null);
         StopTape();
         if (_trail != null && IsInstanceValid(_trail)) _trail.QueueFree();
         base._ExitTree();
+    }
+
+    // ── v0.15: presentation of E (Sobrecarga) ────────────────────────────────────────
+    private bool _overchargeLoop;
+
+    /// <summary>The loop <c>e.overcharge</c> runs for as long as her clock runs fast; its box is
+    /// her body's, a little wider (the pixel medium draws a field as a box).</summary>
+    private void StartOverchargeLoop()
+    {
+        StopOverchargeLoop();
+        _overchargeLoop = true;
+        CueBus.Start(this, "e.overcharge", magnitude: CharacterTable.Pixolotl.ELocalTimeRate,
+            extents: new Vector2(Units.Px(0.85f), Units.Px(1.1f)));
+    }
+
+    /// <summary>Stops the loop if it runs; true if it did.</summary>
+    private bool StopOverchargeLoop()
+    {
+        if (!_overchargeLoop) return false;
+        _overchargeLoop = false;
+        CueBus.Stop(this, "e.overcharge");
+        return true;
+    }
+
+    // ── v0.15: her arrival on a Tab switch (Pixolotl.gdd, Protagonist Landing Effect) ────
+    private const string ArrivalFilter = "pixolotl_arrival";
+    private PixolotlShell _arrivalShell;
+    private float _arrivalTimer;
+    private bool _arrivalBlocked;
+
+    /// <summary>She lands sealed in a bubble. It never touches the Papel Picado frames or her
+    /// local time — only the hit filter, a timer and a drawn shell.</summary>
+    protected override void OnSwitchedIn() => BeginArrival();
+
+    private void BeginArrival()
+    {
+        EndArrival();
+        PixolotlDef def = CharacterTable.Pixolotl;
+        _arrivalTimer = def.ArrivalBubbleSeconds;
+        _arrivalBlocked = false;
+        _arrivalShell = PixolotlShell.Wrap(this, FeedbackCenter, Units.Px(def.ArrivalBubbleDiameterM), time: false);
+        SetHitFilter(ArrivalFilter, SwallowArrivalHit);
+        CueBus.Emit(this, "arrival", size: Units.Px(def.ArrivalBubbleDiameterM * 0.5f),
+            magnitude: def.ArrivalBubbleSeconds);
+    }
+
+    /// <summary>The first hit that reaches her while the bubble stands is swallowed whole — no
+    /// damage, no shove, no stun, no hit cue — and the bubble pops on her next frame. A second
+    /// hit in the same frame lands as usual. Hazard ticks are not hits and are not stopped.</summary>
+    private bool SwallowArrivalHit(HitInfo hit, Vector2 from)
+    {
+        if (_arrivalShell == null || _arrivalBlocked) return false;
+        _arrivalBlocked = true;
+        return true;
+    }
+
+    private void TickArrival(float dt)
+    {
+        if (_arrivalShell == null) return;
+        _arrivalTimer -= dt;
+        if (_arrivalBlocked || _arrivalTimer <= 0f) PopArrival();
+    }
+
+    /// <summary>The bubble bursts: every foe whose hit circle is within the pop's radius takes
+    /// a ranged <c>arrival.pop</c>.</summary>
+    private void PopArrival()
+    {
+        PixolotlDef def = CharacterTable.Pixolotl;
+        float radius = Units.Px(def.ArrivalPopRadiusM);
+        Vector2 centre = FeedbackCenter;
+        CueBus.Emit(this, "arrival.pop", size: Units.Px(def.ArrivalBubbleDiameterM * 0.5f),
+            tag: _arrivalBlocked ? "blocked" : null);
+        foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), Side))
+        {
+            if (foe.GlobalPosition.DistanceTo(centre) > radius + foe.HitRadius) continue;
+            if (foe is Node2D node && !Fableland.Realms.Realm.SameAs(this, node)) continue;   // nothing crosses a realm's border
+            float dealt = foe.TakeHit(new HitInfo(def.ArrivalPopDamage * DamageDealtMultiplier, Vector2.Zero)
+                .FromRanged(this, "arrival.pop"), centre);
+            ReportDamageDealt(dealt);
+        }
+        EndArrival();
+    }
+
+    private void EndArrival()
+    {
+        if (_arrivalShell == null) return;
+        ClearHitFilter(ArrivalFilter);
+        if (IsInstanceValid(_arrivalShell)) _arrivalShell.QueueFree();
+        _arrivalShell = null;
+        _arrivalBlocked = false;
+    }
+
+    /// <summary>For checks: is her arrival bubble up?</summary>
+    public bool ArrivalBubbleUp => _arrivalShell != null;
+
+    // ── v0.15: her floating identity (Pixolotl.gdd, Movement) ───────────────────────────
+    private const string FloatSource = "pixolotl_float";
+    private Polygon2D _hoverShadow;
+    private float _hoverClock;
+    private float _shadowAlpha;
+
+    /// <summary>She floats down: while she falls in the open (not swimming, not pressing Down)
+    /// she feels <see cref="PixolotlDef.FloatFallGravityScale"/> of gravity. Rising is untouched
+    /// — the jump is still 8 m and 0.5 s up. Set every frame, read by the next physics tick.
+    /// The sprite rides a drawn hover above her feet, bobbing; the body never leaves its place.</summary>
+    private void UpdateFloat(float dt)
+    {
+        PixolotlDef def = CharacterTable.Pixolotl;
+        bool falling = !Dead && !Swimming && !IsOnFloor() && Velocity.Y > 0f && !Controls.Held(ControlAction.MoveDown);
+        SetGravityScale(FloatSource, falling ? def.FloatFallGravityScale : 1f);
+
+        // The hover is drawn: it holds still through a hit-stop and a stun (a held pose), and
+        // settles to nothing in water and in death.
+        bool hovers = !Dead && !Swimming;
+        if (hovers && !HitStopHeld) _hoverClock += dt;
+        float bob = Mathf.Sin(_hoverClock * Mathf.Tau * def.HoverBobHz);
+        float lift = hovers ? Units.Px(def.HoverHeightM + def.HoverBobM * bob) : 0f;
+        if (Sprite != null) Sprite.Position = new Vector2(Sprite.Position.X, Mathf.MoveToward(Sprite.Position.Y, -lift, Units.Px(2f) * dt));
+
+        if (_hoverShadow == null) return;
+        _shadowAlpha = Mathf.MoveToward(_shadowAlpha, hovers && IsOnFloor() ? 1f : 0f, dt * 6f);
+        _hoverShadow.Visible = _shadowAlpha > 0.01f;
+        _hoverShadow.Color = new Color(0f, 0f, 0f, 0.24f * _shadowAlpha);
+        float squeeze = 1f - 0.12f * bob;   // narrower as she bobs up
+        _hoverShadow.Scale = new Vector2(squeeze, squeeze);
+    }
+
+    /// <summary>A soft ellipse under her feet that says the hover is meant (drawn behind her).</summary>
+    private void MakeHoverShadow()
+    {
+        if (_hoverShadow != null) return;
+        const int points = 16;
+        var ellipse = new Vector2[points];
+        float rx = Units.Px(0.45f), ry = Units.Px(0.08f);
+        for (int i = 0; i < points; i++)
+        {
+            float a = Mathf.Tau * i / points;
+            ellipse[i] = new Vector2(Mathf.Cos(a) * rx, Mathf.Sin(a) * ry);
+        }
+        _hoverShadow = new Polygon2D { Name = "HoverShadow", Polygon = ellipse, ZIndex = -1, Color = new Color(0f, 0f, 0f, 0f) };
+        AddChild(_hoverShadow);
+        _hoverShadow.Position = Feet - GlobalPosition;
     }
 
     protected override void DrawDebug()

@@ -36,6 +36,15 @@ public sealed class RealmDef
     public bool SilenceCastersEnemies { get; init; }
     /// <summary>A world whose laws apply inside (`RealmLawTable`), or null.</summary>
     public string LawsWorld { get; init; }
+    /// <summary>Whether crossing the exit border takes a body out (`Realms.gdd` §7, way 1). Off for
+    /// a passage (Cleopastar's Duat, v0.15): only the ride's end or the close brings one out.</summary>
+    public bool BorderExit { get; init; } = true;
+    /// <summary>A body that has come out is never taken back by the same instance: one ride each
+    /// (the Duat), instead of the 0.5 s re-entry grace.</summary>
+    public bool OneRideEach { get; init; }
+    /// <summary>Whether the battlefield shows a window onto the inside (`RealmView`). Off when the
+    /// opener draws its own face of it (the Duat's blackhole).</summary>
+    public bool Window { get; init; } = true;
 }
 
 /// <summary>The sub-realm definitions. A check may register its own; ids are append-only.</summary>
@@ -44,6 +53,13 @@ public static class RealmTable
     /// <summary>PumpKing's Black Prison as a sub-realm (`Realms.gdd` §12): a patch of his horror
     /// world at ratio 2 — the 8 m circle's border is 16 m inside a patch that goes on to 24 m.</summary>
     public const string BlackPrisonId = "realm.kh.black_prison";
+    /// <summary>Cleopastar's ultimate, the Duat Gate (v0.15, `Cleopastar.gdd` Q): a blackhole that
+    /// is a passage. Ratio 0.5 — inside, everything is half as far, so a body crosses the
+    /// battlefield at twice its speed. A void: no ground, no gravity (a soft volume over all of
+    /// it, laid by the blackhole). No border: each body rides 3 s, once, and comes out where its
+    /// place inside projects to now. The view inside is the battlefield in windows
+    /// (`CleoDuatMirror`); from outside, the blackhole draws itself — no window.</summary>
+    public const string DuatId = "realm.pl.duat";
 
     private static readonly Dictionary<string, RealmDef> Defs = new(StringComparer.Ordinal)
     {
@@ -58,6 +74,19 @@ public static class RealmTable
             SilenceCastersEnemies = true,
             LawsWorld = "KH",
         },
+        [DuatId] = new RealmDef
+        {
+            Id = DuatId,
+            Kind = RealmKind.Patch,
+            MapPath = "res://Maps/Realms/pl_duat.json",
+            Ratio = 0.5f,
+            ArtExtentM = 48f,
+            Pull = RealmPull.Continuous,
+            RideSeconds = 3f,
+            BorderExit = false,
+            OneRideEach = true,
+            Window = false,
+        },
     };
 
     /// <summary>Who may open which realms (T50 §2, `RealmSourceDef` in its simplest form): a
@@ -67,6 +96,7 @@ public static class RealmTable
     {
         ["PumpKing"] = new[] { BlackPrisonId },
         ["boss_pumpking"] = new[] { BlackPrisonId },
+        ["Cleopastar"] = new[] { DuatId },
     };
 
     public static IReadOnlyList<string> SourcesOf(string ownerId) =>

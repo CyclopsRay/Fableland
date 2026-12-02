@@ -375,9 +375,10 @@ still apply.
 | Budget | Limit | Measured |
 |---|---|---|
 | Disk | 0 | 0 |
-| **PCM in memory**, everything loaded: common + five protagonists + the beach's three foes + the largest realm bank + the largest music | **8 MB** | **7.61 MB** |
+| **PCM in memory**, everything loaded: common + five protagonists + the beach's three foes + the largest realm bank + the largest music | **9 MB** (8 MB until v0.15.3) | **7.61 MB** before v0.15; see the line below for v0.15 |
 | · common (UI, screens, the VOID's voice) | 0.5 MB | 391 KB |
-| · a protagonist (its rows + its class's, in its medium) | 1.0 MB | Pomegraknight 736 KB · Cleopastar 736 · Pixolotl 564 · PumpKing 487 · Sifu Pangda 575 |
+| · a protagonist (its rows + its class's, in its medium) | 1.0 MB | before v0.15: Pomegraknight 736 KB · Cleopastar 736 · Pixolotl 564 · PumpKing 487 · Sifu Pangda 575 |
+| · the five protagonists together | 4.5 MB (3.3 MB until v0.15.3) | v0.15: see `HANDOFF.md` §0's checks for the measured figure |
 | · the beach's foes | 0.6 MB | 448 KB |
 | · a realm's bank | 1.9 MB | largest: SL 1843 KB |
 | · a realm's music | 2.1 MB | largest: BM 2009 KB |
@@ -391,10 +392,12 @@ hears of a realm, so its own sound and the countdown's first tick play up to 0.2
 (99 of 876 cues in the run check were held this way; none was dropped).
 
 The realm bank is evicted when the realm changes; characters and the common bank stay.
-**Read the protagonist line with care:** four of the five kits are not wired, so their
-banks are class rows only. A wired kit costs about what Pomegraknight's does on top
-(≈ 0.4 MB); with all five wired the total would pass 8 MB, and the cache should then hold
-the party (three) rather than all five (§14).
+**Since v0.15** four kits are wired (all but Sifu Pangda's), and, as foreseen here, the total
+passed 8 MB (8.07 MB with two of them merged). The budget was raised to 9 MB, and the five
+protagonists' share to 4.5 MB, rather than building the party hold (§14): nothing at run
+time reads the budget, and rendering banks at a fight's start would add first-sound delays.
+Holding the party (three) rather than all five is still the way back under 8 MB, and the
+next step when Sifu Pangda's rework adds his sounds.
 
 ---
 
@@ -519,6 +522,7 @@ real cue bus.
 | 2026-11-26 | Variants where a sound repeats (2–3), one where it happens once a fight | Memory; pitch and level jitter and the shuffle do the rest |
 | 2026-11-26 | Burning is a layer, not a case | Half the memory of her kit's burning copies |
 | 2026-11-26 | Banks: common and every known character at boot, the realm on `arena.enter`; anything else on first use, held up to 0.3 s | All eight characters fit (3.9 MB after boot, with the common bank); only the realm changes |
+| 2026-12-02 | PCM budget 8 → 9 MB, the five protagonists' share 3.3 → 4.5 MB (v0.15.3) | Four kits got their own sounds in v0.15; each kit stayed under its 1 MB, but together they passed 8 MB. The party hold (§14) would bring it back, at the cost of rendering at a fight's start; not needed while memory is no constraint |
 | 2026-11-26 | The clock is system time anchored at each music start | The engine keeps no usable time for runtime stems; drift over a fight is milliseconds |
 | 2026-11-26 | A boss's layer is a separate player started on the bar, not a fifth stem | A synchronized stream cannot be changed while it plays; one mix block of offset is inaudible for an ostinato |
 | 2026-11-26 | The combo's note is its own voice in the player's medium, not a re-pitch of the hit | The thump of a hit must not change pitch; the note can |

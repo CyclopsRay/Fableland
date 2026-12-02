@@ -257,6 +257,7 @@ The attack names in use today:
 | `pomegraknight` / `ba` | combo stage 1–3 | melee | *Pomegraknight.HandleBA → MeleeCone* |
 | `pomegraknight` / `s1.tornado` | tick 1–5 | ranged, named Light | *Pomegraknight.TornadoHit* |
 | `pomegraknight` / `s2.seed` | — | ranged | *PomeSeed.OnBodyEntered* |
+| `pomegraknight` / `switch.land` · `ult.burst` · `ult.seed` | — | ranged (never holds her) | *Pomegraknight.FireBurst (the Tab-in burst, the ult's burst) · PomeSeed.OnBodyEntered (the ult's seeds)* — v0.15 |
 | `pumpking` / `ba.head` · `ba.explode` | — | ranged | *PumpKingHead.TryStrike · DealExplosion* |
 | `pumpking` / `ult.pumpkin` · `ult.blast` | — | ranged (no shove; never holds him) | *PrisonPumpkin.TryStrike · PumpKing.LandInPrisonMouth* — the Black Prison, §6.6 |
 | *foe id* / `contact` | — | melee | *BaseFoe.TryContactDamage* |
@@ -294,10 +295,17 @@ The attack names in use today:
 | `s2.cast` | — | `burning` | magnitude = waves to come · up | *HandleSkill2* |
 | `s2.wave` | wave 1–3 | `burning` | magnitude = seeds in the fan (6 / 8 / 10) · up · at the fire point | *SpawnSeedWave* — one per wave, never one per seed |
 | `s2.seed.expire` (class `projectile`, no source) | — | `burning` | direction = its travel · where it died on terrain | *PomeSeed.OnBodyEntered* |
+| `s2.patch.lit` (class `projectile`, source = the patch) | — | — | a patch catching (v0.15): size, extents as the loop below · at the strip's middle | *PomeFirePatch.Begin* |
+| **loop** `s2.patch` (class `projectile`, source = the patch) | — | — | a burning seed's fire on the ground (v0.15): size = half-width (48 px) · extents = the strip's half-extents (48 × 19 px) · magnitude = 3 s · at the strip's middle | *PomeFirePatch.Begin / End / _ExitTree* |
+| `switch.land` | — | — | her Tab-in burst (v0.15): size = its radius (192 px) · magnitude = damage · up | *Pomegraknight.LandingBurst* (deferred from `OnSwitchedIn`) |
+| `ult.cast` | — | — | the proposed ult, Pome Grenade (v0.15): size = its radius (320 px) · magnitude = damage · up | *Pomegraknight.HandleSkillUlt* |
 
 Also raised under a kit's id: `pumpking` / `ba.explode` (class `projectile`; size = blast
-radius, magnitude = blast damage, 0 and tag `dud` for a head that only pops) —
-*PumpKingHead.Explode*.
+radius, magnitude = blast damage; tag `soul` when his Shift set it off, `air` for BA's air burst;
+until v0.15, magnitude 0 and tag `dud` for a head that only popped) — *PumpKingHead.Explode*.
+His kit's own cues since v0.15 — `ba.throw`, `s1.cast`, loop `s1.soul`, `s1.end`, `s2.pump`,
+`shield.hit` (tag `break`), `switch.land` — and what they carry are in `PumpKing.gdd`,
+*Presentation*; each has a VFX and a sound row.
 
 ### 6.4 World, hazards, flow
 
@@ -357,9 +365,9 @@ Fire's `s1.wrath_fire`.
 ### 6.6 PumpKing's ultimate, the Black Prison — owner `pumpking` (v0.12.11, `Docs/PumpKing.gdd`)
 
 The prison's own cues are raised at a position, sourced from the prison (or its pumpkin), in
-the caster's class (`fighter`, or `boss` for a BOSS PumpKing's). No director has rows for them
-yet: they fall back to the class and `any` until the prison's art and sound exist (PumpKing.gdd,
-TODO(art)). **Since v0.12.21 the prison is a sub-realm** (`Realms.gdd` §12): the warning and the
+the caster's class (`fighter`, or `boss` for a BOSS PumpKing's). Since v0.15 every one has a VFX
+and a sound row of his (placeholders in his scratchboard until the prison's art and sound exist,
+PumpKing.gdd, TODO(art)); `ult.blast` also punches the camera in. **Since v0.12.21 the prison is a sub-realm** (`Realms.gdd` §12): the warning and the
 prison loop sit on the battlefield, at the circle's centre; the mouth, the pumpkins and the blast
 are in the horror patch, at or around its centre (the sub anchor). Taking bodies in is the
 realm's work: its `realm.*` cues (T50 §9) are not built yet.

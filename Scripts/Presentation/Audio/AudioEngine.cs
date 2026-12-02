@@ -233,8 +233,9 @@ public static class AudioFiles
 /// </summary>
 public sealed class AudioCache
 {
-    /// <summary>The steady-state budget for PCM (sound effects + music), bytes.</summary>
-    public const int BudgetBytes = 8 * 1024 * 1024;
+    /// <summary>The steady-state budget for PCM (sound effects + music), bytes. 9 MB since v0.15.3
+    /// (8 before), when four kits got sounds of their own (<c>Docs/Audio.gdd</c> §11, §15).</summary>
+    public const int BudgetBytes = 9 * 1024 * 1024;
 
     private sealed class Job
     {

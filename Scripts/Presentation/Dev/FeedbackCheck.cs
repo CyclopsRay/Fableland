@@ -634,8 +634,10 @@ public partial class FeedbackCheck : Node
         DestroyObjective target = SpawnDummy(stage, 1200f * Dp);
         await Ticks(30);
         ClearLog();
-        var head = Spawn<PumpKingHead>(stage, "res://Scenes/PumpKingHead.tscn", target.GlobalPosition + new Vector2(-70f * Dp, -0.1f));
-        head.Init(new Vector2(190f * Dp, 0f), owner, 1f, 1f, Units.Px(3f), 50f, Units.Px(15f), null, CombatSide.Player);
+        // Thrown level at it from 2 m off: since v0.15 a head bursts on the floor, so it must
+        // reach its target in the air.
+        var head = Spawn<PumpKingHead>(stage, "res://Scenes/PumpKingHead.tscn", target.GlobalPosition + new Vector2(-Units.Px(2f), -Units.Px(0.3f)));
+        head.Init(new Vector2(Units.Px(16f), 0f), owner, 1f, 1f, Units.Px(3f), 50f, Units.Px(15f), null, CombatSide.Player);
         bool heldOwner = false;
         for (int i = 0; i < 120 && _hits.Count < 2; i++)
         {
@@ -1068,9 +1070,12 @@ public partial class FeedbackCheck : Node
         Expect(Count(_cues, "pomegraknight", "s2.wave") == 3, "pome: three waves are three cues");
         int launchCues = Count(_cues, "pomegraknight", "s2.cast") + Count(_cues, "pomegraknight", "s2.wave");
         int otherHers = 0;
+        // A burning seed that comes down lights a fire patch, told once as it catches (v0.15): one
+        // per patch, never per seed — a seed landing on a live patch renews it silently.
         foreach (Cue cue in _cues)
-            if (cue.Owner == "pomegraknight" && cue.Action != "s2.cast" && cue.Action != "s2.wave" && cue.Action != "s2.seed.expire") otherHers++;
-        Expect(otherHers == 0, $"pome: the eruption raised {otherHers} cues of hers that are neither s2.cast, s2.wave nor a seed's end");
+            if (cue.Owner == "pomegraknight" && cue.Action != "s2.cast" && cue.Action != "s2.wave" && cue.Action != "s2.seed.expire"
+                && cue.Action != "s2.patch.lit") otherHers++;
+        Expect(otherHers == 0, $"pome: the eruption raised {otherHers} cues of hers that are neither s2.cast, s2.wave, a seed's end nor a fire catching");
         Expect(launchCues == 4, $"pome: launching 24 seeds raised {launchCues} cues — s2.cast and three waves, never one per seed");
         for (int i = 0; i < 60 * 7 && CountSeeds(stage) > 0; i++)
         {

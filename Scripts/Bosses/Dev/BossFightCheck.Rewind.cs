@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
 using Fableland.Data;
+using Fableland.Realms;
 
 /// <summary>
 /// The field's tape and Pixolotl's Shift (Pixolotl.gdd; <see cref="RewindTimeline"/>), on the
@@ -20,11 +21,18 @@ using Fableland.Data;
 ///    shorter by what was wound.
 /// 3. <b>The tape's own end.</b> On the field longer than the tape, she goes back the tape's
 ///    3 s and no further; a foe is walked back along its path with her, and keeps its wounds.
-/// 4. <b>Every other kind.</b> Sifu Pangda's bottle, a prison pumpkin, the Asura's fire wave,
+/// 4. <b>Every other kind.</b> Cleopastar's star (wound back out of its hover into its
+///    flight), PumpKing's head, Sifu Pangda's bottle, a prison pumpkin, the Asura's fire wave,
 ///    Māra's noose and chain hook, a seagull's poop and the tsunami: each is on its own path
 ///    all through a rewind, stands on one of its own samples when Shift is let go, and then
 ///    goes on exactly as it did the first time.
-/// 5. <b>Cost.</b> A full field on the tape (64 shots, 12 foes), measured against T40.
+/// 5. <b>A realm's word stands.</b> A body carried across a realm's gap while the tape holds
+///    it stays where it was put; if it is Pixolotl, her rewind ends there.
+/// 6. <b>Cost.</b> A full field on the tape (64 shots, 12 foes), measured against T40.
+///
+/// Part 1 also throws a head and a star after her show-up: wound back past their launch they
+/// leave without a blast — the head resolved (its thrower's callback runs once), the star gone
+/// as an absorbed one goes.
 /// </summary>
 public partial class BossFightCheck
 {
@@ -52,8 +60,21 @@ public partial class BossFightCheck
         await Strike(stage);
 
         stage = BuildStage(0f, 6000f * Dp);
+        await TapeYieldsToARealm(stage, tape);
+        await Strike(stage);
+
+        stage = BuildStage(0f, 6000f * Dp);
         await TapeCost(stage, tape);
         await Strike(stage);
+    }
+
+    private const string StarScene = "res://Scenes/CleoStar.tscn";
+
+    private static CleoStar ThrowStar(Node2D stage, Vector2 at, float speedMps, float reachM)
+    {
+        CleoStar star = Spawn<CleoStar>(stage, StarScene, at);
+        star.Init(Vector2.Right, Units.Px(speedMps), Units.Px(2f), Units.Px(reachM), 1f, null);
+        return star;
     }
 
     /// <summary>She comes to the field in the air, as after a Tab switch in a jump: a point of
@@ -142,8 +163,17 @@ public partial class BossFightCheck
         // Fired after her show-up: one more seed, and a volley of her own.
         Vector2 lateBirth = new(2000f * Dp, FloorY - Units.Px(40f));
         PomeSeed late = ThrowSeed(stage, lateBirth, new Vector2(Units.Px(3f), -Units.Px(8f)));
+        int headResolved = 0, starRemoved = 0, blasts = 0;
+        PumpKingHead lateHead = Spawn<PumpKingHead>(stage, HeadScene, new Vector2(3600f * Dp, FloorY - Units.Px(50f)));
+        lateHead.Init(new Vector2(Units.Px(2f), -Units.Px(8f)), null, 1f, 1f, Units.Px(3f), 50f, Units.Px(15f), () => headResolved++);
+        CleoStar lateStar = ThrowStar(stage, new Vector2(4000f * Dp, FloorY - Units.Px(45f)), 10f, 6f);
+        lateStar.Removed += _ => starRemoved++;
         pad.Tap(ControlAction.Attack);
-        await Fly(8);
+        await Fly(4);
+        // She came in by Tab, so the first blow is her arrival bubble's to swallow (v0.15);
+        // the second is the one she pays for.
+        her.TakeHit(new HitInfo(40f, Vector2.Zero, 0f), her.GlobalPosition + Vector2.Left);
+        await Fly(4);
         float hpBefore = her.CurrentHP;
         her.TakeHit(new HitInfo(40f, Vector2.Zero, 0f), her.GlobalPosition + Vector2.Left);
         float hpLost = hpBefore - her.CurrentHP;
@@ -159,6 +189,14 @@ public partial class BossFightCheck
         Expect(her.Rewinding && tape.Rewinding, $"{T}: Shift held for 40 ticks, and the tape is not running back");
         if (!her.Rewinding) return;
         Expect(her.ControlsLocked && her.Invincible, $"{T}: rewinding, she must be locked and invincible");
+
+        Expect(IsInstanceValid(lateHead) && !lateHead.Exploded && IsInstanceValid(lateStar) && !lateStar.Absorbed,
+            $"{T}: the head and the star thrown after her show-up are still in the air (the probe's premise)");
+        void Hear(Cue cue)
+        {
+            if (cue.Action == "ba.explode" || cue.Action == "ba.star.burst") blasts++;
+        }
+        CueBus.Raised += Hear;
 
         // Every tick of the rewind: on the path, going back, no jumps.
         float worstOff = 0f, worstStep = 0f, seedAlong = seedPath.Count, coinAlong = coinPath.Count;
@@ -182,6 +220,7 @@ public partial class BossFightCheck
             herLast = her.GlobalPosition;
             if (IsInstanceValid(late) && !late.IsQueuedForDeletion()) { lateLast = late.GlobalPosition; lateSeen = true; }
         }
+        CueBus.Raised -= Hear;
         float seconds = ticks * Tick;
         GD.Print($"boss  the tape: {woundBack:0.00} s of it wound back in {seconds:0.00} s; off the flown paths by at most {worstOff:0.000} px; her longest step {M(worstStep)} m");
 
@@ -201,6 +240,13 @@ public partial class BossFightCheck
         Expect(lateSeen && (!IsInstanceValid(late) || late.IsQueuedForDeletion()), $"{T}: a seed fired after her show-up must be unspawned by a full rewind");
         Expect(lateLast.DistanceTo(lateBirth) < Units.Px(1f), $"{T}: that seed was last seen {M(lateLast.DistanceTo(lateBirth))} m from where it was born");
         Expect(LiveBubbles(GetTree()) == 0, $"{T}: {LiveBubbles(GetTree())} of her bubbles outlived a rewind past their volley");
+        // PumpKing's head and Cleopastar's star, thrown after her show-up: gone without a blast.
+        bool headGone = !IsInstanceValid(lateHead) || lateHead.IsQueuedForDeletion() || lateHead.ExplodedBy == PumpKingHead.RewoundBy;
+        Expect(headGone && headResolved == 1,
+            $"{T}: a head wound back past its throw must be resolved once, quietly (gone {headGone}, its thrower told {headResolved} time(s))");
+        Expect((!IsInstanceValid(lateStar) || lateStar.IsQueuedForDeletion()) && starRemoved == 1,
+            $"{T}: a star wound back past its launch must leave as an absorbed one does (told as removed {starRemoved} time(s))");
+        Expect(blasts == 0, $"{T}: {blasts} blast(s) were raised by shots the rewind unspawned — an unspawn hits nothing");
 
         // What is older than her show-up stands where it was at that moment — both sides.
         bool seedHere = IsInstanceValid(early) && !early.IsQueuedForDeletion();
@@ -324,6 +370,10 @@ public partial class BossFightCheck
 
         Put("Sifu Pangda's bottle", ResourceLoader.Load<PackedScene>("res://Scenes/PangdaBottle.tscn").Instantiate<PangdaBottle>(), new Vector2(1500f * Dp, sky))
             .Init(null, Vector2.Right, 6f, 8f, 0.4f, 10f, 1f);
+        // The star flies 9 m in 45 ticks and hovers: the rewind takes it from its hover back
+        // into its flight, and let go it must hover again at the same tick as the first time.
+        CleoStar star = Put("Cleopastar's star", ThrowStar(stage, new Vector2(1500f * Dp, sky - Units.Px(18f)), 12f, 9f), new Vector2(1500f * Dp, sky - Units.Px(18f)));
+        Put("PumpKing's head", LaunchHead(stage, new Vector2(3000f * Dp, sky - Units.Px(30f)), new Vector2(Units.Px(3f), -Units.Px(10f))), new Vector2(3000f * Dp, sky - Units.Px(30f)));
         Put("a prison pumpkin", new PrisonPumpkin(), new Vector2(2000f * Dp, sky))
             .Init(new Vector2(Units.Px(2f), -Units.Px(14f)), Units.Px(0.5f), 10f, 0.2f, CombatSide.Foe, "pumpking", CueOwners.Boss, null, 1f, 0.5f);
         Put("the Asura's fire wave", new WrathFireWave(), new Vector2(2500f * Dp, sky)).Init(null, 1f, Units.Px(6f), Units.Px(60f), 10f, 1f);
@@ -348,6 +398,7 @@ public partial class BossFightCheck
         int logged = things[0].Path.Count;
         foreach ((string name, Node2D node, List<Vector2> path) in things)
             Expect(Here(node) && path.Count == logged, $"{T}: {name} did not live to the rewind (the probe's premise; {path.Count} of {logged} ticks)");
+        Expect(Here(star) && !star.IsInFlight, $"{T}: the star hovers when Shift starts (the probe's premise)");
 
         // Through the rewind: each on its own path.
         var worst = new float[things.Count];
@@ -367,6 +418,7 @@ public partial class BossFightCheck
         (string _, Node2D bottle, List<Vector2> bottlePath) = things[0];
         int at = Here(bottle) ? Mathf.RoundToInt(OnPath(bottlePath, bottle.GlobalPosition).Along) : -1;
         Expect(at > 0 && at < logged - 10, $"{T}: every kind — let go after half a second, the field stands at tick {at} of {logged}");
+        Expect(Here(star) && star.IsInFlight, $"{T}: wound back {(logged - 1 - at) * Tick:0.00} s out of its hover, the star must be in its flight again");
         if (at <= 0 || at >= logged - 16) return;
         var stood = new float[things.Count];
         var drift = new float[things.Count];
@@ -390,7 +442,63 @@ public partial class BossFightCheck
         _pads.Remove(pad);
     }
 
-    // ---------------------------------------------------------------- 5. cost
+    // ---------------------------------------------------------------- 5. a realm's word stands
+
+    /// <summary>A realm carries a body 1250 m in one tick (T50). The tape must not drag it
+    /// back across that gap — not a foe it holds, and not its own driver.</summary>
+    private async Task TapeYieldsToARealm(Node2D stage, RewindTimeline tape)
+    {
+        const string T = "the tape";
+        Pixolotl her = PadPixolotl(stage, 1000f * Dp, out VirtualPad pad);
+        CrabFoe crab = Crab(stage, 3000f * Dp, 1, 11);
+        pad.Hold(ControlAction.MoveRight);
+        await Ticks(90);
+        pad.ReleaseAll();
+
+        // A foe, taken while the tape holds it.
+        pad.Hold(ControlAction.Skill1);
+        for (int i = 0; i < 40 && !her.Rewinding; i++) await Ticks(1);
+        await Ticks(8);
+        Expect(her.Rewinding && !crab.IsPhysicsProcessing(), $"{T}: a realm — the rewind holds the foe (the probe's premise)");
+        Vector2 elsewhere = crab.GlobalPosition + new Vector2(0f, -Units.Px(400f));
+        BodyPlacement.Teleport(crab, elsewhere);
+        await Ticks(6);
+        Expect(her.Rewinding, $"{T}: a realm — a foe carried off must not end her rewind");
+        Expect(crab.GlobalPosition.DistanceTo(elsewhere) < 1f,
+            $"{T}: a foe carried 400 m off while the tape held it was dragged {M(crab.GlobalPosition.DistanceTo(elsewhere))} m back");
+        pad.ReleaseAll();
+        for (int i = 0; i < 20 && her.Rewinding; i++) await Ticks(1);
+        Expect(crab.GlobalPosition.DistanceTo(elsewhere) < Units.Px(1f) && crab.IsPhysicsProcessing(),
+            $"{T}: after the rewind that foe is where the realm put it and thinks again ({M(crab.GlobalPosition.DistanceTo(elsewhere))} m off, ticking {crab.IsPhysicsProcessing()})");
+        crab.QueueFree();
+
+        // Pixolotl herself, taken while she rewinds.
+        await Ticks(30);
+        her.ResetDebugCombatState();
+        pad.Hold(ControlAction.MoveLeft);
+        await Ticks(90);
+        pad.ReleaseAll();
+        pad.Hold(ControlAction.Skill1);
+        for (int i = 0; i < 40 && !her.Rewinding; i++) await Ticks(1);
+        await Ticks(8);
+        Expect(her.Rewinding, $"{T}: a realm — her second Shift did not start");
+        Vector2 taken = her.GlobalPosition + new Vector2(0f, -Units.Px(400f));
+        BodyPlacement.Teleport(her, taken);
+        int ended = -1;
+        for (int i = 0; i < 12; i++)
+        {
+            await Ticks(1);
+            if (!her.Rewinding && ended < 0) ended = i;
+        }
+        Expect(ended >= 0 && !tape.Rewinding, $"{T}: carried off while she rewinds, her rewind must end; 12 ticks later it still runs");
+        Expect(her.GlobalPosition.DistanceTo(taken) < 1f,
+            $"{T}: carried 400 m off while she rewinds, she was dragged {M(her.GlobalPosition.DistanceTo(taken))} m back");
+        GD.Print($"boss  the tape: a foe carried off mid-rewind stayed put; carried off herself, her rewind ended {ended + 1} tick(s) later");
+        pad.ReleaseAll();
+        _pads.Remove(pad);
+    }
+
+    // ---------------------------------------------------------------- 6. cost
 
     /// <summary>T40's full field: 64 shots and 12 foes, with a fighter. Recorded for two
     /// seconds, then wound back for one.</summary>

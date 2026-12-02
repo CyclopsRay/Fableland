@@ -1,9 +1,14 @@
-# Pomegraknight — GDD v1.1
+# Pomegraknight — GDD v1.2
 
 > **Ported from the Unity `GloryOfFableland` source.** Numbers reflect the shipped Unity
 > kit; Godot movement derives from `Units.cs` (all speeds/distances in meters·seconds).
 > **In-run character leveling was removed in v0.3.7** (`NODES.gdd` decisions log) — HP is a
 > flat base; permanent growth comes from the additive HP/ATK/DEF pools, not a level ladder.
+>
+> **v0.15 (the owner's protagonist pass):** the Fire Tornado moves and jumps with her and plays
+> the owner's new Rika clip; E's seeds fly higher; burning seeds set the ground alight; her Tab-in
+> landing effect is designed (Pomegranate Drop); and an ultimate is **proposed** (Pome Grenade,
+> marked below as a proposal for the owner to discuss).
 
 ## Character Overview
 * **Race:** Pomegranate
@@ -47,7 +52,7 @@ Pomegraknight is completely immune to Burning DoT. Fire does not harm her — it
 
 **Effects while Burning:**
 1. **1.5× melee damage** — all combo stages deal 50% more damage
-2. **Burning seed projectiles** — E skill launches fire-infused seeds that apply a 2s Burning debuff on contact
+2. **Burning seed projectiles** — E skill launches fire-infused seeds that apply a 2s Burning debuff on contact, and set the ground alight where they come down (a fire patch, v0.15)
 3. **+20% movement speed** — inherited from the base Burning (OnFire) buff
 
 **Burn immunity detail:** The Burning status can still be applied to Pomegraknight (the buff exists, the VFX plays), but the damage-per-second tick is zeroed out. This means external fire sources still trigger her passive without harming her.
@@ -96,19 +101,22 @@ When Blush is active, Pomegraknight's next BA input within **3 seconds** of cast
 | Hitbox | 8 m (length) × 2.5 m (height) rectangle — the v0.2.0 tuning (the first design was 3 × 2 m) |
 | Hitbox position | Centered on Pomegraknight (extends both left and right) |
 | Damage reduction | 40% during the full 2.5 s |
+| Movement | Free (v0.15): she walks, jumps and turns as anywhere else; the box goes with her |
 | External force | 2 m/s radial push outward per tick — the v0.2.0 tuning: "a slight knockback instead of a launch" (first design: 5 m/s) |
 | Penetration | Hits all enemies in area, no per-target limit |
 
 **Mechanics:**
 * Pomegraknight is the center of the hitbox — the 8 × 2.5 m rectangle wraps around her, covering both sides equally.
-* She spins in place for the full 2.5 s, locked in the animation.
+* **She moves while she spins (v0.15, the owner: "she should be able to move when using that skill, or jump, just like normal").** Walking, jumping, turning, dropping through platforms and the +20% of Burning all work as they do outside the spin, and the box follows her. Until v0.14 she spun in place, locked in the animation for the 2.5 s.
+* **Her other buttons mid-spin:** BA does nothing and costs nothing (her sword *is* the tornado; a slash would also break the spin's picture). E still throws its waves — the seeds fly out of the spinning fruit, which keeps the body (no erupt pose). Shift still casts Blush if it is ready. Tab still switches her out, which ends the spin with the body. The ult still bursts.
+* **The clip (v0.15):** the owner's Rika take (`Pome_tornado/_rika/tornado_owner.png`, 24 frames) cut in three — `tornado_in` (she draws the sword and it catches fire, 6 frames, 0.4 s), `tornado_loop` (the burning pomegranate spins, its face coming round once a turn, 10 frames at 15 fps, looping), and `tornado_out` (the spin falls away into embers, 4 frames, the last 0.33 s, after the last tick). The same in the air and on the move. Drawn at another size than her older sheets: each part keys `SpriteFit` 227/112.
 * Every 0.5 s, all valid targets inside the rectangle take 15 damage and are pushed outward at 2 m/s. They are not set burning.
 * She gains 40% damage reduction for the entire 2.5 s duration — protecting her from foes that survive the push and get close.
 * The tornado persists for the full 2.5 s even if no targets are present.
 * Once used, the Fire Tornado is consumed — subsequent Blush casts grant a fresh one.
 * If the 3 s window expires without using BA, the Fire Tornado is lost (the normal combo resumes on next BA press).
 
-**Design intent:** This addresses Pomegraknight's weakness against horizontal swarms of minion foes. The wide, short centered rectangle gives her a wave-clear tool that hits both sides, the 40% DR keeps her safe during the long animation lock, and the per-tick push outward prevents enemies from simply walking through the tornado to hit her.
+**Design intent:** This addresses Pomegraknight's weakness against horizontal swarms of minion foes. The wide, short centered rectangle gives her a wave-clear tool that hits both sides, the 40% DR keeps her safe while she drives the spin through a crowd, and the per-tick push outward prevents enemies from simply walking through the tornado to hit her. Since v0.15 she steers it: run it through a line of minions, hop it onto a platform.
 
 ---
 
@@ -125,7 +133,7 @@ Pomegraknight ignites herself, bursting into flames. This applies the Burning st
 
 Blush is Pomegraknight's core loop enabler — it turns her from a moderate-damage skirmisher into a high-threat rushdown character for its duration. The 10 s cooldown creates a rhythm of burst windows.
 
-**Fire Tornado follow-up:** For 3 seconds after casting Blush, Pomegraknight's next BA input triggers a **Fire Tornado** — she spins in place, creating an 8 × 2.5 m rectangle centered on herself dealing 15 DMG per 0.5 s for 2.5 s (75 total), with 40% damage reduction and a 2 m/s radial push per tick. Hits both sides. Replaces Slash1 and consumes 1 ammo. If not used within 3 s, the tornado is lost. Only one tornado per Blush cast.
+**Fire Tornado follow-up:** For 3 seconds after casting Blush, Pomegraknight's next BA input triggers a **Fire Tornado** — she spins (free to walk and jump, v0.15), creating an 8 × 2.5 m rectangle centered on herself dealing 15 DMG per 0.5 s for 2.5 s (75 total), with 40% damage reduction and a 2 m/s radial push per tick. Hits both sides. Replaces Slash1 and consumes 1 ammo. If not used within 3 s, the tornado is lost. Only one tornado per Blush cast.
 
 **VFX:** A looping fire particle system activates for the full 5 s duration. The character sprite does not change (no animator branch for burning), but the flames provide a clear visual read.
 
@@ -146,11 +154,18 @@ Pomegraknight erupts, launching pomegranate seeds in an upward spray. Seeds are 
 | 3 | +2.5 s | 10 |
 | **Total** | — | **24** |
 
-**Seed parameters:**
-* Launch speed: 10 m/s
+**Seed parameters (v0.15 — the owner: "current height is too low"):**
+* Launch speed: **18.2 m/s** (was 10)
+* Gravity on the seed: **30 m/s²** (was 37.5) — light, floaty seeds
 * Lifetime: 6 seconds
-* Cone: 50° to 130° world-space (centered straight up, 80° spread)
-* Spawn offset: 1.4 m above Pomegraknight
+* Cone: **70° to 110°** world-space (centered straight up, 40° spread; was 50°–130°): the higher arc
+  with the old fan would have landed up to 12 m away
+* Spawn: the fire point, 0.94 m above her centre (1.9 m above her feet; Unity's was 1.4 m)
+* **Measured (PomeCheck):** the most upright seed rises **5.36 m** above the fire point (7.3 m above
+  her feet — just under her 8 m jump; was 1.3 m); seeds are in the air up to **1.3 s** and come down
+  **0.8–6.9 m** from her on flat ground (was within about 3.7 m)
+* The seed is a ruby pomegranate aril that turns to its travel; a burning one is ember-hot with a
+  flame trailing behind it (`Seed/pome_seed.png`, `pome_seed_burning.png`, drawn by `Tools/pome_art/draw.py`)
 
 **Hit model (per-wave tracking):**
 Seeds within the same wave share a hit registry. The first seed from a wave to hit a target deals 30 damage. Subsequent seeds from the same wave hitting the same target deal 6 damage. Different waves track independently — so a target can take 30 damage from wave 1, then another 30 from wave 2, then another 30 from wave 3.
@@ -158,7 +173,24 @@ Seeds within the same wave share a hit registry. The first seed from a wave to h
 **Burning variant (during Blush):**
 When Blush is active, seeds are replaced with burning seeds that apply a 2 s Burning debuff on every hit (in addition to normal damage). Against enemy players, this forces them to respect the seed field or risk taking burn DoT.
 
-**Terrain interaction:** Seeds are destroyed on contact with ground, platforms, or terrain — no damage or debuff applied.
+**Terrain interaction:** Seeds are destroyed on contact with ground, platforms, or terrain — no damage or debuff applied. A **burning** seed that comes **down** on a floor (Ground or a Platform, top side up) lights a fire patch there; one that clips a platform rising, or hits a wall, does not.
+
+#### Burning seeds burn the ground (v0.15)
+
+The owner: "if she is burning, her seeds should also burn the ground."
+
+| Parameter | Value |
+|-----------|-------|
+| Lit by | a burning seed (E while she is Burning, or the ult's seeds) that comes down on Ground or a Platform |
+| Size | 1.5 m wide × 0.6 m tall strip standing on the surface |
+| Duration | 3 s |
+| Effect | every 0.25 s, each body **hostile to the seed's side** whose hit circle touches the strip is set **Burning 1.5 s** (refreshed while it stands there) |
+| Damage | none of its own: the Burning is the damage (a foe's burn is 14 dps) |
+| Sides | `CombatTargets.HostileTo` the seed's side: never her, never her allies; a BOSS Pomegraknight's fire would burn the player |
+| Stacking | none: Burning keeps the longer timer, so two patches burn no faster than one. A seed landing within 1 m of a live patch of hers renews it to 3 s instead of lighting another; at most 12 burn at once (the oldest goes out) |
+| Look / sound | four frames of low fire on glowing arils (`Seed/pome_fire_patch.png`), a heat field under it (VFX `s2.patch`), a quiet crackle loop (SFX `s2.patch`) |
+
+Measured: one burning E (24 seeds) lights about 8 patches around her — the seeds that land on a live one renew it.
 
 ---
 
@@ -168,18 +200,63 @@ When Blush is active, seeds are replaced with burning seeds that apply a 2 s Bur
 |-------|------|----|--------------|
 | Passive | Pomegranate Shell | — | Burn immune; 1.5× melee DMG & burning seeds while Burning |
 | BA | Pome Slash / Fire Tornado | 0.75 s (replenish windup) | 3-stage melee combo, 4 m / 80° cone; Fire Tornado (centered 8 × 2.5 m, 15×5 ticks, 40% DR, 2 m/s radial push) on first BA within 3 s of Blush |
-| Shift | Blush | 10 s | Self-ignite for 5 s; enables full passive; grants one Fire Tornado charge |
-| E | Pome Seed Eruption | 9 s | 3 waves (6+8+10 seeds), per-wave hit tracking |
+| Shift | Blush | 10 s | Self-ignite for 5 s; enables full passive; grants one Fire Tornado charge (she moves freely in it, v0.15) |
+| E | Pome Seed Eruption | 9 s | 3 waves (6+8+10 seeds), per-wave hit tracking; 18.2 m/s, 70°–110°, rise 5.5 m; burning seeds light fire patches |
+| Tab-in | Pomegranate Drop | (Tab's) | She lands Burning 3 s in a 3 m burst: 20, 4 m/s push, Burning 2 s |
+| Q | Pome Grenade (**proposal**) | ult ring | 80 in 5 m, Burning 4 s, 16 burning seeds, herself Burning 6 s |
 
 ---
 
 
 ---
 
-### Protagonist Landing Effect
+### Protagonist Landing Effect — Pomegranate Drop (v0.15)
 
-**TODO** — define the landing effect triggered when this protagonist is switched
-in via Tab. See `NODES.gdd` §3.3 (Switch Protagonist).
+She arrives the way she enters every fight: on fire. When she is switched in via Tab
+(`NODES.gdd` §3.3):
+
+| Parameter | Value |
+|-----------|-------|
+| Self | **Burning 3 s** — her passive on as she lands: the 1.5× combo, burning seeds, +20% speed |
+| Burst | a circle of fire, **3 m** radius, centred on her |
+| Damage | **20** to each hostile it touches (her ATK and buffs apply) |
+| Push | 4 m/s outward, a little up |
+| Burn | **Burning 2 s** on each hostile hit |
+| Sides | hostile bodies only; her allies are untouched |
+| Cue | `switch.land` (size = the radius) — a fire burst with a seed trail; a whoomp and a fruit's crack |
+
+**Design intent:** a switch to her is an engage. She lands in the middle of the fight already
+burning, with a 3 s window to throw burning seeds or chain a 1.5× combo, and the burst clears
+a little room. It runs at the end of the switch's frame, after the arena has restored her HP,
+cooldowns and ring from the run, so the charge her burst earns is kept.
+
+---
+
+## Ultimate — Pome Grenade (v0.15, a PROPOSAL for the owner)
+
+> **Proposal, not yet agreed.** Built so it can be played and judged; every number is a first
+> guess. To discuss with the owner before it is final.
+
+"Grenade" is the pomegranate's own word (Old French *pome grenate*). With a full ring
+(1500, the default) she bursts like a ripe pomegranate:
+
+| Parameter | Value |
+|-----------|-------|
+| Burst | a circle of fire, **5 m** radius, centred on her |
+| Damage | **80** to each hostile it touches (her ATK and buffs apply), weight Massive |
+| Push | 8 m/s outward, a little up |
+| Burn | **Burning 4 s** on each hostile hit |
+| Seeds | **16 burning seeds** thrown over 20°–160° at her seed speed; first hit 30, then 6 (one registry); each lights a fire patch where it lands |
+| Self | **Burning 6 s** (her passive on) |
+| Cost | the whole ring |
+| Cues | `ult.cast` (size = radius, magnitude = damage): a fire burst, ring and seed trail; a boom, a fire roar, sixteen seed pops and her motif. Hits `ult.burst`, `ult.seed` |
+
+**Why this one:** it is all three of her — the fruit (it bursts and scatters its seeds), the fire
+(it sets the field and her alight), and the knight (it goes off in the thick of the fight, at
+her feet, not from afar). It reuses her seeds and her fire patches, so it needs no new system.
+**Open questions for the owner:** the damage and radius; whether she should also be briefly
+invulnerable through the burst; whether a dedicated burst clip should replace the stand-in
+(`ignite`) pose.
 ## Movement
 
 | Parameter | Value |
@@ -216,7 +293,7 @@ unless their GDD says so.
 
 ## Design Notes
 
-* The Fire Tornado was added to address Pomegraknight's weakness against horizontal swarms of minion foes. Her cone-based melee struggled to clear spread-out enemies; the centered rectangle covers both sides, the 40% DR protects her during the long animation lock, and the per-tick push keeps foes from closing in.
+* The Fire Tornado was added to address Pomegraknight's weakness against horizontal swarms of minion foes. Her cone-based melee struggled to clear spread-out enemies; the centered rectangle covers both sides, the 40% DR protects her while she steers it through them (since v0.15; before, it locked her in place), and the per-tick push keeps foes from closing in.
 * Pomegraknight is a snowball character. Blush is her power window — she must commit to a 5 s aggression phase and make it count. Outside Blush, she's a modest-damage skirmisher with above-average HP.
 * The E skill's 3-wave structure creates lingering zone denial. Opponents must path around falling seeds or eat chip damage. During Blush, the burning seeds add a persistent threat — even 6 damage per hit adds up when the Burning DoT is ticking.
 * The BA combo's 3rd stage hits hardest (30 base / 45 burning). Opponents should watch for the third swing wind-up and disengage before it lands.
@@ -246,6 +323,11 @@ A `_pendingStage` guard prevents stale Animation Events from applying damage for
 ### Seed Projectile
 `PomoSeed.cs` uses `Rigidbody2D` with gravity for parabolic arcs. Each wave passes a shared `HashSet<int>` by reference for per-wave hit deduplication. The burning variant (`PomoSeedBurning.prefab`) uses the same script with a different sprite and calls `ApplyBurning(2f)` on hit.
 
+**Godot (v0.15):** `PomeSeed.cs` integrates its own gravity (30 m/s², times her share of gravity at
+the throw) and turns its sprite to its travel; a burning seed shows `pome_seed_burning.png` and,
+landing on a floor, calls `PomeFirePatch.Ignite` (`Scenes/PomeFirePatch.tscn`). The ult's seeds
+name their hits `ult.seed`. `Scenes/Dev/PomeCheck.tscn` plays all of v0.15's changes (26 checks).
+
 ### Swing Penalty
 A 0.4 s coroutine sets a movement speed multiplier to 0.7×. If a new swing starts during the penalty, the coroutine restarts from zero.
 
@@ -274,4 +356,4 @@ Character poster, same design as the reference image. Pomegraknight stands in a 
 
 ---
 
-*Last Updated: May 2026 | Version: 1.1 | Source: Unity CharacterGDD.md*
+*Last Updated: December 2026 (v0.15) | Version: 1.2 | Source: Unity CharacterGDD.md*
