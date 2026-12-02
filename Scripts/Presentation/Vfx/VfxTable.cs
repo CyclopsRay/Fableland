@@ -180,7 +180,7 @@ public static class VfxTable
         .Add("cleopastar", "s2.flare", Hit("cleo_flare_hit", 0.85f, VfxElement.Fire, ownerColours: false, flourishOneIn: 0))
         .Add("cleopastar", "ult.whitehole", Hit("cleo_whitehole_hit", 1.2f, VfxElement.Light, flourishOneIn: 0))
         .Add("cleopastar", "ult.laser", Hit("cleo_laser_hit", 1.3f, VfxElement.Light, flourishOneIn: 0))
-        .Add("cleopastar", "switch.land", Hit("cleo_audience_hit", 0.8f, VfxElement.Light, flourishOneIn: 0))
+        .Add("cleopastar", "s2.graze", Hit("cleo_graze_hit", 0.6f, VfxElement.Light, flourishOneIn: 0))
         // PumpKing — the head, and the roster's heaviest beat.
         .Add("pumpking", "ba.head", Hit("pumpking_head_hit"))
         .Add("pumpking", "ult.pumpkin", Hit("pumpking_pumpkin_hit", 0.8f, flourishOneIn: 0))
@@ -474,6 +474,12 @@ public static class VfxTable
             Element = VfxElement.Light, Priority = VfxPriority.Confirm, ScaleJitter = 0f,
             Layers = new[] { new VfxDef { Id = "cleo_absorb_glint", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.2f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic } },
         })
+        .Add("cleopastar", "s2.shot", new VfxDef
+        {
+            // Round 2: Nut's Decree shoots the sun — a glint as it leaves (it draws its own tail).
+            Id = "cleo_sun_shot", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.4f,
+            Element = VfxElement.Light, Priority = VfxPriority.Confirm,
+        })
         .Add("cleopastar", "s2.flare", new VfxDef
         {
             // The sun bursting: to exactly its burn's reach.
@@ -523,7 +529,8 @@ public static class VfxTable
         })
         .Add("cleopastar", "switch.land", new VfxDef
         {
-            // Royal Audience: a ring of light out to exactly its 3.5 m, and a glint at her crown.
+            // Heliacal Rising (round 2): a ring of light out to exactly its 2 m throw, and a glint
+            // at her crown; her five stars are the stars themselves.
             Id = "cleo_audience", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Light,
             Priority = VfxPriority.Critical, ScaleJitter = 0f, RotJitterDeg = 0f,
             Layers = new[] { new VfxDef { Id = "cleo_audience_crown", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.1f, Follow = true, Anchor = -1f, Element = VfxElement.Light, Priority = VfxPriority.Confirm } },

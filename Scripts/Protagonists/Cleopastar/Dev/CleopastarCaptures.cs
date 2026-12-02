@@ -134,15 +134,18 @@ public static class CleopastarCaptures
         Engine.TimeScale = 1f;
         Vector2 home = cleo.GlobalPosition;
 
-        // 1 — Royal Audience: two crabs beside her kneel.
-        CrabFoe a = Crab(entities, home + new Vector2(M(2.2f), -M(0.5f)), 3);
-        CrabFoe b = Crab(entities, home + new Vector2(-M(2.6f), -M(0.5f)), 5);
+        // 1 — Heliacal Rising (round 2): a crab within 2 m is thrown back, five stars leave her.
+        CrabFoe a = Crab(entities, home + new Vector2(M(1.5f), -M(0.5f)), 3);
+        CrabFoe b = Crab(entities, home + new Vector2(-M(5f), -M(0.5f)), 5);
         await Wait(0.6f);
+        Held.Clear();                                          // a trapped crab takes no shove
         cleo.NotifySwitchedIn();
-        await Wait(0.12f);
-        await Shot("01_landing_royal_audience");
-        await Wait(0.6f);
-        a.QueueFree(); b.QueueFree(); Held.Clear();
+        await Wait(0.08f);
+        await Shot("01a_arrival_shove");
+        await Wait(0.14f);
+        await Shot("01b_arrival_five_stars");
+        await Wait(0.8f);
+        a.QueueFree(); b.QueueFree();
         await Wait(0.3f);
 
         // 2 — the Eye of Ra: a sun up and to her right, 8 m out; four more stars thrown to rest on
@@ -166,20 +169,20 @@ public static class CleopastarCaptures
             _pad.Tap(ControlAction.Attack);
             await Wait(0.25f);
         }
-        await Wait(0.75f);
-        await Shot("02a_sun_catching_stars");
-        CrabFoe under = Crab(entities, sun.GlobalPosition + new Vector2(-M(1.5f), M(1f)), 7);
-        await Wait(2.3f);
-        await Shot($"02b_sun_absorbing_level_{sun.Level}");
-        _pad.Aim = sun.GlobalPosition;
-        _pad.Tap(ControlAction.Skill1);
-        await Wait(0.6f);
-        await Shot($"02c_sun_fed_level_{sun.Level}");
-        _pad.Tap(ControlAction.Skill2);
-        await Wait(0.15f);
-        await Shot("02d_sun_flare");
+        // A crab 12 m past it, for the shot (round 2), settling while the stars drift in.
+        CrabFoe prey = Crab(entities, sun.GlobalPosition + new Vector2(M(12f), M(1f)), 9);
         await Wait(1.2f);
-        under.QueueFree(); Held.Clear();
+        await Shot($"02a_sun_catching_stars_level_{sun.Level}");
+        // Round 2: Nut's Decree shoots it at the crab, inside its 8 s.
+        _pad.Aim = prey.GlobalPosition;
+        _pad.Tap(ControlAction.Skill1);
+        await Wait(0.16f);
+        await Shot($"02b_sun_shot_level_{sun.Level}");
+        for (int i = 0; i < 120 && GodotObject.IsInstanceValid(sun) && sun.Shining; i++) await Frames(1);
+        await Wait(0.12f);
+        await Shot("02c_sun_flare_on_crab");
+        await Wait(1.2f);
+        prey.QueueFree(); Held.Clear();
 
         // 3 — the Duat Gate, aimed right along the ground; a crab walks into it.
         cleo.GainUltCharge(cleo.MaxUltCharge);
@@ -231,7 +234,11 @@ public static class CleopastarCaptures
         _pad.ReleaseHolds();
         await Shot("06b_inside_swimming");
         await Wait(0.5f);                                   // let her settle: her way out moves twice as fast as she does
-        Vector2 aimDir = (target.GlobalPosition - duat.ToMain(cleo.GlobalPosition)).Normalized();
+        await Shot("06c_inside_still");
+        // Round 2: the laser both ways — her way out put level with the crab, aimed at it.
+        BodyPlacement.Teleport(cleo, new Vector2(cleo.GlobalPosition.X, duat.ToSub(target.GlobalPosition).Y));
+        await Wait(0.05f);
+        Vector2 aimDir = Vector2.Right;
         _pad.Aim = cleo.GlobalPosition + aimDir * M(10f);
         _pad.Tap(ControlAction.Attack);
         await Wait(0.25f);
@@ -242,7 +249,7 @@ public static class CleopastarCaptures
         // inside shows its ground on the void), so show it for these two pictures.
         var sky = arena.GetNodeOrNull<CanvasItem>("Background");
         if (sky != null) sky.Visible = true;
-        Camera2D outside = Outside(laser != null ? laser.From + laser.Direction * M(8f) : target.GlobalPosition);
+        Camera2D outside = Outside(laser != null ? laser.Origin : target.GlobalPosition);
         await Wait(0.02f);
         await Shot("07b_laser_warning_outside");
         await Wait(0.45f);
