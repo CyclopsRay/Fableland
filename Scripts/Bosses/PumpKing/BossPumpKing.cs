@@ -23,6 +23,7 @@ using Fableland.Data;
 ///                          (Realms.gdd §13), so they walk into its centre during the warning
 ///          soul away     — the player has been in his face too long: Soul Form (his head
 ///                          bursts in their face, v0.15), new perch
+///          soul home     — knocked far below his perch (a tower's top): Soul Form back up
 ///          bowl          — head on his neck and pumped enough for the range: throw it
 ///          pump up       — pump toward the shell the range calls for
 ///
@@ -58,6 +59,10 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     private const float PumpThreeBeyondM = 14f;
     /// <summary>How far ahead of a moving player he aims.</summary>
     private const float LeadSeconds = 0.25f;
+    /// <summary>Knocked this far below his perch — more than a jump climbs, a tower's height —
+    /// he flies home in Soul Form when it is ready (v0.15 round 2: his castle's perches are the
+    /// tops of two towers).</summary>
+    public const float HomeBelowM = 7f;
     /// <summary>Close enough to a perch to call it reached.</summary>
     private const float PerchReachM = 0.6f;
     /// <summary>In Soul Form he crosses this far above the higher of the two ends…</summary>
@@ -187,6 +192,17 @@ public partial class BossPumpKing : PumpKing, IBossFighter
             },
             Cooldown = 2f,
         });
+        rules.Add(new BossRule(BossBrain.Act, "soul home",
+            () => SoulReady && _senses.OnFloor && PerchPoint.Y < GlobalPosition.Y - Units.Px(HomeBelowM))
+        {
+            OnStart = () =>
+            {
+                _perch = BossArena.NearestTo(_arena.Perches, GlobalPosition);
+                _cruiseY = null;
+                pad.Tap(ControlAction.Skill1);
+            },
+            Cooldown = 2f,
+        });
         rules.Add(new BossRule(BossBrain.Act, "bowl", () => HeadReady && _senses.HasTarget && PumpStacks >= WantedPumps())
         {
             OnStart = () =>
@@ -245,49 +261,67 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     /// <summary>
     /// Where to throw (v0.15 round 2): every angle of the kit's firing segments (±60° of level)
     /// is flown as the head flies it — his share of gravity, his own speed added, the 15 m/s fall
-    /// cap that makes a throw off a tower carry about twice what the textbook arc says — and the
-    /// one that comes down through the player's height nearest them wins, the flatter of two
-    /// that tie. Out of reach, the one that carries farthest toward them, where it bursts short
-    /// (a head bursts where it first lands): the player coming at him walks into it.
+    /// cap that makes a throw off a tower carry about twice what the textbook arc says — and as
+    /// big as it is, against the ground it would burst on (a tower's own roof stops the low
+    /// throws from its middle). The angle whose burst comes nearest the player wins, the flatter
+    /// of two that tie. Out of reach, the nearest it gets: the player coming at him walks into it.
     /// </summary>
-    public Vector2 ThrowDirection() => ThrowDirectionAt(_senses.TargetPosition + _senses.TargetVelocity * LeadSeconds);
+    public Vector2 ThrowDirection() =>
+        ThrowDirectionAt(_senses.TargetPosition + _senses.TargetVelocity * LeadSeconds, _senses.TargetRadius);
 
-    /// <summary><see cref="ThrowDirection"/> at a given point (for checks).</summary>
-    public Vector2 ThrowDirectionAt(Vector2 to)
+    /// <summary><see cref="ThrowDirection"/> at a given point and body radius (for checks).</summary>
+    public Vector2 ThrowDirectionAt(Vector2 to, float targetRadius = 0f)
     {
+        _targetReach = targetRadius + HeadRadiusPx;
         Vector2 from = HeadLaunchPoint;
         float side = to.X >= from.X ? 1f : -1f;
-        float want = Mathf.Abs(to.X - from.X);
-        var carry = new float[121];
-        float minErr = float.MaxValue, farthest = float.MinValue;
-        int far = 60;
+        PhysicsDirectSpaceState2D space = IsInsideTree() ? GetWorld2D().DirectSpaceState : null;
+        _flight ??= new PhysicsShapeQueryParameters2D { Shape = new CircleShape2D { Radius = HeadRadiusPx } };
+        _flight.CollisionMask = (1u << (Units.LayerGround - 1)) | (1u << (Units.LayerPlatform - 1));
+        var miss = new float[121];
+        float best = float.MaxValue;
         for (int i = 0; i <= 120; i++)
         {
             float a = Mathf.DegToRad(i - 60);
-            carry[i] = CarryTo(from, new Vector2(side * Mathf.Cos(a), -Mathf.Sin(a)) * HeadLaunchSpeed + Velocity, to.Y) * side;
-            if (float.IsNaN(carry[i])) continue;
-            minErr = Mathf.Min(minErr, Mathf.Abs(carry[i] - want));
-            if (carry[i] > farthest) { farthest = carry[i]; far = i; }
+            miss[i] = BurstMiss(from, new Vector2(side * Mathf.Cos(a), -Mathf.Sin(a)) * HeadLaunchSpeed + Velocity, to, space);
+            best = Mathf.Min(best, miss[i]);
         }
-        int pick = far;
-        if (minErr < float.MaxValue && (farthest >= want || minErr <= Units.Px(1.5f)))
+        int pick = -1;
+        for (int i = 0; i <= 120; i++)                       // the flattest within half a metre of the best
         {
-            // The flattest of the angles that land within half a metre of the best.
-            pick = -1;
-            for (int i = 0; i <= 120; i++)
-            {
-                if (float.IsNaN(carry[i]) || Mathf.Abs(carry[i] - want) > minErr + Units.Px(0.5f)) continue;
-                if (pick < 0 || Mathf.Abs(i - 60) < Mathf.Abs(pick - 60)) pick = i;
-            }
+            if (miss[i] > best + Units.Px(0.5f)) continue;
+            if (pick < 0 || Mathf.Abs(i - 60) < Mathf.Abs(pick - 60)) pick = i;
         }
         float angle = Mathf.DegToRad(pick - 60);
         return new Vector2(side * Mathf.Cos(angle), -Mathf.Sin(angle));
     }
 
-    /// <summary>Where a head launched at <paramref name="velocity"/> comes down through the height
-    /// <paramref name="y"/>, as an x offset from <paramref name="from"/>; NaN if it never does in
-    /// 4 s (the target is above its apex). Flown in physics ticks, as <see cref="PumpKingHead"/> flies.</summary>
-    private float CarryTo(Vector2 from, Vector2 velocity, float y)
+    /// <summary>Where a head thrown along <paramref name="dir"/> at <paramref name="to"/> is
+    /// predicted to go off, and how far from it (for checks).</summary>
+    public (Vector2 At, float Miss) PredictBurst(Vector2 to, Vector2 dir, float targetRadius = 0f)
+    {
+        _targetReach = targetRadius + HeadRadiusPx;
+        PhysicsDirectSpaceState2D space = IsInsideTree() ? GetWorld2D().DirectSpaceState : null;
+        _flight ??= new PhysicsShapeQueryParameters2D { Shape = new CircleShape2D { Radius = HeadRadiusPx } };
+        _flight.CollisionMask = (1u << (Units.LayerGround - 1)) | (1u << (Units.LayerPlatform - 1));
+        float miss = BurstMiss(HeadLaunchPoint, dir * HeadLaunchSpeed + Velocity, to, space);
+        return (_lastBurst, miss);
+    }
+
+    private Vector2 _lastBurst;
+    private float _targetReach;
+
+    /// <summary>The head's collision circle (Scenes/PumpKingHead.tscn), px.</summary>
+    private const float HeadRadiusPx = 44f;
+    private PhysicsShapeQueryParameters2D _flight;
+
+    /// <summary>How far from <paramref name="to"/> a head launched at <paramref name="velocity"/>
+    /// goes off: 0 where it touches the target's body (its circle reaches theirs), else where its
+    /// circle first meets the ground (or a platform it comes down onto). A head that passes a
+    /// player on a hillside flies on down the hill: a burst is a contact, not a height. Flown in
+    /// physics ticks, as <see cref="PumpKingHead"/> flies; 4 s at most. With no physics space (a
+    /// check off the tree), where it comes down through the target's height.</summary>
+    private float BurstMiss(Vector2 from, Vector2 velocity, Vector2 to, PhysicsDirectSpaceState2D space)
     {
         const float dt = 1f / 60f;
         float g = Units.Gravity * GravityScale;          // the head falls as its thrower does (Zone6.gdd §7)
@@ -296,12 +330,35 @@ public partial class BossPumpKing : PumpKing, IBossFighter
         for (int i = 0; i < 240; i++)
         {
             v.Y = Mathf.Clamp(v.Y + g * dt, -cap, cap);
-            Vector2 next = p + v * dt;
-            if (v.Y > 0f && p.Y <= y && next.Y >= y)
-                return Mathf.Lerp(p.X, next.X, (y - p.Y) / Mathf.Max(0.001f, next.Y - p.Y)) - from.X;
+            Vector2 step = v * dt;
+            // The target's body first: the segment's nearest point to its centre.
+            float along = step.LengthSquared() > 0f ? Mathf.Clamp((to - p).Dot(step) / step.LengthSquared(), 0f, 1f) : 0f;
+            if ((p + step * along).DistanceTo(to) <= _targetReach)
+            {
+                _lastBurst = p + step * along;
+                return 0f;
+            }
+            if (space != null)
+            {
+                _flight.Transform = new Transform2D(0f, p);
+                _flight.Motion = step;
+                float[] cast = space.CastMotion(_flight);
+                if (cast.Length >= 2 && cast[0] < 1f)
+                {
+                    _lastBurst = p + step * cast[0];
+                    return _lastBurst.DistanceTo(to);
+                }
+            }
+            Vector2 next = p + step;
+            if (space == null && v.Y > 0f && p.Y <= to.Y && next.Y >= to.Y)
+            {
+                _lastBurst = p.Lerp(next, (to.Y - p.Y) / Mathf.Max(0.001f, next.Y - p.Y));
+                return _lastBurst.DistanceTo(to);
+            }
             p = next;
         }
-        return float.NaN;
+        _lastBurst = p;
+        return p.DistanceTo(to);
     }
 
     // ── Legs ──────────────────────────────────────────────────────────────────
@@ -347,7 +404,10 @@ public partial class BossPumpKing : PumpKing, IBossFighter
         _cruiseY ??= Mathf.Min(GlobalPosition.Y, PerchPoint.Y) - Units.Px(SoulCruiseM);
 
         bool crossing = Mathf.Abs(offset.X) > Units.Px(SoulDescendWithinM);
-        float wantedY = crossing ? _cruiseY.Value : PerchPoint.Y;
+        // The last of it is always from just above: a perch is often one-way (a balcony), and a
+        // soul that ends under its surface falls through it (v0.15 round 2: his castle's perch
+        // balcony is above the trip's start).
+        float wantedY = crossing ? _cruiseY.Value : PerchPoint.Y - near * 0.8f;
         float dy = wantedY - GlobalPosition.Y;
 
         if (Mathf.Abs(offset.X) > near)

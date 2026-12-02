@@ -1,9 +1,11 @@
-# PumpKing's head on his body — what fails, and the plan (v0.15, plan only)
+# PumpKing's head on his body — what failed, the plan, and what was built (v0.15)
 
 > The owner (v0.15): "the most important part is his head is not attached to the body … current
 > simple attachment is not looking very good … too much work to generate a whole set of animation
 > for different sizes of his head. Maybe we need to anchor the head to the body." This document
-> is the study and the plan. **Nothing here is built yet.**
+> is the study and the plan. **The owner kept the plan (round 2, 2026-12-02: "You can also redraw
+> his head. That's totally fine."), and A–D are built — see §6.** The head's art was not redrawn
+> (§6, decisions).
 
 ## 1. How the head is attached today
 
@@ -107,3 +109,34 @@ stages 0 and 5 in game.
   Soul Form it no longer shows as a floating head.
 - Per-frame keys of the head's *expression* (blinks, the flames of his anger) are a different
   feature (the HP mugshots carry his mood today).
+
+## 6. Built (v0.15 round 2)
+
+`Scripts/Protagonists/PumpKing/PumpKing.Neck.cs`; the data from `Tools/pumpking_head/neck_rig.py`.
+Pictures: `Docs/_handoff/pumpking/r2/head_before_after.png` (the same eight cells before and after),
+`head_{idle,walk,jump,stun}.png` (every frame at stages 0, 3 and 5), `head_in_game.png` (the real
+renderer: one and five pumps, standing, walking, in the air, landing).
+
+| Step | What it is now | Numbers |
+|---|---|---|
+| **A** — grow about the jaw | The head is placed by its jaw (`NeckJaws`, the middle of each still's lowest opaque row, measured: `neck_rig.py jaws`) on a **seat**, and grows up and out from it. The seat is v0.15's stage-0 jaw moved **10 px of the reference sheet (5 world px) deeper**, into the collar's neck hole, on the body's middle (it mirrors with him). | five pumps raise the head's top 42 px and move the jaw 0 px |
+| **B** — the collar keyed in every clip | `neck_rig.py keys` writes `NeckSway` on every frame of idle, walk and jump: idle frame 0's collar box found again (the stun loop's rule); where the box is not found whole and the silhouette's top disagrees by more than 6 px, the silhouette's top (the jump's tuck lifts and turns the coat). The stun loop keeps addclip.py's keys; the soul is headless and keys rest. | idle −6…+2 px across, 0…+2 down · walk ±2 · jump 0…+6 across, −21…+14 down (reference px) |
+| **C** — the collar in front | `CollarFrontMask` (a band-shaped `Sprite2D` with `ClipChildren = Only`, drawn after the head) holds `CollarFront`, a copy of the body's current frame laid over the body; so the shirt points and lapels cover the head's base and the collar's back stays behind it. It follows the body's `TextureChanged` (the clip changes the frame after the body's `_Process`), copies flip, scale, tint and blink, shows only while the head is on, and takes the hit flash like every sprite of the body. | band from 9 to 44 px under the collar's top, ±46 px, its top edge fading over 5 px (reference px) |
+| **D** — a little life | The head is left behind by a change of the body's speed (a spring, 5 Hz, damping 0.6, at most 3 px), leans that way about its jaw (at most 5°), squashes 7 % for 0.14 s on a landing faster than 4 m/s. Only world movement moves it: the keyed collar it follows exactly. On the body's clock, held by a hit-stop, integrated in 1/240 s steps (headless, a frame can stand for several ticks, and a long explicit step of a stiff spring rang). | a jump leaves it 2–3 px behind, then it settles in ~0.2 s |
+
+**Checks.** The Pixolotl anim check samples the seat (B: it follows the collar's keys exactly, through
+the stun loop too) and has a new probe, `ProbeHeadOnTheBody`: the jaw on its seat at every stage
+(0.00 px), five pumps raising the top ~42 px, the collar's front being the body's own frame, the seat
+taking ≥ 4 heights through a jump, the lag capped and settling. Its key rule changed: idle, walk,
+jump and the stun loop key the sway on every frame; the soul and RESET once.
+
+**Decisions.**
+- **No redraw of the head's art.** The owner allowed one; it is not needed for the attachment (A–D
+  are code and the body's own pixels), and a redraw would need paid generation or the owner's
+  hand. Still worth considering: the stills' jaws are round, so a flatter, darker stem end would
+  seat even more deeply in the collar.
+- **The seat is 5 world px deeper than v0.15's**: the jaw now sits in the neck hole, behind the
+  shirt points, which C draws over it. Deeper hid too much of the head at stage 0.
+- **The soul clip keys rest**: the soul is headless since v0.15.
+- **The BOSS** instances `PumpKing.tscn`, so all of it reaches him; his red mark now rides over the
+  top of his head, which grows up 42 px at five pumps.

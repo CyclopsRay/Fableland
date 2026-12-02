@@ -793,10 +793,15 @@ def horror_pumpkings_castle():
     the far tower; then the climb to the castle, four terraces of the realm's ramp block, each
     with a 4 m riser after it (a hop for any fighter) — 45 degrees, 24 m up, everything under it
     solid; then the bailey; on it two stone towers, their tops 28 m apart, one Soul Form flight
-    (4 s at 10.5 m/s), the east one the taller. Each has one-way balconies up its west face, 6 m
-    apart, so a fighter can climb to him; at a tower's foot his heads fly over (a dead zone the
-    climb leaves). The keep seals the east side. The towers' tops are the perches — the map's two
-    Level Goal markers, the far (east) one first.
+    (4 s at 10.5 m/s): the front (west) one short, 6 m over the bailey (a jump), watching the climb; the
+    back (east) one 28 m tall, so what he throws from it passes over the front one (a head falls
+    at 15 m/s while it flies 16 m/s across: from a perch it reaches a cone ~43 degrees below him,
+    and nothing steeper than ~60 — a tower of the same height in front caught every head). The
+    back one has a ladder of one-way hoardings up its west face so a fighter can climb to him. The keep seals the east side. The perches are
+    the outer ends of balconies at the towers' tops, standing out past the ladders — the map's two
+    Level Goal markers, the far (east) one first. A head goes far only from height (it falls at its
+    15 m/s cap): from the east tower it reaches the upper climb, from the west one the whole climb
+    and the wood; the bailey under a tower is out of his reach.
 
     A boss arena: goal `boss`, LV4 only, so only this world's 4-1 is ever dealt it.
     """
@@ -807,7 +812,7 @@ def horror_pumpkings_castle():
     STEPS = 4                        # terraces: a ramp block (2 wide, 1 up) then a riser (1 wide, 2 up)
     BAILEY = FLOOR - 3 * STEPS       # the bailey's floor row (26)
     WEST, EAST = 30, 44              # the towers' first columns (5 wide each)
-    WEST_TOP, EAST_TOP = 17, 15      # the rows their tops stand on
+    WEST_TOP, EAST_TOP = 23, 12      # the rows their tops stand on: the front one short, the back one tall
     KEEP = 56                        # the keep's first column
     m.spawn(7, FLOOR)
 
@@ -826,10 +831,10 @@ def horror_pumpkings_castle():
     # The castle's curtain wall between the towers, behind the fighters: the same stone a tone
     # darker, so what you can walk into reads apart from what you cannot. Down behind the ground.
     front = m.farview("Castle Front", (1.0, 1.0), grid=(60, 42), tint="#3D4978")
-    front.fill("ground.kh_stone", WEST + 5, 20, EAST - 1, BAILEY + 2)
+    front.fill("ground.kh_stone", WEST + 5, 23, EAST - 1, BAILEY + 2)
     for x in (WEST + 5, WEST + 9):
-        front.put("deco.kh_battlement", x, 19)
-    front.fill("ground.kh_stone", EAST + 5, 18, KEEP - 1, BAILEY + 2)
+        front.put("deco.kh_battlement", x, 22)
+    front.fill("ground.kh_stone", EAST + 5, 14, KEEP - 1, BAILEY + 2)
 
     # Trunks and the gate: just behind the battlefield.
     wood = m.farview("Wood", (1.0, 1.0), grid=(60, 42))
@@ -846,12 +851,12 @@ def horror_pumpkings_castle():
         lights.stand("deco.kh_lantern", CLIMB + 3 * k + 2, FLOOR - 3 * (k + 1))
     lights.stand("deco.kh_lantern", WEST - 2, BAILEY)
     lights.stand("deco.kh_lantern", EAST + 6, BAILEY)
-    lights.stand("deco.kh_pennant", WEST + 6, 19, nudge=(0, 1))          # on the curtain wall's battlements
-    lights.stand("deco.kh_pennant", EAST - 2, 19, flip=True, nudge=(0, 1))
+    lights.stand("deco.kh_pennant", WEST + 6, 22, nudge=(0, 1))          # on the curtain wall's battlements
+    lights.stand("deco.kh_pennant", EAST - 2, 22, flip=True, nudge=(0, 1))
     # The balustrades stand BEHIND whoever is on a top: in front they hid the legs of a
     # black-coated boss against black stone (style bible 2.6 - a fighter must read first).
     lights.put("deco.kh_balustrade", WEST, WEST_TOP - 1)
-    lights.put("deco.kh_balustrade", EAST, EAST_TOP - 1)
+    lights.put("deco.kh_balustrade", EAST - 4, EAST_TOP - 1)
 
     # -- battlefield -----------------------------------------------------------------
     f = m.field()
@@ -868,17 +873,19 @@ def horror_pumpkings_castle():
     f.fill("ground.kh_stone", WEST, WEST_TOP, WEST + 4, BAILEY - 1)     # the towers
     f.fill("ground.kh_stone", EAST, EAST_TOP, EAST + 4, BAILEY - 1)
 
-    # Balconies up each tower's west face, 6 m apart: bailey -> 23 -> 20 -> the top.
-    for y in (BAILEY - 3, BAILEY - 6):
-        f.put("platform.kh_balcony", WEST - 4, y)
-    for y in (BAILEY - 3, BAILEY - 6, BAILEY - 9):
-        f.put("platform.kh_balcony", EAST - 4, y)
+    # Up each tower's west face, a ladder of hoardings 6 m apart (bailey -> 23 -> 20 ...), and at
+    # its top a balcony that stands out 2 m past them: his perch is its outer end, so what he
+    # throws falls clear of the ladder (a ladder under him caught every head he threw).
+    for y in (BAILEY - 3, BAILEY - 6, BAILEY - 9, BAILEY - 12):
+        f.put("platform.kh_plank", EAST - 3, y)
+    f.put("platform.kh_balcony", EAST - 4, EAST_TOP)
 
     f.stand("softvolume.kh_bramble", 2, FLOOR)                          # the corner is no place to hide
 
-    # Perches (Level Goal markers): the far, taller tower first, then the near one.
-    f.put("goal.level", EAST + 2, EAST_TOP - 1)
-    f.put("goal.level", WEST + 2, WEST_TOP - 1)
+    # Perches (Level Goal markers): the far, taller tower first, then the near one; each at its
+    # top balcony's outer end.
+    f.put("goal.level", EAST - 4, EAST_TOP - 1)
+    f.put("goal.level", WEST, WEST_TOP - 1)                             # the front tower's top, its west edge
     for x, y in ((9, FLOOR - 1), (12, FLOOR - 1)):
         f.put("spawn.respawn", x, y)
     for x, y in ((10, FLOOR - 1), (WEST + 8, BAILEY - 1), (KEEP - 3, BAILEY - 1)):   # his two helpers at half health
@@ -888,8 +895,8 @@ def horror_pumpkings_castle():
     fg = m.closeview("Foreground")
     fg.put("deco.kh_door", KEEP, BAILEY - 3)                            # the keep's door, on its face
     for x, y in ((57, 6), (57, 14), (58, 21),                           # lit windows lie wholly over solid wall:
-                 (WEST + 2, WEST_TOP + 3), (WEST + 2, WEST_TOP + 6),    # the keep's, the towers'
-                 (EAST + 2, EAST_TOP + 3), (EAST + 2, EAST_TOP + 7)):
+                 (WEST + 2, WEST_TOP + 1),                              # the keep's, the towers'
+                 (EAST + 2, EAST_TOP + 3), (EAST + 2, EAST_TOP + 7), (EAST + 2, EAST_TOP + 11)):
         fg.put("deco.kh_window", x, y)
     fg.put("deco.kh_fireflies", 8, 30)
     fg.put("deco.kh_fireflies", 24, 22)
