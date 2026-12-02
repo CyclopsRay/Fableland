@@ -93,7 +93,9 @@ public partial class PixolotlAnimCheck : Node
         if (_heads != null && _watched is PumpKing king)
         {
             Sprite2D head = king.GetNode<Sprite2D>("NeckHead");
-            _heads.Add(new HeadLook(Clip(king), head.Position, head.Visible, Sprite(king).Visible,
+            // The seat, where his jaw belongs (v0.15 round 2): the collar's keys move it exactly;
+            // the head hangs on it by its jaw, with a little life of its own (PumpKing.Neck.cs).
+            _heads.Add(new HeadLook(Clip(king), king.NeckSeat, head.Visible, Sprite(king).Visible,
                 king.NeckSway, Sprite(king).FlipH, Stunned(king), king.CurrentState == PumpKing.PKState.Soul));
         }
         if (!_watchedIsHer) return;
@@ -647,6 +649,57 @@ public partial class PixolotlAnimCheck : Node
             $"PumpKing: a soul hit by a stun did not go on playing the soul clip ({Describe(soulLooks)})");
         Expect(soulHeads.TrueForAll(h => !h.HeadVisible), "PumpKing: his head showed on his soul; Shift burst it");
         Retire(body, pad);
+
+        await ProbeHeadOnTheBody();
+    }
+
+    /// <summary>The head on the body (v0.15 round 2, PumpKing.Neck.cs): at every pump stage his jaw
+    /// stands on its seat — the head grows up and out, never into the coat — and the seat rides the
+    /// collar's keys in every clip; the collar's front is the body's own frame, drawn over the head
+    /// while it is on; and a jump leaves the head behind no more than its cap, then it settles.</summary>
+    private async Task ProbeHeadOnTheBody()
+    {
+        (CharacterController body, VirtualPad pad) = await Spawn(Start, scene: PumpKingPath);
+        var king = (PumpKing)body;
+        Sprite2D head = king.GetNode<Sprite2D>("NeckHead");
+        await Ticks(30);
+        float tops0 = king.NeckHeadTop;
+        float worst = 0f, rise = 0f;
+        for (int stage = 0; stage <= 5; stage++)
+        {
+            if (stage > 0)
+            {
+                pad.Tap(ControlAction.Skill2);
+                await Until(() => king.PumpStacks == stage, 60);
+                await Ticks(30);
+            }
+            worst = Mathf.Max(worst, king.NeckJaw.DistanceTo(king.NeckSeat));
+            Expect(king.PumpStacks == stage, $"PumpKing: he did not pump to {stage} (the test's own premise)");
+            Expect(king.NeckJaw.DistanceTo(king.NeckSeat) < 0.05f,
+                $"PumpKing: at {stage} pump(s), standing, his jaw is {king.NeckJaw.DistanceTo(king.NeckSeat):0.00} px off its seat");
+            rise = tops0 - king.NeckHeadTop;
+        }
+        Expect(rise > 30f, $"PumpKing: five pumps raised the top of his head {rise:0} px; a head grown about its jaw grows up (~40 px)");
+        Sprite2D front = king.CollarFront;
+        Expect(front != null && front.Texture == Sprite(king).Texture && front.GetParent<Sprite2D>().Visible == head.Visible,
+            "PumpKing: the collar's front must be the body's own frame, shown while his head is on");
+
+        // The seat rides the collar's keys in every clip: the jump keys it through its tuck.
+        pad.Tap(ControlAction.Jump);
+        var seats = new HashSet<float>();
+        float lag = 0f;
+        for (int i = 0; i < 70; i++)
+        {
+            await Ticks(1);
+            seats.Add(Mathf.Snapped(king.NeckSeat.Y, 0.5f));
+            lag = Mathf.Max(lag, king.NeckLife.Lag.Length());
+        }
+        Expect(seats.Count >= 4, $"PumpKing: through a jump his seat took {seats.Count} height(s); the jump clip keys the collar");
+        Expect(lag > 0.5f && lag <= PumpKing.NeckLagMaxPx + 0.01f, $"PumpKing: a jump left his head {lag:0.00} px behind; it must lag, at most {PumpKing.NeckLagMaxPx} px");
+        await Ticks(40);
+        Expect(king.NeckJaw.DistanceTo(king.NeckSeat) < 0.1f, "PumpKing: standing again, his head did not settle on its seat");
+        GD.Print($"  anim     PumpKing head  jaw on its seat at every stage (worst {worst:0.00} px) · five pumps raise its top {rise:0} px · the seat takes {seats.Count} heights through a jump · a jump leaves it {lag:0.0} px behind, then it settles");
+        Retire(body, pad);
     }
 
     /// <summary>BOSS PumpKing is PumpKing on the Foe side, made from his scene: the same loop.</summary>
@@ -695,8 +748,10 @@ public partial class PixolotlAnimCheck : Node
             $"{who}: the loop's body is drawn {drawn:0.#} px tall to the idle's {idle:0.#} (its ratio {StunFit(player):0.####})");
     }
 
-    /// <summary>PumpKing's clips all key his collar's sway once a frame or once: (0, 0) in every
-    /// clip but the loop, which keys it on each of its frames and moves it.</summary>
+    /// <summary>PumpKing's clips all key his collar's sway (v0.15 round 2, PumpKing.Neck.cs): every
+    /// clip his head rides — idle, walk, jump and the stun loop — keys it on each of its frames,
+    /// measured on the sheets (Tools/pumpking_head/neck_rig.py); the soul, headless, and RESET key
+    /// it once, at rest.</summary>
     private void ExpectNeckKeys(AnimationPlayer player)
     {
         foreach (StringName name in player.GetAnimationList())
@@ -707,11 +762,11 @@ public partial class PixolotlAnimCheck : Node
             if (sway < 0) continue;
             var values = new HashSet<Vector2>();
             for (int key = 0; key < clip.TrackGetKeyCount(sway); key++) values.Add(clip.TrackGetKeyValue(sway, key).AsVector2());
-            if (name == StunClip)
+            if (name == StunClip || name == "idle" || name == "walk" || name == "jump")
             {
                 int frames = clip.FindTrack("Sprite2D:texture", Animation.TrackType.Value);
                 Expect(frames >= 0 && clip.TrackGetKeyCount(sway) == clip.TrackGetKeyCount(frames) && values.Count >= 3,
-                    $"PumpKing: his loop keys the sway {clip.TrackGetKeyCount(sway)} time(s), {values.Count} value(s), not once a frame");
+                    $"PumpKing: '{name}' keys the sway {clip.TrackGetKeyCount(sway)} time(s), {values.Count} value(s), not once a frame");
             }
             else
             {
@@ -865,7 +920,7 @@ public partial class PixolotlAnimCheck : Node
         _pads.Add(pad);
         if (_shots != null) body.ShowDebugRanges = false;
         _restScale = Sprite(body).Scale.X;     // read before any clip has played
-        _headRest = body.GetNodeOrNull<Sprite2D>("NeckHead")?.Position ?? Vector2.Zero;
+        _headRest = body is PumpKing restKing ? restKing.NeckSeat : Vector2.Zero;   // his seat at rest
         _watched = body;
         _watchedIsHer = scene == ScenePath;    // her clip sizes are measured; another fighter's are not hers
         _lastClip = "";

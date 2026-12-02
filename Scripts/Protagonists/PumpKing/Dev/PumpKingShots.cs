@@ -29,6 +29,7 @@ public partial class PumpKingShots : Node
     private readonly SortedDictionary<int, string> _shots = new();
     private int _tick, _swapAt = 100, _throwAt = -1, _shiftAt = -1, _prisonAt = -1;
     private readonly List<CrabFoe> _landingCrabs = new();
+    private int _landedAt = -1;
     private bool _busy;
 
     public override void _Ready()
@@ -63,10 +64,18 @@ public partial class PumpKingShots : Node
             // The landing's crabs leave once it is shot (a crab that reaches him stuns him, and a
             // press made in a stun is lost); the head's target stands still.
             if (_tick == _swapAt + 40) foreach (CrabFoe crab in _landingCrabs) if (IsInstanceValid(crab)) crab.QueueFree();
-            if (_tick == _swapAt + 50) SetDownCrabs(new[] { 6f }, frozen: true);
+            // The head on the body (round 2): pumped to five, standing, walking, in the air, landed.
+            if (_tick >= _swapAt + 40 && _tick <= _swapAt + 160 && _tick % 30 == 0 && _king.PumpStacks < 5) _pad.Tap(ControlAction.Skill2);
+            if (_tick == _swapAt + 175) { _shots[_tick + 1] = "0_head_stand5"; }
+            if (_tick == _swapAt + 185) _pad.Hold(ControlAction.MoveLeft);
+            if (_tick == _swapAt + 200) _shots[_tick] = "0_head_walk5";
+            if (_tick == _swapAt + 210) { _pad.Hold(ControlAction.MoveLeft, false); _pad.Tap(ControlAction.Jump); }
+            if (_tick == _swapAt + 222) _shots[_tick] = "0_head_jump5";
+            if (_tick > _swapAt + 225 && _tick < _swapAt + 300 && _landedAt < 0 && _king.IsOnFloor()) { _landedAt = _tick; _shots[_tick + 2] = "0_head_land5"; }
+            if (_tick == _swapAt + 250) SetDownCrabs(new[] { 6f }, frozen: true);
             // Press until it takes (a press in a stun or a hit-stop can be lost), then shoot from
             // the tick it took.
-            if (_tick >= _swapAt + 90 && _throwAt < 0)
+            if (_tick >= _swapAt + 300 && _throwAt < 0)
             {
                 if (_king.HasLiveHead) Throw();
                 else if (_tick % 4 == 0 && _king.HeadReady) { _pad.Aim = _king.GlobalPosition + new Vector2(Units.Px(6f), -Units.Px(1.5f)); _pad.Tap(ControlAction.Attack); }

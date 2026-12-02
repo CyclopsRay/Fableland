@@ -12,9 +12,9 @@ using Fableland.Run;
 /// BA       Normal: throw the head (magazine 1, 1.5s reload); it bursts on the first thing it
 ///          touches (v0.15, <see cref="PumpKingHead"/>). Rolling (the head is out, in flight):
 ///          set it off in the air. Soul: no-op.
-/// SHIFT    Soul Form (14s CD, no windup; v0.15) — his head bursts at once, a real blast: the
-///          one on his neck, or the one in flight where it is (none while it reloads). Then 4s
-///          of free flight as an invincible soul.
+/// SHIFT    Soul Form (14s CD, no windup; v0.15) — the head on his neck bursts at once, a real
+///          blast (a head in flight flies on; none while it reloads). Then 4s of free flight
+///          at 10.5 m/s as an invincible soul.
 /// E        Pump Up (0.5s inner CD, max 5 stacks) — Normal state only.
 /// TAB IN   "Make way for the King" (v0.15, <see cref="OnSwitchedIn"/>): foes within his blast's
 ///          3 m are shoved out (no damage) and he arrives pumped once (+20 shell).
@@ -60,12 +60,13 @@ public partial class PumpKing : CharacterController
     [Export] public float MaxMoveSpeedPenalty = 0.4f;
 
     // v0.15 (the owner: "he gains invincibility, and his head explodes immediately"): no windup,
-    // invincible for the whole flight — so the flight is shorter (6 → 4 s) and faster (5 → 8 m/s,
-    // his own unpumped walk) and comes back later (12 → 14 s): invincible 4 s of every 14.
+    // invincible for the whole flight — so the flight is shorter (6 → 4 s) and comes back later
+    // (12 → 14 s): invincible 4 s of every 14. Its speed is the owner's number (round 2: "10.5
+    // (50% burst). Needs to give him room to escape"): 10.5 m/s, faster than any fighter walks.
     [ExportGroup("Soul Form (Shift)")]
     [Export] public float SoulFormDuration = 4f;
     [Export] public float SoulCooldown = 14f;
-    [Export] public float SoulMoveSpeed = Units.Px(8f);   // 512 px/s
+    [Export] public float SoulMoveSpeed = Units.Px(10.5f);   // 672 px/s (v0.15 round 2, the owner)
 
     [ExportGroup("Head / Explosion (BA)")]
     [Export] public float HeadLaunchSpeed = Units.Px(16f);    // 512 px/s (was 12 m/s; also PumpKingHead.MaxRollSpeed used to clamp this away on the very first tick — fixed there to only cap once grounded)
@@ -192,6 +193,7 @@ public partial class PumpKing : CharacterController
         _neckAtlas = (AtlasTexture)_neckHead.Texture.Duplicate();
         _neckHead.Texture = _neckAtlas;
 
+        BuildNeckRig();   // PumpKing.Neck.cs: the seat, the collar's front
         RefreshHeadVisual(0);
     }
 
@@ -219,7 +221,11 @@ public partial class PumpKing : CharacterController
         // On every frame he lives, a held or stunned one too: the base does not ask the
         // animator for a clip then, and the head must still blink, tint, turn and sway with
         // the body (the stun loop moves the collar).
-        if (!Dead) SyncNeckHead();
+        if (!Dead)
+        {
+            TickNeck((float)delta);
+            SyncNeckHead();
+        }
     }
 
     private void TickTimers(float dt)
@@ -318,10 +324,11 @@ public partial class PumpKing : CharacterController
 
     // ── Shift — Soul Form ────────────────────────────────────────────────────
     /// <summary>
-    /// v0.15 (the owner): his head bursts at once — a real blast, his head's (3 m, 50, the
-    /// shove) — and he is an invincible soul for <see cref="SoulFormDuration"/>. Which head:
-    /// the one in flight, where it is; else the one on his neck, at his neck (it spends the
-    /// magazine, which reloads while he flies); none while it reloads. No windup.
+    /// v0.15 (the owner): the head on his neck bursts at once — a real blast, his head's (3 m,
+    /// 50, the shove), at his neck; it spends the magazine, which reloads while he flies — and he
+    /// is an invincible soul for <see cref="SoulFormDuration"/>. No windup. Round 2 (the owner:
+    /// "If it's flying, it doesn't matter. Only if the head is on his neck then explode"): a head
+    /// in flight flies on and goes off on its contact as usual; none bursts while it reloads.
     /// </summary>
     protected override void HandleSkill1()
     {
@@ -336,15 +343,10 @@ public partial class PumpKing : CharacterController
             at: HeadLaunchPoint);
     }
 
-    /// <summary>The head goes off for the soul's leaving (its blast cue is tagged <c>soul</c>).
-    /// False when he had none to burst (it was reloading).</summary>
+    /// <summary>The head on his neck goes off for the soul's leaving (its blast cue is tagged
+    /// <c>soul</c>). False when there was none on it: thrown (it flies on) or reloading.</summary>
     private bool BurstHead()
     {
-        if (HasLiveHead)
-        {
-            _activeHead.Explode("soul");          // where it flies; its callback starts the reload
-            return true;
-        }
         if (CurrentState != PKState.Normal || _activeHead != null || !TryConsumeAmmo()) return false;
         PumpKingHead neck = SpawnHead(Vector2.Zero, _pumpStacks);
         if (neck == null) return false;
@@ -524,9 +526,9 @@ public partial class PumpKing : CharacterController
 
     private void RefreshHeadVisual(int stacks)
     {
-        int i = Mathf.Clamp(stacks, 0, NeckRegions.Length - 1);
-        _neckAtlas.Region = NeckRegions[i];
-        _neckHead.Scale = _neckBaseScale * HeadScales[i];
+        _headStage = Mathf.Clamp(stacks, 0, NeckRegions.Length - 1);
+        _neckAtlas.Region = NeckRegions[_headStage];
+        PlaceNeckHead();   // its scale and place are the rig's (PumpKing.Neck.cs)
     }
 
     // ── Soul free-flight ─────────────────────────────────────────────────────
@@ -623,25 +625,6 @@ public partial class PumpKing : CharacterController
 
         if (Mathf.Abs(Velocity.X) > Units.Px(0.25f)) PlayAnim("walk");
         else PlayAnim("idle");
-    }
-
-    // The soul is headless (v0.15): Shift burst the head, and one the magazine regrows in flight
-    // shows only when he is back in his coat.
-    private void SyncNeckHead()
-    {
-        _neckHead.FlipH = Sprite.FlipH;
-        _neckHead.Visible = _neckShown && Sprite.Visible && CurrentState != PKState.Soul;
-        _neckHead.SelfModulate = Sprite.SelfModulate;
-        PlaceNeckHead();
-    }
-
-    /// <summary>The head on the collar: its scene position, moved by <see cref="NeckSway"/>.</summary>
-    private void PlaceNeckHead()
-    {
-        if (_neckHead == null) return;
-        Vector2 sway = _neckSway * SpriteRestScale;
-        if (Sprite.FlipH) sway.X = -sway.X;
-        _neckHead.Position = _neckRest + sway;
     }
 
     // ── Tab in — "Make way for the King" ─────────────────────────────────────
