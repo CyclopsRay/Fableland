@@ -380,7 +380,7 @@ public partial class CleoStar : Area2D
         // NOTE(boss): a star fights on the Player side until Cleopastar has a BOSS variant;
         // then it takes its side from whoever launched it, as PumpKing's head does.
         if (body is CharacterController { Side: CombatSide.Player }) return; // no player-vs-player effect in this slice
-        if (CombatTargets.TryGetHostile(body, CombatSide.Player, out _)) ExplodeNormal();
+        if (CombatTargets.TryGetHostile(body, CombatSide.Player, out ICombatTarget trigger)) ExplodeNormal(trigger);
     }
 
     private void OnTerrainBodyEntered(Node2D body)
@@ -419,7 +419,11 @@ public partial class CleoStar : Area2D
         return true;
     }
 
-    private void ExplodeNormal()
+    /// <summary>The blast: everyone hostile within <see cref="NormalRadius"/> of the star (hit circles
+    /// count), and always the foe that set it off — the trigger is its body's shape touching the 2 m
+    /// circle, which can happen before its hit circle is inside it (v0.15: a crab 1.6 m off a star's
+    /// line set it off and took nothing).</summary>
+    private void ExplodeNormal(ICombatTarget trigger = null)
     {
         if (!IsInsideTree() || _absorbed || IsQueuedForDeletion()) return;
         NotifyFlightEnded();
@@ -441,7 +445,7 @@ public partial class CleoStar : Area2D
         {
             Vector2 to = foe.GlobalPosition - GlobalPosition;
             float distance = to.Length();
-            if (distance - foe.HitRadius > NormalRadius) continue;
+            if (distance - foe.HitRadius > NormalRadius && !ReferenceEquals(foe, trigger)) continue;
 
             float damageMult = gliding ? _volley?.ConsumeMultiplier(foe) ?? 1f : 1f;
             Vector2 push = knockback > 0f

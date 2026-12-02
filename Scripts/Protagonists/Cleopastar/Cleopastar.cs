@@ -55,6 +55,8 @@ public partial class Cleopastar : CharacterController
     /// <summary>Stars and sun on the field — the cap of five counts both.</summary>
     public int StarsOut { get { PruneStars(); return _stars.Count + (Sun != null ? 1 : 0); } }
     public bool UltReady => UltCharge >= MaxUltCharge && Blackhole == null;
+    /// <summary>A basic attack now would throw a star: a Glow ready, under the cap, none in flight.</summary>
+    public bool CanThrow => Ammo != null && Ammo.CanUse && StarsOut < MaxStars && !IsInstanceValid(_flightStar);
 
     /// <summary>The Duat she is riding, if she is in one (her BA there is a laser).</summary>
     public RealmInstance Duat => Realm.Of(this) is { } realm && realm.Def.Id == RealmTable.DuatId ? realm : null;
