@@ -10,21 +10,32 @@ shelter, merged from a parallel session), **v0.12.10** (the plantation and the e
 altar in the hub's room), **v0.12.11** (PumpKing's ultimate, the Black Prison, merged from the
 other parallel session), **v0.12.12** (THE VOID's darkness — every item now has its behaviour)
 **v0.12.13** (the owner's answers: the Black Prison's size rule, silenced items, each
-fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts). **Replace this file at every hand-off:** it describes
+fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.15.0 (2026-12-01)
+## 0. Start here — v0.15.1 (2026-12-02)
 
 *The owner closed v0.14 on 2026-12-01: "All map finished? Let's merge and push. After everything,
-version bump to 0.15." This section is the state of the game at v0.15.0; §0a is the v0.14 line as
-it landed, §0b the v0.13 line; §1 onward is older.*
+version bump to 0.15." This section is the state of the game at v0.15.0, plus v0.15.1's image route
+(the bullet after **Where**). §0a is the v0.14 line as it landed, §0b the v0.13 line; §1 onward is
+older.*
 
-- **Where:** `main` = `LocalTimeScale` = origin = v0.15.0. The main checkout `/Users/cyclops/fableland`
+- **Where:** `main` = v0.15.1, landed 2026-12-02 on the owner's "Yes, land it". It is not pushed:
+  `LocalTimeScale` and origin stay at v0.15.0 until the owner's word. The main checkout `/Users/cyclops/fableland`
   (on `LocalTimeScale`) holds the owner's uncommitted `project.godot` and untracked art
   (`Assets/Arts/`, `Pomegraknight/Poster/`, `pome_idle/Pomo_initial.png`): never touch them; when no
   incoming commit touches them a plain `git merge --ff-only` there keeps them, and `main` (checked out
   nowhere) moves with `git fetch . LocalTimeScale:main`. v0.14's integrator branch was
   `claude/vanilla-kingdom-map-variants-8593bf`.
+- **v0.15.1 — pictures without Tripo** (2026-12-02):
+  - GPT Image 2.5 is called through OpenAI's API by `Tools/openai_image/openai_image.py`
+    (manual: `Docs/Art/OpenAIImages.md`). It uses the same recipes and filing as the Tripo route.
+  - Cost: about $0.05 a picture at high, against Tripo's 20 credits ($0.13–0.20); half that as a
+    batch.
+  - The key is `.secrets/openai_api_key`. Credit is prepaid; the owner tops it up.
+  - The first run's verdict: Sunburst (the default) for everything, `--quality xhigh` for layer
+    cuts. Run `plan` before every `run`.
+  - Branch: `claude/tripo-credits-image-alternatives-1b8a85`. No session is left out.
 - **What v0.14 delivered** (details in §0a and `Migration.md` §0):
   - **Map format 4 and the editor rework** (`Docs/MapObjects.gdd`): objects placed anywhere, each kind
     carrying its own drawn colliders (polygon, polyline, arc, bezier, function), parts, sockets,
@@ -55,6 +66,9 @@ it landed, §0b the v0.13 line; §1 onward is older.*
     small props read small (sandcastles, crab pots, the campfire); the washing lines stand on posts.
   - Still open from v0.13 (§0b): the title page's placeholders, the save book's notes, Testing's
     "no extra foes" switch, the audio check's leak at exit.
+  - The API route:
+    - `--background opaque` (for sheets an `aikit` cutter keys) has not been tried on a real call.
+    - The API windmill (`apicompare/`, hub 14.3 m up) is a test and was not swapped into the game.
 - **Sessions:** none working. All landed and idle, each kept until the owner says it can go:
   `map-objects` (`claude/map-objects-engine-5cb372`), `vk-art-kit` (`claude/vk-art-kit-aaf05d`),
   `object-library` (`claude/object-library-f50efd`), the two motion sessions
@@ -68,6 +82,10 @@ it landed, §0b the v0.13 line; §1 onward is older.*
   `.godot` is not an import), and pushes `main` and `LocalTimeScale` on the owner's word.
 - **Checks at v0.15.0** (v0.14.7–v0.14.8 trees, scratch `HOME`): build 0 warnings, 0 errors; content
   3419; run 2163; boss 298; testing 90; editor 90; studio 27.
+- **Checks at v0.15.1** (it changes Tools, Docs and the version trio only):
+  - build 0 warnings, 0 errors;
+  - the image tool's offline test: 46 checks, plus 5 for an empty balance;
+  - its first real run: 14 pictures for $0.95.
 - **Usage:** Fable's weekly limit is used up until 2026-12-04 22:00 local; the all-models weekly was
   near 90 % on 2026-12-01. Sessions run on Opus 5.5 (one started from an Opus session inherits it).
 

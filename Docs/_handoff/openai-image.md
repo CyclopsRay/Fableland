@@ -3,9 +3,8 @@
 **Branch:** `claude/tripo-credits-image-alternatives-1b8a85`, cut from `main` at `dc9274f`
 (v0.15.0).
 
-**Not landed.** Its commit is unversioned. The integrator applies the version trio (0.15.1 if
-nothing lands first) and moves the text below into `KNOWLEDGE.md`, `Migration.md` and
-`HANDOFF.md`.
+**Landed as v0.15.1** (2026-12-02, the owner's "Yes, land it"). Its text moved into
+`KNOWLEDGE.md`, `Migration.md` and `HANDOFF.md`. Not pushed when it landed.
 
 **Untouched:** nothing was pushed. `main`, `LocalTimeScale`, the main checkout,
 `ArtOriginals/` and the other worktrees were not written to. Every test wrote to a scratch

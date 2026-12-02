@@ -200,6 +200,34 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### GPT Image 2.5 through OpenAI's API — five caveats (v0.15.1, the `openai-image` session, landed)
+- **A key saved in `.secret/` is not ignored.**
+  - *Symptom:* the owner saved the OpenAI key as `.secret/gpt-api`, and `git status` in the main
+    checkout listed it as a new file. One `git add -A` there would have committed it.
+  - *Rule:* keys go in `.secrets/` (plural) only, under the name the tool reads
+    (`openai_api_key`, mode 600). Give the owner a one-line save command, and run
+    `git check-ignore -v` on the file before anything reads it.
+  - *Why:* both ignore rules (v0.12.22) name `.secrets/`, and one letter defeats them.
+- **Name the quality.**
+  - `quality: auto` may bill at `max`, about four times `high`. The tool defaults to `high`.
+  - Layer separation wants `xhigh`: the cleanest cuts, for about $0.03 more.
+  - Flare is twice as fast, but it pulled pieces of the wrong layer into all four layer edits:
+    use Sunburst for cuts.
+- **A POST that dropped mid-response may have been billed.**
+  - Retry only what the server calls passing (429, 5xx). Never re-send an image POST after a
+    lost connection.
+  - Stop the whole run on 401, on 403 (an unverified organisation) and on
+    `credit_balance_exhausted`.
+- **Free sheets come back transparent.**
+  - With no `background` set, the crab's sheet and the windmill's sheets came back RGBA with a
+    clear ground, although the prompts ask for magenta or green. In-place edits stayed opaque.
+  - `vk_objects.sheet()` takes that alpha as the cut-out. `aikit.load_rgb` converts to RGB and
+    loses it: for an `aikit` cutter, pass `--background opaque` (not yet tried on a real call).
+- **The estimate is exact for output and measured for input.**
+  - Output tokens follow OpenAI's calculator formula (in the tool) to the token.
+  - A 1792 × 1024 input picture is 1,479 tokens.
+  - `Tools/openai_image/ledger.jsonl` keeps every call's usage.
+
 ### Building the ten VK maps with art, and a tidy editor — five caveats (v0.14.6, the `vk-maps` and `object-library` sessions, landed)
 - **A backdrop laid as tiles is pushed east when the spawn is near the west edge:** S1's sky and sea
   filled only the east two-thirds of the screen. Lay backdrop pieces as objects

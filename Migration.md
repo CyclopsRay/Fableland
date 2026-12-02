@@ -9,6 +9,23 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.1** — **GPT Image 2.5 through OpenAI's API, without Tripo** (2026-12-02).
+  - **Why:** Tripo was down to 240 credits. The owner asked: "what is the cheapest, and more
+    reliable, easiest way", then said "Yes, write it" and "Yes, land it".
+  - **The tool:** Tripo's "GPT Image 2.5" is OpenAI's `gpt-image-2.5-sunburst`/`-flare`, and
+    `Tools/openai_image/openai_image.py` calls it directly.
+    - Commands: `plan` (a free estimate by OpenAI's own token formula), `run`, `one`, `batch`
+      (half price), `check` and `keycheck`.
+    - It reads the same recipes as `fetch_tripo_images.py` and files pictures the same way; rows
+      carry `usd`.
+    - `Docs/Art/OpenAIImages.md` is the manual: setup, prepaid top-up, models, costs, failures.
+  - **The first real run** (12 pictures for $0.83, then the windmill for $0.12):
+    - Sunburst matches Tripo's look, xhigh cuts layers cleanest, and Flare pulls in other layers.
+    - About $0.05 a picture at high, against Tripo's $0.13–0.20.
+    - The windmill's tower and sails were cut by `vk_objects.py` unchanged.
+    - The side-by-side pictures are in `Docs/Art/StyleExploration/apicompare/`.
+  - **Also:** `realm_homes.py` adds API dollars to a realm page's ledger. Record:
+    `Docs/_handoff/openai-image.md`.
 - **0.15.0** — **v0.14 closed; v0.15 begins.** The owner (2026-12-01): "All map finished? Let's merge
   and push. After everything, version bump to 0.15." Every session branch was already landed (the
   last in 0.14.8); the version trio and the hand-off only: `HANDOFF.md` §0 is rewritten as the next
