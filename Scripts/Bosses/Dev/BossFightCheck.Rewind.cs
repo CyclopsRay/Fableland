@@ -33,6 +33,7 @@ public partial class BossFightCheck
         await Ticks(2);          // it is added deferred
         Expect(tape != null && tape.IsInsideTree(), "the tape: asked for, it is not in the tree two ticks later");
         if (tape == null || !tape.IsInsideTree()) return;
+        Expect(RewindTapeView.ShaderCompiles(), "the tape: the view's rewind treatment does not compile");
 
         Node2D stage = BuildStage(0f, 6000f * Dp);
         await TapeAroundHerShowUp(stage, tape);

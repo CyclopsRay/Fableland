@@ -90,6 +90,7 @@ public static class SfxTable
         PumpKing();
         BeachFoes();
         WorldAndHazards();
+        TheTape();
         FlowAndUi();
     }
 
@@ -773,6 +774,32 @@ public static class SfxTable
                 c.Medium.Thump(c, at + 0.22f, 0.4f, 0.6f);
             }
         }).OfRealm().Looping(0.3f, 0.6f).Voices(1, 0f, 88).Level(-9f, -9f);
+    }
+
+    // ── The field's tape (Pixolotl.gdd, Shift): two sounds, one render each ─────────
+    private static void TheTape()
+    {
+        const string pixo = "pixolotl";
+
+        // The tape running back: a chatter of quick rising chirps over the reel's air.
+        Row(pixo, "shift.rewind", 0.4f, (c, _, _) =>
+        {
+            for (int chirp = 0; chirp < 4; chirp++)
+            {
+                float at = chirp * 0.1f;
+                c.Medium.Sweep(c, at, 0.09f, T(c, 12f), T(c, 19f), 0.4f);
+                c.Medium.Tick(c, at + 0.05f, 0.4f, 0.25f);
+            }
+            c.Medium.Whoosh(c, 0f, c.Body, 0.5f, 0.9f, 0.3f);
+        }).Looping(0.04f, 0.1f).Voices(1, 0f, 74).Level(-11f, -10f);
+
+        // The arrival: the reel stops dead — a thump, and the octave ringing.
+        Row(pixo, "shift.arrive", 0.3f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.5f, 0.8f);
+            c.Medium.Tick(c, 0f, 0.8f, 0.5f);
+            c.Medium.Tone(c, 0f, T(c, 12f), 0.25f, 0.5f, ToneKind.Accent);
+        }).Vary(1, 0f, 0f).Voices(1, 0.1f, 82).Level(-4f, -8f);
     }
 
     // ── The flow of a mission and of a run, the screens, the UI ─────────────────────

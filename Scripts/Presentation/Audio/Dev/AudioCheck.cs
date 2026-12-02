@@ -230,6 +230,9 @@ public partial class AudioCheck : Node
         }
         foreach (string kind in new[] { "fire", "freeze", "lava", "spike", "poop", "damage" })
             words.Add(new Word(CueOwners.Hazard, null, "tick", 0, kind));
+        // The field's tape (Pixolotl's Shift).
+        words.Add(new Word("pixolotl", CueOwners.Fighter, "shift.rewind", 0, null, true));
+        words.Add(new Word("pixolotl", CueOwners.Fighter, "shift.arrive"));
 
         words.Add(new Word(CueOwners.Flow, null, "arena.enter", 2, "VK"));
         for (int n = 3; n >= 1; n--) words.Add(new Word(CueOwners.Flow, null, "countdown.tick", n));
