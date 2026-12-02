@@ -2,42 +2,62 @@ using Godot;
 using Fableland.Realms;
 
 /// <summary>
-/// What a rider sees inside the Duat (Docs/Cleopastar.gdd v3, Q; the owner: "the background is
-/// the concatenation of main world views, cut in small windows — like Interstellar's blackhole —
-/// so the player inside knows where they will show up; no background, the void black").
+/// What a rider sees inside the Duat (Docs/Cleopastar.gdd v3.2, Q). Round 3, the owner: "there is a
+/// camera tracing the main project position in the main realm. But its size in the blackhole is
+/// resized to 30 % of the full screen. Its outliner is repeating the edge of the view with a delay
+/// of 0.1 s, that has 21 (42 in total in both sides) stripes, enlarging the view to 40 %. So when the
+/// player is moving, the background view is updating too, but the edge also change. Then pave
+/// densely the whole screen."
 ///
-/// Presentation only, for the local player and only while they ride this Duat. A second camera
-/// looks at the battlefield through the Duat's projection: what lies behind any point of the
-/// void is the battlefield at that point's way out (<see cref="RealmInstance.ToMain"/>), at half
-/// scale. Its picture is laid behind everyone in the void and cut by a shader into a lattice of
-/// windows fixed in the Duat, with threads of light in the black between them. The battlefield's
-/// sky and far layers are hidden while the player is in a realm (`RealmView`), so the windows
-/// show its ground, its bodies and its effects — and the rider's own starlight, under their feet.
+/// Presentation only, for the local player and only while they ride this Duat:
+/// - **The view:** a camera on the battlefield on the rider's way-out point
+///   (<see cref="RealmInstance.ToMain"/>), seeing what a fighter's camera sees there (a full
+///   screen of battlefield at the view's zoom), drawn at <see cref="ViewShare"/> of the screen. Its
+///   sky and far layers are hidden while the player is in a realm (`RealmView`), so its empty space
+///   is the void, black.
+/// - **The stripes:** round the view, <see cref="Stripes"/> stripes on each side grow it to
+///   <see cref="UnitShare"/> of the screen. Stripe k (1 innermost … 21 outermost) shows the view's
+///   edge as it was k × <see cref="StripeDelay"/> s ago, its edge pixels drawn outward — so when the
+///   rider moves, the view updates at once and the edge ripples outward over 2.1 s.
+/// - **The paving:** that unit, tiled over the whole screen with no gaps, every tile the same view;
+///   the middle tile on the screen's centre, so the rider stands over their own way-out point.
+///
+/// Cost: the view is rendered at its drawn size (30 % of the screen), and only its edges are kept —
+/// its four edge lines read back at 10 Hz into a ring of 21 (one small texture), never 21 frames.
+/// The quad's shader reads at most two textures a pixel.
 /// </summary>
 public partial class CleoDuatMirror : Node2D
 {
     /// <summary>Above the space's backdrop (−200), under everything that moves in it.</summary>
     public const int Z = -150;
-    /// <summary>A window and the strands between, in the Duat's metres (round 2: wider, so the
-    /// strands have room): each window shows 6.8 m of battlefield, each gap 2.2 m smeared.</summary>
-    public const float CellM = 4.5f;
-    public const float GapM = 1.1f;
-    /// <summary>Round 2: a clear porthole around the rider — the window they will come out of is
-    /// always open, wherever the lattice falls.</summary>
-    public const float PortholeM = 1.6f;
-    /// <summary>The lattice drifts this fast (m/s, the Duat's metres); the battlefield in it never moves.</summary>
-    public static readonly Vector2 DriftMps = new(0.10f, 0.04f);
+    /// <summary>The owner's numbers: the view at 30 % of the screen, grown to 40 % by 21 stripes a
+    /// side, each the edge as it was 0.1 s further back.</summary>
+    public const float ViewShare = 0.30f;
+    public const float UnitShare = 0.40f;
+    public const int Stripes = 21;
+    public const float StripeDelay = 0.1f;
 
     private RealmInstance _realm;
     private SubViewport _viewport;
     private Camera2D _camera;
     private Sprite2D _picture;
     private ShaderMaterial _material;
-    private float _time;
+
+    // The ring of past edges: one row per 0.1 s, each row the view's top, bottom, left and right
+    // edge lines laid end to end (2W + 2H pixels).
+    private byte[] _ring;
+    private Image _ringImage;
+    private ImageTexture _ringTexture;
+    private int _ringWidth;
+    private int _head = -1;
+    private float _clock;
+    private Vector2I _viewPixels;
 
     private static Shader _shader;
 
     public bool Showing => _picture != null && _picture.Visible;
+    /// <summary>How many past edges the ring holds now (checks read it).</summary>
+    public int EdgesKept { get; private set; }
 
     public void Init(RealmInstance realm)
     {
@@ -47,7 +67,7 @@ public partial class CleoDuatMirror : Node2D
         _viewport = new SubViewport
         {
             Name = "Battlefield",
-            Size = new Vector2I(64, 64),
+            Size = new Vector2I(64, 36),
             TransparentBg = true,
             RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled,
             World2D = GetViewport().World2D,
@@ -57,15 +77,15 @@ public partial class CleoDuatMirror : Node2D
         _viewport.AddChild(_camera);
         _shader ??= new Shader { Code = Code };
         _material = new ShaderMaterial { Shader = _shader };
-        _material.SetShaderParameter("cell", Units.Px(CellM));
-        _material.SetShaderParameter("gap", Units.Px(GapM));
-        _picture = new Sprite2D { Name = "Windows", Texture = _viewport.GetTexture(), Material = _material, Visible = false };
+        _material.SetShaderParameter("view_share", ViewShare);
+        _material.SetShaderParameter("unit_share", UnitShare);
+        _material.SetShaderParameter("stripes", Stripes);
+        _picture = new Sprite2D { Name = "Paving", Texture = _viewport.GetTexture(), Material = _material, Visible = false };
         AddChild(_picture);
     }
 
     public override void _Process(double delta)
     {
-        _time += (float)delta;
         CharacterController player = CharacterController.LocalPlayer;
         bool riding = _realm != null && _realm.IsOpen && player != null && IsInstanceValid(player) && _realm.Holds(player);
         Camera2D eye = riding ? player.GetNodeOrNull<Camera2D>("Camera2D") : null;
@@ -73,130 +93,124 @@ public partial class CleoDuatMirror : Node2D
         {
             if (_picture.Visible) _picture.Visible = false;
             _viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
+            _head = -1;                                 // a new ride starts a new ring
             return;
         }
 
-        // The rider's view, and the battlefield behind it: the same picture, the battlefield's
-        // camera at the view's way out, zoomed out by the ratio.
-        Vector2 seen = GetViewport().GetVisibleRect().Size;
-        Vector2I size = new(Mathf.Max(8, Mathf.CeilToInt(seen.X)), Mathf.Max(8, Mathf.CeilToInt(seen.Y)));
-        if (_viewport.Size != size) _viewport.Size = size;
+        // The view: drawn at 30 % of the screen, so rendered at that size, its camera on the
+        // rider's way-out point at the fighter's zoom scaled to fit — a fighter's screen of battlefield.
+        Vector2 screen = GetViewport().GetVisibleRect().Size;
+        var pixels = new Vector2I(Mathf.Max(8, Mathf.RoundToInt(screen.X * ViewShare)), Mathf.Max(8, Mathf.RoundToInt(screen.Y * ViewShare)));
+        if (pixels != _viewPixels)
+        {
+            _viewPixels = pixels;
+            _viewport.Size = pixels;
+            _head = -1;
+        }
         _viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
-        Vector2 centre = eye.GetScreenCenterPosition();
-        Vector2 zoom = eye.Zoom;
-        _camera.Zoom = zoom * _realm.Ratio;
-        _camera.GlobalPosition = _realm.ToMain(centre);
+        _camera.Zoom = eye.Zoom * ViewShare;
+        _camera.GlobalPosition = _realm.ToMain(player.GlobalPosition);
 
-        Vector2 scale = new(1f / Mathf.Max(zoom.X, 0.001f), 1f / Mathf.Max(zoom.Y, 0.001f));
-        _picture.GlobalPosition = centre;
-        _picture.Scale = scale;
+        // The paving covers the rider's screen: the quad sits on the screen's centre in the void.
+        Vector2 zoom = eye.Zoom;
+        Vector2 world = new(screen.X / Mathf.Max(zoom.X, 0.001f), screen.Y / Mathf.Max(zoom.Y, 0.001f));
+        _picture.GlobalPosition = eye.GetScreenCenterPosition();
+        _picture.Scale = new Vector2(world.X / pixels.X, world.Y / pixels.Y);
         _picture.Visible = true;
-        Vector2 worldSize = new(size.X * scale.X, size.Y * scale.Y);
-        _material.SetShaderParameter("origin", centre - worldSize * 0.5f);
-        _material.SetShaderParameter("world_size", worldSize);
-        _material.SetShaderParameter("time", _time);
-        _material.SetShaderParameter("drift", new Vector2(Units.Px(DriftMps.X), Units.Px(DriftMps.Y)) * _time);
-        _material.SetShaderParameter("rider", player.GlobalPosition);
-        _material.SetShaderParameter("porthole", Units.Px(PortholeM));
-        // The vanishing point wanders a little, as the tesseract turns.
-        _material.SetShaderParameter("vp", new Vector2(0.5f + 0.08f * Mathf.Sin(_time * 0.13f), 0.46f + 0.06f * Mathf.Cos(_time * 0.11f)));
+        _material.SetShaderParameter("screen_px", screen);
+
+        _clock += (float)delta;
+        if (_head < 0 || _clock >= StripeDelay)
+        {
+            _clock = _head < 0 ? 0f : Mathf.Min(_clock - StripeDelay, StripeDelay);
+            KeepEdges();
+        }
     }
 
-    // Round 2 (the owner's reference: the tesseract in Interstellar). Three things, cheapest
-    // first, at most three texture reads a pixel: the windows (the battlefield, graded warm toward
-    // amber, brown and steel, its frames catching the light); the strands between them (the
-    // nearest window's edge smeared outward — a clamp, one read — cut into fine lines of steel and
-    // amber, now and then teal, light running along them, darker where corridors cross); and, far
-    // behind the strands, the lattice again, smaller toward a wandering vanishing point. A porthole
-    // round the rider is always a window.
+    /// <summary>Reads the view's last frame back and keeps its four edge lines as the ring's newest
+    /// row. On the first, every row is that edge (the stripes start still).</summary>
+    private void KeepEdges()
+    {
+        Image frame = _viewport.GetTexture()?.GetImage();
+        if (frame == null || frame.IsEmpty()) return;
+        if (frame.GetFormat() != Image.Format.Rgba8) frame.Convert(Image.Format.Rgba8);
+        int w = frame.GetWidth(), h = frame.GetHeight();
+        byte[] data = frame.GetData();
+        int width = 2 * w + 2 * h;
+        bool fresh = _head < 0 || _ring == null || _ringWidth != width;
+        if (fresh)
+        {
+            _ringWidth = width;
+            _ring = new byte[width * Stripes * 4];
+            _head = 0;
+        }
+        else _head = (_head + 1) % Stripes;
+
+        int row = _head * width * 4;
+        void Put(int at, int x, int y)
+        {
+            int from = (y * w + x) * 4, to = row + at * 4;
+            _ring[to] = data[from];
+            _ring[to + 1] = data[from + 1];
+            _ring[to + 2] = data[from + 2];
+            _ring[to + 3] = data[from + 3];
+        }
+        for (int x = 0; x < w; x++) { Put(x, x, 0); Put(w + x, x, h - 1); }
+        for (int y = 0; y < h; y++) { Put(2 * w + y, 0, y); Put(2 * w + h + y, w - 1, y); }
+        if (fresh)
+            for (int r = 1; r < Stripes; r++) System.Array.Copy(_ring, 0, _ring, r * width * 4, width * 4);
+        EdgesKept = fresh ? Stripes : Mathf.Min(Stripes, EdgesKept + 1);
+
+        _ringImage = Image.CreateFromData(width, Stripes, false, Image.Format.Rgba8, _ring);
+        if (_ringTexture == null || fresh) _ringTexture = ImageTexture.CreateFromImage(_ringImage);
+        else _ringTexture.Update(_ringImage);
+        _material.SetShaderParameter("edges", _ringTexture);
+        _material.SetShaderParameter("view_px", new Vector2(w, h));
+        _material.SetShaderParameter("head", _head);
+    }
+
+    // The paving. A fragment's place in its unit (the units tile the screen from its centre): inside
+    // the view, the live view; outside it, in stripe k = how many stripe widths it lies past the
+    // view's edge (the larger of across and down), the edge pixel nearest it — clamped — from the
+    // ring's row k − 1 back. A corner takes the view's corner pixel. The empty sky is the void.
     private const string Code = @"shader_type canvas_item;
-uniform vec2 origin;
-uniform vec2 world_size = vec2(1.0);
-uniform float cell = 288.0;
-uniform float gap = 70.4;
-uniform float time = 0.0;
-uniform vec2 drift = vec2(0.0);
-uniform vec2 rider = vec2(-1e9);
-uniform float porthole = 102.4;
-uniform vec2 vp = vec2(0.5, 0.46);
-uniform vec4 amber : source_color = vec4(0.851, 0.627, 0.357, 1.0);
-uniform vec4 brown : source_color = vec4(0.290, 0.188, 0.125, 1.0);
-uniform vec4 steel : source_color = vec4(0.541, 0.588, 0.639, 1.0);
-uniform vec4 teal : source_color = vec4(0.275, 0.710, 0.753, 1.0);
-uniform vec4 room : source_color = vec4(0.120, 0.083, 0.055, 1.0);
-uniform vec4 cream : source_color = vec4(1.0, 0.925, 0.760, 1.0);
+uniform vec2 screen_px = vec2(1152.0, 648.0);
+uniform float view_share = 0.3;
+uniform float unit_share = 0.4;
+uniform int stripes = 21;
+uniform vec2 view_px = vec2(346.0, 194.0);
+uniform int head = 0;
+uniform sampler2D edges : filter_nearest, repeat_disable;
 
-float hash(float n) { return fract(sin(n * 127.1 + 0.37) * 43758.5453); }
-
-vec3 grade(vec3 c) {
-    float l = dot(c, vec3(0.299, 0.587, 0.114));
-    vec3 warm = mix(brown.rgb, amber.rgb, smoothstep(0.1, 0.9, l)) * (0.55 + 0.75 * l);
-    return mix(c, warm, 0.3);
-}
-
-// A window's empty space is a lit room, warm, darker toward its floor.
-vec3 seen(vec4 t, float y) { return mix(room.rgb * (1.25 - 0.5 * y), grade(t.rgb), t.a); }
+vec3 onVoid(vec4 c) { return c.rgb * c.a; }
 
 void fragment() {
-    vec2 w = origin + UV * world_size;
-    vec2 g = (w + drift) / cell;
-    vec2 id = floor(g);
-    vec2 f = fract(g) * cell;
-    float hg = gap * 0.5;
-    float dx = max(hg - f.x, f.x - (cell - hg));
-    float dy = max(hg - f.y, f.y - (cell - hg));
-    float toRider = length(w - rider);
-    vec3 c;
-    if ((dx <= 0.0 && dy <= 0.0) || toRider < porthole) {
-        // A window (or the rider's porthole): the battlefield there, its frame catching the light.
-        c = seen(texture(TEXTURE, UV), UV.y);
-        float edge = toRider < porthole ? porthole - toRider : min(-dx, -dy);
-        c = mix(c, amber.rgb * 1.15, (1.0 - smoothstep(0.0, 6.0, edge)) * 0.6);
+    vec2 p = UV * screen_px;
+    vec2 unit = screen_px * unit_share;
+    vec2 view = screen_px * view_share;
+    vec2 q = mod(p - screen_px * 0.5 + unit * 0.5, unit) - unit * 0.5;
+    vec2 half_view = view * 0.5;
+    vec2 over = abs(q) - half_view;
+    vec2 uv = clamp((q + half_view) / view, vec2(0.0), vec2(1.0));
+    if (over.x <= 0.0 && over.y <= 0.0) {
+        COLOR = vec4(onVoid(texture(TEXTURE, uv)), 1.0);
     } else {
-        // The strands: this cell's window edge smeared outward.
-        vec2 fc = clamp(f, vec2(hg + 1.0), vec2(cell - hg - 1.0));
-        vec2 uvEdge = clamp((id * cell + fc - drift - origin) / world_size, vec2(0.0), vec2(1.0));
-        vec4 et = texture(TEXTURE, uvEdge);
-        vec3 e = seen(et, uvEdge.y);
-        bool across = dx > dy;
-        float lane = floor((across ? w.y : w.x) / 4.0);
-        float h = hash(lane + (across ? 0.0 : 71.3) + id.x * 13.0 + id.y * 7.0);
-        float along = across ? w.x : w.y;
-        float flow = 0.75 + 0.25 * sin(along * 0.015 - time * (0.6 + h) + h * 6.283);
-        vec3 tint = h > 0.94 ? teal.rgb : mix(steel.rgb, amber.rgb, smoothstep(0.15, 0.85, h));
-        float depth = max(dx, dy) / hg;
-        // Each strand carries its own light (a time strand), the smeared edge laid over it.
-        vec3 strand = tint * (0.20 + 0.55 * h) + cream.rgb * smoothstep(0.82, 0.97, h) * 0.95;
-        c = mix(strand, e * 1.15, 0.30 + 0.35 * et.a) * flow * (1.0 - 0.35 * depth);
-        if (dx > 0.0 && dy > 0.0) c *= 0.55;
-        // Far behind: the lattice again, at 55 %, toward the vanishing point, and the corridors
-        // running there — faint rays converging on it.
-        vec2 dv = UV - vp;
-        vec2 fuv = vp + dv / 0.6;
-        vec2 fw = origin + fuv * world_size + drift * 0.6;
-        vec2 fid = floor(fw / cell);
-        vec2 ff = fract(fw / cell) * cell;
-        float fdx = max(hg - ff.x, ff.x - (cell - hg));
-        float fdy = max(hg - ff.y, ff.y - (cell - hg));
-        vec3 far;
-        if (fdx <= 0.0 && fdy <= 0.0 && fuv.x >= 0.0 && fuv.y >= 0.0 && fuv.x <= 1.0 && fuv.y <= 1.0) {
-            // A window of the lattice behind, looking into the same battlefield, smaller.
-            far = seen(texture(TEXTURE, fuv), fuv.y) * 0.55;
-            far = mix(far, amber.rgb * 0.7, (1.0 - smoothstep(0.0, 4.0, min(-fdx, -fdy))) * 0.5);
+        vec2 stripe_px = (unit - view) * 0.5 / float(stripes);
+        float k = max(over.x / stripe_px.x, over.y / stripe_px.y);
+        int stripe = clamp(int(ceil(k)), 1, stripes);
+        int ring_row = (head - (stripe - 1) + stripes * 4) % stripes;
+        float w = view_px.x, h = view_px.y;
+        float along;
+        if (over.y > 0.0 && (over.x <= 0.0 || over.y / stripe_px.y >= over.x / stripe_px.x)) {
+            // Above or below the view (and the corners nearer those sides): the top or bottom edge.
+            along = (q.y < 0.0 ? 0.0 : w) + clamp(floor(uv.x * w), 0.0, w - 1.0);
         } else {
-            // Its own strands, dimmer.
-            bool fa = fdx > fdy;
-            float fh = hash(floor((fa ? fw.y : fw.x) / 4.0) + (fa ? 13.1 : 57.7) + fid.x * 5.0 + fid.y * 11.0);
-            vec3 ftint = fh > 0.94 ? teal.rgb : mix(steel.rgb, amber.rgb, smoothstep(0.15, 0.85, fh));
-            far = ftint * (0.12 + 0.30 * fh) * ((fdx > 0.0 && fdy > 0.0) ? 0.5 : 1.0);
+            // Left or right of it: the left or right edge.
+            along = 2.0 * w + (q.x < 0.0 ? 0.0 : h) + clamp(floor(uv.y * h), 0.0, h - 1.0);
         }
-        float ray = pow(abs(sin(atan(dv.y, dv.x) * 40.0 + time * 0.04)), 24.0);
-        far += mix(steel.rgb, amber.rgb, 0.5) * ray * 0.25;
-        c = mix(c, far, 0.15 * depth + 0.6 * depth * depth);
+        vec2 at = vec2((along + 0.5) / (2.0 * w + 2.0 * h), (float(ring_row) + 0.5) / float(stripes));
+        COLOR = vec4(onVoid(texture(edges, at)), 1.0);
     }
-    // Depth: darker toward the vanishing point.
-    c *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.65, length(UV - vp)));
-    COLOR = vec4(c, 1.0);
 }
 ";
 }

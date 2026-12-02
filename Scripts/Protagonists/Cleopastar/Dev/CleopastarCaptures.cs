@@ -228,11 +228,18 @@ public static class CleopastarCaptures
         RealmInstance duat = hole.Duat;
         if (duat == null || !duat.Holds(cleo)) { _problems.Add("captures: she did not fall in"); return; }
         await Shot("06a_inside_the_duat");
+        // Round 3: she swims — the view follows her way out at once, its stripes ripple after it.
+        await Wait(1.0f);
+        await Shot("06a2_inside_settled");
         _pad.Hold(ControlAction.MoveRight);
         _pad.Hold(ControlAction.MoveUp);
-        await Wait(0.45f);
+        await Wait(0.6f);
+        await Shot("06b_inside_moving");
         _pad.ReleaseHolds();
-        await Shot("06b_inside_swimming");
+        _pad.Hold(ControlAction.MoveLeft);
+        await Wait(0.35f);
+        await Shot("06b2_inside_turning");
+        _pad.ReleaseHolds();
         await Wait(0.5f);                                   // let her settle: her way out moves twice as fast as she does
         await Shot("06c_inside_still");
         // Round 2: the laser both ways — her way out put level with the crab, aimed at it.
