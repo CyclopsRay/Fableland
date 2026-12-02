@@ -293,7 +293,11 @@ to its reach and a glint at her crown (`switch.land`). Only foes in her own real
 
 Owner `cleopastar`. Her body's cues are in class `fighter`; a star's, a sun's own are in
 class `projectile` (they outlive her body on a Tab); the blackhole's, white hole's and laser's
-in `fighter`. Every one has a VFX row, a sound and, where it should be felt, a feel row.
+in `fighter`. Every one has a VFX row and, where it should be felt, a feel row. Fourteen have a
+sound of their own, kept lean for the 1 MB protagonist audio budget (one render a row; the sun's
+level is a step up the key at play time; one unnamed hit sound serves all her blows); the sun's
+hum, its ticks, the recast, the flick inside the Duat, the five stars' burst, the refusal, the hole's hum
+and its closing are told by their pictures alone.
 
 | Action | Kind | Variant | Size · Magnitude · Direction · Position | Raised by |
 |---|---|---|---|---|
