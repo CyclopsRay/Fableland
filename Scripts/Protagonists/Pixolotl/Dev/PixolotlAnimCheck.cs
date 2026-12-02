@@ -607,54 +607,28 @@ public partial class PixolotlAnimCheck : Node
             $"PumpKing: after the loop his head stands at {last.Head} ('{last.Clip}'), not at {_headRest}");
         Retire(body, pad);
 
-        // A stunned soul: its frame held, then the soul clip again.
+        // A soul is not stunned (v0.15): Soul Form is invincible and has no windup, so a long
+        // stun never lands on one, and his head is gone — the soul clip plays on, headless.
         (body, pad) = await Spawn(Start, scene: PumpKingPath);
         var king = (PumpKing)body;
         pad.Tap(ControlAction.Skill1);
-        await Until(() => king.CurrentState == PumpKing.PKState.Soul, 90);
+        await Until(() => king.CurrentState == PumpKing.PKState.Soul, 30);
         await Ticks(10);
         Expect(king.CurrentState == PumpKing.PKState.Soul && Clip(body) == "soul",
             $"PumpKing: Shift did not make him a soul (the test's own premise; '{Clip(body)}')");
-        body.TakeHit(LongHit());
-        Texture2D soulAtHit = Sprite(body).Texture;
-        _timeline = new List<Look>();
-        await Until(() => !Stunned(body), 120);
-        await Ticks(4);
-        looks = Reel();
-        Expect(!looks.Exists(l => l.Clip == StunClip) && HeldWhileStunned(looks, soulAtHit),
-            $"PumpKing: a stunned soul did not hold its frame ({Describe(looks)})");
-        Expect(Clip(body) == "soul" && Player(body).IsPlaying() && king.CurrentState == PumpKing.PKState.Soul,
-            $"PumpKing: after the stun his soul shows '{Clip(body)}', not the soul clip");
-        Retire(body, pad);
-
-        // Shift, then a long stun at once: the windup runs on through the stun and the soul
-        // begins inside the loop.
-        (body, pad) = await Spawn(Start, scene: PumpKingPath);
-        king = (PumpKing)body;
-        pad.Tap(ControlAction.Skill1);
-        await Until(() => king.SoulCommitted, 30);
+        float hpBefore = body.CurrentHP;
         body.TakeHit(LongHit());
         _timeline = new List<Look>();
-        _heads = new List<HeadLook>();             // read in the same frames: it says when he is a soul
-        await Until(() => !Stunned(body), 120);
-        await Ticks(4);
-        looks = Reel();
-        heads = _heads;
+        _heads = new List<HeadLook>();
+        await Ticks(20);
+        List<Look> soulLooks = Reel();
+        List<HeadLook> soulHeads = _heads;
         _heads = null;
-        // The premise from his state, not from the clip on show: the clip is what is tested.
-        int soul = heads.FindIndex(h => h.Soul);
-        bool premise = soul > 0 && soul + 2 < looks.Count && heads[soul].Stunned && heads[soul + 1].Stunned
-            && looks.GetRange(0, soul).Exists(l => l.Clip == StunClip && l.Speed > 0f);
-        Expect(premise, $"PumpKing: the soul did not begin inside the loop (the test's own premise; {Describe(looks)})");
-        if (premise)
-        {
-            Look held = looks[soul + 1];
-            List<Look> rest = looks.GetRange(soul + 1, looks.Count - soul - 1).FindAll(l => l.Stunned);
-            Expect(SheetOf(held.Frame).Contains("Pump_soul") && rest.TrueForAll(
-                    l => l.Clip == "soul" && l.Frame == held.Frame && Mathf.IsZeroApprox(l.Speed)),
-                $"PumpKing: a soul begun in the loop did not hold a frame of its own ({Describe(rest)})");
-        }
-        Expect(Clip(body) == "soul" && Player(body).IsPlaying(), $"PumpKing: after that stun his soul shows '{Clip(body)}', not the soul clip");
+        Expect(!Stunned(body) && Mathf.IsEqualApprox(body.CurrentHP, hpBefore),
+            "PumpKing: a long stun landed on his soul; Soul Form is invincible");
+        Expect(soulLooks.TrueForAll(l => l.Clip == "soul") && Player(body).IsPlaying(),
+            $"PumpKing: a soul hit by a stun did not go on playing the soul clip ({Describe(soulLooks)})");
+        Expect(soulHeads.TrueForAll(h => !h.HeadVisible), "PumpKing: his head showed on his soul; Shift burst it");
         Retire(body, pad);
     }
 

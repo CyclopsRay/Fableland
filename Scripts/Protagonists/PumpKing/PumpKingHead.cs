@@ -2,44 +2,37 @@ using Godot;
 using System;
 
 /// <summary>
-/// PumpKing's detached rolling head — a player projectile launched from a skill.
-/// Manual kinematic physics (no RigidBody2D): gravity + clamp + MoveAndCollide,
-/// bouncing off Ground/Platform and reflecting until it comes to rest, then
-/// detonating (or on foe contact, or after Lifetime, or via a manual Explode()
-/// call from the owning skill). Mouse steering existed in the Unity source but
-/// was OFF by default there — NOT ported here.
-/// <see cref="MaxRollSpeed"/> only clamps horizontal speed once the head has actually
-/// touched down (<see cref="_grounded"/>) — the initial launch impulse flies free so it
-/// covers real distance before settling into a capped "roll," matching the name.
+/// PumpKing's thrown head — a lobbed bomb (v0.15, the owner: "remove the bouncing effect. It
+/// explodes on hit"). Manual kinematic flight (no RigidBody2D): his share of gravity at the throw
+/// and a terminal fall speed, one <c>MoveAndCollide</c> a tick. It goes off on its FIRST contact
+/// with anything it can touch:
+///  - a body it fights: its contact damage, then the blast;
+///  - the ground, a wall or a ceiling (the Ground layer);
+///  - a one-way platform it comes DOWN onto. It flies up through one, as a body jumps through
+///    one: that is the platform's own one-way rule, not a rule of the head's;
+/// or by its thrower's hand — BA again while it flies (the air burst), Shift (his soul leaving) —
+/// or after <see cref="Lifetime"/> (a head that fell out of the world). Soft volumes (water,
+/// foliage, cloud) are not on its mask: it falls through them to whatever is under them.
 ///
-/// Bounce or roll (v0.10.11). A touchdown that would leave the surface faster than
-/// <see cref="RestBounceSpeed"/> is a bounce: the whole velocity is reflected and keeps
-/// <see cref="BounceRetention"/>. Anything gentler is a ROLL: the part of the velocity
-/// along the surface is kept, slowed only by <see cref="RollFriction"/>, and the rest of
-/// the tick's motion is spent sliding along it. So on level ground the head rolls to a
-/// stop and goes off; on a slope gravity out-pulls the friction and it runs downhill at
-/// the roll cap until something stops it — the head "crashing along the slope" that
-/// PumpKing's castle is built around (FOES.gdd §8.3).
+/// Until v0.15 it bounced and rolled (and on a slope ran on at a capped roll); a head released by
+/// Soul Form went off with no blast. Both are gone (PumpKing.gdd, decisions log).
 ///
-/// The head fights for whoever launched it (<see cref="CombatSide"/>): the player's
-/// PumpKing bowls at foes, the BOSS PumpKing bowls at the player.
+/// The head fights for whoever launched it (<see cref="CombatSide"/>): the player's PumpKing
+/// throws at foes, the BOSS PumpKing at the player.
 /// </summary>
 public partial class PumpKingHead : CharacterBody2D
 {
-    [Export] public float MaxRollSpeed = Units.Px(6f);        // 6 m/s = 192 px/s, horizontal cap ONCE GROUNDED (not during the initial flight arc)
-    [Export] public float MaxVerticalSpeed = Units.Px(15f);   // 15 m/s = 480 px/s, |vy| cap
-    [Export] public float BounceRetention = 0.85f;
-    [Export] public float FallGravity = Units.Gravity;        // 2048 px/s² (never "Gravity" — shadows CharacterBody2D)
-    [Export] public float Lifetime = 10f;
-    [Export] public float StillVelThreshold = Units.Px(0.1f); // 0.1 m/s = 3.2 px/s
-    [Export] public float StillDuration = 0.5f;
+    [Export] public float MaxVerticalSpeed = Units.Px(15f);   // 15 m/s: terminal fall speed
+    [Export] public float FallGravity = Units.Gravity;        // 4096 px/s² (never "Gravity" — shadows CharacterBody2D)
+    [Export] public float Lifetime = 4f;                      // a flight lasts under 1.5 s on any map; this only ends a fall out of the world
     [Export] public float ContactDamage = 30f;
-    [Export] public float RollFriction = Units.Px(3f);        // 3 m/s² = 96 px/s² tangential decel while rolling on a floor (Godot adaptation — see Behavior notes)
-    [Export] public float RestBounceSpeed = Units.Px(1.5f);   // 1.5 m/s: a touchdown leaving the floor slower than this rolls instead of bouncing
     [Export] public float ExplosionAnimHold = 0.65f;          // seconds from Explode() to QueueFree, covers the 0.583 s explode clip
     [Export] public float ExplosionVisualScale = 0.55f;       // Sprite2D scale during "explode" so 384-px art covers the 3 m / 192 px explosion diameter
 
     public bool Exploded => _exploded;
+    /// <summary>How the head went off: <c>null</c> on a contact or its lifetime, <c>"air"</c> by
+    /// its thrower's BA, <c>"soul"</c> by his Shift. The blast cue carries it as its tag.</summary>
+    public string ExplodedBy { get; private set; }
 
     private Vector2 _velocity;
     private Node2D _owner;
@@ -48,17 +41,13 @@ public partial class PumpKingHead : CharacterBody2D
     private float _dmgMult = 1f;
     private Action _onResolved;
     private CombatSide _side = CombatSide.Player;
-    private bool _autonomous;
     private float _explosionRadius;
     private float _explosionDamage;
     private float _explosionKnockback;
 
     private bool _initialized;
     private bool _exploded;
-    private bool _grounded;    // true once the head has touched Ground/Platform at least once
-    private int _ticksSinceRoll = int.MaxValue / 2;   // physics ticks since it was last rolling on a floor
     private float _age;
-    private float _stillTimer;
     private float _freeTimer;
 
     private Vector2 _baseSpriteScale;
@@ -97,8 +86,6 @@ public partial class PumpKingHead : CharacterBody2D
         _initialized = true;
     }
 
-    public void SetAutonomous(bool value) => _autonomous = value;
-
     public override void _PhysicsProcess(double delta)
     {
         if (!_initialized) return;
@@ -113,97 +100,22 @@ public partial class PumpKingHead : CharacterBody2D
 
         _age += dt;
         if (_age >= Lifetime) { Explode(); return; }
-        _ticksSinceRoll++;
 
         _velocity.Y += FallGravity * _gravityScale * dt;
-        // MaxRollSpeed models tangential rolling friction, not flight drag — clamping it
-        // unconditionally used to eat the entire launch impulse on the very first tick
-        // (Init() → this runs before the head has moved at all), so the head could never
-        // actually travel on the initial throw. Only cap once it's touched a floor.
-        if (_grounded)
-            _velocity.X = Mathf.Clamp(_velocity.X, -MaxRollSpeed, MaxRollSpeed);
         _velocity.Y = Mathf.Clamp(_velocity.Y, -MaxVerticalSpeed, MaxVerticalSpeed);
 
-        Vector2 motion = _velocity * dt;
-        var col = MoveAndCollide(motion);
-        if (col != null && ResolveContact(col, motion, dt)) return;
+        KinematicCollision2D col = MoveAndCollide(_velocity * dt);
+        if (col != null)
+        {
+            // The first thing it touches sets it off: a body it fights takes the contact
+            // damage first; anything else (ground, wall, ceiling, a platform from above) is
+            // just where it bursts. MoveAndCollide stopped it at the contact.
+            if (!TryStrike(col)) Explode();
+            return;
+        }
 
         // Cosmetic: the roll art carries its own spin, so flip instead of rotating the node.
         _sprite.FlipH = _velocity.X < 0f;
-
-        if (_velocity.Length() < StillVelThreshold)
-        {
-            _stillTimer += dt;
-            if (_stillTimer >= StillDuration) { Explode(); return; }
-        }
-        else
-        {
-            _stillTimer = 0f;
-        }
-    }
-
-    /// <summary>
-    /// What one contact does to the head. Returns true when the head went off (it touched
-    /// someone it fights) and the tick is over.
-    ///
-    /// MoveAndCollide does not mutate _velocity on collision (it only reports the collision
-    /// info) — _velocity here is still the pre-collision velocity, so no Unity-style "cache
-    /// velocity before physics step" snapshot is needed.
-    /// </summary>
-    private bool ResolveContact(KinematicCollision2D col, Vector2 motion, float dt)
-    {
-        if (TryStrike(col)) return true;
-
-        Vector2 normal = col.GetNormal();
-        bool floorLike = normal.Y < -0.7f;
-        if (!floorLike)
-        {
-            _velocity = _velocity.Bounce(normal) * BounceRetention;   // wall or ceiling
-            return false;
-        }
-
-        _grounded = true;
-        float into = -_velocity.Dot(normal);                 // speed into the surface (> 0)
-        // A head that was rolling a tick ago and meets floor at another angle — the foot of
-        // a slope — keeps rolling: the change of slope is not a fall. Without this it bounced
-        // four times there and arrived on the level with half its speed.
-        bool wasRolling = _ticksSinceRoll <= 1;
-        if (!wasRolling && into * BounceRetention >= RestBounceSpeed)
-        {
-            _velocity = _velocity.Bounce(normal) * BounceRetention;
-            return false;
-        }
-        _ticksSinceRoll = 0;
-
-        // Too gentle to bounce: roll. Keep what runs along the surface — gravity's pull
-        // down a slope included, since it was added to _velocity before the move — and let
-        // the roll friction work against it. (Until v0.10.11 this branch scaled the whole
-        // velocity by BounceRetention on EVERY resting tick and threw away the rest of the
-        // move, so a "rolling" head died within 0.7 m on the flat and crawled on a slope.)
-        Vector2 along = _velocity - _velocity.Dot(normal) * normal;
-        _velocity = along.MoveToward(Vector2.Zero, RollFriction * dt);
-        // The roll cap is on speed ACROSS, and it must hold on a slope too: there the pull
-        // of gravity is added after the cap at the top of the tick, so cap what is kept.
-        float across = Mathf.Abs(_velocity.X);
-        if (across > MaxRollSpeed) _velocity *= MaxRollSpeed / across;
-
-        // Spend what is left of the tick rolling: at the rolling velocity, not along the
-        // leftover of the pre-contact motion (that one still carries this tick's uncapped
-        // gravity, and on a slope would outrun the cap).
-        float unspent = motion.LengthSquared() > 0.0001f ? col.GetRemainder().Length() / motion.Length() : 0f;
-        Vector2 rest = _velocity * (dt * unspent);
-        if (rest.LengthSquared() > 0.0001f)
-        {
-            KinematicCollision2D next = MoveAndCollide(rest);
-            if (next != null)
-            {
-                if (TryStrike(next)) return true;
-                // Rolled into something that is not floor (a wall at the foot of a slope).
-                Vector2 hit = next.GetNormal();
-                if (hit.Y >= -0.7f) _velocity = _velocity.Bounce(hit) * BounceRetention;
-            }
-        }
-        return false;
     }
 
     /// <summary>Touching a body the head fights: contact damage, then it goes off.</summary>
@@ -216,27 +128,22 @@ public partial class PumpKingHead : CharacterBody2D
         return true;
     }
 
-    /// <summary>Idempotent — safe to call more than once (contact, still-timer, lifetime,
-    /// or an external skill can all race to trigger it). <paramref name="manual"/> is true
-    /// only for a player-issued BA detonate.</summary>
-    public void Explode(bool manual = false)
+    /// <summary>The blast. Idempotent — a contact, the lifetime and its thrower's hand can race
+    /// to it. <paramref name="by"/> says who set it off when it was not a contact: <c>"air"</c>
+    /// (his BA while it flies), <c>"soul"</c> (his Shift: the head on his neck, or the one out).
+    /// Every cause deals the full blast (until v0.15 a head that went off by itself while he was
+    /// a soul dealt none).</summary>
+    public void Explode(string by = null)
     {
         if (_exploded) return;
         _exploded = true;
+        ExplodedBy = by;
 
-        // An autonomous head that goes off BY ITSELF (still-timer/lifetime while
-        // PumpKing is off in Soul Form) plays the visual but deals NO area damage —
-        // exact port of the Unity behaviour. Every resolved explosion still notifies
-        // its owner-state so the universal magazine can reload. A deliberate manual
-        // detonate (BA, once PumpKing is back and Rolling — see ExitSoul) deals area
-        // damage even when autonomous.
-        bool dealsAreaDamage = !_autonomous || manual;
-        // One cue for the blast, with its real radius; a head that only pops (no area
-        // damage) says so. What it shakes or sounds like is a listener's table row.
+        // One cue for the blast, with its real radius. What it shakes or sounds like is a
+        // listener's table row; the tag lets a row dress the soul's blast as the soul's.
         CueBus.EmitAt(_cueOwner, "ba.explode", GlobalPosition, null, _side, size: _explosionRadius,
-            magnitude: dealsAreaDamage ? _explosionDamage : 0f, tag: dealsAreaDamage ? null : "dud",
-            ownerClass: CueOwners.Projectile);
-        if (dealsAreaDamage) DealExplosion();
+            magnitude: _explosionDamage, tag: by, ownerClass: CueOwners.Projectile);
+        DealExplosion();
         _onResolved?.Invoke();
 
         _velocity = Vector2.Zero;
@@ -252,7 +159,7 @@ public partial class PumpKingHead : CharacterBody2D
     }
 
     /// <summary>Explosion ownership lives on the projectile, not a transient
-    /// protagonist body, so a rolling head continues to damage foes after Tab. It hits
+    /// protagonist body, so a flying head still damages foes after Tab. It hits
     /// whoever the head's side fights — foes for the player's head, the player for the BOSS's.</summary>
     private void DealExplosion()
     {
@@ -269,7 +176,7 @@ public partial class PumpKingHead : CharacterBody2D
     }
 
     /// <summary>What the head dealt is its thrower's, while the thrower is still there (a Tab
-    /// switch frees the body and the head rolls on): omni-vamp and the like hear it (audit
+    /// switch frees the body and the head flies on): omni-vamp and the like hear it (audit
     /// v0.11.1 #14).</summary>
     private void Credit(float dealt)
     {
