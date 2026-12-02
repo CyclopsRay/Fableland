@@ -385,10 +385,11 @@ realm's work: its `realm.*` cues (T50 §9) are not built yet.
 | `ult.blink` | one-shot, on him | — | where he lands · magnitude = how far px · direction | *PumpKing.LandInPrisonMouth* |
 | `ult.blast` | one-shot | — | at the mouth, the patch's centre (since v0.12.21) · size = its heart, his head's blast (3 m; the whole prison before v0.12.13) · magnitude = its damage | *PumpKing.LandInPrisonMouth* |
 
-### 6.7 The field's tape, Pixolotl's Shift — owners `pixolotl` and `world` (v0.15, `Docs/Pixolotl.gdd`)
+### 6.7 The field's tape: Pixolotl's Shift and her ultimate — owners `pixolotl` and `world` (v0.15, `Docs/Pixolotl.gdd`)
 
-Her Shift winds the field's tape back (`RewindTimeline`). She raises her own three moments;
-the timeline raises the two that belong to the whole field, as the world.
+Her Shift winds her own side of the field's tape back (`RewindTimeline`), her ultimate what
+its bubble caught. She raises her own moments; the timeline raises the two that belong to
+the tape, as the world.
 
 | Owner · Action | Kind | Size · Magnitude · Position | Raised by |
 |---|---|---|---|
@@ -396,17 +397,27 @@ the timeline raises the two that belong to the whole field, as the world.
 | `pixolotl` · `shift.rewind` | **loop** | magnitude = tape seconds behind her when it starts to roll | *Pixolotl.TickShift → ResolveShift / StopTape* |
 | `pixolotl` · `shift.arrive` | one-shot, on her | size = the arrival square's half-side (1.5 m) · magnitude = tape seconds wound back | *Pixolotl.ResolveShift*; the square's hits are named `shift.arrive` too |
 | `world` · `rewind` | **loop**, sourced from the timeline | at the driver · magnitude = tape seconds available | *RewindTimeline.Begin → End* — the whole view's treatment listens to this one (`RewindTapeView`) |
-| `world` · `rewind.unspawn` | one-shot | where a shot wound back past its launch was born | *RewindTimeline.Unspawn* |
+| `world` · `rewind.unspawn` | one-shot | where a shot wound back past its launch was born | *RewindTimeline.Unspawn* (Shift's rewind or the ultimate's) |
+| `pixolotl` · `ult.cast` | one-shot, on her | size = the radius the bubble will land with (8 m) · magnitude = the cast's seconds (1.5) | *PixolotlTimeBubble.Begin* (the press) |
+| `pixolotl` · `ult.catch` | one-shot, at the bubble | variant = how many things it caught · size = its radius · magnitude = the hold's seconds (0.5); class `fighter` | *PixolotlTimeBubble.Form*; each caught body's 20 is a ranged hit named `ult.catch` |
+| `pixolotl` · `ult.rewind` | **loop**, sourced from the bubble | variant = bodies caught · size = its radius · magnitude = the seconds wound (3) | *PixolotlTimeBubble.Roll → Finish / _ExitTree* — `RewindEchoView` shows the trails and paper-cut figures while it runs |
+| `pixolotl` · `ult.release` | one-shot, at the bubble | variant = bodies caught · magnitude = tape seconds wound back | *PixolotlTimeBubble.Finish* |
+| `pixolotl` · `ult.shell.pop` | one-shot, class `projectile` | at each caught body's shell · size = its radius | *PixolotlTimeBubble.LetGo* |
+
+`RewindEchoView` also *listens* for every cue a body raises about itself that is a use of
+something (`FeelTable.IsSkillMoment`: `ba.*`, `s1.*`–`s3.*`, `e.*`, `ult.*`, `shift.*`,
+`realm.*`, a foe's `telegraph`; never a `.tick`, `.end`, `.ready` or `.refused`) and for
+every melee hit, to note the frame that body showed — the ultimate's paper-cut figures.
 
 ---
 
 ### 6.8 Pixolotl's kit (everything but Shift) — owner `pixolotl` (v0.15.4, `Docs/Pixolotl.gdd`)
 
 Her volley (`ba.volley`), the bubble's named hit `ba.bubble`, its pop (`ba.bubble.pop`, tag `expire`
-for one that lived out its life), E (`e.cast`, the `e.overcharge` loop, `e.end`), Burbuja de Llegada
-(her Tab arrival: `arrival`, then `arrival.pop` with its named hit), and the proposed ultimate
-(`ult.cast`, `ult.resume`; named hits `ult.seal`, `ult.pop`). The full table — cue, VFX, sound — is
-`Docs/Pixolotl.gdd` "Presentation (v0.15)"; Shift's cues are §6.7.
+for one that lived out its life), E (`e.cast`, the `e.overcharge` loop, `e.end`), and Burbuja de
+Llegada (her Tab arrival: `arrival`; `arrival.pop`, tag `cc`, with its named hit, when crowd control
+bursts it; `arrival.end` when it runs out). The full table — cue, VFX, sound — is `Docs/Pixolotl.gdd`
+"Presentation (v0.15)"; Shift's and the ultimate's cues are §6.7.
 
 ### 6.9 Cleopastar — owner `cleopastar` (v0.15.5, `Docs/Cleopastar.gdd` v3.0)
 

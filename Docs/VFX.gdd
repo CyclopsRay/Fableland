@@ -185,7 +185,7 @@ the explosion is a flat disc with a star cut out (the poster's burst core alread
 Apep's Maw is a black disc in a teal/gold rim whose pull ring contracts in four hard steps —
 never a screen shader.
 
-**Pixolotl · pixel — wired in v0.15.4–6** (bubbles, pops and her arrival use Unity's authored strips in `Assets/Vfx/pixel/`; Shift is a tape treatment of the whole picture, `RewindTapeView`, not per-body afterimages; table in `Pixolotl.gdd`). *Direction as first written:* bubbles are 2-px pixel rings with one
+**Pixolotl · pixel — wired in v0.15.4–6** (bubbles, pops and her arrival use Unity's authored strips in `Assets/Vfx/pixel/`; Shift is a tape treatment of the whole picture, `RewindTapeView`, not per-body afterimages; her ultimate's bubble is drawn by the bubble itself and what it winds back by `RewindEchoView` — a ribbon of cut paper along each caught thing's trail, and the frame a body showed when it used a skill, flat, in a paper colour drawn at random (one shader: the draw colour, the texture's alpha); table in `Pixolotl.gdd`). *Direction as first written:* bubbles are 2-px pixel rings with one
 highlight cluster; a pop is ring → 8 arcs → 8 pixels at 12 fps; RANIBOBER tears scanlines
 ±2 px per rewind step and arrives in an expanding **square** outline; afterimages are 1-bit
 cyan every third step.

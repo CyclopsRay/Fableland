@@ -1,4 +1,4 @@
-# Pixolotl — GDD v1.5
+# Pixolotl — GDD v1.6
 
 > **Godot rework of the Unity kit.** All distances use metres and all ordinary
 > timing uses seconds. Pixolotl additionally owns a **local time rate**; rules that
@@ -32,7 +32,7 @@ hem, a flower cut from the middle).
 cracks, crumbles and bursts into droplets, six frames). `Tools/pixolotl/cut_bubbles.py` cuts
 it, without repainting, into the projectile (`Bubble/pixo_bubble.png`, drawn **0.9 m** across),
 a see-through bubble to wrap a body in (`Bubble/pixo_shell.png`, pink: her arrival) and the
-same in her **time cyan** (`Bubble/pixo_shell_time.png`: the ultimate's seal), and the pop as
+same in her **time cyan** (`Bubble/pixo_shell_time.png`: what her ultimate caught), and the pop as
 horizontal strips the VFX director plays in her pixel medium
 (`Assets/Vfx/pixel/pixo_bubble_pop.png`, `pixo_arrival_pop.png`, `pixo_seal_pop.png`; VFX.gdd §8).
 Pink is a bubble of hers; cyan is time.
@@ -46,6 +46,14 @@ and a soft band rolls down it; the HUD is untouched. Nothing flashes, and the mo
 follow the Flash comfort setting. The reel chatters — quick rising chirps over its air —
 and stops dead on a thump and an octave. Her plant is a cast flourish, her arrival a ring
 to exactly the 3 m square, and a shot wound back past its launch goes with a small pop.
+
+**The ultimate's look (v0.15, drawn in code until it has art).** A ring to 8 m as she calls
+it; a bubble of her time cyan with a pink rim growing from her to that edge; when it closes,
+its rim turns backwards like a reel while it thins. What it caught wears her cyan shell, its
+trail lies behind it as a ribbon of cut paper, and where it used a skill its own shape stands
+in flat coloured paper with a paper shadow (marigold, pink, cyan, violet, lime, vermilion,
+yellow — drawn at random). The whole-view tape wash is Shift's alone: under the ultimate only
+what is in the bubble runs back, so the picture outside it is left as it is.
 
 **Her face (the owner, 2026-11-29):** an axolotl has no eyelids, so her round eyes stay open
 and her gills carry her expressions — raised and fanned when she is well, flat, then drooping
@@ -102,7 +110,7 @@ switched in starts a new one from where she arrives.
 
 > **Design note:** the garland is both telegraph and resource. Enemies can see the route
 > Pixolotl has prepared, and must respect that she can return to any point of it — and that
-> the whole field returns with her.
+> whoever stands there when she does is hit and held.
 
 ---
 
@@ -165,16 +173,23 @@ Angles use +X as right and positive Y as up; they never flip with facing directi
 
 ## Shift — RANIBOBER (Held Rewind)
 
-Pixolotl winds the field's tape back. While Shift is held, **everything that moves travels
-back along its own path, in step** — herself, foes and bosses, and every projectile of either
-side, whoever fired it — as a tape being rewound: in motion through every point it passed,
-never in jumps. She lets go where she wants the fight to go on from.
+Pixolotl winds the tape back for herself and for what is hers. While Shift is held, **she and
+every shot of her side travel back along their own paths, in step** — her bubbles, and what
+another protagonist fired before the Tab that brought her in — as a tape being rewound: in
+motion through every point they passed, never in jumps. She lets go where she wants to go on
+from. Foes, bosses, their shots and the world's waves **stay in the present**: they go on
+moving and striking while she winds back (she is invincible meanwhile).
+
+> The owner, 2026-12-02: *"It's too overpower if she can also rewind enemies using only
+> shift. Let's refrain "everything" to "everything related to her". About rewinding
+> everything, we won't waste this skill - we'll make it as her ult."* Rewinding everything is
+> now her ultimate's work (below).
 
 | Parameter | Value |
 |---|---:|
 | Cooldown | 15 local-time s, from the moment the tape starts to roll |
 | Requirement | At least 0.25 s of tape behind her |
-| Tape | The last 3 s of the field; never past her own show-up |
+| Tape | The last 3 s; never past her own show-up |
 | Catch | 0.12 s before the tape rolls; letting go inside it cancels at no cost |
 | Tape speed | 0.4× off the catch, rising to 1.5× over 0.4 s |
 | A full 3 s rewind | About 2.2 s of holding |
@@ -189,43 +204,56 @@ never in jumps. She lets go where she wants the fight to go on from.
 1. **Press.** She plants: invincible, unable to move, every other input banned. For the
    0.12 s catch nothing moves yet; letting go inside it cancels with no cooldown and no
    arrival.
-2. **The tape rolls.** The cooldown starts. The field stops recording and runs back: slowly
-   off the catch (0.4 tape seconds per second), up to 1.5× after 0.4 s. Everything on the
-   tape is carried back along its recorded path at that one speed, so the picture at any
-   moment is the picture the field had then.
+2. **The tape rolls.** The cooldown starts. She and her side's shots stop being recorded and
+   run back: slowly off the catch (0.4 tape seconds per second), up to 1.5× after 0.4 s, all
+   at that one speed. Everything else plays on.
 3. **Let go — or run out.** The tape stops where it is. It also stops by itself when her own
    stretch runs out: at the tape's 3 s, or at the moment she showed up.
-4. **Arrival.** Everything goes on from the point it stands at, with the motion it had there
-   (below). She is no longer invincible and enters the 0.25 s recovery, unable to move,
-   attack or cast.
+4. **Arrival.** What was wound goes on from the point it stands at, with the motion it had
+   there (below). She is no longer invincible and enters the 0.25 s recovery, unable to
+   move, attack or cast.
+
+### What Shift takes
+
+| Thing | With her Shift | Wound back past its beginning |
+|---|---|---|
+| Pixolotl | Wound back | The rewind ends (her show-up) |
+| A shot of her side — her bubbles, Pome seeds, Cleopastar's stars, the player's PumpKing head and prison pumpkins, Sifu Pangda's bottle | Wound back | **Unspawned** where it was launched |
+| Foes and bosses | Stay in the present | — |
+| The other side's shots — a seagull's poop, the Ferryman's coin, the Asura's vajra and fire wave, Māra's noose and chain hooks, a BOSS's own head or pumpkins | Stay in the present | — |
+| The world's waves (the tsunami, the Styx tide); a loose DD | Stay in the present | — |
+
+**The switch.** What Shift takes is one value, `PixolotlDef.ShiftScope` (`CharacterTable.cs`):
+
+| `ShiftScope` | Shift winds back |
+|---|---|
+| `Own` | her and her own bubbles |
+| **`Side`** (the game's) | her and every shot of her side — "everything related to her" |
+| `Field` | everything on the tape, as it did in v0.15.6; whatever comes to the field meanwhile waits |
 
 ### The field's tape
 
-**On it — what rewinds.** Motion, of everything that moves:
+While a party with Pixolotl fights, the tape records everything that travels, on both sides —
+her Shift winds part of it, her ultimate another part.
 
-| Thing | Wound back past its beginning | What goes on afterwards |
-|---|---|---|
-| Pixolotl | The rewind ends (her show-up) | Her place and both velocity channels of that moment |
-| The player's other bodies, a BOSS | It waits where it first stood | Place and velocity; its kit and brain think again from there |
-| A foe | It waits where it first stood | Place, velocity and heading; its mind picks up from there |
-| A projectile, either side — Pome seeds, her bubbles, Cleopastar's stars (in flight, hovering, falling or gliding), PumpKing's head and prison pumpkins, Sifu Pangda's bottle, a seagull's poop, the Ferryman's coin, the Asura's vajra and fire wave, Māra's noose and chain hooks | **It is unspawned** where it was launched | Its velocity, its clocks and its phase of that moment |
-| The tsunami, the Styx tide | It waits where it rose | It comes again |
-| DD, let go | It waits where it was let go | Place, velocity and heading |
+**On it.** Where each thing is every physics tick, and the few numbers it needs to go on
+from any point of its path: fighters and bosses (their velocity, their HP at that moment,
+their facing), foes (the same), every projectile of either side (velocity, clocks, phase),
+the tsunami and the Styx tide, a loose DD.
 
 **Not on it — what a rewind never undoes.** Outcomes: damage dealt and taken, hit
 registries (a shot that has hit a target has still hit it), deaths, statuses, cooldowns,
-ammo, ult charge, mission progress. And the stage: realms and their doors, the map and its
-moving pieces, hazards that lie where they fell (a poop puddle, Pomegraknight's burning
-ground), pickups.
+ammo, ult charge, mission progress. HP is recorded but never given back: Shift only reads
+it (her heal), and her ultimate winds it *down*. And the stage: realms and their doors, the
+map and its moving pieces, hazards that lie where they fell (a poop puddle, Pomegraknight's
+burning ground), pickups.
 
 **Not on it either — what stays where it was put and runs on.** A thing that does not travel
 has no path to go back along, so a rewind passes it by and its own clock keeps running:
 Cleopastar's sun (the Eye of Ra) and her laser, the blackhole of her Duat Gate (it drifts,
 but it is a realm's door and moves with that realm), the white hole, the Black Prison, and
-Pixolotl's own time-out (the proposed ultimate). They go on doing what they do while the
-tape runs back — a sun still draws in and takes a star the tape carries to it, and its
-flare still burns. The bubble round a body (her arrival bubble, a time-out's seal) is part
-of that body and goes where it goes.
+the bubble of Pixolotl's own ultimate. The bubble round a body (her arrival bubble, the
+ultimate's shell on what it caught) is part of that body and goes where it goes.
 
 **Rules.**
 
@@ -233,24 +261,25 @@ of that body and goes where it goes.
    unspawned there — quietly: no hit, no blast, no pop, and nothing is given back for it (no
    ammo, no cooldown). PumpKing's head is simply resolved (his reload starts, as after any
    head); a star leaves as an absorbed star does, and its thrower's attack interval is let
-   go; a bubble returns to her pool. Anything else waits where it first stood.
+   go; a bubble returns to her pool. A body waits where it first stood.
 2. **Pixolotl cannot rewind past her own show-up** — her spawn, or the Tab switch that
-   brought her in. When her stretch of tape runs out, the rewind ends for everything. So a
-   shot another protagonist fired *before* the switch is wound back with her but can never
-   be unspawned by her: it is older than she is.
+   brought her in. When her stretch of tape runs out, her Shift ends for everything it took.
+   So a shot another protagonist fired *before* the switch is wound back with her but can
+   never be unspawned by her: it is older than she is.
 3. **The tape records whoever is on the field.** It runs from the first tick of any fight
    whose party has Pixolotl, so what Pomegraknight fired before a switch is on it.
-4. **While the tape runs back nothing acts.** A rewinding thing neither moves itself nor
-   hits anything; a foe does not see or strike. Something that comes to the field during a
-   rewind — a wave's reinforcements, a pumpkin the Black Prison spits — waits until it is
-   over.
+4. **A thing being wound back does not act**: it neither moves itself nor hits anything.
+   What a rewind did not take acts as ever — during her Shift, foes strike at where she is
+   and at whatever else is there.
 5. **A body carried across a realm's edge is not dragged back across it.** Its tape starts
    again where it arrived (the Black Prison, the Duat). That holds while the tape runs back
-   too: a body a realm takes in or lets out during a rewind stays where the realm put it and
-   waits there for the rewind to end — and if that body is Pixolotl, her rewind ends on the
-   spot and she arrives where the realm put her.
+   too: a body a realm takes in or lets out during a rewind stays where the realm put it —
+   and if that body is Pixolotl in her Shift, the Shift ends on the spot and she arrives
+   where the realm put her.
 6. **She arrives somewhere she fits.** If the point of her path she stops at has since
    become solid ground, she arrives at the nearest free point.
+7. **A thing is in one rewind at a time.** Her Shift and her ultimate can run together: they
+   take different things.
 
 ### The arrival
 
@@ -258,17 +287,16 @@ of that body and goes where it goes.
 2. She heals `0.5 × max(0, HP she had at that point − current HP)`, capped at Max HP. Her HP
    is never reduced.
 3. Every foe in the centered 3 m × 3 m square takes 25 damage and is **Trapped** for 1
-   second: no self-directed movement or jump, but skills may still be cast. Foes are wound
-   back with her, so this catches what was at her side *then* — it is the price of having
-   been cornered, not a guaranteed kill.
+   second: no self-directed movement or jump, but skills may still be cast. Foes were not
+   wound back, so the square catches whoever is standing on her route *now* — the garland
+   is dangerous ground.
 4. She enters the 0.25-second vulnerable recovery.
 
-> **Design note:** RANIBOBER takes the field back to how it stood a moment ago and keeps
-> what the fight has cost each side. Used well it un-corners her, sends a volley that was
-> about to land back toward whoever threw it, erases what was fired inside the window — hers
-> as well as theirs, which is its price — and lets every shot still in flight fly its path a
-> second time. Opponents can read the garland to see how far back she can go, bait the
-> rewind out and punish her 15-second cooldown and her recovery.
+> **Design note:** RANIBOBER is hers alone again: an escape along a route everyone can see,
+> a second flight for every shot of her side still in the air, and a trap for whoever chased
+> her onto the garland. Its price is the window — her own volleys fired inside the stretch
+> she winds back are gone — and its counter is the garland itself: stand where she was, and
+> punish her 0.25-second recovery and her 15-second cooldown.
 
 ---
 
@@ -303,7 +331,9 @@ lifetimes advances at the 1.5× local rate.
 
 ## Skill-State Exclusivity
 
-Pixolotl has three input states: Normal, E Active, and Shift Rewind.
+Pixolotl has three input states: Normal, E Active, and Shift Rewind. Her ultimate is not a
+state: it is cast in Normal or E Active and runs by itself while she goes on (it cannot be
+cast while Shift holds her, and Shift can be used while it runs).
 
 | State | Move | BA | E | Shift |
 |---|---|---|---|---|
@@ -317,51 +347,93 @@ Shift, or Shift recovery, so a body swap cannot escape their commitments.
 
 ---
 
-## Ultimate — TIEMPO MUERTO (a proposal, v0.15)
+## Ultimate — CAMINO DE CEMPASÚCHIL (the owner's design, v0.15; the name is a proposal)
 
-> **A PROPOSAL for the owner to discuss — built so it can be played, not settled.** Her
-> ultimate was TBD; the brief was a time/axolotl ultimate that does not overlap Shift's rewind.
-> *Tiempo muerto* is Spanish for a sports **time-out** — and, word for word, "dead time": the
-> Día de Muertos her papel picado comes from. Shift turns time back; the ultimate **stops** it.
+> The owner, 2026-12-02: *"the ult needs 1.5s to cast. First, a very fast wave emerge from
+> her, to 8 radium (always center by her). Within 1.5s, a bubble rapidly grow from her body
+> to reach the periphery. When the bubble forms: All the things within the bubble get stun
+> for 0.5s, receive 20 dmg, then start to rewind back to 3s before. Their HP will only
+> reduce, wouldn't be restored. Meanwhile they cannot move or do anything. Their HP will be
+> frozen during this rewind, and all the DMG and Healing they receive meanwhile will be
+> accumulated until the rewind is finished. If they are moving or casting a skill during the
+> process, their trail and the position when they cast a skill will be marked … in a paper
+> cutting style (for now, just randomly pick a colorful color and use that frame's shape (no
+> detail, only a color)). Only herself wouldn't be affected by her ult. But she will restore
+> 50% of the HP lost during 3s. Rewind only track position and HP for now, doesn't track
+> skill's CD, ammo or ult charge. Dead thing cannot be rewinded."*
+>
+> **The name is a proposal.** On Día de Muertos a path of marigold petals — *cempasúchil* —
+> is laid so the dead can find the way back. The ultimate lays that path for everything it
+> catches: each thing walks its own trail back, marked in cut paper. Shorter alternatives:
+> **EL REGRESO** (the return), **MARCHA ATRÁS** (reverse gear). Tiempo Muerto (v0.15.4's
+> proposal, a time-stop) was turned down and is removed.
 
 | Parameter | Value |
 |---|---:|
 | Cost | The full ult ring (1500), spent on the press; with less, the press does nothing |
 | When | Normal or E Active; never during Shift or its recovery (controls locked) |
-| The wave | From her centre to **8 m** in **0.4 s** (world time) |
-| Who is sealed | Every hostile target whose hit circle the wave reaches (not invincible, same realm) |
-| Seal | 10 damage (ranged `ult.seal`); stunned, Trapped and silenced until the time-out ends |
-| Time-out | Ends 3.4 s after the cast (0.4 + **3 s**): every seal pops at once |
-| Pop | 60 damage (ranged `ult.pop`) to each foe still sealed; it lets go |
+| Cast | **1.5 s**; she moves and fights through it |
+| The wave | From her to **8 m** in 0.15 s: where the bubble will land |
+| The bubble | Grows from her body to 8 m over the cast, always centred on her |
+| The catch | Everything inside that is not hers: a body takes **20** (ranged `ult.catch`) and all of it is held still **0.5 s** |
+| The rewind | **3 s** of each caught thing's own tape, at Shift's pace (about 2.2 s) |
+| Her heal | **50 %** of the HP she lost over the last 3 s, as the bubble forms |
 
-1. She shouts time out (Unity's `Pixo_super` clip). A wave runs out from her; each foe it
-   reaches is caught **out of time** in a bubble of her time cyan: a small seal hit whose stun
-   lasts to the end of the time-out (no action; its pose holds), **Trapped** (no shove moves it)
-   and **silenced** (no skill starts).
-2. Her own time runs on. She moves, fires and uses E freely; her bubbles fly and strike what
-   is sealed (each still once). Foes that walk into the radius after the wave are not sealed.
-3. When the time-out ends every seal **pops at once** for 60 and the foe is free.
-4. The time-out belongs to the arena, not her body: a Tab switch or her death does not strand
-   a foe in its seal, and a fight that ends lets every foe go.
-5. With Shift: the time-out is not on the field's tape — it stays where she called it and its
-   3 s run on while the tape winds back. A sealed foe is a body like any other: Shift
-   carries it back along its path, seal and all. (Open with the proposal: whether a foe that
-   is "out of time" should be left out of a rewind.)
+1. **The cast.** She calls it (Unity's `Pixo_super` clip). A wave runs out to 8 m at once and
+   its edge stays marked; a bubble grows from her body to that edge over 1.5 s. Both follow
+   her — she moves, fires and may use E through the cast — and the bubble lands where she
+   is when it is full. Nothing is hurt before then.
+2. **The catch.** Everything inside that is on the field's tape and is **not hers** is
+   caught: foes and bosses (a body is inside when its hit circle is), the other side's shots,
+   the world's waves. A caught body takes 20 and wears a bubble of her time cyan. Everything
+   caught is held exactly where it is for 0.5 s — the stun *is* the tape's hold, so no stun
+   is left over afterwards.
+3. **The rewind.** The tape then winds each caught thing back along its own path, 3 s of it
+   (or to its beginning: a body waits where it first stood, a shot wound past its launch is
+   unspawned). It cannot move or do anything.
+4. **HP only goes down.** As a body is wound back, its HP follows the tape *downward*: a
+   heal it got in those 3 s is taken back; a wound it took in those 3 s is **not** given
+   back. (A foe that evolved inside the window loses the HP the evolution gave it.)
+5. **HP is held.** From the moment the rewind starts until it ends, whatever damages or
+   heals a caught body is *banked*, not applied: the blow lands, shows its number and raises
+   its cues, and the HP does not move. When the rewind ends the net of it lands at once —
+   and the body dies then, if that takes it to nothing.
+6. **Only she is not affected** — and what is hers: her bubbles, a team-mate's shots, a
+   loose DD play on, so the team's fire keeps landing on what is helpless. As the bubble
+   forms she gets back half the HP she lost over the last 3 s.
+7. **Trails and figures.** When the rewind starts, each caught thing's path is laid down as
+   a ribbon of cut paper. Wherever a caught body *used something* in those 3 s — a basic
+   attack, a skill, a foe's attack tell, a blow of its own — the frame its sprite showed
+   appears there as the body is carried back past that moment: that frame's shape, flat, in
+   a colour drawn at random, no detail.
+8. **Not caught:** herself and what is hers; anything invincible; props that take hits but
+   are not bodies (a bell, a breakable, Māra's images); another realm's bodies (1250 m off);
+   the dead — nothing comes back to life.
+9. **The tape winds position and HP, nothing else**: not cooldowns, ammo or ult charge.
+10. The bubble belongs to the arena, not her body: a Tab switch or her death mid-way strands
+    nothing, and a fight that ends hands everything back. Her Shift may run at the same time
+    (it takes other things).
 
-> **Design note:** the counter to a zoner is to close in on her; Tiempo Muerto answers it
-> by stopping everyone who did, for three seconds of free bubbles. It is the roster's second
-> field-control ultimate after PumpKing's Black Prison (8 m, 4 s silence): smaller payoff per
-> foe, no pull, no realm. It stops time and never rewinds it, so it cannot be confused with
-> RANIBOBER.
+**The switch for "what is hers".** `PixolotlDef.UltTakesHerSide` (false): set true, the
+bubble also takes her own bubbles, a team-mate's shots and a loose DD — "everything", to the
+letter. I read "only herself wouldn't be affected" as her and her side, because the banked
+damage needs her side's fire to keep flying.
 
-**Open questions for the owner:** the name; whether 3 s of stun on everything within 8 m is
-too strong for bosses (their poise already shortens a stun; a boss could take half); whether
-sealed foes should take *more* from her bubbles (a time-stop "bank" that bursts on the pop)
-instead of a flat 60; whether the seal should be a sub-realm like the Black Prison.
+> **Design note:** this is the rewind of everything that Shift was in v0.15.6, as an
+> ultimate: what closed in on her is sent back to where it was three seconds ago, helpless
+> on the way, and pays at the end for everything that hit it meanwhile. The 1.5 s cast and
+> the marked edge are the counterplay — walk out of 8 m, or kill her before it is full.
 
-Code: `Pixolotl.HandleSkillUlt` → `PixolotlTimeout` (the wave, the seals, the pop),
-`PixolotlShell` (the cyan bubble on each foe). Cues `ult.cast`, `ult.resume`; hits
-`ult.seal`, `ult.pop`. Numbers in `PixolotlDef` (`Ult*`).
+**Open for the owner:** the name; whether a boss should be wound back as far as a foe (its
+poise does nothing here: the hold is the tape's, not a stun); whether the heal should wait
+for the rewind's end; whether shots should be caught at all (catching erases a hostile
+volley fired in the last 3 s).
+
+Code: `Pixolotl.HandleSkillUlt` → `PixolotlTimeBubble` (cast, catch, the rewind's driver) on
+`RewindTimeline` (a run that winds HP, `IHpHold` on bodies); `PixolotlShell` (the cyan
+bubble on each caught body); `RewindEchoView` (trails and figures). Cues `ult.cast`,
+`ult.catch`, loop `ult.rewind`, `ult.release`, `ult.shell.pop`; hits `ult.catch`. Numbers in
+`PixolotlDef` (`Ult*`).
 
 ---
 
@@ -371,32 +443,49 @@ Code: `Pixolotl.HandleSkillUlt` → `PixolotlTimeout` (the wave, the seals, the 
 |---|---|---|---|
 | Passive | Tiempo de Papel Picado | 3 s of tape; a flag every 0.3 local-time s | Her path of the last 3 s, strung as a garland: the visible rewind route. |
 | BA | Branquias | 0.3 local-time s / 0.9 reload | Six non-aimed bubbles spread for 1.5 s, then rise; 20 damage and persistent on foe contact. |
-| Shift | RANIBOBER | 15 local-time s / up to 3 s of tape | Invulnerable held rewind of the whole field's motion — bodies and every projectile, both sides; release heals her and roots a 3 m × 3 m area. |
+| Shift | RANIBOBER | 15 local-time s / up to 3 s of tape | Invulnerable held rewind of herself and every shot of her side; foes stay in the present; release heals her and roots a 3 m × 3 m area. |
 | E | SOBRECARGA | 10 local-time s / ≤3 real-time s | Click for 1.5× local time until 10 flags are hung or the safety limit. |
-| Ult | Tiempo Muerto (**proposal**) | the full ring | Foes within 8 m are sealed out of time for 3 s, then their seals pop. |
+| Ult | Camino de Cempasúchil (name **proposed**) | the full ring / 1.5 s cast | A bubble to 8 m: what it catches takes 20, is held 0.5 s and wound back 3 s with its HP held and wound down only; she heals half of what she lost in 3 s. |
 
 ---
 
 ### Protagonist Landing Effect — Burbuja de Llegada (v0.15)
 
+> The owner, 2026-12-02: *"on landing, she gain a bubble that reduce 75% to 0% dmg over 3s.
+> If she receive a CC (crowd control) the bubble explode immediately and deal 20 dmg (just
+> like a normal bubble do)"*. This replaces v0.15.4's bubble that swallowed one hit whole.
+
 | Parameter | Value |
 |---|---:|
 | Trigger | Switched in by Tab (not a fight's first spawn) |
-| Bubble | 2.6 m across, round her, for 2 s (world time) |
-| Protection | Swallows the **first hit** that reaches her whole: no damage, no shove, no stun |
-| Pop | When it swallows a hit (her next frame) or when its 2 s run out |
-| Pop damage | 20, ranged, to every foe whose hit circle is within 2.5 m of her |
+| Bubble | 2.6 m across, round her, for **3 s** (world time) |
+| Soak | **75 %** of every blow as it forms, falling in a straight line to **0 %** at 3 s |
+| Bursts on | The first **crowd control** she receives — at once (her next frame) |
+| Burst damage | **20**, ranged (`arrival.pop`), to every foe the bubble touches — a bubble's damage |
+| Left alone | Gone after its 3 s, without a burst |
 
-She lands sealed in one of her bubbles. A Tab switch is how a fragile 150 HP zoner walks
-into a fight already under way; the bubble buys her the first blow, then bursts against
-whoever stands next to her. A second hit in the same frame lands as usual; hazard ticks are
-not hits and are not stopped. It never hangs, takes down or advances the garland's flags and
-never touches her local time; her show-up starts a new garland and a new stretch of tape. Cues: `arrival` (size = the bubble's radius), `arrival.pop`
-(tag `blocked` when it swallowed a hit), hits named `arrival.pop`.
+She lands in one of her bubbles. It takes its share of everything that would reach her HP —
+a hit, a hazard's tick, a burn — before any other soak: a 40 blow costs her 10 as she lands,
+25 half-way, 40 at the end. The shell is the meter: it thins as it weakens.
 
-> **Design note:** the switch already carries her HP ratio and momentum (Gameplay.gdd A.3);
-> the bubble answers the one thing a switch-in cannot see coming — the blow already on its
-> way. Its pop is small (a fifth of a volley) so the Tab is not a damage button.
+**What counts as crowd control** — what takes her controls away:
+
+| Counts | Does not |
+|---|---|
+| A **stun of 0.3 s or more** (the line the stun rule already draws: the stun that plays her stun clip) | A hit's ordinary flinch (0.005 s per point of damage: under 0.3 s for any blow below 60) |
+| Being **Trapped** | A **shove or launch** alone — she still steers through it |
+| Being **silenced** (the Black Prison) | A slow (a move- or jump-share, Frozen) |
+
+The crowd control still lands on her; the blow that carries it is still soaked. The burst
+hits whatever the bubble touches — a foe whose hit circle reaches its 1.3 m — like any of
+her bubbles, and nothing in another realm. It never hangs, takes down or advances the
+garland's flags and never touches her local time; her show-up starts a new garland and a new
+stretch of tape. Cues: `arrival` (size = the bubble's radius, magnitude = its seconds),
+`arrival.pop` (tag `cc`), `arrival.end` (it ran out), hits named `arrival.pop`.
+
+> **Design note:** a Tab switch is how a fragile 150 HP zoner walks into a fight already
+> under way. The bubble makes the first seconds survivable without making them free, and it
+> turns the obvious answer — stun her as she lands — into the one that costs something.
 
 ## Movement
 
@@ -443,15 +532,15 @@ the shared additive Max HP / ATK / DEF run pools.
 ## Design Notes
 
 - Pixolotl controls the lower ground. Her garland shows the last 3 seconds of her path —
-  21 m of route at 7 m/s, a flag every 2.1 m — and Shift can put her, and the field, back
-  at any point of it.
+  21 m of route at 7 m/s, a flag every 2.1 m — and Shift can put her, and her side's shots,
+  back at any point of it.
 - Branquias has high coverage and low individual-hit damage. The rising bubble curtain
   makes jumping through her prepared space risky, rather than turning her into an
   aim-dependent burst character.
-- The payoff is the second pass: every shot still in flight when the tape stops flies the
-  rest of its path again — her bubble curtain and a team-mate's seeds re-cover the ground
-  (a bubble cannot hit again what it has already hit), and a hostile volley has to be
-  dodged twice by a Pixolotl who now knows where it lands.
+- The payoff is the second pass: every shot of her side still in flight when the tape stops
+  flies the rest of its path again — her bubble curtain and a team-mate's seeds re-cover the
+  ground (a bubble cannot hit again what it has already hit) — while the other side's
+  volley, left in the present, has already gone by where she no longer is.
 - The price is the window: whatever was fired inside the stretch she winds back is gone,
   her own volleys included, with no ammo or cooldown returned. She wants her curtain out
   *before* the moment she means to return to.
@@ -460,6 +549,9 @@ the shared additive Max HP / ATK / DEF run pools.
   0.25-second recovery.
 - Pixolotl remains fragile at 150 HP. Shift is an invulnerable commitment, not a
   permanent safety tool, because it has a 15-second cooldown and ends vulnerable.
+- Since the owner's answers (v1.6) the two rewinds are split by what they take: Shift is
+  hers — herself and her side's shots, cheap and often; the ultimate is theirs — everything
+  that is not hers, inside 8 m, once a ring.
 
 ---
 
@@ -496,11 +588,33 @@ realms are 1250 m apart) cuts a thing's tape — while recording, and during a r
 tape remembers where it last put each thing; one found far from there was carried off, and
 is left where it is). What ends while the tape holds it (a star a sun absorbs) stays ended.
 
-Pixolotl's Shift (`Pixolotl.Rewind.cs`) only drives it: `Begin(this)`, a `Rate` each frame,
-`End()`. Her body is exempt from the switch-off — it must read the held button — and is held
-still by `LocksPhysicalMotion` while the tape moves it. Her show-up needs no mark of its
-own: a Tab switch makes a new body, and a body's first sample is its beginning. The garland
+**Runs (v1.6).** A rewind is a `RewindTimeline.Run`: the things one `RewindOrder` took wind
+back in step on one cursor, while every thing it did not take plays on and goes on being
+recorded. A thing is in one run at a time, and what a run wound back is dropped from that
+thing's tape — so a thing's tape is always its own path, even when it no longer lines up
+with the clock of things that played on (a thing's place on its own tape is its `SerialOf`,
+which is what her garland's flags and the paper-cut figures are stamped with). As a run
+takes a thing it writes one more sample of where that thing stands, so it is held exactly
+there and not a tick back. The order says who is taken (`Takes`, and each thing's
+`RewindSide`), what bounds it (an `Anchor` whose own tape ends it, or `MaxSeconds`), whether
+newcomers wait (`HoldsNewcomers`, for a rewind of the whole field) and whether bodies' HP is
+wound down (`WindsHp`).
+
+Pixolotl's Shift (`Pixolotl.Rewind.cs`) only drives a run: `Begin(ShiftOrder())`, a `Rate`
+each frame, `End(run)`. `ShiftOrder()` is the one place `ShiftScope` is read. Her body is
+the run's anchor: exempt from the switch-off — it must read the held button — and held still
+by `LocksPhysicalMotion` while the tape moves it. Her show-up needs no mark of its own: a
+Tab switch makes a new body, and a body's first sample is its beginning. The garland
 (`PapelPicadoTrail`) draws her stretch of the tape and owns nothing.
+
+Her ultimate (`PixolotlTimeBubble`) drives another: no anchor, `MaxSeconds` 3, `WindsHp`,
+and `Takes` = on the tape, inside the bubble, not hers. Bodies' HP is recorded in their
+samples and wound down by `IRewindable.WindHpDown`; the hold on it is `IHpHold`
+(`CharacterController.Rewind.cs`, `BaseFoe.Rewind.cs`): the two engine classes' HP now sits
+behind a one-line gate (`CurrentHP` / `_hp` write through `HeldHp`), which banks a change
+instead of applying it while a hold is on. `RewindEchoView` (presentation) notes the frame a
+body shows whenever it uses something, and draws the ribbons and figures during the
+ultimate's rewind.
 
 A new projectile or moving hazard joins the tape with a `*.Rewind.cs` of a few lines; one
 that does not is simply left out of a rewind and carries on.
@@ -530,8 +644,8 @@ ordinary Tab switches; a returning Pixolotl rebinds them by group/owner id.
 
 ## Presentation (v0.15)
 
-Every moment of her kit but Shift's (pixo-rewind's) raises a cue and has a VFX row (her pixel
-medium) and a sound row (her TF medium) — Feedback.gdd §6:
+Every moment of her kit raises a cue and has a VFX row (her pixel medium) and a sound row
+(her TF medium) — Feedback.gdd §6 (Shift's and the tape's are in its §6.7):
 
 | Cue / hit | Raised | VFX | Sound |
 |---|---|---|---|
@@ -540,8 +654,8 @@ medium) and a sound row (her TF medium) — Feedback.gdd §6:
 | `ba.bubble.pop` (class projectile) | a bubble on Ground (`terrain`) or at the end of its life (`expire`) | Unity's crack-and-burst strip | a click and a tiny blip |
 | `e.cast` · loop `e.overcharge` · `e.end` | E starts · runs · ends | a cast flourish · a boxed field on her · a ring | her motif as a wind-up arpeggio · a clock at 1.5× · a wind-down |
 | `hit.taken` (hers) | she is hurt | — (the generic reaction) | a falling squeak |
-| `arrival` · `arrival.pop` · hit `arrival.pop` | her Tab arrival | a bubble closing · the pop strip (+ a shine when `blocked`) · a spark | a bloop · a pop with a glassy ping |
-| `ult.cast` · `ult.resume` · hits `ult.seal`, `ult.pop` | the ultimate (below) | a ring to the radius · a shine on her · a cold spark · the cyan pop strip | a referee's whistle and the clock stopping · the clock starting · a glassy freeze · a pop |
+| `arrival` · `arrival.pop` (tag `cc`) · `arrival.end` · hit `arrival.pop` | her Tab arrival: the bubble forms · crowd control bursts it · it ran out | a bubble closing · the pop strip and a shine · — · a spark | a bloop · a pop with a glassy ping · — |
+| `ult.cast` · `ult.catch` · loop `ult.rewind` · `ult.release` · `ult.shell.pop` (class projectile) · hit `ult.catch` | the ultimate: the press · the bubble closes · what it caught winds back · it lets go · each shell bursts | a ring to the radius · a ring at its edge · (the bubble, trails and figures are drawn) · a ring · the cyan pop strip · a cold spark | her two-note call and the clock falling · — · the reel's chatter, low · a tick and her motif up · — · a glassy freeze |
 | `ult.ready` | the ring fills | (generic) | her motif 1 – 5 – 1′ – 5 – ♭3 |
 
 Her sound rows are one clip each (no variants, no bursts): every clip carries the medium's
@@ -587,10 +701,29 @@ tail, and the five protagonists share one memory budget. Her bank is 765 KB (was
 - Base move speed 10 → 7 m/s (the owner: too fast).
 - Bubbles drawn 0.9 m (Unity's art), foe reach 2 m, terrain core 0.4 m on Ground only: they
   pass one-way platforms (the owner's three asks).
-- Landing effect: Burbuja de Llegada — a bubble that swallows the first hit and pops.
+- Landing effect: Burbuja de Llegada — a bubble that swallows the first hit and pops
+  (reworked in v1.6: it soaks, and bursts on crowd control).
 - Floating identity: a drawn hover and a 0.45-gravity fall (Down cancels it).
 - Every cue but Shift's has a VFX and a sound row.
-- Ultimate: **Tiempo Muerto, a proposal** for the owner to discuss (below).
+- Ultimate: **Tiempo Muerto, a proposal** (a time-stop) — turned down by the owner and
+  replaced in v1.6.
+
+### v1.6 — the owner's answers: Shift is hers, the rewind of everything is her ultimate (2026-12-02, v0.15)
+
+- **Shift takes her and her side's shots only** ("everything related to her"). Foes, bosses,
+  their shots, the world's waves and a loose DD stay in the present. One switch,
+  `PixolotlDef.ShiftScope` (`Own` / `Side` / `Field`). Everything else about Shift is kept:
+  the whole trail, the hold, the 3 s, the unspawn, outcomes, the arrival, the look.
+- **A new ultimate, the owner's design**, replaces Tiempo Muerto: a 1.5 s cast, a bubble to
+  8 m, 20 and a 0.5 s hold, then 3 s wound back with HP held and wound down only; she heals
+  half of what she lost in 3 s. Mine within it: the stun is the tape's hold (a stun timer
+  set on a held body would still be whole when it is let go); "herself" includes what is hers
+  (one switch, `UltTakesHerSide`); the rewind runs at Shift's pace; HP follows the tape as a
+  running minimum; the heal lands as the bubble forms; props and other realms are not caught.
+- **Her Tab arrival soaks instead of swallowing**: 75 % falling to 0 over 3 s, and a burst
+  for a bubble's 20 on the first crowd control. Crowd control is what takes her controls
+  away — a stun of 0.3 s or more, a trap, a silence; not a flinch, not a shove, not a slow.
+- The name proposed for the ultimate: **Camino de Cempasúchil**.
 
 ### v1.5 — Shift rewinds the field (December 2026, v0.15)
 
@@ -619,4 +752,4 @@ its show-up time)."*
   laser, her blackhole (a realm's door), the white hole, burning ground and Pixolotl's own
   time-out stay where they are and run on; a realm's transfer always wins over the tape.
 
-*Last Updated: December 2026 (v0.15: the protagonist pass, and Shift rewinds the field) | Version: 1.5*
+*Last Updated: December 2026 (v0.15, round 2: the owner's answers — Shift's scope, the ultimate, the arrival) | Version: 1.6*
