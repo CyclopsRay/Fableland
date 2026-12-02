@@ -26,7 +26,7 @@ using Fableland.Run;
 /// <c>after</c>):
 ///
 ///     Godot --path . --resolution 1152x648 --fixed-fps 60 res://Scenes/Dev/RewindCapture.tscn -- \
-///         --out=/abs/dir [--take=run|seeds] [--world=VK] [--every=3] [--hold=150] [--walk=70]
+///         --out=/abs/dir [--take=run|seeds] [--world=VK] [--every=3] [--hold=150] [--walk=70] [--wait=12]
 ///
 /// <c>--fixed-fps 60</c> is part of the recipe, not an option: saving a frame takes longer than
 /// a frame, and without a fixed step the game runs several physics ticks for each one this
@@ -39,7 +39,7 @@ using Fableland.Run;
 public partial class RewindCapture : Node
 {
     private string _out, _world = "VK", _take = "run";
-    private int _every = 3, _hold = 150, _walk = 70;
+    private int _every = 3, _hold = 150, _walk = 70, _wait = 12;
     private int _tick;
 
     public override void _Ready() => CallDeferred(MethodName.Begin);
@@ -55,6 +55,7 @@ public partial class RewindCapture : Node
             else if (arg.StartsWith("--every=", StringComparison.Ordinal)) int.TryParse(arg["--every=".Length..], out _every);
             else if (arg.StartsWith("--hold=", StringComparison.Ordinal)) int.TryParse(arg["--hold=".Length..], out _hold);
             else if (arg.StartsWith("--walk=", StringComparison.Ordinal)) int.TryParse(arg["--walk=".Length..], out _walk);
+            else if (arg.StartsWith("--wait=", StringComparison.Ordinal)) int.TryParse(arg["--wait=".Length..], out _wait);
         }
         if (string.IsNullOrWhiteSpace(_out))
         {
@@ -168,12 +169,13 @@ public partial class RewindCapture : Node
         // Act 2 — Pixolotl, falling, fires one volley: shots younger than her show-up,
         // beside older ones.
         await Tap("attack");
-        await Film("fwd", 12);
+        await Film("fwd", Math.Max(12, _wait));
         GD.Print($"RewindCapture: on the field after Tab: {arena.PlayerBody?.Name}");
 
-        // Act 3 — Shift as soon as she has the tape for it, held to her show-up; then let go.
+        // Act 3 — Shift once she has the tape for it (--wait ticks after her volley; 12 is the
+        // soonest), held to her show-up; then let go.
         await Press("skill1");
-        await Film("rew", Math.Min(_hold, 80));
+        await Film("rew", Math.Min(_hold, 60 + _wait * 2));
         Input.ActionRelease("skill1");
         await Film("after", 60);
     }

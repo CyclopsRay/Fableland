@@ -208,20 +208,32 @@ never in jumps. She lets go where she wants the fight to go on from.
 | Pixolotl | The rewind ends (her show-up) | Her place and both velocity channels of that moment |
 | The player's other bodies, a BOSS | It waits where it first stood | Place and velocity; its kit and brain think again from there |
 | A foe | It waits where it first stood | Place, velocity and heading; its mind picks up from there |
-| A projectile, either side — Pome seeds, her bubbles, Cleopastar's stars, PumpKing's head and prison pumpkins, Sifu Pangda's bottle, a seagull's poop, the Ferryman's coin, the Asura's vajra and fire wave, Māra's noose and chain hooks | **It is unspawned** where it was launched | Its velocity, its clocks and its phase of that moment |
+| A projectile, either side — Pome seeds, her bubbles, Cleopastar's stars (in flight, hovering, falling or gliding), PumpKing's head and prison pumpkins, Sifu Pangda's bottle, a seagull's poop, the Ferryman's coin, the Asura's vajra and fire wave, Māra's noose and chain hooks | **It is unspawned** where it was launched | Its velocity, its clocks and its phase of that moment |
 | The tsunami, the Styx tide | It waits where it rose | It comes again |
 | DD, let go | It waits where it was let go | Place, velocity and heading |
 
 **Not on it — what a rewind never undoes.** Outcomes: damage dealt and taken, hit
 registries (a shot that has hit a target has still hit it), deaths, statuses, cooldowns,
-ammo, ult charge, mission progress. And the stage: realms, the map and its moving pieces,
-hazards that lie where they fell (a poop puddle, a fire patch), pickups.
+ammo, ult charge, mission progress. And the stage: realms and their doors, the map and its
+moving pieces, hazards that lie where they fell (a poop puddle, Pomegraknight's burning
+ground), pickups.
+
+**Not on it either — what stays where it was put and runs on.** A thing that does not travel
+has no path to go back along, so a rewind passes it by and its own clock keeps running:
+Cleopastar's sun (the Eye of Ra) and her laser, the blackhole of her Duat Gate (it drifts,
+but it is a realm's door and moves with that realm), the white hole, the Black Prison, and
+Pixolotl's own time-out (the proposed ultimate). They go on doing what they do while the
+tape runs back — a sun still draws in and takes a star the tape carries to it, and its
+flare still burns. The bubble round a body (her arrival bubble, a time-out's seal) is part
+of that body and goes where it goes.
 
 **Rules.**
 
 1. **Nothing goes back past its own beginning.** A projectile wound back to its launch is
-   unspawned there — quietly: no hit, no blast, and nothing is given back for it (no ammo,
-   no cooldown). PumpKing's head returns to him. Anything else waits where it first stood.
+   unspawned there — quietly: no hit, no blast, no pop, and nothing is given back for it (no
+   ammo, no cooldown). PumpKing's head is simply resolved (his reload starts, as after any
+   head); a star leaves as an absorbed star does, and its thrower's attack interval is let
+   go; a bubble returns to her pool. Anything else waits where it first stood.
 2. **Pixolotl cannot rewind past her own show-up** — her spawn, or the Tab switch that
    brought her in. When her stretch of tape runs out, the rewind ends for everything. So a
    shot another protagonist fired *before* the switch is wound back with her but can never
@@ -233,7 +245,10 @@ hazards that lie where they fell (a poop puddle, a fire patch), pickups.
    rewind — a wave's reinforcements, a pumpkin the Black Prison spits — waits until it is
    over.
 5. **A body carried across a realm's edge is not dragged back across it.** Its tape starts
-   again where it arrived (the Black Prison, a blackhole).
+   again where it arrived (the Black Prison, the Duat). That holds while the tape runs back
+   too: a body a realm takes in or lets out during a rewind stays where the realm put it and
+   waits there for the rewind to end — and if that body is Pixolotl, her rewind ends on the
+   spot and she arrives where the realm put her.
 6. **She arrives somewhere she fits.** If the point of her path she stops at has since
    become solid ground, she arrives at the nearest free point.
 
@@ -328,6 +343,10 @@ Shift, or Shift recovery, so a body swap cannot escape their commitments.
 3. When the time-out ends every seal **pops at once** for 60 and the foe is free.
 4. The time-out belongs to the arena, not her body: a Tab switch or her death does not strand
    a foe in its seal, and a fight that ends lets every foe go.
+5. With Shift: the time-out is not on the field's tape — it stays where she called it and its
+   3 s run on while the tape winds back. A sealed foe is a body like any other: Shift
+   carries it back along its path, seal and all. (Open with the proposal: whether a foe that
+   is "out of time" should be left out of a rewind.)
 
 > **Design note:** the counter to a zoner is to close in on her; Tiempo Muerto answers it
 > by stopping everyone who did, for three seconds of free bubbles. It is the roster's second
@@ -473,7 +492,9 @@ file does not know the tape exists, and the timeline finds the thing as it enter
 rewind the timeline switches each thing's `_Process` / `_PhysicsProcess` off (and an Area's
 monitoring), places it every tick, and at the end hands back its state from the sample it
 stands on and switches it on again. A jump of more than 300 m in one tick (a realm transfer;
-realms are 1250 m apart) cuts a thing's tape.
+realms are 1250 m apart) cuts a thing's tape — while recording, and during a rewind (the
+tape remembers where it last put each thing; one found far from there was carried off, and
+is left where it is). What ends while the tape holds it (a star a sun absorbs) stays ended.
 
 Pixolotl's Shift (`Pixolotl.Rewind.cs`) only drives it: `Begin(this)`, a `Rate` each frame,
 `End()`. Her body is exempt from the switch-off — it must read the held button — and is held
@@ -594,5 +615,8 @@ its show-up time)."*
   arrival (25 damage, Trapped 1 s) and the 0.25 s recovery. New: a 0.12 s catch that
   cancels for free, in place of the 0.375 s wait before the first jump.
 - The ghosts became a garland: the route is drawn as the path itself, not eight points of it.
+- After the other kits' v0.15 passes: only what travels is on the tape. Cleopastar's sun and
+  laser, her blackhole (a realm's door), the white hole, burning ground and Pixolotl's own
+  time-out stay where they are and run on; a realm's transfer always wins over the tape.
 
 *Last Updated: December 2026 (v0.15: the protagonist pass, and Shift rewinds the field) | Version: 1.5*

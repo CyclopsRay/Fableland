@@ -1,9 +1,58 @@
 # pixo-rewind — hand-off (v0.15, Pixolotl's Shift as a rewind of the whole field)
 
-Branch `claude/v015-pixo-rewind-f62841`, cut from the integrator at `c772692`. Unversioned
-commits; nothing pushed; the version trio, `KNOWLEDGE.md`, `Migration.md` and `HANDOFF.md`
-are untouched. Sifu Pangda's kit is untouched (his bottle gained a `PangdaBottle.Rewind.cs`
-beside it, which the brief asked for).
+Branch `claude/v015-pixo-rewind-f62841`: cut from the integrator at `c772692`, and since the
+second turn **merged with the integrator at `f06be48` (v0.15.5)** — pomo, pumpking, pixo and
+cleo are in it. Unversioned commits; nothing pushed; I did not edit the version trio,
+`KNOWLEDGE.md`, `Migration.md` or `HANDOFF.md` (they are the integrator's, as merged). Sifu
+Pangda's kit is untouched (his bottle gained a `PangdaBottle.Rewind.cs` beside it, which the
+brief asked for).
+
+## Second turn — the merge, and the tape fitted to the kits' final code
+
+**The merge** (a normal merge, no rebase). Four files conflicted:
+- `Pixolotl.cs` — `ResetDebugCombatState`: both kept (`StopTape();` then pixo's
+  `StopOverchargeLoop(); EndArrival();`). Everything else of pixo's and mine merged by itself;
+  pixo has `OnSwitchedIn`, I have `_EnterTree` (in `Pixolotl.Rewind.cs`).
+- `PixolotlBubble.cs` — the class comment only (both kept).
+- `VfxCheck.cs` — `NamedCues`: pixo's block, then mine.
+- `Docs/Pixolotl.gdd` — now **v1.5**: pixo's v1.4 entry and sections kept whole; mine is the
+  v1.5 entry. Visual Design, the summary table, the bubble system note and the landing
+  effect are one text again (no ghosts, no frames left outside the decisions log).
+`CharacterTable`, `GameManager`, `SfxTable`, `VfxTable`, `AudioCheck`, `Feedback.gdd`,
+`BossFightCheck.cs` (with the integrator's two probe fixes) and `PixolotlAnimCheck.cs` merged
+without conflict; everyone's rows are there. `Scenes/Pixolotl.tscn` and the animator JSON are
+pixo's — I never touched her clips.
+
+**What each new or remade thing is to the tape** (decisions 15–22 below are the same list,
+with reasons):
+
+| Thing | On the tape? | What I did |
+|---|---|---|
+| `PumpKingHead` (bursts on contact, no roll) | Yes, a shot | Refit: velocity and age only. Wound past its throw it is resolved quietly — `ExplodedBy == "rewind"`, his callback runs once (the reload starts), no blast |
+| `CleoStar` (remade) | Yes, a shot | Rewritten: its leg (flight / hover / fall / glide), heading, distance, clocks, the terrain waiver. Wound past its launch it leaves through `Absorb()` — no burst, her attack interval let go. A sun's hold on it is not on the tape |
+| `CleoSun` (the Eye of Ra), `CleoLaser` | No | They stay where they were put and run on |
+| `CleoBlackhole`, `CleoDuatMirror`, `CleoWhiteHole` | No | A realm's door and its picture. Riders' tapes are cut at the gap |
+| `PomeSeed` | Yes, a shot | Its sprite now turns with the tape (`Turn()`); `_cueAction` is set once and needs nothing |
+| `PomeFirePatch` | No | Burning ground lies where it fell |
+| `PixolotlBubble` | Yes, a shot | No change: an unspawn is quiet (pixo's `Deactivate()` pops only a bubble that lived out its life); the tape's own `rewind.unspawn` mark shows it |
+| `PixolotlShell` | — | Drawn only, a child of the body it wraps: it goes where the body goes |
+| `PixolotlTimeout` (the proposed ult) | No | It stays where she called it and its clock runs on; a sealed foe is a body on the tape like any other |
+
+**One new rule, found reading cleo's caution** (a Duat rider must not be wound across the
+realm's gap): the cut at a realm transfer held while recording, but *during* a rewind the
+tape re-placed every body each tick — a body a realm took in or let out mid-rewind would have
+been dragged straight back, a member of the realm standing outside it. The tape now remembers
+where it last put each thing; one found more than 300 m from there was carried off, is left
+where it is and waits for the rewind to end. If it is Pixolotl, her rewind ends on the spot.
+Also: what ends while the tape holds it (a star a sun absorbs, a bubble that meets ground)
+is not moved or revived.
+
+**Probed now** (`ProbeTheTape`, the boss check): a head and a star thrown after her show-up
+are unspawned without a blast (the head's callback once, the star's `Removed` once, no
+`ba.explode` / `ba.star.burst` cue); a star wound back out of its hover into its flight and a
+head in flight are on their paths through a rewind and on again exactly as they flew; a crab
+teleported 400 m while the tape held it stays there and thinks again afterwards; Pixolotl
+teleported 400 m mid-rewind — her rewind ends two ticks later and she stays.
 
 ## What landed
 
@@ -105,62 +154,95 @@ itself; no merge collision).
 14. **The arena starts the tape only for a party that has her** (`CharacterTable.WindsTheTape`),
     from the fight's first tick; a party without her records nothing.
 
+15. **Only what travels is on the tape** (the second turn's rule for the new nodes). A thing
+    that stays where it was put has no path to go back along: Cleopastar's sun and laser,
+    burning ground, the Black Prison, Pixolotl's own time-out. They are passed by and run on
+    — a sun still takes a star the tape carries into it, and still flares. The alternative
+    (hold them still during a rewind, so that nothing at all happens) is one small hook each;
+    I kept the rule that needs no list of exceptions.
+16. **A realm's door is the stage, even though it drifts.** Cleopastar's blackhole moves, but
+    it is the Duat's door and its realm's anchor; winding it back would move a realm under
+    its riders. Realms were already off the tape (decision 10).
+17. **A realm's transfer wins over the tape, during a rewind too** — and it ends her rewind
+    if she is the one carried. The other way round would leave a realm's member standing
+    outside its realm.
+18. **PumpKing's head, wound past its throw, is resolved, not refunded**: his reload starts
+    as after any head, nothing is hit, and `ExplodedBy` reads `"rewind"`.
+19. **Cleopastar's star, wound past its launch, goes as an absorbed star goes**: no burst,
+    and her attack interval is let go so she can throw again. A sun's hold on a star is the
+    sun's to decide again each tick, so it is not on the tape.
+20. **An unspawned bubble does not pop**: it was never fired, so pixo's `ba.bubble.pop` would
+    be the wrong word; it gets the tape's own small `rewind.unspawn` mark.
+21. **Fire patches stay.** A burning seed that landed is gone from the tape, and the ground
+    it lit burns on through a rewind.
+22. **A foe sealed by the proposed ult is still on the tape** (see below, open).
+
 ## Not done, or weaker than it sounds
 
-- **Seeds in the real arena**: proven by the probe (a seed thrown from 60 m) and filmed in
-  the arena (`rewind_seeds.gif`), but on this base a seed flies only about half a second from
-  level ground, so the window to Tab and rewind it is small. pomo's higher seeds widen it.
 - **Probed**: Pome seeds, the Ferryman's coin (the other side), her bubbles, a crab, herself;
-  and, each on its path through a rewind and on again as it flew: Sifu Pangda's bottle, a
-  prison pumpkin, the Asura's fire wave, Māra's noose and chain hook, a seagull's poop, the
-  tsunami. **Compiled, not probed**: Cleopastar's star and PumpKing's head (both are being
-  remade — to probe after the refit), the vajra (it needs its thrower), the Styx tide, DD.
-  The realm cut (decision 10) is by construction, not by a probe.
+  and, each on its path through a rewind and on again as it flew: Cleopastar's star,
+  PumpKing's head, Sifu Pangda's bottle, a prison pumpkin, the Asura's fire wave, Māra's noose
+  and chain hook, a seagull's poop, the tsunami; and the realm rule, with a 400 m teleport
+  standing in for a realm. **Compiled, not probed**: the vajra (it needs its thrower), the
+  Styx tide, DD. **Not probed with the real thing**: a rewind across an open Black Prison or
+  Duat Gate — the rule is proven on the tape's side, not in a fight with a realm open.
+- **A sealed foe and Shift** (the proposed ult): Shift carries a foe in a time-out seal back
+  along its path like any other body. Whether "out of time" should mean "not on the tape" is
+  a question for the ult's own discussion; one line in `BaseFoe.Rewind.cs` if so.
 - **A boss's kit state is not on the tape** — only its place, velocity and facing. A boss in
   the middle of a skill goes on with that skill from the older place.
 - **Bodies do not play their clips backwards** while they travel back; Pixolotl plays her
   `rewind` clip, everyone else keeps the clip they had.
 - **No "not yet" feedback** when Shift is pressed with under 0.25 s of tape.
-- **Second turn (after the other kits land)** — expected refits, all in my own files:
-  `PumpKingHead.Rewind.cs` (pumpking removes `_grounded`, `_stillTimer`; `Explode` changed),
-  `CleoStar.Rewind.cs` (cleo remakes the star; `CleoSun` / `CleoBlackhole` / `CleoLaser` may
-  want hooks or none — see `Docs/_handoff/cleo.md` "For pixo-rewind"), `PomeSeed.Rewind.cs`
-  (fields unchanged per pomo; fire patches are not on the tape), `PixolotlBubble.Rewind.cs`
-  (pixo's `Deactivate()` gains a pop cue — decide whether an unspawn should pop), the GDD's
-  version line and speed numbers, `PixolotlDef` (pixo edits the same row), and the audio
-  budget (below). Then re-film `--take=seeds`.
 
-## Checks (all headless, scratch `HOME`, on the final code)
+## Checks (all headless, scratch `HOME`, on the merged branch's final code)
 
 | Check | Result |
 |---|---|
 | `dotnet build Fableland.csproj` | 0 warnings, 0 errors |
-| `BossFightCheck` (with `ProbeTheTape`) | OK — 365 checks (334 before the "every other kind" probe) |
+| `BossFightCheck` (with `ProbeTheTape`) | OK — 386 checks (334 before the tape's probes; 365 at the end of the first turn) |
 | `TestingCheck` | OK — 90 checks |
 | `RunWalkCheck` | OK — 2163 checks, 8 worlds |
-| `FeedbackCheck` | OK — 251 checks |
-| `VfxCheck` | OK — 1337 checks |
-| `AudioCheck` | OK — 1112 checks; pixolotl's bank 564 → 600 KB (+36 KB), total 7.69 of 8.00 MB |
-| `PixolotlAnimCheck` | OK — 240 checks |
+| `FlowCheck` | OK — 100 checks |
+| `FeedbackCheck` | OK — 246 checks |
+| `VfxCheck` | OK — 1726 checks |
+| `AudioCheck` | OK — 1206 checks; **8.57 MB of 9.00 MB** (it was 8.53 before my two rows); the five protagonists 4.04 of 4.5 MB (pomegraknight 892, cleopastar 1009, pixolotl 802, pumpking 761, sifu_pangda 575 KB) |
+| `PixolotlAnimCheck` | OK — 247 checks |
+| `PixolotlKitCheck` | OK — 49 checks (run again after I renamed the class its picture helper hides) |
+| `PomeCheck` | OK — 27 checks |
+| `CleopastarCheck` | OK — 43 checks |
+| `RealmCheck` | OK — 42 checks |
+| `Zone6Check` | OK — 115 checks (not asked for; it fights the zone-6 bosses whose shots are on the tape) |
 
-`ProbeTheTape` measures (the `boss  the tape:` lines): 1.12 s of tape wound back in 0.88 s;
-every rewinding thing within 0.000 px of the path it flew; a shot older than her show-up is
-within 0.01 px of where it stood at that moment and then flies on within 0.01 px of its first
-flight for 20 ticks; a shot fired after is unspawned within 1 m of its birth; she stops
-within 1 px of her show-up; let go after 0.6 s she stands on her own path 0.79 s back with
-2.18 s of tape left; on the field 4 s she goes back exactly 3 s; a crab is walked back along
-its path and keeps its 100 HP wound; seven more kinds wound back 0.58 s, each within
-0.75 px of its path, on its own sample when Shift is let go, and within 0.01 px of its first
-flight for the 15 ticks after; 95 things on the tape cost 35–41 µs a tick recording and
-125–133 µs rewinding, 0 bytes.
+`ProbeTheTape` measures (the `boss  the tape:` lines, merged branch): 1.12 s of tape wound
+back in 0.87 s; every rewinding thing within 0.000 px of the path it flew; a shot older than
+her show-up is within 0.01 px of where it stood at that moment and then flies on within
+0.01 px of its first flight for 20 ticks; a seed, a head and a star fired after are
+unspawned — the seed within 1 m of its birth, the head and the star without a blast; she
+stops within 1 px of her show-up; let go after 0.6 s she stands on her own path 0.77 s back
+with 2.20 s of tape left; on the field 4 s she goes back exactly 3 s; a crab is walked back
+along its path and keeps its 100 HP wound; nine more kinds (the star, the head, the bottle, a
+prison pumpkin, the fire wave, the noose, the chain hook, the poop, the tsunami) wound back
+0.63 s, each within 0.75 px of its path, on its own sample when Shift is let go, and within
+0.01 px of its first flight for the 15 ticks after — the star out of its hover and back into
+its flight; a foe carried 400 m off mid-rewind stayed put, and carried off herself her rewind
+ended 2 ticks later; 95 things on the tape cost 26–41 µs a tick recording and 125–154 µs
+rewinding, 0 bytes.
 
-**Mutation run** (two rules broken at once, then restored): with a seed's velocity left out
-of `RestoreRewind` and the unspawn switched off, the boss check failed by name — "a seed
-fired after her show-up must be unspawned", "6 of her bubbles outlived a rewind past their
-volley", "a shot strayed 920 px from the path it flew the first time".
+**Mutation runs** (rules broken on purpose, then restored; the boss check failed by name
+each time):
+- First turn — a seed's velocity left out of `RestoreRewind`, and the unspawn switched off:
+  "a seed fired after her show-up must be unspawned", "6 of her bubbles outlived a rewind
+  past their volley", "a shot strayed 920 px from the path it flew the first time".
+- Second turn — a head that blasts when unspawned, a star whose leg is not restored, and the
+  realm rule switched off: "a head wound back past its throw must be resolved once, quietly",
+  "1 blast(s) were raised by shots the rewind unspawned", "the star must be in its flight
+  again", "Cleopastar's star strayed 89.9 px from its first flight", "a foe carried 400 m off
+  … was dragged 400.0 m back", "carried off while she rewinds, her rewind must end" (8 lines).
 
-In the real arena (the capture tool's log): `the tape runs back; 2.33 s of it behind her` →
-`the tape stopped after 2.31 s` in 102 ticks, Shift still held — her show-up ended it.
+In the real arena, merged build (the capture tool's log): run take — `the tape runs back;
+2.33 s of it behind her` → `the tape stopped after 2.31 s` in 102 ticks, Shift still held:
+her show-up ended it. Seeds take — `0.80 s of it behind her` → `stopped after 0.79 s`.
 
 ## Shared files I touched (my rows only)
 
@@ -179,6 +261,10 @@ In the real arena (the capture tool's log): `the tape runs back; 2.33 s of it be
   `ProbeSwimmingTakesSides()`; the probes are in the new `BossFightCheck.Rewind.cs`.
 - `Scripts/Protagonists/Pixolotl/Dev/PixolotlAnimCheck.cs` — one type name
   (`PapelPicadoGhost` → `PapelPicadoTrail`).
+- `Scripts/Protagonists/Pixolotl/Dev/PixolotlKitCheck.cs` (pixo's, second turn) — the same
+  name, in the helper that keeps her route art out of its pictures (it matched the old class
+  by name, so it would have stopped hiding it without failing).
+- `Docs/Pixolotl.gdd` — v1.5; one item added to pixo's ultimate proposal (how it meets Shift).
 - `FeelTable.cs` — not touched.
 
 **Engine code** (minimal):
@@ -240,20 +326,46 @@ lists, the Shift case of `_Process`, `HandleSkill1`, `StopTape()` in
   fields included. Implement interface properties as public members (they show up as
   read-only script properties, harmlessly).
 
+### Whatever places bodies every tick must yield to whoever else carries them (v0.15, pixo-rewind, the second turn; found reading cleo's hand-off, before it ran)
+- **Symptom it would have had:** a foe the Black Prison or the Duat Gate took in while the
+  tape held it would have been put back on the battlefield on the next tick — a member of a
+  realm standing outside it, silenced by a prison it is not in.
+- **Rule:** the tape remembers where it last put each thing (`Track.Placed`). One it finds
+  more than a realm's gap (300 m) from there was carried off by someone else: it is left
+  where it is, its tape is cut, and it waits for the rewind to end. If it is the driver, the
+  rewind ends. The same cut already applied while recording.
+- **Why:** a rewind writes positions for seconds on end; a realm writes one, once. Whoever
+  writes every tick silently wins unless it looks first.
+
+### A probe that states its premise fails by name when another kit changes the world under it (v0.15, pixo-rewind, the merge)
+- **Symptom:** after merging pixo, the boss check said "the probe's blow took 0 HP (its
+  premise)". The probe marks her show-up with `NotifySwitchedIn()`, and since v0.15.4 a Tab
+  arrival wraps her in a bubble that swallows the first hit.
+- **Rule:** every probe says what it needs as an `Expect` of its own (KNOWLEDGE v0.12.24);
+  the fix was to land two blows — the first is the bubble's.
+- **Why:** without that line the heal check would have passed on 0 HP lost and proved nothing.
+
 ## For HANDOFF / Migration (one paragraph)
 
 Pixolotl's Shift rewinds the field: `RewindTimeline` (Scripts/Gameplay/Combat/Rewind) tapes
-everything that moves in a fight whose party has her, and Shift winds it back in continuous
-motion, never past her show-up; a projectile wound past its launch is unspawned; outcomes
-(damage, HP, deaths, cooldowns) are never undone. A new projectile joins with a
-`*.Rewind.cs` beside its kit. `RewindCapture.tscn` films it (`--fixed-fps 60`).
+everything that travels in a fight whose party has her — fighters, foes, bosses, every
+projectile of both sides — and Shift winds it back in continuous motion, never past her
+show-up. A projectile wound past its launch is unspawned; outcomes (damage, HP, deaths,
+cooldowns) are never undone; what stays where it was put (a sun, a laser, burning ground, a
+realm and its door) is not on the tape and runs on; a realm's transfer always wins over the
+tape. A new projectile joins with a `*.Rewind.cs` beside its kit. `RewindCapture.tscn` films
+it (`--fixed-fps 60`). `40-QA.md` §2 could name `ProbeTheTape` under the boss check.
 
 ## Pictures (all in the repo, `Docs/_handoff/pixo-rewind/`, with a `.gdignore`)
 
-- `rewind_seeds.gif` — the owner's case in the real arena (VK, Slaughter): Pomegraknight
-  throws her seeds at the top of a jump, Tab brings Pixolotl in, she fires a volley, Shift:
-  she rises back, her bubbles are wound into her and unspawned, the seeds — older than she
-  is — travel back to where they were at her show-up, stop, and fly again. 2.1 MB.
+Re-filmed in the second turn on the merged build (v0.15.5 kits: higher seeds, her bubble art,
+her arrival bubble and floaty fall), in the real arena (VK, Slaughter), at a fixed step.
+
+- `rewind_seeds.gif` — the owner's case: Pomegraknight throws her seeds at the top of a jump,
+  Tab brings Pixolotl in (her arrival bubble round her), she fires a volley and floats down;
+  Shift: she rises back, her bubbles are wound into her and unspawned, the seeds — older than
+  she is — come back down to where they were at her show-up and stop; let go, they rise
+  again. 2.2 MB.
 - `rewind_seeds_strip.jpg` — ten frames of the same, at full resolution.
 - `rewind_run.gif` — a 2.3 s rewind: she ran, jumped and fired twice; the garland is reeled
   in as she goes back over her jump, and the tape stops by itself at her show-up. 1.6 MB.
@@ -263,4 +375,4 @@ motion, never past her show-up; a projectile wound past its launch is unspawned;
 
 How to film again: `open -g -n -W --env HOME=<scratch> -a /Applications/Godot_mono.app --args
 --path "$PWD" --resolution 1152x648 --fixed-fps 60 res://Scenes/Dev/RewindCapture.tscn --
---out=<dir> --take=seeds|run --every=2`.
+--out=<dir> --take=seeds|run --every=2` (the seeds take above: `--walk=70 --wait=34`).
