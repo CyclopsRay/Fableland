@@ -2,8 +2,9 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-/// <summary>Per-Shift damage history. It belongs to the volley rather than a character
-/// node so Gliding stars keep their intended reduction after a protagonist switch.</summary>
+/// <summary>Per-volley damage history: one Shift (Nut's Decree), or one white hole's burst of
+/// five. It belongs to the volley rather than a character node so Gliding stars keep their
+/// intended reduction after a protagonist switch.</summary>
 public sealed class CleoGlideVolley
 {
     private readonly Dictionary<ulong, int> _hitsByTarget = new();
@@ -25,28 +26,39 @@ public partial class CleoStarSoftVolume : SoftVolume
     protected override bool AffectsBody(Node2D body) => body is Cleopastar;
 }
 
-/// <summary>One independent Cleopastar projectile. Movement (stationary/gliding) and
-/// effect (normal/blackhole) are kept independent so either skill can change only
-/// its own axis. The projectile collides with Ground and Platform; stationary Normal
-/// stars additionally contain a Cleopastar-only SoftVolume, never a physical platform.
+/// <summary>
+/// One Cleopastar star (Docs/Cleopastar.gdd v3, "Stars"). It flies to the cursor, hovers, then
+/// falls; Nut's Decree (Shift) sends it Gliding; the Eye of Ra (E) can draw it into a sun
+/// (<see cref="CleoSun"/>), which absorbs it. Since v0.15 the star has one effect, the Normal
+/// explosion: Apep's Maw and its Blackhole effect are gone.
+///
+/// Three sizes, three jobs (the owner, v0.15: "detection range to foes should be big, but
+/// detection for grounds should be smaller; bullets should go through the platforms"):
+/// the 2 m foe trigger (<see cref="NormalRadius"/>, also its blast), the 0.8 m drawn star
+/// (<see cref="VisualRadius"/>), and a 0.2 m terrain probe on the Ground layer only, so a star
+/// crosses every one-way platform and only solid ground stops it. Her 1 m jump-support volume
+/// (<see cref="VolumeRadius"/>) is unchanged.
 /// </summary>
 public partial class CleoStar : Area2D
 {
-    private enum Motion { Flight, Hover, Falling, Gliding, Stopped }
+    private enum Motion { Flight, Hover, Falling, Gliding }
+
+    public const string Group = "cleopastar_star";
+    /// <summary>Whose look and sound a star's cues wear (Feedback.gdd §6.7).</summary>
+    public const string CueOwner = "cleopastar";
+    public const string StarTexturePath = "res://Assets/Sprites/Protagonists/Cleopastar/Fx/cleo_star.png";
 
     [Export] public float Lifetime = 16f;
     [Export] public float HoverDuration = 1f;
     [Export] public float FallSpeed = Units.Px(0.5f);
-    // Visual core diameters are deliberately smaller than the effect trigger radii:
-    // a compact star can still have a readable area-of-effect without looking like
-    // a character-sized boulder. The pull aura is a subtle range indicator, not a
-    // second solid-looking projectile body.
-    [Export] public float NormalVisualRadius = Units.Px(0.5f);       // 1 m diameter
-    [Export] public float BlackholeVisualRadius = Units.Px(1.25f);   // 2.5 m diameter
+    /// <summary>The drawn star, tip to centre: 0.8 m across (v0.15; the 1 m disc was "too big").</summary>
+    [Export] public float VisualRadius = Units.Px(0.4f);
+    /// <summary>Her jump-support volume: the GDD's 1 m core, unchanged.</summary>
+    [Export] public float VolumeRadius = Units.Px(0.5f);
+    /// <summary>What terrain sees of a star: a 0.2 m point on the Ground layer only.</summary>
+    [Export] public float TerrainProbeRadius = Units.Px(0.2f);
+    /// <summary>The foe trigger and the explosion: 2 m, big on purpose.</summary>
     [Export] public float NormalRadius = Units.Px(2f);
-    [Export] public float BlackholeRadius = Units.Px(3f);
-    [Export] public float PullRadius = Units.Px(3f);                  // 6 m diameter pull ring
-    [Export] public float PullSpeed = Units.Px(15f);
     [Export] public float TerrainCollisionWaiverSeconds = 0.2f;
     [Export] public float StationaryDamage = 30f;
     [Export] public float GlidingMaxDamage = 100f;
@@ -54,17 +66,25 @@ public partial class CleoStar : Area2D
     [Export] public float GlidingMaxSpeed = Units.Px(40f);
     [Export] public float GlideRampDuration = 1.5f;
     [Export] public float GlideLifetime = 3f;
-    [Export] public float BlackholeTickDamage = 10f;
-    [Export] public float BlackholeTickInterval = 0.2f;
-    [Export] public int BlackholeTickCount = 4;
+    [Export] public float GlideMaxKnockback = Units.Px(6f);
 
     public event Action<CleoStar> FlightEnded;
     public event Action<CleoStar> Removed;
 
     public bool IsStationary => _motion != Motion.Gliding;
-    public bool IsResolving => _blackholeSequence;
+    public bool IsGliding => _motion == Motion.Gliding;
     public bool IsInFlight => _motion == Motion.Flight;
+    /// <summary>Where it was a tick ago: a sun checks the whole step, so a 40 m/s glider cannot
+    /// jump over it between two ticks.</summary>
+    public Vector2 PreviousPosition => _previousPosition;
+    /// <summary>The star's body, px: what touches a sun.</summary>
+    public float CoreRadius => VisualRadius;
+    /// <summary>Gone into a sun (absorbed, or made into one): it never exploded.</summary>
+    public bool Absorbed => _absorbed;
+    /// <summary>A sun holds it: it drifts in, and does not explode on foes on the way.</summary>
+    public bool Caught => _caught;
 
+    // ── State (pixo-rewind reads this list: Docs/_handoff/cleo.md) ──
     private Motion _motion = Motion.Flight;
     private Vector2 _direction = Vector2.Right;
     private Vector2 _lastDirection = Vector2.Right;
@@ -80,52 +100,56 @@ public partial class CleoStar : Area2D
     private CleoGlideVolley _volley;
     private float _damageMultiplier = 1f;
     private AmmoController _launchAmmo;
-    private bool _blackhole;
-    private bool _blackholeSequence;
-    private int _ticksDone;
-    private float _tickRemaining;
+    private float _terrainCollisionWaiverRemaining;
+    private bool _starVolumeActive;
+    private bool _absorbed;
+    private bool _caught;
+    private Vector2 _previousPosition;
+
+    // ── Nodes and presentation ──
     private CollisionShape2D _contactShape;
     private Area2D _terrainProbe;
     private CollisionShape2D _terrainShape;
-    private float _terrainCollisionWaiverRemaining;
     private CleoStarSoftVolume _starVolume;
     private CollisionShape2D _starVolumeShape;
-    private bool _starVolumeActive;
     private readonly HashSet<Cleopastar> _insideStarVolume = new();
-    private string _pullSource;
-    private readonly List<ICombatTarget> _pulledFoes = new();
-    private readonly List<ICombatTarget> _seenFoes = new();
+    private Sprite2D _sprite;
+    private float _age;
+    private const int TrailLength = 10;
+    private readonly Vector2[] _trail = new Vector2[TrailLength];
+    private int _trailCount;
+    private int _trailHead;
+
+    private static Texture2D _starTexture;
+    private static bool _starTextureLooked;
 
     public override void _Ready()
     {
-        AddToGroup("cleopastar_star");
+        AddToGroup(Group);
         _contactShape = GetNode<CollisionShape2D>("CollisionShape2D");
         BodyEntered += OnBodyEntered;
 
-        // Effect contact deliberately uses the larger trigger radius, but terrain
-        // collision follows the compact rendered core. Otherwise a 2–3 m effect
-        // ring touches a nearby floor or wall as soon as the star is born.
+        // The foe trigger sees foes only. Terrain is the probe's business.
         SetCollisionMaskValue(Units.LayerPlayer, false);
         SetCollisionMaskValue(Units.LayerGround, false);
         SetCollisionMaskValue(Units.LayerPlatform, false);
         SetCollisionMaskValue(Units.LayerFoes, true);
 
+        // Ground only: a star passes every one-way platform (the owner, v0.15).
         _terrainProbe = new Area2D { Name = "TerrainProbe", CollisionLayer = 0, CollisionMask = 0 };
         _terrainProbe.SetCollisionMaskValue(Units.LayerGround, true);
-        _terrainProbe.SetCollisionMaskValue(Units.LayerPlatform, true);
         _terrainShape = new CollisionShape2D
         {
             Name = "CollisionShape2D",
-            Shape = new CircleShape2D { Radius = NormalVisualRadius },
+            Shape = new CircleShape2D { Radius = TerrainProbeRadius },
         };
         _terrainProbe.AddChild(_terrainShape);
         _terrainProbe.BodyEntered += OnTerrainBodyEntered;
         AddChild(_terrainProbe);
 
-        // A stationary Normal star is enterable rather than standable. The core's
-        // small SoftVolume slows only Cleopastar (StagnationIndex 0.1) and supplies
-        // the exhausted-jump check without creating a Platform-layer body that can
-        // collide with other stars.
+        // A stationary star is enterable rather than standable. The core's small SoftVolume
+        // slows only Cleopastar (StagnationIndex 0.1) and supplies the exhausted-jump check
+        // without creating a Platform-layer body that can collide with other stars.
         _starVolume = new CleoStarSoftVolume
         {
             Name = "StarSoftVolume",
@@ -141,23 +165,45 @@ public partial class CleoStar : Area2D
         _starVolumeShape = new CollisionShape2D
         {
             Name = "CollisionShape2D",
-            Shape = new CircleShape2D { Radius = NormalVisualRadius },
+            Shape = new CircleShape2D { Radius = VolumeRadius },
             Disabled = true,
         };
         _starVolume.AddChild(_starVolumeShape);
         _starVolume.BodyEntered += OnStarVolumeBodyEntered;
         _starVolume.BodyExited += OnStarVolumeBodyExited;
         AddChild(_starVolume);
+
+        Texture2D texture = StarTexture();
+        if (texture != null)
+        {
+            _sprite = new Sprite2D { Name = "Star", Texture = texture };
+            // The picture's tips reach 46 % of its width from the centre (cleo_fx.py).
+            _sprite.Scale = Vector2.One * (VisualRadius / (texture.GetWidth() * 0.46f));
+            AddChild(_sprite);
+        }
+        _previousPosition = GlobalPosition;
     }
 
-    /// <summary>Who threw it: the damage its explosions and ticks deal is credited to her, so
-    /// what listens to damage dealt (Pome's Bravery's omni-vamp) hears it (audit v0.11.1 #14).
-    /// Null after a Tab switch frees her; the star flies on and credits nobody.</summary>
+    /// <summary>The star picture (Tools/cleo_fx/cleo_fx.py), or null when it was never imported:
+    /// the star then draws itself.</summary>
+    public static Texture2D StarTexture()
+    {
+        if (_starTextureLooked) return _starTexture;
+        _starTextureLooked = true;
+        _starTexture = ResourceLoader.Exists(StarTexturePath) ? GD.Load<Texture2D>(StarTexturePath) : null;
+        return _starTexture;
+    }
+
+    /// <summary>Who threw it: the damage its explosions deal is credited to her, so what listens
+    /// to damage dealt (Pome's Bravery's omni-vamp) hears it (audit v0.11.1 #14). Null after a
+    /// Tab switch frees her; the star flies on and credits nobody.</summary>
     public CharacterController Thrower { get; set; }
+
+    private Node2D LiveThrower => Thrower != null && IsInstanceValid(Thrower) ? Thrower : null;
 
     private void Credit(float dealt)
     {
-        if (dealt > 0f && Thrower != null && IsInstanceValid(Thrower)) Thrower.ReportDamageDealt(dealt);
+        if (dealt > 0f && LiveThrower != null) Thrower.ReportDamageDealt(dealt);
     }
 
     /// <summary>Called after AddChild so _Ready has created the terrain and star-volume probes.</summary>
@@ -173,22 +219,48 @@ public partial class CleoStar : Area2D
         _launchAmmo = launchAmmo;
         _lifeRemaining = Lifetime;
         _terrainCollisionWaiverRemaining = TerrainCollisionWaiverSeconds;
-        _pullSource = $"CleoStar:{GetInstanceId()}";
-        RefreshCollisionAndVolume();
+        _previousPosition = GlobalPosition;
+        RefreshVolume();
+    }
+
+    /// <summary>A star born Gliding along <paramref name="direction"/> — the white hole's burst
+    /// when Cleopastar comes out of her Duat (Docs/Cleopastar.gdd, Q). No flight, no Glow, no
+    /// attack interval: it never was a shot.</summary>
+    public void InitGliding(Vector2 direction, CleoGlideVolley volley, float damageMultiplier)
+    {
+        _direction = direction.LengthSquared() > 0.0001f ? direction.Normalized() : Vector2.Right;
+        _lastDirection = _direction;
+        _damageMultiplier = damageMultiplier;
+        _flightEnded = true;
+        _motion = Motion.Gliding;
+        _glideElapsed = 0f;
+        _volley = volley;
+        _lifeRemaining = GlideLifetime;
+        _terrainCollisionWaiverRemaining = TerrainCollisionWaiverSeconds;
+        _previousPosition = GlobalPosition;
+        RefreshVolume();
     }
 
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
+        _age += dt;
+        _previousPosition = GlobalPosition;
 
         _lifeRemaining -= dt;
-        if (_lifeRemaining <= 0f) { NotifyFlightEnded(); QueueFree(); return; }
+        if (_lifeRemaining <= 0f)
+        {
+            NotifyFlightEnded();
+            CueBus.EmitAt(CueOwner, "ba.star.fade", GlobalPosition, this, CombatSide.Player, size: VisualRadius,
+                ownerClass: CueOwners.Projectile);
+            QueueFree();
+            return;
+        }
 
         UpdateMotion(dt);
         UpdateTerrainCollisionWaiver(dt);
-        if (_blackhole) UpdatePull();
-        else ClearPulls();
-        UpdateBlackholeSequence(dt);
+        RecordTrail();
+        if (_sprite != null) _sprite.Rotation += dt * (IsGliding ? 9f : 1.2f);
         QueueRedraw();
     }
 
@@ -212,21 +284,51 @@ public partial class CleoStar : Area2D
         _volley = volley;
         _lifeRemaining = GlideLifetime;
         NotifyFlightEnded();
-        RefreshCollisionAndVolume();
+        RefreshVolume();
     }
 
-    /// <summary>Returns false while a triggered Blackhole is resolving; that sequence
-    /// has already committed its collision outcome.</summary>
-    public bool ToggleBlackhole()
+    /// <summary>A sun draws a stationary star toward it (the Eye of Ra: 1.5 m/s, the owner's
+    /// number). A Gliding star keeps its line: it is absorbed only if that line touches the sun.</summary>
+    public void PullToward(Vector2 point, float step)
     {
-        if (_blackholeSequence) return false;
-        _blackhole = !_blackhole;
-        RefreshCollisionAndVolume();
-        return true;
+        if (IsGliding || _absorbed || step <= 0f) return;
+        Vector2 to = point - GlobalPosition;
+        float distance = to.Length();
+        if (distance < 0.001f) return;
+        GlobalPosition += to / distance * Mathf.Min(step, distance);
+    }
+
+    /// <summary>A sun catches a star at rest within its star range (it stops hovering and
+    /// falling, drifts in, and is the sun's: it does not explode on foes), or lets it go — then
+    /// a foe already inside its trigger sets it off, as if it had just come in.</summary>
+    /// <param name="wake">False when the sun is leaving with the arena: let go, set off nothing.</param>
+    public void SetCaught(bool caught, bool wake = true)
+    {
+        if (_caught == caught || _absorbed) return;
+        _caught = caught;
+        if (caught || !wake || !IsInsideTree() || IsQueuedForDeletion()) return;
+        foreach (Node2D body in GetOverlappingBodies())
+        {
+            OnBodyEntered(body);
+            if (IsQueuedForDeletion()) break;
+        }
+    }
+
+    /// <summary>A sun takes this star (or the Eye of Ra makes a sun of it): it goes without
+    /// exploding. Releases the BA interval if it was still in flight.</summary>
+    public void Absorb()
+    {
+        if (_absorbed) return;
+        _absorbed = true;
+        NotifyFlightEnded();
+        SetStarVolumeActive(false);
+        QueueFree();
     }
 
     private void UpdateMotion(float dt)
     {
+        // A caught star at rest is the sun's to move.
+        if (_caught && (_motion == Motion.Hover || _motion == Motion.Falling)) return;
         switch (_motion)
         {
             case Motion.Flight:
@@ -244,7 +346,7 @@ public partial class CleoStar : Area2D
                 if (_hoverRemaining <= 0f)
                 {
                     _motion = Motion.Falling;
-                    RefreshCollisionAndVolume();
+                    RefreshVolume();
                 }
                 break;
             case Motion.Falling:
@@ -268,36 +370,27 @@ public partial class CleoStar : Area2D
         _motion = Motion.Hover;
         _hoverRemaining = HoverDuration;
         NotifyFlightEnded();
-        RefreshCollisionAndVolume();
+        RefreshVolume();
     }
 
     private void OnBodyEntered(Node2D body)
     {
-        if (body == null) return;
+        if (body == null || _absorbed || _caught) return;
         // The broad effect trigger is for foes only. Cleopastar is never a direct
         // projectile collision target; her SoftVolume has exhausted-jump rules.
         // NOTE(boss): a star fights on the Player side until Cleopastar has a BOSS variant;
         // then it takes its side from whoever launched it, as PumpKing's head does.
         if (body is CharacterController { Side: CombatSide.Player }) return; // no player-vs-player effect in this slice
-
-        if (CombatTargets.TryGetHostile(body, CombatSide.Player, out _))
-        {
-            if (_blackhole) StartBlackholeSequence(stopMotion: false);
-            else ExplodeNormal();
-            return;
-        }
-
+        if (CombatTargets.TryGetHostile(body, CombatSide.Player, out ICombatTarget trigger)) ExplodeNormal(trigger);
     }
 
     private void OnTerrainBodyEntered(Node2D body)
     {
-        if (body == null || _terrainCollisionWaiverRemaining > 0f)
+        if (body == null || _absorbed || _terrainCollisionWaiverRemaining > 0f)
             return;
-
-        // Every CleoStar projectile is blocked by Ground/Platform and passes through
-        // SoftVolumes (which are Areas, not bodies). This is the project-wide default.
-        if (_blackhole) StartBlackholeSequence(stopMotion: true);
-        else ExplodeNormal();
+        // Solid ground stops a star; one-way platforms are not on the probe's mask and
+        // SoftVolumes are Areas, not bodies, so it crosses both.
+        ExplodeNormal();
     }
 
     private void UpdateTerrainCollisionWaiver(float dt)
@@ -316,124 +409,65 @@ public partial class CleoStar : Area2D
         }
     }
 
-    /// <summary>Consume a usable stationary Normal star only when Cleopastar has no
-    /// ordinary jump charges left and is currently inside this star's SoftVolume.</summary>
+    /// <summary>Consume a usable stationary star only when Cleopastar has no ordinary jump
+    /// charges left and is currently inside this star's SoftVolume.</summary>
     public bool TryConsumeForExhaustedJump(Cleopastar cleo)
     {
         if (!_starVolumeActive || cleo == null || !_insideStarVolume.Contains(cleo)
-            || _blackhole || _motion == Motion.Gliding || _blackholeSequence)
+            || _motion == Motion.Gliding || _absorbed)
             return false;
         ExplodeNormal(); // Cleopastar is intentionally excluded from this explosion.
         return true;
     }
 
-    private void ExplodeNormal()
+    /// <summary>The blast: everyone hostile within <see cref="NormalRadius"/> of the star (hit circles
+    /// count), and always the foe that set it off — the trigger is its body's shape touching the 2 m
+    /// circle, which can happen before its hit circle is inside it (v0.15: a crab 1.6 m off a star's
+    /// line set it off and took nothing).</summary>
+    private void ExplodeNormal(ICombatTarget trigger = null)
     {
-        if (!IsInsideTree()) return;
+        if (!IsInsideTree() || _absorbed || IsQueuedForDeletion()) return;
         NotifyFlightEnded();
 
+        bool gliding = _motion == Motion.Gliding;
         float damage = StationaryDamage;
         float knockback = 0f;
-        if (_motion == Motion.Gliding)
+        if (gliding)
         {
             float t = Mathf.Clamp(_glideElapsed / GlideRampDuration, 0f, 1f);
             damage = Mathf.Lerp(StationaryDamage, GlidingMaxDamage, t);
-            knockback = Mathf.Lerp(0f, Units.Px(6f), t);
+            knockback = Mathf.Lerp(0f, GlideMaxKnockback, t);
         }
 
+        // A stationary star's blast is the BA's; a gliding one is Nut's Decree's (or the white
+        // hole's burst, which glides the same way).
+        string action = gliding ? "s1.glide" : "ba.star";
         foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), CombatSide.Player))
         {
             Vector2 to = foe.GlobalPosition - GlobalPosition;
             float distance = to.Length();
-            if (distance - foe.HitRadius > NormalRadius) continue;
+            if (distance - foe.HitRadius > NormalRadius && !ReferenceEquals(foe, trigger)) continue;
 
-            float damageMult = _motion == Motion.Gliding ? _volley?.ConsumeMultiplier(foe) ?? 1f : 1f;
+            float damageMult = gliding ? _volley?.ConsumeMultiplier(foe) ?? 1f : 1f;
             Vector2 push = knockback > 0f
                 ? (distance > 0.001f ? to / distance : _lastDirection) * knockback : Vector2.Zero;
-            Credit(foe.TakeHit(new HitInfo(damage * _damageMultiplier * damageMult, push), GlobalPosition));
+            HitInfo hit = new HitInfo(damage * _damageMultiplier * damageMult, push)
+                .FromRanged(CueOwner, action, LiveThrower, gliding ? 1 : 0);
+            Credit(foe.TakeHit(hit, GlobalPosition));
         }
 
+        CueBus.EmitAt(CueOwner, "ba.star.burst", GlobalPosition, this, CombatSide.Player, variant: gliding ? 1 : 0,
+            size: NormalRadius, magnitude: damage * _damageMultiplier, direction: _lastDirection,
+            ownerClass: CueOwners.Projectile);
         QueueFree();
     }
 
-    private void StartBlackholeSequence(bool stopMotion)
+    private void RefreshVolume()
     {
-        if (_blackholeSequence) return;
-        _blackholeSequence = true;
-        if (stopMotion) _motion = Motion.Stopped;
-        _ticksDone = 0;
-        _tickRemaining = BlackholeTickInterval;
-        RefreshCollisionAndVolume();
-    }
-
-    private void UpdateBlackholeSequence(float dt)
-    {
-        if (!_blackholeSequence) return;
-        _tickRemaining -= dt;
-        while (_ticksDone < BlackholeTickCount && _tickRemaining <= 0f)
-        {
-            _tickRemaining += BlackholeTickInterval;
-            ApplyBlackholeTick();
-            _ticksDone++;
-        }
-        if (_ticksDone >= BlackholeTickCount) QueueFree();
-    }
-
-    private void ApplyBlackholeTick()
-    {
-        foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), CombatSide.Player))
-        {
-            if (foe.GlobalPosition.DistanceTo(GlobalPosition) > PullRadius) continue;
-
-            Credit(foe.TakeHit(new HitInfo(BlackholeTickDamage * _damageMultiplier, Vector2.Zero, 0.2f), GlobalPosition));
-            if (CombatTargets.IsAlive(foe) && foe.CurrentHp < foe.MaxHP * 0.10f)
-                foe.Execute();
-        }
-    }
-
-    private void UpdatePull()
-    {
-        _seenFoes.Clear();
-        foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), CombatSide.Player))
-        {
-            Vector2 toCenter = GlobalPosition - foe.GlobalPosition;
-            float distance = toCenter.Length();
-            if (distance > PullRadius) continue;
-
-            Vector2 velocity = distance > 0.001f ? toCenter / distance * PullSpeed : Vector2.Zero;
-            foe.SetContinuousExternalVelocity(_pullSource, velocity);
-            _seenFoes.Add(foe);
-            if (!_pulledFoes.Contains(foe)) _pulledFoes.Add(foe);
-        }
-
-        for (int i = _pulledFoes.Count - 1; i >= 0; i--)
-        {
-            ICombatTarget foe = _pulledFoes[i];
-            if (!CombatTargets.IsAlive(foe) || !_seenFoes.Contains(foe))
-            {
-                if (CombatTargets.IsAlive(foe)) foe.ClearContinuousExternalVelocity(_pullSource);
-                _pulledFoes.RemoveAt(i);
-            }
-        }
-    }
-
-    private void ClearPulls()
-    {
-        foreach (ICombatTarget foe in _pulledFoes)
-            if (CombatTargets.IsAlive(foe)) foe.ClearContinuousExternalVelocity(_pullSource);
-        _pulledFoes.Clear();
-        _seenFoes.Clear();
-    }
-
-    private void RefreshCollisionAndVolume()
-    {
-        if (_contactShape?.Shape is CircleShape2D circle)
-            circle.Radius = _blackhole ? BlackholeRadius : NormalRadius;
-        if (_terrainShape?.Shape is CircleShape2D terrainCircle)
-            terrainCircle.Radius = _blackhole ? BlackholeVisualRadius : NormalVisualRadius;
-        if (_starVolumeShape?.Shape is CircleShape2D volumeCircle)
-            volumeCircle.Radius = NormalVisualRadius;
-        bool canEnter = !_blackhole && (_motion == Motion.Hover || _motion == Motion.Falling);
+        if (_contactShape?.Shape is CircleShape2D circle) circle.Radius = NormalRadius;
+        if (_terrainShape?.Shape is CircleShape2D terrainCircle) terrainCircle.Radius = TerrainProbeRadius;
+        if (_starVolumeShape?.Shape is CircleShape2D volumeCircle) volumeCircle.Radius = VolumeRadius;
+        bool canEnter = !_absorbed && (_motion == Motion.Hover || _motion == Motion.Falling);
         SetStarVolumeActive(canEnter);
     }
 
@@ -477,19 +511,64 @@ public partial class CleoStar : Area2D
     public override void _ExitTree()
     {
         ClearStarVolumeOccupants();
-        ClearPulls();
         NotifyFlightEnded();
         Removed?.Invoke(this);
     }
 
+    // ── Presentation: a carambola slice, its glow, and a glider's tail ──────────────
+    private static readonly Color Gold = new("#fbe08a");
+    private static readonly Color DeepGold = new("#d9a441");
+    private static readonly Color Teal = new("#35b3a8");
+
+    private void RecordTrail()
+    {
+        if (!IsGliding) { _trailCount = 0; return; }
+        _trail[_trailHead] = GlobalPosition;
+        _trailHead = (_trailHead + 1) % TrailLength;
+        _trailCount = Mathf.Min(_trailCount + 1, TrailLength);
+    }
+
     public override void _Draw()
     {
-        float radius = _blackhole ? BlackholeVisualRadius : NormalVisualRadius;
-        Color edge = _blackhole ? new Color(0.45f, 0.1f, 0.8f, 0.9f) : new Color(0.95f, 0.8f, 0.2f, 0.9f);
-        Color fill = _blackhole ? new Color(0.16f, 0.03f, 0.32f, 0.75f) : new Color(0.15f, 0.85f, 0.8f, 0.7f);
-        DrawCircle(Vector2.Zero, radius, fill);
-        DrawArc(Vector2.Zero, radius, 0f, Mathf.Tau, 32, edge, Units.ViewPx(3f));
-        if (_blackhole)
-            DrawArc(Vector2.Zero, PullRadius, 0f, Mathf.Tau, 32, new Color(0.45f, 0.1f, 0.8f, 0.12f), Units.ViewPx(1f));
+        float r = VisualRadius;
+        float pulse = 0.85f + 0.15f * Mathf.Sin(_age * 6f);
+        // The tail of a glider: a gold streak that thins to teal.
+        if (_trailCount > 1)
+        {
+            Vector2 previous = Vector2.Zero;
+            for (int i = 0; i < _trailCount; i++)
+            {
+                int index = (_trailHead - 1 - i + TrailLength * 2) % TrailLength;
+                Vector2 point = _trail[index] - GlobalPosition;
+                if (i > 0)
+                {
+                    float k = 1f - i / (float)_trailCount;
+                    Color tint = Teal.Lerp(Gold, k);
+                    DrawLine(previous, point, new Color(tint, 0.55f * k), r * 0.9f * k + Units.ViewPx(1f));
+                }
+                previous = point;
+            }
+        }
+        // A soft halo under the star: it reads on any canvas.
+        DrawCircle(Vector2.Zero, r * 1.45f * pulse, new Color(Gold, 0.16f));
+        DrawCircle(Vector2.Zero, r * 1.05f, new Color(Teal, 0.12f));
+        if (_sprite == null) DrawStarShape(r, Gold, DeepGold);
+    }
+
+    /// <summary>The fallback star when its picture was never imported (a fresh checkout run
+    /// headless before `--import`).</summary>
+    private void DrawStarShape(float r, Color fill, Color edge)
+    {
+        var points = new Vector2[10];
+        for (int i = 0; i < 10; i++)
+        {
+            float a = -Mathf.Pi / 2f + i * Mathf.Pi / 5f + (_sprite?.Rotation ?? _age);
+            points[i] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (i % 2 == 0 ? r : r * 0.48f);
+        }
+        DrawColoredPolygon(points, fill);
+        var outline = new Vector2[11];
+        Array.Copy(points, outline, 10);
+        outline[10] = points[0];
+        DrawPolyline(outline, edge, Units.ViewPx(1.5f));
     }
 }

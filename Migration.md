@@ -9,6 +9,32 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.5** — **Cleopastar's v0.15 pass: 7 m/s, small stars through platforms, the Eye of Ra (E),
+  the Duat Gate (Q), Royal Audience** (2026-12-02). The owner: "Her E becomes a real sun, that
+  [pulls] all the stars and foes around it towards it … Her ult change to pop out blackholes … the
+  ratio in the sub realm is 0.5 … Everyone can enter the blackhole for 3s … a white hole … Inside
+  the blackhole, Cleo can still fire stars, but in the main realm it will be replaced by a straight
+  line laser … If anything unclear, you can just design it yourself, then let's discuss." Merged
+  `claude/v015-cleo-121153` (`6255c7a`); one conflict (both sides adding hit rows in
+  `VfxTable.Hits`), both kept:
+  - **Speed** 7 m/s; **stars** drawn 0.8 m (a star-fruit slice), 2 m foe trigger, a 0.2 m terrain
+    probe on Ground only (one-way platforms are crossed); the foe that sets a star off always takes
+    its blast.
+  - **Eye of Ra** (E, `CleoSun`): the star nearest her aim becomes a sun; stars at rest within
+    10 m drift in at 1.5 m/s, foes within 3 m are pulled at 4 m/s; up to 4 absorbed (level 5),
+    growing in size, ranges, pull and damage (ticks 10 → 25); flares on E again or after 8 s.
+  - **Duat Gate** (Q, `CleoBlackhole` + realm `realm.pl.duat`, ratio 0.5): drifts 1.5 m/s along
+    her aim for 10 s through everything; anyone who touches it rides 3 s, once, in a zero-gravity
+    void whose view is the battlefield in windows on black; faint starlight marks each rider's way
+    out; out through a white hole (3 m, 40, 8 m/s); she comes out with 5 gliding stars; her BA
+    inside is a laser on the battlefield (0.6 s warning, 1.2 m wide, 70, to the map's edge, through
+    anything).
+  - **Royal Audience** (Tab-in): foes within 3.5 m kneel 0.5 s and take 20.
+  - Realm engine: `RealmDef` flags `BorderExit` / `OneRideEach` / `Window`, `RealmInstance` events
+    and ride hand-over, `RealmView` hides the battlefield's backdrop inside a realm. VFX/SFX/feel
+    rows for every cue; star and sun sprites (`Tools/cleo_fx/cleo_fx.py`). GDD v3.0. New check
+    `res://Scenes/Dev/CleopastarCheck.tscn` (43); `RealmCheck` gains a passage probe. Record:
+    `Docs/_handoff/cleo.md`.
 - **0.15.4** — **Pixolotl's v0.15 pass (everything but Shift): 7 m/s, bubbles that catch foes wide
   and pass platforms, her art and sounds, a Tab-arrival bubble, a floaty fall, a proposed ult**
   (2026-12-02). The owner: "Pixo and Cleo are moving too fast … their bullets are too big, sometimes

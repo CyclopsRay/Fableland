@@ -1,14 +1,24 @@
 using Godot;
 using System.Collections.Generic;
+using Fableland.Data;
+using Fableland.Realms;
 
 /// <summary>
-/// Cleopastar — precision sniper. Her five shared-ammo Glows become independent
-/// stars; Shift changes their movement axis and E changes their effect axis.
-/// See Docs/Cleopastar.gdd for the complete interaction contract.
+/// Cleopastar — precision sniper (Docs/Cleopastar.gdd v3). Her five shared-ammo Glows become
+/// stars; Nut's Decree (Shift) sends the stars at rest Gliding; the Eye of Ra (E) makes one a
+/// sun that draws stars and foes in, grows with each star it absorbs and flares; the Duat Gate
+/// (Q) opens a blackhole — a passage at half scale — that whoever touches rides for 3 s and
+/// leaves through a white hole. Inside it her stars become lasers across the battlefield, and
+/// her Shift and E command her stars there through the way-out projection.
 /// </summary>
 public partial class Cleopastar : CharacterController
 {
     public override string FeedbackId => "cleopastar";
+
+    /// <summary>v0.15: 10 → 7 m/s (the owner: "moving too fast"; the same call as Pixolotl's).</summary>
+    public const float MoveSpeedMps = 7f;
+    /// <summary>Her stars and her sun, all counted.</summary>
+    public const int MaxStars = 5;
 
     [ExportGroup("Star Shot (BA)")]
     [Export] public PackedScene CleoStarScene;
@@ -19,24 +29,51 @@ public partial class Cleopastar : CharacterController
     [ExportGroup("Nut's Decree (Shift)")]
     [Export] public float ShiftCooldownSeconds = 3f;
 
-    [ExportGroup("Apep's Maw (E)")]
-    [Export] public float BlackholeCooldownSeconds = 12f;
+    [ExportGroup("Eye of Ra (E)")]
+    [Export] public float SunCooldownSeconds = 12f;
+
+    [ExportGroup("Royal Audience (switch-in)")]
+    /// <summary>Foes within it kneel: stunned, and hurt a little (Docs/Cleopastar.gdd v3).</summary>
+    [Export] public float AudienceRadiusM = 3.5f;
+    [Export] public float AudienceDamage = 20f;
+    [Export] public float AudienceStunSeconds = 0.5f;
 
     private readonly List<CleoStar> _stars = new();
     private CleoStar _flightStar;
+    private CleoSun _sun;
+    private CleoBlackhole _blackhole;
     private float _shiftCooldown;
-    private float _blackholeCooldown;
+    private float _sunCooldown;
 
     public override (float Remaining, float Max) ShiftCooldown => (_shiftCooldown, ScaleCooldown(ShiftCooldownSeconds));
-    public override (float Remaining, float Max) ESkillCooldown => (_blackholeCooldown, ScaleCooldown(BlackholeCooldownSeconds));
+    public override (float Remaining, float Max) ESkillCooldown => (_sunCooldown, ScaleCooldown(SunCooldownSeconds));
+
+    /// <summary>Her standing sun, if any.</summary>
+    public CleoSun Sun => _sun != null && IsInstanceValid(_sun) && _sun.Stage != CleoSun.Phase.Over ? _sun : null;
+    /// <summary>Her open blackhole, if any (one at a time: a full ring waits for it to close).</summary>
+    public CleoBlackhole Blackhole => _blackhole != null && IsInstanceValid(_blackhole) && _blackhole.Standing ? _blackhole : null;
+    /// <summary>Stars and sun on the field — the cap of five counts both.</summary>
+    public int StarsOut { get { PruneStars(); return _stars.Count + (Sun != null ? 1 : 0); } }
+    public bool UltReady => UltCharge >= MaxUltCharge && Blackhole == null;
+    /// <summary>A basic attack now would throw a star: a Glow ready, under the cap, none in flight.</summary>
+    public bool CanThrow => Ammo != null && Ammo.CanUse && StarsOut < MaxStars && !IsInstanceValid(_flightStar);
+
+    /// <summary>The Duat she is riding, if she is in one (her BA there is a laser).</summary>
+    public RealmInstance Duat => Realm.Of(this) is { } realm && realm.Def.Id == RealmTable.DuatId ? realm : null;
 
     protected override void InitCharacter()
     {
+        MoveSpeed = Units.Px(MoveSpeedMps);
         ConfigureAmmo("Cleopastar");
         // Stars are player-owned projectiles, so they survive a Tab switch. A fresh
         // Cleo body adopts them when she returns and can command them again.
-        foreach (Node node in GetTree().GetNodesInGroup("cleopastar_star"))
+        foreach (Node node in GetTree().GetNodesInGroup(CleoStar.Group))
             if (node is CleoStar star) RegisterStar(star);
+        foreach (Node node in GetParent()?.GetChildren() ?? new Godot.Collections.Array<Node>())
+        {
+            if (node is CleoSun sun && sun.Stage != CleoSun.Phase.Over) _sun = sun;
+            if (node is CleoBlackhole hole && hole.Standing) _blackhole = hole;
+        }
     }
 
     public override void _Process(double delta)
@@ -44,7 +81,7 @@ public partial class Cleopastar : CharacterController
         base._Process(delta);
         float dt = (float)delta;
         if (_shiftCooldown > 0f) _shiftCooldown = Mathf.Max(0f, _shiftCooldown - dt);
-        if (_blackholeCooldown > 0f) _blackholeCooldown = Mathf.Max(0f, _blackholeCooldown - dt);
+        if (_sunCooldown > 0f) _sunCooldown = Mathf.Max(0f, _sunCooldown - dt);
 
         // The base dispatches BA on press. Release is intentionally handled here so a
         // click before 8 m becomes the documented buffered release, rather than a
@@ -53,16 +90,35 @@ public partial class Cleopastar : CharacterController
             _flightStar.ReleaseFlight();
     }
 
+    // ── Where she commands from: herself, or — riding her Duat — her way-out point ──────
+
+    /// <summary>Her place on the battlefield: where she stands, or, inside her Duat, where she
+    /// would come out. Shift and E aim from here, so she commands her stars from inside.</summary>
+    private Vector2 CommandOrigin => Duat?.ToMain(GlobalPosition) ?? GlobalPosition;
+    private Vector2 CommandAim => Duat?.ToMain(Controls.AimPoint(this)) ?? Controls.AimPoint(this);
+
+    private Vector2 AimDirection(Vector2 from, Vector2 aim)
+    {
+        Vector2 direction = aim - from;
+        return direction.LengthSquared() < 0.0001f ? new Vector2(Facing, 0f) : direction.Normalized();
+    }
+
+    // ── BA: Star Shot (inside her Duat: a laser) ─────────────────────────────────────
+
     protected override void HandleBA()
     {
+        RealmInstance duat = Duat;
+        if (duat != null)
+        {
+            FireLaserFrom(duat);
+            return;
+        }
         PruneStars();
-        if (CleoStarScene == null || _stars.Count >= 5 || IsInstanceValid(_flightStar)) return;
+        if (CleoStarScene == null || StarsOut >= MaxStars || IsInstanceValid(_flightStar)) return;
         if (!TryConsumeAmmo()) return;
 
         Vector2 origin = FirePoint != null ? FirePoint.GlobalPosition : GlobalPosition;
-        Vector2 direction = Controls.AimPoint(this) - origin;
-        if (direction.LengthSquared() < 0.0001f) direction = new Vector2(Facing, 0f);
-        else direction = direction.Normalized();
+        Vector2 direction = AimDirection(origin, Controls.AimPoint(this));
 
         var star = CleoStarScene.Instantiate<CleoStar>();
         GetParent().AddChild(star);
@@ -71,11 +127,30 @@ public partial class Cleopastar : CharacterController
         star.Thrower = this;
         RegisterStar(star);
         _flightStar = star;
+        // NOTE(animation): the flick clip (Cleopastar.gdd prompt 1, "BA") starts here.
+        CueBus.Emit(this, "ba.shot", size: star.VisualRadius, direction: direction, at: origin);
 
         // A shot restarts the one universal reload timer immediately. Its separate
         // attack interval begins only when this star's flight phase actually ends.
         RequestAmmoReload();
     }
+
+    /// <summary>Inside the Duat a shot is a laser on the battlefield. It costs its Glow, and its
+    /// attack interval starts at once: it has no flight. The five-star cap does not apply.</summary>
+    private void FireLaserFrom(RealmInstance duat)
+    {
+        CleoBlackhole hole = CleoBlackhole.For(duat);
+        if (hole == null || IsInstanceValid(_flightStar)) return;
+        if (!TryConsumeAmmo()) return;
+        Vector2 aim = AimDirection(GlobalPosition, Controls.AimPoint(this));
+        if (!hole.FireLaser(this, aim)) return;
+        // In the void, the flick she makes: her star leaves her hand and is gone through the windows.
+        CueBus.Emit(this, "ult.flick", direction: aim, at: FirePoint?.GlobalPosition ?? GlobalPosition);
+        StartAmmoAttackInterval();
+        RequestAmmoReload();
+    }
+
+    // ── Shift: Nut's Decree ──────────────────────────────────────────────────────────
 
     protected override void HandleSkill1()
     {
@@ -83,31 +158,49 @@ public partial class Cleopastar : CharacterController
         PruneStars();
 
         _shiftCooldown = ScaleCooldown(ShiftCooldownSeconds);
-        Vector2 capturedAim = Controls.AimPoint(this);
+        Vector2 capturedAim = CommandAim;
         var volley = new CleoGlideVolley();
 
+        int sent = 0;
         foreach (CleoStar star in _stars)
-            if (IsInstanceValid(star) && star.IsStationary)
-                star.BeginGlide(capturedAim, volley);
+        {
+            if (!IsInstanceValid(star) || !star.IsStationary) continue;
+            star.BeginGlide(capturedAim, volley);
+            sent++;
+        }
+        // NOTE(animation): the cane raised (Cleopastar.gdd prompt 1, "Shift") starts here.
+        CueBus.Emit(this, "s1.cast", variant: sent, magnitude: sent, direction: AimDirection(CommandOrigin, capturedAim));
     }
 
+    // ── E: the Eye of Ra ─────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// With a sun shining: it flares now (free). Otherwise, off cooldown: the star nearest her aim
+    /// line (the smallest angle from her aim, ties to the nearer) becomes a sun where it is. Its
+    /// cooldown starts when the sun is made. With no star out, nothing happens and nothing is spent.
+    /// </summary>
     protected override void HandleSkill2()
     {
-        if (_blackholeCooldown > 0f) return;
+        CleoSun standing = Sun;
+        if (standing != null)
+        {
+            if (standing.Shining && standing.Recast())
+                CueBus.Emit(this, "s2.recast", variant: standing.Level, direction: (standing.GlobalPosition - CommandOrigin).Normalized());
+            return;
+        }
+        if (_sunCooldown > 0f) return;
         PruneStars();
-        if (_stars.Count == 0) return;
+        if (_stars.Count == 0 || GetParent() == null) return;
 
-        Vector2 aim = Controls.AimPoint(this) - GlobalPosition;
-        if (aim.LengthSquared() < 0.0001f) aim = new Vector2(Facing, 0f);
-        else aim = aim.Normalized();
-
+        Vector2 origin = CommandOrigin;
+        Vector2 aim = AimDirection(origin, CommandAim);
         CleoStar best = null;
         float bestAngle = float.MaxValue;
         float bestDistance = float.MaxValue;
         foreach (CleoStar star in _stars)
         {
-            if (!IsInstanceValid(star) || star.IsResolving) continue;
-            Vector2 toStar = star.GlobalPosition - GlobalPosition;
+            if (!IsInstanceValid(star) || star.IsQueuedForDeletion() || star.Absorbed) continue;
+            Vector2 toStar = star.GlobalPosition - origin;
             float distance = toStar.Length();
             float angle = distance > 0.001f ? Mathf.Abs(aim.AngleTo(toStar / distance)) : 0f;
             if (angle < bestAngle - 0.0001f || (Mathf.IsEqualApprox(angle, bestAngle) && distance < bestDistance))
@@ -117,14 +210,82 @@ public partial class Cleopastar : CharacterController
                 bestDistance = distance;
             }
         }
+        if (best == null) return;
 
-        if (best == null || !best.ToggleBlackhole()) return;
-        _blackholeCooldown = ScaleCooldown(BlackholeCooldownSeconds);
+        Vector2 at = best.GlobalPosition;
+        best.Absorb();            // the star is the sun's first: it goes without exploding
+        var sun = new CleoSun { Name = "CleoSun" };
+        GetParent().AddChild(sun);
+        sun.Begin(this, at, DamageDealtMultiplier);
+        _sun = sun;
+        _sunCooldown = ScaleCooldown(SunCooldownSeconds);
+        // NOTE(animation): the palm raised (Cleopastar.gdd prompt 1, "E Skill") starts here.
+        CueBus.Emit(this, "s2.cast", size: sun.CoreRadius, magnitude: CleoSun.LifeSeconds, direction: (at - origin).Normalized());
     }
 
+    // ── Q: the Duat Gate ─────────────────────────────────────────────────────────────
+
+    /// <summary>With a full ring and no blackhole of hers open: a blackhole is born just clear of
+    /// her along her aim and drifts that way (<see cref="CleoBlackhole"/>). The whole ring is spent
+    /// only if it opens — refused inside a sub-realm (no nesting), it costs nothing.</summary>
     protected override void HandleSkillUlt()
     {
-        // Deferred by design: Constellation Reign needs the project-wide ultimate pass.
+        if (!UltReady || GetParent() == null) return;
+        Vector2 aim = AimDirection(GlobalPosition, Controls.AimPoint(this));
+        var hole = new CleoBlackhole { Name = "CleoBlackhole" };
+        GetParent().AddChild(hole);
+        if (!hole.Begin(this, aim, DamageDealtMultiplier))
+        {
+            hole.QueueFree();
+            CueBus.Emit(this, "ult.refused");
+            return;
+        }
+        DrainUltCharge(UltCharge);
+        _blackhole = hole;
+        // NOTE(animation): her cast — a slow sweep of the cane toward the direction — starts here.
+        CueBus.Emit(this, "ult.cast", size: hole.Radius, magnitude: CleoBlackhole.LifeSeconds, direction: aim);
+    }
+
+    /// <summary>She came out of her Duat through a white hole: five stars burst from it, Gliding,
+    /// one to each point of a star (up first). They are one volley, free, and hers like any star
+    /// (they count to her five while they fly).</summary>
+    public void BurstFromWhiteHole(Vector2 at, int count)
+    {
+        if (CleoStarScene == null || GetParent() == null) return;
+        var volley = new CleoGlideVolley();
+        for (int i = 0; i < count; i++)
+        {
+            float angle = -Mathf.Pi / 2f + i * Mathf.Tau / count;
+            var star = CleoStarScene.Instantiate<CleoStar>();
+            GetParent().AddChild(star);
+            star.GlobalPosition = at;
+            star.InitGliding(new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)), volley, DamageDealtMultiplier);
+            star.Thrower = this;
+            RegisterStar(star);
+        }
+        CueBus.Emit(this, "ult.burst", variant: count, magnitude: count, at: at);
+    }
+
+    // ── Landing: Royal Audience ──────────────────────────────────────────────────────
+
+    /// <summary>Switched in by Tab, she arrives as a queen gives an audience: every foe within
+    /// <see cref="AudienceRadiusM"/> kneels — stunned <see cref="AudienceStunSeconds"/> and hurt
+    /// <see cref="AudienceDamage"/>, no shove (Docs/Cleopastar.gdd v3, Landing).</summary>
+    protected override void OnSwitchedIn()
+    {
+        if (!IsInsideTree()) return;
+        float radius = Units.Px(AudienceRadiusM);
+        var kneeling = new List<ICombatTarget>();
+        foreach (ICombatTarget foe in Realm.HostileTo(this, Side)) kneeling.Add(foe);
+        int knelt = 0;
+        foreach (ICombatTarget foe in kneeling)
+        {
+            if (foe.GlobalPosition.DistanceTo(GlobalPosition) - foe.HitRadius > radius) continue;
+            float dealt = foe.TakeHit(new HitInfo(AudienceDamage * DamageDealtMultiplier, Vector2.Zero, AudienceStunSeconds)
+                .FromRanged(this, "switch.land"), GlobalPosition);
+            if (dealt > 0f) { knelt++; ReportDamageDealt(dealt); }
+        }
+        CueBus.Emit(this, "switch.land", variant: knelt, size: radius, magnitude: AudienceDamage * DamageDealtMultiplier);
     }
 
     protected override bool TryUseExhaustedJumpSupport()
@@ -150,7 +311,7 @@ public partial class Cleopastar : CharacterController
 
     private void PruneStars()
     {
-        _stars.RemoveAll(star => !IsInstanceValid(star));
+        _stars.RemoveAll(star => !IsInstanceValid(star) || star.IsQueuedForDeletion());
         if (!IsInstanceValid(_flightStar)) _flightStar = null;
     }
 
@@ -163,12 +324,32 @@ public partial class Cleopastar : CharacterController
         if (star.IsInFlight) _flightStar = star;
     }
 
+    public override void _ExitTree()
+    {
+        // A star outlives her (a Tab switch frees her body): unhook what it would call back.
+        foreach (CleoStar star in _stars)
+        {
+            if (!IsInstanceValid(star)) continue;
+            star.FlightEnded -= OnStarFlightEnded;
+            star.Removed -= OnStarRemoved;
+        }
+        base._ExitTree();
+    }
+
     protected override void DrawDebug()
     {
-        Vector2 aim = Controls.AimPoint(this) - GlobalPosition;
-        if (aim.LengthSquared() < 0.0001f) aim = new Vector2(Facing, 0f);
-        else aim = aim.Normalized();
+        Vector2 aim = AimDirection(GlobalPosition, Controls.AimPoint(this));
         DrawLine(Vector2.Zero, aim * StarMaxDistance, new Color(0.25f, 0.95f, 0.95f, 0.28f), Units.ViewPx(2f));
         DrawCircle(aim * StarMinDistance, Units.ViewPx(4f), new Color(0.25f, 0.95f, 0.95f, 0.7f));
+        // TODO(art): the Duat Gate's aim preview. While Q would open one: where it would be born
+        // and the way it would drift. The player's only.
+        if (UltReady && !Dead && Side == CombatSide.Player && Duat == null)
+        {
+            float r = Units.Px(CleoBlackhole.RadiusM);
+            Vector2 born = aim * (r + HitRadius + Units.Px(CleoBlackhole.SpawnGapM));
+            DrawArc(born, r, 0f, Mathf.Tau, 48, new Color(0.98f, 0.88f, 0.54f, 0.6f), Units.ViewPx(2f));
+            DrawLine(born, born + aim * Units.Px(CleoBlackhole.DriftMps * CleoBlackhole.LifeSeconds),
+                new Color(0.98f, 0.88f, 0.54f, 0.3f), Units.ViewPx(1.5f));
+        }
     }
 }

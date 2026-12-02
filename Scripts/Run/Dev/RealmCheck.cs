@@ -37,6 +37,8 @@ public partial class RealmCheck : Node2D, IRealmSpaces
     private const string Ratio2 = "realm.test.ratio2";
     private const string Blocked = "realm.test.blocked";
     private const string Ride = "realm.test.ride";
+    // A passage like Cleopastar's Duat (v0.15): half scale, no border, one ride each.
+    private const string Passage = "realm.test.passage";
 
     private static readonly Vector2 A = new(2000f * Dp, FloorY - 32f * Dp);   // the main anchor: a fighter's centre on the floor
 
@@ -51,6 +53,8 @@ public partial class RealmCheck : Node2D, IRealmSpaces
         RealmTable.Register(new RealmDef { Id = Ratio2, Ratio = 2f, ArtExtentM = 24f, Pull = RealmPull.Continuous, SilenceCastersEnemies = true });
         RealmTable.Register(new RealmDef { Id = Blocked, Ratio = 2f, ArtExtentM = 24f, Pull = RealmPull.OnOpen });
         RealmTable.Register(new RealmDef { Id = Ride, Ratio = 1f, ArtExtentM = 30f, Pull = RealmPull.OnOpen, RideSeconds = 0.5f });
+        RealmTable.Register(new RealmDef { Id = Passage, Ratio = 0.5f, ArtExtentM = 24f, Pull = RealmPull.Continuous, RideSeconds = 0.5f,
+            BorderExit = false, OneRideEach = true, Window = false });
 
         int ticksPerSecond = Engine.PhysicsTicksPerSecond;
         double timeScale = Engine.TimeScale;
@@ -64,6 +68,7 @@ public partial class RealmCheck : Node2D, IRealmSpaces
             await ProbeWormhole();
             await ProbeMapEdge();
             await ProbeAdoptAndAdmit();
+            await ProbePassage();
         }
         catch (Exception e)
         {
@@ -398,6 +403,58 @@ public partial class RealmCheck : Node2D, IRealmSpaces
         Expect((stray.GlobalPosition - strayBack).Length() < Units.Px(0.6f),
             $"realm: the adopted body comes out at its projected spot ({M((stray.GlobalPosition - strayBack).Length())} m off)");
         GD.Print("  realm    adopt, admit   a body turning up inside is a member (silenced), Admit brings one in at its spot and refuses one in another realm; one moved out by a respawn is let go where it is; a close returns the adopted");
+        await Strike(stage);
+    }
+
+    /// <summary>A passage (Cleopastar's Duat, v0.15): with no border a rider may wander far past
+    /// it and stays in; it comes out only at its ride's end, raising the exit event with its
+    /// spot; it is never taken back (one ride each); a body adopted after a member left the
+    /// tree mid-ride rides on what that one had left.</summary>
+    private async Task ProbePassage()
+    {
+        Node2D stage = BuildStage();
+        CrabFoe crab = Crab(stage, A.X, 29);
+        CharacterController watcher = Fighter(stage, A + new Vector2(Units.Px(20f), 0f), out _);
+        for (int i = 0; i < 10; i++) { await Ticks(1); crab.ApplyTrapped(1f); }
+        int entered = 0, exited = 0;
+        RealmExit why = RealmExit.Close;
+        Vector2 landed = Vector2.Zero;
+        RealmInstance realm = Realm.Open(watcher, Passage, crab.GlobalPosition, Units.Px(1f), CombatSide.Player, "check.passage");
+        Expect(realm != null && Realm.Of(crab) == realm, "realm: the passage must take the crab");
+        if (realm == null) { await Strike(stage); return; }
+        realm.Entered += _ => entered++;
+        realm.Exited += (_, reason, spot) => { exited++; why = reason; landed = spot; };
+
+        // Far past its 0.5 m border, inside the space: still in.
+        BodyPlacement.Teleport(crab, realm.Space.Anchor + new Vector2(Units.Px(6f), -Units.Px(0.2f)));
+        crab.ApplyTrapped(1f);
+        await Ticks(3);
+        Expect(Realm.Of(crab) == realm, "realm: with no border a rider far past it must stay in (BorderExit off)");
+        for (int i = 0; i < 40 && Realm.Of(crab) == realm; i++) { crab.ApplyTrapped(1f); await Ticks(1); }
+        Expect(Realm.Of(crab) == null && exited == 1 && why == RealmExit.Timer && landed.DistanceTo(crab.GlobalPosition) < 1f,
+            $"realm: a passage lets its rider out at its ride's end, with the exit event and its spot ({exited} exit(s), {why})");
+
+        BodyPlacement.Teleport(crab, realm.MainAnchor);
+        crab.ApplyTrapped(1f);
+        await Ticks(40);
+        Expect(Realm.Of(crab) == null && entered == 0, $"realm: one ride each — the rider is never taken back ({entered} more entry)");
+
+        // A member that leaves the tree mid-ride (a Tab switch) hands its ride to the body that turns up.
+        CrabFoe first = Crab(stage, A.X - Units.Px(30f), 31);
+        CrabFoe second = Crab(stage, A.X - Units.Px(40f), 37);
+        for (int i = 0; i < 4; i++) { first.ApplyTrapped(1f); second.ApplyTrapped(1f); await Ticks(1); }
+        Expect(realm.Admit(first, realm.Space.Anchor), "realm: Admit must take the first crab in");
+        for (int i = 0; i < 12; i++) { first.ApplyTrapped(1f); second.ApplyTrapped(1f); await Ticks(1); }
+        float left = realm.RideLeft(first);
+        Vector2 at = first.GlobalPosition;
+        first.QueueFree();
+        BodyPlacement.Teleport(second, at);
+        second.ApplyTrapped(1f);
+        await Ticks(2);
+        Expect(realm.Holds(second) && Mathf.Abs(realm.RideLeft(second) - (left - Tick)) <= 2f * Tick,
+            $"realm: a body adopted in a riding realm rides on what the one it replaced had left ({realm.RideLeft(second):0.00} s, wanted {left - Tick:0.00})");
+        GD.Print($"  realm    passage        no border: in 6 m past it; out at its ride's end with the event; one ride each; an adopted body rides on {left:0.00} s");
+        realm.Close();
         await Strike(stage);
     }
 

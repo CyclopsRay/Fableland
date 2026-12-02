@@ -200,6 +200,36 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Cleopastar's v0.15 pass — seven caveats (v0.15.5, the `cleo` session, landed)
+- **A star's trigger can fire before its blast reaches the foe that set it off.** A crab 1.6 m from
+  a star's line set it off and took nothing: the trigger is the foe's body *shape* touching the 2 m
+  circle, while the blast tested the foe's centre minus its hit radius (a crab's 88 px box reaches
+  2.69 m out where its hit circle is 0.81 m). The foe that triggers an area blast is always in it
+  (`CleoStar.ExplodeNormal(trigger)`).
+- **A body queued for deletion is gone for a realm's membership (realms).** A protagonist switched
+  in by Tab inside a riding realm got a whole new ride instead of what was left: the arena queues
+  the old body's free and stands the new one in its place in one call, and the freed body lingers
+  to the frame's end, so the new one was adopted first. `RealmInstance` forgets a member that
+  `IsQueuedForDeletion()` (passing its ride on) and never adopts one.
+- **A loop bounded by time over shrinking steps may never end.** The audio check hung rendering
+  `cleopastar/ult.laser.warn`: gaps 0.12 × 0.78ⁿ sum to 0.545 s and never reach a 0.58 s bound.
+  Count such a loop (`for (int i = 0; i < 9; …)`); in a game the first render would hang its thread.
+- **Two taps a process frame apart are one hold on a `VirtualPad`.** The second Q of a probe never
+  fired: `JustPressed` is now-and-not-was, and with no process frame between the taps the second
+  frame's "was" is already true. Let the pad see a release (a few ticks) between taps of one button.
+- **"No gravity" is no acceleration, not no motion.** A passive body (a foe) in a zero-gravity
+  medium keeps the velocity it brought in (the passive rule only caps it). Test the change in
+  velocity, and give a void enough drag that a stroke or a blow settles.
+- **A protagonist's sound bank has a 1 MB budget (see v0.15.3 for the five together).** Her first
+  set cost 2.44 MB, then 1.25. One render a row (`Vary(1, …)`, `Keyed(0, 1)` rather than `Staged`
+  to step the pitch at play time), short bodies, one unnamed `Attack(owner, "")` for every blow, and
+  let pictures carry the minor beats: every variant, stage and tag case is a separate PCM clip, and
+  a fighter's class rows in its own medium already take about 0.48 MB.
+- **A sub-realm window or mirror renders the battlefield's world-space backdrop.** A `SubViewport`
+  sharing the `World2D` draws the arena's `Background` `ColorRect`; `RealmView` now hides it with
+  the far layers while the local player is inside a realm. A capture with its own camera on the
+  battlefield while the player is inside shows grey unless it re-shows it.
+
 ### Pixolotl's v0.15 pass — eight caveats (v0.15.4, the `pixo` session and the integrator, landed)
 - **A probe that sets a body down from a height must count from its landing (v0.15.4, the
   integrator).**

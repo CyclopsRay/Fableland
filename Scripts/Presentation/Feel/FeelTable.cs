@@ -122,6 +122,13 @@ public static class FeelTable
     /// <summary>Keyed like every director's table: (owner, action), falling back
     /// owner → class → "any".</summary>
     public static readonly CueTable<CueFeel> ByCue = new CueTable<CueFeel>()
+        // Cleopastar (v0.15, Cleopastar.gdd v3): her sun's flare, a white hole, the laser firing,
+        // the gate opening, her landing. The laser and the white holes shake whoever sees them.
+        .Add("cleopastar", "s2.flare", new CueFeel { ShakeAdd = 0.35f, ShakeCap = 0.70f, Zoom = 0.02f })
+        .Add("cleopastar", "ult.whitehole", new CueFeel { ShakeAdd = 0.40f, ShakeCap = 0.75f })
+        .Add("cleopastar", "ult.laser.fire", new CueFeel { ShakeAdd = 0.45f, ShakeCap = 0.80f, Zoom = 0.02f })
+        .Add("cleopastar", "ult.cast", new CueFeel { ShakeAdd = 0.25f, ShakeCap = 0.50f, PlayerOnly = true, Zoom = 0.03f, ZoomHold = 0.15f, ZoomOut = 0.4f })
+        .Add("cleopastar", "switch.land", new CueFeel { ShakeAdd = 0.25f, ShakeCap = 0.50f })
         // A boss falls: the biggest beat in the game. One flash on the boss, never the screen.
         .Add(CueOwners.Flow, "boss.defeated", new CueFeel
         {

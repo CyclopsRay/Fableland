@@ -20,12 +20,16 @@ public partial class RealmView : Node
     private IReadOnlyList<MapParallaxLayer> _mainParallax = new List<MapParallaxLayer>();
     private Rect2I _mainLimits;
     private Node2D _windowParent;
+    private CanvasItem _mainBackdrop;
     private RealmInstance _shown;
     private bool _started;
     private readonly Dictionary<RealmInstance, RealmWindow> _windows = new();
 
+    /// <param name="mainBackdrop">The battlefield's backdrop (its canvas colour), hidden with its far
+    /// layers while the player is inside a realm: whatever looks at the battlefield from in there
+    /// (the Duat's windows) sees its ground and bodies on the void, not its sky (v0.15).</param>
     public static RealmView Attach(Node parent, ArenaRealmSpaces spaces, IReadOnlyList<MapParallaxLayer> mainParallax,
-                                   Rect2I mainLimits, Node2D windowParent)
+                                   Rect2I mainLimits, Node2D windowParent, CanvasItem mainBackdrop = null)
     {
         var view = new RealmView
         {
@@ -34,6 +38,7 @@ public partial class RealmView : Node
             _mainParallax = mainParallax ?? new List<MapParallaxLayer>(),
             _mainLimits = mainLimits,
             _windowParent = windowParent,
+            _mainBackdrop = mainBackdrop,
         };
         parent.AddChild(view);
         return view;
@@ -59,6 +64,7 @@ public partial class RealmView : Node
         // show in the wrong view, and the window draws a space's.
         foreach (MapParallaxLayer layer in _mainParallax)
             if (IsInstanceValid(layer) && layer.FollowsCamera) layer.Visible = inside == null;
+        if (_mainBackdrop != null && IsInstanceValid(_mainBackdrop)) _mainBackdrop.Visible = inside == null;
         if (_spaces != null)
             foreach (ArenaRealmSpaces.Prepared prepared in _spaces.Spaces)
                 foreach (MapParallaxLayer layer in prepared.Parallax)
@@ -81,7 +87,8 @@ public partial class RealmView : Node
     {
         foreach (RealmInstance realm in RealmInstance.Active)
         {
-            if (!realm.IsOpen || realm == inside || _windows.ContainsKey(realm)) continue;
+            // A realm whose opener draws its own face (the Duat's blackhole) gets no window.
+            if (!realm.IsOpen || realm == inside || !realm.Def.Window || _windows.ContainsKey(realm)) continue;
             _windows[realm] = RealmWindow.Open(_windowParent ?? (Node2D)GetParent(), realm);
         }
         var gone = new List<RealmInstance>();
