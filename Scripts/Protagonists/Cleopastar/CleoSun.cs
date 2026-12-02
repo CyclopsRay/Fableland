@@ -349,7 +349,7 @@ public partial class CleoSun : Node2D
         if (_disc != null && _disc.Texture != null)
         {
             _disc.Scale = Vector2.One * (r * breathe / (_disc.Texture.GetWidth() * 0.34f));
-            _disc.Modulate = Colors.White.Lerp(WhiteHot * 1.4f, flare);
+            _disc.Modulate = Colors.White.Lerp(new Color(1.4f, 1.35f, 1.2f), flare);
         }
         else
         {

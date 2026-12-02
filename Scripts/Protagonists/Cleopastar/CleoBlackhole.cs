@@ -219,7 +219,11 @@ public partial class CleoBlackhole : Node2D
             Name = "DuatVoid",
             CollisionLayer = 0,
             CollisionMask = 0,
-            StagnationIndex = 0.9f,
+            // Swimming at about her own speed (0.95 of it), and a thick void: a jump stroke (a full
+            // jump's speed) or a blow settles in a quarter second — about a 5 m dash, not a fling
+            // across the Duat (with drag 1 a stroke kept going for seconds).
+            StagnationIndex = 0.95f,
+            Drag = 30f,
             GravityIndex = 0f,
             GravityScale = 0f,
             SinkSpeed = 0f,
@@ -479,10 +483,11 @@ public partial class CleoWhiteHole : Node2D
             Vector2 dir = new(Mathf.Cos(a), Mathf.Sin(a));
             DrawLine(dir * r * 0.15f, dir * length, new Color(WhiteHot, 0.7f * fade), Units.ViewPx(i % 2 == 0 ? 2.5f : 1.5f));
         }
-        // The white heart: bright at once, then shrinking.
-        float heart = r * 0.38f * (1f - 0.7f * t) * (0.6f + 0.4f * burst);
-        DrawCircle(Vector2.Zero, heart * 1.6f, new Color(WhiteHot, 0.35f * fade));
-        DrawCircle(Vector2.Zero, heart, new Color(WhiteHot, fade));
+        // The white heart: bright at once, then shrinking — small and see-through, so the rider
+        // is seen stepping out of it.
+        float heart = r * 0.24f * (1f - 0.7f * t) * (0.6f + 0.4f * burst);
+        DrawCircle(Vector2.Zero, heart * 1.7f, new Color(WhiteHot, 0.22f * fade));
+        DrawCircle(Vector2.Zero, heart, new Color(WhiteHot, 0.6f * fade));
         if (_cleo)
             for (int i = 0; i < CleoBlackhole.BurstStarCount; i++)
             {

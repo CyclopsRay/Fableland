@@ -489,6 +489,15 @@ public partial class CleopastarCheck : Node2D
         Expect(vy < M(1f) && inside > M(2.5f) && Mathf.Abs(outside - 2f * inside) < M(0.05f),
             $"duat: inside she swims with no gravity ({Mm(vy)} m/s down) and covers twice the battlefield ({Mm(inside)} m inside = {Mm(outside)} m)");
 
+        // A jump inside is a stroke: a dash that settles, not a fling across the Duat.
+        await Seconds(0.4f);
+        float strokeFrom = cleo.GlobalPosition.Y;
+        pad.Tap(ControlAction.Jump);
+        await Seconds(0.8f);
+        float stroke = strokeFrom - cleo.GlobalPosition.Y;
+        Expect(stroke > M(1f) && stroke < M(7f) && Mathf.Abs(cleo.Velocity.Y) < M(7f),
+            $"duat: a jump inside is a stroke that settles ({Mm(stroke)} m up in 0.8 s, {Mm(-cleo.Velocity.Y)} m/s up at the end)");
+
         // The laser: aimed right from her way-out point, 0.6 s of warning, then 70 through the wall.
         Hold(new[] { target });
         float targetHp = target.CurrentHp;

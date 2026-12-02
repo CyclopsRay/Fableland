@@ -134,16 +134,18 @@ public partial class CleoLaser : Node2D
         float half = Units.Px(HalfWidthM);
         if (!Fired)
         {
-            // The warning: the beam's edges as thin lines, its axis dashed, pulsing faster as it
-            // nears; small chevrons running out along it; a star at its source.
+            // The warning: the beam's edges, its axis dashed, pulsing faster as it nears; a star at
+            // its source. Drawn thick enough to read at half scale too — she watches it from inside
+            // her Duat, through its windows.
             float k = Mathf.Clamp(_age / WarnSeconds, 0f, 1f);
             float pulse = 0.5f + 0.5f * Mathf.Sin(_age * Mathf.Lerp(14f, 40f, k));
-            Color edge = new(Warn, 0.25f + 0.45f * pulse);
-            DrawLine(side * half, end + side * half, edge, Units.ViewPx(1.2f));
-            DrawLine(-side * half, end - side * half, edge, Units.ViewPx(1.2f));
+            DrawColoredPolygon(new[] { side * half, end + side * half, end - side * half, -side * half }, new Color(Warn, 0.06f + 0.08f * k));
+            Color edge = new(Warn, 0.35f + 0.45f * pulse);
+            DrawLine(side * half, end + side * half, edge, Units.ViewPx(2.4f));
+            DrawLine(-side * half, end - side * half, edge, Units.ViewPx(2.4f));
             float dash = Units.Px(1.2f);
             for (float d = (_age * Units.Px(30f)) % (dash * 2f); d < _length; d += dash * 2f)
-                DrawLine(_direction * d, _direction * Mathf.Min(d + dash, _length), new Color(Gold, 0.45f + 0.35f * k), Units.ViewPx(1.5f));
+                DrawLine(_direction * d, _direction * Mathf.Min(d + dash, _length), new Color(Gold, 0.5f + 0.4f * k), Units.ViewPx(3f));
             DrawCircle(Vector2.Zero, half * (0.6f + 0.4f * k), new Color(WhiteHot, 0.35f + 0.4f * pulse));
             DrawArc(Vector2.Zero, half * 1.4f, 0f, Mathf.Tau, 24, new Color(Teal, 0.7f), Units.ViewPx(1.5f));
             return;
