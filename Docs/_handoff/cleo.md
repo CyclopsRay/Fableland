@@ -206,10 +206,85 @@ a party with her is exercised by the capture's real Arena.
 - `07b_laser_warning_outside.jpg`, `08_laser_fires_outside.jpg` — the warning and the hit (70).
 - `09_her_white_hole_five_stars.jpg` — her own way out: the white hole and her five stars.
 
+## Review fixes (the lead's read-only review of `f06be48`, fixed on `1d33f76`)
+
+Merged the integrator (`1d33f76`, v0.15.8) first — a fast-forward; in my area it brought only
+pixo-rewind's `CleoStar.Rewind.cs`, whose fields are untouched. Then, finding by finding:
+
+| # | Finding | Fix | Probe |
+|---|---|---|---|
+| 1 HIGH | Duat riders could come out inside or under the map's ground (the exit clamped into the battlefield's rectangle, which holds its floor, then took the nearest free spot within 4 m — down included — or the embedded spot) | `BodyPlacement.OpenAirNear` (used by `RealmInstance.Exit` whenever the battlefield's bounds are known): the spot if the body fits; else not below within 4 m; else straight up its column to the first free spot (the surface over any floor); else up the nearest column, a metre at a time either way, that has room (an edge wall solid to the top); else the old any-direction search; every candidate inside the battlefield | `CleopastarCheck.ProbeRealMapExits` on two real maps built by the arena's own builder — `vk_pomegranate_orchard` (2-cell floor) and `loongs_nest_high_ground` (24-cell floor, a 4-cell edge wall solid to the top): a crab pushed 20 m below the anchor, a seagull left to dive, a crab headed past the left edge and under the floor, her holding Down — each must come out clear of ground, with ground below, on the map |
+| 2 MEDIUM | Map props (`MapHitTarget`: bells, shake-trees) and Māra's mirror image rode the Duat | `RealmInstance.CanRide`: only a body that moves itself rides — a `CharacterBody2D` that is a combat target and not `IRealmImmune`; used by the pull and by adoption | a Duat opened on an orchard shake-tree leaves it where it stood; `CanRide(new MaraImage())` is false |
+| 3 MEDIUM | No nesting never fired in a real arena: the hole is placed on the battlefield before `Realm.Open` tests where the *opener* is | `HandleSkillUlt` (and `CleoBlackhole.Begin`) refuse when **she** is in any sub-realm: `ult.refused`, the ring kept | `ProbeDuatRefused` now opens the prison for **her** side, so she is not silenced and Q really runs: it must raise `ult.refused`, open nothing and keep the ring |
+| 4 LOW / bad | `RealmInstance.Close` asked a freed member its id (`ObjectDisposedException`); the hole ticks before its realm, so a member freed the frame before the collapse threw there and left an invisible realm swallowing bodies | `Close` skips a member that is freed, out of the tree or queued for deletion; `CleoBlackhole.Collapse` lets go of its realm and inside in a `finally`; its `_ExitTree` closes a realm left open whatever its stage | `RealmCheck.ProbeCloseWithAFreedMember` (a member freed, then a close in the same frame: no throw, the realm closed); `ProbeDuat` frees a rider on the tick before the hole's 10 s and then walks a crab where it stood: not swallowed |
+| 5 LOW | Royal Audience struck before the arena hydrated her (no run ATK) and its ult charge was then overwritten by the ring's load | deferred to the end of the switch's frame, as Pomegraknight's landing | `ProbeLanding` runs the arena's order (the hook, `HydrateRun` with ATK +50, the ring loaded at 100): the near crab takes 30, and her ring ends above 100 |
+| 6 LOW | A laser past the map's projection, aimed away, spent a Glow and did nothing | `CleoBlackhole.LaserReaches` is asked before the Glow is spent: such a shot is refused, free | `ProbeDuat` puts her way out 10 m past the left edge and aims left: no Glow spent, no laser |
+| 7 LOW, pre-existing | After a Tab round trip her stars credited a freed body, and her Shift/E cooldowns came back at 0 (the only protagonist without the save/load overrides) | the body switched in sets itself as the stars' thrower and adopts her sun (`CleoSun.Adopt`) and hole (`CleoBlackhole.Adopt`); `SaveCooldownsToState` / `LoadCooldownsFromState` carry Nut's Decree's and the Eye of Ra's cooldowns | `ProbeTabRoundTrip`: old body queued for its free, a new one in its place — the star's thrower and the sun's are the new body, and the Eye of Ra's cooldown comes back at 11.9 s |
+
+**Each fix broken once** (the seven reverted together, the probes kept): the Cleopastar check failed
+19 times, each by name — the laser's Glow spent (4 → 3); the realm still open after the close and a
+crab swallowed where the hole had stood; Q heard as `ult.cast`, a hole opened, the ring 0; the
+landing 20 not 30 and the ring left at 100; three Tab failures; every deep rider on both maps
+"NOTHING BELOW, OFF THE MAP" (the old exit put them just under the map's bottom edge); the prop
+rode; the mirror image could ride. The realm check failed `ObjectDisposedException, still active`.
+Restored, both pass.
+
+### Caveats for KNOWLEDGE.md (from the review, v0.15)
+
+- **A sub-realm's way out must land in open air, not in "the nearest free spot"** (v0.15 review,
+  realms). Symptom: riders of the Duat came out under the map (a 2-cell floor: the nearest free
+  spot was just below the map's bottom edge) or embedded in it (a 24-cell floor: nothing free within
+  4 m); a seagull, steering for its battlefield height 1250 m below the void, did it every ride.
+  Rule: `BodyPlacement.OpenAirNear` — never below, then up the column, then up the nearest column;
+  candidates inside the battlefield. Why: the battlefield's rectangle holds its floor, so clamping
+  into it lands deep projections in solid ground, and "nearest" counts the void under the map.
+- **Only bodies that move themselves ride a realm** (v0.15 review, realms). Symptom: an orchard's
+  shake-tree and a bell (map hit targets in the `enemy` group) were carried off by the Duat and,
+  one ride each, stayed displaced all fight. Rule: `RealmInstance.CanRide` — a `CharacterBody2D`
+  combat target, not `IRealmImmune`. Why: the pull walked the target groups, and every `ICombatTarget`
+  is in one; of the four kinds of target, only fighters and foes move.
+- **A realm opener's "no nesting" must be asked of the caster, not of what it places** (v0.15
+  review, Cleopastar). Symptom: from inside a same-side Black Prison her Q opened a blackhole at the
+  battlefield's top edge and spent the ring. Rule: test `Realm.Of(caster)` before placing anything.
+  Why: the hole is clamped onto the battlefield first, so `Realm.Open`'s own test of the opener's
+  position always passed; and the old probe's prison was the enemy's, so silence hid it.
+- **Whoever closes a realm may run before the realm's own tick** (v0.15 review, realms). Symptom: a
+  rider freed the frame before the Duat's 10 s made the close throw, and an invisible realm kept
+  swallowing bodies. Rule: `Close` skips members freed, out of the tree or queued for deletion; an
+  opener lets go of its realm in a `finally`. Why: the hole is the realm's earlier sibling, so it
+  ticks first; the realm forgets a freed member only on its own tick.
+- **A Tab landing that deals damage is deferred to the end of the frame** (v0.15 review,
+  Cleopastar; as Pomegraknight's). The arena hydrates the incoming body (run ATK, the ring) right
+  after `OnSwitchedIn`.
+- **A protagonist with cooldowns overrides `SaveCooldownsToState` / `LoadCooldownsFromState`**, and a
+  body that adopts projectiles on switch-in makes itself their thrower (v0.15 review, Cleopastar).
+- **A merged branch's new art needs `--import` in the worktree** before checks: Pomegraknight's new
+  seed sprites made his scene fail to load ("No loader found") until imported.
+
+### Checks after the fixes
+
+All on `63d9e9a` (the fixes and probes), after `--import` for the merged art, headless, under a
+scratch `HOME`:
+
+| Check | Result |
+|---|---|
+| `dotnet build Fableland.csproj` | 0 warnings, 0 errors |
+| `res://Scenes/Dev/CleopastarCheck.tscn` | **OK (64 checks)** — 21 new: the seven fixes, two real maps |
+| `res://Scenes/Run/RealmCheck.tscn` | **OK (44 checks)** — the freed-member close is new |
+| `res://Scenes/Bosses/BossFightCheck.tscn` | OK (390 checks, 13 bosses) |
+| `res://Scenes/Testing/TestingCheck.tscn` | OK (90 checks) |
+| `res://Scenes/Run/RunWalkCheck.tscn` | OK (2163 checks, 8 worlds) |
+| `res://Scenes/Run/FlowCheck.tscn` | OK (100 checks) |
+| `res://Scenes/Feedback/FeedbackCheck.tscn` | OK (246 checks) |
+| `res://Scenes/Feedback/VfxCheck.tscn` | OK (1726 checks) |
+| `res://Scenes/Feedback/AudioCheck.tscn` | OK (1206 checks) — Cleopastar 1009 KB; Pomegraknight 892, Pixolotl 802, PumpKing 761, Sifu Pangda 575; total 8.57 of 9.00 MB |
+| `res://Scenes/MapCreation/MapContentCheck.tscn` | OK (3419 checks, 344 tile kinds) |
+
 ## Open / not done
 
 - Her BOSS variant does not exist; stars, the sun and the Duat are written side-aware where it was
   cheap (the sun, the blackhole, the white hole and the laser take her side), the star still fights
   on the Player side (`NOTE(boss)` kept).
-- Mutation runs for the new probes were not done (each new rule was seen failing once while I built
-  it — the trigger, the ride inheritance, the tap spacing — but not broken on purpose afterwards).
+- Mutation runs: done for the seven review fixes (above). The first set of probes (the trigger, the
+  ride inheritance, the tap spacing) was each seen failing once while I built it, not broken on
+  purpose afterwards.
