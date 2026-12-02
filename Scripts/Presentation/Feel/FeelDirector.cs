@@ -54,6 +54,8 @@ public partial class FeelDirector : Node
     public override void _Ready()
     {
         _viewport = GetViewport();
+        // What the whole view does while the field's tape runs back (Pixolotl.gdd, Shift).
+        AddChild(new RewindTapeView { Name = "RewindTapeView" });
         SetProcess(false);   // everything here happens on a cue
         if (!OS.IsDebugBuild()) return;
         // Boot validation (T10 §5): the tables this director and the bodies run on.

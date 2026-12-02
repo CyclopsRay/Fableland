@@ -699,6 +699,24 @@ public static class VfxTable
             },
         })
 
+        // ── the field's tape (Pixolotl.gdd, Shift) ──────────────────────────────
+        // Her plant, her arrival to exactly its square's half-side, and a shot wound back
+        // past its launch. The rewind itself is a treatment of the whole view (RewindTapeView).
+        .Add("pixolotl", "shift.catch", new VfxDef
+        {
+            Id = "pixo_tape_catch", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.5f, Element = VfxElement.Light,
+            Follow = true, Priority = VfxPriority.Confirm,
+        })
+        .Add("pixolotl", "shift.arrive", new VfxDef
+        {
+            Id = "pixo_tape_arrive", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, ScaleJitter = 0f, Priority = VfxPriority.Critical,
+        })
+        .Add(CueOwners.World, "rewind.unspawn", new VfxDef
+        {
+            Id = "tape_unspawn", Archetype = VfxArchetype.ExpirePop, Size = 7f, StyleFrom = VfxStyleFrom.Arena, Element = VfxElement.Light,
+            OwnerColours = false, Priority = VfxPriority.Cosmetic,
+        })
+
         // ── flow (§6.4): beats in the arena's medium ────────────────────────────
         // arena.enter starts the realm's own air; the director does it (EnterArena).
         .Add(CueOwners.Flow, "arena.enter", new VfxDef { Id = "ambience", Archetype = VfxArchetype.Ambient, StyleFrom = VfxStyleFrom.Arena, OwnerColours = false, Priority = VfxPriority.Cosmetic })

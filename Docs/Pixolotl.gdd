@@ -1,4 +1,4 @@
-# Pixolotl — GDD v1.4
+# Pixolotl — GDD v1.5
 
 > **Godot rework of the Unity kit.** All distances use metres and all ordinary
 > timing uses seconds. Pixolotl additionally owns a **local time rate**; rules that
@@ -15,15 +15,17 @@
 | HP | 150 |
 | Personality | Playful, curious, and slightly out of sync with time. She speaks in fragments as if always half a second behind or ahead. |
 
-The papel picado ghosts are marigold-orange path markers, not ominous spectres.
+The papel picado garland is a festive path marker in marigold, pink and cyan, not an
+ominous spectre.
 
 ---
 
 ## Visual Design
 
-Core requirements: external-gill bubble firing, marigold-orange papel picado afterimages,
-time-reversal treatment for bubbles, and cyan active-time feedback during E. The ghost still
-uses the pooled marigold fallback (Shift's art).
+Core requirements: external-gill bubble firing, a marigold papel picado garland along her
+route, a tape-rewind treatment of the whole view while Shift is held, and cyan active-time
+feedback during E. The garland's flag is drawn in code until its art exists (a scalloped
+hem, a flower cut from the middle).
 
 **Bubbles (v0.15).** Unity's own bubble art was in the checkout all along
 (`Assets/Sprites/Protagonists/Pixolotl/Bubble/PixelBubble.png`: a pink pixel bubble that
@@ -37,6 +39,13 @@ Pink is a bubble of hers; cyan is time.
 
 **She floats (v0.15).** Her sprite rides a drawn hover 0.2 m over her feet, bobbing
 0.06 m at 0.7 Hz over a soft shadow; in water and in death it settles to nothing (Movement).
+
+**The rewind's look and sound (v0.15).** While the tape runs back the picture of the world
+slips a little on its lines, its colours pull apart at the edges, it pales toward old paper
+and a soft band rolls down it; the HUD is untouched. Nothing flashes, and the moving parts
+follow the Flash comfort setting. The reel chatters — quick rising chirps over its air —
+and stops dead on a thump and an octave. Her plant is a cast flourish, her arrival a ring
+to exactly the 3 m square, and a shot wound back past its launch goes with a small pop.
 
 **Her face (the owner, 2026-11-29):** an axolotl has no eyelids, so her round eyes stay open
 and her gills carry her expressions — raised and fanned when she is well, flat, then drooping
@@ -56,7 +65,7 @@ actDelta = worldDelta × localTimeRate
 
 Thus a rate of **1.5** advances Pixolotl's own simulation by 1.5 seconds for each
 world second. The rate applies to her movement simulation, gravity, acceleration,
-passive-frame generation, BA interval, reloads, skill cooldowns, active buffs and
+flag hanging, BA interval, reloads, skill cooldowns, active buffs and
 debuffs, and every live bubble's movement and lifetime. Input remains real-time.
 
 Future combat-wide bullet time must be composed as a separate world rate plus each
@@ -69,27 +78,31 @@ real-time speed.
 
 ## Passive — Tiempo de Papel Picado
 
-Every **0.3 local-time seconds**, Pixolotl stores a `PapelPicadoFrame` in a circular
-buffer of **8 slots**.
+While a party with Pixolotl fights, the field keeps a **tape**: the last **3 seconds** of
+where everything that moves has been, written every physics tick — whoever is on the field,
+Pixolotl or not (see Shift, *The field's tape*).
 
-| Recorded state | Purpose |
+Pixolotl's own stretch of that tape is on show. Her path over the last 3 seconds is strung
+overhead as a **papel picado garland**, and every **0.3 local-time seconds** she hangs one
+cut-paper flag on it.
+
+| On show | What it tells |
 |---|---|
-| Position | Shift rewind destination |
-| Current HP | Shift's non-destructive heal calculation |
-| Movement velocity | Shift's arrival momentum |
+| The string | The route Shift will carry her back along — her real path, jumps and falls included |
+| A flag | 0.3 s of her own time; at 7 m/s they hang 2.1 m apart, so the flags count the route |
+| Where the string ends | As far back as she can go: 3 s, or the place she showed up if that is nearer |
 
-Each stored frame creates one translucent marigold ghost at that position. A ghost
-fades from 70% alpha toward 30% alpha over **3.2 seconds**, then would hold at 30%.
-In normal play the frame is overwritten first; overwriting or consuming it force-fades
-the associated ghost over **0.3 seconds** and returns it to the visual pool.
+A flag is marigold, her pink, deep marigold or her cyan in turn; it unfolds as it is hung,
+pales with age and is gone when its point of the path falls off the tape's end. While Shift
+winds the tape back, the garland is reeled in: the string shortens toward her and each flag
+comes down as she passes the moment she hung it.
 
-The eight-frame trail places markers every 3 m while Pixolotl moves at her 10 m/s
-base speed. The oldest and newest stored markers are up to 21 m apart; her current
-position forms the final 3 m of the visible route.
+The garland is her body's: a Pixolotl who is switched out takes it with her, and one who is
+switched in starts a new one from where she arrives.
 
-> **Design note:** ghosts are both telegraph and ammunition. Enemies can see the route
-> Pixolotl has prepared, but must respect the possibility that she will rewind to any
-> remaining point on it.
+> **Design note:** the garland is both telegraph and resource. Enemies can see the route
+> Pixolotl has prepared, and must respect that she can return to any point of it — and that
+> the whole field returns with her.
 
 ---
 
@@ -137,10 +150,12 @@ Angles use +X as right and positive Y as up; they never flip with facing directi
    **2 m** reach, much wider than the 0.9 m drawn bubble (the owner: "detection range to foes
    should be big, but detection for grounds should be smaller").
 4. Each bubble keeps a lifetime hit registry: it may damage each target at most once,
-   including while retracing its path during Shift. It may continue through other
-   enemies that it has not yet hit.
+   and a rewind does not clear it — a bubble that flies its path again after Shift cannot
+   hit again what it has already hit. It may continue through other enemies.
 5. Bubbles inherit Pixolotl's current Local Time Rate at every simulation step. E
-   therefore speeds all live bubbles immediately; Shift reverses their simulation age.
+   therefore speeds all live bubbles immediately. On the field's tape a bubble is its age:
+   Shift winds it back along its path, and one wound back past its volley returns to the
+   pool.
 
 > **Design note:** Branquias is a broad, low-burst coverage tool. The short directional
 > phase spreads bubbles across the lower arena; their shared rising phase forms a
@@ -150,46 +165,110 @@ Angles use +X as right and positive Y as up; they never flip with facing directi
 
 ## Shift — RANIBOBER (Held Rewind)
 
+Pixolotl winds the field's tape back. While Shift is held, **everything that moves travels
+back along its own path, in step** — herself, foes and bosses, and every projectile of either
+side, whoever fired it — as a tape being rewound: in motion through every point it passed,
+never in jumps. She lets go where she wants the fight to go on from.
+
 | Parameter | Value |
 |---|---:|
-| Cooldown | 15 local-time s |
-| Requirement | At least 1 stored frame |
-| Frames available | Up to 8, newest to oldest |
-| Rewind intervals | 0.375 s for jumps 1–3; 0.25 s for jumps 4–8 |
+| Cooldown | 15 local-time s, from the moment the tape starts to roll |
+| Requirement | At least 0.25 s of tape behind her |
+| Tape | The last 3 s of the field; never past her own show-up |
+| Catch | 0.12 s before the tape rolls; letting go inside it cancels at no cost |
+| Tape speed | 0.4× off the catch, rising to 1.5× over 0.4 s |
+| A full 3 s rewind | About 2.2 s of holding |
 | Arrival damage | 25 |
 | Arrival area | centered 3 m × 3 m square |
 | Arrival control | Trapped for 1 s |
-| Heal | 50% of HP lost since the final rewind frame |
+| Heal | 50% of the HP she has lost since the point she arrives at |
 | Recovery | 0.25 s, vulnerable and input-locked |
 
-Shift is a long press. On press, Pixolotl enters Rewind state: she becomes invincible,
-cannot move, and every other input is banned. She does not move immediately. At the end
-of the first interval she rewinds to the newest stored frame, then consumes and rewinds
-to one older frame at each later interval. The 15-second cooldown starts with the first
-successful frame jump.
+### The hold
 
-Releasing Shift after at least one frame jump — or consuming all frames — resolves at
-the current rewind frame:
+1. **Press.** She plants: invincible, unable to move, every other input banned. For the
+   0.12 s catch nothing moves yet; letting go inside it cancels with no cooldown and no
+   arrival.
+2. **The tape rolls.** The cooldown starts. The field stops recording and runs back: slowly
+   off the catch (0.4 tape seconds per second), up to 1.5× after 0.4 s. Everything on the
+   tape is carried back along its recorded path at that one speed, so the picture at any
+   moment is the picture the field had then.
+3. **Let go — or run out.** The tape stops where it is. It also stops by itself when her own
+   stretch runs out: at the tape's 3 s, or at the moment she showed up.
+4. **Arrival.** Everything goes on from the point it stands at, with the motion it had there
+   (below). She is no longer invincible and enters the 0.25 s recovery, unable to move,
+   attack or cast.
 
-1. Pixolotl remains at that frame's position and receives its recorded velocity.
-2. She heals `0.5 × max(0, frameHP − currentHP)`, capped at Max HP. Her HP is never
-   reduced if the frame recorded less HP than she currently has.
-3. All foes in the centered 3 m × 3 m square take 25 damage and receive the existing
-   **Trapped** status for 1 second: no self-directed movement or jump, but skills may
-   still be cast. This is the counterplay window, not a guaranteed kill.
-4. Every live Pixolotl bubble reverses its deterministic simulation age by the same
-   frame interval(s) traversed during this Shift. Bubbles retrace their path visually,
-   but keep their lifetime target-hit registry.
-5. Pixolotl enters a 0.25-second vulnerable recovery. She is no longer invincible and
-   cannot move, attack, or cast during this recovery.
+### The field's tape
 
-If Shift is released before the first frame jump, it cancels without the arrival effect
-or cooldown. If the chosen historical position is now invalid terrain, the runtime must
-resolve to the nearest valid position before applying the arrival effect.
+**On it — what rewinds.** Motion, of everything that moves:
 
-> **Design note:** RANIBOBER makes the visible frame route dangerous ground. It is both
-> a defensive escape and a committed control setup: Pixolotl must expose where she will
-> return, while opponents can leave the route, go high, or punish her recovery.
+| Thing | Wound back past its beginning | What goes on afterwards |
+|---|---|---|
+| Pixolotl | The rewind ends (her show-up) | Her place and both velocity channels of that moment |
+| The player's other bodies, a BOSS | It waits where it first stood | Place and velocity; its kit and brain think again from there |
+| A foe | It waits where it first stood | Place, velocity and heading; its mind picks up from there |
+| A projectile, either side — Pome seeds, her bubbles, Cleopastar's stars (in flight, hovering, falling or gliding), PumpKing's head and prison pumpkins, Sifu Pangda's bottle, a seagull's poop, the Ferryman's coin, the Asura's vajra and fire wave, Māra's noose and chain hooks | **It is unspawned** where it was launched | Its velocity, its clocks and its phase of that moment |
+| The tsunami, the Styx tide | It waits where it rose | It comes again |
+| DD, let go | It waits where it was let go | Place, velocity and heading |
+
+**Not on it — what a rewind never undoes.** Outcomes: damage dealt and taken, hit
+registries (a shot that has hit a target has still hit it), deaths, statuses, cooldowns,
+ammo, ult charge, mission progress. And the stage: realms and their doors, the map and its
+moving pieces, hazards that lie where they fell (a poop puddle, Pomegraknight's burning
+ground), pickups.
+
+**Not on it either — what stays where it was put and runs on.** A thing that does not travel
+has no path to go back along, so a rewind passes it by and its own clock keeps running:
+Cleopastar's sun (the Eye of Ra) and her laser, the blackhole of her Duat Gate (it drifts,
+but it is a realm's door and moves with that realm), the white hole, the Black Prison, and
+Pixolotl's own time-out (the proposed ultimate). They go on doing what they do while the
+tape runs back — a sun still draws in and takes a star the tape carries to it, and its
+flare still burns. The bubble round a body (her arrival bubble, a time-out's seal) is part
+of that body and goes where it goes.
+
+**Rules.**
+
+1. **Nothing goes back past its own beginning.** A projectile wound back to its launch is
+   unspawned there — quietly: no hit, no blast, no pop, and nothing is given back for it (no
+   ammo, no cooldown). PumpKing's head is simply resolved (his reload starts, as after any
+   head); a star leaves as an absorbed star does, and its thrower's attack interval is let
+   go; a bubble returns to her pool. Anything else waits where it first stood.
+2. **Pixolotl cannot rewind past her own show-up** — her spawn, or the Tab switch that
+   brought her in. When her stretch of tape runs out, the rewind ends for everything. So a
+   shot another protagonist fired *before* the switch is wound back with her but can never
+   be unspawned by her: it is older than she is.
+3. **The tape records whoever is on the field.** It runs from the first tick of any fight
+   whose party has Pixolotl, so what Pomegraknight fired before a switch is on it.
+4. **While the tape runs back nothing acts.** A rewinding thing neither moves itself nor
+   hits anything; a foe does not see or strike. Something that comes to the field during a
+   rewind — a wave's reinforcements, a pumpkin the Black Prison spits — waits until it is
+   over.
+5. **A body carried across a realm's edge is not dragged back across it.** Its tape starts
+   again where it arrived (the Black Prison, the Duat). That holds while the tape runs back
+   too: a body a realm takes in or lets out during a rewind stays where the realm put it and
+   waits there for the rewind to end — and if that body is Pixolotl, her rewind ends on the
+   spot and she arrives where the realm put her.
+6. **She arrives somewhere she fits.** If the point of her path she stops at has since
+   become solid ground, she arrives at the nearest free point.
+
+### The arrival
+
+1. Pixolotl keeps that point's position and receives the velocity she had there.
+2. She heals `0.5 × max(0, HP she had at that point − current HP)`, capped at Max HP. Her HP
+   is never reduced.
+3. Every foe in the centered 3 m × 3 m square takes 25 damage and is **Trapped** for 1
+   second: no self-directed movement or jump, but skills may still be cast. Foes are wound
+   back with her, so this catches what was at her side *then* — it is the price of having
+   been cornered, not a guaranteed kill.
+4. She enters the 0.25-second vulnerable recovery.
+
+> **Design note:** RANIBOBER takes the field back to how it stood a moment ago and keeps
+> what the fight has cost each side. Used well it un-corners her, sends a volley that was
+> about to land back toward whoever threw it, erases what was fired inside the window — hers
+> as well as theirs, which is its price — and lets every shot still in flight fly its path a
+> second time. Opponents can read the garland to see how far back she can go, bait the
+> rewind out and punish her 15-second cooldown and her recovery.
 
 ---
 
@@ -199,20 +278,21 @@ resolve to the nearest valid position before applying the arrival effect.
 |---|---:|
 | Cooldown | 10 local-time s |
 | Local Time Rate while active | 1.5× |
-| End condition | 10 frames generated during this activation |
+| End condition | 10 flags hung during this activation |
 | Maximum duration | 3 real-time s |
 | BA and movement | Allowed |
 | Shift while active | Banned |
 
 E is a click. On press, Pixolotl's Local Time Rate becomes 1.5 and the burst continues
-without holding the key. It ends when it has generated 10 passive frames during this
-activation or at the 3-second real-time safety limit — whichever happens first. The
-10-frame condition normally ends it after 2.0 real-time seconds because the passive
-runs at 1.5×.
+without holding the key. It ends when she has hung 10 flags on her garland during this
+activation (10 × 0.3 local-time s) or at the 3-second real-time safety limit — whichever
+happens first. The 10-flag condition normally ends it after 2.0 real-time seconds because
+her passive runs at 1.5×. The field's tape is in world time: E does not make it longer, it
+lets her cover more ground inside the same 3 seconds.
 
 While E is active, Pixolotl may move and use Branquias, but she cannot enter Shift.
 Every one of Pixolotl's cooldowns — including the active E cooldown — plus reloads,
-frame generation, movement simulation, buffs/debuffs, bubble movement, and bubble
+flag hanging, movement simulation, buffs/debuffs, bubble movement, and bubble
 lifetimes advances at the 1.5× local rate.
 
 > **Design note:** SOBRECARGA is setup mobility, not a separate damage window. It lets
@@ -227,7 +307,7 @@ Pixolotl has three input states: Normal, E Active, and Shift Rewind.
 
 | State | Move | BA | E | Shift |
 |---|---|---|---|---|
-| Normal | Yes | Yes | Start | Start if a frame exists |
+| Normal | Yes | Yes | Start | Start if 0.25 s of tape is behind her |
 | E Active | Yes | Yes | Already active | Banned |
 | Shift Rewind | No | No | Banned | Continue/release |
 | Shift recovery | No | No | No | No |
@@ -263,6 +343,10 @@ Shift, or Shift recovery, so a body swap cannot escape their commitments.
 3. When the time-out ends every seal **pops at once** for 60 and the foe is free.
 4. The time-out belongs to the arena, not her body: a Tab switch or her death does not strand
    a foe in its seal, and a fight that ends lets every foe go.
+5. With Shift: the time-out is not on the field's tape — it stays where she called it and its
+   3 s run on while the tape winds back. A sealed foe is a body like any other: Shift
+   carries it back along its path, seal and all. (Open with the proposal: whether a foe that
+   is "out of time" should be left out of a rewind.)
 
 > **Design note:** the counter to a zoner is to close in on her; Tiempo Muerto answers it
 > by stopping everyone who did, for three seconds of free bubbles. It is the roster's second
@@ -285,10 +369,10 @@ Code: `Pixolotl.HandleSkillUlt` → `PixolotlTimeout` (the wave, the seals, the 
 
 | Skill | Name | CD / Duration | Key mechanic |
 |---|---|---|---|
-| Passive | Tiempo de Papel Picado | 0.3 local-time s / frame, max 8 | Stores position, HP, and velocity as a visible rewind route. |
+| Passive | Tiempo de Papel Picado | 3 s of tape; a flag every 0.3 local-time s | Her path of the last 3 s, strung as a garland: the visible rewind route. |
 | BA | Branquias | 0.3 local-time s / 0.9 reload | Six non-aimed bubbles spread for 1.5 s, then rise; 20 damage and persistent on foe contact. |
-| Shift | RANIBOBER | 15 local-time s / up to 8 frame jumps | Invulnerable held rewind; release roots a 3 m × 3 m area and retraces bubbles. |
-| E | SOBRECARGA | 10 local-time s / ≤3 real-time s | Click for 1.5× local time until 10 generated frames or the safety limit. |
+| Shift | RANIBOBER | 15 local-time s / up to 3 s of tape | Invulnerable held rewind of the whole field's motion — bodies and every projectile, both sides; release heals her and roots a 3 m × 3 m area. |
+| E | SOBRECARGA | 10 local-time s / ≤3 real-time s | Click for 1.5× local time until 10 flags are hung or the safety limit. |
 | Ult | Tiempo Muerto (**proposal**) | the full ring | Foes within 8 m are sealed out of time for 3 s, then their seals pop. |
 
 ---
@@ -306,8 +390,8 @@ Code: `Pixolotl.HandleSkillUlt` → `PixolotlTimeout` (the wave, the seals, the 
 She lands sealed in one of her bubbles. A Tab switch is how a fragile 150 HP zoner walks
 into a fight already under way; the bubble buys her the first blow, then bursts against
 whoever stands next to her. A second hit in the same frame lands as usual; hazard ticks are
-not hits and are not stopped. It never creates, consumes or advances Papel Picado frames and
-never touches her local time. Cues: `arrival` (size = the bubble's radius), `arrival.pop`
+not hits and are not stopped. It never hangs, takes down or advances the garland's flags and
+never touches her local time; her show-up starts a new garland and a new stretch of tape. Cues: `arrival` (size = the bubble's radius), `arrival.pop`
 (tag `blocked` when it swallowed a hit), hits named `arrival.pop`.
 
 > **Design note:** the switch already carries her HP ratio and momentum (Gameplay.gdd A.3);
@@ -358,15 +442,22 @@ the shared additive Max HP / ATK / DEF run pools.
 
 ## Design Notes
 
-- Pixolotl controls the lower ground. At 10 m/s she leaves a frame every 3 m; a 3 m
-  arrival square can therefore threaten the full route she has visibly prepared.
+- Pixolotl controls the lower ground. Her garland shows the last 3 seconds of her path —
+  21 m of route at 7 m/s, a flag every 2.1 m — and Shift can put her, and the field, back
+  at any point of it.
 - Branquias has high coverage and low individual-hit damage. The rising bubble curtain
   makes jumping through her prepared space risky, rather than turning her into an
   aim-dependent burst character.
-- The burst payoff is positional: a trapped target can be struck by bubbles that did
-  not previously hit it and now retrace across the controlled region.
-- Counterplay is deliberate: ghosts telegraph the route; enemies can abandon it, take
-  higher terrain, cast while Trapped, or punish Pixolotl's 0.25-second recovery.
+- The payoff is the second pass: every shot still in flight when the tape stops flies the
+  rest of its path again — her bubble curtain and a team-mate's seeds re-cover the ground
+  (a bubble cannot hit again what it has already hit), and a hostile volley has to be
+  dodged twice by a Pixolotl who now knows where it lands.
+- The price is the window: whatever was fired inside the stretch she winds back is gone,
+  her own volleys included, with no ammo or cooldown returned. She wants her curtain out
+  *before* the moment she means to return to.
+- Counterplay is deliberate: the garland shows how far back she can go; enemies can bait
+  the rewind and fight through her 15-second cooldown, cast while Trapped, or punish her
+  0.25-second recovery.
 - Pixolotl remains fragile at 150 HP. Shift is an invulnerable commitment, not a
   permanent safety tool, because it has a 15-second cooldown and ends vulnerable.
 
@@ -381,13 +472,38 @@ Implement Local Time Rate as a combat simulation contract, not as `Engine.TimeSc
 projectiles must accept an explicit act-delta. Pixolotl is the first consumer; the
 contract must remain generic enough for a future combat-wide bullet-time effect.
 
-### Rewind State
+### The Tape and the Rewind
 
-The frame buffer is owned by Pixolotl and records position, HP, and the controller's
-complete movement velocity state. Rewind is an explicit state machine driven by held
-input, with one cursor over the buffer. The historical teleport must use a safe-position
-resolver and restore movement channels coherently, rather than assigning only the
-rendered `Velocity` property.
+`RewindTimeline` (`Scripts/Gameplay/Combat/Rewind/`) is the field's tape: one node per
+fight, made by the arena when the party has Pixolotl (`CharacterTable.WindsTheTape`) and
+ensured by her own body. Every physics tick it writes one sample per thing — where it is,
+how it is turned, and a few free channels the thing fills itself (a velocity, a lifetime, a
+phase) — into a ring that holds 3 s. **A whole trail, not chosen timepoints:** 44 bytes a
+sample, 180 samples, under 8 KB a thing and about 0.6 MB for a full field; rings are pooled,
+so recording allocates nothing (measured: 35 µs a tick with 64 shots, 12 foes and a fighter,
+0 bytes). Sparse keys would save two thirds of that memory and cut the corner at every
+bounce, landing and blink between two keys. Between two ticks the tape interpolates, which
+is what lets it run at any speed and stay smooth.
+
+A thing is on the tape by implementing `IRewindable`, in a partial-class file of its own
+beside its kit (`PomeSeed.Rewind.cs`, `CharacterController.Rewind.cs`, …): the kit's main
+file does not know the tape exists, and the timeline finds the thing as it enters the tree.
+`RewindKind.Shot` is unspawned at its first sample; `RewindKind.Body` waits there. During a
+rewind the timeline switches each thing's `_Process` / `_PhysicsProcess` off (and an Area's
+monitoring), places it every tick, and at the end hands back its state from the sample it
+stands on and switches it on again. A jump of more than 300 m in one tick (a realm transfer;
+realms are 1250 m apart) cuts a thing's tape — while recording, and during a rewind (the
+tape remembers where it last put each thing; one found far from there was carried off, and
+is left where it is). What ends while the tape holds it (a star a sun absorbs) stays ended.
+
+Pixolotl's Shift (`Pixolotl.Rewind.cs`) only drives it: `Begin(this)`, a `Rate` each frame,
+`End()`. Her body is exempt from the switch-off — it must read the held button — and is held
+still by `LocksPhysicalMotion` while the tape moves it. Her show-up needs no mark of its
+own: a Tab switch makes a new body, and a body's first sample is its beginning. The garland
+(`PapelPicadoTrail`) draws her stretch of the tape and owns nothing.
+
+A new projectile or moving hazard joins the tape with a `*.Rewind.cs` of a few lines; one
+that does not is simply left out of a rewind and carries on.
 
 ### Bubble System
 
@@ -399,14 +515,13 @@ only, so Platforms are passed); the sprite is drawn 0.9 m. The probe is monitora
 layer — a non-monitorable Area2D never sees a StaticBody2D in Godot (KNOWLEDGE v0.15). A
 terrain pop retires the bubble at once and leaves the physics world deferred (Godot refuses an
 area's monitoring switches inside the signals it is flushing).
-It does not need a snapshot every physics tick: Shift changes its deterministic age
-backward by the known consumed-frame intervals and recalculates position/velocity from
-its authored motion phases. The live cap is 18 (three volleys of six); pools also cover
-the eight ghosts and their forced fades.
+Its position is a function of its age, so on the field's tape it adds only its age
+(`PixolotlBubble.Rewind.cs`); a pooled bubble is off the tape, and one wound back past its
+volley returns to the pool without a pop. The live cap is 18 (three volleys of six).
 
 ### Input and Switching
 
-Shift uses `JustPressed` to enter a state and `JustReleased` to resolve it. E uses one
+Shift uses `JustPressed` to enter a state and the button no longer being held to resolve it. E uses one
 `JustPressed` click to begin its self-contained burst. The arena switch controller must
 respect Pixolotl's skill-state lock. Her bubbles are player-owned projectiles and survive
 ordinary Tab switches; a returning Pixolotl rebinds them by group/owner id.
@@ -477,4 +592,31 @@ tail, and the five protagonists share one memory budget. Her bank is 765 KB (was
 - Every cue but Shift's has a VFX and a sound row.
 - Ultimate: **Tiempo Muerto, a proposal** for the owner to discuss (below).
 
-*Last Updated: December 2026 (v0.15 pass: speed, bubbles, arrival, float, presentation, ult proposal) | Version: 1.4*
+### v1.5 — Shift rewinds the field (December 2026, v0.15)
+
+The owner: *"Pixo gradually traverses reverse time, and all its bullets act the same. The
+reverse should be in motion, rather than just appear at the position … like rewinding the
+tape, everything goes back through the trail, until the timepoint when they are created …
+Pixo's skill gives the player the ability to rewind everything (but it cannot rewind before
+its show-up time)."*
+
+- Replaced the eight stored frames and their teleporting jumps with a tape of the whole
+  field, wound back in continuous motion. A whole trail per thing rather than chosen
+  timepoints: exact at every bounce and landing, and cheap (0.6 MB, 35 µs a tick).
+- "Everything" is everything that **moves**: her, foes and bosses, every projectile of both
+  sides, the two waves, a loose DD. Foes are included because a rewind in which foes kept
+  acting forward could not look or play like a tape — and it is what un-corners her.
+- Outcomes are not on the tape: damage, registries, HP, deaths, statuses, cooldowns, ammo.
+  A rewind that undid the player's damage would be a skill that deletes its own work.
+- A projectile wound back past its launch is unspawned, with nothing refunded: erasing a
+  hostile volley is the skill's defence, losing her own inside the window is its price.
+- The tape is 3 s: at her 7 m/s it is the 21 m route the eight frames used to span.
+- Kept from v1.1: the invulnerable hold, the 15 s cooldown, the half heal, the 3 m × 3 m
+  arrival (25 damage, Trapped 1 s) and the 0.25 s recovery. New: a 0.12 s catch that
+  cancels for free, in place of the 0.375 s wait before the first jump.
+- The ghosts became a garland: the route is drawn as the path itself, not eight points of it.
+- After the other kits' v0.15 passes: only what travels is on the tape. Cleopastar's sun and
+  laser, her blackhole (a realm's door), the white hole, burning ground and Pixolotl's own
+  time-out stay where they are and run on; a realm's transfer always wins over the tape.
+
+*Last Updated: December 2026 (v0.15: the protagonist pass, and Shift rewinds the field) | Version: 1.5*

@@ -86,6 +86,7 @@ public partial class BossFightCheck : Node
             await ProbeWalkingASlope();
             await ProbeSides();
             await ProbeSwimmingTakesSides();
+            await ProbeTheTape();
             await ProbeHisRules();
             await ProbeTheFight();
             await ProbeTheFerryman();

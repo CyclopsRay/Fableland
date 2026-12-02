@@ -245,6 +245,9 @@ public partial class AudioCheck : Node
         }
         foreach (string kind in new[] { "fire", "freeze", "lava", "spike", "poop", "damage" })
             words.Add(new Word(CueOwners.Hazard, null, "tick", 0, kind));
+        // The field's tape (Pixolotl's Shift).
+        words.Add(new Word("pixolotl", CueOwners.Fighter, "shift.rewind", 0, null, true));
+        words.Add(new Word("pixolotl", CueOwners.Fighter, "shift.arrive"));
 
         // Pixolotl's kit (v0.15; Shift's cues are pixo-rewind's).
         const string pixo = "pixolotl";

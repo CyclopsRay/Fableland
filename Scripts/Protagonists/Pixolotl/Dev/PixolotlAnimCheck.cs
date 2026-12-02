@@ -894,7 +894,7 @@ public partial class PixolotlAnimCheck : Node
 
     private static void HideRouteMarker(Node child)
     {
-        if (child is PapelPicadoGhost marker) marker.Modulate = Colors.Transparent;
+        if (child is PapelPicadoTrail marker) marker.Modulate = Colors.Transparent;
     }
 
     public override void _ExitTree()

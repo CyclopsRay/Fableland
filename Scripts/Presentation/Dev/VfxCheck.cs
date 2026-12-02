@@ -259,6 +259,10 @@ public partial class VfxCheck : Node
         ("pixolotl", CueOwners.Fighter, "arrival.pop", new[] { null, "blocked" }),
         ("pixolotl", CueOwners.Fighter, "ult.cast", null),
         ("pixolotl", CueOwners.Fighter, "ult.resume", null),
+        // The field's tape (Pixolotl's Shift).
+        ("pixolotl", CueOwners.Fighter, "shift.catch", null),
+        ("pixolotl", CueOwners.Fighter, "shift.arrive", null),
+        (CueOwners.World, null, "rewind.unspawn", null),
         (CueOwners.Flow, null, "arena.enter", null),
         (CueOwners.Flow, null, "countdown.tick", null),
         (CueOwners.Flow, null, "countdown.go", null),

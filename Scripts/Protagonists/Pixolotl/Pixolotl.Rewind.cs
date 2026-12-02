@@ -1,0 +1,205 @@
+using Godot;
+using Fableland.Data;
+
+/// <summary>
+/// Pixolotl's Shift — RANIBOBER (Pixolotl.gdd): she winds the field's tape back. Held, the
+/// <see cref="RewindTimeline"/> runs everything that moves back along its own path, in step —
+/// herself, foes and bosses, and every projectile of either side, whoever fired it — until she
+/// lets go or reaches her own show-up. Nothing here moves a body: the tape does, and the base
+/// class is told to leave her alone (<c>LocksPhysicalMotion</c>).
+///
+/// Her passive is what shows it: the last seconds of her path strung as a papel picado
+/// garland (<see cref="PapelPicadoTrail"/>), with a flag hung every 0.3 s of her own time.
+/// </summary>
+public partial class Pixolotl
+{
+    private RewindTimeline _tape;
+    private PapelPicadoTrail _trail;
+    private float _shiftCatch;      // the plant before the tape rolls: letting go in it costs nothing
+    private float _shiftRoll;       // seconds the tape has been rolling
+    private bool _tapeRolling;
+
+    /// <summary>Whether her Shift has the field's tape running back (checks read it).</summary>
+    public bool Rewinding => _tapeRolling;
+
+    private RewindTimeline Tape
+    {
+        get
+        {
+            if (_tape == null || !IsInstanceValid(_tape) || _tape.IsQueuedForDeletion())
+                _tape = RewindTimeline.Ensure(this, CharacterTable.Pixolotl.TapeSeconds);
+            return _tape;
+        }
+    }
+
+    /// <summary>Her body is on the field: the tape must be running from now, and her show-up
+    /// is this body's first sample. A Tab switch brings a new body, so it needs no other mark.</summary>
+    public override void _EnterTree()
+    {
+        base._EnterTree();
+        _tape = RewindTimeline.Ensure(this, CharacterTable.Pixolotl.TapeSeconds);
+    }
+
+    private void EnsureTrail()
+    {
+        if (_trail != null && IsInstanceValid(_trail)) return;
+        if (GetParent() == null) return;
+        _trail = new PapelPicadoTrail { Name = "PapelPicadoTrail" };
+        _trail.Bind(this);
+        // Deferred, as her bubble pool is: she may be authored in a scene still setting up.
+        GetParent().CallDeferred(Node.MethodName.AddChild, _trail);
+    }
+
+    /// <summary>One more flag on the garland: 0.3 s of her own time has passed.</summary>
+    private void StoreFrame()
+    {
+        EnsureTrail();
+        RewindTimeline tape = Tape;
+        if (tape != null) _trail?.Hang(GlobalPosition, tape.Playhead);
+    }
+
+    private void BeginShift()
+    {
+        PixolotlDef def = CharacterTable.Pixolotl;
+        RewindTimeline tape = Tape;
+        if (tape == null || tape.Rewinding || tape.Behind(this) < def.ShiftMinTapeSeconds) return;
+
+        _state = TemporalState.ShiftRewind;
+        ControlsLocked = true;
+        Invincible = true;
+        _shiftCatch = def.ShiftCatchSeconds;
+        _shiftRoll = 0f;
+        _tapeRolling = false;
+        Velocity = Vector2.Zero;
+        CueBus.Emit(this, "shift.catch", magnitude: tape.Behind(this));
+    }
+
+    /// <summary>Shift held. Real time: input is never on her local clock.</summary>
+    private void TickShift(float realDt)
+    {
+        PixolotlDef def = CharacterTable.Pixolotl;
+        bool held = Controls.Held(ControlAction.Skill1);
+
+        if (!_tapeRolling)
+        {
+            if (!held) { CancelShift(); return; }
+            _shiftCatch -= realDt;
+            if (_shiftCatch > 0f) return;
+
+            RewindTimeline tape = Tape;
+            if (tape == null || !tape.Begin(this)) { CancelShift(); return; }
+            _tapeRolling = true;
+            _shiftRoll = 0f;
+            // Committed: the cooldown starts as the tape starts to roll.
+            _shiftCd = ScaleCooldown(def.ShiftCooldown);
+            CueBus.Start(this, "shift.rewind", magnitude: tape.Behind(this));
+        }
+
+        if (_tape == null || !IsInstanceValid(_tape) || !_tape.Rewinding) { ResolveShift(); return; }
+
+        // The tape winds up like a reel: slow off the catch, then to speed.
+        _shiftRoll += realDt;
+        float t = Mathf.Clamp(_shiftRoll / Mathf.Max(0.0001f, def.ShiftRampSeconds), 0f, 1f);
+        _tape.Rate = Mathf.Lerp(def.ShiftRateStart, def.ShiftRateMax, t * t * (3f - 2f * t));
+
+        if (!held || _tape.Exhausted) ResolveShift();
+    }
+
+    /// <summary>The tape stops and the field plays on from here. She keeps the place and the
+    /// motion she had at this point of her path, gets back part of the HP she has lost since,
+    /// and what stands in her arrival square is hit and held.</summary>
+    private void ResolveShift()
+    {
+        if (_state != TemporalState.ShiftRewind) return;
+        PixolotlDef def = CharacterTable.Pixolotl;
+
+        float hpThen = CurrentHP;
+        float back = 0f;
+        if (_tapeRolling && _tape != null && IsInstanceValid(_tape) && _tape.Rewinding)
+        {
+            if (_tape.Peek(this, out _, out RewindState then)) hpThen = then.F0;
+            back = _tape.End();       // places her and gives her velocity channels back
+        }
+        if (_tapeRolling) CueBus.Stop(this, "shift.rewind");
+        _tapeRolling = false;
+
+        GlobalPosition = ResolveSafeFramePosition(GlobalPosition);
+        Invincible = false;
+        float owed = def.ShiftHealShare * Mathf.Max(0f, hpThen - CurrentHP);
+        if (owed > 0f) Heal(owed);
+        CueBus.Emit(this, "shift.arrive", size: Units.Px(def.ShiftArrivalHalfM), magnitude: back);
+        ApplyArrivalEffect();
+        _frameTimer = 0f;
+        _recoveryTimer = def.ShiftRecovery;
+        _state = TemporalState.ShiftRecovery;
+    }
+
+    /// <summary>Let go before the tape rolled: nothing happened and nothing is owed.</summary>
+    private void CancelShift()
+    {
+        StopTape();
+        Invincible = false;
+        ControlsLocked = false;
+        _state = TemporalState.Normal;
+    }
+
+    /// <summary>Whatever ends her Shift without an arrival — a debug reset, her body leaving
+    /// the tree — must hand the field back: nothing else would.</summary>
+    private void StopTape()
+    {
+        if (!_tapeRolling) return;
+        _tapeRolling = false;
+        if (_tape != null && IsInstanceValid(_tape) && _tape.Rewinding) _tape.End();
+        CueBus.Stop(this, "shift.rewind");
+    }
+
+    private void ApplyArrivalEffect()
+    {
+        PixolotlDef def = CharacterTable.Pixolotl;
+        float half = Units.Px(def.ShiftArrivalHalfM);
+        foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), Side))
+        {
+            Vector2 delta = foe.GlobalPosition - GlobalPosition;
+            if (Mathf.Abs(delta.X) > half + foe.HitRadius || Mathf.Abs(delta.Y) > half + foe.HitRadius) continue;
+            float dealt = foe.TakeHit(new HitInfo(def.ShiftDamage, Vector2.Zero, 0f).FromRanged(this, "shift.arrive"), GlobalPosition);
+            foe.ApplyTrapped(def.ShiftTrapSeconds);
+            ReportDamageDealt(dealt);
+        }
+        ShakeCamera(0.38f);
+    }
+
+    /// <summary>A point of her path can have become solid since she passed it (a moving deck,
+    /// a wall that rose). She arrives at the nearest free point rather than inside terrain.</summary>
+    private Vector2 ResolveSafeFramePosition(Vector2 desired)
+    {
+        var collision = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
+        if (collision?.Shape == null || GetWorld2D() == null) return desired;
+
+        Vector2[] directions =
+        {
+            Vector2.Zero, Vector2.Left, Vector2.Right, Vector2.Up, Vector2.Down,
+            new Vector2(-1f, -1f).Normalized(), new Vector2(1f, -1f).Normalized(),
+            new Vector2(-1f, 1f).Normalized(), new Vector2(1f, 1f).Normalized(),
+        };
+        for (int ring = 0; ring <= 8; ring++)
+        {
+            float distance = Units.Px(0.25f) * ring;
+            foreach (Vector2 direction in directions)
+            {
+                Vector2 candidate = desired + direction * distance;
+                var query = new PhysicsShapeQueryParameters2D
+                {
+                    Shape = collision.Shape,
+                    Transform = new Transform2D(0f, candidate),
+                    // Solid ground only: a one-way platform never holds a body inside it, and
+                    // a point of her path may well be halfway up through one.
+                    CollisionMask = 1u << (Units.LayerGround - 1),
+                    CollideWithBodies = true,
+                    CollideWithAreas = false,
+                };
+                if (GetWorld2D().DirectSpaceState.IntersectShape(query, 1).Count == 0) return candidate;
+            }
+        }
+        return desired;
+    }
+}

@@ -9,6 +9,32 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.6** — **Pixolotl's Shift rewinds the field like a tape** (2026-12-02). The owner: "Pixo
+  gradually travel reverse time, and all its bullets act the same. The reverse should be in motion
+  … like rewinding the tape, everything go back through the trail, until to the timepoint when they
+  are created … The bullet from the previous protagonist should also rewind … it cannot rewind
+  before its show up time … Let the session read the GDD and come up with its own idea." Built on
+  Fable at medium effort, as asked. Merged `claude/v015-pixo-rewind-f62841` (`41bd3f0`), which had
+  merged v0.15.5 and fitted itself to the other kits' final code; no conflict here:
+  - **The tape** (`Scripts/Gameplay/Combat/Rewind/RewindTimeline.cs`, `IRewindable.cs`): in a fight
+    whose party has her, every physics tick records where each thing that travels is (fighters,
+    foes, bosses, every projectile of both sides, the two waves, a loose DD) in a 3 s ring, ~44
+    bytes a sample, 0 bytes allocated, 26–41 µs a tick recording and 125–154 µs rewinding with 95
+    things. Each kit joins through a `*.Rewind.cs` partial beside it.
+  - **Shift** (`Pixolotl.Rewind.cs`): held, a 0.12 s catch, then the tape rolls back at 0.4×
+    rising to 1.5× and everything travels back along its own path, never past her show-up (spawn
+    or Tab); a projectile wound past its launch is unspawned with no refund (a head or a star
+    without a blast); outcomes are never undone (damage, deaths, statuses, cooldowns, ammo, ult);
+    what stays where it was put (a sun, a laser, burning ground, a realm's door) is not on the tape;
+    a realm transfer always wins over the tape. Her arrival is kept (half the HP lost since then,
+    25 and 1 s Trapped in the 3 m square). Her eight frames and their ghosts are gone; a papel
+    picado garland (`PapelPicadoTrail.cs`) is drawn along her path and reeled in.
+  - **Look and sound:** `RewindTapeView` (the picture slips, fringes and pales like old tape; the
+    HUD untouched), cues `shift.catch`, `shift.rewind`, `shift.arrive`, `rewind`,
+    `rewind.unspawn`.
+  - `ProbeTheTape` in the boss check (386 checks; mutation runs failed it by name), a filming tool
+    `Scenes/Dev/RewindCapture.tscn` (`--fixed-fps 60`). `Docs/Pixolotl.gdd` v1.5. Record:
+    `Docs/_handoff/pixo-rewind.md`.
 - **0.15.5** — **Cleopastar's v0.15 pass: 7 m/s, small stars through platforms, the Eye of Ra (E),
   the Duat Gate (Q), Royal Audience** (2026-12-02). The owner: "Her E becomes a real sun, that
   [pulls] all the stars and foes around it towards it … Her ult change to pop out blackholes … the

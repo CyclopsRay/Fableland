@@ -200,6 +200,52 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Pixolotl's Shift as a tape of the field — eight caveats (v0.15.6, the `pixo-rewind` session, landed)
+- **Saving a frame takes longer than a frame: film with `--fixed-fps 60`, and press buttons at the
+  start of a tick (capture tooling).**
+  - *Symptom:* a tool that saved a PNG every second tick filmed a 1.5× rewind as a 5× one (2.88 s
+    of tape in 32 counted ticks), seeds "landed" in a third of their flight, and one Tab in three
+    was never seen.
+  - *Rule:* run a filming tool with `--fixed-fps 60` (before the scene path), so each frame is one
+    physics tick whatever the save costs; press a button only right after
+    `await ToSignal(tree, PhysicsFrame)`, never right after awaiting `FramePostDraw`.
+  - *Why:* a 50 ms save makes the engine run up to eight physics ticks in the next frame, and a
+    press made in the draw phase is stamped with a process frame that is already over.
+- **A system that switches other nodes' processing off must hand it back on every way out.** The
+  timeline restores `_Process` / `_PhysicsProcess` / monitoring at `End()`, when a held node leaves
+  the tree, when it unspawns a node, when the timeline itself leaves the tree, and by itself as soon
+  as the driver's body is gone; the driver also ends it from `_ExitTree` and
+  `ResetDebugCombatState`. It saves each node's flags as they were (the arena already switches a
+  retired body's processing off). Nothing else would: a fight whose driver was freed mid-rewind
+  would stay frozen.
+- **A projectile switched off and on again re-reports what it overlaps.** Turning an Area's
+  `Monitoring` back on raises `body_entered` again for every body inside it: a shot with a hit
+  registry ignores the repeat; a first-contact shot (a seed, a coin) placed inside a body resolves
+  at once. Things wound back together are put back where none overlapped.
+- **`node_added` comes before `_Ready` and before the spawner places the node.** Take a node's
+  first sample on the next physics tick, never inside `NodeAdded`: a fighter is still at its
+  scene's origin and a seed has no velocity (`ReplacePlayerNode` and every check's `Spawn` add
+  first and place after).
+- **A probe that puts a body back "exactly" must not have spawned it inside the floor.** "She
+  stopped 0.3 m from where she showed up": the stage's spawn height suits Pomegraknight's shape and
+  left Pixolotl a few pixels in the floor; her arrival moves her to the nearest free spot. The
+  probe spawns her in open air.
+- **A kit's extra file is a partial named `Kit.Something.cs`.** Godot maps a script to the file
+  named after the class; a second partial file (`PomeSeed.Rewind.cs`) is ignored for that and can
+  add an interface and members, private fields included. Implement interface properties as public
+  members (they show as read-only script properties, harmlessly).
+- **Whatever places bodies every tick must yield to whoever else carries them.** A foe the Black
+  Prison or the Duat Gate took in while the tape held it would have been put back on the
+  battlefield the next tick. The tape remembers where it last put each thing (`Track.Placed`); one
+  found more than a realm's gap (300 m) from there was carried off: it is left where it is, its
+  tape is cut, and it waits for the rewind to end; if it is the driver, the rewind ends. (Found by
+  reading cleo's hand-off before it ran.)
+- **A probe that states its premise fails by name when another kit changes the world under it.**
+  After merging pixo the boss check said "the probe's blow took 0 HP (its premise)": the probe marks
+  her show-up with `NotifySwitchedIn()`, and since v0.15.4 a Tab arrival wraps her in a bubble that
+  swallows the first hit. The probe now lands two blows; without its premise line the heal check
+  would have passed on 0 HP lost.
+
 ### Cleopastar's v0.15 pass — seven caveats (v0.15.5, the `cleo` session, landed)
 - **A star's trigger can fire before its blast reaches the foe that set it off.** A crab 1.6 m from
   a star's line set it off and took nothing: the trigger is the foe's body *shape* touching the 2 m

@@ -26,9 +26,8 @@ public sealed class PixolotlDef
     public float MoveSpeedMps { get; init; }
     public int MaxJumps { get; init; }
     public float FrameInterval { get; init; }
-    public int FrameCapacity { get; init; }
-    public float GhostFadeSeconds { get; init; }
-    public float GhostForceFadeSeconds { get; init; }
+    /// <summary>How much of the field's tape is kept: as far back as her Shift can wind.</summary>
+    public float TapeSeconds { get; init; }
     public float BubbleDamage { get; init; }
     public float BubbleSpeedMps { get; init; }
     public float BubbleDirectionalSeconds { get; init; }
@@ -41,9 +40,16 @@ public sealed class PixolotlDef
     public float BubbleTerrainDiameterM { get; init; }
     public float BubbleLifetime { get; init; }
     public float ShiftCooldown { get; init; }
-    public float ShiftFirstIntervals { get; init; }
-    public int ShiftSlowJumps { get; init; }
-    public float ShiftLaterIntervals { get; init; }
+    /// <summary>The plant before the tape rolls; letting go inside it cancels for free.</summary>
+    public float ShiftCatchSeconds { get; init; }
+    /// <summary>Shift needs at least this much tape behind her.</summary>
+    public float ShiftMinTapeSeconds { get; init; }
+    /// <summary>Tape seconds per second: off the catch, at speed, and how long between.</summary>
+    public float ShiftRateStart { get; init; }
+    public float ShiftRateMax { get; init; }
+    public float ShiftRampSeconds { get; init; }
+    public float ShiftHealShare { get; init; }
+    public float ShiftArrivalHalfM { get; init; }
     public float ShiftDamage { get; init; }
     public float ShiftTrapSeconds { get; init; }
     public float ShiftRecovery { get; init; }
@@ -182,15 +188,17 @@ public static class CharacterTable
         },
     };
 
+    /// <summary>Whether this protagonist's kit winds the field's tape back. A party with one
+    /// records the field from the fight's first tick (<c>RewindTimeline</c>; Pixolotl.gdd, Shift).</summary>
+    public static bool WindsTheTape(string protagonistId) => protagonistId == "Pixolotl";
+
     public static readonly PixolotlDef Pixolotl = new()
     {
         BaseHp = 150f,
         MoveSpeedMps = 7f,   // v0.15: was 10 (the owner: "moving too fast")
         MaxJumps = 1,
         FrameInterval = 0.3f,
-        FrameCapacity = 8,
-        GhostFadeSeconds = 3.2f,
-        GhostForceFadeSeconds = 0.3f,
+        TapeSeconds = 3f,
         BubbleDamage = 20f,
         BubbleSpeedMps = 6f,
         BubbleDirectionalSeconds = 1.5f,
@@ -201,9 +209,13 @@ public static class CharacterTable
         BubbleTerrainDiameterM = 0.4f,  // touches Ground (never a Platform): its core
         BubbleLifetime = 10f,
         ShiftCooldown = 15f,
-        ShiftFirstIntervals = 0.375f,
-        ShiftSlowJumps = 3,
-        ShiftLaterIntervals = 0.25f,
+        ShiftCatchSeconds = 0.12f,
+        ShiftMinTapeSeconds = 0.25f,
+        ShiftRateStart = 0.4f,
+        ShiftRateMax = 1.5f,
+        ShiftRampSeconds = 0.4f,
+        ShiftHealShare = 0.5f,
+        ShiftArrivalHalfM = 1.5f,
         ShiftDamage = 25f,
         ShiftTrapSeconds = 1f,
         ShiftRecovery = 0.25f,
