@@ -33,6 +33,41 @@ public partial class PumpKingHead : CharacterBody2D
     [Export] public float ExplosionVisualScale = 0.55f;       // Sprite2D scale during "explode" so 384-px art covers the 3 m / 192 px explosion diameter
 
     public bool Exploded => _exploded;
+
+    // ── Heads falling together (v0.15 round 3, the owner: "at a very short time frame if receive
+    // damage from multiple heads, the consequent only deals 25% dmg") ──────────────────────────
+    /// <summary>A hit from another head within this many seconds of a head's full hit on the same
+    /// body deals <see cref="VolleyShare"/> of its damage. A BOSS's three heads, 20° apart, land on
+    /// one spot within about a third of a second; a second throw is at least 1.5 s later.</summary>
+    public const float VolleyWindowSeconds = 0.5f;
+    public const float VolleyShare = 0.25f;
+    /// <summary>Per body: the head that last hit it in full, and the physics tick it did.</summary>
+    private static readonly System.Collections.Generic.Dictionary<ulong, (ulong Head, ulong Tick)> FullHits = new();
+
+    /// <summary>The share of its damage this head's hit on <paramref name="target"/> deals now: 1,
+    /// or <see cref="VolleyShare"/> when ANOTHER head hit it in full within the window. A full hit
+    /// opens the window, a reduced one does not stretch it, and a head's own blast after its own
+    /// contact is whole (one head). Its shove stays whole: the owner spoke of damage. On the head
+    /// itself, so it holds however the heads come — one throw's three, or two throws, or two
+    /// PumpKings'.</summary>
+    private float VolleyScale(ICombatTarget target)
+    {
+        ulong now = Engine.GetPhysicsFrames();
+        // Ticks of game time: a check speeds both up together, the game runs both at 60.
+        ulong window = (ulong)Mathf.Max(1, Mathf.RoundToInt(VolleyWindowSeconds * Engine.PhysicsTicksPerSecond
+                                                          / Mathf.Max(0.01f, (float)Engine.TimeScale)));
+        ulong me = GetInstanceId();
+        if (FullHits.TryGetValue(target.TargetId, out var last) && last.Head != me && now - last.Tick <= window)
+            return VolleyShare;
+        FullHits[target.TargetId] = (me, now);
+        if (FullHits.Count > 64)
+        {
+            var stale = new System.Collections.Generic.List<ulong>();
+            foreach (var pair in FullHits) if (now - pair.Value.Tick > window) stale.Add(pair.Key);
+            foreach (ulong key in stale) FullHits.Remove(key);
+        }
+        return 1f;
+    }
     /// <summary>How the head went off: <c>null</c> on a contact or its lifetime, <c>"air"</c> by
     /// its thrower's BA, <c>"soul"</c> by his Shift. The blast cue carries it as its tag.</summary>
     public string ExplodedBy { get; private set; }
@@ -125,7 +160,7 @@ public partial class PumpKingHead : CharacterBody2D
     private bool TryStrike(KinematicCollision2D col)
     {
         if (!CombatTargets.TryGetHostile(col.GetCollider(), _side, out ICombatTarget target)) return false;
-        Credit(target.TakeHit(new HitInfo(ContactDamage * _dmgMult, Vector2.Zero)
+        Credit(target.TakeHit(new HitInfo(ContactDamage * _dmgMult * VolleyScale(target), Vector2.Zero)
             .FromRanged(_cueOwner, "ba.head", _owner), GlobalPosition));
         Explode();
         return true;
@@ -173,7 +208,7 @@ public partial class PumpKingHead : CharacterBody2D
             if (distance - foe.HitRadius > _explosionRadius) continue;
 
             Vector2 knock = (distance > 0.01f ? to / distance : Vector2.Right) * _explosionKnockback;
-            Credit(foe.TakeHit(new HitInfo(_explosionDamage, knock).FromRanged(_cueOwner, "ba.explode", _owner),
+            Credit(foe.TakeHit(new HitInfo(_explosionDamage * VolleyScale(foe), knock).FromRanged(_cueOwner, "ba.explode", _owner),
                 GlobalPosition));
         }
     }

@@ -41,11 +41,11 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     /// <summary>One throw sends this many heads, this many degrees apart about his aim: from
     /// a tower they come down a few metres apart, a carpet of blasts.</summary>
     public const int BossHeadsPerThrow = 3;
-    public const float BossHeadSpreadDegrees = 9f;
+    public const float BossHeadSpreadDegrees = 20f;   // round 3, the owner: "9 is too small. Make it 20"
     protected override int HeadsPerThrow => BossHeadsPerThrow;
     protected override float HeadSpreadDegrees => BossHeadSpreadDegrees;
     /// <summary>His Soul Form comes back after this, not the protagonist's 14 s.</summary>
-    public const float BossSoulCooldownSeconds = 8f;
+    public const float BossSoulCooldownSeconds = 10f;  // round 3, the owner: "Make it 10s" (8 in round 2)
 
     // ── Rule tuning (FOES.gdd §8.3; metres and seconds; first pass) ──────────────
     /// <summary>"In my face": the player this close, and about level with him…</summary>
