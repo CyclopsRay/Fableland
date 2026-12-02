@@ -45,7 +45,7 @@ public partial class Pixolotl : CharacterController
     // clip again; anything she DOES (a volley, E, Shift, being hit) replaces it at once.
     // Her sheets draw her at two sizes (the older ones 235.5 px tall, the Rika clips 192), so
     // every clip keys the base class's SpriteFit, a ratio, and none keys Sprite2D:scale.
-    private static readonly HashSet<string> OneShots = new() { "attack", "hurt", "overcharge" };
+    private static readonly HashSet<string> OneShots = new() { "attack", "hurt", "overcharge", "super" };
     private const float WalkSpeedThresholdMps = 0.25f;   // Unity: Speed > 0.1
 
     public override float LocalTimeRate => _state == TemporalState.EActive
@@ -209,9 +209,17 @@ public partial class Pixolotl : CharacterController
         StartOverchargeLoop();
     }
 
+    /// <summary>Tiempo Muerto (v0.15) — a PROPOSAL for the owner to discuss (Pixolotl.gdd,
+    /// Ultimate). The full ring, spent on the press; with less, the press does nothing and spends
+    /// nothing. Refused while Shift holds her (controls locked) — E may be running.</summary>
     protected override void HandleSkillUlt()
     {
-        // Deliberately deferred by Pixolotl.gdd v1.1.
+        if (ControlsLocked || Dead || UltCharge < MaxUltCharge || GetParent() == null) return;
+        DrainUltCharge(UltCharge);
+        var timeout = new PixolotlTimeout { Name = "PixolotlTimeout" };
+        GetParent().AddChild(timeout);
+        timeout.Begin(this, FeedbackCenter, DamageDealtMultiplier);
+        PlayAnim("super", restart: true);   // Unity's Pixo_super: she shouts time out
     }
 
     protected override void UpdateAnimator(float dt)

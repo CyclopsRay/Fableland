@@ -24,6 +24,10 @@ using Godot;
 ///   hit lands; untouched, the bubble pops by itself after 2 s.
 /// - <b>float</b>: her jump still peaks at 8 m, but she floats down (about 0.75 s instead of
 ///   0.5); holding Down she drops at full gravity; on the ground her sprite hovers.
+/// - <b>ult</b> (Tiempo Muerto, a proposal): with less than a full ring the press does nothing;
+///   with it, the ring is spent, foes within 8 m (counting their hit circles) are sealed —
+///   stunned, Trapped, silenced, a cyan bubble on each — and one 11 m away is not; 3.4 s after
+///   the cast every seal pops for its damage and lets go.
 ///
 /// In a window with <c>-- --shots=/abs/dir</c> it saves a picture of each stage at the moments
 /// that show it (<c>stage_NN.png</c>), under a camera of its own: the captures in
@@ -101,6 +105,7 @@ public partial class PixolotlKitCheck : Node2D
             await ProbeReach();
             await ProbeArrival();
             await ProbeFloat();
+            await ProbeUlt();
         }
         finally
         {
@@ -308,6 +313,71 @@ public partial class PixolotlKitCheck : Node2D
         (_, _, float dropped) = await Jump(her, pad, holdDown: true);
         Expect(Mathf.Abs(dropped - 0.5f) < 0.08f, $"float: holding Down she comes down in {dropped:0.###} s, not 0.5");
         GD.Print($"  pixolotl float   peak {peak:0.##} m · up {up:0.###} s · down {down:0.###} s (Down held {dropped:0.###} s) · hover {lift:0.###} m");
+        Retire(her, pad);
+    }
+
+    // ---------------------------------------------------------------- ult
+
+    private async Task ProbeUlt()
+    {
+        await NewStage();
+        Floor(0f, 80f);
+        Vector2 at = new(M(40f), FloorY - M(1f));
+        DestroyObjective near = Dummy(new Vector2(at.X + M(3f), FloorY - M(0.6875f)));
+        DestroyObjective edge = Dummy(new Vector2(at.X - M(8.5f), FloorY - M(0.6875f)));
+        DestroyObjective far = Dummy(new Vector2(at.X + M(11f), FloorY - M(0.6875f)));
+        (Pixolotl her, VirtualPad pad) = await Spawn(at);
+        Look(at + new Vector2(M(1f), -M(1.5f)));
+        if (_eye != null) _eye.Zoom = Units.ViewZoomVector * 0.9f;
+        PixolotlDef def = CharacterTable.Pixolotl;
+
+        pad.Tap(ControlAction.Ult);
+        await Ticks(4);
+        Expect(GetTree().Root.FindChild("PixolotlTimeout", true, false) == null, "ult: an empty ring started the time-out");
+
+        her.GainUltCharge(her.MaxUltCharge);
+        int cues = _cues.Count, hits = _hits.Count;
+        float nearHp = near.CurrentHp, edgeHp = edge.CurrentHp, farHp = far.CurrentHp;
+        pad.Tap(ControlAction.Ult);
+        await Ticks(3);
+        await Shot("ult_00");
+        Expect(her.UltCharge == 0f, $"ult: the ring was not spent ({her.UltCharge:0} left)");
+        Expect(Raised("ult.cast", cues) == 1, "ult: ult.cast was not raised once");
+        Expect(her.GetNode<AnimationPlayer>("AnimationPlayer").AssignedAnimation == "super", "ult: she does not play her super clip");
+        await Ticks(Mathf.CeilToInt(def.UltWaveSeconds * 60f) + 4);
+        await Shot("ult_01");
+        foreach ((DestroyObjective dummy, string name) in new[] { (near, "the near foe"), (edge, "the foe at the edge") })
+        {
+            Expect(dummy.Trapped && dummy.Silenced && (dummy.FeedbackState & FeedbackState.Stunned) != 0,
+                $"ult: {name} is not stunned, Trapped and silenced");
+            Expect(dummy.FindChild("PixolotlSeal", false, false) != null, $"ult: {name} wears no seal");
+        }
+        Expect(!far.Trapped && !far.Silenced && far.FindChild("PixolotlSeal", false, false) == null, "ult: a foe 11 m away was sealed");
+        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, def.UltSealDamage), $"ult: the seal took {nearHp - near.CurrentHp:0.#} HP, not {def.UltSealDamage}");
+        await Ticks(60);
+        await Shot("ult_02");
+        Expect(near.Trapped && near.FindChild("PixolotlSeal", false, false) != null, "ult: the seal let go before the time-out ended");
+
+        await Ticks(Mathf.CeilToInt((def.UltFreezeSeconds - 1f) * 60f) + 2);
+        await Shot("ult_03");
+        await Ticks(8);
+        Expect(Raised("ult.resume", cues) == 1, "ult: ult.resume was not raised once");
+        foreach ((DestroyObjective dummy, float before, string name) in new[] { (near, nearHp, "the near foe"), (edge, edgeHp, "the foe at the edge") })
+        {
+            Expect(Mathf.IsEqualApprox(before - dummy.CurrentHp, def.UltSealDamage + def.UltPopDamage),
+                $"ult: {name} lost {before - dummy.CurrentHp:0.#} HP, not seal + pop = {def.UltSealDamage + def.UltPopDamage}");
+            Expect(!dummy.Silenced && dummy.FindChild("PixolotlSeal", false, false) == null, $"ult: {name} is still sealed after the pop");
+        }
+        Expect(Mathf.IsEqualApprox(farHp, far.CurrentHp), "ult: the far foe was hurt");
+        int seals = 0, pops = 0;
+        for (int i = hits; i < _hits.Count; i++)
+        {
+            if (_hits[i].AttackOwner != "pixolotl" || !_hits[i].Ranged) continue;
+            if (_hits[i].AttackAction == "ult.seal") seals++;
+            if (_hits[i].AttackAction == "ult.pop") pops++;
+        }
+        Expect(seals == 2 && pops == 2, $"ult: {seals} seal and {pops} pop hits, not 2 and 2");
+        Expect(GetTree().Root.FindChild("PixolotlTimeout", true, false) == null, "ult: the time-out node outlived its pop");
         Retire(her, pad);
     }
 

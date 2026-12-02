@@ -135,6 +135,14 @@ public static class FeelTable
             ShakeAdd = 0.60f, ShakeCap = 0.90f,
             Zoom = 0.06f, ZoomIn = 0.06f, ZoomHold = 0.20f, ZoomOut = 0.50f,
         })
+        // Pixolotl's Tiempo Muerto (v0.15, a proposal): time stops — a slow push in, held; when
+        // it comes back every seal pops at once.
+        .Add("pixolotl", "ult.cast", new CueFeel
+        {
+            ShakeAdd = 0.25f, ShakeCap = 0.5f,
+            Zoom = 0.05f, ZoomIn = 0.12f, ZoomHold = 0.35f, ZoomOut = 0.5f,
+        })
+        .Add("pixolotl", "ult.resume", new CueFeel { ShakeAdd = 0.35f, ShakeCap = 0.6f })
         // PumpKing's head goes off: the blast shakes even when it catches nobody.
         .Add("pumpking", "ba.explode", new CueFeel { ShakeAdd = 0.40f, ShakeCap = 0.75f, MinMagnitude = 0.01f })
         // The player stands in something that hurts: a tint, under three a second however

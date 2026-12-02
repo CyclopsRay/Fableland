@@ -44,7 +44,10 @@
     "swim": {"family": "rika", "record": "Pixo_swim/Pixo_swim.json", "frames": [12, 23], "loop": true,
       "note": "The stroke, looping from the record's loop_from."},
     "rewind": {"family": "rika", "record": "Pixo_rewind/Pixo_rewind.json",
-      "note": "Loops for as long as Shift is held."}
+      "note": "Loops for as long as Shift is held."},
+    "super": {"family": "unity", "sheet": "Pixo_super/Pixo_super.png", "cell": [384, 384], "columns": 4, "length": 1.25, "loop": false,
+      "note": "Unity's Pixo_super sheet (fifteen frames, the sixteenth cell empty) at 12 frames a second: her ultimate, Tiempo Muerto (v0.15, a proposal) - she shouts time out. Played once on the cast; anything she does replaces it.",
+      "keys": [[0, 0], [0.0833, 1], [0.1667, 2], [0.25, 3], [0.3333, 4], [0.4167, 5], [0.5, 6], [0.5833, 7], [0.6667, 8], [0.75, 9], [0.8333, 10], [0.9167, 11], [1, 12], [1.0833, 13], [1.1667, 14]]}
   },
   "film": {
     "what": "How the squares PixolotlAnimCheck saves in a window (-- --shots=dir) are joined for a person to look at: animator.py film pixolotl dir.",
@@ -60,5 +63,5 @@
     "sheet_tile": 160,
     "sheet_across": 8
   },
-  "not_in_the_library": {"super": "Pixo_super: her ultimate is not designed.", "levelup": "Pixo_levelup: levelling in a run was dropped (v0.3.7).", "idle_smiling": "Pixo_walking/Pixo_idle_smiling: Unity never cut it into a clip."}
+  "not_in_the_library": {"levelup": "Pixo_levelup: levelling in a run was dropped (v0.3.7).", "idle_smiling": "Pixo_walking/Pixo_idle_smiling: Unity never cut it into a clip."}
 }
