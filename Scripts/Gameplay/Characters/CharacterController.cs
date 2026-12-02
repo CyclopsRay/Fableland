@@ -332,7 +332,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	// Every go-inside volume this body overlaps (a current inside a sea, kelp in water),
 	// and what they add up to: resistance, buoyancy, carry.
 	private readonly SoftVolumeSet _softVolumes = new();
-	private const string SoftVolumeFlowSource = "softvolume.flow";
+	protected const string SoftVolumeFlowSource = "softvolume.flow";
 	// Where the top of this body's own collision shape is, relative to its origin: its head.
 	private Vector2 _crownOffset = new(0f, -Units.PlayerHeightPx * 0.5f);
 	private Vector2 _intentVel;        // self-directed velocity (input/gravity/jump/field)
@@ -1437,6 +1437,9 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	/// <summary>Set or clear (scale 1) a named share of incoming knockback this body
 	/// takes. Sources multiply. A boss's poise is one source; an item can be another.</summary>
 	public void SetKnockbackTakenScale(string source, float scale) => SetScale(_knockbackTakenScales, source, scale);
+	/// <summary>The share of a blow's knockback this body takes (its poise), for a shove that is
+	/// not a hit (PumpKing's Tab landing).</summary>
+	public float KnockbackTakenScale => ScaleOf(_knockbackTakenScales);
 
 	/// <summary>Set or clear (scale 1) a named share of incoming gain-no (hitstun).</summary>
 	public void SetStunTakenScale(string source, float scale) => SetScale(_stunTakenScales, source, scale);

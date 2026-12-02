@@ -83,6 +83,7 @@ public partial class BossFightCheck : Node
             Engine.TimeScale = SpeedUp;
             await Ticks(1);          // every stage starts at the same point of a tick
             await ProbeHeadBurstsOnContact();
+            await ProbeSoulKeepsNoMomentum();
             await ProbeWalkingASlope();
             await ProbeSides();
             await ProbeSwimmingTakesSides();
@@ -267,6 +268,41 @@ public partial class BossFightCheck : Node
             lastY = y;
         }
         return (ticks, highest, roseAgain);
+    }
+
+    /// <summary>v0.15.7 (the review): Soul Form writes his velocity itself and never runs the base
+    /// tick, so the base's velocity channels must not keep what he had, or what pushed him while he
+    /// flew invincible. A jump cast into Soul Form, and ten pushes taken in it (a tsunami's), must
+    /// not throw him when the soul ends.</summary>
+    private async Task ProbeSoulKeepsNoMomentum()
+    {
+        Node2D stage = BuildStage(0f, 6000f * Dp);
+        (CharacterController boss, VirtualPad pad) = StageAsleep(stage, BossTable.PumpKing, new Vector2(3000f * Dp, FloorY - 32f * Dp));
+        var pk = (PumpKing)boss;
+        await Ticks(20);
+        pad.Tap(ControlAction.Jump);
+        await ProcessFrames(2);
+        await Ticks(4);                                                   // rising
+        pad.Tap(ControlAction.Skill1);
+        await ProcessFrames(2);
+        for (int i = 0; i < 60 && pk.CurrentState != PumpKing.PKState.Soul; i++) await Ticks(1);
+        Expect(pk.CurrentState == PumpKing.PKState.Soul, "soul momentum: Shift pressed in a jump never made a soul (its premise)");
+        if (pk.CurrentState != PumpKing.PKState.Soul) { await Strike(stage); return; }
+        for (int i = 0; i < 10; i++) { boss.AddImpulse(new Vector2(Units.Px(6f), 0f)); await Ticks(6); }
+        for (int i = 0; i < 60 * 6 && pk.CurrentState == PumpKing.PKState.Soul; i++) await Ticks(1);
+        Expect(pk.CurrentState != PumpKing.PKState.Soul, "soul momentum: the soul never ended");
+        Vector2 from = boss.GlobalPosition;
+        float rose = 0f, drift = 0f;
+        for (int i = 0; i < 30; i++)
+        {
+            await Ticks(1);
+            rose = Mathf.Max(rose, from.Y - boss.GlobalPosition.Y);
+            drift = Mathf.Max(drift, Mathf.Abs(boss.GlobalPosition.X - from.X));
+        }
+        Expect(rose < Units.Px(0.5f), $"soul momentum: when the soul ended he rose {M(rose)} m — the jump he cast it from was kept");
+        Expect(drift < Units.Px(0.5f), $"soul momentum: when the soul ended he was carried {M(drift)} m — the pushes taken in it were kept");
+        GD.Print($"  boss     soul momentum  a soul cast in a jump and pushed ten times ends still: rose {M(rose)} m, carried {M(drift)} m");
+        await Strike(stage);
     }
 
     /// <summary>Since v0.15 his head is a lobbed bomb (the owner: no bounce, it explodes on hit).

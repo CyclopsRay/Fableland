@@ -78,6 +78,9 @@ public partial class PixolotlTimeout : Node2D
             if (_reached.Contains(foe.TargetId) || foe.Invincible || foe.CurrentHp <= 0f) continue;
             if (foe.GlobalPosition.DistanceTo(_centre) - foe.HitRadius > front) continue;
             if (foe is not Node2D node || (IsInstanceValid(_owner) && !Fableland.Realms.Realm.SameAs(_owner, node))) continue;
+            // Bodies only: a map's bell, tree or breakable (an Area) and Māra's images (static)
+            // are hostile targets too, but a prop is not "out of time" (v0.15.7, the review).
+            if (node is not CharacterBody2D) continue;
             _reached.Add(foe.TargetId);
             SealFoe(foe, node);
         }

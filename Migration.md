@@ -9,6 +9,16 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.8** — **Fixes from the v0.15 review** (2026-12-02, the integrator). Two read-only Fable
+  reviews of the four landed kits; six of Pomegraknight/PumpKing/Pixolotl's findings acted on:
+  PumpKing's Soul Form no longer keeps the base's velocity (a jump or pushes taken as a soul threw
+  him when it ended; new boss-check probe `ProbeSoulKeepsNoMomentum`, mutation-proven); his Tab-in
+  shove skips invincible bodies and respects a BOSS's poise; `shield.hit` at most every 0.1 s;
+  invincible foes no longer burn (`BaseFoe`); Tiempo Muerto seals bodies only, never props; the
+  tape's cost probe holds its worst tick to T40's frame budget. Not changed: a foe already dashing
+  finishes its dash through a Tiempo Muerto seal (BaseFoe lets started skills finish through any
+  stun by design) — a question for the proposed ult. Cleopastar's seven findings went to her
+  session.
 - **0.15.7** — **The v0.15 docs folded in** (2026-12-02, the integrator). `Docs/Feedback.gdd` §6.8 (Pixolotl)
   and §6.9 (Cleopastar), §6.1 and §9 now name only Sifu Pangda as unwired; `Docs/Audio.gdd` §6 and
   `Docs/VFX.gdd` §5 rows for the wired kits; `Docs/Realms.gdd` §12b (the Duat Gate, the second

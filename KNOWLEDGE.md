@@ -200,6 +200,36 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The v0.15 review — six caveats (v0.15.8, the integrator, from two read-only reviews of v0.15.2–v0.15.5)
+- **A body that moves itself outside the base tick must empty the base's velocity channels.**
+  - *Symptom (found by reading):* PumpKing's Soul Form writes `Velocity` itself and never runs the
+    base tick, so `_intentVel` / `_externalVel` stood still under it and kept collecting
+    `AddImpulse` (which has no invincibility gate). A jump cast into Shift launched him 3.7 m when
+    the soul ended; ten tsunami pushes taken as a soul threw him 26 m; a Tab mid-soul handed the
+    same to the incoming body (`InheritVelocityFrom`).
+  - *Rule:* such a state empties both channels when it starts, on each of its ticks and when it
+    ends (`PumpKing.ForgetBaseMotion`), and drops the soft-volume current the base tick last set
+    (`SoftVolumeFlowSource`, now protected). `ProbeSoulKeepsNoMomentum` fails by name without it.
+  - *Why:* v0.15.3 made Shift instant and invincible, so its intended uses are the triggers.
+- **A shove that is not a hit must apply what `TakeHit` would.** PumpKing's Tab-in shove called
+  `AddImpulse` raw: a BOSS (poise 0.4) slid 4 m off his perch, an invincible body was shoved. It now
+  skips `Invincible` targets and scales by `CharacterController.KnockbackTakenScale` (new, read-only).
+- **A status must be refused to an invincible body, and a running one must stop.** Fire patches
+  re-apply Burning every 0.25 s, and `BaseFoe.SetBurning` had no `Invincible` check: when a mission
+  resolved (the arena makes every foe invincible) crabs in a patch burned to death on the reward
+  screen and a level-4 crab's babies were hittable for ult charge. `BaseFoe` now refuses Burning when
+  invincible, puts a burn out when invincibility starts, and skips the fire hazard's damage then, as
+  a fighter's `ApplyDotDamage` already did.
+- **A cue raised from `AbsorbDamage` fires every frame under damage over time.** PumpKing's
+  `shield.hit` went out once a frame while he burned; it is now one cue per 0.1 s carrying what was
+  absorbed, and the blow that empties the shell always speaks.
+- **An area effect that marks what it touches must skip props.** Bells, shake-trees and breakables
+  (`MapHitTarget`, an `Area2D`) and Māra's images (`StaticBody2D`) are `ICombatTarget`s too: Tiempo
+  Muerto drew a time seal on a bell for 3.4 s. It now seals `CharacterBody2D`s only.
+- **A single worst tick is at the mercy of the machine.** The tape's cost probe failed once with a
+  1623 µs worst rewinding tick against a 1500 µs margin, where 125–167 µs is usual. It now holds the
+  worst tick to T40's 4000 µs gameplay frame budget and still prints the measured figures.
+
 ### Pixolotl's Shift as a tape of the field — eight caveats (v0.15.6, the `pixo-rewind` session, landed)
 - **Saving a frame takes longer than a frame: film with `--fixed-fps 60`, and press buttons at the
   start of a tick (capture tooling).**

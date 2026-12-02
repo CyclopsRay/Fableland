@@ -425,6 +425,9 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     // ── Status ──────────────────────────────────────────────────────────────────────
     private bool UpdateStatus(float dt)
     {
+        // Made invincible while burning (the arena does it when a mission resolves): the burn
+        // goes out, as a fighter's DoT stops (ApplyDotDamage) — v0.15.7, the review.
+        if (_burnTimer > 0f && Invincible) _burnTimer = 0f;
         if (_burnTimer > 0f)
         {
             _burnTimer -= dt;
@@ -439,7 +442,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         }
 
         float fireDmg = _fire.Tick(dt) * DefenseMultiplier;
-        if (fireDmg > 0f) { _hp -= fireDmg; PopNumber(fireDmg); _hurtTicks.Add(this, HurtSource.OnFire, fireDmg); }
+        if (fireDmg > 0f && !Invincible) { _hp -= fireDmg; PopNumber(fireDmg); _hurtTicks.Add(this, HurtSource.OnFire, fireDmg); }
         float frozenDmg = _frozenDebuff.Tick(dt) * DefenseMultiplier;
         if (frozenDmg > 0f) { _hp -= frozenDmg; PopNumber(frozenDmg); _hurtTicks.Add(this, HurtSource.Frozen, frozenDmg); }
 
@@ -724,6 +727,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     /// <summary>Kit-level burn DoT (distinct from the OnFire hazard debuff).</summary>
     public void SetBurning(float duration)
     {
+        if (_dead || Invincible) return;   // v0.15.7: a fire patch re-lights every 0.25 s
         _burnTimer = Mathf.Max(_burnTimer, duration);
     }
 

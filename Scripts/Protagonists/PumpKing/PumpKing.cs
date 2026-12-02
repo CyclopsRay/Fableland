@@ -215,6 +215,7 @@ public partial class PumpKing : CharacterController
     {
         base._Process(delta);
         TickTimers((float)delta);
+        if (_shieldCueTimer > 0f) _shieldCueTimer -= (float)delta;
         // On every frame he lives, a held or stunned one too: the base does not ask the
         // animator for a clip then, and the head must still blink, tint, turn and sway with
         // the body (the stun loop moves the collar).
@@ -365,6 +366,7 @@ public partial class PumpKing : CharacterController
         CurrentState = PKState.Soul;
         _soulActive = SoulFormDuration;
         SetInvincible(SoulInvincibleSource, true);
+        ForgetBaseMotion();
         CueBus.Start(this, "s1.soul", size: HitRadius, magnitude: SoulFormDuration);
     }
 
@@ -382,6 +384,7 @@ public partial class PumpKing : CharacterController
             ? PKState.Rolling : PKState.Normal;
         if (CurrentState == PKState.Normal) _activeHead = null;
         SetInvincible(SoulInvincibleSource, false);
+        ForgetBaseMotion();
         CueBus.Stop(this, "s1.soul");
         CueBus.Emit(this, "s1.end", variant: _neckShown ? 2 : 1, size: HitRadius);   // 2: his head is back on
     }
@@ -493,6 +496,10 @@ public partial class PumpKing : CharacterController
 
     /// <summary>Shield absorbs damage after DefenseMultiplier and TempHP, before HP
     /// loss. Only ever non-zero in Normal state — Fire/Soul clear it.</summary>
+    private const float ShieldCueInterval = 0.1f;
+    private float _shieldCueTimer;
+    private float _shieldCueAbsorbed;
+
     protected override float AbsorbDamage(float damage)
     {
         damage = base.AbsorbDamage(damage);   // TempHP absorbs first
@@ -502,8 +509,16 @@ public partial class PumpKing : CharacterController
         NotifyHpChanged();
         // The shell takes the blow (tag "break" on the one that empties it). His head keeps its
         // size: the pumps are spent by a throw or the soul, not by the shell's wear.
-        CueBus.Emit(this, "shield.hit", magnitude: absorbed, size: _shield,
-            tag: _shield <= 0f ? "break" : null, at: _neckHead.GlobalPosition);
+        // A burn reaches the shell every frame: one cue a tenth of a second at most, but the
+        // blow that empties it always speaks (v0.15.7, the review).
+        _shieldCueAbsorbed += absorbed;
+        if (_shield <= 0f || _shieldCueTimer <= 0f)
+        {
+            CueBus.Emit(this, "shield.hit", magnitude: _shieldCueAbsorbed, size: _shield,
+                tag: _shield <= 0f ? "break" : null, at: _neckHead.GlobalPosition);
+            _shieldCueAbsorbed = 0f;
+            _shieldCueTimer = ShieldCueInterval;
+        }
         return damage - absorbed;
     }
 
@@ -528,8 +543,22 @@ public partial class PumpKing : CharacterController
         base._PhysicsProcess(delta);
     }
 
+    /// <summary>The soul writes <c>Velocity</c> itself and never runs the base tick, so the base's
+    /// velocity channels would stand still under it: the jump or fall he cast from, and every
+    /// impulse taken while invincible (a tsunami's pushes, a shove), would wait there and be
+    /// released when the soul ends, or handed to a body switched in mid-flight (v0.15.7, the
+    /// review). Emptied when the soul starts, on each of its ticks and when it ends. A soul is
+    /// not carried by water either: the current the base tick last saw would carry him all
+    /// flight, anywhere. Other continuous pulls (a sun, a prison) still apply.</summary>
+    private void ForgetBaseMotion()
+    {
+        RestoreMovementVelocityState(Vector2.Zero, Vector2.Zero);
+        ClearContinuousExternalVelocity(SoftVolumeFlowSource);
+    }
+
     private void SoulFlight(float dt)
     {
+        ForgetBaseMotion();
         float h = 0f, v = 0f;
         if (!Dead && !ControlsLocked)
         {
@@ -631,8 +660,11 @@ public partial class PumpKing : CharacterController
         {
             Vector2 to = foe.GlobalPosition - GlobalPosition;
             float distance = to.Length();
-            if (distance - foe.HitRadius > ExplosionRadius) continue;
-            foe.AddImpulse((distance > 0.01f ? to / distance : new Vector2(Facing, 0f)) * ExplosionKnockback);
+            if (distance - foe.HitRadius > ExplosionRadius || foe.Invincible) continue;
+            // Not a hit, so TakeHit's poise is applied here: a fighter's (a BOSS's 0.4) scales the
+            // shove; a foe takes it whole, as it takes a blow's knockback (v0.15.7, the review).
+            float poise = foe is CharacterController body ? body.KnockbackTakenScale : 1f;
+            foe.AddImpulse((distance > 0.01f ? to / distance : new Vector2(Facing, 0f)) * ExplosionKnockback * poise);
             shoved++;
         }
         for (int i = 0; i < LandingPumps && CurrentState == PKState.Normal && _pumpStacks < MaxPumpStacks; i++) Pump();
