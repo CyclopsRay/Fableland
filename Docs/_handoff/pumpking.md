@@ -153,3 +153,44 @@ Mine: `Scripts/Protagonists/PumpKing/{PumpKing,PumpKingHead,PrisonPumpkin}.cs`, 
 - The soul clip's body is drawn ~20 % smaller than idle's (moot for the head now; an art note).
 - Boss design (TBD #2): with heads that burst where they land, does his fight want a faster lob?
 - The Black Prison's own sound and art pass (its rows are placeholders).
+
+---
+
+## Round 2 — the owner's answers (2026-12-02)
+
+Fast-forwarded to the lead tip (v0.15.9 `ebe1ff7`) and built on it; every commit unversioned.
+
+| The owner | What is there now |
+|---|---|
+| pk-shift: "Make the speed to 10.5 (50% burst). Needs to give him room to escape" | The soul flies **10.5 m/s**; 4 s and the 14 s cooldown kept. |
+| pk-which-head: "If its flying, it doesn't matter. Only if the head is on his neck then explode" | Shift bursts **only the head on his neck**; a flying head flies on and goes off on its contact; none while reloading. |
+| pk-plan: build it ("You can also redraw his head") | **A–D built** (`PumpKing.Neck.cs`, `Docs/Art/PumpKingHead.md` §6): by its jaw on a seat in the collar; `NeckSway` keyed on every frame of idle/walk/jump (`Tools/pumpking_head/neck_rig.py keys`); the collar's front drawn over the head from the body's own frame; lag ≤ 3 px, tilt ≤ 5°, landing squash. No redraw (decisions). |
+| pk-boss: steeper, higher slope; two towers; several heads at once; shorter Shift | **Three heads a throw, 9° apart**; **Shift cooldown 8 s**; an aim that flies the real head (fall cap, its circle against the ground, a burst on contact); a new **"soul home"** rule; **his castle rebuilt** with a 45° terraced climb 24 m up and two staggered towers (6 m and 28 m) he flies between. |
+
+### Pictures (`Docs/_handoff/pumpking/r2/`)
+- `head_before_after.png` — the same eight cells (idle at 0/3/5 pumps, walk, the jump's crouch and tuck at 0 and 5, the stun) before and after.
+- `head_in_game.png` — the real renderer: one and five pumps, standing, walking, mid-jump, landing.
+- `head_idle.png`, `head_walk.png`, `head_jump.png`, `head_stun.png` — every frame at stages 0, 3, 5 (`neck_rig.py preview`).
+- `castle_map.png` — the whole new castle with its markers; `castle_view_climb.png`, `castle_view_towers.png` — two in-game screens of it (`render_map_preview.py --view`).
+
+### Decisions for the owner (round 2)
+1. **"Mind" read as his neck** (pk-which-head).
+2. **No redraw of his head.** The attachment is code and the body's own pixels; a redraw would need paid generation, which I did not ask for. Option if wanted: flatter, darker stem ends on the six stills.
+3. **The seat is 5 world px deeper** than v0.15's, in the collar's neck hole behind the shirt points (C draws them over it).
+4. **The boss throws three heads, 9° apart.** From a tower they come down a few metres apart; the first blast's knockback starts the player's i-frames, so a full volley rarely stacks (a hit: 30 HP at foe level 1, measured).
+5. **His Shift cooldown is 8 s** (the protagonist's 14): he leaves when crowded about twice as often; still 4 s of flight.
+6. **Two towers: taken** (the owner's "maybe"). **Staggered on purpose:** a head falls at 15 m/s while it flies 16 m/s across, so from a perch it reaches only a cone ~43° below him, nothing steeper than ~60°. With equal towers the front one caught every head from the back one. So the front tower is short (6 m, a jump; its perch watches the climb) and the back one tall (28 m; its balcony perch sees over the front one onto the climb, 40 m out). The foot of each tower is outside his reach, which gives the player a moment of shelter before the climb.
+7. **The ladder hangs under the balcony, not past it**, so his throws fall clear of it (a ladder under his perch caught everything).
+8. **"Soul home"**: knocked more than 7 m below his perch, he flies back up in Soul Form when it is ready (on towers he could not jump back).
+9. **Perches 20 m across and 22 m up**: the trip takes ~3.5 s of the 4 s. The run check's perch-distance bound moves from 21 m to 32 m (a 10.5 m/s soul).
+
+### Caveats for KNOWLEDGE.md (v0.15 round 2)
+- **A stiff spring stepped once per rendered frame rings headless (v0.15 round 2, PumpKing's head).** *Symptom:* the head's lag never settled in the anim check. *Rule:* integrate a stiff spring in fixed sub-steps (1/240 s) of the body's act-delta. *Why:* headless, a rendered frame can stand for several physics ticks (v0.12.30's caveat), and ω·dt > 1 rings an explicit step.
+- **Copy a sprite's frame on its `TextureChanged`, not in the owner's `_Process` (v0.15 round 2).** *Symptom:* the collar overlay showed the previous frame. *Rule:* a node that mirrors another sprite's texture follows its `TextureChanged` signal. *Why:* the `AnimationPlayer` is a child and changes the frame after the parent's `_Process`.
+- **`IsOnFloor()` is the last move's answer (v0.15 round 2, the fight probe).** *Symptom:* a player teleported into the air read "on the floor" and the probe measured from mid-air. *Rule:* after moving a body, let it tick before asking.
+- **A held jump is not a tap (v0.15 round 2).** *Symptom:* tapping `jump` for one tick gave a hop too low for a 4 m riser. *Rule:* hold it (14 ticks) for a full jump.
+- **A projectile's reach is a cone when its fall is capped (v0.15 round 2, BOSS PumpKing).** *Symptom:* the boss's heads never reached a player, first because his own tower's roof stopped them, then the front tower, then its balcony. *Rule:* aim by flying the real projectile (its cap, its circle cast against the ground, a burst on contact), and lay a boss map so each perch's cone (~43° to ~60° down) is clear. *Why:* 16 m/s across against a 15 m/s fall cap.
+- **A soul that ends under a one-way perch falls through it (v0.15 round 2).** *Rule:* a flight onto a one-way platform finishes from just above it.
+
+### Shared files touched (round 2)
+`Scripts/Protagonists/Pixolotl/Dev/PixolotlAnimCheck.cs` (PumpKing's sections: the seat, the per-frame key rule, `ProbeHeadOnTheBody`), `Scripts/Bosses/Dev/BossFightCheck.cs` (the fight probe on the new castle, "soul home"), `Scripts/Run/Dev/RunWalkCheck.cs` (the perch-distance bound), `Tools/realm_maps/build_maps.py` (`horror_pumpkings_castle` only), `Maps/horror_pumpkings_castle.json`, docs `FOES.gdd` §8.3/§8.5, `Feedback.gdd` §6.3, `VFX.gdd`, `Audio.gdd` (PumpKing rows). `PumpKingHead.Rewind.cs` / `PrisonPumpkin.Rewind.cs` untouched; `PumpKingHead.MaxFallMps` is new (a const the export uses). In `PumpKing`: `_activeHead` became `_heads` (a list; a throw resolves with its last head), `HandleHeadResolved(PumpKingHead)`.

@@ -431,10 +431,15 @@ not overshoot a perch at twice the speed. Neither should arrive by accident.
 
 PumpKing's weapon is his own head, lobbed. **Since v0.15 it bursts on the first thing it
 touches** (`PumpKing.gdd`, Throw Head; the owner: no bounce): thrown level on the flat it lands
-3.7 m out; from his balcony 6 m up his heads land about 12 m out. *Until v0.15 it rolled, and on
-his castle's 1:2 slope it ran the whole slope at 6 m/s to a player at its foot.* He still holds
-the high ground — the climb toward him is where his heads land — and his arena still lets him
-(§8.5).
+3.7 m out. Height is what carries it: it falls at its 15 m/s cap while it flies 16 m/s across,
+so from a perch it reaches a cone ~43° below him (nothing steeper than ~60°) — from his tall
+tower, 40 m out onto the climb. *Until v0.15 it rolled, and on his castle's 1:2 slope it ran the
+whole slope at 6 m/s to a player at its foot.*
+
+**His own kit numbers (v0.15 round 2, the owner: "multiple heads shooting at the same time, and
+shorter CD for shift"):** a throw sends **three heads, 9° apart** about his aim (they come down
+a few metres apart; the first blast's knockback starts the player's i-frames, so they rarely
+stack), and his **Soul Form comes back after 8 s** (the protagonist's: 14).
 
 His hands and legs are separate rule lists (§8.4), most urgent first:
 
@@ -446,6 +451,7 @@ His hands and legs are separate rule lists (§8.4), most urgent first:
 | hands | **recast** *(v0.12.19)* | his Black Prison has formed and he has not recast | the second phase at once (Q): blinks into its mouth, his head's biggest blast |
 | hands | **black prison** *(v0.12.19)* | his ring is full and the aim point is within 8 m | opens it (Q) **5 m ahead of the player along the way they move** — they walk into its centre during the 1 s warning; on a player slower than 1 m/s across, on them; at the player's own height (`Realms.gdd` §13) |
 | hands | **soul away** | the player has been in his face — within 3.5 m, about level — for 1.2 s, and Soul Form is ready | Soul Form (Shift): his head bursts in their face (since v0.15), and he leaves, invincible, for the perch farthest from the player |
+| hands | **soul home** *(v0.15 round 2)* | he is more than 7 m below his perch (knocked off a tower) and Soul Form is ready | Soul Form back up to the nearest perch |
 | hands | **bowl** | head on his neck and pumped enough for the range | aims and throws (BA) |
 | hands | **pump up** | not yet pumped enough for the range | Pump Up (E) |
 
@@ -456,25 +462,25 @@ His hands and legs are separate rule lists (§8.4), most urgent first:
 - **Pumping by range.** Before a throw he wants 3 stacks with the player beyond 14 m, 2
   beyond 8 m, 1 beyond 5 m, none closer: the farther the player, the longer he can afford to
   build shell, and the more he will need it when they arrive. Up close he throws at once.
-- **Aim.** A straight (low-arc) throw if it reaches the player; otherwise the angle that
-  carries farthest for the drop, where it bursts short of them. He leads a moving player by
-  0.25 s. Always inside the kit's firing segments.
-- **Changing ground.** Soul Form is his way out, exactly as for the player (v0.15): no windup,
-  his head bursts at once (the one out, or the one on his neck: a point-blank blast), then 4 s of
-  invincible flight at 8 m/s, 14 s cooldown, no attacking while it lasts. His brain stops within
-  0.9 m of a perch (a soul covers 1.2 m between two of its decisions) and the flight still makes
-  his castle's 18 m perch-to-perch trip with the climb.
+- **Aim (round 2).** Every angle of the kit's firing segments is flown as the head flies it — his
+  share of gravity, his own speed, the fall cap — with the head's circle cast against the ground
+  each tick and a burst where it touches the player's body; the angle whose burst comes nearest
+  them wins, the flatter of two that tie. He leads a moving player by 0.25 s.
+- **Changing ground.** Soul Form is his way out, as for the player: no windup, the head on his
+  neck bursts at once (a point-blank blast), then 4 s of invincible flight at 10.5 m/s; his
+  cooldown is 8 s. His brain stops within 1.2 m of a perch (a soul covers 1.6 m between two of its
+  decisions) and ends the trip from just above it (a one-way balcony lets a soul that ends under
+  it fall through). His castle's trip — 20 m across and 22 m up — takes about 3.5 s.
 - **What a head costs** (foe level 1, measured). A head that hits the player deals its contact
   damage *and* its blast — 18 + 30 = **48** (0.6 of the 80 measured at ×1) — because a hit that
   carries no knockback starts no i-frames, and the touch carries none. One that lands beside them
   deals its blast: **30**. *Until v0.15 two more rules set a rolling head off: "detonate" beside
   the player and "call back" when it rolled away. A head that bursts where it lands left them
   nothing to do.* Whether a boss's head should fly faster or farther is boss design (TBD #2).
-- **What the player can do about it.** Keep out of his reach (from the balcony, about 12 m)
-  until ready, then climb: the slope costs a fifth of a fighter's speed going up. Dodge the
-  arc: a head lands where it was aimed 0.25 s ahead. Reach him: while his head is out he has
-  no shell, and until Soul Form is back he has nowhere to go — and Soul Form now answers a
-  player in his face with a blast.
+- **What the player can do about it.** Get under him: the foot of a tower is inside no cone he
+  can throw into. Climb fast: the terraces are four hops. Reach him: while his heads are out he
+  has no shell, and until Soul Form is back he has nowhere to go — and Soul Form answers a player
+  in his face with a blast.
 
 ### 8.4 The brain: rule-based
 
@@ -526,15 +532,20 @@ A boss map takes its boss's side.
   them sends him through a volume on purpose. Teaching his legs to swim is undesigned, and
   has a catch: pumped to three he is slowed to 4.8 m/s, and at that speed holding Up in the
   sea still sinks (0.4 m/s, from the model — `MapCreation.gdd` §2.2a). TBD #34.
-- **PumpKing's Castle** (`Maps/horror_pumpkings_castle.json`, `RealmStyleBible.md` §7A). From
-  the left: a strip of wood where the player arrives; one unbroken 1:2 slope, 36 m along and
-  18 m up; the forecourt, the gate (shut — nobody goes in) and the balcony he comes out onto,
-  6 m above the forecourt and a clean jump from it; the keep behind seals the east side. His
-  perches are the balcony's outer end and a limb over the upper slope, 19 m apart — one Soul
-  Form flight. *Until v0.15 a head thrown for distance from either landed on the slope and ran
-  it: his first head travelled 51 m from the balcony to a player standing at the foot.* Since
-  v0.15 it bursts where it lands: the fight check now stands the player 6 m out from his perch,
-  and his heads land about 12 m out and 8 m down.
+- **PumpKing's Castle** (`Maps/horror_pumpkings_castle.json`, `RealmStyleBible.md` §7A; rebuilt in
+  v0.15 round 2 — the owner: "make the slope steeper and higher so he can still reach the far …
+  the castle can have 2 high towers, and he transmits between the top of them"). From the left:
+  a strip of wood where the player arrives; the climb, four terraces of the realm's ramp block
+  each with a 4 m riser — 45°, 24 m up; the bailey, with the gate (shut) and the curtain wall;
+  on it two stone towers: the front one 6 m tall (a jump), its top's west edge a perch watching
+  the climb, and the back one 28 m tall with a ladder of hoardings up its west face and a
+  balcony at its top, its outer end the other perch; the keep seals the east side. The perches
+  are 20 m apart and 22 m apart in height — one Soul Form flight. The towers are staggered so
+  the back one's cone passes over the front one onto the climb (two of equal height: the front
+  one caught every head). The fight check stands the player on the climb 38 m out and 38 m down
+  from the back perch: he aims at 28° and hits within two throws. *Until v0.15 round 2: one
+  1:2 slope 36 m long and 18 m up, a balcony and a limb 19 m apart; until v0.15 a head rolled it
+  51 m down to a player at its foot.*
 
 ### 8.6 The fight
 

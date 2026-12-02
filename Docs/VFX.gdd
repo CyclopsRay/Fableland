@@ -172,8 +172,12 @@ tick. Seed Eruption: a cream-and-ruby bloom at the crown, a fan of streaks per w
 juice pop where each seed dies (orange when burning). *To do:* seed-shaped drops, juice
 stains (decals), the steam puff when Blush ends (needs a cue — §9).
 
-**PumpKing · scratchboard — the head blast is built.** The blast: a black cut-out, a yellow
-hatched ring to exactly the blast radius, yellow scratches thrown out, a dud only pops.
+**PumpKing · scratchboard — the head blast is built; since v0.15 every cue of his kit has a row**
+(`PumpKing.gdd`, *Presentation*). The blast: a black cut-out, a yellow hatched ring to exactly the
+blast radius, yellow scratches thrown out; the one his Soul Form sets off (tag `soul`) in smoke;
+no head only pops any more (the `dud` is gone). The BOSS throws three heads at once (round 2): three
+blasts a few metres apart. His head now sits in his collar (round 2): the collar's front is drawn
+over it from his own frames, no art of its own.
 *Direction:* the rolling head trails 3–4 scratched arcs re-drawn each step; Pump Up is one
 scratched arc per shield stack; Soul Form scratches the body out bottom-up and leaves a
 pale-blue outline; as BOSS his tells and glow turn **red** (the danger code — the telegraph

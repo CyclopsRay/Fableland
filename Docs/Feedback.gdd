@@ -305,7 +305,9 @@ radius, magnitude = blast damage; tag `soul` when his Shift set it off, `air` fo
 until v0.15, magnitude 0 and tag `dud` for a head that only popped) — *PumpKingHead.Explode*.
 His kit's own cues since v0.15 — `ba.throw`, `s1.cast`, loop `s1.soul`, `s1.end`, `s2.pump`,
 `shield.hit` (tag `break`), `switch.land` — and what they carry are in `PumpKing.gdd`,
-*Presentation*; each has a VFX and a sound row.
+*Presentation*; each has a VFX and a sound row. Since round 2 `s1.cast`'s variant 1 means the head
+on his neck burst (a head in flight flies on), and a BOSS PumpKing's throw is one `ba.throw` and
+three heads — three `ba.explode` blasts, which the sound row's two voices and 0.1 s cooldown thin.
 
 ### 6.4 World, hazards, flow
 
