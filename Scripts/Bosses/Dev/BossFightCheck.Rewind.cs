@@ -28,7 +28,13 @@ using Fableland.Realms;
 ///    goes on exactly as it did the first time.
 /// 5. <b>A realm's word stands.</b> A body carried across a realm's gap while the tape holds
 ///    it stays where it was put; if it is Pixolotl, her rewind ends there.
-/// 6. <b>Cost.</b> A full field on the tape (64 shots, 12 foes), measured against T40.
+/// 6. <b>Her ultimate.</b> What its bubble catches is held 0.5 s, then wound back 3 s with its
+///    HP held and wound down only; what is hers, what is outside and she herself play on.
+/// 7. <b>Cost.</b> A full field on the tape (64 shots, 12 foes), measured against T40.
+///
+/// Since the owner's answers (2026-12-02) the game's Shift takes her and her side's shots only
+/// (<see cref="RewindScope.Side"/>): part 1 runs that way, and again with the switch thrown to
+/// the whole field; parts 3, 4, 5 and 7 throw it too, to keep every hook proven.
 ///
 /// Part 1 also throws a head and a star after her show-up: wound back past their launch they
 /// leave without a blast — the head resolved (its thrower's callback runs once), the star gone
@@ -47,8 +53,16 @@ public partial class BossFightCheck
         if (tape == null || !tape.IsInsideTree()) return;
         Expect(RewindTapeView.ShaderCompiles(), "the tape: the view's rewind treatment does not compile");
 
+        // Shift as the game plays it (her and her side's shots), then with the switch thrown
+        // to the whole field: the other side's coin is left alone the first time, and wound
+        // back the second.
+        Expect(CharacterTable.Pixolotl.ShiftScope == RewindScope.Side, $"the tape: the game's Shift takes {CharacterTable.Pixolotl.ShiftScope}; the owner asked for her side");
         Node2D stage = BuildStage(0f, 6000f * Dp);
-        await TapeAroundHerShowUp(stage, tape);
+        await TapeAroundHerShowUp(stage, tape, RewindScope.Side);
+        await Strike(stage);
+
+        stage = BuildStage(0f, 6000f * Dp);
+        await TapeAroundHerShowUp(stage, tape, RewindScope.Field);
         await Strike(stage);
 
         stage = BuildStage(0f, 6000f * Dp);
@@ -61,6 +75,10 @@ public partial class BossFightCheck
 
         stage = BuildStage(0f, 6000f * Dp);
         await TapeYieldsToARealm(stage, tape);
+        await Strike(stage);
+
+        stage = BuildStage(0f, 6000f * Dp);
+        await TapeUlt(stage, tape);
         await Strike(stage);
 
         stage = BuildStage(0f, 6000f * Dp);
@@ -129,9 +147,10 @@ public partial class BossFightCheck
 
     // ---------------------------------------------------------------- 1. before and after her show-up
 
-    private async Task TapeAroundHerShowUp(Node2D stage, RewindTimeline tape)
+    private async Task TapeAroundHerShowUp(Node2D stage, RewindTimeline tape, RewindScope scope)
     {
-        const string T = "the tape";
+        string T = scope == RewindScope.Field ? "the tape (the whole field)" : "the tape";
+        bool field = scope == RewindScope.Field;
         var seedPath = new List<Vector2>();
         var coinPath = new List<Vector2>();
         var herPath = new List<Vector2>();
@@ -155,8 +174,10 @@ public partial class BossFightCheck
         await Fly(30);
         int showUp = seedPath.Count;                    // the tick of her first sample
         her = PadPixolotl(stage, 3000f * Dp, out VirtualPad pad);
+        her.ShiftScope = scope;
         her.NotifySwitchedIn();                         // she arrives by Tab, as in a fight
         Vector2 showUpAt = her.GlobalPosition;
+        float hpAtShowUp = her.CurrentHP;
         pad.Hold(ControlAction.MoveRight);
         await Fly(30);
 
@@ -170,22 +191,23 @@ public partial class BossFightCheck
         lateStar.Removed += _ => starRemoved++;
         pad.Tap(ControlAction.Attack);
         await Fly(4);
-        // She came in by Tab, so the first blow is her arrival bubble's to swallow (v0.15);
-        // the second is the one she pays for.
+        // She came in by Tab, so her arrival bubble soaks a share of each blow (v0.15): what
+        // matters here is what she has lost since her show-up, whatever each blow took.
         her.TakeHit(new HitInfo(40f, Vector2.Zero, 0f), her.GlobalPosition + Vector2.Left);
         await Fly(4);
-        float hpBefore = her.CurrentHP;
         her.TakeHit(new HitInfo(40f, Vector2.Zero, 0f), her.GlobalPosition + Vector2.Left);
-        float hpLost = hpBefore - her.CurrentHP;
         await Fly(22);
+        float hpBefore = her.CurrentHP;
+        float hpLost = hpAtShowUp - hpBefore;
         int volley = LiveBubbles(GetTree());
         Expect(volley == CharacterTable.Pixolotl.BubbleAnglesDeg.Length, $"{T}: her volley put {volley} bubbles out (the probe's premise)");
-        Expect(hpLost > 0f, $"{T}: the probe's blow took {hpLost:0.#} HP (its premise)");
+        Expect(hpLost > 0f, $"{T}: the probe's blows took {hpLost:0.#} HP (its premise)");
         Expect(tape.Behind(her) > 0.9f && tape.Behind(her) < 1.1f, $"{T}: a second after her show-up she has {tape.Behind(her):0.00} s of tape behind her");
 
         pad.ReleaseAll();
         pad.Hold(ControlAction.Skill1);
         for (int i = 0; i < 40 && !her.Rewinding; i++) { Log(); await Ticks(1); }
+        if (her.Rewinding) Log();   // Where each thing stood when the tape took it: the rewind's newest sample.
         Expect(her.Rewinding && tape.Rewinding, $"{T}: Shift held for 40 ticks, and the tape is not running back");
         if (!her.Rewinding) return;
         Expect(her.ControlsLocked && her.Invincible, $"{T}: rewinding, she must be locked and invincible");
@@ -200,7 +222,8 @@ public partial class BossFightCheck
 
         // Every tick of the rewind: on the path, going back, no jumps.
         float worstOff = 0f, worstStep = 0f, seedAlong = seedPath.Count, coinAlong = coinPath.Count;
-        bool forward = false, lateSeen = false;
+        bool forward = false, lateSeen = false, coinHeld = false;
+        Vector2 coinAtStart = coin.GlobalPosition, coinLast = coin.GlobalPosition;
         float woundBack = 0f;
         Vector2 lateLast = late.GlobalPosition, herLast = her.GlobalPosition;
         int ticks = 0;
@@ -209,13 +232,21 @@ public partial class BossFightCheck
             await Ticks(1);
             if (tape.Rewinding) woundBack = tape.Rewound;
             (float seedOff, float seedNow) = OnPath(seedPath, early.GlobalPosition);
-            (float coinOff, float coinNow) = OnPath(coinPath, coin.GlobalPosition);
+            bool coinLives = IsInstanceValid(coin) && !coin.IsQueuedForDeletion();
+            (float coinOff, float coinNow) = field && coinLives ? OnPath(coinPath, coin.GlobalPosition) : (0f, coinAlong);
             if (!her.Rewinding) break;          // her arrival is not the tape's doing
             (float herOff, _) = OnPath(herPath, her.GlobalPosition);
             worstOff = Mathf.Max(worstOff, Mathf.Max(seedOff, Mathf.Max(coinOff, herOff)));
             if (seedNow > seedAlong + 0.01f || coinNow > coinAlong + 0.01f) forward = true;
             seedAlong = seedNow;
             coinAlong = coinNow;
+            if (coinLives)
+            {
+                // The other side's shot: held and wound by a rewind of the whole field, left
+                // to fly on by hers.
+                coinHeld |= !coin.IsPhysicsProcessing() || tape.IsWinding(coin);
+                coinLast = coin.GlobalPosition;
+            }
             worstStep = Mathf.Max(worstStep, her.GlobalPosition.DistanceTo(herLast));
             herLast = her.GlobalPosition;
             if (IsInstanceValid(late) && !late.IsQueuedForDeletion()) { lateLast = late.GlobalPosition; lateSeen = true; }
@@ -248,17 +279,28 @@ public partial class BossFightCheck
             $"{T}: a star wound back past its launch must leave as an absorbed one does (told as removed {starRemoved} time(s))");
         Expect(blasts == 0, $"{T}: {blasts} blast(s) were raised by shots the rewind unspawned — an unspawn hits nothing");
 
-        // What is older than her show-up stands where it was at that moment — both sides.
+        // What is older than her show-up and hers stands where it was at that moment. The other
+        // side's shot does too when the whole field is wound; otherwise it was never touched.
         bool seedHere = IsInstanceValid(early) && !early.IsQueuedForDeletion();
         bool coinHere = IsInstanceValid(coin) && !coin.IsQueuedForDeletion();
-        Expect(seedHere && coinHere, $"{T}: a shot fired before her show-up must outlive the rewind (seed {seedHere}, coin {coinHere})");
-        if (!seedHere || !coinHere) return;
+        Expect(seedHere, $"{T}: a shot of her side fired before her show-up must outlive the rewind");
+        if (!seedHere) return;
         Expect(early.GlobalPosition.DistanceTo(seedPath[showUp]) < 0.01f, $"{T}: the earlier seed is {early.GlobalPosition.DistanceTo(seedPath[showUp]):0.000} px from where it was when she showed up");
-        Expect(coin.GlobalPosition.DistanceTo(coinPath[showUp]) < 0.01f, $"{T}: the coin is {coin.GlobalPosition.DistanceTo(coinPath[showUp]):0.000} px from where it was when she showed up");
+        if (field)
+        {
+            Expect(coinHere && coinHeld, $"{T}: a rewind of the whole field must hold the other side's coin (here {coinHere}, held {coinHeld})");
+            if (!coinHere) return;
+            Expect(coin.GlobalPosition.DistanceTo(coinPath[showUp]) < 0.01f, $"{T}: the coin is {coin.GlobalPosition.DistanceTo(coinPath[showUp]):0.000} px from where it was when she showed up");
+        }
+        else
+        {
+            Expect(!coinHeld, $"{T}: her Shift held the other side's coin — foes and their shots stay in the present");
+            Expect(coinLast.Y > coinAtStart.Y + Units.Px(5f), $"{T}: through her Shift the other side's coin fell {M(coinLast.Y - coinAtStart.Y)} m on — it must have flown on as if nothing happened");
+        }
 
         // Her arrival: half of what she lost since, the cooldown, the recovery.
         float owed = CharacterTable.Pixolotl.ShiftHealShare * hpLost;
-        Expect(Mathf.Abs(her.CurrentHP - (hpBefore - hpLost + owed)) < 0.5f, $"{T}: she lost {hpLost:0.#} HP since her show-up and has {her.CurrentHP:0.#}; half comes back ({hpBefore - hpLost + owed:0.#})");
+        Expect(Mathf.Abs(her.CurrentHP - (hpBefore + owed)) < 0.5f, $"{T}: she lost {hpLost:0.#} HP since her show-up and has {her.CurrentHP:0.#}; half comes back ({hpBefore + owed:0.#})");
         Expect(her.ShiftCooldown.Remaining > 0f && !her.Invincible, $"{T}: after the arrival Shift cools down and she can be hit");
 
         // And the field plays on from there exactly as it did the first time.
@@ -266,9 +308,9 @@ public partial class BossFightCheck
         for (int n = 1; n <= 20; n++)
         {
             await Ticks(1);
-            if (!IsInstanceValid(early) || !IsInstanceValid(coin)) break;
+            if (!IsInstanceValid(early) || (field && !IsInstanceValid(coin))) break;
             drift = Mathf.Max(drift, early.GlobalPosition.DistanceTo(seedPath[showUp + n]));
-            drift = Mathf.Max(drift, coin.GlobalPosition.DistanceTo(coinPath[showUp + n]));
+            if (field) drift = Mathf.Max(drift, coin.GlobalPosition.DistanceTo(coinPath[showUp + n]));
         }
         Expect(drift < 0.01f, $"{T}: flying on after the rewind, a shot strayed {drift:0.000} px from the path it flew the first time");
         Expect(!her.ControlsLocked, $"{T}: 20 ticks after the arrival her controls are still locked");
@@ -303,8 +345,11 @@ public partial class BossFightCheck
         pad.ReleaseAll();
         pad.Hold(ControlAction.Skill1);
         for (int i = 0; i < 40 && !her.Rewinding; i++) await Walk(1);
+        if (her.Rewinding) { herPath.Add(her.GlobalPosition); crabPath.Add(crab.GlobalPosition); }   // Where each thing stood when the tape took it: the rewind's newest sample.
         await Ticks(36);
         float wound = tape.Rewound;
+        // The game's Shift takes her side only: a foe stays in the present and goes on thinking.
+        Expect(crab.IsPhysicsProcessing() && !tape.IsWinding(crab), $"{T}: her Shift held a foe — foes stay in the present");
         pad.ReleaseAll();
         for (int i = 0; i < 20 && her.Rewinding; i++)
         {
@@ -320,7 +365,8 @@ public partial class BossFightCheck
             $"{T}: let go early she must stand part-way back along her own path (off {off:0.00} px, at {along:0.0} of {herPath.Count})");
         Expect(Mathf.Abs(left - (full - wound)) < 0.05f, $"{T}: {wound:0.00} s wound back, the tape behind her went from {full:0.00} to {left:0.00} s");
 
-        // ── the tape's own end, with a foe on it ──
+        // ── the tape's own end, with a foe on it: the switch thrown to the whole field ──
+        her.ShiftScope = RewindScope.Field;
         her.ResetDebugCombatState();                // Shift is ready again
         herPath.Clear();
         crabPath.Clear();
@@ -331,6 +377,7 @@ public partial class BossFightCheck
         pad.ReleaseAll();
         pad.Hold(ControlAction.Skill1);
         for (int i = 0; i < 40 && !her.Rewinding; i++) await Walk(1);
+        if (her.Rewinding) { herPath.Add(her.GlobalPosition); crabPath.Add(crab.GlobalPosition); }   // Where each thing stood when the tape took it: the rewind's newest sample.
         Expect(her.Rewinding, $"{T}: the second Shift did not start (cooldown {her.ShiftCooldown.Remaining:0.0} s)");
         if (!her.Rewinding) return;
         int recorded = herPath.Count;               // samples 0 … recorded − 1 are on the tape
@@ -358,6 +405,7 @@ public partial class BossFightCheck
     {
         const string T = "the tape";
         Pixolotl her = PadPixolotl(stage, 600f * Dp, out VirtualPad pad);
+        her.ShiftScope = RewindScope.Field;     // both sides' things and the world's are in this part
         float sky = FloorY - Units.Px(30f);     // clear of the floor, of her and of each other
         var things = new List<(string Name, Node2D Node, List<Vector2> Path)>();
         T Put<T>(string name, T node, Vector2 at) where T : Node2D
@@ -393,6 +441,7 @@ public partial class BossFightCheck
         for (int i = 0; i < 70; i++) { Log(); await Ticks(1); }
         pad.Hold(ControlAction.Skill1);
         for (int i = 0; i < 40 && !her.Rewinding; i++) { Log(); await Ticks(1); }
+        if (her.Rewinding) Log();   // Where each thing stood when the tape took it: the rewind's newest sample.
         Expect(her.Rewinding, $"{T}: every kind — Shift did not start");
         if (!her.Rewinding) return;
         int logged = things[0].Path.Count;
@@ -450,6 +499,7 @@ public partial class BossFightCheck
     {
         const string T = "the tape";
         Pixolotl her = PadPixolotl(stage, 1000f * Dp, out VirtualPad pad);
+        her.ShiftScope = RewindScope.Field;     // the foe must be on the rewind to be carried off it
         CrabFoe crab = Crab(stage, 3000f * Dp, 1, 11);
         pad.Hold(ControlAction.MoveRight);
         await Ticks(90);
@@ -498,13 +548,146 @@ public partial class BossFightCheck
         _pads.Remove(pad);
     }
 
-    // ---------------------------------------------------------------- 6. cost
+    // ---------------------------------------------------------------- 6. her ultimate, on things that move
+
+    /// <summary>Her ultimate (the owner's design, 2026-12-02), where the kit check's standing
+    /// dummies cannot show it: a foe walked back 3 s along its own path; HP wound DOWN only (a
+    /// heal inside the window is taken back, a wound is not given back) and held meanwhile (a
+    /// heal that lands during the rewind is banked); the other side's shot wound to its launch
+    /// and unspawned; and what is hers — her bubbles, a team-mate's seed — and what is outside
+    /// left alone, as she is.</summary>
+    private async Task TapeUlt(Node2D stage, RewindTimeline tape)
+    {
+        const string T = "the ult";
+        PixolotlDef def = CharacterTable.Pixolotl;
+        Pixolotl her = PadPixolotl(stage, 3000f * Dp, out VirtualPad pad);
+        float x = 3000f * Dp;
+        (CharacterController boss, _) = StageAsleep(stage, BossTable.PumpKing, new Vector2(x + Units.Px(4f), FloorY - 32f * Dp));
+        // The near foe walks in a pen 3 to 7 m from her: it has a path, and stays in reach.
+        Pen(stage, x - Units.Px(7f), x - Units.Px(3f));
+        CrabFoe near = Crab(stage, x - Units.Px(5f), 1, 31);
+        CrabFoe far = Crab(stage, x + Units.Px(25f), 1, 32);
+        var nearPath = new List<Vector2>();
+        async Task Walk(int ticks)
+        {
+            for (int i = 0; i < ticks; i++) { nearPath.Add(near.GlobalPosition); await Ticks(1); }
+        }
+
+        await Walk(40);
+        pad.Tap(ControlAction.Attack);              // her volley: it will hang inside the bubble
+        await Walk(120);                            // … and has hit whatever it was going to hit
+        boss.TakeHit(new HitInfo(200f, Vector2.Zero, 0f), boss.GlobalPosition);
+        float bossLow = boss.CurrentHP;             // more than 3 s before the catch
+        await Walk(200);
+        boss.Heal(80f);                             // inside the window: the tape will take it back
+        near.TakeHit(new HitInfo(100f, Vector2.Zero, 0f), near.GlobalPosition);
+        float nearHurt = near.CurrentHp;            // inside the window too: not given back
+        float farHp = far.CurrentHp;
+        Expect(boss.CurrentHP > bossLow + 70f, $"{T}: the sleeping boss was healed to {boss.CurrentHP:0} from {bossLow:0} (the probe's premise)");
+
+        her.GainUltCharge(her.MaxUltCharge);
+        pad.Tap(ControlAction.Ult);
+        for (int i = 0; i < 30 && her.UltCharge > 0f; i++) await Walk(1);
+        var bubble = GetTree().Root.FindChild("PixolotlTimeBubble", true, false) as PixolotlTimeBubble;
+        Expect(bubble != null, $"{T}: a full ring and a press cast no bubble");
+        if (bubble == null) return;
+
+        // During the cast: a team-mate's seed and the other side's coin fly into where it lands.
+        await Walk(50);
+        Vector2 hers = her.FeedbackCenter;
+        PomeSeed seed = ThrowSeed(stage, hers + new Vector2(Units.Px(1.5f), -Units.Px(4f)), new Vector2(0f, -Units.Px(8f)));
+        // Thrown from 12 m up, rising: 40 ticks later it is 3 m over her, inside the bubble.
+        Vector2 coinBirth = hers + new Vector2(Units.Px(2.2f), -Units.Px(12f));     // clear of the pen's wall
+        ObolCoin coin = ThrowCoin(stage, coinBirth, new Vector2(0f, -Units.Px(8f)));
+        int volley = LiveBubbles(GetTree());
+        for (int i = 0; i < 80 && bubble.Stage == PixolotlTimeBubble.Phase.Casting; i++) await Walk(1);
+        int formed = nearPath.Count - 1;            // the tick the bubble formed: the newest sample of what it caught
+        Expect(bubble.Stage == PixolotlTimeBubble.Phase.Caught, $"{T}: 1.5 s after the press the bubble has not formed ({bubble.Stage})");
+        Expect(formed >= 180, $"{T}: the foe has {formed} ticks of path behind it (the probe needs 180)");
+
+        // The catch: what is not hers is taken, hit and held still; what is hers, and she, are not.
+        Vector2 nearCaught = near.GlobalPosition;
+        bool coinThere = IsInstanceValid(coin) && !coin.IsQueuedForDeletion();
+        Expect(tape.IsWinding(near) && tape.IsWinding(boss) && coinThere && tape.IsWinding(coin),
+            $"{T}: a foe, a boss and the other side's coin inside the bubble must be caught (foe {tape.IsWinding(near)} at {M(near.GlobalPosition.DistanceTo(bubble.GlobalPosition))} m, boss {tape.IsWinding(boss)}, coin {coinThere && tape.IsWinding(coin)})");
+        if (!coinThere) return;
+        Expect(!tape.IsWinding(far) && far.IsPhysicsProcessing(), $"{T}: a foe 25 m away was caught");
+        Expect(!tape.IsWinding(her) && her.IsPhysicsProcessing() && !her.ControlsLocked, $"{T}: she is caught by her own bubble");
+        Expect(IsInstanceValid(seed) && !tape.IsWinding(seed) && seed.IsPhysicsProcessing(), $"{T}: a team-mate's seed inside the bubble was caught — what is hers plays on");
+        Expect(LiveBubbles(GetTree()) == volley && volley > 0, $"{T}: {volley} of her bubbles were out; {LiveBubbles(GetTree())} are after the catch");
+        foreach (Node node in GetTree().GetNodesInGroup("pixolotl_bubble"))
+            if (node is PixolotlBubble { Active: true } live)
+                Expect(!tape.IsWinding(live), $"{T}: one of her own bubbles was caught by her bubble");
+        Expect(Mathf.Abs(nearHurt - near.CurrentHp - def.UltCatchDamage) < 0.01f, $"{T}: the catch took {nearHurt - near.CurrentHp:0.#} HP from the foe, not {def.UltCatchDamage}");
+        float bossCaught = boss.CurrentHP;
+
+        // The stun: held still where they were caught.
+        await Ticks(20);
+        Expect(bubble.Stage == PixolotlTimeBubble.Phase.Caught && near.GlobalPosition.DistanceTo(nearCaught) < 0.01f && !near.IsPhysicsProcessing(),
+            $"{T}: through the 0.5 s stun the foe must stand held where it was caught");
+        for (int i = 0; i < 40 && bubble.Stage == PixolotlTimeBubble.Phase.Caught; i++) await Ticks(1);
+        Expect(bubble.Stage == PixolotlTimeBubble.Phase.Rewinding, $"{T}: after the stun the rewind did not start ({bubble.Stage})");
+
+        // The rewind: at the tape's place on its own path, tick by tick (it walks a pen, so
+        // its path lies over itself: the place is checked against the run's own cursor); she
+        // moves freely meanwhile; a heal is banked.
+        nearPath.Add(nearCaught);                   // where it was caught: the run's newest sample
+        float worstOff = 0f;
+        bool coinGone = false;
+        Vector2 coinLast = coin.GlobalPosition;
+        float herX = her.GlobalPosition.X;
+        pad.Hold(ControlAction.MoveRight);
+        int rewindTicks = 0;
+        for (; rewindTicks < 400 && bubble.Stage == PixolotlTimeBubble.Phase.Rewinding; rewindTicks++)
+        {
+            await Ticks(1);
+            if (bubble.Stage != PixolotlTimeBubble.Phase.Rewinding) break;
+            float cursor = bubble.Run.Rewound * RewindTimeline.TicksPerSecond;
+            int back = Mathf.Min((int)cursor, formed);
+            Vector2 expected = nearPath[formed + 1 - back].Lerp(nearPath[Mathf.Max(0, formed - back)], cursor - (int)cursor);
+            worstOff = Mathf.Max(worstOff, near.GlobalPosition.DistanceTo(expected));
+            if (rewindTicks == 20)
+            {
+                pad.ReleaseAll();
+                boss.Heal(30f);                     // lands on held HP
+                Expect(boss.HpHeld && Mathf.Abs(boss.HpBanked - 30f) < 0.01f, $"{T}: a heal on held HP must be banked ({boss.HpBanked:0.#} banked, held {boss.HpHeld})");
+            }
+            if (IsInstanceValid(coin) && !coin.IsQueuedForDeletion()) coinLast = coin.GlobalPosition;
+            else coinGone = true;
+        }
+        pad.ReleaseAll();
+        float seconds = rewindTicks * Tick;
+        GD.Print($"boss  the ult: {def.UltRewindSeconds:0.#} s wound back in {seconds:0.00} s after a {def.UltCastSeconds:0.#} s cast and a {def.UltCatchStunSeconds:0.#} s hold; the foe within {worstOff:0.000} px of the tape's place on its path");
+        Expect(bubble.Stage == PixolotlTimeBubble.Phase.Over, $"{T}: the rewind did not end by itself ({bubble.Stage})");
+        Expect(worstOff < 0.75f, $"{T}: the caught foe was {worstOff:0.00} px from the tape's place on its path while it was wound back");
+        Expect(seconds > 1.6f && seconds < 2.8f, $"{T}: 3 s of tape took {seconds:0.00} s to wind back at Shift's pace");
+        Expect(her.GlobalPosition.X - herX > Units.Px(1f), $"{T}: she moved {M(her.GlobalPosition.X - herX)} m while they were wound back — only she is not affected");
+
+        // The release: 3 s back; HP down only; what was banked lands.
+        Expect(near.GlobalPosition.DistanceTo(nearPath[formed + 1 - 180]) < 1f,
+            $"{T}: the foe stands {M(near.GlobalPosition.DistanceTo(nearPath[formed + 1 - 180]))} m from where it was 3 s before the catch");
+        Expect(near.IsPhysicsProcessing() && !tape.IsWinding(near) && !near.HpHeld, $"{T}: after the release the foe is still held");
+        Expect(Mathf.Abs(near.CurrentHp - (nearHurt - def.UltCatchDamage)) < 0.01f,
+            $"{T}: the foe was at {nearHurt + 100f:0} three seconds before, took 100 and the catch's {def.UltCatchDamage:0}: it must have {nearHurt - def.UltCatchDamage:0}, not {near.CurrentHp:0} — a wound is not given back");
+        Expect(Mathf.Abs(boss.CurrentHP - (bossLow + 30f)) < 0.5f,
+            $"{T}: the boss stood at {bossLow:0}, was healed 80 inside the window and 30 during the rewind, and was caught at {bossCaught:0}: it must end at {bossLow + 30f:0} (the old heal taken back, the new one banked), not {boss.CurrentHP:0}");
+        Expect(coinGone && coinLast.DistanceTo(coinBirth) < Units.Px(1f),
+            $"{T}: the other side's coin, 0.6 s old, must be wound to its launch and unspawned (gone {coinGone}, last seen {M(coinLast.DistanceTo(coinBirth))} m from its launch)");
+        Expect(Mathf.IsEqualApprox(farHp, far.CurrentHp), $"{T}: the foe outside the bubble lost HP");
+        await Ticks(40);
+        Expect(GetTree().Root.FindChild("PixolotlTimeBubble", true, false) == null, $"{T}: the bubble's node outlived its fade");
+        pad.ReleaseAll();
+        _pads.Remove(pad);
+    }
+
+    // ---------------------------------------------------------------- 7. cost
 
     /// <summary>T40's full field: 64 shots and 12 foes, with a fighter. Recorded for two
     /// seconds, then wound back for one.</summary>
     private async Task TapeCost(Node2D stage, RewindTimeline tape)
     {
         Pixolotl her = PadPixolotl(stage, 3000f * Dp, out VirtualPad pad);
+        her.ShiftScope = RewindScope.Field;     // the dearest rewind: everything at once
         for (int i = 0; i < 12; i++) Crab(stage, (600f + i * 180f) * Dp, 1, (ulong)(20 + i));
         for (int i = 0; i < 64; i++)
             ThrowSeed(stage, new Vector2((400f + i * 80f) * Dp, FloorY - Units.Px(70f + i % 8)), new Vector2(Units.Px(1f), -Units.Px(12f)));

@@ -291,26 +291,32 @@ public partial class RewindTimeline : Node2D
                 continue;
             }
 
-            Transform2D pose = track.Node.GlobalTransform;
-            Vector2 pos = pose.Origin;
-            float rot = pose.Rotation;
-            // Carried across a realm's gap: what came before is not a path to walk back.
-            if (track.Count > 0 && pos.DistanceSquaredTo(track.Tape[track.Head].Pos) > cutSq)
-                Clear(track, whole: false);
-
-            if (track.Count > 0 && !track.Turns && Mathf.Abs(rot - track.Tape[track.Head].Rot) > 0.0005f)
-                track.Turns = true;
-            track.Head = (track.Head + 1) % _capacity;
-            if (track.Count == _capacity) track.Whole = false;   // the oldest sample fell off
-            else track.Count++;
-            track.Serial++;
-
-            ref Sample sample = ref track.Tape[track.Head];
-            sample.Pos = pos;
-            sample.Rot = rot;
-            sample.State = default;
-            track.Thing.CaptureRewind(ref sample.State);
+            Write(track, cutSq);
         }
+    }
+
+    /// <summary>One sample of where a thing is now, at the head of its tape.</summary>
+    private void Write(Track track, float cutSq)
+    {
+        Transform2D pose = track.Node.GlobalTransform;
+        Vector2 pos = pose.Origin;
+        float rot = pose.Rotation;
+        // Carried across a realm's gap: what came before is not a path to walk back.
+        if (track.Count > 0 && pos.DistanceSquaredTo(track.Tape[track.Head].Pos) > cutSq)
+            Clear(track, whole: false);
+
+        if (track.Count > 0 && !track.Turns && Mathf.Abs(rot - track.Tape[track.Head].Rot) > 0.0005f)
+            track.Turns = true;
+        track.Head = (track.Head + 1) % _capacity;
+        if (track.Count == _capacity) track.Whole = false;   // the oldest sample fell off
+        else track.Count++;
+        track.Serial++;
+
+        ref Sample sample = ref track.Tape[track.Head];
+        sample.Pos = pos;
+        sample.Rot = rot;
+        sample.State = default;
+        track.Thing.CaptureRewind(ref sample.State);
     }
 
     // ── What a driver asks ───────────────────────────────────────────────────────────
@@ -364,6 +370,7 @@ public partial class RewindTimeline : Node2D
             Active = true,
         };
 
+        float cutSq = CutDistance * CutDistance;
         for (int i = 0; i < _tracks.Count; i++)
         {
             Track track = _tracks[i];
@@ -378,6 +385,9 @@ public partial class RewindTimeline : Node2D
                 if (order.Takes != null && !order.Takes(track.Node, track.Thing)) continue;
                 Hold(track);
             }
+            // Its newest sample is from the start of the last tick, and it has moved since: one
+            // more, of where it stands now, so that it is held exactly there and not a tick back.
+            if (track.Thing.RewindLive) Write(track, cutSq);
             track.Run = run;
             track.Late = track.Gone = false;
             run.Tracks.Add(track);
