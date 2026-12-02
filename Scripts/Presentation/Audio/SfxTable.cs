@@ -87,6 +87,7 @@ public static class SfxTable
         Bodies();
         Hits();
         Pomegraknight();
+        Cleopastar();
         PumpKing();
         BeachFoes();
         WorldAndHazards();
@@ -559,6 +560,222 @@ public static class SfxTable
             int[] motif = MotifOf(pome);
             for (int i = 0; i < motif.Length; i++)
                 c.Medium.Tone(c, i * 0.12f, T(c, motif[i]), 0.3f, 0.7f, i == motif.Length - 1 ? ToneKind.Accent : ToneKind.Short);
+        }).Vary(1, 0f, 0f).Voices(1, 1f, 80).Level(-3f, -8f).Keyed();
+    }
+
+    // ── Cleopastar (v0.15, Cleopastar.gdd v3 "Feedback"), in her home medium ────────
+    // Glass and gold: a star is a struck chime, the sun a warm swell, the Duat a fall of
+    // pitch into a low hum, the white hole and the laser the bright ends of it. Restrained,
+    // as she is: no shouts, a few clean notes.
+    private static void Cleopastar()
+    {
+        const string cleo = "cleopastar";
+        int[] stars = { 0, 2, 4, 5, 7 };    // scale degrees she climbs as a sun grows
+
+        // A flick: a small glass ping and the air it leaves.
+        Row(cleo, "ba.shot", 0.18f, (c, _, _) =>
+        {
+            Gen.Fm(c.Buf, c.Sr, 0, c.S(0.16f), Dsp.MidiToHz(c.Deg(4) + 24f), 2f, 2.2f, 0.04f, Env.Perc(0.004f, 0.13f), 0.35f);
+            c.Medium.Whoosh(c, 0f, 0.1f, 0.5f, 0.9f, 0.35f);
+        }).Vary(3, 0.6f, 1f).Voices(2, 0.05f, 55).Level(-6f, -11f).Keyed();
+
+        // A star goes off: a burst of chimes over a soft thump; a glider's (variant 2) is brighter.
+        Row(cleo, "ba.star.burst", 0.35f, (c, stage, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.35f + 0.25f * stage, 0.6f);
+            for (int i = 0; i < 4 + 2 * stage; i++)
+            {
+                float at = 0.012f * i + c.Rng.Range(0f, 0.006f);
+                Gen.Fm(c.Buf, c.Sr, c.S(at), c.S(0.18f), Dsp.MidiToHz(c.Deg(c.Rng.Int(5)) + 24f + 12f * stage), 3f, 2f, 0.05f,
+                    Env.Perc(0.003f, 0.16f), 0.22f);
+            }
+            c.Medium.Tone(c, 0.01f, c.Deg(4) + 12f, 0.22f, 0.4f, ToneKind.Accent);
+        }).Staged(2).Vary(2, 0.5f, 1f).Voices(3, 0.04f, 65).Level(-4f, -9f).Keyed();
+
+        Row(cleo, "ba.star.fade", 0.1f, (c, _, _) => c.Medium.Tick(c, 0f, 0.8f, 0.4f))
+            .Vary(2, 1f, 1f).Voices(2, 0.1f, 20).Level(-16f, -16f);
+
+        Attack(cleo, "ba.star", 0.14f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.35f, 0.6f);
+            Gen.Fm(c.Buf, c.Sr, 0, c.S(0.12f), Dsp.MidiToHz(c.Deg(2) + 24f), 3f, 2f, 0.03f, Env.Perc(0.003f, 0.1f), 0.3f);
+        }).Vary(3, 0.7f, 1.5f).Keyed();
+
+        Attack(cleo, "s1.glide", 0.16f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.6f, 0.8f);
+            c.Medium.Tick(c, 0f, 0.9f, 0.5f);
+            Gen.Fm(c.Buf, c.Sr, 0, c.S(0.14f), Dsp.MidiToHz(c.Deg(4) + 24f), 3f, 2.5f, 0.03f, Env.Perc(0.003f, 0.12f), 0.3f);
+        }).Vary(3, 0.7f, 1.5f).Keyed();
+
+        // Nut's Decree: her motif run up as the stars turn to glide.
+        Row(cleo, "s1.cast", 0.5f, (c, _, _) =>
+        {
+            MotifRun(c, 0f, 0.06f, 0.45f, octave: 1);
+            c.Medium.Sweep(c, 0f, 0.3f, T(c), T(c, 12f), 0.3f);
+            c.Medium.Whoosh(c, 0.05f, 0.3f, 0.3f, 0.9f, 0.35f);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.2f, 75).Level(-4f, -8f).Keyed();
+
+        // The Eye of Ra opens: a warm swell from below.
+        Row(cleo, "s2.cast", 0.8f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.6f, T(c, -12f), T(c, 7f), 0.45f);
+            Puff(c, 0.05f, 0.6f, Tex.Fire, Env.Swell(0.2f, 0.2f, 0.2f), 0.35f);
+            c.Medium.Pad(c, 0.1f, T(c, 7f), 0.6f, 0.35f);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.3f, 80).Level(-2f, -7f).Keyed();
+
+        // While it shines: a low warm hum with a slow beat.
+        Row(cleo, "s2.sun", 2f, (c, _, _) =>
+        {
+            c.Medium.Pad(c, 0f, T(c, -12f), c.Body, 0.4f);
+            c.Medium.Pad(c, 0f, T(c, -5f), c.Body, 0.22f);
+            Puff(c, 0f, c.Body, Tex.Fire, Env.Swell(0.4f, c.Body - 0.8f, 0.4f), 0.12f);
+        }).Looping(0.2f, 0.3f).Voices(2, 0f, 60).Level(-12f, -12f);
+
+        // A star absorbed: a chime a step higher for each level it reaches.
+        Row(cleo, "s2.absorb", 0.4f, (c, stage, _) =>
+        {
+            float note = c.Deg(stars[Math.Clamp(stage, 0, stars.Length - 1)]) + 12f;
+            c.Medium.Tone(c, 0f, note, 0.35f, 0.55f, ToneKind.Accent);
+            c.Medium.Tone(c, 0.05f, note + 12f, 0.25f, 0.25f);
+            c.Medium.Whoosh(c, 0f, 0.15f, 0.9f, 0.4f, 0.25f);
+        }).Staged(5).Vary(1, 0f, 0.5f).Voices(2, 0.05f, 70).Level(-3f, -8f).Keyed();
+
+        Row(cleo, "s2.recast", 0.2f, (c, _, _) =>
+        {
+            c.Medium.Whoosh(c, 0f, 0.18f, 0.3f, 1f, 0.4f);
+            c.Medium.Tick(c, 0.12f, 0.8f, 0.4f);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.1f, 60).Level(-6f, -10f).Keyed();
+
+        // The flare: the sun bursts — a bloom of fire over a deep thump, an accent on top.
+        Row(cleo, "s2.flare", 0.9f, (c, stage, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.7f + 0.06f * stage, 1f);
+            c.Medium.Whoosh(c, 0f, 0.5f, 0.4f, 0.95f, 0.8f);
+            Puff(c, 0f, 0.8f, Tex.Fire, Env.Perc(0.02f, 0.7f), 0.7f);
+            c.Medium.Tone(c, 0.02f, c.Deg(stars[Math.Clamp(stage, 0, stars.Length - 1)]) + 12f, 0.4f, 0.5f, ToneKind.Accent);
+        }).Staged(5).Vary(1, 0f, 0.5f).Voices(1, 0.2f, 85).Level(0f, -4f).Keyed();
+
+        Row(cleo, "s2.flare.tick", 0.12f, (c, _, _) =>
+        {
+            Puff(c, 0f, 0.1f, Tex.Fire, Env.Perc(0.006f, 0.09f), 0.6f);
+            c.Medium.Tick(c, 0f, 0.6f, 0.4f);
+        }).Staged(4).Vary(2, 0f, 1f).Voices(2, 0.05f, 50).Level(-7f, -10f).Keyed(0, 1);
+
+        Attack(cleo, "s2.flare", 0.1f, (c, _, _) =>
+        {
+            c.Medium.Tick(c, 0f, 0.6f, 0.5f);
+            Puff(c, 0f, 0.09f, Tex.Fire, Env.Perc(0.004f, 0.08f), 0.5f);
+        }).Vary(2, 1.5f, 1.5f).Voices(2, 0.06f, 45).Level(-8f, -10f);
+
+        // The Duat Gate: pitch falling into a deep hum as the hole opens.
+        Row(cleo, "ult.cast", 1.1f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.9f, T(c, 12f), T(c, -24f), 0.6f);
+            Puff(c, 0.1f, 0.9f, Tex.Rumble, Env.Swell(0.2f, 0.4f, 0.3f), 0.6f);
+            c.Medium.Bass(c, 0.3f, T(c, -24f), 0.8f, 0.5f);
+        }).Vary(1, 0f, 0f).Voices(1, 1f, 90).Level(0f, -4f).Keyed();
+
+        // While it stands: a low hum that wavers.
+        Row(cleo, "ult.blackhole", 2f, (c, _, _) =>
+        {
+            c.Medium.Bass(c, 0f, T(c, -24f), c.Body, 0.45f);
+            Puff(c, 0f, c.Body, Tex.Rumble, Env.Swell(0.4f, c.Body - 0.8f, 0.4f), 0.35f);
+            c.Medium.Pad(c, 0f, T(c, -11f), c.Body, 0.12f);    // a minor second against the fundamental's octave
+        }).Looping(0.15f, 0.4f).Voices(1, 0f, 70).Level(-9f, -10f);
+
+        // A body falls in: air sucked down, a soft low thump.
+        Row(cleo, "ult.swallow", 0.45f, (c, stage, _) =>
+        {
+            c.Medium.Whoosh(c, 0f, 0.4f, 1f, 0.2f, 0.7f);
+            c.Medium.Sweep(c, 0f, 0.35f, T(c, 7f), T(c, -12f), 0.35f);
+            c.Medium.Thump(c, 0.3f, 0.5f, 0.5f);
+        }).Staged(2).Vary(2, 0.6f, 1f).Voices(2, 0.1f, 75).Level(-3f, -7f).Keyed();
+
+        // A white hole: light pouring out — an upward bloom, bright notes, a thump.
+        Row(cleo, "ult.whitehole", 0.8f, (c, stage, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.8f, 0.9f);
+            c.Medium.Whoosh(c, 0f, 0.4f, 0.2f, 1f, 0.8f);
+            c.Medium.Sweep(c, 0f, 0.4f, T(c, -12f), T(c, 12f), 0.4f);
+            c.Medium.Tone(c, 0.05f, c.Deg(4) + 12f, 0.5f, 0.5f, ToneKind.Accent);
+            c.Medium.Tone(c, 0.08f, c.Deg(0) + 24f, 0.4f, 0.3f);
+        }).Staged(2).Vary(2, 0.3f, 1f).Voices(2, 0.1f, 85).Level(0f, -4f).Keyed();
+
+        Attack(cleo, "ult.whitehole", 0.18f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.8f, 0.9f);
+            c.Medium.Tick(c, 0f, 0.7f, 0.4f);
+        }).Vary(2, 1f, 1.5f).Voices(2, 0.05f, 70);
+
+        // Her five stars leave the white hole: her motif, once, up.
+        Row(cleo, "ult.burst", 0.5f, (c, _, _) =>
+        {
+            int[] motif = MotifOf(cleo);
+            for (int i = 0; i < motif.Length; i++)
+                c.Medium.Tone(c, i * 0.05f, T(c, motif[i] + 12f), 0.2f, 0.45f, i == motif.Length - 1 ? ToneKind.Accent : ToneKind.Short);
+        }).Vary(1, 0f, 0f).Voices(1, 0.2f, 70).Level(-4f, -8f).Keyed();
+
+        // The laser's warning: a whine rising over its 0.6 s, ticking faster.
+        Row(cleo, "ult.laser.warn", 0.6f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.6f, T(c, 12f), T(c, 31f), 0.35f);
+            for (float at = 0f, gap = 0.12f; at < 0.58f; at += gap, gap *= 0.78f) c.Medium.Tick(c, at, 0.9f, 0.35f);
+        }).Vary(1, 0f, 0.5f).Voices(2, 0.1f, 80).Level(-5f, -9f).Keyed();
+
+        // It fires: a sharp bright zap over a heavy thump.
+        Row(cleo, "ult.laser.fire", 0.5f, (c, _, _) =>
+        {
+            Gen.Fm(c.Buf, c.Sr, 0, c.S(0.4f), Dsp.MidiToHz(c.Deg(4) + 24f), 1.5f, 6f, 0.15f, Env.Perc(0.002f, 0.38f), 0.5f);
+            c.Medium.Thump(c, 0f, 0.9f, 0.9f);
+            c.Medium.Whoosh(c, 0f, 0.3f, 0.9f, 0.6f, 0.6f);
+        }).Vary(2, 0.4f, 1f).Voices(2, 0.1f, 85).Level(0f, -4f).Keyed();
+
+        Attack(cleo, "ult.laser", 0.16f, (c, _, _) =>
+        {
+            c.Medium.Tick(c, 0f, 1f, 0.6f);
+            Puff(c, 0f, 0.14f, Tex.Fire, Env.Perc(0.004f, 0.12f), 0.5f);
+        }).Vary(2, 1f, 1.5f).Voices(3, 0.04f, 70);
+
+        Row(cleo, "ult.flick", 0.2f, (c, _, _) =>
+        {
+            Gen.Fm(c.Buf, c.Sr, 0, c.S(0.18f), Dsp.MidiToHz(c.Deg(4) + 24f), 2f, 2f, 0.05f, Env.Perc(0.004f, 0.16f), 0.3f);
+        }).Vary(2, 0.5f, 1f).Voices(2, 0.05f, 50).Level(-8f, -12f).Keyed();
+
+        // It closes: the pitch falls away to nothing.
+        Row(cleo, "ult.close", 0.7f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.6f, T(c), T(c, -24f), 0.5f);
+            c.Medium.Whoosh(c, 0f, 0.5f, 0.7f, 0.1f, 0.5f);
+        }).Vary(1, 0f, 0f).Voices(1, 0.5f, 75).Level(-3f, -7f).Keyed();
+
+        // The ring is full but the gate will not open here (inside another realm).
+        Row(cleo, "ult.refused", 0.2f, (c, _, _) =>
+        {
+            c.Medium.Tick(c, 0f, 0.3f, 0.6f);
+            c.Medium.Tick(c, 0.08f, 0.2f, 0.5f);
+        }).Vary(1, 0f, 0f).Voices(1, 0.3f, 60).Level(-8f, -10f);
+
+        // Royal Audience: she arrives as a chord; foes kneel to a soft thump.
+        Row(cleo, "switch.land", 0.7f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.5f, 0.6f);
+            c.Medium.Tone(c, 0f, c.Deg(0) + 12f, 0.6f, 0.4f, ToneKind.Long);
+            c.Medium.Tone(c, 0.04f, c.Deg(2) + 12f, 0.55f, 0.35f, ToneKind.Long);
+            c.Medium.Tone(c, 0.08f, c.Deg(4) + 12f, 0.5f, 0.4f, ToneKind.Accent);
+        }).Vary(1, 0f, 0.5f).Voices(1, 0.5f, 80).Level(-2f, -7f).Keyed();
+
+        Attack(cleo, "switch.land", 0.14f, (c, _, _) =>
+        {
+            c.Medium.Thump(c, 0f, 0.5f, 0.7f);
+            c.Medium.Tick(c, 0f, 0.4f, 0.3f);
+        }).Vary(2, 1f, 1.5f).Voices(2, 0.05f, 60);
+
+        Row(cleo, "ult.ready", 0.7f, (c, _, _) =>
+        {
+            int[] motif = MotifOf(cleo);
+            for (int i = 0; i < motif.Length; i++)
+                c.Medium.Tone(c, i * 0.14f, T(c, motif[i]), 0.3f, 0.7f, i == motif.Length - 1 ? ToneKind.Accent : ToneKind.Short);
         }).Vary(1, 0f, 0f).Voices(1, 1f, 80).Level(-3f, -8f).Keyed();
     }
 

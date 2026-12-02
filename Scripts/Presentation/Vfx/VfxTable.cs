@@ -170,6 +170,14 @@ public static class VfxTable
         .Add("pomegraknight", "ba", Hit("pome_slash_hit"))
         .Add("pomegraknight", "s1.tornado", Hit("pome_tornado_hit", 0.9f, VfxElement.Fire, ownerColours: false, flourishOneIn: 0))
         .Add("pomegraknight", "s2.seed", Hit("pome_seed_hit", 0.85f))
+        // Cleopastar (v0.15, Cleopastar.gdd v3): a star's blast, a glider's, the sun's burn, the
+        // white hole, the laser and her landing — gold on gold with her teal, light not impact.
+        .Add("cleopastar", "ba.star", Hit("cleo_star_hit", 0.9f, VfxElement.Light))
+        .Add("cleopastar", "s1.glide", Hit("cleo_glide_hit", 1.05f, VfxElement.Light))
+        .Add("cleopastar", "s2.flare", Hit("cleo_flare_hit", 0.85f, VfxElement.Fire, ownerColours: false, flourishOneIn: 0))
+        .Add("cleopastar", "ult.whitehole", Hit("cleo_whitehole_hit", 1.2f, VfxElement.Light, flourishOneIn: 0))
+        .Add("cleopastar", "ult.laser", Hit("cleo_laser_hit", 1.3f, VfxElement.Light, flourishOneIn: 0))
+        .Add("cleopastar", "switch.land", Hit("cleo_audience_hit", 0.8f, VfxElement.Light, flourishOneIn: 0))
         // PumpKing — the head, and the roster's heaviest beat.
         .Add("pumpking", "ba.head", Hit("pumpking_head_hit"))
         .Add("pumpking", "ba.explode", Hit("pumpking_blast_hit", 1.2f))
@@ -380,6 +388,101 @@ public static class VfxTable
         })
         // Any projectile that dies on terrain and has no row of its own.
         .Add(CueOwners.Projectile, "s2.seed.expire", new VfxDef { Id = "projectile_expire", Archetype = VfxArchetype.ExpirePop, Size = 7f, Priority = VfxPriority.Cosmetic })
+
+        // ── Cleopastar (v0.15, Cleopastar.gdd v3 "Feedback") ───────────────────
+        // Her star, sun, blackhole, white hole and laser draw themselves; these rows are the
+        // beats around them, in her poster medium, her gold and teal.
+        .Add("cleopastar", "ba.shot", new VfxDef
+        {
+            Id = "cleo_flick", Archetype = VfxArchetype.Trail, Size = 18f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic,
+        })
+        .Add("cleopastar", "ba.star.burst", new VfxDef
+        {
+            // To exactly its 2 m blast. A glider's (variant 1) is brighter and has a second ring.
+            Id = "cleo_star_burst", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Light,
+            Priority = VfxPriority.Confirm, ScaleJitter = 0f, Variants = 3,
+            Modifiers = new[] { new VfxModifier { Stage = 1, Scale = 1.05f, Count = 1.4f, Flags = VfxFlags.Double } },
+        })
+        .Add("cleopastar", "ba.star.fade", new VfxDef
+        {
+            Id = "cleo_star_fade", Archetype = VfxArchetype.ExpirePop, Size = 6f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic,
+        })
+        .Add("cleopastar", "s1.cast", new VfxDef
+        {
+            Id = "cleo_decree_cast", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.2f, Follow = true,
+            Anchor = -1f, Element = VfxElement.Light, Priority = VfxPriority.Confirm,
+        })
+        .Add("cleopastar", "s2.cast", new VfxDef
+        {
+            Id = "cleo_ra_cast", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.4f, Follow = true,
+            Element = VfxElement.Fire, OwnerColours = false, Priority = VfxPriority.Confirm,
+        })
+        .Add("cleopastar", "s2.recast", new VfxDef
+        {
+            Id = "cleo_ra_recast", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 0.9f, Follow = true,
+            Anchor = -1f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic,
+        })
+        .Add("cleopastar", "s2.absorb", new VfxDef
+        {
+            // A star taken into the sun: a closing ring and a glint, bigger as it grows.
+            Id = "cleo_absorb", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.8f, Flags = VfxFlags.Reverse,
+            Element = VfxElement.Light, Priority = VfxPriority.Confirm, ScaleJitter = 0f,
+            Layers = new[] { new VfxDef { Id = "cleo_absorb_glint", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.2f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic } },
+        })
+        .Add("cleopastar", "s2.flare", new VfxDef
+        {
+            // The sun bursting: to exactly its burn's reach.
+            Id = "cleo_flare", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Fire,
+            OwnerColours = false, Flags = VfxFlags.Big, Priority = VfxPriority.Critical, ScaleJitter = 0f,
+        })
+        .Add("cleopastar", "s2.flare.tick", new VfxDef
+        {
+            Id = "cleo_flare_tick", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Fire,
+            OwnerColours = false, Priority = VfxPriority.Confirm, ScaleJitter = 0f, RotJitterDeg = 0f,
+        })
+        .Add("cleopastar", "ult.cast", new VfxDef
+        {
+            Id = "cleo_duat_cast", Archetype = VfxArchetype.Cast, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.6f, Follow = true,
+            Element = VfxElement.Light, Priority = VfxPriority.Critical,
+        })
+        .Add("cleopastar", "ult.swallow", new VfxDef
+        {
+            // A body falls in: a ring closing on the hole, its pieces drawn inward.
+            Id = "cleo_swallow", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Scale = 2.4f,
+            Flags = VfxFlags.Reverse | VfxFlags.Converge, Element = VfxElement.Light, Priority = VfxPriority.Critical, ScaleJitter = 0f,
+        })
+        .Add("cleopastar", "ult.whitehole", new VfxDef
+        {
+            // A rider comes out: the blast to exactly its 3 m, light pouring outward.
+            Id = "cleo_whitehole", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Light,
+            Flags = VfxFlags.Big, Priority = VfxPriority.Critical, ScaleJitter = 0f,
+        })
+        .Add("cleopastar", "ult.burst", new VfxDef
+        {
+            // Her five stars leaving the white hole: one fan for all five.
+            Id = "cleo_burst_fan", Archetype = VfxArchetype.Trail, Size = 44f, Element = VfxElement.Light, Priority = VfxPriority.Confirm,
+        })
+        .Add("cleopastar", "ult.laser.fire", new VfxDef
+        {
+            // The laser draws its beam; this is the flash at its source.
+            Id = "cleo_laser_flash", Archetype = VfxArchetype.Burst, Size = 26f, Element = VfxElement.Light, Priority = VfxPriority.Critical,
+        })
+        .Add("cleopastar", "ult.flick", new VfxDef
+        {
+            Id = "cleo_void_flick", Archetype = VfxArchetype.Trail, Size = 22f, Element = VfxElement.Light, Priority = VfxPriority.Cosmetic,
+        })
+        .Add("cleopastar", "ult.close", new VfxDef
+        {
+            Id = "cleo_duat_close", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.5f, Flags = VfxFlags.Reverse,
+            Element = VfxElement.Light, Priority = VfxPriority.Confirm, ScaleJitter = 0f,
+        })
+        .Add("cleopastar", "switch.land", new VfxDef
+        {
+            // Royal Audience: a ring of light out to exactly its 3.5 m, and a glint at her crown.
+            Id = "cleo_audience", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Light,
+            Priority = VfxPriority.Critical, ScaleJitter = 0f, RotJitterDeg = 0f,
+            Layers = new[] { new VfxDef { Id = "cleo_audience_crown", Archetype = VfxArchetype.Shine, SizeFrom = VfxSizeFrom.BodyRadius, Scale = 1.1f, Follow = true, Anchor = -1f, Element = VfxElement.Light, Priority = VfxPriority.Confirm } },
+        })
 
         // ── PumpKing's head ─────────────────────────────────────────────────────
         .Add(CueOwners.Any, "ba.explode", new VfxDef
