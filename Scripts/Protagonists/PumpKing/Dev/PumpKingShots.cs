@@ -27,7 +27,7 @@ public partial class PumpKingShots : Node
     private PumpKing _king;
     private readonly VirtualPad _pad = new();
     private readonly SortedDictionary<int, string> _shots = new();
-    private int _tick, _swapAt = 100, _throwAt = -1, _shiftAt = -1;
+    private int _tick, _swapAt = 100, _throwAt = -1, _shiftAt = -1, _prisonAt = -1;
     private readonly List<CrabFoe> _landingCrabs = new();
     private bool _busy;
 
@@ -78,6 +78,19 @@ public partial class PumpKingShots : Node
             }
             if (_shiftAt > 0 && _tick == _shiftAt + 12) { _pad.Hold(ControlAction.Jump); _pad.Hold(ControlAction.MoveLeft); }
             if (_shiftAt > 0 && _tick == _shiftAt + 40) { _pad.Hold(ControlAction.Jump, false); _pad.Hold(ControlAction.MoveLeft, false); }
+            // The Black Prison: a full ring, Q on a crab 3 m off; its pumpkins fly in his world.
+            if (_shiftAt > 0 && _prisonAt < 0 && _tick >= _shiftAt + 300 && !_king.SoulCommitted)
+            {
+                if (_king.Prison != null) Prison();
+                else if (_tick % 4 == 0)
+                {
+                    if (_tick == _shiftAt + 300) SetDownCrabs(new[] { 3f }, frozen: true);
+                    _king.GainUltCharge(_king.MaxUltCharge);
+                    _pad.Aim = _king.GlobalPosition + new Vector2(Units.Px(3f), 0f);
+                    _pad.Tap(ControlAction.Ult);
+                }
+                if (_tick > _shiftAt + 420) { GD.PushError("PumpKingShots: no prison opened"); _prisonAt = 0; }
+            }
         }
 
         if (_busy || _shots.Count == 0) return;
@@ -93,7 +106,7 @@ public partial class PumpKingShots : Node
         if (image.SavePng(file) != Error.Ok) GD.PushError($"PumpKingShots: could not write {file}");
         else GD.Print($"PumpKingShots: wrote {file}");
         _busy = false;
-        if (_shots.Count == 0 && _shiftAt > 0) GetTree().Quit();
+        if (_shots.Count == 0 && _prisonAt >= 0) GetTree().Quit();
     }
 
     /// <summary>Crabs at these offsets (metres) from the player, on his floor; a frozen one
@@ -139,6 +152,12 @@ public partial class PumpKingShots : Node
     {
         _throwAt = _tick;
         foreach (int dt in new[] { 3, 7, 11, 15, 22 }) _shots[_tick + dt] = $"2_head_t{dt:00}";
+    }
+
+    private void Prison()
+    {
+        _prisonAt = _tick;
+        foreach (int dt in new[] { 70, 100, 130, 160, 190 }) _shots[_tick + dt] = $"4_prison_t{dt:000}";
     }
 
     private void Shift()

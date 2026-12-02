@@ -308,8 +308,10 @@ where you aim, Q again to blink in.
    seven branches to stand on, dead trees, two lanterns and a fence on the far layers, the moon
    and a far castle, fireflies in front. Still to come: the owner's cardboard Halloween houses
    rising from below, and the **vines** the pumpkins grow on and fall from.
-4. **TODO(art) The pumpkins:** growing on a vine, flying, splitting. *Now:* a red disc with two
-   ribs, a blue stem, two lit eyes; split, two dark halves and the light.
+4. **TODO(art) The pumpkins:** growing on a vine, flying, splitting. *Now (v0.15):* each is a small
+   jack-o'-lantern of his own — his head's first still, as wide as the pumpkin, spinning as it
+   flies — hanging from a blue vine while it grows; split, two dark halves and the light (code).
+   *Until v0.15:* a red disc with two ribs.
 5. **TODO(art) The mouth:** PumpKing's signature big mouth opening at the patch's centre for the
    recast. *Now:* a black jack-o'-lantern grin with a yellow glow and four teeth (`PrisonMouth`).
 6. **TODO(art) The blink and the biggest blast:** he is drawn into the mouth, and his head
