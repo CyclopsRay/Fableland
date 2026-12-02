@@ -264,9 +264,9 @@ public partial class PixolotlTimeBubble : Node2D
                 Mathf.Lerp(stroke * 2.5f, stroke, settle));
 
             float r = GrownRadius;
-            DrawCircle(Vector2.Zero, r, new Color(TimeCyan, 0.13f));
-            DrawArc(Vector2.Zero, r, 0f, Mathf.Tau, 72, new Color(HerPink, 0.85f), stroke);
-            DrawArc(Vector2.Zero, r * 0.94f, 0f, Mathf.Tau, 72, new Color(Colors.White, 0.35f), stroke * 0.5f);
+            DrawCircle(Vector2.Zero, r, new Color(TimeCyan, 0.20f));
+            DrawArc(Vector2.Zero, r, 0f, Mathf.Tau, 72, new Color(HerPink, 0.95f), stroke * 1.6f);
+            DrawArc(Vector2.Zero, r * 0.94f, 0f, Mathf.Tau, 72, new Color(Colors.White, 0.5f), stroke * 0.7f);
             return;
         }
 
@@ -274,15 +274,15 @@ public partial class PixolotlTimeBubble : Node2D
         float left = Stage == Phase.Over ? _fade
             : Stage == Phase.Rewinding && _run != null ? 1f - 0.5f * Mathf.Clamp(_run.Rewound / def.UltRewindSeconds, 0f, 1f)
             : 1f;
-        DrawCircle(Vector2.Zero, _radius, new Color(TimeCyan, 0.11f * left));
-        DrawArc(Vector2.Zero, _radius, 0f, Mathf.Tau, 72, new Color(TimeCyan, 0.8f * left), stroke);
+        DrawCircle(Vector2.Zero, _radius, new Color(TimeCyan, 0.17f * left));
+        DrawArc(Vector2.Zero, _radius, 0f, Mathf.Tau, 72, new Color(TimeCyan, 0.9f * left), stroke * 1.6f);
         const int Teeth = 36;
         float turn = -_age * 1.6f;                       // counter-clockwise: the reel runs back
         for (int i = 0; i < Teeth; i++)
         {
             float a = turn + i * Mathf.Tau / Teeth;
             var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            DrawLine(dir * (_radius - Units.ViewPx(10f)), dir * _radius, new Color(HerPink, 0.7f * left), stroke * 0.7f);
+            DrawLine(dir * (_radius - Units.ViewPx(14f)), dir * _radius, new Color(HerPink, 0.85f * left), stroke);
         }
     }
 }

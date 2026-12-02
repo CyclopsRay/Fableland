@@ -387,19 +387,13 @@ public partial class PixolotlKitCheck : Node2D
         await Frames(3);
         Expect(GetTree().Root.FindChild("PixolotlTimeBubble", true, false) == null, "ult: an empty ring started the bubble");
 
-        // She walks 1.4 m left during the cast: the bubble must land where she is THEN.
-        Vector2 lands = at + new Vector2(-M(1.4f), 0f);
-        DestroyObjective near = Dummy(new Vector2(lands.X + M(3f), FloorY - M(0.6875f)));
-        DestroyObjective edge = Dummy(new Vector2(lands.X - M(8.5f), FloorY - M(0.6875f)));
-        DestroyObjective far = Dummy(new Vector2(lands.X + M(11f), FloorY - M(0.6875f)));
-        await Ticks(200);                                  // 3 s and more of tape behind everyone
+        await Ticks(200);                                  // 3 s and more of tape behind her
         float hpWhole = her.CurrentHP;
         her.TakeHit(new HitInfo(60f, Vector2.Zero, 0f), at);     // no flinch: a press made while stunned is lost
         float hpHurt = her.CurrentHP;
 
         her.GainUltCharge(her.MaxUltCharge);
         int cues = _cues.Count, hits = _hits.Count;
-        float nearHp = near.CurrentHp, edgeHp = edge.CurrentHp, farHp = far.CurrentHp;
         pad.Tap(ControlAction.Ult);
         await Frames(2);
         await Until(() => her.UltCharge == 0f, 60);
@@ -410,10 +404,20 @@ public partial class PixolotlKitCheck : Node2D
         Expect(bubble != null && bubble.Stage == PixolotlTimeBubble.Phase.Casting, "ult: no bubble is being cast");
         if (bubble == null) { Retire(her, pad); return; }
 
+        // She walks left during the cast and the bubble must land where she is THEN: the foes
+        // are set out from where she has come to rest, however far that was — 3 m off, 8.5 m
+        // off (its hit circle reaches inside 8 m) and 11 m off.
         pad.Hold(ControlAction.MoveLeft);
         await Ticks(12);
         pad.ReleaseAll();
-        await Ticks(20);
+        await Ticks(14);
+        Vector2 lands = her.GlobalPosition;
+        Expect(at.X - lands.X > M(0.5f), $"ult: she walked {(at.X - lands.X) / M(1f):0.##} m during the cast (the probe's premise)");
+        DestroyObjective near = Dummy(new Vector2(lands.X + M(3f), FloorY - M(0.6875f)));
+        DestroyObjective edge = Dummy(new Vector2(lands.X - M(8.5f), FloorY - M(0.6875f)));
+        DestroyObjective far = Dummy(new Vector2(lands.X + M(11f), FloorY - M(0.6875f)));
+        float nearHp = near.CurrentHp, edgeHp = edge.CurrentHp, farHp = far.CurrentHp;
+        await Ticks(6);
         await Shot("ult_00");
         float grown = bubble.GrownRadius;
         Expect(bubble.GlobalPosition.DistanceTo(her.FeedbackCenter) < M(0.05f),
