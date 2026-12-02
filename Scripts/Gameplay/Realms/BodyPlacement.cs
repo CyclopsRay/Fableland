@@ -45,6 +45,65 @@ public static class BodyPlacement
         return null;
     }
 
+    /// <summary>Up, the sides and the upper diagonals: never down — below a floor is under the map.</summary>
+    private static readonly Vector2[] NotDown =
+    {
+        Vector2.Up, Vector2.Left, Vector2.Right, new(-0.7071f, -0.7071f), new(0.7071f, -0.7071f),
+    };
+
+    /// <summary>
+    /// Where a body coming out of a sub-realm lands (T50 §5; v0.15 review): in open air on the
+    /// battlefield, never inside its ground and never under it. The point itself when the body fits
+    /// there; else the nearest free spot within <paramref name="reach"/> px that is not below the
+    /// point; else straight up to the first free spot — the terrain's surface over a floor however
+    /// thick; else the same up the nearest column, a metre at a time either way, that has one (a
+    /// map's edge can be solid to its top); else the nearest free spot within reach in any
+    /// direction. Every candidate keeps the body's centre inside <paramref name="bounds"/> (the
+    /// battlefield). A body with no shape or world to ask lands on the point.
+    /// </summary>
+    public static Vector2 OpenAirNear(Node2D body, Vector2 point, Rect2 bounds, float reach)
+    {
+        CollisionShape2D shape = null;
+        foreach (Node child in body.GetChildren())
+        {
+            if (child is CollisionShape2D { Shape: not null, Disabled: false } found) { shape = found; break; }
+        }
+        PhysicsDirectSpaceState2D space = body.IsInsideTree() ? body.GetWorld2D()?.DirectSpaceState : null;
+        if (shape == null || space == null) return point;
+
+        var query = new PhysicsShapeQueryParameters2D { Shape = shape.Shape, CollisionMask = 1u << (Units.LayerGround - 1) };
+        Transform2D placed = shape.GlobalTransform;
+        Vector2 offset = placed.Origin - body.GlobalPosition;
+        bool Fits(Vector2 spot)
+        {
+            if (!bounds.HasPoint(spot)) return false;
+            placed.Origin = spot + offset;
+            query.Transform = placed;
+            return space.IntersectShape(query, 1).Count == 0;
+        }
+
+        if (Fits(point)) return point;
+        for (float d = Step; d <= reach; d += Step)
+            foreach (Vector2 dir in NotDown)
+                if (Fits(point + dir * d)) return point + dir * d;
+        for (float y = point.Y - Step; y >= bounds.Position.Y; y -= Step)
+            if (Fits(new Vector2(point.X, y))) return new Vector2(point.X, y);
+        float column = Units.Px(1f), rise = 2f * Step;
+        for (float dx = column; dx <= bounds.Size.X; dx += column)
+        {
+            foreach (float x in new[] { point.X - dx, point.X + dx })
+            {
+                if (x < bounds.Position.X || x > bounds.End.X) continue;
+                for (float y = point.Y; y >= bounds.Position.Y; y -= rise)
+                    if (Fits(new Vector2(x, y))) return new Vector2(x, y);
+            }
+        }
+        for (float d = Step; d <= reach; d += Step)
+            foreach (Vector2 dir in Search)
+                if (Fits(point + dir * d)) return point + dir * d;
+        return point;
+    }
+
     /// <summary>Moves a body, keeping its velocity (`Realms.gdd` §5: momentum is kept).</summary>
     public static void Teleport(Node2D body, Vector2 to)
     {

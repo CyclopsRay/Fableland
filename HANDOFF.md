@@ -10,99 +10,90 @@ shelter, merged from a parallel session), **v0.12.10** (the plantation and the e
 altar in the hub's room), **v0.12.11** (PumpKing's ultimate, the Black Prison, merged from the
 other parallel session), **v0.12.12** (THE VOID's darkness — every item now has its behaviour)
 **v0.12.13** (the owner's answers: the Black Prison's size rule, silenced items, each
-fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`). **Replace this file at every hand-off:** it describes
+fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.15.1 (2026-12-02)
+## 0. Start here — v0.15.9 (2026-12-02)
 
-> **v0.15.2–v0.15.7 (2026-12-02), the protagonist pass — read this first; the rest of §0 is v0.15.1.**
-> On branch `claude/v0-15-protagonist-perf-737039` (worktree of the same name), NOT pushed (`main`,
-> `LocalTimeScale`, origin at v0.15.1). Five sessions' branches merged: Pomegraknight v0.15.2,
-> PumpKing v0.15.3, Pixolotl v0.15.4, Cleopastar v0.15.5, Pixolotl's Shift (the field's tape, Fable)
-> v0.15.6; docs folded v0.15.7. Each session's record: `Docs/_handoff/{pomo,pumpking,pixo,cleo,
-> pixo-rewind}.md`. Checks at v0.15.6 (scratch HOME): build 0/0; boss 386; testing 90; flow 100;
-> audio 1206 (8.57 of 9.00 MB; the budget was raised from 8 MB in v0.15.3, `Audio.gdd` §15);
-> VFX 1726; feedback 246; anim 247; PixolotlKit 49; Pome 27; Cleopastar 43; realm 42; zone6 115;
-> content 3419; run 2163. The owner asked not to be contacted until all was finished, then to
-> discuss the decisions. **Left when the usage limit hit:** read the two review agents' findings (or
-> rerun a review) and fix real bugs; rewrite this §0; publish
-> `Docs/_handoff/lead/v015_review_page.html` as an Artifact (its `img/...` paths map to
-> `Docs/_handoff/<session>/` files; capabilities `{db: {}}`, answers in collection `answers`) and
-> give the owner the link; then ask about landing and pushing.
+*v0.15 is the owner's protagonist pass. Their brief (2026-12-02) ran as five parallel sessions, and
+their words were: "You are in charge of everything, and don't need to communicate with me until
+everything is finished. After that, let's discuss what decision you made." Everything below is
+landed on the integrator branch and NOT pushed. Start the discussion from the review page. §0a is
+the v0.14 line, §0b v0.13; §1 onward is older.*
 
-*The owner closed v0.14 on 2026-12-01: "All map finished? Let's merge and push. After everything,
-version bump to 0.15." This section is the state of the game at v0.15.0, plus v0.15.1's image route
-(the bullet after **Where**). §0a is the v0.14 line as it landed, §0b the v0.13 line; §1 onward is
-older.*
-
-- **Where:** `main` = v0.15.1, landed 2026-12-02 on the owner's "Yes, land it". It is not pushed:
-  `LocalTimeScale` and origin stay at v0.15.0 until the owner's word. The main checkout `/Users/cyclops/fableland`
-  (on `LocalTimeScale`) holds the owner's uncommitted `project.godot` and untracked art
-  (`Assets/Arts/`, `Pomegraknight/Poster/`, `pome_idle/Pomo_initial.png`): never touch them; when no
-  incoming commit touches them a plain `git merge --ff-only` there keeps them, and `main` (checked out
-  nowhere) moves with `git fetch . LocalTimeScale:main`. v0.14's integrator branch was
-  `claude/vanilla-kingdom-map-variants-8593bf`.
-- **v0.15.1 — pictures without Tripo** (2026-12-02):
-  - GPT Image 2.5 is called through OpenAI's API by `Tools/openai_image/openai_image.py`
-    (manual: `Docs/Art/OpenAIImages.md`). It uses the same recipes and filing as the Tripo route.
-  - Cost: about $0.05 a picture at high, against Tripo's 20 credits ($0.13–0.20); half that as a
-    batch.
-  - The key is `.secrets/openai_api_key`. Credit is prepaid; the owner tops it up.
-  - The first run's verdict: Sunburst (the default) for everything, `--quality xhigh` for layer
-    cuts. Run `plan` before every `run`.
-  - Branch: `claude/tripo-credits-image-alternatives-1b8a85`. No session is left out.
-- **What v0.14 delivered** (details in §0a and `Migration.md` §0):
-  - **Map format 4 and the editor rework** (`Docs/MapObjects.gdd`): objects placed anywhere, each kind
-    carrying its own drawn colliders (polygon, polyline, arc, bezier, function), parts, sockets,
-    motion on the fight clock (per copy: `PhaseSec`, `PartMotions`, `follows`), behaviours
-    (temporary, springboard, shake, bell, breakable), screens and sky cover, map events (the tsunami
-    on calm or linger), sealed bounds, a bed under every water. The editor: an Objects mode, the
-    collider studio and `objectkit`, the classified object library (a catalogue per realm, filters,
-    variant families), a paint-program layout (icon rail, right-column tabs, no bottom dock, layer
-    settings behind a ⚙), and buildings you pass in front of with one-way tops.
-  - **The VK art in look C:** 81 objects as 85 kinds (`Assets/Objects/VanillaKingdom/`), the four
-    approved area concepts, backdrop sets Beach, Hill, Orchard, Garden (beside Town, Castle), grounds
-    `vk_sand`, `vk_grass`, `vk_terrace` (beside `vkt_quay`, `vkc_walk`), each with its slope block.
-  - **The VK map pool** (`Docs/VanillaKingdomMaps.gdd`, built by `Tools/realm_maps/build_vk_maps.py`):
-    S1 Sunset Beach, S2 Harbour Quay, L1 Fishermen's Row, L2 Market Day, L3 Pomegranate Orchard,
-    H1 Windmill Hill, H2 Bell Terraces, H3 Arcade & Canal, B1 Castle Sea Wall, B2 The Royal Garden,
-    plus compact variants of S2, L2, H2, B2 (`*_compact`). The eleven old VK maps are retired; the
-    owner's four old VK saved maps sit in `user://maps_archive_vk_2026-12-01/` (README there).
-- **Open, for the owner:**
-  - **Choose** between each map and its compact copy (S2, L2, H2, B2; side-by-side pictures in
-    `Docs/VanillaKingdomMaps/maps/variants/`); both stay in the pool until then.
-  - The design questions Q1–Q5 were never answered (the review page
-    https://claude.ai/artifact/AxRkTb9JPkbEXPgmCt9Wjz holds no answers): the maps use the proposed ones.
-  - **Ground dressing** (proposed 2026-12-01, not started): painted pieces placed over the tiles —
-    overhangs, tufts, rocks, roots, vines, stairs, shells — one sheet per ground (~100 of the 240 Tripo
-    credits), optionally richer tile bodies; a fully painted ground at most for one hero spot.
-  - Smaller: H1's slopes are steps (lay `ground.vk_grass_slope`); the run check does not walk claim
-    points; the Orchard backdrop shows a second sun; Testing's last setup picked an archived map;
-    small props read small (sandcastles, crab pots, the campfire); the washing lines stand on posts.
-  - Still open from v0.13 (§0b): the title page's placeholders, the save book's notes, Testing's
-    "no extra foes" switch, the audio check's leak at exit.
-  - The API route:
-    - `--background opaque` (for sheets an `aikit` cutter keys) has not been tried on a real call.
-    - The API windmill (`apicompare/`, hub 14.3 m up) is a test and was not swapped into the game.
-- **Sessions:** none working. All landed and idle, each kept until the owner says it can go:
-  `map-objects` (`claude/map-objects-engine-5cb372`), `vk-art-kit` (`claude/vk-art-kit-aaf05d`),
-  `object-library` (`claude/object-library-f50efd`), the two motion sessions
-  (`claude/unruffled-robinson-908355`, `claude/quizzical-sammet-0a796b`), `vk-maps`
-  (`claude/vk-maps-5e5338`). The app reuses old worktree folders for new branches: read
-  `git worktree list`.
+- **Where:** branch `claude/v0-15-protagonist-perf-737039` (worktree of the same name) = v0.15.9.
+  `main`, `LocalTimeScale` and origin stay at v0.15.1 `344ba97` until the owner's word ("land it",
+  "push"). The main checkout `/Users/cyclops/fableland` (on `LocalTimeScale`) holds the owner's
+  uncommitted `project.godot` and untracked art, including the Rika take
+  `Pome_tornado/rika_b6cdf7d3.png` (v0.15 copied it to a new path, `Pome_tornado/_rika/tornado_owner.png`,
+  so nothing collides): never touch them. v0.15.2–9 touch neither, so a plain `git merge --ff-only`
+  there keeps them, and `main` (checked out nowhere) moves with `git fetch . LocalTimeScale:main`.
+- **The owner's review page:** https://claude.ai/artifact/UQepfySUxZR8bAgtaHF7De — what each
+  character does now, the captures, and every v0.15 decision with Keep / Change and a note, saved in
+  the page's database (collection `answers`, one document per decision id: `{choice, note, at}`).
+  Read it with ArtifactData before interpreting a short reply. Source:
+  `Docs/_handoff/lead/v015_review_page.html` (its `img/<kit>/…` paths map to `Docs/_handoff/<session>/`).
+- **What v0.15 delivered** (records in `Docs/_handoff/{pomo,pumpking,pixo,pixo-rewind,cleo}.md`,
+  history in `Migration.md` §0):
+  - **Pomegraknight** (v0.15.2): the owner's Rika take as her Fire Tornado (in / loop / out); she
+    moves and jumps while spinning; seeds rise 5.4 m; burning seeds light fire patches; Pomegranate
+    Drop on Tab; Pome Grenade (a proposed ult). `PomeCheck`.
+  - **PumpKing** (v0.15.3): the head-on-body plan only (`Docs/Art/PumpKingHead.md`, contact sheets);
+    the head bursts on first contact (air burst on BA again); Shift = the head blown at once, then a
+    4 s invincible soul; Make Way for the King on Tab.
+  - **Pixolotl** (v0.15.4): 7 m/s; bubbles reach foes at 2 m, touch ground with a 0.4 m core, pass
+    platforms; her bubble art; Burbuja de Llegada on Tab; a floating fall; Tiempo Muerto (a proposed
+    ult). `PixolotlKitCheck`.
+  - **Pixolotl's Shift** (v0.15.6, built on Fable at medium effort as asked): the field's tape, a
+    continuous rewind of everything that moves, never past her show-up; a shot wound past its launch
+    is unspawned; outcomes are never undone. `ProbeTheTape` in the boss check.
+  - **Cleopastar** (v0.15.5, review fixes v0.15.9): 7 m/s; small stars through platforms; the Eye of
+    Ra (E, a sun that draws stars and foes in); the Duat Gate (Q, a blackhole sub-realm at ratio 0.5,
+    windows on black, starlight, a white hole, her laser from inside); Royal Audience on Tab.
+    `CleopastarCheck`.
+  - Every kit but Sifu Pangda's: a VFX and a sound row for every cue; the missing bullet art drawn
+    (no image credits spent). Sifu Pangda is untouched (his rework is next).
+  - **Integrator:** a virtual `CharacterController.OnSwitchedIn()`; the audio budget 8 → 9 MB
+    (`Audio.gdd` §11, §15); two read-only Fable reviews of the merged kits, their findings fixed in
+    v0.15.8 (PumpKing's soul momentum, shove poise, burns on invincible foes, seals on props) and
+    v0.15.9 (Cleopastar's seven, by her session: Duat exits in open air, props don't ride, no
+    nesting, a freed rider at the close, Royal Audience after hydration, a laser that cannot reach is
+    refused, her cooldowns across a Tab); three flaky probes made robust; the shared docs folded
+    (v0.15.7).
+- **Open, for the owner** (the page's "Still open"): landing and pushing; building PumpKing's head
+  plan; the two proposed ultimates; nobody has heard the new sounds; art notes (PumpKing's explode
+  clip shows a teal halo late, his soul body ~20 % small, no seed-throw pose for Pomegraknight,
+  Cleopastar's body art rework untouched); a faster boss PumpKing lob; the rewind's unprobed hooks
+  (vajra, Styx tide, DD) and a rewind with a realm open; a foe already dashing finishes through a
+  Tiempo Muerto seal (foes let started skills finish through any stun); higher seeds clip platforms
+  above her; Sifu Pangda's rework (his sounds will need the party-only sound loading, `Audio.gdd` §14).
+- **Still open from v0.14** (§0a): choose between each of S2, L2, H2, B2 and its compact copy
+  (`Docs/VanillaKingdomMaps/maps/variants/`); Q1–Q5 unanswered (https://claude.ai/artifact/AxRkTb9JPkbEXPgmCt9Wjz);
+  ground dressing (proposed, not started); smaller: H1's slopes are steps, the run check does not
+  walk claim points, the Orchard backdrop's second sun, Testing's last setup picked an archived map,
+  small props read small, the washing lines' posts. From v0.13 (§0b): the title page's placeholders,
+  the save book's notes, Testing's "no extra foes" switch, the audio check's leak at exit.
+- **v0.15.1, pictures without Tripo:** GPT Image 2.5 through OpenAI's API
+  (`Tools/openai_image/openai_image.py`, manual `Docs/Art/OpenAIImages.md`), the key in
+  `.secrets/openai_api_key`, about $0.05 a picture at high; `plan` before every `run`;
+  `--background opaque` for `aikit` cutters untried; the API windmill (`apicompare/`) is a test, not
+  swapped in. No v0.15 session spent on it.
+- **Sessions:** five, all idle, each kept until the owner says it can go: `pomo`
+  (`claude/v015-pomo-733a20`), `pumpking` (`claude/v015-pumpking-9cad91`), `pixo`
+  (`claude/v015-pixo-0a1deb`), `cleo` (`claude/v015-cleo-121153`), `pixo-rewind`
+  (`claude/v015-pixo-rewind-f62841`, Fable). Their worktrees are `.claude/worktrees/v015-*`. The
+  older sessions of §0a are idle too. The app reuses old worktree folders: read `git worktree list`.
 - **How work lands:** a session commits unversioned on its own branch with its text in
   `Docs/_handoff/<name>.md`; the integrator merges `--no-ff` in a commit carrying the version trio,
   `KNOWLEDGE.md`, `Migration.md`, `HANDOFF.md`, checks the merged tree under a scratch `HOME` (a new
-  worktree needs `Godot --headless --path . --import` first — `*.import` is git-ignored, and a copied
-  `.godot` is not an import), and pushes `main` and `LocalTimeScale` on the owner's word.
-- **Checks at v0.15.0** (v0.14.7–v0.14.8 trees, scratch `HOME`): build 0 warnings, 0 errors; content
-  3419; run 2163; boss 298; testing 90; editor 90; studio 27.
-- **Checks at v0.15.1** (it changes Tools, Docs and the version trio only):
-  - build 0 warnings, 0 errors;
-  - the image tool's offline test: 46 checks, plus 5 for an empty balance;
-  - its first real run: 14 pictures for $0.95.
-- **Usage:** Fable's weekly limit is used up until 2026-12-04 22:00 local; the all-models weekly was
-  near 90 % on 2026-12-01. Sessions run on Opus 5.5 (one started from an Opus session inherits it).
+  worktree, and any merge that brings art, needs `Godot --headless --path . --import` first), and
+  pushes `main` and `LocalTimeScale` on the owner's word.
+- **Checks at v0.15.9** (scratch HOME, headless): build 0 warnings, 0 errors; BossFightCheck 390;
+  TestingCheck 90; RunWalkCheck 2163; FlowCheck 100; FeedbackCheck 246; VfxCheck 1726; AudioCheck
+  1206 (8.57 of 9.00 MB); PixolotlAnimCheck 247; PixolotlKitCheck 49; PomeCheck 27;
+  CleopastarCheck 64; RealmCheck 44; Zone6Check 115; MapContentCheck 3419.
+- **Usage:** Pro plan. The pass ran four Opus sessions, one Fable session and two Fable review
+  agents; a 5-hour window was reached once near the end.
 
 ## 0a. The v0.14 line as it landed — the editor rework, the VK art and the ten maps (2026-11-30 → 12-01)
 

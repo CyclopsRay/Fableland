@@ -6,7 +6,10 @@ using System.IO;
 using System.Threading.Tasks;
 using Godot;
 using Fableland.Data;
+using Fableland.MapCreation.Data;
+using Fableland.MapCreation.Runtime;
 using Fableland.Realms;
+using Fableland.Run;
 
 /// <summary>
 /// Cleopastar's v0.15 kit, headless (Docs/Cleopastar.gdd v3): her 7 m/s; a star crossing a one-way
@@ -74,6 +77,10 @@ public partial class CleopastarCheck : Node2D
             await ProbeDuat();
             await ProbeDuatRefused();
             await ProbeLanding();
+            await ProbeTabRoundTrip();
+            // Last: these build real maps, and the battlefield's rectangle becomes theirs.
+            await ProbeRealMapExits("res://Maps/vk_pomegranate_orchard.json", props: true);
+            await ProbeRealMapExits("res://Maps/loongs_nest_high_ground.json", props: false);
         }
         catch (Exception e)
         {
@@ -515,6 +522,21 @@ public partial class CleopastarCheck : Node2D
         Expect(targetHp - target.CurrentHp >= CleoLaser.Damage - 1f,
             $"duat: the laser crosses the map through a wall for {CleoLaser.Damage} ({targetHp - target.CurrentHp:0} dealt, laser {Mm(laser?.Length ?? 0f)} m long)");
 
+        // Swum past the battlefield's projection and aiming away, her shot would cross nothing:
+        // refused, and free (v0.15 review #6).
+        await Until(() => cleo.CanThrow, 150);
+        BodyPlacement.Teleport(cleo, new Vector2(duat.Space.Anchor.X + (M(-10f) - duat.MainAnchor.X) * duat.Ratio, cleo.GlobalPosition.Y));
+        await Ticks(2);
+        int glows = cleo.Glows;
+        var before = new HashSet<CleoLaser>(All<CleoLaser>(stage));
+        pad.Aim = cleo.GlobalPosition + Vector2.Left * M(10f);
+        pad.Tap(ControlAction.Attack);
+        await Ticks(10);
+        int fresh = 0;
+        foreach (CleoLaser beam in All<CleoLaser>(stage)) if (!before.Contains(beam)) fresh++;
+        Expect(cleo.Glows >= glows && fresh == 0,
+            $"duat: a laser that would cross no battlefield is refused and costs nothing (Glows {glows} → {cleo.Glows}, {fresh} new laser(s))");
+
         // Her way out: a white hole and five Gliding stars — counted on the tick she lands.
         int stars = 0;
         for (int i = 0; i < 260 && Realm.Of(cleo) == duat; i++) await Ticks(1);
@@ -522,14 +544,25 @@ public partial class CleopastarCheck : Node2D
         Expect(Realm.Of(cleo) == null && stars == CleoBlackhole.BurstStarCount,
             $"duat: she comes out with {CleoBlackhole.BurstStarCount} Gliding stars ({stars}; {(Realm.Of(cleo) == null ? "out" : "still in")})");
 
-        // A crab swallowed late comes out when it closes, at 10 s.
+        // Two crabs swallowed late: one is freed on the tick before the hole closes (a death, a
+        // Tab), the other comes out at the close (v0.15 review #4: a member freed there threw in
+        // the close and left an invisible realm swallowing bodies at the hole's last spot).
         CrabFoe late = Crab(stage, CrabOnFloor(hole.GlobalPosition.X + M(1f)), 17);
+        CrabFoe doomed = Crab(stage, CrabOnFloor(hole.GlobalPosition.X - M(1f)), 29);
         await Ticks(3);
-        bool lateIn = Realm.Of(late) == hole.Duat;
-        for (int i = 0; i < 900 && hole.Standing; i++) await Ticks(1);
+        RealmInstance closing = hole.Duat;
+        bool lateIn = closing != null && Realm.Of(late) == closing && Realm.Of(doomed) == closing;
+        while (hole.Standing && hole.Age + Tick < CleoBlackhole.LifeSeconds - 1e-4f) await Ticks(1);
+        Vector2 lastSpot = hole.GlobalPosition;
+        if (IsInstanceValid(doomed)) doomed.Free();
+        for (int i = 0; i < 30 && hole.Standing; i++) await Ticks(1);
         await Ticks(2);
-        Expect(lateIn && Realm.Of(late) == null && hole.Age <= CleoBlackhole.LifeSeconds + 0.1f,
-            $"duat: it closes at {CleoBlackhole.LifeSeconds} s and everyone comes out (late crab {(lateIn ? "in" : "never in")}, now {(Realm.Of(late) == null ? "out" : "in")}, age {hole.Age:0.00})");
+        Expect(lateIn && Realm.Of(late) == null && closing != null && !closing.IsOpen && !RealmInstance.Active.Contains(closing)
+               && hole.Age <= CleoBlackhole.LifeSeconds + 0.1f,
+            $"duat: it closes at {CleoBlackhole.LifeSeconds} s, everyone comes out, a member freed just before is skipped (late crab {(lateIn ? "in" : "never in")}, now {(Realm.Of(late) == null ? "out" : "in")}, realm {(closing != null && closing.IsOpen ? "still open" : "closed")}, age {hole.Age:0.00})");
+        CrabFoe passer = Crab(stage, CrabOnFloor(lastSpot.X), 31);
+        await Ticks(4);
+        Expect(Realm.Of(passer) == null, "duat: once it has closed, nothing is swallowed where it stood");
         await Seconds(CleoBlackhole.CollapseSeconds + 0.1f);
         Expect(!IsInstanceValid(hole) && CleoBlackhole.Active.Count == 0, "duat: once collapsed the blackhole is gone");
         GD.Print($"  cleo     duat gate      born {Mm(born)} m ahead, {Mm(drift)} m/s; a crab rode {rode:0.00} s with no gravity and came out through a white hole; she swam {Mm(inside)} m = {Mm(outside)} m outside, her laser hit through a wall, she came out with {stars} gliding stars; closed at 10 s");
@@ -542,15 +575,25 @@ public partial class CleopastarCheck : Node2D
         Node2D stage = Stage();
         Cleopastar cleo = Cleo(stage, OnFloor(M(20f)), out VirtualPad pad);
         await Seconds(0.5f);
-        RealmInstance prison = Realm.Open(stage, RealmTable.BlackPrisonId, cleo.GlobalPosition, M(8f), CombatSide.Foe, "check.prison");
+        // Opened for her own side — PumpKing's prison, and she switched in inside it: she is not
+        // silenced there, so Q is pressed for real (v0.15 review #3: before, this probe's prison
+        // was the enemy's, silenced her, and passed without Q ever running).
+        RealmInstance prison = Realm.Open(stage, RealmTable.BlackPrisonId, cleo.GlobalPosition, M(8f), CombatSide.Player, "check.prison");
         await Ticks(3);
-        Expect(prison != null && Realm.Of(cleo) == prison, "refused: the test prison must take her");
+        Expect(prison != null && Realm.Of(cleo) == prison && !cleo.Silenced, "refused: the test prison must take her, unsilenced");
         cleo.GainUltCharge(cleo.MaxUltCharge);
+        int realms = RealmInstance.Active.Count;
+        string heard = "";
+        void Heard(Cue cue) { if (cue.Owner == "cleopastar" && cue.Action.StartsWith("ult")) heard += cue.Action + " "; }
+        CueBus.Raised += Heard;
         pad.Aim = cleo.GlobalPosition + new Vector2(M(5f), 0f);
         pad.Tap(ControlAction.Ult);
+        await Until(() => heard.Length > 0);
         await Ticks(3);
-        Expect(CleoBlackhole.Active.Count == 0 && cleo.UltCharge >= cleo.MaxUltCharge - 0.5f,
-            "refused: inside another realm Q must open nothing and keep the ring (no nesting)");
+        CueBus.Raised -= Heard;
+        Expect(heard.Contains("ult.refused") && CleoBlackhole.Active.Count == 0 && RealmInstance.Active.Count == realms
+               && cleo.UltCharge >= cleo.MaxUltCharge - 0.5f,
+            $"refused: inside another realm Q must open nothing and keep the ring (no nesting; heard '{heard.Trim()}', {CleoBlackhole.Active.Count} hole(s), ring {cleo.UltCharge:0})");
         prison?.Close();
         await Strike(stage);
     }
@@ -564,12 +607,166 @@ public partial class CleopastarCheck : Node2D
         await Seconds(0.3f);
         Hold(new[] { near, far });
         float nearHp = near.CurrentHp, farHp = far.CurrentHp;
+        // The arena's order on a Tab switch: the hook, then the run's hydration (ATK +50 here) and
+        // her ring (v0.15 review #5: the audience used to strike before both, and lost its charge).
         cleo.NotifySwitchedIn();
-        await Ticks(2);
-        Expect(Mathf.Abs(nearHp - near.CurrentHp - cleo.AudienceDamage) < 0.5f && Mathf.Abs(farHp - far.CurrentHp) < 0.5f,
-            $"landing: a foe within {cleo.AudienceRadiusM} m kneels and takes {cleo.AudienceDamage}; one farther does not ({nearHp - near.CurrentHp:0} / {farHp - far.CurrentHp:0})");
+        cleo.HydrateRun(cleo.MaxHP, 0, 1f, 50, 0);
+        cleo.LoadUltChargeFromState(new ProtagonistState("Cleopastar") { UltCharge = 100f });
+        await Ticks(3);
+        float wanted = cleo.AudienceDamage * 1.5f;
+        Expect(Mathf.Abs(nearHp - near.CurrentHp - wanted) < 0.5f && Mathf.Abs(farHp - far.CurrentHp) < 0.5f,
+            $"landing: a foe within {cleo.AudienceRadiusM} m kneels and takes {wanted} with her run's ATK +50; one farther does not ({nearHp - near.CurrentHp:0} / {farHp - far.CurrentHp:0})");
+        Expect(cleo.UltCharge > 100.5f, $"landing: the charge it earns lands on her loaded ring, not under it (ring {cleo.UltCharge:0.#} of a loaded 100)");
         GD.Print($"  cleo     landing        the near crab took {nearHp - near.CurrentHp:0}, the far one {farHp - far.CurrentHp:0}");
         await Strike(stage);
+    }
+
+    /// <summary>v0.15 review #7: out by Tab and back, a new body of hers adopts her stars (their
+    /// damage is credited to her again), her sun, and the cooldowns the arena saved for her.</summary>
+    private async Task ProbeTabRoundTrip()
+    {
+        Node2D stage = Stage();
+        Cleopastar first = Cleo(stage, OnFloor(M(20f)), out VirtualPad pad);
+        await Seconds(3.2f);                                         // two Glows
+        CleoStar star = await Throw(first, pad, Muzzle(first) + new Vector2(M(10f), -M(3f)));
+        await Seconds(0.9f);
+        CleoStar other = await Throw(first, pad, Muzzle(first) + new Vector2(-M(10f), -M(3f)));
+        await Seconds(0.9f);
+        pad.Aim = other?.GlobalPosition ?? first.GlobalPosition;
+        pad.Tap(ControlAction.Skill2);
+        await Until(() => first.Sun != null);
+        CleoSun sun = first.Sun;
+        var state = new ProtagonistState("Cleopastar");
+        first.SaveCooldownsToState(state);
+        // The switch: the old body is queued for its free, the new one stands in its place.
+        Vector2 at = first.GlobalPosition;
+        first.QueueFree();
+        Cleopastar second = Cleo(stage, at, out _);
+        second.LoadCooldownsFromState(state);
+        await Ticks(2);
+        Expect(star != null && IsInstanceValid(star) && star.Thrower == second,
+            "tab: a star outliving her body is credited to the body switched in");
+        Expect(sun != null && IsInstanceValid(sun) && second.Sun == sun && sun.Thrower == second,
+            "tab: the body switched in adopts her sun and its burns are credited to it");
+        Expect(second.ESkillCooldown.Remaining > 10f && state.ESkillCdRemaining > 10f,
+            $"tab: out and back, the Eye of Ra keeps its cooldown ({second.ESkillCooldown.Remaining:0.0} s; saved {state.ESkillCdRemaining:0.0})");
+        GD.Print($"  cleo     tab            her star and sun adopted by the new body; the Eye of Ra's cooldown kept ({second.ESkillCooldown.Remaining:0.0} s)");
+        await Strike(stage);
+    }
+
+    /// <summary>v0.15 review #1, #2, on a real map built by the arena's own builder, whose rectangle
+    /// holds its floor: a crab pushed deep inside the Duat, a seagull left to dive, and her holding
+    /// Down all come out in open air on the battlefield — clear of its ground, above it, inside the
+    /// map — never embedded in the floor or under it; and a map's props never ride.</summary>
+    private async Task ProbeRealMapExits(string mapPath, bool props)
+    {
+        _pads.Clear();
+        var stage = new Node2D { Name = "MapStage" };
+        AddChild(stage);
+        _stage = stage;
+        MapDocument document = CombatMapCatalog.LoadDocument(ProjectSettings.GlobalizePath(mapPath));
+        Expect(document != null, $"map: {mapPath} did not load");
+        if (document == null) { await Strike(stage); return; }
+        var world = new Node2D { Name = "World" };
+        var hazards = new Node2D { Name = "Hazards" };
+        stage.AddChild(world);
+        stage.AddChild(hazards);
+        CombatMapBuild build = CombatMapRuntime.Build(document, world, hazards);
+        var map = new Rect2(0f, 0f, build.WidthPx, build.HeightPx);
+        _spaces.Prepare(Array.Empty<string>(), map);                  // the battlefield is this map now
+        string name = mapPath[(mapPath.LastIndexOf('/') + 1)..];
+        Vector2 spawn = build.CharacterSpawns.Count > 0 ? build.CharacterSpawns[0] : map.GetCenter();
+        Cleopastar cleo = Cleo(stage, spawn, out VirtualPad pad);
+        await Seconds(0.8f);
+        cleo.GainUltCharge(cleo.MaxUltCharge);
+        pad.Aim = cleo.GlobalPosition + new Vector2(M(10f), 0f);
+        pad.Tap(ControlAction.Ult);
+        await Until(() => cleo.Blackhole != null);
+        CleoBlackhole hole = cleo.Blackhole;
+        Expect(hole != null, $"map {name}: no blackhole");
+        if (hole == null) { await Strike(stage); return; }
+        RealmInstance duat = hole.Duat;
+        var lines = new List<string>();
+
+        async Task Ride(Node2D rider, string who, Action inside)
+        {
+            BodyPlacement.Teleport(rider, hole.GlobalPosition);
+            await Ticks(3);
+            if (Realm.Of(rider) != duat) { Expect(false, $"map {name}: the {who} did not fall in"); return; }
+            inside?.Invoke();
+            for (int i = 0; i < 260 && IsInstanceValid(rider) && Realm.Of(rider) == duat; i++) await Ticks(1);
+            string why = "it is gone";
+            Expect(IsInstanceValid(rider) && OpenAir(rider, map, out why),
+                $"map {name}: the {who} must come out in open air on the battlefield ({why})");
+            lines.Add($"{who} at {Mm(rider.GlobalPosition.X)}, {Mm(rider.GlobalPosition.Y)} m");
+        }
+
+        // A crab pushed 20 m below the anchor: its way out lies 40 m below the hole.
+        CrabFoe crab = Crab(stage, hole.GlobalPosition + new Vector2(M(6f), 0f), 37);
+        await Ride(crab, "crab pushed deep", () => BodyPlacement.Teleport(crab, duat.Space.Anchor + new Vector2(0f, M(20f))));
+        crab.QueueFree();
+        // A seagull: it steers for its battlefield height, 1250 m below the void, the whole ride.
+        var gull = ResourceLoader.Load<PackedScene>("res://Scenes/Foes/SeagullFoe.tscn").Instantiate<SeagullFoe>();
+        stage.AddChild(gull);
+        gull.GlobalPosition = hole.GlobalPosition + new Vector2(-M(6f), -M(2f));
+        gull.Init(1);
+        gull.OverrideMaxHp(5000f);
+        await Ticks(2);
+        await Ride(gull, "seagull", null);
+        gull.QueueFree();
+        // A crab whose way out lies past the map's left edge and below its floor: clamped into the
+        // bottom of the edge — on a map whose edge is a wall solid to its top, no free spot lies
+        // straight up, and it must find the nearest column that has one.
+        CrabFoe walled = Crab(stage, hole.GlobalPosition + new Vector2(M(6f), 0f), 41);
+        await Ride(walled, "crab headed into the map's edge", () => BodyPlacement.Teleport(walled,
+            duat.ToSub(new Vector2(map.Position.X - M(10f), map.End.Y + M(10f)))));
+        walled.QueueFree();
+        // She rides holding Down.
+        await Ride(cleo, "Cleopastar holding Down", () => pad.Hold(ControlAction.MoveDown));
+        pad.ReleaseAll();
+
+        if (props)
+        {
+            var targets = new List<MapHitTarget>();
+            void Find(Node node) { foreach (Node child in node.GetChildren()) { if (child is MapHitTarget t) targets.Add(t); Find(child); } }
+            Find(stage);
+            Expect(targets.Count > 0, $"map {name}: no map hit target to try (a shake-tree, a bell)");
+            if (targets.Count > 0)
+            {
+                MapHitTarget prop = targets[0];
+                Vector2 was = prop.GlobalPosition;
+                RealmInstance over = Realm.Open(stage, RealmTable.DuatId, was, M(2f), CombatSide.Player, "check.prop");
+                await Ticks(4);
+                Expect(over != null && Realm.Of(prop) == null && prop.GlobalPosition.DistanceTo(was) < 1f,
+                    $"map {name}: a prop must never ride ({(over == null ? "no realm" : Realm.Of(prop) == over ? "it rode" : "it stayed")})");
+                over?.Close();
+                lines.Add($"{targets.Count} props stayed");
+            }
+            var image = new Fableland.Bosses.MaraImage();
+            Expect(!RealmInstance.CanRide(image), "realm: Māra's mirror image must never ride");
+            image.Free();
+        }
+        GD.Print($"  cleo     exits ({name[..Math.Min(name.Length, 18)]}) {string.Join(" · ", lines)}");
+        foreach (CleoBlackhole open in new List<CleoBlackhole>(CleoBlackhole.Active)) open.QueueFree();
+        await Strike(stage);
+    }
+
+    /// <summary>In open air on the battlefield: the body's shape overlaps no ground, there is
+    /// ground somewhere below it inside the map, and its centre is on the map.</summary>
+    private static bool OpenAir(Node2D body, Rect2 map, out string why)
+    {
+        CollisionShape2D shape = null;
+        foreach (Node child in body.GetChildren())
+            if (child is CollisionShape2D { Shape: not null, Disabled: false } found) { shape = found; break; }
+        PhysicsDirectSpaceState2D space = body.GetWorld2D().DirectSpaceState;
+        uint ground = 1u << (Units.LayerGround - 1);
+        bool clear = shape == null || space.IntersectShape(new PhysicsShapeQueryParameters2D
+            { Shape = shape.Shape, Transform = shape.GlobalTransform, CollisionMask = ground }, 1).Count == 0;
+        var ray = PhysicsRayQueryParameters2D.Create(body.GlobalPosition, new Vector2(body.GlobalPosition.X, map.End.Y + Units.Px(2f)), ground);
+        bool above = space.IntersectRay(ray).Count > 0;
+        bool onMap = map.HasPoint(body.GlobalPosition);
+        why = $"{(clear ? "clear" : "INSIDE GROUND")}, {(above ? "ground below" : "NOTHING BELOW")}, {(onMap ? "on the map" : "OFF THE MAP")} at {Mm(body.GlobalPosition.X)}, {Mm(body.GlobalPosition.Y)} m of {Mm(map.Size.X)} × {Mm(map.Size.Y)}";
+        return clear && above && onMap;
     }
 
     // ---------------------------------------------------------------- captures (in a window)

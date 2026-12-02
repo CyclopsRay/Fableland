@@ -200,6 +200,35 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Cleopastar's review fixes — seven caveats (v0.15.9, the `cleo` session, landed; from the v0.15 review)
+- **A sub-realm's way out must land in open air, not in "the nearest free spot" (realms).** Duat
+  riders came out under the map (a 2-cell floor: the nearest free spot was just below the map's
+  bottom edge) or embedded in it (a 24-cell floor: nothing free within 4 m); a seagull, steering
+  for its battlefield height 1250 m below the void, did it every ride, and a stranded gull kept a
+  Slaughter wave alive forever. `BodyPlacement.OpenAirNear`: the spot if the body fits; else never
+  below; else up its column to the first free spot; else up the nearest column with room; every
+  candidate inside the battlefield. The battlefield's rectangle holds its floor, so clamping into it
+  lands deep projections in solid ground, and "nearest" counts the void under the map.
+- **Only bodies that move themselves ride a realm.** An orchard's shake-tree and a bell (map hit
+  targets in the `enemy` group) were carried off by the Duat and, one ride each, stayed displaced all
+  fight. `RealmInstance.CanRide`: a `CharacterBody2D` combat target that is not `IRealmImmune`.
+- **A realm opener's "no nesting" must be asked of the caster, not of what it places.** From inside a
+  same-side Black Prison her Q opened a blackhole at the battlefield's top edge and spent the ring:
+  the hole is clamped onto the battlefield first, so `Realm.Open`'s test of the opener's position
+  always passed, and the old probe's prison was the enemy's (silence hid it). Test `Realm.Of(caster)`
+  before placing anything.
+- **Whoever closes a realm may run before the realm's own tick.** A rider freed the frame before the
+  Duat's 10 s made the close throw (`ObjectDisposedException`) and left an invisible realm swallowing
+  bodies. `Close` skips members freed, out of the tree or queued for deletion; an opener lets go of
+  its realm in a `finally`: the hole is the realm's earlier sibling, so it ticks first.
+- **A Tab landing that deals damage is deferred to the end of the frame** (as Pomegraknight's): the
+  arena hydrates the incoming body (run ATK, the ring) right after `OnSwitchedIn`.
+- **A protagonist with cooldowns overrides `SaveCooldownsToState` / `LoadCooldownsFromState`, and a
+  body that adopts projectiles on switch-in makes itself their thrower.** Cleopastar had neither: her
+  Eye of Ra came back at 0 after a Tab round trip and her stars credited a freed body.
+- **A merged branch's new art needs `--import` in the worktree before checks** ("No loader found" for
+  Pomegraknight's new seed sprites until imported).
+
 ### The v0.15 review — six caveats (v0.15.8, the integrator, from two read-only reviews of v0.15.2–v0.15.5)
 - **A body that moves itself outside the base tick must empty the base's velocity channels.**
   - *Symptom (found by reading):* PumpKing's Soul Form writes `Velocity` itself and never runs the

@@ -232,7 +232,9 @@ twice their speed. A void — no ground, **no gravity**: one soft volume over al
 (Up and Down steer as Left and Right; a jump is a ~5 m stroke that settles in a quarter second;
 a foe drifts on whatever it carried in). **There is no exit border:** a rider leaves only when
 **its 3 s ride ends** (or the hole closes), at **where its place inside projects to now** — and
-since the hole drifts, that is relative to where the hole is then (a wormhole).
+since the hole drifts, that is relative to where the hole is then (a wormhole). It always lands in
+open air on the battlefield: a way out that lies inside its ground or under it is lifted to the
+surface above (or the nearest column with room), never left in the floor or under the map.
 
 **The view inside:** the void is black. Behind everyone, the battlefield is drawn **at half
 scale through a lattice of windows** (3.2 m panes, threads of gold-and-teal light between
@@ -256,7 +258,8 @@ reduction). They are free and hers like any star.
 
 **Her shots inside — the laser:** each BA (one Glow, the attack interval at once; no star cap)
 lays a laser on the battlefield **from her way-out point, along her aim** (angles survive the
-projection), **to the map's edge**, through ground, platforms and bodies. It **warns for
+projection), **to the map's edge**, through ground, platforms and bodies. A shot that would cross no
+battlefield (her way out lies past the map and she aims away) is refused and costs nothing. It **warns for
 0.6 s** (its edges in red, its axis dashed gold, a star at its source — drawn thick enough to
 read through the windows), then burns once: **70 × her damage multiplier**, a 3 m/s push along
 it, to every foe within **0.6 m** of its line (hit circles add). In the void she sees her own
@@ -271,8 +274,10 @@ The Duat Gate is refused inside any sub-realm (no nesting), and costs nothing th
 ### Landing — Royal Audience (v3.0)
 
 When she is switched in by Tab, she arrives as a queen gives an audience: **every foe within
-3.5 m kneels — stunned 0.5 s — and takes 20 × her damage multiplier**, no shove. A gold ring
-to its reach and a glint at her crown (`switch.land`). Only foes in her own realm.
+3.5 m kneels — stunned 0.5 s — and takes 20 × her damage multiplier**, no shove (her run's ATK
+counts: it strikes at the end of the switch's frame, after the arena has hydrated her). A gold ring
+to its reach and a glint at her crown (`switch.land`). Only foes in her own realm. Out by Tab and
+back, her stars, sun and blackhole are hers again and her Shift and E cooldowns carry over.
 
 ---
 

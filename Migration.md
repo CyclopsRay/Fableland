@@ -9,6 +9,16 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.9** — **Cleopastar's review fixes; v0.15 ready for the owner's review** (2026-12-02). Merged
+  `claude/v015-cleo-121153` (`32f6e9e`), no conflict: the review's seven findings on her kit, each with
+  a probe that failed by name when its fix was reverted — Duat riders always come out in open air on
+  the map (`BodyPlacement.OpenAirNear`, proven on two real maps, a diving seagull included); props and
+  Māra's images never ride (`RealmInstance.CanRide`); Q refused (free) inside another sub-realm; a
+  close with a freed rider; Royal Audience after the arena hydrates her; a laser that cannot reach is
+  refused (free); her cooldowns and her stars' thrower across a Tab. `CleopastarCheck` 64,
+  `RealmCheck` 44. The owner's review page is published:
+  https://claude.ai/artifact/UQepfySUxZR8bAgtaHF7De (source `Docs/_handoff/lead/v015_review_page.html`).
+  `HANDOFF.md` §0 rewritten as "Start here — v0.15.9".
 - **0.15.8** — **Fixes from the v0.15 review** (2026-12-02, the integrator). Two read-only Fable
   reviews of the four landed kits; six of Pomegraknight/PumpKing/Pixolotl's findings acted on:
   PumpKing's Soul Form no longer keeps the base's velocity (a jump or pushes taken as a soul threw

@@ -11,7 +11,7 @@
   --paper: #eceff3; --sheet: #ffffff; --ink: #151a24; --muted: #586174; --line: #d3d8e0; --soft: #f5f7fa;
   --keep: #1d7a4c; --change: #b2461a;
   --pome: #c1283b; --pump: #cf6a12; --pixo: #c94a83; --time: #19909f; --cleo: #9a7a12; --duat: #127a78; --roster: #3a4d8f;
-  --kit: var(--roster);
+  --kit: var(--roster); --imgbg: #0d1016;
   --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -61,7 +61,7 @@ section.kit > .wrap { display: grid; gap: 18px; }
 .kit-head { display: grid; gap: 6px; border-left: 6px solid var(--kit); padding-left: 14px; }
 .kit-head .role { font-family: var(--mono); font-size: 12px; color: var(--kit); letter-spacing: 0.06em; text-transform: uppercase; }
 #roster { --kit: var(--roster); } #pome { --kit: var(--pome); } #pumpking { --kit: var(--pump); }
-#pixo { --kit: var(--pixo); } #rewind { --kit: var(--time); } #cleo { --kit: var(--cleo); } #open { --kit: var(--muted); }
+#pixo { --kit: var(--pixo); } #rewind { --kit: var(--time); } #cleo { --kit: var(--cleo); } #open, #review { --kit: var(--muted); }
 
 .asked { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
 .asked .lbl { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -73,7 +73,7 @@ section.kit > .wrap { display: grid; gap: 18px; }
 .figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
 .figs.wide { grid-template-columns: 1fr; }
 figure { margin: 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: grid; align-content: start; }
-figure img { display: block; width: 100%; height: auto; background: #0d1016; }
+figure img { display: block; width: 100%; height: auto; background: var(--imgbg); }
 figcaption { font-size: 13px; color: var(--muted); padding: 8px 10px 10px; }
 
 .decs { display: grid; gap: 10px; }
@@ -116,9 +116,9 @@ footer { padding-block: 30px 44px; color: var(--muted); font-size: 13px; }
     <p class="lede">Your v0.15 brief ran as five sessions, one per protagonist, with Pixolotl's Shift on Fable as you asked. All of it is merged on one branch and every check passes. Below is what each character does now, the pictures, and every decision made along the way. Mark each one <b>Keep</b> or <b>Change</b> and add a note where you want something different; your answers save here and I read them before we talk.</p>
     <div class="chips">
       <span class="chip">branch <b>claude/v0-15-protagonist-perf-737039</b></span>
-      <span class="chip"><b>v0.15.2 → v0.15.7</b> on it</span>
+      <span class="chip"><b>v0.15.2 → v0.15.9</b> on it</span>
       <span class="chip"><b>not pushed</b> · main is still v0.15.1</span>
-      <span class="chip"><b>14</b> checks green</span>
+      <span class="chip"><b>14</b> checks green · every fix tested</span>
       <span class="chip">Sifu Pangda <b>untouched</b></span>
     </div>
     <div class="counter"><span id="answered" class="num">0 of 0 answered</span><span class="bar" aria-hidden="true"><i id="answered-bar"></i></span><span id="store-status" class="store">Connecting to saved answers…</span></div>
@@ -133,6 +133,7 @@ footer { padding-block: 30px 44px; color: var(--muted); font-size: 13px; }
     <a href="#pixo" style="--k: var(--pixo)">Pixolotl</a>
     <a href="#rewind" style="--k: var(--time)">Pixolotl's Shift</a>
     <a href="#cleo" style="--k: var(--cleo)">Cleopastar</a>
+    <a href="#review" style="--k: var(--muted)">Bugs fixed</a>
     <a href="#open" style="--k: var(--muted)">Still open</a>
   </div>
 </nav>
@@ -194,7 +195,7 @@ footer { padding-block: 30px 44px; color: var(--muted); font-size: 13px; }
 
       <article class="dec" data-id="roster-landing">
         <div class="dec-text"><span class="tag">Process</span><h3>I merged the sessions' work without asking</h3>
-          <p>Each session's branch is merged into this one with a version number (v0.15.2 to v0.15.6, then v0.15.7 for review fixes and docs). Nothing is pushed and main is untouched.</p>
+          <p>Each session's branch is merged into this one with a version number: v0.15.2 to v0.15.6 for the five sessions, v0.15.7 for the docs, v0.15.8 and v0.15.9 for the review's fixes. Nothing is pushed and main is untouched.</p>
           <p class="why">Why: you said I was in charge of everything until it was finished, and the pieces had to be tested together.</p></div>
         <div class="dec-ctl"></div>
       </article>
@@ -615,6 +616,29 @@ footer { padding-block: 30px 44px; color: var(--muted); font-size: 13px; }
   </div>
 </section>
 
+<!-- ═══════════════════════════ REVIEW ═══════════════════════════ -->
+<section class="kit" id="review">
+  <div class="wrap">
+    <div class="kit-head"><span class="role">After merging</span><h2>Bugs found and fixed</h2></div>
+    <p class="lede">Each session tested its own character. After merging, two independent reviewers read the code looking for what those tests would miss, and I fixed what held up.</p>
+    <ul class="built" id="review-fixes">
+      <li><b>PumpKing's soul threw him when it ended.</b> Shift cast in a jump launched him 3.7 m; pushes taken as a soul (a tsunami's) threw him 26 m. Fixed, with a new boss-check test that fails without the fix.</li>
+      <li><b>His Tab landing shoved invincible bodies and ignored a boss's poise.</b> Fixed.</li>
+      <li><b>Fire patches kept burning foes the arena had made invincible</b> (on the reward screen, crabs burned to death and their babies were free ult charge). Invincible foes no longer burn.</li>
+      <li><b>Tiempo Muerto sealed bells, trees and Māra's images.</b> It seals bodies only now.</li>
+      <li><b>PumpKing's shield sound fired every frame while he burned.</b> Now at most ten a second.</li>
+      <li><b>Blackhole riders could come out inside or under the ground.</b> Seagulls did every time (they steer for their old height and dive through the void), and a gull stranded under the map meant a Slaughter mission could never end. Riders now always come out in open air on the map, tested on two real maps.</li>
+      <li><b>Bells and orchard trees could ride the blackhole</b> and stay displaced all fight. Only bodies that move themselves ride now.</li>
+      <li><b>Cleopastar's blackhole could open from inside PumpKing's prison</b>, far off on the map's top edge, spending the ring. It is refused there now, free.</li>
+      <li><b>A rider freed in the frame before the blackhole closed</b> could leave an invisible realm swallowing bodies. Fixed.</li>
+      <li><b>Royal Audience ignored the run's attack bonus,</b> and the charge it earned was overwritten. It now waits for the switch to finish, as Pomegraknight's landing does.</li>
+      <li><b>A laser fired from beyond the map's edge spent a shot and did nothing.</b> Now refused, free.</li>
+      <li><b>After a Tab out and back, Cleopastar's skill cooldowns reset to zero</b> and her stars credited their damage to nobody. Fixed.</li>
+      <li><b>Two boss-check tests were flaky after merging</b> (a button press given too little time; a single slow tick against a tight timing margin). Fixed.</li>
+    </ul>
+  </div>
+</section>
+
 <!-- ═══════════════════════════ OPEN ═══════════════════════════ -->
 <section class="kit" id="open">
   <div class="wrap">
@@ -627,6 +651,7 @@ footer { padding-block: 30px 44px; color: var(--muted); font-size: 13px; }
       <li><b>Art notes:</b> PumpKing's explode clip shows a teal halo late in its frames; his soul clip draws his body about 20 % smaller than idle; Pomegraknight has no seed-throw pose; Cleopastar's body art rework (your TODO) is untouched.</li>
       <li><b>Boss PumpKing:</b> with heads that burst where they land, should his lob fly farther?</li>
       <li><b>Rewind:</b> the vajra, the Styx tide and DD are on the tape but not yet tested in a check; a rewind with a Black Prison or Duat Gate open is proven on the tape's side only.</li>
+      <li><b>Tiempo Muerto and a foe mid-skill:</b> a foe already dashing when the seal lands finishes its dash, because foes let a started skill finish through any stun. Should the proposed ult stop it anyway?</li>
       <li><b>Higher seeds</b> clip more platforms above her on the way up (they end there, by her GDD's rule); worth a look on a platform-heavy map.</li>
       <li><b>Sifu Pangda's rework</b> is next; his sounds will need the party-only sound loading.</li>
     </ul>
