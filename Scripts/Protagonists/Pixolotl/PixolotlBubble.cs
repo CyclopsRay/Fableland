@@ -4,7 +4,7 @@ using Fableland.Data;
 
 /// <summary>
 /// Pooled deterministic bubble. Its motion is a function of launch data plus local
-/// simulation age, so Shift can rewind it without storing a snapshot every tick.
+/// simulation age; on the field's tape it is that age (<c>PixolotlBubble.Rewind.cs</c>).
 /// </summary>
 public partial class PixolotlBubble : Area2D
 {
@@ -44,13 +44,6 @@ public partial class PixolotlBubble : Area2D
     }
 
     public void BindOwner(Pixolotl owner) => _owner = owner;
-
-    public void Rewind(float localSeconds)
-    {
-        if (!_active || localSeconds <= 0f) return;
-        _age = Mathf.Max(0f, _age - localSeconds);
-        ApplyAge();
-    }
 
     public void Deactivate()
     {
