@@ -79,8 +79,9 @@ SCALE_26 = {"low": 4.2, "medium": 3.3, "high": 1.0, "xhigh": 1.0, "max": 1.0}
 QUALITIES = ("low", "medium", "high", "xhigh", "max", "auto")
 
 # Input pictures are billed as image input tokens; OpenAI publishes no formula for these models.
-# Until the ledger holds a real edit, a picture is guessed at this many tokens.
-REF_TOKENS_GUESS = 1500
+# Measured 2026-12-02: a 1792 x 1024 input picture is 1479 tokens. The ledger's average replaces
+# this once the ledger holds a real edit.
+REF_TOKENS_GUESS = 1479
 
 # The sizes Tripo's aspect buttons returned (16:9 came back 1792 x 1024), so a sheet made here
 # is cut by the same code as one made there. A sheet may name its own "size": "1920x1072".
@@ -488,7 +489,7 @@ def print_plan(jobs: list[dict], per_ref: int, learnt: bool) -> float:
               f"{job['model']:<23} {len(job['refs']):>3} {job['n']:>2} {usd:>8.4f}")
     pictures = sum(j["n"] for j in jobs)
     how = (f"input pictures at {per_ref} tokens each, the ledger's average" if learnt
-           else f"input pictures guessed at {per_ref} tokens each until the ledger has a real edit")
+           else f"input pictures at {per_ref} tokens each, as measured on 2026-12-02")
     print(f"  {pictures} picture{'s' if pictures != 1 else ''}: estimated ${total:.2f} now, "
           f"${total * BATCH_FACTOR:.2f} as a batch ({how})")
     if any(j["quality"] == "auto" for j in jobs):

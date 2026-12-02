@@ -74,12 +74,32 @@ Tripo was down to 240 credits (12 pictures). The owner's requests, in order (202
   from `ArtOriginals/` and from repository paths.
 - No C#, scene or map was touched, so the Godot checks were not needed.
 
-## Open, for the owner
+## The first real run (2026-12-02)
 
-- Set up API billing and the key (`OpenAIImages.md` §1). No real call has been made.
-- **First real run:** two or three sheets already made in Tripo, sunburst against flare,
-  high against xhigh, side by side with Tripo's. Record the verdict in `OpenAIImages.md` §3.
-  The ledger then replaces the 1,500-token guess with the real cost of an input picture.
+- **The key:** the owner saved it as `.secret/gpt-api`, which git doesn't ignore. It was moved
+  to `.secrets/openai_api_key` (mode 600). `check` passed, and `keycheck` found the key in no
+  file git could commit.
+- **The run:** 12 pictures, $0.8304, all succeeded. Three sheets already made in Tripo
+  (`VKC-VK-TOWN-FAR` and `VKC-VK-TOWN-MIDDLE` as edits, `FOE-VK-CRAB` as a new sheet) were
+  made with both models at high and xhigh. They are filed in
+  `Docs/Art/StyleExploration/apicompare/`, with one side-by-side picture per sheet. The
+  originals are in `ArtOriginals/`.
+- **The verdict** (`OpenAIImages.md` §3):
+  - Sunburst matches Tripo's look; Flare is twice as fast but pulls in other layers when
+    cutting one.
+  - xhigh gives the cleanest layer cuts.
+  - Every estimate was within a tenth of a cent of the bill. An input picture is 1,479
+    tokens.
+- **A building:** on the owner's "Test a building creation, say the windmill", the windmill's
+  tower and sails were remade from `VKC-VK-HILL-A` ($0.117).
+  - `vk_objects.py`'s `hill()` cut them unchanged: the same size, colliders and sockets. The
+    hub sits 14.3 m up, against Tripo's 14.9 m.
+  - It was drawn beside Tripo's in `apicompare/compare-windmill.jpg`. Nothing under
+    `Assets/` was written.
+- **Open:** with no `background` set, free sheets come back transparent.
+  - `vk_objects.py` takes the alpha as it is, so objects and buildings are fine.
+  - The `aikit` cutters (foes, kits) drop the alpha, so pass `--background opaque` for those.
+    That setting is not yet tried on a real call.
 
 ## For the integrator
 

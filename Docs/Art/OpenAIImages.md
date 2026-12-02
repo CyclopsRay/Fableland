@@ -9,10 +9,11 @@ down to 240 credits (12 pictures).
 
 ## 0. Why
 
-| One 16:9 picture (1792 × 1024) | Cost |
+| One picture | Cost |
 |---|---|
-| API, quality high | about $0.04, plus roughly a cent per attached input picture |
-| API, quality medium | about $0.01–0.02 |
+| API, quality high: an edit of a 16:9 concept / a new 1:1 sheet | $0.051 / $0.055 (billed 2026-12-02) |
+| API, quality xhigh: the same | $0.082 / $0.096 (billed 2026-12-02) |
+| API, quality medium (estimate) | about $0.01–0.02 |
 | API through the Batch API (back within 24 h) | half the above |
 | Tripo, Pro plan credits ($20 for 3,000) | $0.13 (20 credits) |
 | Tripo, $100 pack (12,000 credits) | $0.17 |
@@ -100,15 +101,25 @@ $PY $T batch fetch batch_…
 - **Safety cap:** `--max-usd` (default $2) refuses a run whose estimate is higher, and stops
   starting new calls if the real spend gets there. `--workers 3` calls run at once.
 
-## 3. Model and quality
+## 3. Model and quality — the verdict (2026-12-02)
 
-| Choice | What to know |
+The first real run remade three sheets already made in Tripo:
+- the town's far and middle layers, both edits of `VKC-VK-TOWN-A`;
+- the crab's pose sheet `FOE-VK-CRAB`, text only.
+
+It used both models, each at high and xhigh: 12 pictures, $0.83. The side-by-side pictures,
+with Tripo's version and the input, are
+`Docs/Art/StyleExploration/apicompare/compare-*.jpg`.
+
+| Choice | What the run showed |
 |---|---|
-| `--model sunburst` (default) | `gpt-image-2.5-sunburst`, built "for workflows where editing precision matters most". Most of our sheets edit an attached picture. |
-| `--model flare` | `gpt-image-2.5-flare`, built for speed. Same price per token. |
-| Which one Tripo ran | Tripo says only "GPT Image 2.5". **The first real job compares both** on two or three sheets already made in Tripo (`--take sun`, `--take flare`). Record the verdict here. |
-| `--quality high` (default) | Tripo's setting is unknown; compare high against xhigh on the same sheets. Never send `auto` in bulk: it may bill at `max`. |
-| Output cost at 1792 × 1024 | low $0.004 · medium $0.010 · high $0.037 · xhigh $0.068 · max $0.152 |
+| `--model sunburst` (default) | `gpt-image-2.5-sunburst` matches Tripo's look: its crab sheet is the same crab, pose for pose, so it is most likely what Tripo runs. Its layer cuts keep the right things. |
+| `--model flare` | `gpt-image-2.5-flare` is twice as fast (20–40 s) at the same price. In all four layer edits, though, it pulled in pieces of the wrong layer: a house roof in the far layer, the foreground houses and stalls in the middle one. Fine for text-only sheets and drafts; not for layer cuts. |
+| `--quality high` (default) | As good as Tripo's for concept and pose sheets. In layer cuts it left a little extra, such as a band of sunset sky or a patch of sea. Never send `auto` in bulk: it may bill at `max`. |
+| `--quality xhigh` | The cleanest layer cuts, the closest to Tripo's. Use it for layer separation, at about $0.03 more a picture. |
+| Backgrounds | With no `--background`, every free sheet came back **transparent** (the crab, the windmill's tower and its sails), although the prompts ask for flat magenta or green. The in-place town edits stayed magenta. `vk_objects.py` (objects and buildings) uses a transparent sheet's own alpha as the cut-out, so it needs nothing. The `aikit` cutters (`build_foes.py` and the kits) drop the alpha (`aikit.load_rgb` converts to RGB). For those, pass `--background opaque`. That setting is not yet tried on a real call. |
+| A building | The windmill's tower and sails, remade from `VKC-VK-HILL-A` at Sunburst high, cost $0.117 for both sheets. `vk_objects.py`'s `hill()` cut them unchanged: the same 11.2 × 20 m tower, the same colliders (the balcony one-way, the tower and cap solid, four soft sails) and the same sockets. Only one measure moved: the hub sits 14.3 m up, against Tripo's 14.9 m (the map was drawn for 15 m). See `apicompare/compare-windmill.jpg`. |
+| Output cost at 1792 × 1024 | low $0.004 · medium $0.010 · high $0.037 · xhigh $0.068 · max $0.152. The run billed exactly the formula's token counts. |
 | Newer and older models | GPT Image 2.6 is current at the same price. `gpt-image-2` is already deprecated, so 2.5 may be retired one day. The dated snapshots (`gpt-image-2.5-sunburst-2026-09-08`) pin the exact model if the look must not move. |
 
 ## 4. Costs and the ledger
@@ -116,9 +127,9 @@ $PY $T batch fetch batch_…
 - `plan` estimates the output tokens with the formula behind OpenAI's own calculator. It
   reproduces OpenAI's published table: 1792 × 1024 at high is 1,243 tokens ($0.037).
 - The estimate also counts the prompt (a long one adds about $0.003) and each input picture.
-  OpenAI publishes no formula for input pictures, so the tool guesses 1,500 tokens each until
-  `Tools/openai_image/ledger.jsonl` holds a real edit. After that it uses the ledger's
-  average.
+  OpenAI publishes no formula for input pictures. Measured on 2026-12-02: a 1792 × 1024 input
+  picture is 1,479 tokens ($0.012). The tool uses the average from
+  `Tools/openai_image/ledger.jsonl`, or that measurement when the ledger is empty.
 - Every call writes a line to the ledger: the sheet, model, quality, size and inputs, the
   `usage` OpenAI returned, the dollars and the request id. Each manifest row also carries its
   picture's dollars.
@@ -147,11 +158,12 @@ $PY $T batch fetch batch_…
 
 ## 7. What is proven and what is not
 
-- **Tested offline only (2026-12-01).** On a stand-in for the API on this Mac: plan, run,
-  one, the cap, retries, a blocked prompt, filing in a realm and in a set, the batch round
-  trip (with and without a record), check, keycheck and the host guards. All 46 checks pass.
-  The request and response shapes follow OpenAI's API reference, but no real call has been
-  made yet.
-- **The first real run:** two or three sheets already made in Tripo, `plan` first, compared
-  side by side with Tripo's pictures. That settles the model, the quality and the real cost
-  of an input picture. Write the result into §3.
+- **Proven on the real API (2026-12-02):**
+  - `check`, then `run` for new pictures and for edits with an input picture: 12 calls, all
+    succeeded, $0.8304 in all.
+  - Every estimate was within a tenth of a cent of the bill.
+  - Filing into a set worked.
+  - The key moved from a folder git would carry into `.secrets/` (§1).
+- **Offline only (2026-12-01):** retries, a blocked prompt, filing in a realm, and the batch
+  round trip were tested on a stand-in for the API on this Mac (46 checks, plus 5 for an
+  empty balance). The Batch API and `--background opaque` have not been called for real yet.

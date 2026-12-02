@@ -1,0 +1,257 @@
+{
+ "images": [
+  {
+   "file": "FOE-VK-CRAB-flare-high.jpg",
+   "original": "_originals/FOE-VK-CRAB-flare-high.png",
+   "id": "FOE-VK-CRAB",
+   "world": "VK",
+   "letter": "CRAB",
+   "model": "GPT Image 2.5 Flare",
+   "variant": 0,
+   "size": [
+    1024,
+    1024
+   ],
+   "bytes": 1457594,
+   "generated": "2026-12-02 03:14",
+   "source": "OpenAI API (live) / gpt-image-2.5-flare / quality high / req_69de08b7275a4d4ba13aa25b99045808",
+   "prompt": "Sprite sheet for a 2D side-scrolling action game: one cute chibi beach crab monster, sixteen separate poses in a clean 4 by 4 grid, each centred in its own cell with wide empty margins, nothing touching or overlapping, the same creature at the same size in every cell, each filling about two thirds of its cell. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. The crab: a round orange-red shell wider than it is tall, a cream belly, two big shiny eyes on short stalks, one big claw and one small claw, six short legs. It is seen from the front at eye level, the big claw on the right side of the picture. Row 1, walking: four frames of a sideways scuttle, legs alternating, claws held low. Row 2, angry: four frames of the same scuttle with both claws raised high and open and angry eyebrows. Row 3, jumping: crouched low; springing up with legs tucked in; at the top of the leap with legs and claws spread wide; landing squashed flat. Row 4, defeated and newborn: flipped on its back with its legs in the air and X eyes; its shell cracked into two halves; a tiny baby crab curled into a ball; the tiny baby crab popping open with legs spread wide and a few grains of sand flying. Art style: chibi pixel-art game sprite, like a monster from a classic 2D side-scrolling online RPG — a bold dark-brown outline around every shape, detailed cel shading with soft pixel dithering, saturated colours, crisp glossy white highlights, big expressive eyes, lit from the upper left. Palette: orange-red and coral shell with darker crimson shading, cream belly, dark-brown outline, white highlights. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0547
+  },
+  {
+   "file": "FOE-VK-CRAB-flare-xhigh.jpg",
+   "original": "_originals/FOE-VK-CRAB-flare-xhigh.png",
+   "id": "FOE-VK-CRAB",
+   "world": "VK",
+   "letter": "CRAB",
+   "model": "GPT Image 2.5 Flare",
+   "variant": 0,
+   "size": [
+    1024,
+    1024
+   ],
+   "bytes": 1391684,
+   "generated": "2026-12-02 03:15",
+   "source": "OpenAI API (live) / gpt-image-2.5-flare / quality xhigh / req_48df4a73f3aa415c88ce6d5420824d5c",
+   "prompt": "Sprite sheet for a 2D side-scrolling action game: one cute chibi beach crab monster, sixteen separate poses in a clean 4 by 4 grid, each centred in its own cell with wide empty margins, nothing touching or overlapping, the same creature at the same size in every cell, each filling about two thirds of its cell. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. The crab: a round orange-red shell wider than it is tall, a cream belly, two big shiny eyes on short stalks, one big claw and one small claw, six short legs. It is seen from the front at eye level, the big claw on the right side of the picture. Row 1, walking: four frames of a sideways scuttle, legs alternating, claws held low. Row 2, angry: four frames of the same scuttle with both claws raised high and open and angry eyebrows. Row 3, jumping: crouched low; springing up with legs tucked in; at the top of the leap with legs and claws spread wide; landing squashed flat. Row 4, defeated and newborn: flipped on its back with its legs in the air and X eyes; its shell cracked into two halves; a tiny baby crab curled into a ball; the tiny baby crab popping open with legs spread wide and a few grains of sand flying. Art style: chibi pixel-art game sprite, like a monster from a classic 2D side-scrolling online RPG — a bold dark-brown outline around every shape, detailed cel shading with soft pixel dithering, saturated colours, crisp glossy white highlights, big expressive eyes, lit from the upper left. Palette: orange-red and coral shell with darker crimson shading, cream belly, dark-brown outline, white highlights. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0957
+  },
+  {
+   "file": "FOE-VK-CRAB-sun-high.jpg",
+   "original": "_originals/FOE-VK-CRAB-sun-high.png",
+   "id": "FOE-VK-CRAB",
+   "world": "VK",
+   "letter": "CRAB",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1024,
+    1024
+   ],
+   "bytes": 1378735,
+   "generated": "2026-12-02 03:10",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_58ff6ea6b0eb44289bbda3869b42028b",
+   "prompt": "Sprite sheet for a 2D side-scrolling action game: one cute chibi beach crab monster, sixteen separate poses in a clean 4 by 4 grid, each centred in its own cell with wide empty margins, nothing touching or overlapping, the same creature at the same size in every cell, each filling about two thirds of its cell. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. The crab: a round orange-red shell wider than it is tall, a cream belly, two big shiny eyes on short stalks, one big claw and one small claw, six short legs. It is seen from the front at eye level, the big claw on the right side of the picture. Row 1, walking: four frames of a sideways scuttle, legs alternating, claws held low. Row 2, angry: four frames of the same scuttle with both claws raised high and open and angry eyebrows. Row 3, jumping: crouched low; springing up with legs tucked in; at the top of the leap with legs and claws spread wide; landing squashed flat. Row 4, defeated and newborn: flipped on its back with its legs in the air and X eyes; its shell cracked into two halves; a tiny baby crab curled into a ball; the tiny baby crab popping open with legs spread wide and a few grains of sand flying. Art style: chibi pixel-art game sprite, like a monster from a classic 2D side-scrolling online RPG — a bold dark-brown outline around every shape, detailed cel shading with soft pixel dithering, saturated colours, crisp glossy white highlights, big expressive eyes, lit from the upper left. Palette: orange-red and coral shell with darker crimson shading, cream belly, dark-brown outline, white highlights. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0547
+  },
+  {
+   "file": "FOE-VK-CRAB-sun-xhigh.jpg",
+   "original": "_originals/FOE-VK-CRAB-sun-xhigh.png",
+   "id": "FOE-VK-CRAB",
+   "world": "VK",
+   "letter": "CRAB",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1024,
+    1024
+   ],
+   "bytes": 1394798,
+   "generated": "2026-12-02 03:13",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality xhigh / req_88780d5bbd61465992e398f259fc8fea",
+   "prompt": "Sprite sheet for a 2D side-scrolling action game: one cute chibi beach crab monster, sixteen separate poses in a clean 4 by 4 grid, each centred in its own cell with wide empty margins, nothing touching or overlapping, the same creature at the same size in every cell, each filling about two thirds of its cell. Background: one perfectly flat solid magenta (#FF00FF), no texture, no gradient, no shadows on the background, no ground, no grid lines, no frame. The crab: a round orange-red shell wider than it is tall, a cream belly, two big shiny eyes on short stalks, one big claw and one small claw, six short legs. It is seen from the front at eye level, the big claw on the right side of the picture. Row 1, walking: four frames of a sideways scuttle, legs alternating, claws held low. Row 2, angry: four frames of the same scuttle with both claws raised high and open and angry eyebrows. Row 3, jumping: crouched low; springing up with legs tucked in; at the top of the leap with legs and claws spread wide; landing squashed flat. Row 4, defeated and newborn: flipped on its back with its legs in the air and X eyes; its shell cracked into two halves; a tiny baby crab curled into a ball; the tiny baby crab popping open with legs spread wide and a few grains of sand flying. Art style: chibi pixel-art game sprite, like a monster from a classic 2D side-scrolling online RPG — a bold dark-brown outline around every shape, detailed cel shading with soft pixel dithering, saturated colours, crisp glossy white highlights, big expressive eyes, lit from the upper left. Palette: orange-red and coral shell with darker crimson shading, cream belly, dark-brown outline, white highlights. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0957
+  },
+  {
+   "file": "VKC-VK-HILL-MILL-api.jpg",
+   "original": "_originals/VKC-VK-HILL-MILL-api.png",
+   "id": "VKC-VK-HILL-MILL",
+   "world": "VK",
+   "letter": "MILL",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1024,
+    1792
+   ],
+   "bytes": 2482199,
+   "generated": "2026-12-02 03:49",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_4ee06ff6c2914233a1a50259621f3f26",
+   "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. One object copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. Every piece is seen exactly side-on, straight from the front, like a stage flat in a side-view game; each standing piece stands on one straight level base line. The big round windmill from the attached picture, whole and alone, WITHOUT its sails: the tall tower of whitewashed stone from its foot to its coral conical cap, with its arched door, small deep-navy windows and a few short dashes of masonry; just under the cap a wooden balcony with a railing rings the tower, its floor one straight level line; on the front of the cap the round wooden hub where the sails would be fixed, with no sails on it. The tower stands on one straight level base line at the bottom of the picture and the cap's tip nearly reaches the top. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0508
+  },
+  {
+   "file": "VKC-VK-HILL-SAILS-api.jpg",
+   "original": "_originals/VKC-VK-HILL-SAILS-api.png",
+   "id": "VKC-VK-HILL-SAILS",
+   "world": "VK",
+   "letter": "SAILS",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1024,
+    1024
+   ],
+   "bytes": 1392170,
+   "generated": "2026-12-02 03:49",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_9766fe55561c421cad3a78c21bc1fe84",
+   "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. One object copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. The four sails of the windmill in the attached picture, alone, seen straight from the front: one cross of four long sails at exact right angles to each other, a plus sign turned diagonally like an X, all four the same length, centred on a round wooden hub in the exact middle of the picture. Each sail is a long timber lattice frame with cream canvas stretched over most of it. The cross fills the picture, the tips of the sails close to the corners but not touching the edge. Each piece is whole and stands alone: opaque paint right up to its own edge, wide green margins around it, no piece touching another or the edge of the image, nothing cast on the green. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0659
+  },
+  {
+   "file": "VKC-VK-TOWN-FAR-flare-high.jpg",
+   "original": "_originals/VKC-VK-TOWN-FAR-flare-high.png",
+   "id": "VKC-VK-TOWN-FAR",
+   "world": "VK",
+   "letter": "FAR",
+   "model": "GPT Image 2.5 Flare",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1669658,
+   "generated": "2026-12-02 03:14",
+   "source": "OpenAI API (live) / gpt-image-2.5-flare / quality high / req_2e73d6130a2f4e4da17675a8f440dfa9",
+   "prompt": "Edit the attached picture: keep only the far layer of this scene, each thing exactly where it is — the clouds, the hazy mauve mountains on the horizon, the far headland on the right with the red-and-white striped lighthouse, its houses and palms, and the small sailing boats far out on the water. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it. The base of each thing on the water is one straight level waterline, with no water painted under it. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0508
+  },
+  {
+   "file": "VKC-VK-TOWN-FAR-flare-xhigh.jpg",
+   "original": "_originals/VKC-VK-TOWN-FAR-flare-xhigh.png",
+   "id": "VKC-VK-TOWN-FAR",
+   "world": "VK",
+   "letter": "FAR",
+   "model": "GPT Image 2.5 Flare",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1666977,
+   "generated": "2026-12-02 03:15",
+   "source": "OpenAI API (live) / gpt-image-2.5-flare / quality xhigh / req_97df2782511a401ab10172191f89b11a",
+   "prompt": "Edit the attached picture: keep only the far layer of this scene, each thing exactly where it is — the clouds, the hazy mauve mountains on the horizon, the far headland on the right with the red-and-white striped lighthouse, its houses and palms, and the small sailing boats far out on the water. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it. The base of each thing on the water is one straight level waterline, with no water painted under it. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0816
+  },
+  {
+   "file": "VKC-VK-TOWN-FAR-sun-high.jpg",
+   "original": "_originals/VKC-VK-TOWN-FAR-sun-high.png",
+   "id": "VKC-VK-TOWN-FAR",
+   "world": "VK",
+   "letter": "FAR",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1645567,
+   "generated": "2026-12-02 03:09",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_9a2f4bcce5dd43c68f8ec7ac91c9c8b8",
+   "prompt": "Edit the attached picture: keep only the far layer of this scene, each thing exactly where it is — the clouds, the hazy mauve mountains on the horizon, the far headland on the right with the red-and-white striped lighthouse, its houses and palms, and the small sailing boats far out on the water. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it. The base of each thing on the water is one straight level waterline, with no water painted under it. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0508
+  },
+  {
+   "file": "VKC-VK-TOWN-FAR-sun-xhigh.jpg",
+   "original": "_originals/VKC-VK-TOWN-FAR-sun-xhigh.png",
+   "id": "VKC-VK-TOWN-FAR",
+   "world": "VK",
+   "letter": "FAR",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1544041,
+   "generated": "2026-12-02 03:12",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality xhigh / req_1e39a8520c8d46dca41dea9c365d6b84",
+   "prompt": "Edit the attached picture: keep only the far layer of this scene, each thing exactly where it is — the clouds, the hazy mauve mountains on the horizon, the far headland on the right with the red-and-white striped lighthouse, its houses and palms, and the small sailing boats far out on the water. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it. The base of each thing on the water is one straight level waterline, with no water painted under it. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0816
+  },
+  {
+   "file": "VKC-VK-TOWN-MIDDLE-flare-high.jpg",
+   "original": "_originals/VKC-VK-TOWN-MIDDLE-flare-high.png",
+   "id": "VKC-VK-TOWN-MIDDLE",
+   "world": "VK",
+   "letter": "MIDDLE",
+   "model": "GPT Image 2.5 Flare",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1994158,
+   "generated": "2026-12-02 03:14",
+   "source": "OpenAI API (live) / gpt-image-2.5-flare / quality high / req_6e44d85f6317480498dcef0c573a15d3",
+   "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the green hillside on the left with its small houses, palms and cypress trees, down to its rocky foot at the water; the two moored sailing boats and the small boat beside them; and the wooden pier behind the market. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it. The base of each thing on the water is one straight level waterline, with no water painted under it. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0508
+  },
+  {
+   "file": "VKC-VK-TOWN-MIDDLE-flare-xhigh.jpg",
+   "original": "_originals/VKC-VK-TOWN-MIDDLE-flare-xhigh.png",
+   "id": "VKC-VK-TOWN-MIDDLE",
+   "world": "VK",
+   "letter": "MIDDLE",
+   "model": "GPT Image 2.5 Flare",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1962426,
+   "generated": "2026-12-02 03:15",
+   "source": "OpenAI API (live) / gpt-image-2.5-flare / quality xhigh / req_e6085145e6bd40be9525b975f40121e1",
+   "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the green hillside on the left with its small houses, palms and cypress trees, down to its rocky foot at the water; the two moored sailing boats and the small boat beside them; and the wooden pier behind the market. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it. The base of each thing on the water is one straight level waterline, with no water painted under it. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0816
+  },
+  {
+   "file": "VKC-VK-TOWN-MIDDLE-sun-high.jpg",
+   "original": "_originals/VKC-VK-TOWN-MIDDLE-sun-high.png",
+   "id": "VKC-VK-TOWN-MIDDLE",
+   "world": "VK",
+   "letter": "MIDDLE",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1683642,
+   "generated": "2026-12-02 03:09",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_baf4a6ed657a407d97073588dbf11a86",
+   "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the green hillside on the left with its small houses, palms and cypress trees, down to its rocky foot at the water; the two moored sailing boats and the small boat beside them; and the wooden pier behind the market. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it. The base of each thing on the water is one straight level waterline, with no water painted under it. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0508
+  },
+  {
+   "file": "VKC-VK-TOWN-MIDDLE-sun-xhigh.jpg",
+   "original": "_originals/VKC-VK-TOWN-MIDDLE-sun-xhigh.png",
+   "id": "VKC-VK-TOWN-MIDDLE",
+   "world": "VK",
+   "letter": "MIDDLE",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1622430,
+   "generated": "2026-12-02 03:12",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality xhigh / req_9818ca7a5cfd46b6aacfafd81b307d17",
+   "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the green hillside on the left with its small houses, palms and cypress trees, down to its rocky foot at the water; the two moored sailing boats and the small boat beside them; and the wooden pier behind the market. Keep the painting of the attached picture exactly: the same painter, the same golden-hour light from the low sun, the same soft painted glow, the same chalky gouache brushwork with dry-brushed edges, the same colours, no outlines. Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything. Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it. The base of each thing on the water is one straight level waterline, with no water painted under it. Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0816
+  }
+ ],
+ "note": "Pictures made through OpenAI's API (Tools/openai_image/openai_image.py). Originals are not in git (Tools/art_originals.py)."
+}
