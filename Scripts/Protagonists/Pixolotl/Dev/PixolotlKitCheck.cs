@@ -474,6 +474,12 @@ public partial class PixolotlKitCheck : Node2D
     private async Task<(Pixolotl, VirtualPad)> Spawn(Vector2 at, int settle = 20)
     {
         var body = ResourceLoader.Load<PackedScene>(ScenePath).Instantiate<Pixolotl>();
+        // Her Shift route markers are drawn over her body (and are Shift's own art, pixo-rewind's):
+        // kept out of the pictures, matched by name so this check does not depend on the class.
+        if (_shots != null) _stage.ChildEnteredTree += child =>
+        {
+            if (child.GetType().Name == "PapelPicadoGhost" && child is CanvasItem marker) marker.Modulate = Colors.Transparent;
+        };
         _stage.AddChild(body);
         body.GlobalPosition = at;
         body.SetSpawnPoint(at);

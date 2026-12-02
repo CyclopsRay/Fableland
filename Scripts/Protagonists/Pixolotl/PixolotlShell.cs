@@ -62,7 +62,7 @@ public partial class PixolotlShell : Node2D
         var rect = new Rect2(-d * 0.5f, -d * 0.5f, d, d);
         if (_texture != null)
         {
-            DrawTextureRect(_texture, rect, false, new Color(1f, 1f, 1f, 0.35f + 0.6f * closed));
+            DrawTextureRect(_texture, rect, false, new Color(1f, 1f, 1f, 0.3f + 0.55f * closed));
             return;
         }
         DrawCircle(Vector2.Zero, d * 0.5f, _fallback);

@@ -80,10 +80,10 @@ def shell(bubble, size, hue=None):
     a = np.asarray(img).astype(np.float32)
     yy, xx = np.mgrid[0:size, 0:size]
     r = np.hypot(xx + 0.5 - size / 2.0, yy + 0.5 - size / 2.0) / (size / 2.0)
-    rim = np.clip((r - 0.68) / 0.24, 0.0, 1.0)                  # 0 inside, 1 on the rim
+    rim = np.clip((r - 0.74) / 0.2, 0.0, 1.0)                   # 0 inside, 1 on the rim
     light = a[:, :, :3].max(axis=2) / 255.0
     highlight = np.clip((light - 0.93) / 0.05, 0.0, 1.0)         # the white glints
-    keep = np.maximum(0.22 + 0.78 * rim, highlight)
+    keep = np.maximum(0.07 + 0.93 * rim, 0.8 * highlight)        # the body inside must read
     a[:, :, 3] *= keep
     if hue is not None:
         a = recolour(a, hue)
