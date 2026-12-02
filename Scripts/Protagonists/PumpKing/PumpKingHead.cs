@@ -22,7 +22,10 @@ using System;
 /// </summary>
 public partial class PumpKingHead : CharacterBody2D
 {
-    [Export] public float MaxVerticalSpeed = Units.Px(15f);   // 15 m/s: terminal fall speed
+    /// <summary>Its terminal fall speed, m/s: a head thrown off a height carries far on it (a
+    /// brain that aims must fly the same cap).</summary>
+    public const float MaxFallMps = 15f;
+    [Export] public float MaxVerticalSpeed = Units.Px(MaxFallMps);
     [Export] public float FallGravity = Units.Gravity;        // 4096 px/s² (never "Gravity" — shadows CharacterBody2D)
     [Export] public float Lifetime = 4f;                      // a flight lasts under 1.5 s on any map; this only ends a fall out of the world
     [Export] public float ContactDamage = 30f;

@@ -121,7 +121,8 @@ public partial class PumpKing : CharacterController
     private float _baseMoveSpeed;
     private float _baTelegraph;
 
-    private PumpKingHead _activeHead;
+    /// <summary>The heads of his last throw still out (one for him; the BOSS throws a spread).</summary>
+    private readonly System.Collections.Generic.List<PumpKingHead> _heads = new();
     private BlackPrison _prison;
     private bool _neckShown = true;
     private Sprite2D _neckHead;
@@ -150,11 +151,33 @@ public partial class PumpKing : CharacterController
     // ── Read-only kit state (the HUD, tests, and a BOSS variant's brain read these) ──
     public int PumpStacks => _pumpStacks;
     /// <summary>The head is on his neck and the magazine can fire it.</summary>
-    public bool HeadReady => CurrentState == PKState.Normal && _activeHead == null && Ammo != null && Ammo.CanUse;
+    public bool HeadReady => CurrentState == PKState.Normal && _heads.Count == 0 && Ammo != null && Ammo.CanUse;
     /// <summary>A thrown head is still out there, in flight.</summary>
-    public bool HasLiveHead => _activeHead != null && IsInstanceValid(_activeHead) && !_activeHead.Exploded;
+    public bool HasLiveHead => FirstLiveHead() != null;
+    /// <summary>How many heads of his are in flight now.</summary>
+    public int LiveHeadCount
+    {
+        get
+        {
+            int n = 0;
+            foreach (PumpKingHead head in _heads) if (IsInstanceValid(head) && !head.Exploded) n++;
+            return n;
+        }
+    }
     /// <summary>Where the live head is (only meaningful while <see cref="HasLiveHead"/>).</summary>
-    public Vector2 LiveHeadPosition => HasLiveHead ? _activeHead.GlobalPosition : GlobalPosition;
+    public Vector2 LiveHeadPosition => FirstLiveHead()?.GlobalPosition ?? GlobalPosition;
+
+    /// <summary>How many heads one throw sends, and the angle between two of them (degrees),
+    /// spread about the aim. One for him; the BOSS throws a spread (FOES.gdd §8.3).</summary>
+    protected virtual int HeadsPerThrow => 1;
+    protected virtual float HeadSpreadDegrees => 0f;
+
+    private PumpKingHead FirstLiveHead()
+    {
+        foreach (PumpKingHead head in _heads)
+            if (IsInstanceValid(head) && !head.Exploded) return head;
+        return null;
+    }
     public bool SoulReady => _soulCd <= 0f && CurrentState != PKState.Soul;
     public bool PumpReady => CurrentState == PKState.Normal && _pumpCd <= 0f && _pumpStacks < MaxPumpStacks;
     /// <summary>Soul Form has been cast and has not ended (it has had no windup since v0.15).</summary>
@@ -233,6 +256,7 @@ public partial class PumpKing : CharacterController
         if (_pumpCd > 0f) _pumpCd -= dt;
         if (_soulCd > 0f) _soulCd -= dt;
         if (_baTelegraph > 0f) _baTelegraph -= dt;
+        PruneHeads();
 
         if (_soulActive > 0f)
         {
@@ -253,12 +277,13 @@ public partial class PumpKing : CharacterController
         switch (CurrentState)
         {
             case PKState.Normal:
-                if (_activeHead == null && PumpKingHeadScene != null && TryConsumeAmmo())
+                if (_heads.Count == 0 && PumpKingHeadScene != null && TryConsumeAmmo())
                     FireHead(ResolveLaunchDirection());
                 break;
             case PKState.Rolling:
-                // The air burst: the head goes off where it is, before it touches anything.
-                if (IsInstanceValid(_activeHead) && !_activeHead.Exploded) _activeHead.Explode("air");
+                // The air burst: the heads go off where they are, before they touch anything.
+                foreach (PumpKingHead head in _heads.ToArray())
+                    if (IsInstanceValid(head) && !head.Exploded) head.Explode("air");
                 break;
             case PKState.Soul:
                 break;
@@ -272,10 +297,18 @@ public partial class PumpKing : CharacterController
         // Carry PumpKing's own momentum into the throw (a head thrown while running forward
         // flies farther than one thrown standing still).
         Vector2 launch = dir * HeadLaunchSpeed + Velocity;
-        PumpKingHead head = SpawnHead(launch, stacks);
-        if (head == null) return;
+        int count = Mathf.Max(1, HeadsPerThrow);
+        float spread = Mathf.DegToRad(HeadSpreadDegrees);
+        for (int k = 0; k < count; k++)
+        {
+            // Spread about the aim, each head inside the firing segments.
+            Vector2 d = count == 1 ? dir : ClampToFiringSegments(dir.Rotated((k - (count - 1) * 0.5f) * spread), Facing);
+            PumpKingHead head = null;
+            head = SpawnHead(d * HeadLaunchSpeed + Velocity, stacks, () => HandleHeadResolved(head));
+            if (head != null) _heads.Add(head);
+        }
+        if (_heads.Count == 0) return;
 
-        _activeHead = head;
         LoseHead();
         _baTelegraph = 0.15f;
         CurrentState = PKState.Rolling;
@@ -288,7 +321,7 @@ public partial class PumpKing : CharacterController
     /// <summary>A head of his, at his neck, flying at <paramref name="velocity"/>. It fights on
     /// his side: the player's PumpKing throws at foes, the BOSS at the player. Its blast is
     /// owned by the head, so it lands even after a Tab switch frees this body.</summary>
-    private PumpKingHead SpawnHead(Vector2 velocity, int stacks)
+    private PumpKingHead SpawnHead(Vector2 velocity, int stacks, System.Action onResolved)
     {
         if (PumpKingHeadScene == null || GetParent() == null) return null;
         var head = PumpKingHeadScene.Instantiate<PumpKingHead>();
@@ -296,7 +329,7 @@ public partial class PumpKing : CharacterController
         head.GlobalPosition = HeadLaunchPoint;
         head.Init(velocity, this, HeadScales[Mathf.Clamp(stacks, 0, HeadScales.Length - 1)], DamageDealtMultiplier,
             ExplosionRadius, ExplosionDamage * DamageDealtMultiplier, ExplosionKnockback,
-            HandleHeadResolved, Side);
+            onResolved, Side);
         return head;
     }
 
@@ -315,9 +348,22 @@ public partial class PumpKing : CharacterController
     /// <summary>Callback from every resolved head explosion. Damage is resolved by the
     /// surviving head itself, so this state-only callback remains safe after Tab removes
     /// the PumpKing body; it still starts the shared reload in persisted run state.</summary>
-    private void HandleHeadResolved()
+    private void HandleHeadResolved(PumpKingHead head)
     {
-        _activeHead = null;
+        _heads.Remove(head);
+        if (_heads.Count > 0) return;   // a throw resolves with its last head
+        RequestAmmoReload();
+        if (CurrentState == PKState.Rolling) CurrentState = PKState.Normal;
+    }
+
+    /// <summary>A head freed without going off (its world ended) resolves as if it had.</summary>
+    private void PruneHeads()
+    {
+        if (_heads.Count == 0) return;
+        bool any = false;
+        for (int i = _heads.Count - 1; i >= 0; i--)
+            if (!IsInstanceValid(_heads[i])) { _heads.RemoveAt(i); any = true; }
+        if (!any || _heads.Count > 0) return;
         RequestAmmoReload();
         if (CurrentState == PKState.Rolling) CurrentState = PKState.Normal;
     }
@@ -347,8 +393,9 @@ public partial class PumpKing : CharacterController
     /// <c>soul</c>). False when there was none on it: thrown (it flies on) or reloading.</summary>
     private bool BurstHead()
     {
-        if (CurrentState != PKState.Normal || _activeHead != null || !TryConsumeAmmo()) return false;
-        PumpKingHead neck = SpawnHead(Vector2.Zero, _pumpStacks);
+        if (CurrentState != PKState.Normal || _heads.Count != 0 || !TryConsumeAmmo()) return false;
+        PumpKingHead neck = null;
+        neck = SpawnHead(Vector2.Zero, _pumpStacks, () => HandleHeadResolved(neck));
         if (neck == null) return false;
         LoseHead();
         neck.Explode("soul");                     // at his neck: the reload starts from here
@@ -382,9 +429,8 @@ public partial class PumpKing : CharacterController
         // Nothing of his can be out when the soul ends: Shift burst the head that was, and BA
         // does nothing in Soul Form. The magazine reloaded in flight, so he usually comes back
         // with his head on (OnAmmoReloaded showed it; SyncNeckHead hid it while he flew).
-        CurrentState = _activeHead != null && IsInstanceValid(_activeHead) && !_activeHead.Exploded
-            ? PKState.Rolling : PKState.Normal;
-        if (CurrentState == PKState.Normal) _activeHead = null;
+        CurrentState = HasLiveHead ? PKState.Rolling : PKState.Normal;
+        if (CurrentState == PKState.Normal) _heads.Clear();
         SetInvincible(SoulInvincibleSource, false);
         ForgetBaseMotion();
         CueBus.Stop(this, "s1.soul");
