@@ -20,7 +20,11 @@ using Fableland.Data;
 ///    shorter by what was wound.
 /// 3. <b>The tape's own end.</b> On the field longer than the tape, she goes back the tape's
 ///    3 s and no further; a foe is walked back along its path with her, and keeps its wounds.
-/// 4. <b>Cost.</b> A full field on the tape (64 shots, 12 foes), measured against T40.
+/// 4. <b>Every other kind.</b> Sifu Pangda's bottle, a prison pumpkin, the Asura's fire wave,
+///    Māra's noose and chain hook, a seagull's poop and the tsunami: each is on its own path
+///    all through a rewind, stands on one of its own samples when Shift is let go, and then
+///    goes on exactly as it did the first time.
+/// 5. <b>Cost.</b> A full field on the tape (64 shots, 12 foes), measured against T40.
 /// </summary>
 public partial class BossFightCheck
 {
@@ -41,6 +45,10 @@ public partial class BossFightCheck
 
         stage = BuildStage(0f, 6000f * Dp);
         await TapeLetGoAndTapeEnd(stage, tape);
+        await Strike(stage);
+
+        stage = BuildStage(0f, 6000f * Dp);
+        await TapeOfEveryKind(stage, tape);
         await Strike(stage);
 
         stage = BuildStage(0f, 6000f * Dp);
@@ -298,7 +306,91 @@ public partial class BossFightCheck
         _pads.Remove(pad);
     }
 
-    // ---------------------------------------------------------------- 4. cost
+    // ---------------------------------------------------------------- 4. every other kind
+
+    private async Task TapeOfEveryKind(Node2D stage, RewindTimeline tape)
+    {
+        const string T = "the tape";
+        Pixolotl her = PadPixolotl(stage, 600f * Dp, out VirtualPad pad);
+        float sky = FloorY - Units.Px(30f);     // clear of the floor, of her and of each other
+        var things = new List<(string Name, Node2D Node, List<Vector2> Path)>();
+        T Put<T>(string name, T node, Vector2 at) where T : Node2D
+        {
+            if (node.GetParent() == null) stage.AddChild(node);
+            node.GlobalPosition = at;
+            things.Add((name, node, new List<Vector2>()));
+            return node;
+        }
+
+        Put("Sifu Pangda's bottle", ResourceLoader.Load<PackedScene>("res://Scenes/PangdaBottle.tscn").Instantiate<PangdaBottle>(), new Vector2(1500f * Dp, sky))
+            .Init(null, Vector2.Right, 6f, 8f, 0.4f, 10f, 1f);
+        Put("a prison pumpkin", new PrisonPumpkin(), new Vector2(2000f * Dp, sky))
+            .Init(new Vector2(Units.Px(2f), -Units.Px(14f)), Units.Px(0.5f), 10f, 0.2f, CombatSide.Foe, "pumpking", CueOwners.Boss, null, 1f, 0.5f);
+        Put("the Asura's fire wave", new WrathFireWave(), new Vector2(2500f * Dp, sky)).Init(null, 1f, Units.Px(6f), Units.Px(60f), 10f, 1f);
+        Put("Māra's noose", new MaraNoose(), new Vector2(3400f * Dp, sky - Units.Px(6f))).Init(null, -1f, Units.Px(6f), Units.Px(60f), null);
+        Put("Māra's chain hook", new ChainHook(), new Vector2(2500f * Dp, sky - Units.Px(12f))).Init(null, 1f, Units.Px(6f), Units.Px(60f), Units.Px(30f), 10f, true);
+        Put("a seagull's poop", ResourceLoader.Load<PackedScene>("res://Scenes/Foes/Poop.tscn").Instantiate<PoopProjectile>(), new Vector2(4000f * Dp, FloorY - Units.Px(120f)))
+            .Init(10f);
+        Put("the tsunami", ResourceLoader.Load<PackedScene>("res://Scenes/TsunamiHazard.tscn").Instantiate<TsunamiHazard>(), new Vector2(5600f * Dp, FloorY - Units.Px(70f)));
+
+        bool Here(Node2D node) => IsInstanceValid(node) && !node.IsQueuedForDeletion();
+        void Log()
+        {
+            foreach ((_, Node2D node, List<Vector2> path) in things)
+                if (Here(node)) path.Add(node.GlobalPosition);
+        }
+
+        for (int i = 0; i < 70; i++) { Log(); await Ticks(1); }
+        pad.Hold(ControlAction.Skill1);
+        for (int i = 0; i < 40 && !her.Rewinding; i++) { Log(); await Ticks(1); }
+        Expect(her.Rewinding, $"{T}: every kind — Shift did not start");
+        if (!her.Rewinding) return;
+        int logged = things[0].Path.Count;
+        foreach ((string name, Node2D node, List<Vector2> path) in things)
+            Expect(Here(node) && path.Count == logged, $"{T}: {name} did not live to the rewind (the probe's premise; {path.Count} of {logged} ticks)");
+
+        // Through the rewind: each on its own path.
+        var worst = new float[things.Count];
+        for (int tick = 0; tick < 30 && her.Rewinding; tick++)
+        {
+            await Ticks(1);
+            if (!her.Rewinding) break;
+            for (int i = 0; i < things.Count; i++)
+                if (Here(things[i].Node)) worst[i] = Mathf.Max(worst[i], OnPath(things[i].Path, things[i].Node.GlobalPosition).Off);
+        }
+        pad.ReleaseAll();
+        for (int i = 0; i < 20 && her.Rewinding; i++) await Ticks(1);
+        Expect(!her.Rewinding, $"{T}: every kind — Shift let go, and the tape still runs back");
+
+        // Let go: every thing stands on the same tick's sample. The bottle flies level at a
+        // fixed speed, so where it stands names that tick.
+        (string _, Node2D bottle, List<Vector2> bottlePath) = things[0];
+        int at = Here(bottle) ? Mathf.RoundToInt(OnPath(bottlePath, bottle.GlobalPosition).Along) : -1;
+        Expect(at > 0 && at < logged - 10, $"{T}: every kind — let go after half a second, the field stands at tick {at} of {logged}");
+        if (at <= 0 || at >= logged - 16) return;
+        var stood = new float[things.Count];
+        var drift = new float[things.Count];
+        for (int i = 0; i < things.Count; i++)
+            stood[i] = Here(things[i].Node) ? things[i].Node.GlobalPosition.DistanceTo(things[i].Path[at]) : float.MaxValue;
+        for (int n = 1; n <= 15; n++)
+        {
+            await Ticks(1);
+            for (int i = 0; i < things.Count; i++)
+                drift[i] = Mathf.Max(drift[i], Here(things[i].Node) ? things[i].Node.GlobalPosition.DistanceTo(things[i].Path[at + n]) : float.MaxValue);
+        }
+        for (int i = 0; i < things.Count; i++)
+        {
+            string name = things[i].Name;
+            Expect(worst[i] < 0.75f, $"{T}: {name} left its path by {worst[i]:0.00} px while it was wound back");
+            Expect(stood[i] < 0.01f, $"{T}: {name} stood {stood[i]:0.000} px from its own sample when Shift was let go");
+            Expect(drift[i] < 0.01f, $"{T}: {name} strayed {drift[i]:0.000} px from its first flight in the 15 ticks after the rewind");
+        }
+        GD.Print($"boss  the tape: {things.Count} more kinds wound back {(logged - 1 - at) * Tick:0.00} s, each on its path and on again as it flew");
+        pad.ReleaseAll();
+        _pads.Remove(pad);
+    }
+
+    // ---------------------------------------------------------------- 5. cost
 
     /// <summary>T40's full field: 64 shots and 12 foes, with a fighter. Recorded for two
     /// seconds, then wound back for one.</summary>

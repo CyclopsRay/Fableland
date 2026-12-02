@@ -110,9 +110,11 @@ itself; no merge collision).
 - **Seeds in the real arena**: proven by the probe (a seed thrown from 60 m) and filmed in
   the arena (`rewind_seeds.gif`), but on this base a seed flies only about half a second from
   level ground, so the window to Tab and rewind it is small. pomo's higher seeds widen it.
-- **Probed**: Pome seeds, the Ferryman's coin (the other side), her bubbles, a crab, herself.
-  **Compiled, not probed one by one**: Cleopastar's star, PumpKing's head and prison
-  pumpkins, the bottle, the poop, the vajra, fire wave, noose, chain hook, the two waves, DD.
+- **Probed**: Pome seeds, the Ferryman's coin (the other side), her bubbles, a crab, herself;
+  and, each on its path through a rewind and on again as it flew: Sifu Pangda's bottle, a
+  prison pumpkin, the Asura's fire wave, Māra's noose and chain hook, a seagull's poop, the
+  tsunami. **Compiled, not probed**: Cleopastar's star and PumpKing's head (both are being
+  remade — to probe after the refit), the vajra (it needs its thrower), the Styx tide, DD.
   The realm cut (decision 10) is by construction, not by a probe.
 - **A boss's kit state is not on the tape** — only its place, velocity and facing. A boss in
   the middle of a skill goes on with that skill from the older place.
@@ -133,9 +135,9 @@ itself; no merge collision).
 | Check | Result |
 |---|---|
 | `dotnet build Fableland.csproj` | 0 warnings, 0 errors |
-| `BossFightCheck` (with `ProbeTheTape`) | OK — 334 checks |
+| `BossFightCheck` (with `ProbeTheTape`) | OK — 365 checks (334 before the "every other kind" probe) |
 | `TestingCheck` | OK — 90 checks |
-| `RunWalkCheck` | see the last line of this section |
+| `RunWalkCheck` | OK — 2163 checks, 8 worlds |
 | `FeedbackCheck` | OK — 251 checks |
 | `VfxCheck` | OK — 1337 checks |
 | `AudioCheck` | OK — 1112 checks; pixolotl's bank 564 → 600 KB (+36 KB), total 7.69 of 8.00 MB |
@@ -147,7 +149,15 @@ within 0.01 px of where it stood at that moment and then flies on within 0.01 px
 flight for 20 ticks; a shot fired after is unspawned within 1 m of its birth; she stops
 within 1 px of her show-up; let go after 0.6 s she stands on her own path 0.79 s back with
 2.18 s of tape left; on the field 4 s she goes back exactly 3 s; a crab is walked back along
-its path and keeps its 100 HP wound; 95 things on the tape cost 35 µs a tick, 0 bytes.
+its path and keeps its 100 HP wound; seven more kinds wound back 0.58 s, each within
+0.75 px of its path, on its own sample when Shift is let go, and within 0.01 px of its first
+flight for the 15 ticks after; 95 things on the tape cost 35–41 µs a tick recording and
+125–133 µs rewinding, 0 bytes.
+
+**Mutation run** (two rules broken at once, then restored): with a seed's velocity left out
+of `RestoreRewind` and the unspawn switched off, the boss check failed by name — "a seed
+fired after her show-up must be unspawned", "6 of her bubbles outlived a rewind past their
+volley", "a shot strayed 920 px from the path it flew the first time".
 
 In the real arena (the capture tool's log): `the tape runs back; 2.33 s of it behind her` →
 `the tape stopped after 2.31 s` in 102 ticks, Shift still held — her show-up ended it.
