@@ -1,0 +1,83 @@
+# Dictionary — GDD (v0.16)
+
+The dictionary is the main page's fifth icon (`MainPage.gdd` §5). It lists everything a player can
+meet (protagonists, bosses, foes, items and realms) and tells what each one is, what it does and
+what its numbers are. The technical law is `Docs/Tech/T60-DATA-FILES.md` §5 (the entry) and §7
+(`DictionaryCheck`). This GDD owns the content rules; the look is the owner's to design later.
+
+## 1. Purpose
+
+- One place where the owner, QA and later the player read every identity in the game's own words.
+- Words live in the dictionary; numbers do not. A tuned number lives once, in the identity's numeric
+  file (`Data/Balance/`) or its registry row, and the dictionary reads it from there, so retuning a
+  number never makes the dictionary stale.
+
+## 2. The five kinds
+
+One JSON entry per identity: `Data/Dictionary/<Kind>/<FileName>.json`, `Kind` one of `Protagonists`,
+`Bosses`, `Foes`, `Items`, `Realms`.
+
+**Every entry** has `id`, `kind`, `name`, `summary`, `description`, `status`, `numbers`, `related`
+and `sources`, and may have `altNames`, `epithet`, `lore` and `art`.
+
+| Kind | Adds | Count (v0.16) |
+|------|------|---------------|
+| Protagonist | `homeRealm`, `role`, `playstyle`, `abilities` (ba, skill1, skill2, ult, arrival), `boss`, `signatureItems` | 5 |
+| Boss | `protagonist`, `realm`, `role` (`realm` · `zone6Mini` · `zone6Final`), `arena`, `phases`, `abilities`, `differences`, `reward` | 13 |
+| Foe | `habitat`, `behaviour`, `abilities` (each with its unlock level), `levels` | 2 (Crab, Seagull) |
+| Item | `domain`, `tags`, `effect`, `howToGet`, `lifecycle`, `owner` | every `ItemCatalog` item |
+| Realm | `realmKind` (`world` · `zone6` · `subRealm`), `abbr`, `colour`, `artMedium`, `protagonist`, `boss`, `foes`, `laws`, `landscape`, `subRealms` | 8 worlds, the zone-6 variants, the sub-realms |
+
+**Status:**
+- `inGame`: in the game as designed.
+- `prototype`: in the game as a first pass (Pomegraknight's Pome Grenade).
+- `designed`: a GDD gives a concrete design that the game does not have yet.
+
+## 3. Skill labels: the placeholder
+
+The owner has not designed skill labels yet. Every protagonist ability carries `"labels": []`, and
+the viewer draws an empty label row under each ability. Nobody invents a label vocabulary before the
+owner does. Boss abilities may carry the same empty array.
+
+## 4. The voice
+
+- Written for players, in English: what it is, what it does, how it feels to play or to fight.
+- The owner's names verbatim.
+- No version history, no dev notes.
+- Prose never types a tuned number. Where a sentence needs one, it writes a placeholder against the
+  entry's numbers source, `{skill1.cooldownSec}`, which the viewer fills in with its unit; otherwise
+  the number is left to the numbers table.
+- Lore comes from the GDDs. Where a GDD has none, the entry says little, and the hand-off lists every
+  line written beyond the GDDs for the owner to read.
+
+## 5. The viewer: placeholder look
+
+The main page's dictionary icon opens a plain reader in place of its "not built yet" note:
+- five tabs (one per kind), a list of entries, and a detail pane;
+- the detail pane shows every field, each ability with its empty label row and its input's current
+  key (asked of the InputMap, so rebinding never stales it), and the numbers as a tree with units;
+- the default theme, no art; Esc returns to the main page.
+
+It exists so the owner and QA can read the content in the game. It is not the final look.
+
+## 6. The check
+
+`DictionaryCheck` (headless, T60 §7):
+- every registry identity has an entry, and every entry has an identity;
+- required fields are filled, and every protagonist ability has a `labels` array;
+- numbers sources, placeholders and art paths resolve.
+
+`-- --export <dir>` writes one resolved JSON of the whole dictionary for the review page. Until
+every numeric file exists, a missing numeric file is a warning.
+
+## 7. Open questions for the owner
+
+1. **The look:** layout, portraits and art, how numbers show (a table, a tree, bars), and whether
+   the `sources` line is shown to players.
+2. **The label vocabulary** for protagonist skills, and whether boss abilities get labels too.
+3. **Languages:** English only for now; T60 §9 plans `{ "en": …, "zh": … }`. Which languages, and
+   who writes them?
+4. **Unlocking and spoilers:** is every entry open from the start, or does an entry open when the
+   player first meets it? Are boss phases and lore hidden until seen?
+5. **Designed-only entries:** show `designed` entries (in a GDD, not yet in the game), mark them, or
+   hide them from players?
