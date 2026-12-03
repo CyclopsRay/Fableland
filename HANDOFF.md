@@ -65,7 +65,11 @@ v0.17.0. §0a is the v0.15–v0.16 line, §0b v0.14, §0c v0.13; §1 onward is o
   Pomegraknight's ultimate; PumpKing's head radius as `shots.head.radiusM`.
 - **Open from v0.17:** the owner's eye on the labels and the HUD badge; labels for the basic attack, ultimate and
   arrival (still `[]`); rule zones for the realms with no cloud art; `AGENTS.md` lags `CLAUDE.md`'s verify list.
-- **Checks at v0.17.0** (scratch HOME, headless, one at a time): CHECKS
+- **Checks at v0.16.11, the code of v0.17.0** (scratch HOME, headless, one at a time): build 0 warnings, 0 errors;
+  MapContentCheck 4102 (every map's zones dealt over eight seeds; walls and fountain probed); ObjectEditorCheck 108;
+  ColliderStudioCheck 27; HudCheck 35 (new); DictionaryCheck 1998, 0 errors, 0 warnings; FlowCheck 100; TestingCheck 90;
+  RunWalkCheck 2163; BalanceCheck 169; BossFightCheck 492; `make_labels.py --check` clean.
+- **Usage:** one Opus chat, no sessions or subagents.
 
 ## 0a. The v0.15 and v0.16 line as it landed (2026-12-02 → 12-03; it opened as "Start here — v0.16.10")
 

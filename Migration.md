@@ -9,6 +9,10 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.0** — **v0.16 closed** (2026-12-04; the owner: "After changing everything, turn to ver 0.17"). `HANDOFF.md` §0
+  rewritten as "Start here — v0.17.0": what the v0.17 brief changed, the decisions taken where it left room, where the
+  work is (not pushed), what is open; the v0.15–v0.16 line moved to §0a, v0.14 to §0b, v0.13 to §0c. Every check green
+  on v0.16.11 (listed in §0).
 - **0.16.11** — **The owner's v0.17 brief: the UI bugs, and everything working well** (2026-12-04).
   - **The map editor** (`Docs/MapObjects.gdd` §10a): no Move icon — Objects moves objects and takes V, and a drag that
     starts on the tile selection moves it with the select tools; icon names after 1 s (was 2 s); ONE library in every
