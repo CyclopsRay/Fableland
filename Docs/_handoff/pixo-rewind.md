@@ -1,6 +1,7 @@
 # pixo-rewind — hand-off (v0.15: Pixolotl's Shift, her ultimate and her arrival)
 
-Branch `claude/v015-pixo-rewind-f62841`. Four turns, newest first below:
+Branch `claude/v015-pixo-rewind-f62841`. Five turns, newest first below:
+**v0.16** (her numbers into her numeric file, on the integrator's `404a180`, v0.16.0) ·
 **round 3** (the owner's second answers, on the lead's landed tip `9c67f2b`, v0.15.12) ·
 **round 2** (the owner's answers, on the lead's tip `ebe1ff7`, v0.15.9) · the second turn
 (merged with the integrator at `f06be48`, v0.15.5, and fitted to the kits' final code) · the
@@ -8,6 +9,160 @@ first turn (cut from `c772692`: the tape, and Shift as a rewind of the whole fie
 Unversioned commits; nothing pushed; I did not edit the version trio, `KNOWLEDGE.md`,
 `Migration.md` or `HANDOFF.md`. Sifu Pangda's kit is untouched (his bottle has a
 `PangdaBottle.Rewind.cs` beside it, which the first brief asked for).
+
+## v0.16 — numeric file
+
+A pure refactor: **no number changed.** Built on the integrator `404a180` (v0.16.0; my branch
+was its ancestor, so a fast-forward). Unversioned commits, one piece each: `1fb6ab9` (her
+lines in the numbers probe, from the old table) · `638ab19` (`PixolotlNumbers` and the file's
+sections) · `05cf14b` (her kit on the file; `PixolotlDef` and `CharacterTable.Pixolotl`
+deleted) · `0ec46c4` (the bubble scene's copy of a radius) · and the last, this section's
+(with her GDD pointing at the file).
+
+### The file — `Data/Balance/Protagonists/Pixolotl.json` (74 keys after `basedOn`)
+
+Its shape is `PixolotlNumbers : FighterNumbers`
+(`Scripts/Data/Numbers/Protagonists/PixolotlNumbers.cs`; `RewindScope` moved there with it).
+One key per old field, the same value, metres and seconds.
+
+| Section | Keys | Was (`PixolotlDef`) |
+|---|---|---|
+| `body`, `magazine` | as data-core left them | `BaseHp`, `MoveSpeedMps`, `MaxJumps` (her `InitCharacter` lines are gone: the base plays them) |
+| `passive.tape` | `lengthSec` 3 · `frameIntervalSec` 0.3 | `TapeSeconds`, `FrameInterval` |
+| `passive.float` | `fallGravityMult` 0.45 · `hoverHeightM` 0.2 · `hoverBobM` 0.06 · `hoverBobsPerSec` 0.7 | `FloatFallGravityScale`, `HoverHeightM`, `HoverBobM`, `HoverBobHz` |
+| `ba` | `anglesDeg` [0, 25, 65, 115, 155, 180] · `liveVolleys` 3 | `BubbleAnglesDeg`; the literal `* 3` of her pool |
+| `skill1` (Shift) | `cooldownSec` 15 · `shiftScope` "side" · `catchSec` 0.12 · `minTapeSec` 0.25 · `rateStartMult` 0.4 · `rateMaxMult` 1.5 · `rampSec` 0.4 · `healShare` 0.5 · `damageReductionShare` 0.4 · `recoverySec` 0.25 · `arrive.halfSideM` 1.5 · `arrive.damage` 25 | `ShiftCooldown`, `ShiftScope`, `ShiftCatchSeconds`, `ShiftMinTapeSeconds`, `ShiftRateStart`, `ShiftRateMax`, `ShiftRampSeconds`, `ShiftHealShare`, `ShiftDamageReduction`, `ShiftRecovery`, `ShiftArrivalHalfM`, `ShiftDamage` |
+| `skill2` (E) | `cooldownSec` 10 · `localTimeMult` 1.5 · `frameLimit` 10 · `maxRealSec` 3 | `ESkillCooldown`, `ELocalTimeRate`, `EFrameLimit`, `EMaxRealSeconds` |
+| `ult` | `radiusM` 8 · `castSec` 1.5 · `waveSec` 0.15 · `catchDamage` 20 · `catchStunSec` 0.5 · `rewindSec` 3 · `healShare` 0.5 · `takesHerSide` false | the eight `Ult*` |
+| `arrival` | `bubbleSec` 3 · `bubbleDiameterM` 2.6 · `soakStartShare` 0.75 · `ccStunSec` 0.3 · `popDamage` 20 | the five `Arrival*` |
+| `shots.bubble` | `damage` 20 · `speedMps` 6 · `directionalSec` 1.5 · `brakeSec` 0.15 · `riseSpeedMps` 2 · `visualDiameterM` 0.9 · `foeDiameterM` 2 · `terrainDiameterM` 0.4 · `lifetimeSec` 10 | the nine `Bubble*` |
+| `statuses.trap` | `durationSec` 1 | `ShiftTrapSeconds` |
+
+**How it is read.** `Pixolotl` overrides `NumbersPath`, has `ReadNumbers()` (virtual, for a
+boss) and a lazy `N`; `Numbers` is the same object for what she makes. A bubble is handed
+`shots.bubble` before it enters the tree (its `_Ready` sizes its circles) and again when it is
+fired; her ultimate's bubble keeps the numbers of the Pixolotl who cast it (it can outlive
+her on the field). `Pixolotl.ReelRate` takes the reel's numbers. The two per-instance
+switches still work: `her.ShiftScope` and `bubble.TakesHerSide` are overrides over the file.
+**With no Pixolotl at hand** — the arena starting the tape (`GameManager`), the two checks,
+the numbers probe, a bubble nobody handed anything — code reads `PixolotlNumbers.File`.
+`CharacterTable.WindsTheTape` is unchanged (an identity rule, not a number).
+`CharacterTable.Protagonists`' row is `typeof(PixolotlNumbers)`.
+
+### For your ruling
+
+V1. **The 14 consts in her folder stay in code — the brief said to move them.** They are what
+    `BalanceCheck`'s lint counts there, and every one is a drawing or an array size (the
+    list is below). By T60 §1 that is presentation or engineering, the same rule the brief
+    applies to `RewindEchoView`; three are texture pixels or ticks, which T60 §3 bars from a
+    numeric file. If you want any of them in the file all the same, name them and say which
+    section: it is a few lines each.
+V2. **`skill1` is Shift and `skill2` is E** (T60 §3: the sections follow `ControlAction`;
+    Shift is `Skill1` in her kit, as in Sifu's). The brief's "`skill2` (the tape)" does not
+    match that, so **the tape is under `passive`**: it is her passive (the garland shows
+    it), it is recorded whether or not Shift is ever pressed, and both `skill1` and `ult`
+    wind it.
+V3. **Four drawn-only numbers did move**, because they were fields of `PixolotlDef` and "one
+    key per old field": `passive.float.hoverHeightM` / `hoverBobM` / `hoverBobsPerSec` and
+    `shots.bubble.visualDiameterM`. Say if they should go back to code as presentation.
+V4. **`statuses.trap.durationSec`** holds her Shift's trap (you listed `statuses`); the
+    alternative is `skill1.arrive.trapSec`, beside the damage it comes with.
+V5. **`ba.liveVolleys`** is new as a key: the pool's `× 3` was a literal, and the GDD calls
+    it a rule ("the live cap is 18 — three volleys of six").
+V6. **Names:** the rates are `rateStartMult` / `rateMaxMult` (tape seconds per second), the
+    gravity share is `fallGravityMult`, E's rate `localTimeMult`, the bob `hoverBobsPerSec`
+    (T60 has no Hz). `shiftScope` keeps its word, as T60's own example writes it.
+V7. **`PixolotlBubble.tscn` lost `radius = 64.0`**: a second home of `foeDiameterM / 2` that
+    `_Ready` always replaced.
+V8. **`RewindTimeline`'s field default was `3 × 60 + 1`**, a copy of the tape's length that
+    `Ensure` always overwrote; it is `2` now with a note. The capacity in play is unchanged
+    (`Ensure(from, lengthSec)`).
+
+### Left in code, and why (T60 §6.7)
+
+**The 14 the lint counts in `Scripts/Protagonists/Pixolotl/`:**
+
+| File | Const | What it is |
+|---|---|---|
+| `PapelPicadoTrail.cs` | `Stride` 3 · `MaxPoints` 64 · `MaxFlags` 16 | how finely the garland samples the tape, and its arrays' sizes (engineering; ticks, not seconds) |
+| | `FlagW` 40 · `FlagH` 48 | the flag texture's pixels |
+| | `FlagScale` 1.4 · `HangSeconds` 0.12 · `TailSeconds` 0.35 | how a flag is drawn: its size, its unfolding, the tail's fade |
+| `PixolotlShell.cs` | `CloseSeconds` 0.12 · `BreatheHz` 1.6 · `Breathe` 0.03 | the drawn shell closing and breathing |
+| `PixolotlTimeBubble.cs` | `FadeSeconds` 0.45 · `Teeth` 36 | the bubble's picture fading after it is over; teeth on its drawn rim |
+| `Pixolotl.cs` | `WalkSpeedThresholdMps` 0.25 · `points` 16 | when the walk clip plays (Sifu's stayed too); corners of her hover shadow |
+
+**Literals, also presentation or engineering:** the camera shake at Shift's arrival (0.38);
+the cue box of E (0.85 × 1.1 m); the hover shadow's size, fade and squeeze; the sprite's lift
+speed; the arrival shell's thinning (alpha 0.25–1); the time bubble's drawing (its colours,
+strokes, the 1 m it starts from, the 0.25 s its wave settles in) and the shells it puts on
+the caught (1.4 m at least, 2.4 × a body's radius); the bubble's drawn arc. **Engineering:**
+`ResolveSafeFramePosition`'s search (0.25 m steps, 8 rings) that keeps her arrival out of
+terrain; every `0.0001` guard.
+
+**Presentation, as you said:** `RewindEchoView` — `ReachSeconds` 0.6 · `SnapShare` 0.14 ·
+`Scraps` 14 · `UnfoldSeconds` 0.14 · `UnfoldStagger` 0.03 · `FadeSeconds` 0.7 · `MaxMarks` 48 ·
+`MaxTrails` 24 · `TrailPoints` 64 · `Stride` 3, and its seven paper colours.
+`RewindTapeView` (Shift's wash) likewise.
+
+**The tape's own engineering** (`RewindTimeline`): `TicksPerSecond` 60 (the physics rate),
+`CutDistance` 300 m (a step longer than that in one tick is a realm's transfer, not motion).
+
+**Not numbers:** `CharacterTable.WindsTheTape` (which protagonist's party records the
+field); what counts as crowd control (a rule in `Pixolotl.ShrugsOff`; its one number,
+`arrival.ccStunSec`, is in the file).
+
+### Caveats for KNOWLEDGE.md (v0.16)
+
+```
+### A default taken from a kit's numbers cannot be a property initializer (v0.16, pixo-rewind)
+- Symptom: `public RewindScope ShiftScope { get; set; } = CharacterTable.Pixolotl.ShiftScope;`
+  has nothing to read once the numbers are an instance's: an initializer runs before the
+  object exists, so it cannot see N, and reading the file statically there would give a boss
+  its protagonist's value.
+- Rule: a per-instance switch over a number of the file is a nullable override —
+  `get => _scope ?? N.Skill1.ShiftScope; set => _scope = value;` — never an initializer.
+
+### What a kit makes takes its numbers at birth, not from its maker later (v0.16, pixo-rewind)
+- Rule: an object that can outlive the body that made it (Pixolotl's ultimate bubble after a
+  Tab; a pooled bubble a later body adopts) keeps the numbers object it was given — the time
+  bubble stores the caster's at Begin, a bubble gets shots.bubble before AddChild and again
+  when fired. It never asks `_owner.Numbers` in a tick: the owner may be freed.
+- Why: the old static table was always there; an instance's numbers are only as alive as the
+  instance.
+
+### A scripted rename of `def.X` to the file's path needs a root per file (v0.16, pixo-rewind)
+- Symptom: after rewriting `CharacterTable.Pixolotl.X` and `def.X` in one pass, a check method
+  that had read the table directly (no local `def`) did not compile — the good outcome. In a
+  file where another `def` is in scope (a BossDef, an ammo def) the same pass would compile
+  and read the wrong thing.
+- Rule: rename only the old type's own member names, per file, and read the build's errors;
+  then diff the numbers probe before and after. The probe is what proves the move.
+```
+
+### The probe and the checks
+
+`NumbersProbe` (`res://Scenes/Dev/NumbersProbe.tscn`), before on `1fb6ab9` (her 51 lines read
+from `CharacterTable.Pixolotl`) and after the move: **identical, line for line** (395 lines). Her lines print every former field under its old name, the pool's `3`, and
+`WindsTheTape`.
+
+All headless under a scratch `HOME`, one after another (never in parallel). `dotnet build
+Fableland.csproj`: **0 warnings, 0 errors**.
+
+| Check | Result |
+|---|---|
+| `BalanceCheck` | OK (91 checks, 9 files) |
+| `PixolotlKitCheck` | OK (75 checks) |
+| `PixolotlAnimCheck` | OK (264 checks) |
+| `RunWalkCheck` | OK (2163 checks, 8 worlds) |
+| `TestingCheck` | OK (90 checks) |
+| `BossFightCheck`, run alone | OK (492 checks, 13 bosses) |
+
+All six ran on the final tree (after the bubble scene's line was removed); the probe was run
+a third time there and is still identical.
+
+`BalanceCheck` prints her as `Protagonists/Pixolotl protagonist 74 keys ← Shared/Fighter … ba ·
+skill1 · skill2 · ult · arrival · passive`, and its lint still lists the 14 consts above
+(7 + 2 + 3 + 2), which is V1.
 
 ## Round 3 — the owner's second answers (2026-12-03)
 
@@ -891,7 +1046,14 @@ lists, the Shift case of `_Process`, `HandleSkill1`, `StopTape()` in
   the fix was to land two blows — the first is the bubble's.
 - **Why:** without that line the heal check would have passed on 0 HP lost and proved nothing.
 
-## For HANDOFF / Migration (one paragraph; as of round 3)
+## For HANDOFF / Migration (one paragraph; as of v0.16)
+
+**v0.16:** every balance number of her kit is in `Data/Balance/Protagonists/Pixolotl.json`
+(`PixolotlNumbers`; sections `body`, `magazine`, `passive`, `ba`, `skill1`, `skill2`, `ult`,
+`arrival`, `shots`, `statuses`), read through her instance; `PixolotlDef` and
+`CharacterTable.Pixolotl` are gone, and where the paragraph below names a field of
+`PixolotlDef` the key is the same word in its section (`PixolotlDef.ShiftScope` is
+`skill1.shiftScope`).
 
 `RewindTimeline` (Scripts/Gameplay/Combat/Rewind) tapes everything that travels in a fight
 whose party has Pixolotl — fighters, foes, bosses, every projectile of both sides, with

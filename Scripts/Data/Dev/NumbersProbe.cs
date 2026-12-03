@@ -213,6 +213,41 @@ public partial class NumbersProbe : Node
                      ("BottleDamage", sifu.Skill2.Heli.Damage), ("BottleTrappedSeconds", sifu.Skill2.Heli.TrappedSec),
                  })
             _lines.Add($"kit SifuPangda {name}={Show(value)}");
+
+        // Pixolotl's old PixolotlDef (until v0.16), name by name, from her file — and the one
+        // rule of her kit that was a literal (three volleys of bubbles alive at most).
+        PixolotlNumbers pixo = PixolotlNumbers.File;
+        foreach ((string name, object value) in new (string, object)[]
+                 {
+                     ("BaseHp", pixo.Body.Hp), ("MoveSpeedMps", pixo.Body.MoveSpeedMps), ("MaxJumps", pixo.Body.MaxJumps),
+                     ("FrameInterval", pixo.Passive.Tape.FrameIntervalSec), ("TapeSeconds", pixo.Passive.Tape.LengthSec),
+                     ("BubbleDamage", pixo.Shots.Bubble.Damage), ("BubbleSpeedMps", pixo.Shots.Bubble.SpeedMps),
+                     ("BubbleDirectionalSeconds", pixo.Shots.Bubble.DirectionalSec), ("BubbleBrakeSeconds", pixo.Shots.Bubble.BrakeSec),
+                     ("BubbleRiseSpeedMps", pixo.Shots.Bubble.RiseSpeedMps), ("BubbleVisualDiameterM", pixo.Shots.Bubble.VisualDiameterM),
+                     ("BubbleFoeDiameterM", pixo.Shots.Bubble.FoeDiameterM), ("BubbleTerrainDiameterM", pixo.Shots.Bubble.TerrainDiameterM),
+                     ("BubbleLifetime", pixo.Shots.Bubble.LifetimeSec), ("BubbleAnglesDeg", pixo.Ba.AnglesDeg),
+                     ("BubblePoolVolleys", pixo.Ba.LiveVolleys),
+                     ("ShiftCooldown", pixo.Skill1.CooldownSec), ("ShiftScope", pixo.Skill1.ShiftScope),
+                     ("ShiftCatchSeconds", pixo.Skill1.CatchSec), ("ShiftMinTapeSeconds", pixo.Skill1.MinTapeSec),
+                     ("ShiftRateStart", pixo.Skill1.RateStartMult), ("ShiftRateMax", pixo.Skill1.RateMaxMult),
+                     ("ShiftRampSeconds", pixo.Skill1.RampSec), ("ShiftHealShare", pixo.Skill1.HealShare),
+                     ("ShiftDamageReduction", pixo.Skill1.DamageReductionShare), ("ShiftArrivalHalfM", pixo.Skill1.Arrive.HalfSideM),
+                     ("ShiftDamage", pixo.Skill1.Arrive.Damage), ("ShiftTrapSeconds", pixo.Statuses.Trap.DurationSec),
+                     ("ShiftRecovery", pixo.Skill1.RecoverySec),
+                     ("ESkillCooldown", pixo.Skill2.CooldownSec), ("ELocalTimeRate", pixo.Skill2.LocalTimeMult),
+                     ("EFrameLimit", pixo.Skill2.FrameLimit), ("EMaxRealSeconds", pixo.Skill2.MaxRealSec),
+                     ("ArrivalBubbleSeconds", pixo.Arrival.BubbleSec), ("ArrivalBubbleDiameterM", pixo.Arrival.BubbleDiameterM),
+                     ("ArrivalSoakStart", pixo.Arrival.SoakStartShare), ("ArrivalCcStunSeconds", pixo.Arrival.CcStunSec),
+                     ("ArrivalPopDamage", pixo.Arrival.PopDamage),
+                     ("FloatFallGravityScale", pixo.Passive.Float.FallGravityMult), ("HoverHeightM", pixo.Passive.Float.HoverHeightM),
+                     ("HoverBobM", pixo.Passive.Float.HoverBobM), ("HoverBobHz", pixo.Passive.Float.HoverBobsPerSec),
+                     ("UltRadiusM", pixo.Ult.RadiusM), ("UltCastSeconds", pixo.Ult.CastSec),
+                     ("UltWaveSeconds", pixo.Ult.WaveSec), ("UltCatchDamage", pixo.Ult.CatchDamage),
+                     ("UltCatchStunSeconds", pixo.Ult.CatchStunSec), ("UltRewindSeconds", pixo.Ult.RewindSec),
+                     ("UltHealShare", pixo.Ult.HealShare), ("UltTakesHerSide", pixo.Ult.TakesHerSide),
+                 })
+            _lines.Add($"kit Pixolotl {name}={Show(value)}");
+        _lines.Add($"kit Pixolotl WindsTheTape Pixolotl={CharacterTable.WindsTheTape("Pixolotl")} Pomegraknight={CharacterTable.WindsTheTape("Pomegraknight")}");
         PomegraknightOldNames();
         CleopastarOldNames();
     }

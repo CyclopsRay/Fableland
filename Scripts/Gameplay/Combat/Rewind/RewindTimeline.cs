@@ -138,7 +138,9 @@ public partial class RewindTimeline : Node2D
     private readonly Dictionary<ulong, Track> _byId = new();
     private readonly Stack<Sample[]> _spare = new();
     private readonly List<Run> _runs = new();
-    private int _capacity = 3 * TicksPerSecond + 1;
+    /// <summary>Samples a thing's ring holds: set by <see cref="Ensure"/> from the tape's
+    /// length, which is Pixolotl's number (<c>passive.tape.lengthSec</c> in her file).</summary>
+    private int _capacity = 2;
 
     /// <summary>The fight's tape, if there is one.</summary>
     public static RewindTimeline Current =>

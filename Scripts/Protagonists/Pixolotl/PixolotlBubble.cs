@@ -9,7 +9,8 @@ using Fableland.Data;
 /// Three circles since v0.15 (Pixolotl.gdd, Basic Attack): the root shape is a large FOE
 /// trigger (Foes only); a small child <c>TerrainProbe</c> sees solid Ground only, so a bubble
 /// passes every one-way Platform and pops only when its core is in the ground; and the
-/// sprite is drawn smaller than either reach. All three come from <see cref="PixolotlDef"/>.
+/// sprite is drawn smaller than either reach. All three come from her file's
+/// <c>shots.bubble</c> (<see cref="PixoBubble"/>).
 /// </summary>
 public partial class PixolotlBubble : Area2D
 {
@@ -27,18 +28,23 @@ public partial class PixolotlBubble : Area2D
     private readonly HashSet<ulong> _hitTargets = new();
     private Area2D _terrainProbe;
 
+    /// <summary>Its numbers: <c>shots.bubble</c> of the Pixolotl whose pool this is, handed over
+    /// before it enters the tree (its <c>_Ready</c> sizes its circles) and again by whoever
+    /// fires it. A bubble nobody handed any reads her file.</summary>
+    public PixoBubble Numbers { get; set; }
+    private PixoBubble B => Numbers ??= PixolotlNumbers.File.Shots.Bubble;
+
     public bool Active => _active;
     public Pixolotl TemporalOwner => _owner;
     public float LocalAge => _age;
 
     public override void _Ready()
     {
-        PixolotlDef def = CharacterTable.Pixolotl;
         // The foe trigger: the scene's own shape, sized from the table, seeing only foes.
         CollisionMask = 0;
         SetCollisionMaskValue(Units.LayerFoes, true);
         var trigger = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
-        if (trigger != null) trigger.Shape = new CircleShape2D { Radius = Units.Px(def.BubbleFoeDiameterM * 0.5f) };
+        if (trigger != null) trigger.Shape = new CircleShape2D { Radius = Units.Px(B.FoeDiameterM * 0.5f) };
         BodyEntered += OnBodyEntered;
 
         // The terrain probe: the bubble's core, on Ground only — a Platform is passed through.
@@ -50,7 +56,7 @@ public partial class PixolotlBubble : Area2D
         _terrainProbe.AddChild(new CollisionShape2D
         {
             Name = "CollisionShape2D",
-            Shape = new CircleShape2D { Radius = Units.Px(def.BubbleTerrainDiameterM * 0.5f) },
+            Shape = new CircleShape2D { Radius = Units.Px(B.TerrainDiameterM * 0.5f) },
         });
         _terrainProbe.BodyEntered += OnTerrainBodyEntered;
         AddChild(_terrainProbe);
@@ -58,11 +64,12 @@ public partial class PixolotlBubble : Area2D
     }
 
     /// <summary>How big the bubble is drawn, in world pixels across.</summary>
-    public static float VisualDiameterPx => Units.Px(CharacterTable.Pixolotl.BubbleVisualDiameterM);
+    public float VisualDiameterPx => Units.Px(B.VisualDiameterM);
 
     public void Activate(Pixolotl owner, Vector2 origin, Vector2 launchVelocity, float damageMultiplier)
     {
         _owner = owner;
+        if (owner != null) Numbers = owner.Numbers.Shots.Bubble;
         _origin = origin;
         _launchVelocity = launchVelocity;
         _damageMultiplier = damageMultiplier;
@@ -84,7 +91,7 @@ public partial class PixolotlBubble : Area2D
     {
         // A bubble that lived out its whole life pops where it is; one that met the ground has
         // raised its pop already (OnTerrainBodyEntered); a pooled or reset one raises nothing.
-        if (_active && _age >= CharacterTable.Pixolotl.BubbleLifetime) RaisePop("expire");
+        if (_active && _age >= B.LifetimeSec) RaisePop("expire");
         _active = false;
         Monitoring = false;
         Monitorable = false;
@@ -102,7 +109,7 @@ public partial class PixolotlBubble : Area2D
             ? _owner.GetActDelta((float)delta)
             : (float)delta;
         _age += localDelta;
-        if (_age >= CharacterTable.Pixolotl.BubbleLifetime)
+        if (_age >= B.LifetimeSec)
         {
             Deactivate();
             return;
@@ -112,8 +119,8 @@ public partial class PixolotlBubble : Area2D
 
     private void ApplyAge()
     {
-        float launch = CharacterTable.Pixolotl.BubbleDirectionalSeconds;
-        float brake = CharacterTable.Pixolotl.BubbleBrakeSeconds;
+        float launch = B.DirectionalSec;
+        float brake = B.BrakeSec;
         Vector2 position;
 
         if (_age <= launch)
@@ -125,11 +132,11 @@ public partial class PixolotlBubble : Area2D
             Vector2 launchEnd = _origin + _launchVelocity * launch;
             float brakeAge = Mathf.Min(_age - launch, brake);
             float xDistance = _launchVelocity.X * (brakeAge - brakeAge * brakeAge / (2f * brake));
-            float riseVelocity = -Units.Px(CharacterTable.Pixolotl.BubbleRiseSpeedMps);
+            float riseVelocity = -Units.Px(B.RiseSpeedMps);
             float yDistance = ((_launchVelocity.Y + riseVelocity) * 0.5f) * brakeAge;
             position = launchEnd + new Vector2(xDistance, yDistance);
             if (_age > launch + brake)
-                position += Vector2.Up * Units.Px(CharacterTable.Pixolotl.BubbleRiseSpeedMps) * (_age - launch - brake);
+                position += Vector2.Up * Units.Px(B.RiseSpeedMps) * (_age - launch - brake);
         }
 
         GlobalPosition = position;
@@ -146,7 +153,7 @@ public partial class PixolotlBubble : Area2D
         if (!_hitTargets.Add(id)) return;
         // Named for the feedback directors; "pixolotl" as a string, because a bubble outlives
         // a Tab switch and its owner may be benched (Gameplay.gdd A.3).
-        float dealt = foe.TakeHit(new HitInfo(CharacterTable.Pixolotl.BubbleDamage * _damageMultiplier,
+        float dealt = foe.TakeHit(new HitInfo(B.Damage * _damageMultiplier,
             Vector2.Zero, 0f).FromRanged(CueOwner, "ba.bubble", IsInstanceValid(_owner) ? _owner : null), GlobalPosition);
         _owner?.ReportDamageDealt(dealt);
         // Enemy contact never despawns the bubble.

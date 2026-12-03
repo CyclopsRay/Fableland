@@ -9,6 +9,18 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.16.3** — **Pixolotl's numbers in her file** (2026-12-03, Fable). Merged `claude/v015-pixo-rewind-f62841` (`fbf578b`); two
+  conflicts, `CharacterTable.cs` (each kit's own row) and `NumbersProbe.cs` (every kit's lines kept):
+  - `PixolotlDef` and `CharacterTable.Pixolotl` became `PixolotlNumbers` and `Data/Balance/Protagonists/Pixolotl.json`, 74 keys.
+  - **The sections follow `ControlAction`:** `skill1` is Shift (the reel), `skill2` is E (Sobrecarga), and the tape itself is
+    `passive.tape` (both Shift and her ultimate wind it). There are also `passive.float`, `ba` (`liveVolleys`, formerly the
+    pool's `× 3`), `ult`, `arrival`, `shots.bubble` and `statuses.trap`.
+  - Code with no Pixolotl at hand (the arena starting the tape, the checks) reads `PixolotlNumbers.File`. A bubble keeps
+    its caster's numbers.
+  - **Lead's rulings (V1–V8): all kept.** Her folder's 14 consts are drawings and array sizes and stay in code. The four
+    drawn-only `PixolotlDef` fields stay in the file, one key per old field.
+  - **Proof:** NumbersProbe identical.
+  - **Checks:** BalanceCheck, PixolotlKitCheck, PixolotlAnimCheck, RunWalkCheck, TestingCheck, and BossFightCheck run alone.
 - **0.16.2** — **Cleopastar's numbers in her file** (2026-12-03). Merged `claude/v015-cleo-121153` (`5607b72`); one conflict,
   `NumbersProbe.cs` (both kits' lines kept):
   - `Data/Balance/Protagonists/Cleopastar.json`, 96 keys, read through `CleopastarNumbers`. Its sections are `ba`, `skill1`,

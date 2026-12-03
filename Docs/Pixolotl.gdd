@@ -1,4 +1,4 @@
-# Pixolotl — GDD v1.7
+# Pixolotl — GDD v1.7 (numbers in their file since v0.16)
 
 > **Godot rework of the Unity kit.** All distances use metres and all ordinary
 > timing uses seconds. Pixolotl additionally owns a **local time rate**; rules that
@@ -258,13 +258,14 @@ Shift is no longer a way out of everything: the field plays on, and it can hurt 
 | The other side's shots — a seagull's poop, the Ferryman's coin, the Asura's vajra and fire wave, Māra's noose and chain hooks, a BOSS's own head or pumpkins | Stay in the present | — |
 | The world's waves (the tsunami, the Styx tide); a loose DD | Stay in the present | — |
 
-**The switch.** What Shift takes is one value, `PixolotlDef.ShiftScope` (`CharacterTable.cs`):
+**The switch.** What Shift takes is one value, `skill1.shiftScope` in her numeric file
+(`Data/Balance/Protagonists/Pixolotl.json`; `PixoShift.ShiftScope`):
 
-| `ShiftScope` | Shift winds back |
+| `shiftScope` | Shift winds back |
 |---|---|
-| `Own` | her and her own bubbles |
-| **`Side`** (the game's) | her and every shot of her side — "everything related to her" |
-| `Field` | everything on the tape, as it did in v0.15.6; whatever comes to the field meanwhile waits |
+| `own` | her and her own bubbles |
+| **`side`** (the game's) | her and every shot of her side — "everything related to her" |
+| `field` | everything on the tape, as it did in v0.15.6; whatever comes to the field meanwhile waits |
 
 ### The field's tape
 
@@ -460,7 +461,7 @@ Shift, or Shift recovery, so a body swap cannot escape their commitments.
     own heal is not paid, the body it was owed to being off the field. Her Shift may run at
     the same time (it takes other things), and each of the two rewinds ends by itself.
 
-**The switch for "what is hers".** `PixolotlDef.UltTakesHerSide` (false): set true, the
+**The switch for "what is hers".** `ult.takesHerSide` in her numeric file (false): set true, the
 bubble also takes her own bubbles, a team-mate's shots and a loose DD — "everything", to the
 letter. I read "only herself wouldn't be affected" as her and her side, because the banked
 damage needs her side's fire to keep flying.
@@ -479,7 +480,7 @@ Code: `Pixolotl.HandleSkillUlt` → `PixolotlTimeBubble` (cast, catch, the rewin
 `RewindTimeline` (a run that winds HP, `IHpHold` on bodies); `PixolotlShell` (the cyan
 bubble on each caught body); `RewindEchoView` (trails and figures). Cues `ult.cast`,
 `ult.catch`, loop `ult.rewind`, `ult.release`, `ult.shell.pop`; hits `ult.catch`. Numbers in
-`PixolotlDef` (`Ult*`).
+her file's `ult` section.
 
 ---
 
@@ -617,6 +618,19 @@ the shared additive Max HP / ATK / DEF run pools.
 
 ## Implementation Notes
 
+### Where her numbers live (v0.16)
+
+Every balance number of her kit is in **`Data/Balance/Protagonists/Pixolotl.json`** (T60):
+`body`, `magazine`, `passive` (the tape's length and frame interval; her floating fall),
+`ba` (the fan's angles, the live cap), `skill1` (Shift), `skill2` (E), `ult`, `arrival`,
+`shots.bubble`, `statuses.trap`. The file's shape is `PixolotlNumbers`
+(`Scripts/Data/Numbers/Protagonists/`), read through her instance (`Pixolotl.N`); what she
+makes is handed its part — a bubble its `shots.bubble`, her ultimate's bubble the whole set of
+the Pixolotl who cast it. Code with no Pixolotl at hand (the arena starting the tape, a check)
+reads `PixolotlNumbers.File`. `PixolotlDef` and `CharacterTable.Pixolotl` are gone. Wherever
+this document's older sections name a field of that table, the key is the same word in the
+file's section.
+
 ### Local Time Foundation
 
 Implement Local Time Rate as a combat simulation contract, not as `Engine.TimeScale`.
@@ -694,7 +708,7 @@ when its body's serial comes back to the figure's, and drops what a rewind has u
 
 `PixolotlBubble` is a pooled, deterministic projectile with launch data, phase, local
 simulation age, remaining local lifetime, and a reusable lifetime target-hit registry.
-Since v0.15 it is three circles from `PixolotlDef`: the scene's root shape is the 2 m **foe
+Since v0.15 it is three circles from her file's `shots.bubble`: the scene's root shape is the 2 m **foe
 trigger** (mask: Foes only); a child `TerrainProbe` Area2D is the 0.4 m **core** (mask: Ground
 only, so Platforms are passed); the sprite is drawn 0.9 m. The probe is monitorable on no
 layer — a non-monitorable Area2D never sees a StaticBody2D in Godot (KNOWLEDGE v0.15). A

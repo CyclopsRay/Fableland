@@ -18,101 +18,6 @@ public sealed class CharacterAmmoDef
     public AmmoRespawnMode RespawnMode { get; init; }
 }
 
-/// <summary>What Pixolotl's Shift winds back with her (Pixolotl.gdd, Shift; the owner,
-/// 2026-12-02: "everything related to her"). The one switch for it is
-/// <see cref="PixolotlDef.ShiftScope"/>.</summary>
-public enum RewindScope
-{
-    /// <summary>Her and her own bubbles.</summary>
-    Own,
-    /// <summary>Her and every shot of her side: her bubbles, and what another protagonist
-    /// fired before the Tab that brought her in.</summary>
-    Side,
-    /// <summary>Everything on the field's tape: foes, bosses and the other side's shots too
-    /// (v0.15.6 — now her ultimate's work).</summary>
-    Field,
-}
-
-/// <summary>Pixolotl's complete balance row (Pixolotl.gdd v1.1). Kept free of Godot
-/// types so the temporal kit can be tested without a loaded scene.</summary>
-public sealed class PixolotlDef
-{
-    public float BaseHp { get; init; }
-    public float MoveSpeedMps { get; init; }
-    public int MaxJumps { get; init; }
-    public float FrameInterval { get; init; }
-    /// <summary>How much of the field's tape is kept: as far back as her Shift can wind.</summary>
-    public float TapeSeconds { get; init; }
-    public float BubbleDamage { get; init; }
-    public float BubbleSpeedMps { get; init; }
-    public float BubbleDirectionalSeconds { get; init; }
-    public float BubbleBrakeSeconds { get; init; }
-    public float BubbleRiseSpeedMps { get; init; }
-    /// <summary>v0.15 — three circles, not one (the owner: "detection range to foes should be big,
-    /// but detection for grounds should be smaller; bullets should go through the platforms").</summary>
-    public float BubbleVisualDiameterM { get; init; }
-    public float BubbleFoeDiameterM { get; init; }
-    public float BubbleTerrainDiameterM { get; init; }
-    public float BubbleLifetime { get; init; }
-    public float ShiftCooldown { get; init; }
-    /// <summary>What Shift winds back with her: THE switch (see <see cref="RewindScope"/>).</summary>
-    public RewindScope ShiftScope { get; init; }
-    /// <summary>The plant before the tape rolls; letting go inside it cancels for free.</summary>
-    public float ShiftCatchSeconds { get; init; }
-    /// <summary>Shift needs at least this much tape behind her.</summary>
-    public float ShiftMinTapeSeconds { get; init; }
-    /// <summary>Tape seconds per second: off the catch, at speed, and how long between.</summary>
-    public float ShiftRateStart { get; init; }
-    public float ShiftRateMax { get; init; }
-    public float ShiftRampSeconds { get; init; }
-    public float ShiftHealShare { get; init; }
-    /// <summary>The share of a blow the tape takes off while it has her (v0.15 round 3: she is
-    /// no longer invincible while she winds back).</summary>
-    public float ShiftDamageReduction { get; init; }
-    public float ShiftArrivalHalfM { get; init; }
-    public float ShiftDamage { get; init; }
-    public float ShiftTrapSeconds { get; init; }
-    public float ShiftRecovery { get; init; }
-    public float ESkillCooldown { get; init; }
-    public float ELocalTimeRate { get; init; }
-    public int EFrameLimit { get; init; }
-    public float EMaxRealSeconds { get; init; }
-    /// <summary>v0.15 — the Tab arrival: a bubble that soaks a share of every blow, from
-    /// <see cref="ArrivalSoakStart"/> down to nothing over its seconds, and bursts on the first
-    /// crowd control she receives (the owner, 2026-12-02).</summary>
-    public float ArrivalBubbleSeconds { get; init; }
-    public float ArrivalBubbleDiameterM { get; init; }
-    /// <summary>The share of damage it soaks as it forms (0.75 = she takes a quarter).</summary>
-    public float ArrivalSoakStart { get; init; }
-    /// <summary>A stun this long or longer is crowd control; a shorter one is a hit's flinch
-    /// (the line the stun rule draws for her stun clip).</summary>
-    public float ArrivalCcStunSeconds { get; init; }
-    /// <summary>What its burst deals to every foe it touches: a bubble's damage.</summary>
-    public float ArrivalPopDamage { get; init; }
-    /// <summary>v0.15 — her floating identity: the share of gravity she feels while she falls,
-    /// and the hover her sprite rides above her feet (drawn only).</summary>
-    public float FloatFallGravityScale { get; init; }
-    public float HoverHeightM { get; init; }
-    public float HoverBobM { get; init; }
-    public float HoverBobHz { get; init; }
-    /// <summary>v0.15 — the ultimate, the owner's design (2026-12-02; Pixolotl.gdd, Ultimate): a
-    /// bubble grows from her to <see cref="UltRadiusM"/> over <see cref="UltCastSeconds"/>; what
-    /// it catches is hit and stunned, then wound back <see cref="UltRewindSeconds"/>.</summary>
-    public float UltRadiusM { get; init; }
-    public float UltCastSeconds { get; init; }
-    /// <summary>The first wave, from her to the radius: the telegraph.</summary>
-    public float UltWaveSeconds { get; init; }
-    public float UltCatchDamage { get; init; }
-    public float UltCatchStunSeconds { get; init; }
-    public float UltRewindSeconds { get; init; }
-    /// <summary>The share of the HP she lost over those seconds that she gets back.</summary>
-    public float UltHealShare { get; init; }
-    /// <summary>Whether the bubble also takes her own side's things — her bubbles, a
-    /// team-mate's shots, a loose DD. False: they are "herself", and play on.</summary>
-    public bool UltTakesHerSide { get; init; }
-    public float[] BubbleAnglesDeg { get; init; }
-}
-
 /// <summary>One protagonist's numeric file (T60 §2): the id the game uses, the kit class that
 /// plays it, the file under <c>Data/Balance/</c>, and the type it reads through. A kit session
 /// that gives its kit its own type changes <see cref="NumbersType"/> here.</summary>
@@ -129,7 +34,7 @@ public static class CharacterTable
         new("Pomegraknight", "Pomegraknight", PomegraknightNumbers.Path, typeof(PomegraknightNumbers)),
         new("PumpKing", "PumpKing", "Protagonists/PumpKing", typeof(FighterNumbers)),
         new("Cleopastar", "Cleopastar", CleopastarNumbers.Path, typeof(CleopastarNumbers)),
-        new("Pixolotl", "Pixolotl", "Protagonists/Pixolotl", typeof(FighterNumbers)),
+        new("Pixolotl", "Pixolotl", PixolotlNumbers.Path, typeof(PixolotlNumbers)),
         new("Sifu Pangda", "SifuPangda", SifuPangdaNumbers.Path, typeof(SifuPangdaNumbers)),
     };
 
@@ -157,59 +62,6 @@ public static class CharacterTable
     /// <summary>Whether this protagonist's kit winds the field's tape back. A party with one
     /// records the field from the fight's first tick (<c>RewindTimeline</c>; Pixolotl.gdd, Shift).</summary>
     public static bool WindsTheTape(string protagonistId) => protagonistId == "Pixolotl";
-
-    public static readonly PixolotlDef Pixolotl = new()
-    {
-        BaseHp = 150f,
-        MoveSpeedMps = 7f,   // v0.15: was 10 (the owner: "moving too fast")
-        MaxJumps = 1,
-        FrameInterval = 0.3f,
-        TapeSeconds = 3f,
-        BubbleDamage = 20f,
-        BubbleSpeedMps = 6f,
-        BubbleDirectionalSeconds = 1.5f,
-        BubbleBrakeSeconds = 0.15f,
-        BubbleRiseSpeedMps = 2f,
-        BubbleVisualDiameterM = 0.9f,   // drawn
-        BubbleFoeDiameterM = 2f,        // touches a foe: the old 2 m, so its reach is unchanged
-        BubbleTerrainDiameterM = 0.4f,  // touches Ground (never a Platform): its core
-        BubbleLifetime = 10f,
-        ShiftCooldown = 15f,
-        ShiftScope = RewindScope.Side,   // the owner, 2026-12-02: "everything related to her"
-        ShiftCatchSeconds = 0.12f,
-        ShiftMinTapeSeconds = 0.25f,
-        ShiftRateStart = 0.4f,
-        ShiftRateMax = 1.5f,
-        ShiftRampSeconds = 0.4f,
-        ShiftHealShare = 0.5f,
-        ShiftDamageReduction = 0.4f,     // the owner, 2026-12-03: "a 40% dmg reduction for now"
-        ShiftArrivalHalfM = 1.5f,
-        ShiftDamage = 25f,
-        ShiftTrapSeconds = 1f,
-        ShiftRecovery = 0.25f,
-        ESkillCooldown = 10f,
-        ELocalTimeRate = 1.5f,
-        EFrameLimit = 10,
-        EMaxRealSeconds = 3f,
-        ArrivalBubbleSeconds = 3f,      // the owner: "75% to 0% dmg over 3s"
-        ArrivalBubbleDiameterM = 2.6f,
-        ArrivalSoakStart = 0.75f,
-        ArrivalCcStunSeconds = 0.3f,
-        ArrivalPopDamage = 20f,         // the owner: "deal 20 dmg (just like a normal bubble do)"
-        FloatFallGravityScale = 0.45f,
-        HoverHeightM = 0.2f,
-        HoverBobM = 0.06f,
-        HoverBobHz = 0.7f,
-        UltRadiusM = 8f,                // the owner's numbers: 8 m, 1.5 s, 0.5 s, 20, 3 s, 50 %
-        UltCastSeconds = 1.5f,
-        UltWaveSeconds = 0.15f,
-        UltCatchDamage = 20f,
-        UltCatchStunSeconds = 0.5f,
-        UltRewindSeconds = 3f,
-        UltHealShare = 0.5f,
-        UltTakesHerSide = false,
-        BubbleAnglesDeg = new[] { 0f, 25f, 65f, 115f, 155f, 180f },
-    };
 
     /// <summary>A protagonist's magazine, from its file's <c>magazine</c>: for code with no body
     /// at hand (a benched protagonist's reload). A body reads its own through its instance.</summary>
