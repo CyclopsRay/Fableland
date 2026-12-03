@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using Fableland.Data;
 
 /// <summary>
 /// The Eye of Ra (E, v0.15; Docs/Cleopastar.gdd v3): Cleopastar makes one of her stars a sun.
@@ -21,47 +22,17 @@ using System.Collections.Generic;
 /// </summary>
 public partial class CleoSun : Node2D
 {
-    // ── The owner's numbers ──
-    public const float StarRangeM = 10f;
-    public const float StarPullMps = 1.5f;
-    public const float FoeRangeM = 3f;
-    /// <summary>Its own star and four absorbed.</summary>
-    public const int MaxLevel = 5;
+    // Its numbers are her file's `shots.sun` (Data/Balance/Protagonists/Cleopastar.json): the
+    // owner's star range (10 m), star pull (1.5 m/s), foe range (3 m) and five levels; what each
+    // level grows; the flare (the old Blackhole's at level 1); and the shot (round 2).
+    /// <summary>Its numbers, handed in <see cref="Begin"/>; a sun begun without them reads
+    /// Cleopastar's file.</summary>
+    public CleoSunNumbers Numbers => _n ??= Balance.Load<CleopastarNumbers>(CleopastarNumbers.Path).Shots.Sun;
+    private CleoSunNumbers _n;
+    private CleoSunNumbers N => Numbers;
 
-    // ── Mine (Docs/Cleopastar.gdd v3, E) ──
-    public const float StarRangeGrowM = 1f;        // 10 → 14 m
-    public const float FoeRangeGrowM = 0.5f;       // 3 → 5 m
-    public const float FoePullMps = 4f;            // a walking foe is drawn in; a dashing boss escapes
-    public const float FoePullGrowMps = 0.5f;      // 4 → 6 m/s
-    public const float CoreM = 0.6f;               // the drawn disc's radius, 1.2 m across
-    public const float CoreGrowM = 0.2f;           // → 1.4 m (2.8 m across)
-    public const float TickDamage = 10f;           // the Blackhole's tick (v2.3)
-    public const float TickDamageGrow = 3.75f;     // → 25 a tick at level 5
-    public const int TickCount = 4;
-    public const float TickInterval = 0.2f;
-    public const float TickStun = 0.2f;
-    public const float ExecuteBelow = 0.10f;
-    public const float BurstKnockbackMps = 6f;     // the fourth tick throws them out
-    public const float LifeSeconds = 8f;
-    /// <summary>A second press this soon after the first is not a recast (a double tap).</summary>
-    public const float RecastAfterSeconds = 0.25f;
+    /// <summary>How long it fades once its flare is over (presentation: it has let go of all).</summary>
     public const float FadeSeconds = 0.35f;
-
-    // ── Round 2: Nut's Decree shoots it (the owner: "the sun is just a stronger bullet she can
-    // fire at any time, that can hit the target more easily") ──
-    /// <summary>A gliding star's speed and line: 20 → 40 m/s over 1.5 s, 3 s long.</summary>
-    public const float GlideStartMps = 20f;
-    public const float GlideMaxMps = 40f;
-    public const float GlideRampSeconds = 1.5f;
-    public const float GlideLifeSeconds = 3f;
-    /// <summary>It meets a foe whose hit circle comes within this of its heart: a star's 2 m, or its
-    /// disc and a metre more once it has grown past that.</summary>
-    public const float TriggerMinM = 2f;
-    public const float TriggerOverCoreM = 1f;
-    /// <summary>What solid ground sees of it (one-way platforms do not stop it, as they do not stop
-    /// a star), ignored for its first tenth of a second.</summary>
-    public const float TerrainProbeM = 0.3f;
-    public const float TerrainWaiverSeconds = 0.1f;
 
     public const string CueOwner = CleoStar.CueOwner;
     public const string SunTexturePath = "res://Assets/Sprites/Protagonists/Cleopastar/Fx/cleo_sun.png";
@@ -71,17 +42,19 @@ public partial class CleoSun : Node2D
     public Phase Stage { get; private set; } = Phase.Shining;
     public bool Shining => Stage == Phase.Shining;
     public int Level => 1 + _absorbed;
+    /// <summary>Its own star and those it can absorb.</summary>
+    public int MaxLevel => N.MaxLevel;
     public int Absorbed => _absorbed;
     public float Age => _age;
-    public float CoreRadius => Units.Px(CoreM + CoreGrowM * (Level - 1));
-    public float StarRange => Units.Px(StarRangeM + StarRangeGrowM * (Level - 1));
-    public float FoeRange => Units.Px(FoeRangeM + FoeRangeGrowM * (Level - 1));
-    public float FoePullSpeed => Units.Px(FoePullMps + FoePullGrowMps * (Level - 1));
-    public float DamagePerTick => TickDamage + TickDamageGrow * (Level - 1);
+    public float CoreRadius => Units.Px(N.CoreRadiusM + N.CoreGrowM * (Level - 1));
+    public float StarRange => Units.Px(N.Stars.RangeM + N.Stars.RangeGrowM * (Level - 1));
+    public float FoeRange => Units.Px(N.Foes.RangeM + N.Foes.RangeGrowM * (Level - 1));
+    public float FoePullSpeed => Units.Px(N.Foes.PullMps + N.Foes.PullGrowMps * (Level - 1));
+    public float DamagePerTick => N.Flare.Damage + N.Flare.DamageGrow * (Level - 1);
     public int TicksDone => _ticksDone;
     /// <summary>Shot by Nut's Decree, on its way.</summary>
     public bool Gliding => _gliding;
-    public float TriggerRadius => Mathf.Max(Units.Px(TriggerMinM), CoreRadius + Units.Px(TriggerOverCoreM));
+    public float TriggerRadius => Mathf.Max(Units.Px(N.Shot.TriggerMinM), CoreRadius + Units.Px(N.Shot.TriggerOverCoreM));
     /// <summary>Stars it holds now (caught, drifting in).</summary>
     public int CaughtCount => _caught.Count;
 
@@ -119,13 +92,14 @@ public partial class CleoSun : Node2D
     private float _absorbPulse;
     private float _shownRadius;
 
-    public void Begin(CharacterController thrower, Vector2 at, float damageMultiplier)
+    public void Begin(CharacterController thrower, Vector2 at, float damageMultiplier, CleoSunNumbers numbers = null)
     {
+        if (numbers != null) _n = numbers;
         Thrower = thrower;
         _side = thrower?.Side ?? CombatSide.Player;
         _damageMultiplier = damageMultiplier;
         GlobalPosition = at;
-        _life = LifeSeconds;
+        _life = N.LifeSec;
         _pullSource = $"CleoSun:{GetInstanceId()}";
         _begun = true;
         _shownRadius = CoreRadius * 0.4f;
@@ -137,13 +111,9 @@ public partial class CleoSun : Node2D
             _disc = new Sprite2D { Name = "Disc", Texture = texture };
             AddChild(_disc);
         }
-        CueBus.StartAt(CueOwner, "s2.sun", this, at, _side, variant: Level, size: CoreRadius, magnitude: LifeSeconds,
+        CueBus.StartAt(CueOwner, "s2.sun", this, at, _side, variant: Level, size: CoreRadius, magnitude: N.LifeSec,
             ownerClass: CueOwners.Projectile);
     }
-
-    /// <summary>A Decree aimed this close to the sun (its disc, and half again) is a Decree to feed
-    /// it: the stars glide into it and it stays.</summary>
-    public const float FeedAimShare = 1.5f;
 
     /// <summary>Nut's Decree shoots it (round 2): toward the captured point and on along its line, a
     /// gliding star's speed. It keeps pulling foes in its foe range as it flies and absorbs stars it
@@ -154,7 +124,7 @@ public partial class CleoSun : Node2D
     {
         if (Stage != Phase.Shining || _gliding) return false;
         Vector2 to = capturedAim - GlobalPosition;
-        if (to.Length() <= CoreRadius * FeedAimShare) return false;
+        if (to.Length() <= CoreRadius * N.Shot.FeedAimCoreMult) return false;
         _glideDirection = to.LengthSquared() > 1e-4f ? to.Normalized() : Vector2.Right;
         _gliding = true;
         _glideElapsed = 0f;
@@ -168,7 +138,7 @@ public partial class CleoSun : Node2D
     /// <summary>E again while it shines: it flares now. False if it is too young or already flaring.</summary>
     public bool Recast()
     {
-        if (Stage != Phase.Shining || _age < RecastAfterSeconds) return false;
+        if (Stage != Phase.Shining || _age < N.RecastAfterSec) return false;
         BeginFlare();
         return true;
     }
@@ -194,9 +164,9 @@ public partial class CleoSun : Node2D
             case Phase.Flaring:
                 PullFoes();
                 _flareClock += dt;
-                while (_ticksDone < TickCount && _flareClock + 1e-4f >= _ticksDone * TickInterval)
+                while (_ticksDone < N.Flare.Ticks && _flareClock + 1e-4f >= _ticksDone * N.Flare.TickSec)
                     FlareTick();
-                if (_ticksDone >= TickCount && _flareClock >= (TickCount - 1) * TickInterval + 0.1f) End();
+                if (_ticksDone >= N.Flare.Ticks && _flareClock >= (N.Flare.Ticks - 1) * N.Flare.TickSec + N.Flare.LingerSec) End();
                 break;
             case Phase.Over:
                 _fade -= dt;
@@ -214,10 +184,10 @@ public partial class CleoSun : Node2D
     private void Glide(float dt)
     {
         _glideElapsed += dt;
-        float t = Mathf.Clamp(_glideElapsed / GlideRampSeconds, 0f, 1f);
-        GlobalPosition += _glideDirection * Units.Px(Mathf.Lerp(GlideStartMps, GlideMaxMps, t)) * dt;
+        float t = Mathf.Clamp(_glideElapsed / N.Shot.RampSec, 0f, 1f);
+        GlobalPosition += _glideDirection * Units.Px(Mathf.Lerp(N.Shot.StartSpeedMps, N.Shot.MaxSpeedMps, t)) * dt;
         AbsorbTouched();
-        if (MeetsFoe() || (_glideElapsed > TerrainWaiverSeconds && MeetsGround()) || _glideElapsed >= GlideLifeSeconds)
+        if (MeetsFoe() || (_glideElapsed > N.Shot.TerrainWaiverSec && MeetsGround()) || _glideElapsed >= N.Shot.LifeSec)
             BeginFlare();
     }
 
@@ -253,7 +223,7 @@ public partial class CleoSun : Node2D
     {
         PhysicsDirectSpaceState2D space = GetWorld2D()?.DirectSpaceState;
         if (space == null) return false;
-        _probeShape ??= new CircleShape2D { Radius = Units.Px(TerrainProbeM) };
+        _probeShape ??= new CircleShape2D { Radius = Units.Px(N.Shot.TerrainProbeRadiusM) };
         var query = new PhysicsShapeQueryParameters2D
         {
             Shape = _probeShape,
@@ -273,7 +243,7 @@ public partial class CleoSun : Node2D
                 _scratch.Add(star);
 
         Vector2 centre = GlobalPosition;
-        float pull = Units.Px(StarPullMps) * dt;
+        float pull = Units.Px(N.Stars.PullMps) * dt;
         foreach (CleoStar star in _scratch)
         {
             if (Level >= MaxLevel) break;
@@ -337,8 +307,8 @@ public partial class CleoSun : Node2D
             Vector2 toCentre = GlobalPosition - foe.GlobalPosition;
             float distance = toCentre.Length();
             if (distance - foe.HitRadius > range) continue;
-            // Eased over the last half metre, so a foe at the heart is held, not shaken.
-            float ease = Mathf.Clamp(distance / Units.Px(0.5f), 0f, 1f);
+            // Eased over its last stretch, so a foe at the heart is held, not shaken.
+            float ease = Mathf.Clamp(distance / Units.Px(N.Foes.PullEaseM), 0f, 1f);
             Vector2 velocity = distance > 0.001f ? toCentre / distance * speed * ease : Vector2.Zero;
             foe.SetContinuousExternalVelocity(_pullSource, velocity);
             _seen.Add(foe);
@@ -381,7 +351,7 @@ public partial class CleoSun : Node2D
     private void FlareTick()
     {
         _ticksDone++;
-        bool last = _ticksDone >= TickCount;
+        bool last = _ticksDone >= N.Flare.Ticks;
         float damage = DamagePerTick * _damageMultiplier;
         Node2D credit = Thrower != null && IsInstanceValid(Thrower) ? Thrower : null;
         var victims = new List<ICombatTarget>();
@@ -392,12 +362,12 @@ public partial class CleoSun : Node2D
             float distance = to.Length();
             if (distance - foe.HitRadius > FoeRange) continue;
             Vector2 knock = last
-                ? (distance > 0.001f ? to / distance : Vector2.Up) * Units.Px(BurstKnockbackMps)
+                ? (distance > 0.001f ? to / distance : Vector2.Up) * Units.Px(N.Flare.LastTickKnockbackMps)
                 : Vector2.Zero;
-            HitInfo hit = new HitInfo(damage, knock, TickStun).FromRanged(CueOwner, "s2.flare", credit, _ticksDone);
+            HitInfo hit = new HitInfo(damage, knock, N.Flare.StunSec).FromRanged(CueOwner, "s2.flare", credit, _ticksDone);
             float dealt = foe.TakeHit(hit, GlobalPosition);
             if (dealt > 0f && credit != null) Thrower.ReportDamageDealt(dealt);
-            if (CombatTargets.IsAlive(foe) && foe.CurrentHp < foe.MaxHP * ExecuteBelow) foe.Execute();
+            if (CombatTargets.IsAlive(foe) && foe.CurrentHp < foe.MaxHP * N.Flare.ExecuteBelowShare) foe.Execute();
         }
         CueBus.EmitAt(CueOwner, "s2.flare.tick", GlobalPosition, this, _side, variant: _ticksDone, size: FoeRange,
             magnitude: damage, ownerClass: CueOwners.Projectile);
@@ -431,7 +401,7 @@ public partial class CleoSun : Node2D
     {
         if (!_begun) return;
         float r = _shownRadius;
-        float flare = Stage == Phase.Flaring ? Mathf.Clamp(_flareClock / ((TickCount - 1) * TickInterval), 0f, 1f) : 0f;
+        float flare = Stage == Phase.Flaring ? Mathf.Clamp(_flareClock / ((N.Flare.Ticks - 1) * N.Flare.TickSec), 0f, 1f) : 0f;
         float breathe = 1f + 0.05f * Mathf.Sin(_age * 5f) + 0.25f * _absorbPulse;
 
         // The ranges, faint: where foes are pulled from (gold), where stars are caught (teal).
@@ -443,7 +413,7 @@ public partial class CleoSun : Node2D
         // Shot: a comet's tail of its own light behind it.
         if (_gliding)
         {
-            Vector2 back = -_glideDirection * r * (3f + 2f * Mathf.Clamp(_glideElapsed / GlideRampSeconds, 0f, 1f));
+            Vector2 back = -_glideDirection * r * (3f + 2f * Mathf.Clamp(_glideElapsed / N.Shot.RampSec, 0f, 1f));
             Vector2 side = new Vector2(-_glideDirection.Y, _glideDirection.X) * r * 0.8f;
             DrawColoredPolygon(new[] { side, back, -side }, new Color(Amber, 0.35f));
             DrawColoredPolygon(new[] { side * 0.45f, back * 0.8f, -side * 0.45f }, new Color(Gold, 0.55f));
@@ -490,7 +460,7 @@ public partial class CleoSun : Node2D
         // The flare: a white-hot ring sweeping out to the burn's edge with each tick.
         if (Stage == Phase.Flaring || Stage == Phase.Over)
         {
-            float pulse = Stage == Phase.Over ? 1f : (_flareClock % TickInterval) / TickInterval;
+            float pulse = Stage == Phase.Over ? 1f : (_flareClock % N.Flare.TickSec) / N.Flare.TickSec;
             DrawArc(Vector2.Zero, Mathf.Lerp(r, FoeRange, pulse), 0f, Mathf.Tau, 64, new Color(WhiteHot, 0.85f * (1f - pulse)), Units.ViewPx(4f));
             DrawCircle(Vector2.Zero, FoeRange, new Color(Amber, 0.12f + 0.1f * (1f - pulse)));
         }

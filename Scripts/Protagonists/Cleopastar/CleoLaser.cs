@@ -1,23 +1,19 @@
 using Godot;
 using System.Collections.Generic;
+using Fableland.Data;
 
 /// <summary>
 /// What Cleopastar's basic attack is on the battlefield while she is inside her Duat
 /// (Docs/Cleopastar.gdd v3, Q; the owner: "a straight line laser, defined only by a position and
 /// an angle, through the WHOLE map without being blocked by anything; a short warning, then
 /// massive damage"). From her way-out point along her aim to the map's edge: it warns for
-/// <see cref="WarnSeconds"/>, then burns once along its whole length — every target hostile to
-/// her side within <see cref="HalfWidthM"/> of the line, through ground, platforms and bodies.
+/// its warning, then burns once along its whole length — every target hostile to her side within
+/// its half width of the line (her file's <c>ult.laser</c>), through ground, platforms and bodies.
 /// </summary>
 public partial class CleoLaser : Node2D
 {
-    public const float WarnSeconds = 0.6f;
+    /// <summary>How long the burnt line stays drawn after it fires (presentation: it burns once).</summary>
     public const float BeamSeconds = 0.35f;
-    /// <summary>The beam is 1.2 m wide (a target's hit circle adds to it).</summary>
-    public const float HalfWidthM = 0.6f;
-    /// <summary>"Massive damage (maybe 60–80?)": 70, times her damage multiplier when it fires.</summary>
-    public const float Damage = 70f;
-    public const float KnockbackMps = 3f;
     /// <summary>With no map to stop at (a check's stage): this long.</summary>
     public const float FallbackLengthM = 120f;
     public const string CueOwner = CleoStar.CueOwner;
@@ -34,6 +30,13 @@ public partial class CleoLaser : Node2D
     public Vector2 Direction => _direction;
     public float Length => _length + _backLength;
 
+    /// <summary>Its numbers (her file's <c>ult.laser</c>: the warning; the half width, to which a
+    /// target's hit circle adds; the damage — "massive (maybe 60–80?)" — times her damage multiplier
+    /// when it fires; the knockback), handed in <see cref="Begin"/>. A laser laid without them reads
+    /// Cleopastar's file.</summary>
+    public CleoLaserNumbers Numbers => _n ??= Balance.Load<CleopastarNumbers>(CleopastarNumbers.Path).Ult.Laser;
+    private CleoLaserNumbers _n;
+
     // ── State (pixo-rewind: Docs/_handoff/cleo.md) ──
     private CharacterController _credit;
     private CombatSide _side = CombatSide.Player;
@@ -47,20 +50,21 @@ public partial class CleoLaser : Node2D
     /// <summary>Lay it from <paramref name="origin"/> along <paramref name="direction"/> to the edge
     /// of <paramref name="main"/>. Call right after AddChild.</summary>
     public void Begin(CharacterController credit, CombatSide side, Vector2 origin, Vector2 direction, Rect2 main,
-        float damageMultiplier)
+        float damageMultiplier, CleoLaserNumbers numbers = null)
     {
+        if (numbers != null) _n = numbers;
         _credit = credit;
         _side = side;
         _direction = direction.LengthSquared() > 1e-6f ? direction.Normalized() : Vector2.Right;
-        _damage = Damage * damageMultiplier;
+        _damage = Numbers.Damage * damageMultiplier;
         GlobalPosition = origin;
         ZIndex = CleoBlackhole.Z;
         ZAsRelative = false;
         _length = main.HasArea() ? RayLengthIn(origin, _direction, main) : Units.Px(FallbackLengthM);
         _backLength = main.HasArea() ? RayLengthIn(origin, -_direction, main) : Units.Px(FallbackLengthM);
         _begun = true;
-        CueBus.EmitAt(CueOwner, "ult.laser.warn", origin, this, side, size: Units.Px(HalfWidthM), magnitude: WarnSeconds,
-            direction: _direction, ownerClass: CueOwners.Fighter, extents: new Vector2(Length * 0.5f, Units.Px(HalfWidthM)));
+        CueBus.EmitAt(CueOwner, "ult.laser.warn", origin, this, side, size: Units.Px(Numbers.HalfWidthM), magnitude: Numbers.WarnSec,
+            direction: _direction, ownerClass: CueOwners.Fighter, extents: new Vector2(Length * 0.5f, Units.Px(Numbers.HalfWidthM)));
     }
 
     /// <summary>How far a ray from <paramref name="origin"/> runs before it leaves the map; 0 when it
@@ -92,8 +96,8 @@ public partial class CleoLaser : Node2D
     {
         if (!_begun) return;
         _age += (float)delta;
-        if (!Fired && _age >= WarnSeconds) Fire();
-        if (_age >= WarnSeconds + BeamSeconds) QueueFree();
+        if (!Fired && _age >= Numbers.WarnSec) Fire();
+        if (_age >= Numbers.WarnSec + BeamSeconds) QueueFree();
         QueueRedraw();
     }
 
@@ -101,14 +105,14 @@ public partial class CleoLaser : Node2D
     {
         Fired = true;
         Vector2 a = From, b = To;
-        float half = Units.Px(HalfWidthM);
+        float half = Units.Px(Numbers.HalfWidthM);
         CharacterController credit = _credit != null && IsInstanceValid(_credit) ? _credit : null;
         var victims = new List<ICombatTarget>();
         foreach (ICombatTarget target in CombatTargets.HostileTo(GetTree(), _side)) victims.Add(target);
         foreach (ICombatTarget target in victims)
         {
             if (DistanceToSegment(target.GlobalPosition, a, b) - target.HitRadius > half) continue;
-            HitInfo hit = new HitInfo(_damage, _direction * Units.Px(KnockbackMps)).FromRanged(CueOwner, "ult.laser", credit);
+            HitInfo hit = new HitInfo(_damage, _direction * Units.Px(Numbers.KnockbackMps)).FromRanged(CueOwner, "ult.laser", credit);
             float dealt = target.TakeHit(hit, target.GlobalPosition - _direction * half);
             if (dealt > 0f) Hit++;
             if (dealt > 0f && credit != null) credit.ReportDamageDealt(dealt);
@@ -138,13 +142,13 @@ public partial class CleoLaser : Node2D
         Vector2 end = _direction * _length;
         Vector2 back = -_direction * _backLength;
         Vector2 side = new(-_direction.Y, _direction.X);
-        float half = Units.Px(HalfWidthM);
+        float half = Units.Px(Numbers.HalfWidthM);
         if (!Fired)
         {
             // The warning: the beam's edges, its axis dashed, pulsing faster as it nears; a star at
             // its source. Drawn thick enough to read at half scale too — she watches it from inside
             // her Duat, through its windows.
-            float k = Mathf.Clamp(_age / WarnSeconds, 0f, 1f);
+            float k = Mathf.Clamp(_age / Numbers.WarnSec, 0f, 1f);
             float pulse = 0.5f + 0.5f * Mathf.Sin(_age * Mathf.Lerp(14f, 40f, k));
             DrawColoredPolygon(new[] { back + side * half, end + side * half, end - side * half, back - side * half }, new Color(Warn, 0.06f + 0.08f * k));
             Color edge = new(Warn, 0.35f + 0.45f * pulse);
@@ -161,7 +165,7 @@ public partial class CleoLaser : Node2D
             return;
         }
         // The beam: a white core inside gold, inside a teal haze, narrowing as it fades.
-        float t = Mathf.Clamp((_age - WarnSeconds) / BeamSeconds, 0f, 1f);
+        float t = Mathf.Clamp((_age - Numbers.WarnSec) / BeamSeconds, 0f, 1f);
         float fade = 1f - t;
         float width = half * 2f * (1f - 0.6f * t);
         DrawLine(back, end, new Color(Teal, 0.35f * fade), width * 1.6f);
