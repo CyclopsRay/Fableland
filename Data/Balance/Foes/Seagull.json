@@ -1,0 +1,58 @@
+{
+  "_about": "The seagull, the aerial harasser (FOES.gdd §4). HP and damage are at level 1, before defence; Shared/FoeLevels.json scales them and unlocks the dash. The poop is its basic attack and drops from level 1.",
+  "id": "Seagull",
+  "kind": "foe",
+  "body": {
+    "hp": 35,
+    "damage": 20,
+    "moveSpeedMps": 5,
+    "_note": "moveSpeedMps: the GDD leaves the gull's top speed open; 5 m/s reads as a brisk but catchable cruise.",
+    "hitRadiusM": 0.625,
+    "externalDampingMps2": 18.75,
+    "burnDamagePerSec": 14,
+    "contact": {
+      "deals": true,
+      "rangeM": 1.375,
+      "cooldownSec": 0.9,
+      "knockbackMps": 8.125,
+      "stunSec": 0.25
+    }
+  },
+  "sight": {
+    "intervalSec": 2,
+    "rangeM": 10,
+    "coneDeg": 60,
+    "improved": {
+      "rangeM": 12,
+      "coneDeg": 120
+    }
+  },
+  "flight": {
+    "turnAccelDivisor": 3,
+    "patrolReachM": 100,
+    "heightReturnPerSec": 6
+  },
+  "skill1": {
+    "_about": "The poop: falls, hurts on a direct hit, and leaves a puddle that hurts the same.",
+    "cooldownSec": 5,
+    "damage": 30,
+    "dropBelowM": 0.375,
+    "lifetimeSec": 6,
+    "knockbackMps": 3.75,
+    "stunSec": 0.1,
+    "puddleWidthM": 1.25,
+    "puddleHeightM": 0.75,
+    "lingerSec": 3
+  },
+  "skill2": {
+    "_about": "The dash: it stops and shows red, then swoops at the player through platforms; one hit per dash.",
+    "cooldownSec": 10,
+    "telegraphSec": 1,
+    "durationSec": 0.5,
+    "speedMps": 30,
+    "damage": 50,
+    "reachM": 0.875,
+    "knockbackMps": 6.25,
+    "stunSec": 0.2
+  }
+}

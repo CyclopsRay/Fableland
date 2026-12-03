@@ -115,16 +115,35 @@ public partial class NumbersProbe : Node
             _lines.Add($"{who} {field}={Show(value)}");
         }
         Add(who, "MaxHP", foe.MaxHP);
-        foreach (FieldInfo f in foe.GetType().GetFields(BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
-            if (f.FieldType == typeof(float) || f.FieldType == typeof(int)) _lines.Add($"{who} static.{f.Name}={Show(f.GetValue(null))}");
+        if (foe is SeagullFoe) SeagullOldNames(who);
         foe.QueueFree();
     }
 
+    /// <summary>The gull's old constants (until v0.16), under their old names, from its file.</summary>
+    private void SeagullOldNames(string who)
+    {
+        SeagullNumbers gull = Balance.Load<SeagullNumbers>(SeagullNumbers.Path);
+        _lines.Add($"{who} static.DashSpeed={Show(Units.Px(gull.Skill2.SpeedMps))}");
+        _lines.Add($"{who} static.PlayerGroundAccelDefault={Show(Units.Px(Balance.Section<BodyNumbers>(SharedFighterNumbers.Path, "body").GroundAccelMps2))}");
+        _lines.Add($"{who} static.PoopCooldown={Show(gull.Skill1.CooldownSec)}");
+        _lines.Add($"{who} static.PoopBaseDamage={Show(gull.Skill1.Damage)}");
+        _lines.Add($"{who} static.DashCooldown={Show(gull.Skill2.CooldownSec)}");
+        _lines.Add($"{who} static.DashTelegraph={Show(gull.Skill2.TelegraphSec)}");
+        _lines.Add($"{who} static.DashDuration={Show(gull.Skill2.DurationSec)}");
+        _lines.Add($"{who} static.DashBaseDamage={Show(gull.Skill2.Damage)}");
+    }
+
+    /// <summary>A poop placed with no gull (it reads the gull's file in _Ready), under its old export names.</summary>
     private void Poop()
     {
         var poop = ResourceLoader.Load<PackedScene>("res://Scenes/Foes/Poop.tscn").Instantiate<PoopProjectile>();
-        foreach (string field in new[] { "FallGravity", "LingerTime", "Lifetime", "LingerBox", "_damage" })
-            _lines.Add($"poop {field}={Show(typeof(PoopProjectile).GetField(field, Any)?.GetValue(poop))}");
+        AddChild(poop);
+        SeagullPoop n = poop.Numbers;
+        _lines.Add($"poop FallGravity={Show(poop.FallGravity)}");
+        _lines.Add($"poop LingerTime={Show(n.LingerSec)}");
+        _lines.Add($"poop Lifetime={Show(typeof(PoopProjectile).GetField("_life", Any)?.GetValue(poop))}");
+        _lines.Add($"poop LingerBox={Show(new Vector2(Units.Px(n.PuddleWidthM), Units.Px(n.PuddleHeightM)))}");
+        _lines.Add($"poop _damage={Show(typeof(PoopProjectile).GetField("_damage", Any)?.GetValue(poop))}");
         poop.Free();
     }
 
@@ -153,6 +172,18 @@ public partial class NumbersProbe : Node
     /// old table, the after half maps the file back onto the same names.</summary>
     private void KitLines()
     {
+        // Numbers that were literals inside the crab's code (v0.16): printed from its file, to
+        // read against the literals its commit replaced.
+        CrabNumbers crab = Balance.Load<CrabNumbers>(CrabNumbers.Path);
+        _lines.Add($"kit Crab sight {Show(crab.Sight.IntervalSec)}s {Show(crab.Sight.WidthM)}×{Show(crab.Sight.HeightM)} m, improved {Show(crab.Sight.Improved.WidthM)}×{Show(crab.Sight.Improved.HeightM)} m");
+        _lines.Add($"kit Crab softShell {Show(crab.Passive.SoftShell.ConeDeg)}° ×{Show(crab.Passive.SoftShell.DamageMult)}");
+        _lines.Add($"kit Crab spawn {crab.Skill1.Babies} babies, level −{crab.Skill1.LevelDrop} (≥ {crab.Skill1.MinLevel}), ±{Show(crab.Skill1.SpreadM)} m, up {Show(crab.Skill1.LiftM)} m");
+        SeagullNumbers gull = Balance.Load<SeagullNumbers>(SeagullNumbers.Path);
+        _lines.Add($"kit Seagull sight {Show(gull.Sight.IntervalSec)}s {Show(gull.Sight.RangeM)} m {Show(gull.Sight.ConeDeg)}°, improved {Show(gull.Sight.Improved.RangeM)} m {Show(gull.Sight.Improved.ConeDeg)}°");
+        _lines.Add($"kit Seagull flight accel ÷{Show(gull.Flight.TurnAccelDivisor)}, turns at {Show(gull.Flight.PatrolReachM)} m, height ×{Show(gull.Flight.HeightReturnPerSec)}/s");
+        _lines.Add($"kit Seagull poop drops {Show(gull.Skill1.DropBelowM)} m below, knockback {Show(gull.Skill1.KnockbackMps)} m/s, stun {Show(gull.Skill1.StunSec)}s");
+        _lines.Add($"kit Seagull dash reach +{Show(gull.Skill2.ReachM)} m, knockback {Show(gull.Skill2.KnockbackMps)} m/s, stun {Show(gull.Skill2.StunSec)}s");
+        _lines.Add($"kit Crab jump cd {Show(crab.Skill2.CooldownSec)}s, within {Show(crab.Skill2.TriggerRangeM)} m or rise > {Show(crab.Skill2.TriggerRiseShare)} of a jump, apex ≥ {Show(crab.Skill2.MinApexM)} m");
         foreach (PropertyInfo p in typeof(SifuPangdaDef).GetProperties())
             _lines.Add($"kit SifuPangda {p.Name}={Show(p.GetValue(CharacterTable.SifuPangda))}");
     }
