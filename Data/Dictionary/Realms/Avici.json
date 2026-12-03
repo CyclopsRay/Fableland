@@ -1,0 +1,60 @@
+{
+  "_about": "Dictionary entry: Avīci (realm). Words only; its numbers come from 'realm:avici'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "avici",
+  "kind": "realm",
+  "name": "Avīci",
+  "altNames": [
+    "无间地狱"
+  ],
+  "summary": "The lowest hell, without interval; Māra keeps the five poisons at its gates.",
+  "description": "One of zone 6's variants. The five poisons, greed, anger, delusion, pride and doubt, guard its gates, and Māra waits at the core with the Wheel of Life.",
+  "lore": "Avīci means without interval. Māra, lord of desire and death, keeps the five poisons at its gates. Beat a poison and Māra loses the power it fed; lose to one and it enters you.",
+  "status": "inGame",
+  "numbers": "realm:avici",
+  "realmKind": "zone6",
+  "abbr": "XX",
+  "colour": "#0D0D12",
+  "artMedium": "Tibetan nagtang (黑唐卡): gold line on black",
+  "protagonist": null,
+  "boss": "z6_mara",
+  "miniBosses": [
+    "z6_preta",
+    "z6_asura",
+    "z6_boar",
+    "z6_fallen_deva",
+    "z6_ox_horse"
+  ],
+  "foes": [
+    "crab",
+    "seagull"
+  ],
+  "laws": [
+    {
+      "name": "Seals",
+      "description": "Lose to a poison and it enters you as a seal: on every protagonist, for the rest of the run, in every fight. Another defeat by the same poison adds a stack, up to a cap. Nothing can cleanse a seal."
+    },
+    {
+      "name": "Sealing Māra",
+      "description": "Beat a poison and Māra loses the power it fed: its realm of his wheel is sealed."
+    },
+    {
+      "name": "A gate lost is survived",
+      "description": "Losing to a mini-boss does not end the run: your team comes back with some HP, the node stays unconquered, and you can try again. Its variant's penalty applies."
+    }
+  ],
+  "landscape": "The lowest hell, drawn in gold line on black, in ember red.",
+  "subRealms": [],
+  "related": [
+    "boss/z6_mara",
+    "boss/z6_preta",
+    "boss/z6_asura",
+    "boss/z6_boar",
+    "boss/z6_fallen_deva",
+    "boss/z6_ox_horse"
+  ],
+  "sources": [
+    "Zone6.gdd §3–§5, §7",
+    "Zone6Table.cs",
+    "MapGDD.md §7"
+  ]
+}

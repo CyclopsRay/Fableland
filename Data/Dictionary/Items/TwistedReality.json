@@ -1,0 +1,28 @@
+{
+  "_about": "Dictionary entry: TwistedReality (item). Words only; its numbers come from 'item:twisted_reality'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "twisted_reality",
+  "kind": "item",
+  "name": "TwistedReality",
+  "summary": "A boss reward that turns time back once, and builds bridges of Eidolon across the VOID's rivers.",
+  "description": "A boss reward that turns time back once, and builds bridges of Eidolon across the VOID's rivers.",
+  "status": "inGame",
+  "numbers": "item:twisted_reality",
+  "domain": "hybrid",
+  "tags": [
+    "possession"
+  ],
+  "effect": "Passive (works from the backpack): if a boss fight ends your run, TwistedReality vanishes instead and returns the run to the start of the last completed day. It cannot save you twice. Skill, Bridge of Eidolon (on the map, held): at a completed city on a VOID river, build a bridge to the nearest eligible city of the closest realm, with an Eidolon Shelter halfway across; from a realm's capital it reaches zone 6 instead.",
+  "howToGet": "The first victory at your starting realm's capital.",
+  "lifecycle": "Kept for the run until it saves you. Its bridge has a cooldown of {cooldownDays}, ready when you get it; with no valid destination nothing happens and no cooldown starts.",
+  "owner": null,
+  "related": [
+    "boss/boss_pumpking"
+  ],
+  "art": {
+    "icon": "res://Assets/Sprites/Items/WonderItems/00_twisted_reality.png"
+  },
+  "sources": [
+    "ITEMS.gdd §1.2, §4, §7",
+    "ItemCatalog.cs"
+  ]
+}

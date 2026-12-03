@@ -1,0 +1,35 @@
+{
+  "_about": "Dictionary entry: The Forgotten (realm). Words only; its numbers come from 'realm:TF'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "TF",
+  "kind": "realm",
+  "name": "The Forgotten",
+  "altNames": [
+    "Forgotten City"
+  ],
+  "summary": "Pixolotl's home: everyone outside takes it for a ruin, and it never stopped working.",
+  "description": "The Forgotten's arenas are the Forgotten City: a swamp at the bottom and a pyramid city above it. Whoever goes over, not through, does well here.",
+  "lore": "Everyone outside takes the city for a ruin. Its secret is that the ancient city is a machine, and it never stopped working.",
+  "status": "inGame",
+  "numbers": "realm:TF",
+  "realmKind": "world",
+  "abbr": "TF",
+  "colour": "#1AA89E",
+  "artMedium": "Pixel art",
+  "protagonist": "Pixolotl",
+  "boss": "boss_pumpking",
+  "foes": [
+    "crab",
+    "seagull"
+  ],
+  "laws": [],
+  "landscape": "A swamp at sea level and a Teotihuacan-style pyramid city above it, crossed by thin lines of neon.",
+  "subRealms": [],
+  "related": [
+    "protagonist/Pixolotl",
+    "boss/boss_pumpking"
+  ],
+  "sources": [
+    "MapGDD.md §2, §2.2",
+    "RealmStyleBible.md"
+  ]
+}

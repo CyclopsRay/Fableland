@@ -1,0 +1,26 @@
+{
+  "_about": "Dictionary entry: Yukai's Rope (item). Words only; its numbers come from 'item:yukais_rope'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "yukais_rope",
+  "kind": "item",
+  "name": "Yukai's Rope",
+  "summary": "A grappling rope: fire it, and be pulled to wherever it bites.",
+  "description": "A grappling rope: fire it, and be pulled to wherever it bites.",
+  "status": "inGame",
+  "numbers": "item:yukais_rope",
+  "domain": "combat",
+  "tags": [],
+  "effect": "Passive: extra defence while you are in the air. Skill (in a fight): fire a rope straight ahead and be dragged to the first wall, floor or platform it hits.",
+  "howToGet": "The reward for beating an outer realm's boss.",
+  "lifecycle": "Kept. Its skill has a cooldown of {cooldownSec}.",
+  "owner": null,
+  "related": [
+    "boss/boss_pumpking"
+  ],
+  "art": {
+    "icon": "res://Assets/Sprites/Items/WonderItems/02_yukais_rope.png"
+  },
+  "sources": [
+    "ITEMS.gdd §1.2, §4, §7",
+    "ItemCatalog.cs"
+  ]
+}

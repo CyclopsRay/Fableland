@@ -1,0 +1,29 @@
+{
+  "_about": "Dictionary entry: Pome's Bravery (item). Words only; its numbers come from 'item:pome_bravery'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "pome_bravery",
+  "kind": "item",
+  "name": "Pome's Bravery",
+  "summary": "Pomegraknight's courage in a fruit: set yourself ablaze, and keep the seed.",
+  "description": "Pomegraknight's courage in a fruit: set yourself ablaze, and keep the seed.",
+  "status": "inGame",
+  "numbers": "item:pome_bravery",
+  "domain": "hybrid",
+  "tags": [
+    "convertible"
+  ],
+  "effect": "Passive: OnFire lasts a little longer, and while you are OnFire you heal part of the damage you deal. Skill, single use (in a fight): set yourself heavily on fire. Then it becomes Pome's Seed.",
+  "howToGet": "The Abandoned Cart event; or harvest a planted Pome's Seed.",
+  "lifecycle": "Single use: after its skill it turns into Pome's Seed in the same slot.",
+  "owner": "Pomegraknight",
+  "related": [
+    "protagonist/Pomegraknight",
+    "item/pome_seed"
+  ],
+  "art": {
+    "icon": "res://Assets/Sprites/Items/WonderItems/04_pomos_bravery.png"
+  },
+  "sources": [
+    "ITEMS.gdd §1.2, §4, §7",
+    "ItemCatalog.cs"
+  ]
+}

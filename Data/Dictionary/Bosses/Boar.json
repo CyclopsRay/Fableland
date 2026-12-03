@@ -1,0 +1,57 @@
+{
+  "_about": "Dictionary entry: The Boar of Delusion (痴猪) (boss). Words only; its numbers come from 'Bosses/Boar'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "z6_boar",
+  "kind": "boss",
+  "name": "The Boar of Delusion (痴猪)",
+  "summary": "痴 Delusion: a black boar that charges with its eyes closed.",
+  "description": "The warden of Delusion (痴) at Avīci's third gate: a black boar with closed eyes.",
+  "status": "prototype",
+  "numbers": "Bosses/Boar",
+  "protagonist": null,
+  "realm": "avici",
+  "role": "zone6Mini",
+  "arena": "The map its gate was dealt, from one of the run's worlds, drawn VOID-touched in Avīci's look; it opens on the perch farthest from you.",
+  "phases": [],
+  "abilities": [
+    {
+      "slot": "ba",
+      "input": null,
+      "name": "Blind Charge",
+      "description": "It charges blind, and stuns itself on a wall.",
+      "labels": [],
+      "status": "designed",
+      "numbers": null
+    },
+    {
+      "slot": "skill1",
+      "input": null,
+      "name": "Mirror Herd",
+      "description": "A herd of mirror images.",
+      "labels": [],
+      "status": "designed",
+      "numbers": null
+    },
+    {
+      "slot": "skill2",
+      "input": null,
+      "name": "Mire",
+      "description": "Left and right swap.",
+      "labels": [],
+      "status": "designed",
+      "numbers": null
+    }
+  ],
+  "differences": null,
+  "reward": "The first win at its gate seals its realm of Māra's wheel: Māra loses Delusion.",
+  "penalty": "Losing does not end the run: your team comes back with some HP and the gate stays open, but the poison enters you as the seal Fog (longer skill cooldowns), on every protagonist, for the rest of the run. Another defeat by it adds a stack, up to a cap. Nothing cleanses a seal.",
+  "fieldsKitOf": "boss_pumpking",
+  "related": [
+    "realm/avici",
+    "boss/z6_mara",
+    "boss/boss_pumpking"
+  ],
+  "sources": [
+    "Zone6.gdd §4–§5",
+    "FOES.gdd §8.7"
+  ]
+}

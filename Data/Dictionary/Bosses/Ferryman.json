@@ -1,0 +1,67 @@
+{
+  "_about": "Dictionary entry: The Ferryman (渡魂人) (boss). Words only; its numbers come from 'Bosses/Ferryman'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "z6_ferryman",
+  "kind": "boss",
+  "name": "The Ferryman (渡魂人)",
+  "summary": "A hooded giant in a skiff who ferries souls across the Styx, and takes his toll from your power.",
+  "description": "The first guardian of the Void Frontier: a hooded giant in a skiff, with an amber lantern, an oar and a string of obols. He sweeps with the oar, tosses obols that drain your ultimate charge, drags everyone toward him with an undertow, and, once badly hurt, rams across the arena in his skiff.",
+  "status": "inGame",
+  "numbers": "Bosses/Ferryman",
+  "protagonist": null,
+  "realm": "void_frontier",
+  "role": "zone6Mini",
+  "arena": "The map his gate was dealt, drawn VOID-touched in the Void Frontier's look; he holds the river's edge, the perch he opened on.",
+  "phases": [
+    {
+      "name": "Skiff Ram",
+      "description": "Once he is badly hurt he adds the Skiff Ram, again whenever it is ready."
+    }
+  ],
+  "abilities": [
+    {
+      "slot": "ba",
+      "input": "attack",
+      "name": "Oar Sweep",
+      "description": "A wide sweep of the oar in front of him that hurts and shoves you away.",
+      "labels": [],
+      "numbers": "ba"
+    },
+    {
+      "slot": "skill1",
+      "input": "skill1",
+      "name": "Obol Toss",
+      "description": "A fan of coins lobbed at you, one short, one long, one on target. Each one that hits takes its toll: it drains your ultimate charge.",
+      "labels": [],
+      "numbers": "skill1"
+    },
+    {
+      "slot": "skill2",
+      "input": "skill2",
+      "name": "Undertow",
+      "description": "Every fighter around him is dragged toward him for a while; then he sweeps.",
+      "labels": [],
+      "numbers": "skill2"
+    },
+    {
+      "slot": "phase",
+      "input": null,
+      "name": "Skiff Ram",
+      "description": "Once he is badly hurt: a lantern telegraph, then he rides his skiff across the arena and throws you into the air.",
+      "labels": [],
+      "numbers": "ram"
+    }
+  ],
+  "differences": null,
+  "reward": "The first win at its gate makes you lighter: the Void Frontier's gravity eases.",
+  "penalty": "Losing does not end the run: your team comes back with some HP, the gate stays open to try again, and you are heavier.",
+  "related": [
+    "realm/void_frontier"
+  ],
+  "art": {
+    "sprite": "res://Assets/Sprites/Bosses/Ferryman/ferryman.png"
+  },
+  "sources": [
+    "Zone6.gdd §4.1",
+    "FOES.gdd §8.7"
+  ]
+}

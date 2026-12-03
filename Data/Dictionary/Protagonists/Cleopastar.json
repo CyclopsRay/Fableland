@@ -1,0 +1,82 @@
+{
+  "_about": "Dictionary entry: Cleopastar (protagonist). Words only; its numbers come from 'Protagonists/Cleopastar'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "Cleopastar",
+  "kind": "protagonist",
+  "name": "Cleopastar",
+  "summary": "A star-fruit sniper who lays stars across the field, gathers them into a sun and opens a blackhole into the underworld.",
+  "description": "Cleopastar flicks stars that fly to where she aims, hover, then slowly fall. A foe that comes near a star sets it off. With Nut's Decree every resting star glides to one point, faster and harder as it goes, so a field of stars becomes one volley.\n\nHer Eye of Ra turns a star into a small sun that drinks in her other stars and pulls foes toward it, growing with each star it absorbs, before it flares; Nut's Decree can shoot the sun like a star. Her ultimate opens a drifting blackhole into the Duat, through which anyone can cross the battlefield.",
+  "status": "inGame",
+  "numbers": "Protagonists/Cleopastar",
+  "race": "Star fruit",
+  "personality": "Condescending, arrogant, unbothered. Never raises her voice or overreacts. Her contempt is expressed through silence and precision.",
+  "homeRealm": "SL",
+  "role": "Sniper",
+  "playstyle": "Lay stars where foes will walk, then make one stronger and shoot it: gather them with Nut's Decree, grow a sun with the Eye of Ra and fire it.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Starlight Charge",
+      "description": "Her ammunition is Glows, which come back one at a time, all the time. She loses them on death and comes back with none. Only a few of her stars can be out at once, her sun among them.",
+      "labels": [],
+      "numbers": "passive"
+    },
+    {
+      "slot": "ba",
+      "input": "attack",
+      "name": "Star Shot",
+      "description": "She flicks a star toward the cursor. It flies out, hovers for a moment, then slowly falls. A foe touching its wide trigger sets it off and always takes the blast; one-way platforms never stop it, and her own stars never hurt her. Out of jumps, she can burst a falling star she is inside for one more. Inside her Duat the attack is a laser instead.",
+      "labels": [],
+      "numbers": "ba"
+    },
+    {
+      "slot": "skill1",
+      "input": "skill1",
+      "name": "Nut's Decree",
+      "description": "She raises her cane and names a point: every resting star glides toward it and on along its line, speeding up and hitting harder the longer it flies, and throwing foes back. Repeated hits of one volley on one target are weaker. A shining sun goes too, shot like a star, unless she names the sun itself, which feeds it the stars instead.",
+      "labels": [],
+      "numbers": "skill1"
+    },
+    {
+      "slot": "skill2",
+      "input": "skill2",
+      "name": "Eye of Ra",
+      "description": "The star nearest her aim becomes a sun. While it shines it catches resting stars, which drift in and graze the foes they pass; it pulls nearby foes toward its heart; and every star it absorbs makes it bigger, wider and stronger. Press again, let it run out, or shoot it into something, and it flares: a few quick ticks that hurt, stun, finish off the nearly dead, and throw foes out at the end.",
+      "labels": [],
+      "lore": "Each dawn Ra rises and the stars vanish into his light.",
+      "numbers": "skill2"
+    },
+    {
+      "slot": "ult",
+      "input": "ult",
+      "name": "Duat Gate",
+      "description": "She opens a blackhole that drifts slowly along her aim. Anyone who touches it falls in, foes and bosses too, once each, and rides through the Duat: a void with no ground and no gravity where everything is closer together, so riders cross the battlefield fast. Inside, they see the battlefield where they will come out. When a ride ends, the rider comes out in a white hole that hurts and throws back the foes around it; when she comes out herself, stars burst from it, one to each point of a star. While she is inside, her attack lays a laser across the whole map, both ways along her aim, that warns and then burns.",
+      "labels": [],
+      "lore": "The Duat is the underworld the sun crosses each night, from the western gate to the eastern; what goes in at dusk is reborn at dawn.",
+      "numbers": "ult"
+    },
+    {
+      "slot": "arrival",
+      "input": "switch_protagonist",
+      "name": "Heliacal Rising",
+      "description": "Switched in, she throws back every foe right next to her, without hurting them, and stars leave her gliding, one to each point of a star, the first straight up.",
+      "labels": [],
+      "lore": "The heliacal rising of Sopdet, Sirius seen again at dawn, opened the Egyptian year.",
+      "numbers": "arrival"
+    }
+  ],
+  "boss": null,
+  "signatureItems": [],
+  "related": [
+    "realm/SL",
+    "realm/realm.pl.duat"
+  ],
+  "art": {
+    "portrait": "res://Assets/Sprites/Protagonists/Cleopastar/UI/Poster.png",
+    "mugshot": "res://Assets/Sprites/Protagonists/Cleopastar/UI/Mugshot_full.png"
+  },
+  "sources": [
+    "Cleopastar.gdd v3.2 (round 3)",
+    "Realms.gdd §12b"
+  ]
+}

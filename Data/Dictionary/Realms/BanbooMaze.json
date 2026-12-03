@@ -1,0 +1,40 @@
+{
+  "_about": "Dictionary entry: Banboo Maze (realm). Words only; its numbers come from 'realm:BM'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "BM",
+  "kind": "realm",
+  "name": "Banboo Maze",
+  "altNames": [
+    "Wulin (武林)"
+  ],
+  "summary": "Wulin: a scroll painting you climb, where height and concealment beat reach.",
+  "description": "The Banboo Maze's arenas are Wulin (武林): vertical maps in ink on bare paper. Bamboo and pine are soft volumes to hide in, and a waterfall carries whoever enters it down. Assassins, and whoever holds the height, do well here.",
+  "status": "inGame",
+  "numbers": "realm:BM",
+  "realmKind": "world",
+  "abbr": "BM",
+  "colour": "#337A47",
+  "artMedium": "Freehand ink (写意)",
+  "protagonist": "Sifu Pangda",
+  "boss": "boss_pumpking",
+  "foes": [
+    "crab",
+    "seagull"
+  ],
+  "laws": [
+    {
+      "name": "Qinggong (轻功)",
+      "description": "Light-body kung fu: every fighter, protagonist or boss, gets {law.extraJumps} more jump, but every jump is only {law.jumpHeightMult} as high. Foes are not bound by it."
+    }
+  ],
+  "landscape": "A scroll painting you climb, and most of the scroll is empty: bamboo, pine and a waterfall that carries you down.",
+  "subRealms": [],
+  "related": [
+    "protagonist/Sifu Pangda",
+    "boss/boss_pumpking"
+  ],
+  "sources": [
+    "MapGDD.md §2, §2.2, §2.3",
+    "RealmStyleBible.md §4",
+    "RealmLawTable.cs"
+  ]
+}

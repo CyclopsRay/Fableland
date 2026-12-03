@@ -1,0 +1,29 @@
+{
+  "_about": "Dictionary entry: A Weird Mushroom (item). Words only; its numbers come from 'item:weird_mushroom'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "weird_mushroom",
+  "kind": "item",
+  "name": "A Weird Mushroom",
+  "summary": "Eat it and grow stronger for good, and something happens to you tomorrow.",
+  "description": "Eat it and grow stronger for good, and something happens to you tomorrow.",
+  "status": "inGame",
+  "numbers": "item:weird_mushroom",
+  "domain": "hybrid",
+  "tags": [
+    "perishable",
+    "convertible"
+  ],
+  "effect": "Skill, single use (in a fight): eat it to raise your max HP for good, and something happens to you the next day. You do not know what until then: a weaker day, left and right swapped, much faster legs, much higher jumps, or more max HP for good. Only the one who ate it is affected.",
+  "howToGet": "\"A Peddler of Small Wonders\", an event, for wonder cores; \"A Ring of Mushrooms\", an event, for free; or harvest a planted A Rotten Mushroom.",
+  "lifecycle": "Perishable: if it is not eaten within a couple of days it rots into A Rotten Mushroom.",
+  "owner": null,
+  "related": [
+    "item/rotten_mushroom"
+  ],
+  "art": {
+    "icon": "res://Assets/Sprites/Items/WonderItems/09_weird_mushroom.png"
+  },
+  "sources": [
+    "ITEMS.gdd §1.2, §4, §7",
+    "ItemCatalog.cs"
+  ]
+}
