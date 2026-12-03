@@ -1,5 +1,5 @@
 {
-  "_about": "Cleopastar's numbers (Cleopastar.gdd). basedOn Shared/Fighter: a body key not listed here comes from there. The kit's own sections (ba, skill1, skill2, ult, arrival) join this file when its kit moves onto it (T60 §8).",
+  "_about": "Cleopastar's numbers (Cleopastar.gdd v3.2). basedOn Shared/Fighter: a body key not listed here comes from there. Her stars are shots every section uses (shots.star); the Duat's ride (3 s), ratio (0.5) and map are the realm's (RealmTable, realm.pl.duat).",
   "id": "Cleopastar",
   "kind": "protagonist",
   "basedOn": "Shared/Fighter",
@@ -15,5 +15,129 @@
     "repeatReloadWhileMissing": true,
     "baseAttackIntervalSec": 0.5,
     "respawnMode": "empty"
+  },
+  "ba": {
+    "_about": "Star Shot: a star flies to her aim, hovers, then falls. A release before minDistanceM is buffered there.",
+    "maxStars": 5,
+    "_note": "maxStars counts her stars and her sun together.",
+    "speedMps": 12,
+    "minDistanceM": 8,
+    "maxDistanceM": 60
+  },
+  "skill1": {
+    "_about": "Nut's Decree (Shift): every star at rest Glides at the captured point (shots.star.glide); a shining sun is shot along with them (shots.sun.shot).",
+    "cooldownSec": 3
+  },
+  "skill2": {
+    "_about": "The Eye of Ra (E): the star nearest her aim becomes a sun (shots.sun). E again while it shines flares it, free.",
+    "cooldownSec": 12
+  },
+  "ult": {
+    "_about": "The Duat Gate (Q): a blackhole born clear of her that drifts her way; whoever touches it rides the Duat, comes out through a white hole. Inside, her basic attack is the laser.",
+    "lifeSec": 10,
+    "radiusM": 2,
+    "driftMps": 1.5,
+    "spawnGapM": 0.5,
+    "void": {
+      "_about": "The soft volume over the whole Duat. No ground and no gravity are the realm's rule, not numbers.",
+      "stagnationIndex": 0.95,
+      "drag": 30,
+      "_note": "drag 30: a jump stroke or a blow settles in about a quarter second (about a 5 m dash); with drag 1 a stroke flung riders across the Duat (v0.15)."
+    },
+    "whiteHole": {
+      "radiusM": 3,
+      "damage": 40,
+      "knockbackMps": 8,
+      "burstStars": 5
+    },
+    "laser": {
+      "_about": "Through her way-out point along her aim, both ways, across the battlefield: it warns, then burns once.",
+      "warnSec": 0.6,
+      "halfWidthM": 0.6,
+      "damage": 70,
+      "knockbackMps": 3
+    }
+  },
+  "arrival": {
+    "_about": "Heliacal Rising (Tab): foes within shoveRadiusM are thrown back (times their poise; no hit, no stun, no damage), then stars Glide out of her to the points of a star.",
+    "shoveRadiusM": 2,
+    "shoveMps": 8,
+    "stars": 5
+  },
+  "shots": {
+    "star": {
+      "_about": "One star: its core (drawn at that size), its blast (also its foe trigger) and a terrain probe on solid ground only, so it passes one-way platforms.",
+      "lifeSec": 16,
+      "hoverSec": 1,
+      "fallMps": 0.5,
+      "coreRadiusM": 0.4,
+      "blastRadiusM": 2,
+      "terrainProbeRadiusM": 0.2,
+      "terrainWaiverSec": 0.2,
+      "damage": 30,
+      "grazeDamage": 10,
+      "jumpVolume": {
+        "_about": "A star at rest is a soft volume for her alone: inside it, with no jump left, she may spend the star for one.",
+        "radiusM": 0.5,
+        "stagnationIndex": 0.1,
+        "gravityIndex": 0.1
+      },
+      "glide": {
+        "_about": "Shift, the white hole's burst and her arrival: speed, damage and knockback ramp up together over rampSec.",
+        "startSpeedMps": 20,
+        "maxSpeedMps": 40,
+        "rampSec": 1.5,
+        "lifeSec": 3,
+        "maxDamage": 100,
+        "maxKnockbackMps": 6,
+        "repeatHitMult": [1, 0.65, 0.3],
+        "_note": "repeatHitMult: one volley's blasts on one foe — its first, its second, then every later one."
+      }
+    },
+    "sun": {
+      "_about": "The Eye of Ra's sun. Each absorbed star is a level; each level adds every grow below. It flares when E is pressed again or its life runs out.",
+      "lifeSec": 8,
+      "recastAfterSec": 0.25,
+      "maxLevel": 5,
+      "coreRadiusM": 0.6,
+      "coreGrowM": 0.2,
+      "stars": {
+        "rangeM": 10,
+        "rangeGrowM": 1,
+        "pullMps": 1.5,
+        "_note": "rangeM 10 and pullMps 1.5 are the owner's (v0.15)."
+      },
+      "foes": {
+        "rangeM": 3,
+        "rangeGrowM": 0.5,
+        "pullMps": 4,
+        "pullGrowMps": 0.5,
+        "pullEaseM": 0.5,
+        "_note": "rangeM 3 is the owner's (v0.15). pullMps 4: a walking foe is drawn in, a dashing boss escapes."
+      },
+      "flare": {
+        "ticks": 4,
+        "tickSec": 0.2,
+        "damage": 10,
+        "damageGrow": 3.75,
+        "stunSec": 0.2,
+        "executeBelowShare": 0.1,
+        "lastTickKnockbackMps": 6,
+        "lingerSec": 0.1,
+        "_note": "At level 1 the old Blackhole's sequence and damage (the owner: \"its damage remains the same\"); 25 a tick at level 5."
+      },
+      "shot": {
+        "_about": "Nut's Decree shoots it (round 2): a gliding star's line; it flares where it meets a foe, solid ground or its line's end.",
+        "startSpeedMps": 20,
+        "maxSpeedMps": 40,
+        "rampSec": 1.5,
+        "lifeSec": 3,
+        "triggerMinM": 2,
+        "triggerOverCoreM": 1,
+        "terrainProbeRadiusM": 0.3,
+        "terrainWaiverSec": 0.1,
+        "feedAimCoreMult": 1.5
+      }
+    }
   }
 }

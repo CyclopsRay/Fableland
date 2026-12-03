@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using Fableland.Data;
 
 /// <summary>Per-volley damage history: one Shift (Nut's Decree), or one white hole's burst of
 /// five. It belongs to the volley rather than a character node so Gliding stars keep their
@@ -8,6 +9,11 @@ using System.Collections.Generic;
 public sealed class CleoGlideVolley
 {
     private readonly Dictionary<ulong, int> _hitsByTarget = new();
+    private readonly float[] _repeatHitMult;
+
+    /// <param name="repeatHitMult">Her file's <c>shots.star.glide.repeatHitMult</c>: a foe's first
+    /// blast in this volley, its second, then every later one.</param>
+    public CleoGlideVolley(float[] repeatHitMult) => _repeatHitMult = repeatHitMult;
 
     public float ConsumeMultiplier(ICombatTarget target)
     {
@@ -15,7 +21,7 @@ public sealed class CleoGlideVolley
         ulong id = target.TargetId;
         _hitsByTarget.TryGetValue(id, out int priorHits);
         _hitsByTarget[id] = priorHits + 1;
-        return priorHits switch { 0 => 1f, 1 => 0.65f, _ => 0.30f };
+        return _repeatHitMult is { Length: > 0 } table ? table[Mathf.Min(priorHits, table.Length - 1)] : 1f;
     }
 }
 
@@ -48,29 +54,26 @@ public partial class CleoStar : Area2D
     public const string CueOwner = "cleopastar";
     public const string StarTexturePath = "res://Assets/Sprites/Protagonists/Cleopastar/Fx/cleo_star.png";
 
-    [Export] public float Lifetime = 16f;
-    [Export] public float HoverDuration = 1f;
-    [Export] public float FallSpeed = Units.Px(0.5f);
-    /// <summary>The drawn star, tip to centre: 0.8 m across (v0.15; the 1 m disc was "too big").</summary>
-    [Export] public float VisualRadius = Units.Px(0.4f);
-    /// <summary>Her jump-support volume: the GDD's 1 m core, unchanged.</summary>
-    [Export] public float VolumeRadius = Units.Px(0.5f);
-    /// <summary>What terrain sees of a star: a 0.2 m point on the Ground layer only.</summary>
-    [Export] public float TerrainProbeRadius = Units.Px(0.2f);
-    /// <summary>The foe trigger and the explosion: 2 m, big on purpose.</summary>
-    [Export] public float NormalRadius = Units.Px(2f);
-    [Export] public float TerrainCollisionWaiverSeconds = 0.2f;
-    [Export] public float StationaryDamage = 30f;
-    [Export] public float GlidingMaxDamage = 100f;
-    [Export] public float GlideStartSpeed = Units.Px(20f);
-    [Export] public float GlidingMaxSpeed = Units.Px(40f);
-    [Export] public float GlideRampDuration = 1.5f;
-    [Export] public float GlideLifetime = 3f;
-    [Export] public float GlideMaxKnockback = Units.Px(6f);
-    /// <summary>Round 2 (the owner: "stars should also deal dmg on the way if touching the
-    /// enemies"): a star a sun has caught still does not explode, but grazes each foe its body
-    /// touches on the way in, once per foe — a third of its blast, one level-1 flare tick.</summary>
-    [Export] public float CaughtTouchDamage = 10f;
+    /// <summary>Its numbers (her file's <c>shots.star</c>), handed by the kit before AddChild — its
+    /// <c>_Ready</c> sizes its shapes from them. A star placed alone (a check) reads Cleopastar's file.
+    /// Round 2's graze (the owner: "stars should also deal dmg on the way if touching the enemies"):
+    /// a star a sun has caught still does not explode, but grazes each foe its body touches on the
+    /// way in, once per foe — <c>grazeDamage</c>, a third of its blast, one level-1 flare tick.</summary>
+    public CleoStarNumbers Numbers
+    {
+        get => _n ??= Balance.Load<CleopastarNumbers>(CleopastarNumbers.Path).Shots.Star;
+        set => _n = value;
+    }
+    private CleoStarNumbers _n;
+    private CleoStarNumbers N => Numbers;
+    /// <summary>The drawn star, tip to centre: its core (0.8 m across in v0.15; the 1 m disc was "too big").</summary>
+    public float VisualRadius => Units.Px(N.CoreRadiusM);
+    /// <summary>Her jump-support volume: the GDD's 1 m core.</summary>
+    private float VolumeRadius => Units.Px(N.JumpVolume.RadiusM);
+    /// <summary>What terrain sees of a star: a point on the Ground layer only.</summary>
+    private float TerrainProbeRadius => Units.Px(N.TerrainProbeRadiusM);
+    /// <summary>The foe trigger and the explosion: big on purpose.</summary>
+    public float NormalRadius => Units.Px(N.BlastRadiusM);
 
     public event Action<CleoStar> FlightEnded;
     public event Action<CleoStar> Removed;
@@ -156,15 +159,15 @@ public partial class CleoStar : Area2D
         AddChild(_terrainProbe);
 
         // A stationary star is enterable rather than standable. The core's small SoftVolume
-        // slows only Cleopastar (StagnationIndex 0.1) and supplies the exhausted-jump check
+        // slows only Cleopastar (her file's shots.star.jumpVolume) and supplies the exhausted-jump check
         // without creating a Platform-layer body that can collide with other stars.
         _starVolume = new CleoStarSoftVolume
         {
             Name = "StarSoftVolume",
             CollisionLayer = 0,
             CollisionMask = 0,
-            StagnationIndex = 0.1f,
-            GravityIndex = 0.1f,
+            StagnationIndex = N.JumpVolume.StagnationIndex,
+            GravityIndex = N.JumpVolume.GravityIndex,
             // A kit volume, not terrain: it keeps the passive contract (slow her, keep her
             // jumps) instead of becoming something she swims in, as map volumes are.
             Swimmable = false,
@@ -225,8 +228,8 @@ public partial class CleoStar : Area2D
         _maximumDistance = maxDistance;
         _damageMultiplier = damageMultiplier;
         _launchAmmo = launchAmmo;
-        _lifeRemaining = Lifetime;
-        _terrainCollisionWaiverRemaining = TerrainCollisionWaiverSeconds;
+        _lifeRemaining = N.LifeSec;
+        _terrainCollisionWaiverRemaining = N.TerrainWaiverSec;
         _previousPosition = GlobalPosition;
         RefreshVolume();
     }
@@ -243,8 +246,8 @@ public partial class CleoStar : Area2D
         _motion = Motion.Gliding;
         _glideElapsed = 0f;
         _volley = volley;
-        _lifeRemaining = GlideLifetime;
-        _terrainCollisionWaiverRemaining = TerrainCollisionWaiverSeconds;
+        _lifeRemaining = N.Glide.LifeSec;
+        _terrainCollisionWaiverRemaining = N.TerrainWaiverSec;
         _previousPosition = GlobalPosition;
         RefreshVolume();
     }
@@ -291,7 +294,7 @@ public partial class CleoStar : Area2D
         _motion = Motion.Gliding;
         _glideElapsed = 0f;
         _volley = volley;
-        _lifeRemaining = GlideLifetime;
+        _lifeRemaining = N.Glide.LifeSec;
         NotifyFlightEnded();
         RefreshVolume();
     }
@@ -335,7 +338,7 @@ public partial class CleoStar : Area2D
     }
 
     /// <summary>Caught by a sun, it explodes on nobody — but every foe its body touches on the way
-    /// in is grazed once (<see cref="CaughtTouchDamage"/>, her damage multiplier).</summary>
+    /// in is grazed once (her file's <c>shots.star.grazeDamage</c>, times her damage multiplier).</summary>
     private void GrazeTouched()
     {
         if (!IsInsideTree() || _absorbed) return;
@@ -347,7 +350,7 @@ public partial class CleoStar : Area2D
         {
             _grazed.Add(foe.TargetId);
             Vector2 away = foe.GlobalPosition - GlobalPosition;
-            HitInfo hit = new HitInfo(CaughtTouchDamage * _damageMultiplier, Vector2.Zero)
+            HitInfo hit = new HitInfo(N.GrazeDamage * _damageMultiplier, Vector2.Zero)
                 .FromRanged(CueOwner, "s2.graze", LiveThrower);
             Credit(foe.TakeHit(hit, GlobalPosition - away.Normalized() * 0.01f));
         }
@@ -378,13 +381,13 @@ public partial class CleoStar : Area2D
                 }
                 break;
             case Motion.Falling:
-                GlobalPosition += Vector2.Down * FallSpeed * dt;
+                GlobalPosition += Vector2.Down * Units.Px(N.FallMps) * dt;
                 break;
             case Motion.Gliding:
             {
                 _glideElapsed += dt;
-                float t = Mathf.Clamp(_glideElapsed / GlideRampDuration, 0f, 1f);
-                float glideSpeed = Mathf.Lerp(GlideStartSpeed, GlidingMaxSpeed, t);
+                float t = Mathf.Clamp(_glideElapsed / N.Glide.RampSec, 0f, 1f);
+                float glideSpeed = Mathf.Lerp(Units.Px(N.Glide.StartSpeedMps), Units.Px(N.Glide.MaxSpeedMps), t);
                 GlobalPosition += _direction * glideSpeed * dt;
                 _lastDirection = _direction;
                 break;
@@ -396,7 +399,7 @@ public partial class CleoStar : Area2D
     {
         if (_motion != Motion.Flight) return;
         _motion = Motion.Hover;
-        _hoverRemaining = HoverDuration;
+        _hoverRemaining = N.HoverSec;
         NotifyFlightEnded();
         RefreshVolume();
     }
@@ -458,13 +461,13 @@ public partial class CleoStar : Area2D
         NotifyFlightEnded();
 
         bool gliding = _motion == Motion.Gliding;
-        float damage = StationaryDamage;
+        float damage = N.Damage;
         float knockback = 0f;
         if (gliding)
         {
-            float t = Mathf.Clamp(_glideElapsed / GlideRampDuration, 0f, 1f);
-            damage = Mathf.Lerp(StationaryDamage, GlidingMaxDamage, t);
-            knockback = Mathf.Lerp(0f, GlideMaxKnockback, t);
+            float t = Mathf.Clamp(_glideElapsed / N.Glide.RampSec, 0f, 1f);
+            damage = Mathf.Lerp(N.Damage, N.Glide.MaxDamage, t);
+            knockback = Mathf.Lerp(0f, Units.Px(N.Glide.MaxKnockbackMps), t);
         }
 
         // A stationary star's blast is the BA's; a gliding one is Nut's Decree's (or the white

@@ -8,7 +8,7 @@ using Fableland.Realms;
 /// passage through a sub-realm (`RealmTable.DuatId`, ratio 0.5; Docs/Realms.gdd).
 ///
 /// She names a direction; it is born just clear of her and drifts that way at
-/// <see cref="DriftMps"/> for <see cref="LifeSeconds"/>, through ground and platforms alike,
+/// its drift speed for its life (her file's <c>ult</c>), through ground and platforms alike,
 /// stopping at the map's edge. Whoever touches it — any body of either side, her too — falls in
 /// and rides <see cref="RealmDef.RideSeconds"/> (3 s), once. Inside is the Duat: a void with no
 /// ground and no gravity, one soft volume over all of it, at half the battlefield's scale, so a
@@ -27,20 +27,14 @@ using Fableland.Realms;
 /// </summary>
 public partial class CleoBlackhole : Node2D
 {
-    // ── The owner's numbers ──
-    public const float LifeSeconds = 10f;
+    /// <summary>Its numbers (her file's <c>ult</c>: its life, the owner's 10 s; its radius — touching
+    /// it is falling in; its drift, "slowly moves towards that direction", 15 m in its 10 s; how far
+    /// clear of her it is born; the void; the white hole; the laser), handed in <see cref="Begin"/>.
+    /// A hole opened without them reads Cleopastar's file.</summary>
+    public CleoUlt Numbers => _n ??= Balance.Load<CleopastarNumbers>(CleopastarNumbers.Path).Ult;
+    private CleoUlt _n;
 
-    // ── Mine (Docs/Cleopastar.gdd v3, Q) ──
-    /// <summary>The hole on the battlefield: 4 m across. Touching it is falling in.</summary>
-    public const float RadiusM = 2f;
-    /// <summary>"Slowly moves towards that direction": 15 m in its 10 s.</summary>
-    public const float DriftMps = 1.5f;
-    /// <summary>Born this far clear of her hit circle, so falling in is her choice.</summary>
-    public const float SpawnGapM = 0.5f;
-    public const float WhiteHoleRadiusM = 3f;
-    public const float WhiteHoleDamage = 40f;
-    public const float WhiteHoleKnockbackMps = 8f;
-    public const int BurstStarCount = 5;
+    // ── Presentation ──
     public const float OpenSeconds = 0.3f;
     public const float CollapseSeconds = 0.45f;
     /// <summary>The lensed light reaches this many radii from the centre.</summary>
@@ -105,15 +99,16 @@ public partial class CleoBlackhole : Node2D
     /// (no nesting: tested on her, since the hole is placed on the battlefield and would pass the
     /// realm's own test; v0.15 review), or the scene has no realm spaces: the caller frees it and
     /// spends nothing.</summary>
-    public bool Begin(Cleopastar caster, Vector2 direction, float damageMultiplier)
+    public bool Begin(Cleopastar caster, Vector2 direction, float damageMultiplier, CleoUlt numbers = null)
     {
+        if (numbers != null) _n = numbers;
         if (caster != null && Realm.Of(caster) != null) return false;
         _caster = caster;
         _side = caster?.Side ?? CombatSide.Player;
         _damageMultiplier = damageMultiplier;
         _direction = direction.LengthSquared() > 1e-6f ? direction.Normalized() : Vector2.Right;
-        _radius = Units.Px(RadiusM);
-        float gap = _radius + (caster?.HitRadius ?? 0f) + Units.Px(SpawnGapM);
+        _radius = Units.Px(Numbers.RadiusM);
+        float gap = _radius + (caster?.HitRadius ?? 0f) + Units.Px(Numbers.SpawnGapM);
         Vector2 from = caster != null ? caster.GlobalPosition : GlobalPosition;
 
         if (GetTree().GetFirstNodeInGroup(Realm.SpacesGroup) is IRealmSpaces spaces) _main = spaces.MainBounds;
@@ -132,7 +127,7 @@ public partial class CleoBlackhole : Node2D
         BuildLens();
         // The realm takes in whoever stood there as it opened, before anyone could listen.
         foreach (Node2D member in new List<Node2D>(_realm.Members)) OnEntered(member);
-        CueBus.StartAt(CueOwner, "ult.blackhole", this, GlobalPosition, _side, size: _radius, magnitude: LifeSeconds,
+        CueBus.StartAt(CueOwner, "ult.blackhole", this, GlobalPosition, _side, size: _radius, magnitude: Numbers.LifeSec,
             direction: _direction, ownerClass: CueOwners.Fighter);
         return true;
     }
@@ -168,7 +163,7 @@ public partial class CleoBlackhole : Node2D
         Vector2 origin = duat.ToMain(cleo.GlobalPosition);
         var laser = new CleoLaser { Name = "CleoLaser" };
         GetParent().AddChild(laser);
-        laser.Begin(cleo, _side, origin, aim, _main, cleo.DamageDealtScale);
+        laser.Begin(cleo, _side, origin, aim, _main, cleo.DamageDealtScale, Numbers.Laser);
         LasersFired++;
         return true;
     }
@@ -183,9 +178,9 @@ public partial class CleoBlackhole : Node2D
         if (Stage == Phase.Open)
         {
             // Through ground and platforms: it touches nothing. The map's edge stops it.
-            GlobalPosition = ClampToMain(GlobalPosition + _direction * Units.Px(DriftMps) * dt);
+            GlobalPosition = ClampToMain(GlobalPosition + _direction * Units.Px(Numbers.DriftMps) * dt);
             if (_realm != null && _realm.IsOpen) _realm.MainAnchor = GlobalPosition;
-            if (_age >= LifeSeconds || Duat == null) Collapse();
+            if (_age >= Numbers.LifeSec || Duat == null) Collapse();
         }
         else
         {
@@ -222,9 +217,10 @@ public partial class CleoBlackhole : Node2D
         CharacterController credit = _caster != null && IsInstanceValid(_caster) ? _caster : null;
         var hole = new CleoWhiteHole { Name = "CleoWhiteHole" };
         GetParent().AddChild(hole);
-        hole.Begin(_side, credit, spot, WhiteHoleDamage * _damageMultiplier, Units.Px(WhiteHoleRadiusM),
-            Units.Px(WhiteHoleKnockbackMps), body is Cleopastar);
-        if (body is Cleopastar cleo && IsInstanceValid(cleo) && !cleo.IsDefeated) cleo.BurstFromWhiteHole(spot, BurstStarCount);
+        CleoWhiteHoleNumbers white = Numbers.WhiteHole;
+        hole.Begin(_side, credit, spot, white.Damage * _damageMultiplier, Units.Px(white.RadiusM),
+            Units.Px(white.KnockbackMps), body is Cleopastar, white.BurstStars);
+        if (body is Cleopastar cleo && IsInstanceValid(cleo) && !cleo.IsDefeated) cleo.BurstFromWhiteHole(spot, white.BurstStars);
     }
 
     // ── The inside ───────────────────────────────────────────────────────────────
@@ -244,11 +240,10 @@ public partial class CleoBlackhole : Node2D
             Name = "DuatVoid",
             CollisionLayer = 0,
             CollisionMask = 0,
-            // Swimming at about her own speed (0.95 of it), and a thick void: a jump stroke (a full
-            // jump's speed) or a blow settles in a quarter second — about a 5 m dash, not a fling
-            // across the Duat (with drag 1 a stroke kept going for seconds).
-            StagnationIndex = 0.95f,
-            Drag = 30f,
+            // How a rider swims and how fast a stroke or a blow settles: her file's ult.void. No
+            // gravity and no sinking: the void's rule.
+            StagnationIndex = Numbers.Void.StagnationIndex,
+            Drag = Numbers.Void.Drag,
             GravityIndex = 0f,
             GravityScale = 0f,
             SinkSpeed = 0f,
@@ -449,7 +444,7 @@ void fragment() {
 /// <summary>
 /// Where a rider comes out of the Duat (Docs/Cleopastar.gdd v3, Q): a white hole — the
 /// blackhole turned inside out, light pouring from a point. It hits everything hostile to
-/// her side within <see cref="CleoBlackhole.WhiteHoleRadiusM"/>, the rider too when the rider is
+/// her side within its radius (her file's <c>ult.whiteHole</c>), the rider too when the rider is
 /// a foe, and throws them out from its heart; then it fades.
 /// </summary>
 public partial class CleoWhiteHole : Node2D
@@ -460,16 +455,18 @@ public partial class CleoWhiteHole : Node2D
     private float _age;
     private float _radius;
     private bool _cleo;
+    private int _stars;
     public int Hit { get; private set; }
 
     public void Begin(CombatSide side, CharacterController credit, Vector2 at, float damage, float radius,
-        float knockback, bool cleo)
+        float knockback, bool cleo, int stars)
     {
         GlobalPosition = at;
         ZIndex = CleoBlackhole.Z;
         ZAsRelative = false;
         _radius = radius;
         _cleo = cleo;
+        _stars = stars;
         var victims = new List<ICombatTarget>();
         foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), side)) victims.Add(foe);
         foreach (ICombatTarget foe in victims)
@@ -524,9 +521,9 @@ public partial class CleoWhiteHole : Node2D
         DrawCircle(Vector2.Zero, heart * 1.7f, new Color(WhiteHot, 0.22f * fade));
         DrawCircle(Vector2.Zero, heart, new Color(WhiteHot, 0.6f * fade));
         if (_cleo)
-            for (int i = 0; i < CleoBlackhole.BurstStarCount; i++)
+            for (int i = 0; i < _stars; i++)
             {
-                float a = -Mathf.Pi / 2f + i * Mathf.Tau / CleoBlackhole.BurstStarCount;
+                float a = -Mathf.Pi / 2f + i * Mathf.Tau / _stars;
                 Vector2 dir = new(Mathf.Cos(a), Mathf.Sin(a));
                 DrawLine(Vector2.Zero, dir * r * 1.25f * burst, new Color(Gold, 0.85f * fade), Units.ViewPx(3f));
             }

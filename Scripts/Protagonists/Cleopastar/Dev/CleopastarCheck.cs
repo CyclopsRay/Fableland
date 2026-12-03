@@ -40,6 +40,8 @@ public partial class CleopastarCheck : Node2D
     private const float FloorY = 1280f;                       // 20 m
     private static readonly float StageWidth = Units.Px(120f);
     private static float M(float metres) => Units.Px(metres);
+    /// <summary>Her numbers (her file, v0.16), read as her kit reads them.</summary>
+    private static CleopastarNumbers Nums => Balance.Load<CleopastarNumbers>(CleopastarNumbers.Path);
     private static string Mm(float px) => (px / Units.PixelsPerMeter).ToString("0.00");
 
     private Node2D _stage;
@@ -236,8 +238,8 @@ public partial class CleopastarCheck : Node2D
         await Seconds(1.2f);
         float speed = cleo.Velocity.X;
         pad.ReleaseAll();
-        Expect(Mathf.Abs(speed - M(Cleopastar.MoveSpeedMps)) < M(0.25f),
-            $"speed: she must run at {Cleopastar.MoveSpeedMps} m/s (ran {Mm(speed)})");
+        Expect(Mathf.Abs(speed - M(Nums.Body.MoveSpeedMps)) < M(0.25f),
+            $"speed: she must run at {Nums.Body.MoveSpeedMps} m/s (ran {Mm(speed)})");
         GD.Print($"  cleo     speed          {Mm(speed)} m/s");
         await Strike(stage);
     }
@@ -346,8 +348,8 @@ public partial class CleopastarCheck : Node2D
             float d0 = second.GlobalPosition.DistanceTo(sun.GlobalPosition);
             for (int i = 0; i < 60; i++) { Hold(crabs); await Ticks(1); }
             float d1 = IsInstanceValid(second) ? second.GlobalPosition.DistanceTo(sun.GlobalPosition) : 0f;
-            Expect(Mathf.Abs((d0 - d1) - M(CleoSun.StarPullMps)) < M(0.15f),
-                $"sun: a caught star drifts in at {CleoSun.StarPullMps} m/s (moved {Mm(d0 - d1)} m in 1 s)");
+            Expect(Mathf.Abs((d0 - d1) - M(Nums.Shots.Sun.Stars.PullMps)) < M(0.15f),
+                $"sun: a caught star drifts in at {Nums.Shots.Sun.Stars.PullMps} m/s (moved {Mm(d0 - d1)} m in 1 s)");
             for (int i = 0; i < 400 && sun.Level < 2; i++) { Hold(crabs); await Ticks(1); }
         }
         CueBus.HitLanded -= Grazed;
@@ -361,14 +363,14 @@ public partial class CleopastarCheck : Node2D
         float hp = inner.CurrentHp;
         // The crab's Soft Shell doubles a hit from a source in the cone above it: the sun is.
         bool above = (sun.GlobalPosition - inner.GlobalPosition).Normalized().Dot(Vector2.Up) >= Mathf.Cos(Mathf.DegToRad(30f));
-        float expected = CleoSun.TickCount * (CleoSun.TickDamage + CleoSun.TickDamageGrow * (sun.Level - 1));
+        float expected = Nums.Shots.Sun.Flare.Ticks * (Nums.Shots.Sun.Flare.Damage + Nums.Shots.Sun.Flare.DamageGrow * (sun.Level - 1));
         pad.Tap(ControlAction.Skill2);
         for (int i = 0; i < 70; i++) { Hold(crabs); await Ticks(1); }
         float dealt = hp - inner.CurrentHp;
         float wantedDamage = expected * (above ? 2f : 1f);
-        int ticksDone = IsInstanceValid(sun) ? sun.TicksDone : CleoSun.TickCount;
-        Expect(ticksDone == CleoSun.TickCount && Mathf.Abs(dealt - wantedDamage) < 1f,
-            $"sun: E again must flare it — {CleoSun.TickCount} ticks, {wantedDamage:0} damage at level 2{(above ? " (Soft Shell: from above)" : "")} (ticks {ticksDone}, dealt {dealt:0})");
+        int ticksDone = IsInstanceValid(sun) ? sun.TicksDone : Nums.Shots.Sun.Flare.Ticks;
+        Expect(ticksDone == Nums.Shots.Sun.Flare.Ticks && Mathf.Abs(dealt - wantedDamage) < 1f,
+            $"sun: E again must flare it — {Nums.Shots.Sun.Flare.Ticks} ticks, {wantedDamage:0} damage at level 2{(above ? " (Soft Shell: from above)" : "")} (ticks {ticksDone}, dealt {dealt:0})");
         GD.Print($"  cleo     eye of ra      a crab pulled {Mm(innerStart - innerNow)} m in 0.67 s; a star caught, drawn in at 1.5 m/s past the crab and absorbed; flare {dealt:0} damage at level 2");
         await Seconds(0.6f);
         Expect(cleo.Sun == null, "sun: after its flare it is gone");
@@ -397,7 +399,7 @@ public partial class CleopastarCheck : Node2D
             await Seconds(0.75f);
         }
         await Seconds(1.2f);
-        Expect(cleo.StarsOut == Cleopastar.MaxStars, $"fed: four stars and the sun are five ({cleo.StarsOut})");
+        Expect(cleo.StarsOut == Nums.Ba.MaxStars, $"fed: four stars and the sun are five ({cleo.StarsOut})");
         int before = All<CleoStar>(stage).Count;
         pad.Aim = sun.GlobalPosition + new Vector2(0f, M(30f));
         pad.Tap(ControlAction.Attack);
@@ -406,10 +408,10 @@ public partial class CleopastarCheck : Node2D
         await Seconds(0.4f);
         pad.Aim = sun.GlobalPosition;
         pad.Tap(ControlAction.Skill1);
-        for (int i = 0; i < 120 && sun.Level < CleoSun.MaxLevel; i++) await Ticks(1);
-        Expect(sun.Level == CleoSun.MaxLevel, $"fed: Shift aimed at the sun must feed it to level {CleoSun.MaxLevel} (level {sun.Level})");
-        Expect(Mathf.Abs(sun.FoeRange - M(CleoSun.FoeRangeM + CleoSun.FoeRangeGrowM * 4f)) < 1f
-               && Mathf.Abs(sun.DamagePerTick - (CleoSun.TickDamage + CleoSun.TickDamageGrow * 4f)) < 0.01f,
+        for (int i = 0; i < 120 && sun.Level < Nums.Shots.Sun.MaxLevel; i++) await Ticks(1);
+        Expect(sun.Level == Nums.Shots.Sun.MaxLevel, $"fed: Shift aimed at the sun must feed it to level {Nums.Shots.Sun.MaxLevel} (level {sun.Level})");
+        Expect(Mathf.Abs(sun.FoeRange - M(Nums.Shots.Sun.Foes.RangeM + Nums.Shots.Sun.Foes.RangeGrowM * 4f)) < 1f
+               && Mathf.Abs(sun.DamagePerTick - (Nums.Shots.Sun.Flare.Damage + Nums.Shots.Sun.Flare.DamageGrow * 4f)) < 0.01f,
             $"fed: at level 5 its range is 5 m and its tick 25 ({Mm(sun.FoeRange)} m, {sun.DamagePerTick:0.##})");
         GD.Print($"  cleo     fed            Shift fed it from 1 to {sun.Level}: range {Mm(sun.FoeRange)} m, {sun.DamagePerTick:0} a tick; the cap counts it");
         await Strike(stage);
@@ -451,7 +453,7 @@ public partial class CleopastarCheck : Node2D
         float reach = IsInstanceValid(sun) ? sun.TriggerRadius : M(2f);
         for (int i = 0; i < 60; i++) { Hold(new[] { crab }); await Ticks(1); }
         Expect(flew && burnt.DistanceTo(from) > M(5f) && burnt.DistanceTo(crab.GlobalPosition) - crab.HitRadius <= reach + M(1f)
-               && hp - crab.CurrentHp >= CleoSun.TickCount * CleoSun.TickDamage - 1f,
+               && hp - crab.CurrentHp >= Nums.Shots.Sun.Flare.Ticks * Nums.Shots.Sun.Flare.Damage - 1f,
             $"shot: Nut's Decree shoots the sun at a foe and it flares on it ({(flew ? "flew" : "never flew")} {Mm(burnt.DistanceTo(from))} m, burnt {Mm(burnt.DistanceTo(crab.GlobalPosition))} m from the crab, {hp - crab.CurrentHp:0} damage)");
         await Strike(stage);
 
@@ -480,7 +482,7 @@ public partial class CleopastarCheck : Node2D
         int ticks = 0;
         for (; ticks < 300 && IsInstanceValid(sun) && sun.Shining; ticks++) await Ticks(1);
         float line = ticks * Tick;
-        Expect(Mathf.Abs(line - CleoSun.GlideLifeSeconds) < 0.1f, $"shot: in open air it flares at its line's end ({line:0.00} s of {CleoSun.GlideLifeSeconds})");
+        Expect(Mathf.Abs(line - Nums.Shots.Sun.Shot.LifeSec) < 0.1f, $"shot: in open air it flares at its line's end ({line:0.00} s of {Nums.Shots.Sun.Shot.LifeSec})");
         GD.Print($"  cleo     sun shot       flew {Mm(burnt.DistanceTo(from))} m into a wall and burnt at its face; in the open it burnt after {line:0.00} s");
         await Strike(stage);
     }
@@ -512,7 +514,7 @@ public partial class CleopastarCheck : Node2D
         Expect(hole != null && cleo.UltCharge < 1f, "duat: a full ring must open a blackhole and be spent");
         if (hole == null) { await Strike(stage); return; }
         float born = hole.GlobalPosition.X - cast.X;
-        float wanted = M(CleoBlackhole.RadiusM + CleoBlackhole.SpawnGapM) + cleo.HitRadius;
+        float wanted = M(Nums.Ult.RadiusM + Nums.Ult.SpawnGapM) + cleo.HitRadius;
         Expect(Mathf.Abs(born - wanted) < M(0.15f) && Realm.Of(cleo) == null,
             $"duat: it is born {Mm(wanted)} m along her aim, clear of her ({Mm(born)} m; she is {(Realm.Of(cleo) == null ? "out" : "in")})");
         Vector2 p0 = hole.GlobalPosition;
@@ -520,7 +522,7 @@ public partial class CleopastarCheck : Node2D
         await Seconds(1f);
         float drifted = (int)Engine.GetPhysicsFrames() - t0;
         float drift = (hole.GlobalPosition.X - p0.X) * 60f / Mathf.Max(1f, drifted);
-        Expect(Mathf.Abs(drift - M(CleoBlackhole.DriftMps)) < M(0.1f), $"duat: it drifts {CleoBlackhole.DriftMps} m/s ({Mm(drift)} m in 1 s)");
+        Expect(Mathf.Abs(drift - M(Nums.Ult.DriftMps)) < M(0.1f), $"duat: it drifts {Nums.Ult.DriftMps} m/s ({Mm(drift)} m in 1 s)");
 
         // A crab put on it falls in, floats, rides 3 s, comes out through a white hole — once.
         CrabFoe crab = Crab(stage, CrabOnFloor(hole.GlobalPosition.X + M(1f)), 11);
@@ -544,7 +546,7 @@ public partial class CleopastarCheck : Node2D
         }
         float rode = 0.5f + (13 + ticks) * Tick;
         Expect(Realm.Of(crab) == null && Mathf.Abs(rode - 3f) < 0.12f, $"duat: a ride lasts 3 s (out after {rode:0.00} s)");
-        Expect(hole.WhiteHoles >= 1 && hp - crab.CurrentHp >= CleoBlackhole.WhiteHoleDamage - 1f,
+        Expect(hole.WhiteHoles >= 1 && hp - crab.CurrentHp >= Nums.Ult.WhiteHole.Damage - 1f,
             $"duat: the rider comes out through a white hole that hurts it ({hp - crab.CurrentHp:0} damage)");
         // Where its place projected on its last tick inside — kept on the map (it drifted down
         // inside, so its way out may lie under the floor), nudged clear of the hole if it is
@@ -626,8 +628,8 @@ public partial class CleopastarCheck : Node2D
         for (int i = 0; i < 20; i++) { Hold(both); await Ticks(1); }
         Expect(Mathf.Abs(target.CurrentHp - targetHp) < 0.5f && Mathf.Abs(behind.CurrentHp - behindHp) < 0.5f, "duat: the laser warns before it hurts");
         for (int i = 0; i < 30; i++) { Hold(both); await Ticks(1); }
-        Expect(targetHp - target.CurrentHp >= CleoLaser.Damage - 1f && behindHp - behind.CurrentHp >= CleoLaser.Damage - 1f,
-            $"duat: the laser burns both ways for {CleoLaser.Damage} — ahead through a wall ({targetHp - target.CurrentHp:0}) and behind her ({behindHp - behind.CurrentHp:0}); {Mm(laser?.Length ?? 0f)} m long");
+        Expect(targetHp - target.CurrentHp >= Nums.Ult.Laser.Damage - 1f && behindHp - behind.CurrentHp >= Nums.Ult.Laser.Damage - 1f,
+            $"duat: the laser burns both ways for {Nums.Ult.Laser.Damage} — ahead through a wall ({targetHp - target.CurrentHp:0}) and behind her ({behindHp - behind.CurrentHp:0}); {Mm(laser?.Length ?? 0f)} m long");
 
         // Her way out: a white hole and five Gliding stars.
         for (int i = 0; i < 260 && Realm.Of(cleo) == duat; i++) await Ticks(1);
@@ -635,8 +637,8 @@ public partial class CleopastarCheck : Node2D
         GetTree().NodeAdded -= Born;
         int stars = 0;
         foreach (CleoStar star in burst) if (IsInstanceValid(star) && (star.IsGliding || star.IsQueuedForDeletion())) stars++;
-        Expect(Realm.Of(cleo) == null && burst.Count == CleoBlackhole.BurstStarCount && stars == CleoBlackhole.BurstStarCount,
-            $"duat: she comes out with {CleoBlackhole.BurstStarCount} Gliding stars ({burst.Count} born, {stars} gliding; {(Realm.Of(cleo) == null ? "out" : "still in")})");
+        Expect(Realm.Of(cleo) == null && burst.Count == Nums.Ult.WhiteHole.BurstStars && stars == Nums.Ult.WhiteHole.BurstStars,
+            $"duat: she comes out with {Nums.Ult.WhiteHole.BurstStars} Gliding stars ({burst.Count} born, {stars} gliding; {(Realm.Of(cleo) == null ? "out" : "still in")})");
 
         // Two crabs swallowed late: one is freed on the tick before the hole closes (a death, a
         // Tab), the other comes out at the close (v0.15 review #4: a member freed there threw in
@@ -646,14 +648,14 @@ public partial class CleopastarCheck : Node2D
         await Ticks(3);
         RealmInstance closing = hole.Duat;
         bool lateIn = closing != null && Realm.Of(late) == closing && Realm.Of(doomed) == closing;
-        while (hole.Standing && hole.Age + Tick < CleoBlackhole.LifeSeconds - 1e-4f) await Ticks(1);
+        while (hole.Standing && hole.Age + Tick < Nums.Ult.LifeSec - 1e-4f) await Ticks(1);
         Vector2 lastSpot = hole.GlobalPosition;
         if (IsInstanceValid(doomed)) doomed.Free();
         for (int i = 0; i < 30 && hole.Standing; i++) await Ticks(1);
         await Ticks(2);
         Expect(lateIn && Realm.Of(late) == null && closing != null && !closing.IsOpen && !RealmInstance.Active.Contains(closing)
-               && hole.Age <= CleoBlackhole.LifeSeconds + 0.1f,
-            $"duat: it closes at {CleoBlackhole.LifeSeconds} s, everyone comes out, a member freed just before is skipped (late crab {(lateIn ? "in" : "never in")}, now {(Realm.Of(late) == null ? "out" : "in")}, realm {(closing != null && closing.IsOpen ? "still open" : "closed")}, age {hole.Age:0.00})");
+               && hole.Age <= Nums.Ult.LifeSec + 0.1f,
+            $"duat: it closes at {Nums.Ult.LifeSec} s, everyone comes out, a member freed just before is skipped (late crab {(lateIn ? "in" : "never in")}, now {(Realm.Of(late) == null ? "out" : "in")}, realm {(closing != null && closing.IsOpen ? "still open" : "closed")}, age {hole.Age:0.00})");
         CrabFoe passer = Crab(stage, CrabOnFloor(lastSpot.X), 31);
         await Ticks(4);
         Expect(Realm.Of(passer) == null, "duat: once it has closed, nothing is swallowed where it stood");
@@ -724,10 +726,10 @@ public partial class CleopastarCheck : Node2D
         for (int i = 0; i < 10; i++) { fastest = Mathf.Max(fastest, near.Velocity.X); await Ticks(1); }
         CueBus.HitLanded -= Heard;
         float thrown = Mathf.Max(near.GlobalPosition.X - nearX, fastest * 0.1f);
-        Expect(born.Count == CleoBlackhole.BurstStarCount && hydrated,
-            $"landing: she arrives shooting {CleoBlackhole.BurstStarCount} gliding stars with her run's ATK ({born.Count} born, {gliding} still gliding after 2 ticks, ATK carried {hydrated})");
+        Expect(born.Count == Nums.Arrival.Stars && hydrated,
+            $"landing: she arrives shooting {Nums.Arrival.Stars} gliding stars with her run's ATK ({born.Count} born, {gliding} still gliding after 2 ticks, ATK carried {hydrated})");
         Expect(thrown > M(0.4f) && landHits.Count == 0,
-            $"landing: the foe within {cleo.RisingShoveRadiusM} m is thrown back, and the landing itself hits nobody ({Mm(thrown)} m, {landHits.Count} landing hit(s))");
+            $"landing: the foe within {Nums.Arrival.ShoveRadiusM} m is thrown back, and the landing itself hits nobody ({Mm(thrown)} m, {landHits.Count} landing hit(s))");
         GD.Print($"  cleo     landing        {born.Count} stars shot to the points of a star; the crab at 1.5 m thrown {Mm(thrown)} m");
         await Strike(stage);
     }

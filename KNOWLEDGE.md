@@ -200,6 +200,15 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Cleopastar's numeric file — two caveats (v0.16.2, the `cleo` session, landed)
+- **What a kit spawns needs its numbers before `AddChild`, and a fallback.** A star sizes its trigger, probe and
+  volume in `_Ready`; numbers handed to it after `AddChild` (as `Init` arguments are) would come too late. The
+  thrower sets `star.Numbers = N.Shots.Star` before `AddChild`, and the star's `Numbers` getter falls back to the
+  identity's file, so a star a check places alone still has numbers. (`_Ready` runs inside `AddChild`; the gull's
+  poop is the same case.)
+- **`…Share` means [0, 1].** A const named `FeedAimShare = 1.5` cannot keep its name in a file: `BalanceRules` fails a
+  share above 1. Name the key by what the number is (`…Mult`, here `feedAimCoreMult`).
+
 ### Moving a kit's numbers — four caveats (v0.16.1, the `pomo` session, landed: Pomegraknight's numeric file)
 - **A field initializer is a home too.** `PomeSeed` had `_life = 6f` beside its `Lifetime = 6f` export: two homes
   for one number that would have split at the first tuning. When a number moves to the file, grep for its value as

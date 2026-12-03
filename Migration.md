@@ -9,6 +9,15 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.16.2** — **Cleopastar's numbers in her file** (2026-12-03). Merged `claude/v015-cleo-121153` (`5607b72`); one conflict,
+  `NumbersProbe.cs` (both kits' lines kept):
+  - `Data/Balance/Protagonists/Cleopastar.json`, 96 keys, read through `CleopastarNumbers`. Its sections are `ba`, `skill1`,
+    `skill2`, `ult` (the Duat, its laser, the white hole, the void's drag), `arrival` (`stars` 5), `shots.star` (with its
+    glide) and `shots.sun` (pull, flare, shot).
+  - BalanceCheck's lint for her folder fell from 59 consts and 23 exports to 17 consts. `CleoDuatMirror`'s picture (30 %,
+    21 stripes, 0.1 s) stays in code as presentation.
+  - **Proof:** NumbersProbe identical (408 lines), plus six lines for the literals that moved.
+  - **Checks:** BalanceCheck, CleopastarCheck, VfxCheck, RunWalkCheck, TestingCheck, and BossFightCheck run alone.
 - **0.16.1** — **Pomegraknight's numbers in her file** (2026-12-03). Merged `claude/v015-pomo-733a20` (`0a96016`):
   - `Data/Balance/Protagonists/Pomegraknight.json`, 79 keys, read through `PomegraknightNumbers` (`N`). Its sections are
     `ba`, `skill1`, `skill2`, `ult` (Pome Grenade, still the placeholder), `arrival`, `shots.seed` and `statuses.firePatch`.

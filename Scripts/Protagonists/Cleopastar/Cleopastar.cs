@@ -16,29 +16,19 @@ public partial class Cleopastar : CharacterController
 {
     public override string FeedbackId => "cleopastar";
 
-    /// <summary>v0.15: 10 → 7 m/s (the owner: "moving too fast"; the same call as Pixolotl's).</summary>
-    public const float MoveSpeedMps = 7f;
-    /// <summary>Her stars and her sun, all counted.</summary>
-    public const int MaxStars = 5;
-
-    [ExportGroup("Star Shot (BA)")]
+    /// <summary>The star she throws (wiring; its numbers are her file's <c>shots.star</c>).</summary>
     [Export] public PackedScene CleoStarScene;
-    [Export] public float StarSpeed = Units.Px(12f);
-    [Export] public float StarMinDistance = Units.Px(8f);
-    [Export] public float StarMaxDistance = Units.Px(60f);
 
-    [ExportGroup("Nut's Decree (Shift)")]
-    [Export] public float ShiftCooldownSeconds = 3f;
-
-    [ExportGroup("Eye of Ra (E)")]
-    [Export] public float SunCooldownSeconds = 12f;
-
-    [ExportGroup("Heliacal Rising (switch-in)")]
-    /// <summary>Round 2 (the owner): she arrives as she leaves her Duat — five stars shot to the
-    /// five points of a star — and foes within this reach are thrown back. No hit, no stun.</summary>
-    [Export] public float RisingShoveRadiusM = 2f;
-    /// <summary>The white hole's throw (8 m/s), times the foe's poise.</summary>
-    [Export] public float RisingShoveMps = 8f;
+    /// <summary>Her numbers: <c>Data/Balance/Protagonists/Cleopastar.json</c> (T60), her body and
+    /// magazine played by the base before <see cref="InitCharacter"/>. A boss of hers overrides
+    /// <see cref="NumbersPath"/>, and <see cref="ReadNumbers"/> when its file has more.</summary>
+    protected override string NumbersPath => CleopastarNumbers.Path;
+    protected virtual CleopastarNumbers ReadNumbers() => Balance.Load<CleopastarNumbers>(NumbersPath);
+    private CleopastarNumbers _numbers;
+    /// <summary>Lazy: the HUD may ask a cooldown before <c>_Ready</c>.</summary>
+    protected CleopastarNumbers N => _numbers ??= ReadNumbers();
+    /// <summary>Stars and her sun on the field, all counted: at this many she throws no more.</summary>
+    public int MaxStars => N.Ba.MaxStars;
 
     private readonly List<CleoStar> _stars = new();
     private CleoStar _flightStar;
@@ -47,8 +37,8 @@ public partial class Cleopastar : CharacterController
     private float _shiftCooldown;
     private float _sunCooldown;
 
-    public override (float Remaining, float Max) ShiftCooldown => (_shiftCooldown, ScaleCooldown(ShiftCooldownSeconds));
-    public override (float Remaining, float Max) ESkillCooldown => (_sunCooldown, ScaleCooldown(SunCooldownSeconds));
+    public override (float Remaining, float Max) ShiftCooldown => (_shiftCooldown, ScaleCooldown(N.Skill1.CooldownSec));
+    public override (float Remaining, float Max) ESkillCooldown => (_sunCooldown, ScaleCooldown(N.Skill2.CooldownSec));
 
     /// <summary>Her standing sun, if any.</summary>
     public CleoSun Sun => _sun != null && IsInstanceValid(_sun) && _sun.Stage != CleoSun.Phase.Over ? _sun : null;
@@ -65,8 +55,7 @@ public partial class Cleopastar : CharacterController
 
     protected override void InitCharacter()
     {
-        MoveSpeed = Units.Px(MoveSpeedMps);
-        ConfigureAmmo("Cleopastar");
+        // Her body and magazine are her file's, played by the base before this.
         // Stars are player-owned projectiles, so they survive a Tab switch. A fresh
         // Cleo body adopts them when she returns and can command them again.
         // Their damage is credited to her again: the body that threw them is gone (v0.15 review).
@@ -148,9 +137,10 @@ public partial class Cleopastar : CharacterController
         Vector2 direction = AimDirection(origin, Controls.AimPoint(this));
 
         var star = CleoStarScene.Instantiate<CleoStar>();
+        star.Numbers = N.Shots.Star;
         GetParent().AddChild(star);
         star.GlobalPosition = origin;
-        star.Init(direction, StarSpeed, StarMinDistance, StarMaxDistance, DamageDealtMultiplier, Ammo);
+        star.Init(direction, Units.Px(N.Ba.SpeedMps), Units.Px(N.Ba.MinDistanceM), Units.Px(N.Ba.MaxDistanceM), DamageDealtMultiplier, Ammo);
         star.Thrower = this;
         RegisterStar(star);
         _flightStar = star;
@@ -187,9 +177,9 @@ public partial class Cleopastar : CharacterController
         if (_shiftCooldown > 0f) return;
         PruneStars();
 
-        _shiftCooldown = ScaleCooldown(ShiftCooldownSeconds);
+        _shiftCooldown = ScaleCooldown(N.Skill1.CooldownSec);
         Vector2 capturedAim = CommandAim;
-        var volley = new CleoGlideVolley();
+        var volley = new CleoGlideVolley(N.Shots.Star.Glide.RepeatHitMult);
 
         int sent = 0;
         foreach (CleoStar star in _stars)
@@ -250,11 +240,11 @@ public partial class Cleopastar : CharacterController
         best.Absorb();            // the star is the sun's first: it goes without exploding
         var sun = new CleoSun { Name = "CleoSun" };
         GetParent().AddChild(sun);
-        sun.Begin(this, at, DamageDealtMultiplier);
+        sun.Begin(this, at, DamageDealtMultiplier, N.Shots.Sun);
         _sun = sun;
-        _sunCooldown = ScaleCooldown(SunCooldownSeconds);
+        _sunCooldown = ScaleCooldown(N.Skill2.CooldownSec);
         // NOTE(animation): the palm raised (Cleopastar.gdd prompt 1, "E Skill") starts here.
-        CueBus.Emit(this, "s2.cast", size: sun.CoreRadius, magnitude: CleoSun.LifeSeconds, direction: (at - origin).Normalized());
+        CueBus.Emit(this, "s2.cast", size: sun.CoreRadius, magnitude: N.Shots.Sun.LifeSec, direction: (at - origin).Normalized());
     }
 
     // ── Q: the Duat Gate ─────────────────────────────────────────────────────────────
@@ -276,7 +266,7 @@ public partial class Cleopastar : CharacterController
         Vector2 aim = AimDirection(GlobalPosition, Controls.AimPoint(this));
         var hole = new CleoBlackhole { Name = "CleoBlackhole" };
         GetParent().AddChild(hole);
-        if (!hole.Begin(this, aim, DamageDealtMultiplier))
+        if (!hole.Begin(this, aim, DamageDealtMultiplier, N.Ult))
         {
             hole.QueueFree();
             CueBus.Emit(this, "ult.refused");
@@ -285,7 +275,7 @@ public partial class Cleopastar : CharacterController
         DrainUltCharge(UltCharge);
         _blackhole = hole;
         // NOTE(animation): her cast — a slow sweep of the cane toward the direction — starts here.
-        CueBus.Emit(this, "ult.cast", size: hole.Radius, magnitude: CleoBlackhole.LifeSeconds, direction: aim);
+        CueBus.Emit(this, "ult.cast", size: hole.Radius, magnitude: N.Ult.LifeSec, direction: aim);
     }
 
     /// <summary>She came out of her Duat through a white hole: five stars burst from it, Gliding,
@@ -302,11 +292,12 @@ public partial class Cleopastar : CharacterController
     private int BurstStars(Vector2 at, int count)
     {
         if (CleoStarScene == null || GetParent() == null) return 0;
-        var volley = new CleoGlideVolley();
+        var volley = new CleoGlideVolley(N.Shots.Star.Glide.RepeatHitMult);
         for (int i = 0; i < count; i++)
         {
             float angle = -Mathf.Pi / 2f + i * Mathf.Tau / count;
             var star = CleoStarScene.Instantiate<CleoStar>();
+            star.Numbers = N.Shots.Star;
             GetParent().AddChild(star);
             star.GlobalPosition = at;
             star.InitGliding(new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)), volley, DamageDealtMultiplier);
@@ -319,10 +310,10 @@ public partial class Cleopastar : CharacterController
     // ── Landing: Heliacal Rising ─────────────────────────────────────────────────────
 
     /// <summary>Switched in by Tab, she rises as a star does at dawn (round 2, the owner: "just shot
-    /// stars in 5 directions, and bounce back enemies within 2 m"): every foe within
-    /// <see cref="RisingShoveRadiusM"/> is thrown back at <see cref="RisingShoveMps"/> (times its
-    /// poise; no hit, no stun, no damage), then five stars leave her Gliding to the points of a
-    /// star — her way out of the Duat, as an arrival. Deferred to the end of the frame, as
+    /// stars in 5 directions, and bounce back enemies within 2 m"): every foe within her file's
+    /// <c>arrival.shoveRadiusM</c> is thrown back at <c>arrival.shoveMps</c> — the white hole's throw —
+    /// times its poise (no hit, no stun, no damage), then <c>arrival.stars</c> stars leave her
+    /// Gliding to the points of a star — her way out of the Duat, as an arrival. Deferred to the end of the frame, as
     /// Pomegraknight's landing is: the arena hydrates her from the run right after this hook, and
     /// the stars must carry that ATK (v0.15 review).</summary>
     protected override void OnSwitchedIn() => Callable.From(HeliacalRising).CallDeferred();
@@ -330,7 +321,7 @@ public partial class Cleopastar : CharacterController
     private void HeliacalRising()
     {
         if (!IsInstanceValid(this) || !IsInsideTree() || Dead) return;
-        float radius = Units.Px(RisingShoveRadiusM);
+        float radius = Units.Px(N.Arrival.ShoveRadiusM);
         var near = new List<ICombatTarget>();
         foreach (ICombatTarget foe in Realm.HostileTo(this, Side)) near.Add(foe);
         int thrown = 0;
@@ -341,10 +332,10 @@ public partial class Cleopastar : CharacterController
             if (distance - foe.HitRadius > radius || foe.Invincible) continue;
             // Not a hit, so TakeHit's poise is applied here (as PumpKing's landing does).
             float poise = foe is CharacterController body ? body.KnockbackTakenScale : 1f;
-            foe.AddImpulse((distance > 0.01f ? to / distance : Vector2.Up) * Units.Px(RisingShoveMps) * poise);
+            foe.AddImpulse((distance > 0.01f ? to / distance : Vector2.Up) * Units.Px(N.Arrival.ShoveMps) * poise);
             thrown++;
         }
-        int stars = BurstStars(GlobalPosition, CleoBlackhole.BurstStarCount);
+        int stars = BurstStars(GlobalPosition, N.Arrival.Stars);
         CueBus.Emit(this, "switch.land", variant: thrown, size: radius, magnitude: stars, direction: Vector2.Up);
     }
 
@@ -399,16 +390,16 @@ public partial class Cleopastar : CharacterController
     protected override void DrawDebug()
     {
         Vector2 aim = AimDirection(GlobalPosition, Controls.AimPoint(this));
-        DrawLine(Vector2.Zero, aim * StarMaxDistance, new Color(0.25f, 0.95f, 0.95f, 0.28f), Units.ViewPx(2f));
-        DrawCircle(aim * StarMinDistance, Units.ViewPx(4f), new Color(0.25f, 0.95f, 0.95f, 0.7f));
+        DrawLine(Vector2.Zero, aim * Units.Px(N.Ba.MaxDistanceM), new Color(0.25f, 0.95f, 0.95f, 0.28f), Units.ViewPx(2f));
+        DrawCircle(aim * Units.Px(N.Ba.MinDistanceM), Units.ViewPx(4f), new Color(0.25f, 0.95f, 0.95f, 0.7f));
         // TODO(art): the Duat Gate's aim preview. While Q would open one: where it would be born
         // and the way it would drift. The player's only.
         if (UltReady && !Dead && Side == CombatSide.Player && Duat == null)
         {
-            float r = Units.Px(CleoBlackhole.RadiusM);
-            Vector2 born = aim * (r + HitRadius + Units.Px(CleoBlackhole.SpawnGapM));
+            float r = Units.Px(N.Ult.RadiusM);
+            Vector2 born = aim * (r + HitRadius + Units.Px(N.Ult.SpawnGapM));
             DrawArc(born, r, 0f, Mathf.Tau, 48, new Color(0.98f, 0.88f, 0.54f, 0.6f), Units.ViewPx(2f));
-            DrawLine(born, born + aim * Units.Px(CleoBlackhole.DriftMps * CleoBlackhole.LifeSeconds),
+            DrawLine(born, born + aim * Units.Px(N.Ult.DriftMps * N.Ult.LifeSec),
                 new Color(0.98f, 0.88f, 0.54f, 0.3f), Units.ViewPx(1.5f));
         }
     }
