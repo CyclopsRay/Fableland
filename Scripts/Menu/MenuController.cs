@@ -33,11 +33,13 @@ public partial class MenuController : Control
         // (audit v0.11.1 #4). Running from the editor is a debug build, so it stays there.
         mapCreation.Visible = OS.IsDebugBuild();
         // Settings bottom left and Quit bottom right (audit v0.11.1 #20: the title had no Quit).
-        // Credits, trophy and dictionary have no screens yet; testing lives under DEBUG mode.
+        // Credits and trophy have no screens yet; testing lives under DEBUG mode. The dictionary opens
+        // its reader, in a placeholder look (Docs/Dictionary.gdd §5, v0.16).
         GetNode<Button>("Chrome/Icons/SettingsButton").Pressed += () => Fableland.UI.SettingsDialog.Open(this);
         GetNode<Button>("Chrome/QuitButton").Pressed += () => GetTree().Quit();
-        foreach (string name in new[] { "Credits", "Trophy", "Dictionary" })
+        foreach (string name in new[] { "Credits", "Trophy" })
             GetNode<Button>($"Chrome/Icons/{name}Button").Pressed += () => ShowNote($"{name}: not built yet");
+        GetNode<Button>("Chrome/Icons/DictionaryButton").Pressed += () => Fableland.UI.DictionaryScreen.Open(this);
         _slotPanel = GetNode<Control>("Center/SlotPanel");
         _slotStatus = GetNode<Label>("Center/SlotPanel/Status");
         _slotPanel.Visible = false;

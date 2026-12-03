@@ -23,7 +23,7 @@
   "laws": [
     {
       "name": "Qinggong (轻功)",
-      "description": "Light-body kung fu: every fighter, protagonist or boss, gets {law.extraJumps} more jump, but every jump is only {law.jumpHeightMult} as high. Foes are not bound by it."
+      "description": "Light-body kung fu: every fighter, protagonist or boss, gets {law.extraJumps} more jump, but every jump is lower (its height {law.jumpHeightMult}). Foes are not bound by it."
     }
   ],
   "landscape": "A scroll painting you climb, and most of the scroll is empty: bamboo, pine and a waterfall that carries you down.",
