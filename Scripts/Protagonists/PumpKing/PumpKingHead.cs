@@ -11,7 +11,7 @@ using System;
 ///  - a one-way platform it comes DOWN onto. It flies up through one, as a body jumps through
 ///    one: that is the platform's own one-way rule, not a rule of the head's;
 /// or by its thrower's hand — BA again while it flies (the air burst), Shift (his soul leaving) —
-/// or after <see cref="Lifetime"/> (a head that fell out of the world). Soft volumes (water,
+/// or after its lifetime (<c>shots.head.lifetimeSec</c>: a head that fell out of the world). Soft volumes (water,
 /// foliage, cloud) are not on its mask: it falls through them to whatever is under them.
 ///
 /// Until v0.15 it bounced and rolled (and on a slope ran on at a capped roll); a head released by
@@ -24,11 +24,8 @@ public partial class PumpKingHead : CharacterBody2D
 {
     /// <summary>Its terminal fall speed, m/s: a head thrown off a height carries far on it (a
     /// brain that aims must fly the same cap).</summary>
-    public const float MaxFallMps = 15f;
-    [Export] public float MaxVerticalSpeed = Units.Px(MaxFallMps);
+    public static float MaxFallMps => Fableland.Data.PumpKingNumbers.Protagonist.Shots.Head.MaxFallMps;   // for code with no head at hand
     [Export] public float FallGravity = Units.Gravity;        // 4096 px/s² (never "Gravity" — shadows CharacterBody2D)
-    [Export] public float Lifetime = 4f;                      // a flight lasts under 1.5 s on any map; this only ends a fall out of the world
-    [Export] public float ContactDamage = 30f;
     [Export] public float ExplosionAnimHold = 0.65f;          // seconds from Explode() to QueueFree, covers the 0.583 s explode clip
     [Export] public float ExplosionVisualScale = 0.55f;       // Sprite2D scale during "explode" so 384-px art covers the 3 m / 192 px explosion diameter
 
@@ -39,8 +36,10 @@ public partial class PumpKingHead : CharacterBody2D
     /// <summary>A hit from another head within this many seconds of a head's full hit on the same
     /// body deals <see cref="VolleyShare"/> of its damage. A BOSS's three heads, 20° apart, land on
     /// one spot within about a third of a second; a second throw is at least 1.5 s later.</summary>
-    public const float VolleyWindowSeconds = 0.5f;
-    public const float VolleyShare = 0.25f;
+    public static float VolleyWindowSeconds => Fableland.Data.PumpKingNumbers.Protagonist.Shots.Head.Volley.WindowSec;   // for checks
+    public static float VolleyShare => Fableland.Data.PumpKingNumbers.Protagonist.Shots.Head.Volley.DamageShare;
+    /// <summary>Its numbers (v0.16): its thrower's <c>shots.head</c>, handed at <see cref="Init"/>.</summary>
+    private Fableland.Data.PumpKingHeadNumbers _n;
     /// <summary>Per body: the head that last hit it in full, and the physics tick it did.</summary>
     private static readonly System.Collections.Generic.Dictionary<ulong, (ulong Head, ulong Tick)> FullHits = new();
 
@@ -54,11 +53,11 @@ public partial class PumpKingHead : CharacterBody2D
     {
         ulong now = Engine.GetPhysicsFrames();
         // Ticks of game time: a check speeds both up together, the game runs both at 60.
-        ulong window = (ulong)Mathf.Max(1, Mathf.RoundToInt(VolleyWindowSeconds * Engine.PhysicsTicksPerSecond
+        ulong window = (ulong)Mathf.Max(1, Mathf.RoundToInt(_n.Volley.WindowSec * Engine.PhysicsTicksPerSecond
                                                           / Mathf.Max(0.01f, (float)Engine.TimeScale)));
         ulong me = GetInstanceId();
         if (FullHits.TryGetValue(target.TargetId, out var last) && last.Head != me && now - last.Tick <= window)
-            return VolleyShare;
+            return _n.Volley.DamageShare;
         FullHits[target.TargetId] = (me, now);
         if (FullHits.Count > 64)
         {
@@ -102,8 +101,9 @@ public partial class PumpKingHead : CharacterBody2D
     /// <summary>Called by the launching skill right after AddChild (so it runs after _Ready).</summary>
     public void Init(Vector2 launchVelocity, Node2D owner, float scaleMult, float dmgMult,
         float explosionRadius, float explosionDamage, float explosionKnockback, Action onResolved,
-        CombatSide side = CombatSide.Player)
+        CombatSide side = CombatSide.Player, Fableland.Data.PumpKingHeadNumbers numbers = null)
     {
+        _n = numbers ?? Fableland.Data.PumpKingNumbers.Protagonist.Shots.Head;   // a check's bare head: the protagonist's
         _gravityScale = owner is CharacterController launcher ? launcher.GravityScale : 1f;
         _owner = owner;   // credited with the damage the head deals (Credit); the mask below never
                            // includes the launcher's own layer, so no collision exception is needed.
@@ -137,10 +137,11 @@ public partial class PumpKingHead : CharacterBody2D
         }
 
         _age += dt;
-        if (_age >= Lifetime) { Explode(); return; }
+        if (_age >= _n.LifetimeSec) { Explode(); return; }
 
         _velocity.Y += FallGravity * _gravityScale * dt;
-        _velocity.Y = Mathf.Clamp(_velocity.Y, -MaxVerticalSpeed, MaxVerticalSpeed);
+        float cap = Units.Px(_n.MaxFallMps);
+        _velocity.Y = Mathf.Clamp(_velocity.Y, -cap, cap);
 
         KinematicCollision2D col = MoveAndCollide(_velocity * dt);
         if (col != null)
@@ -160,7 +161,7 @@ public partial class PumpKingHead : CharacterBody2D
     private bool TryStrike(KinematicCollision2D col)
     {
         if (!CombatTargets.TryGetHostile(col.GetCollider(), _side, out ICombatTarget target)) return false;
-        Credit(target.TakeHit(new HitInfo(ContactDamage * _dmgMult * VolleyScale(target), Vector2.Zero)
+        Credit(target.TakeHit(new HitInfo(_n.ContactDamage * _dmgMult * VolleyScale(target), Vector2.Zero)
             .FromRanged(_cueOwner, "ba.head", _owner), GlobalPosition));
         Explode();
         return true;

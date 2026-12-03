@@ -216,35 +216,34 @@ public partial class NumbersProbe : Node
         PumpKingLines();
     }
 
-    /// <summary>PumpKing's old consts and exports (until v0.16), name by name. Before his move: from
-    /// the old homes (a bare kit and head carry their initialisers; the scenes set none of these).</summary>
+    /// <summary>PumpKing's old consts and exports (until v0.16), name by name, from his file: px for
+    /// the old px exports (Units.Px at the use site), metres and seconds as the old consts had them.</summary>
     private void PumpKingLines()
     {
-        var king = new PumpKing();
-        var head = new PumpKingHead();
+        PumpKingNumbers pk = Balance.Load<PumpKingNumbers>(PumpKingNumbers.Path);
+        PumpKingPrison ult = pk.Ult;
+        PumpKingHeadNumbers head = pk.Shots.Head;
         foreach ((string name, object value) in new (string, object)[]
                  {
-                     ("MaxPumpStacks", king.MaxPumpStacks), ("ShieldPerPump", king.ShieldPerPump), ("PumpInnerCD", king.PumpInnerCD),
-                     ("MaxMoveSpeedPenalty", king.MaxMoveSpeedPenalty), ("SoulFormDuration", king.SoulFormDuration),
-                     ("SoulCooldown", king.SoulCooldown), ("SoulMoveSpeed", king.SoulMoveSpeed), ("HeadLaunchSpeed", king.HeadLaunchSpeed),
-                     ("ExplosionRadius", king.ExplosionRadius), ("ExplosionDamage", king.ExplosionDamage),
-                     ("ExplosionKnockback", king.ExplosionKnockback), ("PrisonCastRangeM", PumpKing.PrisonCastRangeM),
-                     ("UltBlastDamageScale", PumpKing.UltBlastDamageScale), ("LandingPumps", PumpKing.LandingPumps),
-                     ("Head.MaxFallMps", PumpKingHead.MaxFallMps), ("Head.MaxVerticalSpeed", head.MaxVerticalSpeed),
-                     ("Head.Lifetime", head.Lifetime), ("Head.ContactDamage", head.ContactDamage),
-                     ("Head.VolleyWindowSeconds", PumpKingHead.VolleyWindowSeconds), ("Head.VolleyShare", PumpKingHead.VolleyShare),
-                     ("Prison.WarnSeconds", BlackPrison.WarnSeconds), ("Prison.HoldSeconds", BlackPrison.HoldSeconds),
-                     ("Prison.RadiusM", BlackPrison.RadiusM), ("Prison.PumpkinEvery", BlackPrison.PumpkinEvery),
-                     ("Prison.PumpkinCount", BlackPrison.PumpkinCount), ("Prison.PumpkinGrowSeconds", BlackPrison.PumpkinGrowSeconds),
-                     ("Prison.PumpkinMinRadiusM", BlackPrison.PumpkinMinRadiusM), ("Prison.PumpkinMaxRadiusM", BlackPrison.PumpkinMaxRadiusM),
-                     ("Prison.PumpkinMinDamage", BlackPrison.PumpkinMinDamage), ("Prison.PumpkinMaxDamage", BlackPrison.PumpkinMaxDamage),
-                     ("Prison.PumpkinMinSpeedMps", BlackPrison.PumpkinMinSpeedMps), ("Prison.PumpkinMaxSpeedMps", BlackPrison.PumpkinMaxSpeedMps),
-                     ("Prison.PumpkinSpawnShare", BlackPrison.PumpkinSpawnShare), ("Prison.MouthSeconds", BlackPrison.MouthSeconds),
-                     ("Pumpkin.LifetimeSeconds", PrisonPumpkin.LifetimeSeconds),
+                     ("MaxPumpStacks", pk.Skill2.MaxStacks), ("ShieldPerPump", pk.Skill2.ShieldPerStack), ("PumpInnerCD", pk.Skill2.CooldownSec),
+                     ("MaxMoveSpeedPenalty", pk.Skill2.MoveSpeedPenaltyShare), ("SoulFormDuration", pk.Skill1.DurationSec),
+                     ("SoulCooldown", pk.Skill1.CooldownSec), ("SoulMoveSpeed", Units.Px(pk.Skill1.SpeedMps)), ("HeadLaunchSpeed", Units.Px(pk.Ba.LaunchSpeedMps)),
+                     ("ExplosionRadius", Units.Px(head.Blast.RadiusM)), ("ExplosionDamage", head.Blast.Damage),
+                     ("ExplosionKnockback", Units.Px(head.Blast.KnockbackMps)), ("PrisonCastRangeM", ult.CastRangeM),
+                     ("UltBlastDamageScale", ult.Recast.BlastDamageMult), ("LandingPumps", pk.Arrival.Pumps),
+                     ("Head.MaxFallMps", head.MaxFallMps), ("Head.MaxVerticalSpeed", Units.Px(head.MaxFallMps)),
+                     ("Head.Lifetime", head.LifetimeSec), ("Head.ContactDamage", head.ContactDamage),
+                     ("Head.VolleyWindowSeconds", head.Volley.WindowSec), ("Head.VolleyShare", head.Volley.DamageShare),
+                     ("Prison.WarnSeconds", ult.WarnSec), ("Prison.HoldSeconds", ult.HoldSec),
+                     ("Prison.RadiusM", ult.RadiusM), ("Prison.PumpkinEvery", ult.Pumpkins.EverySec),
+                     ("Prison.PumpkinCount", (int)(ult.HoldSec / ult.Pumpkins.EverySec)), ("Prison.PumpkinGrowSeconds", ult.Pumpkins.GrowSec),
+                     ("Prison.PumpkinMinRadiusM", ult.Pumpkins.MinRadiusM), ("Prison.PumpkinMaxRadiusM", ult.Pumpkins.MaxRadiusM),
+                     ("Prison.PumpkinMinDamage", ult.Pumpkins.MinDamage), ("Prison.PumpkinMaxDamage", ult.Pumpkins.MaxDamage),
+                     ("Prison.PumpkinMinSpeedMps", ult.Pumpkins.MinSpeedMps), ("Prison.PumpkinMaxSpeedMps", ult.Pumpkins.MaxSpeedMps),
+                     ("Prison.PumpkinSpawnShare", ult.Pumpkins.SpawnShare), ("Prison.MouthSeconds", ult.Recast.MouthSec),
+                     ("Pumpkin.LifetimeSeconds", ult.Pumpkins.LifetimeSec),
                  })
             _lines.Add($"kit PumpKing {name}={Show(value)}");
-        king.Free();
-        head.Free();
     }
 
     private void Add(string who, string key, object value) => _lines.Add($"{who} {key}={Show(value)}");

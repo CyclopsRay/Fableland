@@ -127,7 +127,7 @@ public static class CharacterTable
     public static readonly IReadOnlyList<ProtagonistNumbersRow> Protagonists = new ProtagonistNumbersRow[]
     {
         new("Pomegraknight", "Pomegraknight", "Protagonists/Pomegraknight", typeof(FighterNumbers)),
-        new("PumpKing", "PumpKing", "Protagonists/PumpKing", typeof(FighterNumbers)),
+        new("PumpKing", "PumpKing", PumpKingNumbers.Path, typeof(PumpKingNumbers)),
         new("Cleopastar", "Cleopastar", "Protagonists/Cleopastar", typeof(FighterNumbers)),
         new("Pixolotl", "Pixolotl", "Protagonists/Pixolotl", typeof(FighterNumbers)),
         new("Sifu Pangda", "SifuPangda", SifuPangdaNumbers.Path, typeof(SifuPangdaNumbers)),

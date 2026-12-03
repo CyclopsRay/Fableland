@@ -14,7 +14,10 @@ using Godot;
 /// </summary>
 public partial class PrisonPumpkin : Node2D
 {
-    public const float LifetimeSeconds = 2f;
+    /// <summary>The protagonist's (v0.16: his file's <c>ult.pumpkins.lifetimeSec</c>), for code with
+    /// no pumpkin at hand; a pumpkin is handed its prison's at <see cref="Init"/>.</summary>
+    public static float LifetimeSeconds => Fableland.Data.PumpKingNumbers.Protagonist.Ult.Pumpkins.LifetimeSec;
+    private float _lifetime;
 
     public float Radius { get; private set; }
     public float Damage { get; private set; }
@@ -43,8 +46,9 @@ public partial class PrisonPumpkin : Node2D
 
     /// <summary>Call right after AddChild, with GlobalPosition set where it grows.</summary>
     public void Init(Vector2 launch, float radius, float damage, float growSeconds, CombatSide side,
-        string cueOwner, string cueClass, Node2D thrower, float gravityScale, float size01)
+        string cueOwner, string cueClass, Node2D thrower, float gravityScale, float size01, float lifetimeSec = -1f)
     {
+        _lifetime = lifetimeSec >= 0f ? lifetimeSec : LifetimeSeconds;
         _velocity = launch;
         Radius = radius;
         Damage = damage;
@@ -80,7 +84,7 @@ public partial class PrisonPumpkin : Node2D
         }
 
         _age += dt;
-        if (_age >= LifetimeSeconds) { Burst(); return; }
+        if (_age >= _lifetime) { Burst(); return; }
 
         _velocity.Y += Units.Gravity * _gravityScale * dt;
         Vector2 from = GlobalPosition;

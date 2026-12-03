@@ -27,30 +27,22 @@ using Fableland.Realms;
 /// </summary>
 public partial class BlackPrison : Node2D
 {
-    // ── The rule (the owner's numbers) ───────────────────────────────────────────
-    public const float WarnSeconds = 1f;
-    public const float HoldSeconds = 4f;
+    // ── Its numbers (v0.16): its caster's file's `ult`, handed at Begin (PumpKing.UltNumbers) ──
+    private Fableland.Data.PumpKingPrison _n;
+    /// <summary>The protagonist's, for code with no prison at hand (the checks, until v0.16 step 2
+    /// BOSS PumpKing's brain). A prison reads its own caster's.</summary>
+    private static Fableland.Data.PumpKingPrison Protagonist => Fableland.Data.PumpKingNumbers.Protagonist.Ult;
+    public static float WarnSeconds => Protagonist.WarnSec;
+    public static float HoldSeconds => Protagonist.HoldSec;
     /// <summary>The owner's number, v0.12.15. The sub-realm's ratio (2) sets the exit border: 16 m.</summary>
-    public const float RadiusM = 8f;
-
-    // ── Pumpkins ──
-    public const float PumpkinEvery = 0.5f;
+    public static float RadiusM => Protagonist.RadiusM;
+    public static float PumpkinEvery => Protagonist.Pumpkins.EverySec;
     /// <summary>One as it forms, then every <see cref="PumpkinEvery"/> while it stands: 8.</summary>
-    public const int PumpkinCount = (int)(HoldSeconds / PumpkinEvery);
-    public const float PumpkinGrowSeconds = 0.25f;
-    public const float PumpkinMinRadiusM = 0.25f;
-    public const float PumpkinMaxRadiusM = 0.6f;
-    public const float PumpkinMinDamage = 10f;
-    public const float PumpkinMaxDamage = 25f;
-    public const float PumpkinMinSpeedMps = 9f;
-    public const float PumpkinMaxSpeedMps = 13f;
-    /// <summary>Pumpkins grow anywhere within this share of the exit border (the patch's
-    /// fighting ground), at random, and fly off in a random direction (the owner: random for now).</summary>
-    public const float PumpkinSpawnShare = 0.85f;
-
-    // ── The recast ──
-    /// <summary>From the press to the blink: the mouth opening.</summary>
-    public const float MouthSeconds = 0.4f;
+    public static int PumpkinCount => CountOf(Protagonist);
+    public static float PumpkinMinDamage => Protagonist.Pumpkins.MinDamage;
+    public static float PumpkinMaxDamage => Protagonist.Pumpkins.MaxDamage;
+    public static float MouthSeconds => Protagonist.Recast.MouthSec;
+    private static int CountOf(Fableland.Data.PumpKingPrison n) => (int)(n.HoldSec / n.Pumpkins.EverySec);
 
     /// <summary>Above the realm's window (`Realm.WindowZ`): the rim is drawn over its edge.</summary>
     public const int Z = Fableland.Realms.Realm.WindowZ + 1;
@@ -111,6 +103,7 @@ public partial class BlackPrison : Node2D
     /// head's blast (both px). Call right after AddChild.</summary>
     public void Begin(PumpKing caster, Vector2 centre, float radius, float heart, float damageScale)
     {
+        _n = caster.UltNumbers;
         _caster = caster;
         _side = caster.Side;
         _cueOwner = caster.FeedbackId;
@@ -130,7 +123,7 @@ public partial class BlackPrison : Node2D
             Rng.Randomize();
         }
         _begun = true;
-        CueBus.StartAt(_cueOwner, "ult.warn", this, _centre, _side, size: _radius, magnitude: WarnSeconds,
+        CueBus.StartAt(_cueOwner, "ult.warn", this, _centre, _side, size: _radius, magnitude: _n.WarnSec,
             ownerClass: _cueClass);
         QueueRedraw();
     }
@@ -141,10 +134,10 @@ public partial class BlackPrison : Node2D
     {
         if (Stage != Phase.Standing || _recastUsed || Realm == null) return false;
         _recastUsed = true;
-        _mouth = MouthSeconds;
-        _mouthArt?.Open(MouthSeconds);
+        _mouth = _n.Recast.MouthSec;
+        _mouthArt?.Open(_n.Recast.MouthSec);
         CueBus.EmitAt(_cueOwner, "ult.mouth", _realm.Space.Anchor, this, _side, size: _heart * 0.5f,
-            magnitude: MouthSeconds, ownerClass: _cueClass);
+            magnitude: _n.Recast.MouthSec, ownerClass: _cueClass);
         return true;
     }
 
@@ -157,7 +150,7 @@ public partial class BlackPrison : Node2D
         switch (Stage)
         {
             case Phase.Warning:
-                if (_age >= WarnSeconds - Epsilon) Form();
+                if (_age >= _n.WarnSec - Epsilon) Form();
                 break;
             case Phase.Standing:
                 _standing += dt;
@@ -191,14 +184,14 @@ public partial class BlackPrison : Node2D
         _mouthArt = new PrisonMouth { Name = "PrisonMouth", Width = _heart * 1.5f };
         AddChild(_mouthArt);
         _mouthArt.GlobalPosition = _realm.Space.Anchor;
-        CueBus.StartAt(_cueOwner, "ult.prison", this, _centre, _side, size: _radius, magnitude: HoldSeconds,
+        CueBus.StartAt(_cueOwner, "ult.prison", this, _centre, _side, size: _radius, magnitude: _n.HoldSec,
             ownerClass: _cueClass);
         TickStanding(0f);
     }
 
     private void TickStanding(float dt)
     {
-        while (PumpkinsGrown < PumpkinCount && _standing + Epsilon >= PumpkinsGrown * PumpkinEvery) GrowPumpkin();
+        while (PumpkinsGrown < CountOf(_n) && _standing + Epsilon >= PumpkinsGrown * _n.Pumpkins.EverySec) GrowPumpkin();
 
         if (_mouth > 0f)
         {
@@ -206,7 +199,7 @@ public partial class BlackPrison : Node2D
             if (_mouth <= 0f) Swallow();
         }
         // A recast pressed in the last moments still lands: the prison waits for its mouth.
-        if (_standing >= HoldSeconds - Epsilon && _mouth <= 0f) End();
+        if (_standing >= _n.HoldSec - Epsilon && _mouth <= 0f) End();
     }
 
     // ── Pumpkins (random for now: the owner, `Realms.gdd` §12) ────────────────
@@ -219,17 +212,17 @@ public partial class BlackPrison : Node2D
 
         Vector2 at = PumpkinSpot();
         float size = Rng.Randf();
-        float radius = Units.Px(Mathf.Lerp(PumpkinMinRadiusM, PumpkinMaxRadiusM, size));
-        float damage = Mathf.Lerp(PumpkinMinDamage, PumpkinMaxDamage, size) * _damageScale;
+        float radius = Units.Px(Mathf.Lerp(_n.Pumpkins.MinRadiusM, _n.Pumpkins.MaxRadiusM, size));
+        float damage = Mathf.Lerp(_n.Pumpkins.MinDamage, _n.Pumpkins.MaxDamage, size) * _damageScale;
         Vector2 direction = Vector2.Right.Rotated(Rng.RandfRange(0f, Mathf.Tau));
-        float speed = Units.Px(Rng.RandfRange(PumpkinMinSpeedMps, PumpkinMaxSpeedMps));
+        float speed = Units.Px(Rng.RandfRange(_n.Pumpkins.MinSpeedMps, _n.Pumpkins.MaxSpeedMps));
         Vector2 launch = direction * speed;
 
         var pumpkin = new PrisonPumpkin { Name = "PrisonPumpkin" };
         parent.AddChild(pumpkin);
         pumpkin.GlobalPosition = at;   // in the patch: it lives and hits in the horror world only
-        pumpkin.Init(launch, radius, damage, PumpkinGrowSeconds, _side, _cueOwner, _cueClass,
-            _caster != null && IsInstanceValid(_caster) ? _caster : null, _gravityScale, size);
+        pumpkin.Init(launch, radius, damage, _n.Pumpkins.GrowSec, _side, _cueOwner, _cueClass,
+            _caster != null && IsInstanceValid(_caster) ? _caster : null, _gravityScale, size, _n.Pumpkins.LifetimeSec);
         CueBus.EmitAt(_cueOwner, "ult.pumpkin", at, pumpkin, _side, variant: PumpkinsGrown, size: radius,
             magnitude: damage, direction: direction, ownerClass: _cueClass);
     }
@@ -239,7 +232,7 @@ public partial class BlackPrison : Node2D
     private Vector2 PumpkinSpot()
     {
         Vector2 anchor = _realm.Space.Anchor;
-        float reach = _realm.ExitRadiusPx * PumpkinSpawnShare;
+        float reach = _realm.ExitRadiusPx * _n.Pumpkins.SpawnShare;
         PhysicsDirectSpaceState2D space = GetWorld2D()?.DirectSpaceState;
         var query = new PhysicsPointQueryParameters2D { CollisionMask = 1u << (Units.LayerGround - 1) };
         Vector2 spot = anchor;
@@ -306,7 +299,7 @@ public partial class BlackPrison : Node2D
         int segments = SegmentsFor(r);
         if (Stage == Phase.Warning)
         {
-            float t = Mathf.Clamp(_age / WarnSeconds, 0f, 1f);
+            float t = Mathf.Clamp(_age / (_n?.WarnSec ?? 1f), 0f, 1f);
             DrawCircle(Vector2.Zero, r, new Color(Board, 0.12f * t));
             float pulse = 0.45f + 0.35f * Mathf.Sin(_age * Mathf.Lerp(8f, 30f, t));
             DrawDashedRim(r, new Color(Danger, pulse), 2f);
