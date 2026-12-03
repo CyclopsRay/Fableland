@@ -9,6 +9,17 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.16.4** — **PumpKing's numbers in his file (step 1, the protagonist)** (2026-12-03). Merged `claude/v015-pumpking-9cad91`
+  (`5eb4c5b`); two conflicts, `CharacterTable.cs` and `NumbersProbe.cs` (every kit's own part kept):
+  - `Data/Balance/Protagonists/PumpKing.json`, read through `PumpKingNumbers` (not sealed: the boss extends it in
+    step 2). It holds his kit, the head (bounce, roll, contact, blast, the volley window), Soul Form, and the Black
+    Prison's gameplay numbers under `ult`.
+  - His folder's lint fell from 43 consts and 18 exports to 24 and 4, every one listed as presentation or engineering
+    in `Docs/_handoff/pumpking.md`.
+  - **Proof:** NumbersProbe identical (374 lines, the `BossPumpKing` scene's body and magazine included).
+  - **Checks:** BalanceCheck, PixolotlAnimCheck (his head probes), RunWalkCheck, TestingCheck, and BossFightCheck run alone
+    (492, the volley lines unchanged).
+  - **Step 2** (Boss PumpKing's patch and `brain` in `Bosses/PumpKing.json`) waits for data-core part 2.
 - **0.16.3** — **Pixolotl's numbers in her file** (2026-12-03, Fable). Merged `claude/v015-pixo-rewind-f62841` (`fbf578b`); two
   conflicts, `CharacterTable.cs` (each kit's own row) and `NumbersProbe.cs` (every kit's lines kept):
   - `PixolotlDef` and `CharacterTable.Pixolotl` became `PixolotlNumbers` and `Data/Balance/Protagonists/Pixolotl.json`, 74 keys.

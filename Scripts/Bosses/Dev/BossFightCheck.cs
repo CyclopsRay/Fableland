@@ -381,7 +381,7 @@ public partial class BossFightCheck : Node
         // The void: past the stage's last wall nothing is under it, and it goes off at its lifetime.
         stage = BuildStage(0f, 4000f * Dp);
         head = LaunchHead(stage, new Vector2(4400f * Dp, FloorY - neck), new Vector2(0f, 0f));
-        float lifetime = head.Lifetime;
+        float lifetime = PumpKingNumbers.Protagonist.Shots.Head.LifetimeSec;
         (int voidTicks, _, _) = await Fly(head, 60 * 8);
         Expect(head.Exploded && Mathf.Abs(voidTicks * Tick - lifetime) <= 2f * Tick,
             $"head bursts: a head falling through nothing went off after {voidTicks * Tick:0.00} s; its lifetime is {lifetime:0.0} s");

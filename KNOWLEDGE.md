@@ -200,6 +200,15 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### PumpKing's numeric file — two caveats (v0.16.4, the `pumpking` session, landed)
+- **A kit that moves before its boss subclass keeps the members the subclass touches.** `BossPumpKing.BeginFight`
+  writes `SoulCooldown` and `PumpInnerCD`, and its brain reads `SoulMoveSpeed` and `PrisonCastRangeM`; deleting
+  them in the kit's move would have broken the boss. Keep them as members that read `N` (or that the boss sets)
+  until the boss itself moves to its own file (step 2), then point the boss at its own `N`.
+- **To print a kit's old exports before a move, build it bare.** `new PumpKing()` and `new PumpKingHead()` outside
+  the tree carry their field initialisers, which are the effective values when the scene sets none, so the probe's
+  before-half needs no scene and no table. Check the scene first: a `.tscn` line beats the initialiser (T60 §6).
+
 ### Cleopastar's numeric file — two caveats (v0.16.2, the `cleo` session, landed)
 - **What a kit spawns needs its numbers before `AddChild`, and a fallback.** A star sizes its trigger, probe and
   volume in `_Ready`; numbers handed to it after `AddChild` (as `Init` arguments are) would come too late. The

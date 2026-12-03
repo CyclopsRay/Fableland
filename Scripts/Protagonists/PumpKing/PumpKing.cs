@@ -53,46 +53,45 @@ public partial class PumpKing : CharacterController
 
     [Export] public PackedScene PumpKingHeadScene;
 
-    [ExportGroup("Pump Up (Passive + E)")]
-    [Export] public int MaxPumpStacks = 5;
-    [Export] public float ShieldPerPump = 20f;
-    [Export] public float PumpInnerCD = 0.5f;
-    [Export] public float MaxMoveSpeedPenalty = 0.4f;
+    // ── His numbers (v0.16): Protagonists/PumpKing.json, read through N (T60 §4) ──────────────
+    protected override string NumbersPath => PumpKingNumbers.Path;
+    /// <summary>His kit's numbers. Until v0.16 step 2 BOSS PumpKing reads these too (it inherits
+    /// the path); step 2 gives it its own file and overrides this.</summary>
+    protected virtual PumpKingNumbers ReadNumbers() => Balance.Load<PumpKingNumbers>(NumbersPath);
+    private PumpKingNumbers _numbers;
+    protected PumpKingNumbers N => _numbers ??= ReadNumbers();   // lazy: the HUD may ask a cooldown before _Ready
 
-    // v0.15 (the owner: "he gains invincibility, and his head explodes immediately"): no windup,
-    // invincible for the whole flight — so the flight is shorter (6 → 4 s) and comes back later
-    // (12 → 14 s): invincible 4 s of every 14. Its speed is the owner's number (round 2: "10.5
-    // (50% burst). Needs to give him room to escape"): 10.5 m/s, faster than any fighter walks.
-    [ExportGroup("Soul Form (Shift)")]
-    [Export] public float SoulFormDuration = 4f;
-    [Export] public float SoulCooldown = 14f;
-    [Export] public float SoulMoveSpeed = Units.Px(10.5f);   // 672 px/s (v0.15 round 2, the owner)
-
-    [ExportGroup("Head / Explosion (BA)")]
-    [Export] public float HeadLaunchSpeed = Units.Px(16f);    // 512 px/s (was 12 m/s; also PumpKingHead.MaxRollSpeed used to clamp this away on the very first tick — fixed there to only cap once grounded)
-    [Export] public float ExplosionRadius = Units.Px(3f);     // 96 px
-    [Export] public float ExplosionDamage = 50f;
-    [Export] public float ExplosionKnockback = Units.Px(15f); // 480 px/s ⇒ ~96 px (3 m) travel vs foes' 1200 px/s² ExternalDamping — matches the blast radius
+    // In px and seconds at the use sites (and for BOSS PumpKing's brain, which reads them).
+    public int MaxPumpStacks => N.Skill2.MaxStacks;
+    public float ShieldPerPump => N.Skill2.ShieldPerStack;
+    public float MaxMoveSpeedPenalty => N.Skill2.MoveSpeedPenaltyShare;
+    public float SoulFormDuration => N.Skill1.DurationSec;
+    public float SoulMoveSpeed => Units.Px(N.Skill1.SpeedMps);
+    public float HeadLaunchSpeed => Units.Px(N.Ba.LaunchSpeedMps);
+    public float ExplosionRadius => Units.Px(N.Shots.Head.Blast.RadiusM);
+    public float ExplosionDamage => N.Shots.Head.Blast.Damage;
+    public float ExplosionKnockback => Units.Px(N.Shots.Head.Blast.KnockbackMps);
+    /// <summary>The two cooldowns BOSS PumpKing's <c>BeginFight</c> still sets for itself (until
+    /// v0.16 step 2 moves them into Bosses/PumpKing.json); the file's otherwise.</summary>
+    public float SoulCooldown { get => _soulCooldown ?? N.Skill1.CooldownSec; set => _soulCooldown = value; }
+    public float PumpInnerCD { get => _pumpInnerCd ?? N.Skill2.CooldownSec; set => _pumpInnerCd = value; }
+    private float? _soulCooldown, _pumpInnerCd;
 
     // Designer knob: head visual scale per pump-stack count (index = stacks).
     [Export] public float[] HeadScales = { 1.0f, 1.1f, 1.2f, 1.3f, 1.4f, 1.5f };
 
-    // ── Q — the Black Prison (PumpKing.gdd; first pass). The prison's own timings and what it
-    // does to whoever is inside are BlackPrison's constants. ──
-    /// <summary>How far from him the prison's centre may be: an aim farther off is pulled back
-    /// along the same line. About where a level throw of his head comes down (7.7 m).</summary>
-    public const float PrisonCastRangeM = 8f;
-    /// <summary>The recast's blast is his head's at its biggest: the head's blast radius (the
-    /// prison's <see cref="BlackPrison.Heart"/>) and this many times the head's damage. It shoves
-    /// nobody: the prison keeps its prisoners.</summary>
-    public const float UltBlastDamageScale = 2f;
+    // ── Q — the Black Prison: its numbers are his file's `ult` (the prison is handed them). ──
+    /// <summary>The prison's numbers, for the prison he opens.</summary>
+    public PumpKingPrison UltNumbers => N.Ult;
+    /// <summary>The protagonist's cast range (m), for code with no PumpKing at hand: a check, and
+    /// BOSS PumpKing's brain until v0.16 step 2.</summary>
+    public static float PrisonCastRangeM => PumpKingNumbers.Protagonist.Ult.CastRangeM;
+    /// <summary>The protagonist's recast blast multiplier, for checks.</summary>
+    public static float UltBlastDamageScale => PumpKingNumbers.Protagonist.Ult.Recast.BlastDamageMult;
 
     /// <summary>The source his Soul Form holds invincibility under (golden rule 7: only this
     /// kit clears it; a mission's end gate is another source).</summary>
     public const string SoulInvincibleSource = "pumpking.soul";
-    /// <summary>The landing on a Tab switch: foes within his blast's radius are shoved out at
-    /// its knockback, with no damage, and he arrives pumped this many times.</summary>
-    public const int LandingPumps = 1;
 
     // Unity's headNeckOffset (0.6 m ⇒ 19 px) put the head at chest/waist height on
     // our sprites — the body art's collar sits ~28 px above origin (measured from the
@@ -197,15 +196,12 @@ public partial class PumpKing : CharacterController
 
     /// <summary>The magazine this body uses. The BOSS variant answers with its own
     /// table row: it is not the protagonist (FOES.gdd §8).</summary>
-    protected virtual CharacterAmmoDef AmmoDefinition =>
-        CharacterTable.TryGetAmmo("PumpKing", out CharacterAmmoDef def) ? def : null;
+    protected virtual CharacterAmmoDef AmmoDefinition => null;   // the protagonist's is his file's `magazine` (the base plays it)
 
     protected override void InitCharacter()
     {
-        MaxJumps = 1;
-        MoveSpeed = Units.Px(8f);
-        _baseMoveSpeed = MoveSpeed;
-        ConfigureAmmo(AmmoDefinition, "PumpKing");
+        _baseMoveSpeed = MoveSpeed;   // the body (speed, jumps) and the magazine are his file's: the base played them
+        if (AmmoDefinition is { } own) ConfigureAmmo(own, "PumpKing");   // BOSS PumpKing's BossTable magazine, until step 2
 
         _neckHead = GetNode<Sprite2D>("NeckHead");
         _neckBaseScale = _neckHead.Scale;
@@ -329,7 +325,7 @@ public partial class PumpKing : CharacterController
         head.GlobalPosition = HeadLaunchPoint;
         head.Init(velocity, this, HeadScales[Mathf.Clamp(stacks, 0, HeadScales.Length - 1)], DamageDealtMultiplier,
             ExplosionRadius, ExplosionDamage * DamageDealtMultiplier, ExplosionKnockback,
-            onResolved, Side);
+            onResolved, Side, N.Shots.Head);
         return head;
     }
 
@@ -481,20 +477,20 @@ public partial class PumpKing : CharacterController
         if (standing != null)
         {
             // NOTE(animation): the recast's windup clip (he is drawn toward the mouth) starts here.
-            if (standing.Recast()) CueBus.Emit(this, "ult.recast", magnitude: BlackPrison.MouthSeconds,
+            if (standing.Recast()) CueBus.Emit(this, "ult.recast", magnitude: N.Ult.Recast.MouthSec,
                 direction: (standing.Centre - GlobalPosition).Normalized());
             return;
         }
         if (UltCharge < MaxUltCharge || GetParent() == null) return;
 
-        Vector2 centre = ClampPrisonCentre(GlobalPosition, Controls.AimPoint(this), Units.Px(PrisonCastRangeM));
+        Vector2 centre = ClampPrisonCentre(GlobalPosition, Controls.AimPoint(this), Units.Px(N.Ult.CastRangeM));
         DrainUltCharge(UltCharge);
         var prison = new BlackPrison { Name = "BlackPrison" };
         GetParent().AddChild(prison);
-        prison.Begin(this, centre, Units.Px(BlackPrison.RadiusM), ExplosionRadius, DamageDealtMultiplier);
+        prison.Begin(this, centre, Units.Px(N.Ult.RadiusM), ExplosionRadius, DamageDealtMultiplier);
         _prison = prison;
         // NOTE(animation): the cast clip (he reaches toward the circle) starts here.
-        CueBus.Emit(this, "ult.cast", size: prison.Radius, magnitude: BlackPrison.WarnSeconds,
+        CueBus.Emit(this, "ult.cast", size: prison.Radius, magnitude: N.Ult.WarnSec,
             direction: (centre - GlobalPosition).Normalized());
     }
 
@@ -526,7 +522,7 @@ public partial class PumpKing : CharacterController
         RestoreMovementVelocityState(Vector2.Zero, Vector2.Zero);
         CueBus.Emit(this, "ult.blink", magnitude: from.DistanceTo(spot), direction: (spot - from).Normalized(), at: spot);
 
-        float damage = ExplosionDamage * UltBlastDamageScale * DamageDealtMultiplier;
+        float damage = ExplosionDamage * N.Ult.Recast.BlastDamageMult * DamageDealtMultiplier;
         CueBus.EmitAt(FeedbackId, "ult.blast", mouth, this, Side, size: prison.Heart, magnitude: damage,
             ownerClass: FeedbackClass);
         foreach (ICombatTarget target in CombatTargets.HostileTo(GetTree(), Side))
@@ -678,7 +674,7 @@ public partial class PumpKing : CharacterController
     /// His landing on a Tab switch (v0.15, PumpKing.gdd): the King does not share his ground.
     /// Every body he fights whose hit circle is within his blast's radius of him is shoved
     /// straight out at the blast's knockback, with no damage (no hit: no hit-stop, no stun, no
-    /// i-frames), and he arrives pumped <see cref="LandingPumps"/> time(s): +20 shell, his head
+    /// i-frames), and he arrives pumped his file's <c>arrival.pumps</c> time(s): +20 shell, his head
     /// a size up, a little slower. Only in Normal state with a pump to spare — a body switched
     /// in is always Normal.
     /// </summary>
@@ -696,7 +692,7 @@ public partial class PumpKing : CharacterController
             foe.AddImpulse((distance > 0.01f ? to / distance : new Vector2(Facing, 0f)) * ExplosionKnockback * poise);
             shoved++;
         }
-        for (int i = 0; i < LandingPumps && CurrentState == PKState.Normal && _pumpStacks < MaxPumpStacks; i++) Pump();
+        for (int i = 0; i < N.Arrival.Pumps && CurrentState == PKState.Normal && _pumpStacks < MaxPumpStacks; i++) Pump();
         CueBus.Emit(this, "switch.land", variant: shoved, size: ExplosionRadius, magnitude: ExplosionKnockback,
             direction: Vector2.Down, at: GlobalPosition + new Vector2(0f, HitRadius));
     }
@@ -720,10 +716,10 @@ public partial class PumpKing : CharacterController
         // it would go, and how far it can. The player's only: a boss's aim is his brain's business.
         if (UltReady && !Dead && Side == CombatSide.Player)
         {
-            Vector2 centre = ClampPrisonCentre(GlobalPosition, Controls.AimPoint(this), Units.Px(PrisonCastRangeM)) - GlobalPosition;
-            DrawArc(centre, Units.Px(BlackPrison.RadiusM), 0f, Mathf.Tau, 160, new Color(0.85f, 0.2f, 0.23f, 0.7f), Units.ViewPx(2f));
+            Vector2 centre = ClampPrisonCentre(GlobalPosition, Controls.AimPoint(this), Units.Px(N.Ult.CastRangeM)) - GlobalPosition;
+            DrawArc(centre, Units.Px(N.Ult.RadiusM), 0f, Mathf.Tau, 160, new Color(0.85f, 0.2f, 0.23f, 0.7f), Units.ViewPx(2f));
             DrawArc(centre, ExplosionRadius, 0f, Mathf.Tau, 48, new Color(0.85f, 0.2f, 0.23f, 0.35f), Units.ViewPx(1f));   // its heart
-            DrawArc(Vector2.Zero, Units.Px(PrisonCastRangeM), 0f, Mathf.Tau, 96, new Color(0.85f, 0.2f, 0.23f, 0.18f), Units.ViewPx(1f));
+            DrawArc(Vector2.Zero, Units.Px(N.Ult.CastRangeM), 0f, Mathf.Tau, 96, new Color(0.85f, 0.2f, 0.23f, 0.18f), Units.ViewPx(1f));
         }
     }
 }

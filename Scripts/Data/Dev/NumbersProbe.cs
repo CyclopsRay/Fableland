@@ -250,6 +250,7 @@ public partial class NumbersProbe : Node
         _lines.Add($"kit Pixolotl WindsTheTape Pixolotl={CharacterTable.WindsTheTape("Pixolotl")} Pomegraknight={CharacterTable.WindsTheTape("Pomegraknight")}");
         PomegraknightOldNames();
         CleopastarOldNames();
+        PumpKingLines();
     }
 
     private const BindingFlags Static = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
@@ -376,6 +377,36 @@ public partial class NumbersProbe : Node
         _lines.Add($"kit Cleopastar +literal sun.foes.pullEaseM={Show(sun.Foes.PullEaseM)} (was Units.Px(0.5f))");
         _lines.Add($"kit Cleopastar +literal sun.flare.lingerSec={Show(sun.Flare.LingerSec)} (was + 0.1f)");
         _lines.Add($"kit Cleopastar +literal ult.void stagnationIndex={Show(n.Ult.Void.StagnationIndex)} drag={Show(n.Ult.Void.Drag)} (was 0.95, 30)");
+    }
+
+    /// <summary>PumpKing's old consts and exports (until v0.16), name by name, from his file: px for
+    /// the old px exports (Units.Px at the use site), metres and seconds as the old consts had them.</summary>
+    private void PumpKingLines()
+    {
+        PumpKingNumbers pk = Balance.Load<PumpKingNumbers>(PumpKingNumbers.Path);
+        PumpKingPrison ult = pk.Ult;
+        PumpKingHeadNumbers head = pk.Shots.Head;
+        foreach ((string name, object value) in new (string, object)[]
+                 {
+                     ("MaxPumpStacks", pk.Skill2.MaxStacks), ("ShieldPerPump", pk.Skill2.ShieldPerStack), ("PumpInnerCD", pk.Skill2.CooldownSec),
+                     ("MaxMoveSpeedPenalty", pk.Skill2.MoveSpeedPenaltyShare), ("SoulFormDuration", pk.Skill1.DurationSec),
+                     ("SoulCooldown", pk.Skill1.CooldownSec), ("SoulMoveSpeed", Units.Px(pk.Skill1.SpeedMps)), ("HeadLaunchSpeed", Units.Px(pk.Ba.LaunchSpeedMps)),
+                     ("ExplosionRadius", Units.Px(head.Blast.RadiusM)), ("ExplosionDamage", head.Blast.Damage),
+                     ("ExplosionKnockback", Units.Px(head.Blast.KnockbackMps)), ("PrisonCastRangeM", ult.CastRangeM),
+                     ("UltBlastDamageScale", ult.Recast.BlastDamageMult), ("LandingPumps", pk.Arrival.Pumps),
+                     ("Head.MaxFallMps", head.MaxFallMps), ("Head.MaxVerticalSpeed", Units.Px(head.MaxFallMps)),
+                     ("Head.Lifetime", head.LifetimeSec), ("Head.ContactDamage", head.ContactDamage),
+                     ("Head.VolleyWindowSeconds", head.Volley.WindowSec), ("Head.VolleyShare", head.Volley.DamageShare),
+                     ("Prison.WarnSeconds", ult.WarnSec), ("Prison.HoldSeconds", ult.HoldSec),
+                     ("Prison.RadiusM", ult.RadiusM), ("Prison.PumpkinEvery", ult.Pumpkins.EverySec),
+                     ("Prison.PumpkinCount", (int)(ult.HoldSec / ult.Pumpkins.EverySec)), ("Prison.PumpkinGrowSeconds", ult.Pumpkins.GrowSec),
+                     ("Prison.PumpkinMinRadiusM", ult.Pumpkins.MinRadiusM), ("Prison.PumpkinMaxRadiusM", ult.Pumpkins.MaxRadiusM),
+                     ("Prison.PumpkinMinDamage", ult.Pumpkins.MinDamage), ("Prison.PumpkinMaxDamage", ult.Pumpkins.MaxDamage),
+                     ("Prison.PumpkinMinSpeedMps", ult.Pumpkins.MinSpeedMps), ("Prison.PumpkinMaxSpeedMps", ult.Pumpkins.MaxSpeedMps),
+                     ("Prison.PumpkinSpawnShare", ult.Pumpkins.SpawnShare), ("Prison.MouthSeconds", ult.Recast.MouthSec),
+                     ("Pumpkin.LifetimeSeconds", ult.Pumpkins.LifetimeSec),
+                 })
+            _lines.Add($"kit PumpKing {name}={Show(value)}");
     }
 
     private void Add(string who, string key, object value) => _lines.Add($"{who} {key}={Show(value)}");

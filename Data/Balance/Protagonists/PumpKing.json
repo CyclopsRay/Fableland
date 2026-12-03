@@ -1,5 +1,5 @@
 {
-  "_about": "PumpKing's numbers (PumpKing.gdd). basedOn Shared/Fighter: a body key not listed here comes from there. The kit's own sections (ba, skill1, skill2, ult, arrival) join this file when its kit moves onto it (T60 §8).",
+  "_about": "PumpKing's numbers (PumpKing.gdd). basedOn Shared/Fighter: a body key not listed here comes from there. His head is shots.head; the Black Prison is ult.",
   "id": "PumpKing",
   "kind": "protagonist",
   "basedOn": "Shared/Fighter",
@@ -15,5 +15,63 @@
     "repeatReloadWhileMissing": false,
     "baseAttackIntervalSec": 0,
     "respawnMode": "full"
+  },
+  "ba": {
+    "launchSpeedMps": 16
+  },
+  "skill1": {
+    "_note": "Soul Form: invincible throughout; the owner, v0.15 round 2: \"Make the speed to 10.5 (50% burst)\"",
+    "cooldownSec": 14,
+    "durationSec": 4,
+    "speedMps": 10.5
+  },
+  "skill2": {
+    "cooldownSec": 0.5,
+    "maxStacks": 5,
+    "shieldPerStack": 20,
+    "moveSpeedPenaltyShare": 0.4
+  },
+  "ult": {
+    "castRangeM": 8,
+    "radiusM": 8,
+    "_note": "radiusM is the owner's (v0.12.15); the realm's ratio and borders are RealmTable's",
+    "warnSec": 1,
+    "holdSec": 4,
+    "recast": {
+      "mouthSec": 0.4,
+      "blastDamageMult": 2
+    },
+    "pumpkins": {
+      "everySec": 0.5,
+      "growSec": 0.25,
+      "minRadiusM": 0.25,
+      "maxRadiusM": 0.6,
+      "minDamage": 10,
+      "maxDamage": 25,
+      "minSpeedMps": 9,
+      "maxSpeedMps": 13,
+      "spawnShare": 0.85,
+      "lifetimeSec": 2
+    }
+  },
+  "arrival": {
+    "pumps": 1
+  },
+  "shots": {
+    "head": {
+      "contactDamage": 30,
+      "lifetimeSec": 4,
+      "maxFallMps": 15,
+      "blast": {
+        "radiusM": 3,
+        "damage": 50,
+        "knockbackMps": 15
+      },
+      "volley": {
+        "windowSec": 0.5,
+        "damageShare": 0.25,
+        "_note": "the owner, 2026-12-03: \"the consequent only deals 25% dmg\""
+      }
+    }
   }
 }

@@ -249,3 +249,84 @@ OK, 264 checks (PumpKing's head probes).
   volley rule).** *Rule:* measure a gameplay window in `Engine.GetPhysicsFrames()` and convert
   seconds with `PhysicsTicksPerSecond / TimeScale`. *Why:* the checks run at several times speed
   (both raised together), and a wall-clock window would shrink there by that factor.
+
+---
+
+## v0.16 — numeric file (step 1: the protagonist)
+
+On v0.16.0 `404a180` (merged, a fast-forward). Commits: `cc9a484` (the type, the file's sections,
+the probe's before-lines), `833ff6f` (the kit reads the file; the old homes deleted).
+
+**`Data/Balance/Protagonists/PumpKing.json`** (`PumpKingNumbers : FighterNumbers`, not sealed):
+
+| Section | Keys |
+|---|---|
+| `body`, `magazine` | as data-core part 1 wrote them (hp 200, 8 m/s, 1 jump; 1 head, 1.5 s reload) |
+| `ba` | `launchSpeedMps` 16 |
+| `skill1` (Soul Form) | `cooldownSec` 14, `durationSec` 4, `speedMps` 10.5 |
+| `skill2` (Pump Up, the shell) | `cooldownSec` 0.5, `maxStacks` 5, `shieldPerStack` 20, `moveSpeedPenaltyShare` 0.4 |
+| `ult` (the Black Prison) | `castRangeM` 8, `radiusM` 8, `warnSec` 1, `holdSec` 4, `recast` {`mouthSec` 0.4, `blastDamageMult` 2}, `pumpkins` {`everySec` 0.5, `growSec` 0.25, `minRadiusM` 0.25, `maxRadiusM` 0.6, `minDamage` 10, `maxDamage` 25, `minSpeedMps` 9, `maxSpeedMps` 13, `spawnShare` 0.85, `lifetimeSec` 2} — the pumpkin count is `holdSec / everySec` (8), computed |
+| `arrival` | `pumps` 1 (the shove is the head's blast radius and knockback) |
+| `shots.head` | `contactDamage` 30, `lifetimeSec` 4, `maxFallMps` 15, `blast` {`radiusM` 3, `damage` 50, `knockbackMps` 15}, `volley` {`windowSec` 0.5, `damageShare` 0.25} |
+
+No `passive` (the shell's numbers are Pump Up's), no `statuses`. The head's bounce and roll are gone
+since v0.15, so they have no keys.
+
+**How it is read.** `PumpKing` overrides `NumbersPath` (`PumpKingNumbers.Path`), `ReadNumbers()` is
+virtual, `N` is lazy. The head is handed `N.Shots.Head` at `Init`, the prison `N.Ult` at `Begin`
+(`PumpKing.UltNumbers`), each pumpkin its prison's lifetime. The base plays `body` and `magazine`, so
+`InitCharacter` no longer sets speed, jumps or the magazine.
+
+**Until step 2 (BOSS PumpKing untouched, as asked):**
+- He inherits `NumbersPath`, so his body comes from the protagonist's file: identical (hp 200,
+  8 m/s, 1 jump; the rest `Shared/Fighter`'s, as before).
+- His magazine stays `BossTable`'s through the `AmmoDefinition` virtual (the protagonist's is
+  now `null`: his file's).
+- `SoulCooldown` and `PumpInnerCD` are settable properties over the file, because his
+  `BeginFight` still writes them (10 s, and × his cooldown scale).
+- The read-only members his brain reads (`SoulMoveSpeed`, `HeadLaunchSpeed`, `ExplosionRadius`,
+  `MaxPumpStacks`, …) are px/seconds properties over `N`.
+- Static accessors over the protagonist's file keep the old names for code with no PumpKing at
+  hand: `PumpKing.PrisonCastRangeM` and `UltBlastDamageScale`; `PumpKingHead.MaxFallMps`,
+  `VolleyWindowSeconds` and `VolleyShare`; `BlackPrison.WarnSeconds`, `HoldSeconds`, `RadiusM`,
+  `PumpkinEvery`, `PumpkinCount`, `PumpkinMin/MaxDamage` and `MouthSeconds`;
+  `PrisonPumpkin.LifetimeSeconds`. The checks and `BossPumpKing.cs` read these. Step 2 points the
+  boss's at its own `N`.
+
+**Left in code** (T60 §1):
+- **Presentation:**
+  - the head rig's look in `PumpKing.Neck.cs`: the jaw table, the collar's rest point, the seat's depth, the collar band, the spring, the tilt, the squash;
+  - `HeadScales`, the head's size per pump (visual only, per the GDD);
+  - `NeckRegions` and the prison pumpkin's art region;
+  - `ShieldCueInterval`, the shell cue's throttle;
+  - the explode clip's hold and scale (`ExplosionAnimHold`, `ExplosionVisualScale`);
+  - the prison's fade and bristles, and the pumpkin's fade.
+- **Physical model:** the head's `FallGravity` (`Units.Gravity`).
+- **Engineering and wiring:**
+  - `NeckOffset`, the launch point's fallback when `FirePoint` is missing;
+  - the prison's `Z`, `Epsilon` and draw segments;
+  - `SoulInvincibleSource`, a string.
+- **Not touched:** `BossPumpKing.cs`, `BossTable.cs` and `Bosses/*.json` (step 2).
+
+**Probe.** `NumbersProbe` before and after: **identical** (374 lines; PumpKing's 35 kit lines under the
+old names, and the `PumpKing` and `BossPumpKing` scenes' body and magazine).
+
+**Caveats for KNOWLEDGE.md (v0.16).**
+- **A kit that moves before its boss subclass keeps the members the subclass touches (v0.16,
+  PumpKing).** *Symptom (avoided):* `BossPumpKing.BeginFight` writes `SoulCooldown` and
+  `PumpInnerCD`, and its brain reads `SoulMoveSpeed` and `PrisonCastRangeM`; deleting them would
+  have broken a file the move must not touch. *Rule:* keep them as properties over `N` (settable
+  where the subclass writes, defaulting to the file) and static accessors over the same file for
+  static uses; remove them in the boss's own step. *Why:* one home is the file, not the member's
+  absence. The subclass changes in its own commit.
+- **To print a kit's old exports before a move, build it bare (v0.16, NumbersProbe).** `new PumpKing()`
+  and `new PumpKingHead()` outside the tree carry their field initialisers. Those are the
+  effective values when the scene sets none, so the probe's before-half needs no scene and no
+  table. *Check the scene first:* a `.tscn` line beats the initialiser (T60 §6).
+
+**Checks (v0.16 step 1, scratch HOME).** `dotnet build` 0/0 · BalanceCheck OK, 91 checks; its lint for
+PumpKing's folder: 43 consts and 18 exports before, **24 consts and 4 exports** after, every one in the
+"left in code" list above (`PumpKing.Neck.cs` 13, `BlackPrison.cs` 8, `PrisonPumpkin.cs` 2,
+`PumpKing.cs` 1 const and 1 export, `PumpKingHead.cs` 3 exports) · NumbersProbe identical ·
+PixolotlAnimCheck OK, 264 (his head probes) · RunWalkCheck OK, 2163 · TestingCheck OK, 90 ·
+BossFightCheck, run alone: OK, 492 (the volley lines unchanged).
