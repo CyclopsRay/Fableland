@@ -723,6 +723,9 @@ public partial class BossFightCheck
         }
 
         await Walk(40);
+        // The foe "uses a skill" here too, long before the 3 s the rewind will walk: noted,
+        // and never shown.
+        CueBus.Emit(near, "s1.cast");
         pad.Tap(ControlAction.Attack);              // her volley: it will hang inside the bubble
         await Walk(120);                            // … and has hit whatever it was going to hit
         boss.TakeHit(new HitInfo(200f, Vector2.Zero, 0f), boss.GlobalPosition);
@@ -761,6 +764,10 @@ public partial class BossFightCheck
         Expect(formed >= 180, $"{T}: the foe has {formed} ticks of path behind it (the probe needs 180)");
 
         // The catch: what is not hers is taken, hit and held still; what is hers, and she, are not.
+        // As it forms the trails are laid and every figure of the 3 s ahead stands up at once
+        // (the owner, 2026-12-03) — the one 1.6 s back, not the one from long before.
+        Expect(echoes != null && echoes.Trails >= 3 && echoes.ShownFigures == 1 && echoes.ReachedFigures == 0,
+            $"{T}: as the bubble forms, each caught thing's trail must be laid ({echoes?.Trails} ribbons) and the foe's one figure inside the 3 s must stand ({echoes?.ShownFigures} on show, {echoes?.ReachedFigures} reached)");
         Vector2 nearCaught = near.GlobalPosition;
         bool coinThere = IsInstanceValid(coin) && !coin.IsQueuedForDeletion();
         Expect(tape.IsWinding(near) && tape.IsWinding(boss) && coinThere && tape.IsWinding(coin),
@@ -782,8 +789,8 @@ public partial class BossFightCheck
             $"{T}: through the 0.5 s stun the foe must stand held where it was caught");
         for (int i = 0; i < 40 && bubble.Stage == PixolotlTimeBubble.Phase.Caught; i++) await Ticks(1);
         Expect(bubble.Stage == PixolotlTimeBubble.Phase.Rewinding, $"{T}: after the stun the rewind did not start ({bubble.Stage})");
-        Expect(echoes != null && echoes.Trails >= 3 && echoes.ShownFigures == 0,
-            $"{T}: as the rewind starts, each caught thing's trail is laid ({echoes?.Trails} ribbons) and no figure shows yet ({echoes?.ShownFigures})");
+        Expect(echoes != null && echoes.Trails >= 3 && echoes.ShownFigures == 1 && echoes.ReachedFigures == 0,
+            $"{T}: through the stun the trails and the figure stand, and nothing has been reached ({echoes?.Trails} ribbons, {echoes?.ShownFigures} on show, {echoes?.ReachedFigures} reached)");
 
         // The rewind: at the tape's place on its own path, tick by tick (it walks a pen, so
         // its path lies over itself: the place is checked against the run's own cursor); she
@@ -792,8 +799,8 @@ public partial class BossFightCheck
         float worstOff = 0f;
         bool coinGone = false;
         Vector2 coinLast = coin.GlobalPosition;
-        float herX = her.GlobalPosition.X, movedFreely = 0f;
-        bool shiftDuringUlt = false;
+        float herX = her.GlobalPosition.X, movedFreely = 0f, reachedAt = -1f;
+        bool shiftDuringUlt = false, figureEarly = false;
         pad.Hold(ControlAction.MoveRight);
         int rewindTicks = 0;
         for (; rewindTicks < 400 && bubble.Stage == PixolotlTimeBubble.Phase.Rewinding; rewindTicks++)
@@ -804,6 +811,14 @@ public partial class BossFightCheck
             int back = Mathf.Min((int)cursor, formed);
             Vector2 expected = nearPath[formed + 1 - back].Lerp(nearPath[Mathf.Max(0, formed - back)], cursor - (int)cursor);
             worstOff = Mathf.Max(worstOff, near.GlobalPosition.DistanceTo(expected));
+            // The figure stands until the tape has carried the foe back to its moment (1.6 s
+            // before the catch), is used up then, and is gone a little later.
+            if (echoes != null)
+            {
+                float behind = bubble.Run.Rewound;
+                if (behind < 1.3f) figureEarly |= echoes.ReachedFigures != 0 || echoes.ShownFigures != 1;
+                if (echoes.ReachedFigures == 1 && reachedAt < 0f) reachedAt = behind;
+            }
             if (rewindTicks == 40) movedFreely = her.GlobalPosition.X - herX;
             if (rewindTicks == 44) pad.Hold(ControlAction.Skill1);        // her Shift, while her ultimate runs
             if (rewindTicks == 70) shiftDuringUlt = her.Rewinding && tape.IsWinding(her) && tape.IsWinding(near);
@@ -821,7 +836,10 @@ public partial class BossFightCheck
         float seconds = rewindTicks * Tick;
         GD.Print($"boss  the ult: {def.UltRewindSeconds:0.#} s wound back in {seconds:0.00} s after a {def.UltCastSeconds:0.#} s cast and a {def.UltCatchStunSeconds:0.#} s hold; the foe within {worstOff:0.000} px of the tape's place on its path");
         Expect(bubble.Stage == PixolotlTimeBubble.Phase.Over, $"{T}: the rewind did not end by itself ({bubble.Stage})");
-        Expect(echoes != null && echoes.ShownFigures >= 1, $"{T}: the foe was carried back past the moment it used a skill, and no paper-cut figure appeared there");
+        Expect(!figureEarly, $"{T}: the foe's figure was reached or gone before the tape had carried the foe 1.3 s back");
+        Expect(reachedAt > 1.4f && reachedAt < 1.9f, $"{T}: the figure stood 1.6 s behind the catch and must be reached as the tape gets there, not at {reachedAt:0.00} s (−1 = never)");
+        Expect(echoes != null && echoes.ReachedFigures == 1 && echoes.ShownFigures == 0,
+            $"{T}: a reached figure plays its effect and goes: at the end of the rewind {echoes?.ReachedFigures} were reached and {echoes?.ShownFigures} still stand");
         Expect(worstOff < 0.75f, $"{T}: the caught foe was {worstOff:0.00} px from the tape's place on its path while it was wound back");
         Expect(seconds > 1.6f && seconds < 2.8f, $"{T}: 3 s of tape took {seconds:0.00} s to wind back at Shift's pace");
         Expect(movedFreely > Units.Px(1f), $"{T}: she moved {M(movedFreely)} m while they were wound back — only she is not affected");
