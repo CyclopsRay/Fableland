@@ -631,8 +631,9 @@ public static class VfxTable
         })
         .Add("pixolotl", "arrival.pop", new VfxDef
         {
-            // The bubble's strip (pixo_arrival_pop.png) on the bubble around her; crowd control
-            // is what bursts it (the only burst there is, since the owner's answer), and it shines.
+            // The bubble's strip (pixo_arrival_pop.png) on the bubble around her. It bursts when
+            // it has taken a crowd control (tag cc: it shines, as a block does) and at the end of
+            // its time (tag end: the strip alone).
             Id = "pixo_arrival_pop", Archetype = VfxArchetype.ExpirePop, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.5f, SizeMax = 96f,
             Priority = VfxPriority.Confirm, ScaleJitter = 0f, RotJitterDeg = 0f, Variants = 1,
             Modifiers = new[]

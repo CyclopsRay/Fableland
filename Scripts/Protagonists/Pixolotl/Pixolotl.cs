@@ -349,11 +349,11 @@ public partial class Pixolotl : CharacterController
     // ── v0.15: her arrival on a Tab switch (Pixolotl.gdd, Protagonist Landing Effect) ────
     // The owner, 2026-12-02: "on landing, she gain a bubble that reduce 75% to 0% dmg over 3s.
     // If she receive a CC (crowd control) the bubble explode immediately and deal 20 dmg (just
-    // like a normal bubble do)".
-    private const string ArrivalFilter = "pixolotl_arrival";
+    // like a normal bubble do)". And 2026-12-03: "She should immune a CC, so the bubble burst";
+    // "After it enter its lifespan it also explode".
     private PixolotlShell _arrivalShell;
     private float _arrivalAge;
-    private bool _arrivalStunned;
+    private bool _arrivalSpent;      // it has taken its one crowd control: it bursts on her next frame
 
     /// <summary>She lands in a bubble. It never touches the garland or her local time — only
     /// what she takes, a timer and a drawn shell.</summary>
@@ -364,15 +364,15 @@ public partial class Pixolotl : CharacterController
         EndArrival();
         PixolotlDef def = CharacterTable.Pixolotl;
         _arrivalAge = 0f;
-        _arrivalStunned = false;
+        _arrivalSpent = false;
         _arrivalShell = PixolotlShell.Wrap(this, FeedbackCenter, Units.Px(def.ArrivalBubbleDiameterM), time: false);
-        SetHitFilter(ArrivalFilter, WatchArrivalHit);
         CueBus.Emit(this, "arrival", size: Units.Px(def.ArrivalBubbleDiameterM * 0.5f),
             magnitude: def.ArrivalBubbleSeconds);
     }
 
-    /// <summary>For checks: is her arrival bubble up?</summary>
-    public bool ArrivalBubbleUp => _arrivalShell != null;
+    /// <summary>Is her arrival bubble up — there, and not yet spent on a crowd control? (Its
+    /// shell is still drawn for the frame between taking one and bursting.)</summary>
+    public bool ArrivalBubbleUp => _arrivalShell != null && !_arrivalSpent;
 
     /// <summary>The share of a blow the bubble soaks now: 75 % as it forms, falling in a
     /// straight line to nothing over its 3 s. Zero without a bubble.</summary>
@@ -380,7 +380,7 @@ public partial class Pixolotl : CharacterController
     {
         get
         {
-            if (_arrivalShell == null) return 0f;
+            if (!ArrivalBubbleUp) return 0f;
             PixolotlDef def = CharacterTable.Pixolotl;
             return def.ArrivalSoakStart * Mathf.Clamp(1f - _arrivalAge / Mathf.Max(0.0001f, def.ArrivalBubbleSeconds), 0f, 1f);
         }
@@ -397,53 +397,51 @@ public partial class Pixolotl : CharacterController
     }
 
     /// <summary>Crowd control she does not take (<see cref="CharacterController.ShrugsOff"/>).
-    /// While her Shift has the tape rolling, a stun or a trap: the tape is placing her body,
-    /// and there is nothing for either to hold. A silence lands as on anyone — it never stops
-    /// a skill under way.</summary>
+    /// <list type="bullet">
+    /// <item>While her Shift has the tape rolling, a stun or a trap: the tape is placing her
+    /// body, and there is nothing for either to hold. A silence lands as on anyone — it never
+    /// stops a skill under way. Her arrival bubble is not spent on what the tape shrugs off.</item>
+    /// <item>Her arrival bubble takes ONE crowd control whole — a stun of
+    /// <see cref="PixolotlDef.ArrivalCcStunSeconds"/> or more, a trap, a silence — and that is
+    /// the end of it: it bursts on her next frame, and the next one lands. A shorter stun is a
+    /// hit's flinch, not crowd control: it lands and the bubble stays. What brought the crowd
+    /// control still does the rest of what it does: a hit deals its damage (soaked) and its
+    /// shove.</item>
+    /// </list></summary>
     protected override bool ShrugsOff(CrowdControl kind, float seconds)
     {
         if (Rewinding && kind != CrowdControl.Silence) return true;
+        if (ArrivalBubbleUp && !(kind == CrowdControl.Stun && seconds < CharacterTable.Pixolotl.ArrivalCcStunSeconds))
+        {
+            _arrivalSpent = true;
+            return true;
+        }
         return base.ShrugsOff(kind, seconds);
     }
-
-    /// <summary>It swallows nothing: it looks at each hit about to land for a stun. A stun of
-    /// <see cref="PixolotlDef.ArrivalCcStunSeconds"/> or more is crowd control; a shorter one is
-    /// a hit's flinch. The hit lands (soaked), and the bubble bursts on her next frame.</summary>
-    private bool WatchArrivalHit(HitInfo hit, Vector2 from)
-    {
-        if (_arrivalShell != null && hit.ResolveStun() >= CharacterTable.Pixolotl.ArrivalCcStunSeconds) _arrivalStunned = true;
-        return false;
-    }
-
-    /// <summary>Crowd control is what takes her controls away: a real stun, being Trapped, or
-    /// being silenced. A shove alone is not — she still steers through it.</summary>
-    private bool ArrivalCrowdControlled => _arrivalStunned || Trapped || Silenced;
 
     private void TickArrival(float dt)
     {
         if (_arrivalShell == null) return;
+        // It took a crowd control since her last frame: it bursts. Here and not where the
+        // crowd control came from — that may be the middle of a realm's or a hit's own loop.
+        if (_arrivalSpent) { PopArrival("cc"); return; }
         _arrivalAge += dt;
-        if (ArrivalCrowdControlled) { PopArrival(); return; }
-        if (_arrivalAge >= CharacterTable.Pixolotl.ArrivalBubbleSeconds)
-        {
-            // Spent: it soaks nothing any more and is simply gone. Only crowd control bursts it.
-            CueBus.Emit(this, "arrival.end");
-            EndArrival();
-            return;
-        }
+        // Left alone to the end of its time it bursts just the same (the owner, 2026-12-03).
+        if (_arrivalAge >= CharacterTable.Pixolotl.ArrivalBubbleSeconds) { PopArrival("end"); return; }
         // It thins as it weakens: the shell is the meter.
         float left = ArrivalSoak / Mathf.Max(0.0001f, CharacterTable.Pixolotl.ArrivalSoakStart);
         if (IsInstanceValid(_arrivalShell)) _arrivalShell.Modulate = new Color(1f, 1f, 1f, Mathf.Lerp(0.25f, 1f, left));
     }
 
-    /// <summary>Crowd control bursts it: every foe the bubble touches takes a bubble's damage,
-    /// as a ranged <c>arrival.pop</c>. The crowd control itself still lands on her.</summary>
-    private void PopArrival()
+    /// <summary>The bubble bursts: every foe it touches takes a bubble's damage, as a ranged
+    /// <c>arrival.pop</c>. <paramref name="why"/> is the cue's tag: <c>cc</c> when it has taken
+    /// a crowd control (it shines), <c>end</c> when its time ran out.</summary>
+    private void PopArrival(string why)
     {
         PixolotlDef def = CharacterTable.Pixolotl;
         float radius = Units.Px(def.ArrivalBubbleDiameterM * 0.5f);
         Vector2 centre = FeedbackCenter;
-        CueBus.Emit(this, "arrival.pop", size: radius, tag: "cc");
+        CueBus.Emit(this, "arrival.pop", size: radius, tag: why);
         foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), Side))
         {
             if (foe.GlobalPosition.DistanceTo(centre) > radius + foe.HitRadius) continue;
@@ -455,13 +453,13 @@ public partial class Pixolotl : CharacterController
         EndArrival();
     }
 
+    /// <summary>The bubble is gone without a burst: she died, a debug reset, or a new one forms.</summary>
     private void EndArrival()
     {
         if (_arrivalShell == null) return;
-        ClearHitFilter(ArrivalFilter);
         if (IsInstanceValid(_arrivalShell)) _arrivalShell.QueueFree();
         _arrivalShell = null;
-        _arrivalStunned = false;
+        _arrivalSpent = false;
     }
 
     // ── v0.15: her floating identity (Pixolotl.gdd, Movement) ───────────────────────────
