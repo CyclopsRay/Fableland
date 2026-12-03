@@ -200,6 +200,28 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The dictionary — four caveats and three rules (v0.16.5, the `dictionary` session, landed)
+- **A full-screen overlay on the title stays under the debug toggle** unless it has its own `CanvasLayer`. The
+  dictionary covered the title but the DBG button showed on top: `DebugManager` is an autoload `CanvasLayer` (layer 1),
+  and a `Control` child of the scene draws on layer 0 whatever its sibling order. The dictionary's layer is 90: above
+  `DebugManager`, under the pause menu's 100.
+- **The default theme's `Panel` is translucent.** The title's painting showed through the dictionary's text. Put an
+  opaque `ColorRect` under a full-screen panel in the default theme.
+- **A `SplitContainer` splits in the middle even when only one side expands.** The words got half the pane and an empty
+  numbers tree the other half. For a fixed share, use a `VBoxContainer` with `SizeFlagsStretchRatio` (words 2.2, numbers
+  1), or set `SplitOffset` explicitly.
+- **A namespace named after a common type shadows it for its parent namespace.** `Fableland.Data.Dictionary` would
+  have made a bare `Dictionary` in any `Fableland.Data` file resolve to the namespace; generic uses still compile, so
+  the build stays green. Name a namespace so it cannot be a type's name: the dictionary's is
+  `Fableland.Data.DictionaryData`.
+- **Rule: read a JSON number through its text.** `JsonValue.TryGetValue<double>` fails on a value made from an `int`
+  or a `float` in C#. `double.Parse(node.ToJsonString(), Invariant)` works for any number node. Put a `float` into a
+  `JsonObject` as a `float`: widened to `double` first, `0.8f` prints `0.800000011920929`.
+- **Rule: a `RichTextLabel` with BBCode reads `[` in content as a tag.** Escape shown text with `[lb]`
+  (`DictionaryScreen.Esc`).
+- **Rule: don't overload an inherited name on a Control,** even when it compiles: `Show(page, i)` beside
+  `CanvasItem.Show()`. The viewer names its own `ShowEntry` and `SelectEntry`.
+
 ### PumpKing's numeric file — two caveats (v0.16.4, the `pumpking` session, landed)
 - **A kit that moves before its boss subclass keeps the members the subclass touches.** `BossPumpKing.BeginFight`
   writes `SoulCooldown` and `PumpInnerCD`, and its brain reads `SoulMoveSpeed` and `PrisonCastRangeM`; deleting

@@ -1,0 +1,57 @@
+{
+  "_about": "Dictionary entry: The Fallen Deva (衰天) (boss). Words only; its numbers come from 'Bosses/FallenDeva'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "z6_fallen_deva",
+  "kind": "boss",
+  "name": "The Fallen Deva (衰天)",
+  "summary": "慢 Pride: a god in the five decays, too proud to fall.",
+  "description": "The warden of Pride (慢) at Avīci's fourth gate: a god in the five decays.",
+  "status": "prototype",
+  "numbers": "Bosses/FallenDeva",
+  "protagonist": null,
+  "realm": "avici",
+  "role": "zone6Mini",
+  "arena": "The map its gate was dealt, from one of the run's worlds, drawn VOID-touched in Avīci's look; it opens on the perch farthest from you.",
+  "phases": [],
+  "abilities": [
+    {
+      "slot": "ba",
+      "input": null,
+      "name": "Heavy Halo",
+      "description": "Its halo comes down heavily.",
+      "labels": [],
+      "status": "designed",
+      "numbers": null
+    },
+    {
+      "slot": "skill1",
+      "input": null,
+      "name": "Wilting Garland",
+      "description": "A wilting garland.",
+      "labels": [],
+      "status": "designed",
+      "numbers": null
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Pride's Armour",
+      "description": "Poise, and a phase in which it takes far less damage.",
+      "labels": [],
+      "status": "designed",
+      "numbers": null
+    }
+  ],
+  "differences": null,
+  "reward": "The first win at its gate seals its realm of Māra's wheel: Māra loses the Iron Throne.",
+  "penalty": "Losing does not end the run: your team comes back with some HP and the gate stays open, but the poison enters you as the seal Burden (slower movement), on every protagonist, for the rest of the run. Another defeat by it adds a stack, up to a cap. Nothing cleanses a seal.",
+  "fieldsKitOf": "boss_pumpking",
+  "related": [
+    "realm/avici",
+    "boss/z6_mara",
+    "boss/boss_pumpking"
+  ],
+  "sources": [
+    "Zone6.gdd §4–§5",
+    "FOES.gdd §8.7"
+  ]
+}

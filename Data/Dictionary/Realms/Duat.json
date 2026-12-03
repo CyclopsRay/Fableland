@@ -1,0 +1,44 @@
+{
+  "_about": "Dictionary entry: The Duat (realm). Words only; its numbers come from 'realm:realm.pl.duat'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "realm.pl.duat",
+  "kind": "realm",
+  "name": "The Duat",
+  "summary": "The underworld behind Cleopastar's blackhole: a void you swim through, closer to everywhere.",
+  "description": "Cleopastar's Duat Gate is a passage into it. Inside there is no ground and no gravity, and everything is closer together, so a rider crosses the battlefield fast. Each rider stays for one ride, then comes out where its place inside points to on the battlefield.",
+  "status": "inGame",
+  "numbers": "realm:realm.pl.duat",
+  "realmKind": "subRealm",
+  "abbr": null,
+  "colour": null,
+  "artMedium": "The void: black, with the battlefield seen as a live view tiled across it",
+  "protagonist": "Cleopastar",
+  "boss": null,
+  "foes": [],
+  "laws": [
+    {
+      "name": "No ground, no gravity",
+      "description": "One soft volume over everything: riders swim, and a foe drifts on whatever it carried in."
+    },
+    {
+      "name": "Closer together",
+      "description": "Everything inside is nearer, so moving inside crosses the battlefield fast."
+    },
+    {
+      "name": "One ride each",
+      "description": "There is no border to walk out over: each rider comes out when its ride ends, or when the hole closes, and is never taken twice by the same hole."
+    }
+  ],
+  "landscape": "A black void. Around each rider the battlefield shows as a live view of where they will come out, its edges streaked outward, tiled densely across the dark.",
+  "subRealms": [],
+  "openedBy": [
+    "protagonist/Cleopastar"
+  ],
+  "related": [
+    "protagonist/Cleopastar"
+  ],
+  "sources": [
+    "Cleopastar.gdd v3.2, Duat Gate",
+    "Realms.gdd §12b",
+    "RealmTable.cs"
+  ]
+}

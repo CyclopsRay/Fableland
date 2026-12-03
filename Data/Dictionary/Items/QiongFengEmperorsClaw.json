@@ -1,0 +1,29 @@
+{
+  "_about": "Dictionary entry: QiongFeng Emperor's Claw (item). Words only; its numbers come from 'item:qiongfeng_emperors_claw'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "qiongfeng_emperors_claw",
+  "kind": "item",
+  "name": "QiongFeng Emperor's Claw",
+  "altNames": [
+    "QiongFeng Emperor of LOONG's Claw"
+  ],
+  "summary": "A loong emperor's claw that tears a fallen realm open and throws you clear.",
+  "description": "A loong emperor's claw that tears a fallen realm open and throws you clear.",
+  "status": "inGame",
+  "numbers": "item:qiongfeng_emperors_claw",
+  "domain": "exploration",
+  "tags": [],
+  "effect": "Held in the team: when a realm's capital falls for the first time, you loot every combat node of that realm you never conquered, the realm cracks down, and you are thrown to a hub of another realm. Then the claw faints and is gone. With nowhere to throw you, the realm holds, but the loot still pays.",
+  "howToGet": "\"A Claw in the Riverbed\", an event, at a cost of HP; or the Palace of LOOING's capital on its first fall: it is the claw's own realm.",
+  "lifecycle": "Used up when it triggers.",
+  "owner": null,
+  "related": [
+    "realm/PL"
+  ],
+  "art": {
+    "icon": "res://Assets/Sprites/Items/WonderItems/08_loongs_claw.png"
+  },
+  "sources": [
+    "ITEMS.gdd §1.2, §4, §7",
+    "ItemCatalog.cs"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "_about": "Dictionary entry: The Void Frontier (realm). Words only; its numbers come from 'realm:void_frontier'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "void_frontier",
+  "kind": "realm",
+  "name": "The Void Frontier",
+  "altNames": [
+    "虚无边境"
+  ],
+  "summary": "Past the River Styx, the shore where life and death touch.",
+  "description": "One of zone 6's variants. Five guardians from the world's afterlives hold its gates, and at the end of the shore the Unwritten waits on a floor with nothing to hide behind but the air.",
+  "lore": "The far bank is where every storybook's dead wash up, and every afterlife sends its ferrymen and judges. Each guardian you beat loosens the living world's hold, and you grow lighter. Lose, and you fall back heavier with life.",
+  "status": "inGame",
+  "numbers": "realm:void_frontier",
+  "realmKind": "zone6",
+  "abbr": "XX",
+  "colour": "#0D0D12",
+  "artMedium": "Cyanotype (蓝晒)",
+  "protagonist": null,
+  "boss": "z6_unwritten",
+  "miniBosses": [
+    "z6_ferryman",
+    "z6_weigher",
+    "z6_meng_po",
+    "z6_xolotl",
+    "z6_stingy_jack"
+  ],
+  "foes": [
+    "crab",
+    "seagull"
+  ],
+  "laws": [
+    {
+      "name": "Gravity",
+      "description": "Gravity is normal on arrival. Every guardian you beat makes you lighter, every defeat heavier, within limits. It weighs on every fighter, foe and falling shot, while a jump launches as hard as ever, so a lighter jump goes higher and hangs longer."
+    },
+    {
+      "name": "A gate lost is survived",
+      "description": "Losing to a mini-boss does not end the run: your team comes back with some HP, the node stays unconquered, and you can try again. Its variant's penalty applies."
+    }
+  ],
+  "landscape": "The far bank where every storybook's dead wash up, drawn as a cyanotype; at the end the shore gives out into the Void.",
+  "subRealms": [],
+  "related": [
+    "boss/z6_unwritten",
+    "boss/z6_ferryman",
+    "boss/z6_weigher",
+    "boss/z6_meng_po",
+    "boss/z6_xolotl",
+    "boss/z6_stingy_jack"
+  ],
+  "sources": [
+    "Zone6.gdd §3–§5, §7",
+    "Zone6Table.cs",
+    "MapGDD.md §7"
+  ]
+}

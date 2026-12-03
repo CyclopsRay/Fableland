@@ -1,0 +1,29 @@
+{
+  "_about": "Dictionary entry: Pome's Seed (item). Words only; its numbers come from 'item:pome_seed'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "pome_seed",
+  "kind": "item",
+  "name": "Pome's Seed",
+  "summary": "What is left of Pome's Bravery: plant it, and bravery grows back.",
+  "description": "What is left of Pome's Bravery: plant it, and bravery grows back.",
+  "status": "inGame",
+  "numbers": "item:pome_seed",
+  "domain": "exploration",
+  "tags": [
+    "plantable"
+  ],
+  "effect": "Passive: OnFire lasts a little longer, and while you are OnFire you heal part of the damage you deal. No skill. Plant it at a Transportation Hub and it bears Pome's Bravery.",
+  "howToGet": "Using Pome's Bravery.",
+  "lifecycle": "Plantable: a Transportation Hub's plot grows it for some days, then it is harvested as Pome's Bravery.",
+  "owner": "Pomegraknight",
+  "related": [
+    "protagonist/Pomegraknight",
+    "item/pome_bravery"
+  ],
+  "art": {
+    "icon": "res://Assets/Sprites/Items/WonderItems/05_pomos_seed.png"
+  },
+  "sources": [
+    "ITEMS.gdd §1.2, §4, §7",
+    "ItemCatalog.cs"
+  ]
+}

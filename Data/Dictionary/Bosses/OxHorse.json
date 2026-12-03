@@ -1,0 +1,57 @@
+{
+  "_about": "Dictionary entry: Ox-Head and Horse-Face (牛头马面) (boss). Words only; its numbers come from 'Bosses/OxHorse'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "z6_ox_horse",
+  "kind": "boss",
+  "name": "Ox-Head and Horse-Face (牛头马面)",
+  "summary": "疑 Doubt: two wardens of hell, and only one of them is real.",
+  "description": "The wardens of Doubt (疑) at Avīci's fifth gate: two of them.",
+  "status": "prototype",
+  "numbers": "Bosses/OxHorse",
+  "protagonist": null,
+  "realm": "avici",
+  "role": "zone6Mini",
+  "arena": "The map its gate was dealt, from one of the run's worlds, drawn VOID-touched in Avīci's look; it opens on the perch farthest from you.",
+  "phases": [],
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Two Minds",
+      "description": "Only the real one takes damage, and they swap.",
+      "labels": [],
+      "status": "designed",
+      "numbers": null
+    },
+    {
+      "slot": "skill1",
+      "input": null,
+      "name": "Chain Hook",
+      "description": "A chain hook thrown at you.",
+      "labels": [],
+      "status": "designed",
+      "numbers": null
+    },
+    {
+      "slot": "skill2",
+      "input": null,
+      "name": "Trident Feint",
+      "description": "A trident thrust that may be a feint.",
+      "labels": [],
+      "status": "designed",
+      "numbers": null
+    }
+  ],
+  "differences": null,
+  "reward": "The first win at its gate seals its realm of Māra's wheel: Māra loses Doubt.",
+  "penalty": "Losing does not end the run: your team comes back with some HP and the gate stays open, but the poison enters you as the seal Hesitation (a slower basic attack), on every protagonist, for the rest of the run. Another defeat by it adds a stack, up to a cap. Nothing cleanses a seal.",
+  "fieldsKitOf": "boss_pumpking",
+  "related": [
+    "realm/avici",
+    "boss/z6_mara",
+    "boss/boss_pumpking"
+  ],
+  "sources": [
+    "Zone6.gdd §4–§5",
+    "FOES.gdd §8.7"
+  ]
+}

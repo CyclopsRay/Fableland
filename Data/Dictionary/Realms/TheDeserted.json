@@ -1,0 +1,33 @@
+{
+  "_about": "Dictionary entry: TheDeserted (realm). Words only; its numbers come from 'realm:TD'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "TD",
+  "kind": "realm",
+  "name": "TheDeserted",
+  "altNames": [
+    "Ghost Town"
+  ],
+  "summary": "A frontier town everyone walked out of, printed on a wanted poster.",
+  "description": "The Deserted's arenas are Ghost Town: a two-storey street fought at mid range, for skirmishers and duellists.",
+  "status": "inGame",
+  "numbers": "realm:TD",
+  "realmKind": "world",
+  "abbr": "TD",
+  "colour": "#D9BF66",
+  "artMedium": "Linocut / woodblock print",
+  "protagonist": null,
+  "boss": "boss_pumpking",
+  "foes": [
+    "crab",
+    "seagull"
+  ],
+  "laws": [],
+  "landscape": "A frontier town everyone walked out of: a two-storey street, printed like a wanted poster.",
+  "subRealms": [],
+  "related": [
+    "boss/boss_pumpking"
+  ],
+  "sources": [
+    "MapGDD.md §2, §2.2",
+    "RealmStyleBible.md"
+  ]
+}

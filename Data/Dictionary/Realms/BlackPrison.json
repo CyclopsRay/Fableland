@@ -1,0 +1,53 @@
+{
+  "_about": "Dictionary entry: The Black Prison (realm). Words only; its numbers come from 'realm:realm.kh.black_prison'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "realm.kh.black_prison",
+  "kind": "realm",
+  "name": "The Black Prison",
+  "altNames": [
+    "黑狱"
+  ],
+  "summary": "A patch of PumpKing's horror world that his ultimate pulls everyone into.",
+  "description": "PumpKing's ultimate opens a window onto this patch of the Dark Wood. Everyone the circle touches is pulled in, and the caster's enemies are silenced there. Inside, everything is farther apart than it was outside, so the way out takes longer to reach.",
+  "status": "inGame",
+  "numbers": "realm:realm.kh.black_prison",
+  "realmKind": "subRealm",
+  "abbr": null,
+  "colour": null,
+  "artMedium": "Scratchboard: a patch of the Dark Wood",
+  "protagonist": "PumpKing",
+  "boss": "boss_pumpking",
+  "foes": [],
+  "laws": [
+    {
+      "name": "Silence",
+      "description": "The caster's enemies cannot start skills or use items. Basic attacks still work."
+    },
+    {
+      "name": "Farther apart",
+      "description": "Everything inside is farther apart, so walking out over the border takes longer; that is its only slow."
+    },
+    {
+      "name": "Nothing crosses",
+      "description": "Shots fired at it from outside fly through; shots inside stay inside. Hits, blasts and auras see only their own world."
+    },
+    {
+      "name": "Its world's law",
+      "description": "The Kingdom of Horror's own law, when it has one, applies inside."
+    }
+  ],
+  "landscape": "The Dark Wood's ground and trees, going on past the border so nobody inside can see the way out.",
+  "subRealms": [],
+  "openedBy": [
+    "protagonist/PumpKing",
+    "boss/boss_pumpking"
+  ],
+  "related": [
+    "protagonist/PumpKing",
+    "boss/boss_pumpking"
+  ],
+  "sources": [
+    "Realms.gdd §12",
+    "PumpKing.gdd, The Black Prison",
+    "RealmTable.cs"
+  ]
+}

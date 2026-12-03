@@ -1,0 +1,81 @@
+{
+  "_about": "Dictionary entry: Crab (foe). Words only; its numbers come from 'Foes/Crab'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "crab",
+  "kind": "foe",
+  "name": "Crab",
+  "summary": "The grounded bruiser: a crab that patrols the floor and pinches whoever comes near.",
+  "description": "Crabs walk the ground and turn at walls. Their shell is soft on top: strike from above. Once crabs can see, they chase you along the floor; later they split into smaller crabs when they die, and jump after you.",
+  "status": "inGame",
+  "numbers": "Foes/Crab",
+  "habitat": {
+    "realms": [
+      "SL",
+      "HC",
+      "VK",
+      "TD",
+      "PL",
+      "BM",
+      "KH",
+      "TF"
+    ],
+    "altitude": "On the ground, low in the map."
+  },
+  "behaviour": "Patrols left and right, turning at walls. When it sees you it chases you along the ground and pinches on contact; after a few looks that miss you it goes back to patrolling.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Soft Shell",
+      "description": "Hits from above, inside a cone over its back, deal much more damage.",
+      "labels": [],
+      "numbers": "passive",
+      "unlock": "always"
+    },
+    {
+      "slot": "aggro",
+      "input": null,
+      "name": "Sight",
+      "description": "It looks for you in a box rising from its feet, and chases you when it sees you.",
+      "labels": [],
+      "numbers": "sight",
+      "unlock": "Shared/FoeLevels#unlocks.aggro"
+    },
+    {
+      "slot": "sightImproved",
+      "input": null,
+      "name": "Keen Sight",
+      "description": "Its sight box grows.",
+      "labels": [],
+      "numbers": "sight",
+      "unlock": "Shared/FoeLevels#unlocks.improvedSight"
+    },
+    {
+      "slot": "skill1",
+      "input": null,
+      "name": "Spawn",
+      "description": "When it dies it splits into baby crabs a few levels lower, which cannot split again.",
+      "labels": [],
+      "numbers": "skill1",
+      "unlock": "Shared/FoeLevels#unlocks.skill1"
+    },
+    {
+      "slot": "skill2",
+      "input": null,
+      "name": "Jump",
+      "description": "While it chases you, it jumps as high as you do when you jump or come close. It deals no landing damage.",
+      "labels": [],
+      "numbers": "skill2",
+      "unlock": "Shared/FoeLevels#unlocks.skill2"
+    }
+  ],
+  "levels": {
+    "description": "Like every foe it grows with the day: its HP, attack and speed scale with its foe level, which the day sets in the outer realms and the node sets in zone 6, and new abilities unlock as the level rises. A foe left alive too long in a fight evolves one level, once, and heals part of its health.",
+    "numbers": "Shared/FoeLevels"
+  },
+  "related": [
+    "foe/seagull"
+  ],
+  "sources": [
+    "FOES.gdd §2, §3, §5"
+  ]
+}

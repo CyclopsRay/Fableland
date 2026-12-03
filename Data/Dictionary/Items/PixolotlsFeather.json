@@ -1,0 +1,29 @@
+{
+  "_about": "Dictionary entry: Pixolotl's Feather (item). Words only; its numbers come from 'item:pixolotls_feather'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "pixolotls_feather",
+  "kind": "item",
+  "name": "Pixolotl's Feather",
+  "summary": "A feather that remembers this morning.",
+  "description": "A feather that remembers this morning.",
+  "status": "inGame",
+  "numbers": "item:pixolotls_feather",
+  "domain": "hybrid",
+  "tags": [
+    "convertible"
+  ],
+  "effect": "Passive: gravity is lighter. Skill, single use (on the map): return to this morning: where you stood, everyone's HP and your stamina come back, while the day count and anything won stay. Then it becomes Pixolotl's Wish.",
+  "howToGet": "\"A Pool Under the Moon\", an event, at a cost of HP; or harvest a planted Pixolotl's Wish.",
+  "lifecycle": "Single use: after its skill it turns into Pixolotl's Wish in the same slot.",
+  "owner": "Pixolotl",
+  "related": [
+    "protagonist/Pixolotl",
+    "item/pixolotls_wish"
+  ],
+  "art": {
+    "icon": "res://Assets/Sprites/Items/WonderItems/06_pixolotls_feather.png"
+  },
+  "sources": [
+    "ITEMS.gdd §1.2, §4, §7",
+    "ItemCatalog.cs"
+  ]
+}

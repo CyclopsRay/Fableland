@@ -1,0 +1,94 @@
+{
+  "_about": "Dictionary entry: Pomegraknight (protagonist). Words only; its numbers come from 'Protagonists/Pomegraknight'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "Pomegraknight",
+  "kind": "protagonist",
+  "name": "Pomegraknight",
+  "epithet": "Guardian of her kingdom",
+  "summary": "A fiery pomegranate knight who sets herself alight to hit harder, spin a fire tornado and rain burning seeds.",
+  "description": "Pomegraknight fights up close with a short sword. Fire does not hurt her, it feeds her: while she burns, her slashes hit harder, she runs faster and her seeds catch fire.\n\nHer rhythm is Blush: set herself alight, open with a Fire Tornado she steers through a crowd, then keep the combo going while she burns and throw seeds that set the ground alight.",
+  "lore": "When a magic turbulence swept every fable and fused the worlds of different storybooks together, Pomegraknight, guardian of her kingdom, set out to discover why the worlds are now connected. On the road she meets friends and enemies, recruits the heroes of the realms she crosses, and heads for the dark zone at the centre to confront its dark leader.",
+  "status": "inGame",
+  "numbers": "Protagonists/Pomegraknight",
+  "race": "Pomegranate",
+  "personality": "Fierce, hot-headed, impulsive. Quick to ignite, both literally and emotionally. Charges into fights without hesitation.",
+  "homeRealm": "VK",
+  "role": "Skirmisher: melee pressure and self-buff",
+  "playstyle": "Rushdown in burst windows: Blush whenever it is ready, steer the tornado through crowds, keep the combo going while she burns, and zone with seeds.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Pomegranate Shell",
+      "description": "Burning cannot hurt her: the status still lands and its flames still show, but its damage never ticks. While she burns, her combo deals more damage, her seeds become burning seeds, and she runs faster.",
+      "labels": [],
+      "numbers": "passive"
+    },
+    {
+      "slot": "ba",
+      "input": "attack",
+      "name": "Pome Slash",
+      "description": "A sword combo in a cone in front of her: quick slashes, the last one the heaviest. Each swing slows her for a moment. A pause refills her magazine, and every slash that lands postpones the refill.",
+      "labels": [],
+      "parts": [
+        {
+          "name": "Fire Tornado",
+          "description": "Right after Blush, her next attack becomes a Fire Tornado: she spins inside a wide, low box of fire that hits everything on both sides of her again and again and pushes it outward. She takes less damage while she spins, and she can walk, jump and turn: the tornado goes with her. One tornado per Blush, lost if she waits too long."
+        }
+      ],
+      "numbers": "ba"
+    },
+    {
+      "slot": "skill1",
+      "input": "skill1",
+      "name": "Blush",
+      "description": "She sets herself on fire for a few seconds, which switches her passive on, and readies one Fire Tornado.",
+      "labels": [],
+      "numbers": "skill1"
+    },
+    {
+      "slot": "skill2",
+      "input": "skill2",
+      "name": "Pome Seed Eruption",
+      "description": "Waves of pomegranate seeds burst upward and rain down around her, a zone nobody wants to stand in. The first seed of a wave to hit a target hurts most; the rest of that wave only graze it. While she burns, the seeds burn too: they set what they hit on fire, and light patches of fire where they come down.",
+      "labels": [],
+      "numbers": "skill2"
+    },
+    {
+      "slot": "ult",
+      "input": "ult",
+      "name": "Pome Grenade",
+      "description": "A placeholder: her own ultimate is still to be designed, and this one stands in until then. With a full ultimate ring she bursts like a ripe pomegranate: a ring of fire around her hurts, throws back and burns everything close to her, burning seeds scatter over her head, and she catches fire herself.",
+      "labels": [],
+      "status": "prototype",
+      "lore": "\"Grenade\" is the pomegranate's own word: the Old French pome grenate.",
+      "numbers": "ult"
+    },
+    {
+      "slot": "arrival",
+      "input": "switch_protagonist",
+      "name": "Pomegranate Drop",
+      "description": "Switched in, she lands on fire: she is Burning for a moment, and a burst of fire around her hurts, pushes and burns the foes nearest her. A switch to her is an engage.",
+      "labels": [],
+      "numbers": "arrival"
+    }
+  ],
+  "boss": null,
+  "signatureItems": [
+    "pome_bravery",
+    "pome_seed"
+  ],
+  "related": [
+    "realm/VK",
+    "item/pome_bravery",
+    "item/pome_seed"
+  ],
+  "art": {
+    "portrait": "res://Assets/Sprites/Protagonists/Pomegraknight/UI/Poster.png",
+    "mugshot": "res://Assets/Sprites/Protagonists/Pomegraknight/UI/Mugshot_full.png"
+  },
+  "sources": [
+    "Pomegraknight.gdd v1.2",
+    "MapGDD.md §1",
+    "v015_round2.md"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "_about": "Dictionary entry: Seagull (foe). Words only; its numbers come from 'Foes/Seagull'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "seagull",
+  "kind": "foe",
+  "name": "Seagull",
+  "summary": "The aerial harasser: a gull that patrols the sky, drops poop that lingers, and later dives straight through you.",
+  "description": "Seagulls fly without gravity and turn slowly, carried by their momentum: that is your window. They drop poop from the start; once they can see, they follow you across the sky, and later they dash through you.",
+  "status": "inGame",
+  "numbers": "Foes/Seagull",
+  "habitat": {
+    "realms": [
+      "SL",
+      "HC",
+      "VK",
+      "TD",
+      "PL",
+      "BM",
+      "KH",
+      "TF"
+    ],
+    "altitude": "In the air, high in the map, flying a long patrol at a fixed height."
+  },
+  "behaviour": "Flies back and forth along a long patrol. When it sees you it follows your position across the sky, keeping its height, and hurts on contact except while it dashes.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Flight",
+      "description": "It ignores gravity and turns slowly, so it cannot reverse at once.",
+      "labels": [],
+      "numbers": "flight",
+      "unlock": "always"
+    },
+    {
+      "slot": "skill1",
+      "input": null,
+      "name": "Poop",
+      "description": "It drops a poop that hurts on a direct hit and lingers on the ground for a while, hurting each body that touches it once.",
+      "labels": [],
+      "numbers": "skill1",
+      "unlock": "always"
+    },
+    {
+      "slot": "aggro",
+      "input": null,
+      "name": "Sight",
+      "description": "It looks for you in a cone facing the way it flies, and follows you when it sees you.",
+      "labels": [],
+      "numbers": "sight",
+      "unlock": "Shared/FoeLevels#unlocks.aggro"
+    },
+    {
+      "slot": "sightImproved",
+      "input": null,
+      "name": "Keen Sight",
+      "description": "Its sight cone grows wider and longer.",
+      "labels": [],
+      "numbers": "sight",
+      "unlock": "Shared/FoeLevels#unlocks.improvedSight"
+    },
+    {
+      "slot": "skill2",
+      "input": null,
+      "name": "Dash",
+      "description": "It stops and turns red, then dashes straight through you toward where you were.",
+      "labels": [],
+      "numbers": "skill2",
+      "unlock": "Shared/FoeLevels#unlocks.skill2"
+    }
+  ],
+  "levels": {
+    "description": "Like every foe it grows with the day: its HP, attack and speed scale with its foe level, which the day sets in the outer realms and the node sets in zone 6, and new abilities unlock as the level rises. A foe left alive too long in a fight evolves one level, once, and heals part of its health.",
+    "numbers": "Shared/FoeLevels"
+  },
+  "related": [
+    "foe/crab"
+  ],
+  "sources": [
+    "FOES.gdd §2, §4, §5"
+  ]
+}

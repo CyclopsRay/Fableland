@@ -48,7 +48,9 @@ live in `Migration.md` (see §0 for the delivered prototype).
   Testing, the sandbox run or the run's save and exit doors also the testing check,
   `res://Scenes/Testing/TestingCheck.tscn`; for numeric files (`Data/Balance`), a kit's numbers or a
   body's `NumbersPath` also the balance check, `res://Scenes/Data/BalanceCheck.tscn`, and the numbers
-  probe before and after a move, `res://Scenes/Dev/NumbersProbe.tscn`, whose two outputs must match).
+  probe before and after a move, `res://Scenes/Dev/NumbersProbe.tscn`, whose two outputs must match; for
+  the dictionary's entries (`Data/Dictionary`), a registry it covers, a numeric file or the viewer also the
+  dictionary check, `res://Scenes/Data/DictionaryCheck.tscn`).
 
 ## Conventions (details in KNOWLEDGE.md / Units.cs)
 - **Numbers live in data files (v0.16, `Docs/Tech/T60-DATA-FILES.md`):** every identity's balance

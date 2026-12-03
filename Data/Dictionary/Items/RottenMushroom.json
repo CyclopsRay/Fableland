@@ -1,0 +1,25 @@
+{
+  "_about": "Dictionary entry: A Rotten Mushroom (item). Words only; its numbers come from 'item:rotten_mushroom'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "rotten_mushroom",
+  "kind": "item",
+  "name": "A Rotten Mushroom",
+  "summary": "A mushroom left too long: plant it, and weird mushrooms grow from it.",
+  "description": "A mushroom left too long: plant it, and weird mushrooms grow from it.",
+  "status": "inGame",
+  "numbers": "item:rotten_mushroom",
+  "domain": "exploration",
+  "tags": [
+    "plantable"
+  ],
+  "effect": "No passive and no skill. Plant it at a Transportation Hub and it bears Weird Mushrooms.",
+  "howToGet": "A Weird Mushroom left uneaten.",
+  "lifecycle": "Plantable: a Transportation Hub's plot grows it for some days, then it is harvested as Weird Mushrooms.",
+  "owner": null,
+  "related": [
+    "item/weird_mushroom"
+  ],
+  "sources": [
+    "ITEMS.gdd §1.2, §4, §7",
+    "ItemCatalog.cs"
+  ]
+}

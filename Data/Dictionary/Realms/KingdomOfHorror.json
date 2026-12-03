@@ -1,0 +1,37 @@
+{
+  "_about": "Dictionary entry: Kingdom of Horror (realm). Words only; its numbers come from 'realm:KH'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "KH",
+  "kind": "realm",
+  "name": "Kingdom of Horror",
+  "altNames": [
+    "Dark Wood"
+  ],
+  "summary": "Where the PumpKing lives: a dark wood that punishes haste.",
+  "description": "The Kingdom of Horror's arenas are the Dark Wood: a dark forest of traps, thickets and fog, with a castle in some maps. Guards, tanks and the patient do well here. Its capital is PumpKing's castle.",
+  "status": "inGame",
+  "numbers": "realm:KH",
+  "realmKind": "world",
+  "abbr": "KH",
+  "colour": "#C7333D",
+  "artMedium": "Scratchboard",
+  "protagonist": "PumpKing",
+  "boss": "boss_pumpking",
+  "foes": [
+    "crab",
+    "seagull"
+  ],
+  "laws": [],
+  "landscape": "A dark forest of traps, thickets and fog, scratched out of black; PumpKing's castle stands on a hill.",
+  "subRealms": [
+    "realm.kh.black_prison"
+  ],
+  "related": [
+    "protagonist/PumpKing",
+    "boss/boss_pumpking",
+    "realm/realm.kh.black_prison"
+  ],
+  "sources": [
+    "MapGDD.md §2, §2.2",
+    "RealmStyleBible.md"
+  ]
+}

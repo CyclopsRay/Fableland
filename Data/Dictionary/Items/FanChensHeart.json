@@ -1,0 +1,24 @@
+{
+  "_about": "Dictionary entry: FanChen's Heart (item). Words only; its numbers come from 'item:fanchens_heart'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "fanchens_heart",
+  "kind": "item",
+  "name": "FanChen's Heart",
+  "summary": "A frozen heart that turns the cold into healing.",
+  "description": "A frozen heart that turns the cold into healing.",
+  "status": "inGame",
+  "numbers": "item:fanchens_heart",
+  "domain": "combat",
+  "tags": [],
+  "effect": "Passive: Frozen lasts a little longer on you, and while you are Frozen you heal part of the direct damage you take. Skill (in a fight): freeze yourself with a heavy dose of Frozen.",
+  "howToGet": "The reward for a Protect mission.",
+  "lifecycle": "Kept. Its skill has a cooldown of {cooldownSec}.",
+  "owner": null,
+  "related": [],
+  "art": {
+    "icon": "res://Assets/Sprites/Items/WonderItems/01_fanchens_heart.png"
+  },
+  "sources": [
+    "ITEMS.gdd §1.2, §4, §7",
+    "ItemCatalog.cs"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "_about": "Dictionary entry: HollowCastle (realm). Words only; its numbers come from 'realm:HC'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "HC",
+  "kind": "realm",
+  "name": "HollowCastle",
+  "altNames": [
+    "Dungeon"
+  ],
+  "summary": "A crowded, dark dungeon over lava, where every step is a decision.",
+  "description": "HollowCastle's arenas are the Dungeon: crowded, low and hostile, full of hazards, with lava glowing below. Brawlers and fire do well here.",
+  "status": "inGame",
+  "numbers": "realm:HC",
+  "realmKind": "world",
+  "abbr": "HC",
+  "colour": "#8C8C9E",
+  "artMedium": "Lit realism",
+  "protagonist": null,
+  "boss": "boss_pumpking",
+  "foes": [
+    "crab",
+    "seagull"
+  ],
+  "laws": [],
+  "landscape": "Crowded, dark and hostile: low, cramped arenas full of hazards, lit by the lava below. The only saturated colour is fire.",
+  "subRealms": [],
+  "related": [
+    "boss/boss_pumpking"
+  ],
+  "sources": [
+    "MapGDD.md §2, §2.2",
+    "RealmStyleBible.md"
+  ]
+}

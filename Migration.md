@@ -9,6 +9,27 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.16.5** — **The dictionary, first pass: every identity's entry** (2026-12-03). Merged `claude/v016-dictionary-6da165`
+  (`e090b96`); one conflict, `40-QA.md` (both new sections kept). The owner: "complete the 'dictionary' of everything, foes,
+  protagonists, items, boss and realms … leave room for labels of protagonists skill".
+  - `Docs/Dictionary.gdd` is the feature's GDD (fields, statuses, sources, the voice, the viewer, the check, five open
+    questions for the owner).
+  - **46 entries** in `Data/Dictionary/`:
+    - 5 protagonists, every ability with `labels: []`; Pome Grenade is `prototype`, and Sifu's ultimate and arrival are `planned`;
+    - 13 bosses (nine borrow PumpKing's kit for now, and their designed moves are `designed`);
+    - 2 foes and 14 items;
+    - 12 realms: 8 worlds, the Void Frontier and Avīci, the Black Prison and the Duat.
+  - **The reader** `DictionaryBook` (strict JSON, `_` notes), `DictionaryRegistry` (what exists, and `item:`/`realm:` rows as
+    trees) and `DictionaryNumbers` (sources, placeholders, units by suffix).
+  - **The placeholder viewer** opens from the title's dictionary icon: five tabs, a list, the words, the empty label rows and
+    the numbers tree.
+  - **`DictionaryCheck`** compares every fact an entry repeats against its registry (colours, icons, home realms, roles,
+    domains, owners). `-- --export <dir>` writes the review export.
+  - **For the owner:** the lore written beyond the GDDs, and ten GDD/code disagreements, listed in
+    `Docs/_handoff/dictionary.md` (Cleopastar's home SL vs PL, Pixolotl's TF, Sifu's BM vs GL, the Kashaya's passive, …).
+  - T60 §3's example now puts Boss PumpKing's Shift under `skill1`: Shift is `ControlAction.Skill1`, E is `Skill2`, Q is `Ult`.
+  - Phase B still to come: numbers through data-core's `Balance.Raw` instead of its own reader, and missing numbers made
+    errors.
 - **0.16.4** — **PumpKing's numbers in his file (step 1, the protagonist)** (2026-12-03). Merged `claude/v015-pumpking-9cad91`
   (`5eb4c5b`); two conflicts, `CharacterTable.cs` and `NumbersProbe.cs` (every kit's own part kept):
   - `Data/Balance/Protagonists/PumpKing.json`, read through `PumpKingNumbers` (not sealed: the boss extends it in

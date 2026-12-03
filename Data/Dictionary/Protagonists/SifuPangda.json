@@ -1,0 +1,110 @@
+{
+  "_about": "Dictionary entry: Sifu Pangda (protagonist). Words only; its numbers come from 'Protagonists/SifuPangda'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "Sifu Pangda",
+  "kind": "protagonist",
+  "name": "Sifu Pangda",
+  "summary": "A panda kung-fu master with two stances: the tiger on the ground, the crane in the air.",
+  "description": "Sifu Pangda fights in two stances. On solid ground he is in the Fuhu stance (伏虎式): heavy palms, a slow, crushing kick, and a drink that fills his shield. Off the ground he is in the Heli stance (鹤唳式): a dive that slams down, a dash along his aim, and a thrown bottle that traps. Each button does its stance's move, and each stance's skills keep cooldowns of their own.\n\nDamage he deals becomes a Chi shield, which fades once he is out of the fight.",
+  "lore": "\"Those who interrupt my XiuXing shall embrace the fiercest burn.\"",
+  "status": "inGame",
+  "numbers": "Protagonists/SifuPangda",
+  "race": "Panda",
+  "personality": "A steadfast master: firm and persevering, never very happy, always cautious and a little worried about what may come.",
+  "homeRealm": "BM",
+  "role": "Tank, initiator",
+  "playstyle": "Open with a kick or a dash, keep the shield fed by hitting, and switch stance by leaving or touching the ground.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "气定神闲 (Qì Dìng Shén Xián)",
+      "description": "Part of the damage he deals becomes a Chi shield, up to a cap. It starts to fade once he has neither dealt nor taken a hit for a short while. It grants no immunity: he still takes stuns, traps and knockback.",
+      "labels": [],
+      "numbers": "passive"
+    },
+    {
+      "slot": "ba",
+      "input": "attack",
+      "name": "降龙伏虎 (Xiáng Lóng Fú Hǔ)",
+      "description": "His basic attack depends on his stance.",
+      "labels": [],
+      "parts": [
+        {
+          "name": "Fuhu: Palm Combo",
+          "description": "On the ground: heavy palm strikes in front of him, each stunning, with a small lunge. They use his palm magazine."
+        },
+        {
+          "name": "Heli: Falling Crane",
+          "description": "In the air: he dives straight down; landing slams a strip of ground, launching and stunning the foes on it."
+        }
+      ],
+      "numbers": "ba"
+    },
+    {
+      "slot": "skill1",
+      "input": "skill1",
+      "name": "破竹 (Pò Zhú)",
+      "description": "His Shift depends on his stance; each has its own cooldown.",
+      "labels": [],
+      "parts": [
+        {
+          "name": "Fuhu: Tiger-Subduing Kick",
+          "description": "He winds up, rooted and open, then delivers a huge forward kick that stuns and sends foes flying."
+        },
+        {
+          "name": "Heli: Crane Flight",
+          "description": "He dashes along his aim until he meets ground, a platform or a foe, and strikes the spot where he stops."
+        }
+      ],
+      "numbers": "skill1"
+    },
+    {
+      "slot": "skill2",
+      "input": "skill2",
+      "name": "独酌 (Dú Zhuó)",
+      "description": "His E depends on his stance; each has its own cooldown.",
+      "labels": [],
+      "parts": [
+        {
+          "name": "Fuhu: Drink",
+          "description": "He drinks from his hulu while walking slowly; partway through, his Chi shield fills to its cap."
+        },
+        {
+          "name": "Heli: Bottle Throw",
+          "description": "He throws the bottle along his aim; it hurts and traps the first foe it hits."
+        }
+      ],
+      "numbers": "skill2"
+    },
+    {
+      "slot": "ult",
+      "input": "ult",
+      "name": "归一 (Guī Yī)",
+      "description": "Not in the game yet: his ultimate is still to be designed, and the button does nothing.",
+      "labels": [],
+      "status": "planned",
+      "numbers": "ult"
+    },
+    {
+      "slot": "arrival",
+      "input": "switch_protagonist",
+      "name": "No arrival effect",
+      "description": "He arrives without an effect of his own.",
+      "labels": [],
+      "status": "planned",
+      "numbers": null
+    }
+  ],
+  "boss": null,
+  "signatureItems": [],
+  "related": [
+    "realm/BM"
+  ],
+  "art": {
+    "portrait": "res://Assets/Sprites/Protagonists/Sifu Pangda/UI/Poster.png",
+    "mugshot": "res://Assets/Sprites/Protagonists/Sifu Pangda/UI/Mugshot_full.png"
+  },
+  "sources": [
+    "Sifu Pangda.gdd v1.2"
+  ]
+}

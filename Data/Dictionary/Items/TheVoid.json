@@ -1,0 +1,27 @@
+{
+  "_about": "Dictionary entry: THE VOID (item). Words only; its numbers come from 'item:the_void'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "the_void",
+  "kind": "item",
+  "name": "THE VOID",
+  "summary": "A curse you can never put down: phantoms of the VOID rise and follow you across the map.",
+  "description": "A curse you can never put down: phantoms of the VOID rise and follow you across the map.",
+  "status": "inGame",
+  "numbers": "item:the_void",
+  "domain": "hybrid",
+  "tags": [
+    "possession",
+    "eternal"
+  ],
+  "effect": "Eternal and Possession: once it is yours you can never lose, trade or change it, and it works from the backpack. Every few days a VOID phantom rises on the map; each time you challenge a node, every phantom takes a road toward you, and one that reaches you hurts your whole party. Skill (in a fight): every foe loses its sight for a while.",
+  "howToGet": "Opening \"A Black Door\", an event, with wonder cores: the only event whose gift is a curse.",
+  "lifecycle": "Kept for ever. Its skill has a cooldown of {cooldownDays}.",
+  "owner": null,
+  "related": [],
+  "art": {
+    "icon": "res://Assets/Sprites/Items/WonderItems/11_the_void.png"
+  },
+  "sources": [
+    "ITEMS.gdd §1.2, §4, §7",
+    "ItemCatalog.cs"
+  ]
+}

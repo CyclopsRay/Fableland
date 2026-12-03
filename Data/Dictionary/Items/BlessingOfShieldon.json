@@ -1,0 +1,24 @@
+{
+  "_about": "Dictionary entry: Blessing of Shieldon (item). Words only; its numbers come from 'item:blessing_of_shieldon'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "blessing_of_shieldon",
+  "kind": "item",
+  "name": "Blessing of Shieldon",
+  "altNames": [
+    "The Blessing of Shieldon"
+  ],
+  "summary": "A blessing that lends another item's passive to the whole team.",
+  "description": "A blessing that lends another item's passive to the whole team.",
+  "status": "inGame",
+  "numbers": "item:blessing_of_shieldon",
+  "domain": "exploration",
+  "tags": [],
+  "effect": "Passive: you move faster. Skill, single use, at a Transportation Hub's altar: enchant another wonder item with Possession, so its passive works for the whole team, even from the backpack. Eternal items and items that already have Possession cannot be enchanted.",
+  "howToGet": "\"A Peddler of Small Wonders\", an event, for wonder cores.",
+  "lifecycle": "Single use: spent on the enchantment.",
+  "owner": null,
+  "related": [],
+  "sources": [
+    "ITEMS.gdd §1.2, §4, §7",
+    "ItemCatalog.cs"
+  ]
+}

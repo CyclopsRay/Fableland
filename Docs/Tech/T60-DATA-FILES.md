@@ -78,7 +78,7 @@ words, with a date, are the best note.
   "id": "PumpKing",
   "kind": "boss",
   "basedOn": "Protagonists/PumpKing",
-  "skill2": { "cooldownSec": 10, "_note": "the owner, 2026-12-03: \"Make it 10s\"" },
+  "skill1": { "cooldownSec": 10, "_note": "the owner, 2026-12-03: \"Make it 10s\"" },
   "boss":  { "baseHp": 600, "damageScale": 0.6, "knockbackTaken": 0.4, "stunTaken": 0.25 }
 }
 ```
@@ -107,7 +107,7 @@ walk any fighter:
 | `body` | the fighter: `hp`, `moveSpeedMps`, `maxJumps`, … (merged over `Shared/Fighter.json`) |
 | `magazine` | the basic-attack magazine (today's `CharacterAmmoDef`) |
 | `ba` | the basic attack (`ControlAction.Attack`) |
-| `skill1` / `skill2` / `ult` | `ControlAction.Skill1` / `Skill2` / `Ult` |
+| `skill1` / `skill2` / `ult` | `ControlAction.Skill1` (the Shift key) / `Skill2` (E) / `Ult` (Q): the section follows the action, not the key |
 | `arrival` | the Tab arrival (`OnSwitchedIn`) |
 | `passive` | anything always on (optional) |
 | `shots` | projectiles and objects more than one section uses, by name: `seed`, `head`, `star` (optional) |

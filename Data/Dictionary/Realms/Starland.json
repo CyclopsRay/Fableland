@@ -1,0 +1,34 @@
+{
+  "_about": "Dictionary entry: Starland (realm). Words only; its numbers come from 'realm:SL'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "SL",
+  "kind": "realm",
+  "name": "Starland",
+  "altNames": [
+    "Starfield"
+  ],
+  "summary": "Egypt at dusk under a field of stars, where emptiness rewards long range.",
+  "description": "Starland's arenas are the Starfield: vast, level and nearly empty, with a few colossal stone monuments. There is little to hide behind, and a long shot is king.",
+  "status": "inGame",
+  "numbers": "realm:SL",
+  "realmKind": "world",
+  "abbr": "SL",
+  "colour": "#F28C26",
+  "artMedium": "Flat minimalist poster",
+  "protagonist": "Cleopastar",
+  "boss": "boss_pumpking",
+  "foes": [
+    "crab",
+    "seagull"
+  ],
+  "laws": [],
+  "landscape": "Egypt at dusk under a field of stars. Emptiness is the composition: vast, level, nearly empty arenas with a few colossal stone monuments.",
+  "subRealms": [],
+  "related": [
+    "protagonist/Cleopastar",
+    "boss/boss_pumpking"
+  ],
+  "sources": [
+    "MapGDD.md §2, §2.2",
+    "RealmStyleBible.md"
+  ]
+}
