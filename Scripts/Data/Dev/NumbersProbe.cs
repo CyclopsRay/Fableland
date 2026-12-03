@@ -254,6 +254,26 @@ public partial class NumbersProbe : Node
         PomegraknightOldNames();
         CleopastarOldNames();
         PumpKingLines();
+        BossPumpKingLines();
+    }
+
+    /// <summary>BOSS PumpKing's old consts (until v0.16 step 2), name by name, from their old homes
+    /// (most were private: read by reflection), and the kit's one-head default they patched.</summary>
+    private void BossPumpKingLines()
+    {
+        const BindingFlags Statics = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+        object Const(string name) => typeof(Fableland.Bosses.BossPumpKing).GetField(name, Statics)?.GetRawConstantValue();
+        foreach (string name in new[]
+                 {
+                     "BossHeadsPerThrow", "BossHeadSpreadDegrees", "BossSoulCooldownSeconds", "PressureRangeM", "PressureLevelM",
+                     "PressureSeconds", "PumpOneBeyondM", "PumpTwoBeyondM", "PumpThreeBeyondM", "LeadSeconds", "HomeBelowM",
+                     "PerchReachM", "SoulCruiseM", "SoulDescendWithinM", "PrisonLeadM", "PrisonStillMps",
+                 })
+            _lines.Add($"kit BossPumpKing {name}={Show(Const(name))}");
+        var king = new PumpKing();
+        _lines.Add($"kit PumpKing HeadsPerThrow={Show(typeof(PumpKing).GetProperty("HeadsPerThrow", Any)?.GetValue(king))}");
+        _lines.Add($"kit PumpKing HeadSpreadDegrees={Show(typeof(PumpKing).GetProperty("HeadSpreadDegrees", Any)?.GetValue(king))}");
+        king.Free();
     }
 
     private const BindingFlags Static = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
