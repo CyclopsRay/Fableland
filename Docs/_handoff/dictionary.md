@@ -165,14 +165,16 @@ The GDDs give the protagonists' and zone 6's lore; I quoted or paraphrased those
 - **data-core's names, checked against its branch:** its protagonist and foe files match the paths
   here. Its unlock table is `unlocks` (the foes' references now say `Shared/FoeLevels#unlocks.skill1`),
   and the foes' passives have sections of their own (`passive` for the crab, `flight` for the gull),
-  which the entries now name. Bosses come in its part 2.
-- **data-core's file names:** the paths this dictionary points at are in the notes folder
-  (`dictionary.md`), with the `FoeLevels` keys `unlocks.aggro` · `unlocks.improvedSight` ·
-  `unlocks.skill1` · `unlocks.skill2`.
+  which the entries now name. Bosses come in its part 2. Every path the dictionary points at is in
+  the notes folder (`dictionary.md`).
+- **Not verified: an exported build.** The repo has no `export_presets.cfg` yet. The dictionary reads
+  `res://Data/**/*.json` with `FileAccess`/`DirAccess`, as the maps are read, so whoever adds a preset
+  must put `*.json` in its include filter.
 
 ## KNOWLEDGE caveat texts (for the lead to paste; v0.16, the dictionary)
 
-Three layout bugs, found in the first windowed pictures and fixed before the commit:
+Four bugs, fixed before the commit: three in the layout, found in the first windowed pictures, and
+one in a namespace, caught before merging.
 
 - **A full-screen overlay on the title stays under the debug toggle** (v0.16, the dictionary).
   - Symptom: the dictionary covered the title, but the DBG button still showed on top of it.
@@ -187,7 +189,6 @@ Three layout bugs, found in the first windowed pictures and fixed before the com
   - Symptom: the words got half the pane, and an empty numbers tree took the other half.
   - Rule: for a fixed share, use a `VBoxContainer` with `SizeFlagsStretchRatio` (the viewer's words
     2.2, numbers 1), or set `SplitOffset` explicitly.
-
 - **A namespace named after a common type shadows it for its parent namespace** (v0.16, the
   dictionary; caught before merging).
   - Symptom: none yet. `Fableland.Data.Dictionary` would have made a bare `Dictionary` in any
@@ -226,8 +227,8 @@ All runs used a scratch HOME; the owner's `user://` was never touched. `--import
   bosses, 2 foes) and 7 `Shared/FoeLevels` unlock references. No prose types a number.
 - **The export** wrote `dictionary.json` (130 KB) to a scratch folder; it is not committed. The lead
   can make one with `-- --export <dir>`.
-- **The run checks** ran on `b2f2b00`. The later commits change only the viewer's layout and the
-  dictionary check, which neither run check opens.
+- **The run checks** ran on `b2f2b00` and again on the final code (TestingCheck OK, 90 checks;
+  RunWalkCheck OK, 2163 checks, 68 s).
 - **MainPageCheck** prints a `SaveGame` error and a stack trace from its own deliberate "broken last
   save" probe; that is not from this branch.
 - **Engine noise:** every run prints `Command or Control autoremapping is enabled` at startup; the
