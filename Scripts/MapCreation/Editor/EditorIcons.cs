@@ -82,7 +82,7 @@ public static class EditorIcons
 
     public static bool Has(string name) => name != null && Drawings.ContainsKey(name);
 
-    /// <summary>A square icon button (no text, no Godot tooltip): its name shows after a 2 s hover
+    /// <summary>A square icon button (no text, no Godot tooltip): its name shows after a 1 s hover
     /// (<see cref="HoverName"/>).</summary>
     public static Button Button(string icon, string name, bool toggle = false, float side = 34f)
     {
@@ -102,13 +102,14 @@ public static class EditorIcons
 }
 
 /// <summary>
-/// "When the cursor hovers over it for 2 s, show its name" (owner, 2026-12-01): a small label
-/// beside an icon after the mouse has rested on it for <see cref="Delay"/> seconds; it goes as the
-/// mouse leaves. One label serves the whole editor, on a canvas layer above everything.
+/// "When the cursor hovers over it, show its name" (owner, 2026-12-01: after 2 s; 2026-12-04: "can
+/// reduce to 1 s"): a small label beside an icon after the mouse has rested on it for
+/// <see cref="Delay"/> seconds; it goes as the mouse leaves. One label serves the whole editor, on a
+/// canvas layer above everything.
 /// </summary>
 public static class HoverName
 {
-    public const double Delay = 2.0;
+    public const double Delay = 1.0;
 
     private static CanvasLayer _layer;
     private static PanelContainer _panel;

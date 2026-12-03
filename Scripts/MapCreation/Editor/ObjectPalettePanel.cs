@@ -6,15 +6,19 @@ using Godot;
 using Fableland.MapCreation.Data;
 
 /// <summary>
-/// MapObjects.gdd §10a — the object library, the Library tab of the editor's right column while
-/// the Objects tool is active (owner, 2026-12-01: condensed, Photoshop-like). Top: the realm and
-/// the place to browse (favourites, recent, all, each area, the shared markers and greyboxes, tile
-/// kinds), a search across names, ids, tags and families, the snap step, the studio and the motion
-/// preview, and a row of coloured dots — the quick filters by what a kind does. Below: the kinds by
-/// area and category, four small tiles a row. A family is one tile (▾ or a right-click opens its
-/// variants); a tile shows the art, the name, the size and dots for what it does; ☆ keeps it.
-/// Hovering a tile shows the kind large, colliders drawn, to the left over the map. A click arms
-/// the kind (again, or Esc, puts it down); a drag onto the map places it where it is let go.
+/// MapObjects.gdd §10a — the library, the Library tab of the editor's right column in every mode
+/// (owner, 2026-12-01: condensed, Photoshop-like; 2026-12-04: the Tiles palette and the library
+/// "are the same. Make them the same"). Top: the realm and the place to browse (favourites, recent,
+/// all, each area, the shared markers and greyboxes, the tiles), a search across names, ids, tags
+/// and families, the snap step, the studio and the motion preview, and a row of coloured dots —
+/// the quick filters by what a kind does. Below: the kinds by area and category, four small tiles
+/// a row. A family is one tile (▾ or a right-click opens its variants); a tile shows the art, the
+/// name, the size and dots for what it does; ☆ keeps it; ⚙ edits its collision — an object kind's
+/// in the collider studio, a tile kind's effect area — for every copy of it. Hovering a tile shows
+/// the kind large, colliders drawn, to the left over the map. A click on an object kind arms it
+/// (again, or Esc, puts it down); a click on a tile kind (the tiles place, with its rule zones)
+/// gives it to the brush, as the old palette did; a drag onto the map places either where it is
+/// let go. With a terrain tool in hand the library turns to the tiles, with Objects back.
 /// </summary>
 public sealed class ObjectPalettePanel
 {
@@ -24,7 +28,10 @@ public sealed class ObjectPalettePanel
     private readonly EditorState _state;
     private readonly Control _container;
     private readonly Action<ObjectKind> _openStudio;
+    private readonly Action<string> _configureTile;
     private readonly string _prefsPath;
+    private string _objectPlace;      // the place to go back to when Objects is picked again
+    private readonly Dictionary<string, Button> _ruleTiles = new();
 
     private VBoxContainer _root;
     private OptionButton _realm;
@@ -74,11 +81,15 @@ public sealed class ObjectPalettePanel
     /// <summary>The library's own area on screen (the checks).</summary>
     public Rect2 Rect => _root.GetGlobalRect();
 
-    public ObjectPalettePanel(EditorState state, Control container, Action<ObjectKind> openStudio)
+    /// <summary>Whether the library's tiles are on screen (the checks).</summary>
+    public bool Shown => _root != null && _root.IsVisibleInTree();
+
+    public ObjectPalettePanel(EditorState state, Control container, Action<ObjectKind> openStudio, Action<string> configureTile = null)
     {
         _state = state;
         _container = container;
         _openStudio = openStudio;
+        _configureTile = configureTile;
         _prefsPath = ProjectSettings.GlobalizePath(PrefsFile);
         Prefs = ObjectLibraryPrefs.Load(_prefsPath);
         Build();
@@ -162,7 +173,7 @@ public sealed class ObjectPalettePanel
         _clock = new MotionPreviewClock { State = _state };
         _root.AddChild(_clock);
 
-        // What it does: a row of coloured dots, their names after a 2 s hover.
+        // What it does: a row of coloured dots, their names after a 1 s hover.
         var filters = new HBoxContainer();
         filters.AddThemeConstantOverride("separation", 1);
         _root.AddChild(filters);
@@ -261,6 +272,8 @@ public sealed class ObjectPalettePanel
             TileSet = _tileSet.Visible && _tileSet.Selected >= 0 && _tileSet.Selected < _tileSetIds.Count ? _tileSetIds[_tileSet.Selected] : null,
         };
         Sections = ObjectLibrary.Browse(request);
+        _ruleTiles.Clear();
+        if (Place?.Kind == LibraryPlaceKind.Tiles) AddRuleZones(request.TileSet ?? Realm);
         int families = 0, kinds = 0;
         foreach (LibrarySection section in Sections)
         {
@@ -333,6 +346,23 @@ public sealed class ObjectPalettePanel
             badge.MouseEntered += () => ShowPreview(entry.Family, ShownOf(entry), tile);
             tile.AddChild(badge);
         }
+        // ⚙ (owner, 2026-12-04: "tiles has a setting button, so you can also put a same button to
+        // the library, so we can config the collision directly"): the kind's collision, for every
+        // copy of it on every map — an object kind in the collider studio, a tile kind's effect area.
+        if (CanConfigure(shown.Kind))
+        {
+            bool badge = entry.Variants.Count > 1 && Place?.Kind != LibraryPlaceKind.Recent;
+            var gear = new Button { Text = "⚙", Flat = true, FocusMode = Control.FocusModeEnum.None, Position = new Vector2(TileW - 19f, badge ? 15f : 0f), Size = new Vector2(19f, 18f) };
+            gear.AddThemeFontSizeOverride("font_size", 14);
+            gear.AddThemeColorOverride("font_color", new Color(0.97f, 0.94f, 0.86f));
+            gear.AddThemeColorOverride("font_hover_color", new Color("F2D16B"));
+            HoverName.Attach(gear, shown.Kind.IsAdapter
+                ? "Collision — this tile kind's effect area, for every tile of it"
+                : "Collision — this kind in the collider studio, for every copy of it");
+            gear.Pressed += () => Configure(ShownOf(entry)?.Kind);
+            gear.MouseEntered += () => ShowPreview(entry.Family, ShownOf(entry), tile);
+            tile.AddChild(gear);
+        }
         tile.Pressed += () => Arm(entry.Family, ShownOf(entry));
         Draggable(tile, () => ShownOf(entry)?.Kind);
         tile.MouseEntered += () => ShowPreview(entry.Family, ShownOf(entry), tile);
@@ -393,6 +423,13 @@ public sealed class ObjectPalettePanel
     {
         if (variant == null) return;
         HideVariants();
+        if (variant.Kind.IsAdapter)
+        {
+            ArmTile(variant.Kind.AdapterTile);
+            Prefs.NoteUsed(variant.Kind);
+            SavePrefs();
+            return;
+        }
         if (_state.ObjectBrushKind == variant.Kind.Id) _state.ObjectBrushKind = null;
         else
         {
@@ -402,6 +439,117 @@ public sealed class ObjectPalettePanel
         }
         _state.ActiveTool = EditorState.EditorTool.Objects;
         _state.RaiseStateChanged();
+    }
+
+    /// <summary>A tile kind (or a rule zone) given to the brush, as a chip of the old Tiles palette
+    /// did: the terrain tool in hand keeps working (Rectangle, Bucket), any other tool becomes the
+    /// Brush. A kind the current layer's role does not allow is not taken (it is greyed).</summary>
+    public bool ArmTile(TileDef def)
+    {
+        if (def == null || !AllowedOnLayer(def)) return false;
+        _state.BrushDefId = def.Id;
+        _state.ObjectBrushKind = null;
+        if (!IsTerrainTool(_state.ActiveTool)) _state.ActiveTool = EditorState.EditorTool.Paint;
+        _state.RaiseStateChanged();
+        return true;
+    }
+
+    private static bool IsTerrainTool(EditorState.EditorTool t) =>
+        t is EditorState.EditorTool.Paint or EditorState.EditorTool.Rect or EditorState.EditorTool.Bucket;
+
+    private bool AllowedOnLayer(TileDef def)
+    {
+        MapLayerData layer = _state.CurrentLayer;
+        return layer != null && (def.AllowedRoles & Tools.ToolBase.RoleMaskOf(layer.Role)) != 0;
+    }
+
+    /// <summary>Whether a kind has a collision to edit from its tile: an object kind with art (not
+    /// a marker, not a greybox, whose shape is each copy's own), a tile kind other than a rule.</summary>
+    public static bool CanConfigure(ObjectKind kind)
+    {
+        if (kind == null || kind.IsMarker) return false;
+        if (kind.IsAdapter) return kind.AdapterTile != null && kind.AdapterTile.Category != TileCategory.Rule;
+        return !kind.Greybox && kind.Art != null;
+    }
+
+    /// <summary>Opens a kind's collision (its tile's ⚙; the checks call it as a click would).</summary>
+    public bool Configure(ObjectKind kind)
+    {
+        if (!CanConfigure(kind)) return false;
+        HidePreview();
+        HideVariants();
+        if (kind.IsAdapter) _configureTile?.Invoke(kind.AdapterTile.Id);
+        else _openStudio?.Invoke(kind);
+        return true;
+    }
+
+    /// <summary>The ⚙ of a shown tile, by its key (the checks).</summary>
+    public Button GearOf(string key)
+    {
+        if (!_tiles.TryGetValue(key, out var t)) return null;
+        foreach (Node child in t.Tile.GetChildren())
+            if (child is Button b && b.Text == "⚙") return b;
+        return null;
+    }
+
+    /// <summary>The rule zones of a tile set, first in its tiles place (GDD §6: painted where every
+    /// fight deals its clouds anew); a click gives one to the brush.</summary>
+    private void AddRuleZones(string tileSet)
+    {
+        var rules = new List<TileDef>();
+        foreach (TileDef d in TileRegistry.All)
+            if (d.Category == TileCategory.Rule && (tileSet == null || d.TileSet == tileSet)) rules.Add(d);
+        if (rules.Count == 0) return;
+        var title = new Label { Text = "Rule zones", MouseFilter = Control.MouseFilterEnum.Ignore };
+        title.AddThemeFontSizeOverride("font_size", 10);
+        title.AddThemeColorOverride("font_color", new Color(0.78f, 0.75f, 0.7f));
+        _sections.AddChild(title);
+        var flow = new HFlowContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        flow.AddThemeConstantOverride("h_separation", 3);
+        _sections.AddChild(flow);
+        foreach (TileDef def in rules)
+        {
+            var b = new Button { ToggleMode = true, CustomMinimumSize = new Vector2(TileW, TileH), FocusMode = Control.FocusModeEnum.None, ClipContents = true };
+            b.AddChild(new TextureRect { Texture = Hatch(def.EditorColor), Position = new Vector2(8f, 6f), Size = new Vector2(TileW - 16f, 40f), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, MouseFilter = Control.MouseFilterEnum.Ignore });
+            b.AddChild(SmallLabel(def.DisplayName.Replace(" (rule)", ""), new Vector2(1f, 50f), new Vector2(TileW - 2f, 14f), 10, new Color(0.95f, 0.93f, 0.88f)));
+            b.AddChild(SmallLabel("rule zone", new Vector2(1f, 63f), new Vector2(TileW - 2f, 12f), 9, new Color(0.72f, 0.69f, 0.63f)));
+            int dealt = def.RuleProps?.SpawnTable?.Count ?? 0;
+            HoverName.Attach(b, $"{def.DisplayName} — paint the sky where every fight deals {def.RuleProps?.CountMin}–{def.RuleProps?.CountMax} of its {dealt} clouds anew");
+            TileDef chosen = def;
+            b.Pressed += () => ArmTile(chosen);
+            flow.AddChild(b);
+            _ruleTiles[def.Id] = b;
+        }
+    }
+
+    /// <summary>A rule zone's swatch: diagonal hatching in its colour (the canvas draws zones so).</summary>
+    private static Texture2D Hatch(string hex)
+    {
+        const int n = 32;
+        Color c;
+        try { c = new Color(hex ?? "#DDA0DD"); } catch { c = new Color("DDA0DD"); }
+        Image image = Image.CreateEmpty(n, n, false, Image.Format.Rgba8);
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+                image.SetPixel(x, y, (x + y) % 8 < 3 ? c : c with { A = 0.25f });
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    /// <summary>The library follows the tool in hand: a terrain tool turns it to the tiles of the
+    /// realm in view, Objects back to the place it was on.</summary>
+    public void FollowTool(EditorState.EditorTool tool)
+    {
+        if (_placeList.Count == 0) return;
+        if (IsTerrainTool(tool) && Place?.Kind != LibraryPlaceKind.Tiles)
+        {
+            _objectPlace = Place?.Key;
+            SelectPlace(ObjectLibrary.TilesKey);
+        }
+        else if (tool == EditorState.EditorTool.Objects && Place?.Kind == LibraryPlaceKind.Tiles)
+        {
+            SelectPlace(_objectPlace ?? ObjectLibrary.AllKey);
+            _objectPlace = null;
+        }
     }
 
     /// <summary>Picks a family's variant (the variant strip): the tile shows it from now on and it is armed.</summary>
@@ -569,7 +717,9 @@ public sealed class ObjectPalettePanel
         SortedSet<string> tags = ObjectFacts.ColliderTagsOf(k);
         if (tags.Count > 0) more.Add("tags: " + string.Join(", ", tags));
         if (family.HasVariants) more.Add($"{family.Variants.Count} variants: " + string.Join(" · ", family.Variants.ConvertAll(x => x.Label)));
-        more.Add("click: pick it to place · or drag it onto the map");
+        more.Add(k.IsAdapter
+            ? "click: give it to the brush (paint it on the grid) · drag it onto the map to place it freely · ⚙: its collision"
+            : CanConfigure(k) ? "click: pick it to place · or drag it onto the map · ⚙: its collision (every copy)" : "click: pick it to place · or drag it onto the map");
         _previewMore.Text = string.Join("\n", more);
 
         Rect2 column = _root.GetGlobalRect();
@@ -707,10 +857,20 @@ public sealed class ObjectPalettePanel
         if (_scrub != null) _scrub.SetValueNoSignal(_state.MotionTime % 60.0);
         string armed = _state.ObjectBrushKind;
         string armedFamily = armed != null && ObjectKindRegistry.TryGet(armed, out ObjectKind k) ? k.FamilyId : null;
+        string brush = IsTerrainTool(_state.ActiveTool) ? _state.BrushDefId : null;
+        foreach ((string id, Button rule) in _ruleTiles)
+            if (GodotObject.IsInstanceValid(rule)) rule.SetPressedNoSignal(id == brush);
         foreach ((string key, (Button tile, LibraryEntry entry)) in _tiles)
         {
             if (!GodotObject.IsInstanceValid(tile)) continue;
-            tile.SetPressedNoSignal(key == armed || (key == entry.Family.Id && armedFamily == entry.Family.Id && entry.Family.VariantOf(armed) != null));
+            TileDef tileKind = entry.Variants.Count > 0 && entry.Variants[0].Kind.IsAdapter ? entry.Variants[0].Kind.AdapterTile : null;
+            if (tileKind != null)
+            {
+                tile.SetPressedNoSignal(tileKind.Id == brush);
+                tile.Modulate = AllowedOnLayer(tileKind) ? Colors.White : new Color(1f, 1f, 1f, 0.35f);
+            }
+            else
+                tile.SetPressedNoSignal(key == armed || (key == entry.Family.Id && armedFamily == entry.Family.Id && entry.Family.VariantOf(armed) != null));
             if (tile.GetChildCount() > 3 && tile.GetChild(3) is Button star)
             {
                 bool fav = Prefs.IsFavourite(entry.Family.Id);

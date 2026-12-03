@@ -12,9 +12,8 @@
   },
   "colliders": [
     {
-      "role": "solid",
-      "name": "block",
-      "shape": "polygon",
+      "role": "oneway",
+      "shape": "polyline",
       "points": [
         [
           -132.5,
@@ -23,27 +22,12 @@
         [
           131.5,
           -389
-        ],
-        [
-          131.5,
-          -357
-        ],
-        [
-          114.5,
-          -347
-        ],
-        [
-          111.5,
-          -1
-        ],
-        [
-          -132.5,
-          0
         ]
       ],
       "tags": [
         "rooftop"
-      ]
+      ],
+      "name": "block"
     }
   ],
   "replaces": [

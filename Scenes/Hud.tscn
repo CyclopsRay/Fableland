@@ -20,7 +20,7 @@ offset_top = 2.0
 offset_right = 220.0
 offset_bottom = 20.0
 theme_override_font_sizes/font_size = 12
-text = "v0.16.10"
+text = "v0.16.11"
 
 [node name="HpBar" type="Control" parent="."]
 script = ExtResource("12")
@@ -214,10 +214,10 @@ expand_mode = 1
 
 [node name="ShiftSlot" type="Control" parent="StatusCluster"]
 mouse_filter = 2
-offset_left = 54.85
-offset_top = 14.13
-offset_right = 90.85
-offset_bottom = 50.13
+offset_left = 50.85
+offset_top = 10.13
+offset_right = 94.85
+offset_bottom = 54.13
 
 [node name="Icon" type="TextureRect" parent="StatusCluster/ShiftSlot"]
 mouse_filter = 2
@@ -248,10 +248,10 @@ text = ""
 
 [node name="ESlot" type="Control" parent="StatusCluster"]
 mouse_filter = 2
-offset_left = 94.3
-offset_top = 34.7
-offset_right = 130.3
-offset_bottom = 70.7
+offset_left = 92.3
+offset_top = 32.7
+offset_right = 136.3
+offset_bottom = 76.7
 
 [node name="Icon" type="TextureRect" parent="StatusCluster/ESlot"]
 mouse_filter = 2

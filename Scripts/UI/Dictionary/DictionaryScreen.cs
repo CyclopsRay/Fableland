@@ -262,12 +262,17 @@ public partial class DictionaryScreen : Control
                 foreach (JsonNode part in parts)
                     sb.Append("    • [b]").Append(Esc(part?["name"]?.ToString())).Append(":[/b] ").Append(Text(part?["description"]?.ToString(), tree)).Append('\n');
             if (a["lore"] is JsonValue lore) sb.Append("    [i]").Append(Text(lore.ToString(), tree)).Append("[/i]\n");
+            // A label is a picture (2026-12-04: the skill labels, black and greys only); shown as it is.
             JsonArray labels = a["labels"] as JsonArray;
             sb.Append("    Labels: ").Append(labels == null || labels.Count == 0
-                ? Faint("(none yet: the label vocabulary is still to be designed)")
-                : Esc(string.Join(", ", labels.Select(l => l?.ToString())))).Append("\n\n");
+                ? Faint("(none)")
+                : string.Join(" ", labels.Select(l => LabelPicture(l?.ToString())))).Append("\n\n");
         }
     }
+
+    /// <summary>A label in the page: its picture at the HUD's size when it is there, else its path.</summary>
+    private static string LabelPicture(string path) =>
+        !string.IsNullOrEmpty(path) && ResourceLoader.Exists(path) ? $"[img=44x44]{path}[/img]" : Esc(path ?? "");
 
     private static string Unlock(string unlock)
     {

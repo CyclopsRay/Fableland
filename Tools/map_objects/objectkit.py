@@ -352,30 +352,94 @@ def _motion_from_art(m, kind_id, part=None, parts=None):
 # of a building. On a structure, a solid body (tagged tower or post) does not collide, and a solid
 # top (tagged dome, cap, chimney or dovecote) is a one-way — a dome's or cap's line keeps its
 # points, a chimney's or dovecote's box becomes its top edge. Props, rocks, walls and rims stay solid.
+# "Only walls block the way" (the owner, 2026-12-04; MapObjects.gdd, Decisions). A building's body
+# never blocks (2026-12-01: "buildings pass through"), and now neither does a plant, a pot, a prop,
+# a rim or a plinth: each keeps its top as a one-way you can stand on and walk through. What stays
+# solid is a wall: a collider tagged `wall` or `rock`, on a kind that is neither a building (a kind
+# with a roof, a balcony, a gallery, a dome …) nor a plant.
 PASS_THROUGH_BODY = {"tower", "post"}
-PASS_THROUGH_TOP = {"dome", "cap", "chimney", "dovecote"}
+WALL_TAGS = {"wall", "rock"}
+BUILDING_TOPS = {"rooftop", "roof", "balcony", "gallery", "dome", "eave", "cap", "chimney", "dovecote", "terrace"}
+TOP_FLOOR_PX = 24      # a top chain starts and ends where it leaves the shape's bottom band (the feet of its sides)
+TOP_TOL_PX = 2.0       # the chain is simplified at this tolerance (Douglas-Peucker)
 
 
-def pass_through(colliders, category):
-    """The colliders of a kind of this category with the buildings-pass-through rule applied."""
-    if category != "structure":
-        return colliders
+def is_building(colliders):
+    return any(set(c.get("tags") or []) & BUILDING_TOPS for c in colliders)
+
+
+def top_chain(points):
+    """The upper boundary of a closed polygon (kind frame, +y down), left to right: the chain between
+    its leftmost and rightmost corners that runs higher, without the stretches in the shape's bottom
+    band (the feet of its sides), simplified. Its steep stretches are walls of the shape, which a
+    one-way never holds, so a body walks through them."""
+    n = len(points)
+    if n < 3:
+        return [list(p) for p in points]
+    left = min(range(n), key=lambda i: (points[i][0], points[i][1]))
+    right = min(range(n), key=lambda i: (-points[i][0], points[i][1]))
+
+    def walk(step):
+        chain, i = [points[left]], left
+        while i != right:
+            i = (i + step) % n
+            chain.append(points[i])
+        return chain
+
+    a, b = walk(1), walk(-1)
+    chain = a if sum(p[1] for p in a) / len(a) <= sum(p[1] for p in b) / len(b) else b
+    bottom = max(p[1] for p in points)
+    keep = [i for i, p in enumerate(chain) if p[1] < bottom - TOP_FLOOR_PX]
+    if keep:
+        chain = chain[keep[0]: keep[-1] + 1]
+    chain = simplify([tuple(p) for p in chain], TOP_TOL_PX) if len(chain) > 2 else chain
+    return [[num(x), num(y)] for x, y in chain]
+
+
+def _as_top(c):
+    """A solid collider as the one-way along its top (its name and tags kept)."""
+    shape = c.get("shape")
+    if shape == "polygon":
+        pts = top_chain(c["points"])
+    elif shape == "rect":
+        (cx, cy), (w, h) = c["center"], c["size"]
+        pts = [[num(cx - w / 2), num(cy - h / 2)], [num(cx + w / 2), num(cy - h / 2)]]
+    elif shape == "polyline":
+        pts = c["points"]
+    else:
+        return None
+    if len(pts) < 2:
+        return None
+    out = {"role": "oneway", "shape": "polyline", "points": pts}
+    for key in ("tags", "name"):
+        if c.get(key):
+            out[key] = c[key]
+    return out
+
+
+def walls_only(colliders, category):
+    """A kind's colliders with "only walls block the way" applied (it covers the older
+    buildings-pass-through rule: a structure's tower and post bodies are dropped)."""
+    building = is_building(colliders)
     out = []
     for c in colliders:
         tags = set(c.get("tags") or [])
         if c.get("role") != "solid":
             out.append(c)
-        elif tags & PASS_THROUGH_BODY:
+        elif category == "structure" and tags & PASS_THROUGH_BODY:
             continue
-        elif tags & PASS_THROUGH_TOP and c.get("shape") == "polyline":
-            out.append(dict(c, role="oneway"))
-        elif tags & PASS_THROUGH_TOP and c.get("shape") == "polygon":
-            y = min(p[1] for p in c["points"])
-            xs = [p[0] for p in c["points"]]
-            out.append({"role": "oneway", "shape": "polyline", "points": [[min(xs), y], [max(xs), y]], "tags": c.get("tags")})
-        else:
+        elif tags & WALL_TAGS and not building and category != "plant":
             out.append(c)
+        else:
+            top = _as_top(c)
+            if top:
+                out.append(top)
     return out
+
+
+def pass_through(colliders, category):
+    """Kept for older callers: the rule is now `walls_only`."""
+    return walls_only(colliders, category)
 
 
 def kind_from_art(sidecar_path, realm="vk", realm_dir="VanillaKingdom"):
@@ -475,6 +539,10 @@ def main(argv=None):
     fa.add_argument("sidecar")
     fa.add_argument("--out", help="default: <name>.object.json beside the sidecar")
 
+    wo = sub.add_parser("walls-only", help="apply 'only walls block the way' to kind files in place")
+    wo.add_argument("kinds", nargs="+")
+    wo.add_argument("--dry", action="store_true", help="print what would change, write nothing")
+
     a = sub.add_parser("add")
     a.add_argument("kind")
     a.add_argument("--role", required=True)
@@ -512,6 +580,24 @@ def main(argv=None):
         write_kind(out, kind)
         print(f"wrote {out}: {len(kind['colliders'])} colliders, {len(kind.get('parts', []))} parts, "
               f"{len(kind.get('sockets', []))} sockets")
+        return 0
+
+    if args.cmd == "walls-only":
+        for path in args.kinds:
+            kind = read_kind(path)
+            before = json.dumps(kind)
+            kind["colliders"] = walls_only(kind.get("colliders", []), kind.get("category"))
+            for part in kind.get("parts", []) or []:
+                if part.get("colliders"):
+                    part["colliders"] = walls_only(part["colliders"], kind.get("category"))
+            if json.dumps(kind) == before:
+                continue
+            solid = sum(1 for c in kind["colliders"] if c.get("role") == "solid")
+            print(f"{'would change' if args.dry else 'wrote'} {path}: "
+                  f"{', '.join(c['role'] + ':' + ','.join(c.get('tags') or []) for c in kind['colliders'])}"
+                  f" ({solid} solid left)")
+            if not args.dry:
+                write_kind(path, kind)
         return 0
 
     if args.cmd == "new":

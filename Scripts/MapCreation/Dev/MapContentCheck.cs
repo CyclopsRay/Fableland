@@ -51,6 +51,7 @@ public partial class MapContentCheck : Node
             RunObjectSelfTests();
             CheckObjectKindAssets();
             CheckObjectMaps();
+            CheckRuleZones();
             CheckObjectParity();
             CheckMotionParity();
             CheckVkMotion();
@@ -59,6 +60,7 @@ public partial class MapContentCheck : Node
             await ProbeMotion();
             await ProbeVkRide();
             await ProbeBehaviours();
+            await ProbeWallsAndFountain();
         }
         catch (Exception e)
         {

@@ -565,6 +565,10 @@ def cloud_court_heavens():
         f.put("softvolume.pl_cloud_trail", x, y, flip=(x > 28))
     for x, y in ((21, 18), (33, 18), (14, 12), (40, 12), (22, 6), (32, 6)):
         f.put("softvolume.pl_cloud_small", x, y)
+    # Two zones high in the corners, over the perches: every fight deals the court's clouds there
+    # anew (MapCreation.gdd §6; the owner, 2026-12-04: clouds are for those who climb).
+    f.fill("rule.pl_cloudZone", 2, 1, 8, 6)
+    f.fill("rule.pl_cloudZone", 47, 1, 53, 6)
 
     for x, y in ((23, 15), (31, 15), (11, 8), (43, 8)):                 # frost pearls on the perches worth holding
         f.stand("hazard.pl_frost_pearl", x, y)

@@ -476,6 +476,9 @@ public partial class GameManager : Node2D
             mapPath = ProjectSettings.GlobalizePath(mapPath);
         MapDocument document = CombatMapCatalog.LoadDocument(mapPath);
         if (document == null) return false;
+        // MapCreation.gdd §6: the map's rule zones deal this fight's clouds from the node's own
+        // stream — the same run and node deal the same, another node on the same map others.
+        document = RuleResolver.ForPlay(document, (_rng ?? new DetRandom("debug-arena")).Sub("rules:" + document.Id), out _);
 
         ClearChildren(_world);
         ClearChildren(_hazards);

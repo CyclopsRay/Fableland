@@ -270,18 +270,23 @@ public sealed class ObjectTool : ToolBase
     }
 
     /// <summary>Every object under the point, topmost first.</summary>
-    public List<PlacedObject> StackAt(MapLayerData layer, Vector2 world)
+    public List<PlacedObject> StackAt(MapLayerData layer, Vector2 world) => StackAt(State, View, layer, world);
+
+    /// <summary>Every object under the point, topmost first: by opaque art, or by collider with the
+    /// overlay on (markers and art-less greyboxes always). The Eraser and the Eyedropper ask it too
+    /// (v0.16.11), so every tool sees the same object under the cursor.</summary>
+    public static List<PlacedObject> StackAt(EditorState state, GridView view, MapLayerData layer, Vector2 world)
     {
         var stack = new List<PlacedObject>();
-        if (layer?.Objects == null) return stack;
+        if (layer?.Objects == null || view == null) return stack;
         Dictionary<string, PlacedObject> index = ObjectPlacement.Index(layer);
-        var byCollider = new HashSet<PlacedObject>(ObjectEditing.PickByCollider(layer, new MapPoint(world.X, world.Y), 6f / View.Zoom));
+        var byCollider = new HashSet<PlacedObject>(ObjectEditing.PickByCollider(layer, new MapPoint(world.X, world.Y), 6f / view.Zoom));
         for (int i = layer.Objects.Count - 1; i >= 0; i--)
         {
             PlacedObject o = layer.Objects[i];
             if (o == null || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind)) continue;
-            bool art = View.ArtOpaqueAt(o, kind, ObjectPlacement.FrameOf(o, index), world);
-            bool shapes = byCollider.Contains(o) && (State.ShowEffectAreas || kind.Art == null || kind.IsMarker);
+            bool art = view.ArtOpaqueAt(o, kind, ObjectPlacement.FrameOf(o, index), world);
+            bool shapes = byCollider.Contains(o) && (state.ShowEffectAreas || kind.Art == null || kind.IsMarker);
             if (art || shapes) stack.Add(o);
         }
         return stack;

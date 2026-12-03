@@ -602,6 +602,20 @@ seed ⇒ same map). Mechanism: **rules are ground into tiles**, as designed.
 - Editor support: **"Preview generation"** button (top bar) rolls a scratch seed and
   renders the outcome semi-transparent; press again to reroll; Esc clears. Rule zones
   render as a hatched overlay in their rule color.
+- **Dealt in every fight (v0.16.11, 2026-12-04).** Until then only the editor's two buttons resolved
+  zones; the arena skipped rule tiles, so a zone did nothing in a run and no shipped map had one. Now the
+  arena builds the map `RuleResolver.ForPlay` returns — a copy with the dealt pieces, from the node's own
+  stream (`rules:<mapId>` under the arena's), so the same run and node deal the same sky and another node
+  on the same map another — and the editor's ▶ Play deals the preview's roll, or a fresh one.
+- **A zone may deal objects (v0.16.11).** A spawn table names tile kinds or object kinds; an object's
+  footprint is its art's box in whole metres, and a dealt object is laid with that box on the spawn's
+  cells. The Cloud Zone (`rule.cloudZone`, Vanilla Kingdom) deals the realm's cloud objects — `vk.cloud_s`,
+  `_s_b` ×3, `_m`, `_m_b` ×2, `_l`, `_l_b` ×1, 2–4 a zone, reserve 9 × 4 — each a temporary one-way that
+  holds you 1.5 s. Cloud Court has its own (`rule.pl_cloudZone`: its wisps, clouds and trailing banks).
+  A zone never deals into terrain or into an object's art (the resolver counts objects' boxes as taken).
+  Every VK map has zones in its sky within a jump of its high places, and the Cloud Court two in its
+  upper corners (`build_vk_maps.cloud_zones`, `mapkit.ObjectMap.rule_zone`). The editor's Generate
+  commits dealt objects as objects (one undo step).
 
 The beach `rule.cloudZone` table contains all three distinct cloud defs:
 `cloud1x1` (weight 1), `cloud2x1` (weight 3), and `cloud3x2` (weight 1).

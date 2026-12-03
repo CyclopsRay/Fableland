@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Godot;
+using Fableland.Map;
 using Fableland.MapCreation.Data;
 using Fableland.MapCreation.Playtest;
 using Fableland.MapCreation.Runtime;
@@ -487,7 +488,10 @@ public partial class MapContentCheck
     /// perch) and high enough that sliding off it is a clear drop.</summary>
     private static Vector2? SteepSide(SampledCollider c)
     {
-        MapPoint[] line = c.Form == SampledForm.Polygon ? TopChain(c.Points) : c.Points;
+        // Measured on the outline sampled every 8 px: a one-way cone drawn with five corners
+        // (v0.16.11, "only walls block") has no point between its tip and its eaves, and the
+        // window would span the tip.
+        MapPoint[] line = Dense(c.Form == SampledForm.Polygon ? TopChain(c.Points) : c.Points, 8f);
         var steep = new List<MapPoint>();
         for (int i = 0; i < line.Length; i++)
         {
@@ -502,6 +506,21 @@ public partial class MapContentCheck
         steep.Sort((a, b) => a.Y.CompareTo(b.Y));
         MapPoint upper = steep[steep.Count / 3];   // a third of the way down the steep stretch
         return new Vector2(upper.X, upper.Y);
+    }
+
+    /// <summary>A polyline with points added so no step is longer than <paramref name="step"/> px.</summary>
+    private static MapPoint[] Dense(MapPoint[] line, float step)
+    {
+        if (line == null || line.Length < 2) return line;
+        var dense = new List<MapPoint> { line[0] };
+        for (int i = 1; i < line.Length; i++)
+        {
+            MapPoint a = line[i - 1], b = line[i];
+            int n = Math.Max(1, (int)MathF.Ceiling(a.DistanceTo(b) / step));
+            for (int k = 1; k <= n; k++)
+                dense.Add(new MapPoint(a.X + (b.X - a.X) * k / n, a.Y + (b.Y - a.Y) * k / n));
+        }
+        return dense.ToArray();
     }
 
     /// <summary>The part of a polygon's outline that faces up: its points sorted by x, each the
@@ -1085,6 +1104,191 @@ public partial class MapContentCheck
         }
         finally
         {
+            if (IsInstanceValid(playtest)) playtest.QueueFree();
+            await Ticks(1);
+            Engine.PhysicsTicksPerSecond = ticksBefore;
+            Engine.TimeScale = scaleBefore;
+        }
+    }
+
+    // ---------------------------------------------------------------- rule zones (MapCreation.gdd §6, v0.16.11)
+
+    /// <summary>Every shipped map's rule zones deal for a fight (the owner, 2026-12-04: the clouds
+    /// are "important parts of the map to interact"): over eight seeds each map deals at least two
+    /// pieces, every one inside its layer and resolving; the seeds do not all deal alike; the same
+    /// seed deals the same; the map file itself is never changed. Built as the arena builds it, a
+    /// dealt VK cloud is a temporary cloud like the ones placed by hand.</summary>
+    private void CheckRuleZones()
+    {
+        string[] paths = Directory.GetFiles(ProjectSettings.GlobalizePath("res://Maps"), "*.json", SearchOption.TopDirectoryOnly);
+        Array.Sort(paths, StringComparer.Ordinal);
+        int maps = 0;
+        var lines = new List<string>();
+        foreach (string path in paths)
+        {
+            string name = Path.GetFileNameWithoutExtension(path);
+            MapDocument doc = MapJson.Load(path, out _);
+            if (doc == null || !RuleResolver.HasRuleZones(doc)) continue;
+            maps++;
+            int objectsBefore = MapDocumentQueries.ObjectCount(doc), tilesBefore = 0;
+            foreach (MapLayerData l in doc.Layers) tilesBefore += l?.Tiles?.Count ?? 0;
+            var deals = new HashSet<string>();
+            int min = int.MaxValue, max = 0;
+            for (int i = 0; i < 8; i++)
+            {
+                MapDocument play = RuleResolver.ForPlay(doc, new DetRandom($"zones:{name}:{i}"), out List<ResolvedSpawn> dealt);
+                min = Math.Min(min, dealt.Count);
+                max = Math.Max(max, dealt.Count);
+                deals.Add(string.Join(";", dealt.ConvertAll(d => $"{d.DefId}@{d.X},{d.Y}")));
+                foreach (ResolvedSpawn d in dealt)
+                {
+                    MapLayerData layer = doc.Layers[d.LayerIndex];
+                    bool known = RuleResolver.TryFootprint(d.DefId, out int w, out int h);
+                    Expect(known && d.X >= 0 && d.Y >= 0 && d.X + w <= layer.GridW && d.Y + h <= layer.GridH,
+                        $"{name}: a dealt {d.DefId} at ({d.X},{d.Y}) does not resolve or leaves its {layer.GridW}x{layer.GridH} layer");
+                }
+                if (i == 0)
+                {
+                    string again = string.Join(";", RuleResolver.ForPlay(doc, new DetRandom($"zones:{name}:0"), out List<ResolvedSpawn> same)
+                        is MapDocument ? same.ConvertAll(d => $"{d.DefId}@{d.X},{d.Y}") : new List<string>());
+                    Expect(again == string.Join(";", dealt.ConvertAll(d => $"{d.DefId}@{d.X},{d.Y}")), $"{name}: one seed dealt two different skies");
+                    Expect(MapDocumentQueries.ObjectCount(play) == objectsBefore + dealt.FindAll(d => RuleResolver.IsObjectSpawn(d.DefId)).Count,
+                        $"{name}: the fight's copy does not carry exactly the dealt objects");
+                }
+            }
+            int tilesAfter = 0;
+            foreach (MapLayerData l in doc.Layers) tilesAfter += l?.Tiles?.Count ?? 0;
+            Expect(MapDocumentQueries.ObjectCount(doc) == objectsBefore && tilesAfter == tilesBefore, $"{name}: dealing its zones changed the map itself");
+            Expect(min >= 2, $"{name}: a fight dealt only {min} pieces from its rule zones (every map deals at least two)");
+            Expect(deals.Count > 1, $"{name}: eight seeds dealt the same sky — its zones add no randomness");
+            lines.Add($"{name} {min}-{max}");
+        }
+        Expect(maps >= 15, $"rule zones: only {maps} shipped maps have cloud zones (every VK map and the Cloud Court have)");
+
+        // A dealt VK cloud, built as the arena builds it, is a temporary cloud like a placed one.
+        MapDocument beach = MapJson.Load(ProjectSettings.GlobalizePath("res://Maps/vk_sunset_beach.json"), out _);
+        if (beach != null)
+        {
+            MapDocument play = RuleResolver.ForPlay(beach, new DetRandom("zones:built"), out List<ResolvedSpawn> dealt);
+            var world = new Node2D();
+            var hazards = new Node2D();
+            CombatMapRuntime.Build(play, world, hazards);
+            int clouds = CountOf<TemporaryBehaviour>(world);
+            int placed = 0;
+            foreach (MapLayerData l in beach.Layers)
+                if (l?.Objects != null) foreach (PlacedObject o in l.Objects) if (o.Kind.StartsWith("vk.cloud", StringComparison.Ordinal)) placed++;
+            Expect(dealt.Count > 0 && clouds == placed + dealt.Count,
+                $"rule zones: the beach built with {dealt.Count} dealt clouds has {clouds} temporary clouds ({placed} placed by hand)");
+            world.Free();
+            hazards.Free();
+        }
+        GD.Print($"  zones    {maps} maps deal clouds from their rule zones, 8 seeds each (pieces min-max): {string.Join(" · ", lines)}");
+    }
+
+    private static int CountOf<T>(Node root) where T : Node
+    {
+        int n = root is T ? 1 : 0;
+        foreach (Node c in root.GetChildren()) n += CountOf<T>(c);
+        return n;
+    }
+
+    // ---------------------------------------------------------------- only walls block; the fountain bounces (v0.16.11)
+
+    /// <summary>The owner's two rules of 2026-12-04 on real kinds: a body walks through a crate
+    /// stack but not a stone wall; the fountain's water throws it up like the awning stall's roof
+    /// (12 m), and the stall's counter, under the roof, does not.</summary>
+    private async Task ProbeWallsAndFountain()
+    {
+        MapDocument doc = MapDocument.CreateNew("walls and fountain");
+        doc.Bounds = MapBounds.Sealed;
+        MapLayerData field = MapDocumentQueries.Battlefield(doc);
+        field.GridW = 64;
+        field.GridH = 30;
+        for (int x = 0; x < field.GridW; x++) field.Tiles.Add(new PlacedTile { DefId = "ground.stone", X = x, Y = 29 });
+        float floor = 29 * MapGrid.PixelsPerCell;
+        field.Objects = new List<PlacedObject>
+        {
+            new() { Id = "spawn", Kind = "core.spawn", X = Units.Px(3f), Y = floor },
+            new() { Id = "crates", Kind = "vk.crate_stack", X = Units.Px(10f), Y = floor },
+            new() { Id = "wall", Kind = "vk.stone_wall_low", X = Units.Px(22f), Y = floor },
+            new() { Id = "fountain", Kind = "vk.fountain", X = Units.Px(36f), Y = floor },
+            new() { Id = "stall", Kind = "vk.awning_stall", X = Units.Px(54f), Y = floor },
+        };
+        Expect(ObjectKindRegistry.TryGet("vk.crate_stack", out _) && ObjectKindRegistry.TryGet("vk.fountain", out _) &&
+               ObjectKindRegistry.TryGet("vk.awning_stall", out _), "walls probe: a kind it places is missing");
+        if (!ObjectKindRegistry.TryGet("vk.stone_wall_low", out ObjectKind wallKind)) { Expect(false, "walls probe: vk.stone_wall_low is missing"); return; }
+        SampledCollider wallShape = ColliderSampling.Sample(wallKind.Colliders[0], wallKind.Colliders[0].Role, out _);
+        Expect(wallShape != null && wallKind.Colliders[0].Role == ColliderRoles.Solid, "walls probe: the stone wall's collider is not a solid");
+        if (wallShape == null) return;
+        float wallLeft = Units.Px(22f) + MapGeometry.Bounds(wallShape.Points).MinX;
+
+        InputDefaults.Ensure();
+        int ticksBefore = Engine.PhysicsTicksPerSecond;
+        double scaleBefore = Engine.TimeScale;
+        Engine.PhysicsTicksPerSecond = 60 * ProbeSpeedUp;
+        Engine.TimeScale = ProbeSpeedUp;
+        var playtest = new MapPlaytestController();
+        try
+        {
+            await Ticks(1);
+            playtest.Initialize(doc);
+            AddChild(playtest);
+            var body = playtest.GetNode("Entities").GetChild(0) as CharacterController;
+            Expect(body != null, "walls probe: the Playtest did not spawn a character");
+            if (body == null) return;
+            await Ticks(3);
+            (_, float feet) = BodyExtent(body);
+
+            // Walk right from 6 m for 2.5 s: through the crates, then up against the wall.
+            body.GlobalPosition = new Vector2(Units.Px(6f), floor - feet - 2f);
+            body.Velocity = Vector2.Zero;
+            await Ticks(10);
+            Input.ActionPress("move_right");
+            float pastCrates = float.NaN;
+            for (int i = 0; i < 150; i++)
+            {
+                await Ticks(1);
+                if (float.IsNaN(pastCrates) && body.GlobalPosition.X > Units.Px(12f)) pastCrates = i / 60f;
+            }
+            Input.ActionRelease("move_right");
+            float stoppedAt = body.GlobalPosition.X;
+            bool onFloor = MathF.Abs(body.GlobalPosition.Y + feet - floor) < Units.Px(0.3f);
+            Expect(!float.IsNaN(pastCrates) && onFloor,
+                $"walls probe: a body walking on the floor must pass through the crate stack (past it: {(float.IsNaN(pastCrates) ? "never" : pastCrates.ToString("0.0") + " s")}, on the floor {onFloor})");
+            Expect(stoppedAt < wallLeft && stoppedAt > wallLeft - Units.Px(1.5f),
+                $"walls probe: the stone wall must stop a walking body (it stopped at {Metres(stoppedAt)} m; the wall starts at {Metres(wallLeft)} m)");
+
+            // Landing on the fountain's water, the stall's roof and the stall's counter.
+            async Task<float> Rise(float x, float surfaceY, float dropM = 0.4f)
+            {
+                // A teleport keeps the body's own vertical speed (a throw in progress): let it come
+                // down on the open floor first, where landing clears it.
+                body.GlobalPosition = new Vector2(Units.Px(3f), floor - feet - 2f);
+                body.Velocity = Vector2.Zero;
+                for (int i = 0; i < 240 && !(body.IsOnFloor() && MathF.Abs(body.Velocity.Y) < 1f); i++) await Ticks(1);
+                await Ticks(5);
+                body.GlobalPosition = new Vector2(x, surfaceY - feet - Units.Px(dropM));
+                body.Velocity = Vector2.Zero;
+                float apex = float.MaxValue;
+                for (int i = 0; i < 160; i++)
+                {
+                    await Ticks(1);
+                    apex = MathF.Min(apex, body.GlobalPosition.Y + feet);
+                }
+                return (surfaceY - apex) / Units.PixelsPerMeter;
+            }
+            float water = await Rise(Units.Px(36f) + Units.Px(3.5f), floor - 168f);
+            float roof = await Rise(Units.Px(54f), floor - 249f);
+            float counter = await Rise(Units.Px(54f), floor - 100f, 0.1f);   // 2.3 m under the roof: a 2 m body fits
+            Expect(MathF.Abs(water - 12f) <= 0.8f, $"fountain probe: the fountain's water threw a body {water:0.##} m (12 ± 0.8, as the stall's roof)");
+            Expect(MathF.Abs(roof - 12f) <= 0.8f, $"fountain probe: the awning stall's roof threw a body {roof:0.##} m (its launchM is 12)");
+            Expect(counter < 1f, $"fountain probe: the awning stall's counter threw a body {counter:0.##} m (only its roof bounces)");
+            GD.Print($"  objects  walls and fountain: through the crates in {pastCrates:0.0} s, stopped by the wall at {Metres(stoppedAt)} m · " +
+                     $"fountain water {water:0.#} m · stall roof {roof:0.#} m · counter {counter:0.#} m");
+        }
+        finally
+        {
+            Input.ActionRelease("move_right");
             if (IsInstanceValid(playtest)) playtest.QueueFree();
             await Ticks(1);
             Engine.PhysicsTicksPerSecond = ticksBefore;

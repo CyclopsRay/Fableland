@@ -617,6 +617,20 @@ class ObjectMap:
                     layer.put(def_id, cx, r)
         return layer
 
+    def rule_zone(self, x0, x1, h0, h1, rule="rule.cloudZone", layer=None):
+        """A rule zone (MapCreation.gdd §6): `rule` painted over every free 1 m cell of the layer
+        from x0 to x1 metres east and h0 to h1 metres up — sky where every fight deals its clouds
+        anew (`RuleResolver.ForPlay`: 2-4 of the realm's clouds a zone, never into terrain or into
+        an object's art). Two zones apart deal apart: leave a cell between them. Returns the cells."""
+        layer = layer or self.battlefield
+        n = 0
+        for r in range(self.row(h1), self.row(h0)):
+            for cx in range(int(x0), int(x1)):
+                if 0 <= cx < layer.grid_w and 0 <= r < layer.grid_h and layer.free(cx, r):
+                    layer.put(rule, cx, r)
+                    n += 1
+        return n
+
     # ---------------------------------------------------------------- objects
 
     def _new_id(self, oid):

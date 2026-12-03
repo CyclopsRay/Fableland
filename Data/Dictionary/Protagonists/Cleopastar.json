@@ -34,7 +34,9 @@
       "input": "skill1",
       "name": "Nut's Decree",
       "description": "She raises her cane and names a point: every resting star glides toward it and on along its line, speeding up and hitting harder the longer it flies, and throwing foes back. Repeated hits of one volley on one target are weaker. A shining sun goes too, shot like a star, unless she names the sun itself, which feeds it the stars instead.",
-      "labels": [],
+      "labels": [
+        "res://Assets/Sprites/Protagonists/Cleopastar/UI/Labels/skill1.svg"
+      ],
       "numbers": "skill1"
     },
     {
@@ -42,7 +44,9 @@
       "input": "skill2",
       "name": "Eye of Ra",
       "description": "The star nearest her aim becomes a sun. For {shots.sun.lifeSec} it catches resting stars, which drift in and graze the foes they pass; it pulls nearby foes toward its heart; and every star it absorbs makes it bigger, wider and stronger. Press again, let it run out, or shoot it into something, and it flares: a few quick ticks that hurt, stun, finish off the nearly dead, and throw foes out at the end.",
-      "labels": [],
+      "labels": [
+        "res://Assets/Sprites/Protagonists/Cleopastar/UI/Labels/skill2.svg"
+      ],
       "lore": "Each dawn Ra rises and the stars vanish into his light.",
       "numbers": "skill2"
     },

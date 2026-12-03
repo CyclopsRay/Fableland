@@ -12,13 +12,9 @@
   },
   "colliders": [
     {
-      "role": "solid",
-      "shape": "polygon",
+      "role": "oneway",
+      "shape": "polyline",
       "points": [
-        [
-          -284,
-          0
-        ],
         [
           -283.5,
           -48
@@ -126,10 +122,6 @@
         [
           274.5,
           -50
-        ],
-        [
-          275,
-          0
         ]
       ],
       "tags": [

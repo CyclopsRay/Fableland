@@ -214,8 +214,9 @@ those come from the numbers source.
 "signatureItems": ["pome_bravery", "pome_seed"]
 ```
 
-- **`labels` is the owner's placeholder.** Skill labels are not designed yet, so every protagonist
-  ability carries an empty array. The viewer shows an empty label row; nobody invents a vocabulary.
+- **`labels` are pictures (2026-12-04; Docs/Dictionary.gdd §3).** A protagonist's skill 1 and skill 2 each
+  name their label, an SVG in black, greys and transparency only that the HUD shows on its slot; every other
+  ability keeps `[]` until the owner asks for its label.
 - **`input`** is the input action, not a key: the viewer asks the InputMap for the key, so
   rebinding never stales the dictionary.
 - **`numbers`** on an ability names its section of the numeric file.

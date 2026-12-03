@@ -22,6 +22,94 @@ using Fableland.Map;
 /// </summary>
 public static class RuleResolver
 {
+    /// <summary>A spawn-table entry's footprint in cells: a tile kind's own, or an object kind's
+    /// art box rounded up to whole metres (v0.16.11: a zone may deal objects — the Vanilla
+    /// Kingdom's clouds are objects). False for a rule, an unknown id or an art-less kind.</summary>
+    public static bool TryFootprint(string id, out int w, out int h)
+    {
+        w = h = 0;
+        if (string.IsNullOrEmpty(id)) return false;
+        if (TileRegistry.TryGet(id, out TileDef def))
+        {
+            if (def.Category == TileCategory.Rule) return false;
+            w = def.FootprintW;
+            h = def.FootprintH;
+            return w > 0 && h > 0;
+        }
+        if (!ObjectKindRegistry.TryGet(id, out ObjectKind kind) || ObjectCatalogue.BoxOf(kind) is not float[] box) return false;
+        float cell = MapGrid.PixelsPerCell;
+        w = Math.Max(1, (int)Math.Ceiling((box[2] - box[0]) / cell - 1e-3f));
+        h = Math.Max(1, (int)Math.Ceiling((box[3] - box[1]) / cell - 1e-3f));
+        return true;
+    }
+
+    /// <summary>True when a spawn-table entry names an object kind (not a tile kind).</summary>
+    public static bool IsObjectSpawn(string id) =>
+        !string.IsNullOrEmpty(id) && !TileRegistry.TryGet(id, out _) && ObjectKindRegistry.TryGet(id, out _);
+
+    /// <summary>The object a dealt spawn of an object kind becomes: its art box laid into the
+    /// spawn's cells, the box's top-left on the anchor cell. Null for a tile spawn.</summary>
+    public static PlacedObject ObjectFor(ResolvedSpawn spawn, string id)
+    {
+        if (spawn == null || !IsObjectSpawn(spawn.DefId) || !ObjectKindRegistry.TryGet(spawn.DefId, out ObjectKind kind)) return null;
+        if (ObjectCatalogue.BoxOf(kind) is not float[] box) return null;
+        float cell = MapGrid.PixelsPerCell;
+        return new PlacedObject { Id = id, Kind = kind.Id, X = spawn.X * cell - box[0], Y = spawn.Y * cell - box[1] };
+    }
+
+    /// <summary>True when some layer of the map has a rule zone painted.</summary>
+    public static bool HasRuleZones(MapDocument doc)
+    {
+        if (doc?.Layers == null) return false;
+        foreach (MapLayerData layer in doc.Layers)
+            if (layer?.Tiles != null)
+                foreach (PlacedTile t in layer.Tiles)
+                    if (t != null && TileRegistry.TryGet(t.DefId, out TileDef def) && def.Category == TileCategory.Rule) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// GDD §6 — the map as a fight plays it: every rule zone dealt from <paramref name="rng"/> (the
+    /// arena passes the run's stream for the node, so the same run and node deal the same clouds and
+    /// another node on the same map deals others; the Playtest a fresh seed, or the preview's).
+    /// Dealt tiles join their layer's tiles, dealt objects its objects (ids <c>rz1</c>, <c>rz2</c> …).
+    /// The document passed in is never changed: a map with zones is copied (its layers' lists, not
+    /// the pieces in them), one without is returned as it is.
+    /// </summary>
+    public static MapDocument ForPlay(MapDocument doc, DetRandom rng, out List<ResolvedSpawn> dealt)
+    {
+        dealt = new List<ResolvedSpawn>();
+        if (doc?.Layers == null || rng == null || !HasRuleZones(doc)) return doc;
+        List<ResolvedSpawn> spawns = Resolve(doc, rng, out _);
+        if (spawns.Count == 0) return doc;
+
+        MapDocument copy = doc.CopyForPlay();
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (MapLayerData layer in copy.Layers)
+            if (layer?.Objects != null)
+                foreach (PlacedObject o in layer.Objects)
+                    if (o?.Id != null) ids.Add(o.Id);
+        int next = 1;
+        foreach (ResolvedSpawn spawn in spawns)
+        {
+            if (spawn.LayerIndex < 0 || spawn.LayerIndex >= copy.Layers.Count || copy.Layers[spawn.LayerIndex] == null) continue;
+            MapLayerData layer = copy.Layers[spawn.LayerIndex];
+            if (!IsObjectSpawn(spawn.DefId))
+            {
+                layer.Tiles.Add(new PlacedTile { DefId = spawn.DefId, X = spawn.X, Y = spawn.Y });
+                dealt.Add(spawn);
+                continue;
+            }
+            while (ids.Contains("rz" + next)) next++;
+            PlacedObject o = ObjectFor(spawn, "rz" + next);
+            if (o == null) continue;
+            ids.Add(o.Id);
+            (layer.Objects ??= new List<PlacedObject>()).Add(o);
+            dealt.Add(spawn);
+        }
+        return copy;
+    }
+
     public static List<ResolvedSpawn> Resolve(MapDocument doc, DetRandom rng, out List<string> warnings)
     {
         warnings = new List<string>();
@@ -112,10 +200,7 @@ public static class RuleResolver
                     continue;                                     // nothing fits at this block; another may
                 }
 
-                if (!TileRegistry.TryGet(chosenDefId, out var chosenDef)) continue;
-
-                int fw = chosenDef.FootprintW;
-                int fh = chosenDef.FootprintH;
+                if (!TryFootprint(chosenDefId, out int fw, out int fh)) continue;
 
                 // Reserve rect: ReserveW x ReserveH centered on the footprint, rounding the
                 // extra margin toward top-left (an odd leftover cell goes to the top/left
@@ -158,43 +243,60 @@ public static class RuleResolver
         return results;
     }
 
-    /// <summary>Pure regression guard for a one-cell Cloud Zone. The default cloud table
-    /// weights its 2x1 entry highest, so this verifies that impossible entries are filtered
-    /// before the weighted roll rather than starving the only fitting 1x1 cloud.</summary>
+    /// <summary>Pure regression guards. A Cloud Zone one small cloud wide must deal exactly that
+    /// cloud — impossible entries are filtered before the weighted roll rather than starving the
+    /// only fitting one; a zone deals the same for the same seed; an object standing in a zone
+    /// keeps its clouds out (v0.16.11: the zone deals the realm's cloud objects).</summary>
     public static List<string> SelfTest()
     {
         var failures = new List<string>();
-        var doc = new MapDocument
+        if (!TryFootprint("vk.cloud_s", out int sw, out int sh) || !TryFootprint("vk.cloud_l", out int lw, out _))
         {
-            Id = "rule-resolver-self-test",
-            Layers = new List<MapLayerData>
-            {
-                new()
-                {
-                    // A zone of 2 m x 2 m: four cells, and room for the smallest cloud only.
-                    Role = MapLayerData.RoleFarview,
-                    GridW = 2,
-                    GridH = 2,
-                    Tiles = new List<PlacedTile>
-                    {
-                        new() { DefId = "rule.cloudZone", X = 0, Y = 0 },
-                        new() { DefId = "rule.cloudZone", X = 1, Y = 0 },
-                        new() { DefId = "rule.cloudZone", X = 0, Y = 1 },
-                        new() { DefId = "rule.cloudZone", X = 1, Y = 1 },
-                    },
-                },
-            },
-        };
+            failures.Add("rule self-test: the realm's cloud kinds (vk.cloud_s, vk.cloud_l) have no footprint");
+            return failures;
+        }
 
-        // Several independent parent seeds exercise several child zone streams. Every
-        // resolution must keep the one fitting cloud even though the rule asks for 2..4.
+        // A zone exactly one small cloud wide (the smallest in the table) and as tall.
+        MapDocument Zone(int w, int h, List<PlacedObject> objects = null)
+        {
+            var layer = new MapLayerData { Role = MapLayerData.RoleBattlefield, GridW = w + 4, GridH = h + 4, Objects = objects };
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    layer.Tiles.Add(new PlacedTile { DefId = "rule.cloudZone", X = 2 + x, Y = 2 + y });
+            return new MapDocument { Id = "rule-resolver-self-test", Layers = new List<MapLayerData> { layer } };
+        }
+
+        MapDocument tight = Zone(sw, sh);
         for (int i = 0; i < 16; i++)
         {
-            List<ResolvedSpawn> results = Resolve(doc, new DetRandom("rule-fit-" + i), out _);
-            bool correct = results.Count == 1 && results[0].DefId == "softvolume.cloud1x1" &&
-                results[0].X == 0 && results[0].Y == 0;
-            if (!correct) failures.Add($"smallest Cloud Zone seed {i}: expected one cloud1x1, got {results.Count}");
+            List<ResolvedSpawn> results = Resolve(tight, new DetRandom("rule-fit-" + i), out _);
+            bool fits = results.Count == 1 && TryFootprint(results[0].DefId, out int w, out int h) &&
+                        results[0].X >= 2 && results[0].Y >= 2 && results[0].X + w <= 2 + sw && results[0].Y + h <= 2 + sh;
+            if (!fits) failures.Add($"a Cloud Zone one small cloud wide, seed {i}: expected one small cloud inside it, got {results.Count}" +
+                                    (results.Count == 1 ? $" ({results[0].DefId} at {results[0].X},{results[0].Y})" : ""));
         }
+
+        MapDocument wide = Zone(lw * 6, 6);
+        string a = string.Join(";", Resolve(wide, new DetRandom("same"), out _).ConvertAll(r => $"{r.DefId}@{r.X},{r.Y}"));
+        string b = string.Join(";", Resolve(wide, new DetRandom("same"), out _).ConvertAll(r => $"{r.DefId}@{r.X},{r.Y}"));
+        if (a != b || a.Length == 0) failures.Add($"a Cloud Zone must deal the same clouds for the same seed ('{a}' then '{b}')");
+
+        // An object whose art covers the whole zone keeps every cloud out.
+        if (ObjectKindRegistry.TryGet("vk.cloud_l", out ObjectKind big) && ObjectCatalogue.BoxOf(big) is float[] bigBox)
+        {
+            float cell = MapGrid.PixelsPerCell;
+            var cover = new PlacedObject { Id = "cover", Kind = big.Id, X = 2 * cell - bigBox[0], Y = 2 * cell - bigBox[1] };
+            int under = Resolve(Zone(lw, 1, new List<PlacedObject> { cover }), new DetRandom("covered"), out _).Count;
+            if (under != 0) failures.Add($"an object standing over a Cloud Zone must keep its clouds out (dealt {under})");
+        }
+
+        // The map as a fight plays it: the dealt clouds are objects on the zone's layer, the
+        // document itself untouched.
+        MapDocument play = ForPlay(wide, new DetRandom("play"), out List<ResolvedSpawn> dealt);
+        int before = wide.Layers[0].Objects?.Count ?? 0;
+        int after = play.Layers[0].Objects?.Count ?? 0;
+        if (dealt.Count == 0 || after != before + dealt.Count || play == wide)
+            failures.Add($"a fight's copy must carry the dealt clouds as objects ({dealt.Count} dealt, {after - before} placed) and leave the map alone");
 
         return failures;
     }
@@ -208,8 +310,8 @@ public static class RuleResolver
             foreach (var (defId, weight) in rule.SpawnTable)
             {
                 if (weight <= 0) continue;
-                if (!TileRegistry.TryGet(defId, out var def)) return 1;
-                step = Gcd(Gcd(step, def.FootprintW), def.FootprintH);
+                if (!TryFootprint(defId, out int w, out int h)) return 1;
+                step = Gcd(Gcd(step, w), h);
             }
         return Math.Max(1, step);
     }
@@ -218,7 +320,7 @@ public static class RuleResolver
     {
         if (table == null) return false;
         foreach (var (defId, weight) in table)
-            if (weight > 0 && TileRegistry.TryGet(defId, out _)) return true;
+            if (weight > 0 && TryFootprint(defId, out _, out _)) return true;
         return false;
     }
 
@@ -239,8 +341,8 @@ public static class RuleResolver
 
         foreach (var entry in table)
         {
-            if (entry.Weight <= 0 || !TileRegistry.TryGet(entry.DefId, out var def)) continue;
-            if (FootprintFitsZone(zoneCells, anchorX, anchorY, def.FootprintW, def.FootprintH))
+            if (entry.Weight <= 0 || !TryFootprint(entry.DefId, out int w, out int h)) continue;
+            if (FootprintFitsZone(zoneCells, anchorX, anchorY, w, h))
                 fitting.Add(entry);
         }
         return fitting;
@@ -273,22 +375,43 @@ public static class RuleResolver
         return table[^1].DefId; // unreachable in practice; defensive fallback
     }
 
-    /// <summary>Real (non-Rule) tiles' footprint cells for a layer. A Rule tile is an
-    /// invisible editor marker, not real occupying content — it is exactly the area zones
-    /// are allowed to fill, so it's excluded here.</summary>
+    /// <summary>Real (non-Rule) tiles' footprint cells for a layer, and the cells the art of its
+    /// objects covers (v0.16.11: a zone painted over a tower never deals a cloud into it). A Rule
+    /// tile is an invisible editor marker, not real occupying content — it is exactly the area
+    /// zones are allowed to fill, so it's excluded here; so are markers and art-less greyboxes.</summary>
     private static HashSet<(int x, int y)> BuildRealOccupancy(MapLayerData layer)
     {
         var set = new HashSet<(int x, int y)>();
-        if (layer?.Tiles == null) return set;
+        if (layer?.Tiles != null)
+            foreach (var tile in layer.Tiles)
+            {
+                if (!TileRegistry.TryGet(tile.DefId, out var def) || def.Category == TileCategory.Rule)
+                    continue;
 
-        foreach (var tile in layer.Tiles)
+                for (int dy = 0; dy < def.FootprintH; dy++)
+                    for (int dx = 0; dx < def.FootprintW; dx++)
+                        set.Add((tile.X + dx, tile.Y + dy));
+            }
+
+        if (layer?.Objects != null && layer.Objects.Count > 0)
         {
-            if (!TileRegistry.TryGet(tile.DefId, out var def) || def.Category == TileCategory.Rule)
-                continue;
-
-            for (int dy = 0; dy < def.FootprintH; dy++)
-                for (int dx = 0; dx < def.FootprintW; dx++)
-                    set.Add((tile.X + dx, tile.Y + dy));
+            Dictionary<string, PlacedObject> index = ObjectPlacement.Index(layer);
+            float cell = MapGrid.PixelsPerCell;
+            foreach (PlacedObject o in layer.Objects)
+            {
+                if (o == null || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind) || kind.IsMarker) continue;
+                if (ObjectCatalogue.BoxOf(kind) is not float[] box) continue;
+                ObjectFrame frame = ObjectPlacement.FrameOf(o, index, 0);
+                float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+                foreach (MapPoint corner in new[] { new MapPoint(box[0], box[1]), new MapPoint(box[2], box[1]), new MapPoint(box[0], box[3]), new MapPoint(box[2], box[3]) })
+                {
+                    MapPoint q = frame.Apply(corner);
+                    x0 = Math.Min(x0, q.X); y0 = Math.Min(y0, q.Y); x1 = Math.Max(x1, q.X); y1 = Math.Max(y1, q.Y);
+                }
+                for (int cy = (int)Math.Floor(y0 / cell); cy < (int)Math.Ceiling(y1 / cell); cy++)
+                    for (int cx = (int)Math.Floor(x0 / cell); cx < (int)Math.Ceiling(x1 / cell); cx++)
+                        set.Add((cx, cy));
+            }
         }
 
         return set;

@@ -12,20 +12,22 @@
   },
   "colliders": [
     {
-      "role": "solid",
-      "name": "tub",
-      "shape": "rect",
-      "center": [
-        0,
-        -22
-      ],
-      "size": [
-        118,
-        44
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -59,
+          -44
+        ],
+        [
+          59,
+          -44
+        ]
       ],
       "tags": [
         "rim"
-      ]
+      ],
+      "name": "tub"
     },
     {
       "role": "soft",

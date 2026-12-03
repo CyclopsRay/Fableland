@@ -35,7 +35,9 @@
       "input": "skill1",
       "name": "RANIBOBER",
       "description": "Hold to wind the tape back: she and every shot of her side travel back along their own paths, smoothly, faster the longer she holds, while foes, bosses and their shots stay in the present. While the tape rolls she takes {skill1.damageReductionShare} less damage, and what she takes is banked: her HP stands still until she arrives. Shoves and stuns do not take hold of her then. Let go to arrive: she gets back {skill1.healShare} of the HP she had lost between that point of her path and the moment the tape began to roll, the banked blows land, and every foe standing there is hurt and trapped. A short recovery follows.",
-      "labels": [],
+      "labels": [
+        "res://Assets/Sprites/Protagonists/Pixolotl/UI/Labels/skill1.svg"
+      ],
       "numbers": "skill1"
     },
     {
@@ -43,7 +45,9 @@
       "input": "skill2",
       "name": "SOBRECARGA",
       "description": "A click: her local time runs at {skill2.localTimeMult} for a few moments, so she moves, fires, reloads and recovers faster, and her bubbles fly faster too. It ends once she has hung {skill2.frameLimit} flags. She cannot Shift while it lasts.",
-      "labels": [],
+      "labels": [
+        "res://Assets/Sprites/Protagonists/Pixolotl/UI/Labels/skill2.svg"
+      ],
       "numbers": "skill2"
     },
     {

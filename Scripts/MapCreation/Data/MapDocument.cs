@@ -108,6 +108,16 @@ public sealed class MapDocument
     /// Canvas is NOT a layer.</summary>
     public List<MapLayerData> Layers { get; set; } = new();
 
+    /// <summary>A copy for one fight (<see cref="RuleResolver.ForPlay"/>): the document's fields,
+    /// and each layer copied with lists of its own, so pieces can be added to the copy without
+    /// touching this map. The pieces themselves are shared: never change one through the copy.</summary>
+    public MapDocument CopyForPlay()
+    {
+        var copy = (MapDocument)MemberwiseClone();
+        copy.Layers = Layers?.ConvertAll(l => l?.CopyForPlay());
+        return copy;
+    }
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement> Extra { get; set; }
 

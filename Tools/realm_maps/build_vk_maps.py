@@ -257,6 +257,16 @@ def near_water(m, x0, x1, surface):
         m.place(MIRROR, round(x0 + step * (i + 0.5), 3), surface + MIRROR_LINE - 4.0, layer=layer)
 
 
+def cloud_zones(m, *bands):
+    """The sky's cloud zones (the owner, 2026-12-04: the clouds are "important parts of the map to
+    interact, for those who can climb to the high place"): each band (x0, x1, h0, h1) in metres is
+    a rule zone where every fight deals two to four of the realm's clouds anew. A band starts within
+    a ground jump (8 m) of the map's high places — roofs, crowns, towers, a springboard's throw — and
+    the next band up within a jump of the one below."""
+    for x0, x1, h0, h1 in bands:
+        m.rule_zone(x0, x1, h0, h1)
+
+
 def drift(metres, period, mode="pingpong"):
     """A cloud's slow sideways drift: ±metres about its place, a whole swing per period."""
     d = metres * PX
@@ -339,6 +349,8 @@ def s1_sunset_beach():
     # waterline; the wave sweeps in from the sea (east) and hits everything below h 9.
     m.event("tsunami", From="east", SafeAboveM=9, CooldownSec=20,
             Trigger={"CalmSeconds": 25, "LingerZone": [62, 72], "LingerSeconds": 5})
+    # Above the drifting clouds (12-15.5 m): a band dealt anew every fight.
+    cloud_zones(m, (4, 35, 16, 21), (37, 68, 16, 21))
     return done(m)
 
 
@@ -386,6 +398,8 @@ def h1_windmill_hill():
     at_socket(m, "goal", "vk.grain_sacks", 21.6, 6, "destroy", for_=("destroy",), dh=0.71)
     at_socket(m, "goal", "vk.grain_sacks", 34.4, 6, "destroy", flip=True, for_=("destroy",), dh=0.71)
     at_socket(m, "goal", "vk.hay_cart", 42.5, 3, "destroy", flip=True, for_=("destroy",), dh=0.17)
+    # Clear of the sails' circle: over each pine (crowns 13 m) and up to the cap's height.
+    cloud_zones(m, (1, 15, 14, 21), (1, 15, 24, 30), (41, 55, 14, 21), (41, 55, 24, 30))
     return done(m)
 
 
@@ -441,6 +455,8 @@ def l1_fishermens_row():
     # Destroy: the three crab pots.
     for k, x in pots:
         at_socket(m, "goal", k, x, 0, "destroy", for_=("destroy",), dh=span(k, "pot")[2] - sock(k, "destroy")[1])
+    # Over the roofs (5-6 m).
+    cloud_zones(m, (3, 29, 8, 13), (31, 57, 8, 13))
     return done(m)
 
 
@@ -486,6 +502,8 @@ def b1_castle_sea_wall():
     m.marker("nest", 30.0, 8, foe="gull")
     at_socket(m, "perch", "vk.castle_tower", 53.5, 0, "goal")
     m.marker("perch", 46.5, span("vk.castle_annex", "rooftop")[2])
+    # Over the walk, between the gatehouse and the annex (tops at 6 m).
+    cloud_zones(m, (10, 26, 9, 15), (28, 44, 9, 15))
     return done(m)
 
 
@@ -556,6 +574,8 @@ def s2_harbour_quay():
     at_socket(m, "goal", "vk.market_stall", 13.7, 0, "destroy", for_=("destroy",), dh=-0.06)
     at_socket(m, "goal", "vk.crate_stack", 22.9, 0, "destroy", for_=("destroy",), dh=0.89)
     at_socket(m, "goal", "vk.bollard", 29.4, 0, "destroy", for_=("destroy",), dh=0.44)
+    # Over the stalls, the crane's jib and the harbour (roof and jib at 11 m).
+    cloud_zones(m, (8, 31, 12, 19), (33, 56, 12, 19))
     return done(m)
 
 
@@ -604,6 +624,8 @@ def l2_market_day():
     at_socket(m, "goal", "vk.awning_stall_b", 20.0, 0, "destroy", for_=("destroy",), dh=-0.39)
     at_socket(m, "goal", "vk.awning_stall_b", 40.0, 0, "destroy", flip=True, for_=("destroy",), dh=-0.37)
     goal(m, 4.2 - 0.6, 0, "destroy")
+    # Over the square: the awnings and the fountain throw you 12 m into it.
+    cloud_zones(m, (9, 29, 10, 18), (31, 51, 10, 18))
     return done(m)
 
 
@@ -651,6 +673,8 @@ def l3_pomegranate_orchard():
     at_socket(m, "goal", "vk.hay_cart", 3.3, 0, "destroy", for_=("destroy",), dh=0.17)
     at_socket(m, "goal", "vk.well", 57.6, 0, "destroy", for_=("destroy",), dh=-0.34)
     goal(m, 31.0 + 5.4, 0, "destroy")
+    # Over the crowns and the chapel (8 m).
+    cloud_zones(m, (3, 29, 10, 16), (31, 57, 10, 16))
     return done(m)
 
 
@@ -709,6 +733,8 @@ def h2_bell_terraces():
     at_socket(m, "goal", "vk.well", 22.6, 9, "destroy", for_=("destroy",), dh=-0.34)
     goal(m, 17.0, 6, "destroy")
     goal(m, W - 17.0, 6, "destroy")
+    # Beside the tower: over the pines (13 m), then up to the bell's gallery.
+    cloud_zones(m, (2, 20, 16, 23), (2, 20, 26, 32), (40, 58, 16, 23), (40, 58, 26, 32))
     return done(m)
 
 
@@ -766,6 +792,8 @@ def h3_arcade_canal():
     goal(m, 4.2, gallery + tub, "destroy")
     goal(m, 14.6, gallery + tub, "destroy")
     goal(m, 39.4, tub, "destroy")
+    # Over the arcade (7 m) and the canal; higher, over the houses' roofs (16 m).
+    cloud_zones(m, (3, 37, 10, 16), (18, 56, 18, 24))
     return done(m)
 
 
@@ -804,6 +832,8 @@ def b2_royal_garden():
     m.marker("nest", W - T - 6.6, 10, foe="gull")
     m.marker("perch", W - T + 2.0, 6)
     m.marker("perch", W - T - 11.0, span("vk.rose_arch", "arch")[2])
+    # Over the sunken garden: the gazebo's dome (10 m) and the plateaus (7 m) reach it.
+    cloud_zones(m, (8, 29, 12, 19), (31, 52, 12, 19))
     return done(m)
 
 
@@ -863,6 +893,7 @@ def s2_harbour_quay_compact():
     at_socket(m, "goal", "vk.market_stall", 13.7, 0, "destroy", for_=("destroy",), dh=-0.06)
     at_socket(m, "goal", "vk.crate_stack", 22.9, 0, "destroy", for_=("destroy",), dh=0.89)
     at_socket(m, "goal", "vk.bollard", 29.4, 0, "destroy", for_=("destroy",), dh=0.44)
+    cloud_zones(m, (8, 30, 12, 19), (32, 50, 12, 19))
     return done(m)
 
 
@@ -899,6 +930,7 @@ def l2_market_day_compact():
     at_socket(m, "goal", "vk.awning_stall_b", 18.4, 0, "destroy", for_=("destroy",), dh=-0.39)
     at_socket(m, "goal", "vk.awning_stall_b", 37.6, 0, "destroy", flip=True, for_=("destroy",), dh=-0.37)
     goal(m, 4.2 - 0.6, 0, "destroy")
+    cloud_zones(m, (8, 26, 10, 18), (30, 48, 10, 18))
     return done(m)
 
 
@@ -943,6 +975,7 @@ def h2_bell_terraces_compact():
     at_socket(m, "goal", "vk.well", WELL, 9, "destroy", for_=("destroy",), dh=-0.34)
     goal(m, 16.0, 6, "destroy")
     goal(m, W - 16.0, 6, "destroy")
+    cloud_zones(m, (3, 20, 14, 21), (3, 20, 23, 28), (36, 53, 14, 21), (36, 53, 23, 28))
     return done(m)
 
 
@@ -971,6 +1004,7 @@ def b2_royal_garden_compact():
     m.marker("nest", T + 7.4, 10, foe="gull")
     m.marker("perch", T - 2.5, 6)                                         # the west terrace, first
     m.marker("perch", T + 12.0, span("vk.rose_arch", "arch")[2])         # then the west rose arch
+    cloud_zones(m, (8, 24, 12, 19), (27, 44, 12, 19))
     return done(m)
 
 

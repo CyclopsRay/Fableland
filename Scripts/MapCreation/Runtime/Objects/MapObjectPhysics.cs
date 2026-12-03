@@ -91,6 +91,7 @@ public static class MapObjectPhysics
                     {
                         var bctx = new MapBehaviourContext { Object = o, Kind = kind, Def = def, Physics = physics, Hazards = hazards, LogTag = logTag, Motion = motion };
                         bctx.Built.AddRange(ctx.RootBuilt);
+                        bctx.Shapes.AddRange(ctx.RootShapes);
                         Node behaviour = MapBehaviourRegistry.Create(bctx);
                         if (behaviour == null) continue;
                         physics.AddChild(behaviour);
@@ -126,6 +127,11 @@ public static class MapObjectPhysics
 
         /// <summary>The current object's root colliders and the node each became (for its behaviours).</summary>
         public readonly List<(SampledCollider, Node)> RootBuilt = new();
+
+        /// <summary>The shapes each of those colliders became: one body holds every one-way of an
+        /// object, so a behaviour that names one collider tells its shapes apart (the stall's roof
+        /// from its counter).</summary>
+        public readonly List<(SampledCollider, CollisionShape2D)> RootShapes = new();
         public bool CollectingRoot;
     }
 
@@ -190,13 +196,13 @@ public static class MapObjectPhysics
             {
                 case ColliderRoles.Solid:
                     solid ??= Body(physics, name, "solid", origin, rotation, Units.LayerGround, result, pose, motion);
-                    AddShapes(solid, specs, oneWay: false, local);
+                    AddShapes(solid, specs, oneWay: false, local, ctx.CollectingRoot ? ctx.RootShapes : null, frame.Apply(world));
                     result.ShapeCount += specs.Count;
                     if (ctx.CollectingRoot) ctx.RootBuilt.Add((frame.Apply(world), solid));
                     break;
                 case ColliderRoles.OneWay:
                     oneWay ??= Body(physics, name, "oneway", origin, rotation, Units.LayerPlatform, result, pose, motion);
-                    AddShapes(oneWay, specs, oneWay: true, local);
+                    AddShapes(oneWay, specs, oneWay: true, local, ctx.CollectingRoot ? ctx.RootShapes : null, frame.Apply(world));
                     result.ShapeCount += specs.Count;
                     if (ctx.CollectingRoot) ctx.RootBuilt.Add((frame.Apply(world), oneWay));
                     break;
@@ -262,13 +268,15 @@ public static class MapObjectPhysics
         return body;
     }
 
-    private static void AddShapes(StaticBody2D body, List<MapCollisionSpec> specs, bool oneWay, SampledCollider source)
+    private static void AddShapes(StaticBody2D body, List<MapCollisionSpec> specs, bool oneWay, SampledCollider source,
+        List<(SampledCollider, CollisionShape2D)> record = null, SampledCollider recordAs = null)
     {
         foreach (MapCollisionSpec spec in specs)
         {
             var shape = new CollisionShape2D { Shape = spec.Shape, Position = spec.Position, OneWayCollision = oneWay };
             Tag(shape, source);
             body.AddChild(shape);
+            record?.Add((recordAs ?? source, shape));
         }
     }
 

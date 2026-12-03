@@ -200,6 +200,53 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The HUD's skill slots — two caveats (v0.16.11, the owner's v0.17 brief: "we cannot see the skill label, and the CD number is also gone")
+- **Godot's SVG import draws no text elements.** Symptom: the HUD's E slot was a plain brown disc — its icon spelled
+  "E" with an SVG text element, which ThorVG leaves out; the Shift slot was a generic ▶| glyph. Rule: an icon or a label
+  draws its letters in shapes (paths, rects), or a `Label` beside it carries the word (the slots now name their keys
+  from the InputMap). `SkillLabels.RuleProblems` refuses a text element in a label, and the HUD check reads the generic
+  E icon for one. Why: the importer rasterises shapes only; nothing warns.
+- **A label drawn only in black and greys needs a light ground on a dark HUD.** The labels' black outlines vanished on
+  the navy ring backing; each skill slot now has a light badge (`Hud.DressSkillSlot`), and the cooldown's seconds are
+  white with a black outline so they read over both the badge and the dark sweep. Why: a greyscale picture has no
+  colour to separate it from a dark ground — its contrast is all it has.
+
+### Map objects, rule zones and the editor — seven caveats (v0.16.11, the owner's v0.17 brief)
+- **One body holds every one-way of an object, so a behaviour bound to ONE collider must test the shape.** Symptom:
+  the awning stall's counter threw a body 12 m like its roof (`collider: 0` named the roof; the springboard took every
+  one-way and solid body of the object, and the roof and the counter share one `StaticBody2D`). Rule: a behaviour that
+  names its collider keeps that collider's shapes (`MapBehaviourContext.Shapes`, recorded by `MapObjectPhysics`) and
+  asks `KinematicCollision2D.GetColliderShape()`. Why: `MapObjectPhysics` builds one solid and one one-way body per
+  object and adds a shape per collider to it; the body alone cannot say which collider was landed on.
+- **A teleported fighter keeps its own vertical speed.** Symptom: a probe dropped a body 0.1 m above the stall's
+  counter and measured a 14.7 m throw — the body was still rising from the previous probe's springboard (its intent
+  velocity survives `GlobalPosition` and `Velocity = 0`) and flew up through the roof's one-way, landing on it. Rule:
+  between drops, let the body land on open floor first (`ProbeWallsAndFountain.Rise`). Why: `CharacterController`
+  keeps `_intentVel` and `_externalVel` apart and rebuilds `Velocity` from them every tick.
+- **A slope measured over a window needs points inside the window.** Symptom: the landing probe dropped a body on the
+  sea tower's cone TIP and called it a steep side that held it — the cone, now a one-way of five corners, had no point
+  between tip and eaves, so every "48 px window" spanned the apex. Rule: resample a line every 8 px before measuring
+  slopes over a window (`MapContentCheckObjects.Dense`). Why: a window built from neighbouring vertices is as wide as
+  the sparsest segment.
+- **Rule zones were dealt only by the editor — a fight never dealt them.** Symptom (the owner: "the previous rule zone
+  seems not widely used"): `CombatMapRuntime` skipped rule tiles, so a painted Cloud Zone did nothing in a run, and no
+  shipped map had one. Rule: the arena and the Playtest build the map `RuleResolver.ForPlay` returns (the arena from the
+  node's own stream, `_rng.Sub("rules:" + id)`), a COPY with the dealt pieces — never deal into the loaded document,
+  which may be shared. Why: generation lived in the editor's Preview and Generate buttons only (MapCreation.gdd §6
+  promised `hash(mapId, nodeSeed)` and nothing built it).
+- **A tile placed as an object caches its effect area.** Symptom: a tile kind's collision repainted with its ⚙ changed
+  its grid tiles but not its copies placed as objects, until the editor restarted (the "reflected to all the same
+  blocks" the owner asked for). Rule: after saving or clearing an effect area, `ObjectKindRegistry.InvalidateAdapters()`
+  (it now moves `Generation`, so facts and the catalogue are derived again) and `GridView.ForgetObjectLooks()`. Why: the
+  registry builds an adapter once per tile id and samples its geometry once; nothing called the invalidation that existed.
+- **An open dialog takes the keys.** Symptom: twelve object-editor steps failed at once — the check had opened the
+  effect-area painter (an `AcceptDialog`) and never closed it, so every key after it (O, M) went to the dialog and the
+  brush stayed in hand. Rule: a check that opens a dialog closes it (`MapEditor.CloseEffectPainter`) before pressing keys.
+  Why: an exclusive popup window receives the input `Input.ParseInputEvent` sends.
+- **A string the rule forbids can hide in a comment.** The generic E icon's own comment named the SVG text element it
+  avoids, and the label rule (a substring test) failed it. Write comments that describe the rule without spelling the
+  forbidden token, or parse the file instead of searching it.
+
 ### Boss PumpKing's numeric file — one caveat (v0.16.9, the `pumpking` session, step 2, landed)
 - **A boss that patched its kit with overrides moves the patch into its file, not into its class.** `HeadsPerThrow`
   and `HeadSpreadDegrees` were virtuals the boss overrode with consts, and `SoulCooldown` was written in `BeginFight`;

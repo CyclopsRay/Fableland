@@ -13,7 +13,7 @@ using Fableland.MapCreation.Runtime;
 /// reviewed — and regressions in art, parallax or draw order caught — without playing to it.
 /// `Tools/render_map_preview.py` is the fast offline approximation; this is the ground truth.
 ///
-///     Godot --path . res://Scenes/MapCreation/MapScreenshot.tscn -- --out=/abs/dir [--map=wulin]
+///     Godot --path . res://Scenes/MapCreation/MapScreenshot.tscn -- --out=/abs/dir [--map=wulin] [--deal=seed1,seed2]
 ///
 /// For each map it saves `&lt;map&gt;_spawn.png` (the opening screen, with Pomegraknight standing
 /// at the spawn for scale and contrast) and `_mid` / `_high` / `_far` views that exercise
@@ -25,11 +25,12 @@ public partial class MapScreenshot : Node2D
 
     public override async void _Ready()
     {
-        string outDir = null, only = null;
+        string outDir = null, only = null, deal = null;
         foreach (string arg in OS.GetCmdlineUserArgs())
         {
             if (arg.StartsWith("--out=")) outDir = arg.Substring("--out=".Length);
             else if (arg.StartsWith("--map=")) only = arg.Substring("--map=".Length);
+            else if (arg.StartsWith("--deal=")) deal = arg.Substring("--deal=".Length);
         }
         if (string.IsNullOrWhiteSpace(outDir))
         {
@@ -48,6 +49,14 @@ public partial class MapScreenshot : Node2D
             if (only != null && !name.Contains(only)) continue;
             MapDocument doc = MapJson.Load(path, out _);
             if (doc == null) continue;
+            // --deal=<seed>: the map's rule zones dealt as a fight deals them (MapCreation.gdd §6);
+            // several seeds, comma-separated, give a picture each (<map>_<seed>_<view>.png).
+            if (deal != null)
+            {
+                foreach (string seed in deal.Split(','))
+                    shots += await Capture(Fableland.MapCreation.Data.RuleResolver.ForPlay(doc, new Fableland.Map.DetRandom(seed), out _), name + "_" + seed, outDir);
+                continue;
+            }
             shots += await Capture(doc, name, outDir);
         }
 

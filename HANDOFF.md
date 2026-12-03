@@ -10,16 +10,70 @@ shelter, merged from a parallel session), **v0.12.10** (the plantation and the e
 altar in the hub's room), **v0.12.11** (PumpKing's ultimate, the Black Prison, merged from the
 other parallel session), **v0.12.12** (THE VOID's darkness — every item now has its behaviour)
 **v0.12.13** (the owner's answers: the Black Prison's size rule, silenced items, each
-fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0). **Replace this file at every hand-off:** it describes
+fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.16.10 (2026-12-03)
+## 0. Start here — v0.17.0 (2026-12-04)
+
+*The owner's v0.17 brief (2026-12-04): "In this version, we need to fix the UI bugs, and make sure everything
+works well" — the map editor's tools, the HUD's skill labels and cooldowns, buildings and plants that blocked
+the way, the fountain — "After changing everything, turn to ver 0.17". Built in one chat as v0.16.11, closed as
+v0.17.0. §0a is the v0.15–v0.16 line, §0b v0.14, §0c v0.13; §1 onward is older.*
+
+- **What changed, each from the owner's words** (records: `Migration.md` §0 0.16.11, `KNOWLEDGE.md` top two sections):
+  - **The map editor** (`MapObjects.gdd` §10a). "The objects can also move. So we don't need a separate move tool":
+    the rail is five icons; Objects takes V; with Marquee or Lasso a drag that starts on the tile selection moves it.
+    "Hover time … reduce to 1 s": `HoverName.Delay` 1.0. "The previous tiles and library function are the same. Make
+    them the same": one Library in every mode (`PalettePanel.cs` deleted) — a terrain tool turns it to ▦ Tiles, rule
+    zones first; a tile kind's click gives it to the brush, a drag places it freely. "Put a same button to the library,
+    so we can config the collision directly": ⚙ on every tile — an object kind's collider studio, a tile kind's effect
+    area. "The collision configuration should be reflected to all the same blocks": tile copies placed as objects now
+    read a repainted effect area at once (`InvalidateAdapters`, never called before). Found on the way: the Eraser and
+    the Eyedropper knew only tiles; they act on objects now.
+  - **Rule zones** ("designed to generate different clouds … important parts of the map to interact, for those who can
+    climb to the high place"): they were dealt only by the editor's buttons, never in a fight. `RuleResolver.ForPlay`
+    deals them in the arena (the node's own stream) and the Playtest; the Cloud Zone deals the VK cloud objects
+    (temporary one-ways); zones over the high places of all fourteen VK maps and in the Cloud Court's corners
+    (`rule.pl_cloudZone`). 2–10 clouds a fight, different each node (`MapCreation.gdd` §6).
+  - **The HUD** ("we cannot see the skill label, and the CD number is also gone"): the E icon's letter was SVG text,
+    which Godot never draws; the slots showed generic icons. Now each protagonist's own labels on Shift and E, on a light
+    badge under the key, the cooldown's seconds large and outlined (`Hud.cs`, `SkillLabels.cs`).
+  - **The skill labels** ("only black and grey, or transparent … make sure all the labels are readable. Also update the
+    dict"): ten pictograms drawn as code (`Tools/skill_labels/make_labels.py`), five inks; the dictionary's skill 1 and 2
+    name them (`Dictionary.gdd` §3), the viewer shows them, DictionaryCheck and the new HudCheck hold the rule.
+  - **Only walls block** ("architects that have rooftop … plants and trees, shouldn't block the way. Only walls should
+    block the way"): `objectkit.py walls-only` on 26 VK kinds; only `wall`/`rock` solids on kinds that are neither
+    buildings nor plants stay (low stone walls, shore rocks, the breakwater).
+  - **The fountain** ("its water should work the same as the merchant's roof"): both fountains' basins are 12 m
+    springboards; a springboard that names its collider bounces from it only (the stall's counter no longer throws).
+- **Decisions I took where the brief left room — the owner may want to look:**
+  - "Only walls" reaches props too: crates, barrels, sacks, bollards, crab pots, sandcastles and the upturned boat
+    are walked through now (they were "what you must jump over", 2026-12-01). The castle gatehouse counts as a
+    building (it has a rooftop), so the castle map is no longer a wall map; hedges count as plants.
+  - The garden fountain bounces too, at the same 12 m.
+  - The labels are vector pictograms made by a script (no image-model spend); a realm's version can recolour the five
+    inks or be painted from them.
+  - Tile kinds in the library: a click paints (the old palette's way), a drag still places one freely as an object.
+  - The zones' places (in `build_vk_maps.cloud_zones` calls): open sky within a jump of each map's high places.
+- **Where:** branch `claude/v0-16-ui-bugs-features-d9bf9e` (worktree of the same name) = v0.17.0, on top of
+  v0.16.10. `main`, `LocalTimeScale` and origin are at v0.16.10 `5c5019e`; push only on the owner's word (a plain
+  `git merge --ff-only` in the main checkout: this line touches neither `project.godot` nor the owner's untracked art).
+- **How to see it:** open this worktree as the Godot project (`Godot --headless --path . --import` first in a fresh
+  checkout); F5 for the arena's HUD; the title page's editor for the library. `MapScreenshot.tscn -- --out=<dir>
+  --map=vk_market_day --deal=A,B` pictures a map's dealt clouds; `HudCheck.tscn -- --shots=<dir>` the skill slots.
+- **Still open from v0.16** (§0a): the 17 `v16-*` decisions on https://claude.ai/artifact/7gdC2ri7dyLX6gsZ3DVs1L;
+  Pomegraknight's ultimate; PumpKing's head radius as `shots.head.radiusM`.
+- **Open from v0.17:** the owner's eye on the labels and the HUD badge; labels for the basic attack, ultimate and
+  arrival (still `[]`); rule zones for the realms with no cloud art; `AGENTS.md` lags `CLAUDE.md`'s verify list.
+- **Checks at v0.17.0** (scratch HOME, headless, one at a time): CHECKS
+
+## 0a. The v0.15 and v0.16 line as it landed (2026-12-02 → 12-03; it opened as "Start here — v0.16.10")
 
 *v0.15 is the owner's protagonist pass. Their brief (2026-12-02) ran as five parallel sessions ("You
 are in charge of everything … After that, let's discuss what decision you made"); the owner then
 answered every decision on the review page, and round 2 built their answers (v0.15.10–12).
-v0.15.12 is pushed; what came after is landed on the integrator branch and not pushed. §0a is the v0.14 line, §0b
-v0.13; §1 onward is older.*
+v0.15.12 is pushed; what came after is landed on the integrator branch and not pushed. Kept as written when v0.16.10 was
+the start (it was pushed the same day); §0 above is v0.17. §0b is the v0.14 line, §0c v0.13; §1 onward is older.*
 
 - **Now (2026-12-03): v0.16 is built and waits for the owner's review.** The owner's brief: "complete the 'dictionary' of
   everything … a numeric file for each identity (protagonist, boss, foes) … Suppose you are a senior game designer and
@@ -105,7 +159,7 @@ v0.13; §1 onward is older.*
 - **Usage:** Pro plan. Round 1 ran four Opus sessions, one Fable session and two Fable review
   agents; round 2 three sessions (two Opus, one Fable).
 
-## 0a. The v0.14 line as it landed — the editor rework, the VK art and the ten maps (2026-11-30 → 12-01)
+## 0b. The v0.14 line as it landed — the editor rework, the VK art and the ten maps (2026-11-30 → 12-01)
 
 *Kept as written while v0.14 ran (it opened as "Start here — v0.14.0"); §0 above is the state at v0.15.0.*
 
@@ -234,7 +288,7 @@ v0.13 line as it landed, kept for its details; §1 onward is older.*
 - **Usage:** Fable's weekly limit is used up until 2026-12-04 22:00 local; sessions run on Opus 5.5
   (a session started from an Opus session inherits it).
 
-## 0b. The v0.13 line as it landed — the art line, the owner's answers, each landing (2026-11-29/30)
+## 0c. The v0.13 line as it landed — the art line, the owner's answers, each landing (2026-11-29/30)
 
 *Written at v0.12.22 and brought up to date at each landing (now v0.13.7); §1 onward is as
 v0.12.21 left it, except the pilot's bullet in §1, the table and the check counts in §2, the

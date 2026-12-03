@@ -32,6 +32,28 @@ internal static class LoongTileSet
         yield return RealmTiles.Soft(Set, Dir, "softvolume.pl_cloud_trail", "Trailing Cloud", 8, 4, "#F4EAD4", "softvolume_pl_cloud_trail", CloudStagnation);
         yield return RealmTiles.Soft(Set, Dir, "softvolume.pl_cloud_small", "Cloud Wisp", 4, 2, "#F4EAD4", "softvolume_pl_cloud_small", CloudStagnation);
 
+        // GDD §6 (v0.16.11): a zone of the court's clouds, dealt anew for every fight
+        // (RuleResolver.ForPlay) — the wisps most, the trailing banks least.
+        yield return new TileDef
+        {
+            Id = "rule.pl_cloudZone", DisplayName = "Cloud Zone (rule)", Category = TileCategory.Rule, TileSet = Set,
+            AllowedRoles = LayerRoleMask.Any, EditorColor = "#DDA0DD",
+            RuleProps = new RuleProps
+            {
+                SpawnTable = new List<(string DefId, int Weight)>
+                {
+                    ("softvolume.pl_cloud_small", 3),
+                    ("softvolume.pl_cloud", 2),
+                    ("softvolume.pl_cloud_trail", 1),
+                },
+                CountMin = 2,
+                CountMax = 4,
+                ReserveW = 10,
+                ReserveH = 6,
+                Tags = System.Array.Empty<string>(),
+            },
+        };
+
         // The cold is the pearl and its rime, not the stand it sits on.
         yield return RealmTiles.Hazard(Set, Dir, "hazard.pl_frost_pearl", "Frost Pearl", 4, 2, "#7FD6EC", "hazard_pl_frost_pearl",
             "res://Scenes/FreezeHazard.tscn", ShapeDef.Circle(module, module * 0.42f, module * 0.40f));

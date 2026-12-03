@@ -42,7 +42,9 @@
       "input": "skill1",
       "name": "Blush",
       "description": "She sets herself on fire for {skill1.burnSec}, which switches her passive on, and readies one Fire Tornado.",
-      "labels": [],
+      "labels": [
+        "res://Assets/Sprites/Protagonists/Pomegraknight/UI/Labels/skill1.svg"
+      ],
       "numbers": "skill1"
     },
     {
@@ -50,7 +52,9 @@
       "input": "skill2",
       "name": "Pome Seed Eruption",
       "description": "Waves of pomegranate seeds burst upward and rain down around her, a zone nobody wants to stand in. The first seed of a wave to hit a target deals {shots.seed.firstHitDamage}; the rest of that wave only graze it, for {shots.seed.laterHitDamage}. While she burns, the seeds burn too: they set what they hit on fire, and light patches of fire where they come down.",
-      "labels": [],
+      "labels": [
+        "res://Assets/Sprites/Protagonists/Pomegraknight/UI/Labels/skill2.svg"
+      ],
       "numbers": "skill2"
     },
     {

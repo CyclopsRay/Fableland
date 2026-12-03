@@ -719,6 +719,13 @@ public partial class GridView : Control
 
         foreach (var spawn in State.Preview)
         {
+            // v0.16.11: a zone may deal objects (the realm's clouds): drawn as they will stand.
+            if (RuleResolver.ObjectFor(spawn, "preview") is PlacedObject dealt &&
+                ObjectKindRegistry.TryGet(dealt.Kind, out ObjectKind dealtKind))
+            {
+                DrawObject(dealt, dealtKind, ObjectPlacement.FrameOf(dealt, null, T), new Color(1f, 1f, 1f, 0.55f), isCurrent: true);
+                continue;
+            }
             if (!TileRegistry.TryGet(spawn.DefId, out var def)) continue;
 
             Vector2 tl = WorldToScreen(new Vector2(spawn.X * cell, spawn.Y * cell));

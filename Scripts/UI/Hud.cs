@@ -9,7 +9,9 @@ using Fableland.UI;
 /// bar), a reward-choice pair of buttons, the Finish-the-Day button, a short-lived reward toast,
 /// a centered banner for the debug win/lose flow, and the bottom-left character status cluster
 /// (mugshot, ult charge ring, and Shift/E/item cooldown icons). Built mostly in the scene
-/// (Hud.tscn) with dynamic bits driven from here.
+/// (Hud.tscn) with dynamic bits driven from here. The Shift and E slots show the fighter's own
+/// skill labels (the owner, 2026-12-04: black, greys and transparency only — `SkillLabels`), on a
+/// light badge, with the key above and the cooldown's seconds large and outlined.
 ///
 /// GameManager POLLS the active Mission's read-props every frame and pushes them here — missions
 /// never touch the HUD directly (see Mission.cs).
@@ -43,6 +45,10 @@ public partial class Hud : CanvasLayer
     private Label _shiftCdLabel;
     private TextureProgressBar _eCd;
     private Label _eCdLabel;
+    private TextureRect _shiftIcon, _eIcon;
+    private Texture2D _genericShift, _genericE;   // a fighter without labels (a debug boss body)
+    private Label _shiftKey, _eKey;
+    private string _labelsOf;                     // whose labels the slots show
     private Control _itemSlot;
     private TextureProgressBar _itemCd;
     private Label _itemCdLabel;
@@ -114,6 +120,12 @@ public partial class Hud : CanvasLayer
         _switchIcon = GetNode<TextureRect>("StatusCluster/SwitchSlot/Icon");
         _switchCdOverlay = GetNode<TextureProgressBar>("StatusCluster/SwitchSlot/CooldownOverlay");
         _switchCdLabel = GetNode<Label>("StatusCluster/SwitchSlot/CdLabel");
+        _shiftIcon = GetNode<TextureRect>("StatusCluster/ShiftSlot/Icon");
+        _eIcon = GetNode<TextureRect>("StatusCluster/ESlot/Icon");
+        _genericShift = _shiftIcon.Texture;
+        _genericE = _eIcon.Texture;
+        _shiftKey = DressSkillSlot(GetNode<Control>("StatusCluster/ShiftSlot"), _shiftIcon, _shiftCdLabel, "skill1");
+        _eKey = DressSkillSlot(GetNode<Control>("StatusCluster/ESlot"), _eIcon, _eCdLabel, "skill2");
 
         // Faces are painted at 256 px and drawn far smaller: both slots filter with mipmaps.
         Mugshots.Smooth(_mugshot);
@@ -146,6 +158,81 @@ public partial class Hud : CanvasLayer
         (int shots, int size) = _player.Magazine;
         _magazineLabel.Text = size > 0 ? new string('●', Mathf.Clamp(shots, 0, size)) + new string('○', Mathf.Max(0, size - shots)) : "";
     }
+
+    /// <summary>A skill slot made readable (v0.16.11): a light badge behind the label (the labels are
+    /// black and grey, so they need a light ground on a dark HUD), the label inset in it, the
+    /// cooldown's seconds large, white and outlined over the dark sweep, and the slot's key above it —
+    /// asked of the InputMap, so a rebinding shows.</summary>
+    private static Label DressSkillSlot(Control slot, TextureRect icon, Label cd, string action)
+    {
+        float side = slot.OffsetRight - slot.OffsetLeft;
+        var badge = new Panel { Name = "Badge", MouseFilter = Control.MouseFilterEnum.Ignore };
+        badge.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        int radius = Mathf.RoundToInt(side * 0.5f);
+        badge.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = new Color(0.85f, 0.85f, 0.85f),
+            BorderColor = new Color(0.05f, 0.08f, 0.12f),
+            BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
+            CornerRadiusTopLeft = radius, CornerRadiusTopRight = radius, CornerRadiusBottomLeft = radius, CornerRadiusBottomRight = radius,
+            AntiAliasing = true,
+        });
+        slot.AddChild(badge);
+        slot.MoveChild(badge, 0);
+        icon.OffsetLeft = 4f; icon.OffsetTop = 4f; icon.OffsetRight = -4f; icon.OffsetBottom = -4f;
+        Mugshots.Smooth(icon);
+
+        cd.AddThemeFontSizeOverride("font_size", 20);
+        cd.AddThemeColorOverride("font_color", Colors.White);
+        cd.AddThemeColorOverride("font_outline_color", Colors.Black);
+        cd.AddThemeConstantOverride("outline_size", 6);
+
+        var key = new Label
+        {
+            Name = "KeyLabel",
+            Text = KeyName(action),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Position = new Vector2(-12f, -15f),
+            Size = new Vector2(side + 24f, 14f),
+        };
+        key.AddThemeFontSizeOverride("font_size", 11);
+        key.AddThemeColorOverride("font_color", Colors.White);
+        key.AddThemeColorOverride("font_outline_color", Colors.Black);
+        key.AddThemeConstantOverride("outline_size", 4);
+        slot.AddChild(key);
+        return key;
+    }
+
+    /// <summary>The key an action is bound to, as the keyboard names it ("Shift", "E"); "" if none.</summary>
+    private static string KeyName(string action)
+    {
+        if (!InputMap.HasAction(action)) return "";
+        foreach (InputEvent e in InputMap.ActionGetEvents(action))
+            if (e is InputEventKey k)
+            {
+                Key code = k.PhysicalKeycode != Key.None ? k.PhysicalKeycode : k.Keycode;
+                if (code != Key.None) return OS.GetKeycodeString(code);
+            }
+        return "";
+    }
+
+    /// <summary>The Shift and E slots show this protagonist's skill labels (a fighter without any —
+    /// a debug body — keeps the generic icons).</summary>
+    private void ShowSkillLabels(string protagonistId)
+    {
+        _labelsOf = protagonistId;
+        _shiftIcon.Texture = SkillLabels.Load(protagonistId, "skill1") ?? _genericShift;
+        _eIcon.Texture = SkillLabels.Load(protagonistId, "skill2") ?? _genericE;
+    }
+
+    /// <summary>Read-only, for checks: the label file a skill slot shows (null for the generic icon),
+    /// the seconds its cooldown shows, and the key above it. <paramref name="slot"/> is 1 or 2.</summary>
+    public string SkillLabelPath(int slot) => SkillLabels.Existing(_labelsOf, slot == 1 ? "skill1" : "skill2");
+    public string CooldownText(int slot) => (slot == 1 ? _shiftCdLabel : _eCdLabel).Text;
+    public string KeyText(int slot) => (slot == 1 ? _shiftKey : _eKey)?.Text ?? "";
+    public bool SkillSlotShown(int slot) => (slot == 1 ? _shiftIcon : _eIcon).IsVisibleInTree() &&
+                                            (slot == 1 ? _shiftIcon : _eIcon).Texture != null;
 
     private static void UpdateCooldownSlot(TextureProgressBar overlay, Label label, (float Remaining, float Max) cd)
     {
@@ -234,6 +321,7 @@ public partial class Hud : CanvasLayer
     {
         _portraitId = protagonistId;
         ShowPortrait();
+        ShowSkillLabels(protagonistId);
     }
 
     /// <summary>The portrait for the fighter and band in hand. Its own face for the band when

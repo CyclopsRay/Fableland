@@ -240,11 +240,15 @@ public static class ObjectKindRegistry
         return true;
     }
 
-    /// <summary>Forgets the adapters, so a repainted tile effect area is read again.</summary>
+    /// <summary>Forgets the adapters, so a repainted tile effect area is read again by every copy
+    /// of the tile placed as an object (the editor's ⚙ calls it after saving; until v0.16.11 nothing
+    /// did, and those copies kept the old shape). The generation moves, so what is derived from the
+    /// kinds — facts, the catalogue, search text — is derived again.</summary>
     public static void InvalidateAdapters()
     {
         foreach (ObjectKind adapter in _adapters.Values) _geometry.Remove(adapter);
         _adapters.Clear();
+        Generation++;
     }
 
     /// <summary>The kind's colliders, sampled once by the one rule (cached).</summary>

@@ -66,7 +66,7 @@ public static class ObjectLibrary
         };
         foreach (CatalogueArea area in AreasFor(realm))
             places.Add(new LibraryPlace(LibraryPlaceKind.Area, area.Key, area.Realm == realm ? area.Name : area.Name + " (shared)"));
-        places.Add(new LibraryPlace(LibraryPlaceKind.Tiles, TilesKey, "▦ Tile kinds"));
+        places.Add(new LibraryPlace(LibraryPlaceKind.Tiles, TilesKey, "▦ Tiles"));
         return places;
     }
 

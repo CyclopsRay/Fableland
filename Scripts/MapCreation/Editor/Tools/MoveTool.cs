@@ -6,7 +6,9 @@ using Fableland.MapCreation.Data;
 using Fableland.MapCreation.Editor;
 
 /// <summary>
-/// GDD §7.2 row "Move (V)": press on a cell covered by a currently-SELECTED tile's
+/// The move of the tile selection. Off the rail since v0.16.11 (the owner: "we don't need a separate
+/// move tool"): the select tools hand it a press on the selection, so a drag that starts there moves
+/// it. GDD §7.2 row "Move (V)": press on a cell covered by a currently-SELECTED tile's
 /// footprint starts a move drag (press elsewhere = no-op — Marquee/Lasso are the
 /// selectors, not this tool); drag ghosts the whole selection translated by
 /// (cursor − grab) in cell units; release executes ONE <see cref="MoveCommand"/>
@@ -27,6 +29,20 @@ public sealed class MoveTool : ToolBase
     private List<(PlacedTile Tile, int OrigX, int OrigY, int Fw, int Fh, int SubX, int SubY)> _dragging;
 
     public MoveTool(EditorState state, GridView view) : base(state, view) { }
+
+    /// <summary>True when <paramref name="cell"/> is covered by a selected tile's footprint: a press
+    /// there starts a move (the select tools hand such a press over, MapEditor.OnCellPressed).</summary>
+    public bool HitsSelection(Vector2I cell)
+    {
+        if (State.CurrentLayer == null) return false;
+        foreach (var t in State.Selection)
+        {
+            int fw = 1, fh = 1;
+            if (TileRegistry.TryGet(t.DefId, out var def)) { fw = def.FootprintW; fh = def.FootprintH; }
+            if (cell.X >= t.X && cell.X < t.X + fw && cell.Y >= t.Y && cell.Y < t.Y + fh) return true;
+        }
+        return false;
+    }
 
     public override void OnPressed(Vector2I cell, InputEventMouseButton ev)
     {

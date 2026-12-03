@@ -269,14 +269,21 @@ owner's, in `user://object_library.json` — never shipped.
 editor"): one paint-program screen with no bottom dock in any mode. The top bar holds the map's
 name and realm ("Objects Demo · Vanilla Kingdom") and icons — map info, play, save · grid, effect
 areas · preview generation (its seed shows beside the dice), stamp generation, flip the tile
-selection · zoom and the cell size · back. The tool rail is six icons — Objects, Move, Select
-(Marquee · Lasso), Paint (Brush · Rectangle · Bucket), Eraser, Eyedropper; a grouped icon shows the
-tool in use (a corner mark), a right-click lists the group; every shortcut still works and moves
-the icon. Every icon's name shows after the mouse rests on it 2 s (`HoverName`; icons are SVG drawn
-at runtime, `EditorIcons`). The right column's first tab is what the tool in hand places — the
-object Library in the Objects mode, the Tiles palette (the realm, then each tile set's categories,
-chips wrapping) otherwise — and its second is Layers, where each row's ⚙ unfolds that layer's (or
-the canvas's) settings beneath the list. The selected object's bar (name · id, X / Y / turn, icon
+selection · zoom and the cell size · back. The tool rail is five icons (2026-12-04: no Move —
+"the objects can also move") — Objects (O, and V, the old Move's key), Select (Marquee · Lasso: a drag
+that starts on the tile selection moves it, one undo step), Paint (Brush · Rectangle · Bucket),
+Eraser, Eyedropper; the Eraser and the Eyedropper act on objects too (a stroke that starts on an
+object erases objects; the Eyedropper picks an object's kind up for the Objects tool). A grouped icon
+shows the tool in use (a corner mark), a right-click lists the group; every shortcut still works and
+moves the icon. Every icon's name shows after the mouse rests on it 1 s (2 s until 2026-12-04;
+`HoverName`; icons are SVG drawn at runtime, `EditorIcons`). The right column's first tab is the
+**Library in every mode** (2026-12-04: "the previous tiles and library function are the same. Make
+them the same"): a terrain tool turns it to ▦ Tiles — the realm's tile kinds by category, its rule
+zones first — and Objects back to the place it was on; a click on a tile kind gives it to the brush,
+a drag places it freely as an object. **Every tile has a ⚙** ("tiles has a setting button, so you can
+also put a same button to the library"): an object kind opens in the collider studio, a tile kind in
+its effect-area painter — the kind's collision, for every copy of it on every map. Its second tab is
+Layers, where each row's ⚙ unfolds that layer's (or the canvas's) settings beneath the list. The selected object's bar (name · id, X / Y / turn, icon
 actions: flip, duplicate, delete, forward, back, drop, detach, edit its collision) sits above the
 tabs and shows only while something is selected.
 
@@ -617,3 +624,22 @@ objectives riding or breakable, a `From: west` tsunami.
 - **2026-11-30 — the tsunami event reuses the storm:** the runner arms an unreachable
   `TsunamiTrigger` and fires it; the wave's top sits on the safe line (`SafeAboveM` above the main
   floor). Only `From: east` exists (the wave sweeps west).
+- **2026-12-04 — only walls block the way** (the owner: "For those architects that have rooftop, we
+  wouldn't expect their body to block the player. Also like those plants and trees, shouldn't block
+  the way. Only walls should block the way."). Replaces the solid list of 2026-12-01: a solid stays
+  only on a kind that is neither a building (a kind with a roof, a balcony, a gallery, a dome …) nor a
+  plant, and only where it is tagged `wall` or `rock` — the low stone walls, the shore rocks, the
+  breakwater. Everything else that was solid keeps its top as a one-way you stand on and walk through:
+  the castle's gatehouse, annex and tower (its cone, its stair as a ramp from the ground, its tub), the
+  lighthouse's rock, the gazebo's plinth, the bridge's deck, the well's and the fountains' rims, the
+  hedges, the pots and tubs, crates, barrels, sacks, bollards, crab pots, sandcastles, the upturned
+  boat. `objectkit.py walls-only` applied it to the kinds and `from-art` carries it (`walls_only`).
+- **2026-12-04 — a fountain's water throws you up** ("its water should work the same as the merchant's
+  roof"): the market fountain's basin and the garden fountain's are one-way springboards of 12 m, the
+  awning stall's launch, in place of swimmable water; the jet still lifts. A springboard that names its
+  `collider` bounces from it only — the stall's counter, under the roof, no longer throws.
+- **2026-12-04 — rule zones deal in every fight** (the owner: rule zones "are designed to generate
+  different clouds to add the randomness to the game, and those clouds are important parts of the map
+  to interact, for those who can climb to the high place"): MapCreation.gdd §6. The Cloud Zone deals the
+  realm's cloud OBJECTS; every VK map has zones in the sky over its high places.
+- **2026-12-04 — the editor: one library, five tools, names after 1 s** — §10a above.

@@ -228,7 +228,12 @@ public static class TileRegistry
                 EditorColor = "#CFC7B0",
             },
 
-            // All three authored cloud silhouettes participate in deterministic generation.
+            // GDD §6, v0.16.11 (the owner, 2026-12-04: the clouds are "important parts of the map to
+            // interact, for those who can climb to the high place"): a zone deals the realm's cloud
+            // OBJECTS — every size and variant, the small ones most — each a temporary one-way that
+            // holds a body 1.5 s (MapObjects.gdd §8). It deals them anew for every fight
+            // (RuleResolver.ForPlay). Until v0.16.11 it dealt the old beach's soft cloud tiles, and
+            // only in the editor.
             new()
             {
                 Id = "rule.cloudZone", DisplayName = "Cloud Zone (rule)", Category = TileCategory.Rule,
@@ -239,14 +244,17 @@ public static class TileRegistry
                 {
                     SpawnTable = new List<(string DefId, int Weight)>
                     {
-                        ("softvolume.cloud2x1", 3),
-                        ("softvolume.cloud1x1", 1),
-                        ("softvolume.cloud3x2", 1),
+                        ("vk.cloud_s", 3),
+                        ("vk.cloud_s_b", 3),
+                        ("vk.cloud_m", 2),
+                        ("vk.cloud_m_b", 2),
+                        ("vk.cloud_l", 1),
+                        ("vk.cloud_l_b", 1),
                     },
                     CountMin = 2,
                     CountMax = 4,
-                    ReserveW = 6,
-                    ReserveH = 8,
+                    ReserveW = 9,
+                    ReserveH = 4,
                     Tags = Array.Empty<string>(),
                 },
             },
@@ -400,8 +408,9 @@ public static class TileRegistry
 
             foreach (var (spawnDefId, weight) in def.RuleProps.SpawnTable)
             {
-                if (!_defs.ContainsKey(spawnDefId))
-                    problems.Add($"{def.Id}: spawnTable references unknown def '{spawnDefId}'");
+                // A zone deals tile kinds or object kinds (v0.16.11); either must have a footprint.
+                if (!_defs.ContainsKey(spawnDefId) && !RuleResolver.TryFootprint(spawnDefId, out _, out _))
+                    problems.Add($"{def.Id}: spawnTable references unknown def '{spawnDefId}' (neither a tile kind nor an object kind with art)");
                 if (weight <= 0)
                     problems.Add($"{def.Id}: spawnTable weight for '{spawnDefId}' must be > 0 (got {weight})");
             }

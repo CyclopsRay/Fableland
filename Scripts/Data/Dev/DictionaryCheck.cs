@@ -330,6 +330,28 @@ public partial class DictionaryCheck : Node
         Expect(ok, $"{e.Path}: colour '{hex}' is not the registry's {DictionaryRegistry.Hex(colour)}");
     }
 
+    /// <summary>Skill labels (the owner, 2026-12-04; Docs/Dictionary.gdd §3): a label is a picture — black,
+    /// greys and transparency only, no letters (<see cref="Fableland.UI.SkillLabels.RuleProblems"/>) — that is
+    /// there; a protagonist's skill 1 and skill 2 each name exactly the one the HUD shows on that slot.</summary>
+    private void CheckLabels(DictionaryEntry e, JsonObject a, JsonArray labels, string at)
+    {
+        foreach (JsonNode node in labels)
+        {
+            string path = node?.ToString();
+            bool there = path != null && _files.Exists(path);
+            Expect(there, $"{at}: label '{path}' is not there");
+            if (!there) continue;
+            List<string> broken = Fableland.UI.SkillLabels.RuleProblems(_files.ReadText(path));
+            Expect(broken.Count == 0, $"{at}: label '{path}' breaks the rule (black, greys, transparency, no letters): {string.Join("; ", broken)}");
+        }
+        string slot = a["slot"]?.ToString();
+        if (e.Kind.Kind == "protagonist" && slot is "skill1" or "skill2")
+        {
+            string hud = Fableland.UI.SkillLabels.PathFor(e.Id, slot);
+            Expect(labels.Count == 1 && labels[0]?.ToString() == hud, $"{at}: its label must be the one the HUD shows ({hud})");
+        }
+    }
+
     private void CheckAbilities(DictionaryEntry e, JsonArray abilities, NumbersResult numbers, bool requireInput)
     {
         foreach (JsonNode node in abilities)
@@ -338,6 +360,7 @@ public partial class DictionaryCheck : Node
             if (node is not JsonObject a) { Error($"{e.Path}: an ability is not an object"); continue; }
             Expect(a["slot"] is JsonValue && a["name"] is JsonValue && a["description"] is JsonValue, $"{at}: needs a slot, a name and a description");
             Expect(a["labels"] is JsonArray, $"{at}: no 'labels' array (the owner's placeholder: [])");
+            if (a["labels"] is JsonArray labels) CheckLabels(e, a, labels, at);
             Expect(!requireInput || a.ContainsKey("input"), $"{at}: no 'input' (an InputMap action, or null)");
             string input = a["input"]?.ToString();
             Expect(input == null || InputMap.HasAction(input), $"{at}: input '{input}' is no InputMap action");
@@ -448,6 +471,9 @@ public partial class DictionaryCheck : Node
             Expect(listed == _book.Entries.Count, $"the dictionary lists {listed} entries of {_book.Entries.Count}");
             int words = FindAll<RichTextLabel>(screen).Count(label => label.GetParsedText().Contains("Labels:", StringComparison.Ordinal));
             Expect(words >= 2, "the protagonist and boss pages show no ability label rows");
+            Expect(screen.SelectEntry("protagonist", "Pomegraknight") &&
+                   FindAll<RichTextLabel>(screen).Any(l => l.Text.Contains("[img", StringComparison.Ordinal) && l.Text.Contains("UI/Labels/skill1.svg", StringComparison.Ordinal)),
+                "a protagonist's page shows its skill labels as pictures");
             Expect(screen.SelectEntry("realm", "BM") && FindAll<RichTextLabel>(screen).Any(l => l.GetParsedText().Contains("1 more jump", StringComparison.Ordinal)),
                 "the Banboo Maze's law did not show its placeholder filled ({law.extraJumps} → 1)");
 

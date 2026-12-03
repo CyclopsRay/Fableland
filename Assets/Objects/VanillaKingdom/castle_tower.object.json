@@ -12,14 +12,9 @@
   },
   "colliders": [
     {
-      "role": "solid",
-      "name": "cone",
-      "shape": "polygon",
+      "role": "oneway",
+      "shape": "polyline",
       "points": [
-        [
-          -199,
-          -792
-        ],
         [
           -169,
           -834
@@ -39,23 +34,12 @@
         [
           224,
           -848
-        ],
-        [
-          252,
-          -804
-        ],
-        [
-          252,
-          -781
-        ],
-        [
-          -199,
-          -781
         ]
       ],
       "tags": [
         "roof"
-      ]
+      ],
+      "name": "cone"
     },
     {
       "role": "oneway",
@@ -76,20 +60,12 @@
       ]
     },
     {
-      "role": "solid",
-      "name": "stair",
-      "shape": "polygon",
-      "tags": [
-        "step"
-      ],
+      "role": "oneway",
+      "shape": "polyline",
       "points": [
         [
           -247.5,
-          0
-        ],
-        [
-          -247.5,
-          -36
+          -6
         ],
         [
           -37.5,
@@ -98,28 +74,30 @@
         [
           -1.5,
           -145
-        ],
-        [
-          -1.5,
-          0
         ]
-      ]
+      ],
+      "tags": [
+        "step"
+      ],
+      "name": "stair"
     },
     {
-      "role": "solid",
-      "name": "tub",
-      "shape": "rect",
-      "center": [
-        64.5,
-        -43
-      ],
-      "size": [
-        140,
-        86
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -5.5,
+          -86
+        ],
+        [
+          134.5,
+          -86
+        ]
       ],
       "tags": [
         "rim"
-      ]
+      ],
+      "name": "tub"
     },
     {
       "role": "soft",

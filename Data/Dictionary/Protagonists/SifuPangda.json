@@ -45,7 +45,9 @@
       "input": "skill1",
       "name": "破竹 (Pò Zhú)",
       "description": "His Shift depends on his stance; each has its own cooldown.",
-      "labels": [],
+      "labels": [
+        "res://Assets/Sprites/Protagonists/Sifu Pangda/UI/Labels/skill1.svg"
+      ],
       "parts": [
         {
           "name": "Fuhu: Tiger-Subduing Kick",
@@ -63,7 +65,9 @@
       "input": "skill2",
       "name": "独酌 (Dú Zhuó)",
       "description": "His E depends on his stance; each has its own cooldown.",
-      "labels": [],
+      "labels": [
+        "res://Assets/Sprites/Protagonists/Sifu Pangda/UI/Labels/skill2.svg"
+      ],
       "parts": [
         {
           "name": "Fuhu: Drink",

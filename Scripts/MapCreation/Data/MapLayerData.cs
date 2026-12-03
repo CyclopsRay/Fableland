@@ -71,6 +71,16 @@ public sealed class MapLayerData
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<PlacedObject> Objects { get; set; }
 
+    /// <summary>This layer with lists of its own (tiles, objects); the pieces are shared
+    /// (<see cref="MapDocument.CopyForPlay"/>).</summary>
+    public MapLayerData CopyForPlay()
+    {
+        var copy = (MapLayerData)MemberwiseClone();
+        copy.Tiles = Tiles == null ? new List<PlacedTile>() : new List<PlacedTile>(Tiles);
+        copy.Objects = Objects == null ? null : new List<PlacedObject>(Objects);
+        return copy;
+    }
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement> Extra { get; set; }
 

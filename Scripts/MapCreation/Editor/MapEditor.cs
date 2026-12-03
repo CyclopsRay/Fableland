@@ -43,7 +43,6 @@ public partial class MapEditor : Control
 
 	// MC5: the panels themselves (built after the scaffolds exist, in _Ready).
 	private LayerPanel _layerPanel;
-	private PalettePanel _palettePanel;
 	private ObjectPalettePanel _objectPalette;   // MapObjects.gdd §10
 	private ObjectInspector _objectInspector;
 	private VBoxContainer _rightPanelBox;
@@ -182,9 +181,15 @@ public partial class MapEditor : Control
 		// LayersBox / the palette dock exist now (built inside BuildUi); each panel
 		// self-manages via its own EditorState subscriptions from here on.
 		_layerPanel = new LayerPanel(_state, LayersBox);
-		_palettePanel = new PalettePanel(_state, _tilesHost, OnConfigureEffect);
-		_objectPalette = new ObjectPalettePanel(_state, _libraryHost, kind => OpenColliderStudio(kind));
+		// One library for everything placed (the owner, 2026-12-04: "the previous tiles and library
+		// function are the same. Make them the same"): object kinds and tile kinds alike, each tile
+		// with its ⚙ — an object kind's collider studio, a tile kind's effect area.
+		_objectPalette = new ObjectPalettePanel(_state, _libraryHost, kind => OpenColliderStudio(kind), OnConfigureEffect);
 		_objectInspector = new ObjectInspector(_state, _objectBarHost, kind => OpenColliderStudio(kind));
+		// The library shows from the first frame, on the place the tool in hand wants (tiles for a
+		// terrain tool): until now it appeared only once the tool changed.
+		_objectPalette.FollowTool(_state.ActiveTool);
+		SyncRightTabs();
 
 		_gridView.State = _state;
 		_gridView.CursorCellChanged += OnCursorCellChanged;
@@ -292,7 +297,7 @@ public partial class MapEditor : Control
 		outer.AddChild(foldBtn);
 
 		// The top bar (2026-12-01, a tidy paint-program screen): the map's name and realm, then icons
-		// whose names show after a 2 s hover — map info, play, save · grid, effect areas · preview and
+		// whose names show after a 1 s hover — map info, play, save · grid, effect areas · preview and
 		// stamp generation · flip the tile selection · zoom and the cell size · back to the browser.
 		var hbox = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
 		hbox.AddThemeConstantOverride("separation", 3);
@@ -375,10 +380,10 @@ public partial class MapEditor : Control
 
 	private static (string Icon, string Name) ToolLook(EditorState.EditorTool tool) => tool switch
 	{
-		EditorState.EditorTool.Objects => ("objects", "Objects (O) — place and edit map objects"),
+		EditorState.EditorTool.Objects => ("objects", "Objects (O, V) — select, move and place map objects"),
 		EditorState.EditorTool.Move => ("move", "Move (V) — move the selected tiles"),
-		EditorState.EditorTool.Marquee => ("marquee", "Marquee select (M)"),
-		EditorState.EditorTool.Lasso => ("lasso", "Lasso select (L)"),
+		EditorState.EditorTool.Marquee => ("marquee", "Marquee select (M) — drag inside the selection to move it"),
+		EditorState.EditorTool.Lasso => ("lasso", "Lasso select (L) — drag inside the selection to move it"),
 		EditorState.EditorTool.Paint => ("brush", "Brush (B) — paint terrain tiles"),
 		EditorState.EditorTool.Rect => ("rect", "Rectangle (R) — fill a box of tiles"),
 		EditorState.EditorTool.Bucket => ("bucket", "Bucket (F) — fill an area"),
@@ -386,9 +391,12 @@ public partial class MapEditor : Control
 		_ => ("eyedrop", "Eyedropper (I) — pick what is under the cursor"),
 	};
 
-	/// <summary>The tool rail (owner, 2026-12-01: "use icons … just like Photoshop"): six icons,
-	/// their names after a 2 s hover; the selection and paint icons are groups — a click uses the
-	/// tool shown, a right-click (or the corner mark) lists the group. Every shortcut still works.</summary>
+	/// <summary>The tool rail (owner, 2026-12-01: "use icons … just like Photoshop"): five icons,
+	/// their names after a 1 s hover; the selection and paint icons are groups — a click uses the
+	/// tool shown, a right-click (or the corner mark) lists the group. Every shortcut still works.
+	/// No Move icon (2026-12-04: "the objects can also move. So we don't need a separate move
+	/// tool"): Objects selects and moves objects, and V picks it; a drag that starts on the tile
+	/// selection moves it with the select tools.</summary>
 	private void BuildLeftRail()
 	{
 		_leftRailPanel = new PanelContainer();
@@ -422,8 +430,7 @@ public partial class MapEditor : Control
 			_railGroups.Add(g);
 		}
 
-		AddGroup(EditorState.EditorTool.Objects);   // MapObjects.gdd §10
-		AddGroup(EditorState.EditorTool.Move);
+		AddGroup(EditorState.EditorTool.Objects);   // MapObjects.gdd §10; moves objects, V too
 		AddGroup(EditorState.EditorTool.Marquee, EditorState.EditorTool.Lasso);
 		AddGroup(EditorState.EditorTool.Paint, EditorState.EditorTool.Rect, EditorState.EditorTool.Bucket);
 		AddGroup(EditorState.EditorTool.Erase);
@@ -468,7 +475,6 @@ public partial class MapEditor : Control
 	/// dock, <see cref="BuildPaletteDock"/>), so the Layers scroll expands to the full panel
 	/// height instead of splitting space with the palette.</summary>
 	private Control _libraryHost;
-	private Control _tilesHost;
 	private Control _objectBarHost;
 	private ScrollContainer _layersScroll;
 	private Button _assetsTab, _layersTab;
@@ -516,8 +522,6 @@ public partial class MapEditor : Control
 
 		_libraryHost = new MarginContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, Visible = false };
 		vbox.AddChild(_libraryHost);
-		_tilesHost = new MarginContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, Visible = false };
-		vbox.AddChild(_tilesHost);
 		_layersScroll = new ScrollContainer
 		{
 			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
@@ -544,25 +548,26 @@ public partial class MapEditor : Control
 		else _layersChosenInTiles = layers;
 	}
 
-	/// <summary>Shows the chosen tab. The first tab is what the tool in hand places — the object
-	/// Library in the Objects mode, the Tiles palette otherwise; the second is the Layers. Each
-	/// mode remembers which of the two was last open.</summary>
+	/// <summary>Shows the chosen tab. The first tab is the Library in every mode — object kinds and
+	/// tile kinds in one place (2026-12-04; until then the terrain tools had a Tiles palette of their
+	/// own); with a terrain tool in hand it opens on the tiles. The second is the Layers. The Objects
+	/// mode and the terrain tools each remember which of the two was last open.</summary>
 	private void SyncRightTabs()
 	{
 		if (_assetsTab == null) return;
 		bool objects = ObjectsDock;
 		bool layers = objects ? _layersChosenInObjects : _layersChosenInTiles;
-		_assetsTab.Text = objects ? "Library" : "Tiles";
+		_assetsTab.Text = "Library";
 		_assetsTab.SetPressedNoSignal(!layers);
 		_layersTab.SetPressedNoSignal(layers);
-		_libraryHost.Visible = objects && !layers && !_rightFolded;
-		_tilesHost.Visible = !objects && !layers && !_rightFolded;
+		_libraryHost.Visible = !layers && !_rightFolded;
+		_objectPalette?.SetActive(_libraryHost.Visible);
 		_layersScroll.Visible = layers && !_rightFolded;
 		_objectBarHost.Visible = objects && !_rightFolded;
 	}
 
-	/// <summary>The tile palette's place in the right column (the editor check).</summary>
-	public bool TilesShown => _tilesHost != null && _tilesHost.IsVisibleInTree();
+	/// <summary>The library shows the tile kinds (a terrain tool's place; the editor check).</summary>
+	public bool TilesShown => LibraryShown && _objectPalette?.Place?.Kind == LibraryPlaceKind.Tiles;
 
 	/// <summary>Which tab of the right column shows (the editor check reads it).</summary>
 	public bool LibraryShown => _libraryHost != null && _libraryHost.IsVisibleInTree();
@@ -1112,6 +1117,38 @@ public partial class MapEditor : Control
 
 		TileEffectStore.SetMasks(_effectDialogDefId, masks);
 		PersistEffectStore();
+		AfterTileCollisionChanged();
+	}
+
+	/// <summary>The tile kind the effect-area painter is open on, or null (the checks).</summary>
+	public string EffectPainterFor => _effectDialog != null && _effectDialog.Visible ? _effectDialogDefId : null;
+
+	/// <summary>Closes the effect-area painter without saving (the checks: an open dialog takes the keys).</summary>
+	public void CloseEffectPainter()
+	{
+		_effectDragging = false;
+		_effectDialog?.Hide();
+	}
+
+	/// <summary>Saves a tile kind's effect area as the painter's Save does, or clears it with null
+	/// (the checks): every tile of the kind, and every copy of it placed as an object, reads it.</summary>
+	public void SaveTileCollision(string defId, int[] masks)
+	{
+		if (masks == null) TileEffectStore.ClearOverride(defId);
+		else TileEffectStore.SetMasks(defId, masks);
+		PersistEffectStore();
+		AfterTileCollisionChanged();
+	}
+
+	/// <summary>A tile kind's collision changed (its ⚙): every tile of the kind reads the store when
+	/// it is built, and so — once their cached adapters are dropped — does every copy of it placed
+	/// as an object (2026-12-04: "the collision configuration should be reflected to all the same
+	/// blocks"; until then those copies kept the old shape until the editor was restarted).</summary>
+	private void AfterTileCollisionChanged()
+	{
+		ObjectKindRegistry.InvalidateAdapters();
+		_gridView.ForgetObjectLooks();
+		_objectPalette?.Reload();
 		_state.RaiseStateChanged(); // GridView redraws the effect-area overlay
 	}
 
@@ -1122,7 +1159,7 @@ public partial class MapEditor : Control
 		{
 			TileEffectStore.ClearOverride(_effectDialogDefId);
 			PersistEffectStore();
-			_state.RaiseStateChanged();
+			AfterTileCollisionChanged();
 		}
 		_effectDialog.Hide();
 	}
@@ -1149,7 +1186,10 @@ public partial class MapEditor : Control
 		_gridView.Visible = false;
 
 		_playtest = new MapPlaytestController();
-		_playtest.Initialize(_state.Document);
+		// MapCreation.gdd §6: the rule zones deal their clouds for this play — the preview's
+		// roll when one is showing ("what you saw is what you play"), else a fresh one each time.
+		string rulesSeed = _state.Preview != null && !string.IsNullOrEmpty(_previewScratchSeed) ? _previewScratchSeed : DetRandom.NewSeed();
+		_playtest.Initialize(RuleResolver.ForPlay(_state.Document, new DetRandom(rulesSeed), out _));
 		_playtest.ExitRequested += ExitPreview;
 		AddChild(_playtest);
 	}
@@ -1203,7 +1243,9 @@ public partial class MapEditor : Control
 
 	private void SetTool(EditorState.EditorTool tool)
 	{
-		_state.ActiveTool = tool;
+		// The Move tool left the rail (2026-12-04): its key picks Objects, which moves objects;
+		// tiles move by a drag that starts on the selection (OnCellPressed).
+		_state.ActiveTool = tool == EditorState.EditorTool.Move ? EditorState.EditorTool.Objects : tool;
 		_state.RaiseStateChanged();
 	}
 
@@ -1242,9 +1284,18 @@ public partial class MapEditor : Control
 			foreach (var w in warnings) GD.PushWarning("[Generate] " + w);
 
 		var byLayer = new System.Collections.Generic.Dictionary<int, List<PlacedTile>>();
+		var objectsByLayer = new System.Collections.Generic.Dictionary<int, List<ResolvedSpawn>>();
 		foreach (var spawn in results)
 		{
 			if (spawn.LayerIndex < 0 || spawn.LayerIndex >= _state.Document.Layers.Count) continue;
+			if (RuleResolver.IsObjectSpawn(spawn.DefId))
+			{
+				// v0.16.11: a zone may deal objects (the realm's clouds): they become objects.
+				if (!objectsByLayer.TryGetValue(spawn.LayerIndex, out var spawns))
+					objectsByLayer[spawn.LayerIndex] = spawns = new List<ResolvedSpawn>();
+				spawns.Add(spawn);
+				continue;
+			}
 			if (!TileRegistry.TryGet(spawn.DefId, out var def)) continue;
 
 			var occ = _state.OccupancyOf(spawn.LayerIndex);
@@ -1265,6 +1316,29 @@ public partial class MapEditor : Control
 			if (kv.Value.Count == 0) continue;
 			_state.Commands.Push(new TileBatchCommand(_state, _state.Document.Layers[kv.Key], "Generate", kv.Value, null));
 			total += kv.Value.Count;
+		}
+		foreach (var kv in objectsByLayer)
+		{
+			MapLayerData layer = _state.Document.Layers[kv.Key];
+			var before = ObjectEditing.CloneAll(layer.Objects);
+			var selection = new HashSet<string>(_state.ObjectSelection);
+			var ids = new HashSet<string>();
+			foreach (MapLayerData l in _state.Document.Layers)
+				if (l?.Objects != null) foreach (PlacedObject o in l.Objects) if (o?.Id != null) ids.Add(o.Id);
+			int added = 0;
+			foreach (ResolvedSpawn spawn in kv.Value)
+			{
+				int n = 1;
+				while (ids.Contains("c" + n)) n++;
+				PlacedObject cloud = RuleResolver.ObjectFor(spawn, "c" + n);
+				if (cloud == null) continue;
+				ids.Add(cloud.Id);
+				(layer.Objects ??= new List<PlacedObject>()).Add(cloud);
+				added++;
+			}
+			if (added == 0) continue;
+			_state.Commands.Push(new ObjectsCommand(_state, kv.Key, before, selection, "Generate"));
+			total += added;
 		}
 
 		// The scratch preview is now committed (or nothing generated) — clear it either way.
@@ -1309,8 +1383,9 @@ public partial class MapEditor : Control
 		{
 			_tools?.Get(_lastActiveTool)?.OnDeactivated();
 			_lastActiveTool = _state.ActiveTool;
-			// MapObjects.gdd §10: the Objects mode has its own palette in the dock.
-			_objectPalette?.SetActive(_state.ActiveTool == EditorState.EditorTool.Objects);
+			_movingSelection = false;
+			// One library: it turns to the tile kinds for a terrain tool and back for Objects.
+			_objectPalette?.FollowTool(_state.ActiveTool);
 			LayoutPaletteDock();
 			if (_state.ActiveTool != EditorState.EditorTool.Objects) _state.ObjectBrushKind = null;
 		}
@@ -1362,6 +1437,14 @@ public partial class MapEditor : Control
 		{
 			StampPaste(cell);
 		}
+		else if (SelectsTiles && !ev.ShiftPressed && !ev.AltPressed &&
+				 _tools.Get(EditorState.EditorTool.Move) is MoveTool move && move.HitsSelection(cell))
+		{
+			// The old Move tool's gesture, from the select tools (2026-12-04): a press on the
+			// selection drags it; anywhere else selects. One drag is one undo step.
+			_movingSelection = true;
+			move.OnPressed(cell, ev);
+		}
 		else
 		{
 			_tools.Get(_state.ActiveTool)?.OnPressed(cell, ev);
@@ -1369,17 +1452,26 @@ public partial class MapEditor : Control
 		_state.RaiseStateChanged();
 	}
 
+	/// <summary>True while a drag that started on the tile selection is moving it.</summary>
+	private bool _movingSelection;
+
+	private bool SelectsTiles => _state.ActiveTool is EditorState.EditorTool.Marquee or EditorState.EditorTool.Lasso;
+
+	/// <summary>The tool a canvas gesture goes to: the select tool, or the move of its selection.</summary>
+	private ToolBase GestureTool => _movingSelection ? _tools.Get(EditorState.EditorTool.Move) : _tools.Get(_state.ActiveTool);
+
 	private void OnCellDragged(Vector2I cell)
 	{
 		if (_pasteModeActive) return; // paste stamps on press only; nothing to drag
-		_tools.Get(_state.ActiveTool)?.OnDragged(cell);
+		GestureTool?.OnDragged(cell);
 		_state.RaiseStateChanged();
 	}
 
 	private void OnCellReleased(Vector2I cell)
 	{
 		if (_pasteModeActive) return;
-		_tools.Get(_state.ActiveTool)?.OnReleased(cell);
+		GestureTool?.OnReleased(cell);
+		_movingSelection = false;
 		_state.RaiseStateChanged();
 	}
 
@@ -1389,7 +1481,7 @@ public partial class MapEditor : Control
 	private GhostInfo GetActiveGhost()
 	{
 		if (_pasteModeActive) return BuildPasteGhost();
-		return _tools.Get(_state.ActiveTool)?.GetGhost();
+		return GestureTool?.GetGhost();
 	}
 
 	/// <summary>Q-MC3 overwrite semantics, same rule as Move: any existing tile whose

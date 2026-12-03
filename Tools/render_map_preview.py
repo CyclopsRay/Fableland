@@ -79,6 +79,7 @@ LEGACY = {
     "deco.sun": dict(sprite=VK + "Decoration/deco_sun_chibi.png", w=4, h=4, color="#FFD24A"),
     "deco.column": dict(w=2, h=6, color="#CFC7B0"),
     "rule.cloudZone": dict(color="#DDA0DD", locked=True),
+    "rule.pl_cloudZone": dict(color="#DDA0DD", locked=True),
 }
 MARKER_CELLS = 2      # a marker's footprint, each way: the 2 m box of a body
 MARKERS = {

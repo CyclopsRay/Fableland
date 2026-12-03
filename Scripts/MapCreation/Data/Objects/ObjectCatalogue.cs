@@ -238,7 +238,7 @@ public static class ObjectCatalogue
     private static void Build()
     {
         _realms.Clear(); _realmById.Clear(); _families.Clear(); _familyOrder.Clear(); _familyOfKind.Clear();
-        _tileFamilies.Clear(); _sizes.Clear(); _problems.Clear(); _files.Clear();
+        _tileFamilies.Clear(); _sizes.Clear(); _boxes.Clear(); _problems.Clear(); _files.Clear();
         IReadOnlyList<ObjectKind> kinds = ObjectKindRegistry.FileKinds;
         _built = ObjectKindRegistry.Generation;
         ReadFiles(ObjectKindRegistry.Root);
@@ -411,14 +411,31 @@ public static class ObjectCatalogue
         if (_sizes.TryGetValue(kind, out ObjectSize? cached)) return cached;
         ObjectSize? size = null;
         if (kind.IsAdapter) size = new ObjectSize(kind.AdapterTile.FootprintW, kind.AdapterTile.FootprintH);
-        else if (kind.Art != null && ArtBox(kind.Art, ObjectFrame.Identity) is float[] box)
+        else if (BoxOf(kind) is float[] box)
         {
-            AddParts(kind.Parts, ObjectFrame.Identity, box, new CopyMotion(kind, null), "");
             float m = MapGrid.PixelsPerCell;
             size = new ObjectSize((box[2] - box[0]) / m, (box[3] - box[1]) / m);
         }
         _sizes[kind] = size;
         return size;
+    }
+
+    private static readonly Dictionary<ObjectKind, float[]> _boxes = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>[minX, minY, maxX, maxY] px about the pivot of a kind's art and its parts' art at
+    /// rest — the box <see cref="SizeOf"/> measures, where a rule zone lays a dealt object and what
+    /// it keeps its clouds out of. Null for a kind without a picture (a greybox, a marker, an
+    /// adapter) or one whose picture cannot be read. A copy: callers may change it.</summary>
+    public static float[] BoxOf(ObjectKind kind)
+    {
+        if (kind == null || kind.IsAdapter || kind.Art == null) return null;
+        if (!_boxes.TryGetValue(kind, out float[] box))
+        {
+            box = ArtBox(kind.Art, ObjectFrame.Identity);
+            if (box != null) AddParts(kind.Parts, ObjectFrame.Identity, box, new CopyMotion(kind, null), "");
+            _boxes[kind] = box;
+        }
+        return box == null ? null : (float[])box.Clone();
     }
 
     private static void AddParts(List<PartDef> parts, ObjectFrame parent, float[] box, CopyMotion kind, string prefix)

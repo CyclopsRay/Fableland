@@ -42,7 +42,9 @@
       "input": "skill1",
       "name": "Soul Form",
       "description": "The head on his neck bursts at once around him, and he leaves his body as a soul for {skill1.durationSec}: he flies freely in any direction at {skill1.speedMps}, and nothing can hurt him until he returns. A head already in flight flies on. As a soul he cannot attack or pump, but he can still open the Black Prison.",
-      "labels": [],
+      "labels": [
+        "res://Assets/Sprites/Protagonists/PumpKing/UI/Labels/skill1.svg"
+      ],
       "numbers": "skill1"
     },
     {
@@ -50,7 +52,9 @@
       "input": "skill2",
       "name": "Pump Up",
       "description": "He inflates his head, up to {skill2.maxStacks} pumps: more shield, a bigger head, a slower walk. The pumps last until the head is thrown or he becomes a soul.",
-      "labels": [],
+      "labels": [
+        "res://Assets/Sprites/Protagonists/PumpKing/UI/Labels/skill2.svg"
+      ],
       "numbers": "skill2"
     },
     {

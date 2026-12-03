@@ -2,6 +2,7 @@ namespace Fableland.MapCreation.Dev;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Threading.Tasks;
 using Godot;
@@ -84,6 +85,10 @@ public partial class ObjectEditorCheck : Node
         CenterOn(new Vector2(Units.Px(22f), Units.Px(16f)));
         await Frames(2);
 
+        // The library shows from the first frame, on the tiles for the brush the editor opens with.
+        Expect(_state.ActiveTool == EditorState.EditorTool.Paint && _editor.TilesShown && _editor.ObjectPalette.Shown,
+            $"the library shows from the editor's first frame, on its tiles for the brush ({_state.ActiveTool}, tiles {_editor.TilesShown}, shown {_editor.ObjectPalette.Shown})");
+
         // O: the Objects mode, its palette in the dock.
         await Key(Godot.Key.O);
         Expect(_state.ActiveTool == EditorState.EditorTool.Objects, "O enters the Objects mode");
@@ -92,6 +97,7 @@ public partial class ObjectEditorCheck : Node
         // The palette's classification and the library built on it (§10a).
         CheckCatalogue();
         await CheckLibrary(prefs);
+        await CheckOneLibrary();
         CheckCopyClock();
 
         // Place: arm a kind, click.
@@ -291,12 +297,12 @@ public partial class ObjectEditorCheck : Node
         // Buildings pass through (owner, 2026-12-01): the tower is scenery, its balcony and cap one-way.
         Has("vk.windmill", ObjectFact.Moving | ObjectFact.Standable | ObjectFact.Soft, ObjectFact.Solid);
         Has("vk.crane", ObjectFact.Standable, ObjectFact.Solid);
-        Has("vk.crate_stack", ObjectFact.Solid | ObjectFact.Standable);
+        Has("vk.crate_stack", ObjectFact.Standable, ObjectFact.Solid);   // only walls block (2026-12-04)
         Has("vk.cloud_s", ObjectFact.Standable | ObjectFact.Interactive, ObjectFact.Solid);
         Has("vk.palm_coconut", ObjectFact.Soft, ObjectFact.Standable | ObjectFact.Solid);
         Has("vk.pomegranate_tree", ObjectFact.SkyCover | ObjectFact.Interactive);
         Has("vk.colonnade_bay", ObjectFact.Screen | ObjectFact.Standable);
-        Has("vk.fountain", ObjectFact.Water);
+        Has("vk.fountain", ObjectFact.Standable | ObjectFact.Interactive, ObjectFact.Water | ObjectFact.Solid);   // its water throws you up (2026-12-04)
         Has("vk.campfire", ObjectFact.Hazard);
         Has("vk.stone_wall_low", ObjectFact.Solid | ObjectFact.Standable);
         Has("vk.beach_grass", ObjectFact.ArtOnly, ObjectFact.Standable);
@@ -466,7 +472,7 @@ public partial class ObjectEditorCheck : Node
         // Leave it as a hand would find it, and the dock as it was for the other tools.
         await Key(Godot.Key.B);
         await Frames(1);
-        Expect(_editor.TilesShown && !_editor.LibraryShown, "the terrain tools' first tab is the tile palette, in the same right column");
+        Expect(_editor.TilesShown && _editor.LibraryShown, "a terrain tool turns the one library to the tiles (there is no Tiles palette of its own)");
         await Shot("tiles_palette");
 
         // A layer's settings fold behind the ⚙ on its row.
@@ -485,31 +491,156 @@ public partial class ObjectEditorCheck : Node
         _state.RaiseStateChanged();
     }
 
-    /// <summary>The icon rail (owner, 2026-12-01): six icons; a name shows after a 2 s hover and goes
-    /// with the mouse; a group's right-click choice becomes its tool, and a shortcut does too.</summary>
+    /// <summary>The icon rail (owner, 2026-12-01; 2026-12-04: no Move icon, names after 1 s): five
+    /// icons; a name shows after a 1 s hover and goes with the mouse; a group's right-click choice
+    /// becomes its tool, and a shortcut does too; V picks Objects.</summary>
     private async Task CheckRail()
     {
         IReadOnlyList<Button> rail = _editor.RailButtons;
-        Expect(rail.Count == 6 && new List<Button>(rail).TrueForAll(b => b.Icon != null && string.IsNullOrEmpty(b.Text)),
-            $"the rail is six icons ({rail.Count})");
+        Expect(rail.Count == 5 && new List<Button>(rail).TrueForAll(b => b.Icon != null && string.IsNullOrEmpty(b.Text)),
+            $"the rail is five icons, no Move ({rail.Count})");
+        Expect(new List<Button>(rail).TrueForAll(b => !(HoverName.NameOf(b) ?? "").StartsWith("Move")), "no rail icon is the Move tool");
         Button objects = rail[0];
         objects.EmitSignal(Control.SignalName.MouseEntered);
-        await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
-        Expect(HoverName.Shown == null, "no name before two seconds");
-        await ToSignal(GetTree().CreateTimer(1.2), SceneTreeTimer.SignalName.Timeout);
-        Expect(HoverName.Shown != null && HoverName.Shown.StartsWith("Objects (O)"), $"after two seconds the icon's name shows ({HoverName.Shown})");
+        await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+        Expect(HoverName.Shown == null, "no name before one second");
+        await ToSignal(GetTree().CreateTimer(0.7), SceneTreeTimer.SignalName.Timeout);
+        Expect(HoverName.Shown != null && HoverName.Shown.StartsWith("Objects (O"), $"after one second the icon's name shows ({HoverName.Shown})");
         await Shot("rail_name");
         objects.EmitSignal(Control.SignalName.MouseExited);
         Expect(HoverName.Shown == null, "the name goes with the mouse");
 
         _editor.ChooseRailTool(EditorState.EditorTool.Rect);
         await Frames(1);
-        Button paint = rail[3];
+        Button paint = rail[2];
         Expect(_state.ActiveTool == EditorState.EditorTool.Rect && paint.ButtonPressed && paint.Icon == EditorIcons.Get("rect") &&
                HoverName.NameOf(paint).StartsWith("Rectangle"), "a group's chosen tool is used and shown on its icon");
         await Key(Godot.Key.B);
         Expect(_state.ActiveTool == EditorState.EditorTool.Paint && paint.Icon == EditorIcons.Get("brush"), "a shortcut picks a group's tool and its icon follows");
+        await Key(Godot.Key.V);
+        Expect(_state.ActiveTool == EditorState.EditorTool.Objects && objects.ButtonPressed, "V (the old Move) picks Objects, which moves objects");
         await Key(Godot.Key.O);
+    }
+
+    /// <summary>One library (owner, 2026-12-04: "the previous tiles and library function are the
+    /// same. Make them the same"): every tile carries a ⚙ for its kind's collision (an object kind's
+    /// studio, a tile kind's effect area); a tile kind goes to the brush and a terrain tool turns the
+    /// library to the tiles, with their rule zones; a tile kind's ⚙ reaches every copy of it placed
+    /// as an object; a drag that starts on the tile selection moves it (no Move tool).</summary>
+    private async Task CheckOneLibrary()
+    {
+        ObjectPalettePanel lib = _editor.ObjectPalette;
+        if (lib == null) return;
+        lib.SelectRealm("vk");
+        lib.SelectPlace(ObjectLibrary.AllKey);
+        await Frames(1);
+        Expect(lib.GearOf("vk.windmill") != null && lib.GearOf("vk.cloud") != null && lib.GearOf("core.goal") == null,
+            "an object kind's tile has a ⚙ (the windmill, the cloud family), a marker's has none");
+
+        // ⚙ on an object kind: the collider studio, on that kind.
+        Expect(lib.Configure(Kind("vk.windmill")), "the windmill's ⚙ answers");
+        await Frames(2);
+        ColliderStudio studio = FindChild<ColliderStudio>(_editor);
+        Expect(studio != null && studio.Kind?.Id == "vk.windmill", $"an object kind's ⚙ opens it in the collider studio ({studio?.Kind?.Id})");
+        await Shot("library_gear_studio");
+        studio?.QueueFree();
+        await Frames(1);
+
+        // The tiles place: the realm's tile kinds and its rule zones; ⚙ on a tile kind paints its area.
+        lib.SelectPlace(ObjectLibrary.TilesKey);
+        await Frames(1);
+        Expect(lib.GearOf("platform.bench") != null, "a tile kind's tile has a ⚙ (its effect area)");
+        Expect(lib.Configure(Kind("platform.bench")) && _editor.EffectPainterFor == "platform.bench", "a tile kind's ⚙ opens its effect-area painter");
+        await Shot("library_gear_tile");
+        _editor.CloseEffectPainter();   // an open dialog would take the keys below
+        await Frames(1);
+
+        // A tile kind goes to the brush, as a chip of the old palette did.
+        Button bench = lib.TileOf("platform.bench");
+        bench?.EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames(1);
+        Expect(_state.BrushDefId == "platform.bench" && _state.ActiveTool == EditorState.EditorTool.Paint && bench?.ButtonPressed == true,
+            $"a click on a tile kind gives it to the brush ({_state.BrushDefId}, {_state.ActiveTool})");
+        Expect(_editor.TilesShown, "with the brush in hand the library stays on the tiles");
+        Expect(lib.ArmTile(TileRegistry.TryGet("rule.cloudZone", out TileDef zone) ? zone : null) && _state.BrushDefId == "rule.cloudZone",
+            "the tiles place gives the rule zone (the Cloud Zone) to the brush");
+        await Key(Godot.Key.O);
+        await Frames(1);
+        Expect(lib.Place?.Kind != LibraryPlaceKind.Tiles, "back in the Objects mode the library returns to the place it was on");
+
+        // A tile kind's ⚙ reaches its copies placed as objects (they kept the old shape until restart).
+        const string tileId = "platform.wood";
+        Vector2 a = _view.WorldToScreen(new Vector2(Units.Px(30f), Units.Px(8f))), b = _view.WorldToScreen(new Vector2(Units.Px(34f), Units.Px(8f)));
+        PlacedObject one = _view.DropKind(tileId, a), two = _view.DropKind(tileId, b);
+        await Frames(1);
+        float Width(PlacedObject o)
+        {
+            ObjectKindRegistry.TryGet(tileId, out ObjectKind k);
+            var (minX, _, maxX, _) = MapGeometry.Bounds(ObjectPlacement.WorldColliders(o, k, null).ConvertAll(c => c.Collider).SelectMany(c => c.Outline()));
+            return maxX - minX;
+        }
+        float before = one == null ? 0f : Width(one);
+        var corner = new int[4];
+        corner[0] = 1;   // one sub-cell of the first footprint cell
+        _editor.SaveTileCollision(tileId, corner);
+        await Frames(1);
+        float afterOne = one == null ? 0f : Width(one), afterTwo = two == null ? 0f : Width(two);
+        Expect(one != null && two != null && before > afterOne + 1f && Math.Abs(afterOne - afterTwo) < 0.01f,
+            $"a tile kind's new collision reaches every copy placed as an object (width {before:0} px → {afterOne:0} and {afterTwo:0} px)");
+        _editor.SaveTileCollision(tileId, null);
+        _state.Commands.Undo();
+        _state.Commands.Undo();
+        _state.RaiseStateChanged();
+
+        // No Move tool: with the Marquee, a drag that starts on the selected tiles moves them.
+        if (TileRegistry.TryGet("platform.bench", out TileDef benchDef))
+        {
+            lib.SelectPlace(ObjectLibrary.TilesKey);
+            lib.ArmTile(benchDef);
+            Vector2 cellAt(int x, int y) => new((x + 0.5f) * MapGrid.PixelsPerCell, (y + 0.5f) * MapGrid.PixelsPerCell);
+            int depth0 = UndoDepth();
+            await Click(cellAt(26, 6));
+            PlacedTile painted = _state.CurrentLayer.Tiles.Find(t => t.DefId == benchDef.Id && t.X == 26 && t.Y == 6);
+            await Key(Godot.Key.M);
+            await Drag(cellAt(25, 5), cellAt(26 + benchDef.FootprintW, 6 + benchDef.FootprintH));
+            int selected = _state.Selection.Count;
+            await Drag(cellAt(26, 6), cellAt(29, 4));
+            PlacedTile moved = _state.CurrentLayer.Tiles.Find(t => t.DefId == benchDef.Id && t.X == 29 && t.Y == 4);
+            Expect(painted != null && selected >= 1 && moved != null && UndoDepth() == depth0 + 2 && _state.ActiveTool == EditorState.EditorTool.Marquee,
+                $"with the Marquee a drag that starts on the selection moves it, one undo step (painted {painted != null}, selected {selected}, moved {moved != null})");
+            await Shot("selection_moved");
+            while (UndoDepth() > depth0) _state.Commands.Undo();
+            _state.Selection.Clear();
+            await Key(Godot.Key.O);
+        }
+        // The Eraser and the Eyedropper see objects too (they had seen only tiles): a crate dropped in
+        // the open is picked up by the Eyedropper and erased by the Eraser in one undo step.
+        Vector2 crateAt = _view.WorldToScreen(new Vector2(Units.Px(40f), Units.Px(10f)));
+        PlacedObject crate = _view.DropKind("vk.crate_stack", crateAt);
+        await Frames(1);
+        Expect(crate != null, "a crate is dropped in the open for the eraser");
+        if (crate != null)
+        {
+            Vector2 middle = new(crate.X, crate.Y - Units.Px(0.8f));
+            int depth1 = UndoDepth(), count1 = _state.CurrentLayer.Objects.Count;
+            await Key(Godot.Key.I);
+            _state.ObjectBrushKind = null;
+            await Click(middle);
+            Expect(_state.ObjectBrushKind == "vk.crate_stack" && _state.ActiveTool == EditorState.EditorTool.Objects,
+                $"the Eyedropper on an object picks its kind up for the Objects tool ({_state.ObjectBrushKind}, {_state.ActiveTool})");
+            _state.ObjectBrushKind = null;
+            await Key(Godot.Key.E);
+            await Click(middle);
+            Expect(_state.CurrentLayer.Objects.Count == count1 - 1 && Obj(crate.Id) == null && UndoDepth() == depth1 + 1,
+                $"the Eraser on an object erases it, one undo step ({count1} → {_state.CurrentLayer.Objects.Count} objects)");
+            _state.Commands.Undo();
+            Expect(Obj(crate.Id) != null, "undo brings the erased object back");
+            _state.Commands.Undo();   // the drop
+            await Key(Godot.Key.O);
+        }
+        lib.SelectPlace(ObjectLibrary.AllKey);
+        _state.ObjectBrushKind = null;
+        _state.RaiseStateChanged();
     }
 
     private static ObjectKind Kind(string id) => ObjectKindRegistry.TryGet(id, out ObjectKind k) ? k : null;

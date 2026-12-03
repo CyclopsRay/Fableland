@@ -9,6 +9,26 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.16.11** — **The owner's v0.17 brief: the UI bugs, and everything working well** (2026-12-04).
+  - **The map editor** (`Docs/MapObjects.gdd` §10a): no Move icon — Objects moves objects and takes V, and a drag that
+    starts on the tile selection moves it with the select tools; icon names after 1 s (was 2 s); ONE library in every
+    mode — the Tiles palette is gone (`PalettePanel.cs` deleted), a terrain tool turns the library to ▦ Tiles with the
+    realm's rule zones first, a tile kind's click gives it to the brush; a ⚙ on every library tile — an object kind's
+    collider studio, a tile kind's effect area; a tile kind's new collision reaches its copies placed as objects
+    (`ObjectKindRegistry.InvalidateAdapters`, never called until now); the Eraser and the Eyedropper act on objects.
+  - **Rule zones deal clouds in every fight** (`Docs/MapCreation.gdd` §6): `RuleResolver.ForPlay` in the arena (the
+    node's own stream) and the Playtest; a spawn table may name object kinds; the Cloud Zone deals the VK cloud objects;
+    zones in the sky of all fourteen VK maps (`build_vk_maps.cloud_zones`) and the Cloud Court's corners
+    (`rule.pl_cloudZone`); objects keep clouds out of their art. `MapScreenshot -- --deal=<seeds>` pictures them.
+  - **Only walls block** (`objectkit.py walls-only`, 26 VK kinds): buildings with roofs, plants, pots, props, rims and
+    plinths keep a one-way top and let you walk through; stone walls, shore rocks and the breakwater stay solid.
+  - **The fountains bounce** like the awning stall's roof (12 m); a springboard that names its collider bounces from it
+    only (`MapBehaviourContext.Shapes`) — the stall's counter no longer throws.
+  - **The HUD's skill slots** (`Hud.cs`, `SkillLabels.cs`): each protagonist's own skill labels on Shift and E, on a
+    light badge under the key, the cooldown's seconds large and outlined; the generic E icon drawn in shapes (its SVG
+    letter was never drawn). Ten labels, black/greys/transparency only (`Tools/skill_labels/make_labels.py`), named in
+    the dictionary (`labels`, `Docs/Dictionary.gdd` §3) and checked by DictionaryCheck and the new `HudCheck`.
+  - Checks: the content check deals every map's zones and probes walls and fountains; the editor check 108; HudCheck 35.
 - **0.16.10** — **v0.16 for the owner's review** (2026-12-03). The review page is published at
   https://claude.ai/artifact/7gdC2ri7dyLX6gsZ3DVs1L (source `Docs/_handoff/lead/v016_review_page.html`, with the dictionary
   export beside it). It holds the data structure, the whole dictionary to browse, and 17 decisions.

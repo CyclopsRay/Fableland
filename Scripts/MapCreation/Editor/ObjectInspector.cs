@@ -50,19 +50,25 @@ public static class ObjectActions
     public static void Delete(EditorState state) =>
         Edit(state, "Delete objects", (layer, sel) =>
         {
-            var gone = new HashSet<string>(state.ObjectSelection);
-            // A child of a deleted object is detached where it stands, not deleted with it.
-            Dictionary<string, PlacedObject> index = ObjectPlacement.Index(layer);
-            foreach (PlacedObject o in layer.Objects ?? new List<PlacedObject>())
-            {
-                if (gone.Contains(o.Id) || o.Parent == null || !gone.Contains(o.Parent)) continue;
-                ObjectFrame frame = ObjectPlacement.FrameOf(o, index);
-                o.Parent = null; o.Socket = null;
-                o.X = frame.Origin.X; o.Y = frame.Origin.Y; o.Rot = MapObjectValidation.NormalizeDegrees(frame.RotDeg); o.FlipX = frame.Flip;
-            }
-            layer.Objects?.RemoveAll(o => gone.Contains(o.Id));
+            Remove(layer, new HashSet<string>(state.ObjectSelection));
             state.ObjectSelection.Clear();
         });
+
+    /// <summary>Takes the objects <paramref name="gone"/> off the layer (no undo step of its own: the
+    /// caller records one). A child of a removed object is detached where it stands, not removed with it.</summary>
+    public static void Remove(MapLayerData layer, HashSet<string> gone)
+    {
+        if (layer?.Objects == null || gone == null || gone.Count == 0) return;
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(layer);
+        foreach (PlacedObject o in layer.Objects)
+        {
+            if (gone.Contains(o.Id) || o.Parent == null || !gone.Contains(o.Parent)) continue;
+            ObjectFrame frame = ObjectPlacement.FrameOf(o, index);
+            o.Parent = null; o.Socket = null;
+            o.X = frame.Origin.X; o.Y = frame.Origin.Y; o.Rot = MapObjectValidation.NormalizeDegrees(frame.RotDeg); o.FlipX = frame.Flip;
+        }
+        layer.Objects.RemoveAll(o => gone.Contains(o.Id));
+    }
 
     public static void Duplicate(EditorState state) =>
         Edit(state, "Duplicate objects", (layer, sel) =>
@@ -141,7 +147,7 @@ public static class ObjectActions
 /// 2026-12-01: "simplify the right part"): shown only while something is selected in the Objects
 /// mode. A title (id · kind), X / Y in metres and the turn, one row of icon actions — flip,
 /// duplicate, delete, forward, back, drop onto the surface, detach, edit its collision in the
-/// studio — their names after a 2 s hover, and the parent's line only when it is attached.
+/// studio — their names after a 1 s hover, and the parent's line only when it is attached.
 /// </summary>
 public sealed class ObjectInspector
 {

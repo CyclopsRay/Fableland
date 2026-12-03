@@ -53,11 +53,36 @@ and `numbers` (its section of the numeric file), and may have:
 A reference to one number elsewhere is `<source>#<path>` (`Shared/FoeLevels#unlocks.skill1`). Units
 are the key's suffix (T60 §3), plus `Days` for an item's day cooldown.
 
-## 3. Skill labels: the placeholder
+## 3. Skill labels
 
-The owner has not designed skill labels yet. Every protagonist ability carries `"labels": []`, and
-the viewer draws an empty label row under each ability. Nobody invents a label vocabulary before the
-owner does. Boss and foe abilities carry the same empty array.
+> The owner (2026-12-04): "We also need to create the skill label for all protagonists' skill 1 and 2.
+> The rule for the skill generation: It must only be black and grey, or transparent. The way to design
+> in this way is in the future we want to generate their skill label differently to all realms, so in
+> each world the art will be different. To simplify the generation process and make those label still
+> easy to recognize, we must only use black, different grey and transparent background. Make sure all
+> the labels are readable. Also update the dict."
+
+A **label is a picture** of an ability, the one the HUD shows on its slot. Every protagonist's skill 1
+and skill 2 has one: `"labels": ["res://Assets/Sprites/Protagonists/<Id>/UI/Labels/skill1.svg"]`.
+- **The rule:** black, greys (red = green = blue) and transparency only, no letters. A realm's version
+  will map those inks to its own colours (or be painted from the grey one); the shapes stay, so a label
+  is known in every world. Five inks are used: `#0D0D0D`, `#3C3C3C`, `#7A7A7A`, `#B9B9B9`, `#EDEDED`.
+- **Readable:** a bold pictogram, a 128 px SVG drawn at 44 px: black outlines round light and mid fills.
+  On the HUD it sits on a light badge under its key, and its cooldown's seconds cover it while it runs.
+- **Made by** `Tools/skill_labels/make_labels.py` (the ten labels as code; `--check` compares the files).
+  `Scripts/UI/SkillLabels.cs` finds them and states the rule; the HUD (`Hud.ShowSkillLabels`), this
+  dictionary's check and the HUD check (`Scenes/Dev/HudCheck.tscn`) all read it.
+
+| Protagonist | Skill 1 | Skill 2 |
+|-------------|---------|---------|
+| Pomegraknight | Blush — a flame with its hot heart | Pome Seed Eruption — seeds bursting from a split pomegranate |
+| PumpKing | Soul Form — a ghost with the pumpkin's stem | Pump Up — a pumpkin pushing outward |
+| Cleopastar | Nut's Decree — a star gliding to the point she names | Eye of Ra — the eye of the sun |
+| Pixolotl | RANIBOBER — rewind inside a turning-back arrow | SOBRECARGA — a stopwatch struck by lightning |
+| Sifu Pangda | 破竹 — the strike that splits bamboo | 独酌 — his hulu gourd |
+
+The other abilities (basic attack, ultimate, arrival, passive) and the bosses' and foes' keep `[]` until
+the owner asks for theirs. The viewer draws each label at the HUD's size.
 
 ## 4. The voice
 
@@ -108,7 +133,8 @@ page. `--shots=<dir>`, in a window, photographs the viewer.
 
 1. **The look:** layout, portraits and art, how numbers show (a table, a tree, bars), and whether
    the `sources` line is shown to players.
-2. **The label vocabulary** for protagonist skills, and whether boss and foe abilities get labels too.
+2. ~~The label vocabulary~~ — answered 2026-12-04: a label is a black-and-grey picture (§3). Open: whether the
+   basic attack, the ultimate, the arrival and the bosses' and foes' abilities get labels too.
 3. **Languages:** English only for now; T60 §9 plans `{ "en": …, "zh": … }`. Which languages, and
    who writes them?
 4. **Unlocking and spoilers:** is every entry open from the start, or does an entry open when the

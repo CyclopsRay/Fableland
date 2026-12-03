@@ -24,6 +24,10 @@ public sealed class MapBehaviourContext
     /// <summary>The object's root colliders (world, at rest) and the node each became.</summary>
     public readonly List<(SampledCollider Collider, Node Node)> Built = new();
 
+    /// <summary>The shapes each root solid and one-way became (one body holds all of an object's
+    /// one-ways, so a behaviour bound to one collider asks for its shapes).</summary>
+    public readonly List<(SampledCollider Collider, CollisionShape2D Shape)> Shapes = new();
+
     public float Number(string key, float fallback)
     {
         if (Object.Props != null && Object.Props.TryGetValue(key, out string text) &&
@@ -99,14 +103,20 @@ public static class MapBehaviourRegistry
     }
 
     /// <summary>Every CharacterBody2D standing on (touching from above) one of <paramref name="bodies"/>.</summary>
-    public static IEnumerable<CharacterBody2D> StandingOn(SceneTree tree, ICollection<Node> bodies)
+    public static IEnumerable<CharacterBody2D> StandingOn(SceneTree tree, ICollection<Node> bodies, ICollection<Node> shapes = null)
     {
         foreach (string group in new[] { CombatTargets.PlayerGroup, CombatTargets.EnemyGroup })
             foreach (Node n in tree.GetNodesInGroup(group))
             {
                 if (n is not CharacterBody2D body || !GodotObject.IsInstanceValid(body) || !body.IsOnFloor()) continue;
                 for (int i = 0; i < body.GetSlideCollisionCount(); i++)
-                    if (body.GetSlideCollision(i).GetCollider() is Node hit && bodies.Contains(hit)) { yield return body; break; }
+                {
+                    KinematicCollision2D hit = body.GetSlideCollision(i);
+                    if (hit.GetCollider() is not Node other || !bodies.Contains(other)) continue;
+                    if (shapes != null && shapes.Count > 0 && !(hit.GetColliderShape() is Node shape && shapes.Contains(shape))) continue;
+                    yield return body;
+                    break;
+                }
             }
     }
 }
@@ -163,17 +173,32 @@ public partial class TemporaryBehaviour : Node
 }
 
 /// <summary>`springboard` (launchM) — landing on it throws a fighter up to that height. (Awnings,
-/// washing lines.)</summary>
+/// washing lines, the fountains' water.) A kind that names its `collider` bounces from that one
+/// only (the awning stall's roof, not its counter); otherwise every one-way and solid it has.</summary>
 public partial class SpringboardBehaviour : Node
 {
     private readonly List<Node> _bodies = new();
+    private readonly List<Node> _shapes = new();
     private readonly HashSet<ulong> _standing = new();
     public float LaunchM { get; }
+
+    /// <summary>The bodies a landing on which throws (the checks read it).</summary>
+    public IReadOnlyList<Node> Bodies => _bodies;
 
     public SpringboardBehaviour(MapBehaviourContext ctx)
     {
         Name = ctx.Object.Id + "_springboard";
         LaunchM = ctx.Number("launchM", 3f);
+        bool named = ctx.Text("collider", null) != null ||
+                     (ctx.Def.Params != null && ctx.Def.Params.ContainsKey("collider"));
+        if (named && ctx.Target(ColliderRoles.OneWay, ColliderRoles.Solid) is { } target &&
+            target.Collider.Role is ColliderRoles.OneWay or ColliderRoles.Solid && target.Node != null)
+        {
+            _bodies.Add(target.Node);
+            foreach (var s in ctx.Shapes)
+                if (s.Collider == target.Collider || (s.Collider.Source != null && s.Collider.Source == target.Collider.Source)) _shapes.Add(s.Shape);
+            return;
+        }
         foreach (var b in ctx.Built)
             if (b.Collider.Role is ColliderRoles.OneWay or ColliderRoles.Solid && !_bodies.Contains(b.Node)) _bodies.Add(b.Node);
     }
@@ -184,7 +209,7 @@ public partial class SpringboardBehaviour : Node
     public override void _PhysicsProcess(double delta)
     {
         var now = new HashSet<ulong>();
-        foreach (CharacterBody2D body in MapBehaviourRegistry.StandingOn(GetTree(), _bodies))
+        foreach (CharacterBody2D body in MapBehaviourRegistry.StandingOn(GetTree(), _bodies, _shapes))
         {
             now.Add(body.GetInstanceId());
             if (_standing.Contains(body.GetInstanceId())) continue;   // a landing, not a stand
