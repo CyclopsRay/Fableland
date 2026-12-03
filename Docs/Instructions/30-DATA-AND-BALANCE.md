@@ -14,43 +14,74 @@ Every gameplay value belongs to exactly one tier. Decide the tier when you add i
 | Tier | What | Lives in | Changed by |
 |------|------|----------|-----------|
 | **Derived** | Physical model (g, jump speed, px/m, stun-per-damage) | `Units.cs` | Changing the three axioms (2 m player, 8 m jump, 1 s) — rare, global |
-| **Balance** | Designer-tunable: base stats, CDs, damage, scaling tables, probabilities, schedules | `Scripts/Data/` tables (§2) | Editing the table; hot-tweaked via the tuning overlay (§4) |
+| **Balance** | Designer-tunable: base stats, CDs, damage, scaling tables, probabilities, schedules | the numeric files `Data/Balance/` (§2); the rest still `Scripts/Data/` tables | Editing the file; hot-tweaked via the tuning overlay (§4) |
 | **Runtime-modified** | Anything a buff/item/event can change during a run: MoveSpeed, gravity mult, defense, party cap, held slots, damage mult… | **Base (from a Balance table) + modifier stack** (§3), read through a getter | Gameplay systems adding/removing modifier sources |
 
 The classic failure is tier-confusion: a "constant" party cap of 3 becomes a bug the
 day Weird Mushroom outcome (f) grants a 4th held slot. **If a GDD says "subject to
 change by mechanisms or items," it is tier-3 from day one.**
 
-## 2. Balance tables — architecture
+## 2. Balance numbers — the numeric files (v0.16)
 
-Now (no toolchain guarantees, keep it compiling statically): plain C# static tables in
-`Scripts/Data/`, one file per GDD domain, each entry commented with its GDD section:
+Balance lives in data, not C#: one standard-JSON **numeric file per identity** under
+`res://Data/Balance/`, read strictly into a typed class. `Docs/Tech/T60-DATA-FILES.md` is the law;
+this is the working summary.
 
 ```
-Scripts/Data/
-├── FoeTable.cs        # base stats per foe type + the 8-level mult table   (FOES §2–4)
-├── MissionTable.cs    # per-node-level goals: cores/duration/objectives/
-│                      #   waves, protect-core HP, mission-type weights     (NODES §4)
-├── DayTable.cs        # devour schedule, stamina/day, NPC 5-day window,
-│                      #   foe-level-by-day breakpoints                     (Map §8, FOES §2)
-├── ItemTable.cs       # ItemDef catalog: tags, CDs, perish, plant data     (ITEMS §7)
-├── CharacterTable.cs  # per-character kit numbers (HP curves, CDs, dmg)    (character GDDs)
-├── EnvironmentEventDefs.cs # arena event phases, tints, wind, cooldowns    (Gameplay §A.6)
-├── MapGenTable.cs     # node-count rolls, edge/bridge/function-node odds,
-│                      #   shelter/? split, trader chance + min-3           (Map §4–6)
-└── ShelterTable.cs    # Rest/Sharpen values, joust timer                   (NODES §5)
+Data/Balance/
+├── Shared/Fighter.json         every fighter's body: movement feel, lives, ult ring   (Gameplay §A)
+├── Shared/FoeLevels.json       the 8-level table, unlock levels, day → level,
+│                               evolution — read through FoeStats                       (FOES §2, §5)
+├── Protagonists/<Name>.json    basedOn Shared/Fighter: body, magazine, then the kit's
+│                               sections (ba, skill1, skill2, ult, arrival, passive…)  (character GDDs)
+├── Bosses/<Name>.json          a boss: its protagonist's file patched, + boss, brain    (FOES §8; v0.16 part 2)
+└── Foes/<Name>.json            Crab · Seagull: body, sight, skill1, skill2, parts       (FOES §3–4)
 ```
 
 Rules:
-- **Lookup by enum/id, single call path** (`FoeStats.ForLevel(n)` is the model —
-  FOES §9 already specs it). Logic never embeds a table row.
-- Tables are **pure data + pure functions** (no Godot types) — this is what makes them
-  unit-testable headlessly (40-QA.md §2) and portable to JSON later.
-- **Later migration** (when the editor toolchain is routine): move tables to
-  `user-editable` JSON or `.tres` resources loaded at boot, keeping the same lookup
-  API. Do not block on this — the API boundary is the investment, the storage is swappable.
-- `[Export]` properties on scenes are for *placement/wiring* (spawn markers, scene
-  refs), not balance. A number exported on 5 scenes is a bug waiting to desync.
+- **The file** (T60 §3): standard JSON (no comments, no trailing commas), UTF-8, 2-space indent,
+  camelCase keys. A key that starts with `_` is a note for people; every file opens with `_about`.
+  **Units go in the key's suffix**: `Sec`, `M`, `Mps`, `Mps2`, `Deg`, `Share` (0–1), `Mult`
+  (1 = unchanged), `Per…` (a rate); no suffix = HP points (at level 1, before defence) or a count.
+  Never pixels, never render frames. Enums are camelCase words (`"respawnMode": "full"`).
+- **`basedOn`** names one other file: this one deep-merges over it (objects merge key by key;
+  numbers, words, switches and arrays replace; `id` and `kind` are this file's). At most three
+  files in a chain, no cycles. Every protagonist is `basedOn: "Shared/Fighter"`.
+- **Reading** (T60 §4): `Fableland.Data.Balance` (`Scripts/Data/Balance.cs`) —
+  `Load<T>(path)`, `Section<T>(path, section)`, `HasSection`, `Raw(path)` (the merged tree, for
+  the dictionary and the checks), `Forget()` (drop the cache). Strict: an unknown key, a missing
+  `required` key, the wrong type or a `null` throws a `BalanceException` naming the file and the
+  key path. The types are `Scripts/Data/Numbers/<Kind>/<Id>Numbers.cs`: properties (never fields,
+  KNOWLEDGE v0.6.7), every one `required`, each documented; shared pieces are shared types
+  (`BodyNumbers`, `MagazineNumbers`, `FoeBodyNumbers`).
+- **A body reads through its instance, never a static.** `CharacterController.NumbersPath` and
+  `BaseFoe.NumbersPath` are virtual; the base plays the file's `body` (and a fighter's `magazine`)
+  in `_Ready`, before `InitCharacter` / `InitFoe`; a kit narrows the type
+  (`protected SifuPangdaNumbers N`). A boss subclass overrides the path and plays the same code.
+  A static accessor is only for code with no body at hand (`FoeStats`, `CharacterTable.TryGetAmmo`,
+  `CharacterController.DefaultMaxUltCharge`).
+- **Metres in the file, `Units.Px()` at the use site.** The physical model (g, the jump's speed,
+  64 px/m) stays in `Units.cs` (§1).
+- **Registries name the files.** `CharacterTable.Protagonists` (id, kit class, file, type),
+  `BalanceRegistry.Foes`, and — from v0.16's part 2 — `BossTable`'s rows. `BalanceRegistry.All`
+  lists every file. **`BalanceCheck`** (`res://Scenes/Data/BalanceCheck.tscn`, headless) fails on a
+  row without a file, a file without a row, a broken chain, a broken suffix rule (`BalanceRules`) or
+  a type's own `Validate()`, and prints one line per identity.
+- **Lookup by id/enum, single call path** (`FoeStats.ForLevel(n)` is still the model). Logic never
+  embeds a table row.
+- **Moving a number into a file** (T60 §6): no number changes while it moves — the file holds
+  the effective value (a `_Ready` line beats a `.tscn` line beats the C# initializer); one home
+  (delete the const, the numeric `[Export]`, the scene line, the table field); one identity per
+  commit; `res://Scenes/Dev/NumbersProbe.tscn` prints every fighter's and foe's effective numbers,
+  identical before and after.
+- **Still C# tables** (pure data, no Godot types; T60 §9 moves them later): `ItemCatalog`, the
+  realm tables (`RealmTable`, `RealmLawTable`, `Zone6Table`, `WheelTable`), `MapGenTable`,
+  `ShelterTable`, `EnvironmentEventDefs`/`EventDefs`, `MugshotTable`, `FeedbackTable`
+  (presentation), `BossTable` (until v0.16's part 2) and `CharacterTable.Pixolotl` (until her
+  kit moves).
+- `[Export]` properties on scenes are for *placement/wiring* (spawn markers, scene refs), not
+  balance. A number exported on 5 scenes is a bug waiting to desync. The check's lint lists the
+  numeric `const`s and `[Export]`s left in the kit, foe and boss folders for review.
 
 ## 3. The modifier stack (tier-3 spec)
 
@@ -91,7 +122,7 @@ fields, applying live via a `BalanceOverrides` layer that shadows table lookups:
 
 ## 5. Canonical tables to encode (harvest from GDDs at each milestone)
 
-v0.4.0: foe base stats (Crab/Seagull), 8-level mult table (zone 6: LV5 → 7, core → 8),
+v0.4.0 (now `Data/Balance/Foes/*.json` and `Shared/FoeLevels.json`, v0.16): foe base stats (Crab/Seagull), 8-level mult table (zone 6: LV5 → 7, core → 8),
 sight shapes/intervals, evolution (25 s, +1 once, ratio-preserve + 30% heal), skill
 numbers (spawn −2 rule, jump CD 5 s, poop 30/3 s, dash 50 dmg / 15 m @ 30 m/s / 10 s CD),
 arena cap 6.
@@ -136,7 +167,7 @@ stagnation 0.4, gravity ×0.6, sink 2 m/s, drag ×4. Waterfall (`WulinTileSet`):
 Dark Wood: bramble 0.15, fog 0.45, canopy 0.5. These are first values — measured by the
 content check's physics probe, not yet balanced in a fight (TBD #27). Tune them by the
 probe's printed `physics` lines, not by the indices: a resistance weaker than a body's own
-acceleration (1900 px/s² in the air, 3200 on the ground) is not a cap.
+acceleration (59.375 m/s² in the air, 100 on the ground: `Shared/Fighter.json`) is not a cap.
 v0.11.1 (the swimming work, written as v0.10.10): a fighter swims in every soft volume, so each medium has two numbers that add:
 its **swimming speed** (`StagnationIndex` × top speed, enforced only where `Drag` makes the
 cap firm — water) and its **drop** (`SinkSpeed` in water; elsewhere `SoftVolume.GravityIndex`
@@ -147,7 +178,7 @@ flown through at close to running speed — bamboo 8.6 m/s up — and a low inde
 sluggishness: net acceleration ≈ 1900 − 2048 × (1 − index) px/s² (palm 0.1 → 57, cobweb
 0.12 → 98, bramble 0.15 → 159). A medium whose swimming speed is not above its drop fails
 the content check. A jump inside a volume is a stroke on the universal `JumpCooldown`
-(0.3 s, `CharacterController`): 3.0 m in the sea, 5.9 m in a bamboo. Climbing, measured:
+(0.3 s, `Shared/Fighter.json`'s `body.jumpCooldownSec`): 3.0 m in the sea, 5.9 m in a bamboo. Climbing, measured:
 sea 2.5 m/s holding Up · 10.0 tapping Jump · 10.7 both; bamboo 8.6 holding Up · 19.4
 tapping. Calculated with the model: tapping alone equals holding Up at a cooldown of about
 0.75 s in the sea and 0.65 s in a bamboo. Surface jumps: 2.1 m clear of the sea, 1.0 m of
@@ -184,7 +215,8 @@ by the run check's `boss by day` line. The band maps' shapes are constants at th
 shape function in `Tools/realm_maps/build_band_maps.py` (48 cells wide; steps of 3 rows —
 one clean jump); a realm's row there names its ground, wall solid, ledge, soft volume,
 hazard and props.
-Characters: each kit's skill-summary table verbatim.
+Characters: each kit's skill-summary table verbatim — into its numeric file (v0.16: every body and
+magazine; Sifu Pangda's whole kit; the other kits as their sessions move them).
 Arena events: tsunami warning/recovery/cooldown, storm tint, gust schedule, wind pulse,
 and subsequent event definitions. Canvas colours stay hex data; Godot colours are made only
 at the presentation edge.
