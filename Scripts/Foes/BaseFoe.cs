@@ -30,7 +30,10 @@ using System.Collections.Generic;
 /// </summary>
 public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
 {
-    // ── Base stats (set by subclass InitFoe, then scaled once by Init(level)) ──────
+    // ── Base stats (scaled once by Init(level)) ─────────────────────────────────────
+    // A foe with a numeric file (NumbersPath) gets every balance number below from its file's
+    // `body` in _Ready, before InitFoe. The initial values are the defaults of a foe-shaped body
+    // with no file of its own (DestroyObjective), which sets what it needs in InitFoe.
     protected float BaseHP = 70f;
     protected float BaseDamage = 18f;          // contact/skill base; ×AtkMult ×OnFire
     protected float BaseMoveSpeed = Units.Px(2.8125f);       // max move/flight speed at level 1
@@ -311,6 +314,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         Anim = GetNodeOrNull<AnimationPlayer>("AnimationPlayer");   // clips, where a foe has them
         AddToGroup("enemy");   // existing GameManager cap counting
         AddToGroup("foe");
+        ApplyBodyNumbers();
         InitFoe();
         // A walking foe stays on a slope instead of stepping off it every tick (Units.cs).
         if (UseGravity) FloorSnapLength = Mathf.Max(FloorSnapLength, Units.FloorSnapPx);
@@ -321,8 +325,32 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         if (!_initialized) Init(1);
     }
 
-    /// <summary>Override to set base stats, sight interval, gravity/contact config.</summary>
+    /// <summary>Override to read the foe's own sections (sight, skills) and set gravity.</summary>
     protected virtual void InitFoe() { }
+
+    /// <summary>Where this foe's numeric file is, under <c>res://Data/Balance/</c> (T60 §3): a foe
+    /// class names its own (<c>"Foes/Crab"</c>). Null for a foe-shaped body without one (a Destroy
+    /// objective): it keeps the defaults above.</summary>
+    protected virtual string NumbersPath => null;
+
+    /// <summary>Plays the file's <c>body</c> (FoeBodyNumbers), before <see cref="InitFoe"/>.</summary>
+    private void ApplyBodyNumbers()
+    {
+        string path = NumbersPath;
+        if (path == null) return;
+        FoeBodyNumbers body = Balance.Section<FoeBodyNumbers>(path, "body");
+        BaseHP = body.Hp;
+        BaseDamage = body.Damage;
+        BaseMoveSpeed = Units.Px(body.MoveSpeedMps);
+        HitRadius = Units.Px(body.HitRadiusM);
+        ExternalDamping = Units.Px(body.ExternalDampingMps2);
+        BurnDamagePerSecond = body.BurnDamagePerSec;
+        HasContactDamage = body.Contact.Deals;
+        ContactRange = Units.Px(body.Contact.RangeM);
+        ContactCooldown = body.Contact.CooldownSec;
+        ContactKnockback = Units.Px(body.Contact.KnockbackMps);
+        ContactStun = body.Contact.StunSec;
+    }
 
     /// <summary>Apply level multipliers once and store CurrentLevel. Call AFTER AddChild.</summary>
     public void Init(int level)
