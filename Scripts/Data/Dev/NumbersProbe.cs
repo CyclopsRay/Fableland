@@ -213,6 +213,47 @@ public partial class NumbersProbe : Node
                      ("BottleDamage", sifu.Skill2.Heli.Damage), ("BottleTrappedSeconds", sifu.Skill2.Heli.TrappedSec),
                  })
             _lines.Add($"kit SifuPangda {name}={Show(value)}");
+        PomegraknightOldNames();
+    }
+
+    private const BindingFlags Static = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+
+    /// <summary>Pomegraknight's numbers (v0.16), under the old names of her exports and consts —
+    /// read off a live body, seed and fire patch, as they were before her move.</summary>
+    private void PomegraknightOldNames()
+    {
+        var pome = ResourceLoader.Load<PackedScene>("res://Scenes/Pomegraknight.tscn").Instantiate<Pomegraknight>();
+        AddChild(pome);
+        foreach (string name in new[]
+                 {
+                     "SlashRange", "SlashHalfAngle", "SlashKnockback", "SwingPenaltyMult", "SwingPenaltyDur",
+                     "BlushDuration", "BlushCooldown", "TornadoChargeWindow", "TornadoDuration", "TornadoTick",
+                     "TornadoDamage", "TornadoHalfW", "TornadoHalfH", "TornadoPush", "TornadoDefense",
+                     "ESeedSpeed", "ECooldown", "EConeMinDeg", "EConeMaxDeg", "EDrawRange",
+                     "LandingRadius", "LandingDamage", "LandingPush", "LandingBurn", "LandingSelfBurn",
+                     "UltRadius", "UltDamage", "UltPush", "UltBurn", "UltSelfBurn", "UltSeeds", "UltConeMinDeg", "UltConeMaxDeg",
+                     "_seedsPerWave",
+                 })
+            _lines.Add($"kit Pomegraknight {name}={Show(typeof(Pomegraknight).GetField(name, Any)?.GetValue(pome))}");
+        foreach (string name in new[] { "ComboDamage", "BurnComboMult", "WalkSpeedThresholdMps", "SpinOverEffectsZ" })
+            _lines.Add($"kit Pomegraknight {name}={Show(typeof(Pomegraknight).GetField(name, Static)?.GetValue(null))}");
+        _lines.Add($"kit Pomegraknight BurnImmune={Show(typeof(CharacterController).GetProperty("BurnImmune", Any)?.GetValue(pome) ?? typeof(CharacterController).GetField("BurnImmune", Any)?.GetValue(pome))}");
+        pome.Free();
+
+        var seed = ResourceLoader.Load<PackedScene>("res://Scenes/PomeSeed.tscn").Instantiate<PomeSeed>();
+        AddChild(seed);
+        foreach (string name in new[] { "FallGravity", "Lifetime", "DamageFirst", "DamageSubsequent", "BurnDuration", "_life" })
+            _lines.Add($"kit PomeSeed {name}={Show(typeof(PomeSeed).GetField(name, Any)?.GetValue(seed))}");
+        seed.Free();
+
+        var patch = ResourceLoader.Load<PackedScene>("res://Scenes/PomeFirePatch.tscn").Instantiate<PomeFirePatch>();
+        AddChild(patch);
+        foreach (string name in new[] { "HalfWidth", "Height", "Lifetime", "TickInterval", "BurnSeconds", "MergeDistance", "MaxLive" })
+            _lines.Add($"kit PomeFirePatch {name}={Show(typeof(PomeFirePatch).GetField(name, Any)?.GetValue(patch))}");
+        foreach (string name in new[] { "FadeIn", "FadeOut", "FrameSeconds" })
+            _lines.Add($"kit PomeFirePatch {name}={Show(typeof(PomeFirePatch).GetField(name, Static)?.GetValue(null))}");
+        _lines.Add($"kit PomeFirePatch sprite.scale={Show(patch.GetNode<Sprite2D>("Sprite2D").Scale)}");
+        patch.Free();
     }
 
     private void Add(string who, string key, object value) => _lines.Add($"{who} {key}={Show(value)}");
@@ -224,6 +265,7 @@ public partial class NumbersProbe : Node
         double d => d.ToString("R", CultureInfo.InvariantCulture),
         Vector2 v => $"({v.X.ToString("R", CultureInfo.InvariantCulture)}, {v.Y.ToString("R", CultureInfo.InvariantCulture)})",
         float[] a => "[" + string.Join(", ", Array.ConvertAll(a, x => x.ToString("R", CultureInfo.InvariantCulture))) + "]",
+        int[] ia => "[" + string.Join(", ", ia) + "]",
         _ => Convert.ToString(value, CultureInfo.InvariantCulture),
     };
 }
