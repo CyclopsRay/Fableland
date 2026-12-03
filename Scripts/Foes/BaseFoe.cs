@@ -30,7 +30,10 @@ using System.Collections.Generic;
 /// </summary>
 public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
 {
-    // ── Base stats (set by subclass InitFoe, then scaled once by Init(level)) ──────
+    // ── Base stats (scaled once by Init(level)) ─────────────────────────────────────
+    // A foe with a numeric file (NumbersPath) gets every balance number below from its file's
+    // `body` in _Ready, before InitFoe. The initial values are the defaults of a foe-shaped body
+    // with no file of its own (DestroyObjective), which sets what it needs in InitFoe.
     protected float BaseHP = 70f;
     protected float BaseDamage = 18f;          // contact/skill base; ×AtkMult ×OnFire
     protected float BaseMoveSpeed = Units.Px(2.8125f);       // max move/flight speed at level 1
@@ -311,6 +314,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         Anim = GetNodeOrNull<AnimationPlayer>("AnimationPlayer");   // clips, where a foe has them
         AddToGroup("enemy");   // existing GameManager cap counting
         AddToGroup("foe");
+        ApplyBodyNumbers();
         InitFoe();
         // A walking foe stays on a slope instead of stepping off it every tick (Units.cs).
         if (UseGravity) FloorSnapLength = Mathf.Max(FloorSnapLength, Units.FloorSnapPx);
@@ -321,13 +325,37 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         if (!_initialized) Init(1);
     }
 
-    /// <summary>Override to set base stats, sight interval, gravity/contact config.</summary>
+    /// <summary>Override to read the foe's own sections (sight, skills) and set gravity.</summary>
     protected virtual void InitFoe() { }
+
+    /// <summary>Where this foe's numeric file is, under <c>res://Data/Balance/</c> (T60 §3): a foe
+    /// class names its own (<c>"Foes/Crab"</c>). Null for a foe-shaped body without one (a Destroy
+    /// objective): it keeps the defaults above.</summary>
+    protected virtual string NumbersPath => null;
+
+    /// <summary>Plays the file's <c>body</c> (FoeBodyNumbers), before <see cref="InitFoe"/>.</summary>
+    private void ApplyBodyNumbers()
+    {
+        string path = NumbersPath;
+        if (path == null) return;
+        FoeBodyNumbers body = Balance.Section<FoeBodyNumbers>(path, "body");
+        BaseHP = body.Hp;
+        BaseDamage = body.Damage;
+        BaseMoveSpeed = Units.Px(body.MoveSpeedMps);
+        HitRadius = Units.Px(body.HitRadiusM);
+        ExternalDamping = Units.Px(body.ExternalDampingMps2);
+        BurnDamagePerSecond = body.BurnDamagePerSec;
+        HasContactDamage = body.Contact.Deals;
+        ContactRange = Units.Px(body.Contact.RangeM);
+        ContactCooldown = body.Contact.CooldownSec;
+        ContactKnockback = Units.Px(body.Contact.KnockbackMps);
+        ContactStun = body.Contact.StunSec;
+    }
 
     /// <summary>Apply level multipliers once and store CurrentLevel. Call AFTER AddChild.</summary>
     public void Init(int level)
     {
-        CurrentLevel = Mathf.Clamp(level, 1, 8);
+        CurrentLevel = Mathf.Clamp(level, 1, FoeStats.TopLevel);
         ApplyLevelStats();
         _hp = MaxHP;
         _age = 0f;
@@ -595,13 +623,13 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     // ── Evolution (FOES §5) ─────────────────────────────────────────────────────────
     private void UpdateEvolution(float dt)
     {
-        if (_evolved || CurrentLevel >= 8 || !CanEvolve) return;
+        if (_evolved || CurrentLevel >= FoeStats.TopLevel || !CanEvolve) return;
         _age += dt;
-        if (_age >= 25f) Evolve();
+        if (_age >= FoeStats.Evolution.AfterSec) Evolve();
     }
 
     /// <summary>Additive Phase-3 hook: mission objectives (DestroyObjective) suppress the
-    /// 25 s in-combat evolution by overriding this to false.</summary>
+    /// in-combat evolution (Shared/FoeLevels.json) by overriding this to false.</summary>
     protected virtual bool CanEvolve => true;
 
     private void Evolve()
@@ -609,10 +637,10 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         _evolved = true;
         int oldLevel = CurrentLevel;
         float oldMult = FoeStats.ForLevel(oldLevel).HpMult;
-        CurrentLevel = Mathf.Min(8, oldLevel + 1);
+        CurrentLevel = Mathf.Min(FoeStats.TopLevel, oldLevel + FoeStats.Evolution.LevelsGained);
         float newMult = FoeStats.ForLevel(CurrentLevel).HpMult;
 
-        _hp = EvolveHp(_hp, BaseHP, oldMult, newMult);   // ratio-preserved + 30% new-max heal
+        _hp = EvolveHp(_hp, BaseHP, oldMult, newMult);   // ratio-preserved + a share of the new max healed
         FoeStats.LevelStats s = FoeStats.ForLevel(CurrentLevel);
         MaxHP = BaseHP * s.HpMult;
         MoveSpeed = BaseMoveSpeed * s.SpdMult;
@@ -624,12 +652,12 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     }
 
     /// <summary>Evolution HP (FOES §5, canonized): re-derive max from base, preserve the
-    /// current-HP ratio into the new scale, then heal 30% of the new max, capped at it.
+    /// current-HP ratio into the new scale, then heal the file's share of the new max (30 %), capped at it.
     /// Isolated + static so it is unit-testable.</summary>
     public static float EvolveHp(float hp, float baseHp, float oldMult, float newMult)
     {
         float newMax = baseHp * newMult;
-        return Mathf.Min(newMax, hp * newMult / oldMult + 0.30f * newMax);
+        return Mathf.Min(newMax, hp * newMult / oldMult + FoeStats.Evolution.HealShare * newMax);
     }
 
     /// <summary>Override for a per-type evolution reaction (e.g. resize). Optional.</summary>

@@ -1,0 +1,36 @@
+{
+  "_about": "Every foe's level table, the level each part of a foe unlocks at, day → level, and in-combat evolution (FOES.gdd §2, §5). Multipliers are base-relative: a level-8 foe is its base × the row, never a chain. Read through FoeStats.",
+  "id": "FoeLevels",
+  "kind": "shared",
+  "levels": [
+    { "level": 1, "hpMult": 1, "atkMult": 1, "spdMult": 1 },
+    { "level": 2, "hpMult": 1.2, "atkMult": 1.2, "spdMult": 1.2 },
+    { "level": 3, "hpMult": 1.5, "atkMult": 1.5, "spdMult": 1.2 },
+    { "level": 4, "hpMult": 2, "atkMult": 1.5, "spdMult": 1.2 },
+    { "level": 5, "hpMult": 3, "atkMult": 1.5, "spdMult": 1.5 },
+    { "level": 6, "hpMult": 3, "atkMult": 2, "spdMult": 1.5 },
+    { "level": 7, "hpMult": 4, "atkMult": 3, "spdMult": 1.5 },
+    { "level": 8, "hpMult": 5, "atkMult": 3, "spdMult": 2 }
+  ],
+  "_levelsNote": "Zone 6 sets levels 7 and 8 by its nodes, not by the day (FOES.gdd §2).",
+  "unlocks": {
+    "aggro": 2,
+    "improvedSight": 3,
+    "skill1": 4,
+    "skill2": 6
+  },
+  "dayLevels": [
+    { "lastDay": 10, "level": 1 },
+    { "lastDay": 20, "level": 2 },
+    { "lastDay": 30, "level": 3 },
+    { "lastDay": 35, "level": 4 },
+    { "lastDay": 40, "level": 5 }
+  ],
+  "lateLevel": 6,
+  "evolution": {
+    "afterSec": 25,
+    "levelsGained": 1,
+    "healShare": 0.3,
+    "_note": "Once per foe: it keeps its share of HP into the new scale, then heals this share of its new max (FOES.gdd §5)."
+  }
+}

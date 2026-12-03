@@ -9,6 +9,23 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.16.0** — **v0.16 begins: the numeric files' base** (2026-12-03). Merged `claude/v016-data-core-de2c7c` (`7c0f1a7`),
+  T60 §8.1 part 1:
+  - **The loader** `Fableland.Data.Balance`: strict, `basedOn`, `_` notes, cache, `Raw`, `Section`, `Forget`. Its text comes
+    through Foundation's `ResText`. `BalanceRules` gives the suffix rules, and `BalanceRegistry` lists every file with its type.
+  - **The shared files:** `Data/Balance/Shared/Fighter.json` (every fighter's movement feel, lives and ult charge) and
+    `Shared/FoeLevels.json` (`FoeStats` keeps its API and reads it).
+  - **Every body from its file:** `CharacterController` plays `body` and `magazine` from `NumbersPath`, and its numeric
+    `[Export]`s are gone. The five protagonists have starter files (`body`, `magazine`). `CharacterTable` names them, and
+    the ammo dictionary is gone. The `MaxHP` lines of `Pixolotl.tscn` and `Cleopastar.tscn` moved into the files.
+  - **Moved whole:** the crab and the seagull (`Foes/Crab.json`, `Foes/Seagull.json`, the poop's numbers with the gull),
+    and Sifu Pangda's kit (`SifuPangdaDef` became `SifuPangdaNumbers` and his file). The tsunami's fallback damping reads
+    `Shared/Fighter`.
+  - **Proof:** `NumbersProbe` printed the same 335 lines before and after (nine fighter scenes, the foes, `FoeStats`, the
+    magazines, Sifu's 47 numbers). `BalanceCheck` OK (91 checks, 9 files). Its lint lists 187 consts and 91 exports still
+    in code, for the kit sessions.
+  - **Lead's rulings** on the session's eleven open choices: all kept; `BossCrab` gets a file of its own in part 2.
+  - `CLAUDE.md` (a Conventions line, the check list) and `40-QA.md` §2 name the new check and the probe.
 - **0.15.16** — **Pixolotl, round 3: the owner's answers** (2026-12-03, Fable). Merged `claude/v015-pixo-rewind-f62841`
   (`8eedbb9`):
   - **Shift no longer makes her invincible** ("Let's grain her a 40% dmg reduction for now"). While the tape rolls, a

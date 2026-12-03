@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+
+namespace Fableland.Data;
+
+/// <summary>One numeric file the game reads: its path under <c>Data/Balance/</c>, the type it
+/// reads through, its kind and the id the game knows it by.</summary>
+public sealed record BalanceEntry(string Path, Type Type, string Kind, string Id);
+
+/// <summary>A foe's numeric file: the foe roster's row (its id, class, scene, file and type). Its
+/// class names the same path in its <c>NumbersPath</c> (the check holds them to it).</summary>
+public sealed record FoeNumbersRow(string Id, string FoeClass, string ScenePath, string NumbersPath, Type NumbersType);
+
+/// <summary>
+/// Every numeric file, from the registries that name them (T60 §2, §7): the shared files, each
+/// protagonist's (<see cref="CharacterTable.Protagonists"/>), each foe's (<see cref="Foes"/>), and
+/// — from v0.16's part 2 — each boss's. <c>BalanceCheck</c> loads every one through its type and
+/// fails on a file no entry names; the dictionary reads their trees through <c>Balance.Raw</c>.
+/// </summary>
+public static class BalanceRegistry
+{
+    /// <summary>The foes with a numeric file, in the order the arena knows them.</summary>
+    public static readonly IReadOnlyList<FoeNumbersRow> Foes = new FoeNumbersRow[]
+    {
+        new("Crab", "CrabFoe", "res://Scenes/Foes/CrabFoe.tscn", CrabNumbers.Path, typeof(CrabNumbers)),
+        new("Seagull", "SeagullFoe", "res://Scenes/Foes/SeagullFoe.tscn", SeagullNumbers.Path, typeof(SeagullNumbers)),
+    };
+
+    public static IReadOnlyList<BalanceEntry> All
+    {
+        get
+        {
+            var all = new List<BalanceEntry>
+            {
+                new(SharedFighterNumbers.Path, typeof(SharedFighterNumbers), "shared", "Fighter"),
+                new(FoeLevelsNumbers.Path, typeof(FoeLevelsNumbers), "shared", "FoeLevels"),
+            };
+            foreach (ProtagonistNumbersRow row in CharacterTable.Protagonists)
+                all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "protagonist", row.Id));
+            foreach (FoeNumbersRow row in Foes)
+                all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "foe", row.Id));
+            return all;
+        }
+    }
+
+    /// <summary>Reads an entry's file through its type (what <c>Balance.Load&lt;T&gt;</c> does for a type
+    /// known only at run time).</summary>
+    public static object Load(BalanceEntry entry)
+    {
+        try
+        {
+            return typeof(Balance).GetMethod(nameof(Balance.Load))!.MakeGenericMethod(entry.Type).Invoke(null, new object[] { entry.Path });
+        }
+        catch (System.Reflection.TargetInvocationException e) when (e.InnerException != null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw();
+            throw;
+        }
+    }
+}

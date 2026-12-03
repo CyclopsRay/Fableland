@@ -1222,7 +1222,6 @@ _data = {
 collision_layer = 1
 collision_mask = 12
 script = ExtResource("1")
-MaxHP = 150.0
 BubbleScene = ExtResource("2")
 metadata/pixels_per_meter = 64
 

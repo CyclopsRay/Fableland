@@ -1,4 +1,5 @@
 using Godot;
+using Fableland.Data;
 
 /// <summary>
 /// Seagull foe (FOES.gdd §4) — the aerial harasser. No gravity, momentum-based flight,
@@ -11,23 +12,16 @@ public partial class SeagullFoe : BaseFoe
 
     public override string FeedbackId => "seagull";
 
-    // Mirrors CharacterController.GroundAccel's export default (3200). Used only as a
-    // fallback when no player instance is available to query the live value from.
-    private const float PlayerGroundAccelDefault = 100f * Units.PixelsPerMeter;
+    /// <summary>The gull's numbers (Foes/Seagull.json): its body is played by the base; its sight,
+    /// flight, poop and dash are read here.</summary>
+    protected override string NumbersPath => SeagullNumbers.Path;
+    private SeagullNumbers N;
 
-    // Skill numbers (FOES §4). Poop is available from level 1 (the seagull's basic
-    // attack); Dash unlocks at level 6 per the standard skill gate.
-    private const float PoopCooldown = 5f;
-    private const float PoopBaseDamage = 30f;
-    private const float DashCooldown = 10f;
-
-    // Override: Poop (skill 1) is the seagull's basic attack — available at all levels.
+    // Poop (skill 1) is the seagull's basic attack: available at all levels, unlike the standard
+    // skill gate (FOES §4). Dash (skill 2) unlocks by Shared/FoeLevels.json.
     private bool PoopReady => _poopCd <= 0f;
     private float _poopCd;
-    private const float DashTelegraph = 1f;                 // stop + red tint
-    private const float DashDuration = 0.5f;                // 15 m at 30 m/s
-    private static readonly float DashSpeed = Units.Px(30f);// 960 px/s
-    private const float DashBaseDamage = 50f;
+    private float DashSpeed => Units.Px(N.Skill2.SpeedMps);
 
     private float _spawnX;
     private float _heightY;
@@ -48,18 +42,9 @@ public partial class SeagullFoe : BaseFoe
 
     protected override void InitFoe()
     {
-        // FOES §4 base stats.
-        BaseHP = 35f;
-        BaseDamage = 20f;       // contact damage (also base for skill damage scaling)
-        // Base flight top-speed — the GDD leaves the seagull's max speed open (SPD is
-        // "accel-based"); 160 px/s (5 m/s) reads as a brisk-but-catchable cruise. Scaled
-        // by SpdMult like any foe. (Design decision — see final report.)
-        BaseMoveSpeed = Units.Px(5f);
+        N = Balance.Load<SeagullNumbers>(NumbersPath);
         UseGravity = false;
-        HasContactDamage = true;
-        HitRadius = Units.Px(0.625f);
-        ExternalDamping = Units.Px(18.75f);
-        SightInterval = 2f;
+        SightInterval = N.Sight.IntervalSec;
     }
 
     protected override void OnSpawnPlaced()
@@ -67,17 +52,20 @@ public partial class SeagullFoe : BaseFoe
         _spawnX = SpawnOrigin.X;
         _heightY = SpawnOrigin.Y;   // fixed patrol height (set at spawn)
         var p = GetTree().GetFirstNodeInGroup("player") as CharacterController;
-        float groundAccel = p != null ? p.GroundAccel : PlayerGroundAccelDefault;
-        _flightAccel = groundAccel / 3f;   // FOES §4: turn accel = player ground accel / 3
+        // With no player at hand, the universal fighter's (Shared/Fighter.json).
+        float groundAccel = p != null ? p.GroundAccel
+            : Units.Px(Balance.Section<BodyNumbers>(SharedFighterNumbers.Path, "body").GroundAccelMps2);
+        _flightAccel = groundAccel / N.Flight.TurnAccelDivisor;   // FOES §4: turn accel = player ground accel / 3
     }
 
-    // ── Patrol: fixed height, turn at 100 m from spawn (or on a wall) ────────────────
+    // ── Patrol: fixed height, turn at its reach from spawn (or on a wall) ─────────────
     protected override void UpdatePatrol(float dt)
     {
         if (_dash != DashPhase.None) return;   // dash owns movement while active
         float off = GlobalPosition.X - _spawnX;
-        if (off >= Units.Px(100f)) Dir = -1f;
-        else if (off <= -Units.Px(100f)) Dir = 1f;
+        float reach = Units.Px(N.Flight.PatrolReachM);
+        if (off >= reach) Dir = -1f;
+        else if (off <= -reach) Dir = 1f;
         if (IsOnWall()) Dir = -Dir;            // arena is narrower than 100 m → wall-turn
         Steer(Dir * CurrentMoveSpeed, dt);
         HoldHeight();
@@ -103,7 +91,7 @@ public partial class SeagullFoe : BaseFoe
     {
         // Steer vertically back to the fixed patrol height (also recovers from knockback).
         float dy = _heightY - GlobalPosition.Y;
-        IntentVel.Y = Mathf.Clamp(dy * 6f, -CurrentMoveSpeed, CurrentMoveSpeed);
+        IntentVel.Y = Mathf.Clamp(dy * N.Flight.HeightReturnPerSec, -CurrentMoveSpeed, CurrentMoveSpeed);
     }
 
     // ── Skills ───────────────────────────────────────────────────────────────────────
@@ -117,7 +105,7 @@ public partial class SeagullFoe : BaseFoe
             if (_dashTimer <= 0f)
             {
                 _dash = DashPhase.Dashing;
-                _dashTimer = DashDuration;
+                _dashTimer = N.Skill2.DurationSec;
                 _dashHit = false;
                 ClearTelegraphTint();
             }
@@ -128,11 +116,11 @@ public partial class SeagullFoe : BaseFoe
             _dashTimer -= dt;
             IntentVel = _dashDir * DashSpeed;   // dash toward the player
             if (!_dashHit && player != null &&
-                (player.GlobalPosition - GlobalPosition).Length() < HitRadius + Units.Px(0.875f))
+                (player.GlobalPosition - GlobalPosition).Length() < HitRadius + Units.Px(N.Skill2.ReachM))
             {
                 _dashHit = true;   // pierces: one hit per dash, does not stop
-                Vector2 kb = _dashDir * Units.Px(6.25f);   // knockback in dash direction
-                Strike(player, new HitInfo(EffectiveDamage(DashBaseDamage), kb, 0.2f).From(this, "s2.dash"));
+                Vector2 kb = _dashDir * Units.Px(N.Skill2.KnockbackMps);   // knockback in dash direction
+                Strike(player, new HitInfo(EffectiveDamage(N.Skill2.Damage), kb, N.Skill2.StunSec).From(this, "s2.dash"));
             }
             if (_dashTimer <= 0f) _dash = DashPhase.None;
             return;
@@ -146,21 +134,21 @@ public partial class SeagullFoe : BaseFoe
         // Skill 2 — Dash (priority when ready): telegraph then swoop.
         if (Skill2Ready)
         {
-            StartSkill2Cooldown(DashCooldown);
+            StartSkill2Cooldown(N.Skill2.CooldownSec);
             _dash = DashPhase.Telegraph;
-            _dashTimer = DashTelegraph;
+            _dashTimer = N.Skill2.TelegraphSec;
             // Lock dash direction toward the player at telegraph start — full 2D vector
             // (passes through platforms/soft-volumes; blocked only by ground per collision mask).
             Vector2 toPlayer = player.GlobalPosition - GlobalPosition;
             _dashDir = toPlayer.LengthSquared() > 0.01f ? toPlayer.Normalized() : new Vector2(FacingDir, 0f);
-            SetTelegraphTint(new Color(1f, 0.3f, 0.3f), DashTelegraph, DashSpeed * DashDuration, _dashDir);   // red tell
+            SetTelegraphTint(new Color(1f, 0.3f, 0.3f), N.Skill2.TelegraphSec, DashSpeed * N.Skill2.DurationSec, _dashDir);   // red tell
             return;
         }
 
         // Skill 1 — Poop: basic attack available at all levels.
         if (PoopReady)
         {
-            _poopCd = PoopCooldown;
+            _poopCd = N.Skill1.CooldownSec;
             DropPoop();
         }
     }
@@ -169,9 +157,10 @@ public partial class SeagullFoe : BaseFoe
     {
         if (PoopScene == null) return;
         var poop = PoopScene.Instantiate<PoopProjectile>();
+        poop.Numbers = N.Skill1;                      // before AddChild: its _Ready seeds its life
         GetParent().AddChild(poop);
-        poop.GlobalPosition = GlobalPosition + new Vector2(0f, Units.Px(0.375f));
-        poop.Init(EffectiveDamage(PoopBaseDamage));   // Init after AddChild
+        poop.GlobalPosition = GlobalPosition + new Vector2(0f, Units.Px(N.Skill1.DropBelowM));
+        poop.Init(EffectiveDamage(N.Skill1.Damage));  // Init after AddChild
         poop.GravityScale = GravityScale;             // it falls as the seagull would
         PlayAnim("poop", restart: true);              // NOTE(animation): the strain of the drop
     }
@@ -179,12 +168,12 @@ public partial class SeagullFoe : BaseFoe
     /// <summary>A gull looks down from the air: a tree's crown (sky cover) hides a body from it.</summary>
     protected override bool SkyCoverHides => true;
 
-    // ── Sight: movement-facing cone, 60°/10 m (120°/12 m improved) ──────────────────
+    // ── Sight: movement-facing cone (60°/10 m, 120°/12 m improved) ───────────────────
     protected override bool CanSeePlayer(CharacterController player)
     {
         bool improved = FoeStats.HasImprovedSight(CurrentLevel);
-        float range = Units.Px(improved ? 12f : 10f);
-        float half = Mathf.DegToRad((improved ? 120f : 60f) * 0.5f);
+        float range = Units.Px(improved ? N.Sight.Improved.RangeM : N.Sight.RangeM);
+        float half = Mathf.DegToRad((improved ? N.Sight.Improved.ConeDeg : N.Sight.ConeDeg) * 0.5f);
         Vector2 to = player.GlobalPosition - GlobalPosition;
         float dist = to.Length();
         if (dist > range) return false;
@@ -196,8 +185,8 @@ public partial class SeagullFoe : BaseFoe
     protected override void DrawSight()
     {
         bool improved = FoeStats.HasImprovedSight(CurrentLevel);
-        float range = Units.Px(improved ? 12f : 10f);
-        float half = Mathf.DegToRad((improved ? 120f : 60f) * 0.5f);
+        float range = Units.Px(improved ? N.Sight.Improved.RangeM : N.Sight.RangeM);
+        float half = Mathf.DegToRad((improved ? N.Sight.Improved.ConeDeg : N.Sight.ConeDeg) * 0.5f);
         float center = FacingDir < 0f ? Mathf.Pi : 0f;
         Color c = IsAggro ? new Color(1f, 0.4f, 0.3f, 0.7f) : new Color(0.9f, 0.9f, 0.5f, 0.5f);
         Vector2 p0 = new Vector2(Mathf.Cos(center - half), Mathf.Sin(center - half)) * range;

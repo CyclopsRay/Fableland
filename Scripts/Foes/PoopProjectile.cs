@@ -1,9 +1,10 @@
 using Godot;
+using Fableland.Data;
 
 /// <summary>
 /// Seagull Poop (FOES.gdd §4, Skill 1) — falls with gravity, deals its damage on a
 /// direct hit mid-air, and on reaching a surface spawns a short-lived
-/// <see cref="PoopHazard"/> that lingers 3 s dealing the same damage. Reuses the
+/// <see cref="PoopHazard"/> that lingers (3 s) dealing the same damage. Reuses the
 /// existing Hazard ticking machinery for the linger (T30 §2), rather than re-inventing it.
 ///
 /// <see cref="Init"/> runs after AddChild; the lifetime is seeded in _Ready so the
@@ -12,14 +13,14 @@ using Godot;
 public partial class PoopProjectile : Area2D
 {
     [Export] public float FallGravity = Units.Gravity;   // avoid hiding Area2D.Gravity
-    [Export] public float LingerTime = 3f;
-    [Export] public float Lifetime = 6f;
-    [Export] public Vector2 LingerBox = new Vector2(Units.Px(1.25f), Units.Px(0.75f));
+    /// <summary>The gull's poop numbers (Foes/Seagull.json, <c>skill1</c>): handed over by the gull
+    /// before AddChild; a poop placed with none (a check) reads the gull's file.</summary>
+    public SeagullPoop Numbers;
     /// <summary>The puddle's picture, handed to the <see cref="PoopHazard"/> it leaves (a
     /// Node2D scene standing on its own origin). Presentation only; none: the tinted box.</summary>
     [Export] public PackedScene SplatScene;
 
-    private float _damage = 30f;
+    private float _damage;
     private Vector2 _vel;
     private float _life;
     private bool _spent;
@@ -37,7 +38,9 @@ public partial class PoopProjectile : Area2D
         SetCollisionMaskValue(Units.LayerGround, true);
         SetCollisionMaskValue(Units.LayerPlatform, true);
         BodyEntered += OnBodyEntered;
-        _life = Lifetime;
+        Numbers ??= Balance.Load<SeagullNumbers>(SeagullNumbers.Path).Skill1;
+        _damage = Numbers.Damage;
+        _life = Numbers.LifetimeSec;
     }
 
     public override void _PhysicsProcess(double delta)
@@ -58,7 +61,7 @@ public partial class PoopProjectile : Area2D
         if (body is CharacterController player)
         {
             _spent = true;
-            player.TakeHit(new HitInfo(_damage, new Vector2(0f, Units.Px(3.75f)), 0.1f).FromRanged("seagull", "s1.poop"),
+            player.TakeHit(new HitInfo(_damage, new Vector2(0f, Units.Px(Numbers.KnockbackMps)), Numbers.StunSec).FromRanged("seagull", "s1.poop"),
                 GlobalPosition);
             QueueFree();
             return;
@@ -68,7 +71,8 @@ public partial class PoopProjectile : Area2D
         if (_vel.Y > 0f)
         {
             _spent = true;
-            var h = new PoopHazard { BoxSize = LingerBox, Damage = _damage, Life = LingerTime, Art = SplatScene };
+            var box = new Vector2(Units.Px(Numbers.PuddleWidthM), Units.Px(Numbers.PuddleHeightM));
+            var h = new PoopHazard { BoxSize = box, Damage = _damage, Life = Numbers.LingerSec, Art = SplatScene };
             GetParent().AddChild(h);
             h.GlobalPosition = GlobalPosition;
             QueueFree();

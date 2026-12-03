@@ -1,9 +1,10 @@
 using Godot;
+using Fableland.Data;
 
 /// <summary>
-/// Static per-level scaling table for foes (FOES.gdd §2). Pure data + helpers — no
-/// Godot node types, only <see cref="Mathf"/> for clamping. All multipliers are
-/// <b>base-relative</b> (a level-8 foe is exactly baseHP×5), never cumulative/chained.
+/// Per-level scaling for foes (FOES.gdd §2). The numbers are <c>Data/Balance/Shared/FoeLevels.json</c>
+/// (T60, v0.16); this keeps the API every caller used. All multipliers are <b>base-relative</b>
+/// (a level-8 foe is exactly baseHP×5), never cumulative/chained.
 /// </summary>
 public static class FoeStats
 {
@@ -15,28 +16,29 @@ public static class FoeStats
         public float SpdMult;
     }
 
-    /// <summary>Base-relative multipliers for foe level 1..8 (clamped).</summary>
+    /// <summary>The file, read once and cached by the loader.</summary>
+    private static FoeLevelsNumbers N => Balance.Load<FoeLevelsNumbers>(FoeLevelsNumbers.Path);
+
+    /// <summary>The highest foe level: the table's last row (8).</summary>
+    public static int TopLevel => N.Levels.Length;
+
+    /// <summary>In-combat evolution's numbers (FOES §5).</summary>
+    public static FoeEvolution Evolution => N.Evolution;
+
+    /// <summary>Base-relative multipliers for foe level 1..top (clamped).</summary>
     public static LevelStats ForLevel(int level)
     {
-        int l = Mathf.Clamp(level, 1, 8);
-        return l switch
-        {
-            1 => new LevelStats { Level = 1, HpMult = 1f,   AtkMult = 1f,   SpdMult = 1f },
-            2 => new LevelStats { Level = 2, HpMult = 1.2f, AtkMult = 1.2f, SpdMult = 1.2f },
-            3 => new LevelStats { Level = 3, HpMult = 1.5f, AtkMult = 1.5f, SpdMult = 1.2f },
-            4 => new LevelStats { Level = 4, HpMult = 2f,   AtkMult = 1.5f, SpdMult = 1.2f },
-            5 => new LevelStats { Level = 5, HpMult = 3f,   AtkMult = 1.5f, SpdMult = 1.5f },
-            6 => new LevelStats { Level = 6, HpMult = 3f,   AtkMult = 2f,   SpdMult = 1.5f },
-            7 => new LevelStats { Level = 7, HpMult = 4f,   AtkMult = 3f,   SpdMult = 1.5f },
-            _ => new LevelStats { Level = 8, HpMult = 5f,   AtkMult = 3f,   SpdMult = 2f },
-        };
+        FoeLevelRow[] rows = N.Levels;
+        int l = Mathf.Clamp(level, 1, rows.Length);
+        FoeLevelRow row = rows[l - 1];
+        return new LevelStats { Level = l, HpMult = row.HpMult, AtkMult = row.AtkMult, SpdMult = row.SpdMult };
     }
 
-    // Skill / feature gating by level (FOES §2).
-    public static bool HasAggro(int level)         => level >= 2;   // sight/aggro FSM
-    public static bool HasImprovedSight(int level) => level >= 3;   // larger sight shape
-    public static bool HasSkill1(int level)        => level >= 4;   // crab Spawn / gull Poop
-    public static bool HasSkill2(int level)        => level >= 6;   // crab Jump / gull Dash
+    // Skill / feature gating by level (FOES §2): the file's unlocks.
+    public static bool HasAggro(int level)         => level >= N.Unlocks.Aggro;           // sight/aggro FSM
+    public static bool HasImprovedSight(int level) => level >= N.Unlocks.ImprovedSight;   // larger sight shape
+    public static bool HasSkill1(int level)        => level >= N.Unlocks.Skill1;          // crab Spawn / gull Poop
+    public static bool HasSkill2(int level)        => level >= N.Unlocks.Skill2;          // crab Jump / gull Dash
 
     /// <summary>Difficulty display name per foe level (FOES §2).</summary>
     public static string DifficultyName(int level) => Mathf.Clamp(level, 1, 8) switch
@@ -51,16 +53,14 @@ public static class FoeStats
         _ => "God-Forbid",
     };
 
-    /// <summary>Foe level from the current day (FOES §2): 1–10→1, 11–20→2, 21–30→3,
-    /// 31–35→4, 36–40→5, 41–45→6; clamps to 1 below day 1 and to 6 past day 45.
+    /// <summary>Foe level from the current day (FOES §2): the file's day table — 1–10→1, 11–20→2,
+    /// 21–30→3, 31–35→4, 36–40→5, later→6 today; below day 1 the first row's.
     /// (Zone-6 levels 7–8 are node-driven, not day-driven — set explicitly there.)</summary>
     public static int LevelForDay(int day)
     {
-        if (day <= 10) return 1;
-        if (day <= 20) return 2;
-        if (day <= 30) return 3;
-        if (day <= 35) return 4;
-        if (day <= 40) return 5;
-        return 6;
+        FoeLevelsNumbers n = N;
+        foreach (DayLevelRow row in n.DayLevels)
+            if (day <= row.LastDay) return row.Level;
+        return n.LateLevel;
     }
 }

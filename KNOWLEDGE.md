@@ -200,6 +200,23 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The numeric files — four caveats (v0.16.0, the `data-core` session, landed)
+- **A numeric file is read strictly: one wrong key fails the whole file.** A fight refuses to start, or a check
+  fails with `res://Data/Balance/<file>.json: body.hpp: …`. Every key of a numeric file must be a property of
+  its type, every property must be in the file (after `basedOn`), numbers must match their types (no `10.5`
+  into an int), enums are camelCase words, and there is no `null`. Fix the file or the type; never loosen the
+  loader. A typo that vanished silently would become a 0 in a fight; the error names the file and the key path.
+- **Renaming a kit class silently loses its protagonist file.** Until a kit overrides `NumbersPath`, its file is
+  found by class name in `CharacterTable.Protagonists` (`KitClass`); a miss plays `Shared/Fighter`'s body (200 HP,
+  10 m/s, two jumps, no magazine). Rename the row with the class; `BalanceCheck` fails when a roster scene's
+  class reads another path than its row's.
+- **A body's numbers land in `_Ready`, before `InitCharacter` / `InitFoe`.** A value set on a fighter or a foe
+  before `AddChild` is gone after it. Write body numbers in the file, or set them after `AddChild`; a kit's
+  `InitCharacter` still has the last word. A projectile whose `_Ready` needs its owner's numbers gets them
+  before `AddChild` (the gull's poop).
+- **Edit a numeric file as text or with Python, never through GDScript's `JSON.stringify`.** It writes `60.0`,
+  which fails an int key. (And after adding a `.cs` file, run `--import` once and commit its `.cs.uid`.)
+
 ### Pixolotl's round 3 — five caveats (v0.15.16, the `pixo-rewind` session, landed; the owner's review answers)
 - **What a rewind has un-happened must be dropped by whoever keyed data to it.** A second ultimate would
   have shown, and at once used up, paper figures of moments the first one had wound back past: their marks

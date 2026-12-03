@@ -1,4 +1,5 @@
 using Godot;
+using Fableland.Data;
 
 /// <summary>
 /// Crab foe (FOES.gdd §3) — the grounded melee bruiser. Wall-turn patrol, walks toward
@@ -14,33 +15,28 @@ public partial class CrabFoe : BaseFoe
 
     public override string FeedbackId => "crab";
 
+    /// <summary>The crab's numbers (Foes/Crab.json): its body is played by the base; its sight,
+    /// Soft Shell and skills are read here.</summary>
+    protected override string NumbersPath => CrabNumbers.Path;
+    private CrabNumbers N;
+
     protected override void InitFoe()
     {
-        // FOES §3 base stats (verbatim).
-        BaseHP = 70f;
-        BaseDamage = 18f;
-        BaseMoveSpeed = Units.Px(2.8125f);
+        N = Balance.Load<CrabNumbers>(NumbersPath);
         Gravity = Units.Gravity;
         UseGravity = true;
-        ContactRange = Units.Px(1.375f);
-        ContactCooldown = 0.9f;
-        ContactKnockback = Units.Px(8.125f);
-        ContactStun = 0.25f;
-        HasContactDamage = true;
-        HitRadius = Units.Px(0.8125f);
-        ExternalDamping = Units.Px(37.5f);
-        BurnDamagePerSecond = 14f;
         FootOffset = Units.Px(0.6875f);          // 44 px tall collision → center is 22 px above feet
-        SightInterval = 1f;
+        SightInterval = N.Sight.IntervalSec;
     }
 
-    // ── Passive — Soft Shell: 2× damage from a source within a 60° cone above ────────
+    // ── Passive — Soft Shell: more damage from a source within a cone above (2× in 60°) ──
     protected override float IncomingDamageMult(Vector2 sourcePos)
     {
         Vector2 d = sourcePos - GlobalPosition;
         if (d.LengthSquared() < 0.01f) return 1f;
-        // Vector2.Up is (0,-1) in Godot; half-angle 30° → cone spans 60° centered on up.
-        if (d.Normalized().Dot(Vector2.Up) >= Mathf.Cos(Mathf.DegToRad(30f))) return 2f;
+        // Vector2.Up is (0,-1) in Godot; the cone is centred on up, half of it each side.
+        SoftShell shell = N.Passive.SoftShell;
+        if (d.Normalized().Dot(Vector2.Up) >= Mathf.Cos(Mathf.DegToRad(shell.ConeDeg * 0.5f))) return shell.DamageMult;
         return 1f;
     }
 
@@ -61,38 +57,40 @@ public partial class CrabFoe : BaseFoe
         FacingDir = Dir;
     }
 
-    // ── Skill 2 — Jump (lv6+, 5 s cd): reposition to the player's current height ─────
+    // ── Skill 2 — Jump (lv6+): reposition to the player's current height ─────────────
     protected override void UpdateSkills(float dt, CharacterController player)
     {
         if (!CanAct || player == null || !IsAggro) return;
         if (!Skill2Ready || !IsOnFloor()) return;
 
+        CrabJump jump = N.Skill2;
         float dist = (player.GlobalPosition - GlobalPosition).Length();
-        bool playerJumping = player.Velocity.Y < -Units.JumpSpeed * 0.5f;   // rising fast
-        if (dist <= Units.Px(3f) || playerJumping)
+        bool playerJumping = player.Velocity.Y < -Units.JumpSpeed * jump.TriggerRiseShare;   // rising fast
+        if (dist <= Units.Px(jump.TriggerRangeM) || playerJumping)
         {
-            StartSkill2Cooldown(5f);
+            StartSkill2Cooldown(jump.CooldownSec);
             // Launch so the apex reaches the player's current height above the crab.
-            float h = Mathf.Max(Units.Px(1f), GlobalPosition.Y - player.GlobalPosition.Y);
+            float h = Mathf.Max(Units.Px(jump.MinApexM), GlobalPosition.Y - player.GlobalPosition.Y);
             // No landing damage (pure reposition). A jump-height share a skill laid on it
             // (the Black Prison) lowers the apex: the launch scales by its root.
             IntentVel.Y = -Mathf.Sqrt(2f * Gravity * h) * JumpLaunchScale;
         }
     }
 
-    // ── Skill 1 — Spawn-on-death (lv4+): 2 crabs at level-2 (≥2), no grandchildren ───
+    // ── Skill 1 — Spawn-on-death (lv4+): babies a few levels down, no grandchildren ──
     protected override void OnDeath()
     {
         if (!SpawnedByDeath && FoeStats.HasSkill1(CurrentLevel) && BabyCrabScene != null)
         {
-            int babyLevel = Mathf.Max(2, CurrentLevel - 2);
+            CrabSpawn spawn = N.Skill1;
+            int babyLevel = Mathf.Max(spawn.MinLevel, CurrentLevel - spawn.LevelDrop);
             Node parent = GetParent();
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < spawn.Babies; i++)
             {
                 var baby = BabyCrabScene.Instantiate<CrabFoe>();
                 parent.AddChild(baby);                 // ignores the arena cap (direct spawn)
-                float ox = (float)Rng.RandfRange(-Units.Px(0.75f), Units.Px(0.75f));
-                baby.GlobalPosition = GlobalPosition + new Vector2(ox, -Units.Px(0.25f));
+                float ox = (float)Rng.RandfRange(-Units.Px(spawn.SpreadM), Units.Px(spawn.SpreadM));
+                baby.GlobalPosition = GlobalPosition + new Vector2(ox, -Units.Px(spawn.LiftM));
                 baby.BabyCrabScene = BabyCrabScene;    // propagate the scene ref
                 baby.SpawnedByDeath = true;            // babies cannot themselves spawn
                 baby.Init(babyLevel);                  // Init after AddChild
@@ -101,12 +99,12 @@ public partial class CrabFoe : BaseFoe
         base.OnDeath();   // loot hook (content TBD)
     }
 
-    // ── Sight: ground-anchored rectangle, 8×3 m (12×5 m improved) ───────────────────
+    // ── Sight: ground-anchored rectangle (8×3 m, 12×5 m improved) ────────────────────
     protected override bool CanSeePlayer(CharacterController player)
     {
         bool improved = FoeStats.HasImprovedSight(CurrentLevel);
-        float w = Units.Px(improved ? 12f : 8f);
-        float h = Units.Px(improved ? 5f : 3f);
+        float w = Units.Px(improved ? N.Sight.Improved.WidthM : N.Sight.WidthM);
+        float h = Units.Px(improved ? N.Sight.Improved.HeightM : N.Sight.HeightM);
         float feetY = GlobalPosition.Y + FootOffset;
         Vector2 p = player.GlobalPosition;
         return p.X >= GlobalPosition.X - w * 0.5f && p.X <= GlobalPosition.X + w * 0.5f
@@ -116,8 +114,8 @@ public partial class CrabFoe : BaseFoe
     protected override void DrawSight()
     {
         bool improved = FoeStats.HasImprovedSight(CurrentLevel);
-        float w = Units.Px(improved ? 12f : 8f);
-        float h = Units.Px(improved ? 5f : 3f);
+        float w = Units.Px(improved ? N.Sight.Improved.WidthM : N.Sight.WidthM);
+        float h = Units.Px(improved ? N.Sight.Improved.HeightM : N.Sight.HeightM);
         float feetY = FootOffset;   // local space (origin = crab center)
         var rect = new Rect2(new Vector2(-w * 0.5f, feetY - h), new Vector2(w, h));
         Color c = IsAggro ? new Color(1f, 0.4f, 0.3f, 0.6f) : new Color(0.4f, 0.8f, 1f, 0.4f);

@@ -1,0 +1,95 @@
+{
+  "_about": "Sifu Pangda's numbers (Sifu Pangda.gdd v1.2). basedOn Shared/Fighter: a body key not listed here comes from there. Two stances share every input: fuhu while he stands on the ground, heli in the air and in soft volumes.",
+  "id": "Sifu Pangda",
+  "kind": "protagonist",
+  "basedOn": "Shared/Fighter",
+  "body": {
+    "hp": 300,
+    "moveSpeedMps": 6.5,
+    "maxJumps": 1
+  },
+  "magazine": {
+    "capacity": 2,
+    "reloadSize": 2,
+    "reloadDelaySec": 1,
+    "repeatReloadWhileMissing": false,
+    "baseAttackIntervalSec": 0.6,
+    "respawnMode": "full"
+  },
+  "passive": {
+    "_about": "气定神闲: a Chi shield fed by the damage he deals.",
+    "chi": {
+      "shieldPerDamageDealt": 0.3,
+      "shieldCap": 60,
+      "decayAfterSec": 3,
+      "decayPerSec": 10
+    }
+  },
+  "ba": {
+    "_about": "降龙伏虎: the Palm Combo on the ground, the Falling Crane in the air.",
+    "fuhu": {
+      "stacks": 2,
+      "damage": 40,
+      "widthM": 4,
+      "heightM": 3,
+      "stunSec": 0.5,
+      "windupSec": 0.2,
+      "recoverySec": 0.4,
+      "lungeM": 1,
+      "lungeSec": 0.2
+    },
+    "heli": {
+      "speedMps": 32,
+      "impactWidthM": 4,
+      "impactHeightM": 1,
+      "damage": 50,
+      "knockupMps": 10,
+      "stunSec": 0.5,
+      "recoverySec": 0.5
+    }
+  },
+  "skill1": {
+    "_about": "破竹 (Shift): the Tiger-Subduing Kick on the ground, the Crane Flight in the air.",
+    "fuhu": {
+      "cooldownSec": 8,
+      "windupSec": 1,
+      "widthM": 6,
+      "heightM": 4,
+      "damage": 40,
+      "knockbackMps": 18,
+      "stunSec": 1
+    },
+    "heli": {
+      "cooldownSec": 8,
+      "speedMps": 32,
+      "distanceM": 16,
+      "checkBoxM": 2,
+      "impactBoxM": 2,
+      "damage": 40,
+      "knockbackMps": 16
+    }
+  },
+  "skill2": {
+    "_about": "独酌 (E): the Drink on the ground, the Bottle Throw in the air.",
+    "fuhu": {
+      "cooldownSec": 14,
+      "durationSec": 1.5,
+      "shieldAtSec": 0.8,
+      "moveMult": 0.4
+    },
+    "heli": {
+      "cooldownSec": 14,
+      "speedMps": 20,
+      "lifetimeSec": 2,
+      "radiusM": 0.25,
+      "damage": 25,
+      "trappedSec": 1
+    }
+  },
+  "ult": {
+    "_note": "归一: deferred (Sifu Pangda.gdd, Ultimate); no numbers yet."
+  },
+  "arrival": {
+    "_note": "No Tab arrival yet."
+  }
+}

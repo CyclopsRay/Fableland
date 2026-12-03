@@ -1,0 +1,50 @@
+{
+  "_about": "The crab, the grounded melee bruiser (FOES.gdd §3). HP and damage are at level 1, before defence; Shared/FoeLevels.json scales them and says when each skill unlocks.",
+  "id": "Crab",
+  "kind": "foe",
+  "body": {
+    "hp": 70,
+    "damage": 18,
+    "moveSpeedMps": 2.8125,
+    "hitRadiusM": 0.8125,
+    "externalDampingMps2": 37.5,
+    "burnDamagePerSec": 14,
+    "contact": {
+      "deals": true,
+      "rangeM": 1.375,
+      "cooldownSec": 0.9,
+      "knockbackMps": 8.125,
+      "stunSec": 0.25
+    }
+  },
+  "sight": {
+    "intervalSec": 1,
+    "widthM": 8,
+    "heightM": 3,
+    "improved": {
+      "widthM": 12,
+      "heightM": 5
+    }
+  },
+  "passive": {
+    "softShell": {
+      "coneDeg": 60,
+      "damageMult": 2
+    }
+  },
+  "skill1": {
+    "_about": "Spawn-on-death: crabs born where it dies. A crab born so never spawns in turn.",
+    "babies": 2,
+    "levelDrop": 2,
+    "minLevel": 2,
+    "spreadM": 0.75,
+    "liftM": 0.25
+  },
+  "skill2": {
+    "_about": "The jump: a leap that puts its apex at the player's height. No landing damage.",
+    "cooldownSec": 5,
+    "triggerRangeM": 3,
+    "triggerRiseShare": 0.5,
+    "minApexM": 1
+  }
+}

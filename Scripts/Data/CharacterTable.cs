@@ -113,116 +113,46 @@ public sealed class PixolotlDef
     public float[] BubbleAnglesDeg { get; init; }
 }
 
-/// <summary>Sifu Pangda's two-stance balance row (Sifu Pangda.gdd v1.1).
-/// All meters/seconds remain pure data; gameplay converts through Units.</summary>
-public sealed class SifuPangdaDef
-{
-    public float BaseHp { get; init; }
-    public float MoveSpeedMps { get; init; }
-    public int MaxJumps { get; init; }
-    public float ChiDamageConversion { get; init; }
-    public float ChiShieldCap { get; init; }
-    public float CombatInactivityGrace { get; init; }
-    public float ChiDecayPerSecond { get; init; }
-    public int FuhuPalmStacks { get; init; }
-    public float FuhuPalmDamage { get; init; }
-    public float FuhuPalmWidthM { get; init; }
-    public float FuhuPalmHeightM { get; init; }
-    public float FuhuPalmStun { get; init; }
-    public float FuhuPalmWindup { get; init; }
-    public float FuhuPalmRecovery { get; init; }
-    public float FuhuPalmLungeDistanceM { get; init; }
-    public float FuhuPalmLungeSeconds { get; init; }
-    public float HeliDiveSpeedMps { get; init; }
-    public float HeliDiveImpactWidthM { get; init; }
-    public float HeliDiveImpactHeightM { get; init; }
-    public float HeliDiveDamage { get; init; }
-    public float HeliDiveKnockupMps { get; init; }
-    public float HeliDiveStun { get; init; }
-    public float HeliDiveRecovery { get; init; }
-    public float FuhuShiftCooldown { get; init; }
-    public float FuhuShiftWindup { get; init; }
-    public float FuhuKickWidthM { get; init; }
-    public float FuhuKickHeightM { get; init; }
-    public float FuhuKickDamage { get; init; }
-    public float FuhuKickKnockbackMps { get; init; }
-    public float FuhuKickStun { get; init; }
-    public float HeliShiftCooldown { get; init; }
-    public float HeliDashSpeedMps { get; init; }
-    public float HeliDashDistanceM { get; init; }
-    public float HeliDashCheckBoxM { get; init; }
-    public float HeliDashImpactBoxM { get; init; }
-    public float HeliDashDamage { get; init; }
-    public float HeliDashKnockbackMps { get; init; }
-    public float FuhuECooldown { get; init; }
-    public float DrinkDuration { get; init; }
-    public float DrinkShieldAt { get; init; }
-    public float DrinkMoveMultiplier { get; init; }
-    public float HeliECooldown { get; init; }
-    public float BottleSpeedMps { get; init; }
-    public float BottleLifetime { get; init; }
-    public float BottleRadiusM { get; init; }
-    public float BottleDamage { get; init; }
-    public float BottleTrappedSeconds { get; init; }
-}
+/// <summary>One protagonist's numeric file (T60 §2): the id the game uses, the kit class that
+/// plays it, the file under <c>Data/Balance/</c>, and the type it reads through. A kit session
+/// that gives its kit its own type changes <see cref="NumbersType"/> here.</summary>
+public sealed record ProtagonistNumbersRow(string Id, string KitClass, string NumbersPath, Type NumbersType);
 
 /// <summary>Read-only protagonist balance registry. Keep this pure C# so its values
-/// remain headless-testable and later move cleanly into designer-editable data.</summary>
+/// remain headless-testable. Every protagonist's numbers live in its file under
+/// <c>Data/Balance/Protagonists/</c> (T60, v0.16); this names the files.</summary>
 public static class CharacterTable
 {
-    private static readonly Dictionary<string, CharacterAmmoDef> AmmoByCharacter = new(StringComparer.Ordinal)
+    /// <summary>Every protagonist's file, in the roster's order.</summary>
+    public static readonly IReadOnlyList<ProtagonistNumbersRow> Protagonists = new ProtagonistNumbersRow[]
     {
-        ["Pomegraknight"] = new CharacterAmmoDef
-        {
-            CharacterId = "Pomegraknight",
-            Capacity = 3,
-            ReloadSize = 3,
-            ReloadDelaySec = 0.75f,
-            RepeatReloadWhileMissing = false,
-            BaseAttackIntervalSec = 0.25f,
-            RespawnMode = AmmoRespawnMode.Full,
-        },
-        ["PumpKing"] = new CharacterAmmoDef
-        {
-            CharacterId = "PumpKing",
-            Capacity = 1,
-            ReloadSize = 1,
-            ReloadDelaySec = 1.5f,
-            RepeatReloadWhileMissing = false,
-            BaseAttackIntervalSec = 0f,
-            RespawnMode = AmmoRespawnMode.Full,
-        },
-        ["Cleopastar"] = new CharacterAmmoDef
-        {
-            CharacterId = "Cleopastar",
-            Capacity = 5,
-            ReloadSize = 1,
-            ReloadDelaySec = 1.5f,
-            RepeatReloadWhileMissing = true,
-            BaseAttackIntervalSec = 0.5f,
-            RespawnMode = AmmoRespawnMode.Empty,
-        },
-        ["Pixolotl"] = new CharacterAmmoDef
-        {
-            CharacterId = "Pixolotl",
-            Capacity = 3,
-            ReloadSize = 3,
-            ReloadDelaySec = 0.9f,
-            RepeatReloadWhileMissing = false,
-            BaseAttackIntervalSec = 0.3f,
-            RespawnMode = AmmoRespawnMode.Full,
-        },
-        ["Sifu Pangda"] = new CharacterAmmoDef
-        {
-            CharacterId = "Sifu Pangda",
-            Capacity = 2,
-            ReloadSize = 2,
-            ReloadDelaySec = 1f,
-            RepeatReloadWhileMissing = false,
-            BaseAttackIntervalSec = 0.6f,
-            RespawnMode = AmmoRespawnMode.Full,
-        },
+        new("Pomegraknight", "Pomegraknight", "Protagonists/Pomegraknight", typeof(FighterNumbers)),
+        new("PumpKing", "PumpKing", "Protagonists/PumpKing", typeof(FighterNumbers)),
+        new("Cleopastar", "Cleopastar", "Protagonists/Cleopastar", typeof(FighterNumbers)),
+        new("Pixolotl", "Pixolotl", "Protagonists/Pixolotl", typeof(FighterNumbers)),
+        new("Sifu Pangda", "SifuPangda", SifuPangdaNumbers.Path, typeof(SifuPangdaNumbers)),
     };
+
+    /// <summary>The row of a protagonist id ("Sifu Pangda"), or null.</summary>
+    public static ProtagonistNumbersRow RowOf(string id)
+    {
+        foreach (ProtagonistNumbersRow row in Protagonists) if (row.Id == id) return row;
+        return null;
+    }
+
+    /// <summary>The row a kit class plays ("SifuPangda"), or null: what a fighter reads by default.</summary>
+    public static ProtagonistNumbersRow RowOfKit(string kitClass)
+    {
+        foreach (ProtagonistNumbersRow row in Protagonists) if (row.KitClass == kitClass) return row;
+        return null;
+    }
+
+    /// <summary>The row whose file this is, or null.</summary>
+    public static ProtagonistNumbersRow RowOfPath(string numbersPath)
+    {
+        foreach (ProtagonistNumbersRow row in Protagonists) if (row.NumbersPath == numbersPath) return row;
+        return null;
+    }
 
     /// <summary>Whether this protagonist's kit winds the field's tape back. A party with one
     /// records the field from the fight's first tick (<c>RewindTimeline</c>; Pixolotl.gdd, Shift).</summary>
@@ -281,29 +211,14 @@ public static class CharacterTable
         BubbleAnglesDeg = new[] { 0f, 25f, 65f, 115f, 155f, 180f },
     };
 
-    public static readonly SifuPangdaDef SifuPangda = new()
+    /// <summary>A protagonist's magazine, from its file's <c>magazine</c>: for code with no body
+    /// at hand (a benched protagonist's reload). A body reads its own through its instance.</summary>
+    public static bool TryGetAmmo(string characterId, out CharacterAmmoDef def)
     {
-        BaseHp = 300f, MoveSpeedMps = 6.5f, MaxJumps = 1,
-        ChiDamageConversion = 0.30f, ChiShieldCap = 60f,
-        CombatInactivityGrace = 3f, ChiDecayPerSecond = 10f, FuhuPalmStacks = 2,
-        FuhuPalmDamage = 40f, FuhuPalmWidthM = 4f, FuhuPalmHeightM = 3f,
-        FuhuPalmStun = 0.5f, FuhuPalmWindup = 0.2f, FuhuPalmRecovery = 0.4f,
-        FuhuPalmLungeDistanceM = 1f, FuhuPalmLungeSeconds = 0.2f,
-        HeliDiveSpeedMps = 32f, HeliDiveImpactWidthM = 4f, HeliDiveImpactHeightM = 1f,
-        HeliDiveDamage = 50f, HeliDiveKnockupMps = 10f, HeliDiveStun = 0.5f,
-        HeliDiveRecovery = 0.5f,
-        FuhuShiftCooldown = 8f, FuhuShiftWindup = 1f,
-        FuhuKickWidthM = 6f, FuhuKickHeightM = 4f, FuhuKickDamage = 40f,
-        FuhuKickKnockbackMps = 18f, FuhuKickStun = 1f,
-        HeliShiftCooldown = 8f, HeliDashSpeedMps = 32f, HeliDashDistanceM = 16f,
-        HeliDashCheckBoxM = 2f, HeliDashImpactBoxM = 2f, HeliDashDamage = 40f,
-        HeliDashKnockbackMps = 16f,
-        FuhuECooldown = 14f, DrinkDuration = 1.5f, DrinkShieldAt = 0.8f,
-        DrinkMoveMultiplier = 0.4f,
-        HeliECooldown = 14f, BottleSpeedMps = 20f, BottleLifetime = 2f, BottleRadiusM = 0.25f,
-        BottleDamage = 25f, BottleTrappedSeconds = 1f,
-    };
-
-    public static bool TryGetAmmo(string characterId, out CharacterAmmoDef def) =>
-        AmmoByCharacter.TryGetValue(characterId, out def);
+        ProtagonistNumbersRow row = RowOf(characterId);
+        def = row != null && Balance.HasSection(row.NumbersPath, "magazine")
+            ? Balance.Section<MagazineNumbers>(row.NumbersPath, "magazine").ToAmmoDef(characterId)
+            : null;
+        return def != null;
+    }
 }
