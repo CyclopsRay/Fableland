@@ -109,12 +109,12 @@ Sifu Pangda is the worked example: `Scripts/Protagonists/SifuPangda/SifuPangda.c
    (T60 §1); list them in your hand-off.
 6. **The registry row**: in `CharacterTable.Protagonists` set your row's type to
    `typeof(<Kit>Numbers)` (Sifu: `new("Sifu Pangda", "SifuPangda", SifuPangdaNumbers.Path, typeof(SifuPangdaNumbers))`).
-7. **A boss of your kit** (pumpking): `Data/Balance/Bosses/<Kit>.json` with
-   `"basedOn": "Protagonists/<Kit>"`, only what differs, plus `boss` and `brain`;
-   `public class Boss<Kit>Numbers : <Kit>Numbers`; in the boss class
-   `protected override string NumbersPath => "Bosses/<Kit>";` and
-   `protected override <Kit>Numbers ReadNumbers() => Balance.Load<Boss<Kit>Numbers>(NumbersPath);`.
-   (Its `boss` block is data-core's in part 2; register the file in `BalanceRegistry` then.)
+7. **A boss of your kit** (pumpking): `Data/Balance/Bosses/<Kit>.json` already holds its `boss`
+   block and `magazine` (part 2, §10). Add `"basedOn": "Protagonists/<Kit>"`, only what differs,
+   and `brain`; `public class Boss<Kit>Numbers : <Kit>Numbers` with `required BossBlock Boss` and its
+   `Brain`; in the boss class `protected override string NumbersPath => BossTable.<Kit>.NumbersPath;`
+   and `protected override <Kit>Numbers ReadNumbers() => Balance.Load<Boss<Kit>Numbers>(NumbersPath);`;
+   and set the row's `NumbersType = typeof(Boss<Kit>Numbers)` in `BossTable`.
 8. **After**: map your new keys back onto the old names in `KitLines()` (see Sifu's), run the probe
    again and `diff before.txt after.txt`: identical, or only added lines you read against the
    literals you replaced. Then `dotnet build`, `BalanceCheck`, your kit's own check, and the
@@ -187,8 +187,8 @@ Sifu Pangda is the worked example: `Scripts/Protagonists/SifuPangda/SifuPangda.c
 - **Rules, not numbers:** the gull's poop drops from level 1 (its basic attack), a baby crab never spawns.
 - **Test fixtures:** `SoftVolume`'s self-test `TestAirAccel`/`TestAirFriction` (59.375 / 21.875
   m/s²): its expected results are computed from them, so they stay the test's own.
-- **Not yet moved (other sessions / part 2):** the four v0.15 kits' sections, `CharacterTable.Pixolotl`,
-  `BossTable`, the zone-6 kits, `BossCrab`, `DestroyObjective`.
+- **Not yet moved (other sessions):** the four v0.15 kits' sections, `CharacterTable.Pixolotl`,
+  Boss PumpKing's kit patch and brain; `DestroyObjective` (not an identity). Part 2's are in §10.
 - **Noticed:** `SeagullFoe`'s class comment says "no contact damage", but it deals it (`contact.deals`
   is true, as the code always had; its `ContactAllowed` note depends on it). Kept; the comment is stale.
 
@@ -228,8 +228,116 @@ Add to the check list: "for numeric files (`Data/Balance`), a kit's numbers or a
 `NumbersPath`, also the balance check, `res://Scenes/Data/BalanceCheck.tscn`, and the numbers probe
 before and after a move, `res://Scenes/Dev/NumbersProbe.tscn`".
 
-## 9. Part 2 (when the lead says)
+## 9. Part 2 — the bosses (done: §10)
 
-Bosses: `BossTable`'s numbers → `Bosses/*.json` (registered in `BalanceRegistry`), the twelve
-zone-6 kits (`Zone6BossFighter` and the rest: they play `Shared/Fighter` today), Boss PumpKing's
-file with its `boss` block (pumpking adds the kit patch and `brain`), and a ruling on `BossCrab`.
+## 10. Part 2 (v0.16): the bosses
+
+Merged v0.16.0 `404a180` first (round 3 in). Commits, unversioned, one identity each:
+
+| Commit | What |
+|--------|------|
+| rows | every `BossTable` row's numbers → `Data/Balance/Bosses/*.json` (13), read through `BossDef` |
+| boss crab | `Bosses/BossCrab.json`, `basedOn: "Foes/Crab"` (the §4.7 ruling) |
+| Ferryman | his kit → `Bosses/Ferryman.json`, his coin with it |
+| Asura | its kit → `Bosses/Asura.json`, its fire wave and vajra with it |
+| Māra | his kit and the realms' powers → `Bosses/Mara.json`, his noose and hooks with it |
+| docs | this section, `30-DATA-AND-BALANCE.md` §2 and §5's BossTable line |
+
+### What moved
+
+- **`BossTable`**: a row keeps identity and wiring (id, names, world, scene, role, variant,
+  concept, signature, held item) and names its file (`NumbersPath`, `NumbersType`). `BossDef`'s
+  API is unchanged: `BaseHp`, `DamageScale`, `KnockbackTaken`, `StunTaken`, `CooldownScale`,
+  `UltRingPerSecond`, `UltRingPerDamage`, `DecisionSeconds` read the file's `boss` block
+  (`BossDef.Numbers`), and `Ammo` its `magazine`, through the loader's cache (`Section<T>`, so any
+  file type works). `BossTable.Validate` lists a file that fails to read; `BossTable.RowOfPath`.
+- **The `boss` block** (`BossBlock`): `baseHp`, `damageScale`, `knockbackTaken`, `stunTaken` (T60's
+  example names), `cooldownScale`, `ultRingPerSec`, `ultRingPerDamage`, `decisionSec`.
+- **Boss PumpKing** (`Bosses/PumpKing.json`): his `boss` block **and his `magazine`** (BossTable's
+  `Ammo` is a row number, read by `BossPumpKing.AmmoDefinition`). Type: the minimal `BossNumbers`
+  (boss + magazine). For **pumpking**:
+  - add `"basedOn": "Protagonists/PumpKing"`, the kit's patch and `brain` to the file; keep its
+    `magazine` (it patches the protagonist's, same values today);
+  - set the row's `NumbersType = typeof(BossPumpKingNumbers)` in `BossTable.PumpKing`
+    (`Scripts/Data/BossTable.cs`; BalanceCheck loads the file through it);
+  - override `NumbersPath` in `BossPumpKing` (`=> BossTable.PumpKing.NumbersPath`): until then his
+    body plays `Shared/Fighter`, and his kit's `InitCharacter` sets the rest, as before.
+- **The nine stand-ins** (Weigher, Meng Po, Xolotl, Stingy Jack, the Unwritten, Preta, the Boar,
+  the Fallen Deva, Ox-Head and Horse-Face): `BossNumbers` files, their own `boss` block and
+  `magazine`, starting from Boss PumpKing's first pass (900 HP for the two final bosses). They field
+  Boss PumpKing's scene, whose kit reads `BossTable.PumpKing.Ammo`, so **a stand-in's magazine is not
+  played** until its own kit exists (as before: the rows' copies were unused too).
+- **The three kits of their own** (`FerrymanNumbers`, `AsuraNumbers`, `MaraNumbers`, all
+  `: BossFighterNumbers` = a fighter's file + `boss`): `basedOn: "Shared/Fighter"`, `body`
+  (one jump; Māra 3 m/s and none), `magazine`, `boss`, the kit's sections and `brain`.
+  `Zone6BossFighter.NumbersPath => Row.NumbersPath`; its `InitCharacter` (MaxJumps, ConfigureAmmo)
+  is gone, the base plays them. Sections: Ferryman `ba` Oar Sweep, `skill1` Obol Toss (+ `coin`),
+  `skill2` Undertow, `skill3` Skiff Ram (his phase-2 move; its cue is `s3`); Asura `ba` Six-Arm
+  Flurry, `skill1` Wrath Fire (+ `wave`), `skill2` Vajra Throw (+ `vajra`), `passive` Rising Wrath;
+  Māra `ba` Claw Rake, `skill1` Noose of Craving (+ `noose`), `skill2` Hand of the Wheel, `realms`
+  (`gods`, `asuras`, `hungryGhosts`, `hell`, `animals`: what each realm does to him, Mara.gdd §5).
+  Māra's Wrath Fire is now his own numbers (it started as copies of the Asura's).
+- **Their shots** get their numbers from their boss before `AddChild` (`ObolCoin.Numbers`,
+  `WrathFireWave.Numbers`, `Vajra.Numbers`, `MaraNoose.Numbers`, `ChainHook.Numbers`); one placed
+  alone (BossFightCheck's tape stages) reads its boss's file. `MaraStrike.Init` takes the garland's
+  tick.
+- **Old names for checks:** BossFightCheck (and Māra's shots) read about 25 kit constants by name,
+  so each kit keeps those names as **static properties reading its file** (Ferryman 4, Asura 4,
+  Māra 16) — "a check has no boss at hand" (T60 §4). The kit's own code reads `N`, never them.
+  BossFightCheck.cs is untouched (pumpking works in it).
+- **Former literals now in the files** (each printed by the probe and read against the literal it
+  replaced): 14 of the Ferryman's, 12 of the Asura's, 27 of Māra's — hand offsets, knocks, hit boxes,
+  wall graces, the brains' distance shares and rule retries, the garland's 0.25 s tick.
+- **The boss crab** (`BossCrabNumbers : CrabNumbers`, now unsealed): `basedOn: "Foes/Crab"`, patching
+  `body.contact` (11.875 m/s, 0.35 s) and `sight.intervalSec` (0.8 s), with `boss: { hpMult: 8,
+  sizeMult: 2 }`. `CrabFoe` reads through `protected virtual ReadNumbers()` and `protected N`.
+  Registered in `BalanceRegistry.FoeBosses` (it is no BossTable row).
+- **BalanceCheck** now covers 23 files: every boss row's file loads through its row's type, each
+  zone-6 kit scene reads its row's file (and not as `BossNumbers`), the boss crab's scene reads its.
+
+### What stayed in code, and why
+
+- **The Wheel of Becoming** (`WheelTable`, the field's hub 11 m / radius 5 m / swallow 2.4 m, the
+  offering bowl's box): the fight's signature mechanic, a realm table (T60 §9).
+- **Boss PumpKing's kit and brain numbers** (`BossPumpKing.cs`, 18 consts): the pumpking session's.
+- **Shapes and tolerances inside Māra's strikes and images**: a strike's 0.35 s linger (its picture),
+  the column tolerance 0.5 m and the garland's 0.6 m feet window, the image's 2 × 3.75 m box and
+  1.4 m hit radius, Māra's own 1.4 m hit radius (a hurt circle, like a fighter's `HitRadius`). Grey
+  zone: candidates for a `hitbox` part later.
+- **Geometry and engineering**: the knock slopes (−0.35), the Obol's 45° throw and its 0.05 gravity
+  floor (the ballistic solve), the noose's 0.1 m floor gap, `SurfaceUnder`'s 0.5 / 40 m ray, his
+  gaze (`Brow`) and tell points (drawing), `BossBrain`'s 0.125 s step.
+
+### Caveats (text for KNOWLEDGE.md)
+
+```
+### A boss row's numbers are its file's; BossDef reads them on every access (v0.16, data-core)
+- Symptom: a boss fight fails to start, or BossTable.Validate lists "res://Data/Balance/Bosses/…: …".
+- Rule: BossTable rows hold identity and wiring only; BaseHp … DecisionSeconds and Ammo read the row's
+  file (boss block, magazine) through the loader's cache. Tune the file, never the row.
+- Why: one home per number (T60 §6); the check and the dictionary read the same file.
+
+### A shot that sizes itself in _Ready is handed its numbers before AddChild (v0.16, data-core)
+- Symptom: a coin, wave, vajra or noose with no shape, or a NullReferenceException in its _Ready.
+- Rule: the boss sets `Numbers` in the object initializer (`new ObolCoin { Numbers = N.Skill1.Coin }`)
+  before AddChild; one placed alone falls back to its boss's file. Same rule as the seagull's poop.
+- Why: _Ready runs inside AddChild, before Init.
+
+### Old constant names on a boss kit are for checks only (v0.16, data-core)
+- Rule: `Ferryman.RamTelegraph`, `Mara.ClawDamage`… are static properties reading the boss's file,
+  kept because BossFightCheck reads them. Kit code reads its instance (`N`): a boss variant with
+  another file would play the static's numbers otherwise.
+```
+
+### Checks (part 2, on `fdb8c7c`)
+
+- `dotnet build`: 0 errors.
+- `NumbersProbe`: a new baseline before part 2 (576 lines: the part-1 lines, all 13 boss rows'
+  numbers, 116 zone-6 kit constants by old name, sorted). After every commit: **identical**, plus
+  53 lines for the former literals (14 + 12 + 27).
+- `BalanceCheck`: OK (169 checks, 23 files); the lint is down to 154 consts and 91 [Export]s in 33
+  files.
+- `BossFightCheck` (alone): OK (492 checks, 13 bosses) — also run alone after the Ferryman and the
+  Asura moved, OK. `Zone6Check`: OK (115 checks; Māra's wheel, his HP from his row). `RunWalkCheck`:
+  OK (2163 checks, 8 worlds; every boss's HP and damage by day from its file). `TestingCheck`: OK
+  (90 checks).

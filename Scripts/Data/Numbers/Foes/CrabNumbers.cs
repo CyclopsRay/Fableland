@@ -4,9 +4,10 @@ namespace Fableland.Data;
 
 /// <summary>
 /// <c>Foes/Crab.json</c>: the crab (FOES.gdd §3), the grounded melee bruiser. Its <c>body</c> is
-/// <see cref="FoeBodyNumbers"/>; when its skills unlock is <c>Shared/FoeLevels.json</c>'s.
+/// <see cref="FoeBodyNumbers"/>; when its skills unlock is <c>Shared/FoeLevels.json</c>'s. Not
+/// sealed: the boss crab's type extends it.
 /// </summary>
-public sealed class CrabNumbers : FoeNumbers
+public class CrabNumbers : FoeNumbers
 {
     public const string Path = "Foes/Crab";
 
@@ -76,4 +77,27 @@ public sealed class CrabJump
     public required float TriggerRiseShare { get; init; }
     /// <summary>The lowest apex it aims for.</summary>
     public required float MinApexM { get; init; }
+}
+
+/// <summary><c>Bosses/BossCrab.json</c>: the placeholder boss crab, <c>basedOn: "Foes/Crab"</c> — the
+/// crab with its contact and sight patched, and its <c>boss</c> block.</summary>
+public sealed class BossCrabNumbers : CrabNumbers
+{
+    public new const string Path = "Bosses/BossCrab";
+
+    public required BossCrabBlock Boss { get; init; }
+
+    public override IEnumerable<string> Validate()
+    {
+        foreach (string problem in base.Validate()) yield return problem;
+        if (Boss.HpMult <= 0f || Boss.SizeMult <= 0f) yield return "boss: hpMult and sizeMult must be above 0";
+    }
+}
+
+public sealed class BossCrabBlock
+{
+    /// <summary>× the crab's HP (before the level scales it).</summary>
+    public required float HpMult { get; init; }
+    /// <summary>How many crabs tall and wide it is: the node, its bite's reach and its hit circle.</summary>
+    public required float SizeMult { get; init; }
 }

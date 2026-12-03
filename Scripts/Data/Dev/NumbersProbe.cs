@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
+using Fableland.Bosses;
 using Fableland.Data;
 
 namespace Fableland.DataDev;
@@ -48,6 +49,8 @@ public partial class NumbersProbe : Node
             Poop();
             Tables();
             KitLines();
+            BossRows();
+            BossKitLines();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         catch (Exception e)
@@ -408,6 +411,214 @@ public partial class NumbersProbe : Node
                  })
             _lines.Add($"kit PumpKing {name}={Show(value)}");
     }
+
+    /// <summary>Every BossTable row's numbers, through BossDef's API (its names never change).</summary>
+    private void BossRows()
+    {
+        foreach (BossDef row in BossTable.All)
+        {
+            string who = "boss " + row.Id;
+            Add(who, "BaseHp", row.BaseHp);
+            Add(who, "DamageScale", row.DamageScale);
+            Add(who, "KnockbackTaken", row.KnockbackTaken);
+            Add(who, "StunTaken", row.StunTaken);
+            Add(who, "CooldownScale", row.CooldownScale);
+            Add(who, "UltRingPerSecond", row.UltRingPerSecond);
+            Add(who, "UltRingPerDamage", row.UltRingPerDamage);
+            Add(who, "DecisionSeconds", row.DecisionSeconds);
+            CharacterAmmoDef a = row.Ammo;
+            _lines.Add($"{who} Ammo={a?.CharacterId} {a?.Capacity} {a?.ReloadSize} {Show(a?.ReloadDelaySec)} {a?.RepeatReloadWhileMissing} {Show(a?.BaseAttackIntervalSec)} {a?.RespawnMode}");
+        }
+    }
+
+    /// <summary>The zone-6 kits' and their shots' numbers, by their old constant names, sorted.
+    /// A constant still in code is read from its field; one that moved to a file is read from
+    /// the file through <see cref="MovedBossNumbers"/> (old name → file and key path).</summary>
+    private void BossKitLines()
+    {
+        var lines = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (Type type in new[]
+                 {
+                     typeof(Ferryman), typeof(ObolCoin), typeof(AsuraWrath), typeof(Vajra), typeof(WrathFireWave),
+                     typeof(Mara), typeof(MaraNoose), typeof(OfferingBowl), typeof(WheelOfBecomingField),
+                 })
+        {
+            foreach (FieldInfo f in type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                if (f.FieldType != typeof(float) && f.FieldType != typeof(int) && f.FieldType != typeof(float[])) continue;
+                lines[$"{type.Name}.{f.Name}"] = Show(f.GetValue(null));
+            }
+            foreach (PropertyInfo p in type.GetProperties(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+                if (p.PropertyType == typeof(float) || p.PropertyType == typeof(int) || p.PropertyType == typeof(float[]))
+                    lines[$"{type.Name}.{p.Name}"] = Show(p.GetValue(null));
+        }
+        foreach ((string name, string path, string key, float scale) in MovedBossNumbers)
+            if (!lines.ContainsKey(name)) lines[name] = Show(Scaled(RawAt(path, key), scale));
+        foreach (KeyValuePair<string, string> line in lines) _lines.Add($"bosskit {line.Key}={line.Value}");
+        foreach ((string path, string key) in FormerBossLiterals) _lines.Add($"bossliteral {path} {key}={Show(RawAt(path, key))}");
+    }
+
+    /// <summary>Old constant → (file, key path, × to the old unit). Filled as each kit moves.</summary>
+    private static readonly (string Name, string Path, string Key, float Scale)[] MovedBossNumbers =
+    {
+        ("Ferryman.SweepRangeM", "Bosses/Ferryman", "ba.rangeM", 1f), ("Ferryman.SweepHalfAngle", "Bosses/Ferryman", "ba.halfAngleDeg", 1f),
+        ("Ferryman.SweepDamage", "Bosses/Ferryman", "ba.damage", 1f), ("Ferryman.SweepShoveMps", "Bosses/Ferryman", "ba.shoveMps", 1f),
+        ("Ferryman.ObolCooldown", "Bosses/Ferryman", "skill1.cooldownSec", 1f), ("Ferryman.ObolDamage", "Bosses/Ferryman", "skill1.damage", 1f),
+        ("Ferryman.ObolUltToll", "Bosses/Ferryman", "skill1.ultToll", 1f), ("Ferryman.ObolFan", "Bosses/Ferryman", "skill1.fanReachMult", 1f),
+        ("Ferryman.UndertowCooldown", "Bosses/Ferryman", "skill2.cooldownSec", 1f), ("Ferryman.UndertowRangeM", "Bosses/Ferryman", "skill2.rangeM", 1f),
+        ("Ferryman.UndertowPullMps", "Bosses/Ferryman", "skill2.pullMps", 1f), ("Ferryman.UndertowSeconds", "Bosses/Ferryman", "skill2.durationSec", 1f),
+        ("Ferryman.UndertowBeyondM", "Bosses/Ferryman", "brain.undertowBeyondM", 1f),
+        ("Ferryman.RamBelowHp", "Bosses/Ferryman", "skill3.belowHpShare", 1f), ("Ferryman.RamEvery", "Bosses/Ferryman", "skill3.everySec", 1f),
+        ("Ferryman.RamTelegraph", "Bosses/Ferryman", "skill3.telegraphSec", 1f), ("Ferryman.RamSpeedMps", "Bosses/Ferryman", "skill3.speedMps", 1f),
+        ("Ferryman.RamDamage", "Bosses/Ferryman", "skill3.damage", 1f), ("Ferryman.RamKnockUpMps", "Bosses/Ferryman", "skill3.knockUpMps", 1f),
+        ("Ferryman.RamMaxSeconds", "Bosses/Ferryman", "skill3.maxSec", 1f),
+        ("ObolCoin.Lifetime", "Bosses/Ferryman", "skill1.coin.lifetimeSec", 1f), ("ObolCoin.Radius", "Bosses/Ferryman", "skill1.coin.radiusM", Units.PixelsPerMeter),
+        ("AsuraWrath.FlurryRangeM", "Bosses/Asura", "ba.rangeM", 1f), ("AsuraWrath.FlurryHalfAngle", "Bosses/Asura", "ba.halfAngleDeg", 1f),
+        ("AsuraWrath.FlurryDamage", "Bosses/Asura", "ba.damage", 1f), ("AsuraWrath.FlurryGap", "Bosses/Asura", "ba.gapSec", 1f),
+        ("AsuraWrath.FlurryShoveMps", "Bosses/Asura", "ba.shoveMps", 1f), ("AsuraWrath.FlurryHits", "Bosses/Asura", "ba.hits", 1f),
+        ("AsuraWrath.EnragedFlurryHits", "Bosses/Asura", "ba.enragedHits", 1f),
+        ("AsuraWrath.WrathFireCooldown", "Bosses/Asura", "skill1.cooldownSec", 1f), ("AsuraWrath.WrathFireReachM", "Bosses/Asura", "skill1.reachM", 1f),
+        ("AsuraWrath.WrathFireSpeedMps", "Bosses/Asura", "skill1.speedMps", 1f), ("AsuraWrath.WrathFireDamage", "Bosses/Asura", "skill1.damage", 1f),
+        ("AsuraWrath.WrathFireStacks", "Bosses/Asura", "skill1.onFireStacks", 1f),
+        ("AsuraWrath.VajraCooldown", "Bosses/Asura", "skill2.cooldownSec", 1f), ("AsuraWrath.VajraReachM", "Bosses/Asura", "skill2.reachM", 1f),
+        ("AsuraWrath.VajraSpeedMps", "Bosses/Asura", "skill2.speedMps", 1f), ("AsuraWrath.VajraDamage", "Bosses/Asura", "skill2.damage", 1f),
+        ("AsuraWrath.VajraNearM", "Bosses/Asura", "brain.vajraBeyondM", 1f),
+        ("AsuraWrath.RisingWrath", "Bosses/Asura", "passive.maxCutShare", 1f), ("AsuraWrath.EnrageBelowHp", "Bosses/Asura", "passive.enrageBelowHpShare", 1f),
+        ("Vajra.Radius", "Bosses/Asura", "skill2.vajra.radiusM", Units.PixelsPerMeter), ("Vajra.MaxSeconds", "Bosses/Asura", "skill2.vajra.maxSec", 1f),
+        ("WrathFireWave.HeightM", "Bosses/Asura", "skill1.wave.heightM", 1f), ("WrathFireWave.WidthM", "Bosses/Asura", "skill1.wave.widthM", 1f),
+        ("Mara.ClawRangeM", "Bosses/Mara", "ba.rangeM", 1f),
+        ("Mara.ClawHalfAngle", "Bosses/Mara", "ba.halfAngleDeg", 1f),
+        ("Mara.ClawDamage", "Bosses/Mara", "ba.damage", 1f),
+        ("Mara.ClawGap", "Bosses/Mara", "ba.gapSec", 1f),
+        ("Mara.ClawTell", "Bosses/Mara", "ba.tellSec", 1f),
+        ("Mara.ClawShoveMps", "Bosses/Mara", "ba.shoveMps", 1f),
+        ("Mara.ClawSwipes", "Bosses/Mara", "ba.swipes", 1f),
+        ("Mara.WrathClawSwipes", "Bosses/Mara", "ba.wrathSwipes", 1f),
+        ("Mara.NooseCooldown", "Bosses/Mara", "skill1.cooldownSec", 1f),
+        ("Mara.NooseReachM", "Bosses/Mara", "skill1.reachM", 1f),
+        ("Mara.NooseSpeedMps", "Bosses/Mara", "skill1.speedMps", 1f),
+        ("Mara.NooseTell", "Bosses/Mara", "skill1.tellSec", 1f),
+        ("Mara.NooseDamage", "Bosses/Mara", "skill1.damage", 1f),
+        ("Mara.NooseStun", "Bosses/Mara", "skill1.stunSec", 1f),
+        ("Mara.NooseYankSeconds", "Bosses/Mara", "skill1.yankSec", 1f),
+        ("Mara.NooseNearM", "Bosses/Mara", "brain.nooseBeyondM", 1f),
+        ("Mara.HandCooldown", "Bosses/Mara", "skill2.cooldownSec", 1f),
+        ("Mara.HandWidthM", "Bosses/Mara", "skill2.widthM", 1f),
+        ("Mara.HandColumnM", "Bosses/Mara", "skill2.columnM", 1f),
+        ("Mara.HandTell", "Bosses/Mara", "skill2.tellSec", 1f),
+        ("Mara.HandDamage", "Bosses/Mara", "skill2.damage", 1f),
+        ("Mara.HandKnockUpMps", "Bosses/Mara", "skill2.knockUpMps", 1f),
+        ("Mara.HandStillSeconds", "Bosses/Mara", "brain.handStillSec", 1f),
+        ("Mara.HandStillM", "Bosses/Mara", "brain.handStillM", 1f),
+        ("Mara.HandHighM", "Bosses/Mara", "brain.handHighM", 1f),
+        ("Mara.HandOffLingers", "Bosses/Mara", "skill2.offWheelLingerSec", 1f),
+        ("Mara.WalkMps", "Bosses/Mara", "body.moveSpeedMps", 1f),
+        ("Mara.ThroneLeapSeconds", "Bosses/Mara", "realms.gods.leapSec", 1f),
+        ("Mara.ThroneLeapArcM", "Bosses/Mara", "realms.gods.leapArcM", 1f),
+        ("Mara.HaloEvery", "Bosses/Mara", "realms.gods.haloEverySec", 1f),
+        ("Mara.HaloFirst", "Bosses/Mara", "realms.gods.haloFirstSec", 1f),
+        ("Mara.HaloTell", "Bosses/Mara", "realms.gods.haloTellSec", 1f),
+        ("Mara.HaloDamage", "Bosses/Mara", "realms.gods.haloDamage", 1f),
+        ("Mara.HaloRadiusM", "Bosses/Mara", "realms.gods.haloRadiusM", 1f),
+        ("Mara.HaloColumnM", "Bosses/Mara", "realms.gods.haloColumnM", 1f),
+        ("Mara.GarlandAt", "Bosses/Mara", "realms.gods.garlandAtSec", 1f),
+        ("Mara.GarlandWidthM", "Bosses/Mara", "realms.gods.garlandWidthM", 1f),
+        ("Mara.GarlandFall", "Bosses/Mara", "realms.gods.garlandFallSec", 1f),
+        ("Mara.GarlandBurnSeconds", "Bosses/Mara", "realms.gods.garlandBurnSec", 1f),
+        ("Mara.GarlandTickDamage", "Bosses/Mara", "realms.gods.garlandTickDamage", 1f),
+        ("Mara.WrathFireReachM", "Bosses/Mara", "realms.asuras.reachM", 1f),
+        ("Mara.WrathFireSpeedMps", "Bosses/Mara", "realms.asuras.speedMps", 1f),
+        ("Mara.WrathFireDamage", "Bosses/Mara", "realms.asuras.damage", 1f),
+        ("Mara.WrathFireStacks", "Bosses/Mara", "realms.asuras.onFireStacks", 1f),
+        ("Mara.GorgeSeconds", "Bosses/Mara", "realms.hungryGhosts.arrivalSec", 1f),
+        ("Mara.GorgePassSeconds", "Bosses/Mara", "realms.hungryGhosts.passSec", 1f),
+        ("Mara.GorgeRangeM", "Bosses/Mara", "realms.hungryGhosts.rangeM", 1f),
+        ("Mara.GorgePullMps", "Bosses/Mara", "realms.hungryGhosts.pullMps", 1f),
+        ("Mara.GorgeBiteDamage", "Bosses/Mara", "realms.hungryGhosts.biteDamage", 1f),
+        ("Mara.GorgeBiteRangeM", "Bosses/Mara", "realms.hungryGhosts.biteRangeM", 1f),
+        ("Mara.HookDamage", "Bosses/Mara", "realms.hell.hook.damage", 1f),
+        ("Mara.HookSpeedMps", "Bosses/Mara", "realms.hell.hook.speedMps", 1f),
+        ("Mara.HookFromM", "Bosses/Mara", "realms.hell.hook.fromM", 1f),
+        ("Mara.FalseFade", "Bosses/Mara", "realms.hell.falseFadeSec", 1f),
+        ("Mara.ChargeDamage", "Bosses/Mara", "realms.animals.charge.damage", 1f),
+        ("Mara.ChargeSpeedMps", "Bosses/Mara", "realms.animals.charge.speedMps", 1f),
+        ("Mara.ChargeSeconds", "Bosses/Mara", "realms.animals.charge.durationSec", 1f),
+        ("Mara.ChargeSpacingM", "Bosses/Mara", "realms.animals.charge.spacingM", 1f),
+        ("Mara.ImageCount", "Bosses/Mara", "realms.animals.images.count", 1f),
+        ("Mara.ImageDelay", "Bosses/Mara", "realms.animals.images.delaySec", 1f),
+        ("Mara.ImageDamageShare", "Bosses/Mara", "realms.animals.images.damageShare", 1f),
+        ("Mara.ImageReform", "Bosses/Mara", "realms.animals.images.reformSec", 1f),
+        ("Mara.ImageBesideM", "Bosses/Mara", "realms.animals.images.besideM", 1f),
+        ("MaraNoose.TopM", "Bosses/Mara", "skill1.noose.topM", 1f), ("MaraNoose.WidthM", "Bosses/Mara", "skill1.noose.widthM", 1f),
+    };
+
+    /// <summary>Numbers that were literals inside a zone-6 kit's code (v0.16): printed from its file,
+    /// to read against the literals its commit replaced.</summary>
+    private static readonly (string Path, string Key)[] FormerBossLiterals =
+    {
+        ("Bosses/Ferryman", "skill1.aimMinM"), ("Bosses/Ferryman", "skill1.aimMaxM"), ("Bosses/Ferryman", "skill1.aimDefaultM"),
+        ("Bosses/Ferryman", "skill1.throwAheadM"), ("Bosses/Ferryman", "skill1.throwUpM"),
+        ("Bosses/Ferryman", "skill1.coin.knockAcrossMps"), ("Bosses/Ferryman", "skill1.coin.knockUpMps"),
+        ("Bosses/Ferryman", "skill3.knockAcrossMps"), ("Bosses/Ferryman", "skill3.hitHalfWidthM"), ("Bosses/Ferryman", "skill3.hitHalfHeightM"),
+        ("Bosses/Ferryman", "skill3.wallGraceSec"), ("Bosses/Ferryman", "brain.homeDeadZoneM"),
+        ("Bosses/Ferryman", "brain.sweepRepeatSec"), ("Bosses/Ferryman", "brain.obolRepeatSec"),
+        ("Bosses/Asura", "skill1.wave.knockAcrossMps"), ("Bosses/Asura", "skill1.wave.knockUpMps"),
+        ("Bosses/Asura", "skill2.throwAheadM"), ("Bosses/Asura", "skill2.throwUpM"), ("Bosses/Asura", "skill2.vajra.catchM"),
+        ("Bosses/Asura", "skill2.vajra.knockAcrossMps"), ("Bosses/Asura", "skill2.vajra.knockUpMps"),
+        ("Bosses/Asura", "brain.closeInBeyondShare"), ("Bosses/Asura", "brain.closeInDeadZoneShare"),
+        ("Bosses/Asura", "brain.flurryRepeatSec"), ("Bosses/Asura", "brain.vajraRepeatSec"), ("Bosses/Asura", "brain.wrathFireRepeatSec"),
+        ("Bosses/Mara", "skill1.throwAheadM"),
+        ("Bosses/Mara", "skill1.yankStopM"),
+        ("Bosses/Mara", "skill1.knockAcrossMps"),
+        ("Bosses/Mara", "skill1.knockUpMps"),
+        ("Bosses/Mara", "realms.gods.haloKnockUpMps"),
+        ("Bosses/Mara", "realms.gods.garlandTickSec"),
+        ("Bosses/Mara", "realms.asuras.wave.widthM"),
+        ("Bosses/Mara", "realms.asuras.wave.heightM"),
+        ("Bosses/Mara", "realms.asuras.wave.knockAcrossMps"),
+        ("Bosses/Mara", "realms.asuras.wave.knockUpMps"),
+        ("Bosses/Mara", "realms.hungryGhosts.biteKnockMps"),
+        ("Bosses/Mara", "realms.hell.hook.hitHalfWidthM"),
+        ("Bosses/Mara", "realms.hell.hook.hitHalfHeightM"),
+        ("Bosses/Mara", "realms.hell.hook.knockAcrossMps"),
+        ("Bosses/Mara", "realms.hell.hook.knockUpMps"),
+        ("Bosses/Mara", "realms.animals.charge.wallGraceSec"),
+        ("Bosses/Mara", "realms.animals.charge.hitHalfWidthM"),
+        ("Bosses/Mara", "realms.animals.charge.hitAboveM"),
+        ("Bosses/Mara", "realms.animals.charge.hitBelowM"),
+        ("Bosses/Mara", "realms.animals.charge.knockAcrossMps"),
+        ("Bosses/Mara", "realms.animals.charge.knockUpMps"),
+        ("Bosses/Mara", "brain.closeInBeyondShare"),
+        ("Bosses/Mara", "brain.closeInDeadZoneShare"),
+        ("Bosses/Mara", "brain.throneClawRepeatSec"),
+        ("Bosses/Mara", "brain.nooseRepeatSec"),
+        ("Bosses/Mara", "brain.clawRepeatSec"),
+        ("Bosses/Mara", "brain.handRepeatSec"),
+    };
+
+    private static object RawAt(string path, string key)
+    {
+        System.Text.Json.Nodes.JsonNode node = Balance.Raw(path);
+        foreach (string part in key.Split('.'))
+        {
+            int bracket = part.IndexOf('[');
+            node = bracket < 0 ? node?[part] : node?[part[..bracket]]?[int.Parse(part[(bracket + 1)..^1], CultureInfo.InvariantCulture)];
+        }
+        return node switch
+        {
+            System.Text.Json.Nodes.JsonArray array => System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(array, n => n.GetValue<float>())),
+            System.Text.Json.Nodes.JsonValue value when value.TryGetValue(out int i) && !value.ToJsonString().Contains('.') => i,
+            System.Text.Json.Nodes.JsonValue value => value.GetValue<float>(),
+            _ => null,
+        };
+    }
+
+    private static object Scaled(object value, float scale) => scale == 1f ? value : value switch
+    {
+        float f => f * scale,
+        int i => i * scale,
+        _ => value,
+    };
 
     private void Add(string who, string key, object value) => _lines.Add($"{who} {key}={Show(value)}");
 

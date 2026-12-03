@@ -16,19 +16,18 @@ public abstract partial class Zone6BossFighter : CharacterController, IBossFight
 {
     public override CombatSide Side => CombatSide.Foe;
 
-    /// <summary>The boss's row — its magazine is set from it before any fight.</summary>
+    /// <summary>The boss's row: who it is, and the numeric file it plays (T60, v0.16).</summary>
     protected abstract BossDef Row { get; }
+
+    /// <summary>The row's file (<c>Bosses/&lt;Name&gt;.json</c>): the base plays its <c>body</c> and its
+    /// <c>magazine</c> before <see cref="CharacterController.InitCharacter"/>, and the kit reads its
+    /// own sections from it.</summary>
+    protected override string NumbersPath => Row.NumbersPath;
 
     protected BossBrain Brain;
     protected BossArena Arena;
     protected BossDef Def;
     protected readonly BossSenses Senses = new();
-
-    protected override void InitCharacter()
-    {
-        MaxJumps = 1;
-        ConfigureAmmo(Row.Ammo, Row.Id);
-    }
 
     // ── IBossFighter ──────────────────────────────────────────────────────────
 

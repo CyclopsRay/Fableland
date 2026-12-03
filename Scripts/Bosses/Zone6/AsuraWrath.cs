@@ -6,7 +6,7 @@ namespace Fableland.Bosses;
 
 /// <summary>
 /// The Asura of Wrath (修罗), Avīci's warden of 嗔 Anger (Docs/Zone6.gdd §5.1): three faces, six
-/// arms, a flame aureole. Numbers are the design's first pass.
+/// arms, a flame aureole. Numbers are the design's first pass, in its file (<c>Bosses/Asura.json</c>, v0.16).
 ///
 /// • <b>Six-Arm Flurry</b> (BA): three cone hits 0.12 s apart, 3.5 m reach, 12 damage each;
 ///   four when enraged.
@@ -20,11 +20,17 @@ namespace Fableland.Bosses;
 /// </summary>
 public partial class AsuraWrath : Zone6BossFighter
 {
-    public const float FlurryRangeM = 3.5f, FlurryHalfAngle = 60f, FlurryDamage = 12f, FlurryGap = 0.12f, FlurryShoveMps = 5f;
-    public const int FlurryHits = 3, EnragedFlurryHits = 4;
-    public const float WrathFireCooldown = 8f, WrathFireReachM = 12f, WrathFireSpeedMps = 10f, WrathFireDamage = 15f, WrathFireStacks = 20f;
-    public const float VajraCooldown = 7f, VajraReachM = 12f, VajraSpeedMps = 18f, VajraDamage = 20f, VajraNearM = 5f;
-    public const float RisingWrath = 0.4f, EnrageBelowHp = 0.5f;
+    // Its numbers (Bosses/Asura.json, T60 v0.16), read through this instance.
+    private AsuraNumbers _numbers;
+    private AsuraNumbers N => _numbers ??= Balance.Load<AsuraNumbers>(NumbersPath);
+
+    // For checks, with no Asura at hand: its file's numbers by their old names.
+    private static AsuraNumbers File => Balance.Load<AsuraNumbers>(BossTable.Asura.NumbersPath);
+    public static float FlurryDamage => File.Ba.Damage;
+    public static int FlurryHits => File.Ba.Hits;
+    public static int EnragedFlurryHits => File.Ba.EnragedHits;
+    public static float VajraReachM => File.Skill2.ReachM;
+
     private const string WrathSource = "rising_wrath";
 
     protected override BossDef Row => BossTable.Asura;
@@ -38,9 +44,9 @@ public partial class AsuraWrath : Zone6BossFighter
     /// <summary>Read-only, for checks and the debug HUD.</summary>
     public bool Enraged => _enraged;
     public bool VajraOut => _vajra != null && IsInstanceValid(_vajra);
-    public float WrathScale => 1f - RisingWrath * Mathf.Clamp(1f - HpRatio, 0f, 1f);
-    public override (float Remaining, float Max) ShiftCooldown => (_fireCd, ScaleCooldown(WrathFireCooldown));
-    public override (float Remaining, float Max) ESkillCooldown => (_vajraCd, ScaleCooldown(VajraCooldown));
+    public float WrathScale => 1f - N.Passive.MaxCutShare * Mathf.Clamp(1f - HpRatio, 0f, 1f);
+    public override (float Remaining, float Max) ShiftCooldown => (_fireCd, ScaleCooldown(N.Skill1.CooldownSec));
+    public override (float Remaining, float Max) ESkillCooldown => (_vajraCd, ScaleCooldown(N.Skill2.CooldownSec));
 
     public override void _PhysicsProcess(double delta)
     {
@@ -60,7 +66,7 @@ public partial class AsuraWrath : Zone6BossFighter
         float scale = WrathScale;
         SetCooldownScale(WrathSource, scale);
         SetAttackIntervalScale(WrathSource, scale);
-        if (!_enraged && HpRatio <= EnrageBelowHp)
+        if (!_enraged && HpRatio <= N.Passive.EnrageBelowHpShare)
         {
             _enraged = true;
             CueBus.Emit(this, "passive.wrath.enrage", magnitude: HpRatio);
@@ -72,11 +78,12 @@ public partial class AsuraWrath : Zone6BossFighter
     protected override void HandleBA()
     {
         if (_flurry.Count > 0 || !TryConsumeAmmo()) return;
-        int hits = _enraged ? EnragedFlurryHits : FlurryHits;
-        for (int i = 0; i < hits; i++) _flurry.Add(i * FlurryGap);
+        SixArmFlurry flurry = N.Ba;
+        int hits = _enraged ? flurry.EnragedHits : flurry.Hits;
+        for (int i = 0; i < hits; i++) _flurry.Add(i * flurry.GapSec);
         _flurryStage = 0;
-        CueBus.Emit(this, "ba.flurry", variant: hits, size: Units.Px(FlurryRangeM), magnitude: FlurryDamage, direction: FacingDirection,
-            extents: CueShapes.Cone(Units.Px(FlurryRangeM), FlurryHalfAngle));
+        CueBus.Emit(this, "ba.flurry", variant: hits, size: Units.Px(flurry.RangeM), magnitude: flurry.Damage, direction: FacingDirection,
+            extents: CueShapes.Cone(Units.Px(flurry.RangeM), flurry.HalfAngleDeg));
         StartAmmoAttackInterval();
         RequestAmmoReload();
     }
@@ -91,8 +98,9 @@ public partial class AsuraWrath : Zone6BossFighter
             _flurryStage++;
             // Only the last arm shoves: a shove gives the player 0.8 s of grace, which would
             // swallow every arm after it (KNOWLEDGE v0.12.3).
-            float shove = _flurry.Count == 0 ? Units.Px(FlurryShoveMps) : 0f;
-            MeleeCone(Units.Px(FlurryRangeM), FlurryHalfAngle, FlurryDamage, shove, false, 0f,
+            SixArmFlurry flurry = N.Ba;
+            float shove = _flurry.Count == 0 ? Units.Px(flurry.ShoveMps) : 0f;
+            MeleeCone(Units.Px(flurry.RangeM), flurry.HalfAngleDeg, flurry.Damage, shove, false, 0f,
                 cueAction: "ba.flurry", cueVariant: _flurryStage);
         }
     }
@@ -105,14 +113,15 @@ public partial class AsuraWrath : Zone6BossFighter
     protected override void HandleSkill1()
     {
         if (_fireCd > 0f) return;
-        _fireCd = ScaleCooldown(WrathFireCooldown);
-        CueBus.Emit(this, "s1.wrath_fire", size: Units.Px(WrathFireReachM), magnitude: WrathFireDamage);
+        WrathFire fire = N.Skill1;
+        _fireCd = ScaleCooldown(fire.CooldownSec);
+        CueBus.Emit(this, "s1.wrath_fire", size: Units.Px(fire.ReachM), magnitude: fire.Damage);
         foreach (float direction in new[] { -1f, 1f })
         {
-            var wave = new WrathFireWave { Name = "WrathFire" };
+            var wave = new WrathFireWave { Name = "WrathFire", Numbers = fire.Wave };   // before AddChild: its _Ready sizes it
             GetParent().AddChild(wave);
             wave.GlobalPosition = new Vector2(GlobalPosition.X, Feet.Y);
-            wave.Init(this, direction, Units.Px(WrathFireSpeedMps), Units.Px(WrathFireReachM), WrathFireDamage, WrathFireStacks);
+            wave.Init(this, direction, Units.Px(fire.SpeedMps), Units.Px(fire.ReachM), fire.Damage, fire.OnFireStacks);
         }
     }
 
@@ -121,12 +130,13 @@ public partial class AsuraWrath : Zone6BossFighter
     protected override void HandleSkill2()
     {
         if (_vajraCd > 0f || VajraOut) return;
-        _vajraCd = ScaleCooldown(VajraCooldown);
-        CueBus.Emit(this, "s2.vajra", magnitude: VajraDamage, direction: FacingDirection);
-        _vajra = new Vajra { Name = "Vajra" };
+        VajraThrow toss = N.Skill2;
+        _vajraCd = ScaleCooldown(toss.CooldownSec);
+        CueBus.Emit(this, "s2.vajra", magnitude: toss.Damage, direction: FacingDirection);
+        _vajra = new Vajra { Name = "Vajra", Numbers = toss.Vajra };   // before AddChild: its _Ready sizes it
         GetParent().AddChild(_vajra);
-        _vajra.GlobalPosition = GlobalPosition + new Vector2(Facing * Units.Px(0.8f), -Units.Px(0.6f));
-        _vajra.Init(this, Facing, Units.Px(VajraSpeedMps), Units.Px(VajraReachM), VajraDamage);
+        _vajra.GlobalPosition = GlobalPosition + new Vector2(Facing * Units.Px(toss.ThrowAheadM), -Units.Px(toss.ThrowUpM));
+        _vajra.Init(this, Facing, Units.Px(toss.SpeedMps), Units.Px(toss.ReachM), toss.Damage);
     }
 
     protected override void OnStandDown() => _flurry.Clear();
@@ -135,12 +145,13 @@ public partial class AsuraWrath : Zone6BossFighter
 
     protected override void BuildRules(BossRuleSet rules, VirtualPad pad)
     {
+        AsuraNumbers n = N;
         // legs: close in to flurry range.
-        rules.Add(new BossRule(BossBrain.Move, "close in", () => Senses.HasTarget && TargetMetres > FlurryRangeM * 0.8f)
+        rules.Add(new BossRule(BossBrain.Move, "close in", () => Senses.HasTarget && TargetMetres > n.Ba.RangeM * n.Brain.CloseInBeyondShare)
         {
             Each = () =>
             {
-                WalkToward(pad, Senses.TargetPosition.X, Units.Px(FlurryRangeM * 0.6f));
+                WalkToward(pad, Senses.TargetPosition.X, Units.Px(n.Ba.RangeM * n.Brain.CloseInDeadZoneShare));
                 FaceTarget(pad);
             },
         });
@@ -154,28 +165,28 @@ public partial class AsuraWrath : Zone6BossFighter
         });
 
         // hands, most urgent first
-        rules.Add(new BossRule(BossBrain.Act, "six-arm flurry", () => TargetMetres <= FlurryRangeM && _flurry.Count == 0)
+        rules.Add(new BossRule(BossBrain.Act, "six-arm flurry", () => TargetMetres <= n.Ba.RangeM && _flurry.Count == 0)
         {
             OnStart = () =>
             {
                 FaceTarget(pad);
                 pad.Tap(ControlAction.Attack);
             },
-            Cooldown = 0.2f,
+            Cooldown = n.Brain.FlurryRepeatSec,
         });
-        rules.Add(new BossRule(BossBrain.Act, "vajra", () => _vajraCd <= 0f && !VajraOut && TargetMetres >= VajraNearM && TargetMetres <= VajraReachM)
+        rules.Add(new BossRule(BossBrain.Act, "vajra", () => _vajraCd <= 0f && !VajraOut && TargetMetres >= n.Brain.VajraBeyondM && TargetMetres <= n.Skill2.ReachM)
         {
             OnStart = () =>
             {
                 FaceTarget(pad);
                 pad.Tap(ControlAction.Skill2);
             },
-            Cooldown = 0.5f,
+            Cooldown = n.Brain.VajraRepeatSec,
         });
-        rules.Add(new BossRule(BossBrain.Act, "wrath fire", () => _fireCd <= 0f && TargetMetres <= WrathFireReachM && (TargetBody?.IsOnFloor() ?? false))
+        rules.Add(new BossRule(BossBrain.Act, "wrath fire", () => _fireCd <= 0f && TargetMetres <= n.Skill1.ReachM && (TargetBody?.IsOnFloor() ?? false))
         {
             OnStart = () => pad.Tap(ControlAction.Skill1),
-            Cooldown = 0.5f,
+            Cooldown = n.Brain.WrathFireRepeatSec,
         });
     }
 }

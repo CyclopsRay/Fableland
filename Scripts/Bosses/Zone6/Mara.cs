@@ -9,7 +9,8 @@ namespace Fableland.Bosses;
 /// Māra Pāpīyas (天魔波旬), Avīci's dark leader (Docs/Mara.gdd): his emanation on the floor,
 /// while the colossus behind the arena holds the Wheel of Becoming (the fight's signature,
 /// <see cref="WheelOfBecomingField"/>). One HP bar: the emanation's. Numbers are the design's
-/// first pass (§12), before his row's damage share and the core's foe level.
+/// first pass (§12), in his file (<c>Bosses/Mara.json</c>, v0.16), before his row's damage share
+/// and the core's foe level.
 ///
 /// His own moves (§6):
 /// • <b>Claw Rake</b> (BA): a 0.35 s tell, then two swipes 0.15 s apart in a 4 m cone, 16 each
@@ -39,33 +40,29 @@ namespace Fableland.Bosses;
 /// </summary>
 public partial class Mara : Zone6BossFighter, IWheelFighter
 {
-    // Claw Rake
-    public const float ClawRangeM = 4f, ClawHalfAngle = 55f, ClawDamage = 16f, ClawGap = 0.15f, ClawTell = 0.35f, ClawShoveMps = 6f;
-    public const int ClawSwipes = 2, WrathClawSwipes = 3;
-    // Noose of Craving
-    public const float NooseCooldown = 9f, NooseReachM = 12f, NooseSpeedMps = 20f, NooseTell = 0.4f, NooseDamage = 25f;
-    public const float NooseStun = 0.5f, NooseYankSeconds = 0.4f, NooseNearM = 6f;
-    // Hand of the Wheel
-    public const float HandCooldown = 12f, HandWidthM = 6f, HandColumnM = 8f, HandTell = 1f, HandDamage = 40f, HandKnockUpMps = 20f;
-    public const float HandStillSeconds = 1.5f, HandStillM = 1f, HandHighM = 3f, HandOffLingers = 0.4f;
-    public const float WalkMps = 3f;
-    // Iron Throne
-    public const float ThroneLeapSeconds = 0.8f, ThroneLeapArcM = 3f;
-    public const float HaloEvery = 2.5f, HaloFirst = 1.2f, HaloTell = 0.8f, HaloDamage = 30f, HaloRadiusM = 1.5f, HaloColumnM = 3f;
-    public const float GarlandAt = 2f, GarlandWidthM = 6f, GarlandFall = 0.6f, GarlandBurnSeconds = 3f, GarlandTickDamage = 6f;
-    // Wrath Fire (the Asura's)
-    public const float WrathFireReachM = 12f, WrathFireSpeedMps = 10f, WrathFireDamage = 15f, WrathFireStacks = 20f;
-    // Gorge
-    public const float GorgeSeconds = 2f, GorgePassSeconds = 0.8f, GorgeRangeM = 14f, GorgePullMps = 4f, GorgeBiteDamage = 30f, GorgeBiteRangeM = 3.5f;
-    // Chain Hooks
-    public const float HookDamage = 25f, HookSpeedMps = 22f, HookFromM = 14f;
-    /// <summary>Doubt: a false tell fades this long before its strike.</summary>
-    public const float FalseFade = 0.15f;
-    // Blind Charge and the images
-    public const float ChargeDamage = 30f, ChargeSpeedMps = 14f, ChargeSeconds = 1.6f, ChargeSpacingM = 5f;
-    public const int ImageCount = 2;
-    public const float ImageDelay = 0.3f, ImageDamageShare = 0.4f, ImageReform = 3f, ImageBesideM = 3f;
+    // His numbers (Bosses/Mara.json, T60 v0.16), read through this instance.
+    private MaraNumbers _numbers;
+    private MaraNumbers N => _numbers ??= Balance.Load<MaraNumbers>(NumbersPath);
 
+    // For checks and his shots with no Māra at hand: his file's numbers by their old names.
+    private static MaraNumbers File => Balance.Load<MaraNumbers>(BossTable.Mara.NumbersPath);
+    public static float ClawDamage => File.Ba.Damage;
+    public static float ClawGap => File.Ba.GapSec;
+    public static float ClawTell => File.Ba.TellSec;
+    public static int ClawSwipes => File.Ba.Swipes;
+    public static int WrathClawSwipes => File.Ba.WrathSwipes;
+    public static float NooseCooldown => File.Skill1.CooldownSec;
+    public static float NooseDamage => File.Skill1.Damage;
+    public static float NooseYankSeconds => File.Skill1.YankSec;
+    public static float HandTell => File.Skill2.TellSec;
+    public static float HandDamage => File.Skill2.Damage;
+    public static float ThroneLeapSeconds => File.Realms.Gods.LeapSec;
+    public static float GorgeSeconds => File.Realms.HungryGhosts.ArrivalSec;
+    /// <summary>Doubt: a false tell or hook fades this long before its strike.</summary>
+    public static float FalseFade => File.Realms.Hell.FalseFadeSec;
+    public static float ChargeSpeedMps => File.Realms.Animals.Charge.SpeedMps;
+    public static int ImageCount => File.Realms.Animals.Images.Count;
+    public static float ImageReform => File.Realms.Animals.Images.ReformSec;
     private const string NooseSource = "mara_noose";
     private const string GorgeSource = "mara_gorge";
     private const string ChargeSource = "mara_charge";
@@ -145,15 +142,15 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
     public bool InDoubt => _realm == WheelRealm.Hell && !_spinning;
     public bool InWrath => _realm == WheelRealm.Asuras && !_spinning;
     public float StillFor => _stillFor;
-    public override (float Remaining, float Max) ShiftCooldown => (_nooseCd, ScaleCooldown(NooseCooldown));
-    public override (float Remaining, float Max) ESkillCooldown => (_handCd, ScaleCooldown(HandCooldown));
+    public override (float Remaining, float Max) ShiftCooldown => (_nooseCd, ScaleCooldown(N.Skill1.CooldownSec));
+    public override (float Remaining, float Max) ESkillCooldown => (_handCd, ScaleCooldown(N.Skill2.CooldownSec));
     public override bool LocksPhysicalMotion => _leapT >= 0f;
 
     protected override void InitCharacter()
     {
         base.InitCharacter();
-        MaxJumps = 0;                       // he leaps only onto and off the throne: his own arc
-        MoveSpeed = Units.Px(WalkMps);
+        // No jump (he leaps only onto and off the throne: his own arc) and a heavy walk: his
+        // file's body (maxJumps 0, 3 m/s), played by the base.
         HitRadius = Units.Px(1.4f);
         _figure = new MaraFigure { Name = "Figure", UseParentMaterial = true, Scale = MaraFigure.WorldScale };
         Sprite.AddChild(_figure);
@@ -206,7 +203,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
     protected override void HandleBA()
     {
         if (!CanStart || !TryConsumeAmmo()) return;
-        BeginTell(TellKind.Claw, ClawTell);
+        BeginTell(TellKind.Claw, N.Ba.TellSec);
         StartAmmoAttackInterval();
         RequestAmmoReload();
     }
@@ -214,8 +211,8 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
     protected override void HandleSkill1()
     {
         if (!CanStart || _nooseCd > 0f || _realm == WheelRealm.Gods) return;
-        _nooseCd = ScaleCooldown(NooseCooldown);
-        BeginTell(TellKind.Noose, NooseTell);
+        _nooseCd = ScaleCooldown(N.Skill1.CooldownSec);
+        BeginTell(TellKind.Noose, N.Skill1.TellSec);
     }
 
     /// <summary>Starts an attack's tell. Under Doubt a false tell shows too, mirrored on his
@@ -246,19 +243,19 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         float direction = _tellMirrored ? -_tellFacing : _tellFacing;
         if (kind == TellKind.Claw)
         {
-            int swipes = InWrath ? WrathClawSwipes : ClawSwipes;
+            int swipes = InWrath ? N.Ba.WrathSwipes : N.Ba.Swipes;
             _swipeFacing = direction;
             _swipes.Clear();
-            for (int i = 0; i < swipes; i++) _swipes.Add(i * ClawGap);
+            for (int i = 0; i < swipes; i++) _swipes.Add(i * N.Ba.GapSec);
             _swipeStage = 0;
             _lastSwipes = swipes;
             foreach (MaraImage image in LiveImages())
-                for (int i = 0; i < swipes; i++) _copies.Add((ImageDelay + i * ClawGap, image, TellKind.Claw));
+                for (int i = 0; i < swipes; i++) _copies.Add((N.Realms.Animals.Images.DelaySec + i * N.Ba.GapSec, image, TellKind.Claw));
         }
         else
         {
             ThrowNoose(direction);
-            foreach (MaraImage image in LiveImages()) _copies.Add((ImageDelay, image, TellKind.Noose));
+            foreach (MaraImage image in LiveImages()) _copies.Add((N.Realms.Animals.Images.DelaySec, image, TellKind.Noose));
         }
     }
 
@@ -279,23 +276,23 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
             _swipes.RemoveAt(i);
             _swipeStage++;
             TurnTo(_swipeFacing);
-            CueBus.Emit(this, "ba.swing", variant: _swipeStage, size: Units.Px(ClawRangeM), magnitude: ClawDamage, direction: FacingDirection,
-                extents: CueShapes.Cone(Units.Px(ClawRangeM), ClawHalfAngle));
+            CueBus.Emit(this, "ba.swing", variant: _swipeStage, size: Units.Px(N.Ba.RangeM), magnitude: N.Ba.Damage, direction: FacingDirection,
+                extents: CueShapes.Cone(Units.Px(N.Ba.RangeM), N.Ba.HalfAngleDeg));
             // Only the last swipe shoves: a shove gives the player 0.8 s of grace, which would
             // swallow every swipe after it (KNOWLEDGE v0.12.3).
-            float shove = _swipes.Count == 0 ? Units.Px(ClawShoveMps) : 0f;
-            MeleeCone(Units.Px(ClawRangeM), ClawHalfAngle, ClawDamage, shove, false, 0f,
+            float shove = _swipes.Count == 0 ? Units.Px(N.Ba.ShoveMps) : 0f;
+            MeleeCone(Units.Px(N.Ba.RangeM), N.Ba.HalfAngleDeg, N.Ba.Damage, shove, false, 0f,
                 cueAction: "ba.swing", cueVariant: _swipeStage);
         }
     }
 
     private void ThrowNoose(float direction)
     {
-        var noose = new MaraNoose { Name = "Noose" };
+        var noose = new MaraNoose { Name = "Noose", Numbers = N.Skill1.Noose };   // before AddChild: its _Ready sizes it
         GetParent().AddChild(noose);
-        noose.GlobalPosition = new Vector2(GlobalPosition.X + direction * Units.Px(0.8f), Feet.Y);
-        noose.Init(this, direction, Units.Px(NooseSpeedMps), Units.Px(NooseReachM), NooseCaught);
-        CueBus.Emit(this, "s1.cast", magnitude: NooseDamage, direction: new Vector2(direction, 0f));
+        noose.GlobalPosition = new Vector2(GlobalPosition.X + direction * Units.Px(N.Skill1.ThrowAheadM), Feet.Y);
+        noose.Init(this, direction, Units.Px(N.Skill1.SpeedMps), Units.Px(N.Skill1.ReachM), NooseCaught);
+        CueBus.Emit(this, "s1.cast", magnitude: N.Skill1.Damage, direction: new Vector2(direction, 0f));
     }
 
     /// <summary>The noose caught someone: craving binds them to the wheel — yanked to his claws.</summary>
@@ -304,11 +301,11 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         if (_freed || target is not CharacterController body || body.IsDefeated) return;
         EndYank(bite: false);
         _yanked = body;
-        _yankLeft = NooseYankSeconds;
+        _yankLeft = N.Skill1.YankSec;
         float dx = GlobalPosition.X - body.GlobalPosition.X;
-        float gap = Mathf.Max(0f, Mathf.Abs(dx) - Units.Px(1.6f));
-        body.SetContinuousExternalVelocity(NooseSource, new Vector2(Mathf.Sign(dx) * gap / NooseYankSeconds, 0f));
-        CueBus.Emit(this, "s1.catch", magnitude: NooseDamage);
+        float gap = Mathf.Max(0f, Mathf.Abs(dx) - Units.Px(N.Skill1.YankStopM));
+        body.SetContinuousExternalVelocity(NooseSource, new Vector2(Mathf.Sign(dx) * gap / N.Skill1.YankSec, 0f));
+        CueBus.Emit(this, "s1.catch", magnitude: N.Skill1.Damage);
     }
 
     private void TickYank(float dt)
@@ -331,7 +328,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         body.ClearContinuousExternalVelocity(NooseSource);
         if (!bite || body.IsDefeated) return;
         TurnTo(body.GlobalPosition.X - GlobalPosition.X);
-        float dealt = body.TakeHit(new HitInfo(NooseDamage * DamageDealtMultiplier, new Vector2(Facing * Units.Px(3f), -Units.Px(2f)), NooseStun)
+        float dealt = body.TakeHit(new HitInfo(N.Skill1.Damage * DamageDealtMultiplier, new Vector2(Facing * Units.Px(N.Skill1.KnockAcrossMps), -Units.Px(N.Skill1.KnockUpMps)), N.Skill1.StunSec)
             .From(this, "s1.bite"), GlobalPosition);
         if (dealt > 0f) ReportDamageDealt(dealt);
     }
@@ -343,7 +340,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         if (!CanHand) return;
         CharacterController target = TargetBody;
         if (target == null || target.IsDefeated) return;
-        _handCd = ScaleCooldown(HandCooldown);
+        _handCd = ScaleCooldown(N.Skill2.CooldownSec);
         bool doubled = InDoubt;
         bool mirrored = doubled && _rng.Chance(0.5);
         _hands.Clear();
@@ -351,9 +348,9 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         Vector2 at = target.GlobalPosition;
         SpawnStrike(MaraStrikeKind.Hand, at, !mirrored);
         if (doubled) SpawnStrike(MaraStrikeKind.Hand, new Vector2(2f * GlobalPosition.X - at.X, at.Y), mirrored);
-        _handOffLeft = HandTell + HandOffLingers;
+        _handOffLeft = N.Skill2.TellSec + N.Skill2.OffWheelLingerSec;
         _stillFor = _highFor = 0f;
-        CueBus.Emit(this, "s2.cast", variant: doubled ? 2 : 1, size: Units.Px(HandWidthM), magnitude: HandTell);
+        CueBus.Emit(this, "s2.cast", variant: doubled ? 2 : 1, size: Units.Px(N.Skill2.WidthM), magnitude: N.Skill2.TellSec);
     }
 
     /// <summary>A strike that falls on the surface under <paramref name="at"/>.</summary>
@@ -365,15 +362,15 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         switch (kind)
         {
             case MaraStrikeKind.Hand:
-                strike.Init(this, kind, Units.Px(HandWidthM), Units.Px(HandColumnM), HandTell, HandDamage, Units.Px(HandKnockUpMps), real, "s2.slam");
+                strike.Init(this, kind, Units.Px(N.Skill2.WidthM), Units.Px(N.Skill2.ColumnM), N.Skill2.TellSec, N.Skill2.Damage, Units.Px(N.Skill2.KnockUpMps), real, "s2.slam");
                 _hands.Add(strike);
                 if (real) _trueHand = strike;
                 break;
             case MaraStrikeKind.Halo:
-                strike.Init(this, kind, Units.Px(HaloRadiusM * 2f), Units.Px(HaloColumnM), HaloTell, HaloDamage, Units.Px(4f), real, "realm.halo");
+                strike.Init(this, kind, Units.Px(N.Realms.Gods.HaloRadiusM * 2f), Units.Px(N.Realms.Gods.HaloColumnM), N.Realms.Gods.HaloTellSec, N.Realms.Gods.HaloDamage, Units.Px(N.Realms.Gods.HaloKnockUpMps), real, "realm.halo");
                 break;
             case MaraStrikeKind.Garland:
-                strike.Init(this, kind, Units.Px(GarlandWidthM), 0f, GarlandFall, GarlandTickDamage, 0f, real, "realm.garland", GarlandBurnSeconds);
+                strike.Init(this, kind, Units.Px(N.Realms.Gods.GarlandWidthM), 0f, N.Realms.Gods.GarlandFallSec, N.Realms.Gods.GarlandTickDamage, 0f, real, "realm.garland", N.Realms.Gods.GarlandBurnSec, N.Realms.Gods.GarlandTickSec);
                 break;
         }
         return strike;
@@ -398,10 +395,10 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         _haloLeft -= dt;
         if (_haloLeft <= 0f)
         {
-            _haloLeft += HaloEvery;
+            _haloLeft += N.Realms.Gods.HaloEverySec;
             CastHalo();
         }
-        if (!_garlandCast && _realmAge >= GarlandAt)
+        if (!_garlandCast && _realmAge >= N.Realms.Gods.GarlandAtSec)
         {
             _garlandCast = true;
             CharacterController target = TargetBody;
@@ -414,7 +411,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         CharacterController target = TargetBody;
         if (target == null || target.IsDefeated) return;
         SpawnStrike(MaraStrikeKind.Halo, target.GlobalPosition, real: true);
-        CueBus.Emit(this, "realm.halo_cast", magnitude: HaloDamage);
+        CueBus.Emit(this, "realm.halo_cast", magnitude: N.Realms.Gods.HaloDamage);
     }
 
     private void LeapTo(Vector2 target, bool up)
@@ -431,9 +428,9 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
     private void TickLeap(float dt)
     {
         if (_leapT < 0f || HitStopHeld) return;
-        _leapT = Mathf.Min(1f, _leapT + dt / ThroneLeapSeconds);
+        _leapT = Mathf.Min(1f, _leapT + dt / N.Realms.Gods.LeapSec);
         float t = _leapT;
-        GlobalPosition = _leapFrom.Lerp(_leapTo, t) + new Vector2(0f, -Units.Px(ThroneLeapArcM) * 4f * t * (1f - t));
+        GlobalPosition = _leapFrom.Lerp(_leapTo, t) + new Vector2(0f, -Units.Px(N.Realms.Gods.LeapArcM) * 4f * t * (1f - t));
         if (t < 1f) return;
         _leapT = -1f;
         _onThrone = _leapUp;
@@ -447,13 +444,13 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
 
     private void WrathFire()
     {
-        CueBus.Emit(this, "realm.wrath_fire", size: Units.Px(WrathFireReachM), magnitude: WrathFireDamage);
+        CueBus.Emit(this, "realm.wrath_fire", size: Units.Px(N.Realms.Asuras.ReachM), magnitude: N.Realms.Asuras.Damage);
         foreach (float direction in new[] { -1f, 1f })
         {
-            var wave = new WrathFireWave { Name = "WrathFire" };
+            var wave = new WrathFireWave { Name = "WrathFire", Numbers = N.Realms.Asuras.Wave };   // before AddChild: its _Ready sizes it
             GetParent().AddChild(wave);
             wave.GlobalPosition = new Vector2(GlobalPosition.X, Feet.Y);
-            wave.Init(this, direction, Units.Px(WrathFireSpeedMps), Units.Px(WrathFireReachM), WrathFireDamage, WrathFireStacks);
+            wave.Init(this, direction, Units.Px(N.Realms.Asuras.SpeedMps), Units.Px(N.Realms.Asuras.ReachM), N.Realms.Asuras.Damage, N.Realms.Asuras.OnFireStacks);
         }
     }
 
@@ -463,9 +460,9 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         CancelAttack();
         _gorgeLeft = seconds;
         foreach (ICombatTarget target in CombatTargets.HostileTo(GetTree(), Side))
-            if (target is CharacterController body && body.GlobalPosition.DistanceTo(GlobalPosition) <= Units.Px(GorgeRangeM))
+            if (target is CharacterController body && body.GlobalPosition.DistanceTo(GlobalPosition) <= Units.Px(N.Realms.HungryGhosts.RangeM))
                 _gorged.Add(body);
-        CueBus.Start(this, "realm.gorge", size: Units.Px(GorgeRangeM), magnitude: seconds);
+        CueBus.Start(this, "realm.gorge", size: Units.Px(N.Realms.HungryGhosts.RangeM), magnitude: seconds);
     }
 
     private void TickGorge(float dt)
@@ -476,7 +473,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         {
             if (!IsInstanceValid(body) || body.IsDefeated) continue;
             float side = Mathf.Sign(GlobalPosition.X - body.GlobalPosition.X);
-            body.SetContinuousExternalVelocity(GorgeSource, new Vector2(side * Units.Px(GorgePullMps), 0f));
+            body.SetContinuousExternalVelocity(GorgeSource, new Vector2(side * Units.Px(N.Realms.HungryGhosts.PullMps), 0f));
         }
         if (_gorgeLeft <= 0f) EndGorge(bite: true);
     }
@@ -496,14 +493,14 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
     /// cone cannot reach behind, so a circle).</summary>
     private void GorgeBite()
     {
-        CueBus.Emit(this, "realm.gorge_bite", size: Units.Px(GorgeBiteRangeM), magnitude: GorgeBiteDamage);
+        CueBus.Emit(this, "realm.gorge_bite", size: Units.Px(N.Realms.HungryGhosts.BiteRangeM), magnitude: N.Realms.HungryGhosts.BiteDamage);
         var swing = new SwingStop();
         foreach (ICombatTarget target in CombatTargets.HostileTo(GetTree(), Side))
         {
             Vector2 to = target.GlobalPosition - GlobalPosition;
-            if (to.Length() - target.HitRadius > Units.Px(GorgeBiteRangeM)) continue;
-            var knock = new Vector2(to.X >= 0f ? 1f : -1f, -0.35f).Normalized() * Units.Px(6f);
-            float dealt = target.TakeHit(new HitInfo(GorgeBiteDamage * DamageDealtMultiplier, knock).From(this, "realm.gorge_bite"), GlobalPosition);
+            if (to.Length() - target.HitRadius > Units.Px(N.Realms.HungryGhosts.BiteRangeM)) continue;
+            var knock = new Vector2(to.X >= 0f ? 1f : -1f, -0.35f).Normalized() * Units.Px(N.Realms.HungryGhosts.BiteKnockMps);
+            float dealt = target.TakeHit(new HitInfo(N.Realms.HungryGhosts.BiteDamage * DamageDealtMultiplier, knock).From(this, "realm.gorge_bite"), GlobalPosition);
             swing.Landed(target, dealt);
             if (dealt > 0f) ReportDamageDealt(dealt);
         }
@@ -518,13 +515,13 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         bool leftIsReal = _rng.Chance(0.5);
         foreach (float wall in new[] { -1f, 1f })
         {
-            var hook = new ChainHook { Name = "ChainHook" };
+            var hook = new ChainHook { Name = "ChainHook", Numbers = N.Realms.Hell.Hook };
             GetParent().AddChild(hook);
-            hook.GlobalPosition = aim + new Vector2(wall * Units.Px(HookFromM), 0f);
-            hook.Init(this, -wall, Units.Px(HookSpeedMps), Units.Px(HookFromM * 2f), Units.Px(HookFromM), HookDamage, (wall < 0f) == leftIsReal);
+            hook.GlobalPosition = aim + new Vector2(wall * Units.Px(N.Realms.Hell.Hook.FromM), 0f);
+            hook.Init(this, -wall, Units.Px(N.Realms.Hell.Hook.SpeedMps), Units.Px(N.Realms.Hell.Hook.FromM * 2f), Units.Px(N.Realms.Hell.Hook.FromM), N.Realms.Hell.Hook.Damage, (wall < 0f) == leftIsReal);
             _hooks.Add(hook);
         }
-        CueBus.Emit(this, "realm.chain_hooks", magnitude: HookDamage);
+        CueBus.Emit(this, "realm.chain_hooks", magnitude: N.Realms.Hell.Hook.Damage);
     }
 
     /// <summary>Delusion: he charges, and two mirror images charge with him, one ahead and one
@@ -534,28 +531,28 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         CancelAttack();
         CharacterController target = TargetBody;
         _chargeDir = target != null && target.GlobalPosition.X < GlobalPosition.X ? -1f : 1f;
-        _chargeLeft = ChargeSeconds;
+        _chargeLeft = N.Realms.Animals.Charge.DurationSec;
         _charged.Clear();
         _imagesStay = stay;
         TurnTo(_chargeDir);
-        EnsureImages(new Vector2(_chargeDir * Units.Px(ChargeSpacingM), 0f), new Vector2(-_chargeDir * Units.Px(ChargeSpacingM), 0f));
+        EnsureImages(new Vector2(_chargeDir * Units.Px(N.Realms.Animals.Charge.SpacingM), 0f), new Vector2(-_chargeDir * Units.Px(N.Realms.Animals.Charge.SpacingM), 0f));
         foreach (MaraImage image in _images)
         {
             image.Facing = _chargeDir;
             _imageCharged[image] = new HashSet<ulong>();
         }
-        CueBus.Emit(this, "realm.blind_charge", magnitude: ChargeDamage, direction: new Vector2(_chargeDir, 0f));
+        CueBus.Emit(this, "realm.blind_charge", magnitude: N.Realms.Animals.Charge.Damage, direction: new Vector2(_chargeDir, 0f));
     }
 
     private void TickCharge(float dt)
     {
         if (_chargeLeft <= 0f) return;
         _chargeLeft -= dt;
-        SetContinuousExternalVelocity(ChargeSource, new Vector2(_chargeDir * Units.Px(ChargeSpeedMps), 0f));
-        ChargeHits(GlobalPosition, ChargeDamage, _charged, image: false);
+        SetContinuousExternalVelocity(ChargeSource, new Vector2(_chargeDir * Units.Px(N.Realms.Animals.Charge.SpeedMps), 0f));
+        ChargeHits(GlobalPosition, N.Realms.Animals.Charge.Damage, _charged, image: false);
         foreach (MaraImage image in LiveImages())
-            if (_imageCharged.TryGetValue(image, out HashSet<ulong> hit)) ChargeHits(image.GlobalPosition, ChargeDamage * ImageDamageShare, hit, image: true);
-        if (_chargeLeft <= 0f || (IsOnWall() && _chargeLeft < ChargeSeconds - 0.15f)) EndCharge();
+            if (_imageCharged.TryGetValue(image, out HashSet<ulong> hit)) ChargeHits(image.GlobalPosition, N.Realms.Animals.Charge.Damage * N.Realms.Animals.Images.DamageShare, hit, image: true);
+        if (_chargeLeft <= 0f || (IsOnWall() && _chargeLeft < N.Realms.Animals.Charge.DurationSec - N.Realms.Animals.Charge.WallGraceSec)) EndCharge();
     }
 
     private void ChargeHits(Vector2 origin, float damage, HashSet<ulong> already, bool image)
@@ -564,9 +561,10 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         {
             if (target is not Node2D node || already.Contains(target.TargetId)) continue;
             Vector2 to = node.GlobalPosition - origin;
-            if (Mathf.Abs(to.X) > Units.Px(1.3f) + target.HitRadius || to.Y < -Units.Px(3.2f) || to.Y > Units.Px(1.2f)) continue;
+            BlindCharge charge = N.Realms.Animals.Charge;
+            if (Mathf.Abs(to.X) > Units.Px(charge.HitHalfWidthM) + target.HitRadius || to.Y < -Units.Px(charge.HitAboveM) || to.Y > Units.Px(charge.HitBelowM)) continue;
             already.Add(target.TargetId);
-            var knock = new Vector2(_chargeDir * Units.Px(6f), -Units.Px(8f));
+            var knock = new Vector2(_chargeDir * Units.Px(charge.KnockAcrossMps), -Units.Px(charge.KnockUpMps));
             HitInfo hit = new HitInfo(damage * DamageDealtMultiplier, knock);
             hit = image ? hit.FromRanged(this, "realm.blind_charge", variant: 2) : hit.From(this, "realm.blind_charge");
             float dealt = target.TakeHit(hit, origin);
@@ -586,11 +584,11 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
 
     // ── Delusion's images ─────────────────────────────────────────────────────────
 
-    private static Vector2 BesideOffset(int i) => new((i == 0 ? -1f : 1f) * Units.Px(ImageBesideM), 0f);
+    private Vector2 BesideOffset(int i) => new((i == 0 ? -1f : 1f) * Units.Px(N.Realms.Animals.Images.BesideM), 0f);
 
     private void EnsureImages(params Vector2[] offsets)
     {
-        for (int i = 0; i < ImageCount; i++)
+        for (int i = 0; i < N.Realms.Animals.Images.Count; i++)
         {
             MaraImage image = i < _images.Count && IsInstanceValid(_images[i]) ? _images[i] : null;
             if (image == null)
@@ -656,31 +654,31 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
     private void ImageSwipe(MaraImage image)
     {
         Vector2 origin = image.GlobalPosition;
-        float half = Mathf.DegToRad(ClawHalfAngle);
+        float half = Mathf.DegToRad(N.Ba.HalfAngleDeg);
         var aim = new Vector2(image.Facing, 0f);
-        CueBus.EmitAt(FeedbackId, "ba.image_swing", origin, image, Side, size: Units.Px(ClawRangeM), direction: aim, ownerClass: FeedbackClass);
+        CueBus.EmitAt(FeedbackId, "ba.image_swing", origin, image, Side, size: Units.Px(N.Ba.RangeM), direction: aim, ownerClass: FeedbackClass);
         foreach (ICombatTarget target in CombatTargets.HostileTo(GetTree(), Side))
         {
             Vector2 to = target.GlobalPosition - origin;
             float dist = to.Length(), r = target.HitRadius;
-            if (dist - r > Units.Px(ClawRangeM)) continue;
+            if (dist - r > Units.Px(N.Ba.RangeM)) continue;
             float tolerance = dist > r ? Mathf.Asin(Mathf.Clamp(r / dist, 0f, 1f)) : Mathf.Pi;
             if (dist > 0.01f && to.Normalized().Dot(aim) < Mathf.Cos(half + tolerance)) continue;
-            var knock = new Vector2(image.Facing, -0.35f).Normalized() * Units.Px(ClawShoveMps) * ImageDamageShare;
-            float dealt = target.TakeHit(new HitInfo(ClawDamage * ImageDamageShare * DamageDealtMultiplier, knock).FromRanged(this, "ba.image_swing"), origin);
+            var knock = new Vector2(image.Facing, -0.35f).Normalized() * Units.Px(N.Ba.ShoveMps) * N.Realms.Animals.Images.DamageShare;
+            float dealt = target.TakeHit(new HitInfo(N.Ba.Damage * N.Realms.Animals.Images.DamageShare * DamageDealtMultiplier, knock).FromRanged(this, "ba.image_swing"), origin);
             if (dealt > 0f) ReportDamageDealt(dealt);
         }
     }
 
     private void ImageNoose(MaraImage image)
     {
-        var noose = new MaraNoose { Name = "ImageNoose" };
+        var noose = new MaraNoose { Name = "ImageNoose", Numbers = N.Skill1.Noose };
         GetParent().AddChild(noose);
-        noose.GlobalPosition = new Vector2(image.GlobalPosition.X + image.Facing * Units.Px(0.8f), image.GlobalPosition.Y + Units.PlayerHeightPx * 0.5f);
-        noose.Init(this, image.Facing, Units.Px(NooseSpeedMps), Units.Px(NooseReachM), target =>
+        noose.GlobalPosition = new Vector2(image.GlobalPosition.X + image.Facing * Units.Px(N.Skill1.ThrowAheadM), image.GlobalPosition.Y + Units.PlayerHeightPx * 0.5f);
+        noose.Init(this, image.Facing, Units.Px(N.Skill1.SpeedMps), Units.Px(N.Skill1.ReachM), target =>
         {
             if (_freed || target == null) return;
-            float dealt = target.TakeHit(new HitInfo(NooseDamage * ImageDamageShare * DamageDealtMultiplier, Vector2.Zero, NooseStun)
+            float dealt = target.TakeHit(new HitInfo(N.Skill1.Damage * N.Realms.Animals.Images.DamageShare * DamageDealtMultiplier, Vector2.Zero, N.Skill1.StunSec)
                 .FromRanged(this, "s1.image_catch"), noose.GlobalPosition);
             if (dealt > 0f) ReportDamageDealt(dealt);
         });
@@ -712,14 +710,14 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
                     _floorSpot = GlobalPosition;
                     LeapTo(HomePoint, up: true);
                 }
-                _haloLeft = HaloFirst;
+                _haloLeft = N.Realms.Gods.HaloFirstSec;
                 _garlandCast = false;
                 break;
             case WheelRealm.Asuras:
                 if (arrival) WrathFire();
                 break;
             case WheelRealm.HungryGhosts:
-                if (arrival) BeginGorge(GorgeSeconds);
+                if (arrival) BeginGorge(N.Realms.HungryGhosts.ArrivalSec);
                 break;
             case WheelRealm.Hell:
                 if (arrival) ChainHooks();
@@ -738,7 +736,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         {
             case WheelRealm.Gods: CastHalo(); break;
             case WheelRealm.Asuras: WrathFire(); break;
-            case WheelRealm.HungryGhosts: BeginGorge(GorgePassSeconds); break;
+            case WheelRealm.HungryGhosts: BeginGorge(N.Realms.HungryGhosts.PassSec); break;
             case WheelRealm.Hell: ChainHooks(); break;
             case WheelRealm.Animals: BlindCharge(stay: false); break;
         }
@@ -802,7 +800,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
             return;
         }
         Vector2 at = Senses.TargetPosition;
-        if (at.DistanceTo(_stillAnchor) <= Units.Px(HandStillM)) _stillFor += dt;
+        if (at.DistanceTo(_stillAnchor) <= Units.Px(N.Brain.HandStillM)) _stillFor += dt;
         else
         {
             _stillFor = 0f;
@@ -810,7 +808,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         }
         // "3 m or more up": above his own feet — he stands on the floor except on the throne.
         float theirFeet = at.Y + Units.PlayerHeightPx * 0.5f;
-        if (!_onThrone && _leapT < 0f && Feet.Y - theirFeet >= Units.Px(HandHighM)) _highFor += dt;
+        if (!_onThrone && _leapT < 0f && Feet.Y - theirFeet >= Units.Px(N.Brain.HandHighM)) _highFor += dt;
         else _highFor = 0f;
     }
 
@@ -831,11 +829,11 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
             },
         });
         rules.Add(new BossRule(BossBrain.Move, "walk toward you",
-            () => Senses.HasTarget && TargetMetres > ClawRangeM * 0.75f && _tell == TellKind.None && _swipes.Count == 0)
+            () => Senses.HasTarget && TargetMetres > N.Ba.RangeM * N.Brain.CloseInBeyondShare && _tell == TellKind.None && _swipes.Count == 0)
         {
             Each = () =>
             {
-                WalkToward(pad, Senses.TargetPosition.X, Units.Px(ClawRangeM * 0.6f));
+                WalkToward(pad, Senses.TargetPosition.X, Units.Px(N.Ba.RangeM * N.Brain.CloseInDeadZoneShare));
                 FaceTarget(pad);
             },
         });
@@ -849,39 +847,39 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         });
 
         // hands: the realm decides first — in the gods' realm he holds the throne
-        rules.Add(new BossRule(BossBrain.Act, "throne: claw rake", () => _realm == WheelRealm.Gods && CanStart && TargetMetres <= ClawRangeM)
+        rules.Add(new BossRule(BossBrain.Act, "throne: claw rake", () => _realm == WheelRealm.Gods && CanStart && TargetMetres <= N.Ba.RangeM)
         {
             OnStart = () =>
             {
                 FaceTarget(pad);
                 pad.Tap(ControlAction.Attack);
             },
-            Cooldown = 0.3f,
+            Cooldown = N.Brain.ThroneClawRepeatSec,
         });
         rules.Add(new BossRule(BossBrain.Act, "noose of craving",
-            () => _realm != WheelRealm.Gods && CanStart && _nooseCd <= 0f && TargetMetres >= NooseNearM && TargetMetres <= NooseReachM)
+            () => _realm != WheelRealm.Gods && CanStart && _nooseCd <= 0f && TargetMetres >= N.Brain.NooseBeyondM && TargetMetres <= N.Skill1.ReachM)
         {
             OnStart = () =>
             {
                 FaceTarget(pad);
                 pad.Tap(ControlAction.Skill1);
             },
-            Cooldown = 0.5f,
+            Cooldown = N.Brain.NooseRepeatSec,
         });
-        rules.Add(new BossRule(BossBrain.Act, "claw rake", () => _realm != WheelRealm.Gods && CanStart && TargetMetres <= ClawRangeM)
+        rules.Add(new BossRule(BossBrain.Act, "claw rake", () => _realm != WheelRealm.Gods && CanStart && TargetMetres <= N.Ba.RangeM)
         {
             OnStart = () =>
             {
                 FaceTarget(pad);
                 pad.Tap(ControlAction.Attack);
             },
-            Cooldown = 0.3f,
+            Cooldown = N.Brain.ClawRepeatSec,
         });
         rules.Add(new BossRule(BossBrain.Act, "hand of the wheel",
-            () => CanHand && (_stillFor >= HandStillSeconds || _highFor >= HandStillSeconds))
+            () => CanHand && (_stillFor >= N.Brain.HandStillSec || _highFor >= N.Brain.HandStillSec))
         {
             OnStart = () => pad.Tap(ControlAction.Skill2),
-            Cooldown = 1f,
+            Cooldown = N.Brain.HandRepeatSec,
         });
     }
 
@@ -901,7 +899,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
             DrawTell(trueDirection, tellColour);
             if (_tellDoubled)
             {
-                if (_tellLeft > FalseFade) DrawTell(-trueDirection, tellColour);
+                if (_tellLeft > N.Realms.Hell.FalseFadeSec) DrawTell(-trueDirection, tellColour);
                 DrawLine(Brow, TellPoint(trueDirection), gaze, Units.ViewPx(1.2f));
             }
         }
@@ -915,9 +913,9 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
     private void DrawTell(float direction, Color colour)
     {
         if (_tell == TellKind.Claw)
-            DrawConeLocal(Units.Px(ClawRangeM), direction > 0f ? 0f : Mathf.Pi, Mathf.DegToRad(ClawHalfAngle), colour, 2f);
+            DrawConeLocal(Units.Px(N.Ba.RangeM), direction > 0f ? 0f : Mathf.Pi, Mathf.DegToRad(N.Ba.HalfAngleDeg), colour, 2f);
         else
-            DrawLine(new Vector2(direction * Units.Px(1f), Units.Px(0.8125f)), new Vector2(direction * Units.Px(NooseReachM), Units.Px(0.8125f)), colour, Units.ViewPx(3f));
+            DrawLine(new Vector2(direction * Units.Px(1f), Units.Px(0.8125f)), new Vector2(direction * Units.Px(N.Skill1.ReachM), Units.Px(0.8125f)), colour, Units.ViewPx(3f));
     }
 
     private static Vector2 TellPoint(float direction) => new(direction * Units.Px(2.5f), -8f);

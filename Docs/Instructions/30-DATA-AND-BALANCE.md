@@ -34,7 +34,8 @@ Data/Balance/
 │                               evolution — read through FoeStats                       (FOES §2, §5)
 ├── Protagonists/<Name>.json    basedOn Shared/Fighter: body, magazine, then the kit's
 │                               sections (ba, skill1, skill2, ult, arrival, passive…)  (character GDDs)
-├── Bosses/<Name>.json          a boss: its protagonist's file patched, + boss, brain    (FOES §8; v0.16 part 2)
+├── Bosses/<Name>.json          a boss: its boss block and magazine; a kit of its own on a
+│                               fighter's file (zone 6), or its protagonist's file patched (FOES §8)
 └── Foes/<Name>.json            Crab · Seagull: body, sight, skill1, skill2, parts       (FOES §3–4)
 ```
 
@@ -63,7 +64,8 @@ Rules:
 - **Metres in the file, `Units.Px()` at the use site.** The physical model (g, the jump's speed,
   64 px/m) stays in `Units.cs` (§1).
 - **Registries name the files.** `CharacterTable.Protagonists` (id, kit class, file, type),
-  `BalanceRegistry.Foes`, and — from v0.16's part 2 — `BossTable`'s rows. `BalanceRegistry.All`
+  `BalanceRegistry.Foes`, `BossTable`'s rows (`NumbersPath`, `NumbersType`) and
+  `BalanceRegistry.FoeBosses` (the boss crab). `BalanceRegistry.All`
   lists every file. **`BalanceCheck`** (`res://Scenes/Data/BalanceCheck.tscn`, headless) fails on a
   row without a file, a file without a row, a broken chain, a broken suffix rule (`BalanceRules`) or
   a type's own `Validate()`, and prints one line per identity.
@@ -77,8 +79,8 @@ Rules:
 - **Still C# tables** (pure data, no Godot types; T60 §9 moves them later): `ItemCatalog`, the
   realm tables (`RealmTable`, `RealmLawTable`, `Zone6Table`, `WheelTable`), `MapGenTable`,
   `ShelterTable`, `EnvironmentEventDefs`/`EventDefs`, `MugshotTable`, `FeedbackTable`
-  (presentation), `BossTable` (until v0.16's part 2) and `CharacterTable.Pixolotl` (until her
-  kit moves).
+  (presentation) and `CharacterTable.Pixolotl` (until her kit moves). `BossTable` keeps each
+  boss's identity and wiring; its numbers are the boss's file, read through `BossDef` (v0.16).
 - `[Export]` properties on scenes are for *placement/wiring* (spawn markers, scene refs), not
   balance. A number exported on 5 scenes is a bug waiting to desync. The check's lint lists the
   numeric `const`s and `[Export]`s left in the kit, foe and boss folders for review.
@@ -190,7 +192,7 @@ PumpKing 8 m/s: 1.4 / 1.2 / 0.2 / 6.8 up (the boss check measures the 1.4, and 7
 Sifu Pangda 6.5 m/s: 0.6 / 0.6 / **sinks 0.4** / 5.4; PumpKing at three pumps, 4.8 m/s:
 **sinks 0.4 / sinks 0.1 / sinks 1.1** / 3.9. A stroke in the sea is 2.9–3.0 m for all four.
 The content check's "can be swum up in" asks the 10 m/s fighter only (TBD #27).
-v0.10.11: `Scripts/Data/BossTable.cs` — one row per boss (`FOES.gdd` §8.2): scene,
+v0.10.11 (the numbers now in `Data/Balance/Bosses/*.json`, v0.16): `Scripts/Data/BossTable.cs` — one row per boss (`FOES.gdd` §8.2): scene,
 protagonist recruited, world, `BaseHp`, `DamageScale`, poise (`KnockbackTaken`, `StunTaken`),
 `CooldownScale`, its own magazine, a held item, `DecisionSeconds`. BOSS PumpKing: 600 HP,
 damage ×0.6, poise 0.4 / 0.25, cooldowns ×1, one head with a 1.5 s reload, no item, 0.15 s.

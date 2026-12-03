@@ -16,13 +16,14 @@ public partial class CrabFoe : BaseFoe
     public override string FeedbackId => "crab";
 
     /// <summary>The crab's numbers (Foes/Crab.json): its body is played by the base; its sight,
-    /// Soft Shell and skills are read here.</summary>
+    /// Soft Shell and skills are read here. A subclass (the boss crab) swaps the path and the type.</summary>
     protected override string NumbersPath => CrabNumbers.Path;
-    private CrabNumbers N;
+    protected virtual CrabNumbers ReadNumbers() => Balance.Load<CrabNumbers>(NumbersPath);
+    protected CrabNumbers N { get; private set; }
 
     protected override void InitFoe()
     {
-        N = Balance.Load<CrabNumbers>(NumbersPath);
+        N = ReadNumbers();
         Gravity = Units.Gravity;
         UseGravity = true;
         FootOffset = Units.Px(0.6875f);          // 44 px tall collision → center is 22 px above feet

@@ -1,0 +1,20 @@
+{
+  "_about": "The boss crab: the placeholder boss of a boss node with no boss row (NODES S3) — the crab, enlarged (the owner, 2026-11-28: \"just enlarge the crab for now\"). basedOn Foes/Crab: what is not listed is the crab's.",
+  "id": "boss_crab",
+  "kind": "boss",
+  "basedOn": "Foes/Crab",
+  "body": {
+    "contact": {
+      "knockbackMps": 11.875,
+      "stunSec": 0.35
+    }
+  },
+  "sight": {
+    "intervalSec": 0.8
+  },
+  "boss": {
+    "hpMult": 8,
+    "sizeMult": 2,
+    "_note": "sizeMult scales the whole node — the picture, the collision box — and with it the reach of its bite (contact.rangeM) and the circle a blow must touch (hitRadiusM)."
+  }
+}

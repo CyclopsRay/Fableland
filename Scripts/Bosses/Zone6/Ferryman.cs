@@ -6,7 +6,8 @@ namespace Fableland.Bosses;
 
 /// <summary>
 /// The Ferryman (渡魂人), the Void Frontier's first guardian (Docs/Zone6.gdd §4.1): a hooded
-/// giant who poles the dead across the Styx. Numbers are the design's first pass.
+/// giant who poles the dead across the Styx. Numbers are the design's first pass, in his file
+/// (<c>Bosses/Ferryman.json</c>, v0.16).
 ///
 /// • <b>Oar Sweep</b> (BA): a cone 5 m deep, ±50°: 30 damage and an 18 m/s shove; every 1.4 s.
 /// • <b>Obol Toss</b> (S1, 6 s): a fan of three coins thrown under gravity — the place's
@@ -21,14 +22,17 @@ namespace Fableland.Bosses;
 /// </summary>
 public partial class Ferryman : Zone6BossFighter
 {
-    public const float SweepRangeM = 5f, SweepHalfAngle = 50f, SweepDamage = 30f, SweepShoveMps = 18f;
-    public const float ObolCooldown = 6f, ObolDamage = 10f, ObolUltToll = 150f;
-    /// <summary>The fan: three coins at 45°, thrown to land short of, on and past the player.</summary>
-    public static readonly float[] ObolFan = { 0.8f, 1f, 1.15f };
-    public const float UndertowCooldown = 12f, UndertowRangeM = 14f, UndertowPullMps = 4f, UndertowSeconds = 2.5f;
-    public const float UndertowBeyondM = 8f;
-    public const float RamBelowHp = 0.5f, RamEvery = 15f, RamTelegraph = 0.8f, RamSpeedMps = 16f, RamDamage = 40f;
-    public const float RamKnockUpMps = 22f, RamMaxSeconds = 1.6f;
+    // His numbers (Bosses/Ferryman.json, T60 v0.16), read through this instance.
+    private FerrymanNumbers _numbers;
+    private FerrymanNumbers N => _numbers ??= Balance.Load<FerrymanNumbers>(NumbersPath);
+
+    // For checks, with no Ferryman at hand: his file's numbers by their old names.
+    private static FerrymanNumbers File => Balance.Load<FerrymanNumbers>(BossTable.Ferryman.NumbersPath);
+    public static float ObolUltToll => File.Skill1.UltToll;
+    public static float UndertowPullMps => File.Skill2.PullMps;
+    public static float RamTelegraph => File.Skill3.TelegraphSec;
+    public static float RamSpeedMps => File.Skill3.SpeedMps;
+
     private const string UndertowSource = "undertow";
     private const string RamSource = "skiff_ram";
 
@@ -43,9 +47,9 @@ public partial class Ferryman : Zone6BossFighter
     /// <summary>Read-only, for checks and the debug HUD.</summary>
     public bool Undertowing => _undertowLeft > 0f;
     public bool Ramming => _ramTelegraph > 0f || _ramLeft > 0f;
-    public bool InPhaseTwo => HpRatio <= RamBelowHp;
-    public override (float Remaining, float Max) ShiftCooldown => (_obolCd, ScaleCooldown(ObolCooldown));
-    public override (float Remaining, float Max) ESkillCooldown => (_undertowCd, ScaleCooldown(UndertowCooldown));
+    public bool InPhaseTwo => HpRatio <= N.Skill3.BelowHpShare;
+    public override (float Remaining, float Max) ShiftCooldown => (_obolCd, ScaleCooldown(N.Skill1.CooldownSec));
+    public override (float Remaining, float Max) ESkillCooldown => (_undertowCd, ScaleCooldown(N.Skill2.CooldownSec));
 
     public override void _PhysicsProcess(double delta)
     {
@@ -70,9 +74,10 @@ public partial class Ferryman : Zone6BossFighter
 
     private void Sweep()
     {
-        CueBus.Emit(this, "ba.sweep", size: Units.Px(SweepRangeM), magnitude: SweepDamage, direction: FacingDirection,
-            extents: CueShapes.Cone(Units.Px(SweepRangeM), SweepHalfAngle));
-        MeleeCone(Units.Px(SweepRangeM), SweepHalfAngle, SweepDamage, Units.Px(SweepShoveMps), false, 0f, cueAction: "ba.sweep");
+        OarSweep sweep = N.Ba;
+        CueBus.Emit(this, "ba.sweep", size: Units.Px(sweep.RangeM), magnitude: sweep.Damage, direction: FacingDirection,
+            extents: CueShapes.Cone(Units.Px(sweep.RangeM), sweep.HalfAngleDeg));
+        MeleeCone(Units.Px(sweep.RangeM), sweep.HalfAngleDeg, sweep.Damage, Units.Px(sweep.ShoveMps), false, 0f, cueAction: "ba.sweep");
     }
 
     // ── Obol Toss ─────────────────────────────────────────────────────────────
@@ -80,19 +85,20 @@ public partial class Ferryman : Zone6BossFighter
     protected override void HandleSkill1()
     {
         if (_obolCd > 0f) return;
-        _obolCd = ScaleCooldown(ObolCooldown);
-        CueBus.Emit(this, "s1.obol", magnitude: ObolDamage, direction: FacingDirection);
+        ObolToss toss = N.Skill1;
+        _obolCd = ScaleCooldown(toss.CooldownSec);
+        CueBus.Emit(this, "s1.obol", magnitude: toss.Damage, direction: FacingDirection);
         // A fan of three, lobbed at 45°: the middle coin is thrown to land on the player (range
         // v²/g, under the gravity he — and so his coins — feel here), one short, one long.
-        float reach = Senses.HasTarget ? Mathf.Clamp(Mathf.Abs(Senses.ToTarget.X), Units.Px(3f), Units.Px(16f)) : Units.Px(9f);
+        float reach = Senses.HasTarget ? Mathf.Clamp(Mathf.Abs(Senses.ToTarget.X), Units.Px(toss.AimMinM), Units.Px(toss.AimMaxM)) : Units.Px(toss.AimDefaultM);
         float speed = Mathf.Sqrt(reach * Units.Gravity * Mathf.Max(0.05f, GravityScale));
-        foreach (float share in ObolFan)
+        foreach (float share in toss.FanReachMult)
         {
             var velocity = new Vector2(Facing, -1f).Normalized() * speed * Mathf.Sqrt(share);
-            var coin = new ObolCoin { Name = "Obol" };
+            var coin = new ObolCoin { Name = "Obol", Numbers = toss.Coin };   // before AddChild: its _Ready sizes it
             GetParent().AddChild(coin);
-            coin.GlobalPosition = GlobalPosition + new Vector2(Facing * Units.Px(0.8f), -Units.Px(1.2f));
-            coin.Init(velocity, this, ObolDamage, ObolUltToll);
+            coin.GlobalPosition = GlobalPosition + new Vector2(Facing * Units.Px(toss.ThrowAheadM), -Units.Px(toss.ThrowUpM));
+            coin.Init(velocity, this, toss.Damage, toss.UltToll);
         }
     }
 
@@ -101,13 +107,14 @@ public partial class Ferryman : Zone6BossFighter
     protected override void HandleSkill2()
     {
         if (_undertowCd > 0f || Undertowing) return;
-        _undertowCd = ScaleCooldown(UndertowCooldown);
-        _undertowLeft = UndertowSeconds;
+        Undertow undertow = N.Skill2;
+        _undertowCd = ScaleCooldown(undertow.CooldownSec);
+        _undertowLeft = undertow.DurationSec;
         _dragged.Clear();
         foreach (ICombatTarget target in CombatTargets.HostileTo(GetTree(), Side))
-            if (target is CharacterController body && body.GlobalPosition.DistanceTo(GlobalPosition) <= Units.Px(UndertowRangeM))
+            if (target is CharacterController body && body.GlobalPosition.DistanceTo(GlobalPosition) <= Units.Px(undertow.RangeM))
                 _dragged.Add(body);
-        CueBus.Start(this, "s2.undertow", size: Units.Px(UndertowRangeM), magnitude: UndertowSeconds);
+        CueBus.Start(this, "s2.undertow", size: Units.Px(undertow.RangeM), magnitude: undertow.DurationSec);
     }
 
     private void TickUndertow(float dt)
@@ -118,7 +125,7 @@ public partial class Ferryman : Zone6BossFighter
         {
             if (!IsInstanceValid(body) || body.IsDefeated) continue;
             float side = Mathf.Sign(GlobalPosition.X - body.GlobalPosition.X);
-            body.SetContinuousExternalVelocity(UndertowSource, new Vector2(side * Units.Px(UndertowPullMps), 0f));
+            body.SetContinuousExternalVelocity(UndertowSource, new Vector2(side * Units.Px(N.Skill2.PullMps), 0f));
         }
         if (_undertowLeft > 0f) return;
         EndUndertow();
@@ -140,38 +147,39 @@ public partial class Ferryman : Zone6BossFighter
     public void BeginRam()
     {
         if (Ramming) return;
-        _ramCd = RamEvery;
-        _ramTelegraph = RamTelegraph;
+        _ramCd = N.Skill3.EverySec;
+        _ramTelegraph = N.Skill3.TelegraphSec;
         _ramDirection = Senses.HasTarget && Senses.ToTarget.X < 0f ? -1f : 1f;
         _rammed.Clear();
-        CueBus.Emit(this, "s3.ram", magnitude: RamTelegraph, direction: new Vector2(_ramDirection, 0f), tag: "telegraph");
+        CueBus.Emit(this, "s3.ram", magnitude: N.Skill3.TelegraphSec, direction: new Vector2(_ramDirection, 0f), tag: "telegraph");
     }
 
     private void TickRam(float dt)
     {
+        SkiffRam ram = N.Skill3;
         if (_ramTelegraph > 0f)
         {
             _ramTelegraph -= dt;
             if (_ramTelegraph > 0f) return;
-            _ramLeft = RamMaxSeconds;
-            CueBus.Emit(this, "s3.ram", magnitude: RamDamage, direction: new Vector2(_ramDirection, 0f), tag: "ride");
+            _ramLeft = ram.MaxSec;
+            CueBus.Emit(this, "s3.ram", magnitude: ram.Damage, direction: new Vector2(_ramDirection, 0f), tag: "ride");
         }
         if (_ramLeft <= 0f) return;
         _ramLeft -= dt;
-        SetContinuousExternalVelocity(RamSource, new Vector2(_ramDirection * Units.Px(RamSpeedMps), 0f));
+        SetContinuousExternalVelocity(RamSource, new Vector2(_ramDirection * Units.Px(ram.SpeedMps), 0f));
 
         // Whatever stands in the skiff's way is hit once and thrown up.
         foreach (ICombatTarget target in CombatTargets.HostileTo(GetTree(), Side))
         {
             if (target is not Node2D node || _rammed.Contains(node.GetInstanceId())) continue;
             Vector2 to = node.GlobalPosition - GlobalPosition;
-            if (Mathf.Abs(to.X) > Units.Px(1.4f) + target.HitRadius || Mathf.Abs(to.Y) > Units.Px(2.2f)) continue;
+            if (Mathf.Abs(to.X) > Units.Px(ram.HitHalfWidthM) + target.HitRadius || Mathf.Abs(to.Y) > Units.Px(ram.HitHalfHeightM)) continue;
             _rammed.Add(node.GetInstanceId());
-            var knock = new Vector2(_ramDirection * Units.Px(6f), -Units.Px(RamKnockUpMps));
-            float dealt = target.TakeHit(new HitInfo(RamDamage * DamageDealtMultiplier, knock).From(this, "s3.ram"), GlobalPosition);
+            var knock = new Vector2(_ramDirection * Units.Px(ram.KnockAcrossMps), -Units.Px(ram.KnockUpMps));
+            float dealt = target.TakeHit(new HitInfo(ram.Damage * DamageDealtMultiplier, knock).From(this, "s3.ram"), GlobalPosition);
             if (dealt > 0f) ReportDamageDealt(dealt);
         }
-        if (_ramLeft <= 0f || (IsOnWall() && _ramLeft < RamMaxSeconds - 0.15f)) EndRam();
+        if (_ramLeft <= 0f || (IsOnWall() && _ramLeft < ram.MaxSec - ram.WallGraceSec)) EndRam();
     }
 
     private void EndRam()
@@ -197,13 +205,14 @@ public partial class Ferryman : Zone6BossFighter
 
     protected override void BuildRules(BossRuleSet rules, VirtualPad pad)
     {
+        FerrymanNumbers n = N;
         // legs: still while the river pulls or the skiff rides; else back to the river's edge.
         rules.Add(new BossRule(BossBrain.Move, "ride", () => Ramming || Undertowing) { Each = () => StopWalking(pad) });
         rules.Add(new BossRule(BossBrain.Move, "hold the river's edge", () => true)
         {
             Each = () =>
             {
-                WalkToward(pad, HomePoint.X, Units.Px(1f));
+                WalkToward(pad, HomePoint.X, Units.Px(n.Brain.HomeDeadZoneM));
                 FaceTarget(pad);
             },
         });
@@ -212,33 +221,33 @@ public partial class Ferryman : Zone6BossFighter
         rules.Add(new BossRule(BossBrain.Act, "skiff ram", () => InPhaseTwo && _ramCd <= 0f && !Ramming && !Undertowing && Senses.HasTarget)
         {
             OnStart = BeginRam,
-            Commit = RamTelegraph + RamMaxSeconds,
+            Commit = n.Skill3.TelegraphSec + n.Skill3.MaxSec,
             Done = () => !Ramming,
         });
         rules.Add(new BossRule(BossBrain.Act, "undertow",
-            () => _undertowCd <= 0f && !Ramming && TargetMetres > UndertowBeyondM && TargetMetres <= UndertowRangeM)
+            () => _undertowCd <= 0f && !Ramming && TargetMetres > n.Brain.UndertowBeyondM && TargetMetres <= n.Skill2.RangeM)
         {
             OnStart = () => pad.Tap(ControlAction.Skill2),
-            Commit = UndertowSeconds,
+            Commit = n.Skill2.DurationSec,
             Done = () => !Undertowing,
         });
-        rules.Add(new BossRule(BossBrain.Act, "oar sweep", () => !Ramming && TargetMetres <= SweepRangeM)
+        rules.Add(new BossRule(BossBrain.Act, "oar sweep", () => !Ramming && TargetMetres <= n.Ba.RangeM)
         {
             OnStart = () =>
             {
                 FaceTarget(pad);
                 pad.Tap(ControlAction.Attack);
             },
-            Cooldown = 0.3f,
+            Cooldown = n.Brain.SweepRepeatSec,
         });
-        rules.Add(new BossRule(BossBrain.Act, "obol toss", () => !Ramming && _obolCd <= 0f && TargetMetres > SweepRangeM && TargetMetres <= UndertowRangeM)
+        rules.Add(new BossRule(BossBrain.Act, "obol toss", () => !Ramming && _obolCd <= 0f && TargetMetres > n.Ba.RangeM && TargetMetres <= n.Skill2.RangeM)
         {
             OnStart = () =>
             {
                 FaceTarget(pad);
                 pad.Tap(ControlAction.Skill1);
             },
-            Cooldown = 0.5f,
+            Cooldown = n.Brain.ObolRepeatSec,
         });
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Fableland.Data;
 
 namespace Fableland.Bosses;
 
@@ -12,6 +13,9 @@ namespace Fableland.Bosses;
 /// </summary>
 public partial class ChainHook : Node2D
 {
+    /// <summary>The hook's numbers (Bosses/Mara.json, <c>realms.hell.hook</c>): handed over by Māra; a hook
+    /// placed alone (a check) reads his file.</summary>
+    public ChainHookNumbers Numbers;
     private Mara _owner;
     private float _direction = 1f, _speed, _left, _damage, _arriveIn;
     private bool _real = true, _faded;
@@ -55,9 +59,10 @@ public partial class ChainHook : Node2D
             {
                 if (target is not Node2D node || _hit.Contains(target.TargetId)) continue;
                 Vector2 to = node.GlobalPosition - GlobalPosition;
-                if (Mathf.Abs(to.X) > Units.Px(0.6f) + target.HitRadius || Mathf.Abs(to.Y) > Units.Px(1.1f)) continue;
+                ChainHookNumbers n = Numbers ??= Balance.Load<MaraNumbers>(BossTable.Mara.NumbersPath).Realms.Hell.Hook;
+                if (Mathf.Abs(to.X) > Units.Px(n.HitHalfWidthM) + target.HitRadius || Mathf.Abs(to.Y) > Units.Px(n.HitHalfHeightM)) continue;
                 _hit.Add(target.TargetId);
-                var shove = new Vector2(_direction * Units.Px(6f), -Units.Px(2f));
+                var shove = new Vector2(_direction * Units.Px(n.KnockAcrossMps), -Units.Px(n.KnockUpMps));
                 float dealt = target.TakeHit(new HitInfo(_damage * _owner.DamageDealtScale, shove).FromRanged(_owner, "realm.chain_hook"), GlobalPosition);
                 if (dealt > 0f) _owner.ReportDamageDealt(dealt);
             }

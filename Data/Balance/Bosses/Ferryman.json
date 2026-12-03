@@ -1,0 +1,84 @@
+{
+  "_about": "The Ferryman, the Void Frontier's first guardian (Zone6.gdd §4.1): a kit of its own, basedOn Shared/Fighter. First-pass numbers (FOES.gdd §8.2, TBD #2): boss design is postponed. Its HP is boss.baseHp × the day's level, not body.hp.",
+  "id": "z6_ferryman",
+  "kind": "boss",
+  "basedOn": "Shared/Fighter",
+  "body": {
+    "maxJumps": 1
+  },
+  "magazine": {
+    "capacity": 1,
+    "reloadSize": 1,
+    "reloadDelaySec": 1.4,
+    "repeatReloadWhileMissing": false,
+    "baseAttackIntervalSec": 0,
+    "respawnMode": "full"
+  },
+  "boss": {
+    "baseHp": 600,
+    "damageScale": 0.6,
+    "knockbackTaken": 0.4,
+    "stunTaken": 0.25,
+    "cooldownScale": 1,
+    "ultRingPerSec": 10,
+    "ultRingPerDamage": 5,
+    "decisionSec": 0.15
+  },
+  "ba": {
+    "_about": "Oar Sweep: a cone in front of him, then a shove.",
+    "rangeM": 5,
+    "halfAngleDeg": 50,
+    "damage": 30,
+    "shoveMps": 18
+  },
+  "skill1": {
+    "_about": "Obol Toss: a fan of coins lobbed at 45° under the place's gravity — one short, one on the player, one long; each takes the toll.",
+    "cooldownSec": 6,
+    "damage": 10,
+    "ultToll": 150,
+    "fanReachMult": [
+      0.8,
+      1,
+      1.15
+    ],
+    "aimMinM": 3,
+    "aimMaxM": 16,
+    "aimDefaultM": 9,
+    "throwAheadM": 0.8,
+    "throwUpM": 1.2,
+    "coin": {
+      "lifetimeSec": 4,
+      "radiusM": 0.28125,
+      "knockAcrossMps": 3,
+      "knockUpMps": 2
+    }
+  },
+  "skill2": {
+    "_about": "Undertow: every fighter in range is dragged toward him; then he sweeps.",
+    "cooldownSec": 12,
+    "rangeM": 14,
+    "pullMps": 4,
+    "durationSec": 2.5
+  },
+  "skill3": {
+    "_about": "Skiff Ram, his phase-2 move: below a share of his HP, every so often, a lantern telegraph, then he rides across.",
+    "belowHpShare": 0.5,
+    "everySec": 15,
+    "telegraphSec": 0.8,
+    "speedMps": 16,
+    "damage": 40,
+    "knockUpMps": 22,
+    "knockAcrossMps": 6,
+    "maxSec": 1.6,
+    "hitHalfWidthM": 1.4,
+    "hitHalfHeightM": 2.2,
+    "wallGraceSec": 0.15
+  },
+  "brain": {
+    "_about": "Undertow when the player is beyond undertowBeyondM and within its range; the sweep within its range; the toss between; the ram in phase 2; else hold the river's edge (his first perch).",
+    "undertowBeyondM": 8,
+    "homeDeadZoneM": 1,
+    "sweepRepeatSec": 0.3,
+    "obolRepeatSec": 0.5
+  }
+}

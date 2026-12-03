@@ -9,6 +9,24 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.16.6** — **The bosses' numbers in their files** (2026-12-03). Merged `claude/v016-data-core-de2c7c` (`0b9edd1`, part 2):
+  - **Every `BossTable` row's numbers** are in `Data/Balance/Bosses/*.json` (13): a `boss` block (`baseHp`, `damageScale`,
+    `knockbackTaken`, `stunTaken`, `cooldownScale`, `ultRingPerSec`, `ultRingPerDamage`, `decisionSec`) and a `magazine`.
+    Rows keep identity and wiring; `BossDef`'s API is unchanged and reads the file.
+  - **The three zone-6 kits of their own** have whole files (`: BossFighterNumbers`, `basedOn: "Shared/Fighter"`): Ferryman,
+    Asura and Māra. Each has `ba`, `skill1`, `skill2`, the Ferryman's `skill3` Skiff Ram, the Asura's `passive`, Māra's
+    `realms`, and a `brain`. Their shots get numbers before `AddChild`. 53 former literals moved, each printed against
+    what it replaced.
+  - **The nine stand-ins** have files with their own `boss` and `magazine`, played once their own kits exist.
+  - **The boss crab:** `Bosses/BossCrab.json`, `basedOn: "Foes/Crab"` (×8 HP, ×2 size, its contact and sight).
+  - **Boss PumpKing's file** has its `boss` block and `magazine`; the `pumpking` session adds `basedOn`, the kit patch and
+    `brain`.
+  - **Stayed in code:** the Wheel of Becoming (a realm table), Māra's strike and image shapes (grey zone, a later `hitbox`
+    part), ballistic and ray geometry.
+  - **Proof:** NumbersProbe identical (576-line baseline), plus 53 literal lines. BalanceCheck OK (169 checks, 23 files); the
+    lint is down to 154 consts and 91 exports.
+  - **Checks:** BossFightCheck alone 492, Zone6Check 115, RunWalkCheck 2163, TestingCheck 90.
+  - The `.uid` of `PumpKingNumbers.cs`, missed in v0.16.4, is committed here.
 - **0.16.5** — **The dictionary, first pass: every identity's entry** (2026-12-03). Merged `claude/v016-dictionary-6da165`
   (`e090b96`); one conflict, `40-QA.md` (both new sections kept). The owner: "complete the 'dictionary' of everything, foes,
   protagonists, items, boss and realms … leave room for labels of protagonists skill".

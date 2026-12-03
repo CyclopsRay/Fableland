@@ -39,37 +39,47 @@ public sealed class BossDef
     /// <summary>`res://` scene rooted in the boss's class.</summary>
     public string ScenePath { get; init; }
 
+    /// <summary>This boss's numeric file under <c>Data/Balance/</c> (T60 §2): its <c>boss</c> block and
+    /// its <c>magazine</c> — and, for a boss with a kit of its own, the kit's numbers.</summary>
+    public string NumbersPath { get; init; }
+
+    /// <summary>The type the file reads through (<c>BalanceCheck</c> holds it to it).</summary>
+    public Type NumbersType { get; init; } = typeof(BossNumbers);
+
+    /// <summary>The file's <c>boss</c> block, read through the loader's cache: every number below.</summary>
+    public BossBlock Numbers => Balance.Section<BossBlock>(NumbersPath, "boss");
+
     /// <summary>HP at foe level 1. Multiplied by the day's `FoeStats` HP multiplier, like
     /// every foe, so the day axis keeps its meaning in a boss room (FOES.gdd §1).</summary>
-    public float BaseHp { get; init; }
+    public float BaseHp => Numbers.BaseHp;
 
     /// <summary>Share of the protagonist kit's damage this boss deals at foe level 1
     /// (then × the day's ATK multiplier). A kit balanced for hitting crabs hits a
     /// 150–300 HP player much too hard at 1.</summary>
-    public float DamageScale { get; init; } = 1f;
+    public float DamageScale => Numbers.DamageScale;
 
     /// <summary>Share of an incoming hit's knockback / gain-no window the boss takes
     /// (poise). 1 = flinches like a protagonist.</summary>
-    public float KnockbackTaken { get; init; } = 1f;
-    public float StunTaken { get; init; } = 1f;
+    public float KnockbackTaken => Numbers.KnockbackTaken;
+    public float StunTaken => Numbers.StunTaken;
 
     /// <summary>Multiplier on the kit's skill cooldowns (below 1 = quicker).</summary>
-    public float CooldownScale { get; init; } = 1f;
+    public float CooldownScale => Numbers.CooldownScale;
 
     /// <summary>A boss's ult ring (`Realms.gdd` §13, the owner, 2026-11-28): it fills this much
     /// every second of the fight, and this much per point of damage the boss deals or takes.
     /// Players fill theirs more slowly (their kit's own rates, nothing over time).</summary>
-    public float UltRingPerSecond { get; init; } = 10f;
-    public float UltRingPerDamage { get; init; } = 5f;
+    public float UltRingPerSecond => Numbers.UltRingPerSec;
+    public float UltRingPerDamage => Numbers.UltRingPerDamage;
 
-    /// <summary>The boss's own basic-attack magazine.</summary>
-    public CharacterAmmoDef Ammo { get; init; }
+    /// <summary>The boss's own basic-attack magazine: its file's <c>magazine</c>.</summary>
+    public CharacterAmmoDef Ammo => Balance.Section<MagazineNumbers>(NumbersPath, "magazine").ToAmmoDef(Id);
 
     /// <summary>A wonder item the boss holds, or null. Reserved: no boss holds one yet.</summary>
     public string HeldItemDefId { get; init; }
 
     /// <summary>How often the boss's brain makes a decision — its reaction time.</summary>
-    public float DecisionSeconds { get; init; } = 0.15f;
+    public float DecisionSeconds => Numbers.DecisionSec;
 
     /// <summary>Realm boss, or a zone-6 mini-boss / final boss (Docs/Zone6.gdd).</summary>
     public BossRole Role { get; init; } = BossRole.Realm;
@@ -92,17 +102,20 @@ public sealed class BossDef
 }
 
 /// <summary>
-/// Read-only registry of bosses (T20 §1). Pure C#. The numbers here are FIRST-PASS
-/// placeholders: the owner postponed boss design ("maybe larger magazine, quicker CD, extra
-/// holding item, or something else" — FOES.gdd §8.2, TBD #2), so each knob exists and sits
-/// at a value that makes the fight playable, not balanced.
+/// Read-only registry of bosses (T20 §1). Pure C#. Each row is a boss's identity and wiring;
+/// its numbers are its file under <c>Data/Balance/Bosses/</c> (T60, v0.16), read through the row.
+/// They are FIRST-PASS placeholders: the owner postponed boss design ("maybe larger magazine,
+/// quicker CD, extra holding item, or something else" — FOES.gdd §8.2, TBD #2), so each knob
+/// exists and sits at a value that makes the fight playable, not balanced.
 /// </summary>
 public static class BossTable
 {
     public const string PumpKingId = "boss_pumpking";
 
     /// <summary>BOSS PumpKing — lord of the Kingdom of Horror, met on his castle's balcony
-    /// (FOES.gdd §8.3). Same head, same shell, same Soul Form as the protagonist.</summary>
+    /// (FOES.gdd §8.3). Same head, same shell, same Soul Form as the protagonist. His numbers:
+    /// <c>Bosses/PumpKing.json</c> (600 HP at foe level 1, damage ×0.6, poise 0.4 / 0.25, one head
+    /// on a 1.5 s reload).</summary>
     public static readonly BossDef PumpKing = new()
     {
         Id = PumpKingId,
@@ -110,71 +123,40 @@ public static class BossTable
         ProtagonistId = "PumpKing",
         WorldAbbr = "KH",
         ScenePath = "res://Scenes/Bosses/BossPumpKing.tscn",
-        BaseHp = 600f,           // protagonist: 200. The crab stand-in is 560 (70 × 8).
-        DamageScale = 0.6f,      // a head that lands: 18 contact + 30 blast at foe level 1
-        KnockbackTaken = 0.4f,
-        StunTaken = 0.25f,
-        CooldownScale = 1f,      // "quicker CD" knob — neutral until designed
-        Ammo = new CharacterAmmoDef
-        {
-            CharacterId = PumpKingId,
-            Capacity = 1,                 // "larger magazine" knob — he has one head
-            ReloadSize = 1,
-            ReloadDelaySec = 1.5f,
-            RepeatReloadWhileMissing = false,
-            BaseAttackIntervalSec = 0f,
-            RespawnMode = AmmoRespawnMode.Full,
-        },
+        NumbersPath = "Bosses/PumpKing",
         HeldItemDefId = null,    // "extra holding item" knob — none yet
-        DecisionSeconds = 0.15f,
     };
 
     // ── Zone 6 (Docs/Zone6.gdd) ───────────────────────────────────────────────────────────
     // Every zone-6 boss fields the stand-in kit — BOSS PumpKing's scene — until its own kit is
     // built, the same interim rule every realm's boss follows (v0.11.0). The concept line is
-    // what its kit is to be. Numbers are first-pass: a mini-boss is a realm boss's bulk at its
-    // zone-6 foe level (7), the final bosses a half again at level 8.
+    // what its kit is to be. Numbers (each boss's file) are first-pass: a mini-boss is a realm
+    // boss's bulk at its zone-6 foe level (7), the final bosses a half again at level 8.
 
     private static BossDef Zone6Boss(string id, string name, BossRole role, string variant, string concept,
-        float baseHp = 600f, float damageScale = 0.6f, string signature = "") => new()
+        string file, string signature = "") => new()
     {
         Id = id,
         DisplayName = name,
         ProtagonistId = "",
         WorldAbbr = "XX",
         ScenePath = PumpKing.ScenePath,
-        BaseHp = baseHp,
-        DamageScale = damageScale,
-        KnockbackTaken = PumpKing.KnockbackTaken,
-        StunTaken = PumpKing.StunTaken,
-        CooldownScale = 1f,
-        Ammo = new CharacterAmmoDef
-        {
-            CharacterId = id,
-            Capacity = PumpKing.Ammo.Capacity,
-            ReloadSize = PumpKing.Ammo.ReloadSize,
-            ReloadDelaySec = PumpKing.Ammo.ReloadDelaySec,
-            RepeatReloadWhileMissing = PumpKing.Ammo.RepeatReloadWhileMissing,
-            BaseAttackIntervalSec = PumpKing.Ammo.BaseAttackIntervalSec,
-            RespawnMode = PumpKing.Ammo.RespawnMode,
-        },
-        DecisionSeconds = PumpKing.DecisionSeconds,
+        NumbersPath = "Bosses/" + file,
         Role = role,
         Zone6Variant = variant,
         Concept = concept,
         Signature = signature,
     };
 
-    /// <summary>The same row on a kit of its own: its scene and its magazine. Its damage share
-    /// and bulk stay the row's, so a kit's numbers (Zone6.gdd) scale like every boss's: × the
-    /// row's share × the node's foe level.</summary>
-    private static BossDef WithKit(BossDef row, string scenePath, CharacterAmmoDef ammo) => new()
+    /// <summary>The same row on a kit of its own: its scene, and its file read as a fighter's
+    /// (body, magazine, boss block, the kit's sections). Its damage share and bulk stay the boss
+    /// block's, so a kit's numbers (Zone6.gdd) scale like every boss's: × the share × the node's
+    /// foe level.</summary>
+    private static BossDef WithKit(BossDef row, string scenePath, Type numbersType) => new()
     {
         Id = row.Id, DisplayName = row.DisplayName, ProtagonistId = row.ProtagonistId, WorldAbbr = row.WorldAbbr,
-        ScenePath = scenePath, BaseHp = row.BaseHp, DamageScale = row.DamageScale,
-        KnockbackTaken = row.KnockbackTaken, StunTaken = row.StunTaken, CooldownScale = row.CooldownScale,
-        Ammo = ammo, DecisionSeconds = row.DecisionSeconds, Role = row.Role, Zone6Variant = row.Zone6Variant,
-        Concept = row.Concept, Signature = row.Signature,
+        ScenePath = scenePath, NumbersPath = row.NumbersPath, NumbersType = numbersType,
+        Role = row.Role, Zone6Variant = row.Zone6Variant, Concept = row.Concept, Signature = row.Signature,
     };
 
     private const string VF = "void_frontier";
@@ -182,40 +164,47 @@ public static class BossTable
 
     // The first two with kits of their own (v0.12.1): their own scene, their own magazine.
     public static readonly BossDef Ferryman = WithKit(Zone6Boss("z6_ferryman", "The Ferryman (渡魂人)", BossRole.Zone6Mini, VF,
-        "A hooded giant in a skiff: amber lantern, oar, obols. Oar Sweep, Obol Toss (the toll drains ult charge), Undertow, Skiff Ram."),
-        "res://Scenes/Bosses/Ferryman.tscn",
-        new CharacterAmmoDef { CharacterId = "z6_ferryman", Capacity = 1, ReloadSize = 1, ReloadDelaySec = 1.4f, RepeatReloadWhileMissing = false, BaseAttackIntervalSec = 0f, RespawnMode = AmmoRespawnMode.Full });
+        "A hooded giant in a skiff: amber lantern, oar, obols. Oar Sweep, Obol Toss (the toll drains ult charge), Undertow, Skiff Ram.",
+        "Ferryman"),
+        "res://Scenes/Bosses/Ferryman.tscn", typeof(FerrymanNumbers));
     public static readonly BossDef Weigher = Zone6Boss("z6_weigher", "The Weigher of Hearts (称心官)", BossRole.Zone6Mini, VF,
-        "A jackal-headed judge, gold collar, a balance. Feather Fan, Judgement (tilting pan platforms; the low pan sinks into a hazard), Devourer's Jaws.");
+        "A jackal-headed judge, gold collar, a balance. Feather Fan, Judgement (tilting pan platforms; the low pan sinks into a hazard), Devourer's Jaws.",
+        "Weigher");
     public static readonly BossDef MengPo = Zone6Boss("z6_meng_po", "Meng Po of the Naihe Bridge (孟婆)", BossRole.Zone6Mini, VF,
-        "A small old woman: iron ladle, cauldron, red lantern, bowls. Soup Lob (Forget: your next skill press within 4 s fails), Ladle Sweep, Bridge Mist; one long bridge.");
+        "A small old woman: iron ladle, cauldron, red lantern, bowls. Soup Lob (Forget: your next skill press within 4 s fails), Ladle Sweep, Bridge Mist; one long bridge.",
+        "MengPo");
     public static readonly BossDef Xolotl = Zone6Boss("z6_xolotl", "Xolotl, the Soul-Dog of Mictlan (冥犬修洛特)", BossRole.Zone6Mini, VF,
-        "A skeletal dog-god on backward feet, jade collar, lightning. Pounce, Carry (a 1.5 s drag), Lightning Howl.");
+        "A skeletal dog-god on backward feet, jade collar, lightning. Pounce, Carry (a 1.5 s drag), Lightning Howl.",
+        "Xolotl");
     public static readonly BossDef StingyJack = Zone6Boss("z6_stingy_jack", "Stingy Jack, the Lantern Wanderer (守灯杰克)", BossRole.Zone6Mini, VF,
-        "A lanky wanderer with an ember in a carved turnip. Ember Toss (sets OnFire), Lantern Step, Lights Out (3 s of dark).");
+        "A lanky wanderer with an ember in a carved turnip. Ember Toss (sets OnFire), Lantern Step, Lights Out (3 s of dark).",
+        "StingyJack");
     public static readonly BossDef Unwritten = Zone6Boss("z6_unwritten", "The Unwritten (无名者)", BossRole.Zone6Final, VF,
         "A faceless figure of torn pages and erased ink, a hole for a face. Styx Tide (jump the wave or be carried), Rising Tide, Borrowed Shapes, Blank Page.",
-        baseHp: 900f, signature: "styx_tide");
+        "Unwritten", signature: "styx_tide");
 
     public static readonly BossDef Preta = Zone6Boss("z6_preta", "Preta, the Hungry Ghost (饿鬼)", BossRole.Zone6Mini, AV,
-        "贪 Greed. A grey-green ghost, a huge belly, a needle throat. Gorge (inhales; swallowed projectiles heal it), Spew, Hungry Grasp.");
+        "贪 Greed. A grey-green ghost, a huge belly, a needle throat. Gorge (inhales; swallowed projectiles heal it), Spew, Hungry Grasp.",
+        "Preta");
     public static readonly BossDef Asura = WithKit(Zone6Boss("z6_asura", "Asura of Wrath (修罗)", BossRole.Zone6Mini, AV,
-        "嗔 Anger. Three faces, six arms, tiger skin, a flame aureole. Six-Arm Flurry, Wrath Fire, Vajra Throw, Rising Wrath."),
-        "res://Scenes/Bosses/AsuraWrath.tscn",
-        new CharacterAmmoDef { CharacterId = "z6_asura", Capacity = 1, ReloadSize = 1, ReloadDelaySec = 0.2f, RepeatReloadWhileMissing = false, BaseAttackIntervalSec = 1.1f, RespawnMode = AmmoRespawnMode.Full });
+        "嗔 Anger. Three faces, six arms, tiger skin, a flame aureole. Six-Arm Flurry, Wrath Fire, Vajra Throw, Rising Wrath.",
+        "Asura"),
+        "res://Scenes/Bosses/AsuraWrath.tscn", typeof(AsuraNumbers));
     public static readonly BossDef Boar = Zone6Boss("z6_boar", "The Boar of Delusion (痴猪)", BossRole.Zone6Mini, AV,
-        "痴 Delusion. A black boar with closed eyes. Blind Charge (stuns itself on a wall), Mirror Herd, Mire (left and right swap).");
+        "痴 Delusion. A black boar with closed eyes. Blind Charge (stuns itself on a wall), Mirror Herd, Mire (left and right swap).",
+        "Boar");
     public static readonly BossDef FallenDeva = Zone6Boss("z6_fallen_deva", "The Fallen Deva (衰天)", BossRole.Zone6Mini, AV,
-        "慢 Pride. A god in the five decays. Heavy Halo, Wilting Garland, Pride's Armour (poise, and a phase that takes 70% less damage).");
+        "慢 Pride. A god in the five decays. Heavy Halo, Wilting Garland, Pride's Armour (poise, and a phase that takes 70% less damage).",
+        "FallenDeva");
     public static readonly BossDef OxHorse = Zone6Boss("z6_ox_horse", "Ox-Head and Horse-Face (牛头马面)", BossRole.Zone6Mini, AV,
-        "疑 Doubt. Two wardens. Two Minds (only the real one takes damage; they swap), Chain Hook, Trident Feint.");
+        "疑 Doubt. Two wardens. Two Minds (only the real one takes damage; they swap), Chain Hook, Trident Feint.",
+        "OxHorse");
     // Avīci's dark leader on his own kit (v0.12.3): the Wheel of Becoming is his signature — it
     // turns whatever kit stands in — and each warden you beat seals one realm of it (Mara.gdd).
     public static readonly BossDef Mara = WithKit(Zone6Boss("z6_mara", "Māra Pāpīyas (天魔波旬)", BossRole.Zone6Final, AV,
         "Lord of the Wheel of Life: black-blue, three eyes, a crown of five skulls; a colossus behind the arena holds the wheel. The realm under his fangs lends him its poison's power — Iron Throne, Wrath, Devour, Doubt, Delusion; only the human realm opens him. Claw Rake, Noose of Craving, Hand of the Wheel.",
-        baseHp: 900f, signature: WheelTable.Signature),
-        "res://Scenes/Bosses/Mara.tscn",
-        new CharacterAmmoDef { CharacterId = "z6_mara", Capacity = 1, ReloadSize = 1, ReloadDelaySec = 0.2f, RepeatReloadWhileMissing = false, BaseAttackIntervalSec = 1.3f, RespawnMode = AmmoRespawnMode.Full });
+        "Mara", signature: WheelTable.Signature),
+        "res://Scenes/Bosses/Mara.tscn", typeof(MaraNumbers));
 
     private static readonly BossDef[] Rows =
     {
@@ -297,6 +286,23 @@ public static class BossTable
             }
             if (string.IsNullOrWhiteSpace(row.ScenePath)) problems.Add($"BossTable {name}: no scene");
             if (string.IsNullOrWhiteSpace(row.DisplayName)) problems.Add($"BossTable {name}: no display name");
+            if (string.IsNullOrWhiteSpace(row.NumbersPath)) { problems.Add($"BossTable {name}: names no numeric file"); continue; }
+            try
+            {
+                ValidateNumbers(row, name, problems);
+            }
+            catch (BalanceException e)
+            {
+                problems.Add($"BossTable {name}: {e.Message}");
+            }
+        }
+        return problems;
+    }
+
+    /// <summary>The row's numbers, from its file.</summary>
+    private static void ValidateNumbers(BossDef row, string name, List<string> problems)
+    {
+        {
             if (!(row.BaseHp > 0f)) problems.Add($"BossTable {name}: BaseHp must be positive");
             if (!(row.DamageScale > 0f)) problems.Add($"BossTable {name}: DamageScale must be positive");
             if (row.KnockbackTaken < 0f || row.StunTaken < 0f) problems.Add($"BossTable {name}: poise shares cannot be negative");
@@ -305,6 +311,12 @@ public static class BossTable
             if (row.Ammo == null) problems.Add($"BossTable {name}: no magazine");
             else if (row.Ammo.Capacity < 1 || row.Ammo.ReloadSize < 1) problems.Add($"BossTable {name}: magazine capacity and reload size must be at least 1");
         }
-        return problems;
+    }
+
+    /// <summary>The row whose numeric file this is, or null.</summary>
+    public static BossDef RowOfPath(string numbersPath)
+    {
+        foreach (BossDef row in Rows) if (row.NumbersPath == numbersPath) return row;
+        return null;
     }
 }

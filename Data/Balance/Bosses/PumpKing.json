@@ -1,0 +1,23 @@
+{
+  "_about": "BOSS PumpKing (FOES.gdd §8.3): his boss block and his magazine. First-pass numbers (FOES.gdd §8.2, TBD #2): boss design is postponed. HP and damage scale by the day's foe level. The pumpking session puts this file basedOn Protagonists/PumpKing with the kit's patch and his brain.",
+  "id": "boss_pumpking",
+  "kind": "boss",
+  "magazine": {
+    "capacity": 1,
+    "reloadSize": 1,
+    "reloadDelaySec": 1.5,
+    "repeatReloadWhileMissing": false,
+    "baseAttackIntervalSec": 0,
+    "respawnMode": "full"
+  },
+  "boss": {
+    "baseHp": 600,
+    "damageScale": 0.6,
+    "knockbackTaken": 0.4,
+    "stunTaken": 0.25,
+    "cooldownScale": 1,
+    "ultRingPerSec": 10,
+    "ultRingPerDamage": 5,
+    "decisionSec": 0.15
+  }
+}

@@ -200,6 +200,19 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The bosses' numeric files — three caveats (v0.16.6, the `data-core` session, part 2, landed)
+- **A boss row's numbers are its file's; `BossDef` reads them on every access.** A boss fight fails to start, or
+  `BossTable.Validate` lists `res://Data/Balance/Bosses/…: …`, when a file is wrong. `BossTable` rows hold identity
+  and wiring only; `BaseHp` … `DecisionSeconds` and `Ammo` read the row's file (`boss` block, `magazine`) through the
+  loader's cache. Tune the file, never the row: one home per number, and the check and the dictionary read the same file.
+- **A shot that sizes itself in `_Ready` is handed its numbers before `AddChild`.** Without it: a coin, wave, vajra or
+  noose with no shape, or a NullReferenceException in its `_Ready`. The boss sets `Numbers` in the object initializer
+  (`new ObolCoin { Numbers = N.Skill1.Coin }`); one placed alone falls back to its boss's file. (The gull's poop and
+  Cleopastar's star are the same case.)
+- **Old constant names on a boss kit are for checks only.** `Ferryman.RamTelegraph`, `Mara.ClawDamage` … are static
+  properties reading the boss's file, kept because BossFightCheck reads them. Kit code reads its instance (`N`): a boss
+  variant with another file would otherwise play the static's numbers.
+
 ### The dictionary — four caveats and three rules (v0.16.5, the `dictionary` session, landed)
 - **A full-screen overlay on the title stays under the debug toggle** unless it has its own `CanvasLayer`. The
   dictionary covered the title but the DBG button showed on top: `DebugManager` is an autoload `CanvasLayer` (layer 1),

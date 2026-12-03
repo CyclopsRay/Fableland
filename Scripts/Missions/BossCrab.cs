@@ -1,4 +1,5 @@
 using Godot;
+using Fableland.Data;
 
 namespace Fableland.Missions;
 
@@ -16,21 +17,24 @@ namespace Fableland.Missions;
 /// </summary>
 public partial class BossCrab : CrabFoe
 {
+    /// <summary>Its file (<c>Bosses/BossCrab.json</c>, basedOn the crab's): the base plays its body —
+    /// the crab's, with its own contact knockback and stun — and the crab reads its sight interval.</summary>
+    protected override string NumbersPath => BossCrabNumbers.Path;
+    protected override CrabNumbers ReadNumbers() => Balance.Load<BossCrabNumbers>(NumbersPath);
+    private BossCrabBlock Boss => ((BossCrabNumbers)N).Boss;
+
     /// <summary>How many crabs tall and wide the boss is. One number: sprite, collision
     /// (<see cref="Node2D.Scale"/>), <c>ContactRange</c> and <c>HitRadius</c>.</summary>
-    public const float SizeScale = 2f;
+    public float SizeScale => Boss.SizeMult;
 
     public override string FeedbackId => "boss_crab";
 
     protected override void InitFoe()
     {
         base.InitFoe();
-        BaseHP *= 8f;              // boss bulk (applied before Init scales by foe level)
+        BaseHP *= Boss.HpMult;     // boss bulk (applied before Init scales by foe level)
         ContactRange *= SizeScale; // its hit shape: the crab's reach, enlarged with it
         HitRadius *= SizeScale;    // its hurt shape: the crab's circle, enlarged with it
-        ContactKnockback = Units.Px(11.875f);
-        ContactStun = 0.35f;
-        SightInterval = 0.8f;
     }
 
     public override void _Ready()
