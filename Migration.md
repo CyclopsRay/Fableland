@@ -9,6 +9,18 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.16.8** — **The dictionary, final pass: the bosses** (2026-12-03). Merged `claude/v016-dictionary-6da165` (`869ffac`):
+  - A boss's missing numbers fail the check. The one exception is Boss PumpKing's kit sections
+    (`DictionaryCheck.PendingSectionsFor`), until the `pumpking` session's step 2 lands.
+  - Every boss ability names its real section: the Ferryman's Skiff Ram is `skill3`, Māra's Wheel reads `realms`, and the
+    Unwritten's tide has none (it stays in code).
+  - 41 placeholders in the boss prose.
+  - A unit bug fixed: a `PerSec` key is a rate, so `ultRingPerSec` reads "10 /s", not "10 s".
+  - The viewer opens a boss's `boss` block first, so a zone-6 kit's shared 200 HP body is not read as its health, and it
+    shows a player's keys only on protagonists.
+  - Fresh viewer pictures with real numbers are in `Docs/_handoff/dictionary/`.
+  - **For the owner:** `Pomegraknight.gdd` says she walks at 8 m/s, but the game plays 10 m/s and has since before v0.16.
+    The boss crab, a fallback fighter, has no entry.
 - **0.16.7** — **The dictionary, second pass: its numbers through the loader** (2026-12-03). Merged
   `claude/v016-dictionary-6da165` (`055bbeb`, phase B):
   - `DictionaryNumbers.BalanceRaw` now calls `Balance.Raw`; the stand-in reader is gone.

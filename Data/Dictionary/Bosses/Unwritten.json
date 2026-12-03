@@ -26,7 +26,7 @@
       "name": "Styx Tide",
       "description": "The river at the horizon rears up and sweeps the whole floor from one side: jump it, or it hits hard and carries you with it.",
       "labels": [],
-      "numbers": "signature"
+      "numbers": null
     },
     {
       "slot": "phase",
@@ -34,7 +34,7 @@
       "name": "Rising Tide",
       "description": "Once it is hurt, the waves come two in a row; once it is badly hurt, the second comes from the other side.",
       "labels": [],
-      "numbers": "signature"
+      "numbers": null
     },
     {
       "slot": "skill1",

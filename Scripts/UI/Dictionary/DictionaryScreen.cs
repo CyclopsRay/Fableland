@@ -231,7 +231,8 @@ public partial class DictionaryScreen : Control
         if (d["levels"] is JsonObject levels) Para(sb, "Levels", levels["description"], tree);
         if (d["laws"] is JsonArray laws) Named(sb, laws.Count == 0 ? "Laws: none" : "Laws", laws, tree);
         if (d["phases"] is JsonArray phases && phases.Count > 0) Named(sb, "Phases", phases, tree);
-        if (d["abilities"] is JsonArray abilities) Abilities(sb, abilities, tree);
+        // A player's key only on a protagonist: a boss's brain presses its buttons, not the player.
+        if (d["abilities"] is JsonArray abilities) Abilities(sb, abilities, tree, showKeys: entry.Kind.Kind == "protagonist");
 
         if (d["related"] is JsonArray related && related.Count > 0)
             sb.Append("[b]Related:[/b] ").Append(Esc(string.Join(", ", related.Select(r => r?.ToString())))).Append('\n');
@@ -243,7 +244,7 @@ public partial class DictionaryScreen : Control
         return sb.ToString();
     }
 
-    private static void Abilities(StringBuilder sb, JsonArray abilities, JsonObject tree)
+    private static void Abilities(StringBuilder sb, JsonArray abilities, JsonObject tree, bool showKeys)
     {
         sb.Append("[font_size=19][b]Abilities[/b][/font_size]\n");
         foreach (JsonNode node in abilities)
@@ -251,7 +252,7 @@ public partial class DictionaryScreen : Control
             if (node is not JsonObject a) continue;
             string slot = a["slot"]?.ToString() ?? "?";
             string input = a["input"]?.ToString();
-            string keys = string.IsNullOrEmpty(input) ? "" : $"  ·  {input} ({ControlsCard.KeysOf(input)})";
+            string keys = string.IsNullOrEmpty(input) ? "" : showKeys ? $"  ·  {input} ({ControlsCard.KeysOf(input)})" : $"  ·  {input}";
             sb.Append("[b]").Append(Esc(SlotName(slot))).Append(" — ").Append(Esc(a["name"]?.ToString())).Append("[/b]");
             sb.Append(Faint(keys + (a["status"] is JsonValue s ? "  ·  " + Status(s.ToString()) : "")
                             + (a["unlock"] is JsonValue u ? "  ·  unlocks: " + Unlock(u.ToString()) : "")
@@ -374,7 +375,9 @@ public partial class DictionaryScreen : Control
     {
         IEnumerable<(string Key, JsonNode Value)> children = node switch
         {
-            JsonObject obj => obj.Select(p => (p.Key, p.Value)),
+            // A boss's own block first: its bulk and poise are what a reader looks for, and the merged body
+            // under it is the shared fighter's.
+            JsonObject obj => obj.Select(p => (p.Key, p.Value)).OrderBy(p => depth == 0 && p.Key == "boss" ? 0 : 1),
             JsonArray array => array.Select((v, i) => (i.ToString(), v)),
             _ => Enumerable.Empty<(string, JsonNode)>(),
         };

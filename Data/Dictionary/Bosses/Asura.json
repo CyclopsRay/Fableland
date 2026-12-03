@@ -14,7 +14,7 @@
   "phases": [
     {
       "name": "Enraged",
-      "description": "Once it is badly hurt it is enraged: its flurry gains an arm."
+      "description": "Below {passive.enrageBelowHpShare} of its health it is enraged: its flurry gains an arm."
     }
   ],
   "abilities": [
@@ -22,7 +22,7 @@
       "slot": "ba",
       "input": "attack",
       "name": "Six-Arm Flurry",
-      "description": "A quick flurry of hits in a cone in front of it; one arm more when it is enraged.",
+      "description": "{ba.hits} quick hits in a cone {ba.rangeM} deep in front of it, {ba.damage} each; {ba.enragedHits} when it is enraged.",
       "labels": [],
       "numbers": "ba"
     },
@@ -30,7 +30,7 @@
       "slot": "skill1",
       "input": "skill1",
       "name": "Wrath Fire",
-      "description": "Two waves of fire run along the floor, left and right, hurting and setting you OnFire. Jump them.",
+      "description": "Two waves of fire run {skill1.reachM} along the floor, left and right, hurting and setting you OnFire ({skill1.onFireStacks} stacks). Jump them.",
       "labels": [],
       "numbers": "skill1"
     },
@@ -38,7 +38,7 @@
       "slot": "skill2",
       "input": "skill2",
       "name": "Vajra Throw",
-      "description": "A vajra flies out and comes back, hitting on the way out and on the way back.",
+      "description": "A vajra flies {skill2.reachM} out and comes back, hitting on the way out and on the way back, for {skill2.damage} each way.",
       "labels": [],
       "numbers": "skill2"
     },
@@ -46,7 +46,7 @@
       "slot": "passive",
       "input": null,
       "name": "Rising Wrath",
-      "description": "Its attacks and cooldowns quicken the more HP it is missing; badly hurt, it is enraged.",
+      "description": "Its attacks and cooldowns quicken the more HP it is missing, by up to {passive.maxCutShare}; below {passive.enrageBelowHpShare} of its health it is enraged.",
       "labels": [],
       "numbers": "passive"
     }
