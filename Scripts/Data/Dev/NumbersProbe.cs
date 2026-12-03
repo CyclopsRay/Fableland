@@ -213,6 +213,41 @@ public partial class NumbersProbe : Node
                      ("BottleDamage", sifu.Skill2.Heli.Damage), ("BottleTrappedSeconds", sifu.Skill2.Heli.TrappedSec),
                  })
             _lines.Add($"kit SifuPangda {name}={Show(value)}");
+
+        // Pixolotl's PixolotlDef (until v0.16), name by name, and the one literal of her kit
+        // that is a rule (three volleys of bubbles alive at most: her pool's size).
+        PixolotlDef pixo = CharacterTable.Pixolotl;
+        foreach ((string name, object value) in new (string, object)[]
+                 {
+                     ("BaseHp", pixo.BaseHp), ("MoveSpeedMps", pixo.MoveSpeedMps), ("MaxJumps", pixo.MaxJumps),
+                     ("FrameInterval", pixo.FrameInterval), ("TapeSeconds", pixo.TapeSeconds),
+                     ("BubbleDamage", pixo.BubbleDamage), ("BubbleSpeedMps", pixo.BubbleSpeedMps),
+                     ("BubbleDirectionalSeconds", pixo.BubbleDirectionalSeconds), ("BubbleBrakeSeconds", pixo.BubbleBrakeSeconds),
+                     ("BubbleRiseSpeedMps", pixo.BubbleRiseSpeedMps), ("BubbleVisualDiameterM", pixo.BubbleVisualDiameterM),
+                     ("BubbleFoeDiameterM", pixo.BubbleFoeDiameterM), ("BubbleTerrainDiameterM", pixo.BubbleTerrainDiameterM),
+                     ("BubbleLifetime", pixo.BubbleLifetime), ("BubbleAnglesDeg", pixo.BubbleAnglesDeg),
+                     ("BubblePoolVolleys", 3),
+                     ("ShiftCooldown", pixo.ShiftCooldown), ("ShiftScope", pixo.ShiftScope),
+                     ("ShiftCatchSeconds", pixo.ShiftCatchSeconds), ("ShiftMinTapeSeconds", pixo.ShiftMinTapeSeconds),
+                     ("ShiftRateStart", pixo.ShiftRateStart), ("ShiftRateMax", pixo.ShiftRateMax),
+                     ("ShiftRampSeconds", pixo.ShiftRampSeconds), ("ShiftHealShare", pixo.ShiftHealShare),
+                     ("ShiftDamageReduction", pixo.ShiftDamageReduction), ("ShiftArrivalHalfM", pixo.ShiftArrivalHalfM),
+                     ("ShiftDamage", pixo.ShiftDamage), ("ShiftTrapSeconds", pixo.ShiftTrapSeconds),
+                     ("ShiftRecovery", pixo.ShiftRecovery),
+                     ("ESkillCooldown", pixo.ESkillCooldown), ("ELocalTimeRate", pixo.ELocalTimeRate),
+                     ("EFrameLimit", pixo.EFrameLimit), ("EMaxRealSeconds", pixo.EMaxRealSeconds),
+                     ("ArrivalBubbleSeconds", pixo.ArrivalBubbleSeconds), ("ArrivalBubbleDiameterM", pixo.ArrivalBubbleDiameterM),
+                     ("ArrivalSoakStart", pixo.ArrivalSoakStart), ("ArrivalCcStunSeconds", pixo.ArrivalCcStunSeconds),
+                     ("ArrivalPopDamage", pixo.ArrivalPopDamage),
+                     ("FloatFallGravityScale", pixo.FloatFallGravityScale), ("HoverHeightM", pixo.HoverHeightM),
+                     ("HoverBobM", pixo.HoverBobM), ("HoverBobHz", pixo.HoverBobHz),
+                     ("UltRadiusM", pixo.UltRadiusM), ("UltCastSeconds", pixo.UltCastSeconds),
+                     ("UltWaveSeconds", pixo.UltWaveSeconds), ("UltCatchDamage", pixo.UltCatchDamage),
+                     ("UltCatchStunSeconds", pixo.UltCatchStunSeconds), ("UltRewindSeconds", pixo.UltRewindSeconds),
+                     ("UltHealShare", pixo.UltHealShare), ("UltTakesHerSide", pixo.UltTakesHerSide),
+                 })
+            _lines.Add($"kit Pixolotl {name}={Show(value)}");
+        _lines.Add($"kit Pixolotl WindsTheTape Pixolotl={CharacterTable.WindsTheTape("Pixolotl")} Pomegraknight={CharacterTable.WindsTheTape("Pomegraknight")}");
     }
 
     private void Add(string who, string key, object value) => _lines.Add($"{who} {key}={Show(value)}");
