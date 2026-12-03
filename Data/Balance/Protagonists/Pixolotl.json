@@ -1,5 +1,5 @@
 {
-  "_about": "Pixolotl's numbers (Pixolotl.gdd). basedOn Shared/Fighter: a body key not listed here comes from there. The kit's own sections (ba, skill1, skill2, ult, arrival) join this file when its kit moves onto it (T60 §8).",
+  "_about": "Pixolotl's numbers (Pixolotl.gdd v1.7). basedOn Shared/Fighter: a body key not listed here comes from there. skill1 is her Shift (RANIBOBER), skill2 her E (Sobrecarga).",
   "id": "Pixolotl",
   "kind": "protagonist",
   "basedOn": "Shared/Fighter",
@@ -16,5 +16,93 @@
     "repeatReloadWhileMissing": false,
     "baseAttackIntervalSec": 0.3,
     "respawnMode": "full"
+  },
+  "passive": {
+    "_about": "Tiempo de Papel Picado: the field's tape, which her garland shows; and her floating fall.",
+    "tape": {
+      "lengthSec": 3,
+      "frameIntervalSec": 0.3,
+      "_note": "lengthSec is how far back anything can be wound: her Shift, and her ultimate's 3 s. frameIntervalSec hangs a flag on her garland, and counts skill2's frames."
+    },
+    "float": {
+      "fallGravityMult": 0.45,
+      "hoverHeightM": 0.2,
+      "hoverBobM": 0.06,
+      "hoverBobsPerSec": 0.7,
+      "_note": "fallGravityMult is the share of gravity she feels while falling (holding Down cancels it). The hover is drawn only: her body never leaves its place."
+    }
+  },
+  "ba": {
+    "_about": "Branquias: a fan of bubbles, one per angle (0 = straight ahead, 180 = straight behind). The bubble is shots.bubble.",
+    "anglesDeg": [0, 25, 65, 115, 155, 180],
+    "liveVolleys": 3,
+    "_note": "liveVolleys: at most this many volleys' bubbles are alive at once (her pool; three volleys of six = 18)."
+  },
+  "skill1": {
+    "_about": "RANIBOBER (Shift, held): she winds the tape back for herself and what is hers.",
+    "cooldownSec": 15,
+    "shiftScope": "side",
+    "catchSec": 0.12,
+    "minTapeSec": 0.25,
+    "rateStartMult": 0.4,
+    "rateMaxMult": 1.5,
+    "rampSec": 0.4,
+    "healShare": 0.5,
+    "damageReductionShare": 0.4,
+    "recoverySec": 0.25,
+    "arrive": {
+      "halfSideM": 1.5,
+      "damage": 25,
+      "_note": "what stands in the square round her where the tape stops is hit, and trapped for statuses.trap.durationSec."
+    },
+    "_note": "shiftScope: own / side / field — the owner, 2026-12-02: \"everything related to her\". damageReductionShare — the owner, 2026-12-03: \"a 40% dmg reduction for now\". The rates are tape seconds per second: off the catch, and rampSec later."
+  },
+  "skill2": {
+    "_about": "Sobrecarga (E): her own clock runs fast, for frameLimit frames of her tape or maxRealSec, whichever is first.",
+    "cooldownSec": 10,
+    "localTimeMult": 1.5,
+    "frameLimit": 10,
+    "maxRealSec": 3
+  },
+  "ult": {
+    "_about": "Camino de Cempasúchil (the owner's design, 2026-12-02): a bubble grows from her to radiusM over castSec; what it catches takes catchDamage, is held catchStunSec and wound back rewindSec.",
+    "radiusM": 8,
+    "castSec": 1.5,
+    "waveSec": 0.15,
+    "catchDamage": 20,
+    "catchStunSec": 0.5,
+    "rewindSec": 3,
+    "healShare": 0.5,
+    "takesHerSide": false,
+    "_note": "healShare: of the HP she lost over rewindSec. takesHerSide false: her bubbles, a team-mate's shots and a loose DD count as herself and play on."
+  },
+  "arrival": {
+    "_about": "Burbuja de Llegada (the owner, 2026-12-02 and -03): on a Tab she lands in a bubble that soaks soakStartShare of a blow falling to 0 over bubbleSec, takes the first crowd control and bursts, and bursts at the end of its time.",
+    "bubbleSec": 3,
+    "bubbleDiameterM": 2.6,
+    "soakStartShare": 0.75,
+    "ccStunSec": 0.3,
+    "popDamage": 20,
+    "_note": "ccStunSec: a stun this long or longer is crowd control; a shorter one is a hit's flinch. popDamage — the owner: \"deal 20 dmg (just like a normal bubble do)\"."
+  },
+  "shots": {
+    "bubble": {
+      "damage": 20,
+      "speedMps": 6,
+      "directionalSec": 1.5,
+      "brakeSec": 0.15,
+      "riseSpeedMps": 2,
+      "visualDiameterM": 0.9,
+      "foeDiameterM": 2,
+      "terrainDiameterM": 0.4,
+      "lifetimeSec": 10,
+      "_note": "three circles (the owner, v0.15): drawn at visualDiameterM, touches a foe at foeDiameterM, touches Ground — never a Platform — at terrainDiameterM."
+    }
+  },
+  "statuses": {
+    "trap": {
+      "durationSec": 1,
+      "_note": "Trapped, laid by her Shift's arrival on whoever stands in its square."
+    }
   }
 }

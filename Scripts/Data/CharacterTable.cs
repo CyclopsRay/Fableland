@@ -18,21 +18,6 @@ public sealed class CharacterAmmoDef
     public AmmoRespawnMode RespawnMode { get; init; }
 }
 
-/// <summary>What Pixolotl's Shift winds back with her (Pixolotl.gdd, Shift; the owner,
-/// 2026-12-02: "everything related to her"). The one switch for it is
-/// <see cref="PixolotlDef.ShiftScope"/>.</summary>
-public enum RewindScope
-{
-    /// <summary>Her and her own bubbles.</summary>
-    Own,
-    /// <summary>Her and every shot of her side: her bubbles, and what another protagonist
-    /// fired before the Tab that brought her in.</summary>
-    Side,
-    /// <summary>Everything on the field's tape: foes, bosses and the other side's shots too
-    /// (v0.15.6 — now her ultimate's work).</summary>
-    Field,
-}
-
 /// <summary>Pixolotl's complete balance row (Pixolotl.gdd v1.1). Kept free of Godot
 /// types so the temporal kit can be tested without a loaded scene.</summary>
 public sealed class PixolotlDef
@@ -129,7 +114,7 @@ public static class CharacterTable
         new("Pomegraknight", "Pomegraknight", "Protagonists/Pomegraknight", typeof(FighterNumbers)),
         new("PumpKing", "PumpKing", "Protagonists/PumpKing", typeof(FighterNumbers)),
         new("Cleopastar", "Cleopastar", "Protagonists/Cleopastar", typeof(FighterNumbers)),
-        new("Pixolotl", "Pixolotl", "Protagonists/Pixolotl", typeof(FighterNumbers)),
+        new("Pixolotl", "Pixolotl", PixolotlNumbers.Path, typeof(PixolotlNumbers)),
         new("Sifu Pangda", "SifuPangda", SifuPangdaNumbers.Path, typeof(SifuPangdaNumbers)),
     };
 
