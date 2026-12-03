@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Fableland.Data;
 
 namespace Fableland.Bosses;
 
@@ -10,12 +11,14 @@ namespace Fableland.Bosses;
 /// </summary>
 public partial class Vajra : Area2D
 {
-    public const float Radius = 0.4375f * Units.PixelsPerMeter;
-    public const float MaxSeconds = 4f;
+    /// <summary>The vajra's numbers (Bosses/Asura.json, <c>skill2.vajra</c>): handed over by the
+    /// Asura before AddChild; a vajra placed alone (a check) reads its file.</summary>
+    public VajraNumbers Numbers;
+    private float Radius => Units.Px(Numbers.RadiusM);
 
     private CharacterController _owner;
     private CombatSide _side = CombatSide.Foe;
-    private float _direction = 1f, _speed, _outLeft, _damage, _life = MaxSeconds;
+    private float _direction = 1f, _speed, _outLeft, _damage, _life;
     private bool _returning;
     private readonly HashSet<ulong> _hit = new();
 
@@ -29,6 +32,8 @@ public partial class Vajra : Area2D
         CollisionLayer = 0;
         CollisionMask = 0;
         SetCollisionLayerValue(Units.LayerProjectile, true);
+        Numbers ??= Balance.Load<AsuraNumbers>(BossTable.Asura.NumbersPath).Skill2.Vajra;
+        _life = Numbers.MaxSec;
         AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = Radius } });
         BodyEntered += OnBodyEntered;
     }
@@ -64,7 +69,7 @@ public partial class Vajra : Area2D
         else
         {
             Vector2 to = _owner.GlobalPosition - GlobalPosition;
-            if (to.Length() <= _speed * dt + Units.Px(0.4f)) { QueueFree(); return; }
+            if (to.Length() <= _speed * dt + Units.Px(Numbers.CatchM)) { QueueFree(); return; }
             Position += to.Normalized() * _speed * dt;
         }
         Rotation += dt * 14f;
@@ -81,7 +86,7 @@ public partial class Vajra : Area2D
         if (!CombatTargets.TryGetHostile(body, _side, out ICombatTarget target) || !_hit.Add(body.GetInstanceId())) return;
         float away = Mathf.Sign(body.GlobalPosition.X - GlobalPosition.X);
         if (away == 0f) away = _direction;
-        HitInfo hit = new HitInfo(_damage, new Vector2(away * Units.Px(5f), -Units.Px(2f))).FromRanged(_owner, "s2.vajra", _returning ? 2 : 1);
+        HitInfo hit = new HitInfo(_damage, new Vector2(away * Units.Px(Numbers.KnockAcrossMps), -Units.Px(Numbers.KnockUpMps))).FromRanged(_owner, "s2.vajra", _returning ? 2 : 1);
         float dealt = target.TakeHit(hit, GlobalPosition);
         if (dealt <= 0f) return;
         if (_returning) HitsBack++;

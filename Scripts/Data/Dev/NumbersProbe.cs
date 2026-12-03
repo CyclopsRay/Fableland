@@ -279,6 +279,19 @@ public partial class NumbersProbe : Node
         ("Ferryman.RamDamage", "Bosses/Ferryman", "skill3.damage", 1f), ("Ferryman.RamKnockUpMps", "Bosses/Ferryman", "skill3.knockUpMps", 1f),
         ("Ferryman.RamMaxSeconds", "Bosses/Ferryman", "skill3.maxSec", 1f),
         ("ObolCoin.Lifetime", "Bosses/Ferryman", "skill1.coin.lifetimeSec", 1f), ("ObolCoin.Radius", "Bosses/Ferryman", "skill1.coin.radiusM", Units.PixelsPerMeter),
+        ("AsuraWrath.FlurryRangeM", "Bosses/Asura", "ba.rangeM", 1f), ("AsuraWrath.FlurryHalfAngle", "Bosses/Asura", "ba.halfAngleDeg", 1f),
+        ("AsuraWrath.FlurryDamage", "Bosses/Asura", "ba.damage", 1f), ("AsuraWrath.FlurryGap", "Bosses/Asura", "ba.gapSec", 1f),
+        ("AsuraWrath.FlurryShoveMps", "Bosses/Asura", "ba.shoveMps", 1f), ("AsuraWrath.FlurryHits", "Bosses/Asura", "ba.hits", 1f),
+        ("AsuraWrath.EnragedFlurryHits", "Bosses/Asura", "ba.enragedHits", 1f),
+        ("AsuraWrath.WrathFireCooldown", "Bosses/Asura", "skill1.cooldownSec", 1f), ("AsuraWrath.WrathFireReachM", "Bosses/Asura", "skill1.reachM", 1f),
+        ("AsuraWrath.WrathFireSpeedMps", "Bosses/Asura", "skill1.speedMps", 1f), ("AsuraWrath.WrathFireDamage", "Bosses/Asura", "skill1.damage", 1f),
+        ("AsuraWrath.WrathFireStacks", "Bosses/Asura", "skill1.onFireStacks", 1f),
+        ("AsuraWrath.VajraCooldown", "Bosses/Asura", "skill2.cooldownSec", 1f), ("AsuraWrath.VajraReachM", "Bosses/Asura", "skill2.reachM", 1f),
+        ("AsuraWrath.VajraSpeedMps", "Bosses/Asura", "skill2.speedMps", 1f), ("AsuraWrath.VajraDamage", "Bosses/Asura", "skill2.damage", 1f),
+        ("AsuraWrath.VajraNearM", "Bosses/Asura", "brain.vajraBeyondM", 1f),
+        ("AsuraWrath.RisingWrath", "Bosses/Asura", "passive.maxCutShare", 1f), ("AsuraWrath.EnrageBelowHp", "Bosses/Asura", "passive.enrageBelowHpShare", 1f),
+        ("Vajra.Radius", "Bosses/Asura", "skill2.vajra.radiusM", Units.PixelsPerMeter), ("Vajra.MaxSeconds", "Bosses/Asura", "skill2.vajra.maxSec", 1f),
+        ("WrathFireWave.HeightM", "Bosses/Asura", "skill1.wave.heightM", 1f), ("WrathFireWave.WidthM", "Bosses/Asura", "skill1.wave.widthM", 1f),
     };
 
     /// <summary>Numbers that were literals inside a zone-6 kit's code (v0.16): printed from its file,
@@ -291,6 +304,11 @@ public partial class NumbersProbe : Node
         ("Bosses/Ferryman", "skill3.knockAcrossMps"), ("Bosses/Ferryman", "skill3.hitHalfWidthM"), ("Bosses/Ferryman", "skill3.hitHalfHeightM"),
         ("Bosses/Ferryman", "skill3.wallGraceSec"), ("Bosses/Ferryman", "brain.homeDeadZoneM"),
         ("Bosses/Ferryman", "brain.sweepRepeatSec"), ("Bosses/Ferryman", "brain.obolRepeatSec"),
+        ("Bosses/Asura", "skill1.wave.knockAcrossMps"), ("Bosses/Asura", "skill1.wave.knockUpMps"),
+        ("Bosses/Asura", "skill2.throwAheadM"), ("Bosses/Asura", "skill2.throwUpM"), ("Bosses/Asura", "skill2.vajra.catchM"),
+        ("Bosses/Asura", "skill2.vajra.knockAcrossMps"), ("Bosses/Asura", "skill2.vajra.knockUpMps"),
+        ("Bosses/Asura", "brain.closeInBeyondShare"), ("Bosses/Asura", "brain.closeInDeadZoneShare"),
+        ("Bosses/Asura", "brain.flurryRepeatSec"), ("Bosses/Asura", "brain.vajraRepeatSec"), ("Bosses/Asura", "brain.wrathFireRepeatSec"),
     };
 
     private static object RawAt(string path, string key)

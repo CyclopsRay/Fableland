@@ -23,5 +23,59 @@
     "ultRingPerSec": 10,
     "ultRingPerDamage": 5,
     "decisionSec": 0.15
+  },
+  "ba": {
+    "_about": "Six-Arm Flurry: cone hits a beat apart, more when enraged; only the last shoves.",
+    "rangeM": 3.5,
+    "halfAngleDeg": 60,
+    "damage": 12,
+    "gapSec": 0.12,
+    "shoveMps": 5,
+    "hits": 3,
+    "enragedHits": 4
+  },
+  "skill1": {
+    "_about": "Wrath Fire: two floor waves, left and right; a jump clears them.",
+    "cooldownSec": 8,
+    "reachM": 12,
+    "speedMps": 10,
+    "damage": 15,
+    "onFireStacks": 20,
+    "wave": {
+      "widthM": 1.2,
+      "heightM": 1,
+      "knockAcrossMps": 4,
+      "knockUpMps": 3
+    }
+  },
+  "skill2": {
+    "_about": "Vajra Throw: it flies out and returns, hurting once each way, with a small shove.",
+    "cooldownSec": 7,
+    "reachM": 12,
+    "speedMps": 18,
+    "damage": 20,
+    "throwAheadM": 0.8,
+    "throwUpM": 0.6,
+    "vajra": {
+      "radiusM": 0.4375,
+      "maxSec": 4,
+      "catchM": 0.4,
+      "knockAcrossMps": 5,
+      "knockUpMps": 2
+    }
+  },
+  "passive": {
+    "_about": "Rising Wrath: cooldowns and attack interval × (1 − maxCutShare × the share of HP missing); enraged below enrageBelowHpShare.",
+    "maxCutShare": 0.4,
+    "enrageBelowHpShare": 0.5
+  },
+  "brain": {
+    "_about": "The flurry within its reach; the vajra from vajraBeyondM to its reach; Wrath Fire when the player stands on the ground within its reach; else close in.",
+    "vajraBeyondM": 5,
+    "closeInBeyondShare": 0.8,
+    "closeInDeadZoneShare": 0.6,
+    "flurryRepeatSec": 0.2,
+    "vajraRepeatSec": 0.5,
+    "wrathFireRepeatSec": 0.5
   }
 }

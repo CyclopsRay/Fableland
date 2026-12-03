@@ -189,7 +189,7 @@ public static class BossTable
     public static readonly BossDef Asura = WithKit(Zone6Boss("z6_asura", "Asura of Wrath (修罗)", BossRole.Zone6Mini, AV,
         "嗔 Anger. Three faces, six arms, tiger skin, a flame aureole. Six-Arm Flurry, Wrath Fire, Vajra Throw, Rising Wrath.",
         "Asura"),
-        "res://Scenes/Bosses/AsuraWrath.tscn", typeof(BossFighterNumbers));
+        "res://Scenes/Bosses/AsuraWrath.tscn", typeof(AsuraNumbers));
     public static readonly BossDef Boar = Zone6Boss("z6_boar", "The Boar of Delusion (痴猪)", BossRole.Zone6Mini, AV,
         "痴 Delusion. A black boar with closed eyes. Blind Charge (stuns itself on a wall), Mirror Herd, Mire (left and right swap).",
         "Boar");
