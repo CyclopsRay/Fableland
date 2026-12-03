@@ -128,7 +128,7 @@ public static class CharacterTable
     {
         new("Pomegraknight", "Pomegraknight", "Protagonists/Pomegraknight", typeof(FighterNumbers)),
         new("PumpKing", "PumpKing", "Protagonists/PumpKing", typeof(FighterNumbers)),
-        new("Cleopastar", "Cleopastar", "Protagonists/Cleopastar", typeof(FighterNumbers)),
+        new("Cleopastar", "Cleopastar", CleopastarNumbers.Path, typeof(CleopastarNumbers)),
         new("Pixolotl", "Pixolotl", "Protagonists/Pixolotl", typeof(FighterNumbers)),
         new("Sifu Pangda", "SifuPangda", SifuPangdaNumbers.Path, typeof(SifuPangdaNumbers)),
     };
