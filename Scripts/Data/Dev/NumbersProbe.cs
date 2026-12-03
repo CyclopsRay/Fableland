@@ -213,6 +213,53 @@ public partial class NumbersProbe : Node
                      ("BottleDamage", sifu.Skill2.Heli.Damage), ("BottleTrappedSeconds", sifu.Skill2.Heli.TrappedSec),
                  })
             _lines.Add($"kit SifuPangda {name}={Show(value)}");
+        CleopastarOldNames();
+    }
+
+    /// <summary>Cleopastar's consts and exports before v0.16, name by name (exports in px, as they
+    /// were): her kit, her star, her sun, her blackhole and its white hole, her laser.</summary>
+    private void CleopastarOldNames()
+    {
+        var cleo = ResourceLoader.Load<PackedScene>("res://Scenes/Cleopastar.tscn").Instantiate<Cleopastar>();
+        var star = ResourceLoader.Load<PackedScene>("res://Scenes/CleoStar.tscn").Instantiate<CleoStar>();
+        foreach ((string name, object value) in new (string, object)[]
+                 {
+                     ("MoveSpeedMps", Cleopastar.MoveSpeedMps), ("MaxStars", Cleopastar.MaxStars),
+                     ("StarSpeed", cleo.StarSpeed), ("StarMinDistance", cleo.StarMinDistance), ("StarMaxDistance", cleo.StarMaxDistance),
+                     ("ShiftCooldownSeconds", cleo.ShiftCooldownSeconds), ("SunCooldownSeconds", cleo.SunCooldownSeconds),
+                     ("RisingShoveRadiusM", cleo.RisingShoveRadiusM), ("RisingShoveMps", cleo.RisingShoveMps),
+                     ("Star.Lifetime", star.Lifetime), ("Star.HoverDuration", star.HoverDuration), ("Star.FallSpeed", star.FallSpeed),
+                     ("Star.VisualRadius", star.VisualRadius), ("Star.VolumeRadius", star.VolumeRadius),
+                     ("Star.TerrainProbeRadius", star.TerrainProbeRadius), ("Star.NormalRadius", star.NormalRadius),
+                     ("Star.TerrainCollisionWaiverSeconds", star.TerrainCollisionWaiverSeconds),
+                     ("Star.StationaryDamage", star.StationaryDamage), ("Star.GlidingMaxDamage", star.GlidingMaxDamage),
+                     ("Star.GlideStartSpeed", star.GlideStartSpeed), ("Star.GlidingMaxSpeed", star.GlidingMaxSpeed),
+                     ("Star.GlideRampDuration", star.GlideRampDuration), ("Star.GlideLifetime", star.GlideLifetime),
+                     ("Star.GlideMaxKnockback", star.GlideMaxKnockback), ("Star.CaughtTouchDamage", star.CaughtTouchDamage),
+                     ("Sun.StarRangeM", CleoSun.StarRangeM), ("Sun.StarPullMps", CleoSun.StarPullMps), ("Sun.FoeRangeM", CleoSun.FoeRangeM),
+                     ("Sun.MaxLevel", CleoSun.MaxLevel), ("Sun.StarRangeGrowM", CleoSun.StarRangeGrowM),
+                     ("Sun.FoeRangeGrowM", CleoSun.FoeRangeGrowM), ("Sun.FoePullMps", CleoSun.FoePullMps),
+                     ("Sun.FoePullGrowMps", CleoSun.FoePullGrowMps), ("Sun.CoreM", CleoSun.CoreM), ("Sun.CoreGrowM", CleoSun.CoreGrowM),
+                     ("Sun.TickDamage", CleoSun.TickDamage), ("Sun.TickDamageGrow", CleoSun.TickDamageGrow),
+                     ("Sun.TickCount", CleoSun.TickCount), ("Sun.TickInterval", CleoSun.TickInterval), ("Sun.TickStun", CleoSun.TickStun),
+                     ("Sun.ExecuteBelow", CleoSun.ExecuteBelow), ("Sun.BurstKnockbackMps", CleoSun.BurstKnockbackMps),
+                     ("Sun.LifeSeconds", CleoSun.LifeSeconds), ("Sun.RecastAfterSeconds", CleoSun.RecastAfterSeconds),
+                     ("Sun.GlideStartMps", CleoSun.GlideStartMps), ("Sun.GlideMaxMps", CleoSun.GlideMaxMps),
+                     ("Sun.GlideRampSeconds", CleoSun.GlideRampSeconds), ("Sun.GlideLifeSeconds", CleoSun.GlideLifeSeconds),
+                     ("Sun.TriggerMinM", CleoSun.TriggerMinM), ("Sun.TriggerOverCoreM", CleoSun.TriggerOverCoreM),
+                     ("Sun.TerrainProbeM", CleoSun.TerrainProbeM), ("Sun.TerrainWaiverSeconds", CleoSun.TerrainWaiverSeconds),
+                     ("Sun.FeedAimShare", CleoSun.FeedAimShare),
+                     ("Blackhole.LifeSeconds", CleoBlackhole.LifeSeconds), ("Blackhole.RadiusM", CleoBlackhole.RadiusM),
+                     ("Blackhole.DriftMps", CleoBlackhole.DriftMps), ("Blackhole.SpawnGapM", CleoBlackhole.SpawnGapM),
+                     ("Blackhole.WhiteHoleRadiusM", CleoBlackhole.WhiteHoleRadiusM), ("Blackhole.WhiteHoleDamage", CleoBlackhole.WhiteHoleDamage),
+                     ("Blackhole.WhiteHoleKnockbackMps", CleoBlackhole.WhiteHoleKnockbackMps),
+                     ("Blackhole.BurstStarCount", CleoBlackhole.BurstStarCount),
+                     ("Laser.WarnSeconds", CleoLaser.WarnSeconds), ("Laser.HalfWidthM", CleoLaser.HalfWidthM),
+                     ("Laser.Damage", CleoLaser.Damage), ("Laser.KnockbackMps", CleoLaser.KnockbackMps),
+                 })
+            _lines.Add($"kit Cleopastar {name}={Show(value)}");
+        cleo.Free();
+        star.Free();
     }
 
     private void Add(string who, string key, object value) => _lines.Add($"{who} {key}={Show(value)}");
