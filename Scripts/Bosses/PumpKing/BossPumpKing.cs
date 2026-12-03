@@ -34,46 +34,25 @@ using Fableland.Data;
 public partial class BossPumpKing : PumpKing, IBossFighter
 {
     public override CombatSide Side => CombatSide.Foe;
-    protected override CharacterAmmoDef AmmoDefinition => BossTable.PumpKing.Ammo;
+    // ── His numbers (v0.16): Bosses/PumpKing.json, basedOn Protagonists/PumpKing — the kit reads
+    // its patched N, his brain reads B. ──
+    protected override string NumbersPath => BossTable.PumpKing.NumbersPath;
+    protected override PumpKingNumbers ReadNumbers() => Balance.Load<BossPumpKingNumbers>(NumbersPath);
+    private BossPumpKingNumbers B => (BossPumpKingNumbers)N;
+    private BossPumpKingBrain Brain => B.Brain;
+    /// <summary>His file's, for code with no BOSS PumpKing at hand (the checks).</summary>
+    private static BossPumpKingNumbers File => Balance.Load<BossPumpKingNumbers>(BossTable.PumpKing.NumbersPath);
 
-    // ── His own kit numbers (v0.15 round 2, the owner: "his boss version should have multiple
-    // heads shooting at the same time, and shorter CD for shift") ──────────────────────────
-    /// <summary>One throw sends this many heads, this many degrees apart about his aim: from
-    /// a tower they come down a few metres apart, a carpet of blasts.</summary>
-    public const int BossHeadsPerThrow = 3;
-    public const float BossHeadSpreadDegrees = 20f;   // round 3, the owner: "9 is too small. Make it 20"
-    protected override int HeadsPerThrow => BossHeadsPerThrow;
-    protected override float HeadSpreadDegrees => BossHeadSpreadDegrees;
-    /// <summary>His Soul Form comes back after this, not the protagonist's 14 s.</summary>
-    public const float BossSoulCooldownSeconds = 10f;  // round 3, the owner: "Make it 10s" (8 in round 2)
+    /// <summary>One throw's heads and their spread (his file's `ba`), and Soul Form's cooldown
+    /// (`skill1`): the owner's round-3 numbers, for checks.</summary>
+    public static int BossHeadsPerThrow => File.Ba.Heads;
+    public static float BossHeadSpreadDegrees => File.Ba.SpreadDeg;
+    public static float BossSoulCooldownSeconds => File.Skill1.CooldownSec;
 
-    // ── Rule tuning (FOES.gdd §8.3; metres and seconds; first pass) ──────────────
-    /// <summary>"In my face": the player this close, and about level with him…</summary>
-    private const float PressureRangeM = 3.5f;
-    private const float PressureLevelM = 2.5f;
-    /// <summary>…for this long, and he leaves in Soul Form.</summary>
-    private const float PressureSeconds = 1.2f;
-    /// <summary>Pump stacks he wants before a throw, by range: none up close.</summary>
-    private const float PumpOneBeyondM = 5f;
-    private const float PumpTwoBeyondM = 8f;
-    private const float PumpThreeBeyondM = 14f;
-    /// <summary>How far ahead of a moving player he aims.</summary>
-    private const float LeadSeconds = 0.25f;
-    /// <summary>Knocked this far below his perch — more than a jump climbs, a tower's height —
-    /// he flies home in Soul Form when it is ready (v0.15 round 2: his castle's perches are the
-    /// tops of two towers).</summary>
-    public const float HomeBelowM = 7f;
-    /// <summary>Close enough to a perch to call it reached.</summary>
-    private const float PerchReachM = 0.6f;
-    /// <summary>In Soul Form he crosses this far above the higher of the two ends…</summary>
-    private const float SoulCruiseM = 1.5f;
-    /// <summary>…and starts coming down once this close to the perch, sideways.</summary>
-    private const float SoulDescendWithinM = 2f;
-    /// <summary>The Black Prison (Realms.gdd §13, the owner): its centre goes this far ahead of
-    /// the player along the way they are moving, so the warning walks them into it…</summary>
-    public const float PrisonLeadM = 5f;
-    /// <summary>…unless they are this slow across: then he opens it on them.</summary>
-    public const float PrisonStillMps = 1f;
+    // ── His brain's thresholds: his file's `brain` (FOES.gdd §8.3). For checks: ──
+    public static float HomeBelowM => File.Brain.HomeBelowM;
+    public static float PrisonLeadM => File.Brain.PrisonLeadM;
+    public static float PrisonStillMps => File.Brain.PrisonStillMps;
 
     private BossBrain _brain;
     private BossArena _arena;
@@ -119,8 +98,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     public void BeginFight(BossDef def, int foeLevel, BossArena arena)
     {
         BossSetup.ApplyRow(this, def, foeLevel);
-        SoulCooldown = BossSoulCooldownSeconds * def.CooldownScale;
-        PumpInnerCD *= def.CooldownScale;
+        KitCooldownScale = def.CooldownScale;   // his file's skill1/skill2 cooldowns, times his row's scale
 
         _arena = arena;
         _perch = arena.HomeIndex;
@@ -147,8 +125,8 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     {
         _senses.Sample(this, dt);
 
-        bool crowded = _senses.HasTarget && _senses.Distance <= Units.Px(PressureRangeM)
-            && Mathf.Abs(_senses.ToTarget.Y) <= Units.Px(PressureLevelM);
+        bool crowded = _senses.HasTarget && _senses.Distance <= Units.Px(Brain.PressureRangeM)
+            && Mathf.Abs(_senses.ToTarget.Y) <= Units.Px(Brain.PressureLevelM);
         _pressure = crowded ? _pressure + dt : Mathf.Max(0f, _pressure - dt * 0.5f);
     }
 
@@ -167,7 +145,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
         rules.Add(new BossRule(BossBrain.Act, "recast", () => Prison is { Standing: true, RecastUsed: false })
         {
             OnStart = () => pad.Tap(ControlAction.Ult),
-            Cooldown = 0.3f,
+            Cooldown = Brain.RuleCooldowns.RecastSec,
         });
         rules.Add(new BossRule(BossBrain.Act, "black prison", () => UltReady && _senses.HasTarget && PrisonAimInReach())
         {
@@ -176,10 +154,10 @@ public partial class BossPumpKing : PumpKing, IBossFighter
                 pad.Aim = PrisonAim();
                 pad.Tap(ControlAction.Ult);
             },
-            Cooldown = 0.5f,
+            Cooldown = Brain.RuleCooldowns.BlackPrisonSec,
         });
         rules.Add(new BossRule(BossBrain.Act, "soul away",
-            () => SoulReady && _pressure >= PressureSeconds && _arena.Perches.Count > 1)
+            () => SoulReady && _pressure >= Brain.PressureSec && _arena.Perches.Count > 1)
         {
             OnStart = () =>
             {
@@ -190,10 +168,10 @@ public partial class BossPumpKing : PumpKing, IBossFighter
                 _cruiseY = null;
                 pad.Tap(ControlAction.Skill1);
             },
-            Cooldown = 2f,
+            Cooldown = Brain.RuleCooldowns.SoulAwaySec,
         });
         rules.Add(new BossRule(BossBrain.Act, "soul home",
-            () => SoulReady && _senses.OnFloor && PerchPoint.Y < GlobalPosition.Y - Units.Px(HomeBelowM))
+            () => SoulReady && _senses.OnFloor && PerchPoint.Y < GlobalPosition.Y - Units.Px(Brain.HomeBelowM))
         {
             OnStart = () =>
             {
@@ -201,7 +179,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
                 _cruiseY = null;
                 pad.Tap(ControlAction.Skill1);
             },
-            Cooldown = 2f,
+            Cooldown = Brain.RuleCooldowns.SoulHomeSec,
         });
         rules.Add(new BossRule(BossBrain.Act, "bowl", () => HeadReady && _senses.HasTarget && PumpStacks >= WantedPumps())
         {
@@ -210,12 +188,12 @@ public partial class BossPumpKing : PumpKing, IBossFighter
                 pad.Aim = GlobalPosition + ThrowDirection() * Units.Px(4f);
                 pad.Tap(ControlAction.Attack);
             },
-            Cooldown = 0.4f,
+            Cooldown = Brain.RuleCooldowns.BowlSec,
         });
         rules.Add(new BossRule(BossBrain.Act, "pump up", () => PumpReady && _senses.HasTarget && PumpStacks < WantedPumps())
         {
             OnStart = () => pad.Tap(ControlAction.Skill2),
-            Cooldown = PumpInnerCD + 0.05f,
+            Cooldown = PumpInnerCD + Brain.RuleCooldowns.PumpSlackSec,
         });
     }
 
@@ -228,20 +206,20 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     {
         Vector2 at = _senses.TargetPosition;
         float across = _senses.TargetVelocity.X;
-        if (Mathf.Abs(across) >= Units.Px(PrisonStillMps)) at.X += Mathf.Sign(across) * Units.Px(PrisonLeadM);
+        if (Mathf.Abs(across) >= Units.Px(Brain.PrisonStillMps)) at.X += Mathf.Sign(across) * Units.Px(Brain.PrisonLeadM);
         return at;
     }
 
     /// <summary>His cast range reaches that point (the kit would pull a farther aim back).</summary>
     private bool PrisonAimInReach() =>
-        _senses.HasTarget && GlobalPosition.DistanceTo(PrisonAim()) <= Units.Px(PrisonCastRangeM);
+        _senses.HasTarget && GlobalPosition.DistanceTo(PrisonAim()) <= Units.Px(N.Ult.CastRangeM);
 
     /// <summary>Ring full, aim out of reach: walk toward the point he wants, jumping a step.</summary>
     private void CloseIn()
     {
         VirtualPad pad = _brain.Pad;
         float dx = PrisonAim().X - GlobalPosition.X;
-        if (Mathf.Abs(dx) > Units.Px(PerchReachM))
+        if (Mathf.Abs(dx) > Units.Px(Brain.PerchReachM))
         {
             pad.Hold(dx > 0f ? ControlAction.MoveRight : ControlAction.MoveLeft);
             pad.Facing = 0f;
@@ -254,7 +232,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     private int WantedPumps()
     {
         float metres = _senses.Distance / Units.PixelsPerMeter;
-        int wanted = metres > PumpThreeBeyondM ? 3 : metres > PumpTwoBeyondM ? 2 : metres > PumpOneBeyondM ? 1 : 0;
+        int wanted = metres > Brain.PumpThreeBeyondM ? 3 : metres > Brain.PumpTwoBeyondM ? 2 : metres > Brain.PumpOneBeyondM ? 1 : 0;
         return Mathf.Min(wanted, MaxPumpStacks);
     }
 
@@ -267,7 +245,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     /// of two that tie. Out of reach, the nearest it gets: the player coming at him walks into it.
     /// </summary>
     public Vector2 ThrowDirection() =>
-        ThrowDirectionAt(_senses.TargetPosition + _senses.TargetVelocity * LeadSeconds, _senses.TargetRadius);
+        ThrowDirectionAt(_senses.TargetPosition + _senses.TargetVelocity * Brain.LeadSec, _senses.TargetRadius);
 
     /// <summary><see cref="ThrowDirection"/> at a given point and body radius (for checks).</summary>
     public Vector2 ThrowDirectionAt(Vector2 to, float targetRadius = 0f, Vector2? launch = null)
@@ -321,10 +299,10 @@ public partial class BossPumpKing : PumpKing, IBossFighter
         Vector2 from = perch + (HeadLaunchPoint - GlobalPosition);
         Vector2 aim = ThrowDirectionAt(to, targetRadius, from);
         PhysicsDirectSpaceState2D space = IsInsideTree() ? GetWorld2D().DirectSpaceState : null;
-        var heads = new (Vector2 At, float Seconds)[BossHeadsPerThrow];
+        var heads = new (Vector2 At, float Seconds)[N.Ba.Heads];
         for (int k = 0; k < heads.Length; k++)
         {
-            Vector2 dir = ClampToFiringSegments(aim.Rotated((k - (heads.Length - 1) * 0.5f) * Mathf.DegToRad(BossHeadSpreadDegrees)),
+            Vector2 dir = ClampToFiringSegments(aim.Rotated((k - (heads.Length - 1) * 0.5f) * Mathf.DegToRad(N.Ba.SpreadDeg)),
                 to.X >= from.X ? 1f : -1f);
             BurstMiss(from, dir * HeadLaunchSpeed, to, space);
             heads[k] = (_lastBurst, _lastBurstTicks / 60f);
@@ -346,7 +324,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     {
         const float dt = 1f / 60f;
         float g = Units.Gravity * GravityScale;          // the head falls as its thrower does (Zone6.gdd §7)
-        float cap = Units.Px(PumpKingHead.MaxFallMps);
+        float cap = Units.Px(N.Shots.Head.MaxFallMps);
         Vector2 p = from, v = velocity;
         for (int i = 0; i < 240; i++)
         {
@@ -390,7 +368,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     {
         VirtualPad pad = _brain.Pad;
         Vector2 offset = PerchPoint - GlobalPosition;
-        float reach = Units.Px(PerchReachM);
+        float reach = Units.Px(Brain.PerchReachM);
 
         if (Mathf.Abs(offset.X) > reach)
         {
@@ -419,13 +397,13 @@ public partial class BossPumpKing : PumpKing, IBossFighter
         // Close enough to stop: wide enough that a decision always falls inside it — a soul
         // flies 1.6 m between two decisions at 10.5 m/s (v0.15), and a narrower window would
         // see him pass the perch and turn back, over and over.
-        float near = Mathf.Max(Units.Px(PerchReachM), SoulMoveSpeed * _brain.DecisionSeconds * 0.75f);
+        float near = Mathf.Max(Units.Px(Brain.PerchReachM), SoulMoveSpeed * _brain.DecisionSeconds * 0.75f);
 
         // The crossing height is fixed when the flight starts, just above the higher end:
         // the whole trip has to fit in four seconds at 10.5 m/s (v0.15), so no height is wasted.
-        _cruiseY ??= Mathf.Min(GlobalPosition.Y, PerchPoint.Y) - Units.Px(SoulCruiseM);
+        _cruiseY ??= Mathf.Min(GlobalPosition.Y, PerchPoint.Y) - Units.Px(Brain.SoulCruiseM);
 
-        bool crossing = Mathf.Abs(offset.X) > Units.Px(SoulDescendWithinM);
+        bool crossing = Mathf.Abs(offset.X) > Units.Px(Brain.SoulDescendWithinM);
         // The last of it is always from just above: a perch is often one-way (a balcony), and a
         // soul that ends under its surface falls through it (v0.15 round 2: his castle's perch
         // balcony is above the trip's start).

@@ -257,23 +257,31 @@ public partial class NumbersProbe : Node
         BossPumpKingLines();
     }
 
-    /// <summary>BOSS PumpKing's old consts (until v0.16 step 2), name by name, from their old homes
-    /// (most were private: read by reflection), and the kit's one-head default they patched.</summary>
+    /// <summary>BOSS PumpKing's old consts (until v0.16 step 2), name by name, from his file
+    /// (Bosses/PumpKing, basedOn the protagonist's); the kit's one-head default from the
+    /// protagonist's; and, added, his rules' cooldowns (literals until step 2).</summary>
     private void BossPumpKingLines()
     {
-        const BindingFlags Statics = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
-        object Const(string name) => typeof(Fableland.Bosses.BossPumpKing).GetField(name, Statics)?.GetRawConstantValue();
-        foreach (string name in new[]
+        BossPumpKingNumbers boss = Balance.Load<BossPumpKingNumbers>(BossTable.PumpKing.NumbersPath);
+        BossPumpKingBrain brain = boss.Brain;
+        foreach ((string name, object value) in new (string, object)[]
                  {
-                     "BossHeadsPerThrow", "BossHeadSpreadDegrees", "BossSoulCooldownSeconds", "PressureRangeM", "PressureLevelM",
-                     "PressureSeconds", "PumpOneBeyondM", "PumpTwoBeyondM", "PumpThreeBeyondM", "LeadSeconds", "HomeBelowM",
-                     "PerchReachM", "SoulCruiseM", "SoulDescendWithinM", "PrisonLeadM", "PrisonStillMps",
+                     ("BossHeadsPerThrow", boss.Ba.Heads), ("BossHeadSpreadDegrees", boss.Ba.SpreadDeg),
+                     ("BossSoulCooldownSeconds", boss.Skill1.CooldownSec), ("PressureRangeM", brain.PressureRangeM),
+                     ("PressureLevelM", brain.PressureLevelM), ("PressureSeconds", brain.PressureSec),
+                     ("PumpOneBeyondM", brain.PumpOneBeyondM), ("PumpTwoBeyondM", brain.PumpTwoBeyondM),
+                     ("PumpThreeBeyondM", brain.PumpThreeBeyondM), ("LeadSeconds", brain.LeadSec), ("HomeBelowM", brain.HomeBelowM),
+                     ("PerchReachM", brain.PerchReachM), ("SoulCruiseM", brain.SoulCruiseM),
+                     ("SoulDescendWithinM", brain.SoulDescendWithinM), ("PrisonLeadM", brain.PrisonLeadM),
+                     ("PrisonStillMps", brain.PrisonStillMps),
                  })
-            _lines.Add($"kit BossPumpKing {name}={Show(Const(name))}");
-        var king = new PumpKing();
-        _lines.Add($"kit PumpKing HeadsPerThrow={Show(typeof(PumpKing).GetProperty("HeadsPerThrow", Any)?.GetValue(king))}");
-        _lines.Add($"kit PumpKing HeadSpreadDegrees={Show(typeof(PumpKing).GetProperty("HeadSpreadDegrees", Any)?.GetValue(king))}");
-        king.Free();
+            _lines.Add($"kit BossPumpKing {name}={Show(value)}");
+        PumpKingNumbers king = Balance.Load<PumpKingNumbers>(PumpKingNumbers.Path);
+        _lines.Add($"kit PumpKing HeadsPerThrow={Show(king.Ba.Heads)}");
+        _lines.Add($"kit PumpKing HeadSpreadDegrees={Show(king.Ba.SpreadDeg)}");
+        BossPumpKingRuleCooldowns rules = brain.RuleCooldowns;
+        _lines.Add($"kit BossPumpKing rules recast={Show(rules.RecastSec)} prison={Show(rules.BlackPrisonSec)} soulAway={Show(rules.SoulAwaySec)} "
+            + $"soulHome={Show(rules.SoulHomeSec)} bowl={Show(rules.BowlSec)} pumpSlack={Show(rules.PumpSlackSec)}");
     }
 
     private const BindingFlags Static = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;

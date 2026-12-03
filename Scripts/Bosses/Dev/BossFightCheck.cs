@@ -231,7 +231,7 @@ public partial class BossFightCheck : Node
     }
 
     private const string HeadScene = "res://Scenes/PumpKingHead.tscn";
-    private const int PumpKingBossHeads = Fableland.Bosses.BossPumpKing.BossHeadsPerThrow;
+    private static int PumpKingBossHeads => Fableland.Bosses.BossPumpKing.BossHeadsPerThrow;
     private const string PlayerScene = "res://Scenes/Pomegraknight.tscn";
 
     private static PumpKingHead LaunchHead(Node parent, Vector2 at, Vector2 velocity, CombatSide side = CombatSide.Player)
