@@ -9,6 +9,16 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.16.7** — **The dictionary, second pass: its numbers through the loader** (2026-12-03). Merged
+  `claude/v016-dictionary-6da165` (`055bbeb`, phase B):
+  - `DictionaryNumbers.BalanceRaw` now calls `Balance.Raw`; the stand-in reader is gone.
+  - Missing numbers are errors for protagonists and foes.
+  - Every protagonist and foe ability names its real section. Passives with no `passive` section point where their
+    numbers live: Pomegranate Shell → `statuses.burning`, Pumpkin Shell → `skill2`, Starlight Charge → `magazine`.
+  - 60 `{…}` placeholders in the protagonists' and foes' prose ("on fire for 5 s", "40 % less damage"), all resolving.
+  - Pixolotl's entry rewritten to round 3.
+  - **Checks:** DictionaryCheck 1910, 0 errors and 13 warnings (the boss files, written by v0.16.6 on the other branch);
+    BalanceCheck, TestingCheck and MainPageCheck green.
 - **0.16.6** — **The bosses' numbers in their files** (2026-12-03). Merged `claude/v016-data-core-de2c7c` (`0b9edd1`, part 2):
   - **Every `BossTable` row's numbers** are in `Data/Balance/Bosses/*.json` (13): a `boss` block (`baseHp`, `damageScale`,
     `knockbackTaken`, `stunTaken`, `cooldownScale`, `ultRingPerSec`, `ultRingPerDamage`, `decisionSec`) and a `magazine`.

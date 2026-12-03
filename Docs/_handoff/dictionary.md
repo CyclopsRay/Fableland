@@ -247,3 +247,70 @@ In `Docs/_handoff/dictionary/`, taken by `DictionaryCheck --shots=` in a 1600×9
 
 To open it in the game: F5 → the title → the dictionary icon (bottom-left, the fifth). Esc or Back
 returns.
+
+## Phase B (2026-12-03, on v0.16.5 `802e369`)
+
+The integrator branch was a fast-forward: my branch was its ancestor. Unversioned commits follow.
+
+### What changed
+
+- **The numbers come through data-core's loader.** `DictionaryNumbers.BalanceRaw` is now
+  `path => Balance.Exists(path) ? Balance.Raw(path) : null`, and the stand-in reader (`ReadMerged`,
+  `Files`) is gone. A broken file shows the loader's own message (`BalanceException` already names the
+  file and the key path). A key ending in `PerSec` reads "/s".
+- **Missing numbers are errors for the protagonists and the foes.** This is
+  `DictionaryCheck.MissingNumbersAreErrorsFor = { protagonist, foe }`. It covers a missing file, a
+  section an ability names, a `FoeLevels` reference and a placeholder's value. The bosses stay
+  warnings: when data-core's part 2 lands, add `"boss"` to that set (one word) and repoint any boss
+  path that differs.
+- **Every protagonist and foe ability names its real section.**
+  - The passives that have no `passive` section point where their numbers live:
+    - Pomegraknight's Pomegranate Shell → `statuses.burning`;
+    - PumpKing's Pumpkin Shell → `skill2` (the pumps' shield);
+    - Cleopastar's Starlight Charge → `magazine`.
+  - The foes' passives point at their own sections: the crab's Soft Shell → `passive.softShell`, the
+    gull's Flight → `flight`.
+  - Keen Sight → `sight.improved`.
+  - The rest already matched `ControlAction`: `skill1` = Shift, `skill2` = E, and Pixolotl's tape is
+    `passive.tape`.
+- **Placeholders where a number reads better than a word,** 60 in the protagonists and foes, every
+  one resolving. Examples:
+  "on fire for 5 s", "a soul for 4 s … at 10.5 m/s", "Glows, up to 5, which come back one every
+  1.5 s", "40 % less damage", "a cone of 60° … deal ×2 damage", "turns red for 1 s, then dashes …
+  at 30 m/s". The boss entries have none yet: their keys do not exist.
+- **Pixolotl, rewritten to round 3** (`pixo-rewind.md`, Round 3; `Pixolotl.gdd` v1.7):
+  - **Shift:** while the tape rolls she takes less damage, and what she takes is banked until she
+    arrives. Shoves and stuns do not take hold. Her arrival heal counts only what she lost before
+    the tape began to roll.
+  - **The arrival bubble:** the first crowd control aimed at her does not land; the bubble takes it
+    and bursts. Left alone, it bursts at the end of its life.
+  - **The ultimate:** the trails and figures stand as the bubble forms; a figure the body is carried
+    back to snaps, folds and scatters. The ultimate's name is no longer a proposal; the entry never
+    called it one.
+- **Docs:** `Dictionary.gdd` §6 and `40-QA.md` §2 now say which kinds' missing numbers fail.
+
+### Checks (phase B)
+
+All runs used a scratch HOME. `--import` ran once after the merge.
+
+| Check | Result |
+|---|---|
+| `dotnet build Fableland.csproj` | succeeded |
+| `res://Scenes/Data/DictionaryCheck.tscn` (`-- --export`) | **PASS**: 1910 checks, **0 errors, 13 warnings**. The warnings are the 13 boss numeric files, not written yet |
+| `res://Scenes/Data/BalanceCheck.tscn` | **OK** (91 checks, 9 files) |
+| `res://Scenes/Testing/TestingCheck.tscn` | **OK** (90 checks) |
+| `res://Scenes/Dev/MainPageCheck.tscn` | **clean** |
+
+RunWalkCheck was not run: phase B touched no registry.
+
+### For the lead
+
+- **A stray import file:** `Scripts/Data/Numbers/Protagonists/PumpKingNumbers.cs.uid` was made by my
+  `--import`. The integrator branch has the script without its `.uid`. I left it uncommitted, as it is
+  not mine; commit the one your own import makes.
+- **When data-core's part 2 lands:**
+  - merge it;
+  - check the boss paths (`Bosses/PumpKing`, `Ferryman`, …; the notes folder lists them) and each boss
+    ability's section (`ba`, `skill1`, `skill2`, `ult`, `passive`, `signature`, `ram`);
+  - add `"boss"` to `MissingNumbersAreErrorsFor`;
+  - add placeholders to the boss prose.

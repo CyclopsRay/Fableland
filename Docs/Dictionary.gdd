@@ -94,8 +94,11 @@ It exists so the owner and QA can read the content in the game. It is not the fi
 - links, art paths, numbers sources and placeholders resolve;
 - the title's dictionary icon opens the viewer and Esc closes it.
 
-Warnings while v0.16 moves the numbers:
-- a numeric file, a section or a `FoeLevels` reference that does not exist yet;
+Missing numbers are errors for the kinds whose numeric files are complete
+(`DictionaryCheck.MissingNumbersAreErrorsFor`): the protagonists and the foes since v0.16 phase B.
+For the rest, and for a digit in prose, the check only warns:
+- a numeric file, a section, a `FoeLevels` reference or a placeholder's value that does not exist
+  yet (the bosses, until their files are written);
 - a digit in prose.
 
 `-- --export <dir>` writes `<dir>/dictionary.json`, the whole dictionary resolved, for the review
