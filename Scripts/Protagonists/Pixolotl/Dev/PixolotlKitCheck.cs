@@ -163,7 +163,7 @@ public partial class PixolotlKitCheck : Node2D
         List<PixolotlBubble> live = LiveBubbles();
         int above = 0;
         foreach (PixolotlBubble bubble in live)
-            if (bubble.GlobalPosition.Y < platformY - PixolotlBubble.VisualDiameterPx * 0.5f
+            if (bubble.GlobalPosition.Y < platformY - bubble.VisualDiameterPx * 0.5f
                 && Mathf.Abs(bubble.GlobalPosition.X - at.X) < M(4f)) above++;   // over the platform, not beside it
         Expect(live.Count == 6, $"platform: {live.Count} of the volley's 6 bubbles are alive 1.2 s after it");
         Expect(above == 2, $"platform: {above} bubbles rose through the one-way platform, not 2");
@@ -196,7 +196,7 @@ public partial class PixolotlKitCheck : Node2D
         foreach (Cue cue in _cues)
             if (cue.Action == "ba.bubble.pop" && cue.Tag == "terrain")
                 sized &= cue.Owner == "pixolotl" && cue.OwnerClass == CueOwners.Projectile
-                         && Mathf.IsEqualApprox(cue.Size, PixolotlBubble.VisualDiameterPx * 0.5f);
+                         && Mathf.IsEqualApprox(cue.Size, Units.Px(PixolotlNumbers.File.Shots.Bubble.VisualDiameterM) * 0.5f);
         Expect(sized, "wall: a pop cue is not pixolotl / projectile on the bubble's drawn radius");
         Retire(her, pad);
     }
@@ -215,12 +215,13 @@ public partial class PixolotlKitCheck : Node2D
         dummy.GlobalPosition = new Vector2(at.X + M(6f), FloorY - M(0.6875f));
         dummy.OverrideMaxHp(100000f);
         (Pixolotl her, VirtualPad pad) = await Spawn(at);
+        PixolotlNumbers def = her.Numbers;
         Look(at + new Vector2(M(3f), -M(1f)));
         await Ticks(20);
         float pathY = at.Y - M(0.625f);
         float top = dummy.GlobalPosition.Y - M(0.6875f);
         float gap = (top - pathY) / M(1f);
-        Expect(gap > CharacterTable.Pixolotl.BubbleVisualDiameterM * 0.5f && gap < CharacterTable.Pixolotl.BubbleFoeDiameterM * 0.5f,
+        Expect(gap > def.Shots.Bubble.VisualDiameterM * 0.5f && gap < def.Shots.Bubble.FoeDiameterM * 0.5f,
             $"reach: the stage is wrong — the dummy's top is {gap:0.##} m under the path");
         int hits = _hits.Count;
         float hp = dummy.CurrentHp;
@@ -238,8 +239,8 @@ public partial class PixolotlKitCheck : Node2D
         }
         Expect(landed == 1, $"reach: the dummy was hit {landed} times by the volley, not once");
         Expect(named, "reach: the bubble's hit is not a ranged pixolotl / ba.bubble");
-        Expect(Mathf.IsEqualApprox(hp - dummy.CurrentHp, CharacterTable.Pixolotl.BubbleDamage),
-            $"reach: the dummy lost {hp - dummy.CurrentHp:0.#} HP, not {CharacterTable.Pixolotl.BubbleDamage}");
+        Expect(Mathf.IsEqualApprox(hp - dummy.CurrentHp, def.Shots.Bubble.Damage),
+            $"reach: the dummy lost {hp - dummy.CurrentHp:0.#} HP, not {def.Shots.Bubble.Damage}");
         Retire(her, pad);
     }
 
@@ -258,7 +259,7 @@ public partial class PixolotlKitCheck : Node2D
         DestroyObjective far = Dummy(new Vector2(at.X + M(6f), FloorY - M(0.6875f)));
         (Pixolotl her, VirtualPad pad) = await Spawn(at);
         Look(at + new Vector2(M(1.5f), -M(1f)));
-        PixolotlDef def = CharacterTable.Pixolotl;
+        PixolotlNumbers def = PixolotlNumbers.File;
         int cues = _cues.Count;
         her.NotifySwitchedIn();
         await Ticks(6);
@@ -269,7 +270,7 @@ public partial class PixolotlKitCheck : Node2D
         // As it forms: three quarters of a blow soaked. An ordinary hit (its flinch is 0.2 s)
         // and a shove do not burst it.
         float soak = her.ArrivalSoak;
-        Expect(soak > 0.70f && soak <= def.ArrivalSoakStart, $"arrival: just formed, the bubble soaks {soak:P0}, not about {def.ArrivalSoakStart:P0}");
+        Expect(soak > 0.70f && soak <= def.Arrival.SoakStartShare, $"arrival: just formed, the bubble soaks {soak:P0}, not about {def.Arrival.SoakStartShare:P0}");
         float hp = her.CurrentHP;
         her.TakeHit(new HitInfo(40f, Vector2.Zero), at + new Vector2(-M(1f), 0f));
         float lost = hp - her.CurrentHP;
@@ -278,10 +279,10 @@ public partial class PixolotlKitCheck : Node2D
         Expect(her.ArrivalBubbleUp && Raised("arrival.pop", cues) == 0, "arrival: an ordinary hit burst the bubble");
 
         // Half-way: half the soak.
-        await Until(() => her.ArrivalSoak <= def.ArrivalSoakStart * 0.5f, 240);
+        await Until(() => her.ArrivalSoak <= def.Arrival.SoakStartShare * 0.5f, 240);
         soak = her.ArrivalSoak;
         await Shot("arrival_01");
-        Expect(Mathf.Abs(soak - def.ArrivalSoakStart * 0.5f) < 0.03f, $"arrival: half-way through, the bubble soaks {soak:P0}, not {def.ArrivalSoakStart * 0.5f:P0}");
+        Expect(Mathf.Abs(soak - def.Arrival.SoakStartShare * 0.5f) < 0.03f, $"arrival: half-way through, the bubble soaks {soak:P0}, not {def.Arrival.SoakStartShare * 0.5f:P0}");
         hp = her.CurrentHP;
         her.TakeHit(new HitInfo(40f, new Vector2(M(6f), -M(3f))), at + new Vector2(-M(1f), 0f));     // a shove
         lost = hp - her.CurrentHP;
@@ -303,8 +304,8 @@ public partial class PixolotlKitCheck : Node2D
         await Frames(3);
         await Shot("arrival_02");
         Expect(RaisedTagged("arrival.pop", "cc", cues) == 1 && Raised("arrival.pop", cues) == 1, "arrival: the burst was not raised once, tagged cc");
-        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, def.ArrivalPopDamage),
-            $"arrival: the foe touching the bubble lost {nearHp - near.CurrentHp:0.#} HP, not {def.ArrivalPopDamage}");
+        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, def.Arrival.PopDamage),
+            $"arrival: the foe touching the bubble lost {nearHp - near.CurrentHp:0.#} HP, not {def.Arrival.PopDamage}");
         Expect(Mathf.IsEqualApprox(farHp, far.CurrentHp), "arrival: the burst reached a foe 6 m away");
         bool named = false;
         foreach (HitCue hit in _hits)
@@ -347,17 +348,17 @@ public partial class PixolotlKitCheck : Node2D
         nearHp = near.CurrentHp;
         farHp = far.CurrentHp;
         her.NotifySwitchedIn();
-        await Ticks(Mathf.CeilToInt(def.ArrivalBubbleSeconds * 60f) - 12);
+        await Ticks(Mathf.CeilToInt(def.Arrival.BubbleSec * 60f) - 12);
         Expect(her.ArrivalBubbleUp && Raised("arrival.pop", cues) == 0, "arrival: an untouched bubble burst before its 3 s were over");
         await Ticks(20);
         await Frames(2);
         await Shot("arrival_03");
         Expect(!her.ArrivalBubbleUp && RaisedTagged("arrival.pop", "end", cues) == 1 && Raised("arrival.pop", cues) == 1,
             "arrival: an untouched bubble must burst once at the end of its time, tagged end (the owner, 2026-12-03)");
-        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, def.ArrivalPopDamage) && Mathf.IsEqualApprox(farHp, far.CurrentHp),
-            $"arrival: the end-of-time burst took {nearHp - near.CurrentHp:0.#} HP from the foe touching the bubble (a bubble's {def.ArrivalPopDamage:0}) and {farHp - far.CurrentHp:0.#} from the one 6 m away");
+        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, def.Arrival.PopDamage) && Mathf.IsEqualApprox(farHp, far.CurrentHp),
+            $"arrival: the end-of-time burst took {nearHp - near.CurrentHp:0.#} HP from the foe touching the bubble (a bubble's {def.Arrival.PopDamage:0}) and {farHp - far.CurrentHp:0.#} from the one 6 m away");
         Expect(her.ArrivalSoak == 0f, "arrival: with no bubble she still soaks damage");
-        GD.Print($"  pixolotl arrival soak {def.ArrivalSoakStart:P0} → 0 over {def.ArrivalBubbleSeconds:0.#} s · takes one stun of {def.ArrivalCcStunSeconds:0.##} s or more, trap or silence and bursts · bursts at its end too · {def.ArrivalPopDamage:0} damage");
+        GD.Print($"  pixolotl arrival soak {def.Arrival.SoakStartShare:P0} → 0 over {def.Arrival.BubbleSec:0.#} s · takes one stun of {def.Arrival.CcStunSec:0.##} s or more, trap or silence and bursts · bursts at its end too · {def.Arrival.PopDamage:0} damage");
         Retire(her, pad);
     }
 
@@ -371,9 +372,9 @@ public partial class PixolotlKitCheck : Node2D
         (Pixolotl her, VirtualPad pad) = await Spawn(at, settle: 40);
         Look(at + new Vector2(0f, -M(3f)));
         float lift = -her.GetNode<Sprite2D>("Sprite2D").Position.Y / M(1f);
-        PixolotlDef def = CharacterTable.Pixolotl;
-        Expect(lift >= def.HoverHeightM - def.HoverBobM - 0.01f && lift <= def.HoverHeightM + def.HoverBobM + 0.01f,
-            $"float: standing, her sprite rides {lift:0.###} m over her feet, not {def.HoverHeightM} ± {def.HoverBobM}");
+        PixolotlNumbers def = PixolotlNumbers.File;
+        Expect(lift >= def.Passive.Float.HoverHeightM - def.Passive.Float.HoverBobM - 0.01f && lift <= def.Passive.Float.HoverHeightM + def.Passive.Float.HoverBobM + 0.01f,
+            $"float: standing, her sprite rides {lift:0.###} m over her feet, not {def.Passive.Float.HoverHeightM} ± {def.Passive.Float.HoverBobM}");
         var shadow = her.GetNodeOrNull<Polygon2D>("HoverShadow");
         Expect(shadow != null && shadow.Visible, "float: no shadow under her hover");
         await Shot("float_00");
@@ -381,7 +382,7 @@ public partial class PixolotlKitCheck : Node2D
         (float peak, float up, float down) = await Jump(her, pad, holdDown: false);
         Expect(Mathf.Abs(peak - 8f) < 0.35f, $"float: her jump peaks at {peak:0.##} m, not 8");
         Expect(Mathf.Abs(up - 0.5f) < 0.06f, $"float: she rises for {up:0.###} s, not 0.5");
-        float expected = Mathf.Sqrt(2f * 8f / (64f * def.FloatFallGravityScale));
+        float expected = Mathf.Sqrt(2f * 8f / (64f * def.Passive.Float.FallGravityMult));
         Expect(Mathf.Abs(down - expected) < 0.1f, $"float: she comes down in {down:0.###} s, not {expected:0.###}");
         (_, _, float dropped) = await Jump(her, pad, holdDown: true);
         Expect(Mathf.Abs(dropped - 0.5f) < 0.08f, $"float: holding Down she comes down in {dropped:0.###} s, not 0.5");
@@ -403,7 +404,7 @@ public partial class PixolotlKitCheck : Node2D
         (Pixolotl her, VirtualPad pad) = await Spawn(at);
         Look(at + new Vector2(M(1f), -M(1.5f)));
         if (_eye != null) _eye.Zoom = Units.ViewZoomVector * 0.9f;
-        PixolotlDef def = CharacterTable.Pixolotl;
+        PixolotlNumbers def = PixolotlNumbers.File;
         RewindTimeline tape = RewindTimeline.Current;
         Expect(tape != null, "ult: her body did not make sure of the field's tape");
 
@@ -448,18 +449,18 @@ public partial class PixolotlKitCheck : Node2D
         float grown = bubble.GrownRadius;
         Expect(bubble.GlobalPosition.DistanceTo(her.FeedbackCenter) < M(0.05f),
             $"ult: during the cast the bubble is {bubble.GlobalPosition.DistanceTo(her.FeedbackCenter) / M(1f):0.##} m off her — it must stay centred on her");
-        Expect(grown > M(1f) && grown < bubble.Radius, $"ult: half a second in, the bubble is {grown / M(1f):0.#} m, between her body and {def.UltRadiusM} m");
+        Expect(grown > M(1f) && grown < bubble.Radius, $"ult: half a second in, the bubble is {grown / M(1f):0.#} m, between her body and {def.Ult.RadiusM} m");
         Expect(Mathf.IsEqualApprox(nearHp, near.CurrentHp), "ult: the cast hurt a foe before the bubble formed");
 
         await Until(() => bubble.Stage != PixolotlTimeBubble.Phase.Casting, 120);
         await Shot("ult_01");
         float cast = 0f;
         for (int i = cues; i < _cues.Count; i++) if (_cues[i].Owner == "pixolotl" && _cues[i].Action == "ult.cast") cast = _cues[i].Magnitude;
-        Expect(Mathf.IsEqualApprox(cast, def.UltCastSeconds), $"ult: the cast says {cast:0.##} s, not {def.UltCastSeconds}");
+        Expect(Mathf.IsEqualApprox(cast, def.Ult.CastSec), $"ult: the cast says {cast:0.##} s, not {def.Ult.CastSec}");
         Expect(Raised("ult.catch", cues) == 1, "ult: ult.catch was not raised once when the bubble formed");
         foreach ((DestroyObjective dummy, float before, string name) in new[] { (near, nearHp, "the near foe"), (edge, edgeHp, "the foe at the edge") })
         {
-            Expect(Mathf.IsEqualApprox(before - dummy.CurrentHp, def.UltCatchDamage), $"ult: the catch took {before - dummy.CurrentHp:0.#} HP from {name}, not {def.UltCatchDamage}");
+            Expect(Mathf.IsEqualApprox(before - dummy.CurrentHp, def.Ult.CatchDamage), $"ult: the catch took {before - dummy.CurrentHp:0.#} HP from {name}, not {def.Ult.CatchDamage}");
             Expect(dummy.FindChild("PixolotlSeal", false, false) != null, $"ult: {name} wears no time bubble");
             Expect(!dummy.IsPhysicsProcessing() && tape != null && tape.IsWinding(dummy), $"ult: {name} is not held by the tape");
         }
@@ -467,8 +468,8 @@ public partial class PixolotlKitCheck : Node2D
             "ult: a foe 11 m away was caught");
         Expect(her.IsPhysicsProcessing() && !her.ControlsLocked, "ult: she is affected by her own ultimate");
         float healed = her.CurrentHP - hpHurt;
-        Expect(Mathf.Abs(healed - def.UltHealShare * (hpWhole - hpHurt)) < 0.6f,
-            $"ult: she lost {hpWhole - hpHurt:0.#} HP in the last 3 s and got {healed:0.#} back, not {def.UltHealShare:P0} of it");
+        Expect(Mathf.Abs(healed - def.Ult.HealShare * (hpWhole - hpHurt)) < 0.6f,
+            $"ult: she lost {hpWhole - hpHurt:0.#} HP in the last 3 s and got {healed:0.#} back, not {def.Ult.HealShare:P0} of it");
 
         // The stun, then the rewind: their HP is held, and what lands meanwhile is banked.
         Expect(bubble.Stage == PixolotlTimeBubble.Phase.Caught && !near.HpHeld, "ult: through the 0.5 s stun their HP is not held yet");

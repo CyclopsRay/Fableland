@@ -747,7 +747,7 @@ public partial class GameManager : Node2D
         foreach (string id in _battlePartyIds)
         {
             if (!Fableland.Data.CharacterTable.WindsTheTape(id)) continue;
-            RewindTimeline.Ensure(this, Fableland.Data.CharacterTable.Pixolotl.TapeSeconds);
+            RewindTimeline.Ensure(this, Fableland.Data.PixolotlNumbers.File.Passive.Tape.LengthSec);
             break;
         }
 

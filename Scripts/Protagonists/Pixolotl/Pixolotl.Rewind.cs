@@ -9,7 +9,7 @@ using Fableland.Data;
 /// told to leave her alone (<c>LocksPhysicalMotion</c>).
 ///
 /// She is NOT invincible meanwhile (the owner, 2026-12-03). While the tape rolls a blow takes
-/// <see cref="PixolotlDef.ShiftDamageReduction"/> less, and it counts: her HP is held and
+/// <see cref="PixoShift.DamageReductionShare"/> less, and it counts: her HP is held and
 /// what she takes is banked, to land when the tape stops (<see cref="IHpHold"/>) — the tape
 /// never winds a blow away. A shove cannot move a body the tape is placing, and a stun or a
 /// trap does not take hold (<see cref="Pixolotl.ShrugsOff"/>).
@@ -34,16 +34,17 @@ public partial class Pixolotl
     public float ShiftRewound => _shiftRun?.Rewound ?? 0f;
 
     /// <summary>What her Shift winds back with her. The game's switch is the table's
-    /// (<see cref="PixolotlDef.ShiftScope"/>: her side); this lets a check or a debug page try
+    /// (<see cref="PixoShift.ShiftScope"/>: her side); this lets a check or a debug page try
     /// another on one body.</summary>
-    public RewindScope ShiftScope { get; set; } = CharacterTable.Pixolotl.ShiftScope;
+    public RewindScope ShiftScope { get => _shiftScope ?? N.Skill1.ShiftScope; set => _shiftScope = value; }
+    private RewindScope? _shiftScope;
 
     private RewindTimeline Tape
     {
         get
         {
             if (_tape == null || !IsInstanceValid(_tape) || _tape.IsQueuedForDeletion())
-                _tape = RewindTimeline.Ensure(this, CharacterTable.Pixolotl.TapeSeconds);
+                _tape = RewindTimeline.Ensure(this, N.Passive.Tape.LengthSec);
             return _tape;
         }
     }
@@ -53,7 +54,7 @@ public partial class Pixolotl
     public override void _EnterTree()
     {
         base._EnterTree();
-        _tape = RewindTimeline.Ensure(this, CharacterTable.Pixolotl.TapeSeconds);
+        _tape = RewindTimeline.Ensure(this, N.Passive.Tape.LengthSec);
     }
 
     private void EnsureTrail()
@@ -76,14 +77,13 @@ public partial class Pixolotl
 
     private void BeginShift()
     {
-        PixolotlDef def = CharacterTable.Pixolotl;
         RewindTimeline tape = Tape;
         // Not while another rewind has her (none does today: her ultimate never takes her).
-        if (tape == null || tape.IsWinding(this) || tape.Behind(this) < def.ShiftMinTapeSeconds) return;
+        if (tape == null || tape.IsWinding(this) || tape.Behind(this) < N.Skill1.MinTapeSec) return;
 
         _state = TemporalState.ShiftRewind;
         ControlsLocked = true;
-        _shiftCatch = def.ShiftCatchSeconds;
+        _shiftCatch = N.Skill1.CatchSec;
         _shiftRoll = 0f;
         _tapeRolling = false;
         Velocity = Vector2.Zero;
@@ -93,7 +93,6 @@ public partial class Pixolotl
     /// <summary>Shift held. Real time: input is never on her local clock.</summary>
     private void TickShift(float realDt)
     {
-        PixolotlDef def = CharacterTable.Pixolotl;
         bool held = Controls.Held(ControlAction.Skill1);
 
         if (!_tapeRolling)
@@ -110,7 +109,7 @@ public partial class Pixolotl
             // From here to the arrival her HP stands still and what she takes is banked.
             if (!_shiftHpHeld) { _shiftHpHeld = true; BeginHpHold(); }
             // Committed: the cooldown starts as the tape starts to roll.
-            _shiftCd = ScaleCooldown(def.ShiftCooldown);
+            _shiftCd = ScaleCooldown(N.Skill1.CooldownSec);
             CueBus.Start(this, "shift.rewind", magnitude: tape.Behind(this));
         }
 
@@ -119,7 +118,7 @@ public partial class Pixolotl
 
         // The tape winds up like a reel: slow off the catch, then to speed.
         _shiftRoll += realDt;
-        _shiftRun.Rate = ReelRate(_shiftRoll);
+        _shiftRun.Rate = ReelRate(N.Skill1, _shiftRoll);
 
         if (!held || _shiftRun.Exhausted) ResolveShift();
     }
@@ -154,11 +153,10 @@ public partial class Pixolotl
 
     /// <summary>Tape seconds per second, <paramref name="rolling"/> seconds after the reel
     /// caught: slow off the catch, then to speed. Her ultimate winds at the same pace.</summary>
-    public static float ReelRate(float rolling)
+    public static float ReelRate(PixoShift reel, float rolling)
     {
-        PixolotlDef def = CharacterTable.Pixolotl;
-        float t = Mathf.Clamp(rolling / Mathf.Max(0.0001f, def.ShiftRampSeconds), 0f, 1f);
-        return Mathf.Lerp(def.ShiftRateStart, def.ShiftRateMax, t * t * (3f - 2f * t));
+        float t = Mathf.Clamp(rolling / Mathf.Max(0.0001f, reel.RampSec), 0f, 1f);
+        return Mathf.Lerp(reel.RateStartMult, reel.RateMaxMult, t * t * (3f - 2f * t));
     }
 
     /// <summary>The tape stops and the field plays on from here. She keeps the place and the
@@ -170,7 +168,6 @@ public partial class Pixolotl
     private void ResolveShift()
     {
         if (_state != TemporalState.ShiftRewind) return;
-        PixolotlDef def = CharacterTable.Pixolotl;
 
         float hpThen = CurrentHP;
         float back = 0f;
@@ -184,12 +181,12 @@ public partial class Pixolotl
         _shiftRun = null;
 
         GlobalPosition = ResolveSafeFramePosition(GlobalPosition);
-        float owed = def.ShiftHealShare * Mathf.Max(0f, hpThen - CurrentHP);
+        float owed = N.Skill1.HealShare * Mathf.Max(0f, hpThen - CurrentHP);
         if (owed > 0f) Heal(owed);                     // banked with the rest while her HP is held
-        CueBus.Emit(this, "shift.arrive", size: Units.Px(def.ShiftArrivalHalfM), magnitude: back);
+        CueBus.Emit(this, "shift.arrive", size: Units.Px(N.Skill1.Arrive.HalfSideM), magnitude: back);
         ApplyArrivalEffect();
         _frameTimer = 0f;
-        _recoveryTimer = def.ShiftRecovery;
+        _recoveryTimer = N.Skill1.RecoverySec;
         _state = TemporalState.ShiftRecovery;
         ReleaseShiftHp();                              // the bank lands; it may be the end of her
     }
@@ -225,14 +222,13 @@ public partial class Pixolotl
 
     private void ApplyArrivalEffect()
     {
-        PixolotlDef def = CharacterTable.Pixolotl;
-        float half = Units.Px(def.ShiftArrivalHalfM);
+        float half = Units.Px(N.Skill1.Arrive.HalfSideM);
         foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), Side))
         {
             Vector2 delta = foe.GlobalPosition - GlobalPosition;
             if (Mathf.Abs(delta.X) > half + foe.HitRadius || Mathf.Abs(delta.Y) > half + foe.HitRadius) continue;
-            float dealt = foe.TakeHit(new HitInfo(def.ShiftDamage, Vector2.Zero, 0f).FromRanged(this, "shift.arrive"), GlobalPosition);
-            foe.ApplyTrapped(def.ShiftTrapSeconds);
+            float dealt = foe.TakeHit(new HitInfo(N.Skill1.Arrive.Damage, Vector2.Zero, 0f).FromRanged(this, "shift.arrive"), GlobalPosition);
+            foe.ApplyTrapped(N.Statuses.Trap.DurationSec);
             ReportDamageDealt(dealt);
         }
         ShakeCamera(0.38f);

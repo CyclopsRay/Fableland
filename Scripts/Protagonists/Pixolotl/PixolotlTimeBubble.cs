@@ -46,6 +46,9 @@ public partial class PixolotlTimeBubble : Node2D
     private readonly List<Catch> _caught = new();
     private readonly List<Node2D> _bodies = new();
     private Pixolotl _owner;
+    /// <summary>The numbers of the Pixolotl who cast it, kept from <see cref="Begin"/>: it
+    /// finishes on them even when a Tab has taken her off the field.</summary>
+    private PixolotlNumbers _n;
     private CombatSide _side;
     private float _radius;
     private float _damageMultiplier = 1f;
@@ -63,8 +66,8 @@ public partial class PixolotlTimeBubble : Node2D
     {
         get
         {
-            if (Stage != Phase.Casting) return _radius;
-            float t = Mathf.Clamp(_age / Mathf.Max(0.0001f, CharacterTable.Pixolotl.UltCastSeconds), 0f, 1f);
+            if (Stage != Phase.Casting || _n == null) return _radius;
+            float t = Mathf.Clamp(_age / Mathf.Max(0.0001f, _n.Ult.CastSec), 0f, 1f);
             float body = Units.Px(1f);
             return Mathf.Lerp(body, _radius, 1f - (1f - t) * (1f - t));     // quick off her body, easing to the edge
         }
@@ -76,27 +79,28 @@ public partial class PixolotlTimeBubble : Node2D
     /// <summary>Everything it caught, bodies and shots (checks read it).</summary>
     public int CaughtCount => _run?.Members.Count ?? 0;
     /// <summary>Whether this bubble also catches what is of her side — never herself. The
-    /// game's switch is the table's (<see cref="PixolotlDef.UltTakesHerSide"/>: no); a check or
+    /// game's switch is her file's (<see cref="PixoUlt.TakesHerSide"/>: no); a check or
     /// a debug page may throw it on one bubble before it forms.</summary>
-    public bool TakesHerSide { get; set; } = CharacterTable.Pixolotl.UltTakesHerSide;
+    public bool TakesHerSide { get => _takesHerSide ?? (_n != null && _n.Ult.TakesHerSide); set => _takesHerSide = value; }
+    private bool? _takesHerSide;
 
     public void Begin(Pixolotl owner, float damageMultiplier)
     {
-        PixolotlDef def = CharacterTable.Pixolotl;
         _owner = owner;
+        _n = owner.Numbers;
         _side = owner.Side;
-        _radius = Units.Px(def.UltRadiusM);
+        _radius = Units.Px(_n.Ult.RadiusM);
         _damageMultiplier = damageMultiplier;
-        _tape = RewindTimeline.Ensure(owner, def.TapeSeconds);
+        _tape = RewindTimeline.Ensure(owner, _n.Passive.Tape.LengthSec);
         GlobalPosition = owner.FeedbackCenter;
-        CueBus.Emit(owner, "ult.cast", size: _radius, magnitude: def.UltCastSeconds);
+        CueBus.Emit(owner, "ult.cast", size: _radius, magnitude: _n.Ult.CastSec);
     }
 
     private bool OwnerHere => _owner != null && IsInstanceValid(_owner) && _owner.IsInsideTree() && !_owner.IsDefeated;
 
     public override void _PhysicsProcess(double delta)
     {
-        PixolotlDef def = CharacterTable.Pixolotl;
+        if (_n == null) return;        // not begun: nothing to grow
         float dt = (float)delta;
         _age += dt;
         _phaseAge += dt;
@@ -106,15 +110,15 @@ public partial class PixolotlTimeBubble : Node2D
             case Phase.Casting:
                 // Always centred on her. If she has left the field it finishes where it is.
                 if (OwnerHere) GlobalPosition = _owner.FeedbackCenter;
-                if (_age >= def.UltCastSeconds) Form();
+                if (_age >= _n.Ult.CastSec) Form();
                 break;
             case Phase.Caught:
                 if (_run == null || !_run.Active) { Finish(); break; }
-                if (_phaseAge >= def.UltCatchStunSeconds) Roll();
+                if (_phaseAge >= _n.Ult.CatchStunSec) Roll();
                 break;
             case Phase.Rewinding:
                 if (_run == null || !_run.Active || _run.Exhausted) { Finish(); break; }
-                _run.Rate = Pixolotl.ReelRate(_phaseAge);
+                _run.Rate = Pixolotl.ReelRate(_n.Skill1, _phaseAge);
                 break;
             case Phase.Over:
                 _fade = Mathf.Max(0f, 1f - _phaseAge / FadeSeconds);
@@ -134,13 +138,12 @@ public partial class PixolotlTimeBubble : Node2D
     /// <summary>The bubble is full: it catches what is inside it, here.</summary>
     private void Form()
     {
-        PixolotlDef def = CharacterTable.Pixolotl;
         Vector2 centre = GlobalPosition;
         Enter(Phase.Caught);
 
         // The tape takes them now and holds them still (Rate 0) through the stun.
         _run = _tape != null && IsInstanceValid(_tape)
-            ? _tape.Begin(new RewindOrder { Owner = this, MaxSeconds = def.UltRewindSeconds, WindsHp = true, Takes = Takes })
+            ? _tape.Begin(new RewindOrder { Owner = this, MaxSeconds = _n.Ult.RewindSec, WindsHp = true, Takes = Takes })
             : null;
 
         Node2D striker = OwnerHere ? _owner : null;
@@ -152,7 +155,7 @@ public partial class PixolotlTimeBubble : Node2D
                 // The stun is the tape's: it holds them still for those 0.5 s before it rolls. The
                 // hit itself lays none — a held body's clocks stand, so a stun timer set now
                 // would still be waiting, whole, when the rewind lets it go.
-                float dealt = body.TakeHit(new HitInfo(def.UltCatchDamage * _damageMultiplier, Vector2.Zero, 0f)
+                float dealt = body.TakeHit(new HitInfo(_n.Ult.CatchDamage * _damageMultiplier, Vector2.Zero, 0f)
                     .FromRanged(CueOwner, "ult.catch", striker), centre);
                 if (dealt > 0f && OwnerHere) _owner.ReportDamageDealt(dealt);
                 if (!IsInstanceValid(node) || body.CurrentHp <= 0f) continue;     // the catch itself finished it
@@ -166,13 +169,13 @@ public partial class PixolotlTimeBubble : Node2D
         // Only herself is not affected — and she gets back half of what those seconds cost her.
         if (OwnerHere && _tape != null && IsInstanceValid(_tape))
         {
-            _tape.PeekBack(_owner, def.UltRewindSeconds, out _, out RewindState then);
-            float owed = def.UltHealShare * Mathf.Max(0f, then.F0 - _owner.CurrentHP);
+            _tape.PeekBack(_owner, _n.Ult.RewindSec, out _, out RewindState then);
+            float owed = _n.Ult.HealShare * Mathf.Max(0f, then.F0 - _owner.CurrentHP);
             if (owed > 0f) _owner.Heal(owed);
         }
 
         CueBus.EmitAt(CueOwner, "ult.catch", centre, this, _side, variant: CaughtCount, size: _radius,
-            magnitude: def.UltCatchStunSeconds, ownerClass: CueOwners.Fighter);
+            magnitude: _n.Ult.CatchStunSec, ownerClass: CueOwners.Fighter);
     }
 
     /// <summary>What the bubble catches: whatever is on the tape, inside it, and not hers.</summary>
@@ -193,7 +196,6 @@ public partial class PixolotlTimeBubble : Node2D
     /// <summary>The stun is over: the tape starts to roll, and their HP is held from here.</summary>
     private void Roll()
     {
-        PixolotlDef def = CharacterTable.Pixolotl;
         Enter(Phase.Rewinding);
         foreach (Catch caught in _caught)
         {
@@ -202,7 +204,7 @@ public partial class PixolotlTimeBubble : Node2D
             caught.Banking = true;
         }
         CueBus.StartAt(CueOwner, "ult.rewind", this, GlobalPosition, _side, variant: _caught.Count, size: _radius,
-            magnitude: def.UltRewindSeconds, ownerClass: CueOwners.Fighter);
+            magnitude: _n.Ult.RewindSec, ownerClass: CueOwners.Fighter);
     }
 
     /// <summary>The rewind is over: everything goes on from where it stands, and what was
@@ -255,15 +257,15 @@ public partial class PixolotlTimeBubble : Node2D
 
     public override void _Draw()
     {
-        PixolotlDef def = CharacterTable.Pixolotl;
+        if (_n == null) return;
         float stroke = Units.ViewPx(3f);
 
         if (Stage == Phase.Casting)
         {
             // The first wave: out to the edge almost at once, then the edge stays marked.
-            float wave = Mathf.Clamp(_age / Mathf.Max(0.0001f, def.UltWaveSeconds), 0f, 1f);
+            float wave = Mathf.Clamp(_age / Mathf.Max(0.0001f, _n.Ult.WaveSec), 0f, 1f);
             float waveRadius = _radius * wave;
-            float settle = Mathf.Clamp((_age - def.UltWaveSeconds) / 0.25f, 0f, 1f);
+            float settle = Mathf.Clamp((_age - _n.Ult.WaveSec) / 0.25f, 0f, 1f);
             DrawArc(Vector2.Zero, waveRadius, 0f, Mathf.Tau, 72, new Color(TimeCyan, Mathf.Lerp(0.95f, 0.45f, settle)),
                 Mathf.Lerp(stroke * 2.5f, stroke, settle));
 
@@ -276,7 +278,7 @@ public partial class PixolotlTimeBubble : Node2D
 
         // Formed: the bubble stands where it caught, its rim turning backwards, and thins out.
         float left = Stage == Phase.Over ? _fade
-            : Stage == Phase.Rewinding && _run != null ? 1f - 0.5f * Mathf.Clamp(_run.Rewound / def.UltRewindSeconds, 0f, 1f)
+            : Stage == Phase.Rewinding && _run != null ? 1f - 0.5f * Mathf.Clamp(_run.Rewound / _n.Ult.RewindSec, 0f, 1f)
             : 1f;
         DrawCircle(Vector2.Zero, _radius, new Color(TimeCyan, 0.17f * left));
         DrawArc(Vector2.Zero, _radius, 0f, Mathf.Tau, 72, new Color(TimeCyan, 0.9f * left), stroke * 1.6f);
