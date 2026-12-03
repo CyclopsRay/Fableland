@@ -969,7 +969,7 @@ public static class SfxTable
         }).Vary(1, 0.15f, 1f).Voices(1, 0.12f, 85).Level(-3f, -7f).Keyed().When(FeedbackState.LowHp, -2f, 2f);
 
         // Her arrival on a Tab switch: a bubble closes round her (a sweep up, water), and bursts
-        // with a glassy ping when crowd control reaches her.
+        // with a glassy ping when it has taken a crowd control, or at the end of its time.
         Row(pixo, "arrival", 0.25f, (c, _, _) =>
         {
             c.Medium.Sweep(c, 0f, 0.16f, T(c, -5f), T(c, 12f), 0.55f);

@@ -9,6 +9,24 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.16** — **Pixolotl, round 3: the owner's answers** (2026-12-03, Fable). Merged `claude/v015-pixo-rewind-f62841`
+  (`8eedbb9`):
+  - **Shift no longer makes her invincible** ("Let's grain her a 40% dmg reduction for now"). While the tape rolls, a
+    blow deals 60 %, banked: her HP stands still and the net lands at her arrival, after her arrival heal is worked
+    out, so the tape never gives a rewind's blow back. A shove is void and a stun or trap does not take hold while
+    the tape drives her; a silence lands. The 0.12 s plant gets none of it (it can be let go for free).
+    `PixolotlDef.ShiftDamageReduction`.
+  - **The arrival bubble takes one crowd control** ("She should immune a CC, so the bubble burst"). The first stun of
+    0.3 s or more, trap or silence aimed at her does not land; the bubble is spent and bursts on her next frame
+    (20 within 1.3 m). Kept at 3 s: the switch cooldown is 12 s.
+  - **It bursts at the end of its 3 s too** ("After it enter its lifespan it also explode"), with the same 20.
+  - **The ultimate's trails and paper figures all stand as the bubble forms;** a figure reached by its body snaps,
+    folds edge-on and goes off in fourteen scraps of its colour (0.6 s, no sound).
+  - **Engine:** one hook, `CharacterController.ShrugsOff(CrowdControl, seconds)` (base: false), and
+    `RewindTimeline.ReachOf`.
+  - **Decisions S1–S10** are in `Docs/_handoff/pixo-rewind.md`. S6 is the one to look at: a realm's silence taken
+    by the bubble is off for that whole stay.
+  - **Checks:** 13 on the branch, incl. PixolotlKitCheck 75, BossFightCheck 490 (tape parts 1c and 1d), VfxCheck 1750.
 - **0.15.15** — **Cleopastar, round 3: the Duat's inside as the owner described it** (2026-12-03). Merged
   `claude/v015-cleo-121153` (`a30896d`). The owner: "No, the tesseract is incorrect … a camera tracing the main
   project position in the main realm … resized to 30% of the full screen. Its outliner is repeating the edge of

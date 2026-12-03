@@ -66,6 +66,9 @@ public sealed class PixolotlDef
     public float ShiftRateMax { get; init; }
     public float ShiftRampSeconds { get; init; }
     public float ShiftHealShare { get; init; }
+    /// <summary>The share of a blow the tape takes off while it has her (v0.15 round 3: she is
+    /// no longer invincible while she winds back).</summary>
+    public float ShiftDamageReduction { get; init; }
     public float ShiftArrivalHalfM { get; init; }
     public float ShiftDamage { get; init; }
     public float ShiftTrapSeconds { get; init; }
@@ -249,6 +252,7 @@ public static class CharacterTable
         ShiftRateMax = 1.5f,
         ShiftRampSeconds = 0.4f,
         ShiftHealShare = 0.5f,
+        ShiftDamageReduction = 0.4f,     // the owner, 2026-12-03: "a 40% dmg reduction for now"
         ShiftArrivalHalfM = 1.5f,
         ShiftDamage = 25f,
         ShiftTrapSeconds = 1f,

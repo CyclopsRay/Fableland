@@ -256,7 +256,7 @@ public partial class VfxCheck : Node
         ("pixolotl", CueOwners.Fighter, "e.overcharge", null),
         ("pixolotl", CueOwners.Fighter, "e.end", null),
         ("pixolotl", CueOwners.Fighter, "arrival", null),
-        ("pixolotl", CueOwners.Fighter, "arrival.pop", new[] { null, "cc" }),
+        ("pixolotl", CueOwners.Fighter, "arrival.pop", new[] { null, "cc", "end" }),
         ("pixolotl", CueOwners.Fighter, "ult.cast", null),
         ("pixolotl", CueOwners.Fighter, "ult.catch", null),
         ("pixolotl", CueOwners.Fighter, "ult.release", null),

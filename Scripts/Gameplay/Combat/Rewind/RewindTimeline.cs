@@ -338,6 +338,16 @@ public partial class RewindTimeline : Node2D
         return null;
     }
 
+    /// <summary>How far back, in ticks, the rewind <paramref name="owner"/> drives can carry
+    /// <paramref name="node"/> in all: its own limit, or the thing's beginning if that is
+    /// nearer. 0 when that rewind does not have it. For whoever shows a rewind.</summary>
+    public float ReachOf(Node owner, Node2D node)
+    {
+        Track track = Find(node);
+        if (track?.Run == null || track.Late || track.Gone || !ReferenceEquals(track.Run.Owner, owner)) return 0f;
+        return Mathf.Min(track.Run.MaxTicks, Mathf.Max(0, track.Count - 1));
+    }
+
     /// <summary>Whether a rewind is winding <paramref name="node"/> back now.</summary>
     public bool IsWinding(Node2D node)
     {

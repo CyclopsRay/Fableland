@@ -19,11 +19,12 @@ using Godot;
 /// - <b>reach</b>: a foe whose top passes 0.75 m under a level bubble — outside the drawn bubble
 ///   (0.45 m), inside its foe trigger (1 m) — is hit once, by a ranged hit named
 ///   <c>pixolotl / ba.bubble</c>.
-/// - <b>arrival</b> (the owner's, 2026-12-02): switched in, she wears a bubble that soaks 75 %
-///   of what would reach her HP, falling in a straight line to 0 over 3 s; an ordinary hit and
-///   a shove leave it up; crowd control — a stun of 0.3 s or more, a trap, a silence — still
-///   lands and bursts it for a bubble's 20 on the foe it touches, not the one 6 m away; left
-///   alone it is simply gone after 3 s.
+/// - <b>arrival</b> (the owner's, 2026-12-02 and -03): switched in, she wears a bubble that
+///   soaks 75 % of what would reach her HP, falling in a straight line to 0 over 3 s; an
+///   ordinary hit and a shove leave it up; the first crowd control — a stun of 0.3 s or more,
+///   a trap, a silence — does not land: the bubble takes it and bursts for a bubble's 20 on
+///   the foe it touches, not the one 6 m away, and the next one lands; left alone it bursts
+///   the same way at the end of its 3 s.
 /// - <b>float</b>: her jump still peaks at 8 m, but she floats down (about 0.75 s instead of
 ///   0.5); holding Down she drops at full gravity; on the ground her sprite hovers.
 /// - <b>ult</b> (the owner's design, 2026-12-02): with less than a full ring the press does
@@ -244,9 +245,10 @@ public partial class PixolotlKitCheck : Node2D
 
     // ---------------------------------------------------------------- arrival
 
-    /// <summary>Her Tab arrival (the owner, 2026-12-02): a bubble that soaks 75 % of a blow as it
-    /// forms and nothing after 3 s, and bursts for a bubble's 20 on the first crowd control —
-    /// a real stun, a trap or a silence; never on an ordinary hit or a shove.</summary>
+    /// <summary>Her Tab arrival (the owner, 2026-12-02 and -03): a bubble that soaks 75 % of a
+    /// blow as it forms and nothing after 3 s; it takes the first crowd control — a real stun,
+    /// a trap or a silence, never an ordinary hit or a shove — which does not land, and bursts
+    /// for a bubble's 20; left alone it bursts the same way at the end of its 3 s.</summary>
     private async Task ProbeArrival()
     {
         await NewStage();
@@ -287,16 +289,20 @@ public partial class PixolotlKitCheck : Node2D
         await Frames(3);
         Expect(her.ArrivalBubbleUp && Raised("arrival.pop", cues) == 0, "arrival: a shove burst the bubble — a shove is not crowd control");
 
-        // Crowd control: a real stun. The bubble bursts at once, for a bubble's damage, on what
-        // it touches; the stun still lands.
+        // Crowd control: a real stun. The bubble takes it — the stun does not land, the hit's
+        // damage does (soaked) — and bursts for a bubble's damage on what it touches.
         await Ticks(55);                                   // her i-frames after the shove
         float nearHp = near.CurrentHp, farHp = far.CurrentHp;
+        soak = her.ArrivalSoak;
+        hp = her.CurrentHP;
         her.TakeHit(new HitInfo(10f, Vector2.Zero, 0.5f), at + new Vector2(-M(1f), 0f));
+        lost = hp - her.CurrentHP;
+        Expect(!her.ArrivalBubbleUp && her.ArrivalSoak == 0f, "arrival: a 0.5 s stun did not spend the bubble at once");
+        Expect((her.FeedbackState & FeedbackState.Stunned) == 0, "arrival: the stun landed on her — the bubble takes the first crowd control (the owner, 2026-12-03)");
+        Expect(soak > 0.05f && Mathf.Abs(lost - 10f * (1f - soak)) < 0.3f, $"arrival: the stunning blow's own 10 must still land, soaked {soak:P0}: it took {lost:0.##} HP");
         await Frames(3);
         await Shot("arrival_02");
-        Expect(!her.ArrivalBubbleUp, "arrival: a 0.5 s stun did not burst the bubble");
-        Expect(RaisedTagged("arrival.pop", "cc", cues) == 1, "arrival: the burst was not raised once, tagged cc");
-        Expect((her.FeedbackState & FeedbackState.Stunned) != 0, "arrival: the stun that burst the bubble did not land on her");
+        Expect(RaisedTagged("arrival.pop", "cc", cues) == 1 && Raised("arrival.pop", cues) == 1, "arrival: the burst was not raised once, tagged cc");
         Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, def.ArrivalPopDamage),
             $"arrival: the foe touching the bubble lost {nearHp - near.CurrentHp:0.#} HP, not {def.ArrivalPopDamage}");
         Expect(Mathf.IsEqualApprox(farHp, far.CurrentHp), "arrival: the burst reached a foe 6 m away");
@@ -304,38 +310,54 @@ public partial class PixolotlKitCheck : Node2D
         foreach (HitCue hit in _hits)
             named |= ReferenceEquals(hit.Victim, near) && hit.AttackOwner == "pixolotl" && hit.AttackAction == "arrival.pop" && hit.Ranged;
         Expect(named, "arrival: the burst's hit is not a ranged pixolotl / arrival.pop");
+        // One crowd control only: the next stun lands, and nothing soaks its blow.
         await Ticks(40);
         hp = her.CurrentHP;
-        her.TakeHit(new HitInfo(30f, Vector2.Zero), at);
+        her.TakeHit(new HitInfo(30f, Vector2.Zero, 0.5f), at);
         Expect(Mathf.Abs(hp - her.CurrentHP - 30f) < 0.01f, $"arrival: after the burst a 30 blow took {hp - her.CurrentHP:0.#} HP");
+        Expect((her.FeedbackState & FeedbackState.Stunned) != 0, "arrival: with the bubble gone a 0.5 s stun must land — it takes one crowd control only");
+        await Ticks(40);
 
-        // A trap, and a silence, are crowd control too.
+        // A trap is crowd control too: taken, and the next one lands.
         cues = _cues.Count;
         her.NotifySwitchedIn();
         await Frames(2);
         her.ApplyTrapped(0.4f);
+        Expect(!her.Trapped && !her.ArrivalBubbleUp, $"arrival: the bubble must take a trap (trapped {her.Trapped}, bubble still up {her.ArrivalBubbleUp})");
         await Frames(3);
-        Expect(!her.ArrivalBubbleUp && RaisedTagged("arrival.pop", "cc", cues) == 1, "arrival: being Trapped did not burst the bubble");
+        Expect(RaisedTagged("arrival.pop", "cc", cues) == 1, "arrival: taking a trap did not burst the bubble");
+        her.ApplyTrapped(0.2f);
+        Expect(her.Trapped, "arrival: with the bubble gone a trap must land");
         await Ticks(40);
+
+        // And a silence.
         cues = _cues.Count;
         her.NotifySwitchedIn();
         await Frames(2);
         her.SetSilenced("kit-check", true);
+        Expect(!her.Silenced && !her.ArrivalBubbleUp, $"arrival: the bubble must take a silence (silenced {her.Silenced}, bubble still up {her.ArrivalBubbleUp})");
         await Frames(3);
-        Expect(!her.ArrivalBubbleUp && RaisedTagged("arrival.pop", "cc", cues) == 1, "arrival: being silenced did not burst the bubble");
+        Expect(RaisedTagged("arrival.pop", "cc", cues) == 1, "arrival: taking a silence did not burst the bubble");
+        her.SetSilenced("kit-check", true);
+        Expect(her.Silenced, "arrival: with the bubble gone a silence must land");
         her.SetSilenced("kit-check", false);
 
-        // Left alone it is spent after its 3 s: gone, without a burst.
+        // Left alone it bursts at the end of its 3 s, with the same 20 on what it touches.
         cues = _cues.Count;
         nearHp = near.CurrentHp;
+        farHp = far.CurrentHp;
         her.NotifySwitchedIn();
-        await Ticks(Mathf.CeilToInt(def.ArrivalBubbleSeconds * 60f) + 8);
+        await Ticks(Mathf.CeilToInt(def.ArrivalBubbleSeconds * 60f) - 12);
+        Expect(her.ArrivalBubbleUp && Raised("arrival.pop", cues) == 0, "arrival: an untouched bubble burst before its 3 s were over");
+        await Ticks(20);
         await Frames(2);
-        Expect(!her.ArrivalBubbleUp && Raised("arrival.pop", cues) == 0 && Raised("arrival.end", cues) == 1,
-            "arrival: an untouched bubble must be gone after its time, without a burst");
-        Expect(Mathf.IsEqualApprox(nearHp, near.CurrentHp), "arrival: a bubble that ran out hurt the foe beside her");
+        await Shot("arrival_03");
+        Expect(!her.ArrivalBubbleUp && RaisedTagged("arrival.pop", "end", cues) == 1 && Raised("arrival.pop", cues) == 1,
+            "arrival: an untouched bubble must burst once at the end of its time, tagged end (the owner, 2026-12-03)");
+        Expect(Mathf.IsEqualApprox(nearHp - near.CurrentHp, def.ArrivalPopDamage) && Mathf.IsEqualApprox(farHp, far.CurrentHp),
+            $"arrival: the end-of-time burst took {nearHp - near.CurrentHp:0.#} HP from the foe touching the bubble (a bubble's {def.ArrivalPopDamage:0}) and {farHp - far.CurrentHp:0.#} from the one 6 m away");
         Expect(her.ArrivalSoak == 0f, "arrival: with no bubble she still soaks damage");
-        GD.Print($"  pixolotl arrival soak {def.ArrivalSoakStart:P0} → 0 over {def.ArrivalBubbleSeconds:0.#} s · bursts on a stun of {def.ArrivalCcStunSeconds:0.##} s or more, a trap or a silence · {def.ArrivalPopDamage:0} damage");
+        GD.Print($"  pixolotl arrival soak {def.ArrivalSoakStart:P0} → 0 over {def.ArrivalBubbleSeconds:0.#} s · takes one stun of {def.ArrivalCcStunSeconds:0.##} s or more, trap or silence and bursts · bursts at its end too · {def.ArrivalPopDamage:0} damage");
         Retire(her, pad);
     }
 

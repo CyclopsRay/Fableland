@@ -200,6 +200,29 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Pixolotl's round 3 — five caveats (v0.15.16, the `pixo-rewind` session, landed; the owner's review answers)
+- **What a rewind has un-happened must be dropped by whoever keyed data to it.** A second ultimate would
+  have shown, and at once used up, paper figures of moments the first one had wound back past: their marks
+  lay *ahead* of where the body now stood on its tape. Whatever stamps a mark with
+  `RewindTimeline.SerialOf(node)` drops, when a rewind ends, every mark whose serial is greater than the
+  node's serial now. A thing's serial falls when it is wound back, so the stretch in between has not happened.
+- **A probe that counts ticks to something `_Process` does is counting frames.** "In the plant a blow must
+  land whole" failed once: the probe pressed Shift, waited two physics ticks and assumed she had planted,
+  but a slow main-loop turn runs two physics ticks before her next `_Process` reads the press. Wait for the
+  state, never a tick count; when the state is shorter than a long frame (the plant is 0.12 s), act only if it
+  was seen, and log when it was not. (A cousin of v0.15.12's cooldown-length caveat.)
+- **What a kit does about crowd control must not act inside the call that brought it.**
+  `CharacterController.ShrugsOff` is asked from inside `TakeHit`, `ApplyTrapped` and `SetSilenced`, the last
+  from a realm's loop over its members. A burst dealt there would hit, and maybe kill, bodies in the middle of
+  someone else's enumeration. The hook only marks the bubble spent; her next `_Process` deals the burst.
+- **A reduction or an immunity granted at the press of a wind-up that can be let go for free is free.**
+  Shift's 0.12 s plant costs nothing if released; round 2's invincibility from the press could be had by
+  tapping. Grant it when the cooldown starts.
+- **A crab takes double from above, and "above" is where the hit's source is.** The ultimate's catch reads
+  40, not 20, on a crab at her feet: `CrabFoe.IncomingDamageMult` doubles a hit whose source lies in a 60°
+  cone over it, and the catch's source is the bubble's centre, her chest. A probe that expects 20 uses a foe
+  beside her, or a dummy.
+
 ### Cleopastar's round 3 — two caveats (v0.15.15, the `cleo` session, landed; the owner's review answers)
 - **A delayed effect needs only what it shows of the past.** The Duat's stripes show a view's edge
   0.1–2.1 s back, so keep the four edge lines of each past frame (a 21-row ring texture, read back at
