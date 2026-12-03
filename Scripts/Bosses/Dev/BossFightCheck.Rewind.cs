@@ -19,6 +19,10 @@ using Fableland.Realms;
 ///    moment and then flies on exactly as it did. Half the HP she lost since comes back.
 /// 1b. <b>The switch's third value.</b> With Shift on her own things only, her bubbles are
 ///    wound back and a team-mate's seed flies on.
+/// 1c. <b>The hits count.</b> While the tape rolls she is not invincible: a blow takes 60 %,
+///    is banked and lands at her arrival, which gives back half of what she had lost before
+///    the tape rolled and none of the rewind's own blows; a shove, a stun and a trap do
+///    nothing to her meanwhile; in the plant before the roll a blow lands whole.
 /// 2. <b>Let go early.</b> She stops part-way along her own path, and the tape behind her is
 ///    shorter by what was wound.
 /// 3. <b>The tape's own end.</b> On the field longer than the tape, she goes back the tape's
@@ -75,6 +79,10 @@ public partial class BossFightCheck
 
         stage = BuildStage(0f, 6000f * Dp);
         await TapeOwnThingsOnly(stage, tape);
+        await Strike(stage);
+
+        stage = BuildStage(0f, 6000f * Dp);
+        await TapeHitsCount(stage, tape);
         await Strike(stage);
 
         stage = BuildStage(0f, 6000f * Dp);
@@ -374,6 +382,87 @@ public partial class BossFightCheck
         Expect(!seedHeld && seedTicks >= 20 && seedFlew == seedTicks,
             $"{T}: a team-mate's seed must fly on with the switch on her own things (held {seedHeld}; it went forward in {seedFlew} of {seedTicks} ticks)");
         Expect(!her.Rewinding && !tape.Rewinding, $"{T}: let go, her Shift did not end");
+        pad.ReleaseAll();
+        _pads.Remove(pad);
+    }
+
+    // ---------------------------------------------------------------- 1c. the hits count
+
+    /// <summary>The owner, 2026-12-03: "She shouldn't be invincible while rewinding. Let's
+    /// grant her a 40% dmg reduction for now." While the tape rolls a blow takes 60 % and is
+    /// banked: her HP stands still, and what she took lands when the tape stops — less the half
+    /// she gets back of what she had lost BEFORE it rolled, never of the rewind's own blows. A
+    /// shove does not move her off her path; a stun and a trap do not take hold. In the plant
+    /// before the tape rolls she is an ordinary body: a blow lands whole.</summary>
+    private async Task TapeHitsCount(Node2D stage, RewindTimeline tape)
+    {
+        const string T = "the tape (hits count)";
+        PixolotlDef def = CharacterTable.Pixolotl;
+        var herPath = new List<Vector2>();
+        Pixolotl her = PadPixolotl(stage, 3000f * Dp, out VirtualPad pad);
+        async Task Go(int ticks)
+        {
+            for (int i = 0; i < ticks; i++) { herPath.Add(her.GlobalPosition); await Ticks(1); }
+        }
+
+        pad.Hold(ControlAction.MoveRight);
+        await Go(60);
+        float hpFull = her.CurrentHP;
+        her.TakeHit(new HitInfo(40f, Vector2.Zero, 0f), her.GlobalPosition + Vector2.Left);     // before the rewind
+        float lostBefore = hpFull - her.CurrentHP;
+        Expect(Mathf.Abs(lostBefore - 40f) < 0.01f && !her.HpHeld, $"{T}: outside a rewind a 40 blow took {lostBefore:0.#} HP (the probe's premise)");
+        await Go(50);
+        pad.ReleaseAll();
+
+        // The plant: Shift pressed, the tape not rolling yet. A blow lands whole and at once.
+        pad.Hold(ControlAction.Skill1);
+        await Go(2);
+        float hpPlanted = her.CurrentHP;
+        bool planted = !her.Rewinding && her.ControlsLocked;
+        her.TakeHit(new HitInfo(10f, Vector2.Zero, 0f), her.GlobalPosition + Vector2.Left);
+        Expect(planted && Mathf.Abs(hpPlanted - her.CurrentHP - 10f) < 0.01f && !her.HpHeld,
+            $"{T}: in the plant before the tape rolls a 10 blow must land whole and at once (planted {planted}, took {hpPlanted - her.CurrentHP:0.#}, held {her.HpHeld})");
+        lostBefore += hpPlanted - her.CurrentHP;
+        float hpBefore = her.CurrentHP;
+        for (int i = 0; i < 40 && !her.Rewinding; i++) await Go(1);
+        herPath.Add(her.GlobalPosition);            // where she stood when the tape took her
+        Expect(her.Rewinding, $"{T}: Shift held for 40 ticks, and the tape is not running back");
+        if (!her.Rewinding) return;
+        await Ticks(6);
+
+        // A heavy blow while the tape has her: 100, a shove, a 2 s stun; then a trap.
+        her.TakeHit(new HitInfo(100f, new Vector2(Units.Px(20f), -Units.Px(10f)), 2f), her.GlobalPosition + Vector2.Left);
+        her.ApplyTrapped(2f);
+        float taken = 100f * (1f - def.ShiftDamageReduction);
+        Expect(her.HpHeld && Mathf.Abs(her.HpBanked + taken) < 0.01f && Mathf.IsEqualApprox(her.CurrentHP, hpBefore),
+            $"{T}: a 100 blow while the tape has her must be banked at {taken:0} and leave her HP where it stood (banked {her.HpBanked:0.#}, HP {her.CurrentHP:0.#} of {hpBefore:0.#}, held {her.HpHeld})");
+        Expect(!her.Trapped, $"{T}: a trap took hold of her while the tape had her");
+
+        // Held until the tape has gone back past the first blow, so that its half comes back.
+        float worstOff = 0f;
+        for (int i = 0; i < 200 && her.Rewinding && her.ShiftRewound < 1.5f; i++)
+        {
+            await Ticks(1);
+            if (!her.Rewinding) break;
+            worstOff = Mathf.Max(worstOff, OnPath(herPath, her.GlobalPosition).Off);
+        }
+        Expect(her.Rewinding && her.ShiftRewound >= 1.5f, $"{T}: the tape wound {her.ShiftRewound:0.00} s back before it stopped (the probe needs 1.5 s)");
+        Expect(worstOff < 0.75f, $"{T}: shoved while the tape had her, she was {worstOff:0.00} px off her own path — a shove cannot move her");
+        Expect(Mathf.IsEqualApprox(her.CurrentHP, hpBefore), $"{T}: her HP moved while the tape had her ({her.CurrentHP:0.#} of {hpBefore:0.#})");
+        pad.ReleaseAll();
+        for (int i = 0; i < 20 && her.Rewinding; i++) await Ticks(1);
+
+        // The arrival: half of what she had lost before the tape rolled, and the whole of the bank.
+        float expected = hpBefore + def.ShiftHealShare * lostBefore - taken;
+        Expect(!her.HpHeld && Mathf.Abs(her.CurrentHP - expected) < 0.5f,
+            $"{T}: she had lost {lostBefore:0.#} before the tape rolled and took {taken:0.#} while it had her: she must arrive at {expected:0.#} (half of the first back, the second whole), not {her.CurrentHP:0.#}");
+
+        // Not stunned, not trapped: 0.4 s after the arrival she fires.
+        await Ticks(24);
+        pad.Tap(ControlAction.Attack);
+        await Ticks(8);
+        Expect(LiveBubbles(GetTree()) > 0 && !her.Trapped,
+            $"{T}: a 2 s stun laid on her while the tape had her must not hold her after it ({LiveBubbles(GetTree())} bubbles fired, trapped {her.Trapped})");
         pad.ReleaseAll();
         _pads.Remove(pad);
     }
