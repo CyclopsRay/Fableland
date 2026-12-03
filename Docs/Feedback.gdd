@@ -401,8 +401,8 @@ the tape, as the world.
 | `world` · `rewind` | **loop**, sourced from the timeline | at the driver · magnitude = tape seconds available | *RewindTimeline.Begin → End* — the whole view's treatment listens to this one (`RewindTapeView`) |
 | `world` · `rewind.unspawn` | one-shot | where a shot wound back past its launch was born | *RewindTimeline.Unspawn* (Shift's rewind or the ultimate's) |
 | `pixolotl` · `ult.cast` | one-shot, on her | size = the radius the bubble will land with (8 m) · magnitude = the cast's seconds (1.5) | *PixolotlTimeBubble.Begin* (the press) |
-| `pixolotl` · `ult.catch` | one-shot, at the bubble | variant = how many things it caught · size = its radius · magnitude = the hold's seconds (0.5); class `fighter` | *PixolotlTimeBubble.Form*; each caught body's 20 is a ranged hit named `ult.catch` |
-| `pixolotl` · `ult.rewind` | **loop**, sourced from the bubble | variant = bodies caught · size = its radius · magnitude = the seconds wound (3) | *PixolotlTimeBubble.Roll → Finish / _ExitTree* — `RewindEchoView` shows the trails and paper-cut figures while it runs |
+| `pixolotl` · `ult.catch` | one-shot, at the bubble | variant = how many things it caught · size = its radius · magnitude = the hold's seconds (0.5); class `fighter` | *PixolotlTimeBubble.Form*; each caught body's 20 is a ranged hit named `ult.catch`. `RewindEchoView` lays out the trails and stands up every paper-cut figure on this cue (v0.15 round 3) |
+| `pixolotl` · `ult.rewind` | **loop**, sourced from the bubble | variant = bodies caught · size = its radius · magnitude = the seconds wound (3) | *PixolotlTimeBubble.Roll → Finish / _ExitTree* — while it runs `RewindEchoView` uses up each figure as its body is wound back to it; its stop (or `ult.release`) fades what is left |
 | `pixolotl` · `ult.release` | one-shot, at the bubble | variant = bodies caught · magnitude = tape seconds wound back | *PixolotlTimeBubble.Finish* |
 | `pixolotl` · `ult.shell.pop` | one-shot, class `projectile` | at each caught body's shell · size = its radius | *PixolotlTimeBubble.LetGo* |
 
@@ -417,8 +417,8 @@ every melee hit, to note the frame that body showed — the ultimate's paper-cut
 
 Her volley (`ba.volley`), the bubble's named hit `ba.bubble`, its pop (`ba.bubble.pop`, tag `expire`
 for one that lived out its life), E (`e.cast`, the `e.overcharge` loop, `e.end`), and Burbuja de
-Llegada (her Tab arrival: `arrival`; `arrival.pop`, tag `cc`, with its named hit, when crowd control
-bursts it; `arrival.end` when it runs out). The full table — cue, VFX, sound — is `Docs/Pixolotl.gdd`
+Llegada (her Tab arrival: `arrival`; `arrival.pop` with its named hit — tag `cc` when the bubble has
+taken a crowd control, tag `end` when it bursts at the end of its 3 s). The full table — cue, VFX, sound — is `Docs/Pixolotl.gdd`
 "Presentation (v0.15)"; Shift's and the ultimate's cues are §6.7.
 
 ### 6.9 Cleopastar — owner `cleopastar` (v0.15.5, `Docs/Cleopastar.gdd` v3.0)

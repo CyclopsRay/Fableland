@@ -1,4 +1,4 @@
-# Pixolotl — GDD v1.6
+# Pixolotl — GDD v1.7
 
 > **Godot rework of the Unity kit.** All distances use metres and all ordinary
 > timing uses seconds. Pixolotl additionally owns a **local time rate**; rules that
@@ -178,12 +178,16 @@ every shot of her side travel back along their own paths, in step** — her bubb
 another protagonist fired before the Tab that brought her in — as a tape being rewound: in
 motion through every point they passed, never in jumps. She lets go where she wants to go on
 from. Foes, bosses, their shots and the world's waves **stay in the present**: they go on
-moving and striking while she winds back (she is invincible meanwhile).
+moving and striking while she winds back — and their blows count. She is **not invincible**
+while she rewinds: a blow takes 40 % less, and nothing can shove, stun or hold her (below).
 
 > The owner, 2026-12-02: *"It's too overpower if she can also rewind enemies using only
 > shift. Let's refrain "everything" to "everything related to her". About rewinding
 > everything, we won't waste this skill - we'll make it as her ult."* Rewinding everything is
 > now her ultimate's work (below).
+>
+> The owner, 2026-12-03: *"She shouldn't be invincible while rewinding. Let's grain her a 40%
+> dmg reduction for now."*
 
 | Parameter | Value |
 |---|---:|
@@ -196,22 +200,53 @@ moving and striking while she winds back (she is invincible meanwhile).
 | Arrival damage | 25 |
 | Arrival area | centered 3 m × 3 m square |
 | Arrival control | Trapped for 1 s |
-| Heal | 50% of the HP she has lost since the point she arrives at |
+| While the tape rolls | A blow takes **40 % less**; her HP stands still and what she takes lands at her arrival; no shove, stun or trap takes hold |
+| Heal | 50% of the HP she had lost between the point she arrives at and the moment the tape started to roll |
 | Recovery | 0.25 s, vulnerable and input-locked |
 
 ### The hold
 
-1. **Press.** She plants: invincible, unable to move, every other input banned. For the
-   0.12 s catch nothing moves yet; letting go inside it cancels with no cooldown and no
-   arrival.
+1. **Press.** She plants: unable to move, every other input banned — and, for this moment,
+   an ordinary body: a blow lands whole, a stun takes hold. For the 0.12 s catch nothing
+   moves yet; letting go inside it cancels with no cooldown and no arrival.
 2. **The tape rolls.** The cooldown starts. She and her side's shots stop being recorded and
    run back: slowly off the catch (0.4 tape seconds per second), up to 1.5× after 0.4 s, all
-   at that one speed. Everything else plays on.
+   at that one speed. Everything else plays on. From here to her arrival she takes 40 %
+   less and her HP is held (below).
 3. **Let go — or run out.** The tape stops where it is. It also stops by itself when her own
    stretch runs out: at the tape's 3 s, or at the moment she showed up.
 4. **Arrival.** What was wound goes on from the point it stands at, with the motion it had
-   there (below). She is no longer invincible and enters the 0.25 s recovery, unable to
-   move, attack or cast.
+   there (below). Her heal is paid, what she took while the tape had her lands, and she
+   enters the 0.25 s recovery, unable to move, attack or cast — an ordinary body again.
+
+### Hit while she winds back (v1.7)
+
+Shift is no longer a way out of everything: the field plays on, and it can hurt her.
+
+| | In the 0.12 s plant | While the tape rolls | In the 0.25 s recovery |
+|---|---|---|---|
+| A blow's damage | whole, at once | **60 %**, banked: her HP stands still and the net lands at her arrival | whole, at once |
+| A shove | lands | void — the tape is placing her body, and her arrival gives her the motion she had at that point of her path | lands |
+| A stun, a trap | takes hold (its clock runs on while she rewinds) | **does not take hold** | takes hold |
+| A silence | lands — it never stops a skill under way | the same | the same |
+
+- **The hits count.** While the tape rolls every change to her HP is banked — damage at
+  60 %, healing whole — and lands when the tape stops. Her arrival heal is worked out first,
+  from the HP she had when the tape started to roll: it gives back half of what she had lost
+  *before* that and nothing of the rewind's own blows. If the net takes her to nothing she
+  dies at her arrival; she cannot die in the middle of the tape.
+- **Why control does nothing.** A rewind is her body played backwards along a path it has
+  already taken: there is nothing for a stun or a trap to hold, and one that waited for her
+  arrival would punish her afterwards for a blow whose damage she has already paid. So the
+  rule is: *damage counts, control does not.* (The other reading — crowd control breaks the
+  rewind — would make Shift a coin-toss against any boss that stuns.)
+- **Not in the plant.** The reduction, the hold and the rest start when the tape starts to
+  roll. If they began at the press, tapping Shift — the plant can be let go at no cost —
+  would be a free answer to every stun.
+- **With her arrival bubble** (she can Tab in and Shift at once) the two reductions multiply:
+  a blow as the bubble forms costs her 25 % × 60 % = 15 %. Crowd control the tape shrugs off
+  is not what the bubble is spent on.
+- A hit on her shows its number and raises its cues as it lands; only her HP bar waits.
 
 ### What Shift takes
 
@@ -347,7 +382,7 @@ Shift, or Shift recovery, so a body swap cannot escape their commitments.
 
 ---
 
-## Ultimate — CAMINO DE CEMPASÚCHIL (the owner's design, v0.15; the name is a proposal)
+## Ultimate — CAMINO DE CEMPASÚCHIL (the owner's design, v0.15)
 
 > The owner, 2026-12-02: *"the ult needs 1.5s to cast. First, a very fast wave emerge from
 > her, to 8 radium (always center by her). Within 1.5s, a bubble rapidly grow from her body
@@ -362,7 +397,7 @@ Shift, or Shift recovery, so a body swap cannot escape their commitments.
 > 50% of the HP lost during 3s. Rewind only track position and HP for now, doesn't track
 > skill's CD, ammo or ult charge. Dead thing cannot be rewinded."*
 >
-> **The name is a proposal.** On Día de Muertos a path of marigold petals — *cempasúchil* —
+> **The name** (mine; kept by the owner, 2026-12-03). On Día de Muertos a path of marigold petals — *cempasúchil* —
 > is laid so the dead can find the way back. The ultimate lays that path for everything it
 > catches: each thing walks its own trail back, marked in cut paper. Shorter alternatives:
 > **EL REGRESO** (the return), **MARCHA ATRÁS** (reverse gear). Tiempo Muerto (v0.15.4's
@@ -403,11 +438,18 @@ Shift, or Shift recovery, so a body swap cannot escape their commitments.
 6. **Only she is not affected** — and what is hers: her bubbles, a team-mate's shots, a
    loose DD play on, so the team's fire keeps landing on what is helpless. As the bubble
    forms she gets back half the HP she lost over the last 3 s.
-7. **Trails and figures.** When the rewind starts, each caught thing's path is laid down as
-   a ribbon of cut paper. Wherever a caught body *used something* in those 3 s — a basic
-   attack, a skill, a foe's attack tell, a blow of its own — the frame its sprite showed
-   appears there as the body is carried back past that moment: that frame's shape, flat, in
-   a colour drawn at random, no detail.
+7. **Trails and figures.** As the bubble forms — the moment the caught are knocked still —
+   each caught thing's path is laid down as a ribbon of cut paper, and wherever a caught
+   body *used something* in the 3 s ahead of it — a basic attack, a skill, a foe's attack
+   tell, a blow of its own — the frame its sprite showed stands up there: that frame's
+   shape, flat, in a colour drawn at random, no detail. All of them at once (they open
+   upward one after another, 0.03 s apart), so the whole way back can be read before
+   anything moves. When the tape carries a body back to one of its figures the figure is
+   **used up**: it snaps bright and a little larger, folds shut on its own middle like a
+   flag turned edge-on, and its paper goes off in fourteen scraps of its own colour — 0.6 s
+   in all — and it is gone. (The owner, 2026-12-03: *"At the time the ult is formed, and all
+   foes are knocked over, the trail and their attack paper figure shows up. When the foes
+   rewind to the figure, it has a visual effect"*.)
 8. **Not caught:** herself and what is hers; anything invincible; props that take hits but
    are not bodies (a bell, a breakable, Māra's images); another realm's bodies (1250 m off);
    the dead — nothing comes back to life.
@@ -447,9 +489,9 @@ bubble on each caught body); `RewindEchoView` (trails and figures). Cues `ult.ca
 |---|---|---|---|
 | Passive | Tiempo de Papel Picado | 3 s of tape; a flag every 0.3 local-time s | Her path of the last 3 s, strung as a garland: the visible rewind route. |
 | BA | Branquias | 0.3 local-time s / 0.9 reload | Six non-aimed bubbles spread for 1.5 s, then rise; 20 damage and persistent on foe contact. |
-| Shift | RANIBOBER | 15 local-time s / up to 3 s of tape | Invulnerable held rewind of herself and every shot of her side; foes stay in the present; release heals her and roots a 3 m × 3 m area. |
+| Shift | RANIBOBER | 15 local-time s / up to 3 s of tape | Held rewind of herself and every shot of her side; foes stay in the present and their blows count at 60 % (banked to her arrival; no shove, stun or trap takes hold); release heals her and roots a 3 m × 3 m area. |
 | E | SOBRECARGA | 10 local-time s / ≤3 real-time s | Click for 1.5× local time until 10 flags are hung or the safety limit. |
-| Ult | Camino de Cempasúchil (name **proposed**) | the full ring / 1.5 s cast | A bubble to 8 m: what it catches takes 20, is held 0.5 s and wound back 3 s with its HP held and wound down only; she heals half of what she lost in 3 s. |
+| Ult | Camino de Cempasúchil | the full ring / 1.5 s cast | A bubble to 8 m: what it catches takes 20, is held 0.5 s and wound back 3 s with its HP held and wound down only; she heals half of what she lost in 3 s. |
 
 ---
 
@@ -458,15 +500,19 @@ bubble on each caught body); `RewindEchoView` (trails and figures). Cues `ult.ca
 > The owner, 2026-12-02: *"on landing, she gain a bubble that reduce 75% to 0% dmg over 3s.
 > If she receive a CC (crowd control) the bubble explode immediately and deal 20 dmg (just
 > like a normal bubble do)"*. This replaces v0.15.4's bubble that swallowed one hit whole.
+>
+> The owner, 2026-12-03: *"She should immune a CC, so the bubble burst. If you think 3s
+> immunity is too long, we can change to 2s."* and *"After it enter its lifespan it also
+> explode"*.
 
 | Parameter | Value |
 |---|---:|
 | Trigger | Switched in by Tab (not a fight's first spawn) |
 | Bubble | 2.6 m across, round her, for **3 s** (world time) |
 | Soak | **75 %** of every blow as it forms, falling in a straight line to **0 %** at 3 s |
-| Bursts on | The first **crowd control** she receives — at once (her next frame) |
+| Takes | The first **crowd control** aimed at her: it **does not land**, and the bubble bursts at once (her next frame) |
 | Burst damage | **20**, ranged (`arrival.pop`), to every foe the bubble touches — a bubble's damage |
-| Left alone | Gone after its 3 s, without a burst |
+| Left alone | It bursts the same way at the end of its 3 s |
 
 She lands in one of her bubbles. It takes its share of everything that would reach her HP —
 a hit, a hazard's tick, a burn — before any other soak: a 40 blow costs her 10 as she lands,
@@ -480,16 +526,25 @@ a hit, a hazard's tick, a burn — before any other soak: a 40 blow costs her 10
 | Being **Trapped** | A **shove or launch** alone — she still steers through it |
 | Being **silenced** (the Black Prison) | A slow (a move- or jump-share, Frozen) |
 
-The crowd control still lands on her; the blow that carries it is still soaked. The burst
-hits whatever the bubble touches — a foe whose hit circle reaches its 1.3 m — like any of
-her bubbles, and nothing in another realm. It never hangs, takes down or advances the
-garland's flags and never touches her local time; her show-up starts a new garland and a new
-stretch of tape. Cues: `arrival` (size = the bubble's radius, magnitude = its seconds),
-`arrival.pop` (tag `cc`), `arrival.end` (it ran out), hits named `arrival.pop`.
+**The bubble takes it.** The first crowd control does not land on her: no stun, no trap, no
+silence. What carried it still does the rest of what it does — a stunning blow deals its
+damage (soaked) and its shove. The bubble is spent on that one: it bursts on her next frame,
+nothing is soaked any more, and the next crowd control lands. It lasts 3 s as before: a Tab
+has a 12 s cooldown, so this is at most one crowd control shrugged off every 12 s, and one
+life keeps the soak, the shield and the burst together. (A realm lays its silence once, as
+a body enters: taken by the bubble, it is off for that stay in the realm.)
+
+The burst hits whatever the bubble touches — a foe whose hit circle reaches its 1.3 m — like
+any of her bubbles, and nothing in another realm; at the end of its 3 s it is the same
+burst. It never hangs, takes down or advances the garland's flags and never touches her
+local time; her show-up starts a new garland and a new stretch of tape. Cues: `arrival`
+(size = the bubble's radius, magnitude = its seconds), `arrival.pop` (tag `cc` when it has
+taken a crowd control — it shines, as a block does — and `end` at the end of its time), hits
+named `arrival.pop`.
 
 > **Design note:** a Tab switch is how a fragile 150 HP zoner walks into a fight already
 > under way. The bubble makes the first seconds survivable without making them free, and it
-> turns the obvious answer — stun her as she lands — into the one that costs something.
+> turns the obvious answer — stun her as she lands — into the one that is wasted and costs 20.
 
 ## Movement
 
@@ -551,8 +606,9 @@ the shared additive Max HP / ATK / DEF run pools.
 - Counterplay is deliberate: the garland shows how far back she can go; enemies can bait
   the rewind and fight through her 15-second cooldown, cast while Trapped, or punish her
   0.25-second recovery.
-- Pixolotl remains fragile at 150 HP. Shift is an invulnerable commitment, not a
-  permanent safety tool, because it has a 15-second cooldown and ends vulnerable.
+- Pixolotl remains fragile at 150 HP. Shift is a commitment, not a safety tool: it has a
+  15-second cooldown, it ends vulnerable, and since v1.7 she pays in HP for every blow she
+  rewinds through (60 % of it) — she cannot be stopped, but she can be worn down.
 - Since the owner's answers (v1.6) the two rewinds are split by what they take: Shift is
   hers — herself and her side's shots, cheap and often; the ultimate is theirs — everything
   that is not hers, inside 8 m, once a ring.
@@ -623,6 +679,17 @@ ultimate's rewind.
 A new projectile or moving hazard joins the tape with a `*.Rewind.cs` of a few lines; one
 that does not is simply left out of a rewind and carries on.
 
+**Round 3 (v1.7).** `CharacterController.ShrugsOff(CrowdControl kind, float seconds)` is the
+one hook asked before a hit's stun, a trap or a silence takes hold of a fighter; the base
+shrugs nothing off. `Pixolotl.ShrugsOff` answers for the tape (a stun or a trap while
+`Rewinding`) and for her arrival bubble (the first stun of 0.3 s or more, trap or silence:
+it marks the bubble spent, and `TickArrival` bursts it on her next frame — never from inside
+whatever laid the crowd control). Her Shift holds her own HP with the ultimate's `IHpHold`
+from the tape's first roll to `ResolveShift`, which pays the heal and then lets the bank
+land. `RewindEchoView` lays everything out on the cue `ult.catch` (trails; the figures of
+each caught body within `RewindTimeline.ReachOf` of where it stands), plays a figure's end
+when its body's serial comes back to the figure's, and drops what a rewind has un-happened.
+
 ### Bubble System
 
 `PixolotlBubble` is a pooled, deterministic projectile with launch data, phase, local
@@ -658,7 +725,7 @@ Every moment of her kit raises a cue and has a VFX row (her pixel medium) and a 
 | `ba.bubble.pop` (class projectile) | a bubble on Ground (`terrain`) or at the end of its life (`expire`) | Unity's crack-and-burst strip | a click and a tiny blip |
 | `e.cast` · loop `e.overcharge` · `e.end` | E starts · runs · ends | a cast flourish · a boxed field on her · a ring | her motif as a wind-up arpeggio · a clock at 1.5× · a wind-down |
 | `hit.taken` (hers) | she is hurt | — (the generic reaction) | a falling squeak |
-| `arrival` · `arrival.pop` (tag `cc`) · `arrival.end` · hit `arrival.pop` | her Tab arrival: the bubble forms · crowd control bursts it · it ran out | a bubble closing · the pop strip and a shine · — · a spark | a bloop · a pop with a glassy ping · — |
+| `arrival` · `arrival.pop` (tag `cc` or `end`) · hit `arrival.pop` | her Tab arrival: the bubble forms · it bursts, having taken a crowd control (`cc`) or at the end of its 3 s (`end`) | a bubble closing · the pop strip, with a block's shine on `cc` · a spark | a bloop · a pop with a glassy ping |
 | `ult.cast` · `ult.catch` · loop `ult.rewind` · `ult.release` · `ult.shell.pop` (class projectile) · hit `ult.catch` | the ultimate: the press · the bubble closes · what it caught winds back · it lets go · each shell bursts | a ring to the radius · a ring at its edge · (the bubble, trails and figures are drawn) · a ring · the cyan pop strip · a cold spark | her two-note call and the clock falling · — · the reel's chatter, low · a tick and her motif up · — · a glassy freeze |
 | `ult.ready` | the ring fills | (generic) | her motif 1 – 5 – 1′ – 5 – ♭3 |
 
@@ -728,6 +795,24 @@ tail, and the five protagonists share one memory budget. Her bank is 765 KB (was
   for a bubble's 20 on the first crowd control. Crowd control is what takes her controls
   away — a stun of 0.3 s or more, a trap, a silence; not a flinch, not a shove, not a slow.
 - The name proposed for the ultimate: **Camino de Cempasúchil**.
+
+### v1.7 — the owner's second answers (2026-12-03, v0.15)
+
+- **Shift no longer makes her invincible.** While the tape rolls a blow takes 40 % less and
+  counts: her HP is held and the net lands at her arrival, after a heal that never gives a
+  rewind's own blow back. Mine within it: a shove is void and a stun or a trap does not take
+  hold while the tape has her (*damage counts, control does not*); the 0.12 s plant gets
+  none of this (or tapping Shift would be a free answer to every stun); she cannot die in
+  the middle of the tape.
+- **Her arrival bubble takes the first crowd control** — it does not land — and bursts; it
+  **also bursts at the end of its 3 s**, with the same 20 and the same reach. Crowd control
+  is as defined in v1.6. Mine: the blow that carried a stun still deals its soaked damage
+  and its shove; the 3 s stay (the lead's call).
+- **The ultimate's trails and figures all stand as the bubble forms**, and a figure is used
+  up with an effect when its body is wound back to it. Mine: the effect (a bright snap, a
+  fold shut, fourteen scraps of its colour, 0.6 s), and that figures open one after another.
+- Kept by the owner as built: the boss is caught like a foe, the cast, what is caught, her
+  heal, how long the caught are helpless, the HP rule, the name, "her side", the wash.
 
 ### v1.5 — Shift rewinds the field (December 2026, v0.15)
 
