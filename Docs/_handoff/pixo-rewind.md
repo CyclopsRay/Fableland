@@ -1,12 +1,268 @@
 # pixo-rewind — hand-off (v0.15: Pixolotl's Shift, her ultimate and her arrival)
 
-Branch `claude/v015-pixo-rewind-f62841`. Three turns, newest first below:
+Branch `claude/v015-pixo-rewind-f62841`. Four turns, newest first below:
+**round 3** (the owner's second answers, on the lead's landed tip `9c67f2b`, v0.15.12) ·
 **round 2** (the owner's answers, on the lead's tip `ebe1ff7`, v0.15.9) · the second turn
 (merged with the integrator at `f06be48`, v0.15.5, and fitted to the kits' final code) · the
 first turn (cut from `c772692`: the tape, and Shift as a rewind of the whole field).
 Unversioned commits; nothing pushed; I did not edit the version trio, `KNOWLEDGE.md`,
 `Migration.md` or `HANDOFF.md`. Sifu Pangda's kit is untouched (his bottle has a
 `PangdaBottle.Rewind.cs` beside it, which the first brief asked for).
+
+## Round 3 — the owner's second answers (2026-12-03)
+
+Built on the lead's landed tip (`9c67f2b`, v0.15.12 — my branch was its ancestor, so that was
+a fast-forward, not a merge). Four changes, all Pixolotl's; unversioned commits, in order:
+`8a1ef34` (Shift) · `eed70b8` (its probe) · `32f7b13` (the arrival bubble, both changes) ·
+`b488099` (the figures) · `b715164` (the capture take, the pictures) · `118d5ec`
+(Pixolotl.gdd v1.7, the cue docs) · `cd80e3d` (a probe step made frame-proof) · and the
+last, which holds this section and the tape probe's part 1d. **It supersedes, where they differ, Round 2's "3. The arrival soaks…",
+its R2, R11 and R15, and "she is invincible meanwhile".** The nine decisions the owner kept
+(boss, cast, caught, heal, helpless, hp, name, side, wash) are untouched; the ultimate's name
+is no longer a proposal.
+
+### 1. Shift no longer makes her invincible: 40 % off, and the hits count
+
+The owner: *"She shouldn't be invincible while rewinding. Let's grain her a 40% dmg reduction
+for now."*
+
+| | In the 0.12 s plant | While the tape rolls | In the 0.25 s recovery |
+|---|---|---|---|
+| A blow's damage | whole, at once | **60 %**, banked: her HP stands still, the net lands at her arrival | whole, at once |
+| A shove | lands | void | lands |
+| A stun, a trap | takes hold | **does not take hold** | takes hold |
+| A silence | lands (it never stops a skill under way) | the same | the same |
+
+- **The hits count, and the tape cannot wind them away.** Shift never wound her HP; what
+  would have given a rewind's blow back is her *arrival heal* (half of "HP at the point she
+  arrives at − HP now"). So her HP is held from the tape's first roll to her arrival
+  (the ultimate's `IHpHold`): the heal is worked out from the HP she had when the tape
+  started, then the bank lands. Half of what she had lost *before* the roll comes back;
+  none of the rewind's own blows does. If the net takes her to nothing she dies at her
+  arrival — never in the middle of the tape.
+- **Knockback and crowd control while the tape drives her (you asked): damage counts,
+  control does not.** A shove is void — the tape places her every tick, and her arrival
+  gives her the motion she had at that point of her path. A stun or a trap does not take
+  hold. Why: a rewind is her body played backwards along a path it has already taken, so
+  there is nothing for either to hold; one that waited for her arrival would punish her
+  afterwards for a blow whose damage she has already paid; and "crowd control breaks the
+  rewind" would make Shift a coin-toss against every boss that stuns. It is one line to
+  change (`Pixolotl.ShrugsOff`, its first line).
+- **The 0.12 s plant gets none of it.** The plant can be let go at no cost; had the
+  reduction and the shrug begun at the press, tapping Shift would have been a free answer to
+  every stun. (Round 2's Shift had that hole as invincibility; it is closed with this.)
+- **With her arrival bubble** the two reductions multiply (as it forms: 25 % × 60 % = 15 %
+  of a blow). Crowd control the tape shrugs off is not what the bubble is spent on.
+
+### 2 and 3. The arrival bubble takes one crowd control and bursts; it bursts at its end too
+
+The owner: *"She should immune a CC, so the bubble burst. If you think 3s immunity is too long,
+we can change to 2s."* and *"After it enter its lifespan it also explode"*.
+
+- Crowd control is as defined in round 2: a stun of **0.3 s or more**, **Trapped**,
+  **silenced**. The first one aimed at her **does not land**; the bubble is spent on it at
+  once (no more soak; the next crowd control lands) and bursts on her next frame: 20 to
+  every foe within its 1.3 m, `arrival.pop` tag `cc`, with the block shine it already had.
+- What carried the crowd control still does the rest of what it does: a stunning blow deals
+  its damage, soaked, and its shove.
+- Left alone it bursts at the end of its 3 s with the same 20 and the same reach
+  (`arrival.pop` tag `end`: the strip without the shine, the same sound). `arrival.end` is
+  gone. Duration 3 s, as you ruled.
+
+### 4. The ultimate's trails and figures stand as the bubble forms; a figure reached is used up
+
+The owner: *"At the time the ult is formed, and all foes are knocked over, the trail and their
+attack paper figure shows up. When the foes rewind to the figure, it has a visual effect"*.
+
+- On `ult.catch` every caught thing's trail is laid and every figure of a caught body that
+  lies on the stretch the rewind will carry it back over stands up — all at once, opening
+  upward from their feet one after another (0.14 s each, 0.03 s apart).
+- When the tape carries a body back to one of its figures the figure is **used up**: it
+  snaps bright and a little larger (0.08 s), folds shut on its own middle like a flag turned
+  edge-on while it lifts, and its paper goes off in **fourteen scraps of its own colour**
+  (three tones of it) that tumble, fall and thin out. 0.6 s in all; then it is gone.
+- Visual only, as asked: no sound of its own.
+
+### Numbers (round 3)
+
+| What | Value | Where |
+|---|---:|---|
+| Shift's reduction while the tape rolls | 40 % | `PixolotlDef.ShiftDamageReduction` |
+| The plant (no reduction, no hold) | 0.12 s | `ShiftCatchSeconds` (unchanged) |
+| Arrival bubble: life · soak · burst · reach | 3 s · 75 % → 0 · 20 · 1.3 m | `ArrivalBubbleSeconds`, `ArrivalSoakStart`, `ArrivalPopDamage`, `ArrivalBubbleDiameterM` (unchanged) |
+| A stun that is crowd control | 0.3 s or more | `ArrivalCcStunSeconds` (unchanged) |
+| A figure's end · its snap · scraps | 0.6 s · 14 % of it · 14 | `RewindEchoView.ReachSeconds`, `SnapShare`, `Scraps` |
+| A figure standing up · the gap between two | 0.14 s · 0.03 s | `RewindEchoView.UnfoldSeconds`, `UnfoldStagger` |
+
+### Decisions for the owner (round 3; each is mine)
+
+S1. **Banked, not taken at once.** Her HP bar stands still while the tape has her and drops
+    at her arrival; each hit still shows its number and raises its cues. Taken at once
+    instead, she could die in the middle of the tape — it is the same hold the owner
+    designed for what her ultimate winds back.
+S2. **Damage counts, control does not** (above). A silence is not shrugged off.
+S3. **The plant is outside it** (above).
+S4. **Healing she receives while the tape has her is banked whole**, with the damage.
+S5. **The bubble's burst is dealt on her next frame**, not inside whatever laid the crowd
+    control (that may be a realm's loop over its members). The bubble is already spent in
+    between.
+S6. **A realm's silence, taken by the bubble, is off for that whole stay**: a realm lays its
+    silence once, as a body enters. Tab to Pixolotl inside a BOSS PumpKing's Black Prison
+    and she is not silenced there (and has lost her soak). To make the bubble burst without
+    taking a silence is one condition in `ShrugsOff`.
+S7. **A flinch is not crowd control** (round 2's line): it lands, and the bubble stays.
+S8. **Which figures stand:** those on the stretch the tape can carry the body back over —
+    3 s, or to its beginning if that is nearer. A moment in the very tick of the catch is
+    not shown.
+S9. **The effect** (snap, fold, scraps) and that the figures open one after another.
+S10. **A used figure is gone for good**, and so is any noted moment that a rewind has
+     un-happened (see the caveat: round 2 kept them, and a later ultimate would have met
+     them at once).
+
+### Engine and shared files touched in round 3
+
+- `Scripts/Gameplay/Characters/CharacterController.cs` — **one hook**: `enum CrowdControl`
+  and `protected virtual bool ShrugsOff(CrowdControl kind, float seconds)`, asked in
+  `TakeHit` (before a stun is laid), `ApplyTrapped` and `SetSilenced(on)`. The base returns
+  false: no other fighter or boss changes.
+- `Scripts/Gameplay/Combat/Rewind/RewindTimeline.cs` — `ReachOf(owner, node)`: how far a
+  rewind can carry a thing in all (for whoever shows it).
+- `Scripts/Data/CharacterTable.cs` — `ShiftDamageReduction` in Pixolotl's row.
+- `VfxTable.cs`, `SfxTable.cs` — two comments; `VfxCheck.cs` — `arrival.pop` is tried with
+  the tag `end` too. No row added or removed (`arrival.end` never had one).
+- Mine: `Pixolotl.cs` (the arrival block, `AbsorbDamage`, `ShrugsOff`; the hit filter
+  `pixolotl_arrival` is gone), `Pixolotl.Rewind.cs`, `RewindEchoView.cs` (rewritten),
+  `RewindCapture.cs` (the ult take), `PixolotlKitCheck.cs` (arrival stage, 75 checks),
+  `BossFightCheck.Rewind.cs` (part 1c, new; part 6's figures).
+- Docs: `Pixolotl.gdd` v1.7, `Feedback.gdd` §6.7–6.8 (three cells), one sentence in `VFX.gdd`.
+- Not touched: the version trio, `KNOWLEDGE.md`, `Migration.md`, `HANDOFF.md`, anyone else's kit.
+
+### Caveats for KNOWLEDGE.md (v0.15, round 3)
+
+#### What a rewind has un-happened must be dropped by whoever keyed data to it (v0.15, pixo-rewind r3; found reading round 2's code)
+- **Symptom it would have had:** after her ultimate, a second one cast later would show —
+  and at once use up — figures of moments that the first had wound back past: their marks
+  lay *ahead* of where the body now stood on its tape, so "the body has come back to this
+  moment" was true the instant it was caught again.
+- **Rule:** whatever stamps a mark with `RewindTimeline.SerialOf(node)` drops, when a rewind
+  ends, every mark whose serial is greater than the node's serial now.
+- **Why:** a thing's serial falls when it is wound back and rises again from there; the
+  stretch in between has not happened on its tape any more.
+
+#### A probe that counts ticks to something `_Process` does is counting frames (v0.15, pixo-rewind r3; found by the mutation run)
+- **Symptom:** "in the plant before the tape rolls a 10 blow must land whole (planted
+  False …)" in a run where it had always passed: the probe pressed Shift, waited two physics
+  ticks and assumed she had planted. A slow turn of the main loop runs two physics ticks
+  before her next `_Process`, where her press is read.
+- **Rule:** wait for the state (`for (…; !planted; …) await Ticks(1)`), never for a count of
+  ticks; and when the state is shorter than a long frame (the plant is 0.12 s), throw the
+  blow only if it was seen, and say in the log when it was not.
+
+#### Something a kit does about crowd control must not act inside the call that brought it (v0.15, pixo-rewind r3; designed in)
+- `ShrugsOff` is asked from inside `TakeHit`, `ApplyTrapped` and `SetSilenced` — the last
+  from a realm's loop over its members. A burst dealt there hits and may kill other bodies
+  in the middle of someone else's enumeration. The hook only marks the bubble spent; her
+  next `_Process` deals the burst.
+
+#### A reduction or an immunity that starts at the press of a wind-up that can be let go for free is free (v0.15, pixo-rewind r3; designed around)
+- Shift's plant costs nothing if released within 0.12 s. Anything granted from the press
+  (round 2: invincibility) can be had by tapping. It starts when the cooldown does.
+
+#### A crab takes double from above — and "above" is where the hit's source is (v0.15, pixo-rewind r3; seen filming; reference)
+- The ultimate's catch reads **40**, not 20, on a crab at her feet: `CrabFoe.IncomingDamageMult`
+  doubles a hit whose source lies in a 60° cone over it, and the catch's source is the
+  bubble's centre — her chest. Not changed (it is the crab's rule); a probe that expects 20
+  uses a foe beside her, or a dummy.
+
+### Open after round 3
+
+- **S6** (a realm's silence taken for the whole stay) is the one I would look at first.
+- **The catch's 40 on a crab under her** (the last caveat): say if the catch should ignore
+  where it comes from.
+- **Her HP bar says nothing while the tape has her** (S1). A ghost segment for the bank
+  would be presentation work; not built.
+- **A figure's end has no sound.**
+- From round 2, still open: the ultimate with a realm open is not probed; a Tab mid-cast
+  forfeits her heal; a boss's brain keeps pressing while its body is held; a bubble that
+  catches nothing forms silently; Cleopastar's sun, if it travels, needs a `RewindSide`.
+
+### Pictures (round 3) — `Docs/_handoff/pixo-rewind/r3/`, small PNGs
+
+| File | Shows |
+|---|---|
+| `ult_figures_stand.png` | The bubble has just formed (the real arena, VK, Slaughter): a crab that struck her in three places stands caught in its shell beside her, and its three figures — yellow, pink, green — stand along its ribbon; a second crab caught on the right with its own ribbon. `+27` is her heal; the `40` is the catch on a crab under her (see the caveat) |
+| `ult_figure_reached.png` | One figure used up, six moments, enlarged ×2: standing as the shell arrives · the snap, brighter and larger, the first scraps · scraps flying · back to its colour, folding · edge-on and lifting · gone |
+| `ult_r3_strip.png` | The whole ultimate, six frames: the cast · the catch, figures standing · the first figure reached · the second · the last, the crab back at the far end of its ribbon · after the release |
+| `arrival_r3.png` | Her arrival bubble on the kit check's stage: formed · half-way, thinner · bursting on a 0.5 s stun it took (`9` = the blow's own soaked damage, `20` = the burst; she is not stunned) · bursting at the end of its 3 s (`20` again) |
+
+### Checks (round 3)
+
+All headless under a scratch `HOME` (`user://` is never touched). `dotnet build
+Fableland.csproj`: **0 warnings, 0 errors**. (Exactly: the twelve other checks ran on the
+build of `cd80e3d`; after it only `BossFightCheck.Rewind.cs` changed — part 1d was added —
+and the tree was built again, 0/0, and the boss check run twice on it. Its row is from that
+final build.) You asked for
+PixolotlAnimCheck, BossFightCheck and VfxCheck; the kit check is where the arrival is probed,
+and the base class's hit intake changed (one hook), so the rest of round 2's set ran too.
+
+| Check | Result | Covers |
+|---|---|---|
+| `PixolotlKitCheck` | OK (75 checks) | her kit: bubbles, the float, Sobrecarga, the arrival's soak and burst, the ultimate on standing dummies |
+| `PixolotlAnimCheck` | OK (264 checks) | her twelve clips |
+| `BossFightCheck` | OK (490 checks, 13 boss(es)) | thirteen bosses, and `ProbeTheTape` (below) |
+| `FeedbackCheck` | OK (246 checks) | every cue row has its feel |
+| `VfxCheck` | OK (1750 checks) | every cue row has its picture |
+| `AudioCheck` | OK (1206 checks) | every cue row has its sound; the PCM budget |
+| `TestingCheck` | OK (90 checks) | Testing and the sandbox run |
+| `RunWalkCheck` | OK (2163 checks, 8 worlds) | real runs through eight worlds |
+| `FlowCheck` | OK (100 checks) | the run flow |
+| `RealmCheck` | OK (44 checks) | realms and their doors |
+| `CleopastarCheck` | OK (68 checks) | Cleopastar's kit (her star is on the tape) |
+| `PomeCheck` | OK (27 checks) | Pomegraknight's kit (his seed is on the tape) |
+| `Zone6Check` | OK (115 checks) | zone 6's foes and shots (five of them on the tape) |
+
+What that run measured:
+
+- the tape: 1.15 s of it wound back in 0.93 s; off the flown paths by at most 0.000 px; her longest step 0.3 m
+- the tape: 1.17 s of it wound back in 0.93 s; off the flown paths by at most 0.000 px; her longest step 0.3 m
+- the tape: let go after 0.6 s, 0.76 s wound back; she stands 0.00 px off her own path, 2.22 s of tape left behind her
+- the tape: 9 more kinds wound back 0.65 s, each on its path and on again as it flew
+- the tape: a foe carried off mid-rewind stayed put; carried off herself, her rewind ended 2 tick(s) later
+- the ult: 3 s wound back in 2.15 s after a 1.5 s cast and a 0.5 s hold; the foe within 0.000 px of the tape's place on its path
+- the tape: 95 things on it; its worst tick 78 µs recording (0 bytes allocated in 100 ticks), 211 µs rewinding (budget: gameplay under 4000 µs a frame)
+- audio budget 8.57 MB of PCM with a realm, its music, five protagonists and three foes loaded (budget 9.00 MB) · voices capped at 24 SFX + 4 UI + 4 ambience + 8 stingers
+
+**New and changed probes.** `ProbeTheTape` part 1 now expects her locked, *not* invincible
+and her HP held while she rewinds. Part **1c** (`TapeHitsCount`): a blow before the roll, one
+in the plant (whole, at once), a 100 blow with a shove and a 2 s stun and then a trap while
+the tape has her (banked at 60; her HP stands; she stays on her path; nothing takes hold),
+and her arrival at exactly "HP + half of what she had lost before − 60". Part **1d**
+(`TapeBankCanEndHer`): 180 banked against 150 HP — alive and rewinding until she lets go,
+dead at her arrival, the tape handed back. Part 6: as the bubble forms the trails are laid
+and the one figure inside the 3 s stands (an older moment of the same foe never shows); it
+is reached as the tape gets to its moment and is gone by the end. `PixolotlKitCheck`'s
+arrival stage: a 0.5 s stun, a trap and a silence are each taken (none lands), each bursts
+the bubble once with tag `cc` for 20 on the foe it touches, and the next one of each lands;
+the blow that carried the stun still costs its soaked damage; left alone the bubble bursts
+once at 3 s with tag `end` and the same 20.
+
+**A mutation run** — eight faults put in together, both probes run, the files put back and
+rebuilt. Each was caught by name:
+
+| Fault put in | Caught by |
+|---|---|
+| The tape takes nothing off a blow | "a 100 blow while the tape has her must be banked at 60 … (banked -100 …)" |
+| The bank lands before the heal is worked out | "she must arrive at 65 (half of the first back, the second whole), not …" |
+| A stun or a trap takes hold while the tape has her | "a trap took hold of her while the tape had her"; "a 2 s stun … must not hold her after it" |
+| Her HP is held from the press, plant included | "in the plant before the tape rolls a 10 blow must land whole and at once" |
+| The bubble is spent on a crowd control but lets it land | kit check: "the stun landed on her", "the bubble must take a trap", "… a silence" |
+| At the end of its time the bubble is simply gone | kit check: "an untouched bubble must burst once at the end of its time, tagged end" |
+| Every noted moment stands, however old | "the foe's one figure inside the 3 s must stand (2 on show …)" |
+| A figure is never used up | "must be reached as the tape gets there, not at -1.00 s"; "0 were reached and 2 still stand" |
+
+Part 1d was added after that run; it expects her alive before her arrival and dead after it,
+which neither "taken at once" nor "never landed" gives.
+
 
 ## Round 2 — the owner's answers (2026-12-02)
 
@@ -635,25 +891,36 @@ lists, the Shift case of `_Process`, `HandleSkill1`, `StopTape()` in
   the fix was to land two blows — the first is the bubble's.
 - **Why:** without that line the heal check would have passed on 0 HP lost and proved nothing.
 
-## For HANDOFF / Migration (one paragraph; as of round 2)
+## For HANDOFF / Migration (one paragraph; as of round 3)
 
 `RewindTimeline` (Scripts/Gameplay/Combat/Rewind) tapes everything that travels in a fight
 whose party has Pixolotl — fighters, foes, bosses, every projectile of both sides, with
 bodies' HP — and winds *part* of it back as a `Run` while the rest plays on. **Shift** winds
 her and her side's shots (`PixolotlDef.ShiftScope`: Own / Side / Field), in continuous
-motion, never past her show-up; a shot wound past its launch is unspawned. **Her ultimate**
+motion, never past her show-up; a shot wound past its launch is unspawned. She is not
+invincible meanwhile: while the tape rolls a blow takes 40 % less and is banked to her
+arrival, and no shove, stun or trap takes hold (`CharacterController.ShrugsOff`, the one
+hook a kit answers crowd control with). **Her ultimate**
 (`PixolotlTimeBubble`; name proposed: Camino de Cempasúchil) grows a bubble to 8 m in 1.5 s
 and winds what it catches — everything not hers — back 3 s, with its HP held (`IHpHold`:
 damage and healing banked until the end) and wound down only. Outcomes are never undone;
 what stays where it was put (a sun, a laser, burning ground, a realm and its door) is not on
-the tape; a realm's transfer always wins over it. **Her Tab arrival** is a bubble that soaks
-75 % of a blow falling to 0 over 3 s and bursts for 20 on crowd control (a stun of 0.3 s or
-more, a trap, a silence). A new projectile joins the tape with a `*.Rewind.cs` beside its
+the tape; a realm's transfer always wins over it. What it winds back is shown by
+`RewindEchoView`: trails and paper-cut figures that all stand as the bubble forms, each
+figure used up with an effect when its body is wound back to it. **Her Tab arrival** is a
+bubble that soaks 75 % of a blow falling to 0 over 3 s, takes the first crowd control (a
+stun of 0.3 s or more, a trap, a silence — it does not land) and bursts for 20, and bursts
+the same way at the end of its 3 s. A new projectile joins the tape with a `*.Rewind.cs` beside its
 kit, which now also says whose it is (`RewindSide`). `RewindCapture.tscn` films it
 (`--fixed-fps 60`; takes `run`, `seeds`, `ult`). `40-QA.md` §2 could name `ProbeTheTape`
 under the boss check and the kit check's arrival and ult stages.
 
-**Lines of the lead's files that still describe Tiempo Muerto** (I did not edit them):
+**Round 3, for the same files:** `HANDOFF.md` and `Migration.md` (wherever round 2 was
+written up) still say her Shift is invincible and her arrival bubble "bursts on crowd
+control" in the round-2 sense; `40-QA.md` could name `PixolotlKitCheck` beside the boss
+check for anything that touches the fighter base class's hit intake.
+
+**Lines of the lead's files that still describe Tiempo Muerto** (I did not edit them, as of round 2):
 `HANDOFF.md` lines 45 and 68, `Migration.md` lines 27, 29 and 106. The open question in two
 of them — "a foe already dashing finishes its dash through a Tiempo Muerto seal" — is gone
 with the seal: a body the new bubble catches is held by the tape, its ticks off, and is

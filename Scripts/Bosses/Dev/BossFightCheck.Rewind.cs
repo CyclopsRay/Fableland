@@ -23,6 +23,8 @@ using Fableland.Realms;
 ///    is banked and lands at her arrival, which gives back half of what she had lost before
 ///    the tape rolled and none of the rewind's own blows; a shove, a stun and a trap do
 ///    nothing to her meanwhile; in the plant before the roll a blow lands whole.
+/// 1d. <b>The bank can end her.</b> More banked than she has HP: she does not die in the
+///    middle of the tape, and dies at her arrival, the tape handed back.
 /// 2. <b>Let go early.</b> She stops part-way along her own path, and the tape behind her is
 ///    shorter by what was wound.
 /// 3. <b>The tape's own end.</b> On the field longer than the tape, she goes back the tape's
@@ -83,6 +85,10 @@ public partial class BossFightCheck
 
         stage = BuildStage(0f, 6000f * Dp);
         await TapeHitsCount(stage, tape);
+        await Strike(stage);
+
+        stage = BuildStage(0f, 6000f * Dp);
+        await TapeBankCanEndHer(stage, tape);
         await Strike(stage);
 
         stage = BuildStage(0f, 6000f * Dp);
@@ -473,6 +479,46 @@ public partial class BossFightCheck
         await Ticks(8);
         Expect(LiveBubbles(GetTree()) > 0 && !her.Trapped,
             $"{T}: a 2 s stun laid on her while the tape had her must not hold her after it ({LiveBubbles(GetTree())} bubbles fired, trapped {her.Trapped})");
+        pad.ReleaseAll();
+        _pads.Remove(pad);
+    }
+
+    // ---------------------------------------------------------------- 1d. the bank can end her
+
+    /// <summary>What she takes while the tape has her can be more than she has. She does not
+    /// die in the middle of the tape — her HP stands — and dies at her arrival, when the bank
+    /// lands, with the tape handed back.</summary>
+    private async Task TapeBankCanEndHer(Node2D stage, RewindTimeline tape)
+    {
+        const string T = "the tape (the bank ends her)";
+        PixolotlDef def = CharacterTable.Pixolotl;
+        Pixolotl her = PadPixolotl(stage, 3000f * Dp, out VirtualPad pad);
+        pad.Hold(ControlAction.MoveRight);
+        await Ticks(90);
+        pad.ReleaseAll();
+        pad.Hold(ControlAction.Skill1);
+        for (int i = 0; i < 60 && !her.Rewinding; i++) await Ticks(1);
+        Expect(her.Rewinding, $"{T}: Shift held for 60 ticks, and the tape is not running back");
+        if (!her.Rewinding) return;
+        await Ticks(6);
+
+        // Three blows of 100 while the tape has her: more banked than she has HP.
+        float hp = her.CurrentHP;
+        for (int n = 0; n < 3; n++)
+        {
+            her.TakeHit(new HitInfo(100f, Vector2.Zero, 0f), her.GlobalPosition + Vector2.Left);
+            await Ticks(2);
+        }
+        float owed = 300f * (1f - def.ShiftDamageReduction);
+        Expect(owed > hp && Mathf.Abs(her.HpBanked + owed) < 0.01f, $"{T}: three 100 blows must bank {owed:0} against her {hp:0} HP ({her.HpBanked:0.#} banked) — the probe's premise");
+        Expect(her.Rewinding && !her.IsDefeated && Mathf.IsEqualApprox(her.CurrentHP, hp),
+            $"{T}: she must not die in the middle of the tape (rewinding {her.Rewinding}, defeated {her.IsDefeated}, HP {her.CurrentHP:0.#} of {hp:0.#})");
+        pad.ReleaseAll();
+        for (int i = 0; i < 30 && her.Rewinding; i++) await Ticks(1);
+        await Ticks(2);
+        Expect(her.IsDefeated && !her.Rewinding && !tape.Rewinding && !tape.IsWinding(her) && !her.HpHeld,
+            $"{T}: at her arrival the bank lands and ends her, and the tape is handed back (defeated {her.IsDefeated}, tape still running back {tape.Rewinding}, HP held {her.HpHeld})");
+        await Ticks(30);                            // a dead body passes through her recovery: nothing may throw
         pad.ReleaseAll();
         _pads.Remove(pad);
     }
