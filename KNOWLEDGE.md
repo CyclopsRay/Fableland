@@ -200,6 +200,21 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Moving a kit's numbers — four caveats (v0.16.1, the `pomo` session, landed: Pomegraknight's numeric file)
+- **A field initializer is a home too.** `PomeSeed` had `_life = 6f` beside its `Lifetime = 6f` export: two homes
+  for one number that would have split at the first tuning. When a number moves to the file, grep for its value as
+  well as its name; set state from the numbers where it is born (`_Ready` for a node placed alone, `Init` for a
+  thrown one).
+- **A check that reads a kit's export keeps reading it through a view.** FeedbackCheck reads `SlashRange`,
+  `TornadoHalfW/H` and `TornadoDuration` off her body. Keep a read-only property of the same name and unit that
+  converts from `N`: the check is untouched and the file stays the one home. Grep `Scripts/**/Dev` and
+  `Scripts/Presentation/Dev` for a kit's public names before deleting them.
+- **A projectile that needs two parts of its thrower's file gets the whole file.** The seed needs `shots.seed` and,
+  for the fire it lights, `statuses.firePatch`. Handing it the kit's numbers object keeps a boss of the kit throwing
+  its own; a seed placed alone reads the protagonist's file.
+- **A drawing sized to a hitbox is derived, not copied.** The fire patch's sprite scale was a scene line equal to its
+  width by coincidence; it is now computed from `halfWidthM` when the patch is lit, so a tuned width draws true.
+
 ### The numeric files — four caveats (v0.16.0, the `data-core` session, landed)
 - **A numeric file is read strictly: one wrong key fails the whole file.** A fight refuses to start, or a check
   fails with `res://Data/Balance/<file>.json: body.hpp: …`. Every key of a numeric file must be a property of

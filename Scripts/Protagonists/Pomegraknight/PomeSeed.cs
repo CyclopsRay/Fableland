@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using Fableland.Data;
 
 /// <summary>
 /// A Pome Seed projectile — gravity-affected, spawned in waves by Pomegraknight's
@@ -12,23 +13,21 @@ using System.Collections.Generic;
 ///
 /// State is in plain fields (<c>_velocity</c>, <c>_life</c>, <c>_resolved</c>; the rest is
 /// set once by <see cref="Init"/>), for the rewind work to record.
+///
+/// Its numbers are its thrower's file (v0.16): <c>shots.seed</c>, and <c>statuses.firePatch</c>
+/// for the fire it lights — handed in by <see cref="Init"/>, so a boss of her kit throws its own;
+/// a seed placed alone reads <c>Protagonists/Pomegraknight</c>.
 /// </summary>
 public partial class PomeSeed : Area2D
 {
-    // v0.15: 30 m/s² (was 37.5) with her 18.2 m/s throw: a seed sent straight up rises 5.5 m
-    // above the fire point (was 1.3 m) and is in the air about 1.3 s (Pomegraknight.gdd).
-    [Export] public float FallGravity = Units.Px(30f);   // avoid hiding Area2D.Gravity
-    [Export] public float Lifetime = 6f;
-    [Export] public float DamageFirst = 30f;
-    [Export] public float DamageSubsequent = 6f;
-    [Export] public float BurnDuration = 2f;
     [Export] public PackedScene FirePatchScene;    // a burning seed that lands on a floor lights one
     [Export] public Texture2D BurningTexture;      // the ember-hot aril with its flame tail
 
     private Vector2 _velocity;
     private HashSet<ulong> _waveHits;
     private bool _burning;
-    private float _life = 6f;
+    private float _life;
+    private PomegraknightNumbers _kit;   // the thrower's numbers: shots.seed, statuses.firePatch
     private float _dmgMult = 1f;
     private float _gravityScale = 1f;   // the owner's share of gravity at the throw (Zone6.gdd §7)
     private CharacterController _damageOwner;
@@ -43,9 +42,10 @@ public partial class PomeSeed : Area2D
 
     /// <summary>Called by the spawner right after AddChild (so it runs after _Ready).</summary>
     public void Init(Vector2 velocity, HashSet<ulong> waveHits, bool burning, float dmgMult = 1f,
-        CharacterController damageOwner = null, string cueAction = null)
+        CharacterController damageOwner = null, string cueAction = null, PomegraknightNumbers numbers = null)
     {
         if (!string.IsNullOrEmpty(cueAction)) _cueAction = cueAction;
+        _kit = numbers ?? _kit ?? HerFile();
         _velocity = velocity;
         _waveHits = waveHits;
         _burning = burning;
@@ -56,7 +56,7 @@ public partial class PomeSeed : Area2D
         _side = damageOwner?.Side ?? CombatSide.Player;
         if (damageOwner != null) _cueOwner = damageOwner.FeedbackId;
         CombatTargets.AimMask(this, _side);
-        _life = Lifetime;
+        _life = _kit.Shots.Seed.LifetimeSec;
         _sprite ??= GetNodeOrNull<Sprite2D>("Sprite2D");
         if (_burning && _sprite != null)
         {
@@ -70,7 +70,12 @@ public partial class PomeSeed : Area2D
     {
         BodyEntered += OnBodyEntered;
         _sprite = GetNodeOrNull<Sprite2D>("Sprite2D");
+        // Its life until Init says otherwise (a seed placed alone keeps it).
+        _kit ??= HerFile();
+        _life = _kit.Shots.Seed.LifetimeSec;
     }
+
+    private static PomegraknightNumbers HerFile() => Balance.Load<PomegraknightNumbers>(PomegraknightNumbers.Path);
 
     /// <summary>The aril points where it flies (drawn pointing +X); its flame trails behind.</summary>
     private void Turn()
@@ -82,7 +87,7 @@ public partial class PomeSeed : Area2D
     {
         float dt = (float)delta;
 
-        _velocity.Y += FallGravity * _gravityScale * dt;
+        _velocity.Y += Units.Px(_kit.Shots.Seed.GravityMps2) * _gravityScale * dt;
         Position += _velocity * dt;
         Turn();
         _life -= dt;
@@ -102,20 +107,20 @@ public partial class PomeSeed : Area2D
             float dmg;
             if (_waveHits != null && _waveHits.Contains(id))
             {
-                dmg = DamageSubsequent;
+                dmg = _kit.Shots.Seed.LaterHitDamage;
             }
             else
             {
-                dmg = DamageFirst;
+                dmg = _kit.Shots.Seed.FirstHitDamage;
                 _waveHits?.Add(id);
             }
 
-            Vector2 knock = (_velocity.LengthSquared() > 0.01f ? _velocity.Normalized() : Vector2.Down) * Units.Px(2.5f);
+            Vector2 knock = (_velocity.LengthSquared() > 0.01f ? _velocity.Normalized() : Vector2.Down) * Units.Px(_kit.Shots.Seed.KnockbackMps);
             // A projectile's hit: the victim is held for it, the owner never is.
-            float dealt = e.TakeHit(new HitInfo(dmg * _dmgMult, knock, 0.1f)   // small gain-no for seeds
+            float dealt = e.TakeHit(new HitInfo(dmg * _dmgMult, knock, _kit.Shots.Seed.StunSec)   // small gain-no for seeds
                 .FromRanged(_cueOwner, _cueAction, _damageOwner), GlobalPosition);
             _damageOwner?.ReportDamageDealt(dealt);
-            if (_burning) e.SetBurning(BurnDuration);
+            if (_burning) e.SetBurning(_kit.Shots.Seed.BurnSec);
             QueueFree();
             return;
         }
@@ -143,6 +148,6 @@ public partial class PomeSeed : Area2D
         var hit = GetWorld2D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters2D.Create(from, to, floors));
         if (hit.Count == 0) return;
         if (((Vector2)hit["normal"]).Y > -0.5f) return;
-        PomeFirePatch.Ignite(FirePatchScene, GetParent(), (Vector2)hit["position"], _side, _cueOwner);
+        PomeFirePatch.Ignite(FirePatchScene, GetParent(), (Vector2)hit["position"], _side, _cueOwner, _kit.Statuses.FirePatch);
     }
 }

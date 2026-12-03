@@ -196,3 +196,112 @@ the seed leaves the patch it lit.
 | `Scenes/Feedback/FeedbackCheck.tscn` | OK (246 checks) |
 | `Scenes/Run/RunWalkCheck.tscn` | OK (2163 checks, 8 worlds) |
 | `Tools/rika/addclip.py check` | her `tornado_in` / `_loop` / `_out`, PumpKing's and Sifu Pangda's `stun`: as the data says |
+
+---
+
+# v0.16 — numeric file (session `pomo`, 2026-12-03)
+
+A pure refactor: Pomegraknight's numbers moved out of her code into
+`Data/Balance/Protagonists/Pomegraknight.json`; no number changed. Branch fast-forwarded to the
+integrator's v0.16.0 (`404a180`) first. Commits, all unversioned:
+
+| Commit | What |
+|---|---|
+| `c3022f7` | NumbersProbe prints her numbers under their old names, read off live bodies — the "before" (`Docs/_handoff/pomo/numbers_before.txt`) |
+| `1d54261` | the file's sections and `PomegraknightNumbers`; her `CharacterTable.Protagonists` row names the type |
+| `514cae8` | her kit, seed and fire patch read the file; the old homes deleted; the probe's after-half |
+| (this) | this section |
+
+## The file's sections
+
+`basedOn: "Shared/Fighter"`; `body` and `magazine` as data-core left them. Type
+`PomegraknightNumbers : FighterNumbers` (not sealed), `Scripts/Data/Numbers/Protagonists/PomegraknightNumbers.cs`,
+with `Validate()` (stages ≥ 1, one gap fewer than waves, cones in order, ticks above 0, maxLive ≥ 1).
+
+| Section | Keys (old home) |
+|---|---|
+| `ba` | `stageDamage` [15, 15, 30] (`ComboDamage`), `rangeM` 4.0625 (`SlashRange`), `halfAngleDeg` 40, `knockbackMps` 3, `swingSlowMult` 0.7, `swingSlowSec` 0.4 (`SwingPenalty*`) |
+| `skill1` | `cooldownSec` 10, `burnSec` 5 (`BlushDuration`); `tornado`: `windowSec` 3, `durationSec` 2.5, `tickSec` 0.5, `damage` 15, `halfWidthM` 4, `halfHeightM` 1.25, `pushMps` 2, `defense` 66.7 |
+| `skill2` | `cooldownSec` 9, `seedsPerWave` [6, 8, 10] (`_seedsPerWave`), `waveGapsSec` [1, 1.5] (two literals), `speedMps` 18.2, `coneMinDeg` 70, `coneMaxDeg` 110 |
+| `ult` (Pome Grenade, a placeholder) | `radiusM` 5, `damage` 80, `pushMps` 8, `liftShare` 0.35 (a literal), `burnSec` 4, `selfBurnSec` 6, `seeds` 16, `coneMinDeg` 20, `coneMaxDeg` 160 |
+| `arrival` (Pomegranate Drop) | `radiusM` 3, `damage` 20, `pushMps` 4, `liftShare` 0.35 (the same literal), `burnSec` 2, `selfBurnSec` 3 |
+| `shots.seed` | `gravityMps2` 30 (`FallGravity`), `lifetimeSec` 6, `firstHitDamage` 30, `laterHitDamage` 6, `knockbackMps` 2.5 and `stunSec` 0.1 (two literals), `burnSec` 2 |
+| `statuses.burning` | `comboMult` 1.5 (`BurnComboMult`) |
+| `statuses.firePatch` | `halfWidthM` 0.75, `heightM` 0.6, `lifetimeSec` 3, `tickSec` 0.25, `burnSec` 1.5, `mergeM` 1, `maxLive` 12 |
+
+How it is read: `NumbersPath => PomegraknightNumbers.Path`, a `protected virtual ReadNumbers()`,
+and a lazy `N` (the HUD may ask a cooldown before `_Ready`). `InitCharacter` keeps only
+`BurnImmune = true`: `MaxJumps = 1` and `ConfigureAmmo` went (the base plays `body` and `magazine`).
+A seed is handed its thrower's whole numbers in `Init` (it needs `shots.seed` and, for the fire it
+lights, `statuses.firePatch`), so a boss of her kit would throw its own; a seed placed alone
+(Zone6Check) reads her file. A fire patch is handed `statuses.firePatch` by `Ignite`. Four public
+read-outs stay as views of `N`, for FeedbackCheck: `SlashRange`, `TornadoHalfW`, `TornadoHalfH`
+(pixels) and `TornadoDuration` (seconds).
+
+## Left in code, and why (T60 §1)
+
+| Where | What | Why |
+|---|---|---|
+| `Pomegraknight.cs` | `EDrawRangeM` 6.25 | how far the debug ranges draw E's cone: a picture (was the export `EDrawRange`) |
+| | `WalkSpeedThresholdMps` 0.25 | the animator's walk/idle switch |
+| | `SpinOverEffectsZ` 31 | draw order over the VFX layer (v0.15) |
+| | `_baTelegraph` 0.15, `_eTelegraph` 2.6, the burst ring's 0.35 s | how long the debug ranges show a swing, the eruption, a burst |
+| | `% 3` in the combo | the slash clip's variant (three slash clips), not the damage table |
+| | 0.625 m seed origin | a fallback for a scene with no `FirePoint` (the marker is wiring) |
+| | `BurnImmune = true` | her passive's definition, not a tuning; a switch could join `statuses.burning` if the lead wants every boolean in the file |
+| | `HitWeight` names | feedback (hit-stop weight), presentation |
+| `PomeSeed.cs` | the floor ray ±0.75 m, the floor normal −0.5 | engineering: what counts as a floor under a landing seed |
+| | the burning tint (1, 0.55, 0.3) | presentation, only when no burning texture is wired |
+| `PomeFirePatch.cs` | `FadeIn` 0.15, `FadeOut` 0.4, `FrameSeconds` 0.09, the squash 0.35 + 0.65·k | its look |
+| | `SameFloorPx` 0.5 m | engineering: a patch this far above or below a landing is another floor's |
+
+The patch's drawn scale (0.75) is no longer a scene line: it is derived from `halfWidthM` when the
+patch is lit (T60 §1, a picture that must match a hitbox), and comes out 0.75 as before.
+
+## KNOWLEDGE caveats (text for the lead, tagged v0.16)
+
+- **A field initializer is a home too (v0.16, pomo).** `PomeSeed` had `_life = 6f` beside its
+  `Lifetime = 6f` export — two homes for one number that would have split at the first tuning.
+  Rule: when a number moves to the file, grep for its value as well as its name; set state from
+  the numbers where it is born (`_Ready` for a node placed alone, `Init` for a thrown one).
+- **A check that reads a kit's export keeps reading it through a view (v0.16, pomo).**
+  FeedbackCheck reads `SlashRange`, `TornadoHalfW/H`, `TornadoDuration` off her body. Rule: keep a
+  read-only property of the same name and unit that converts from `N` — the check is untouched and
+  the file stays the one home. Grep `Scripts/**/Dev` and `Scripts/Presentation/Dev` for a kit's
+  public names before deleting them.
+- **A projectile that needs two parts of its thrower's file gets the whole file (v0.16, pomo).**
+  The seed needs `shots.seed` and, for the fire it lights, `statuses.firePatch`; handing it the
+  kit's numbers object (not one part) keeps a boss of the kit throwing its own, and a seed placed
+  alone reads the protagonist's file.
+- **A drawing sized to a hitbox is derived, not copied (v0.16, pomo).** The fire patch's sprite
+  scale was a scene line equal to its width by coincidence; it is now computed from `halfWidthM`
+  when the patch is lit, so a tuned width draws true.
+
+## Probe diff and checks (on `514cae8`, scratch HOME, headless)
+
+`NumbersProbe` after vs before (`numbers_before.txt`): identical, line for line, plus three added
+lines — the literals the move replaced, read against the code they came from:
+
+```
+> kit Pomegraknight + skill2.waveGapsSec=[1, 1.5] (were WaitAlive(1.0f), WaitAlive(1.5f))
+> kit Pomegraknight + arrival.liftShare=0.35 ult.liftShare=0.35 (were -0.35f in FireBurst)
+> kit PomeSeed + knockback=160 stun=0.1 (were Units.Px(2.5f), 0.1f)
+```
+
+| Check | Result |
+|---|---|
+| `dotnet build Fableland.csproj` | 0 warnings, 0 errors |
+| `Scenes/Data/BalanceCheck.tscn` | OK (91 checks, 9 files); her file 79 keys; lint: `Pomegraknight.cs` 3 const 0 export (was 3 + 33), `PomeFirePatch.cs` 2 const 0 export (was 1 + 7), `PomeSeed.cs` gone from the list (was 5 exports) |
+| `Scenes/Dev/PomeCheck.tscn` | OK (27 checks) |
+| `Scenes/Testing/TestingCheck.tscn` | OK (90 checks) |
+| `Scenes/Run/FlowCheck.tscn` | OK (100 checks) — #15, the moving tornado |
+| `Scenes/Run/Zone6Check.tscn` | OK (115 checks) — a seed placed alone reads her file and still falls ×0.5 |
+| `Scenes/Feedback/FeedbackCheck.tscn` | OK (246 checks) — through the four read-outs |
+| `Scenes/Run/RunWalkCheck.tscn` | OK (2163 checks, 8 worlds) |
+| `Scenes/Bosses/BossFightCheck.tscn` | OK (492 checks, 13 bosses), run alone, after the others |
+
+Files touched outside her folder: `Data/Balance/Protagonists/Pomegraknight.json` (her file),
+`Scripts/Data/Numbers/Protagonists/PomegraknightNumbers.cs` (new), `Scripts/Data/CharacterTable.cs`
+(her row's type only), `Scripts/Data/Dev/NumbersProbe.cs` (her block in `KitLines`, and `int[]` in
+`Show`), `Scenes/PomeFirePatch.tscn` (its scale line removed). No other kit, no `BossTable`, no
+shared doc.

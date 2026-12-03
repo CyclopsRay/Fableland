@@ -126,7 +126,7 @@ public static class CharacterTable
     /// <summary>Every protagonist's file, in the roster's order.</summary>
     public static readonly IReadOnlyList<ProtagonistNumbersRow> Protagonists = new ProtagonistNumbersRow[]
     {
-        new("Pomegraknight", "Pomegraknight", "Protagonists/Pomegraknight", typeof(FighterNumbers)),
+        new("Pomegraknight", "Pomegraknight", PomegraknightNumbers.Path, typeof(PomegraknightNumbers)),
         new("PumpKing", "PumpKing", "Protagonists/PumpKing", typeof(FighterNumbers)),
         new("Cleopastar", "Cleopastar", "Protagonists/Cleopastar", typeof(FighterNumbers)),
         new("Pixolotl", "Pixolotl", "Protagonists/Pixolotl", typeof(FighterNumbers)),

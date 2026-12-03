@@ -9,6 +9,14 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.16.1** — **Pomegraknight's numbers in her file** (2026-12-03). Merged `claude/v015-pomo-733a20` (`0a96016`):
+  - `Data/Balance/Protagonists/Pomegraknight.json`, 79 keys, read through `PomegraknightNumbers` (`N`). Its sections are
+    `ba`, `skill1`, `skill2`, `ult` (Pome Grenade, still the placeholder), `arrival`, `shots.seed` and `statuses.firePatch`.
+  - Her 33 numeric exports and the seed's and patch's exports are gone. The patch's drawn scale is derived from its
+    width.
+  - **Proof:** NumbersProbe matched line for line. It added three lines, one per literal that moved (the waves' 1 and
+    1.5 s gaps, the 0.35 lift, the seed's knockback and stun), each equal to what it replaced.
+  - **Checks:** BalanceCheck, PomeCheck, FlowCheck, Zone6Check, FeedbackCheck, RunWalkCheck, TestingCheck.
 - **0.16.0** — **v0.16 begins: the numeric files' base** (2026-12-03). Merged `claude/v016-data-core-de2c7c` (`7c0f1a7`),
   T60 §8.1 part 1:
   - **The loader** `Fableland.Data.Balance`: strict, `basedOn`, `_` notes, cache, `Raw`, `Section`, `Forget`. Its text comes

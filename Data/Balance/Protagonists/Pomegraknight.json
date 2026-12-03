@@ -1,5 +1,5 @@
 {
-  "_about": "Pomegraknight's numbers (Pomegraknight.gdd). basedOn Shared/Fighter: a body key not listed here comes from there. The kit's own sections (ba, skill1, skill2, ult, arrival) join this file when its kit moves onto it (T60 §8).",
+  "_about": "Pomegraknight's numbers (Pomegraknight.gdd v1.2). basedOn Shared/Fighter: a body key not listed here comes from there. Moved whole from her kit, her seed and her fire patch in v0.16, every value as the game used it.",
   "id": "Pomegraknight",
   "kind": "protagonist",
   "basedOn": "Shared/Fighter",
@@ -15,5 +15,98 @@
     "repeatReloadWhileMissing": false,
     "baseAttackIntervalSec": 0.25,
     "respawnMode": "full"
+  },
+  "ba": {
+    "stageDamage": [
+      15,
+      15,
+      30
+    ],
+    "rangeM": 4.0625,
+    "halfAngleDeg": 40,
+    "knockbackMps": 3,
+    "swingSlowMult": 0.7,
+    "swingSlowSec": 0.4
+  },
+  "skill1": {
+    "_note": "Blush: burnSec is how long she burns; the next BA within tornado.windowSec is the Fire Tornado",
+    "cooldownSec": 10,
+    "burnSec": 5,
+    "tornado": {
+      "_note": "defense is DEF points while it spins: damage taken x 100/(100+66.7), about 0.6 (the GDD's 40 % off). She moves and jumps in it since v0.15",
+      "windowSec": 3,
+      "durationSec": 2.5,
+      "tickSec": 0.5,
+      "damage": 15,
+      "halfWidthM": 4,
+      "halfHeightM": 1.25,
+      "pushMps": 2,
+      "defense": 66.7
+    }
+  },
+  "skill2": {
+    "_note": "waves at 0, 1 and 2.5 s from the press; the fan rises 5.5 m straight up with shots.seed.gravityMps2 (measured 5.36 m, landing 0.8-6.9 m from her, v0.15)",
+    "cooldownSec": 9,
+    "seedsPerWave": [
+      6,
+      8,
+      10
+    ],
+    "waveGapsSec": [
+      1,
+      1.5
+    ],
+    "speedMps": 18.2,
+    "coneMinDeg": 70,
+    "coneMaxDeg": 110
+  },
+  "ult": {
+    "_note": "Pome Grenade: a placeholder until the owner designs her ultimate (the owner, 2026-12-03). Its seeds fly at skill2.speedMps",
+    "radiusM": 5,
+    "damage": 80,
+    "pushMps": 8,
+    "liftShare": 0.35,
+    "burnSec": 4,
+    "selfBurnSec": 6,
+    "seeds": 16,
+    "coneMinDeg": 20,
+    "coneMaxDeg": 160
+  },
+  "arrival": {
+    "_note": "Pomegranate Drop: she lands burning (selfBurnSec) in a burst of fire",
+    "radiusM": 3,
+    "damage": 20,
+    "pushMps": 4,
+    "liftShare": 0.35,
+    "burnSec": 2,
+    "selfBurnSec": 3
+  },
+  "shots": {
+    "seed": {
+      "_note": "per fan and target: the first seed to strike deals firstHitDamage, the fan's others laterHitDamage; burnSec only from a seed thrown while she burned",
+      "gravityMps2": 30,
+      "lifetimeSec": 6,
+      "firstHitDamage": 30,
+      "laterHitDamage": 6,
+      "knockbackMps": 2.5,
+      "stunSec": 0.1,
+      "burnSec": 2
+    }
+  },
+  "statuses": {
+    "burning": {
+      "_note": "Pomegranate Shell: she is immune to the burn's damage; while she burns her slashes deal comboMult times their stageDamage",
+      "comboMult": 1.5
+    },
+    "firePatch": {
+      "_note": "lit where a burning seed comes down on a floor; hostile to the seed's side only; a seed within mergeM of a live patch renews it",
+      "halfWidthM": 0.75,
+      "heightM": 0.6,
+      "lifetimeSec": 3,
+      "tickSec": 0.25,
+      "burnSec": 1.5,
+      "mergeM": 1,
+      "maxLive": 12
+    }
   }
 }
