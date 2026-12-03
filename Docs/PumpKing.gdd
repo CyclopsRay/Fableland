@@ -397,7 +397,8 @@ from damage he takes, as any boss's. The boss check already proves the kit works
 
 **v0.15 changes his fight** (`FOES.gdd` §8.3): his head bursts where it first lands, so it no
 longer runs a slope; his "detonate" and "call back" rules went with the roll. **Round 2 (the
-owner):** he throws **three heads at once**, 9° apart; his Soul Form comes back after **8 s**
+owner):** he throws **three heads at once**, 20° apart (round 3; 9° in round 2), and a second
+head's hit within 0.5 s of another's full hit deals 25 %; his Soul Form comes back after **10 s**
 (the protagonist's is 14); and his castle stands on a steeper, higher hill with **two towers**
 whose tops he travels between in Soul Form. Height is what carries a head far now (it falls at
 its 15 m/s cap), so from the tall tower his heads reach the climb 40 m out. Knocked far below a
@@ -656,6 +657,15 @@ when the magazine is full.
 ---
 
 ## Decisions log
+
+- **(v0.15 round 3) The owner (2026-12-03):** the boss's Shift cooldown **10 s** ("Make it 10s");
+  his volley **20° apart** ("9 is too small. Make it 20"); **heads falling together lose force**
+  ("the consequent only deals 25% dmg"). Decided here: the window is **0.5 s** of game time per
+  body, opened by a head's full hit and not stretched by the reduced ones; a head's own contact
+  and blast count as one head (80 whole); the shove stays whole (the owner spoke of damage); it is
+  on the head (`PumpKingHead.VolleyScale`), so it holds for any heads — one throw, two throws (a
+  reload is 1.5 s, past the window), two PumpKings. The castle stays as it is ("After all we'll
+  rework on this map").
 
 - **(v0.15 round 2) The owner's answers (2026-12-02).**
   - **"Make the speed 10.5 (50% burst)"** — the soul flies 10.5 m/s; its 4 s and the 14 s

@@ -200,6 +200,13 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### PumpKing's round 3 — one caveat (v0.15.14, the `pumpking` session, landed; the owner's review answers)
+- **A time window between hits counts physics ticks, not wall-clock.** The head's volley rule (a second
+  head's hit within 0.5 s of a full hit deals 25 %) is measured in `Engine.GetPhysicsFrames()`, with seconds
+  converted by `PhysicsTicksPerSecond / TimeScale`. The checks run at several times speed (both raised
+  together), and a wall-clock window would shrink there by that factor. Any gameplay window between
+  events is game time.
+
 ### Pixolotl's round 2 — eight caveats (v0.15.12, the `pixo-rewind` session, landed; the owner's review answers)
 - **A timer set on a body whose ticks are held is still whole when it is let go.** The ultimate's 0.5 s
   stun, laid as a hit's stun at the catch, would have run *after* the 2.15 s rewind: the tape switches a

@@ -213,3 +213,39 @@ Fast-forwarded to the lead tip (v0.15.9 `ebe1ff7`) and built on it; every commit
 - The head's art is not redrawn (decision 2); the six stills' round jaws would seat deeper with flatter stem ends.
 - The castle is first-pass geometry: whether the front tower should have a ladder (today a 6 m jump), and whether the 8 s Shift makes him flee too often, want a playtest.
 - The head's explode clip still shows the teal-green halo in its late frames (round 1's note).
+
+---
+
+## Round 3 — the owner's answers (2026-12-03)
+
+On the lead tip v0.15.12 `9c67f2b` (fast-forwarded). Commits: `37475a4` (the numbers and the rule),
+`ff0ff8c` (the probe and the prints), plus this hand-off with the docs.
+
+| The owner | Now |
+|---|---|
+| r2-pk-cd: "Make it 10s" | BOSS Soul Form cooldown **10 s** (`BossSoulCooldownSeconds`; the protagonist keeps 14) |
+| r2-pk-volley: "9 is too small. Make it 20, and … the consequent only deals 25% dmg" | Volley **20° apart** (`BossHeadSpreadDegrees`); **`PumpKingHead.VolleyScale`**: per body, a hit from another head within **0.5 s** of a head's full hit deals **25 %** |
+| r2-pk-towers, r2-pk-home, r2-pk-ladder, r2-pk-redraw | kept as they are |
+
+**Decisions (round 3).** The window is 0.5 s of game time (physics ticks, so a sped-up check
+keeps it), opened only by a full hit — the reduced hits don't stretch it; a head's own contact and
+its own blast are one head (80 whole, as before); the shove stays whole; the rule is on the head,
+so it holds for any heads (one throw's three, two throws — a reload is 1.5 s — or two PumpKings).
+
+**What 20° does** (the boss check's `volley 20°` lines, at the fight probe's player on the climb):
+from the tall back tower (38 m across, 38 m up) the three burst at −21 m, +1 m and +17 m from the
+player after 3.7, 2.7 and 2.0 s — **38 m apart over 1.8 s**, so only the aimed head can reach them;
+from the short front tower (18 m across, 16 m up) at +9.4, +7.9 and +7.0 m after 0.57–0.75 s —
+**2.4 m apart over 0.18 s**, inside the window, so the rule bites there (and that tower's lip shades
+the upper climb: its heads burst on the bailey's edge — map geometry, kept for the rework).
+
+**Checks (round 3).** Build 0/0 · BossFightCheck OK, 475 checks — new `ProbeVolley`: blasts of
+50.0, 12.5 (0.1 s later) and 50.0 (0.77 s later) on a still level-6 crab; the `volley 20°` lines;
+everything else as round 2 (the fight lands its first hit in two throws, 30 HP) · PixolotlAnimCheck
+OK, 264 checks (PumpKing's head probes).
+
+**Caveat for KNOWLEDGE.md (v0.15 round 3).**
+- **A time window between hits counts physics ticks, not wall-clock (v0.15 round 3, the head's
+  volley rule).** *Rule:* measure a gameplay window in `Engine.GetPhysicsFrames()` and convert
+  seconds with `PhysicsTicksPerSecond / TimeScale`. *Why:* the checks run at several times speed
+  (both raised together), and a wall-clock window would shrink there by that factor.

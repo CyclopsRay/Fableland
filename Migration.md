@@ -9,6 +9,18 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.14** — **PumpKing, round 3: the owner's answers** (2026-12-03). Merged `claude/v015-pumpking-9cad91` (`ca280c8`):
+  - **The BOSS's Shift recharges in 10 s** ("Make it 10s"; `BossSoulCooldownSeconds`); the protagonist keeps 14 s.
+  - **A throw's three heads fly 20° apart** ("9 is too small. Make it 20"; `BossHeadSpreadDegrees`).
+  - **Heads falling together lose force.** `PumpKingHead.VolleyScale`: per body, a hit from another head
+    within 0.5 s of a head's full hit deals 25 %. The window opens only on a full hit and counts physics
+    ticks; a head's own contact and blast count as one head; the shove stays whole.
+  - **What 20° does:** from the back tower the three heads burst 38 m apart over 1.8 s, so only the aimed
+    head reaches the player. From the front tower they burst 2.4 m apart over 0.18 s, inside the window,
+    so the rule bites there.
+  - **Kept:** the castle ("After all we'll rework on this map. Keep it current is good."), soul home, the ladder, no redraw.
+  - **Checks:** BossFightCheck 475, with a new volley probe (blasts of 50.0, 12.5, then 50.0 on a still crab, and
+    the `volley 20°` lines); PixolotlAnimCheck 264.
 - **0.15.13** — **The v0.16 plan, and round 3 asked for** (2026-12-03, docs only). The owner answered all 26 `r2-*`
   decisions: eight changes, building in the `pumpking`, `pixo-rewind` and `cleo` sessions (ledger
   `Docs/_handoff/lead/v015_round3.md`). They then set v0.16: "complete the 'dictionary' of everything, foes, protagonists,
