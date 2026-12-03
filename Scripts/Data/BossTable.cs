@@ -166,7 +166,7 @@ public static class BossTable
     public static readonly BossDef Ferryman = WithKit(Zone6Boss("z6_ferryman", "The Ferryman (渡魂人)", BossRole.Zone6Mini, VF,
         "A hooded giant in a skiff: amber lantern, oar, obols. Oar Sweep, Obol Toss (the toll drains ult charge), Undertow, Skiff Ram.",
         "Ferryman"),
-        "res://Scenes/Bosses/Ferryman.tscn", typeof(BossFighterNumbers));
+        "res://Scenes/Bosses/Ferryman.tscn", typeof(FerrymanNumbers));
     public static readonly BossDef Weigher = Zone6Boss("z6_weigher", "The Weigher of Hearts (称心官)", BossRole.Zone6Mini, VF,
         "A jackal-headed judge, gold collar, a balance. Feather Fan, Judgement (tilting pan platforms; the low pan sinks into a hazard), Devourer's Jaws.",
         "Weigher");

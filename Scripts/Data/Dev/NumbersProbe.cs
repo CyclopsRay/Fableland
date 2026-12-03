@@ -261,11 +261,36 @@ public partial class NumbersProbe : Node
         foreach ((string name, string path, string key, float scale) in MovedBossNumbers)
             if (!lines.ContainsKey(name)) lines[name] = Show(Scaled(RawAt(path, key), scale));
         foreach (KeyValuePair<string, string> line in lines) _lines.Add($"bosskit {line.Key}={line.Value}");
+        foreach ((string path, string key) in FormerBossLiterals) _lines.Add($"bossliteral {path} {key}={Show(RawAt(path, key))}");
     }
 
     /// <summary>Old constant → (file, key path, × to the old unit). Filled as each kit moves.</summary>
     private static readonly (string Name, string Path, string Key, float Scale)[] MovedBossNumbers =
     {
+        ("Ferryman.SweepRangeM", "Bosses/Ferryman", "ba.rangeM", 1f), ("Ferryman.SweepHalfAngle", "Bosses/Ferryman", "ba.halfAngleDeg", 1f),
+        ("Ferryman.SweepDamage", "Bosses/Ferryman", "ba.damage", 1f), ("Ferryman.SweepShoveMps", "Bosses/Ferryman", "ba.shoveMps", 1f),
+        ("Ferryman.ObolCooldown", "Bosses/Ferryman", "skill1.cooldownSec", 1f), ("Ferryman.ObolDamage", "Bosses/Ferryman", "skill1.damage", 1f),
+        ("Ferryman.ObolUltToll", "Bosses/Ferryman", "skill1.ultToll", 1f), ("Ferryman.ObolFan", "Bosses/Ferryman", "skill1.fanReachMult", 1f),
+        ("Ferryman.UndertowCooldown", "Bosses/Ferryman", "skill2.cooldownSec", 1f), ("Ferryman.UndertowRangeM", "Bosses/Ferryman", "skill2.rangeM", 1f),
+        ("Ferryman.UndertowPullMps", "Bosses/Ferryman", "skill2.pullMps", 1f), ("Ferryman.UndertowSeconds", "Bosses/Ferryman", "skill2.durationSec", 1f),
+        ("Ferryman.UndertowBeyondM", "Bosses/Ferryman", "brain.undertowBeyondM", 1f),
+        ("Ferryman.RamBelowHp", "Bosses/Ferryman", "skill3.belowHpShare", 1f), ("Ferryman.RamEvery", "Bosses/Ferryman", "skill3.everySec", 1f),
+        ("Ferryman.RamTelegraph", "Bosses/Ferryman", "skill3.telegraphSec", 1f), ("Ferryman.RamSpeedMps", "Bosses/Ferryman", "skill3.speedMps", 1f),
+        ("Ferryman.RamDamage", "Bosses/Ferryman", "skill3.damage", 1f), ("Ferryman.RamKnockUpMps", "Bosses/Ferryman", "skill3.knockUpMps", 1f),
+        ("Ferryman.RamMaxSeconds", "Bosses/Ferryman", "skill3.maxSec", 1f),
+        ("ObolCoin.Lifetime", "Bosses/Ferryman", "skill1.coin.lifetimeSec", 1f), ("ObolCoin.Radius", "Bosses/Ferryman", "skill1.coin.radiusM", Units.PixelsPerMeter),
+    };
+
+    /// <summary>Numbers that were literals inside a zone-6 kit's code (v0.16): printed from its file,
+    /// to read against the literals its commit replaced.</summary>
+    private static readonly (string Path, string Key)[] FormerBossLiterals =
+    {
+        ("Bosses/Ferryman", "skill1.aimMinM"), ("Bosses/Ferryman", "skill1.aimMaxM"), ("Bosses/Ferryman", "skill1.aimDefaultM"),
+        ("Bosses/Ferryman", "skill1.throwAheadM"), ("Bosses/Ferryman", "skill1.throwUpM"),
+        ("Bosses/Ferryman", "skill1.coin.knockAcrossMps"), ("Bosses/Ferryman", "skill1.coin.knockUpMps"),
+        ("Bosses/Ferryman", "skill3.knockAcrossMps"), ("Bosses/Ferryman", "skill3.hitHalfWidthM"), ("Bosses/Ferryman", "skill3.hitHalfHeightM"),
+        ("Bosses/Ferryman", "skill3.wallGraceSec"), ("Bosses/Ferryman", "brain.homeDeadZoneM"),
+        ("Bosses/Ferryman", "brain.sweepRepeatSec"), ("Bosses/Ferryman", "brain.obolRepeatSec"),
     };
 
     private static object RawAt(string path, string key)

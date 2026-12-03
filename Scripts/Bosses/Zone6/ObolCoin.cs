@@ -1,4 +1,5 @@
 using Godot;
+using Fableland.Data;
 
 namespace Fableland.Bosses;
 
@@ -10,8 +11,10 @@ namespace Fableland.Bosses;
 /// </summary>
 public partial class ObolCoin : Area2D
 {
-    public const float Lifetime = 4f;
-    public const float Radius = 0.28125f * Units.PixelsPerMeter;
+    /// <summary>The coin's numbers (Bosses/Ferryman.json, <c>skill1.coin</c>): handed over by the
+    /// Ferryman before AddChild; a coin placed alone (a check) reads his file.</summary>
+    public ObolCoinNumbers Numbers;
+    private float Radius => Units.Px(Numbers.RadiusM);
 
     private Vector2 _velocity;
     private float _gravityScale = 1f;
@@ -19,7 +22,7 @@ public partial class ObolCoin : Area2D
     private float _toll;
     private CharacterController _owner;
     private CombatSide _side = CombatSide.Foe;
-    private float _life = Lifetime;
+    private float _life;
     private bool _spent;
 
     /// <summary>How much ult charge the coin took from the fighter it hit (checks read it).</summary>
@@ -31,6 +34,8 @@ public partial class ObolCoin : Area2D
         CollisionMask = 0;
         SetCollisionLayerValue(Units.LayerProjectile, true);
         SetCollisionMaskValue(Units.LayerGround, true);
+        Numbers ??= Balance.Load<FerrymanNumbers>(BossTable.Ferryman.NumbersPath).Skill1.Coin;
+        _life = Numbers.LifetimeSec;
         AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = Radius } });
         BodyEntered += OnBodyEntered;
     }
@@ -67,7 +72,7 @@ public partial class ObolCoin : Area2D
             // takes, and the Ferryman takes his 150 all the same.
             float before = (target as CharacterController)?.UltCharge ?? 0f;
             HitInfo hit = _owner != null && IsInstanceValid(_owner)
-                ? new HitInfo(_damage, new Vector2(Mathf.Sign(_velocity.X) * Units.Px(3f), -Units.Px(2f))).FromRanged(_owner, "s1.obol")
+                ? new HitInfo(_damage, new Vector2(Mathf.Sign(_velocity.X) * Units.Px(Numbers.KnockAcrossMps), -Units.Px(Numbers.KnockUpMps))).FromRanged(_owner, "s1.obol")
                 : new HitInfo(_damage).FromRanged("ferryman", "s1.obol");
             target.TakeHit(hit, GlobalPosition);
             if (target is CharacterController fighter)
