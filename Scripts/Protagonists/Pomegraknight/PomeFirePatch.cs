@@ -1,21 +1,22 @@
 using Godot;
+using Fableland.Data;
 
 /// <summary>
 /// The fire a burning Pome seed leaves where it lands on Ground or a Platform (v0.15, the
 /// owner: "if she is burning, her seeds should also burn the ground"; Pomegraknight.gdd,
 /// "Burning seeds burn the ground").
 ///
-/// A low strip of fire, <see cref="HalfWidth"/>·2 wide and <see cref="Height"/> tall, standing on
-/// the surface point it was lit at (its node sits on the ground line). For
-/// <see cref="Lifetime"/> s, every <see cref="TickInterval"/> s, each body HOSTILE to the seed's
-/// side whose hit circle touches the strip is set Burning for <see cref="BurnSeconds"/> s — the
-/// kit-level burn every fighter and foe already has (a foe's 14 dps), refreshed, never added:
+/// A low strip of fire, 2 × <c>halfWidthM</c> wide and <c>heightM</c> tall (statuses.firePatch in her
+/// numeric file), standing on the surface point it was lit at (its node sits on the ground line).
+/// For <c>lifetimeSec</c>, every <c>tickSec</c>, each body HOSTILE to the seed's side whose hit
+/// circle touches the strip is set Burning for <c>burnSec</c> — the kit-level burn every fighter
+/// and foe already has (a foe's 14 dps), refreshed, never added:
 /// <c>SetBurning</c> keeps the longer timer, so two patches burn no faster than one. It never
 /// touches its own side (CombatTargets.HostileTo), and it deals no hit of its own: the burn's
 /// ticks are the damage, told by the victim's <c>status.burning</c> loop and <c>hurt.tick</c>.
 ///
 /// A seed that lands on a live patch of the same owner and side renews it instead of lighting
-/// another (<see cref="Ignite"/>); at most <see cref="MaxLive"/> burn at once per owner — the
+/// another (<see cref="Ignite"/>, within <c>mergeM</c>); at most <c>maxLive</c> burn at once per owner — the
 /// oldest goes out early. Cues: <c>s2.patch.lit</c> as it catches, then the loop <c>s2.patch</c>
 /// (owner = the seed's owner, class <c>projectile</c>, extents = the strip's half-extents,
 /// magnitude = its seconds).
@@ -27,15 +28,17 @@ public partial class PomeFirePatch : Node2D
 {
     public const string Group = "pome_fire_patch";
 
-    [Export] public float HalfWidth = Units.Px(0.75f);    // 1.5 m wide
-    [Export] public float Height = Units.Px(0.6f);        // the flames' reach above the ground
-    [Export] public float Lifetime = 3f;
-    [Export] public float TickInterval = 0.25f;
-    [Export] public float BurnSeconds = 1.5f;             // left burning this long after stepping out
-    [Export] public float MergeDistance = Units.Px(1f);   // a seed this close renews a patch instead
-    [Export] public int MaxLive = 12;
-
+    // Its look: grown in, flickered, faded out (presentation, T60 §1).
     private const float FadeIn = 0.15f, FadeOut = 0.4f, FrameSeconds = 0.09f;
+    // "On the same floor" for a renewal: a patch this far above or below a landing is another
+    // floor's (engineering, T60 §1).
+    private static readonly float SameFloorPx = Units.Px(0.5f);
+
+    // Its numbers: statuses.firePatch of the file its seed was thrown from (v0.16), handed in by
+    // Ignite; a patch lit with none reads Protagonists/Pomegraknight.
+    private PomeFirePatchNumbers _n;
+    private float HalfWidth => Units.Px(_n.HalfWidthM);
+    private float Height => Units.Px(_n.HeightM);
 
     private float _life;
     private float _tick;
@@ -51,16 +54,18 @@ public partial class PomeFirePatch : Node2D
 
     /// <summary>Light a patch at <paramref name="at"/> (a point on the ground line), or renew the
     /// live one of the same owner and side that it lands on. Returns the patch that burns there.</summary>
-    public static PomeFirePatch Ignite(PackedScene scene, Node parent, Vector2 at, CombatSide side, string cueOwner)
+    public static PomeFirePatch Ignite(PackedScene scene, Node parent, Vector2 at, CombatSide side, string cueOwner,
+        PomeFirePatchNumbers numbers = null)
     {
         if (scene == null || parent == null || !parent.IsInsideTree()) return null;
+        numbers ??= Balance.Load<PomegraknightNumbers>(PomegraknightNumbers.Path).Statuses.FirePatch;
         SceneTree tree = parent.GetTree();
         PomeFirePatch oldest = null;
         int live = 0;
         foreach (Node node in tree.GetNodesInGroup(Group))
         {
-            if (node is not PomeFirePatch p || p._ended || p._side != side || p._cueOwner != cueOwner) continue;
-            if (Mathf.Abs(p.GlobalPosition.X - at.X) <= p.MergeDistance && Mathf.Abs(p.GlobalPosition.Y - at.Y) <= Units.Px(0.5f))
+            if (node is not PomeFirePatch p || p._ended || p._n == null || p._side != side || p._cueOwner != cueOwner) continue;
+            if (Mathf.Abs(p.GlobalPosition.X - at.X) <= Units.Px(p._n.MergeM) && Mathf.Abs(p.GlobalPosition.Y - at.Y) <= SameFloorPx)
             {
                 p.Renew();
                 return p;
@@ -71,8 +76,8 @@ public partial class PomeFirePatch : Node2D
         var patch = scene.Instantiate<PomeFirePatch>();
         parent.AddChild(patch);
         patch.GlobalPosition = at;
-        patch.Begin(side, cueOwner);
-        if (oldest != null && live + 1 > patch.MaxLive) oldest.End();
+        patch.Begin(side, cueOwner, numbers);
+        if (oldest != null && live + 1 > numbers.MaxLive) oldest.End();
         return patch;
     }
 
@@ -82,36 +87,42 @@ public partial class PomeFirePatch : Node2D
         _sprite = GetNodeOrNull<Sprite2D>("Sprite2D");
     }
 
-    private void Begin(CombatSide side, string cueOwner)
+    private void Begin(CombatSide side, string cueOwner, PomeFirePatchNumbers numbers)
     {
+        _n = numbers;
         _side = side;
         _cueOwner = cueOwner;
-        _life = Lifetime;
+        _life = _n.LifetimeSec;
+        // The flames are drawn to the strip's real width (T60 §1: a picture that must match a
+        // hitbox is derived from it): a frame of the sheet spans 2 × halfWidthM, and the height
+        // keeps the picture's proportion.
+        if (_sprite?.Texture != null)
+            _baseScale = Vector2.One * (2f * HalfWidth / (_sprite.Texture.GetWidth() / (float)Mathf.Max(1, _sprite.Hframes)));
         _tick = 0f;                       // the first tick on the next frame
         Vector2 middle = GlobalPosition + new Vector2(0f, -Height * 0.5f);
         CueBus.EmitAt(_cueOwner, "s2.patch.lit", middle, this, _side, size: HalfWidth,
             ownerClass: CueOwners.Projectile, extents: new Vector2(HalfWidth, Height * 0.5f));
         CueBus.StartAt(_cueOwner, "s2.patch", this, middle, _side,
-            size: HalfWidth, magnitude: Lifetime, ownerClass: CueOwners.Projectile,
+            size: HalfWidth, magnitude: _n.LifetimeSec, ownerClass: CueOwners.Projectile,
             extents: new Vector2(HalfWidth, Height * 0.5f));
     }
 
-    /// <summary>Burn the full <see cref="Lifetime"/> again from now (a seed landed on it).</summary>
+    /// <summary>Burn its whole lifetime again from now (a seed landed on it).</summary>
     public void Renew()
     {
-        if (_ended) return;
-        _life = Lifetime;
+        if (_ended || _n == null) return;
+        _life = _n.LifetimeSec;
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_ended) return;
+        if (_ended || _n == null) return;
         float dt = (float)delta;
         _life -= dt;
         _tick -= dt;
         if (_tick <= 0f)
         {
-            _tick += TickInterval;
+            _tick += _n.TickSec;
             Scorch();
         }
         if (_life <= 0f) End();
@@ -129,7 +140,7 @@ public partial class PomeFirePatch : Node2D
             float ny = Mathf.Clamp(c.Y, top, o.Y);
             float r = t.HitRadius;
             if ((c - new Vector2(nx, ny)).LengthSquared() > r * r) continue;
-            t.SetBurning(BurnSeconds);
+            t.SetBurning(_n.BurnSec);
         }
     }
 
@@ -145,7 +156,7 @@ public partial class PomeFirePatch : Node2D
 
     public override void _Process(double delta)
     {
-        if (_sprite == null) return;
+        if (_sprite == null || _n == null) return;
         _age += (float)delta;
         // Flicker through the four frames; grow in, then sink and fade over the last 0.4 s.
         _sprite.Frame = (int)(_age / FrameSeconds) % Mathf.Max(1, _sprite.Hframes);
@@ -157,12 +168,6 @@ public partial class PomeFirePatch : Node2D
     }
 
     private Vector2 _baseScale = Vector2.One;
-
-    public override void _EnterTree()
-    {
-        var s = GetNodeOrNull<Sprite2D>("Sprite2D");
-        if (s != null && _baseScale == Vector2.One) _baseScale = s.Scale;
-    }
 
     private void End()
     {

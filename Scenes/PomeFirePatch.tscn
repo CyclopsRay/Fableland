@@ -12,4 +12,3 @@ metadata/pixels_per_meter = 64
 texture = ExtResource("2")
 hframes = 4
 offset = Vector2(0, -32)
-scale = Vector2(0.75, 0.75)

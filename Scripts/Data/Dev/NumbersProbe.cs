@@ -218,42 +218,75 @@ public partial class NumbersProbe : Node
 
     private const BindingFlags Static = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
 
-    /// <summary>Pomegraknight's numbers (v0.16), under the old names of her exports and consts —
-    /// read off a live body, seed and fire patch, as they were before her move.</summary>
+    /// <summary>Pomegraknight's numbers (v0.16), under the old names of her exports and consts:
+    /// from her file since her move, in the old units (pixels for a px export), with the consts
+    /// that stayed (presentation) read off the code, and the fire patch's drawn scale off a lit one.
+    /// The literals her move replaced print last, as added lines.</summary>
     private void PomegraknightOldNames()
     {
+        PomegraknightNumbers n = Balance.Load<PomegraknightNumbers>(PomegraknightNumbers.Path);
+        PomeTornado tornado = n.Skill1.Tornado;
+        foreach ((string name, object value) in new (string, object)[]
+                 {
+                     ("SlashRange", Units.Px(n.Ba.RangeM)), ("SlashHalfAngle", n.Ba.HalfAngleDeg),
+                     ("SlashKnockback", Units.Px(n.Ba.KnockbackMps)), ("SwingPenaltyMult", n.Ba.SwingSlowMult),
+                     ("SwingPenaltyDur", n.Ba.SwingSlowSec),
+                     ("BlushDuration", n.Skill1.BurnSec), ("BlushCooldown", n.Skill1.CooldownSec),
+                     ("TornadoChargeWindow", tornado.WindowSec), ("TornadoDuration", tornado.DurationSec),
+                     ("TornadoTick", tornado.TickSec), ("TornadoDamage", tornado.Damage),
+                     ("TornadoHalfW", Units.Px(tornado.HalfWidthM)), ("TornadoHalfH", Units.Px(tornado.HalfHeightM)),
+                     ("TornadoPush", Units.Px(tornado.PushMps)), ("TornadoDefense", tornado.Defense),
+                     ("ESeedSpeed", Units.Px(n.Skill2.SpeedMps)), ("ECooldown", n.Skill2.CooldownSec),
+                     ("EConeMinDeg", n.Skill2.ConeMinDeg), ("EConeMaxDeg", n.Skill2.ConeMaxDeg),
+                     ("EDrawRange", Units.Px((float)typeof(Pomegraknight).GetField("EDrawRangeM", Static).GetValue(null))),
+                     ("LandingRadius", Units.Px(n.Arrival.RadiusM)), ("LandingDamage", n.Arrival.Damage),
+                     ("LandingPush", Units.Px(n.Arrival.PushMps)), ("LandingBurn", n.Arrival.BurnSec),
+                     ("LandingSelfBurn", n.Arrival.SelfBurnSec),
+                     ("UltRadius", Units.Px(n.Ult.RadiusM)), ("UltDamage", n.Ult.Damage), ("UltPush", Units.Px(n.Ult.PushMps)),
+                     ("UltBurn", n.Ult.BurnSec), ("UltSelfBurn", n.Ult.SelfBurnSec), ("UltSeeds", n.Ult.Seeds),
+                     ("UltConeMinDeg", n.Ult.ConeMinDeg), ("UltConeMaxDeg", n.Ult.ConeMaxDeg),
+                     ("_seedsPerWave", n.Skill2.SeedsPerWave),
+                     ("ComboDamage", n.Ba.StageDamage), ("BurnComboMult", n.Statuses.Burning.ComboMult),
+                 })
+            _lines.Add($"kit Pomegraknight {name}={Show(value)}");
+        foreach (string name in new[] { "WalkSpeedThresholdMps", "SpinOverEffectsZ" })
+            _lines.Add($"kit Pomegraknight {name}={Show(typeof(Pomegraknight).GetField(name, Static)?.GetValue(null))}");
         var pome = ResourceLoader.Load<PackedScene>("res://Scenes/Pomegraknight.tscn").Instantiate<Pomegraknight>();
         AddChild(pome);
-        foreach (string name in new[]
-                 {
-                     "SlashRange", "SlashHalfAngle", "SlashKnockback", "SwingPenaltyMult", "SwingPenaltyDur",
-                     "BlushDuration", "BlushCooldown", "TornadoChargeWindow", "TornadoDuration", "TornadoTick",
-                     "TornadoDamage", "TornadoHalfW", "TornadoHalfH", "TornadoPush", "TornadoDefense",
-                     "ESeedSpeed", "ECooldown", "EConeMinDeg", "EConeMaxDeg", "EDrawRange",
-                     "LandingRadius", "LandingDamage", "LandingPush", "LandingBurn", "LandingSelfBurn",
-                     "UltRadius", "UltDamage", "UltPush", "UltBurn", "UltSelfBurn", "UltSeeds", "UltConeMinDeg", "UltConeMaxDeg",
-                     "_seedsPerWave",
-                 })
-            _lines.Add($"kit Pomegraknight {name}={Show(typeof(Pomegraknight).GetField(name, Any)?.GetValue(pome))}");
-        foreach (string name in new[] { "ComboDamage", "BurnComboMult", "WalkSpeedThresholdMps", "SpinOverEffectsZ" })
-            _lines.Add($"kit Pomegraknight {name}={Show(typeof(Pomegraknight).GetField(name, Static)?.GetValue(null))}");
-        _lines.Add($"kit Pomegraknight BurnImmune={Show(typeof(CharacterController).GetProperty("BurnImmune", Any)?.GetValue(pome) ?? typeof(CharacterController).GetField("BurnImmune", Any)?.GetValue(pome))}");
+        _lines.Add($"kit Pomegraknight BurnImmune={Show(typeof(CharacterController).GetField("BurnImmune", Any)?.GetValue(pome))}");
         pome.Free();
 
+        PomeSeedNumbers s = n.Shots.Seed;
+        foreach ((string name, object value) in new (string, object)[]
+                 {
+                     ("FallGravity", Units.Px(s.GravityMps2)), ("Lifetime", s.LifetimeSec), ("DamageFirst", s.FirstHitDamage),
+                     ("DamageSubsequent", s.LaterHitDamage), ("BurnDuration", s.BurnSec),
+                 })
+            _lines.Add($"kit PomeSeed {name}={Show(value)}");
         var seed = ResourceLoader.Load<PackedScene>("res://Scenes/PomeSeed.tscn").Instantiate<PomeSeed>();
         AddChild(seed);
-        foreach (string name in new[] { "FallGravity", "Lifetime", "DamageFirst", "DamageSubsequent", "BurnDuration", "_life" })
-            _lines.Add($"kit PomeSeed {name}={Show(typeof(PomeSeed).GetField(name, Any)?.GetValue(seed))}");
+        _lines.Add($"kit PomeSeed _life={Show(typeof(PomeSeed).GetField("_life", Any)?.GetValue(seed))}");
         seed.Free();
 
-        var patch = ResourceLoader.Load<PackedScene>("res://Scenes/PomeFirePatch.tscn").Instantiate<PomeFirePatch>();
-        AddChild(patch);
-        foreach (string name in new[] { "HalfWidth", "Height", "Lifetime", "TickInterval", "BurnSeconds", "MergeDistance", "MaxLive" })
-            _lines.Add($"kit PomeFirePatch {name}={Show(typeof(PomeFirePatch).GetField(name, Any)?.GetValue(patch))}");
+        PomeFirePatchNumbers f = n.Statuses.FirePatch;
+        foreach ((string name, object value) in new (string, object)[]
+                 {
+                     ("HalfWidth", Units.Px(f.HalfWidthM)), ("Height", Units.Px(f.HeightM)), ("Lifetime", f.LifetimeSec),
+                     ("TickInterval", f.TickSec), ("BurnSeconds", f.BurnSec), ("MergeDistance", Units.Px(f.MergeM)),
+                     ("MaxLive", f.MaxLive),
+                 })
+            _lines.Add($"kit PomeFirePatch {name}={Show(value)}");
         foreach (string name in new[] { "FadeIn", "FadeOut", "FrameSeconds" })
             _lines.Add($"kit PomeFirePatch {name}={Show(typeof(PomeFirePatch).GetField(name, Static)?.GetValue(null))}");
-        _lines.Add($"kit PomeFirePatch sprite.scale={Show(patch.GetNode<Sprite2D>("Sprite2D").Scale)}");
-        patch.Free();
+        PomeFirePatch lit = PomeFirePatch.Ignite(ResourceLoader.Load<PackedScene>("res://Scenes/PomeFirePatch.tscn"),
+            this, new Vector2(0f, -100000f), CombatSide.Player, "numbers_probe");
+        _lines.Add($"kit PomeFirePatch sprite.scale={Show(typeof(PomeFirePatch).GetField("_baseScale", Any)?.GetValue(lit))}");
+        lit?.Free();
+
+        // Literals in her code until v0.16, now keys: read them against the code they replaced.
+        _lines.Add($"kit Pomegraknight + skill2.waveGapsSec={Show(n.Skill2.WaveGapsSec)} (were WaitAlive(1.0f), WaitAlive(1.5f))");
+        _lines.Add($"kit Pomegraknight + arrival.liftShare={Show(n.Arrival.LiftShare)} ult.liftShare={Show(n.Ult.LiftShare)} (were -0.35f in FireBurst)");
+        _lines.Add($"kit PomeSeed + knockback={Show(Units.Px(s.KnockbackMps))} stun={Show(s.StunSec)} (were Units.Px(2.5f), 0.1f)");
     }
 
     private void Add(string who, string key, object value) => _lines.Add($"{who} {key}={Show(value)}");
