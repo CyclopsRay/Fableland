@@ -314,3 +314,85 @@ RunWalkCheck was not run: phase B touched no registry.
     ability's section (`ba`, `skill1`, `skill2`, `ult`, `passive`, `signature`, `ram`);
   - add `"boss"` to `MissingNumbersAreErrorsFor`;
   - add placeholders to the boss prose.
+
+## Final pass (2026-12-03, on v0.16.7 `896716f`)
+
+The integrator branch was a fast-forward again. data-core's part 2 put every `BossTable` row's file in
+`Data/Balance/Bosses/`, and its names are exactly the ones the entries already pointed at.
+
+### What changed
+
+- **The bosses' numbers are errors when missing:** `"boss"` joins `MissingNumbersAreErrorsFor`.
+- **The one allowed warning is Boss PumpKing's kit sections.** His file has only `boss` and
+  `magazine` until the pumpking session's step 2 lands (`basedOn` the protagonist, a patch, a
+  `brain`). `DictionaryCheck.PendingSectionsFor = { "boss_pumpking" }` keeps his four missing sections
+  (`ba`, `skill1`, `skill2`, `ult`) a warning. **The flip, when step 2 lands:** remove that one id.
+- **Every boss ability names its real section:**
+  - the Ferryman: `ba`, `skill1`, `skill2`, and the Skiff Ram in `skill3`;
+  - the Asura: `ba`, `skill1`, `skill2`, `passive`;
+  - Māra: `ba`, `skill1`, `skill2`; his Wheel of Becoming reads `realms`, what each realm does to
+    him (the wheel's own geometry stays in `WheelTable`, code);
+  - the Unwritten's Styx Tide and Rising Tide have no section (the tide stays in code), so their
+    `numbers` is null;
+  - the nine stand-ins' designed moves have none, as before.
+- **Placeholders in the boss prose:** 41 in the three kits and Boss PumpKing's `differences`. For
+  example: "a cone 5 m deep … for 30", "150 of your ultimate charge", "within 14 m … for 2.5 s",
+  "below 50 % of his health … every 15 s", "600 HP at the lowest foe level … scaled by 0.6 … at
+  10 /s".
+- **A unit bug, fixed:** a key ending in `PerSec` is a rate, and is now checked before `Sec`.
+  `ultRingPerSec` read "10 s"; `decayPerSec` and `hoverBobsPerSec` had the same fault.
+- **The viewer:**
+  - a boss's own `boss` block opens its numbers tree, because the merged `body` under it is the
+    shared fighter's;
+  - a player's keys are shown only on a protagonist's abilities: a boss's brain presses its buttons.
+
+### Not included: the boss crab
+
+`Bosses/BossCrab.json` is not a `BossTable` row, and neither the dictionary's registries nor its
+foe roster cover it. It is the fallback fighter for a node that names no boss, so it has no entry.
+If the owner wants it listed, add it to `DictionaryRegistry.Foes` (as `foe/boss_crab`) and write an
+entry.
+
+### For the owner
+
+- **Pomegraknight's walk:** `Pomegraknight.gdd` says 8 m/s; her numeric file, which carries what the
+  game plays, says 10 m/s. The dictionary shows 10. The GDD is stale, or the number is wrong.
+- **A zone-6 kit's merged `body.hp` is the shared fighter's 200;** its bulk is `boss.baseHp`. The
+  tree now shows the `boss` block first so nobody reads 200 as the Ferryman's health.
+
+### The export
+
+`DictionaryCheck -- --export` wrote the whole dictionary, resolved (words, placeholders filled, numbers
+as trees, input keys, unlock levels), to:
+
+`/private/tmp/claude-501/-Users-cyclops-fableland--claude-worktrees-v016-dictionary-6da165/e5cff5b9-81a3-4ca1-9de4-04eed62ab71f/scratchpad/export_final/dictionary.json`
+(179 KB, 46 entries)
+
+That folder is this session's scratch space, so a reboot can clear it. To make a fresh one:
+
+```bash
+Godot --headless --path . res://Scenes/Data/DictionaryCheck.tscn -- --export /abs/dir
+```
+
+### Checks (final pass)
+
+All runs used a scratch HOME; `--import` ran after the merge.
+
+| Check | Result |
+|---|---|
+| `dotnet build Fableland.csproj` | succeeded |
+| DictionaryCheck (`-- --export`) | **PASS**: 1967 checks, **0 errors, 4 warnings**, all Boss PumpKing's pending kit sections |
+| BalanceCheck | **OK** (169 checks, 23 files) |
+| TestingCheck | **OK** (90 checks) |
+| MainPageCheck | **clean** |
+
+### Pictures (final pass, replacing phase A's)
+
+In `Docs/_handoff/dictionary/`, 1600×900, every one with real numbers:
+
+| File | Shows |
+|---|---|
+| `01_protagonist_pomegraknight.png` | her abilities with filled numbers (×1.5, 2.5 s, 3 s), her keys and empty label rows; her numbers tree |
+| `02_boss_ferryman.png` | the Ferryman's abilities with filled numbers (5 m, 30, 150, 14 m, 2.5 s, 16 m/s); his tree with the `boss` block first (600 HP, ×0.6 damage, 0.4 knockback) |
+| `03_item_fanchens_heart.png` | an item: its effect, how to get it, and its catalog row (cooldown 30 s, the tooltip's lines) |
+| `04_realm_banboo_maze.png` | a world: its row as a tree, with the Qinggong law (1 more jump, ×0.75 height) |
