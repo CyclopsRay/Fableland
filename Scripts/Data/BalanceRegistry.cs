@@ -26,6 +26,13 @@ public static class BalanceRegistry
         new("Seagull", "SeagullFoe", "res://Scenes/Foes/SeagullFoe.tscn", SeagullNumbers.Path, typeof(SeagullNumbers)),
     };
 
+    /// <summary>Bosses outside <see cref="BossTable"/> that are foe-shaped bodies: the placeholder
+    /// boss crab (a boss node with no boss row), on the crab's file.</summary>
+    public static readonly IReadOnlyList<FoeNumbersRow> FoeBosses = new FoeNumbersRow[]
+    {
+        new("boss_crab", "BossCrab", "res://Scenes/Missions/BossCrab.tscn", BossCrabNumbers.Path, typeof(BossCrabNumbers)),
+    };
+
     public static IReadOnlyList<BalanceEntry> All
     {
         get
@@ -40,6 +47,8 @@ public static class BalanceRegistry
             foreach (FoeNumbersRow row in Foes)
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "foe", row.Id));
             foreach (BossDef row in BossTable.All)
+                all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "boss", row.Id));
+            foreach (FoeNumbersRow row in FoeBosses)
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "boss", row.Id));
             return all;
         }

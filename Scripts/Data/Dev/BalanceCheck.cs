@@ -195,7 +195,7 @@ public partial class BalanceCheck : Node
                 foreach (string problem in validated.Validate()) Expect(false, $"{file}: {problem}");
             GD.Print(Summary(entry, raw));
         }
-        Expect(BalanceRegistry.All.Count >= 22, "registry: the shared files, five protagonists, two foes and thirteen bosses at least");
+        Expect(BalanceRegistry.All.Count >= 23, "registry: the shared files, five protagonists, two foes, thirteen bosses and the boss crab at least");
     }
 
     private void NoUnusedFiles()
@@ -238,7 +238,9 @@ public partial class BalanceCheck : Node
             }
             boss.Free();
         }
-        foreach (FoeNumbersRow row in BalanceRegistry.Foes)
+        var foeShaped = new List<FoeNumbersRow>(BalanceRegistry.Foes);
+        foeShaped.AddRange(BalanceRegistry.FoeBosses);
+        foreach (FoeNumbersRow row in foeShaped)
         {
             Node foe = ResourceLoader.Load<PackedScene>(row.ScenePath).Instantiate();
             Expect(foe.GetType().Name == row.FoeClass, $"foe {row.Id}: its scene's class is {foe.GetType().Name}, the row says {row.FoeClass}");
@@ -273,8 +275,10 @@ public partial class BalanceCheck : Node
             if (body["maxJumps"] != null) parts.Add($"{Show(body["maxJumps"])} jump(s)");
             if (entry.Kind == "shared" && body["lives"] != null) parts.Add($"{Show(body["lives"])} lives, ult {Show(body["ultChargeMax"])}");
         }
-        if (raw["boss"] is JsonObject boss)
+        if (raw["boss"] is JsonObject boss && boss.ContainsKey("baseHp"))
             parts.Add($"boss {Show(boss["baseHp"])} HP · damage ×{Show(boss["damageScale"])} · poise {Show(boss["knockbackTaken"])}/{Show(boss["stunTaken"])}");
+        else if (raw["boss"] is JsonObject enlarged)
+            parts.Add($"boss HP ×{Show(enlarged["hpMult"])} · size ×{Show(enlarged["sizeMult"])}");
         if (raw["magazine"] is JsonObject magazine)
             parts.Add($"magazine {Show(magazine["capacity"])} (+{Show(magazine["reloadSize"])} per {Show(magazine["reloadDelaySec"])} s)");
         if (raw["levels"] is JsonArray levels && raw["unlocks"] is JsonObject unlocks)
