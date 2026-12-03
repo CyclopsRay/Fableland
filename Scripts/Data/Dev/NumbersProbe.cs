@@ -213,6 +213,38 @@ public partial class NumbersProbe : Node
                      ("BottleDamage", sifu.Skill2.Heli.Damage), ("BottleTrappedSeconds", sifu.Skill2.Heli.TrappedSec),
                  })
             _lines.Add($"kit SifuPangda {name}={Show(value)}");
+        PumpKingLines();
+    }
+
+    /// <summary>PumpKing's old consts and exports (until v0.16), name by name. Before his move: from
+    /// the old homes (a bare kit and head carry their initialisers; the scenes set none of these).</summary>
+    private void PumpKingLines()
+    {
+        var king = new PumpKing();
+        var head = new PumpKingHead();
+        foreach ((string name, object value) in new (string, object)[]
+                 {
+                     ("MaxPumpStacks", king.MaxPumpStacks), ("ShieldPerPump", king.ShieldPerPump), ("PumpInnerCD", king.PumpInnerCD),
+                     ("MaxMoveSpeedPenalty", king.MaxMoveSpeedPenalty), ("SoulFormDuration", king.SoulFormDuration),
+                     ("SoulCooldown", king.SoulCooldown), ("SoulMoveSpeed", king.SoulMoveSpeed), ("HeadLaunchSpeed", king.HeadLaunchSpeed),
+                     ("ExplosionRadius", king.ExplosionRadius), ("ExplosionDamage", king.ExplosionDamage),
+                     ("ExplosionKnockback", king.ExplosionKnockback), ("PrisonCastRangeM", PumpKing.PrisonCastRangeM),
+                     ("UltBlastDamageScale", PumpKing.UltBlastDamageScale), ("LandingPumps", PumpKing.LandingPumps),
+                     ("Head.MaxFallMps", PumpKingHead.MaxFallMps), ("Head.MaxVerticalSpeed", head.MaxVerticalSpeed),
+                     ("Head.Lifetime", head.Lifetime), ("Head.ContactDamage", head.ContactDamage),
+                     ("Head.VolleyWindowSeconds", PumpKingHead.VolleyWindowSeconds), ("Head.VolleyShare", PumpKingHead.VolleyShare),
+                     ("Prison.WarnSeconds", BlackPrison.WarnSeconds), ("Prison.HoldSeconds", BlackPrison.HoldSeconds),
+                     ("Prison.RadiusM", BlackPrison.RadiusM), ("Prison.PumpkinEvery", BlackPrison.PumpkinEvery),
+                     ("Prison.PumpkinCount", BlackPrison.PumpkinCount), ("Prison.PumpkinGrowSeconds", BlackPrison.PumpkinGrowSeconds),
+                     ("Prison.PumpkinMinRadiusM", BlackPrison.PumpkinMinRadiusM), ("Prison.PumpkinMaxRadiusM", BlackPrison.PumpkinMaxRadiusM),
+                     ("Prison.PumpkinMinDamage", BlackPrison.PumpkinMinDamage), ("Prison.PumpkinMaxDamage", BlackPrison.PumpkinMaxDamage),
+                     ("Prison.PumpkinMinSpeedMps", BlackPrison.PumpkinMinSpeedMps), ("Prison.PumpkinMaxSpeedMps", BlackPrison.PumpkinMaxSpeedMps),
+                     ("Prison.PumpkinSpawnShare", BlackPrison.PumpkinSpawnShare), ("Prison.MouthSeconds", BlackPrison.MouthSeconds),
+                     ("Pumpkin.LifetimeSeconds", PrisonPumpkin.LifetimeSeconds),
+                 })
+            _lines.Add($"kit PumpKing {name}={Show(value)}");
+        king.Free();
+        head.Free();
     }
 
     private void Add(string who, string key, object value) => _lines.Add($"{who} {key}={Show(value)}");
