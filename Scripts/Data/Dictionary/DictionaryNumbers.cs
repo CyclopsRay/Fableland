@@ -171,11 +171,11 @@ public static class DictionaryNumbers
         if (key.EndsWith("Mps2", StringComparison.Ordinal)) return $"{N(v)} m/s²";
         if (key.EndsWith("Mps", StringComparison.Ordinal)) return $"{N(v)} m/s";
         if (key.EndsWith("Mult", StringComparison.Ordinal)) return $"×{N(v)}";
+        if (key.EndsWith("PerSec", StringComparison.Ordinal)) return $"{N(v)} /s";   // before Sec: a rate, not a time
         if (key.EndsWith("Sec", StringComparison.Ordinal)) return $"{N(v)} s";
         if (key.EndsWith("Days", StringComparison.Ordinal)) return v == 1 ? "1 day" : $"{N(v)} days";
         if (key.EndsWith("Deg", StringComparison.Ordinal)) return $"{N(v)}°";
         if (key.EndsWith("Hz", StringComparison.Ordinal)) return $"{N(v)} Hz";
-        if (key.EndsWith("PerSec", StringComparison.Ordinal)) return $"{N(v)} /s";
         if (key.Length >= 2 && key[^1] == 'M' && (char.IsLower(key[^2]) || char.IsDigit(key[^2]))) return $"{N(v)} m";
         return N(v);
     }

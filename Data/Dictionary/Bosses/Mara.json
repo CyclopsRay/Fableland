@@ -40,7 +40,7 @@
       "slot": "ba",
       "input": "attack",
       "name": "Claw Rake",
-      "description": "Claw swipes in a cone in front of him; one more swipe in the asuras' realm.",
+      "description": "{ba.swipes} claw swipes in a cone {ba.rangeM} deep, {ba.damage} each; {ba.wrathSwipes} in the asuras' realm.",
       "labels": [],
       "numbers": "ba"
     },
@@ -48,7 +48,7 @@
       "slot": "skill1",
       "input": "skill1",
       "name": "Noose of Craving (爱索)",
-      "description": "A noose flies low along the floor. Jump it, or be yanked to his claws and bitten. Craving is the link that binds beings to the wheel.",
+      "description": "A noose flies {skill1.reachM} low along the floor. Jump it, or be yanked to his claws and bitten, for {skill1.damage} and a {skill1.stunSec} stun. Craving is the link that binds beings to the wheel.",
       "labels": [],
       "numbers": "skill1"
     },
@@ -56,7 +56,7 @@
       "slot": "skill2",
       "input": "skill2",
       "name": "Hand of the Wheel (轮手)",
-      "description": "The colossus lets go with one claw and slams the floor where you stand; its shadow is the warning. Never in the human or the gods' realm.",
+      "description": "The colossus lets go with one claw and slams {skill2.widthM} of floor where you stand, for {skill2.damage}; its shadow is the {skill2.tellSec} warning. Never in the human or the gods' realm.",
       "labels": [],
       "numbers": "skill2"
     },
@@ -72,9 +72,9 @@
       "slot": "signature",
       "input": null,
       "name": "The Wheel of Becoming (轮回之轮)",
-      "description": "The wheel turns through the six realms, and the one under his fangs rules: the gods' realm, Iron Throne (he holds the throne and takes far less damage); the asuras', Wrath (he quickens); the hungry ghosts', Devour (he pulls everyone in and bites, heals on his hits, and swallows shots at his front); hell's, Doubt (each attack shows a false tell beside the true one, and his third eye looks at the true one); the animals', Delusion (mirror images copy his attacks); and the humans', the Interval (his powers lapse and he takes more damage).",
+      "description": "The wheel turns through the six realms, and the one under his fangs rules: the gods' realm, Iron Throne (he holds the throne and takes far less damage, and his halo falls every {realms.gods.haloEverySec}); the asuras', Wrath (he quickens, and his fire runs the floor); the hungry ghosts', Devour (he pulls everyone within {realms.hungryGhosts.rangeM} in and bites, for {realms.hungryGhosts.biteDamage}, heals on his hits, and swallows shots at his front); hell's, Doubt (chain hooks fly, one real, and each attack shows a false tell beside the true one: his third eye looks at the true one); the animals', Delusion ({realms.animals.images.count} mirror images copy his attacks, at {realms.animals.images.damageShare} of their damage); and the humans', the Interval (his powers lapse and he takes more damage).",
       "labels": [],
-      "numbers": "signature"
+      "numbers": "realms"
     }
   ],
   "differences": null,

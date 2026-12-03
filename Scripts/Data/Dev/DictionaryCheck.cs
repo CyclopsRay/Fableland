@@ -41,7 +41,12 @@ public partial class DictionaryCheck : Node
     /// <summary>T60 §7: the kinds whose numbers must exist. A missing numeric file, section, reference or
     /// placeholder value is an ERROR for these and a warning for the rest. Since v0.16 phase B: the
     /// protagonists and the foes (their files are complete); the bosses join when data-core writes theirs.</summary>
-    public static readonly HashSet<string> MissingNumbersAreErrorsFor = new(StringComparer.Ordinal) { "protagonist", "foe" };
+    public static readonly HashSet<string> MissingNumbersAreErrorsFor = new(StringComparer.Ordinal) { "protagonist", "foe", "boss" };
+
+    /// <summary>Entries whose numeric file exists but whose ability sections are still being written: a missing
+    /// section stays a warning for them. Boss PumpKing's kit sections arrive with the pumpking session's step 2
+    /// (<c>basedOn</c> the protagonist, a patch and a <c>brain</c>); remove the id when they land.</summary>
+    public static readonly HashSet<string> PendingSectionsFor = new(StringComparer.Ordinal) { "boss_pumpking" };
 
     private static readonly string[] Statuses = { "inGame", "prototype", "designed" };
     private static readonly string[] AbilityStatuses = { "inGame", "prototype", "designed", "planned" };
@@ -341,7 +346,11 @@ public partial class DictionaryCheck : Node
             string section = a["numbers"]?.ToString();
             if (section != null && numbers.Tree != null)
             {
-                if (!DictionaryNumbers.TryGet(numbers.Tree, section, out _)) Missing(e, $"{at}: section '{section}' is not in {e.NumbersSource}");
+                if (!DictionaryNumbers.TryGet(numbers.Tree, section, out _))
+                {
+                    if (PendingSectionsFor.Contains(e.Id)) Warn($"{at}: section '{section}' is not in {e.NumbersSource} yet (pending: its kit's sections are still being written)");
+                    else Missing(e, $"{at}: section '{section}' is not in {e.NumbersSource}");
+                }
                 _checks++;
             }
         }
@@ -566,12 +575,12 @@ public partial class DictionaryCheck : Node
         await Frames(10);
         var screen = Fableland.UI.DictionaryScreen.Open(menu);
         await Frames(5);
-        foreach ((string kind, string id, string scrollTo, string name) in new[]
+        foreach ((string kind, string id, string scrollTo, string name) in new (string, string, string, string)[]
                  {
                      ("protagonist", "Pomegraknight", null, "01_protagonist_pomegraknight"),
-                     ("protagonist", "Pixolotl", "Abilities", "02_protagonist_pixolotl_abilities"),
-                     ("realm", "BM", null, "03_realm_banboo_maze"),
-                     ("item", "twisted_reality", null, "04_item_twisted_reality"),
+                     ("boss", "z6_ferryman", null, "02_boss_ferryman"),
+                     ("item", "fanchens_heart", null, "03_item_fanchens_heart"),
+                     ("realm", "BM", null, "04_realm_banboo_maze"),
                  })
         {
             Expect(screen.SelectEntry(kind, id), $"shots: no entry {kind}/{id} to show");

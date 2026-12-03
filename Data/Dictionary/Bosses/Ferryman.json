@@ -14,7 +14,7 @@
   "phases": [
     {
       "name": "Skiff Ram",
-      "description": "Once he is badly hurt he adds the Skiff Ram, again whenever it is ready."
+      "description": "Below {skill3.belowHpShare} of his health he adds the Skiff Ram, again every {skill3.everySec} while it lasts."
     }
   ],
   "abilities": [
@@ -22,7 +22,7 @@
       "slot": "ba",
       "input": "attack",
       "name": "Oar Sweep",
-      "description": "A wide sweep of the oar in front of him that hurts and shoves you away.",
+      "description": "A wide sweep of the oar in a cone {ba.rangeM} deep in front of him, for {ba.damage}, that shoves you away.",
       "labels": [],
       "numbers": "ba"
     },
@@ -30,7 +30,7 @@
       "slot": "skill1",
       "input": "skill1",
       "name": "Obol Toss",
-      "description": "A fan of coins lobbed at you, one short, one long, one on target. Each one that hits takes its toll: it drains your ultimate charge.",
+      "description": "A fan of coins lobbed at you, one short, one long, one on target. Each one that hits hurts, for {skill1.damage}, and takes its toll: {skill1.ultToll} of your ultimate charge.",
       "labels": [],
       "numbers": "skill1"
     },
@@ -38,7 +38,7 @@
       "slot": "skill2",
       "input": "skill2",
       "name": "Undertow",
-      "description": "Every fighter around him is dragged toward him for a while; then he sweeps.",
+      "description": "Every fighter within {skill2.rangeM} of him is dragged toward him for {skill2.durationSec}; then he sweeps.",
       "labels": [],
       "numbers": "skill2"
     },
@@ -46,9 +46,9 @@
       "slot": "phase",
       "input": null,
       "name": "Skiff Ram",
-      "description": "Once he is badly hurt: a lantern telegraph, then he rides his skiff across the arena and throws you into the air.",
+      "description": "Once he is badly hurt: a lantern telegraph, then he rides his skiff across the arena at {skill3.speedMps} and throws you into the air, for {skill3.damage}.",
       "labels": [],
-      "numbers": "ram"
+      "numbers": "skill3"
     }
   ],
   "differences": null,

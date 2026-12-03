@@ -52,7 +52,7 @@
       "numbers": "ult"
     }
   ],
-  "differences": "Compared with the PumpKing you recruit: far more HP, which grows with the day; his damage scaled down; he shrugs off most knockback and stun; several heads per throw; a shorter Soul Form cooldown; and an ultimate ring that also fills over time.",
+  "differences": "Compared with the PumpKing you recruit: {boss.baseHp} HP at the lowest foe level, growing with the day; his damage scaled by {boss.damageScale}; he takes only {boss.knockbackTaken} of a knockback and {boss.stunTaken} of a stun; several heads per throw; a shorter Soul Form cooldown; and an ultimate ring that also fills by itself, at {boss.ultRingPerSec}.",
   "reward": "Beating him recruits PumpKing; at another realm's capital it recruits that realm's own protagonist, once. The first win at a capital also pays its node's reward: Yukai's Rope at an outer realm, and TwistedReality at your starting realm's capital.",
   "related": [
     "protagonist/PumpKing",
