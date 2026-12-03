@@ -204,7 +204,7 @@ public static class BossTable
     public static readonly BossDef Mara = WithKit(Zone6Boss("z6_mara", "Māra Pāpīyas (天魔波旬)", BossRole.Zone6Final, AV,
         "Lord of the Wheel of Life: black-blue, three eyes, a crown of five skulls; a colossus behind the arena holds the wheel. The realm under his fangs lends him its poison's power — Iron Throne, Wrath, Devour, Doubt, Delusion; only the human realm opens him. Claw Rake, Noose of Craving, Hand of the Wheel.",
         "Mara", signature: WheelTable.Signature),
-        "res://Scenes/Bosses/Mara.tscn", typeof(BossFighterNumbers));
+        "res://Scenes/Bosses/Mara.tscn", typeof(MaraNumbers));
 
     private static readonly BossDef[] Rows =
     {

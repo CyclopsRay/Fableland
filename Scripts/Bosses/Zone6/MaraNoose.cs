@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Fableland.Data;
 
 namespace Fableland.Bosses;
 
@@ -11,9 +12,10 @@ namespace Fableland.Bosses;
 /// </summary>
 public partial class MaraNoose : Area2D
 {
-    /// <summary>The loop's span above the floor: 0.1 m to <see cref="TopM"/>.</summary>
-    public const float TopM = 0.8f;
-    public const float WidthM = 1.2f;
+    /// <summary>The loop's box (Bosses/Mara.json, <c>skill1.noose</c>): its width, and its span above the
+    /// floor, 0.1 m to its top. Handed over by Māra before AddChild; a noose placed alone (a check)
+    /// reads his file.</summary>
+    public NooseNumbers Numbers;
 
     private CharacterController _owner;
     private CombatSide _side = CombatSide.Foe;
@@ -28,10 +30,11 @@ public partial class MaraNoose : Area2D
         CollisionLayer = 0;
         CollisionMask = 0;
         SetCollisionLayerValue(Units.LayerHazard, true);
-        float h = Units.Px(TopM - 0.1f);
+        Numbers ??= Balance.Load<MaraNumbers>(BossTable.Mara.NumbersPath).Skill1.Noose;
+        float h = Units.Px(Numbers.TopM - 0.1f);
         AddChild(new CollisionShape2D
         {
-            Shape = new RectangleShape2D { Size = new Vector2(Units.Px(WidthM), h) },
+            Shape = new RectangleShape2D { Size = new Vector2(Units.Px(Numbers.WidthM), h) },
             Position = new Vector2(0f, -Units.Px(0.1f) - h * 0.5f),
         });
         BodyEntered += OnBodyEntered;

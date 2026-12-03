@@ -1,5 +1,5 @@
 {
-  "_about": "Māra Pāpīyas, Avīci's final boss (Mara.gdd): a kit of its own, basedOn Shared/Fighter. First-pass numbers (FOES.gdd §8.2, TBD #2): boss design is postponed. Its HP is boss.baseHp × the day's level, not body.hp.",
+  "_about": "Māra Pāpīyas, Avīci's final boss (Mara.gdd): his own moves (§6) and what each realm of the Wheel of Becoming does to him (§5); the wheel itself is WheelTable's. A kit of his own, basedOn Shared/Fighter. First-pass numbers (Mara.gdd §12; FOES.gdd §8.2, TBD #2). His HP is boss.baseHp × the day's level, not body.hp.",
   "id": "z6_mara",
   "kind": "boss",
   "basedOn": "Shared/Fighter",
@@ -24,5 +24,135 @@
     "ultRingPerSec": 10,
     "ultRingPerDamage": 5,
     "decisionSec": 0.15
+  },
+  "ba": {
+    "_about": "Claw Rake: a tell, then swipes a beat apart in a cone — more in the asuras' realm; only the last shoves.",
+    "rangeM": 4,
+    "halfAngleDeg": 55,
+    "damage": 16,
+    "gapSec": 0.15,
+    "tellSec": 0.35,
+    "shoveMps": 6,
+    "swipes": 2,
+    "wrathSwipes": 3
+  },
+  "skill1": {
+    "_about": "Noose of Craving: a tell, then a noose thrown low along the floor; jump it, or be yanked to his claws and bitten.",
+    "cooldownSec": 9,
+    "reachM": 12,
+    "speedMps": 20,
+    "tellSec": 0.4,
+    "damage": 25,
+    "stunSec": 0.5,
+    "yankSec": 0.4,
+    "yankStopM": 1.6,
+    "throwAheadM": 0.8,
+    "knockAcrossMps": 3,
+    "knockUpMps": 2,
+    "noose": {
+      "widthM": 1.2,
+      "topM": 0.8
+    }
+  },
+  "skill2": {
+    "_about": "Hand of the Wheel: the colossus slams a stretch of floor where you stand, after a shadow. Never in the human or the gods' realm.",
+    "cooldownSec": 12,
+    "widthM": 6,
+    "columnM": 8,
+    "tellSec": 1,
+    "damage": 40,
+    "knockUpMps": 20,
+    "offWheelLingerSec": 0.4
+  },
+  "realms": {
+    "gods": {
+      "_about": "Iron Throne: he leaps onto the throne and holds it; Heavy Halo every so often, one Wilting Garland a rest.",
+      "leapSec": 0.8,
+      "leapArcM": 3,
+      "haloEverySec": 2.5,
+      "haloFirstSec": 1.2,
+      "haloTellSec": 0.8,
+      "haloDamage": 30,
+      "haloRadiusM": 1.5,
+      "haloColumnM": 3,
+      "haloKnockUpMps": 4,
+      "garlandAtSec": 2,
+      "garlandWidthM": 6,
+      "garlandFallSec": 0.6,
+      "garlandBurnSec": 3,
+      "garlandTickDamage": 6,
+      "garlandTickSec": 0.25
+    },
+    "asuras": {
+      "_about": "Wrath: he arrives as Wrath Fire — the Asura's numbers to start with, now his own.",
+      "reachM": 12,
+      "speedMps": 10,
+      "damage": 15,
+      "onFireStacks": 20,
+      "wave": {
+        "widthM": 1.2,
+        "heightM": 1,
+        "knockAcrossMps": 4,
+        "knockUpMps": 3
+      }
+    },
+    "hungryGhosts": {
+      "_about": "Devour: Gorge — every fighter in range pulled in, then a bite all round him.",
+      "arrivalSec": 2,
+      "passSec": 0.8,
+      "rangeM": 14,
+      "pullMps": 4,
+      "biteDamage": 30,
+      "biteRangeM": 3.5,
+      "biteKnockMps": 6
+    },
+    "hell": {
+      "_about": "Doubt: Chain Hooks, one real; a false tell beside every true one, which fades first.",
+      "falseFadeSec": 0.15,
+      "hook": {
+        "damage": 25,
+        "speedMps": 22,
+        "fromM": 14,
+        "hitHalfWidthM": 0.6,
+        "hitHalfHeightM": 1.1,
+        "knockAcrossMps": 6,
+        "knockUpMps": 2
+      }
+    },
+    "animals": {
+      "_about": "Delusion: a Blind Charge with mirror images, which then stay beside him and copy his blows.",
+      "charge": {
+        "damage": 30,
+        "speedMps": 14,
+        "durationSec": 1.6,
+        "spacingM": 5,
+        "wallGraceSec": 0.15,
+        "hitHalfWidthM": 1.3,
+        "hitAboveM": 3.2,
+        "hitBelowM": 1.2,
+        "knockAcrossMps": 6,
+        "knockUpMps": 8
+      },
+      "images": {
+        "count": 2,
+        "delaySec": 0.3,
+        "damageShare": 0.4,
+        "reformSec": 3,
+        "besideM": 3
+      }
+    }
+  },
+  "brain": {
+    "_about": "The realm decides first (the throne in the gods' realm). Else: the noose from nooseBeyondM to its reach; the rake within its reach; the Hand on a player who has stood still or high for handStillSec; walk toward you.",
+    "nooseBeyondM": 6,
+    "handStillSec": 1.5,
+    "handStillM": 1,
+    "handHighM": 3,
+    "closeInBeyondShare": 0.75,
+    "closeInDeadZoneShare": 0.6,
+    "throneClawRepeatSec": 0.3,
+    "nooseRepeatSec": 0.5,
+    "clawRepeatSec": 0.3,
+    "handRepeatSec": 1
   }
 }

@@ -27,6 +27,7 @@ public partial class MaraStrike : Node2D
 {
     private Mara _owner;
     private MaraStrikeKind _kind;
+    private float _tickEvery;   // a garland's burn ticks this often (Bosses/Mara.json, realms.gods.garlandTickSec)
     private float _halfWidth, _height, _tell, _age, _damage, _knockUp, _burn, _tickLeft;
     private bool _real = true, _struck, _faded;
     private string _action = "";
@@ -42,7 +43,7 @@ public partial class MaraStrike : Node2D
 
     /// <summary>Call right after AddChild, at the point on the surface where it lands.</summary>
     public void Init(Mara owner, MaraStrikeKind kind, float widthPx, float heightPx, float tell, float damage,
-        float knockUpPx, bool real, string action, float burnSeconds = 0f)
+        float knockUpPx, bool real, string action, float burnSeconds = 0f, float tickSeconds = 0f)
     {
         _owner = owner;
         _kind = kind;
@@ -54,6 +55,7 @@ public partial class MaraStrike : Node2D
         _real = real;
         _action = action ?? "";
         _burn = burnSeconds;
+        _tickEvery = tickSeconds;
         ZIndex = 4;
         QueueRedraw();
     }
@@ -84,11 +86,11 @@ public partial class MaraStrike : Node2D
         if (!_struck) return;
         if (_kind == MaraStrikeKind.Garland)
         {
-            // The petals burn where they lie: a hazard tick, i-frames or not, every quarter second.
+            // The petals burn where they lie: a hazard tick, i-frames or not, every tick (a quarter second).
             _tickLeft -= dt;
             if (_tickLeft <= 0f)
             {
-                _tickLeft += 0.25f;
+                _tickLeft += _tickEvery;
                 BurnLane();
             }
             if (_age >= _tell + _burn) QueueFree();
