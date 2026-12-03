@@ -35,7 +35,7 @@
       "slot": "skill1",
       "input": null,
       "name": "Poop",
-      "description": "It drops a poop that hurts on a direct hit and lingers on the ground for a while, hurting each body that touches it once.",
+      "description": "It drops a poop that hurts on a direct hit and lingers on the ground for {skill1.lingerSec}, hurting each body that touches it once.",
       "labels": [],
       "numbers": "skill1",
       "unlock": "always"
@@ -44,7 +44,7 @@
       "slot": "aggro",
       "input": null,
       "name": "Sight",
-      "description": "It looks for you in a cone facing the way it flies, and follows you when it sees you.",
+      "description": "It looks for you in a cone of {sight.coneDeg}, {sight.rangeM} long, facing the way it flies, and follows you when it sees you.",
       "labels": [],
       "numbers": "sight",
       "unlock": "Shared/FoeLevels#unlocks.aggro"
@@ -53,16 +53,16 @@
       "slot": "sightImproved",
       "input": null,
       "name": "Keen Sight",
-      "description": "Its sight cone grows wider and longer.",
+      "description": "Its sight cone grows to {sight.improved.coneDeg}, {sight.improved.rangeM} long.",
       "labels": [],
-      "numbers": "sight",
+      "numbers": "sight.improved",
       "unlock": "Shared/FoeLevels#unlocks.improvedSight"
     },
     {
       "slot": "skill2",
       "input": null,
       "name": "Dash",
-      "description": "It stops and turns red, then dashes straight through you toward where you were.",
+      "description": "It stops and turns red for {skill2.telegraphSec}, then dashes straight through you at {skill2.speedMps} toward where you were.",
       "labels": [],
       "numbers": "skill2",
       "unlock": "Shared/FoeLevels#unlocks.skill2"

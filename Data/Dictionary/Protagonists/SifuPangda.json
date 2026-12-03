@@ -18,7 +18,7 @@
       "slot": "passive",
       "input": null,
       "name": "气定神闲 (Qì Dìng Shén Xián)",
-      "description": "Part of the damage he deals becomes a Chi shield, up to a cap. It starts to fade once he has neither dealt nor taken a hit for a short while. It grants no immunity: he still takes stuns, traps and knockback.",
+      "description": "Part of the damage he deals becomes a Chi shield, up to {passive.chi.shieldCap}. It starts to fade once he has neither dealt nor taken a hit for {passive.chi.decayAfterSec}. It grants no immunity: he still takes stuns, traps and knockback.",
       "labels": [],
       "numbers": "passive"
     },
@@ -67,11 +67,11 @@
       "parts": [
         {
           "name": "Fuhu: Drink",
-          "description": "He drinks from his hulu while walking slowly; partway through, his Chi shield fills to its cap."
+          "description": "He drinks from his hulu while walking slowly; {skill2.fuhu.shieldAtSec} in, his Chi shield fills to its cap."
         },
         {
           "name": "Heli: Bottle Throw",
-          "description": "He throws the bottle along his aim; it hurts and traps the first foe it hits."
+          "description": "He throws the bottle along his aim; it hurts and traps the first foe it hits, for {skill2.heli.trappedSec}."
         }
       ],
       "numbers": "skill2"

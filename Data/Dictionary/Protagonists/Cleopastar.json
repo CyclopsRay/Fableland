@@ -17,15 +17,15 @@
       "slot": "passive",
       "input": null,
       "name": "Starlight Charge",
-      "description": "Her ammunition is Glows, which come back one at a time, all the time. She loses them on death and comes back with none. Only a few of her stars can be out at once, her sun among them.",
+      "description": "Her ammunition is Glows, up to {magazine.capacity}, which come back one every {magazine.reloadDelaySec}, all the time. She loses them on death and comes back with none. Only {ba.maxStars} of her stars can be out at once, her sun among them.",
       "labels": [],
-      "numbers": "passive"
+      "numbers": "magazine"
     },
     {
       "slot": "ba",
       "input": "attack",
       "name": "Star Shot",
-      "description": "She flicks a star toward the cursor. It flies out, hovers for a moment, then slowly falls. A foe touching its wide trigger sets it off and always takes the blast; one-way platforms never stop it, and her own stars never hurt her. Out of jumps, she can burst a falling star she is inside for one more. Inside her Duat the attack is a laser instead.",
+      "description": "She flicks a star toward the cursor. It flies out, at least {ba.minDistanceM} and at most {ba.maxDistanceM}, hovers for a moment, then slowly falls. A foe touching its wide trigger sets it off and always takes the blast; one-way platforms never stop it, and her own stars never hurt her. Out of jumps, she can burst a falling star she is inside for one more. Inside her Duat the attack is a laser instead.",
       "labels": [],
       "numbers": "ba"
     },
@@ -41,7 +41,7 @@
       "slot": "skill2",
       "input": "skill2",
       "name": "Eye of Ra",
-      "description": "The star nearest her aim becomes a sun. While it shines it catches resting stars, which drift in and graze the foes they pass; it pulls nearby foes toward its heart; and every star it absorbs makes it bigger, wider and stronger. Press again, let it run out, or shoot it into something, and it flares: a few quick ticks that hurt, stun, finish off the nearly dead, and throw foes out at the end.",
+      "description": "The star nearest her aim becomes a sun. For {shots.sun.lifeSec} it catches resting stars, which drift in and graze the foes they pass; it pulls nearby foes toward its heart; and every star it absorbs makes it bigger, wider and stronger. Press again, let it run out, or shoot it into something, and it flares: a few quick ticks that hurt, stun, finish off the nearly dead, and throw foes out at the end.",
       "labels": [],
       "lore": "Each dawn Ra rises and the stars vanish into his light.",
       "numbers": "skill2"
@@ -50,7 +50,7 @@
       "slot": "ult",
       "input": "ult",
       "name": "Duat Gate",
-      "description": "She opens a blackhole that drifts slowly along her aim. Anyone who touches it falls in, foes and bosses too, once each, and rides through the Duat: a void with no ground and no gravity where everything is closer together, so riders cross the battlefield fast. Inside, they see the battlefield where they will come out. When a ride ends, the rider comes out in a white hole that hurts and throws back the foes around it; when she comes out herself, stars burst from it, one to each point of a star. While she is inside, her attack lays a laser across the whole map, both ways along her aim, that warns and then burns.",
+      "description": "She opens a blackhole that drifts slowly along her aim for {ult.lifeSec}. Anyone who touches it falls in, foes and bosses too, once each, and rides through the Duat: a void with no ground and no gravity where everything is closer together, so riders cross the battlefield fast. Inside, they see the battlefield where they will come out. When a ride ends, the rider comes out in a white hole that hurts and throws back the foes around it; when she comes out herself, stars burst from it, one to each point of a star. While she is inside, her attack lays a laser across the whole map, both ways along her aim, that warns and then burns for {ult.laser.damage}.",
       "labels": [],
       "lore": "The Duat is the underworld the sun crosses each night, from the western gate to the eastern; what goes in at dusk is reborn at dawn.",
       "numbers": "ult"
@@ -59,7 +59,7 @@
       "slot": "arrival",
       "input": "switch_protagonist",
       "name": "Heliacal Rising",
-      "description": "Switched in, she throws back every foe right next to her, without hurting them, and stars leave her gliding, one to each point of a star, the first straight up.",
+      "description": "Switched in, she throws back every foe within {arrival.shoveRadiusM} of her, without hurting them, and stars leave her gliding, one to each point of a star, the first straight up.",
       "labels": [],
       "lore": "The heliacal rising of Sopdet, Sirius seen again at dawn, opened the Egyptian year.",
       "numbers": "arrival"

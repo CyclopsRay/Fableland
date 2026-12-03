@@ -26,16 +26,16 @@
       "slot": "passive",
       "input": null,
       "name": "Soft Shell",
-      "description": "Hits from above, inside a cone over its back, deal much more damage.",
+      "description": "Hits from above, inside a cone of {passive.softShell.coneDeg} over its back, deal {passive.softShell.damageMult} damage.",
       "labels": [],
-      "numbers": "passive",
+      "numbers": "passive.softShell",
       "unlock": "always"
     },
     {
       "slot": "aggro",
       "input": null,
       "name": "Sight",
-      "description": "It looks for you in a box rising from its feet, and chases you when it sees you.",
+      "description": "It looks for you in a box {sight.widthM} wide and {sight.heightM} tall rising from its feet, and chases you when it sees you.",
       "labels": [],
       "numbers": "sight",
       "unlock": "Shared/FoeLevels#unlocks.aggro"
@@ -44,16 +44,16 @@
       "slot": "sightImproved",
       "input": null,
       "name": "Keen Sight",
-      "description": "Its sight box grows.",
+      "description": "Its sight box grows to {sight.improved.widthM} by {sight.improved.heightM}.",
       "labels": [],
-      "numbers": "sight",
+      "numbers": "sight.improved",
       "unlock": "Shared/FoeLevels#unlocks.improvedSight"
     },
     {
       "slot": "skill1",
       "input": null,
       "name": "Spawn",
-      "description": "When it dies it splits into baby crabs a few levels lower, which cannot split again.",
+      "description": "When it dies it splits into {skill1.babies} baby crabs, {skill1.levelDrop} levels lower, which cannot split again.",
       "labels": [],
       "numbers": "skill1",
       "unlock": "Shared/FoeLevels#unlocks.skill1"

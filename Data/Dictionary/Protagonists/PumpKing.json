@@ -19,15 +19,15 @@
       "slot": "passive",
       "input": null,
       "name": "Pumpkin Shell",
-      "description": "Pumping up builds a shield that soaks damage before his HP. It holds only while his head is on his body: throwing the head or leaving as a soul empties it. Each pump also grows the head and slows him.",
+      "description": "Pumping up builds a shield, {skill2.shieldPerStack} a pump, that soaks damage before his HP. It holds only while his head is on his body: throwing the head or leaving as a soul empties it. Each pump also grows the head and slows him.",
       "labels": [],
-      "numbers": "passive"
+      "numbers": "skill2"
     },
     {
       "slot": "ba",
       "input": "attack",
       "name": "Throw Head",
-      "description": "He lobs his head, in front of him or behind, carrying his own momentum. It bursts on the first body, wall, floor or ceiling it touches; it flies up through one-way platforms. The touch hurts, and the blast hurts and throws back everything around it. A new head grows back a moment after it goes off.",
+      "description": "He lobs his head, in front of him or behind, carrying his own momentum. It bursts on the first body, wall, floor or ceiling it touches; it flies up through one-way platforms. The touch hurts, and the blast hurts and throws back everything within {shots.head.blast.radiusM}. A new head grows back a moment after it goes off.",
       "labels": [],
       "parts": [
         {
@@ -41,7 +41,7 @@
       "slot": "skill1",
       "input": "skill1",
       "name": "Soul Form",
-      "description": "The head on his neck bursts at once around him, and he leaves his body as a soul: he flies freely in any direction, fast, and nothing can hurt him until he returns. A head already in flight flies on. As a soul he cannot attack or pump, but he can still open the Black Prison.",
+      "description": "The head on his neck bursts at once around him, and he leaves his body as a soul for {skill1.durationSec}: he flies freely in any direction at {skill1.speedMps}, and nothing can hurt him until he returns. A head already in flight flies on. As a soul he cannot attack or pump, but he can still open the Black Prison.",
       "labels": [],
       "numbers": "skill1"
     },
@@ -49,7 +49,7 @@
       "slot": "skill2",
       "input": "skill2",
       "name": "Pump Up",
-      "description": "He inflates his head: more shield, a bigger head, a slower walk. The pumps last until the head is thrown or he becomes a soul.",
+      "description": "He inflates his head, up to {skill2.maxStacks} pumps: more shield, a bigger head, a slower walk. The pumps last until the head is thrown or he becomes a soul.",
       "labels": [],
       "numbers": "skill2"
     },
@@ -57,7 +57,7 @@
       "slot": "ult",
       "input": "ult",
       "name": "The Black Prison (黑狱)",
-      "description": "He opens a circle where he aims. After a short warning, everyone touching it, him included, is pulled into a patch of his horror world, where everything is farther apart, so walking out takes longer. His enemies inside are silenced: no skills and no items, though basic attacks still work. Pumpkins grow at random and fly off in random directions, bursting on his enemies. Press again, once, to blink into its centre through a giant mouth and set off his head's biggest blast there. When it closes, everyone comes back out.",
+      "description": "He opens a circle where he aims. After a {ult.warnSec} warning, everyone touching it, him included, is pulled for {ult.holdSec} into a patch of his horror world, where everything is farther apart, so walking out takes longer. His enemies inside are silenced: no skills and no items, though basic attacks still work. Pumpkins grow at random and fly off in random directions, bursting on his enemies. Press again, once, to blink into its centre through a giant mouth and set off his head's biggest blast there. When it closes, everyone comes back out.",
       "labels": [],
       "numbers": "ult"
     },

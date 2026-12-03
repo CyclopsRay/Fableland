@@ -30,7 +30,7 @@ using Godot;
 /// 3. The viewer: the title screen's dictionary icon opens it with five tabs and every entry listed, and
 ///    Esc closes it.
 ///
-/// A numeric file that does not exist yet is a WARNING until v0.16 closes (<see cref="MissingNumbersAreErrors"/>,
+/// A numeric file that does not exist yet is a WARNING until v0.16 closes (<see cref="MissingNumbersAreErrorsFor"/>,
 /// the lead's switch); so is a section or a reference inside one, and a digit in prose (a typed number).
 /// <c>--export &lt;dir&gt;</c> writes the whole dictionary, words and numbers resolved, to
 /// <c>&lt;dir&gt;/dictionary.json</c> for the review page, and nowhere else. In a window,
@@ -38,9 +38,10 @@ using Godot;
 /// </summary>
 public partial class DictionaryCheck : Node
 {
-    /// <summary>T60 §7: missing numbers are warnings while the numeric files are written; the lead flips this
-    /// when v0.16 closes.</summary>
-    public static bool MissingNumbersAreErrors = false;
+    /// <summary>T60 §7: the kinds whose numbers must exist. A missing numeric file, section, reference or
+    /// placeholder value is an ERROR for these and a warning for the rest. Since v0.16 phase B: the
+    /// protagonists and the foes (their files are complete); the bosses join when data-core writes theirs.</summary>
+    public static readonly HashSet<string> MissingNumbersAreErrorsFor = new(StringComparer.Ordinal) { "protagonist", "foe" };
 
     private static readonly string[] Statuses = { "inGame", "prototype", "designed" };
     private static readonly string[] AbilityStatuses = { "inGame", "prototype", "designed", "planned" };
@@ -159,7 +160,7 @@ public partial class DictionaryCheck : Node
 
         NumbersResult numbers = DictionaryNumbers.Resolve(e.NumbersSource);
         if (numbers.Problem != null) Error($"{at}: numbers: {numbers.Problem}");
-        else if (numbers.Missing) Missing($"{at}: numbers: {DictionaryNumbers.BalanceRoot}/{e.NumbersSource}.json is not written yet");
+        else if (numbers.Missing) Missing(e, $"{at}: numbers: {DictionaryNumbers.BalanceRoot}/{e.NumbersSource}.json is not written yet");
         _checks++;
         CheckPlaceholders(e, numbers, d, "");
         LintProse(e, d, "");
@@ -239,7 +240,7 @@ public partial class DictionaryCheck : Node
             if (unlock == null) { Error($"{at}: ability '{name}' has no 'unlock' (\"always\" or a FoeLevels reference)"); continue; }
             var (source, found, _, _) = DictionaryNumbers.ResolveReference(unlock);
             if (source.Problem != null) Error($"{at}: ability '{name}' unlock: {source.Problem}");
-            else if (source.Missing) Missing($"{at}: ability '{name}' unlock {unlock}: the numeric file is not written yet");
+            else if (source.Missing) Missing(e, $"{at}: ability '{name}' unlock {unlock}: the numeric file is not written yet");
             else Expect(found, $"{at}: ability '{name}' unlock {unlock} names nothing in that file");
         }
     }
@@ -340,7 +341,7 @@ public partial class DictionaryCheck : Node
             string section = a["numbers"]?.ToString();
             if (section != null && numbers.Tree != null)
             {
-                if (!DictionaryNumbers.TryGet(numbers.Tree, section, out _)) Missing($"{at}: section '{section}' is not in {e.NumbersSource} yet");
+                if (!DictionaryNumbers.TryGet(numbers.Tree, section, out _)) Missing(e, $"{at}: section '{section}' is not in {e.NumbersSource}");
                 _checks++;
             }
         }
@@ -368,7 +369,7 @@ public partial class DictionaryCheck : Node
                 {
                     if (numbers.Tree == null)
                     {
-                        if (numbers.Missing) Missing($"{e.Path}: placeholder {{{path}}} waits for {e.NumbersSource}");
+                        if (numbers.Missing) Missing(e, $"{e.Path}: placeholder {{{path}}} waits for {e.NumbersSource}");
                         else Error($"{e.Path}: placeholder {{{path}}} has no numbers to resolve against");
                         continue;
                     }
@@ -399,9 +400,9 @@ public partial class DictionaryCheck : Node
         }
     }
 
-    private void Missing(string text)
+    private void Missing(DictionaryEntry e, string text)
     {
-        if (MissingNumbersAreErrors) Error(text);
+        if (MissingNumbersAreErrorsFor.Contains(e.Kind.Kind)) Error(text);
         else Warn(text);
     }
 

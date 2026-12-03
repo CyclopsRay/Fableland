@@ -38,16 +38,13 @@ public static class DictionaryNumbers
 {
     public const string BalanceRoot = "res://Data/Balance";
 
-    /// <summary>Where the files come from (the game's <c>res://</c> unless a test swaps it).</summary>
-    public static IDataFiles Files { get; set; } = ResDataFiles.Instance;
-
     /// <summary>
-    /// THE SEAM to data-core's loader (T60 §4: <c>JsonObject Balance.Raw(string path)</c>, the merged
-    /// tree, notes stripped). Until that loader is merged into this branch this reads the files itself
-    /// with the same rules (<see cref="ReadMerged"/>). Contract: null when the file does not exist; an
-    /// exception when it exists and is broken.
+    /// The numeric files, through data-core's loader (T60 §4): <see cref="Balance.Raw"/>, the merged tree with
+    /// its notes stripped. Contract of this seam: null when the file does not exist (the check decides whether
+    /// that is an error), an exception when it exists and is broken. A test may swap it.
     /// </summary>
-    public static Func<string, JsonObject> BalanceRaw { get; set; } = ReadMerged;
+    public static Func<string, JsonObject> BalanceRaw { get; set; } =
+        path => Balance.Exists(path) ? Balance.Raw(path) : null;
 
     private static readonly Regex PlaceholderPattern = new(@"\{([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*)\}", RegexOptions.Compiled);
 
@@ -83,7 +80,7 @@ public static class DictionaryNumbers
         }
         catch (Exception e)
         {
-            return new NumbersResult { Source = source, Kind = NumbersSourceKind.NumericFile, Problem = $"{BalanceRoot}/{source}.json: {e.Message}" };
+            return new NumbersResult { Source = source, Kind = NumbersSourceKind.NumericFile, Problem = e is BalanceException ? e.Message : $"{BalanceRoot}/{source}.json: {e.Message}" };
         }
     }
 
@@ -165,7 +162,7 @@ public static class DictionaryNumbers
 
     /// <summary>A number with the unit its key's suffix names: <c>Sec</c> s, <c>M</c> m, <c>Mps</c> m/s,
     /// <c>Mps2</c> m/s², <c>Deg</c> °, <c>Share</c> %, <c>Mult</c> ×, and the dictionary's <c>Days</c> (an
-    /// item's day cooldown). No suffix: HP points or a count.</summary>
+    /// item's day cooldown), <c>PerSec</c> /s. No suffix: HP points or a count.</summary>
     public static string WithUnit(string key, double v)
     {
         key ??= "";
@@ -178,48 +175,10 @@ public static class DictionaryNumbers
         if (key.EndsWith("Days", StringComparison.Ordinal)) return v == 1 ? "1 day" : $"{N(v)} days";
         if (key.EndsWith("Deg", StringComparison.Ordinal)) return $"{N(v)}°";
         if (key.EndsWith("Hz", StringComparison.Ordinal)) return $"{N(v)} Hz";
+        if (key.EndsWith("PerSec", StringComparison.Ordinal)) return $"{N(v)} /s";
         if (key.Length >= 2 && key[^1] == 'M' && (char.IsLower(key[^2]) || char.IsDigit(key[^2]))) return $"{N(v)} m";
         return N(v);
     }
 
     private static string N(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
-
-    // ── The stand-in reader (until data-core's Balance.Raw is merged) ─────────────────────────
-
-    /// <summary>Reads <c>res://Data/Balance/&lt;path&gt;.json</c> as T60 §3 says the loader will: standard
-    /// JSON, <c>_</c> notes stripped, <c>basedOn</c> deep-merged (objects key by key; everything else
-    /// replaces; <c>id</c> and <c>kind</c> are the file's own; at most three deep, no cycles). Null when the
-    /// file does not exist.</summary>
-    public static JsonObject ReadMerged(string path) => ReadMerged(path, new List<string>());
-
-    private static JsonObject ReadMerged(string path, List<string> chain)
-    {
-        if (chain.Contains(path)) throw new InvalidOperationException("basedOn cycle: " + string.Join(" → ", chain.Append(path)));
-        if (chain.Count > 3) throw new InvalidOperationException("basedOn chain deeper than three: " + string.Join(" → ", chain.Append(path)));
-        string text = Files.ReadText($"{BalanceRoot}/{path}.json");
-        if (text == null)
-        {
-            if (chain.Count > 0) throw new InvalidOperationException($"basedOn names '{path}', which does not exist");
-            return null;
-        }
-        if (JsonNode.Parse(text) is not JsonObject file) throw new InvalidOperationException("not a JSON object");
-        DictionaryBook.StripNotes(file);
-        if (!file.TryGetPropertyValue("basedOn", out JsonNode basedOn) || basedOn == null) return file;
-        chain.Add(path);
-        JsonObject merged = ReadMerged(basedOn.GetValue<string>(), chain);
-        Merge(merged, file);
-        merged.Remove("basedOn");
-        merged["id"] = file["id"]?.DeepClone();
-        merged["kind"] = file["kind"]?.DeepClone();
-        return merged;
-    }
-
-    private static void Merge(JsonObject into, JsonObject over)
-    {
-        foreach (KeyValuePair<string, JsonNode> pair in over.ToList())
-        {
-            if (pair.Value is JsonObject child && into[pair.Key] is JsonObject existing) Merge(existing, child);
-            else into[pair.Key] = pair.Value?.DeepClone();
-        }
-    }
 }
