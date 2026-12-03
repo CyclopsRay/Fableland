@@ -1,0 +1,19 @@
+{
+  "_about": "Sifu Pangda's numbers (Sifu Pangda.gdd). basedOn Shared/Fighter: a body key not listed here comes from there. The kit's own sections (ba, skill1, skill2, ult, arrival) join this file when its kit moves onto it (T60 §8).",
+  "id": "Sifu Pangda",
+  "kind": "protagonist",
+  "basedOn": "Shared/Fighter",
+  "body": {
+    "hp": 300,
+    "moveSpeedMps": 6.5,
+    "maxJumps": 1
+  },
+  "magazine": {
+    "capacity": 2,
+    "reloadSize": 2,
+    "reloadDelaySec": 1,
+    "repeatReloadWhileMissing": false,
+    "baseAttackIntervalSec": 0.6,
+    "respawnMode": "full"
+  }
+}

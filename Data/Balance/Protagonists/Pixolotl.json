@@ -1,0 +1,20 @@
+{
+  "_about": "Pixolotl's numbers (Pixolotl.gdd). basedOn Shared/Fighter: a body key not listed here comes from there. The kit's own sections (ba, skill1, skill2, ult, arrival) join this file when its kit moves onto it (T60 §8).",
+  "id": "Pixolotl",
+  "kind": "protagonist",
+  "basedOn": "Shared/Fighter",
+  "body": {
+    "hp": 150,
+    "moveSpeedMps": 7,
+    "maxJumps": 1,
+    "_note": "moveSpeedMps was 10 until v0.15 — the owner: \"moving too fast\"."
+  },
+  "magazine": {
+    "capacity": 3,
+    "reloadSize": 3,
+    "reloadDelaySec": 0.9,
+    "repeatReloadWhileMissing": false,
+    "baseAttackIntervalSec": 0.3,
+    "respawnMode": "full"
+  }
+}

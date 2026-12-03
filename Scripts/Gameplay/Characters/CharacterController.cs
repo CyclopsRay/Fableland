@@ -37,33 +37,38 @@ using Fableland.Run;
 /// </summary>
 public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeedbackBody
 {
-	[ExportGroup("Stats")]
-	[Export] public float MaxHP = 200f;
-	[Export] public int MaxLives = 3;
-	/// <summary>Every kit's ult ring unless its scene says otherwise (none does, v0.13.2): what
-	/// Testing's ult % is a share of (Docs/TestingMode.gdd §3.3).</summary>
-	public const float DefaultMaxUltCharge = 1500f;
-	[Export] public float MaxUltCharge = DefaultMaxUltCharge;
-	[Export] public float UltChargeDealtRate = 1f;     // charge per point of damage dealt
-	[Export] public float UltChargeReceivedRate = 2f;  // charge per point of damage received
+	// ── The body (T60, v0.16) ─────────────────────────────────────────────────────────
+	// Set in _Ready, before InitCharacter, from this fighter's numeric file's `body`
+	// (Data/Balance/<NumbersPath>.json, merged over Shared/Fighter.json): the one home of these
+	// numbers. From then on they are the body's live state — a run's max HP, PumpKing's pumps
+	// and a boss's row write them. Pixels per second here; metres in the file.
+	/// <summary>Max HP: the file's <c>body.hp</c>, then a run's bonuses or a boss's row.</summary>
+	public float MaxHP;
+	public int MaxLives;
+	/// <summary>Every kit's ult ring unless its file says otherwise: <c>Shared/Fighter.json</c>'s
+	/// <c>body.ultChargeMax</c>, what Testing's ult % is a share of (Docs/TestingMode.gdd §3.3).</summary>
+	public static float DefaultMaxUltCharge => Balance.Section<BodyNumbers>(SharedFighterNumbers.Path, "body").UltChargeMax;
+	public float MaxUltCharge;
+	public float UltChargeDealtRate;     // charge per point of damage dealt
+	public float UltChargeReceivedRate;  // charge per point of damage received
 	/// <summary>Charge gained every second the body is alive. 0 for protagonists; a boss's row
 	/// sets its own (+10, Realms.gdd §13) through <c>BossSetup.ApplyRow</c>.</summary>
 	public float UltChargePerSecond;
 
-	[ExportGroup("Movement")]
-	[Export] public float MoveSpeed = Units.Px(10f);              // ~10 m/s target
-	[Export] public float JumpVelocity = -Units.JumpSpeed; // -1024 px/s (8 m jump)
-	[Export] public float Gravity = Units.Gravity;         // 2048 px/s²
-	[Export] public int MaxJumps = 2;                      // jumps before touching down again
-	[Export] public float JumpCooldown = 0.3f;             // universal min gap between jumps
-	[Export] public float CoyoteTime = 0.2f;               // grace window after leaving a surface
+	public float MoveSpeed;          // px/s: body.moveSpeedMps
+	public int MaxJumps;            // jumps before touching down again
+	public float JumpCooldown;       // s: the universal least gap between jumps
+	public float CoyoteTime;         // s: grace window after leaving a surface
+	public float GroundAccel;        // px/s²: intent horizontal accel on ground
+	public float AirAccel;           // …in the air
+	public float GroundFriction;     // intent decel when no input, grounded
+	public float AirFriction;        // …in the air
+	public float ExternalDamping;    // decay of external (knockback) velocity
 
-	[ExportGroup("Momentum")]
-	[Export] public float GroundAccel = Units.Px(100f);   // intent horizontal accel on ground
-	[Export] public float AirAccel = Units.Px(59.375f);      // …in the air
-	[Export] public float GroundFriction = Units.Px(93.75f);// intent decel when no input, grounded
-	[Export] public float AirFriction = Units.Px(21.875f);    // …in the air
-	[Export] public float ExternalDamping = Units.Px(28.125f);// px/s² decay of external (knockback) velocity
+	[ExportGroup("Movement")]
+	// The physical model, not balance: Units' axioms (a 2 m body, an 8 m jump in 1 s).
+	[Export] public float JumpVelocity = -Units.JumpSpeed; // -2048 px/s (8 m jump)
+	[Export] public float Gravity = Units.Gravity;         // 4096 px/s²
 
 	[ExportGroup("Debug")]
 	[Export] public bool ShowDebugRanges = true;
@@ -392,6 +397,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 			break;
 		}
 
+		ApplyBodyNumbers();
 		CurrentHP = MaxHP;
 		LivesRemaining = MaxLives;
 		if (Side == CombatSide.Player)
@@ -421,6 +427,43 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	/// <summary>Override for per-character stats, immunities, ammo config.</summary>
 	protected virtual void InitCharacter() { }
 
+	/// <summary>
+	/// Where this fighter's numeric file is, under <c>res://Data/Balance/</c> (T60 §4): by default
+	/// the protagonist file <see cref="CharacterTable"/> names for this kit's class, and
+	/// <c>Shared/Fighter</c> for a body with no file of its own (a zone-6 boss until v0.16's part 2,
+	/// Boss PumpKing until its file lands). A kit overrides it to say so outright; a boss subclass
+	/// overrides it to play the same kit code with its own file's numbers.
+	/// </summary>
+	protected virtual string NumbersPath => CharacterTable.RowOfKit(GetType().Name)?.NumbersPath ?? SharedFighterNumbers.Path;
+
+	/// <summary>The body this fighter was built with: its file's <c>body</c>, read in _Ready.</summary>
+	public BodyNumbers Body { get; private set; }
+
+	/// <summary>Plays the file's <c>body</c>, and its <c>magazine</c> when it has one, before
+	/// <see cref="InitCharacter"/> runs: a kit's own setup still has the last word (one that sets
+	/// the same value again is harmless until its kit migrates).</summary>
+	private void ApplyBodyNumbers()
+	{
+		string path = NumbersPath;
+		Body = Balance.Section<BodyNumbers>(path, "body");
+		MaxHP = Body.Hp;
+		MaxLives = Body.Lives;
+		MoveSpeed = Units.Px(Body.MoveSpeedMps);
+		MaxJumps = Body.MaxJumps;
+		JumpCooldown = Body.JumpCooldownSec;
+		CoyoteTime = Body.CoyoteTimeSec;
+		GroundAccel = Units.Px(Body.GroundAccelMps2);
+		AirAccel = Units.Px(Body.AirAccelMps2);
+		GroundFriction = Units.Px(Body.GroundFrictionMps2);
+		AirFriction = Units.Px(Body.AirFrictionMps2);
+		ExternalDamping = Units.Px(Body.ExternalDampingMps2);
+		MaxUltCharge = Body.UltChargeMax;
+		UltChargeDealtRate = Body.UltChargePerDamageDealt;
+		UltChargeReceivedRate = Body.UltChargePerDamageTaken;
+		if (Balance.HasSection(path, "magazine"))
+			ConfigureAmmo(Balance.Section<MagazineNumbers>(path, "magazine").ToAmmoDef(CharacterTable.RowOfPath(path)?.Id ?? path), path);
+	}
+
 	/// <summary>Set an authored base HP during <see cref="InitCharacter"/> without leaving
 	/// the pre-initialized current HP above the new maximum. Run hydration may replace this later.</summary>
 	protected void SetBaseMaxHP(float maxHp)
@@ -429,7 +472,8 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		CurrentHP = Mathf.Min(CurrentHP, MaxHP);
 	}
 
-	/// <summary>Configure this character's one shared BA magazine from pure balance data.</summary>
+	/// <summary>Configure this character's one shared BA magazine from its protagonist file's
+	/// <c>magazine</c> (the base already did, from <see cref="NumbersPath"/>).</summary>
 	protected void ConfigureAmmo(string characterId)
 	{
 		CharacterTable.TryGetAmmo(characterId, out CharacterAmmoDef def);

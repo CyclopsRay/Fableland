@@ -1,0 +1,19 @@
+{
+  "_about": "Pomegraknight's numbers (Pomegraknight.gdd). basedOn Shared/Fighter: a body key not listed here comes from there. The kit's own sections (ba, skill1, skill2, ult, arrival) join this file when its kit moves onto it (T60 §8).",
+  "id": "Pomegraknight",
+  "kind": "protagonist",
+  "basedOn": "Shared/Fighter",
+  "body": {
+    "hp": 200,
+    "moveSpeedMps": 10,
+    "maxJumps": 1
+  },
+  "magazine": {
+    "capacity": 3,
+    "reloadSize": 3,
+    "reloadDelaySec": 0.75,
+    "repeatReloadWhileMissing": false,
+    "baseAttackIntervalSec": 0.25,
+    "respawnMode": "full"
+  }
+}

@@ -163,63 +163,46 @@ public sealed class SifuPangdaDef
     public float BottleTrappedSeconds { get; init; }
 }
 
+/// <summary>One protagonist's numeric file (T60 §2): the id the game uses, the kit class that
+/// plays it, the file under <c>Data/Balance/</c>, and the type it reads through. A kit session
+/// that gives its kit its own type changes <see cref="NumbersType"/> here.</summary>
+public sealed record ProtagonistNumbersRow(string Id, string KitClass, string NumbersPath, Type NumbersType);
+
 /// <summary>Read-only protagonist balance registry. Keep this pure C# so its values
-/// remain headless-testable and later move cleanly into designer-editable data.</summary>
+/// remain headless-testable. Every protagonist's numbers live in its file under
+/// <c>Data/Balance/Protagonists/</c> (T60, v0.16); this names the files.</summary>
 public static class CharacterTable
 {
-    private static readonly Dictionary<string, CharacterAmmoDef> AmmoByCharacter = new(StringComparer.Ordinal)
+    /// <summary>Every protagonist's file, in the roster's order.</summary>
+    public static readonly IReadOnlyList<ProtagonistNumbersRow> Protagonists = new ProtagonistNumbersRow[]
     {
-        ["Pomegraknight"] = new CharacterAmmoDef
-        {
-            CharacterId = "Pomegraknight",
-            Capacity = 3,
-            ReloadSize = 3,
-            ReloadDelaySec = 0.75f,
-            RepeatReloadWhileMissing = false,
-            BaseAttackIntervalSec = 0.25f,
-            RespawnMode = AmmoRespawnMode.Full,
-        },
-        ["PumpKing"] = new CharacterAmmoDef
-        {
-            CharacterId = "PumpKing",
-            Capacity = 1,
-            ReloadSize = 1,
-            ReloadDelaySec = 1.5f,
-            RepeatReloadWhileMissing = false,
-            BaseAttackIntervalSec = 0f,
-            RespawnMode = AmmoRespawnMode.Full,
-        },
-        ["Cleopastar"] = new CharacterAmmoDef
-        {
-            CharacterId = "Cleopastar",
-            Capacity = 5,
-            ReloadSize = 1,
-            ReloadDelaySec = 1.5f,
-            RepeatReloadWhileMissing = true,
-            BaseAttackIntervalSec = 0.5f,
-            RespawnMode = AmmoRespawnMode.Empty,
-        },
-        ["Pixolotl"] = new CharacterAmmoDef
-        {
-            CharacterId = "Pixolotl",
-            Capacity = 3,
-            ReloadSize = 3,
-            ReloadDelaySec = 0.9f,
-            RepeatReloadWhileMissing = false,
-            BaseAttackIntervalSec = 0.3f,
-            RespawnMode = AmmoRespawnMode.Full,
-        },
-        ["Sifu Pangda"] = new CharacterAmmoDef
-        {
-            CharacterId = "Sifu Pangda",
-            Capacity = 2,
-            ReloadSize = 2,
-            ReloadDelaySec = 1f,
-            RepeatReloadWhileMissing = false,
-            BaseAttackIntervalSec = 0.6f,
-            RespawnMode = AmmoRespawnMode.Full,
-        },
+        new("Pomegraknight", "Pomegraknight", "Protagonists/Pomegraknight", typeof(FighterNumbers)),
+        new("PumpKing", "PumpKing", "Protagonists/PumpKing", typeof(FighterNumbers)),
+        new("Cleopastar", "Cleopastar", "Protagonists/Cleopastar", typeof(FighterNumbers)),
+        new("Pixolotl", "Pixolotl", "Protagonists/Pixolotl", typeof(FighterNumbers)),
+        new("Sifu Pangda", "SifuPangda", "Protagonists/SifuPangda", typeof(FighterNumbers)),
     };
+
+    /// <summary>The row of a protagonist id ("Sifu Pangda"), or null.</summary>
+    public static ProtagonistNumbersRow RowOf(string id)
+    {
+        foreach (ProtagonistNumbersRow row in Protagonists) if (row.Id == id) return row;
+        return null;
+    }
+
+    /// <summary>The row a kit class plays ("SifuPangda"), or null: what a fighter reads by default.</summary>
+    public static ProtagonistNumbersRow RowOfKit(string kitClass)
+    {
+        foreach (ProtagonistNumbersRow row in Protagonists) if (row.KitClass == kitClass) return row;
+        return null;
+    }
+
+    /// <summary>The row whose file this is, or null.</summary>
+    public static ProtagonistNumbersRow RowOfPath(string numbersPath)
+    {
+        foreach (ProtagonistNumbersRow row in Protagonists) if (row.NumbersPath == numbersPath) return row;
+        return null;
+    }
 
     /// <summary>Whether this protagonist's kit winds the field's tape back. A party with one
     /// records the field from the fight's first tick (<c>RewindTimeline</c>; Pixolotl.gdd, Shift).</summary>
@@ -300,6 +283,14 @@ public static class CharacterTable
         BottleDamage = 25f, BottleTrappedSeconds = 1f,
     };
 
-    public static bool TryGetAmmo(string characterId, out CharacterAmmoDef def) =>
-        AmmoByCharacter.TryGetValue(characterId, out def);
+    /// <summary>A protagonist's magazine, from its file's <c>magazine</c>: for code with no body
+    /// at hand (a benched protagonist's reload). A body reads its own through its instance.</summary>
+    public static bool TryGetAmmo(string characterId, out CharacterAmmoDef def)
+    {
+        ProtagonistNumbersRow row = RowOf(characterId);
+        def = row != null && Balance.HasSection(row.NumbersPath, "magazine")
+            ? Balance.Section<MagazineNumbers>(row.NumbersPath, "magazine").ToAmmoDef(characterId)
+            : null;
+        return def != null;
+    }
 }

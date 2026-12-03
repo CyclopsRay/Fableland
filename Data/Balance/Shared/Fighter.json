@@ -1,0 +1,22 @@
+{
+  "_about": "What every fighter starts from: its body's movement feel, lives and ult ring (Gameplay.gdd §A; T60 §2). A protagonist's file is basedOn this and lists what differs. Gravity and the jump's speed are the physical model (Units.cs), not here.",
+  "id": "Fighter",
+  "kind": "shared",
+  "body": {
+    "hp": 200,
+    "lives": 3,
+    "moveSpeedMps": 10,
+    "maxJumps": 2,
+    "jumpCooldownSec": 0.3,
+    "_note": "jumpCooldownSec is universal: a stroke in water is a jump on it (30-DATA-AND-BALANCE.md §5, v0.11.1).",
+    "coyoteTimeSec": 0.2,
+    "groundAccelMps2": 100,
+    "airAccelMps2": 59.375,
+    "groundFrictionMps2": 93.75,
+    "airFrictionMps2": 21.875,
+    "externalDampingMps2": 28.125,
+    "ultChargeMax": 1500,
+    "ultChargePerDamageDealt": 1,
+    "ultChargePerDamageTaken": 2
+  }
+}

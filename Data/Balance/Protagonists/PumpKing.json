@@ -1,0 +1,19 @@
+{
+  "_about": "PumpKing's numbers (PumpKing.gdd). basedOn Shared/Fighter: a body key not listed here comes from there. The kit's own sections (ba, skill1, skill2, ult, arrival) join this file when its kit moves onto it (T60 §8).",
+  "id": "PumpKing",
+  "kind": "protagonist",
+  "basedOn": "Shared/Fighter",
+  "body": {
+    "hp": 200,
+    "moveSpeedMps": 8,
+    "maxJumps": 1
+  },
+  "magazine": {
+    "capacity": 1,
+    "reloadSize": 1,
+    "reloadDelaySec": 1.5,
+    "repeatReloadWhileMissing": false,
+    "baseAttackIntervalSec": 0,
+    "respawnMode": "full"
+  }
+}
