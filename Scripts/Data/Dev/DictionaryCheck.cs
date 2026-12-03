@@ -577,8 +577,8 @@ public partial class DictionaryCheck : Node
         await Frames(5);
         foreach ((string kind, string id, string scrollTo, string name) in new (string, string, string, string)[]
                  {
-                     ("protagonist", "Pomegraknight", null, "01_protagonist_pomegraknight"),
-                     ("boss", "z6_ferryman", null, "02_boss_ferryman"),
+                     ("protagonist", "Pomegraknight", "Abilities", "01_protagonist_pomegraknight"),
+                     ("boss", "z6_ferryman", "Abilities", "02_boss_ferryman"),
                      ("item", "fanchens_heart", null, "03_item_fanchens_heart"),
                      ("realm", "BM", null, "04_realm_banboo_maze"),
                  })
