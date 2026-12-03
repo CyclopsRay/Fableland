@@ -115,7 +115,8 @@ public partial class TsunamiHazard : Area2D
         {
             CharacterController c => c.ExternalDamping,
             BaseFoe e => e.ExternalDamping,
-            _ => Units.Px(28.125f),
+            _ => Units.Px(Fableland.Data.Balance.Section<Fableland.Data.BodyNumbers>(
+                Fableland.Data.SharedFighterNumbers.Path, "body").ExternalDampingMps2),   // a fighter's, Shared/Fighter.json
         };
         // Solve v0 from d = v0² / (2·damping) so the shove travels ~15m before the
         // target's own knockback friction eats it, regardless of that rate.
