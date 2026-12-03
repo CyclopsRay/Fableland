@@ -1,0 +1,171 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Reflection;
+using Fableland.Data;
+
+namespace Fableland.DataDev;
+
+/// <summary>
+/// The refactor's witness (T60 §6.1): builds every fighter and foe scene, lets each run its own
+/// <c>_Ready</c>, and prints the numbers it ended up with — one <c>who key=value</c> line each,
+/// in a fixed order — plus the shared tables (<see cref="FoeStats"/>, the magazines) and every
+/// kit whose numbers have moved, under its old names. Run it before a move and after: the two
+/// outputs must be identical, line for line. It writes nothing, never <c>user://</c>.
+///
+/// <code>Godot --headless --path . res://Scenes/Dev/NumbersProbe.tscn > before.txt</code>
+///
+/// A kit session adds its kit's lines to <see cref="KitLines"/> before its move (from the old
+/// table, under the old names) and keeps them printing the same names after (from the file).
+/// </summary>
+public partial class NumbersProbe : Node
+{
+    private const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+    private readonly List<string> _lines = new();
+
+    private static readonly string[] FighterScenes =
+    {
+        "res://Scenes/Pomegraknight.tscn", "res://Scenes/PumpKing.tscn", "res://Scenes/Cleopastar.tscn",
+        "res://Scenes/Pixolotl.tscn", "res://Scenes/SifuPangda.tscn",
+    };
+
+    private static readonly string[] FoeScenes =
+    {
+        "res://Scenes/Foes/CrabFoe.tscn", "res://Scenes/Foes/SeagullFoe.tscn", "res://Scenes/Missions/BossCrab.tscn",
+    };
+
+    public override async void _Ready()
+    {
+        try
+        {
+            var stage = new Node2D { Name = "Stage" };
+            AddChild(stage);
+            var seen = new HashSet<string>();
+            foreach (string path in FighterScenes) Fighter(stage, path, seen);
+            foreach (BossDef row in BossTable.All) Fighter(stage, row.ScenePath, seen);
+            foreach (string path in FoeScenes) Foe(stage, path);
+            Poop();
+            Tables();
+            KitLines();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        catch (Exception e)
+        {
+            _lines.Add("ERROR probe threw: " + e.Message);
+        }
+        foreach (string line in _lines) GD.Print(line);
+        GD.Print($"NumbersProbe: {_lines.Count} lines");
+        GetTree().Quit(0);
+    }
+
+    private void Fighter(Node stage, string scenePath, HashSet<string> seen)
+    {
+        if (string.IsNullOrEmpty(scenePath) || !seen.Add(scenePath)) return;
+        if (!ResourceLoader.Exists(scenePath)) { _lines.Add($"ERROR {scenePath}: no such scene"); return; }
+        Node node = ResourceLoader.Load<PackedScene>(scenePath).Instantiate();
+        if (node is not CharacterController body) { node.Free(); return; }
+        stage.AddChild(body);   // _Ready, InitCharacter
+        string who = "fighter " + System.IO.Path.GetFileNameWithoutExtension(scenePath);
+        Add(who, "body.hp", body.MaxHP);
+        Add(who, "body.lives", body.MaxLives);
+        Add(who, "body.moveSpeedMps", body.MoveSpeed / Units.PixelsPerMeter);
+        Add(who, "body.maxJumps", body.MaxJumps);
+        Add(who, "body.jumpCooldownSec", body.JumpCooldown);
+        Add(who, "body.coyoteTimeSec", body.CoyoteTime);
+        Add(who, "body.groundAccelMps2", body.GroundAccel / Units.PixelsPerMeter);
+        Add(who, "body.airAccelMps2", body.AirAccel / Units.PixelsPerMeter);
+        Add(who, "body.groundFrictionMps2", body.GroundFriction / Units.PixelsPerMeter);
+        Add(who, "body.airFrictionMps2", body.AirFriction / Units.PixelsPerMeter);
+        Add(who, "body.externalDampingMps2", body.ExternalDamping / Units.PixelsPerMeter);
+        Add(who, "body.ultChargeMax", body.MaxUltCharge);
+        Add(who, "body.ultChargePerDamageDealt", body.UltChargeDealtRate);
+        Add(who, "body.ultChargePerDamageTaken", body.UltChargeReceivedRate);
+        Add(who, "code.jumpVelocity", body.JumpVelocity);
+        Add(who, "code.gravity", body.Gravity);
+        Add(who, "code.hitRadius", body.HitRadius);
+        CharacterAmmoDef ammo = (typeof(CharacterController).GetProperty("Ammo", Any)?.GetValue(body) as AmmoController)?.Definition;
+        if (ammo == null) _lines.Add($"{who} magazine=none");
+        else
+        {
+            Add(who, "magazine.capacity", ammo.Capacity);
+            Add(who, "magazine.reloadSize", ammo.ReloadSize);
+            Add(who, "magazine.reloadDelaySec", ammo.ReloadDelaySec);
+            Add(who, "magazine.repeatReloadWhileMissing", ammo.RepeatReloadWhileMissing);
+            Add(who, "magazine.baseAttackIntervalSec", ammo.BaseAttackIntervalSec);
+            Add(who, "magazine.respawnMode", ammo.RespawnMode);
+        }
+        body.QueueFree();
+    }
+
+    private void Foe(Node stage, string scenePath)
+    {
+        if (!ResourceLoader.Exists(scenePath)) { _lines.Add($"ERROR {scenePath}: no such scene"); return; }
+        var foe = ResourceLoader.Load<PackedScene>(scenePath).Instantiate<BaseFoe>();
+        stage.AddChild(foe);   // _Ready, InitFoe, Init(1)
+        string who = "foe " + System.IO.Path.GetFileNameWithoutExtension(scenePath);
+        foreach (string field in new[]
+                 {
+                     "BaseHP", "BaseDamage", "BaseMoveSpeed", "Gravity", "UseGravity", "ContactRange", "ContactCooldown",
+                     "ContactKnockback", "ContactStun", "HasContactDamage", "FootOffset", "BurnDamagePerSecond",
+                     "HitRadius", "ExternalDamping", "SightInterval", "MoveSpeed",
+                 })
+        {
+            object value = typeof(BaseFoe).GetField(field, Any)?.GetValue(foe);
+            _lines.Add($"{who} {field}={Show(value)}");
+        }
+        Add(who, "MaxHP", foe.MaxHP);
+        foreach (FieldInfo f in foe.GetType().GetFields(BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            if (f.FieldType == typeof(float) || f.FieldType == typeof(int)) _lines.Add($"{who} static.{f.Name}={Show(f.GetValue(null))}");
+        foe.QueueFree();
+    }
+
+    private void Poop()
+    {
+        var poop = ResourceLoader.Load<PackedScene>("res://Scenes/Foes/Poop.tscn").Instantiate<PoopProjectile>();
+        foreach (string field in new[] { "FallGravity", "LingerTime", "Lifetime", "LingerBox", "_damage" })
+            _lines.Add($"poop {field}={Show(typeof(PoopProjectile).GetField(field, Any)?.GetValue(poop))}");
+        poop.Free();
+    }
+
+    private void Tables()
+    {
+        for (int level = 0; level <= 9; level++)
+        {
+            FoeStats.LevelStats s = FoeStats.ForLevel(level);
+            _lines.Add($"foeLevels ForLevel({level})={s.Level} hp×{Show(s.HpMult)} atk×{Show(s.AtkMult)} spd×{Show(s.SpdMult)}"
+                + $" aggro={FoeStats.HasAggro(level)} sight+={FoeStats.HasImprovedSight(level)}"
+                + $" s1={FoeStats.HasSkill1(level)} s2={FoeStats.HasSkill2(level)} name={FoeStats.DifficultyName(level)}");
+        }
+        var days = new List<string>();
+        for (int day = -1; day <= 50; day++) days.Add($"{day}:{FoeStats.LevelForDay(day)}");
+        _lines.Add("foeLevels LevelForDay " + string.Join(" ", days));
+        _lines.Add($"foeLevels EvolveHp(30,70,1,1.2)={Show(BaseFoe.EvolveHp(30f, 70f, 1f, 1.2f))} EvolveHp(70,70,1,1.2)={Show(BaseFoe.EvolveHp(70f, 70f, 1f, 1.2f))}");
+        foreach (string id in new[] { "Pomegraknight", "PumpKing", "Cleopastar", "Pixolotl", "Sifu Pangda" })
+        {
+            if (!CharacterTable.TryGetAmmo(id, out CharacterAmmoDef def)) { _lines.Add($"table {id} ammo=none"); continue; }
+            _lines.Add($"table {id} ammo {def.CharacterId} {def.Capacity} {def.ReloadSize} {Show(def.ReloadDelaySec)} "
+                + $"{def.RepeatReloadWhileMissing} {Show(def.BaseAttackIntervalSec)} {def.RespawnMode}");
+        }
+    }
+
+    /// <summary>Every kit whose numbers moved, under its old names: the before half reads the
+    /// old table, the after half maps the file back onto the same names.</summary>
+    private void KitLines()
+    {
+        foreach (PropertyInfo p in typeof(SifuPangdaDef).GetProperties())
+            _lines.Add($"kit SifuPangda {p.Name}={Show(p.GetValue(CharacterTable.SifuPangda))}");
+    }
+
+    private void Add(string who, string key, object value) => _lines.Add($"{who} {key}={Show(value)}");
+
+    private static string Show(object value) => value switch
+    {
+        null => "null",
+        float f => f.ToString("R", CultureInfo.InvariantCulture),
+        double d => d.ToString("R", CultureInfo.InvariantCulture),
+        Vector2 v => $"({v.X.ToString("R", CultureInfo.InvariantCulture)}, {v.Y.ToString("R", CultureInfo.InvariantCulture)})",
+        float[] a => "[" + string.Join(", ", Array.ConvertAll(a, x => x.ToString("R", CultureInfo.InvariantCulture))) + "]",
+        _ => Convert.ToString(value, CultureInfo.InvariantCulture),
+    };
+}
