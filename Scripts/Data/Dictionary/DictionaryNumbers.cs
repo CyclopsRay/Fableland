@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace Fableland.Data.Dictionary;
+namespace Fableland.Data.DictionaryData;
 
 /// <summary>Where an entry's numbers came from.</summary>
 public enum NumbersSourceKind { None, NumericFile, Item, Realm, Unknown }

@@ -28,7 +28,7 @@
       "name": "Soft Shell",
       "description": "Hits from above, inside a cone over its back, deal much more damage.",
       "labels": [],
-      "numbers": "body",
+      "numbers": "passive",
       "unlock": "always"
     },
     {
@@ -38,7 +38,7 @@
       "description": "It looks for you in a box rising from its feet, and chases you when it sees you.",
       "labels": [],
       "numbers": "sight",
-      "unlock": "Shared/FoeLevels#unlock.aggro"
+      "unlock": "Shared/FoeLevels#unlocks.aggro"
     },
     {
       "slot": "sightImproved",
@@ -47,7 +47,7 @@
       "description": "Its sight box grows.",
       "labels": [],
       "numbers": "sight",
-      "unlock": "Shared/FoeLevels#unlock.improvedSight"
+      "unlock": "Shared/FoeLevels#unlocks.improvedSight"
     },
     {
       "slot": "skill1",
@@ -56,7 +56,7 @@
       "description": "When it dies it splits into baby crabs a few levels lower, which cannot split again.",
       "labels": [],
       "numbers": "skill1",
-      "unlock": "Shared/FoeLevels#unlock.skill1"
+      "unlock": "Shared/FoeLevels#unlocks.skill1"
     },
     {
       "slot": "skill2",
@@ -65,7 +65,7 @@
       "description": "While it chases you, it jumps as high as you do when you jump or come close. It deals no landing damage.",
       "labels": [],
       "numbers": "skill2",
-      "unlock": "Shared/FoeLevels#unlock.skill2"
+      "unlock": "Shared/FoeLevels#unlocks.skill2"
     }
   ],
   "levels": {

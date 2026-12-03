@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Fableland.Data.Dictionary;
+using Fableland.Data.DictionaryData;
 using Godot;
 
 namespace Fableland.UI;
@@ -40,8 +40,12 @@ public partial class DictionaryScreen : Control
     /// <summary>Opens the dictionary over <paramref name="owner"/> (the title screen).</summary>
     public static DictionaryScreen Open(Node owner)
     {
+        // Its own canvas layer, so it covers the whole title, the debug toggle's autoload layer too
+        // (layer 1), and stays under the pause menu's (100).
+        var layer = new CanvasLayer { Name = "DictionaryLayer", Layer = 90 };
+        owner.AddChild(layer);
         var screen = new DictionaryScreen { Name = "DictionaryScreen" };
-        owner.AddChild(screen);
+        layer.AddChild(screen);
         return screen;
     }
 
@@ -52,6 +56,10 @@ public partial class DictionaryScreen : Control
         ProcessMode = ProcessModeEnum.Always;
         _book = DictionaryBook.Load(ResDataFiles.Instance);
 
+        // The default theme's panel is translucent: an opaque backdrop keeps the title's art out of the text.
+        var backdrop = new ColorRect { Color = new Color(0.10f, 0.10f, 0.12f), MouseFilter = MouseFilterEnum.Stop };
+        AddChild(backdrop);
+        backdrop.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var panel = new Panel { MouseFilter = MouseFilterEnum.Stop };
         AddChild(panel);
         panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -107,7 +115,11 @@ public partial class DictionaryScreen : Control
         Close();
     }
 
-    private void Close() => QueueFree();
+    private void Close()
+    {
+        if (GetParent() is CanvasLayer layer && layer.Name == "DictionaryLayer") layer.QueueFree();
+        else QueueFree();
+    }
 
     /// <summary>Shows one entry (the check's screenshots, and anyone linking into the dictionary).</summary>
     public bool SelectEntry(string kind, string id)
@@ -122,13 +134,24 @@ public partial class DictionaryScreen : Control
         return true;
     }
 
+    /// <summary>Scrolls a page's words to the first line holding <paramref name="text"/> (the check's pictures).</summary>
+    public bool ScrollWordsTo(string kind, string text)
+    {
+        if (!_pages.TryGetValue(kind, out Page page)) return false;
+        string parsed = page.Words.GetParsedText();
+        int at = parsed.IndexOf(text, StringComparison.Ordinal);
+        if (at < 0) return false;
+        page.Words.ScrollToParagraph(parsed[..at].Count(c => c == '\n'));
+        return true;
+    }
+
     private void BuildPage(DictionaryKind kind)
     {
         var split = new HSplitContainer { Name = kind.Title };
         _tabs.AddChild(split);
         var list = new ItemList { CustomMinimumSize = new Vector2(250f, 0f), SizeFlagsVertical = SizeFlags.ExpandFill };
         split.AddChild(list);
-        var right = new VSplitContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+        var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
         split.AddChild(right);
         var words = new RichTextLabel
         {
@@ -136,6 +159,7 @@ public partial class DictionaryScreen : Control
             SelectionEnabled = true,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ExpandFill,
+            SizeFlagsStretchRatio = 2.2f,
             CustomMinimumSize = new Vector2(320f, 180f),
         };
         right.AddChild(words);
@@ -144,8 +168,10 @@ public partial class DictionaryScreen : Control
             Columns = 2,
             HideRoot = true,
             ColumnTitlesVisible = true,
+            // The words take about two thirds of the height, the numbers the rest.
             SizeFlagsVertical = SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(0f, 150f),
+            SizeFlagsStretchRatio = 1f,
+            CustomMinimumSize = new Vector2(0f, 160f),
         };
         numbers.SetColumnTitle(0, "Numbers");
         numbers.SetColumnTitle(1, "Value");
@@ -192,7 +218,7 @@ public partial class DictionaryScreen : Control
         if (d["altNames"] is JsonArray alt && alt.Count > 0) sb.Append("Also: ").Append(Esc(string.Join(" · ", alt.Select(a => a?.ToString())))).Append('\n');
         sb.Append(Faint($"{entry.Kind.Kind} · id {entry.Id} · {Status(entry.Status)}")).Append("\n\n");
         if (entry.Summary != null) sb.Append("[b]").Append(Text(entry.Summary, tree)).Append("[/b]\n\n");
-        Para(sb, null, d["description"], tree);
+        if (d["description"]?.ToString() != entry.Summary) Para(sb, null, d["description"], tree);   // an item's is its summary
         Para(sb, "Lore", d["lore"], tree);
 
         foreach (KeyValuePair<string, JsonNode> pair in d)

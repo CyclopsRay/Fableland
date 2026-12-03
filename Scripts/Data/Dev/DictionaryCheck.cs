@@ -9,7 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using Fableland.Data.Dictionary;
+using Fableland.Data.DictionaryData;
 using Fableland.Items;
 using Fableland.Map;
 using Godot;
@@ -429,7 +429,7 @@ public partial class DictionaryCheck : Node
             if (icon == null) return;
             icon.EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(3);
-            var screen = menu.GetNodeOrNull<Fableland.UI.DictionaryScreen>("DictionaryScreen");
+            var screen = FindAll<Fableland.UI.DictionaryScreen>(menu).FirstOrDefault();
             Expect(screen != null, "the dictionary icon did not open the dictionary");
             if (screen == null) return;
             var tabs = FindAll<TabContainer>(screen).FirstOrDefault();
@@ -445,6 +445,8 @@ public partial class DictionaryCheck : Node
             await Frames(3);
             Input.ParseInputEvent(new InputEventAction { Action = "ui_cancel", Pressed = false });
             Expect(!IsInstanceValid(screen) || screen.IsQueuedForDeletion(), "Esc did not close the dictionary");
+            Expect(FindAll<Fableland.UI.DictionaryScreen>(menu).Count == 0 && menu.GetNodeOrNull("DictionaryLayer") == null,
+                "the dictionary's layer outlived it");
         }
         finally
         {
@@ -563,15 +565,17 @@ public partial class DictionaryCheck : Node
         await Frames(10);
         var screen = Fableland.UI.DictionaryScreen.Open(menu);
         await Frames(5);
-        foreach ((string kind, string id, string name) in new[]
+        foreach ((string kind, string id, string scrollTo, string name) in new[]
                  {
-                     ("protagonist", "Pomegraknight", "01_protagonist_pomegraknight"),
-                     ("boss", "z6_mara", "02_boss_mara"),
-                     ("realm", "BM", "03_realm_banboo_maze"),
-                     ("item", "twisted_reality", "04_item_twisted_reality"),
+                     ("protagonist", "Pomegraknight", null, "01_protagonist_pomegraknight"),
+                     ("protagonist", "Pixolotl", "Abilities", "02_protagonist_pixolotl_abilities"),
+                     ("realm", "BM", null, "03_realm_banboo_maze"),
+                     ("item", "twisted_reality", null, "04_item_twisted_reality"),
                  })
         {
             Expect(screen.SelectEntry(kind, id), $"shots: no entry {kind}/{id} to show");
+            await Frames(4);
+            if (scrollTo != null) Expect(screen.ScrollWordsTo(kind, scrollTo), $"shots: no '{scrollTo}' in {kind}/{id}");
             await Frames(8);
             GetViewport().GetTexture().GetImage().SavePng(Path.Combine(folder, name + ".png"));
         }

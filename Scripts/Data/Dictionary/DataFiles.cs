@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace Fableland.Data.Dictionary;
+namespace Fableland.Data.DictionaryData;
 
 /// <summary>
 /// How the dictionary reads <c>res://</c> (Docs/Dictionary.gdd, T60 §5). The reader and the resolver

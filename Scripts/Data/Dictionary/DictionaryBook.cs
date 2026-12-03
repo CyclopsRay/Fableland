@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Fableland.Data.Dictionary;
+namespace Fableland.Data.DictionaryData;
 
 /// <summary>One of the dictionary's five kinds: its <c>kind</c> word, its folder and its tab title.</summary>
 public sealed record DictionaryKind(string Kind, string Folder, string Title);

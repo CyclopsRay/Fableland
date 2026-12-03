@@ -28,7 +28,7 @@
       "name": "Flight",
       "description": "It ignores gravity and turns slowly, so it cannot reverse at once.",
       "labels": [],
-      "numbers": "body",
+      "numbers": "flight",
       "unlock": "always"
     },
     {
@@ -47,7 +47,7 @@
       "description": "It looks for you in a cone facing the way it flies, and follows you when it sees you.",
       "labels": [],
       "numbers": "sight",
-      "unlock": "Shared/FoeLevels#unlock.aggro"
+      "unlock": "Shared/FoeLevels#unlocks.aggro"
     },
     {
       "slot": "sightImproved",
@@ -56,7 +56,7 @@
       "description": "Its sight cone grows wider and longer.",
       "labels": [],
       "numbers": "sight",
-      "unlock": "Shared/FoeLevels#unlock.improvedSight"
+      "unlock": "Shared/FoeLevels#unlocks.improvedSight"
     },
     {
       "slot": "skill2",
@@ -65,7 +65,7 @@
       "description": "It stops and turns red, then dashes straight through you toward where you were.",
       "labels": [],
       "numbers": "skill2",
-      "unlock": "Shared/FoeLevels#unlock.skill2"
+      "unlock": "Shared/FoeLevels#unlocks.skill2"
     }
   ],
   "levels": {

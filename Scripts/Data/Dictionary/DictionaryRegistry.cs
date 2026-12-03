@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 using Fableland.Items;
 using Fableland.Map;
 
-namespace Fableland.Data.Dictionary;
+namespace Fableland.Data.DictionaryData;
 
 /// <summary>One identity the game has: what a dictionary entry must exist for (T60 §7).</summary>
 /// <param name="Kind">The dictionary kind.</param>

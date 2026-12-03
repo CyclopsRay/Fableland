@@ -1,56 +1,248 @@
-# Hand-off: `dictionary` (v0.16), stopped at the usage limit
+# Hand-off: `dictionary` (v0.16), phase A
 
-**State:** Phase A has barely started. The 5-hour usage limit ran out right after I read T60.
-- **Done:** `Docs/Dictionary.gdd`, the feature's GDD (from T60 §5 and §7, with the owner's open
-  questions).
-- **Not done:** everything else in Phase A. There are no entries and no code, no checks have run,
-  and `--import` has not run in this worktree yet.
+Branch `claude/v016-dictionary-6da165`, from v0.15.13 `81833d8`; unversioned commits. Phase A is
+done. Phase B waits for the lead: data-core's loader and the round-3 kits must land first.
 
-Branch `claude/v016-dictionary-6da165` (worktree `.claude/worktrees/v016-dictionary-6da165`), from
-v0.15.13 `81833d8`. Commits are unversioned.
+## What landed
 
-## What is left in Phase A, in order
+| Piece | Where |
+|---|---|
+| The feature's GDD | `Docs/Dictionary.gdd` (fields, statuses, sources, the voice, the viewer, the check, five open questions) |
+| 46 entries | `Data/Dictionary/{Protagonists,Bosses,Foes,Items,Realms}/*.json` |
+| The reader (namespace `Fableland.Data.DictionaryData`) | `Scripts/Data/Dictionary/DictionaryBook.cs`: strict standard JSON, `_` notes stripped, words kept as a tree |
+| The registries, as the dictionary sees them | `DictionaryRegistry.cs`: what exists in each registry's order; `item:` and `realm:` rows as trees |
+| The numbers | `DictionaryNumbers.cs`: sources, placeholders, units by key suffix. `BalanceRaw` is **the seam** to data-core's `Balance.Raw`; until that lands it reads `Data/Balance` itself under T60 §3's rules (notes, `basedOn`) |
+| The file seam | `DataFiles.cs`: `IDataFiles`, `ResDataFiles` (the only Godot in the Data folder) |
+| The viewer | `Scripts/UI/Dictionary/DictionaryScreen.cs`, opened by the title's dictionary icon (`MenuController`); credits and trophy keep their "not built yet" |
+| The check | `res://Scenes/Data/DictionaryCheck.tscn` (`Scripts/Data/Dev/DictionaryCheck.cs`), `-- --export <dir>`, `--shots=<dir>` in a window |
 
-1. **Entries**, `Data/Dictionary/<Kind>/<FileName>.json` (T60 §5):
-   - 5 protagonists, 13 bosses (`BossTable`), Crab and Seagull, every `ItemCatalog` item (T60 says
-     14);
-   - the realms: 8 worlds (`WorldDef.Pool`), the zone-6 variants (`Zone6Table`) and the sub-realms
-     (`RealmTable`).
+## The entries
 
-   Rules:
-   - every protagonist ability has `"labels": []`, and Pome Grenade is `prototype`;
-   - no typed numbers: use `{section.key}` placeholders;
-   - `designed` only where a GDD gives a concrete design;
-   - list every lore line written beyond the GDDs in this file.
+Statuses: **in** = `inGame`, **proto** = `prototype`. Every protagonist ability has `labels: []`.
 
-   Sources:
-   - the GDDs: `Docs/Pomegraknight.gdd`, `Pixolotl.gdd`, `Cleopastar.gdd`, `PumpKing.gdd`,
-     `Sifu Pangda.gdd`, `FOES.gdd` §8, `ITEMS.gdd`, `Realms.gdd`, `MapGDD.md`, `Zone6.gdd`,
-     `Mara.gdd`, `MainPage.gdd` §5, and `Docs/Art/RealmStyleBible.md` for the art media.
-   - The four v0.15 kits' truth is newer than their GDDs: `Docs/_handoff/lead/v015_round2.md`,
-     `v015_round3.md` (in flight), and the "what changed" parts of
-     `Docs/_handoff/{pomo,pixo,pixo-rewind,cleo,pumpking}.md`.
-   - Where a GDD and the code disagree, the code wins; note it here.
-2. **The reader** (Domain Data, pure C#) and **the numbers resolver**:
-   - `item:<id>` and `realm:<abbr>` read the registry row as a tree;
-   - numeric files go through `Balance.Raw(path)` behind a small seam until data-core's loader is
-     merged;
-   - a missing file is a warning.
-3. **The viewer**, placeholder look (`Dictionary.gdd` §5): opened from the main page's dictionary
-   icon in place of its "not built yet" note.
-4. **`DictionaryCheck`** (T60 §7), headless, with `-- --export <dir>`.
-5. **Checks**, with Godot headless under a scratch HOME (`--import` once first):
-   - `dotnet build Fableland.csproj`;
-   - DictionaryCheck, `res://Scenes/Testing/TestingCheck.tscn` and `res://Scenes/Run/RunWalkCheck.tscn`.
-6. **This file:** the entry list, the lore written, GDD/code disagreements, KNOWLEDGE caveat texts,
-   the check results, and two or three screenshots in `Docs/_handoff/dictionary/`.
+| Kind | File | id | Name | Status | Numbers |
+|---|---|---|---|---|---|
+| protagonist | Pomegraknight | Pomegraknight | Pomegraknight | in (Pome Grenade: proto) | Protagonists/Pomegraknight |
+| protagonist | PumpKing | PumpKing | PumpKing | in | Protagonists/PumpKing |
+| protagonist | Cleopastar | Cleopastar | Cleopastar | in | Protagonists/Cleopastar |
+| protagonist | Pixolotl | Pixolotl | Pixolotl | in | Protagonists/Pixolotl |
+| protagonist | SifuPangda | Sifu Pangda | Sifu Pangda | in (ult, arrival: planned) | Protagonists/SifuPangda |
+| boss | PumpKing | boss_pumpking | BOSS PumpKing | in | Bosses/PumpKing |
+| boss | Ferryman | z6_ferryman | The Ferryman (渡魂人) | in | Bosses/Ferryman |
+| boss | Weigher | z6_weigher | The Weigher of Hearts (称心官) | proto, borrows boss_pumpking | Bosses/Weigher |
+| boss | MengPo | z6_meng_po | Meng Po of the Naihe Bridge (孟婆) | proto, borrows | Bosses/MengPo |
+| boss | Xolotl | z6_xolotl | Xolotl, the Soul-Dog of Mictlan (冥犬修洛特) | proto, borrows | Bosses/Xolotl |
+| boss | StingyJack | z6_stingy_jack | Stingy Jack, the Lantern Wanderer (守灯杰克) | proto, borrows | Bosses/StingyJack |
+| boss | Unwritten | z6_unwritten | The Unwritten (无名者) | proto, borrows (its Styx Tide is in the game) | Bosses/Unwritten |
+| boss | Preta | z6_preta | Preta, the Hungry Ghost (饿鬼) | proto, borrows | Bosses/Preta |
+| boss | Asura | z6_asura | Asura of Wrath (修罗) | in | Bosses/Asura |
+| boss | Boar | z6_boar | The Boar of Delusion (痴猪) | proto, borrows | Bosses/Boar |
+| boss | FallenDeva | z6_fallen_deva | The Fallen Deva (衰天) | proto, borrows | Bosses/FallenDeva |
+| boss | OxHorse | z6_ox_horse | Ox-Head and Horse-Face (牛头马面) | proto, borrows | Bosses/OxHorse |
+| boss | Mara | z6_mara | Māra Pāpīyas (天魔波旬) | in | Bosses/Mara |
+| foe | Crab | crab | Crab | in | Foes/Crab |
+| foe | Seagull | seagull | Seagull | in | Foes/Seagull |
+| item | TwistedReality … RottenMushroom | the 14 `ItemCatalog` ids | the catalog's names | in | item:&lt;id&gt; |
+| realm | Starland, HollowCastle, VanillaKindom, TheDeserted, PalaceOfLooing, BanbooMaze, KingdomOfHorror, TheForgotten | SL HC VK TD PL BM KH TF | the pool's names, verbatim | in | realm:&lt;abbr&gt; |
+| realm | VoidFrontier, Avici | void_frontier, avici | The Void Frontier, Avīci | in | realm:&lt;id&gt; |
+| realm | BlackPrison, Duat | realm.kh.black_prison, realm.pl.duat | The Black Prison, The Duat | in | realm:&lt;id&gt; |
 
-Phase B is unchanged from the brief: once data-core's loader and round 3 land, merge the
-integrator branch, wire the real loader, re-read the round-3 kit facts, and make missing numbers
-errors for identities that have files.
+The nine borrowed-kit bosses list their designed moves with `status: designed` and no input. A
+designed move whose GDD gives only a name has a one-line reading of that name (below).
 
-## For whoever resumes
+## Lore and words written beyond the GDDs (for the owner to read)
 
-- Read T60 whole, then this file.
-- Before writing code, search `KNOWLEDGE.md` for UI, JSON and check caveats. Known already: use
-  properties, never fields, with System.Text.Json (v0.6.7).
+The GDDs give the protagonists' and zone 6's lore; I quoted or paraphrased those. These are mine:
+
+- **Summaries I composed** from a GDD's facts, with one image of my own each:
+  - the Ferryman "ferries souls across the Styx";
+  - the Weigher "weighs your heart on a balance";
+  - Xolotl "guides the dead through Mictlan";
+  - Preta "a hungry ghost whose belly is never full";
+  - the Asura "a six-armed demigod";
+  - the Fallen Deva "too proud to fall";
+  - Ox-Head and Horse-Face "only one of them is real".
+- **One-line readings of move names** the GDD gives without a description:
+  - Feather Fan, "A fan of feathers"; Devourer's Jaws, "The jaws of the Devourer";
+  - Ladle Sweep, "A sweep of the iron ladle"; Bridge Mist, "Mist rolls over the bridge";
+  - Pounce, "He pounces on you"; Lightning Howl, "A howl that calls lightning";
+  - Lantern Step, "He steps away by his lantern's light";
+  - Spew, "It spews what it swallowed"; Hungry Grasp, "A grasping reach";
+  - Mirror Herd, "A herd of mirror images";
+  - Heavy Halo, "Its halo comes down heavily"; Wilting Garland, "A wilting garland";
+  - Chain Hook, "A chain hook thrown at you"; Trident Feint, "A trident thrust that may be a feint".
+- **Every item's `summary`** (`ITEMS.gdd` has no item lore):
+  - TwistedReality: "turns time back once, and builds bridges of Eidolon";
+  - FanChen's Heart: "a frozen heart that turns the cold into healing";
+  - Yukai's Rope: "a grappling rope";
+  - the Kashaya: "a monk's robe, stained and forgotten" ("stained" comes from its icon's file name);
+  - Pome's Bravery: "Pomegraknight's courage in a fruit";
+  - Pome's Seed: "plant it, and bravery grows back";
+  - THE VOID: "a curse you can never put down";
+  - Blessing of Shieldon: "lends another item's passive to the whole team";
+  - Pixolotl's Feather: "a feather that remembers this morning";
+  - Pixolotl's Wish: "a spent feather's wish";
+  - QiongFeng Emperor's Claw: "a loong emperor's claw that tears a fallen realm open";
+  - the mushrooms: plain paraphrases of their effects.
+- **PumpKing's lore**: "He rules the Kingdom of Horror from his castle in the Dark Wood. Beat him there
+  and he joins you." This is put together from FOES §8.3, the BossTable comment and NODES.
+- **Everything else** is the GDDs' own words, lightly cut:
+  - Pomegraknight's quest (MapGDD §1);
+  - the protagonists' personalities, Sifu's quote, Cleopastar's three myth lines, Pixolotl's marigold path;
+  - the Unwritten and Māra (Zone6, Mara);
+  - the realms' taglines (RealmStyleBible §3–§7C).
+
+## GDD and code disagreements (the entries follow the code)
+
+1. **Cleopastar's home:** `Cleopastar.gdd` says Palace of LOOING (PL), but `WorldDef.Pool` makes her
+   Starland's (SL, provisional, TBD #37). Her Duat is `realm.pl.duat`, so her sub-realm sits under PL
+   while she is SL's.
+2. **Pixolotl's home:** `Pixolotl.gdd` says "Not Found (origin unknown; not presently in the world
+   pool)". The code and MapGDD say The Forgotten (TF).
+3. **Sifu Pangda's home:** `Sifu Pangda.gdd` says Gui Lin (GL). The code says Banboo Maze (BM),
+   provisional (TBD #38).
+4. **The Forgotten Kashaya's passive:** `ITEMS.gdd` §7.10 has thorns ("bounce back 50 %"). The
+   catalog has extra damage on your melee hits.
+5. **Item names:** the catalog's are "Blessing of Shieldon" and "QiongFeng Emperor's Claw". The GDD's
+   "The Blessing of Shieldon" and "QiongFeng Emperor of LOONG's Claw" are kept as `altNames`.
+6. **A Weird Mushroom's outcome (f)**, an extra held slot, rolls as (e) in the code. The entry
+   leaves (f) out.
+7. **The seagull's poop:** FOES.gdd §2 unlocks Skill 1 at level 4, but §4 and the code give the poop
+   from level 1. `SeagullFoe.cs`'s header comment still says "lv4+" (stale).
+8. **Māra's Hand of the Wheel:** `Mara.gdd` §6 says "never during the Interval". `Mara.cs` says
+   never in the human **or the gods'** realm.
+9. **The Tempter's Offering** is "optional, the first thing to cut" in Mara.gdd §7.5, but
+   `OfferingBowl.cs` exists. The entry lists it as a phase. Phase B should confirm it is wired.
+10. **T60 §3's example** puts Boss PumpKing's Shift cooldown under `skill2`. His Shift is `skill1`
+    (`ControlAction.Skill1` is the Shift key); data-core has been told (notes folder).
+
+## Choices T60 left open (made, so the lead can rule)
+
+- **`realm:<id>`** takes a world's abbreviation, a zone-6 variant's id or a sub-realm's id: zone 6's
+  variants all share `XX`.
+- **Extra optional fields**, all in Dictionary.gdd §2:
+  - protagonist `race`, `personality`;
+  - ability `parts`, `lore`, `status`;
+  - boss `fieldsKitOf`, `penalty`;
+  - foe ability `unlock`;
+  - realm `miniBosses`, `openedBy`.
+- **An ability status `planned`** for a slot with no design: Sifu Pangda's ultimate and arrival.
+  Sifu has no arrival effect in the code.
+- **A stand-in boss** says so in `fieldsKitOf`, not in its prose (no dev notes). The check holds
+  `fieldsKitOf` to `BossTable` (same scene as the stand-in) and makes such a boss a `prototype`.
+- **A protagonist's `boss`** is the `BossTable` id (`boss_pumpking`).
+- **`item:<id>`'s tree** carries the cooldowns (`cooldownSec`, `cooldownDays`: a `Days` suffix I
+  added) and the catalog's own passive and skill lines, `passiveText` and `skillText`. Most item
+  numbers are still `ItemRuntime` constants (T60 §9), and the catalog's words are where a player reads them today.
+- **The foe roster** is `DictionaryRegistry.Foes`: the game has no registry of foe kinds. The check
+  builds each foe's scene and asks its `FeedbackId`.
+- **The protagonist roster** is read from `Fableland.Debug.ProtagonistRoster`, a Debug-layer class.
+  A Data-layer roster would be cleaner (a follow-up for the lead).
+- **Repeated facts are held equal by the check:**
+  - a world's `colour` against `WorldDef.Color`, within 1/255;
+  - an item's `art.icon` against the catalog's `IconPath`;
+  - a home realm, a boss's role and realm, an item's domain, tags and owner;
+  - a world's boss and law, a zone-6 variant's gates.
+- **Boss and foe abilities** carry `labels: []` too.
+- **An item's `description`** is its summary sentence. `effect` says what it does.
+
+## Phase B notes
+
+- **Pixolotl is written to round 3's ledger**, which is still being built:
+  - her Shift rewind takes reduced damage, not none (`r2-pixo-foesact`);
+  - the arrival bubble takes the crowd control instead of her (`r2-pixo-cc`);
+  - it bursts at the end of its life (`r2-pixo-burst`).
+
+  Re-read `Docs/_handoff/pixo-rewind.md` when it lands.
+- **PumpKing and Cleopastar** are written from their round-3 branches (boss Shift 10 s, volley 20°,
+  the 25 % rule; the Duat's live view).
+- **Numbers:** data-core's part 1 is on `claude/v016-data-core-de2c7c`: `Fableland.Data.Balance` in
+  `Scripts/Data/Balance.cs`. Set `DictionaryNumbers.BalanceRaw = path => Balance.Exists(path) ?
+  Balance.Raw(path) : null`. Delete `ReadMerged`, and make missing numbers
+  errors (`DictionaryCheck.MissingNumbersAreErrors`) for the identities that have files.
+- **Placeholders:** the protagonist and boss prose has none yet, deliberately, until the key names
+  exist. Add them where a number reads better than a word.
+- **data-core's names, checked against its branch:** its protagonist and foe files match the paths
+  here. Its unlock table is `unlocks` (the foes' references now say `Shared/FoeLevels#unlocks.skill1`),
+  and the foes' passives have sections of their own (`passive` for the crab, `flight` for the gull),
+  which the entries now name. Bosses come in its part 2.
+- **data-core's file names:** the paths this dictionary points at are in the notes folder
+  (`dictionary.md`), with the `FoeLevels` keys `unlocks.aggro` · `unlocks.improvedSight` ·
+  `unlocks.skill1` · `unlocks.skill2`.
+
+## KNOWLEDGE caveat texts (for the lead to paste; v0.16, the dictionary)
+
+Three layout bugs, found in the first windowed pictures and fixed before the commit:
+
+- **A full-screen overlay on the title stays under the debug toggle** (v0.16, the dictionary).
+  - Symptom: the dictionary covered the title, but the DBG button still showed on top of it.
+  - Rule: an overlay that must cover a screen gets its own `CanvasLayer`. The dictionary's is layer
+    90: above `DebugManager`, under the pause menu's 100.
+  - Why: `DebugManager` is an autoload `CanvasLayer` (layer 1), and a `Control` child of the scene
+    draws on layer 0, whatever its order among its siblings.
+- **The default theme's `Panel` is translucent** (v0.16, the dictionary).
+  - Symptom: the title's painting showed through the dictionary's text.
+  - Rule: put an opaque `ColorRect` under a full-screen panel in the default theme.
+- **A `SplitContainer` splits in the middle even when only one side expands** (v0.16, the dictionary).
+  - Symptom: the words got half the pane, and an empty numbers tree took the other half.
+  - Rule: for a fixed share, use a `VBoxContainer` with `SizeFlagsStretchRatio` (the viewer's words
+    2.2, numbers 1), or set `SplitOffset` explicitly.
+
+- **A namespace named after a common type shadows it for its parent namespace** (v0.16, the
+  dictionary; caught before merging).
+  - Symptom: none yet. `Fableland.Data.Dictionary` would have made a bare `Dictionary` in any
+    `Fableland.Data` file (Godot's non-generic one, `nameof(Dictionary)`) resolve to the namespace.
+    Generic uses still compile, which is why the build was green.
+  - Rule: name a namespace so it cannot be a type's name. The dictionary's is
+    `Fableland.Data.DictionaryData` (its folder stays `Scripts/Data/Dictionary/`).
+
+Rules the build stood on, worth keeping:
+
+- **A JSON number's text is the safe way to read it.** `JsonValue.TryGetValue<double>` fails on a
+  value made from an `int` or a `float` in C#. `double.Parse(node.ToJsonString(), Invariant)` works
+  for any number node. Put a `float` into a `JsonObject` as a `float`: widened to `double` first,
+  `0.8f` prints `0.800000011920929`. On a string, `JsonNode.ToString()` gives the raw text;
+  `ToJsonString()` quotes it.
+- **A `RichTextLabel` with BBCode reads `[` in content as a tag.** Escape shown text with `[lb]`
+  (`DictionaryScreen.Esc`); a name with brackets would otherwise vanish or break the pane.
+- **Overloading an inherited name on a Control is a trap,** even when it compiles: `Show(page, i)`
+  sits beside `CanvasItem.Show()`. The viewer names its own `ShowEntry`/`SelectEntry` (CLAUDE.md:
+  don't shadow inherited members).
+
+## Checks
+
+All runs used a scratch HOME; the owner's `user://` was never touched. `--import` ran once first
+(10 s).
+
+| Check | Result |
+|---|---|
+| `dotnet build Fableland.csproj` | succeeded, 0 warnings |
+| `res://Scenes/Data/DictionaryCheck.tscn` (headless, `-- --export`) | **PASS**: 46 entries (5 protagonists, 13 bosses, 2 foes, 14 items, 12 realms), 1804 checks, **0 errors, 27 warnings** |
+| `res://Scenes/Testing/TestingCheck.tscn` | **OK** (90 checks) |
+| `res://Scenes/Run/RunWalkCheck.tscn` | **OK** (2163 checks, 8 worlds) |
+| `res://Scenes/Dev/MainPageCheck.tscn` (the title page) | **clean** |
+
+- **The 27 warnings** are all expected: 20 numeric files not written yet (5 protagonists, 13
+  bosses, 2 foes) and 7 `Shared/FoeLevels` unlock references. No prose types a number.
+- **The export** wrote `dictionary.json` (130 KB) to a scratch folder; it is not committed. The lead
+  can make one with `-- --export <dir>`.
+- **The run checks** ran on `b2f2b00`. The later commits change only the viewer's layout and the
+  dictionary check, which neither run check opens.
+- **MainPageCheck** prints a `SaveGame` error and a stack trace from its own deliberate "broken last
+  save" probe; that is not from this branch.
+- **Engine noise:** every run prints `Command or Control autoremapping is enabled` at startup; the
+  plain `--import` prints it too.
+
+## Pictures
+
+In `Docs/_handoff/dictionary/`, taken by `DictionaryCheck --shots=` in a 1600×900 window:
+
+| File | Shows |
+|---|---|
+| `01_protagonist_pomegraknight.png` | the Protagonists tab, the top of an entry: epithet, status, summary, description, lore; the numbers pane says the file is not written yet |
+| `02_protagonist_pixolotl_abilities.png` | abilities with their input's current key (J / Left Mouse Button, Shift), their numbers section and the empty label row |
+| `03_realm_banboo_maze.png` | a realm whose `realm:BM` numbers resolve: the row as a tree (colour, home, the capital's boss, the Qinggong law) |
+| `04_item_twisted_reality.png` | an item: `{cooldownDays}` filled as "4 days" in the prose, the catalog row as a tree |
+
+To open it in the game: F5 → the title → the dictionary icon (bottom-left, the fifth). Esc or Back
+returns.
