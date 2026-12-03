@@ -9,6 +9,12 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.16.10** — **v0.16 for the owner's review** (2026-12-03). The review page is published at
+  https://claude.ai/artifact/7gdC2ri7dyLX6gsZ3DVs1L (source `Docs/_handoff/lead/v016_review_page.html`, with the dictionary
+  export beside it). It holds the data structure, the whole dictionary to browse, and 17 decisions.
+  - **On v0.16.9, every check green:** BalanceCheck 169 checks over 23 files; DictionaryCheck 1967 checks, 0 errors and
+    0 warnings; BossFightCheck 492; RunWalkCheck 2163; and the other fifteen.
+  - `BossPumpKingNumbers.cs.uid` committed. `HANDOFF.md` §0 rewritten for v0.16.
 - **0.16.9** — **Boss PumpKing's numbers in his file (step 2)** (2026-12-03). Merged `claude/v015-pumpking-9cad91` (`89f6dd3`):
   - `Bosses/PumpKing.json` is `basedOn: "Protagonists/PumpKing"`, with the owner's patch: `ba` {`heads` 3, `spreadDeg` 20}
     and `skill1` {`cooldownSec` 10}, each with the owner's words in its `_note`.

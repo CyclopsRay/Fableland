@@ -1,0 +1,493 @@
+<title>Fableland v0.16 Dictionary</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the v0.15 review sheet's sibling. A sticky index; then what was asked and built, the data
+   structure as the designer's spec, the whole dictionary as a browser (tabs, a list, an entry with its
+   numbers), and the decisions as rows with Keep / Change and a note. */
+:root {
+  --paper: #eceff3; --sheet: #ffffff; --ink: #151a24; --muted: #586174; --line: #d3d8e0; --soft: #f5f7fa;
+  --keep: #1d7a4c; --change: #b2461a; --accent: #3a4d8f;
+  --k-protagonist: #c1283b; --k-boss: #cf6a12; --k-foe: #1d7a4c; --k-item: #9a7a12; --k-realm: #127a78;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0f1218; --sheet: #161a22; --ink: #e6e9ef; --muted: #9aa3b4; --line: #2a303c; --soft: #1c212b;
+  --keep: #4cc38a; --change: #f08a5c; --accent: #93a6ee;
+  --k-protagonist: #ff6b7b; --k-boss: #ffa04a; --k-foe: #4cc38a; --k-item: #e2c057; --k-realm: #4fc6c1;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --paper: #0f1218; --sheet: #161a22; --ink: #e6e9ef; --muted: #9aa3b4; --line: #2a303c; --soft: #1c212b;
+  --keep: #4cc38a; --change: #f08a5c; --accent: #93a6ee;
+  --k-protagonist: #ff6b7b; --k-boss: #ffa04a; --k-foe: #4cc38a; --k-item: #e2c057; --k-realm: #4fc6c1;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body); margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--sheet); }
+a { color: var(--accent); }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 700; }
+h2 { font-size: 1.45rem; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { background: var(--sheet); border-bottom: 1px solid var(--line); }
+header.top .wrap { padding-block: 28px 20px; display: grid; gap: 10px; }
+.eyebrow { font: 600 0.72rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); max-width: 70ch; margin: 0; }
+.status { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { border: 1px solid var(--line); background: var(--soft); border-radius: 999px; padding: 3px 10px; font-size: 0.8rem; color: var(--muted); }
+.pill b { color: var(--ink); font-weight: 600; }
+nav.index { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--sheet); border-bottom: 1px solid var(--line); }
+nav.index .wrap { display: flex; gap: 4px 14px; overflow-x: auto; padding-block: 8px; align-items: center; }
+nav.index a { white-space: nowrap; text-decoration: none; color: var(--muted); font-weight: 500; font-size: 0.9rem; padding: 4px 0; }
+nav.index a:hover, nav.index a:focus-visible { color: var(--ink); }
+.progress { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.track { width: 90px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar { height: 100%; width: 0; background: var(--keep); transition: width .3s; }
+section.band { padding-block: 34px 10px; }
+section.band > .wrap { display: grid; gap: 16px; }
+.sheet { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; min-width: 0; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+blockquote { margin: 0; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--soft); border-radius: 0 8px 8px 0; font-style: italic; max-width: 80ch; }
+ul.tight { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+table.grid { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+table.grid th, table.grid td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid th { font-weight: 600; color: var(--muted); font-size: 0.78rem; letter-spacing: .04em; text-transform: uppercase; }
+.scroll { overflow-x: auto; }
+pre.code { margin: 0; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 0.82rem/1.5 var(--mono); }
+.stat { display: grid; gap: 2px; }
+.stat b { font: 700 1.6rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 0.85rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+
+/* The dictionary browser */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { font: 600 0.9rem var(--body); border: 1px solid var(--line); background: var(--sheet); color: var(--muted); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--k); border-color: var(--k); color: var(--sheet); }
+.tab:focus-visible, .entry-btn:focus-visible, .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.browser { display: grid; grid-template-columns: minmax(190px, 260px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.list { display: grid; gap: 2px; max-height: 70vh; overflow-y: auto; padding: 6px; }
+.entry-btn { text-align: left; border: 0; background: transparent; color: var(--ink); font: 500 0.9rem/1.3 var(--body); padding: 8px 10px; border-radius: 6px; cursor: pointer; display: grid; gap: 2px; }
+.entry-btn small { color: var(--muted); font-weight: 400; }
+.entry-btn[aria-current="true"] { background: var(--soft); box-shadow: inset 3px 0 0 var(--k); }
+.entry { display: grid; gap: 14px; }
+.entry-head { display: grid; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.entry-head .alt { color: var(--muted); }
+.chip { display: inline-block; font: 600 0.7rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--k); color: var(--k); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.summary { font-size: 1.02rem; }
+.prose p { margin: 0 0 0.7em; max-width: 72ch; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; font-size: 0.9rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; min-width: 0; }
+.ability { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; background: var(--sheet); }
+.ability-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.slot { font: 600 0.72rem/1 var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; }
+.labels { font-size: 0.82rem; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.labels .empty { border: 1px dashed var(--line); border-radius: 999px; padding: 2px 10px; }
+details.nums { border: 1px solid var(--line); border-radius: 8px; background: var(--soft); }
+details.nums > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; font-size: 0.9rem; }
+.tree { padding: 0 12px 10px; font-size: 0.84rem; }
+.tree details { margin-left: 12px; }
+.tree summary { cursor: pointer; font-family: var(--mono); color: var(--muted); padding: 2px 0; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 2px 0 2px 12px; border-bottom: 1px dotted var(--line); }
+.row .k { font-family: var(--mono); min-width: 0; overflow-wrap: anywhere; }
+.row .v { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.row .u { color: var(--muted); }
+.muted { color: var(--muted); }
+.notice { font-size: 0.85rem; color: var(--muted); }
+
+/* Decisions */
+.dec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.dec:first-of-type { border-top: 0; }
+.dec .what { display: grid; gap: 6px; min-width: 0; }
+.dec .what p { margin: 0; max-width: 72ch; }
+.dec .why { color: var(--muted); font-size: 0.9rem; }
+.dec-ctl { display: grid; gap: 8px; align-content: start; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: 600 0.88rem var(--body); padding: 8px; border: 0; background: var(--sheet); color: var(--muted); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg .keep[aria-pressed="true"] { background: var(--keep); color: var(--sheet); }
+.seg .change[aria-pressed="true"] { background: var(--change); color: var(--sheet); }
+.dec-ctl textarea { width: 100%; min-height: 64px; resize: vertical; font: 0.88rem/1.4 var(--body); color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.saved { font-size: 0.78rem; color: var(--muted); min-height: 1em; }
+.dec[data-choice="keep"] { box-shadow: inset 3px 0 0 var(--keep); padding-left: 12px; }
+.dec[data-choice="change"] { box-shadow: inset 3px 0 0 var(--change); padding-left: 12px; }
+.group-title { margin-top: 8px; }
+footer { padding-block: 30px 50px; color: var(--muted); font-size: 0.85rem; }
+@media (max-width: 760px) {
+  .browser { grid-template-columns: minmax(0, 1fr); }
+  .list { max-height: 220px; }
+  .dec { grid-template-columns: minmax(0, 1fr); }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .facts dt { font-size: 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="eyebrow">Fableland · v0.16 · for the owner</div>
+  <h1>The dictionary of everything, and a numeric file for every identity</h1>
+  <p class="lede">Every protagonist, boss and foe now keeps its numbers in a data file of its own, and the dictionary holds the words for all 46 identities and reads its numbers from those same files. Below: the data structure I designed, the whole dictionary to browse, and 17 decisions for you.</p>
+  <div class="status"><span class="pill">Version <b>v0.16.9</b></span><span class="pill">Since your answers <b>v0.15.13 → v0.16.9</b></span><span class="pill">Pushed <b>not yet: your word</b></span></div>
+</div></header>
+
+<nav class="index" aria-label="Sections"><div class="wrap">
+  <a href="#asked">What you asked</a>
+  <a href="#structure">The data structure</a>
+  <a href="#dictionary">The dictionary</a>
+  <a href="#decisions">Decisions</a>
+  <a href="#round3">Round 3</a>
+  <span class="progress"><span id="answered">0 answered</span><span class="track"><span class="bar" id="bar"></span></span></span>
+</div></nav>
+
+<section class="band" id="asked"><div class="wrap">
+  <h2>What you asked, and what was built</h2>
+  <blockquote>"The whole job of 0.16 is to complete the 'dictionary' of everything, foes, protagonists, items, boss and realms. I haven't design how the dict shall look like, now just include all the information (like description, numerics, etc) and leave room for labels of protagonists skill … seperate the code and the numeric files … a numeric file for each identity (protanogist, boss, foes) so in the future it would be easy to adjust. Suppose you are a senior game designer and handle the data structure."</blockquote>
+  <div class="sheet stats"><div class="stat"><b>23</b><span>numeric files</span></div><div class="stat"><b>757</b><span>numbers in them</span></div><div class="stat"><b>46</b><span>dictionary entries</span></div><div class="stat"><b>0</b><span>numbers changed by the move</span></div><div class="stat"><b>19 of 19</b><span>checks green</span></div></div>
+  <div class="cols">
+    <div class="sheet"><h3>Numeric files</h3><ul class="tight">
+      <li>Each protagonist, boss and foe has a file in <code>Data/Balance/</code> that holds every number its fights play by.</li>
+      <li>The code no longer holds those numbers: no balance constant, inspector field or scene line is left. Only looks and engineering values stay in code, listed per kit.</li>
+      <li>Every move was a pure refactor. A probe printed every number before and after, line for line, and they matched.</li>
+    </ul></div>
+    <div class="sheet"><h3>The dictionary</h3><ul class="tight">
+      <li>46 entries: 5 protagonists, 13 bosses, 2 foes, 14 items and 12 realms. Each has its description, lore, abilities and facts.</li>
+      <li>Its numbers are read from the numeric files, so tuning a file updates the dictionary.</li>
+      <li>Every protagonist ability has an empty <b>labels</b> row waiting for your design.</li>
+      <li>The title page's dictionary icon opens a plain reader. Its look is yours to design.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="structure"><div class="wrap">
+  <h2>The data structure</h2>
+  <p class="lede">The full spec is in <code>Docs/Tech/T60-DATA-FILES.md</code>. In short: a number a fight plays by lives in its identity's numeric file, a word a player reads lives in its dictionary entry, and the code holds neither.</p>
+  <div class="cols">
+    <div class="sheet"><h3>Where things live</h3><pre class="code">Data/
+├── Balance/            numbers, one file per identity
+│   ├── Shared/         Fighter.json · FoeLevels.json
+│   ├── Protagonists/   Pomegraknight · Pixolotl · Cleopastar
+│   │                   PumpKing · SifuPangda
+│   ├── Bosses/         PumpKing · Ferryman · Asura · Mara
+│   │                   + nine stand-ins · BossCrab
+│   └── Foes/           Crab · Seagull
+└── Dictionary/         words, one entry per identity
+    ├── Protagonists/ Bosses/ Foes/ Items/ Realms/</pre></div>
+    <div class="sheet"><h3>The rules of a numeric file</h3><ul class="tight">
+      <li><b>Plain JSON</b>, readable on a phone and on GitHub. A key starting with <code>_</code> is a note the game ignores, for example the date you asked for a change.</li>
+      <li><b>Units in the key's name:</b> <code>cooldownSec</code>, <code>rangeM</code>, <code>speedMps</code>, <code>spreadDeg</code>, <code>healShare</code> (0–1), <code>damageMult</code> (×). Metres and seconds, never pixels.</li>
+      <li><b>The same sections for every fighter:</b> <code>body</code>, <code>magazine</code>, <code>ba</code>, <code>skill1</code> (Shift), <code>skill2</code> (E), <code>ult</code> (Q), <code>arrival</code> (Tab), plus <code>passive</code>, <code>shots</code> and <code>statuses</code>. A boss adds <code>boss</code> and <code>brain</code>.</li>
+      <li><b>A boss is its protagonist's file, patched.</b> <code>"basedOn"</code> names the base, and the file lists only what differs.</li>
+      <li><b>Strict:</b> a misspelled, missing or wrong-type key stops the game before a fight starts, and BalanceCheck finds it first. A typo can never quietly become a 0.</li>
+    </ul></div>
+  </div>
+  <div class="sheet"><h3>A real file: Boss PumpKing, his protagonist's numbers with the boss's changes</h3>
+    <pre class="code">{
+  &quot;_about&quot;: &quot;BOSS PumpKing (FOES.gdd §8.3): PumpKing&#x27;s kit with the changes below; values not listed come from Protagonists/PumpKing.json. His boss block and magazine are first-pass (FOES.gdd §8.2, TBD #2); HP and damage scale by the day&#x27;s foe level.&quot;,
+  &quot;id&quot;: &quot;boss_pumpking&quot;,
+  &quot;kind&quot;: &quot;boss&quot;,
+  &quot;basedOn&quot;: &quot;Protagonists/PumpKing&quot;,
+  &quot;ba&quot;: {
+    &quot;heads&quot;: 3,
+    &quot;spreadDeg&quot;: 20,
+    &quot;_note&quot;: &quot;the owner, 2026-12-03: \&quot;9 is too small. Make it 20\&quot;&quot;
+  },
+  &quot;skill1&quot;: {
+    &quot;cooldownSec&quot;: 10,
+    &quot;_note&quot;: &quot;the owner, 2026-12-03: \&quot;Make it 10s\&quot;&quot;
+  },
+  &quot;magazine&quot;: {
+    &quot;capacity&quot;: 1,
+    &quot;reloadSize&quot;: 1,
+    &quot;reloadDelaySec&quot;: 1.5,
+    &quot;repeatReloadWhileMissing&quot;: false,
+    &quot;baseAttackIntervalSec&quot;: 0,
+    &quot;respawnMode&quot;: &quot;full&quot;
+  },
+  &quot;boss&quot;: {
+    &quot;baseHp&quot;: 600,
+    &quot;damageScale&quot;: 0.6,
+    &quot;knockbackTaken&quot;: 0.4,
+    &quot;stunTaken&quot;: 0.25,
+    &quot;cooldownScale&quot;: 1,
+    &quot;ultRingPerSec&quot;: 10,
+    &quot;ultRingPerDamage&quot;: 5,
+    &quot;decisionSec&quot;: 0.15
+  },
+  &quot;brain&quot;: { … 13 thresholds in metres and seconds, and the rule timings … }
+}</pre>
+    <p class="notice">To tune him, edit <code>skill1.cooldownSec</code> here, and the boss changes while the protagonist keeps his own. To change PumpKing's head for both, edit <code>Protagonists/PumpKing.json</code>.</p>
+  </div>
+</div></section>
+
+<section class="band" id="dictionary"><div class="wrap">
+  <h2>The dictionary</h2>
+  <p class="lede">The whole dictionary, exported from the game, with its numbers filled in. This browser shows the content only; the look of the in-game dictionary is still yours to design.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="browser">
+    <div class="sheet list" id="list" aria-label="Entries"></div>
+    <div class="sheet entry" id="entry" aria-live="polite"><p class="muted">Loading the dictionary…</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="decisions"><div class="wrap">
+  <h2>Decisions for you</h2>
+  <p class="lede">Each decision is mine, made the way you asked: "suppose you are a senior game designer". Keep it, or Change it and say how in the note. <span id="store-status"></span></p>
+  <div class="sheet" id="dec-list">
+    <h3 class="group-title">The data structure</h3>
+    <div class="dec" data-id="v16-format"><div class="what"><h3>One plain JSON file per identity</h3><p>Every protagonist, boss and foe has a file in <code>Data/Balance/</code>. Notes go in keys starting with <code>_</code>.</p><p class="why">Why: it reads on a phone and on GitHub, opens without Godot, and any tool can parse it. A spreadsheet would put every foe in one sheet; you asked for a file each.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-sections"><div class="what"><h3>Sections follow the controls</h3><p><code>ba</code>, <code>skill1</code> (Shift), <code>skill2</code> (E), <code>ult</code> (Q) and <code>arrival</code> (Tab), plus <code>passive</code>, <code>shots</code> and <code>statuses</code>. A passive with no numbers of its own points where its numbers live: Pomegraknight's shell points to her burning, Cleopastar's charge to her magazine.</p><p class="why">Why: every fighter is laid out the same way, so you, a tool or the dictionary can find any skill's numbers without knowing the kit.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-inherit"><div class="what"><h3>A boss is its protagonist's file, patched</h3><p>Boss PumpKing's file says it is based on PumpKing's and lists only what differs: Shift 10 s, three heads 20° apart, his brain. The three zone-6 kits (Ferryman, Asura, Māra) have whole files of their own. The nine stand-ins carry their own HP and damage, and their kits will join them.</p><p class="why">Why: the boss follows his protagonist's tuning unless it says otherwise, so there is one place to change a number for both.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-strict"><div class="what"><h3>A wrong file refuses to play</h3><p>A misspelled key, a missing key or a decimal where a whole number belongs stops the game before a fight, and the error names the file and the key. BalanceCheck catches it first.</p><p class="why">Why: the alternative is a silent 0 in a fight, found by playing.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-looks"><div class="what"><h3>Looks stay in code</h3><p>Anything a fight plays by is in the files. How things are drawn stays beside the drawing code, each listed in the kit's hand-off: particle counts, colours, the Duat's 30 % view and 21 stripes, the paper figures' timings.</p><p class="why">Why: you asked for numbers that are easy to adjust; a visual number tuned by mistake breaks the picture, not the balance. Change, if you want visual numbers in files too.</p></div><div class="dec-ctl"></div></div>
+
+    <h3 class="group-title">The dictionary</h3>
+    <div class="dec" data-id="v16-fields"><div class="what"><h3>What an entry holds</h3><p>Name, other names, title, a one-line summary, a description, lore, the abilities (each with its key, text and empty labels), and what its kind needs: a protagonist's home realm, role and playstyle; a boss's arena, phases and reward; a foe's habitat and behaviour; an item's effect, how to get it and its lifecycle; a realm's art medium, laws and landscape. Numbers come from the files.</p><p class="why">Why: "include all the information". The words never type a tuned number: 60 + 41 placeholders fill numbers in from the files.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-labels"><div class="what"><h3>Skill labels: left empty for you</h3><p>Every protagonist ability (and every boss and foe ability) has an empty labels row. I made up no vocabulary.</p><p class="why">Keep: leave them empty until you design them. Change: I propose a short set of candidate labels for you to pick from.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-look"><div class="what"><h3>A plain reader until you design the look</h3><p>The title page's dictionary icon opens tabs, a list and an entry with its numbers, in the default theme with no art.</p><p class="why">Why: so you and QA can read it in the game now. Change, if you want something else in the meantime.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-lore"><div class="what"><h3>The lore I wrote beyond the design docs</h3><p>Where a GDD had no lore, the entry has little, and these lines are mine:</p><ul class="tight"><li><b>The zone-6 bosses:</b> the Ferryman "ferries souls across the Styx", the Weigher "weighs your heart on a balance", Xolotl "guides the dead through Mictlan", Preta "a hungry ghost whose belly is never full", the Fallen Deva "too proud to fall", Ox-Head and Horse-Face "only one of them is real".</li><li><b>Fourteen moves</b> that the docs only name have one-line readings, such as Feather Fan, Ladle Sweep and Lantern Step.</li><li><b>Every item's summary</b>, for example FanChen's Heart, "a frozen heart that turns the cold into healing", and THE VOID, "a curse you can never put down".</li><li><b>PumpKing:</b> "He rules the Kingdom of Horror from his castle in the Dark Wood. Beat him there and he joins you."</li></ul><p class="why">Keep: the lines stand. Change: say which to rewrite, or give me the lore.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-bosscrab"><div class="what"><h3>The boss crab has no entry</h3><p>It is the fallback fighter for a node that names no boss (an ×8 HP, ×2 size crab). It has a numeric file but no dictionary entry.</p><p class="why">Keep: leave it out. Change: list it under foes.</p></div><div class="dec-ctl"></div></div>
+
+    <h3 class="group-title">Where the design docs and the game disagree (the dictionary follows the game)</h3>
+    <div class="dec" data-id="v16-pome-speed"><div class="what"><h3>Pomegraknight's walk: 10 m/s or 8?</h3><p>The game plays 10 m/s, and has since before v0.16. Her GDD (and the v0.15 page) say 8.</p><p class="why">Keep: 10, and I fix the GDD. Change: 8, and I tune the file.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-homes"><div class="what"><h3>Home realms</h3><p><b>Cleopastar:</b> her GDD says Palace of LOONG; the game puts her in Starland, while her Duat sits under Palace of LOONG. <b>Pixolotl:</b> her GDD says "not found"; the game puts her in The Forgotten. <b>Sifu Pangda:</b> his GDD says Gui Lin; the game puts him in Bamboo Maze.</p><p class="why">Keep: the game's homes, and the GDDs follow. Change: tell me which.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-kashaya"><div class="what"><h3>The Forgotten Kashaya's passive</h3><p>ITEMS.gdd gives it thorns ("bounce back 50 %"); the game gives your melee hits extra damage.</p><p class="why">Keep: the game's. Change: thorns.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-mushroom"><div class="what"><h3>A Weird Mushroom's outcome (f)</h3><p>The GDD's outcome (f), an extra held slot, rolls as (e) in the game, so the entry leaves (f) out.</p><p class="why">Keep: as it is. Change: build (f).</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-gull"><div class="what"><h3>The seagull's poop from level 1</h3><p>FOES §2 unlocks it at level 4; FOES §4 and the game have it from level 1, as the gull's basic attack.</p><p class="why">Keep: level 1. Change: level 4.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-mara"><div class="what"><h3>Māra's Hand of the Wheel</h3><p>Mara.gdd: never during the Interval. The game: never in the human or the gods' realm.</p><p class="why">Keep: the game's rule. Change: the GDD's.</p></div><div class="dec-ctl"></div></div>
+    <div class="dec" data-id="v16-offering"><div class="what"><h3>The Tempter's Offering stays</h3><p>Mara.gdd calls it "optional, the first thing to cut", but it is in the game, and the entry lists it as one of Māra's phases.</p><p class="why">Keep: it stays. Change: cut it.</p></div><div class="dec-ctl"></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="round3"><div class="wrap">
+  <h2>Round 3: your answers to the r2 decisions</h2>
+  <div class="sheet"><ul class="tight">
+    <li><b>PumpKing</b> (v0.15.14): the boss's Shift cooldown is 10 s, and his three heads fly 20° apart. A head that hits you within 0.5 s of another deals 25 %.</li>
+    <li><b>Cleopastar</b> (v0.15.15): the Duat's inside is a live view of the battlefield at 30 % of the screen. 21 stripes a side, each 0.1 s older, grow it to 40 %, and the whole screen is paved with it.</li>
+    <li><b>Pixolotl</b> (v0.15.16): Shift takes 40 % off a blow while the tape rolls. The blows are banked and never wound away, and shoves and stuns don't hold. The arrival bubble takes the first crowd control and bursts; it also bursts at the end of its 3 s (kept at 3 s, since the switch cooldown is 12 s). Her ultimate's paper figures all stand as it forms, and each folds and scatters when its body is wound back to it.</li>
+    <li>The pictures were sent to you in chat. The full record is <code>Docs/_handoff/lead/v015_round3.md</code>.</li>
+  </ul></div>
+</div></section>
+
+<footer><div class="wrap">Built from the game's own export (<code>DictionaryCheck --export</code>) on 2026-12-03, v0.16.9. Answers save to this page as you go.</div></footer>
+
+<template id="ctl-tpl">
+  <div class="seg" role="group"><button type="button" class="keep" aria-pressed="false">Keep</button><button type="button" class="change" aria-pressed="false">Change</button></div>
+  <textarea placeholder="A note (optional)"></textarea>
+  <div class="saved" aria-live="polite"></div>
+</template>
+
+<script>
+(() => {
+  // ---------- the dictionary browser ----------
+  const tabsEl = document.getElementById('tabs');
+  const listEl = document.getElementById('list');
+  const entryEl = document.getElementById('entry');
+  const KCOL = { protagonist: '--k-protagonist', boss: '--k-boss', foe: '--k-foe', item: '--k-item', realm: '--k-realm' };
+  const STATUS = { inGame: 'In the game', prototype: 'Prototype', designed: 'Designed only', planned: 'Planned' };
+  const SLOT = { ba: 'Basic attack', skill1: 'Shift', skill2: 'E', skill3: 'Phase move', ult: 'Ultimate', arrival: 'Tab arrival', passive: 'Passive', signature: 'Signature' };
+  const SKIP = new Set(['id', 'kind', 'name', 'altNames', 'epithet', 'summary', 'description', 'lore', 'status', 'abilities', 'numbers', 'numbersResolved', 'numbersNote', 'art', 'sources', 'file', 'related', 'phases']);
+  let data = null, kindIx = 0, entryIx = 0;
+
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k === 'style') n.setAttribute('style', v); else n.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid != null) n.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    return n;
+  }
+  function human(key) { return String(key).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase()); }
+  function unitOf(key) {
+    if (/PerSec$/.test(key)) return '/s';
+    if (/Mps2$/.test(key)) return 'm/s²';
+    if (/Mps$/.test(key)) return 'm/s';
+    if (/Sec$/.test(key)) return 's';
+    if (/Deg$/.test(key)) return '°';
+    if (/Days$/.test(key)) return 'days';
+    if (/Mult$/.test(key)) return '×';
+    if (/Share$/.test(key)) return '%';
+    if (/M$/.test(key)) return 'm';
+    return '';
+  }
+  function fmt(v, key) {
+    if (typeof v === 'number') {
+      const n = /Share$/.test(key) ? v * 100 : v;
+      return String(Math.round(n * 1000) / 1000);
+    }
+    if (Array.isArray(v)) return '[' + v.map(x => fmt(x, key)).join(', ') + ']';
+    if (typeof v === 'boolean') return v ? 'yes' : 'no';
+    return String(v);
+  }
+  function tree(obj, depth) {
+    const frag = document.createDocumentFragment();
+    for (const [k, v] of Object.entries(obj || {})) {
+      if (k === 'id' || k === 'kind') continue;
+      if (v && typeof v === 'object' && !Array.isArray(v)) {
+        const d = el('details', depth < 1 ? { open: '' } : null, el('summary', { text: k }));
+        d.append(tree(v, depth + 1));
+        frag.append(d);
+      } else {
+        const u = unitOf(k);
+        frag.append(el('div', { class: 'row' }, el('span', { class: 'k', text: k }), el('span', { class: 'v' }, fmt(v, k), u ? el('span', { class: 'u', text: ' ' + u }) : null)));
+      }
+    }
+    return frag;
+  }
+  function prose(text) {
+    const box = el('div', { class: 'prose' });
+    for (const para of String(text).split(/\n\s*\n/)) box.append(el('p', { text: para.trim() }));
+    return box;
+  }
+  function factValue(v) {
+    if (Array.isArray(v)) return v.length ? v.map(x => typeof x === 'object' ? JSON.stringify(x) : String(x)).join(', ') : '—';
+    if (v && typeof v === 'object') return Object.entries(v).map(([a, b]) => a + ': ' + (typeof b === 'object' ? JSON.stringify(b) : b)).join(' · ');
+    if (v === null || v === undefined || v === '') return '—';
+    return String(v);
+  }
+
+  function renderTabs() {
+    tabsEl.replaceChildren();
+    data.kinds.forEach((k, i) => {
+      const b = el('button', { class: 'tab', role: 'tab', type: 'button', 'aria-selected': String(i === kindIx), style: '--k: var(' + (KCOL[k.kind] || '--accent') + ')' }, k.title + ' ', el('small', { text: '(' + k.entries.length + ')' }));
+      b.addEventListener('click', () => { kindIx = i; entryIx = 0; renderTabs(); renderList(); renderEntry(); });
+      tabsEl.append(b);
+    });
+  }
+  function renderList() {
+    const k = data.kinds[kindIx];
+    listEl.replaceChildren();
+    listEl.style.setProperty('--k', 'var(' + (KCOL[k.kind] || '--accent') + ')');
+    k.entries.forEach((e, i) => {
+      const b = el('button', { class: 'entry-btn', type: 'button', 'aria-current': String(i === entryIx) }, el('span', { text: e.name }), e.summary ? el('small', { text: e.summary.length > 70 ? e.summary.slice(0, 68) + '…' : e.summary }) : null);
+      b.addEventListener('click', () => { entryIx = i; renderList(); renderEntry(); if (window.matchMedia('(max-width: 760px)').matches) entryEl.scrollIntoView({ block: 'start' }); });
+      listEl.append(b);
+    });
+  }
+  function renderEntry() {
+    const k = data.kinds[kindIx], e = k.entries[entryIx];
+    entryEl.style.setProperty('--k', 'var(' + (KCOL[k.kind] || '--accent') + ')');
+    const out = [];
+    const head = el('div', { class: 'entry-head' },
+      el('div', { class: 'chips' }, el('span', { class: 'chip', text: k.kind }), el('span', { class: 'chip', text: STATUS[e.status] || e.status || '' })),
+      el('h2', { text: e.name }),
+      (e.altNames && e.altNames.length) || e.epithet ? el('div', { class: 'alt', text: [e.epithet, (e.altNames || []).join(' · ')].filter(Boolean).join(' — ') }) : null,
+      e.summary ? el('div', { class: 'summary', text: e.summary }) : null);
+    out.push(head);
+    if (e.description) out.push(prose(e.description));
+    if (e.lore) { out.push(el('h3', { text: 'Lore' })); out.push(prose(e.lore)); }
+    const facts = el('dl', { class: 'facts' });
+    let nf = 0;
+    for (const [key, v] of Object.entries(e)) {
+      if (SKIP.has(key)) continue;
+      facts.append(el('dt', { text: human(key) }), el('dd', { text: factValue(v) })); nf++;
+    }
+    if (nf) { out.push(el('h3', { text: 'Facts' })); out.push(facts); }
+    if (e.phases && e.phases.length) {
+      out.push(el('h3', { text: 'Phases' }));
+      for (const p of e.phases) out.push(el('div', { class: 'ability' }, el('b', { text: p.name || '' }), p.description ? el('div', { text: p.description }) : null));
+    }
+    if (e.abilities && e.abilities.length) {
+      out.push(el('h3', { text: 'Abilities' }));
+      for (const a of e.abilities) {
+        const keyText = k.kind === 'protagonist' && a.inputKeys ? a.inputKeys : '';
+        const box = el('div', { class: 'ability' },
+          el('div', { class: 'ability-head' }, el('b', { text: a.name || '' }), el('span', { class: 'slot', text: (SLOT[a.slot] || a.slot || '') + (keyText ? ' · ' + keyText : '') }), a.status && a.status !== 'inGame' ? el('span', { class: 'muted', text: STATUS[a.status] || a.status }) : null, a.unlock ? el('span', { class: 'muted', text: 'from level ' + a.unlock }) : null),
+          a.description ? el('div', { text: a.description }) : null,
+          el('div', { class: 'labels' }, el('span', { text: 'Labels' }), (a.labels && a.labels.length) ? el('span', { text: a.labels.join(' · ') }) : el('span', { class: 'empty', text: 'yours to design' })));
+        if (a.numbersResolved && typeof a.numbersResolved === 'object' && Object.keys(a.numbersResolved).length) {
+          const d = el('details', { class: 'nums' }, el('summary', { text: 'Numbers · ' + (a.numbers || '') }));
+          d.append(el('div', { class: 'tree' }, tree(a.numbersResolved, 1)));
+          box.append(d);
+        }
+        out.push(box);
+      }
+    }
+    if (e.numbersResolved && Object.keys(e.numbersResolved).length) {
+      const d = el('details', { class: 'nums' }, el('summary', { text: 'All numbers · ' + (e.numbers || '') }));
+      d.append(el('div', { class: 'tree' }, tree(e.numbersResolved, 0)));
+      out.push(d);
+    } else if (e.numbersNote) out.push(el('p', { class: 'notice', text: e.numbersNote }));
+    if (e.sources && e.sources.length) out.push(el('p', { class: 'notice', text: 'Sources: ' + e.sources.join(' · ') }));
+    entryEl.replaceChildren(...out);
+  }
+  fetch('dictionary.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    data = d; renderTabs(); renderList(); renderEntry();
+  }).catch(err => { entryEl.replaceChildren(el('p', { class: 'muted', text: 'The dictionary could not be loaded (' + err.message + '). Reload the page.' })); });
+
+  // ---------- decisions ----------
+  const decs = [...document.querySelectorAll('.dec')];
+  const tpl = document.getElementById('ctl-tpl');
+  const answered = document.getElementById('answered');
+  const bar = document.getElementById('bar');
+  const storeStatus = document.getElementById('store-status');
+  const state = {}, ui = {}, timers = {}, chains = {}, lastSaved = {};
+  let db = null;
+  for (const elx of decs) {
+    const id = elx.dataset.id;
+    const ctl = elx.querySelector('.dec-ctl');
+    ctl.appendChild(tpl.content.cloneNode(true));
+    const keep = ctl.querySelector('.keep'), change = ctl.querySelector('.change'), note = ctl.querySelector('textarea'), saved = ctl.querySelector('.saved');
+    const title = elx.querySelector('h3')?.textContent || id;
+    ctl.querySelector('.seg').setAttribute('aria-label', title);
+    note.id = 'note-' + id; note.setAttribute('aria-label', 'Note on: ' + title);
+    state[id] = { choice: '', note: '' };
+    ui[id] = { el: elx, keep, change, note, saved };
+    keep.addEventListener('click', () => choose(id, 'keep'));
+    change.addEventListener('click', () => choose(id, 'change'));
+    note.addEventListener('input', () => { state[id].note = note.value; clearTimeout(timers[id]); timers[id] = setTimeout(() => save(id), 800); });
+    note.addEventListener('blur', () => { clearTimeout(timers[id]); if (dirty(id)) save(id); });
+  }
+  function dirty(id) { return JSON.stringify(state[id]) !== (lastSaved[id] || JSON.stringify({ choice: '', note: '' })); }
+  function render(id) {
+    const s = state[id], u = ui[id];
+    u.keep.setAttribute('aria-pressed', String(s.choice === 'keep'));
+    u.change.setAttribute('aria-pressed', String(s.choice === 'change'));
+    u.el.dataset.choice = s.choice || '';
+    if (document.activeElement !== u.note && u.note.value !== s.note) u.note.value = s.note;
+  }
+  function count() {
+    const n = decs.length, done = decs.filter(d => state[d.dataset.id].choice).length;
+    answered.textContent = done + ' of ' + n + ' answered';
+    bar.style.width = (n ? (100 * done / n) : 0) + '%';
+  }
+  function choose(id, choice) { state[id].choice = state[id].choice === choice ? '' : choice; render(id); count(); save(id); }
+  function save(id) {
+    const u = ui[id];
+    if (!db) { u.saved.textContent = 'Not saved here: open this page signed in to Claude'; return; }
+    const body = { choice: state[id].choice, note: state[id].note, at: new Date().toISOString() };
+    u.saved.textContent = 'Saving…';
+    chains[id] = (chains[id] || Promise.resolve()).then(() =>
+      db.collection('answers').doc(id).set(body).then(
+        () => { lastSaved[id] = JSON.stringify({ choice: body.choice, note: body.note }); u.saved.textContent = 'Saved'; },
+        (e) => { u.saved.textContent = 'Not saved (' + ((e && e.code) || 'error') + '). Try again.'; }));
+  }
+  decs.forEach(d => render(d.dataset.id)); count();
+  (async () => {
+    try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+    if (!db) { storeStatus.textContent = 'Answers can\'t be saved in this view; reply in chat instead.'; return; }
+    let settled = false;
+    const slow = setTimeout(() => { if (!settled) storeStatus.textContent = 'Saved answers can\'t be reached yet; new answers will still try to save.'; }, 10000);
+    db.collection('answers').onSnapshot((snap) => {
+      for (const doc of snap.docs) {
+        if (!ui[doc.id]) continue;
+        const d = doc.data() || {};
+        const incoming = { choice: d.choice === 'keep' || d.choice === 'change' ? d.choice : '', note: typeof d.note === 'string' ? d.note : '' };
+        lastSaved[doc.id] = JSON.stringify(incoming);
+        if (document.activeElement === ui[doc.id].note) incoming.note = state[doc.id].note;
+        state[doc.id] = incoming; render(doc.id);
+      }
+      count();
+      if (!snap.metadata.fromCache) { settled = true; clearTimeout(slow); storeStatus.textContent = 'Answers save as you go.'; }
+    }, (e) => { settled = true; clearTimeout(slow); storeStatus.textContent = 'Saved answers are unavailable (' + ((e && e.code) || 'error') + '); reply in chat instead.'; });
+  })();
+})();
+</script>
