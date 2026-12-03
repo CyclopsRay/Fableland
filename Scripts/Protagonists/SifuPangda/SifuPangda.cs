@@ -40,7 +40,15 @@ public partial class SifuPangda : CharacterController
     private Vector2 _dashDirection = Vector2.Right;
     private float _dashDistanceRemaining;
 
-    private SifuPangdaDef Def => CharacterTable.SifuPangda;
+    /// <summary>His file (T60, v0.16): <c>Data/Balance/Protagonists/SifuPangda.json</c>. A boss
+    /// subclass overrides <see cref="NumbersPath"/>, and <see cref="ReadNumbers"/> when its file
+    /// has sections of its own; the kit below then plays its numbers unchanged.</summary>
+    protected override string NumbersPath => SifuPangdaNumbers.Path;
+    protected virtual SifuPangdaNumbers ReadNumbers() => Balance.Load<SifuPangdaNumbers>(NumbersPath);
+    private SifuPangdaNumbers _numbers;
+    /// <summary>His numbers, read once through this instance (also before _Ready: the HUD may ask
+    /// for a cooldown first).</summary>
+    protected SifuPangdaNumbers N => _numbers ??= ReadNumbers();
 
     // Keep the movement threshold in authored metres/second, then convert at the
     // presentation edge like the other protagonist animation controllers.
@@ -51,9 +59,9 @@ public partial class SifuPangda : CharacterController
     public override bool CanUseHeldItem => _state == PangdaState.Normal;
     public override bool LocksPhysicalMotion => _state is PangdaState.HeliDive or PangdaState.HeliShift;
     public override (float Remaining, float Max) ShiftCooldown => IsOnFloor()
-        ? (_fuhuShiftCd, ScaleCooldown(Def.FuhuShiftCooldown)) : (_heliShiftCd, ScaleCooldown(Def.HeliShiftCooldown));
+        ? (_fuhuShiftCd, ScaleCooldown(N.Skill1.Fuhu.CooldownSec)) : (_heliShiftCd, ScaleCooldown(N.Skill1.Heli.CooldownSec));
     public override (float Remaining, float Max) ESkillCooldown => IsOnFloor()
-        ? (_fuhuECd, ScaleCooldown(Def.FuhuECooldown)) : (_heliECd, ScaleCooldown(Def.HeliECooldown));
+        ? (_fuhuECd, ScaleCooldown(N.Skill2.Fuhu.CooldownSec)) : (_heliECd, ScaleCooldown(N.Skill2.Heli.CooldownSec));
 
     public override void _Ready()
     {
@@ -69,10 +77,8 @@ public partial class SifuPangda : CharacterController
 
     protected override void InitCharacter()
     {
-        SetBaseMaxHP(Def.BaseHp);
-        MoveSpeed = Units.Px(Def.MoveSpeedMps);
-        MaxJumps = Def.MaxJumps;
-        ConfigureAmmo("Sifu Pangda");
+        // His body (300 HP, 6.5 m/s, one jump) and his magazine: the base played them from his
+        // file before this ran. The rest of his numbers are read through N as he uses them.
     }
 
     protected override void OnAmmoReloaded(int restored) => _fuhuComboStage = 0;
@@ -136,7 +142,7 @@ public partial class SifuPangda : CharacterController
 
         if (_state == PangdaState.FuhuPalmRecovery && _fuhuLungeTimer > 0f)
         {
-            SetIntentHorizontalVelocity(Facing * Units.Px(Def.FuhuPalmLungeDistanceM / Def.FuhuPalmLungeSeconds));
+            SetIntentHorizontalVelocity(Facing * Units.Px(N.Ba.Fuhu.LungeM / N.Ba.Fuhu.LungeSec));
             _fuhuLungeTimer = Mathf.Max(0f, _fuhuLungeTimer - dt);
             if (_fuhuLungeTimer <= 0f) SetIntentHorizontalVelocity(0f);
         }
@@ -200,8 +206,8 @@ public partial class SifuPangda : CharacterController
                 {
                     PerformFuhuPalm(); // NOTE(animation): palm impact event.
                     _state = PangdaState.FuhuPalmRecovery;
-                    _stateTimer = Def.FuhuPalmRecovery;
-                    _fuhuLungeTimer = Def.FuhuPalmLungeSeconds;
+                    _stateTimer = N.Ba.Fuhu.RecoverySec;
+                    _fuhuLungeTimer = N.Ba.Fuhu.LungeSec;
                 }
                 break;
             case PangdaState.FuhuPalmRecovery:
@@ -217,10 +223,10 @@ public partial class SifuPangda : CharacterController
                 break;
             case PangdaState.FuhuDrink:
                 _stateTimer -= dt;
-                if (!_drinkShieldGranted && _stateTimer <= Def.DrinkDuration - Def.DrinkShieldAt)
+                if (!_drinkShieldGranted && _stateTimer <= N.Skill2.Fuhu.DurationSec - N.Skill2.Fuhu.ShieldAtSec)
                 {
                     _drinkShieldGranted = true;
-                    SetChiShield(Def.ChiShieldCap);
+                    SetChiShield(N.Passive.Chi.ShieldCap);
                 }
                 if (_stateTimer <= 0f) _state = PangdaState.Normal;
                 break;
@@ -229,19 +235,19 @@ public partial class SifuPangda : CharacterController
 
     private void TickChiShield(float worldDt)
     {
-        if (_chiShield <= 0f || CombatInactivitySeconds < Def.CombatInactivityGrace) return;
-        SetChiShield(Mathf.Max(0f, _chiShield - Def.ChiDecayPerSecond * worldDt));
+        if (_chiShield <= 0f || CombatInactivitySeconds < N.Passive.Chi.DecayAfterSec) return;
+        SetChiShield(Mathf.Max(0f, _chiShield - N.Passive.Chi.DecayPerSec * worldDt));
     }
 
     private void OnDamageDealt(float dealt)
     {
         if (dealt <= 0f) return;
-        SetChiShield(Mathf.Min(Def.ChiShieldCap, _chiShield + dealt * Def.ChiDamageConversion));
+        SetChiShield(Mathf.Min(N.Passive.Chi.ShieldCap, _chiShield + dealt * N.Passive.Chi.ShieldPerDamageDealt));
     }
 
     private void SetChiShield(float value)
     {
-        float clamped = Mathf.Clamp(value, 0f, Def.ChiShieldCap);
+        float clamped = Mathf.Clamp(value, 0f, N.Passive.Chi.ShieldCap);
         if (Mathf.IsEqualApprox(_chiShield, clamped)) return;
         _chiShield = clamped;
         NotifyHpChanged();
@@ -250,20 +256,20 @@ public partial class SifuPangda : CharacterController
     private void StartFuhuPalm()
     {
         if (!TryConsumeAmmo()) return;
-        _fuhuComboStage = (_fuhuComboStage + 1) % Def.FuhuPalmStacks;
+        _fuhuComboStage = (_fuhuComboStage + 1) % N.Ba.Fuhu.Stacks;
         StartAmmoAttackInterval();
         RequestAmmoReload();
         _state = PangdaState.FuhuPalmWindup;
-        _stateTimer = Def.FuhuPalmWindup;
+        _stateTimer = N.Ba.Fuhu.WindupSec;
         ControlsLocked = true;
         PlayAnim("fuhu_palm", restart: true);
     }
 
     private void PerformFuhuPalm()
     {
-        Vector2 center = GlobalPosition + new Vector2(Facing * Units.Px(Def.FuhuPalmWidthM * 0.5f), 0f);
-        HitAxisAlignedRect(center, Def.FuhuPalmWidthM, Def.FuhuPalmHeightM,
-            Def.FuhuPalmDamage, Vector2.Zero, Def.FuhuPalmStun);
+        Vector2 center = GlobalPosition + new Vector2(Facing * Units.Px(N.Ba.Fuhu.WidthM * 0.5f), 0f);
+        HitAxisAlignedRect(center, N.Ba.Fuhu.WidthM, N.Ba.Fuhu.HeightM,
+            N.Ba.Fuhu.Damage, Vector2.Zero, N.Ba.Fuhu.StunSec);
         ShakeCamera(0.28f);
     }
 
@@ -276,48 +282,49 @@ public partial class SifuPangda : CharacterController
 
     private void TickHeliDive(float dt)
     {
-        Velocity = Vector2.Down * Units.Px(Def.HeliDiveSpeedMps);
+        Velocity = Vector2.Down * Units.Px(N.Ba.Heli.SpeedMps);
         MoveAndSlide();
         if (!IsOnFloor()) return;
 
-        Vector2 impactCenter = GlobalPosition + new Vector2(0f, Units.Px(0.5f));
-        HitAxisAlignedRect(impactCenter, Def.HeliDiveImpactWidthM, Def.HeliDiveImpactHeightM,
-            Def.HeliDiveDamage, Vector2.Up * Units.Px(Def.HeliDiveKnockupMps), Def.HeliDiveStun);
+        // The box hangs from his centre to his feet, as the debug range draws it.
+        Vector2 impactCenter = GlobalPosition + new Vector2(0f, Units.Px(N.Ba.Heli.ImpactHeightM * 0.5f));
+        HitAxisAlignedRect(impactCenter, N.Ba.Heli.ImpactWidthM, N.Ba.Heli.ImpactHeightM,
+            N.Ba.Heli.Damage, Vector2.Up * Units.Px(N.Ba.Heli.KnockupMps), N.Ba.Heli.StunSec);
         ShakeCamera(0.45f);
         RestoreMovementVelocityState(Vector2.Zero, Vector2.Zero);
         Velocity = Vector2.Zero;
         _state = PangdaState.HeliDiveRecovery;
-        _stateTimer = Def.HeliDiveRecovery;
+        _stateTimer = N.Ba.Heli.RecoverySec;
     }
 
     private void StartFuhuShift()
     {
         if (_fuhuShiftCd > 0f) return;
-        _fuhuShiftCd = ScaleCooldown(Def.FuhuShiftCooldown);
+        _fuhuShiftCd = ScaleCooldown(N.Skill1.Fuhu.CooldownSec);
         _state = PangdaState.FuhuShiftWindup;
-        _stateTimer = Def.FuhuShiftWindup;
+        _stateTimer = N.Skill1.Fuhu.WindupSec;
         ControlsLocked = true;
         PlayAnim("fuhu_kick", restart: true);
     }
 
     private void PerformFuhuKick()
     {
-        float width = Def.FuhuKickWidthM;
-        float height = Def.FuhuKickHeightM;
+        float width = N.Skill1.Fuhu.WidthM;
+        float height = N.Skill1.Fuhu.HeightM;
         Vector2 center = GlobalPosition + new Vector2(Facing * Units.Px(width * 0.5f),
             -Units.Px((height - Units.PlayerHeightM) * 0.5f));
-        Vector2 push = new Vector2(Facing * Units.Px(Def.FuhuKickKnockbackMps), 0f);
-        HitAxisAlignedRect(center, width, height, Def.FuhuKickDamage, push, Def.FuhuKickStun);
+        Vector2 push = new Vector2(Facing * Units.Px(N.Skill1.Fuhu.KnockbackMps), 0f);
+        HitAxisAlignedRect(center, width, height, N.Skill1.Fuhu.Damage, push, N.Skill1.Fuhu.StunSec);
         ShakeCamera(0.42f);
     }
 
     private void StartHeliShift()
     {
         if (_heliShiftCd > 0f) return;
-        _heliShiftCd = ScaleCooldown(Def.HeliShiftCooldown);
+        _heliShiftCd = ScaleCooldown(N.Skill1.Heli.CooldownSec);
         Vector2 aim = Controls.AimPoint(this) - GlobalPosition;
         _dashDirection = aim.LengthSquared() > 0.01f ? aim.Normalized() : new Vector2(Facing, 0f);
-        _dashDistanceRemaining = Units.Px(Def.HeliDashDistanceM);
+        _dashDistanceRemaining = Units.Px(N.Skill1.Heli.DistanceM);
         _state = PangdaState.HeliShift;
         ControlsLocked = true;
         RestoreMovementVelocityState(Vector2.Zero, Vector2.Zero);
@@ -331,8 +338,8 @@ public partial class SifuPangda : CharacterController
             return;
         }
 
-        float travel = Units.Px(Def.HeliDashSpeedMps) * dt;
-        Velocity = _dashDirection * Units.Px(Def.HeliDashSpeedMps);
+        float travel = Units.Px(N.Skill1.Heli.SpeedMps) * dt;
+        Velocity = _dashDirection * Units.Px(N.Skill1.Heli.SpeedMps);
         MoveAndSlide();
         _dashDistanceRemaining -= travel;
         if (IsOnFloor() || IsOnWall() || IsOnCeiling() || _dashDistanceRemaining <= 0f || HasFoeInLeadingDashBox())
@@ -341,7 +348,7 @@ public partial class SifuPangda : CharacterController
 
     private bool HasFoeInLeadingDashBox()
     {
-        float size = Def.HeliDashCheckBoxM;
+        float size = N.Skill1.Heli.CheckBoxM;
         Vector2 center = GlobalPosition + _dashDirection * Units.Px(size * 0.5f);
         return AnyFoeInOrientedRect(center, size, size, _dashDirection);
     }
@@ -349,8 +356,8 @@ public partial class SifuPangda : CharacterController
     private void ResolveHeliShift()
     {
         if (_state != PangdaState.HeliShift) return;
-        HitAxisAlignedRect(GlobalPosition, Def.HeliDashImpactBoxM, Def.HeliDashImpactBoxM,
-            Def.HeliDashDamage, _dashDirection * Units.Px(Def.HeliDashKnockbackMps), 0f);
+        HitAxisAlignedRect(GlobalPosition, N.Skill1.Heli.ImpactBoxM, N.Skill1.Heli.ImpactBoxM,
+            N.Skill1.Heli.Damage, _dashDirection * Units.Px(N.Skill1.Heli.KnockbackMps), 0f);
         ShakeCamera(0.38f);
         RestoreMovementVelocityState(Vector2.Zero, Vector2.Zero);
         Velocity = Vector2.Zero;
@@ -361,25 +368,25 @@ public partial class SifuPangda : CharacterController
     private void StartFuhuDrink()
     {
         if (_fuhuECd > 0f) return;
-        _fuhuECd = ScaleCooldown(Def.FuhuECooldown);
+        _fuhuECd = ScaleCooldown(N.Skill2.Fuhu.CooldownSec);
         _state = PangdaState.FuhuDrink;
-        _stateTimer = Def.DrinkDuration;
+        _stateTimer = N.Skill2.Fuhu.DurationSec;
         _drinkShieldGranted = false;
-        ApplyMovePenalty(Def.DrinkMoveMultiplier, Def.DrinkDuration);
+        ApplyMovePenalty(N.Skill2.Fuhu.MoveMult, N.Skill2.Fuhu.DurationSec);
     }
 
     private void ThrowHeliBottle()
     {
         if (_heliECd > 0f || BottleScene == null || GetParent() == null) return;
-        _heliECd = ScaleCooldown(Def.HeliECooldown);
+        _heliECd = ScaleCooldown(N.Skill2.Heli.CooldownSec);
         Vector2 origin = FirePoint != null ? FirePoint.GlobalPosition : GlobalPosition;
         Vector2 aim = Controls.AimPoint(this) - origin;
         Vector2 direction = aim.LengthSquared() > 0.01f ? aim.Normalized() : new Vector2(Facing, 0f);
         PangdaBottle bottle = BottleScene.Instantiate<PangdaBottle>();
         GetParent().AddChild(bottle);
         bottle.GlobalPosition = origin;
-        bottle.Init(this, direction, Def.BottleSpeedMps, Def.BottleLifetime, Def.BottleRadiusM,
-            Def.BottleDamage * DamageDealtMultiplier, Def.BottleTrappedSeconds);
+        bottle.Init(this, direction, N.Skill2.Heli.SpeedMps, N.Skill2.Heli.LifetimeSec, N.Skill2.Heli.RadiusM,
+            N.Skill2.Heli.Damage * DamageDealtMultiplier, N.Skill2.Heli.TrappedSec);
     }
 
     private void HitAxisAlignedRect(Vector2 center, float widthM, float heightM, float damage,
@@ -459,17 +466,17 @@ public partial class SifuPangda : CharacterController
         Color heli = new(0.35f, 0.8f, 0.95f, 0.7f);
         if (IsOnFloor())
         {
-            float palmWidth = Units.Px(Def.FuhuPalmWidthM);
+            float palmWidth = Units.Px(N.Ba.Fuhu.WidthM);
             float palmStartX = Facing > 0f ? 0f : -palmWidth;
-            DrawRect(new Rect2(new Vector2(palmStartX, -Units.Px(Def.FuhuPalmHeightM * 0.5f)),
-                new Vector2(palmWidth, Units.Px(Def.FuhuPalmHeightM))), fuhuPalm, false, 2f);
+            DrawRect(new Rect2(new Vector2(palmStartX, -Units.Px(N.Ba.Fuhu.HeightM * 0.5f)),
+                new Vector2(palmWidth, Units.Px(N.Ba.Fuhu.HeightM))), fuhuPalm, false, 2f);
 
             // Fuhu Shift is intentionally much wider/taller than the palm. Its bottom
             // aligns with Pangda's feet, matching PerformFuhuKick's centre calculation.
-            float kickWidth = Units.Px(Def.FuhuKickWidthM);
-            float kickHeight = Units.Px(Def.FuhuKickHeightM);
+            float kickWidth = Units.Px(N.Skill1.Fuhu.WidthM);
+            float kickHeight = Units.Px(N.Skill1.Fuhu.HeightM);
             float kickStartX = Facing > 0f ? 0f : -kickWidth;
-            float kickTop = Units.Px(Units.PlayerHeightM * 0.5f - Def.FuhuKickHeightM);
+            float kickTop = Units.Px(Units.PlayerHeightM * 0.5f - N.Skill1.Fuhu.HeightM);
             DrawRect(new Rect2(new Vector2(kickStartX, kickTop), new Vector2(kickWidth, kickHeight)),
                 fuhuKick, false, _state == PangdaState.FuhuShiftWindup ? 4f : 2f);
         }
@@ -478,14 +485,14 @@ public partial class SifuPangda : CharacterController
             // Falling Crane's knock-up lands in this 4 m × 1 m rectangle at the feet.
             // Draw it while airborne so a player can line up the landing before committing;
             // the bright outline identifies an already-active dive.
-            float impactWidth = Units.Px(Def.HeliDiveImpactWidthM);
-            float impactHeight = Units.Px(Def.HeliDiveImpactHeightM);
+            float impactWidth = Units.Px(N.Ba.Heli.ImpactWidthM);
+            float impactHeight = Units.Px(N.Ba.Heli.ImpactHeightM);
             Color diveImpact = new(0.48f, 0.92f, 1f,
                 _state == PangdaState.HeliDive ? 0.95f : 0.48f);
             DrawRect(new Rect2(new Vector2(-impactWidth * 0.5f, 0f), new Vector2(impactWidth, impactHeight)),
                 diveImpact, false, _state == PangdaState.HeliDive ? 4f : 2f);
 
-            float half = Units.Px(Def.HeliDashCheckBoxM * 0.5f);
+            float half = Units.Px(N.Skill1.Heli.CheckBoxM * 0.5f);
             DrawRect(new Rect2(_dashDirection * half - new Vector2(half, half), new Vector2(half * 2f, half * 2f)), heli, false, Units.ViewPx(2f));
         }
     }

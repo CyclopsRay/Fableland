@@ -184,8 +184,35 @@ public partial class NumbersProbe : Node
         _lines.Add($"kit Seagull poop drops {Show(gull.Skill1.DropBelowM)} m below, knockback {Show(gull.Skill1.KnockbackMps)} m/s, stun {Show(gull.Skill1.StunSec)}s");
         _lines.Add($"kit Seagull dash reach +{Show(gull.Skill2.ReachM)} m, knockback {Show(gull.Skill2.KnockbackMps)} m/s, stun {Show(gull.Skill2.StunSec)}s");
         _lines.Add($"kit Crab jump cd {Show(crab.Skill2.CooldownSec)}s, within {Show(crab.Skill2.TriggerRangeM)} m or rise > {Show(crab.Skill2.TriggerRiseShare)} of a jump, apex ≥ {Show(crab.Skill2.MinApexM)} m");
-        foreach (PropertyInfo p in typeof(SifuPangdaDef).GetProperties())
-            _lines.Add($"kit SifuPangda {p.Name}={Show(p.GetValue(CharacterTable.SifuPangda))}");
+        // Sifu Pangda's old SifuPangdaDef (until v0.16), name by name, from his file.
+        SifuPangdaNumbers sifu = Balance.Load<SifuPangdaNumbers>(SifuPangdaNumbers.Path);
+        foreach ((string name, object value) in new (string, object)[]
+                 {
+                     ("BaseHp", sifu.Body.Hp), ("MoveSpeedMps", sifu.Body.MoveSpeedMps), ("MaxJumps", sifu.Body.MaxJumps),
+                     ("ChiDamageConversion", sifu.Passive.Chi.ShieldPerDamageDealt), ("ChiShieldCap", sifu.Passive.Chi.ShieldCap),
+                     ("CombatInactivityGrace", sifu.Passive.Chi.DecayAfterSec), ("ChiDecayPerSecond", sifu.Passive.Chi.DecayPerSec),
+                     ("FuhuPalmStacks", sifu.Ba.Fuhu.Stacks), ("FuhuPalmDamage", sifu.Ba.Fuhu.Damage),
+                     ("FuhuPalmWidthM", sifu.Ba.Fuhu.WidthM), ("FuhuPalmHeightM", sifu.Ba.Fuhu.HeightM),
+                     ("FuhuPalmStun", sifu.Ba.Fuhu.StunSec), ("FuhuPalmWindup", sifu.Ba.Fuhu.WindupSec),
+                     ("FuhuPalmRecovery", sifu.Ba.Fuhu.RecoverySec), ("FuhuPalmLungeDistanceM", sifu.Ba.Fuhu.LungeM),
+                     ("FuhuPalmLungeSeconds", sifu.Ba.Fuhu.LungeSec), ("HeliDiveSpeedMps", sifu.Ba.Heli.SpeedMps),
+                     ("HeliDiveImpactWidthM", sifu.Ba.Heli.ImpactWidthM), ("HeliDiveImpactHeightM", sifu.Ba.Heli.ImpactHeightM),
+                     ("HeliDiveDamage", sifu.Ba.Heli.Damage), ("HeliDiveKnockupMps", sifu.Ba.Heli.KnockupMps),
+                     ("HeliDiveStun", sifu.Ba.Heli.StunSec), ("HeliDiveRecovery", sifu.Ba.Heli.RecoverySec),
+                     ("FuhuShiftCooldown", sifu.Skill1.Fuhu.CooldownSec), ("FuhuShiftWindup", sifu.Skill1.Fuhu.WindupSec),
+                     ("FuhuKickWidthM", sifu.Skill1.Fuhu.WidthM), ("FuhuKickHeightM", sifu.Skill1.Fuhu.HeightM),
+                     ("FuhuKickDamage", sifu.Skill1.Fuhu.Damage), ("FuhuKickKnockbackMps", sifu.Skill1.Fuhu.KnockbackMps),
+                     ("FuhuKickStun", sifu.Skill1.Fuhu.StunSec), ("HeliShiftCooldown", sifu.Skill1.Heli.CooldownSec),
+                     ("HeliDashSpeedMps", sifu.Skill1.Heli.SpeedMps), ("HeliDashDistanceM", sifu.Skill1.Heli.DistanceM),
+                     ("HeliDashCheckBoxM", sifu.Skill1.Heli.CheckBoxM), ("HeliDashImpactBoxM", sifu.Skill1.Heli.ImpactBoxM),
+                     ("HeliDashDamage", sifu.Skill1.Heli.Damage), ("HeliDashKnockbackMps", sifu.Skill1.Heli.KnockbackMps),
+                     ("FuhuECooldown", sifu.Skill2.Fuhu.CooldownSec), ("DrinkDuration", sifu.Skill2.Fuhu.DurationSec),
+                     ("DrinkShieldAt", sifu.Skill2.Fuhu.ShieldAtSec), ("DrinkMoveMultiplier", sifu.Skill2.Fuhu.MoveMult),
+                     ("HeliECooldown", sifu.Skill2.Heli.CooldownSec), ("BottleSpeedMps", sifu.Skill2.Heli.SpeedMps),
+                     ("BottleLifetime", sifu.Skill2.Heli.LifetimeSec), ("BottleRadiusM", sifu.Skill2.Heli.RadiusM),
+                     ("BottleDamage", sifu.Skill2.Heli.Damage), ("BottleTrappedSeconds", sifu.Skill2.Heli.TrappedSec),
+                 })
+            _lines.Add($"kit SifuPangda {name}={Show(value)}");
     }
 
     private void Add(string who, string key, object value) => _lines.Add($"{who} {key}={Show(value)}");
