@@ -243,10 +243,12 @@ sub-realm (v0.12.21): the real patch, the camera and the window, the recast from
   `Background` is hidden with the far layers while the local player is inside a realm (a mirror
   `SubViewport` sharing the `World2D` would draw it).
 - **Checks:** `RealmCheck`'s passage probe; `CleopastarCheck` rides it in the real arena.
-- **The Duat's inside view (round 2):** `CleoDuatMirror` is still one `SubViewport` sharing the
-  `World2D`, rendered only while the local player rides; its picture now goes through a full-screen
-  shader (the tesseract: windows, smeared strands, a receding lattice, a porthole) of at most three
-  texture reads a pixel — one quad, inside the frame budget (T40). Gameplay is unchanged.
+- **The Duat's inside view (round 3):** `CleoDuatMirror` is one `SubViewport` sharing the `World2D`,
+  rendered only while the local player rides, at its drawn size (30 % of the screen, a fighter's
+  zoom × 0.3); its four edge lines are read back at 10 Hz into a ring of 21 rows (one
+  (2W + 2H) × 21 texture, ~90 KB) — never 21 frames — and one full-screen quad paves the view and
+  its delayed stripes, at most two texture reads a pixel. The 10 Hz readback is the one GPU→CPU
+  sync it adds (a 346 × 194 frame), inside the frame budget (T40). Gameplay is unchanged.
 - **The rewind tape** (`Scripts/Gameplay/Combat/Rewind/`) never drags a body across a realm's gap:
   one found more than 300 m from where the tape last put it was carried off by a realm, is left
   there, and its tape is cut (KNOWLEDGE v0.15.6).

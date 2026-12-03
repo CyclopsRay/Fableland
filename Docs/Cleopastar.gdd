@@ -1,4 +1,4 @@
-# Cleopastar — GDD v3.1
+# Cleopastar — GDD v3.2
 
 > **Ported from the Unity `GloryOfFableland` source.** Numbers reflect the shipped Unity
 > kit; Godot movement derives from `Units.cs` (all speeds/distances in meters·seconds).
@@ -249,17 +249,20 @@ since the hole drifts, that is relative to where the hole is then (a wormhole). 
 open air on the battlefield: a way out that lies inside its ground or under it is lifted to the
 surface above (or the nearest column with room), never left in the floor or under the map.
 
-**The view inside (v3.1, the owner's reference: the tesseract in *Interstellar*):** behind
-everyone, the battlefield is drawn **at half scale through a lattice of windows** — 4.5 m panes,
-exactly as the projection puts it: what lies behind any point of the void is the battlefield at
-that point's way out. Its sky and far layers are left out: a window's empty space is a dim warm
-room, its ground, bodies and effects graded toward amber, brown and steel, its frame catching the
-light. Between the windows each window's edge is **smeared outward into time strands** — fine
-lines of steel and amber, now and then teal, light running along them, darker where two corridors
-cross — and down the middle of each strand corridor **the lattice recedes**: a second, smaller
-one toward a vanishing point that wanders, with faint rays converging on it. The lattice drifts
-slowly; the battlefield in it never moves. **A porthole round the rider is always a window:** the
-rider sees themselves standing over their own starlight — where they will come out.
+**The view inside (v3.2, the owner, round 3):** *"there is a camera tracing the main project position
+in the main realm. But its size in the blackhole is resized to 30 % of the full screen. Its outliner
+is repeating the edge of the view with a delay of 0.1 s, that has 21 (42 in total in both sides)
+stripes, enlarging the view to 40 %. So when the player is moving, the background view is updating
+too, but the edge also change. Then pave densely the whole screen."* So:
+* **The view** — a camera on the battlefield at the rider's way-out point (where the projection
+  puts them), seeing what a fighter's camera sees there, drawn at **30 %** of the screen (its
+  aspect kept). The battlefield's sky and far layers stay hidden inside: its empty space is the void.
+* **The stripes** — round the view, **21 a side** grow it to **40 %** (each about 0.24 % of the
+  screen a side). Stripe *k* (1 innermost … 21 outermost) is the view's edge as it was **k × 0.1 s**
+  ago, its edge pixels drawn outward — streaks. When the rider moves, the view follows at once and
+  its edge ripples outward behind it over 2.1 s.
+* **The paving** — that 40 % unit tiles the whole screen with no gaps, every tile the same view, the
+  middle tile on the screen's centre: the rider stands over their own way-out point.
 
 **The starlight (battlefield):** at each rider's way-out point, a faint four-point glint with
 a teal ring, **brightening as their 3 s run out** — the outside world's warning of where they
@@ -482,6 +485,11 @@ Character poster, same design as the reference image. Cleopastar stands in a thr
   refused only when its whole line misses the map. *The inside is the tesseract* (the owner's
   reference). Kept (the owner): the stars, who rides, the starlight, the white hole, the names,
   the sun's growth, the hole's motion.
+- **(v3.2, round 3)** The owner rejected the tesseract and described the inside again: a live view
+  at 30 % of the screen, 21 delayed edge stripes a side growing it to 40 %, the unit paved over the
+  screen. Read as the lead did: "21 (42 in total in both sides)" is 21 stripes on each side (42
+  across a line through the view), stripe k the edge k × 0.1 s back; the camera follows the rider's
+  way-out point (the "main project position" seen from inside), at a fighter's own zoom.
 - **(v3.0) A thick void.** Stagnation 0.95, drag 30: she swims at about her own speed and a
   stroke settles in a quarter second. With drag 1 one jump flung a rider for seconds.
 - **Five active stars and a 60 m flight ceiling.** Cleopastar can prepare a meaningful
@@ -506,4 +514,4 @@ Character poster, same design as the reference image. Cleopastar stands in a thr
 
 ---
 
-*Last Updated: December 2026 (v0.15 round 2: Heliacal Rising, the shot sun, grazing stars, the laser both ways, the tesseract) | Version: 3.1 | Source: Unity CharacterGDD.md*
+*Last Updated: December 2026 (v0.15 round 3: the Duat's inside — a paved live view with delayed edge stripes) | Version: 3.2 | Source: Unity CharacterGDD.md*

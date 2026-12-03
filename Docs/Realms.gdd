@@ -176,7 +176,7 @@ laser." The second sub-realm, and the first a protagonist opens as a **passage**
 | Ratio | **0.5** — a metre inside is two outside, so a rider covers twice the ground |
 | Anchor | moves: the blackhole drifts 1.5 m/s along her aim for 10 s, through everything, and drives `MainAnchor` |
 | Going in | anyone, bosses too, by touching the 2 m hole — **once each** per blackhole (`OneRideEach`) |
-| Inside | no ground, no gravity, one soft volume; the view is the battlefield in windows set in a drifting lattice of time strands — the tesseract of the owner's reference (v0.15 round 2, `CleoDuatMirror`), a porthole round the rider always open; no exit border (`BorderExit` off) and no window onto it from outside (`Window` off) |
+| Inside | no ground, no gravity, one soft volume; the view is a live camera on the rider's way-out point at 30 % of the screen, framed by 21 stripes a side of its own edge 0.1–2.1 s back (to 40 %), paved over the screen (v0.15 round 3, `CleoDuatMirror`); no exit border (`BorderExit` off) and no window onto it from outside (`Window` off) |
 | Coming out | after the ride's **3 s** (or when the hole closes, everyone at once), at the projected spot, through a **white hole** (3 m, 40, 8 m/s out); faint starlight marks each rider's way out beforehand; she comes out with five gliding stars |
 | Across the border | **the first designed crossing (§8):** her basic attack inside is a laser on the battlefield (0.6 s warning, 1.2 m, 70, along her aim line through her way-out point **both ways**, edge to edge, through anything; since round 2); her Shift and E also act through the projection (her Shift can shoot her sun). TBD #92 stays open for everything else |
 

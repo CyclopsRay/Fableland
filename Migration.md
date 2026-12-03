@@ -9,6 +9,20 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.15.15** — **Cleopastar, round 3: the Duat's inside as the owner described it** (2026-12-03). Merged
+  `claude/v015-cleo-121153` (`a30896d`). The owner: "No, the tesseract is incorrect … a camera tracing the main
+  project position in the main realm … resized to 30% of the full screen. Its outliner is repeating the edge of
+  the view with a delay of 0.1s, that has 21 (42 in total in both size) stripes, enlarging the view to 40% … Then
+  pave densely the whole screen." Only `CleoDuatMirror` changed (presentation):
+  - **The view:** a camera at the rider's way-out point, at a fighter's own zoom, drawn at 30 % of the screen.
+  - **The stripes:** 21 a side. Stripe k is the view's edge as it was k × 0.1 s ago, drawn outward (clamped),
+    growing the unit to 40 %; moving ripples the edge outward over 2.1 s.
+  - **The paving:** the unit tiles the whole screen with no gaps, the middle tile on the rider. The round-2
+    windows, strands and porthole are gone.
+  - **Cost:** the view renders at its drawn size; only its edges are kept (a 21-row ring, ~90 KB, read back at
+    10 Hz); one quad, at most two texture reads a pixel.
+  - **Pictures:** `Docs/_handoff/cleo/r3/`.
+  - **Checks:** CleopastarCheck 68, VfxCheck 1726, BossFightCheck 390 (on the cleo branch).
 - **0.15.14** — **PumpKing, round 3: the owner's answers** (2026-12-03). Merged `claude/v015-pumpking-9cad91` (`ca280c8`):
   - **The BOSS's Shift recharges in 10 s** ("Make it 10s"; `BossSoulCooldownSeconds`); the protagonist keeps 14 s.
   - **A throw's three heads fly 20° apart** ("9 is too small. Make it 20"; `BossHeadSpreadDegrees`).

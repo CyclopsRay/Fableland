@@ -200,6 +200,14 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Cleopastar's round 3 — two caveats (v0.15.15, the `cleo` session, landed; the owner's review answers)
+- **A delayed effect needs only what it shows of the past.** The Duat's stripes show a view's edge
+  0.1–2.1 s back, so keep the four edge lines of each past frame (a 21-row ring texture, read back at
+  10 Hz), not 21 frames. 21 frames of a 346 × 194 view would be ~5.6 MB of GPU memory and 21 viewports;
+  the edges are 90 KB and one readback.
+- **A `ViewportTexture` read back with `GetImage()` is the last rendered frame, after a GPU sync.**
+  Keep it small (render the view at its drawn size) and infrequent (10 Hz here).
+
 ### PumpKing's round 3 — one caveat (v0.15.14, the `pumpking` session, landed; the owner's review answers)
 - **A time window between hits counts physics ticks, not wall-clock.** The head's volley rule (a second
   head's hit within 0.5 s of a full hit deals 25 %) is measured in `Engine.GetPhysicsFrames()`, with seconds
