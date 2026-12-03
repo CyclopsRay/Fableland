@@ -458,6 +458,136 @@ its proof.
 - `04_inside_turning.png` — turning back left: the ripple runs the other way.
 - `05_inside_still_again.png` — settled again.
 
+## v0.16 — numeric file (2026-12-03)
+
+Her numbers moved out of code into `Data/Balance/Protagonists/Cleopastar.json`, read through
+`CleopastarNumbers` (`Scripts/Data/Numbers/Protagonists/CleopastarNumbers.cs`, `: FighterNumbers`,
+not sealed). A pure refactor: no number changed (the probe, below).
+
+### The file's sections
+
+| Section | What | Keys (value) |
+|---|---|---|
+| `body`, `magazine` | data-core's | hp 180, 7 m/s, 2 jumps; 5 Glows, +1 per 1.5 s |
+| `ba` | Star Shot | `maxStars` 5 (stars and sun together), `speedMps` 12, `minDistanceM` 8, `maxDistanceM` 60 |
+| `skill1` | Nut's Decree | `cooldownSec` 3 |
+| `skill2` | the Eye of Ra | `cooldownSec` 12 |
+| `ult` | the Duat Gate | `lifeSec` 10, `radiusM` 2, `driftMps` 1.5, `spawnGapM` 0.5; `void` {`stagnationIndex` 0.95, `drag` 30}; `whiteHole` {`radiusM` 3, `damage` 40, `knockbackMps` 8, `burstStars` 5}; `laser` {`warnSec` 0.6, `halfWidthM` 0.6, `damage` 70, `knockbackMps` 3} |
+| `arrival` | Heliacal Rising | `shoveRadiusM` 2, `shoveMps` 8, `stars` 5 |
+| `shots.star` | one star | `lifeSec` 16, `hoverSec` 1, `fallMps` 0.5, `coreRadiusM` 0.4, `blastRadiusM` 2, `terrainProbeRadiusM` 0.2, `terrainWaiverSec` 0.2, `damage` 30, `grazeDamage` 10; `jumpVolume` {`radiusM` 0.5, `stagnationIndex` 0.1, `gravityIndex` 0.1}; `glide` {`startSpeedMps` 20, `maxSpeedMps` 40, `rampSec` 1.5, `lifeSec` 3, `maxDamage` 100, `maxKnockbackMps` 6, `repeatHitMult` [1, 0.65, 0.3]} |
+| `shots.sun` | the sun | `lifeSec` 8, `recastAfterSec` 0.25, `maxLevel` 5, `coreRadiusM` 0.6, `coreGrowM` 0.2; `stars` {`rangeM` 10, `rangeGrowM` 1, `pullMps` 1.5}; `foes` {`rangeM` 3, `rangeGrowM` 0.5, `pullMps` 4, `pullGrowMps` 0.5, `pullEaseM` 0.5}; `flare` {`ticks` 4, `tickSec` 0.2, `damage` 10, `damageGrow` 3.75, `stunSec` 0.2, `executeBelowShare` 0.1, `lastTickKnockbackMps` 6, `lingerSec` 0.1}; `shot` {`startSpeedMps` 20, `maxSpeedMps` 40, `rampSec` 1.5, `lifeSec` 3, `triggerMinM` 2, `triggerOverCoreM` 1, `terrainProbeRadiusM` 0.3, `terrainWaiverSec` 0.1, `feedAimCoreMult` 1.5} |
+
+No `statuses`: she applies none of her own (the flare's stun is a hit's). `_note`s carry the owner's
+numbers (the sun's 10 m, 1.5 m/s and 3 m; the flare's "its damage remains the same") and why the
+void's drag is 30.
+
+**How they are read.**
+- The kit: `NumbersPath => CleopastarNumbers.Path`, `protected virtual ReadNumbers()`, a lazy `N`
+  (Sifu's recipe), so a boss of hers swaps the path and the type, never the code. `InitCharacter` no
+  longer sets `MoveSpeed` or calls `ConfigureAmmo`: the base plays her `body` and `magazine`.
+- What she makes takes its part from her: `star.Numbers = N.Shots.Star` **before** `AddChild` (its
+  `_Ready` sizes its shapes), `sun.Begin(…, N.Shots.Sun)`, `hole.Begin(…, N.Ult)`; the hole hands
+  `ult.laser` to each laser and `ult.whiteHole` to each white hole. One made without them reads her
+  file (BossFightCheck's tape stage places a star alone).
+- `CleoGlideVolley(repeatHitMult)`: the table replaces the `switch` of 1 / 0.65 / 0.30.
+- `CharacterTable.Protagonists`: her row is `typeof(CleopastarNumbers)`.
+- Kept as properties computed from the file, since others read them: `Cleopastar.MaxStars`,
+  `CleoStar.VisualRadius` / `NormalRadius`, `CleoSun.MaxLevel`.
+- `CleopastarCheck` reads her file (`Nums`) where it read the constants.
+
+**Decisions in the move (the lead rules):**
+1. **The laser is in `ult`, not `shots`.** The brief named it in both lists; it exists only inside the
+   Duat and the GDD has it under Q. Moving it is a key rename.
+2. **The arrival's stars are a key of their own** (`arrival.stars` 5). One constant
+   (`BurstStarCount`) served the white hole's burst and the arrival, but they are two of the owner's
+   numbers (round 1: five stars out of the white hole; round 2: "just shot stars in 5 directions"),
+   so two keys, both 5.
+3. **The sun's shot keeps its own speed keys** (`shots.sun.shot`: 20 → 40 m/s over 1.5 s, 3 s),
+   equal to the star's glide (`shots.star.glide`). They were two sets of constants, so two sets of
+   keys. Making the shot read the star's glide would be a design call; not done.
+4. **`FeedAimShare` 1.5 is `feedAimCoreMult`:** `…Share` means [0, 1] to `BalanceRules`, and 1.5 is a
+   multiple of the disc's radius.
+5. **Six literals moved with the constants**, each printed by the probe beside the literal it
+   replaced: the volley's 1 / 0.65 / 0.30, the star's jump volume (0.1, 0.1), the sun's pull ease
+   (0.5 m) and flare linger (0.1 s), the void's stagnation (0.95) and drag (30).
+
+### Left in code (T60 §1, for the lead's ruling)
+
+- **Presentation.**
+  - `CleoDuatMirror`: `ViewShare` 0.30, `UnitShare` 0.40, `Stripes` 21, `StripeDelay` 0.1 s, `Z`
+    −150. This is the owner's picture of the inside; nothing plays by it.
+  - `CleoSun.FadeSeconds` 0.35. It fades after its flare, having let go of everything. Also its
+    drawing: rays, rings, breathing, the 0.4 s absorb pulse, the flare's 0.55 shown radius.
+  - `CleoBlackhole`: `OpenSeconds` 0.3; `CollapseSeconds` 0.45, because the realm closes when the
+    collapse starts and the rest is drawing; `LensReach` 2.4; `Z`; the swallow pulse; the way-out
+    starlight.
+  - `CleoWhiteHole.LifeSeconds` 0.7. It hits once, when it starts.
+  - `CleoLaser.BeamSeconds` 0.35. It burns once, when the warning ends; the beam is only drawn for
+    that long.
+  - The star's drawing: spin 9 / 1.2 rad/s, the halo, the picture's 0.46 tip scale, `TrailLength` 10.
+- **Engineering.** `CleoLaser.FallbackLengthM` 120 (a stage with no map); `LaserReaches`' 0.5 m (a
+  line shorter than that misses the battlefield); the Duat's walls (2 m thick, just past its art);
+  epsilons; the rewind tape's flags (`RewindMotionMask`, `RewindReleaseBuffered`, `RewindGliding`).
+- **Rules, not numbers.** The void's `GravityIndex` / `GravityScale` / `SinkSpeed` 0 (the owner's
+  zero-gravity void), `Swimmable`, `MediumKind "kit"`.
+- **The realm's** (`RealmTable`; realm files are T60 §9): the Duat's ratio 0.5, `RideSeconds` 3,
+  `ArtExtentM` 48, its map.
+
+### Caveats for KNOWLEDGE.md (v0.16, cleo)
+
+- **What a kit spawns needs its numbers before `AddChild`, and a fallback** (v0.16, cleo, data).
+  Symptom: a star sizes its trigger, probe and volume in `_Ready`; numbers handed to it after
+  `AddChild` (as `Init` arguments are) would come too late. Rule: the thrower sets
+  `star.Numbers = N.Shots.Star` before `AddChild`, and the star's `Numbers` getter falls back to the
+  identity's file, so a star a check places alone still has numbers. Why: `_Ready` runs inside
+  `AddChild` (the gull's poop is the same case).
+- **`…Share` is [0, 1]** (v0.16, cleo, data). A const named `FeedAimShare = 1.5` cannot keep its
+  name in a file: `BalanceRules` fails a share above 1. Name the key by what the number is (`…Mult`,
+  a multiple), not by what the const was called.
+
+### Probe and checks (v0.16)
+
+**NumbersProbe** (`res://Scenes/Dev/NumbersProbe.tscn`), with her 65 old names added first
+(`5326617`, under their old names, exports in px as they were), before and after the move:
+identical, all 408 lines, plus six added lines, one per literal that moved, each showing the
+literal it replaced:
+
+```
+kit Cleopastar +literal arrival.stars=5 (was BurstStarCount, 5, shared with the white hole)
+kit Cleopastar +literal star.glide.repeatHitMult=[1, 0.65, 0.3] (was 1, 0.65, 0.30)
+kit Cleopastar +literal star.jumpVolume stagnationIndex=0.1 gravityIndex=0.1 (was 0.1, 0.1)
+kit Cleopastar +literal sun.foes.pullEaseM=0.5 (was Units.Px(0.5f))
+kit Cleopastar +literal sun.flare.lingerSec=0.1 (was + 0.1f)
+kit Cleopastar +literal ult.void stagnationIndex=0.95 drag=30 (was 0.95, 30)
+```
+
+The fighter lines (`fighter Cleopastar body.*`, `magazine.*`) and `table Cleopastar ammo` are
+unchanged without her `InitCharacter` setting them: the base plays them from her file.
+
+**Checks** (headless, a scratch `HOME` each):
+
+| Check | Result |
+|---|---|
+| `dotnet build Fableland.csproj` | 0 warnings, 0 errors |
+| `res://Scenes/Data/BalanceCheck.tscn` | OK (91 checks, 9 files); her file: 96 keys, every section |
+| `res://Scenes/Dev/CleopastarCheck.tscn` | OK (68 checks) |
+| `res://Scenes/Feedback/VfxCheck.tscn` | OK (1750 checks) |
+| `res://Scenes/Run/RunWalkCheck.tscn` | OK (2163 checks, 8 worlds) |
+| `res://Scenes/Testing/TestingCheck.tscn` | OK (90 checks) |
+| `res://Scenes/Bosses/BossFightCheck.tscn`, alone | OK (492 checks, 13 bosses; its tape stage places a star alone, which reads her file) |
+
+BalanceCheck's lint for her folder, after: 17 numeric consts and no exports (before: 59 and 23).
+`CleoSun.cs` 29 → 1 (`FadeSeconds`), `Cleopastar.cs` 2 + 7 exports → 0, `CleoStar.cs` 1 + 16
+exports → 1 (`TrailLength`), `CleoBlackhole.cs` 13 → 5, `CleoLaser.cs` 6 → 2; `CleoDuatMirror.cs` 5 and
+the rewind flags (3) unchanged. Every one left is listed above.
+
+**Not this change:** CleopastarCheck's log has about 85 engine lines "Parameter "t" is null"
+(`texture_2d_get`), from round 3's `CleoDuatMirror.KeepEdges` reading the view back under the
+headless renderer (the dummy server has no textures; it returns null and the mirror skips it). They
+were in round 3's run too (85). A one-line guard (no readback when the display server is headless)
+would silence them; not done here (a pure refactor).
+
+
 ## Open / not done
 
 - Her BOSS variant does not exist; stars, the sun and the Duat are written side-aware where it was
