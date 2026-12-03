@@ -19,7 +19,7 @@ using Godot;
 /// that frame's shape, flat, in a colour drawn at random.</item>
 /// <item><b>Reached.</b> When the tape carries the body back to a figure, the figure is
 /// used up: it snaps bright, folds shut on its own middle like a flag turned edge-on, and
-/// its paper goes off in scraps of the same colour.</item>
+/// its paper goes off in fourteen scraps of the same colour.</item>
 /// </list>
 ///
 /// PRESENTATION: it listens to the cue bus and reads the tape; nothing it does can change a
@@ -43,7 +43,7 @@ public partial class RewindEchoView : Node2D
     /// <summary>A reached figure's whole effect: the snap, the fold, the scraps.</summary>
     public const float ReachSeconds = 0.6f;
     private const float SnapShare = 0.14f;        // of that, the bright snap before it folds
-    private const int Scraps = 10;
+    private const int Scraps = 14;
     /// <summary>Every body's picture is its child of this name. Kept: a string turned into a
     /// path on every noted moment would be garbage in a fight (T40 §2).</summary>
     private static readonly NodePath SpritePath = "Sprite2D";
@@ -393,7 +393,7 @@ void fragment() {
             wide = tall = 1f + 0.16f * Mathf.Sin(k * Mathf.Pi * 0.5f);
             rise = 0f;
             seen = 1f;
-            ink = paper.Lerp(Colors.White, 0.75f);
+            ink = paper.Lerp(Colors.White, 0.5f);
         }
         else
         {
@@ -402,7 +402,7 @@ void fragment() {
             tall = 1.16f + 0.12f * q;
             rise = -Units.Px(0.5f) * q * q;
             seen = 1f - q * q;
-            ink = paper.Lerp(Colors.White, 0.75f * (1f - Mathf.Min(1f, q * 2.5f)));
+            ink = paper.Lerp(Colors.White, 0.5f * (1f - Mathf.Min(1f, q * 2.5f)));
         }
         if (seen > 0f && Mathf.Abs(wide) > 0.01f)
         {
@@ -429,7 +429,7 @@ void fragment() {
             Vector2 at = from + speed * seconds + new Vector2(Mathf.Sin(seconds * 13f + phase) * Units.ViewPx(3f), 0.5f * gravity * seconds * seconds);
             float turn = phase + seconds * Mathf.Lerp(6f, 13f, Chance(seed + 5)) * (k % 2 == 0 ? 1f : -1f);
             float edge = Mathf.Max(0.25f, Mathf.Abs(Mathf.Cos(seconds * Mathf.Lerp(9f, 16f, Chance(seed + 6)) + phase)));   // it tumbles: now flat, now edge-on
-            float side = Units.ViewPx(Mathf.Lerp(4.5f, 8.5f, Chance(seed + 7)));
+            float side = Units.ViewPx(Mathf.Lerp(6f, 11f, Chance(seed + 7)));
             Color tone = (k % 3) switch { 0 => paper, 1 => paper.Lightened(0.35f), _ => paper.Darkened(0.22f) };
             DrawSetTransform(at, turn, new Vector2(edge, 1f));
             DrawRect(new Rect2(-side * 0.5f, -side * 0.5f, side, side), new Color(tone, 0.95f * thin));

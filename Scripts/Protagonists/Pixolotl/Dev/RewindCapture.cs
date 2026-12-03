@@ -185,30 +185,50 @@ public partial class RewindCapture : Node
         await Film("after", 60);
     }
 
-    /// <summary>Her ultimate (the owner's design): she lets the wave's foes come to her for
-    /// three seconds — walking, so that they have trails — calls it, steps back during the
-    /// cast, and fires into what the bubble caught while it winds them back.</summary>
+    /// <summary>Her ultimate (the owner's design). She lets a foe of the wave come and strike
+    /// her, steps away and is struck again, calls the ultimate, steps away once more during
+    /// the cast — so that what the bubble catches has used its attack in three places inside
+    /// the 3 s it will be wound back over — and fires into it while it winds back.</summary>
     private async Task TakeUlt(GameManager arena)
     {
-        GD.Print($"RewindCapture: on the field: {arena.PlayerBody?.Name}, ult {arena.PlayerBody?.UltCharge:0} of {arena.PlayerBody?.MaxUltCharge:0}");
+        CharacterController her = arena.PlayerBody;
+        GD.Print($"RewindCapture: on the field: {her?.Name}, ult {her?.UltCharge:0} of {her?.MaxUltCharge:0}");
         await Press("move_right");
         await Ticks(_walk);
         Input.ActionRelease("move_right");
         // No volley yet: a level-2 crab does not outlive one, and a dead thing is not caught.
-        await Ticks(Math.Max(100, _wait * 3));          // the foes close in: three seconds of their paths
+        await Struck(her, 600);                         // a foe reaches her and strikes
+        await Step("move_right", 20);                   // 2.3 m away …
+        await Struck(her, 200);                         // … it follows and strikes again
 
-        await Film("fwd", 20);
+        await Film("fwd", 18);                          // out of the blow's flinch: a press made in it is lost
         await Tap("ult");                               // the wave, and the bubble starts to grow
-        await Press("move_left");
-        await Film("cast", 10);
-        Input.ActionRelease("move_left");
-        await Film("cast", 84);                         // 1.5 s: it forms
+        await Press("move_right");
+        await Film("cast", 20);
+        Input.ActionRelease("move_right");
+        await Film("cast", 74);                         // 1.5 s: it forms
         await Film("held", 26);                         // 0.5 s held
         await Tap("attack");                            // into what it caught, while they wind back
         await Film("rew", 50);
         await Tap("attack");
         await Film("rew", 90);
         await Film("after", 70);
+    }
+
+    /// <summary>Waits until she has lost HP (a foe struck her), <paramref name="most"/> ticks at most.</summary>
+    private async Task Struck(CharacterController her, int most)
+    {
+        float hp = her.CurrentHP;
+        int waited = 0;
+        for (; waited < most && her.CurrentHP >= hp; waited++) await Ticks(1);
+        GD.Print($"RewindCapture: t{_tick} struck after {waited} ticks: {hp:0.#} -> {her.CurrentHP:0.#}");
+    }
+
+    private async Task Step(string action, int ticks)
+    {
+        await Press(action);
+        await Ticks(ticks);
+        Input.ActionRelease(action);
     }
 
     private async Task Ticks(int count)
@@ -240,6 +260,7 @@ public partial class RewindCapture : Node
     private bool _wasRewinding;
     private float _lastWound;
     private string _bubbleStage = "";
+    private int _reachedSeen;
 
     /// <summary>Says in the log when the tape starts and stops, and how much it wound.</summary>
     private void Report()
@@ -251,7 +272,14 @@ public partial class RewindCapture : Node
         if (stage != _bubbleStage)
         {
             _bubbleStage = stage;
-            if (bubble != null) GD.Print($"RewindCapture: t{_tick} the bubble is {stage}; it caught {bubble.CaughtCount} thing(s), {bubble.CaughtBodies.Count} of them bodies");
+            var echoes = GetTree().Root.FindChild("RewindEchoView", true, false) as RewindEchoView;
+            if (bubble != null) GD.Print($"RewindCapture: t{_tick} the bubble is {stage}; it caught {bubble.CaughtCount} thing(s), {bubble.CaughtBodies.Count} of them bodies; {echoes?.Trails} trail(s), {echoes?.ShownFigures} figure(s) standing, {echoes?.ReachedFigures} reached");
+        }
+        var view = GetTree().Root.FindChild("RewindEchoView", true, false) as RewindEchoView;
+        if (view != null && view.ReachedFigures != _reachedSeen)
+        {
+            _reachedSeen = view.ReachedFigures;
+            if (_reachedSeen > 0) GD.Print($"RewindCapture: t{_tick} a figure is reached ({_reachedSeen} so far, {view.ShownFigures} on show)");
         }
         if (tape.Rewinding) _lastWound = tape.Rewound;
         if (tape.Rewinding == _wasRewinding) return;
