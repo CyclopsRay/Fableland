@@ -1,7 +1,17 @@
 {
-  "_about": "BOSS PumpKing (FOES.gdd §8.3): his boss block and his magazine. First-pass numbers (FOES.gdd §8.2, TBD #2): boss design is postponed. HP and damage scale by the day's foe level. The pumpking session puts this file basedOn Protagonists/PumpKing with the kit's patch and his brain.",
+  "_about": "BOSS PumpKing (FOES.gdd §8.3): PumpKing's kit with the changes below; values not listed come from Protagonists/PumpKing.json. His boss block and magazine are first-pass (FOES.gdd §8.2, TBD #2); HP and damage scale by the day's foe level.",
   "id": "boss_pumpking",
   "kind": "boss",
+  "basedOn": "Protagonists/PumpKing",
+  "ba": {
+    "heads": 3,
+    "spreadDeg": 20,
+    "_note": "the owner, 2026-12-03: \"9 is too small. Make it 20\""
+  },
+  "skill1": {
+    "cooldownSec": 10,
+    "_note": "the owner, 2026-12-03: \"Make it 10s\""
+  },
   "magazine": {
     "capacity": 1,
     "reloadSize": 1,
@@ -19,5 +29,28 @@
     "ultRingPerSec": 10,
     "ultRingPerDamage": 5,
     "decisionSec": 0.15
+  },
+  "brain": {
+    "pressureRangeM": 3.5,
+    "pressureLevelM": 2.5,
+    "pressureSec": 1.2,
+    "pumpOneBeyondM": 5,
+    "pumpTwoBeyondM": 8,
+    "pumpThreeBeyondM": 14,
+    "leadSec": 0.25,
+    "homeBelowM": 7,
+    "perchReachM": 0.6,
+    "soulCruiseM": 1.5,
+    "soulDescendWithinM": 2,
+    "prisonLeadM": 5,
+    "prisonStillMps": 1,
+    "ruleCooldowns": {
+      "recastSec": 0.3,
+      "blackPrisonSec": 0.5,
+      "soulAwaySec": 2,
+      "soulHomeSec": 2,
+      "bowlSec": 0.4,
+      "pumpSlackSec": 0.05
+    }
   }
 }

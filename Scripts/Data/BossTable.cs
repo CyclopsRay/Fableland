@@ -124,6 +124,7 @@ public static class BossTable
         WorldAbbr = "KH",
         ScenePath = "res://Scenes/Bosses/BossPumpKing.tscn",
         NumbersPath = "Bosses/PumpKing",
+        NumbersType = typeof(BossPumpKingNumbers),
         HeldItemDefId = null,    // "extra holding item" knob — none yet
     };
 

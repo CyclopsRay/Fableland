@@ -330,3 +330,67 @@ PumpKing's folder: 43 consts and 18 exports before, **24 consts and 4 exports** 
 `PumpKing.cs` 1 const and 1 export, `PumpKingHead.cs` 3 exports) · NumbersProbe identical ·
 PixolotlAnimCheck OK, 264 (his head probes) · RunWalkCheck OK, 2163 · TestingCheck OK, 90 ·
 BossFightCheck, run alone: OK, 492 (the volley lines unchanged).
+
+## v0.16 step 2 — BOSS PumpKing's numbers
+
+On v0.16.7 `896716f` (merged). Commits: `7f91b86` (the files, the type, the row), and the code commit
+after it (the boss reads its file; step 1's shims gone).
+
+**`Data/Balance/Bosses/PumpKing.json`** (`BossPumpKingNumbers : PumpKingNumbers`, sealed), `basedOn:
+"Protagonists/PumpKing"`:
+- **The kit patch:** `ba` {`heads` 3, `spreadDeg` 20} and `skill1` {`cooldownSec` 10}, each with
+  the owner's words in its `_note`. Everything else is the protagonist's, merged.
+- **Kept:** his `magazine` (data-core's; the same values as the protagonist's today) and his
+  `boss` block (data-core's).
+- **`brain`:** `pressureRangeM` 3.5, `pressureLevelM` 2.5, `pressureSec` 1.2,
+  `pumpOneBeyondM` 5, `pumpTwoBeyondM` 8, `pumpThreeBeyondM` 14, `leadSec` 0.25,
+  `homeBelowM` 7, `perchReachM` 0.6, `soulCruiseM` 1.5, `soulDescendWithinM` 2,
+  `prisonLeadM` 5, `prisonStillMps` 1.
+- **`brain.ruleCooldowns`:** `recastSec` 0.3, `blackPrisonSec` 0.5, `soulAwaySec` 2,
+  `soulHomeSec` 2, `bowlSec` 0.4, `pumpSlackSec` 0.05. These were literals in `BuildRules`; a
+  brain's timing is balance (T60 §1).
+
+**The protagonist's file** gains `ba.heads` 1 and `ba.spreadDeg` 0: the kit's own literals, which the
+boss patches.
+
+**How it reads:**
+- **Boss:** `BossPumpKing` overrides `NumbersPath` (`BossTable.PumpKing.NumbersPath`) and
+  `ReadNumbers()` (`BossPumpKingNumbers`). The kit's own reads (`N`) then play his patch, and
+  his brain reads `B.Brain`. `BossTable.PumpKing.NumbersType = typeof(BossPumpKingNumbers)`.
+- **Cooldowns:** `SoulCooldown` and `PumpInnerCD` are the file's cooldown times a
+  `KitCooldownScale` (1 for him; the boss sets his row's `boss.cooldownScale` in `BeginFight`).
+  This replaces step 1's settable shims.
+- **Heads:** `HeadsPerThrow` and `HeadSpreadDegrees` read `N.Ba`; the boss no longer overrides
+  them.
+- **Magazine:** his is his file's, played by the base. `AmmoDefinition` is gone from both
+  classes.
+- **Static accessors kept for code with no fighter at hand (the checks):**
+  `BossPumpKing.BossHeadsPerThrow`, `BossHeadSpreadDegrees`, `BossSoulCooldownSeconds`,
+  `HomeBelowM`, `PrisonLeadM` and `PrisonStillMps` over his file; step 1's over the protagonist's.
+  His own code reads `N`/`B` throughout, including the aim's fall cap and the prison's cast range.
+
+**Left in code:** `HeadRadiusPx` 44 (the aim's copy of the head's collision circle, a scene line in
+`PumpKingHead.tscn`) and the aim simulation's `1/60` s tick (engineering). For the lead: the head's
+hitbox is a balance number by T60 §1. Moving `PumpKingHead.tscn`'s circle to `shots.head.radiusM` (and
+deriving both from it) is a candidate.
+
+**Probe.** NumbersProbe before and after: identical except one added line,
+`kit BossPumpKing rules recast=0.3 prison=0.5 soulAway=2 soulHome=2 bowl=0.4 pumpSlack=0.05`. It
+reads against the literals it replaced. The `BossPumpKing` scene's body and magazine lines are
+unchanged.
+
+**Caveat for KNOWLEDGE.md (v0.16 step 2).**
+- **A boss that patched its kit with overrides moves the patch into its file, not into its class
+  (v0.16, BOSS PumpKing).** *Symptom (avoided):* `HeadsPerThrow` and `HeadSpreadDegrees` were
+  virtuals the boss overrode with consts, and `SoulCooldown` was written in `BeginFight`. Moved
+  as they were, they would have kept a second home beside the file. *Rule:* give the kit's
+  literal its key in the protagonist's file, let the boss's file patch it, and have the kit read
+  `N`. A row-wide multiplier (`boss.cooldownScale`) is applied as a scale on top of the file,
+  never written back into a number. *Why:* `basedOn` is the boss's override mechanism; class
+  overrides of numbers would be invisible to the file.
+
+**Checks (v0.16 step 2, scratch HOME).** `dotnet build` 0/0 · BalanceCheck OK, 169 checks, 23 files (his
+file through `BossTable.PumpKing.NumbersType`) · NumbersProbe as above · PixolotlAnimCheck OK, 264 ·
+RunWalkCheck OK, 2163 · TestingCheck OK, 90 · BossFightCheck, run alone after the others: OK, 492 — his
+fight unchanged (the volley's 50 / 12.5 / 50, the 20° spread lines, soul home in 4.2 s, both soul
+trips, the first hit within two throws).

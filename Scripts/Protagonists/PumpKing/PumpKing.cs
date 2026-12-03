@@ -55,8 +55,8 @@ public partial class PumpKing : CharacterController
 
     // ── His numbers (v0.16): Protagonists/PumpKing.json, read through N (T60 §4) ──────────────
     protected override string NumbersPath => PumpKingNumbers.Path;
-    /// <summary>His kit's numbers. Until v0.16 step 2 BOSS PumpKing reads these too (it inherits
-    /// the path); step 2 gives it its own file and overrides this.</summary>
+    /// <summary>His kit's numbers; BOSS PumpKing overrides the path and reads its own file, a patch
+    /// of this one (v0.16 step 2).</summary>
     protected virtual PumpKingNumbers ReadNumbers() => Balance.Load<PumpKingNumbers>(NumbersPath);
     private PumpKingNumbers _numbers;
     protected PumpKingNumbers N => _numbers ??= ReadNumbers();   // lazy: the HUD may ask a cooldown before _Ready
@@ -71,11 +71,11 @@ public partial class PumpKing : CharacterController
     public float ExplosionRadius => Units.Px(N.Shots.Head.Blast.RadiusM);
     public float ExplosionDamage => N.Shots.Head.Blast.Damage;
     public float ExplosionKnockback => Units.Px(N.Shots.Head.Blast.KnockbackMps);
-    /// <summary>The two cooldowns BOSS PumpKing's <c>BeginFight</c> still sets for itself (until
-    /// v0.16 step 2 moves them into Bosses/PumpKing.json); the file's otherwise.</summary>
-    public float SoulCooldown { get => _soulCooldown ?? N.Skill1.CooldownSec; set => _soulCooldown = value; }
-    public float PumpInnerCD { get => _pumpInnerCd ?? N.Skill2.CooldownSec; set => _pumpInnerCd = value; }
-    private float? _soulCooldown, _pumpInnerCd;
+    /// <summary>Soul Form's and the pump's cooldowns: his file's, times <see cref="KitCooldownScale"/>.</summary>
+    public float SoulCooldown => N.Skill1.CooldownSec * KitCooldownScale;
+    public float PumpInnerCD => N.Skill2.CooldownSec * KitCooldownScale;
+    /// <summary>1 for him; a BOSS sets its row's <c>boss.cooldownScale</c> when its fight begins.</summary>
+    protected float KitCooldownScale { get; set; } = 1f;
 
     // Designer knob: head visual scale per pump-stack count (index = stacks).
     [Export] public float[] HeadScales = { 1.0f, 1.1f, 1.2f, 1.3f, 1.4f, 1.5f };
@@ -167,9 +167,9 @@ public partial class PumpKing : CharacterController
     public Vector2 LiveHeadPosition => FirstLiveHead()?.GlobalPosition ?? GlobalPosition;
 
     /// <summary>How many heads one throw sends, and the angle between two of them (degrees),
-    /// spread about the aim. One for him; the BOSS throws a spread (FOES.gdd §8.3).</summary>
-    protected virtual int HeadsPerThrow => 1;
-    protected virtual float HeadSpreadDegrees => 0f;
+    /// spread about the aim: his file's `ba` (one; the BOSS's file patches a spread).</summary>
+    public int HeadsPerThrow => N.Ba.Heads;
+    public float HeadSpreadDegrees => N.Ba.SpreadDeg;
 
     private PumpKingHead FirstLiveHead()
     {
@@ -196,12 +196,10 @@ public partial class PumpKing : CharacterController
 
     /// <summary>The magazine this body uses. The BOSS variant answers with its own
     /// table row: it is not the protagonist (FOES.gdd §8).</summary>
-    protected virtual CharacterAmmoDef AmmoDefinition => null;   // the protagonist's is his file's `magazine` (the base plays it)
 
     protected override void InitCharacter()
     {
         _baseMoveSpeed = MoveSpeed;   // the body (speed, jumps) and the magazine are his file's: the base played them
-        if (AmmoDefinition is { } own) ConfigureAmmo(own, "PumpKing");   // BOSS PumpKing's BossTable magazine, until step 2
 
         _neckHead = GetNode<Sprite2D>("NeckHead");
         _neckBaseScale = _neckHead.Scale;

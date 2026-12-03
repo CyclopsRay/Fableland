@@ -17,7 +17,9 @@
     "respawnMode": "full"
   },
   "ba": {
-    "launchSpeedMps": 16
+    "launchSpeedMps": 16,
+    "heads": 1,
+    "spreadDeg": 0
   },
   "skill1": {
     "_note": "Soul Form: invincible throughout; the owner, v0.15 round 2: \"Make the speed to 10.5 (50% burst)\"",

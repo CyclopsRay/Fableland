@@ -46,7 +46,7 @@ public partial class DictionaryCheck : Node
     /// <summary>Entries whose numeric file exists but whose ability sections are still being written: a missing
     /// section stays a warning for them. Boss PumpKing's kit sections arrive with the pumpking session's step 2
     /// (<c>basedOn</c> the protagonist, a patch and a <c>brain</c>); remove the id when they land.</summary>
-    public static readonly HashSet<string> PendingSectionsFor = new(StringComparer.Ordinal) { "boss_pumpking" };
+    public static readonly HashSet<string> PendingSectionsFor = new(StringComparer.Ordinal) { };  // v0.16.9: Boss PumpKing's file is whole; nothing is pending
 
     private static readonly string[] Statuses = { "inGame", "prototype", "designed" };
     private static readonly string[] AbilityStatuses = { "inGame", "prototype", "designed", "planned" };

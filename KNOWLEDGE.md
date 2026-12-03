@@ -200,6 +200,14 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Boss PumpKing's numeric file — one caveat (v0.16.9, the `pumpking` session, step 2, landed)
+- **A boss that patched its kit with overrides moves the patch into its file, not into its class.** `HeadsPerThrow`
+  and `HeadSpreadDegrees` were virtuals the boss overrode with consts, and `SoulCooldown` was written in `BeginFight`;
+  moved as they were, they would have kept a second home beside the file. Give the kit's literal its key in the
+  protagonist's file, let the boss's file patch it, and have the kit read `N`. A row-wide multiplier
+  (`boss.cooldownScale`) is applied as a scale on top of the file, never written back into a number. `basedOn` is the
+  boss's override mechanism; class overrides of numbers would be invisible to the file.
+
 ### The bosses' numeric files — three caveats (v0.16.6, the `data-core` session, part 2, landed)
 - **A boss row's numbers are its file's; `BossDef` reads them on every access.** A boss fight fails to start, or
   `BossTable.Validate` lists `res://Data/Balance/Bosses/…: …`, when a file is wrong. `BossTable` rows hold identity

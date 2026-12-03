@@ -46,6 +46,10 @@ public sealed class PumpKingBa
 {
     /// <summary>The throw's speed; his own velocity is added (PumpKing.gdd, Throw Head).</summary>
     public required float LaunchSpeedMps { get; init; }
+    /// <summary>Heads one throw sends, and the angle between two of them about the aim (his is one;
+    /// BOSS PumpKing throws a spread).</summary>
+    public required int Heads { get; init; }
+    public required float SpreadDeg { get; init; }
 }
 
 public sealed class PumpKingSoul

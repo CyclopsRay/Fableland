@@ -9,6 +9,20 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.16.9** — **Boss PumpKing's numbers in his file (step 2)** (2026-12-03). Merged `claude/v015-pumpking-9cad91` (`89f6dd3`):
+  - `Bosses/PumpKing.json` is `basedOn: "Protagonists/PumpKing"`, with the owner's patch: `ba` {`heads` 3, `spreadDeg` 20}
+    and `skill1` {`cooldownSec` 10}, each with the owner's words in its `_note`.
+  - It also holds his `magazine`, his `boss` block, and `brain`: 13 thresholds plus `ruleCooldowns`, which were literals
+    in `BuildRules`.
+  - `BossPumpKingNumbers : PumpKingNumbers`; `BossPumpKing` overrides `NumbersPath` and `ReadNumbers`.
+  - The kit's cooldowns are the file's times a `KitCooldownScale` (the row's `boss.cooldownScale`), and the boss's
+    class overrides of numbers are gone.
+  - The protagonist's file gains `ba.heads` 1 and `ba.spreadDeg` 0.
+  - **Proof:** NumbersProbe identical, plus one line for the brain's rule timings.
+  - The dictionary's last pending warning is flipped (`PendingSectionsFor` is empty): every boss ability's numbers now
+    resolve.
+  - **Open:** the head's collision circle (`PumpKingHead.tscn`, 44 px) is a hitbox, so it is balance by T60 §1;
+    `shots.head.radiusM` is a candidate.
 - **0.16.8** — **The dictionary, final pass: the bosses** (2026-12-03). Merged `claude/v016-dictionary-6da165` (`869ffac`):
   - A boss's missing numbers fail the check. The one exception is Boss PumpKing's kit sections
     (`DictionaryCheck.PendingSectionsFor`), until the `pumpking` session's step 2 lands.
