@@ -13,8 +13,8 @@ public sealed record FoeNumbersRow(string Id, string FoeClass, string ScenePath,
 
 /// <summary>
 /// Every numeric file, from the registries that name them (T60 §2, §7): the shared files, each
-/// protagonist's (<see cref="CharacterTable.Protagonists"/>), each foe's (<see cref="Foes"/>), and
-/// — from v0.16's part 2 — each boss's. <c>BalanceCheck</c> loads every one through its type and
+/// protagonist's (<see cref="CharacterTable.Protagonists"/>), each foe's (<see cref="Foes"/>) and
+/// each boss's (<see cref="BossTable"/>). <c>BalanceCheck</c> loads every one through its type and
 /// fails on a file no entry names; the dictionary reads their trees through <c>Balance.Raw</c>.
 /// </summary>
 public static class BalanceRegistry
@@ -39,6 +39,8 @@ public static class BalanceRegistry
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "protagonist", row.Id));
             foreach (FoeNumbersRow row in Foes)
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "foe", row.Id));
+            foreach (BossDef row in BossTable.All)
+                all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "boss", row.Id));
             return all;
         }
     }

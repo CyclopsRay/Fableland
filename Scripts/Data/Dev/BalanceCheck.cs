@@ -195,7 +195,7 @@ public partial class BalanceCheck : Node
                 foreach (string problem in validated.Validate()) Expect(false, $"{file}: {problem}");
             GD.Print(Summary(entry, raw));
         }
-        Expect(BalanceRegistry.All.Count >= 9, "registry: the shared files, five protagonists and two foes at least");
+        Expect(BalanceRegistry.All.Count >= 22, "registry: the shared files, five protagonists, two foes and thirteen bosses at least");
     }
 
     private void NoUnusedFiles()
@@ -225,6 +225,19 @@ public partial class BalanceCheck : Node
             body.Free();
         }
         Expect(CharacterTable.Protagonists.Count == ProtagonistRoster.Entries.Length, "CharacterTable must name one file per roster protagonist");
+        foreach (BossDef row in BossTable.All)
+        {
+            Node boss = ResourceLoader.Load<PackedScene>(row.ScenePath).Instantiate();
+            // A kit of its own reads its row's file; the stand-ins field Boss PumpKing's scene,
+            // whose kit file is the pumpking session's (its body plays Shared/Fighter until then).
+            if (boss is Fableland.Bosses.Zone6BossFighter)
+            {
+                string path = NumbersPathOf(boss, typeof(CharacterController));
+                Expect(path == row.NumbersPath, $"boss {row.Id}: its kit reads '{path}', the row names '{row.NumbersPath}'");
+                Expect(row.NumbersType != typeof(BossNumbers), $"boss {row.Id}: a kit of its own reads its file as a fighter's, not as BossNumbers");
+            }
+            boss.Free();
+        }
         foreach (FoeNumbersRow row in BalanceRegistry.Foes)
         {
             Node foe = ResourceLoader.Load<PackedScene>(row.ScenePath).Instantiate();
@@ -260,6 +273,8 @@ public partial class BalanceCheck : Node
             if (body["maxJumps"] != null) parts.Add($"{Show(body["maxJumps"])} jump(s)");
             if (entry.Kind == "shared" && body["lives"] != null) parts.Add($"{Show(body["lives"])} lives, ult {Show(body["ultChargeMax"])}");
         }
+        if (raw["boss"] is JsonObject boss)
+            parts.Add($"boss {Show(boss["baseHp"])} HP · damage ×{Show(boss["damageScale"])} · poise {Show(boss["knockbackTaken"])}/{Show(boss["stunTaken"])}");
         if (raw["magazine"] is JsonObject magazine)
             parts.Add($"magazine {Show(magazine["capacity"])} (+{Show(magazine["reloadSize"])} per {Show(magazine["reloadDelaySec"])} s)");
         if (raw["levels"] is JsonArray levels && raw["unlocks"] is JsonObject unlocks)

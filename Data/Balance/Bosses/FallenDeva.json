@@ -1,0 +1,23 @@
+{
+  "_about": "The Fallen Deva (Zone6.gdd §5). It fields Boss PumpKing's kit as its stand-in until its own is built (Zone6.gdd), so only this boss block and its magazine are its own; it starts from Boss PumpKing's first pass. First-pass numbers (FOES.gdd §8.2, TBD #2): boss design is postponed.",
+  "id": "z6_fallen_deva",
+  "kind": "boss",
+  "magazine": {
+    "capacity": 1,
+    "reloadSize": 1,
+    "reloadDelaySec": 1.5,
+    "repeatReloadWhileMissing": false,
+    "baseAttackIntervalSec": 0,
+    "respawnMode": "full"
+  },
+  "boss": {
+    "baseHp": 600,
+    "damageScale": 0.6,
+    "knockbackTaken": 0.4,
+    "stunTaken": 0.25,
+    "cooldownScale": 1,
+    "ultRingPerSec": 10,
+    "ultRingPerDamage": 5,
+    "decisionSec": 0.15
+  }
+}

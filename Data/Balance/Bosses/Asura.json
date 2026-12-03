@@ -1,0 +1,27 @@
+{
+  "_about": "Asura of Wrath (Zone6.gdd §5): a kit of its own, basedOn Shared/Fighter. First-pass numbers (FOES.gdd §8.2, TBD #2): boss design is postponed. Its HP is boss.baseHp × the day's level, not body.hp.",
+  "id": "z6_asura",
+  "kind": "boss",
+  "basedOn": "Shared/Fighter",
+  "body": {
+    "maxJumps": 1
+  },
+  "magazine": {
+    "capacity": 1,
+    "reloadSize": 1,
+    "reloadDelaySec": 0.2,
+    "repeatReloadWhileMissing": false,
+    "baseAttackIntervalSec": 1.1,
+    "respawnMode": "full"
+  },
+  "boss": {
+    "baseHp": 600,
+    "damageScale": 0.6,
+    "knockbackTaken": 0.4,
+    "stunTaken": 0.25,
+    "cooldownScale": 1,
+    "ultRingPerSec": 10,
+    "ultRingPerDamage": 5,
+    "decisionSec": 0.15
+  }
+}

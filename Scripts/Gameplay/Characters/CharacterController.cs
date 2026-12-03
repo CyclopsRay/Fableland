@@ -430,8 +430,8 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	/// <summary>
 	/// Where this fighter's numeric file is, under <c>res://Data/Balance/</c> (T60 §4): by default
 	/// the protagonist file <see cref="CharacterTable"/> names for this kit's class, and
-	/// <c>Shared/Fighter</c> for a body with no file of its own (a zone-6 boss until v0.16's part 2,
-	/// Boss PumpKing until its file lands). A kit overrides it to say so outright; a boss subclass
+	/// <c>Shared/Fighter</c> for a body with no file of its own (Boss PumpKing until his kit's file
+	/// lands). A kit overrides it to say so outright (a zone-6 boss reads its row's); a boss subclass
 	/// overrides it to play the same kit code with its own file's numbers.
 	/// </summary>
 	protected virtual string NumbersPath => CharacterTable.RowOfKit(GetType().Name)?.NumbersPath ?? SharedFighterNumbers.Path;
@@ -461,7 +461,8 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		UltChargeDealtRate = Body.UltChargePerDamageDealt;
 		UltChargeReceivedRate = Body.UltChargePerDamageTaken;
 		if (Balance.HasSection(path, "magazine"))
-			ConfigureAmmo(Balance.Section<MagazineNumbers>(path, "magazine").ToAmmoDef(CharacterTable.RowOfPath(path)?.Id ?? path), path);
+			ConfigureAmmo(Balance.Section<MagazineNumbers>(path, "magazine")
+				.ToAmmoDef(CharacterTable.RowOfPath(path)?.Id ?? BossTable.RowOfPath(path)?.Id ?? path), path);
 	}
 
 	/// <summary>Set an authored base HP during <see cref="InitCharacter"/> without leaving

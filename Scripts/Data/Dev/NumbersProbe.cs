@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
+using Fableland.Bosses;
 using Fableland.Data;
 
 namespace Fableland.DataDev;
@@ -48,6 +49,8 @@ public partial class NumbersProbe : Node
             Poop();
             Tables();
             KitLines();
+            BossRows();
+            BossKitLines();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         catch (Exception e)
@@ -214,6 +217,80 @@ public partial class NumbersProbe : Node
                  })
             _lines.Add($"kit SifuPangda {name}={Show(value)}");
     }
+
+    /// <summary>Every BossTable row's numbers, through BossDef's API (its names never change).</summary>
+    private void BossRows()
+    {
+        foreach (BossDef row in BossTable.All)
+        {
+            string who = "boss " + row.Id;
+            Add(who, "BaseHp", row.BaseHp);
+            Add(who, "DamageScale", row.DamageScale);
+            Add(who, "KnockbackTaken", row.KnockbackTaken);
+            Add(who, "StunTaken", row.StunTaken);
+            Add(who, "CooldownScale", row.CooldownScale);
+            Add(who, "UltRingPerSecond", row.UltRingPerSecond);
+            Add(who, "UltRingPerDamage", row.UltRingPerDamage);
+            Add(who, "DecisionSeconds", row.DecisionSeconds);
+            CharacterAmmoDef a = row.Ammo;
+            _lines.Add($"{who} Ammo={a?.CharacterId} {a?.Capacity} {a?.ReloadSize} {Show(a?.ReloadDelaySec)} {a?.RepeatReloadWhileMissing} {Show(a?.BaseAttackIntervalSec)} {a?.RespawnMode}");
+        }
+    }
+
+    /// <summary>The zone-6 kits' and their shots' numbers, by their old constant names, sorted.
+    /// A constant still in code is read from its field; one that moved to a file is read from
+    /// the file through <see cref="MovedBossNumbers"/> (old name → file and key path).</summary>
+    private void BossKitLines()
+    {
+        var lines = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (Type type in new[]
+                 {
+                     typeof(Ferryman), typeof(ObolCoin), typeof(AsuraWrath), typeof(Vajra), typeof(WrathFireWave),
+                     typeof(Mara), typeof(MaraNoose), typeof(OfferingBowl), typeof(WheelOfBecomingField),
+                 })
+        {
+            foreach (FieldInfo f in type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                if (f.FieldType != typeof(float) && f.FieldType != typeof(int) && f.FieldType != typeof(float[])) continue;
+                lines[$"{type.Name}.{f.Name}"] = Show(f.GetValue(null));
+            }
+            foreach (PropertyInfo p in type.GetProperties(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+                if (p.PropertyType == typeof(float) || p.PropertyType == typeof(int) || p.PropertyType == typeof(float[]))
+                    lines[$"{type.Name}.{p.Name}"] = Show(p.GetValue(null));
+        }
+        foreach ((string name, string path, string key, float scale) in MovedBossNumbers)
+            if (!lines.ContainsKey(name)) lines[name] = Show(Scaled(RawAt(path, key), scale));
+        foreach (KeyValuePair<string, string> line in lines) _lines.Add($"bosskit {line.Key}={line.Value}");
+    }
+
+    /// <summary>Old constant → (file, key path, × to the old unit). Filled as each kit moves.</summary>
+    private static readonly (string Name, string Path, string Key, float Scale)[] MovedBossNumbers =
+    {
+    };
+
+    private static object RawAt(string path, string key)
+    {
+        System.Text.Json.Nodes.JsonNode node = Balance.Raw(path);
+        foreach (string part in key.Split('.'))
+        {
+            int bracket = part.IndexOf('[');
+            node = bracket < 0 ? node?[part] : node?[part[..bracket]]?[int.Parse(part[(bracket + 1)..^1], CultureInfo.InvariantCulture)];
+        }
+        return node switch
+        {
+            System.Text.Json.Nodes.JsonArray array => System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(array, n => n.GetValue<float>())),
+            System.Text.Json.Nodes.JsonValue value when value.TryGetValue(out int i) && !value.ToJsonString().Contains('.') => i,
+            System.Text.Json.Nodes.JsonValue value => value.GetValue<float>(),
+            _ => null,
+        };
+    }
+
+    private static object Scaled(object value, float scale) => scale == 1f ? value : value switch
+    {
+        float f => f * scale,
+        int i => i * scale,
+        _ => value,
+    };
 
     private void Add(string who, string key, object value) => _lines.Add($"{who} {key}={Show(value)}");
 
