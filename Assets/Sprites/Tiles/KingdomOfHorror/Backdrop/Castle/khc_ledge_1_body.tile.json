@@ -1,0 +1,24 @@
+{
+  "id": "deco.khc_ledge_1_body",
+  "displayName": "Castle Ledge 1 Body",
+  "role": "Decoration",
+  "footprint": {
+    "w": 8,
+    "h": 6
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Kingdom of Horror, the castle district: a stone bridge over lava between the castle's tower and its great wall, dark fairy-tale gouache under a green-tinged moon: one run per standard layer from the concept KHC-KH-CASTLE-A (GPT Image 2.5), cut by Tools/realm_art/kh_kit.py. SUBJECT: What the walk paints above its walking line, behind the fighters: the body of a ledge under its walkable band, a stump, the moss behind the feet.",
+  "source": "KHC-KH-CASTLE-WALK",
+  "model": "GPT Image 2.5. The Castle's seven sheets on Tripo Studio web (its last 140 credits, 20 a picture, 2026-12-04); the other eighteen through OpenAI's API (sunburst; xhigh for the eleven in-place layer runs, high for the seven free sheets): $1.26 of the owner's $5.",
+  "layer": "Battlefield+Front",
+  "concept": "KHC-KH-CASTLE-A",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "tileSet": "kh",
+  "sizeMeters": {
+    "w": 8.0,
+    "h": 6.0
+  },
+  "backdropLayer": "kit",
+  "backdropArea": "Castle"
+}

@@ -9,6 +9,19 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.14** — **The Kingdom of Horror's kit, cut from its paintings** (2026-12-04; the `kh-kit` session, Opus 5.5, branch
+  `claude/kh-kit-922e9f`, its Part 1). **`Tools/realm_art/kh_kit.py`** cuts the twenty-four kept pictures into the kit:
+  the shared sky with its moon lifted out (each district hangs it where its concept does); per district a backdrop set
+  (far 0.06, middle 0.25, near, foreground 1.2); ground strip atlases (`ground.khc_walk`, `khc_rock`, `khm_bank`,
+  `khw_path`: a moss cap over a body); 23 one-way platforms, with a limb and a plank walk that join to any length; the
+  castle's wall block (4 × 4 m, seamless), battlement, gateway, tower, cone roof, hoarding, windows, torches, banners,
+  spout and cauldron; lava, a lava fall and swamp water with the game's live water effects. Ids `khc` (Castle), `khm`
+  (Mire), `khw` (Wood), `khs` (sky); the old `kh` and `hc` sets are untouched. It prints the law on every run: the key
+  keeps all crimson and violet, hot pink in scenery is repainted, every cap is lighter than its body. **Three kit maps**
+  (`Maps/Dev/kh_kit_castle.json`, `_mire`, `_wood`; dev maps, dealt nowhere) rebuild each concept's opening screen, and
+  `Tools/realm_maps/kh_dress.py` lays the kit on any metre-mode map. Pictures `Docs/_handoff/kh-kit/` (each opening
+  screen beside its concept); hand-off `Docs/_handoff/kh-kit.md`; ten caveats in `KNOWLEDGE.md`. Not yet on a played map:
+  the five maps are dressed next.
 - **0.17.13** — **The Kingdom of Horror's four new maps, as greyboxes** (2026-12-04; the `kh-greybox` session, Opus 5.5,
   branch `claude/kh-greybox-a8c61f`). **The Drowned Path** (low ground, 64 × 26 m), **The Hanging Wood** (sea level,
   68 × 30 m), **The Hollow Yard** (high ground, 60 × 34 m) and **From Mire to Gate** (the showcase, 72 × 40 m):

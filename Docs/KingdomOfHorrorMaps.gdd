@@ -1,7 +1,8 @@
 # Kingdom of Horror — the map pool and how its art is applied (v0.17)
 
-> **Status (v0.17.13, 2026-12-04): the four new maps are in the game as greyboxes (§3.1) and the kit's pictures are
-> painted (§4.2, §4.3); the kit is being cut and laid on them.** Today the vines and the souls are plain shapes. This document says how the approved concepts become the
+> **Status (v0.17.14, 2026-12-04): the four new maps are in the game as greyboxes (§3.1); the kit is cut from the
+> paintings (§4.4) and rebuilds each concept in three dev maps; it is being laid on the five maps.** Today the vines and
+> the souls are plain shapes. This document says how the approved concepts become the
 > kit and the five maps, by the same rules the Vanilla Kingdom's pool was built by (`VanillaKingdomMaps.gdd` §2.1, §6;
 > `Docs/Art/RealmRepaintPipeline.md` §10; `Docs/Art/RealmStyleBible.md` §2, §8). The realm's rules are
 > `KingdomOfHorror.gdd`.
@@ -221,6 +222,22 @@ inside an in-place run or not at all. None is judged by the kit yet (`kept: null
 
 As painted: every sheet came back transparent with no hot pink; inside a piece the alpha tops out at 250–254, as in the
 lead's `KHC-KH-WILD-PIECES` (a cutter treats it as opaque). The soul's sheet was not tried again: it is the owner's call.
+
+### 4.4 The kit as cut (v0.17.14, `kh-kit`)
+
+`Tools/realm_art/kh_kit.py` (`--export` writes the kit; a plain run prints every law number and writes nothing). Every
+piece and where it came from: `Docs/_handoff/kh-kit.md`. Ids: `khc` Castle, `khm` Mire, `khw` Wood, `khs` the shared sky.
+- **Frames:** each concept is one screen, 49.78 px per metre; its walking line is measured on the fighters' boots
+  (Castle row 702, Mire 654, Wood 756; the Wood's path climbs 2.84 m across the frame).
+- **Sets:** per district Sky, Far (0.06), Middle (0.25), Near and a Foreground (1.2); the moon is its own piece.
+- **Ground:** `ground.khc_walk` (the bridge's cap over the wall block), `ground.khc_rock`, `ground.khm_bank`,
+  `ground.khw_path`. Caps against bodies (p95 lightness): 0.59 / 0.25, 0.59 / 0.26, 0.48 / 0.23, 0.64 / 0.28.
+- **Platforms:** 23 one-way tiles; the limb and the plank walk join as L, A B A B …, R to any length.
+- **Kit maps:** `Maps/Dev/kh_kit_castle.json`, `kh_kit_mire.json`, `kh_kit_wood.json` (dev maps); pictures of each
+  opening screen beside its concept in `Docs/_handoff/kh-kit/`.
+- **What the paintings could not give:** tops the frame cut (they fade out; a tall map carries walls on with the wall
+  block and battlement, but the huge trees have no crowns); the Mire's far water; a lava fall that curves; masonry at
+  the in-place wall's stone size (the pieces' stones are 1.26 × bigger).
 
 ## 5. Build order and acceptance
 

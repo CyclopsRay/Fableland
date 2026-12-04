@@ -1,0 +1,709 @@
+{
+ "about": "A backdrop layer set, far to near (Tools/realm_art/backdrop.py wrote it; Tools/realm_maps/backdrops.py lays it). Metres; places are on the start screen, x from its left edge, y from the horizon (down is +). Kit pieces move with the battlefield and are placed by the map builder: x from the concept frame's left edge, y from the walking line (up is -).",
+ "realm": "KingdomOfHorror",
+ "area": "Castle",
+ "tileSet": "kh",
+ "canvas": "#433262",
+ "viewMeters": [
+  36.0,
+  20.25
+ ],
+ "horizonMeters": 14.25,
+ "parallaxY": 0.04,
+ "layers": [
+  {
+   "name": "Sky",
+   "parallaxX": 0.02,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.khs_sky",
+     "sizeMeters": [
+      40.0,
+      28.0
+     ],
+     "atMeters": [
+      -2.0,
+      -17.5
+     ]
+    },
+    {
+     "tile": "deco.khs_moon",
+     "sizeMeters": [
+      6.0,
+      6.0
+     ],
+     "atMeters": [
+      16.01,
+      -14.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Far",
+   "parallaxX": 0.06,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.khc_far",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      0.0,
+      -14.5
+     ]
+    },
+    {
+     "tile": "deco.khc_far",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      34.0,
+      -14.5
+     ]
+    },
+    {
+     "tile": "deco.khc_far",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      68.0,
+      -14.5
+     ]
+    },
+    {
+     "tile": "deco.khc_far",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      102.0,
+      -14.5
+     ]
+    },
+    {
+     "tile": "deco.khc_far",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      136.0,
+      -14.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Middle",
+   "parallaxX": 0.25,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.khc_middle",
+     "sizeMeters": [
+      32.0,
+      10.0
+     ],
+     "atMeters": [
+      1.0,
+      -8.0
+     ]
+    },
+    {
+     "tile": "deco.khc_middle",
+     "sizeMeters": [
+      32.0,
+      10.0
+     ],
+     "atMeters": [
+      35.0,
+      -8.0
+     ]
+    },
+    {
+     "tile": "deco.khc_middle",
+     "sizeMeters": [
+      32.0,
+      10.0
+     ],
+     "atMeters": [
+      69.0,
+      -8.0
+     ]
+    },
+    {
+     "tile": "deco.khc_middle",
+     "sizeMeters": [
+      32.0,
+      10.0
+     ],
+     "atMeters": [
+      103.0,
+      -8.0
+     ]
+    },
+    {
+     "tile": "deco.khc_middle",
+     "sizeMeters": [
+      32.0,
+      10.0
+     ],
+     "atMeters": [
+      137.0,
+      -8.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Foreground",
+   "parallaxX": 1.2,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": true,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.khc_fore",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "tile": "deco.khc_fore",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      34.0,
+      1.0
+     ]
+    },
+    {
+     "tile": "deco.khc_fore",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      68.0,
+      1.0
+     ]
+    },
+    {
+     "tile": "deco.khc_fore",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      102.0,
+      1.0
+     ]
+    },
+    {
+     "tile": "deco.khc_fore",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      136.0,
+      1.0
+     ]
+    }
+   ]
+  }
+ ],
+ "kit": [
+  {
+   "tile": "deco.khc_near_tower",
+   "sizeMeters": [
+    10.0,
+    16.0
+   ],
+   "frameMeters": [
+    0.0,
+    -14.5
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.khc_near_cauldron",
+   "sizeMeters": [
+    6.0,
+    12.0
+   ],
+   "frameMeters": [
+    20.5,
+    -14.5
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.khc_near_wall",
+   "sizeMeters": [
+    8.0,
+    16.0
+   ],
+   "frameMeters": [
+    28.0,
+    -14.5
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.khc_bridge",
+   "sizeMeters": [
+    34.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -0.5
+   ],
+   "layer": "Front",
+   "module": true,
+   "periodMeters": 34.0,
+   "copiesAt": [
+    0.0,
+    34.0,
+    68.0,
+    102.0
+   ]
+  },
+  {
+   "tile": "deco.khc_bridge_back",
+   "sizeMeters": [
+    34.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -0.5
+   ],
+   "layer": "Back",
+   "module": true,
+   "periodMeters": 34.0,
+   "copiesAt": [
+    0.0,
+    34.0,
+    68.0,
+    102.0
+   ]
+  },
+  {
+   "tile": "deco.khc_ledge_1_body",
+   "sizeMeters": [
+    8.0,
+    6.0
+   ],
+   "frameMeters": [
+    1.5,
+    -8.5
+   ],
+   "layer": "Back"
+  },
+  {
+   "tile": "deco.khc_post",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    9.5,
+    -1.5
+   ],
+   "layer": "Back"
+  },
+  {
+   "tile": "deco.khc_ledge_2_body",
+   "sizeMeters": [
+    6.0,
+    6.0
+   ],
+   "frameMeters": [
+    12.0,
+    -8.5
+   ],
+   "layer": "Back"
+  },
+  {
+   "tile": "deco.khc_dais_body",
+   "sizeMeters": [
+    8.0,
+    4.0
+   ],
+   "frameMeters": [
+    17.5,
+    -3.0
+   ],
+   "layer": "Back"
+  },
+  {
+   "tile": "deco.khc_ledge_3_body",
+   "sizeMeters": [
+    8.0,
+    6.0
+   ],
+   "frameMeters": [
+    25.0,
+    -7.5
+   ],
+   "layer": "Back"
+  },
+  {
+   "tile": "deco.khc_wall_block",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "module": true,
+   "periodMeters": 4.0,
+   "repeats": "both"
+  },
+  {
+   "tile": "deco.khc_battlement",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "module": true,
+   "periodMeters": 6.0,
+   "repeats": "x"
+  },
+  {
+   "tile": "deco.khc_gateway",
+   "sizeMeters": [
+    8.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khc_tower",
+   "sizeMeters": [
+    4.0,
+    12.0
+   ],
+   "frameMeters": [
+    0.0,
+    -12.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khc_cone_roof",
+   "sizeMeters": [
+    6.0,
+    8.0
+   ],
+   "frameMeters": [
+    0.0,
+    -8.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khc_window",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khc_window_slit",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khc_torch",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khc_torch_b",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khc_spout",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khc_banner_1",
+   "sizeMeters": [
+    4.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khc_banner_2",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khc_banner_3",
+   "sizeMeters": [
+    4.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khc_lava",
+   "sizeMeters": [
+    8.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "waterFx": "sea top=0.02 drift=0.004 speed=0.25",
+   "layer": "Library",
+   "module": true,
+   "periodMeters": 8.0,
+   "repeats": "x"
+  },
+  {
+   "tile": "deco.khc_lava_deep",
+   "sizeMeters": [
+    8.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "waterFx": "sea top=0.02 drift=0.004 speed=0.25",
+   "layer": "Library",
+   "module": true,
+   "periodMeters": 8.0,
+   "repeats": "both"
+  },
+  {
+   "tile": "deco.khc_lavafall",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "waterFx": "sea top=0 drift=0.006 speed=0.45",
+   "layer": "Library",
+   "module": true,
+   "periodMeters": 4.0,
+   "repeats": "y"
+  },
+  {
+   "tile": "deco.khc_splash",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "waterFx": "foam drift=0.01",
+   "layer": "Library"
+  }
+ ],
+ "frame": {
+  "walkRow": 702.0,
+  "sinkPx": 8.5,
+  "dropMeters": 6.0,
+  "walkMeters": 14.25,
+  "framePxPerMeter": 49.77777777777778,
+  "note": "x from the concept frame's left edge; up from the walking line (h); the map's bottom is dropMeters under it"
+ },
+ "moonCentreMeters": [
+  18.492,
+  2.879
+ ],
+ "ledges": [
+  {
+   "tile": "platform.khc_ledge_1",
+   "leftMeters": 1.6529,
+   "widthMeters": 7.0,
+   "upMeters": 7.5536,
+   "paintMeters": [
+    1.688,
+    8.618
+   ]
+  },
+  {
+   "tile": "platform.khc_ledge_2",
+   "leftMeters": 12.4364,
+   "widthMeters": 5.0,
+   "upMeters": 6.971,
+   "paintMeters": [
+    12.214,
+    17.658
+   ]
+  },
+  {
+   "tile": "platform.khc_dais",
+   "leftMeters": 18.0737,
+   "widthMeters": 6.0,
+   "upMeters": 2.6518,
+   "paintMeters": [
+    17.839,
+    24.308
+   ]
+  },
+  {
+   "tile": "platform.khc_ledge_3",
+   "leftMeters": 25.577,
+   "widthMeters": 6.0,
+   "upMeters": 6.971,
+   "paintMeters": [
+    25.393,
+    31.761
+   ]
+  }
+ ],
+ "ground": [
+  [
+   [
+    0.0,
+    -0.05
+   ],
+   [
+    0.1,
+    0.01
+   ],
+   [
+    1.045,
+    0.03
+   ],
+   [
+    9.201,
+    0.01
+   ],
+   [
+    9.442,
+    -0.11
+   ],
+   [
+    9.603,
+    -0.11
+   ],
+   [
+    9.623,
+    -0.01
+   ],
+   [
+    25.051,
+    0.03
+   ],
+   [
+    25.112,
+    -0.01
+   ],
+   [
+    35.679,
+    0.01
+   ],
+   [
+    35.719,
+    -0.05
+   ],
+   [
+    36.0,
+    -0.07
+   ]
+  ]
+ ]
+}

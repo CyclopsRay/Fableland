@@ -1,0 +1,172 @@
+# kh-kit — the Kingdom of Horror's kit, cut from its paintings (v0.17, Part 1)
+
+Branch `claude/kh-kit-922e9f`, unversioned commits (`kh-kit (unversioned): …`). The lead bumps the
+version and files the caveats below in `KNOWLEDGE.md` when it lands. Part 2 (dressing the five maps)
+waits for the greyboxes.
+
+## Run it
+
+```bash
+/opt/homebrew/bin/python3 Tools/realm_art/kh_kit.py                  # cut, grade and print every law number; writes nothing
+/opt/homebrew/bin/python3 Tools/realm_art/kh_kit.py --export         # write the kit (tiles, sets, registry classes)
+/opt/homebrew/bin/python3 Tools/realm_art/kh_kit.py --sheet Docs/_handoff/kh-kit   # contact sheets of every piece
+/opt/homebrew/bin/python3 Tools/realm_maps/build_kh_kit_maps.py      # Maps/Dev/kh_kit_{castle,mire,wood}.json
+```
+
+Then `Godot --headless --path . --import` (new art), and in the engine (needs a window):
+
+```bash
+open -g -n -W --env HOME=<scratch>/home -a /Applications/Godot_mono.app --args --path "$PWD" --resolution 1152x648 \
+     res://Scenes/MapCreation/MapObjectShots.tscn -- --map=res://Maps/Dev/kh_kit_castle.json --out=<dir> \
+     "--spots=open:7:0;east:54:0" --floor=18 --plain        # --floor: the map's h 0, metres from its top (mire 14, wood 16)
+```
+
+The whole cut takes about 35 s. It reads the originals in `ArtOriginals/` (never writes there).
+
+## What it writes
+
+| Where | What |
+|---|---|
+| `Assets/Sprites/Tiles/KingdomOfHorror/Backdrop/Sky/` | `deco.khs_sky` (the plate, its moon lifted out) and `deco.khs_moon` |
+| `…/Backdrop/{Castle,Mire,Wood}/` + `backdrop.json` | per district: Sky (the shared plate, the moon where that concept hangs it), Far 0.06, Middle 0.25, Foreground 1.2; the kit (Near, Back, Front, Library) with each piece's frame place; `frame` (walking line, map bottom), `ground` (the measured walking lines), `ledges` (each one-way top) |
+| `…/Ground/ground_kh{c,m,w}_*` | `ground.khc_walk` (bridge cap over the wall block), `ground.khc_rock` (over rock), `ground.khm_bank` (over mud), `ground.khw_path` (over earth): strip atlases |
+| `…/Platform/platform_kh{c,m,w}_*` | 23 one-way Platform tiles (sizes in 1 m cells, `cellMeters: 1`) |
+| `Scripts/MapCreation/Data/TileSets/KingdomOfHorror{Sky,Castle,Mire,Wood}TileSet.cs` | generated registry classes, added to `TileRegistry` |
+| `Maps/Dev/kh_kit_{castle,mire,wood}.json` | the kit maps (72 m wide; the castle's 24 m tall, the others 21 m) |
+| `Tools/realm_maps/kh_dress.py` | lays the kit on any metre-mode map (Part 2 uses it) |
+
+Ids follow the Vanilla Kingdom's (`deco.vkc_*` / `ground.vkc_walk` / `platform.vkc_*`): `khc` Castle, `khm`
+Mire, `khw` Wood, `khs` the shared sky. Nothing of the old `kh` / `hc` sets is used or touched.
+
+## Every piece and where it came from
+
+**The frame.** Each concept is one screen (36 m, 49.78 px per metre). Its walking line is measured on the
+fighters: their boots in the moss (`walking_line`), then the ground's own line under the first fighter is h = 0.
+
+| District | Fighters' feet / moss top (rows) | h = 0 row | Map bottom | Notes |
+|---|---|---|---|---|
+| Castle | 701, 701 / 692, 693 | 702 | 6 m under | the bridge is level |
+| Mire | 652, 653 / 641, 643 | 654 | 7 m under | the middle bank is 0.3 m lower, the right 0.05 |
+| Wood | 763, 697 / 754, 691 | 756 | 5 m under | the path climbs: 1.3 m at the second fighter, 2.84 m at the frame's right edge |
+
+| Set | From | Pieces |
+|---|---|---|
+| Sky | `KHC-KH-CASTLE-SKY` (plate, graded row by row to all three concepts) | `khs_sky` 40 × 28 m at 32 px/m; `khs_moon` (disc r 1.5 m and a ring of its glow): castle at 18.5 m, mire 21.0 m, wood 25.8 m from the screen's left |
+| Castle Far / Middle / Fore | `-FAR`, `-MIDDLE`, `-FORE` | `khc_far` (towers; a band repeating every 34 m), `khc_middle` (viaduct, one piece, copies every 34 m), `khc_fore` (the battlement wall, band) |
+| Castle Near | `-NEAR` | `khc_near_tower` (the tower with the left ledge's corbel, as the lead asked), `khc_near_cauldron`, `khc_near_wall` (great wall, windows, torches, dragon spout; its right edge fades where the frame cut it) |
+| Castle walk | `-WALK` split at the walking line | Front `khc_bridge` (face and three arches, repeating every 34 m); Back `khc_bridge_back` (the moss behind the feet, repeating), `khc_ledge_{1,2,3}_body` (each ledge's body with its banner), `khc_dais_body` (the dais parted from the bridge at the walking line), `khc_post`; one-way `platform.khc_ledge_{1,2,3}`, `platform.khc_dais` (the band its top lies on, 1 m) |
+| Castle library | `KHC-KH-CASTLE-PIECES` | `khc_wall_block` 4 × 4 seamless both ways, `khc_battlement` 6 m (4 merlon bays cut gap to gap), `khc_gateway`, `khc_tower` (12 m), `khc_cone_roof` (eaves 4 m: caps a one-block turret), one-way `platform.khc_hoarding` 6 × 4 (its deck the line) |
+| | `-NEAR` cut-outs | `khc_window`, `khc_window_slit`, `khc_torch`, `khc_torch_b`, `khc_spout` (stone feathered at the edges, to lie on any masonry) |
+| | `-WALK` cut-outs | `khc_banner_{1,2,3}` (cloth only, the emblem's holes filled) |
+| | `KHC-KH-LIQUIDS`, `-PLATFORMS` | `khc_lava` 8 × 4 (surface + body, `WaterFx sea`), `khc_lava_deep` 8 × 2, `khc_lavafall` 2 × 4 (stacks; `sea`), `khc_splash` (`foam`); one-way `platform.khc_stone_ledge` 3 × 2. The lava and the swamp water are graded to what the concepts show of them (41 616 lava px under the arches, 211 330 water px) |
+| Mire Far / Middle / Fore | `KHC-KH-MIRE-*` | `khm_far`, `khm_middle` (bands), `khm_fore_{1..4}` (reeds left and right, a stump, lily pads; the inner two repeat every 34 m) |
+| Mire Near | `-NEAR` | `khm_near_tree` (with its long limb, no face), `khm_near_lantern`, `khm_near_tree_b` (feet faded: the concept hid them behind vines) |
+| Mire walk | `-WALK` | Front `khm_bank_{1,2,3}`; Back `khm_bank_{1,2,3}_back`; one-way `platform.khm_trunk`, `platform.khm_round`. Each bank and what stands on it is one piece with two tops: the bank's (the ground) and the trunk's or the round ledge's (one-way) |
+| Mire library | `-LIQUIDS`, `-PLATFORMS`, `-WILD-PIECES` | `khm_water` 8 × 4 (`sea`), `khm_water_deep`, `khm_mirror` 8 × 4 (`WaterFx mirror`, tint from the concept's water); `platform.khm_planks_{l,a,b,r,ra}`; `khm_swamp_tree`, `khm_lily_pads` |
+| Wood Far / Middle / Fore | `KHC-KH-WOOD-FAR-B` (not the first roll), `-MIDDLE`, `-FORE` | `khw_far`, `khw_middle`, `khw_fore` (bands) |
+| Wood Near | `-NEAR` | `khw_near_trees` (the two huge trees and the left lantern touch: one piece), `khw_near_lantern` |
+| Wood walk | `-WALK` | Front `khw_path` (36 m, right edge faded into the ground past the frame); Back `khw_back` (the path's moss behind the feet and the stumps), `khw_ledge_{1..4}_body`; one-way `platform.khw_ledge_{1..4}` |
+| Wood library | `-PLATFORMS`, `-WILD-PIECES` | `platform.khw_limb_{l,a,b,r,ra}`, `platform.khw_root_step`; `khw_tree`, `khw_stump`, `khw_lantern`, `khw_mushrooms`, `khw_gravestone` |
+
+**Modules that join to any length** (the limb and the plank walk): `L`, then `A B A B …`, then `R` after a B
+or `RA` after an A — lengths L + 2n + R (limb 3 + 2n + 4 m). `kh_dress.run(m, "platform.khw_limb", x, n, h)`.
+
+**Sizes of the free pieces.** A free sheet paints each piece at whatever fills its cell, so one scale per sheet
+made a gravestone as tall as a tree. Each is fitted: the lantern pole to the Mire's in-place pole (5.97 m), the
+masonry by its stone courses (below), the rest to what the maps want — tree 12 m, swamp tree 11 m, stump 2.4 m,
+mushrooms 1.2 m, gravestone 1.6 m, lily pads 3.6 m wide, limb and plank walk 10 m, root step 4 m, stone ledge
+3 m, hoarding 6 m, gateway 6 m tall, tower 12 m, swamp/lava surface 1.5 m, lava fall 2 m wide, splash 4 m.
+
+## The law, measured (printed by every run)
+
+- **Key.** Every in-place run keeps 100 % of its crimson and of its violet paint (`key_check`).
+- **Danger colour.** Repainted to the colour around it, counted per run and per piece. In-place runs: castle
+  1618 / 47 / 1851 / – / 2156 px (far, middle, near, walk, fore), mire 94 / 1303 / 642 / 255 / 233, wood
+  498 / 3419 / 831 / 874 / 3228. The free sheets' sprigs (hue 305–6°, the darker pinks too): tree 19 471,
+  lantern pole 6 830, stump 1 931, swamp tree 1 922, gravestone 590, limb 530, mushrooms 458, plank walk 277,
+  root step 240, stone ledge 38 px. The castle's pieces lose only the vines' own hot pink (72–506 px each).
+  **Kept as painted: the castle's banners** (6882 pink-leaning px in the Walk run; hue ≈ 338° against the vines'
+  331°, darker: V ≈ 0.45 against 0.50). They are crimson by the lead's ruling; if the owner reads them as vines,
+  shift them toward red (one line in `District.__init__`).
+- **Tops are the lightest thing around them.** Every ground cap against its body: castle 0.59 / 0.25, rock
+  0.59 / 0.26, mire 0.48 / 0.23, wood 0.64 / 0.28 (cap / body p95). Every ledge against its own paint below and
+  the concept around it (fire and lava light left out): see the `law` lines; a LOW cap gets a light line along
+  its top, kept by code (castle ledge 1 and the dais).
+- **Only walls block.** Every piece is a Decoration tile (no collider), a one-way Platform tile or a Ground fill.
+  The kit maps' ground is a hidden solid under the painted walk (`draw: none`); the castle map's one wall is a
+  hidden solid tagged `wall` under the wall-block tower (`castle_colliders.jpg`).
+
+## Pictures (`Docs/_handoff/kh-kit/`)
+
+`{castle,mire,wood}_opening_vs_concept.jpg` (the engine's opening screen beside the concept's, same size),
+`{…}_east.jpg` (a screen east), `{…}_overview.jpg` (the whole map), `castle_colliders.jpg`, and
+`kit_{castle,mire,wood,library}.jpg` (every exported piece on a dark ground, its name and size in metres).
+The yellow ring in the captures is the capture tool's goal marker.
+
+## What the paintings could not give
+
+- **Tops the frame cut** (the castle's tower and great wall, the cauldron's chain, the Wood's trees): they fade
+  out over 1.2 m. The kit maps are a screen tall (the castle's 24 m), so this barely shows; a taller map needs
+  real tops — walls carry on with `khc_wall_block` and `khc_battlement`, but there is no painting of the huge
+  trees' crowns.
+- **The Mire's far water.** The concept's water reaches back to the middle trees; the runs took it away and the
+  liquids sheet paints near water only, so the Sky plate's mist shows between the banks and the middle distance,
+  with a faint level line on the right. A far water band would need a picture (or `khm_water` laid on a far layer).
+- **The lava fall** is a straight column; the concept's pours from the dragon's mouth in a curve.
+- **Masonry at one stone size.** The wall block is 3.6 m at the Near wall's stone size: too small for a seamless
+  4 m module with its overlap, so the masonry pieces are drawn 1.26 × bigger than the in-place wall's stones.
+- **The root step** arches: its crest is 45 % of its 4 m; its one-way top spans all 4 m.
+- **Water level.** The concept's water lies 2.8 m under the Mire's banks; L1 wants it flush with them (the
+  dressing will follow the greybox).
+
+## Caveats for KNOWLEDGE.md (symptom → rule → why)
+
+1. **A strict magenta key with a hole rule erases dark crimson.** `vk_castle.magenta_strict` drops a pixel whose
+   green is under 0.55 × min(red, blue) as "magenta between strokes"; the castle's banners (≈ 0.6, 0.1, 0.2) are
+   exactly that. Rule: for a palette that owns crimson and violet, key by distance to #FF00FF alone, un-mix the
+   edge, and print what the key kept (`kh_kit.key_strict`, `key_check`). Why: a hole test cannot tell dark
+   crimson from magenta seen through a stroke.
+2. **The walking line from the fighters: a plain picture difference is fooled.** Comparing the concept with the
+   Walk run (fighters painted out) found the feet 10–60 px too low: the run repaints the stone under the moss and
+   the concept lights it with lava. Rule: find the boots — near-black rows inside the light moss band, from the
+   moss's top down, ending at the first two empty rows (`walking_line`). Why: the moss is the one band where a
+   fighter's dark boots stand out from both pictures.
+3. **The fighters' sink is not a ledge's.** The ground shows a deep three-quarter top (feet 8–11 px into the
+   moss); a ledge shows a thin one. Cut at the fighters' depth, the ledges' platform bands fell under their moss
+   (caps 0.17–0.22, darker than the stone). Rule: a ledge's line sits at most 3 px into its moss.
+4. **Measure a floating ledge on its own moss, the ground on the lowest run.** The first moss from the top under a
+   floating ledge is the ledge's; the moss of the lowest solid run is the ground's. Using one for both put the
+   castle's ledge bands on the bridge. Rule: `moss_top` for ledges, `ground_moss_top` for the ground, the
+   district's ledge ranges bridged.
+5. **The moon finder took a ghost.** The brightest green-ish pixels of a concept include the cyan ghosts. Rule:
+   pale green (green over blue and red) and the largest blob.
+6. **A smoothly filled hole shows where the hole was.** A blur fill of the lifted moon would read as a blank patch
+   in every district that hangs its moon elsewhere. Rule: refill with the plate's own clouds from beside it,
+   shifted and matched to the ring round the hole.
+7. **A piece cut by a band leaves fragments and a seam.** Taking a ledge's walkable band out of the Walk run left
+   thin strips above and below it as separate pieces, and in the engine a dark line where band and body met (both
+   cut rows resampled half transparent). Rule: one piece per owner (ledge, bank) and the band 3 px deeper than the
+   hole it leaves.
+8. **A broad colour test meant for sprigs recolours violet stone.** Hue 290–360 caught the castle masonry's
+   purple courses (44 000 px of the wall block). Rule: the sprig test is for scenery, platforms and terrain
+   bodies only, from hue 305; masonry takes the vines' own hot pink only.
+9. **A free sheet is not one scale** (see Sizes above): fit each piece to its in-place twin or a stated size.
+10. **A band's foot is a ruled line.** Far and middle bands end in a straight edge where the run stopped; a
+    near piece whose foot the concept hid ends flat in mid-air. Rule: fade a band's foot over 1 m and a flat-cut
+    foot over 0.6 m.
+
+## Open
+
+- **Part 2** — dress L1, S1, H1, X1 and B1 once the greyboxes land (`kh_dress.py` is ready: sets, kit places,
+  modules; the dressing adds no collider: Decoration art over the greybox, which keeps its shapes).
+- For the lead/owner: the banners' hue; the free pieces' sizes; the root step's width; the masonry's stone size;
+  the far water of the Mire.
+- The kit maps are dev maps; no pool deals them.
+
+## Checks (on the final kit, scratch HOME, one at a time)
+
+`dotnet build Fableland.csproj`: 0 warnings, 0 errors. `MapCreation/MapContentCheck`: OK (4605 checks, 441 tile
+kinds; the three kit maps sealed, built and probed: castle 91 objects · 17 shapes, mire 64 · 25 (+175 terrain),
+wood 40 · 25 (+432 terrain); every `WaterFx` kind compiles). `MapCreation/ObjectEditorCheck`: OK (111 checks).
+`MapCreation/ColliderStudioCheck`: OK (27 checks). `Run/RunWalkCheck`: OK (2163 checks, 8 worlds).
+`Testing/TestingCheck`: OK (90 checks).

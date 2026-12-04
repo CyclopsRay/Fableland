@@ -1,0 +1,19 @@
+{
+  "id": "platform.khc_hoarding",
+  "displayName": "Castle Hoarding",
+  "role": "Platform",
+  "footprint": {
+    "w": 6,
+    "h": 4
+  },
+  "fillFootprint": false,
+  "prompt": "Kingdom of Horror, the castle district: a stone bridge over lava between the castle's tower and its great wall. SUBJECT: A free-standing timber hoarding: its plank deck is the walking line (one-way), legs and braces under it.",
+  "source": "KHC-KH-CASTLE-PIECES",
+  "model": "GPT Image 2.5. The Castle's seven sheets on Tripo Studio web (its last 140 credits, 20 a picture, 2026-12-04); the other eighteen through OpenAI's API (sunburst; xhigh for the eleven in-place layer runs, high for the seven free sheets): $1.26 of the owner's $5.",
+  "layer": "Near",
+  "concept": "KHC-KH-CASTLE-A",
+  "pipeline": "Tools/realm_art/kh_kit.py",
+  "cellMeters": 1,
+  "tileSet": "kh",
+  "kit": "Castle"
+}

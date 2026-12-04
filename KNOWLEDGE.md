@@ -200,6 +200,43 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Cutting a painted kit — ten caveats (v0.17.14, the `kh-kit` session, landed: the Kingdom of Horror's kit, `Tools/realm_art/kh_kit.py`)
+
+- **A strict magenta key with a hole rule erases dark crimson.** Symptom: `vk_castle.magenta_strict` drops a pixel whose
+  green is under 0.55 × min(red, blue) as "magenta between strokes"; the castle's banners (about 0.6, 0.1, 0.2) are
+  exactly that. Rule: for a palette that owns crimson and violet, key by distance to #FF00FF alone, un-mix the edge, and
+  print what the key kept (`kh_kit.key_strict`, `key_check`). Why: a hole test cannot tell dark crimson from magenta
+  seen through a stroke.
+- **The walking line from the fighters: a plain picture difference is fooled.** Symptom: comparing the concept with the
+  Walk run (fighters painted out) found the feet 10–60 px too low: the run repaints the stone under the moss and the
+  concept lights it with lava. Rule: find the boots — near-black rows inside the light moss band, from the moss's top
+  down, ending at the first two empty rows (`walking_line`). Why: the moss is the one band where a fighter's dark boots
+  stand out from both pictures.
+- **The fighters' sink is not a ledge's.** Symptom: the ground shows a deep three-quarter top (feet 8–11 px into the
+  moss), a ledge a thin one; cut at the fighters' depth, the ledges' platform bands fell under their moss (caps
+  0.17–0.22, darker than the stone). Rule: a ledge's line sits at most 3 px into its moss.
+- **Measure a floating ledge on its own moss, the ground on the lowest run.** Symptom: using one measure for both put the
+  castle's ledge bands on the bridge. Rule: `moss_top` for ledges (the first moss from the top under a floating ledge),
+  `ground_moss_top` for the ground (the moss of the lowest solid run), the district's ledge ranges bridged.
+- **The moon finder took a ghost.** Symptom: the brightest green-ish pixels of a concept include the cyan ghosts. Rule:
+  pale green (green over blue and red) and the largest blob.
+- **A smoothly filled hole shows where the hole was.** Symptom: a blur fill of the lifted moon read as a blank patch in
+  every district that hangs its moon elsewhere. Rule: refill with the plate's own clouds from beside it, shifted and
+  matched to the ring round the hole.
+- **A piece cut by a band leaves fragments and a seam.** Symptom: taking a ledge's walkable band out of the Walk run left
+  thin strips above and below it as separate pieces, and in the engine a dark line where band and body met (both cut
+  rows resampled half transparent). Rule: one piece per owner (ledge, bank) and the band 3 px deeper than the hole it
+  leaves.
+- **A broad colour test meant for sprigs recolours violet stone.** Symptom: hue 290–360 caught the castle masonry's
+  purple courses (44 000 px of the wall block). Rule: the sprig test is for scenery, platforms and terrain bodies only,
+  from hue 305; masonry takes the vines' own hot pink only.
+- **A free sheet is not one scale.** Symptom: one scale per sheet made a gravestone as tall as a tree. Rule: fit each
+  free piece to its in-place twin (the lantern pole to the Mire's own pole, 5.97 m; masonry by its stone courses) or to a
+  stated size. Why: a free sheet paints each piece at whatever fills its cell.
+- **A band's foot is a ruled line.** Symptom: far and middle bands end in a straight edge where the run stopped, and a
+  near piece whose foot the concept hid ends flat in mid-air. Rule: fade a band's foot over 1 m and a flat-cut foot over
+  0.6 m.
+
 ### The Kingdom of Horror's greybox maps — seven caveats (v0.17.13, the `kh-greybox` session, landed; the first shipped Vine Zones)
 
 - **A jump's feet rise 8.27 m, not 8** (designed against). Symptom it would have had: an 8 m haunted tree or an 8 m vine
