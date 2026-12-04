@@ -268,7 +268,7 @@ invulnerable through the burst; whether a dedicated burst clip should replace th
 
 | Parameter | Value |
 |-----------|-------|
-| Move speed | 8 m/s |
+| Move speed | 10 m/s (`body.moveSpeedMps` in her numeric file; the owner kept the game's 10 over this GDD's old 8, 2026-12-04) |
 | Air control | 1 (full) |
 | Jump height | 12 m |
 | Time to apex | 0.8 s |

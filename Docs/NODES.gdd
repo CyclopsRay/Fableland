@@ -168,8 +168,8 @@ recruited during the run:
 | VanillaKindom (VK) | Pomegraknight — every run's starter today |
 | Kingdom of Horror (KH) | PumpKing |
 | The Forgotten (TF) | Pixolotl |
-| Starland (SL) | Cleopastar — **provisional**: her GDD says the Palace of LOOING; her effects and sounds already wear Starland's medium (TBD #37) — one home per fighter |
-| Banboo Maze (BM) | Sifu Pangda — **provisional**: his GDD says Gui Lin, which has no world (TBD #38, #19) |
+| Starland (SL) | Cleopastar — confirmed by the owner (2026-12-04: "Cleo in starland"; was TBD #37) — one home per fighter |
+| Banboo Maze (BM) | Sifu Pangda — confirmed by the owner (2026-12-04: "Sifu in Wu Lin", the realm's Wulin; was TBD #38, #19) |
 | HollowCastle, TheDeserted, Palace of LOOING | nobody yet — their 4-1 recruits nobody |
 
 A run draws four worlds besides its home from the seven others, and only three of those
@@ -948,8 +948,8 @@ shape the variant is part of TBD #63 (rotation as meta-progression).
   not in) ended: recruiting changed nothing while it lasted (audit v0.11.1 #10, TBD #29). The
   recruit belongs to the realm, not to the boss kit, so the stand-in PumpKing recruits each
   realm's own protagonist while the other kits are built; three worlds have nobody yet. Homes
-  are world data; Cleopastar → Starland and Sifu Pangda → Banboo Maze follow the provisional
-  calls her effects and his sounds already make (TBD #37, #38).
+  are world data; Cleopastar → Starland and Sifu Pangda → Banboo Maze followed the provisional
+  calls her effects and his sounds already made (TBD #37, #38); the owner confirmed both on 2026-12-04.
 - **(v0.12.9) A recruit takes an empty team slot, at full HP, with the shared Blessings.** The
   GDD said "added to the bench"; with a team of one that meant a detour to a shelter before the
   newcomer could fight. "Does not exceed the party cap" is kept: a full team benches them.

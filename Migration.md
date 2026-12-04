@@ -9,6 +9,19 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.1** — **The owner's answers to the v0.16 review page: the design docs follow the game** (2026-12-04).
+  16 of the 17 `v16-*` decisions are answered; `v16-offering` has no answer, so the Offering stays. The seven places
+  where a GDD and the game disagreed are settled in the docs:
+  - Pomegraknight walks 10 m/s (`Pomegraknight.gdd`).
+  - The homes are the game's: Cleopastar in Starland, Pixolotl in The Forgotten, Sifu Pangda in Banboo Maze · Wulin
+    ("Sifu in Wu Lin"). Their GDDs, `NODES.gdd`, `MapGDD.md`, `Feedback.gdd`, `VFX.gdd` and `Audio.gdd` say so, and the
+    TBD registry's #19 (the realm half), #24, #37, #38 and #48 are resolved.
+  - The Forgotten Kashaya's passive is the game's extra 50 %, not thorns (`ITEMS.gdd` §7.10); the Weird Mushroom's (f)
+    rolls as (e) (§7.13).
+  - The seagull's poop works from level 1 (`FOES.gdd` §2).
+  - Māra's Hand of the Wheel never comes in the Humans' or the Gods' realm (`Mara.gdd` §6), and his Offering stays (§7.5).
+  The dictionary's part of the answers (one law for every entry, its pictures, the enemy lore cut, the boss crab) is
+  with the `dictionary` session. No code changed.
 - **0.17.0** — **v0.16 closed** (2026-12-04; the owner: "After changing everything, turn to ver 0.17"). `HANDOFF.md` §0
   rewritten as "Start here — v0.17.0": what the v0.17 brief changed, the decisions taken where it left room, where the
   work is (not pushed), what is open; the v0.15–v0.16 line moved to §0a, v0.14 to §0b, v0.13 to §0c. Every check green

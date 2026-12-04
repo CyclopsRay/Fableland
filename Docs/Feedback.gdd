@@ -460,8 +460,8 @@ and dust, splashes, ambience and hazards the realm's (R2 §4.5–4.6).
 | Pomegraknight | VK Beach — storybook watercolour | from her GDD |
 | PumpKing | Dark Wood — scratchboard | from his GDD |
 | Pixolotl | Forgotten City — pixel art | from the style bible |
-| **Cleopastar** | **Starland (SL) — flat poster** | **provisional** — her GDD says the Palace of LOOING |
-| **Sifu Pangda** | **Banboo Maze (BM) — freehand ink** | **provisional** — his GDD says Gui Lin, which has no world yet |
+| **Cleopastar** | **Starland (SL) — flat poster** | confirmed by the owner, 2026-12-04 ("Cleo in starland") |
+| **Sifu Pangda** | **Banboo Maze (BM) — freehand ink** | confirmed by the owner, 2026-12-04 ("Sifu in Wu Lin", the realm's Wulin) |
 
 ---
 
@@ -518,3 +518,4 @@ feel  the bus        14000 cues raised with the feel director listening (shake, 
 | 2026-11-25 | **Provisional:** Cleopastar's style follows Starland, Sifu Pangda's follows the Banboo Maze | Needed now by the VFX and audio teams; **the owner has not confirmed either** |
 | 2026-11-25 | Noted, not changed: a dashing seagull usually lands its 20-damage contact hit a tick before its 50-damage dash hit, and the i-frames eat the dash | Found by the check; contact is tested before skills each tick. A FOES balance question |
 | 2026-11-29 | A stunned fighter plays its `stun` clip; a hit-stop still holds the frame; a stun with less than 0.3 s left after the stop holds it too | The owner's pick ("Play the stun clip"). A frame held for up to 1 s looks like a frozen game; a hit-stop of 50–150 ms reads as impact. 0.3 s is three frames of a 10 fps loop, the fewest that read as a sway (`Docs/Art/RikaAnimation.md` §8). Foes keep the held frame: none has a stun clip |
+| 2026-12-04 | **Confirmed by the owner:** Cleopastar's home is Starland ("Cleo in starland") and Sifu Pangda's is Banboo Maze · Wulin ("Sifu in Wu Lin"), so the provisional styles of 2026-11-25 stand | The v0.16 review page, decision `v16-homes`; their GDDs now say so |

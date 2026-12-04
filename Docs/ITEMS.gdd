@@ -18,8 +18,9 @@ one held slot, and Transportation-Hub equipment management.
 > it lies (passive-only runtimes). Since **v0.12.10** the hub's room has a **plantation** and an
 > **enchanting altar** station (`PlantationPanel`, `EnchantPanel`), and since **v0.12.12** THE
 > VOID's skill darkens a fight (`VoidBlindness`, on the Black Prison's sight cap). **Still open:**
-> the phantom's BOSS fight (a −25 % HP touch stands in), rolled inheritance (60–140 %) on
-> harvests, and the mushroom's outcome (f). Each is marked below.
+> the phantom's BOSS fight (a −25 % HP touch stands in) and rolled inheritance (60–140 %) on
+> harvests. The mushroom's outcome (f) rolls as (e), as the owner kept it (2026-12-04). Each is
+> marked below.
 >
 > *(v0.10.0: every held item is an instance with persistent day/second cooldowns; FanChen's
 > Heart, Yukai's Rope, The Forgotten Kashaya, Pome's Bravery and Pome's Seed live; TwistedReality
@@ -490,7 +491,7 @@ each status application received by the holder, not once to the aggregate stack.
 |-------|-------|
 | Domain | Combat |
 | Lifecycle | Static |
-| Passive | On a **melee attack hit**: bounce back **50% of post-mitigation damage** dealt to the target (thorns/reflect). |
+| Passive | On a **melee attack hit**: the target takes an extra **50% of the post-mitigation damage** the hit dealt. *(This GDD once had thorns here, "bounce back 50 %"; the owner kept the game's extra damage, 2026-12-04.)* |
 | Skill | **Combat.** Knock back all enemies within 4 m. Deals **10 damage**. |
 | CD | 15 s (second-based) |
 | Tags | — |
@@ -559,7 +560,7 @@ each status application received by the holder, not once to the aggregate stack.
 | (c) | 18% | Movement speed +300% for one day |
 | (d) | 18% | Jump height +300% for one day |
 | (e) | 18% | Gain an extra 20% HP (stacks with the initial +20%; permanent) |
-| (f) | 10% | The protagonist who ate it can carry **one extra wonder item** (held slot +1, permanent) |
+| (f) | 10% | *Not built: rolls as (e), as the owner kept it (2026-12-04).* The design: the protagonist who ate it can carry **one extra wonder item** (held slot +1, permanent) |
 
 > All mushroom effects — the initial +20% and every outcome — apply to the **eater
 > only**. Outcomes (b)/(c)/(d) last the entire next day and are intended at full

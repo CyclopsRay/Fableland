@@ -47,7 +47,7 @@ numbers on old verbs, it's a skin, not a character.
 
 | World | Palette | Landmark / terrain identity | Gimmick |
 |-------|---------|------------------------------|---------|
-| **Gui Lin** (owed to Pangda — TBD #19) | ink-wash green/grey | broken moon bridge / mist sea | Mist: nodes hide their type icon until adjacent (mist-of-war *inside* a revealed world). |
+| **Gui Lin** (once owed to Pangda — TBD #19; the owner put him in Banboo Maze · Wulin, 2026-12-04, so it is a free idea) | ink-wash green/grey | broken moon bridge / mist sea | Mist: nodes hide their type icon until adjacent (mist-of-war *inside* a revealed world). |
 | **Kingdom of Horror** (owed to PumpKing — TBD #20) | orange/black on the overworld; **blue, red, yellow in combat** | scarecrow effigy / graveyard marsh | Day/night flip: its nodes are stronger-but-richer if entered on even days. *(Combat realm built in v0.10.9 — the Dark Wood, scratchboard: style bible §7A. The overworld side on this row is still an idea.)* |
 | **The Forgotten** (owed to Pixolotl — TBD #24) | violet stone, swamp green, thin neon | a pyramid with a working lens in its serpent's eye / canals | A city everyone takes for a ruin that is in fact highly developed. Idea for the overworld: its nodes show as *ruins* (no type icon, no reward preview) until one has been conquered — then the whole realm's lights come on. *(Combat realm built in v0.10.9 — the Forgotten City, pixel art: style bible §7B.)* |
 | **Night-Market of Wan** (Bobaba) | neon on dark | overturned food cart / lantern river | Trading world: extra VOID traders, joustable food-stall champions, prices haggled via a minigame. |

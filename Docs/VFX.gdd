@@ -141,8 +141,8 @@ colours of its own.
 | `pomegraknight` | watercolour | ruby wash `#CF3F5C`, deep rim `#8E1F3C`, cream | from her GDD |
 | `pumpking` | scratchboard | yellow `#FFD23F` (gives light), pale yellow, moon blue | from his GDD |
 | `pixolotl` | pixel | her pink `#FF8FCF` / `#D9589F`, neon cyan | from the style bible |
-| `cleopastar` | poster | gold `#FBE08A` / `#D9A441`, teal | **provisional** (Feedback.gdd §8) |
-| `sifu_pangda` | ink | burnt ink, heavy ink, ink green | **provisional** |
+| `cleopastar` | poster | gold `#FBE08A` / `#D9A441`, teal | confirmed 2026-12-04 (Feedback.gdd §8) |
+| `sifu_pangda` | ink | burnt ink, heavy ink, ink green | confirmed 2026-12-04 |
 | `crab` · `seagull` · `boss_crab` | watercolour | crab orange · feather cream and grey · deep red | VK natives |
 | `VK` `SL` `BM` `HC` `TD` `PL` `KH` `TF` | watercolour · poster · ink · realism · linocut · gongbi · scratchboard · pixel | — | the tag of `arena.enter` |
 | `CC` · `VOID` / `Z6` | enamel · void | — | Cloud Court has no world (§9). *As merged (v0.11.6) no arena reached either row: since v0.11.3 the Cloud Court map announces `PL` (gongbi) — TBD #50, still open* |
@@ -183,7 +183,7 @@ scratched arc per shield stack; Soul Form scratches the body out bottom-up and l
 pale-blue outline; as BOSS his tells and glow turn **red** (the danger code — the telegraph
 row already does this).
 
-**Cleopastar · poster (provisional) — wired in v0.15.5** (rows for every cue; the sun, the blackhole's lens, the white hole, the laser and the exit starlight are drawn live; the table is in `Cleopastar.gdd` "Feedback"; Apep's Maw below is now the Eye of Ra). *Round 2:* `s2.shot` (a glint as Shift shoots the sun; the sun draws its own comet's tail), the `s2.graze` hit (a small light spark), the laser drawn both ways, Heliacal Rising's ring at 2 m; the Duat's inside (round 3) is a live view at 30 % of the screen framed by 21 delayed edge stripes a side, paved over the screen (`CleoDuatMirror`). *Direction as first written:* Star Shot is a gold
+**Cleopastar · poster (confirmed 2026-12-04) — wired in v0.15.5** (rows for every cue; the sun, the blackhole's lens, the white hole, the laser and the exit starlight are drawn live; the table is in `Cleopastar.gdd` "Feedback"; Apep's Maw below is now the Eye of Ra). *Round 2:* `s2.shot` (a glint as Shift shoots the sun; the sun draws its own comet's tail), the `s2.graze` hit (a small light spark), the laser drawn both ways, Heliacal Rising's ring at 2 m; the Duat's inside (round 3) is a live view at 30 % of the screen framed by 21 delayed edge stripes a side, paved over the screen (`CleoDuatMirror`). *Direction as first written:* Star Shot is a gold
 hairline and a four-point pop, stamping a shrinking diamond every 2 m instead of a trail;
 the explosion is a flat disc with a star cut out (the poster's burst core already is);
 Apep's Maw is a black disc in a teal/gold rim whose pull ring contracts in four hard steps —
@@ -194,7 +194,7 @@ highlight cluster; a pop is ring → 8 arcs → 8 pixels at 12 fps; RANIBOBER te
 ±2 px per rewind step and arrives in an expanding **square** outline; afterimages are 1-bit
 cyan every third step.
 
-**Sifu Pangda · ink (provisional) — generic today.** *Direction:* Fuhu Palm is one bold dab
+**Sifu Pangda · ink (confirmed 2026-12-04) — generic today.** *Direction:* Fuhu Palm is one bold dab
 at the far edge of his box with a flying-white tail from the hand; Tiger Kick's windup marks
 the true box with dry-brush corners (the ink telegraph already draws those) and releases as
 one sweeping stroke; the Chi shield is an **enso** whose thickness is the shield (the ink

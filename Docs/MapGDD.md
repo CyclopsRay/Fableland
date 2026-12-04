@@ -59,12 +59,12 @@ since v0.11.0; whether she becomes a starter there is still TBD registry #24.)
 
 | World            | Abbr | Palette       | In the pool since | Home protagonist (v0.12.9) |
 |------------------|------|---------------|-------------------|----------------------------|
-| Starland         | SL   | orange        | the start | Cleopastar — *provisional* (TBD #37) |
+| Starland         | SL   | orange        | the start | Cleopastar (confirmed 2026-12-04) |
 | HollowCastle     | HC   | grey          | the start | — |
 | VanillaKindom    | VK   | pink          | the start | Pomegraknight |
 | TheDeserted      | TD   | sandy yellow  | the start | — |
 | Palace of LOOING | PL   | purple        | the start | — |
-| Banboo Maze      | BM   | dark green    | the start | Sifu Pangda — *provisional* (TBD #38) |
+| Banboo Maze      | BM   | dark green    | the start | Sifu Pangda (confirmed 2026-12-04; the realm's Wulin) |
 | Kingdom of Horror | KH  | danger red    | v0.11.0 — PumpKing's home | PumpKing |
 | The Forgotten    | TF   | canal jade    | v0.11.0 — Pixolotl's home | Pixolotl |
 | **The VOID / dark zone** | **XX** | **black** | — | — |

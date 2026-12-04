@@ -51,7 +51,9 @@ defenders — `MapGDD.md` §8a anti-stagnation — remains TBD and would sit on 
 type (§3–4), not chained through previous levels.
 
 "Skills unlocked" gates which abilities the foe has access to (see §3–4 per type).
-Levels 2–3 add the sight/aggro system; levels 4+ unlock active skills one at a time.
+Levels 2–3 add the sight/aggro system; levels 4+ unlock active skills one at a time. A basic
+attack is never gated: the seagull's poop, its basic attack since v0.5.3, works from level 1
+(§4; the owner kept it so, 2026-12-04).
 
 ---
 
