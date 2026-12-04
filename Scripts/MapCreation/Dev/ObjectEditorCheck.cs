@@ -546,6 +546,34 @@ public partial class ObjectEditorCheck : Node
         studio?.QueueFree();
         await Frames(1);
 
+        // ⚙ on a haunted vine (KingdomOfHorror.gdd §7.2): its settings, not a collision — with nothing of
+        // it selected, for the next copy placed, which gets them with the shape the editor draws.
+        lib.SelectRealm("kh");
+        lib.SelectPlace(ObjectLibrary.AllKey);
+        await Frames(1);
+        Expect(lib.GearOf("kh.haunted_vine") != null, "the haunted vine's tile has a ⚙ (its settings)");
+        _state.ObjectSelection.Clear();
+        Expect(lib.Configure(Kind("kh.haunted_vine")) && _editor.ObstacleSettingsPanel?.KindId == "kh.haunted_vine",
+            "the vine's ⚙ opens its settings");
+        var wanted = new Fableland.Data.ObstacleSpec { Direction = Fableland.Data.GrowDirection.Left, LengthM = 7f, ThicknessM = 2f,
+            Speed = Fableland.Data.GrowthSpeed.Fast, Grown = true };
+        _editor.ObstacleSettingsPanel?.Fill(wanted);
+        await Shot("library_gear_vine");
+        _editor.ObstacleSettingsPanel?.Apply();
+        await Frames(1);
+        PlacedObject vine = Fableland.MapCreation.Editor.Tools.ObjectTool.PlaceKind(_state, "kh.haunted_vine", new Vector2(20f * MapGrid.PixelsPerCell, 10f * MapGrid.PixelsPerCell));
+        Fableland.Data.ObstacleSpec got = vine == null ? null : ObstacleSettings.Of(vine, Kind("kh.haunted_vine"));
+        Expect(got != null && got.Direction == wanted.Direction && got.LengthM == 7f && got.ThicknessM == 2f && got.Speed == wanted.Speed && got.Grown
+               && vine.Geometry?.Size?[0] == 7f * MapGrid.PixelsPerCell,
+            $"a vine placed after its ⚙ has those settings and their shape ({got?.Direction} {got?.LengthM} m)");
+        _editor.CloseObstacleSettings();   // an open dialog would take the keys below
+        _state.Commands.Undo();
+        _state.KindSettings.Clear();
+        await Frames(1);
+        lib.SelectRealm("vk");
+        lib.SelectPlace(ObjectLibrary.AllKey);
+        await Frames(1);
+
         // The tiles place: the realm's tile kinds and its rule zones; ⚙ on a tile kind paints its area.
         lib.SelectPlace(ObjectLibrary.TilesKey);
         await Frames(1);
