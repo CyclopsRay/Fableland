@@ -72,16 +72,16 @@ public partial class SoulShape : Node2D
     /// <summary>The tail: from inside the head, back and down, tapering, its tip wavering.</summary>
     private Vector2[] Tail(Vector2 c, float r, float f)
     {
-        Vector2 along = new Vector2(-0.85f * f, 0.55f).Normalized();
+        Vector2 along = new Vector2(-0.9f * f, 0.45f).Normalized();
         Vector2 across = new(-along.Y, along.X);
         int steps = 8;
         var points = new Vector2[2 * (steps + 1)];
         for (int i = 0; i <= steps; i++)
         {
             float t = i / (float)steps;
-            Vector2 spine = c + along * (0.25f * r + 1.55f * r * t)
-                          + across * (Mathf.Sin(_time * 5f - t * 3f) * 0.22f * r * t);
-            float half = 0.62f * r * Mathf.Pow(1f - t, 1.2f) + 0.05f * r;
+            Vector2 spine = c + along * (0.15f * r + 1.9f * r * t)
+                          + across * (Mathf.Sin(_time * 5f - t * 3f) * 0.26f * r * t);
+            float half = 0.72f * r * Mathf.Pow(1f - t, 1.1f) + 0.05f * r;
             points[i] = spine + across * half;
             points[points.Length - 1 - i] = spine - across * half;
         }

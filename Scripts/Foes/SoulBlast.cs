@@ -46,7 +46,10 @@ public partial class SoulBlast : Node2D
     public override void _Ready()
     {
         _swelling = true;
+        // The foes' red tell, and its round reach as the "swell" ring (a telegraph's lane would mislead).
         CueBus.StartAt(_owner, "telegraph", this, GlobalPosition, CombatSide.Foe, variant: _level,
+            magnitude: _swellSec, ownerClass: CueOwners.Foe);
+        CueBus.EmitAt(_owner, "swell", GlobalPosition, this, CombatSide.Foe, variant: _level,
             size: Units.Px(_blast.RadiusM), magnitude: _swellSec, ownerClass: CueOwners.Foe);
     }
 

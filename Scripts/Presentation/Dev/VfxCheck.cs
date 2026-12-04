@@ -224,6 +224,7 @@ public partial class VfxCheck : Node
     {
         ("pomegraknight", CueOwners.Fighter, "ba.swing", new[] { null, "burning" }),
         ("soul", CueOwners.Foe, "haunt", null),
+        ("soul", CueOwners.Foe, "swell", null),
         ("soul", CueOwners.Foe, "s1.breath", null),
         ("soul", CueOwners.Foe, "s2.burst", null),
         ("pomegraknight", CueOwners.Fighter, "s1.cast", null),

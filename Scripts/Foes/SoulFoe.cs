@@ -151,7 +151,9 @@ public partial class SoulFoe : BaseFoe
         _swelling = true;
         _swellLeft = N.Skill2.SwellSec;
         IntentVel = Vector2.Zero;
-        SetTelegraphTint(new Color(1f, 0.3f, 0.3f), N.Skill2.SwellSec, Units.Px(N.Blast.RadiusM));   // the foes' red tell
+        // The foes' red tell; its reach is a circle, not a lane, so it is shown by the "swell" ring.
+        SetTelegraphTint(new Color(1f, 0.3f, 0.3f), N.Skill2.SwellSec);
+        CueBus.Emit(this, "swell", variant: CurrentLevel, size: Units.Px(N.Blast.RadiusM), magnitude: N.Skill2.SwellSec);
     }
 
     private void TickSwell(float dt)

@@ -604,6 +604,7 @@ public static class VfxTable
 
         // ── The soul (KingdomOfHorror.gdd §4): it sinks into its victim; its one blast, both skills' ──
         .Add("soul", "haunt", new VfxDef { Id = "soul_haunt", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.6f, Element = VfxElement.Smoke, Priority = VfxPriority.Confirm, Flags = VfxFlags.Reverse })
+        .Add("soul", "swell", new VfxDef { Id = "soul_swell", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Danger, OwnerColours = false, Priority = VfxPriority.Critical, Flags = VfxFlags.Reverse })   // its blast's reach, closing in
         .Add("soul", "s1.breath", SoulBlastDef)
         .Add("soul", "s2.burst", SoulBlastDef)
 

@@ -511,7 +511,8 @@ public partial class SoulCheck : Node2D
             float trigger = M(Nums.Skill2.TriggerGapM);
             Expect(swelled && gap <= trigger + 0.01f && gap >= trigger - M(Nums.Chase.SpeedMps) * Tick - 0.01f,
                 $"burst: chasing, it stops to swell {Nums.Skill2.TriggerGapM} m from her body (gap {Mm(gap)} m)");
-            Expect(Count(_starts, "soul", "telegraph") == 1, "burst: the swell raises the foes' telegraph");
+            Expect(Count(_starts, "soul", "telegraph") == 1 && Count(_cues, "soul", "swell") == 1,
+                "burst: the swell raises the foes' telegraph, and one 'swell' to its blast's reach");
             float hp = player.CurrentHP;
             Vector2 held = soul.GlobalPosition;
             int ticks = 0;   // the tick its swell began
@@ -689,15 +690,29 @@ public partial class SoulCheck : Node2D
         arena.DebugCombatMapPath = ProjectSettings.GlobalizePath("res://Maps/horror_pumpkings_castle.json");
         arena.PreCombatCountdownSeconds = 900f;   // nothing spawns while we compose
         AddChild(arena);
-        if (GetNodeOrNull("/root/DebugManager") is CanvasItem debug) debug.Visible = false;
+        if (GetNodeOrNull("/root/DebugManager") is CanvasLayer debugLayer) debugLayer.Visible = false;
+        else if (GetNodeOrNull("/root/DebugManager") is CanvasItem debug) debug.Visible = false;
         await Frames(20);
+        if (arena.GetNodeOrNull("Hud") is CanvasLayer hud) hud.Visible = false;   // no countdown over the pictures
         CharacterController player = CharacterController.LocalPlayer;
         player.SetInvincible("check", true);
+        player.ShowDebugRanges = false;
+        player.QueueRedraw();
+        // Twice as close as the game's view, so a 1 m soul reads in a picture.
+        if (player.GetNodeOrNull<Camera2D>("Camera2D") is Camera2D eye) eye.Zoom = Units.ViewZoomVector * 2f;
         _stage = arena.Entities;
         Vector2 her = player.GlobalPosition;
 
-        // 1. Through a wall: the nearest solid face at her height, with the soul half inside it.
-        Vector2 wall = FindWall(her) ?? her + new Vector2(M(5f), M(0.9f));
+        // 1. Through a wall: the nearest solid face level with her (she steps up to it), the soul half inside it.
+        Vector2? face = FindWall(her);
+        Vector2 wall = face ?? her + new Vector2(M(4f), M(1f));      // none: half sunk in the floor beside her
+        if (face is Vector2 found)
+        {
+            float side = Mathf.Sign(found.X - her.X);
+            player.GlobalPosition = new Vector2(found.X - side * M(4f), her.Y);
+            await Frames(40);                                            // the camera follows her there
+            her = player.GlobalPosition;
+        }
         SoulFoe drifting = Soul(wall, 1, seed: 5);
         await Frames(30);
         drifting.GlobalPosition = wall;
@@ -716,19 +731,19 @@ public partial class SoulCheck : Node2D
         player.SetInvincible("check", false);
         SoulFoe burster = Soul(her + new Vector2(M(5f), -M(1f)), 6, seed: 13);
         await Until(() => burster.Swelling, 240);
-        await Until(() => !Alive(burster) || burster.SwellLeft <= Nums.Skill2.SwellSec * 0.35f, 120);
+        await Until(() => !Alive(burster) || burster.SwellLeft <= Nums.Skill2.SwellSec * 0.55f, 120);   // its ring still closing
         await Shot("soul_swelling");
         await Frames(30);
         arena.QueueFree();
         await Frames(4);
     }
 
-    /// <summary>The nearest point of solid ground level with <paramref name="from"/>, left or right, within 15 m.</summary>
+    /// <summary>The nearest point of solid ground level with <paramref name="from"/>, left or right, within 60 m.</summary>
     private Vector2? FindWall(Vector2 from)
     {
         PhysicsDirectSpaceState2D space = GetWorld2D().DirectSpaceState;
         var query = new PhysicsPointQueryParameters2D { CollisionMask = 1u << (Units.LayerGround - 1), CollideWithBodies = true, CollideWithAreas = false };
-        for (float m = 2f; m <= 15f; m += 0.25f)
+        for (float m = 2f; m <= 60f; m += 0.25f)
         {
             foreach (float side in new[] { 1f, -1f })
             {

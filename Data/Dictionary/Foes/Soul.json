@@ -6,7 +6,7 @@
   "altNames": [],
   "epithet": "",
   "summary": "A flying soul of the Kingdom of Horror: it drifts through ground and walls, and whoever it touches is haunted, hurt and stunned.",
-  "description": "Souls fly without gravity, and nothing stops them: not the ground, not a wall, not a vine. Each drifts about the place it appeared, its haunt. One that touches you sinks into you: it hurts, stuns you for {haunt.stunSec}, and is gone, which earns you nothing.\n\nOnce they can see, they chase you through anything, almost as fast as anyone can run. The strongest burst: destroyed, one swells and blows up where it died, so kill it at arm's length; the worst stop beside you, swell red and burst.",
+  "description": "Souls fly without gravity, and nothing stops them: not the ground, not a wall, not a vine. Each drifts about the place it appeared, its haunt. One that touches you sinks into you: it hurts, stuns you for {haunt.stunSec}, and is gone, which earns you nothing.\n\nOnce they can see, they chase you through anything, faster than almost anyone can run. The strongest burst: destroyed, one swells and blows up where it died, so kill it at arm's length; the worst stop beside you, swell red and burst.",
   "lore": "",
   "status": "prototype",
   "numbers": "Foes/Soul",
