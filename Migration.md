@@ -9,6 +9,13 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.15** — **The second round's records** (2026-12-04; documents only). `HANDOFF.md` §0 and the lead's hand-off file
+  (§8) say what landed (v0.17.12 the merge and the naming scheme, v0.17.13 the greyboxes, v0.17.14 the kit), what the
+  `kh-kit` session was told for its Part 2 (dress the five maps, one commit per map; three changes to the kit; the
+  seventeen new sheets as variants; its four sets one realm by data), and the sprites follow-up for `kh-vines`, written
+  and not yet sent. The 25 checks on the joined build: 24 green, and `RunWalkCheck` red on one line until The Hollow Yard
+  is dressed (a high-ground map must be a castle map). `PixolotlAnimCheck` is a timing check: it failed once under load
+  and passes alone.
 - **0.17.14** — **The Kingdom of Horror's kit, cut from its paintings** (2026-12-04; the `kh-kit` session, Opus 5.5, branch
   `claude/kh-kit-922e9f`, its Part 1). **`Tools/realm_art/kh_kit.py`** cuts the twenty-four kept pictures into the kit:
   the shared sky with its moon lifted out (each district hangs it where its concept does); per district a backdrop set

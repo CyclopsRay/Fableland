@@ -251,3 +251,75 @@ owner's call.
 **Still to start:** a session that wires the vine, tree and pumpkin sprites (`KHC-KH-VINE`, `KHC-KH-TREE`,
 `KHC-KH-PUMPKIN`) into `Scripts/Obstacles/` in place of the shapes code draws: stems that stack to any length and
 thickness, the tree's three faces by state, the pumpkin by ripeness, the ripe face hot pink.
+
+## 8. The second round's landings (2026-12-04, about 22:30 local) and what runs next
+
+All three sessions reported; their branches merged into the lead branch with no conflict:
+- **v0.17.12** `kh-merge` — the pool of seven, HollowCastle retired, the castle district, the naming scheme and seventeen
+  fine-grained piece sheets. **The owner typed into that session** after its first report: *"Sure standardize the naming
+  scheme and don't need to implement other realms yet. If we have credits try to fine grainedly generate other assets"*.
+  That is why it did more than its brief; both are recorded in `KingdomOfHorror.gdd` §2.1, §13 and
+  `KingdomOfHorrorMaps.gdd` §4.3.
+- **v0.17.13** `kh-greybox` — the four maps and `KhMapsCheck`.
+- **v0.17.14** `kh-kit` Part 1 — the cutter, the kit, three kit maps.
+
+**Running:** `kh-kit` Part 2 (told at 22:50 local): merge the lead branch, change three things in the kit (no ruled line
+on low caps; a lava fall that pours from a spout and is not a rectangle; the Mire's back water), cut the seventeen new
+sheets as variants, follow the naming scheme, make its four sets one realm by data with the castle's medium on the
+Castle's set, then dress The Hollow Yard, The Drowned Path, The Hanging Wood, PumpKing's Castle and From Mire to Gate in
+that order, **one commit per map**, pictures in `Docs/_handoff/kh-kit/dressed/`. The 5-hour usage window stood at 75 %
+(resets 01:50 local), so it may be cut off mid-way: it carries on from its hand-off when next woken.
+
+**Not sent yet (held for the usage window): the sprites follow-up, for `kh-vines`**
+(`local_434a99cc-6551-4c19-ac04-e48a20f07177`, which wrote the obstacles). Send it word for word:
+
+> A follow-up on your obstacles: their painted sprites are ready, and the lead asks you to wire them in place of the
+> shapes code draws. First merge the lead branch `claude/v0-15-protagonist-perf-737039` into yours: it holds your work as
+> landed (v0.17.8), the soul, the world merge, four new maps and the painted kit.
+>
+> **The sheets** (full size in `/Users/cyclops/fableland/ArtOriginals/`, found by `Tools/art_originals.py`; read there,
+> never write there; transparent PNGs, their alpha is the cut-out; what each holds: `Tools/realm_art/kh_layers_prompts.json`
+> and `Docs/KingdomOfHorrorMaps.gdd` §4.2):
+> - `KHC-KH-VINE`: a slim stem and a thick braided stem, each running top to bottom and cut straight so copies stack; a
+>   root clump; a tip with a closed bud; a cut stump; three thorn clusters.
+> - `KHC-KH-TREE`: one haunted tree four times: asleep (eyes shut), awake (magenta eyes, a jagged mouth), angry (eyes and
+>   mouth wide), cut down (its stump).
+> - `KHC-KH-PUMPKIN`: unripe (green), ripening (a faint face), ripe (its face lit hot pink), flying, spinning, smashed.
+>
+> **Build:**
+> 1. A small cutter, `Tools/realm_art/kh_sprites.py`, that cuts the three sheets into sprites under
+>    `Assets/Sprites/Obstacles/` (64 px per metre at the size each is drawn in the game; the stems made seamless end to
+>    end), and writes a contact sheet.
+> 2. The vine drawn from them: the root at its root, the stem repeated along its length and scaled across to its
+>    thickness (slim under 2 m, braided from 2 m), the tip at its growing end, the cut stump while it rests; upright,
+>    sideways or hanging by rotation. The picture is sized from the same numbers as the body, so it never drifts from
+>    the hitbox, and it grows as the body grows.
+> 3. The tree: asleep while it grows back or before its fight begins, awake when grown, angry while it carries a
+>    ripening or ripe pumpkin or just after it is struck, the stump while it rests; its picture fitted to its trunk's
+>    body, the crown above the body as picture.
+> 4. The pumpkin on a vine or in a tree: unripe when it appears, ripening through the ripen time, ripe at its end,
+>    flying when shot (turned along its path), smashed where it bursts. Decide from the code whether the Black Prison's
+>    pumpkins take the same sprites (the owner approved "the Black Prison's patch gets the new look"); if PumpKing's own
+>    ult would change in a way a check or a GDD forbids, leave his as they are and say so.
+> 5. The realm's colour law: hot magenta-pink is danger only, and these sprites are what wears it. Keep the flash on a
+>    hit and the foes' red telegraph where they exist.
+> 6. No number moves: bodies, damage, timings and `Data/Balance` files are untouched; the numbers probe before and after
+>    must match.
+>
+> **Pictures** in `Docs/_handoff/kh-vines/sprites/`: a vine upright at 1 m and at 3 m thick, one sideways, one cut; the
+> tree in its four states; the pumpkin through its ripening and in flight; one capture in The Hollow Yard
+> (`Maps/kh_hollow_yard.json`) with the gate's vine.
+>
+> **Not yours:** the maps and their builders, the kit (`Tools/realm_art/kh_kit.py`; the `kh-kit` session is dressing the
+> maps), the soul (its sheet is not painted), the lead-only files.
+>
+> **Checks:** build; `Obstacles/ObstacleCheck`, `MapCreation/KhMapsCheck`, `MapCreation/MapContentCheck`,
+> `Feedback/VfxCheck`, `Feedback/FeedbackCheck`, `Bosses/BossFightCheck` alone, and the numbers probe before and after.
+>
+> **Done looks like:** commits `kh-vines (unversioned): …`; your hand-off extended with a section for this; the pictures;
+> every check green with its count. Report in at most 15 lines.
+
+**For the owner, open:** whether to retry the soul's pose sheet with milder wording; The Hollow Yard's lava fall as a
+toll on the low road; the 9 m gates and the trees' mounds (a jump rises 8.27 m); souls in The Drowned Path nest 2 m over
+its top limbs; my readings of their answers (§4); retiring the six old maps once the five are dressed and seen.
+
