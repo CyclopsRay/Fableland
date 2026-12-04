@@ -9,6 +9,18 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.13** — **The Kingdom of Horror's four new maps, as greyboxes** (2026-12-04; the `kh-greybox` session, Opus 5.5,
+  branch `claude/kh-greybox-a8c61f`). **The Drowned Path** (low ground, 64 × 26 m), **The Hanging Wood** (sea level,
+  68 × 30 m), **The Hollow Yard** (high ground, 60 × 34 m) and **From Mire to Gate** (the showcase, 72 × 40 m):
+  `Maps/kh_*.json`, built by `Tools/realm_maps/build_kh_maps.py` (one geometry function per map, an empty dressing
+  step), dealt in the Kingdom of Horror by their band and listed in Testing. Shapes only: ground, one-way limbs and
+  planks, wading water, lava, Vine Zones, vines and haunted trees placed by hand, soul nests in the air. Each has a low
+  road that cannot be passed without cutting and a high road that can. **`KhMapsCheck`** (new, 3179 checks) measures
+  every protagonist's jump (8.27 m) and run in real physics, then proves on each map that every goal is reached with one
+  jump by all five, also under eight seeds of dealt vines. What moved from the design (`KingdomOfHorrorMaps.gdd` §3.1):
+  gates and trees stand 9 m, trees on a 1 m mound; limbs that cross them a metre higher; The Hollow Yard's towers are the
+  gatehouse as built (15 m, a passage through each foot, the wall-walk at 15 m); Vine Zones stop a metre under the high
+  road. Pictures `Docs/_handoff/kh-greybox/`; hand-off `Docs/_handoff/kh-greybox.md`; seven caveats in `KNOWLEDGE.md`.
 - **0.17.12** — **The two horror worlds are one, and its names are standardised** (2026-12-04; the `kh-merge` session,
   Opus 5.5, branch `claude/kh-merge-850228`). **HollowCastle retires into the Kingdom of Horror**: `WorldDef.Pool` holds
   seven worlds; `WorldDef.Retired` keeps `HC` (name, colour, page art) with `MergedInto = "KH"`, so a save made on the

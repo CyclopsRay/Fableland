@@ -200,6 +200,37 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The Kingdom of Horror's greybox maps — seven caveats (v0.17.13, the `kh-greybox` session, landed; the first shipped Vine Zones)
+
+- **A jump's feet rise 8.27 m, not 8** (designed against). Symptom it would have had: an 8 m haunted tree or an 8 m vine
+  on a floor can be landed on, so the map's "cut it or climb" gate is hopped. Rule: an obstacle meant to be cut stands
+  9 m or more over every floor it can be approached from (a tree: on a 1 m root mound as wide as its trunk); a limb
+  that crosses over it lies a metre higher still. Why: the jump is integrated at 60 ticks a second and overshoots the
+  continuous 8 m. `KhMapsCheck` measures every protagonist's jump and run in real physics before it judges a map.
+- **A Vine Zone under a one-way limb closes the high road** (designed against). Symptom: a dealt vine grows through a
+  one-way (it stops only at solid ground) and its body is solid. Rule: keep zone cells a metre under and two over every
+  one-way top, and off every marker's body (`vine_zone(..., keep_clear)`); prove it by dealing seeds. Why: the dealer's
+  room counts only the zone's cells and the terrain; one-ways and markers are objects it does not see.
+- **Two dealt vines can box a marker in.** Symptom: KhMapsCheck: The Hanging Wood's claim (28, 3) and protect (40, 3)
+  unreachable in two seeds: vines either side left a 1.7 m pocket a 1.5 m body could not land in clear of their touch.
+  Rule: zones keep 1.5 m clear each side of a marker's point. Why: the dealer keeps two cells between its own vines,
+  not between a vine and a marker.
+- **A zone where a map has no high road can shut the spawn in.** Symptom: KhMapsCheck: in From Mire to Gate nothing past
+  the mire was reachable in three seeds of eight (a zone over the mire to h 6), then for every runner slower than 10 m/s
+  (a zone to h 2 over the banks too). Rule: where there is no high road, a zone lies mid-gap and low, so its vines are
+  always hopped from bank to bank. Why: a dealt vine takes take-off and landing room as well as height.
+- **The content check's zone probe sized dealt pieces by their art.** Symptom: MapContentCheck: "a dealt kh.haunted_vine
+  at (36,23) does not resolve or leaves its 64x26 layer", once per vine. Rule: a dealt obstacle is sized by its body, its
+  greybox geometry from its root (`CheckRuleZones`). Why: the probe was written for the Vanilla Kingdom's clouds (an art
+  box each); an obstacle has no art and the dealer lays it by its root.
+- **The map kit did not know the Vine Zone tile.** Symptom: `rule_zone`/`put` raised "unknown tile 'rule.kh_vineZone'".
+  Rule: a rule tile goes in `render_map_preview.LEGACY`, as the Cloud Zones do. Why: the kit's tile table is read from
+  art sidecars, and a rule tile has none.
+- **The pool probe cannot take a 3 m pool.** Symptom: listing The Drowned Path's gap in `ShippedPools` failed "a fighter
+  holding Up must rise from the canal's bottom — it rose 1.0 m" while the same run said "jumps out onto the bank: yes".
+  Rule: list a pool only if it is deeper than 3 m (the probe starts its swimmer a module above the bed and wants more
+  than a metre of rise). Why: it was written for the Forgotten City's 4 m canals.
+
 ### The merge of two worlds — three caveats (v0.17.12, the `kh-merge` session, landed; the owner: "we have 2 horrible realms, make them as one")
 
 - **A world leaves the pool by retiring, never by deletion** (designed in). Symptom it would have had: `WorldDef.Resolve`

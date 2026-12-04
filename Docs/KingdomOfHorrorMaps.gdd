@@ -1,8 +1,7 @@
 # Kingdom of Horror — the map pool and how its art is applied (v0.17)
 
-> **Status (v0.17.11, 2026-12-04): the kit's pictures are painted (§4.2); the merge, the four greyboxes and the cutter
-> are being built by sessions. No new map and no new art asset is in the game yet.** Today the vines and
-> the souls are plain shapes on the old, code-painted maps. This document says how the approved concepts become the
+> **Status (v0.17.13, 2026-12-04): the four new maps are in the game as greyboxes (§3.1) and the kit's pictures are
+> painted (§4.2, §4.3); the kit is being cut and laid on them.** Today the vines and the souls are plain shapes. This document says how the approved concepts become the
 > kit and the five maps, by the same rules the Vanilla Kingdom's pool was built by (`VanillaKingdomMaps.gdd` §2.1, §6;
 > `Docs/Art/RealmRepaintPipeline.md` §10; `Docs/Art/RealmStyleBible.md` §2, §8). The realm's rules are
 > `KingdomOfHorror.gdd`.
@@ -42,7 +41,8 @@ This realm's own:
   is open and souls haunt it.** A player chooses: cut through, or climb and be chased.
 - **Vines:** a Vine Zone is painted over the low places (water gaps, floors, the foot of walls) and deals different
   vines each fight. Where the map's idea needs one vine in one place, it is placed by hand. At least one vine on the low
-  road is too tall to hop (over 8 m) and so must be cut.
+  road is too tall to hop and so must be cut: **9 m or more**, because a jump's feet rise 8.27 m (measured, v0.17.13).
+  A zone stops a metre under any one-way limb and keeps 1.5 m clear of every marker.
 - **Haunted trees are the one plant that blocks:** they are obstacles (`KingdomOfHorror.gdd` §5.3), drawn with eyes.
   A tree without eyes is picture.
 - **Souls:** soul nests sit 8 m or more above the low road; crab nests on the ground.
@@ -101,6 +101,24 @@ builder fits each to its art and keeps every reach in §2 true.
 - **Nests:** crabs at x 26 and x 68; souls at (44, 20) and (60, 28).
 - **Goals:** claim at x 9, x 28, x 52, the gate court x 68 and the wall's top (61, 23); protect at x 40; destroy at
   x 19, x 44 and (53, 16). Spawn x 3.
+
+### 3.1 As built (v0.17.13, `kh-greybox`)
+
+The four maps are `Maps/kh_drowned_path.json`, `kh_hanging_wood.json`, `kh_hollow_yard.json`, `kh_mire_to_gate.json`,
+built by `Tools/realm_maps/build_kh_maps.py`. Every coordinate as built, and why each one moved, is in
+`Docs/_handoff/kh-greybox.md` §2; `KhMapsCheck` holds the geometry. What moved from the lines above:
+- **Gates and trees are 9 m**, not 8: a jump's feet rise 8.27 m. A haunted tree stands on a root mound 1 m high; the
+  limbs that cross over a tree lie a metre higher (The Hanging Wood: h 10, 13, 16; its plank h 10).
+- **The Drowned Path:** the middle h 6 limb ends at x 31 (the gate at x 33 would grow through it); the west h 12 limb
+  reaches x 32, so the high road crosses over the gate; zones top out at h 2, 5, 9, 2, each a metre under the road above
+  it; no zone on the middle bank, where the claim, the protect point and a crab nest stand.
+- **The Hollow Yard:** its towers are the gatehouse as built: 15 m, a passage 5 m high through each foot, hoardings at
+  h 5 and h 10 on the inner faces, the wall-walk at h 15 (x 12–48). The bridge's vine is the gate's vine (3 m thick,
+  fast, grown, 9 m) at x 30; the bridge's claim is at x 27 and the protect point at x 33. The lava fall hangs at x 37
+  from under the wall-walk: whoever takes the low road across the east gap is burnt. Zones: x 19–22 and x 38–41.
+- **From Mire to Gate:** a west shore x 0–4 for the spawn; two small low zones mid-gap in the mire (it has no high road,
+  so a vine there must always be hopped); a root step h 5 (x 22–26) up to the first limb at h 10; the plank at h 17.
+- **Castle stone is the `kh` set's** in the greybox (a map holds one realm's tiles); water and lava are objects.
 
 ### B1 · PumpKing's Castle (boss, 120 × 84 m)
 As built in v0.17.8 (`KingdomOfHorror.gdd` §8, §8.1): its shape does not change; it is dressed. The arrival strip and

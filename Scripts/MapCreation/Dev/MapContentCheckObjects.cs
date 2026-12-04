@@ -1144,7 +1144,19 @@ public partial class MapContentCheck
                 {
                     MapLayerData layer = doc.Layers[d.LayerIndex];
                     bool known = RuleResolver.TryFootprint(d.DefId, out int w, out int h);
-                    Expect(known && d.X >= 0 && d.Y >= 0 && d.X + w <= layer.GridW && d.Y + h <= layer.GridH,
+                    int x0 = d.X, y0 = d.Y;
+                    if (!known && d.Object?.Geometry is { Center.Length: 2, Size.Length: 2 } body)
+                    {
+                        // A dealer's obstacle (KingdomOfHorror.gdd §7.2) has no art box: its body is its greybox
+                        // geometry, laid from its root (v0.17, the first shipped Vine Zones).
+                        float cell = MapGrid.PixelsPerCell;
+                        x0 = Mathf.FloorToInt((d.Object.X + body.Center[0] - body.Size[0] / 2f) / cell + 0.001f);
+                        y0 = Mathf.FloorToInt((d.Object.Y + body.Center[1] - body.Size[1] / 2f) / cell + 0.001f);
+                        w = Mathf.RoundToInt(body.Size[0] / cell);
+                        h = Mathf.RoundToInt(body.Size[1] / cell);
+                        known = true;
+                    }
+                    Expect(known && x0 >= 0 && y0 >= 0 && x0 + w <= layer.GridW && y0 + h <= layer.GridH,
                         $"{name}: a dealt {d.DefId} at ({d.X},{d.Y}) does not resolve or leaves its {layer.GridW}x{layer.GridH} layer");
                 }
                 if (i == 0)
