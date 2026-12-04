@@ -29,6 +29,7 @@ public sealed class ObjectPalettePanel
     private readonly Control _container;
     private readonly Action<ObjectKind> _openStudio;
     private readonly Action<string> _configureTile;
+    private readonly Action<ObjectKind> _openSettings;
     private readonly string _prefsPath;
     private string _objectPlace;      // the place to go back to when Objects is picked again
     private readonly Dictionary<string, Button> _ruleTiles = new();
@@ -84,12 +85,14 @@ public sealed class ObjectPalettePanel
     /// <summary>Whether the library's tiles are on screen (the checks).</summary>
     public bool Shown => _root != null && _root.IsVisibleInTree();
 
-    public ObjectPalettePanel(EditorState state, Control container, Action<ObjectKind> openStudio, Action<string> configureTile = null)
+    public ObjectPalettePanel(EditorState state, Control container, Action<ObjectKind> openStudio, Action<string> configureTile = null,
+        Action<ObjectKind> openSettings = null)
     {
         _state = state;
         _container = container;
         _openStudio = openStudio;
         _configureTile = configureTile;
+        _openSettings = openSettings;
         _prefsPath = ProjectSettings.GlobalizePath(PrefsFile);
         Prefs = ObjectLibraryPrefs.Load(_prefsPath);
         Build();
@@ -358,7 +361,9 @@ public sealed class ObjectPalettePanel
             gear.AddThemeColorOverride("font_hover_color", new Color("F2D16B"));
             HoverName.Attach(gear, shown.Kind.IsAdapter
                 ? "Collision — this tile kind's effect area, for every tile of it"
-                : "Collision — this kind in the collider studio, for every copy of it");
+                : ObstacleSettings.Has(shown.Kind)
+                    ? "Settings — direction, length, thickness, speed, grown: the selected copies, else the next you place"
+                    : "Collision — this kind in the collider studio, for every copy of it");
             gear.Pressed += () => Configure(ShownOf(entry)?.Kind);
             gear.MouseEntered += () => ShowPreview(entry.Family, ShownOf(entry), tile);
             tile.AddChild(gear);
@@ -468,6 +473,7 @@ public sealed class ObjectPalettePanel
     public static bool CanConfigure(ObjectKind kind)
     {
         if (kind == null || kind.IsMarker) return false;
+        if (ObstacleSettings.Has(kind)) return true;   // its settings (KingdomOfHorror.gdd §7.2), not a collision
         if (kind.IsAdapter) return kind.AdapterTile != null && kind.AdapterTile.Category != TileCategory.Rule;
         return !kind.Greybox && kind.Art != null;
     }
@@ -479,6 +485,7 @@ public sealed class ObjectPalettePanel
         HidePreview();
         HideVariants();
         if (kind.IsAdapter) _configureTile?.Invoke(kind.AdapterTile.Id);
+        else if (ObstacleSettings.Has(kind)) _openSettings?.Invoke(kind);
         else _openStudio?.Invoke(kind);
         return true;
     }

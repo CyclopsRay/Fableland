@@ -126,4 +126,42 @@ public static class CombatTargets
     /// <summary>A target reference kept across frames may have been freed since.</summary>
     public static bool IsAlive(ICombatTarget target) =>
         target is GodotObject node && GodotObject.IsInstanceValid(node);
+
+    /// <summary>Is this target part of the map (a haunted vine or tree, KingdomOfHorror.gdd §5.1),
+    /// not a foe or a boss?</summary>
+    public static bool IsObstacle(ICombatTarget target) => target is IObstacleTarget;
+
+    /// <summary>
+    /// The aim assist's one rule (KingdomOfHorror.gdd §5.1): the nearest live target the given side
+    /// may hit within <paramref name="rangePx"/> of <paramref name="from"/> (by the edge of its hit
+    /// circle), where an obstacle is picked only while no foe or boss is in range. Null with nobody
+    /// in range. Every aim assist asks here, so no kit has to know what an obstacle is.
+    /// </summary>
+    public static ICombatTarget AimAssist(SceneTree tree, CombatSide attacker, Vector2 from, float rangePx)
+    {
+        ICombatTarget body = null, obstacle = null;
+        float bodyDistance = float.MaxValue, obstacleDistance = float.MaxValue;
+        foreach (ICombatTarget target in HostileTo(tree, attacker))
+        {
+            if (target.CurrentHp <= 0f || target.Invincible) continue;
+            float distance = Mathf.Max(0f, target.GlobalPosition.DistanceTo(from) - target.HitRadius);
+            if (distance > rangePx) continue;
+            if (IsObstacle(target))
+            {
+                if (distance < obstacleDistance) { obstacle = target; obstacleDistance = distance; }
+            }
+            else if (distance < bodyDistance) { body = target; bodyDistance = distance; }
+        }
+        return body ?? obstacle;
+    }
+}
+
+/// <summary>
+/// A target that belongs to the map rather than to the fight's cast: an obstacle (the haunted vine
+/// and tree, KingdomOfHorror.gdd §5.1). Every attack hits it like any enemy, but it is no foe: no
+/// kill count, no drops, outside the foe cap, and an aim assist passes it over while a foe or a boss
+/// is in range (<see cref="CombatTargets.AimAssist"/>).
+/// </summary>
+public interface IObstacleTarget : ICombatTarget
+{
 }

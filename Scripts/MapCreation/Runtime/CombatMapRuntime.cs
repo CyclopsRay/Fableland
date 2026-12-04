@@ -18,7 +18,9 @@ public static class CombatMapRuntime
 {
     private const string LogTag = "CombatMapRuntime";
 
-    public static CombatMapBuild Build(MapDocument document, Node2D world, Node2D hazards)
+    /// <param name="fight">What the fight tells the map: the foe level its obstacles have and a stream
+    /// for them (KingdomOfHorror.gdd §5.1). Null outside a fight: level 1, streams named by the objects.</param>
+    public static CombatMapBuild Build(MapDocument document, Node2D world, Node2D hazards, MapFight fight = null)
     {
         var result = new CombatMapBuild();
         if (document?.Layers == null || world == null) return result;
@@ -114,7 +116,7 @@ public static class CombatMapRuntime
         }
 
         // Objects (MapObjects.gdd §5) and the map's bounds (§9): the same pass the Playtest runs.
-        MapObjectBuild objects = MapObjectPhysics.Build(document, physics, hazards, LogTag, result.Motion);
+        MapObjectBuild objects = MapObjectPhysics.Build(document, physics, hazards, LogTag, result.Motion, fight);
         result.CharacterSpawns.AddRange(objects.CharacterSpawns);
         result.RespawnSpawns.AddRange(objects.RespawnSpawns);
         result.EnemySpawns.AddRange(objects.EnemySpawns);

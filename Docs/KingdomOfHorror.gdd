@@ -1,6 +1,7 @@
 # Kingdom of Horror — the Hollow Castle (realm GDD v0.1)
 
-> **Status (v0.17.5, 2026-12-04): designed, nothing built.** The owner's v0.17 brief and their sixteen answers
+> **Status (v0.17.8, 2026-12-04): the obstacles and the castle's gatehouse are built as plain shapes (§5–§8); the soul and the
+> merge of the two worlds are not yet.** The owner's v0.17 brief and their sixteen answers
 > (`Docs/_handoff/lead/v017_horror_castle.md`; the answers word for word are in §13). Each section says "built vX" once
 > it lands; until then `FOES.gdd`, `MapGDD.md` and the style bible still describe the game as it is.
 
@@ -130,7 +131,7 @@ Last Breath (a passive). A soul sees and touches only a player in its own realm 
 The fighters' house style, the owner's rule for every foe: chibi pixel art with a bold dark outline, so it reads against
 the painting. Until its picture exists it is a plain shape drawn by code.
 
-## 5. The Haunted Vine and the Haunted Tree — obstacles
+## 5. The Haunted Vine and the Haunted Tree — obstacles — *built v0.17.8 (plain shapes)*
 
 *The owner: "there are always horror vines growing in some low places, that will deal damage on contact … Those vines
 grow not only verticals but also horizontal. They can also not be vines but also haunted trees … Haunted vines are major
@@ -178,7 +179,7 @@ more **every 6 s** for as long as the vine stands.
 The ripe pumpkin is thrown **at the nearest enemy fighter within 20 m**, on an arc. With nobody in range it flies at
 random as before.
 
-## 6. Pumpkins — one projectile, two owners
+## 6. Pumpkins — one projectile, two owners — *built v0.17.8*
 *The owner: "reuse what's in Pumpking a Ult code".* The vine's pumpkin **is** the Black Prison's (`PrisonPumpkin`,
 `PumpKing.gdd` Q §4), unchanged for PumpKing: random size (radius 0.25–0.6 m), shot at 9–13 m/s under gravity, bursts on
 the first enemy it touches for **10–25 damage by size**, no shove, bursts harmlessly on ground or after 2 s. For a vine
@@ -195,14 +196,14 @@ call: the soul takes the air, and the crab stays the ground foe until this world
 spawn marker, since no terrain stops it; where it spawned is its haunt. In a boss fight the two arrivals at half health
 come from the same table.
 
-### 7.2 Vines and trees: the map
+### 7.2 Vines and trees: the map — *built v0.17.8*
 - **Placed by hand** where a map needs one in a known spot (a gate, a corridor): a kind in the editor's library with its
   settings behind ⚙ (direction, length, speed, thickness, grown).
 - **Dealt by a Vine Zone** (a rule zone like the Vanilla Kingdom's Cloud Zone, `MapCreation.gdd` §6), painted over the
   low places: each fight it deals **1 to 3 vines or trees** on roots that have room to grow, with a direction, a length
   and a speed drawn from the node's own stream (slow is common, fast is rare). More at higher node levels.
 
-## 8. PumpKing's castle — the boss arena
+## 8. PumpKing's castle — the boss arena — *built v0.17.8*
 
 Starting from `Maps/horror_pumpkings_castle.json` as rebuilt on 2026-12-03, which the owner confirmed ("Yes, start from
 this one"); its measurements are in `Docs/_handoff/lead/v017_horror_castle.md` §2a. Today the gate and the curtain wall
@@ -223,6 +224,27 @@ that is a platform so the player can also jump back."*
 
 West of the gatehouse is the forecourt at the top of the climb; east of it the inner bailey. His low perch is 9 m higher
 than it was, so what his heads reach down the climb is measured again by the boss check.
+
+### 8.1 As built (v0.17.8; `Docs/_handoff/kh-vines.md` has every measurement)
+- **The obstacle** is `Scripts/Obstacles/HauntedObstacle.cs` (the vine and the tree are its two bodies). A long body is a
+  row of hit circles that share one identity, so one blow counts once. Its solid part is on the Ground and Foes layers.
+- **Growth takes the level's SPD** like every stat: a level-3 medium vine grows 1.8 m/s. A vine marked grown stands
+  from the first tick, before the countdown; everything else waits for the map's clock.
+- **Fruit's clock** runs from the start of the growth: a pumpkin starts to grow at 10 s, fires at 13 s, the next at 16 s.
+  A vine that evolves to level 4 at 25 s grows its first at once.
+- **Aim's throw takes the speed its arc needs.** At the game's gravity the pumpkin's own 9–13 m/s carries at most 2.6 m,
+  so a throw at a player 20 m away flies up to about 36 m/s; a random Fruit pumpkin lands within about 2.6 m of its vine.
+  *Flagged to the owner.*
+- **Burn** hurts an obstacle at the crab's 14 a second; shoves, slows and traps do nothing to it; silence stops new
+  pumpkins.
+- **The Vine Zone** (`rule.kh_vineZone`): 1 to 3 a fight, one more from node level 3; slow 5 : medium 3 : fast 1; three
+  vines to one tree; a dealt vine is 1 m thick and starts as a sprout. No shipped map paints one yet.
+- **The castle:** the gate's vine stands in the middle of the passage; the terrace vine on the second terrace's ledge is
+  a 4 m hop. **His reach changed:** from the tall tower his heads now reach only the gatehouse's top (11–20 m west of that
+  perch); the forecourt, the climb and the wood are reached from his low perch on the gatehouse (11–48 m). Before, the
+  tall tower reached the climb over the 6 m front tower. *Flagged to the owner.*
+- **Not yet:** Pixolotl's rewind does not wind an obstacle back; an obstacle does not ride a moving object; its cues
+  fall back to a foe's until the effects and sound tables name it.
 
 ## 9. Numbers
 Every number above lives in a numeric file (`Docs/Tech/T60-DATA-FILES.md`), never in code or a scene:

@@ -143,6 +143,13 @@ public partial class DictionaryCheck : Node
             Expect(node is BaseFoe foe && foe.FeedbackId == id, $"foe roster: {scenePath} is not the foe '{id}' (FeedbackId {(node as BaseFoe)?.FeedbackId ?? "none"})");
             node?.Free();
         }
+        foreach (var (id, _, type) in DictionaryRegistry.Obstacles)
+        {
+            Node node = System.Activator.CreateInstance(type) as Node;
+            Expect(node is Fableland.Obstacles.HauntedObstacle obstacle && obstacle.FeedbackId == id,
+                $"obstacles: {type.Name} is not the obstacle '{id}' (FeedbackId {(node as Fableland.Obstacles.HauntedObstacle)?.FeedbackId ?? "none"})");
+            node?.Free();
+        }
     }
 
     // ── 2. Each entry ─────────────────────────────────────────────────────────────────────

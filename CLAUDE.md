@@ -51,7 +51,9 @@ live in `Migration.md` (see §0 for the delivered prototype).
   probe before and after a move, `res://Scenes/Dev/NumbersProbe.tscn`, whose two outputs must match; for
   the dictionary's entries (`Data/Dictionary`), a registry it covers, a numeric file or the viewer also the
   dictionary check, `res://Scenes/Data/DictionaryCheck.tscn`; for the HUD, a skill label or how a kit
-  reports its cooldowns also the HUD check, `res://Scenes/Dev/HudCheck.tscn`).
+  reports its cooldowns also the HUD check, `res://Scenes/Dev/HudCheck.tscn`; for the Kingdom of Horror's obstacles
+  (`Scripts/Obstacles`, a Vine Zone, the shared pumpkin, a map that places a vine) also the obstacle check,
+  `res://Scenes/Obstacles/ObstacleCheck.tscn`).
 
 ## Conventions (details in KNOWLEDGE.md / Units.cs)
 - **Numbers live in data files (v0.16, `Docs/Tech/T60-DATA-FILES.md`):** every identity's balance

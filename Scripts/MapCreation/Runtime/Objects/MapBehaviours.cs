@@ -21,6 +21,9 @@ public sealed class MapBehaviourContext
     /// object's struck parts through it (the bell swings when rung, MapObjects.gdd §7).</summary>
     public MapObjectMotion Motion;
 
+    /// <summary>What the fight told the map (its foe level, a stream), or null outside a fight.</summary>
+    public MapFight Fight;
+
     /// <summary>The object's root colliders (world, at rest) and the node each became.</summary>
     public readonly List<(SampledCollider Collider, Node Node)> Built = new();
 
@@ -88,6 +91,8 @@ public static class MapBehaviourRegistry
         ["shake"] = ctx => new ShakeBehaviour(ctx),
         ["bell"] = ctx => new BellBehaviour(ctx),
         ["breakable"] = ctx => new BreakableBehaviour(ctx),
+        ["hauntedVine"] = HauntedBehaviour.Vine,
+        ["hauntedTree"] = HauntedBehaviour.Tree,
     };
 
     public static bool IsKnown(string type) => type != null && Factories.ContainsKey(type);

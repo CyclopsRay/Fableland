@@ -200,6 +200,31 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The Kingdom of Horror's obstacles — five caveats (v0.17.8, the `kh-vines` session, landed; the owner's "obstacles" brief)
+
+- **A taller building in front hides what a perch saw.** Symptom: BossFightCheck failed "a player standing still within
+  his reach was never hurt by a head": with the castle's front tower raised to a 15 m gatehouse, every head from the tall
+  tower burst on the gatehouse, and the probe's player, 38 m out on the climb, was never touched. Rule: a probe that
+  stands a body "within his reach" finds that spot from his own aim (`PredictBurst`, `NearestReached`, the check's "his
+  reach" line), never from a fixed distance. Why: a head bursts on the first ground it touches and falls in a cone
+  43–60° below him, so any change to the skyline between a perch and its target moves his reach (the 2026-12-03 rebuild
+  met the same thing with two towers of one height).
+- **A rule zone that deals things without art failed the content check.** Symptom: MapContentCheck: "rule.kh_vineZone:
+  spawnTable references unknown def 'kh.haunted_vine' (neither a tile kind nor an object kind with art)". Rule: a zone with
+  a named dealer is validated by its dealer (`RuleResolver.Deals`); the footprint test belongs to the default, footprint
+  dealer. Why: the Cloud Zone lays a box of art; an obstacle has no art and is laid by its root and its room to grow.
+- **A long body hit by every attack's circle test is hit once per circle.** Symptom (designed against; ObstacleCheck
+  holds it): a vine laid with twelve hit circles took one blow twelve times. Rule: the parts of one body share its
+  `TargetId`, and its owner drops a second hit of the same attacker, attack and stage in one physics frame. Why: a swing
+  loops over every target it overlaps in one call, and a wave's "already hit" set is keyed by `TargetId`.
+- **A status read the tick after the hit is already bitten, under a check's speed-up.** Symptom: ObstacleCheck read a
+  fighter's stun as 0.24 s after a 0.3 s touch. Rule: read a timer a hit sets inside `CueBus.HitLanded`, as the hit
+  lands. Why: with `TimeScale` 8 a process frame's delta is eight ticks' worth, and the stun runs down before the probe's
+  next look.
+- **A shot that burst is freed a quarter of a second later.** Symptom: ObstacleCheck threw `ObjectDisposedException`
+  reading a `PrisonPumpkin` one second after it burst. Rule: poll a shot every tick and keep what you need while
+  `IsInstanceValid`. Why: it fades for 0.25 s after it bursts, then `QueueFree`s.
+
 ### The dictionary's law — four caveats (v0.17.2, the `dictionary` session, landed; the owner's v0.16 answers)
 - **A template's own notes are not part of the shape it describes.** Symptom (caught before the first run): the
   Ability template starts with `_about`, like every file, and a tool that used it as an ability's shape would have added

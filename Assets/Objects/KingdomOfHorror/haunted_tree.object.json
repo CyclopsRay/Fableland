@@ -1,0 +1,32 @@
+{
+  "id": "kh.haunted_tree",
+  "displayName": "Haunted Tree",
+  "realm": "kh",
+  "category": "hazard",
+  "colliders": [
+    {
+      "role": "trigger",
+      "shape": "rect",
+      "center": [
+        0,
+        -256
+      ],
+      "size": [
+        128,
+        512
+      ]
+    }
+  ],
+  "behaviours": [
+    {
+      "type": "hauntedTree"
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "KingdomOfHorror.gdd §5.3: the haunted vine with a tree's body — a trunk 2 m by 8 m, tall from the start, standing up from its pivot; its crown is only picture. Drawn by code until the art lands. Its numbers are Data/Balance/Obstacles/HauntedTree.json."
+  }
+}

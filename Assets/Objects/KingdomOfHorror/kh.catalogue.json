@@ -1,0 +1,10 @@
+{
+  "realm": "kh",
+  "name": "Kingdom of Horror",
+  "areas": [
+    {
+      "id": "obstacles", "name": "Obstacles",
+      "kinds": ["kh.haunted_vine", "kh.haunted_tree"]
+    }
+  ]
+}

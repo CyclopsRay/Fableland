@@ -61,5 +61,31 @@ internal static class HorrorTileSet
         yield return RealmTiles.Deco(Set, Dir, "deco.kh_moon", "Moon", 8, 8, "#FFD23F", "deco_kh_moon");
         yield return RealmTiles.Deco(Set, Dir, "deco.kh_castle_far", "Far Castle", 20, 16, "#070A14", "deco_kh_castle_far");
         yield return RealmTiles.Deco(Set, Dir, "deco.kh_forest_far", "Far Wood", 32, 12, "#070A14", "deco_kh_forest_far");
+
+        // KingdomOfHorror.gdd §7.2 (v0.17): a Vine Zone, painted over the low places, deals 1 to 3 haunted
+        // vines or trees in every fight (one more from node level 3), on roots with room to grow — a
+        // direction, a length and a speed from the node's own stream, slow common and fast rare
+        // (RuleResolver.DealObstacles). Vines three times as often as trees; 2 cells kept clear round each.
+        yield return new TileDef
+        {
+            Id = "rule.kh_vineZone", DisplayName = "Vine Zone (rule)", Category = TileCategory.Rule, TileSet = Set,
+            AllowedRoles = LayerRoleMask.Battlefield, EditorColor = "#E0218A",
+            RuleProps = new RuleProps
+            {
+                SpawnTable = new List<(string DefId, int Weight)>
+                {
+                    ("kh.haunted_vine", 3),
+                    ("kh.haunted_tree", 1),
+                },
+                CountMin = 1,
+                CountMax = 3,
+                ReserveW = 2,
+                ReserveH = 2,
+                Tags = System.Array.Empty<string>(),
+                Dealer = RuleResolver.ObstacleDealer,
+                MoreFromLevel = 3,
+                Options = new Dictionary<string, string> { ["speeds"] = "slow:5,medium:3,fast:1" },
+            },
+        };
     }
 }

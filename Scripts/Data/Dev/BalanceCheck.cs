@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Reflection;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -248,6 +249,14 @@ public partial class BalanceCheck : Node
             Expect(path == row.NumbersPath, $"foe {row.Id}: its class reads '{path}', the row names '{row.NumbersPath}'");
             foe.Free();
         }
+        // The map's obstacles (KingdomOfHorror.gdd §5): built by code, each class reads its row's file.
+        foreach (Node obstacle in new Node[] { new Fableland.Obstacles.HauntedVine(), new Fableland.Obstacles.HauntedTree() })
+        {
+            string path = NumbersPathOf(obstacle, typeof(Fableland.Obstacles.HauntedObstacle));
+            Expect(BalanceRegistry.Obstacles.Any(row => row.Path == path && row.Id == obstacle.GetType().Name),
+                $"obstacle {obstacle.GetType().Name}: its class reads '{path}', which no obstacle row of that id names");
+            obstacle.Free();
+        }
     }
 
     private static string NumbersPathOf(Node node, Type declaring) =>
@@ -328,7 +337,7 @@ public partial class BalanceCheck : Node
     private void Lint(bool everyLine)
     {
         int consts = 0, exports = 0, files = 0;
-        foreach (string folder in new[] { "res://Scripts/Protagonists", "res://Scripts/Foes", "res://Scripts/Bosses" })
+        foreach (string folder in new[] { "res://Scripts/Protagonists", "res://Scripts/Foes", "res://Scripts/Bosses", "res://Scripts/Obstacles" })
         {
             foreach (string script in ScriptsUnder(folder))
             {

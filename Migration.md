@@ -9,6 +9,26 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.8** — **The Kingdom of Horror's obstacles: the haunted vine, the haunted tree, the Vine Zone, the castle's
+  gatehouse** (2026-12-04): the `kh-vines` session's branch `claude/kh-vines-fa33e3` (Opus, eight unversioned commits)
+  merged. Built from `Docs/KingdomOfHorror.gdd` §5–§8 as plain shapes drawn by code:
+  - **The obstacle** (`Scripts/Obstacles/`): a combat target on the Foe side that is not a foe (no kill count, no drop,
+    outside the cap). A vine grows from a sprout at its own speed, up, down or sideways, until rock or its length; it
+    is solid to bodies and shots; its touch deals 15, shoves 8 m/s and stuns 0.3 s; cut down, it rests 8 s and grows
+    again. A haunted tree stands from the start (180 health, 20 s). Both take the fight's foe level, evolve after 25 s,
+    grow the Black Prison's pumpkin from level 4 and throw it at the player from level 6. `PrisonPumpkin` is shared,
+    not copied; PumpKing's ultimate is unchanged.
+  - **Numbers** in `Data/Balance/Obstacles/` (a new kind); the dictionary lists the vine and the tree (49 entries).
+  - **On the map:** two kinds in the editor's library with their settings behind ⚙, and the Vine Zone
+    (`rule.kh_vineZone`), dealt in a fight from the node's stream.
+  - **PumpKing's castle** (`Maps/horror_pumpkings_castle.json`, rebuilt by its builder, now format 4): the front tower is
+    a gatehouse 15 m high with a passage through its foot, the gate's vine in it, hoardings at 5 m and 10 m inside, his
+    low perch on its top, and a slow vine on the second terrace. **His reach moved:** the tall tower now reaches only the
+    gatehouse's top; the climb is reached from the gatehouse (BossFightCheck's castle stage measures it from his aim).
+  - New check `res://Scenes/Obstacles/ObstacleCheck.tscn` (304 checks) and a picture tool, `ObstacleShots`. Five caveats
+    in `KNOWLEDGE.md`; the session's hand-off and pictures are `Docs/_handoff/kh-vines.md` and `Docs/_handoff/kh-vines/`.
+  - Open, for the owner: a random pumpkin lands within about 2.6 m of its vine at the Black Prison's speeds; the boss's
+    new reach.
 - **0.17.7** — **The Kingdom of Horror: key B, the realm painted full size, a concept for each district** (2026-12-04;
   no game change). The owner picked the witch-green key ("b"): a green-tinged moon in a violet sky, sea-green mist over
   the low ground (`KingdomOfHorror.gdd` §10.1 and §13). Painted from it by GPT Image 2.5 on Tripo, four pictures, 80

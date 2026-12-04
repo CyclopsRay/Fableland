@@ -478,11 +478,13 @@ public partial class GameManager : Node2D
         if (document == null) return false;
         // MapCreation.gdd §6: the map's rule zones deal this fight's clouds from the node's own
         // stream — the same run and node deal the same, another node on the same map others.
-        document = RuleResolver.ForPlay(document, (_rng ?? new DetRandom("debug-arena")).Sub("rules:" + document.Id), out _);
+        document = RuleResolver.ForPlay(document, (_rng ?? new DetRandom("debug-arena")).Sub("rules:" + document.Id), out _, _nodeLevel);
 
         ClearChildren(_world);
         ClearChildren(_hazards);
-        CombatMapBuild build = CombatMapRuntime.Build(document, _world, _hazards);
+        // The map's obstacles have the fight's foe level and a stream of their own (KingdomOfHorror.gdd §5.1).
+        CombatMapBuild build = CombatMapRuntime.Build(document, _world, _hazards,
+            new MapFight(FoeLevel, (_rng ?? new DetRandom("debug-arena")).Sub("obstacles")));
         _usingAuthoredMap = true;
         _authoredMapWidth = build.WidthPx;
         _authoredMapHeight = build.HeightPx;

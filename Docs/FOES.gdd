@@ -245,7 +245,7 @@ the last 0.4 s of its life. The hurt box is unchanged.
 
 ---
 
-## 4a. The Kingdom of Horror: the soul, the haunted vine and the haunted tree — *designed v0.17.5, not built*
+## 4a. The Kingdom of Horror: the soul, the haunted vine and the haunted tree — *the vine and the tree built v0.17.8; the soul designed*
 
 The Kingdom of Horror's own foe (the **soul**: it flies through everything and haunts) and its obstacles (the **haunted
 vine** and **haunted tree**: they grow, block the way and strike on touch; not foes, but levelled like one) are designed
@@ -547,6 +547,9 @@ A boss map takes its boss's side.
   them sends him through a volume on purpose. Teaching his legs to swim is undesigned, and
   has a catch: pumped to three he is slowed to 4.8 m/s, and at that speed holding Up in the
   sea still sinks (0.4 m/s, from the model — `MapCreation.gdd` §2.2a). TBD #34.
+- ***v0.17.8: the front tower is now a gatehouse 15 m high with a vine in its gate and hoardings inside; his low perch is
+  on its top (`KingdomOfHorror.gdd` §8, §8.1). From the tall tower his heads reach only the gatehouse's top; the climb is
+  reached from the gatehouse. The paragraph below describes the castle before that change.***
 - **PumpKing's Castle** (`Maps/horror_pumpkings_castle.json`, `RealmStyleBible.md` §7A; rebuilt in
   v0.15 round 2 — the owner: "make the slope steeper and higher so he can still reach the far …
   the castle can have 2 high towers, and he transmits between the top of them"). From the left:

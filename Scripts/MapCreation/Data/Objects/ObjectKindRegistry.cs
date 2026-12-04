@@ -534,7 +534,7 @@ public static class PngSize
 /// this list is what the data checks know, so an unknown name fails before anything is built.</summary>
 public static class MapBehaviourTypes
 {
-    public static readonly string[] All = { "temporary", "springboard", "shake", "bell", "breakable" };
+    public static readonly string[] All = { "temporary", "springboard", "shake", "bell", "breakable", "hauntedVine", "hauntedTree" };
 
     public static bool IsKnown(string type) => Array.IndexOf(All, type) >= 0;
 }

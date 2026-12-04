@@ -20,7 +20,7 @@ using Fableland.Map;
 /// cells once, (3) for each attempted candidate, exactly one weighted
 /// "which def" roll.
 /// </summary>
-public static class RuleResolver
+public static partial class RuleResolver
 {
     /// <summary>A spawn-table entry's footprint in cells: a tile kind's own, or an object kind's
     /// art box rounded up to whole metres (v0.16.11: a zone may deal objects — the Vanilla
@@ -51,6 +51,13 @@ public static class RuleResolver
     /// spawn's cells, the box's top-left on the anchor cell. Null for a tile spawn.</summary>
     public static PlacedObject ObjectFor(ResolvedSpawn spawn, string id)
     {
+        if (spawn?.Object != null)
+        {
+            // A dealer laid it whole (a haunted vine with its settings): a copy under this id.
+            PlacedObject laid = ObjectEditing.Clone(spawn.Object);
+            laid.Id = id;
+            return laid;
+        }
         if (spawn == null || !IsObjectSpawn(spawn.DefId) || !ObjectKindRegistry.TryGet(spawn.DefId, out ObjectKind kind)) return null;
         if (ObjectCatalogue.BoxOf(kind) is not float[] box) return null;
         float cell = MapGrid.PixelsPerCell;
@@ -76,11 +83,11 @@ public static class RuleResolver
     /// The document passed in is never changed: a map with zones is copied (its layers' lists, not
     /// the pieces in them), one without is returned as it is.
     /// </summary>
-    public static MapDocument ForPlay(MapDocument doc, DetRandom rng, out List<ResolvedSpawn> dealt)
+    public static MapDocument ForPlay(MapDocument doc, DetRandom rng, out List<ResolvedSpawn> dealt, int nodeLevel = 0)
     {
         dealt = new List<ResolvedSpawn>();
         if (doc?.Layers == null || rng == null || !HasRuleZones(doc)) return doc;
-        List<ResolvedSpawn> spawns = Resolve(doc, rng, out _);
+        List<ResolvedSpawn> spawns = Resolve(doc, rng, out _, nodeLevel);
         if (spawns.Count == 0) return doc;
 
         MapDocument copy = doc.CopyForPlay();
@@ -110,7 +117,9 @@ public static class RuleResolver
         return copy;
     }
 
-    public static List<ResolvedSpawn> Resolve(MapDocument doc, DetRandom rng, out List<string> warnings)
+    /// <param name="nodeLevel">The fight's node level, for a zone that deals more at higher ones
+    /// (<see cref="RuleProps.MoreFromLevel"/>); 0 when nobody says (the editor).</param>
+    public static List<ResolvedSpawn> Resolve(MapDocument doc, DetRandom rng, out List<string> warnings, int nodeLevel = 0)
     {
         warnings = new List<string>();
         var results = new List<ResolvedSpawn>();
@@ -165,6 +174,14 @@ public static class RuleResolver
             // 1 m lattice without a line changing here.
             int step = LatticeStep(rp);
             var zoneRng = rng.Sub($"zone:{zone.LayerIndex}:{FloorDiv(zone.AnchorX, step)}:{FloorDiv(zone.AnchorY, step)}");
+
+            // A named dealer lays its zone its own way (the Vine Zone's obstacles, KingdomOfHorror.gdd §7.2).
+            if (rp.Dealer != null)
+            {
+                if (rp.Dealer == ObstacleDealer) DealObstacles(zone, doc.Layers[zone.LayerIndex], occupied, rp, zoneRng, nodeLevel, results, warnings);
+                else warnings.Add($"zone at L{zone.LayerIndex} ({zone.AnchorX},{zone.AnchorY}): unknown dealer '{rp.Dealer}'");
+                continue;
+            }
 
             int countMax = Math.Max(rp.CountMin, rp.CountMax);
             int count = zoneRng.Range(rp.CountMin, countMax); // (1) count first
@@ -498,4 +515,8 @@ public sealed class ResolvedSpawn
     public int X { get; set; }
     public int Y { get; set; }
     public string[] Tags { get; set; }
+
+    /// <summary>The object a dealer laid whole, settings and all (a haunted vine); null when the
+    /// spawn is a tile or an object built from its kind's art box (<see cref="RuleResolver.ObjectFor"/>).</summary>
+    public PlacedObject Object { get; set; }
 }

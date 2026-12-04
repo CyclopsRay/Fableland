@@ -57,6 +57,10 @@ public sealed class EditorState
     /// <summary>The object kind the palette has armed for placing, or null (then a click selects).</summary>
     public string ObjectBrushKind;
 
+    /// <summary>What a new copy of a kind with settings gets (a haunted vine's ⚙ with nothing selected,
+    /// KingdomOfHorror.gdd §7.2): its props, by kind id.</summary>
+    public readonly Dictionary<string, Dictionary<string, string>> KindSettings = new();
+
     /// <summary>Selected objects on the current layer, by id — ids survive the snapshot copies
     /// an undo step swaps in, where object references would not.</summary>
     public readonly HashSet<string> ObjectSelection = new(StringComparer.Ordinal);
