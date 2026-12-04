@@ -1,0 +1,619 @@
+<title>Horror Castle Decisions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column of decision cards, phone first. A sticky bar counts answers. Each card holds the
+   question, what the game has today, then the options as full-width buttons (my pick first) and a note. */
+:root {
+  --paper: #efedf3; --sheet: #ffffff; --ink: #1c1930; --muted: #5d5873; --line: #d8d4e3; --soft: #f5f3f9;
+  --night: #47399a;  /* links and focus: the realm's night sky */
+  --ember: #b8480f;  /* my pick: lava */
+  --moss: #2a7a4b;   /* chosen and saved: the moss on every top you can stand on */
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #110f1a; --sheet: #191627; --ink: #ece9f5; --muted: #a49eba; --line: #2f2b44; --soft: #201c32;
+  --night: #ab9ff2; --ember: #ff9159; --moss: #5fd092;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --paper: #110f1a; --sheet: #191627; --ink: #ece9f5; --muted: #a49eba; --line: #2f2b44; --soft: #201c32;
+  --night: #ab9ff2; --ember: #ff9159; --moss: #5fd092;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body); margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--sheet); }
+a { color: var(--night); }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.3rem); font-weight: 700; }
+h2 { font-size: 1.4rem; font-weight: 700; }
+h3 { font-size: 1.08rem; font-weight: 700; }
+p { margin: 0; }
+.wrap { max-width: 860px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+header.top { background: var(--sheet); border-bottom: 1px solid var(--line); }
+header.top .wrap { padding-block: 26px 20px; display: grid; gap: 12px; }
+.eyebrow { font: 600 0.72rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); max-width: 66ch; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { border: 1px solid var(--line); background: var(--soft); border-radius: 999px; padding: 3px 10px; font-size: 0.8rem; color: var(--muted); }
+.pill b { color: var(--ink); font-weight: 600; }
+.jump { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.9rem; }
+.jump a { text-decoration: none; font-weight: 500; }
+.jump a:hover, .jump a:focus-visible { text-decoration: underline; }
+
+.count { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--sheet); border-bottom: 1px solid var(--line); }
+.count .wrap { padding-block: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 0.82rem; color: var(--muted); }
+.count b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.track { flex: 1 1 90px; max-width: 220px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar { height: 100%; width: 0; background: var(--moss); transition: width .3s; }
+
+section.band { padding-block: 30px 6px; }
+section.band > .wrap { display: grid; gap: 14px; }
+.band-head { display: grid; gap: 6px; }
+.band-head p { color: var(--muted); max-width: 68ch; }
+ul.tight, ol.tight { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 70ch; }
+.how { background: var(--soft); border: 1px dashed var(--line); border-radius: 8px; padding: 12px 16px; max-width: 74ch; }
+.how b { font-weight: 600; }
+
+/* A decision */
+.dec { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.dec[data-choice]:not([data-choice=""]) { border-color: var(--moss); }
+.dec > p, .dec > ul { max-width: 70ch; }
+.dec .today { color: var(--muted); font-size: 0.93rem; }
+.opts { display: grid; gap: 8px; }
+.opt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; text-align: left; width: 100%;
+  font: 0.93rem/1.45 var(--body); color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+.opt:hover { border-color: var(--muted); }
+.opt:focus-visible, textarea:focus-visible { outline: 2px solid var(--night); outline-offset: 2px; }
+.opt-key { font: 600 0.78rem/1 var(--mono); border: 1px solid var(--line); border-radius: 5px; padding: 5px 7px; background: var(--sheet); color: var(--muted); }
+.opt-text { display: grid; gap: 2px; min-width: 0; }
+.opt-name { font-weight: 600; }
+.opt-why { color: var(--muted); }
+.tag { display: inline-block; font: 600 0.68rem/1 var(--body); letter-spacing: .05em; text-transform: uppercase; color: var(--ember); border: 1px solid var(--ember); border-radius: 4px; padding: 3px 6px; margin-left: 6px; vertical-align: 2px; }
+.opt[aria-pressed="true"] { border-color: var(--moss); background: color-mix(in srgb, var(--moss) 13%, var(--sheet)); }
+.opt[aria-pressed="true"] .opt-key { background: var(--moss); border-color: var(--moss); color: var(--sheet); }
+.note-label { font-size: 0.8rem; color: var(--muted); display: grid; gap: 4px; }
+textarea { width: 100%; min-height: 58px; resize: vertical; font: 0.9rem/1.4 var(--body); color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.saved { font-size: 0.78rem; color: var(--muted); min-height: 1.1em; }
+
+/* Pictures and figures */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+figure img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); display: block; }
+figcaption { font-size: 0.84rem; color: var(--muted); }
+figcaption b { color: var(--ink); font-weight: 600; }
+.fig { border: 1px solid var(--line); border-radius: 8px; background: var(--soft); padding: 8px; }
+.fig svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; color: var(--ink); }
+.fig text { font: 500 12px var(--body); fill: currentColor; }
+.fig .faint { opacity: 0.45; }
+.fig .vine { stroke: var(--moss); }
+.fig .over { fill: var(--ember); }
+
+.scroll { overflow-x: auto; }
+table.grid { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+table.grid th, table.grid td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid th { font-weight: 600; color: var(--muted); font-size: 0.76rem; letter-spacing: .04em; text-transform: uppercase; }
+table.grid td:first-child { font-weight: 600; white-space: nowrap; }
+table.grid .num { font-variant-numeric: tabular-nums; }
+table.grid.two td:first-child { white-space: normal; width: 36%; }
+.scale { display: block; color: var(--muted); font-size: 0.84rem; }
+table.grid .sub td { background: var(--soft); font-weight: 600; color: var(--muted); font-size: 0.76rem; letter-spacing: .04em; text-transform: uppercase; }
+.yours { color: var(--ember); font-weight: 600; }
+
+footer { padding-block: 26px 48px; color: var(--muted); font-size: 0.85rem; }
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Fableland v0.17 · the horror castle</div>
+    <h1>Fifteen decisions before anything is made</h1>
+    <p class="lede">Your brief, read against what the game already has. Each question lists my pick first. Tap an option, add a note where you want something different, and tell me in chat when you are done. Nothing is generated or built until then.</p>
+    <div class="pills">
+      <span class="pill">Build today <b>v0.17.2</b></span>
+      <span class="pill">Tripo <b>240 credits, 12 pictures</b></span>
+      <span class="pill">Generated so far <b>nothing</b></span>
+    </div>
+    <nav class="jump" aria-label="Sections">
+      <a href="#brief">Your brief</a>
+      <a href="#realm">The realm</a>
+      <a href="#obstacles">Obstacles</a>
+      <a href="#vines">Vines</a>
+      <a href="#souls">Souls</a>
+      <a href="#castle">The castle fight</a>
+      <a href="#numbers">Numbers</a>
+      <a href="#art">Art and build</a>
+      <a href="#calls">My calls</a>
+    </nav>
+  </div>
+</header>
+
+<div class="count" role="status">
+  <div class="wrap">
+    <b id="answered">0 of 15 answered</b>
+    <div class="track" aria-hidden="true"><div class="bar" id="bar"></div></div>
+    <span id="store-status">Connecting to saved answers…</span>
+  </div>
+</div>
+
+<main>
+
+<section class="band" id="brief">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>Your brief, as I read it</h2>
+    </div>
+    <ul class="tight">
+      <li><b>One realm from two.</b> HollowCastle and the Kingdom of Horror become one, PumpKing's home, in the colourful cartoon look.</li>
+      <li><b>Its feature is obstacles.</b> In low places, vines (or haunted trees) that grow up and sideways, block the way, and on touch hurt, shove and briefly stun.</li>
+      <li><b>In high places, flying souls.</b> They pass through everything, ground included, and a haunt stuns for 1&nbsp;s.</li>
+      <li><b>They get worse with level.</b> Vines grow pumpkins that fire at random (PumpKing's ultimate, reused), then at the player. Souls chase at 9&nbsp;m/s, then explode.</li>
+      <li><b>The map.</b> Swamp, forest and vines below; the haunted house above. PumpKing's castle gets a wall too high to jump and a gate blocked by vines.</li>
+      <li><b>The work.</b> Concept first, then layers, many pieces to a sheet, as for the Vanilla Kingdom. Tripo first, then GPT Image 2.5. I lead the art; Opus writes the code.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="realm">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>The realm</h2>
+    </div>
+
+    <div class="dec" data-id="hc-look">
+      <h3>Which two realms, and whose look</h3>
+      <div class="pair">
+        <figure>
+          <img src="img/hc-c.jpg" alt="A crooked castle yard in thick gouache: leaning stone towers, a cauldron dripping lava, a mossy bridge over a lava lake, a lit castle under the moon." width="1280" height="731">
+          <figcaption><b>Picture 1, HollowCastle.</b> The gouache concept you picked on 28 November.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/kh-c.jpg" alt="Black paper-cut trees and branches in front of a blue and violet sky with a huge orange moon; a pumpkin-headed king on a balcony." width="1280" height="731">
+          <figcaption><b>Picture 2, the Kingdom of Horror.</b> The shadow-theatre concept you picked the same day.</figcaption>
+        </figure>
+      </div>
+      <p>I read "the colourful cartoon one, that also has lava" as picture 1 and "the very dark forest one" as picture 2. The merged realm is painted like picture 1: thick paint, crooked towers, fire for light, moss on every top you can stand on. Picture 2's look is dropped.</p>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">Yes, like picture 1</span><span class="tag">My pick</span></span><span class="opt-why">As colourful as it is there.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">Picture 1, pushed further</span><span class="opt-why">Brighter and more cartoon: a lighter sky, more colours besides orange.</span></span></button>
+        <button class="opt" type="button" data-v="c"><span class="opt-key">C</span><span class="opt-text"><span class="opt-name">No, you read it wrong</span><span class="opt-why">Tell me in the note.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-look"></textarea></label>
+      <div class="saved"></div>
+    </div>
+
+    <div class="dec" data-id="hc-name">
+      <h3>What the merged world is called</h3>
+      <p class="today">Today PumpKing's home is the Kingdom of Horror (KH). HollowCastle (HC) has no hero and no boss of its own. Merging takes one world out of the pool: 7 worlds, and a run still draws 5. Saved runs keep working.</p>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">Kingdom of Horror, and its castle is the Hollow Castle</span><span class="tag">My pick</span></span><span class="opt-why">The world keeps PumpKing's name and code. Fights there are labelled Hollow Castle: the Hollow is the swamp and wood below, the Castle the haunted house above.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">HollowCastle</span><span class="opt-why">The world keeps that name and code. PumpKing moves in, and "Kingdom of Horror" is retired.</span></span></button>
+        <button class="opt" type="button" data-v="c"><span class="opt-key">C</span><span class="opt-text"><span class="opt-name">A new name</span><span class="opt-why">Horror Castle, for example. Type it in the note.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-name"></textarea></label>
+      <div class="saved"></div>
+    </div>
+
+    <div class="dec" data-id="hc-bands">
+      <h3>Where "low" and "high" are</h3>
+      <p class="today">Every fight on the run map already has an altitude: low ground, sea level or high ground, each with its own maps.</p>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">Across the realm and inside each map</span><span class="tag">My pick</span></span><span class="opt-why">Low-ground fights are the swamp, with the most vines. Sea-level fights are the wood at the castle's foot. High-ground fights are the haunted house itself: rooms, roofs, lava, the most souls. Inside every map, vines sit low and souls fly high. Three area concepts to paint.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">Inside each map only</span><span class="opt-why">Every map shows the whole picture: swamp at the bottom, the house at the top. Altitude changes nothing. One concept to paint.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-bands"></textarea></label>
+      <div class="saved"></div>
+    </div>
+
+    <div class="dec" data-id="hc-maps">
+      <h3>How many maps in this version</h3>
+      <p class="today">The two realms have ten maps today, all in the looks being dropped; six are plain test maps. They are removed as the new ones arrive.</p>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">Five first</span><span class="tag">My pick</span></span><span class="opt-why">One for each altitude, one showcase, and PumpKing's castle. More after you have played these.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">More from the start</span><span class="opt-why">Say how many in the note. The Vanilla Kingdom has fourteen.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-maps"></textarea></label>
+      <div class="saved"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="obstacles">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>Obstacles</h2>
+      <p>Two questions that cover vines and souls alike.</p>
+    </div>
+
+    <div class="dec" data-id="hc-level">
+      <h3>What "level" means for a vine or a soul</h3>
+      <p>You described three steps. The game has two clocks they could follow.</p>
+      <div class="scroll">
+        <table class="grid">
+          <thead><tr><th>Step</th><th>Vines and haunted trees</th><th>Souls</th></tr></thead>
+          <tbody>
+            <tr><td>Low</td><td>grow, block the way, hurt on touch</td><td>wander, stun for 1&nbsp;s on touch</td></tr>
+            <tr><td>High</td><td>grow pumpkins that fire at random</td><td>chase a player inside their scope</td></tr>
+            <tr><td>Higher</td><td>throw their pumpkins at the player</td><td>explode on death or next to a player</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">The foe level, which rises with the days</span><span class="tag">My pick</span></span><span class="opt-why">The rule every foe's two skills follow. Low is levels 1 to 3 (days 1 to 30), high is 4 and 5 (days 31 to 40), higher is 6 to 8 (days 41 to 45, and zone 6). Before day 31 this realm shows only the low step.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">The node's level</span><span class="opt-why">A LV1 node has the low step, LV2 the high step, LV3 and the LV4 boss fight the higher step, on any day. Every run meets all three as it goes deeper. Health and damage still follow the days.</span></span></button>
+        <button class="opt" type="button" data-v="c"><span class="opt-key">C</span><span class="opt-text"><span class="opt-name">The foe level, with earlier gates</span><span class="opt-why">High from level 3 (day 21), higher from level 5 (day 36).</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-level"></textarea></label>
+      <div class="saved"></div>
+    </div>
+
+    <div class="dec" data-id="hc-count">
+      <h3>Are they foes?</h3>
+      <p class="today">They have health and levels like foes, but they belong to the map and not to the spawner.</p>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">No: obstacles</span><span class="tag">My pick</span></span><span class="opt-why">Every attack can hit and destroy them, and hitting them charges the ult ring. A Slaughter mission does not count them, they drop nothing, and they do not use the six-foe limit.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">Souls are foes, vines are not</span><span class="opt-why">A soul counts as a kill and takes a foe's place. Vines stay scenery that fights back.</span></span></button>
+        <button class="opt" type="button" data-v="c"><span class="opt-key">C</span><span class="opt-text"><span class="opt-name">Both are foes</span><span class="opt-why">Both count as kills. A vine that grows back could then be farmed for a Slaughter count.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-count"></textarea></label>
+      <div class="saved"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="vines">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>Vines</h2>
+    </div>
+    <p class="how"><b>How I would build one.</b> A root set in the map, with a direction (up, down or sideways), a full length and a growth speed of its own. It starts as a sprout when the fight opens and grows until it meets rock or its full length. It is solid: nobody walks or shoots through it. Touching it costs health, shoves you back and stuns for a moment. A haunted tree is the same obstacle with a tree's body: tall from the start and about three times as tough.</p>
+
+    <div class="dec" data-id="hc-vine-regrow">
+      <h3>When a vine is cut down</h3>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">It grows back</span><span class="tag">My pick</span></span><span class="opt-why">After 8&nbsp;s of rest it grows again from its root at its own speed. A fast vine is a toll each time you pass, and "not cleaned in time" stays a threat for the whole fight.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">It is gone</span><span class="opt-why">Cut down once, gone for the fight. A long fight ends with no vines.</span></span></button>
+        <button class="opt" type="button" data-v="c"><span class="opt-key">C</span><span class="opt-text"><span class="opt-name">Cut the stem, or kill the root</span><span class="opt-why">Hitting the stem only cuts it back. Destroying the tougher root at its base kills it for good. More to build.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-vine-regrow"></textarea></label>
+      <div class="saved"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="souls">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>Souls</h2>
+    </div>
+    <p class="how"><b>How I would build one.</b> It drifts through its haunt, a zone high in the map, through walls and floors alike. Any attack can hit it. At the high step it flies straight at a player inside its scope. At the higher step its haunt becomes a blast: it swells for half a second, then bursts 3&nbsp;m wide with damage and the same 1&nbsp;s stun.</p>
+
+    <div class="dec" data-id="hc-soul-haunt">
+      <h3>After a soul haunts someone</h3>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">It is used up</span><span class="tag">My pick</span></span><span class="opt-why">It sinks into its victim and is gone. One soul, one stun: a soul at 9&nbsp;m/s cannot sit on a player and stun them again and again.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">It stays</span><span class="opt-why">It drifts off and can haunt again after 3&nbsp;s.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-soul-haunt"></textarea></label>
+      <div class="saved"></div>
+    </div>
+
+    <div class="dec" data-id="hc-soul-return">
+      <h3>Do souls come back</h3>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">Yes, after 10&nbsp;s</span><span class="tag">My pick</span></span><span class="opt-why">A new soul rises in the same haunt 10&nbsp;s after one is used up or destroyed. The map always has the souls it was dealt, 2 to 4.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">No</span><span class="opt-why">Each soul is there once. A long fight ends with none.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-soul-return"></textarea></label>
+      <div class="saved"></div>
+    </div>
+
+    <div class="dec" data-id="hc-soul-speed">
+      <h3>9&nbsp;m/s, and who can outrun it</h3>
+      <p class="today">You set 9&nbsp;m/s as slightly faster than a normal protagonist. The five walk at: Pomegraknight 10, PumpKing 8, Cleopastar 7, Pixolotl 7, Sifu Pangda 6.5&nbsp;m/s. Four of them cannot outrun a soul; Pomegraknight can.</p>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">Keep 9</span><span class="tag">My pick</span></span><span class="opt-why">Her speed is her edge here. Everyone else fights the soul or takes the stun.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">11</span><span class="opt-why">Faster than everyone.</span></span></button>
+        <button class="opt" type="button" data-v="c"><span class="opt-key">C</span><span class="opt-text"><span class="opt-name">A tenth faster than whoever it chases</span><span class="opt-why">Nobody outruns one, whatever their speed.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-soul-speed"></textarea></label>
+      <div class="saved"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="castle">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>The castle fight</h2>
+    </div>
+
+    <div class="dec" data-id="hc-wall">
+      <h3>How high the wall is</h3>
+      <figure>
+        <img src="img/castle-today.jpg" alt="PumpKing's castle as built today: a wood on the left, a terraced climb, then a bailey with a painted gate, a short tower and a tall tower." width="960" height="672">
+        <figcaption><b>The castle today.</b> The gate is painted shut and the climb leads straight into the bailey.</figcaption>
+      </figure>
+      <p>New: a curtain wall stands at the top of the climb. Its gate is open and filled by a fast vine, already grown when the fight starts. PumpKing still throws from his towers behind it. How high the wall is decides who must cut through.</p>
+      <figure>
+        <div class="fig">
+          <svg viewBox="0 0 360 248" role="img" aria-label="To scale: one jump reaches 8.3 metres, below the top of a 12 metre wall; two jumps reach 16.6 metres, above it. The gate at the foot of the wall is filled by a vine.">
+            <!-- ground -->
+            <line x1="8" y1="215" x2="352" y2="215" stroke="currentColor" stroke-width="2"/>
+            <!-- guides -->
+            <line x1="10" y1="132" x2="196" y2="132" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" class="faint"/>
+            <line x1="10" y1="49" x2="300" y2="49" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" class="faint"/>
+            <text x="12" y="126">one jump 8.3&nbsp;m</text>
+            <text x="12" y="43">two jumps 16.6&nbsp;m</text>
+            <!-- one jump -->
+            <rect x="124" y="195" width="8" height="20" rx="3" fill="currentColor"/>
+            <line x1="128" y1="193" x2="128" y2="134" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3" class="faint"/>
+            <rect x="124" y="112" width="8" height="20" rx="3" fill="currentColor" class="faint"/>
+            <!-- two jumps -->
+            <rect x="156" y="195" width="8" height="20" rx="3" fill="currentColor"/>
+            <line x1="160" y1="193" x2="160" y2="51" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3" class="faint"/>
+            <rect x="156" y="29" width="8" height="20" rx="3" class="over"/>
+            <!-- wall, 12&nbsp;m -->
+            <rect x="196" y="95" width="36" height="70" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="196" y="87" width="10" height="8" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="209" y="87" width="10" height="8" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="222" y="87" width="10" height="8" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="196" y1="165" x2="196" y2="215" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="232" y1="165" x2="232" y2="215" stroke="currentColor" stroke-width="1.5"/>
+            <text x="240" y="99">wall 12&nbsp;m</text>
+            <!-- the gate's vine -->
+            <path d="M204 215 q7 -12 0 -25 q-7 -12 0 -24" fill="none" stroke-width="3" stroke-linecap="round" class="vine"/>
+            <path d="M214 215 q-7 -12 0 -25 q7 -12 0 -24" fill="none" stroke-width="3" stroke-linecap="round" class="vine"/>
+            <path d="M224 215 q7 -12 0 -25 q-7 -12 0 -24" fill="none" stroke-width="3" stroke-linecap="round" class="vine"/>
+            <line x1="234" y1="191" x2="240" y2="191" stroke="currentColor" stroke-width="1"/>
+            <text x="244" y="195">vines</text>
+            <!-- a tower behind -->
+            <line x1="310" y1="215" x2="310" y2="6" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="340" y1="215" x2="340" y2="6" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="321" y="70" width="8" height="14" rx="4" fill="currentColor" class="faint"/>
+            <rect x="321" y="140" width="8" height="14" rx="4" fill="currentColor" class="faint"/>
+            <!-- what is where -->
+            <text x="100" y="237" text-anchor="middle" class="faint">the climb</text>
+            <text x="214" y="237" text-anchor="middle" class="faint">curtain wall</text>
+            <text x="322" y="237" text-anchor="middle" class="faint">his towers</text>
+          </svg>
+        </div>
+        <figcaption>To scale. One jump reaches 8.3&nbsp;m, short of a 12&nbsp;m wall; two jumps reach 16.6&nbsp;m and clear it. Only Cleopastar has two jumps.</figcaption>
+      </figure>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">12&nbsp;m: over one jump, under two</span><span class="tag">My pick</span></span><span class="opt-why">Cleopastar jumps it. A kit's own flight counts too: PumpKing's Soul Form, and Sifu Pangda's Crane Flight from the top of a jump. Pomegraknight and Pixolotl cut through the gate.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">18&nbsp;m: over two jumps</span><span class="opt-why">Nobody jumps it. Only PumpKing's Soul Form flies over; everyone else cuts through.</span></span></button>
+        <button class="opt" type="button" data-v="c"><span class="opt-key">C</span><span class="opt-text"><span class="opt-name">Sealed to the top of the map</span><span class="opt-why">The gate is the only way in, for everyone.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-wall"></textarea></label>
+      <div class="saved"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="numbers">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>Numbers</h2>
+    </div>
+
+    <div class="dec" data-id="hc-numbers">
+      <h3>Starting numbers</h3>
+      <p>A first pass. Each one lives in a data file and can be changed later without touching code. <span class="yours">Yours are marked.</span></p>
+      <div class="scroll">
+        <table class="grid two">
+          <thead><tr><th>What</th><th>Number</th></tr></thead>
+          <tbody>
+            <tr class="sub"><td colspan="2">Vines and haunted trees</td></tr>
+            <tr><td>Health, level 1</td><td class="num">vine 60 · tree 180<span class="scale">a crab has 70; it grows with level as a foe's does</span></td></tr>
+            <tr><td>Touch</td><td class="num">15 damage · 8&nbsp;m/s shove · 0.3&nbsp;s stun<span class="scale">a crab's touch: 18, 4&nbsp;m/s, 0.25&nbsp;s. At most once per 0.9&nbsp;s on one body</span></td></tr>
+            <tr><td>Growth speed</td><td class="num">slow 0.5 · medium 1.5 · fast 4&nbsp;m/s<span class="scale">set for each vine by the map</span></td></tr>
+            <tr><td>Full length</td><td class="num">2 to 12&nbsp;m<span class="scale">set for each vine by the map</span></td></tr>
+            <tr><td>Rest before growing back</td><td class="num">vine 8&nbsp;s · tree 20&nbsp;s</td></tr>
+            <tr><td>Pumpkins, high step</td><td class="num">first after 10&nbsp;s uncut · ripens 3&nbsp;s · then one every 6&nbsp;s<span class="scale">cut the vine while one ripens and it never fires</span></td></tr>
+            <tr><td>A pumpkin's flight</td><td class="num">9 to 13&nbsp;m/s · 10 to 25 damage by size · no shove<span class="scale">the Black Prison's pumpkin, unchanged</span></td></tr>
+            <tr><td>Thrown pumpkins, higher step</td><td class="num">at the nearest player within 20&nbsp;m</td></tr>
+            <tr class="sub"><td colspan="2">Souls</td></tr>
+            <tr><td>Health, level 1</td><td class="num">25<span class="scale">a gull has 35</span></td></tr>
+            <tr><td>Speed</td><td class="num">wandering 4.5&nbsp;m/s · chasing <span class="yours">9&nbsp;m/s</span></td></tr>
+            <tr><td>Scope</td><td class="num">12&nbsp;m around it<span class="scale">it gives up when you leave it</span></td></tr>
+            <tr><td>Haunt</td><td class="num"><span class="yours">1&nbsp;s stun</span> · no damage</td></tr>
+            <tr><td>Blast, higher step</td><td class="num">within 1.5&nbsp;m of a player, or on death · swells 0.5&nbsp;s · 3&nbsp;m wide · 30 damage and the 1&nbsp;s stun<span class="scale">a gull's poop deals 30</span></td></tr>
+            <tr><td>Souls in a map</td><td class="num">2 at LV1 · 3 at LV2 · 4 at LV3 and the boss fight</td></tr>
+            <tr class="sub"><td colspan="2">The castle</td></tr>
+            <tr><td>The gate's vine</td><td class="num">fast, 4&nbsp;m/s · grown at the start<span class="scale">it closes the gate again 8&nbsp;s after you cut through</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">Start with these</span><span class="tag">My pick</span></span><span class="opt-why">You tune them after you have played.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">Change some first</span><span class="opt-why">Write the numbers in the note.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-numbers"></textarea></label>
+      <div class="saved"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="art">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>Art and build</h2>
+    </div>
+
+    <div class="dec" data-id="hc-budget">
+      <h3>Pictures and money</h3>
+      <p>Tripo shows 240 credits today: 12 pictures at 20 credits each. After that, GPT Image 2.5 through your OpenAI key at about $0.07 a picture. I expect 50 to 60 pictures for the first five maps (the Vanilla Kingdom took 86 for fourteen): 12 on Tripo, the rest about $3 to $4.</p>
+      <ul class="tight">
+        <li>The first thing you see is one sheet of four small concept directions, not four full pictures. You pick one; then it is painted full size.</li>
+        <li>Pieces come many to a sheet: vines, trees, pumpkins, castle parts.</li>
+        <li>No Rika credits are planned. Vines grow and souls float by code.</li>
+        <li>The pictures are saved into the project's art folders, as before.</li>
+      </ul>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">Up to $10 on the OpenAI key</span><span class="tag">My pick</span></span><span class="opt-why">Room for re-rolls. I report what was spent at each step.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">Up to $5</span><span class="opt-why">Enough for the expected count with few re-rolls. I ask again if it runs out.</span></span></button>
+        <button class="opt" type="button" data-v="c"><span class="opt-key">C</span><span class="opt-text"><span class="opt-name">Another limit</span><span class="opt-why">Type it in the note.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-budget"></textarea></label>
+      <div class="saved"></div>
+    </div>
+
+    <div class="dec" data-id="hc-parallel">
+      <h3>Code and art at the same time?</h3>
+      <p class="today">Vines and souls do not need the final art to be built and tried.</p>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">Yes, side by side</span><span class="tag">My pick</span></span><span class="opt-why">An Opus session builds vines and souls as plain shapes in today's castle map while the concept round runs. You can try them in Testing early.</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">Art first</span><span class="opt-why">Nothing is coded until you have picked the concept.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-parallel"></textarea></label>
+      <div class="saved"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="calls">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>My calls, unless you object</h2>
+      <p>Smaller things I would decide myself. Read them once; object to any in the note.</p>
+    </div>
+
+    <div class="dec" data-id="hc-calls">
+      <h3>Twelve smaller calls</h3>
+      <ul class="tight">
+        <li><b>Vines block foes too</b>, but hurt only your side. That includes PumpKing when you play him here.</li>
+        <li><b>The map can mark a vine as already grown</b>, like the castle gate's. All others start as sprouts.</li>
+        <li><b>A haunted tree hangs its pumpkins in its branches.</b> It also delivers the destroyable trees the old Dark Wood brief asked for.</li>
+        <li><b>Where they come from.</b> Each map has painted zones, like the Vanilla Kingdom's cloud zones: vine zones in low places, soul zones in high places, dealt differently every fight. Vines the map needs in one spot are placed by hand.</li>
+        <li><b>Swamp water is waded, not swum:</b> slow and heavy, like the Forgotten City's canals. It does not hurt by itself. Lava stays the castle's fire.</li>
+        <li><b>What leaves with the old kits:</b> bear traps, wisps and spikes. Vines and souls take their jobs. What stays as rules: lava, the hill's slope, chains and cobwebs to climb, fog.</li>
+        <li><b>The look of the obstacles.</b> Souls are drawn in the fighters' house style, your rule for every foe, so they read against the painting. Vines, trees and pumpkins are painted in the realm's gouache, with one hot colour that only dangerous things wear.</li>
+        <li><b>Music.</b> The wood keeps the Kingdom of Horror's waltz. The Hollow Castle's own theme plays in the high-ground maps.</li>
+        <li><b>The Black Prison</b> shows a patch of this realm, so it gets the new look too.</li>
+        <li><b>Testing</b> opens the new maps and lets you set the obstacles' level directly.</li>
+        <li><b>Zone 6</b> borrows these maps with their obstacles, at its own levels 7 and 8.</li>
+        <li><b>The dictionary</b> lists the vine, the haunted tree and the soul under foes.</li>
+      </ul>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">All fine</span><span class="tag">My pick</span></span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">Change something</span><span class="opt-why">Say which in the note.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-calls"></textarea></label>
+      <div class="saved"></div>
+    </div>
+
+    <div class="dec" data-id="hc-more" data-kind="note">
+      <h3>Anything I did not ask</h3>
+      <label class="note-label">Anything else about the realm, the obstacles or the fight<textarea id="note-hc-more"></textarea></label>
+      <div class="saved"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="next">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>After your answers</h2>
+    </div>
+    <ol class="tight">
+      <li>I write the design into the GDDs: the realm, the obstacles, the castle fight.</li>
+      <li>Opus builds vines and souls as plain shapes. You try them in Testing.</li>
+      <li>One sheet of four concept directions. You pick one, then approve the full concept of each area.</li>
+      <li>Layers and piece sheets. Code cuts them into the kit.</li>
+      <li>The maps, PumpKing's castle last.</li>
+    </ol>
+    <p class="today">Each step lands as its own v0.17.x, checked before you see it.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Asked on 4 December 2026 at v0.17.2. Answers save on this page as you tap.</div>
+</footer>
+
+<script>
+(() => {
+  const decs = [...document.querySelectorAll('.dec')];
+  const answered = document.getElementById('answered');
+  const bar = document.getElementById('bar');
+  const storeStatus = document.getElementById('store-status');
+  const state = {}, ui = {}, timers = {}, chains = {}, lastSaved = {};
+  const EMPTY = JSON.stringify({ choice: '', note: '' });
+  let db = null;
+
+  for (const box of decs) {
+    const id = box.dataset.id;
+    const opts = [...box.querySelectorAll('.opt')];
+    const note = box.querySelector('textarea');
+    const saved = box.querySelector('.saved');
+    const title = box.querySelector('h3').textContent;
+    state[id] = { choice: '', note: '' };
+    ui[id] = { box, opts, note, saved, values: opts.map(o => o.dataset.v) };
+    for (const o of opts) {
+      o.setAttribute('aria-pressed', 'false');
+      o.addEventListener('click', () => choose(id, o.dataset.v));
+    }
+    note.setAttribute('aria-label', 'Note on: ' + title);
+    note.addEventListener('input', () => { state[id].note = note.value; clearTimeout(timers[id]); timers[id] = setTimeout(() => save(id), 800); });
+    note.addEventListener('blur', () => { clearTimeout(timers[id]); if (dirty(id)) save(id); });
+  }
+
+  function dirty(id) { return JSON.stringify(state[id]) !== (lastSaved[id] || EMPTY); }
+  function render(id) {
+    const s = state[id], u = ui[id];
+    for (const o of u.opts) o.setAttribute('aria-pressed', String(o.dataset.v === s.choice));
+    u.box.dataset.choice = s.choice || '';
+    if (document.activeElement !== u.note && u.note.value !== s.note) u.note.value = s.note;
+  }
+  function count() {
+    const asked = decs.filter(d => ui[d.dataset.id].opts.length);
+    const done = asked.filter(d => state[d.dataset.id].choice).length;
+    answered.textContent = done + ' of ' + asked.length + ' answered';
+    bar.style.width = (asked.length ? 100 * done / asked.length : 0) + '%';
+  }
+  function choose(id, v) { state[id].choice = state[id].choice === v ? '' : v; render(id); count(); save(id); }
+  function labelOf(id) {
+    const o = ui[id].opts.find(x => x.dataset.v === state[id].choice);
+    return o ? o.querySelector('.opt-name').textContent : '';
+  }
+  function save(id) {
+    const u = ui[id];
+    if (!db) { u.saved.textContent = 'Not saved here. Open this page signed in to Claude, or answer in chat.'; return; }
+    const body = { choice: state[id].choice, label: labelOf(id), note: state[id].note, at: new Date().toISOString() };
+    u.saved.textContent = 'Saving…';
+    chains[id] = (chains[id] || Promise.resolve()).then(() =>
+      db.collection('answers').doc(id).set(body).then(
+        () => { lastSaved[id] = JSON.stringify({ choice: body.choice, note: body.note }); u.saved.textContent = 'Saved'; },
+        (e) => { u.saved.textContent = 'Not saved (' + ((e && e.code) || 'error') + '). Tap again to retry.'; }));
+  }
+
+  decs.forEach(d => render(d.dataset.id)); count();
+
+  (async () => {
+    try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+    if (!db) { storeStatus.textContent = 'Answers cannot be saved in this view. Answer in chat instead.'; return; }
+    let settled = false;
+    const slow = setTimeout(() => { if (!settled) storeStatus.textContent = 'Saved answers are slow to load. New answers still save.'; }, 10000);
+    db.collection('answers').onSnapshot((snap) => {
+      for (const doc of snap.docs) {
+        const u = ui[doc.id];
+        if (!u) continue;
+        const d = doc.data() || {};
+        const incoming = { choice: u.values.includes(d.choice) ? d.choice : '', note: typeof d.note === 'string' ? d.note : '' };
+        lastSaved[doc.id] = JSON.stringify(incoming);
+        if (document.activeElement === u.note) incoming.note = state[doc.id].note;
+        state[doc.id] = incoming; render(doc.id);
+      }
+      count();
+      if (!snap.metadata || !snap.metadata.fromCache) { settled = true; clearTimeout(slow); storeStatus.textContent = 'Answers save as you tap.'; }
+    }, (e) => { settled = true; clearTimeout(slow); storeStatus.textContent = 'Saved answers are unavailable (' + ((e && e.code) || 'error') + '). Answer in chat instead.'; });
+  })();
+})();
+</script>

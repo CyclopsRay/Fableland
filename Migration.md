@@ -9,6 +9,15 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.3** — **The horror castle: the owner's brief and the questions put to them** (2026-12-04; documents only, no
+  game change). The owner's second v0.17 brief: HollowCastle and the Kingdom of Horror become one realm in the colourful
+  gouache look, its feature is obstacles (vines and haunted trees that grow and block, souls that fly through everything
+  and stun), and PumpKing's castle gets a wall too high to jump with vines in its gate. They asked to discuss before
+  anything is made, so nothing is designed or built: `Docs/_handoff/lead/v017_horror_castle.md` holds the brief word for
+  word, what the game has today (the two kits and their ten maps, the level gates, who can cross a wall, the walking
+  speeds, the picture budgets) and the fifteen questions with the lead's picks;
+  `Docs/_handoff/lead/v017_horror_decisions.html` is the page they answer on
+  (https://claude.ai/artifact/DrRvGnsdd3Wkr8Kzh2cuBk, ids `hc-*`). `HANDOFF.md` §0 opens with it.
 - **0.17.2** — **The dictionary's law, its pictures, the enemy lore cut and the boss crab** (2026-12-04): the `dictionary`
   session's branch `claude/v016-dictionary-6da165` (four unversioned commits) merged. The dictionary's half of the
   owner's v0.16 answers:
