@@ -273,6 +273,12 @@ public static class TileRegistry
         _order.AddRange(VanillaKingdomGardenTileSet.Defs());
         // ... and its grass and terrace grounds, each with a 1:2 slope block (vk-art-kit, 2026-12-01).
         _order.AddRange(VanillaKingdomGroundTileSet.Defs());
+        // The Kingdom of Horror's kit, cut from its painted districts (kh-kit, v0.17): the realm's one
+        // sky, then one layer set and kit per district — grounds, one-way ledges, modules, liquids.
+        _order.AddRange(KingdomOfHorrorSkyTileSet.Defs());
+        _order.AddRange(KingdomOfHorrorCastleTileSet.Defs());
+        _order.AddRange(KingdomOfHorrorMireTileSet.Defs());
+        _order.AddRange(KingdomOfHorrorWoodTileSet.Defs());
         // Realm tile sets, in TileSets.All order.
         _order.AddRange(StarlandTileSet.Defs());
         _order.AddRange(WulinTileSet.Defs());

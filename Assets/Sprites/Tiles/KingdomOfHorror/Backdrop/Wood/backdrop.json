@@ -1,0 +1,546 @@
+{
+ "about": "A backdrop layer set, far to near (Tools/realm_art/backdrop.py wrote it; Tools/realm_maps/backdrops.py lays it). Metres; places are on the start screen, x from its left edge, y from the horizon (down is +). Kit pieces move with the battlefield and are placed by the map builder: x from the concept frame's left edge, y from the walking line (up is -).",
+ "realm": "KingdomOfHorror",
+ "area": "Wood",
+ "tileSet": "kh",
+ "canvas": "#433262",
+ "viewMeters": [
+  36.0,
+  20.25
+ ],
+ "horizonMeters": 15.25,
+ "parallaxY": 0.04,
+ "layers": [
+  {
+   "name": "Sky",
+   "parallaxX": 0.02,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.khs_sky",
+     "sizeMeters": [
+      40.0,
+      28.0
+     ],
+     "atMeters": [
+      -2.0,
+      -18.5
+     ]
+    },
+    {
+     "tile": "deco.khs_moon",
+     "sizeMeters": [
+      6.0,
+      6.0
+     ],
+     "atMeters": [
+      23.333,
+      -15.025
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Far",
+   "parallaxX": 0.06,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.khw_far",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      0.0,
+      -15.0
+     ]
+    },
+    {
+     "tile": "deco.khw_far",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      34.0,
+      -15.0
+     ]
+    },
+    {
+     "tile": "deco.khw_far",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      68.0,
+      -15.0
+     ]
+    },
+    {
+     "tile": "deco.khw_far",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      102.0,
+      -15.0
+     ]
+    },
+    {
+     "tile": "deco.khw_far",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      136.0,
+      -15.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Middle",
+   "parallaxX": 0.25,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.khw_middle",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      0.0,
+      -13.5
+     ]
+    },
+    {
+     "tile": "deco.khw_middle",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      34.0,
+      -13.5
+     ]
+    },
+    {
+     "tile": "deco.khw_middle",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      68.0,
+      -13.5
+     ]
+    },
+    {
+     "tile": "deco.khw_middle",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      102.0,
+      -13.5
+     ]
+    },
+    {
+     "tile": "deco.khw_middle",
+     "sizeMeters": [
+      34.0,
+      12.0
+     ],
+     "atMeters": [
+      136.0,
+      -13.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Foreground",
+   "parallaxX": 1.2,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": true,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.khw_fore",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      0.0,
+      -0.5
+     ]
+    },
+    {
+     "tile": "deco.khw_fore",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      34.0,
+      -0.5
+     ]
+    },
+    {
+     "tile": "deco.khw_fore",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      68.0,
+      -0.5
+     ]
+    },
+    {
+     "tile": "deco.khw_fore",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      102.0,
+      -0.5
+     ]
+    },
+    {
+     "tile": "deco.khw_fore",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      136.0,
+      -0.5
+     ]
+    }
+   ]
+  }
+ ],
+ "kit": [
+  {
+   "tile": "deco.khw_near_trees",
+   "sizeMeters": [
+    24.0,
+    20.0
+   ],
+   "frameMeters": [
+    0.0,
+    -15.5
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.khw_near_lantern",
+   "sizeMeters": [
+    4.0,
+    8.0
+   ],
+   "frameMeters": [
+    32.5,
+    -4.0
+   ],
+   "layer": "Near"
+  },
+  {
+   "tile": "deco.khw_path",
+   "sizeMeters": [
+    36.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -3.0
+   ],
+   "layer": "Front"
+  },
+  {
+   "tile": "deco.khw_back",
+   "sizeMeters": [
+    36.0,
+    8.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.5
+   ],
+   "layer": "Back"
+  },
+  {
+   "tile": "deco.khw_ledge_1_body",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    3.5,
+    -7.0
+   ],
+   "layer": "Back"
+  },
+  {
+   "tile": "deco.khw_ledge_2_body",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    8.5,
+    -4.5
+   ],
+   "layer": "Back"
+  },
+  {
+   "tile": "deco.khw_ledge_3_body",
+   "sizeMeters": [
+    6.0,
+    4.0
+   ],
+   "frameMeters": [
+    19.5,
+    -9.0
+   ],
+   "layer": "Back"
+  },
+  {
+   "tile": "deco.khw_ledge_4_body",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    27.0,
+    -7.0
+   ],
+   "layer": "Back"
+  },
+  {
+   "tile": "deco.khw_tree",
+   "sizeMeters": [
+    12.0,
+    12.0
+   ],
+   "frameMeters": [
+    0.0,
+    -12.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khw_stump",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khw_lantern",
+   "sizeMeters": [
+    6.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khw_mushrooms",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library"
+  },
+  {
+   "tile": "deco.khw_gravestone",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library"
+  }
+ ],
+ "frame": {
+  "walkRow": 756.0,
+  "sinkPx": 7.5,
+  "dropMeters": 5.0,
+  "walkMeters": 15.25,
+  "framePxPerMeter": 49.77777777777778,
+  "note": "x from the concept frame's left edge; up from the walking line (h); the map's bottom is dropMeters under it"
+ },
+ "moonCentreMeters": [
+  25.815,
+  2.855
+ ],
+ "ledges": [
+  {
+   "tile": "platform.khw_ledge_1",
+   "leftMeters": 3.4364,
+   "widthMeters": 5.0,
+   "upMeters": 6.4286,
+   "paintMeters": [
+    3.616,
+    8.257
+   ]
+  },
+  {
+   "tile": "platform.khw_ledge_2",
+   "leftMeters": 8.6317,
+   "widthMeters": 6.0,
+   "upMeters": 3.9576,
+   "paintMeters": [
+    8.819,
+    14.444
+   ]
+  },
+  {
+   "tile": "platform.khw_ledge_3",
+   "leftMeters": 20.0279,
+   "widthMeters": 4.0,
+   "upMeters": 8.6987,
+   "paintMeters": [
+    19.969,
+    24.087
+   ]
+  },
+  {
+   "tile": "platform.khw_ledge_4",
+   "leftMeters": 27.5513,
+   "widthMeters": 4.0,
+   "upMeters": 6.5491,
+   "paintMeters": [
+    27.402,
+    31.701
+   ]
+  }
+ ],
+ "ground": [
+  [
+   [
+    0.0,
+    0.271
+   ],
+   [
+    2.652,
+    -0.01
+   ],
+   [
+    15.85,
+    0.01
+   ],
+   [
+    16.975,
+    0.231
+   ],
+   [
+    17.92,
+    0.753
+   ],
+   [
+    18.261,
+    0.834
+   ],
+   [
+    18.362,
+    0.954
+   ],
+   [
+    18.944,
+    1.095
+   ],
+   [
+    19.145,
+    1.276
+   ],
+   [
+    19.547,
+    1.376
+   ],
+   [
+    19.728,
+    1.557
+   ],
+   [
+    23.766,
+    1.135
+   ],
+   [
+    23.846,
+    1.075
+   ],
+   [
+    27.482,
+    1.155
+   ],
+   [
+    31.56,
+    2.642
+   ],
+   [
+    32.103,
+    2.622
+   ],
+   [
+    32.464,
+    2.762
+   ],
+   [
+    32.987,
+    2.843
+   ],
+   [
+    33.167,
+    2.762
+   ],
+   [
+    33.81,
+    2.802
+   ],
+   [
+    34.734,
+    2.762
+   ],
+   [
+    36.0,
+    2.843
+   ]
+  ]
+ ]
+}

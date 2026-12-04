@@ -1,0 +1,19 @@
+{
+  "id": "platform.khc_ledge_3",
+  "displayName": "Castle Ledge 3",
+  "role": "Platform",
+  "footprint": {
+    "w": 6,
+    "h": 1
+  },
+  "fillFootprint": false,
+  "prompt": "Kingdom of Horror, the castle district: a stone bridge over lava between the castle's tower and its great wall. SUBJECT: The walkable top of the ledge 3 (one-way): the band of its own paint from its walking line down, cut from the Walk run.",
+  "source": "KHC-KH-CASTLE-WALK",
+  "model": "GPT Image 2.5. The Castle's seven sheets on Tripo Studio web (its last 140 credits, 20 a picture, 2026-12-04); the other eighteen through OpenAI's API (sunburst; xhigh for the eleven in-place layer runs, high for the seven free sheets): $1.26 of the owner's $5.",
+  "layer": "Battlefield+Front",
+  "concept": "KHC-KH-CASTLE-A",
+  "pipeline": "Tools/realm_art/kh_kit.py",
+  "cellMeters": 1,
+  "tileSet": "kh",
+  "kit": "Castle"
+}

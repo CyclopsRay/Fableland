@@ -1,0 +1,24 @@
+{
+  "id": "ground.khw_path",
+  "displayName": "Wood Path Earth",
+  "role": "Ground",
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "autotileGroup": "terrain.khw_path",
+  "autotileKind": "layered_hill_strip",
+  "artSource": "res://Assets/Sprites/Tiles/KingdomOfHorror/Ground/ground_khw_path_atlas.png",
+  "prompt": "Kingdom of Horror, the wood district: a mossy earth path climbing between huge dead trees. SUBJECT: the Walk run's own band from its walking line down (a straight cut: the pale moss cap, the lightest band) over a earth body, seamless both ways.",
+  "source": "KHC-KH-WOOD-WALK",
+  "model": "GPT Image 2.5. The Castle's seven sheets on Tripo Studio web (its last 140 credits, 20 a picture, 2026-12-04); the other eighteen through OpenAI's API (sunburst; xhigh for the eleven in-place layer runs, high for the seven free sheets): $1.26 of the owner's $5.",
+  "layer": "Battlefield+Front",
+  "concept": "KHC-KH-WOOD-A",
+  "pipeline": "Tools/realm_art/kh_kit.py",
+  "autotileVariants": 4,
+  "autotileSpan": 2,
+  "tileSet": "kh",
+  "kit": "Wood"
+}

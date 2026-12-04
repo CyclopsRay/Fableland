@@ -1,0 +1,48 @@
+{
+ "about": "A backdrop layer set, far to near (Tools/realm_art/backdrop.py wrote it; Tools/realm_maps/backdrops.py lays it). Metres; places are on the start screen, x from its left edge, y from the horizon (down is +). Kit pieces move with the battlefield and are placed by the map builder: x from the concept frame's left edge, y from the walking line (up is -).",
+ "realm": "KingdomOfHorror",
+ "area": "Sky",
+ "tileSet": "kh",
+ "canvas": "#433262",
+ "viewMeters": [
+  36.0,
+  20.25
+ ],
+ "horizonMeters": 14.25,
+ "parallaxY": 0.04,
+ "layers": [
+  {
+   "name": "Sky",
+   "parallaxX": 0.02,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.khs_sky",
+     "sizeMeters": [
+      40.0,
+      28.0
+     ],
+     "atMeters": [
+      -2.0,
+      -17.5
+     ]
+    },
+    {
+     "tile": "deco.khs_moon",
+     "sizeMeters": [
+      6.0,
+      6.0
+     ],
+     "atMeters": [
+      16.0,
+      -14.0
+     ]
+    }
+   ]
+  }
+ ],
+ "kit": []
+}
