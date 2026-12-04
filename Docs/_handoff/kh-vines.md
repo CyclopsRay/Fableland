@@ -146,7 +146,8 @@ the same seed the same · a placed vine is built at the fight's level and waits 
 ## 6. Checks
 
 Built with `dotnet build Fableland.csproj` (0 warnings, 0 errors), imported once, then each headless check alone
-under a scratch `HOME`, on the branch's last code commit:
+under a scratch `HOME`, on `6f428df` (the commit after it only changes how the vine is drawn and adds the pictures
+tool; ObstacleCheck ran again on it, green):
 
 | Check | Result |
 |---|---|
