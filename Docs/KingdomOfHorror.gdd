@@ -145,8 +145,8 @@ the painting. Until its picture exists it is a plain shape drawn by code.
 - **`sight.fromLevel`, the level its chase starts at, is the soul's own number**, the one exception to unlock levels
   living in `Shared/FoeLevels.json` (the lead's ruling; T60 §3).
 - **The mix** is `Data/Balance/Shared/FoeMix.json`, read by the map's world; a map that names a soul weight sets its whole
-  mix itself. A soul uses any enemy marker except a nest kept for another foe. HollowCastle's `dungeon_*` maps spawn no
-  souls until the merge makes them the Kingdom's.
+  mix itself. A soul uses any enemy marker except a nest kept for another foe. The castle district's `dungeon_*` maps were
+  HollowCastle's and spawned no souls; since the merge (kh-merge) they are tagged `KH` and spawn the Kingdom's mix.
 - **Slaughter:** a soul that was used up is owed to its wave: one more foe arrives for it.
 - **The swell** is drawn as a ring closing from the blast's real reach.
 

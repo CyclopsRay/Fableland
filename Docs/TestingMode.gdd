@@ -74,7 +74,7 @@ by" says where the value comes from in a real run; the last column is what Testi
 | Parameter | Values | Lives in | A run sets it by | Testing v1 |
 |---|---|---|---|---|
 | **Place** | an outer realm, or zone 6 | `MapNode.WorldIndex` (−1 = zone 6) | the node you enter | choice |
-| **World** | the 8 of the pool: Starland SL, HollowCastle HC, Vanilla Kingdom VK, TheDeserted TD, Palace of LOOING PL, Banboo Maze BM, Kingdom of Horror KH, The Forgotten TF | `WorldDef.Pool`, `MapNode.Zone` | the node's realm | dropdown (outer) |
+| **World** | the 7 of the pool: Starland SL, Vanilla Kingdom VK, TheDeserted TD, Palace of LOOING PL, Banboo Maze BM, Kingdom of Horror KH, The Forgotten TF (HollowCastle merged into the Kingdom of Horror in v0.17: its castle is the Kingdom's high ground) | `WorldDef.Pool`, `MapNode.Zone` | the node's realm | dropdown (outer) |
 | **Node level** — the owner's "tier"? (TBD, Q2) | LV1 Trip, LV2 Adventure, LV3 March, LV4 Confrontation, LV5 Reincarnation, LV6 Rout | `AdventureContext.NodeLevel`; the maps call it *hardship* | the node | dropdown 1–6 |
 | What the level changes | at LV1/2/3/5: Collection 10/15/20/25 cores; time limit (Protect's survival) 40/60/80/100 s; Destroy 2/3/4/5 objectives of 60/90/120/150 HP; Slaughter 2/3/4/5 waves; Protect core 150/200/250/300 HP. Boss timer 240 s, 360 s at LV6. The map's foe mix for that level. (LV4 and LV6 are boss-only in a run: an ordinary goal there takes LV1's numbers.) | `MissionTable`, `MapDocument.FoeCompositions` | follows the level | shown, read-only |
 | **Altitude band** | sea-level, low-ground, high-ground | `AdventureContext.Terrain` | the node's altitude | dropdown (only steers a *dealt* map) |
@@ -125,7 +125,7 @@ by" says where the value comes from in a real run; the last column is what Testi
 | **Backpack** | any number of the 14 items | `RunState.Items` | finds, rewards | list with add/remove |
 | What the backpack changes | every item with a Possession passive (TwistedReality, THE VOID, anything enchanted) works on the body in play from the backpack too | `RunState.PossessionItems`, `ItemLedger.EnchantedPossession` | follows | automatic; "enchanted by Shieldon" a check box per item (Advanced) |
 | **Seed** | 8 characters | `RunState.Seed` → the arena's stream `arena:<node>`, the map deal | the run | text + dice; fixed by default, so a fight replays the same |
-| **World pool** | which worlds zone 6 can borrow a map from | `Graph.Worlds` | the five worlds of the run | all eight (provisional) |
+| **World pool** | which worlds zone 6 can borrow a map from | `Graph.Worlds` | the five worlds of the run | all seven (provisional) |
 
 ### 3.5 What exists but is not a setting (and why)
 

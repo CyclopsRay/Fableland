@@ -26,10 +26,10 @@ Each realm therefore fixes three things together, and they must stay together:
 | VanillaKindom (VK) | Beach | **Mid-century gouache picture book (VK-B)** — *being repainted since v0.12.16; five pieces are still the storybook watercolour* | `#F4A89F` | small flat cove | all-rounders | `vk` — `BeachTileSet.md` | `seashore` |
 | Starland (SL) | **Starfield** | Flat minimalist poster | `#17133A` | vast, level, nearly empty; a few colossal stone monuments | long range | `sl` — §3 | `starfield_long_horizon` |
 | Banboo Maze (BM) | **Wulin** 武林 | Freehand ink (写意): calligraphic strokes, splashed ink, bare paper | `#E4E9E8` | vertical; bamboo and pine are soft volume; a waterfall that carries | assassins; whoever holds the height | `bm` — §4 | `wulin_bamboo_sea` |
-| HollowCastle (HC) | **Dungeon** | Lit realism (relief shading) | `#0E0D12` | crowded, low, hazardous; lava | brawlers, fire | `hc` — §5 | `dungeon_hollow_gaol` |
 | TheDeserted (TD) | **Ghost Town** | Linocut / woodblock print | `#F1E3C4` | two-storey street, mid-range | skirmishers, duellists | `td` — §6 | `ghost_town_main_street` |
 | Palace of LOOING (PL) | **Loong's Nest** 龙宫 | Gongbi (工笔重彩): even ink line, graded mineral colour | `#0C1230` | the whole map is water — buoyant, resisting; hidden currents, bubble lifts | precise movers | `ln` — §7 | `loongs_nest_sunken_court` |
-| Kingdom of Horror (KH) — *in the pool since v0.11.0* | **Dark Wood** | Scratchboard | `#111B3D` | traps, thickets and fog; a castle in some maps | guards, tanks, the patient | `kh` — §7A | `horror_hanging_wood`; boss arena `horror_pumpkings_castle` |
+| Kingdom of Horror (KH) — *in the pool since v0.11.0; its low ground and sea level* | **Hollow Castle: the Hollow** — the Dark Wood kit | Scratchboard | `#111B3D` | traps, thickets and fog; a castle in some maps | guards, tanks, the patient | `kh` — §7A | `horror_hanging_wood` (sea level); boss arena `horror_pumpkings_castle` |
+| Kingdom of Horror (KH) — *its castle district, on high ground; HollowCastle's until v0.17* | **Hollow Castle: the Castle** — the Dungeon kit | Lit realism (relief shading) | `#0E0D12` | crowded, low, hazardous; lava | brawlers, fire | `hc` — §5 | `dungeon_hollow_gaol`, `dungeon_high_ground` (high ground only) |
 | The Forgotten (TF) — *in the pool since v0.11.0* | **Forgotten City** | Pixel art | `#0C0C22` | swamp at the bottom, pyramid above it | whoever goes over, not through | `tf` — §7B | `forgotten_canals_of_the_sun` |
 | Palace of LOOING (PL) — *its sky district, on high ground* | **Cloud Court** | Cloisonné enamel | `#2A1B4A` | aerial; cloud soft volumes, scarce footing | air mobility | `pl` — §7C | `cloud_court_heavens` (high ground only) |
 
@@ -342,7 +342,10 @@ The moon, cranes and inscription sit on a near-zero-parallax layer, so they hold
 place on screen like marks on the paper itself — the frame is a painting, signed. Keep the
 moon in bare paper: it is unpainted, so anything behind it shows as a ghost disc.
 
-## 5. Dungeon — HollowCastle (HC)
+## 5. Dungeon — the Kingdom of Horror's castle (`hc`; HollowCastle's until v0.17)
+
+*Since v0.17 HollowCastle is part of the Kingdom of Horror (`KingdomOfHorror.gdd` §2): this kit is the Kingdom's castle
+district, its maps tagged `KH` and dealt on its high ground only. It stays until the castle's repaint (§10 there).*
 
 > Crowded, dark and hostile. Every step is a decision.
 
@@ -762,8 +765,8 @@ line in `TileSets`. Written here so the *medium* is reserved before anyone draws
 Recorded here rather than silently chosen (`00-OVERVIEW.md` §5):
 
 1. **Realm ↔ world mapping.** This build maps Starfield→Starland (SL), Wulin→Banboo Maze
-   (BM), Dungeon→HollowCastle (HC), Loong's Nest→Palace of LOOING (PL) — and Cloud Court→the
-   Palace as well, its second realm (item 4). The mapping lives
+   (BM), Dungeon→the Kingdom of Horror's castle (KH, high ground; HollowCastle's until v0.17), Loong's
+   Nest→Palace of LOOING (PL) — and Cloud Court→the Palace as well, its second realm (item 4). The mapping lives
    in three places only: each map's `Worlds` tag, `TileSets.All`, and this table.
 2. **Cleopastar's home.** `Cleopastar.gdd` says *Palace of LOOING*; the brief describes the
    Egyptian, long-range realm as *Starfield*, which fits her kit and palette (gold, purple,

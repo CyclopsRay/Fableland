@@ -170,10 +170,11 @@ recruited during the run:
 | The Forgotten (TF) | Pixolotl |
 | Starland (SL) | Cleopastar — confirmed by the owner (2026-12-04: "Cleo in starland"; was TBD #37) — one home per fighter |
 | Banboo Maze (BM) | Sifu Pangda — confirmed by the owner (2026-12-04: "Sifu in Wu Lin", the realm's Wulin; was TBD #38, #19) |
-| HollowCastle, TheDeserted, Palace of LOOING | nobody yet — their 4-1 recruits nobody |
+| TheDeserted, Palace of LOOING | nobody yet — their 4-1 recruits nobody |
+| HollowCastle — *retired in v0.17, met only in a run saved before* | nobody — it merged into the Kingdom of Horror (`KingdomOfHorror.gdd` §2.4); PumpKing stands in at its 4-1, which recruits nobody |
 
-A run draws four worlds besides its home from the seven others, and only three of those
-have nobody, so every run holds at least one capital that recruits (2.3 on average). The
+A run draws four worlds besides its home from the six others, and only two of those
+have nobody, so every run holds at least two capitals that recruit (2.7 on average). The
 protagonists whose homes a run did not draw are the wanderers' to bring (§5.4).
 
 **Joining.**
@@ -395,8 +396,8 @@ that affect allies, they may work on the core (TBD per ability).
   `RunState` from the world data — the arena never asks which world it is in), and the boss
   mission pays it. So the stand-in PumpKing beaten in Starland brings **Cleopastar**, not
   himself; in the Kingdom of Horror he is the realm's own boss and brings himself; beaten in
-  VanillaKindom he brings Pomegraknight, who is already there; beaten where nobody lives yet (HollowCastle,
-  TheDeserted, the Palace of LOOING) he brings nobody. Yukai's Rope is paid either way, and the
+  VanillaKindom he brings Pomegraknight, who is already there; beaten where nobody lives yet (TheDeserted, the
+  Palace of LOOING, and a saved run's retired HollowCastle) he brings nobody. Yukai's Rope is paid either way, and the
   first capital's TwistedReality as before. When a realm's own boss kit is built, its row's
   protagonist must be the realm's home protagonist (the recruit check holds the two tables
   together).

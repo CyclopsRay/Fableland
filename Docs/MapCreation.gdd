@@ -479,7 +479,7 @@ one `TileSets.All` entry, one tile-set file, one line in that list.
 | `vk` | VanillaKindom | Beach | `BeachTileSet.md` |
 | `sl` | Starland | Starfield | 18 tiles |
 | `bm` | Banboo Maze | Wulin | 35 tiles (repainted and extended in v0.10.9) |
-| `hc` | HollowCastle | Dungeon | 20 tiles |
+| `hc` | Kingdom of Horror — its castle district, high ground only *(HollowCastle's until v0.17; listed after `kh`, the world's primary realm)* | Dungeon | 20 tiles |
 | `td` | TheDeserted | Ghost Town | 22 tiles |
 | `ln` | Palace of LOOING | Loong's Nest | 17 tiles |
 | `kh` | Kingdom of Horror *(in the pool since v0.11.0)* | Dark Wood | 25 tiles (the castle and the slope in v0.10.11) |

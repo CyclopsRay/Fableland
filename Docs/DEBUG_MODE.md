@@ -159,7 +159,7 @@ in v0.6.0 — no passive/skill/cooldown behaviour attaches yet (full system is f
 A realm's 4-1 fields that realm's protagonist as a BOSS (`FOES.gdd` §8). Since v0.11.0 a run
 reaches one in every realm — PumpKing stands in wherever a realm's own boss is not built, on
 that realm's boss arena — and his own castle whenever a seed draws the Kingdom of Horror
-(seed `POOL5` does: VK, HC, SL, KH, TF). To go straight to his castle fight without a run,
+(seed `POOL5` does: VK, KH, TF, SL, TD). To go straight to his castle fight without a run,
 three ways in:
 
 - **The boss page.** Key **4** (debug ON) now ends with a **Boss fights** section: one

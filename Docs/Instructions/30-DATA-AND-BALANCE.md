@@ -205,11 +205,13 @@ in `HorrorTileSet`), and `Units.FloorSnapPx` (12 px) is what keeps a walking bod
 PumpKing's head, unchanged numbers and one more: bounce retention 0.85, roll friction 3 m/s²,
 roll cap 6 m/s across, and `RestBounceSpeed` 1.5 m/s — the landing speed below which it
 rolls instead of bouncing. Tune the head by the boss check's printed `boss` lines.
-v0.11.0: **the world pool is data** — `WorldDef.Pool` (`Scripts/Map/MapData.cs`), eight worlds
-with a city colour each, and `MapRenderModel.Themes` for the land tint. It is **append-only**:
-a seed shuffles the list, so an insertion or reorder changes every seed. New: Kingdom of
+v0.11.0: **the world pool is data** — `WorldDef.Pool` (`Scripts/Map/MapData.cs`), seven worlds
+since v0.17 (eight before), with a city colour each, and `MapRenderModel.Themes` for the land
+tint. It is **append-only**: a seed shuffles the list, so an insertion or reorder changes every
+seed; a world that leaves is retired (`WorldDef.Retired`, v0.17: HollowCastle, merged into the
+Kingdom of Horror), so a save that recorded it still resolves it. New: Kingdom of
 Horror `(0.78, 0.20, 0.24)`, The Forgotten `(0.10, 0.66, 0.62)`. The run check requires any
-two worlds' city colours to be more than 0.20 apart in RGB (closest today: HC/PL, 0.24) and
+two worlds' city colours to be more than 0.20 apart in RGB (closest today: SL/TD, 0.34) and
 land tints more than 0.12 (SL/TD, 0.15). `BossTable.StandIn` (PumpKing) is the boss of every
 realm without a row of its own. A boss's HP by day band, from his row × `FoeStats`: **600 /
 720 / 900 / 1200 / 1800 / 1800**; damage ×0.60 / 0.72 / 0.90 / 0.90 / 0.90 / 1.20 — printed
