@@ -1,6 +1,7 @@
 # Kingdom of Horror — the map pool and how its art is applied (v0.17)
 
-> **Status (v0.17.10, 2026-12-04): designed. No new map and no new art asset is in the game yet.** Today the vines and
+> **Status (v0.17.11, 2026-12-04): the kit's pictures are painted (§4.2); the merge, the four greyboxes and the cutter
+> are being built by sessions. No new map and no new art asset is in the game yet.** Today the vines and
 > the souls are plain shapes on the old, code-painted maps. This document says how the approved concepts become the
 > kit and the five maps, by the same rules the Vanilla Kingdom's pool was built by (`VanillaKingdomMaps.gdd` §2.1, §6;
 > `Docs/Art/RealmRepaintPipeline.md` §10; `Docs/Art/RealmStyleBible.md` §2, §8). The realm's rules are
@@ -140,6 +141,40 @@ walking line. For this realm:
 
 About thirty pictures: seven on Tripo's remaining 140 credits, the rest through the API within the $5.
 
+### 4.2 As painted (v0.17.11, 2026-12-04)
+
+Recipe: `Tools/realm_art/kh_layers_prompts.json` (every prompt word for word, and what each sheet is). Previews:
+`Docs/Art/Realms/KingdomOfHorror/layers/` and `components/`; full size in `ArtOriginals/`. Twenty-five pictures, twenty-four
+kept: the Castle's seven on Tripo (its last 140 credits), eighteen through the API for **$1.26** of the $5.
+
+| District | In the concept's frame, on magenta | Notes |
+|---|---|---|
+| All three | `KHC-KH-CASTLE-SKY` (a plate: violet clouds, the moon, mist across the bottom) | one sky for the realm |
+| Castle | `KHC-KH-CASTLE-FAR`, `-MIDDLE`, `-NEAR`, `-WALK`, `-FORE` | Near kept the left ledge's corbel on its tower; the dragon spout has no lava fall (the fall is a piece) |
+| Mire | `KHC-KH-MIRE-FAR`, `-MIDDLE`, `-NEAR`, `-WALK`, `-FORE` | the huge tree's face painted out; the water taken away (the game moves it) |
+| Wood | `KHC-KH-WOOD-FAR-B`, `-MIDDLE`, `-NEAR`, `-WALK`, `-FORE` | the first Far roll filled the sky with canopy and is not used; both huge trees' faces and every hanging pumpkin painted out |
+
+| Free sheet | Holds |
+|---|---|
+| `KHC-KH-CASTLE-PIECES` | a wall block that repeats, a gateway with an open arch, a cone roof, a battlement strip, a tower, a timber hoarding |
+| `KHC-KH-GROUNDS` | mud, earth and rock slabs: the body under every cap |
+| `KHC-KH-LIQUIDS` | a strip of swamp water, a strip of lava, a column of falling lava, a splash |
+| `KHC-KH-PLATFORMS` | a long mossy limb, a plank walk, a root step, a stone ledge |
+| `KHC-KH-WILD-PIECES` | a tree with no face, a dead swamp tree, a stump, a pumpkin lantern on a pole, mushrooms, a gravestone, lily pads |
+| `KHC-KH-VINE` | a slim stem and a thick braided one (both stack), a root, a tip with a bud, a cut stump, thorn clusters |
+| `KHC-KH-TREE` | the haunted tree asleep, awake, angry, and cut down |
+| `KHC-KH-PUMPKIN` | unripe, ripening, ripe, flying, spinning, smashed |
+
+What the pictures taught:
+- **The danger colour has a second use: a ripe obstacle pumpkin's face is lit hot pink.** A pumpkin lantern on a pole is
+  scenery and is lit orange; a pumpkin that will be thrown shows the vines' colour. Unripe it is green and harmless.
+- **Free sheets grew small hot-pink sprigs** at the feet of the scenery (trees, stump, lantern pole, gravestone, the root
+  step). The cutter repaints hot pink in scenery to the plum around it: magenta is danger only (§2).
+- **Naming the sky as taken away matters in a forest:** asked only to keep "the far trees", the model painted canopy to
+  the top edge.
+- **The soul's pose sheet (`FOE-KH-SOUL`, `Tools/foe_art/foe_prompts.json`) is not painted:** OpenAI's moderation refused
+  its wording ("violence"). The soul keeps the shape code draws until the owner says otherwise.
+
 ## 5. Build order and acceptance
 
 1. **The merge** of the two worlds (`KingdomOfHorror.gdd` §2), so the maps are born in one world. *Opus.*
@@ -160,3 +195,5 @@ About thirty pictures: seven on Tripo's remaining 140 credits, the rest through 
 | 2026-12-04 | The three district concepts are the base for the kit | the owner asked for them to be applied; no change asked. The lead treats them as approved |
 | 2026-12-04 | Two roads in every map; magenta for danger only; a wall is either hopped (6 m or less) or not (12 m or more) | the lead |
 | 2026-12-04 | The five maps of §3 | the lead, for the owner to play as greyboxes |
+| 2026-12-04 | The kit is painted and applied to the maps | the owner: "Let's do it. Also apply the art assets to the map" |
+| 2026-12-04 | A ripe obstacle pumpkin's face is hot pink; scenery lanterns stay orange | the lead (§4.2) |

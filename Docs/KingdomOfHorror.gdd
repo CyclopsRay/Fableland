@@ -298,8 +298,9 @@ these"); the haunt's 15 damage and the scope's 8 m at level 2 are the lead's, ad
   yellow, slate-violet stone lit from below. As colourful as HC-C, not brighter (the owner: "Yes, like picture 1").
 - **The key is witch green** (the owner's pick B of the four keys on `KHC-KH-KEYS-A`, 2026-12-04): a green-tinged moon
   in a violet sky, sea-green mist glowing over the low ground, plum-dark trees.
-- **One colour for danger:** a hot magenta that only vines, thorns and a tree's eyes wear. Pumpkins are PumpKing's
-  orange. Souls glow pale cyan.
+- **One colour for danger:** a hot magenta that only vines, thorns, a tree's eyes and a ripe obstacle pumpkin's face
+  wear (v0.17.11). Pumpkins are PumpKing's orange; a pumpkin lantern on a pole is scenery and is lit orange. Souls glow
+  pale cyan.
 - **Every top you can stand on is the lightest thing around it** (moss caps, pale planks): the house rule.
 - **Forbidden:** outlines, black silhouettes as the main shapes, blood, religious figures, lettering.
 
@@ -312,8 +313,8 @@ these"); the haunt's 15 damage and the scope's 8 m at level 2 are the lead's, ad
    parts); the soul in the house style.
 4. Code cuts the kit; five maps: one per altitude, a showcase, PumpKing's castle.
 
-Pictures on Tripo first (240 credits on 2026-12-04, twelve pictures), then GPT Image 2.5 through the API, **up to $5**
-(the owner). No Rika credits planned: vines grow and souls float by code.
+Pictures on Tripo first (240 credits on 2026-12-04, twelve pictures: all spent by v0.17.11), then GPT Image 2.5 through
+the API, **up to $5** (the owner; $1.26 spent by v0.17.11). The kit's pictures as painted: `KingdomOfHorrorMaps.gdd` §4.2. No Rika credits planned: vines grow and souls float by code.
 
 ## 11. Build order
 The owner: code and art side by side; Opus sessions write the code, the lead owns the look.
