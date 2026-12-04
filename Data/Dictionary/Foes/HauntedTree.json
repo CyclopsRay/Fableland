@@ -1,0 +1,84 @@
+{
+  "_about": "Dictionary entry: Haunted Tree (foe). Words only; its numbers come from its numbers source. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "haunted_tree",
+  "kind": "foe",
+  "name": "Haunted Tree",
+  "altNames": [],
+  "epithet": "the wood's watcher",
+  "summary": "A haunted tree whose trunk blocks the way; cut it down and it rises again.",
+  "description": "The haunted vine with a tree's body: a trunk {trunk.widthM} wide and {trunk.heightM} tall that stands from the start and blocks the way, its crown only picture. It is no foe either, but every attack hurts it. Cut down, it rests longer than a vine, then rises again.",
+  "lore": "",
+  "status": "prototype",
+  "numbers": "Obstacles/HauntedTree",
+  "art": {
+    "picture": null,
+    "icon": null
+  },
+  "habitat": {
+    "realms": [
+      "KH"
+    ],
+    "altitude": "The forest floor."
+  },
+  "behaviour": "Stands where the map puts it or where a Vine Zone deals it, tall from the start. Nobody walks through its trunk and shots stop on it; it strikes whoever of your side touches it. Its pumpkins hang in its crown.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Thorns",
+      "status": "",
+      "description": "Whoever of your side touches its trunk takes {touch.damage} damage, is shoved {touch.knockbackMps} away and stunned {touch.stunSec}; at most once every {touch.cooldownSec} on one body.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "touch"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Rises Again",
+      "status": "",
+      "description": "It has {body.hp} health. Cut down, it rests {body.restSec} as a stump, then rises over {trunk.riseSec}.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "trunk"
+    },
+    {
+      "slot": "skill1",
+      "input": null,
+      "name": "Fruit",
+      "status": "",
+      "description": "Once it has stood for {skill1.uncutSec}, a pumpkin ripens in its crown for {skill1.ripenSec} and is shot at random; then one more every {skill1.everySec}.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "Shared/FoeLevels#unlocks.skill1",
+      "numbers": "skill1"
+    },
+    {
+      "slot": "skill2",
+      "input": null,
+      "name": "Aim",
+      "status": "",
+      "description": "A ripe pumpkin is thrown on an arc at the nearest of your side within {skill2.rangeM}.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "Shared/FoeLevels#unlocks.skill2",
+      "numbers": "skill2"
+    }
+  ],
+  "levels": {
+    "description": "It has the fight's foe level, like every foe: its health, its touch and its pumpkins scale with the level the day sets (the node in zone 6), and so does how fast it grows. Fruit comes with a foe's first skill and Aim with its second. Left uncut as long as a foe is left alive before it evolves, it goes up one level, once, and heals part of its health; each time it grows back, its level and its evolution start over.",
+    "numbers": "Shared/FoeLevels"
+  },
+  "related": [
+    "foe/haunted_vine"
+  ],
+  "sources": [
+    "KingdomOfHorror.gdd §5.3, §5.4, §5.5"
+  ]
+}

@@ -33,6 +33,14 @@ public static class DictionaryRegistry
         ("boss_crab", "Boss Crab", "res://Scenes/Missions/BossCrab.tscn"),
     };
 
+    /// <summary>The map's obstacles (KingdomOfHorror.gdd §5), entered among the foes (kind foe) though they
+    /// are none: built by code, not a scene, so the check asks each class for its <c>FeedbackId</c>.</summary>
+    public static readonly IReadOnlyList<(string Id, string Name, System.Type Class)> Obstacles = new[]
+    {
+        ("haunted_vine", "Haunted Vine", typeof(Fableland.Obstacles.HauntedVine)),
+        ("haunted_tree", "Haunted Tree", typeof(Fableland.Obstacles.HauntedTree)),
+    };
+
     /// <summary>Every identity of a kind, in the registry's order.</summary>
     public static List<DictionaryIdentity> Identities(string kind)
     {
@@ -48,6 +56,7 @@ public static class DictionaryRegistry
                 break;
             case "foe":
                 foreach (var (id, name, _) in Foes) list.Add(new DictionaryIdentity(kind, id, name));
+                foreach (var (id, name, _) in Obstacles) list.Add(new DictionaryIdentity(kind, id, name));
                 break;
             case "item":
                 foreach (ItemDef def in ItemCatalog.Entries.OrderBy(d => d, Comparer<ItemDef>.Create(ItemCatalog.CompareForDisplay)))

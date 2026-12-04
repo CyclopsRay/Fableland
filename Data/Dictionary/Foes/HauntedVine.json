@@ -1,0 +1,85 @@
+{
+  "_about": "Dictionary entry: Haunted Vine (foe). Words only; its numbers come from its numbers source. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "haunted_vine",
+  "kind": "foe",
+  "name": "Haunted Vine",
+  "altNames": [],
+  "epithet": "the map that fights back",
+  "summary": "A thorned vine that grows across the way, strikes whoever touches it, and grows back after it is cut.",
+  "description": "Haunted vines grow in the low places of the Kingdom of Horror, up, down or sideways, each at its own speed. A fast one closes a passage, so you cut it down to get through. It is not a foe: it belongs to the map, counts toward no kill and drops nothing, but every attack hurts it and charges your ring. Cut down, it is a harmless stump for a while, then it grows again.",
+  "lore": "",
+  "status": "prototype",
+  "numbers": "Obstacles/HauntedVine",
+  "art": {
+    "picture": null,
+    "icon": null
+  },
+  "habitat": {
+    "realms": [
+      "KH"
+    ],
+    "altitude": "Low places: the swamp and the forest floor, passages and gates."
+  },
+  "behaviour": "Rooted where the map puts it or where a Vine Zone deals it. When the fight opens it grows from a sprout along its direction until it meets solid ground or its full length, unless the map has it grown already. It never grows into a body: it strikes the one in its way and waits. Nobody walks through it and shots stop on it, but a soul passes through.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Thorns",
+      "status": "",
+      "description": "Whoever of your side touches it, or stands in its way as it grows, takes {touch.damage} damage, is shoved {touch.knockbackMps} away and stunned {touch.stunSec}; at most once every {touch.cooldownSec} on one body. It never strikes a foe.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "touch"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Grows Back",
+      "status": "",
+      "description": "It has {body.hp} health in one pool, however long it is; one blow counts once however much of it the blow covers. Cut down, it rests {body.restSec} as a stump, then grows again from nothing.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "body"
+    },
+    {
+      "slot": "skill1",
+      "input": null,
+      "name": "Fruit",
+      "status": "",
+      "description": "Once it has stood uncut for {skill1.uncutSec}, a pumpkin grows on it and ripens for {skill1.ripenSec} in plain sight, then is shot in a random direction; then one more every {skill1.everySec}. Cut the vine while a pumpkin ripens and it never fires. The pumpkin is the Black Prison's, its damage times the vine's attack.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "Shared/FoeLevels#unlocks.skill1",
+      "numbers": "skill1"
+    },
+    {
+      "slot": "skill2",
+      "input": null,
+      "name": "Aim",
+      "status": "",
+      "description": "A ripe pumpkin is thrown on an arc at the nearest of your side within {skill2.rangeM}; with nobody in range it flies at random.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "Shared/FoeLevels#unlocks.skill2",
+      "numbers": "skill2"
+    }
+  ],
+  "levels": {
+    "description": "It has the fight's foe level, like every foe: its health, its touch and its pumpkins scale with the level the day sets (the node in zone 6), and so does how fast it grows. Fruit comes with a foe's first skill and Aim with its second. Left uncut as long as a foe is left alive before it evolves, it goes up one level, once, and heals part of its health; each time it grows back, its level and its evolution start over.",
+    "numbers": "Shared/FoeLevels"
+  },
+  "related": [
+    "foe/haunted_tree",
+    "protagonist/PumpKing"
+  ],
+  "sources": [
+    "KingdomOfHorror.gdd §3, §5, §6, §7.2"
+  ]
+}
