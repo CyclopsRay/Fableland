@@ -58,31 +58,34 @@ public partial class HauntedVine : HauntedObstacle
             return;
         }
         float length = Stage == Phase.Waiting ? FullPx : GrownPx;
-        Rect2 body = LocalBox(length);
+        // Its tip is part of its length: it never pokes into the rock it stopped on.
+        float tip = Mathf.Min(Mathf.Min(t * 0.6f, Units.Px(0.8f)), length * 0.3f);
+        float stem = length - tip;
+        Rect2 body = LocalBox(stem);
         DrawRect(body, Stem);
         // A lighter stripe down its middle, and a dark edge.
-        Rect2 stripe = LocalBox(length);
+        Rect2 stripe = body;
         if (step.X == 0f) stripe = new Rect2(stripe.Position.X + t * 0.3f, stripe.Position.Y, t * 0.18f, stripe.Size.Y);
         else stripe = new Rect2(stripe.Position.X, stripe.Position.Y + t * 0.3f, stripe.Size.X, t * 0.18f);
         DrawRect(stripe, StemLight);
         DrawRect(body, StemDark, false, Units.ViewPx(2f));
 
-        // Thorns out of both sides, staggered, every ~0.7 m.
+        // Thorns out of both sides, staggered, every ~0.35 m.
         float gap = Units.Px(0.7f);
         float spike = Mathf.Min(Units.Px(0.45f), t * 0.4f + Units.Px(0.1f));
         int n = 0;
-        for (float a = gap * 0.5f; a < length - Units.Px(0.2f); a += gap * 0.5f, n++)
+        for (float a = gap * 0.5f; a < stem - Units.Px(0.2f); a += gap * 0.5f, n++)
         {
             float s = n % 2 == 0 ? 1f : -1f;
             Vector2 baseMid = step * a + side * s * t * 0.5f;
-            Vector2 tip = baseMid + side * s * spike + step * spike * 0.35f;
-            DrawColoredPolygon(new[] { baseMid - step * spike * 0.35f, baseMid + step * spike * 0.35f, tip }, Thorn);
+            Vector2 point = baseMid + side * s * spike + step * spike * 0.35f;
+            DrawColoredPolygon(new[] { baseMid - step * spike * 0.35f, baseMid + step * spike * 0.35f, point }, Thorn);
         }
-        // Its tip: a hooked point the way it grows.
-        Vector2 end = step * length;
-        DrawColoredPolygon(new[] { end + side * t * 0.5f, end - side * t * 0.5f, end + step * Mathf.Min(t * 0.6f, Units.Px(0.8f)) }, Stem);
-        DrawCircle(end + step * Mathf.Min(t * 0.25f, Units.Px(0.3f)), Mathf.Max(Units.ViewPx(2f), t * 0.08f), Thorn);
+        // Its tip: a point the way it grows, with a magenta bud.
+        Vector2 neck = step * stem;
+        DrawColoredPolygon(new[] { neck + side * t * 0.5f, neck - side * t * 0.5f, step * length }, Stem);
+        DrawCircle(neck + step * tip * 0.35f, Mathf.Max(Units.ViewPx(2f), t * 0.08f), Thorn);
 
-        if (FlashNow.A > 0f) DrawRect(body, FlashNow);
+        if (FlashNow.A > 0f) DrawRect(LocalBox(length), FlashNow);
     }
 }
