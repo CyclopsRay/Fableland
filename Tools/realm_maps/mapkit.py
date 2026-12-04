@@ -283,6 +283,7 @@ class Map:
         self.battlefield = None
         self._spawn = None
         self._spawn_nudge = (0, 0)
+        self._metre_edits = []
 
     # layers are appended back to front; add farviews, then the battlefield, then closeviews
     def farview(self, name, parallax, loop=False, grid=None, tint=None, opacity=1.0, autoscroll=(0.0, 0.0),
@@ -355,11 +356,23 @@ class Map:
             "Layers": [layer.to_json() for layer in self.layers],
         }
 
+    def metres(self, edit):
+        """An edit on the game's 1 m grid, made after the plan is carried over: `edit(doc)` gets the
+        written document. For what a 2 m plan cannot say — a height in odd metres, an object with
+        its settings (`metre_layer`, `metre_fill`, `metre_carve`, `metre_put`, `metre_object`)."""
+        self._metre_edits.append(edit)
+        return self
+
     def write(self, path):
         """Write the map on the game's 1 m grid: the plan (`to_json`, format 2) is carried
-        over by the same rule the game applies to an older map. Returns the written document."""
+        over by the same rule the game applies to an older map, then the 1 m edits. A map with
+        objects is format 4. Returns the written document."""
         doc = self.to_json()
         metre_grid.upgrade_map(doc, preview.load_tiles())
+        for edit in self._metre_edits:
+            edit(doc)
+        if any(layer.get("Objects") for layer in doc.get("Layers") or []):
+            doc["Version"] = max(int(doc.get("Version", 3)), 4)
         Path(path).write_text(metre_grid.map_text(doc), encoding="utf-8")
         return doc
 
@@ -393,6 +406,59 @@ GREY_KINDS = {"solid": "core.grey_solid", "oneway": "core.grey_oneway", "soft": 
               "water": "core.grey_water", "current": "core.grey_current", "screen": "core.grey_screen",
               "hazard": "core.grey_hazard", "trigger": "core.grey_trigger", "deco": "core.grey_deco"}
 _KINDS = None
+
+
+# -- edits on the 1 m grid (Map.metres) ----------------------------------------------------
+
+def metre_layer(doc, name):
+    """A written layer by its name ("Battlefield" for the field)."""
+    for layer in doc["Layers"]:
+        if layer["Name"] == name:
+            return layer
+    raise MapError(f"{doc.get('Id')}: no layer '{name}'")
+
+
+def metre_carve(layer, x0, y0, x1, y1, def_prefix=None):
+    """Take away the tiles anchored in the 1 m cells x0..x1, y0..y1 (inclusive), or only those
+    whose id starts with `def_prefix`."""
+    layer["Tiles"] = [t for t in layer["Tiles"]
+                      if not (x0 <= t["X"] <= x1 and y0 <= t["Y"] <= y1 and (def_prefix is None or t["DefId"].startswith(def_prefix)))]
+
+
+def metre_put(layer, def_id, x, y, **extra):
+    """A tile anchored at the 1 m cell (x, y)."""
+    layer["Tiles"].append({"DefId": def_id, "X": int(x), "Y": int(y), **extra})
+
+
+def metre_fill(layer, def_id, x0, y0, x1, y1):
+    """A block of 1 m tiles, x0..x1 by y0..y1 inclusive."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            metre_put(layer, def_id, x, y)
+
+
+def metre_object(layer, oid, kind, x_m, y_m, props=None, geometry=None):
+    """An object with its pivot at (x_m, y_m) metres; `geometry` (a greybox copy's own shape) in
+    metres from the pivot as dict(center=(x, y), size=(w, h))."""
+    o = {"Id": oid, "Kind": kind, "X": num(x_m * PX), "Y": num(y_m * PX)}
+    if props:
+        o["Props"] = {k: v for k, v in props.items()}
+    if geometry:
+        o["Geometry"] = {"Shape": "rect", "Center": [num(c * PX) for c in geometry["center"]],
+                         "Size": [num(v * PX) for v in geometry["size"]]}
+    layer.setdefault("Objects", []).append(o)
+    return o
+
+
+def vine_props(direction="up", length_m=4, thickness_m=1, speed="medium", grown=False):
+    """A haunted vine's settings as a copy carries them (`ObstacleSpec.ToProps`), and the shape the
+    editor draws of it: its body at full length from its root (KingdomOfHorror.gdd §5.2)."""
+    props = {"direction": direction, "lengthM": f"{length_m:g}", "thicknessM": f"{thickness_m:g}",
+             "speed": speed, "grown": "true" if grown else "false"}
+    half = thickness_m / 2
+    x0, y0, x1, y1 = {"up": (-half, -length_m, half, 0), "down": (-half, 0, half, length_m),
+                      "left": (-length_m, -half, 0, half), "right": (0, -half, length_m, half)}[direction]
+    return props, {"center": ((x0 + x1) / 2, (y0 + y1) / 2), "size": (x1 - x0, y1 - y0)}
 
 
 def object_kinds():

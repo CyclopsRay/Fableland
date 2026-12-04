@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mapkit import Map, REPO  # noqa: E402
+from mapkit import Map, REPO, metre_carve, metre_fill, metre_layer, metre_object, metre_put, vine_props  # noqa: E402
 
 OUT = REPO / "Maps"
 
@@ -808,6 +808,14 @@ def horror_pumpkings_castle():
     and the wood; the bailey under a tower is out of his reach.
 
     A boss arena: goal `boss`, LV4 only, so only this world's 4-1 is ever dealt it.
+
+    THE GATEHOUSE (v0.17, KingdomOfHorror.gdd 8; the owner: "15m. After that is a platform so the player
+    can also jump back"). The front tower becomes a gatehouse 15 m over the bailey - more than one jump,
+    less than two - with a passage 5 m high through its foot, closed by the gate's vine: rooted in the
+    passage floor, 3 m thick, 5 m tall, fast and grown when the fight opens. Hoardings at 5 m and 10 m on
+    its inner (east) face, so anyone inside climbs to its top and drops back out. His low perch is on its
+    top's west edge. One slow 4 m vine stands on the second terrace's ledge, a first lesson before the
+    gate. 15 m is half a plan cell, so the gatehouse is laid on the 1 m grid (`Map.metres`).
     """
     m = Map("horror_pumpkings_castle_kh", "Dark Wood · PumpKing's Castle", "KH", 60, 42, "#111B3D",
             goals=("boss",), hardship=(4,))
@@ -844,7 +852,6 @@ def horror_pumpkings_castle():
     wood = m.farview("Wood", (1.0, 1.0), grid=(60, 42))
     wood.stand("deco.kh_tree_b", 3, FLOOR)
     wood.stand("deco.kh_tree", 8, FLOOR, flip=True)
-    wood.put("deco.kh_gate", WEST + 7, BAILEY - 5)                     # the gate stands on the bailey
 
     # Everything that gives light, in front of the trunks: lanterns up the climb, the towers'
     # lit windows, his colours on their tops.
@@ -859,7 +866,6 @@ def horror_pumpkings_castle():
     lights.stand("deco.kh_pennant", EAST - 2, 22, flip=True, nudge=(0, 1))
     # The balustrades stand BEHIND whoever is on a top: in front they hid the legs of a
     # black-coated boss against black stone (style bible 2.6 - a fighter must read first).
-    lights.put("deco.kh_balustrade", WEST, WEST_TOP - 1)
     lights.put("deco.kh_balustrade", EAST - 4, EAST_TOP - 1)
 
     # -- battlefield -----------------------------------------------------------------
@@ -874,8 +880,7 @@ def horror_pumpkings_castle():
     f.fill("ground.kh_earth", 0, FLOOR, KEEP - 1, 41)                   # the floor, west wall to keep
     f.fill("ground.kh_earth", 0, 0, 1, FLOOR - 1)                       # the west wall, to the top row
     f.fill("ground.kh_stone", KEEP, 0, 59, 41)                          # the keep: the east wall
-    f.fill("ground.kh_stone", WEST, WEST_TOP, WEST + 4, BAILEY - 1)     # the towers
-    f.fill("ground.kh_stone", EAST, EAST_TOP, EAST + 4, BAILEY - 1)
+    f.fill("ground.kh_stone", EAST, EAST_TOP, EAST + 4, BAILEY - 1)     # the tall tower (the gatehouse: below)
 
     # Up each tower's west face, a ladder of hoardings 6 m apart (bailey -> 23 -> 20 ...), and at
     # its top a balcony that stands out 2 m past them: his perch is its outer end, so what he
@@ -889,7 +894,6 @@ def horror_pumpkings_castle():
     # Perches (Level Goal markers): the far, taller tower first, then the near one; each at its
     # top balcony's outer end.
     f.put("goal.level", EAST - 4, EAST_TOP - 1)
-    f.put("goal.level", WEST, WEST_TOP - 1)                             # the front tower's top, its west edge
     for x, y in ((9, FLOOR - 1), (12, FLOOR - 1)):
         f.put("spawn.respawn", x, y)
     for x, y in ((10, FLOOR - 1), (WEST + 8, BAILEY - 1), (KEEP - 3, BAILEY - 1)):   # his two helpers at half health
@@ -899,10 +903,11 @@ def horror_pumpkings_castle():
     fg = m.closeview("Foreground")
     fg.put("deco.kh_door", KEEP, BAILEY - 3)                            # the keep's door, on its face
     for x, y in ((57, 6), (57, 14), (58, 21),                           # lit windows lie wholly over solid wall:
-                 (WEST + 2, WEST_TOP + 1),                              # the keep's, the towers'
+                                                                        # the keep's, the tall tower's
                  (EAST + 2, EAST_TOP + 3), (EAST + 2, EAST_TOP + 7), (EAST + 2, EAST_TOP + 11)):
         fg.put("deco.kh_window", x, y)
     fg.put("deco.kh_fireflies", 8, 30)
+    m.metres(_castle_gatehouse)
     fg.put("deco.kh_fireflies", 24, 22)
     return m.finish()
 
@@ -991,6 +996,28 @@ def forgotten_canals_of_the_sun():
                  (35, 8), (40, 8), (37, 5), (15, 14), (20, 11)):
         f.put("goal.level", x, y)
     return m.finish()
+
+
+def _castle_gatehouse(doc):
+    """The castle's gatehouse and its two vines, on the 1 m grid (KingdomOfHorror.gdd 8). The front tower
+    spans x 60-69; the bailey's floor is the top of row 52; the second terrace's ledge is x 38-39, its top
+    at row 64."""
+    bailey, x0, x1 = 52, 60, 69
+    top, passage = bailey - 15, bailey - 5                     # its top 15 m up; the passage 5 m high
+    field = metre_layer(doc, "Battlefield")
+    metre_carve(field, x0, top, x1, bailey - 1, "ground.")
+    metre_fill(field, "ground.kh_stone", x0, top, x1, passage - 1)
+    for h in (5, 10):                                           # hoardings on its inner (east) face
+        metre_put(field, "platform.kh_plank", x1 + 1, bailey - h)
+    metre_put(field, "goal.level", x0, top - 2)                 # his low perch: its top, the west edge
+    props, shape = vine_props("up", 5, 3, "fast", grown=True)   # the gate's vine fills the passage
+    metre_object(field, "gate_vine", "kh.haunted_vine", (x0 + x1 + 1) / 2, bailey, props, shape)
+    props, shape = vine_props("up", 4, 1, "slow")               # a first lesson, on the second terrace's ledge
+    metre_object(field, "terrace_vine", "kh.haunted_vine", 39.5, 64, props, shape)
+
+    metre_put(metre_layer(doc, "Wood"), "deco.kh_gate", x0 + 1, bailey - 10)   # the gate, seen through the passage
+    metre_put(metre_layer(doc, "Lights"), "deco.kh_balustrade", x0, top - 2)
+    metre_put(metre_layer(doc, "Foreground"), "deco.kh_window", x0 + 4, top + 2)   # over solid wall
 
 
 MAPS = [starfield_long_horizon, wulin_bamboo_sea, dungeon_hollow_gaol, ghost_town_main_street, cloud_court_heavens,

@@ -1353,11 +1353,16 @@ public partial class BossFightCheck : Node
         // Since v0.15 his head bursts where it first lands; since round 2 he throws three at once
         // from a tower's top, and only height carries a head far (it falls at its 15 m/s cap
         // while it flies 16 m/s across: a cone ~43 degrees below him, nothing steeper than ~60).
-        // The player comes within it — 38 m out from his perch, on the climb, which his tall
-        // tower sees over the short one — and stands still. The boss must pump, throw, and a
-        // head must hurt them.
+        // The player comes within it and stands still. The boss must pump, throw, and a head
+        // must hurt them. Until v0.17 that was 38 m out on the climb, which his tall tower saw
+        // over the short one; since the front tower became a 15 m gatehouse (KingdomOfHorror.gdd
+        // §8) it hides the climb from the tall tower, so the probe stands the player on the
+        // nearest ground west of his perch that his throw reaches.
         Vector2 arrival = player.GlobalPosition;
-        player.GlobalPosition = open + new Vector2(-Units.Px(38f), 0f);
+        Vector2 stand = open + new Vector2(-Units.Px(38f), 0f);
+        if (boss is Fableland.Bosses.BossPumpKing finder && NearestReached(finder, open, player.HitRadius) is Vector2 reached)
+            stand = reached;
+        player.GlobalPosition = stand;
         player.Velocity = Vector2.Zero;
         await Ticks(3);                                                     // IsOnFloor is the last move's: let it fall first
         for (int i = 0; i < 60 * 4 && !player.IsOnFloor(); i++) await Ticks(1);
@@ -1381,6 +1386,15 @@ public partial class BossFightCheck : Node
                     parts.Add($"{M(burst.X - player.GlobalPosition.X)} m after {seconds:0.00} s");
                 }
                 GD.Print($"  boss     volley {Fableland.Bosses.BossPumpKing.BossHeadSpreadDegrees:0}°    from the perch at ({M(perch.X - player.GlobalPosition.X)}, {M(perch.Y - player.GlobalPosition.Y)}) m of the player: bursts at {string.Join(" · ", parts)} — {M(hi - lo)} m apart over {t1 - t0:0.00} s (window {PumpKingHead.VolleyWindowSeconds:0.0} s)");
+            }
+            // What each perch's volley reaches of the ground west of it (KingdomOfHorror.gdd §8: his
+            // low perch is 9 m higher than before v0.17, so its reach down the climb is measured again).
+            foreach (Vector2 perch in arena.LevelGoalPoints)
+            {
+                (float near, float far, int spots) = VolleyReach(aimer, perch, player.HitRadius);
+                GD.Print(spots == 0
+                    ? $"  boss     his reach      from the perch at x {M(perch.X)} m his volley reaches no ground west of it"
+                    : $"  boss     his reach      from the perch at x {M(perch.X)} m, {M(arrival.Y - perch.Y)} m over the wood: his volley reaches the ground from {M(near)} to {M(far)} m west of it ({spots} of the metres between)");
             }
         }
         float playerHp = player.CurrentHP;
@@ -1549,6 +1563,50 @@ public partial class BossFightCheck : Node
 
     /// <summary>The fastest a body went across over the next ticks, px/s. A crab turning at a
     /// wall or held by hit-stop is slower for a tick; the top is its walking speed.</summary>
+    /// <summary>The ground below a point (Ground or a platform), first hit straight down, or null.</summary>
+    private Vector2? GroundBelow(Vector2 from, float depth)
+    {
+        PhysicsDirectSpaceState2D space = GetViewport()?.World2D?.DirectSpaceState;
+        if (space == null) return null;
+        uint mask = (1u << (Units.LayerGround - 1)) | (1u << (Units.LayerPlatform - 1));
+        var hit = space.IntersectRay(PhysicsRayQueryParameters2D.Create(from, from + new Vector2(0f, depth), mask));
+        return hit.Count == 0 ? null : (Vector2)hit["position"];
+    }
+
+    /// <summary>The nearest ground west of <paramref name="perch"/> where his own throw (from where
+    /// he stands) bursts within 2 m of a standing body — a metre at a time, 8 to 60 m across.</summary>
+    private Vector2? NearestReached(Fableland.Bosses.BossPumpKing aimer, Vector2 perch, float radius)
+    {
+        for (float across = 8f; across <= 60f; across += 1f)
+        {
+            if (GroundBelow(perch + new Vector2(-Units.Px(across), Units.Px(1f)), Units.Px(90f)) is not Vector2 ground) continue;
+            Vector2 body = ground - new Vector2(0f, Units.Px(1f));
+            Vector2 dir = aimer.ThrowDirectionAt(body, radius);
+            if (aimer.PredictBurst(body, dir, radius).Miss <= Units.Px(2f)) return body;
+        }
+        return null;
+    }
+
+    /// <summary>From <paramref name="perch"/>, the nearest and the farthest ground west of it (m
+    /// across) where his volley's middle head bursts within 2 m of a standing body, and how many of
+    /// the metres 4 to 70 m across it reaches.</summary>
+    private (float Near, float Far, int Spots) VolleyReach(Fableland.Bosses.BossPumpKing aimer, Vector2 perch, float radius)
+    {
+        float near = float.MaxValue, far = 0f;
+        int spots = 0;
+        for (float across = 4f; across <= 70f; across += 1f)
+        {
+            if (GroundBelow(perch + new Vector2(-Units.Px(across), Units.Px(1f)), Units.Px(90f)) is not Vector2 ground) continue;
+            Vector2 body = ground - new Vector2(0f, Units.Px(1f));
+            (Vector2 At, float Seconds)[] heads = aimer.PredictVolley(perch, body, radius);
+            if (heads.Length == 0 || heads[heads.Length / 2].At.DistanceTo(body) > Units.Px(2f) + radius) continue;
+            near = Mathf.Min(near, Units.Px(across));
+            far = Mathf.Max(far, Units.Px(across));
+            spots++;
+        }
+        return (near, far, spots);
+    }
+
     private async Task<float> TopSpeedX(CharacterBody2D body, int ticks)
     {
         float top = 0f;
