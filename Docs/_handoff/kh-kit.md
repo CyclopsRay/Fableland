@@ -170,3 +170,43 @@ kinds; the three kit maps sealed, built and probed: castle 91 objects · 17 shap
 wood 40 · 25 (+432 terrain); every `WaterFx` kind compiles). `MapCreation/ObjectEditorCheck`: OK (111 checks).
 `MapCreation/ColliderStudioCheck`: OK (27 checks). `Run/RunWalkCheck`: OK (2163 checks, 8 worlds).
 `Testing/TestingCheck`: OK (90 checks).
+
+## Part 2 — the five maps dressed (v0.17.14 →)
+
+**Kit changes the lead asked for.** A LOW ledge cap lifts its own moss (a gain on its top band, full over six rows
+and fading over five) instead of a drawn line: castle ledge 1 0.30 → 0.49, the dais 0.31 → 0.45. The lava fall is
+three pieces from the liquids sheet's column, cut to a stream with ragged feathered sides (sines periodic over its
+4 m, so they meet): `khc_lavafall_top` (1.2 m at the mouth), `khc_lavafall` (1.35 m, stacks), `khc_lavafall_foot`
+(widening to 1.9 m), hung from `khc_spout_front` (its `mouthMeters` in the set), `khc_splash` where it lands. The
+Mire's back water (`khm_back_water`, a layer "Middle Water" at the Middle's parallax, under the middle trees): the
+concept's own water from its row 556 to 806, filled from around it where banks, stumps, vines, ghosts and fighters
+stood, repeating every 34 m.
+
+**The fine-grained sheets** (`KingdomOfHorrorMaps.gdd` §4.3), all seventeen, cut as Library pieces, each fitted to a
+size (`kh_kit.VARIANTS`): `khw_tree_2..10`, `khm_swamp_tree_2..10`, `khm_stone_1..6`, `khm_reeds_1..3`,
+`khm_flat_stone`, `khm_low_rock`, `khm_mushrooms_2/3`, `khm_lily_flower`, `khm_swamp_grass`, `khm_hanging_moss`,
+`khw_stump_2/3`, `khw_log`, `khw_root_arch`, `khw_grave_2..12`, `khw_lantern_2/3`, `khw_lantern_iron`, `khw_candles`,
+`khc_wall_block_2..7`, `khc_window_arch/round/slit_b/barred/shutter`, `khc_banner_4/5`, `khc_torch_c/d`, `khc_chain`,
+`khc_spout_side/front`, `khc_cauldron_chains`, `khc_brazier`, `khc_bridge_section` (and its `khc_bridge_face` /
+`khc_bridge_parapet`, parted at its deck), `khc_bridge_pier`, `khc_balcony`, `khc_keep`, `khc_corner_turret`.
+
+**Decoration twins.** Every one-way Platform tile has a Decoration twin (`deco.<code>_<name>` for
+`platform.<code>_<name>`, under `KingdomOfHorror/Decoration/`): the same picture with no collider, which is what a
+dressing lays over a greybox's one-way.
+
+**One realm, its districts' sets (data, no switch).** The Castle's kit is now in the castle district's set (`hc`,
+`Medium` "HC"); the Mire's, the Wood's and the sky in the Hollow's (`kh`); `ground.khc_rock` stays in the Hollow's,
+so a climb (From Mire to Gate) is the Hollow's map. `TileSets.Info.Realm` ("Hollow Castle" for `kh` and `hc`) lets
+one realm's sets share a map; `MapContentCheck`'s purity rule compares realms. A map's theme still follows the set
+most of its cells come from (`MapRealm.Of`): The Hollow Yard's ground is the castle's, so it plays the Hollow
+Castle's theme ("district hc high-ground").
+
+**Dressing** (`dress(m, key)` in `Tools/realm_maps/build_kh_maps.py`, helpers in `kh_dress.py`): the district's sky,
+far and middle behind the battlefield (`back_sets`, the set moved so its walking line meets the map's floor; the sky
+stays the screen's), structure on layers of their own (Decoration only), the greybox's one-ways, water and lava
+`draw: none`, its ground swapped cell for cell, the foreground last. Every map was checked unchanged: the same
+battlefield objects (only `draw: none` added), the same cells, the same Vine Zone.
+
+| Map | Its kit | What it uses | Pictures (`Docs/_handoff/kh-kit/dressed/`) |
+|---|---|---|---|
+| The Hollow Yard (H1) | the Castle | castle sky, far towers, viaduct; the concept's tower (west) and great wall (east), two turrets, the cauldron on three chains over the channel; yard, towers and bridge in `ground.khc_walk` (wall-block variants, windows, a torch on the towers' faces); the bridge's face before the fighters and its parapet behind; a gateway arch behind each tower's passage; the wall-walk of five bridge sections; balconies for the four hoardings; two banners under the walk; braziers; the channel's lava; the fall from a front-view spout; the castle battlement in front | `kh_hollow_yard_whole.jpg`, `_play.jpg` (the bridge's vine and the fall), `_yard.jpg` (the west yard) |

@@ -14,7 +14,7 @@
   "layer": "Middle",
   "concept": "KHC-KH-CASTLE-A",
   "pipeline": "Tools/realm_art/backdrop.py",
-  "tileSet": "kh",
+  "tileSet": "hc",
   "sizeMeters": {
     "w": 32.0,
     "h": 10.0

@@ -1,0 +1,24 @@
+{
+  "id": "deco.khc_wall_block_7",
+  "displayName": "Castle Wall Block 7",
+  "role": "Decoration",
+  "footprint": {
+    "w": 4,
+    "h": 4
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Kingdom of Horror, the castle district: a stone bridge over lava between the castle's tower and its great wall, dark fairy-tale gouache under a green-tinged moon: one run per standard layer from the concept KHC-KH-CASTLE-A (GPT Image 2.5), cut by Tools/realm_art/kh_kit.py. SUBJECT: A variant of the wall block, 4 x 4 m (plain, cracked, mossy, a vent, a ring, stones missing): laid here and there over a wall of `khc_wall_block`, its edges feathered into it.",
+  "source": "KHC-KH-CASTLE-WALLS",
+  "model": "GPT Image 2.5. The Castle's seven sheets on Tripo Studio web (its last 140 credits, 20 a picture, 2026-12-04); the other eighteen through OpenAI's API (sunburst; xhigh for the eleven in-place layer runs, high for the seven free sheets): $1.26 of the owner's $5.",
+  "layer": "Walk",
+  "concept": "KHC-KH-CASTLE-PIECES",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "tileSet": "hc",
+  "sizeMeters": {
+    "w": 4.0,
+    "h": 4.0
+  },
+  "backdropLayer": "kit",
+  "backdropArea": "Castle"
+}

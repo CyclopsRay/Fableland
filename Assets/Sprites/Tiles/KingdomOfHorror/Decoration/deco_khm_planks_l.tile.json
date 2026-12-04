@@ -1,0 +1,19 @@
+{
+  "id": "deco.khm_planks_l",
+  "displayName": "Mire Planks L (picture)",
+  "role": "Decoration",
+  "footprint": {
+    "w": 3,
+    "h": 1
+  },
+  "fillFootprint": false,
+  "prompt": "Kingdom of Horror, the mire district: mossy banks in black swamp water under dead trees. SUBJECT: A rotten plank walk on posts, as pieces that join to any length: L, then A B A B ..., then R after B or RA after A. This is part L; its top is the walking line (one-way). The picture alone: no collider (its top is platform.khm_planks_l's walking line).",
+  "source": "KHC-KH-PLATFORMS",
+  "model": "GPT Image 2.5. The Castle's seven sheets on Tripo Studio web (its last 140 credits, 20 a picture, 2026-12-04); the other eighteen through OpenAI's API (sunburst; xhigh for the eleven in-place layer runs, high for the seven free sheets): $1.26 of the owner's $5.",
+  "layer": "Battlefield",
+  "concept": "KHC-KH-WOOD-A",
+  "pipeline": "Tools/realm_art/kh_kit.py",
+  "cellMeters": 1,
+  "tileSet": "kh",
+  "kit": "Mire"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "deco.khc_window_shutter",
+  "displayName": "Castle Window Shutter",
+  "role": "Decoration",
+  "footprint": {
+    "w": 2,
+    "h": 4
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Kingdom of Horror, the castle district: a stone bridge over lava between the castle's tower and its great wall, dark fairy-tale gouache under a green-tinged moon: one run per standard layer from the concept KHC-KH-CASTLE-A (GPT Image 2.5), cut by Tools/realm_art/kh_kit.py. SUBJECT: A castle window in its stone frame, lit orange from inside.",
+  "source": "KHC-KH-CASTLE-WINDOWS",
+  "model": "GPT Image 2.5. The Castle's seven sheets on Tripo Studio web (its last 140 credits, 20 a picture, 2026-12-04); the other eighteen through OpenAI's API (sunburst; xhigh for the eleven in-place layer runs, high for the seven free sheets): $1.26 of the owner's $5.",
+  "layer": "Near",
+  "concept": "KHC-KH-CASTLE-A",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "tileSet": "hc",
+  "sizeMeters": {
+    "w": 2.0,
+    "h": 4.0
+  },
+  "backdropLayer": "kit",
+  "backdropArea": "Castle"
+}
