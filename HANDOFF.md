@@ -13,7 +13,7 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.17.3 (2026-12-04)
+## 0. Start here — v0.17.4 (2026-12-04)
 
 *The owner's v0.17 brief (2026-12-04): "In this version, we need to fix the UI bugs, and make sure everything
 works well" — the map editor's tools, the HUD's skill labels and cooldowns, buildings and plants that blocked
@@ -28,10 +28,15 @@ v0.17.0. §0a is the v0.15–v0.16 line, §0b v0.14, §0c v0.13; §1 onward is o
     pumpkins (PumpKing's ultimate, reused) and the souls chase (9 m/s) and explode; PumpKing's castle gets a wall too
     high to jump and a gate blocked by vines; swamp, forest and vines below, the haunted house above.
   - **They asked to discuss before anything is made.** The decisions page:
-    **https://claude.ai/artifact/DrRvGnsdd3Wkr8Kzh2cuBk** (15 questions and a free note, ids `hc-*`, db `answers`; read
+    **https://claude.ai/artifact/DrRvGnsdd3Wkr8Kzh2cuBk** (16 questions and a free note, ids `hc-*`, db `answers`; read
     it with ArtifactData before interpreting a reply). The brief word for word, what the game has today, every question
     with the lead's pick, the proposed numbers: **`Docs/_handoff/lead/v017_horror_castle.md`**.
-  - **Nothing is designed, generated or built** (v0.17.3 is this record). After the answers: the GDDs, then the code
+  - **The boss map is the starting reference** (their follow-up: "我们后来又在map editor里面更新了boss fight请检查那个地图并当作起始参考"):
+    `Maps/horror_pumpkings_castle.json` as rebuilt on 2026-12-03 is the newest anywhere (no later save in any checkout, on
+    GitHub or in the editor's `user://maps_1m`); it is measured in the hand-off file's §2a, and the wall question now
+    starts from it (the front tower becomes the gatehouse, a vine fills the passage through its foot). The page asks
+    them to confirm it is the map they mean (`hc-castle-map`).
+  - **Nothing is designed, generated or built** (v0.17.3 and v0.17.4 are this record). After the answers: the GDDs, then the code
     and the concept round side by side if they say so.
   - **How they want it worked:** the lead (Fable) owns the art taste; Opus sessions write the code (`model:
     "claude-opus-5-5"`); pictures on Tripo first (240 credits on 2026-12-04, 12 pictures), then GPT Image 2.5 through
@@ -87,7 +92,7 @@ v0.17.0. §0a is the v0.15–v0.16 line, §0b v0.14, §0c v0.13; §1 onward is o
     inks or be painted from them.
   - Tile kinds in the library: a click paints (the old palette's way), a drag still places one freely as an object.
   - The zones' places (in `build_vk_maps.cloud_zones` calls): open sky within a jump of each map's high places.
-- **Where:** the lead branch `claude/v0-15-protagonist-perf-737039` (worktree of the same name) = v0.17.3, on top of
+- **Where:** the lead branch `claude/v0-15-protagonist-perf-737039` (worktree of the same name) = v0.17.4, on top of
   v0.17.0. `main`, `LocalTimeScale` and origin are at v0.17.0 `c4f216a` (the v0.17 UI branch
   `claude/v0-16-ui-bugs-features-d9bf9e`, pushed); push only on the owner's word (a plain `git merge --ff-only` in the
   main checkout: this line touches neither `project.godot` nor the owner's untracked art).
@@ -99,7 +104,7 @@ v0.17.0. §0a is the v0.15–v0.16 line, §0b v0.14, §0c v0.13; §1 onward is o
 - **Open from v0.17:** the owner's eye on the labels and the HUD badge; labels for the basic attack, ultimate and
   arrival (still `[]`); rule zones for the realms with no cloud art; `AGENTS.md` lags `CLAUDE.md`'s verify list. Asked 2026-12-04: whether
   Testing (DBG → TEST, debug builds only; built v0.13.4) stays under DBG or gets an icon of its own.
-- **Checks at v0.17.2** (v0.17.3 adds documents only; scratch HOME, headless, one at a time; all 22 green): build 0 warnings, 0 errors; the law
+- **Checks at v0.17.2** (v0.17.3–4 add documents only; scratch HOME, headless, one at a time; all 22 green): build 0 warnings, 0 errors; the law
   holds (`dictionary.py check`, 47 files); DictionaryCheck 2173, 0 errors, 0 warnings; BalanceCheck 169; HudCheck 35;
   MainPageCheck clean; BossFightCheck 492; CleopastarCheck 68; PixolotlAnimCheck 264; PixolotlKitCheck 75; PomeCheck 27;
   SaveBookCheck 116; AudioCheck 1206; FeedbackCheck 246; VfxCheck 1750; ColliderStudioCheck 27; MapContentCheck 4102;

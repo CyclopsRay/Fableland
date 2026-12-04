@@ -1,6 +1,7 @@
 # v0.17 — the horror castle: the owner's brief, what the game has, what was asked
 
-Written by the lead on 2026-12-04 at v0.17.2. **Nothing is designed, generated or built yet**: the owner asked to
+Written by the lead on 2026-12-04 at v0.17.2, updated the same day at v0.17.4 (the castle map checked as the starting
+reference, §2a). **Nothing is designed, generated or built yet**: the owner asked to
 discuss first. This file is where the next step starts; it is replaced by the GDD sections once the answers are in.
 
 ## 1. The brief (the owner, 2026-12-04, word for word)
@@ -24,6 +25,9 @@ discuss first. This file is where the next step starts; it is replaced by the GD
 > that more colorful and carton style, rather that very dark forest one. So you know the art style follow the carton one
 > (that also have lava and such) shall you have any questions let's discuss before making anything (make an artifact of
 > decisions)
+
+**Their follow-up the same day:** "我们后来又在map editor里面更新了boss fight请检查那个地图并当作起始参考" — we later updated the
+boss fight in the map editor again; check that map and take it as the starting reference. §2a is that check.
 
 ## 2. What the game has today (checked 2026-12-04)
 
@@ -52,9 +56,7 @@ discuss first. This file is where the next step starts; it is replaced by the GD
 - **PumpKing's ultimate.** `PrisonPumpkin` (`Scripts/Protagonists/PumpKing/`): grows 0.25 s, is shot in a random
   direction at 9–13 m/s under his share of gravity, bursts on the first enemy for 10–25 by size (radius 0.25–0.6 m), no
   shove, bursts on the ground or after 2 s (`PumpKing.gdd`, Q §4).
-- **His castle today** (`FOES.gdd` §8.5, rebuilt v0.15 round 2): a wood strip, four terraces 24 m up, the bailey with a
-  painted gate and a curtain wall, a 6 m front tower and a 28 m back tower, the keep. Picture:
-  `Docs/_handoff/pumpking/r2/castle_map.png`.
+- **His castle today:** §2a.
 - **Who can cross a wall.** One jump rises 8.3 m (measured). `maxJumps`: Cleopastar 2, everyone else 1. PumpKing's Soul
   Form is 4 s of free flight at 10.5 m/s; Sifu Pangda's Crane Flight is a 16 m dash along the aim from the air.
 - **Walking speeds** (`Data/Balance/Protagonists`): Pomegraknight 10, PumpKing 8, Cleopastar 7, Pixolotl 7, Sifu Pangda
@@ -66,13 +68,47 @@ discuss first. This file is where the next step starts; it is replaced by the GD
 - **Opus for code.** A session started with `model: "claude-opus-5-5"` (the full id) runs on Opus in the desktop app;
   the aliases do not.
 
+## 2a. The boss map — the starting reference (the owner's follow-up)
+
+**Which file.** `Maps/horror_pumpkings_castle.json` (id `horror_pumpkings_castle_kh`, "Dark Wood · PumpKing's Castle",
+goal `boss`, level 4), last changed by `7679967` on 2026-12-03 00:04 (v0.15 round 2, the two-tower rebuild). Looked for a
+newer one on 2026-12-04 and found none: the file is byte for byte the same in the main checkout and every worktree that
+has that commit; no branch and nothing on GitHub touches it later; the in-game editor saves to `user://maps_1m`
+(`UserMapStore.Folder`), which holds only `vk_arcade_canal.json` and `vk_market_day_compact.json` (saved 2026-12-03
+22:38–22:40) and an old `dungeon_sea_level_hc.json`; Spotlight finds no other copy on the Mac. The page asks the owner
+to confirm it is the one they mean (`hc-castle-map`). Pictures: `horror_castle/castle_today.jpg` (the whole map, markers
+on) and `horror_castle/castle_proposal.jpg` (the change below, marked), both from `Tools/render_map_preview.py`.
+
+**What it is, measured in the file** (a cell is 1 m; x from the west edge, heights above the arrival floor):
+
+| Part | Where | Size |
+|---|---|---|
+| The map | | 120 m wide, 84 m tall; a solid west wall (x 0–3) and the keep (x 112–119) to the top |
+| Arrival strip | x 4–27, height 0 | 24 m long; the player spawns at x 14; a bramble at x 4–9; respawns at x 18 and 24 |
+| The climb | x 28–49 | four terraces: each a ramp block (4 m long, 2 m up), a 4 m step and a 2 m ledge; 24 m up in all |
+| The bailey | x 50–111, height 24 | 62 m of level floor |
+| Front tower | x 60–69 | 10 m wide, 6 m tall; **perch 1** on its west edge (x 60) |
+| The gate and the curtain wall | x 70–111 | **painted behind the fighters** (the gate at x 74–81, 8 × 10 m; battlements 8 m up): no collision |
+| Tall tower | x 88–97 | 10 m wide, 28 m tall; a one-way balcony at its top (x 80–87) with **perch 2** at its outer end (x 80); four hoardings on its west face (x 82–87) at 6, 12, 18 and 24 m |
+| Foes arrive | x 20 (the wood), x 80 and x 106 (the bailey) | the two that come when he is below half health |
+
+So today nothing stands between the climb and the bailey: the 6 m front tower is one jump, and the gate is a picture.
+
+**The proposal that starts from it** (question `hc-wall`): the front tower becomes the gatehouse. It rises from 6 m to
+the wall's height (12 m is the lead's pick); a passage 10 m long and 5 m high runs through its foot, filled by a fast
+vine that is grown when the fight opens; perch 1 moves up to its new top; everything else stays (the wood, the four
+terraces, the tall tower, its hoardings and balcony, perch 2, the keep, the spawns). West of the gatehouse is the
+forecourt at the top of the climb (x 50–59), east of it the inner bailey. For the coder: a higher perch 1 changes his
+reach down the climb, so `BossFightCheck`'s castle stage is measured again; the painted gate moves onto the gatehouse.
+The lead's smaller call: one slow vine on the second terrace and two souls round the tall tower's hoardings.
+
 ## 3. The decisions page
 
-**https://claude.ai/artifact/DrRvGnsdd3Wkr8Kzh2cuBk** — "Horror Castle Decisions", published 2026-12-04. Fifteen
-questions, each with the lead's pick first, and one free note. Answers are in its database, collection `answers`, one
+**https://claude.ai/artifact/DrRvGnsdd3Wkr8Kzh2cuBk** — "Horror Castle Decisions", published 2026-12-04 (version 2 the same day: the castle section rebuilt on the
+real map). Sixteen questions, each with the lead's pick first, and one free note. Answers are in its database, collection `answers`, one
 document per id: `{choice: "a"|"b"|"c", label, note, at}`. Read it with ArtifactData before interpreting a reply.
-Source: `v017_horror_decisions.html` beside this file (its three pictures are `HC-C.jpg`, `KH-C.jpg` and
-`castle_map.png`, named above).
+Source: `v017_horror_decisions.html` beside this file (its four pictures are `HC-C.jpg`, `KH-C.jpg` and the two in
+`horror_castle/`).
 
 | id | Question | The lead's pick (a) | Other options |
 |---|---|---|---|
@@ -86,11 +122,12 @@ Source: `v017_horror_decisions.html` beside this file (its three pictures are `H
 | `hc-soul-haunt` | after a haunt | the soul is used up | b: it stays, haunts again after 3 s |
 | `hc-soul-return` | do souls come back | yes, 10 s later in the same haunt | b: no |
 | `hc-soul-speed` | 9 m/s | keep 9 (Pomegraknight outruns it) | b: 11; c: a tenth faster than its target |
-| `hc-wall` | the castle wall | 12 m: Cleopastar jumps it, Soul Form and Crane Flight cross, the rest cut the gate's vine | b: 18 m; c: sealed to the top |
+| `hc-castle-map` | is this the boss map you mean | (no pick) a: yes, start from this one | b: there is a newer one (its name or place in the note) |
+| `hc-wall` | the gatehouse's height (§2a) | 12 m: Cleopastar jumps it, Soul Form and Crane Flight cross, the rest cut the gate's vine | b: 18 m; c: sealed to the top, perch 1 moves inside |
 | `hc-numbers` | starting numbers | the page's table (below) | b: change some |
 | `hc-budget` | OpenAI spend | up to $10 | b: $5; c: another limit |
 | `hc-parallel` | code beside art | yes: Opus builds vines and souls as plain shapes during the concept round | b: art first |
-| `hc-calls` | twelve smaller calls | all fine | b: change something |
+| `hc-calls` | thirteen smaller calls | all fine | b: change something |
 | `hc-more` | anything not asked | (a note only) | |
 
 **The starting numbers proposed.** Vine: 60 hp at level 1 (tree 180), scaling as a foe; touch 15 damage, 8 m/s shove,
@@ -99,14 +136,15 @@ growing back 8 s (tree 20 s); pumpkins from the high step: the first after 10 s 
 one every 6 s, flying as the Black Prison's; from the higher step thrown at the nearest player within 20 m. Soul: 25 hp;
 wandering 4.5 m/s, chasing **9 m/s (the owner's)**; scope 12 m; haunt **1 s stun (the owner's)**, no damage; blast from
 the higher step: within 1.5 m of a player or on death, swelling 0.5 s, 3 m wide, 30 damage and the 1 s stun; 2 / 3 / 4
-souls a map at LV1 / LV2 / LV3 and the boss fight. The gate's vine: fast, grown at the start.
+souls a map at LV1 / LV2 / LV3 and the boss fight. The gate's vine: fast, grown at the start, in a passage 10 m long and
+5 m high.
 
-**The twelve smaller calls** (`hc-calls`): vines block foes too and hurt only the player's side (PumpKing included when
+**The thirteen smaller calls** (`hc-calls`): vines block foes too and hurt only the player's side (PumpKing included when
 played); a map may mark a vine as grown; a haunted tree hangs its pumpkins in its branches and closes TBD #25; vine
 zones low and soul zones high as rule zones, plus hand-placed vines; swamp water is waded (the Forgotten City's rule)
 and harmless, lava stays; bear traps, wisps and spikes leave, lava, the slope, chains, cobwebs and fog stay; souls in
 the fighters' house style, vines, trees and pumpkins in the realm's gouache with one hot colour for danger; the wood
-keeps KH's waltz and the high-ground maps play HC's theme; the Black Prison's patch gets the new look; Testing opens the
+keeps KH's waltz and the high-ground maps play HC's theme; the castle fight's own obstacles (§2a); the Black Prison's patch gets the new look; Testing opens the
 new maps with an obstacle level; zone 6 borrows the maps with their obstacles at 7–8; the dictionary lists vine, tree
 and soul under foes.
 

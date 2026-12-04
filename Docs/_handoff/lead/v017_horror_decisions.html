@@ -112,7 +112,7 @@ footer { padding-block: 26px 48px; color: var(--muted); font-size: 0.85rem; }
 <header class="top">
   <div class="wrap">
     <div class="eyebrow">Fableland v0.17 · the horror castle</div>
-    <h1>Fifteen decisions before anything is made</h1>
+    <h1>Sixteen decisions before anything is made</h1>
     <p class="lede">Your brief, read against what the game already has. Each question lists my pick first. Tap an option, add a note where you want something different, and tell me in chat when you are done. Nothing is generated or built until then.</p>
     <div class="pills">
       <span class="pill">Build today <b>v0.17.2</b></span>
@@ -135,7 +135,7 @@ footer { padding-block: 26px 48px; color: var(--muted); font-size: 0.85rem; }
 
 <div class="count" role="status">
   <div class="wrap">
-    <b id="answered">0 of 15 answered</b>
+    <b id="answered">0 of 16 answered</b>
     <div class="track" aria-hidden="true"><div class="bar" id="bar"></div></div>
     <span id="store-status">Connecting to saved answers…</span>
   </div>
@@ -331,15 +331,32 @@ footer { padding-block: 26px 48px; color: var(--muted); font-size: 0.85rem; }
   <div class="wrap">
     <div class="band-head">
       <h2>The castle fight</h2>
+      <p>Starting from the boss map as it is saved today.</p>
+    </div>
+
+    <div class="dec" data-id="hc-castle-map">
+      <h3>Is this the boss map you mean?</h3>
+      <figure>
+        <img src="img/castle-today.jpg" alt="PumpKing's castle as saved: a strip of wood on the left, four terraces climbing to a bailey, a short front tower, a painted gate, a tall tower with a balcony, and the keep on the right." width="1200" height="840">
+        <figcaption><b>PumpKing's Castle, as saved.</b> 120&nbsp;m wide, 84&nbsp;m tall. P is where the player arrives, G his two perches, E where foes arrive.</figcaption>
+      </figure>
+      <p>You said the boss fight was updated in the map editor. This is the newest one I can find: the two-tower castle built on 3&nbsp;December. It is the same file in every checkout and on GitHub. The editor's own save folder holds only Arcade &amp; Canal and Market Day (compact), saved on 3&nbsp;December at 22:38 and 22:40.</p>
+      <p class="today">Measured in the file: a strip of wood 24&nbsp;m long where the player arrives; four terraces, each a 2&nbsp;m ramp and a 4&nbsp;m step, 24&nbsp;m up in all; a bailey 62&nbsp;m long; a front tower 6&nbsp;m tall with his low perch on its edge; a tall tower 28&nbsp;m with four hoardings and his high perch on the balcony; the keep. The curtain wall and the gate are painted behind the fighters, so nothing blocks the way in.</p>
+      <div class="opts">
+        <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span class="opt-name">Yes, start from this one</span></span></button>
+        <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">No, there is a newer one</span><span class="opt-why">Tell me its name in the editor's list, or where it was saved. I could not find it on this Mac.</span></span></button>
+      </div>
+      <label class="note-label">Note<textarea id="note-hc-castle-map"></textarea></label>
+      <div class="saved"></div>
     </div>
 
     <div class="dec" data-id="hc-wall">
-      <h3>How high the wall is</h3>
+      <h3>The wall and its gate</h3>
       <figure>
-        <img src="img/castle-today.jpg" alt="PumpKing's castle as built today: a wood on the left, a terraced climb, then a bailey with a painted gate, a short tower and a tall tower." width="960" height="672">
-        <figcaption><b>The castle today.</b> The gate is painted shut and the climb leads straight into the bailey.</figcaption>
+        <img src="img/castle-proposal.jpg" alt="The same castle, closer: the front tower drawn taller with battlements, a passage through its foot filled with green vines, and numbered marks 1 to 4." width="1040" height="800">
+        <figcaption><b>The same map with one change marked.</b> 1: the front tower becomes the gatehouse and rises from 6&nbsp;m to the wall's height. 2: a passage through its foot, 10&nbsp;m long and 5&nbsp;m high, filled by a fast vine that is grown when the fight starts. 3: his low perch, now on the gatehouse's top. 4: his high perch, unchanged.</figcaption>
       </figure>
-      <p>New: a curtain wall stands at the top of the climb. Its gate is open and filled by a fast vine, already grown when the fight starts. PumpKing still throws from his towers behind it. How high the wall is decides who must cut through.</p>
+      <p>Everything else in the map stays: the wood, the four terraces, the tall tower with its hoardings and balcony, the keep. West of the gatehouse is the forecourt at the top of the climb; east of it the inner bailey. How high the gatehouse is decides who must cut through.</p>
       <figure>
         <div class="fig">
           <svg viewBox="0 0 360 248" role="img" aria-label="To scale: one jump reaches 8.3 metres, below the top of a 12 metre wall; two jumps reach 16.6 metres, above it. The gate at the foot of the wall is filled by a vine.">
@@ -378,9 +395,9 @@ footer { padding-block: 26px 48px; color: var(--muted); font-size: 0.85rem; }
             <rect x="321" y="70" width="8" height="14" rx="4" fill="currentColor" class="faint"/>
             <rect x="321" y="140" width="8" height="14" rx="4" fill="currentColor" class="faint"/>
             <!-- what is where -->
-            <text x="100" y="237" text-anchor="middle" class="faint">the climb</text>
-            <text x="214" y="237" text-anchor="middle" class="faint">curtain wall</text>
-            <text x="322" y="237" text-anchor="middle" class="faint">his towers</text>
+            <text x="100" y="237" text-anchor="middle" class="faint">forecourt</text>
+            <text x="214" y="237" text-anchor="middle" class="faint">gatehouse</text>
+            <text x="322" y="237" text-anchor="middle" class="faint">tall tower</text>
           </svg>
         </div>
         <figcaption>To scale. One jump reaches 8.3&nbsp;m, short of a 12&nbsp;m wall; two jumps reach 16.6&nbsp;m and clear it. Only Cleopastar has two jumps.</figcaption>
@@ -388,7 +405,7 @@ footer { padding-block: 26px 48px; color: var(--muted); font-size: 0.85rem; }
       <div class="opts">
         <button class="opt" type="button" data-v="a"><span class="opt-key">A</span><span class="opt-text"><span><span class="opt-name">12&nbsp;m: over one jump, under two</span><span class="tag">My pick</span></span><span class="opt-why">Cleopastar jumps it. A kit's own flight counts too: PumpKing's Soul Form, and Sifu Pangda's Crane Flight from the top of a jump. Pomegraknight and Pixolotl cut through the gate.</span></span></button>
         <button class="opt" type="button" data-v="b"><span class="opt-key">B</span><span class="opt-text"><span class="opt-name">18&nbsp;m: over two jumps</span><span class="opt-why">Nobody jumps it. Only PumpKing's Soul Form flies over; everyone else cuts through.</span></span></button>
-        <button class="opt" type="button" data-v="c"><span class="opt-key">C</span><span class="opt-text"><span class="opt-name">Sealed to the top of the map</span><span class="opt-why">The gate is the only way in, for everyone.</span></span></button>
+        <button class="opt" type="button" data-v="c"><span class="opt-key">C</span><span class="opt-text"><span class="opt-name">Sealed to the top of the map</span><span class="opt-why">The gate is the only way in, for everyone. His low perch moves to a ledge inside.</span></span></button>
       </div>
       <label class="note-label">Note<textarea id="note-hc-wall"></textarea></label>
       <div class="saved"></div>
@@ -427,6 +444,7 @@ footer { padding-block: 26px 48px; color: var(--muted); font-size: 0.85rem; }
             <tr><td>Souls in a map</td><td class="num">2 at LV1 · 3 at LV2 · 4 at LV3 and the boss fight</td></tr>
             <tr class="sub"><td colspan="2">The castle</td></tr>
             <tr><td>The gate's vine</td><td class="num">fast, 4&nbsp;m/s · grown at the start<span class="scale">it closes the gate again 8&nbsp;s after you cut through</span></td></tr>
+            <tr><td>The gate passage</td><td class="num">10&nbsp;m long · 5&nbsp;m high<span class="scale">through the foot of the gatehouse, today's front tower</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -485,7 +503,7 @@ footer { padding-block: 26px 48px; color: var(--muted); font-size: 0.85rem; }
     </div>
 
     <div class="dec" data-id="hc-calls">
-      <h3>Twelve smaller calls</h3>
+      <h3>Thirteen smaller calls</h3>
       <ul class="tight">
         <li><b>Vines block foes too</b>, but hurt only your side. That includes PumpKing when you play him here.</li>
         <li><b>The map can mark a vine as already grown</b>, like the castle gate's. All others start as sprouts.</li>
@@ -495,6 +513,7 @@ footer { padding-block: 26px 48px; color: var(--muted); font-size: 0.85rem; }
         <li><b>What leaves with the old kits:</b> bear traps, wisps and spikes. Vines and souls take their jobs. What stays as rules: lava, the hill's slope, chains and cobwebs to climb, fog.</li>
         <li><b>The look of the obstacles.</b> Souls are drawn in the fighters' house style, your rule for every foe, so they read against the painting. Vines, trees and pumpkins are painted in the realm's gouache, with one hot colour that only dangerous things wear.</li>
         <li><b>Music.</b> The wood keeps the Kingdom of Horror's waltz. The Hollow Castle's own theme plays in the high-ground maps.</li>
+        <li><b>The castle fight's own obstacles.</b> Besides the gate's vine: one slow vine on the second terrace, so the player learns to cut before the gate, and two souls around the tall tower's hoardings.</li>
         <li><b>The Black Prison</b> shows a patch of this realm, so it gets the new look too.</li>
         <li><b>Testing</b> opens the new maps and lets you set the obstacles' level directly.</li>
         <li><b>Zone 6</b> borrows these maps with their obstacles, at its own levels 7 and 8.</li>

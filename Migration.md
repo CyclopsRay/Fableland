@@ -9,6 +9,16 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.4** — **The horror castle: the boss map checked as the starting reference** (2026-12-04; documents only). The
+  owner: "我们后来又在map editor里面更新了boss fight请检查那个地图并当作起始参考". Checked: `Maps/horror_pumpkings_castle.json` as
+  rebuilt on 2026-12-03 (v0.15 round 2) is the newest boss map anywhere — the same file in every checkout and on GitHub,
+  and the in-game editor's save folder (`user://maps_1m`) holds no castle. Measured in the file and recorded in
+  `Docs/_handoff/lead/v017_horror_castle.md` §2a: 120 × 84 m; a 24 m strip of wood; four terraces, 24 m up; a 62 m
+  bailey; a 6 m front tower with his low perch; a 28 m tall tower with his high perch; the gate and the curtain wall
+  are paint behind the fighters, so nothing blocks the way in. The wall question now starts from it: the front tower
+  becomes the gatehouse, with a vine-filled passage through its foot. The decisions page (version 2, sixteen questions)
+  shows the map as saved and the change marked on it (`Docs/_handoff/lead/horror_castle/`), and asks the owner to confirm
+  it is the map they mean.
 - **0.17.3** — **The horror castle: the owner's brief and the questions put to them** (2026-12-04; documents only, no
   game change). The owner's second v0.17 brief: HollowCastle and the Kingdom of Horror become one realm in the colourful
   gouache look, its feature is obstacles (vines and haunted trees that grow and block, souls that fly through everything
