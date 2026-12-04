@@ -25,6 +25,21 @@ worse with the foe level, the way the Vanilla Kingdom's crab and gull do.
 - **Fights there are labelled "Hollow Castle"**: *the Hollow* is the swamp and the wood below, *the Castle* the haunted
   house above.
 
+**The naming scheme** (the owner, 2026-12-04: "Sure standardize the naming scheme"; applied by `kh-merge`). One name for
+each thing, wherever it shows:
+
+| Thing | Name | Shows in |
+|---|---|---|
+| The world | **Kingdom of Horror** (`KH`) | the run map, the save book, the dictionary, Testing |
+| Its realm in combat — every fight | **Hollow Castle** | map names, `MapGDD.md` §2.2, the style bible |
+| Its districts, by altitude (§2.2) | **the Mire** (low ground) and **the Wood** (sea level), together **the Hollow**; **the Castle** (high ground); **PumpKing's Castle** (its 4-1) | the concepts and layers (`KHC-KH-MIRE`, `-WOOD`, `-CASTLE`), the kit's areas |
+| Its tile sets | **"Hollow Castle: the Hollow"** (`kh`) and **"Hollow Castle: the Castle"** (`hc`); in the palette "Kingdom of Horror · the Hollow" and "· the Castle". A set added for this world is named "Hollow Castle: the …" after its district | the editor's palette, the map browser's chips and badges |
+| Its plain and old showcase maps | **"Hollow Castle · …"** + the band or the title ("Hollow Castle · Low Ground", "Hollow Castle · The Hollow Gaol"), as every realm's plain maps are "Starfield · Sea Level" | the map browser, Testing |
+| Its designed maps (the new pool) | the bare title ("The Drowned Path"), as the Vanilla Kingdom's designed pool | idem |
+| The two old kits, until the repaint | the Dark Wood kit (`kh`) and the Dungeon kit (`hc`): names in art docs and tools only | `RealmStyleBible.md`, `Tools/realm_art/` |
+| Keys that never move | set ids `kh` and `hc`, map ids (`horror_*_kh`, `dungeon_*_hc`), file names, art folders | map data, a player's own copies of maps |
+| The retired world | **HollowCastle** (`HC`), met only in a run saved before v0.17; the castle's music keeps the name "The Hollow Castle" | old saves, `MusicProfiles` |
+
 ### 2.2 Districts and altitude
 The run map gives every fight an altitude (`MapGDD.md` §2.1). In this world altitude is the place:
 

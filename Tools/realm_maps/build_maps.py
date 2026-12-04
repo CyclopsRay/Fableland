@@ -299,7 +299,7 @@ def dungeon_hollow_gaol():
     the lava are the fastest crossings and the worst places to be hit. Close-quarters
     fighters thrive, and a fire-loving one most of all.
     """
-    m = Map("dungeon_hollow_gaol_hc", "Dungeon · The Hollow Gaol", "KH", 40, 24, "#0E0D12", terrain="high-ground")
+    m = Map("dungeon_hollow_gaol_hc", "Hollow Castle · The Hollow Gaol", "KH", 40, 24, "#0E0D12", terrain="high-ground")
     FLOOR = 21
     m.spawn(4, FLOOR)
 
@@ -719,7 +719,7 @@ def horror_hanging_wood():
     Dealt at sea level (v0.17): in the Kingdom altitude is the place, and the wood is its sea
     level - the castle district holds the high ground (`KingdomOfHorror.gdd` 2.2).
     """
-    m = Map("horror_hanging_wood_kh", "Dark Wood · The Hanging Wood", "KH", 52, 24, "#111B3D", terrain="sea-level")
+    m = Map("horror_hanging_wood_kh", "Hollow Castle · The Hanging Wood", "KH", 52, 24, "#111B3D", terrain="sea-level")
     FLOOR = 21
     m.spawn(9, FLOOR)
 
@@ -824,7 +824,7 @@ def horror_pumpkings_castle():
     top's west edge. One slow 4 m vine stands on the second terrace's ledge, a first lesson before the
     gate. 15 m is half a plan cell, so the gatehouse is laid on the 1 m grid (`Map.metres`).
     """
-    m = Map("horror_pumpkings_castle_kh", "Dark Wood · PumpKing's Castle", "KH", 60, 42, "#111B3D",
+    m = Map("horror_pumpkings_castle_kh", "Hollow Castle · PumpKing's Castle", "KH", 60, 42, "#111B3D",
             goals=("boss",), hardship=(4,))
     FLOOR = 38                       # the wood's floor: the walking surface is the top of this row
     CLIMB = 14                       # the climb starts at this column

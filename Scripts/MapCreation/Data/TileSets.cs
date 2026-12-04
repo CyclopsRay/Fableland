@@ -78,12 +78,13 @@ public static class TileSets
         // kept for the day a world is taken out again; a pool world brings its own colour.
         // v0.17: HollowCastle merged into the Kingdom of Horror (`KingdomOfHorror.gdd` §2). Its
         // fights are labelled "Hollow Castle" — the Hollow below, the Castle above — whichever
-        // kit they are painted in. The Dark Wood is listed first, the world's primary realm,
-        // dealt on its low ground and sea level; the Dungeon set is its castle district, dealt
-        // on its high ground only (the maps say so, as Cloud Court's does), in the Hollow
-        // Castle's own medium. Both kits stay until the repaint replaces them (§10).
-        new() { Id = KingdomOfHorror, DisplayName = "Kingdom of Horror · Dark Wood", RealmName = "Hollow Castle", WorldAbbr = "KH", CanvasColor = "#111B3D", AccentColor = "#FFC83D" },
-        new() { Id = HollowCastle, DisplayName = "Kingdom of Horror · Castle (Dungeon)", RealmName = "Hollow Castle", WorldAbbr = "KH", CanvasColor = "#0E0D12", Medium = "HC" },
+        // kit they are painted in, and each set is named for its district (§2.1's naming
+        // scheme): the Hollow, listed first as the world's primary realm and dealt on its low
+        // ground and sea level (the Dark Wood kit), and the Castle, dealt on its high ground only
+        // (the Dungeon kit; the maps say so, as Cloud Court's does) in the Hollow Castle's own
+        // medium. Both kits stay until the repaint replaces them (§10).
+        new() { Id = KingdomOfHorror, DisplayName = "Kingdom of Horror · the Hollow", RealmName = "Hollow Castle: the Hollow", WorldAbbr = "KH", CanvasColor = "#111B3D", AccentColor = "#FFC83D" },
+        new() { Id = HollowCastle, DisplayName = "Kingdom of Horror · the Castle", RealmName = "Hollow Castle: the Castle", WorldAbbr = "KH", CanvasColor = "#0E0D12", Medium = "HC" },
         new() { Id = TheForgotten, DisplayName = "The Forgotten · Forgotten City", RealmName = "Forgotten City", WorldAbbr = "TF", CanvasColor = "#0C0C22", AccentColor = "#FF6FCF" },
     };
 

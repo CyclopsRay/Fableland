@@ -26,8 +26,9 @@ obeys `RealmStyleBible.md` 8: sealed, three-row jumps, spawn nine cells from the
 A realm builds every shape unless it names its own (`shapes`). The Kingdom of Horror is two
 kits since HollowCastle merged into it (v0.17, `KingdomOfHorror.gdd` 2.3): the Dark Wood
 builds its low ground and sea level, the Dungeon set - the castle district - its high ground,
-both tagged KH; its boss map is PumpKing's castle (`build_maps.py`). A map's id ends in its
-kit's key, which never moves (`dungeon_high_ground_hc`).
+both tagged KH and named after the realm its fights are labelled, "Hollow Castle · ..."
+(`KingdomOfHorror.gdd` 2.1); its boss map is PumpKing's castle (`build_maps.py`). A map's id
+ends in its kit's key, which never moves (`dungeon_high_ground_hc`).
 """
 
 from __future__ import annotations
@@ -155,7 +156,7 @@ REALMS = [
          floor="ground.bm_rock", mass="ground.bm_rock", ledge="platform.bm_roof_small",
          soft="softvolume.bm_bamboo_stalk", bite="hazard.bm_stakes", props=("deco.bm_lantern", "deco.bm_column")),
     # The Kingdom of Horror's castle district: HollowCastle's kit until v0.17, high ground only.
-    dict(world="KH", key="hc", shapes=("high_ground",), slug="dungeon", realm="Dungeon", canvas="#0E0D12", sky=sky_dungeon,
+    dict(world="KH", key="hc", shapes=("high_ground",), slug="dungeon", realm="Hollow Castle", canvas="#0E0D12", sky=sky_dungeon,
          floor="ground.hc_brick", mass="ground.hc_basalt", ledge="platform.hc_plank",
          soft="softvolume.hc_cobweb", bite="hazard.hc_spikes", props=("deco.hc_pillar", "deco.hc_banner", "deco.hc_skulls")),
     dict(world="TD", slug="ghost_town", realm="Ghost Town", canvas="#F1E3C4", sky=sky_ghost_town,
@@ -165,7 +166,7 @@ REALMS = [
          floor="ground.ln_reef", mass="ground.ln_palace", ledge="platform.ln_shell",
          soft="softvolume.ln_kelp", bite="hazard.ln_urchin", props=("deco.ln_coral", "deco.ln_lantern", "deco.ln_column")),
     # The Kingdom's primary realm: the mire and the wood below; the castle holds its high ground.
-    dict(world="KH", shapes=("sea_level", "low_ground"), slug="horror", realm="Dark Wood", canvas="#111B3D", sky=sky_dark_wood,
+    dict(world="KH", shapes=("sea_level", "low_ground"), slug="horror", realm="Hollow Castle", canvas="#111B3D", sky=sky_dark_wood,
          floor="ground.kh_earth", mass="ground.kh_stone", ledge="platform.kh_branch",
          soft="softvolume.kh_bramble", bite="hazard.kh_trap", props=("deco.kh_lantern", "deco.kh_fence", "deco.kh_tree_b")),
     dict(world="TF", slug="forgotten", realm="Forgotten City", canvas="#0C0C22", sky=sky_forgotten,
