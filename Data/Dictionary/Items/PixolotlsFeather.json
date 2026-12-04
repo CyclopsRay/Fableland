@@ -3,10 +3,17 @@
   "id": "pixolotls_feather",
   "kind": "item",
   "name": "Pixolotl's Feather",
+  "altNames": [],
+  "epithet": "",
   "summary": "A feather that remembers this morning.",
   "description": "A feather that remembers this morning.",
+  "lore": "",
   "status": "inGame",
   "numbers": "item:pixolotls_feather",
+  "art": {
+    "picture": "res://Assets/Sprites/Items/WonderItems/06_pixolotls_feather.png",
+    "icon": "res://Assets/Sprites/Items/WonderItems/06_pixolotls_feather.png"
+  },
   "domain": "hybrid",
   "tags": [
     "convertible"
@@ -19,9 +26,6 @@
     "protagonist/Pixolotl",
     "item/pixolotls_wish"
   ],
-  "art": {
-    "icon": "res://Assets/Sprites/Items/WonderItems/06_pixolotls_feather.png"
-  },
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",
     "ItemCatalog.cs"

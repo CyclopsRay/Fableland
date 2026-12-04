@@ -3,10 +3,17 @@
   "id": "crab",
   "kind": "foe",
   "name": "Crab",
+  "altNames": [],
+  "epithet": "",
   "summary": "The grounded bruiser: a crab that patrols the floor and pinches whoever comes near.",
   "description": "Crabs walk the ground and turn at walls. Their shell is soft on top: strike from above. Once crabs can see, they chase you along the floor; later they split into smaller crabs when they die, and jump after you.",
+  "lore": "",
   "status": "inGame",
   "numbers": "Foes/Crab",
+  "art": {
+    "picture": "res://Assets/Sprites/Foes/Crab/crab_still.png",
+    "icon": "res://Assets/Sprites/Foes/Crab/crab_still.png"
+  },
   "habitat": {
     "realms": [
       "SL",
@@ -26,46 +33,61 @@
       "slot": "passive",
       "input": null,
       "name": "Soft Shell",
+      "status": "",
       "description": "Hits from above, inside a cone of {passive.softShell.coneDeg} over its back, deal {passive.softShell.damageMult} damage.",
+      "parts": [],
+      "lore": "",
       "labels": [],
-      "numbers": "passive.softShell",
-      "unlock": "always"
+      "unlock": "always",
+      "numbers": "passive.softShell"
     },
     {
       "slot": "aggro",
       "input": null,
       "name": "Sight",
+      "status": "",
       "description": "It looks for you in a box {sight.widthM} wide and {sight.heightM} tall rising from its feet, and chases you when it sees you.",
+      "parts": [],
+      "lore": "",
       "labels": [],
-      "numbers": "sight",
-      "unlock": "Shared/FoeLevels#unlocks.aggro"
+      "unlock": "Shared/FoeLevels#unlocks.aggro",
+      "numbers": "sight"
     },
     {
       "slot": "sightImproved",
       "input": null,
       "name": "Keen Sight",
+      "status": "",
       "description": "Its sight box grows to {sight.improved.widthM} by {sight.improved.heightM}.",
+      "parts": [],
+      "lore": "",
       "labels": [],
-      "numbers": "sight.improved",
-      "unlock": "Shared/FoeLevels#unlocks.improvedSight"
+      "unlock": "Shared/FoeLevels#unlocks.improvedSight",
+      "numbers": "sight.improved"
     },
     {
       "slot": "skill1",
       "input": null,
       "name": "Spawn",
+      "status": "",
       "description": "When it dies it splits into {skill1.babies} baby crabs, {skill1.levelDrop} levels lower, which cannot split again.",
+      "parts": [],
+      "lore": "",
       "labels": [],
-      "numbers": "skill1",
-      "unlock": "Shared/FoeLevels#unlocks.skill1"
+      "unlock": "Shared/FoeLevels#unlocks.skill1",
+      "numbers": "skill1"
     },
     {
       "slot": "skill2",
       "input": null,
       "name": "Jump",
+      "status": "",
       "description": "While it chases you, it jumps as high as you do when you jump or come close. It deals no landing damage.",
+      "parts": [],
+      "lore": "",
       "labels": [],
-      "numbers": "skill2",
-      "unlock": "Shared/FoeLevels#unlocks.skill2"
+      "unlock": "Shared/FoeLevels#unlocks.skill2",
+      "numbers": "skill2"
     }
   ],
   "levels": {
@@ -73,7 +95,8 @@
     "numbers": "Shared/FoeLevels"
   },
   "related": [
-    "foe/seagull"
+    "foe/seagull",
+    "foe/boss_crab"
   ],
   "sources": [
     "FOES.gdd §2, §3, §5"

@@ -3,11 +3,17 @@
   "id": "Sifu Pangda",
   "kind": "protagonist",
   "name": "Sifu Pangda",
+  "altNames": [],
+  "epithet": "",
   "summary": "A panda kung-fu master with two stances: the tiger on the ground, the crane in the air.",
   "description": "Sifu Pangda fights in two stances. On solid ground he is in the Fuhu stance (伏虎式): heavy palms, a slow, crushing kick, and a drink that fills his shield. Off the ground he is in the Heli stance (鹤唳式): a dive that slams down, a dash along his aim, and a thrown bottle that traps. Each button does its stance's move, and each stance's skills keep cooldowns of their own.\n\nDamage he deals becomes a Chi shield, which fades once he is out of the fight.",
   "lore": "\"Those who interrupt my XiuXing shall embrace the fiercest burn.\"",
   "status": "inGame",
   "numbers": "Protagonists/SifuPangda",
+  "art": {
+    "picture": "res://Assets/Sprites/Protagonists/Sifu Pangda/UI/Poster.png",
+    "icon": "res://Assets/Sprites/Protagonists/Sifu Pangda/UI/Mugshot_full.png"
+  },
   "race": "Panda",
   "personality": "A steadfast master: firm and persevering, never very happy, always cautious and a little worried about what may come.",
   "homeRealm": "BM",
@@ -18,16 +24,20 @@
       "slot": "passive",
       "input": null,
       "name": "气定神闲 (Qì Dìng Shén Xián)",
+      "status": "",
       "description": "Part of the damage he deals becomes a Chi shield, up to {passive.chi.shieldCap}. It starts to fade once he has neither dealt nor taken a hit for {passive.chi.decayAfterSec}. It grants no immunity: he still takes stuns, traps and knockback.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "passive"
     },
     {
       "slot": "ba",
       "input": "attack",
       "name": "降龙伏虎 (Xiáng Lóng Fú Hǔ)",
+      "status": "",
       "description": "His basic attack depends on his stance.",
-      "labels": [],
       "parts": [
         {
           "name": "Fuhu: Palm Combo",
@@ -38,16 +48,17 @@
           "description": "In the air: he dives straight down; landing slams a strip of ground, launching and stunning the foes on it."
         }
       ],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
       "numbers": "ba"
     },
     {
       "slot": "skill1",
       "input": "skill1",
       "name": "破竹 (Pò Zhú)",
+      "status": "",
       "description": "His Shift depends on his stance; each has its own cooldown.",
-      "labels": [
-        "res://Assets/Sprites/Protagonists/Sifu Pangda/UI/Labels/skill1.svg"
-      ],
       "parts": [
         {
           "name": "Fuhu: Tiger-Subduing Kick",
@@ -58,16 +69,19 @@
           "description": "He dashes along his aim until he meets ground, a platform or a foe, and strikes the spot where he stops."
         }
       ],
+      "lore": "",
+      "labels": [
+        "res://Assets/Sprites/Protagonists/Sifu Pangda/UI/Labels/skill1.svg"
+      ],
+      "unlock": "",
       "numbers": "skill1"
     },
     {
       "slot": "skill2",
       "input": "skill2",
       "name": "独酌 (Dú Zhuó)",
+      "status": "",
       "description": "His E depends on his stance; each has its own cooldown.",
-      "labels": [
-        "res://Assets/Sprites/Protagonists/Sifu Pangda/UI/Labels/skill2.svg"
-      ],
       "parts": [
         {
           "name": "Fuhu: Drink",
@@ -78,24 +92,35 @@
           "description": "He throws the bottle along his aim; it hurts and traps the first foe it hits, for {skill2.heli.trappedSec}."
         }
       ],
+      "lore": "",
+      "labels": [
+        "res://Assets/Sprites/Protagonists/Sifu Pangda/UI/Labels/skill2.svg"
+      ],
+      "unlock": "",
       "numbers": "skill2"
     },
     {
       "slot": "ult",
       "input": "ult",
       "name": "归一 (Guī Yī)",
-      "description": "Not in the game yet: his ultimate is still to be designed, and the button does nothing.",
-      "labels": [],
       "status": "planned",
+      "description": "Not in the game yet: his ultimate is still to be designed, and the button does nothing.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
       "numbers": "ult"
     },
     {
       "slot": "arrival",
       "input": "switch_protagonist",
       "name": "No arrival effect",
-      "description": "He arrives without an effect of his own.",
-      "labels": [],
       "status": "planned",
+      "description": "He arrives without an effect of his own.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
       "numbers": null
     }
   ],
@@ -104,10 +129,6 @@
   "related": [
     "realm/BM"
   ],
-  "art": {
-    "portrait": "res://Assets/Sprites/Protagonists/Sifu Pangda/UI/Poster.png",
-    "mugshot": "res://Assets/Sprites/Protagonists/Sifu Pangda/UI/Mugshot_full.png"
-  },
   "sources": [
     "Sifu Pangda.gdd v1.2"
   ]

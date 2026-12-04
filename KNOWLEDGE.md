@@ -200,6 +200,27 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The dictionary's law — four caveats (v0.17.2, the `dictionary` session, landed; the owner's v0.16 answers)
+- **A template's own notes are not part of the shape it describes.** Symptom (caught before the first run): the
+  Ability template starts with `_about`, like every file, and a tool that used it as an ability's shape would have added
+  `"_about": ""` to every ability in every entry. Rule: a shape read from a template file drops the file's own
+  `_about` (`DictionaryLaw.AbilityShape`, `dictionary.py ability_shape`). Why: a template is both a file under the law
+  and the law itself.
+- **An implicitly typed array of tuples with a null in every element does not compile** (CS0826, "No best type
+  found"). Symptom: the check's picture list failed to build once its last non-null `scrollTo` became null. Rule: give
+  such an array its type, `new (string, string, string, string)[] { … }`. Why: C# infers a tuple element's type from
+  the elements, and a column of nulls has none.
+- **A migration that adds a file after its passes over the others skips those passes for it.** Symptom: the boss crab,
+  written by the migration after its art pass over the 46 files, came out with empty art; the law and the check were
+  green, since empty art is lawful, and only its missing icon in the viewer's picture showed it. Rule: run every pass
+  over the new file too, and list what is empty afterwards. Why: an empty value the law allows is not proof that
+  nothing is missing.
+- **One canonical form for a file that a tool writes and a check reads.** Rule: define it once and match it byte for
+  byte. The dictionary's is Python's `json.dumps(…, indent=2, ensure_ascii=False)` plus a newline (it escapes only `"`,
+  `\`, `\b\f\n\r\t` and `\u00xx` below 0x20; everything else is literal), and `DictionaryLaw.Canonical` writes the
+  same. Why: a check that re-serialises with System.Text.Json differs on escapes and new lines, and fails files the
+  tool calls clean.
+
 ### The HUD's skill slots — two caveats (v0.16.11, the owner's v0.17 brief: "we cannot see the skill label, and the CD number is also gone")
 - **Godot's SVG import draws no text elements.** Symptom: the HUD's E slot was a plain brown disc — its icon spelled
   "E" with an SVG text element, which ThorVG leaves out; the Shift slot was a generic ▶| glyph. Rule: an icon or a label

@@ -1,0 +1,36 @@
+{
+  "_about": "The law for a realm entry (Docs/Dictionary.gdd §2): every key, in this order, holding the value that means \"not written yet\". \"\" is text, null a reference (text or null), [] a list of text, an object its own keys, [{...}] a list of such objects, [\"@Ability\"] a list of abilities (Ability.json). Not an entry: the reader never reads this folder.",
+  "id": "",
+  "kind": "realm",
+  "name": "",
+  "altNames": [],
+  "epithet": "",
+  "summary": "",
+  "description": "",
+  "lore": "",
+  "status": "",
+  "numbers": null,
+  "art": {
+    "picture": null,
+    "icon": null
+  },
+  "realmKind": "",
+  "abbr": "",
+  "colour": "",
+  "artMedium": "",
+  "protagonist": null,
+  "boss": null,
+  "miniBosses": [],
+  "foes": [],
+  "laws": [
+    {
+      "name": "",
+      "description": ""
+    }
+  ],
+  "landscape": "",
+  "subRealms": [],
+  "openedBy": [],
+  "related": [],
+  "sources": []
+}

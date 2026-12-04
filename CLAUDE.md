@@ -58,7 +58,9 @@ live in `Migration.md` (see §0 for the delivered prototype).
   numbers are in its numeric file, `Data/Balance/<Kind>/<Id>.json`, read strictly by `Balance.Load`.
   A kit reads them through its instance (`N`, chosen by `NumbersPath`), so a boss subclass can differ.
   Never put a balance number back in a `const`, a numeric `[Export]` or a `.tscn` line. The dictionary's
-  words are in `Data/Dictionary/`.
+  words are in `Data/Dictionary/`, each entry shaped by its kind's template in `Data/Dictionary/_Templates/`
+  (v0.17.2, `Dictionary.gdd` §2): start one with `Tools/dictionary/dictionary.py new`, run `format` before
+  committing; DictionaryCheck refuses a file off its template.
 - **Units (v0.12.23):** 64 px/m, shown at 32 — the world camera rests at zoom 0.5
   (`Units.ViewZoom`), so a screen is 36 m × 20.25 m. Player 2 m, jump 8 m, 1 s ground jump ⇒
   g = 4096 px/s², jump 2048 px/s. A map cell is 1 m (64 px). Derive from

@@ -3,10 +3,17 @@
   "id": "yukais_rope",
   "kind": "item",
   "name": "Yukai's Rope",
+  "altNames": [],
+  "epithet": "",
   "summary": "A grappling rope: fire it, and be pulled to wherever it bites.",
   "description": "A grappling rope: fire it, and be pulled to wherever it bites.",
+  "lore": "",
   "status": "inGame",
   "numbers": "item:yukais_rope",
+  "art": {
+    "picture": "res://Assets/Sprites/Items/WonderItems/02_yukais_rope.png",
+    "icon": "res://Assets/Sprites/Items/WonderItems/02_yukais_rope.png"
+  },
   "domain": "combat",
   "tags": [],
   "effect": "Passive: extra defence while you are in the air. Skill (in a fight): fire a rope straight ahead and be dragged to the first wall, floor or platform it hits.",
@@ -16,9 +23,6 @@
   "related": [
     "boss/boss_pumpking"
   ],
-  "art": {
-    "icon": "res://Assets/Sprites/Items/WonderItems/02_yukais_rope.png"
-  },
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",
     "ItemCatalog.cs"

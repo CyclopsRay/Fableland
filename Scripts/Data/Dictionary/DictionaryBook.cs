@@ -16,12 +16,14 @@ public sealed record DictionaryKind(string Kind, string Folder, string Title);
 /// </summary>
 public sealed class DictionaryEntry
 {
-    public DictionaryEntry(DictionaryKind kind, string fileName, string path, JsonObject data)
+    public DictionaryEntry(DictionaryKind kind, string fileName, string path, JsonObject data, JsonObject raw = null, string text = null)
     {
         Kind = kind;
         FileName = fileName;
         Path = path;
         Data = data;
+        Raw = raw;
+        Text = text;
     }
 
     public DictionaryKind Kind { get; }
@@ -29,17 +31,22 @@ public sealed class DictionaryEntry
     public string FileName { get; }
     public string Path { get; }
     public JsonObject Data { get; }
+    /// <summary>The file as written, notes and all: what the law (<see cref="DictionaryLaw"/>) reads.</summary>
+    public JsonObject Raw { get; }
+    /// <summary>The file's text, for the law's canonical form.</summary>
+    public string Text { get; }
 
-    public string Id => Text("id");
-    public string Name => Text("name");
-    public string Status => Text("status");
-    public string Summary => Text("summary");
+    public string Id => Word("id");
+    public string Name => Word("name");
+    public string Status => Word("status");
+    public string Summary => Word("summary");
     /// <summary>Where its numbers come from: a numeric file, <c>item:&lt;id&gt;</c>, <c>realm:&lt;id&gt;</c>, or null.</summary>
-    public string NumbersSource => Text("numbers");
+    public string NumbersSource => Word("numbers");
     /// <summary>How other entries link to it: <c>&lt;kind&gt;/&lt;id&gt;</c>.</summary>
     public string Link => Kind.Kind + "/" + Id;
 
-    public string Text(string key) =>
+    /// <summary>A text field's value, or null when it is missing, null or not text.</summary>
+    public string Word(string key) =>
         Data.TryGetPropertyValue(key, out JsonNode node) && node is JsonValue value && value.GetValueKind() == JsonValueKind.String
             ? value.GetValue<string>()
             : null;
@@ -108,8 +115,9 @@ public sealed class DictionaryBook
                     book._problems.Add($"{path}: is not a JSON object");
                     continue;
                 }
+                var raw = (JsonObject)data.DeepClone();
                 StripNotes(data);
-                book._entries.Add(new DictionaryEntry(kind, name[..^".json".Length], path, data));
+                book._entries.Add(new DictionaryEntry(kind, name[..^".json".Length], path, data, raw, text));
             }
         }
         return book;

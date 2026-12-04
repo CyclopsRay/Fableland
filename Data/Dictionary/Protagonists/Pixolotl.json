@@ -3,11 +3,17 @@
   "id": "Pixolotl",
   "kind": "protagonist",
   "name": "Pixolotl",
+  "altNames": [],
+  "epithet": "",
   "summary": "An axolotl a little out of time: she fills the air with bubbles, winds herself back along her own path, and rewinds whatever her ultimate catches.",
   "description": "Pixolotl has a time of her own. Her movement, her bubbles, her reloads and her cooldowns all run on her local time, which SOBRECARGA speeds up. She floats down from a jump.\n\nShe fires fans of bubbles that spread, stop and rise into a curtain; they drift through platforms and keep going through foes. Behind her hangs a papel picado garland marking where she has been: her Shift winds her back along it with every shot of her side, and whoever stands where she arrives is hit and trapped.",
   "lore": "Her papel picado garland is a festive path marker in marigold, pink and cyan, not an ominous spectre.",
   "status": "inGame",
   "numbers": "Protagonists/Pixolotl",
+  "art": {
+    "picture": "res://Assets/Sprites/Protagonists/Pixolotl/UI/Poster.png",
+    "icon": "res://Assets/Sprites/Protagonists/Pixolotl/UI/Mugshot_full.png"
+  },
   "race": "Axolotl",
   "personality": "Playful, curious, and slightly out of sync with time. She speaks in fragments, as if always half a second behind or ahead.",
   "homeRealm": "TF",
@@ -18,53 +24,76 @@
       "slot": "passive",
       "input": null,
       "name": "Tiempo de Papel Picado",
+      "status": "",
       "description": "The field keeps a short tape, {passive.tape.lengthSec} long, of where everything has been. Her own stretch of it is strung over her as a papel picado garland, a cut-paper flag hung every {passive.tape.frameIntervalSec} of her own time: the garland shows how far back Shift can take her, and the route she will travel.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "passive"
     },
     {
       "slot": "ba",
       "input": "attack",
       "name": "Branquias",
+      "status": "",
       "description": "A volley of bubbles in a fixed fan, half to each side. They fly out carrying her momentum, brake, then rise slowly. A bubble hurts each foe it touches once, for {shots.bubble.damage}, and keeps going; it pops only on solid ground or with age, and drifts through platforms.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "ba"
     },
     {
       "slot": "skill1",
       "input": "skill1",
       "name": "RANIBOBER",
+      "status": "",
       "description": "Hold to wind the tape back: she and every shot of her side travel back along their own paths, smoothly, faster the longer she holds, while foes, bosses and their shots stay in the present. While the tape rolls she takes {skill1.damageReductionShare} less damage, and what she takes is banked: her HP stands still until she arrives. Shoves and stuns do not take hold of her then. Let go to arrive: she gets back {skill1.healShare} of the HP she had lost between that point of her path and the moment the tape began to roll, the banked blows land, and every foe standing there is hurt and trapped. A short recovery follows.",
+      "parts": [],
+      "lore": "",
       "labels": [
         "res://Assets/Sprites/Protagonists/Pixolotl/UI/Labels/skill1.svg"
       ],
+      "unlock": "",
       "numbers": "skill1"
     },
     {
       "slot": "skill2",
       "input": "skill2",
       "name": "SOBRECARGA",
+      "status": "",
       "description": "A click: her local time runs at {skill2.localTimeMult} for a few moments, so she moves, fires, reloads and recovers faster, and her bubbles fly faster too. It ends once she has hung {skill2.frameLimit} flags. She cannot Shift while it lasts.",
+      "parts": [],
+      "lore": "",
       "labels": [
         "res://Assets/Sprites/Protagonists/Pixolotl/UI/Labels/skill2.svg"
       ],
+      "unlock": "",
       "numbers": "skill2"
     },
     {
       "slot": "ult",
       "input": "ult",
       "name": "Camino de Cempasúchil",
+      "status": "",
       "description": "She casts for {ult.castSec}, free to move and fight: a wave marks a circle {ult.radiusM} around her and a bubble grows from her body to fill it. When it forms, everything inside that is not hers is hurt, held still, then wound back {ult.rewindSec} along its own path. Caught bodies can do nothing while they rewind; their HP is held and only ever goes down, and whatever hits or heals them meanwhile lands all at once at the end. As the bubble forms, their trails appear as cut-paper ribbons, with a paper figure standing wherever they acted; when a body is carried back to one of its figures, the figure snaps, folds shut and scatters into paper scraps. She heals {ult.healShare} of what she lost in the last moments. The dead are not brought back.",
-      "labels": [],
+      "parts": [],
       "lore": "On Día de Muertos a path of marigold petals, cempasúchil, is laid so the dead can find the way back.",
+      "labels": [],
+      "unlock": "",
       "numbers": "ult"
     },
     {
       "slot": "arrival",
       "input": "switch_protagonist",
       "name": "Burbuja de Llegada",
+      "status": "",
       "description": "Switched in, she lands inside a bubble that soaks {arrival.soakStartShare} of every blow at first, less and less over its {arrival.bubbleSec}. The first crowd control aimed at her does not land: the bubble takes it and bursts. Left alone, it bursts when its time runs out. Either way the burst hurts the foes it touches, for {arrival.popDamage}.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "arrival"
     }
   ],
@@ -78,10 +107,6 @@
     "item/pixolotls_feather",
     "item/pixolotls_wish"
   ],
-  "art": {
-    "portrait": "res://Assets/Sprites/Protagonists/Pixolotl/UI/Poster.png",
-    "mugshot": "res://Assets/Sprites/Protagonists/Pixolotl/UI/Mugshot_full.png"
-  },
   "sources": [
     "Pixolotl.gdd v1.7",
     "pixo-rewind hand-off, Round 3",

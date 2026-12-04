@@ -12,34 +12,85 @@ what its numbers are. The technical law is `Docs/Tech/T60-DATA-FILES.md` §5 (th
   file (`Data/Balance/`) or its registry row, and the dictionary reads it from there, so retuning a
   number never makes the dictionary stale.
 
-## 2. The five kinds
+## 2. The law
 
-One JSON entry per identity: `Data/Dictionary/<Kind>/<FileName>.json`, `Kind` one of `Protagonists`,
-`Bosses`, `Foes`, `Items`, `Realms`. Standard JSON; `_` keys are notes; every file starts with
-`"_about"`.
+> The owner (2026-12-04, v16-fields): "Also we want to standardize the dict, so in the future every file
+> follow the same law."
 
-**Every entry** has `id`, `kind`, `name`, `summary`, `description`, `status`, `numbers`, `related`
-and `sources`, and may have `altNames`, `epithet`, `lore` and `art`. `name` is the registry's own
-display name, verbatim.
+One JSON entry per identity: `Data/Dictionary/<Kind>/<FileName>.json`, where `Kind` is one of
+`Protagonists`, `Bosses`, `Foes`, `Items` or `Realms`. The file name is readable PascalCase with no
+spaces. **Every file follows its kind's template**, and DictionaryCheck fails on anything else, for every
+kind.
 
-| Kind | Adds (T60 §5) | Also (this GDD) | Count (v0.16) |
-|------|---------------|-----------------|---------------|
-| Protagonist | `homeRealm`, `role`, `playstyle`, `abilities` (ba, skill1, skill2, ult, arrival), `boss`, `signatureItems` | `race`, `personality`; a `passive` ability | 5 |
-| Boss | `protagonist`, `realm`, `role` (`realm` · `zone6Mini` · `zone6Final`), `arena`, `phases`, `abilities`, `differences`, `reward` | `fieldsKitOf` (the boss whose kit it borrows until its own is built), `penalty` (a zone-6 gate lost) | 13 |
-| Foe | `habitat`, `behaviour`, `abilities` (each with its unlock level), `levels` | an ability's `unlock`: `"always"` or a reference into `Shared/FoeLevels` | 2 (Crab, Seagull) |
-| Item | `domain`, `tags`, `effect`, `howToGet`, `lifecycle`, `owner` | | 14, every `ItemCatalog` item |
-| Realm | `realmKind` (`world` · `zone6` · `subRealm`), `abbr`, `colour`, `artMedium`, `protagonist`, `boss`, `foes`, `laws`, `landscape`, `subRealms` | `miniBosses` (zone 6), `openedBy` (a sub-realm) | 8 worlds, 2 zone-6 variants, 2 sub-realms |
+### The templates
 
-**An ability** has `slot`, `input` (an InputMap action or null), `name`, `description`, `labels`
-and `numbers` (its section of the numeric file), and may have:
-- `status`, when it differs from its entry's;
-- `parts`: named pieces, such as a stance's version of a move or a follow-up;
-- `lore`.
+The templates are `Data/Dictionary/_Templates/{Protagonist,Boss,Foe,Item,Realm,Ability}.json`. The
+reader never reads that folder, so a template is never taken for an entry. A template is an entry whose
+every value says its key's **type** and its **empty value**, the one that means "not written yet":
+
+| In the template | The type | Empty |
+|---|---|---|
+| `""` | text | `""` |
+| `null` | a reference: an id, a path or a numbers source (text), or null | `null` |
+| `[]` | a list of text | `[]` |
+| `{…}` | an object with exactly these keys, by the same law | each key empty |
+| `[{…}]` | a list of objects shaped like the one shown | `[]` |
+| `["@Ability"]` | a list of abilities, each shaped like `Ability.json` (without its `_about`) | `[]` |
+
+**Every entry**, every kind, in this order:
+- `_about`, `id`, `kind`, `name`, `altNames`, `epithet`, `summary`, `description`, `lore`, `status`,
+  `numbers`, `art`;
+- then its kind's own keys;
+- then `related` and `sources`.
+
+| Kind | Its own keys, in order |
+|---|---|
+| Protagonist | `race`, `personality`, `homeRealm`, `role`, `playstyle`, `abilities`, `boss`, `signatureItems` |
+| Boss | `protagonist`, `realm`, `role`, `fieldsKitOf`, `arena`, `phases`, `abilities`, `differences`, `reward`, `penalty` |
+| Foe | `habitat` {`realms`, `altitude`}, `behaviour`, `abilities`, `levels` {`description`, `numbers`} |
+| Item | `domain`, `tags`, `effect`, `howToGet`, `lifecycle`, `owner` |
+| Realm | `realmKind`, `abbr`, `colour`, `artMedium`, `protagonist`, `boss`, `miniBosses`, `foes`, `laws`, `landscape`, `subRealms`, `openedBy` |
+
+**An ability**, in any kind: `slot`, `input`, `name`, `status`, `description`, `parts`, `lore`,
+`labels`, `unlock`, `numbers`.
+- `input` is an InputMap action, or null.
+- `status` is `""` when it is its entry's.
+- `parts` holds named pieces: a stance's version of a move, a follow-up.
+- `labels` holds the skill labels' pictures (§3).
+- `unlock` is a foe's `"always"` or a reference into `Shared/FoeLevels`, and `""` elsewhere.
+- `numbers` is its section of the numeric file.
+
+**`art`** is the same block for every kind: `picture`, the big one at the top of the entry's page, and
+`icon`, the small one beside its name in the list. Each is a `res://` path, or null where the repo has no
+art yet.
+
+`name` is the registry's own display name, verbatim.
+
+### The canonical form
+
+The file is exactly what `Tools/dictionary/dictionary.py format` writes:
+- a 2-space indent;
+- UTF-8 as written, with no `\u` escapes;
+- `_about` first;
+- a newline at the end.
+
+The check compares the file to that, byte for byte. No other `_` key is allowed.
+
+### Adding an entry, or a key
+
+- **A new entry:**
+  `python3 Tools/dictionary/dictionary.py new <kind> <FileName> --id <id> --name "<name>"` writes it
+  from its template (a protagonist gets its six ability slots). Fill it, then run `… format <file>`.
+- **A new key for a kind:** add it to the template with its empty value, then run `… format`. Every entry
+  of that kind gains the key, empty. Write it where it is known.
+- **Check any time:** `… check` (or DictionaryCheck) lists every file that breaks the law.
+
+### The values
 
 **Status:**
 - `inGame`: in the game as designed.
 - `prototype`: in the game as a first pass: Pomegraknight's Pome Grenade, a zone-6 boss on a
-  borrowed kit.
+  borrowed kit, the boss crab.
 - `designed`: a GDD gives a concrete design that the game does not have yet.
 - `planned` (abilities only): a slot with no design yet, such as Sifu Pangda's ultimate and arrival.
 
@@ -51,7 +102,11 @@ and `numbers` (its section of the numeric file), and may have:
 - `null`.
 
 A reference to one number elsewhere is `<source>#<path>` (`Shared/FoeLevels#unlocks.skill1`). Units
-are the key's suffix (T60 §3), plus `Days` for an item's day cooldown.
+are the key's suffix (T60 §3), plus `Days` for an item's day cooldown and `PerSec` for a rate.
+
+**Counts (v0.17):** 5 protagonists, 13 bosses (`BossTable`), 3 foes (the crab, the seagull and the boss
+crab, the placeholder boss of a fight that names none), 14 items (`ItemCatalog`), and 12 realms (8 worlds,
+2 zone-6 variants, 2 sub-realms).
 
 ## 3. Skill labels
 
@@ -94,40 +149,48 @@ the owner asks for theirs. The viewer draws each label at the HUD's size.
   entry's numbers source, `{skill1.cooldownSec}`, which the viewer fills in with its unit; otherwise
   the number is left to the numbers table. Intrinsic counts are words, not numbers: a star's five
   points, the five poisons. "Zone 6" is a place's name.
+- **Enemies get only what their GDDs say** (the owner, v16-lore: "No need to add those. I haven't
+  decide those enemies yet."): no image, move reading or story beyond the GDDs for a foe or a boss.
+  Where nothing is written, the text stays empty, and the viewer says "not written yet".
 - Lore comes from the GDDs. Where a GDD has none, the entry says little, and the hand-off lists every
   line written beyond the GDDs for the owner to read.
 
 ## 5. The viewer: placeholder look
 
 The main page's dictionary icon opens a plain reader (`Scripts/UI/Dictionary/DictionaryScreen.cs`):
-- five tabs (one per kind), a list of entries in the registries' order, and a detail pane;
-- the detail pane shows the words over the numbers. The words are every field, each ability with its
-  input's current key (asked of the InputMap, so rebinding never stales it), its status and its empty
-  label row. The numbers are a tree with units;
-- the default theme, no art; Esc or Back returns to the main page.
+- five tabs (one per kind), a list of entries in the registries' order, each with its `art.icon`, and a
+  detail pane;
+- at the top of the pane, the entry's `art.picture` (the owner, v16-look: "Now since we have the sprite
+  and skill label, we can put them into the dictionary now");
+- the words, over the numbers as a tree with units. The words are every field. A field that names another
+  entry shows that entry's name and its other names: Sifu Pangda's home reads "Banboo Maze (also Wulin
+  (武林), Wu Lin)". Each ability shows its input's current key (asked of the InputMap) and its skill
+  labels as pictures;
+- **an empty text says "not written yet"**, plainly;
+- the default theme; Esc or Back returns to the main page.
 
 It exists so the owner and QA can read the content in the game. It is not the final look.
 
 ## 6. The check
 
-`DictionaryCheck` (`res://Scenes/Data/DictionaryCheck.tscn`, headless, T60 §7):
-- every registry identity has an entry under its registry name, and every entry has an identity;
-- required fields are filled, and every ability has a `labels` array;
-- a protagonist covers the five slots;
+`DictionaryCheck` (`res://Scenes/Data/DictionaryCheck.tscn`, headless, T60 §7) fails on each of these,
+for every kind:
+- **the law** (§2): a missing key, an extra key, a key out of order, a value of the wrong type, or a
+  file not in canonical form. The templates themselves must be canonical too;
+- coverage: every registry identity has an entry under its registry name, and every entry has an
+  identity;
+- required fields are filled, and a protagonist covers the five slots;
+- the skill labels keep their rule (§3);
 - the facts an entry repeats agree with the registries: a home realm, a boss's role and realm, a
-  stand-in kit, an item's tags and owner, a world's colour, boss and law;
-- links, art paths, numbers sources and placeholders resolve;
-- the title's dictionary icon opens the viewer and Esc closes it.
+  stand-in kit, an item's tags, owner and icon, a world's colour, boss and law;
+- links, art paths, numbers sources and placeholders resolve, and every kind's numbers exist
+  (`DictionaryCheck.MissingNumbersAreErrorsFor`);
+- the title's dictionary icon opens the viewer: pictures, icons, Sifu's home with its other names, an
+  empty text said plainly. Esc closes it.
 
-Missing numbers are errors for the kinds whose numeric files are complete
-(`DictionaryCheck.MissingNumbersAreErrorsFor`): the protagonists and the foes since v0.16 phase B.
-For the rest, and for a digit in prose, the check only warns:
-- a numeric file, a section, a `FoeLevels` reference or a placeholder's value that does not exist
-  yet (the bosses, until their files are written);
-- a digit in prose.
-
-`-- --export <dir>` writes `<dir>/dictionary.json`, the whole dictionary resolved, for the review
-page. `--shots=<dir>`, in a window, photographs the viewer.
+The only warning left is a digit in prose (a typed number). `-- --export <dir>` writes
+`<dir>/dictionary.json`, the whole dictionary resolved, for the review page. `--shots=<dir>`, in a window,
+photographs the viewer: one protagonist, boss, foe, item and realm.
 
 ## 7. Open questions for the owner
 

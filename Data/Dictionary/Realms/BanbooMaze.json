@@ -4,18 +4,26 @@
   "kind": "realm",
   "name": "Banboo Maze",
   "altNames": [
-    "Wulin (武林)"
+    "Wulin (武林)",
+    "Wu Lin"
   ],
+  "epithet": "",
   "summary": "Wulin: a scroll painting you climb, where height and concealment beat reach.",
   "description": "The Banboo Maze's arenas are Wulin (武林): vertical maps in ink on bare paper. Bamboo and pine are soft volumes to hide in, and a waterfall carries whoever enters it down. Assassins, and whoever holds the height, do well here.",
+  "lore": "",
   "status": "inGame",
   "numbers": "realm:BM",
+  "art": {
+    "picture": "res://Assets/Sprites/UI/SaveBook/page_BM.png",
+    "icon": "res://Assets/Sprites/UI/SaveBook/page_BM.png"
+  },
   "realmKind": "world",
   "abbr": "BM",
   "colour": "#337A47",
   "artMedium": "Freehand ink (写意)",
   "protagonist": "Sifu Pangda",
   "boss": "boss_pumpking",
+  "miniBosses": [],
   "foes": [
     "crab",
     "seagull"
@@ -28,6 +36,7 @@
   ],
   "landscape": "A scroll painting you climb, and most of the scroll is empty: bamboo, pine and a waterfall that carries you down.",
   "subRealms": [],
+  "openedBy": [],
   "related": [
     "protagonist/Sifu Pangda",
     "boss/boss_pumpking"

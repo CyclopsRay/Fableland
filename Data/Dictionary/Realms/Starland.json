@@ -6,16 +6,23 @@
   "altNames": [
     "Starfield"
   ],
+  "epithet": "",
   "summary": "Egypt at dusk under a field of stars, where emptiness rewards long range.",
   "description": "Starland's arenas are the Starfield: vast, level and nearly empty, with a few colossal stone monuments. There is little to hide behind, and a long shot is king.",
+  "lore": "",
   "status": "inGame",
   "numbers": "realm:SL",
+  "art": {
+    "picture": "res://Assets/Sprites/UI/SaveBook/page_SL.png",
+    "icon": "res://Assets/Sprites/UI/SaveBook/page_SL.png"
+  },
   "realmKind": "world",
   "abbr": "SL",
   "colour": "#F28C26",
   "artMedium": "Flat minimalist poster",
   "protagonist": "Cleopastar",
   "boss": "boss_pumpking",
+  "miniBosses": [],
   "foes": [
     "crab",
     "seagull"
@@ -23,6 +30,7 @@
   "laws": [],
   "landscape": "Egypt at dusk under a field of stars. Emptiness is the composition: vast, level, nearly empty arenas with a few colossal stone monuments.",
   "subRealms": [],
+  "openedBy": [],
   "related": [
     "protagonist/Cleopastar",
     "boss/boss_pumpking"

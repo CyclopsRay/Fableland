@@ -49,7 +49,7 @@ public partial class DictionaryCheck : Node
     public static readonly HashSet<string> PendingSectionsFor = new(StringComparer.Ordinal) { };  // v0.16.9: Boss PumpKing's file is whole; nothing is pending
 
     private static readonly string[] Statuses = { "inGame", "prototype", "designed" };
-    private static readonly string[] AbilityStatuses = { "inGame", "prototype", "designed", "planned" };
+    private static readonly string[] AbilityStatuses = { "", "inGame", "prototype", "designed", "planned" };   // "": as its entry
     private static readonly string[] ProtagonistSlots = { "ba", "skill1", "skill2", "ult", "arrival" };
     private static readonly HashSet<string> NotProse = new(StringComparer.Ordinal)
     {
@@ -64,6 +64,8 @@ public partial class DictionaryCheck : Node
     private readonly List<string> _warnings = new();
     private int _checks;
     private DictionaryBook _book;
+    private readonly Dictionary<string, JsonObject> _templates = new(StringComparer.Ordinal);
+    private JsonObject _ability;
     private IDataFiles _files;
 
     public override void _Ready() => CallDeferred(MethodName.Begin);
@@ -85,6 +87,7 @@ public partial class DictionaryCheck : Node
             _book = DictionaryBook.Load(_files);
             foreach (string problem in _book.Problems) Error(problem);
             CheckCoverage();
+            LoadTheLaw();
             foreach (DictionaryEntry entry in _book.Entries) CheckEntry(entry);
             await CheckViewer();
             if (export != null) Export(export.Trim('"'));
@@ -144,8 +147,38 @@ public partial class DictionaryCheck : Node
 
     // ── 2. Each entry ─────────────────────────────────────────────────────────────────────
 
+    /// <summary>The law's templates (Docs/Dictionary.gdd §2): each there, readable and itself canonical.</summary>
+    private void LoadTheLaw()
+    {
+        foreach (string name in DictionaryLaw.Templates.Values.Append(DictionaryLaw.AbilityTemplate))
+        {
+            string path = $"{DictionaryLaw.TemplateFolder}/{name}.json";
+            JsonObject template = DictionaryLaw.LoadTemplate(_files, name);
+            Expect(template != null, $"{path}: the law's template is missing or unreadable");
+            if (template == null) continue;
+            Expect(_files.ReadText(path) == DictionaryLaw.Canonical(template), $"{path}: the template is not in canonical form");
+            _templates[name] = template;
+        }
+        if (_templates.TryGetValue(DictionaryLaw.AbilityTemplate, out JsonObject ability)) _ability = DictionaryLaw.AbilityShape(ability);
+    }
+
+    /// <summary>The law, an error for every kind: no key missing, none extra, every key in its template's order
+    /// and of its type, and the file in canonical form.</summary>
+    private void CheckLaw(DictionaryEntry e)
+    {
+        if (!DictionaryLaw.Templates.TryGetValue(e.Kind.Kind, out string name) || !_templates.TryGetValue(name, out JsonObject template) || _ability == null)
+        {
+            Error($"{e.Path}: no template to hold it to");
+            return;
+        }
+        List<string> problems = DictionaryLaw.Problems(e.Raw, e.Text, template, _ability);
+        _checks++;
+        foreach (string problem in problems) Error($"{e.Path}: the law: {problem}");
+    }
+
     private void CheckEntry(DictionaryEntry e)
     {
+        CheckLaw(e);
         string at = e.Path;
         JsonObject d = e.Data;
         Expect(FileNamePattern.IsMatch(e.FileName), $"{at}: the file name is not readable PascalCase without spaces");
@@ -159,7 +192,7 @@ public partial class DictionaryCheck : Node
                 Expect(_book.FindLink(link?.ToString()) != null, $"{at}: related '{link}' names no entry");
         if (d["art"] is JsonObject art)
             foreach (KeyValuePair<string, JsonNode> pair in art)
-                Expect(_files.Exists(pair.Value?.ToString()), $"{at}: art '{pair.Key}' is not at {pair.Value}");
+                Expect(pair.Value == null || _files.Exists(pair.Value.ToString()), $"{at}: art '{pair.Key}' is not at {pair.Value}");
         else
             Expect(d["art"] == null, $"{at}: 'art' is not an object");
 
@@ -185,7 +218,7 @@ public partial class DictionaryCheck : Node
         string at = e.Path;
         foreach (string key in new[] { "homeRealm", "role", "playstyle" }) RequireText(e, key);
         string home = WorldDef.Pool.FirstOrDefault(w => w.HomeProtagonistId == e.Id)?.Abbr;
-        Expect(e.Text("homeRealm") == home, $"{at}: homeRealm '{e.Text("homeRealm")}', but the world pool makes '{home ?? "none"}' its home");
+        Expect(e.Word("homeRealm") == home, $"{at}: homeRealm '{e.Word("homeRealm")}', but the world pool makes '{home ?? "none"}' its home");
         JsonArray abilities = Require<JsonArray>(e, "abilities");
         if (abilities != null)
         {
@@ -196,13 +229,13 @@ public partial class DictionaryCheck : Node
             }
             CheckAbilities(e, abilities, numbers, requireInput: true);
         }
-        string boss = e.Text("boss");
+        string boss = e.Word("boss");
         Expect(boss == null || (BossTable.TryGet(boss, out BossDef row) && row.ProtagonistId == e.Id), $"{at}: boss '{boss}' is no BossTable row of {e.Id}");
         if (Require<JsonArray>(e, "signatureItems") is JsonArray items)
             foreach (JsonNode item in items)
             {
                 DictionaryEntry itemEntry = _book.Find("item", item?.ToString());
-                Expect(itemEntry != null && itemEntry.Text("owner") == e.Id, $"{at}: signature item '{item}' has no entry whose owner is {e.Id}");
+                Expect(itemEntry != null && itemEntry.Word("owner") == e.Id, $"{at}: signature item '{item}' has no entry whose owner is {e.Id}");
             }
     }
 
@@ -212,13 +245,13 @@ public partial class DictionaryCheck : Node
         if (!BossTable.TryGet(e.Id, out BossDef row)) return;   // coverage said so
         foreach (string key in new[] { "arena", "reward", "role", "realm" }) RequireText(e, key);
         string protagonist = string.IsNullOrWhiteSpace(row.ProtagonistId) ? null : row.ProtagonistId;
-        Expect(e.Text("protagonist") == protagonist, $"{at}: protagonist '{e.Text("protagonist")}', the row's is '{protagonist}'");
+        Expect(e.Word("protagonist") == protagonist, $"{at}: protagonist '{e.Word("protagonist")}', the row's is '{protagonist}'");
         string realm = row.Role == BossRole.Realm ? row.WorldAbbr : row.Zone6Variant;
-        Expect(e.Text("realm") == realm, $"{at}: realm '{e.Text("realm")}', the row's is '{realm}'");
-        Expect(e.Text("role") == DictionaryRegistry.Camel(row.Role.ToString()), $"{at}: role '{e.Text("role")}', the row's is {row.Role}");
+        Expect(e.Word("realm") == realm, $"{at}: realm '{e.Word("realm")}', the row's is '{realm}'");
+        Expect(e.Word("role") == DictionaryRegistry.Camel(row.Role.ToString()), $"{at}: role '{e.Word("role")}', the row's is {row.Role}");
         Expect(e.Data.ContainsKey("differences"), $"{at}: no 'differences' (words, or null)");
         bool standIn = row.Id != BossTable.StandIn.Id && row.ScenePath == BossTable.StandIn.ScenePath;
-        string kitOf = e.Text("fieldsKitOf");
+        string kitOf = e.Word("fieldsKitOf");
         Expect(standIn ? kitOf == BossTable.StandIn.Id : kitOf == null,
             standIn ? $"{at}: it fields {BossTable.StandIn.Id}'s kit, so 'fieldsKitOf' must say so" : $"{at}: 'fieldsKitOf' '{kitOf}', but it has a kit of its own");
         Expect(!standIn || e.Status == "prototype", $"{at}: a boss on a stand-in kit is a prototype, not '{e.Status}'");
@@ -256,12 +289,12 @@ public partial class DictionaryCheck : Node
         foreach (string key in new[] { "effect", "howToGet", "lifecycle", "domain" }) RequireText(e, key);
         if (!ItemCatalog.TryGet(e.Id, out ItemDef def)) return;
         JsonObject row = DictionaryRegistry.ItemTree(e.Id);
-        Expect(e.Text("domain") == row["domain"]?.ToString(), $"{at}: domain '{e.Text("domain")}', the catalog's is '{row["domain"]}'");
+        Expect(e.Word("domain") == row["domain"]?.ToString(), $"{at}: domain '{e.Word("domain")}', the catalog's is '{row["domain"]}'");
         string tags = string.Join(",", (e.Array("tags") ?? new JsonArray()).Select(t => t?.ToString()).OrderBy(t => t));
         string rowTags = string.Join(",", row["tags"]!.AsArray().Select(t => t?.ToString()).OrderBy(t => t));
         Expect(tags == rowTags, $"{at}: tags [{tags}], the catalog's are [{rowTags}]");
         Expect(e.Data.ContainsKey("owner"), $"{at}: no 'owner' (a protagonist, or null)");
-        string owner = e.Text("owner");
+        string owner = e.Word("owner");
         if (owner != null)
         {
             DictionaryEntry protagonist = _book.Find("protagonist", owner);
@@ -277,14 +310,14 @@ public partial class DictionaryCheck : Node
         DictionaryIdentity identity = DictionaryRegistry.Identities("realm").FirstOrDefault(i => i.Id == e.Id);
         if (identity == null) return;
         foreach (string key in new[] { "artMedium", "landscape", "realmKind" }) RequireText(e, key);
-        Expect(e.Text("realmKind") == identity.RealmKind, $"{at}: realmKind '{e.Text("realmKind")}', but the registries make it a {identity.RealmKind}");
+        Expect(e.Word("realmKind") == identity.RealmKind, $"{at}: realmKind '{e.Word("realmKind")}', but the registries make it a {identity.RealmKind}");
         foreach (string key in new[] { "foes", "laws", "subRealms" }) Require<JsonArray>(e, key);
         foreach (JsonNode foe in e.Array("foes") ?? new JsonArray())
             Expect(DictionaryRegistry.Foes.Any(f => f.Id == foe?.ToString()), $"{at}: foe '{foe}' is no foe");
         foreach (JsonNode sub in e.Array("subRealms") ?? new JsonArray())
             Expect(RealmTable.TryGet(sub?.ToString(), out _), $"{at}: sub-realm '{sub}' is no RealmTable row");
         CheckNamedRows(e, "laws", required: false);
-        string protagonist = e.Text("protagonist");
+        string protagonist = e.Word("protagonist");
         Expect(protagonist == null || _book.Find("protagonist", protagonist) != null, $"{at}: protagonist '{protagonist}' has no entry");
 
         switch (identity.RealmKind)
@@ -292,26 +325,26 @@ public partial class DictionaryCheck : Node
             case "world":
             {
                 WorldDef world = WorldDef.ByAbbr(e.Id);
-                Expect(e.Text("abbr") == world.Abbr, $"{at}: abbr '{e.Text("abbr")}'");
+                Expect(e.Word("abbr") == world.Abbr, $"{at}: abbr '{e.Word("abbr")}'");
                 ExpectColour(e, world.Color);
                 Expect(protagonist == world.HomeProtagonistId, $"{at}: protagonist '{protagonist}', the world's home protagonist is '{world.HomeProtagonistId}'");
-                Expect(e.Text("boss") == BossTable.ForWorld(world.Abbr)?.Id, $"{at}: boss '{e.Text("boss")}', its capital is held by '{BossTable.ForWorld(world.Abbr)?.Id}'");
+                Expect(e.Word("boss") == BossTable.ForWorld(world.Abbr)?.Id, $"{at}: boss '{e.Word("boss")}', its capital is held by '{BossTable.ForWorld(world.Abbr)?.Id}'");
                 Expect(RealmLawTable.ForWorld(world.Abbr) == null || e.Array("laws")?.Count > 0, $"{at}: the world has a law (RealmLawTable) and the entry lists none");
                 break;
             }
             case "zone6":
             {
                 Zone6VariantDef variant = Zone6Table.Variant(e.Id);
-                Expect(e.Text("abbr") == "XX", $"{at}: a zone-6 variant's abbr is XX");
+                Expect(e.Word("abbr") == "XX", $"{at}: a zone-6 variant's abbr is XX");
                 ExpectColour(e, WorldDef.VoidColor);
-                Expect(e.Text("boss") == variant.FinalBossId, $"{at}: boss '{e.Text("boss")}', its final boss is '{variant.FinalBossId}'");
+                Expect(e.Word("boss") == variant.FinalBossId, $"{at}: boss '{e.Word("boss")}', its final boss is '{variant.FinalBossId}'");
                 string minis = string.Join(",", (e.Array("miniBosses") ?? new JsonArray()).Select(m => m?.ToString()));
                 Expect(minis == string.Join(",", variant.MiniBossIds), $"{at}: miniBosses [{minis}], the variant's gates are [{string.Join(",", variant.MiniBossIds)}]");
                 break;
             }
             default:
             {
-                string boss = e.Text("boss");
+                string boss = e.Word("boss");
                 Expect(boss == null || BossTable.TryGet(boss, out _), $"{at}: boss '{boss}' is no BossTable row");
                 break;
             }
@@ -320,7 +353,7 @@ public partial class DictionaryCheck : Node
 
     private void ExpectColour(DictionaryEntry e, Color colour)
     {
-        string hex = e.Text("colour");
+        string hex = e.Word("colour");
         bool ok = hex != null && Color.HtmlIsValid(hex);
         if (ok)
         {
@@ -439,7 +472,7 @@ public partial class DictionaryCheck : Node
     }
 
     private void RequireText(DictionaryEntry e, string key) =>
-        Expect(!string.IsNullOrWhiteSpace(e.Text(key)), $"{e.Path}: '{key}' is empty or missing");
+        Expect(!string.IsNullOrWhiteSpace(e.Word(key)), $"{e.Path}: '{key}' is empty or missing");
 
     private T Require<T>(DictionaryEntry e, string key) where T : JsonNode
     {
@@ -476,6 +509,17 @@ public partial class DictionaryCheck : Node
                 "a protagonist's page shows its skill labels as pictures");
             Expect(screen.SelectEntry("realm", "BM") && FindAll<RichTextLabel>(screen).Any(l => l.GetParsedText().Contains("1 more jump", StringComparison.Ordinal)),
                 "the Banboo Maze's law did not show its placeholder filled ({law.extraJumps} → 1)");
+
+            // v0.17: an entry's picture at the top, its icon in the list, an empty text said plainly, and Sifu
+            // Pangda's home with its other names (the owner's v16-look and v16-homes).
+            Expect(screen.SelectEntry("protagonist", "Pomegraknight") && FindAll<TextureRect>(screen).Any(r => r.Visible && r.Texture != null),
+                "a protagonist's page shows its picture");
+            Expect(FindAll<ItemList>(screen).Any(list => Enumerable.Range(0, list.ItemCount).Any(i => list.GetItemIcon(i) != null)),
+                "the lists show the entries' icons");
+            Expect(screen.SelectEntry("protagonist", "Sifu Pangda") && FindAll<RichTextLabel>(screen).Any(l => l.GetParsedText().Contains("Wulin (武林), Wu Lin", StringComparison.Ordinal)),
+                "Sifu Pangda's page names his home's other names, Wulin (武林) and Wu Lin");
+            Expect(screen.SelectEntry("boss", "z6_weigher") && FindAll<RichTextLabel>(screen).Any(l => l.GetParsedText().Contains("not written yet", StringComparison.Ordinal)),
+                "an empty text shows as \"not written yet\"");
 
             Input.ParseInputEvent(new InputEventAction { Action = "ui_cancel", Pressed = true });
             await Frames(3);
@@ -603,10 +647,11 @@ public partial class DictionaryCheck : Node
         await Frames(5);
         foreach ((string kind, string id, string scrollTo, string name) in new (string, string, string, string)[]
                  {
-                     ("protagonist", "Pomegraknight", "Abilities", "01_protagonist_pomegraknight"),
-                     ("boss", "z6_ferryman", "Abilities", "02_boss_ferryman"),
-                     ("item", "fanchens_heart", null, "03_item_fanchens_heart"),
-                     ("realm", "BM", null, "04_realm_banboo_maze"),
+                     ("protagonist", "Pomegraknight", "Shift — Blush", "01_protagonist_pomegraknight"),
+                     ("boss", "z6_ferryman", null, "02_boss_ferryman"),
+                     ("foe", "crab", null, "03_foe_crab"),
+                     ("item", "fanchens_heart", null, "04_item_fanchens_heart"),
+                     ("realm", "BM", null, "05_realm_banboo_maze"),
                  })
         {
             Expect(screen.SelectEntry(kind, id), $"shots: no entry {kind}/{id} to show");

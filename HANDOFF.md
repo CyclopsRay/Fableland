@@ -13,13 +13,29 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.17.0 (2026-12-04)
+## 0. Start here — v0.17.2 (2026-12-04)
 
 *The owner's v0.17 brief (2026-12-04): "In this version, we need to fix the UI bugs, and make sure everything
 works well" — the map editor's tools, the HUD's skill labels and cooldowns, buildings and plants that blocked
 the way, the fountain — "After changing everything, turn to ver 0.17". Built in one chat as v0.16.11, closed as
 v0.17.0. §0a is the v0.15–v0.16 line, §0b v0.14, §0c v0.13; §1 onward is older.*
 
+- **Then the owner's answers to the v0.16 review page** (https://claude.ai/artifact/7gdC2ri7dyLX6gsZ3DVs1L, db
+  `answers`: 16 of 17 saved; `v16-offering` has no answer, so the Offering stays), built on the v0.16 lead branch:
+  - **v0.17.1, the design docs follow the game** in the seven places they disagreed: Pomegraknight walks 10 m/s; the
+    homes are the game's (Cleopastar Starland, Pixolotl The Forgotten, Sifu Pangda Banboo Maze · Wulin: "Sifu in Wu
+    Lin"), in their GDDs and every doc that called them provisional (TBD #19's realm half, #24, #37, #38 and #48
+    closed); the Kashaya's extra 50 %; the mushroom's (f) rolls as (e); the gull's poop from level 1; Māra's Hand of
+    the Wheel never in the Humans' or the Gods' realm.
+  - **v0.17.2, the dictionary** (the `dictionary` session's branch `claude/v016-dictionary-6da165`):
+    - one law for every file (v16-fields: "every file follow the same law"): a template per kind in
+      `Data/Dictionary/_Templates/`; DictionaryCheck refuses a file off it; `Tools/dictionary/dictionary.py
+      new|format|check`; `Dictionary.gdd` §2;
+    - each entry's picture at the top of its page and its icon in the list (v16-look);
+    - the invented lore of the enemies not designed yet is cut (v16-lore: "I haven't decide those enemies yet"; the
+      items' summaries and PumpKing's lore kept, the lead's reading; every cut line is in `Docs/_handoff/dictionary.md`);
+    - the boss crab under foes (v16-bosscrab: "You make the decision"), so 47 entries;
+    - Wu Lin as the Banboo Maze's other name.
 - **What changed, each from the owner's words** (records: `Migration.md` §0 0.16.11, `KNOWLEDGE.md` top two sections):
   - **The map editor** (`MapObjects.gdd` §10a). "The objects can also move. So we don't need a separate move tool":
     the rail is five icons; Objects takes V; with Marquee or Lasso a drag that starts on the tile selection moves it.
@@ -55,21 +71,25 @@ v0.17.0. §0a is the v0.15–v0.16 line, §0b v0.14, §0c v0.13; §1 onward is o
     inks or be painted from them.
   - Tile kinds in the library: a click paints (the old palette's way), a drag still places one freely as an object.
   - The zones' places (in `build_vk_maps.cloud_zones` calls): open sky within a jump of each map's high places.
-- **Where:** branch `claude/v0-16-ui-bugs-features-d9bf9e` (worktree of the same name) = v0.17.0, on top of
-  v0.16.10. `main`, `LocalTimeScale` and origin are at v0.16.10 `5c5019e`; push only on the owner's word (a plain
-  `git merge --ff-only` in the main checkout: this line touches neither `project.godot` nor the owner's untracked art).
+- **Where:** the lead branch `claude/v0-15-protagonist-perf-737039` (worktree of the same name) = v0.17.2, on top of
+  v0.17.0. `main`, `LocalTimeScale` and origin are at v0.17.0 `c4f216a` (the v0.17 UI branch
+  `claude/v0-16-ui-bugs-features-d9bf9e`, pushed); push only on the owner's word (a plain `git merge --ff-only` in the
+  main checkout: this line touches neither `project.godot` nor the owner's untracked art).
 - **How to see it:** open this worktree as the Godot project (`Godot --headless --path . --import` first in a fresh
   checkout); F5 for the arena's HUD; the title page's editor for the library. `MapScreenshot.tscn -- --out=<dir>
   --map=vk_market_day --deal=A,B` pictures a map's dealt clouds; `HudCheck.tscn -- --shots=<dir>` the skill slots.
-- **Still open from v0.16** (§0a): the 17 `v16-*` decisions on https://claude.ai/artifact/7gdC2ri7dyLX6gsZ3DVs1L;
-  Pomegraknight's ultimate; PumpKing's head radius as `shots.head.radiusM`.
+- **Still open from v0.16** (§0a): Pomegraknight's ultimate; PumpKing's head radius as `shots.head.radiusM`; whether
+  the owner wants the items' invented summaries and PumpKing's lore cut too (v16-lore was read as the enemies only).
 - **Open from v0.17:** the owner's eye on the labels and the HUD badge; labels for the basic attack, ultimate and
-  arrival (still `[]`); rule zones for the realms with no cloud art; `AGENTS.md` lags `CLAUDE.md`'s verify list.
-- **Checks at v0.16.11, the code of v0.17.0** (scratch HOME, headless, one at a time): build 0 warnings, 0 errors;
-  MapContentCheck 4102 (every map's zones dealt over eight seeds; walls and fountain probed); ObjectEditorCheck 108;
-  ColliderStudioCheck 27; HudCheck 35 (new); DictionaryCheck 1998, 0 errors, 0 warnings; FlowCheck 100; TestingCheck 90;
-  RunWalkCheck 2163; BalanceCheck 169; BossFightCheck 492; `make_labels.py --check` clean.
-- **Usage:** one Opus chat, no sessions or subagents.
+  arrival (still `[]`); rule zones for the realms with no cloud art; `AGENTS.md` lags `CLAUDE.md`'s verify list. Asked 2026-12-04: whether
+  Testing (DBG → TEST, debug builds only; built v0.13.4) stays under DBG or gets an icon of its own.
+- **Checks at v0.17.2** (scratch HOME, headless, one at a time; all 22 green): build 0 warnings, 0 errors; the law
+  holds (`dictionary.py check`, 47 files); DictionaryCheck 2173, 0 errors, 0 warnings; BalanceCheck 169; HudCheck 35;
+  MainPageCheck clean; BossFightCheck 492; CleopastarCheck 68; PixolotlAnimCheck 264; PixolotlKitCheck 75; PomeCheck 27;
+  SaveBookCheck 116; AudioCheck 1206; FeedbackCheck 246; VfxCheck 1750; ColliderStudioCheck 27; MapContentCheck 4102;
+  ObjectEditorCheck 108; FlowCheck 100; RealmCheck 44; RecruitShelterCheck 418; RunWalkCheck 2163; Zone6Check 115;
+  TestingCheck 90.
+- **Usage:** v0.17.0 was one Opus chat with no sessions; v0.17.1–2 the v0.16 lead chat and its `dictionary` session.
 
 ## 0a. The v0.15 and v0.16 line as it landed (2026-12-02 → 12-03; it opened as "Start here — v0.16.10")
 

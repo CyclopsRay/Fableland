@@ -28,6 +28,7 @@ public partial class DictionaryScreen : Control
     private sealed class Page
     {
         public ItemList List;
+        public TextureRect Picture;
         public RichTextLabel Words;
         public Tree Numbers;
         public List<DictionaryEntry> Entries;
@@ -149,10 +150,25 @@ public partial class DictionaryScreen : Control
     {
         var split = new HSplitContainer { Name = kind.Title };
         _tabs.AddChild(split);
-        var list = new ItemList { CustomMinimumSize = new Vector2(250f, 0f), SizeFlagsVertical = SizeFlags.ExpandFill };
+        var list = new ItemList
+        {
+            CustomMinimumSize = new Vector2(250f, 0f),
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+            FixedIconSize = new Vector2I(32, 32),   // an entry's art.icon, small beside its name
+        };
         split.AddChild(list);
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
         split.AddChild(right);
+        // The entry's art.picture at the top of its page (v0.17, the owner's v16-look); hidden when it has none.
+        var picture = new TextureRect
+        {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspect,
+            CustomMinimumSize = new Vector2(0f, 150f),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            Visible = false,
+        };
+        right.AddChild(picture);
         var words = new RichTextLabel
         {
             BbcodeEnabled = true,
@@ -181,11 +197,11 @@ public partial class DictionaryScreen : Control
 
         var page = new Page
         {
-            List = list, Words = words, Numbers = numbers,
+            List = list, Picture = picture, Words = words, Numbers = numbers,
             Entries = _book.OfKind(kind.Kind, DictionaryRegistry.Order(kind.Kind)),
         };
         _pages[kind.Kind] = page;
-        foreach (DictionaryEntry entry in page.Entries) list.AddItem(entry.Name ?? entry.FileName);
+        foreach (DictionaryEntry entry in page.Entries) list.AddItem(entry.Name ?? entry.FileName, Art(entry, "icon"));
         list.ItemSelected += index => ShowEntry(page, (int)index);
         if (page.Entries.Count == 0)
         {
@@ -201,20 +217,39 @@ public partial class DictionaryScreen : Control
         if (index < 0 || index >= page.Entries.Count) return;
         DictionaryEntry entry = page.Entries[index];
         NumbersResult numbers = DictionaryNumbers.Resolve(entry.NumbersSource);
+        Texture2D picture = Art(entry, "picture");
+        page.Picture.Texture = picture;
+        page.Picture.Visible = picture != null;
         page.Words.Text = Words(entry, numbers);
         page.Words.ScrollToLine(0);
         FillNumbers(page.Numbers, entry, numbers);
     }
 
+    /// <summary>An entry's art (<c>picture</c> or <c>icon</c>), or null when it has none or the file is not there.</summary>
+    private static Texture2D Art(DictionaryEntry entry, string which)
+    {
+        string path = entry.Data["art"]?[which]?.ToString();
+        return !string.IsNullOrEmpty(path) && ResourceLoader.Exists(path) ? ResourceLoader.Load<Texture2D>(path) : null;
+    }
+
     // ── The words ─────────────────────────────────────────────────────────────────────────
 
-    private static string Words(DictionaryEntry entry, NumbersResult numbers)
+    // A field that names another entry, and that entry's kind: shown by its name and its other names
+    // (Sifu Pangda's home reads "Banboo Maze (also Wulin (武林), Wu Lin)", the owner's v16-homes).
+    private static readonly Dictionary<string, string> References = new(StringComparer.Ordinal)
+    {
+        ["homeRealm"] = "realm", ["realm"] = "realm", ["protagonist"] = "protagonist", ["boss"] = "boss",
+        ["owner"] = "protagonist", ["fieldsKitOf"] = "boss", ["signatureItems"] = "item", ["miniBosses"] = "boss",
+        ["foes"] = "foe", ["subRealms"] = "realm",
+    };
+
+    private string Words(DictionaryEntry entry, NumbersResult numbers)
     {
         JsonObject tree = numbers.Tree;
         var sb = new StringBuilder();
         JsonObject d = entry.Data;
         sb.Append("[font_size=24][b]").Append(Esc(entry.Name)).Append("[/b][/font_size]\n");
-        if (d["epithet"] is JsonValue epithet) sb.Append("[i]").Append(Esc(epithet.ToString())).Append("[/i]\n");
+        if (d["epithet"] is JsonValue epithet && epithet.ToString().Length > 0) sb.Append("[i]").Append(Esc(epithet.ToString())).Append("[/i]\n");
         if (d["altNames"] is JsonArray alt && alt.Count > 0) sb.Append("Also: ").Append(Esc(string.Join(" · ", alt.Select(a => a?.ToString())))).Append('\n');
         sb.Append(Faint($"{entry.Kind.Kind} · id {entry.Id} · {Status(entry.Status)}")).Append("\n\n");
         if (entry.Summary != null) sb.Append("[b]").Append(Text(entry.Summary, tree)).Append("[/b]\n\n");
@@ -224,7 +259,7 @@ public partial class DictionaryScreen : Control
         foreach (KeyValuePair<string, JsonNode> pair in d)
         {
             if (Placed.Contains(pair.Key) || pair.Value == null) continue;
-            sb.Append("[b]").Append(Esc(Title(pair.Key))).Append(":[/b] ").Append(Value(pair.Value, tree)).Append('\n');
+            sb.Append("[b]").Append(Esc(Title(pair.Key))).Append(":[/b] ").Append(FieldValue(pair.Key, pair.Value, tree)).Append('\n');
         }
         sb.Append('\n');
 
@@ -236,8 +271,8 @@ public partial class DictionaryScreen : Control
 
         if (d["related"] is JsonArray related && related.Count > 0)
             sb.Append("[b]Related:[/b] ").Append(Esc(string.Join(", ", related.Select(r => r?.ToString())))).Append('\n');
-        if (d["art"] is JsonObject art && art.Count > 0)
-            sb.Append(Faint("Art: " + string.Join(", ", art.Select(p => $"{p.Key} {p.Value}")))).Append('\n');
+        if (d["art"] is JsonObject art && art.Any(p => p.Value != null))
+            sb.Append(Faint("Art: " + string.Join(", ", art.Where(p => p.Value != null).Select(p => $"{p.Key} {p.Value}")))).Append('\n');
         sb.Append(Faint("Numbers from: " + (entry.NumbersSource ?? "none") + NumbersNote(numbers))).Append('\n');
         if (d["sources"] is JsonArray sources && sources.Count > 0)
             sb.Append(Faint("Sources: " + string.Join("; ", sources.Select(s => s?.ToString())))).Append('\n');
@@ -254,14 +289,14 @@ public partial class DictionaryScreen : Control
             string input = a["input"]?.ToString();
             string keys = string.IsNullOrEmpty(input) ? "" : showKeys ? $"  ·  {input} ({ControlsCard.KeysOf(input)})" : $"  ·  {input}";
             sb.Append("[b]").Append(Esc(SlotName(slot))).Append(" — ").Append(Esc(a["name"]?.ToString())).Append("[/b]");
-            sb.Append(Faint(keys + (a["status"] is JsonValue s ? "  ·  " + Status(s.ToString()) : "")
-                            + (a["unlock"] is JsonValue u ? "  ·  unlocks: " + Unlock(u.ToString()) : "")
+            sb.Append(Faint(keys + (a["status"] is JsonValue s && s.ToString().Length > 0 ? "  ·  " + Status(s.ToString()) : "")
+                            + (a["unlock"] is JsonValue u && u.ToString().Length > 0 ? "  ·  unlocks: " + Unlock(u.ToString()) : "")
                             + (a["numbers"] is JsonValue n ? "  ·  numbers: " + n : ""))).Append('\n');
             sb.Append(Text(a["description"]?.ToString(), tree)).Append('\n');
             if (a["parts"] is JsonArray parts)
                 foreach (JsonNode part in parts)
                     sb.Append("    • [b]").Append(Esc(part?["name"]?.ToString())).Append(":[/b] ").Append(Text(part?["description"]?.ToString(), tree)).Append('\n');
-            if (a["lore"] is JsonValue lore) sb.Append("    [i]").Append(Text(lore.ToString(), tree)).Append("[/i]\n");
+            if (a["lore"] is JsonValue lore && lore.ToString().Length > 0) sb.Append("    [i]").Append(Text(lore.ToString(), tree)).Append("[/i]\n");
             // A label is a picture (2026-12-04: the skill labels, black and greys only); shown as it is.
             JsonArray labels = a["labels"] as JsonArray;
             sb.Append("    Labels: ").Append(labels == null || labels.Count == 0
@@ -296,6 +331,28 @@ public partial class DictionaryScreen : Control
         sb.Append(Text(value.ToString(), tree)).Append("\n\n");
     }
 
+    private string FieldValue(string key, JsonNode node, JsonObject tree)
+    {
+        if (!References.TryGetValue(key, out string kind)) return Value(node, tree);
+        return node switch
+        {
+            null => Faint("none"),
+            JsonValue v when v.GetValueKind() == JsonValueKind.String => Reference(kind, v.ToString()),
+            JsonArray list when list.Count > 0 => string.Join(", ", list.Select(item => Reference(kind, item?.ToString()))),
+            _ => Value(node, tree),
+        };
+    }
+
+    private string Reference(string kind, string id)
+    {
+        if (string.IsNullOrEmpty(id)) return Faint("not written yet");
+        DictionaryEntry target = _book.Find(kind, id);
+        if (target == null) return Esc(id);
+        JsonArray alt = target.Array("altNames");
+        string also = alt != null && alt.Count > 0 ? " (also " + string.Join(", ", alt.Select(a => a?.ToString())) + ")" : "";
+        return Esc(target.Name + also) + Faint($" [{id}]");
+    }
+
     private static string Value(JsonNode node, JsonObject tree) => node switch
     {
         null => Faint("none"),
@@ -308,7 +365,7 @@ public partial class DictionaryScreen : Control
     /// <summary>Prose with its placeholders filled; one that resolves to nothing shows as written, flagged.</summary>
     private static string Text(string text, JsonObject tree)
     {
-        if (string.IsNullOrEmpty(text)) return "";
+        if (string.IsNullOrEmpty(text)) return Faint("not written yet");   // the law's empty text, said plainly
         var missing = new List<string>();
         string filled = Esc(DictionaryNumbers.Fill(text, tree, missing));
         foreach (string path in missing.Distinct()) filled = filled.Replace("{" + path + "}", "[color=#e8a33c]{" + path + "}[/color]");

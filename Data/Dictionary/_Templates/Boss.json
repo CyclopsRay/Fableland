@@ -1,0 +1,36 @@
+{
+  "_about": "The law for a boss entry (Docs/Dictionary.gdd §2): every key, in this order, holding the value that means \"not written yet\". \"\" is text, null a reference (text or null), [] a list of text, an object its own keys, [{...}] a list of such objects, [\"@Ability\"] a list of abilities (Ability.json). Not an entry: the reader never reads this folder.",
+  "id": "",
+  "kind": "boss",
+  "name": "",
+  "altNames": [],
+  "epithet": "",
+  "summary": "",
+  "description": "",
+  "lore": "",
+  "status": "",
+  "numbers": null,
+  "art": {
+    "picture": null,
+    "icon": null
+  },
+  "protagonist": null,
+  "realm": null,
+  "role": "",
+  "fieldsKitOf": null,
+  "arena": "",
+  "phases": [
+    {
+      "name": "",
+      "description": ""
+    }
+  ],
+  "abilities": [
+    "@Ability"
+  ],
+  "differences": "",
+  "reward": "",
+  "penalty": "",
+  "related": [],
+  "sources": []
+}

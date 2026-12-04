@@ -6,10 +6,16 @@
   "altNames": [
     "The Blessing of Shieldon"
   ],
+  "epithet": "",
   "summary": "A blessing that lends another item's passive to the whole team.",
   "description": "A blessing that lends another item's passive to the whole team.",
+  "lore": "",
   "status": "inGame",
   "numbers": "item:blessing_of_shieldon",
+  "art": {
+    "picture": null,
+    "icon": null
+  },
   "domain": "exploration",
   "tags": [],
   "effect": "Passive: you move faster. Skill, single use, at a Transportation Hub's altar: enchant another wonder item with Possession, so its passive works for the whole team, even from the backpack. Eternal items and items that already have Possession cannot be enchanted.",

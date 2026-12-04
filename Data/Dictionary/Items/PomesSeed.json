@@ -3,10 +3,17 @@
   "id": "pome_seed",
   "kind": "item",
   "name": "Pome's Seed",
+  "altNames": [],
+  "epithet": "",
   "summary": "What is left of Pome's Bravery: plant it, and bravery grows back.",
   "description": "What is left of Pome's Bravery: plant it, and bravery grows back.",
+  "lore": "",
   "status": "inGame",
   "numbers": "item:pome_seed",
+  "art": {
+    "picture": "res://Assets/Sprites/Items/WonderItems/05_pomos_seed.png",
+    "icon": "res://Assets/Sprites/Items/WonderItems/05_pomos_seed.png"
+  },
   "domain": "exploration",
   "tags": [
     "plantable"
@@ -19,9 +26,6 @@
     "protagonist/Pomegraknight",
     "item/pome_bravery"
   ],
-  "art": {
-    "icon": "res://Assets/Sprites/Items/WonderItems/05_pomos_seed.png"
-  },
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",
     "ItemCatalog.cs"

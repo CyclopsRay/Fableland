@@ -9,6 +9,27 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.2** — **The dictionary's law, its pictures, the enemy lore cut and the boss crab** (2026-12-04): the `dictionary`
+  session's branch `claude/v016-dictionary-6da165` (four unversioned commits) merged. The dictionary's half of the
+  owner's v0.16 answers:
+  - **One law for every file** (v16-fields: "standardize the dict, so in the future every file follow the same law"):
+    a template per kind and one for abilities in `Data/Dictionary/_Templates/`, each listing every key in one order
+    with the value that means "not written yet". All 46 entries were rewritten to them. `DictionaryLaw` makes
+    DictionaryCheck refuse a missing, extra or out-of-order key, a wrong type, or a file not in canonical form.
+    `Tools/dictionary/dictionary.py new|format|check`; `Dictionary.gdd` §2 is the law.
+  - **Pictures** (v16-look: "Now since we have the sprite and skill label, we can put them into the dictionary now"):
+    `art` is `picture` and `icon` for every kind. A page opens with its picture, and the lists show icons. Filled
+    where the repo has art: posters and mugshots, Boss PumpKing, the Ferryman, the Asura, the crabs, the gull,
+    12 items and six realms' save-book pages. An empty text reads "not written yet".
+  - **The enemy lore cut** (v16-lore: "No need to add those. I haven't decide those enemies yet"): the invented images
+    in seven zone-6 bosses' summaries and fourteen one-line move readings (every line listed in
+    `Docs/_handoff/dictionary.md`). The items' summaries and PumpKing's lore are kept, the lead's reading.
+  - **The boss crab under foes** (v16-bosscrab: "You make the decision"): `foe/boss_crab`, so 47 entries.
+  - **Wu Lin:** the Banboo Maze's other names are Wulin (武林) and Wu Lin; a page names a referenced entry's other
+    names. CLAUDE.md's numbers convention now points at the templates.
+  Checks, all 22: build 0/0; the law holds (47 files); DictionaryCheck 2173, 0 errors, 0 warnings; HudCheck 35;
+  BalanceCheck 169; MainPageCheck clean; BossFightCheck 492; MapContentCheck 4102; RunWalkCheck 2163; TestingCheck 90;
+  the rest unchanged.
 - **0.17.1** — **The owner's answers to the v0.16 review page: the design docs follow the game** (2026-12-04).
   16 of the 17 `v16-*` decisions are answered; `v16-offering` has no answer, so the Offering stays. The seven places
   where a GDD and the game disagreed are settled in the docs:

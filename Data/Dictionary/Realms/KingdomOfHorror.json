@@ -6,16 +6,23 @@
   "altNames": [
     "Dark Wood"
   ],
+  "epithet": "",
   "summary": "Where the PumpKing lives: a dark wood that punishes haste.",
   "description": "The Kingdom of Horror's arenas are the Dark Wood: a dark forest of traps, thickets and fog, with a castle in some maps. Guards, tanks and the patient do well here. Its capital is PumpKing's castle.",
+  "lore": "",
   "status": "inGame",
   "numbers": "realm:KH",
+  "art": {
+    "picture": "res://Assets/Sprites/UI/SaveBook/page_KH.png",
+    "icon": "res://Assets/Sprites/UI/SaveBook/page_KH.png"
+  },
   "realmKind": "world",
   "abbr": "KH",
   "colour": "#C7333D",
   "artMedium": "Scratchboard",
   "protagonist": "PumpKing",
   "boss": "boss_pumpking",
+  "miniBosses": [],
   "foes": [
     "crab",
     "seagull"
@@ -25,6 +32,7 @@
   "subRealms": [
     "realm.kh.black_prison"
   ],
+  "openedBy": [],
   "related": [
     "protagonist/PumpKing",
     "boss/boss_pumpking",

@@ -3,16 +3,24 @@
   "id": "realm.pl.duat",
   "kind": "realm",
   "name": "The Duat",
+  "altNames": [],
+  "epithet": "",
   "summary": "The underworld behind Cleopastar's blackhole: a void you swim through, closer to everywhere.",
   "description": "Cleopastar's Duat Gate is a passage into it. Inside there is no ground and no gravity, and everything is closer together, so a rider crosses the battlefield fast. Each rider stays for one ride, then comes out where its place inside points to on the battlefield.",
+  "lore": "",
   "status": "inGame",
   "numbers": "realm:realm.pl.duat",
+  "art": {
+    "picture": null,
+    "icon": null
+  },
   "realmKind": "subRealm",
-  "abbr": null,
-  "colour": null,
+  "abbr": "",
+  "colour": "",
   "artMedium": "The void: black, with the battlefield seen as a live view tiled across it",
   "protagonist": "Cleopastar",
   "boss": null,
+  "miniBosses": [],
   "foes": [],
   "laws": [
     {
