@@ -396,3 +396,160 @@ In `Docs/_handoff/dictionary/`, 1600×900, every one with real numbers:
 | `02_boss_ferryman.png` | the Ferryman's abilities with filled numbers (5 m, 30, 150, 14 m, 2.5 s, 16 m/s); his tree with the `boss` block first (600 HP, ×0.6 damage, 0.4 knockback) |
 | `03_item_fanchens_heart.png` | an item: its effect, how to get it, and its catalog row (cooldown 30 s, the tooltip's lines) |
 | `04_realm_banboo_maze.png` | a world: its row as a tree, with the Qinggong law (1 more jump, ×0.75 height) |
+
+## v0.17: the law (2026-12-04, on v0.17.0 `c4f216a`)
+
+The owner answered the v0.16 review page, and the lead passed on four answers for the dictionary:
+v16-fields, v16-look, v16-lore and v16-bosscrab, plus v16-homes. The branch fast-forwarded to v0.17.0.
+Commits, unversioned:
+- `6463f0e`: the templates, the tool, the entries;
+- `ed6f79c`: the check and the viewer;
+- `592eadb`: the pictures;
+- this section's commit.
+
+### What changed
+
+- **The law** (`Docs/Dictionary.gdd` §2, the owner: "every file follow the same law"):
+  - There is one template per kind, and one for abilities, in `Data/Dictionary/_Templates/`, a folder the
+    reader never reads.
+  - Each template value says the key's type and its empty value: `""` text, `null` a reference, `[]` a
+    list of text, `{…}` an object, `[{…}]` a list of such, `["@Ability"]` abilities.
+  - `art` is one block for every kind: `picture` (the big one) and `icon` (beside the name).
+- **All 46 entries were rewritten to their templates by script.**
+  - Every key is now in every file, in one order per kind, in canonical form.
+  - No words changed beyond the lore cuts below: a missing key arrived empty, and a `null` where the law
+    wants text became `""` (a zone-6 boss's `differences`, a sub-realm's `abbr` and `colour`).
+- **`Tools/dictionary/dictionary.py`:**
+  - `new <kind> <FileName> --id … --name …` writes an empty entry from its template;
+  - `format` rewrites in canonical form and the template's order, and adds missing keys empty;
+  - `check` reports, for any file.
+- **DictionaryCheck holds the law** as an error for every kind: a missing, extra or out-of-order key, a
+  wrong type, or a file not in canonical form. `DictionaryLaw.Canonical` is byte for byte what the tool
+  writes. I mutation-tested it: one file each with a swapped order, an extra key, a missing key, a wrong
+  type and an escaped `ī`, and each failed by name.
+- **Art filled** wherever the repo has it:
+
+  | Kind | `picture` and `icon` |
+  |---|---|
+  | protagonists | their poster and their full-health mugshot (as before) |
+  | Boss PumpKing | his poster and his mugshot |
+  | the Ferryman, the Asura | their sprites |
+  | the crab, the boss crab, the seagull | `Foes/Crab/crab_still.png`, `Foes/Seagull/seagull_still.png` |
+  | 12 items | their catalog icons |
+  | five worlds | their save-book pages (`UI/SaveBook/page_<abbr>.png`) |
+  | the Palace of LOOING | the Cloud Court's page (`page_CC`): the save book's picture of that world's sky district |
+
+  Empty, because the repo has no art for them: the other ten bosses, Blessing of Shieldon, A Rotten
+  Mushroom, HollowCastle, TheDeserted, the two zone-6 variants and the two sub-realms.
+- **The viewer:**
+  - each page opens with its `art.picture`, and each name in the list has its `art.icon`;
+  - an empty text reads "not written yet";
+  - a field that names another entry shows its name and other names;
+  - the skill labels are still drawn as pictures, under the law (picture 01).
+- **The boss crab** is `foe/boss_crab` (`Foes/BossCrab.json`), numbers `Bosses/BossCrab`. It is in the
+  foe roster, and its scene's `FeedbackId` is `boss_crab`. Its words come only from `BossCrab.cs`, FOES
+  §8.1 and its numeric file: "the crab, enlarged", ×2 its size and ×8 its health (placeholders), the
+  fallback when a boss cannot be loaded. It keeps the crab's five abilities and their unlocks, and its
+  status is `prototype`.
+- **Wu Lin** (v16-homes: "Sifu in Wu Lin"): the Banboo Maze's other names are now "Wulin (武林)" and
+  "Wu Lin". Sifu Pangda's page shows his home as "Banboo Maze (also Wulin (武林), Wu Lin)". The game's
+  homes stand.
+
+### Every line removed (v16-lore: "No need to add those. I haven't decide those enemies yet.")
+
+The invented image cut from seven summaries, the GDD facts kept:
+- The Ferryman: "A hooded giant in a skiff who ferries souls across the Styx, and takes his toll from
+  your power." → "A hooded giant in a skiff who takes his toll from your power."
+- The Weigher of Hearts: "A jackal-headed judge who weighs your heart on a balance." → "A jackal-headed
+  judge with a balance."
+- Xolotl: "The skeletal dog-god who guides the dead through Mictlan." → "The skeletal dog-god of
+  Mictlan."
+- Preta: "贪 Greed: a hungry ghost whose belly is never full." → "贪 Greed: a hungry ghost."
+- Asura of Wrath: "嗔 Anger: a six-armed demigod who grows faster the more it is hurt." → "嗔 Anger:
+  six-armed, it grows faster the more it is hurt."
+- The Fallen Deva: "慢 Pride: a god in the five decays, too proud to fall." → "慢 Pride: a god in the five
+  decays."
+- Ox-Head and Horse-Face: "疑 Doubt: two wardens of hell, and only one of them is real." → "疑 Doubt: two
+  wardens of hell."
+
+Fourteen move readings, each now an empty description ("not written yet" in the viewer):
+- the Weigher's Feather Fan ("A fan of feathers.") and Devourer's Jaws ("The jaws of the Devourer.");
+- Meng Po's Ladle Sweep ("A sweep of the iron ladle.") and Bridge Mist ("Mist rolls over the bridge.");
+- Xolotl's Pounce ("He pounces on you.") and Lightning Howl ("A howl that calls lightning.");
+- Stingy Jack's Lantern Step ("He steps away by his lantern's light.");
+- Preta's Spew ("It spews what it swallowed.") and Hungry Grasp ("A grasping reach.");
+- the Boar's Mirror Herd ("A herd of mirror images.");
+- the Fallen Deva's Heavy Halo ("Its halo comes down heavily.") and Wilting Garland ("A wilting
+  garland.");
+- Ox-Head and Horse-Face's Chain Hook ("A chain hook thrown at you.") and Trident Feint ("A trident
+  thrust that may be a feint.").
+
+Kept, by the lead's reading: the items' summaries and PumpKing's lore, which are not enemies. Also kept:
+every move description a GDD gives (Judgement, Soup Lob, Carry, Ember Toss, Lights Out, Gorge, Blind
+Charge, Mire, Pride's Armour, Two Minds).
+
+### Choices made (the law left them open)
+
+- **Items, bosses with a sprite, foes and realms** use one picture for both `picture` and `icon`; only
+  the protagonists and Boss PumpKing have two.
+- **The Palace of LOOING's picture is the Cloud Court's page.** That page is the save book's only
+  picture of the world, and it shows its sky district, not Loong's Nest.
+- **An ability's `status` is `""`** when it is its entry's; **`unlock` is `""`** except on a foe.
+- **The boss crab's habitat** is all eight worlds, since its fight can be staged on any map. Its name is
+  "Boss Crab" (the class's), as the game names it nowhere else ("the BOSS" on the bar).
+- **Wu Lin** is an added other name rather than a rename.
+
+### KNOWLEDGE caveat texts (v0.17, the dictionary; four, each found and fixed in this pass)
+
+- **A template's own notes are not part of the shape it describes.**
+  - Symptom (caught before the first run): the Ability template starts with `_about`, like every file,
+    and a tool that used it as an ability's shape would have added `"_about": ""` to every ability in
+    every entry.
+  - Rule: a shape read from a template file drops the file's own `_about`
+    (`DictionaryLaw.AbilityShape`, `dictionary.py ability_shape`).
+- **An implicitly typed array of tuples with a null in every element does not compile** (CS0826, "No
+  best type found").
+  - Symptom: the check's picture list failed to build once its last non-null `scrollTo` became null.
+  - Rule: give such an array its type: `new (string, string, string, string)[] { … }`.
+- **A migration that adds a file after its passes over the others skips those passes for it.**
+  - Symptom: the boss crab, written by the migration after its art pass over the 46 files, came out with
+    empty art. The law and the check were green, since empty art is lawful; only its missing icon in the
+    viewer's picture showed it.
+  - Rule: run every pass over the new file too, and list what is empty afterwards. An empty value the
+    law allows is not proof that nothing is missing.
+- **One canonical form for a file that a tool writes and a check reads.**
+  - Rule: define it once and match it byte for byte. The dictionary's is Python's `json.dumps(…,
+    indent=2, ensure_ascii=False)` plus a newline: escapes only `"`, `\`, `\b\f\n\r\t` and `\u00xx`
+    (lowercase) below 0x20, everything else literal. `DictionaryLaw.Canonical` writes the same.
+  - Why: a check that re-serialises with System.Text.Json would differ on escapes and new lines, and fail
+    files the tool calls clean.
+
+### Checks (v0.17)
+
+All runs used a scratch HOME, one at a time. `--import` ran after the merge and again for
+`DictionaryLaw.cs.uid`.
+
+| Check | Result |
+|---|---|
+| `dotnet build Fableland.csproj` | succeeded |
+| `Tools/dictionary/dictionary.py check` | the law holds (47 files) |
+| DictionaryCheck (`-- --export`) | **PASS**: 47 entries (5, 13, 3, 14, 12), 2173 checks, **0 errors, 0 warnings** |
+| HudCheck | **OK** (35 checks) |
+| BalanceCheck | **OK** (169 checks, 23 files) |
+| MainPageCheck | **clean** |
+
+The export is at
+`/private/tmp/claude-501/-Users-cyclops-fableland--claude-worktrees-v016-dictionary-6da165/e5cff5b9-81a3-4ca1-9de4-04eed62ab71f/scratchpad/export_v017/dictionary.json`,
+in my scratch space.
+
+### Pictures (v0.17, replacing the final pass's)
+
+In `Docs/_handoff/dictionary/`, 1600×900:
+
+| File | Shows |
+|---|---|
+| `01_protagonist_pomegraknight.png` | her poster at the top; the list's mugshots; Blush and Pome Seed Eruption with their skill labels drawn |
+| `02_boss_ferryman.png` | the Ferryman's sprite and his cut summary |
+| `03_foe_crab.png` | the crab's sprite, the foes' list (crab, seagull, boss crab) |
+| `04_item_fanchens_heart.png` | the item's icon as its picture, the list's icons, its catalog row |
+| `05_realm_banboo_maze.png` | the save book's scroll picture, "Also: Wulin (武林) · Wu Lin", the realms' list with their pages |

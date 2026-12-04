@@ -11,8 +11,8 @@
   "status": "prototype",
   "numbers": "Bosses/BossCrab",
   "art": {
-    "picture": null,
-    "icon": null
+    "picture": "res://Assets/Sprites/Foes/Crab/crab_still.png",
+    "icon": "res://Assets/Sprites/Foes/Crab/crab_still.png"
   },
   "habitat": {
     "realms": [
