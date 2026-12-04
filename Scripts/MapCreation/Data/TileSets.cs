@@ -14,10 +14,12 @@ using System.Collections.Generic;
 /// <see cref="TileRegistry"/>'s set list. Nothing else switches on a set id (T00 rule 1).
 ///
 /// A world may have more than one set: the Palace of LOOING has Loong's Nest, under the
-/// sea, and Cloud Court, its sky district. ORDER IS DATA there: the first set listed for a
+/// sea, and Cloud Court, its sky district; the Kingdom of Horror has the Dark Wood below and
+/// its castle, the old Dungeon set, above. ORDER IS DATA there: the first set listed for a
 /// world is its primary realm (<see cref="ForWorldAbbr"/>) — what a new, empty map of that
 /// world opens on. Which of a world's realms a map belongs to is <see cref="MapRealm.Of"/>'s
-/// answer, never a lookup by world alone.
+/// answer, never a lookup by world alone. A set id keeps the world code it was born under
+/// (<c>hc</c>): ids are keys in map data and art folders, and never move.
 /// </summary>
 public static class TileSets
 {
@@ -48,6 +50,12 @@ public static class TileSets
         /// <summary>The realm's own colour for chips, badges and card borders, used when its
         /// world is not in the overworld pool yet (a pool world brings its colour with it).</summary>
         public string AccentColor { get; init; }
+        /// <summary>What a fight on this realm's maps is drawn and scored in: the arena's cue
+        /// tag (<c>flow/arena.enter</c>), which picks its music, its sound and its effects — or
+        /// null for the map's own world. A district with a medium of its own names it: the
+        /// Kingdom of Horror's castle plays the Hollow Castle's theme while the wood keeps the
+        /// Kingdom's waltz (`KingdomOfHorror.gdd` §2.5).</summary>
+        public string Medium { get; init; }
     }
 
     /// <summary>Palette order. <see cref="Core"/> first: it is always shown.</summary>
@@ -58,7 +66,6 @@ public static class TileSets
         new() { Id = VanillaKingdom, DisplayName = "Vanilla Kingdom", RealmName = "Vanilla Kingdom", WorldAbbr = "VK", CanvasColor = "#F4A89F" },
         new() { Id = Starland, DisplayName = "Starland · Starfield", RealmName = "Starfield", WorldAbbr = "SL", CanvasColor = "#17133A" },
         new() { Id = BambooMaze, DisplayName = "Banboo Maze · Wulin", RealmName = "Wulin", WorldAbbr = "BM", CanvasColor = "#E4E9E8" },
-        new() { Id = HollowCastle, DisplayName = "HollowCastle · Dungeon", RealmName = "Dungeon", WorldAbbr = "HC", CanvasColor = "#0E0D12" },
         new() { Id = TheDeserted, DisplayName = "The Deserted · Ghost Town", RealmName = "Ghost Town", WorldAbbr = "TD", CanvasColor = "#F1E3C4" },
         // The Palace of LOOING is under the sea (v0.10.9, the design owner's direction), and
         // its court is above the clouds: Cloud Court — the earlier, aerial proposal for the
@@ -69,7 +76,15 @@ public static class TileSets
         new() { Id = PalaceOfLoong, DisplayName = "Palace of Loong · Cloud Court", RealmName = "Cloud Court", WorldAbbr = "PL", CanvasColor = "#2A1B4A", AccentColor = "#D9A441" },
         // The two worlds that joined the overworld pool in v0.11.0. Their accent colours are
         // kept for the day a world is taken out again; a pool world brings its own colour.
-        new() { Id = KingdomOfHorror, DisplayName = "Kingdom of Horror · Dark Wood", RealmName = "Dark Wood", WorldAbbr = "KH", CanvasColor = "#111B3D", AccentColor = "#FFC83D" },
+        // v0.17: HollowCastle merged into the Kingdom of Horror (`KingdomOfHorror.gdd` §2). Its
+        // fights are labelled "Hollow Castle" — the Hollow below, the Castle above — whichever
+        // kit they are painted in, and each set is named for its district (§2.1's naming
+        // scheme): the Hollow, listed first as the world's primary realm and dealt on its low
+        // ground and sea level (the Dark Wood kit), and the Castle, dealt on its high ground only
+        // (the Dungeon kit; the maps say so, as Cloud Court's does) in the Hollow Castle's own
+        // medium. Both kits stay until the repaint replaces them (§10).
+        new() { Id = KingdomOfHorror, DisplayName = "Kingdom of Horror · the Hollow", RealmName = "Hollow Castle: the Hollow", WorldAbbr = "KH", CanvasColor = "#111B3D", AccentColor = "#FFC83D" },
+        new() { Id = HollowCastle, DisplayName = "Kingdom of Horror · the Castle", RealmName = "Hollow Castle: the Castle", WorldAbbr = "KH", CanvasColor = "#0E0D12", Medium = "HC" },
         new() { Id = TheForgotten, DisplayName = "The Forgotten · Forgotten City", RealmName = "Forgotten City", WorldAbbr = "TF", CanvasColor = "#0C0C22", AccentColor = "#FF6FCF" },
     };
 

@@ -28,11 +28,13 @@ public enum MapEdgeKind
 /// <summary>
 /// Static definition of one fable world, which supplies one realm's identity per run.
 ///
-/// <see cref="Pool"/> is every world a run can draw its five realms from: the eight worlds
+/// <see cref="Pool"/> is every world a NEW run can draw its five realms from: the seven worlds
 /// whose combat realm is built (tile kit, art, maps — `MapGDD.md` §2). ORDER IS DATA: a seed
-/// shuffles this list, so inserting or reordering changes every seed's realms. Append only.
-/// A save records the pool it was generated from (<c>RunState.WorldPool</c>), so growing the
-/// pool never moves a run that already exists.
+/// shuffles this list, so inserting or reordering changes every new seed's realms. A world
+/// joins at the end; one that leaves is RETIRED (<see cref="Retired"/>), never deleted.
+/// A save records the pool it was generated from (<c>RunState.WorldPool</c>), so changing the
+/// pool never moves a run that already exists — as long as every world a save can name still
+/// resolves (<see cref="ByAbbr"/>, <see cref="Resolve"/>).
 /// </summary>
 public sealed class WorldDef
 {
@@ -45,6 +47,10 @@ public sealed class WorldDef
     /// recruits — whichever boss kit fights there. Null for a world with no protagonist yet.
     /// Not part of any seed: it changes who joins, never what a map generates.</summary>
     public string HomeProtagonistId;
+
+    /// <summary>For a retired world (<see cref="Retired"/>): the pool world it became part of,
+    /// whose maps its fights are dealt (<see cref="DealtAs"/>). Null for a pool world.</summary>
+    public string MergedInto;
 
     public WorldDef(string name, string abbr, Color color, string homeProtagonistId = null)
     {
@@ -61,7 +67,8 @@ public sealed class WorldDef
     public static readonly List<WorldDef> Pool = new()
     {
         new WorldDef("Starland",         "SL", new Color(0.95f, 0.55f, 0.15f), "Cleopastar"),
-        new WorldDef("HollowCastle",     "HC", new Color(0.55f, 0.55f, 0.62f)),
+        // v0.17 — HollowCastle left the pool here: it is the Kingdom of Horror's castle now
+        // (`KingdomOfHorror.gdd` §2), and a retired world (Retired, below).
         new WorldDef("VanillaKindom",    "VK", new Color(0.95f, 0.55f, 0.75f), "Pomegraknight"),
         new WorldDef("TheDeserted",      "TD", new Color(0.85f, 0.75f, 0.40f)),
         new WorldDef("Palace of LOOING", "PL", new Color(0.62f, 0.38f, 0.78f)),
@@ -73,8 +80,23 @@ public sealed class WorldDef
         new WorldDef("The Forgotten",     "TF", new Color(0.10f, 0.66f, 0.62f), "Pixolotl"),
     };
 
+    /// <summary>
+    /// Worlds no new run draws that a saved run may still hold (`KingdomOfHorror.gdd` §2.4). A
+    /// save's map is regrown from the pool it recorded, so a world that leaves the pool stays
+    /// known here: its name and colour still draw its realm on that run's map and in the save
+    /// book, and its fights are dealt the maps of the world it became part of
+    /// (<see cref="MergedInto"/>). Its 4-1 fields the boss table's stand-in, and a retired
+    /// world has no protagonist to recruit.
+    /// </summary>
+    public static readonly List<WorldDef> Retired = new()
+    {
+        // v0.17: merged into the Kingdom of Horror, whose castle district it is now.
+        new WorldDef("HollowCastle", "HC", new Color(0.55f, 0.55f, 0.62f)) { MergedInto = "KH" },
+    };
+
     /// <summary>The protagonist whose home this world is, or null (no such world, or a world
-    /// with no protagonist yet — HollowCastle, TheDeserted, the Palace of LOOING, zone 6).</summary>
+    /// with no protagonist yet — TheDeserted, the Palace of LOOING, the retired HollowCastle,
+    /// zone 6).</summary>
     public static string HomeProtagonistOf(string abbr) => ByAbbr(abbr)?.HomeProtagonistId;
 
     /// <summary>The pool world that is this protagonist's home, or null.</summary>
@@ -97,17 +119,32 @@ public sealed class WorldDef
         return abbrs;
     }
 
-    /// <summary>The pool world with this abbreviation (case-insensitive), or null.</summary>
-    public static WorldDef ByAbbr(string abbr)
+    /// <summary>The world with this abbreviation (case-insensitive) — a pool world, or a
+    /// retired one a saved run may still hold — or null. Where only a world a new run can
+    /// draw will do (a new run's home), ask <see cref="InPool"/>.</summary>
+    public static WorldDef ByAbbr(string abbr) => InPool(abbr) ?? Find(Retired, abbr);
+
+    /// <summary>The pool world with this abbreviation (case-insensitive), or null: a world a
+    /// new run can start in or draw. A retired world is not one.</summary>
+    public static WorldDef InPool(string abbr) => Find(Pool, abbr);
+
+    /// <summary>The world whose maps a fight in this world is dealt: the world itself, or, for
+    /// a retired world, the one it became part of (`KingdomOfHorror.gdd` §2.4: a saved run's
+    /// HollowCastle fights are dealt the Kingdom of Horror's maps by altitude). An unknown
+    /// abbreviation comes back as given.</summary>
+    public static string DealtAs(string abbr) => ByAbbr(abbr)?.MergedInto ?? abbr;
+
+    private static WorldDef Find(List<WorldDef> worlds, string abbr)
     {
         if (string.IsNullOrWhiteSpace(abbr)) return null;
-        foreach (WorldDef world in Pool)
+        foreach (WorldDef world in worlds)
             if (string.Equals(world.Abbr, abbr.Trim(), StringComparison.OrdinalIgnoreCase)) return world;
         return null;
     }
 
-    /// <summary>The worlds these abbreviations name, in the order given. Unknown ones are
-    /// left out (a save may name a world this build no longer has).</summary>
+    /// <summary>The worlds these abbreviations name, in the order given — retired ones too, so
+    /// a save's recorded pool regrows the map it was made on. Unknown ones are left out (a
+    /// save may name a world this build no longer has).</summary>
     public static List<WorldDef> Resolve(IEnumerable<string> abbrs)
     {
         var worlds = new List<WorldDef>();

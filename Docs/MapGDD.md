@@ -27,17 +27,18 @@ means crossing the ring of fused worlds while the **VOID** closes in from outsid
 ## 2. Zones and realms
 
 The map contains **6 zones**: five outer storybook **realms** plus the central dark zone
-(`XX`). Each run picks five of the **eight** worlds in the pool (v0.11.0; six before),
+(`XX`). Each run picks five of the **seven** worlds in the pool (v0.17; eight from v0.11.0, six before),
 keeping the home world first in a deterministic angular order. The five worlds still provide
 their palette, terrain identity, foe pool, capital, and complete node roster; a *realm* is
 their physical region on this run.
 
 **The pool is every world whose combat realm is built** — a tile kit, its art, a map for
 each altitude band and a boss arena (§2.2). Its order is data: a seed shuffles the list, so
-worlds are only ever **appended** (`WorldDef.Pool`). A run records the pool it was generated
-from (`RunState.WorldPool`, save version 4), so growing the pool changes which realms a *new*
-seed draws and never moves a run that already exists: a save from the six-world days wakes
-up on the same five realms, node for node.
+a world joins at the end (`WorldDef.Pool`) and one that leaves is **retired**, never deleted
+(`WorldDef.Retired`). A run records the pool it was generated from (`RunState.WorldPool`,
+save version 4), so changing the pool changes which realms a *new* seed draws and never moves
+a run that already exists: a save from the six-world days, or from the eight-world days,
+wakes up on the same five realms, node for node.
 
 The outer map is one connected island with a roughly circular, organically irregular coastline.
 It has no detached outer islets. A static, regular pentagonal **VOID** sits near its geometric
@@ -60,27 +61,29 @@ since v0.11.0; whether she becomes a starter there is still TBD registry #24.)
 | World            | Abbr | Palette       | In the pool since | Home protagonist (v0.12.9) |
 |------------------|------|---------------|-------------------|----------------------------|
 | Starland         | SL   | orange        | the start | Cleopastar (confirmed 2026-12-04) |
-| HollowCastle     | HC   | grey          | the start | — |
 | VanillaKindom    | VK   | pink          | the start | Pomegraknight |
 | TheDeserted      | TD   | sandy yellow  | the start | — |
 | Palace of LOOING | PL   | purple        | the start | — |
 | Banboo Maze      | BM   | dark green    | the start | Sifu Pangda (confirmed 2026-12-04; the realm's Wulin) |
-| Kingdom of Horror | KH  | danger red    | v0.11.0 — PumpKing's home | PumpKing |
+| Kingdom of Horror | KH  | danger red    | v0.11.0 — PumpKing's home; HollowCastle merged into it in v0.17 | PumpKing |
 | The Forgotten    | TF   | canal jade    | v0.11.0 — Pixolotl's home | Pixolotl |
 | **The VOID / dark zone** | **XX** | **black** | — | — |
 
-*Designed v0.17.5, not built: HollowCastle merges into the Kingdom of Horror — one world, PumpKing's home, with the swamp
-and the wood on its low ground and the castle on its high ground; the pool becomes seven worlds (`Docs/KingdomOfHorror.gdd`
-§2). This table and §2.2 are rewritten when the merge lands.*
+**A retired world — HollowCastle (`HC`, grey).** In the pool from the start until v0.17, when it merged into the
+Kingdom of Horror: one world, PumpKing's home, the swamp and the wood on its low ground and sea level, the castle on its
+high ground (`Docs/KingdomOfHorror.gdd` §2). It is a *retired* world (`WorldDef.Retired`): no new seed draws it, but a
+save that holds it still resolves it — its name, its colour and its run-map page stay — and wakes up on its own map, node
+for node. Its fights are dealt the Kingdom of Horror's maps by altitude (`WorldDef.MergedInto`; `CombatMapCatalog`), so
+its high ground is the castle; PumpKing stands in at its 4-1 and nobody is recruited there, as before.
 
 A world's **home protagonist** is world data (`WorldDef.HomeProtagonistId`): a run that starts
 in that world starts with them alone, and beating that realm's 4-1 recruits them, whichever
 boss kit holds it (`NODES.gdd` §3.1, §4.5). It is fed to no seed, so changing one moves no map.
 
-The two newcomers took the two hues the first six left free; blue stays the rivers' and the
-sea's. (Cloud Court, the earlier aerial proposal for the Palace of LOOING, is not a ninth
-world: it is the Palace's sky district — a second realm of the same world, met on its high
-ground. §2.2.)
+The two newcomers of v0.11.0 took the two hues the first six left free; blue stays the
+rivers' and the sea's. (Cloud Court, the earlier aerial proposal for the Palace of LOOING, is
+not a ninth world: it is the Palace's sky district — a second realm of the same world, met on
+its high ground. The Kingdom of Horror's castle is the same kind of district. §2.2.)
 
 Each realm receives its world's palette and remains a distinct kingdom, but its boundary is now
 the river system rather than a sea gap. The central VOID and the day clock are **run-wide
@@ -112,11 +115,11 @@ the combat layer calls that world's arenas. Art direction and kits:
 | VanillaKindom | Beach | storybook watercolour | small flat cove | all-rounders |
 | Starland | Starfield | flat minimalist poster | vast, level, nearly empty; colossal stone monuments | long range |
 | Banboo Maze | Wulin (武林) | freehand ink painting (写意), mostly bare paper | vertical; bamboo and pine are soft volumes; a waterfall that carries whoever enters it down | assassins; whoever holds the height |
-| HollowCastle | Dungeon | lit realism | crowded, low, hazardous; lava | brawlers, fire |
 | TheDeserted | Ghost Town | linocut print | two-storey street, mid-range | skirmishers, duellists |
 | Palace of LOOING | Loong's Nest (龙宫) | gongbi: fine line and graded mineral colour | **under the sea**: the whole map is water (low gravity, high resistance), with hidden currents and bubble lifts | precise movers |
 | Palace of LOOING — *its sky district, high ground only* | Cloud Court | cloisonné enamel | **above the clouds**: almost all air; clouds are soft volumes, footing is scarce | air mobility |
-| Kingdom of Horror — PumpKing's home | Dark Wood | scratchboard | a dark forest of traps, thickets and fog; a castle in some maps | guards, tanks, the patient |
+| Kingdom of Horror — PumpKing's home; *low ground and sea level* | Hollow Castle: the Hollow (the Dark Wood kit) | scratchboard | a dark forest of traps, thickets and fog; a castle in some maps; vines grow in its low places | guards, tanks, the patient |
+| Kingdom of Horror — *its castle district, high ground only* | Hollow Castle: the Castle (the Dungeon kit, HollowCastle's until v0.17) | lit realism | crowded, low, hazardous; lava; souls haunt its high places | brawlers, fire |
 | The Forgotten — Pixolotl's home | Forgotten City | pixel art | swamp at sea level, a Teotihuacan-style pyramid city above it — taken for a ruin, secretly high technology | whoever goes over, not through |
 
 Starfield, Wulin, Dungeon, Loong's Nest and the Dark Wood follow the owner's briefs; the
@@ -131,12 +134,24 @@ save are exactly as they were — and it keeps its own tile set and medium (styl
 From v0.10.9 until this it carried a world code no world owned (`CC`), so no run could open
 it.
 
+**One world, two realms — the Kingdom of Horror's castle (v0.17; `KingdomOfHorror.gdd` §2).**
+When HollowCastle merged into the Kingdom of Horror, its Dungeon set became the Kingdom's
+**castle district** by the same mechanism: its maps (`dungeon_high_ground`,
+`dungeon_hollow_gaol`) are tagged `KH` and authored for **high ground only**, and the Dark
+Wood — the world's primary realm — holds its low ground and sea level. Fights anywhere in the
+world are labelled **Hollow Castle**: *the Hollow* below, *the Castle* above. A fight on a
+castle map plays the Hollow Castle's own theme and is drawn in its medium (the set's `Medium`,
+`TileSets.Info`); the wood keeps the Kingdom's waltz. Both kits stay until the repaint
+replaces them (`KingdomOfHorror.gdd` §10).
+
 **Every pool world ships a set of maps (v0.11.0):** one authored for each altitude band —
 sea level, low ground, high ground — and a boss arena for its 4-1, besides its showcase map
 (tagged `*`, every band). The band maps and boss arenas are **plain test maps** — the same
 three shapes and one arena in each realm's own kit (`Tools/realm_maps/build_band_maps.py`) —
 so that every kind of node in every realm opens a valid map while the real ones are designed;
-the Dark Wood's boss arena is the real one, PumpKing's castle. `MapContentCheck` fails a
+the Kingdom of Horror's boss arena is the real one, PumpKing's castle. In the Kingdom altitude
+is the place (v0.17), so its showcase maps are authored for their district's band: the Hanging
+Wood for sea level, the Hollow Gaol for the castle's high ground. `MapContentCheck` fails a
 pool world that lacks any of the four — and fails any shipped map that no node a run can
 produce is ever dealt (**no orphan map**). Zone 6 has no maps of its own yet: it is dealt
 the maps of the run's five worlds (§7). Open questions — Cleopastar's home world, whether
@@ -433,6 +448,13 @@ These were resolved to keep the map functional; flag any you want changed:
   for **new** runs. Existing runs did not move — a save now records its pool, and a save
   from before is given the six worlds of its day (`SaveGameService`, version 4). The pool is
   append-only from here on.
+- **(v0.17) HollowCastle retires into the Kingdom of Horror** (the owner's answer `hc-name`,
+  option A: the world is the Kingdom of Horror, its castle the Hollow Castle, seven worlds —
+  `KingdomOfHorror.gdd` §2, §13). The pool is seven. A world leaves by **retiring**, never by
+  deletion: it stays in `WorldDef.Retired`, so every save that recorded it regrows the same
+  map, and its fights are dealt the maps of the world it became part of. The cost is the one
+  v0.11.0 paid: a *new* seed draws different realms; no existing run moves. Its Dungeon set is
+  the Kingdom's castle district, as Cloud Court is the Palace's (§2.2).
 - **(v0.11.3, PROVISIONAL — decided on the owner's standing instruction to decide now
   and discuss rework later) Cloud Court is the sky district of the Palace of LOOING**, dealt
   on that world's high ground beside its other high-ground maps (§2.2). Chosen over a ninth

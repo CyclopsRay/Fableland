@@ -253,8 +253,8 @@ public partial class RecruitShelterCheck : Node
     {
         RunState run = RunState.Instance;
         // Who each node recruits: a realm's 4-1 its own protagonist; nothing else, nobody in zone 6.
-        string seed = SeedWith("SL", "HC");
-        Expect(seed != null, "recruit: no seed among 400 draws both Starland and HollowCastle");
+        string seed = SeedWith("SL", "TD");
+        Expect(seed != null, "recruit: no seed among 400 draws both Starland and TheDeserted");
         if (seed == null) return;
         run.NewRun(seed);
         int recruiting = 0;
@@ -268,7 +268,7 @@ public partial class RecruitShelterCheck : Node
         }
         Expect(RunState.RecruitOf(Capital(run, "SL")) == "Cleopastar", "recruit: Starland's 4-1 must recruit Cleopastar (its own), whoever holds it");
         Expect(RunState.RecruitOf(Capital(run, "VK")) == "Pomegraknight", "recruit: VanillaKindom's 4-1 recruits its own — the starter, already owned");
-        Expect(RunState.RecruitOf(Capital(run, "HC")) == "", "recruit: HollowCastle has no protagonist yet; its 4-1 recruits nobody");
+        Expect(RunState.RecruitOf(Capital(run, "TD")) == "", "recruit: TheDeserted has no protagonist yet; its 4-1 recruits nobody");
         Expect(run.Graph.Nodes.TrueForAll(node => node.WorldIndex != -1 || RunState.RecruitOf(node) == ""), "recruit: a zone-6 node recruits somebody");
         int homes = run.Graph.Worlds.FindAll(world => world.HomeProtagonistId != null).Count;
         Expect(recruiting == homes, $"recruit: {recruiting} nodes recruit; this run's worlds have {homes} home protagonists, one capital each");
@@ -396,11 +396,12 @@ public partial class RecruitShelterCheck : Node
     }
 
     /// <summary>Starting alone, beating Starland's capital — held by the stand-in PumpKing —
-    /// brings Cleopastar; the next fight switches to her; HollowCastle's brings nobody.</summary>
+    /// brings Cleopastar; the next fight switches to her; TheDeserted's brings nobody (HollowCastle's did, until
+    /// it left the pool in v0.17; the run check wakes a save that holds it).</summary>
     private async Task RecruitAtTheCapitals()
     {
         RunState run = RunState.Instance;
-        string seed = SeedWith("SL", "HC");
+        string seed = SeedWith("SL", "TD");
         if (seed == null) return;
         run.NewRun(seed);
 
@@ -451,22 +452,22 @@ public partial class RecruitShelterCheck : Node
             await EndTheDay(where);
         }
 
-        // HollowCastle's 4-1: no protagonist lives there yet.
-        capital = Capital(run, "HC");
-        where = $"capital HC ({capital?.Id})";
+        // TheDeserted's 4-1: no protagonist lives there yet.
+        capital = Capital(run, "TD");
+        where = $"capital TD ({capital?.Id})";
         int roster = run.Owned.Count;
         arena = capital == null ? null : await Enter(where, capital);
         if (arena != null)
         {
             mission = arena.CurrentMission as BossMission;
             for (int i = 0; i < 600 && mission is { FieldsRealBoss: false }; i++) await Ticks(1);
-            Expect(arena.RecruitId == "", $"{where}: the arena would recruit '{arena.RecruitId}'; HollowCastle has nobody");
+            Expect(arena.RecruitId == "", $"{where}: the arena would recruit '{arena.RecruitId}'; TheDeserted has nobody");
             Expect(await Win(arena), $"{where}: beating the boss did not resolve the fight");
             Expect(run.Owned.Count == roster && mission != null && mission.SuccessToast == $"{BossTable.PumpKing.DisplayName} falls!",
                 $"{where}: roster {roster} → {run.Owned.Count}, toast '{mission?.SuccessToast}'; a realm with no protagonist recruits nobody");
             await EndTheDay(where);
         }
-        GD.Print($"  recruit  capitals       {seed}: alone, Tab does nothing and there is no Switch slot; the stand-in beaten in Starland brings Cleopastar into slot 2; next fight she is in the slot and Tab brings her; HollowCastle's brings nobody");
+        GD.Print($"  recruit  capitals       {seed}: alone, Tab does nothing and there is no Switch slot; the stand-in beaten in Starland brings Cleopastar into slot 2; next fight she is in the slot and Tab brings her; TheDeserted's brings nobody");
     }
 
     // ---------------------------------------------------------------- the shelter: data

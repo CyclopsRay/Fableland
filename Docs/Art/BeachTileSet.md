@@ -55,8 +55,8 @@ on dark rock. Every rule below is written so that it can be checked on a sprite.
 - Lettering, pictograms that need reading, frames, borders, a white sticker edge.
 - **Saturated red in scenery**, and pomegranates anywhere near the fight (§5).
 - **Anything that hangs into the fighting band:** rags, bunting, banners, lanterns on strings.
-- **Heavy dark paint.** A piece that is more than half navy belongs to HollowCastle, whose
-  pick (HC-C) is also gouache: the Dungeon is thick, dark and indoors; the Vanilla Kingdom is
+- **Heavy dark paint.** A piece that is more than half navy belongs to the Kingdom of Horror's
+  castle (HollowCastle's until v0.17), whose pick (HC-C) is also gouache: the castle is thick, dark and indoors; the Vanilla Kingdom is
   sunlit, flat and open to the sky. The one dark mass here is the rock under the ground.
 
 ### 3. Palette

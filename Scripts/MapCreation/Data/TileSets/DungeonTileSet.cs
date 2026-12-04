@@ -3,10 +3,13 @@ namespace Fableland.MapCreation.Data;
 using System.Collections.Generic;
 
 /// <summary>
-/// HollowCastle (HC) — "Dungeon". Lit realism: stone, iron and timber shaded as true relief
-/// by a cold key light and a hot lava bounce. The kit is dense and hostile — low ceilings,
-/// many short perches, chains to climb, lava pools and spike plates — so its maps are
-/// crowded close-quarters gauntlets.
+/// The Kingdom of Horror's castle district — "Dungeon", HollowCastle's kit until the two worlds
+/// merged in v0.17 (`KingdomOfHorror.gdd` §2.3): its maps are tagged "KH" and dealt on the
+/// Kingdom's high ground only, and its fights play the Hollow Castle's theme. Lit realism:
+/// stone, iron and timber shaded as true relief by a cold key light and a hot lava bounce. The
+/// kit is dense and hostile — low ceilings, many short perches, chains to climb, lava pools
+/// and spike plates — so its maps are crowded close-quarters gauntlets. It stays until the
+/// castle's repaint replaces it (§10); the set id and the art folder keep their old name.
 /// Art: `Tools/realm_art/dungeon.py`. Direction: `Docs/Art/RealmStyleBible.md` §Dungeon.
 /// </summary>
 internal static class DungeonTileSet

@@ -76,8 +76,9 @@ public static class MapRealm
         return used;
     }
 
-    /// <summary>Guards the one world that has two realms, and the table that says so: every
-    /// set's world has a primary realm, and no two sets share a palette prefix.</summary>
+    /// <summary>Guards the worlds that have two realms (the Palace of LOOING; the Kingdom of
+    /// Horror since v0.17), and the table that says so: every set's world has a primary realm,
+    /// and no two sets share a palette prefix.</summary>
     public static List<string> SelfTest()
     {
         var failures = new List<string>();
@@ -110,6 +111,19 @@ public static class MapRealm
         Check(Of(null, "PL") == nest, "no map: the world's primary realm");
         Check(BuiltFrom(Map("#000000", "ground.pl_terrace", "spawn.character")) == court, "BuiltFrom names the set a map's tiles come from");
         Check(BuiltFrom(Map("#000000", "spawn.character")) == null, "BuiltFrom is null for a map of shared tiles only");
+
+        // The Kingdom of Horror (KingdomOfHorror.gdd §2.3): the Dark Wood below, the castle — the
+        // old Dungeon set, HollowCastle's until v0.17 — above, in a medium of its own (§2.5).
+        const string wood = TileSets.KingdomOfHorror, castle = TileSets.HollowCastle;
+        Check(TileSets.ForWorldAbbr("KH") == wood && TileSets.AllForWorldAbbr("kh").Count == 2,
+            "the Kingdom of Horror has two realm sets, the Dark Wood first and its castle");
+        Check(Of(Map("#000000", "ground.hc_brick", "ground.hc_basalt", "ground.kh_earth"), "KH") == castle,
+            "a Kingdom map built mostly of castle tiles is a castle map");
+        Check(Of(Map("#000000", "ground.kh_earth", "ground.kh_stone", "ground.hc_brick"), "KH") == wood,
+            "a Kingdom map built mostly of Dark Wood tiles is a Dark Wood map");
+        Check(TileSets.TryGet(castle, out TileSets.Info castleInfo) && castleInfo.Medium == "HC"
+              && TileSets.TryGet(wood, out TileSets.Info woodInfo) && woodInfo.Medium == null,
+            "the castle is drawn and scored as the Hollow Castle; the wood as its world");
 
         var prefixes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (TileSets.Info info in TileSets.All)

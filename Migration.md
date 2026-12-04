@@ -9,6 +9,26 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.12** — **The two horror worlds are one, and its names are standardised** (2026-12-04; the `kh-merge` session,
+  Opus 5.5, branch `claude/kh-merge-850228`). **HollowCastle retires into the Kingdom of Horror**: `WorldDef.Pool` holds
+  seven worlds; `WorldDef.Retired` keeps `HC` (name, colour, page art) with `MergedInto = "KH"`, so a save made on the
+  pool of eight wakes node for node, its HC fights dealt the Kingdom's maps by altitude, PumpKing standing in, nobody
+  recruited (`WorldDef.InPool` for new runs, `DealtAs` for map dealing). The `hc` tile set is the Kingdom's **castle
+  district**, dealt on high ground only, as Cloud Court is for the Palace; a castle fight plays the Hollow Castle's theme
+  and effects through the set's new `Medium`, while the wood keeps the waltz; the castle spawns the world's crab 50 ·
+  soul 50. Maps: `horror_high_ground`, `dungeon_sea_level`, `dungeon_low_ground`, `dungeon_boss_arena` deleted through
+  their builders; `dungeon_high_ground` and `dungeon_hollow_gaol` are the Kingdom's high ground; `horror_hanging_wood` is
+  sea level. One dictionary realm entry; the docs that named eight worlds rewritten. **The naming scheme** (the owner, in
+  that session: "Sure standardize the naming scheme and don't need to implement other realms yet"):
+  `KingdomOfHorror.gdd` §2.1 — the world is the Kingdom of Horror, every fight there is labelled Hollow Castle, its
+  districts are the Mire and the Wood (together the Hollow), the Castle and PumpKing's Castle; the sets read "Hollow
+  Castle: the Hollow" and "Hollow Castle: the Castle"; the six old maps "Hollow Castle · …"; ids and files never move.
+  **Seventeen fine-grained piece sheets** (the owner: "If we have credits try to fine grainedly generate other assets"),
+  painted by that session through the API for $0.86 ($2.12 of the $5 spent, $2.88 left): tree, stone, grave, reed, plant,
+  stump and lantern variants, six wall blocks, windows, hangings, the spout and cauldron, a bridge section, the keep
+  (`KingdomOfHorrorMaps.gdd` §4.3, recipe `Tools/realm_art/kh_pieces_prompts.json`). Hand-off `Docs/_handoff/kh-merge.md`;
+  three caveats in `KNOWLEDGE.md`. Its checks at landing: RunWalkCheck 2118 (seven worlds, a save on the pool of eight
+  woken and played), MapContentCheck 4036, DictionaryCheck 49 entries, the rest unchanged.
 - **0.17.11** — **The Kingdom of Horror's kit is painted** (2026-12-04; pictures and documents, no game change). On the
   owner's "Let's do it. Also apply the art assets to the map" the three district concepts were separated one run per
   layer in their own frame (`Docs/Art/RealmRepaintPipeline.md` §10): a shared sky plate; far, middle, near, walk and

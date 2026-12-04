@@ -20,7 +20,7 @@ public static class MapRenderModel
     private static readonly Dictionary<string, WorldTheme> Themes = new()
     {
         ["SL"] = new() { Abbr = "SL", Land = new(0.95f, 0.72f, 0.45f) },
-        ["HC"] = new() { Abbr = "HC", Land = new(0.66f, 0.68f, 0.72f) },
+        ["HC"] = new() { Abbr = "HC", Land = new(0.66f, 0.68f, 0.72f) },   // retired (v0.17): a saved run's HollowCastle
         ["VK"] = new() { Abbr = "VK", Land = new(0.97f, 0.72f, 0.82f) },
         ["TD"] = new() { Abbr = "TD", Land = new(0.90f, 0.82f, 0.55f) },
         ["PL"] = new() { Abbr = "PL", Land = new(0.74f, 0.58f, 0.86f) },

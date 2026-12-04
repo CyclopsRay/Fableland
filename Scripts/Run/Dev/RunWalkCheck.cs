@@ -18,11 +18,12 @@ using Fableland.Missions;
 ///
 ///     Godot --headless --path . res://Scenes/Run/RunWalkCheck.tscn      # exit 0 = clean
 ///
-/// 1. The pool — the eight worlds, each with a realm kit, a colour of its own and a boss;
-///    every seed draws five of them, home first; the six worlds of older saves still
-///    generate the maps those saves were made on, and today's eight still generate what
-///    they did before zone 6 was dealt maps (recorded signatures). What zone 6 is dealt: the
-///    same map every time for a seed, and always a map of one of that run's own worlds.
+/// 1. The pool — the seven worlds, each with a realm kit, a colour of its own and a boss;
+///    every seed draws five of them, home first, and today's seven generate what they did
+///    when the pool became seven (recorded signatures). HollowCastle is retired (v0.17): the
+///    six worlds of saves from before v0.11.0 and the eight of saves made until v0.17 still
+///    generate the maps those saves were made on. What zone 6 is dealt: the same map every
+///    time for a seed, and always a map of one of that run's own worlds.
 /// 2. Saves — a save from before the pool grew wakes up on its own worlds and stays there;
 ///    a new run records the pool it was made from.
 /// 3. Every shipped map, entered — the player stands on it, the mission starts; a boss arena
@@ -39,6 +40,9 @@ using Fableland.Missions;
 ///    the Void Frontier's gravity on the bodies of the next fight; Avīci's seals on every body,
 ///    through a switch, a day's end and a save and a load; Māra weakened by what was sealed;
 ///    the Unwritten's Styx Tide on its empty floor; victory, and the core's permadeath.
+/// 5. A retired world — a save on the pool of eight that holds HollowCastle wakes up on its
+///    own map, its fights dealt the Kingdom of Horror's maps by altitude (the castle on high
+///    ground, scored as the Hollow Castle), PumpKing standing in at its 4-1, nobody recruited.
 ///
 /// It drives the real scenes (Arena, Map, RunOver) through real scene changes, so it lives
 /// under the root, not as the current scene. It never touches the player's saves or maps:
@@ -73,9 +77,14 @@ public partial class RunWalkCheck : Node
         ("SAVE1234", "VK,TD,SL,PL,HC · 142 nodes · 190 roads · 831f2cf2e25b0212"),
     };
 
-    /// <summary>What today's pool of eight generates for these seeds, recorded on v0.11.1 —
+    /// <summary>The pool every save recorded from v0.11.0 until HollowCastle retired in v0.17
+    /// (save version 4 records it): such a save regrows its map from these eight.</summary>
+    private static readonly string[] PoolOfEight = { "SL", "HC", "VK", "TD", "PL", "BM", "KH", "TF" };
+
+    /// <summary>What the pool of eight generates for these seeds, recorded on v0.11.1 —
     /// before zone 6 was dealt maps and Cloud Court joined the Palace. Dealing a node its map
-    /// is a new seeded choice; it must draw from a stream of its own, so none of this moves.</summary>
+    /// is a new seeded choice; it must draw from a stream of its own, so none of this moves.
+    /// Since v0.17 a save made on that pool is the only run that regrows from it.</summary>
     private static readonly (string Seed, string Signature)[] OnThePoolOfEight =
     {
         ("DEBUG", "VK,SL,KH,HC,BM · 136 nodes · 175 roads · 1b2d03e614a32f1b"),
@@ -86,6 +95,21 @@ public partial class RunWalkCheck : Node
         ("SAVE1234", "VK,KH,SL,TF,BM · 135 nodes · 168 roads · f72a216207820503"),
         ("POOL5", "VK,HC,SL,KH,TF · 136 nodes · 186 roads · bf3cde17cae4928b"),
         ("WALKVOID", "VK,KH,PL,TD,HC · 137 nodes · 187 roads · af75d950503e34f8"),
+    };
+
+    /// <summary>What today's pool of seven generates for these seeds, recorded on the day
+    /// HollowCastle retired (v0.17, kh-merge). A new run records its pool, so this must never
+    /// move either.</summary>
+    private static readonly (string Seed, string Signature)[] OnThePoolOfSeven =
+    {
+        ("DEBUG", "VK,TF,SL,PL,TD · 138 nodes · 184 roads · 9c99e3f795636a30"),
+        ("FABLELAND", "VK,BM,TF,PL,KH · 135 nodes · 177 roads · e4f8d8b1eacb4227"),
+        ("PUMPKING", "VK,BM,TD,SL,TF · 139 nodes · 183 roads · d70fcfbfd039e7c4"),
+        ("0", "VK,TF,TD,PL,KH · 129 nodes · 173 roads · 02b61c34790da3ef"),
+        ("ZZZZ9", "VK,SL,PL,TD,KH · 138 nodes · 182 roads · 2600b7776345e9ab"),
+        ("SAVE1234", "VK,SL,PL,TF,TD · 140 nodes · 186 roads · a3c92b570811914c"),
+        ("POOL5", "VK,KH,TF,SL,TD · 138 nodes · 187 roads · 4c5e888c49f2f9f6"),
+        ("WALKVOID", "VK,KH,TF,BM,TD · 138 nodes · 183 roads · 8bf79f32a4daad11"),
     };
 
     public override void _Ready() => CallDeferred(MethodName.Begin);
@@ -120,6 +144,7 @@ public partial class RunWalkCheck : Node
             await WalkTheVoid();
             await WalkThePhantoms();
             await WalkTheUltRings();
+            await WakeTheHollowCastle();
         }
         catch (Exception e)
         {
@@ -187,9 +212,22 @@ public partial class RunWalkCheck : Node
 
     private void CheckPool()
     {
-        string[] expected = { "SL", "HC", "VK", "TD", "PL", "BM", "KH", "TF" };
+        string[] expected = { "SL", "VK", "TD", "PL", "BM", "KH", "TF" };
         Expect(string.Join(",", WorldDef.PoolAbbrs()) == string.Join(",", expected),
-            $"pool: the world pool is {string.Join(",", WorldDef.PoolAbbrs())}; it is append-only data and must be {string.Join(",", expected)}");
+            $"pool: the world pool is {string.Join(",", WorldDef.PoolAbbrs())}; its order is data (a world joins at the end and leaves by retiring) and must be {string.Join(",", expected)}");
+
+        // The retired world (KingdomOfHorror.gdd §2.4): no new seed draws it, a save still
+        // resolves it — its name, its colour, its land on the run map — its fights are dealt
+        // the Kingdom of Horror's maps, PumpKing stands in at its 4-1 and nobody lives there.
+        WorldDef hollow = WorldDef.ByAbbr("HC");
+        Expect(hollow != null && WorldDef.InPool("HC") == null && WorldDef.Retired.Contains(hollow) && hollow.Name == "HollowCastle",
+            "pool: HollowCastle must be a retired world — known to a save, drawn by no new seed");
+        Expect(WorldDef.DealtAs("HC") == "KH" && WorldDef.DealtAs("KH") == "KH" && WorldDef.DealtAs("VK") == "VK",
+            "pool: a retired HollowCastle is dealt the Kingdom of Horror's maps; a pool world its own");
+        Expect(MapRenderModel.ThemeFor("HC").Abbr == "HC" && BossTable.ForWorld("HC") == BossTable.StandIn && WorldDef.HomeProtagonistOf("HC") == null,
+            "pool: a retired HollowCastle keeps its land colour on the atlas, fields the stand-in at its 4-1 and recruits nobody");
+        List<WorldDef> eight = WorldDef.Resolve(PoolOfEight);
+        Expect(eight.Count == PoolOfEight.Length, $"pool: the pool of eight resolves to {eight.Count} worlds; a save made on it would wake up elsewhere");
 
         float closestNode = float.MaxValue, closestLand = float.MaxValue;
         string closestNodePair = "", closestLandPair = "";
@@ -219,15 +257,22 @@ public partial class RunWalkCheck : Node
             Expect(now == signature, $"pool: seed '{seed}' on the six-world pool now generates '{now}'; a save from before v0.11.0 was made on '{signature}'");
         }
 
-        // Today's runs: the pool of eight must generate exactly what it did, too — same
+        // Saves made on the pool of eight must regrow exactly what they did, too — same
         // realms, same nodes, same missions, same roads.
         foreach ((string seed, string signature) in OnThePoolOfEight)
         {
-            string now = Signature(MapGenerator.Generate(seed));
-            Expect(now == signature, $"pool: seed '{seed}' now generates '{now}'; on v0.11.1 it generated '{signature}' — something new is drawing from the overworld's streams");
+            string now = Signature(MapGenerator.Generate(seed, Home, eight));
+            Expect(now == signature, $"pool: seed '{seed}' on the pool of eight now generates '{now}'; on v0.11.1 it generated '{signature}' — something new is drawing from the overworld's streams");
         }
 
-        // New runs: five realms from the eight, home first, and every world gets drawn.
+        // Today's runs: the pool of seven must generate what it did when it was born.
+        foreach ((string seed, string signature) in OnThePoolOfSeven)
+        {
+            string now = Signature(MapGenerator.Generate(seed));
+            Expect(now == signature, $"pool: seed '{seed}' now generates '{now}'; on the pool of seven it generated '{signature}' — something new is drawing from the overworld's streams");
+        }
+
+        // New runs: five realms from the seven, home first, and every world gets drawn.
         var drawn = new Dictionary<string, int>();
         string newcomers = null;                     // a seed to type in to see both new worlds
         for (int i = 0; i < 60; i++)
@@ -880,6 +925,10 @@ public partial class RunWalkCheck : Node
                     Expect(dealt.Worlds.Contains(world.Abbr) && (terrain == "*" || terrain == Bands[b]),
                         $"{where}: was dealt '{dealt.Name}' (worlds {string.Join(",", dealt.Worlds)}, terrain {terrain})");
                 }
+                // The Kingdom of Horror's high ground is its castle, scored as the Hollow Castle
+                // (KingdomOfHorror.gdd §2.5); every other fight as the world it is in.
+                string tag = world.Abbr == "KH" && Bands[b] == CombatMapTerrain.High ? "HC" : world.Abbr;
+                Expect(arena.ArenaTag == tag, $"{where}: the fight on '{dealt?.Name}' is tagged '{arena.ArenaTag}' for its music and effects; it must be '{tag}'");
                 Expect(arena.FoeLevel == FoeStats.LevelForDay(day), $"{where}: foe level {arena.FoeLevel}, the day gives {FoeStats.LevelForDay(day)}");
                 Expect(arena.CurrentMission is { Status: MissionStatus.Running }, $"{where}: the mission is not running");
                 ExpectPlayerStands(where, arena, Player(GetTree()));
@@ -1458,5 +1507,117 @@ public partial class RunWalkCheck : Node
         Expect(run.Zone6.Nodes.TryGetValue(node.Id, out Zone6NodeRecord record) && record.Losses >= 1, $"{where}: the gate's record does not count the loss");
         Expect(!string.IsNullOrEmpty(run.LastZone6Note), $"{where}: the defeat left no line for the player");
         await Ticks(2);
+    }
+
+    // ---------------------------------------------------------------- 5. a retired world
+
+    /// <summary>
+    /// HollowCastle left the pool in v0.17 and became the Kingdom of Horror's castle
+    /// (KingdomOfHorror.gdd §2.4). A save that holds it — a version-4 slot file on the pool of
+    /// eight, as every save of those builds sits in a player's slot — must wake up on its own
+    /// map, node for node, and play: its fights are dealt the Kingdom's maps by altitude (the
+    /// castle on its high ground, scored as the Hollow Castle; the wood below as the Kingdom),
+    /// the run map still draws its realm, PumpKing stands in at its 4-1 and nobody joins there.
+    /// </summary>
+    private async Task WakeTheHollowCastle()
+    {
+        RunState run = RunState.Instance;
+        const string seed = "POOL5";                         // on the pool of eight it drew VK,HC,SL,KH,TF
+        const int slot = 2;
+        string recorded = Array.Find(OnThePoolOfEight, pin => pin.Seed == seed).Signature;
+        var save = new RunSaveData { Seed = seed, WorldPool = new List<string>(PoolOfEight), HomeWorld = Home, Day = 9, Stamina = 3 };
+        Expect(SaveGameService.TryWrite(slot, save, out string error), "hollow castle: the save does not write: " + error);
+        bool loaded = run.TryLoadRunFromSlot(slot, out error);
+        Expect(loaded, "hollow castle: a save that holds HollowCastle does not load: " + error);
+        if (!loaded) return;
+        Expect(Signature(run.Graph) == recorded,
+            $"hollow castle: the save woke up on '{Signature(run.Graph)}', not the map it was made on ('{recorded}')");
+        Expect(string.Join(",", run.WorldPool) == string.Join(",", PoolOfEight), "hollow castle: the woken run forgot the pool it was made from");
+        run.ResumeLoadedRun();
+        MapController opened = await SceneIs<MapController>(600);
+        Expect(opened != null, "hollow castle: the woken run did not open on the map");
+        if (opened == null) return;
+        await ExpectTornPages("hollow castle: the woken run's map", opened);
+
+        var cities = new List<MapNode>();
+        MapNode capital = null;
+        foreach (MapNode node in run.Graph.Nodes)
+        {
+            if (node.Zone != "HC" || !node.IsCombat) continue;
+            if (node.Level == 4) capital = node;
+            else if (node.Level <= 3) cities.Add(node);
+        }
+        cities.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+        Expect(cities.Count >= Bands.Length && capital != null,
+            $"hollow castle: the save's HollowCastle has {cities.Count} cities and {(capital == null ? "no" : "a")} capital");
+        if (cities.Count < Bands.Length || capital == null) return;
+
+        var lines = new List<string>();
+        for (int b = 0; b < Bands.Length; b++)
+        {
+            MapNode node = cities[b * (cities.Count - 1) / (Bands.Length - 1)];
+            node.Terrain = Bands[b];
+            node.Mission = Ordinary[b];
+            string where = $"hollow castle: {node.Id} ({Bands[b]}, {node.Mission})";
+            GameManager arena = await Enter(where, node);
+            if (arena == null) continue;
+            await Ticks(60 * 4);                                             // past the 3 s countdown
+
+            MapDocument dealt = CombatMapCatalog.LoadDocument(run.CurrentAdventure?.CombatMapPath);
+            Expect(dealt != null && arena.UsesAuthoredMap, $"{where}: no shipped map was dealt (the legacy stage opened)");
+            if (dealt != null)
+            {
+                string terrain = (dealt.Terrain ?? "").Trim();
+                bool castle = MapRealm.Of(dealt, "KH") == TileSets.HollowCastle;
+                Expect(dealt.Worlds.Contains("KH") && (terrain == "*" || terrain == Bands[b]),
+                    $"{where}: was dealt '{dealt.Name}' (worlds {string.Join(",", dealt.Worlds)}, terrain {terrain}); a HollowCastle fight gets the Kingdom of Horror's map of its band");
+                Expect(castle == (Bands[b] == CombatMapTerrain.High),
+                    $"{where}: '{dealt.Name}' is {(castle ? "" : "not ")}a castle map; the castle holds the high ground, and only it");
+                Expect(arena.ArenaTag == (castle ? "HC" : "KH"),
+                    $"{where}: the fight is tagged '{arena.ArenaTag}'; the castle plays the Hollow Castle's theme and the wood the Kingdom's");
+                lines.Add($"{Bands[b]} {dealt.Id} as {arena.ArenaTag}");
+            }
+            ExpectPlayerStands(where, arena, Player(GetTree()));
+
+            arena.CurrentMission.DebugForceComplete();
+            for (int i = 0; i < 300 && !arena.GoalResolved; i++) await Ticks(1);
+            Expect(arena.GoalResolved && run.CompletedNodeIds.Contains(node.Id), $"{where}: reaching the goal did not complete the node");
+            run.EndDay();
+            MapController map = await SceneIs<MapController>(600);
+            Expect(map != null && !run.RunFinished, $"{where}: ending the day did not return to the map (run finished: {run.RunFinished})");
+            if (map == null) return;
+        }
+
+        // Saved and loaded again, it is still the same run on the same pool.
+        bool again = run.SaveActiveRun(out error) && run.TryLoadRunFromSlot(slot, out error);
+        Expect(again && Signature(run.Graph) == recorded && string.Join(",", run.WorldPool) == string.Join(",", PoolOfEight),
+            $"hollow castle: saved and loaded again, the run moved or lost its pool ({error})");
+        if (!again) return;
+        run.ResumeLoadedRun();
+        await SceneIs<MapController>(600);
+        capital = run.FindNode(capital.Id);
+
+        // Its 4-1: PumpKing stands in, on his castle, and nobody joins.
+        {
+            string where = $"hollow castle: {capital.Id} (boss)";
+            BossDef def = BossTable.ForWorld("HC");
+            GameManager arena = await Enter(where, capital);
+            if (arena == null) return;
+            var mission = arena.CurrentMission as BossMission;
+            for (int i = 0; i < 600 && mission is { FieldsRealBoss: false }; i++) await Ticks(1);
+            MapDocument dealt = CombatMapCatalog.LoadDocument(run.CurrentAdventure?.CombatMapPath);
+            Expect(dealt != null && dealt.Goals.Contains(CombatMapGoals.Boss) && dealt.Worlds.Contains("KH"),
+                $"{where}: the boss was dealt '{dealt?.Name ?? "no map"}', not the Kingdom of Horror's boss map");
+            Expect(def == BossTable.StandIn && arena.BossId == def.Id && mission is { FieldsRealBoss: true },
+                $"{where}: the 4-1 must field the stand-in {BossTable.StandIn.DisplayName} (arena names '{arena.BossId}')");
+            Expect(arena.RecruitId == "", $"{where}: the arena would recruit '{arena.RecruitId}'; HollowCastle has nobody");
+            int roster = run.Owned.Count;
+            arena.CurrentMission.DebugForceComplete();
+            for (int i = 0; i < 300 && !arena.GoalResolved; i++) await Ticks(1);
+            Expect(arena.GoalResolved && run.CompletedNodeIds.Contains(capital.Id) && run.Owned.Count == roster,
+                $"{where}: beating the stand-in must complete the capital and recruit nobody (roster {roster} → {run.Owned.Count})");
+            lines.Add($"4-1 {dealt?.Id} vs {arena.BossId}");
+        }
+        GD.Print($"  run      retired world  a save of {seed} on the pool of eight wakes up on {recorded.Split(' ')[0]}, keeps its pool through a save and a load, and plays HollowCastle on the Kingdom of Horror's maps: {string.Join(" · ", lines)}; nobody joins");
     }
 }

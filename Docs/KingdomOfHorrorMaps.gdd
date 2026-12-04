@@ -175,6 +175,35 @@ What the pictures taught:
 - **The soul's pose sheet (`FOE-KH-SOUL`, `Tools/foe_art/foe_prompts.json`) is not painted:** OpenAI's moderation refused
   its wording ("violence"). The soul keeps the shape code draws until the owner says otherwise.
 
+### 4.3 Fine-grained sheets (kh-merge, 2026-12-04)
+
+The owner, after the merge: *"If we have credits try to fine grainedly generate other assets."* Tripo had none left; the
+API had $3.74 of the $5. Seventeen free sheets for **$0.86** (sunburst, high, 1792 × 1024, transparent; each an edit of
+its district's concept, the wall variants of `KHC-KH-CASTLE-PIECES`). Recipe `Tools/realm_art/kh_pieces_prompts.json`;
+previews in `components/`, full size in `ArtOriginals/`. One family per sheet, every piece large, so a map can vary what
+it repeats (`RealmRepaintPipeline.md` §10.6b, variants for substitution), and clean free versions of what the kit had only
+inside an in-place run or not at all. None is judged by the kit yet (`kept: null`).
+
+| Sheet | Holds | Why |
+|---|---|---|
+| `KHC-KH-WOOD-TREES`, `-WOOD-TREES-B` | 3 + 6 crooked trees of the wood, no faces | variants of the wild-pieces tree |
+| `KHC-KH-MIRE-TREES`, `-MIRE-TREES-B` | 3 + 6 dead swamp trees; the B sheet on its waterline | things that stand in the mire's water |
+| `KHC-KH-MIRE-STONES` | 6 stones and a stump on their waterline, pale moss tops | standable things in the water |
+| `KHC-KH-MIRE-REEDS` | 3 reed clumps, a flat mossy stone, a mossy rock | the water's edge |
+| `KHC-KH-MIRE-PLANTS` | 2 mushroom clusters, lily pads with a lily, swamp grass, hanging moss | small scenery |
+| `KHC-KH-STUMPS` | a stump with mushrooms, a split stump, a fallen log, an arch of roots | the wood's floor |
+| `KHC-KH-GRAVES`, `-GRAVES-B` | 5 + 6 blank stones (one carved moon, one carved bat) | the gravestone's variants |
+| `KHC-KH-LANTERNS` | 2 pumpkin-lantern poles, an iron lantern on a post, candles on a stone — lit orange | the wood's warm lights |
+| `KHC-KH-CASTLE-WALLS` | 6 wall blocks of one size: plain, cracked, mossy, a vent, a ring, stones missing | substitution for the wall block on towers and walls |
+| `KHC-KH-CASTLE-WINDOWS` | arched and round windows lit orange, an arrow slit, a barred one, one with a broken shutter | free versions of the Near run's windows |
+| `KHC-KH-CASTLE-HANGINGS` | 2 crimson banners, 2 wall torches, a chain with a hook | free versions of the Near run's banners and torches |
+| `KHC-KH-CASTLE-FIRE` | the dragon-head spout from the side and the front (mouth empty), the cauldron of lava on three chains, a brazier | H1's spout over the lava fall; the cauldron |
+| `KHC-KH-CASTLE-BRIDGE` | a bridge section that repeats sideways (one arch, paved mossy top), its end pier, a balcony on corbels | H1's bridge, the wall-walk, balconies |
+| `KHC-KH-CASTLE-KEEP` | the keep with four cone roofs, a corner turret | B1's keep |
+
+As painted: every sheet came back transparent with no hot pink; inside a piece the alpha tops out at 250–254, as in the
+lead's `KHC-KH-WILD-PIECES` (a cutter treats it as opaque). The soul's sheet was not tried again: it is the owner's call.
+
 ## 5. Build order and acceptance
 
 1. **The merge** of the two worlds (`KingdomOfHorror.gdd` §2), so the maps are born in one world. *Opus.*

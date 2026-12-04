@@ -200,6 +200,28 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The merge of two worlds — three caveats (v0.17.12, the `kh-merge` session, landed; the owner: "we have 2 horrible realms, make them as one")
+
+- **A world leaves the pool by retiring, never by deletion** (designed in). Symptom it would have had: `WorldDef.Resolve`
+  leaves out an abbreviation it does not know, so deleting HollowCastle would have made every save that recorded it
+  regrow from seven worlds: different realms, every node id gone, the player back at the start. `RunWalkCheck`'s
+  pool-of-eight pins, generated from the default pool, would have failed for the wrong reason. Rule: a world that leaves
+  goes to `WorldDef.Retired` (with `MergedInto` when another world takes its maps); `ByAbbr`/`Resolve` find it, `InPool`
+  does not; pins of an old pool generate from that pool explicitly (`MapGenerator.Generate(seed, home,
+  WorldDef.Resolve(oldPool))`), never from the default. Why: a save stores its seed and its pool, not its map; the map is
+  regrown from every world the pool names.
+- **"A world a save names" and "a world a new run may start in" are two lookups** (designed in). Symptom it would have
+  had: `StartNewRunInSlot` and `NewRun` gated the home on `ByAbbr(home) != null`; once a retired world resolves, a run
+  could have started in HC, with the pool's first world at home while the run recorded HC. Rule: a new run asks
+  `WorldDef.InPool`; anything reading a saved node, a save or a map tag asks `ByAbbr`; map dealing asks
+  `WorldDef.DealtAs`. Why: one lookup served all three while the two sets of worlds were the same set.
+- **A builder branch keyed by a world code follows the world, not the kit** (caught before the first build). Symptom it
+  would have had: the band builder's mesa laid a Dark Wood slope when `realm["world"] == "KH"`; retagging the Dungeon set
+  to `KH` would have put a `ground.kh_slope` into the castle's high-ground map (two realm sets in one map), and the
+  per-world `PITS` table and the boss-arena skip were keyed the same way. Rule: key a builder's per-kit choices by the
+  kit (its slug, or data on its realm row: `shapes`, `key`), never by the world it is tagged for. Why: the world code
+  stood for the kit only while each world had one kit.
+
 ### The soul and the spawner's third kind — three caveats (v0.17.9, the `kh-souls` session, landed)
 
 - **A foe that leaves unbeaten must be dead before it is freed** (designed in). Symptom it would have had: a soul used

@@ -22,7 +22,7 @@ without breaking the second.
 | **Kernel Pop** | Corn × colonel | TheDeserted | Artillery / summoner | Lobs kernels that pop into popcorn AoE **when heated** — any fire source detonates them. Built-in duo synergy with Pomegraknight's everything. Ult "Butter Up": slicks the floor, foes slide through momentum. |
 | **Bobaba** | Tapioca pearl × witch | night-market world (§2) | Controller | Pearls are her Glow-like ammo; her straw fires them out and **sucks them back through enemies** (every shot hits twice — out and return). Spilled milk-tea puddles slow. |
 | **Mochizuki** | Mochi × ninja | Gui Lin or new moon world | Assassin | Stretch-dash that leaves a sticky trail; sticks to walls/ceilings (new movement verb); hits stack "Sticky" (single-timer buff model) slowing foes until they tear free. |
-| **Sir Shallot** | Shallot × musketeer | HollowCastle | Duelist | **Quantized shield:** 7 onion layers; each layer absorbs one hit entirely regardless of size (vs. our pool shields — a genuinely different defense). Losing a layer releases a tear-gas ring: foes' sight checks auto-miss for 2 s (plugs straight into the FOES sight FSM). |
+| **Sir Shallot** | Shallot × musketeer | Kingdom of Horror — the Hollow Castle (HollowCastle merged into it, v0.17) | Duelist | **Quantized shield:** 7 onion layers; each layer absorbs one hit entirely regardless of size (vs. our pool shields — a genuinely different defense). Losing a layer releases a tear-gas ring: foes' sight checks auto-miss for 2 s (plugs straight into the FOES sight FSM). |
 | **Maracoco** | Coconut × island shaman | new sea world (§2) | Support / rhythm | Abilities are stronger **on the beat** (visible metronome pulse). First character whose skill expression is timing, not aiming. Coconut-water heal doubles as a throwable puddle. |
 | **El Saguaro** | Cactus × mariachi | TheDeserted (native hero!) | Thorns tank | Needle spray BA; damage-reflect passive (mind overlap with Forgotten Kashaya — differentiate: he reflects *ranged*, Kashaya reflects melee); stores "water HP" as an over-heal battery drained by the desert sun. |
 | **Tofush** | Tofu × ghost | Kingdom of Horror | Tank / splitter | Soft body: immune to knockback (external impulses absorbed, not applied). Big hits **split him into cubes** the player briefly controls as a swarm; reassemble to heal. Silken vs. firm stance toggle (evasion vs. defense). |
@@ -60,7 +60,8 @@ numbers on old verbs, it's a skin, not a character.
 
 - **Per-world foe skins with one twist each** (crab/gull kits re-fleshed): VK candied
   crab (drops a heal orb but explodes sticky), TD sand gull (dash leaves a dust wall),
-  HC armored crab (soft-shell cone narrows to 30°), XX void crab (spawns *phantom*
+  KH castle armored crab (soft-shell cone narrows to 30°; HollowCastle's idea before the
+  two worlds merged in v0.17), XX void crab (spawns *phantom*
   babies that expire in 5 s).
 - **Elite prefixes** (registry-friendly: a modifier list on spawn, exactly like item
   passives): *Gilded* (2× loot, +1 level), *Inked* (hits blind your minimap),

@@ -22,7 +22,13 @@ They are deliberately easy: wide floors, clean jumps, one feature of the realm, 
 
 Every map is 48 cells wide so the undersea realm can lay its water in whole tiles, and
 obeys `RealmStyleBible.md` 8: sealed, three-row jumps, spawn nine cells from the west wall.
-The Dark Wood has no generated boss arena: PumpKing's castle (`build_maps.py`) is his.
+
+A realm builds every shape unless it names its own (`shapes`). The Kingdom of Horror is two
+kits since HollowCastle merged into it (v0.17, `KingdomOfHorror.gdd` 2.3): the Dark Wood
+builds its low ground and sea level, the Dungeon set - the castle district - its high ground,
+both tagged KH and named after the realm its fights are labelled, "Hollow Castle · ..."
+(`KingdomOfHorror.gdd` 2.1); its boss map is PumpKing's castle (`build_maps.py`). A map's id
+ends in its kit's key, which never moves (`dungeon_high_ground_hc`).
 """
 
 from __future__ import annotations
@@ -149,7 +155,8 @@ REALMS = [
     dict(world="BM", slug="wulin", realm="Wulin", canvas="#E4E9E8", sky=sky_wulin,
          floor="ground.bm_rock", mass="ground.bm_rock", ledge="platform.bm_roof_small",
          soft="softvolume.bm_bamboo_stalk", bite="hazard.bm_stakes", props=("deco.bm_lantern", "deco.bm_column")),
-    dict(world="HC", slug="dungeon", realm="Dungeon", canvas="#0E0D12", sky=sky_dungeon,
+    # The Kingdom of Horror's castle district: HollowCastle's kit until v0.17, high ground only.
+    dict(world="KH", key="hc", shapes=("high_ground",), slug="dungeon", realm="Hollow Castle", canvas="#0E0D12", sky=sky_dungeon,
          floor="ground.hc_brick", mass="ground.hc_basalt", ledge="platform.hc_plank",
          soft="softvolume.hc_cobweb", bite="hazard.hc_spikes", props=("deco.hc_pillar", "deco.hc_banner", "deco.hc_skulls")),
     dict(world="TD", slug="ghost_town", realm="Ghost Town", canvas="#F1E3C4", sky=sky_ghost_town,
@@ -158,7 +165,8 @@ REALMS = [
     dict(world="PL", slug="loongs_nest", realm="Loong's Nest", canvas="#0C1230", sky=sky_loongs_nest,
          floor="ground.ln_reef", mass="ground.ln_palace", ledge="platform.ln_shell",
          soft="softvolume.ln_kelp", bite="hazard.ln_urchin", props=("deco.ln_coral", "deco.ln_lantern", "deco.ln_column")),
-    dict(world="KH", slug="horror", realm="Dark Wood", canvas="#111B3D", sky=sky_dark_wood,
+    # The Kingdom's primary realm: the mire and the wood below; the castle holds its high ground.
+    dict(world="KH", shapes=("sea_level", "low_ground"), slug="horror", realm="Hollow Castle", canvas="#111B3D", sky=sky_dark_wood,
          floor="ground.kh_earth", mass="ground.kh_stone", ledge="platform.kh_branch",
          soft="softvolume.kh_bramble", bite="hazard.kh_trap", props=("deco.kh_lantern", "deco.kh_fence", "deco.kh_tree_b")),
     dict(world="TF", slug="forgotten", realm="Forgotten City", canvas="#0C0C22", sky=sky_forgotten,
@@ -252,8 +260,13 @@ def pit_forgotten(f, x0, x1, bed):             # swamp: the canal itself is a la
     f.stand("softvolume.tf_reeds", 44, bed - 6)    # and the east
 
 
-PITS = {"SL": pit_starfield, "BM": pit_wulin, "HC": pit_dungeon, "TD": pit_ghost_town,
-        "PL": pit_loongs_nest, "KH": pit_dark_wood, "TF": pit_forgotten}
+PITS = {"starfield": pit_starfield, "wulin": pit_wulin, "dungeon": pit_dungeon, "ghost_town": pit_ghost_town,
+        "loongs_nest": pit_loongs_nest, "horror": pit_dark_wood, "forgotten": pit_forgotten}
+
+
+def key(realm):
+    """What a map's id ends in: its kit's key, the world code it was born under."""
+    return realm.get("key") or realm["world"].lower()
 
 
 # ========================================================================= shapes
@@ -261,7 +274,7 @@ PITS = {"SL": pit_starfield, "BM": pit_wulin, "HC": pit_dungeon, "TD": pit_ghost
 def sea_level(realm):
     """A flat field with ledges one jump up: nothing to learn, somewhere to stand."""
     h, floor = 22, 19
-    m = Map(f"{realm['slug']}_sea_level_{realm['world'].lower()}", f"{realm['realm']} · Sea Level",
+    m = Map(f"{realm['slug']}_sea_level_{key(realm)}", f"{realm['realm']} · Sea Level",
             realm["world"], W, h, realm["canvas"], terrain="sea-level")
     m.spawn(SPAWN_X, floor)
     realm["sky"](m)
@@ -289,7 +302,7 @@ def sea_level(realm):
 def low_ground(realm):
     """A basin. You start on the west rim; the fight is in the pit."""
     h, rim, step, bed = 28, 19, 22, 25
-    m = Map(f"{realm['slug']}_low_ground_{realm['world'].lower()}", f"{realm['realm']} · Low Ground",
+    m = Map(f"{realm['slug']}_low_ground_{key(realm)}", f"{realm['realm']} · Low Ground",
             realm["world"], W, h, realm["canvas"], terrain="low-ground")
     m.spawn(SPAWN_X, rim)
     realm["sky"](m)
@@ -319,8 +332,8 @@ def low_ground(realm):
     f.fill(realm["floor"], 13, step, 15, bed - 1)         # one step down each side: 3 rows, a clean jump back
     f.fill(realm["floor"], W - 16, step, W - 14, bed - 1)
 
-    PITS[realm["world"]](f, x0, x1, bed)
-    if realm["world"] != "HC":                            # the dungeon's pit has its catwalk already
+    PITS[realm["slug"]](f, x0, x1, bed)
+    if realm["slug"] != "dungeon":                        # the dungeon's pit has its catwalk already
         ledge(f, realm, x0 + 6, step)                     # a ledge over the middle, level with the steps
     markers(f,
             respawns=((5, rim - 1), (42, rim - 1), (14, step - 1)),
@@ -333,19 +346,14 @@ def high_ground(realm):
     """A mesa: three terraces, each one clean jump, and a summit to hold."""
     h, floor = 28, 25
     t1, t2, top = floor - 3, floor - 6, floor - 9
-    slope = realm["world"] == "KH"                        # the Dark Wood has a slope block
-    m = Map(f"{realm['slug']}_high_ground_{realm['world'].lower()}", f"{realm['realm']} · High Ground",
+    m = Map(f"{realm['slug']}_high_ground_{key(realm)}", f"{realm['realm']} · High Ground",
             realm["world"], W, h, realm["canvas"], terrain="high-ground")
-    m.spawn(5 if slope else SPAWN_X, floor)               # (the slope starts where the others spawn)
+    m.spawn(SPAWN_X, floor)
     realm["sky"](m)
     back = m.farview("Scenery", (1.0, 1.0), grid=(W, h))
     dress(back, realm, [(2, floor), (41, floor), (24, top)])
 
     f = m.field()
-    if slope:
-        # Its mesa is climbed from the west on foot: three blocks, 12 m along and 6 m up,
-        # ending where the first terrace begins. Laid before the floor (RealmStyleBible 8).
-        f.slope("ground.kh_slope", 8, floor, 3, fill=realm["mass"], floor=floor - 1)
     f.fill(realm["mass"], 14, t1, 35, floor - 1)          # first terrace
     f.fill(realm["mass"], 20, t2, 31, t1 - 1)             # second
     f.fill(realm["mass"], 23, top, 28, t2 - 1)            # the summit
@@ -374,7 +382,7 @@ def boss_arena(realm):
     """
     h, floor = 28, 25
     stair, top = floor - 3, floor - 6
-    m = Map(f"{realm['slug']}_boss_arena_{realm['world'].lower()}", f"{realm['realm']} · Boss Arena",
+    m = Map(f"{realm['slug']}_boss_arena_{key(realm)}", f"{realm['realm']} · Boss Arena",
             realm["world"], W, h, realm["canvas"], goals=("boss",), hardship=(4,))
     m.spawn(SPAWN_X, floor)
     realm["sky"](m)
@@ -406,8 +414,8 @@ def plan():
     """(file stem, builder, realm) for every map this script owns."""
     for realm in REALMS:
         for shape, build in SHAPES:
-            if shape == "boss_arena" and realm["world"] == "KH":
-                continue                                   # his castle is the Dark Wood's boss map
+            if shape not in realm.get("shapes", (shape,)):
+                continue                                   # a realm that names its shapes builds only those
             yield f"{realm['slug']}_{shape}", build, realm
 
 

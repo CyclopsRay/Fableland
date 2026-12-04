@@ -1,9 +1,9 @@
 {
   "Version": 3,
   "Id": "dungeon_high_ground_hc",
-  "Name": "Dungeon · High Ground",
-  "World": "HC",
-  "Worlds": ["HC"],
+  "Name": "Hollow Castle · High Ground",
+  "World": "KH",
+  "Worlds": ["KH"],
   "HardshipLevels": [],
   "Goals": ["claim", "protect", "destroy", "slaughter"],
   "Terrain": "high-ground",

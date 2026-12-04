@@ -169,7 +169,7 @@ public partial class RunState : Node
             error = "Save slot is out of range.";
             return false;
         }
-        if (WorldDef.ByAbbr(homeAbbr) == null)
+        if (WorldDef.InPool(homeAbbr) == null)     // a retired world is no place to start
         {
             error = $"There is no world '{homeAbbr}' to start in.";
             return false;
@@ -260,7 +260,7 @@ public partial class RunState : Node
         Seed = seed;
         Rng = new DetRandom(seed);
         _worldPool = WorldDef.PoolAbbrs();
-        HomeWorld = WorldDef.ByAbbr(homeAbbr)?.Abbr ?? MapGenerator.PomegraknightHome;
+        HomeWorld = WorldDef.InPool(homeAbbr)?.Abbr ?? MapGenerator.PomegraknightHome;
         Graph = MapGenerator.Generate(seed, HomeWorld, WorldDef.Resolve(_worldPool));
         RebuildNodeIndex();
 

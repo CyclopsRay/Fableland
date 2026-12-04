@@ -62,7 +62,7 @@ public static class VfxTable
         ["VK"] = Realm("watercolour"),
         ["SL"] = Realm("poster"),
         ["BM"] = Realm("ink"),
-        ["HC"] = Realm("realism"),
+        ["HC"] = Realm("realism"),          // the Kingdom of Horror's castle district (its tile set's Medium, v0.17)
         ["TD"] = Realm("linocut"),
         ["PL"] = Realm("gongbi"),
         ["KH"] = Realm("scratchboard"),

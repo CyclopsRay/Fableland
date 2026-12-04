@@ -1,7 +1,8 @@
 # Kingdom of Horror — the Hollow Castle (realm GDD v0.1)
 
-> **Status (v0.17.9, 2026-12-04): the soul, the obstacles and the castle's gatehouse are built as plain shapes (§4–§8). The
-> merge of the two worlds (§2) and the art (§10) are not yet.** The owner's v0.17 brief and their sixteen answers
+> **Status (v0.17.12, 2026-12-04): the soul, the obstacles and the castle's gatehouse are built as plain shapes (§4–§8);
+> the two worlds are merged and named by one scheme (§2, §2.1). The art is painted and is being cut and applied
+> (§10; `KingdomOfHorrorMaps.gdd`).** The owner's v0.17 brief and their sixteen answers
 > (`Docs/_handoff/lead/v017_horror_castle.md`; the answers word for word are in §13). Each section says "built vX" once
 > it lands; until then `FOES.gdd`, `MapGDD.md` and the style bible still describe the game as it is.
 
@@ -16,7 +17,7 @@ apart from every other realm is that its map fights back: **vines** and **haunte
 the way and strike whoever touches them, and **souls** fly through everything in the high places and haunt. Both get
 worse with the foe level, the way the Vanilla Kingdom's crab and gull do.
 
-## 2. The world: one realm from two
+## 2. The world: one realm from two — *built v0.17.12*
 
 ### 2.1 Names
 - **World:** the **Kingdom of Horror** (`KH`), PumpKing's home, as before.
@@ -24,6 +25,21 @@ worse with the foe level, the way the Vanilla Kingdom's crab and gull do.
   protagonist and no boss of its own, so nothing is orphaned.
 - **Fights there are labelled "Hollow Castle"**: *the Hollow* is the swamp and the wood below, *the Castle* the haunted
   house above.
+
+**The naming scheme** (the owner, 2026-12-04: "Sure standardize the naming scheme"; applied by `kh-merge`). One name for
+each thing, wherever it shows:
+
+| Thing | Name | Shows in |
+|---|---|---|
+| The world | **Kingdom of Horror** (`KH`) | the run map, the save book, the dictionary, Testing |
+| Its realm in combat — every fight | **Hollow Castle** | map names, `MapGDD.md` §2.2, the style bible |
+| Its districts, by altitude (§2.2) | **the Mire** (low ground) and **the Wood** (sea level), together **the Hollow**; **the Castle** (high ground); **PumpKing's Castle** (its 4-1) | the concepts and layers (`KHC-KH-MIRE`, `-WOOD`, `-CASTLE`), the kit's areas |
+| Its tile sets | **"Hollow Castle: the Hollow"** (`kh`) and **"Hollow Castle: the Castle"** (`hc`); in the palette "Kingdom of Horror · the Hollow" and "· the Castle". A set added for this world is named "Hollow Castle: the …" after its district | the editor's palette, the map browser's chips and badges |
+| Its plain and old showcase maps | **"Hollow Castle · …"** + the band or the title ("Hollow Castle · Low Ground", "Hollow Castle · The Hollow Gaol"), as every realm's plain maps are "Starfield · Sea Level" | the map browser, Testing |
+| Its designed maps (the new pool) | the bare title ("The Drowned Path"), as the Vanilla Kingdom's designed pool | idem |
+| The two old kits, until the repaint | the Dark Wood kit (`kh`) and the Dungeon kit (`hc`): names in art docs and tools only | `RealmStyleBible.md`, `Tools/realm_art/` |
+| Keys that never move | set ids `kh` and `hc`, map ids (`horror_*_kh`, `dungeon_*_hc`), file names, art folders | map data, a player's own copies of maps |
+| The retired world | **HollowCastle** (`HC`), met only in a run saved before v0.17; the castle's music keeps the name "The Hollow Castle" | old saves, `MusicProfiles` |
 
 ### 2.2 Districts and altitude
 The run map gives every fight an altitude (`MapGDD.md` §2.1). In this world altitude is the place:
@@ -145,8 +161,8 @@ the painting. Until its picture exists it is a plain shape drawn by code.
 - **`sight.fromLevel`, the level its chase starts at, is the soul's own number**, the one exception to unlock levels
   living in `Shared/FoeLevels.json` (the lead's ruling; T60 §3).
 - **The mix** is `Data/Balance/Shared/FoeMix.json`, read by the map's world; a map that names a soul weight sets its whole
-  mix itself. A soul uses any enemy marker except a nest kept for another foe. HollowCastle's `dungeon_*` maps spawn no
-  souls until the merge makes them the Kingdom's.
+  mix itself. A soul uses any enemy marker except a nest kept for another foe. The castle district's `dungeon_*` maps were
+  HollowCastle's and spawned no souls; since the merge (kh-merge) they are tagged `KH` and spawn the Kingdom's mix.
 - **Slaughter:** a soul that was used up is owed to its wave: one more foe arrives for it.
 - **The swell** is drawn as a ring closing from the blast's real reach.
 
@@ -299,7 +315,8 @@ these"); the haunt's 15 damage and the scope's 8 m at level 2 are the lead's, ad
 4. Code cuts the kit; five maps: one per altitude, a showcase, PumpKing's castle.
 
 Pictures on Tripo first (240 credits on 2026-12-04, twelve pictures: all spent by v0.17.11), then GPT Image 2.5 through
-the API, **up to $5** (the owner; $1.26 spent by v0.17.11). The kit's pictures as painted: `KingdomOfHorrorMaps.gdd` §4.2. No Rika credits planned: vines grow and souls float by code.
+the API, **up to $5** (the owner; $1.26 spent by v0.17.11, $0.86 more on the fine-grained sheets of
+`KingdomOfHorrorMaps.gdd` §4.3). The kit's pictures as painted: `KingdomOfHorrorMaps.gdd` §4.2. No Rika credits planned: vines grow and souls float by code.
 
 ## 11. Build order
 The owner: code and art side by side; Opus sessions write the code, the lead owns the look.
@@ -341,4 +358,6 @@ on seven worlds and wakes a save that holds HollowCastle.
 | 2026-12-04 | Code and art side by side | `hc-parallel`: option A |
 | 2026-12-04 | The lead's thirteen smaller calls stand | `hc-calls`: "All fine". Two are overtaken by the answers above: souls are not dealt by a zone, and the castle's two souls are the half-health arrivals |
 | 2026-12-04 | The colour key is B, witch green | the owner, in chat, on the sheet `KHC-KH-KEYS-A`: "b" |
+| 2026-12-04 | One naming scheme for the realm (§2.1); other realms are left as they are | the owner, in the `kh-merge` session: "Sure standardize the naming scheme and don't need to implement other realms yet." |
+| 2026-12-04 | More assets, fine-grained, while the budget lasts | the owner, same message: "If we have credits try to fine grainedly generate other assets" — seventeen piece sheets, $0.86 (`KingdomOfHorrorMaps.gdd` §4.3) |
 | 2026-12-04 | *The lead's, to confirm:* chasing is aggro from level 2 (§3); a haunt deals 15; Kingdom of Horror maps spawn crab 50, soul 50 (§7.1); two hoardings inside the gatehouse (§8) | read from the answers, flagged to the owner |

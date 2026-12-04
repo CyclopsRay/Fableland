@@ -130,10 +130,14 @@ public static class CombatMapCatalog
     /// <summary>The selection rule over two explicit folders (the user's first, so its copies
     /// win). <see cref="SelfTest"/> points it at scratch folders. A null
     /// <paramref name="hardship"/> or <paramref name="terrain"/> does not filter on it — zone 6,
-    /// which has neither a level any map is authored for nor an altitude.</summary>
+    /// which has neither a level any map is authored for nor an altitude. A retired world's
+    /// fights are dealt the maps of the world it became part of (<see cref="WorldDef.DealtAs"/>:
+    /// a saved run's HollowCastle plays on the Kingdom of Horror's), so no map is tagged for
+    /// one.</summary>
     private static List<CombatMapSelection> CandidatesIn(string userDirectory, string builtInDirectory,
         string world, int? hardship, string goal, string terrain)
     {
+        world = WorldDef.DealtAs(world);
         var candidates = new List<CombatMapSelection>();
         var seenIds = new HashSet<string>();
         if (userDirectory != null)
@@ -384,12 +388,27 @@ public static class CombatMapCatalog
             Ship("a-high-lv2", "VK", CombatMapTerrain.High, CombatMapGoals.Claim, 2);
             Ship("b-low", "VK", CombatMapTerrain.Lowground, CombatMapGoals.Claim);
             Ship("c-throne", "VK", "*", CombatMapGoals.Boss, 4);
-            Ship("d-elsewhere", "HC", "*", CombatMapGoals.Claim);
+            Ship("d-elsewhere", "SL", "*", CombatMapGoals.Claim);
             Check(Worn("VK", CombatMapGoals.Claim) == "a-high-lv2,b-low", "zone 6 is dealt a world's maps of any band and any level — and only that world's, and no boss arena");
             Check(Worn("VK", CombatMapGoals.Boss) == "c-throne", "zone 6's core is dealt the world's boss arena");
             Check(Worn("VK", CombatMapGoals.Protect) == "", "zone 6 still matches the mission");
             int outerLv5 = CandidatesIn(null, swallowed, "VK", 5, CombatMapGoals.Claim, CombatMapTerrain.SeaLevel).Count;
             Check(outerLv5 == 0, "the outer rule is unchanged: it still filters on band and level");
+
+            // A retired world (KingdomOfHorror.gdd §2.4): a saved run's HollowCastle is dealt the
+            // Kingdom of Horror's maps, by altitude as ever; a map tagged for it is dealt nowhere.
+            Ship("e-castle", "KH", CombatMapTerrain.High, CombatMapGoals.Claim);
+            Ship("f-gaol", "HC", CombatMapTerrain.High, CombatMapGoals.Claim);
+            string Outer(string world, string terrain)
+            {
+                var ids = new List<string>();
+                foreach (CombatMapSelection c in CandidatesIn(null, swallowed, world, 2, CombatMapGoals.Claim, terrain)) ids.Add(c.Document.Id);
+                return string.Join(",", ids);
+            }
+            Check(Outer("HC", CombatMapTerrain.High) == "e-castle" && Outer("KH", CombatMapTerrain.High) == "e-castle",
+                "a retired world's high ground is dealt the high ground of the world it became part of, and nothing tagged for itself");
+            Check(Outer("HC", CombatMapTerrain.Lowground) == "" && Worn("HC", CombatMapGoals.Claim) == "e-castle",
+                "a retired world is dealt by altitude like its world, and zone 6 wearing it wears that world's maps");
         }
         catch (Exception e)
         {

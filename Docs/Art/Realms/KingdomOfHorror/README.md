@@ -46,6 +46,23 @@ change those and run the tool; do not edit this page by hand.
 | [`components/KHC-KH-VINE.jpg`](components/KHC-KH-VINE.jpg) | `KHC-KH-VINE` | Free sheet, the haunted vine's parts on chroma green — two stem segments that stack (slim and thick), a root clump, a curled tip, a cut stump, thorn clusters. Hot magenta-pink: the realm's one colour of danger. | `KHC-KH-MIRE-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHC-KH-WILD-PIECES.jpg`](components/KHC-KH-WILD-PIECES.jpg) | `KHC-KH-WILD-PIECES` | Free sheet, the wood's and the mire's scenery — a whole crooked tree with no face, a dead tree with hanging moss, a stump, a pumpkin lantern on a pole, mushrooms, a gravestone, lily pads. | `KHC-KH-WOOD-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHC-KH-PUMPKIN.jpg`](components/KHC-KH-PUMPKIN.jpg) | `KHC-KH-PUMPKIN` | Free sheet, the obstacle's pumpkin on magenta — growing, ripening, ripe with a hot pink face (danger), flying, and smashed. | `KHC-KH-WOOD-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-GRAVES.jpg`](components/KHC-KH-GRAVES.jpg) | `KHC-KH-GRAVES` | Variants of the gravestone: five blank stones of different shapes, crooked and mossy. | `KHC-KH-WOOD-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-LANTERNS.jpg`](components/KHC-KH-LANTERNS.jpg) | `KHC-KH-LANTERNS` | Lights of the wood, all scenery, lit orange: two pumpkin-lantern poles, an iron lantern on a post, candles on a stone. | `KHC-KH-WOOD-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-MIRE-REEDS.jpg`](components/KHC-KH-MIRE-REEDS.jpg) | `KHC-KH-MIRE-REEDS` | The mire's water's edge: three clumps of reeds and cattails, a flat mossy stone to stand on, a low mossy rock. | `KHC-KH-MIRE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-MIRE-TREES.jpg`](components/KHC-KH-MIRE-TREES.jpg) | `KHC-KH-MIRE-TREES` | Variants of the mire's dead tree: three dead swamp trees, each whole, with moss. | `KHC-KH-MIRE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-STUMPS.jpg`](components/KHC-KH-STUMPS.jpg) | `KHC-KH-STUMPS` | Fallen wood: a stump with mushrooms, a split stump, a fallen log, an arch of roots. | `KHC-KH-WOOD-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-WOOD-TREES.jpg`](components/KHC-KH-WOOD-TREES.jpg) | `KHC-KH-WOOD-TREES` | Variants of the wood's tree, none with a face: three crooked trees of different heights and shapes, each whole from roots to twigs. | `KHC-KH-WOOD-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-CASTLE-BRIDGE.jpg`](components/KHC-KH-CASTLE-BRIDGE.jpg) | `KHC-KH-CASTLE-BRIDGE` | Stone pieces to cross the lava and stand on: a bridge section that repeats sideways (one arch, paved top), its end pier, a balcony on corbels. | `KHC-KH-CASTLE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-CASTLE-FIRE.jpg`](components/KHC-KH-CASTLE-FIRE.jpg) | `KHC-KH-CASTLE-FIRE` | The castle's fire pieces: the dragon-head spout from the side and from the front, mouth empty; the cauldron of lava on three chains; a brazier. | `KHC-KH-CASTLE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-CASTLE-HANGINGS.jpg`](components/KHC-KH-CASTLE-HANGINGS.jpg) | `KHC-KH-CASTLE-HANGINGS` | What hangs on the castle's walls: two crimson banners, two wall torches, an iron chain with a hook. | `KHC-KH-CASTLE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-CASTLE-KEEP.jpg`](components/KHC-KH-CASTLE-KEEP.jpg) | `KHC-KH-CASTLE-KEEP` | Big castle buildings, each whole: the keep with its cluster of cone roofs, and a small round corner turret. | `KHC-KH-CASTLE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-CASTLE-WINDOWS.jpg`](components/KHC-KH-CASTLE-WINDOWS.jpg) | `KHC-KH-CASTLE-WINDOWS` | The castle's windows, flat from the front, each in its stone frame: arched and round lit orange, an arrow slit, a barred one, one with a broken shutter. | `KHC-KH-CASTLE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-MIRE-PLANTS.jpg`](components/KHC-KH-MIRE-PLANTS.jpg) | `KHC-KH-MIRE-PLANTS` | Small swamp plants: two mushroom clusters, lily pads with a white flower, a tuft of swamp grass, a strand of hanging moss. | `KHC-KH-MIRE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-CASTLE-WALLS.jpg`](components/KHC-KH-CASTLE-WALLS.jpg) | `KHC-KH-CASTLE-WALLS` | Variants for substitution of the castle's wall block (RealmRepaintPipeline §10.6b), from the lead's pieces sheet so the stone matches: six square blocks of one size — plain, cracked, mossy, a barred vent, an iron ring, stones missing. | `KHC-KH-CASTLE-PIECES` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-GRAVES-B.jpg`](components/KHC-KH-GRAVES-B.jpg) | `KHC-KH-GRAVES-B` | More variants of the graveyard's stones: six blank markers of different shapes, crooked and mossy. | `KHC-KH-WOOD-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-MIRE-STONES.jpg`](components/KHC-KH-MIRE-STONES.jpg) | `KHC-KH-MIRE-STONES` | Things that stand in the mire's water (§10.6b): six mossy stones and stumps, the flat ones with pale moss tops to stand on. | `KHC-KH-MIRE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-MIRE-TREES-B.jpg`](components/KHC-KH-MIRE-TREES-B.jpg) | `KHC-KH-MIRE-TREES-B` | Variants for substitution of the dead swamp tree, things that stand in the mire's water (§10.6b): six, each whole, each on its waterline. | `KHC-KH-MIRE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHC-KH-WOOD-TREES-B.jpg`](components/KHC-KH-WOOD-TREES-B.jpg) | `KHC-KH-WOOD-TREES-B` | More variants of the wood's tree, none with a face: six, each whole from roots to twigs. | `KHC-KH-WOOD-A` | GPT Image 2.5 Sunburst | for review |
 
 ## The backdrop's layer set
 
@@ -73,7 +90,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-30 images generated for this realm since the pick, 240 credits and $1.26 on OpenAI's API. Every prompt as typed, the model, the day and
+47 images generated for this realm since the pick, 240 credits and $2.12 on OpenAI's API. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere
