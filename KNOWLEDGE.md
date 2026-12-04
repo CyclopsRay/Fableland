@@ -200,6 +200,25 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The soul and the spawner's third kind — three caveats (v0.17.9, the `kh-souls` session, landed)
+
+- **A foe that leaves unbeaten must be dead before it is freed** (designed in). Symptom it would have had: a soul used
+  up by its haunt could still be struck later in the same physics frame (it is only freed at the frame's end), die, raise
+  `death`, count as a kill and leave a Last Breath. Rule: leave through `BaseFoe.UseUp(action)`, which marks the foe dead
+  first (no hit lands, no second exit), raises its own cue and not `death`, skips `OnDeath` and the husk, and raises
+  `UsedUp` for whoever counts kills. Never `QueueFree` a living foe and call it gone. Why: `QueueFree` defers to the end of
+  the frame; everything that reads `_dead` (hits, hazards, executes) still sees a living foe until then.
+- **An arena mission ticks in `_Process`: a check that waits physics ticks under a speed-up may wait no frame at all**
+  (found in SoulCheck; a cousin of v0.15.16's). Symptom: "a used-up soul is owed to its wave" failed one run in two: the
+  check waited three physics ticks for the owed foe, saw none, killed the wave, and the owed foe arrived after. A
+  fighter's 1 s stun, timed in physics ticks, read 0.95 s. Rule: wait for the state (`Until(…)`), never a count of ticks,
+  for anything `_Process` does (the mission's Tick, a fighter's timers); time a `_Process` timer in process deltas and
+  allow two frames. Why: at 8× the engine runs up to eight physics steps a frame, so a few physics ticks can pass with no
+  `_Process` between them.
+- **A map's foe table may be all souls: its validity is the sum of three weights** (designed in). Rule: `MapJson` drops an
+  entry only when crab + seagull + (soul or 0) ≤ 0 or a weight is negative. Why: the old rule (crab + seagull ≤ 0) would
+  have dropped a "soul 100" table without a word and fallen back to the world's mix.
+
 ### The Kingdom of Horror's obstacles — five caveats (v0.17.8, the `kh-vines` session, landed; the owner's "obstacles" brief)
 
 - **A taller building in front hides what a perch saw.** Symptom: BossFightCheck failed "a player standing still within

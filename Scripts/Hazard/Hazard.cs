@@ -73,6 +73,7 @@ public abstract partial class Hazard : Area2D
     private void OnBodyEntered(Node2D body)
     {
         if (body is not CharacterController && body is not BaseFoe) return;
+        if (body is BaseFoe { FeelsTheMap: false }) return;   // the soul: no terrain, no tick, no tick cue
         _timers[body] = 0f;   // tick immediately on first contact
     }
 

@@ -24,6 +24,7 @@ public static class BalanceRegistry
     {
         new("Crab", "CrabFoe", "res://Scenes/Foes/CrabFoe.tscn", CrabNumbers.Path, typeof(CrabNumbers)),
         new("Seagull", "SeagullFoe", "res://Scenes/Foes/SeagullFoe.tscn", SeagullNumbers.Path, typeof(SeagullNumbers)),
+        new("Soul", "SoulFoe", "res://Scenes/Foes/SoulFoe.tscn", SoulNumbers.Path, typeof(SoulNumbers)),
     };
 
     /// <summary>Bosses outside <see cref="BossTable"/> that are foe-shaped bodies: the placeholder
@@ -49,6 +50,7 @@ public static class BalanceRegistry
             {
                 new(SharedFighterNumbers.Path, typeof(SharedFighterNumbers), "shared", "Fighter"),
                 new(FoeLevelsNumbers.Path, typeof(FoeLevelsNumbers), "shared", "FoeLevels"),
+                new(FoeMixNumbers.Path, typeof(FoeMixNumbers), "shared", "FoeMix"),
             };
             foreach (ProtagonistNumbersRow row in CharacterTable.Protagonists)
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "protagonist", row.Id));

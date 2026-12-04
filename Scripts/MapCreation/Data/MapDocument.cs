@@ -185,12 +185,17 @@ public static class CombatMapTerrain
     public const string Lowground = "low-ground";
 }
 
-/// <summary>Weighted crab/seagull composition for one hardship level (0 = map default).</summary>
+/// <summary>Weighted crab/seagull/soul composition for one hardship level (0 = map default).</summary>
 public sealed class FoeComposition
 {
     public int Level { get; set; }
     public int CrabWeight { get; set; } = 60;
     public int SeagullWeight { get; set; } = 40;
+    /// <summary>The soul's weight (KingdomOfHorror.gdd §7.1). Absent (every map written before souls):
+    /// the map's world decides the whole mix (<c>Data/Balance/Shared/FoeMix.json</c>). Never written
+    /// when absent, so a map saved again stays as it was.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? SoulWeight { get; set; }
 }
 
 /// <summary>Grid-Y eligibility rules for map-authored foe spawn tiles.</summary>

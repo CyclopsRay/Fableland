@@ -56,6 +56,8 @@ public static class VfxTable
         ["crab"] = Look("watercolour", "ec7a3c", "a8431f", "ffe9c9"),
         ["seagull"] = Look("watercolour", "f1ece0", "9aa4ad", "fffbf0"),
         ["boss_crab"] = Look("watercolour", "d9503a", "7e2218", "ffe2b8"),
+        // The Kingdom of Horror's soul (KingdomOfHorror.gdd §4, §10.1: "Souls glow pale cyan"), in its home's medium.
+        ["soul"] = Look("scratchboard", "c4f5ff", "4fb6cc", "f4ffff"),
         // Worlds — the arena's medium (the tag of flow/arena.enter).
         ["VK"] = Realm("watercolour"),
         ["SL"] = Realm("poster"),
@@ -245,6 +247,13 @@ public static class VfxTable
 
     private static readonly VfxDef SoftExitDefault = Crossing("soft_exit", VfxArchetype.Rustle, VfxElement.Leaf, exit: true);
     private static readonly VfxDef SoftEnterDefault = Crossing("soft_enter", VfxArchetype.Rustle, VfxElement.Leaf, exit: false);
+
+    /// <summary>The soul's blast, to exactly its radius, in smoke (as PumpKing's soul leaving).</summary>
+    private static readonly VfxDef SoulBlastDef = new()
+    {
+        Id = "soul_blast", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Smoke,
+        Priority = VfxPriority.Critical, ScaleJitter = 0f, Variants = 3, Flags = VfxFlags.Big,
+    };
 
     public static readonly CueTable<VfxDef> Cues = new CueTable<VfxDef>()
         // ── bodies (Feedback.gdd §6.2): one "any" row serves every body ─────────
@@ -592,6 +601,12 @@ public static class VfxTable
             ScaleJitter = 0f, Variants = 3, Flags = VfxFlags.Big,
             ByTag = new[] { ("soul", new VfxDef { Id = "blast_soul", Archetype = VfxArchetype.Burst, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Smoke, Priority = VfxPriority.Critical, ScaleJitter = 0f, Variants = 3, Flags = VfxFlags.Big }) },
         })
+
+        // ── The soul (KingdomOfHorror.gdd §4): it sinks into its victim; its one blast, both skills' ──
+        .Add("soul", "haunt", new VfxDef { Id = "soul_haunt", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Scale = 1.6f, Element = VfxElement.Smoke, Priority = VfxPriority.Confirm, Flags = VfxFlags.Reverse })
+        .Add("soul", "swell", new VfxDef { Id = "soul_swell", Archetype = VfxArchetype.Ring, SizeFrom = VfxSizeFrom.CueSize, Element = VfxElement.Danger, OwnerColours = false, Priority = VfxPriority.Critical, Flags = VfxFlags.Reverse })   // its blast's reach, closing in
+        .Add("soul", "s1.breath", SoulBlastDef)
+        .Add("soul", "s2.burst", SoulBlastDef)
 
         // ── Pixolotl, pixel art (v0.15; Shift's rows are pixo-rewind's) ───────────
         .Add("pixolotl", "ba.volley", new VfxDef

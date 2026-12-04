@@ -13,7 +13,7 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.17.7 (2026-12-04)
+## 0. Start here — v0.17.9 (2026-12-04)
 
 *The owner's v0.17 brief (2026-12-04): "In this version, we need to fix the UI bugs, and make sure everything
 works well" — the map editor's tools, the HUD's skill labels and cooldowns, buildings and plants that blocked
@@ -33,14 +33,23 @@ v0.17.0. §0a is the v0.15–v0.16 line, §0b v0.14, §0c v0.13; §1 onward is o
   - **Readings of mine the owner has been told and may overrule** (GDD §13, last row): chasing is the soul's aggro from
     level 2, its explosions its skills at 4 and 6; vines evolve after 25 s; a haunt deals 15; the Kingdom's maps spawn
     crab 50, soul 50; two hoardings (5 m, 10 m) inside the gatehouse.
-  - **Running (started 2026-12-04, Opus 5.5 as the owner asked, each in its own worktree cut from the lead branch,
-    unversioned commits and a hand-off):** `kh-vines` (`local_434a99cc-6551-4c19-ac04-e48a20f07177`, branch
-    `claude/kh-vines-fa33e3`): the vine, the tree, the shared pumpkin, the Vine Zone, the castle's gatehouse.
-    `kh-souls` (`local_ac1b19f9-ba2b-41ec-a79c-471714426e32`, branch `claude/kh-souls-50f6c6`): the soul and the
-    spawner's third kind. **Held back for the usage window: `kh-merge`** (the two worlds into one); its brief is in
-    `Docs/_handoff/lead/v017_horror_castle.md` §5, to start once the first two have landed.
-  - **Landing them:** `--no-ff` with a version bump each; both add rows to `BalanceRegistry` and `DictionaryRegistry` and
-    move DictionaryCheck's counts; check that a soul passes a vine once both are in.
+  - **Landed (2026-12-04), both built by Opus 5.5 sessions as plain shapes drawn by code:**
+    - **v0.17.8, the obstacles** (`kh-vines`, branch `claude/kh-vines-fa33e3`): `Scripts/Obstacles/`, the Vine Zone, two
+      library kinds with their settings behind ⚙, `Data/Balance/Obstacles/`, and PumpKing's castle with its 15 m
+      gatehouse, the gate's vine, hoardings inside and a slow vine on the second terrace. `ObstacleCheck` (304).
+    - **v0.17.9, the soul** (`kh-souls`, branch `claude/kh-souls-50f6c6`): `SoulFoe`, the spawner's third kind, the world
+      mix in `Data/Balance/Shared/FoeMix.json` (the Kingdom: crab 50, soul 50). `SoulCheck` (72).
+    - Their hand-offs (every decision and measurement) are `Docs/_handoff/kh-vines.md` and `kh-souls.md`; the GDD's
+      as-built notes are §4.1 and §8.1. Both sessions are idle and kept (`local_434a99cc-…`, `local_ac1b19f9-…`).
+  - **Not started: `kh-merge`** (the two worlds into one, GDD §2), held for the usage window; its brief is in
+    `Docs/_handoff/lead/v017_horror_castle.md` §5. It also gives the castle district its souls (the `dungeon_*` maps are
+    still world `HC`, which has no row in the mix).
+  - **Told to the owner, theirs to decide:** a random Fruit pumpkin lands within about 2.6 m of its vine at the Black
+    Prison's 9–13 m/s (an aimed one flies as fast as its arc needs, up to about 36 m/s); from the tall tower BOSS
+    PumpKing's heads now reach only the gatehouse's top, and the climb is reached from his low perch on the gatehouse.
+  - **Open in the build:** no shipped map paints a Vine Zone yet (the five new maps will); Pixolotl's rewind does not
+    wind an obstacle back; an obstacle does not ride a moving object; the obstacles' cues fall back to a foe's; the
+    editor's ⚙ does not offer `soul` for a nest, and `MapContentCheck` does not check a soul weight.
   - **Art (the lead owns the look; the lock is GDD §10.1).** The recipe is `Tools/realm_art/kh_concept_prompts.json`;
     the pictures are in `Docs/Art/Realms/KingdomOfHorror/concept/`. The owner picked **key B, witch green**, from the
     four keys of `KHC-KH-KEYS-A` ("b"). Painted from it on Tripo: `KHC-KH-REALM-B` (the whole kingdom full size, the
@@ -101,7 +110,7 @@ v0.17.0. §0a is the v0.15–v0.16 line, §0b v0.14, §0c v0.13; §1 onward is o
     inks or be painted from them.
   - Tile kinds in the library: a click paints (the old palette's way), a drag still places one freely as an object.
   - The zones' places (in `build_vk_maps.cloud_zones` calls): open sky within a jump of each map's high places.
-- **Where:** the lead branch `claude/v0-15-protagonist-perf-737039` (worktree of the same name) = v0.17.7, on top of
+- **Where:** the lead branch `claude/v0-15-protagonist-perf-737039` (worktree of the same name) = v0.17.9, on top of
   v0.17.0. `main`, `LocalTimeScale` and origin are at v0.17.0 `c4f216a` (the v0.17 UI branch
   `claude/v0-16-ui-bugs-features-d9bf9e`, pushed); push only on the owner's word (a plain `git merge --ff-only` in the
   main checkout: this line touches neither `project.godot` nor the owner's untracked art).
@@ -113,13 +122,15 @@ v0.17.0. §0a is the v0.15–v0.16 line, §0b v0.14, §0c v0.13; §1 onward is o
 - **Open from v0.17:** the owner's eye on the labels and the HUD badge; labels for the basic attack, ultimate and
   arrival (still `[]`); rule zones for the realms with no cloud art; `AGENTS.md` lags `CLAUDE.md`'s verify list. Asked 2026-12-04: whether
   Testing (DBG → TEST, debug builds only; built v0.13.4) stays under DBG or gets an icon of its own.
-- **Checks at v0.17.2** (v0.17.3–7 add documents and concept pictures only; scratch HOME, headless, one at a time; all 22 green): build 0 warnings, 0 errors; the law
-  holds (`dictionary.py check`, 47 files); DictionaryCheck 2173, 0 errors, 0 warnings; BalanceCheck 169; HudCheck 35;
-  MainPageCheck clean; BossFightCheck 492; CleopastarCheck 68; PixolotlAnimCheck 264; PixolotlKitCheck 75; PomeCheck 27;
-  SaveBookCheck 116; AudioCheck 1206; FeedbackCheck 246; VfxCheck 1750; ColliderStudioCheck 27; MapContentCheck 4102;
-  ObjectEditorCheck 108; FlowCheck 100; RealmCheck 44; RecruitShelterCheck 418; RunWalkCheck 2163; Zone6Check 115;
-  TestingCheck 90.
-- **Usage:** v0.17.0 was one Opus chat with no sessions; v0.17.1–2 the v0.16 lead chat and its `dictionary` session.
+- **Checks at v0.17.9** (scratch HOME, headless, one at a time; all 24 green): build 0 warnings, 0 errors; the law
+  holds (`dictionary.py check`); SoulCheck 72; ObstacleCheck 304; BalanceCheck 193 (27 files); DictionaryCheck 50
+  entries, 2391 checks, 0 errors, 0 warnings; HudCheck 35; MainPageCheck clean; BossFightCheck 492; CleopastarCheck 68;
+  PixolotlAnimCheck 264; PixolotlKitCheck 75; PomeCheck 27; SaveBookCheck 116; AudioCheck 1236; FeedbackCheck 248;
+  VfxCheck 1851; ColliderStudioCheck 27; MapContentCheck 4109; ObjectEditorCheck 111; FlowCheck 100; RealmCheck 44;
+  RecruitShelterCheck 418; RunWalkCheck 2163; Zone6Check 115; TestingCheck 90.
+- **Usage:** v0.17.0 was one Opus chat with no sessions; v0.17.1–2 the v0.16 lead chat and its `dictionary` session;
+  v0.17.3–9 the same lead chat (Fable) with two Opus sessions. On 2026-12-04 at about 17:20 local the 5-hour window
+  stood at 73 % with the weekly reset a few hours away, so the third session was held.
 
 ## 0a. The v0.15 and v0.16 line as it landed (2026-12-02 → 12-03; it opened as "Start here — v0.16.10")
 

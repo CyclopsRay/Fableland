@@ -1015,7 +1015,7 @@ def _castle_gatehouse(doc):
     props, shape = vine_props("up", 4, 1, "slow")               # a first lesson, on the second terrace's ledge
     metre_object(field, "terrace_vine", "kh.haunted_vine", 39.5, 64, props, shape)
 
-    metre_put(metre_layer(doc, "Wood"), "deco.kh_gate", x0 + 1, bailey - 10)   # the gate, seen through the passage
+    # No painted gate behind the passage (the lead, v0.17.9): seen through an open passage it read as shut doors.
     metre_put(metre_layer(doc, "Lights"), "deco.kh_balustrade", x0, top - 2)
     metre_put(metre_layer(doc, "Foreground"), "deco.kh_window", x0 + 4, top + 2)   # over solid wall
 

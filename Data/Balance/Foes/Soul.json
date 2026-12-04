@@ -1,0 +1,65 @@
+{
+  "_about": "The soul, the Kingdom of Horror's foe (KingdomOfHorror.gdd §4, §9). HP and damage are at level 1, before defence; Shared/FoeLevels.json scales them and unlocks Last Breath (skill 1) and Burst (skill 2). No gravity and no terrain: nothing stops it, and the map's hazards and soft volumes do not touch it. Its touch is the haunt, its basic attack, from level 1.",
+  "id": "Soul",
+  "kind": "foe",
+  "body": {
+    "hp": 25,
+    "damage": 15,
+    "moveSpeedMps": 4.5,
+    "hitRadiusM": 0.5,
+    "externalDampingMps2": 18.75,
+    "burnDamagePerSec": 14,
+    "_note": "damage is the haunt's (the lead's, after the owner's \"Also deals damage\"). moveSpeedMps is its wandering speed. externalDampingMps2 is the seagull's, the other flyer's (the GDD leaves it open).",
+    "contact": {
+      "deals": false,
+      "rangeM": 0,
+      "cooldownSec": 0,
+      "knockbackMps": 0,
+      "stunSec": 0,
+      "_note": "No body blow: its touch is the haunt (haunt)."
+    }
+  },
+  "haunt": {
+    "_about": "Its basic attack, every level: when its body touches an enemy fighter (the two circles meet), body.damage in damage and this stun, then it is used up: no kill, no drop, no ult charge. A fighter who cannot be hurt just then does not use it up.",
+    "stunSec": 1,
+    "knockbackMps": 0,
+    "_note": "stunSec: the owner's (\"Being haunted will be stunned for 1s\")."
+  },
+  "wander": {
+    "_about": "Its patrol, every level: random points within radiusM of its haunt (where it was spawned), a new one every minSec to maxSec, through anything.",
+    "radiusM": 8,
+    "minSec": 2,
+    "maxSec": 4
+  },
+  "chase": {
+    "_about": "Its aggro: straight at the player, through anything.",
+    "speedMps": 9,
+    "_note": "the owner's (hc-soul-speed: \"Keep 9\"), the same at every level, so Pomegraknight (10 m/s) outruns one and nobody else does."
+  },
+  "sight": {
+    "_about": "A circle around it that nothing blocks; a look every intervalSec, and three misses in a row send it back to its haunt.",
+    "fromLevel": 2,
+    "intervalSec": 1,
+    "rangeM": 8,
+    "improved": {
+      "rangeM": 12
+    },
+    "_note": "fromLevel: the lead's reading of the brief (chasing is the soul's aggro); 4 would make it wait for Last Breath (KingdomOfHorror.gdd §3). rangeM at level 2 is the lead's."
+  },
+  "blast": {
+    "_about": "The burst both skills end in: every body on the player's side it reaches, in its own realm.",
+    "radiusM": 3,
+    "damage": 30,
+    "stunSec": 1,
+    "knockbackMps": 0
+  },
+  "skill1": {
+    "_about": "Last Breath (passive, on death by an attack): it swells where it died, then the blast. The kill counts.",
+    "swellSec": 0.5
+  },
+  "skill2": {
+    "_about": "Burst: chasing, with no more than triggerGapM between its body and a player's, it stops, swells red, then the blast, and is used up (not a kill). A touch during the swell is a plain haunt.",
+    "triggerGapM": 1.5,
+    "swellSec": 0.5
+  }
+}

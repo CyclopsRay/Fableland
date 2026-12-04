@@ -25,7 +25,8 @@
   "miniBosses": [],
   "foes": [
     "crab",
-    "seagull"
+    "seagull",
+    "soul"
   ],
   "laws": [],
   "landscape": "A dark forest of traps, thickets and fog, scratched out of black; PumpKing's castle stands on a hill.",

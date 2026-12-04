@@ -41,7 +41,9 @@ Data/
 ├── Balance/                         the numeric files: one per identity
 │   ├── Shared/
 │   │   ├── Fighter.json             what every fighter starts from (movement feel, lives, ult charge)
-│   │   └── FoeLevels.json           the 8-level table, unlock levels, day → level, evolution
+│   │   ├── FoeLevels.json           the 8-level table, unlock levels, day → level, evolution
+│   │   └── FoeMix.json              a world's default foe mix by world code (v0.17.9: KH crab 50, seagull 0, soul 50)
+│   ├── Obstacles/                   HauntedVine · HauntedTree (v0.17.8; not foes: `KingdomOfHorror.gdd` §5)
 │   ├── Protagonists/                Pomegraknight · Pixolotl · Cleopastar · PumpKing · SifuPangda
 │   ├── Bosses/                      PumpKing (= the protagonist's file, patched) · the twelve zone-6 bosses
 │   └── Foes/                        Crab · Seagull
@@ -117,7 +119,8 @@ walk any fighter:
 - Inside a section, nest by part: `"skill1": { "cooldownSec": 8, "spin": { … }, "seeds": { … } }`.
 - A foe's file has `body`, `sight`, `skill1`, `skill2` (the crab's spawn and jump; the gull's poop
   and dash) and any parts it needs. When a skill unlocks is `Shared/FoeLevels.json`'s, not the
-  foe's.
+  foe's. *One exception (v0.17.9, the lead's ruling): the soul's `sight.fromLevel`, the level its chase starts at, is
+  its own number, because the owner may move it (`KingdomOfHorror.gdd` §3).*
 
 **Inheritance: `basedOn`.** A file may name one other file. The loader deep-merges this file over
 that one:

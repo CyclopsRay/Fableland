@@ -55,6 +55,7 @@ public static class SfxTable
         ["crab"] = new[] { 0, 0, 7 },
         ["boss_crab"] = new[] { 0, 0, 7 },
         ["seagull"] = new[] { 12, 7 },
+        ["soul"] = new[] { 12, 6 },                     // 1′ – ♯4: a falling tritone
     };
 
     private static readonly int[] DefaultMotif = { 0, 7, 12 };
@@ -91,6 +92,7 @@ public static class SfxTable
         PumpKing();
         Pixolotl();
         BeachFoes();
+        Souls();
         WorldAndHazards();
         TheTape();
         FlowAndUi();
@@ -1067,6 +1069,7 @@ public static class SfxTable
         }
 
         const string gull = "seagull";
+        // (the soul, the Kingdom of Horror's foe, has its rows in Souls())
         Row(gull, "aggro", 0.3f, (c, _, _) =>
         {
             float cry = c.Rng.Jitter(1400f, 0.05f), fall = c.Rng.Jitter(0.5f, 0.1f);
@@ -1114,6 +1117,29 @@ public static class SfxTable
     }
 
     // ── The world and its hazards (Feedback.gdd §6.4): always the realm's medium ────
+    // ── The Kingdom of Horror's soul (KingdomOfHorror.gdd §4), in its home's scratchboard ──
+    // Its touch is "contact" (any foe's row); its own: the haunt, and the blast of both its skills.
+    private static void Souls()
+    {
+        const string soul = "soul";
+
+        // The haunt: a sigh that sinks into its victim and is gone.
+        Row(soul, "haunt", 0.4f, (c, _, _) =>
+        {
+            c.Medium.Sweep(c, 0f, 0.35f, T(c, 12f), T(c), 0.45f);
+            c.Medium.Whoosh(c, 0.02f, 0.3f, 0.5f, 0.2f, 0.4f);
+        }).Vary(3, 1f, 1.5f).Voices(2, 0.05f, 70).Level(-6f, -9f);
+
+        // Last Breath and Burst: a hollow pop with a wail torn out of it.
+        foreach (string action in new[] { "s1.breath", "s2.burst" })
+            Row(soul, action, 0.5f, (c, _, _) =>
+            {
+                c.Medium.Thump(c, 0f, 1f, 0.9f);
+                c.Medium.Whoosh(c, 0f, 0.35f, 0.9f, 0.3f, 0.9f);
+                c.Medium.Sweep(c, 0.04f, 0.4f, T(c, -12f), T(c, 6f), 0.35f);
+            }).Vary(2, 0.5f, 1f).Voices(2, 0.1f, 85).Level(0f, -4f);
+    }
+
     private static void WorldAndHazards()
     {
         Row(World, "soft.enter", 0.4f, (c, _, tag) =>

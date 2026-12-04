@@ -1,7 +1,7 @@
 # Kingdom of Horror — the Hollow Castle (realm GDD v0.1)
 
-> **Status (v0.17.8, 2026-12-04): the obstacles and the castle's gatehouse are built as plain shapes (§5–§8); the soul and the
-> merge of the two worlds are not yet.** The owner's v0.17 brief and their sixteen answers
+> **Status (v0.17.9, 2026-12-04): the soul, the obstacles and the castle's gatehouse are built as plain shapes (§4–§8). The
+> merge of the two worlds (§2) and the art (§10) are not yet.** The owner's v0.17 brief and their sixteen answers
 > (`Docs/_handoff/lead/v017_horror_castle.md`; the answers word for word are in §13). Each section says "built vX" once
 > it lands; until then `FOES.gdd`, `MapGDD.md` and the style bible still describe the game as it is.
 
@@ -82,7 +82,7 @@ day, 1–8; zone 6 is 7–8) and its gates, exactly as the crab and the gull do:
   foes, chasing is the soul's **aggro**, so it starts at level 2; its two explosions are its two skills. If chasing
   should wait for level 4, it is one number (`sight.fromLevel`).
 
-## 4. The Soul — a foe
+## 4. The Soul — a foe — *built v0.17.9 (a plain shape)*
 
 *The owner: "In higher places there are flying souls that randomly fly and haunt people. Being haunted will be stunned
 for 1s … Souls won't be blocked by anything, not even ground."* A foe like the gull (`SoulFoe : BaseFoe`): it counts as
@@ -130,6 +130,25 @@ Last Breath (a passive). A soul sees and touches only a player in its own realm 
 ### Look
 The fighters' house style, the owner's rule for every foe: chibi pixel art with a bold dark outline, so it reads against
 the painting. Until its picture exists it is a plain shape drawn by code.
+
+### 4.1 As built (v0.17.9; `Docs/_handoff/kh-souls.md` has every decision)
+- **Touching** is the two hit circles meeting (the soul's 0.5 m and a fighter's 0.9 m). **Burst's 1.5 m is the gap
+  between the two bodies**, so the swell always starts before a touch.
+- **The chase is 9 m/s at every level**; being frozen, on fire or slowed by a skill still changes it, as for any foe.
+- **"No terrain" includes the map's hazards and soft volumes:** lava, fire and frost never tick on a soul. Every attack
+  still lands, a kit's burn included.
+- **The haunt needs its hit to land:** an invincible fighter, or one still flashing from a hit, is not haunted and does
+  not use it up; it tries again. The victim's own ring still fills for the hit taken.
+- **Burst completes once it starts;** a fighter who touches it during the swell is haunted instead; destroyed during the
+  swell, it leaves its Last Breath. **Last Breath follows any death** (a hit, a burn, an execute).
+- **A hiding spot still hides a fighter** from its scope, as from every foe.
+- **`sight.fromLevel`, the level its chase starts at, is the soul's own number**, the one exception to unlock levels
+  living in `Shared/FoeLevels.json` (the lead's ruling; T60 §3).
+- **The mix** is `Data/Balance/Shared/FoeMix.json`, read by the map's world; a map that names a soul weight sets its whole
+  mix itself. A soul uses any enemy marker except a nest kept for another foe. HollowCastle's `dungeon_*` maps spawn no
+  souls until the merge makes them the Kingdom's.
+- **Slaughter:** a soul that was used up is owed to its wave: one more foe arrives for it.
+- **The swell** is drawn as a ring closing from the blast's real reach.
 
 ## 5. The Haunted Vine and the Haunted Tree — obstacles — *built v0.17.8 (plain shapes)*
 
@@ -188,7 +207,7 @@ sub-realm.
 
 ## 7. Where they come from
 
-### 7.1 Souls: the spawner
+### 7.1 Souls: the spawner — *built v0.17.9*
 *The owner: "They are generated like other foes."* The arena's periodic spawner (`FOES.gdd` §10–11: every 4 s, under the
 cap of 6) gains a third kind. A map's foe table gains a soul weight beside its crab and seagull weights; a map that
 names none uses its world's default. **The Kingdom of Horror's default is crab 50, soul 50, seagull 0** (the lead's
@@ -239,7 +258,8 @@ than it was, so what his heads reach down the climb is measured again by the bos
   pumpkins.
 - **The Vine Zone** (`rule.kh_vineZone`): 1 to 3 a fight, one more from node level 3; slow 5 : medium 3 : fast 1; three
   vines to one tree; a dealt vine is 1 m thick and starts as a sprout. No shipped map paints one yet.
-- **The castle:** the gate's vine stands in the middle of the passage; the terrace vine on the second terrace's ledge is
+- **The castle:** the passage shows no painted gate behind it (v0.17.9: seen through an open passage it read as shut
+  doors). The gate's vine stands in the middle of the passage; the terrace vine on the second terrace's ledge is
   a 4 m hop. **His reach changed:** from the tall tower his heads now reach only the gatehouse's top (11–20 m west of that
   perch); the forecourt, the climb and the wood are reached from his low perch on the gatehouse (11–48 m). Before, the
   tall tower reached the climb over the 6 m front tower. *Flagged to the owner.*

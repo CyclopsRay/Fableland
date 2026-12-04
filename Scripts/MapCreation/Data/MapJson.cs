@@ -161,7 +161,8 @@ public static partial class MapJson
 
         doc.FoeCompositions ??= new List<FoeComposition>();
         doc.FoeCompositions.RemoveAll(c => c == null || c.Level < 0 || c.Level > 6 ||
-            c.CrabWeight < 0 || c.SeagullWeight < 0 || c.CrabWeight + c.SeagullWeight <= 0);
+            c.CrabWeight < 0 || c.SeagullWeight < 0 || c.SoulWeight < 0 ||
+            c.CrabWeight + c.SeagullWeight + (c.SoulWeight ?? 0) <= 0);
         doc.FoeSpawnRules ??= new FoeSpawnRules();
 
         doc.Layers ??= new List<MapLayerData>();
@@ -252,6 +253,7 @@ public static partial class MapJson
         doc.Goals = new List<string> { CombatMapGoals.Destroy };
         doc.Terrain = CombatMapTerrain.High;
         doc.FoeCompositions.Add(new FoeComposition { Level = 2, CrabWeight = 50, SeagullWeight = 50 });
+        doc.FoeCompositions.Add(new FoeComposition { Level = 3, CrabWeight = 50, SeagullWeight = 0, SoulWeight = 50 });
         doc.FoeSpawnRules = new FoeSpawnRules { CrabMaxCellY = 4, SeagullMinCellY = 5 };
         doc.Canvas.Color = "#123456";
 
@@ -420,6 +422,7 @@ public static partial class MapJson
             Check(a.FoeCompositions[i].Level == b.FoeCompositions[i].Level, $"FoeCompositions[{i}].Level");
             Check(a.FoeCompositions[i].CrabWeight == b.FoeCompositions[i].CrabWeight, $"FoeCompositions[{i}].CrabWeight");
             Check(a.FoeCompositions[i].SeagullWeight == b.FoeCompositions[i].SeagullWeight, $"FoeCompositions[{i}].SeagullWeight");
+            Check(a.FoeCompositions[i].SoulWeight == b.FoeCompositions[i].SoulWeight, $"FoeCompositions[{i}].SoulWeight");
         }
         Check(a.FoeSpawnRules?.CrabMaxCellY == b.FoeSpawnRules?.CrabMaxCellY, "FoeSpawnRules.CrabMaxCellY");
         Check(a.FoeSpawnRules?.SeagullMinCellY == b.FoeSpawnRules?.SeagullMinCellY, "FoeSpawnRules.SeagullMinCellY");

@@ -9,6 +9,28 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.9** — **The soul, the Kingdom of Horror's foe, and the spawner's third kind** (2026-12-04): the `kh-souls`
+  session's branch `claude/kh-souls-50f6c6` (Opus, six unversioned commits) merged on top of the obstacles. Built from
+  `Docs/KingdomOfHorror.gdd` §4 and §7.1 as a plain shape drawn by code:
+  - **`SoulFoe`** (`Scripts/Foes/`): no gravity and no terrain (ground, walls, platforms, soft volumes, hazards and
+    vines do not stop or hurt it); it wanders within 8 m of where it spawned; its **haunt** deals its ATK (15), stuns 1 s
+    and uses it up with no kill; it **chases** a player in its scope at 9 m/s from level 2 (8 m; 12 m from level 3);
+    **Last Breath** from level 4 (a blast 0.5 s after it is destroyed: 3 m, 30, the stun) and **Burst** from level 6
+    (the same blast next to a player). `BaseFoe` gained small hooks that default to today's behaviour (`UseUp`,
+    `FeelsTheMap`, `AggroUnlocked`, `SpeedShare`).
+  - **The spawner's third kind:** a map's foe table may name a soul weight; a map that names none takes its world's row
+    in the new `Data/Balance/Shared/FoeMix.json` (the Kingdom of Horror: crab 50, seagull 0, soul 50). No map on disk
+    changed, and a mix with no souls draws exactly as before. Slaughter owes a wave one more foe for a soul that was
+    used up.
+  - Numbers in `Data/Balance/Foes/Soul.json`; the dictionary lists the soul (50 entries); effects and sound rows for the
+    haunt, the swell and the two blasts; new check `res://Scenes/Foes/SoulCheck.tscn` (72 checks).
+  - The lead's part: `sight.fromLevel` stands as the soul's own number (T60 §3 words the exception); the painted gate
+    behind the castle's open passage is gone (it read as shut doors; `build_maps.py`); three caveats in `KNOWLEDGE.md`;
+    the GDD's as-built notes (§4.1); `CLAUDE.md` and `40-QA.md` name the soul check. Hand-off and pictures:
+    `Docs/_handoff/kh-souls.md`, `Docs/_handoff/kh-souls/`.
+  - **All 24 checks pass on the joined build** (SoulCheck 72, ObstacleCheck 304, BalanceCheck 193 on 27 files,
+    DictionaryCheck 2391 with 0 errors and 0 warnings, BossFightCheck 492, RunWalkCheck 2163, MapContentCheck 4109, and
+    the rest as before).
 - **0.17.8** — **The Kingdom of Horror's obstacles: the haunted vine, the haunted tree, the Vine Zone, the castle's
   gatehouse** (2026-12-04): the `kh-vines` session's branch `claude/kh-vines-fa33e3` (Opus, eight unversioned commits)
   merged. Built from `Docs/KingdomOfHorror.gdd` §5–§8 as plain shapes drawn by code:

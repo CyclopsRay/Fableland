@@ -165,16 +165,14 @@ deals 15; the Kingdom's maps spawn crab 50, soul 50; two hoardings (5 m, 10 m) i
 
 ## 5. What is running (2026-12-04)
 
-- **`kh-vines`** — session `local_434a99cc-6551-4c19-ac04-e48a20f07177`, Opus 5.5, branch `claude/kh-vines-fa33e3`
-  (worktree `kh-vines-fa33e3`): the vine, the tree, the pumpkin shared with the Black Prison, the Vine Zone, the castle's
-  gatehouse, the obstacle check. Hand-off: `Docs/_handoff/kh-vines.md` on its branch.
-- **`kh-souls`** — session `local_ac1b19f9-ba2b-41ec-a79c-471714426e32`, Opus 5.5, branch `claude/kh-souls-50f6c6`: the soul,
-  the spawner's third kind, the soul check. Hand-off: `Docs/_handoff/kh-souls.md` on its branch.
-- Both commit unversioned work; the lead lands each `--no-ff` with a version bump. They both add rows to
-  `BalanceRegistry` and `DictionaryRegistry` and move DictionaryCheck's counts: expect to join those by hand. The vine's
-  solid part sits on the Ground layer and the soul does not collide with it; check that the two agree when both are in.
+- **`kh-vines`** — session `local_434a99cc-6551-4c19-ac04-e48a20f07177`, Opus 5.5, branch `claude/kh-vines-fa33e3`: **landed as
+  v0.17.8.** Hand-off `Docs/_handoff/kh-vines.md`, pictures `Docs/_handoff/kh-vines/`.
+- **`kh-souls`** — session `local_ac1b19f9-ba2b-41ec-a79c-471714426e32`, Opus 5.5, branch `claude/kh-souls-50f6c6`: **landed as
+  v0.17.9.** Hand-off `Docs/_handoff/kh-souls.md`, pictures `Docs/_handoff/kh-souls/`. The two merged with no conflict; all
+  24 checks pass on the joined build; a soul's mask is 0, so it passes a vine's solid body.
 - **Not started: `kh-merge`** (GDD §2), held back for the usage window. Its brief, when it starts (Opus, from the lead
-  branch after the first two land, so it sees their rows):
+  branch at v0.17.9 or later, so it sees the obstacles and the soul; it also gives the castle district its souls, by
+  making the `dungeon_*` maps the Kingdom's):
   - HollowCastle leaves `WorldDef.Pool` (seven worlds) and stays a *retired* world that old saves resolve (name, colour,
     page art; its fights dealt the Kingdom's maps by altitude; PumpKing stands in, nobody recruited). `RunWalkCheck`
     plays seven worlds and wakes a save that holds `HC`; `SaveGameService`'s old pool lists keep working.

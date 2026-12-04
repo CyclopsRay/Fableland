@@ -745,8 +745,7 @@
       "GridH": 84,
       "Tiles": [
         {"DefId": "deco.kh_tree_b", "X": 6, "Y": 64},
-        {"DefId": "deco.kh_tree", "X": 16, "Y": 60, "FlipX": true},
-        {"DefId": "deco.kh_gate", "X": 61, "Y": 42}
+        {"DefId": "deco.kh_tree", "X": 16, "Y": 60, "FlipX": true}
       ]
     },
     {

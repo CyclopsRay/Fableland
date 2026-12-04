@@ -305,6 +305,7 @@ public partial class FeedbackCheck : Node
             ("res://Scenes/Bosses/BossPumpKing.tscn", "pumpking", CueOwners.Boss),
             ("res://Scenes/Foes/CrabFoe.tscn", "crab", CueOwners.Foe),
             ("res://Scenes/Foes/SeagullFoe.tscn", "seagull", CueOwners.Foe),
+            ("res://Scenes/Foes/SoulFoe.tscn", "soul", CueOwners.Foe),
             ("res://Scenes/Missions/BossCrab.tscn", "boss_crab", CueOwners.Foe),
             (DummyScene, "destroy_objective", CueOwners.Objective),
         };

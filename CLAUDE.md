@@ -53,7 +53,8 @@ live in `Migration.md` (see §0 for the delivered prototype).
   dictionary check, `res://Scenes/Data/DictionaryCheck.tscn`; for the HUD, a skill label or how a kit
   reports its cooldowns also the HUD check, `res://Scenes/Dev/HudCheck.tscn`; for the Kingdom of Horror's obstacles
   (`Scripts/Obstacles`, a Vine Zone, the shared pumpkin, a map that places a vine) also the obstacle check,
-  `res://Scenes/Obstacles/ObstacleCheck.tscn`).
+  `res://Scenes/Obstacles/ObstacleCheck.tscn`; for the soul, the spawner's kinds or a map's foe table also the soul check,
+  `res://Scenes/Foes/SoulCheck.tscn`).
 
 ## Conventions (details in KNOWLEDGE.md / Units.cs)
 - **Numbers live in data files (v0.16, `Docs/Tech/T60-DATA-FILES.md`):** every identity's balance

@@ -1,0 +1,121 @@
+{
+  "_about": "Dictionary entry: Soul (foe). Words only; its numbers come from its numbers source. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "soul",
+  "kind": "foe",
+  "name": "Soul",
+  "altNames": [],
+  "epithet": "",
+  "summary": "A flying soul of the Kingdom of Horror: it drifts through ground and walls, and whoever it touches is haunted, hurt and stunned.",
+  "description": "Souls fly without gravity, and nothing stops them: not the ground, not a wall, not a vine. Each drifts about the place it appeared, its haunt. One that touches you sinks into you: it hurts, stuns you for {haunt.stunSec}, and is gone, which earns you nothing.\n\nOnce they can see, they chase you through anything, faster than almost anyone can run. The strongest burst: destroyed, one swells and blows up where it died, so kill it at arm's length; the worst stop beside you, swell red and burst.",
+  "lore": "",
+  "status": "prototype",
+  "numbers": "Foes/Soul",
+  "art": {
+    "picture": null,
+    "icon": null
+  },
+  "habitat": {
+    "realms": [
+      "KH"
+    ],
+    "altitude": "In the air, in the high places: the castle, its rooms and its roofs, and a few in the haunted wood. Wherever it appears is its haunt."
+  },
+  "behaviour": "Drifts from point to point about its haunt, through anything. When it sees you it flies straight at you; after a few looks that miss you, it drifts back to its haunt. Its touch is its attack, and the touch uses it up.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Ghost",
+      "status": "",
+      "description": "It ignores gravity and passes through ground, walls, platforms and vines. The map's hazards cannot touch it, but every attack can, and it never leaves the map.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": null
+    },
+    {
+      "slot": "ba",
+      "input": null,
+      "name": "Haunt",
+      "status": "",
+      "description": "When its body touches you it sinks into you: it deals its attack in damage and stuns you for {haunt.stunSec}, then it is gone, with no kill and nothing dropped. If you cannot be hurt just then, it is not spent and stays with you.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "haunt"
+    },
+    {
+      "slot": "patrol",
+      "input": null,
+      "name": "Wander",
+      "status": "",
+      "description": "Every few seconds it drifts toward a new point within {wander.radiusM} of its haunt.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "wander"
+    },
+    {
+      "slot": "aggro",
+      "input": null,
+      "name": "Chase",
+      "status": "",
+      "description": "It sees you within {sight.rangeM}, through anything, and flies straight at you at {chase.speedMps}, whatever its level.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "Foes/Soul#sight.fromLevel",
+      "numbers": "sight"
+    },
+    {
+      "slot": "sightImproved",
+      "input": null,
+      "name": "Wider Scope",
+      "status": "",
+      "description": "It sees you within {sight.improved.rangeM}.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "Shared/FoeLevels#unlocks.improvedSight",
+      "numbers": "sight.improved"
+    },
+    {
+      "slot": "skill1",
+      "input": null,
+      "name": "Last Breath",
+      "status": "",
+      "description": "Destroyed by an attack, it swells for {skill1.swellSec} where it died, then bursts: everyone on your side within {blast.radiusM} is hurt and stunned for {blast.stunSec}. It still counts as a kill.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "Shared/FoeLevels#unlocks.skill1",
+      "numbers": "skill1"
+    },
+    {
+      "slot": "skill2",
+      "input": null,
+      "name": "Burst",
+      "status": "",
+      "description": "While it chases you, once it is within {skill2.triggerGapM} of you it stops, swells red for {skill2.swellSec} and bursts as in its Last Breath, and it is spent. Touch it first and it only haunts you. Silence stops it.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "Shared/FoeLevels#unlocks.skill2",
+      "numbers": "skill2"
+    }
+  ],
+  "levels": {
+    "description": "Like every foe it grows with the day: its HP, attack and wandering speed scale with its foe level, which the day sets in the outer realms and the node sets in zone 6, and new abilities unlock as the level rises. Its chasing speed is the one thing its level never changes. A soul left alive too long in a fight evolves one level, once, and heals part of its health.",
+    "numbers": "Shared/FoeLevels"
+  },
+  "related": [
+    "foe/crab"
+  ],
+  "sources": [
+    "KingdomOfHorror.gdd §3, §4, §7.1",
+    "FOES.gdd §2, §5, §6"
+  ]
+}
