@@ -80,6 +80,7 @@ LEGACY = {
     "deco.column": dict(w=2, h=6, color="#CFC7B0"),
     "rule.cloudZone": dict(color="#DDA0DD", locked=True),
     "rule.pl_cloudZone": dict(color="#DDA0DD", locked=True),
+    "rule.kh_vineZone": dict(color="#E0218A", locked=True),
 }
 MARKER_CELLS = 2      # a marker's footprint, each way: the 2 m box of a body
 MARKERS = {
