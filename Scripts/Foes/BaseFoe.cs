@@ -96,8 +96,13 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     // Every volume this foe overlaps, and what they add up to (same contract as the player).
     private readonly SoftVolumeSet _softVolumes = new();
     private const string SoftVolumeFlowSource = "softvolume.flow";
+    /// <summary>False for a foe the map does not touch (the soul, KingdomOfHorror.gdd §4: no terrain):
+    /// no soft volume carries or slows it and no map hazard ticks on it. Attacks still land.</summary>
+    public virtual bool FeelsTheMap => true;
+
     public void EnterSoftVolume(SoftVolume v)
     {
+        if (!FeelsTheMap) return;
         bool wasInside = _softVolumes.InMedium;
         _softVolumes.Enter(v);
         if (!wasInside && _softVolumes.InMedium) SoftVolume.RaiseCrossing(this, v, entered: true);
@@ -134,6 +139,9 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     /// share a skill leaves it (<see cref="MoveSpeedScale"/>). A skill's own fixed speed (the
     /// seagull's dash) is not walking and does not read it.</summary>
     protected float CurrentMoveSpeed => MoveSpeed * MoveMultiplier * MoveSpeedScale;
+    /// <summary>What its statuses and a skill's share leave of a speed of its own that the level
+    /// does not scale (the soul's chase): multiply that speed by this.</summary>
+    protected float SpeedShare => MoveMultiplier * MoveSpeedScale;
     /// <summary>A base damage amount scaled by foe ATK and any active OnFire bonus.</summary>
     protected float EffectiveDamage(float baseAmount) => baseAmount * AtkMult * DealtDamageMultiplier;
 
@@ -485,9 +493,13 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     }
 
     // ── Sight / aggro FSM ─────────────────────────────────────────────────────────
+    /// <summary>Whether its level has aggro (FOES §2: <c>Shared/FoeLevels.json</c>'s unlock). A foe
+    /// whose file names its own level overrides it (the soul's <c>sight.fromLevel</c>).</summary>
+    protected virtual bool AggroUnlocked => FoeStats.HasAggro(CurrentLevel);
+
     private void UpdateSight(float dt, CharacterController player, bool elsewhere)
     {
-        if (!FoeStats.HasAggro(CurrentLevel)) { State = FoeState.Patrol; return; }
+        if (!AggroUnlocked) { State = FoeState.Patrol; return; }
         // Gone into another world, the player left nothing here to chase: a foe that had turned
         // on them loses them at once, not after three more looks (KNOWLEDGE v0.12.21).
         if (elsewhere && State == FoeState.Aggro) { State = FoeState.Patrol; _missCount = 0; }
@@ -519,7 +531,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     /// MapObjects.gdd §8), as if it had seen them.</summary>
     public void Provoke()
     {
-        if (!FoeStats.HasAggro(CurrentLevel)) return;
+        if (!AggroUnlocked) return;
         _missCount = 0;
         EnterAggro();
     }
@@ -688,7 +700,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         // Getting hit alerts a sight-capable foe: force aggro + reset the miss counter — unless a
         // sight cap keeps the player out of its view (a blinded foe feels the blow, not where it
         // came from), or the player is in another realm (nobody here to turn on, Realms.gdd §6).
-        if (FoeStats.HasAggro(CurrentLevel) && InSightRange(CharacterController.LocalPlayer)
+        if (AggroUnlocked && InSightRange(CharacterController.LocalPlayer)
             && Fableland.Realms.Realm.SameAs(this, CharacterController.LocalPlayer)) { EnterAggro(); _missCount = 0; }
 
         // Single-player prototype: any damage a foe takes came from the player, so credit
@@ -717,7 +729,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     /// <summary>Hazard tick: damage + knockback, no i-frame gate (see Hazard.cs).</summary>
     public void ApplyHazard(float damage, Vector2 knockback)
     {
-        if (_dead || Invincible) return;
+        if (_dead || Invincible || !FeelsTheMap) return;
         if (damage > 0f)
         {
             float d = damage * DefenseMultiplier;
@@ -730,8 +742,9 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         if (_hp <= 0f) Die();
     }
 
-    public void AddFireStack(float amount) => _fire.AddStack(amount);
-    public void AddFrozenStack(float amount) => _frozenDebuff.AddStack(amount);
+    // Only a map hazard lays these on a foe (Hazard.Deliver).
+    public void AddFireStack(float amount) { if (FeelsTheMap) _fire.AddStack(amount); }
+    public void AddFrozenStack(float amount) { if (FeelsTheMap) _frozenDebuff.AddStack(amount); }
     /// <summary>Canonical Trapped root: movement is locked and new knockback is ignored,
     /// while the foe's skill logic may still run and gravity remains active.</summary>
     public void ApplyTrapped(float duration)
@@ -760,6 +773,31 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     {
         if (_dead || Invincible) return;   // v0.15.7: a fire patch re-lights every 0.25 s
         _burnTimer = Mathf.Max(_burnTimer, duration);
+    }
+
+    // ── Leaving unbeaten (KingdomOfHorror.gdd §4: a soul used up on its victim) ─────────────
+
+    /// <summary>True once it has left the fight without being killed.</summary>
+    public bool IsUsedUp { get; private set; }
+
+    /// <summary>Raised once, on the tick it is used up: it is gone like a dead foe (freed this frame,
+    /// out of the cap), but it is no kill. Whoever counts kills (a Slaughter wave) listens here.</summary>
+    public event System.Action<BaseFoe> UsedUp;
+
+    /// <summary>Leave the fight unbeaten: no <c>death</c> cue, no <see cref="OnDeath"/> (no drop, no
+    /// spawn-on-death, no Last Breath), no husk and no credit — the cue <paramref name="action"/>
+    /// instead, its size <paramref name="size"/> (its own radius when none). From then on it takes no
+    /// hit, exactly as a dead foe.</summary>
+    protected void UseUp(string action, Vector2 direction = default, float size = 0f)
+    {
+        if (_dead) return;
+        _dead = true;
+        IsUsedUp = true;
+        _hitStop.Clear();
+        StopLoops();
+        CueBus.Emit(this, action, variant: CurrentLevel, size: size > 0f ? size : HitRadius, direction: direction);
+        UsedUp?.Invoke(this);
+        QueueFree();
     }
 
     // ── Death ────────────────────────────────────────────────────────────────────────

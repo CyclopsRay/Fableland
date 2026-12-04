@@ -1,0 +1,14 @@
+{
+  "_about": "The arena's spawner (KingdomOfHorror.gdd §7.1, FOES.gdd §10): the weights a world's fights spawn when the map's foe table names no soul weight. A world not listed keeps each map's own crab and seagull weights, with no souls, as before souls existed.",
+  "id": "FoeMix",
+  "kind": "shared",
+  "worlds": [
+    {
+      "world": "KH",
+      "crab": 50,
+      "seagull": 0,
+      "soul": 50,
+      "_note": "the lead's call: the soul takes the air, and the crab stays the ground foe until this world has its own."
+    }
+  ]
+}
