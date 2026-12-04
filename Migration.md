@@ -9,6 +9,13 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.17** — **All 25 checks green on the dressed build** (2026-12-04; a record, no game change). v0.17.16 built with
+  0 warnings and 0 errors and passed every check, run one after another: MapContentCheck 5450, KhMapsCheck 3178,
+  RunWalkCheck 2142, TestingCheck 90, BalanceCheck 193, DictionaryCheck 49 entries, CleopastarCheck 68, HudCheck 35,
+  MainPageCheck clean, PixolotlAnimCheck 264, PixolotlKitCheck 75, PomeCheck 27, SaveBookCheck 116, AudioCheck 1236,
+  FeedbackCheck 248, VfxCheck 1851, ColliderStudioCheck 27, ObjectEditorCheck 111, FlowCheck 100, RealmCheck 44,
+  RecruitShelterCheck 419, Zone6Check 115, ObstacleCheck 304, SoulCheck 72, BossFightCheck 500. `HANDOFF.md` §0 holds the
+  list and what is next (the obstacles' sprites; retiring the old maps on the owner's word).
 - **0.17.16** — **The Kingdom of Horror's five maps wear their painted kit** (2026-12-04; the `kh-kit` session's Part 2,
   Opus 5.5, branch `claude/kh-kit-922e9f`; the owner: "Also apply the art assets to the map"). **The Hollow Yard** (the
   Castle's kit), **The Drowned Path** (the Mire's), **The Hanging Wood** (the Wood's), **PumpKing's Castle** (the Wood's
