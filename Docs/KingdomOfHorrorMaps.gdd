@@ -1,0 +1,162 @@
+# Kingdom of Horror — the map pool and how its art is applied (v0.17)
+
+> **Status (v0.17.10, 2026-12-04): designed. No new map and no new art asset is in the game yet.** Today the vines and
+> the souls are plain shapes on the old, code-painted maps. This document says how the approved concepts become the
+> kit and the five maps, by the same rules the Vanilla Kingdom's pool was built by (`VanillaKingdomMaps.gdd` §2.1, §6;
+> `Docs/Art/RealmRepaintPipeline.md` §10; `Docs/Art/RealmStyleBible.md` §2, §8). The realm's rules are
+> `KingdomOfHorror.gdd`.
+
+*The owner (2026-12-04): "how about the art assets of those maps? Are we applying the art concepts to follow our design
+rule for maps?"* Yes. The order is the Vanilla Kingdom's: **design the maps → greybox and play them → paint the kit from
+the concepts → dress the maps → accept each one → retire the old ones.**
+
+## 1. The tiers — one kingdom, from the mire up to the keep
+
+| Tier | Band | Map | Its grammar | Concept |
+|---|---|---|---|---|
+| **The Mire** | `low-ground` | L1 The Drowned Path | Water to wade in and low banks. The most vines; cool colours; no lava | `KHC-KH-MIRE-A` |
+| **The Wood** | `sea-level` | S1 The Hanging Wood | A forest path that climbs. Haunted trees stand in it; limbs make a second storey | `KHC-KH-WOOD-A` |
+| **The Castle** | `high-ground` | H1 The Hollow Yard | Stone, walls you cannot jump, lava below. The most souls; hot colours | `KHC-KH-CASTLE-A` |
+| **The whole climb** | showcase (`sea-level`) | X1 From Mire to Gate | Mire, wood and the castle's outer wall in one map | `KHC-KH-REALM-B` |
+| **PumpKing's Castle** | boss (LV4) | B1 PumpKing's Castle | The fight of `KingdomOfHorror.gdd` §8, as built in v0.17.8 | wood and castle kits |
+
+Five maps first (the owner). Every ordinary map serves the four ordinary goals and every hardship level.
+
+## 2. Rules every map here keeps
+
+The Vanilla Kingdom's rules, unchanged:
+- **Small and readable.** 52–72 m wide, 24–40 m tall; the whole idea is visible within two screens (a screen is
+  36 × 20.25 m).
+- **The jump budget.** A jump rises 8 m; a ledge 6 m up lands clean; a gap is 4 m or less unless something carries
+  you. Only Cleopastar has two jumps.
+- **What you can stand on is marked and is the lightest thing around it:** a moss cap or a pale plank on every top.
+- **Only walls block** (the owner, v0.16.11). Houses, towers' fronts, dead trees and plants are picture; a wall is
+  drawn as a wall.
+- **Sealed**, and **marked for every goal:** one spawn, two respawns, nests, five claim points, one protect point,
+  three destroy points (the boss map: two perches and two helper nests).
+- **Greybox first.** Each map is built as shapes from a blueprint and played before it is dressed.
+
+This realm's own:
+- **Two roads.** Every map has a low road and a high road. **The low road is short and vines close it; the high road
+  is open and souls haunt it.** A player chooses: cut through, or climb and be chased.
+- **Vines:** a Vine Zone is painted over the low places (water gaps, floors, the foot of walls) and deals different
+  vines each fight. Where the map's idea needs one vine in one place, it is placed by hand. At least one vine on the low
+  road is too tall to hop (over 8 m) and so must be cut.
+- **Haunted trees are the one plant that blocks:** they are obstacles (`KingdomOfHorror.gdd` §5.3), drawn with eyes.
+  A tree without eyes is picture.
+- **Souls:** soul nests sit 8 m or more above the low road; crab nests on the ground.
+- **Colour follows altitude:** cool below, hot above. Lava appears only in the Castle; swamp water only in the Mire.
+- **Magenta is for danger only.** Nothing painted into the ground, the walls or the backdrop is magenta, so a vine is
+  never mistaken for scenery, nor scenery for a vine.
+- **A wall is taller than a jump:** a castle wall meant to stop the player is 12 m or more; one meant to be hopped is
+  6 m or less. Nothing in between.
+
+## 3. The maps
+
+`x` is metres from the west edge; `h` is metres above the map's main floor (h = 0). Sizes are the intended shape; the
+builder fits each to its art and keeps every reach in §2 true.
+
+### L1 · The Drowned Path — *"Wade, cut, or climb"* (low-ground, 64 × 26 m)
+- **Ground:** five banks with their tops at h 0: x 0–10 (west shore), 14–22, 26–34, 38–46, 50–64 (east shore). Between
+  them four 4 m gaps of swamp water, flush with the banks, 3 m deep. Wading is slow; a jump clears a gap.
+- **Low road:** bank to bank. A Vine Zone covers each gap from the bed to h 9, and the middle bank. One vine by hand
+  on the middle bank's east edge (x 33, up, 8 m, medium): the path's gate.
+- **High road:** root steps at h 3 on both shores (x 7–10, x 50–53); three limbs at h 6 (x 11–21, 25–35, 39–49); two at
+  h 12 (x 18–28, 36–46).
+- **Nests:** crabs at x 30 and x 60; souls at (23, 14) and (41, 14).
+- **Goals:** claim at x 8, x 30, x 60 on the ground, (30, 6) and (41, 12); protect at x 30; destroy at x 18, x 42 and
+  (23, 12). Spawn x 5.
+
+### S1 · The Hanging Wood — *"The trees stand in your way"* (sea-level, 68 × 30 m)
+- **Ground:** a path of earth in three flats, each 3 m above the last: x 0–22 at h 0, x 22–44 at h 3, x 44–68 at h 6.
+- **Low road:** three haunted trees stand on the path, at x 12, x 33 and x 55. Each is 2 m wide and 8 m tall, so it
+  cannot be hopped: cut it. A Vine Zone lies on the floor between them (x 14–30, x 36–52).
+- **High road:** a root at h 5 (x 3–7) leads to three limbs that cross over the trees: h 9 (x 8–18), h 12 (x 22–36),
+  h 15 (x 40–60); a plank at h 10 (x 62–66) leads down.
+- **Nests:** crabs at x 18 and x 48; souls at (20, 16) and (45, 20).
+- **Goals:** claim at x 6, x 28 and x 62 on the ground, (30, 12) and (50, 15); protect at x 40; destroy at x 20, x 52
+  and (13, 9). Spawn x 3.
+
+### H1 · The Hollow Yard — *"Cross the lava or walk the wall"* (high-ground, 60 × 34 m)
+- **Ground:** a paved yard at h 0, x 0–22 and x 38–60. Between them a channel of lava 16 m wide, its surface at h −1,
+  rock under it. A stone bridge at h 0 spans x 26–34, with a 4 m gap of lava at each end.
+- **Low road:** over the bridge. One vine by hand in its middle (x 29–31, up, 9 m, 3 m thick, fast, grown at the start).
+  A fall of lava from a spout on the east tower drops into the channel at x 37: a burning curtain beside the east gap.
+  A Vine Zone lies in the yard's corners (x 12–22, x 38–46).
+- **High road:** two towers that cannot be jumped (x 6–12 and x 48–54, 14 m tall) with hoardings on their inner faces
+  at h 5 and h 10; a wall-walk at h 14 from x 6 to x 54, over the lava.
+- **Nests:** crabs at x 16 and x 44; souls at (20, 20) and (40, 20).
+- **Goals:** claim at x 3 and x 57 on the ground, the bridge (30, 0), and the wall-walk at (14, 14) and (46, 14);
+  protect on the bridge; destroy at x 18, x 42 and (30, 14). Spawn x 2.
+
+### X1 · From Mire to Gate — *"The whole climb"* (showcase, sea-level, 72 × 40 m)
+- **The mire** (x 0–22): water with two banks (x 6–12, x 16–22); a Vine Zone over it.
+- **The wood** (x 22–46): earth at h 0 (x 22–34) and h 4 (x 34–46); one haunted tree at x 30; limbs at h 8 (x 24–36)
+  and h 12 (x 38–48).
+- **The castle's outer wall** (x 46–72): rock at h 8 (x 46–72); a wall x 58–64 rising 15 m from it, with a gate passage
+  5 m high and **the gate's vine** in it (3 m thick, fast, grown); a gate court inside (x 64–72); hoardings inside at
+  5 m and 10 m to climb back out.
+- **High road:** from the limbs to a plank at h 16 (x 50–56), then one jump onto the wall's top (h 23).
+- **Nests:** crabs at x 26 and x 68; souls at (44, 20) and (60, 28).
+- **Goals:** claim at x 9, x 28, x 52, the gate court x 68 and the wall's top (61, 23); protect at x 40; destroy at
+  x 19, x 44 and (53, 16). Spawn x 3.
+
+### B1 · PumpKing's Castle (boss, 120 × 84 m)
+As built in v0.17.8 (`KingdomOfHorror.gdd` §8, §8.1): its shape does not change; it is dressed. The arrival strip and
+the four terraces take the Wood's kit, the bailey, the gatehouse, the towers and the keep the Castle's.
+
+## 4. How a concept becomes the kit — the rules for the art
+
+Method: `RealmRepaintPipeline.md` §10. Each district concept is one screen, 36 m wide, and its fighters stand on the
+walking line. For this realm:
+
+1. **One run per layer, in the concept's frame:** sky, far, middle, the structure (near, battlefield and front in one
+   run, split by code along the walking line), foreground. The sky (violet, the green-tinged moon) is painted once and
+   shared by all three districts.
+2. **Every run paints out what belongs to the game:** the fighters, the ghosts, every thorny vine and every pumpkin on
+   a vine. Vines, haunted trees, pumpkins and souls are the game's own sprites, painted separately.
+3. **Key colours:** magenta behind terrain and backdrops (they hold no magenta, §2); chroma green behind the vine and
+   tree sheets; magenta behind pumpkins and souls.
+4. **Code standardises** (§10.4 there): 64 px per metre; canvases in whole metres; ground as a strip atlas cut from
+   the structure's own top band, its moss cap the lightest band; ledges as one-way platforms whose sprite is the band
+   they lie on; walls and towers as modules that repeat; every piece graded back to its concept.
+5. **Every object gets its collider drawn and tagged** (`MapObjects.gdd` §4): `wall` blocks; `rooftop`, `ledge`, `deck`
+   are stood on; everything else is picture.
+6. **Every picture is sent to the owner**, and every kit is looked at in the engine before a map uses it.
+
+### 4.1 What is painted
+
+| Sheet | Holds | From |
+|---|---|---|
+| Sky plate | the violet sky, the moon, clouds; no land | `KHC-KH-REALM-B` |
+| Far and middle, per district | mire: the far castle on its hill, drowned trees · wood: the castle wall through the trunks, far crowns · castle: far towers and a viaduct | each district's concept |
+| Structure, per district | mire: mud banks and flat mossy stones · wood: the earth path, its steps, limbs and a plank walk · castle: paving, the bridge, battlements, a balcony, a hoarding | each district's concept |
+| Foreground, per district | dead trunks, reeds, roots, gravestones; no thorns | each district's concept |
+| Ground materials | mud bank, forest earth, castle stone as slabs that repeat; swamp water; lava | free sheets |
+| Castle pieces | wall module, tower, gatehouse with its passage, battlement, window, banner, torch, cauldron on chains, lava spout | free sheet, many to a sheet |
+| Wood and mire pieces | trees without eyes, stumps, lantern poles, mushrooms, lily pads | free sheet, many to a sheet |
+| **The obstacles** | vine: root, stem, tip, thorn clusters, upright and sideways · haunted tree: trunk with eyes shut and open, crown · pumpkin: three sizes, unripe and ripe | free sheets on chroma green and magenta |
+| **The soul** | drifting, chasing, swelling; in the fighters' house style (chibi pixel art, bold outline) | its own sheet |
+
+About thirty pictures: seven on Tripo's remaining 140 credits, the rest through the API within the $5.
+
+## 5. Build order and acceptance
+
+1. **The merge** of the two worlds (`KingdomOfHorror.gdd` §2), so the maps are born in one world. *Opus.*
+2. **Greyboxes** of L1, S1, H1 and X1 from §3 (shapes, Vine Zones, nests, goals), dealt in the Kingdom of Horror and
+   open in Testing. The owner plays them. *Opus.*
+3. **Art** by §4, one district at a time, the Castle first (the boss map needs it). *The lead paints; Opus writes the
+   cutter and the kit.*
+4. **Dress** each map with its kit, then B1.
+5. **A map is accepted when** every claim point is reachable by every protagonist, the content check passes, its
+   in-engine capture matches its line in §3, and the owner has seen it.
+6. **Retire** the old ten maps and the two code-painted kits once the five pass.
+
+## Decisions log
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-12-04 | The art is applied by the Vanilla Kingdom's map rules and order | the owner: "Are we applying the art concepts to follow our design rule for maps?" |
+| 2026-12-04 | The three district concepts are the base for the kit | the owner asked for them to be applied; no change asked. The lead treats them as approved |
+| 2026-12-04 | Two roads in every map; magenta for danger only; a wall is either hopped (6 m or less) or not (12 m or more) | the lead |
+| 2026-12-04 | The five maps of §3 | the lead, for the owner to play as greyboxes |

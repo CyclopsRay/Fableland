@@ -24,7 +24,7 @@
    "kind": "concept",
    "aspect": "16:9",
    "input": "KHC-KH-KEYS-A-panelB",
-   "kept": null,
+   "kept": true,
    "what": "The owner's pick painted full size: the whole kingdom, low to high, in the witch-green key. The anchor every district concept is painted from.",
    "prompt": "Repaint the attached small colour study as one finished, full-size painting: the same place, the same composition, the same colours, every thing where the study has it — the swamp and the haunted wood below, the thorny vines with their pumpkins, the mossy stone ledges with the two tiny fighters, the hanging cauldron and the fall of lava, the castle gate choked with thorny vines, the towers, the ghosts, the moon. {paint} {key} {tail}"
   },
@@ -32,7 +32,7 @@
    "kind": "concept",
    "aspect": "16:9",
    "input": "KHC-KH-REALM-B",
-   "kept": null,
+   "kept": true,
    "what": "District concept, low ground: the mire. Swamp to wade in, mud banks, vines as gates, one haunted tree; no lava.",
    "prompt": "THE MIRE, the lowest ground of the haunted kingdom — {world} {level} Scene: a swamp. Still dark water lies across the whole bottom of the picture, with sea-green mist drifting over it. The ground line is a chain of low mud banks and flat mossy stones just above the water, with gaps of water between them that a character would wade through; twisted roots and a fallen trunk make the ledges. Thick thorny vines grow straight up out of the water and sideways out of the banks; one stands across the path like a closed gate, taller than the fighters; one carries a ripening orange pumpkin. One crooked haunted tree with glowing magenta eyes in its trunk stands on a bank. Far away and small, the castle on its hill with tiny lit windows and a thread of lava, under the green-tinged moon. No lava down here: the only warm light is one pumpkin lantern on a pole. {paint} {key} {tail}"
   },
@@ -40,7 +40,7 @@
    "kind": "concept",
    "aspect": "16:9",
    "input": "KHC-KH-REALM-B",
-   "kept": null,
+   "kept": true,
    "what": "District concept, sea level: the haunted wood at the foot of the castle hill. Haunted trees in the path, vines between trunks, a few souls.",
    "prompt": "THE HAUNTED WOOD, the middle ground at the foot of the castle hill — {world} {level} Scene: a forest of huge crooked plum-dark trees. The ground line is a path of dark earth that climbs gently from left to right, stepped with mossy stones; thick limbs and a rotten plank walkway make the ledges. Two of the trees are haunted, with glowing magenta eyes and a jagged mouth in their trunks, and one of them stands right in the path like a pillar to be cut down; orange pumpkins hang in its branches. Thorny vines climb up from the roots, and one stretches sideways between two trunks. Three small pale ghosts drift high between the crowns. Sea-green mist lies low between the trunks. Pumpkin lanterns on poles give the only warm light. Through the trees on the right, nearer now, the castle wall on its rock with lit windows. {paint} {key} {tail}"
   },
@@ -48,7 +48,7 @@
    "kind": "concept",
    "aspect": "16:9",
    "input": "KHC-KH-REALM-B",
-   "kept": null,
+   "kept": true,
    "what": "District concept, high ground: the Hollow Castle's yard and walls. Lava, a cauldron, torches, the most souls, a few vines.",
    "prompt": "THE HOLLOW CASTLE, the high ground of the haunted kingdom, the castle's own yard and walls open to the night sky — {world} {level} Scene: a crooked castle yard. The ground line is a paved yard and a stone bridge; battlements, a balcony and a wooden hoarding on the wall make the ledges. A fall of lava pours from a spout in the wall into a channel of lava that cuts the yard, crossed by the bridge; a great cauldron of lava hangs on chains; torches burn in brackets; tattered banners hang. Leaning towers of mismatched stones with lit windows rise behind. Five small pale ghosts drift high in the air around the towers. A few thorny vines have broken through the paving in one corner, with one pumpkin. The stone is slate-violet, lit hot orange from below by the lava; above it the violet sky and the green-tinged moon. {paint} {key} {tail}"
   }

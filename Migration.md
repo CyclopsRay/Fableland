@@ -9,6 +9,14 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.10** — **The Kingdom of Horror's map pool, and how its art is applied** (2026-12-04; a document, no game
+  change). v0.17.1–v0.17.9 were landed on `main` and pushed on the owner's "Push". Their question — "how about the art
+  assets of those maps? Are we applying the art concepts to follow our design rule for maps?" — is answered by the new
+  **`Docs/KingdomOfHorrorMaps.gdd`**: the Vanilla Kingdom's rules and order (design, greybox and play, paint the kit from
+  the concepts, dress, accept, retire); the realm's own rules (two roads in every map: vines close the low one, souls
+  haunt the high one; magenta for danger only; a wall is hopped at 6 m or less, or not at 12 m or more); five maps with
+  coordinates (The Drowned Path, The Hanging Wood, The Hollow Yard, From Mire to Gate, PumpKing's Castle); and the
+  pictures the kit needs, with which key colour each takes. The three district concepts are recorded as kept.
 - **0.17.9** — **The soul, the Kingdom of Horror's foe, and the spawner's third kind** (2026-12-04): the `kh-souls`
   session's branch `claude/kh-souls-50f6c6` (Opus, six unversioned commits) merged on top of the obstacles. Built from
   `Docs/KingdomOfHorror.gdd` §4 and §7.1 as a plain shape drawn by code:
