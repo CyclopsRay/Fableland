@@ -71,6 +71,18 @@ public sealed class RuleProps
 
     /// <summary>Extra behaviors attached to spawned tiles, e.g. "foeSpawner:crab".</summary>
     public string[] Tags { get; init; } = Array.Empty<string>();
+
+    /// <summary>Who deals the zone: null lays pieces by their footprints (the clouds); a named
+    /// dealer lays them its own way — <c>"obstacles"</c>, haunted vines and trees on roots with
+    /// room to grow (KingdomOfHorror.gdd §7.2, <c>RuleResolver.DealObstacles</c>).</summary>
+    public string Dealer { get; init; }
+
+    /// <summary>From this node level a zone deals one more, up to <see cref="CountMax"/>
+    /// (0: never). Only a named dealer is told the node's level.</summary>
+    public int MoreFromLevel { get; init; }
+
+    /// <summary>A dealer's own words, e.g. the Vine Zone's speed weights ("slow:5,medium:3,fast:1").</summary>
+    public IReadOnlyDictionary<string, string> Options { get; init; }
 }
 
 /// <summary>

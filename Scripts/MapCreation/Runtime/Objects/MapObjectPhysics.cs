@@ -51,7 +51,7 @@ public sealed class MapObjectBuild
 public static class MapObjectPhysics
 {
     public static MapObjectBuild Build(MapDocument document, Node2D physics, Node2D hazards, string logTag,
-        MapObjectMotion motion = null)
+        MapObjectMotion motion = null, MapFight fight = null)
     {
         var result = new MapObjectBuild();
         if (document?.Layers == null || physics == null) return result;
@@ -89,7 +89,7 @@ public static class MapObjectPhysics
                 if (battlefield && kind.Behaviours is { Count: > 0 })
                     foreach (BehaviourDef def in kind.Behaviours)
                     {
-                        var bctx = new MapBehaviourContext { Object = o, Kind = kind, Def = def, Physics = physics, Hazards = hazards, LogTag = logTag, Motion = motion };
+                        var bctx = new MapBehaviourContext { Object = o, Kind = kind, Def = def, Physics = physics, Hazards = hazards, LogTag = logTag, Motion = motion, Fight = fight };
                         bctx.Built.AddRange(ctx.RootBuilt);
                         bctx.Shapes.AddRange(ctx.RootShapes);
                         Node behaviour = MapBehaviourRegistry.Create(bctx);

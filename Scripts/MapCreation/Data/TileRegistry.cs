@@ -406,10 +406,19 @@ public static class TileRegistry
                 continue;
             }
 
+            string dealer = def.RuleProps.Dealer;
+            if (dealer != null && !RuleResolver.IsDealer(dealer))
+                problems.Add($"{def.Id}: unknown dealer '{dealer}'");
             foreach (var (spawnDefId, weight) in def.RuleProps.SpawnTable)
             {
+                // A named dealer deals what it knows (the Vine Zone: obstacle kinds, KingdomOfHorror.gdd §7.2).
+                if (dealer != null)
+                {
+                    if (RuleResolver.IsDealer(dealer) && !RuleResolver.Deals(dealer, spawnDefId))
+                        problems.Add($"{def.Id}: its dealer '{dealer}' cannot deal '{spawnDefId}'");
+                }
                 // A zone deals tile kinds or object kinds (v0.16.11); either must have a footprint.
-                if (!_defs.ContainsKey(spawnDefId) && !RuleResolver.TryFootprint(spawnDefId, out _, out _))
+                else if (!_defs.ContainsKey(spawnDefId) && !RuleResolver.TryFootprint(spawnDefId, out _, out _))
                     problems.Add($"{def.Id}: spawnTable references unknown def '{spawnDefId}' (neither a tile kind nor an object kind with art)");
                 if (weight <= 0)
                     problems.Add($"{def.Id}: spawnTable weight for '{spawnDefId}' must be > 0 (got {weight})");

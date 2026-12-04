@@ -7,6 +7,8 @@ using System.Threading.Tasks;
 using Godot;
 using Fableland.Data;
 using Fableland.Map;
+using Fableland.MapCreation.Data;
+using Fableland.MapCreation.Runtime;
 
 /// <summary>
 /// Headless check of the Kingdom of Horror's obstacles (KingdomOfHorror.gdd §5, §6, §12), on a stage
@@ -56,6 +58,8 @@ public partial class ObstacleCheck : Node
             ProbeArcs();
             await ProbeAimAssist();
             await ProbeTree();
+            ProbeVineZone();
+            await ProbeMapBuild();
         }
         catch (Exception e)
         {
@@ -529,6 +533,108 @@ public partial class ObstacleCheck : Node
         Expect(pick != null && CombatTargets.IsObstacle(pick), $"aim assist: with no foe in range it may pick the vine ({pick?.GetType().Name ?? "nothing"})");
         Expect(!GetTree().GetNodesInGroup("foe").Contains(stage.GetNode("near")), "not a foe: an obstacle is never in the foes' group (the cap, the kill counts)");
         await Strike(stage);
+    }
+
+    // ── 10. The Vine Zone ───────────────────────────────────────────────────────────────
+
+    /// <summary>A map of its own: a floor, a wall and a ledge under a Vine Zone. Every fight deals
+    /// 1 to 3 (one more from node level 3), each rooted on whole ground with its body free and in the
+    /// zone; the same seed deals the same.</summary>
+    private void ProbeVineZone()
+    {
+        MapDocument doc = MapDocument.CreateNew("Vine Zone check");
+        MapLayerData field = doc.Layers.Find(l => l.Role == MapLayerData.RoleBattlefield);
+        field.GridW = 40;
+        field.GridH = 24;
+        for (int x = 0; x < 40; x++) field.Tiles.Add(new PlacedTile { DefId = "ground.kh_earth", X = x, Y = 20 });
+        for (int y = 8; y < 20; y++) field.Tiles.Add(new PlacedTile { DefId = "ground.kh_earth", X = 30, Y = y });
+        for (int x = 4; x < 12; x++) field.Tiles.Add(new PlacedTile { DefId = "ground.kh_earth", X = x, Y = 9 });
+        for (int x = 2; x < 30; x++)
+            for (int y = 6; y < 20; y++)
+                if (!(y == 9 && x >= 4 && x < 12)) field.Tiles.Add(new PlacedTile { DefId = "rule.kh_vineZone", X = x, Y = y });
+        var solid = new HashSet<(int, int)>();
+        foreach (PlacedTile t in field.Tiles) if (t.DefId == "ground.kh_earth") solid.Add((t.X, t.Y));
+
+        int dealtTotal = 0, trees = 0, fast = 0, slow = 0;
+        var directions = new HashSet<GrowDirection>();
+        for (int seed = 0; seed < 24; seed++)
+        {
+            int level = seed % 2 == 0 ? 1 : 4;
+            RuleResolver.ForPlay(doc, new DetRandom("zone:" + seed), out List<ResolvedSpawn> dealt, level);
+            RuleResolver.ForPlay(doc, new DetRandom("zone:" + seed), out List<ResolvedSpawn> again, level);
+            Expect(dealt.Count == again.Count && dealt.TrueForAll(d => again.Exists(a => a.X == d.X && a.Y == d.Y && a.DefId == d.DefId)),
+                $"vine zone: seed {seed} deals the same twice");
+            Expect(dealt.Count >= (level >= 3 ? 2 : 1) && dealt.Count <= 3, $"vine zone: seed {seed} at node level {level} dealt {dealt.Count}");
+            foreach (ResolvedSpawn spawn in dealt)
+            {
+                PlacedObject o = RuleResolver.ObjectFor(spawn, "rz");
+                Expect(o != null && o.Props != null && o.Geometry != null, $"vine zone: a dealt {spawn.DefId} carries its settings and its shape");
+                if (o?.Props == null) continue;
+                ObstacleSpec spec = ObstacleSpec.FromProps(o.Props, new ObstacleSpec());
+                directions.Add(spec.Direction);
+                if (spawn.DefId == "kh.haunted_tree") trees++;
+                if (spec.Speed == GrowthSpeed.Fast) fast++;
+                if (spec.Speed == GrowthSpeed.Slow) slow++;
+                // Its root is on whole ground and its body (whole cells from the root) is free.
+                (float sx, float sy) = ObstacleSpec.Step(spec.Direction);
+                float cell = MapGrid.PixelsPerCell;
+                var behind = new Vector2(o.X / cell - sx * 0.5f, o.Y / cell - sy * 0.5f);
+                Expect(solid.Contains((Mathf.FloorToInt(behind.X + (sx == 0f ? 0.01f : 0f)), Mathf.FloorToInt(behind.Y + (sy == 0f ? 0.01f : 0f)))),
+                    $"vine zone: a {spawn.DefId} at ({o.X / cell:0.0}, {o.Y / cell:0.0}) has no ground behind its root");
+                bool free = true;
+                for (float a = 0.5f; a < spec.LengthM; a += 1f)
+                    if (solid.Contains((Mathf.FloorToInt(o.X / cell + sx * a + (sx == 0f ? 0.01f : 0f)), Mathf.FloorToInt(o.Y / cell + sy * a + (sy == 0f ? 0.01f : 0f))))) free = false;
+                Expect(free, $"vine zone: a {spawn.DefId} grows into ground");
+                dealtTotal++;
+            }
+        }
+        Expect(directions.Count >= 3, $"vine zone: vines grow up, down and sideways ({string.Join(", ", directions)})");
+        Expect(slow > fast, $"vine zone: slow is common and fast rare ({slow} slow, {fast} fast)");
+        GD.Print($"  obstacle vine zone     24 fights: {dealtTotal} dealt ({trees} trees), directions {string.Join("/", directions)}, {slow} slow · {fast} fast · the same seed deals the same");
+    }
+
+    // ── 11. The map builds them ──────────────────────────────────────────────────────────
+
+    /// <summary>A placed vine with its props becomes a vine of the fight's level, which waits for the
+    /// map's clock.</summary>
+    private async Task ProbeMapBuild()
+    {
+        MapDocument doc = MapDocument.CreateNew("Obstacle build check");
+        MapLayerData field = doc.Layers.Find(l => l.Role == MapLayerData.RoleBattlefield);
+        field.GridW = 30;
+        field.GridH = 20;
+        for (int x = 0; x < 30; x++) field.Tiles.Add(new PlacedTile { DefId = "ground.kh_earth", X = x, Y = 15 });
+        var vine = new PlacedObject { Id = "gate", Kind = "kh.haunted_vine", X = 10f * MapGrid.PixelsPerCell, Y = 15f * MapGrid.PixelsPerCell };
+        ObstacleSettings.Apply(vine, new ObstacleSpec { Direction = GrowDirection.Up, LengthM = 5f, ThicknessM = 3f, Speed = GrowthSpeed.Fast, Grown = true });
+        var tree = new PlacedObject { Id = "tree", Kind = "kh.haunted_tree", X = 20f * MapGrid.PixelsPerCell, Y = 15f * MapGrid.PixelsPerCell };
+        field.Objects = new List<PlacedObject> { vine, tree };
+        var world = new Node2D { Name = "World" };
+        var hazards = new Node2D { Name = "Hazards" };
+        AddChild(world);
+        AddChild(hazards);
+        CombatMapBuild build = CombatMapRuntime.Build(doc, world, hazards, new MapFight(5, new DetRandom("build")));
+        await Ticks(3);
+        var found = new List<HauntedObstacle>();
+        foreach (Node n in GetTree().GetNodesInGroup(HauntedObstacle.Group)) if (n is HauntedObstacle o && world.IsAncestorOf(o)) found.Add(o);
+        HauntedVine gate = found.Find(o => o is HauntedVine) as HauntedVine;
+        HauntedTree oak = found.Find(o => o is HauntedTree) as HauntedTree;
+        Expect(gate != null && oak != null, $"map: the vine and the tree are built ({found.Count})");
+        if (gate != null)
+        {
+            Expect(gate.FightLevel == 5 && gate.Level == 5, $"map: it has the fight's foe level ({gate.Level})");
+            Expect(Mathf.Abs(gate.GrownPx - Units.Px(5f)) < 1f && Mathf.Abs(gate.ThicknessPx - Units.Px(3f)) < 1f && gate.Spec.Speed == GrowthSpeed.Fast,
+                $"map: it has its copy's settings ({M(gate.GrownPx)} m by {M(gate.ThicknessPx)} m, {gate.Spec.Speed})");
+            Expect(Mathf.Abs(gate.GlobalPosition.X - world.GlobalPosition.X - 10f * MapGrid.PixelsPerCell) < 1f, "map: its root is its pivot");
+            float age = gate.Age;
+            await Ticks(30);
+            Expect(gate.Age == age, "map: it waits for the map's clock (the arena's countdown)");
+            build.Motion.Start();
+            await Ticks(30);
+            Expect(gate.Age > age, "map: it lives on once the clock runs");
+        }
+        world.QueueFree();
+        hazards.QueueFree();
+        await Ticks(2);
     }
 
     // ── 9. The tree ──────────────────────────────────────────────────────────────────────

@@ -54,6 +54,9 @@ public sealed class ObjectTool : ToolBase
         var selectionBefore = new HashSet<string>(state.ObjectSelection);
         MapPoint at = PlacePoint(state, layer, world);
         var placed = new PlacedObject { Id = ObjectEditing.NewId(layer), Kind = kindId, X = at.X, Y = at.Y };
+        // A kind with settings (a haunted vine): the next copy gets what its ⚙ last set with nothing selected.
+        if (state.KindSettings.TryGetValue(kindId, out Dictionary<string, string> settings) && ObjectKindRegistry.TryGet(kindId, out ObjectKind kind))
+            ObstacleSettings.Apply(placed, Fableland.Data.ObstacleSpec.FromProps(settings, ObstacleSettings.Defaults(kind)));
         layer.Objects ??= new List<PlacedObject>();
         layer.Objects.Add(placed);
         state.ObjectSelection.Clear();

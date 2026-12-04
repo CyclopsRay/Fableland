@@ -184,7 +184,8 @@ public partial class MapEditor : Control
 		// One library for everything placed (the owner, 2026-12-04: "the previous tiles and library
 		// function are the same. Make them the same"): object kinds and tile kinds alike, each tile
 		// with its ⚙ — an object kind's collider studio, a tile kind's effect area.
-		_objectPalette = new ObjectPalettePanel(_state, _libraryHost, kind => OpenColliderStudio(kind), OnConfigureEffect);
+		_objectPalette = new ObjectPalettePanel(_state, _libraryHost, kind => OpenColliderStudio(kind), OnConfigureEffect,
+			kind => OpenObstacleSettings(kind));
 		_objectInspector = new ObjectInspector(_state, _objectBarHost, kind => OpenColliderStudio(kind));
 		// The library shows from the first frame, on the place the tool in hand wants (tiles for a
 		// terrain tool): until now it appeared only once the tool changed.
@@ -1124,6 +1125,24 @@ public partial class MapEditor : Control
 	public string EffectPainterFor => _effectDialog != null && _effectDialog.Visible ? _effectDialogDefId : null;
 
 	/// <summary>Closes the effect-area painter without saving (the checks: an open dialog takes the keys).</summary>
+	/// <summary>A haunted vine's ⚙ (KingdomOfHorror.gdd §7.2): its settings, for the selected copies or
+	/// the next placed. Built on first use.</summary>
+	public ObstacleSettingsDialog ObstacleSettingsPanel { get; private set; }
+
+	public void OpenObstacleSettings(ObjectKind kind)
+	{
+		if (kind == null) return;
+		if (ObstacleSettingsPanel == null)
+		{
+			ObstacleSettingsPanel = new ObstacleSettingsDialog { Name = "ObstacleSettings" };
+			AddChild(ObstacleSettingsPanel);
+			ObstacleSettingsPanel.Build(_state);
+		}
+		ObstacleSettingsPanel.OpenFor(kind);
+	}
+
+	public void CloseObstacleSettings() => ObstacleSettingsPanel?.Hide();
+
 	public void CloseEffectPainter()
 	{
 		_effectDragging = false;
