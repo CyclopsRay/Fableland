@@ -44,9 +44,9 @@ map opens on the torn pages, HC's low ground and sea level are dealt the wood (t
    drawn in lit realism like its kit. When the castle is repainted in gouache (§10) its medium may want effects of its
    own; that is one data line. A greybox map of shared tiles only counts as a castle map when its canvas is the castle's
    (`#0E0D12`) — `MapRealm.Of`'s existing rule — otherwise it plays the waltz until dressed.
-4. **Realm names:** both sets "Hollow Castle" (§2.1, the lead's §5). Display names tell them apart: "Kingdom of Horror ·
-   Dark Wood" and "Kingdom of Horror · Castle (Dungeon)". Map names and ids unchanged (they name the kit they are painted
-   in; ids are immutable keys, `_hc` included).
+4. **Names — superseded by the owner's follow-up (§6):** the naming scheme in `KingdomOfHorror.gdd` §2.1. The sets are
+   "Hollow Castle: the Hollow" (`kh`) and "Hollow Castle: the Castle" (`hc`), the old maps "Hollow Castle · …"; ids,
+   files and set ids unchanged (immutable keys, `_hc` included).
 5. **`horror_hanging_wood` moved from `*` to `sea-level`.** §2.2 makes altitude the place, so a Dark Wood map may not be
    dealt on the castle's high ground; `KingdomOfHorrorMaps.gdd` §1 tags a showcase `sea-level`. Low ground keeps one map
    (`horror_low_ground`) until the new pool lands.
@@ -111,10 +111,10 @@ content of commit `6621223` (the hand-off commit adds only this file):
 
 ## 5. Open
 
-- **The map browser shows two realm chips both reading "Hollow Castle"** (both sets' `RealmName`). They filter correctly
-  (by set id). If the lead wants them told apart, a chip could read the display name's district; not done (editor UI).
+- ~~The map browser showed two realm chips both reading "Hollow Castle".~~ Resolved by the naming scheme (§6).
 - **Cloud Court fights play the Palace's medium** although a `CC` medium exists (`VfxTable`, `MusicProfiles`, `MediaB`).
-  One data line (`Medium = "CC"` on its set) would give them their own, as the castle now has; not done (not asked).
+  One data line (`Medium = "CC"` on its set) would give them their own. The owner: "don't need to implement other realms
+  yet" — left as it is.
 - **The Kingdom's dictionary entry lists the seagull among its foes**, but `Shared/FoeMix.json` gives KH no seagulls.
   Left as the souls session wrote it.
 - **The new pool (`kh-greybox`):** its high-ground maps play the Hollow Castle's theme when built from the castle set or
@@ -123,3 +123,24 @@ content of commit `6621223` (the hand-off commit adds only this file):
   band).
 - **The GDD** (`KingdomOfHorror.gdd` status line, §2 "built vX") and `KNOWLEDGE.md` (the three caveats above) wait for the
   lead's version.
+
+## 6. The owner's follow-up (2026-12-04, in this session)
+
+*"Sure standardize the naming scheme and don't need to implement other realms yet. If we have credits try to fine
+grainedly generate other assets."*
+
+- **The naming scheme** is `KingdomOfHorror.gdd` §2.1's table: the world **Kingdom of Horror**; every fight labelled
+  **Hollow Castle**; its districts **the Mire**, **the Wood** (together **the Hollow**), **the Castle** and **PumpKing's
+  Castle**; the tile sets "Hollow Castle: the Hollow" (`kh`) and "Hollow Castle: the Castle" (`hc`), in the palette
+  "Kingdom of Horror · the Hollow" / "· the Castle"; the six old maps "Hollow Castle · …" (through their builders: only
+  their `Name` lines changed); designed maps keep bare titles, as `kh-greybox` named them; ids, files, set ids and art
+  folders never move. MapContentCheck (4036) and TestingCheck (90) re-run green on the renamed maps.
+- **Other realms:** untouched (Cloud Court keeps the Palace's medium).
+- **The lead branch at v0.17.11 is merged into this one** (clean), so new pictures file beside the lead's manifest and
+  ledger instead of conflicting with them.
+- **Fine-grained assets:** Tripo had no credits left; the API had $3.74 of the $5. Seventeen free sheets for **$0.86**
+  ($2.12 of the $5 spent in all, $2.88 left): `KingdomOfHorrorMaps.gdd` §4.3 lists them and why; recipe
+  `Tools/realm_art/kh_pieces_prompts.json`; contact sheets `Docs/_handoff/kh-merge/kh-pieces-contact.jpg` and
+  `kh-pieces-variants.jpg`. No refusal. None is cut into the kit: that is `kh-kit`'s, and the lead's to judge (`kept: null`).
+  The soul's sheet was not retried (refused by moderation once, then stopped by the app's permission check: the owner's
+  call).

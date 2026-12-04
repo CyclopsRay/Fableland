@@ -1,0 +1,169 @@
+{
+  "about": "The Kingdom of Horror's FINE-GRAINED piece sheets (the owner, 2026-12-04: \"If we have credits try to fine grainedly generate other assets\"; painted by the kh-merge session). Where the lead's free sheets (Tools/realm_art/kh_layers_prompts.json) put six or seven different things on one sheet, each sheet here holds ONE family — three to five variants of it, each piece large — so a map can vary its scenery instead of repeating one sprite, and the castle's details that exist only inside the in-place Near run (windows, banners, torches, the dragon spout, the cauldron) and the pieces Docs/KingdomOfHorrorMaps.gdd §3 needs and no sheet holds as a free piece (H1's stone bridge, the lava spout, B1's keep) have clean free versions. Same look as the lead's sheets (the lock: KingdomOfHorror.gdd §10.1): each sheet is an edit of its district's concept. Transparent backgrounds (the kit's cutter takes a free sheet's alpha); no pink anywhere, since hot magenta is the dangers' colour. Painted by `Tools/openai_image/openai_image.py run <this file> … --realm KH --background transparent`. `kept`: true = used, false = not used, null = not judged yet.",
+  "model": "GPT Image 2.5 (sunburst) through OpenAI's API, high quality, 1792 × 1024, one district concept as the input of each sheet.",
+  "blocks": {
+    "transparent_first": "on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame",
+    "like_free": "painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines",
+    "free_rules": "Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other.",
+    "stand": "Each piece stands on one straight level base, as if on flat ground.",
+    "no_pink": "No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light.",
+    "tail": "No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "grid6": "in a clean grid of three across and two down, each piece in its own cell with wide gaps between the cells",
+    "waterline": "Each piece stands on one straight level line at its base: the waterline where it comes out of still swamp water, with no water drawn."
+  },
+  "sheets": {
+    "KHC-KH-WOOD-TREES": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-WOOD-A",
+      "layer": "Near",
+      "kept": null,
+      "what": "Variants of the wood's tree, none with a face: three crooked trees of different heights and shapes, each whole from roots to twigs.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Three separate crooked trees of the haunted wood in the attached picture, {like_free}, side by side with wide gaps between them. On the left, a tall tree leaning a little to the left, its bare crown forking into long crooked branches. In the middle, a short squat gnarled tree with a thick knotted trunk and a wide low crown of bare twisted branches. On the right, a thin twisted tree with two long reaching branches and sparse dry leaves. Each is whole from its roots to its top twigs. Their trunks are plain plum-dark bark with no face, no eyes and no mouth. {stand} {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-MIRE-TREES": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-MIRE-A",
+      "layer": "Near",
+      "kept": null,
+      "what": "Variants of the mire's dead tree: three dead swamp trees, each whole, with moss.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Three separate dead swamp trees from the swamp in the attached picture, {like_free}, side by side with wide gaps between them. On the left, a tall bent dead tree hung with long strands of sea-green moss. In the middle, a short dead tree split in two down its middle, both halves leaning apart. On the right, a bare dead tree standing on a tangle of thick roots that arch above the mud. Plum-dark wood, sea-green moss, cold moonlight on them. No faces, no eyes. Each is whole from its roots to its tips. {stand} {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-STUMPS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-WOOD-A",
+      "layer": "Near",
+      "kept": null,
+      "what": "Fallen wood: a stump with mushrooms, a split stump, a fallen log, an arch of roots.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Four separate pieces of old wood from the haunted wood in the attached picture, {like_free}, in a row with wide gaps between them. A broken tree stump with a cluster of pale violet mushrooms at its foot. A low stump split in two. A fallen log lying on its side, its ends broken and its bark peeling. An arch of thick old roots coming out of the ground and going back into it. Plum-dark wood and sea-green moss. {stand} {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-GRAVES": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-WOOD-A",
+      "layer": "Fore",
+      "kept": null,
+      "what": "Variants of the gravestone: five blank stones of different shapes, crooked and mossy.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Five separate old gravestones from a spooky storybook graveyard, {like_free}, in a row with wide gaps between them, each a different shape: a crooked stone with a round top, a tall narrow slab cracked across its middle, a short squat stone sunk into the earth and leaning, a broken stone whose top has fallen beside it, and a stone with a crescent moon carved on its face. Grey-violet stone with patches of pale moss on their tops and a little earth at their feet. Every stone is blank: no letters, no names, no numbers, no symbols other than the moon. {stand} {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-MIRE-REEDS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-MIRE-A",
+      "layer": "Fore",
+      "kept": null,
+      "what": "The mire's water's edge: three clumps of reeds and cattails, a flat mossy stone to stand on, a low mossy rock.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Five separate pieces of the swamp in the attached picture, {like_free}, in a row with wide gaps between them. Three clumps of tall reeds and cattails, each a different width and height, dark teal and moss green with pale tips. A flat stone sticking a little out of the water, its flat top covered in pale moss, the lightest part of it. A low round rock covered in moss. Cold moonlight on them. {stand} {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-LANTERNS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-WOOD-A",
+      "layer": "Near",
+      "kept": null,
+      "what": "Lights of the wood, all scenery, lit orange: two pumpkin-lantern poles, an iron lantern on a post, candles on a stone.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Four separate lights of the haunted wood in the attached picture, {like_free}, in a row with wide gaps between them. A tall crooked wooden pole with a carved pumpkin lantern hanging from a hook at its top. A shorter leaning pole with two small carved pumpkin lanterns hanging from it at different heights. A short wooden post with an old iron lantern on top. A cluster of melted candles standing on a flat stone. Every lantern and candle glows warm orange and yellow from inside; the pumpkins are orange with friendly carved faces lit orange. {stand} {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-MIRE-PLANTS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-MIRE-A",
+      "layer": "Fore",
+      "kept": null,
+      "what": "Small swamp plants: two mushroom clusters, lily pads with a white flower, a tuft of swamp grass, a strand of hanging moss.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Five separate small plants of the swamp in the attached picture, {like_free}, in a row with wide gaps between them. A big cluster of pale glowing sea-green mushrooms. A small cluster of three pale violet mushrooms. A group of lily pads seen from the side with one white water lily. A tuft of tall swamp grass. A long strand of moss hanging down from a short broken twig. {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-CASTLE-WINDOWS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-CASTLE-A",
+      "layer": "Near",
+      "kept": null,
+      "what": "The castle's windows, flat from the front, each in its stone frame: arched and round lit orange, an arrow slit, a barred one, one with a broken shutter.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Five separate windows for the walls of the castle in the attached picture, {like_free}, seen flat from the front, each set in its own frame of slate-violet stones, in a row with wide gaps between them. A tall window with a round arch, glowing warm orange from inside. A round window glowing orange. A narrow arrow slit, dark inside. A square window with three iron bars, dark inside. A window with one broken wooden shutter hanging open, glowing orange inside. {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-CASTLE-HANGINGS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-CASTLE-A",
+      "layer": "Near",
+      "kept": null,
+      "what": "What hangs on the castle's walls: two crimson banners, two wall torches, an iron chain with a hook.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Five separate pieces that hang on the walls of the castle in the attached picture, {like_free}, in a row with wide gaps between them. A long tattered crimson banner hanging from a short iron pole. A shorter crimson banner with a torn, forked end, on its own iron pole. An iron torch on a wall bracket with a bright orange and yellow flame. A second iron torch on a different bracket, its flame smaller. A long hanging iron chain ending in a hook. The banners are plain crimson cloth with no emblem and no letters. {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-CASTLE-FIRE": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-CASTLE-A",
+      "layer": "Near",
+      "kept": null,
+      "what": "The castle's fire pieces: the dragon-head spout from the side and from the front, mouth empty; the cauldron of lava on three chains; a brazier.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Four separate stone and iron pieces of the castle in the attached picture, {like_free}, in a row with wide gaps between them. A stone dragon-head spout sticking out from a block of wall, seen from the side, its mouth open and empty, with nothing coming out of it. The same dragon-head spout seen from the front, mouth open and empty. A big round iron cauldron hanging from three chains that meet at a ring above it, glowing orange lava inside it. A small iron brazier on three legs with orange flames. Slate-violet stone lit warm orange from below. {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-CASTLE-BRIDGE": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-CASTLE-A",
+      "layer": "Walk",
+      "kept": null,
+      "what": "Stone pieces to cross the lava and stand on: a bridge section that repeats sideways (one arch, paved top), its end pier, a balcony on corbels.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Three separate stone pieces of the castle in the attached picture, {like_free}, seen flat from the side, in a row with wide gaps between them. A section of stone bridge: a flat paved walkway on top with a low parapet along its far side and one round arch underneath, its left and right ends cut perfectly straight and vertical so that copies can be laid end to end. The stone pier that ends such a bridge at the bank, a tall square column of the same stone. A stone balcony with a short balustrade, carried on two carved corbels. Slate-violet stone lit warm orange from below; every flat top you could stand on is covered in pale moss and is the lightest part of its piece. {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-CASTLE-KEEP": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-CASTLE-A",
+      "layer": "Middle",
+      "kept": null,
+      "what": "Big castle buildings, each whole: the keep with its cluster of cone roofs, and a small round corner turret.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Two separate buildings of the castle in the attached picture, {like_free}, side by side with a wide gap between them, each whole from its foot to the tip of its roof. On the left, the keep: a tall square tower of mismatched slate-violet stones, taller than it is wide, with three windows glowing warm orange, crowned by a cluster of four pointed dark slate cone roofs of different heights with small tattered flags on their tips. On the right, a small round turret with one glowing window and a pointed cone roof, of the kind that sits on the corner of a wall. The flags are plain dark cloth with no emblem. {stand} {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-CASTLE-WALLS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-CASTLE-PIECES",
+      "layer": "Walk",
+      "kept": null,
+      "what": "Variants for substitution of the castle's wall block (RealmRepaintPipeline §10.6b), from the lead's pieces sheet so the stone matches: six square blocks of one size — plain, cracked, mossy, a barred vent, an iron ring, stones missing.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Six separate square blocks of the castle wall from the top-left piece of the attached picture, {like_free}, all the same size, seen flat from the front, lit evenly from the front, {grid6}. Each is the same plain stonework of mismatched slate-violet blocks, its four edges straight so that copies can be laid side by side and one above another, with one difference each: the first plain; the second with a long crack running through its stones; the third with a patch of sea-green moss and a few weeds; the fourth with a small barred vent; the fifth with an iron ring set in a stone; the sixth with two stones fallen out, leaving dark holes. No windows and no doors. {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-MIRE-TREES-B": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-MIRE-A",
+      "layer": "Near",
+      "kept": null,
+      "what": "Variants for substitution of the dead swamp tree, things that stand in the mire's water (§10.6b): six, each whole, each on its waterline.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Six separate dead swamp trees from the swamp in the attached picture, {like_free}, {grid6}, each a different shape and size: a tall bent one hung with long strands of moss, a short broken one with a jagged top, one leaning far over to one side, one with two trunks from one root, a thin one with a few long bare branches, and a wide old one with roots arching above the water. Plum-dark wood, sea-green moss, cold moonlight. No faces, no eyes. Each is whole. {waterline} {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-WOOD-TREES-B": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-WOOD-A",
+      "layer": "Near",
+      "kept": null,
+      "what": "More variants of the wood's tree, none with a face: six, each whole from roots to twigs.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Six separate crooked trees of the haunted wood in the attached picture, {like_free}, {grid6}, each a different shape and height: a tall straight one with a high bare crown, a short one bent like a question mark, one with a crown of hanging dry leaves, one split near its foot into three trunks, a young thin one, and a wide old one with heavy low branches. Each is whole from its roots to its top twigs. Their trunks are plain plum-dark bark with no face, no eyes and no mouth. {stand} {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-MIRE-STONES": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-MIRE-A",
+      "layer": "Walk",
+      "kept": null,
+      "what": "Things that stand in the mire's water (§10.6b): six mossy stones and stumps, the flat ones with pale moss tops to stand on.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Six separate things that stick out of the swamp in the attached picture, {like_free}, {grid6}: a wide flat stone, a narrow flat stone, a round boulder, a pair of small stones, a short rotten stump, and a stone with reeds growing beside it. Grey-violet stone and plum wood under sea-green moss; every flat top is covered in pale moss and is the lightest part of its piece. {waterline} {free_rules} {no_pink} {tail}"
+    },
+    "KHC-KH-GRAVES-B": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHC-KH-WOOD-A",
+      "layer": "Fore",
+      "kept": null,
+      "what": "More variants of the graveyard's stones: six blank markers of different shapes, crooked and mossy.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. Six separate old stone markers from a spooky storybook graveyard, {like_free}, {grid6}, each a different shape: a short pointed stone, a wide low slab sunk at an angle, a little stone pillar with a ball on top, a stone carved with a small bat, a mossy stone half hidden in grass, and a pair of small stones leaning on each other. Grey-violet stone with pale moss on their tops and a little earth at their feet. Every stone is blank: no letters, no names, no numbers. {stand} {free_rules} {no_pink} {tail}"
+    }
+  }
+}
