@@ -147,6 +147,7 @@ public partial class MapContentCheck : Node
         string[] paths = Directory.GetFiles(dir, "*.json", SearchOption.TopDirectoryOnly);
         Array.Sort(paths, StringComparer.Ordinal);
         var ids = new HashSet<string>();
+        var districtBands = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
 
         foreach (string path in paths)
         {
@@ -166,6 +167,7 @@ public partial class MapContentCheck : Node
             Expect(unfinished.Count == 0, $"{name}: not playable — {string.Join(", ", unfinished)}");
             CheckTileSetPurity(name, doc);
             CheckRealmBelongsToItsWorld(name, doc);
+            NoteDistrictBand(doc, districtBands);
 
             var world = new Node2D();
             var hazards = new Node2D();
@@ -193,6 +195,30 @@ public partial class MapContentCheck : Node
             world.Free();
             hazards.Free();
         }
+
+        // A district — a world's second realm: the Palace's Cloud Court, the Kingdom of Horror's
+        // castle — is a place at one altitude (MapGDD §2.2): every ordinary map built from its
+        // set is authored for one band, the same one, never "*".
+        var lines = new List<string>();
+        foreach ((string set, SortedSet<string> bands) in districtBands)
+        {
+            Expect(bands.Count == 1 && !bands.Contains("*") && !bands.Contains(""),
+                $"district '{set}': its ordinary maps are authored for '{string.Join("', '", bands)}'; a district is one band, the same for every map built from it");
+            lines.Add($"{set} {string.Join("/", bands)}");
+        }
+        GD.Print($"  district {string.Join(" · ", lines)} — each district's ordinary maps on one band");
+    }
+
+    /// <summary>Notes the band of an ordinary map built from a district's set (a set that is not
+    /// its world's primary realm). A boss arena belongs to its world's 4-1, whatever it is built
+    /// from.</summary>
+    private static void NoteDistrictBand(MapDocument doc, SortedDictionary<string, SortedSet<string>> bands)
+    {
+        string set = MapRealm.BuiltFrom(doc);
+        if (set == null || !TileSets.TryGet(set, out TileSets.Info info) || TileSets.ForWorldAbbr(info.WorldAbbr) == set) return;
+        if (doc.Goals != null && doc.Goals.Contains(CombatMapGoals.Boss)) return;
+        if (!bands.TryGetValue(set, out SortedSet<string> seen)) bands[set] = seen = new SortedSet<string>(StringComparer.Ordinal);
+        seen.Add((doc.Terrain ?? "").Trim().ToLowerInvariant());
     }
 
     // ---------------------------------------------------------------- sub-cell nudge (GDD §2.3)
