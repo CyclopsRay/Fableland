@@ -202,11 +202,11 @@ public abstract class Medium
         ["pomegraknight"] = "VK", ["crab"] = "VK", ["seagull"] = "VK", ["boss_crab"] = "VK",
         ["cleopastar"] = "SL",
         ["sifu_pangda"] = "BM",
-        ["pumpking"] = "KH",
+        ["pumpking"] = "KH", ["soul"] = "KH",
         ["pixolotl"] = "TF",
     };
 
-    private static readonly HashSet<string> FoeIds = new(StringComparer.Ordinal) { "crab", "seagull", "boss_crab" };
+    private static readonly HashSet<string> FoeIds = new(StringComparer.Ordinal) { "crab", "seagull", "boss_crab", "soul" };
 
     /// <summary>The class a known owner's cues fall back to: a foe, or a fighter.</summary>
     public static string ClassFor(string owner) => owner != null && FoeIds.Contains(owner) ? CueOwners.Foe : CueOwners.Fighter;

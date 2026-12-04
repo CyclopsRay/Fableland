@@ -34,6 +34,7 @@ public partial class NumbersProbe : Node
     private static readonly string[] FoeScenes =
     {
         "res://Scenes/Foes/CrabFoe.tscn", "res://Scenes/Foes/SeagullFoe.tscn", "res://Scenes/Missions/BossCrab.tscn",
+        "res://Scenes/Foes/SoulFoe.tscn",
     };
 
     public override async void _Ready()
@@ -187,6 +188,13 @@ public partial class NumbersProbe : Node
         _lines.Add($"kit Seagull poop drops {Show(gull.Skill1.DropBelowM)} m below, knockback {Show(gull.Skill1.KnockbackMps)} m/s, stun {Show(gull.Skill1.StunSec)}s");
         _lines.Add($"kit Seagull dash reach +{Show(gull.Skill2.ReachM)} m, knockback {Show(gull.Skill2.KnockbackMps)} m/s, stun {Show(gull.Skill2.StunSec)}s");
         _lines.Add($"kit Crab jump cd {Show(crab.Skill2.CooldownSec)}s, within {Show(crab.Skill2.TriggerRangeM)} m or rise > {Show(crab.Skill2.TriggerRiseShare)} of a jump, apex ≥ {Show(crab.Skill2.MinApexM)} m");
+        // v0.17 (kh-souls): the soul, born in its file — no old names.
+        SoulNumbers soul = Balance.Load<SoulNumbers>(SoulNumbers.Path);
+        _lines.Add($"kit Soul haunt stun {Show(soul.Haunt.StunSec)}s, knockback {Show(soul.Haunt.KnockbackMps)} m/s; wander ±{Show(soul.Wander.RadiusM)} m every {Show(soul.Wander.MinSec)}–{Show(soul.Wander.MaxSec)}s; chase {Show(soul.Chase.SpeedMps)} m/s");
+        _lines.Add($"kit Soul sight from level {soul.Sight.FromLevel}, {Show(soul.Sight.IntervalSec)}s, {Show(soul.Sight.RangeM)} m, improved {Show(soul.Sight.Improved.RangeM)} m");
+        _lines.Add($"kit Soul blast {Show(soul.Blast.RadiusM)} m, {Show(soul.Blast.Damage)} dmg, stun {Show(soul.Blast.StunSec)}s, knockback {Show(soul.Blast.KnockbackMps)} m/s; last breath swell {Show(soul.Skill1.SwellSec)}s; burst within {Show(soul.Skill2.TriggerGapM)} m, swell {Show(soul.Skill2.SwellSec)}s");
+        foreach (FoeMixRow row in Balance.Load<FoeMixNumbers>(FoeMixNumbers.Path).Worlds)
+            _lines.Add($"foeMix {row.World} crab={row.Crab} seagull={row.Seagull} soul={row.Soul}");
         // Sifu Pangda's old SifuPangdaDef (until v0.16), name by name, from his file.
         SifuPangdaNumbers sifu = Balance.Load<SifuPangdaNumbers>(SifuPangdaNumbers.Path);
         foreach ((string name, object value) in new (string, object)[]

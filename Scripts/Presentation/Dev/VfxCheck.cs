@@ -173,6 +173,7 @@ public partial class VfxCheck : Node
         (string Owner, string Style)[] looks =
         {
             ("pomegraknight", "watercolour"), ("crab", "watercolour"), ("seagull", "watercolour"), ("boss_crab", "watercolour"),
+            ("soul", "scratchboard"),
             ("cleopastar", "poster"), ("sifu_pangda", "ink"), ("pumpking", "scratchboard"), ("pixolotl", "pixel"),
             ("VK", "watercolour"), ("SL", "poster"), ("BM", "ink"), ("HC", "realism"), ("TD", "linocut"), ("PL", "gongbi"),
             ("KH", "scratchboard"), ("TF", "pixel"), ("CC", "enamel"), ("VOID", "void"),
@@ -213,7 +214,7 @@ public partial class VfxCheck : Node
     {
         ("pomegraknight", CueOwners.Fighter), ("cleopastar", CueOwners.Fighter), ("pixolotl", CueOwners.Fighter),
         ("pumpking", CueOwners.Fighter), ("sifu_pangda", CueOwners.Fighter), ("pumpking", CueOwners.Boss),
-        ("crab", CueOwners.Foe), ("seagull", CueOwners.Foe), ("boss_crab", CueOwners.Foe),
+        ("crab", CueOwners.Foe), ("seagull", CueOwners.Foe), ("boss_crab", CueOwners.Foe), ("soul", CueOwners.Foe),
         ("destroy_objective", CueOwners.Objective), ("protect_core", CueOwners.Objective),
         ("newcomer", CueOwners.Fighter), ("newcomer", CueOwners.Boss), ("newcomer", CueOwners.Foe),
         ("newcomer", CueOwners.Objective), ("newcomer", CueOwners.Projectile), ("newcomer", null),
@@ -222,6 +223,9 @@ public partial class VfxCheck : Node
     private static readonly (string Owner, string Class, string Action, string[] Tags)[] NamedCues =
     {
         ("pomegraknight", CueOwners.Fighter, "ba.swing", new[] { null, "burning" }),
+        ("soul", CueOwners.Foe, "haunt", null),
+        ("soul", CueOwners.Foe, "s1.breath", null),
+        ("soul", CueOwners.Foe, "s2.burst", null),
         ("pomegraknight", CueOwners.Fighter, "s1.cast", null),
         ("pomegraknight", CueOwners.Fighter, "s1.tornado", null),
         ("pomegraknight", CueOwners.Fighter, "s1.tornado.tick", null),
@@ -285,6 +289,7 @@ public partial class VfxCheck : Node
         ("boss_crab", CueOwners.Foe, "contact"), ("seagull", CueOwners.Foe, "s2.dash"), ("seagull", CueOwners.Projectile, "s1.poop"),
         ("pixolotl", CueOwners.Projectile, "ba.bubble"), ("pixolotl", CueOwners.Fighter, "arrival.pop"),
         ("pixolotl", CueOwners.Fighter, "ult.catch"),
+        ("soul", CueOwners.Foe, "contact"), ("soul", CueOwners.Foe, "s1.breath"), ("soul", CueOwners.Foe, "s2.burst"),
         (CueOwners.Hazard, null, "tsunami"), (CueOwners.Any, null, ""), (CueOwners.Any, CueOwners.Fighter, ""),
         (CueOwners.Any, CueOwners.Boss, ""), ("cleopastar", CueOwners.Fighter, "an_attack_not_wired_yet"),
     };

@@ -28,6 +28,7 @@ public static class DictionaryRegistry
     {
         ("crab", "Crab", "res://Scenes/Foes/CrabFoe.tscn"),
         ("seagull", "Seagull", "res://Scenes/Foes/SeagullFoe.tscn"),
+        ("soul", "Soul", "res://Scenes/Foes/SoulFoe.tscn"),   // the Kingdom of Horror's (KingdomOfHorror.gdd §4)
         // The placeholder boss of a boss fight that names no boss (v0.17, the owner's v16-bosscrab: "You make the
         // decision"): listed among the foes, its numbers Bosses/BossCrab (BalanceRegistry.FoeBosses).
         ("boss_crab", "Boss Crab", "res://Scenes/Missions/BossCrab.tscn"),

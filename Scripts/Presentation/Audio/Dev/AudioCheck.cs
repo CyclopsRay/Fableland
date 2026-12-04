@@ -44,6 +44,8 @@ public partial class AudioCheck : Node
 
     private static readonly string[] Protagonists = { "pomegraknight", "cleopastar", "pixolotl", "pumpking", "sifu_pangda" };
     private static readonly string[] BeachFoes = { "crab", "seagull", "boss_crab" };
+    /// <summary>The Kingdom of Horror's foes (KingdomOfHorror.gdd §4).</summary>
+    private static readonly string[] HorrorFoes = { "soul" };
 
     public override async void _Ready()
     {
@@ -169,6 +171,7 @@ public partial class AudioCheck : Node
         foreach (string p in Protagonists) bodies.Add((p, CueOwners.Fighter));
         bodies.Add(("pumpking", CueOwners.Boss));
         foreach (string f in BeachFoes) bodies.Add((f, CueOwners.Foe));
+        foreach (string f in HorrorFoes) bodies.Add((f, CueOwners.Foe));
         bodies.Add(("a_new_fighter", CueOwners.Fighter));
         bodies.Add(("a_new_foe", CueOwners.Foe));
         bodies.Add(("a_new_boss", CueOwners.Boss));
@@ -224,6 +227,7 @@ public partial class AudioCheck : Node
         words.Add(new Word(pome, CueOwners.Fighter, "switch.land"));
         words.Add(new Word(pome, CueOwners.Fighter, "ult.cast"));
         words.Add(new Word("pumpking", CueOwners.Projectile, "ba.explode"));
+        foreach (string action in new[] { "haunt", "s1.breath", "s2.burst" }) words.Add(new Word("soul", CueOwners.Foe, action));
         for (int size = 1; size <= 6; size++) words.Add(new Word("pumpking", CueOwners.Fighter, "ba.throw", size));
         words.Add(new Word("pumpking", CueOwners.Fighter, "s1.cast"));
         words.Add(new Word("pumpking", CueOwners.Fighter, "s1.soul", 0, null, true));
@@ -316,6 +320,7 @@ public partial class AudioCheck : Node
             ("pomegraknight", CueOwners.Fighter, "ba"), ("pomegraknight", CueOwners.Fighter, "s1.tornado"), ("pomegraknight", CueOwners.Projectile, "s2.seed"),
             ("pumpking", CueOwners.Projectile, "ba.head"), ("pumpking", CueOwners.Projectile, "ba.explode"),
             ("crab", CueOwners.Foe, "contact"), ("seagull", CueOwners.Foe, "contact"), ("boss_crab", CueOwners.Foe, "contact"), ("a_new_foe", CueOwners.Foe, "contact"),
+            ("soul", CueOwners.Foe, "contact"), ("soul", CueOwners.Foe, "s1.breath"), ("soul", CueOwners.Foe, "s2.burst"),
             ("seagull", CueOwners.Foe, "s2.dash"), ("seagull", CueOwners.Projectile, "s1.poop"), (CueOwners.Hazard, CueOwners.Projectile, "tsunami"),
             ("pixolotl", CueOwners.Projectile, "ba.bubble"), ("pixolotl", CueOwners.Fighter, "arrival.pop"),
             ("pixolotl", CueOwners.Fighter, "ult.catch"),
