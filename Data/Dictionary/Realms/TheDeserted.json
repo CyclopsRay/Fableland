@@ -6,16 +6,23 @@
   "altNames": [
     "Ghost Town"
   ],
+  "epithet": "",
   "summary": "A frontier town everyone walked out of, printed on a wanted poster.",
   "description": "The Deserted's arenas are Ghost Town: a two-storey street fought at mid range, for skirmishers and duellists.",
+  "lore": "",
   "status": "inGame",
   "numbers": "realm:TD",
+  "art": {
+    "picture": null,
+    "icon": null
+  },
   "realmKind": "world",
   "abbr": "TD",
   "colour": "#D9BF66",
   "artMedium": "Linocut / woodblock print",
   "protagonist": null,
   "boss": "boss_pumpking",
+  "miniBosses": [],
   "foes": [
     "crab",
     "seagull"
@@ -23,6 +30,7 @@
   "laws": [],
   "landscape": "A frontier town everyone walked out of: a two-storey street, printed like a wanted poster.",
   "subRealms": [],
+  "openedBy": [],
   "related": [
     "boss/boss_pumpking"
   ],

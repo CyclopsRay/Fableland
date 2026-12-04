@@ -3,12 +3,17 @@
   "id": "PumpKing",
   "kind": "protagonist",
   "name": "PumpKing",
+  "altNames": [],
   "epithet": "Lord of the Kingdom of Horror",
   "summary": "A pumpkin king who throws his own head as a bomb, pumps it into a shield and locks his enemies in his horror world.",
   "description": "PumpKing's weapon is his head. He lobs it and it bursts on the first thing it touches, or he sets it off in mid-air. While it is out he has no head to throw and no shell, but it grows back quickly.\n\nBetween throws he pumps his head up: each pump adds to a shield and makes the head bigger, and slows him down. When he is crowded, he bursts the head on his neck and leaves his body as an untouchable soul. His ultimate opens the Black Prison, a circle that pulls everyone in it into his horror world, where his enemies cannot use skills or items.",
   "lore": "He rules the Kingdom of Horror from his castle in the Dark Wood. Beat him there and he joins you.",
   "status": "inGame",
   "numbers": "Protagonists/PumpKing",
+  "art": {
+    "picture": "res://Assets/Sprites/Protagonists/PumpKing/UI/Poster.png",
+    "icon": "res://Assets/Sprites/Protagonists/PumpKing/UI/Mugshot_full.png"
+  },
   "race": "Pumpkin",
   "personality": "Evil, vain and proud. While he is winning he is condescending and looks down on everyone; when he is hurt he turns angry, then furious. He never cries. Detaching his own head is not a party trick: it is a tactical decision.",
   "homeRealm": "KH",
@@ -19,58 +24,81 @@
       "slot": "passive",
       "input": null,
       "name": "Pumpkin Shell",
+      "status": "",
       "description": "Pumping up builds a shield, {skill2.shieldPerStack} a pump, that soaks damage before his HP. It holds only while his head is on his body: throwing the head or leaving as a soul empties it. Each pump also grows the head and slows him.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "skill2"
     },
     {
       "slot": "ba",
       "input": "attack",
       "name": "Throw Head",
+      "status": "",
       "description": "He lobs his head, in front of him or behind, carrying his own momentum. It bursts on the first body, wall, floor or ceiling it touches; it flies up through one-way platforms. The touch hurts, and the blast hurts and throws back everything within {shots.head.blast.radiusM}. A new head grows back a moment after it goes off.",
-      "labels": [],
       "parts": [
         {
           "name": "Air Burst",
           "description": "Attack again while the head flies to burst it in mid-air, over a foe's head or beside a jumper."
         }
       ],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
       "numbers": "ba"
     },
     {
       "slot": "skill1",
       "input": "skill1",
       "name": "Soul Form",
+      "status": "",
       "description": "The head on his neck bursts at once around him, and he leaves his body as a soul for {skill1.durationSec}: he flies freely in any direction at {skill1.speedMps}, and nothing can hurt him until he returns. A head already in flight flies on. As a soul he cannot attack or pump, but he can still open the Black Prison.",
+      "parts": [],
+      "lore": "",
       "labels": [
         "res://Assets/Sprites/Protagonists/PumpKing/UI/Labels/skill1.svg"
       ],
+      "unlock": "",
       "numbers": "skill1"
     },
     {
       "slot": "skill2",
       "input": "skill2",
       "name": "Pump Up",
+      "status": "",
       "description": "He inflates his head, up to {skill2.maxStacks} pumps: more shield, a bigger head, a slower walk. The pumps last until the head is thrown or he becomes a soul.",
+      "parts": [],
+      "lore": "",
       "labels": [
         "res://Assets/Sprites/Protagonists/PumpKing/UI/Labels/skill2.svg"
       ],
+      "unlock": "",
       "numbers": "skill2"
     },
     {
       "slot": "ult",
       "input": "ult",
       "name": "The Black Prison (黑狱)",
+      "status": "",
       "description": "He opens a circle where he aims. After a {ult.warnSec} warning, everyone touching it, him included, is pulled for {ult.holdSec} into a patch of his horror world, where everything is farther apart, so walking out takes longer. His enemies inside are silenced: no skills and no items, though basic attacks still work. Pumpkins grow at random and fly off in random directions, bursting on his enemies. Press again, once, to blink into its centre through a giant mouth and set off his head's biggest blast there. When it closes, everyone comes back out.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "ult"
     },
     {
       "slot": "arrival",
       "input": "switch_protagonist",
       "name": "Make Way for the King",
+      "status": "",
       "description": "Switched in, he shoves every foe near him straight out, without hurting them, and arrives already pumped once.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "arrival"
     }
   ],
@@ -81,10 +109,6 @@
     "boss/boss_pumpking",
     "realm/realm.kh.black_prison"
   ],
-  "art": {
-    "portrait": "res://Assets/Sprites/Protagonists/PumpKing/UI/Poster.png",
-    "mugshot": "res://Assets/Sprites/Protagonists/PumpKing/UI/Mugshot_full.png"
-  },
   "sources": [
     "PumpKing.gdd v1.8 (round 3)",
     "FOES.gdd §8.3",

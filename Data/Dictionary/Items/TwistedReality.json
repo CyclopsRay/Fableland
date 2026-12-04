@@ -3,10 +3,17 @@
   "id": "twisted_reality",
   "kind": "item",
   "name": "TwistedReality",
+  "altNames": [],
+  "epithet": "",
   "summary": "A boss reward that turns time back once, and builds bridges of Eidolon across the VOID's rivers.",
   "description": "A boss reward that turns time back once, and builds bridges of Eidolon across the VOID's rivers.",
+  "lore": "",
   "status": "inGame",
   "numbers": "item:twisted_reality",
+  "art": {
+    "picture": "res://Assets/Sprites/Items/WonderItems/00_twisted_reality.png",
+    "icon": "res://Assets/Sprites/Items/WonderItems/00_twisted_reality.png"
+  },
   "domain": "hybrid",
   "tags": [
     "possession"
@@ -18,9 +25,6 @@
   "related": [
     "boss/boss_pumpking"
   ],
-  "art": {
-    "icon": "res://Assets/Sprites/Items/WonderItems/00_twisted_reality.png"
-  },
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",
     "ItemCatalog.cs"

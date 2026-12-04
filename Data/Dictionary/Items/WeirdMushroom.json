@@ -3,10 +3,17 @@
   "id": "weird_mushroom",
   "kind": "item",
   "name": "A Weird Mushroom",
+  "altNames": [],
+  "epithet": "",
   "summary": "Eat it and grow stronger for good, and something happens to you tomorrow.",
   "description": "Eat it and grow stronger for good, and something happens to you tomorrow.",
+  "lore": "",
   "status": "inGame",
   "numbers": "item:weird_mushroom",
+  "art": {
+    "picture": "res://Assets/Sprites/Items/WonderItems/09_weird_mushroom.png",
+    "icon": "res://Assets/Sprites/Items/WonderItems/09_weird_mushroom.png"
+  },
   "domain": "hybrid",
   "tags": [
     "perishable",
@@ -19,9 +26,6 @@
   "related": [
     "item/rotten_mushroom"
   ],
-  "art": {
-    "icon": "res://Assets/Sprites/Items/WonderItems/09_weird_mushroom.png"
-  },
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",
     "ItemCatalog.cs"

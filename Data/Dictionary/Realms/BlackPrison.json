@@ -6,16 +6,23 @@
   "altNames": [
     "黑狱"
   ],
+  "epithet": "",
   "summary": "A patch of PumpKing's horror world that his ultimate pulls everyone into.",
   "description": "PumpKing's ultimate opens a window onto this patch of the Dark Wood. Everyone the circle touches is pulled in, and the caster's enemies are silenced there. Inside, everything is farther apart than it was outside, so the way out takes longer to reach.",
+  "lore": "",
   "status": "inGame",
   "numbers": "realm:realm.kh.black_prison",
+  "art": {
+    "picture": null,
+    "icon": null
+  },
   "realmKind": "subRealm",
-  "abbr": null,
-  "colour": null,
+  "abbr": "",
+  "colour": "",
   "artMedium": "Scratchboard: a patch of the Dark Wood",
   "protagonist": "PumpKing",
   "boss": "boss_pumpking",
+  "miniBosses": [],
   "foes": [],
   "laws": [
     {

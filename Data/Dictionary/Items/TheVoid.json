@@ -3,10 +3,17 @@
   "id": "the_void",
   "kind": "item",
   "name": "THE VOID",
+  "altNames": [],
+  "epithet": "",
   "summary": "A curse you can never put down: phantoms of the VOID rise and follow you across the map.",
   "description": "A curse you can never put down: phantoms of the VOID rise and follow you across the map.",
+  "lore": "",
   "status": "inGame",
   "numbers": "item:the_void",
+  "art": {
+    "picture": "res://Assets/Sprites/Items/WonderItems/11_the_void.png",
+    "icon": "res://Assets/Sprites/Items/WonderItems/11_the_void.png"
+  },
   "domain": "hybrid",
   "tags": [
     "possession",
@@ -17,9 +24,6 @@
   "lifecycle": "Kept for ever. Its skill has a cooldown of {cooldownDays}.",
   "owner": null,
   "related": [],
-  "art": {
-    "icon": "res://Assets/Sprites/Items/WonderItems/11_the_void.png"
-  },
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",
     "ItemCatalog.cs"

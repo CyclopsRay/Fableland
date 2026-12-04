@@ -3,10 +3,17 @@
   "id": "pome_bravery",
   "kind": "item",
   "name": "Pome's Bravery",
+  "altNames": [],
+  "epithet": "",
   "summary": "Pomegraknight's courage in a fruit: set yourself ablaze, and keep the seed.",
   "description": "Pomegraknight's courage in a fruit: set yourself ablaze, and keep the seed.",
+  "lore": "",
   "status": "inGame",
   "numbers": "item:pome_bravery",
+  "art": {
+    "picture": "res://Assets/Sprites/Items/WonderItems/04_pomos_bravery.png",
+    "icon": "res://Assets/Sprites/Items/WonderItems/04_pomos_bravery.png"
+  },
   "domain": "hybrid",
   "tags": [
     "convertible"
@@ -19,9 +26,6 @@
     "protagonist/Pomegraknight",
     "item/pome_seed"
   ],
-  "art": {
-    "icon": "res://Assets/Sprites/Items/WonderItems/04_pomos_bravery.png"
-  },
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",
     "ItemCatalog.cs"

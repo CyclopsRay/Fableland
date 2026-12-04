@@ -3,10 +3,17 @@
   "id": "dd",
   "kind": "item",
   "name": "DD",
+  "altNames": [],
+  "epithet": "",
   "summary": "A small creature that crawls along the ground and devours whatever it meets. Don't forget to claim it back.",
   "description": "A small creature that crawls along the ground and devours whatever it meets. Don't forget to claim it back.",
+  "lore": "",
   "status": "inGame",
   "numbers": "item:dd",
+  "art": {
+    "picture": "res://Assets/Sprites/Items/WonderItems/10_dd.png",
+    "icon": "res://Assets/Sprites/Items/WonderItems/10_dd.png"
+  },
   "domain": "hybrid",
   "tags": [],
   "effect": "Passive: picking up a wonder core heals you a little. Skill (in a fight): release DD at your feet. It crawls along the ground, devours each enemy it touches once for heavy damage, and turns at walls. Walk into it to take it back; leave the fight without it and it is set free, gone for good.",
@@ -14,9 +21,6 @@
   "lifecycle": "Kept, unless you leave it behind in a fight. Its skill has a cooldown of {cooldownDays}.",
   "owner": null,
   "related": [],
-  "art": {
-    "icon": "res://Assets/Sprites/Items/WonderItems/10_dd.png"
-  },
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",
     "ItemCatalog.cs"

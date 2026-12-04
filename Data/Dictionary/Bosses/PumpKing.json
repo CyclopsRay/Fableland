@@ -3,14 +3,21 @@
   "id": "boss_pumpking",
   "kind": "boss",
   "name": "BOSS PumpKing",
+  "altNames": [],
   "epithet": "Lord of the Kingdom of Horror",
   "summary": "PumpKing himself, fighting you from the top of his castle: beat him to recruit him.",
   "description": "At the Kingdom of Horror's capital PumpKing waits on his castle, on the other side of the fight. He fights with his own kit, his head, his shell, his Soul Form and the Black Prison, but as a boss: tougher, hard to stagger, throwing several heads at once and flying between his towers as a soul. Height is his weapon: from a tower his heads carry far.\n\nHe also holds the capital of every realm whose own protagonist does not yet fight as a boss.",
+  "lore": "",
   "status": "inGame",
   "numbers": "Bosses/PumpKing",
+  "art": {
+    "picture": "res://Assets/Sprites/Protagonists/PumpKing/UI/Poster.png",
+    "icon": "res://Assets/Sprites/Protagonists/PumpKing/UI/Mugshot_full.png"
+  },
   "protagonist": "PumpKing",
   "realm": "KH",
   "role": "realm",
+  "fieldsKitOf": null,
   "arena": "His castle in the Dark Wood: a steep hill with two towers. He fights from their tops and flies between them as a soul. At another realm's capital he fights on that realm's boss arena.",
   "phases": [
     {
@@ -23,37 +30,54 @@
       "slot": "ba",
       "input": "attack",
       "name": "Throw Head",
+      "status": "",
       "description": "He throws a volley of heads at once, fanned around his aim, leading a moving target. When several heads hit the same target in quick succession, the later ones deal only part of their damage. He pumps up first when you are far away.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "ba"
     },
     {
       "slot": "skill1",
       "input": "skill1",
       "name": "Soul Form",
+      "status": "",
       "description": "When you have been in his face for a moment, his head bursts on you and he flies, untouchable, to the perch farthest from you. Knocked far below his perch, he flies home. It comes back sooner than the recruited PumpKing's.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "skill1"
     },
     {
       "slot": "skill2",
       "input": "skill2",
       "name": "Pump Up",
+      "status": "",
       "description": "He pumps up before a throw, more the farther away you are.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "skill2"
     },
     {
       "slot": "ult",
       "input": "ult",
       "name": "The Black Prison (黑狱)",
+      "status": "",
       "description": "His ring fills by itself over time as well as with damage. Full, he opens the prison ahead of where you are walking, so you walk into its centre during the warning, and blinks in for his biggest blast the moment it forms.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "ult"
     }
   ],
   "differences": "Compared with the PumpKing you recruit: {boss.baseHp} HP at the lowest foe level, growing with the day; his damage scaled by {boss.damageScale}; he takes only {boss.knockbackTaken} of a knockback and {boss.stunTaken} of a stun; several heads per throw; a shorter Soul Form cooldown; and an ultimate ring that also fills by itself, at {boss.ultRingPerSec}.",
   "reward": "Beating him recruits PumpKing; at another realm's capital it recruits that realm's own protagonist, once. The first win at a capital also pays its node's reward: Yukai's Rope at an outer realm, and TwistedReality at your starting realm's capital.",
+  "penalty": "",
   "related": [
     "protagonist/PumpKing",
     "realm/KH",
@@ -61,9 +85,6 @@
     "item/yukais_rope",
     "item/twisted_reality"
   ],
-  "art": {
-    "portrait": "res://Assets/Sprites/Protagonists/PumpKing/UI/Poster.png"
-  },
   "sources": [
     "FOES.gdd §8.1, §8.3, §8.6 (round 3)",
     "PumpKing.gdd, BOSS PumpKing",

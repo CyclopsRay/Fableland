@@ -3,10 +3,17 @@
   "id": "forgotten_kashaya",
   "kind": "item",
   "name": "The Forgotten Kashaya",
+  "altNames": [],
+  "epithet": "",
   "summary": "A monk's robe, stained and forgotten, that makes every melee blow land harder.",
   "description": "A monk's robe, stained and forgotten, that makes every melee blow land harder.",
+  "lore": "",
   "status": "inGame",
   "numbers": "item:forgotten_kashaya",
+  "art": {
+    "picture": "res://Assets/Sprites/Items/WonderItems/03_bloodstained_kashaya.png",
+    "icon": "res://Assets/Sprites/Items/WonderItems/03_bloodstained_kashaya.png"
+  },
   "domain": "combat",
   "tags": [],
   "effect": "Passive: your melee hits deal extra damage on top of their own. Skill (in a fight): knock back every enemy close around you, with a little damage.",
@@ -14,9 +21,6 @@
   "lifecycle": "Kept. Its skill has a cooldown of {cooldownSec}.",
   "owner": null,
   "related": [],
-  "art": {
-    "icon": "res://Assets/Sprites/Items/WonderItems/03_bloodstained_kashaya.png"
-  },
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",
     "ItemCatalog.cs"

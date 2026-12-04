@@ -3,13 +3,21 @@
   "id": "z6_asura",
   "kind": "boss",
   "name": "Asura of Wrath (修罗)",
-  "summary": "嗔 Anger: a six-armed demigod who grows faster the more it is hurt.",
+  "altNames": [],
+  "epithet": "",
+  "summary": "嗔 Anger: six-armed, it grows faster the more it is hurt.",
   "description": "The warden of Anger (嗔) at Avīci's second gate: three faces, six arms, a tiger skin and a flame aureole. It flurries with its arms up close, sends waves of fire along the floor, throws a vajra that comes back, and the more it is hurt the quicker it gets, until it is enraged.",
+  "lore": "",
   "status": "inGame",
   "numbers": "Bosses/Asura",
+  "art": {
+    "picture": "res://Assets/Sprites/Bosses/AsuraWrath/asura_wrath.png",
+    "icon": "res://Assets/Sprites/Bosses/AsuraWrath/asura_wrath.png"
+  },
   "protagonist": null,
   "realm": "avici",
   "role": "zone6Mini",
+  "fieldsKitOf": null,
   "arena": "The map its gate was dealt, from one of the run's worlds, drawn VOID-touched in Avīci's look; it opens on the perch farthest from you.",
   "phases": [
     {
@@ -22,45 +30,58 @@
       "slot": "ba",
       "input": "attack",
       "name": "Six-Arm Flurry",
+      "status": "",
       "description": "{ba.hits} quick hits in a cone {ba.rangeM} deep in front of it, {ba.damage} each; {ba.enragedHits} when it is enraged.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "ba"
     },
     {
       "slot": "skill1",
       "input": "skill1",
       "name": "Wrath Fire",
+      "status": "",
       "description": "Two waves of fire run {skill1.reachM} along the floor, left and right, hurting and setting you OnFire ({skill1.onFireStacks} stacks). Jump them.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "skill1"
     },
     {
       "slot": "skill2",
       "input": "skill2",
       "name": "Vajra Throw",
+      "status": "",
       "description": "A vajra flies {skill2.reachM} out and comes back, hitting on the way out and on the way back, for {skill2.damage} each way.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "skill2"
     },
     {
       "slot": "passive",
       "input": null,
       "name": "Rising Wrath",
+      "status": "",
       "description": "Its attacks and cooldowns quicken the more HP it is missing, by up to {passive.maxCutShare}; below {passive.enrageBelowHpShare} of its health it is enraged.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": "passive"
     }
   ],
-  "differences": null,
+  "differences": "",
   "reward": "The first win at its gate seals its realm of Māra's wheel: Māra loses Wrath.",
   "penalty": "Losing does not end the run: your team comes back with some HP and the gate stays open, but the poison enters you as the seal Smoulder (more damage taken), on every protagonist, for the rest of the run. Another defeat by it adds a stack, up to a cap. Nothing cleanses a seal.",
   "related": [
     "realm/avici",
     "boss/z6_mara"
   ],
-  "art": {
-    "sprite": "res://Assets/Sprites/Bosses/AsuraWrath/asura_wrath.png"
-  },
   "sources": [
     "Zone6.gdd §4–§5",
     "FOES.gdd §8.7"

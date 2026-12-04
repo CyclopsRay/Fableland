@@ -6,11 +6,16 @@
   "altNames": [
     "无间地狱"
   ],
+  "epithet": "",
   "summary": "The lowest hell, without interval; Māra keeps the five poisons at its gates.",
   "description": "One of zone 6's variants. The five poisons, greed, anger, delusion, pride and doubt, guard its gates, and Māra waits at the core with the Wheel of Life.",
   "lore": "Avīci means without interval. Māra, lord of desire and death, keeps the five poisons at its gates. Beat a poison and Māra loses the power it fed; lose to one and it enters you.",
   "status": "inGame",
   "numbers": "realm:avici",
+  "art": {
+    "picture": null,
+    "icon": null
+  },
   "realmKind": "zone6",
   "abbr": "XX",
   "colour": "#0D0D12",
@@ -44,6 +49,7 @@
   ],
   "landscape": "The lowest hell, drawn in gold line on black, in ember red.",
   "subRealms": [],
+  "openedBy": [],
   "related": [
     "boss/z6_mara",
     "boss/z6_preta",

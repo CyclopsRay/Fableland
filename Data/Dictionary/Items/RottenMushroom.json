@@ -3,10 +3,17 @@
   "id": "rotten_mushroom",
   "kind": "item",
   "name": "A Rotten Mushroom",
+  "altNames": [],
+  "epithet": "",
   "summary": "A mushroom left too long: plant it, and weird mushrooms grow from it.",
   "description": "A mushroom left too long: plant it, and weird mushrooms grow from it.",
+  "lore": "",
   "status": "inGame",
   "numbers": "item:rotten_mushroom",
+  "art": {
+    "picture": null,
+    "icon": null
+  },
   "domain": "exploration",
   "tags": [
     "plantable"

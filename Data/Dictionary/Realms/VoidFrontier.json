@@ -6,11 +6,16 @@
   "altNames": [
     "虚无边境"
   ],
+  "epithet": "",
   "summary": "Past the River Styx, the shore where life and death touch.",
   "description": "One of zone 6's variants. Five guardians from the world's afterlives hold its gates, and at the end of the shore the Unwritten waits on a floor with nothing to hide behind but the air.",
   "lore": "The far bank is where every storybook's dead wash up, and every afterlife sends its ferrymen and judges. Each guardian you beat loosens the living world's hold, and you grow lighter. Lose, and you fall back heavier with life.",
   "status": "inGame",
   "numbers": "realm:void_frontier",
+  "art": {
+    "picture": null,
+    "icon": null
+  },
   "realmKind": "zone6",
   "abbr": "XX",
   "colour": "#0D0D12",
@@ -40,6 +45,7 @@
   ],
   "landscape": "The far bank where every storybook's dead wash up, drawn as a cyanotype; at the end the shore gives out into the Void.",
   "subRealms": [],
+  "openedBy": [],
   "related": [
     "boss/z6_unwritten",
     "boss/z6_ferryman",

@@ -6,17 +6,23 @@
   "altNames": [
     "Forgotten City"
   ],
+  "epithet": "",
   "summary": "Pixolotl's home: everyone outside takes it for a ruin, and it never stopped working.",
   "description": "The Forgotten's arenas are the Forgotten City: a swamp at the bottom and a pyramid city above it. Whoever goes over, not through, does well here.",
   "lore": "Everyone outside takes the city for a ruin. Its secret is that the ancient city is a machine, and it never stopped working.",
   "status": "inGame",
   "numbers": "realm:TF",
+  "art": {
+    "picture": "res://Assets/Sprites/UI/SaveBook/page_TF.png",
+    "icon": "res://Assets/Sprites/UI/SaveBook/page_TF.png"
+  },
   "realmKind": "world",
   "abbr": "TF",
   "colour": "#1AA89E",
   "artMedium": "Pixel art",
   "protagonist": "Pixolotl",
   "boss": "boss_pumpking",
+  "miniBosses": [],
   "foes": [
     "crab",
     "seagull"
@@ -24,6 +30,7 @@
   "laws": [],
   "landscape": "A swamp at sea level and a Teotihuacan-style pyramid city above it, crossed by thin lines of neon.",
   "subRealms": [],
+  "openedBy": [],
   "related": [
     "protagonist/Pixolotl",
     "boss/boss_pumpking"

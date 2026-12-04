@@ -3,10 +3,17 @@
   "id": "pixolotls_wish",
   "kind": "item",
   "name": "Pixolotl's Wish",
+  "altNames": [],
+  "epithet": "",
   "summary": "A spent feather's wish: plant it, and feathers grow back.",
   "description": "A spent feather's wish: plant it, and feathers grow back.",
+  "lore": "",
   "status": "inGame",
   "numbers": "item:pixolotls_wish",
+  "art": {
+    "picture": "res://Assets/Sprites/Items/WonderItems/07_pixolotls_wish.png",
+    "icon": "res://Assets/Sprites/Items/WonderItems/07_pixolotls_wish.png"
+  },
   "domain": "exploration",
   "tags": [
     "plantable"
@@ -19,9 +26,6 @@
     "protagonist/Pixolotl",
     "item/pixolotls_feather"
   ],
-  "art": {
-    "icon": "res://Assets/Sprites/Items/WonderItems/07_pixolotls_wish.png"
-  },
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",
     "ItemCatalog.cs"

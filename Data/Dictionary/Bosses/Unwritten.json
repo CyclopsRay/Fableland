@@ -3,15 +3,21 @@
   "id": "z6_unwritten",
   "kind": "boss",
   "name": "The Unwritten (无名者)",
+  "altNames": [],
   "epithet": "The Void Frontier's dark leader",
   "summary": "The faceless one at the end of the shore, who was never written into any story.",
   "description": "The Void Frontier's dark leader and final boss, a faceless figure of torn pages and erased ink with a hole for a face. Its tide sweeps the whole floor; only up escapes it, so how light you have become on the way here decides how long a jump hangs above the wave.",
   "lore": "The one character no storybook ever wrote, who tore the books apart looking for a story of its own.",
   "status": "prototype",
   "numbers": "Bosses/Unwritten",
+  "art": {
+    "picture": null,
+    "icon": null
+  },
   "protagonist": null,
   "realm": "void_frontier",
   "role": "zone6Final",
+  "fieldsKitOf": "boss_pumpking",
   "arena": "An empty floor with the Styx at the horizon, where the only escape is up. Until it is painted, Starland's sea-level plain, one unbroken floor and a few slabs, drawn in the Void Frontier's look.",
   "phases": [
     {
@@ -24,40 +30,54 @@
       "slot": "signature",
       "input": null,
       "name": "Styx Tide",
+      "status": "",
       "description": "The river at the horizon rears up and sweeps the whole floor from one side: jump it, or it hits hard and carries you with it.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": null
     },
     {
       "slot": "phase",
       "input": null,
       "name": "Rising Tide",
+      "status": "",
       "description": "Once it is hurt, the waves come two in a row; once it is badly hurt, the second comes from the other side.",
+      "parts": [],
+      "lore": "",
       "labels": [],
+      "unlock": "",
       "numbers": null
     },
     {
       "slot": "skill1",
       "input": null,
       "name": "Borrowed Shapes",
-      "description": "A phase in which it fights with the kit of one of your own party.",
-      "labels": [],
       "status": "designed",
+      "description": "A phase in which it fights with the kit of one of your own party.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
       "numbers": null
     },
     {
       "slot": "skill2",
       "input": null,
       "name": "Blank Page",
-      "description": "A white-out: the screen goes blank but for the fighters.",
-      "labels": [],
       "status": "designed",
+      "description": "A white-out: the screen goes blank but for the fighters.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
       "numbers": null
     }
   ],
-  "differences": null,
+  "differences": "",
   "reward": "Beating it wins the run.",
-  "fieldsKitOf": "boss_pumpking",
+  "penalty": "",
   "related": [
     "realm/void_frontier",
     "boss/boss_pumpking"

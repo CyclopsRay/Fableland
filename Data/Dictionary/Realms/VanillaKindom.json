@@ -6,17 +6,23 @@
   "altNames": [
     "Beach"
   ],
+  "epithet": "",
   "summary": "Pomegraknight's kingdom by the sea: a small flat cove for all-rounders.",
   "description": "The Vanilla Kingdom's arenas are the Beach: a small, flat cove by the sea where any fighter can hold their own. A tsunami can sweep across it.",
   "lore": "Pomegraknight's home, the kingdom she guards. A run that starts here starts with her.",
   "status": "inGame",
   "numbers": "realm:VK",
+  "art": {
+    "picture": "res://Assets/Sprites/UI/SaveBook/page_VK.png",
+    "icon": "res://Assets/Sprites/UI/SaveBook/page_VK.png"
+  },
   "realmKind": "world",
   "abbr": "VK",
   "colour": "#F28CBF",
   "artMedium": "Mid-century gouache picture book",
   "protagonist": "Pomegraknight",
   "boss": "boss_pumpking",
+  "miniBosses": [],
   "foes": [
     "crab",
     "seagull"
@@ -24,6 +30,7 @@
   "laws": [],
   "landscape": "A small flat cove by the sea, painted like a picture book.",
   "subRealms": [],
+  "openedBy": [],
   "related": [
     "protagonist/Pomegraknight",
     "boss/boss_pumpking"

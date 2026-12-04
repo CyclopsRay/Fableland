@@ -3,10 +3,17 @@
   "id": "seagull",
   "kind": "foe",
   "name": "Seagull",
+  "altNames": [],
+  "epithet": "",
   "summary": "The aerial harasser: a gull that patrols the sky, drops poop that lingers, and later dives straight through you.",
   "description": "Seagulls fly without gravity and turn slowly, carried by their momentum: that is your window. They drop poop from the start; once they can see, they follow you across the sky, and later they dash through you.",
+  "lore": "",
   "status": "inGame",
   "numbers": "Foes/Seagull",
+  "art": {
+    "picture": "res://Assets/Sprites/Foes/Seagull/seagull_still.png",
+    "icon": "res://Assets/Sprites/Foes/Seagull/seagull_still.png"
+  },
   "habitat": {
     "realms": [
       "SL",
@@ -26,46 +33,61 @@
       "slot": "passive",
       "input": null,
       "name": "Flight",
+      "status": "",
       "description": "It ignores gravity and turns slowly, so it cannot reverse at once.",
+      "parts": [],
+      "lore": "",
       "labels": [],
-      "numbers": "flight",
-      "unlock": "always"
+      "unlock": "always",
+      "numbers": "flight"
     },
     {
       "slot": "skill1",
       "input": null,
       "name": "Poop",
+      "status": "",
       "description": "It drops a poop that hurts on a direct hit and lingers on the ground for {skill1.lingerSec}, hurting each body that touches it once.",
+      "parts": [],
+      "lore": "",
       "labels": [],
-      "numbers": "skill1",
-      "unlock": "always"
+      "unlock": "always",
+      "numbers": "skill1"
     },
     {
       "slot": "aggro",
       "input": null,
       "name": "Sight",
+      "status": "",
       "description": "It looks for you in a cone of {sight.coneDeg}, {sight.rangeM} long, facing the way it flies, and follows you when it sees you.",
+      "parts": [],
+      "lore": "",
       "labels": [],
-      "numbers": "sight",
-      "unlock": "Shared/FoeLevels#unlocks.aggro"
+      "unlock": "Shared/FoeLevels#unlocks.aggro",
+      "numbers": "sight"
     },
     {
       "slot": "sightImproved",
       "input": null,
       "name": "Keen Sight",
+      "status": "",
       "description": "Its sight cone grows to {sight.improved.coneDeg}, {sight.improved.rangeM} long.",
+      "parts": [],
+      "lore": "",
       "labels": [],
-      "numbers": "sight.improved",
-      "unlock": "Shared/FoeLevels#unlocks.improvedSight"
+      "unlock": "Shared/FoeLevels#unlocks.improvedSight",
+      "numbers": "sight.improved"
     },
     {
       "slot": "skill2",
       "input": null,
       "name": "Dash",
+      "status": "",
       "description": "It stops and turns red for {skill2.telegraphSec}, then dashes straight through you at {skill2.speedMps} toward where you were.",
+      "parts": [],
+      "lore": "",
       "labels": [],
-      "numbers": "skill2",
-      "unlock": "Shared/FoeLevels#unlocks.skill2"
+      "unlock": "Shared/FoeLevels#unlocks.skill2",
+      "numbers": "skill2"
     }
   ],
   "levels": {

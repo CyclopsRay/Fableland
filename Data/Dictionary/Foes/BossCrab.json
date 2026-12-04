@@ -1,0 +1,105 @@
+{
+  "_about": "Dictionary entry: Boss Crab (foe). Words only; its numbers come from 'Bosses/BossCrab'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "boss_crab",
+  "kind": "foe",
+  "name": "Boss Crab",
+  "altNames": [],
+  "epithet": "",
+  "summary": "The crab, enlarged: the placeholder boss of a boss fight that names no boss.",
+  "description": "When a boss fight names no boss, the crab stands in as the BOSS, enlarged to {boss.sizeMult} its size, with {boss.hpMult} its health: its picture, its body and the reach of its bite grow together. It is still a crab, so from the levels that bring them it keeps the Soft Shell, its spawn on death and its jump. It also stands in when a boss's own fighter cannot be loaded.",
+  "lore": "",
+  "status": "prototype",
+  "numbers": "Bosses/BossCrab",
+  "art": {
+    "picture": null,
+    "icon": null
+  },
+  "habitat": {
+    "realms": [
+      "SL",
+      "HC",
+      "VK",
+      "TD",
+      "PL",
+      "BM",
+      "KH",
+      "TF"
+    ],
+    "altitude": "On the ground, wherever its fight is staged."
+  },
+  "behaviour": "A crab's: it patrols, chases you along the ground once it sees you, and pinches on contact, with a harder bite than a crab's and a quicker eye.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Soft Shell",
+      "status": "",
+      "description": "Hits from above, inside a cone of {passive.softShell.coneDeg} over its back, deal {passive.softShell.damageMult} damage.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "passive.softShell"
+    },
+    {
+      "slot": "aggro",
+      "input": null,
+      "name": "Sight",
+      "status": "",
+      "description": "It looks for you in a box {sight.widthM} wide and {sight.heightM} tall rising from its feet, and chases you when it sees you.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "Shared/FoeLevels#unlocks.aggro",
+      "numbers": "sight"
+    },
+    {
+      "slot": "sightImproved",
+      "input": null,
+      "name": "Keen Sight",
+      "status": "",
+      "description": "Its sight box grows to {sight.improved.widthM} by {sight.improved.heightM}.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "Shared/FoeLevels#unlocks.improvedSight",
+      "numbers": "sight.improved"
+    },
+    {
+      "slot": "skill1",
+      "input": null,
+      "name": "Spawn",
+      "status": "",
+      "description": "When it dies it splits into {skill1.babies} baby crabs, {skill1.levelDrop} levels lower, which cannot split again.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "Shared/FoeLevels#unlocks.skill1",
+      "numbers": "skill1"
+    },
+    {
+      "slot": "skill2",
+      "input": null,
+      "name": "Jump",
+      "status": "",
+      "description": "While it chases you, it jumps as high as you do when you jump or come close. It deals no landing damage.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "Shared/FoeLevels#unlocks.skill2",
+      "numbers": "skill2"
+    }
+  ],
+  "levels": {
+    "description": "Like every foe it grows with the day: its HP, attack and speed scale with its foe level, which the day sets in the outer realms and the node sets in zone 6, and new abilities unlock as the level rises. A foe left alive too long in a fight evolves one level, once, and heals part of its health.",
+    "numbers": "Shared/FoeLevels"
+  },
+  "related": [
+    "foe/crab"
+  ],
+  "sources": [
+    "BossCrab.cs",
+    "FOES.gdd §8.1",
+    "Data/Balance/Bosses/BossCrab.json"
+  ]
+}

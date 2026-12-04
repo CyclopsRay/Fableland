@@ -7,16 +7,23 @@
     "Loong's Nest",
     "Cloud Court"
   ],
+  "epithet": "",
   "summary": "The dragon king's palace under the sea, and his court above the clouds.",
   "description": "The Palace of LOOING's arenas are Loong's Nest (龙宫): the dragon king's palace under the sea. The whole map is water, buoyant and resisting, with hidden currents and bubble lifts: nobody falls and nobody runs, every position is reached on purpose.\n\nOn high ground the Palace has a second realm, Cloud Court: the dragon emperor's court above the clouds, almost all air, where clouds are soft volumes and footing is scarce. The ground is the wrong place to be.",
+  "lore": "",
   "status": "inGame",
   "numbers": "realm:PL",
+  "art": {
+    "picture": "res://Assets/Sprites/UI/SaveBook/page_CC.png",
+    "icon": "res://Assets/Sprites/UI/SaveBook/page_CC.png"
+  },
   "realmKind": "world",
   "abbr": "PL",
   "colour": "#9E61C7",
   "artMedium": "Gongbi (工笔重彩) under the sea; cloisonné enamel in its sky district, Cloud Court",
   "protagonist": null,
   "boss": "boss_pumpking",
+  "miniBosses": [],
   "foes": [
     "crab",
     "seagull"
@@ -26,6 +33,7 @@
   "subRealms": [
     "realm.pl.duat"
   ],
+  "openedBy": [],
   "related": [
     "boss/boss_pumpking",
     "realm/realm.pl.duat",
