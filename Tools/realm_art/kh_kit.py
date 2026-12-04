@@ -217,10 +217,10 @@ def danger(img: np.ndarray) -> np.ndarray:
 
 def sprigs(img: np.ndarray) -> np.ndarray:
     """The free sheets' sprigs: magenta-pink to pink-red paint, darker and less saturated than the
-    vines' hot pink (hue 290-360 or under 6, saturation 0.3+, value 0.22+). Used on free scenery,
+    vines' hot pink (hue 305-360 or under 6, saturation 0.3+, value 0.22+). Used on free scenery,
     platforms and terrain bodies only — never on the castle's crimson banners."""
     h, s, v = hsv(img[..., :3])
-    return ((h >= 290) | (h <= 6)) & (s >= 0.3) & (v >= 0.22) & (img[..., 3] > 0.05)
+    return ((h >= 305) | (h <= 6)) & (s >= 0.3) & (v >= 0.22) & (img[..., 3] > 0.05)
 
 
 def repaint_danger(img: np.ndarray, broad: bool = False) -> int:
@@ -745,7 +745,14 @@ class District:
             around = around[~((ah[0] < 60) & (as_[0] > 0.45) & (av[0] > 0.45))]      # not fire or lava light
             below = canvas[12:][canvas[12:, :, 3] > 0.9][:, :3]
             cap = canvas[:6][canvas[:6, :, 3] > 0.9][:, :3]
-            self.report.append("  law  " + law_top(tile, cap, below, around))
+            verdict = law_top(tile, cap, below, around)
+            if verdict.endswith("LOW"):
+                # the house rule kept by code: a light line along the top, the ledge's own moss lifted
+                lift = np.clip(np.percentile(cap, 90, axis=0) * 1.25 + 0.05, 0.0, 1.0)
+                A.light_cap(canvas, hexc(lift), thickness=5, strength=0.85)
+                cap = canvas[:6][canvas[:6, :, 3] > 0.9][:, :3]
+                verdict += " -> its top lifted: " + law_top(tile, cap, below, around).split(tile, 1)[1].strip()
+            self.report.append("  law  " + verdict)
             self.platforms.append((tile, f"{t['area']} {name.replace('_', ' ').title()}", canvas, (w_m, LEDGE_BAND_M),
                                    (fx0 / FPX, up), f"The walkable top of the {name.replace('_', ' ')} (one-way): the band of "
                                    "its own paint from its walking line down, cut from the Walk run.", t["walk"]))
@@ -1157,7 +1164,7 @@ def build_free(ds: dict) -> dict:
     ref = stone_ref(castle.graded["near"])
     pieces = {k: transfer(crop, ref) for k, (crop, _) in cp.items()}
     for k, img in pieces.items():
-        n = repaint_danger(img, broad=(k != "cone_roof"))
+        n = repaint_danger(img)              # masonry is violet: only the vines' own hot pink goes
         rep.append(f"  free  castle piece {k:12s} {n} hot-pink px repainted")
     # the wall block: a 4 m module, seamless both ways (walls and towers of any size)
     wall = pieces["wall"][8:-8, 8:-8]
@@ -1264,6 +1271,18 @@ def build_free(ds: dict) -> dict:
     # ---- liquids
     lq = sheet_named("KHC-KH-LIQUIDS")
     deep_hex = {}
+    refs = {}
+    for key_, d, rows, warm in (("swamp", mire, (800, 1010), False), ("lava", castle, (740, 900), True)):
+        cover = np.zeros((FH, FW), bool)
+        for img in d.runs.values():
+            cover |= img[..., 3] > 0.2
+        m = ~V.dilate(cover, 4)
+        m[:rows[0]] = False
+        m[rows[1]:] = False
+        if warm:
+            hh, ss, vv = hsv(d.concept[..., :3])
+            m &= (hh < 50) & (ss > 0.5) & (vv > 0.5)
+        refs[key_] = d.concept[..., :3][m]
     for key_, d, code, seed in (("swamp", mire, "khm_water", 3501), ("lava", castle, "khc_lava", 3511)):
         crop = lq[key_][0]
         s = 1.5 * PX / crop.shape[0]
@@ -1275,6 +1294,9 @@ def build_free(ds: dict) -> dict:
         deep_hex[key_] = hexc(deep_rgb)
         deep = A.streaked(4, hexc(deep_rgb), [(hexc(deep_rgb * 0.82), 0.25), (hexc(np.clip(deep_rgb * 1.15, 0, 1)), 0.12)],
                           seed + 5, length=220.0, width=6.0)
+        surf = transfer(surf, refs[key_], limits=(0.7, 1.4))        # what the concept shows of its water, its lava
+        deep = transfer(deep, refs[key_], limits=(0.7, 1.4))
+        deep[..., :3] *= 0.8
         module = np.concatenate([deep, deep], axis=0)[:4 * PX].copy()
         fade = surf.copy()
         n = int(0.3 * PX)
@@ -1305,7 +1327,8 @@ def build_free(ds: dict) -> dict:
         "The near swamp water's mirror (WaterFx mirror): laid with its top on the waterline, on a front layer after the banks, "
         "it mirrors what the screen shows above the water.", "KHC-KH-MIRE-A", module=True, periodMeters=8.0, repeats="x",
         fx=f"mirror top=0 tint={tint} tint_amount=0.35 strength=0.6")
-    rep.append(f"  free  liquids: swamp body {deep_hex['swamp']}, lava body {deep_hex['lava']}, mirror tint {tint}")
+    rep.append(f"  free  liquids: swamp body {deep_hex['swamp']}, lava body {deep_hex['lava']} (before their grade to "
+               f"the concepts' {len(refs['swamp'])} water and {len(refs['lava'])} lava px), mirror tint {tint}")
     # ---- platforms
     pl = sheet_named("KHC-KH-PLATFORMS")
     for key_, (dk, size, what) in PLATS.items():

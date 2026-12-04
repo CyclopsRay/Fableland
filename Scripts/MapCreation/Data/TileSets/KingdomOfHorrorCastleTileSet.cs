@@ -47,11 +47,11 @@ internal static class KingdomOfHorrorCastleTileSet
         yield return RealmTiles.Backdrop(Set, Dir, "deco.khc_lava_deep", "Castle Lava Depth", 8f, 2f, "#433262", "Castle/khc_lava_deep", "sea top=0.02 drift=0.004 speed=0.25");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.khc_lavafall", "Lava Fall", 2f, 4f, "#433262", "Castle/khc_lavafall", "sea top=0 drift=0.006 speed=0.45");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.khc_splash", "Lava Splash", 4f, 4f, "#433262", "Castle/khc_splash", "foam drift=0.01");
-        yield return RealmTiles.Platform(Set, Dir, "platform.khc_ledge_1", "Castle Ledge 1", 7, 1, "#312133", "platform_khc_ledge_1");
+        yield return RealmTiles.Platform(Set, Dir, "platform.khc_ledge_1", "Castle Ledge 1", 7, 1, "#C1DBA9", "platform_khc_ledge_1");
         yield return RealmTiles.Platform(Set, Dir, "platform.khc_ledge_2", "Castle Ledge 2", 5, 1, "#9AB87C", "platform_khc_ledge_2");
-        yield return RealmTiles.Platform(Set, Dir, "platform.khc_dais", "Castle Dais", 6, 1, "#405D3E", "platform_khc_dais");
+        yield return RealmTiles.Platform(Set, Dir, "platform.khc_dais", "Castle Dais", 6, 1, "#A0C97A", "platform_khc_dais");
         yield return RealmTiles.Platform(Set, Dir, "platform.khc_ledge_3", "Castle Ledge 3", 6, 1, "#89B78F", "platform_khc_ledge_3");
-        yield return RealmTiles.Platform(Set, Dir, "platform.khc_hoarding", "Castle Hoarding", 6, 4, "#7F7B6B", "platform_khc_hoarding");
+        yield return RealmTiles.Platform(Set, Dir, "platform.khc_hoarding", "Castle Hoarding", 6, 4, "#7F796C", "platform_khc_hoarding");
         yield return RealmTiles.Platform(Set, Dir, "platform.khc_stone_ledge", "Castle Stone Ledge", 3, 2, "#A4E4A8", "platform_khc_stone_ledge");
         yield return RealmTiles.Ground(Set, Dir, "ground.khc_walk", "Castle Bridge Stone", "#30242A", "ground_khc_walk", "terrain.khc_walk");
         yield return RealmTiles.Ground(Set, Dir, "ground.khc_rock", "Castle Hill Rock", "#30242A", "ground_khc_rock", "terrain.khc_rock");
