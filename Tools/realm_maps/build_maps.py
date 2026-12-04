@@ -284,7 +284,11 @@ def wulin_bamboo_sea():
 
 
 def dungeon_hollow_gaol():
-    """HollowCastle — "The Hollow Gaol".
+    """Kingdom of Horror, the castle — "The Hollow Gaol".
+
+    HollowCastle's showcase until the two worlds merged (v0.17, `KingdomOfHorror.gdd` 2.3):
+    built from the Dungeon set, it is now one of the Kingdom's castle-district maps, dealt
+    on its high ground only.
 
     INTENT: crowded, dark and hostile — every step is a decision. A sealed box barely two
     screens wide and two and a half tall, cut into three low storeys around a central
@@ -295,7 +299,7 @@ def dungeon_hollow_gaol():
     the lava are the fastest crossings and the worst places to be hit. Close-quarters
     fighters thrive, and a fire-loving one most of all.
     """
-    m = Map("dungeon_hollow_gaol_hc", "Dungeon · The Hollow Gaol", "HC", 40, 24, "#0E0D12")
+    m = Map("dungeon_hollow_gaol_hc", "Dungeon · The Hollow Gaol", "KH", 40, 24, "#0E0D12", terrain="high-ground")
     FLOOR = 21
     m.spawn(4, FLOOR)
 
@@ -711,8 +715,11 @@ def horror_hanging_wood():
 
     Whoever looks before they move wins here: guards, tanks, and anyone who can make the
     enemy come to them.
+
+    Dealt at sea level (v0.17): in the Kingdom altitude is the place, and the wood is its sea
+    level - the castle district holds the high ground (`KingdomOfHorror.gdd` 2.2).
     """
-    m = Map("horror_hanging_wood_kh", "Dark Wood · The Hanging Wood", "KH", 52, 24, "#111B3D")
+    m = Map("horror_hanging_wood_kh", "Dark Wood · The Hanging Wood", "KH", 52, 24, "#111B3D", terrain="sea-level")
     FLOOR = 21
     m.spawn(9, FLOOR)
 

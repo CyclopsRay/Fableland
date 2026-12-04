@@ -190,6 +190,7 @@ public partial class GameManager : Node2D
 
     // Flow cues (Docs/Feedback.gdd §6): what the arena tells the cue bus about itself.
     private string _mapWorld = "";       // the world the authored map was built for; "" if unknown
+    private string _mapMedium = "";      // what that map is drawn and scored in: its realm's medium, else its world
     private int _countdownShown = -1;    // the last whole second the countdown raised a tick for
     private int _timeCueShown = -1;      // the last whole second of the mission clock a cue was raised for
 
@@ -422,9 +423,10 @@ public partial class GameManager : Node2D
 
     /// <summary>What this arena's cues call it (flow/arena.enter's tag): in zone 6 the variant
     /// ("void_frontier", "avici") — presentation draws and scores every zone-6 fight in the
-    /// VOID's medium, never the medium of the world whose map it borrows; elsewhere the world
-    /// the map was authored for.</summary>
-    public string ArenaTag => _rules.InZone6 ? _rules.Zone6VariantId : _voidTouched ? "VOID" : _mapWorld;
+    /// VOID's medium, never the medium of the world whose map it borrows; elsewhere the medium
+    /// of the realm the map is built from where that realm has one of its own (the Kingdom of
+    /// Horror's castle: "HC", `TileSets.Info.Medium`), else the world the map was authored for.</summary>
+    public string ArenaTag => _rules.InZone6 ? _rules.Zone6VariantId : _voidTouched ? "VOID" : _mapMedium;
 
     private Zone6Look CurrentLook() => Zone6Table.Variant(_rules.Zone6VariantId)?.Look ?? Zone6Table.DefaultLook;
 
@@ -500,6 +502,12 @@ public partial class GameManager : Node2D
         // The arena is never told which world it is in (T00); the map says whose art it wears.
         _mapWorld = document.Worlds != null && document.Worlds.Count > 0 ? document.Worlds[0] ?? ""
             : document.World ?? "";
+        // …and what it is drawn and scored in: a realm with a medium of its own names it (a
+        // district — the Kingdom of Horror's castle plays the Hollow Castle's theme), any other
+        // map its world's. Asked of the table, never of an id (T00).
+        string realm = MapRealm.Of(document, _mapWorld);
+        _mapMedium = realm != null && TileSets.TryGet(realm, out TileSets.Info realmInfo) && !string.IsNullOrEmpty(realmInfo.Medium)
+            ? realmInfo.Medium : _mapWorld;
 
         if (build.CharacterSpawns.Count == 0)
             GD.PushWarning("[GameManager] authored map '" + document.Name + "' has no Character Spawn; keeping the scene fallback.");

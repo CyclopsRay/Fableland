@@ -851,7 +851,9 @@ public sealed class ObjectPalettePanel
     private void SelectRealmOfMap()
     {
         string world = _state.Document?.Worlds is { Count: > 0 } w ? w[0] : _state.Document?.World;
-        string set = string.IsNullOrEmpty(world) ? null : TileSets.ForWorldAbbr(world.Trim());
+        // A world may have two realms (the Palace's Cloud Court, the Kingdom of Horror's castle):
+        // what the map is built from says which (MapRealm.Of), never the world alone.
+        string set = string.IsNullOrEmpty(world) ? null : MapRealm.Of(_state.Document, world.Trim());
         if (set != null && set != Realm) SelectRealm(set);
     }
 

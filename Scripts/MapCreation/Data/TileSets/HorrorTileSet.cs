@@ -16,7 +16,9 @@ using System.Collections.Generic;
 /// a slope to its foot.
 ///
 /// In the overworld pool since v0.11.0: a run can draw the Kingdom of Horror as one of its
-/// five realms, and its maps are tagged "KH".
+/// five realms, and its maps are tagged "KH". Since v0.17 it is the world's primary realm —
+/// the Hollow: the mire and the wood, its low ground and sea level — and the castle above
+/// is the old Dungeon set (<see cref="DungeonTileSet"/>, `KingdomOfHorror.gdd` §2.3).
 /// Art: `Tools/realm_art/horror.py`. Direction: `Docs/Art/RealmStyleBible.md` §Kingdom of Horror.
 /// </summary>
 internal static class HorrorTileSet
