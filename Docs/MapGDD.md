@@ -69,6 +69,10 @@ since v0.11.0; whether she becomes a starter there is still TBD registry #24.)
 | The Forgotten    | TF   | canal jade    | v0.11.0 — Pixolotl's home | Pixolotl |
 | **The VOID / dark zone** | **XX** | **black** | — | — |
 
+*Designed v0.17.5, not built: HollowCastle merges into the Kingdom of Horror — one world, PumpKing's home, with the swamp
+and the wood on its low ground and the castle on its high ground; the pool becomes seven worlds (`Docs/KingdomOfHorror.gdd`
+§2). This table and §2.2 are rewritten when the merge lands.*
+
 A world's **home protagonist** is world data (`WorldDef.HomeProtagonistId`): a run that starts
 in that world starts with them alone, and beating that realm's 4-1 recruits them, whichever
 boss kit holds it (`NODES.gdd` §3.1, §4.5). It is fed to no seed, so changing one moves no map.

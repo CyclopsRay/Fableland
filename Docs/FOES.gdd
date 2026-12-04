@@ -245,6 +245,15 @@ the last 0.4 s of its life. The hurt box is unchanged.
 
 ---
 
+## 4a. The Kingdom of Horror: the soul, the haunted vine and the haunted tree — *designed v0.17.5, not built*
+
+The Kingdom of Horror's own foe (the **soul**: it flies through everything and haunts) and its obstacles (the **haunted
+vine** and **haunted tree**: they grow, block the way and strike on touch; not foes, but levelled like one) are designed
+in **`Docs/KingdomOfHorror.gdd`** §3–§7, on this document's level table, sight machine and evolution. Their sections
+move here when they are built.
+
+---
+
 ## 5. Evolution (in-combat)
 
 A foe that is **not eliminated within 25 s** of spawning **evolves** to the next level.

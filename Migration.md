@@ -9,6 +9,17 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.5** — **The Kingdom of Horror designed from the owner's answers** (2026-12-04; documents only). All sixteen
+  answers are in (`Docs/KingdomOfHorror.gdd` §13 has them word for word). The new realm GDD, **`Docs/KingdomOfHorror.gdd`**:
+  one world from two (the Kingdom of Horror keeps its name, HollowCastle retires, seven worlds; the swamp and the wood on
+  low ground and sea level, the castle on high ground; saved runs keep working); levels as the Vanilla Kingdom's foes
+  ("Please refer to VK foes design"); the **soul**, a foe spawned like other foes, whose haunt deals damage, stuns 1 s
+  and uses it up, which chases at 9 m/s from level 2, bursts when destroyed from level 4 and next to a player from
+  level 6; the **haunted vine and tree**, obstacles and not foes, which grow at their own speed, block, strike on
+  touch, grow back 8 s after being cut, and from level 4 grow the Black Prison's pumpkins, thrown at the player from
+  level 6; **PumpKing's castle**: the front tower becomes a gatehouse 15 m high ("15m. After that is a platform so the
+  player can also jump back"), a vine in its gate, hoardings on its inner face; the art lock and the plan; the build
+  order. `FOES.gdd` §4a and `MapGDD.md` §2 point to it. Nothing is built.
 - **0.17.4** — **The horror castle: the boss map checked as the starting reference** (2026-12-04; documents only). The
   owner: "我们后来又在map editor里面更新了boss fight请检查那个地图并当作起始参考". Checked: `Maps/horror_pumpkings_castle.json` as
   rebuilt on 2026-12-03 (v0.15 round 2) is the newest boss map anywhere — the same file in every checkout and on GitHub,

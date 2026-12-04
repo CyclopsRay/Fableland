@@ -1,0 +1,296 @@
+# Kingdom of Horror — the Hollow Castle (realm GDD v0.1)
+
+> **Status (v0.17.5, 2026-12-04): designed, nothing built.** The owner's v0.17 brief and their sixteen answers
+> (`Docs/_handoff/lead/v017_horror_castle.md`; the answers word for word are in §13). Each section says "built vX" once
+> it lands; until then `FOES.gdd`, `MapGDD.md` and the style bible still describe the game as it is.
+
+## 1. The idea
+
+*The owner (2026-12-04): "0.17 we focus on one thing: the horror castle where Pumpking live. The feature of this world:
+obstacles."*
+
+Two horror worlds become one, PumpKing's home. It is painted in the colourful gouache of the concept HC-C, not the black
+silhouettes of the old Dark Wood. **Low is the swamp and the forest; high is the lava and the castle.** What sets it
+apart from every other realm is that its map fights back: **vines** and **haunted trees** grow in the low places, block
+the way and strike whoever touches them, and **souls** fly through everything in the high places and haunt. Both get
+worse with the foe level, the way the Vanilla Kingdom's crab and gull do.
+
+## 2. The world: one realm from two
+
+### 2.1 Names
+- **World:** the **Kingdom of Horror** (`KH`), PumpKing's home, as before.
+- **HollowCastle (`HC`) is no longer a world.** The pool has **7 worlds**; a run still draws 5. HollowCastle had no
+  protagonist and no boss of its own, so nothing is orphaned.
+- **Fights there are labelled "Hollow Castle"**: *the Hollow* is the swamp and the wood below, *the Castle* the haunted
+  house above.
+
+### 2.2 Districts and altitude
+The run map gives every fight an altitude (`MapGDD.md` §2.1). In this world altitude is the place:
+
+| Altitude | District | What it is | Obstacles |
+|---|---|---|---|
+| low ground | **the Hollow: the mire** | swamp water to wade in, roots, mud, mist | the most vines |
+| sea level | **the Hollow: the wood** | the haunted forest at the foot of the castle hill | vines and haunted trees; some souls |
+| high ground | **the Castle** | the haunted house itself: rooms, roofs, lava | the most souls; vines in its yards |
+| boss (4-1) | **PumpKing's castle** | §8 | the gate's vine |
+
+Inside every map the same rule holds: **vines in the low places, souls in the high places** (the owner: "actually let's
+make lower the swamp and forest, higher the lava and castle").
+
+### 2.3 The two old kits, until the repaint lands
+Both kits are code-painted in the looks being dropped. They stay only until the new art replaces them (§10):
+- the Dark Wood kit (`kh`) is the world's primary realm, dealt on **low ground and sea level**;
+- the Dungeon kit (`hc`) becomes the world's **castle district**, dealt on **high ground only** (the mechanism Cloud
+  Court uses in the Palace of LOOING, `MapGDD.md` §2.2);
+- maps: `horror_low_ground`, `horror_sea_level`, `horror_hanging_wood` (showcase, low ground and sea level) and
+  `horror_pumpkings_castle` (boss) stay; `dungeon_high_ground` and `dungeon_hollow_gaol` become the Kingdom's high-ground
+  maps; `horror_high_ground`, `dungeon_sea_level`, `dungeon_low_ground` and `dungeon_boss_arena` are removed. No map is
+  left that no node can be dealt (`MapContentCheck`).
+
+### 2.4 Seeds and saves
+- Taking a world out of the pool changes which realms a **new** seed draws (the cost accepted when the pool grew in
+  v0.11.0). It never moves a run that exists.
+- **A saved run that holds HollowCastle keeps working, node for node.** HollowCastle stays a known, *retired* world: no
+  new seed draws it; its name, colour and run-map page stay; its fights are dealt the Kingdom of Horror's maps by
+  altitude; PumpKing stands in at its 4-1 and nobody is recruited there, as before.
+- What is left over: the run-map page art of `HC` (kept for retired runs) and the Kingdom's own page (kept; a repaint
+  of it is not part of v0.17).
+
+### 2.5 Sound
+The wood keeps the Kingdom of Horror's waltz. **A fight on a castle-district map plays the Hollow Castle's own theme**
+(today: the `hc` maps; later: the new high-ground maps).
+
+## 3. Levels — as the Vanilla Kingdom's foes
+
+*The owner: "Please refer to VK foes design."* Vines and souls use **the foe level of the fight** (`FOES.gdd` §2: by the
+day, 1–8; zone 6 is 7–8) and its gates, exactly as the crab and the gull do:
+
+| Level | Days | Every foe (`FOES.gdd`) | The soul (§4) | The vine and the tree (§5) |
+|---|---|---|---|---|
+| 1 | 1–10 | patrol; the basic attack | wanders; **haunts** | grow; block; **strike on touch** |
+| 2 | 11–20 | aggro on sight | **chases** a player inside its scope | — (rooted: no aggro) |
+| 3 | 21–30 | improved sight | a wider scope | — |
+| 4–5 | 31–40 | Skill 1 | **Last Breath:** bursts when destroyed | **Fruit:** grows pumpkins that fire at random |
+| 6–8 | 41–45, zone 6 | Skill 2 | **Burst:** bursts next to a player | **Aim:** its pumpkins are thrown at the player |
+
+- **Stats scale by the same table** (HP, ATK, SPD multipliers from base, not cumulative).
+- **Evolution applies to both** (`FOES.gdd` §5): a soul not destroyed within 25 s of spawning, or a vine not cut down
+  within 25 s of starting to grow, goes up one level, once, with the same health rule. So a level-3 vine left alone
+  starts to grow pumpkins: the owner's "if not cleaned in time".
+- *The lead's reading, flagged to the owner:* their brief said "high level" souls chase. Following the Vanilla Kingdom's
+  foes, chasing is the soul's **aggro**, so it starts at level 2; its two explosions are its two skills. If chasing
+  should wait for level 4, it is one number (`sight.fromLevel`).
+
+## 4. The Soul — a foe
+
+*The owner: "In higher places there are flying souls that randomly fly and haunt people. Being haunted will be stunned
+for 1s … Souls won't be blocked by anything, not even ground."* A foe like the gull (`SoulFoe : BaseFoe`): it counts as
+a kill, takes a place under the foe cap, drops what foes drop, and **is generated like other foes** (§7.1).
+
+### Base stats (level 1)
+
+| Stat | Value | Note |
+|---|---|---|
+| Base HP | 25 | a gull has 35 |
+| Base ATK | 15 | the haunt's damage (the owner: "Also deals damage") |
+| Base SPD | 4.5 m/s | wandering; scales with the level |
+| Chase speed | **9 m/s — the owner's** | the same at every level, so Pomegraknight (10 m/s) outruns one and nobody else does |
+| Gravity · terrain | none · none | it passes through ground, walls, platforms, soft volumes and vines; it cannot leave the map |
+| Hit radius | 0.5 m | every attack hits it as it hits any foe |
+
+### Passive — Haunt (its basic attack; every level)
+When its body touches an enemy fighter: **its ATK in damage and a 1 s stun (the owner's)**, and **the soul is used up**:
+it sinks into its victim and is gone. One soul, one stun. A soul that is used up is not a kill: no count, no drop, no
+ult charge. A fighter that cannot be hurt just then (invincible, in another realm) is not haunted and does not use it up.
+
+### Patrol — Wander (every level)
+It drifts between random points within **8 m of where it spawned** (its haunt), choosing a new point every 2–4 s,
+through anything.
+
+### Aggro — Chase (level 2+)
+A player inside its scope: it flies straight at them at 9 m/s, through anything. The shared sight machine
+(`FOES.gdd` §6): a look every 1 s; three misses in a row and it drifts back to its haunt.
+
+- **Sight (level 2):** a circle of **8 m** around it. Nothing blocks it.
+- **Sight improved (level 3+):** **12 m**.
+
+### Skill 1 — Last Breath (level 4+, passive, on death)
+Destroyed by an attack, it does not vanish: it **swells for 0.5 s** where it died, then bursts — **3 m radius, 30 damage
+(× ATK), and the 1 s stun**. Kill it at arm's length. The kill counts as a kill either way.
+
+### Skill 2 — Burst (level 6+)
+Chasing and **within 1.5 m of a player**, it stops, swells for 0.5 s (the red telegraph every foe uses), then bursts with
+the same blast. It is used up (not a kill). Its plain haunt still happens if a fighter touches it first.
+
+### Rules shared with every foe
+A blast and a haunt hurt only the player's side. Silence stops Burst (a skill) and not the haunt (its basic attack) or
+Last Breath (a passive). A soul sees and touches only a player in its own realm (`FOES.gdd` §6). It evolves (§3).
+
+### Look
+The fighters' house style, the owner's rule for every foe: chibi pixel art with a bold dark outline, so it reads against
+the painting. Until its picture exists it is a plain shape drawn by code.
+
+## 5. The Haunted Vine and the Haunted Tree — obstacles
+
+*The owner: "there are always horror vines growing in some low places, that will deal damage on contact … Those vines
+grow not only verticals but also horizontal. They can also not be vines but also haunted trees … Haunted vines are major
+parts of the map, that each have growing speed. Those high growing speed will block the way, so you need to eliminate
+them to get pass … Being attacked by the vines will be knocked back and short stun."*
+
+### 5.1 What an obstacle is
+It belongs to the map, not to the spawner. **It is not a foe** (the owner: "Souls are foes, vines are not"):
+- **not counted** by a Slaughter mission or any kill count, **no drops**, **outside the foe cap**;
+- but **every attack can hit and destroy it** (it is a combat target on the Foe side), and hitting it charges the ult
+  ring and feeds on-hit effects like any enemy;
+- an aim assist never picks an obstacle while a foe or a boss is in its range;
+- it has the fight's foe level, its stat multipliers, its skill gates and evolution (§3).
+
+### 5.2 The vine
+| What | Value | Note |
+|---|---|---|
+| Set by the map, per vine | root cell · direction (up, down, left, right) · full length 2–12 m · growth speed · thickness 1–3 m · grown or not | |
+| Growth speed | slow **0.5** · medium **1.5** · fast **4** m/s | "each have growing speed" |
+| Health (level 1) | 60, one pool for the whole vine | a crab has 70 |
+| Touch | **15 damage (× ATK) · 8 m/s shove away from it · 0.3 s stun**, at most once per 0.9 s on one body | a crab's touch: 18, 4 m/s, 0.25 s |
+| Rest before growing back | 8 s | |
+
+- **Growing.** It starts as a sprout when the fight opens, unless the map marks it grown, and grows along its direction
+  until it meets solid ground or its full length. It never grows into a body: a fighter in its way is struck (the touch)
+  and shoved, and it waits.
+- **Solid.** Nobody walks through it, fighters or foes, and it stops shots from both sides like ground. A soul passes
+  through it. Only the player's side can damage it; it strikes only the player's side — PumpKing too, when he is played
+  here.
+- **Cut down** (health 0): it falls back to a harmless stump, rests 8 s, then grows again from nothing at its own speed
+  (the owner: "It grows back"). Its level and its evolution start over with each growth. A fast vine is a toll every
+  time you pass.
+
+### 5.3 The haunted tree
+The same obstacle with a tree's body: **tall from the start** (it does not grow; a trunk 2 m wide and 8 m tall blocks
+the way, its crown is only picture), **180 health**, **20 s of rest**, then it rises again over 5 s. Its pumpkins hang
+in its crown. It is the destroyable tree the old Dark Wood brief asked for (TBD #25).
+
+### 5.4 Skill 1 — Fruit (level 4+)
+A vine that has stood **uncut for 10 s** grows a pumpkin on its body. The pumpkin **ripens for 3 s in plain sight**; cut
+the vine down in that time and it never fires. Ripe, it is shot **in a random direction** by the rules of §6. Then one
+more **every 6 s** for as long as the vine stands.
+
+### 5.5 Skill 2 — Aim (level 6+)
+The ripe pumpkin is thrown **at the nearest enemy fighter within 20 m**, on an arc. With nobody in range it flies at
+random as before.
+
+## 6. Pumpkins — one projectile, two owners
+*The owner: "reuse what's in Pumpking a Ult code".* The vine's pumpkin **is** the Black Prison's (`PrisonPumpkin`,
+`PumpKing.gdd` Q §4), unchanged for PumpKing: random size (radius 0.25–0.6 m), shot at 9–13 m/s under gravity, bursts on
+the first enemy it touches for **10–25 damage by size**, no shove, bursts harmlessly on ground or after 2 s. For a vine
+the damage is multiplied by its level's ATK instead of a caster's multiplier, and it flies on the battlefield, not in a
+sub-realm.
+
+## 7. Where they come from
+
+### 7.1 Souls: the spawner
+*The owner: "They are generated like other foes."* The arena's periodic spawner (`FOES.gdd` §10–11: every 4 s, under the
+cap of 6) gains a third kind. A map's foe table gains a soul weight beside its crab and seagull weights; a map that
+names none uses its world's default. **The Kingdom of Horror's default is crab 50, soul 50, seagull 0** (the lead's
+call: the soul takes the air, and the crab stays the ground foe until this world has its own). A soul may use any enemy
+spawn marker, since no terrain stops it; where it spawned is its haunt. In a boss fight the two arrivals at half health
+come from the same table.
+
+### 7.2 Vines and trees: the map
+- **Placed by hand** where a map needs one in a known spot (a gate, a corridor): a kind in the editor's library with its
+  settings behind ⚙ (direction, length, speed, thickness, grown).
+- **Dealt by a Vine Zone** (a rule zone like the Vanilla Kingdom's Cloud Zone, `MapCreation.gdd` §6), painted over the
+  low places: each fight it deals **1 to 3 vines or trees** on roots that have room to grow, with a direction, a length
+  and a speed drawn from the node's own stream (slow is common, fast is rare). More at higher node levels.
+
+## 8. PumpKing's castle — the boss arena
+
+Starting from `Maps/horror_pumpkings_castle.json` as rebuilt on 2026-12-03, which the owner confirmed ("Yes, start from
+this one"); its measurements are in `Docs/_handoff/lead/v017_horror_castle.md` §2a. Today the gate and the curtain wall
+are paint behind the fighters and nothing blocks the way in.
+
+*The owner: "the wall of the castle should be higher than the player, so either the player can multiple jump, or the
+only way is to break through the Vines that block the front door, to get the inside" and, on the height, "15m. After
+that is a platform so the player can also jump back."*
+
+| Change | What |
+|---|---|
+| **The gatehouse** | the front tower (x 60–69) rises from 6 m to **15 m** above the bailey. One jump reaches 8.3 m and two reach 16.6 m, so only Cleopastar jumps it; PumpKing's Soul Form and Sifu Pangda's Crane Flight also cross |
+| **The gate** | a passage through its foot, 10 m long and 5 m high, closed by **the gate's vine**: rooted in the passage floor, 3 m thick, 5 m tall, **fast (4 m/s) and grown when the fight opens** |
+| **The way back** | on the gatehouse's inner face, **hoardings at 5 m and 10 m** (one-way), so anyone inside climbs to its top and drops back out. *The lead's call: two, each an easy jump; one alone at 7.5 m would leave 0.8 m to spare* |
+| **His low perch** | moves to the gatehouse's top, west edge |
+| **A first lesson** | one slow vine (0.5 m/s, 4 m) on the second terrace, to cut or to jump before the gate |
+| Unchanged | the wood, the four terraces, the tall tower with its hoardings and balcony, his high perch, the keep, the spawn points |
+
+West of the gatehouse is the forecourt at the top of the climb; east of it the inner bailey. His low perch is 9 m higher
+than it was, so what his heads reach down the climb is measured again by the boss check.
+
+## 9. Numbers
+Every number above lives in a numeric file (`Docs/Tech/T60-DATA-FILES.md`), never in code or a scene:
+`Data/Balance/Foes/Soul.json` and `Data/Balance/Obstacles/HauntedVine.json`, with `HauntedTree.json` based on the vine.
+The pumpkin's own numbers stay PumpKing's. They are first-pass numbers the owner accepted to start with ("Start with
+these"); the haunt's 15 damage and the scope's 8 m at level 2 are the lead's, added after the answers.
+
+## 10. Art
+
+### 10.1 The lock (the lead's, from HC-C and the answers)
+- **Medium:** dark fairy-tale gouache. Thick opaque paint, dry-brushed edges, chunky crooked shapes, no outline anywhere.
+  Spooky and funny, never gory.
+- **Light:** night under a big pale moon. Cold moonlight on the low ground; warm light only from fire: lava, torches,
+  windows, pumpkin lanterns.
+- **Colour follows altitude:** *low is cool* — swamp teal, moss green, plum trunks, mist; *high is hot* — lava orange to
+  yellow, slate-violet stone lit from below. As colourful as HC-C, not brighter (the owner: "Yes, like picture 1").
+- **One colour for danger:** a hot magenta that only vines, thorns and a tree's eyes wear. Pumpkins are PumpKing's
+  orange. Souls glow pale cyan.
+- **Every top you can stand on is the lightest thing around it** (moss caps, pale planks): the house rule.
+- **Forbidden:** outlines, black silhouettes as the main shapes, blood, religious figures, lettering.
+
+### 10.2 The plan (`Docs/Art/RealmRepaintPipeline.md` §10)
+1. One sheet of four small concept directions; the owner picks one.
+2. The pick painted full size, then one concept per district (mire, wood, castle); the owner approves each.
+3. One run per layer in the concept's frame; variant sheets with many pieces to a sheet (vines, trees, pumpkins, castle
+   parts); the soul in the house style.
+4. Code cuts the kit; five maps: one per altitude, a showcase, PumpKing's castle.
+
+Pictures on Tripo first (240 credits on 2026-12-04, twelve pictures), then GPT Image 2.5 through the API, **up to $5**
+(the owner). No Rika credits planned: vines grow and souls float by code.
+
+## 11. Build order
+The owner: code and art side by side; Opus sessions write the code, the lead owns the look.
+
+| Piece | Who | Depends on |
+|---|---|---|
+| The vine, the tree, the pumpkin shared, the Vine Zone, the castle's gatehouse | Opus, `kh-vines` | this GDD |
+| The soul and the spawner's third kind | Opus, `kh-souls` | this GDD |
+| The merge of the two worlds (§2) | Opus, `kh-merge` | this GDD |
+| Concepts, layers, pieces | the lead | the owner's pick |
+| The kit and the five maps | Opus | the art, and the three pieces above |
+
+Until the art lands, vines, trees and souls are plain shapes drawn by code, in today's maps.
+
+## 12. Checks
+A headless check for the obstacles (growth, blocking, the touch, cutting and growing back, evolution, Fruit and Aim, a
+shot stopped, a soul passing through) and one for the soul (wander, haunt and used up, the scope at levels 2 and 3, Last
+Breath, Burst, spawning by weight, kill counting). The boss check measures the new castle. The run check plays real runs
+on seven worlds and wakes a save that holds HollowCastle.
+
+## 13. Decisions log
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-12-04 | The two realms are HollowCastle and the Kingdom of Horror; the look is HC-C's | the owner, `hc-look`: "Yes, like picture 1" — "actually let's make lower the swamp and forest, higher the lava and castle." |
+| 2026-12-04 | The world is the Kingdom of Horror, its castle the Hollow Castle; seven worlds | `hc-name`: option A |
+| 2026-12-04 | Low and high across the altitude bands and inside each map | `hc-bands`: option A |
+| 2026-12-04 | Five maps first | `hc-maps`: option A |
+| 2026-12-04 | Level is the foe level by day, designed like the Vanilla Kingdom's foes | `hc-level`: option A — "Please refer to VK foes design" |
+| 2026-12-04 | Souls are foes; vines are not | `hc-count`: option B |
+| 2026-12-04 | A vine cut down grows back | `hc-vine-regrow`: option A |
+| 2026-12-04 | A haunt uses the soul up, and it deals damage | `hc-soul-haunt`: option A — "Also deals damage" |
+| 2026-12-04 | Souls are spawned by the spawner, not kept by a zone | `hc-soul-return`: "They are generated like other foes" |
+| 2026-12-04 | A soul chases at 9 m/s | `hc-soul-speed`: option A, "Keep 9" |
+| 2026-12-04 | The boss map of 2026-12-03 is the starting reference | `hc-castle-map`: "Yes, start from this one" |
+| 2026-12-04 | The wall is 15 m, with a platform inside to jump back | `hc-wall`: "15m. After that is a platform so the player can also jump back." |
+| 2026-12-04 | The proposed starting numbers stand | `hc-numbers`: option A |
+| 2026-12-04 | Up to $5 on the OpenAI key | `hc-budget`: option B |
+| 2026-12-04 | Code and art side by side | `hc-parallel`: option A |
+| 2026-12-04 | The lead's thirteen smaller calls stand | `hc-calls`: "All fine". Two are overtaken by the answers above: souls are not dealt by a zone, and the castle's two souls are the half-health arrivals |
+| 2026-12-04 | *The lead's, to confirm:* chasing is aggro from level 2 (§3); a haunt deals 15; Kingdom of Horror maps spawn crab 50, soul 50 (§7.1); two hoardings inside the gatehouse (§8) | read from the answers, flagged to the owner |
