@@ -14,6 +14,6 @@
   "concept": "KHC-KH-CASTLE-A",
   "pipeline": "Tools/realm_art/kh_kit.py",
   "cellMeters": 1,
-  "tileSet": "kh",
+  "tileSet": "hc",
   "kit": "Castle"
 }

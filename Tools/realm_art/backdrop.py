@@ -68,8 +68,11 @@ class Backdrop:
     """Collects a realm's layers and pieces, then writes them."""
 
     def __init__(self, realm_dir: str, set_id: str, code: str, class_name: str, horizon_m: float,
-                 canvas_hex: str, provenance=None, area: str | None = None):
+                 canvas_hex: str, provenance=None, area: str | None = None, set_const: str | None = None):
         self.realm_dir, self.set_id, self.code, self.class_name = realm_dir, set_id, code, class_name
+        # the `TileSets` constant the tiles belong to — the realm's own (its folder's name) unless a
+        # district of it has a set of its own (the Kingdom of Horror's castle: `HollowCastle`)
+        self.set_const = set_const or realm_dir
         self.horizon_m = float(horizon_m)          # the horizon's height on the start screen, from its top
         self.canvas_hex = canvas_hex
         self.provenance = provenance or (lambda sheet: {})
@@ -212,7 +215,7 @@ using System.Collections.Generic;
 /// </summary>
 internal static class {self.class_name}
 {{
-    private const string Set = TileSets.{self.realm_dir};
+    private const string Set = TileSets.{self.set_const};
     private const string Dir = "{self.realm_dir}";
 
     public static IEnumerable<TileDef> Defs()

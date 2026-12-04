@@ -1,7 +1,7 @@
 {
   "Version": 4,
   "Id": "kh_kit_mire",
-  "Name": "KH kit · Mire",
+  "Name": "Hollow Castle · Kit: the Mire",
   "World": "KH",
   "Worlds": ["KH"],
   "HardshipLevels": [],
@@ -61,6 +61,29 @@
     },
     {
       "Role": "farview",
+      "Name": "Mire Middle Water",
+      "ParallaxX": 0.25,
+      "ParallaxY": 0.04,
+      "Loop": false,
+      "Collision": false,
+      "Tint": null,
+      "Opacity": 1.0,
+      "SwayAmplitudePx": 0.0,
+      "SwayPeriodSec": 4.0,
+      "AutoScrollX": 0.0,
+      "AutoScrollY": 0.0,
+      "GridW": 108,
+      "GridH": 62,
+      "Tiles": [
+      ],
+      "Objects": [
+        {"Id": "o6", "Kind": "deco.khm_back_water", "X": 560, "Y": 1282.56},
+        {"Id": "o7", "Kind": "deco.khm_back_water", "X": 2736, "Y": 1282.56},
+        {"Id": "o8", "Kind": "deco.khm_back_water", "X": 4912, "Y": 1282.56}
+      ]
+    },
+    {
+      "Role": "farview",
       "Name": "Mire Middle",
       "ParallaxX": 0.25,
       "ParallaxY": 0.04,
@@ -77,9 +100,9 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o6", "Kind": "deco.khm_middle", "X": 560, "Y": 930.56},
-        {"Id": "o7", "Kind": "deco.khm_middle", "X": 2736, "Y": 930.56},
-        {"Id": "o8", "Kind": "deco.khm_middle", "X": 4912, "Y": 930.56}
+        {"Id": "o9", "Kind": "deco.khm_middle", "X": 560, "Y": 930.56},
+        {"Id": "o10", "Kind": "deco.khm_middle", "X": 2736, "Y": 930.56},
+        {"Id": "o11", "Kind": "deco.khm_middle", "X": 4912, "Y": 930.56}
       ]
     },
     {
@@ -100,10 +123,10 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o9", "Kind": "deco.khm_near_tree", "X": 448, "Y": 928},
-        {"Id": "o10", "Kind": "deco.khm_near_lantern", "X": 1536, "Y": 992},
-        {"Id": "o11", "Kind": "deco.khm_near_tree_b", "X": 2144, "Y": 928},
-        {"Id": "o12", "Kind": "deco.khm_swamp_tree", "X": 4160, "Y": 921.6}
+        {"Id": "o12", "Kind": "deco.khm_near_tree", "X": 448, "Y": 928},
+        {"Id": "o13", "Kind": "deco.khm_near_lantern", "X": 1536, "Y": 992},
+        {"Id": "o14", "Kind": "deco.khm_near_tree_b", "X": 2144, "Y": 928},
+        {"Id": "o15", "Kind": "deco.khm_swamp_tree", "X": 4160, "Y": 921.6}
       ]
     },
     {
@@ -124,9 +147,9 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o13", "Kind": "deco.khm_bank_1_back", "X": 544, "Y": 1184},
-        {"Id": "o14", "Kind": "deco.khm_bank_2_back", "X": 1344, "Y": 1184},
-        {"Id": "o15", "Kind": "deco.khm_bank_3_back", "X": 1888, "Y": 1120}
+        {"Id": "o16", "Kind": "deco.khm_bank_1_back", "X": 544, "Y": 1184},
+        {"Id": "o17", "Kind": "deco.khm_bank_2_back", "X": 1344, "Y": 1184},
+        {"Id": "o18", "Kind": "deco.khm_bank_3_back", "X": 1888, "Y": 1120}
       ]
     },
     {
@@ -322,24 +345,24 @@
         {"DefId": "ground.khm_bank", "X": 71, "Y": 20}
       ],
       "Objects": [
-        {"Id": "o16", "Kind": "core.grey_solid", "X": 475.712, "Y": 1344, "Props": {"draw": "none"}, "Geometry": {"Shape": "polygon", "Points": [[-339.456, -287.936], [-315.008, -284.096], [-313.728, -444.8], [-305.984, -448.64], [-295.744, -451.2], [-161.984, -448.64], [-155.584, -452.48], [-131.136, -448.64], [-101.568, -451.2], [96.448, -448.64], [128.576, -452.48], [136.256, -457.664], [339.456, -457.664], [339.456, 0], [-339.456, 0]], "Tags": ["ground"]}},
-        {"Id": "o17", "Kind": "core.grey_solid", "X": 1312.064, "Y": 1344, "Props": {"draw": "none"}, "Geometry": {"Shape": "polygon", "Points": [[-270.656, -305.92], [-255.232, -308.48], [-253.952, -421.632], [-242.368, -425.472], [-147.2, -428.096], [-81.664, -422.912], [-37.952, -428.096], [270.656, -428.096], [270.656, 0], [-270.656, 0]], "Tags": ["ground"]}},
-        {"Id": "o18", "Kind": "core.grey_solid", "X": 1841.12, "Y": 1344, "Props": {"draw": "none"}, "Geometry": {"Shape": "polygon", "Points": [[-180, -284.096], [-174.816, -321.344], [-169.696, -325.184], [-160.672, -354.816], [-156.832, -443.52], [-116.96, -448.64], [19.296, -446.08], [77.152, -449.92], [162.016, -443.52], [164.576, -291.776], [180, -281.472], [180, 0], [-180, 0]], "Tags": ["ground"]}},
-        {"Id": "o19", "Kind": "core.grey_solid", "X": 2304, "Y": 1344, "Props": {"draw": "none"}, "Geometry": {"Shape": "rect", "Center": [0, -32], "Size": [4608, 64], "Tags": ["ground"]}},
-        {"Id": "o20", "Kind": "platform.khm_trunk", "X": 760.512, "Y": 808.32},
-        {"Id": "o21", "Kind": "platform.khm_round", "X": 1470.208, "Y": 772.288},
-        {"Id": "o22", "Kind": "platform.khm_planks_l", "X": 2976, "Y": 832},
-        {"Id": "o23", "Kind": "platform.khm_planks_a", "X": 3136, "Y": 832},
-        {"Id": "o24", "Kind": "platform.khm_planks_ra", "X": 3328, "Y": 832},
-        {"Id": "o25", "Kind": "platform.khw_limb_l", "X": 3616, "Y": 640},
-        {"Id": "o26", "Kind": "platform.khw_limb_a", "X": 3776, "Y": 640},
-        {"Id": "o27", "Kind": "platform.khw_limb_b", "X": 3904, "Y": 640},
-        {"Id": "o28", "Kind": "platform.khw_limb_r", "X": 4096, "Y": 640},
-        {"Id": "o60", "Kind": "core.spawn", "X": 448, "Y": 896},
-        {"Id": "o61", "Kind": "core.respawn", "X": 256, "Y": 896},
-        {"Id": "o62", "Kind": "core.respawn", "X": 4352, "Y": 896},
-        {"Id": "o63", "Kind": "core.nest", "X": 3456, "Y": 896, "Props": {"foe": "crab"}},
-        {"Id": "o64", "Kind": "core.goal", "X": 832, "Y": 896, "Props": {"for": "claim"}}
+        {"Id": "o19", "Kind": "core.grey_solid", "X": 475.712, "Y": 1344, "Props": {"draw": "none"}, "Geometry": {"Shape": "polygon", "Points": [[-339.456, -287.936], [-315.008, -284.096], [-313.728, -444.8], [-305.984, -448.64], [-295.744, -451.2], [-161.984, -448.64], [-155.584, -452.48], [-131.136, -448.64], [-101.568, -451.2], [96.448, -448.64], [128.576, -452.48], [136.256, -457.664], [339.456, -457.664], [339.456, 0], [-339.456, 0]], "Tags": ["ground"]}},
+        {"Id": "o20", "Kind": "core.grey_solid", "X": 1312.064, "Y": 1344, "Props": {"draw": "none"}, "Geometry": {"Shape": "polygon", "Points": [[-270.656, -305.92], [-255.232, -308.48], [-253.952, -421.632], [-242.368, -425.472], [-147.2, -428.096], [-81.664, -422.912], [-37.952, -428.096], [270.656, -428.096], [270.656, 0], [-270.656, 0]], "Tags": ["ground"]}},
+        {"Id": "o21", "Kind": "core.grey_solid", "X": 1841.12, "Y": 1344, "Props": {"draw": "none"}, "Geometry": {"Shape": "polygon", "Points": [[-180, -284.096], [-174.816, -321.344], [-169.696, -325.184], [-160.672, -354.816], [-156.832, -443.52], [-116.96, -448.64], [19.296, -446.08], [77.152, -449.92], [162.016, -443.52], [164.576, -291.776], [180, -281.472], [180, 0], [-180, 0]], "Tags": ["ground"]}},
+        {"Id": "o22", "Kind": "core.grey_solid", "X": 2304, "Y": 1344, "Props": {"draw": "none"}, "Geometry": {"Shape": "rect", "Center": [0, -32], "Size": [4608, 64], "Tags": ["ground"]}},
+        {"Id": "o23", "Kind": "platform.khm_trunk", "X": 760.512, "Y": 808.32},
+        {"Id": "o24", "Kind": "platform.khm_round", "X": 1470.208, "Y": 772.288},
+        {"Id": "o25", "Kind": "platform.khm_planks_l", "X": 2976, "Y": 832},
+        {"Id": "o26", "Kind": "platform.khm_planks_a", "X": 3136, "Y": 832},
+        {"Id": "o27", "Kind": "platform.khm_planks_ra", "X": 3328, "Y": 832},
+        {"Id": "o28", "Kind": "platform.khw_limb_l", "X": 3616, "Y": 640},
+        {"Id": "o29", "Kind": "platform.khw_limb_a", "X": 3776, "Y": 640},
+        {"Id": "o30", "Kind": "platform.khw_limb_b", "X": 3904, "Y": 640},
+        {"Id": "o31", "Kind": "platform.khw_limb_r", "X": 4096, "Y": 640},
+        {"Id": "o63", "Kind": "core.spawn", "X": 448, "Y": 896},
+        {"Id": "o64", "Kind": "core.respawn", "X": 256, "Y": 896},
+        {"Id": "o65", "Kind": "core.respawn", "X": 4352, "Y": 896},
+        {"Id": "o66", "Kind": "core.nest", "X": 3456, "Y": 896, "Props": {"foe": "crab"}},
+        {"Id": "o67", "Kind": "core.goal", "X": 832, "Y": 896, "Props": {"for": "claim"}}
       ]
     },
     {
@@ -360,9 +383,9 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o29", "Kind": "deco.khm_bank_1", "X": 512, "Y": 1120},
-        {"Id": "o30", "Kind": "deco.khm_bank_2", "X": 1344, "Y": 1152},
-        {"Id": "o31", "Kind": "deco.khm_bank_3", "X": 1888, "Y": 1120}
+        {"Id": "o32", "Kind": "deco.khm_bank_1", "X": 512, "Y": 1120},
+        {"Id": "o33", "Kind": "deco.khm_bank_2", "X": 1344, "Y": 1152},
+        {"Id": "o34", "Kind": "deco.khm_bank_3", "X": 1888, "Y": 1120}
       ]
     },
     {
@@ -383,15 +406,15 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o32", "Kind": "deco.khm_water", "X": 256, "Y": 1331.2},
-        {"Id": "o33", "Kind": "deco.khm_water", "X": 768, "Y": 1331.2},
-        {"Id": "o34", "Kind": "deco.khm_water", "X": 1280, "Y": 1331.2},
-        {"Id": "o35", "Kind": "deco.khm_water", "X": 1792, "Y": 1331.2},
-        {"Id": "o36", "Kind": "deco.khm_water", "X": 2304, "Y": 1331.2},
-        {"Id": "o37", "Kind": "deco.khm_water", "X": 2816, "Y": 1331.2},
-        {"Id": "o38", "Kind": "deco.khm_water", "X": 3328, "Y": 1331.2},
-        {"Id": "o39", "Kind": "deco.khm_water", "X": 3840, "Y": 1331.2},
-        {"Id": "o40", "Kind": "deco.khm_water", "X": 4352, "Y": 1331.2}
+        {"Id": "o35", "Kind": "deco.khm_water", "X": 256, "Y": 1331.2},
+        {"Id": "o36", "Kind": "deco.khm_water", "X": 768, "Y": 1331.2},
+        {"Id": "o37", "Kind": "deco.khm_water", "X": 1280, "Y": 1331.2},
+        {"Id": "o38", "Kind": "deco.khm_water", "X": 1792, "Y": 1331.2},
+        {"Id": "o39", "Kind": "deco.khm_water", "X": 2304, "Y": 1331.2},
+        {"Id": "o40", "Kind": "deco.khm_water", "X": 2816, "Y": 1331.2},
+        {"Id": "o41", "Kind": "deco.khm_water", "X": 3328, "Y": 1331.2},
+        {"Id": "o42", "Kind": "deco.khm_water", "X": 3840, "Y": 1331.2},
+        {"Id": "o43", "Kind": "deco.khm_water", "X": 4352, "Y": 1331.2}
       ]
     },
     {
@@ -412,15 +435,15 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o41", "Kind": "deco.khm_mirror", "X": 256, "Y": 1331.2},
-        {"Id": "o42", "Kind": "deco.khm_mirror", "X": 768, "Y": 1331.2},
-        {"Id": "o43", "Kind": "deco.khm_mirror", "X": 1280, "Y": 1331.2},
-        {"Id": "o44", "Kind": "deco.khm_mirror", "X": 1792, "Y": 1331.2},
-        {"Id": "o45", "Kind": "deco.khm_mirror", "X": 2304, "Y": 1331.2},
-        {"Id": "o46", "Kind": "deco.khm_mirror", "X": 2816, "Y": 1331.2},
-        {"Id": "o47", "Kind": "deco.khm_mirror", "X": 3328, "Y": 1331.2},
-        {"Id": "o48", "Kind": "deco.khm_mirror", "X": 3840, "Y": 1331.2},
-        {"Id": "o49", "Kind": "deco.khm_mirror", "X": 4352, "Y": 1331.2}
+        {"Id": "o44", "Kind": "deco.khm_mirror", "X": 256, "Y": 1331.2},
+        {"Id": "o45", "Kind": "deco.khm_mirror", "X": 768, "Y": 1331.2},
+        {"Id": "o46", "Kind": "deco.khm_mirror", "X": 1280, "Y": 1331.2},
+        {"Id": "o47", "Kind": "deco.khm_mirror", "X": 1792, "Y": 1331.2},
+        {"Id": "o48", "Kind": "deco.khm_mirror", "X": 2304, "Y": 1331.2},
+        {"Id": "o49", "Kind": "deco.khm_mirror", "X": 2816, "Y": 1331.2},
+        {"Id": "o50", "Kind": "deco.khm_mirror", "X": 3328, "Y": 1331.2},
+        {"Id": "o51", "Kind": "deco.khm_mirror", "X": 3840, "Y": 1331.2},
+        {"Id": "o52", "Kind": "deco.khm_mirror", "X": 4352, "Y": 1331.2}
       ]
     },
     {
@@ -441,8 +464,8 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o50", "Kind": "deco.khm_lily_pads", "X": 2688, "Y": 1152},
-        {"Id": "o51", "Kind": "deco.khm_lily_pads", "X": 4032, "Y": 1152}
+        {"Id": "o53", "Kind": "deco.khm_lily_pads", "X": 2688, "Y": 1152},
+        {"Id": "o54", "Kind": "deco.khm_lily_pads", "X": 4032, "Y": 1152}
       ]
     },
     {
@@ -463,14 +486,14 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o52", "Kind": "deco.khm_fore_1", "X": 556.8, "Y": 1440},
-        {"Id": "o53", "Kind": "deco.khm_fore_2", "X": 1708.8, "Y": 1184},
-        {"Id": "o54", "Kind": "deco.khm_fore_3", "X": 1932.8, "Y": 1280},
-        {"Id": "o55", "Kind": "deco.khm_fore_4", "X": 2156.8, "Y": 1472},
-        {"Id": "o56", "Kind": "deco.khm_fore_2", "X": 3884.8, "Y": 1184},
-        {"Id": "o57", "Kind": "deco.khm_fore_2", "X": 6060.8, "Y": 1184},
-        {"Id": "o58", "Kind": "deco.khm_fore_3", "X": 4108.8, "Y": 1280},
-        {"Id": "o59", "Kind": "deco.khm_fore_3", "X": 6284.8, "Y": 1280}
+        {"Id": "o55", "Kind": "deco.khm_fore_1", "X": 556.8, "Y": 1440},
+        {"Id": "o56", "Kind": "deco.khm_fore_2", "X": 1708.8, "Y": 1184},
+        {"Id": "o57", "Kind": "deco.khm_fore_3", "X": 1932.8, "Y": 1280},
+        {"Id": "o58", "Kind": "deco.khm_fore_4", "X": 2156.8, "Y": 1472},
+        {"Id": "o59", "Kind": "deco.khm_fore_2", "X": 3884.8, "Y": 1184},
+        {"Id": "o60", "Kind": "deco.khm_fore_2", "X": 6060.8, "Y": 1184},
+        {"Id": "o61", "Kind": "deco.khm_fore_3", "X": 4108.8, "Y": 1280},
+        {"Id": "o62", "Kind": "deco.khm_fore_3", "X": 6284.8, "Y": 1280}
       ]
     }
   ]

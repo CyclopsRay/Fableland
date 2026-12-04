@@ -54,6 +54,7 @@ import vk_castle as V  # noqa: E402
 
 REALM, SET, CODE = "KingdomOfHorror", "kh", "KH"
 RECIPE = HERE / "kh_layers_prompts.json"
+PIECES_RECIPE = HERE / "kh_pieces_prompts.json"          # the fine-grained sheets (kh-merge, KingdomOfHorrorMaps.gdd §4.3)
 PIPELINE = "Tools/realm_art/kh_kit.py"
 FW, FH = 1792, 1024                  # every in-place run is in its concept's frame
 FPX = FW / B.VIEW_M[0]               # 49.78 frame px per metre: the frame is one screen wide
@@ -77,6 +78,7 @@ LAYERS = (("Sky", 0.02, False), ("Far", 0.06, False), ("Middle", 0.25, False), (
 DISTRICTS = {
     "castle": dict(
         area="Castle", code="khc", cls="KingdomOfHorrorCastleTileSet", concept="KHC-KH-CASTLE-A",
+        set="hc", set_const="HollowCastle",
         far="KHC-KH-CASTLE-FAR", middle="KHC-KH-CASTLE-MIDDLE", near="KHC-KH-CASTLE-NEAR",
         walk="KHC-KH-CASTLE-WALK", fore="KHC-KH-CASTLE-FORE",
         fighters=((290, 560, 440, 760), (1280, 560, 1440, 760)),
@@ -85,10 +87,12 @@ DISTRICTS = {
         what="the castle district: a stone bridge over lava between the castle's tower and its great wall",
         near_names=("near_tower", "near_cauldron", "near_wall"),
         ground=dict(id="ground.khc_walk", name="Castle Bridge Stone", body="wall", seed=3101),
-        ground_b=dict(id="ground.khc_rock", name="Castle Hill Rock", body="rock", seed=3121),
+        ground_b=dict(id="ground.khc_rock", name="Castle Hill Rock", body="rock", seed=3121, set="kh",
+                      set_const="KingdomOfHorror"),       # the hill's rock is the Hollow's: a climb's maps stay the Hollow's
     ),
     "mire": dict(
         area="Mire", code="khm", cls="KingdomOfHorrorMireTileSet", concept="KHC-KH-MIRE-A",
+        set="kh", set_const="KingdomOfHorror", back_water=True,
         far="KHC-KH-MIRE-FAR", middle="KHC-KH-MIRE-MIDDLE", near="KHC-KH-MIRE-NEAR",
         walk="KHC-KH-MIRE-WALK", fore="KHC-KH-MIRE-FORE",
         fighters=((290, 520, 440, 700), (1320, 520, 1480, 700)),
@@ -100,6 +104,7 @@ DISTRICTS = {
     ),
     "wood": dict(
         area="Wood", code="khw", cls="KingdomOfHorrorWoodTileSet", concept="KHC-KH-WOOD-A",
+        set="kh", set_const="KingdomOfHorror",
         far="KHC-KH-WOOD-FAR-B", middle="KHC-KH-WOOD-MIDDLE", near="KHC-KH-WOOD-NEAR",
         walk="KHC-KH-WOOD-WALK", fore="KHC-KH-WOOD-FORE",
         fighters=((370, 600, 520, 800), (1220, 560, 1380, 740)),
@@ -107,7 +112,8 @@ DISTRICTS = {
         standing=(), ground_spans=((0, FW),), band_walk=False,
         what="the wood district: a mossy earth path climbing between huge dead trees",
         near_names=("near_trees", "near_lantern"),
-        ground=dict(id="ground.khw_path", name="Wood Path Earth", body="earth", seed=3301),
+        ground=dict(id="ground.khw_path", name="Wood Path Earth", body="earth", seed=3301,
+                    slope=dict(id="ground.khw_slope", name="Wood Path Slope")),   # the terraces' ramp block
     ),
 }
 
@@ -127,7 +133,10 @@ def half_down(v: float, base: float = 0.0) -> float:
 
 
 def recipe() -> dict:
-    return json.loads(RECIPE.read_text(encoding="utf-8"))
+    data = json.loads(RECIPE.read_text(encoding="utf-8"))
+    if PIECES_RECIPE.exists():
+        data["sheets"].update(json.loads(PIECES_RECIPE.read_text(encoding="utf-8"))["sheets"])
+    return data
 
 
 def provenance(sheet_id: str) -> dict:
@@ -747,11 +756,18 @@ class District:
             cap = canvas[:6][canvas[:6, :, 3] > 0.9][:, :3]
             verdict = law_top(tile, cap, below, around)
             if verdict.endswith("LOW"):
-                # the house rule kept by code: a light line along the top, the ledge's own moss lifted
-                lift = np.clip(np.percentile(cap, 90, axis=0) * 1.25 + 0.05, 0.0, 1.0)
-                A.light_cap(canvas, hexc(lift), thickness=5, strength=0.85)
-                cap = canvas[:6][canvas[:6, :, 3] > 0.9][:, :3]
-                verdict += " -> its top lifted: " + law_top(tile, cap, below, around).split(tile, 1)[1].strip()
+                # the house rule kept by code, as paint: the cap's own moss lifted by a gain on the band's
+                # top rows, full over six rows and fading out over four more (a drawn line read as debug)
+                target = max([float(np.percentile(lum(px), 95)) for px in (below, around) if len(px) > 20] + [0.0]) + 0.04
+                ramp = np.r_[np.ones(6), np.linspace(1.0, 0.0, 6)[1:]][:, None, None].astype(np.float32)
+                for _ in range(10):
+                    c = float(lum(cap).mean())
+                    if c >= target:
+                        break
+                    g = min(1.35, target / max(c, 1e-3))
+                    canvas[:len(ramp), :, :3] = np.clip(canvas[:len(ramp), :, :3] * (1.0 + (g - 1.0) * ramp), 0.0, 1.0)
+                    cap = canvas[:6][canvas[:6, :, 3] > 0.9][:, :3]
+                verdict += " -> its moss lifted: " + law_top(tile, cap, below, around).split(tile, 1)[1].strip()
             self.report.append("  law  " + verdict)
             self.platforms.append((tile, f"{t['area']} {name.replace('_', ' ').title()}", canvas, (w_m, LEDGE_BAND_M),
                                    (fx0 / FPX, up), f"The walkable top of the {name.replace('_', ' ')} (one-way): the band of "
@@ -1312,10 +1328,37 @@ def build_free(ds: dict) -> dict:
             "KHC-KH-LIQUIDS", module=True, periodMeters=8.0, repeats="both", fx=fx)
     fall = fit(lq["fall"][0], ("w", 2.0))
     t0 = int(fall.shape[0] * 0.12)
-    col = seamless(fall[t0:t0 + 4 * PX + 48], 4 * PX, 48, 3521, vertical=True)
-    lib(castle, "deco.khc_lavafall", "Lava Fall", col,
-        "A column of falling lava, 2 x 4 m, seamless top to bottom: stack copies from a spout down to the lava. Lives (WaterFx sea).",
-        "KHC-KH-LIQUIDS", module=True, periodMeters=4.0, repeats="y", fx="sea top=0 drift=0.006 speed=0.45")
+    tex = seamless(fall[t0:t0 + 4 * PX + 48], 4 * PX, 48, 3521, vertical=True)       # 2 x 4 m, seamless down
+    Hm = tex.shape[0]
+
+    def shaped(rows, w0, w1, fade_foot=False):
+        """The fall's texture between `rows` of its 4 m period, cut to a stream w0 m wide at its top and
+        w1 m at its foot, its sides wobbling (periodic over the period, so the pieces meet) and feathered."""
+        part = tex[rows[0]:rows[1]].copy()
+        yy = np.arange(rows[0], rows[1], dtype=np.float32)
+        t = (yy - rows[0]) / max(rows[1] - rows[0] - 1, 1)
+        half = (w0 + (w1 - w0) * t) * PX / 2.0
+
+        def wob(phase):
+            return sum(a * np.sin(2.0 * np.pi * k * yy / Hm + phase * k) for k, a in ((1, 3.5), (2, 2.2), (5, 1.4), (9, 0.8)))
+        cx = part.shape[1] / 2.0
+        left, right = cx - half + wob(0.9), cx + half + wob(2.6)
+        xx = np.arange(part.shape[1], dtype=np.float32)[None, :]
+        a = C.smoothstep(left[:, None] - 3.0, left[:, None] + 3.0, xx) * (1.0 - C.smoothstep(right[:, None] - 3.0, right[:, None] + 3.0, xx))
+        if fade_foot:
+            a *= np.clip((rows[1] - yy - 4.0) / 28.0, 0.0, 1.0)[:, None]
+        part[..., 3] *= a
+        return part
+
+    fx = "sea top=0 drift=0.006 speed=0.45"
+    lib(castle, "deco.khc_lavafall_top", "Lava Fall Mouth", shaped((Hm // 2, Hm), 1.2, 1.35),
+        "Where the lava leaves a spout's mouth: a stream 1.2 m wide, its sides ragged and soft. Hang it under "
+        "`khc_spout_front`'s mouth; the middle stacks under it.", "KHC-KH-LIQUIDS", fx=fx, joins="khc_lavafall")
+    lib(castle, "deco.khc_lavafall", "Lava Fall", shaped((0, Hm), 1.35, 1.35),
+        "The falling lava, 2 x 4 m: a stream 1.35 m wide with ragged soft sides, seamless top to bottom: stack copies "
+        "under the mouth. Lives (WaterFx sea).", "KHC-KH-LIQUIDS", module=True, periodMeters=4.0, repeats="y", fx=fx)
+    lib(castle, "deco.khc_lavafall_foot", "Lava Fall Foot", shaped((0, Hm // 2), 1.35, 1.9, fade_foot=True),
+        "The fall's last 2 m, widening to 1.9 m into the lava; lay `khc_splash` where it lands.", "KHC-KH-LIQUIDS", fx=fx)
     sp = fit(lq["splash"][0], ("w", 4.0))
     lib(castle, "deco.khc_splash", "Lava Splash", on_canvas(sp, 4.0, sp.shape[0] / PX, 4.0, even_up(sp.shape[0] / PX)),
         "Where the lava fall meets the lava: a splash of molten drops, its foot on the canvas's bottom. Breathes (WaterFx foam).",
@@ -1372,7 +1415,185 @@ def build_free(ds: dict) -> dict:
     return bodies
 
 
+# ======================================================================== the Mire's back water
+def back_water(d: "District") -> None:
+    """The swamp reaching back from the banks' feet to the middle trees' feet, as the concept paints it:
+    the concept's own water between rows 556 and 806, where nothing stands before it, and filled from
+    the water around it where something does (the banks, the stumps, the vines, the ghosts, the fighters);
+    made to repeat every 34 m and laid on a layer of its own just behind the Middle, at the Middle's
+    parallax, so the trees' faded feet stand in it wherever the camera is."""
+    c = d.concept
+    y0, y1 = 556, 806
+    cover = np.zeros((FH, FW), bool)
+    for name in ("walk", "near", "fore"):
+        cover |= d.runs[name][..., 3] > 0.2
+    cover |= danger(c) | sprigs(c)
+    cover |= (lum(c) > 0.55) & (c[..., 2] > c[..., 0] + 0.1)            # the ghosts: bright and cyan
+    for x0, fy0, x1, fy1 in d.t["fighters"]:
+        cover[fy0:fy1, x0:x1] = True
+    img = np.zeros((FH, FW, 4), np.float32)
+    img[y0:y1, :, :3] = c[y0:y1, :, :3]
+    img[y0:y1, :, 3] = 1.0
+    hole = np.zeros((FH, FW), bool)
+    hole[y0:y1] = V.dilate(cover, 5)[y0:y1]
+    V.fill_from_around(img, hole, radius=12.0, grow=True)
+    n = int(0.8 * FPX)
+    img[y0:y0 + n, :, 3] *= C.smoothstep(0.0, 1.0, np.linspace(0.0, 1.0, n, dtype=np.float32))[:, None]
+    canvas, top, size = band_tile(d.fr, img, y0, y1, seed=hash_seed("khm_back_water"))
+    d.layer_pieces.append(("deco.khm_back_water", "Mire Back Water", "Middle Water", canvas, size, (0.0, top - d.fr.walk_m),
+                           "The swamp reaching back from the banks' feet to the middle trees' feet: the concept's own water, "
+                           "filled where the banks, stumps, vines and ghosts stood before it; repeats every 34 m.",
+                           d.t["concept"], PERIOD_M, "sea top=0.15 drift=0.002 speed=0.25"))
+    d.report.append(f"  back water: concept rows {y0}-{y1}, {int(hole.sum())} px filled from the water around them")
+
+
+# ======================================================================== the fine-grained sheets
+# KingdomOfHorrorMaps.gdd §4.3: one family per sheet, every piece whole and large. Each piece, in reading
+# order (rows top to bottom, left to right), takes a name and the size it is fitted to — ("h", m) its
+# height, ("w", m) its width, ("fill", w, h) a block filled edge to edge — and how it sits on its canvas
+# ("base": it stands on the bottom edge; "top": it hangs from the top edge; "center"). A walkable top
+# (`deck`) records its line under the canvas's top (`topMeters`); a spout records its mouth (`mouthMeters`).
+VARIANTS = {
+    "KHC-KH-WOOD-TREES": ("wood", [("tree_2", ("h", 13.0)), ("tree_3", ("h", 9.5)), ("tree_4", ("h", 12.5))], "base",
+                          "A crooked dead tree of the wood, no face: picture, it does not block."),
+    "KHC-KH-WOOD-TREES-B": ("wood", [(f"tree_{i}", ("h", hh)) for i, hh in zip(range(5, 11), (10.5, 9.0, 11.5, 8.5, 10.0, 12.0))],
+                            "base", "A crooked dead tree of the wood, no face: picture, it does not block."),
+    "KHC-KH-MIRE-TREES": ("mire", [("swamp_tree_2", ("h", 12.0)), ("swamp_tree_3", ("h", 6.5)), ("swamp_tree_4", ("h", 10.5))],
+                          "base", "A dead swamp tree hung with moss: picture."),
+    "KHC-KH-MIRE-TREES-B": ("mire", [(f"swamp_tree_{i}", ("h", hh)) for i, hh in zip(range(5, 11), (8.0, 7.0, 6.5, 8.5, 7.5, 9.0))],
+                            "base", "A dead swamp tree standing in the water, its foot a level waterline: picture."),
+    "KHC-KH-MIRE-STONES": ("mire", [(f"stone_{i}", ("h", hh)) for i, hh in zip(range(1, 7), (2.2, 1.6, 1.4, 2.0, 1.8, 1.5))],
+                           "base", "A mossy stone or stump standing in the water, its foot a level waterline.", "deck"),
+    "KHC-KH-MIRE-REEDS": ("mire", [("reeds_1", ("h", 2.8)), ("reeds_2", ("h", 2.3)), ("reeds_3", ("h", 1.8)),
+                                   ("flat_stone", ("w", 2.6)), ("low_rock", ("w", 2.4))], "base",
+                          "The mire's water's edge: reeds and cattails, a flat mossy stone, a low mossy rock."),
+    "KHC-KH-MIRE-PLANTS": ("mire", [("mushrooms_2", ("h", 1.4)), ("mushrooms_3", ("h", 0.8)), ("lily_flower", ("w", 2.6)),
+                                    ("swamp_grass", ("h", 1.6)), ("hanging_moss", ("h", 2.4))], "base",
+                           "Small swamp plants: mushrooms, lily pads with a white flower, swamp grass, hanging moss."),
+    "KHC-KH-STUMPS": ("wood", [("stump_2", ("h", 2.4)), ("stump_3", ("h", 1.4)), ("log", ("w", 3.6)), ("root_arch", ("w", 3.6))],
+                      "base", "The wood's floor: a stump with mushrooms, a split stump, a fallen log, an arch of roots."),
+    "KHC-KH-GRAVES": ("wood", [(f"grave_{i}", ("h", hh)) for i, hh in zip(range(2, 7), (1.6, 2.0, 1.1, 1.6, 1.8))], "base",
+                      "A blank gravestone, crooked and mossy."),
+    "KHC-KH-GRAVES-B": ("wood", [(f"grave_{i}", ("h", hh)) for i, hh in zip(range(7, 13), (1.6, 1.4, 1.8, 1.5, 1.7, 1.3))],
+                        "base", "A blank grave marker, crooked and mossy."),
+    "KHC-KH-LANTERNS": ("wood", [("lantern_2", ("h", 6.0)), ("lantern_3", ("h", 5.0)), ("lantern_iron", ("h", 2.6)),
+                                 ("candles", ("h", 1.1))], "base", "A warm light of the wood, lit orange (scenery)."),
+    "KHC-KH-CASTLE-WALLS": ("castle", [(f"wall_block_{i}", ("fill", 4.0, 4.0)) for i in range(2, 8)], "fill",
+                            "A variant of the wall block, 4 x 4 m (plain, cracked, mossy, a vent, a ring, stones missing): laid "
+                            "here and there over a wall of `khc_wall_block`, its edges feathered into it."),
+    "KHC-KH-CASTLE-WINDOWS": ("castle", [("window_arch", ("h", 2.8)), ("window_round", ("h", 1.8)), ("window_slit_b", ("h", 2.0)),
+                                         ("window_barred", ("h", 1.6)), ("window_shutter", ("h", 2.2))], "center",
+                              "A castle window in its stone frame, lit orange from inside."),
+    "KHC-KH-CASTLE-HANGINGS": ("castle", [("banner_4", ("h", 4.6)), ("banner_5", ("h", 3.4)), ("torch_c", ("h", 2.3)),
+                                          ("torch_d", ("h", 1.8)), ("chain", ("h", 4.0))], "top",
+                               "What hangs on the castle's walls: a crimson banner, a wall torch, an iron chain with a hook."),
+    "KHC-KH-CASTLE-FIRE": ("castle", [("spout_side", ("h", 2.8)), ("spout_front", ("h", 2.8)), ("cauldron_chains", ("h", 7.5)),
+                                      ("brazier", ("h", 1.8))], "base",
+                           "The castle's fire: a dragon-head spout (side, front; its mouth pours a lava fall), the cauldron "
+                           "of lava on three chains, a brazier."),
+    "KHC-KH-CASTLE-BRIDGE": ("castle", [("bridge_section", ("w", 8.0)), ("bridge_pier", ("h", 5.0)), ("balcony", ("w", 3.0))],
+                             "base", "Stone to cross the lava and stand on: a bridge section (one arch, paved mossy top; "
+                             "repeats sideways), its end pier, a balcony on corbels.", "deck"),
+    "KHC-KH-CASTLE-KEEP": ("castle", [("keep", ("h", 22.0)), ("corner_turret", ("h", 12.0))], "base",
+                           "The castle's big buildings: the keep with its cone roofs, a round corner turret."),
+}
+
+
+def reading_order(parts: list, h: int) -> list:
+    rows: list = []
+    for item in sorted(parts, key=lambda p: (p[1][1] + p[1][3]) / 2):
+        cy = (item[1][1] + item[1][3]) / 2
+        if rows and abs(cy - rows[-1][0]) < h / 5:
+            rows[-1][1].append(item)
+        else:
+            rows.append([cy, [item]])
+    return [it for _, row in rows for it in sorted(row, key=lambda p: p[1][0])]
+
+
+def deck_row(img: np.ndarray, share: float = 0.7) -> int:
+    """The walkable top of a piece: the first row painted across `share` of its painted width (a
+    railed deck: 0.9, so the rail's gaps between its posts keep it from counting)."""
+    a = img[..., 3] > 0.5
+    cols = np.nonzero(a.any(axis=0))[0]
+    if not len(cols):
+        return 0
+    span = cols.max() - cols.min() + 1
+    for y in range(a.shape[0]):
+        if a[y].sum() >= share * span:
+            return y
+    return 0
+
+
+def build_variants(ds: dict) -> None:
+    for sheet, spec in VARIANTS.items():
+        dk, names, mode, what = spec[:4]
+        deck = len(spec) > 4 and spec[4] == "deck"
+        d = ds[dk]
+        parts = reading_order(free_pieces(sheet, min_px=1200), FH)
+        if len(parts) != len(names):
+            raise SystemExit(f"{sheet}: {len(parts)} pieces on the sheet, {len(names)} named")
+        changed = 0
+        for (crop, box), (name, size) in zip(parts, names):
+            crop = crop.copy()
+            changed += repaint_danger(crop, broad=(dk != "castle"))
+            if size[0] == "fill":
+                img = A.resize(crop, size[1] * PX, size[2] * PX)
+                img[..., 3] = np.clip(img[..., 3] * 1.04, 0.0, 1.0)
+                img = fade_edges(img, 0.1, 0.1, 0.1, 0.1)
+                canvas = img
+            else:
+                img = fit(crop, size)
+                w, h = img.shape[1] / PX, img.shape[0] / PX
+                canvas = on_canvas(img, w, h, even_up(w), even_up(h), mode)
+            meta = {}
+            railed = name in ("bridge_section", "balcony")
+            if deck or name in ("bridge_pier",):
+                meta["topMeters"] = round(deck_row(canvas, 0.9 if railed else 0.7) / PX, 3)
+            if name == "bridge_section":
+                # the bridge parted at its deck, as a walk is: its face before the fighters, its parapet behind
+                r = deck_row(canvas, 0.9)
+                face = canvas[r:]
+                fc = C.new(int(even_up(face.shape[0] / PX) * PX), canvas.shape[1])
+                fc[:face.shape[0]] = face
+                lib(d, "deco.khc_bridge_face", "Castle Bridge Face", fc, "The bridge section from its deck down (paved "
+                    "mossy top, one arch): laid in front of the fighters, its top on the walking line.", sheet,
+                    variantOf=sheet, topMeters=0.0)
+                par = canvas[:r + 3]
+                ph = int(even_up(par.shape[0] / PX) * PX)
+                pc = C.new(ph, canvas.shape[1])
+                pc[ph - par.shape[0]:] = par
+                lib(d, "deco.khc_bridge_parapet", "Castle Bridge Parapet", pc, "The bridge section's parapet above its "
+                    "deck: laid behind the fighters, its foot 3 px under the walking line.", sheet, variantOf=sheet,
+                    footMeters=round(3 / PX, 3))
+            if name.startswith("spout"):
+                hh, ss, vv = hsv(canvas[..., :3])
+                warm = (canvas[..., 3] > 0.5) & (hh < 50) & (ss > 0.5) & (vv > 0.5)
+                ys, xs = np.nonzero(warm)
+                if len(xs):
+                    meta["mouthMeters"] = [round(float(xs.mean()) / PX, 3), round(float(ys.max() + 1) / PX, 3)]
+            lib(d, f"deco.{d.code}_{name}", f"{d.t['area']} {name.replace('_', ' ').title()}", canvas,
+                what, sheet, variantOf=sheet, **meta)
+        d.report.append(f"  variants {sheet:24s} {len(parts)} pieces, {changed} hot-pink px repainted")
+
+
 # ======================================================================== writing
+def write_deco_twin(d: "District", tile, name, canvas, size, subject, sheet) -> str:
+    """The same picture as a Decoration tile (no collider): what a map's dressing lays over a greybox's
+    one-way (`deco.<code>_<name>` for `platform.<code>_<name>`), so the art adds no collider."""
+    did = "deco." + tile.split(".", 1)[1]
+    stem = did.replace(".", "_")
+    path = C.TILES_ROOT / REALM / "Decoration" / f"{stem}.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    C.to_pil(canvas).save(path, optimize=True)
+    w, h = int(round(size[0])), int(round(size[1]))
+    C.write_manifest(path, did, name + " (picture)", "Decoration", w, h,
+                     f"Kingdom of Horror, {d.t['what']}. SUBJECT: {subject} The picture alone: no collider (its top is "
+                     f"{tile}'s walking line).", extra=dict(provenance(sheet), cellMeters=1, tileSet=d.t["set"], kit=d.t["area"]))
+    top = canvas[:4][canvas[:4, :, 3] > 0.5][:, :3]
+    colour = hexc(np.median(top, axis=0)) if len(top) else "#8FBF8F"
+    return f'yield return RealmTiles.Deco(Set, Dir, "{did}", "{name} (picture)", {w}, {h}, "{colour}", "{stem}");'
+
+
 def write_platform(d: "District", tile, name, canvas, size, subject, sheet) -> str:
     stem = tile.replace(".", "_")
     path = C.TILES_ROOT / REALM / "Platform" / f"{stem}.png"
@@ -1380,10 +1601,29 @@ def write_platform(d: "District", tile, name, canvas, size, subject, sheet) -> s
     C.to_pil(canvas).save(path, optimize=True)
     w, h = int(round(size[0])), int(round(size[1]))
     C.write_manifest(path, tile, name, "Platform", w, h, f"Kingdom of Horror, {d.t['what']}. SUBJECT: {subject}",
-                     extra=dict(provenance(sheet), cellMeters=1, tileSet=SET, kit=d.t["area"]))
+                     extra=dict(provenance(sheet), cellMeters=1, tileSet=d.t["set"], kit=d.t["area"]))
     top = canvas[:4][canvas[:4, :, 3] > 0.5][:, :3]
     colour = hexc(np.median(top, axis=0)) if len(top) else "#8FBF8F"
     return f'yield return RealmTiles.Platform(Set, Dir, "{tile}", "{name}", {w}, {h}, "{colour}", "{stem}");'
+
+
+def write_slope(d: "District", spec: dict, atlas: np.ndarray, colour: str) -> str:
+    """A ramp block of the ground (`RealmStyleBible.md` §2.3a): 4 x 4 m, its top rising one cell in two across
+    its upper half over two solid rows, the cap sheared up the ramp; the shape of the realm's old ramp block, so
+    a map's ramp is swapped cell for cell (`vk_grounds.slope_block`)."""
+    import vk_grounds as G
+    sl = spec["slope"]
+    block = G.slope_block(atlas, spec["seed"] + 20)
+    stem = sl["id"].replace(".", "_")
+    path = C.save_fill(block, REALM, "Ground", stem)
+    group = "terrain." + spec["id"].split(".", 1)[1]
+    C.write_manifest(path, sl["id"], sl["name"], "Ground", 4, 4,
+                     f"Kingdom of Horror, {d.t['what']}. SUBJECT: a block of the same ground whose top is a ramp rising to "
+                     "the right, one cell in two, its cap sheared up the ramp; solid below. Joins end to end into one slope.",
+                     autotile_group=group, extra=dict(provenance(d.t["walk"]), cellMeters=1, tileSet=spec.get("set", d.t["set"]),
+                                                      kit=d.t["area"]))
+    return (f'yield return RealmTiles.Slope(Set, Dir, "{sl["id"]}", "{sl["name"]}", run: 4, rise: 2, solidRows: 2, '
+            f'"{colour}", "{stem}", "{group}");')
 
 
 def write_ground(d: "District", spec: dict, atlas: np.ndarray, body: np.ndarray) -> str:
@@ -1396,9 +1636,11 @@ def write_ground(d: "District", spec: dict, atlas: np.ndarray, body: np.ndarray)
                      f"(a straight cut: the pale moss cap, the lightest band) over a {spec['body']} body, seamless both ways.",
                      fill=True, autotile_group=group, autotile_kind="layered_hill_strip",
                      art_source="res://" + atlas_path.relative_to(C.REPO).as_posix(),
-                     extra=dict(provenance(d.t["walk"]), autotileVariants=4, autotileSpan=2, tileSet=SET, kit=d.t["area"]))
+                     extra=dict(provenance(d.t["walk"]), autotileVariants=4, autotileSpan=2, tileSet=spec.get("set", d.t["set"]),
+                                kit=d.t["area"]))
     colour = hexc(body[..., :3].reshape(-1, 3).mean(axis=0))
-    return f'yield return RealmTiles.Ground(Set, Dir, "{spec["id"]}", "{spec["name"]}", "{colour}", "{stem}", "{group}");'
+    set_ref = f"TileSets.{spec['set_const']}" if spec.get("set_const") else "Set"
+    return f'yield return RealmTiles.Ground({set_ref}, Dir, "{spec["id"]}", "{spec["name"]}", "{colour}", "{stem}", "{group}");'
 
 
 def clean_own(prefixes, folder: Path, keep: set):
@@ -1414,8 +1656,12 @@ def build_all():
         d.cut_layers()
         d.cut_near()
         d.cut_walk()
+    for d in ds.values():
+        if d.t.get("back_water"):
+            back_water(d)
     sky = build_sky(ds)
     bodies = build_free(ds)
+    build_variants(ds)
     grounds = {}
     for d in ds.values():
         for gk in ("ground", "ground_b"):
@@ -1436,16 +1682,22 @@ def export(ds, sky, grounds) -> dict:
     sb = B.Backdrop(REALM, SET, CODE, "KingdomOfHorrorSkyTileSet", castle.fr.walk_m, sky["canvas"], provenance=provenance, area="Sky")
     sb.layer("Sky", 0.02)
     fr = castle.fr
-    box = (-2.0 * FPX, fr.frame_y(-3.0), FW + 2.0 * FPX, fr.frame_y(VIEW_H + 3.0))
-    plate_c, (pxm, pym), plate_size = inplace(fr, sky["plate"], box, edge=True)
-    sb.piece("deco.khs_sky", "Horror Sky", "Sky", plate_c, plate_size, (pxm, pym - fr.walk_m),
+    # the plate's margins are its own clouds reflected, not its edge rows stretched: a tall map's camera
+    # rises far enough (the sky moves 0.04 of it) to see above the plate's top
+    ext, side = 360, 240
+    plate_ext = np.pad(sky["plate"], ((ext, 0), (side, side), (0, 0)), mode="reflect")
+    pxm, pym = -2.0, half_down(-3.0, fr.walk_m)
+    plate_size = (40.0, even_up(VIEW_H + 3.0 - pym))
+    plate_c = V.sample(plate_ext, pxm * FPX + side, fr.frame_y(pym) + ext, (pxm + plate_size[0]) * FPX + side,
+                       fr.frame_y(pym + plate_size[1]) + ext, int(plate_size[0] * PX), int(plate_size[1] * PX), edge=True)
+    sb.piece("deco.khs_sky", "Hollow Castle Sky", "Sky", plate_c, plate_size, (pxm, pym - fr.walk_m),
              "The realm's night sky without its moon: violet clouds lit green from the moon, mist low down. One plate for "
              "the three districts.", SKY, density=32)
     mx, my, mr = sky["moon_at"]
     R = mr * 1.4
     moon_c, (mxm, mym), moon_size = inplace(fr, sky["moon"], (mx - R, my - R, mx + R, my + R), pad_m=0.1)
     moon_off = (mx / FPX - mxm, fr.screen_y(my) - mym)
-    sb.piece("deco.khs_moon", "Horror Moon", "Sky", moon_c, moon_size, (mxm, mym - fr.walk_m),
+    sb.piece("deco.khs_moon", "Hollow Castle Moon", "Sky", moon_c, moon_size, (mxm, mym - fr.walk_m),
              "The green-tinged full moon and its glow, lifted out of the sky plate so each district hangs it where its "
              "concept does.", SKY)
     sb.export("Kingdom of Horror's night sky, dark fairy-tale gouache: one plate for the realm (KHC-KH-CASTLE-SKY), cut by "
@@ -1454,8 +1706,11 @@ def export(ds, sky, grounds) -> dict:
                       moons={k: [round(v, 1) for v in m] for k, m in sky["concept_moons"].items()})
     for key, d in ds.items():
         t, fr = d.t, d.fr
-        bd = B.Backdrop(REALM, SET, CODE, t["cls"], fr.walk_m, sky["canvas"], provenance=provenance, area=t["area"])
+        bd = B.Backdrop(REALM, t["set"], CODE, t["cls"], fr.walk_m, sky["canvas"], provenance=provenance, area=t["area"],
+                        set_const=t["set_const"])
         for name, px, front in LAYERS:
+            if name == "Middle" and t.get("back_water"):
+                bd.layer("Middle Water", px)                  # the Mire's water reaching back, under the middle trees
             bd.layer(name, px, front=front)
         copies = {}
         for tile, name, layer, canvas, size, at_m, subject, sheet, period, fx in d.layer_pieces:
@@ -1467,13 +1722,20 @@ def export(ds, sky, grounds) -> dict:
             fx = meta.pop("fx", None)
             bd.kit_piece(tile, name, canvas, size, frame_m, subject, sheet, fx=fx, **meta)
         keep = set()
+        keep_deco = set()
         for tile, name, canvas, size, place, subject, sheet in d.platforms:
             bd.extra_defs.append(write_platform(d, tile, name, canvas, size, subject, sheet))
+            bd.extra_defs.append(write_deco_twin(d, tile, name, canvas, size, subject, sheet))
             keep.add(tile.replace(".", "_"))
+            keep_deco.add("deco_" + tile.split(".", 1)[1])
+        clean_own((f"deco_{d.code}_",), C.TILES_ROOT / REALM / "Decoration", keep_deco)
         for gid, (gd, spec, atlas, body) in grounds.items():
             if gd is d:
                 bd.extra_defs.append(write_ground(d, spec, atlas, body))
                 keep.update({gid.replace(".", "_"), gid.replace(".", "_") + "_atlas"})
+                if spec.get("slope"):
+                    bd.extra_defs.append(write_slope(d, spec, atlas, hexc(body[..., :3].reshape(-1, 3).mean(axis=0))))
+                    keep.add(spec["slope"]["id"].replace(".", "_"))
         clean_own((f"platform_{d.code}_",), C.TILES_ROOT / REALM / "Platform", keep)
         clean_own((f"ground_{d.code}_",), C.TILES_ROOT / REALM / "Ground", keep)
         cx, cy, _ = sky["concept_moons"][key]

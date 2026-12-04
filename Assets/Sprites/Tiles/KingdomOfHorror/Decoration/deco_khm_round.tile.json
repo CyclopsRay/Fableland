@@ -1,0 +1,19 @@
+{
+  "id": "deco.khm_round",
+  "displayName": "Mire Round (picture)",
+  "role": "Decoration",
+  "footprint": {
+    "w": 5,
+    "h": 1
+  },
+  "fillFootprint": false,
+  "prompt": "Kingdom of Horror, the mire district: mossy banks in black swamp water under dead trees. SUBJECT: The walkable top of the round (one-way): the band of its own paint from its walking line down, cut from the Walk run. The picture alone: no collider (its top is platform.khm_round's walking line).",
+  "source": "KHC-KH-MIRE-WALK",
+  "model": "GPT Image 2.5. The Castle's seven sheets on Tripo Studio web (its last 140 credits, 20 a picture, 2026-12-04); the other eighteen through OpenAI's API (sunburst; xhigh for the eleven in-place layer runs, high for the seven free sheets): $1.26 of the owner's $5.",
+  "layer": "Battlefield+Front",
+  "concept": "KHC-KH-MIRE-A",
+  "pipeline": "Tools/realm_art/kh_kit.py",
+  "cellMeters": 1,
+  "tileSet": "kh",
+  "kit": "Mire"
+}

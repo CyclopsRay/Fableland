@@ -34,7 +34,7 @@ WALL = {"draw": "none"}
 def new(district: str, area: str, spawn, h: int = H):
     drop = kd.frame_info(area)["dropMeters"]
     canvas = kd.load("Sky")["canvas"]
-    m = ObjectMap(f"kh_kit_{district}", f"KH kit · {area}", "KH", W, h, bottom=-drop, canvas=canvas, terrain="*",
+    m = ObjectMap(f"kh_kit_{district}", f"Hollow Castle · Kit: the {area}", "KH", W, h, bottom=-drop, canvas=canvas, terrain="*",
                   goals=("claim",))
     kd.sets(m, area, spawn)                                   # the sky, Far, Middle
     return m

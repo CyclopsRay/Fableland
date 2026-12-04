@@ -1,0 +1,24 @@
+{
+  "id": "deco.khm_swamp_tree_5",
+  "displayName": "Mire Swamp Tree 5",
+  "role": "Decoration",
+  "footprint": {
+    "w": 12,
+    "h": 8
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Kingdom of Horror, the mire district: mossy banks in black swamp water under dead trees, dark fairy-tale gouache under a green-tinged moon: one run per standard layer from the concept KHC-KH-MIRE-A (GPT Image 2.5), cut by Tools/realm_art/kh_kit.py. SUBJECT: A dead swamp tree standing in the water, its foot a level waterline: picture.",
+  "source": "KHC-KH-MIRE-TREES-B",
+  "model": "GPT Image 2.5. The Castle's seven sheets on Tripo Studio web (its last 140 credits, 20 a picture, 2026-12-04); the other eighteen through OpenAI's API (sunburst; xhigh for the eleven in-place layer runs, high for the seven free sheets): $1.26 of the owner's $5.",
+  "layer": "Near",
+  "concept": "KHC-KH-MIRE-A",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "tileSet": "kh",
+  "sizeMeters": {
+    "w": 12.0,
+    "h": 8.0
+  },
+  "backdropLayer": "kit",
+  "backdropArea": "Mire"
+}

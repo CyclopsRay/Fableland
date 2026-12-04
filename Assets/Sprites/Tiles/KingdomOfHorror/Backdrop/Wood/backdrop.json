@@ -395,6 +395,370 @@
     -2.0
    ],
    "layer": "Library"
+  },
+  {
+   "tile": "deco.khw_tree_2",
+   "sizeMeters": [
+    10.0,
+    14.0
+   ],
+   "frameMeters": [
+    0.0,
+    -14.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-WOOD-TREES"
+  },
+  {
+   "tile": "deco.khw_tree_3",
+   "sizeMeters": [
+    12.0,
+    10.0
+   ],
+   "frameMeters": [
+    0.0,
+    -10.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-WOOD-TREES"
+  },
+  {
+   "tile": "deco.khw_tree_4",
+   "sizeMeters": [
+    6.0,
+    14.0
+   ],
+   "frameMeters": [
+    0.0,
+    -14.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-WOOD-TREES"
+  },
+  {
+   "tile": "deco.khw_tree_5",
+   "sizeMeters": [
+    10.0,
+    12.0
+   ],
+   "frameMeters": [
+    0.0,
+    -12.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-WOOD-TREES-B"
+  },
+  {
+   "tile": "deco.khw_tree_6",
+   "sizeMeters": [
+    10.0,
+    10.0
+   ],
+   "frameMeters": [
+    0.0,
+    -10.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-WOOD-TREES-B"
+  },
+  {
+   "tile": "deco.khw_tree_7",
+   "sizeMeters": [
+    12.0,
+    12.0
+   ],
+   "frameMeters": [
+    0.0,
+    -12.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-WOOD-TREES-B"
+  },
+  {
+   "tile": "deco.khw_tree_8",
+   "sizeMeters": [
+    12.0,
+    10.0
+   ],
+   "frameMeters": [
+    0.0,
+    -10.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-WOOD-TREES-B"
+  },
+  {
+   "tile": "deco.khw_tree_9",
+   "sizeMeters": [
+    6.0,
+    10.0
+   ],
+   "frameMeters": [
+    0.0,
+    -10.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-WOOD-TREES-B"
+  },
+  {
+   "tile": "deco.khw_tree_10",
+   "sizeMeters": [
+    20.0,
+    12.0
+   ],
+   "frameMeters": [
+    0.0,
+    -12.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-WOOD-TREES-B"
+  },
+  {
+   "tile": "deco.khw_stump_2",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-STUMPS"
+  },
+  {
+   "tile": "deco.khw_stump_3",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-STUMPS"
+  },
+  {
+   "tile": "deco.khw_log",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-STUMPS"
+  },
+  {
+   "tile": "deco.khw_root_arch",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-STUMPS"
+  },
+  {
+   "tile": "deco.khw_grave_2",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-GRAVES"
+  },
+  {
+   "tile": "deco.khw_grave_3",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-GRAVES"
+  },
+  {
+   "tile": "deco.khw_grave_4",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-GRAVES"
+  },
+  {
+   "tile": "deco.khw_grave_5",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-GRAVES"
+  },
+  {
+   "tile": "deco.khw_grave_6",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-GRAVES"
+  },
+  {
+   "tile": "deco.khw_grave_7",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-GRAVES-B"
+  },
+  {
+   "tile": "deco.khw_grave_8",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-GRAVES-B"
+  },
+  {
+   "tile": "deco.khw_grave_9",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-GRAVES-B"
+  },
+  {
+   "tile": "deco.khw_grave_10",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-GRAVES-B"
+  },
+  {
+   "tile": "deco.khw_grave_11",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-GRAVES-B"
+  },
+  {
+   "tile": "deco.khw_grave_12",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-GRAVES-B"
+  },
+  {
+   "tile": "deco.khw_lantern_2",
+   "sizeMeters": [
+    4.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-LANTERNS"
+  },
+  {
+   "tile": "deco.khw_lantern_3",
+   "sizeMeters": [
+    4.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-LANTERNS"
+  },
+  {
+   "tile": "deco.khw_lantern_iron",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-LANTERNS"
+  },
+  {
+   "tile": "deco.khw_candles",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-LANTERNS"
   }
  ],
  "frame": {

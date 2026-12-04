@@ -2,7 +2,7 @@
  "about": "A backdrop layer set, far to near (Tools/realm_art/backdrop.py wrote it; Tools/realm_maps/backdrops.py lays it). Metres; places are on the start screen, x from its left edge, y from the horizon (down is +). Kit pieces move with the battlefield and are placed by the map builder: x from the concept frame's left edge, y from the walking line (up is -).",
  "realm": "KingdomOfHorror",
  "area": "Castle",
- "tileSet": "kh",
+ "tileSet": "hc",
  "canvas": "#433262",
  "viewMeters": [
   36.0,
@@ -571,6 +571,20 @@
    "repeats": "both"
   },
   {
+   "tile": "deco.khc_lavafall_top",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "waterFx": "sea top=0 drift=0.006 speed=0.45",
+   "layer": "Library",
+   "joins": "khc_lavafall"
+  },
+  {
    "tile": "deco.khc_lavafall",
    "sizeMeters": [
     2.0,
@@ -587,6 +601,19 @@
    "repeats": "y"
   },
   {
+   "tile": "deco.khc_lavafall_foot",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "waterFx": "sea top=0 drift=0.006 speed=0.45",
+   "layer": "Library"
+  },
+  {
    "tile": "deco.khc_splash",
    "sizeMeters": [
     4.0,
@@ -598,6 +625,370 @@
    ],
    "waterFx": "foam drift=0.01",
    "layer": "Library"
+  },
+  {
+   "tile": "deco.khc_wall_block_2",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-WALLS"
+  },
+  {
+   "tile": "deco.khc_wall_block_3",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-WALLS"
+  },
+  {
+   "tile": "deco.khc_wall_block_4",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-WALLS"
+  },
+  {
+   "tile": "deco.khc_wall_block_5",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-WALLS"
+  },
+  {
+   "tile": "deco.khc_wall_block_6",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-WALLS"
+  },
+  {
+   "tile": "deco.khc_wall_block_7",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-WALLS"
+  },
+  {
+   "tile": "deco.khc_window_arch",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-WINDOWS"
+  },
+  {
+   "tile": "deco.khc_window_round",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-WINDOWS"
+  },
+  {
+   "tile": "deco.khc_window_slit_b",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-WINDOWS"
+  },
+  {
+   "tile": "deco.khc_window_barred",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-WINDOWS"
+  },
+  {
+   "tile": "deco.khc_window_shutter",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-WINDOWS"
+  },
+  {
+   "tile": "deco.khc_banner_4",
+   "sizeMeters": [
+    4.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-HANGINGS"
+  },
+  {
+   "tile": "deco.khc_banner_5",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-HANGINGS"
+  },
+  {
+   "tile": "deco.khc_torch_c",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-HANGINGS"
+  },
+  {
+   "tile": "deco.khc_torch_d",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-HANGINGS"
+  },
+  {
+   "tile": "deco.khc_chain",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-HANGINGS"
+  },
+  {
+   "tile": "deco.khc_spout_side",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-FIRE",
+   "mouthMeters": [
+    1.217,
+    3.938
+   ]
+  },
+  {
+   "tile": "deco.khc_spout_front",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-FIRE",
+   "mouthMeters": [
+    1.193,
+    3.984
+   ]
+  },
+  {
+   "tile": "deco.khc_cauldron_chains",
+   "sizeMeters": [
+    6.0,
+    8.0
+   ],
+   "frameMeters": [
+    0.0,
+    -8.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-FIRE"
+  },
+  {
+   "tile": "deco.khc_brazier",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-FIRE"
+  },
+  {
+   "tile": "deco.khc_bridge_face",
+   "sizeMeters": [
+    8.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-BRIDGE",
+   "topMeters": 0.0
+  },
+  {
+   "tile": "deco.khc_bridge_parapet",
+   "sizeMeters": [
+    8.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-BRIDGE",
+   "footMeters": 0.047
+  },
+  {
+   "tile": "deco.khc_bridge_section",
+   "sizeMeters": [
+    8.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-BRIDGE",
+   "topMeters": 0.672
+  },
+  {
+   "tile": "deco.khc_bridge_pier",
+   "sizeMeters": [
+    4.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    -6.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-BRIDGE",
+   "topMeters": 1.109
+  },
+  {
+   "tile": "deco.khc_balcony",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-BRIDGE",
+   "topMeters": 1.797
+  },
+  {
+   "tile": "deco.khc_keep",
+   "sizeMeters": [
+    10.0,
+    22.0
+   ],
+   "frameMeters": [
+    0.0,
+    -22.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-KEEP"
+  },
+  {
+   "tile": "deco.khc_corner_turret",
+   "sizeMeters": [
+    6.0,
+    12.0
+   ],
+   "frameMeters": [
+    0.0,
+    -12.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-CASTLE-KEEP"
   }
  ],
  "frame": {

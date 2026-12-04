@@ -56,6 +56,16 @@ public static class TileSets
         /// Kingdom of Horror's castle plays the Hollow Castle's theme while the wood keeps the
         /// Kingdom's waltz (`KingdomOfHorror.gdd` §2.5).</summary>
         public string Medium { get; init; }
+        /// <summary>The realm this set is a district of, when its world's districts are one realm in
+        /// combat ("Hollow Castle": the Hollow below, the Castle above): sets that share a realm may be
+        /// mixed on one map — From Mire to Gate climbs from one into the next, PumpKing's Castle has the
+        /// wood's terraces under its keep — while a map's music and effects still follow the set most of
+        /// its tiles come from (<see cref="MapRealm.Of"/>, <see cref="Medium"/>). Null: a realm of its own,
+        /// never mixed (the Palace's Loong's Nest and Cloud Court).</summary>
+        public string Realm { get; init; }
+
+        /// <summary>The key a map's realm tile sets are compared by: the shared realm, else the set.</summary>
+        public string RealmKey => string.IsNullOrEmpty(Realm) ? Id : Realm;
     }
 
     /// <summary>Palette order. <see cref="Core"/> first: it is always shown.</summary>
@@ -83,8 +93,8 @@ public static class TileSets
         // ground and sea level (the Dark Wood kit), and the Castle, dealt on its high ground only
         // (the Dungeon kit; the maps say so, as Cloud Court's does) in the Hollow Castle's own
         // medium. Both kits stay until the repaint replaces them (§10).
-        new() { Id = KingdomOfHorror, DisplayName = "Kingdom of Horror · the Hollow", RealmName = "Hollow Castle: the Hollow", WorldAbbr = "KH", CanvasColor = "#111B3D", AccentColor = "#FFC83D" },
-        new() { Id = HollowCastle, DisplayName = "Kingdom of Horror · the Castle", RealmName = "Hollow Castle: the Castle", WorldAbbr = "KH", CanvasColor = "#0E0D12", Medium = "HC" },
+        new() { Id = KingdomOfHorror, DisplayName = "Kingdom of Horror · the Hollow", RealmName = "Hollow Castle: the Hollow", WorldAbbr = "KH", CanvasColor = "#111B3D", AccentColor = "#FFC83D", Realm = "Hollow Castle" },
+        new() { Id = HollowCastle, DisplayName = "Kingdom of Horror · the Castle", RealmName = "Hollow Castle: the Castle", WorldAbbr = "KH", CanvasColor = "#0E0D12", Medium = "HC", Realm = "Hollow Castle" },
         new() { Id = TheForgotten, DisplayName = "The Forgotten · Forgotten City", RealmName = "Forgotten City", WorldAbbr = "TF", CanvasColor = "#0C0C22", AccentColor = "#FF6FCF" },
     };
 

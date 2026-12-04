@@ -19,6 +19,6 @@
   "pipeline": "Tools/realm_art/kh_kit.py",
   "autotileVariants": 4,
   "autotileSpan": 2,
-  "tileSet": "kh",
+  "tileSet": "hc",
   "kit": "Castle"
 }

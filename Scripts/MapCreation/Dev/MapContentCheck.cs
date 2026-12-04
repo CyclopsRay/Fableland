@@ -569,20 +569,24 @@ public partial class MapContentCheck : Node
     }
 
     /// <summary>Each realm has its own art language; a map that mixes realm sets is almost
-    /// always a slip of the brush, so say so (shared "core" markers are fine everywhere).</summary>
+    /// always a slip of the brush, so say so (shared "core" markers are fine everywhere). The
+    /// districts of one realm (`TileSets.Info.Realm`: the Hollow and the Castle of Hollow Castle)
+    /// may share a map: they are compared by their realm.</summary>
     private void CheckTileSetPurity(string name, MapDocument doc)
     {
         var sets = new SortedSet<string>(StringComparer.Ordinal);
+        var realms = new SortedSet<string>(StringComparer.Ordinal);
         foreach (MapLayerData layer in doc.Layers)
         {
             if (layer?.Tiles == null) continue;
             foreach (PlacedTile tile in layer.Tiles)
             {
-                if (TileRegistry.TryGet(tile.DefId, out TileDef def) && def.TileSet != TileSets.Core)
-                    sets.Add(def.TileSet);
+                if (!TileRegistry.TryGet(tile.DefId, out TileDef def) || def.TileSet == TileSets.Core) continue;
+                sets.Add(def.TileSet);
+                realms.Add(TileSets.TryGet(def.TileSet, out TileSets.Info info) ? info.RealmKey : def.TileSet);
             }
         }
-        Expect(sets.Count <= 1, $"{name}: mixes realm tile sets ({string.Join(", ", sets)})");
+        Expect(realms.Count <= 1, $"{name}: mixes realm tile sets ({string.Join(", ", sets)})");
     }
 
     private static bool HasNest(MapDocument doc, CombatMapBuild build, bool aerial)

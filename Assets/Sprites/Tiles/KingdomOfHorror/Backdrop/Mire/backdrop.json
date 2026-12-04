@@ -109,6 +109,76 @@
    ]
   },
   {
+   "name": "Middle Water",
+   "parallaxX": 0.25,
+   "loopMeters": 0.0,
+   "driftMetersPerSecond": 0.0,
+   "front": false,
+   "opacity": 1.0,
+   "pieces": [
+    {
+     "tile": "deco.khm_back_water",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      0.0,
+      -2.0
+     ],
+     "waterFx": "sea top=0.15 drift=0.002 speed=0.25"
+    },
+    {
+     "tile": "deco.khm_back_water",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      34.0,
+      -2.0
+     ],
+     "waterFx": "sea top=0.15 drift=0.002 speed=0.25"
+    },
+    {
+     "tile": "deco.khm_back_water",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      68.0,
+      -2.0
+     ],
+     "waterFx": "sea top=0.15 drift=0.002 speed=0.25"
+    },
+    {
+     "tile": "deco.khm_back_water",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      102.0,
+      -2.0
+     ],
+     "waterFx": "sea top=0.15 drift=0.002 speed=0.25"
+    },
+    {
+     "tile": "deco.khm_back_water",
+     "sizeMeters": [
+      34.0,
+      6.0
+     ],
+     "atMeters": [
+      136.0,
+      -2.0
+     ],
+     "waterFx": "sea top=0.15 drift=0.002 speed=0.25"
+    }
+   ]
+  },
+  {
    "name": "Middle",
    "parallaxX": 0.25,
    "loopMeters": 0.0,
@@ -496,6 +566,337 @@
     -2.0
    ],
    "layer": "Library"
+  },
+  {
+   "tile": "deco.khm_swamp_tree_2",
+   "sizeMeters": [
+    12.0,
+    12.0
+   ],
+   "frameMeters": [
+    0.0,
+    -12.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-TREES"
+  },
+  {
+   "tile": "deco.khm_swamp_tree_3",
+   "sizeMeters": [
+    6.0,
+    8.0
+   ],
+   "frameMeters": [
+    0.0,
+    -8.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-TREES"
+  },
+  {
+   "tile": "deco.khm_swamp_tree_4",
+   "sizeMeters": [
+    12.0,
+    12.0
+   ],
+   "frameMeters": [
+    0.0,
+    -12.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-TREES"
+  },
+  {
+   "tile": "deco.khm_swamp_tree_5",
+   "sizeMeters": [
+    12.0,
+    8.0
+   ],
+   "frameMeters": [
+    0.0,
+    -8.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-TREES-B"
+  },
+  {
+   "tile": "deco.khm_swamp_tree_6",
+   "sizeMeters": [
+    10.0,
+    8.0
+   ],
+   "frameMeters": [
+    0.0,
+    -8.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-TREES-B"
+  },
+  {
+   "tile": "deco.khm_swamp_tree_7",
+   "sizeMeters": [
+    10.0,
+    8.0
+   ],
+   "frameMeters": [
+    0.0,
+    -8.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-TREES-B"
+  },
+  {
+   "tile": "deco.khm_swamp_tree_8",
+   "sizeMeters": [
+    10.0,
+    10.0
+   ],
+   "frameMeters": [
+    0.0,
+    -10.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-TREES-B"
+  },
+  {
+   "tile": "deco.khm_swamp_tree_9",
+   "sizeMeters": [
+    6.0,
+    8.0
+   ],
+   "frameMeters": [
+    0.0,
+    -8.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-TREES-B"
+  },
+  {
+   "tile": "deco.khm_swamp_tree_10",
+   "sizeMeters": [
+    14.0,
+    10.0
+   ],
+   "frameMeters": [
+    0.0,
+    -10.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-TREES-B"
+  },
+  {
+   "tile": "deco.khm_stone_1",
+   "sizeMeters": [
+    6.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-STONES",
+   "topMeters": 2.109
+  },
+  {
+   "tile": "deco.khm_stone_2",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-STONES",
+   "topMeters": 0.594
+  },
+  {
+   "tile": "deco.khm_stone_3",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-STONES",
+   "topMeters": 1.109
+  },
+  {
+   "tile": "deco.khm_stone_4",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-STONES",
+   "topMeters": 1.125
+  },
+  {
+   "tile": "deco.khm_stone_5",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-STONES",
+   "topMeters": 1.328
+  },
+  {
+   "tile": "deco.khm_stone_6",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-STONES",
+   "topMeters": 1.422
+  },
+  {
+   "tile": "deco.khm_reeds_1",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-REEDS"
+  },
+  {
+   "tile": "deco.khm_reeds_2",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-REEDS"
+  },
+  {
+   "tile": "deco.khm_reeds_3",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-REEDS"
+  },
+  {
+   "tile": "deco.khm_flat_stone",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-REEDS"
+  },
+  {
+   "tile": "deco.khm_low_rock",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-REEDS"
+  },
+  {
+   "tile": "deco.khm_mushrooms_2",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-PLANTS"
+  },
+  {
+   "tile": "deco.khm_mushrooms_3",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-PLANTS"
+  },
+  {
+   "tile": "deco.khm_lily_flower",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-PLANTS"
+  },
+  {
+   "tile": "deco.khm_swamp_grass",
+   "sizeMeters": [
+    2.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    -2.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-PLANTS"
+  },
+  {
+   "tile": "deco.khm_hanging_moss",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    -4.0
+   ],
+   "layer": "Library",
+   "variantOf": "KHC-KH-MIRE-PLANTS"
   }
  ],
  "frame": {

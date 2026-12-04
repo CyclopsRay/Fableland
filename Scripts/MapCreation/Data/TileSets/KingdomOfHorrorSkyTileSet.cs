@@ -17,7 +17,7 @@ internal static class KingdomOfHorrorSkyTileSet
 
     public static IEnumerable<TileDef> Defs()
     {
-        yield return RealmTiles.Backdrop(Set, Dir, "deco.khs_sky", "Horror Sky", 40f, 28f, "#433262", "Sky/khs_sky");
-        yield return RealmTiles.Backdrop(Set, Dir, "deco.khs_moon", "Horror Moon", 6f, 6f, "#433262", "Sky/khs_moon");
+        yield return RealmTiles.Backdrop(Set, Dir, "deco.khs_sky", "Hollow Castle Sky", 40f, 28f, "#433262", "Sky/khs_sky");
+        yield return RealmTiles.Backdrop(Set, Dir, "deco.khs_moon", "Hollow Castle Moon", 6f, 6f, "#433262", "Sky/khs_moon");
     }
 }

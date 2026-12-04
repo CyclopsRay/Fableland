@@ -9,6 +9,22 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.16** — **The Kingdom of Horror's five maps wear their painted kit** (2026-12-04; the `kh-kit` session's Part 2,
+  Opus 5.5, branch `claude/kh-kit-922e9f`; the owner: "Also apply the art assets to the map"). **The Hollow Yard** (the
+  Castle's kit), **The Drowned Path** (the Mire's), **The Hanging Wood** (the Wood's), **PumpKing's Castle** (the Wood's
+  up the climb, the Castle's above) and **From Mire to Gate** (all three, by where the player stands) are dressed by
+  `dress()` in `Tools/realm_maps/build_kh_maps.py` and `_castle_dress` in `build_maps.py`, with `kh_dress.py`: sky, far
+  and middle behind the fight, painted ground swapped in cell for cell, limbs, planks, balconies and bridge sections
+  drawn over the greybox one-ways, walls and towers built from the wall block and its six variants, lava and swamp
+  water, a foreground. No collider, obstacle, marker or Vine Zone cell moved (`KhMapsCheck`, unedited). The kit also
+  took the lead's three changes (a low cap lifts its own moss instead of a ruled line; the lava fall is a ragged stream
+  from a dragon spout with a splash; the Mire's water reaches back behind its banks) and the seventeen fine-grained
+  sheets, all cut as variants. **One realm, its districts' sets, by data:** the Castle's kit lives in the castle
+  district's set (`hc`, medium "HC"), the Mire's, the Wood's and the sky in the Hollow's (`kh`); `TileSets.Info.Realm`
+  lets one realm's sets share a map; `RunWalkCheck`'s "castle map" is a realm in the castle's medium (the red line of
+  v0.17.14 is green). PumpKing's fight now plays the Hollow Castle's theme, since most of its cells are the castle's.
+  The vines, trees, pumpkins and souls are still the shapes code draws. Pictures `Docs/_handoff/kh-kit/dressed/`; four
+  caveats in `KNOWLEDGE.md`. The six old maps and the two code-painted kits are still in the game.
 - **0.17.15** — **The second round's records** (2026-12-04; documents only). `HANDOFF.md` §0 and the lead's hand-off file
   (§8) say what landed (v0.17.12 the merge and the naming scheme, v0.17.13 the greyboxes, v0.17.14 the kit), what the
   `kh-kit` session was told for its Part 2 (dress the five maps, one commit per map; three changes to the kit; the

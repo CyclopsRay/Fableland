@@ -13,7 +13,7 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.17.15 (2026-12-04)
+## 0. Start here — v0.17.16 (2026-12-04)
 
 *The owner's v0.17 brief (2026-12-04): "In this version, we need to fix the UI bugs, and make sure everything
 works well" — the map editor's tools, the HUD's skill labels and cooldowns, buildings and plants that blocked
@@ -59,29 +59,24 @@ v0.17.0. §0a is the v0.15–v0.16 line, §0b v0.14, §0c v0.13; §1 onward is o
       vines). What moved from the design: `KingdomOfHorrorMaps.gdd` §3.1 (gates and trees are 9 m: a jump rises 8.27 m).
     - **v0.17.14, the kit** (`kh-kit` Part 1, branch `claude/kh-kit-922e9f`): `Tools/realm_art/kh_kit.py`, the sets `khc`,
       `khm`, `khw`, `khs`, three kit maps in `Maps/Dev/` that rebuild each concept, `Tools/realm_maps/kh_dress.py`.
-  - **Running now: `kh-kit` Part 2** (`local_c5a0c2d8-e5f0-42e9-8e62-dfc6a6087c07`, told 22:50 local): it dresses The
-    Hollow Yard, The Drowned Path, The Hanging Wood, PumpKing's Castle and From Mire to Gate, **one commit per map**, with
-    three changes to the kit, the seventeen new sheets cut in as variants, and its four sets made one realm by data. What
-    it was told is in `Docs/_handoff/lead/v017_horror_castle.md` §8. The 5-hour usage window stood at 75 % (it resets at
-    01:50 local on 2026-12-05), so it may stop part-way; its commits and its hand-off say how far it got.
-  - **The 25 checks on the joined build (v0.17.14, 2026-12-04): 24 green, one red until The Hollow Yard is dressed.**
-    Red: `RunWalkCheck`, one line — "'The Hollow Yard' is not a castle map; the castle holds the high ground, and only
-    it". The greybox is built from the old `kh` set; the dressed map takes the Castle's painted set with the castle's
-    medium, and the check's "castle" becomes "a realm whose medium is the castle's" (`kh-kit` has this in writing).
-    Green: build 0/0; MapContentCheck 4833 (441 tile kinds); KhMapsCheck 3179; TestingCheck 90; BalanceCheck 193;
-    DictionaryCheck 49 entries, 2357 checks; CleopastarCheck 68; HudCheck 35; MainPageCheck clean; PixolotlAnimCheck 264;
-    PixolotlKitCheck 75; PomeCheck 27; SaveBookCheck 116; AudioCheck 1236; FeedbackCheck 248; VfxCheck 1851;
-    ColliderStudioCheck 27; ObjectEditorCheck 111; FlowCheck 100; RealmCheck 44; RecruitShelterCheck 419; Zone6Check 115;
-    ObstacleCheck 304; SoulCheck 72; BossFightCheck 500. `PixolotlAnimCheck` failed once in the batch ("the frame on
-    show at the hit was not held for the hit-stop") while another session and the owner's editor loaded the machine, and
-    passed twice alone: a timing check, run it alone like `BossFightCheck`.
+  - **v0.17.16, the five maps wear the painted kit** (`kh-kit` Part 2, landed 2026-12-04 about 23:20 local): The Hollow
+    Yard, The Drowned Path, The Hanging Wood, PumpKing's Castle and From Mire to Gate, dressed by their builders with no
+    collider moved; the kit's three art changes and the seventeen fine-grained sheets are in; the Castle's kit lives in
+    the castle district's set (`hc`), the rest in the Hollow's (`kh`), so `RunWalkCheck`'s red line of v0.17.14 is gone.
+    What each map uses and what could not be dressed: `KingdomOfHorrorMaps.gdd` §4.5 and `Docs/_handoff/kh-kit.md`.
+    Pictures: `Docs/_handoff/kh-kit/dressed/` (sent to the owner). **Still shapes drawn by code: the vines, the haunted
+    trees, the pumpkins and the souls.**
   - **Not sent yet: the sprites follow-up for `kh-vines`** (the vine, the haunted tree and the pumpkin drawn from their
     painted sheets in place of the shapes code draws). Its text, word for word, is in the lead's hand-off file §8. Held
     for the usage window.
-  - **When `kh-kit` reports:** look at every picture in `Docs/_handoff/kh-kit/dressed/` and show them to the owner; merge
-    `--no-ff` with a version bump; file its caveats; run all 25 checks (the 24 and `KhMapsCheck`; `BossFightCheck` alone).
-    Then the sprites, then, on the owner's word, retire the six old maps and the two code-painted kits. Ask before every
-    push: v0.17.10 to v0.17.15 are not pushed.
+  - **Next:** send `kh-vines` the sprites follow-up (the text is in the lead's hand-off file §8); land it; then, on the
+    owner's word, retire the six old maps (`horror_low_ground`, `horror_sea_level`, `horror_hanging_wood`,
+    `dungeon_high_ground`, `dungeon_hollow_gaol`; PumpKing's Castle stays) and the two code-painted kits. Ask before every
+    push: v0.17.10 to v0.17.16 are not pushed.
+  - **For the owner to see or decide:** PumpKing's fight now plays the Hollow Castle's theme (most of its cells are the
+    castle's); From Mire to Gate shows the Wood's far layer over the whole climb; the soul's pose sheet (refused by
+    OpenAI's moderation) waits for their word; The Hollow Yard's lava fall burns whoever takes the low road across the
+    east gap.
   - **Told to the owner, theirs to decide:** a random Fruit pumpkin lands within about 2.6 m of its vine at the Black
     Prison's 9–13 m/s (an aimed one flies as fast as its arc needs, up to about 36 m/s); from the tall tower BOSS
     PumpKing's heads now reach only the gatehouse's top, and the climb is reached from his low perch on the gatehouse.

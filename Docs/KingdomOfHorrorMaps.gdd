@@ -1,8 +1,8 @@
 # Kingdom of Horror — the map pool and how its art is applied (v0.17)
 
-> **Status (v0.17.14, 2026-12-04): the four new maps are in the game as greyboxes (§3.1); the kit is cut from the
-> paintings (§4.4) and rebuilds each concept in three dev maps; it is being laid on the five maps.** Today the vines and
-> the souls are plain shapes. This document says how the approved concepts become the
+> **Status (v0.17.16, 2026-12-04): the five maps are in the game and wear the painted kit (§3.1, §4.4, §4.5).** The
+> vines, the haunted trees, the pumpkins and the souls are still the shapes code draws; the six old maps and the two
+> code-painted kits are still in the game until the owner has seen the five (§5). This document says how the approved concepts become the
 > kit and the five maps, by the same rules the Vanilla Kingdom's pool was built by (`VanillaKingdomMaps.gdd` §2.1, §6;
 > `Docs/Art/RealmRepaintPipeline.md` §10; `Docs/Art/RealmStyleBible.md` §2, §8). The realm's rules are
 > `KingdomOfHorror.gdd`.
@@ -238,6 +238,26 @@ piece and where it came from: `Docs/_handoff/kh-kit.md`. Ids: `khc` Castle, `khm
 - **What the paintings could not give:** tops the frame cut (they fade out; a tall map carries walls on with the wall
   block and battlement, but the huge trees have no crowns); the Mire's far water; a lava fall that curves; masonry at
   the in-place wall's stone size (the pieces' stones are 1.26 × bigger).
+
+### 4.5 The maps as dressed (v0.17.16, `kh-kit` Part 2)
+
+What each map uses, piece by piece: `Docs/_handoff/kh-kit.md`, Part 2. Pictures: `Docs/_handoff/kh-kit/dressed/`.
+- **The Hollow Yard:** the Castle's sky, far towers and viaduct; yard, towers and bridge in the castle's ground; a
+  wall-walk of five bridge sections, balconies for the hoardings, the cauldron over the channel, lava in the channel
+  and the fall from a dragon spout; the battlement in front.
+- **The Drowned Path:** the Mire's sky, far castle, middle trees and back water; banks in the mire's ground, swamp
+  water flush with them, limbs and root steps drawn on their one-ways, reeds and lily pads at the water's edge.
+- **The Hanging Wood:** the Wood's sky, far castle and middle trees; the path and the trees' mounds in the wood's
+  ground; faceless trees, lanterns, graves, stumps; limbs and the plank drawn on their one-ways; roots in front.
+- **PumpKing's Castle:** the arrival strip, the west wall and the terraces in the Wood's kit; the bailey, the
+  gatehouse, the tall tower and the keep in the Castle's, with curtain walls, cone roofs, a corner turret and banners.
+- **From Mire to Gate:** the mire (x < 22), the wood (22–46) and the castle's outer wall (46–72), each in its own kit.
+- **By data:** the Castle's kit is in the castle district's set (`hc`, medium "HC"), the rest in the Hollow's (`kh`);
+  a map's theme follows the set most of its cells come from, so The Hollow Yard and PumpKing's Castle play the Hollow
+  Castle's theme and From Mire to Gate the waltz.
+- **Not dressed, and why:** the game's own obstacles and souls (their sprites are wired separately); no near-water
+  mirror in gaps narrower than its 8 m module; one far layer per map (From Mire to Gate shows the Wood's over the whole
+  climb); PumpKing's bailey is one plain block of masonry; the old bramble in his arrival corner keeps its old art.
 
 ## 5. Build order and acceptance
 

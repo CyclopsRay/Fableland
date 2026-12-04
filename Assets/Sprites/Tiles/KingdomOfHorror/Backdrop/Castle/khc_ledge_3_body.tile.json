@@ -14,7 +14,7 @@
   "layer": "Battlefield+Front",
   "concept": "KHC-KH-CASTLE-A",
   "pipeline": "Tools/realm_art/backdrop.py",
-  "tileSet": "kh",
+  "tileSet": "hc",
   "sizeMeters": {
     "w": 8.0,
     "h": 6.0

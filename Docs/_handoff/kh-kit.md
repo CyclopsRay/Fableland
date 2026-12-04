@@ -170,3 +170,101 @@ kinds; the three kit maps sealed, built and probed: castle 91 objects · 17 shap
 wood 40 · 25 (+432 terrain); every `WaterFx` kind compiles). `MapCreation/ObjectEditorCheck`: OK (111 checks).
 `MapCreation/ColliderStudioCheck`: OK (27 checks). `Run/RunWalkCheck`: OK (2163 checks, 8 worlds).
 `Testing/TestingCheck`: OK (90 checks).
+
+## Part 2 — the five maps dressed (v0.17.14 →)
+
+**Kit changes the lead asked for.** A LOW ledge cap lifts its own moss (a gain on its top band, full over six rows
+and fading over five) instead of a drawn line: castle ledge 1 0.30 → 0.49, the dais 0.31 → 0.45. The lava fall is
+three pieces from the liquids sheet's column, cut to a stream with ragged feathered sides (sines periodic over its
+4 m, so they meet): `khc_lavafall_top` (1.2 m at the mouth), `khc_lavafall` (1.35 m, stacks), `khc_lavafall_foot`
+(widening to 1.9 m), hung from `khc_spout_front` (its `mouthMeters` in the set), `khc_splash` where it lands. The
+Mire's back water (`khm_back_water`, a layer "Middle Water" at the Middle's parallax, under the middle trees): the
+concept's own water from its row 556 to 806, filled from around it where banks, stumps, vines, ghosts and fighters
+stood, repeating every 34 m.
+
+**The fine-grained sheets** (`KingdomOfHorrorMaps.gdd` §4.3), all seventeen, cut as Library pieces, each fitted to a
+size (`kh_kit.VARIANTS`): `khw_tree_2..10`, `khm_swamp_tree_2..10`, `khm_stone_1..6`, `khm_reeds_1..3`,
+`khm_flat_stone`, `khm_low_rock`, `khm_mushrooms_2/3`, `khm_lily_flower`, `khm_swamp_grass`, `khm_hanging_moss`,
+`khw_stump_2/3`, `khw_log`, `khw_root_arch`, `khw_grave_2..12`, `khw_lantern_2/3`, `khw_lantern_iron`, `khw_candles`,
+`khc_wall_block_2..7`, `khc_window_arch/round/slit_b/barred/shutter`, `khc_banner_4/5`, `khc_torch_c/d`, `khc_chain`,
+`khc_spout_side/front`, `khc_cauldron_chains`, `khc_brazier`, `khc_bridge_section` (and its `khc_bridge_face` /
+`khc_bridge_parapet`, parted at its deck), `khc_bridge_pier`, `khc_balcony`, `khc_keep`, `khc_corner_turret`.
+
+**Decoration twins.** Every one-way Platform tile has a Decoration twin (`deco.<code>_<name>` for
+`platform.<code>_<name>`, under `KingdomOfHorror/Decoration/`): the same picture with no collider, which is what a
+dressing lays over a greybox's one-way.
+
+**One realm, its districts' sets (data, no switch).** The Castle's kit is now in the castle district's set (`hc`,
+`Medium` "HC"); the Mire's, the Wood's and the sky in the Hollow's (`kh`); `ground.khc_rock` stays in the Hollow's,
+so a climb (From Mire to Gate) is the Hollow's map. `TileSets.Info.Realm` ("Hollow Castle" for `kh` and `hc`) lets
+one realm's sets share a map; `MapContentCheck`'s purity rule compares realms. A map's theme still follows the set
+most of its cells come from (`MapRealm.Of`): The Hollow Yard's ground is the castle's, so it plays the Hollow
+Castle's theme ("district hc high-ground").
+
+**Dressing** (`dress(m, key)` in `Tools/realm_maps/build_kh_maps.py`, helpers in `kh_dress.py`): the district's sky,
+far and middle behind the battlefield (`back_sets`, the set moved so its walking line meets the map's floor; the sky
+stays the screen's), structure on layers of their own (Decoration only), the greybox's one-ways, water and lava
+`draw: none`, its ground swapped cell for cell, the foreground last. Every map was checked unchanged: the same
+battlefield objects (only `draw: none` added), the same cells, the same Vine Zone.
+
+| Map | Its kit | What it uses | Pictures (`Docs/_handoff/kh-kit/dressed/`) |
+|---|---|---|---|
+| The Hollow Yard (H1) | the Castle | castle sky, far towers, viaduct; the concept's tower (west) and great wall (east), two turrets, the cauldron on three chains over the channel; yard, towers and bridge in `ground.khc_walk` (wall-block variants, windows, a torch on the towers' faces); the bridge's face before the fighters and its parapet behind; a gateway arch behind each tower's passage; the wall-walk of five bridge sections; balconies for the four hoardings; two banners under the walk; braziers; the channel's lava; the fall from a front-view spout; the castle battlement in front | `kh_hollow_yard_whole.jpg`, `_play.jpg` (the bridge's vine and the fall), `_yard.jpg` (the west yard) |
+| The Drowned Path (L1) | the Mire | the Mire's sky, far castle, middle trees and its back water; the concept's huge tree (west) and crooked tree (east), four swamp-tree variants and the lantern pole on the banks; the banks and beds in `ground.khm_bank`; swamp water in each gap, flush with the banks and behind them; the five limbs drawn on their one-ways (`deco.khw_limb_*`, lengths fitted), root steps on the two root one-ways; reeds, a low rock, lily pads and a lily at the water's edge; the Mire's reeds and stumps in front | `kh_drowned_path_whole.jpg`, `_play.jpg` (the gate's vine under the limbs), `_west.jpg` (the spawn's bank) |
+| The Hanging Wood (S1) | the Wood | the Wood's sky, far castle on its rock, middle trees; the concept's two huge trees and lantern at the west; four faceless tree variants, two lanterns, graves, stumps, a log and candles along the three flats (the haunted trees are the game's own); the path and the trees' mounds in `ground.khw_path`; the root step, the three limbs over the trees and the 4 m plank drawn on their one-ways; the wood's roots in front | `kh_hanging_wood_whole.jpg`, `_play.jpg` (the middle tree under its limb), `_west.jpg` (the spawn and the first tree) |
+| PumpKing's Castle (B1) | the Wood (arrival, terraces), the Castle (the rest) | the castle's sky, far towers and viaduct; faceless trees and a grave on the arrival strip, a lantern on each riser; the strip, the west wall and the terraces in `ground.khw_path`, the old ramp blocks swapped for the Wood's own `ground.khw_slope` (same 4 × 4 block, same collider); the bailey, the gatehouse, the tall tower and the keep's wall in `ground.khc_walk`; curtain walls of wall blocks with battlements and three variants, the keep's cone roofs rising over them, a corner turret, a gateway arch behind the gate's passage, banners, braziers, windows and a torch on the towers' faces; the kit's timber hoarding laid over each old plank (they keep their colliders) and a balcony beside the top one; the wood's roots in front. Built by `_castle_dress`, a 1 m edit after the gatehouse in `build_maps.py`; the old Dark Wood pictures are gone, its bramble (a soft volume, a collider) stays as drawn | `horror_pumpkings_castle_whole.jpg`, `_arrival.jpg`, `_gate.jpg` (the gate's vine under the gatehouse), `_tower.jpg` (the ladder of hoardings) |
+| From Mire to Gate (X1) | all three, by where the player stands | the Wood's sky, far castle on its rock and middle trees over the whole climb; the mire (x < 22): banks and beds in `ground.khm_bank`, water in its two gaps, swamp trees, reeds; the wood (22–46): path and mound in `ground.khw_path`, faceless trees, a lantern, a grave, mushrooms, the root step, two limbs and the plank drawn on their one-ways; the castle (46–72): the rock in `ground.khc_rock` (the Hollow's set: the map stays the Hollow's, at sea level), the outer wall in `ground.khc_walk` (60 cells) with its battlement, a slit window and a banner, a gateway arch behind the gate's passage, balconies for the inner hoardings, a turret at the rock's edge and the keep rising behind the wall; the wood's roots in front | `kh_mire_to_gate_whole.jpg`, `_play.jpg` (the wall, its gate's vine, the plank up), `_mire.jpg` (the spawn in the mire) |
+
+The kit maps are named by the scheme now ("Hollow Castle · Kit: the Castle", "… the Mire", "… the Wood"); the
+Mire's kit map shows its back water.
+
+### What could not be dressed, and why
+
+- **The game's own obstacles** (vines, haunted trees, pumpkins, souls) keep their greybox drawing, as the brief says.
+- **Old tiles that carry colliders stay as drawn where nothing covers them:** PumpKing's Castle's bramble (a soft
+  volume) in the arrival corner. Its planks and balcony are covered by the kit's timber; their colliders are theirs.
+- **No near-water mirror in The Drowned Path or From Mire to Gate:** the gaps are 3–4 m and the mirror module is 8 m;
+  laid there it would mirror over the banks. The water lies behind the banks, flush.
+- **The far layers cannot take turns by district:** at parallax 0.06 a far layer moves 2 m across a 72 m map, so
+  From Mire to Gate shows the Wood's far castle and middle trees over the whole climb.
+- **Big plain masonry:** PumpKing's bailey is a solid block 60 × 24 m of one masonry (its cells go down to the floor);
+  the variants sit on the curtains and towers, not on it. The Hollow Yard's bridge cells show their masonry through
+  the bridge face's arch above the lava.
+
+### Caveats for KNOWLEDGE.md (Part 2)
+
+11. **A layer inserted before the battlefield re-deals its Vine Zones.** `RuleResolver` seeds each zone's stream with
+    its layer's index (`zone:{LayerIndex}:…`); dressing puts the sky, far and middle before the battlefield (as the
+    greybox hand-off asks), so a seed deals other vines than it did on the greybox. KhMapsCheck still proves every
+    seed (3179 → 3178 checks: one seed deals one vine fewer). Rule: prove reach after dressing, never before only.
+    Why: the index is the layer's place in the list, not its identity.
+12. **A set laid on a map whose floor is not its concept's floor rides high or low.** The set's walking line is
+    `walkMeters` under its start screen's top; on The Hollow Yard (a 4 m drop, the concept's 6 m) the castle's
+    foreground battlement hid the bridge. Rule: `kh_dress.sets` moves the set so its walking line meets the map's
+    floor — all but the sky, which is the screen's.
+13. **A plate's stretched margin shows when a tall map's camera climbs.** The sky plate's top 3 m were its top row
+    stretched; moved or climbed, they read as streaks. Rule: reflect the plate's own clouds into its margins.
+14. **Dressing a one-way needs a picture without a collider.** A Platform tile laid over a greybox one-way adds a
+    second collider; the kit exports a Decoration twin of every platform for that.
+
+### Checks (Part 2, on the last commit's tree; scratch HOME, one at a time, the boss check alone at the end)
+
+`dotnet build`: 0 warnings, 0 errors. `MapCreation/MapContentCheck`: OK (5450 checks, 548 tile kinds; "district hc
+high-ground"). `MapCreation/KhMapsCheck`: OK (3178 checks, unedited; see caveat 11). `Obstacles/ObstacleCheck`: OK (304).
+`Run/RealmCheck`: OK (44). `MapCreation/ObjectEditorCheck`: OK (111). `Testing/TestingCheck`: OK (90).
+`Run/RunWalkCheck`: OK (2142 checks, 7 worlds). `Bosses/BossFightCheck` (alone): OK (500 checks, 13 bosses).
+
+### Open (Part 2)
+
+- For the lead or the owner: the far layers of From Mire to Gate (the Wood's over the whole climb); the bramble's old
+  art in PumpKing's Castle; variants on the bailey's foundation; the music of PumpKing's fight is now the Hollow
+  Castle's (its cells are mostly the castle's), as the lead asked.
+- The vines', trees', pumpkins' and souls' sprites are another session's.
+
+**The run check's castle, by data (the lead's note after v0.17.14).** `RunWalkCheck`'s retired-world walk calls a
+dealt map a castle map when its realm (`MapRealm.Of`) carries the castle's medium (the one a Kingdom set carries,
+read from `TileSets`), not when it is the one id `hc`. `MapRealm.SelfTest` gains four probes: a map mostly of the
+painted castle's stone (with the Hollow's Vine Zone) is the castle's; a climb mostly of the Mire's and the Wood's
+ground is the Hollow's; the Hollow and the Castle share one realm; Loong's Nest and Cloud Court do not. On this
+branch the walk plays `kh_hollow_yard` as HC and `kh_mire_to_gate` as KH (RunWalkCheck OK, 2142 checks;
+MapContentCheck OK, 5450; RealmCheck OK, 44).

@@ -48,6 +48,7 @@ from pathlib import Path
 REPO = Path(os.environ.get("FABLELAND_REPO") or Path(__file__).resolve().parents[2])
 sys.path.insert(0, str(REPO / "Tools" / "realm_maps"))
 from mapkit import PX, MapError, ObjectMap, num, vine_props  # noqa: E402
+import kh_dress as kd  # noqa: E402
 
 OUT_DIR = REPO / "Maps"
 CANVAS = "#111B3D"                        # the Dark Wood's night (TileSets: KingdomOfHorror)
@@ -363,14 +364,189 @@ def geometry_X1(m):
 # ---------------------------------------------------------------------------- the art pass
 
 def dress(m, key):
-    """The art pass (`KingdomOfHorrorMaps.gdd` §4, §5 step 4) - empty until the Kingdom's kit exists.
+    """The art pass (`KingdomOfHorrorMaps.gdd` §4, §5 step 4): the district's kit laid over the greybox.
 
-    It may only add pictures: backdrop layers (`m.farview`, inserted before `m.battlefield` in `m.layers`),
-    the structure's art as objects or tiles on layers without collision, a foreground (`m.closeview`), and
-    `draw: none` on a greybox it paints over (`MapObjectArt.DrawProp`). It may swap a ground tile's kind for
-    the kit's ground of the same 1 m cell. It never adds, moves or removes a collider, an obstacle, a marker
-    or a Vine Zone cell: those are `geometry_*`'s, and the reach check (`KhMapsCheck`) holds them."""
+    It only adds pictures: backdrop layers behind the battlefield, the structure's art as Decoration tiles
+    (no collider) on layers of their own, a foreground; `draw: none` on the greybox one-ways, water and
+    lava it paints over (`MapObjectArt.IsHiddenHelper`); the greybox's ground swapped for the kit's ground
+    cell for cell. It never adds, moves or removes a collider, an obstacle, a marker or a Vine Zone cell:
+    those are `geometry_*`'s, and the reach check (`KhMapsCheck`) holds them. Layout: `Tools/realm_maps/kh_dress.py`."""
+    fn = DRESS.get(key)
+    if fn is not None:
+        m.canvas = kd.load("Sky")["canvas"]                               # the realm's night sky, above the plate
+        fn(m)
     return m
+
+
+def dress_H1(m):
+    """The Hollow Yard in the Castle's kit: the castle's sky, far towers and viaduct; its great wall and its
+    tower at the yard's ends, the cauldron on its chains over the channel; the yard, the towers and the
+    bridge in the castle's stone; the bridge's face before the fighters and its parapet behind; the
+    wall-walk built of bridge sections, balconies for the hoardings, banners under the walk, braziers;
+    the lava and its fall poured from a dragon's mouth; the castle's battlement before it all."""
+    A, spawn = "Castle", (2.0, 0.0)
+    kd.back_sets(m, A, spawn)
+    near = kd.back_layer(m, "Castle Near")
+    kd.put(m, "deco.khc_near_tower", -1.0, -1.5, near)
+    kd.put(m, "deco.khc_near_wall", 52.0, -1.5, near)
+    kd.put(m, "deco.khc_corner_turret", 15.5, -0.5, near)                  # turrets over the yard's inner corners
+    kd.put(m, "deco.khc_tower", 40.5, -0.5, near)
+    kd.put(m, "deco.khc_cauldron_chains", 27.0, 21.0, near)               # hangs over the channel, above the walk
+    back = kd.back_layer(m, "Castle Back")
+    for x in (12, 20, 28, 36, 44):                                        # the wall-walk: bridge sections, tower to tower
+        kd.put_line(m, A, "deco.khc_bridge_section", x, 15.0, back)
+    kd.put(m, "deco.khc_bridge_parapet", 26.0, -kd.meta(A, "deco.khc_bridge_parapet")["footMeters"], back)
+    for x0, x1 in ((12, 15), (45, 48)):                                   # balconies for the hoardings
+        for h in (5.0, 10.0):
+            kd.put_line(m, A, "deco.khc_balcony", x0 - 0.5, h, back)
+    for x, tile in ((6, "deco.khc_battlement"), (48, "deco.khc_battlement")):
+        kd.put(m, tile, x, 14.9, back)                                    # crenels on the towers' tops, behind the fight
+    kd.put(m, "deco.khc_banner_4", 17.0, 8.6, back)                       # banners under the walk
+    kd.put(m, "deco.khc_banner_5", 39.0, 10.6, back)
+    for x in (5.0, 47.0):                                                 # each tower's passage framed by an arch
+        kd.put(m, "deco.khc_gateway", x, -0.2, back)
+    kd.put(m, "deco.khc_brazier", 15.5, 0.0, back)
+    kd.put(m, "deco.khc_brazier", 42.5, 0.0, back)
+    kd.swap_ground(m, lambda d, x, h: "ground.khc_walk" if d == STONE else None)
+    kd.hide(m)
+    front = kd.front_layer(m, "Castle Front")
+    kd.put_line(m, A, "deco.khc_bridge_face", 26.0, 0.0, front)           # the bridge over the lava
+    kd.put(m, "deco.khc_wall_block_5", 7.0, 10.0, front)                  # the towers' faces: a variant here and there
+    kd.put(m, "deco.khc_window_arch", 8.0, 5.8, front)
+    kd.put(m, "deco.khc_torch_c", 6.2, 6.6, front)
+    kd.put(m, "deco.khc_wall_block_6", 49.0, 6.0, front)
+    kd.put(m, "deco.khc_window_round", 50.0, 11.0, front)
+    lava = kd.front_layer(m, "Castle Lava")
+    for x in (22.0, 30.0):                                                # the channel's lava, its surface at h -1
+        kd.put(m, "deco.khc_lava", x, -5.0, lava)
+    for h in (-2.0,):
+        kd.put(m, "deco.khc_lavafall_foot", 36.0, h, lava)                # the fall: foot, middles, mouth, spout
+    for h in (0.0, 4.0, 8.0):
+        kd.put(m, "deco.khc_lavafall", 36.0, h, lava)
+    kd.put(m, "deco.khc_lavafall_top", 36.0, 12.0, lava)
+    mx, my = kd.meta(A, "deco.khc_spout_front")["mouthMeters"]
+    kd.put(m, "deco.khc_spout_front", 37.0 - mx, 14.0 + my - kd.size("deco.khc_spout_front")[1], lava)
+    kd.put(m, "deco.khc_splash", 35.0, -1.6, lava)
+    kd.sets(m, A, spawn, front=True)                                      # the battlement before it all
+
+
+def dress_L1(m):
+    """The Drowned Path in the Mire's kit: the realm's sky, the far castle and the drowned trees, the water
+    reaching back to them; the concept's huge tree at the west shore and its crooked tree at the east, a
+    lantern pole and dead swamp trees on the banks; the banks in the Mire's ground; swamp water in every
+    gap, flush with the banks, behind them; limbs and root steps drawn where the high road's one-ways are;
+    reeds and lilies at the water's edge; the reeds and stumps of the foreground."""
+    A, spawn = "Mire", (5.0, 0.0)
+    kd.back_sets(m, A, spawn)
+    near = kd.back_layer(m, "Mire Near")
+    kd.put(m, "deco.khm_near_tree", -1.0, -0.5, near)
+    kd.put(m, "deco.khm_near_tree_b", 56.5, -0.5, near)
+    for tile, x in (("deco.khm_swamp_tree_2", 12.5), ("deco.khm_swamp_tree_6", 26.0), ("deco.khm_swamp_tree_5", 36.5),
+                    ("deco.khm_swamp_tree_9", 49.0)):
+        kd.put(m, tile, x, -0.3, near)
+    kd.put(m, "deco.khm_near_lantern", 16.0, -0.5, near)
+    water = kd.back_layer(m, "Mire Water")
+    for x0, x1 in ((10, 14), (22, 26), (34, 38), (46, 50)):          # each gap: flush with the banks, behind them
+        kd.put(m, "deco.khm_water", (x0 + x1) / 2.0 - 4.0, -4.0, water)
+    kd.swap_ground(m, lambda d, x, h: "ground.khm_bank" if d == EARTH else None)
+    kd.hide(m)
+    limbs = kd.back_layer(m, "Mire Limbs")
+    for x0, x1, h, tags in kd.oneways(m):
+        if x1 - x0 <= 4.0:
+            kd.put(m, "deco.khw_root_step", (x0 + x1) / 2.0 - 2.0, h - 1.0, limbs)
+        else:
+            kd.limb_over(m, "deco.khw_limb", x0, x1, h, limbs)
+    edge = kd.front_layer(m, "Mire Water's Edge")
+    for tile, x in (("deco.khm_reeds_1", 8.6), ("deco.khm_reeds_3", 13.2), ("deco.khm_reeds_2", 25.0),
+                    ("deco.khm_low_rock", 44.6), ("deco.khm_reeds_1", 49.2)):
+        kd.put(m, tile, x, -0.35, edge)
+    for tile, x in (("deco.khm_lily_flower", 34.5), ("deco.khm_lily_pads", 46.0)):
+        kd.put(m, tile, x, -0.45, edge)
+    kd.sets(m, A, spawn, front=True)
+
+
+def dress_S1(m):
+    """The Hanging Wood in the Wood's kit: the realm's sky, the far castle on its rock and the trees of the
+    middle distance; the concept's two huge trees and lantern at the west, trees without faces, lanterns,
+    graves, stumps and mushrooms along the three flats (the haunted trees are the game's own); the path in
+    the Wood's ground; the root, the limbs over the trees and the plank drawn where their one-ways are;
+    the wood's roots before it all."""
+    A, spawn = "Wood", (3.0, 0.0)
+    kd.back_sets(m, A, spawn)
+    near = kd.back_layer(m, "Wood Near")
+    kd.put(m, "deco.khw_near_trees", -6.0, -4.5, near)
+    for tile, x, h in (("deco.khw_tree_2", 16.0, -0.3), ("deco.khw_tree_5", 37.5, 2.7), ("deco.khw_tree_8", 58.0, 5.7),
+                       ("deco.khw_tree_9", 26.0, 2.7)):
+        kd.put(m, tile, x, h, near)
+    for tile, x, h in (("deco.khw_lantern_2", 5.0, -0.2), ("deco.khw_lantern_3", 45.0, 5.8), ("deco.khw_stump_2", 19.5, -0.2),
+                       ("deco.khw_grave_3", 24.0, 2.8), ("deco.khw_grave_8", 29.0, 2.8), ("deco.khw_mushrooms_2", 41.0, 2.8)
+                       if False else ("deco.khw_candles", 41.0, 2.8), ("deco.khw_log", 49.0, 5.8),
+                       ("deco.khw_grave_10", 62.0, 5.8), ("deco.khw_stump_3", 65.0, 5.8)):
+        kd.put(m, tile, x, h, near)
+    kd.swap_ground(m, lambda d, x, h: "ground.khw_path" if d == EARTH else None)
+    kd.hide(m)
+    limbs = kd.back_layer(m, "Wood Limbs")
+    for x0, x1, h, tags in kd.oneways(m):
+        if "deck" in tags:
+            kd.put(m, "deco.khm_planks_a", x0, h - 1.0, limbs)
+            kd.put(m, "deco.khm_planks_b", x0 + 2.0, h - 1.0, limbs)
+        elif x1 - x0 <= 4.0:
+            kd.put(m, "deco.khw_root_step", (x0 + x1) / 2.0 - 2.0, h - 1.0, limbs)
+        else:
+            kd.limb_over(m, "deco.khw_limb", x0, x1, h, limbs)
+    kd.sets(m, A, spawn, front=True)
+
+
+def dress_X1(m):
+    """From Mire to Gate in all three kits, by where the player stands: the Wood's sky, far castle on its rock
+    and middle trees over the whole climb (the castle it shows is where the climb ends); the mire's banks and
+    beds in the Mire's ground with its water in the two gaps, swamp trees and reeds; the wood's path and the
+    tree's mound in the Wood's ground, faceless trees, a lantern, graves and mushrooms, the root step, limbs
+    and plank drawn where their one-ways are; the castle's rock in the hill's rock (the Hollow's, so the map
+    stays the Hollow's at its band), the outer wall in the castle's stone with its battlement, a slit window
+    and a banner, a gateway arch behind the gate's passage, balconies for the inner hoardings, a turret at
+    the rock's edge and the keep's roofs rising behind the wall; the wood's roots in front."""
+    spawn = (3.0, 0.0)
+    kd.back_sets(m, "Wood", spawn)
+    near = kd.back_layer(m, "Near")
+    for tile, x, h in (("deco.khm_swamp_tree_7", -3.0, -0.3), ("deco.khm_swamp_tree_3", 15.0, -0.3),
+                       ("deco.khw_tree_4", 22.0, -0.3), ("deco.khw_lantern_2", 33.0, -0.2), ("deco.khw_grave_6", 37.0, 3.8),
+                       ("deco.khw_tree_6", 38.5, 3.7), ("deco.khw_mushrooms", 44.0, 3.8),
+                       ("deco.khc_corner_turret", 46.0, 7.8), ("deco.khc_keep", 63.0, 7.8)):
+        kd.put(m, tile, x, h, near)
+    kd.put(m, "deco.khc_gateway", 57.0, 7.8, near)                       # behind the gate's passage
+    kd.put(m, "deco.khc_battlement", 58.0, 22.9, near)                    # the wall's crenels, behind its top
+    water = kd.back_layer(m, "Mire Water")
+    for x0, x1 in ((4, 7), (12, 16)):
+        kd.put(m, "deco.khm_water", (x0 + x1) / 2.0 - 4.0, -4.0, water)
+
+    def ground_of(d, x, h):
+        if d == EARTH:
+            return "ground.khm_bank" if x < 22 else "ground.khw_path"
+        if d == STONE:
+            return "ground.khc_walk" if h > 8 else "ground.khc_rock"
+        return None
+    kd.swap_ground(m, ground_of)
+    kd.hide(m)
+    limbs = kd.back_layer(m, "Limbs")
+    for x0, x1, h, tags in kd.oneways(m):
+        if "deck" in tags and x1 - x0 <= 3.0:
+            kd.put_line(m, "Castle", "deco.khc_balcony", x0 - 0.5, h, limbs)          # the inner hoardings
+        elif "deck" in tags:
+            kd.limb_over(m, "deco.khm_planks", x0, x1, h, limbs)
+        elif x1 - x0 <= 4.0:
+            kd.put(m, "deco.khw_root_step", (x0 + x1) / 2.0 - 2.0, h - 1.0, limbs)
+        else:
+            kd.limb_over(m, "deco.khw_limb", x0, x1, h, limbs)
+    front = kd.front_layer(m, "Front")
+    kd.put(m, "deco.khc_window_slit_b", 60.0, 16.0, front)                # on the wall's face
+    kd.put(m, "deco.khc_banner_5", 58.5, 17.0, front)
+    for tile, x in (("deco.khm_reeds_2", 5.7), ("deco.khm_reeds_3", 11.0), ("deco.khm_reeds_1", 14.8)):
+        kd.put(m, tile, x, -0.35, front)
+    kd.sets(m, "Wood", spawn, front=True)
+
+
+DRESS = {"H1": dress_H1, "L1": dress_L1, "S1": dress_S1, "X1": dress_X1}
 
 
 # ---------------------------------------------------------------------------- build

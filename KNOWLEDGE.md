@@ -200,6 +200,23 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Dressing a greybox with a painted kit — four caveats (v0.17.16, the `kh-kit` session's Part 2, landed: the Kingdom of Horror's five maps)
+
+- **A layer inserted before the battlefield re-deals its Vine Zones.** Symptom: after dressing, a seed deals other vines
+  than it did on the greybox (KhMapsCheck 3179 → 3178 checks: one seed deals one vine fewer). Rule: prove reach after
+  dressing, never before only. Why: `RuleResolver` seeds each zone's stream with its layer's index
+  (`zone:{LayerIndex}:…`), and dressing puts the sky, far and middle before the battlefield; the index is the layer's
+  place in the list, not its identity.
+- **A set laid on a map whose floor is not its concept's floor rides high or low.** Symptom: on The Hollow Yard (a 4 m
+  drop under the floor, the concept's 6 m) the castle's foreground battlement hid the bridge. Rule: `kh_dress.sets`
+  moves a set so its walking line meets the map's floor — all but the sky, which is the screen's. Why: a set's walking
+  line is `walkMeters` under its start screen's top.
+- **A plate's stretched margin shows when a tall map's camera climbs.** Symptom: the sky plate's top 3 m were its top
+  row stretched; moved or climbed, they read as streaks. Rule: reflect the plate's own clouds into its margins.
+- **Dressing a one-way needs a picture without a collider.** Symptom it would have had: a Platform tile laid over a
+  greybox one-way adds a second collider. Rule: the kit exports a Decoration twin of every platform
+  (`deco.<code>_<name>` for `platform.<code>_<name>`), and a dressing lays the twin.
+
 ### Cutting a painted kit — ten caveats (v0.17.14, the `kh-kit` session, landed: the Kingdom of Horror's kit, `Tools/realm_art/kh_kit.py`)
 
 - **A strict magenta key with a hole rule erases dark crimson.** Symptom: `vk_castle.magenta_strict` drops a pixel whose
