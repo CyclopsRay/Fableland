@@ -4,11 +4,14 @@
   "kind": "realm",
   "name": "Kingdom of Horror",
   "altNames": [
-    "Dark Wood"
+    "Hollow Castle",
+    "HollowCastle",
+    "Dark Wood",
+    "Dungeon"
   ],
   "epithet": "",
-  "summary": "Where the PumpKing lives: a dark wood that punishes haste.",
-  "description": "The Kingdom of Horror's arenas are the Dark Wood: a dark forest of traps, thickets and fog, with a castle in some maps. Guards, tanks and the patient do well here. Its capital is PumpKing's castle.",
+  "summary": "PumpKing's home, the Hollow Castle: a mire and a haunted wood below, his castle above, and a map that fights back.",
+  "description": "The Kingdom of Horror's fights are labelled the Hollow Castle. The Hollow is below: the mire and the haunted wood of its low ground and sea level, where vines grow and haunted trees stand in the way. The Castle is above: the haunted house of its high ground, crowded and low over lava, where souls fly through everything. Its capital is PumpKing's castle. Guards, tanks and the patient do well in the wood; brawlers and fire in the castle. HollowCastle, once a world of its own, has been its castle since the two became one.",
   "lore": "",
   "status": "inGame",
   "numbers": "realm:KH",
@@ -19,7 +22,7 @@
   "realmKind": "world",
   "abbr": "KH",
   "colour": "#C7333D",
-  "artMedium": "Scratchboard",
+  "artMedium": "Scratchboard below; lit realism in the castle",
   "protagonist": "PumpKing",
   "boss": "boss_pumpking",
   "miniBosses": [],
@@ -29,7 +32,7 @@
     "soul"
   ],
   "laws": [],
-  "landscape": "A dark forest of traps, thickets and fog, scratched out of black; PumpKing's castle stands on a hill.",
+  "landscape": "Low is the swamp and the forest, high the lava and the castle: a dark wood of traps, thickets and fog, scratched out of black, climbs to a crowded, dark castle lit by the lava below, where PumpKing's castle stands on its hill.",
   "subRealms": [
     "realm.kh.black_prison"
   ],
@@ -40,6 +43,7 @@
     "realm/realm.kh.black_prison"
   ],
   "sources": [
+    "KingdomOfHorror.gdd §2",
     "MapGDD.md §2, §2.2",
     "RealmStyleBible.md"
   ]

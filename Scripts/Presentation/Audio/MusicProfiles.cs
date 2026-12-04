@@ -5,8 +5,9 @@ using Fableland.Audio.Synth;
 namespace Fableland.Audio;
 
 /// <summary>
-/// Every piece of music in the game, as data (<c>Docs/Audio.gdd</c> §7.4): the eight pool
-/// worlds, Cloud Court, the VOID, and the four screens between fights. Keys stay in one
+/// Every piece of music in the game, as data (<c>Docs/Audio.gdd</c> §7.4): the seven pool
+/// worlds, the Kingdom of Horror's castle (the Hollow Castle's theme, HollowCastle's until the
+/// worlds merged in v0.17), Cloud Court, the VOID, and the four screens between fights. Keys stay in one
 /// family (D, A, E, G, C) so a character's motif and a crossfade between two screens share
 /// tones. Stems of one profile have unequal bar counts — the whole repeats only after their
 /// least common multiple. Harmony never leaves the tonic, so any alignment is consonant.
@@ -97,6 +98,9 @@ public static class MusicProfiles
             Lead(5, "guzheng gestures, half of them rests; a dizi answers", m => m.Lead(0, 0.5f, 0.85f, 2, 1.5f, ToneKind.Long, true))).Trim(2f).Loose = 0.02f;
 
         // ── HC · the Hollow Castle · lit realism · D Aeolian + tritone · 80, 6/8 ────
+        // Since v0.17 the Kingdom of Horror's castle district: a fight on a castle map is tagged
+        // HC (its tile set's Medium) and plays this; the wood keeps the Kingdom's waltz
+        // (KingdomOfHorror.gdd §2.5).
         Add("HC", "The Hollow Castle", "HC", 80f, 2, 3, "6/8",
             Bed(4, "a low saw drone under 400 Hz, lava", m =>
             {

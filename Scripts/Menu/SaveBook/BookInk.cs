@@ -48,7 +48,8 @@ public static class BookInk
     // ---------------------------------------------------------------- worlds
 
     /// <summary>A world as the book names it ("the Kingdom of Horror"); the Cloud Court, which is
-    /// not in the pool yet, by its page.</summary>
+    /// not in the pool yet, by its page; the Hollow Castle, retired into the Kingdom of Horror in
+    /// v0.17, for a save that still holds it (`KingdomOfHorror.gdd` §2.4).</summary>
     public static string WorldName(string abbr) => abbr switch
     {
         "VK" => "the Vanilla Kingdom",
