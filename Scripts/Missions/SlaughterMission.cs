@@ -10,6 +10,9 @@ namespace Fableland.Missions;
 /// fought at foe level +1, capped at 8 (report Q5, NODES §4.3). This mission OWNS the spawner
 /// (ambient trickle off) and drives waves through it. All waves cleared ⇒ the player picks a
 /// reward (+10 ATK or +10 DEF); timer expiry ⇒ Failed (survivable).
+///
+/// A wave is cleared by kills. A foe that leaves unbeaten — a soul used up on its victim
+/// (KingdomOfHorror.gdd §4: not a kill) — is owed: the mission spawns one more for its wave.
 /// </summary>
 public sealed class SlaughterMission : Mission
 {
@@ -20,6 +23,7 @@ public sealed class SlaughterMission : Mission
     private float _timer;
 
     private int _waveIndex;          // 1-based index of the wave currently live
+    private int _owed;               // wave foes that left unbeaten since the last tick
     private bool _awaitingChoice;
     private bool _chosen;
     private bool _atkChoice;
@@ -36,6 +40,7 @@ public sealed class SlaughterMission : Mission
         _timer = MissionTable.TimeLimit(nodeLevel);
 
         arena.Spawner.Enabled = false;   // mission owns spawning
+        arena.Spawner.FoeUsedUp += _ => _owed++;
         SpawnWave(1);
     }
 
@@ -50,6 +55,14 @@ public sealed class SlaughterMission : Mission
         _timer -= dt;
         if (_timer <= 0f) { Status = MissionStatus.Failed; return; }
 
+        // Before the count: a used-up soul may have been the wave's last, and it was no kill.
+        if (_owed > 0)
+        {
+            int owed = _owed;
+            _owed = 0;
+            _arena.Spawner.SpawnWave(owed, WaveLevel(_waveIndex));
+        }
+
         if (_arena.Spawner.LiveFoeCount() == 0)
         {
             if (_waveIndex >= _totalWaves) _awaitingChoice = true;   // all clear → pick reward
@@ -60,9 +73,10 @@ public sealed class SlaughterMission : Mission
     private void SpawnWave(int index)
     {
         _waveIndex = index;
-        int level = index == _totalWaves ? FinalWaveLevel(_foeLevel) : _foeLevel;
-        _arena.Spawner.SpawnWave(_waveSize, level);
+        _arena.Spawner.SpawnWave(_waveSize, WaveLevel(index));
     }
+
+    private int WaveLevel(int index) => index == _totalWaves ? FinalWaveLevel(_foeLevel) : _foeLevel;
 
     public override bool NeedsRewardChoice => _awaitingChoice && !_chosen;
     public override void ChooseReward(bool atk) { _atkChoice = atk; _chosen = true; }

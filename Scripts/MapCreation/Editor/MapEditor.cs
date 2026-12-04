@@ -90,6 +90,7 @@ public partial class MapEditor : Control
 	private OptionButton _mapTerrainSelect;
 	private SpinBox _mapCrabWeight;
 	private SpinBox _mapSeagullWeight;
+	private SpinBox _mapSoulWeight;
 	private SpinBox _mapCrabMaxY;
 	private SpinBox _mapSeagullMinY;
 
@@ -680,6 +681,9 @@ public partial class MapEditor : Control
 		_mapCrabWeight = MakeMetadataSpin(0, 1000, 60); weights.AddChild(_mapCrabWeight);
 		weights.AddChild(new Label { Text = "Seagull", CustomMinimumSize = new Vector2(64f, 0f) });
 		_mapSeagullWeight = MakeMetadataSpin(0, 1000, 40); weights.AddChild(_mapSeagullWeight);
+		// −1: the map names no soul weight, and its world's mix applies (KingdomOfHorror.gdd §7.1).
+		weights.AddChild(new Label { Text = "Soul (−1 world's)", CustomMinimumSize = new Vector2(120f, 0f) });
+		_mapSoulWeight = MakeMetadataSpin(-1, 1000, -1); weights.AddChild(_mapSoulWeight);
 		body.AddChild(weights);
 
 		body.AddChild(new Label { Text = "Foe-spawn marker row rules (−1 means no limit)" });
@@ -724,6 +728,7 @@ public partial class MapEditor : Control
 		FoeComposition composition = FindDefaultComposition(doc);
 		_mapCrabWeight.Value = composition?.CrabWeight ?? 60;
 		_mapSeagullWeight.Value = composition?.SeagullWeight ?? 40;
+		_mapSoulWeight.Value = composition?.SoulWeight ?? -1;
 		_mapCrabMaxY.Value = doc.FoeSpawnRules?.CrabMaxCellY ?? -1;
 		_mapSeagullMinY.Value = doc.FoeSpawnRules?.SeagullMinCellY ?? -1;
 		_mapAttributesDialog.PopupCentered();
@@ -748,7 +753,11 @@ public partial class MapEditor : Control
 			: _mapTerrainSelect.Selected == 2 ? CombatMapTerrain.Lowground : CombatMapTerrain.SeaLevel;
 		var afterCompositions = new List<FoeComposition>
 		{
-			new() { Level = 0, CrabWeight = (int)_mapCrabWeight.Value, SeagullWeight = (int)_mapSeagullWeight.Value },
+			new()
+			{
+				Level = 0, CrabWeight = (int)_mapCrabWeight.Value, SeagullWeight = (int)_mapSeagullWeight.Value,
+				SoulWeight = _mapSoulWeight.Value < 0 ? null : (int)_mapSoulWeight.Value,
+			},
 		};
 		var afterRules = new FoeSpawnRules
 		{
@@ -813,7 +822,7 @@ public partial class MapEditor : Control
 		var copy = new List<FoeComposition>();
 		if (source == null) return copy;
 		foreach (FoeComposition entry in source)
-			if (entry != null) copy.Add(new FoeComposition { Level = entry.Level, CrabWeight = entry.CrabWeight, SeagullWeight = entry.SeagullWeight });
+			if (entry != null) copy.Add(new FoeComposition { Level = entry.Level, CrabWeight = entry.CrabWeight, SeagullWeight = entry.SeagullWeight, SoulWeight = entry.SoulWeight });
 		return copy;
 	}
 

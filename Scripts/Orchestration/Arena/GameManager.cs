@@ -27,6 +27,8 @@ public partial class GameManager : Node2D
 {
     [Export] public PackedScene CrabScene;
     [Export] public PackedScene SeagullScene;
+    /// <summary>The soul, the spawner's third kind (KingdomOfHorror.gdd §7.1).</summary>
+    [Export] public PackedScene SoulScene;
     [Export] public PackedScene WonderCorePickupScene;
     [Export] public PackedScene ProtectCoreScene;
     [Export] public PackedScene DestroyObjectiveScene;
@@ -599,7 +601,13 @@ public partial class GameManager : Node2D
             if (entry?.Level == _nodeLevel) { selected = entry; break; }
             if (entry?.Level == 0) selected = entry;
         }
-        if (selected != null) Spawner.SetComposition(selected.CrabWeight, selected.SeagullWeight);
+        // A table that names a soul weight is the whole mix. One that names none was written before
+        // souls existed: the map's world decides (Shared/FoeMix.json) — a world with a row of its own
+        // spawns that row; any other keeps the map's crab and seagull, with no souls, as before.
+        FoeMixRow world = Balance.Load<FoeMixNumbers>(FoeMixNumbers.Path).For(_mapWorld);
+        if (selected?.SoulWeight is int soul) Spawner.SetComposition(selected.CrabWeight, selected.SeagullWeight, soul);
+        else if (world != null) Spawner.SetComposition(world.Crab, world.Seagull, world.Soul);
+        else if (selected != null) Spawner.SetComposition(selected.CrabWeight, selected.SeagullWeight);
     }
 
     private void SetupPlayer(RunState rs)
@@ -1390,6 +1398,32 @@ public partial class GameManager : Node2D
         }
         return new Vector2(x, ArenaBuilder.GroundTopY - Units.Px(0.625f));
     }
+
+    /// <summary>A soul's place (KingdomOfHorror.gdd §7.1): any enemy marker, since no terrain stops it
+    /// — the row limits never apply — save a nest kept for another foe. With no authored map, the
+    /// crab's spot on the play space.</summary>
+    public Vector2 RandomSoulSpawn(DetRandom rng)
+    {
+        if (_usingAuthoredMap && _authoredEnemySpawns.Count > 0)
+        {
+            var eligible = new System.Collections.Generic.List<CombatMapSpawnPoint>();
+            foreach (CombatMapSpawnPoint point in _authoredEnemySpawns)
+                if (IsSoulSpawn(point)) eligible.Add(point);
+            if (eligible.Count > 0) return eligible[rng.Range(0, eligible.Count - 1)].Position;
+        }
+        return new Vector2(PickSpawnX(rng), ArenaBuilder.GroundTopY - Units.Px(0.625f));
+    }
+
+    /// <summary>Whether a soul has a marker here (always, with no authored map).</summary>
+    public bool HasSoulSpawn()
+    {
+        if (!_usingAuthoredMap) return true;
+        foreach (CombatMapSpawnPoint point in _authoredEnemySpawns)
+            if (IsSoulSpawn(point)) return true;
+        return false;
+    }
+
+    private static bool IsSoulSpawn(CombatMapSpawnPoint point) => point.Foe == null || point.Foe == "soul";
 
     /// <summary>Whether this map contains at least one valid nest for crab (ground) or seagull
     /// (aerial) spawning. With no authored map the legacy Arena markers remain valid.</summary>

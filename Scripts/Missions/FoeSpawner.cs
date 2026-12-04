@@ -8,7 +8,8 @@ namespace Fableland.Missions;
 /// ticked by it; a mission configures it (on/off, cap, wave spawns). All randomness flows
 /// from a deterministic sub-stream, and every spawned foe is handed a seeded
 /// <see cref="RandomNumberGenerator"/> derived from it (C2). Crabs get their BabyCrabScene
-/// injected (C3, cyclic-resource caveat); seagulls spawn a few metres up (C1).
+/// injected (C3, cyclic-resource caveat); seagulls spawn a few metres up (C1); a soul, the third
+/// kind (KingdomOfHorror.gdd §7.1), appears at any enemy marker, which becomes its haunt.
 /// </summary>
 public sealed class FoeSpawner
 {
@@ -25,7 +26,17 @@ public sealed class FoeSpawner
     public float Interval = 4f;
     private int _crabWeight = 60;
     private int _seagullWeight = 40;
+    private int _soulWeight;
     private float _timer;
+
+    /// <summary>The weights it spawns by now (read-only, for checks and tools).</summary>
+    public int CrabWeight => _crabWeight;
+    public int SeagullWeight => _seagullWeight;
+    public int SoulWeight => _soulWeight;
+
+    /// <summary>A foe this spawner made left the fight unbeaten — a soul used up on its victim
+    /// (KingdomOfHorror.gdd §4): gone, but not a kill. A mission that counts kills owes one more.</summary>
+    public event System.Action<BaseFoe> FoeUsedUp;
     private readonly System.Collections.Generic.List<(int Count, int Level)> _deferredWaves = new();
 
     public FoeSpawner(GameManager arena, DetRandom rng)
@@ -40,11 +51,12 @@ public sealed class FoeSpawner
     /// entries retain the safe legacy 60/40 mix. Eligibility is resolved separately from map
     /// spawn markers, so a type is never generated only to discover it has no valid nest.
     /// </summary>
-    public void SetComposition(int crabWeight, int seagullWeight)
+    public void SetComposition(int crabWeight, int seagullWeight, int soulWeight = 0)
     {
-        if (crabWeight < 0 || seagullWeight < 0 || crabWeight + seagullWeight <= 0) return;
+        if (crabWeight < 0 || seagullWeight < 0 || soulWeight < 0 || crabWeight + seagullWeight + soulWeight <= 0) return;
         _crabWeight = crabWeight;
         _seagullWeight = seagullWeight;
+        _soulWeight = soulWeight;
     }
 
     /// <summary>Periodic trickle spawn (the ambient arena population).</summary>
@@ -100,6 +112,10 @@ public sealed class FoeSpawner
         if (!SpawnGateOpen) return null;
         bool crabAllowed = _arena.HasFoeSpawnFor(aerial: false);
         bool seagullAllowed = _arena.HasFoeSpawnFor(aerial: true);
+        // A mix with souls in it chooses among three; one without draws exactly as before souls
+        // existed, so no seed of a world without souls deals another foe (KingdomOfHorror.gdd §2.4).
+        if (_soulWeight > 0 && _arena.HasSoulSpawn())
+            return SpawnByWeight(level, crabAllowed ? _crabWeight : 0, seagullAllowed ? _seagullWeight : 0, _soulWeight);
         if (!crabAllowed && !seagullAllowed) return null;
         if (!crabAllowed) return SpawnSeagull(level);
         if (!seagullAllowed) return SpawnCrab(level);
@@ -108,6 +124,37 @@ public sealed class FoeSpawner
         bool crab = _rng.Range(1, total) <= _crabWeight;
         return crab ? SpawnCrab(level) : SpawnSeagull(level);
     }
+
+    /// <summary>One weighted draw among the kinds that may spawn here (weight above 0); a single
+    /// such kind spawns without a draw.</summary>
+    private BaseFoe SpawnByWeight(int level, int crab, int seagull, int soul)
+    {
+        int total = crab + seagull + soul;
+        if (total <= 0) return null;
+        if (crab == total) return SpawnCrab(level);
+        if (seagull == total) return SpawnSeagull(level);
+        if (soul == total) return SpawnSoul(level);
+        int roll = _rng.Range(1, total);
+        if (roll <= crab) return SpawnCrab(level);
+        if (roll <= crab + seagull) return SpawnSeagull(level);
+        return SpawnSoul(level);
+    }
+
+    /// <summary>A soul at any enemy marker (no terrain stops it): where it appears is its haunt.</summary>
+    public SoulFoe SpawnSoul(int level)
+    {
+        if (!SpawnGateOpen) return null;
+        if (_arena.SoulScene == null) return null;
+        var foe = _arena.SoulScene.Instantiate<SoulFoe>();
+        SeedRng(foe);
+        foe.UsedUp += OnUsedUp;
+        _arena.Entities.AddChild(foe);
+        foe.GlobalPosition = _arena.RandomSoulSpawn(_rng);
+        foe.Init(level);
+        return foe;
+    }
+
+    private void OnUsedUp(BaseFoe foe) => FoeUsedUp?.Invoke(foe);
 
     public CrabFoe SpawnCrab(int level)
     {
