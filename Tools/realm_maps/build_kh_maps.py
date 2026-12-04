@@ -497,7 +497,56 @@ def dress_S1(m):
     kd.sets(m, A, spawn, front=True)
 
 
-DRESS = {"H1": dress_H1, "L1": dress_L1, "S1": dress_S1}
+def dress_X1(m):
+    """From Mire to Gate in all three kits, by where the player stands: the Wood's sky, far castle on its rock
+    and middle trees over the whole climb (the castle it shows is where the climb ends); the mire's banks and
+    beds in the Mire's ground with its water in the two gaps, swamp trees and reeds; the wood's path and the
+    tree's mound in the Wood's ground, faceless trees, a lantern, graves and mushrooms, the root step, limbs
+    and plank drawn where their one-ways are; the castle's rock in the hill's rock (the Hollow's, so the map
+    stays the Hollow's at its band), the outer wall in the castle's stone with its battlement, a slit window
+    and a banner, a gateway arch behind the gate's passage, balconies for the inner hoardings, a turret at
+    the rock's edge and the keep's roofs rising behind the wall; the wood's roots in front."""
+    spawn = (3.0, 0.0)
+    kd.back_sets(m, "Wood", spawn)
+    near = kd.back_layer(m, "Near")
+    for tile, x, h in (("deco.khm_swamp_tree_7", -3.0, -0.3), ("deco.khm_swamp_tree_3", 15.0, -0.3),
+                       ("deco.khw_tree_4", 22.0, -0.3), ("deco.khw_lantern_2", 33.0, -0.2), ("deco.khw_grave_6", 37.0, 3.8),
+                       ("deco.khw_tree_6", 38.5, 3.7), ("deco.khw_mushrooms", 44.0, 3.8),
+                       ("deco.khc_corner_turret", 46.0, 7.8), ("deco.khc_keep", 63.0, 7.8)):
+        kd.put(m, tile, x, h, near)
+    kd.put(m, "deco.khc_gateway", 57.0, 7.8, near)                       # behind the gate's passage
+    kd.put(m, "deco.khc_battlement", 58.0, 22.9, near)                    # the wall's crenels, behind its top
+    water = kd.back_layer(m, "Mire Water")
+    for x0, x1 in ((4, 7), (12, 16)):
+        kd.put(m, "deco.khm_water", (x0 + x1) / 2.0 - 4.0, -4.0, water)
+
+    def ground_of(d, x, h):
+        if d == EARTH:
+            return "ground.khm_bank" if x < 22 else "ground.khw_path"
+        if d == STONE:
+            return "ground.khc_walk" if h > 8 else "ground.khc_rock"
+        return None
+    kd.swap_ground(m, ground_of)
+    kd.hide(m)
+    limbs = kd.back_layer(m, "Limbs")
+    for x0, x1, h, tags in kd.oneways(m):
+        if "deck" in tags and x1 - x0 <= 3.0:
+            kd.put_line(m, "Castle", "deco.khc_balcony", x0 - 0.5, h, limbs)          # the inner hoardings
+        elif "deck" in tags:
+            kd.limb_over(m, "deco.khm_planks", x0, x1, h, limbs)
+        elif x1 - x0 <= 4.0:
+            kd.put(m, "deco.khw_root_step", (x0 + x1) / 2.0 - 2.0, h - 1.0, limbs)
+        else:
+            kd.limb_over(m, "deco.khw_limb", x0, x1, h, limbs)
+    front = kd.front_layer(m, "Front")
+    kd.put(m, "deco.khc_window_slit_b", 60.0, 16.0, front)                # on the wall's face
+    kd.put(m, "deco.khc_banner_5", 58.5, 17.0, front)
+    for tile, x in (("deco.khm_reeds_2", 5.7), ("deco.khm_reeds_3", 11.0), ("deco.khm_reeds_1", 14.8)):
+        kd.put(m, tile, x, -0.35, front)
+    kd.sets(m, "Wood", spawn, front=True)
+
+
+DRESS = {"H1": dress_H1, "L1": dress_L1, "S1": dress_S1, "X1": dress_X1}
 
 
 # ---------------------------------------------------------------------------- build
