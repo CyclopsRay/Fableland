@@ -214,3 +214,49 @@ battlefield objects (only `draw: none` added), the same cells, the same Vine Zon
 | The Hanging Wood (S1) | the Wood | the Wood's sky, far castle on its rock, middle trees; the concept's two huge trees and lantern at the west; four faceless tree variants, two lanterns, graves, stumps, a log and candles along the three flats (the haunted trees are the game's own); the path and the trees' mounds in `ground.khw_path`; the root step, the three limbs over the trees and the 4 m plank drawn on their one-ways; the wood's roots in front | `kh_hanging_wood_whole.jpg`, `_play.jpg` (the middle tree under its limb), `_west.jpg` (the spawn and the first tree) |
 | PumpKing's Castle (B1) | the Wood (arrival, terraces), the Castle (the rest) | the castle's sky, far towers and viaduct; faceless trees and a grave on the arrival strip, a lantern on each riser; the strip, the west wall and the terraces in `ground.khw_path`, the old ramp blocks swapped for the Wood's own `ground.khw_slope` (same 4 × 4 block, same collider); the bailey, the gatehouse, the tall tower and the keep's wall in `ground.khc_walk`; curtain walls of wall blocks with battlements and three variants, the keep's cone roofs rising over them, a corner turret, a gateway arch behind the gate's passage, banners, braziers, windows and a torch on the towers' faces; the kit's timber hoarding laid over each old plank (they keep their colliders) and a balcony beside the top one; the wood's roots in front. Built by `_castle_dress`, a 1 m edit after the gatehouse in `build_maps.py`; the old Dark Wood pictures are gone, its bramble (a soft volume, a collider) stays as drawn | `horror_pumpkings_castle_whole.jpg`, `_arrival.jpg`, `_gate.jpg` (the gate's vine under the gatehouse), `_tower.jpg` (the ladder of hoardings) |
 | From Mire to Gate (X1) | all three, by where the player stands | the Wood's sky, far castle on its rock and middle trees over the whole climb; the mire (x < 22): banks and beds in `ground.khm_bank`, water in its two gaps, swamp trees, reeds; the wood (22–46): path and mound in `ground.khw_path`, faceless trees, a lantern, a grave, mushrooms, the root step, two limbs and the plank drawn on their one-ways; the castle (46–72): the rock in `ground.khc_rock` (the Hollow's set: the map stays the Hollow's, at sea level), the outer wall in `ground.khc_walk` (60 cells) with its battlement, a slit window and a banner, a gateway arch behind the gate's passage, balconies for the inner hoardings, a turret at the rock's edge and the keep rising behind the wall; the wood's roots in front | `kh_mire_to_gate_whole.jpg`, `_play.jpg` (the wall, its gate's vine, the plank up), `_mire.jpg` (the spawn in the mire) |
+
+The kit maps are named by the scheme now ("Hollow Castle · Kit: the Castle", "… the Mire", "… the Wood"); the
+Mire's kit map shows its back water.
+
+### What could not be dressed, and why
+
+- **The game's own obstacles** (vines, haunted trees, pumpkins, souls) keep their greybox drawing, as the brief says.
+- **Old tiles that carry colliders stay as drawn where nothing covers them:** PumpKing's Castle's bramble (a soft
+  volume) in the arrival corner. Its planks and balcony are covered by the kit's timber; their colliders are theirs.
+- **No near-water mirror in The Drowned Path or From Mire to Gate:** the gaps are 3–4 m and the mirror module is 8 m;
+  laid there it would mirror over the banks. The water lies behind the banks, flush.
+- **The far layers cannot take turns by district:** at parallax 0.06 a far layer moves 2 m across a 72 m map, so
+  From Mire to Gate shows the Wood's far castle and middle trees over the whole climb.
+- **Big plain masonry:** PumpKing's bailey is a solid block 60 × 24 m of one masonry (its cells go down to the floor);
+  the variants sit on the curtains and towers, not on it. The Hollow Yard's bridge cells show their masonry through
+  the bridge face's arch above the lava.
+
+### Caveats for KNOWLEDGE.md (Part 2)
+
+11. **A layer inserted before the battlefield re-deals its Vine Zones.** `RuleResolver` seeds each zone's stream with
+    its layer's index (`zone:{LayerIndex}:…`); dressing puts the sky, far and middle before the battlefield (as the
+    greybox hand-off asks), so a seed deals other vines than it did on the greybox. KhMapsCheck still proves every
+    seed (3179 → 3178 checks: one seed deals one vine fewer). Rule: prove reach after dressing, never before only.
+    Why: the index is the layer's place in the list, not its identity.
+12. **A set laid on a map whose floor is not its concept's floor rides high or low.** The set's walking line is
+    `walkMeters` under its start screen's top; on The Hollow Yard (a 4 m drop, the concept's 6 m) the castle's
+    foreground battlement hid the bridge. Rule: `kh_dress.sets` moves the set so its walking line meets the map's
+    floor — all but the sky, which is the screen's.
+13. **A plate's stretched margin shows when a tall map's camera climbs.** The sky plate's top 3 m were its top row
+    stretched; moved or climbed, they read as streaks. Rule: reflect the plate's own clouds into its margins.
+14. **Dressing a one-way needs a picture without a collider.** A Platform tile laid over a greybox one-way adds a
+    second collider; the kit exports a Decoration twin of every platform for that.
+
+### Checks (Part 2, on the last commit's tree; scratch HOME, one at a time, the boss check alone at the end)
+
+`dotnet build`: 0 warnings, 0 errors. `MapCreation/MapContentCheck`: OK (5450 checks, 548 tile kinds; "district hc
+high-ground"). `MapCreation/KhMapsCheck`: OK (3178 checks, unedited; see caveat 11). `Obstacles/ObstacleCheck`: OK (304).
+`Run/RealmCheck`: OK (44). `MapCreation/ObjectEditorCheck`: OK (111). `Testing/TestingCheck`: OK (90).
+`Run/RunWalkCheck`: OK (2142 checks, 7 worlds). `Bosses/BossFightCheck` (alone): OK (500 checks, 13 bosses).
+
+### Open (Part 2)
+
+- For the lead or the owner: the far layers of From Mire to Gate (the Wood's over the whole climb); the bramble's old
+  art in PumpKing's Castle; variants on the bailey's foundation; the music of PumpKing's fight is now the Hollow
+  Castle's (its cells are mostly the castle's), as the lead asked.
+- The vines', trees', pumpkins' and souls' sprites are another session's.
