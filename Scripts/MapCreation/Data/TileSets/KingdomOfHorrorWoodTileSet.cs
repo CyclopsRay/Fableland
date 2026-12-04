@@ -82,5 +82,6 @@ internal static class KingdomOfHorrorWoodTileSet
         yield return RealmTiles.Platform(Set, Dir, "platform.khw_root_step", "Wood Root Step", 4, 1, "#A4E19F", "platform_khw_root_step");
         yield return RealmTiles.Deco(Set, Dir, "deco.khw_root_step", "Wood Root Step (picture)", 4, 1, "#A4E19F", "deco_khw_root_step");
         yield return RealmTiles.Ground(Set, Dir, "ground.khw_path", "Wood Path Earth", "#1E272C", "ground_khw_path", "terrain.khw_path");
+        yield return RealmTiles.Slope(Set, Dir, "ground.khw_slope", "Wood Path Slope", run: 4, rise: 2, solidRows: 2, "#1E272C", "ground_khw_slope", "terrain.khw_path");
     }
 }

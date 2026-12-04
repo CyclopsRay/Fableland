@@ -916,6 +916,7 @@ def horror_pumpkings_castle():
     fg.put("deco.kh_fireflies", 8, 30)
     m.metres(_castle_gatehouse)
     fg.put("deco.kh_fireflies", 24, 22)
+    m.metres(_castle_dress)
     return m.finish()
 
 
@@ -1025,6 +1026,76 @@ def _castle_gatehouse(doc):
     # No painted gate behind the passage (the lead, v0.17.9): seen through an open passage it read as shut doors.
     metre_put(metre_layer(doc, "Lights"), "deco.kh_balustrade", x0, top - 2)
     metre_put(metre_layer(doc, "Foreground"), "deco.kh_window", x0 + 4, top + 2)   # over solid wall
+
+
+def _castle_dress(doc):
+    """PumpKing's Castle dressed in the Kingdom of Horror's kit (KingdomOfHorrorMaps.gdd §3 B1, `Tools/realm_maps/
+    kh_dress.py`): the castle's sky, far towers and viaduct; the arrival strip and the terraces in the Wood's ground
+    (its ramp block for the old one, cell for cell), faceless trees and lanterns up the climb; the bailey, the
+    gatehouse, the towers and the keep in the castle's stone, curtain walls of wall blocks with battlements, the
+    keep's cone roofs rising behind, a gateway arch behind the gate's passage, banners, braziers, windows; the
+    wood's roots in front. The old Dark Wood pictures go; no collider, obstacle, marker or cell is added, moved
+    or removed (the battlefield's cells change kind only). h 0 is the wood's floor (row 76); the bailey is h 24."""
+    import kh_dress as kd
+    from mapkit import ObjectMap
+    om = ObjectMap(doc["Id"], doc["Name"], "KH", 120, 84, bottom=-8)
+    om.field()
+    spawn = (15.0, 0.0)
+    back = kd.sets(om, "Castle", spawn)
+    near = kd.kit_layer(om, "Castle Near")
+    for x, tile in ((-2.0, "deco.khw_tree_3"), (17.0, "deco.khw_tree_7"), (8.0, "deco.khw_tree_9")):
+        kd.put(om, tile, x, -0.3, near)
+    for k, tile in enumerate(("deco.khw_lantern_2", "deco.khw_lantern_iron", "deco.khw_lantern_3", "deco.khw_candles")):
+        kd.put(om, tile, 32.0 + 6 * k - (1.0 if k in (0, 2) else 0.0), 6.0 * (k + 1) - 0.2, near)   # one on each riser
+    kd.put(om, "deco.khw_grave_4", 22.0, -0.2, near)
+    kd.put(om, "deco.khc_keep", 101.0, 44.0, near)                         # the keep's roofs over the curtain
+    kd.put(om, "deco.khc_corner_turret", 53.5, 23.8, near)
+    kd.stack(om, "deco.khc_wall_block", 70, 22, 4, 2, near)               # the curtain between the towers
+    kd.row(om, "deco.khc_battlement", 70, 88, 29.9, near)
+    kd.stack(om, "deco.khc_wall_block", 98, 22, 3, 6, near)               # and between the tall tower and the keep
+    kd.row(om, "deco.khc_battlement", 98, 112, 45.9, near)
+    for tile, x, h in (("deco.khc_wall_block_2", 74.0, 22.0), ("deco.khc_wall_block_4", 102.0, 30.0),
+                       ("deco.khc_wall_block_6", 106.0, 38.0)):
+        kd.put(om, tile, x, h, near)                                       # variants here and there on the curtains
+    kd.put(om, "deco.khc_gateway", 61.0, 23.8, near)                       # behind the gate's passage
+    kd.put(om, "deco.khc_banner_4", 77.0, 24.0, near)
+    kd.put(om, "deco.khc_banner_5", 104.0, 40.0, near)
+    for x in (73.0, 84.0):
+        kd.put(om, "deco.khc_brazier", x, 24.0, near)
+    front = kd.kit_layer(om, "Castle Front", role="closeview")
+    for tile, x, h in (("deco.khc_window_slit_b", 64.0, 31.0), ("deco.khc_wall_block_3", 61.0, 34.0),
+                       ("deco.khc_window_arch", 92.0, 40.0), ("deco.khc_window_barred", 92.0, 30.0),
+                       ("deco.khc_wall_block_7", 89.0, 44.5), ("deco.khc_window_round", 115.0, 33.0),
+                       ("deco.khc_window_shutter", 115.0, 54.0), ("deco.khc_torch_c", 113.0, 26.5),
+                       ("deco.khc_wall_block_5", 113.0, 62.0)):
+        kd.put(om, tile, x, h, front)
+    # the old Dark Wood planks and balcony keep their colliders; the kit's timber is laid over each (its deck on
+    # their walking line): the 6 m hoarding over a 6 m plank, a hoarding and a balcony over the 8 m balcony
+    for x, h in ((82.0, 30.0), (82.0, 36.0), (82.0, 42.0), (82.0, 48.0), (70.0, 29.0), (70.0, 34.0), (80.0, 52.0)):
+        kd.put(om, "deco.khc_hoarding", x, h - kd.size("deco.khc_hoarding")[1], front)    # a twin: its deck is its top
+    kd.put_line(om, "Castle", "deco.khc_balcony", 84.5, 52.0, front)
+    fore = kd.sets(om, "Wood", spawn, front=True)
+
+    def layer_json(layer):
+        d = layer.to_json()
+        objs = om._objects.get(layer)
+        if objs:
+            d["Objects"] = objs
+        return d
+
+    old = {"Moon", "Far Wood", "Trees", "Castle Front", "Wood", "Lights", "Foreground"}
+    kept = [l for l in doc["Layers"] if l["Name"] not in old]
+    field = next(l for l in kept if l["Role"] == "battlefield")
+    at = kept.index(field)
+    doc["Layers"] = ([layer_json(l) for l in back + [near]] + kept[:at + 1] + [layer_json(front)]
+                     + kept[at + 1:] + [layer_json(l) for l in fore])
+    swap = {"ground.kh_slope": "ground.khw_slope", "ground.kh_stone": "ground.khc_walk"}
+    for t in field["Tiles"]:
+        if t["DefId"] == "ground.kh_earth":
+            t["DefId"] = "ground.khw_path" if t["X"] < 52 else "ground.khc_walk"     # the wood, then the bailey
+        elif t["DefId"] in swap:
+            t["DefId"] = swap[t["DefId"]]
+    doc["Canvas"]["Color"] = kd.load("Sky")["canvas"]
 
 
 MAPS = [starfield_long_horizon, wulin_bamboo_sea, dungeon_hollow_gaol, ghost_town_main_street, cloud_court_heavens,

@@ -1,0 +1,20 @@
+{
+  "id": "ground.khw_slope",
+  "displayName": "Wood Path Slope",
+  "role": "Ground",
+  "footprint": {
+    "w": 4,
+    "h": 4
+  },
+  "fillFootprint": false,
+  "autotileGroup": "terrain.khw_path",
+  "prompt": "Kingdom of Horror, the wood district: a mossy earth path climbing between huge dead trees. SUBJECT: a block of the same ground whose top is a ramp rising to the right, one cell in two, its cap sheared up the ramp; solid below. Joins end to end into one slope.",
+  "source": "KHC-KH-WOOD-WALK",
+  "model": "GPT Image 2.5. The Castle's seven sheets on Tripo Studio web (its last 140 credits, 20 a picture, 2026-12-04); the other eighteen through OpenAI's API (sunburst; xhigh for the eleven in-place layer runs, high for the seven free sheets): $1.26 of the owner's $5.",
+  "layer": "Battlefield+Front",
+  "concept": "KHC-KH-WOOD-A",
+  "pipeline": "Tools/realm_art/kh_kit.py",
+  "cellMeters": 1,
+  "tileSet": "kh",
+  "kit": "Wood"
+}

@@ -112,7 +112,8 @@ DISTRICTS = {
         standing=(), ground_spans=((0, FW),), band_walk=False,
         what="the wood district: a mossy earth path climbing between huge dead trees",
         near_names=("near_trees", "near_lantern"),
-        ground=dict(id="ground.khw_path", name="Wood Path Earth", body="earth", seed=3301),
+        ground=dict(id="ground.khw_path", name="Wood Path Earth", body="earth", seed=3301,
+                    slope=dict(id="ground.khw_slope", name="Wood Path Slope")),   # the terraces' ramp block
     ),
 }
 
@@ -1606,6 +1607,25 @@ def write_platform(d: "District", tile, name, canvas, size, subject, sheet) -> s
     return f'yield return RealmTiles.Platform(Set, Dir, "{tile}", "{name}", {w}, {h}, "{colour}", "{stem}");'
 
 
+def write_slope(d: "District", spec: dict, atlas: np.ndarray, colour: str) -> str:
+    """A ramp block of the ground (`RealmStyleBible.md` §2.3a): 4 x 4 m, its top rising one cell in two across
+    its upper half over two solid rows, the cap sheared up the ramp; the shape of the realm's old ramp block, so
+    a map's ramp is swapped cell for cell (`vk_grounds.slope_block`)."""
+    import vk_grounds as G
+    sl = spec["slope"]
+    block = G.slope_block(atlas, spec["seed"] + 20)
+    stem = sl["id"].replace(".", "_")
+    path = C.save_fill(block, REALM, "Ground", stem)
+    group = "terrain." + spec["id"].split(".", 1)[1]
+    C.write_manifest(path, sl["id"], sl["name"], "Ground", 4, 4,
+                     f"Kingdom of Horror, {d.t['what']}. SUBJECT: a block of the same ground whose top is a ramp rising to "
+                     "the right, one cell in two, its cap sheared up the ramp; solid below. Joins end to end into one slope.",
+                     autotile_group=group, extra=dict(provenance(d.t["walk"]), cellMeters=1, tileSet=spec.get("set", d.t["set"]),
+                                                      kit=d.t["area"]))
+    return (f'yield return RealmTiles.Slope(Set, Dir, "{sl["id"]}", "{sl["name"]}", run: 4, rise: 2, solidRows: 2, '
+            f'"{colour}", "{stem}", "{group}");')
+
+
 def write_ground(d: "District", spec: dict, atlas: np.ndarray, body: np.ndarray) -> str:
     stem = spec["id"].replace(".", "_")
     atlas_path = C.save_fill(atlas, REALM, "Ground", stem + "_atlas")
@@ -1713,6 +1733,9 @@ def export(ds, sky, grounds) -> dict:
             if gd is d:
                 bd.extra_defs.append(write_ground(d, spec, atlas, body))
                 keep.update({gid.replace(".", "_"), gid.replace(".", "_") + "_atlas"})
+                if spec.get("slope"):
+                    bd.extra_defs.append(write_slope(d, spec, atlas, hexc(body[..., :3].reshape(-1, 3).mean(axis=0))))
+                    keep.add(spec["slope"]["id"].replace(".", "_"))
         clean_own((f"platform_{d.code}_",), C.TILES_ROOT / REALM / "Platform", keep)
         clean_own((f"ground_{d.code}_",), C.TILES_ROOT / REALM / "Ground", keep)
         cx, cy, _ = sky["concept_moons"][key]
