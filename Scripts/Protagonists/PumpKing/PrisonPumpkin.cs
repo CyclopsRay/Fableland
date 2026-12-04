@@ -11,6 +11,11 @@ using Godot;
 /// blast, so it needs no collision layers and fights for whichever side grew it. Its look (v0.15):
 /// a small jack-o'-lantern of his own — his head's first still — spinning as it flies; its vine
 /// and its split are still drawn in code. TODO(art): the prison's own pumpkins (PumpKing.gdd).
+///
+/// The same pumpkin grows on a haunted vine (KingdomOfHorror.gdd §6): the vine hands it its own
+/// grow time (the ripening), may aim it when it ripens (<see cref="AimOnRipe"/>), keeps its ground
+/// test off its own body (<see cref="IgnoreSolids"/>) and takes it back unripe when it is cut down
+/// (<see cref="Wither"/>). The prison sets none of these, so his ultimate plays as it always did.
 /// </summary>
 public partial class PrisonPumpkin : Node2D
 {
@@ -41,6 +46,14 @@ public partial class PrisonPumpkin : Node2D
     private Node2D _thrower;
     private bool _begun;
     private bool _done;
+    private bool _launched;
+
+    /// <summary>Called once, as it ripens: given the launch it was grown with, returns the one it
+    /// flies with (a haunted vine's Aim, KingdomOfHorror.gdd §5.5). Null: it flies as grown.</summary>
+    public System.Func<Vector2, Vector2> AimOnRipe { get; set; }
+
+    /// <summary>Bodies its ground test ignores — the vine it grew on, so it can leave it. Null: none.</summary>
+    public Godot.Collections.Array<Rid> IgnoreSolids { get; set; }
 
     private const float FadeSeconds = 0.25f;
 
@@ -81,6 +94,15 @@ public partial class PrisonPumpkin : Node2D
             _grow -= dt;
             QueueRedraw();
             if (_grow > 0f) return;
+        }
+        if (!_launched)
+        {
+            _launched = true;
+            if (AimOnRipe != null)
+            {
+                _velocity = AimOnRipe(_velocity);
+                _spin = (_velocity.X >= 0f ? 1f : -1f) * Mathf.Abs(_spin);
+            }
         }
 
         _age += dt;
@@ -126,6 +148,7 @@ public partial class PrisonPumpkin : Node2D
         uint mask = 1u << (Units.LayerGround - 1);
         if (_velocity.Y > 0f) mask |= 1u << (Units.LayerPlatform - 1);
         var query = PhysicsRayQueryParameters2D.Create(from, to + (to - from).Normalized() * Radius, mask);
+        if (IgnoreSolids != null) query.Exclude = IgnoreSolids;
         Godot.Collections.Dictionary hit = space.IntersectRay(query);
         if (hit.Count == 0) return false;
         at = (Vector2)hit["position"];
@@ -138,6 +161,15 @@ public partial class PrisonPumpkin : Node2D
         CueBus.EmitAt(_cueOwner, "ult.pumpkin.splat", GlobalPosition, null, _side, size: Radius,
             direction: _velocity.Normalized(), ownerClass: _cueClass);
         Finish();
+    }
+
+    /// <summary>Taken off its vine while still growing (the vine was cut down, KingdomOfHorror.gdd
+    /// §5.4): it never fires, harms nobody and raises nothing. A pumpkin already flying flies on.</summary>
+    public void Wither()
+    {
+        if (!Growing) return;
+        _done = true;
+        QueueFree();
     }
 
     private void Finish()

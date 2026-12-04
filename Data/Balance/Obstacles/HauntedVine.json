@@ -1,0 +1,40 @@
+{
+  "_about": "The haunted vine, an obstacle of the Kingdom of Horror's maps (KingdomOfHorror.gdd §5): not a foe — no kill count, no drops, outside the foe cap — but a target on the Foe side with the fight's foe level. HP and damage are at level 1, before defence; Shared/FoeLevels.json scales them (HP, ATK, and SPD on its growth), says when Fruit and Aim unlock, and evolves it 25 s after it starts to grow. The map sets each vine's root, direction, length, thickness, speed and whether it is grown; the limits and the speeds are here.",
+  "id": "HauntedVine",
+  "kind": "obstacle",
+  "body": {
+    "hp": 60,
+    "_hpNote": "One pool for the whole vine; a crab has 70.",
+    "restSec": 8,
+    "_restNote": "the owner, 2026-12-04: \"It grows back\". Cut down, it is a harmless stump this long, then it grows again from nothing at its own speed, its level and its evolution starting over.",
+    "minLengthM": 2,
+    "maxLengthM": 12,
+    "minThicknessM": 1,
+    "maxThicknessM": 3,
+    "burnDamagePerSec": 14,
+    "_burnNote": "The crab's: the design names none, and a burn hurts it like any enemy (kh-vines, 2026-12-04)."
+  },
+  "growth": {
+    "_about": "The map names a speed (slow, medium, fast); a vine grows along its direction until it meets solid ground or its full length, and never into a body.",
+    "slowMps": 0.5,
+    "mediumMps": 1.5,
+    "fastMps": 4
+  },
+  "touch": {
+    "_about": "Whoever of the player's side touches it, or is in its way as it grows, is struck and shoved away from it; at most once per cooldownSec on one body. A crab's touch: 18, 8.125 m/s, 0.25 s.",
+    "damage": 15,
+    "knockbackMps": 8,
+    "stunSec": 0.3,
+    "cooldownSec": 0.9
+  },
+  "skill1": {
+    "_about": "Fruit (level 4+): a pumpkin grows on a vine that has stood uncut for uncutSec, ripens in plain sight for ripenSec (cut the vine then and it never fires), and is shot in a random direction; then one more every everySec while the vine stands. The pumpkin is PumpKing's (Protagonists/PumpKing ult.pumpkins: size, speed, damage, life), its damage × the vine's ATK.",
+    "uncutSec": 10,
+    "ripenSec": 3,
+    "everySec": 6
+  },
+  "skill2": {
+    "_about": "Aim (level 6+): the ripe pumpkin is thrown on an arc at the nearest enemy fighter within rangeM; with nobody in range it flies at random.",
+    "rangeM": 20
+  }
+}

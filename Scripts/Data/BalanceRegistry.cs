@@ -13,8 +13,8 @@ public sealed record FoeNumbersRow(string Id, string FoeClass, string ScenePath,
 
 /// <summary>
 /// Every numeric file, from the registries that name them (T60 §2, §7): the shared files, each
-/// protagonist's (<see cref="CharacterTable.Protagonists"/>), each foe's (<see cref="Foes"/>) and
-/// each boss's (<see cref="BossTable"/>). <c>BalanceCheck</c> loads every one through its type and
+/// protagonist's (<see cref="CharacterTable.Protagonists"/>), each foe's (<see cref="Foes"/>), each
+/// boss's (<see cref="BossTable"/>) and each obstacle's (<see cref="Obstacles"/>). <c>BalanceCheck</c> loads every one through its type and
 /// fails on a file no entry names; the dictionary reads their trees through <c>Balance.Raw</c>.
 /// </summary>
 public static class BalanceRegistry
@@ -31,6 +31,14 @@ public static class BalanceRegistry
     public static readonly IReadOnlyList<FoeNumbersRow> FoeBosses = new FoeNumbersRow[]
     {
         new("boss_crab", "BossCrab", "res://Scenes/Missions/BossCrab.tscn", BossCrabNumbers.Path, typeof(BossCrabNumbers)),
+    };
+
+    /// <summary>The map's obstacles (KingdomOfHorror.gdd §5): targets on the Foe side that are not foes — no
+    /// kill count, no drops, outside the foe cap. Each class names its file in its <c>NumbersPath</c>.</summary>
+    public static readonly IReadOnlyList<BalanceEntry> Obstacles = new BalanceEntry[]
+    {
+        new(HauntedVineNumbers.Path, typeof(HauntedVineNumbers), "obstacle", "HauntedVine"),
+        new(HauntedTreeNumbers.Path, typeof(HauntedTreeNumbers), "obstacle", "HauntedTree"),
     };
 
     public static IReadOnlyList<BalanceEntry> All
@@ -50,6 +58,7 @@ public static class BalanceRegistry
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "boss", row.Id));
             foreach (FoeNumbersRow row in FoeBosses)
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "boss", row.Id));
+            all.AddRange(Obstacles);
             return all;
         }
     }

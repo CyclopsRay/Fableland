@@ -1,0 +1,16 @@
+{
+  "_about": "The haunted tree (KingdomOfHorror.gdd §5.3): the haunted vine with a tree's body. It is tall from the start — its trunk blocks the way; its crown is only picture — and its pumpkins hang in its crown. Cut down, it rests restSec and rises again over trunk.riseSec. Values not listed come from Obstacles/HauntedVine.",
+  "id": "HauntedTree",
+  "kind": "obstacle",
+  "basedOn": "Obstacles/HauntedVine",
+  "body": {
+    "hp": 180,
+    "restSec": 20
+  },
+  "trunk": {
+    "widthM": 2,
+    "heightM": 8,
+    "riseSec": 5,
+    "_riseNote": "The destroyable tree the old Dark Wood brief asked for (TBD #25)."
+  }
+}
