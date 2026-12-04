@@ -12,7 +12,7 @@ its backdrop. Written by `Tools/style_exploration/realm_homes.py`; the facts are
 | **HollowCastle** — Dungeon (`HC`) | [`HollowCastle/`](HollowCastle/README.md) | **HC-C** — dark fairy-tale gouache | [`HC-C.jpg`](HollowCastle/concept/HC-C.jpg) | 7 | 0 |
 | **TheDeserted** — Ghost Town (`TD`) | [`TheDeserted/`](TheDeserted/README.md) | **TD-C** — toy theatre | [`TD-C.jpg`](TheDeserted/concept/TD-C.jpg) | 7 | 0 |
 | **Palace of LOOING** — Loong's Nest 龙宫 (`PL`) | [`PalaceOfLoong/`](PalaceOfLoong/README.md) | **PL-A** — gongbi, fine line and heavy colour 工笔重彩 | [`PL-A.jpg`](PalaceOfLoong/concept/PL-A.jpg) | 2 | 0 |
-| **Kingdom of Horror** — Dark Wood (`KH`) | [`KingdomOfHorror/`](KingdomOfHorror/README.md) | **KH-C** — silhouette shadow theatre | [`KH-C.jpg`](KingdomOfHorror/concept/KH-C.jpg) | 6 | 5 |
+| **Kingdom of Horror** — Dark Wood (`KH`) | [`KingdomOfHorror/`](KingdomOfHorror/README.md) | **KH-C** — silhouette shadow theatre | [`KH-C.jpg`](KingdomOfHorror/concept/KH-C.jpg) | 6 | 30 |
 | **The Forgotten** — Forgotten City (`TF`) | [`TheForgotten/`](TheForgotten/README.md) | **TF-B** — lush modern pixel art | [`TF-B.jpg`](TheForgotten/concept/TF-B.jpg) | 6 | 0 |
 | **Cloud Court** — the Palace of LOOING's sky district (`CC`) | [`CloudCourt/`](CloudCourt/README.md) | **CC-B** — embroidered silk | [`CC-B.jpg`](CloudCourt/concept/CC-B.jpg) | 6 | 0 |
 | **The overworld** — the run map (`OW`) | [`Overworld/`](Overworld/README.md) | **OW-B** — torn storybook pages | [`OW-B.jpg`](Overworld/concept/OW-B.jpg) | 6 | 0 |

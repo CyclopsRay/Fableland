@@ -199,3 +199,55 @@ deals 15; the Kingdom's maps spawn crab 50, soul 50; two hoardings (5 m, 10 m) i
 3. The lead paints: one sheet of four concept directions for the owner's pick, the full concept of each area for their
    approval, then layers and piece sheets; Tripo's 12 pictures first, then the API within the limit they set.
 4. Each piece lands as its own v0.17.x with the checks.
+
+## 7. The second round (2026-12-04 evening): merge, greyboxes, the painted kit
+
+The owner, after the map-pool document: **"Let's do it. Also apply the art assets to the map"**. The 5-hour usage window
+had reset. Started, each an Opus 5.5 session in its own worktree from the lead branch at v0.17.10, unversioned commits:
+- **`kh-merge`** — `local_d1517da1-3650-4e48-92b6-34bbc7187e0a`, branch `claude/kh-merge-850228`: §5's brief.
+- **`kh-greybox`** — `local_9c8c170c-b706-4e35-8ac8-f9f64390640f`, branch `claude/kh-greybox-a8c61f`: the four maps of
+  `Docs/KingdomOfHorrorMaps.gdd` §3 as `Maps/kh_drowned_path.json`, `kh_hanging_wood.json`, `kh_hollow_yard.json`,
+  `kh_mire_to_gate.json`, built by a new `Tools/realm_maps/build_kh_maps.py` (geometry per map, an empty dressing step).
+- **`kh-kit`** — started after v0.17.11 (the pictures and the recipe had to be on its branch). Its brief, word for word:
+
+> Cut the Kingdom of Horror's paintings into its kit, and later dress its maps with it. The lead directs the look: you write the code that cuts, and you show every result as a picture.
+>
+> **Read first, and only these:** `CLAUDE.md`; `Docs/Art/RealmRepaintPipeline.md` §10 (the method, all of it) and §7 (looking in the engine); `Docs/KingdomOfHorrorMaps.gdd` §2 and §4 (this realm's rules for maps and art) and §3 (what each map is made of: your parts list); `Docs/Art/RealmStyleBible.md` §2 and §8 (what a tile and a map must obey); the recipe `Tools/realm_art/kh_layers_prompts.json` (every sheet's `layer` and `what`); the worked examples `Tools/realm_art/vk_town.py`, `vk_castle.py`, `vk_areas.py`, `vk_grounds.py`, with `aikit.py` and `backdrop.py`; how a map is laid and dressed: `Tools/realm_maps/backdrops.py`, `build_harbour_map.py`, and only the parts of `build_vk_maps.py` you need; `Docs/MapObjects.gdd` §4 (collider tags); `Docs/Art/OpenAIImages.md` §3 (a free sheet painted through the API comes back transparent: its alpha is the cut-out; the in-place runs are on magenta); in `KNOWLEDGE.md` only the caveats whose headings mention the kit, tiles, backdrops, parallax, WaterFx, the map builder or imports.
+>
+> **The paintings.** Full size in `/Users/cyclops/fableland/ArtOriginals/` (found by `Tools/art_originals.py`); previews and what each one is in `Docs/Art/Realms/KingdomOfHorror/` (`manifest.json`, `layers/`, `components/`, `concept/`).
+> - Three district concepts, each one screen (36 m wide) with two fighters standing on its walking line: `KHC-KH-CASTLE-A`, `KHC-KH-MIRE-A`, `KHC-KH-WOOD-A`.
+> - Per district, five in-place runs in the concept's frame, on magenta: `…-FAR`, `…-MIDDLE`, `…-NEAR`, `…-WALK` (what is stood on, with its face), `…-FORE`. The recipe's `kept` says which roll of a sheet is used.
+> - One Sky plate for all three districts: `KHC-KH-CASTLE-SKY`.
+> - Free sheets: `KHC-KH-CASTLE-PIECES` (a wall block that repeats, a gateway with an open arch, a cone roof, a battlement strip, a tower, a timber hoarding), `KHC-KH-GROUNDS` (mud, earth and rock slabs: the body under every cap), `KHC-KH-LIQUIDS` (swamp water, lava, a lava fall, a splash), `KHC-KH-PLATFORMS` (a long limb, a plank walk, a root step, a stone ledge), `KHC-KH-WILD-PIECES` (trees without faces, a stump, a lantern pole, mushrooms, a gravestone, lily pads).
+> - Not yours: `KHC-KH-VINE`, `KHC-KH-TREE`, `KHC-KH-PUMPKIN`, `FOE-KH-SOUL`. They are the game's own sprites and another session wires them.
+> - What the lead saw in them: `KHC-KH-CASTLE-NEAR` kept the stone corbel of the left ledge on its tower, and `KHC-KH-CASTLE-WALK` has the same ledge with its banner: keep the tower with its corbel as one Near piece and lay the Walk ledge on it. In `KHC-KH-CASTLE-WALK` the round dais stands on the bridge: part them at the walking line. In `KHC-KH-MIRE-WALK` the fallen trunk is joined to the left bank and the round ledge to the middle bank: each pair is one piece with two tops. The hoarding in the pieces sheet is a free-standing timber platform. `KHC-KH-WOOD-FAR` is not used: take `KHC-KH-WOOD-FAR-B`. The free sheets grew small hot-pink sprigs at the feet of the scenery (trees, stump, lantern pole, gravestone) and of the root step: repaint hot pink in scenery, platforms and terrain to the plum around it (a hue remap, not a hole) and print how many pixels changed per piece.
+>
+> **Part 1 — the kit. Start now.**
+> 1. **A cutter**, `Tools/realm_art/kh_kit.py`: one script, one table per district, by §10.4. Strict magenta key for the in-place runs (the realm's banners are crimson and its stone violet: test that neither is eaten) and alpha for the free sheets; pieces are the painted regions that do not touch; each piece graded back to its concept where the concept shows it; everything resampled from the frame's 49.8 px per metre to 64; canvases in whole metres. Measure each concept's walking line from where its fighters stand.
+> 2. **What it must export** (names after the Vanilla Kingdom's precedent; keep the three districts apart so a map can mix them):
+>    - the Sky plate; per district a backdrop set of far, middle and near pieces with their parallax (`backdrop.json`, `area`: Castle, Mire, Wood), and its foreground pieces;
+>    - ground for each district as a strip atlas: the cap cut from the Walk run's own top band (pale moss, the lightest band; the walking line a straight cut) over a body from the slabs (mud, earth, rock) or the wall block, seamless both ways;
+>    - every ledge of the Walk runs as a one-way platform whose sprite is the band it lies on, and the platform sheet's limb and plank walk as modules that repeat to any length, the root step and the stone ledge as pieces;
+>    - the castle's modules from the pieces sheet: the wall block (seamless both ways, for walls and towers of any size), the battlement strip (repeats sideways), the gateway arch, the cone roof, the tower, the hoarding; from the Near run: windows, torches, the dragon spout, the cauldron on its chains, the banners;
+>    - the liquids: the swamp water strip and the lava strip as surfaces that repeat sideways with a body below, the lava fall as a column that stacks, the splash. Give them the game's live effects where an existing `WaterFx` kind fits (a slow drift on lava and on the fall, the mirror on swamp water); add no new shader.
+> 3. **Law for every piece:** every standable top is lighter than what is around it (measure it, as the Vanilla Kingdom's kit does, and print the numbers); nothing in the terrain, the walls or the backdrops is magenta or hot pink (that colour is danger only); only a piece tagged `wall` blocks.
+> 4. **Kit maps**, as dev maps: `Maps/Dev/kh_kit_castle.json`, `kh_kit_mire.json`, `kh_kit_wood.json`. Each rebuilds its district's opening screen from the pieces, where the concept put them, and carries on past the frame's edges with modules. Nothing from the old code-painted `kh` and `hc` sets in them.
+> 5. **Pictures** in `Docs/_handoff/kh-kit/`: for each district the kit map's opening screen beside its concept at the same size; one capture with the camera moved a screen east (to show the parallax and what repeats); a sheet of every exported piece on a dark ground with its name and size in metres.
+>
+> End your turn after Part 1 with a report of at most 15 lines. The lead looks at the pictures, shows them to the owner and may ask for changes.
+>
+> **Part 2 — dress the maps. Do not start it until the lead tells you the greyboxes have landed on the lead branch** (`claude/v0-15-protagonist-perf-737039`); then merge that branch into yours. A sibling session is building four greybox maps (`Maps/kh_*.json`) with `Tools/realm_maps/build_kh_maps.py`, whose dressing step is empty and waits for you. You will fill that step for The Drowned Path (the Mire's kit), The Hanging Wood (the Wood's), The Hollow Yard (the Castle's) and From Mire to Gate (all three, by where the player is), and dress PumpKing's Castle in `Tools/realm_maps/build_maps.py` (the arrival strip and terraces in the Wood's kit; the bailey, gatehouse, towers and keep in the Castle's). Dressing moves no collider and adds none: a greybox's shapes are law.
+>
+> **Not yours:** the world pool, saves and old maps (session `kh-merge`); the greybox geometry (session `kh-greybox`) until Part 2; the vines, the haunted tree, the pumpkin and the soul; the lead-only files named in the background. No image generation: if a painting cannot give you a piece, say which and why, and the lead paints it.
+>
+> **Checks to run** (build first with `dotnet build Fableland.csproj`; then headless, one at a time, under a scratch HOME: `HOME=<your scratchpad>/home /Applications/Godot_mono.app/Contents/MacOS/Godot --headless --path . --import` once, then `… --headless --path . res://Scenes/<…>Check.tscn`): `MapCreation/MapContentCheck` (it builds and probes every map in `Maps/Dev/` and compiles every `WaterFx` kind), `MapCreation/ObjectEditorCheck`, `MapCreation/ColliderStudioCheck`, `Run/RunWalkCheck`, `Testing/TestingCheck`.
+>
+> **Done looks like (Part 1):** commits on your branch with messages starting `kh-kit (unversioned):`; the cutter, the exported kit and the three kit maps; the pictures; a hand-off `Docs/_handoff/kh-kit.md` (how to run the cutter; every piece and where it came from; what the paintings could not give; for each bug you hit a caveat as symptom → rule → why, for the lead to file; what is open); every check above green with its count, or its failure explained.
+
+**The lead painted meanwhile** (v0.17.11): twenty-five pictures, `Docs/KingdomOfHorrorMaps.gdd` §4.2. The soul's pose
+sheet was refused by OpenAI's moderation; the reworded retry was stopped by the app's permission check and is the
+owner's call.
+
+**Still to start:** a session that wires the vine, tree and pumpkin sprites (`KHC-KH-VINE`, `KHC-KH-TREE`,
+`KHC-KH-PUMPKIN`) into `Scripts/Obstacles/` in place of the shapes code draws: stems that stack to any length and
+thickness, the tree's three faces by state, the pumpkin by ripeness, the ripe face hot pink.

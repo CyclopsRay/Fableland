@@ -1,0 +1,243 @@
+{
+ "about": "The Kingdom of Horror's kit — its three district concepts (KHC-KH-CASTLE-A, KHC-KH-MIRE-A, KHC-KH-WOOD-A, the owner's key B) generated ONE RUN PER STANDARD LAYER, in the concept's frame (RealmRepaintPipeline.md §10; the realm's own rules: Docs/KingdomOfHorrorMaps.gdd §4). Every run paints out what belongs to the game: the fighters, the ghosts, the bats, every thorny vine and every pumpkin on a vine or in a tree. Those are the game's own sprites and have their own free sheets at the end of this file. Key colours: magenta behind terrain and backdrops (they hold no magenta), chroma green behind the vine and tree sheets, magenta behind pumpkins and souls. Filed by `Tools/style_exploration/fetch_tripo_images.py --realm KH --recipe <this file>` or painted by `Tools/openai_image/openai_image.py run <this file> … --realm KH`. `kept`: true = used, false = not used, null = not judged yet.",
+ "model": "GPT Image 2.5. The Castle's seven sheets on Tripo Studio web (its last 140 credits, 20 a picture, 2026-12-04); the other eighteen through OpenAI's API (sunburst; xhigh for the eleven in-place layer runs, high for the seven free sheets): $1.26 of the owner's $5.",
+ "blocks": {
+  "like": "Keep the painting of the attached picture exactly: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same night light, the same colours, no outlines.",
+  "inplace": "Keep the framing of the attached picture exactly: the same 16:9 frame, the same camera, and every kept thing at exactly the same position and the same size as in the attached picture. Do not move, resize, re-pose or re-crop anything.",
+  "complete": "Where something in front used to hide part of a kept thing, paint that hidden part in, continuing its shapes, colours and brushwork as if nothing had ever stood in front of it.",
+  "game": "Also take away every thing that belongs to the game itself, and paint in what it hid: the two little fighters, every ghost, every bat, every thorny pink vine and thorn bush, and every pumpkin that grows on a vine or hangs in a tree.",
+  "key": "Everything else becomes one perfectly flat, solid magenta (#FF00FF): no texture, no gradient, no shadow, no glow and no haze on the magenta. The kept things have crisp edges against the magenta, with opaque paint right up to the edge and no pink or magenta tint inside them.",
+  "tail": "No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "magenta_first": "on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no shadow, no halo, no vignette, no ground",
+  "green_first": "on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no shadow, no halo, no vignette, no ground",
+  "like_free": "painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, no outlines",
+  "free_rules": "Each piece is complete, none cut off by the edge of the image, with wide margins of the background colour around each; the pieces do not touch each other."
+ },
+ "sheets": {
+  "KHC-KH-CASTLE-SKY": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "KHC-KH-CASTLE-A",
+   "layer": "Sky",
+   "kept": true,
+   "what": "Sky plate, in place — the violet night sky, its clouds and the green-tinged moon; mist across the bottom; no land. One plate, nothing cut out, shared by the three districts.",
+   "prompt": "Edit the attached picture into the sky layer of a 2D game scene: the same view with everything taken away except the night sky. {like} {inplace} Keep, exactly where they are: the violet night sky, its dark painted clouds and the green-tinged full moon. Take away everything else — the far towers and spires, the arched viaduct, the castle walls and towers at both edges, the stone ledges, the wooden platform, the banners, the hanging cauldron and its chains, the torches, the dragon-head spout, the lava, the bridge, the dark battlements along the bottom, the thorny vines, the pumpkin, the bats, the ghosts and the two little fighters — and paint the night sky in where they were: violet clouds all the way down the picture, turning into soft sea-green mist across the bottom third. No land, no building, no tree and no horizon line anywhere in the picture. {tail}"
+  },
+  "KHC-KH-CASTLE-FAR": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "KHC-KH-CASTLE-A",
+   "layer": "Far",
+   "kept": true,
+   "what": "Far layer, in place — the row of far castle towers and spires against the sky, on magenta.",
+   "prompt": "Edit the attached picture: keep only the far layer of this scene, each thing exactly where it is — the far castle towers and spires that stand against the sky across the whole width of the picture, dark violet shapes with tiny lit windows. {like} {inplace} {complete} Take away everything else: the sky, the clouds and the moon; the arched viaduct and the misty walls and dead trees below the towers; the castle tower at the left edge and the great wall at the right edge with their windows and torches; the stone ledges and the wooden platform with their banners; the round stone dais; the hanging cauldron and its chains; the dragon-head spout and the fall of lava; the bridge; the dark battlements along the bottom. {game} The far towers stand in one row, each complete from tip to foot, and their feet end on one straight level line at the height where the mist begins. {key} {tail}"
+  },
+  "KHC-KH-CASTLE-MIDDLE": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "KHC-KH-CASTLE-A",
+   "layer": "Middle",
+   "kept": true,
+   "what": "Middle layer, in place — the arched viaduct and the misty walls, dead trees and gravestones at its foot, on magenta.",
+   "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the long arched stone viaduct with its railing that crosses the picture behind the fight, and the misty castle walls, the small dead trees and the gravestones along its foot, all in their sea-green mist light. {like} {inplace} {complete} Take away everything else: the sky, the clouds and the moon; the far towers and spires above the viaduct; the castle tower at the left edge and the great wall at the right edge with their windows and torches; the stone ledges and the wooden platform with their banners; the round stone dais; the hanging cauldron and its chains; the dragon-head spout and the fall of lava; the bridge with its three arches; the dark battlements along the bottom. {game} The foot of the misty walls ends on one straight level line. {key} {tail}"
+  },
+  "KHC-KH-CASTLE-NEAR": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-CASTLE-A",
+   "layer": "Near",
+   "kept": true,
+   "what": "Near layer, in place — the castle tower at the left edge, the great wall at the right edge with its windows, torches and dragon spout (no lava fall), and the cauldron on its chains, on magenta. As painted: the stone corbel of the left ledge stayed on the tower (the Walk run has the same ledge with its banner); the cutter keeps tower and corbel as one piece and lays the Walk ledge on it.",
+   "prompt": "Edit the attached picture: keep only the castle buildings at the two edges of this scene and the hanging cauldron, each exactly where it is — the castle tower at the left edge with its arched lit window, its torch and its battlement; the great castle wall at the right edge with its lit arched windows, its torches in iron brackets and its stone dragon-head spout; and the great iron cauldron of lava hanging on its two chains from the top of the picture. {like} {inplace} {complete} Take away the fall of lava that pours from the dragon's mouth: the mouth stays open and dark. Take away everything else: the sky, the clouds and the moon; the far towers and spires; the arched viaduct and the mist; the stone ledges and the wooden platform with their banners; the round stone dais; the bridge with its three arches and the lava under it; the dark battlements along the bottom. {game} Each wall ends at its foot on one straight level line. {key} {tail}"
+  },
+  "KHC-KH-CASTLE-WALK": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-CASTLE-A",
+   "layer": "Battlefield+Front",
+   "kept": true,
+   "what": "Battlefield and Front, one run, in place — the bridge whole (its mossy top split off by code at the walking line, its face with three arches) and the four ledges with their banners, on magenta; the lava taken away.",
+   "prompt": "Edit the attached picture: keep only what a fighter can stand on, each thing exactly where it is — the stone bridge, painted whole from the left edge of the picture to the right edge: its paved top capped with pale moss, its face of big stone blocks with the three round arches, and the short stone pillar that stands on it; and the four ledges above it: the stone battlement ledge on the left with its tattered banner, the wooden platform on its timber post with its tattered banner, the round stone dais in the middle, and the stone balcony on the right with its tattered banner. {like} {inplace} Where the two little fighters, the fall of lava, the thorny vines and the dark foreground battlements hid them, paint them in, continuing them evenly. The top of the bridge is one straight level line; it and the top of every ledge are capped with pale moss, the lightest part. Take away the lava: the openings of the three arches and everything under the bridge become magenta. Take away everything else: the sky, the clouds and the moon; the far towers; the viaduct and the mist; the castle tower at the left edge and the great wall at the right edge; the cauldron and its chains; the torches; the dark battlements along the bottom. {game} {key} {tail}"
+  },
+  "KHC-KH-CASTLE-FORE": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-CASTLE-A",
+   "layer": "Foreground",
+   "kept": true,
+   "what": "Foreground, in place — the dark battlement wall along the bottom edge with its spikes and chains, whole from edge to edge, on magenta.",
+   "prompt": "Edit the attached picture: keep only the dark foreground battlement wall along the bottom edge of the picture, exactly where it is — its square merlons, its iron spikes and the chains hanging between them — and paint it whole from the left edge of the picture to the right edge. {like} {inplace} Where the thorny vines and the pumpkin covered its left end, paint the wall in, continuing it evenly. Take away everything else: all of the scene behind the wall, and the lava seen between its merlons, become magenta. {game} {key} {tail}"
+  },
+  "KHC-KH-CASTLE-PIECES": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-CASTLE-A",
+   "layer": "Near",
+   "kept": true,
+   "what": "Free sheet, the castle's building pieces for walls and towers of any size: a wall block that repeats, a gateway with an open arch, a cone roof, a battlement strip, a tall narrow tower, a wooden hoarding (key first).",
+   "prompt": "Sprite sheet for a 2D game, {magenta_first}. Six separate building pieces of the castle in the attached picture, {like_free}, lit evenly from the front, in a clean grid of three across and two down. Top left: a big square block of castle wall — plain stonework of mismatched slate-violet blocks seen flat from the front, with no window and no moss, its four edges straight so that copies can be laid side by side and one above another. Top middle: a gateway — a block of the same wall with one big round-arched opening through it, the opening empty and magenta, the arch framed with bigger stones. Top right: a pointed cone roof of dark slate tiles for a round tower, with a small tattered flag on its tip. Bottom left: a long strip of battlement — a low band of the same wall with six square merlons along its top, each capped with pale moss. Bottom middle: a tall narrow tower, whole from foot to roof, with two arched windows lit orange from inside and a cone roof. Bottom right: a wooden hoarding — a platform of pale planks on dark timber brackets, seen from the front. {free_rules} {tail}"
+  },
+  "KHC-KH-MIRE-FAR": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "KHC-KH-MIRE-A",
+   "layer": "Far",
+   "kept": true,
+   "what": "Far layer, in place — the castle on its hill with its thread of lava, and the far tree shapes behind everything, on magenta.",
+   "prompt": "Edit the attached picture: keep only the far layer of this scene, each thing exactly where it is — the far castle on its hill at the upper right, with its spires, its tiny lit windows and its thin thread of lava; and the row of far, pale violet tree shapes that stands behind everything across the whole width of the picture. {like} {inplace} {complete} Take away everything else: the sky, the clouds and the moon; the crooked dead trees with hanging moss in the middle distance and the old arched bridge between them; the huge tree at the left edge and the crooked tree at the right edge; the wooden pole with its pumpkin lantern; the mossy banks and ledges; the swamp water with its stumps, lily pads and reeds. {game} The hill and the far trees end at their foot on one straight level line at the height where the mist begins. {key} {tail}"
+  },
+  "KHC-KH-MIRE-MIDDLE": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "KHC-KH-MIRE-A",
+   "layer": "Middle",
+   "kept": true,
+   "what": "Middle layer, in place — the crooked dead trees with hanging moss in the mist and the old arched bridge between them, on magenta.",
+   "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the crooked dead trees with hanging moss that stand in the mist behind the fight, across the whole width of the picture, and the old arched bridge between them, all in their sea-green mist light. {like} {inplace} {complete} Take away everything else: the sky, the clouds and the moon; the far castle on its hill and the pale far tree shapes behind the dead trees; the huge tree at the left edge and the crooked tree at the right edge; the wooden pole with its pumpkin lantern; the mossy banks and ledges; the swamp water with its stumps, lily pads and reeds. {game} Each dead tree is complete from crown to foot, and their feet end on one straight level line. {key} {tail}"
+  },
+  "KHC-KH-MIRE-NEAR": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-MIRE-A",
+   "layer": "Near",
+   "kept": true,
+   "what": "Near layer, in place — the huge tree at the left edge with its long limb (its trunk plain, no face), the crooked tree at the right edge, and the pole with the carved pumpkin lantern, on magenta.",
+   "prompt": "Edit the attached picture: keep only the big near trees at the two edges of this scene and the lantern pole, each exactly where it is — the huge crooked tree at the left edge with its long limb reaching across the top of the picture and its hanging moss; the crooked tree at the right edge; and the wooden pole with the carved pumpkin lantern hanging from it. {like} {inplace} {complete} Repaint the trunk of the huge tree plain: bark only, with no face, no eyes and no mouth. Take away everything else: the sky, the clouds and the moon; the far castle on its hill; the dead trees in the mist and the old arched bridge; the mossy banks and ledges; the swamp water with its stumps, lily pads and reeds. {game} The lantern pole stands on one straight level base, and each tree's foot ends on one straight level line. {key} {tail}"
+  },
+  "KHC-KH-MIRE-WALK": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-MIRE-A",
+   "layer": "Battlefield+Front",
+   "kept": true,
+   "what": "Battlefield and Front, one run, in place — the five mossy banks and ledges, each whole down to its waterline, on magenta; the water taken away.",
+   "prompt": "Edit the attached picture: keep only what a fighter can stand on, each thing exactly where it is — the five mossy banks and ledges: the long mud bank on the left; the fallen trunk that rises from it like a ramp; the low bank in the middle; the round mossy ledge on its twisted trunk; and the bank on the right. {like} {inplace} Where the two little fighters, the thorny vines, the pumpkin and the lantern pole hid them, paint them in, continuing them evenly. Every top is capped with pale moss, the lightest part, and each bank's top is one level line. Each bank is painted whole down to the water, with its mud face, its roots and its hanging moss, and ends there on one straight level line. Take away the swamp water: it becomes magenta. Take away everything else: the sky, the clouds and the moon; the far castle; the dead trees in the mist; the huge tree at the left edge and the crooked tree at the right edge; the lantern pole; the stumps, the lily pads and the reeds in the water. {game} {key} {tail}"
+  },
+  "KHC-KH-MIRE-FORE": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-MIRE-A",
+   "layer": "Foreground",
+   "kept": true,
+   "what": "Foreground, in place — the broken stumps standing in the water, the lily pads, and the dark reeds and twigs of the two bottom corners, on magenta; the water taken away.",
+   "prompt": "Edit the attached picture: keep only the foreground things that stand in the water at the bottom of the picture, each exactly where it is — the broken tree stumps, the lily pads, and the dark reeds and dead twigs in the two bottom corners. {like} {inplace} {complete} Take away the swamp water itself: it becomes magenta, and each stump ends at its waterline on one straight level line. Take away everything else: all of the scene behind them — the mossy banks and ledges, the trees, the mist, the castle, the sky and the moon. {game} {key} {tail}"
+  },
+  "KHC-KH-WOOD-FAR": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "KHC-KH-WOOD-A",
+   "layer": "Far",
+   "kept": false,
+   "what": "Far layer, in place, first roll. NOT USED: it filled the whole upper half with far canopy, so the Wood showed no sky and no moon; the second roll (KHC-KH-WOOD-FAR-B) names the sky as taken away.",
+   "prompt": "Edit the attached picture: keep only the far layer of this scene, each thing exactly where it is — the castle on its rock at the upper right, with its spires, its lit windows and its fires; and the far, pale violet trunks and crowns that stand behind everything across the whole width of the picture. {like} {inplace} {complete} Take away everything else: the sky, the clouds and the moon; the darker trees of the middle distance and the old arched bridge among them; the two huge trees in front, at the left edge and in the middle, with their limbs and crowns; the pumpkin lanterns on their poles; the mossy path and the four mossy ledges on their stumps; the dark roots and stumps along the bottom. {game} The rock and the far trees end at their foot on one straight level line at the height where the mist begins. {key} {tail}"
+  },
+  "KHC-KH-WOOD-FAR-B": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "KHC-KH-WOOD-A",
+   "layer": "Far",
+   "kept": true,
+   "what": "Far layer, in place, second roll — the castle on its rock and the far trees with ragged treetops, magenta above them. Used.",
+   "prompt": "Edit the attached picture: keep only the far layer of this scene, each thing exactly where it is — the castle on its rock at the upper right, with its spires, its lit windows and its fires; and the far, pale violet tree trunks that stand behind everything across the whole width of the picture, each with its own bare crown. {like} {inplace} {complete} Take away the sky, the clouds and the moon: everything above the ragged line of the far treetops, and all around the castle's spires, becomes magenta, and magenta shows between the far crowns. Take away everything else too: the darker trees of the middle distance and the old arched bridge among them; the two huge trees in front, at the left edge and in the middle, with their limbs and crowns; the pumpkin lanterns on their poles; the mossy path and the four mossy ledges on their stumps; the dark roots and stumps along the bottom. {game} The rock and the far trees end at their foot on one straight level line at the height where the mist begins. {key} {tail}"
+  },
+  "KHC-KH-WOOD-MIDDLE": {
+   "kind": "layers",
+   "aspect": "16:9",
+   "input": "KHC-KH-WOOD-A",
+   "layer": "Middle",
+   "kept": true,
+   "what": "Middle layer, in place — the darker trees of the middle distance in the mist and the old arched bridge among them, on magenta.",
+   "prompt": "Edit the attached picture: keep only the middle-distance layer of this scene, each thing exactly where it is — the darker crooked trees that stand in the mist behind the fight, across the whole width of the picture, and the old arched bridge among them, all in their sea-green mist light. {like} {inplace} {complete} Take away everything else: the sky, the clouds and the moon; the castle on its rock and the pale far trees behind; the two huge trees in front, at the left edge and in the middle, with their limbs and crowns; the pumpkin lanterns on their poles; the mossy path and the four mossy ledges on their stumps; the dark roots and stumps along the bottom. {game} Each tree is complete from crown to foot, and their feet end on one straight level line. {key} {tail}"
+  },
+  "KHC-KH-WOOD-NEAR": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-WOOD-A",
+   "layer": "Near",
+   "kept": true,
+   "what": "Near layer, in place — the two huge trees (trunks plain, no faces, no pumpkins) with their limbs and crowns, and the pumpkin lanterns on their poles, on magenta.",
+   "prompt": "Edit the attached picture: keep only the two huge trees in front and the lantern poles, each exactly where it is — the huge tree at the left edge and the huge tree in the middle of the picture, each with its trunk, its roots, its crooked limbs and its bare crown up to the top edge; and the carved pumpkin lanterns standing on their wooden poles at the left and at the right. {like} {inplace} {complete} Repaint both trunks plain: bark only, with no face, no eyes and no mouth. Take away everything else: the sky, the clouds and the moon; the castle on its rock; the trees of the middle distance and the mist; the mossy path and the four mossy ledges on their stumps; the dark roots and stumps along the bottom. {game} Each lantern pole stands on one straight level base, and each tree's foot ends on one straight level line. {key} {tail}"
+  },
+  "KHC-KH-WOOD-WALK": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-WOOD-A",
+   "layer": "Battlefield+Front",
+   "kept": true,
+   "what": "Battlefield and Front, one run, in place — the mossy earth path whole from edge to edge (its top split off by code) and the four mossy ledges on their stumps, on magenta.",
+   "prompt": "Edit the attached picture: keep only what a fighter can stand on, each thing exactly where it is — the path of dark earth, painted whole from the left edge of the picture to the right edge, with its mossy top, its step in the middle and its face of earth, stones and roots down to the mist; and the four ledges above it: the mossy plank on its stump at the left, the lower mossy shelf beside it, the high mossy ledge in the middle, and the mossy plank on its stump at the right. {like} {inplace} Where the two little fighters, the thorny vines, the huge trees' roots and the lantern poles hid them, paint them in, continuing them evenly. Every top is capped with pale moss, the lightest part. The path's face ends at its foot on one straight level line. Take away everything else: the sky, the clouds and the moon; the castle; the trees of the middle distance and the mist; the two huge trees with their limbs and crowns; the pumpkin lanterns on their poles; the dark roots and stumps along the bottom. {game} {key} {tail}"
+  },
+  "KHC-KH-WOOD-FORE": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-WOOD-A",
+   "layer": "Foreground",
+   "kept": true,
+   "what": "Foreground, in place — the dark roots, stumps and dead twigs along the bottom edge, whole from edge to edge, on magenta.",
+   "prompt": "Edit the attached picture: keep only the dark foreground along the bottom edge of the picture, exactly where it is — the big dark roots, the broken stumps and the dead twigs in front of everything — and paint it whole from the left edge of the picture to the right edge. {like} {inplace} Where thorny vines covered it, paint dark roots and twigs in, continuing them evenly. Take away everything else: all of the scene behind it — the path, the ledges, the trees, the lanterns, the mist, the castle, the sky and the moon — becomes magenta. {game} {key} {tail}"
+  },
+  "KHC-KH-GROUNDS": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-MIRE-A",
+   "layer": "Battlefield",
+   "kept": true,
+   "what": "Free sheet, ground materials — three big slabs that repeat: the mire's mud, the wood's earth, the castle hill's rock (the body under every cap).",
+   "prompt": "Sprite sheet for a 2D game, {magenta_first}. Three big square slabs of ground material for a side-view game, {like_free}, lit evenly, side by side in one row. Left: wet swamp mud seen in cross-section — dark teal-brown mud with thin roots and a few small stones. Middle: forest earth seen in cross-section — dark plum-brown earth with pale stones and thin roots. Right: the rough rock of a castle hill seen in cross-section — slate-violet rock with dark cracks. Each slab is a plain square of its material only, evenly covered from edge to edge, with four straight edges and no top, no moss and no shadow, so that copies can be laid side by side and one above another. {free_rules} {tail}"
+  },
+  "KHC-KH-LIQUIDS": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-CASTLE-A",
+   "layer": "Battlefield",
+   "kept": true,
+   "what": "Free sheet, the two liquids — a strip of swamp water, a strip of lava, a column of falling lava, a lava splash (the game moves them).",
+   "prompt": "Sprite sheet for a 2D game, {magenta_first}. Four separate pieces of liquid seen from the side, {like_free}. Top: a long strip of still swamp water running the whole width of the image — dark teal water with pale sea-green moon glints, its top edge one straight level waterline. Middle: a long strip of lava running the whole width of the image — its top edge one straight level line of bright yellow, molten orange below it and darker red at the bottom, with a few dark floating crusts. Bottom left: a tall straight column of falling lava, bright yellow in its middle and orange at its sides, its top and its bottom cut straight so that copies can be stacked. Bottom right: a splash of lava where the fall lands. Nothing else: no stone, no bank, no bridge. {free_rules} {tail}"
+  },
+  "KHC-KH-PLATFORMS": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-WOOD-A",
+   "layer": "Battlefield",
+   "kept": true,
+   "what": "Free sheet, what the maps stand on in the air — a long mossy limb, a rotten plank walk, a mossy root step, a mossy stone ledge; tops pale moss or pale planks.",
+   "prompt": "Sprite sheet for a 2D game, {magenta_first}. Four separate platforms a character can stand on, seen straight from the side, {like_free}, one above another with wide gaps between them. First: a long thick tree limb running almost the whole width of the image, level and straight, dark plum bark with a cap of pale moss all along its top, both ends cut off straight. Second: a long rotten plank walkway running almost the whole width of the image, level and straight, pale worn planks on top and dark timber beams under them, both ends cut off straight. Third, at the left: a thick arched root that makes a low step, capped with pale moss. Fourth, at the right: a short ledge of mossy stone blocks, flat on top and capped with pale moss. The top of every platform is flat, level, and the lightest part of it. {free_rules} {tail}"
+  },
+  "KHC-KH-WILD-PIECES": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-WOOD-A",
+   "layer": "Near",
+   "kept": true,
+   "what": "Free sheet, the wood's and the mire's scenery — a whole crooked tree with no face, a dead tree with hanging moss, a stump, a pumpkin lantern on a pole, mushrooms, a gravestone, lily pads. As painted: small hot-pink sprigs grew at the feet of most pieces (and of the root step in KHC-KH-PLATFORMS); the cutter repaints hot pink in scenery to the plum around it, because that colour is danger only.",
+   "prompt": "Sprite sheet for a 2D game, {magenta_first}. Seven separate pieces of scenery from a haunted wood and swamp, {like_free}. A tall crooked tree with a bare crown, whole from its roots to its top twigs, its trunk plain bark with no face. A dead swamp tree hung with moss, whole. A broken tree stump. A wooden pole with a carved pumpkin lantern hanging from it. A cluster of pale mushrooms. A crooked gravestone. A group of three lily pads seen from the side. Each piece stands on one straight level base. {free_rules} {tail}"
+  },
+  "KHC-KH-VINE": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-MIRE-A",
+   "layer": "Obstacle",
+   "kept": true,
+   "what": "Free sheet, the haunted vine's parts on chroma green — two stem segments that stack (slim and thick), a root clump, a curled tip, a cut stump, thorn clusters. Hot magenta-pink: the realm's one colour of danger.",
+   "prompt": "Sprite sheet for a 2D game, {green_first}. The parts of a thorny haunted vine, {like_free}: the vine is hot magenta-pink with darker plum shadows and pale thorns, the same thorny vine as in the attached picture. Six separate parts, each standing upright. First: a slim straight length of vine stem, running from the top of the image to the bottom, covered in thorns, its top and its bottom cut off straight so that copies can be stacked into a longer vine. Second: a thick length of several vine stems braided together into one heavy column, running from the top of the image to the bottom, covered in thorns, its top and its bottom cut off straight. Third: the root of the vine — a knot of roots where the stem comes out of the ground, flat at its base. Fourth: the tip of the vine — the stem narrowing to a curled point with a closed bud. Fifth: a short cut stump of vine, sliced flat across the top. Sixth: three loose clusters of long thorns. No pumpkin, no leaves, no ground. {free_rules} {tail}"
+  },
+  "KHC-KH-TREE": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-WOOD-A",
+   "layer": "Obstacle",
+   "kept": true,
+   "what": "Free sheet, the haunted tree on chroma green — asleep (eyes shut), awake (magenta eyes and jagged mouth), struck, and its cut stump; each whole, the same tree.",
+   "prompt": "Sprite sheet for a 2D game, {green_first}. One haunted tree shown four times side by side, {like_free}: a tall narrow crooked tree, about four times as tall as it is wide, with a thick plum-dark trunk, short crooked bare branches at its top and roots at its foot, the same haunted tree as in the attached picture. First: asleep — its two eyes are closed slits and its mouth is a closed crooked line in the bark. Second: awake — two slanted eyes and a jagged grinning mouth in hot magenta-pink. Third: awake and angry — the eyes wide and the mouth wide open in hot magenta-pink, the branches raised. Fourth: cut down — only its stump and roots are left, the trunk sliced flat across the top, the eyes gone. The first three are exactly the same tree at the same size, standing on the same straight level base line. No pumpkins, no vines, no leaves, no ground. {free_rules} {tail}"
+  },
+  "KHC-KH-PUMPKIN": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-WOOD-A",
+   "layer": "Obstacle",
+   "kept": true,
+   "what": "Free sheet, the obstacle's pumpkin on magenta — growing, ripening, ripe with a hot pink face (danger), flying, and smashed.",
+   "prompt": "Sprite sheet for a 2D game, {magenta_first}. One haunted pumpkin shown six times, {like_free}, in a clean grid of three across and two down. Top left: a small unripe pumpkin, dull green, on a short curly stalk, with no face. Top middle: the same pumpkin bigger and turning yellow-orange, with a faint face beginning to show. Top right: the same pumpkin ripe — bright orange, with a carved angry face of two slanted eyes and a jagged mouth that are lit hot pink from inside. Bottom left: the ripe pumpkin with its mouth wide open, leaning forward as it flies. Bottom middle: the ripe pumpkin seen from a little above, spinning. Bottom right: the pumpkin smashed — a burst of orange shell pieces and seeds. No vine, no leaves, no ground, no shadow. {free_rules} {tail}"
+  }
+ }
+}

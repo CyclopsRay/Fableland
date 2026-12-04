@@ -13,7 +13,7 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.17.10 (2026-12-04)
+## 0. Start here — v0.17.11 (2026-12-04)
 
 *The owner's v0.17 brief (2026-12-04): "In this version, we need to fix the UI bugs, and make sure everything
 works well" — the map editor's tools, the HUD's skill labels and cooldowns, buildings and plants that blocked
@@ -47,24 +47,32 @@ v0.17.0. §0a is the v0.15–v0.16 line, §0b v0.14, §0c v0.13; §1 onward is o
     Path, S1 The Hanging Wood, H1 The Hollow Yard, X1 From Mire to Gate, B1 PumpKing's Castle), the rule of two roads
     (vines close the low one, souls haunt the high one), and the list of about thirty pictures to paint (§4.1). The
     three district concepts are treated as approved (the owner asked for them to be applied and changed nothing).
-  - **Next, in this order** (`KingdomOfHorrorMaps.gdd` §5): `kh-merge` (Opus); the four greyboxes (Opus); the Castle's
-    layer runs (the lead: Tripo's 140 credits first, then the API up to $5), with a cutter and a kit (Opus).
-  - **Not started: `kh-merge`** (the two worlds into one, GDD §2), held for the usage window; its brief is in
-    `Docs/_handoff/lead/v017_horror_castle.md` §5. It also gives the castle district its souls (the `dungeon_*` maps are
-    still world `HC`, which has no row in the mix).
+  - **Running (2026-12-04 evening, on the owner's "Let's do it. Also apply the art assets to the map"), each an Opus 5.5
+    session in its own worktree, cut from the lead branch at v0.17.10, committing unversioned:**
+    - **`kh-merge`** (`local_d1517da1-3650-4e48-92b6-34bbc7187e0a`, branch `claude/kh-merge-850228`): HollowCastle out of
+      the pool, its castle the Kingdom's high ground, old saves still waking (GDD §2).
+    - **`kh-greybox`** (`local_9c8c170c-b706-4e35-8ac8-f9f64390640f`, branch `claude/kh-greybox-a8c61f`): the four new maps
+      as greyboxes, `Maps/kh_*.json`, with a new builder `Tools/realm_maps/build_kh_maps.py` whose dressing step is empty.
+    - **`kh-kit`** (started after v0.17.11): the cutter `Tools/realm_art/kh_kit.py` and the kit from the paintings; then,
+      once the greyboxes have landed, it dresses the five maps. Its brief is in the lead's hand-off file §7.
+    - Not started: wiring the vine, tree and pumpkin sprites into `Scripts/Obstacles/` (their sheets are painted).
+    - When each reports: merge `--no-ff` into the lead branch with a version bump, file its caveats in `KNOWLEDGE.md`, run
+      the 24 checks, show the owner its pictures. Ask before every push.
   - **Told to the owner, theirs to decide:** a random Fruit pumpkin lands within about 2.6 m of its vine at the Black
     Prison's 9–13 m/s (an aimed one flies as fast as its arc needs, up to about 36 m/s); from the tall tower BOSS
     PumpKing's heads now reach only the gatehouse's top, and the climb is reached from his low perch on the gatehouse.
   - **Open in the build:** no shipped map paints a Vine Zone yet (the five new maps will); Pixolotl's rewind does not
     wind an obstacle back; an obstacle does not ride a moving object; the obstacles' cues fall back to a foe's; the
     editor's ⚙ does not offer `soul` for a nest, and `MapContentCheck` does not check a soul weight.
-  - **Art (the lead owns the look; the lock is GDD §10.1).** The recipe is `Tools/realm_art/kh_concept_prompts.json`;
-    the pictures are in `Docs/Art/Realms/KingdomOfHorror/concept/`. The owner picked **key B, witch green**, from the
-    four keys of `KHC-KH-KEYS-A` ("b"). Painted from it on Tripo: `KHC-KH-REALM-B` (the whole kingdom full size, the
-    anchor) and one concept per district from that anchor: `KHC-KH-MIRE-A` (low ground), `KHC-KH-WOOD-A` (sea level),
-    `KHC-KH-CASTLE-A` (high ground). **The four are with the owner for approval.** Five pictures so far, 100 credits; 140
-    left on Tripo (seven pictures), then the API up to $5. Next, once approved: one run per layer in each concept's
-    frame, then piece sheets (vines, trees, pumpkins, castle parts) and the soul in the house style.
+  - **Art (the lead owns the look; the lock is GDD §10.1).** The owner picked **key B, witch green** ("b"); the anchor is
+    `KHC-KH-REALM-B` and the three district concepts `KHC-KH-MIRE-A`, `KHC-KH-WOOD-A`, `KHC-KH-CASTLE-A`
+    (`Tools/realm_art/kh_concept_prompts.json`), treated as approved since the owner asked for them to be applied.
+    **The kit's pictures are painted (v0.17.11): twenty-five, twenty-four kept** — a shared sky, five in-place layer runs
+    per district, and eight free sheets (castle pieces, grounds, liquids, platforms, scenery, the vine, the haunted tree,
+    the pumpkin). Recipe `Tools/realm_art/kh_layers_prompts.json`; the list and what the pictures taught:
+    `KingdomOfHorrorMaps.gdd` §4.2. Tripo is at 0 credits; the API has **$3.74 left of the owner's $5**.
+    **The soul's pose sheet is not painted:** OpenAI's moderation refused its wording, and a reworded retry was stopped by
+    this app's permission check, so it waits for the owner's word; the soul keeps the shape code draws.
   - **Records:** the decisions page https://claude.ai/artifact/DrRvGnsdd3Wkr8Kzh2cuBk (ids `hc-*`, db `answers`); the
     brief, the measured boss map and the answers in `Docs/_handoff/lead/v017_horror_castle.md`.
 - **Then the owner's answers to the v0.16 review page** (https://claude.ai/artifact/7gdC2ri7dyLX6gsZ3DVs1L, db

@@ -9,6 +9,18 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.11** — **The Kingdom of Horror's kit is painted** (2026-12-04; pictures and documents, no game change). On the
+  owner's "Let's do it. Also apply the art assets to the map" the three district concepts were separated one run per
+  layer in their own frame (`Docs/Art/RealmRepaintPipeline.md` §10): a shared sky plate; far, middle, near, walk and
+  foreground for the Castle, the Mire and the Wood; and eight free sheets (castle pieces, ground slabs, liquids,
+  platforms, scenery, the vine's parts, the haunted tree in four states, the pumpkin from unripe to smashed).
+  Twenty-five pictures, twenty-four kept: seven on Tripo's last 140 credits, eighteen through OpenAI's API for $1.26 of
+  the owner's $5. Recipe `Tools/realm_art/kh_layers_prompts.json`; previews under
+  `Docs/Art/Realms/KingdomOfHorror/layers/` and `components/`; the list and what was learnt in
+  `Docs/KingdomOfHorrorMaps.gdd` §4.2 (a ripe obstacle pumpkin's face is hot pink, the danger colour; hot-pink sprigs in
+  scenery sheets are repainted by the cutter; a forest's far layer must have its sky named as taken away). The soul's
+  pose sheet was refused by OpenAI's moderation and is not painted. Running beside it, unlanded: the world merge and the
+  four greyboxes (Opus sessions `kh-merge`, `kh-greybox`).
 - **0.17.10** — **The Kingdom of Horror's map pool, and how its art is applied** (2026-12-04; a document, no game
   change). v0.17.1–v0.17.9 were landed on `main` and pushed on the owner's "Push". Their question — "how about the art
   assets of those maps? Are we applying the art concepts to follow our design rule for maps?" — is answered by the new
