@@ -15,6 +15,12 @@ change those and run the tool; do not edit this page by hand.
 
 `concept/KH-C.jpg` — Silhouette shadow theatre, GPT Image 2.5, 1792 × 1024, generated 2026-11-25 19:51. Full size on disk: yes.
 
+## Concept pictures — made since the pick
+
+| Preview | Id | What it is | Made from | Model | Kept |
+|---|---|---|---|---|---|
+| [`concept/KHC-KH-KEYS-A.jpg`](concept/KHC-KH-KEYS-A.jpg) | `KHC-KH-KEYS-A` | The first thing the owner sees: one sheet of four small paintings of the same place in four colour keys (blue hour, witch green, violet dusk, teal marsh), to pick the realm's key before anything is painted full size. | `HC-C` | GPT Image 2.5 | for review |
+
 ## Explored, not picked
 
 | Preview | Direction | Model |
@@ -25,6 +31,11 @@ change those and run the tool; do not edit this page by hand.
 | [`explored/KH-A-mj4.jpg`](explored/KH-A-mj4.jpg) | KH-A — Scratchboard | Midjourney v8.2 |
 | [`explored/KH-A.jpg`](explored/KH-A.jpg) | KH-A — Scratchboard | GPT Image 2.5 |
 | [`explored/KH-B.jpg`](explored/KH-B.jpg) | KH-B — Victorian gothic pen and ink | GPT Image 2.5 |
+
+## Ledger
+
+1 images generated for this realm since the pick, 20 credits. Every prompt as typed, the model, the day and
+the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere
 

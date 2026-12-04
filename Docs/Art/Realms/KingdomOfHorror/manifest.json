@@ -1,0 +1,28 @@
+{
+ "images": [
+  {
+   "file": "KHC-KH-KEYS-A.jpg",
+   "original": "KHC-KH-KEYS-A.png",
+   "id": "KHC-KH-KEYS-A",
+   "world": "KH",
+   "letter": "A",
+   "model": "GPT Image 2.5",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 3490359,
+   "generated": "2026-12-04 16:24",
+   "source": "Tripo Studio web / generate-image/20261204/f2355cfc-eda5-4276-a3c2-1190687cd9cd/image.png",
+   "prompt": "Concept sheet for one realm of a 2D side-view platform-fighter game: four small scene paintings in a clean 2 by 2 grid, separated by thin flat charcoal gutters. Each of the four panels is a complete widescreen painting of the same place, the same composition, in a different colour key. Painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache illustration — chunky simplified crooked shapes, exaggerated wobbly perspective, thick opaque paint with dry-brush texture, warm rim light from fire, no outlines and no ink line anywhere. The place, side view, camera straight-on: a haunted kingdom at night seen from low to high. LOW, across the bottom third: a swamp — still dark water with mist, mud banks, twisted roots — and a haunted forest of crooked plum-dark trees, a few with glowing eyes in their trunks. Thick thorny vines grow up out of the swamp floor and sideways out of the banks, standing across the paths like gates; some of the vines carry ripening orange pumpkins. HIGH, across the upper two thirds toward the right: a crooked castle on a hill of rock — a tall gatehouse whose arched doorway is choked shut by thorny vines, leaning towers of mismatched stones with lit windows, a fall of lava pouring from the castle wall, a cauldron of lava hung on chains, torches, tattered banners. Small pale ghost souls with round dark eyes drift in the air around the towers. A big pale moon. Stepped ledges climb from the swamp at the left up to the castle gate at the right, and every top a character could stand on is capped with pale moss, the lightest thing around it. Two tiny chibi fighters stand on a ledge for scale, each about one-tenth of the panel's height. The colour rule: the low ground is cool (teal, moss green, plum, mist) and the high ground is hot (lava orange and yellow, stone lit from below). The thorny vines are the only hot magenta-pink thing. The pumpkins are orange. The ghosts are pale cyan-white. The four colour keys. Top left, BLUE HOUR: a deep slate-blue sky and a pale moon, the colours of the attached picture. Top right, WITCH GREEN: a green-tinged moon and sea-green mist under a violet sky. Bottom left, VIOLET DUSK: a plum and violet sky with ember-orange clouds over the castle. Bottom right, TEAL MARSH: a wide teal-lit swamp and a golden-lit castle under an indigo sky. Spooky and funny, never gory: no blood, no religious figures. No text, no lettering, no labels, no numbers, no UI, no watermark, no border around the whole image.",
+   "kind": "concept",
+   "what": "The first thing the owner sees: one sheet of four small paintings of the same place in four colour keys (blue hour, witch green, violet dusk, teal marsh), to pick the realm's key before anything is painted full size.",
+   "input": "HC-C",
+   "credits": 20,
+   "kept": null,
+   "path": "Docs/Art/Realms/KingdomOfHorror/concept/KHC-KH-KEYS-A.jpg"
+  }
+ ],
+ "note": "Every image generated for this realm since the pick. Originals are not in git: Tools/art_originals.py finds one by id."
+}

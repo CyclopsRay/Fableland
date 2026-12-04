@@ -1,8 +1,8 @@
-# v0.17 — the horror castle: the owner's brief, what the game has, what was asked
+# v0.17 — the horror castle: the owner's brief, what the game has, what was asked and answered
 
-Written by the lead on 2026-12-04 at v0.17.2, updated the same day at v0.17.4 (the castle map checked as the starting
-reference, §2a). **Nothing is designed, generated or built yet**: the owner asked to
-discuss first. This file is where the next step starts; it is replaced by the GDD sections once the answers are in.
+Written by the lead on 2026-12-04. **The owner answered all sixteen questions the same day ("Let's do it I finished the
+answers"); the design is `Docs/KingdomOfHorror.gdd` (v0.17.5), whose §13 has every answer word for word.** This file keeps
+the brief, what the game had when it was asked (§2, §2a), the questions (§3), and what is running now (§5).
 
 ## 1. The brief (the owner, 2026-12-04, word for word)
 
@@ -148,7 +148,51 @@ keeps KH's waltz and the high-ground maps play HC's theme; the castle fight's ow
 new maps with an obstacle level; zone 6 borrows the maps with their obstacles at 7–8; the dictionary lists vine, tree
 and soul under foes.
 
-## 4. After the answers
+## 4. The answers (2026-12-04, read from the page's `answers` collection)
+
+Taken as picked (option a): `hc-look`, `hc-name`, `hc-bands`, `hc-maps`, `hc-level`, `hc-vine-regrow`, `hc-soul-haunt`,
+`hc-soul-speed`, `hc-castle-map`, `hc-numbers`, `hc-parallel`, `hc-calls`. **Different from the lead's pick:**
+- `hc-count` **b**: "Souls are foes, vines are not".
+- `hc-budget` **b**: up to $5 on the OpenAI key.
+- `hc-soul-return`, no option: "They are generated like other foes" — the spawner deals souls; no soul zones.
+- `hc-wall`, no option: "15m. After that is a platform so the player can also jump back."
+- Notes on picks: `hc-look` "actually let's make lower the swamp and forest, higher the lava and castle."; `hc-level`
+  "Please refer to VK foes design"; `hc-soul-haunt` "Also deals damage".
+
+**What the lead read into them, told to the owner, theirs to overrule** (GDD §13, last row): chasing is the soul's aggro,
+so it starts at level 2 and its two explosions are its skills at 4 and 6; vines evolve after 25 s like any foe; a haunt
+deals 15; the Kingdom's maps spawn crab 50, soul 50; two hoardings (5 m, 10 m) inside the gatehouse.
+
+## 5. What is running (2026-12-04)
+
+- **`kh-vines`** — session `local_434a99cc-6551-4c19-ac04-e48a20f07177`, Opus 5.5, branch `claude/kh-vines-fa33e3`
+  (worktree `kh-vines-fa33e3`): the vine, the tree, the pumpkin shared with the Black Prison, the Vine Zone, the castle's
+  gatehouse, the obstacle check. Hand-off: `Docs/_handoff/kh-vines.md` on its branch.
+- **`kh-souls`** — session `local_ac1b19f9-ba2b-41ec-a79c-471714426e32`, Opus 5.5, branch `claude/kh-souls-50f6c6`: the soul,
+  the spawner's third kind, the soul check. Hand-off: `Docs/_handoff/kh-souls.md` on its branch.
+- Both commit unversioned work; the lead lands each `--no-ff` with a version bump. They both add rows to
+  `BalanceRegistry` and `DictionaryRegistry` and move DictionaryCheck's counts: expect to join those by hand. The vine's
+  solid part sits on the Ground layer and the soul does not collide with it; check that the two agree when both are in.
+- **Not started: `kh-merge`** (GDD §2), held back for the usage window. Its brief, when it starts (Opus, from the lead
+  branch after the first two land, so it sees their rows):
+  - HollowCastle leaves `WorldDef.Pool` (seven worlds) and stays a *retired* world that old saves resolve (name, colour,
+    page art; its fights dealt the Kingdom's maps by altitude; PumpKing stands in, nobody recruited). `RunWalkCheck`
+    plays seven worlds and wakes a save that holds `HC`; `SaveGameService`'s old pool lists keep working.
+  - The `hc` tile set becomes the Kingdom of Horror's castle district, dealt on high ground only (as Cloud Court is for
+    the Palace); both sets' realm name is "Hollow Castle". Maps: keep `horror_low_ground`, `horror_sea_level`,
+    `horror_hanging_wood`, `horror_pumpkings_castle`; retag `dungeon_high_ground` and `dungeon_hollow_gaol` to the
+    Kingdom's high ground; delete `horror_high_ground`, `dungeon_sea_level`, `dungeon_low_ground`, `dungeon_boss_arena`
+    through the builders. No orphan map.
+  - Tables that name the two worlds (§2 of this file): the save book's picker and ink, the run map's colours, effects
+    and sound (a castle-district fight plays the Hollow Castle's theme), the dictionary (one realm entry, the other's
+    names as its other names), Testing's world list.
+  - Docs that name HollowCastle as a world (`MapGDD.md` §2 and §2.2, `NODES.gdd`, `10-DESIGN.md` TBD #70 and #25, `IDEAS.md`,
+    `TestingMode.gdd`, `MainPage.gdd`, the style bible's table): rewritten to the merged world.
+- **Art** (the lead): the lock is GDD §10.1; the recipe `Tools/realm_art/kh_concept_prompts.json`; the first sheet
+  `KHC-KH-KEYS-A` (four colour keys of one composition, image-to-image from HC-C, on Tripo for 20 credits) goes to the owner
+  for their pick; then the pick full size and one concept per district; then layers and piece sheets.
+
+## 6. The order agreed before the answers
 
 1. The design goes into the GDDs (the realm in `MapGDD.md` §2 and the style bible; the obstacles in `FOES.gdd` or a
    GDD of their own; the castle fight in `FOES.gdd` §8.5), with the numbers as files under `Data/Balance/`.

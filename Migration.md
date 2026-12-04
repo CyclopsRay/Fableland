@@ -9,6 +9,14 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.6** — **The Kingdom of Horror: the build started, the first concept sheet** (2026-12-04; no game change).
+  Two Opus sessions build from `Docs/KingdomOfHorror.gdd`, as the owner asked ("let opus do the coding part", "Yes, side by
+  side"): `kh-vines` (the vine, the tree, the shared pumpkin, the Vine Zone, the castle's 15 m gatehouse) and `kh-souls`
+  (the soul and the spawner's third kind); the merge of the two worlds waits for them. The art: the recipe
+  `Tools/realm_art/kh_concept_prompts.json` and the first sheet `KHC-KH-KEYS-A` — one composition of the realm in four
+  colour keys (blue hour, witch green, violet dusk, teal marsh), painted from the owner's pick HC-C by GPT Image 2.5 on
+  Tripo (20 credits) and filed in `Docs/Art/Realms/KingdomOfHorror/`. The owner picks the key next. `HANDOFF.md` §0 and
+  `Docs/_handoff/lead/v017_horror_castle.md` §4–§5 say who runs what.
 - **0.17.5** — **The Kingdom of Horror designed from the owner's answers** (2026-12-04; documents only). All sixteen
   answers are in (`Docs/KingdomOfHorror.gdd` §13 has them word for word). The new realm GDD, **`Docs/KingdomOfHorror.gdd`**:
   one world from two (the Kingdom of Horror keeps its name, HollowCastle retires, seven worlds; the swamp and the wood on
