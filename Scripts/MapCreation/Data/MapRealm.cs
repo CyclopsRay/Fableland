@@ -124,6 +124,20 @@ public static class MapRealm
         Check(TileSets.TryGet(castle, out TileSets.Info castleInfo) && castleInfo.Medium == "HC"
               && TileSets.TryGet(wood, out TileSets.Info woodInfo) && woodInfo.Medium == null,
             "the castle is drawn and scored as the Hollow Castle; the wood as its world");
+        // The painted kit (v0.17, kh-kit): its castle district's tiles are the castle's set, the Mire's and the Wood's
+        // the Hollow's, and a map's Vine Zone is the Hollow's: a castle map dressed in the kit is still the castle's.
+        Check(Of(Map("#000000", "ground.khc_walk", "ground.khc_walk", "rule.kh_vineZone"), "KH") == castle,
+            "a Kingdom map built mostly of the painted castle's stone is a castle map, its Vine Zone the Hollow's");
+        Check(Of(Map("#000000", "ground.khm_bank", "ground.khw_path", "ground.khc_walk"), "KH") == wood,
+            "a climb mostly of the Mire's and the Wood's ground is the Hollow's, its wall the castle's");
+        // Districts of one realm share it (a map may climb from one into the next); a world's realms that are not
+        // one realm in combat do not (the Palace's Loong's Nest and Cloud Court stay apart).
+        bool hollowCastle = TileSets.TryGet(castle, out TileSets.Info castleSet) && TileSets.TryGet(wood, out TileSets.Info hollowSet)
+                            && castleSet.RealmKey == hollowSet.RealmKey && hollowSet.RealmKey == "Hollow Castle";
+        Check(hollowCastle, "the Hollow and the Castle are districts of one realm, Hollow Castle");
+        bool palaceApart = TileSets.TryGet(nest, out TileSets.Info nestSet) && TileSets.TryGet(court, out TileSets.Info courtSet)
+                           && nestSet.RealmKey != courtSet.RealmKey;
+        Check(palaceApart, "Loong's Nest and Cloud Court are realms of their own: no map mixes them");
 
         var prefixes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (TileSets.Info info in TileSets.All)

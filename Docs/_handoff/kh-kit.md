@@ -260,3 +260,11 @@ high-ground"). `MapCreation/KhMapsCheck`: OK (3178 checks, unedited; see caveat 
   art in PumpKing's Castle; variants on the bailey's foundation; the music of PumpKing's fight is now the Hollow
   Castle's (its cells are mostly the castle's), as the lead asked.
 - The vines', trees', pumpkins' and souls' sprites are another session's.
+
+**The run check's castle, by data (the lead's note after v0.17.14).** `RunWalkCheck`'s retired-world walk calls a
+dealt map a castle map when its realm (`MapRealm.Of`) carries the castle's medium (the one a Kingdom set carries,
+read from `TileSets`), not when it is the one id `hc`. `MapRealm.SelfTest` gains four probes: a map mostly of the
+painted castle's stone (with the Hollow's Vine Zone) is the castle's; a climb mostly of the Mire's and the Wood's
+ground is the Hollow's; the Hollow and the Castle share one realm; Loong's Nest and Cloud Court do not. On this
+branch the walk plays `kh_hollow_yard` as HC and `kh_mire_to_gate` as KH (RunWalkCheck OK, 2142 checks;
+MapContentCheck OK, 5450; RealmCheck OK, 44).

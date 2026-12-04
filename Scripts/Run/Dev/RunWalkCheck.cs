@@ -1519,6 +1519,15 @@ public partial class RunWalkCheck : Node
     /// castle on its high ground, scored as the Hollow Castle; the wood below as the Kingdom),
     /// the run map still draws its realm, PumpKing stands in at its 4-1 and nobody joins there.
     /// </summary>
+    /// <summary>The medium the Kingdom of Horror's castle district is drawn in: the one its realm sets carry
+    /// (`TileSets.Info.Medium`), read from the table, never an id.</summary>
+    private static string CastleMedium()
+    {
+        foreach (TileSets.Info set in TileSets.AllForWorldAbbr("KH"))
+            if (!string.IsNullOrEmpty(set.Medium)) return set.Medium;
+        return null;
+    }
+
     private async Task WakeTheHollowCastle()
     {
         RunState run = RunState.Instance;
@@ -1568,7 +1577,11 @@ public partial class RunWalkCheck : Node
             if (dealt != null)
             {
                 string terrain = (dealt.Terrain ?? "").Trim();
-                bool castle = MapRealm.Of(dealt, "KH") == TileSets.HollowCastle;
+                // "castle" is a realm drawn in the castle's medium (TileSets.Info.Medium), asked of the table: the
+                // old Dungeon kit (`hc`) and the painted castle are both the castle district's
+                string realm = MapRealm.Of(dealt, "KH");
+                bool castle = realm != null && TileSets.TryGet(realm, out TileSets.Info realmInfo)
+                              && !string.IsNullOrEmpty(realmInfo.Medium) && realmInfo.Medium == CastleMedium();
                 Expect(dealt.Worlds.Contains("KH") && (terrain == "*" || terrain == Bands[b]),
                     $"{where}: was dealt '{dealt.Name}' (worlds {string.Join(",", dealt.Worlds)}, terrain {terrain}); a HollowCastle fight gets the Kingdom of Horror's map of its band");
                 Expect(castle == (Bands[b] == CombatMapTerrain.High),
