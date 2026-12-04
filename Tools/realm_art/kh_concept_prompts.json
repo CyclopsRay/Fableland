@@ -5,16 +5,52 @@
   "like": "Painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache illustration — chunky simplified crooked shapes, exaggerated wobbly perspective, thick opaque paint with dry-brush texture, warm rim light from fire, no outlines and no ink line anywhere.",
   "place": "The place, side view, camera straight-on: a haunted kingdom at night seen from low to high. LOW, across the bottom third: a swamp — still dark water with mist, mud banks, twisted roots — and a haunted forest of crooked plum-dark trees, a few with glowing eyes in their trunks. Thick thorny vines grow up out of the swamp floor and sideways out of the banks, standing across the paths like gates; some of the vines carry ripening orange pumpkins. HIGH, across the upper two thirds toward the right: a crooked castle on a hill of rock — a tall gatehouse whose arched doorway is choked shut by thorny vines, leaning towers of mismatched stones with lit windows, a fall of lava pouring from the castle wall, a cauldron of lava hung on chains, torches, tattered banners. Small pale ghost souls with round dark eyes drift in the air around the towers. A big pale moon. Stepped ledges climb from the swamp at the left up to the castle gate at the right, and every top a character could stand on is capped with pale moss, the lightest thing around it. Two tiny chibi fighters stand on a ledge for scale, each about one-tenth of the panel's height.",
   "code": "The colour rule: the low ground is cool (teal, moss green, plum, mist) and the high ground is hot (lava orange and yellow, stone lit from below). The thorny vines are the only hot magenta-pink thing. The pumpkins are orange. The ghosts are pale cyan-white.",
-  "tail": "Spooky and funny, never gory: no blood, no religious figures. No text, no lettering, no labels, no numbers, no UI, no watermark, no border around the whole image."
+  "tail": "Spooky and funny, never gory: no blood, no religious figures. No text, no lettering, no labels, no numbers, no UI, no watermark, no border around the whole image.",
+  "paint": "Painted as a dark fairy-tale gouache illustration: chunky simplified crooked shapes, exaggerated wobbly perspective, thick opaque paint with visible dry-brush texture and soft broken edges, big flat shapes of colour, no outlines and no ink line anywhere, no fine pen detail.",
+  "key": "The colour key, exactly as in the attached picture: a green-tinged moon in a violet night sky, sea-green mist glowing over the low ground, plum-dark trees, warm orange light only from fire, lava and pumpkin lanterns, thorny vines in hot magenta-pink, small pale cyan ghosts.",
+  "level": "Side-view 2D platform-fighter arena, game environment concept art, 16:9 widescreen, camera straight-on, no perspective floor. One long uneven ground line across the lower third, three or four ledges at different heights a character could jump between, open air above for jumping, layered depth (far, middle, near). Every top a character could stand on is capped with pale moss or pale planks, the lightest thing around it. Two tiny chibi fighters stand on the ground for scale, each about one-tenth of the image height.",
+  "world": "a new scene in the same world as the attached picture, by the same painter, in the same colours, on the same night:"
  },
  "sheets": {
   "KHC-KH-KEYS-A": {
    "kind": "concept",
    "aspect": "16:9",
    "input": "HC-C",
-   "kept": null,
-   "what": "The first thing the owner sees: one sheet of four small paintings of the same place in four colour keys (blue hour, witch green, violet dusk, teal marsh), to pick the realm's key before anything is painted full size.",
+   "kept": true,
+   "what": "The first thing the owner sees: one sheet of four small paintings of the same place in four colour keys (blue hour, witch green, violet dusk, teal marsh), to pick the realm's key before anything is painted full size. The owner picked B, witch green (2026-12-04, in chat: \"b\"); its panel is KHC-KH-KEYS-A-panelB.jpg.",
    "prompt": "Concept sheet for one realm of a 2D side-view platform-fighter game: four small scene paintings in a clean 2 by 2 grid, separated by thin flat charcoal gutters. Each of the four panels is a complete widescreen painting of the same place, the same composition, in a different colour key. {like} {place} {code} The four colour keys. Top left, BLUE HOUR: a deep slate-blue sky and a pale moon, the colours of the attached picture. Top right, WITCH GREEN: a green-tinged moon and sea-green mist under a violet sky. Bottom left, VIOLET DUSK: a plum and violet sky with ember-orange clouds over the castle. Bottom right, TEAL MARSH: a wide teal-lit swamp and a golden-lit castle under an indigo sky. {tail}"
+  },
+  "KHC-KH-REALM-B": {
+   "kind": "concept",
+   "aspect": "16:9",
+   "input": "KHC-KH-KEYS-A-panelB",
+   "kept": null,
+   "what": "The owner's pick painted full size: the whole kingdom, low to high, in the witch-green key. The anchor every district concept is painted from.",
+   "prompt": "Repaint the attached small colour study as one finished, full-size painting: the same place, the same composition, the same colours, every thing where the study has it — the swamp and the haunted wood below, the thorny vines with their pumpkins, the mossy stone ledges with the two tiny fighters, the hanging cauldron and the fall of lava, the castle gate choked with thorny vines, the towers, the ghosts, the moon. {paint} {key} {tail}"
+  },
+  "KHC-KH-MIRE-A": {
+   "kind": "concept",
+   "aspect": "16:9",
+   "input": "KHC-KH-REALM-B",
+   "kept": null,
+   "what": "District concept, low ground: the mire. Swamp to wade in, mud banks, vines as gates, one haunted tree; no lava.",
+   "prompt": "THE MIRE, the lowest ground of the haunted kingdom — {world} {level} Scene: a swamp. Still dark water lies across the whole bottom of the picture, with sea-green mist drifting over it. The ground line is a chain of low mud banks and flat mossy stones just above the water, with gaps of water between them that a character would wade through; twisted roots and a fallen trunk make the ledges. Thick thorny vines grow straight up out of the water and sideways out of the banks; one stands across the path like a closed gate, taller than the fighters; one carries a ripening orange pumpkin. One crooked haunted tree with glowing magenta eyes in its trunk stands on a bank. Far away and small, the castle on its hill with tiny lit windows and a thread of lava, under the green-tinged moon. No lava down here: the only warm light is one pumpkin lantern on a pole. {paint} {key} {tail}"
+  },
+  "KHC-KH-WOOD-A": {
+   "kind": "concept",
+   "aspect": "16:9",
+   "input": "KHC-KH-REALM-B",
+   "kept": null,
+   "what": "District concept, sea level: the haunted wood at the foot of the castle hill. Haunted trees in the path, vines between trunks, a few souls.",
+   "prompt": "THE HAUNTED WOOD, the middle ground at the foot of the castle hill — {world} {level} Scene: a forest of huge crooked plum-dark trees. The ground line is a path of dark earth that climbs gently from left to right, stepped with mossy stones; thick limbs and a rotten plank walkway make the ledges. Two of the trees are haunted, with glowing magenta eyes and a jagged mouth in their trunks, and one of them stands right in the path like a pillar to be cut down; orange pumpkins hang in its branches. Thorny vines climb up from the roots, and one stretches sideways between two trunks. Three small pale ghosts drift high between the crowns. Sea-green mist lies low between the trunks. Pumpkin lanterns on poles give the only warm light. Through the trees on the right, nearer now, the castle wall on its rock with lit windows. {paint} {key} {tail}"
+  },
+  "KHC-KH-CASTLE-A": {
+   "kind": "concept",
+   "aspect": "16:9",
+   "input": "KHC-KH-REALM-B",
+   "kept": null,
+   "what": "District concept, high ground: the Hollow Castle's yard and walls. Lava, a cauldron, torches, the most souls, a few vines.",
+   "prompt": "THE HOLLOW CASTLE, the high ground of the haunted kingdom, the castle's own yard and walls open to the night sky — {world} {level} Scene: a crooked castle yard. The ground line is a paved yard and a stone bridge; battlements, a balcony and a wooden hoarding on the wall make the ledges. A fall of lava pours from a spout in the wall into a channel of lava that cuts the yard, crossed by the bridge; a great cauldron of lava hangs on chains; torches burn in brackets; tattered banners hang. Leaning towers of mismatched stones with lit windows rise behind. Five small pale ghosts drift high in the air around the towers. A few thorny vines have broken through the paving in one corner, with one pumpkin. The stone is slate-violet, lit hot orange from below by the lava; above it the violet sky and the green-tinged moon. {paint} {key} {tail}"
   }
  }
 }

@@ -19,7 +19,11 @@ change those and run the tool; do not edit this page by hand.
 
 | Preview | Id | What it is | Made from | Model | Kept |
 |---|---|---|---|---|---|
-| [`concept/KHC-KH-KEYS-A.jpg`](concept/KHC-KH-KEYS-A.jpg) | `KHC-KH-KEYS-A` | The first thing the owner sees: one sheet of four small paintings of the same place in four colour keys (blue hour, witch green, violet dusk, teal marsh), to pick the realm's key before anything is painted full size. | `HC-C` | GPT Image 2.5 | for review |
+| [`concept/KHC-KH-KEYS-A.jpg`](concept/KHC-KH-KEYS-A.jpg) | `KHC-KH-KEYS-A` | The first thing the owner sees: one sheet of four small paintings of the same place in four colour keys (blue hour, witch green, violet dusk, teal marsh), to pick the realm's key before anything is painted full size. The owner picked B, witch green (2026-12-04, in chat: "b"); its panel is KHC-KH-KEYS-A-panelB.jpg. | `HC-C` | GPT Image 2.5 | yes |
+| [`concept/KHC-KH-REALM-B.jpg`](concept/KHC-KH-REALM-B.jpg) | `KHC-KH-REALM-B` | The owner's pick painted full size: the whole kingdom, low to high, in the witch-green key. The anchor every district concept is painted from. | `KHC-KH-KEYS-A-panelB` | GPT Image 2.5 | for review |
+| [`concept/KHC-KH-MIRE-A.jpg`](concept/KHC-KH-MIRE-A.jpg) | `KHC-KH-MIRE-A` | District concept, low ground: the mire. Swamp to wade in, mud banks, vines as gates, one haunted tree; no lava. | `KHC-KH-REALM-B` | GPT Image 2.5 | for review |
+| [`concept/KHC-KH-CASTLE-A.jpg`](concept/KHC-KH-CASTLE-A.jpg) | `KHC-KH-CASTLE-A` | District concept, high ground: the Hollow Castle's yard and walls. Lava, a cauldron, torches, the most souls, a few vines. | `KHC-KH-REALM-B` | GPT Image 2.5 | for review |
+| [`concept/KHC-KH-WOOD-A.jpg`](concept/KHC-KH-WOOD-A.jpg) | `KHC-KH-WOOD-A` | District concept, sea level: the haunted wood at the foot of the castle hill. Haunted trees in the path, vines between trunks, a few souls. | `KHC-KH-REALM-B` | GPT Image 2.5 | for review |
 
 ## Explored, not picked
 
@@ -34,7 +38,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-1 images generated for this realm since the pick, 20 credits. Every prompt as typed, the model, the day and
+5 images generated for this realm since the pick, 100 credits. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

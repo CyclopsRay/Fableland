@@ -9,6 +9,14 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.7** — **The Kingdom of Horror: key B, the realm painted full size, a concept for each district** (2026-12-04;
+  no game change). The owner picked the witch-green key ("b"): a green-tinged moon in a violet sky, sea-green mist over
+  the low ground (`KingdomOfHorror.gdd` §10.1 and §13). Painted from it by GPT Image 2.5 on Tripo, four pictures, 80
+  credits: `KHC-KH-REALM-B`, the whole kingdom full size from the picked panel, the anchor; and from that anchor
+  `KHC-KH-MIRE-A` (low ground: water to wade in, a vine across the path), `KHC-KH-WOOD-A` (sea level: a haunted tree in
+  the path, pumpkins in its branches) and `KHC-KH-CASTLE-A` (high ground: the lava fall, the cauldron, a bridge over
+  lava). Filed in `Docs/Art/Realms/KingdomOfHorror/concept/`; prompts in `Tools/realm_art/kh_concept_prompts.json`.
+  They wait for the owner's approval before any layer is cut.
 - **0.17.6** — **The Kingdom of Horror: the build started, the first concept sheet** (2026-12-04; no game change).
   Two Opus sessions build from `Docs/KingdomOfHorror.gdd`, as the owner asked ("let opus do the coding part", "Yes, side by
   side"): `kh-vines` (the vine, the tree, the shared pumpkin, the Vine Zone, the castle's 15 m gatehouse) and `kh-souls`
