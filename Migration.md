@@ -9,6 +9,14 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.18** — **The Kingdom of Horror's art is reviewed against the Vanilla Kingdom's method** (2026-12-09; the `kh-art`
+  session, Fable; documents and pictures, no game change). The owner looked at the dressed maps and called them very
+  ugly: the method was not followed, the backgrounds repeat castles and have no main subject. The review agrees and counts
+  it: the Vanilla Kingdom's maps hold 5 to 24 painted objects with their own colliders each and lay no backdrop piece
+  twice; the Kingdom's five hold none (every painting is a Decoration tile over grey shapes) and lay each far band 3 to 5
+  times; its concepts were never put to the owner and name no subject. The record, the four side-by-side pictures and the
+  concept bake-off's brief and prices: `Docs/_handoff/kh-art.md`, `Tools/realm_art/kh_bakeoff_prompts.json`. Nothing
+  spent; the bake-off waits for the owner's word on models and money.
 - **0.17.17** — **All 25 checks green on the dressed build** (2026-12-04; a record, no game change). v0.17.16 built with
   0 warnings and 0 errors and passed every check, run one after another: MapContentCheck 5450, KhMapsCheck 3178,
   RunWalkCheck 2142, TestingCheck 90, BalanceCheck 193, DictionaryCheck 49 entries, CleopastarCheck 68, HudCheck 35,
