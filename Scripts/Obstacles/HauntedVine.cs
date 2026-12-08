@@ -8,8 +8,9 @@ using Fableland.Map;
 /// The haunted vine (KingdomOfHorror.gdd §5.2): the map sets its root, direction, length (2–12 m),
 /// thickness (1–3 m), speed (slow, medium, fast) and whether it is grown; it grows along its
 /// direction until it meets solid ground or its full length. Its pumpkins grow on its body. Its
-/// look until the art lands (§11): a thick thorny stem in dark green with hot magenta thorns, drawn
-/// by code.
+/// look is painted (<see cref="ObstacleArt"/>): a sprout, a young vine and a grown one, and the
+/// growth between them. A map sets a vine's length and thickness freely and the painted vine has
+/// one shape, so its picture is sized by its length and widened or slimmed toward its thickness.
 /// </summary>
 public partial class HauntedVine : HauntedObstacle
 {
@@ -36,14 +37,69 @@ public partial class HauntedVine : HauntedObstacle
         return GlobalPosition + step * along + new Vector2(-step.Y, step.X) * across;
     }
 
-    // ── Its look (code, until the lead's art lands) ──────────────────────────────────────
+    // ── Its look ─────────────────────────────────────────────────────────────────────────
+    private static ObstacleArt Art => ObstacleArt.For("HauntedVine", "vine");
+    // Cut down and resting: its sprout, gone dull.
+    private static readonly Color Resting = new(0.5f, 0.45f, 0.56f);
+    // How far its picture may be slimmed or widened to meet the body's thickness; wider than
+    // that and it is two stems side by side, the second the first turned over.
+    private const float SlimmestAcross = 0.75f;
+    private const float WidestAcross = 1.6f;
+    private const float TwoStemsFrom = 2.1f;
+
+    public override void _Draw()
+    {
+        ObstacleArt art = Art;
+        if (art == null)
+        {
+            DrawPlain();
+            return;
+        }
+        // The length its picture is sized for: as far as this growth can go; at rest, what it reached.
+        float look = Stage switch
+        {
+            Phase.Standing => GrownPx,
+            Phase.Growing => Mathf.Max(ReachPx, GrownPx),
+            _ => ReachPx > 0f ? ReachPx : FullPx,
+        };
+        look = Mathf.Max(look, Units.Px(1f));
+        float want = ThicknessPx / (art.ColumnShare * look);
+        int stems = want > TwoStemsFrom ? 2 : 1;
+        float across = Mathf.Clamp(stems > 1 ? want * 0.58f : want, SlimmestAcross, WidestAcross);
+        float apart = stems > 1 ? ThicknessPx * 0.24f : 0f;
+        float turn = StepVector.Angle() + Mathf.Pi * 0.5f;       // painted growing up
+        bool grownAtStart = Stage == Phase.Waiting && StartsGrown;
+        float share = look > 0f ? GrownPx / look : 0f;
+        Color tint = Stage == Phase.Stump ? Resting : FlashModulate;
+
+        for (int i = 0; i < stems; i++)
+        {
+            float side = stems > 1 ? (i == 0 ? -1f : 1f) : 0f;
+            // One vine in two is turned over, so a row of them is not one picture repeated.
+            bool over = stems > 1 ? i == 1 : (Mathf.PosMod(Mathf.RoundToInt(GlobalPosition.X / Units.Px(1f)), 2) == 1);
+            DrawSetTransform(new Vector2(side * apart, 0f).Rotated(turn), turn, new Vector2(over ? -1f : 1f, 1f));
+            float lag = i == 1 ? 0.93f : 1f;                     // the second stem a little behind the first
+            if (Stage == Phase.Standing || grownAtStart)
+            {
+                art.DrawStill(this, 2, look, across, tint);
+                if (SettleNow > 0f) art.DrawFrame(this, art.Frames - 1, look, across, new Color(tint, SettleNow));
+            }
+            else if (Stage == Phase.Growing && share * lag > art.Share[0] + 0.004f)
+                art.DrawFrame(this, art.FrameFor(share * lag), look, across, tint);
+            else
+                art.DrawStill(this, 0, look, across, tint);      // a sprout: waiting, just begun, or cut down
+        }
+        DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
+    }
+
+    // ── Its plain look: the shape code draws when the art is not in the project ──────────
     private static readonly Color Stem = new("#1E4A2A");
     private static readonly Color StemLight = new("#2F6E3E");
     private static readonly Color StemDark = new("#0D2214");
     private static readonly Color Thorn = new("#FF2EB8");
     private static readonly Color StumpFace = new("#7FA05A");
 
-    public override void _Draw()
+    private void DrawPlain()
     {
         float t = ThicknessPx;
         Vector2 step = StepVector;

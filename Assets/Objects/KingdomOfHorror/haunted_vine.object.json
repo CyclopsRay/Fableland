@@ -32,6 +32,6 @@
   ],
   "greybox": true,
   "provenance": {
-    "note": "KingdomOfHorror.gdd §5.2, §7.2: an obstacle of the map, drawn by code until the art lands. Its pivot is its root, the middle of its base on the surface it grows from. Each copy's settings are its props (direction up/down/left/right, lengthM 2-12, thicknessM 1-3, speed slow/medium/fast, grown) — the library's ⚙; its greybox geometry is its full length, drawn in the editor. Its numbers are Data/Balance/Obstacles/HauntedVine.json."
+    "note": "KingdomOfHorror.gdd §5.2, §7.2: an obstacle of the map, painted (Assets/Sprites/Obstacles/, Scripts/Obstacles/ObstacleArt.cs: three growth stages and the growth between them, v0.17.20); in play it draws itself and this shape is not shown. Its pivot is its root, the middle of its base on the surface it grows from. Each copy's settings are its props (direction up/down/left/right, lengthM 2-12, thicknessM 1-3, speed slow/medium/fast, grown) — the library's ⚙; its greybox geometry is its full length, drawn in the editor. Its numbers are Data/Balance/Obstacles/HauntedVine.json."
   }
 }

@@ -11,8 +11,8 @@
   "status": "prototype",
   "numbers": "Obstacles/HauntedTree",
   "art": {
-    "picture": null,
-    "icon": null
+    "picture": "res://Assets/Sprites/Obstacles/HauntedTree/tree_stage3.png",
+    "icon": "res://Assets/Sprites/Obstacles/HauntedTree/tree_stage3.png"
   },
   "habitat": {
     "realms": [

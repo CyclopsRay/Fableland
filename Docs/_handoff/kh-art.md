@@ -15,7 +15,7 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 | 1. Art review, nothing spent | **done, sent** (2026-12-09, v0.17.18): §1, four side-by-side pictures in `kh-art/review/` |
 | 2. The concept | **painted and sent, waiting for the owner's word on the look** (v0.17.19). The owner chose the painter (GPT Image 2.6) and left the subjects to this session: the realm's key concept in two takes and one concept per map, each with one main subject (§2) |
 | 3. Assets one by one from the concepts, the kit, the five maps | not started: it follows the owner's yes to the look |
-| 4. The vine and the tree | **three growth stages each painted; four Rika clips made and joined; previews sent** (v0.17.19, §4). Not in the game yet: both are still drawn by code |
+| 4. The vine and the tree | **done in the game** (v0.17.20, §4): three growth stages each, four Rika clips joined, both drawn from them in every map that has one; pictures sent. On the maps' new art they will stand as they are |
 | 5. Checks, docs, push on the owner's word | not started |
 
 **Spent on the redo** (the owner's limit: $4 in all, and Rika as needed for the test):
@@ -130,10 +130,46 @@ the painted trunk. The vine at 12 m has a column about 2 m wide (thorn tips 1.6 
 9.3 m, then the hook curls over to 12 m with the bud hanging 2.4 m to the right of its roots: its natural thickness is
 about a fifth of its length.
 
-**Not done:** the game still draws both by code (`HauntedVine._Draw`, `HauntedTree._Draw`). The stills are meant for
-rest (sprout or stump, young, grown) and Rika's frames for the growth between; a vine's thickness and a short vine's
-look are questions for that step (a map sets a vine's length 2 to 12 m and thickness 1 to 3 m; the painted vine has one
-shape).
+**In the game (v0.17.20).** `Scripts/Obstacles/ObstacleArt.cs` reads the two sidecars and the pictures;
+`HauntedVine._Draw` and `HauntedTree._Draw` draw from it (the old shapes stay as `DrawPlain`, used only when the art is
+not in the project). Nothing a body does changed: `ObstacleCheck` 304, as before.
+- **What is shown when.** At rest a plant is a painted still: the sprout before it grows (dulled while it rests cut
+  down), the grown stage when it stands; the tree cut down is its stump, asleep. While it grows it shows the frame of
+  the growth whose height matches its body's length (`ObstacleArt.FrameFor`), so picture and body rise together; as it
+  comes to rest its last frame fades over the still for a quarter of a second.
+- **One painted shape, any length and thickness.** A vine's picture is sized by how far this growth can go
+  (`HauntedObstacle.ReachPx`: its full length, or less under a ceiling, felt once as the growth begins) and turned for
+  its direction. Its width is slimmed or widened toward the body's thickness (0.75 to 1.6 of the painted width); a body
+  more than 2.1 times the painted stem is two stems side by side, the second turned over and a little behind (the gate's
+  vine, 3 m by 5 m). One vine in two is turned over by where it stands. The tree's picture stands taller than its trunk
+  by its crown (`body_share`).
+- **A flash** multiplies the picture brighter than white toward the flash's colour (`FlashModulate`); the rectangle
+  laid over the old shapes would show the body's box.
+- **In play a self-drawn kind shows no greybox** (`MapObjectArt.DrawsItself`): the kinds' greybox shape is their body at
+  full length, for the editor; until now it stood behind every vine in a fight as a flat yellow box.
+- **Pictures:** `kh-art/ingame/plants_*.jpg` (the gate's vine closed and cut, the terrace vine and the wood's tree with
+  a pumpkin, The Hanging Wood and The Hollow Yard as a fight builds them). The maps round them are still the old kit.
+- **Left as it was:** where a pumpkin grows (`PumpkinSpot`), every number, the editor's drawing of the two kinds (their
+  body at full length), the Python map preview.
+
+## 5. Next: from the map concepts to the maps (the plan; not started, waits for the owner's word on the look)
+
+The Vanilla Kingdom's order (`vk-art-kit.md`, `vk-maps.md`): each thing painted again on its own with its map's concept
+attached, cut to an object with its own colliders, the map built from the objects; the play geometry of §3 of
+`KingdomOfHorrorMaps.gdd` stays (the subjects were chosen to fit it) and `KhMapsCheck` proves reach again.
+
+| Map | Its subject, as an object | Other pictures | Fits |
+|---|---|---|---|
+| L1 The Drowned Path | the Hollow Giant's trunk with its arch (tall sheet; eyes shut: eyes mean "cut me") · its boughs, low and high (the one-way limbs) | sky with the moon where the trunk stands · mud bank ground · reeds, lily pads, a lantern pole | banks x 0–10, 14–22, 26–34, 38–46, 50–64; the gate's vine x 33 in the arch; limbs h 6 (x 11–21, 25–31, 39–49) and h 12 (x 18–32, 36–46) |
+| S1 The Hanging Wood | the Great Lantern on its chains · a plank walkway on ropes (a module that repeats) | sky · the wood's earth ground · huge plain trunks for the edges, small scenery | flats h 0, 3, 6; walkways h 10 (x 8–18), 13 (22–36), 16 (40–60); the three haunted trees are the game's |
+| H1 The Hollow Yard | the Lava Dragon along the wall-walk (wide: two sheets if one is too coarse), its head over x 37 · a tower with two hoardings (mirrored for the east one) | sky · paving and bridge ground · the wall-walk's battlement module · lava as it is | towers x 6–12, 48–54 (15 m); walk h 15 (x 12–48); bridge x 26–34; the fall x 36.5–37.5 |
+| X1 From Mire to Gate | the Grinning Gate tower (6 m by 15 m, its mouth the 5 m passage) | sky · the rock ledge's ground · the mire's and the wood's from L1 and S1 | the wall x 58–64 from h 8 to h 23; the plank h 17 (x 50–56); the court x 64–72 |
+| B1 PumpKing's Castle | the Pumpkin Keep's face, large, behind the inner bailey · the gatehouse (10 m by 15 m) · the tall tower with four hoardings and its balcony | sky · castle ground, a curtain wall module | bailey x 50–111 at h 24; gatehouse x 60–69; tall tower x 88–97 (28 m) |
+
+About 26 pictures (five skies, fourteen subjects and structures, two grounds, two scenery, three middle distances), about
+$1.5, with room for re-rolls inside the $3.56 left. Tools to write: a cutter after `Tools/realm_art/vk_objects.py`
+(objects with `.art.json` sidecars, colliders measured on the art), the kinds, and the dressing of
+`Tools/realm_maps/build_kh_maps.py` replaced by placing objects.
 
 ## 3. Decisions (the owner's, as they come)
 

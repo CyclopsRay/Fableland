@@ -9,7 +9,8 @@ using Fableland.Map;
 /// start — its trunk (2 m by 8 m, its file's) blocks the way; its crown is only picture — with more
 /// health and a longer rest, and cut down it rises again over its file's time. It always stands up
 /// from its root; the map's length, thickness, speed and direction are a vine's and it ignores
-/// them. Its pumpkins hang in its crown. Its look until the art lands: a trunk with two magenta eyes.
+/// them. Its pumpkins hang in its crown. Its look is painted (<see cref="ObstacleArt"/>): cut down
+/// it is its stump, asleep; rising, it grows through its young shape into the full tree, eyes wide.
 /// </summary>
 public partial class HauntedTree : HauntedObstacle
 {
@@ -35,7 +36,41 @@ public partial class HauntedTree : HauntedObstacle
         return GlobalPosition + CrownCentre(GrownPx) + new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.6f) * r;
     }
 
-    // ── Its look (code, until the lead's art lands) ──────────────────────────────────────
+    // ── Its look ─────────────────────────────────────────────────────────────────────────
+    private static ObstacleArt Art => ObstacleArt.For("HauntedTree", "tree");
+    // How far its picture may be slimmed or widened to meet its trunk's width.
+    private const float SlimmestAcross = 0.8f;
+    private const float WidestAcross = 1.3f;
+
+    public override void _Draw()
+    {
+        ObstacleArt art = Art;
+        if (art == null)
+        {
+            DrawPlain();
+            return;
+        }
+        // Its body is its trunk; its picture stands taller than that by its crown.
+        float full = FullPx / art.BodyShare;
+        float across = Mathf.Clamp(ThicknessPx / (art.ColumnShare * full), SlimmestAcross, WidestAcross);
+        Color tint = FlashModulate;
+        if (Stage == Phase.Stump)
+        {
+            art.DrawStill(this, 0, full, across, Colors.White);   // its stump, eyes shut
+            return;
+        }
+        if (Stage == Phase.Growing)
+        {
+            // Rising again: from its stump's height to its full one as its trunk comes up.
+            float rise = FullPx > 0f ? Mathf.Clamp(GrownPx / FullPx, 0f, 1f) : 1f;
+            art.DrawFrame(this, art.FrameFor(Mathf.Lerp(art.Share[0], 1f, rise)), full, across, tint);
+            return;
+        }
+        art.DrawStill(this, 2, full, across, tint);
+        if (SettleNow > 0f) art.DrawFrame(this, art.Frames - 1, full, across, new Color(tint, SettleNow));
+    }
+
+    // ── Its plain look: the shape code draws when the art is not in the project ──────────
     private static readonly Color Bark = new("#3B2717");
     private static readonly Color BarkDark = new("#1C120A");
     private static readonly Color Crown = new("#24183A");
@@ -43,7 +78,7 @@ public partial class HauntedTree : HauntedObstacle
     private static readonly Color Eye = new("#FF2EB8");
     private static readonly Color EyeCore = new("#FFD6F2");
 
-    public override void _Draw()
+    private void DrawPlain()
     {
         float w = ThicknessPx;
         if (Stage == Phase.Stump)

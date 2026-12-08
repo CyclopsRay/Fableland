@@ -1,8 +1,10 @@
 # Kingdom of Horror — the Hollow Castle (realm GDD v0.1)
 
-> **Status (v0.17.12, 2026-12-04): the soul, the obstacles and the castle's gatehouse are built as plain shapes (§4–§8);
-> the two worlds are merged and named by one scheme (§2, §2.1). The art is painted and is being cut and applied
-> (§10; `KingdomOfHorrorMaps.gdd`).** The owner's v0.17 brief and their sixteen answers
+> **Status (v0.17.20, 2026-12-09): the soul, the obstacles and the castle's gatehouse are built (§4–§8); the two worlds
+> are merged and named by one scheme (§2, §2.1). The art is being redone the Vanilla Kingdom's way after the owner's
+> review of the dressed maps (§10.3; `Docs/_handoff/kh-art.md`): the concepts are painted again, each with one main
+> subject, and the haunted vine and tree are painted and in the game (§5.6). The maps still wear the first kit.**
+> The owner's v0.17 brief and their sixteen answers
 > (`Docs/_handoff/lead/v017_horror_castle.md`; the answers word for word are in §13). Each section says "built vX" once
 > it lands; until then `FOES.gdd`, `MapGDD.md` and the style bible still describe the game as it is.
 
@@ -166,7 +168,7 @@ the painting. Until its picture exists it is a plain shape drawn by code.
 - **Slaughter:** a soul that was used up is owed to its wave: one more foe arrives for it.
 - **The swell** is drawn as a ring closing from the blast's real reach.
 
-## 5. The Haunted Vine and the Haunted Tree — obstacles — *built v0.17.8 (plain shapes)*
+## 5. The Haunted Vine and the Haunted Tree — obstacles — *built v0.17.8, painted v0.17.20 (§5.6)*
 
 *The owner: "there are always horror vines growing in some low places, that will deal damage on contact … Those vines
 grow not only verticals but also horizontal. They can also not be vines but also haunted trees … Haunted vines are major
@@ -213,6 +215,26 @@ more **every 6 s** for as long as the vine stands.
 ### 5.5 Skill 2 — Aim (level 6+)
 The ripe pumpkin is thrown **at the nearest enemy fighter within 20 m**, on an arc. With nobody in range it flies at
 random as before.
+
+### 5.6 Their look — *painted v0.17.20*
+*The owner (2026-12-09): "关于闹鬼藤蔓和闹鬼树，我们可以先分别做一种。然后每种东西都要有三个阶段，不同的生长阶段，之后使用rika来生成链接三个阶段的
+精灵图。（两两分别生成，最高帧率）然后可以apply到地图中。"*
+
+One design of each, at three growth stages, and the growth between them (`Docs/_handoff/kh-art.md` §4):
+
+| | Stage 1 | Stage 2 | Stage 3 |
+|---|---|---|---|
+| **The vine** (hot magenta-pink, plum roots) | a sprout, a fat shoot curled like a fiddlehead | a young vine, half height, one slim stem with a hooked tip | the grown vine: two thick stems braided into a column of big thorns, a clawed tip with a bud |
+| **The tree** (plum-dark bark, no moss) | its stump, eyes shut, asleep | a young tree, half height, eyes half open | the full tree: a crooked trunk, a crown of claws, eyes wide and magenta, a jagged dark mouth |
+
+- **At rest it is a painted still; growing, it plays the frames between.** The vine waits as its sprout, grows through
+  its young shape and stands as the grown vine; cut down it is its sprout again, gone dull, until it grows back. The
+  tree stands full from the start; cut down it is its stump, asleep, and after its rest it rises through its young
+  shape over its five seconds. A frame is chosen by the body's length, so picture and body rise together.
+- **A haunted plant wears no pale moss:** pale moss means "you can stand here".
+- **The vine's one shape meets any length and thickness a map sets:** it is sized by its length; its width follows
+  its thickness within limits, and a very thick one (the gate's) is two stems side by side.
+- Its pumpkins, its numbers and everything it does are unchanged.
 
 ## 6. Pumpkins — one projectile, two owners — *built v0.17.8*
 *The owner: "reuse what's in Pumpking a Ult code".* The vine's pumpkin **is** the Black Prison's (`PrisonPumpkin`,
@@ -318,6 +340,19 @@ Pictures on Tripo first (240 credits on 2026-12-04, twelve pictures: all spent b
 the API, **up to $5** (the owner; $1.26 spent by v0.17.11, $0.86 more on the fine-grained sheets of
 `KingdomOfHorrorMaps.gdd` §4.3). The kit's pictures as painted: `KingdomOfHorrorMaps.gdd` §4.2. No Rika credits planned: vines grow and souls float by code.
 
+### 10.3 The redo (2026-12-09 →; `Docs/_handoff/kh-art.md`)
+The owner reviewed the dressed maps: very ugly, the Vanilla Kingdom's method not followed, the backgrounds repeating
+castles with no main subject. The lock of §10.1 stays. What changes:
+- **Every picture has one main subject** (one, a pair, or a symmetric one: the owner) and says what stays empty.
+- **The painter is GPT Image 2.6** (the owner: "就用image2.6吧"); the limit for the redo is $4 in all.
+- **The method is the Vanilla Kingdom's:** a concept per map, each thing painted again on its own from it, the maps
+  recomposed from those things.
+- The concepts (`Tools/realm_art/khd_concept_prompts.json`, ids `KHD-…`): the realm's key concept, the Hollow Castle
+  alone on its crag with a keep carved like a jack-o'-lantern; and per map the Hollow Giant (The Drowned Path), the
+  Great Lantern (The Hanging Wood), the Lava Dragon (The Hollow Yard), the Grinning Gate (From Mire to Gate), the
+  Pumpkin Keep close (PumpKing's Castle).
+- The vine and the tree are painted and animated with Rika after all (§5.6): the owner asked for it.
+
 ## 11. Build order
 The owner: code and art side by side; Opus sessions write the code, the lead owns the look.
 
@@ -329,7 +364,7 @@ The owner: code and art side by side; Opus sessions write the code, the lead own
 | Concepts, layers, pieces | the lead | the owner's pick |
 | The kit and the five maps | Opus | the art, and the three pieces above |
 
-Until the art lands, vines, trees and souls are plain shapes drawn by code, in today's maps.
+Vines and trees are painted since v0.17.20 (§5.6); the soul is still the shape code draws.
 
 ## 12. Checks
 A headless check for the obstacles (growth, blocking, the touch, cutting and growing back, evolution, Fruit and Aim, a
@@ -361,3 +396,6 @@ on seven worlds and wakes a save that holds HollowCastle.
 | 2026-12-04 | One naming scheme for the realm (§2.1); other realms are left as they are | the owner, in the `kh-merge` session: "Sure standardize the naming scheme and don't need to implement other realms yet." |
 | 2026-12-04 | More assets, fine-grained, while the budget lasts | the owner, same message: "If we have credits try to fine grainedly generate other assets" — seventeen piece sheets, $0.86 (`KingdomOfHorrorMaps.gdd` §4.3) |
 | 2026-12-04 | *The lead's, to confirm:* chasing is aggro from level 2 (§3); a haunt deals 15; Kingdom of Horror maps spawn crab 50, soul 50 (§7.1); two hoardings inside the gatehouse (§8) | read from the answers, flagged to the owner |
+| 2026-12-09 | The art is redone the Vanilla Kingdom's way; every picture and every map has a main subject (§10.3) | the owner's review: "现在的地图非常丑陋… 重复的城堡太多，没有艺术的主体"; "一定要有主体。可以是一个，两个，或者对称等等" |
+| 2026-12-09 | The painter is GPT Image 2.6; $4 in all for the redo | the owner: "就用image2.6吧"; "额度我们增加到4 usd一共" |
+| 2026-12-09 | One vine and one tree, three growth stages each, Rika's growth between them (§5.6) | the owner: "每种东西都要有三个阶段… 使用rika来生成链接三个阶段的精灵图"; "rika的部分你直接跑了就行，测试一下" |

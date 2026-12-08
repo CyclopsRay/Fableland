@@ -11,8 +11,8 @@
   "status": "prototype",
   "numbers": "Obstacles/HauntedVine",
   "art": {
-    "picture": null,
-    "icon": null
+    "picture": "res://Assets/Sprites/Obstacles/HauntedVine/vine_stage3.png",
+    "icon": "res://Assets/Sprites/Obstacles/HauntedVine/vine_stage3.png"
   },
   "habitat": {
     "realms": [

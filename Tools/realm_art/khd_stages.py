@@ -43,9 +43,12 @@ RIKA_FOOT = 250       # the row its lowest root rests on
 # that; a smaller one is scaled down, never up). The vine: the longest a map may ask for
 # (Data/Balance/Obstacles/HauntedVine.json, body.maxLengthM). The tree: its 9 m trunk reaches the
 # fork of its crown, and the claws of the crown stand above it.
+# body_m: how much of that height the game's body covers. The vine's body is its whole length. The
+# tree's is its trunk (Data/Balance/Obstacles/HauntedTree.json, trunk.heightM): 8 m of the 10.5,
+# up to the fork of its crown; the claws above are picture.
 PLANTS = {
-    "HauntedVine": {"sheet": "KHD-KH-VINE-STAGES", "stem": "vine", "full_m": 12.0},
-    "HauntedTree": {"sheet": "KHD-KH-TREE-STAGES", "stem": "tree", "full_m": 10.5},
+    "HauntedVine": {"sheet": "KHD-KH-VINE-STAGES", "stem": "vine", "full_m": 12.0, "body_m": 12.0},
+    "HauntedTree": {"sheet": "KHD-KH-TREE-STAGES", "stem": "tree", "full_m": 10.5, "body_m": 8.0},
 }
 STAGES = ("sprout", "young", "grown")
 
@@ -77,6 +80,19 @@ def root_x(alpha: np.ndarray, share: float = 0.06) -> float:
     foot = alpha[int(h * (1 - share)):, :] > 40
     xs = np.where(foot.any(axis=0))[0]
     return (xs.min() + xs.max() + 1) / 2.0
+
+
+def column_share(alpha: np.ndarray, lo: float = 0.2, hi: float = 0.6) -> float:
+    """How thick a plant's stem is, as a share of its height: the bare column between its thorns or
+    below its branches (the slimmer rows of the band from `lo` to `hi` of its height)."""
+    h = alpha.shape[0]
+    widths = []
+    for y in range(int(h * (1 - hi)), int(h * (1 - lo))):
+        xs = np.where(alpha[y] > 128)[0]
+        if len(xs):
+            runs = np.split(xs, np.where(np.diff(xs) > 1)[0] + 1)
+            widths.append(max(len(r) for r in runs))
+    return float(np.percentile(widths, 25)) / h if widths else 0.2
 
 
 def resize_rgba(img: Image.Image, scale: float) -> Image.Image:
@@ -128,6 +144,8 @@ def cut_plant(name: str, spec: dict) -> dict:
     record = {
         "plant": name, "sheet": spec["sheet"], "source_size": list(sheet.size), "full_m": spec["full_m"],
         "px_per_m": PX_PER_M, "canvas": [cw, ch], "root": list(root_px),
+        "body_share": round(spec["body_m"] / spec["full_m"], 4),
+        "column_share": round(column_share(np.asarray(cuts[2])[..., 3]), 4),
         "rika": {"frame": [RIKA, RIKA], "full_px": RIKA_FULL, "root": [RIKA // 2, RIKA_FOOT]},
         "stages": [],
     }

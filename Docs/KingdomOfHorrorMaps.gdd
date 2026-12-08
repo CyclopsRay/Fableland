@@ -1,7 +1,10 @@
 # Kingdom of Horror — the map pool and how its art is applied (v0.17)
 
-> **Status (v0.17.16, 2026-12-04): the five maps are in the game and wear the painted kit (§3.1, §4.4, §4.5).** The
-> vines, the haunted trees, the pumpkins and the souls are still the shapes code draws; the six old maps and the two
+> **Status (v0.17.20, 2026-12-09): the five maps are in the game and wear the first painted kit (§3.1, §4.4, §4.5),
+> which the owner reviewed and rejected (2026-12-09: "现在的地图非常丑陋"); their art is being redone from one concept per
+> map, each with a main subject (`KingdomOfHorror.gdd` §10.3, `Docs/_handoff/kh-art.md`). §4 below is the first kit's
+> record.** The vines and the haunted trees are painted (v0.17.20); the pumpkins and the souls are still the shapes code
+> draws; the six old maps and the two
 > code-painted kits are still in the game until the owner has seen the five (§5). This document says how the approved concepts become the
 > kit and the five maps, by the same rules the Vanilla Kingdom's pool was built by (`VanillaKingdomMaps.gdd` §2.1, §6;
 > `Docs/Art/RealmRepaintPipeline.md` §10; `Docs/Art/RealmStyleBible.md` §2, §8). The realm's rules are

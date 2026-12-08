@@ -50,6 +50,8 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
     private const float SideInsetPx = 3f;
     private const float Epsilon = 0.01f;
     private const float FlashSeconds = 0.5f;
+    // How long its last frame of growth fades over the still it comes to rest on.
+    private const float SettleSeconds = 0.25f;
 
     // ── Set by its builder ───────────────────────────────────────────────────────────────
     private ObstacleSpec _spec = new();
@@ -99,6 +101,9 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
     public float GrownPx { get; private set; }
     public float FullPx { get; private set; }
     public float ThicknessPx { get; private set; }
+    /// <summary>How far this growth can go: its full length, or less where solid ground stands in
+    /// its way. Felt once as the growth begins; its picture is sized by it.</summary>
+    public float ReachPx { get; private set; }
     /// <summary>Its growth stopped on solid ground short of its full length.</summary>
     public bool MetRock { get; private set; }
     /// <summary>A body stood in its way on the last tick: it waited.</summary>
@@ -127,6 +132,7 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
     private float _nextFruit;
     private float _burn;
     private float _flash;
+    private float _settle;
     private Color _flashColor = Colors.White;
     private readonly Dictionary<ulong, float> _touchCooldown = new();
     private readonly List<ulong> _scratch = new();
@@ -167,6 +173,7 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
     {
         float dt = (float)delta;
         if (_flash > 0f) { _flash -= dt; QueueRedraw(); }
+        if (_settle > 0f) { _settle -= dt; QueueRedraw(); }
         // It takes its place on the first tick, before the fight opens: a vine the map marks grown
         // blocks the way from the start, a sprout waits. Nothing else moves until the fight is on.
         if (Stage == Phase.Waiting) Begin(first: true);
@@ -201,9 +208,10 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
         Growths++;
         GrownPx = 0f;
         Stage = Phase.Growing;
+        float free = FreeAhead(0f, FullPx);
+        ReachPx = free;
         if (first && StartsGrown)
         {
-            float free = FreeAhead(0f, FullPx);
             GrownPx = free;
             MetRock = free < FullPx - Epsilon;
             Stage = Phase.Standing;
@@ -234,6 +242,7 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
         if (step <= Epsilon)
         {
             Stage = Phase.Standing;
+            _settle = SettleSeconds;
             return;
         }
         float free = FreeAhead(GrownPx, step);
@@ -258,6 +267,7 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
         {
             MetRock = rock;
             Stage = Phase.Standing;
+            _settle = SettleSeconds;
         }
     }
 
@@ -609,4 +619,20 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
 
     /// <summary>The flash over its look this frame (alpha 0 with none).</summary>
     protected Color FlashNow => _flash > 0f ? new Color(_flashColor, _flashColor.A * Mathf.Clamp(_flash / FlashSeconds, 0f, 1f)) : Colors.Transparent;
+
+    /// <summary>What a painted look is multiplied by this frame: white, or with a flash on, brighter
+    /// than white and toward the flash's colour (a rectangle laid over a picture would show its box).</summary>
+    protected Color FlashModulate
+    {
+        get
+        {
+            Color flash = FlashNow;
+            if (flash.A <= 0f) return Colors.White;
+            return new Color(1f + flash.A * (0.4f + flash.R), 1f + flash.A * (0.4f + flash.G), 1f + flash.A * (0.4f + flash.B), 1f);
+        }
+    }
+
+    /// <summary>1 as it comes to rest, falling to 0: how much of its last frame of growth still
+    /// shows over the still it rests on.</summary>
+    protected float SettleNow => Mathf.Clamp(_settle / SettleSeconds, 0f, 1f);
 }

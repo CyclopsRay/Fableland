@@ -60,7 +60,7 @@ public static class MapObjectArt
 
         if (kind.IsAdapter) AddAdapterArt(host, kind.AdapterTile);
         else if (kind.Art != null) AddSprite(host, kind.Art);
-        else if (!IsHiddenHelper(o, kind)) AddGreybox(host, ObjectPlacement.LocalColliders(o, kind));
+        else if (!IsHiddenHelper(o, kind) && !DrawsItself(kind)) AddGreybox(host, ObjectPlacement.LocalColliders(o, kind));
 
         ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
         if (geometry != null)
@@ -149,6 +149,18 @@ public static class MapObjectArt
 
     public static bool IsHiddenHelper(PlacedObject o, ObjectKind kind) =>
         kind != null && kind.Greybox && o?.Prop(DrawProp) == DrawNone;
+
+    /// <summary>A kind whose behaviour lays a body that draws itself — a haunted vine, a haunted tree
+    /// (<c>Fableland.Obstacles.ObstacleArt</c>). Its greybox shape is its body at full length: the
+    /// editor draws that, so a copy can be seen and set; in play it would stand as a flat box behind
+    /// the painted plant.</summary>
+    public static bool DrawsItself(ObjectKind kind)
+    {
+        if (kind?.Behaviours == null) return false;
+        foreach (BehaviourDef b in kind.Behaviours)
+            if (b?.Type is "hauntedVine" or "hauntedTree") return true;
+        return false;
+    }
 
     /// <summary>A kind with no picture, drawn from its colliders: flat shapes in the role colours.</summary>
     private static void AddGreybox(Node2D host, IReadOnlyList<SampledCollider> colliders)

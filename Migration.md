@@ -9,6 +9,20 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.20** — **The haunted vine and the haunted tree are painted in the game** (2026-12-09; the `kh-art` session; the
+  owner: "每种东西都要有三个阶段… 然后可以apply到地图中"). Both were shapes drawn by code (a green bar with pink triangles, a
+  brown rectangle under a purple blob). Now `Scripts/Obstacles/ObstacleArt.cs` reads each plant's three stills and its
+  growth sheet with their measures, and `HauntedVine` and `HauntedTree` draw from them: a still at rest (the sprout, the
+  grown vine; the tree's stump asleep, the full tree), and while it grows the frame whose height matches the body's
+  length. A vine's picture is sized by how far its growth can reach (`HauntedObstacle.ReachPx`), turned for its direction,
+  slimmed or widened toward its thickness, and drawn as two stems when the body is very thick (the gate's vine). A flash
+  brightens the picture instead of laying a rectangle over it. **Fixed on the way:** in play every vine stood in front
+  of a flat yellow box, its kind's greybox shape; a kind that draws itself no longer shows it
+  (`MapObjectArt.DrawsItself`). The dictionary's two entries have their pictures. Nothing a body does changed. Checks:
+  build 0/0; ObstacleCheck 304; KhMapsCheck 3178; MapContentCheck 5450 (548 tile kinds); ObjectEditorCheck 111;
+  RunWalkCheck 2142 (7 worlds); BossFightCheck 500 (13 bosses); DictionaryCheck 49 entries, 2357 checks; FeedbackCheck
+  248; each headless, one at a time, under a scratch HOME. Pictures: `Docs/_handoff/kh-art/ingame/`. Caveats:
+  `KNOWLEDGE.md`.
 - **0.17.19** — **The Kingdom of Horror's concepts are painted again, each with one main subject; the haunted vine and
   tree have three growth stages and Rika's growth between them** (2026-12-09; the `kh-art` session; pictures and tools, no
   game change yet). The owner chose the painter ("就用image2.6吧"), let Rika run as a test, set the redo's limit at $4 and

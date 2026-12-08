@@ -200,6 +200,34 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The haunted plants' painted look — six caveats (v0.17.20, the `kh-art` session: three growth stages, Rika's growth between them, both in the game)
+
+- **A kind that draws itself still showed its greybox in play.** Symptom: behind every vine in a fight stood a flat
+  yellow box as long as the vine's full length (it is in every picture of the dressed maps). Rule: a kind whose
+  behaviour lays a body that draws itself is not drawn from its colliders in play (`MapObjectArt.DrawsItself`); the
+  editor still draws that shape. Why: `MapObjectArt.Create` draws any kind without a picture from its colliders, so a
+  greybox can be played, and the vine's and the tree's "collider" is the editor's picture of their body at full length.
+- **Rika overshoots a growth.** Symptom: asked for a sprout that "only ever gets taller… never shrinks back" between a
+  start and an end picture, the clip grew to twice the end picture's height and sank back into it over its last six
+  frames. Rule: read a growth clip by height: keep the frames no taller than the end picture, in order, and leave out
+  the overshoot (`Tools/realm_art/khd_growth.py`, `growing`); the game then finds a frame by the height of the body
+  (`ObstacleArt.FrameFor`), never by time. Why: Rika pins the first and the last frame and is free between them.
+- **A clip's last frame can be a ghost.** Symptom: the end picture laid half-clear over the frame before it. Rule: look
+  at the last frame of every pinned clip; cut the clip one short (`clip.frames`) and rest on the painted still.
+- **Rika repaints what it is sent.** Symptom: frames hotter, lighter and flatter than the stage pictures they start
+  from, and a pale outermost pixel where paint met the key. Rule: grade every frame to the stills (mean and spread per
+  channel, at its place between the two stage pictures), hold green to the weaker of red and blue for a magenta and
+  plum subject, and give a rim pixel the colour of the paint just inside it. Key such a subject on green, its opposite.
+- **A flash drawn as a rectangle shows the body's box.** Symptom it would have had: a white or pink rectangle over a
+  painted vine on every hit. Rule: a painted look takes its flash as a modulate brighter than white
+  (`HauntedObstacle.FlashModulate`). Why: `_Draw` cannot change a blend mode between two calls.
+- **One painted shape, a body of any length and thickness.** A map sets a vine's length (2 to 12 m) and thickness (1 to
+  3 m) apart; the painted vine is one shape, its stem 0.14 of its height. Rule: size the picture by the length this
+  growth can reach (`ReachPx`, felt once as it begins, so a vine under a ceiling is a whole small vine and never a
+  cropped tall one), slim or widen it toward the thickness within 0.75 to 1.6, and past 2.1 times the painted stem draw
+  two stems. Why: stretched further, thorns turn to blades; and a still scaled UP from 64 px per metre goes soft, so the
+  stills are drawn for the longest vine (12 m) and only ever scaled down.
+
 ### Dressing a greybox with a painted kit — four caveats (v0.17.16, the `kh-kit` session's Part 2, landed: the Kingdom of Horror's five maps)
 
 - **A layer inserted before the battlefield re-deals its Vine Zones.** Symptom: after dressing, a seed deals other vines
