@@ -413,3 +413,45 @@ effects.
   `stun_before_after_sifupangda.gif` (the check's squares, the frozen frame of the
   `stun-clip` branch and the loop, side by side from the hit), and in `PumpKing/` and
   `SifuPangda/` each clip's frames and its GIF beside the idle at one body size.
+
+## 12. Growth between two different pictures: the haunted vine and tree (kh-art, 2026-12-09)
+
+*The owner: "每种东西都要有三个阶段，不同的生长阶段，之后使用rika来生成链接三个阶段的精灵图。（两两分别生成，最高帧率）".*
+The first clips whose end picture is not their start picture: a plant painted at three ages
+(`Tools/realm_art/khd_obstacles_prompts.json`, GPT Image 2.6), and Rika joining stage 1 to 2 and
+stage 2 to 3. Jobs: `Tools/rika/jobs/hauntedvine.json`, `hauntedtree.json`. Four clips, one take
+each, 8 credits a clip (1062 → 1030).
+
+- **The pictures.** One sheet holds a plant's three stages at one scale. `Tools/realm_art/khd_stages.py`
+  cuts them and sets each on the 256 px frame with its roots at one point (the frame's middle,
+  row 250) and the full-grown stage 240 px tall, so the start and the end picture of a clip
+  already agree about where the plant stands. A job names them as ready frames
+  (`{"sheet": …, "cell": [256, 256], "index": 0, "as_is": true}`) for `source` and `end`.
+- **The key colour is green** (`#00FF00`) for a magenta and plum plant, with
+  `cut_family {"colour": "#00FF00", "excess": 24}` (nothing of the plant is green) and
+  `main_only` (one plant is one piece: the pale smears Rika leaves above a growing tip go).
+- **Frames: 32**, the most the web app offers ("the highest frame rate"). The API's own limit is
+  1 to 256 (its page, read 2026-12-09); more than 32 is untested. `color_count` 256.
+- **Rika overshoots.** Told "it only ever gets taller… never shrinks back", the vine's first clip
+  still grew from 46 px to 237 (twice its end picture's 122) and sank back into the end picture
+  over its last six frames. The other three rose and stopped. So a growth clip is read by height
+  (`Tools/realm_art/khd_growth.py`, `growing`): the frames no taller than the end picture are kept
+  in order (the rise, then the last frames as it settles into the end pose) and the overshoot
+  between them is left out. The vine keeps 49 of 63 frames.
+- **The last frame can be a ghost.** The vine's second clip ends on its end picture laid half-clear
+  over the frame before it. The clip is cut one frame short (`clip.frames`) and the game shows the
+  painted still after it.
+- **Colour.** Rika repaints what it is sent hotter, lighter and flatter. Every frame is graded back
+  to the painted stills: its colours' mean and spread per channel are set to those of the stage
+  pictures at its place between them (`graded`). The outermost pixel of a keyed frame is paint
+  mixed with the key and shows pale on a night sky; it takes the colour of the paint just inside
+  it (`mend_rim`).
+- **Size.** 256 px is still the largest frame. A 9 m vine is shown at twice its frame's pixels on a
+  1080p screen and a 10.5 m tree at 2.3 times: softer than the painted stills (64 px per metre). So
+  the stills are what the game rests on (sprout, young, grown) and Rika's frames only carry the
+  growth between them.
+- **What the game gets** (`Assets/Sprites/Obstacles/<Plant>/`): `<stem>_stage{1,2,3}.png` and
+  `<stem>_stages.json` (the stills, one canvas, one root point), `<stem>_grow.png` and
+  `<stem>_grow.json` (every kept frame in order, the frame each stage rests on, and how tall the
+  plant stands in each frame as a share of its full growth, so a frame can be matched to a body's
+  length).

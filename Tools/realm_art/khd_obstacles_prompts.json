@@ -1,0 +1,28 @@
+{
+  "about": "The Kingdom of Horror's two living obstacles, each ONE design at THREE growth stages (kh-art, 2026-12-09; `Docs/_handoff/kh-art.md`). The owner: \"关于闹鬼藤蔓和闹鬼树，我们可以先分别做一种。然后每种东西都要有三个阶段，不同的生长阶段，之后使用rika来生成链接三个阶段的精灵图。（两两分别生成，最高帧率）\". One sheet per plant holds its three stages side by side at one scale, so the stages agree in size and hand; each stage is then cut, set on a 256 px frame with its roots at one point (`Tools/realm_art/khd_stages.py`) and Rika joins stage 1 to 2 and 2 to 3 (`Tools/rika/jobs/hauntedvine.json`, `hauntedtree.json`). Painted from the redo's key concept so the plants are the concept's. A haunted plant wears no pale moss: a pale moss cap means \"you can stand here\" and nobody stands on these.",
+  "model": "GPT Image 2.6 Sunburst through OpenAI's API (`--model gpt-image-2.6-sunburst --background transparent`), quality high, 1792 x 1024, the key concept attached.",
+  "blocks": {
+    "transparent_first": "on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame",
+    "like_free": "painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with soft dry-brushed edges and big flat shapes of colour, the same colours, the same night light, no outlines",
+    "free_rules": "Each of the three is complete, none cut off by the edge of the image, with wide empty margins around each; they do not touch or overlap each other.",
+    "tail": "No text, no lettering, no numbers, no labels, no arrows, no watermark, no border."
+  },
+  "sheets": {
+    "KHD-KH-VINE-STAGES": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHD-KH-REALM-A",
+      "kept": null,
+      "what": "The haunted vine at three growth stages, one plant at one scale: the sprout (a fat shoot curled like a fiddlehead), the young vine (half height, one slim stem, a hooked tip), the full-grown vine (two thick stems braided into a column of big thorns, a clawed tip with a bud). Hot magenta-pink, the realm's one colour of danger.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. One haunted thorny vine shown at three ages, side by side from left to right with wide gaps between them, {like_free}: the same thick thorny hot magenta-pink vine as in the attached picture, with darker plum shadows and big pale-tipped thorns. All three are the same plant drawn at one scale, each growing straight up out of the same small knot of dark roots, each standing on the same straight level base line. On the left, the SPROUT: a short fat shoot just out of its roots, its tip curled tight like a fern fiddlehead, with only two or three small thorns; it is one-fifth as tall as the full-grown vine. In the middle, the YOUNG vine: half as tall as the full-grown vine, one slim stem with a few thorns and a gentle S-bend, its tip curled over like a hook. On the right, the FULL-GROWN vine: tall and upright, about three times as tall as it is wide, two thick stems braided together into one heavy column covered in big thorns, its tip curled into a hooked claw with a closed bud; it fills almost the whole height of the image. No pumpkin, no leaves, no flowers, no eyes, no face, no moss, no ground. {free_rules} {tail}"
+    },
+    "KHD-KH-TREE-STAGES": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "KHD-KH-REALM-A",
+      "kept": null,
+      "what": "The haunted tree at three growth stages, one tree at one scale: the stump (asleep, eyes closed slits, one twig), the young tree (half height, eyes half open), the full-grown tree (a thick crooked trunk about four times as tall as wide, a crown of short claw-like branches, eyes wide open and glowing hot magenta-pink, a dark jagged mouth). Bare bark: no moss.",
+      "prompt": "Sprite sheet for a 2D game, {transparent_first}. One haunted tree shown at three ages, side by side from left to right with wide gaps between them, {like_free}: the same crooked plum-dark haunted tree with glowing hot magenta-pink eyes as in the attached picture. All three are the same tree drawn at one scale, each standing on the same straight level base line on its own spread of roots. On the left, the STUMP: a low gnarled stump with one short crooked twig, as if it was cut down and is just starting to grow back; its two eyes are closed slits, asleep; it is one-fifth as tall as the full-grown tree. In the middle, the YOUNG tree: half as tall as the full-grown tree, a thin crooked trunk with three short bare branches, its two eyes half open, dim magenta slits. On the right, the FULL-GROWN tree: tall and narrow, a thick crooked trunk about four times as tall as it is wide, with a crown of short bare claw-like branches at its top, its two slanted eyes wide open and glowing hot magenta-pink, and a dark jagged grinning mouth carved in the bark below them; it fills almost the whole height of the image. Bare plum-dark bark only: no moss, no leaves, no pumpkins, no vines, no lantern, no ground. {free_rules} {tail}"
+    }
+  }
+}

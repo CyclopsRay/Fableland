@@ -1,0 +1,83 @@
+{
+  "character": "hauntedvine",
+  "job": "grow12",
+  "take": null,
+  "endpoint": "generate-v2",
+  "request": {
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 256,
+      "output_frames": 32,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 9101,
+      "prompt": "Fixed 2D side view of one thorny magenta-pink vine growing straight up out of a small knot of dark roots. It starts as a short fat sprout curled tight like a fern fiddlehead. It grows: the shoot swells and stretches steadily upward, uncurling as it rises, and new thorns push out of the stem one by one, until it is a taller young vine with a gentle S-bend and a hooked tip. It only ever gets taller, in one smooth steady motion, and it never shrinks back. Its roots stay planted on exactly the same spot at the bottom. Flat solid green background, no effects, no dust, no particles, no shadow, no ground."
+    },
+    "references": [
+      "grow12_start.png",
+      "grow12_end.png"
+    ],
+    "reference_spec": {
+      "source": {
+        "sheet": "Assets/Sprites/Obstacles/HauntedVine/_stages/stage1_256.png",
+        "cell": [
+          256,
+          256
+        ],
+        "index": 0,
+        "as_is": true
+      },
+      "canvas": [
+        256,
+        256
+      ],
+      "character_height": 240,
+      "background": "#00FF00",
+      "alpha_threshold": 128,
+      "end": {
+        "sheet": "Assets/Sprites/Obstacles/HauntedVine/_stages/stage2_256.png",
+        "cell": [
+          256,
+          256
+        ],
+        "index": 0,
+        "as_is": true
+      }
+    }
+  },
+  "result": {
+    "gen_id": "664d9e10-60a6-479d-889d-e425c1378f93",
+    "job_type": "animation",
+    "status": "succeeded",
+    "animation_version": 2,
+    "processing_stage": "generating",
+    "input_params": {
+      "seed": 9101,
+      "prompt": "Fixed 2D side view of one thorny magenta-pink vine growing straight up out of a small knot of dark roots. It starts as a short fat sprout curled tight like a fern fiddlehead. It grows: the shoot swells and stretches steadily upward, uncurling as it rises, and new thorns push out of the stem one by one, until it is a taller young vine with a gentle S-bend and a hooked tip. It only ever gets taller, in one smooth steady motion, and it never shrinks back. Its roots stay planted on exactly the same spot at the bottom. Flat solid green background, no effects, no dust, no particles, no shadow, no ground.",
+      "ai_expand": true,
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "output_frames": 32,
+      "color_count": 256,
+      "use_mid_image": false,
+      "use_end_image": true
+    },
+    "output_params": null,
+    "created_at": "2026-12-08T23:12:12.404714+00:00",
+    "updated_at": null,
+    "error": null,
+    "outputs": 1
+  },
+  "seconds": 379.8,
+  "credits": {
+    "before": 1062,
+    "after": 1038,
+    "spent": 8
+  }
+}

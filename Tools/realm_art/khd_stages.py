@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""The haunted vine's and the haunted tree's three growth stages, cut from their sheets.
+
+Each plant is painted once, at three ages side by side at one scale
+(`Tools/realm_art/khd_obstacles_prompts.json`). This cuts the three, keeps their true relative
+sizes, and sets every stage on ONE canvas with its roots at ONE point, so a stage can be swapped
+for the next without moving, and Rika can be asked to join them
+(`Tools/rika/jobs/hauntedvine.json`, `hauntedtree.json`: stage 1 to 2, stage 2 to 3).
+
+    /opt/homebrew/bin/python3 Tools/realm_art/khd_stages.py            # cut, write, print the measures
+    /opt/homebrew/bin/python3 Tools/realm_art/khd_stages.py --sheet DIR  # and a contact sheet of what Rika is sent
+
+It writes, per plant, under `Assets/Sprites/Obstacles/<Plant>/`:
+  `<plant>_stage{1,2,3}.png`   the stills the game shows at rest, 64 px per metre at `full_m`
+  `<plant>_stages.json`        the canvas, the root point, each stage's height and box, where it came from
+  `_stages/stage{n}_256.png`   the same three on Rika's 256 px frame (not imported by Godot)
+
+Deterministic: the same originals give the same bytes. It reads the originals where
+`Tools/art_originals.py` finds them and never writes there.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+sys.path.insert(0, str(REPO / "Tools"))
+import art_originals  # noqa: E402
+
+PX_PER_M = 64
+RIKA = 256            # Rika's largest frame side
+RIKA_FULL = 240       # the full-grown stage's height in it
+RIKA_FOOT = 250       # the row its lowest root rests on
+
+# full_m: how tall the full-grown stage stands in the game at its largest (the still is drawn for
+# that; a smaller one is scaled down, never up). The vine: the longest a map may ask for
+# (Data/Balance/Obstacles/HauntedVine.json, body.maxLengthM). The tree: its 9 m trunk reaches the
+# fork of its crown, and the claws of the crown stand above it.
+PLANTS = {
+    "HauntedVine": {"sheet": "KHD-KH-VINE-STAGES", "stem": "vine", "full_m": 12.0},
+    "HauntedTree": {"sheet": "KHD-KH-TREE-STAGES", "stem": "tree", "full_m": 10.5},
+}
+STAGES = ("sprout", "young", "grown")
+
+
+def pieces(alpha: np.ndarray, cut: int = 40, min_w: int = 20) -> list[tuple[int, int, int, int]]:
+    """The painted things of a sheet that stand side by side: boxes left to right."""
+    cols = (alpha > cut).any(axis=0)
+    runs, start = [], None
+    for x, on in enumerate(cols):
+        if on and start is None:
+            start = x
+        if not on and start is not None:
+            runs.append((start, x))
+            start = None
+    if start is not None:
+        runs.append((start, len(cols)))
+    out = []
+    for x0, x1 in runs:
+        if x1 - x0 < min_w:
+            continue
+        rows = np.where((alpha[:, x0:x1] > cut).any(axis=1))[0]
+        out.append((x0, int(rows.min()), x1, int(rows.max()) + 1))
+    return out
+
+
+def root_x(alpha: np.ndarray, share: float = 0.06) -> float:
+    """Where a plant stands: the middle of the paint in its lowest rows (a leaning crown does not move it)."""
+    h = alpha.shape[0]
+    foot = alpha[int(h * (1 - share)):, :] > 40
+    xs = np.where(foot.any(axis=0))[0]
+    return (xs.min() + xs.max() + 1) / 2.0
+
+
+def resize_rgba(img: Image.Image, scale: float) -> Image.Image:
+    """Scaled with the colour premultiplied, so nothing of the clear surround leaks into an edge."""
+    size = (max(1, round(img.width * scale)), max(1, round(img.height * scale)))
+    arr = np.asarray(img).astype(np.float32)
+    arr[..., :3] *= arr[..., 3:4] / 255.0
+    small = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA").resize(size, Image.LANCZOS)
+    arr = np.asarray(small).astype(np.float32)
+    a = arr[..., 3:4]
+    arr[..., :3] = np.where(a > 0, arr[..., :3] * 255.0 / np.maximum(a, 1.0), 0)
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
+
+
+def cut_plant(name: str, spec: dict) -> dict:
+    src = art_originals.find(spec["sheet"])
+    if not src:
+        raise SystemExit(f"{spec['sheet']}: the original is not on this machine (Tools/art_originals.py)")
+    sheet = Image.open(src).convert("RGBA")
+    arr = np.asarray(sheet)
+    alpha = arr[..., 3].copy()
+    boxes = pieces(alpha)
+    if len(boxes) != 3:
+        raise SystemExit(f"{spec['sheet']}: {len(boxes)} pieces, not the three stages: {boxes}")
+    # The model's opaque paint tops out at 250-254: stretch it to 255, so a still is not a ghost.
+    top = float(np.percentile(alpha[alpha > 128], 90))
+    full = arr.copy().astype(np.float32)
+    full[..., 3] = np.clip(full[..., 3] * 255.0 / top, 0, 255)
+    sheet = Image.fromarray(full.astype(np.uint8), "RGBA")
+
+    cuts = [sheet.crop(b) for b in boxes]
+    grown_h = boxes[2][3] - boxes[2][1]
+    roots = [root_x(np.asarray(c)[..., 3]) for c in cuts]
+    # One canvas for all three: wide enough for the widest reach either side of its roots.
+    left = max(r for r in roots)
+    right = max(c.width - r for c, r in zip(cuts, roots))
+
+    out_dir = REPO / "Assets/Sprites/Obstacles" / name
+    ref_dir = out_dir / "_stages"
+    ref_dir.mkdir(parents=True, exist_ok=True)
+    (ref_dir / ".gdignore").touch()
+
+    game_scale = spec["full_m"] * PX_PER_M / grown_h
+    pad = 4
+    cw = int(np.ceil((left + right) * game_scale)) + 2 * pad
+    ch = int(np.ceil(grown_h * game_scale)) + 2 * pad
+    root_px = (round(left * game_scale) + pad, ch - pad)            # in the game canvas: x, the base row
+    rika_scale = RIKA_FULL / grown_h
+    record = {
+        "plant": name, "sheet": spec["sheet"], "source_size": list(sheet.size), "full_m": spec["full_m"],
+        "px_per_m": PX_PER_M, "canvas": [cw, ch], "root": list(root_px),
+        "rika": {"frame": [RIKA, RIKA], "full_px": RIKA_FULL, "root": [RIKA // 2, RIKA_FOOT]},
+        "stages": [],
+    }
+    for i, (cut, box, rx) in enumerate(zip(cuts, boxes, roots), start=1):
+        # the game's still
+        g = resize_rgba(cut, game_scale)
+        canvas = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        at = (round(root_px[0] - rx * game_scale), root_px[1] - g.height)
+        canvas.alpha_composite(g, at)
+        still = out_dir / f"{spec['stem']}_stage{i}.png"
+        canvas.save(still, optimize=True)
+        # Rika's frame: the same stage, small, on a clear ground (the job sets it on the key colour)
+        r = resize_rgba(cut, rika_scale)
+        frame = Image.new("RGBA", (RIKA, RIKA), (0, 0, 0, 0))
+        frame.alpha_composite(r, (round(RIKA / 2 - rx * rika_scale), RIKA_FOOT - r.height))
+        frame.save(ref_dir / f"stage{i}_{RIKA}.png", optimize=True)
+        h = box[3] - box[1]
+        record["stages"].append({
+            "stage": i, "name": STAGES[i - 1], "still": still.name, "box_in_sheet": list(box),
+            "height_share": round(h / grown_h, 4), "height_m": round(h / grown_h * spec["full_m"], 3),
+            "width_m": round((box[2] - box[0]) / grown_h * spec["full_m"], 3),
+            "rika_height_px": r.height, "rika_width_px": r.width,
+        })
+    (out_dir / f"{spec['stem']}_stages.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(f"{name}: canvas {cw}x{ch} px, root {root_px}; "
+          + "; ".join(f"{s['name']} {s['height_m']} x {s['width_m']} m ({s['rika_width_px']}x{s['rika_height_px']} px for Rika)"
+                      for s in record["stages"]))
+    return record
+
+
+def contact(dest: Path, key=(0, 255, 0)) -> None:
+    """What Rika is sent: the six frames on the key colour, twice their size."""
+    cells = []
+    for name in PLANTS:
+        for i in (1, 2, 3):
+            f = Image.open(REPO / "Assets/Sprites/Obstacles" / name / "_stages" / f"stage{i}_{RIKA}.png")
+            a = np.asarray(f).copy()
+            a[..., 3] = np.where(a[..., 3] >= 128, 255, 0)
+            bg = Image.new("RGBA", f.size, key + (255,))
+            bg.alpha_composite(Image.fromarray(a, "RGBA"))
+            cells.append(bg.convert("RGB").resize((RIKA * 2, RIKA * 2), Image.NEAREST))
+    out = Image.new("RGB", (RIKA * 2 * 3 + 16, RIKA * 2 * 2 + 8), (30, 30, 36))
+    for n, c in enumerate(cells):
+        out.paste(c, ((n % 3) * (RIKA * 2 + 8), (n // 3) * (RIKA * 2 + 8)))
+    dest.mkdir(parents=True, exist_ok=True)
+    out.save(dest / "khd_stages_for_rika.jpg", quality=90)
+    print(f"wrote {dest / 'khd_stages_for_rika.jpg'}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("plants", nargs="*", help="HauntedVine, HauntedTree (default: both)")
+    ap.add_argument("--sheet", help="also write a contact sheet of Rika's frames into this folder")
+    args = ap.parse_args()
+    for name in (args.plants or list(PLANTS)):
+        cut_plant(name, PLANTS[name])
+    if args.sheet:
+        contact(Path(args.sheet))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

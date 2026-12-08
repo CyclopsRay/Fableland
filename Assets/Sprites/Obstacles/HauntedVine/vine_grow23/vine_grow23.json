@@ -1,0 +1,126 @@
+{
+  "character": "HauntedVine",
+  "clip": "grow23",
+  "sheet": "vine_grow23.png",
+  "frame": [
+    256,
+    256
+  ],
+  "columns": 8,
+  "frames": 31,
+  "sheet_size": [
+    2048,
+    1024
+  ],
+  "fps": 12,
+  "loop": false,
+  "loop_from": null,
+  "ping_pong": false,
+  "auto_loop": null,
+  "source_frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "character_height_px": 240,
+  "scale_note": "Stage frames from Tools/realm_art/khd_stages.py: the full-grown stage 240 px tall in a 256 px frame, every stage's roots on row 250 at the frame's middle. The game's stills are the same three stages at 64 px per metre.",
+  "content_box": [
+    88,
+    8,
+    179,
+    250
+  ],
+  "rika": {
+    "endpoint": "generate-v2",
+    "gen_id": "a01cba3b-fdd4-42a6-b48b-99e2b5864405",
+    "take": null,
+    "made": "2026-12-08T23:12:42.580526+00:00",
+    "seconds": 466.1,
+    "credits": 8,
+    "params": {
+      "pixel_size": {
+        "x": 256,
+        "y": 256
+      },
+      "ai_expand": true,
+      "color_count": 256,
+      "output_frames": 32,
+      "use_mid_image": false,
+      "use_end_image": true,
+      "seed": 9102,
+      "prompt": "Fixed 2D side view of one thorny magenta-pink vine growing straight up out of a small knot of dark roots. It starts as a young vine, one slim stem with a hooked tip. It grows: the stem stretches steadily upward and thickens, a second stem winds up around it until the two are braided into one heavy column, big thorns push out all along it, and the tip curls into a hook with a closed bud hanging from it. It only ever gets taller, in one smooth steady motion, and it never shrinks back. Its roots stay planted on exactly the same spot at the bottom. Flat solid green background, no effects, no dust, no particles, no shadow, no ground."
+    },
+    "output_params": null,
+    "raw": "_rika/grow23.png"
+  },
+  "reference": {
+    "source": {
+      "sheet": "Assets/Sprites/Obstacles/HauntedVine/_stages/stage2_256.png",
+      "cell": [
+        256,
+        256
+      ],
+      "index": 0,
+      "as_is": true
+    },
+    "canvas": [
+      256,
+      256
+    ],
+    "character_height": 240,
+    "background": "#00FF00",
+    "alpha_threshold": 128,
+    "end": {
+      "sheet": "Assets/Sprites/Obstacles/HauntedVine/_stages/stage3_256.png",
+      "cell": [
+        256,
+        256
+      ],
+      "index": 0,
+      "as_is": true
+    }
+  },
+  "post": {
+    "background": "#00FF00",
+    "tolerance": 90,
+    "global_tolerance": 60,
+    "fringe": 1,
+    "fringe_tolerance": 150,
+    "speck": 12,
+    "key_excess": 60,
+    "key_excess_global": 90,
+    "main_only": true,
+    "cut_family": {
+      "colour": "#00FF00",
+      "excess": 24
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+ "character": "HauntedTree",
+ "about": "The haunted tree's growth, joined by Rika from its three stage stills (kh-art, 2026-12-09; Docs/_handoff/kh-art.md). Green key: the tree is plum with magenta eyes.",
+ "raw_dir": "Assets/Sprites/Obstacles/HauntedTree/tree_{job}/_rika",
+ "clip_path": "Assets/Sprites/Obstacles/HauntedTree/tree_{job}/tree_{job}.png",
+ "show_dir": "Docs/_handoff/kh-art/rika",
+ "show_columns": 8,
+ "show_fps": 12,
+ "scale_note": "Stage frames from Tools/realm_art/khd_stages.py: the full-grown stage 240 px tall in a 256 px frame, every stage's roots on row 250 at the frame's middle. The game's stills are the same three stages at 64 px per metre.",
+ "defaults": {
+  "endpoint": "generate-v2",
+  "reference": {
+   "source": {
+    "sheet": "Assets/Sprites/Obstacles/HauntedTree/_stages/stage1_256.png",
+    "cell": [
+     256,
+     256
+    ],
+    "index": 0,
+    "as_is": true
+   },
+   "canvas": [
+    256,
+    256
+   ],
+   "character_height": 240,
+   "background": "#00FF00",
+   "alpha_threshold": 128
+  },
+  "params": {
+   "pixel_size": {
+    "x": 256,
+    "y": 256
+   },
+   "ai_expand": true,
+   "color_count": 256,
+   "output_frames": 32,
+   "use_mid_image": false,
+   "use_end_image": true
+  },
+  "post": {
+   "tolerance": 90,
+   "global_tolerance": 60,
+   "fringe": 1,
+   "fringe_tolerance": 150,
+   "speck": 12,
+   "key_excess": 60,
+   "key_excess_global": 90,
+   "main_only": true,
+   "cut_family": {
+    "colour": "#00FF00",
+    "excess": 24
+   }
+  },
+  "clip": {
+   "columns": 8,
+   "fps": 12,
+   "loop": false
+  }
+ },
+ "prompt_parts": {
+  "who": "Fixed 2D side view of one crooked dark plum-purple haunted tree standing on its spread roots.",
+  "close": "It only ever gets taller, in one smooth steady motion, and it never shrinks back. Its roots stay planted on exactly the same spot at the bottom. Flat solid green background, no effects, no dust, no particles, no shadow, no ground."
+ },
+ "jobs": {
+  "grow12": {
+   "about": "Growth, stage 1 to stage 2: the sleeping stump becomes the young tree.",
+   "reference": {
+    "source": {
+     "sheet": "Assets/Sprites/Obstacles/HauntedTree/_stages/stage1_256.png",
+     "cell": [
+      256,
+      256
+     ],
+     "index": 0,
+     "as_is": true
+    },
+    "end": {
+     "sheet": "Assets/Sprites/Obstacles/HauntedTree/_stages/stage2_256.png",
+     "cell": [
+      256,
+      256
+     ],
+     "index": 0,
+     "as_is": true
+    }
+   },
+   "params": {
+    "seed": 9201,
+    "prompt": "{who} It starts as a low gnarled stump with two closed sleeping eyes. It grows: a crooked trunk pushes up out of the stump and twists as it rises, three short bare branches sprout from its top, and its two eyes open into dim glowing pink slits, until it is a small crooked young tree. {close}"
+   },
+   "takes": {
+    "first": {
+     "note": "Used. The stump rises into the young tree, 47 px to 128, never shrinking, its eyes opening on the way; it holds the end pose from frame 23 (the held frames are dropped)."
+    }
+   }
+  },
+  "grow23": {
+   "about": "Growth, stage 2 to stage 3: the young tree becomes the full-grown haunted tree, eyes wide open.",
+   "reference": {
+    "source": {
+     "sheet": "Assets/Sprites/Obstacles/HauntedTree/_stages/stage2_256.png",
+     "cell": [
+      256,
+      256
+     ],
+     "index": 0,
+     "as_is": true
+    },
+    "end": {
+     "sheet": "Assets/Sprites/Obstacles/HauntedTree/_stages/stage3_256.png",
+     "cell": [
+      256,
+      256
+     ],
+     "index": 0,
+     "as_is": true
+    }
+   },
+   "params": {
+    "seed": 9202,
+    "prompt": "{who} It starts as a small crooked young tree with dim glowing pink eyes. It grows: the trunk swells, twists and stretches steadily upward, its bare branches lengthen and fork into claws reaching out to both sides, its two eyes open wide and glow bright pink, and a jagged grinning mouth splits open in the bark below them, until it is a tall haunted tree. {close}"
+   },
+   "takes": {
+    "first": {
+     "note": "Used. The young tree swells into the full one, 128 px to 236, never shrinking; the eyes open wide and the mouth splits open from frame 20; it holds the end pose from frame 26."
+    }
+   }
+  }
+ }
+}

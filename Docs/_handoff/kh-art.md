@@ -12,11 +12,21 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 
 | Step | State |
 |---|---|
-| 1. Art review, nothing spent | **done, sent** (2026-12-09): the findings below, four side-by-side pictures in `kh-art/review/` |
-| 2. Concept bake-off | **planned, waiting for the owner**: the brief is `Tools/realm_art/kh_bakeoff_prompts.json`; models, pictures and prices below. Nothing run, nothing spent |
-| 3. Assets one by one from the approved concept, the kit, the five maps | not started |
-| 4. The vine and the tree: three growth stages each, four Rika clips | not started |
+| 1. Art review, nothing spent | **done, sent** (2026-12-09, v0.17.18): §1, four side-by-side pictures in `kh-art/review/` |
+| 2. The concept | **painted and sent, waiting for the owner's word on the look** (v0.17.19). The owner chose the painter (GPT Image 2.6) and left the subjects to this session: the realm's key concept in two takes and one concept per map, each with one main subject (§2) |
+| 3. Assets one by one from the concepts, the kit, the five maps | not started: it follows the owner's yes to the look |
+| 4. The vine and the tree | **three growth stages each painted; four Rika clips made and joined; previews sent** (v0.17.19, §4). Not in the game yet: both are still drawn by code |
 | 5. Checks, docs, push on the owner's word | not started |
+
+**Spent on the redo** (the owner's limit: $4 in all, and Rika as needed for the test):
+
+| When | What | Cost |
+|---|---|---|
+| 2026-12-09 | `KHD-KH-REALM-A`, `-2`: the key concept, two takes (GPT Image 2.6 Sunburst, high, text only) | $0.08 |
+| 2026-12-09 | `KHD-KH-VINE-STAGES`, `KHD-KH-TREE-STAGES`: three growth stages each (2.6, high, transparent, the key concept attached) | $0.10 |
+| 2026-12-09 | `KHD-KH-L1-A`, `-S1-A`, `-H1-A`, `-X1-A`, `-B1-A`: one concept per map (2.6, high, the key concept attached) | $0.26 |
+| 2026-12-09 | Rika: `hauntedvine` and `hauntedtree`, `grow12` and `grow23`, one take each, 32 frames | 32 credits (1062 → 1030) |
+| | **Total: $0.44 of $4.00; $3.56 left** | |
 
 ## 1. The review: what the Vanilla Kingdom did that the Kingdom of Horror skipped
 
@@ -69,36 +79,68 @@ pieces of the fine-grained sheets (the keep, the trees) as references.
 `02_assets.jpg` (the windmill on its own sheet beside the Castle's in-place Near run), `03_backdrop.jpg` (the two far
 layers), `04_ingame.jpg` (Windmill Hill beside PumpKing's Castle and The Hollow Yard, numbered).
 
-## 2. The bake-off, as proposed to the owner
+## 2. The concepts (GPT Image 2.6, 2026-12-09)
 
-One brief, word for word the same on every model, text only: `Tools/realm_art/kh_bakeoff_prompts.json`. It keeps the lock
-(dark fairy-tale gouache, key B, magenta only on the vine and the tree's eyes) and changes the composition:
-- **One main subject:** one castle, the only building in the picture, whole, on a crag; its keep carved like a giant
-  jack-o'-lantern lit from inside (the Hollow Castle: a vain pumpkin king's house in the shape of his own head); the
-  green moon directly behind it as a halo. *The subject is a proposal; the owner may name another.*
-- **Everything else quiet:** a third of the picture empty sky, no second castle, no skyline, no viaduct, no crowd of
-  ghosts; two or three misty far layers.
-- **The play field** across the lower third: one path climbing from the swamp through a few dead trees to the crag's
-  steps; pale moss tops; two fighters for scale; one vine and one haunted tree.
+The five-model bake-off was planned (one brief on GPT Image 2.5 and 2.6 through the API, Nano Banana Pro, Nano Banana 2
+and Midjourney v8.2 in Tripo, 100 Tripo credits and about $0.18) and not run: Tripo is at 0 credits and the owner chose
+"就用image2.6吧". Recipe: `Tools/realm_art/khd_concept_prompts.json`; ids start `KHD` (the redo). Model id
+`gpt-image-2.6-sunburst` (the account also lists `gpt-image-2.6-flare`); quality high; $0.04 a text-only picture, $0.052
+with the key concept attached.
 
-| Model | Where | Pictures | Cost |
-|---|---|---:|---|
-| GPT Image 2.5 Sunburst (the control: it painted everything so far) | OpenAI API, high | 2 | $0.08 (the tool's `plan`) |
-| GPT Image 2.6 | OpenAI API, high | 2 | about $0.08 to $0.10 |
-| Nano Banana Pro | Tripo Studio web | 2 | 40 credits |
-| Nano Banana 2 | Tripo Studio web | 2 | 20 credits |
-| Midjourney v8.2 (four square pictures a run) | Tripo Studio web | 4 | 40 credits |
+**What changed in the brief** (the lock stays: dark fairy-tale gouache, key B, magenta only for danger, pale moss on
+every top a fighter stands on):
+- it names ONE MAIN SUBJECT and where it stands;
+- it says what must stay empty ("at least a third of the picture is open, empty sky… no second castle, no skyline of
+  spires, no viaduct, no crowd of ghosts") and keeps the far distance to two or three misty layers;
+- it puts the moon behind the subject as a halo, so the picture has one focus, not two;
+- it ends on composition ("the strongest contrast, the brightest light and the finest detail are on the subject").
 
-**Balances read on 2026-12-09 (nothing spent):** Tripo **0 credits** (signed in; the month's allowance is not back; cost
-lines read on the page: GPT Image 2.5 and Nano Banana Pro 20 a picture, Nano Banana 2 and Nano Banana 10, Midjourney 40
-for four). OpenAI API: the key works; **$2.88 left of the $5** the owner allowed for this realm ($2.12 in the ledger for
-2026-12-04). Rika **1062 credits**.
+2.6 kept every one of these on the first roll, in all seven pictures. Its hand is softer than 2.5's: less pixel
+dither, bigger flat shapes.
 
-So the API half (4 pictures, about $0.18) can run on the owner's yes; the Tripo half (8 pictures, 100 credits) needs
-credits there first, which only the owner can buy (a $10 top-up was 1,000 credits when read on 2026-12-01).
+| Picture | Its main subject | For |
+|---|---|---|
+| `KHD-KH-REALM-A`, `-2` | **The Hollow Castle**: the only building, its keep carved like a jack-o'-lantern lit from inside (a vain pumpkin king's house in the shape of his own head), the green moon behind it as a halo | the realm's anchor: every other picture is painted with it attached |
+| `KHD-KH-L1-A` | **The Hollow Giant**: one colossal dead tree in the swamp with an archway through its trunk; the path of mud banks runs through the arch, the gate's vine stands in it, four level mossy boughs are the high road | L1 The Drowned Path (banks, the gate's vine at x 33, limbs at h 6 and h 12) |
+| `KHD-KH-S1-A` | **The Great Lantern**: one giant carved pumpkin lantern on chains, the one warm light in the wood; plank walkways hung on ropes, each higher than the last | S1 The Hanging Wood (the three limbs at h 10, 13, 16 become hanging walkways; haunted trees on the path) |
+| `KHD-KH-H1-A` | **The Lava Dragon**: one stone dragon asleep along the wall-walk, its head hanging down to pour the fall of lava | H1 The Hollow Yard (the wall-walk at h 15, the fall at x 37, the two towers and their hoardings, the bridge and its vine) |
+| `KHD-KH-X1-A` | **The Grinning Gate**: the gate tower carved as a tall stone head of the pumpkin king; its mouth is the gateway and the gate's vine its tongue | X1 From Mire to Gate (the wall at x 58–64, the passage, the plank at h 17) |
+| `KHD-KH-B1-A` | **The Pumpkin Keep, close**: its face fills the back of the inner bailey behind the gatehouse and the tall tower | B1 PumpKing's Castle (the bailey x 50–111, the gatehouse x 60–69, the tall tower x 88–97) |
+
+All in `Docs/Art/Realms/KingdomOfHorror/concept/` (full size in `ArtOriginals/`), all sent to the owner. A thing to
+settle when the objects are painted: the Hollow Giant came back with magenta eyes, and eyes mean "an obstacle you can
+cut" in this realm; its object sheet should close them.
+
+## 4. The haunted vine and the haunted tree: three stages and the growth between them
+
+*The owner: "先分别做一种。然后每种东西都要有三个阶段，不同的生长阶段，之后使用rika来生成链接三个阶段的精灵图。（两两分别生成，最高帧率）".*
+
+| Step | Tool | What it gives |
+|---|---|---|
+| Paint each plant once at three ages, side by side at one scale, from the key concept | `Tools/realm_art/khd_obstacles_prompts.json` (GPT Image 2.6, transparent) | `KHD-KH-VINE-STAGES` (sprout, young, grown: 0.20, 0.51, 1 of the full height), `KHD-KH-TREE-STAGES` (stump asleep, young with eyes half open, grown with eyes wide: 0.20, 0.54, 1) |
+| Cut the stages; one canvas and one root point for all three | `Tools/realm_art/khd_stages.py` | the game's stills `Assets/Sprites/Obstacles/<Plant>/<stem>_stage{1,2,3}.png` (64 px per metre: the vine drawn for 12 m, the tree for 10.5 m) and Rika's 256 px frames in `_stages/` |
+| Rika joins stage 1 to 2 and stage 2 to 3: its own clip each, 32 frames | `Tools/rika/jobs/hauntedvine.json`, `hauntedtree.json` | four raw sheets, each beside its request and record in `<stem>_grow12/_rika/`, `<stem>_grow23/_rika/` |
+| Key, keep the frames that grow, grade to the stills, mend the rim, join | `Tools/rika/sheet.py build`, then `Tools/realm_art/khd_growth.py --show Docs/_handoff/kh-art/rika` | `<stem>_grow.png` + `<stem>_grow.json` (every frame in order, the frame each stage rests on, the plant's height in each frame) and the previews in `kh-art/rika/` |
+
+What Rika did, clip by clip, and every rule the tools took from it: `Docs/Art/RikaAnimation.md` §12.
+
+**Measured on the stills** (for whoever wires them in): the tree at 10.5 m has a trunk 2.4 to 2.9 m wide from 2 m to
+5 m up, its first branches at 6 m, trunk mass to about 8.5 m and claws to 10.2 m, so its 2 m by 8 m collider lies inside
+the painted trunk. The vine at 12 m has a column about 2 m wide (thorn tips 1.6 m either side of its middle) up to
+9.3 m, then the hook curls over to 12 m with the bud hanging 2.4 m to the right of its roots: its natural thickness is
+about a fifth of its length.
+
+**Not done:** the game still draws both by code (`HauntedVine._Draw`, `HauntedTree._Draw`). The stills are meant for
+rest (sprout or stump, young, grown) and Rika's frames for the growth between; a vine's thickness and a short vine's
+look are questions for that step (a map sets a vine's length 2 to 12 m and thickness 1 to 3 m; the painted vine has one
+shape).
 
 ## 3. Decisions (the owner's, as they come)
 
 | Date | Decision | Source |
 |---|---|---|
 | 2026-12-09 | The lead's unsent "sprites follow-up" for `kh-vines` is replaced by this task and is not sent | the lead's brief |
+| 2026-12-09 | **The painter is GPT Image 2.6**; the five-model bake-off is not run (no Tripo top-up) | the owner, on the bake-off's plan: "就用image2.6吧，我们似乎还没有试过？" |
+| 2026-12-09 | **Rika: run it, as a test**, without asking again (four clips, 32 credits) | the owner: "然后rika的部分你直接跑了就行，测试一下。" |
+| 2026-12-09 | **The redo's limit is $4 in all** from this day (read as: the allowance left is raised from $2.88 to $4.00; told to the owner) | the owner: "额度我们增加到4 usd一共。" |
+| 2026-12-09 | **Each map's main subject is this session's to invent; every map must have one** (one, a pair, or a symmetric one) | the owner: "剩下的，你发挥自己的想象力，至于每张地图主体是什么，都可以，但是一定要有主体。可以是一个，两个，或者对称等等。" |

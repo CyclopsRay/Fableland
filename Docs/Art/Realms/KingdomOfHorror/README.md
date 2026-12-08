@@ -24,6 +24,13 @@ change those and run the tool; do not edit this page by hand.
 | [`concept/KHC-KH-MIRE-A.jpg`](concept/KHC-KH-MIRE-A.jpg) | `KHC-KH-MIRE-A` | District concept, low ground: the mire. Swamp to wade in, mud banks, vines as gates, one haunted tree; no lava. | `KHC-KH-REALM-B` | GPT Image 2.5 | for review |
 | [`concept/KHC-KH-CASTLE-A.jpg`](concept/KHC-KH-CASTLE-A.jpg) | `KHC-KH-CASTLE-A` | District concept, high ground: the Hollow Castle's yard and walls. Lava, a cauldron, torches, the most souls, a few vines. | `KHC-KH-REALM-B` | GPT Image 2.5 | for review |
 | [`concept/KHC-KH-WOOD-A.jpg`](concept/KHC-KH-WOOD-A.jpg) | `KHC-KH-WOOD-A` | District concept, sea level: the haunted wood at the foot of the castle hill. Haunted trees in the path, vines between trunks, a few souls. | `KHC-KH-REALM-B` | GPT Image 2.5 | for review |
+| [`concept/KHD-KH-REALM-A-2.jpg`](concept/KHD-KH-REALM-A-2.jpg) | `KHD-KH-REALM-A` | The realm's key concept, redone with one main subject: the Hollow Castle alone on its crag, its keep carved like a giant jack-o'-lantern lit from inside (a vain pumpkin king's house in the shape of his own head), the green moon behind it as a halo; everything else quiet; the path climbing to it from the mire through a few dead trees. Text only. The anchor every picture of the redo is painted from. | text only | GPT Image 2.6 Sunburst | for review |
+| [`concept/KHD-KH-REALM-A.jpg`](concept/KHD-KH-REALM-A.jpg) | `KHD-KH-REALM-A` | The realm's key concept, redone with one main subject: the Hollow Castle alone on its crag, its keep carved like a giant jack-o'-lantern lit from inside (a vain pumpkin king's house in the shape of his own head), the green moon behind it as a halo; everything else quiet; the path climbing to it from the mire through a few dead trees. Text only. The anchor every picture of the redo is painted from. | text only | GPT Image 2.6 Sunburst | for review |
+| [`concept/KHD-KH-B1-A.jpg`](concept/KHD-KH-B1-A.jpg) | `KHD-KH-B1-A` | Map concept, B1 PumpKing's Castle (the boss): its subject is the Pumpkin Keep seen close, filling the back of the inner bailey: the giant jack-o'-lantern face of the realm's key concept, behind the gatehouse and the tall tower the fight is fought on. | `KHD-KH-REALM-A` | GPT Image 2.6 Sunburst | for review |
+| [`concept/KHD-KH-H1-A.jpg`](concept/KHD-KH-H1-A.jpg) | `KHD-KH-H1-A` | Map concept, H1 The Hollow Yard (the castle): its subject is the Lava Dragon, one long stone dragon statue lying along the wall-walk, its head hanging down to pour the fall of lava into the channel; symmetric towers with hoardings at both edges, the bridge and the gate's vine below. | `KHD-KH-REALM-A` | GPT Image 2.6 Sunburst | for review |
+| [`concept/KHD-KH-L1-A.jpg`](concept/KHD-KH-L1-A.jpg) | `KHD-KH-L1-A` | Map concept, L1 The Drowned Path (the mire): its subject is the Hollow Giant, one colossal dead tree standing in the swamp with an archway through its trunk; the path of mud banks runs through the arch, the gate's vine stands in it, and the tree's great level boughs are the high road. | `KHD-KH-REALM-A` | GPT Image 2.6 Sunburst | for review |
+| [`concept/KHD-KH-S1-A.jpg`](concept/KHD-KH-S1-A.jpg) | `KHD-KH-S1-A` | Map concept, S1 The Hanging Wood: its subject is the Great Lantern, one giant carved pumpkin lantern hung on chains in the middle of the wood, lighting it orange; the high road is three plank walkways hung on ropes, each higher than the last; two haunted trees stand on the path. | `KHD-KH-REALM-A` | GPT Image 2.6 Sunburst | for review |
+| [`concept/KHD-KH-X1-A.jpg`](concept/KHD-KH-X1-A.jpg) | `KHD-KH-X1-A` | Map concept, X1 From Mire to Gate (the whole climb): its subject is the Grinning Gate, the castle's gate tower carved as a tall stone head of the pumpkin king; its open mouth is the gateway and the gate's vine stands in it like a tongue. | `KHD-KH-REALM-A` | GPT Image 2.6 Sunburst | for review |
 
 ## Components separated from a concept
 
@@ -63,6 +70,8 @@ change those and run the tool; do not edit this page by hand.
 | [`components/KHC-KH-MIRE-STONES.jpg`](components/KHC-KH-MIRE-STONES.jpg) | `KHC-KH-MIRE-STONES` | Things that stand in the mire's water (§10.6b): six mossy stones and stumps, the flat ones with pale moss tops to stand on. | `KHC-KH-MIRE-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHC-KH-MIRE-TREES-B.jpg`](components/KHC-KH-MIRE-TREES-B.jpg) | `KHC-KH-MIRE-TREES-B` | Variants for substitution of the dead swamp tree, things that stand in the mire's water (§10.6b): six, each whole, each on its waterline. | `KHC-KH-MIRE-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHC-KH-WOOD-TREES-B.jpg`](components/KHC-KH-WOOD-TREES-B.jpg) | `KHC-KH-WOOD-TREES-B` | More variants of the wood's tree, none with a face: six, each whole from roots to twigs. | `KHC-KH-WOOD-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHD-KH-TREE-STAGES.jpg`](components/KHD-KH-TREE-STAGES.jpg) | `KHD-KH-TREE-STAGES` | The haunted tree at three growth stages, one tree at one scale: the stump (asleep, eyes closed slits, one twig), the young tree (half height, eyes half open), the full-grown tree (a thick crooked trunk about four times as tall as wide, a crown of short claw-like branches, eyes wide open and glowing hot magenta-pink, a dark jagged mouth). Bare bark: no moss. | `KHD-KH-REALM-A` | GPT Image 2.6 Sunburst | for review |
+| [`components/KHD-KH-VINE-STAGES.jpg`](components/KHD-KH-VINE-STAGES.jpg) | `KHD-KH-VINE-STAGES` | The haunted vine at three growth stages, one plant at one scale: the sprout (a fat shoot curled like a fiddlehead), the young vine (half height, one slim stem, a hooked tip), the full-grown vine (two thick stems braided into a column of big thorns, a clawed tip with a bud). Hot magenta-pink, the realm's one colour of danger. | `KHD-KH-REALM-A` | GPT Image 2.6 Sunburst | for review |
 
 ## The backdrop's layer set
 
@@ -90,7 +99,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-47 images generated for this realm since the pick, 240 credits and $2.12 on OpenAI's API. Every prompt as typed, the model, the day and
+56 images generated for this realm since the pick, 240 credits and $2.56 on OpenAI's API. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

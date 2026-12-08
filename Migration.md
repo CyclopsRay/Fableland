@@ -9,6 +9,20 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.19** — **The Kingdom of Horror's concepts are painted again, each with one main subject; the haunted vine and
+  tree have three growth stages and Rika's growth between them** (2026-12-09; the `kh-art` session; pictures and tools, no
+  game change yet). The owner chose the painter ("就用image2.6吧"), let Rika run as a test, set the redo's limit at $4 and
+  left each map's subject to the session ("一定要有主体"). **Concepts** (GPT Image 2.6 Sunburst,
+  `Tools/realm_art/khd_concept_prompts.json`, ids `KHD-…`): the realm's key concept in two takes (the Hollow Castle alone on
+  its crag, its keep a giant jack-o'-lantern, the moon behind it) and one per map: the Hollow Giant (L1), the Great
+  Lantern (S1), the Lava Dragon (H1), the Grinning Gate (X1), the Pumpkin Keep close (B1). The brief names one subject and
+  says what stays empty; 2.6 kept it on every first roll. **The obstacles**: one sheet per plant with its three stages at
+  one scale (`khd_obstacles_prompts.json`), cut onto one canvas with one root point (`Tools/realm_art/khd_stages.py`: the
+  stills in `Assets/Sprites/Obstacles/`), and four Rika clips, 32 frames each, joining stage 1 to 2 and 2 to 3
+  (`Tools/rika/jobs/hauntedvine.json`, `hauntedtree.json`). `Tools/realm_art/khd_growth.py` keeps the frames that grow
+  (Rika overshot one clip to twice its end picture and sank back), grades each to the stills, mends the keyed rim and
+  writes one growth sheet per plant with each frame's height. The game still draws both by code. Spent: $0.44 of the $4
+  and 32 Rika credits. `Docs/_handoff/kh-art.md` §2 and §4; `Docs/Art/RikaAnimation.md` §12.
 - **0.17.18** — **The Kingdom of Horror's art is reviewed against the Vanilla Kingdom's method** (2026-12-09; the `kh-art`
   session, Fable; documents and pictures, no game change). The owner looked at the dressed maps and called them very
   ugly: the method was not followed, the backgrounds repeat castles and have no main subject. The review agrees and counts

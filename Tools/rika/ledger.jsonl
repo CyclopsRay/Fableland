@@ -34,3 +34,11 @@
 {"at": "2026-11-29T17:31:07+0400", "event": "submit", "character": "sifupangda", "job": "stun_a", "endpoint": "generate-v2", "gen_id": "f643ded2-c05f-47a5-9634-084d8062cb36", "balance_before": 70, "charged": 8}
 {"at": "2026-11-29T17:34:02+0400", "event": "succeeded", "character": "pumpking", "job": "stun_a", "gen_id": "032e9ac8-712d-42b9-9ae1-805c975053e4", "balance_after": 62, "spent": 8, "seconds": 178.3}
 {"at": "2026-11-29T17:34:07+0400", "event": "succeeded", "character": "sifupangda", "job": "stun_a", "gen_id": "f643ded2-c05f-47a5-9634-084d8062cb36", "balance_after": 62, "spent": 8, "seconds": 180.0}
+{"at": "2026-12-09T03:12:13+0400", "event": "submit", "character": "hauntedvine", "job": "grow12", "endpoint": "generate-v2", "gen_id": "664d9e10-60a6-479d-889d-e425c1378f93", "balance_before": 1062, "charged": 8}
+{"at": "2026-12-09T03:12:43+0400", "event": "submit", "character": "hauntedvine", "job": "grow23", "endpoint": "generate-v2", "gen_id": "a01cba3b-fdd4-42a6-b48b-99e2b5864405", "balance_before": 1054, "charged": 8}
+{"at": "2026-12-09T03:13:13+0400", "event": "submit", "character": "hauntedtree", "job": "grow12", "endpoint": "generate-v2", "gen_id": "85ee6f25-fe4b-41a8-bf3b-4a5b9866b87e", "balance_before": 1046, "charged": 8}
+{"at": "2026-12-09T03:18:34+0400", "event": "succeeded", "character": "hauntedvine", "job": "grow12", "gen_id": "664d9e10-60a6-479d-889d-e425c1378f93", "balance_after": 1038, "spent": 8, "seconds": 379.8}
+{"at": "2026-12-09T03:18:56+0400", "event": "submit", "character": "hauntedtree", "job": "grow23", "endpoint": "generate-v2", "gen_id": "7bbf36bd-1dda-4905-8391-98e76c3a3ad5", "balance_before": 1038, "charged": 8}
+{"at": "2026-12-09T03:19:10+0400", "event": "succeeded", "character": "hauntedtree", "job": "grow12", "gen_id": "85ee6f25-fe4b-41a8-bf3b-4a5b9866b87e", "balance_after": 1030, "spent": 8, "seconds": 355.4}
+{"at": "2026-12-09T03:20:30+0400", "event": "succeeded", "character": "hauntedvine", "job": "grow23", "gen_id": "a01cba3b-fdd4-42a6-b48b-99e2b5864405", "balance_after": 1030, "spent": 8, "seconds": 466.1}
+{"at": "2026-12-09T03:24:47+0400", "event": "succeeded", "character": "hauntedtree", "job": "grow23", "gen_id": "7bbf36bd-1dda-4905-8391-98e76c3a3ad5", "balance_after": 1030, "spent": 8, "seconds": 349.8}

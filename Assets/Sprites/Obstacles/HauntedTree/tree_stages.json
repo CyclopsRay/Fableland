@@ -1,0 +1,79 @@
+{
+  "plant": "HauntedTree",
+  "sheet": "KHD-KH-TREE-STAGES",
+  "source_size": [
+    1792,
+    1024
+  ],
+  "full_m": 10.5,
+  "px_per_m": 64,
+  "canvas": [
+    507,
+    680
+  ],
+  "root": [
+    257,
+    676
+  ],
+  "rika": {
+    "frame": [
+      256,
+      256
+    ],
+    "full_px": 240,
+    "root": [
+      128,
+      250
+    ]
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "name": "sprout",
+      "still": "tree_stage1.png",
+      "box_in_sheet": [
+        61,
+        771,
+        413,
+        958
+      ],
+      "height_share": 0.2046,
+      "height_m": 2.148,
+      "width_m": 4.044,
+      "rika_height_px": 49,
+      "rika_width_px": 92
+    },
+    {
+      "stage": 2,
+      "name": "young",
+      "still": "tree_stage2.png",
+      "box_in_sheet": [
+        527,
+        461,
+        979,
+        958
+      ],
+      "height_share": 0.5438,
+      "height_m": 5.71,
+      "width_m": 5.193,
+      "rika_height_px": 131,
+      "rika_width_px": 119
+    },
+    {
+      "stage": 3,
+      "name": "grown",
+      "still": "tree_stage3.png",
+      "box_in_sheet": [
+        1060,
+        50,
+        1738,
+        964
+      ],
+      "height_share": 1.0,
+      "height_m": 10.5,
+      "width_m": 7.789,
+      "rika_height_px": 240,
+      "rika_width_px": 178
+    }
+  ]
+}

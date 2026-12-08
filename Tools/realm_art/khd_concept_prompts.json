@@ -1,0 +1,67 @@
+{
+  "about": "The Kingdom of Horror's concepts, redone (kh-art, 2026-12-09; `Docs/_handoff/kh-art.md`). The owner's review of the dressed maps: \"重复的城堡太多，没有艺术的主体\"; then, on the bake-off's plan: \"就用image2.6吧，我们似乎还没有试过？\" and \"至于每张地图主体是什么，都可以，但是一定要有主体。可以是一个，两个，或者对称等等。\" So every concept here is painted by GPT Image 2.6 and names ONE main subject (or a pair) and says what must stay empty: the old concept prompts (`kh_concept_prompts.json`, block `place`) listed a swamp, a forest, a castle, towers, lava, vines, ghosts and pumpkins, said nothing about composition, and the pictures came back full to every corner. Ids start KHD (the redo), so they never meet the first round's KHC. The five-model bake-off this file was first written for was not run.",
+  "model": "GPT Image 2.6 Sunburst through OpenAI's API (`Tools/openai_image/openai_image.py --model gpt-image-2.6-sunburst`), quality high; the owner's limit for the redo is $4 in all (2026-12-09).",
+  "blocks": {
+    "frame": "Key concept art for one realm of a 2D side-view platform-fighter game: the Kingdom of Horror, the haunted home of a vain pumpkin king. Widescreen 16:9, side view, camera straight-on, no perspective floor.",
+    "subject": "ONE MAIN SUBJECT, and only one: a single haunted castle, the only building in the whole picture. It stands alone on a crooked crag in the right half of the picture, large, seen whole from the foot of its crag to the tip of its tallest roof. Its great round keep is carved like a giant jack-o'-lantern: a hollow stone pumpkin whose carved eyes and jagged grin are its windows, glowing warm orange from the fire inside. A few crooked cone-roofed towers grow out of the top of it like a crown. A huge pale green-tinged full moon hangs directly behind the castle like a halo, so the castle is one bold dark silhouette against the moon.",
+    "quiet": "EVERYTHING ELSE IS QUIET and leads the eye to the castle. The sky is a calm violet night with two or three long soft clouds; at least a third of the picture is open, empty sky. There is no second castle, no other tower, no skyline of spires, no bridge, no viaduct, no crowd of ghosts. The far distance is two or three simple misty layers: one low ridge of bare hills, one thin band of plum-dark treetops, sea-green mist glowing between them.",
+    "field": "THE PLAY FIELD lies across the lower third: one path that climbs from left to right toward the castle. At the left a still dark swamp with one mud bank; in the middle a few big crooked dead trees with one broad limb a fighter could stand on; at the right the first worn stone steps of the castle's crag. Every top a character could stand on is capped with pale moss, the lightest thing around it. Two tiny chibi fighters stand on the path for scale, each about one-tenth of the image height. The realm's two living obstacles appear once each: one thick thorny vine standing across the path like a gate, in hot magenta-pink, the only magenta thing in the picture; and one haunted tree with two glowing magenta eyes in its trunk.",
+    "paint": "Painted as a dark fairy-tale gouache illustration: chunky simplified crooked shapes, thick opaque paint with visible dry-brush texture and soft broken edges, big flat shapes of colour, no outlines and no ink line anywhere, no fine pen detail.",
+    "colour": "The colour key is witch green: a green-tinged moon in a violet night sky, sea-green mist over the low ground, plum-dark trees and rock. Cool colours everywhere below; warm orange only in the castle's glowing face and in one small pumpkin lantern on a pole beside the path.",
+    "eye": "Composition: one strong clear silhouette, big simple shapes, large areas of rest. The background has low contrast and little detail; the strongest contrast, the brightest light and the finest detail are on the castle.",
+    "tail": "Spooky and funny, never gory: no blood, no skulls, no religious figures. No text, no lettering, no labels, no numbers, no UI, no watermark, no border around the image.",
+    "world": "A new scene in the same world as the attached picture, on the same night, by the same painter, painted in exactly the same way: the same dark fairy-tale gouache with soft dry-brushed edges and big flat shapes of colour, the same witch-green colour key (a green-tinged moon in a violet night sky, sea-green mist low down, plum-dark trees and rock), no outlines and no ink line anywhere.",
+    "level": "Side-view 2D platform-fighter arena, game environment concept art, widescreen 16:9, camera straight-on, no perspective floor: one screen of the level, 36 metres wide. Every top a character can stand on is flat, level and capped with pale moss or pale planks, the lightest thing around it. Two tiny chibi fighters stand on the ground for scale, each about one-tenth of the image height.",
+    "calm": "Behind the play field everything is quiet and far: a calm violet night sky with at most two long soft clouds, and two or three simple misty layers of far hills and treetops with low contrast and little detail. No skyline of towers, no rows of castles, no viaduct, no crowd of ghosts.",
+    "danger": "Hot magenta-pink is the colour of danger and only the thorny vine wears it (and a haunted tree's eyes); nothing else in the picture is magenta or pink."
+  },
+  "sheets": {
+    "KHD-KH-REALM-A": {
+      "kind": "concept",
+      "aspect": "16:9",
+      "kept": null,
+      "what": "The realm's key concept, redone with one main subject: the Hollow Castle alone on its crag, its keep carved like a giant jack-o'-lantern lit from inside (a vain pumpkin king's house in the shape of his own head), the green moon behind it as a halo; everything else quiet; the path climbing to it from the mire through a few dead trees. Text only. The anchor every picture of the redo is painted from.",
+      "prompt": "{frame} {subject} {quiet} {field} {paint} {colour} {eye} {tail}"
+    },
+    "KHD-KH-L1-A": {
+      "kind": "concept",
+      "aspect": "16:9",
+      "input": "KHD-KH-REALM-A",
+      "kept": null,
+      "what": "Map concept, L1 The Drowned Path (the mire): its subject is the Hollow Giant, one colossal dead tree standing in the swamp with an archway through its trunk; the path of mud banks runs through the arch, the gate's vine stands in it, and the tree's great level boughs are the high road.",
+      "prompt": "{world} {level} ONE MAIN SUBJECT: the Hollow Giant, one colossal ancient dead tree standing in the middle of a swamp, in the centre of the picture. Its trunk is enormous, as wide as three fighters are tall, and so tall that its top leaves the top edge of the image. Through the foot of the trunk runs a great arch-shaped hollow, a natural gateway as tall as two and a half fighters, and inside the hollow one thick thorny magenta vine stands upright like a portcullis. From the trunk four huge bare boughs reach out level to the left and to the right, two low ones at one-third of the image height and two high ones at two-thirds, each long, flat on top and capped with pale moss. Long grey-green moss hangs from the boughs. The big pale green moon sits directly behind the upper trunk like a halo. THE PLAY FIELD: a row of low mud banks capped with pale moss, their tops all on one level line across the lower quarter of the picture, separated by narrow gaps of still dark swamp water; the middle bank runs into the tree's hollow. A few reeds, lily pads and one small pumpkin lantern on a pole. {calm} {danger} {eye} {tail}"
+    },
+    "KHD-KH-S1-A": {
+      "kind": "concept",
+      "aspect": "16:9",
+      "input": "KHD-KH-REALM-A",
+      "kept": null,
+      "what": "Map concept, S1 The Hanging Wood: its subject is the Great Lantern, one giant carved pumpkin lantern hung on chains in the middle of the wood, lighting it orange; the high road is three plank walkways hung on ropes, each higher than the last; two haunted trees stand on the path.",
+      "prompt": "{world} {level} ONE MAIN SUBJECT: the Great Lantern, one giant carved pumpkin lantern, as wide as three fighters are tall, hanging on thick iron chains from above in the upper middle of the picture. Its carved grinning face glows warm orange and lights the mist and the trunks round it: the one warm light in a cool blue-green wood. Everything else is darker and quieter than it. THE PLAY FIELD: a forest path of dark earth capped with pale moss across the lower quarter, rising in two low steps from left to right. On the path stand two haunted trees with glowing magenta eyes, bare and crooked, with no moss on them. Above them three old plank walkways hang level on ropes from the dark treetops, like hanging bridges: one low at the left, one higher in the middle under the lantern, one higher still at the right; their planks are pale. A few huge plain dark tree trunks stand at the far left and far right edges and run out of the top of the image. {calm} {danger} {eye} {tail}"
+    },
+    "KHD-KH-H1-A": {
+      "kind": "concept",
+      "aspect": "16:9",
+      "input": "KHD-KH-REALM-A",
+      "kept": null,
+      "what": "Map concept, H1 The Hollow Yard (the castle): its subject is the Lava Dragon, one long stone dragon statue lying along the wall-walk, its head hanging down to pour the fall of lava into the channel; symmetric towers with hoardings at both edges, the bridge and the gate's vine below.",
+      "prompt": "{world} {level} ONE MAIN SUBJECT: the Lava Dragon, one enormous stone dragon statue lying asleep along the top of a castle wall-walk that crosses the whole picture three-quarters of the way up. Its long scaly body lies along the battlement from the left edge to the right, its tail curls down at the left, and at the right of the centre its long neck hangs down below the walk with its jaws wide open, pouring a straight fall of bright orange lava down into a channel of lava below. It is carved of the same plum-grey stone as the castle, with a few glowing cracks. The big pale green moon sits behind its back like a halo. THE PLAY FIELD: a castle yard seen from the side. Across the bottom a channel of glowing lava with a short stone bridge standing in its middle and paved stone floor at the left and right, all capped with pale moss on one level line. On the middle of the bridge one thick thorny magenta vine stands upright, three fighters tall. At the left and right edges the inner faces of two square stone towers, each with two small timber balconies of pale planks, one above the other. The wall-walk under the dragon has a pale paved top. {calm} {danger} {eye} {tail}"
+    },
+    "KHD-KH-X1-A": {
+      "kind": "concept",
+      "aspect": "16:9",
+      "input": "KHD-KH-REALM-A",
+      "kept": null,
+      "what": "Map concept, X1 From Mire to Gate (the whole climb): its subject is the Grinning Gate, the castle's gate tower carved as a tall stone head of the pumpkin king; its open mouth is the gateway and the gate's vine stands in it like a tongue.",
+      "prompt": "{world} {level} ONE MAIN SUBJECT: the Grinning Gate, the gate tower of the castle's outer wall, standing on a rock ledge in the right half of the picture: a tall narrow stone tower, two and a half times as tall as it is wide, carved as the grinning head of a pumpkin king with a small crown of battlements on top. Its two slanted eyes glow warm orange from fire inside. Its wide open mouth at the foot of the tower is the gateway, an arched passage as tall as two and a half fighters with stone teeth along its top, and in the mouth one thick thorny magenta vine stands upright like a tongue. The big pale green moon sits directly behind the tower like a halo. THE PLAY FIELD: a climb from left to right: at the left a forest floor of dark earth capped with pale moss with one big bare dead tree and one long level mossy limb; then a rock ledge four fighters high, flat and moss-capped, on which the gate tower stands; one pale plank platform hangs in the air to the left of the tower at half its height. Behind the gate a small paved court. {calm} {danger} {eye} {tail}"
+    },
+    "KHD-KH-B1-A": {
+      "kind": "concept",
+      "aspect": "16:9",
+      "input": "KHD-KH-REALM-A",
+      "kept": null,
+      "what": "Map concept, B1 PumpKing's Castle (the boss): its subject is the Pumpkin Keep seen close, filling the back of the inner bailey: the giant jack-o'-lantern face of the realm's key concept, behind the gatehouse and the tall tower the fight is fought on.",
+      "prompt": "{world} {level} ONE MAIN SUBJECT: the Pumpkin Keep seen close: the giant round keep of the attached picture, carved like a jack-o'-lantern, now so near that its glowing face fills most of the picture behind the play field, its slanted eyes and jagged grin lit warm orange from the fire inside, its crooked cone-roofed towers rising out of its top into the sky. It is one bold shape, darker at its edges, and the only thing in the picture that glows. THE PLAY FIELD: the castle's inner bailey in front of the keep: one long level floor of paved stone capped with pale moss across the bottom. On it at the left a square stone gatehouse, three fighters wide and seven fighters tall, with a flat top and an arched passage through its foot in which one thick thorny magenta vine stands; at the right a taller, narrower square stone tower with four small timber balconies of pale planks up its left face, one above the other, and a long pale balcony at its top. Both are plain plum-grey stone, darker than the glowing face behind them. {calm} {danger} {eye} {tail}"
+    }
+  }
+}
