@@ -1,0 +1,124 @@
+{
+ "kind": "kh.mire_stone",
+ "category": "prop",
+ "sprite": "mire_stone_d.png",
+ "sizePx": [
+  230,
+  85
+ ],
+ "sizeM": [
+  3.59,
+  1.33
+ ],
+ "pivotPx": [
+  115.5,
+  85.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -101.0,
+     -62.0
+    ],
+    [
+     -96.0,
+     -48.0
+    ],
+    [
+     -86.0,
+     -47.0
+    ],
+    [
+     -82.0,
+     -73.0
+    ],
+    [
+     -67.0,
+     -83.0
+    ],
+    [
+     -50.0,
+     -83.0
+    ],
+    [
+     -18.0,
+     -63.0
+    ],
+    [
+     -3.0,
+     -45.0
+    ],
+    [
+     6.0,
+     -45.0
+    ],
+    [
+     16.0,
+     -56.0
+    ],
+    [
+     26.0,
+     -55.0
+    ],
+    [
+     31.0,
+     -41.0
+    ],
+    [
+     60.0,
+     -46.0
+    ],
+    [
+     73.0,
+     -41.0
+    ],
+    [
+     81.0,
+     -33.0
+    ],
+    [
+     90.0,
+     -33.0
+    ],
+    [
+     94.0,
+     -26.0
+    ],
+    [
+     100.0,
+     -26.0
+    ]
+   ],
+   "tags": [
+    "rock"
+   ],
+   "heightM": 1.3
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "KHC-KH-MIRE-STONES",
+  "piece": 3,
+  "boxInSheet": [
+   71,
+   749,
+   610,
+   947
+  ],
+  "scale": 0.4275,
+  "input": "KHC-KH-MIRE-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-04 21:50",
+  "usd": 0.0507,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Six separate things that stick out of the swamp in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a clean grid of three across and two down, each piece in its own cell with wide gaps between the cells: a wide flat stone, a narrow flat stone, a round boulder, a pair of small stones, a short rotten stump, and a stone with reeds growing beside it. Grey-violet stone and plum wood under sea-green moss; every flat top is covered in pale moss and is the lightest part of its piece. Each piece stands on one straight level line at its base: the waterline where it comes out of still swamp water, with no water drawn. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_7c89353c350440dabbb485800d194cab",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

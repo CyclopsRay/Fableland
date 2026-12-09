@@ -1,0 +1,56 @@
+{
+  "id": "kh.hanging_walkway",
+  "displayName": "Hanging Walkway",
+  "realm": "kh",
+  "category": "platform",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/hanging_walkway.png",
+    "pivot": [
+      230.5,
+      0
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -166,
+          258.2
+        ],
+        [
+          152.1,
+          258.2
+        ]
+      ],
+      "tags": [
+        "deck"
+      ]
+    }
+  ],
+  "motion": {
+    "type": "pendulum",
+    "amplitudeDeg": 13,
+    "periodSec": 3.2
+  },
+  "provenance": {
+    "sheet": "KHF-KH-SWING",
+    "piece": 0,
+    "boxInSheet": [
+      129,
+      17,
+      1463,
+      1007
+    ],
+    "scale": 0.3454,
+    "input": "KHC-KH-WOOD-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-09 23:39",
+    "usd": 0.0546,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. A hanging walkway from the haunted wood in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank and tuft of moss is painted), no outlines. Six pale weathered planks lashed side by side into one level deck, three times as long as a person is tall, hung from two thick twisted ropes that rise straight up from its two ends, parallel, to a short thick mossy branch lying level across the top of the piece, to which they are tied with big knots. The deck is pale bleached wood, the lightest thing on the piece; a couple of planks are cracked, a little moss hangs under it. The ropes are about as long as the deck is wide. Seen exactly side-on. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_c038992a2b114daa9cad24c08e351fec",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

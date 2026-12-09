@@ -78,6 +78,14 @@ change those and run the tool; do not edit this page by hand.
 | [`components/KHC-KH-WOOD-TREES-B.jpg`](components/KHC-KH-WOOD-TREES-B.jpg) | `KHC-KH-WOOD-TREES-B` | More variants of the wood's tree, none with a face: six, each whole from roots to twigs. | `KHC-KH-WOOD-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHD-KH-TREE-STAGES.jpg`](components/KHD-KH-TREE-STAGES.jpg) | `KHD-KH-TREE-STAGES` | The haunted tree at three growth stages, one tree at one scale: the stump (asleep, eyes closed slits, one twig), the young tree (half height, eyes half open), the full-grown tree (a thick crooked trunk about four times as tall as wide, a crown of short claw-like branches, eyes wide open and glowing hot magenta-pink, a dark jagged mouth). Bare bark: no moss. | `KHD-KH-REALM-A` | GPT Image 2.6 Sunburst | for review |
 | [`components/KHD-KH-VINE-STAGES.jpg`](components/KHD-KH-VINE-STAGES.jpg) | `KHD-KH-VINE-STAGES` | The haunted vine at three growth stages, one plant at one scale: the sprout (a fat shoot curled like a fiddlehead), the young vine (half height, one slim stem, a hooked tip), the full-grown vine (two thick stems braided into a column of big thorns, a clawed tip with a bud). Hot magenta-pink, the realm's one colour of danger. | `KHD-KH-REALM-A` | GPT Image 2.6 Sunburst | for review |
+| [`components/KHF-KH-DRAGON-26.jpg`](components/KHF-KH-DRAGON-26.jpg) | `KHF-KH-DRAGON` | The Lava Dragon, designed again: the owner on the concept's dragon, "就太扁了". A stone dragon with a real dragon's build, crouched on the wall-walk, its jaws open over the lava channel; its back is a mossy saddle to stand on. One object, about 17 m long and 9 m tall in the game. | `KHC-KH-CASTLE-A` | GPT Image 2.6 Sunburst | for review |
+| [`components/KHF-KH-DRAGON.jpg`](components/KHF-KH-DRAGON.jpg) | `KHF-KH-DRAGON` | The Lava Dragon, designed again: the owner on the concept's dragon, "就太扁了". A stone dragon with a real dragon's build, crouched on the wall-walk, its jaws open over the lava channel; its back is a mossy saddle to stand on. One object, about 17 m long and 9 m tall in the game. | `KHC-KH-CASTLE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHF-KH-GATE.jpg`](components/KHF-KH-GATE.jpg) | `KHF-KH-GATE` | The Grinning Gate: the castle's gate tower carved as the head of the pumpkin king, its mouth over the gateway. One object, about 8 m wide and 16 m tall; the gateway 5 m high. | `KHC-KH-CASTLE-A, KHE-KH-X1-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHF-KH-GIANT.jpg`](components/KHF-KH-GIANT.jpg) | `KHF-KH-GIANT` | The Hollow Giant: the colossal dead tree of the mire with an archway through its foot (the gate's vine stands in it); its eyes are shut, so it is picture, not an obstacle. One object, about 14 m wide and 20 m tall; its boughs are separate platforms. | `KHC-KH-MIRE-A, KHE-KH-L1-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHF-KH-KEEP.jpg`](components/KHF-KH-KEEP.jpg) | `KHF-KH-KEEP` | The Pumpkin Keep: the great keep in the shape of a jack-o'-lantern, the backdrop of the inner bailey. One object, about 30 m wide; picture only. | `KHC-KH-CASTLE-A, KHE-KH-B1-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHF-KH-LANTERN.jpg`](components/KHF-KH-LANTERN.jpg) | `KHF-KH-LANTERN` | The Great Lantern: the giant carved pumpkin lantern of the Hanging Wood on its chains; its mossy top can be stood on. One object, the pumpkin about 7 m wide. | `KHC-KH-WOOD-A, KHE-KH-S1-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHF-KH-SWING.jpg`](components/KHF-KH-SWING.jpg) | `KHF-KH-SWING` | A hanging plank walkway: the swinging platform of the high roads. One object: a deck of pale planks on two ropes tied to a branch; in the game it swings. | `KHC-KH-WOOD-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHF-KH-TRAPS.jpg`](components/KHF-KH-TRAPS.jpg) | `KHF-KH-TRAPS` | Four things that make a road harder: iron spikes (a hazard), a cage on a chain (a platform that moves), a thorn bramble in the vine's magenta (a hazard), a rotten plank bridge (it gives way). | `KHC-KH-CASTLE-A` | GPT Image 2.5 Sunburst | for review |
 
 ## The backdrop's layer set
 
@@ -105,7 +113,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-62 images generated for this realm since the pick, 240 credits and $2.56 on OpenAI's API. Every prompt as typed, the model, the day and
+70 images generated for this realm since the pick, 240 credits and $3.07 on OpenAI's API. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

@@ -1,0 +1,62 @@
+{
+  "id": "kh.grinning_gate",
+  "displayName": "Grinning Gate",
+  "realm": "kh",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/grinning_gate.png",
+    "pivot": [
+      299,
+      896
+    ]
+  },
+  "colliders": [
+    {
+      "role": "solid",
+      "shape": "polygon",
+      "points": [
+        [
+          -299,
+          -819.8
+        ],
+        [
+          298,
+          -819.8
+        ],
+        [
+          298,
+          -367.4
+        ],
+        [
+          -299,
+          -367.4
+        ]
+      ],
+      "tags": [
+        "wall"
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "KHF-KH-GATE",
+    "piece": 0,
+    "boxInSheet": [
+      30,
+      43,
+      990,
+      1484
+    ],
+    "scale": 0.6218,
+    "input": "KHC-KH-CASTLE-A, KHE-KH-X1-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-09 23:39",
+    "usd": 0.0673,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. The gate tower of a haunted castle, carved as the head of a grinning pumpkin king, like the tower in the second attached picture, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip and tuft of moss is painted), no outlines. The second attached picture only shows what the thing is; it is painted too flat and too plain, so do not copy its paint. A tall tower of mismatched slate-violet stone blocks, twice as tall as it is wide, seen straight from the front. On top a crown of battlements capped with pale yellow-green moss, the lightest thing on it. Below the crown two slanted carved eyes and under them a wide jagged grin, glowing orange with the fire inside. At its foot, under the grin, one big round-arched gateway, a third of the tower's height, with a row of stone teeth hanging from the top of its arch; inside the gateway only deep dark shadow with a faint warm glow, nothing else in it. Moss and ivy in the joints, chips, cracks, two iron torch brackets with small flames beside the gateway. It stands on one straight level base line, as if on flat ground. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_820c696e98204cf881f24106fada920d",
+    "pipeline": "Tools/realm_art/kh_objects.py",
+    "notes": [
+      "a wall over a passage 5.74 m high; its top is 12.81 m up"
+    ]
+  }
+}

@@ -3,8 +3,260 @@
   "name": "Kingdom of Horror",
   "areas": [
     {
-      "id": "obstacles", "name": "Obstacles",
-      "kinds": ["kh.haunted_vine", "kh.haunted_tree"]
+      "id": "subjects",
+      "name": "Main subjects",
+      "maps": [
+        "L1",
+        "S1",
+        "H1",
+        "X1",
+        "B1"
+      ],
+      "kinds": [
+        "kh.lava_dragon",
+        "kh.grinning_gate",
+        "kh.pumpkin_keep",
+        "kh.hollow_giant",
+        "kh.great_lantern"
+      ]
+    },
+    {
+      "id": "roads",
+      "name": "Roads and traps",
+      "kinds": [
+        "kh.hanging_walkway",
+        "kh.hanging_cage",
+        "kh.iron_spikes",
+        "kh.thorn_bramble",
+        "kh.rotten_bridge",
+        "kh.mossy_limb",
+        "kh.plank_walk",
+        "kh.root_arch",
+        "kh.stone_ledge"
+      ]
+    },
+    {
+      "id": "castle",
+      "name": "Castle",
+      "maps": [
+        "H1",
+        "X1",
+        "B1"
+      ],
+      "kinds": [
+        "kh.wall_block",
+        "kh.low_gate",
+        "kh.cone_roof",
+        "kh.battlement",
+        "kh.slim_tower",
+        "kh.hoarding",
+        "kh.tower_keep",
+        "kh.turret",
+        "kh.stone_bridge",
+        "kh.stone_pier",
+        "kh.balcony",
+        "kh.dragon_spout",
+        "kh.dragon_mask",
+        "kh.lava_cauldron",
+        "kh.brazier",
+        "kh.banner",
+        "kh.wall_torch",
+        "kh.chain_hook",
+        "kh.window"
+      ]
+    },
+    {
+      "id": "wood",
+      "name": "Wood",
+      "maps": [
+        "S1",
+        "X1"
+      ],
+      "kinds": [
+        "kh.wood_tree",
+        "kh.crooked_tree",
+        "kh.moss_tree",
+        "kh.stump",
+        "kh.lantern",
+        "kh.mushrooms",
+        "kh.gravestone",
+        "kh.lily_pads",
+        "kh.fallen_log",
+        "kh.root_arch"
+      ]
+    },
+    {
+      "id": "mire",
+      "name": "Mire",
+      "maps": [
+        "L1",
+        "X1"
+      ],
+      "kinds": [
+        "kh.mire_tree",
+        "kh.mire_stone",
+        "kh.reeds",
+        "kh.toadstool",
+        "kh.mushrooms",
+        "kh.lily_pads",
+        "kh.hanging_moss"
+      ]
+    },
+    {
+      "id": "obstacles",
+      "name": "Obstacles",
+      "kinds": [
+        "kh.haunted_vine",
+        "kh.haunted_tree"
+      ]
+    }
+  ],
+  "families": [
+    {
+      "id": "kh.wall_block",
+      "name": "Wall Block",
+      "variants": [
+        "kh.wall_block_b",
+        "kh.wall_block_c",
+        "kh.wall_block_d",
+        "kh.wall_block_e",
+        "kh.wall_block_f",
+        "kh.wall_block_g"
+      ]
+    },
+    {
+      "id": "kh.banner",
+      "name": "Banner",
+      "variants": [
+        "kh.banner_b"
+      ]
+    },
+    {
+      "id": "kh.wall_torch",
+      "name": "Wall Torch",
+      "variants": [
+        "kh.wall_torch_b"
+      ]
+    },
+    {
+      "id": "kh.window",
+      "name": "Window",
+      "variants": [
+        "kh.window_a",
+        "kh.window_b",
+        "kh.window_c",
+        "kh.window_d",
+        "kh.window_e"
+      ]
+    },
+    {
+      "id": "kh.wood_tree",
+      "name": "Wood Tree",
+      "variants": [
+        "kh.wood_tree_a",
+        "kh.wood_tree_b",
+        "kh.wood_tree_c",
+        "kh.wood_tree_d",
+        "kh.wood_tree_e",
+        "kh.wood_tree_f",
+        "kh.wood_tree_g",
+        "kh.wood_tree_h",
+        "kh.wood_tree_i"
+      ]
+    },
+    {
+      "id": "kh.lantern",
+      "name": "Lantern",
+      "variants": [
+        "kh.lantern_pole",
+        "kh.lantern_b",
+        "kh.lantern_c",
+        "kh.lantern_d",
+        "kh.lantern_e"
+      ]
+    },
+    {
+      "id": "kh.stump",
+      "name": "Stump",
+      "variants": [
+        "kh.stump_b",
+        "kh.stump_c"
+      ]
+    },
+    {
+      "id": "kh.root_arch",
+      "name": "Root Arch",
+      "variants": [
+        "kh.root_arch_b"
+      ]
+    },
+    {
+      "id": "kh.gravestone",
+      "name": "Gravestone",
+      "variants": [
+        "kh.gravestone_b",
+        "kh.gravestone_c",
+        "kh.gravestone_d",
+        "kh.gravestone_e",
+        "kh.gravestone_f",
+        "kh.gravestone_g",
+        "kh.gravestone_h",
+        "kh.gravestone_i",
+        "kh.gravestone_j",
+        "kh.gravestone_k",
+        "kh.gravestone_l"
+      ]
+    },
+    {
+      "id": "kh.mire_tree",
+      "name": "Mire Tree",
+      "variants": [
+        "kh.mire_tree_a",
+        "kh.mire_tree_b",
+        "kh.mire_tree_c",
+        "kh.mire_tree_d",
+        "kh.mire_tree_e",
+        "kh.mire_tree_f",
+        "kh.mire_tree_g",
+        "kh.mire_tree_h",
+        "kh.mire_tree_i"
+      ]
+    },
+    {
+      "id": "kh.mire_stone",
+      "name": "Mire Stone",
+      "variants": [
+        "kh.mire_stone_b",
+        "kh.mire_stone_c",
+        "kh.mire_stone_d",
+        "kh.mire_stone_e",
+        "kh.mire_stone_f",
+        "kh.mire_stone_g",
+        "kh.mire_stone_h"
+      ]
+    },
+    {
+      "id": "kh.reeds",
+      "name": "Reeds",
+      "variants": [
+        "kh.reeds_b",
+        "kh.reeds_c",
+        "kh.reeds_d"
+      ]
+    },
+    {
+      "id": "kh.mushrooms",
+      "name": "Mushrooms",
+      "variants": [
+        "kh.mushrooms_b"
+      ]
+    },
+    {
+      "id": "kh.lily_pads",
+      "name": "Lily Pads",
+      "variants": [
+        "kh.lily_pads_b"
+      ]
     }
   ]
 }

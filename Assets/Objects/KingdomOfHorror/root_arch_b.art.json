@@ -1,0 +1,88 @@
+{
+ "kind": "kh.root_arch",
+ "category": "platform",
+ "sprite": "root_arch_b.png",
+ "sizePx": [
+  230,
+  172
+ ],
+ "sizeM": [
+  3.59,
+  2.69
+ ],
+ "pivotPx": [
+  118.5,
+  172.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -72.0,
+     -124.0
+    ],
+    [
+     -58.0,
+     -129.0
+    ],
+    [
+     -54.0,
+     -148.0
+    ],
+    [
+     -19.0,
+     -168.0
+    ],
+    [
+     6.0,
+     -167.0
+    ],
+    [
+     23.0,
+     -160.0
+    ],
+    [
+     26.0,
+     -148.0
+    ],
+    [
+     51.0,
+     -144.0
+    ],
+    [
+     65.0,
+     -128.0
+    ]
+   ],
+   "tags": [
+    "arch"
+   ],
+   "heightM": 2.62
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "KHC-KH-STUMPS",
+  "piece": 3,
+  "boxInSheet": [
+   1333,
+   419,
+   1790,
+   760
+  ],
+  "scale": 0.5042,
+  "input": "KHC-KH-WOOD-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-04 21:46",
+  "usd": 0.0505,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Four separate pieces of old wood from the haunted wood in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a row with wide gaps between them. A broken tree stump with a cluster of pale violet mushrooms at its foot. A low stump split in two. A fallen log lying on its side, its ends broken and its bark peeling. An arch of thick old roots coming out of the ground and going back into it. Plum-dark wood and sea-green moss. Each piece stands on one straight level base, as if on flat ground. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_29d2f34f7cdb4bd5bc7995ee6b935342",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

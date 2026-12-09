@@ -1,0 +1,80 @@
+{
+ "kind": "kh.mossy_limb",
+ "category": "platform",
+ "sprite": "mossy_limb.png",
+ "sizePx": [
+  640,
+  102
+ ],
+ "sizeM": [
+  10.0,
+  1.59
+ ],
+ "pivotPx": [
+  347.0,
+  102.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -308.5,
+     -79.0
+    ],
+    [
+     -212.5,
+     -71.0
+    ],
+    [
+     16.5,
+     -72.0
+    ],
+    [
+     35.5,
+     -75.0
+    ],
+    [
+     73.5,
+     -71.0
+    ],
+    [
+     200.5,
+     -75.0
+    ],
+    [
+     254.5,
+     -73.0
+    ]
+   ],
+   "tags": [
+    "ledge"
+   ],
+   "heightM": 1.23
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "KHC-KH-PLATFORMS",
+  "piece": 0,
+  "boxInSheet": [
+   42,
+   86,
+   1756,
+   358
+  ],
+  "scale": 0.3734,
+  "input": "KHC-KH-WOOD-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-04 21:09",
+  "usd": 0.0507,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no shadow, no halo, no vignette, no ground. Four separate platforms a character can stand on, seen straight from the side, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, no outlines, one above another with wide gaps between them. First: a long thick tree limb running almost the whole width of the image, level and straight, dark plum bark with a cap of pale moss all along its top, both ends cut off straight. Second: a long rotten plank walkway running almost the whole width of the image, level and straight, pale worn planks on top and dark timber beams under them, both ends cut off straight. Third, at the left: a thick arched root that makes a low step, capped with pale moss. Fourth, at the right: a short ledge of mossy stone blocks, flat on top and capped with pale moss. The top of every platform is flat, level, and the lightest part of it. Each piece is complete, none cut off by the edge of the image, with wide margins of the background colour around each; the pieces do not touch each other. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_36ad68296f5d44f9b010a1c5ed86184e",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

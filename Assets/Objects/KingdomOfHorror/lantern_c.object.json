@@ -1,0 +1,34 @@
+{
+  "id": "kh.lantern_c",
+  "displayName": "Lantern C",
+  "realm": "kh",
+  "category": "decoration",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/lantern_c.png",
+    "pivot": [
+      58,
+      218
+    ]
+  },
+  "colliders": [],
+  "family": "kh.lantern",
+  "provenance": {
+    "sheet": "KHC-KH-LANTERNS",
+    "piece": 1,
+    "boxInSheet": [
+      569,
+      266,
+      923,
+      945
+    ],
+    "scale": 0.3205,
+    "input": "KHC-KH-WOOD-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-04 21:46",
+    "usd": 0.0506,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Four separate lights of the haunted wood in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a row with wide gaps between them. A tall crooked wooden pole with a carved pumpkin lantern hanging from a hook at its top. A shorter leaning pole with two small carved pumpkin lanterns hanging from it at different heights. A short wooden post with an old iron lantern on top. A cluster of melted candles standing on a flat stone. Every lantern and candle glows warm orange and yellow from inside; the pumpkins are orange with friendly carved faces lit orange. Each piece stands on one straight level base, as if on flat ground. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_15049dfd312d4369b9e7d4b971291803",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

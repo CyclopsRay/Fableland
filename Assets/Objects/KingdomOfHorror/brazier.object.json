@@ -1,0 +1,60 @@
+{
+  "id": "kh.brazier",
+  "displayName": "Brazier",
+  "realm": "kh",
+  "category": "hazard",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/brazier.png",
+    "pivot": [
+      36.5,
+      141
+    ]
+  },
+  "colliders": [
+    {
+      "role": "hazard",
+      "shape": "polygon",
+      "points": [
+        [
+          -22.5,
+          -141
+        ],
+        [
+          20.5,
+          -141
+        ],
+        [
+          20.5,
+          -71
+        ],
+        [
+          -22.5,
+          -71
+        ]
+      ],
+      "tags": [
+        "fire"
+      ],
+      "scene": "res://Scenes/FireHazard.tscn"
+    }
+  ],
+  "provenance": {
+    "sheet": "KHC-KH-CASTLE-FIRE",
+    "piece": 3,
+    "boxInSheet": [
+      1489,
+      389,
+      1727,
+      859
+    ],
+    "scale": 0.2996,
+    "input": "KHC-KH-CASTLE-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-04 21:47",
+    "usd": 0.0506,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Four separate stone and iron pieces of the castle in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a row with wide gaps between them. A stone dragon-head spout sticking out from a block of wall, seen from the side, its mouth open and empty, with nothing coming out of it. The same dragon-head spout seen from the front, mouth open and empty. A big round iron cauldron hanging from three chains that meet at a ring above it, glowing orange lava inside it. A small iron brazier on three legs with orange flames. Slate-violet stone lit warm orange from below. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_bf8587ec9bf5431c8fb82632a16c1752",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

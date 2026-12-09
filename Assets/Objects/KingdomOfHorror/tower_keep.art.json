@@ -1,0 +1,41 @@
+{
+ "kind": "kh.tower_keep",
+ "category": "decoration",
+ "sprite": "tower_keep.png",
+ "sizePx": [
+  447,
+  1023
+ ],
+ "sizeM": [
+  6.98,
+  15.98
+ ],
+ "pivotPx": [
+  223.0,
+  1023.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "KHC-KH-CASTLE-KEEP",
+  "piece": 0,
+  "boxInSheet": [
+   393,
+   4,
+   830,
+   1004
+  ],
+  "scale": 1.024,
+  "input": "KHC-KH-CASTLE-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-04 21:47",
+  "usd": 0.0507,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Two separate buildings of the castle in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, side by side with a wide gap between them, each whole from its foot to the tip of its roof. On the left, the keep: a tall square tower of mismatched slate-violet stones, taller than it is wide, with three windows glowing warm orange, crowned by a cluster of four pointed dark slate cone roofs of different heights with small tattered flags on their tips. On the right, a small round turret with one glowing window and a pointed cone roof, of the kind that sits on the corner of a wall. The flags are plain dark cloth with no emblem. Each piece stands on one straight level base, as if on flat ground. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_ff34a0635f424018aedf5afc678f3c0b",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

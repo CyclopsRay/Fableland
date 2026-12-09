@@ -1,0 +1,41 @@
+{
+ "kind": "kh.mire_tree",
+ "category": "plant",
+ "sprite": "mire_tree_c.png",
+ "sizePx": [
+  425,
+  384
+ ],
+ "sizeM": [
+  6.64,
+  6.0
+ ],
+ "pivotPx": [
+  225.5,
+  384.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "KHC-KH-MIRE-TREES",
+  "piece": 2,
+  "boxInSheet": [
+   718,
+   479,
+   1246,
+   956
+  ],
+  "scale": 0.805,
+  "input": "KHC-KH-MIRE-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-04 21:46",
+  "usd": 0.0506,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Three separate dead swamp trees from the swamp in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, side by side with wide gaps between them. On the left, a tall bent dead tree hung with long strands of sea-green moss. In the middle, a short dead tree split in two down its middle, both halves leaning apart. On the right, a bare dead tree standing on a tangle of thick roots that arch above the mud. Plum-dark wood, sea-green moss, cold moonlight on them. No faces, no eyes. Each is whole from its roots to its tips. Each piece stands on one straight level base, as if on flat ground. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_ebb04f15479e46efb750aed472d60abe",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

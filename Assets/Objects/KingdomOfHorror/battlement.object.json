@@ -1,0 +1,33 @@
+{
+  "id": "kh.battlement",
+  "displayName": "Battlement",
+  "realm": "kh",
+  "category": "decoration",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/battlement.png",
+    "pivot": [
+      191.5,
+      104
+    ]
+  },
+  "colliders": [],
+  "provenance": {
+    "sheet": "KHC-KH-CASTLE-PIECES",
+    "piece": 3,
+    "boxInSheet": [
+      104,
+      669,
+      685,
+      827
+    ],
+    "scale": 0.6609,
+    "input": "KHC-KH-CASTLE-A",
+    "model": "GPT Image 2.5",
+    "time": "2026-12-04 21:01",
+    "usd": 0,
+    "credits": 20,
+    "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no shadow, no halo, no vignette, no ground. Six separate building pieces of the castle in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, no outlines, lit evenly from the front, in a clean grid of three across and two down. Top left: a big square block of castle wall — plain stonework of mismatched slate-violet blocks seen flat from the front, with no window and no moss, its four edges straight so that copies can be laid side by side and one above another. Top middle: a gateway — a block of the same wall with one big round-arched opening through it, the opening empty and magenta, the arch framed with bigger stones. Top right: a pointed cone roof of dark slate tiles for a round tower, with a small tattered flag on its tip. Bottom left: a long strip of battlement — a low band of the same wall with six square merlons along its top, each capped with pale moss. Bottom middle: a tall narrow tower, whole from foot to roof, with two arched windows lit orange from inside and a cone roof. Bottom right: a wooden hoarding — a platform of pale planks on dark timber brackets, seen from the front. Each piece is complete, none cut off by the edge of the image, with wide margins of the background colour around each; the pieces do not touch each other. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "Tripo Studio web / generate-image/20261205/93966f33-83d9-417a-9e5c-6bf7c15332c1/image.png",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

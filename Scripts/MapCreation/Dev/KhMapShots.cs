@@ -34,8 +34,21 @@ public partial class KhMapShots : Node2D
 
     public override async void _Ready()
     {
+        // `--map=Drafts/kh_hollow_yard_redo:-4:33:12` (repeatable) shoots that map instead of the pool's four:
+        // its path under res://Maps/ without ".json", the h of its bottom edge, where the play screen looks.
+        var asked = new System.Collections.Generic.List<(string Id, float BottomH, Vector2 Idea)>();
         foreach (string arg in OS.GetCmdlineUserArgs())
+        {
             if (arg.StartsWith("--out=")) _out = arg["--out=".Length..];
+            if (!arg.StartsWith("--map=")) continue;
+            string[] f = arg["--map=".Length..].Split(':');
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            if (f.Length == 4 && float.TryParse(f[1], System.Globalization.NumberStyles.Float, inv, out float b)
+                && float.TryParse(f[2], System.Globalization.NumberStyles.Float, inv, out float ix)
+                && float.TryParse(f[3], System.Globalization.NumberStyles.Float, inv, out float ih))
+                asked.Add((f[0], b, new Vector2(ix, ih)));
+            else GD.PushError($"KhMapShots: --map=ID:bottomH:x:h, not '{arg}'");
+        }
         if (string.IsNullOrEmpty(_out))
         {
             GD.PushError("KhMapShots: pass  -- --out=/absolute/dir");
@@ -49,7 +62,7 @@ public partial class KhMapShots : Node2D
         AddChild(_camera);
         _camera.MakeCurrent();
 
-        foreach ((string id, float bottomH, Vector2 idea) in Maps)
+        foreach ((string id, float bottomH, Vector2 idea) in asked.Count > 0 ? asked.ToArray() : Maps)
         {
             MapDocument doc = CombatMapCatalog.LoadDocument(ProjectSettings.GlobalizePath($"res://Maps/{id}.json"));
             if (doc == null) { GD.PushError($"KhMapShots: {id} does not load"); continue; }
@@ -78,9 +91,10 @@ public partial class KhMapShots : Node2D
             Vector2 size = GetViewportRect().Size;
             float fit = Mathf.Min(size.X / build.WidthPx, size.Y / build.HeightPx) * 0.97f;
             _camera.Zoom = new Vector2(fit, fit);
-            await Shot($"{id}_whole", new Vector2(build.WidthPx, build.HeightPx) / 2f);
+            string file = id.Replace('/', '_');
+            await Shot($"{file}_whole", new Vector2(build.WidthPx, build.HeightPx) / 2f);
             _camera.Zoom = Units.ViewZoomVector;
-            await Shot($"{id}_play", new Vector2(Units.Px(idea.X), Units.Px(top - idea.Y)));
+            await Shot($"{file}_play", new Vector2(Units.Px(idea.X), Units.Px(top - idea.Y)));
 
             world.QueueFree();
             hazards.QueueFree();

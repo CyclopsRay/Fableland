@@ -1,0 +1,34 @@
+{
+  "id": "kh.lantern_pole",
+  "displayName": "Lantern Pole",
+  "realm": "kh",
+  "category": "decoration",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/lantern_pole.png",
+    "pivot": [
+      90,
+      218
+    ]
+  },
+  "colliders": [],
+  "family": "kh.lantern",
+  "provenance": {
+    "sheet": "KHC-KH-WILD-PIECES",
+    "piece": 3,
+    "boxInSheet": [
+      89,
+      698,
+      343,
+      991
+    ],
+    "scale": 0.7427,
+    "input": "KHC-KH-WOOD-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-04 21:09",
+    "usd": 0.0504,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no shadow, no halo, no vignette, no ground. Seven separate pieces of scenery from a haunted wood and swamp, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, no outlines. A tall crooked tree with a bare crown, whole from its roots to its top twigs, its trunk plain bark with no face. A dead swamp tree hung with moss, whole. A broken tree stump. A wooden pole with a carved pumpkin lantern hanging from it. A cluster of pale mushrooms. A crooked gravestone. A group of three lily pads seen from the side. Each piece stands on one straight level base. Each piece is complete, none cut off by the edge of the image, with wide margins of the background colour around each; the pieces do not touch each other. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_c2b73a8484f94286a2b13b13a803b450",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

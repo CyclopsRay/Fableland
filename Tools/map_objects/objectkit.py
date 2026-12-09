@@ -324,6 +324,12 @@ def _motion_from_art(m, kind_id, part=None, parts=None):
         # The swell lifts and drops (ampM, metres); the map sets each copy's phase (an instance motion).
         out["periodSec"] = num(m.get("periodS", m.get("periodSec", 0)))
         out["amplitude"] = [0, num(m.get("ampM", 0) * PX)]
+    elif t == "pendulum":
+        # A pendulum that never rests, in the engine's own names (the Kingdom of Horror's hanging
+        # walkway, cage and lantern: `kh_objects.py`): it swings about the pivot it hangs from.
+        out["amplitudeDeg"] = num(m.get("amplitudeDeg", 0))
+        out["periodSec"] = num(m.get("periodSec", 0))
+        out["phase"] = num(m.get("phase", 0))
     elif t in ART_MOTIONS:
         out = dict(ART_MOTIONS[t])
         if t == "swing" and m.get("deg") is not None:

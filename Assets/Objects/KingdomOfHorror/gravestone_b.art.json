@@ -1,0 +1,41 @@
+{
+ "kind": "kh.gravestone",
+ "category": "decoration",
+ "sprite": "gravestone_b.png",
+ "sizePx": [
+  91,
+  122
+ ],
+ "sizeM": [
+  1.42,
+  1.91
+ ],
+ "pivotPx": [
+  46.5,
+  122.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "KHC-KH-GRAVES",
+  "piece": 0,
+  "boxInSheet": [
+   11,
+   354,
+   316,
+   761
+  ],
+  "scale": 0.2988,
+  "input": "KHC-KH-WOOD-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-04 21:46",
+  "usd": 0.0507,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Five separate old gravestones from a spooky storybook graveyard, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a row with wide gaps between them, each a different shape: a crooked stone with a round top, a tall narrow slab cracked across its middle, a short squat stone sunk into the earth and leaning, a broken stone whose top has fallen beside it, and a stone with a crescent moon carved on its face. Grey-violet stone with patches of pale moss on their tops and a little earth at their feet. Every stone is blank: no letters, no names, no numbers, no symbols other than the moon. Each piece stands on one straight level base, as if on flat ground. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_343042aead0a4a5587bc66e316110b97",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

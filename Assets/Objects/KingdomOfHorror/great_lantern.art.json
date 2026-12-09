@@ -1,0 +1,65 @@
+{
+ "kind": "kh.great_lantern",
+ "category": "structure",
+ "sprite": "great_lantern.png",
+ "sizePx": [
+  448,
+  592
+ ],
+ "sizeM": [
+  7.0,
+  9.25
+ ],
+ "pivotPx": [
+  224.0,
+  0.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -125.4,
+     281.2
+    ],
+    [
+     125.4,
+     281.2
+    ]
+   ],
+   "tags": [
+    "cap"
+   ],
+   "heightM": -4.39
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "motion": {
+  "type": "pendulum",
+  "amplitudeDeg": 3,
+  "periodSec": 5.0
+ },
+ "provenance": {
+  "sheet": "KHF-KH-LANTERN",
+  "piece": 0,
+  "boxInSheet": [
+   38,
+   41,
+   1115,
+   1463
+  ],
+  "scale": 0.416,
+  "input": "KHC-KH-WOOD-A, KHE-KH-S1-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-09 23:39",
+  "usd": 0.0747,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. A giant carved pumpkin lantern hanging on two heavy iron chains, like the one in the second attached picture, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip and tuft of moss is painted), no outlines. The second attached picture only shows what the thing is; it is painted too flat and too plain, so do not copy its paint. The pumpkin is huge, ribbed, deep orange with plum shadows, with a curled dark stalk on top; its carved slanted eyes and jagged grin glow with candle fire inside. Two thick iron chains rise from big iron rings on its shoulders straight up to one heavy iron ring at the very top of the piece. The pumpkin's top, around the stalk, is flattened and capped with pale yellow-green moss, the lightest thing on the piece, where a fighter could stand. Seen straight from the front. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_c5ad9be8604549b1a6b34a75c317d753",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

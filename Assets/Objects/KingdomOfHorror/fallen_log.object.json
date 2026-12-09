@@ -1,0 +1,107 @@
+{
+  "id": "kh.fallen_log",
+  "displayName": "Fallen Log",
+  "realm": "kh",
+  "category": "prop",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/fallen_log.png",
+    "pivot": [
+      180,
+      124
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -156.5,
+          -87
+        ],
+        [
+          -151.5,
+          -106
+        ],
+        [
+          -130.5,
+          -104
+        ],
+        [
+          -115.5,
+          -94
+        ],
+        [
+          -101.5,
+          -94
+        ],
+        [
+          -100.5,
+          -115
+        ],
+        [
+          -87.5,
+          -116
+        ],
+        [
+          -78.5,
+          -102
+        ],
+        [
+          -65.5,
+          -97
+        ],
+        [
+          -58.5,
+          -81
+        ],
+        [
+          -30.5,
+          -73
+        ],
+        [
+          -13.5,
+          -73
+        ],
+        [
+          -7.5,
+          -80
+        ],
+        [
+          5.5,
+          -80
+        ],
+        [
+          7.5,
+          -69
+        ],
+        [
+          26.5,
+          -68
+        ]
+      ],
+      "tags": [
+        "trunk"
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "KHC-KH-STUMPS",
+    "piece": 2,
+    "boxInSheet": [
+      859,
+      529,
+      1307,
+      770
+    ],
+    "scale": 0.5143,
+    "input": "KHC-KH-WOOD-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-04 21:46",
+    "usd": 0.0505,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Four separate pieces of old wood from the haunted wood in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a row with wide gaps between them. A broken tree stump with a cluster of pale violet mushrooms at its foot. A low stump split in two. A fallen log lying on its side, its ends broken and its bark peeling. An arch of thick old roots coming out of the ground and going back into it. Plum-dark wood and sea-green moss. Each piece stands on one straight level base, as if on flat ground. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_29d2f34f7cdb4bd5bc7995ee6b935342",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

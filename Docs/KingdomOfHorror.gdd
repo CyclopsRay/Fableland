@@ -1,6 +1,6 @@
 # Kingdom of Horror — the Hollow Castle (realm GDD v0.1)
 
-> **Status (v0.17.21, 2026-12-09): the soul, the obstacles and the castle's gatehouse are built (§4–§8); the two worlds
+> **Status (v0.17.22, 2026-12-09): the soul, the obstacles and the castle's gatehouse are built (§4–§8); the two worlds
 > are merged and named by one scheme (§2, §2.1). The art is being redone the Vanilla Kingdom's way after the owner's
 > review of the dressed maps (§10.3; `Docs/_handoff/kh-art.md`): the concepts are painted again, each with one main
 > subject, and a third time in the settled look (HC-C and key B fed in, v0.17.21), waiting for the owner's word; the
@@ -360,6 +360,14 @@ castles with no main subject. The lock of §10.1 stays. What changes:
   (`KHC-KH-REALM-B`) attached: the `KHD` picture gives the composition and its main subject, the two settled pictures
   give the paint. Made in the ChatGPT app on the owner's subscription (GPT-6.2, thinking effort Medium), no dollars.
   From here every picture of the realm is painted with those pictures attached.
+- **The assets are designed again and the maps edited again (v0.17.22).** The owner on the third round: "这次还可以… 在细节上
+  少了很多… 大小非常奇怪，比如那个熔岩巨龙，就太扁了，而且这样的地图也没有什么挑战性… 我们需要重新设计很多assets，然后重新编辑地图。" Each asset
+  is painted alone and large from a first-round district concept by GPT Image 2.5 Sunburst (`khf_objects_prompts.json`),
+  sized against a 2 m fighter; the first round's free sheets become objects too. The realm has 105 object kinds with
+  their own colliders (`Assets/Objects/KingdomOfHorror/`, `Tools/realm_art/kh_objects.py`), among them things that make
+  a road harder: a walkway and a cage that swing, planks and lily pads that give way, a toadstool that springs, spikes,
+  brambles, braziers. Maps are built from them as drafts in `Maps/Drafts/` (`Tools/realm_maps/build_kh_redo.py`); the
+  first is H1 The Hollow Yard, "Cross the lava or ride the dragon".
 
 ## 11. Build order
 The owner: code and art side by side; Opus sessions write the code, the lead owns the look.
@@ -406,5 +414,6 @@ on seven worlds and wakes a save that holds HollowCastle.
 | 2026-12-04 | *The lead's, to confirm:* chasing is aggro from level 2 (§3); a haunt deals 15; Kingdom of Horror maps spawn crab 50, soul 50 (§7.1); two hoardings inside the gatehouse (§8) | read from the answers, flagged to the owner |
 | 2026-12-09 | The art is redone the Vanilla Kingdom's way; every picture and every map has a main subject (§10.3) | the owner's review: "现在的地图非常丑陋… 重复的城堡太多，没有艺术的主体"; "一定要有主体。可以是一个，两个，或者对称等等" |
 | 2026-12-09 | The settled look (HC-C, key B) is fed to every picture as pictures, not written as words; the concepts are painted a third time that way (§10.3) | the owner: "你在画新的概念图的时候有没有把之前的喂进去？那是我们讨论过的，确定的艺术风格，但是似乎并没有严肃执行。" |
+| 2026-12-09 | The third round's look will do for assets; many assets are designed again (more detail, right sizes), then the maps are edited again to be harder (§10.3) | the owner: "这次还可以… 但是这不妨碍我们生成assets。我们需要重新设计很多assets，然后重新编辑地图。" |
 | 2026-12-09 | The painter is GPT Image 2.6; $4 in all for the redo | the owner: "就用image2.6吧"; "额度我们增加到4 usd一共" |
 | 2026-12-09 | One vine and one tree, three growth stages each, Rika's growth between them (§5.6) | the owner: "每种东西都要有三个阶段… 使用rika来生成链接三个阶段的精灵图"; "rika的部分你直接跑了就行，测试一下" |

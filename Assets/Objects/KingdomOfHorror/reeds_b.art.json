@@ -1,0 +1,41 @@
+{
+ "kind": "kh.reeds",
+ "category": "plant",
+ "sprite": "reeds_b.png",
+ "sizePx": [
+  88,
+  147
+ ],
+ "sizeM": [
+  1.38,
+  2.3
+ ],
+ "pivotPx": [
+  41.0,
+  147.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "KHC-KH-MIRE-REEDS",
+  "piece": 1,
+  "boxInSheet": [
+   462,
+   340,
+   743,
+   810
+  ],
+  "scale": 0.3132,
+  "input": "KHC-KH-MIRE-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-04 21:46",
+  "usd": 0.0505,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Five separate pieces of the swamp in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a row with wide gaps between them. Three clumps of tall reeds and cattails, each a different width and height, dark teal and moss green with pale tips. A flat stone sticking a little out of the water, its flat top covered in pale moss, the lightest part of it. A low round rock covered in moss. Cold moonlight on them. Each piece stands on one straight level base, as if on flat ground. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_badf90b16cc545769be998aa70cc9f0a",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

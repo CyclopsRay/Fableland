@@ -1,0 +1,34 @@
+{
+  "id": "kh.wood_tree_e",
+  "displayName": "Wood Tree E",
+  "realm": "kh",
+  "category": "plant",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/wood_tree_e.png",
+    "pivot": [
+      124.5,
+      346
+    ]
+  },
+  "colliders": [],
+  "family": "kh.wood_tree",
+  "provenance": {
+    "sheet": "KHC-KH-WOOD-TREES-B",
+    "piece": 1,
+    "boxInSheet": [
+      737,
+      98,
+      1110,
+      511
+    ],
+    "scale": 0.8368,
+    "input": "KHC-KH-WOOD-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-04 21:50",
+    "usd": 0.0507,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Six separate crooked trees of the haunted wood in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a clean grid of three across and two down, each piece in its own cell with wide gaps between the cells, each a different shape and height: a tall straight one with a high bare crown, a short one bent like a question mark, one with a crown of hanging dry leaves, one split near its foot into three trunks, a young thin one, and a wide old one with heavy low branches. Each is whole from its roots to its top twigs. Their trunks are plain plum-dark bark with no face, no eyes and no mouth. Each piece stands on one straight level base, as if on flat ground. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_9b44ad08f7e648c494fa2addb10e61fc",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

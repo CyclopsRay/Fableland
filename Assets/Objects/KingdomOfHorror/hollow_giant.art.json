@@ -1,0 +1,41 @@
+{
+ "kind": "kh.hollow_giant",
+ "category": "plant",
+ "sprite": "hollow_giant.png",
+ "sizePx": [
+  997,
+  1280
+ ],
+ "sizeM": [
+  15.58,
+  20.0
+ ],
+ "pivotPx": [
+  475.5,
+  1280.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "KHF-KH-GIANT",
+  "piece": 0,
+  "boxInSheet": [
+   9,
+   37,
+   1146,
+   1497
+  ],
+  "scale": 0.8767,
+  "input": "KHC-KH-MIRE-A, KHE-KH-L1-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-09 23:39",
+  "usd": 0.0749,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. A colossal ancient dead swamp tree, hollow, like the great tree in the second attached picture, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip and tuft of moss is painted), no outlines. The second attached picture only shows what the thing is; it is painted too flat and too plain, so do not copy its paint. Seen straight from the front. A huge gnarled trunk, as wide as a house at its foot, standing on great buttress roots; right through its foot a tall pointed archway, a third of the trunk's height, open and EMPTY: you see straight through it, the background shows through. Above the arch a sleeping face in the bark: two closed eyes and a crooked mouth, with no glow. Higher, the trunk splits into a crown of thick broken limbs and a few bare crooked branches. Grey-green moss hangs from the limbs and over the arch; the bark is deep plum and brown with dabs of teal moss. No level platforms on it, no leaves, no pumpkins, no lantern. Taller than it is wide. It stands on one straight level base line, as if on flat ground. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_0fe352cf1a974972b6fa3f56447e51f1",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

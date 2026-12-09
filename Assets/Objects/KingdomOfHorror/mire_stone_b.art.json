@@ -1,0 +1,84 @@
+{
+ "kind": "kh.mire_stone",
+ "category": "prop",
+ "sprite": "mire_stone_b.png",
+ "sizePx": [
+  153,
+  166
+ ],
+ "sizeM": [
+  2.39,
+  2.59
+ ],
+ "pivotPx": [
+  76.5,
+  166.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -53.0,
+     -159.0
+    ],
+    [
+     -36.0,
+     -163.0
+    ],
+    [
+     9.0,
+     -164.0
+    ],
+    [
+     24.0,
+     -162.0
+    ],
+    [
+     38.0,
+     -155.0
+    ],
+    [
+     43.0,
+     -148.0
+    ],
+    [
+     44.0,
+     -69.0
+    ],
+    [
+     53.0,
+     -69.0
+    ]
+   ],
+   "tags": [
+    "rock"
+   ],
+   "heightM": 2.56
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "KHC-KH-MIRE-STONES",
+  "piece": 1,
+  "boxInSheet": [
+   822,
+   202,
+   1124,
+   531
+  ],
+  "scale": 0.5058,
+  "input": "KHC-KH-MIRE-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-04 21:50",
+  "usd": 0.0507,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Six separate things that stick out of the swamp in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a clean grid of three across and two down, each piece in its own cell with wide gaps between the cells: a wide flat stone, a narrow flat stone, a round boulder, a pair of small stones, a short rotten stump, and a stone with reeds growing beside it. Grey-violet stone and plum wood under sea-green moss; every flat top is covered in pale moss and is the lightest part of its piece. Each piece stands on one straight level line at its base: the waterline where it comes out of still swamp water, with no water drawn. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_7c89353c350440dabbb485800d194cab",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

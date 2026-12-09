@@ -1,0 +1,33 @@
+{
+  "id": "kh.banner",
+  "displayName": "Banner",
+  "realm": "kh",
+  "category": "decoration",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/banner.png",
+    "pivot": [
+      83.5,
+      0
+    ]
+  },
+  "colliders": [],
+  "provenance": {
+    "sheet": "KHC-KH-CASTLE-HANGINGS",
+    "piece": 0,
+    "boxInSheet": [
+      10,
+      116,
+      426,
+      914
+    ],
+    "scale": 0.401,
+    "input": "KHC-KH-CASTLE-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-04 21:47",
+    "usd": 0.0505,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Five separate pieces that hang on the walls of the castle in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a row with wide gaps between them. A long tattered crimson banner hanging from a short iron pole. A shorter crimson banner with a torn, forked end, on its own iron pole. An iron torch on a wall bracket with a bright orange and yellow flame. A second iron torch on a different bracket, its flame smaller. A long hanging iron chain ending in a hook. The banners are plain crimson cloth with no emblem and no letters. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_286b5fbcc54640a99b7a84a846864333",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

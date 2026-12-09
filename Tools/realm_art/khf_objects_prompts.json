@@ -1,0 +1,86 @@
+{
+ "about": "The Kingdom of Horror's assets, designed again (kh-art, 2026-12-09 night; `Docs/_handoff/kh-art.md` §7). The owner on the third round's concepts: \"这次还可以。虽然和概念图还是有很多偏移，在细节上少了很多，然后也有很多大小非常奇怪，比如那个熔岩巨龙，就太扁了，而且这样的地图也没有什么挑战性。但是这不妨碍我们生成assets。我们需要重新设计很多assets，然后重新编辑地图。\" So: each thing is painted alone and large, from a picture of the SETTLED look (a first-round district concept), by the model that painted that look (GPT Image 2.5 Sunburst): that is where the detail is. Each has a size and a build that fit a 2 m fighter (the dragon is a dragon, not a strip). And the list holds things that make a road harder (a swinging walkway, a cage on a chain, spikes, brambles, planks that give way). Ids start KHF. The first round's free sheets (KHC-…, `kh_pieces_prompts.json`, `kh_layers_prompts.json`) are in the settled look already and are cut into objects beside these (`Tools/realm_art/kh_objects.py`).",
+ "model": "GPT Image 2.5 Sunburst through OpenAI's API (`openai_image.py run … --model gpt-image-2.5-sunburst --background transparent`), high quality.",
+ "blocks": {
+  "one": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it.",
+  "row": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame.",
+  "like": "painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank and tuft of moss is painted), no outlines",
+  "like_first": "painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip and tuft of moss is painted), no outlines. The second attached picture only shows what the thing is; it is painted too flat and too plain, so do not copy its paint",
+  "base": "It stands on one straight level base line, as if on flat ground.",
+  "moss": "Every top a fighter could stand on is capped with pale yellow-green moss, the lightest thing on the piece.",
+  "noglow": "Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece.",
+  "free_rules": "Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other.",
+  "no_pink": "No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light.",
+  "tail": "No text, no lettering, no numbers, no labels, no watermark, no border."
+ },
+ "sheets": {
+  "KHF-KH-DRAGON": {
+   "kind": "components",
+   "aspect": "3:2",
+   "input": "KHC-KH-CASTLE-A",
+   "kept": null,
+   "what": "The Lava Dragon, designed again: the owner on the concept's dragon, \"就太扁了\". A stone dragon with a real dragon's build, crouched on the wall-walk, its jaws open over the lava channel; its back is a mossy saddle to stand on. One object, about 17 m long and 9 m tall in the game.",
+   "prompt": "{one} A great stone dragon: a castle statue come half alive, built of the same mismatched slate-violet stone blocks as the castle in the attached picture, {like}. Seen exactly side-on, facing right. {base} It has a real dragon's build, deep and heavy, NOT long and flat: a barrel chest and big haunches, its body a third as tall as it is long, crouched on four strong bent legs whose claws grip the level base line; a long thick tail curling up behind it on the left; two big bat wings half folded, rising high above its back; a thick neck that arches up and forward, and a horned head held out in front of its chest and tilted down, its jaws wide open and glowing orange inside, a lip of molten lava brimming over its lower teeth. Thin cracks along its neck, chest and tail glow orange with the lava inside it. Its eyes are closed: it sleeps. Along its back, between the wings and the shoulders, a flat saddle of stone capped with pale yellow-green moss, the lightest thing on it, where a fighter could stand. The whole piece is about twice as long as it is tall. {noglow} {no_pink} {tail}"
+  },
+  "KHF-KH-GATE": {
+   "kind": "components",
+   "aspect": "2:3",
+   "input": [
+    "KHC-KH-CASTLE-A",
+    "KHE-KH-X1-A"
+   ],
+   "kept": null,
+   "what": "The Grinning Gate: the castle's gate tower carved as the head of the pumpkin king, its mouth over the gateway. One object, about 8 m wide and 16 m tall; the gateway 5 m high.",
+   "prompt": "{one} The gate tower of a haunted castle, carved as the head of a grinning pumpkin king, like the tower in the second attached picture, {like_first}. A tall tower of mismatched slate-violet stone blocks, twice as tall as it is wide, seen straight from the front. On top a crown of battlements capped with pale yellow-green moss, the lightest thing on it. Below the crown two slanted carved eyes and under them a wide jagged grin, glowing orange with the fire inside. At its foot, under the grin, one big round-arched gateway, a third of the tower's height, with a row of stone teeth hanging from the top of its arch; inside the gateway only deep dark shadow with a faint warm glow, nothing else in it. Moss and ivy in the joints, chips, cracks, two iron torch brackets with small flames beside the gateway. {base} {noglow} {no_pink} {tail}"
+  },
+  "KHF-KH-KEEP": {
+   "kind": "components",
+   "aspect": "4:3",
+   "input": [
+    "KHC-KH-CASTLE-A",
+    "KHE-KH-B1-A"
+   ],
+   "kept": null,
+   "what": "The Pumpkin Keep: the great keep in the shape of a jack-o'-lantern, the backdrop of the inner bailey. One object, about 30 m wide; picture only.",
+   "prompt": "{one} The great keep of the pumpkin king's castle, like the one in the second attached picture, {like_first}. A colossal round keep built of mismatched slate-violet stone blocks in the shape of a giant jack-o'-lantern, ribbed like a pumpkin, a little wider than it is tall, seen straight from the front. Two huge slanted carved eyes and a wide jagged grin glow with roaring orange fire inside; a round-arched door stands at the middle of the grin's lower edge. On its top three crooked turrets with pointed dark slate cone roofs and small glowing windows, the middle one the tallest, and a ring of mossy battlements between them. Moss in the joints, chips, cracks, a few rusty iron bands across the stone. {base} {noglow} {no_pink} {tail}"
+  },
+  "KHF-KH-GIANT": {
+   "kind": "components",
+   "aspect": "3:4",
+   "input": [
+    "KHC-KH-MIRE-A",
+    "KHE-KH-L1-A"
+   ],
+   "kept": null,
+   "what": "The Hollow Giant: the colossal dead tree of the mire with an archway through its foot (the gate's vine stands in it); its eyes are shut, so it is picture, not an obstacle. One object, about 14 m wide and 20 m tall; its boughs are separate platforms.",
+   "prompt": "{one} A colossal ancient dead swamp tree, hollow, like the great tree in the second attached picture, {like_first}. Seen straight from the front. A huge gnarled trunk, as wide as a house at its foot, standing on great buttress roots; right through its foot a tall pointed archway, a third of the trunk's height, open and EMPTY: you see straight through it, the background shows through. Above the arch a sleeping face in the bark: two closed eyes and a crooked mouth, with no glow. Higher, the trunk splits into a crown of thick broken limbs and a few bare crooked branches. Grey-green moss hangs from the limbs and over the arch; the bark is deep plum and brown with dabs of teal moss. No level platforms on it, no leaves, no pumpkins, no lantern. Taller than it is wide. {base} {no_pink} {tail}"
+  },
+  "KHF-KH-LANTERN": {
+   "kind": "components",
+   "aspect": "3:4",
+   "input": [
+    "KHC-KH-WOOD-A",
+    "KHE-KH-S1-A"
+   ],
+   "kept": null,
+   "what": "The Great Lantern: the giant carved pumpkin lantern of the Hanging Wood on its chains; its mossy top can be stood on. One object, the pumpkin about 7 m wide.",
+   "prompt": "{one} A giant carved pumpkin lantern hanging on two heavy iron chains, like the one in the second attached picture, {like_first}. The pumpkin is huge, ribbed, deep orange with plum shadows, with a curled dark stalk on top; its carved slanted eyes and jagged grin glow with candle fire inside. Two thick iron chains rise from big iron rings on its shoulders straight up to one heavy iron ring at the very top of the piece. The pumpkin's top, around the stalk, is flattened and capped with pale yellow-green moss, the lightest thing on the piece, where a fighter could stand. Seen straight from the front. {noglow} {no_pink} {tail}"
+  },
+  "KHF-KH-SWING": {
+   "kind": "components",
+   "aspect": "3:2",
+   "input": "KHC-KH-WOOD-A",
+   "kept": null,
+   "what": "A hanging plank walkway: the swinging platform of the high roads. One object: a deck of pale planks on two ropes tied to a branch; in the game it swings.",
+   "prompt": "{one} A hanging walkway from the haunted wood in the attached picture, {like}. Six pale weathered planks lashed side by side into one level deck, three times as long as a person is tall, hung from two thick twisted ropes that rise straight up from its two ends, parallel, to a short thick mossy branch lying level across the top of the piece, to which they are tied with big knots. The deck is pale bleached wood, the lightest thing on the piece; a couple of planks are cracked, a little moss hangs under it. The ropes are about as long as the deck is wide. Seen exactly side-on. {no_pink} {tail}"
+  },
+  "KHF-KH-TRAPS": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": "KHC-KH-CASTLE-A",
+   "kept": null,
+   "what": "Four things that make a road harder: iron spikes (a hazard), a cage on a chain (a platform that moves), a thorn bramble in the vine's magenta (a hazard), a rotten plank bridge (it gives way).",
+   "prompt": "{row} Four separate castle things in one row, {like}, each seen exactly side-on. From left to right: (1) a strip of rusty iron spikes: a row of nine sharp upright spikes on a low flat stone base, four times as long as it is tall, standing on a level base line; (2) an iron cage hanging from a heavy chain: a square cage of thick riveted bars, as tall as a person, with a solid flat iron roof plate dusted with pale yellow-green moss, the chain rising from the middle of its roof to the top of the piece; (3) a low tangle of thorn brambles in hot magenta-pink, the same colour as the thorny vines in the attached picture, three times as long as it is tall, standing on a level base line; (4) a short rotten plank bridge: five cracked pale planks on two sagging ropes with frayed ends, level, four times as long as it is tall. {free_rules} Only the brambles are magenta-pink; nothing else on the sheet is pink. {tail}"
+  }
+ }
+}

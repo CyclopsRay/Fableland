@@ -1,0 +1,41 @@
+{
+ "kind": "kh.hanging_moss",
+ "category": "decoration",
+ "sprite": "hanging_moss.png",
+ "sizePx": [
+  129,
+  166
+ ],
+ "sizeM": [
+  2.02,
+  2.59
+ ],
+ "pivotPx": [
+  64.5,
+  0.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "KHC-KH-MIRE-PLANTS",
+  "piece": 4,
+  "boxInSheet": [
+   1472,
+   390,
+   1778,
+   786
+  ],
+  "scale": 0.4202,
+  "input": "KHC-KH-MIRE-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-04 21:47",
+  "usd": 0.0504,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Five separate small plants of the swamp in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a row with wide gaps between them. A big cluster of pale glowing sea-green mushrooms. A small cluster of three pale violet mushrooms. A group of lily pads seen from the side with one white water lily. A tuft of tall swamp grass. A long strand of moss hanging down from a short broken twig. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_b0b39c55fd5f47589f2641c33fd8b4aa",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

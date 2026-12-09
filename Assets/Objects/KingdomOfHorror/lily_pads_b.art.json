@@ -1,0 +1,93 @@
+{
+ "kind": "kh.lily_pads",
+ "category": "platform",
+ "sprite": "lily_pads_b.png",
+ "sizePx": [
+  205,
+  98
+ ],
+ "sizeM": [
+  3.2,
+  1.53
+ ],
+ "pivotPx": [
+  131.0,
+  98.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -120.5,
+     -90.0
+    ],
+    [
+     -73.5,
+     -95.0
+    ],
+    [
+     -34.5,
+     -85.0
+    ],
+    [
+     -21.5,
+     -93.0
+    ],
+    [
+     -1.5,
+     -92.0
+    ],
+    [
+     19.5,
+     -81.0
+    ],
+    [
+     20.5,
+     -70.0
+    ],
+    [
+     27.5,
+     -59.0
+    ],
+    [
+     63.5,
+     -60.0
+    ]
+   ],
+   "tags": [
+    "step"
+   ],
+   "heightM": 1.48,
+   "behaviour": {
+    "type": "temporary",
+    "holdSeconds": 0.8,
+    "reformSeconds": 3.0
+   }
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "KHC-KH-MIRE-PLANTS",
+  "piece": 2,
+  "boxInSheet": [
+   681,
+   597,
+   1109,
+   802
+  ],
+  "scale": 0.4785,
+  "input": "KHC-KH-MIRE-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-04 21:47",
+  "usd": 0.0504,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Five separate small plants of the swamp in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a row with wide gaps between them. A big cluster of pale glowing sea-green mushrooms. A small cluster of three pale violet mushrooms. A group of lily pads seen from the side with one white water lily. A tuft of tall swamp grass. A long strand of moss hanging down from a short broken twig. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_b0b39c55fd5f47589f2641c33fd8b4aa",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

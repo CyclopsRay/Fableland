@@ -1,0 +1,91 @@
+{
+  "id": "kh.root_arch",
+  "displayName": "Root Arch",
+  "realm": "kh",
+  "category": "platform",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/root_arch.png",
+    "pivot": [
+      160,
+      80
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -121.5,
+          -32
+        ],
+        [
+          -112.5,
+          -47
+        ],
+        [
+          -82.5,
+          -56
+        ],
+        [
+          -70.5,
+          -70
+        ],
+        [
+          -57.5,
+          -76
+        ],
+        [
+          21.5,
+          -77
+        ],
+        [
+          51.5,
+          -70
+        ],
+        [
+          61.5,
+          -58
+        ],
+        [
+          79.5,
+          -54
+        ],
+        [
+          92.5,
+          -33
+        ],
+        [
+          116.5,
+          -31
+        ],
+        [
+          121.5,
+          -23
+        ]
+      ],
+      "tags": [
+        "arch"
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "KHC-KH-PLATFORMS",
+    "piece": 2,
+    "boxInSheet": [
+      58,
+      687,
+      1028,
+      928
+    ],
+    "scale": 0.3299,
+    "input": "KHC-KH-WOOD-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-04 21:09",
+    "usd": 0.0507,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D game, on a perfectly flat solid magenta background (#FF00FF) that fills the whole image edge to edge — not black, not dark, no shadow, no halo, no vignette, no ground. Four separate platforms a character can stand on, seen straight from the side, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, no outlines, one above another with wide gaps between them. First: a long thick tree limb running almost the whole width of the image, level and straight, dark plum bark with a cap of pale moss all along its top, both ends cut off straight. Second: a long rotten plank walkway running almost the whole width of the image, level and straight, pale worn planks on top and dark timber beams under them, both ends cut off straight. Third, at the left: a thick arched root that makes a low step, capped with pale moss. Fourth, at the right: a short ledge of mossy stone blocks, flat on top and capped with pale moss. The top of every platform is flat, level, and the lightest part of it. Each piece is complete, none cut off by the edge of the image, with wide margins of the background colour around each; the pieces do not touch each other. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_36ad68296f5d44f9b010a1c5ed86184e",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

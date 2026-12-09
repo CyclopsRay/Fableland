@@ -1,0 +1,116 @@
+{
+ "kind": "kh.fallen_log",
+ "category": "prop",
+ "sprite": "fallen_log.png",
+ "sizePx": [
+  230,
+  124
+ ],
+ "sizeM": [
+  3.59,
+  1.94
+ ],
+ "pivotPx": [
+  180.0,
+  124.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -156.5,
+     -87.0
+    ],
+    [
+     -151.5,
+     -106.0
+    ],
+    [
+     -130.5,
+     -104.0
+    ],
+    [
+     -115.5,
+     -94.0
+    ],
+    [
+     -101.5,
+     -94.0
+    ],
+    [
+     -100.5,
+     -115.0
+    ],
+    [
+     -87.5,
+     -116.0
+    ],
+    [
+     -78.5,
+     -102.0
+    ],
+    [
+     -65.5,
+     -97.0
+    ],
+    [
+     -58.5,
+     -81.0
+    ],
+    [
+     -30.5,
+     -73.0
+    ],
+    [
+     -13.5,
+     -73.0
+    ],
+    [
+     -7.5,
+     -80.0
+    ],
+    [
+     5.5,
+     -80.0
+    ],
+    [
+     7.5,
+     -69.0
+    ],
+    [
+     26.5,
+     -68.0
+    ]
+   ],
+   "tags": [
+    "trunk"
+   ],
+   "heightM": 1.81
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [],
+ "provenance": {
+  "sheet": "KHC-KH-STUMPS",
+  "piece": 2,
+  "boxInSheet": [
+   859,
+   529,
+   1307,
+   770
+  ],
+  "scale": 0.5143,
+  "input": "KHC-KH-WOOD-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-04 21:46",
+  "usd": 0.0505,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Four separate pieces of old wood from the haunted wood in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, in a row with wide gaps between them. A broken tree stump with a cluster of pale violet mushrooms at its foot. A low stump split in two. A fallen log lying on its side, its ends broken and its bark peeling. An arch of thick old roots coming out of the ground and going back into it. Plum-dark wood and sea-green moss. Each piece stands on one straight level base, as if on flat ground. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_29d2f34f7cdb4bd5bc7995ee6b935342",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

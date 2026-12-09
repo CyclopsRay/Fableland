@@ -1,0 +1,68 @@
+{
+  "id": "kh.wall_block_f",
+  "displayName": "Wall Block F",
+  "realm": "kh",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/wall_block_f.png",
+    "pivot": [
+      128,
+      248
+    ]
+  },
+  "colliders": [
+    {
+      "role": "solid",
+      "shape": "polygon",
+      "points": [
+        [
+          -127,
+          0
+        ],
+        [
+          -126.5,
+          -243
+        ],
+        [
+          -122.5,
+          -247
+        ],
+        [
+          121.5,
+          -247
+        ],
+        [
+          126.5,
+          -243
+        ],
+        [
+          127,
+          0
+        ]
+      ],
+      "tags": [
+        "wall"
+      ]
+    }
+  ],
+  "family": "kh.wall_block",
+  "provenance": {
+    "sheet": "KHC-KH-CASTLE-WALLS",
+    "piece": 4,
+    "boxInSheet": [
+      673,
+      532,
+      1118,
+      963
+    ],
+    "scale": 0.5753,
+    "input": "KHC-KH-CASTLE-PIECES",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-04 21:50",
+    "usd": 0.0508,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Six separate square blocks of the castle wall from the top-left piece of the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, all the same size, seen flat from the front, lit evenly from the front, in a clean grid of three across and two down, each piece in its own cell with wide gaps between the cells. Each is the same plain stonework of mismatched slate-violet blocks, its four edges straight so that copies can be laid side by side and one above another, with one difference each: the first plain; the second with a long crack running through its stones; the third with a patch of sea-green moss and a few weeds; the fourth with a small barred vent; the fifth with an iron ring set in a stone; the sixth with two stones fallen out, leaving dark holes. No windows and no doors. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_76c10a679fe34647a488fd0f09ebbc99",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

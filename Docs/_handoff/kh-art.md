@@ -13,8 +13,8 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 | Step | State |
 |---|---|
 | 1. Art review, nothing spent | **done, sent** (2026-12-09, v0.17.18): §1, four side-by-side pictures in `kh-art/review/` |
-| 2. The concept | **painted a third time, in the settled style, and sent; waiting for the owner's word on the look** (v0.17.21, §6). The second round (GPT Image 2.6, §2) gave every picture one main subject and lost the settled look: it was painted from words alone. The third round (`KHE-…`) keeps those compositions and paints them the way HC-C and the witch-green key B are painted, both attached to every picture; made in the ChatGPT app on the owner's subscription |
-| 3. Assets one by one from the concepts, the kit, the five maps | not started: it follows the owner's yes to the look |
+| 2. The concept | **accepted as good enough to make the assets from** (the owner, 2026-12-09 night: "这次还可以… 但是这不妨碍我们生成assets", with three complaints the assets and the maps answer: less detail than the settled concept, odd sizes, no challenge; §7). Three rounds: §2 (one main subject each, GPT Image 2.6, off-style), §6 (the same compositions in the settled look, the ChatGPT app) |
+| 3. Assets one by one from the concepts, the kit, the five maps | **the kit: done** (v0.17.22, §7): 105 object kinds with their own colliders, in the editor's library; seven sheets painted new (the five subjects designed again, a swinging walkway, four traps), the rest cut from the first round's free sheets. **The maps: one of five** edited again as a draft (H1 The Hollow Yard, `Maps/Drafts/`), built from the objects, harder on both roads; pictures sent, **waiting for the owner's word on it** before the other four |
 | 4. The vine and the tree | **done in the game** (v0.17.20, §4): three growth stages each, four Rika clips joined, both drawn from them in every map that has one; pictures sent. **Their look is the second round's** (flat, pastel): the stage sheets were painted from the flat key picture, so once the owner accepts the third round's look the two stage sheets and the four clips are painted again from it (§6); the cutting, the joining and the game code stay |
 | 5. Checks, docs, push on the owner's word | not started |
 
@@ -28,7 +28,9 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 | 2026-12-09 | Rika: `hauntedvine` and `hauntedtree`, `grow12` and `grow23`, one take each, 32 frames | 32 credits (1062 → 1030) |
 | 2026-12-09 | `KHE-KH-REALM-A`, `-L1-A`, `-S1-A`, `-H1-A`, `-X1-A`, `-B1-A`: the six concepts again in the settled style, in the ChatGPT app (the owner's subscription; GPT-6.2, thinking effort Medium) | no dollars |
 | 2026-12-09 | The API asked for its model list, to look for "astra" (`gpt-6.2-astra` and `gpt-6-astra` are there); no picture was painted through it | free |
-| | **Total: $0.44 of $4.00; $3.56 left** | |
+| 2026-12-09 | `KHF-KH-DRAGON` twice, the same brief and input on GPT Image 2.5 Sunburst and 2.6 Sunburst (transparent, high) | $0.11 |
+| 2026-12-09 | `KHF-KH-GATE`, `-KEEP`, `-GIANT`, `-LANTERN`, `-SWING`, `-TRAPS` (2.5 Sunburst, transparent, high, a settled district concept attached) | $0.40 |
+| | **Total: $0.95 of $4.00; $3.05 left** | |
 
 ## 1. The review: what the Vanilla Kingdom did that the Kingdom of Horror skipped
 
@@ -158,7 +160,7 @@ not in the project). Nothing a body does changed: `ObstacleCheck` 304, as before
 - **Left as it was:** where a pumpkin grows (`PumpkinSpot`), every number, the editor's drawing of the two kinds (their
   body at full length), the Python map preview.
 
-## 5. Next: from the map concepts to the maps (the plan; not started, waits for the owner's word on the look; the object sheets are painted from the third round's pictures, §6)
+## 5. The first plan for the maps (2026-12-09 morning; replaced by §7, which is what was built)
 
 The Vanilla Kingdom's order (`vk-art-kit.md`, `vk-maps.md`): each thing painted again on its own with its map's concept
 attached, cut to an object with its own colliders, the map built from the objects; the play geometry of §3 of
@@ -242,6 +244,95 @@ Cmd+Shift+G takes a typed folder; in the Save sheet that key is not allowed and 
 used, so each picture was saved beside its three inputs and moved by the shell. A picture takes 60 to 90 seconds.
 The `codex` command on this Mac (npm, 0.128.0, May 2026) dies at once (exit 137); it was not used.
 
+## 7. The assets, designed again, and the first map edited again (2026-12-09, night; v0.17.22)
+
+**The owner on the third round:** "这次还可以。虽然和概念图还是有很多偏移，在细节上少了很多，然后也有很多大小非常奇怪，比如那个熔岩巨龙，就太扁了，
+而且这样的地图也没有什么挑战性。但是这不妨碍我们生成assets。我们需要重新设计很多assets，然后重新编辑地图。"
+
+Three complaints, and what answers each:
+
+| The owner | The answer |
+|---|---|
+| less detail than the settled concept ("在细节上少了很多") | Every asset is painted alone and large, from a first-round district concept (the settled look itself: `KHC-KH-CASTLE-A`, `-MIRE-A`, `-WOOD-A`), by the model that painted that look, **GPT Image 2.5 Sunburst**. And the first round's 27 free sheets, which are that look already and full of detail, become objects: until now they were `deco.*` tiles that collided with nothing |
+| odd sizes; the dragon "太扁了" | Each asset has a size chosen against a 2 m fighter and its own natural build. The dragon is a dragon: crouched, deep-chested, wings up, 14.7 m long and 9 m tall, not a strip along a wall |
+| "这样的地图也没有什么挑战性" | The kit holds things that make a road harder, using motions and behaviours the engine already has: a walkway and a cage that swing (pendulum; riders are carried), a plank bridge and lily pads that give way (`temporary`), a toadstool that throws you up (`springboard`), spikes, brambles, braziers and a lava cauldron that hurt. The maps are edited again with them |
+
+**The painter.** The dragon was painted twice from one brief and one input, on 2.5 Sunburst and 2.6 Sunburst
+(`KHF-KH-DRAGON`, `KHF-KH-DRAGON-26`; both sent). Both are detailed and well built with the settled concept attached;
+2.5 is darker slate and is the hand of the first round's sheets, so the kit is one painter's. The kit is 2.5.
+`--background transparent` gives a clean alpha; no key colour is needed.
+
+**The new sheets** (`Tools/realm_art/khf_objects_prompts.json`, ids `KHF-…`, seven pictures, $0.51):
+
+| Sheet | What | In the game |
+|---|---|---|
+| `KHF-KH-DRAGON` | the Lava Dragon, designed again | `kh.lava_dragon` 14.7 × 9 m; its mossy saddle and its neck are stood on; a socket at its jaws for the lava fall |
+| `KHF-KH-GATE` | the Grinning Gate | `kh.grinning_gate` 9.3 × 14 m: a wall over a passage 5.7 m high |
+| `KHF-KH-KEEP` | the Pumpkin Keep | `kh.pumpkin_keep` 26 × 23 m, picture |
+| `KHF-KH-GIANT` | the Hollow Giant, eyes shut, its arch open | `kh.hollow_giant` 15.6 × 20 m, picture (the gate's vine stands in the arch) |
+| `KHF-KH-LANTERN` | the Great Lantern on its chains | `kh.great_lantern` 7 × 9.2 m; it hangs and sways; its mossy top is stood on |
+| `KHF-KH-SWING` | a plank walkway on two ropes | `kh.hanging_walkway`: it swings 13° either way |
+| `KHF-KH-TRAPS` | spikes, a cage on a chain, a magenta bramble, a rotten plank bridge | `kh.iron_spikes`, `kh.thorn_bramble` (hazards), `kh.hanging_cage` (swings), `kh.rotten_bridge` (gives way after 0.6 s, back after 4 s) |
+
+**The kit: 105 object kinds** (`Assets/Objects/KingdomOfHorror/`, `kh.catalogue.json`; cut and measured by
+`Tools/realm_art/kh_objects.py`, which borrows the Vanilla Kingdom's cutter `vk_objects.py`). Contact sheets with
+every collider drawn beside a 2 m fighter: `kh-art/objects/kh_<kit>_objects.jpg` (all sent).
+
+| Area in the library | Kinds | What they are |
+|---|---:|---|
+| Main subjects | 5 | the five above |
+| Roads and traps | 9 | the walkway, the cage, spikes, bramble, rotten bridge; the first round's mossy limb, plank walk, root arch, stone ledge |
+| Castle | 31 | seven wall blocks (the only solid walls), a low gate, the stone bridge, a column whose top holds, a balcony, a hoarding; towers, a keep, roofs and battlements as picture; the dragon spouts; a lava cauldron and a brazier that burn; banners, torches, a chain, five windows |
+| Wood | 35 | eleven trees without eyes, stumps, a fallen log, twelve gravestones, five lanterns, mushrooms, lily pads that sink |
+| Mire | 25 | nine trees, eight mossy stones to step on, reeds, a toadstool that springs, lily pads, hanging moss |
+
+Rules the cutter keeps: only a wall is solid (the realm's and the game's rule: `objectkit.walls_only`); a thing that
+hangs has its pivot at the top middle, the point it hangs from, so a map places the hook and a pendulum swings it
+about that point; the one sheet painted on magenta (`KHC-KH-CASTLE-PIECES`) takes the first kit's strict key, because
+the Vanilla Kingdom's magenta key reads this realm's violet stone as key colour and leaves holes; a kind's pivot is
+the middle of its lowest paint, not of its box, so a map places a platform by its collider's ends
+(`build_kh_redo.put_top`). `objectkit` learnt one motion: a pendulum that never rests, in the engine's own names.
+ObjectEditorCheck reads all of them (standable, solid, moving, interactive, hazard as meant). Colliders are tagged with
+the game's own words (`ColliderTags.Known`; it learnt `spikes` and `thorn`): MapContentCheck refused 25 with the
+cutter's first words. Checks at v0.17.22: build clean; ObjectEditorCheck 111, MapContentCheck 5559, KhMapsCheck 3178,
+DictionaryCheck 2357, ObstacleCheck 304, RunWalkCheck 2142.
+
+**The first map edited again: H1 The Hollow Yard, "Cross the lava or ride the dragon"** (a draft:
+`Maps/Drafts/kh_hollow_yard_redo.json`, 64 × 36 m, built by `Tools/realm_maps/build_kh_redo.py`; pictures
+`kh-art/maps/H1_redo_*.jpg`, taken in the engine with `KhMapShots -- --map=Drafts/kh_hollow_yard_redo:-4:32:12`).
+- **One subject:** the dragon, asleep on a length of the wall-walk over the lava, pouring its fall off the wall's
+  east end. **A quiet backdrop:** the sky and its moon and nothing else (no far band, no middle band: the first
+  kit's repeated castles are gone).
+- **The high road** (open, souls above it): up the west tower's hoardings (h 5, h 10) to the wall-walk (h 15); a row
+  of spikes; a rotten bridge that gives way; the dragon's wall; onto its saddle (h 19.5, a claim point) and its
+  neck (h 20.4), and a jump from the neck clears the lava it pours; or a cage swinging on its chain beside the fall.
+- **The low road** (short, and it costs): a hop onto a column standing in the lava; the low bridge with the gate's
+  vine on it (9 m, 3 m thick, fast, grown: cut it); a rotten plank bridge; through the fall's curtain to a second
+  column; the east yard. A brazier burns in each yard.
+- **A third way:** the columns under the dragon's wall, their tops 5 m apart, up to the walk from below.
+- Every gap is 4 m or less and every step 6 m or less (the realm's jump budget); markers as the old map has them
+  (one spawn, two respawns, two crab nests, two soul nests 23 m up, five claims, one protect, three destroys); two
+  Vine Zones in the yard's corners by the channel.
+- **A draft, on purpose.** The catalogue deals every map in `Maps/` itself; `Maps/Drafts/` is read by nothing, so
+  the pool, `KhMapsCheck` and `RunWalkCheck` stay as they are until the owner accepts the map and it takes
+  `kh_hollow_yard`'s place (then `KhMapsCheck`'s lines for H1 are written again from the new geometry).
+- The outlines round the spikes and the braziers are the game's own telegraph for a hazard a map lays
+  (`Hazard._Draw`), not a mistake of this map.
+- The vines in the pictures still wear the second round's flat look: their stage sheets and Rika clips are next.
+
+**Next, in this order** (each shown before it is called done):
+1. The owner's word on the pilot: is this the kind of challenge they mean, and is the look right in the engine.
+2. The vine's and the tree's three stages again in the settled look (2.5 Sunburst from `KHC-KH-MIRE-A` / `-WOOD-A`,
+   with the old stage sheet attached for the shapes), the four Rika clips again (32 credits), the cut and the join
+   as they are.
+3. The other four maps as drafts, each round its subject and harder than it was: L1 The Drowned Path (the Hollow
+   Giant; stepping stones and lily pads that sink across deeper water, the limbs joined by a swinging walkway), S1
+   The Hanging Wood (the Great Lantern to stand on; walkways that swing and planks that give way between the trees'
+   limbs; toadstools up), X1 From Mire to Gate (the Grinning Gate at the top of the climb), B1 PumpKing's Castle (the
+   Pumpkin Keep behind the bailey; the boss's geometry stays).
+4. Accepted drafts take the old maps' places; `KhMapsCheck` is written again for them; the first kit's `deco.*` tiles
+   and the old dressing retire on the owner's word.
+
 ## 3. Decisions (the owner's, as they come)
 
 | Date | Decision | Source |
@@ -253,3 +344,4 @@ The `codex` command on this Mac (npm, 0.128.0, May 2026) dies at once (exit 137)
 | 2026-12-09 | **Each map's main subject is this session's to invent; every map must have one** (one, a pair, or a symmetric one) | the owner: "剩下的，你发挥自己的想象力，至于每张地图主体是什么，都可以，但是一定要有主体。可以是一个，两个，或者对称等等。" |
 | 2026-12-09 | **The second round is off-style: the settled pictures are to be fed in.** The settled style is the one discussed and decided (HC-C, key B) | the owner: "我感觉这个两种艺术风格有点不搭边呀。你在画新的概念图的时候有没有把之前的喂进去？那是我们讨论过的，确定的艺术风格，但是似乎并没有严肃执行。" |
 | 2026-12-09 | **Repaint with an "astra" model at thinking medium, through the owner's ChatGPT subscription, in the ChatGPT app** (not the API, not the `codex` command) | the owner: "你开一个astra模型（thinking median）让它重新画，然后再看看。"; "I have another chatgpt subscription and I used to set up the CLI way. You can call it in this way, no?"; "you should open chatgpt instead of codex. I already opened it." |
+| 2026-12-09 | **The third round's look will do for making assets; many assets are designed again, then the maps are edited again.** Complaints to answer: less detail than the settled concept, odd sizes (the dragon too flat), maps without challenge | the owner: "这次还可以。虽然和概念图还是有很多偏移，在细节上少了很多，然后也有很多大小非常奇怪，比如那个熔岩巨龙，就太扁了，而且这样的地图也没有什么挑战性。但是这不妨碍我们生成assets。我们需要重新设计很多assets，然后重新编辑地图。" |

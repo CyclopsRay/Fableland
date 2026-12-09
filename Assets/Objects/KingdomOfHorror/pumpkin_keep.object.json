@@ -1,0 +1,33 @@
+{
+  "id": "kh.pumpkin_keep",
+  "displayName": "Pumpkin Keep",
+  "realm": "kh",
+  "category": "decoration",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/pumpkin_keep.png",
+    "pivot": [
+      205,
+      1480
+    ]
+  },
+  "colliders": [],
+  "provenance": {
+    "sheet": "KHF-KH-KEEP",
+    "piece": 0,
+    "boxInSheet": [
+      138,
+      12,
+      1392,
+      1127
+    ],
+    "scale": 1.327,
+    "input": "KHC-KH-CASTLE-A, KHE-KH-B1-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-09 23:39",
+    "usd": 0.0749,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. The great keep of the pumpkin king's castle, like the one in the second attached picture, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip and tuft of moss is painted), no outlines. The second attached picture only shows what the thing is; it is painted too flat and too plain, so do not copy its paint. A colossal round keep built of mismatched slate-violet stone blocks in the shape of a giant jack-o'-lantern, ribbed like a pumpkin, a little wider than it is tall, seen straight from the front. Two huge slanted carved eyes and a wide jagged grin glow with roaring orange fire inside; a round-arched door stands at the middle of the grin's lower edge. On its top three crooked turrets with pointed dark slate cone roofs and small glowing windows, the middle one the tallest, and a ring of mossy battlements between them. Moss in the joints, chips, cracks, a few rusty iron bands across the stone. It stands on one straight level base line, as if on flat ground. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_a65580201134432cb30842d1b20f5c2a",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

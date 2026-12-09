@@ -1,0 +1,56 @@
+{
+  "id": "kh.hanging_cage",
+  "displayName": "Hanging Cage",
+  "realm": "kh",
+  "category": "platform",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/hanging_cage.png",
+    "pivot": [
+      72.5,
+      0
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -66.7,
+          198.1
+        ],
+        [
+          66.7,
+          198.1
+        ]
+      ],
+      "tags": [
+        "deck"
+      ]
+    }
+  ],
+  "motion": {
+    "type": "pendulum",
+    "amplitudeDeg": 16,
+    "periodSec": 3.6
+  },
+  "provenance": {
+    "sheet": "KHF-KH-TRAPS",
+    "piece": 0,
+    "boxInSheet": [
+      545,
+      166,
+      828,
+      816
+    ],
+    "scale": 0.512,
+    "input": "KHC-KH-CASTLE-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-09 23:39",
+    "usd": 0.0511,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Four separate castle things in one row, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank and tuft of moss is painted), no outlines, each seen exactly side-on. From left to right: (1) a strip of rusty iron spikes: a row of nine sharp upright spikes on a low flat stone base, four times as long as it is tall, standing on a level base line; (2) an iron cage hanging from a heavy chain: a square cage of thick riveted bars, as tall as a person, with a solid flat iron roof plate dusted with pale yellow-green moss, the chain rising from the middle of its roof to the top of the piece; (3) a low tangle of thorn brambles in hot magenta-pink, the same colour as the thorny vines in the attached picture, three times as long as it is tall, standing on a level base line; (4) a short rotten plank bridge: five cracked pale planks on two sagging ropes with frayed ends, level, four times as long as it is tall. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. Only the brambles are magenta-pink; nothing else on the sheet is pink. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_32ea5a4605d84c959c06ca261aa3cae4",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

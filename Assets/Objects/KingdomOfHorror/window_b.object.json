@@ -1,0 +1,34 @@
+{
+  "id": "kh.window_b",
+  "displayName": "Window B",
+  "realm": "kh",
+  "category": "decoration",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/window_b.png",
+    "pivot": [
+      68,
+      128
+    ]
+  },
+  "colliders": [],
+  "family": "kh.window",
+  "provenance": {
+    "sheet": "KHC-KH-CASTLE-WINDOWS",
+    "piece": 1,
+    "boxInSheet": [
+      407,
+      366,
+      738,
+      694
+    ],
+    "scale": 0.3902,
+    "input": "KHC-KH-CASTLE-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-04 21:47",
+    "usd": 0.0505,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Five separate windows for the walls of the castle in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, seen flat from the front, each set in its own frame of slate-violet stones, in a row with wide gaps between them. A tall window with a round arch, glowing warm orange from inside. A round window glowing orange. A narrow arrow slit, dark inside. A square window with three iron bars, dark inside. A window with one broken wooden shutter hanging open, glowing orange inside. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_28a87ff9e0e34cf2acafc269b624c95e",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

@@ -9,6 +9,29 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.22** — **The Kingdom of Horror has an object kit, and its first map is edited again from it** (2026-12-09; the
+  `kh-art` session; the owner on the third round: "这次还可以。虽然和概念图还是有很多偏移，在细节上少了很多，然后也有很多大小非常奇怪，比如那个
+  熔岩巨龙，就太扁了，而且这样的地图也没有什么挑战性。但是这不妨碍我们生成assets。我们需要重新设计很多assets，然后重新编辑地图。"). **Painted:** seven
+  sheets by GPT Image 2.5 Sunburst, each thing alone and large with a first-round district concept attached
+  (`Tools/realm_art/khf_objects_prompts.json`, `KHF-…`, transparent): the Lava Dragon designed again (a dragon's build,
+  14.7 × 9 m; painted on 2.5 and on 2.6 from one brief to choose the painter), the Grinning Gate, the Pumpkin Keep, the
+  Hollow Giant (eyes shut, its arch open), the Great Lantern, a hanging walkway, and four traps. **Cut:**
+  `Tools/realm_art/kh_objects.py` (the Vanilla Kingdom's cutter with this realm's rules) makes **105 object kinds** in
+  `Assets/Objects/KingdomOfHorror/` from those and from the first round's 27 free sheets, each sized against a 2 m
+  fighter and measured: 5 subjects, 9 roads and traps, 31 castle, 35 wood, 25 mire; `kh.catalogue.json` files them in
+  the editor's library beside the obstacles. Walls are the only solids; the walkway, the cage and the lantern hang from
+  a top pivot and swing; the rotten bridge and the lily pads give way; the toadstool springs; spikes, bramble, brazier
+  and cauldron hurt. `objectkit` turns a sidecar's free pendulum into the engine's. **A map:** H1 The Hollow Yard edited
+  again, "Cross the lava or ride the dragon" (`Tools/realm_maps/build_kh_redo.py` →
+  `Maps/Drafts/kh_hollow_yard_redo.json`, 64 × 36 m, 65 objects): the dragon on a broken wall-walk pours the lava fall;
+  the high road crosses spikes, a bridge that gives way, the dragon's back and a swinging cage; the low road hops a
+  column in the lava, cuts the gate's vine and crosses a rotten bridge; the backdrop is the sky and its moon alone. A
+  draft: `Maps/Drafts/` is read by nothing, so the pool and its checks are untouched. `KhMapShots` takes
+  `--map=ID:bottomH:x:h`. **Docs:** `kh-art.md` §7 and tables, both KH GDDs, HANDOFF §0, three KNOWLEDGE caveats.
+  `ColliderTags.Known` learnt `spikes` and `thorn` (the content check refused 25 colliders whose tags it did not know:
+  the kit now uses the game's words). **Checks:** build 0 warnings 0 errors; ObjectEditorCheck 111; MapContentCheck
+  5559 (548 tile kinds); KhMapsCheck 3178; DictionaryCheck 2357; ObstacleCheck 304; RunWalkCheck 2142 (7 worlds).
+  **Spend:** $0.51 (API $0.95 of $4.00). **Open, the owner's:** their word on the pilot map.
 - **0.17.21** — **The Kingdom of Horror's concepts are painted a third time, in the settled look** (2026-12-09; the `kh-art`
   session; the owner on the v0.17.19 concepts: "我感觉这个两种艺术风格有点不搭边呀。你在画新的概念图的时候有没有把之前的喂进去？那是我们
   讨论过的，确定的艺术风格，但是似乎并没有严肃执行。"). The finding: no. `KHD-KH-REALM-A` was painted from text alone (`"refs": []` in

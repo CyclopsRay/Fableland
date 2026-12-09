@@ -1,0 +1,80 @@
+{
+  "id": "kh.lava_dragon",
+  "displayName": "Lava Dragon",
+  "realm": "kh",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/lava_dragon.png",
+    "pivot": [
+      572.5,
+      576
+    ]
+  },
+  "colliders": [
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          -87.4,
+          -288
+        ],
+        [
+          91.6,
+          -288
+        ]
+      ],
+      "tags": [
+        "ledge"
+      ]
+    },
+    {
+      "role": "oneway",
+      "shape": "polyline",
+      "points": [
+        [
+          143.4,
+          -348.5
+        ],
+        [
+          232.9,
+          -348.5
+        ]
+      ],
+      "tags": [
+        "step"
+      ]
+    }
+  ],
+  "sockets": [
+    {
+      "name": "attach:spout",
+      "at": [
+        303.5,
+        -173
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "KHF-KH-DRAGON",
+    "piece": 0,
+    "boxInSheet": [
+      36,
+      67,
+      1519,
+      974
+    ],
+    "scale": 0.6351,
+    "input": "KHC-KH-CASTLE-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-09 23:37",
+    "usd": 0.0554,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. A great stone dragon: a castle statue come half alive, built of the same mismatched slate-violet stone blocks as the castle in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank and tuft of moss is painted), no outlines. Seen exactly side-on, facing right. It stands on one straight level base line, as if on flat ground. It has a real dragon's build, deep and heavy, NOT long and flat: a barrel chest and big haunches, its body a third as tall as it is long, crouched on four strong bent legs whose claws grip the level base line; a long thick tail curling up behind it on the left; two big bat wings half folded, rising high above its back; a thick neck that arches up and forward, and a horned head held out in front of its chest and tilted down, its jaws wide open and glowing orange inside, a lip of molten lava brimming over its lower teeth. Thin cracks along its neck, chest and tail glow orange with the lava inside it. Its eyes are closed: it sleeps. Along its back, between the wings and the shoulders, a flat saddle of stone capped with pale yellow-green moss, the lightest thing on it, where a fighter could stand. The whole piece is about twice as long as it is tall. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_0ad53905c67542a7a7ce5237d6e7d911",
+    "pipeline": "Tools/realm_art/kh_objects.py",
+    "notes": [
+      "picture, but for its saddle and its neck; the lava fall is the map's, from the spout"
+    ]
+  }
+}

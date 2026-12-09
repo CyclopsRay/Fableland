@@ -94,6 +94,8 @@ public static class ColliderTags
         // …and the later kits' (harbour, lower town, orchard, city, garden; v0.14.4)
         "gallery", "rail", "post", "pillar", "plinth", "stair", "bed", "tub", "pot", "vines", "rope", "laundry",
         "hull", "cabinRoof", "bell", "bollard", "barrels", "crates", "topiary", "current",
+        // …and the Kingdom of Horror's two hazards (kh-art, v0.17.22)
+        "spikes", "thorn",
     };
 
     /// <summary>Tags on which a 2 m body must land and stand (§13 physics probes).</summary>

@@ -200,6 +200,35 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The Kingdom of Horror's object kit — four caveats (v0.17.22, the `kh-art` session: 105 kinds, the first map edited again)
+
+- **A collider's tag must be one the game knows.** Symptom: `MapContentCheck: 25 problem(s)`: "kh.mossy_limb: collider 0:
+  unknown tag 'limb' (ColliderTags.Known)"; ObjectEditorCheck had passed the same kinds. Rule: a cutter names a top with
+  the game's words (`ColliderTags.Known`, `ObjectKindRegistry.cs`): `deck` or `ledge` for what a body must land and stand
+  on (the landing probes drop one on each), `rock`, `trunk`, `arch`, `step`, `pillar`, `cap` for natural tops, `fire` for
+  what burns; a word the game lacks is added to that list with its kit's name (`spikes`, `thorn`). Run MapContentCheck,
+  not only ObjectEditorCheck, after cutting a kit. Why: tags colour the editor and steer the checks' probes, so an
+  unknown one is refused, not ignored.
+
+- **The Vanilla Kingdom's magenta key leaves holes in this realm's stone.** Symptom: the wall block and the low gate cut
+  from `KHC-KH-CASTLE-PIECES` (painted on magenta) came out with ragged holes and a pink cast; on the cutter's pink
+  contact sheet they only looked pale, and showed on a dark ground. Rule: a Kingdom of Horror sheet on magenta takes the
+  first kit's strict key (`kh_kit.keyed`: distance to pure #FF00FF alone, the rim un-mixed), never
+  `vk_castle.magenta_strict`; paint new sheets with `--background transparent` and no key is needed; check a cut on a
+  dark ground as well as a light one. Why: violet stone and crimson cloth sit near magenta in hue, and a hue or hole
+  test eats them.
+- **A kind's pivot is the middle of its lowest paint, not of its box.** Symptom: none in play; found in the data before
+  a map used it: the balcony's pivot sits under its one corbel, the mossy limb's under its lowest drip of moss, so a
+  platform placed "centred at x" lands up to 3 m off. Rule: a map places a platform by its collider's ends and height
+  (`build_kh_redo.put_top`, which reads the kind's one-way), never by its pivot and half its width; a thing that hangs
+  gets its pivot at the top middle in the cutter (`HANGS`), so a pendulum swings it about the hook. Why: `foot()` is
+  right for a thing that stands, and wrong as a centre for a thing whose lowest paint is off to one side.
+- **A map saved in `Maps/` is in the pool at once.** Symptom: avoided: a second high-ground map of the realm would have
+  been dealt in real runs, and `RunWalkCheck` would have played it, the moment its draft was written. Rule: a map that
+  is not accepted yet goes to `Maps/Drafts/` (or `Maps/Realms/` for a realm's patch): the catalogue reads the top folder
+  only; `KhMapShots -- --map=Drafts/<id>:bottomH:x:h` shoots it from there. Why: `CombatMapCatalog.LoadDirectory` takes
+  every `*.json` of `Maps/` with `SearchOption.TopDirectoryOnly` and filters by world, band and goal alone.
+
 ### A settled look is fed in as pictures, not as words — two caveats (v0.17.21, the `kh-art` session: the concepts painted a third time)
 
 - **A style lock written in words is not a lock.** Symptom: the redo's concepts came back flat, pastel and soft, a
