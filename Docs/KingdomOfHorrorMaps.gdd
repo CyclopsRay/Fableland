@@ -1,12 +1,12 @@
 # Kingdom of Horror — the map pool and how its art is applied (v0.17)
 
-> **Status (v0.17.22, 2026-12-09): the five maps are in the game and wear the first painted kit (§3.1, §4.4, §4.5),
+> **Status (v0.17.23, 2026-12-10): the five maps are in the game and wear the first painted kit (§3.1, §4.4, §4.5),
 > which the owner reviewed and rejected (2026-12-09: "现在的地图非常丑陋"); their art is being redone from one concept per
 > map, each with a main subject (`KingdomOfHorror.gdd` §10.3, `Docs/_handoff/kh-art.md`). §4 below is the first kit's
 > record. Since v0.17.22 the realm has an OBJECT kit (105 kinds with their own colliders, `Assets/Objects/KingdomOfHorror/`,
 > cut by `Tools/realm_art/kh_objects.py`) and the maps are being edited again from it, harder on both roads: the first,
 > H1, is a draft (`Maps/Drafts/kh_hollow_yard_redo.json`, `Tools/realm_maps/build_kh_redo.py`), outside the pool until the
-> owner accepts it (`kh-art.md` §7).** The vines and the haunted trees are painted (v0.17.20); the pumpkins and the souls are still the shapes code
+> owner accepts it (`kh-art.md` §7).** The vines and the haunted trees are painted (v0.17.20; in the settled look since v0.17.23); the pumpkins and the souls are still the shapes code
 > draws; the six old maps and the two
 > code-painted kits are still in the game until the owner has seen the five (§5). This document says how the approved concepts become the
 > kit and the five maps, by the same rules the Vanilla Kingdom's pool was built by (`VanillaKingdomMaps.gdd` §2.1, §6;

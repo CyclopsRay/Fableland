@@ -1,10 +1,10 @@
 # Kingdom of Horror — the Hollow Castle (realm GDD v0.1)
 
-> **Status (v0.17.22, 2026-12-09): the soul, the obstacles and the castle's gatehouse are built (§4–§8); the two worlds
+> **Status (v0.17.23, 2026-12-10): the soul, the obstacles and the castle's gatehouse are built (§4–§8); the two worlds
 > are merged and named by one scheme (§2, §2.1). The art is being redone the Vanilla Kingdom's way after the owner's
 > review of the dressed maps (§10.3; `Docs/_handoff/kh-art.md`): the concepts are painted again, each with one main
 > subject, and a third time in the settled look (HC-C and key B fed in, v0.17.21), waiting for the owner's word; the
-> haunted vine and tree are painted and in the game (§5.6), still in the second round's flatter look. The maps still
+> haunted vine and tree are painted and in the game (§5.6), since v0.17.23 in the settled look. The maps still
 > wear the first kit.**
 > The owner's v0.17 brief and their sixteen answers
 > (`Docs/_handoff/lead/v017_horror_castle.md`; the answers word for word are in §13). Each section says "built vX" once
@@ -346,7 +346,9 @@ the API, **up to $5** (the owner; $1.26 spent by v0.17.11, $0.86 more on the fin
 The owner reviewed the dressed maps: very ugly, the Vanilla Kingdom's method not followed, the backgrounds repeating
 castles with no main subject. The lock of §10.1 stays. What changes:
 - **Every picture has one main subject** (one, a pair, or a symmetric one: the owner) and says what stays empty.
-- **The painter is GPT Image 2.6** (the owner: "就用image2.6吧"); the limit for the redo is $4 in all.
+- **The painter was GPT Image 2.6** for the second round's concepts (the owner: "就用image2.6吧"); since v0.17.22 the kit and
+  the plants are painted by GPT Image 2.5 Sunburst, the model of the settled pictures (tried side by side on the dragon).
+  The limit for the redo is $4 in all.
 - **The method is the Vanilla Kingdom's:** a concept per map, each thing painted again on its own from it, the maps
   recomposed from those things.
 - The concepts (`Tools/realm_art/khd_concept_prompts.json`, ids `KHD-…`): the realm's key concept, the Hollow Castle

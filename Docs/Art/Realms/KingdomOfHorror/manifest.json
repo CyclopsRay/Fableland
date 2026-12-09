@@ -1667,6 +1667,54 @@
    "credits": 0,
    "kept": null,
    "path": "Docs/Art/Realms/KingdomOfHorror/components/KHF-KH-TRAPS.jpg"
+  },
+  {
+   "file": "KHF-KH-TREE-STAGES.jpg",
+   "original": "KHF-KH-TREE-STAGES.png",
+   "id": "KHF-KH-TREE-STAGES",
+   "world": "KH",
+   "letter": "STAGES",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1970744,
+   "generated": "2026-12-10 00:03",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_ca1026b830a344148931688dc4c05394",
+   "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. The second attached picture shows one haunted tree at three ages, side by side: a stump on the left, a young tree in the middle, a full-grown tree on the right. Paint that sheet again: the same three plants, each with the same shape, the same size and the same place on the sheet, each standing on the same straight level base line. The second picture is painted too flat and too pale: take only its three shapes from it, not its paint. Paint them exactly like the haunted trees of the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same plum-dark gnarled bark with its ridges and knots painted, the same glowing hot magenta-pink eyes and jagged mouth, the same dense painted detail, no outlines. The stump's two eyes are closed slits, asleep; the young tree's eyes are half open, dim magenta slits; the full-grown tree's eyes are wide open and glowing, with a dark jagged grinning mouth below them. Bare bark only: no moss, no leaves, no pumpkins, no vines, no lantern, no ground. Each of the three is complete, none cut off by the edge of the image, with wide empty margins around each; they do not touch or overlap each other. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0628,
+   "kind": "components",
+   "what": "The haunted tree at three growth stages again, in the settled look: the shapes of KHD-KH-TREE-STAGES (stump asleep, young, full-grown awake), painted like the first round's haunted tree.",
+   "input": "KHC-KH-TREE, KHD-KH-TREE-STAGES",
+   "credits": 0,
+   "kept": null,
+   "path": "Docs/Art/Realms/KingdomOfHorror/components/KHF-KH-TREE-STAGES.jpg"
+  },
+  {
+   "file": "KHF-KH-VINE-STAGES.jpg",
+   "original": "KHF-KH-VINE-STAGES.png",
+   "id": "KHF-KH-VINE-STAGES",
+   "world": "KH",
+   "letter": "STAGES",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1840540,
+   "generated": "2026-12-10 00:03",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_419b19aee57b470792ef70a02ec61bdc",
+   "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. The second attached picture shows one haunted thorny vine at three ages, side by side: a sprout on the left, a young vine in the middle, a full-grown vine on the right. Paint that sheet again: the same three plants, each with the same shape, the same size and the same place on the sheet, each standing on the same straight level base line. The second picture is painted too flat and too pale: take only its three shapes from it, not its paint. Paint them exactly like the thorny vines of the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same deep hot magenta-pink with dark plum shadows and long pale-tipped thorns, the same dense painted detail (the ridges of the stems, every thorn), no outlines. No pumpkin, no leaves, no flowers, no eyes, no face, no moss, no ground. Each of the three is complete, none cut off by the edge of the image, with wide empty margins around each; they do not touch or overlap each other. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0625,
+   "kind": "components",
+   "what": "The haunted vine at three growth stages again, in the settled look: the shapes of KHD-KH-VINE-STAGES (sprout, young, full-grown, one plant at one scale), painted like the first round's vine pieces.",
+   "input": "KHC-KH-VINE, KHD-KH-VINE-STAGES",
+   "credits": 0,
+   "kept": null,
+   "path": "Docs/Art/Realms/KingdomOfHorror/components/KHF-KH-VINE-STAGES.jpg"
   }
  ],
  "note": "Every image generated for this realm since the pick. Originals are not in git: Tools/art_originals.py finds one by id."

@@ -11,7 +11,9 @@
   "noglow": "Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece.",
   "free_rules": "Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other.",
   "no_pink": "No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light.",
-  "tail": "No text, no lettering, no numbers, no labels, no watermark, no border."
+  "tail": "No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "three": "Each of the three is complete, none cut off by the edge of the image, with wide empty margins around each; they do not touch or overlap each other.",
+  "again": "Paint that sheet again: the same three plants, each with the same shape, the same size and the same place on the sheet, each standing on the same straight level base line. The second picture is painted too flat and too pale: take only its three shapes from it, not its paint."
  },
  "sheets": {
   "KHF-KH-DRAGON": {
@@ -81,6 +83,28 @@
    "kept": null,
    "what": "Four things that make a road harder: iron spikes (a hazard), a cage on a chain (a platform that moves), a thorn bramble in the vine's magenta (a hazard), a rotten plank bridge (it gives way).",
    "prompt": "{row} Four separate castle things in one row, {like}, each seen exactly side-on. From left to right: (1) a strip of rusty iron spikes: a row of nine sharp upright spikes on a low flat stone base, four times as long as it is tall, standing on a level base line; (2) an iron cage hanging from a heavy chain: a square cage of thick riveted bars, as tall as a person, with a solid flat iron roof plate dusted with pale yellow-green moss, the chain rising from the middle of its roof to the top of the piece; (3) a low tangle of thorn brambles in hot magenta-pink, the same colour as the thorny vines in the attached picture, three times as long as it is tall, standing on a level base line; (4) a short rotten plank bridge: five cracked pale planks on two sagging ropes with frayed ends, level, four times as long as it is tall. {free_rules} Only the brambles are magenta-pink; nothing else on the sheet is pink. {tail}"
+  },
+  "KHF-KH-VINE-STAGES": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": [
+    "KHC-KH-VINE",
+    "KHD-KH-VINE-STAGES"
+   ],
+   "kept": null,
+   "what": "The haunted vine at three growth stages again, in the settled look: the shapes of KHD-KH-VINE-STAGES (sprout, young, full-grown, one plant at one scale), painted like the first round's vine pieces.",
+   "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. The second attached picture shows one haunted thorny vine at three ages, side by side: a sprout on the left, a young vine in the middle, a full-grown vine on the right. {again} Paint them exactly like the thorny vines of the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same deep hot magenta-pink with dark plum shadows and long pale-tipped thorns, the same dense painted detail (the ridges of the stems, every thorn), no outlines. No pumpkin, no leaves, no flowers, no eyes, no face, no moss, no ground. {three} {tail}"
+  },
+  "KHF-KH-TREE-STAGES": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": [
+    "KHC-KH-TREE",
+    "KHD-KH-TREE-STAGES"
+   ],
+   "kept": null,
+   "what": "The haunted tree at three growth stages again, in the settled look: the shapes of KHD-KH-TREE-STAGES (stump asleep, young, full-grown awake), painted like the first round's haunted tree.",
+   "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. The second attached picture shows one haunted tree at three ages, side by side: a stump on the left, a young tree in the middle, a full-grown tree on the right. {again} Paint them exactly like the haunted trees of the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same plum-dark gnarled bark with its ridges and knots painted, the same glowing hot magenta-pink eyes and jagged mouth, the same dense painted detail, no outlines. The stump's two eyes are closed slits, asleep; the young tree's eyes are half open, dim magenta slits; the full-grown tree's eyes are wide open and glowing, with a dark jagged grinning mouth below them. Bare bark only: no moss, no leaves, no pumpkins, no vines, no lantern, no ground. {three} {tail}"
   }
  }
 }

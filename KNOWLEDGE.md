@@ -270,7 +270,7 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 - **One painted shape, a body of any length and thickness.** A map sets a vine's length (2 to 12 m) and thickness (1 to
   3 m) apart; the painted vine is one shape, its stem 0.14 of its height. Rule: size the picture by the length this
   growth can reach (`ReachPx`, felt once as it begins, so a vine under a ceiling is a whole small vine and never a
-  cropped tall one), slim or widen it toward the thickness within 0.75 to 1.6, and past 2.1 times the painted stem draw
+  cropped tall one), slim or widen it toward the thickness within 0.75 to 1.6 (0.6 to 1.6 since v0.17.23's stouter vine), and past 2.1 times the painted stem draw
   two stems. Why: stretched further, thorns turn to blades; and a still scaled UP from 64 px per metre goes soft, so the
   stills are drawn for the longest vine (12 m) and only ever scaled down.
 

@@ -86,6 +86,8 @@ change those and run the tool; do not edit this page by hand.
 | [`components/KHF-KH-LANTERN.jpg`](components/KHF-KH-LANTERN.jpg) | `KHF-KH-LANTERN` | The Great Lantern: the giant carved pumpkin lantern of the Hanging Wood on its chains; its mossy top can be stood on. One object, the pumpkin about 7 m wide. | `KHC-KH-WOOD-A, KHE-KH-S1-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHF-KH-SWING.jpg`](components/KHF-KH-SWING.jpg) | `KHF-KH-SWING` | A hanging plank walkway: the swinging platform of the high roads. One object: a deck of pale planks on two ropes tied to a branch; in the game it swings. | `KHC-KH-WOOD-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHF-KH-TRAPS.jpg`](components/KHF-KH-TRAPS.jpg) | `KHF-KH-TRAPS` | Four things that make a road harder: iron spikes (a hazard), a cage on a chain (a platform that moves), a thorn bramble in the vine's magenta (a hazard), a rotten plank bridge (it gives way). | `KHC-KH-CASTLE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHF-KH-TREE-STAGES.jpg`](components/KHF-KH-TREE-STAGES.jpg) | `KHF-KH-TREE-STAGES` | The haunted tree at three growth stages again, in the settled look: the shapes of KHD-KH-TREE-STAGES (stump asleep, young, full-grown awake), painted like the first round's haunted tree. | `KHC-KH-TREE, KHD-KH-TREE-STAGES` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHF-KH-VINE-STAGES.jpg`](components/KHF-KH-VINE-STAGES.jpg) | `KHF-KH-VINE-STAGES` | The haunted vine at three growth stages again, in the settled look: the shapes of KHD-KH-VINE-STAGES (sprout, young, full-grown, one plant at one scale), painted like the first round's vine pieces. | `KHC-KH-VINE, KHD-KH-VINE-STAGES` | GPT Image 2.5 Sunburst | for review |
 
 ## The backdrop's layer set
 
@@ -113,7 +115,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-70 images generated for this realm since the pick, 240 credits and $3.07 on OpenAI's API. Every prompt as typed, the model, the day and
+72 images generated for this realm since the pick, 240 credits and $3.20 on OpenAI's API. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

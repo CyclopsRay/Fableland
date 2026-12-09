@@ -455,3 +455,9 @@ each, 8 credits a clip (1062 → 1030).
   `<stem>_grow.json` (every kept frame in order, the frame each stage rests on, and how tall the
   plant stands in each frame as a share of its full growth, so a frame can be matched to a body's
   length).
+- **Made a second time (2026-12-10, v0.17.23).** The stage stills were painted again in the realm's settled look
+  (GPT Image 2.5 Sunburst; `Docs/_handoff/kh-art.md` §7) and the four clips run again with `--force`: the same jobs,
+  prompts and seeds, 32 credits (1030 → 998), about six minutes a clip, three at a time. The vine: 58 of 63 frames kept (28 + 30), stage 2 on frame 27, 59 px to 134 to 236. The tree: 61 of 64 frames kept (32 + 29), stage 2 on frame 31, 58 px to 147 to 233.
+  The lessons above held: one clip rose past its end picture and was read by height, the frames between the stills
+  are softer than the stills, and the grade to the stills brought Rika's hotter colours back.
+

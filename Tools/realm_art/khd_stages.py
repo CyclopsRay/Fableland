@@ -47,8 +47,8 @@ RIKA_FOOT = 250       # the row its lowest root rests on
 # tree's is its trunk (Data/Balance/Obstacles/HauntedTree.json, trunk.heightM): 8 m of the 10.5,
 # up to the fork of its crown; the claws above are picture.
 PLANTS = {
-    "HauntedVine": {"sheet": "KHD-KH-VINE-STAGES", "stem": "vine", "full_m": 12.0, "body_m": 12.0},
-    "HauntedTree": {"sheet": "KHD-KH-TREE-STAGES", "stem": "tree", "full_m": 10.5, "body_m": 8.0},
+    "HauntedVine": {"sheet": "KHF-KH-VINE-STAGES", "stem": "vine", "full_m": 12.0, "body_m": 12.0},
+    "HauntedTree": {"sheet": "KHF-KH-TREE-STAGES", "stem": "tree", "full_m": 10.5, "body_m": 8.0},
 }
 STAGES = ("sprout", "young", "grown")
 
@@ -115,8 +115,16 @@ def cut_plant(name: str, spec: dict) -> dict:
     arr = np.asarray(sheet)
     alpha = arr[..., 3].copy()
     boxes = pieces(alpha)
+    masks = None
     if len(boxes) != 3:
-        raise SystemExit(f"{spec['sheet']}: {len(boxes)} pieces, not the three stages: {boxes}")
+        # Two stages' branches reach over each other's columns (the settled look's tree, v0.17.23):
+        # take the pieces that do not touch instead, each with its own mask.
+        import vk_castle
+        found = vk_castle.separate(alpha.astype(np.float32) / 255.0, min_px=3000)
+        if len(found) != 3:
+            raise SystemExit(f"{spec['sheet']}: {len(boxes)} column runs and {len(found)} pieces, not the three stages: {boxes}")
+        masks = [m for m, _ in found]
+        boxes = [b for _, b in found]
     # The model's opaque paint tops out at 250-254: stretch it to 255, so a still is not a ghost.
     top = float(np.percentile(alpha[alpha > 128], 90))
     full = arr.copy().astype(np.float32)
@@ -124,6 +132,11 @@ def cut_plant(name: str, spec: dict) -> dict:
     sheet = Image.fromarray(full.astype(np.uint8), "RGBA")
 
     cuts = [sheet.crop(b) for b in boxes]
+    if masks is not None:
+        for k, b in enumerate(boxes):
+            a = np.asarray(cuts[k]).copy()
+            a[..., 3] = a[..., 3] * masks[k][b[1]:b[3], b[0]:b[2]]
+            cuts[k] = Image.fromarray(a, "RGBA")
     grown_h = boxes[2][3] - boxes[2][1]
     roots = [root_x(np.asarray(c)[..., 3]) for c in cuts]
     # One canvas for all three: wide enough for the widest reach either side of its roots.

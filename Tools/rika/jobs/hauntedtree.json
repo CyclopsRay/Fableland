@@ -1,6 +1,6 @@
 {
  "character": "HauntedTree",
- "about": "The haunted tree's growth, joined by Rika from its three stage stills (kh-art, 2026-12-09; Docs/_handoff/kh-art.md). Green key: the tree is plum with magenta eyes.",
+ "about": "The haunted tree's growth, joined by Rika from its three stage stills (kh-art, 2026-12-09; Docs/_handoff/kh-art.md). Green key: the tree is plum with magenta eyes. Second making, 2026-12-10 (v0.17.23): the stage stills are the settled look's (KHF-KH-…-STAGES, GPT Image 2.5 Sunburst), the jobs, the seeds and the prompts unchanged; each take's note says what came back.",
  "raw_dir": "Assets/Sprites/Obstacles/HauntedTree/tree_{job}/_rika",
  "clip_path": "Assets/Sprites/Obstacles/HauntedTree/tree_{job}/tree_{job}.png",
  "show_dir": "Docs/_handoff/kh-art/rika",
@@ -91,7 +91,7 @@
    },
    "takes": {
     "first": {
-     "note": "Used. The stump rises into the young tree, 47 px to 128, never shrinking, its eyes opening on the way; it holds the end pose from frame 23 (the held frames are dropped)."
+     "note": "Second making (the settled look's stills). 32 frames keyed, 32 used by Tools/realm_art/khd_growth.py: 58 px to 147 at its tallest, the end picture 154 px; a steady rise, never above its end picture by more than the slack."
     }
    }
   },
@@ -123,7 +123,7 @@
    },
    "takes": {
     "first": {
-     "note": "Used. The young tree swells into the full one, 128 px to 236, never shrinking; the eyes open wide and the mouth splits open from frame 20; it holds the end pose from frame 26."
+     "note": "Second making (the settled look's stills). 32 frames keyed, 29 used by Tools/realm_art/khd_growth.py: 147 px to 233 at its tallest, the end picture 240 px; a steady rise, never above its end picture by more than the slack."
     }
    }
   }

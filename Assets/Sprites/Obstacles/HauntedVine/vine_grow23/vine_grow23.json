@@ -53,17 +53,17 @@
   "character_height_px": 240,
   "scale_note": "Stage frames from Tools/realm_art/khd_stages.py: the full-grown stage 240 px tall in a 256 px frame, every stage's roots on row 250 at the frame's middle. The game's stills are the same three stages at 64 px per metre.",
   "content_box": [
-    88,
+    80,
     8,
-    179,
+    174,
     250
   ],
   "rika": {
     "endpoint": "generate-v2",
-    "gen_id": "a01cba3b-fdd4-42a6-b48b-99e2b5864405",
+    "gen_id": "4f907d58-5bc4-441d-bfc5-93dd3f76c502",
     "take": null,
-    "made": "2026-12-08T23:12:42.580526+00:00",
-    "seconds": 466.1,
+    "made": "2026-12-09T20:06:58.290989+00:00",
+    "seconds": 367.4,
     "credits": 8,
     "params": {
       "pixel_size": {

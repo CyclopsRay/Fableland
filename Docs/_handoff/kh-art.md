@@ -15,7 +15,7 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 | 1. Art review, nothing spent | **done, sent** (2026-12-09, v0.17.18): §1, four side-by-side pictures in `kh-art/review/` |
 | 2. The concept | **accepted as good enough to make the assets from** (the owner, 2026-12-09 night: "这次还可以… 但是这不妨碍我们生成assets", with three complaints the assets and the maps answer: less detail than the settled concept, odd sizes, no challenge; §7). Three rounds: §2 (one main subject each, GPT Image 2.6, off-style), §6 (the same compositions in the settled look, the ChatGPT app) |
 | 3. Assets one by one from the concepts, the kit, the five maps | **the kit: done** (v0.17.22, §7): 105 object kinds with their own colliders, in the editor's library; seven sheets painted new (the five subjects designed again, a swinging walkway, four traps), the rest cut from the first round's free sheets. **The maps: one of five** edited again as a draft (H1 The Hollow Yard, `Maps/Drafts/`), built from the objects, harder on both roads; pictures sent, **waiting for the owner's word on it** before the other four |
-| 4. The vine and the tree | **done in the game** (v0.17.20, §4): three growth stages each, four Rika clips joined, both drawn from them in every map that has one; pictures sent. **Their look is the second round's** (flat, pastel): the stage sheets were painted from the flat key picture, so once the owner accepts the third round's look the two stage sheets and the four clips are painted again from it (§6); the cutting, the joining and the game code stay |
+| 4. The vine and the tree | **done in the game, in the settled look** (v0.17.23, §7): three growth stages each painted again by GPT Image 2.5 Sunburst from the first round's vine and tree sheets (the shapes of the first stage sheets kept), the four Rika clips made again and joined, both drawn from them in every map that has one; pictures sent. The first making (v0.17.20, §4) was in the second round's flat look |
 | 5. Checks, docs, push on the owner's word | not started |
 
 **Spent on the redo** (the owner's limit: $4 in all, and Rika as needed for the test):
@@ -30,7 +30,9 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 | 2026-12-09 | The API asked for its model list, to look for "astra" (`gpt-6.2-astra` and `gpt-6-astra` are there); no picture was painted through it | free |
 | 2026-12-09 | `KHF-KH-DRAGON` twice, the same brief and input on GPT Image 2.5 Sunburst and 2.6 Sunburst (transparent, high) | $0.11 |
 | 2026-12-09 | `KHF-KH-GATE`, `-KEEP`, `-GIANT`, `-LANTERN`, `-SWING`, `-TRAPS` (2.5 Sunburst, transparent, high, a settled district concept attached) | $0.40 |
-| | **Total: $0.95 of $4.00; $3.05 left** | |
+| 2026-12-10 | `KHF-KH-VINE-STAGES`, `KHF-KH-TREE-STAGES`: the three growth stages again in the settled look (2.5 Sunburst, transparent, two inputs each) | $0.13 |
+| 2026-12-10 | Rika: the four growth clips again from the new stills (`--force`), 32 frames each | 32 credits (1030 → 998) |
+| | **Total: $1.07 of $4.00; $2.93 left** | |
 
 ## 1. The review: what the Vanilla Kingdom did that the Kingdom of Horror skipped
 
@@ -147,7 +149,7 @@ not in the project). Nothing a body does changed: `ObstacleCheck` 304, as before
   comes to rest its last frame fades over the still for a quarter of a second.
 - **One painted shape, any length and thickness.** A vine's picture is sized by how far this growth can go
   (`HauntedObstacle.ReachPx`: its full length, or less under a ceiling, felt once as the growth begins) and turned for
-  its direction. Its width is slimmed or widened toward the body's thickness (0.75 to 1.6 of the painted width); a body
+  its direction. Its width is slimmed or widened toward the body's thickness (0.75 to 1.6 of the painted width; 0.6 to 1.6 since v0.17.23's stouter vine); a body
   more than 2.1 times the painted stem is two stems side by side, the second turned over and a little behind (the gate's
   vine, 3 m by 5 m). One vine in two is turned over by where it stands. The tree's picture stands taller than its trunk
   by its crown (`body_share`).
@@ -318,13 +320,26 @@ DictionaryCheck 2357, ObstacleCheck 304, RunWalkCheck 2142.
   `kh_hollow_yard`'s place (then `KhMapsCheck`'s lines for H1 are written again from the new geometry).
 - The outlines round the spikes and the braziers are the game's own telegraph for a hazard a map lays
   (`Hazard._Draw`), not a mistake of this map.
-- The vines in the pictures still wear the second round's flat look: their stage sheets and Rika clips are next.
+- The vines in those first pictures wear the second round's flat look; they were painted again the same night (below).
+
+**The plants in the settled look (v0.17.23).** The vine's and the tree's stage sheets were painted from the flat key
+picture and looked like another game beside the kit. Painted again (`KHF-KH-VINE-STAGES`, `KHF-KH-TREE-STAGES`, 2.5
+Sunburst, transparent): two inputs each, the first round's own sheet of the plant (`KHC-KH-VINE`, `KHC-KH-TREE`: the
+settled look) for the paint and the old stage sheet for the three shapes, their sizes and their places. Everything
+after the picture ran as it was written: `khd_stages.py` (it now also separates stages whose branches reach over each
+other's columns, by pieces that do not touch), `sheet.py refs`, the four Rika jobs again with `--force` (the same
+prompts and seeds; 32 credits), `sheet.py build`, `khd_growth.py`. The game changed by one number: the vine's picture may be
+slimmed to 0.6 of its width (`HauntedVine.SlimmestAcross`, 0.75 before), because the new vine is stouter for its
+height (its stem is 0.19 of its height across, not 0.14); `ObstacleArt` reads every other measure from the two JSON
+files. A thick gate vine (3 m by 9 m) is now one stout stem, not two side by side.
+- The vine: 58 of 63 frames kept (28 + 30), stage 2 on frame 27, 59 px to 134 to 236.
+- The tree: 61 of 64 frames kept (32 + 29), stage 2 on frame 31, 58 px to 147 to 233.
+- Pictures: `kh-art/rika/` (the steps beside Pomegraknight, the GIFs, the frames) and `kh-art/ingame/plants2_*.jpg`
+  (in the engine); `kh-art/maps/H1_redo_*.jpg` were taken again with the new vine.
 
 **Next, in this order** (each shown before it is called done):
 1. The owner's word on the pilot: is this the kind of challenge they mean, and is the look right in the engine.
-2. The vine's and the tree's three stages again in the settled look (2.5 Sunburst from `KHC-KH-MIRE-A` / `-WOOD-A`,
-   with the old stage sheet attached for the shapes), the four Rika clips again (32 credits), the cut and the join
-   as they are.
+2. ~~The vine's and the tree's three stages again in the settled look, the four Rika clips again.~~ Done (v0.17.23, above).
 3. The other four maps as drafts, each round its subject and harder than it was: L1 The Drowned Path (the Hollow
    Giant; stepping stones and lily pads that sink across deeper water, the limbs joined by a swinging walkway), S1
    The Hanging Wood (the Great Lantern to stand on; walkways that swing and planks that give way between the trees'

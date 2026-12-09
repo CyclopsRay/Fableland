@@ -1,6 +1,6 @@
 {
  "character": "HauntedVine",
- "about": "The haunted vine's growth, joined by Rika from its three stage stills (kh-art, 2026-12-09; Docs/_handoff/kh-art.md). Green key: the plant is magenta and plum, the opposite of green.",
+ "about": "The haunted vine's growth, joined by Rika from its three stage stills (kh-art, 2026-12-09; Docs/_handoff/kh-art.md). Green key: the plant is magenta and plum, the opposite of green. Second making, 2026-12-10 (v0.17.23): the stage stills are the settled look's (KHF-KH-…-STAGES, GPT Image 2.5 Sunburst), the jobs, the seeds and the prompts unchanged; each take's note says what came back.",
  "raw_dir": "Assets/Sprites/Obstacles/HauntedVine/vine_{job}/_rika",
  "clip_path": "Assets/Sprites/Obstacles/HauntedVine/vine_{job}/vine_{job}.png",
  "show_dir": "Docs/_handoff/kh-art/rika",
@@ -91,7 +91,7 @@
    },
    "takes": {
     "first": {
-     "note": "Used in part. Frames 0-15 are the sprout growing into the young vine (46 px to 127). Then it shoots on up to 237 px, a tall thin stem (frames 16-25), and sinks back into the end picture over frames 26-31: asked that it only ever gets taller, Rika still overshot. Tools/realm_art/khd_growth.py keeps the frames no taller than the end picture."
+     "note": "Second making (the settled look's stills). 32 frames keyed, 28 used by Tools/realm_art/khd_growth.py: 59 px to 153 at its tallest, the end picture 138 px; it rose past its end picture and sank back, and the frames above it are left out."
     }
    }
   },
@@ -129,7 +129,7 @@
    },
    "takes": {
     "first": {
-     "note": "Used. A steady rise from the young vine to the braided one, 122 px to 240, never shrinking. Its last frame (31) is the end picture laid half-clear over the frame before it, a ghost: the clip ends on frame 30 and the game shows the painted still after it."
+     "note": "Second making (the settled look's stills). 31 frames keyed, 30 used by Tools/realm_art/khd_growth.py: 134 px to 236 at its tallest, the end picture 240 px; a steady rise, never above its end picture by more than the slack."
     }
    }
   }

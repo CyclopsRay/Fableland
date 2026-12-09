@@ -1,6 +1,6 @@
 {
   "plant": "HauntedVine",
-  "sheet": "KHD-KH-VINE-STAGES",
+  "sheet": "KHF-KH-VINE-STAGES",
   "source_size": [
     1792,
     1024
@@ -8,15 +8,15 @@
   "full_m": 12.0,
   "px_per_m": 64,
   "canvas": [
-    302,
+    318,
     776
   ],
   "root": [
-    137,
+    160,
     772
   ],
   "body_share": 1.0,
-  "column_share": 0.1383,
+  "column_share": 0.1907,
   "rika": {
     "frame": [
       256,
@@ -34,48 +34,48 @@
       "name": "sprout",
       "still": "vine_stage1.png",
       "box_in_sheet": [
-        160,
-        810,
-        397,
-        1007
+        130,
+        748,
+        470,
+        1004
       ],
-      "height_share": 0.1974,
-      "height_m": 2.369,
-      "width_m": 2.85,
-      "rika_height_px": 47,
-      "rika_width_px": 57
+      "height_share": 0.2586,
+      "height_m": 3.103,
+      "width_m": 4.121,
+      "rika_height_px": 62,
+      "rika_width_px": 82
     },
     {
       "stage": 2,
       "name": "young",
       "still": "vine_stage2.png",
       "box_in_sheet": [
-        705,
-        498,
-        960,
-        1004
+        692,
+        436,
+        1052,
+        1005
       ],
-      "height_share": 0.507,
-      "height_m": 6.084,
-      "width_m": 3.066,
-      "rika_height_px": 122,
-      "rika_width_px": 61
+      "height_share": 0.5747,
+      "height_m": 6.897,
+      "width_m": 4.364,
+      "rika_height_px": 138,
+      "rika_width_px": 87
     },
     {
       "stage": 3,
       "name": "grown",
       "still": "vine_stage3.png",
       "box_in_sheet": [
-        1280,
-        12,
-        1661,
-        1010
+        1274,
+        17,
+        1673,
+        1007
       ],
       "height_share": 1.0,
       "height_m": 12.0,
-      "width_m": 4.581,
+      "width_m": 4.836,
       "rika_height_px": 240,
-      "rika_width_px": 92
+      "rika_width_px": 97
     }
   ]
 }

@@ -50,7 +50,7 @@
     }
   },
   "result": {
-    "gen_id": "664d9e10-60a6-479d-889d-e425c1378f93",
+    "gen_id": "e6b7a3dd-33d1-44b4-be94-02b31c7e80cc",
     "job_type": "animation",
     "status": "succeeded",
     "animation_version": 2,
@@ -69,15 +69,15 @@
       "use_end_image": true
     },
     "output_params": null,
-    "created_at": "2026-12-08T23:12:12.404714+00:00",
+    "created_at": "2026-12-09T20:06:54.371033+00:00",
     "updated_at": null,
     "error": null,
     "outputs": 1
   },
-  "seconds": 379.8,
+  "seconds": 363.6,
   "credits": {
-    "before": 1062,
-    "after": 1038,
+    "before": 1030,
+    "after": 1006,
     "spent": 8
   }
 }

@@ -42,8 +42,10 @@ public partial class HauntedVine : HauntedObstacle
     // Cut down and resting: its sprout, gone dull.
     private static readonly Color Resting = new(0.5f, 0.45f, 0.56f);
     // How far its picture may be slimmed or widened to meet the body's thickness; wider than
-    // that and it is two stems side by side, the second the first turned over.
-    private const float SlimmestAcross = 0.75f;
+    // that and it is two stems side by side, the second the first turned over. The settled look's
+    // vine (v0.17.23) is stouter for its height than the first one (its stem is 0.19 of its height
+    // across, not 0.14), so a 1 m vine is slimmed further to stay inside its body.
+    private const float SlimmestAcross = 0.6f;
     private const float WidestAcross = 1.6f;
     private const float TwoStemsFrom = 2.1f;
 

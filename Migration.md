@@ -9,6 +9,17 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.23** — **The haunted vine and the haunted tree wear the settled look** (2026-12-10; the `kh-art` session). Their
+  three growth stages were painted from the second round's flat key picture and read as another game beside the new
+  kit and the pilot map. **Painted again:** `KHF-KH-VINE-STAGES`, `KHF-KH-TREE-STAGES` (GPT Image 2.5 Sunburst,
+  transparent, $0.13), each from the first round's own sheet of the plant for the paint and the old stage sheet for
+  the three shapes. **Made again:** the four Rika growth clips from the new stills (`rika.py run … --force`, the same
+  prompts and seeds, 32 credits, 1030 → 998), keyed, read by height, graded to the stills and joined as before. The
+  vine: 58 of 63 frames kept (28 + 30), stage 2 on frame 27, 59 px to 134 to 236. The tree: 61 of 64 frames kept (32 + 29), stage 2 on frame 31, 58 px to 147 to 233. **Tools:** `khd_stages.py` separates stages whose branches reach over each other's
+  columns; `khd_growth.py --show` takes a folder outside the repo. One number in the game:
+  `HauntedVine.SlimmestAcross` 0.75 → 0.6 (the new vine is stouter for its height). **Docs:** `kh-art.md` (the table, the spend, §7), `RikaAnimation.md` §12, both KH GDDs, HANDOFF §0.
+  **Checks:** build 0 warnings 0 errors; ObstacleCheck 304; KhMapsCheck 3178; MapContentCheck 5559; DictionaryCheck
+  2357; ObjectEditorCheck 111. **Spend:** API $1.07 of $4.00.
 - **0.17.22** — **The Kingdom of Horror has an object kit, and its first map is edited again from it** (2026-12-09; the
   `kh-art` session; the owner on the third round: "这次还可以。虽然和概念图还是有很多偏移，在细节上少了很多，然后也有很多大小非常奇怪，比如那个
   熔岩巨龙，就太扁了，而且这样的地图也没有什么挑战性。但是这不妨碍我们生成assets。我们需要重新设计很多assets，然后重新编辑地图。"). **Painted:** seven

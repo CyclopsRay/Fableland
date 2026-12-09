@@ -1,6 +1,6 @@
 {
   "plant": "HauntedTree",
-  "sheet": "KHD-KH-TREE-STAGES",
+  "sheet": "KHF-KH-TREE-STAGES",
   "source_size": [
     1792,
     1024
@@ -8,15 +8,15 @@
   "full_m": 10.5,
   "px_per_m": 64,
   "canvas": [
-    507,
+    505,
     680
   ],
   "root": [
-    257,
+    271,
     676
   ],
   "body_share": 0.7619,
-  "column_share": 0.233,
+  "column_share": 0.2301,
   "rika": {
     "frame": [
       256,
@@ -34,48 +34,48 @@
       "name": "sprout",
       "still": "tree_stage1.png",
       "box_in_sheet": [
-        61,
-        771,
-        413,
-        958
+        38,
+        729,
+        491,
+        983
       ],
-      "height_share": 0.2046,
-      "height_m": 2.148,
-      "width_m": 4.044,
-      "rika_height_px": 49,
-      "rika_width_px": 92
+      "height_share": 0.2597,
+      "height_m": 2.727,
+      "width_m": 4.863,
+      "rika_height_px": 62,
+      "rika_width_px": 111
     },
     {
       "stage": 2,
       "name": "young",
       "still": "tree_stage2.png",
       "box_in_sheet": [
-        527,
-        461,
-        979,
-        958
+        539,
+        362,
+        1093,
+        988
       ],
-      "height_share": 0.5438,
-      "height_m": 5.71,
-      "width_m": 5.193,
-      "rika_height_px": 131,
-      "rika_width_px": 119
+      "height_share": 0.6401,
+      "height_m": 6.721,
+      "width_m": 5.948,
+      "rika_height_px": 154,
+      "rika_width_px": 136
     },
     {
       "stage": 3,
       "name": "grown",
       "still": "tree_stage3.png",
       "box_in_sheet": [
-        1060,
-        50,
-        1738,
-        964
+        1032,
+        13,
+        1755,
+        991
       ],
       "height_share": 1.0,
       "height_m": 10.5,
-      "width_m": 7.789,
+      "width_m": 7.762,
       "rika_height_px": 240,
-      "rika_width_px": 178
+      "rika_width_px": 177
     }
   ]
 }

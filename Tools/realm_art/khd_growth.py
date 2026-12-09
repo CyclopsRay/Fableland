@@ -297,7 +297,7 @@ def show(name: str, rec: dict, dest: Path, fps: int = 16) -> list[Path]:
     row.save(still_png, quality=90)
     made.append(still_png)
     for m in made:
-        print("  " + str(m.relative_to(REPO)))
+        print("  " + (str(m.relative_to(REPO)) if REPO in m.parents else str(m)))   # --show may point outside the repo
     return made
 
 
