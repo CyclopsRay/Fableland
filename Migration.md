@@ -9,6 +9,17 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.26** — **The Hollow Yard's gate is a haunted tree and its dragon stands on one building** (2026-12-10; the
+  `kh-art` session; the owner, allowing the push: "不是有树吗，那么大的藤蔓为什么不换成树？" and "部件之间的链接仍然不是很流畅… 完全
+  没有构成一个有机整体，就像是直接把积木铺起来而已"). The 3 m gate vine on the low bridge is a haunted tree (`B.tree`, 9 m over
+  the deck). The dragon's wall, two bridge sections on six stacked column pieces, is `kh.dragon_viaduct`: one sheet
+  painted whole (`KHF-KH-VIADUCT`, 2.5 Sunburst, $0.06), two piers each one shaft, their arches and the wall-walk,
+  16 × 14.8 m, its walk at h 12 (the saddle h 16.5, the cage h 13.5). The kit is 107 kinds. The owner's third point
+  is the next task, their plan to come: liquids made again (particles for a pouring liquid, live noise for a
+  flowing or still one); recorded in `kh-art.md` §7, nothing started. **Docs:** `kh-art.md` §7, the maps GDD §3b,
+  HANDOFF §0, one KNOWLEDGE caveat. **Checks:** build 0 warnings 0 errors; KhMapsCheck 3420; MapContentCheck 5439;
+  RunWalkCheck 2142; BossFightCheck 500; ObstacleCheck 304; ObjectEditorCheck 111; DictionaryCheck 2357. **Pushed:**
+  the branch `claude/kh-art-f1bd9c` (v0.17.18–26), on the owner's "可以push". **Spend:** $0.06 (API $1.14 of $4.00).
 - **0.17.25** — **The Kingdom of Horror's five maps are the ones edited again from its objects** (2026-12-10; the `kh-art`
   session; the owner on the five drafts: "可以，替换"). `Tools/realm_maps/build_kh_redo.py` writes `Maps/kh_drowned_path`,
   `kh_hanging_wood`, `kh_hollow_yard`, `kh_mire_to_gate` under their old ids and edits `horror_pumpkings_castle.json`

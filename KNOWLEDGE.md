@@ -200,6 +200,16 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### A landmark is painted whole, not assembled — one caveat (v0.17.26, the `kh-art` session: the dragon's viaduct)
+
+- **Modules make a wall; they do not make a building.** Symptom: the owner on the Hollow Yard: "你自己看庭院的这些柱子和
+  顶上，完全没有构成一个有机整体，就像是直接把积木铺起来而已": the dragon's wall was two copies of one bridge section on six
+  copies of one column piece, each with its own mossy cap, so every joint showed. Rule: a structure that is a subject,
+  or is bigger than one piece of the kit, is painted as ONE sheet (the piers, the arches and the walk of a viaduct
+  together) and cut as one object, picture but for its tops; repeating modules are only for runs of plain wall. Why: a
+  model paints courses that carry through a whole building; no placement of modules does. It is the Vanilla Kingdom's
+  own way (its windmill, its lighthouse), skipped here to save a sheet ($0.06).
+
 ### Maps built from objects, walked by the reach check — four caveats (v0.17.25, the `kh-art` session: the five maps replaced)
 
 - **A hazard on the only ground path, under a ceiling, is a wall to the reach model.** Symptom: `KhMapsCheck`: four of

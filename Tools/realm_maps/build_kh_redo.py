@@ -124,27 +124,24 @@ def hollow_yard(m):
     put_top(m, "kh.stone_bridge", 10, 15)                         # the wall-walk's west length: x 10-18
     m.place("kh.iron_spikes", 15.5, 15)                           # a row of spikes on it
     put_top(m, "kh.rotten_bridge", 18.3, 15)                      # it gives way: x 18.3-21.5
-    put_top(m, "kh.stone_bridge", 22.5, 15)                       # the dragon's wall: x 22.5-38.5
-    put_top(m, "kh.stone_bridge", 30.5, 15)
+    WALL_H = 12.0                                                  # the dragon's wall is a ruin of its own, 3 m under the walk
+    v0, v1, _ = top_of("kh.dragon_viaduct")
+    put_top(m, "kh.dragon_viaduct", 38.5 - (v1 - v0), WALL_H)     # ONE building: its piers stand in the lava, its walk ends at x 38.5
     dragon_x = 34.2
-    m.place("kh.lava_dragon", dragon_x, 15, oid="dragon")         # saddle x 32.8-35.6 at h 19.5; neck at h 20.4
+    m.place("kh.lava_dragon", dragon_x, WALL_H, oid="dragon")     # saddle 4.5 m over the wall, neck 5.4 m
     spout = next(s["at"] for s in kind("kh.lava_dragon")["sockets"] if s["name"] == "attach:spout")
-    fall_x, fall_h = dragon_x + spout[0] / PX, 15 - spout[1] / PX
+    fall_x, fall_h = dragon_x + spout[0] / PX, WALL_H - spout[1] / PX
     B.lava(m, fall_x - 0.5, fall_x + 0.5, -1, fall_h - 0.4)       # the fall: a burning curtain, wall-top to channel
-    put_top(m, "kh.hanging_cage", 40.6, 15, oid="cage")           # a cage swinging on its chain: x 40.6-42.6 at rest
+    put_top(m, "kh.hanging_cage", 40.6, 13.5, oid="cage")         # a cage swinging on its chain, half-way up to the east walk
     put_top(m, "kh.stone_bridge", 44, 15)                         # the wall-walk's east length: x 44-52
 
-    # --- the columns under the dragon's wall: picture (a top to stand on beside the gate's vine would let a
-    #     jump clear it: from 2.2 m up, feet reach 10.5 m, and the vine is 9)
-    for x in (24.4, 36.6):
-        for base in (-2.8, 2.2, 7.2):
-            deco(m, "kh.stone_column", x, base)
 
     # --- the low road
     put_top(m, "kh.stone_ledge", 21.3, 0.5)                       # a block of stone in the lava, its top just over the yard's level
     B.ground(m, 26, 34, 0, S, down_to=-2)                         # the low bridge's body: solid from the bed up, so the
     put_top(m, "kh.stone_bridge", 26, 0)                          # channel's bed is no way round the gate (x 26-34)
-    B.vine(m, "bridge_vine", 30, 0, "up", 9, 3, "fast", grown=True)
+    B.tree(m, "bridge_tree", 30, 0)                               # the gate: a haunted tree, 9 m over the bridge (cut it). It was
+                                                                  # a vine 3 m thick; the owner: "那么大的藤蔓为什么不换成树？"
     put_top(m, "kh.rotten_bridge", 34.4, 0)                       # x 34.4-37.6, and it gives way
     put_top(m, "kh.stone_ledge", 40.5, 0.5)                       # a second block east of the curtain
 
@@ -158,7 +155,7 @@ def hollow_yard(m):
     B.goal(m, 3, 0, "claim")
     B.goal(m, 61, 0, "claim")
     B.goal(m, 27.5, 0, "claim")
-    B.goal(m, dragon_x, 19.5, "claim")                            # on the dragon's saddle
+    B.goal(m, dragon_x, WALL_H + 4.5, "claim")                    # on the dragon's saddle
     B.goal(m, 48, 15, "claim")
     B.goal(m, 32.5, 0, "protect")
     B.goal(m, 12.5, 5, "destroy")                                 # on a hoarding of each tower, and on the walk
@@ -180,8 +177,8 @@ def hollow_yard(m):
         deco(m, "kh.wall_torch_b", x + 1.3, 12.0)
     deco(m, "kh.banner", 14, 12.2, back)                          # banners hang under the walk
     deco(m, "kh.banner_b", 48, 12.2, back)
-    deco(m, "kh.chain_hook", 41.6, 24.1, back)                    # the cage's chain runs on up
-    kd.swap_ground(m, lambda d, x, h: "ground.khc_walk" if d == S else None)
+    deco(m, "kh.chain_hook", 41.6, 22.6, back)                    # the cage's chain runs on up
+    kd.swap_ground(m, lambda d, x, h: "ground.khc_walk" if d in (S, B.EARTH) else None)   # the tree's mound too
     kd.hide(m)
     lava = kd.front_layer(m, "Castle Lava")
     for x in (20.0, 28.0, 36.0):                                  # the channel's lava

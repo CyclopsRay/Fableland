@@ -105,6 +105,14 @@
    "kept": null,
    "what": "The haunted tree at three growth stages again, in the settled look: the shapes of KHD-KH-TREE-STAGES (stump asleep, young, full-grown awake), painted like the first round's haunted tree.",
    "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. The second attached picture shows one haunted tree at three ages, side by side: a stump on the left, a young tree in the middle, a full-grown tree on the right. {again} Paint them exactly like the haunted trees of the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same plum-dark gnarled bark with its ridges and knots painted, the same glowing hot magenta-pink eyes and jagged mouth, the same dense painted detail, no outlines. The stump's two eyes are closed slits, asleep; the young tree's eyes are half open, dim magenta slits; the full-grown tree's eyes are wide open and glowing, with a dark jagged grinning mouth below them. Bare bark only: no moss, no leaves, no pumpkins, no vines, no lantern, no ground. {three} {tail}"
+  },
+  "KHF-KH-VIADUCT": {
+   "kind": "components",
+   "aspect": "3:4",
+   "input": "KHC-KH-CASTLE-A",
+   "kept": null,
+   "what": "The dragon's perch in the Hollow Yard, painted as ONE thing: a ruined length of castle viaduct, two tall piers and their arches under a mossy wall-walk, broken off at both ends. The owner on the wall assembled from bridge sections and stacked columns: \"完全没有构成一个有机整体，就像是直接把积木铺起来而已\".",
+   "prompt": "{one} A ruined length of a castle viaduct that once crossed a chasm of lava, standing alone, broken off at both ends, built of the same mismatched slate-violet stone as the castle in the attached picture, {like}. Seen exactly side-on. Two tall piers, each ONE unbroken shaft from its wide stepped foot to the springing of the arches (not stacked drums, no caps half-way up), carry three round arches: one whole arch between the two piers, and outside each pier half an arch that reaches out and ends in mid-air in jagged broken stones. Along the top runs one level wall-walk, a straight walking surface capped from end to end with pale yellow-green moss, the lightest thing on the piece, with a low row of battlements behind it. The masonry flows from the piers into the arches and up into the wall as one building: courses of stone that carry through, ivy and moss in the joints, a few fallen-out stones, an iron chain hanging under the middle arch. Warm orange light from lava below glows on the undersides of the arches and up the inner faces of the piers. The two piers stand on one straight level base line. The whole piece is a little taller than it is wide. {no_pink} {tail}"
   }
  }
 }

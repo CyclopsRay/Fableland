@@ -32,8 +32,8 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o42", "Kind": "deco.khs_sky", "X": 148.48, "Y": 2906.88},
-        {"Id": "o43", "Kind": "deco.khs_moon", "X": 212.48, "Y": 1722.88}
+        {"Id": "o35", "Kind": "deco.khs_sky", "X": 148.48, "Y": 2906.88},
+        {"Id": "o36", "Kind": "deco.khs_moon", "X": 212.48, "Y": 1722.88}
       ]
     },
     {
@@ -54,11 +54,11 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o44", "Kind": "kh.battlement", "X": 512, "Y": 1088},
-        {"Id": "o48", "Kind": "kh.battlement", "X": 3456, "Y": 1088},
-        {"Id": "o52", "Kind": "kh.banner", "X": 896, "Y": 1267.2},
-        {"Id": "o53", "Kind": "kh.banner_b", "X": 3072, "Y": 1267.2},
-        {"Id": "o54", "Kind": "kh.chain_hook", "X": 2662.4, "Y": 505.6}
+        {"Id": "o37", "Kind": "kh.battlement", "X": 512, "Y": 1088},
+        {"Id": "o41", "Kind": "kh.battlement", "X": 3456, "Y": 1088},
+        {"Id": "o45", "Kind": "kh.banner", "X": 896, "Y": 1267.2},
+        {"Id": "o46", "Kind": "kh.banner_b", "X": 3072, "Y": 1267.2},
+        {"Id": "o47", "Kind": "kh.chain_hook", "X": 2662.4, "Y": 601.6}
       ]
     },
     {
@@ -381,6 +381,8 @@
         {"DefId": "ground.khc_walk", "X": 31, "Y": 33},
         {"DefId": "ground.khc_walk", "X": 32, "Y": 33},
         {"DefId": "ground.khc_walk", "X": 33, "Y": 33},
+        {"DefId": "ground.khc_walk", "X": 29, "Y": 31},
+        {"DefId": "ground.khc_walk", "X": 30, "Y": 31},
         {"DefId": "rule.kh_vineZone", "X": 16, "Y": 26},
         {"DefId": "rule.kh_vineZone", "X": 17, "Y": 26},
         {"DefId": "rule.kh_vineZone", "X": 18, "Y": 26},
@@ -436,45 +438,38 @@
         {"Id": "o6", "Kind": "kh.stone_bridge", "X": 894.976, "Y": 1265.408},
         {"Id": "o7", "Kind": "kh.iron_spikes", "X": 992, "Y": 1088},
         {"Id": "o8", "Kind": "kh.rotten_bridge", "X": 1273.216, "Y": 1158.016},
-        {"Id": "o9", "Kind": "kh.stone_bridge", "X": 1694.976, "Y": 1265.408},
-        {"Id": "o10", "Kind": "kh.stone_bridge", "X": 2206.976, "Y": 1265.408},
-        {"Id": "dragon", "Kind": "kh.lava_dragon", "X": 2188.8, "Y": 1088},
-        {"Id": "o12", "Kind": "core.grey_hazard", "X": 2492.3, "Y": 2112, "Geometry": {"Shape": "rect", "Center": [0, -585.7], "Size": [64, 1171.4], "Tags": ["fire"], "Scene": "res://Scenes/LavaHazard.tscn"}, "Props": {"draw": "none"}},
-        {"Id": "cage", "Kind": "kh.hanging_cage", "X": 2665.088, "Y": 889.92},
-        {"Id": "o14", "Kind": "kh.stone_bridge", "X": 3070.976, "Y": 1265.408},
-        {"Id": "o15", "Kind": "kh.stone_column", "X": 1561.6, "Y": 2227.2},
-        {"Id": "o16", "Kind": "kh.stone_column", "X": 1561.6, "Y": 1907.2},
-        {"Id": "o17", "Kind": "kh.stone_column", "X": 1561.6, "Y": 1587.2},
-        {"Id": "o18", "Kind": "kh.stone_column", "X": 2342.4, "Y": 2227.2},
-        {"Id": "o19", "Kind": "kh.stone_column", "X": 2342.4, "Y": 1907.2},
-        {"Id": "o20", "Kind": "kh.stone_column", "X": 2342.4, "Y": 1587.2},
-        {"Id": "o21", "Kind": "kh.stone_ledge", "X": 1462.208, "Y": 2088},
-        {"Id": "o22", "Kind": "kh.stone_bridge", "X": 1918.976, "Y": 2225.408},
-        {"Id": "bridge_vine", "Kind": "kh.haunted_vine", "X": 1920, "Y": 2048, "Props": {"direction": "up", "lengthM": "9", "thicknessM": "3", "speed": "fast", "grown": "true"}, "Geometry": {"Shape": "rect", "Center": [0, -288], "Size": [192, 576]}},
-        {"Id": "o24", "Kind": "kh.rotten_bridge", "X": 2303.616, "Y": 2118.016},
-        {"Id": "o25", "Kind": "kh.stone_ledge", "X": 2691.008, "Y": 2088},
-        {"Id": "o26", "Kind": "core.spawn", "X": 128, "Y": 2048},
-        {"Id": "o27", "Kind": "core.respawn", "X": 256, "Y": 2048},
-        {"Id": "o28", "Kind": "core.respawn", "X": 3840, "Y": 2048},
-        {"Id": "o29", "Kind": "core.nest", "X": 896, "Y": 2048, "Props": {"foe": "crab"}},
-        {"Id": "o30", "Kind": "core.nest", "X": 3264, "Y": 2048, "Props": {"foe": "crab"}},
-        {"Id": "o31", "Kind": "core.nest", "X": 1280, "Y": 576, "Props": {"foe": "soul"}},
-        {"Id": "o32", "Kind": "core.nest", "X": 2944, "Y": 576, "Props": {"foe": "soul"}},
-        {"Id": "o33", "Kind": "core.goal", "X": 192, "Y": 2048, "Props": {"for": "claim"}},
-        {"Id": "o34", "Kind": "core.goal", "X": 3904, "Y": 2048, "Props": {"for": "claim"}},
-        {"Id": "o35", "Kind": "core.goal", "X": 1760, "Y": 2048, "Props": {"for": "claim"}},
-        {"Id": "o36", "Kind": "core.goal", "X": 2188.8, "Y": 800, "Props": {"for": "claim"}},
-        {"Id": "o37", "Kind": "core.goal", "X": 3072, "Y": 1088, "Props": {"for": "claim"}},
-        {"Id": "o38", "Kind": "core.goal", "X": 2080, "Y": 2048, "Props": {"for": "protect"}},
-        {"Id": "o39", "Kind": "core.goal", "X": 800, "Y": 1728, "Props": {"for": "destroy"}},
-        {"Id": "o40", "Kind": "core.goal", "X": 3168, "Y": 1728, "Props": {"for": "destroy"}},
-        {"Id": "o41", "Kind": "core.goal", "X": 768, "Y": 1088, "Props": {"for": "destroy"}},
-        {"Id": "o45", "Kind": "kh.window_a", "X": 512, "Y": 1472},
-        {"Id": "o46", "Kind": "kh.wall_torch", "X": 428.8, "Y": 1651.2},
-        {"Id": "o47", "Kind": "kh.wall_torch_b", "X": 595.2, "Y": 1280},
-        {"Id": "o49", "Kind": "kh.window_a", "X": 3456, "Y": 1472},
-        {"Id": "o50", "Kind": "kh.wall_torch", "X": 3372.8, "Y": 1651.2},
-        {"Id": "o51", "Kind": "kh.wall_torch_b", "X": 3539.2, "Y": 1280}
+        {"Id": "o9", "Kind": "kh.dragon_viaduct", "X": 1983.232, "Y": 2137.984},
+        {"Id": "dragon", "Kind": "kh.lava_dragon", "X": 2188.8, "Y": 1280},
+        {"Id": "o11", "Kind": "core.grey_hazard", "X": 2492.3, "Y": 2112, "Geometry": {"Shape": "rect", "Center": [0, -489.7], "Size": [64, 979.4], "Tags": ["fire"], "Scene": "res://Scenes/LavaHazard.tscn"}, "Props": {"draw": "none"}},
+        {"Id": "cage", "Kind": "kh.hanging_cage", "X": 2665.088, "Y": 985.92},
+        {"Id": "o13", "Kind": "kh.stone_bridge", "X": 3070.976, "Y": 1265.408},
+        {"Id": "o14", "Kind": "kh.stone_ledge", "X": 1462.208, "Y": 2088},
+        {"Id": "o15", "Kind": "kh.stone_bridge", "X": 1918.976, "Y": 2225.408},
+        {"Id": "bridge_tree", "Kind": "kh.haunted_tree", "X": 1920, "Y": 1984},
+        {"Id": "o17", "Kind": "kh.rotten_bridge", "X": 2303.616, "Y": 2118.016},
+        {"Id": "o18", "Kind": "kh.stone_ledge", "X": 2691.008, "Y": 2088},
+        {"Id": "o19", "Kind": "core.spawn", "X": 128, "Y": 2048},
+        {"Id": "o20", "Kind": "core.respawn", "X": 256, "Y": 2048},
+        {"Id": "o21", "Kind": "core.respawn", "X": 3840, "Y": 2048},
+        {"Id": "o22", "Kind": "core.nest", "X": 896, "Y": 2048, "Props": {"foe": "crab"}},
+        {"Id": "o23", "Kind": "core.nest", "X": 3264, "Y": 2048, "Props": {"foe": "crab"}},
+        {"Id": "o24", "Kind": "core.nest", "X": 1280, "Y": 576, "Props": {"foe": "soul"}},
+        {"Id": "o25", "Kind": "core.nest", "X": 2944, "Y": 576, "Props": {"foe": "soul"}},
+        {"Id": "o26", "Kind": "core.goal", "X": 192, "Y": 2048, "Props": {"for": "claim"}},
+        {"Id": "o27", "Kind": "core.goal", "X": 3904, "Y": 2048, "Props": {"for": "claim"}},
+        {"Id": "o28", "Kind": "core.goal", "X": 1760, "Y": 2048, "Props": {"for": "claim"}},
+        {"Id": "o29", "Kind": "core.goal", "X": 2188.8, "Y": 992, "Props": {"for": "claim"}},
+        {"Id": "o30", "Kind": "core.goal", "X": 3072, "Y": 1088, "Props": {"for": "claim"}},
+        {"Id": "o31", "Kind": "core.goal", "X": 2080, "Y": 2048, "Props": {"for": "protect"}},
+        {"Id": "o32", "Kind": "core.goal", "X": 800, "Y": 1728, "Props": {"for": "destroy"}},
+        {"Id": "o33", "Kind": "core.goal", "X": 3168, "Y": 1728, "Props": {"for": "destroy"}},
+        {"Id": "o34", "Kind": "core.goal", "X": 768, "Y": 1088, "Props": {"for": "destroy"}},
+        {"Id": "o38", "Kind": "kh.window_a", "X": 512, "Y": 1472},
+        {"Id": "o39", "Kind": "kh.wall_torch", "X": 428.8, "Y": 1651.2},
+        {"Id": "o40", "Kind": "kh.wall_torch_b", "X": 595.2, "Y": 1280},
+        {"Id": "o42", "Kind": "kh.window_a", "X": 3456, "Y": 1472},
+        {"Id": "o43", "Kind": "kh.wall_torch", "X": 3372.8, "Y": 1651.2},
+        {"Id": "o44", "Kind": "kh.wall_torch_b", "X": 3539.2, "Y": 1280}
       ]
     },
     {
@@ -495,16 +490,15 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o55", "Kind": "deco.khc_lava", "X": 1536, "Y": 2368},
-        {"Id": "o56", "Kind": "deco.khc_lava", "X": 2048, "Y": 2368},
-        {"Id": "o57", "Kind": "deco.khc_lava", "X": 2560, "Y": 2368},
-        {"Id": "o58", "Kind": "deco.khc_lavafall_foot", "X": 2492.288, "Y": 2176},
-        {"Id": "o59", "Kind": "deco.khc_lavafall", "X": 2492.288, "Y": 2048},
-        {"Id": "o60", "Kind": "deco.khc_lavafall", "X": 2492.288, "Y": 1792},
-        {"Id": "o61", "Kind": "deco.khc_lavafall", "X": 2492.288, "Y": 1536},
-        {"Id": "o62", "Kind": "deco.khc_lavafall", "X": 2492.288, "Y": 1280},
-        {"Id": "o63", "Kind": "deco.khc_lavafall_top", "X": 2492.288, "Y": 1024},
-        {"Id": "o64", "Kind": "deco.khc_splash", "X": 2492.288, "Y": 2150.4}
+        {"Id": "o48", "Kind": "deco.khc_lava", "X": 1536, "Y": 2368},
+        {"Id": "o49", "Kind": "deco.khc_lava", "X": 2048, "Y": 2368},
+        {"Id": "o50", "Kind": "deco.khc_lava", "X": 2560, "Y": 2368},
+        {"Id": "o51", "Kind": "deco.khc_lavafall_foot", "X": 2492.288, "Y": 2176},
+        {"Id": "o52", "Kind": "deco.khc_lavafall", "X": 2492.288, "Y": 2048},
+        {"Id": "o53", "Kind": "deco.khc_lavafall", "X": 2492.288, "Y": 1792},
+        {"Id": "o54", "Kind": "deco.khc_lavafall", "X": 2492.288, "Y": 1536},
+        {"Id": "o55", "Kind": "deco.khc_lavafall_top", "X": 2492.288, "Y": 1280},
+        {"Id": "o56", "Kind": "deco.khc_splash", "X": 2492.288, "Y": 2150.4}
       ]
     }
   ]

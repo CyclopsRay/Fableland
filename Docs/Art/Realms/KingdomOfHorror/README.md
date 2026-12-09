@@ -88,6 +88,7 @@ change those and run the tool; do not edit this page by hand.
 | [`components/KHF-KH-TRAPS.jpg`](components/KHF-KH-TRAPS.jpg) | `KHF-KH-TRAPS` | Four things that make a road harder: iron spikes (a hazard), a cage on a chain (a platform that moves), a thorn bramble in the vine's magenta (a hazard), a rotten plank bridge (it gives way). | `KHC-KH-CASTLE-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHF-KH-TREE-STAGES.jpg`](components/KHF-KH-TREE-STAGES.jpg) | `KHF-KH-TREE-STAGES` | The haunted tree at three growth stages again, in the settled look: the shapes of KHD-KH-TREE-STAGES (stump asleep, young, full-grown awake), painted like the first round's haunted tree. | `KHC-KH-TREE, KHD-KH-TREE-STAGES` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHF-KH-VINE-STAGES.jpg`](components/KHF-KH-VINE-STAGES.jpg) | `KHF-KH-VINE-STAGES` | The haunted vine at three growth stages again, in the settled look: the shapes of KHD-KH-VINE-STAGES (sprout, young, full-grown, one plant at one scale), painted like the first round's vine pieces. | `KHC-KH-VINE, KHD-KH-VINE-STAGES` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHF-KH-VIADUCT.jpg`](components/KHF-KH-VIADUCT.jpg) | `KHF-KH-VIADUCT` | The dragon's perch in the Hollow Yard, painted as ONE thing: a ruined length of castle viaduct, two tall piers and their arches under a mossy wall-walk, broken off at both ends. The owner on the wall assembled from bridge sections and stacked columns: "完全没有构成一个有机整体，就像是直接把积木铺起来而已". | `KHC-KH-CASTLE-A` | GPT Image 2.5 Sunburst | for review |
 
 ## The backdrop's layer set
 
@@ -115,7 +116,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-72 images generated for this realm since the pick, 240 credits and $3.20 on OpenAI's API. Every prompt as typed, the model, the day and
+73 images generated for this realm since the pick, 240 credits and $3.26 on OpenAI's API. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

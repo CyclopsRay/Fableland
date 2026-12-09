@@ -32,7 +32,8 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 | 2026-12-09 | `KHF-KH-GATE`, `-KEEP`, `-GIANT`, `-LANTERN`, `-SWING`, `-TRAPS` (2.5 Sunburst, transparent, high, a settled district concept attached) | $0.40 |
 | 2026-12-10 | `KHF-KH-VINE-STAGES`, `KHF-KH-TREE-STAGES`: the three growth stages again in the settled look (2.5 Sunburst, transparent, two inputs each) | $0.13 |
 | 2026-12-10 | Rika: the four growth clips again from the new stills (`--force`), 32 frames each | 32 credits (1030 → 998) |
-| | **Total: $1.07 of $4.00; $2.93 left** | |
+| 2026-12-10 | `KHF-KH-VIADUCT`: the dragon's viaduct as one building (2.5 Sunburst, transparent) | $0.06 |
+| | **Total: $1.14 of $4.00; $2.86 left** | |
 
 ## 1. The review: what the Vanilla Kingdom did that the Kingdom of Horror skipped
 
@@ -388,6 +389,29 @@ the checks made me change, all of it real:
 - Checks at v0.17.25: build 0 warnings 0 errors; KhMapsCheck 3421; MapContentCheck 5446; RunWalkCheck 2142 (7 worlds); BossFightCheck 500 (13 bosses); ObstacleCheck 304; ObjectEditorCheck 111; DictionaryCheck 2357; SoulCheck 72.
 - Pictures of the maps as they are in the pool: `kh-art/maps/<H1|L1|S1|X1|B1>_play.jpg`, `_whole.jpg` (H1 also `_play_low`).
 
+**The owner's three points on the replaced maps (2026-12-10; v0.17.26).** "可以push。但在此之前，我有一些询问":
+1. *"不是有树吗，那么大的藤蔓为什么不换成树？"* The Hollow Yard's gate on the low bridge was the first map's "gate's
+   vine" (3 m thick, 9 m) carried over, drawn as one vine picture stretched wide. **It is a haunted tree now**
+   (`B.tree`, 9 m over the deck on its mound, cut to pass). Kept as vines, and why: the Drowned Path's gate in the
+   Giant's arch is slim (1 m); the gate's vine in the Grinning Gate's mouth stands in a 6 m passage where a tree
+   cannot; the boss map's gate vines are the fight's.
+2. *"部件之间的链接仍然不是很流畅… 完全没有构成一个有机整体，就像是直接把积木铺起来而已"* (the yard's columns and what
+   stands on them). They were right: the dragon's wall was two copies of one bridge section on six copies of one
+   column, each column piece with its own mossy cap. **It is one painted building now**: `KHF-KH-VIADUCT` (2.5
+   Sunburst, $0.06) → `kh.dragon_viaduct`, 16 × 14.8 m: two piers each one shaft, a whole arch between them and a
+   broken half-arch outside each, the wall-walk along the top; picture but for its walk. Its walk is at h 12, 3 m under
+   the wall-walk's two ends, so the dragon's ruin is a place of its own (the cage is at h 13.5 between them). The rule
+   that comes of it (KNOWLEDGE v0.17.26): a structure bigger than one piece is painted whole, as the Vanilla Kingdom's
+   windmill and lighthouse were; modules are for walls that repeat, not for a landmark. Still built of modules and the
+   next to go the same way if the owner wants: the two towers with their hoardings and wall-walk ends.
+3. *Liquids, the next task* (the owner's, their plan to come): lava and water are to be made again: a POURING liquid
+   (the lava fall) fitted with particles, which also makes its effect easy to compute; a FLOWING or STILL liquid drawn
+   with noise computed live, visual only. Today the lava and the mire's water are the first kit's painted tiles
+   (`deco.khc_lava`, `deco.khc_lavafall*`, `deco.khm_water`) over hazard and water boxes; the Vanilla Kingdom's live
+   water is the `WaterFx` shader (`RealmRepaintPipeline.md` §10.7). Nothing is started: it waits for the owner's plan.
+- Checks at v0.17.26: build 0 warnings 0 errors; KhMapsCheck 3420; MapContentCheck 5439; RunWalkCheck 2142;
+  BossFightCheck 500; ObstacleCheck 304; ObjectEditorCheck 111; DictionaryCheck 2357. Pushed on the owner's word.
+
 **Next, in this order** (each shown before it is called done):
 1. ~~The owner's word on the pilot.~~ Given: "对，做其余四张" (2026-12-10).
 2. ~~The vine's and the tree's three stages again in the settled look, the four Rika clips again.~~ Done (v0.17.23, above).
@@ -409,3 +433,4 @@ the checks made me change, all of it real:
 | 2026-12-09 | **The third round's look will do for making assets; many assets are designed again, then the maps are edited again.** Complaints to answer: less detail than the settled concept, odd sizes (the dragon too flat), maps without challenge | the owner: "这次还可以。虽然和概念图还是有很多偏移，在细节上少了很多，然后也有很多大小非常奇怪，比如那个熔岩巨龙，就太扁了，而且这样的地图也没有什么挑战性。但是这不妨碍我们生成assets。我们需要重新设计很多assets，然后重新编辑地图。" |
 | 2026-12-10 | **The pilot map's difficulty and direction are right; the other four maps are edited again the same way** | the owner, on H1's draft: "对，做其余四张" |
 | 2026-12-10 | **The five drafts take the old maps' places** (the first kit's retirement was not asked and stays open) | the owner: "可以，替换" |
+| 2026-12-10 | **Push allowed**, after three points: the big vine becomes a tree; the yard's columns and wall must be one whole, not blocks; liquids are the next task (particles for a pouring liquid, live noise for a flowing or still one), the owner's plan to come | the owner: "可以push。但在此之前，我有一些询问：1. 不是有树吗，那么大的藤蔓为什么不换成树？ 2. 部件之间的链接仍然不是很流畅。你自己看庭院的这些柱子和顶上，完全没有构成一个有机整体，就像是直接把积木铺起来而已。 3. 还有岩浆，这个流体我们之后需要重新制作，我希望我们能使用粒子来拟合液体，或者有噪声实时计算液体… 倾泻液体我希望用粒子来拟合，这样也方便计算效果；流动或者静止的液体就只是视觉上用噪声拟合即可，这一步一会我给方案。" |

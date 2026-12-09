@@ -226,6 +226,11 @@ def castle() -> list:
         ("stone_pier", None, "structure", ("h", 5.0), [("top", "pillar", 0.08, 0.92, {"smooth": 0.3})]),   # a column: its top holds, its shaft is picture
         ("balcony", None, "platform", ("w", 4.5), [("flat", "balcony", 0.03, 0.97, 0.40)]),
     ])
+    # The dragon's perch, painted as ONE building (v0.17.26): two tall piers, their arches and the wall-walk on
+    # them, broken off at both ends. It replaced two bridge sections on six stacked column pieces, which the owner
+    # called building blocks. Picture, but for its walk.
+    out += run_sheet("castle", "KHF-KH-VIADUCT", [
+        ("dragon_viaduct", None, "structure", ("w", 16.0), [("flat", "deck", 0.03, 0.97, 0.093)])])
     out += run_sheet("castle", "KHC-KH-CASTLE-BRIDGE", [                 # the same pier as picture: a column that holds nothing
         None, D("stone_column", ("h", 5.0), "kh.stone_pier"), None])
     out += run_sheet("castle", "KHC-KH-CASTLE-FIRE", [

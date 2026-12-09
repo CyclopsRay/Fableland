@@ -1,6 +1,6 @@
 # Kingdom of Horror — the map pool and how its art is applied (v0.17)
 
-> **Status (v0.17.25, 2026-12-10): the five maps are in the game and wear the first painted kit (§3.1, §4.4, §4.5),
+> **Status (v0.17.26, 2026-12-10): the five maps are in the game and wear the first painted kit (§3.1, §4.4, §4.5),
 > which the owner reviewed and rejected (2026-12-09: "现在的地图非常丑陋"); their art is being redone from one concept per
 > map, each with a main subject (`KingdomOfHorror.gdd` §10.3, `Docs/_handoff/kh-art.md`). §4 below is the first kit's
 > record. Since v0.17.22 the realm has an OBJECT kit (105 kinds with their own colliders, `Assets/Objects/KingdomOfHorror/`,
@@ -124,11 +124,12 @@ toadstool) or hurt (spikes, brambles, lava). §2's rules hold; every coordinate 
   top at h 13) from a bough at h 17.9. High road: a toadstool, a walkway (h 10), a limb (h 11), a walkway (h 12), the
   lantern's top, a walkway (h 14), a limb (h 16), a rotten bridge, a limb; a toadstool on the east flat.
 - **H1 The Hollow Yard, "Cross the lava or ride the dragon" (64 × 36 m).** Two yards, a lava channel 24 m wide, two
-  towers over their passages. The Lava Dragon sleeps on a length of wall-walk (h 15, x 22.5–38.5) and pours a fall of
-  lava off its east end. Low road: a low block of stone in the lava, the low bridge (solid) with the gate's vine (9 m,
-  3 m thick), a rotten bridge, through the fall, a second block. High road: hoardings (h 5, h 10), the wall-walk, a
-  row of spikes, a rotten bridge, the dragon's saddle (h 19.5, a claim) and neck (h 20.4: a jump from it clears the
-  fall), or a cage swinging beside the fall; the east wall-walk and tower.
+  towers over their passages. The Lava Dragon sleeps on a ruined viaduct painted as one building (its walk at h 12, x
+  22.5–38.5; v0.17.26) and pours a fall of lava off its east end. Low road: a low block of stone in the lava, the low
+  bridge (solid) with the gate on it, a haunted tree 9 m over the deck (it was a thick vine until v0.17.26), a rotten
+  bridge, through the fall, a second block. High road: hoardings (h 5, h 10), the wall-walk, a
+  row of spikes, a rotten bridge, down onto the dragon's wall, its saddle (h 16.5, a claim) and neck (h 17.4: a jump
+  from it clears the fall), or a cage swinging beside the fall (h 13.5); the east wall-walk and tower.
 - **X1 From Mire to Gate, "The whole climb" (72 × 42 m).** 18 m of mire water on lily pads and stones; the wood (h 0
   and h 4) with a haunted tree and a bramble; the rock (h 8) and the Grinning Gate (picture over a wall of cells, x
   58–64, a passage 6 m high, its top at h 21) with the gate's vine in its mouth. High road: a toadstool, a limb (h 10),
