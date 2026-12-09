@@ -31,6 +31,12 @@ change those and run the tool; do not edit this page by hand.
 | [`concept/KHD-KH-L1-A.jpg`](concept/KHD-KH-L1-A.jpg) | `KHD-KH-L1-A` | Map concept, L1 The Drowned Path (the mire): its subject is the Hollow Giant, one colossal dead tree standing in the swamp with an archway through its trunk; the path of mud banks runs through the arch, the gate's vine stands in it, and the tree's great level boughs are the high road. | `KHD-KH-REALM-A` | GPT Image 2.6 Sunburst | for review |
 | [`concept/KHD-KH-S1-A.jpg`](concept/KHD-KH-S1-A.jpg) | `KHD-KH-S1-A` | Map concept, S1 The Hanging Wood: its subject is the Great Lantern, one giant carved pumpkin lantern hung on chains in the middle of the wood, lighting it orange; the high road is three plank walkways hung on ropes, each higher than the last; two haunted trees stand on the path. | `KHD-KH-REALM-A` | GPT Image 2.6 Sunburst | for review |
 | [`concept/KHD-KH-X1-A.jpg`](concept/KHD-KH-X1-A.jpg) | `KHD-KH-X1-A` | Map concept, X1 From Mire to Gate (the whole climb): its subject is the Grinning Gate, the castle's gate tower carved as a tall stone head of the pumpkin king; its open mouth is the gateway and the gate's vine stands in it like a tongue. | `KHD-KH-REALM-A` | GPT Image 2.6 Sunburst | for review |
+| [`concept/KHE-KH-B1-A.jpg`](concept/KHE-KH-B1-A.jpg) | `KHE-KH-B1-A` | Map concept, B1 PumpKing's Castle (the boss), in the settled style: KHD-KH-B1-A's composition (the Pumpkin Keep seen close, filling the back of the inner bailey) painted again the way HC-C and the witch-green key B are painted. | `HC-C, KHC-KH-REALM-B, KHD-KH-B1-A` | GPT-6.2 (ChatGPT app) | for review |
+| [`concept/KHE-KH-H1-A.jpg`](concept/KHE-KH-H1-A.jpg) | `KHE-KH-H1-A` | Map concept, H1 The Hollow Yard (the castle), in the settled style: KHD-KH-H1-A's composition (the Lava Dragon, one long stone dragon lying along the wall-walk and pouring the fall of lava) painted again the way HC-C and the witch-green key B are painted. | `HC-C, KHC-KH-REALM-B, KHD-KH-H1-A` | GPT-6.2 (ChatGPT app) | for review |
+| [`concept/KHE-KH-L1-A.jpg`](concept/KHE-KH-L1-A.jpg) | `KHE-KH-L1-A` | Map concept, L1 The Drowned Path (the mire), in the settled style: KHD-KH-L1-A's composition (the Hollow Giant, one colossal dead tree with an archway through its trunk and the gate's vine in it) painted again the way HC-C and the witch-green key B are painted. | `HC-C, KHC-KH-REALM-B, KHD-KH-L1-A` | GPT-6.2 (ChatGPT app) | for review |
+| [`concept/KHE-KH-REALM-A.jpg`](concept/KHE-KH-REALM-A.jpg) | `KHE-KH-REALM-A` | The realm's key concept in the settled style: KHD-KH-REALM-A's composition (the Hollow Castle alone on its crag, its keep carved like a jack-o'-lantern, the green moon behind it as a halo) painted again the way HC-C and the witch-green key B are painted. The anchor of the third round. | `HC-C, KHC-KH-REALM-B, KHD-KH-REALM-A` | GPT-6.2 (ChatGPT app) | for review |
+| [`concept/KHE-KH-S1-A.jpg`](concept/KHE-KH-S1-A.jpg) | `KHE-KH-S1-A` | Map concept, S1 The Hanging Wood, in the settled style: KHD-KH-S1-A's composition (the Great Lantern, one giant carved pumpkin lantern hung on chains, with three plank walkways on ropes) painted again the way HC-C and the witch-green key B are painted. | `HC-C, KHC-KH-REALM-B, KHD-KH-S1-A` | GPT-6.2 (ChatGPT app) | for review |
+| [`concept/KHE-KH-X1-A.jpg`](concept/KHE-KH-X1-A.jpg) | `KHE-KH-X1-A` | Map concept, X1 From Mire to Gate (the whole climb), in the settled style: KHD-KH-X1-A's composition (the Grinning Gate, the gate tower carved as a stone head of the pumpkin king, the vine its tongue) painted again the way HC-C and the witch-green key B are painted. | `HC-C, KHC-KH-REALM-B, KHD-KH-X1-A` | GPT-6.2 (ChatGPT app) | for review |
 
 ## Components separated from a concept
 
@@ -99,7 +105,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-56 images generated for this realm since the pick, 240 credits and $2.56 on OpenAI's API. Every prompt as typed, the model, the day and
+62 images generated for this realm since the pick, 240 credits and $2.56 on OpenAI's API. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

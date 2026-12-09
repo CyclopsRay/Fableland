@@ -18,6 +18,8 @@ is the manual.
     $PY $T batch status [BATCH_ID]
     $PY $T batch fetch BATCH_ID
     $PY $T keycheck                                 # is the key anywhere git would carry it?
+    $PY $T file  RECIPE ID=PICTURE.png ... --realm KH --made-by "GPT-6.2 (ChatGPT app)" --source "..."
+                                                    # file a picture made elsewhere (free, no key)
 
 The key: `OPENAI_API_KEY`, else `<checkout>/.secrets/openai_api_key`, else the main checkout's
 (KNOWLEDGE v0.12.22). It is sent to api.openai.com only, and never printed, logged or written.
@@ -546,10 +548,10 @@ def file_picture(png: bytes, job: dict, stem: str, variant: int, where: dict, *,
     row = {
         "file": stem + ".jpg", "original": "_originals/" + stem + ".png", "id": job["sheet"],
         "world": parts[1] if len(parts) > 2 else parts[0], "letter": parts[-1],
-        "model": display_name(job["model"]), "variant": variant, "size": [w, h], "bytes": len(png),
+        "model": job.get("made_by") or display_name(job["model"]), "variant": variant, "size": [w, h], "bytes": len(png),
         "generated": time.strftime("%Y-%m-%d %H:%M"),
-        "source": "OpenAI API (%s) / %s / quality %s%s" % (mode, job["model"], job["quality"],
-                                                          " / " + request_id if request_id else ""),
+        "source": job.get("source") or "OpenAI API (%s) / %s / quality %s%s" % (
+            mode, job["model"], job["quality"], " / " + request_id if request_id else ""),
         "prompt": job["prompt"], "usd": round(usd, 4),
     }
     if "realm" in where:
@@ -855,6 +857,39 @@ def batch_fetch(batch_id: str, args) -> int:
 
 
 # ── other commands ─────────────────────────────────────────────────────────────────────
+def file_local(args) -> int:
+    """File pictures made somewhere else (the ChatGPT app, by hand from a web page) like ones made
+    here: the original where `Tools/art_originals.py` says, a preview and a manifest row in the
+    realm's home, the realm's page written again. Free: no key, no call, no line in the ledger.
+    Each picture is ID=PATH, ID a sheet of the recipe (its prompt, inputs and `what` are recorded)."""
+    from PIL import Image
+    sheets = load_recipe(args.recipe)
+    where = where_of(args)
+    todo = []
+    for pair in args.pictures:
+        sheet_id, eq, path = pair.partition("=")
+        if not eq or sheet_id not in sheets:
+            raise ToolError(f"'{pair}': write ID=PATH with ID a sheet of {args.recipe}")
+        file = Path(path).expanduser()
+        if not file.is_file():
+            raise ToolError(f"{path}: no such picture")
+        with Image.open(file) as im:
+            if im.format != "PNG":
+                raise ToolError(f"{file.name} is {im.format}: originals are kept as PNG (convert it first)")
+        if already_made(sheet_id) and not args.force:
+            raise ToolError(f"{sheet_id} is already filed ({show_path(already_made(sheet_id))}); --force writes over it")
+        todo.append((sheet_id, file))
+    for sheet_id, file in todo:
+        sheet = sheets[sheet_id]
+        job = {"sheet": sheet_id, "prompt": sheet["prompt"], "model": "", "quality": "", "made_by": args.made_by,
+               "source": args.source, "kind": sheet.get("kind") or args.kind, "what": sheet.get("what", ""),
+               "input": ", ".join(as_list(sheet.get("input"))), "kept": sheet.get("kept")}
+        w, h = file_picture(file.read_bytes(), job, sheet_id, 0, where, usd=0.0, request_id=None, mode="local")
+        print(f"  filed {sheet_id:<30} {w}x{h}  from {file.name}")
+    finish(where)
+    return 0
+
+
 def check() -> int:
     key, where = load_key()
     print(f"  key from {where if where == 'OPENAI_API_KEY' else show_path(Path(where))}")
@@ -939,6 +974,15 @@ def main(argv: list[str]) -> int:
     p.add_argument("--what", help="what the picture is, for a realm home's ledger")
     p.add_argument("--plan", action="store_true", help="only show what would be sent and its estimate")
     add_generation_options(p)
+    p = sub.add_parser("file", help="file a picture made elsewhere like one made here (free)")
+    p.add_argument("recipe")
+    p.add_argument("pictures", nargs="+", metavar="ID=PATH")
+    p.add_argument("--made-by", required=True, help="what painted it, as the manifest should name it")
+    p.add_argument("--source", required=True, help="where and how it was made, for the manifest")
+    p.add_argument("--realm")
+    p.add_argument("--set")
+    p.add_argument("--kind", default="components")
+    p.add_argument("--force", action="store_true")
     p = sub.add_parser("batch", help="half price, back within 24 hours")
     bsub = p.add_subparsers(dest="bcmd", required=True)
     b = bsub.add_parser("submit")
@@ -961,6 +1005,8 @@ def main(argv: list[str]) -> int:
             return check()
         if args.cmd == "keycheck":
             return key_check()
+        if args.cmd == "file":
+            return file_local(args)
         if args.cmd in ("plan", "run", "one") or (args.cmd == "batch" and args.bcmd == "submit"):
             if not 1 <= args.n <= 10:
                 raise ToolError("--n is 1 to 10")

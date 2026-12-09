@@ -167,3 +167,25 @@ with Tripo's version and the input, are
 - **Offline only (2026-12-01):** retries, a blocked prompt, filing in a realm, and the batch
   round trip were tested on a stand-in for the API on this Mac (46 checks, plus 5 for an
   empty balance). The Batch API and `--background opaque` have not been called for real yet.
+
+## 8. Pictures made in the ChatGPT app (the owner's subscription; v0.17.21)
+
+The owner also has a ChatGPT subscription, and on 2026-12-09 asked for a repaint through it: "you should open chatgpt
+instead of codex. I already opened it." A picture made there costs no API dollars. It is slower (one message at a time,
+60 to 90 seconds a picture) and it takes the owner's screen while it runs, so it is for a handful of pictures the owner
+asks for this way, not for a kit.
+
+- **Where:** the ChatGPT desktop app (`/Applications/ChatGPT.app`, bundle id `com.openai.codex`), **Chat** mode. Work
+  mode is Codex: an agent in a folder, not this. The Chat picker is a thinking-effort slider (it read Medium) with a
+  model list behind its label: GPT-6.2, GPT-6, GPT-5.6. No model there is called Astra; the API has `gpt-6.2-astra`.
+- **How:** computer use. Attach the pictures with `+` → Add photos & files (in the Open panel Cmd+Shift+G takes a typed
+  folder: keep one folder per message, holding exactly the pictures to attach, and select all). Type the message as one
+  paragraph: Return sends. Open the result, press the download arrow, name it; the Save sheet opens in the last folder
+  used and does not take Cmd+Shift+G, so save there and move the file by the shell. Background clicks are refused while
+  the app is frontmost or on another Space: the run needed the owner's yes to full-screen control, given back at the end.
+- **What comes back:** a PNG, 1672 × 941 for "16:9" (the API gives 1792 × 1024).
+- **Filing:** `openai_image.py file RECIPE ID=PICTURE.png … --realm KH --made-by "GPT-6.2 (ChatGPT app)" --source "…"`.
+  The recipe's sheet holds the message as sent, the pictures attached (`input`) and what the picture is; the command
+  writes the original, the preview and the manifest row like a call would, and the realm's page again. Free, no key, no
+  line in the ledger. First use: `Tools/realm_art/khe_concept_prompts.json`, six pictures.
+- **The `codex` command** on this Mac (npm, 0.128.0) is killed at start (exit 137). It was not used and is not needed.

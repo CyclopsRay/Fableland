@@ -200,6 +200,23 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### A settled look is fed in as pictures, not as words — two caveats (v0.17.21, the `kh-art` session: the concepts painted a third time)
+
+- **A style lock written in words is not a lock.** Symptom: the redo's concepts came back flat, pastel and soft, a
+  storybook beside the thick dark gouache the owner had settled on ("这个两种艺术风格有点不搭边… 似乎并没有严肃执行"). The
+  recipe's lock was kept word for word ("dark fairy-tale gouache… witch green…"), and the key picture was painted from
+  those words alone (`"refs": []` in the ledger); everything else was painted from it. Rule: once a realm has a settled
+  picture, every picture for it is painted with the settled pictures attached (a sheet's `input`), the first sheet of a
+  recipe included; and words about composition never describe the paint ("flat shapes", "low contrast", "little detail"
+  are handling words: say "few things" and "empty sky"). Why: a model reads "gouache" a hundred ways, and one phrase
+  about quiet composition was read as flat paint. With the two settled pictures attached and the same composition, the
+  look came back on the first roll, six times out of six.
+- **What is painted from an anchor inherits its look.** Symptom: the vine's and the tree's stage sheets, painted from
+  the flat key picture, were flat too, and so were the four Rika clips made from them and the stills in the game. Rule:
+  when an anchor picture is replaced, list what was painted from it and repaint or re-approve each one: the manifest's
+  `input` field is the chain (`grep '"input": "KHD-KH-REALM-A"' Docs/Art/Realms/KingdomOfHorror/manifest.json`). Why: a
+  wrong anchor is not one wrong picture; here it was nine pictures, four clips and two obstacles' art.
+
 ### The haunted plants' painted look — six caveats (v0.17.20, the `kh-art` session: three growth stages, Rika's growth between them, both in the game)
 
 - **A kind that draws itself still showed its greybox in play.** Symptom: behind every vine in a fight stood a flat

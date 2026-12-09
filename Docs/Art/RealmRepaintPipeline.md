@@ -228,6 +228,11 @@ on its harbour town (`VKC-VK-TOWN-A`, 7 runs and one re-roll; `Tools/realm_art/v
 https://claude.ai/artifact/Ak5KhJnX2RfoR2mQ1F739Q). Worked example: `Tools/realm_art/vk_castle.py`;
 the demo page writer: `Tools/realm_art/parallax_demo.py`.
 
+**A realm whose look is settled is painted from its settled pictures (v0.17.21).** A new concept, a variant, an
+object sheet: each is made with the approved pictures attached as inputs, never from the lock's words alone. The
+Kingdom of Horror's redo skipped this once (a key concept from text only) and every picture after it lost the look
+(`Docs/_handoff/kh-art.md` §6, KNOWLEDGE v0.17.21).
+
 ### 10.1 The standard layers
 
 Every scene uses these names, far to near. They are the map creator's layer roles; a scene uses

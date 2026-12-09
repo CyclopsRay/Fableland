@@ -13,9 +13,9 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 | Step | State |
 |---|---|
 | 1. Art review, nothing spent | **done, sent** (2026-12-09, v0.17.18): §1, four side-by-side pictures in `kh-art/review/` |
-| 2. The concept | **painted and sent, waiting for the owner's word on the look** (v0.17.19). The owner chose the painter (GPT Image 2.6) and left the subjects to this session: the realm's key concept in two takes and one concept per map, each with one main subject (§2) |
+| 2. The concept | **painted a third time, in the settled style, and sent; waiting for the owner's word on the look** (v0.17.21, §6). The second round (GPT Image 2.6, §2) gave every picture one main subject and lost the settled look: it was painted from words alone. The third round (`KHE-…`) keeps those compositions and paints them the way HC-C and the witch-green key B are painted, both attached to every picture; made in the ChatGPT app on the owner's subscription |
 | 3. Assets one by one from the concepts, the kit, the five maps | not started: it follows the owner's yes to the look |
-| 4. The vine and the tree | **done in the game** (v0.17.20, §4): three growth stages each, four Rika clips joined, both drawn from them in every map that has one; pictures sent. On the maps' new art they will stand as they are |
+| 4. The vine and the tree | **done in the game** (v0.17.20, §4): three growth stages each, four Rika clips joined, both drawn from them in every map that has one; pictures sent. **Their look is the second round's** (flat, pastel): the stage sheets were painted from the flat key picture, so once the owner accepts the third round's look the two stage sheets and the four clips are painted again from it (§6); the cutting, the joining and the game code stay |
 | 5. Checks, docs, push on the owner's word | not started |
 
 **Spent on the redo** (the owner's limit: $4 in all, and Rika as needed for the test):
@@ -26,6 +26,8 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 | 2026-12-09 | `KHD-KH-VINE-STAGES`, `KHD-KH-TREE-STAGES`: three growth stages each (2.6, high, transparent, the key concept attached) | $0.10 |
 | 2026-12-09 | `KHD-KH-L1-A`, `-S1-A`, `-H1-A`, `-X1-A`, `-B1-A`: one concept per map (2.6, high, the key concept attached) | $0.26 |
 | 2026-12-09 | Rika: `hauntedvine` and `hauntedtree`, `grow12` and `grow23`, one take each, 32 frames | 32 credits (1062 → 1030) |
+| 2026-12-09 | `KHE-KH-REALM-A`, `-L1-A`, `-S1-A`, `-H1-A`, `-X1-A`, `-B1-A`: the six concepts again in the settled style, in the ChatGPT app (the owner's subscription; GPT-6.2, thinking effort Medium) | no dollars |
+| 2026-12-09 | The API asked for its model list, to look for "astra" (`gpt-6.2-astra` and `gpt-6-astra` are there); no picture was painted through it | free |
 | | **Total: $0.44 of $4.00; $3.56 left** | |
 
 ## 1. The review: what the Vanilla Kingdom did that the Kingdom of Horror skipped
@@ -98,6 +100,10 @@ every top a fighter stands on):
 2.6 kept every one of these on the first roll, in all seven pictures. Its hand is softer than 2.5's: less pixel
 dither, bigger flat shapes.
 
+**The owner judged this round off-style** ("两种艺术风格有点不搭边"), and the softness was mostly this brief's doing, not the
+model's: the key picture was painted from words alone and the words asked for flat paint. §6 has the finding and the
+third round.
+
 | Picture | Its main subject | For |
 |---|---|---|
 | `KHD-KH-REALM-A`, `-2` | **The Hollow Castle**: the only building, its keep carved like a jack-o'-lantern lit from inside (a vain pumpkin king's house in the shape of his own head), the green moon behind it as a halo | the realm's anchor: every other picture is painted with it attached |
@@ -152,7 +158,7 @@ not in the project). Nothing a body does changed: `ObstacleCheck` 304, as before
 - **Left as it was:** where a pumpkin grows (`PumpkinSpot`), every number, the editor's drawing of the two kinds (their
   body at full length), the Python map preview.
 
-## 5. Next: from the map concepts to the maps (the plan; not started, waits for the owner's word on the look)
+## 5. Next: from the map concepts to the maps (the plan; not started, waits for the owner's word on the look; the object sheets are painted from the third round's pictures, §6)
 
 The Vanilla Kingdom's order (`vk-art-kit.md`, `vk-maps.md`): each thing painted again on its own with its map's concept
 attached, cut to an object with its own colliders, the map built from the objects; the play geometry of §3 of
@@ -171,6 +177,71 @@ $1.5, with room for re-rolls inside the $3.56 left. Tools to write: a cutter aft
 (objects with `.art.json` sidecars, colliders measured on the art), the kinds, and the dressing of
 `Tools/realm_maps/build_kh_maps.py` replaced by placing objects.
 
+## 6. The third round: the settled style, fed in (2026-12-09, evening; v0.17.21)
+
+**The owner on the second round's pictures:** "我感觉这个两种艺术风格有点不搭边呀。你在画新的概念图的时候有没有把之前的喂进去？那是我们讨论过的，
+确定的艺术风格，但是似乎并没有严肃执行。"
+
+**They were right, and the answer to the question is no.** The ledger says so: `KHD-KH-REALM-A` has `"refs": []`
+(text only), and every other picture of the second round, the plants' stage sheets included, was painted from it. The
+settled look lives in two pictures: `HC-C` (the owner: "Yes, like picture 1") and the witch-green key B painted full
+size (`KHC-KH-REALM-B`, from the owner's "b"). Neither was attached to anything in the redo. The lock went in as words
+("dark fairy-tale gouache…"), and the words added for composition pulled the paint the other way: "big flat shapes of
+colour", "large areas of rest", "low contrast and little detail", "no fine pen detail". Side by side
+(`kh-art/repaint/01_realm_compare.jpg`): the settled pictures are thick impasto, deep darks, saturated glow and painted
+texture on every surface; the second round is flat, pastel, mid-value, a storybook. "Quiet" was meant for the
+composition (few things) and came out as the handling (flat paint).
+
+**What was done.** Each picture of the second round is painted again with the two settled pictures attached beside
+it. The second-round picture gives the composition (its one main subject, the quiet backdrop, the play field where the
+map has it); the two old pictures give the way it is painted. Six pictures, ids `KHE-…`;
+`Tools/realm_art/khe_concept_prompts.json` holds the six messages as they were sent.
+
+| Picture | Composition from | Style from |
+|---|---|---|
+| `KHE-KH-REALM-A` | `KHD-KH-REALM-A` (the Hollow Castle) | `HC-C`, `KHC-KH-REALM-B` |
+| `KHE-KH-L1-A` | `KHD-KH-L1-A` (the Hollow Giant) | the same two |
+| `KHE-KH-S1-A` | `KHD-KH-S1-A` (the Great Lantern) | the same two |
+| `KHE-KH-H1-A` | `KHD-KH-H1-A` (the Lava Dragon) | the same two |
+| `KHE-KH-X1-A` | `KHD-KH-X1-A` (the Grinning Gate) | the same two |
+| `KHE-KH-B1-A` | `KHD-KH-B1-A` (the Pumpkin Keep, close) | the same two |
+
+**How they were made: the ChatGPT app, not the API.** The owner asked for "astra模型（thinking median）", then: "I have
+another chatgpt subscription and I used to set up the CLI way. You can call it in this way, no?" and "you should open
+chatgpt instead of codex. I already opened it." So: the ChatGPT desktop app, Chat mode (Work mode is Codex), model
+GPT-6.2 with the thinking-effort slider at Medium, one conversation ("Repaint Castle Scene"), three pictures attached
+to every message, each result saved from the app's image viewer (PNG, 1672 × 941) and filed with the new
+`openai_image.py file` (free; `Docs/Art/OpenAIImages.md` §8). No dollars. Two things the owner was told:
+- the Chat picker lists GPT-6.2, GPT-6 and GPT-5.6 and shows no "Astra" (the API has `gpt-6.2-astra`; Work mode's list
+  has GPT-6 Astra), so what ran is "GPT-6.2 at Medium";
+- the pictures are 1672 × 941, a little under the API's 1792 × 1024.
+
+**The result:** every composition kept, every picture in the settled handling; all six sent, with
+`kh-art/repaint/02_before_after_all.jpg` (the six, before and after). Waiting for the owner's word.
+
+**What follows from it.**
+- **The vine and the tree are in the second round's look.** Their stage sheets were painted from the flat key picture,
+  and beside the third round they read as another game (flat pastel plants on thick dark paint). Once the owner accepts
+  the look: the two stage sheets again, from `KHE-KH-REALM-A` with the two settled pictures and the old stage sheet
+  attached (the shapes, the three ages and the scale stay, so the cut and the root point stay); the four Rika clips
+  again (32 credits); `khd_stages.py`, `khd_growth.py` and the game code as they are. Not done: the look is the owner's
+  to accept first.
+- **Step 3's object sheets are painted from the third round**, with the same two settled pictures attached to each.
+  Where they are painted is open: the app (no dollars, one message at a time by hand, the screen taken while it runs)
+  or the API with the pictures attached (about $0.06 a sheet, in parallel, no screen).
+- **The rule, for every realm** (KNOWLEDGE v0.17.21; `RealmRepaintPipeline.md` §10): a picture for a realm whose look
+  is settled is painted with the settled pictures attached. The words say what is in the picture; the pictures say how
+  it is painted.
+
+**Driving the app, for the next session.** Computer use on `com.openai.codex` (the ChatGPT app's bundle id). The
+window sat on another Space and every background click was refused until `File → New Window` brought the app's Space
+forward (the extra window failed to load, "Something went wrong…", and was closed). `File → New Chat` works from the
+menu bar. The Chat/Work switch took a background click; the model picker and the message box did not while the app was
+frontmost, so the owner approved full-screen control for the run, and it was given back at the end. In the Open panel
+Cmd+Shift+G takes a typed folder; in the Save sheet that key is not allowed and the sheet opens in the last folder
+used, so each picture was saved beside its three inputs and moved by the shell. A picture takes 60 to 90 seconds.
+The `codex` command on this Mac (npm, 0.128.0, May 2026) dies at once (exit 137); it was not used.
+
 ## 3. Decisions (the owner's, as they come)
 
 | Date | Decision | Source |
@@ -180,3 +251,5 @@ $1.5, with room for re-rolls inside the $3.56 left. Tools to write: a cutter aft
 | 2026-12-09 | **Rika: run it, as a test**, without asking again (four clips, 32 credits) | the owner: "然后rika的部分你直接跑了就行，测试一下。" |
 | 2026-12-09 | **The redo's limit is $4 in all** from this day (read as: the allowance left is raised from $2.88 to $4.00; told to the owner) | the owner: "额度我们增加到4 usd一共。" |
 | 2026-12-09 | **Each map's main subject is this session's to invent; every map must have one** (one, a pair, or a symmetric one) | the owner: "剩下的，你发挥自己的想象力，至于每张地图主体是什么，都可以，但是一定要有主体。可以是一个，两个，或者对称等等。" |
+| 2026-12-09 | **The second round is off-style: the settled pictures are to be fed in.** The settled style is the one discussed and decided (HC-C, key B) | the owner: "我感觉这个两种艺术风格有点不搭边呀。你在画新的概念图的时候有没有把之前的喂进去？那是我们讨论过的，确定的艺术风格，但是似乎并没有严肃执行。" |
+| 2026-12-09 | **Repaint with an "astra" model at thinking medium, through the owner's ChatGPT subscription, in the ChatGPT app** (not the API, not the `codex` command) | the owner: "你开一个astra模型（thinking median）让它重新画，然后再看看。"; "I have another chatgpt subscription and I used to set up the CLI way. You can call it in this way, no?"; "you should open chatgpt instead of codex. I already opened it." |

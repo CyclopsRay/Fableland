@@ -9,6 +9,28 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.21** — **The Kingdom of Horror's concepts are painted a third time, in the settled look** (2026-12-09; the `kh-art`
+  session; the owner on the v0.17.19 concepts: "我感觉这个两种艺术风格有点不搭边呀。你在画新的概念图的时候有没有把之前的喂进去？那是我们
+  讨论过的，确定的艺术风格，但是似乎并没有严肃执行。"). The finding: no. `KHD-KH-REALM-A` was painted from text alone (`"refs": []` in
+  the ledger), its composition words asked for flat paint ("big flat shapes of colour", "low contrast and little
+  detail"), and every other picture of that round, the plants' stage sheets included, was painted from it. The settled
+  look is two pictures, `HC-C` and the witch-green key B full size (`KHC-KH-REALM-B`); neither had been attached.
+  **Done:** each of the six concepts painted again as `KHE-KH-{REALM,L1,S1,H1,X1,B1}-A` with those two pictures
+  attached: the `KHD` picture gives the composition and its one main subject, the settled pictures give the paint
+  (thick impasto, deep darks, saturated glow, painted texture on every surface). Made in the ChatGPT desktop app on
+  the owner's subscription, as they asked ("你开一个astra模型（thinking median）让它重新画"; "you should open chatgpt instead of
+  codex. I already opened it."): Chat mode, GPT-6.2 (the Chat picker shows no "Astra"), thinking effort Medium, one
+  conversation, three pictures a message, 1672 × 941 each, no dollars; the app was driven by computer use with the
+  owner's yes to full-screen control. `Tools/realm_art/khe_concept_prompts.json` holds the six messages as sent.
+  **New:** `openai_image.py file RECIPE ID=PICTURE.png … --made-by … --source …` files a picture made outside the API
+  like one made through it (original, preview, manifest row, the realm's page), free; `file_picture` takes a maker
+  and a source from the job. **Docs:** `kh-art.md` §6 (the finding, the round, what follows, how the app was driven)
+  and its tables; `Docs/Art/OpenAIImages.md` §8 (pictures made in the ChatGPT app); `RealmRepaintPipeline.md` §10 and
+  two KNOWLEDGE caveats (a settled look is fed in as pictures, not words; what is painted from an anchor inherits its
+  look); `KingdomOfHorror.gdd` status, §10.3 and its decisions log; HANDOFF §0. **Open, the owner's:** their word on
+  this look. After a yes: the vine's and the tree's stage sheets and four Rika clips again from `KHE-KH-REALM-A` (their
+  art in the game is still the flat round's), then the objects and the maps. No game code or data changed: checks not
+  re-run. Spend unchanged: $0.44 of $4.00, Rika 1030.
 - **0.17.20** — **The haunted vine and the haunted tree are painted in the game** (2026-12-09; the `kh-art` session; the
   owner: "每种东西都要有三个阶段… 然后可以apply到地图中"). Both were shapes drawn by code (a green bar with pink triangles, a
   brown rectangle under a purple blob). Now `Scripts/Obstacles/ObstacleArt.cs` reads each plant's three stills and its
