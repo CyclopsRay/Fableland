@@ -15,38 +15,11 @@
   896.0
  ],
  "frame": "px from the pivot (the middle of the base), +x right, +y down",
- "colliders": [
-  {
-   "role": "solid",
-   "geometry": "polygon",
-   "points": [
-    [
-     -299.0,
-     -819.8
-    ],
-    [
-     298.0,
-     -819.8
-    ],
-    [
-     298.0,
-     -367.4
-    ],
-    [
-     -299.0,
-     -367.4
-    ]
-   ],
-   "tags": [
-    "wall"
-   ],
-   "heightM": 12.81
-  }
- ],
+ "colliders": [],
  "parts": [],
  "sockets": {},
  "notes": [
-  "a wall over a passage 5.74 m high; its top is 12.81 m up"
+  "picture: the map lays its wall as ground cells behind it, 6 m wide over a passage 6 m high (the realm's reach check wants walls as tiles; `build_kh_redo.mire_to_gate`)"
  ],
  "provenance": {
   "sheet": "KHF-KH-GATE",

@@ -14,9 +14,9 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 |---|---|
 | 1. Art review, nothing spent | **done, sent** (2026-12-09, v0.17.18): §1, four side-by-side pictures in `kh-art/review/` |
 | 2. The concept | **accepted as good enough to make the assets from** (the owner, 2026-12-09 night: "这次还可以… 但是这不妨碍我们生成assets", with three complaints the assets and the maps answer: less detail than the settled concept, odd sizes, no challenge; §7). Three rounds: §2 (one main subject each, GPT Image 2.6, off-style), §6 (the same compositions in the settled look, the ChatGPT app) |
-| 3. Assets one by one from the concepts, the kit, the five maps | **the kit: done** (v0.17.22, §7): 105 object kinds with their own colliders, in the editor's library. **The maps: all five edited again as drafts** (`Maps/Drafts/`, v0.17.22 and v0.17.24, §7): H1 accepted in its direction by the owner ("对，做其余四张"), L1, S1, X1 and B1 built the same way and sent. **Waiting for the owner's word to put them in the old maps' places** |
+| 3. Assets one by one from the concepts, the kit, the five maps | **done** (§7): the kit, 106 object kinds with their own colliders (v0.17.22); the five maps edited again from it, shown as drafts (v0.17.22, v0.17.24) and, on the owner's "可以，替换", **in the old maps' places since v0.17.25**, the reach check written for them and green. The first kit's `deco.*` tiles and its dressing code are still in the project (the boss map's walls, the lava, the water and the sky use some): retiring the rest waits for the owner's word |
 | 4. The vine and the tree | **done in the game, in the settled look** (v0.17.23, §7): three growth stages each painted again by GPT Image 2.5 Sunburst from the first round's vine and tree sheets (the shapes of the first stage sheets kept), the four Rika clips made again and joined, both drawn from them in every map that has one; pictures sent. The first making (v0.17.20, §4) was in the second round's flat look |
-| 5. Checks, docs, push on the owner's word | not started |
+| 5. Checks, docs, push on the owner's word | checks green at v0.17.25 (below); docs written; **not pushed**: v0.17.18 to v0.17.25 are on the branch, and a push waits for the owner's word |
 
 **Spent on the redo** (the owner's limit: $4 in all, and Rika as needed for the test):
 
@@ -301,7 +301,7 @@ DictionaryCheck 2357, ObstacleCheck 304, RunWalkCheck 2142.
 
 **The first map edited again: H1 The Hollow Yard, "Cross the lava or ride the dragon"** (a draft:
 `Maps/Drafts/kh_hollow_yard_redo.json`, 64 × 36 m, built by `Tools/realm_maps/build_kh_redo.py`; pictures
-`kh-art/maps/H1_redo_*.jpg`, taken in the engine with `KhMapShots -- --map=Drafts/kh_hollow_yard_redo:-4:32:12`).
+`kh-art/maps/H1_*.jpg`, taken in the engine with `KhMapShots`).
 - **One subject:** the dragon, asleep on a length of the wall-walk over the lava, pouring its fall off the wall's
   east end. **A quiet backdrop:** the sky and its moon and nothing else (no far band, no middle band: the first
   kit's repeated castles are gone).
@@ -339,7 +339,7 @@ files. A thick gate vine (3 m by 9 m) is now one stout stem, not two side by sid
 
 **The other four maps (v0.17.24).** The owner on the pilot: "对，做其余四张". Each is a draft in `Maps/Drafts/` built by
 `build_kh_redo.py` (`L1`, `S1`, `X1`, `B1`), each has one subject and the sky and its moon behind it, and each road is
-harder than it was. Pictures: `kh-art/maps/<map>_redo_play.jpg`, `_whole.jpg`, and `all_five_whole.jpg`. All five build
+harder than it was. Pictures: `kh-art/maps/<map>_play.jpg`, `_whole.jpg` (taken again at v0.17.25). All five build
 and draw in the engine with nothing in its log (`KhMapShots`, its output kept).
 
 | Map | Subject | What is harder | Draft |
@@ -360,12 +360,40 @@ jump budget by construction (`lay` sets every gap; steps of 6 m or less) but no 
 the old maps' places, `KhMapsCheck`'s table is written again from the new geometry and run, with `RunWalkCheck`, and
 `BossFightCheck` for B1 (its Battlefield is unchanged, so it should pass as it does now: 500).
 
+**The drafts take the old maps' places (v0.17.25).** The owner: "可以，替换". `build_kh_redo.py` now writes
+`Maps/kh_drowned_path.json`, `kh_hanging_wood.json`, `kh_hollow_yard.json`, `kh_mire_to_gate.json` under their old ids
+and edits `horror_pumpkings_castle.json` in place (run again, it changes nothing); `Maps/Drafts/` is gone;
+`build_kh_maps.py` keeps its helpers and its record of the first maps, and its `main` refuses to write.
+`KhMapsCheck`'s table holds the new maps (far ends at x 56, 60, 45, 66) and it walks them: **OK, 3421 checks**. What
+the checks made me change, all of it real:
+- **Platform tops are level.** The kit's tops followed the paint (bumps of moss); the reach check asks "the one-way is
+  level" and feet want it too. `kh_objects.py`'s `top` is now one level line at the paint's median height.
+- **A wall is ground cells.** The Grinning Gate's solid collider was refused ("a greybox here lays ground as tiles"):
+  the gate is picture now and its wall is cells behind it, 6 m wide over a passage 6 m high, its top at h 21.
+- **H1, four mistakes of mine.** (1) A brazier stood on the only ground path just past the tower's passage: the reach
+  model, which never touches a hazard, could not get four of the five fighters past it. Both braziers are gone from
+  the path. (2) The stepping column in the lava was 2.2 m high beside the gate's vine: from there a jump's feet reach
+  10.5 m and clear a 9 m vine. The stepping stones are low blocks now (top h 0.5) and the tall columns under the
+  dragon's wall are picture (`kh.stone_column`); the "third way up" is dropped. (3) The low bridge was a one-way over
+  an open channel: the low road's flood walked the channel's bed under the gate. The bridge's body is solid cells from
+  the bed up. (4) Destroy points stood inside the Vine Zones, which left the zones no room: "a fight dealt only 1
+  pieces" (MapContentCheck). They stand on the towers' hoardings now and the zones are 6 m high, so a dealt vine is
+  hopped.
+- **X1:** a destroy point between two dealt vines could not be reached with one jump in 7 seeds of 8: it stands on the
+  rock now, outside every zone; the zones are the upper flat and the ground before the gate.
+- **What the reach check does not know:** it walks every one-way where it rests. A walkway or a cage that swings is
+  up to 0.9 m off that place (the gaps beside one are 1.0 to 2.6 m, so 3.5 m at worst, inside the 4 m budget); a
+  bridge or a lily pad that gives way is walked as if it held; a toadstool's throw is not counted (nothing needs it:
+  every road has a way without). So "green" proves the roads as built at rest, not the timing on them.
+- Checks at v0.17.25: build 0 warnings 0 errors; KhMapsCheck 3421; MapContentCheck 5446; RunWalkCheck 2142 (7 worlds); BossFightCheck 500 (13 bosses); ObstacleCheck 304; ObjectEditorCheck 111; DictionaryCheck 2357; SoulCheck 72.
+- Pictures of the maps as they are in the pool: `kh-art/maps/<H1|L1|S1|X1|B1>_play.jpg`, `_whole.jpg` (H1 also `_play_low`).
+
 **Next, in this order** (each shown before it is called done):
 1. ~~The owner's word on the pilot.~~ Given: "对，做其余四张" (2026-12-10).
 2. ~~The vine's and the tree's three stages again in the settled look, the four Rika clips again.~~ Done (v0.17.23, above).
 3. ~~The other four maps as drafts.~~ Done (v0.17.24, above).
-4. Accepted drafts take the old maps' places; `KhMapsCheck` is written again for them; the first kit's `deco.*` tiles
-   and the old dressing retire on the owner's word.
+4. ~~Accepted drafts take the old maps' places; `KhMapsCheck` is written again for them.~~ Done (v0.17.25, above).
+5. Open, the owner's: retiring the first kit's `deco.*` tiles and dressing code that nothing uses any more; a push.
 
 ## 3. Decisions (the owner's, as they come)
 
@@ -380,3 +408,4 @@ the old maps' places, `KhMapsCheck`'s table is written again from the new geomet
 | 2026-12-09 | **Repaint with an "astra" model at thinking medium, through the owner's ChatGPT subscription, in the ChatGPT app** (not the API, not the `codex` command) | the owner: "你开一个astra模型（thinking median）让它重新画，然后再看看。"; "I have another chatgpt subscription and I used to set up the CLI way. You can call it in this way, no?"; "you should open chatgpt instead of codex. I already opened it." |
 | 2026-12-09 | **The third round's look will do for making assets; many assets are designed again, then the maps are edited again.** Complaints to answer: less detail than the settled concept, odd sizes (the dragon too flat), maps without challenge | the owner: "这次还可以。虽然和概念图还是有很多偏移，在细节上少了很多，然后也有很多大小非常奇怪，比如那个熔岩巨龙，就太扁了，而且这样的地图也没有什么挑战性。但是这不妨碍我们生成assets。我们需要重新设计很多assets，然后重新编辑地图。" |
 | 2026-12-10 | **The pilot map's difficulty and direction are right; the other four maps are edited again the same way** | the owner, on H1's draft: "对，做其余四张" |
+| 2026-12-10 | **The five drafts take the old maps' places** (the first kit's retirement was not asked and stays open) | the owner: "可以，替换" |

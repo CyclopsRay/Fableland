@@ -23,10 +23,10 @@ public partial class KhMapShots : Node2D
     /// <summary>Map id, the h of its bottom edge, and where its play-zoom screen looks (x, h in metres).</summary>
     private static readonly (string Id, float BottomH, Vector2 Idea)[] Maps =
     {
-        ("kh_drowned_path", -5f, new Vector2(33f, 6f)),     // the gate's vine on the middle bank, the limbs over it
-        ("kh_hanging_wood", -4f, new Vector2(33f, 9f)),     // the middle tree under its limb
-        ("kh_hollow_yard", -4f, new Vector2(30f, 7f)),      // the bridge's vine, the lava fall, the wall-walk
-        ("kh_mire_to_gate", -4f, new Vector2(58f, 14f)),    // the wall, its gate's vine, the plank up to its top
+        ("kh_drowned_path", -5f, new Vector2(32f, 7f)),     // the Hollow Giant, the gate's vine in its arch, the boughs over it
+        ("kh_hanging_wood", -4f, new Vector2(33f, 12f)),    // the Great Lantern under its bough, the walkways either side
+        ("kh_hollow_yard", -4f, new Vector2(32f, 12f)),     // the Lava Dragon on the broken wall-walk, its fall of lava
+        ("kh_mire_to_gate", -4f, new Vector2(56f, 15f)),    // the Grinning Gate, its vine, the cage and the bridge up to its crown
     };
 
     private string _out;

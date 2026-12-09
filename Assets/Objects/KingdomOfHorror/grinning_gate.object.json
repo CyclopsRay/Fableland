@@ -10,33 +10,7 @@
       896
     ]
   },
-  "colliders": [
-    {
-      "role": "solid",
-      "shape": "polygon",
-      "points": [
-        [
-          -299,
-          -819.8
-        ],
-        [
-          298,
-          -819.8
-        ],
-        [
-          298,
-          -367.4
-        ],
-        [
-          -299,
-          -367.4
-        ]
-      ],
-      "tags": [
-        "wall"
-      ]
-    }
-  ],
+  "colliders": [],
   "provenance": {
     "sheet": "KHF-KH-GATE",
     "piece": 0,
@@ -56,7 +30,7 @@
     "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_820c696e98204cf881f24106fada920d",
     "pipeline": "Tools/realm_art/kh_objects.py",
     "notes": [
-      "a wall over a passage 5.74 m high; its top is 12.81 m up"
+      "picture: the map lays its wall as ground cells behind it, 6 m wide over a passage 6 m high (the realm's reach check wants walls as tiles; `build_kh_redo.mire_to_gate`)"
     ]
   }
 }

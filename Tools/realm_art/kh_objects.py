@@ -108,6 +108,21 @@ def apply(o: "V.Obj", r) -> None:
         extra = dict(r[5]) if len(r) > 5 else {}
         y = yf * h
         o.line(extra.pop("role", "oneway"), [(x0f * w, y), (x1f * w, y)], [tag], heightM=o.height_of(y), **extra)
+    elif op == "top":                          # a LEVEL top at the art's own height: (tag, x0f, x1f[, extra])
+        # The Vanilla Kingdom's `top` follows the paint; here a platform's top is one level line at the
+        # median height of its paint over the span, so feet do not climb bumps of moss and the realm's
+        # reach check (KhMapsCheck: "the one-way is level") can walk it.
+        import numpy as np
+        _, tag, x0f, x1f = r[:4]
+        extra = dict(r[4]) if len(r) > 4 else {}
+        extra.pop("smooth", None)
+        xa, xb = int(round(x0f * w)), int(round(x1f * w))
+        prof = V.top_profile(o.img, xa, xb).astype(float)
+        ok = prof >= 0
+        y = float(np.median(prof[ok]))
+        xs = np.nonzero(ok)[0]
+        o.line(extra.pop("role", "oneway"), [(xa + int(xs.min()), y), (xa + int(xs.max()) + 1, y)], [tag],
+               heightM=o.height_of(y), **extra)
     elif op == "lintel":                       # a wall over a passage: solid from y0f down to y1f, open beneath
         _, y0f, y1f = r[:3]
         x0f, x1f = r[3] if len(r) > 3 else (0.0, 1.0)
@@ -156,9 +171,11 @@ def subjects() -> list:
          [("flat", "ledge", 0.515, 0.705, 0.50), ("flat", "step", 0.76, 0.855, 0.395),
           ("socket", "attach:spout", 0.93, 0.70),
           ("note", "picture, but for its saddle and its neck; the lava fall is the map's, from the spout")])])
-    # The Grinning Gate: 14 m tall, a wall over a passage 5.7 m high; its crown is the wall's top.
+    # The Grinning Gate: 14 m tall, picture; the map lays the wall behind it and its crown is that wall's top.
     out += run_sheet("subjects", "KHF-KH-GATE", [
-        ("grinning_gate", None, "structure", ("h", 14.0), [("lintel", 0.085, 0.59)])])
+        ("grinning_gate", None, "structure", ("h", 14.0),
+         [("note", "picture: the map lays its wall as ground cells behind it, 6 m wide over a passage 6 m high "
+                   "(the realm's reach check wants walls as tiles; `build_kh_redo.mire_to_gate`)")])])
     out += run_sheet("subjects", "KHF-KH-KEEP", [D("pumpkin_keep", ("w", 26.0))])
     out += run_sheet("subjects", "KHF-KH-GIANT", [P("hollow_giant", ("h", 20.0))])
     # The Great Lantern hangs (pivot: the chains' rings) and sways a little; its mossy top holds a fighter.
@@ -209,6 +226,8 @@ def castle() -> list:
         ("stone_pier", None, "structure", ("h", 5.0), [("top", "pillar", 0.08, 0.92, {"smooth": 0.3})]),   # a column: its top holds, its shaft is picture
         ("balcony", None, "platform", ("w", 4.5), [("flat", "balcony", 0.03, 0.97, 0.40)]),
     ])
+    out += run_sheet("castle", "KHC-KH-CASTLE-BRIDGE", [                 # the same pier as picture: a column that holds nothing
+        None, D("stone_column", ("h", 5.0), "kh.stone_pier"), None])
     out += run_sheet("castle", "KHC-KH-CASTLE-FIRE", [
         ("dragon_spout", None, "decoration", ("h", 5.0), [("socket", "attach:spout", 0.9, 0.55)]),
         D("dragon_mask", ("h", 5.0)),

@@ -51,10 +51,11 @@ public partial class KhMapsCheck : Node
 
     private static readonly MapSpec[] Specs =
     {
-        new("kh_drowned_path", "L1", CombatMapTerrain.Lowground, -5f, 0f, 54f, 0f, 1),
-        new("kh_hanging_wood", "S1", CombatMapTerrain.SeaLevel, -4f, 7f, 58f, 6f, 3),
-        new("kh_hollow_yard", "H1", CombatMapTerrain.High, -4f, 0f, 55f, 0f, 1),
-        new("kh_mire_to_gate", "X1", CombatMapTerrain.SeaLevel, -4f, 8f, 65f, 8f, 2),
+        // The maps edited again from the realm's objects (v0.17.25, `Tools/realm_maps/build_kh_redo.py`).
+        new("kh_drowned_path", "L1", CombatMapTerrain.Lowground, -5f, 0f, 56f, 0f, 1),
+        new("kh_hanging_wood", "S1", CombatMapTerrain.SeaLevel, -4f, 7f, 60f, 6f, 3),
+        new("kh_hollow_yard", "H1", CombatMapTerrain.High, -4f, 0f, 45f, 0f, 1),
+        new("kh_mire_to_gate", "X1", CombatMapTerrain.SeaLevel, -4f, 8f, 66f, 8f, 2),
     };
 
     private readonly List<string> _problems = new();

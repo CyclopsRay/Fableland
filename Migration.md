@@ -9,6 +9,22 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.25** — **The Kingdom of Horror's five maps are the ones edited again from its objects** (2026-12-10; the `kh-art`
+  session; the owner on the five drafts: "可以，替换"). `Tools/realm_maps/build_kh_redo.py` writes `Maps/kh_drowned_path`,
+  `kh_hanging_wood`, `kh_hollow_yard`, `kh_mire_to_gate` under their old ids and edits `horror_pumpkings_castle.json`
+  in place (its Battlefield untouched; idempotent); `Maps/Drafts/` is removed; `build_kh_maps.py` keeps its helpers and
+  refuses to write. **`KhMapsCheck`** holds the new maps (its table's far ends: x 56, 60, 45, 66) and walks them: OK,
+  3421 checks. What it and MapContentCheck made right: every platform top of the kit is one level line (`kh_objects.py`
+  `top`: the median of the paint, not its bumps); the Grinning Gate is picture over a wall of ground cells; in H1 the
+  braziers left the only ground path (the reach model could not pass them under the tower's passage), the stepping
+  stones in the lava are low blocks and the tall columns picture (`kh.stone_column`: a 2.2 m top beside a 9 m gate
+  let a jump clear it), the low bridge's body is solid (the channel's bed was a way round the gate), the destroy
+  points stand on the hoardings and the Vine Zones are 6 m high (a zone with a marker in it had no room to deal two
+  vines); in X1 a destroy point left the Vine Zone. `KhMapShots` shoots the new maps by default. Known limit, recorded:
+  the reach check walks a swinging, a sinking or a springing top as a top at rest. **Docs:** `kh-art.md` §7 and its
+  table, `KingdomOfHorrorMaps.gdd` §3b (the maps in the game), `KingdomOfHorror.gdd`, HANDOFF §0, four KNOWLEDGE
+  caveats. **Checks:** build 0 warnings 0 errors; KhMapsCheck 3421; MapContentCheck 5446; RunWalkCheck 2142 (7 worlds); BossFightCheck 500 (13 bosses); ObstacleCheck 304; ObjectEditorCheck 111; DictionaryCheck 2357; SoulCheck 72. **Spend:**
+  none. **Open, the owner's:** the first kit's retirement; a push.
 - **0.17.24** — **The Kingdom of Horror's other four maps are edited again, as drafts** (2026-12-10; the `kh-art` session;
   the owner on the pilot map: "对，做其余四张"). `Tools/realm_maps/build_kh_redo.py` builds `L1`, `S1`, `X1` and `B1` beside
   `H1`, each from the realm's objects, each round one subject with the sky and its moon behind it, each road harder:

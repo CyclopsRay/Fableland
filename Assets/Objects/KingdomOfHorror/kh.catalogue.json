@@ -257,6 +257,13 @@
       "variants": [
         "kh.lily_pads_b"
       ]
+    },
+    {
+      "id": "kh.stone_pier",
+      "name": "Stone Pier",
+      "variants": [
+        "kh.stone_column"
+      ]
     }
   ]
 }

@@ -200,6 +200,31 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Maps built from objects, walked by the reach check — four caveats (v0.17.25, the `kh-art` session: the five maps replaced)
+
+- **A hazard on the only ground path, under a ceiling, is a wall to the reach model.** Symptom: `KhMapsCheck`: four of
+  five fighters reached 1 goal of 9 in the Hollow Yard, "even standing"; PumpKing reached all. A brazier (its flame a
+  hazard from 1.1 to 2.2 m up) stood 1.6 m past the tower's passage; the reach model never touches a hazard, a body
+  cannot jump inside a 5 m passage, and whether its sampled jump cleared the flame depended on the fighter's speed.
+  Rule: nothing that hurts stands on a road's only path within a jump's run of a ceiling; a hazard on a road has open
+  sky over the run-up, or a way round. Why: the reach model is the realm's proof that every goal can be reached without
+  being hurt.
+- **A top to stand on beside a gate lowers the gate.** Symptom: "cannot pass the low road west to east without cutting"
+  failed: the low road was OPEN. A column 2.2 m high stood two jumps from the 9 m gate vine: feet rise 8.27 m, so from
+  2.2 m they clear 10.5. Rule: within a jump's reach of a vine or a tree that must be cut, no top stands higher than
+  the obstacle's height less 8.5 m; scenery there is picture (`kh.stone_column`), stepping stones are low (h 0.5).
+- **Under a one-way bridge the channel's bed is a road.** Symptom: the same failure, still, after the columns: the low
+  road's flood walked the lava channel's bed, under the bridge and its vine, and climbed out the far side. Rule: a
+  bridge that carries a gate has a solid body from the bed up (ground cells under the bridge's picture); a one-way
+  deck over an open channel closes nothing. Why: the flood (and a fighter willing to burn) passes under a one-way.
+- **A marker inside a Vine Zone leaves the zone no room.** Symptom: MapContentCheck: "a fight dealt only 1 pieces from
+  its rule zones", "eight seeds dealt the same sky"; and `KhMapsCheck`: a destroy point between two dealt vines "not
+  reached with one jump" in 7 seeds of 8. Rule: goals stand outside every zone; a zone is one clear run of floor; a
+  ground swap names the grounds it swaps and returns None for every other cell (a swap that answered for every cell
+  turned zone cells into stone: "0 Vine Zone cells" in the builder's own count). Also here: the reach check asks every
+  one-way to be level and every wall to be ground cells, so the kit's tops are level lines (`kh_objects.py` `top`) and
+  the Grinning Gate is picture over cells.
+
 ### The Kingdom of Horror's object kit — four caveats (v0.17.22, the `kh-art` session: 105 kinds, the first map edited again)
 
 - **A collider's tag must be one the game knows.** Symptom: `MapContentCheck: 25 problem(s)`: "kh.mossy_limb: collider 0:

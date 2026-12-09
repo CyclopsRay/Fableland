@@ -1,0 +1,34 @@
+{
+  "id": "kh.stone_column",
+  "displayName": "Stone Column",
+  "realm": "kh",
+  "category": "decoration",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/stone_column.png",
+    "pivot": [
+      71,
+      320
+    ]
+  },
+  "colliders": [],
+  "family": "kh.stone_pier",
+  "provenance": {
+    "sheet": "KHC-KH-CASTLE-BRIDGE",
+    "piece": 1,
+    "boxInSheet": [
+      942,
+      252,
+      1177,
+      781
+    ],
+    "scale": 0.6049,
+    "input": "KHC-KH-CASTLE-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-04 21:47",
+    "usd": 0.0507,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Three separate stone pieces of the castle in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, no outlines, seen flat from the side, in a row with wide gaps between them. A section of stone bridge: a flat paved walkway on top with a low parapet along its far side and one round arch underneath, its left and right ends cut perfectly straight and vertical so that copies can be laid end to end. The stone pier that ends such a bridge at the bank, a tall square column of the same stone. A stone balcony with a short balustrade, carried on two carved corbels. Slate-violet stone lit warm orange from below; every flat top you could stand on is covered in pale moss and is the lightest part of its piece. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the pieces: not in the flowers, the moss, the stone or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_592f5fb1a57a41ebbeac7a10c82e2a4e",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+  }
+}

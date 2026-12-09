@@ -569,6 +569,12 @@ def build(key):
 
 
 def main(argv):
+    # Retired in v0.17.25: the owner took the maps edited again from the realm's objects ("可以，替换"), and
+    # `build_kh_redo.py` writes `Maps/kh_*.json` now. This file stays for its helpers and as the record of the
+    # first maps' geometry; writing from it would put the old maps back over the new ones.
+    if "--old" not in argv:
+        raise SystemExit("build_kh_maps.py is retired (v0.17.25): the maps are built by Tools/realm_maps/build_kh_redo.py")
+    argv = [a for a in argv if a != "--old"]
     wanted = [a.upper() for a in argv] or list(MAPS)
     unknown = [k for k in wanted if k not in MAPS]
     if unknown:

@@ -1,13 +1,12 @@
 # Kingdom of Horror — the map pool and how its art is applied (v0.17)
 
-> **Status (v0.17.24, 2026-12-10): the five maps are in the game and wear the first painted kit (§3.1, §4.4, §4.5),
+> **Status (v0.17.25, 2026-12-10): the five maps are in the game and wear the first painted kit (§3.1, §4.4, §4.5),
 > which the owner reviewed and rejected (2026-12-09: "现在的地图非常丑陋"); their art is being redone from one concept per
 > map, each with a main subject (`KingdomOfHorror.gdd` §10.3, `Docs/_handoff/kh-art.md`). §4 below is the first kit's
 > record. Since v0.17.22 the realm has an OBJECT kit (105 kinds with their own colliders, `Assets/Objects/KingdomOfHorror/`,
-> cut by `Tools/realm_art/kh_objects.py`) and all five maps are edited again from it, harder on both roads, as drafts
-> (`Maps/Drafts/*_redo.json`, `Tools/realm_maps/build_kh_redo.py`): H1 round the Lava Dragon, L1 round the Hollow Giant, S1
-> round the Great Lantern, X1 up to the Grinning Gate, B1 with the Pumpkin Keep behind its bailey. They stay outside the
-> pool until the owner says they take the old maps' places (`kh-art.md` §7 has each design).** The vines and the haunted trees are painted (v0.17.20; in the settled look since v0.17.23); the pumpkins and the souls are still the shapes code
+> cut by `Tools/realm_art/kh_objects.py`) and since v0.17.25 the realm's five maps ARE the maps edited again from it
+> (the owner: "可以，替换"; `Tools/realm_maps/build_kh_redo.py`): **§3 below is the first maps' record; the maps in the game
+> are §3b.** `KhMapsCheck` holds their geometry (3421 checks).** The vines and the haunted trees are painted (v0.17.20; in the settled look since v0.17.23); the pumpkins and the souls are still the shapes code
 > draws; the six old maps and the two
 > code-painted kits are still in the game until the owner has seen the five (§5). This document says how the approved concepts become the
 > kit and the five maps, by the same rules the Vanilla Kingdom's pool was built by (`VanillaKingdomMaps.gdd` §2.1, §6;
@@ -110,7 +109,35 @@ builder fits each to its art and keeps every reach in §2 true.
 - **Goals:** claim at x 9, x 28, x 52, the gate court x 68 and the wall's top (61, 23); protect at x 40; destroy at
   x 19, x 44 and (53, 16). Spawn x 3.
 
-### 3.1 As built (v0.17.13, `kh-greybox`)
+### 3b. The maps in the game since v0.17.25 (edited again from the realm's objects)
+
+Each has ONE subject, the sky and its moon behind it and nothing repeated, and roads made harder with things that swing
+(a walkway on ropes, a cage on a chain, the lantern), give way (a rotten plank bridge, lily pads), throw you up (a
+toadstool) or hurt (spikes, brambles, lava). §2's rules hold; every coordinate is in `build_kh_redo.py`.
+- **L1 The Drowned Path, "Through the Giant" (64 × 30 m).** The Hollow Giant stands on the middle bank (x 27–37); the
+  path runs through its arch and the gate's vine stands in it (x 32, 9 m). Water 18 m wide and 3 m deep either side
+  (Vine Zones in it up to h 3), crossed on mossy stones and lily pads that sink, 2.6 to 3 m apart. High road: a stump
+  and a limb at h 6 on each shore, a swinging walkway at h 9, two boughs at h 12 that cross over the gate; a toadstool
+  on the east shore.
+- **S1 The Hanging Wood, "Under the Great Lantern" (68 × 32 m).** Three flats (h 0, 3, 6), a haunted tree on each
+  (x 12, 38.5, 57), a bramble on the first two, Vine Zones between. The Great Lantern hangs over the middle flat (its
+  top at h 13) from a bough at h 17.9. High road: a toadstool, a walkway (h 10), a limb (h 11), a walkway (h 12), the
+  lantern's top, a walkway (h 14), a limb (h 16), a rotten bridge, a limb; a toadstool on the east flat.
+- **H1 The Hollow Yard, "Cross the lava or ride the dragon" (64 × 36 m).** Two yards, a lava channel 24 m wide, two
+  towers over their passages. The Lava Dragon sleeps on a length of wall-walk (h 15, x 22.5–38.5) and pours a fall of
+  lava off its east end. Low road: a low block of stone in the lava, the low bridge (solid) with the gate's vine (9 m,
+  3 m thick), a rotten bridge, through the fall, a second block. High road: hoardings (h 5, h 10), the wall-walk, a
+  row of spikes, a rotten bridge, the dragon's saddle (h 19.5, a claim) and neck (h 20.4: a jump from it clears the
+  fall), or a cage swinging beside the fall; the east wall-walk and tower.
+- **X1 From Mire to Gate, "The whole climb" (72 × 42 m).** 18 m of mire water on lily pads and stones; the wood (h 0
+  and h 4) with a haunted tree and a bramble; the rock (h 8) and the Grinning Gate (picture over a wall of cells, x
+  58–64, a passage 6 m high, its top at h 21) with the gate's vine in its mouth. High road: a toadstool, a limb (h 10),
+  a swinging walkway, a limb (h 12), a cage swinging in a tree, a rotten bridge (h 16.5), the gate's crown; hoardings
+  inside lead back up.
+- **B1 PumpKing's Castle (120 × 84 m).** The fight's ground as built in v0.17.8, untouched; the backdrop is the sky,
+  its moon and the Pumpkin Keep behind the inner bailey's wall.
+
+### 3.1 As built (v0.17.13, `kh-greybox`): the first maps
 
 The four maps are `Maps/kh_drowned_path.json`, `kh_hanging_wood.json`, `kh_hollow_yard.json`, `kh_mire_to_gate.json`,
 built by `Tools/realm_maps/build_kh_maps.py`. Every coordinate as built, and why each one moved, is in
