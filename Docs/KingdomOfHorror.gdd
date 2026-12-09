@@ -1,6 +1,6 @@
 # Kingdom of Horror — the Hollow Castle (realm GDD v0.1)
 
-> **Status (v0.17.23, 2026-12-10): the soul, the obstacles and the castle's gatehouse are built (§4–§8); the two worlds
+> **Status (v0.17.24, 2026-12-10): the soul, the obstacles and the castle's gatehouse are built (§4–§8); the two worlds
 > are merged and named by one scheme (§2, §2.1). The art is being redone the Vanilla Kingdom's way after the owner's
 > review of the dressed maps (§10.3; `Docs/_handoff/kh-art.md`): the concepts are painted again, each with one main
 > subject, and a third time in the settled look (HC-C and key B fed in, v0.17.21), waiting for the owner's word; the
@@ -369,7 +369,8 @@ castles with no main subject. The lock of §10.1 stays. What changes:
   their own colliders (`Assets/Objects/KingdomOfHorror/`, `Tools/realm_art/kh_objects.py`), among them things that make
   a road harder: a walkway and a cage that swing, planks and lily pads that give way, a toadstool that springs, spikes,
   brambles, braziers. Maps are built from them as drafts in `Maps/Drafts/` (`Tools/realm_maps/build_kh_redo.py`); the
-  first is H1 The Hollow Yard, "Cross the lava or ride the dragon".
+  first is H1 The Hollow Yard, "Cross the lava or ride the dragon"; the owner took its direction ("对，做其余四张") and
+  L1, S1, X1 and B1 followed (v0.17.24). The drafts take the old maps' places on the owner's word.
 
 ## 11. Build order
 The owner: code and art side by side; Opus sessions write the code, the lead owns the look.

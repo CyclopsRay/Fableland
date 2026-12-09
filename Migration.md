@@ -9,6 +9,21 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.24** — **The Kingdom of Horror's other four maps are edited again, as drafts** (2026-12-10; the `kh-art` session;
+  the owner on the pilot map: "对，做其余四张"). `Tools/realm_maps/build_kh_redo.py` builds `L1`, `S1`, `X1` and `B1` beside
+  `H1`, each from the realm's objects, each round one subject with the sky and its moon behind it, each road harder:
+  **L1 The Drowned Path** (64 × 30 m) runs through the Hollow Giant's arch, its water 18 m wide either side with
+  stones that hold and lily pads that sink, a swinging walkway up to two boughs over the gate; **S1 The Hanging Wood**
+  (68 × 32 m) hangs the Great Lantern over its middle flat, its top the middle of a high road of three walkways that
+  swing and a bridge that gives way, with brambles on the path between its three haunted trees; **X1 From Mire to
+  Gate** (72 × 42 m) ends at the Grinning Gate, the gate's vine in its mouth, by a cage swinging in a tree and a
+  rotten bridge onto its crown; **B1 PumpKing's Castle** keeps its Battlefield layer byte for byte and changes its
+  backdrop (the two bands of repeated castles dropped, the Pumpkin Keep behind the bailey wall). New in the builder:
+  `lay` (tops laid west to east with stated gaps), `water_art`, `quiet_sky`, `boss_castle`. All five drafts build and
+  draw in the engine with an empty log. They are in `Maps/Drafts/`, outside the pool, until the owner says they take
+  the old maps' places; `KhMapsCheck` has not walked them (its table is the old geometry's). **Docs:** `kh-art.md` §7
+  (each design, what moved after the first pictures), both KH GDDs, HANDOFF §0. **Checks:** build 0 warnings 0
+  errors; MapContentCheck 5559; KhMapsCheck 3178; BossFightCheck 500 (the pool is unchanged). **Spend:** none.
 - **0.17.23** — **The haunted vine and the haunted tree wear the settled look** (2026-12-10; the `kh-art` session). Their
   three growth stages were painted from the second round's flat key picture and read as another game beside the new
   kit and the pilot map. **Painted again:** `KHF-KH-VINE-STAGES`, `KHF-KH-TREE-STAGES` (GPT Image 2.5 Sunburst,

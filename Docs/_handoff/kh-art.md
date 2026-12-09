@@ -14,7 +14,7 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 |---|---|
 | 1. Art review, nothing spent | **done, sent** (2026-12-09, v0.17.18): §1, four side-by-side pictures in `kh-art/review/` |
 | 2. The concept | **accepted as good enough to make the assets from** (the owner, 2026-12-09 night: "这次还可以… 但是这不妨碍我们生成assets", with three complaints the assets and the maps answer: less detail than the settled concept, odd sizes, no challenge; §7). Three rounds: §2 (one main subject each, GPT Image 2.6, off-style), §6 (the same compositions in the settled look, the ChatGPT app) |
-| 3. Assets one by one from the concepts, the kit, the five maps | **the kit: done** (v0.17.22, §7): 105 object kinds with their own colliders, in the editor's library; seven sheets painted new (the five subjects designed again, a swinging walkway, four traps), the rest cut from the first round's free sheets. **The maps: one of five** edited again as a draft (H1 The Hollow Yard, `Maps/Drafts/`), built from the objects, harder on both roads; pictures sent, **waiting for the owner's word on it** before the other four |
+| 3. Assets one by one from the concepts, the kit, the five maps | **the kit: done** (v0.17.22, §7): 105 object kinds with their own colliders, in the editor's library. **The maps: all five edited again as drafts** (`Maps/Drafts/`, v0.17.22 and v0.17.24, §7): H1 accepted in its direction by the owner ("对，做其余四张"), L1, S1, X1 and B1 built the same way and sent. **Waiting for the owner's word to put them in the old maps' places** |
 | 4. The vine and the tree | **done in the game, in the settled look** (v0.17.23, §7): three growth stages each painted again by GPT Image 2.5 Sunburst from the first round's vine and tree sheets (the shapes of the first stage sheets kept), the four Rika clips made again and joined, both drawn from them in every map that has one; pictures sent. The first making (v0.17.20, §4) was in the second round's flat look |
 | 5. Checks, docs, push on the owner's word | not started |
 
@@ -337,14 +337,33 @@ files. A thick gate vine (3 m by 9 m) is now one stout stem, not two side by sid
 - Pictures: `kh-art/rika/` (the steps beside Pomegraknight, the GIFs, the frames) and `kh-art/ingame/plants2_*.jpg`
   (in the engine); `kh-art/maps/H1_redo_*.jpg` were taken again with the new vine.
 
+**The other four maps (v0.17.24).** The owner on the pilot: "对，做其余四张". Each is a draft in `Maps/Drafts/` built by
+`build_kh_redo.py` (`L1`, `S1`, `X1`, `B1`), each has one subject and the sky and its moon behind it, and each road is
+harder than it was. Pictures: `kh-art/maps/<map>_redo_play.jpg`, `_whole.jpg`, and `all_five_whole.jpg`. All five build
+and draw in the engine with nothing in its log (`KhMapShots`, its output kept).
+
+| Map | Subject | What is harder | Draft |
+|---|---|---|---|
+| L1 The Drowned Path, "Through the Giant" (64 × 30 m) | the Hollow Giant on the middle bank; the path runs through its arch, the gate's vine stands in it (9 m) | the water is 18 m wide either side (it was four 4 m gaps): wade among dealt vines, or step on mossy stones and lily pads that sink, 2.6 to 3 m apart; the high road goes by a walkway swinging on its ropes up to two boughs that cross over the gate at h 12; a toadstool comes up from the east shore | `kh_drowned_path_redo.json` |
+| S1 The Hanging Wood, "Under the Great Lantern" (68 × 32 m) | the Great Lantern hung from a bough over the middle flat; its mossy top is the middle of the high road | three haunted trees on the path as before, and a thorn bramble on two flats; the high road never stands still: a toadstool, three walkways that swing, the lantern's top (it sways), a plank bridge that gives way | `kh_hanging_wood_redo.json` |
+| X1 From Mire to Gate, "The whole climb" (72 × 42 m) | the Grinning Gate on the rock, the gate's vine in its mouth; its crown (h 20.8) is the wall's top | the mire is 18 m of water crossed on lily pads that sink and stones; a bramble on the upper flat; the last of the climb is a cage swinging in a tree and a plank bridge that gives way, then one jump onto the crown | `kh_mire_to_gate_redo.json` |
+| B1 PumpKing's Castle (120 × 84 m, the boss) | the Pumpkin Keep, behind the inner bailey's wall between the gatehouse and the tall tower | nothing: the fight's ground, planks, vines and markers are the Battlefield layer, copied untouched; only the backdrop changes (the far and middle bands of repeated castles are dropped) | `horror_pumpkings_castle_redo.json` |
+
+What was moved after the first pictures: the Hanging Wood's middle tree stood in front of the lantern's face (it now
+stands east of it and the protect point is under the lantern); the keep stood behind the bailey wall up to its eyes
+(its foot is now 6.5 m up, behind the battlements, and its whole face shows); a turret behind the gate map's plank
+bridge is a bare tree the cage hangs in. In X1 the ground swap had turned its Vine Zone cells into stone (a swap must
+name the grounds it swaps and leave every other cell alone): found in the builder's own count ("0 Vine Zone cells").
+
+Not proved yet: the reach checks. `KhMapsCheck` holds the pool's four maps by their old geometry; the drafts keep the
+jump budget by construction (`lay` sets every gap; steps of 6 m or less) but no check has walked them. When they take
+the old maps' places, `KhMapsCheck`'s table is written again from the new geometry and run, with `RunWalkCheck`, and
+`BossFightCheck` for B1 (its Battlefield is unchanged, so it should pass as it does now: 500).
+
 **Next, in this order** (each shown before it is called done):
-1. The owner's word on the pilot: is this the kind of challenge they mean, and is the look right in the engine.
+1. ~~The owner's word on the pilot.~~ Given: "对，做其余四张" (2026-12-10).
 2. ~~The vine's and the tree's three stages again in the settled look, the four Rika clips again.~~ Done (v0.17.23, above).
-3. The other four maps as drafts, each round its subject and harder than it was: L1 The Drowned Path (the Hollow
-   Giant; stepping stones and lily pads that sink across deeper water, the limbs joined by a swinging walkway), S1
-   The Hanging Wood (the Great Lantern to stand on; walkways that swing and planks that give way between the trees'
-   limbs; toadstools up), X1 From Mire to Gate (the Grinning Gate at the top of the climb), B1 PumpKing's Castle (the
-   Pumpkin Keep behind the bailey; the boss's geometry stays).
+3. ~~The other four maps as drafts.~~ Done (v0.17.24, above).
 4. Accepted drafts take the old maps' places; `KhMapsCheck` is written again for them; the first kit's `deco.*` tiles
    and the old dressing retire on the owner's word.
 
@@ -360,3 +379,4 @@ files. A thick gate vine (3 m by 9 m) is now one stout stem, not two side by sid
 | 2026-12-09 | **The second round is off-style: the settled pictures are to be fed in.** The settled style is the one discussed and decided (HC-C, key B) | the owner: "我感觉这个两种艺术风格有点不搭边呀。你在画新的概念图的时候有没有把之前的喂进去？那是我们讨论过的，确定的艺术风格，但是似乎并没有严肃执行。" |
 | 2026-12-09 | **Repaint with an "astra" model at thinking medium, through the owner's ChatGPT subscription, in the ChatGPT app** (not the API, not the `codex` command) | the owner: "你开一个astra模型（thinking median）让它重新画，然后再看看。"; "I have another chatgpt subscription and I used to set up the CLI way. You can call it in this way, no?"; "you should open chatgpt instead of codex. I already opened it." |
 | 2026-12-09 | **The third round's look will do for making assets; many assets are designed again, then the maps are edited again.** Complaints to answer: less detail than the settled concept, odd sizes (the dragon too flat), maps without challenge | the owner: "这次还可以。虽然和概念图还是有很多偏移，在细节上少了很多，然后也有很多大小非常奇怪，比如那个熔岩巨龙，就太扁了，而且这样的地图也没有什么挑战性。但是这不妨碍我们生成assets。我们需要重新设计很多assets，然后重新编辑地图。" |
+| 2026-12-10 | **The pilot map's difficulty and direction are right; the other four maps are edited again the same way** | the owner, on H1's draft: "对，做其余四张" |
