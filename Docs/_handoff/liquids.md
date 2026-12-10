@@ -2,7 +2,8 @@
 
 The session `liquids` (branch `claude/liquids-v018-e411cc`) was started 2026-12-10 by the `kh-art` session on the
 owner's word. The design is `Docs/Liquids.gdd`; this file is the record: the owner's decisions, what was built, and
-what is open. **Nothing is pushed or merged: ask the owner first.**
+what is open. **Finalized as v0.18.0 on 2026-12-11 (the owner: "定稿"). Nothing is pushed or merged: ask the owner
+first.**
 
 ## 1. The owner's decisions (2026-12-10)
 
@@ -19,6 +20,8 @@ what is open. **Nothing is pushed or merged: ask the owner first.**
 
 ## 2. Choices of mine (open to the owner)
 
+The owner finalized v0.18.0 without a word on these. They stay as built, open and tunable.
+
 | Choice | Why |
 |---|---|
 | **Drain 1.5 m²/s**, half the pour (the lead suggested it). | The full yard (77.2 m²) is dry 52 s after the pour stops. |
@@ -32,7 +35,9 @@ what is open. **Nothing is pushed or merged: ask the owner first.**
 | Version | What |
 |---|---|
 | v0.17.29 `8ecc247` | Lava's numeric file, `LiquidNumbers`, its registry row. The push of v0.17.28 written down. |
-| v0.17.30 | The rest, listed below. |
+| v0.17.30 `bab3607` | The rest, listed below. |
+| v0.17.31 `0475772` | The look polished once (the owner: 先打磨): §5. Play unchanged. |
+| v0.18.0 | The close (the owner: 定稿, 2026-12-11): the records, and every check green on the final state. |
 
 What v0.17.30 holds:
 
@@ -56,6 +61,24 @@ Checks at v0.17.30:
 | KhMapsCheck | 3352 |
 | MapContentCheck | 5425 |
 | RunWalkCheck | 2142 |
+
+Checks at v0.18.0, the final state:
+
+| Check | Result |
+|---|---|
+| build | 0 warnings, 0 errors |
+| MapContentCheck | 5425 (548 tile kinds) |
+| BossFightCheck | 500 (13 bosses) |
+| RunWalkCheck | 2142 (7 worlds) |
+| TestingCheck | 90 |
+| BalanceCheck | 204 (29 files) |
+| DictionaryCheck | 2411 (50 entries) |
+| HudCheck | 35 |
+| ObstacleCheck | 332 |
+| SoulCheck | 72 |
+| KhMapsCheck | 3352 |
+| LiquidCheck | 42 |
+| ObjectEditorCheck | 111 |
 
 ## 4. Measured (LiquidCheck, the Hollow Yard)
 
@@ -91,10 +114,10 @@ All five were answered in `look` and `LiquidView` alone (`Liquids.gdd` §7). Pla
 
 ## 6. Open
 
-- **The owner's word on the polished look** (v0.17.31), from the pictures and the GIF.
-- **The commit that completes the liquids is v0.18.0**, after that word.
-- **Pushing and merging are the owner's.**
+- **Merging into `main` and pushing are the owner's.** Nothing is pushed or merged.
+- **My choices in §2**, kept as built until the owner's word.
 - **Follow-ups:**
+  - the sheet that crosses the dais is still a little thick and shows vertical bands (the lead's note, 2026-12-11);
   - a lava splash cue;
   - liquids that see object colliders and slopes;
   - the Mire's water as a second liquid file;

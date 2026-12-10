@@ -9,6 +9,24 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.18.0** — **Liquids, lava first: finalized** (2026-12-11; the `liquids` session; the owner on the polished look:
+  "定稿"). The series v0.17.29–v0.17.31 built the liquids, and this closes it. Design `Docs/Liquids.gdd`, record
+  `Docs/_handoff/liquids.md`.
+  - **A liquid is an identity:** a numeric file (`Data/Balance/Liquids/Lava.json`: `sim`, `flood`, `still`, `look`). A
+    second liquid is a second file and no code.
+  - **Flooding, it is gameplay particles** that burn and carry a body in proportion to the particles on it. **At rest,
+    it is pools in basins**, each a soft volume to wade in and burn in. The two are joined by volume, with a cap and
+    a drain.
+  - **Drawn as the owner asked**, after Where's My Water?: particles only, fuzzy edges, trails, near ones fused; the
+    realm's painted lava colours, a hot heart and its own light.
+  - **The Hollow Yard:** the dragon's pour fills the east channel (13.1 s), spills across the dais into the west
+    channel (20.4 s) and floods the lower floor to its cap (26.8 s). Struck back, it drains, dry in 52.4 s.
+  - **Open, the owner's:** merging and pushing; my choices in `liquids.md` §2 (the drain at 1.5 m²/s, a spill climbing
+    the tree's one-cell mound, lava in front of the fighters, 26.8 s to flood), kept as built.
+  - **Follow-up:** the sheet across the dais is still a little thick and shows vertical bands.
+  - **Checks, on the final state:** build 0 warnings 0 errors; MapContentCheck 5425; BossFightCheck 500; RunWalkCheck 2142; TestingCheck 90;
+    BalanceCheck 204; DictionaryCheck 2411; HudCheck 35; ObstacleCheck 332; SoulCheck 72; KhMapsCheck 3352;
+    LiquidCheck 42; ObjectEditorCheck 111.
 - **0.17.31** — **The lava's look, polished once** (2026-12-10; the `liquids` session; the owner on v0.17.30's
   pictures: "先打磨"). Play is unchanged: only `look` and `LiquidView` moved, and LiquidCheck measures the same run.
   - **The realm's painted lava gives the colours:** `khc_lavafall.png` the stream (`edgeColor` → `color` → `hotColor` →
