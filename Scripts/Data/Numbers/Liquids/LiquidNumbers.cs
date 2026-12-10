@@ -37,7 +37,10 @@ public sealed class LiquidNumbers : BalanceFile, IValidated
         if ((1f - Still.StagnationShare) * Still.DragMult < Still.GravityShare)
             yield return "still: the pool cannot hold its sink — (1 − stagnationShare) × dragMult must be at least gravityShare (TileDef's rule)";
         if (Look.BlobRadiusM <= 0f) yield return "look.blobRadiusM must be above 0";
-        foreach (string colour in new[] { Look.Color, Look.DeepColor, Look.GlowColor })
+        if (Look.FlatShare <= 0f || Look.FlatShare > 1f) yield return $"look.flatShare {Look.FlatShare} must be above 0 and at most 1";
+        if (Look.SkinM <= 0f) yield return "look.skinM must be above 0";
+        if (Look.GlowM > 4f) yield return $"look.glowM {Look.GlowM}: a liquid's light reaches at most 4 m (the glow pass samples that far)";
+        foreach (string colour in new[] { Look.Color, Look.EdgeColor, Look.HotColor, Look.CoreColor, Look.DeepColor, Look.GlowColor, Look.CrustColor })
             if (!IsColour(colour)) yield return $"look: '{colour}' is not a colour (#RRGGBB)";
     }
 
@@ -111,16 +114,35 @@ public sealed class LiquidStillNumbers
 /// <summary>How a liquid is drawn (Liquids.gdd §6). Presentation only.</summary>
 public sealed class LiquidLookNumbers
 {
+    /// <summary>A stream's body.</summary>
     public required string Color { get; init; }
+    /// <summary>A stream's rim.</summary>
+    public required string EdgeColor { get; init; }
+    /// <summary>Hot: a stream toward its heart, a pool's skin.</summary>
+    public required string HotColor { get; init; }
+    /// <summary>The heart of a thick stream, and a pool's surface line.</summary>
+    public required string CoreColor { get; init; }
+    /// <summary>A pool's depth.</summary>
     public required string DeepColor { get; init; }
+    /// <summary>The light it casts, and its fringe.</summary>
     public required string GlowColor { get; init; }
+    /// <summary>Cooled plates drifting on a pool.</summary>
+    public required string CrustColor { get; init; }
     public required float BlobRadiusM { get; init; }
     public required float TrailSec { get; init; }
+    /// <summary>How tall a sheet running along a floor is drawn, as a share of a falling particle's blob.</summary>
+    public required float FlatShare { get; init; }
     public required float ThresholdShare { get; init; }
     public required float EdgeShare { get; init; }
     public required float FringeShare { get; init; }
     public required float GlossShare { get; init; }
     public required float GlowShare { get; init; }
+    /// <summary>How far its light reaches.</summary>
+    public required float GlowM { get; init; }
+    /// <summary>How deep a pool's hot skin is.</summary>
+    public required float SkinM { get; init; }
+    /// <summary>How strongly a stream is streaked along its fall and a pool across.</summary>
+    public required float StreakShare { get; init; }
     public required float CrustShare { get; init; }
     public required float FlowMps { get; init; }
     public required float WaveM { get; init; }

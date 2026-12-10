@@ -52,7 +52,7 @@ liquid is a second file and a registry row: no code.** Four sections:
 | `sim` | `gravityMult`, `fallMps`, `viscosityPerSec`, `runMps`, `particleRadiusM`, `neighbourRadiusM`, `cohesionShare`, `particleAreaM2`, `spreadMps`, `settleSec`, `lifeSec` | How a particle moves (§4). `viscosityPerSec` is the owner's 凝滞力. |
 | `flood` | `fullParticles`, `tickSec`, `fireStack`, `damage`, `carryShare`, `carryMaxMps` | What a stream does to a body on contact (§4.3). |
 | `still` | `stagnationShare`, `gravityShare`, `sinkMps`, `dragMult`, `tickSec`, `fireStack`, `damage`, `drainM2PerSec` | The pool: its soft volume, its status, its drain (§5). |
-| `look` | `color`, `deepColor`, `glowColor`, `blobRadiusM`, `trailSec`, `thresholdShare`, `edgeShare`, `fringeShare`, `glossShare`, `glowShare`, `crustShare`, `flowMps`, `waveM` | How it is drawn (§7). |
+| `look` | the colours `color`, `edgeColor`, `hotColor`, `coreColor`, `deepColor`, `glowColor`, `crustColor`; `blobRadiusM`, `trailSec`, `flatShare`, `thresholdShare`, `edgeShare`, `fringeShare`, `glossShare`, `glowShare`, `glowM`, `skinM`, `streakShare`, `crustShare`, `flowMps`, `waveM` | How it is drawn (§7). |
 
 Lava, at today's numbers:
 
@@ -157,21 +157,32 @@ its view) from `MapLiquids.Build`, which runs on the fight's clock (`MapObjectMo
 picture of the map, at a quarter of the map's pixels:
 
 1. **Particles.** Each particle is drawn as a soft round blob, `blobRadiusM`, added together. Behind it, a trail is
-   stretched along its speed (`trailSec`).
-2. **Pools.** Each pool is drawn into the same picture as a block up to its level, with a soft top. So a stream melts
-   into its pool.
-3. **A shader reads the picture.**
-   - Where the sum passes `thresholdShare` (± `edgeShare`), it is liquid: `color`, a `deepColor` core, a gloss where
-     the surface faces the light (`glossShare`, from the picture's slope), and its own glow (`glowShare`).
-   - On a pool, a crust drifts at `flowMps` (`crustShare`).
-   - Just under the threshold is a fuzzy fringe of the glow (`fringeShare`): the owner's 毛毛的边.
+   stretched along its speed (`trailSec`); the trails bridge a falling stream where its particles thin out. A sheet
+   running along a floor is drawn `flatShare` as tall, so it reads as a thin sheet.
+2. **Pools.** Each pool is drawn into the same picture as a block up to its level, with a soft top, so a stream melts
+   into its pool. Under a surface of its own it carries a hot skin, `skinM` deep (a pool under a full one has none).
+3. **The glow** (added, under the body): the liquid's light on what is around it, `glowColor`, `glowShare` strong,
+   out to `glowM`. It is how lava lights the stone.
+4. **The body** (a shader reads the picture). Where the sum passes `thresholdShare` (± `edgeShare`), it is liquid.
+   - **A stream** is hot from its rim to its heart: `edgeColor`, `color`, `hotColor`, and `coreColor` where it is
+     thick, streaked along its fall (`streakShare`).
+   - **A pool** is `deepColor` in its depth, streaked sideways and slowly moving. Under its surface the hot skin runs
+     from `color` through `hotColor`, with bright veins, to a surface line of `coreColor`. Cooled plates of
+     `crustColor` (`crustShare` of the surface) drift on it at `flowMps`, rimmed with light.
+   - A gloss where the surface faces the light (`glossShare`, from the picture's slope).
+   - Just under the threshold is a fuzzy fringe (`fringeShare`): the owner's 毛毛的边.
    - The whole is stirred by live noise of `waveM`.
+
+**Lava's colours** are the realm's painted lava: `khc_lavafall.png` gives the stream (`#F63A02` → `#FD7803` →
+`#FDC81F` → `#FDED8A`), and `khc_lava.png` the depth (`#83370E` and its reds). This was the first polish (v0.17.31),
+after the lead's note on v0.17.30's look: flat orange paint, no hot centre, no light of its own, dirty blotches on the
+pool, beads where the fall thins out, and a sheet across the dais 1 m thick. The owner's word was 先打磨.
 
 The picture is redrawn only while particles of the liquid move or a level changes (T40: no unconditional redraw). The
 liquid is drawn in front of the fighters, at z 2: a body wades into a pool, and the stream falls over it.
 
-**How liquids differ:** a viscous liquid moves as one body because its particles share their speed. Its colour, gloss,
-glow and crust come from its own `look`.
+**How liquids differ:** a viscous liquid moves as one body because its particles share their speed. Its colours,
+gloss, glow and crust come from its own `look`.
 
 ## 8. The Hollow Yard (H1)
 
@@ -205,6 +216,7 @@ learn the pools.
 | Particles: at most 320 alive (T40 allows 512 in all; an ordinary fight's ambience peaks at 97) | Peak 236; nothing past the cap. |
 | Cost of one tick | 82 µs on average, the slowest about 300 µs. |
 | Garbage | 0 bytes a tick. |
+| Drawing (v0.17.31) | One offscreen picture a liquid, at a quarter of the map's pixels, redrawn only while it moves. Two passes over the map read it: the glow takes 36 samples a pixel, the body 7. |
 
 The fused look needed no more particles.
 

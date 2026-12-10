@@ -9,6 +9,20 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.31** — **The lava's look, polished once** (2026-12-10; the `liquids` session; the owner on v0.17.30's
+  pictures: "先打磨"). Play is unchanged: only `look` and `LiquidView` moved, and LiquidCheck measures the same run.
+  - **The realm's painted lava gives the colours:** `khc_lavafall.png` the stream (`edgeColor` → `color` → `hotColor` →
+    `coreColor`), `khc_lava.png` the depth (`deepColor` and its reds).
+  - **A stream** is hot from its rim to its heart, streaked along its fall; its trails are longer (`trailSec` 0.09), so
+    a thinning fall no longer necks into beads. A sheet running along a floor is drawn `flatShare` 0.55 as tall.
+  - **A pool** is deep red, streaked sideways, under a hot skin (`skinM`) whose surface is a bright line. Sparse cooled
+    plates (`crustColor`) drift on it, rimmed with light, in place of the dark blotches.
+  - **Its own light:** a glow pass under the body lights the stone around it (`glowColor`, `glowShare`, `glowM` 2 m).
+  - New `look` keys: `edgeColor`, `hotColor`, `coreColor`, `crustColor`, `flatShare`, `glowM`, `skinM`,
+    `streakShare`. Docs: `Liquids.gdd` §3 and §7, `Docs/_handoff/liquids.md` (the pictures replaced by the polished
+    ones; v0.17.30's are in `bab3607`).
+  - **Checks:** build 0 warnings 0 errors; LiquidCheck 42; BalanceCheck 204; DictionaryCheck 2411; ObstacleCheck 332;
+    KhMapsCheck 3352; RunWalkCheck 2142.
 - **0.17.30** — **The Hollow Yard's lava is a liquid: a stream of particles, pools in basins, joined by volume**
   (2026-12-10; the `liquids` session; the owner: "像小鳄鱼爱洗澡那种，给粒子加上毛毛的边和拖尾 … 粒子之间比较近的话就融合成一起").
   - **Gameplay, `LiquidWorld`** (`Scripts/Gameplay/World/Liquids`):

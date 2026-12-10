@@ -66,9 +66,10 @@ Checks at v0.17.30:
 - **Burn:** a full stream 117 stacks/s (today's column is 120), a stream a tenth as thick 18, a pool 120.
 - **Carry:** 7.5 m/s down under a stream, east in a sideways jet.
 
-## 5. Pictures (v0.17.30, sent to the owner 2026-12-10)
+## 5. Pictures (sent to the owner 2026-12-10)
 
-`Docs/_handoff/liquids/`, from `LiquidCheck -- --shots`:
+`Docs/_handoff/liquids/`, from `LiquidCheck -- --shots`, now the polished look (v0.17.31). The first look's pictures
+(v0.17.30) are in `bab3607`.
 
 - `1_pour.jpg`: the pour starts.
 - `3_spill.jpg`: the east channel full, spilling across the dais.
@@ -76,11 +77,21 @@ Checks at v0.17.30:
 - `4_flooded.jpg`: the floor at its cap.
 - `5_draining.jpg`: the tail struck back, draining.
 
-The GIF (111 frames, 7.9 MB) was sent and is not in git; make it again with the shots and a join of `frames/`.
+Each round's GIF was sent and is not in git; make it again with the shots and a join of `frames/`.
+
+**The polish (v0.17.31).** The owner's word on v0.17.30 was 先打磨. The lead's notes, weighed:
+
+- flat orange paint, no hot centre, no light of its own;
+- the pool's dark blotches read as dirt, not crust;
+- the fall necks into beads where it thins;
+- the sheet across the dais is 1 m thick;
+- take the colours from the realm's painted lava.
+
+All five were answered in `look` and `LiquidView` alone (`Liquids.gdd` §7). Play is unchanged.
 
 ## 6. Open
 
-- **The owner's word on the look**, from the pictures and the GIF, before any polish.
+- **The owner's word on the polished look** (v0.17.31), from the pictures and the GIF.
 - **The commit that completes the liquids is v0.18.0**, after that word.
 - **Pushing and merging are the owner's.**
 - **Follow-ups:**
