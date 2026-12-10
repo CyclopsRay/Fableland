@@ -40,6 +40,8 @@ public static class BalanceRegistry
     {
         new(HauntedVineNumbers.Path, typeof(HauntedVineNumbers), "obstacle", "HauntedVine"),
         new(HauntedTreeNumbers.Path, typeof(HauntedTreeNumbers), "obstacle", "HauntedTree"),
+        // The Hollow Yard's mechanism (§5.7): no health and no level, a map behaviour's numbers (`lavaDragon`).
+        new(LavaDragonNumbers.Path, typeof(LavaDragonNumbers), "obstacle", "LavaDragon"),
     };
 
     public static IReadOnlyList<BalanceEntry> All

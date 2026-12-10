@@ -161,18 +161,14 @@ def P(name, fit, family=None):                         # a plant that is picture
 
 
 # ── the Hollow Yard as the owner drew it (2026-12-10, `Docs/_handoff/kh-art.md` §8) ─────
-# The mechanism dragon's numbers (KingdomOfHorror.gdd §5.7). The owner's: a step a second ("大概每1s动一次"),
-# ten seconds stopped once struck to its leftmost ("就会停止10s再动"). Mine, to tune: how many steps there
-# are and how far one turns (the owner gave a step's time, not their count), and how a hit is counted.
-# A background (`ObjectKind.BackgroundTag`): painted behind the fight, its body blocks nobody, and what a
-# Vine Zone deals stands in front of it. The owner on the walls: "这个背景只有上面是可以踩人的，中间不会挡人".
-BACKGROUND = ["background"]
+# The mechanism dragon (KingdomOfHorror.gdd §5.7). How it runs (its steps, its clock, its rest) is its numeric
+# file's, `Data/Balance/Obstacles/LavaDragon.json`. Here are only the measures of ITS ART that the behaviour
+# needs: which way the painted tail points from its hub, how long it is and where a blow lands on it, and the
+# fall's picture.
 DRAGON = {"type": "lavaDragon",
-          "steps": 8, "stepSec": 1.0, "restSec": 10.0, "stepDeg": 13.0,
-          "hitGapSec": 0.15, "turnSec": 0.18,
           "axisDeg": -74.0, "tailLengthM": 5.0, "tailRadiusM": 1.1, "tailCells": 3, "hubRadiusM": 1.2,
-          "fallSprite": "res://Assets/Sprites/Tiles/KingdomOfHorror/Backdrop/Castle/khc_lavafall.png",
-          "fallWidthM": 2.0, "fallMps": 30.0, "burnWidthM": 1.0}
+          "fallSprite": "res://Assets/Sprites/Tiles/KingdomOfHorror/Backdrop/Castle/khc_lavafall.png", "fallWidthM": 2.0}
+DRAGON_PORTRAIT = ROOT / "Assets" / "Sprites" / "Obstacles" / "LavaDragon" / "lava_dragon.png"
 
 
 def mechanism_dragon() -> "V.Obj":
@@ -205,6 +201,20 @@ def mechanism_dragon() -> "V.Obj":
                     "provenance": provenance(sid, tail_piece[1], k, 0)})
     o.notes.append("a mechanism (behaviour lavaDragon): its tail, the part `tail`, turns by steps about the hub; "
                    "picture but for its saddle and its neck; it pours from the spout when the tail is at its rightmost")
+    # The whole dragon, its tail pinned as it is painted (its rightmost): the dictionary's picture.
+    import numpy as np
+    ax, ay = hub[0] - 0.433 * tw, hub[1] - 0.829 * th                 # the tail's corner in the body's picture
+    x0, y0 = int(min(0, np.floor(ax))), int(min(0, np.floor(ay)))
+    x1, y1 = int(max(w, np.ceil(ax + tw))), int(max(h, np.ceil(ay + th)))
+    whole = np.zeros((y1 - y0, x1 - x0, 4), dtype=o.img.dtype)
+    whole[-y0:-y0 + h, -x0:-x0 + w] = o.img
+    ty, tx = int(round(ay)) - y0, int(round(ax)) - x0
+    under = whole[ty:ty + th, tx:tx + tw]
+    a = tail[..., 3:4]
+    under[..., :3] = tail[..., :3] * a + under[..., :3] * (1 - a)
+    under[..., 3:4] = a + under[..., 3:4] * (1 - a)
+    DRAGON_PORTRAIT.parent.mkdir(parents=True, exist_ok=True)
+    V.save_png(whole, DRAGON_PORTRAIT)
     return o
 
 

@@ -3,6 +3,7 @@ namespace Fableland.MapCreation.Runtime;
 using System;
 using System.Collections.Generic;
 using Godot;
+using Fableland.Data;
 using Fableland.MapCreation.Data;
 
 /// <summary>
@@ -24,12 +25,16 @@ using Fableland.MapCreation.Data;
 /// a plain picture of the fall from the kind's `attach:spout` socket down to the ground under it, and the
 /// game's lava hazard over that column while it pours.
 ///
-/// Its numbers are the kind's (`lava_dragon.object.json`, the behaviour's entry), a copy's props over them.
-/// Its tail is the kind's part <c>tail</c>, drawn by the map's art; this node turns it.
+/// How it runs is its numeric file's (<c>Data/Balance/Obstacles/LavaDragon.json</c>, T60); where its hub, its
+/// tail and its jaws are, and the fall's picture, are the kind's (`lava_dragon.object.json`, the behaviour's
+/// entry: the art's own measures). Its tail is the kind's part <c>tail</c>, drawn by the map's art; this node
+/// turns it.
 /// </summary>
 public partial class LavaDragonBehaviour : Node
 {
     public const string Type = "lavaDragon";
+    /// <summary>Its numeric file under <c>res://Data/Balance/</c> (T60).</summary>
+    public const string NumbersPath = LavaDragonNumbers.Path;
     private const string TailPart = "tail";
     private const string SpoutSocket = "attach:spout";
     private const string LavaScene = "res://Scenes/LavaHazard.tscn";
@@ -48,13 +53,15 @@ public partial class LavaDragonBehaviour : Node
     private Hazard _burn;
     private bool _artSought;
 
-    // ── What its kind says ────────────────────────────────────────────────────────────────
-    public int Steps { get; private set; }
-    public float StepSec { get; private set; }
-    public float RestSec { get; private set; }
-    public float StepDeg { get; private set; }
-    public float HitGapSec { get; private set; }
-    public float TurnSec { get; private set; }
+    // ── What its file says ────────────────────────────────────────────────────────────────
+    public LavaDragonNumbers N { get; private set; }
+    public int Steps => N.Tail.Steps;
+    public float StepSec => N.Tail.StepSec;
+    public float RestSec => N.Tail.RestSec;
+    public float StepDeg => N.Tail.StepDeg;
+    public float HitGapSec => N.Blow.GapSec;
+    public float TurnSec => N.Tail.TurnSec;
+    // ── What its kind says: the art's measures ────────────────────────────────────────────
     /// <summary>Which way the painted tail points from its hub, degrees clockwise from east.</summary>
     public float AxisDeg { get; private set; }
 
@@ -86,12 +93,7 @@ public partial class LavaDragonBehaviour : Node
 
     public override void _Ready()
     {
-        Steps = Mathf.Max(1, Mathf.RoundToInt(Need("steps")));
-        StepSec = Mathf.Max(0.05f, Need("stepSec"));
-        RestSec = Mathf.Max(0f, Need("restSec"));
-        StepDeg = Need("stepDeg");
-        HitGapSec = Mathf.Max(0f, Need("hitGapSec"));
-        TurnSec = Mathf.Max(0.01f, Need("turnSec"));
+        N = Balance.Load<LavaDragonNumbers>(NumbersPath);
         AxisDeg = Need("axisDeg");
         Step = Mathf.Clamp(Mathf.RoundToInt(_ctx.Number("startStep", 0f)), 0, Steps);
         _clock = StepSec;
@@ -120,7 +122,7 @@ public partial class LavaDragonBehaviour : Node
     {
         float value = _ctx.Number(key, float.NaN);
         if (!float.IsNaN(value)) return value;
-        GD.PushError($"[{_ctx.LogTag}] {_ctx.Kind.Id}: lavaDragon has no '{key}' (its numbers are the kind's).");
+        GD.PushError($"[{_ctx.LogTag}] {_ctx.Kind.Id}: lavaDragon has no '{key}' (a measure of its art: the kind's).");
         return 0f;
     }
 
@@ -240,7 +242,7 @@ public partial class LavaDragonBehaviour : Node
             Name = "Pour",
             Texture = texture,
             WidthPx = Units.Px(Need("fallWidthM")),
-            SpeedPx = Units.Px(Need("fallMps")),
+            SpeedPx = Units.Px(N.Pour.FallMps),
             Position = new Vector2((Spout.X - _ctx.Object.X) * side, Spout.Y - _ctx.Object.Y),
             On = Pouring,
         };
@@ -273,7 +275,7 @@ public partial class LavaDragonBehaviour : Node
         {
             // The game's lava over the column, for as long as it pours. Made new each time: a hazard keeps
             // the bodies inside it by their leaving, and one switched off would keep burning them.
-            var size = new Vector2(Units.Px(Need("burnWidthM")), fall);
+            var size = new Vector2(Units.Px(N.Pour.BurnWidthM), fall);
             hazard.Name = _ctx.Object.Id + "_pour";
             hazard.ConfigureRuntimeCollision(new[] { (Shape2D)new RectangleShape2D { Size = size } }, new[] { Vector2.Zero },
                 new Rect2(-size * 0.5f, size));

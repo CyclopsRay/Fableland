@@ -43,7 +43,7 @@ Data/
 │   │   ├── Fighter.json             what every fighter starts from (movement feel, lives, ult charge)
 │   │   ├── FoeLevels.json           the 8-level table, unlock levels, day → level, evolution
 │   │   └── FoeMix.json              a world's default foe mix by world code (v0.17.9: KH crab 50, seagull 0, soul 50)
-│   ├── Obstacles/                   HauntedVine · HauntedTree (v0.17.8; not foes: `KingdomOfHorror.gdd` §5)
+│   ├── Obstacles/                   HauntedVine · HauntedTree (v0.17.8; not foes: `KingdomOfHorror.gdd` §5) · LavaDragon (v0.17.28; a map mechanism, §5.7)
 │   ├── Protagonists/                Pomegraknight · Pixolotl · Cleopastar · PumpKing · SifuPangda
 │   ├── Bosses/                      PumpKing (= the protagonist's file, patched) · the twelve zone-6 bosses
 │   └── Foes/                        Crab · Seagull

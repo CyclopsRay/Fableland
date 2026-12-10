@@ -257,6 +257,9 @@ public partial class BalanceCheck : Node
                 $"obstacle {obstacle.GetType().Name}: its class reads '{path}', which no obstacle row of that id names");
             obstacle.Free();
         }
+        // The map's mechanism (§5.7): a behaviour, not a body; it names its file as a constant.
+        Expect(BalanceRegistry.Obstacles.Any(row => row.Path == Fableland.MapCreation.Runtime.LavaDragonBehaviour.NumbersPath && row.Id == "LavaDragon"),
+            $"mechanism LavaDragon: its behaviour reads '{Fableland.MapCreation.Runtime.LavaDragonBehaviour.NumbersPath}', which no obstacle row of that id names");
     }
 
     private static string NumbersPathOf(Node node, Type declaring) =>

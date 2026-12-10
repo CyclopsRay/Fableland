@@ -1,0 +1,57 @@
+using System.Collections.Generic;
+
+namespace Fableland.Data;
+
+/// <summary>
+/// <c>Obstacles/LavaDragon.json</c>: the Lava Dragon, the Hollow Yard's mechanism (KingdomOfHorror.gdd
+/// §5.7). No foe and no obstacle with health: its tail is the hand of a clockwork that the fight's clock
+/// turns one way and a blow the other. How the mechanism runs is here; its picture, and where its hub,
+/// its tail and its jaws are, belong to the map's object kind <c>kh.lava_dragon</c>.
+/// </summary>
+public sealed class LavaDragonNumbers : BalanceFile, IValidated
+{
+    public const string Path = "Obstacles/LavaDragon";
+
+    public required DragonTailNumbers Tail { get; init; }
+    public required DragonBlowNumbers Blow { get; init; }
+    public required DragonPourNumbers Pour { get; init; }
+
+    public IEnumerable<string> Validate()
+    {
+        if (Tail.Steps < 1) yield return $"tail.steps {Tail.Steps} must be 1 or more";
+        if (Tail.StepDeg <= 0f || Tail.Steps * Tail.StepDeg >= 360f) yield return "tail: its steps must turn it, by less than a whole turn in all";
+        if (Tail.StepSec <= 0f) yield return $"tail.stepSec {Tail.StepSec} must be above 0";
+        if (Tail.RestSec < 0f) yield return $"tail.restSec {Tail.RestSec} cannot be under 0";
+        if (Tail.TurnSec <= 0f || Tail.TurnSec > Tail.StepSec) yield return "tail.turnSec must be above 0 and no longer than a step";
+        if (Blow.GapSec < 0f) yield return $"blow.gapSec {Blow.GapSec} cannot be under 0";
+        if (Pour.FallMps <= 0f || Pour.BurnWidthM <= 0f) yield return "pour: the fall's speed and the burn's width must be above 0";
+    }
+}
+
+/// <summary>The tail's clock: its places, how far and how often it turns, its rest at its leftmost.</summary>
+public sealed class DragonTailNumbers
+{
+    /// <summary>Steps between its leftmost (0) and its rightmost, where the dragon pours.</summary>
+    public required int Steps { get; init; }
+    /// <summary>One step's turn, clockwise.</summary>
+    public required float StepDeg { get; init; }
+    /// <summary>The fight's clock turns it one step this often.</summary>
+    public required float StepSec { get; init; }
+    /// <summary>Struck all the way to its leftmost, it stops there this long.</summary>
+    public required float RestSec { get; init; }
+    /// <summary>How long one step takes to show.</summary>
+    public required float TurnSec { get; init; }
+}
+
+/// <summary>A blow on the tail: one step away from the striker, at most once in this long.</summary>
+public sealed class DragonBlowNumbers
+{
+    public required float GapSec { get; init; }
+}
+
+/// <summary>The pour, until the liquids are built: the fall's speed and the width of the burn under its jaws.</summary>
+public sealed class DragonPourNumbers
+{
+    public required float FallMps { get; init; }
+    public required float BurnWidthM { get; init; }
+}

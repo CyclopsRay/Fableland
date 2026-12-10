@@ -9,6 +9,18 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.28** — **The Lava Dragon is in the dictionary, and how it runs is a numeric file** (2026-12-10; the `kh-art`
+  session; the owner: "ok push，add to dict, and merge"). An entry's numbers come from a numeric file (T60 §5), so the
+  mechanism's balance numbers moved out of its object kind: `Data/Balance/Obstacles/LavaDragon.json` (`tail`: 8 steps
+  of 13°, a step a second, 10 s of rest; `blow`; `pour`), `LavaDragonNumbers`, a row in `BalanceRegistry.Obstacles`;
+  `LavaDragonBehaviour` reads it, and the kind keeps only the measures of its art. The entry:
+  `Data/Dictionary/Foes/LavaDragon.json`, among the foes as the vine and the tree are; `DictionaryRegistry.Mechanisms`
+  names it by its object kind and its behaviour, and both checks hold it. Its picture, the whole dragon with its tail
+  raised, is written by the cutter (`Assets/Sprites/Obstacles/LavaDragon/lava_dragon.png`). **Docs:**
+  `KingdomOfHorror.gdd` §5.7, T60 §2, one KNOWLEDGE caveat, `kh-art.md` §8a and §9 (the liquids proposal, with
+  `kh-art/liquids_plan_hollow_yard.jpg`: a talk, nothing built). **Checks:** build 0 warnings 0 errors; DictionaryCheck 2411 (50 entries, 7 among the foes); BalanceCheck 199 (28 files); ObstacleCheck 331; KhMapsCheck 3352; MapContentCheck 5422; ObjectEditorCheck 111; RunWalkCheck 2142; TestingCheck 90. **Merged:** `main`
+  and `LocalTimeScale` fast-forwarded to it, locally; v0.17.27 was pushed on the branch; pushing `main` waits for the
+  owner's word.
 - **0.17.27** — **The Hollow Yard is the map the owner drew; a growing plant is a platform; the Lava Dragon is a
   mechanism** (2026-12-10; the `kh-art` session; the owner, with a pen sketch: "庭院这个地图就改成三个这样的背景墙吧，左右分别是
   半个… 树和藤蔓都改成只要没有长到最大就可以成为一个platform… 这个龙我希望变成可交互内容，需要单独实现… 评价下我的设计？然后实现").

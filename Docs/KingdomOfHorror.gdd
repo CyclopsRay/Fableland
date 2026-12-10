@@ -1,6 +1,6 @@
 # Kingdom of Horror — the Hollow Castle (realm GDD v0.1)
 
-> **Status (v0.17.27, 2026-12-10): the soul, the obstacles and the castle's gatehouse are built (§4–§8); the two worlds
+> **Status (v0.17.28, 2026-12-10): the soul, the obstacles and the castle's gatehouse are built (§4–§8); the two worlds
 > are merged and named by one scheme (§2, §2.1). The art is being redone the Vanilla Kingdom's way after the owner's
 > review of the dressed maps (§10.3; `Docs/_handoff/kh-art.md`): the concepts are painted again, each with one main
 > subject, and a third time in the settled look (HC-C and key B fed in, v0.17.21), waiting for the owner's word; the
@@ -282,8 +282,15 @@ back).
   floor, and what it does to the fight, is the liquids' work (the owner: particles for a pouring liquid, live noise
   for a flowing or still one; their plan is to come). The behaviour raises `PourChanged` for it.
 - **Its art** is one sheet in two pieces (`KHF-KH-DRAGON-PARTS`): the dragon without its tail, and the tail, each with
-  a toothed hub; the tail is the kind's part `tail`. Its numbers are the kind's (`lava_dragon.object.json`, written
-  from `Tools/realm_art/kh_objects.py` `DRAGON`), a copy's props over them.
+  a toothed hub; the tail is the kind's part `tail`.
+- **Its numbers** (v0.17.28) are its numeric file's, `Data/Balance/Obstacles/LavaDragon.json` (`tail`, `blow`,
+  `pour`; `LavaDragonNumbers`), as every identity's are. The kind (`lava_dragon.object.json`, written from
+  `Tools/realm_art/kh_objects.py` `DRAGON`) keeps only the measures of its art: which way the painted tail points,
+  how long it is, where a blow lands on it, the fall's picture.
+- **In the dictionary** (v0.17.28) it is entered among the foes, as the vine and the tree are, though it is none:
+  `Data/Dictionary/Foes/LavaDragon.json`, its picture the whole dragon with its tail raised
+  (`Assets/Sprites/Obstacles/LavaDragon/lava_dragon.png`, written by the cutter). `DictionaryRegistry.Mechanisms`
+  names it by its object kind and its behaviour.
 
 ## 6. Pumpkins — one projectile, two owners — *built v0.17.8*
 *The owner: "reuse what's in Pumpking a Ult code".* The vine's pumpkin **is** the Black Prison's (`PrisonPumpkin`,

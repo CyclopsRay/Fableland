@@ -13,7 +13,7 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.17.27 (2026-12-10)
+## 0. Start here — v0.17.28 (2026-12-10)
 
 - **The Kingdom of Horror's art is being redone (2026-12-09, the `kh-art` session, branch `claude/kh-art-f1bd9c`).** The
   owner reviewed the dressed maps of v0.17.16: "现在的地图非常丑陋": the Vanilla Kingdom's method was not followed
@@ -45,11 +45,17 @@ fighter's own ult ring kept between fights) **v0.12.14** (the owner's style pick
   the owner's pen sketch** (`kh-art.md` §8): three background walls cut from the viaduct (a half at each edge), a
   clockwork dais, two cages, six points; **a vine or a tree that is still growing is a platform** (it strikes nobody
   and carries a fighter up; `KingdomOfHorror.gdd` §5.2); **the Lava Dragon is a mechanism** (`lavaDragon`, §5.7: its
-  tail steps toward the pour, a blow turns it back). v0.17.27 is committed on the branch and NOT pushed: ask.
+  tail steps toward the pour, a blow turns it back). v0.17.27 was pushed on the branch on the owner's "ok push".
+  **v0.17.28, on "add to dict, and merge":** the dragon is in the dictionary (`Data/Dictionary/Foes/LavaDragon.json`)
+  and how it runs is a numeric file (`Data/Balance/Obstacles/LavaDragon.json`); **the branch is merged into `main` and
+  `LocalTimeScale` (the main checkout) by fast-forward, locally**: origin's `main` is still v0.17.17 until the owner
+  says push. **The owner then opened the liquids talk** (two kinds: a flooding liquid that acts on contact, a static
+  one that is a soft volume; the Hollow Yard as the example; then "we'll push the version to 0.18"): my proposal is
+  in `kh-art.md` §9 with a picture, nothing of it is built.
   **Next, the owner's own task, their plan to come: liquids made again** (a pouring liquid fitted with particles, a
   flowing or still one drawn with live noise): the dragon's pour is a plain picture and a hazard until then, and the
-  lava does not rise. **Open, the owner's:** three choices of mine on the dragon (`kh-art.md` §8a); merging the branch
-  into `main`; retiring the first kit's unused `deco.*` tiles and dressing. API: $1.24 of $4.00; Rika 998.
+  lava does not rise. **Open, the owner's:** three choices of mine on the dragon (`kh-art.md` §8a); pushing `main`;
+  their answers on the liquids proposal; retiring the first kit's unused `deco.*` tiles and dressing. API: $1.24 of $4.00; Rika 998.
 - **The look the owner is judging now is the third round's (v0.17.21, `kh-art.md` §6).** The owner on the v0.17.19
   concepts: "两种艺术风格有点不搭边… 你在画新的概念图的时候有没有把之前的喂进去？" They had not been: the key concept was painted
   from the lock's words alone and came back flat and pastel, and everything painted from it followed. The six concepts

@@ -503,9 +503,48 @@ a body laid in a solid the frame it is switched off is pushed aside; the reach c
 word for.
 
 **Open, the owner's:** the three choices of mine above (the step count, the pour stopping when the tail is struck off
-its rightmost, only the player's side moving it); a blow on the tail has no sound or number yet; no dictionary entry
-for the dragon; the lava's rise and what it does (their liquids plan); whether to merge the branch into `main`.
+its rightmost, only the player's side moving it); a blow on the tail has no sound or number yet; the lava's rise and
+what it does (their liquids plan).
+
+**v0.17.28, on the owner's "ok push，add to dict, and merge"** (2026-12-10): v0.17.27 pushed on the branch. The dragon
+is in the dictionary (`Data/Dictionary/Foes/LavaDragon.json`, among the foes as the vine and the tree are;
+`DictionaryRegistry.Mechanisms`), and because an entry's numbers come from a numeric file, how the mechanism runs moved
+out of the kind into `Data/Balance/Obstacles/LavaDragon.json` (`LavaDragonNumbers`; `BalanceRegistry.Obstacles`); the
+kind keeps the measures of its art. The cutter writes the entry's picture, the whole dragon with its tail raised. Then
+the branch was merged into `main` (see HANDOFF §0 for where `main` and origin stand).
 - Checks at v0.17.27: build 0 warnings 0 errors; KhMapsCheck 3352; MapContentCheck 5422; ObstacleCheck 331 (27 new: the ride, the dragon); ObjectEditorCheck 111; RunWalkCheck 2142; BossFightCheck 500; DictionaryCheck 2357; BalanceCheck 193; SoulCheck 72; TestingCheck 90; HudCheck 35.
+
+## 9. Liquids: the owner's question and my proposal (2026-12-10; a talk, nothing built)
+
+**The owner, word for word:** "Then let's talk about water. Suppose that we want 2 kinds of liquids, one is flooding
+liquids, one is static liquids. Static liquids can be regarded as soft volumn, yet flooding liquids usually add buff
+(or a delta v, damage, or both) on contact. Also their visual effects are also different. Take this map as an example,
+how do you think we can realize it? After this, we'll push the version to 0.18". Earlier the same day: "倾泻液体我希望用
+粒子来拟合，这样也方便计算效果；流动或者静止的液体就只是视觉上用噪声拟合即可".
+
+**What the game already has:** `SoftVolume` (a medium a fighter swims in: stagnation, sink speed, drag, the share of
+gravity kept, a `Flow` that carries, `MotionCarry`); `Hazard` and `FireHazard` (ticks of damage, a shove, fire
+stacks: the lava today); `TsunamiHazard` (one moving wave, one blow each); `WaterFx` (shaders that move a PAINTED
+water sprite); the budget of 512 particles alive (T40).
+
+**What I proposed** (picture: `kh-art/liquids_plan_hollow_yard.jpg`):
+1. **One liquid, two states, its numbers in one file** (`Data/Balance/Liquids/Lava.json`, later `Water`, `MireWater`):
+   `still` (the soft volume's tuning, and what it lays on a body each second it is in it) and `flood` (what a moving
+   liquid does on contact: stacks, damage, how hard it carries a body along), plus its look.
+2. **Static = a pool:** a basin the map draws (a rect, a bed, a rim); gameplay is a `SoftVolume` sized to its level,
+   with the liquid's status per second; its look is one quad with a live-noise shader that moves the realm's PAINTED
+   lava or water (the painter's colours, code only moves them) and a noisy surface line at the level.
+3. **Flooding = a stream:** a few dozen gameplay particles from a source (the dragon's spout while it pours), moved on
+   the physics tick, stopped by ground cells; a body they touch gets the liquid's `flood` effects in proportion to how
+   much of the stream hits it, and a delta-v toward the particles' velocity. Drawn as one ribbon along their path with
+   the painted fall's texture, not as dots; splashes are the existing pooled bursts.
+4. **They are joined by volume:** a particle that lands in a basin gives it its share of the flow, the level rises;
+   over the rim the basin spills (a second stream along the floor) into the next. The Hollow Yard: the east channel
+   fills (36 m²), spills west over the dais into the west channel (16 m²), then the level rises over the whole lower
+   floor to a cap. With the pour stopped, a drain lets it fall again.
+5. **Open, the owner's:** does the lava drain when the tail is struck back; is a lava pool waded in (a medium that
+   burns) or only a burn; how fast the yard floods (I suggested about 25 s from the first pour); whether water
+   (the Mire) moves to the same system in v0.18 or lava first.
 
 ## 3. Decisions (the owner's, as they come)
 

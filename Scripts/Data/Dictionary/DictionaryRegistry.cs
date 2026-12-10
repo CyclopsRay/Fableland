@@ -42,6 +42,14 @@ public static class DictionaryRegistry
         ("haunted_tree", "Haunted Tree", typeof(Fableland.Obstacles.HauntedTree)),
     };
 
+    /// <summary>The map's mechanisms (KingdomOfHorror.gdd §5.7), entered among the foes too though they are
+    /// none: each is an object kind of the map with a behaviour of its own, so the check asks the object
+    /// registry for the kind and its behaviour.</summary>
+    public static readonly IReadOnlyList<(string Id, string Name, string ObjectKind, string Behaviour)> Mechanisms = new[]
+    {
+        ("lava_dragon", "Lava Dragon", "kh.lava_dragon", "lavaDragon"),
+    };
+
     /// <summary>Every identity of a kind, in the registry's order.</summary>
     public static List<DictionaryIdentity> Identities(string kind)
     {
@@ -58,6 +66,7 @@ public static class DictionaryRegistry
             case "foe":
                 foreach (var (id, name, _) in Foes) list.Add(new DictionaryIdentity(kind, id, name));
                 foreach (var (id, name, _) in Obstacles) list.Add(new DictionaryIdentity(kind, id, name));
+                foreach (var (id, name, _, _) in Mechanisms) list.Add(new DictionaryIdentity(kind, id, name));
                 break;
             case "item":
                 foreach (ItemDef def in ItemCatalog.Entries.OrderBy(d => d, Comparer<ItemDef>.Create(ItemCatalog.CompareForDisplay)))

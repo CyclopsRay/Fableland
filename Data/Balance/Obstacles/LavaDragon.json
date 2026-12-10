@@ -1,0 +1,25 @@
+{
+  "_about": "The Lava Dragon, the Hollow Yard's mechanism (KingdomOfHorror.gdd §5.7): no foe, and no obstacle with health. Its tail is the hand of a clockwork that the fight's clock turns one way and a blow the other; with the tail raised all the way, the dragon pours. How the mechanism runs is here; its picture and where its hub, its tail and its jaws are belong to the map's object kind kh.lava_dragon.",
+  "id": "LavaDragon",
+  "kind": "obstacle",
+  "tail": {
+    "_about": "The tail stands at one of steps + 1 places, from its leftmost (lying out behind the dragon) to its rightmost (raised over its back, where it pours). On the fight's clock it turns one step of stepDeg clockwise every stepSec. Struck all the way to its leftmost it stops there for restSec. turnSec is how long one step takes to show.",
+    "steps": 8,
+    "_stepsNote": "kh-art, 2026-12-10, to tune: the owner gave a step's time, not their count. 8 steps of 13 degrees is 8 s from its leftmost to the pour.",
+    "stepDeg": 13,
+    "stepSec": 1,
+    "_stepSecNote": "the owner, 2026-12-10: \"大概每1s动一次\"",
+    "restSec": 10,
+    "_restNote": "the owner, 2026-12-10: \"如果打到最左边，就会停止10s再动\"",
+    "turnSec": 0.18
+  },
+  "blow": {
+    "_about": "A blow turns the tail one step away from the striker (the owner, 2026-12-10: \"这个尾巴从左边打会往右转一格，从右打会向左转一格\"). One attack counts once however many parts of the tail it covers, and two steps by blows are at least gapSec apart.",
+    "gapSec": 0.15
+  },
+  "pour": {
+    "_about": "With the tail at its rightmost the dragon pours. Until the liquids are built this is the fall alone: its front runs down at fallMps, and the game's lava burns over a column burnWidthM wide under its jaws.",
+    "fallMps": 30,
+    "burnWidthM": 1
+  }
+}

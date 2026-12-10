@@ -150,6 +150,13 @@ public partial class DictionaryCheck : Node
                 $"obstacles: {type.Name} is not the obstacle '{id}' (FeedbackId {(node as Fableland.Obstacles.HauntedObstacle)?.FeedbackId ?? "none"})");
             node?.Free();
         }
+        foreach (var (id, _, objectKind, behaviour) in DictionaryRegistry.Mechanisms)
+        {
+            bool known = Fableland.MapCreation.Data.ObjectKindRegistry.TryGet(objectKind, out Fableland.MapCreation.Data.ObjectKind kind);
+            Expect(known && kind.Behaviours != null && kind.Behaviours.Exists(b => b?.Type == behaviour)
+                   && Fableland.MapCreation.Data.MapBehaviourTypes.IsKnown(behaviour),
+                $"mechanisms: '{id}' is the map's kind {objectKind} with the behaviour {behaviour}, and the object registry has no such kind");
+        }
     }
 
     // ── 2. Each entry ─────────────────────────────────────────────────────────────────────

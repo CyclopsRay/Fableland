@@ -1,0 +1,73 @@
+{
+  "_about": "Dictionary entry: Lava Dragon (foe). Words only; its numbers come from its numbers source. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "lava_dragon",
+  "kind": "foe",
+  "name": "Lava Dragon",
+  "altNames": [],
+  "epithet": "the yard's clockwork",
+  "summary": "A stone dragon asleep on the Hollow Yard's wall: its tail is the hand of a clock, and when it comes round the dragon pours lava.",
+  "description": "A castle statue come half alive, and a mechanism of the map: it is no foe and has no health to take. Its tail is pinned to its rump by a toothed wheel and stands at one of {tail.steps} steps between lying out behind it and raised over its back.\n\nLeft alone, the tail turns one step clockwise every {tail.stepSec}; raised all the way, the dragon pours lava from its jaws. Strike the tail and it turns one step away from you. Keeping it back is a chore somebody has to climb up for.",
+  "lore": "",
+  "status": "prototype",
+  "numbers": "Obstacles/LavaDragon",
+  "art": {
+    "picture": "res://Assets/Sprites/Obstacles/LavaDragon/lava_dragon.png",
+    "icon": "res://Assets/Sprites/Obstacles/LavaDragon/lava_dragon.png"
+  },
+  "habitat": {
+    "realms": [
+      "KH"
+    ],
+    "altitude": "The Castle: on the middle wall of the Hollow Yard."
+  },
+  "behaviour": "It never leaves its wall and never attacks. When the fight opens its tail lies out behind it and its clock starts. Its body blocks nobody; the mossy saddle on its back and the moss on its neck can be stood on.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Clockwork Tail",
+      "status": "",
+      "description": "Every {tail.stepSec} its tail turns one step of {tail.stepDeg} clockwise, toward the place where the dragon pours. Struck all the way back to where it started, it stops there for {tail.restSec} before its clock moves it again.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "tail"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Turned by a Blow",
+      "status": "",
+      "description": "Any attack of your side on its tail, or on the toothed wheel at its root, turns it one step away from you: strike from the left of the wheel and it turns right, from the right and it turns left. One attack turns it once, and at most once every {blow.gapSec}.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "blow"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Pour",
+      "status": "",
+      "description": "With its tail raised all the way it pours lava from its jaws into the yard's channel, and whoever stands in the fall burns. Strike the tail back a step and it stops; a step later it pours again.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "pour"
+    }
+  ],
+  "levels": {
+    "description": "It has no level: it is the same in every fight.",
+    "numbers": null
+  },
+  "related": [
+    "foe/haunted_tree",
+    "foe/haunted_vine"
+  ],
+  "sources": [
+    "KingdomOfHorror.gdd §5.7"
+  ]
+}

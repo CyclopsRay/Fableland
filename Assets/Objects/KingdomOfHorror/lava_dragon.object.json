@@ -89,12 +89,6 @@
   "behaviours": [
     {
       "type": "lavaDragon",
-      "steps": 8,
-      "stepSec": 1.0,
-      "restSec": 10.0,
-      "stepDeg": 13.0,
-      "hitGapSec": 0.15,
-      "turnSec": 0.18,
       "axisDeg": -74.0,
       "tailLengthM": 5.0,
       "tailRadiusM": 1.1,
@@ -102,8 +96,6 @@
       "hubRadiusM": 1.2,
       "fallSprite": "res://Assets/Sprites/Tiles/KingdomOfHorror/Backdrop/Castle/khc_lavafall.png",
       "fallWidthM": 2.0,
-      "fallMps": 30.0,
-      "burnWidthM": 1.0,
       "collider": 2
     }
   ],

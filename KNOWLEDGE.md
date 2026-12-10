@@ -200,6 +200,17 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### A thing in the dictionary has a numeric file — one caveat (v0.17.28, the `kh-art` session: the dragon entered)
+
+- **A map behaviour's balance numbers do not live in its object kind.** Symptom: the mechanism dragon could not be
+  entered in the dictionary: an entry's numbers come from its numbers source (T60 §5), and the dragon's steps, clock
+  and rest were parameters of the behaviour in `lava_dragon.object.json`. Rule: what a designer tunes (how often, how
+  long, how much) is a numeric file under `Data/Balance/`, with a typed class and a registry row, from the day the
+  thing is built; an object kind's behaviour entry holds only the measures of its ART (where its parts are, how big).
+  A dictionary identity that is neither a scene nor a `HauntedObstacle` is named in `DictionaryRegistry.Mechanisms` by
+  its object kind and its behaviour. Why: the older map behaviours (the bell, the springboard) keep their numbers in
+  their kinds and none is in the dictionary; copying them put the dragon's numbers where the dictionary cannot read.
+
 ### The Hollow Yard to the owner's sketch — six caveats (v0.17.27, the `kh-art` session: plants as platforms, the mechanism dragon)
 
 - **A draw call does not repeat a texture past its edge.** Symptom: the dragon's lava fall showed one tile, 4 m of it,
