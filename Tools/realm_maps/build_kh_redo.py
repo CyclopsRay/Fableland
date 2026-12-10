@@ -95,6 +95,18 @@ def water_art(m, spans, bed: float):
     return layer
 
 
+def basin(m, oid, x0, x1, bed, rim, liquid="Lava", spill=None, side=None, over=()):
+    """A basin a liquid fills (`core.basin`, Liquids.gdd §5): from x0 to x1, its bed at h `bed`, its rim at `rim`.
+    Full, it spills over its `side` rim into `spill`; a basin `over` others fills once they are full."""
+    props = {"liquid": liquid, "w": f"{x1 - x0:g}", "depth": f"{rim - bed:g}"}
+    if spill:
+        props["spill"] = spill
+        props["side"] = side or "west"
+    if over:
+        props["over"] = ",".join(over)
+    return m.place("core.basin", float(x0), float(bed), props=props, oid=oid)
+
+
 def quiet_sky(m, spawn):
     """The backdrop of every map edited again: the sky and its moon, nothing repeated behind the subject."""
     m.canvas = kd.load("Sky")["canvas"]
@@ -199,6 +211,13 @@ def hollow_yard(m):
                             (28.8, "kh.wall_block_c", "kh.wall_block_e"), (32.7, "kh.wall_block", "kh.wall_block_g")):
         deco(m, lower, x + 2.0, BED - 0.3, back)
         deco(m, upper, x + 2.0, round(-PIL_size(upper)[1] / PX, 3), back)
+    # The lava's basins (Liquids.gdd §5; the owner, 2026-12-10: "岩浆会慢慢涨起来，直到末过下面一层地板"). The dragon pours
+    # past the dais's east end into the east channel (36 m2); full, it spills west over the dais into the west channel
+    # (16 m2); with both full the level rises over the whole lower floor to the cap, 0.6 m over the floor. The yard
+    # starts dry: the reach model never sees lava.
+    basin(m, "east_channel", 25, 34, BED, 0, spill="west_channel", side="west")
+    basin(m, "west_channel", 9, 13, BED, 0)
+    basin(m, "lower_floor", 0, W, 0, 0.6, over=("east_channel", "west_channel"))
     kd.swap_ground(m, lambda d, x, h: "ground.khc_walk" if d in (S, B.EARTH) else None)   # the tree's mound too
     kd.hide(m)
 

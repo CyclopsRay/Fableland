@@ -4,7 +4,7 @@
   "areas": [
     {
       "id": "markers", "name": "Markers",
-      "kinds": ["core.spawn", "core.respawn", "core.nest", "core.goal", "core.perch"]
+      "kinds": ["core.spawn", "core.respawn", "core.nest", "core.goal", "core.perch", "core.basin"]
     },
     {
       "id": "greybox", "name": "Greybox",

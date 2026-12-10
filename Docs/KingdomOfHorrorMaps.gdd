@@ -144,6 +144,15 @@ toadstool) or hurt (spikes, brambles, lava). §2's rules hold; every coordinate 
   Vine Zones lie under two of the walls (the dais west of the tree; the east bank, whose wall has no cage). The
   owner's six collect points: five are the claim points, the east wall's foot is the protect point; the destroy
   points (the west wall, the dais east of the tree, the east wall) are the builder's.
+  **Its lava (v0.18, `Liquids.gdd` §8): three basins** (markers `core.basin`):
+  - `east_channel`: x 25–34, h −4 to h 0, 36 m², spills west;
+  - `west_channel`: x 9–13, 16 m²;
+  - `lower_floor`: the whole width from h 0 to a cap at h 0.6, 25.2 m², over both channels.
+
+  The dragon's pour fills the east channel (13.1 s), spills across the dais over the tree's roots into the west
+  channel (20.4 s), then floods the floor to its cap (26.8 s). Struck back, the yard drains, the floor first. **The yard
+  starts dry, so its reach model is unchanged.** The low road through a flooded floor is a wade through burning lava;
+  the high road is not touched.
 - **X1 From Mire to Gate, "The whole climb" (72 × 42 m).** 18 m of mire water on lily pads and stones; the wood (h 0
   and h 4) with a haunted tree and a bramble; the rock (h 8) and the Grinning Gate (picture over a wall of cells, x
   58–64, a passage 6 m high, its top at h 21) with the gate's vine in its mouth. High road: a toadstool, a limb (h 10),

@@ -535,6 +535,10 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		if (!string.IsNullOrWhiteSpace(source)) _continuousExternalVelocity.Remove(source);
 	}
 
+	/// <summary>What one named source moves this body by now (zero if it does not): for checks and readers.</summary>
+	public Vector2 ContinuousExternalVelocityOf(string source) =>
+		source != null && _continuousExternalVelocity.TryGetValue(source, out Vector2 v) ? v : Vector2.Zero;
+
 	// ── Rules of a place (Docs/Zone6.gdd §7): a realm's law, zone 6, the run's seals ────────
 	// Source-keyed like every modifier (golden rule 7), set by orchestration (ArenaRulesApplier)
 	// before or after the body is ready. A kit never reads the map or the run (T00): it only

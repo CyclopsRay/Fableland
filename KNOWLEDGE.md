@@ -200,6 +200,47 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### Liquids — six caveats (v0.17.30, the `liquids` session: the Hollow Yard's lava as particles and pools)
+
+- **A particle carries a fixed amount of liquid; a source's flow sets how many it sends.** Symptom: the first cut gave
+  every source 60 particles a second and divided the flow among them, so a stream a tenth as thick had as many
+  particles as a full one and burned a body just as hard ("in proportion to the particles on it" meant nothing).
+  Rule: a liquid's `sim.particleAreaM2` is what one particle holds; a source sends `flow / particleAreaM2` a second, a
+  spill the same. Why: everything that counts particles (a body's share of a stream, the cap, the look's density)
+  stands for volume only if every particle is the same amount.
+- **A particle liquid's rest spacing comes from the particle's area, not from the neighbour radius.** Symptom: the
+  dragon's stream sprayed into a band 5.5 m wide, and a fighter under a full stream burned at 28 stacks a second instead
+  of 120. Neighbours pushed apart below half the neighbour radius (0.35 m), but a stream of 60 particles a second
+  falling at 15 m/s spaces them 0.25 m apart, so the column was always "crowded", and every push became speed (the step
+  takes a particle's speed from how far it moved). Rule: particles rest √`particleAreaM2` apart (0.22 m for lava): a
+  falling stream is sparser than that and cohesion holds it as a column; `LiquidNumbers` refuses an area whose spacing
+  is not well inside the neighbour radius. Why: in a position-based step, a too-wide rest distance pumps energy in
+  every tick.
+- **A spill running along a floor climbs a step one cell high; a particle set on a step or out of the ground is not
+  launched.** Symptom: the haunted tree's root mound (one cell high on the Hollow Yard's dais) dammed the spill: 260
+  particles piled behind it, none reached the west channel, and the particle cap bit (11 m² went straight to a pool).
+  Rule: `LiquidWorld.Climbs` sets a running particle on top of a one-cell wall in its way, and a particle the terrain
+  lifts keeps no upward speed from the lift. A particle at rest outside every pool goes to the nearest basin on its way
+  (a spill's, ahead of it), never back to the basin that spilled it. Why: a true dam would flood the whole east half to
+  h 1 before topping the mound, against the owner's sequence and cap; the push of the lava behind carries it over a
+  low step. And the speed is taken from the move, so a one-tick lift of 64 px would otherwise fire it up at the speed
+  clamp.
+- **Building a map: a new object goes at the end of its function.** Symptom: placing the yard's three basins in the
+  middle of `hollow_yard` renumbered the auto-ids of every object placed after them (o25 became o28 …): a map diff of
+  dozens of lines for three markers. Rule: in `build_kh_redo.py` (or any builder whose `m.place` numbers objects in
+  order), add new objects after the existing ones, or give them an `oid`. Why: an object's id is how the editor, the
+  checks and the run's saves name it.
+- **A capture is the window's pixels; `GetViewportRect()` is the project's size.** Symptom: LiquidCheck's whole-yard
+  pictures showed only the top-left corner of the map, zoomed: the camera's fit and the cut were reckoned in the
+  viewport's rect (1152 × 648, the project's size under its stretch), but `GetViewport().GetTexture().GetImage()` at
+  `--resolution 1920x1080` is 1920 × 1080. Rule: cut a capture in the image's own pixels, scaling by
+  `image.GetWidth() / GetViewportRect().Size.X`. Why: under a stretch mode the camera lives in the project's size and
+  the render in the window's.
+- **A constant on a `Node2D` subclass does not take a property's name.** Symptom: CS0108, `LiquidView.Scale` hid
+  `Node2D.Scale`. Rule: name a class's own constant for what it is (`PictureScale`). Why: a hidden member compiles with
+  a warning, and inside the class `Scale` then reads as the constant, not the node's scale (CLAUDE.md: don't shadow
+  inherited members).
+
 ### A thing in the dictionary has a numeric file — one caveat (v0.17.28, the `kh-art` session: the dragon entered)
 
 - **A map behaviour's balance numbers do not live in its object kind.** Symptom: the mechanism dragon could not be

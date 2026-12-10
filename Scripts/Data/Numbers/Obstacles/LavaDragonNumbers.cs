@@ -24,7 +24,8 @@ public sealed class LavaDragonNumbers : BalanceFile, IValidated
         if (Tail.RestSec < 0f) yield return $"tail.restSec {Tail.RestSec} cannot be under 0";
         if (Tail.TurnSec <= 0f || Tail.TurnSec > Tail.StepSec) yield return "tail.turnSec must be above 0 and no longer than a step";
         if (Blow.GapSec < 0f) yield return $"blow.gapSec {Blow.GapSec} cannot be under 0";
-        if (Pour.FallMps <= 0f || Pour.BurnWidthM <= 0f) yield return "pour: the fall's speed and the burn's width must be above 0";
+        if (string.IsNullOrEmpty(Pour.Liquid)) yield return "pour.liquid must name a liquid (Data/Balance/Liquids/)";
+        if (Pour.FlowM2PerSec <= 0f || Pour.SpoutMps < 0f) yield return "pour: its flow must be above 0 and its spout's speed not under 0";
     }
 }
 
@@ -49,9 +50,15 @@ public sealed class DragonBlowNumbers
     public required float GapSec { get; init; }
 }
 
-/// <summary>The pour, until the liquids are built: the fall's speed and the width of the burn under its jaws.</summary>
+/// <summary>The pour (Liquids.gdd §7): which liquid, how much a second, and how it leaves the jaws.</summary>
 public sealed class DragonPourNumbers
 {
-    public required float FallMps { get; init; }
-    public required float BurnWidthM { get; init; }
+    /// <summary>The liquid it pours: a file under <c>Data/Balance/Liquids/</c>.</summary>
+    public required string Liquid { get; init; }
+    /// <summary>Square metres of the yard's section it pours a second.</summary>
+    public required float FlowM2PerSec { get; init; }
+    /// <summary>How fast the stream leaves its jaws.</summary>
+    public required float SpoutMps { get; init; }
+    /// <summary>How far below the way its head faces the stream leaves.</summary>
+    public required float SpoutDeg { get; init; }
 }

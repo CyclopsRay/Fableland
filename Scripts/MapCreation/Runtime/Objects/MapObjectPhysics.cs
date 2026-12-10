@@ -29,6 +29,8 @@ public sealed class MapObjectBuild
     /// <summary>§8: the behaviour nodes built (≤ 12 per map, §14), and §9: the event runners.</summary>
     public readonly List<Node> Behaviours = new();
     public readonly List<MapEventRunner> Events = new();
+    /// <summary>The map's liquids (Liquids.gdd), or null on a map with none.</summary>
+    public Fableland.Liquids.LiquidWorld Liquids;
 
     /// <summary>§6: the hiding zones built (screens and sky cover).</summary>
     public int HidingZones;
@@ -55,6 +57,9 @@ public static class MapObjectPhysics
     {
         var result = new MapObjectBuild();
         if (document?.Layers == null || physics == null) return result;
+
+        // Liquids.gdd: the map's liquids first, so that a behaviour that pours finds them.
+        result.Liquids = MapLiquids.Build(document, physics, motion, fight, logTag);
 
         foreach (MapLayerData layer in document.Layers)
         {
@@ -89,7 +94,7 @@ public static class MapObjectPhysics
                 if (battlefield && kind.Behaviours is { Count: > 0 })
                     foreach (BehaviourDef def in kind.Behaviours)
                     {
-                        var bctx = new MapBehaviourContext { Object = o, Kind = kind, Def = def, Physics = physics, Hazards = hazards, LogTag = logTag, Motion = motion, Fight = fight };
+                        var bctx = new MapBehaviourContext { Object = o, Kind = kind, Def = def, Physics = physics, Hazards = hazards, LogTag = logTag, Motion = motion, Fight = fight, Liquids = result.Liquids };
                         bctx.Built.AddRange(ctx.RootBuilt);
                         bctx.Shapes.AddRange(ctx.RootShapes);
                         Node behaviour = MapBehaviourRegistry.Create(bctx);
@@ -360,6 +365,7 @@ public static class MapObjectPhysics
                 result.LevelGoalFor.Add(GoalModes(o));
                 result.LevelGoalAnchors.Add(anchor);
                 break;
+            case ObjectMarkers.Basin: break;     // read by MapLiquids, before the objects
             case ObjectMarkers.Perch:
                 result.LevelGoalSpawns.Add(point);
                 result.LevelGoalFor.Add(new[] { CombatMapGoals.Boss });

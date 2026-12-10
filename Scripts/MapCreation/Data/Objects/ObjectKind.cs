@@ -75,7 +75,7 @@ public sealed class ObjectKind
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Greybox { get; set; }
 
-    /// <summary>For a marker kind: spawn · respawn · nest · goal · perch (<see cref="ObjectMarkers"/>).
+    /// <summary>For a marker kind: spawn · respawn · nest · goal · perch · basin (<see cref="ObjectMarkers"/>).
     /// Its gameplay point is the socket named <see cref="ObjectMarkers.PointSocket"/>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string Marker { get; set; }
@@ -444,6 +444,8 @@ public static class ObjectMarkers
     public const string Nest = "nest";
     public const string Goal = "goal";
     public const string Perch = "perch";
+    /// <summary>A basin a liquid fills (Liquids.gdd §5): its pivot is the west end of its bed.</summary>
+    public const string Basin = "basin";
 
     public const string PointSocket = "point";
 
@@ -451,8 +453,14 @@ public static class ObjectMarkers
     public const string PropFoe = "foe";        // nest: crab · gull (empty = any)
     public const string PropFor = "for";        // goal: comma list of map goals (claim, protect, destroy); empty = all
     public const string PropOrder = "order";    // perch: 1, 2, … (the boss opens on the farthest)
+    public const string PropLiquid = "liquid";  // basin: the liquid it holds (a file under Data/Balance/Liquids/)
+    public const string PropWidth = "w";        // basin: its width east of its pivot, metres
+    public const string PropDepth = "depth";    // basin: its rim over its bed, metres
+    public const string PropSpill = "spill";    // basin: the basin it spills into over its rim (an object id)
+    public const string PropSide = "side";      // basin: the rim it spills over: west · east
+    public const string PropOver = "over";      // basin: comma list of the basins it lies over (it fills once they are full)
 
-    public static readonly string[] All = { Spawn, Respawn, Nest, Goal, Perch };
+    public static readonly string[] All = { Spawn, Respawn, Nest, Goal, Perch, Basin };
 
     public static bool IsKnown(string marker) => System.Array.IndexOf(All, marker) >= 0;
 }

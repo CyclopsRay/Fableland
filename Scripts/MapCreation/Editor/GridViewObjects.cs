@@ -225,6 +225,7 @@ public partial class GridView
             ObjectMarkers.Respawn => new Color("9AD0FF"),
             ObjectMarkers.Nest => new Color("FF7A6B"),
             ObjectMarkers.Perch => new Color("FFB347"),
+            ObjectMarkers.Basin => new Color("FF7A1C"),
             _ => new Color("FFE15A"),
         };
         color.A *= alpha;
@@ -232,7 +233,7 @@ public partial class GridView
         DrawLine(feet, point, color, 2f);
         DrawCircle(point, r, new Color(0f, 0f, 0f, 0.55f * alpha));
         DrawArc(point, r, 0f, Mathf.Tau, 24, color, 2f);
-        string letter = kind.Marker switch { ObjectMarkers.Spawn => "S", ObjectMarkers.Respawn => "R", ObjectMarkers.Nest => "N", ObjectMarkers.Perch => "P", _ => "G" };
+        string letter = kind.Marker switch { ObjectMarkers.Spawn => "S", ObjectMarkers.Respawn => "R", ObjectMarkers.Nest => "N", ObjectMarkers.Perch => "P", ObjectMarkers.Basin => "B", _ => "G" };
         Font font = ThemeDB.FallbackFont;
         int size = (int)Mathf.Max(10f, r * 1.2f);
         Vector2 ext = font.GetStringSize(letter, HorizontalAlignment.Left, -1, size);

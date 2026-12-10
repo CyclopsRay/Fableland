@@ -1,0 +1,20 @@
+{
+  "id": "core.basin",
+  "displayName": "Basin",
+  "realm": "core",
+  "category": "marker",
+  "colliders": [],
+  "sockets": [
+    {
+      "name": "point",
+      "at": [
+        0,
+        -64
+      ]
+    }
+  ],
+  "marker": "basin",
+  "provenance": {
+    "note": "A basin a liquid fills (Liquids.gdd §5). The pivot is the WEST end of its bed. Props: liquid = Lava (a file under Data/Balance/Liquids/); w = its width east of the pivot, m; depth = its rim over its bed, m; spill = the basin it spills into over its rim; side = west | east (the rim it spills over); over = comma list of the basins it lies over (it fills once they are full; its rim is then the cap)."
+  }
+}

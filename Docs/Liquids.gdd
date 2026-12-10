@@ -1,0 +1,232 @@
+# Liquids — GDD (v0.18)
+
+A liquid is one identity in two states. **Moving**, it is a stream of gameplay particles that burns and carries whatever
+it touches. **At rest in a basin**, it is a pool, a thick soft volume that a fighter wades in. The two states are joined
+by volume. v0.18 builds lava, on the Hollow Yard (H1, `KingdomOfHorrorMaps.gdd` §3b); the Mire's water moves to the same
+system later. The technical law is T00 (layers), T40 (budgets) and T60 (the numeric file). The code is in
+`Scripts/Gameplay/World/Liquids/` (gameplay), `Scripts/MapCreation/Runtime/Objects/MapLiquids.cs` (the map's side) and
+`Scripts/Presentation/Liquids/` (the look).
+
+## 1. The owner's decisions (2026-12-10)
+
+> "Suppose that we want 2 kinds of liquids, one is flooding liquids, one is static liquids. Static liquids can be
+> regarded as soft volumn, yet flooding liquids usually add buff (or a delta v, damage, or both) on contact. Also their
+> visual effects are also different. Take this map as an example … After this, we'll push the version to 0.18".
+
+On the lead's proposal (`Docs/_handoff/kh-art.md` §9): "这四点都挺好的", "数值都先按这个做吧". The four points:
+
+1. The lava drains when the pour stops.
+2. A pool is a thick soft volume a fighter wades in, burning while in it.
+3. It takes about 25 s from the first pour until the lower floor is flooded.
+4. v0.18 does lava only.
+
+The owner then replaced the proposal's ribbon:
+
+> "我觉得粒子模拟就挺好的，为啥还要加一条条带呢？我们可以像小鳄鱼爱洗澡那种，给粒子加上毛毛的边和拖尾，视觉上还是液体的感觉。然后粒子之间
+> 比较近的话就融合成一起。研究一下小鳄鱼爱洗澡怎么搞的。然后不同的液体凝滞力（也许有更学术的叫法，就是粘度）不同，颜色和光泽不同，导致视觉效果不同。"
+
+So the look is **particles only**: fuzzy edges, trails, and near particles fused. Viscosity, colour and gloss come from
+the liquid's file.
+
+## 2. How Where's My Water? does it (research, 2026-12-10)
+
+- The game's own engine is not public. Its liquid is simple physics particles (Box2D circles), not a fluid solver.
+  Full SPH or Navier–Stokes is overkill for a routing puzzle (Phaser's WMW-style tutorial).
+- **The look is the trick ("metaballs").** Each particle is drawn into a separate offscreen picture as a soft blob,
+  blurred or with a soft falloff, added together. The picture is then thresholded: where the sum passes a level it is
+  liquid. Blobs near each other sum over the threshold between them, so they fuse, and the edge is soft. The drawn
+  radius is about twice the physical one.
+- Sources: E. Feronato, "Simulating mud/slime with Box2D, bitmaps and filters" (emanueleferonato.com, 2012-05-16: balls
+  drawn on their own bitmap, blur, threshold; about 200 balls); Feronato, "Where's my water Flash + Box2D demo"
+  (2013-07-24); Defold forum, "Fluid simulation 2D – metaballs" (a falloff sprite added into a render target, then a
+  threshold shader); Grace Jacob's WMW2 replication (Box2D static and dynamic particles). A StackOverflow answer
+  (10196239) was blocked by Cloudflare; its search snippet says the same: "a form of metaballs rendering".
+
+## 3. A liquid is a numeric file
+
+`Data/Balance/Liquids/<Id>.json` (T60), read by `LiquidNumbers`, with a row in `BalanceRegistry.Liquids`. **A second
+liquid is a second file and a registry row: no code.** Four sections:
+
+| Section | Keys | What they are |
+|---|---|---|
+| `sim` | `gravityMult`, `fallMps`, `viscosityPerSec`, `runMps`, `particleRadiusM`, `neighbourRadiusM`, `cohesionShare`, `particleAreaM2`, `spreadMps`, `settleSec`, `lifeSec` | How a particle moves (§4). `viscosityPerSec` is the owner's 凝滞力. |
+| `flood` | `fullParticles`, `tickSec`, `fireStack`, `damage`, `carryShare`, `carryMaxMps` | What a stream does to a body on contact (§4.3). |
+| `still` | `stagnationShare`, `gravityShare`, `sinkMps`, `dragMult`, `tickSec`, `fireStack`, `damage`, `drainM2PerSec` | The pool: its soft volume, its status, its drain (§5). |
+| `look` | `color`, `deepColor`, `glowColor`, `blobRadiusM`, `trailSec`, `thresholdShare`, `edgeShare`, `fringeShare`, `glossShare`, `glowShare`, `crustShare`, `flowMps`, `waveM` | How it is drawn (§7). |
+
+Lava, at today's numbers:
+
+- It falls at 0.6 of the game's gravity, no faster than 15 m/s, with viscosity 4/s.
+- A particle carries 0.05 m²: the dragon's 3 m²/s is 60 particles a second.
+- A full stream (6 particles on a body) burns like today's lava column: 30 fire stacks every 0.25 s, no damage, no shove.
+  It carries the body at half the stream's speed, at most 8 m/s.
+- A pool burns at the same rate and drains at 1.5 m²/s, half the pour (the lead's suggestion).
+
+Units: a liquid's amount is an **area**, m², because the game is 2D. A key that ends in `Sec`, such as `flowM2PerSec`
+and `drainM2PerSec`, is read as seconds by `BalanceRules` (≥ 0). That is harmless.
+
+## 4. Moving: a stream of particles
+
+`LiquidWorld` (Gameplay layer: it knows nothing of maps; it is handed a terrain and the basins). It is stepped on the
+physics tick, keeps a pool of structs (`LiquidDrop`), allocates nothing per tick, and is deterministic from its
+`DetRandom`.
+
+### 4.1 A particle
+
+- **Forces.** Each particle falls under the liquid's gravity. Neighbours closer than `neighbourRadiusM` share one speed
+  by `viscosityPerSec` (XSPH viscosity).
+- **Spacing.** At rest, particles lie √`particleAreaM2` apart. Closer than that, they push apart; farther, up to the
+  neighbour radius, they pull together by `cohesionShare`. A falling stream is sparser than rest, so it holds together
+  as a column instead of spraying (KNOWLEDGE v0.17.30).
+- **Runs.** A spill runs along a floor at `runMps`. A fall that lands slows by its viscosity and settles.
+
+### 4.2 The terrain
+
+The map's ground cells, and nothing else. Outside the map to the west and the east is wall; under it is ground. A
+particle lands on a floor, stops at a wall or a ceiling, and is lifted out if its neighbours push it into the ground. **A
+spill climbs a step one cell high**, because the lava behind pushes it over, for example the tree's roots on the Hollow
+Yard's dais. Object colliders and slopes are not seen by the liquid (§10).
+
+### 4.3 On a body (the `flood` section)
+
+- **Who.** Fighters and foes. A foe with `FeelsTheMap == false`, the soul, is untouched.
+- **How much.** The share of the stream on a body is the particles on it over `fullParticles`, at most 1.
+- **The burn.** On first contact the body takes `share × fireStack` (and damage) at once. After that the share is summed
+  and delivered every `tickSec`. A full stream is today's lava column, 120 stacks a second; a stream a tenth as thick
+  burns in proportion (LiquidCheck measures 117 and 18).
+- **The carry.** The body is carried at the stream's mean speed × `carryShare` × share, at most `carryMaxMps`, through
+  `SetContinuousExternalVelocity("liquid.<Id>", v)`. It is cleared when the stream leaves the body.
+- **The cue.** Each delivery raises the hazard cue `hazard`/`tick`, tagged with the liquid (`lava`).
+
+## 5. At rest: basins and pools
+
+### 5.1 How a map marks a basin
+
+A map marks basins with the marker kind `core.basin`, whose pivot is the west end of its bed. Its props:
+
+| Prop | Meaning |
+|---|---|
+| `liquid` | The liquid it holds (Lava if left out). |
+| `w`, `depth` | Its width and its depth in metres. |
+| `spill`, `side` | The basin it spills into, and on which side (`west` or `east`). |
+| `over` | The basins it lies over. |
+
+### 5.2 Level, overflow and drain
+
+- **Level.** A basin's level is its volume over its width.
+- **Overflow.** Lava that does not fit goes on by this rule, in order:
+  1. Into the basin over it, once every basin under that one is full; then the pool is one surface.
+  2. Else over its rim as a new stream toward its `spill` basin.
+  3. Else into a basin beside it under the same cover.
+  4. Else it is lost over the cap.
+
+  The top basin's rim is the cap.
+- **Drain.** While no source of the liquid pours, its pools drain at `drainM2PerSec`. The basins over others go first,
+  the highest first. Then the rest fall together in proportion to their widths, so they stay level with each other.
+
+### 5.3 The pool
+
+A pool is a `SoftVolume` as deep as its level, tuned by `still` (stagnation, gravity, sink speed, drag). It is waded
+in, not stood on. A body in it takes `still.fireStack` (and damage) on entering and every `tickSec` after.
+
+## 6. Joining the two, and the cap
+
+- **Into a pool.** A particle that reaches a pool's surface (or an empty basin's bed) gives the basin its volume and is
+  gone.
+- **At rest elsewhere.** A particle at rest outside every pool for `settleSec`, or alive for `lifeSec`, gives its volume
+  to the nearest basin that lies under no other. A spill's goes to the nearest one on its way, never back.
+- **The cap.** At most `LiquidWorld.MaxDrops` = 320 particles are alive. Past the cap, a source's lava goes straight to
+  the pool under it (counted as `Shortcut`).
+- **Volume is conserved:** `Poured = InBasins + InFlight + Drained + Lost` (`LiquidWorld.LedgerOf`).
+
+A source is anything that calls `LiquidWorld.AddSource(liquid, at, velocity, flowM2PerSec)` and `SetSourceOn`. In v0.18
+there is one: **the Lava Dragon's jaws** (`attach:spout`), on while it pours (`LavaDragonBehaviour.PourChanged`). Its
+numbers are in `Data/Balance/Obstacles/LavaDragon.json`, section `pour`:
+
+- `liquid`: Lava;
+- `flowM2PerSec`: 3;
+- `spoutMps`: 2.5;
+- `spoutDeg`: 35.
+
+The placeholder `DragonPour` and its hazard column are gone. A map with a source or a basin gets a `LiquidWorld` (and
+its view) from `MapLiquids.Build`, which runs on the fight's clock (`MapObjectMotion.Running`), as the plants do.
+
+## 7. The look: particles only
+
+`LiquidView` (Presentation) only reads the world. Presentation never changes play. Each liquid gets one offscreen
+picture of the map, at a quarter of the map's pixels:
+
+1. **Particles.** Each particle is drawn as a soft round blob, `blobRadiusM`, added together. Behind it, a trail is
+   stretched along its speed (`trailSec`).
+2. **Pools.** Each pool is drawn into the same picture as a block up to its level, with a soft top. So a stream melts
+   into its pool.
+3. **A shader reads the picture.**
+   - Where the sum passes `thresholdShare` (± `edgeShare`), it is liquid: `color`, a `deepColor` core, a gloss where
+     the surface faces the light (`glossShare`, from the picture's slope), and its own glow (`glowShare`).
+   - On a pool, a crust drifts at `flowMps` (`crustShare`).
+   - Just under the threshold is a fuzzy fringe of the glow (`fringeShare`): the owner's 毛毛的边.
+   - The whole is stirred by live noise of `waveM`.
+
+The picture is redrawn only while particles of the liquid move or a level changes (T40: no unconditional redraw). The
+liquid is drawn in front of the fighters, at z 2: a body wades into a pool, and the stream falls over it.
+
+**How liquids differ:** a viscous liquid moves as one body because its particles share their speed. Its colour, gloss,
+glow and crust come from its own `look`.
+
+## 8. The Hollow Yard (H1)
+
+The map's basins (`Tools/realm_maps/build_kh_redo.py`, `hollow_yard`):
+
+| Basin | Where | Volume | Joins |
+|---|---|---|---|
+| `east_channel` | x 25–34 m, bed h −4, rim h 0 | 36 m² | Spills west across the dais into the west channel. |
+| `west_channel` | x 9–13 m, same depth | 16 m² | |
+| `lower_floor` | x 0–42 m, from h 0 to a cap 0.6 m over it | 25.2 m² | Lies over both channels. |
+
+The dragon pours into the east channel once its tail reaches its rightmost, 8 s into the fight. Measured by LiquidCheck
+at 3 m²/s:
+
+| Moment | Time from the first pour |
+|---|---|
+| The east channel is full | 13.1 s |
+| The west channel is full | 20.4 s |
+| The lower floor is at its cap | 26.8 s (the owner's "about 25 s") |
+
+On the way, the spill rolls over the tree's roots (§4.2). Struck back off its rightmost, the dragon stops pouring. The
+lower floor drains in 17.8 s, then both channels fall together, and the yard is dry 52.4 s after the pour stopped.
+
+**The yard starts dry, so the reach model (KhMapsCheck) is unchanged.** If a map ever starts wet, its reach model must
+learn the pools.
+
+## 9. Budgets (T40)
+
+| Budget | Measured on the Hollow Yard |
+|---|---|
+| Particles: at most 320 alive (T40 allows 512 in all; an ordinary fight's ambience peaks at 97) | Peak 236; nothing past the cap. |
+| Cost of one tick | 82 µs on average, the slowest about 300 µs. |
+| Garbage | 0 bytes a tick. |
+
+The fused look needed no more particles.
+
+## 10. Limits and next
+
+- **What the liquid sees.** Only tile ground cells: not an object's collider, and not a slope. Today no basin or stream
+  meets either.
+- **The splash.** A pool's soft volume plays the water splash, because its medium is `water`. A lava cue is a follow-up.
+- **The Mire's water** moves to this system later (the owner's point 4).
+
+## 11. Checks
+
+`res://Scenes/Liquids/LiquidCheck.tscn` (`Scripts/MapCreation/Dev/LiquidCheck.cs`), headless. It covers:
+
+- volume conservation;
+- the three stages' times and their order;
+- the spill on the dais;
+- the drain order;
+- the particle cap;
+- no garbage per tick;
+- the same run twice from one seed;
+- contact effects in proportion: the full, thin and jet streams, the pool, a foe, the soul;
+- the yard on the fight's clock and the physics tick.
+
+Run windowed with `-- --shots=DIR`, it saves the yard's telling moments and the frames of a GIF.

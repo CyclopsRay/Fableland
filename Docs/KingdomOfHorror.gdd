@@ -249,7 +249,7 @@ One design of each, at three growth stages, and the growth between them (`Docs/_
   its thickness within limits, and a very thick one (the gate's) is two stems side by side.
 - Its pumpkins, its numbers and everything it does are unchanged.
 
-### 5.7 The mechanism dragon (the Hollow Yard) — *built v0.17.27; what its lava does is not*
+### 5.7 The mechanism dragon (the Hollow Yard) — *built v0.17.27; its lava built v0.18 (`Liquids.gdd`)*
 *The owner (2026-12-10, with a sketch, `Docs/_handoff/kh-art/owner_sketch_hollow_yard.jpg`): "这个龙我希望变成可交互内容，需要
 单独实现。一开始的时候它不会吐岩浆，这个尾巴会慢慢调回来（顺时针），直到现在图上的位置（大概每1s动一次？如果打到最左边，就会停止10s再动，在最右边的
 时候就会开始吐岩浆）然后尾巴回来的时候开始吐岩浆，岩浆会慢慢涨起来，直到末过下面一层地板。这个岩浆的功能先不管，先把机关龙实现就好。这个尾巴从左边打会
@@ -277,10 +277,15 @@ back).
   range, and foes' attacks do not touch them. Left and right are told by the striker's place against the HUB.
 - **A blow at its leftmost does nothing**, and does not start the rest again: the rest is earned by the blow that
   brings it there.
-- **Its lava: only the fall, for now.** While it pours, the lava falls from its jaws to the ground under them: a
-  picture of the first kit's fall, and the game's lava hazard over that column. The lava RISING over the yard's lower
-  floor, and what it does to the fight, is the liquids' work (the owner: particles for a pouring liquid, live noise
-  for a flowing or still one; their plan is to come). The behaviour raises `PourChanged` for it.
+- **Its lava is a liquid (v0.18, `Docs/Liquids.gdd`).** While the dragon pours, its jaws (`attach:spout`) are a source
+  of the map's liquids. The stream is gameplay particles: it burns at today's lava rate in proportion to the particles
+  on a body, and it carries the body along. It falls into the east channel, fills it, spills west across the dais
+  (over the tree's roots) into the west channel, then floods the lower floor to a cap 0.6 m over h 0: 26.8 s from the
+  first pour at 3 m²/s. A pool is a soft volume that a fighter wades in and burns in. Struck back, the dragon stops
+  pouring and the pools drain, the floor first, at 1.5 m²/s. The pour's numbers are the dragon's numeric file, section
+  `pour`: the liquid, `flowM2PerSec` 3, and how the lava leaves the jaws (`spoutMps` 2.5, `spoutDeg` 35); the lava's
+  own numbers are `Data/Balance/Liquids/Lava.json`. The placeholder fall picture and its hazard column are gone; the
+  behaviour still raises `PourChanged`.
 - **Its art** is one sheet in two pieces (`KHF-KH-DRAGON-PARTS`): the dragon without its tail, and the tail, each with
   a toothed hub; the tail is the kind's part `tail`.
 - **Its numbers** (v0.17.28) are its numeric file's, `Data/Balance/Obstacles/LavaDragon.json` (`tail`, `blow`,

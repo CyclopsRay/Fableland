@@ -18,8 +18,11 @@
     "gapSec": 0.15
   },
   "pour": {
-    "_about": "With the tail at its rightmost the dragon pours. Until the liquids are built this is the fall alone: its front runs down at fallMps, and the game's lava burns over a column burnWidthM wide under its jaws.",
-    "fallMps": 30,
-    "burnWidthM": 1
+    "_about": "With the tail at its rightmost the dragon pours its liquid (Liquids.gdd): flowM2PerSec of it a second, as a stream that leaves its jaws at spoutMps, spoutDeg below the way its head faces. The stream fills the yard's channels, spills over the dais and floods the lower floor; what the lava does is the liquid's own file.",
+    "liquid": "Lava",
+    "flowM2PerSec": 3,
+    "_flowNote": "the owner, 2026-12-10: \"数值都先按这个做吧\" — about 3 m2 a second, about 25 s from the first pour to the lower floor flooded",
+    "spoutMps": 2.5,
+    "spoutDeg": 35
   }
 }

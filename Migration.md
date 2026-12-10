@@ -9,6 +9,28 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.30** — **The Hollow Yard's lava is a liquid: a stream of particles, pools in basins, joined by volume**
+  (2026-12-10; the `liquids` session; the owner: "像小鳄鱼爱洗澡那种，给粒子加上毛毛的边和拖尾 … 粒子之间比较近的话就融合成一起").
+  - **Gameplay, `LiquidWorld`** (`Scripts/Gameplay/World/Liquids`):
+    - particles stepped on the physics tick: gravity, viscosity, rest spacing √area, cohesion; ground cells; a spill
+      climbs a one-cell step;
+    - a body takes the `flood` in proportion to the particles on it (fire stacks, carry), the soul nothing;
+    - basins with levels, overflow to a spill or to the basin over them, a cap, and a drain while nothing pours;
+    - a pool is a `SoftVolume` sized to its level.
+  - **Map:** the marker `core.basin` (the editor marks it `B`); `MapLiquids` builds a world for a map with a source or
+    a basin.
+  - **The dragon:** its jaws are a source (`pour.liquid`, `flowM2PerSec`, `spoutMps`, `spoutDeg`); `DragonPour` and its
+    hazard column are gone.
+  - **The look, `LiquidView`:** metaballs, Where's My Water?'s way.
+  - **The Hollow Yard:** three basins (east 36 m², west 16 m², the floor 25.2 m² to a cap 0.6 m over h 0). It starts
+    dry, so its reach model is unchanged.
+  - **Measured:** the stages at 13.1, 20.4 and 26.8 s at 3 m²/s; dry 52.4 s after the pour stops; peak 236 particles
+    of 320; 82 µs a step; 0 bytes a tick.
+  - **Docs:** `Docs/Liquids.gdd` (new; the research with its sources); `KingdomOfHorror.gdd` §5.7;
+    `KingdomOfHorrorMaps.gdd` §3b; `40-QA.md`; CLAUDE.md's verify line; six KNOWLEDGE caveats;
+    `Docs/_handoff/liquids.md` with the pictures sent to the owner (`Docs/_handoff/liquids/`).
+  - **Checks:** build 0 warnings 0 errors; LiquidCheck 42 (new); BalanceCheck 204 (29 files); DictionaryCheck 2411;
+    ObstacleCheck 332; KhMapsCheck 3352; MapContentCheck 5425; RunWalkCheck 2142.
 - **0.17.29** — **A liquid is an identity with a numeric file; the push of v0.17.28 is written down** (2026-12-10; the
   `liquids` session, on the owner's "这四点都挺好的 … 数值都先按这个做吧"). `Data/Balance/Liquids/Lava.json` (`sim`, `flood`,
   `still`, `look`), `LiquidNumbers`, a row in `BalanceRegistry.Liquids`; a second liquid is a second file and a row.

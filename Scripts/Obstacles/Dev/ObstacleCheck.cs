@@ -799,21 +799,21 @@ public partial class ObstacleCheck : Node
         await Seconds(0.5f + dragon.StepSec + 0.2f);
         Expect(dragon.Step == 1, $"dragon: its rest over, its clock moves it again (step {dragon.Step})");
 
-        // At its rightmost it stays, and pours: the game's lava over the fall.
+        // At its rightmost it stays, and pours: its jaws are a source of the map's liquids (Liquids.gdd §7).
+        Expect(dragon.Liquids != null && dragon.Source >= 0 && !dragon.Liquids.SourceOn(dragon.Source),
+            $"dragon: its jaws are a source of the map's liquids, off while it does not pour ({(dragon.Liquids != null ? "liquids built" : "no liquids")}, source {dragon.Source})");
         await Seconds(dragon.StepSec * (dragon.Steps - 1) + 0.3f);
-        Hazard burn = hazards.GetNodeOrNull<Hazard>("dragon_pour");
-        Expect(dragon.Step == dragon.Steps && dragon.Pouring && pours == 1 && burn != null,
-            $"dragon: at its rightmost it pours (step {dragon.Step} of {dragon.Steps}, {pours} pour, its lava {(burn != null ? "laid" : "missing")})");
+        Expect(dragon.Step == dragon.Steps && dragon.Pouring && pours == 1 && dragon.Liquids != null && dragon.Liquids.SourceOn(dragon.Source),
+            $"dragon: at its rightmost it pours (step {dragon.Step} of {dragon.Steps}, {pours} pour)");
         own = dragon.OwnSteps;
         await Seconds(dragon.StepSec * 2f);
         Expect(dragon.Step == dragon.Steps && dragon.OwnSteps == own && dragon.Pouring, "dragon: it stays at its rightmost, pouring");
-        DragonPour pour = host?.GetNodeOrNull<DragonPour>("Pour");
-        Expect(pour != null && pour.On && pour.Showing && pour.HeadPx > 1f, $"dragon: the fall is drawn from its jaws ({(pour != null ? M(pour.HeadPx) : "none")} m)");
+        Expect(dragon.Liquids != null && dragon.Liquids.DropCount > 0, $"dragon: its lava falls from its jaws as a stream ({dragon.Liquids?.DropCount ?? 0} particles)");
 
         // Struck back off its rightmost, it stops pouring, and a step later it pours again.
         dragon.Targets[0].TakeHit(blow, east);
         await Ticks(3);
-        Expect(dragon.Step == dragon.Steps - 1 && !dragon.Pouring && stops == 1 && hazards.GetNodeOrNull<Hazard>("dragon_pour") == null,
+        Expect(dragon.Step == dragon.Steps - 1 && !dragon.Pouring && stops == 1 && !dragon.Liquids.SourceOn(dragon.Source),
             $"dragon: struck off its rightmost it stops pouring (step {dragon.Step}, {stops} stop)");
         await Seconds(dragon.StepSec + 0.2f);
         Expect(dragon.Pouring && pours == 2, $"dragon: one step later it pours again ({pours} pours)");

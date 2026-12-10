@@ -24,6 +24,9 @@ public sealed class MapBehaviourContext
     /// <summary>What the fight told the map (its foe level, a stream), or null outside a fight.</summary>
     public MapFight Fight;
 
+    /// <summary>The map's liquids (Liquids.gdd), or null on a map with none: a behaviour that pours is a source there.</summary>
+    public Fableland.Liquids.LiquidWorld Liquids;
+
     /// <summary>The object's root colliders (world, at rest) and the node each became.</summary>
     public readonly List<(SampledCollider Collider, Node Node)> Built = new();
 

@@ -311,7 +311,10 @@
         {"Id": "o21", "Kind": "core.goal", "X": 2528, "Y": 1600, "Props": {"for": "protect"}},
         {"Id": "o22", "Kind": "core.goal", "X": 396.8, "Y": 742, "Props": {"for": "destroy"}},
         {"Id": "o23", "Kind": "core.goal", "X": 1472, "Y": 1600, "Props": {"for": "destroy"}},
-        {"Id": "o24", "Kind": "core.goal", "X": 2592, "Y": 742, "Props": {"for": "destroy"}}
+        {"Id": "o24", "Kind": "core.goal", "X": 2592, "Y": 742, "Props": {"for": "destroy"}},
+        {"Id": "east_channel", "Kind": "core.basin", "X": 1600, "Y": 1856, "Props": {"liquid": "Lava", "w": "9", "depth": "4", "spill": "west_channel", "side": "west"}},
+        {"Id": "west_channel", "Kind": "core.basin", "X": 576, "Y": 1856, "Props": {"liquid": "Lava", "w": "4", "depth": "4"}},
+        {"Id": "lower_floor", "Kind": "core.basin", "X": 0, "Y": 1600, "Props": {"liquid": "Lava", "w": "42", "depth": "0.6", "over": "east_channel,west_channel"}}
       ]
     }
   ]

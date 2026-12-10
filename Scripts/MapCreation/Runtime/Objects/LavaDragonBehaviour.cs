@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using Fableland.Data;
+using Fableland.Liquids;
 using Fableland.MapCreation.Data;
 
 /// <summary>
@@ -20,13 +21,13 @@ using Fableland.MapCreation.Data;
 ///   tail it covers, and two steps by hits are at least <c>hitGapSec</c> apart.
 /// • Hit all the way to its leftmost it stops there for <c>restSec</c> before its clock moves it again.
 ///
-/// What the lava then DOES — rising over the yard's lower floor — is the liquids' work, not built yet
-/// (the owner: "这个岩浆的功能先不管，先把机关龙实现就好"). Here the pour is a state (<see cref="PourChanged"/>),
-/// a plain picture of the fall from the kind's `attach:spout` socket down to the ground under it, and the
-/// game's lava hazard over that column while it pours.
+/// While it pours, its jaws (the kind's `attach:spout` socket) are a source of the map's liquids (v0.18,
+/// Liquids.gdd §7): a stream of its liquid's particles that burns and carries whoever it touches, fills the
+/// yard's channels and floods its lower floor; struck back, the source stops and the pools drain. Which liquid
+/// and how much a second are its numeric file's (<c>pour</c>).
 ///
 /// How it runs is its numeric file's (<c>Data/Balance/Obstacles/LavaDragon.json</c>, T60); where its hub, its
-/// tail and its jaws are, and the fall's picture, are the kind's (`lava_dragon.object.json`, the behaviour's
+/// tail and its jaws are, are the kind's (`lava_dragon.object.json`, the behaviour's
 /// entry: the art's own measures). Its tail is the kind's part <c>tail</c>, drawn by the map's art; this node
 /// turns it.
 /// </summary>
@@ -37,9 +38,6 @@ public partial class LavaDragonBehaviour : Node
     public const string NumbersPath = LavaDragonNumbers.Path;
     private const string TailPart = "tail";
     private const string SpoutSocket = "attach:spout";
-    private const string LavaScene = "res://Scenes/LavaHazard.tscn";
-    // Engineering, not balance: how far down the ground is looked for, and how often the art is looked for.
-    private const float LookDownM = 80f;
 
     private readonly MapBehaviourContext _ctx;
     private readonly List<DragonTailTarget> _targets = new();
@@ -49,9 +47,8 @@ public partial class LavaDragonBehaviour : Node
     private double _time, _lastHitStep = double.NegativeInfinity;
     private float _clock;
     private Node2D _tail;
-    private DragonPour _pour;
-    private Hazard _burn;
     private bool _artSought;
+    private int _source = -1;
 
     // ── What its file says ────────────────────────────────────────────────────────────────
     public LavaDragonNumbers N { get; private set; }
@@ -81,6 +78,9 @@ public partial class LavaDragonBehaviour : Node
     public IReadOnlyList<DragonTailTarget> Targets => _targets;
     /// <summary>The pour began (true) or stopped (false).</summary>
     public event Action<bool> PourChanged;
+    /// <summary>The map's liquids its jaws pour into, and its source there (−1: none; a map with no liquids).</summary>
+    public LiquidWorld Liquids => _ctx.Liquids;
+    public int Source => _source;
 
     public LavaDragonBehaviour(MapBehaviourContext ctx)
     {
@@ -115,6 +115,16 @@ public partial class LavaDragonBehaviour : Node
         int cells = Mathf.Max(1, Mathf.RoundToInt(Need("tailCells")));
         for (int i = 0; i < cells; i++) AddTarget($"Tail{i}", length * (i + 1f) / cells - radius * 0.5f, radius);
         PlaceTargets();
+
+        // Its jaws: a source of the map's liquids, off until the tail is raised all the way.
+        if (_ctx.Liquids != null)
+        {
+            float down = Mathf.DegToRad(N.Pour.SpoutDeg);
+            var leaving = new Vector2(side * Mathf.Cos(down), Mathf.Sin(down)) * Units.Px(N.Pour.SpoutMps);
+            _source = _ctx.Liquids.AddSource(N.Pour.Liquid, Spout, leaving, N.Pour.FlowM2PerSec);
+            if (_source < 0) GD.PushError($"[{_ctx.LogTag}] {_ctx.Kind.Id}: its pour names a liquid with no numeric file ('{N.Pour.Liquid}').");
+            _ctx.Liquids.SetSourceOn(_source, Pouring);
+        }
         SetPhysicsProcess(true);
     }
 
@@ -222,8 +232,8 @@ public partial class LavaDragonBehaviour : Node
         if (_tail != null && IsInstanceValid(_tail)) _tail.RotationDegrees = ShownDeg;
     }
 
-    /// <summary>The tail and the pour live under the object's art (drawn by the map's visual pass, which a
-    /// headless build may not run): looked for once the tree is whole, again only if the art is replaced.</summary>
+    /// <summary>The tail lives under the object's art (drawn by the map's visual pass, which a headless build
+    /// may not run): looked for once the tree is whole, again only if the art is replaced.</summary>
     private void FindArt()
     {
         _artSought = true;
@@ -231,58 +241,11 @@ public partial class LavaDragonBehaviour : Node
         Node2D host = _ctx.ArtHost(GetTree());
         if (host == null) return;
         _tail = host.GetNodeOrNull<Node2D>("Part_" + TailPart);
-        _pour = host.GetNodeOrNull<DragonPour>("Pour");
-        if (_pour != null) return;
-        string fall = _ctx.Text("fallSprite", null);
-        Texture2D texture = string.IsNullOrEmpty(fall) ? null : ResourceLoader.Load<Texture2D>(fall);
-        if (texture == null) return;
-        float side = _ctx.Object.FlipX ? -1f : 1f;
-        _pour = new DragonPour
-        {
-            Name = "Pour",
-            Texture = texture,
-            WidthPx = Units.Px(Need("fallWidthM")),
-            SpeedPx = Units.Px(N.Pour.FallMps),
-            Position = new Vector2((Spout.X - _ctx.Object.X) * side, Spout.Y - _ctx.Object.Y),
-            On = Pouring,
-        };
-        _pour.LengthPx = FallPx();
-        host.AddChild(_pour);
-    }
-
-    /// <summary>How far the lava falls: from the spout to the ground under it.</summary>
-    private float FallPx()
-    {
-        PhysicsDirectSpaceState2D space = _ctx.Physics?.GetWorld2D()?.DirectSpaceState;
-        float far = Units.Px(LookDownM);
-        if (space == null) return far;
-        var ray = PhysicsRayQueryParameters2D.Create(Spout, Spout + new Vector2(0f, far), 1u << (Units.LayerGround - 1));
-        Godot.Collections.Dictionary hit = space.IntersectRay(ray);
-        return hit.Count > 0 ? Mathf.Max(0f, hit["position"].AsVector2().Y - Spout.Y) : far;
     }
 
     private void SetPouring(bool on)
     {
-        float fall = FallPx();
-        if (_pour != null && IsInstanceValid(_pour))
-        {
-            _pour.LengthPx = fall;
-            _pour.On = on;
-        }
-        if (_burn != null && IsInstanceValid(_burn)) _burn.QueueFree();
-        _burn = null;
-        if (on && fall > 1f && ResourceLoader.Load<PackedScene>(LavaScene)?.Instantiate() is Hazard hazard)
-        {
-            // The game's lava over the column, for as long as it pours. Made new each time: a hazard keeps
-            // the bodies inside it by their leaving, and one switched off would keep burning them.
-            var size = new Vector2(Units.Px(N.Pour.BurnWidthM), fall);
-            hazard.Name = _ctx.Object.Id + "_pour";
-            hazard.ConfigureRuntimeCollision(new[] { (Shape2D)new RectangleShape2D { Size = size } }, new[] { Vector2.Zero },
-                new Rect2(-size * 0.5f, size));
-            hazard.Position = Spout + new Vector2(0f, fall * 0.5f);
-            (_ctx.Hazards ?? _ctx.Physics).AddChild(hazard);
-            _burn = hazard;
-        }
+        _ctx.Liquids?.SetSourceOn(_source, on);
         PourChanged?.Invoke(on);
     }
 }
@@ -334,57 +297,4 @@ public partial class DragonTailTarget : Area2D, IObstacleTarget
     public void SetSilenced(string source, bool on) { }
     public void SetSightLimit(string source, float metres) { }
     public void ClearSightLimit(string source) { }
-}
-
-/// <summary>
-/// The dragon's pour as a picture, until the liquids are built: one strip of the lava fall's tile, repeated
-/// from the spout down. Turned on, its front falls to the ground; turned off, its cut end falls after it.
-/// </summary>
-public partial class DragonPour : Node2D
-{
-    public Texture2D Texture;
-    public float WidthPx, LengthPx, SpeedPx;
-    public bool On;
-    private float _head, _cut, _run;
-
-    /// <summary>How far down its front has come, px.</summary>
-    public float HeadPx => _head;
-    public bool Showing => _head > _cut;
-
-    public override void _Process(double delta)
-    {
-        float dt = (float)delta;
-        if (On)
-        {
-            _cut = 0f;
-            _head = Mathf.Min(LengthPx, _head + SpeedPx * dt);
-        }
-        else if (_head > 0f)
-        {
-            _head = Mathf.Min(LengthPx, _head + SpeedPx * dt);
-            _cut = Mathf.Min(_head, _cut + SpeedPx * dt);
-            if (_cut >= LengthPx) _head = _cut = 0f;
-        }
-        if (!Showing) { if (_run != 0f) { _run = 0f; QueueRedraw(); } return; }
-        _run += SpeedPx * dt;
-        QueueRedraw();
-    }
-
-    public override void _Draw()
-    {
-        if (Texture == null || !Showing || WidthPx <= 0f) return;
-        // The tile keeps its own shape (its width is the stream's) and is laid again and again down the
-        // fall, sliding downward as the lava runs; the first and the last are cut to the stream's ends.
-        float k = Texture.GetWidth() / WidthPx;
-        float tile = Texture.GetHeight() / k;
-        if (tile <= 0f) return;
-        float slide = Mathf.PosMod(_run, tile);
-        for (float y = slide + Mathf.Floor((_cut - slide) / tile) * tile; y < _head; y += tile)
-        {
-            float a = Mathf.Max(y, _cut), b = Mathf.Min(y + tile, _head);
-            if (b <= a) continue;
-            DrawTextureRectRegion(Texture, new Rect2(-WidthPx * 0.5f, a, WidthPx, b - a),
-                new Rect2(0f, (a - y) * k, Texture.GetWidth(), (b - a) * k));
-        }
-    }
 }
