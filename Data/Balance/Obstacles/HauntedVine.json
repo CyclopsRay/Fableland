@@ -15,13 +15,13 @@
     "_burnNote": "The crab's: the design names none, and a burn hurts it like any enemy (kh-vines, 2026-12-04)."
   },
   "growth": {
-    "_about": "The map names a speed (slow, medium, fast); a vine grows along its direction until it meets solid ground or its full length, and never into a body.",
+    "_about": "The map names a speed (slow, medium, fast); a vine grows along its direction until it meets solid ground or its full length, and never into a body. Growing, it is a platform: it strikes nobody, and a fighter of the player's side standing where it grows upward rides its tip (KingdomOfHorror.gdd §5.2, v0.17.27).",
     "slowMps": 0.5,
     "mediumMps": 1.5,
     "fastMps": 4
   },
   "touch": {
-    "_about": "Whoever of the player's side touches it, or is in its way as it grows, is struck and shoved away from it; at most once per cooldownSec on one body. A crab's touch: 18, 8.125 m/s, 0.25 s.",
+    "_about": "Once it has come to rest (its full length, or rock in its way), whoever of the player's side touches it is struck and shoved away from it; at most once per cooldownSec on one body. Growing, it strikes nobody. A crab's touch: 18, 8.125 m/s, 0.25 s.",
     "damage": 15,
     "knockbackMps": 8,
     "stunSec": 0.3,

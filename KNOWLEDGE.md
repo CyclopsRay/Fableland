@@ -200,6 +200,36 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The Hollow Yard to the owner's sketch — six caveats (v0.17.27, the `kh-art` session: plants as platforms, the mechanism dragon)
+
+- **A draw call does not repeat a texture past its edge.** Symptom: the dragon's lava fall showed one tile, 4 m of it,
+  and nothing under it. `DrawTextureRectRegion` was given a source region taller than the texture on an item with
+  `TextureRepeat` enabled; the part past the texture's edge came back empty. Rule: a picture repeated along a length
+  is laid tile by tile, one draw each, the first and the last cut to the ends (`DragonPour._Draw`); or it is a
+  `Sprite2D` with a region. Why: nothing in a headless check shows it; only a picture of the running game did.
+- **A rule zone deals nothing where an object's picture lies.** Symptom: `KhMapsCheck` "seed 0 deals its Vine Zones (0
+  dealt, 0 built)" once the zones were painted under the yard's new walls. `RuleResolver.BuildRealOccupancy` counts
+  every object's art box as taken room, so that a cloud is never dealt over a building. Rule: a thing painted behind
+  the fight whose body blocks nobody is tagged `background` (`ObjectKind.BackgroundTag`) and takes no room; for
+  anything else a zone is painted clear of its whole picture, not only of its colliders.
+- **A map builder's `top_of` answers from the kind's pivot, not from the map's edge.** Symptom: the cage meant to hang
+  under the west wall's broken end hung 5 m west of it, in front of the pier, and every check was green (it was still
+  reachable). Rule: a place on the map comes from what `put_top` RETURNS (the top's west and east ends on the map) or
+  from `placed west end + (east − west)`; `top_of` alone gives lengths and heights. Why: a wrong place that is still
+  walkable passes the reach check; only the picture shows it. Look at the picture before calling a map done.
+- **A body laid inside a solid in the frame that solid is switched off is pushed out of it first.** Symptom: the
+  check's fighter, put on the tree's root right after `CutDown`, stood 1.75 m beside the trunk and was never carried
+  ("the tree carries 0.00 m"). The trunk's shape is disabled deferred; the new body was resolved against it once. Rule:
+  after a cut (or any deferred disable) a check waits before it lays a body where the solid stood.
+- **The realm's reach check refuses a collider it has no word for, on purpose.** Symptom: "dragon is a trigger
+  collider - a greybox here lays ground as tiles". Rule: a new kind of collider on a Kingdom of Horror map is named in
+  `KhMapsCheck.Read` with what a body does about it (a mechanism's trigger: nothing). It fails closed so that a solid
+  object never slips into a map whose ground the check reads as tiles.
+- **Pieces that pin together are painted on one sheet and cut at one scale.** The dragon's body and its tail came
+  from one picture, each with the same toothed hub, so the two hubs are one size at the body's scale and the same
+  paint; the tail is fitted with the body's scale factor, not to a size of its own (`kh_objects.mechanism_dragon`).
+  Two sheets would have given two paints and two sizes.
+
 ### A landmark is painted whole, not assembled — one caveat (v0.17.26, the `kh-art` session: the dragon's viaduct)
 
 - **Modules make a wall; they do not make a building.** Symptom: the owner on the Hollow Yard: "你自己看庭院的这些柱子和

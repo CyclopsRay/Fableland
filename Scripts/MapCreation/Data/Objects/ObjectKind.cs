@@ -57,6 +57,13 @@ public sealed class ObjectKind
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<string> Tags { get; set; }
 
+    /// <summary>The kind tag of a background: a thing painted behind the fight whose body blocks nobody
+    /// (the Hollow Yard's three walls and their dais; only a wall's top is stood on). A rule zone deals in
+    /// front of it (<c>RuleResolver.BuildRealOccupancy</c>).</summary>
+    public const string BackgroundTag = "background";
+
+    [JsonIgnore] public bool IsBackground => Tags != null && Tags.Contains(BackgroundTag);
+
     /// <summary>Tile ids this kind stands in for (§12): a placed object naming one of them —
     /// the tile-kind adapter's id — resolves to this rigged kind instead.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

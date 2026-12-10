@@ -20,14 +20,14 @@
     ],
     "altitude": "Low places: the swamp and the forest floor, passages and gates."
   },
-  "behaviour": "Rooted where the map puts it or where a Vine Zone deals it. When the fight opens it grows from a sprout along its direction until it meets solid ground or its full length, unless the map has it grown already. It never grows into a body: it strikes the one in its way and waits. Nobody walks through it and shots stop on it, but a soul passes through.",
+  "behaviour": "Rooted where the map puts it or where a Vine Zone deals it. When the fight opens it grows from a sprout along its direction until it meets solid ground or its full length, unless the map has it grown already. While it grows it is a platform: it strikes nobody, and one of your side standing where it grows upward rides its tip up. It never grows into a body: anybody else in its way makes it wait. Grown, it is the obstacle. Nobody walks through it and shots stop on it, but a soul passes through.",
   "abilities": [
     {
       "slot": "passive",
       "input": null,
       "name": "Thorns",
       "status": "",
-      "description": "Whoever of your side touches it, or stands in its way as it grows, takes {touch.damage} damage, is shoved {touch.knockbackMps} away and stunned {touch.stunSec}; at most once every {touch.cooldownSec} on one body. It never strikes a foe.",
+      "description": "Once it has stopped growing, whoever of your side touches it takes {touch.damage} damage, is shoved {touch.knockbackMps} away and stunned {touch.stunSec}; at most once every {touch.cooldownSec} on one body. It never strikes a foe.",
       "parts": [],
       "lore": "",
       "labels": [],

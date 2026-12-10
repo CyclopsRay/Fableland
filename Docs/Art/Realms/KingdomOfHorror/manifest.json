@@ -1739,6 +1739,54 @@
    "credits": 0,
    "kept": null,
    "path": "Docs/Art/Realms/KingdomOfHorror/components/KHF-KH-VIADUCT.jpg"
+  },
+  {
+   "file": "KHF-KH-DAIS.jpg",
+   "original": "KHF-KH-DAIS.png",
+   "id": "KHF-KH-DAIS",
+   "world": "KH",
+   "letter": "DAIS",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2541598,
+   "generated": "2026-12-10 05:10",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_b139bac7a0374f90ae7039c53868c938",
+   "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. A broad low stone dais: the plinth that the ruined viaduct in the attached picture stands on, built of the same mismatched slate-violet stone, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank and tuft of moss is painted), no outlines. Seen exactly side-on. ONE long low block of masonry, five times as wide as it is tall, with a perfectly straight level top from end to end, capped with a thin course of flat paving stones dusted with pale yellow-green moss, the lightest thing on the piece. Its two ends are plain upright walls of big stones, straight from the top down to the base: no steps, no ramps, no slopes. Its long front face is the house of a great clockwork: three deep round-arched recesses side by side, and inside each one big rusted iron cogwheels and heavy chains, half in shadow, lit from within by a faint orange glow of lava; between the recesses, squat buttresses carved with dragon claws gripping the stone, and iron rings with a few links of hanging chain. Moss and ivy in the joints, a few chipped stones. It stands on one straight level base line, and its base is as wide as its top. Nothing stands on it and nothing rises above its level top. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0513,
+   "kind": "components",
+   "what": "The dais the dragon's viaduct stands on (the owner's sketch, 2026-12-10: \"中间需要想想给个什么台子\"): one long low block with a level top, the house of the clockwork the dragon's tail winds: cogwheels and chains in its arched recesses.",
+   "input": "KHF-KH-VIADUCT",
+   "credits": 0,
+   "kept": null,
+   "path": "Docs/Art/Realms/KingdomOfHorror/components/KHF-KH-DAIS.jpg"
+  },
+  {
+   "file": "KHF-KH-DRAGON-PARTS.jpg",
+   "original": "KHF-KH-DRAGON-PARTS.png",
+   "id": "KHF-KH-DRAGON-PARTS",
+   "world": "KH",
+   "letter": "PARTS",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2900250,
+   "generated": "2026-12-10 05:10",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_36053722d7d84ec5ae239b65c8ae5d1e",
+   "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. The attached picture shows a great stone dragon. Paint that SAME dragon again, taken apart into TWO separate pieces laid side by side with a wide empty gap between them, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank and tuft of moss is painted), no outlines: the same mismatched slate-violet stone blocks, the same moss, the same thin glowing orange cracks, the same heavy build and the same pose, seen exactly side-on, facing right. On the RIGHT, large, filling two thirds of the picture: the dragon WITHOUT its tail. Everything else is as in the attached picture: crouched on four strong bent legs whose claws grip one straight level base line, a deep barrel chest and big haunches, two big bat wings half folded and rising high above its back, the flat saddle of stone capped with pale yellow-green moss on its back between the wings and the shoulders, the thick arched neck, and the horned head held out in front of its chest and tilted down, its jaws wide open and glowing orange inside. Its eyes are closed: it sleeps. Where its tail was, at the back of its haunches on the far left of the body, its rump ends in a big round stone hub, like the boss of a great clockwork wheel seen face-on: a thick disc bound with a rusty iron ring, a ring of square stone teeth around its rim and a round iron pin in its middle. On the LEFT, smaller, a separate piece: the dragon's TAIL alone, standing upright. A long thick tail of the same stone blocks, with a ridge of spikes along its outer edge and thin glowing orange cracks, rising from its thick root at the bottom, leaning a little to the left and curling over at its top into a hooked tip that points to the left, like a scorpion's tail. At its thick root, at the bottom of the piece, the same round toothed stone hub with its rusty iron ring and iron pin, the same size as the hub on the dragon's rump, so that the tail could be pinned onto the dragon there and turn like the hand of a clock. Nothing pours from the dragon's mouth: no stream and no drip of lava, only the orange glow inside its jaws. The two pieces do not touch or overlap; each is whole, none of it cut off by the edge of the image. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0529,
+   "kind": "components",
+   "what": "The Lava Dragon as a mechanism (the owner, 2026-12-10: \"这个龙我希望变成可交互内容，需要单独实现\"): the same dragon in two pieces, its body without its tail and its tail alone, each with a toothed stone hub where they pin together, so the tail turns by steps like a clock's hand.",
+   "input": "KHF-KH-DRAGON",
+   "credits": 0,
+   "kept": null,
+   "path": "Docs/Art/Realms/KingdomOfHorror/components/KHF-KH-DRAGON-PARTS.jpg"
   }
  ],
  "note": "Every image generated for this realm since the pick. Originals are not in git: Tools/art_originals.py finds one by id."

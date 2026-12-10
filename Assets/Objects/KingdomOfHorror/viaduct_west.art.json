@@ -1,0 +1,63 @@
+{
+ "kind": "kh.dragon_viaduct",
+ "category": "structure",
+ "sprite": "viaduct_west.png",
+ "sizePx": [
+  512,
+  946
+ ],
+ "sizeM": [
+  8.0,
+  14.78
+ ],
+ "pivotPx": [
+  306.5,
+  946.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "oneway",
+   "geometry": "polyline",
+   "points": [
+    [
+     -306.5,
+     -858.0
+    ],
+    [
+     174.8,
+     -858.0
+    ]
+   ],
+   "tags": [
+    "deck"
+   ],
+   "heightM": 13.41
+  }
+ ],
+ "parts": [],
+ "sockets": {},
+ "notes": [
+  "half of the dragon's viaduct, cut at the crown of its arch: the cut edge goes on a map's edge"
+ ],
+ "provenance": {
+  "sheet": "KHF-KH-VIADUCT",
+  "piece": 0,
+  "boxInSheet": [
+   16,
+   280,
+   1135,
+   1314
+  ],
+  "scale": 0.9151,
+  "input": "KHC-KH-CASTLE-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-10 03:51",
+  "usd": 0.063,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. A ruined length of a castle viaduct that once crossed a chasm of lava, standing alone, broken off at both ends, built of the same mismatched slate-violet stone as the castle in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank and tuft of moss is painted), no outlines. Seen exactly side-on. Two tall piers, each ONE unbroken shaft from its wide stepped foot to the springing of the arches (not stacked drums, no caps half-way up), carry three round arches: one whole arch between the two piers, and outside each pier half an arch that reaches out and ends in mid-air in jagged broken stones. Along the top runs one level wall-walk, a straight walking surface capped from end to end with pale yellow-green moss, the lightest thing on the piece, with a low row of battlements behind it. The masonry flows from the piers into the arches and up into the wall as one building: courses of stone that carry through, ivy and moss in the joints, a few fallen-out stones, an iron chain hanging under the middle arch. Warm orange light from lava below glows on the undersides of the arches and up the inner faces of the piers. The two piers stand on one straight level base line. The whole piece is a little taller than it is wide. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_0f4dcbea4f7d4b74aa389bd39fe13662",
+  "pipeline": "Tools/realm_art/kh_objects.py",
+  "note": "half of dragon_viaduct: its columns 512..1024"
+ }
+}

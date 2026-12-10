@@ -160,17 +160,147 @@ def P(name, fit, family=None):                         # a plant that is picture
     return (name, family, "plant", fit, [])
 
 
+# ── the Hollow Yard as the owner drew it (2026-12-10, `Docs/_handoff/kh-art.md` §8) ─────
+# The mechanism dragon's numbers (KingdomOfHorror.gdd §5.7). The owner's: a step a second ("大概每1s动一次"),
+# ten seconds stopped once struck to its leftmost ("就会停止10s再动"). Mine, to tune: how many steps there
+# are and how far one turns (the owner gave a step's time, not their count), and how a hit is counted.
+# A background (`ObjectKind.BackgroundTag`): painted behind the fight, its body blocks nobody, and what a
+# Vine Zone deals stands in front of it. The owner on the walls: "这个背景只有上面是可以踩人的，中间不会挡人".
+BACKGROUND = ["background"]
+DRAGON = {"type": "lavaDragon",
+          "steps": 8, "stepSec": 1.0, "restSec": 10.0, "stepDeg": 13.0,
+          "hitGapSec": 0.15, "turnSec": 0.18,
+          "axisDeg": -74.0, "tailLengthM": 5.0, "tailRadiusM": 1.1, "tailCells": 3, "hubRadiusM": 1.2,
+          "fallSprite": "res://Assets/Sprites/Tiles/KingdomOfHorror/Backdrop/Castle/khc_lavafall.png",
+          "fallWidthM": 2.0, "fallMps": 30.0, "burnWidthM": 1.0}
+
+
+def mechanism_dragon() -> "V.Obj":
+    """The Lava Dragon as a mechanism: `KHF-KH-DRAGON-PARTS` holds the dragon without its tail and its
+    tail alone, each with a toothed hub. The body is the kind's picture (9 m tall; its saddle and its neck
+    are stood on, its jaws carry the spout); the tail is its part `tail`, pinned hub on hub, which the
+    behaviour `lavaDragon` turns by steps. The hub is a trigger that carries the behaviour's numbers."""
+    sid = "KHF-KH-DRAGON-PARTS"
+    rgba = V.sheet(sid)
+    pcs = sorted(V.pieces(rgba, min_px=2500), key=lambda t: int(t[0].sum()))
+    if len(pcs) < 2:
+        raise SystemExit(f"{sid}: {len(pcs)} pieces, wanted the tail and the body")
+    tail_piece, body_piece = pcs[-2], pcs[-1]
+    body, k = V.fit_spec(V.cut(rgba, *body_piece), ("h", 9.0))
+    o = V.Obj("subjects", "lava_dragon", f"{REALM}.lava_dragon", V.clean(body), provenance(sid, body_piece[1], k, 1),
+              category="structure")
+    h, w = o.img.shape[:2]
+    for r in (("flat", "ledge", 0.40, 0.625, 0.505), ("flat", "step", 0.705, 0.80, 0.415),
+              ("socket", "attach:spout", 0.936, 0.733)):
+        apply(o, r)
+    hub = (0.095 * w, 0.675 * h)                         # the iron pin of the hub on its rump
+    radius = DRAGON["hubRadiusM"] * V.PPM
+    o.ellipse("trigger", (hub[0], hub[1], radius, radius), ["hub"], behaviour=dict(DRAGON))
+    crop = V.cut(rgba, *tail_piece)
+    tail = V.clean(V.A.resize(crop, crop.shape[1] * k, crop.shape[0] * k))   # the body's scale: the hubs are one size
+    th, tw = tail.shape[:2]
+    o.parts.append({"name": "tail", "sprite": "lava_dragon_tail.png", "img": tail,
+                    "pivotPx": [round(0.433 * tw, 1), round(0.829 * th, 1)],      # the iron pin of the tail's hub
+                    "at": V.rel([hub], o.pivot)[0],
+                    "provenance": provenance(sid, tail_piece[1], k, 0)})
+    o.notes.append("a mechanism (behaviour lavaDragon): its tail, the part `tail`, turns by steps about the hub; "
+                   "picture but for its saddle and its neck; it pours from the spout when the tail is at its rightmost")
+    return o
+
+
+def viaduct_cuts(whole: "V.Obj", feet_m: float = 1.8) -> list:
+    """Three walls out of the dragon's viaduct (the owner's sketch: "三个这样的背景墙吧，左右分别是半个"), all
+    picture but for the walk:
+      * `viaduct_west`, `viaduct_east`: the viaduct cut down the crown of its arch. `viaduct_west` stands
+        against a map's WEST edge (the picture's east half: its arch runs off the map, its broken end points
+        in), `viaduct_east` against the east edge; the cut edge goes on the map's edge.
+      * `viaduct_mid`: the whole viaduct without the two lowest steps of its piers' feet (`feet_m`), which
+        spread wider than the dais it stands on: what is left of each foot, 4 m wide, stands on the dais."""
+    h, w = whole.img.shape[:2]
+    mid = w // 2
+    deck = next(c for c in whole.colliders if c["role"] == "oneway")
+    y = deck["points"][0][1] + whole.pivot[1]
+    x0, x1 = (min(p[0] for p in deck["points"]) + whole.pivot[0], max(p[0] for p in deck["points"]) + whole.pivot[0])
+    out = []
+    for name, a, b, d0, d1 in (("viaduct_west", mid, w, 0.0, x1 - mid), ("viaduct_east", 0, mid, x0, float(mid))):
+        o = V.Obj("castle", name, f"{REALM}.dragon_viaduct", whole.img[:, a:b].copy(),
+                  dict(whole.prov, note=f"half of dragon_viaduct: its columns {a}..{b}"), category="structure")
+        o.line("oneway", [(d0, y), (d1, y)], ["deck"], heightM=o.height_of(y))
+        o.notes.append("half of the dragon's viaduct, cut at the crown of its arch: the cut edge goes on a map's edge")
+        o.tags = BACKGROUND
+        out.append(o)
+    cut = int(round(feet_m * V.PPM))
+    o = V.Obj("castle", "viaduct_mid", f"{REALM}.dragon_viaduct", whole.img[:h - cut].copy(),
+              dict(whole.prov, note=f"dragon_viaduct without the lowest {cut} px of its feet"), category="structure")
+    o.pivot = (w / 2.0, float(h - cut))
+    o.line("oneway", [(x0, y), (x1, y)], ["deck"], heightM=o.height_of(y))
+    o.notes.append(f"the dragon's viaduct to stand on its dais: the lowest {feet_m} m of its piers' feet are cut away")
+    o.tags = BACKGROUND
+    whole.tags = BACKGROUND
+    out.append(o)
+    return out
+
+
+def dais() -> "V.Obj":
+    """The dais the dragon's viaduct stands on (the owner: "中间需要想想给个什么台子"): the house of the
+    clockwork its tail winds, 4 m tall. Picture: the map lays ground cells behind it, and its level top is
+    their top (sockets `attach:top_west` and `attach:top_east` are its ends)."""
+    import numpy as np
+    sid = "KHF-KH-DAIS"
+    rgba = V.sheet(sid)
+    piece = max(V.pieces(rgba, min_px=2500), key=lambda t: int(t[0].sum()))
+    img, k = V.fit_spec(V.cut(rgba, *piece), ("widetop", 0.8, 4.0))
+    o = V.Obj("castle", "dragon_dais", f"{REALM}.dragon_dais", V.clean(img), provenance(sid, piece[1], k, 0), category="structure")
+    y = V.first_wide_row(o.img, 0.8)
+    xs = np.nonzero(o.img[y + 2, :, 3] > 0.5)[0]
+    o.sockets["attach:top_west"] = V.rel([(float(xs.min()), float(y))], o.pivot)[0]
+    o.sockets["attach:top_east"] = V.rel([(float(xs.max() + 1), float(y))], o.pivot)[0]
+    o.notes.append(f"picture: the map lays ground cells behind it; its level top is {o.height_of(y)} m up and "
+                   f"{round((xs.max() + 1 - xs.min()) / V.PPM, 2)} m long")
+    o.tags = BACKGROUND
+    return o
+
+
+def long_cage(cage: "V.Obj", extra_m: float = 2.5) -> "V.Obj":
+    """The hanging cage on a longer chain (the owner's sketch: a box hung from the end of the west wall):
+    the cage's own picture with a whole number of its chain's links put in, so its roof hangs about
+    `extra_m` lower under its hook. It swings through the same width as the short one."""
+    import math
+    import numpy as np
+    img = cage.img
+    deck = next(c for c in cage.colliders if c["role"] == "oneway")
+    deck_y = deck["points"][0][1] + cage.pivot[1]
+    rows = (img[..., 3] > 0.5).sum(axis=1).astype(float)
+    a, b = 8, int(deck_y) - 30                            # the chain's rows, clear of its top ring and of the roof
+    best, period = -1.0, 0
+    for lag in range(14, (b - a) // 2):
+        u, v = rows[a:b - lag] - rows[a:b].mean(), rows[a + lag:b] - rows[a:b].mean()
+        score = float((u * v).sum() / (math.sqrt(float((u * u).sum()) * float((v * v).sum())) + 1e-9))
+        if score > best + 0.02:                           # the shortest lag that repeats: one pair of links
+            best, period = score, lag
+    count = max(1, round(extra_m * V.PPM / period))
+    y0 = a + (b - a - period) // 2
+    strip = img[y0:y0 + period]
+    longer = np.concatenate([img[:y0]] + [strip] * count + [img[y0:]], axis=0)
+    added = count * period
+    o = V.Obj("roads", "hanging_cage_long", f"{REALM}.hanging_cage", longer,
+              dict(cage.prov, note=f"hanging_cage with {count} more pairs of chain links ({added} px)"),
+              pivot=(longer.shape[1] / 2.0, 0.0), category="platform")
+    xs = [p[0] + cage.pivot[0] for p in deck["points"]]
+    o.line("oneway", [(min(xs), deck_y + added), (max(xs), deck_y + added)], ["deck"], heightM=o.height_of(deck_y + added))
+    swing = cage.motion or {"type": "pendulum", "amplitudeDeg": 16, "periodSec": 3.6}
+    reach = math.sin(math.radians(swing["amplitudeDeg"])) * deck_y
+    o.motion = {"type": "pendulum", "amplitudeDeg": round(math.degrees(math.asin(reach / (deck_y + added))), 1),
+                "periodSec": round(swing["periodSec"] * math.sqrt((deck_y + added) / deck_y), 1)}
+    o.notes.append(f"its roof hangs {o.m(deck_y + added)} m under its hook; it swings as wide as the short cage")
+    return o
+
+
 # ── the five maps' main subjects, and what belongs to them ─────────────────────────────
 def subjects() -> list:
     out = []
-    # The Lava Dragon: a dragon's build, 9 m tall. Its mossy saddle and the mossy top of its neck are
-    # the places to stand (from the neck a jump clears the lava it pours); the lava fall is laid by the
-    # map from the socket at its jaws.
-    out += run_sheet("subjects", "KHF-KH-DRAGON", [
-        ("lava_dragon", None, "structure", ("h", 9.0),
-         [("flat", "ledge", 0.515, 0.705, 0.50), ("flat", "step", 0.76, 0.855, 0.395),
-          ("socket", "attach:spout", 0.93, 0.70),
-          ("note", "picture, but for its saddle and its neck; the lava fall is the map's, from the spout")])])
+    # The Lava Dragon is a mechanism (v0.17.27, `mechanism_dragon`): its body and its tail are two pieces.
+    out.append(mechanism_dragon())
     # The Grinning Gate: 14 m tall, picture; the map lays the wall behind it and its crown is that wall's top.
     out += run_sheet("subjects", "KHF-KH-GATE", [
         ("grinning_gate", None, "structure", ("h", 14.0),
@@ -197,6 +327,7 @@ def roads() -> list:
         ("thorn_bramble", None, "hazard", ("w", 3.0), [("hazard_rect", "thorn", 0.05, 0.15, 0.95, 1.0, SPIKES)]),
         ("rotten_bridge", None, "platform", ("w", 4.0), [("top", "deck", 0.1, 0.9, dict(GIVES_WAY(), smooth=0.3))]),
     ])
+    out.append(long_cage(next(o for o in out if o.name == "hanging_cage")))
     out += run_sheet("roads", "KHC-KH-PLATFORMS", [
         ("mossy_limb", None, "platform", ("w", 10.0), [("top", "ledge", 0.06, 0.94, {"smooth": 0.5})]),
         ("plank_walk", None, "platform", ("w", 10.0), [("top", "deck", 0.01, 0.99, {"smooth": 0.3})]),
@@ -231,6 +362,8 @@ def castle() -> list:
     # called building blocks. Picture, but for its walk.
     out += run_sheet("castle", "KHF-KH-VIADUCT", [
         ("dragon_viaduct", None, "structure", ("w", 16.0), [("flat", "deck", 0.03, 0.97, 0.093)])])
+    out += viaduct_cuts(out[-1])
+    out.append(dais())
     out += run_sheet("castle", "KHC-KH-CASTLE-BRIDGE", [                 # the same pier as picture: a column that holds nothing
         None, D("stone_column", ("h", 5.0), "kh.stone_pier"), None])
     out += run_sheet("castle", "KHC-KH-CASTLE-FIRE", [
@@ -312,6 +445,10 @@ def write_kinds(objs: list) -> None:
         o.write()
         sidecar = OUT / f"{o.name}.art.json"
         kind = objectkit.kind_from_art(sidecar, realm=REALM, realm_dir=REALM_DIR)
+        if getattr(o, "tags", None):                                   # the kind's own tags (a background)
+            prov = kind.pop("provenance")
+            kind["tags"] = list(o.tags)
+            kind["provenance"] = prov
         objectkit.write_kind(str(sidecar).replace(".art.json", ".object.json"), kind)
 
 

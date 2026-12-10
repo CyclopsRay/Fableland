@@ -1,11 +1,12 @@
 # Kingdom of Horror — the Hollow Castle (realm GDD v0.1)
 
-> **Status (v0.17.26, 2026-12-10): the soul, the obstacles and the castle's gatehouse are built (§4–§8); the two worlds
+> **Status (v0.17.27, 2026-12-10): the soul, the obstacles and the castle's gatehouse are built (§4–§8); the two worlds
 > are merged and named by one scheme (§2, §2.1). The art is being redone the Vanilla Kingdom's way after the owner's
 > review of the dressed maps (§10.3; `Docs/_handoff/kh-art.md`): the concepts are painted again, each with one main
 > subject, and a third time in the settled look (HC-C and key B fed in, v0.17.21), waiting for the owner's word; the
 > haunted vine and tree are painted and in the game (§5.6), since v0.17.23 in the settled look. Since v0.17.25 the five maps are the ones edited again from the
-> realm's objects (`KingdomOfHorrorMaps.gdd` §3b).**
+> realm's objects (`KingdomOfHorrorMaps.gdd` §3b). Since v0.17.27 a growing vine or tree is a platform (§5.2), the Lava
+> Dragon is a mechanism (§5.7) and the Hollow Yard is the map the owner drew.**
 > The owner's v0.17 brief and their sixteen answers
 > (`Docs/_handoff/lead/v017_horror_castle.md`; the answers word for word are in §13). Each section says "built vX" once
 > it lands; until then `FOES.gdd`, `MapGDD.md` and the style bible still describe the game as it is.
@@ -191,12 +192,19 @@ It belongs to the map, not to the spawner. **It is not a foe** (the owner: "Soul
 | Set by the map, per vine | root cell · direction (up, down, left, right) · full length 2–12 m · growth speed · thickness 1–3 m · grown or not | |
 | Growth speed | slow **0.5** · medium **1.5** · fast **4** m/s | "each have growing speed" |
 | Health (level 1) | 60, one pool for the whole vine | a crab has 70 |
-| Touch | **15 damage (× ATK) · 8 m/s shove away from it · 0.3 s stun**, at most once per 0.9 s on one body | a crab's touch: 18, 4 m/s, 0.25 s |
+| Touch (once it has come to rest) | **15 damage (× ATK) · 8 m/s shove away from it · 0.3 s stun**, at most once per 0.9 s on one body | a crab's touch: 18, 4 m/s, 0.25 s |
 | Rest before growing back | 8 s | |
 
 - **Growing.** It starts as a sprout when the fight opens, unless the map marks it grown, and grows along its direction
-  until it meets solid ground or its full length. It never grows into a body: a fighter in its way is struck (the touch)
-  and shoved, and it waits.
+  until it meets solid ground or its full length.
+- **Growing, it is a platform** (v0.17.27; the owner: "树和藤蔓都改成只要没有长到最大就可以成为一个platform，这样就可以让玩家
+  跳上去"). It strikes nobody: not the fighter who touches it, not the one in its way. A fighter of the player's side
+  standing where it grows UPWARD rides its tip: lifted with it, tick by tick (a one-way floor overhead is passed
+  through; a ceiling holds them, and the plant waits). Anybody else in its way makes it wait, as before: a foe on its
+  root, a fighter before the tip of a vine that grows sideways or down. It never grows into a body.
+- **Come to rest, it is the obstacle** (its full length, or rock in its way): its touch strikes whoever touches it,
+  the fighter still standing on it first. So a young plant is a lift and a grown one is a toll, and a rider gets off
+  before it is grown. (Until v0.17.26 a growing vine struck the fighter in its way.)
 - **Solid.** Nobody walks through it, fighters or foes, and it stops shots from both sides like ground. A soul passes
   through it. Only the player's side can damage it; it strikes only the player's side — PumpKing too, when he is played
   here.
@@ -207,7 +215,10 @@ It belongs to the map, not to the spawner. **It is not a foe** (the owner: "Soul
 ### 5.3 The haunted tree
 The same obstacle with a tree's body: **tall from the start** (it does not grow; a trunk 2 m wide and 8 m tall blocks
 the way, its crown is only picture), **180 health**, **20 s of rest**, then it rises again over 5 s. Its pumpkins hang
-in its crown. It is the destroyable tree the old Dark Wood brief asked for (TBD #25).
+in its crown. It is the destroyable tree the old Dark Wood brief asked for (TBD #25). **Rising again it is a platform**
+like a growing vine (§5.2): it carries a fighter from its root up its trunk, 8 m in its 5 s, and at its full height it
+strikes them. Cut the gate, wait out its rest, ride it: in the Hollow Yard that is the way from the dais to the
+dragon's wall.
 
 ### 5.4 Skill 1 — Fruit (level 4+)
 A vine that has stood **uncut for 10 s** grows a pumpkin on its body. The pumpkin **ripens for 3 s in plain sight**; cut
@@ -238,6 +249,42 @@ One design of each, at three growth stages, and the growth between them (`Docs/_
   its thickness within limits, and a very thick one (the gate's) is two stems side by side.
 - Its pumpkins, its numbers and everything it does are unchanged.
 
+### 5.7 The mechanism dragon (the Hollow Yard) — *built v0.17.27; what its lava does is not*
+*The owner (2026-12-10, with a sketch, `Docs/_handoff/kh-art/owner_sketch_hollow_yard.jpg`): "这个龙我希望变成可交互内容，需要
+单独实现。一开始的时候它不会吐岩浆，这个尾巴会慢慢调回来（顺时针），直到现在图上的位置（大概每1s动一次？如果打到最左边，就会停止10s再动，在最右边的
+时候就会开始吐岩浆）然后尾巴回来的时候开始吐岩浆，岩浆会慢慢涨起来，直到末过下面一层地板。这个岩浆的功能先不管，先把机关龙实现就好。这个尾巴从左边打会
+往右转一格，从右打会向左转一格。"*
+
+The Lava Dragon is an interactive object of the map (the kind `kh.lava_dragon`, the behaviour `lavaDragon`,
+`Scripts/MapCreation/Runtime/Objects/LavaDragonBehaviour.cs`): no foe, no health. Its tail is the hand of a clockwork,
+pinned to its rump by a toothed hub, and stands at one of nine places, from its LEFTMOST (step 0: turned
+counter-clockwise, lying out behind the dragon) to its RIGHTMOST (step 8: the pose it is painted in, raised over its
+back).
+
+| What | Value | Whose |
+|---|---|---|
+| Its clock | one step clockwise every **1 s** of the fight | the owner's |
+| Struck to its leftmost | it stops there **10 s**, then its clock moves it again | the owner's |
+| A blow | one step away from the striker: from the left of its hub, a step right; from the right, a step left | the owner's |
+| Steps, and a step's turn | **8** steps of **13°** (104° in all: 8 s from its leftmost to the pour) | mine, to tune: the owner gave a step's time, not their count |
+| Blows that count | one attack counts once however many parts of the tail it covers; two steps by blows are at least 0.15 s apart | mine |
+
+- **It starts at its leftmost and pours nothing.** It waits for the map's clock (the arena's countdown), as the plants do.
+- **At its rightmost it stays, and pours**, until it is struck back; a step later it pours again. (Built so: the pour
+  stops while the tail is off its rightmost. The owner has not said.)
+- **What is struck:** its hub and three stretches along the tail, which turn with it. They are targets of the map, as
+  a vine's cells are (§5.1): every attack of the player's side lands, an aim assist passes them over while a foe is in
+  range, and foes' attacks do not touch them. Left and right are told by the striker's place against the HUB.
+- **A blow at its leftmost does nothing**, and does not start the rest again: the rest is earned by the blow that
+  brings it there.
+- **Its lava: only the fall, for now.** While it pours, the lava falls from its jaws to the ground under them: a
+  picture of the first kit's fall, and the game's lava hazard over that column. The lava RISING over the yard's lower
+  floor, and what it does to the fight, is the liquids' work (the owner: particles for a pouring liquid, live noise
+  for a flowing or still one; their plan is to come). The behaviour raises `PourChanged` for it.
+- **Its art** is one sheet in two pieces (`KHF-KH-DRAGON-PARTS`): the dragon without its tail, and the tail, each with
+  a toothed hub; the tail is the kind's part `tail`. Its numbers are the kind's (`lava_dragon.object.json`, written
+  from `Tools/realm_art/kh_objects.py` `DRAGON`), a copy's props over them.
+
 ## 6. Pumpkins — one projectile, two owners — *built v0.17.8*
 *The owner: "reuse what's in Pumpking a Ult code".* The vine's pumpkin **is** the Black Prison's (`PrisonPumpkin`,
 `PumpKing.gdd` Q §4), unchanged for PumpKing: random size (radius 0.25–0.6 m), shot at 9–13 m/s under gravity, bursts on
@@ -261,6 +308,9 @@ come from the same table.
 - **Dealt by a Vine Zone** (a rule zone like the Vanilla Kingdom's Cloud Zone, `MapCreation.gdd` §6), painted over the
   low places: each fight it deals **1 to 3 vines or trees** on roots that have room to grow, with a direction, a length
   and a speed drawn from the node's own stream (slow is common, fast is rare). More at higher node levels.
+- **A zone deals in front of a background** (v0.17.27): the picture of any other object takes room from a zone, so
+  nothing is dealt over a building. A kind tagged `background` (`ObjectKind.BackgroundTag`: the Hollow Yard's three
+  walls and their dais, "这个背景只有上面是可以踩人的，中间不会挡人") takes none: a vine grows in front of it.
 
 ## 8. PumpKing's castle — the boss arena — *built v0.17.8*
 
@@ -372,6 +422,12 @@ castles with no main subject. The lock of §10.1 stays. What changes:
   first is H1 The Hollow Yard, "Cross the lava or ride the dragon"; the owner took its direction ("对，做其余四张") and
   L1, S1, X1 and B1 followed (v0.17.24). On "可以，替换" the drafts took the old maps' places (v0.17.25) and the reach
   check was written for them.
+- **A structure is painted whole, and the Hollow Yard is the owner's sketch (v0.17.26, v0.17.27).** The owner on the
+  yard's wall of bridge sections on stacked columns: "就像是直接把积木铺起来而已"; it became one painted viaduct. Then they
+  drew the map (`kh-art/owner_sketch_hollow_yard.jpg`): three such walls, a half against each edge, the whole one in
+  the middle on a dais ("中间需要想想给个什么台子": a clockwork dais, cogwheels in its arches, painted for it), the dragon
+  on it as a mechanism (§5.7), the tree under its arch, two cages, six points. The half walls are the viaduct's own
+  picture cut at the crown of its arch.
 
 ## 11. Build order
 The owner: code and art side by side; Opus sessions write the code, the lead owns the look.
@@ -388,7 +444,8 @@ Vines and trees are painted since v0.17.20 (§5.6); the soul is still the shape 
 
 ## 12. Checks
 A headless check for the obstacles (growth, blocking, the touch, cutting and growing back, evolution, Fruit and Aim, a
-shot stopped, a soul passing through) and one for the soul (wander, haunt and used up, the scope at levels 2 and 3, Last
+shot stopped, a soul passing through; since v0.17.27 the ride on a growing vine and on the rising tree, and the
+mechanism dragon: its clock, a blow from either side, its rest, its pour) and one for the soul (wander, haunt and used up, the scope at levels 2 and 3, Last
 Breath, Burst, spawning by weight, kill counting). The boss check measures the new castle. The run check plays real runs
 on seven worlds and wakes a save that holds HollowCastle.
 
@@ -421,3 +478,7 @@ on seven worlds and wakes a save that holds HollowCastle.
 | 2026-12-09 | The third round's look will do for assets; many assets are designed again (more detail, right sizes), then the maps are edited again to be harder (§10.3) | the owner: "这次还可以… 但是这不妨碍我们生成assets。我们需要重新设计很多assets，然后重新编辑地图。" |
 | 2026-12-09 | The painter is GPT Image 2.6; $4 in all for the redo | the owner: "就用image2.6吧"; "额度我们增加到4 usd一共" |
 | 2026-12-09 | One vine and one tree, three growth stages each, Rika's growth between them (§5.6) | the owner: "每种东西都要有三个阶段… 使用rika来生成链接三个阶段的精灵图"; "rika的部分你直接跑了就行，测试一下" |
+| 2026-12-10 | A structure bigger than one piece is painted whole; the Hollow Yard's big gate vine is a tree | the owner: "完全没有构成一个有机整体，就像是直接把积木铺起来而已"; "那么大的藤蔓为什么不换成树？" |
+| 2026-12-10 | A vine or a tree that has not grown to its full size is a platform (§5.2) | the owner: "树和藤蔓都改成只要没有长到最大就可以成为一个platform，这样就可以让玩家跳上去" |
+| 2026-12-10 | The Lava Dragon is a mechanism: its tail steps clockwise once a second, a blow turns it a step away, 10 s of rest at its leftmost, it pours at its rightmost; the lava's own work comes later (§5.7) | the owner: "这个龙我希望变成可交互内容，需要单独实现… 这个岩浆的功能先不管，先把机关龙实现就好" |
+| 2026-12-10 | The Hollow Yard is the map the owner drew: three background walls (a half at each edge), a dais under the middle one, six collect points | the owner's sketch; "庭院这个地图就改成三个这样的背景墙吧，左右分别是半个… 这个背景只有上面是可以踩人的，中间不会挡人" |

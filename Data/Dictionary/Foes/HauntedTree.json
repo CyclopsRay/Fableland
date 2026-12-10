@@ -20,14 +20,14 @@
     ],
     "altitude": "The forest floor."
   },
-  "behaviour": "Stands where the map puts it or where a Vine Zone deals it, tall from the start. Nobody walks through its trunk and shots stop on it; it strikes whoever of your side touches it. Its pumpkins hang in its crown.",
+  "behaviour": "Stands where the map puts it or where a Vine Zone deals it, tall from the start. Nobody walks through its trunk and shots stop on it; standing at its full height it strikes whoever of your side touches it. Rising again after it was cut, it strikes nobody and carries the one standing on it up. Its pumpkins hang in its crown.",
   "abilities": [
     {
       "slot": "passive",
       "input": null,
       "name": "Thorns",
       "status": "",
-      "description": "Whoever of your side touches its trunk takes {touch.damage} damage, is shoved {touch.knockbackMps} away and stunned {touch.stunSec}; at most once every {touch.cooldownSec} on one body.",
+      "description": "At its full height, whoever of your side touches its trunk takes {touch.damage} damage, is shoved {touch.knockbackMps} away and stunned {touch.stunSec}; at most once every {touch.cooldownSec} on one body.",
       "parts": [],
       "lore": "",
       "labels": [],

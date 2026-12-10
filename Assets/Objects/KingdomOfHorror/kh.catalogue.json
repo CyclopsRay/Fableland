@@ -56,6 +56,7 @@
         "kh.stone_pier",
         "kh.balcony",
         "kh.dragon_viaduct",
+        "kh.dragon_dais",
         "kh.dragon_spout",
         "kh.dragon_mask",
         "kh.lava_cauldron",
@@ -264,6 +265,22 @@
       "name": "Stone Pier",
       "variants": [
         "kh.stone_column"
+      ]
+    },
+    {
+      "id": "kh.hanging_cage",
+      "name": "Hanging Cage",
+      "variants": [
+        "kh.hanging_cage_long"
+      ]
+    },
+    {
+      "id": "kh.dragon_viaduct",
+      "name": "Dragon Viaduct",
+      "variants": [
+        "kh.viaduct_west",
+        "kh.viaduct_east",
+        "kh.viaduct_mid"
       ]
     }
   ]

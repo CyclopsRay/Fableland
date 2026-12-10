@@ -19,7 +19,10 @@ using Fableland.MapCreation.Runtime;
 /// stump → rest → grows again at the fight's level · evolution · Fruit (10 s, 3 s ripening, 6 s;
 /// cut while ripening, it never fires) · Aim at a standing player · shots of both sides stopped, the
 /// player's hurting it · a body the ground does not hold passes through, and never stops its growth ·
-/// the aim assist's rule · the tree. Exits 0 when everything holds.
+/// the aim assist's rule · the tree · growing, a plant is a platform (it strikes nobody and carries a
+/// fighter up; at its full size it strikes the fighter still on it) · the mechanism dragon (its tail's
+/// clock, a blow from either side, its rest at its leftmost, its pour at its rightmost). Exits 0 when
+/// everything holds.
 /// </summary>
 public partial class ObstacleCheck : Node
 {
@@ -60,6 +63,8 @@ public partial class ObstacleCheck : Node
             await ProbeTree();
             ProbeVineZone();
             await ProbeMapBuild();
+            await ProbePlatform();
+            await ProbeDragon();
         }
         catch (Exception e)
         {
@@ -632,6 +637,188 @@ public partial class ObstacleCheck : Node
             await Ticks(30);
             Expect(gate.Age > age, "map: it lives on once the clock runs");
         }
+        world.QueueFree();
+        hazards.QueueFree();
+        await Ticks(2);
+    }
+
+    // ── 12. Growing, it is a platform (v0.17.27) ────────────────────────────────────────
+
+    /// <summary>Not yet at its full size a plant strikes nobody, and a fighter standing where it grows
+    /// upward rides its tip; come to rest, it strikes the fighter still on it. The tree the same, rising
+    /// again after it was cut.</summary>
+    private async Task ProbePlatform()
+    {
+        Node2D stage = Stage();
+        CharacterController rider = Player(stage, 0f);
+        await Ticks(30);
+        float rest = rider.GlobalPosition.Y;
+        HauntedVine lift = Vine(stage, 0f, 6f, GrowthSpeed.Medium, false, name: "lift");
+        await Ticks(5);
+        _open = true;
+        _hits.Clear();
+        float hp = rider.CurrentHP;
+        await Seconds(2f);
+        float rose = rest - rider.GlobalPosition.Y;
+        Expect(lift.Stage == HauntedObstacle.Phase.Growing && lift.IsPlatform && !lift.Blocked && lift.Carries > 0,
+            $"platform: growing under a fighter it is a platform, and is not held ({lift.Stage}, held {lift.Blocked}, {lift.Carries} ticks carried)");
+        Expect(lift.GrownPx > Units.Px(2.5f) && Mathf.Abs(rose - lift.GrownPx) < Units.Px(0.25f),
+            $"platform: the fighter rides its tip ({M(rose)} m up on a vine {M(lift.GrownPx)} m tall)");
+        Expect(HitsBy(lift, rider).Count == 0 && Mathf.Abs(rider.CurrentHP - hp) < 0.01f,
+            $"platform: growing, it strikes nobody ({HitsBy(lift, rider).Count} blows, {hp - rider.CurrentHP} health lost)");
+        await Seconds(2.6f);
+        Expect(lift.Stage == HauntedObstacle.Phase.Standing && !lift.IsPlatform && HitsBy(lift, rider).Count >= 1,
+            $"platform: at its full size it is the obstacle again, and strikes the fighter still on it ({lift.Stage}, {HitsBy(lift, rider).Count} blows)");
+        rider.QueueFree();
+        await Ticks(2);
+
+        // Pressing on the side of a vine that is still growing: no blow either.
+        CharacterController walker = Player(stage, 18.4f);
+        HauntedVine slow = Vine(stage, 20f, 6f, GrowthSpeed.Slow, false, name: "slow");
+        await Ticks(30);
+        _hits.Clear();
+        Input.ActionPress("move_right");
+        await Seconds(3f);
+        Input.ActionRelease("move_right");
+        Expect(slow.Stage == HauntedObstacle.Phase.Growing && slow.GrownPx > Units.Px(1f) && HitsBy(slow, walker).Count == 0,
+            $"platform: a fighter pressing on a growing vine's side is not struck ({slow.Stage}, {M(slow.GrownPx)} m, {HitsBy(slow, walker).Count} blows)");
+        walker.QueueFree();
+        await Ticks(2);
+
+        // The tree: cut down it rests; rising again it carries a fighter from its root up its trunk.
+        HauntedTree tree = Lay<HauntedTree>(stage, 40f, new ObstacleSpec(), 1, "lift_tree");
+        await Ticks(5);
+        tree.CutDown();
+        await Seconds(0.5f);                                   // its trunk is gone a frame after the cut: a body laid in it sooner is pushed aside
+        CharacterController climber = Player(stage, 40f);
+        await Seconds(0.5f);
+        float ground = climber.GlobalPosition.Y;
+        _hits.Clear();
+        await Seconds(T.Body.RestSec + T.Trunk.RiseSec * 0.8f - 1f);
+        float climbed = ground - climber.GlobalPosition.Y;
+        Expect(tree.Stage == HauntedObstacle.Phase.Growing && climbed > Units.Px(T.Trunk.HeightM * 0.7f) && Mathf.Abs(climbed - tree.GrownPx) < Units.Px(0.25f)
+               && HitsBy(tree, climber).Count == 0,
+            $"platform: the tree, rising again, carries a fighter up its trunk ({M(climbed)} m up, the trunk {M(tree.GrownPx)} m, {HitsBy(tree, climber).Count} blows)");
+        await Seconds(T.Trunk.RiseSec * 0.2f + 0.6f);
+        Expect(tree.Stage == HauntedObstacle.Phase.Standing && HitsBy(tree, climber).Count >= 1,
+            $"platform: the tree at its full height strikes the fighter still on it ({tree.Stage}, {HitsBy(tree, climber).Count} blows)");
+        GD.Print($"  obstacle platform      a growing vine carries a fighter {M(rose)} m in 2 s and strikes nobody · at its full size it strikes · the tree carries {M(climbed)} m");
+        await Strike(stage);
+    }
+
+    // ── 13. The mechanism dragon (v0.17.27) ─────────────────────────────────────────────
+
+    private static TNode FindIn<TNode>(Node root) where TNode : Node
+    {
+        if (root is TNode hit) return hit;
+        foreach (Node child in root.GetChildren())
+            if (FindIn<TNode>(child) is TNode found) return found;
+        return null;
+    }
+
+    /// <summary>The Hollow Yard's dragon (KingdomOfHorror.gdd §5.7): built by the map from its kind, its
+    /// tail turns a step on the map's clock, a blow turns it a step away from the striker, struck to its
+    /// leftmost it rests, and at its rightmost it pours.</summary>
+    private async Task ProbeDragon()
+    {
+        MapDocument doc = MapDocument.CreateNew("Dragon check");
+        MapLayerData field = doc.Layers.Find(l => l.Role == MapLayerData.RoleBattlefield);
+        field.GridW = 40;
+        field.GridH = 30;
+        for (int x = 0; x < 40; x++) field.Tiles.Add(new PlacedTile { DefId = "ground.kh_stone", X = x, Y = 25 });
+        field.Objects = new List<PlacedObject> { new() { Id = "dragon", Kind = "kh.lava_dragon", X = 20f * MapGrid.PixelsPerCell, Y = 25f * MapGrid.PixelsPerCell } };
+        var world = new Node2D { Name = "World" };
+        var hazards = new Node2D { Name = "Hazards" };
+        AddChild(world);
+        AddChild(hazards);
+        CombatMapBuild build = CombatMapRuntime.Build(doc, world, hazards, new MapFight(1, new DetRandom("dragon")));
+        await Ticks(5);
+        LavaDragonBehaviour dragon = FindIn<LavaDragonBehaviour>(world);
+        Expect(dragon != null, "dragon: the map builds the mechanism from the kind kh.lava_dragon");
+        if (dragon == null)
+        {
+            world.QueueFree();
+            hazards.QueueFree();
+            return;
+        }
+        int pours = 0, stops = 0;
+        dragon.PourChanged += on => { if (on) pours++; else stops++; };
+        Expect(dragon.Steps >= 2 && dragon.StepSec > 0f && dragon.RestSec > 0f && dragon.StepDeg > 0f,
+            $"dragon: its numbers are its kind's ({dragon.Steps} steps of {dragon.StepDeg}°, one every {dragon.StepSec} s, {dragon.RestSec} s of rest)");
+        Expect(dragon.Step == 0 && !dragon.Pouring && Mathf.Abs(dragon.ShownDeg + dragon.Steps * dragon.StepDeg) < 0.01f,
+            $"dragon: it starts at its leftmost, pouring nothing (step {dragon.Step}, {dragon.ShownDeg}°)");
+        bool obstacles = dragon.Targets.Count >= 2;
+        foreach (DragonTailTarget target in dragon.Targets)
+            obstacles &= CombatTargets.IsObstacle(target) && target.IsInGroup(CombatTargets.EnemyGroup) && target.TargetId == dragon.GetInstanceId();
+        Expect(obstacles, $"dragon: its hub and its tail are targets of the map, all answering as one ({dragon.Targets.Count})");
+        await Seconds(1.5f);
+        Expect(dragon.Step == 0 && dragon.OwnSteps == 0, "dragon: it waits for the map's clock (the arena's countdown)");
+
+        // Its clock: a step clockwise every stepSec.
+        build.Motion.Start();
+        Vector2 low = dragon.Targets[dragon.Targets.Count - 1].GlobalPosition;
+        await Seconds(dragon.StepSec * 3f + 0.3f);
+        Expect(dragon.Step == 3 && dragon.OwnSteps == 3, $"dragon: three steps in {dragon.StepSec * 3f} s of the fight (step {dragon.Step})");
+        Vector2 turned = dragon.Targets[dragon.Targets.Count - 1].GlobalPosition;
+        Expect(turned.Y < low.Y - Units.Px(0.5f) && Mathf.Abs(dragon.ShownDeg + (dragon.Steps - 3) * dragon.StepDeg) < 0.01f,
+            $"dragon: its tail has turned clockwise, and what is struck turns with it (its tip {M(low.Y - turned.Y)} m higher, {dragon.ShownDeg}°)");
+        Node2D host = null;
+        foreach (Node n in GetTree().GetNodesInGroup(MapObjectArt.ObjectArtGroup))
+            if (n is Node2D candidate && world.IsAncestorOf(candidate) && candidate.Name == "dragon") host = candidate;
+        Node2D tail = host?.GetNodeOrNull<Node2D>("Part_tail");
+        Expect(tail != null && Mathf.Abs(tail.RotationDegrees - dragon.ShownDeg) < 0.01f,
+            $"dragon: the tail the map drew is turned by it ({(tail != null ? tail.RotationDegrees : float.NaN)}° of {dragon.ShownDeg}°)");
+
+        // A blow: one step away from the striker. From the right of its hub, to the left; from the left, to the right.
+        var blow = new HitInfo(10f);
+        Vector2 east = dragon.Hub + new Vector2(Units.Px(2f), 0f), west = dragon.Hub - new Vector2(Units.Px(2f), 0f);
+        int at = dragon.Step;
+        dragon.Targets[0].TakeHit(blow, east);
+        Expect(dragon.Step == at - 1 && dragon.HitSteps == 1, $"dragon: a blow from its right turns it one step left (step {at} → {dragon.Step})");
+        dragon.Targets[1].TakeHit(blow, east);
+        Expect(dragon.Step == at - 1 && dragon.HitsTurnedAway == 1, $"dragon: the same attack on another part of it in the same frame counts once (step {dragon.Step})");
+        await Ticks(2);
+        dragon.Targets[0].TakeHit(blow, east);
+        Expect(dragon.Step == at - 1, $"dragon: a second blow within {dragon.HitGapSec} s does not turn it (step {dragon.Step})");
+        await Seconds(dragon.HitGapSec + 0.05f);
+        at = dragon.Step;
+        dragon.Targets[0].TakeHit(blow, west);
+        Expect(dragon.Step == at + 1, $"dragon: a blow from its left turns it one step right (step {at} → {dragon.Step})");
+
+        // Struck all the way to its leftmost, it stops there for restSec.
+        for (int i = 0; i < dragon.Steps * 3 && dragon.Step > 0; i++)
+        {
+            await Seconds(dragon.HitGapSec + 0.02f);
+            dragon.Targets[0].TakeHit(blow, east);
+        }
+        Expect(dragon.Step == 0 && Mathf.Abs(dragon.RestLeft - dragon.RestSec) < 0.05f,
+            $"dragon: struck to its leftmost it rests {dragon.RestLeft:0.0} s; its kind says {dragon.RestSec}");
+        int own = dragon.OwnSteps;
+        await Seconds(dragon.RestSec - 0.5f);
+        Expect(dragon.Step == 0 && dragon.OwnSteps == own, $"dragon: it does not move in its rest (step {dragon.Step} after {dragon.RestSec - 0.5f} s)");
+        await Seconds(0.5f + dragon.StepSec + 0.2f);
+        Expect(dragon.Step == 1, $"dragon: its rest over, its clock moves it again (step {dragon.Step})");
+
+        // At its rightmost it stays, and pours: the game's lava over the fall.
+        await Seconds(dragon.StepSec * (dragon.Steps - 1) + 0.3f);
+        Hazard burn = hazards.GetNodeOrNull<Hazard>("dragon_pour");
+        Expect(dragon.Step == dragon.Steps && dragon.Pouring && pours == 1 && burn != null,
+            $"dragon: at its rightmost it pours (step {dragon.Step} of {dragon.Steps}, {pours} pour, its lava {(burn != null ? "laid" : "missing")})");
+        own = dragon.OwnSteps;
+        await Seconds(dragon.StepSec * 2f);
+        Expect(dragon.Step == dragon.Steps && dragon.OwnSteps == own && dragon.Pouring, "dragon: it stays at its rightmost, pouring");
+        DragonPour pour = host?.GetNodeOrNull<DragonPour>("Pour");
+        Expect(pour != null && pour.On && pour.Showing && pour.HeadPx > 1f, $"dragon: the fall is drawn from its jaws ({(pour != null ? M(pour.HeadPx) : "none")} m)");
+
+        // Struck back off its rightmost, it stops pouring, and a step later it pours again.
+        dragon.Targets[0].TakeHit(blow, east);
+        await Ticks(3);
+        Expect(dragon.Step == dragon.Steps - 1 && !dragon.Pouring && stops == 1 && hazards.GetNodeOrNull<Hazard>("dragon_pour") == null,
+            $"dragon: struck off its rightmost it stops pouring (step {dragon.Step}, {stops} stop)");
+        await Seconds(dragon.StepSec + 0.2f);
+        Expect(dragon.Pouring && pours == 2, $"dragon: one step later it pours again ({pours} pours)");
+        GD.Print($"  obstacle dragon        {dragon.Steps} steps of {dragon.StepDeg}°, one every {dragon.StepSec} s · a blow turns it a step away from the striker · " +
+                 $"{dragon.RestSec} s of rest at its leftmost · it pours at its rightmost ({pours} pours, {stops} stop)");
         world.QueueFree();
         hazards.QueueFree();
         await Ticks(2);

@@ -41,6 +41,13 @@ def kind(kid: str) -> dict:
     return _kinds[kid]
 
 
+def PIL_size(kid: str):
+    """A kind's picture, px (its sprite is its size: 64 px a metre)."""
+    from PIL import Image
+    with Image.open(KIND_DIR / f"{kid.split('.', 1)[1]}.png") as im:
+        return im.size
+
+
 def top_of(kid: str, tag: str | None = None):
     """A kind's standable top (its first one-way, or the one tagged `tag`): (west end, east end, height),
     metres from the pivot, the height that of its highest point (negative under a hanging pivot)."""
@@ -97,99 +104,103 @@ def quiet_sky(m, spawn):
 # ---------------------------------------------------------------------------- H1
 
 def hollow_yard(m):
-    """H1 The Hollow Yard — "Cross the lava or ride the dragon" (64 x 36 m).
+    """H1 The Hollow Yard, as the owner drew it (2026-12-10, `Docs/_handoff/kh-art/owner_sketch_hollow_yard.jpg`;
+    42 x 30 m, almost one screen).
 
-    The subject: the Lava Dragon, asleep on a length of the wall-walk over the lava channel, pouring
-    its fall of lava off the wall's east end. The wall-walk is BROKEN either side of it.
+    A ruined viaduct crosses the yard in three lengths, background walls all three: only their tops are
+    stood on, their bodies block nobody. A HALF stands against each edge of the map; the WHOLE one stands
+    in the middle on a dais, the Lava Dragon asleep on it, a haunted tree under its arch. Either side of the
+    dais the yard's floor falls 4 m into a dry channel: where the dragon's lava will pour and rise.
 
-    Low road (short, and it costs): from the west yard a hop onto a block of stone in the lava, the low
-    bridge with the gate's vine on it (9 m, thick, fast: cut it), a rotten plank bridge that gives way
-    under you, then through the lava's curtain to a second block and the east yard.
-    High road (open, haunted by souls): up the west tower's hoardings to the wall-walk, over a row of
-    spikes, across a rotten bridge onto the dragon's wall; onto its saddle and its neck, and a jump from
-    the neck clears the lava it pours; or down to a cage swinging on its chain beside the fall.
+    The dragon is a mechanism (`lavaDragon`): its tail turns a step a second toward the place where it
+    pours; a blow turns it a step away from the fighter who struck.
+
+    Low road (short, and it costs): west bank, down the channel and up the dais, the tree under the arch
+    (9 m over the dais: cut it; rising again, it is a platform that carries a fighter up to the dragon's
+    wall), down the east channel under the dragon's jaws, the east bank.
+    High road (open, haunted by souls): a cage on a long chain under the west wall's broken end, the west
+    wall, a jump down onto the dragon's wall beside its tail, its saddle and its neck, a cage on a hook over
+    the east channel, the east wall.
     """
     S = B.STONE
-    B.ground(m, 0, 20, 0, S)                                      # the yard, either side of the channel
-    B.ground(m, 44, 64, 0, S)
-    B.ground(m, 20, 44, -2, S)                                    # the channel's rock bed
-    B.lava(m, 20, 44, -2, -1)                                     # lava, its surface at h -1
-    for x0 in (6, 52):                                            # two towers over their passages (5 m high)
-        B.ground(m, x0, x0 + 4, 15, S, down_to=5)
+    W = m.w
+    BED = -4.0                                                     # the channel's floor: the dais is 4 m tall
+    B.ground(m, 0, W, BED, S)                                      # the yard's bed, from edge to edge
+    B.ground(m, 0, 9, 0, S)                                        # the west bank
+    B.ground(m, 34, W, 0, S)                                       # the east bank
+    T = 13                                                         # the dais's top: x 13-25, twelve cells
+    B.ground(m, T, T + 12, 0, S)
 
-    # --- the high road, west to east
-    for h in (5, 10):
-        put_top(m, "kh.hoarding", 10.2, h)                        # hoardings up the west tower's inner face
-        put_top(m, "kh.hoarding", 47.2, h)                        # and the east tower's
-    put_top(m, "kh.stone_bridge", 10, 15)                         # the wall-walk's west length: x 10-18
-    m.place("kh.iron_spikes", 15.5, 15)                           # a row of spikes on it
-    put_top(m, "kh.rotten_bridge", 18.3, 15)                      # it gives way: x 18.3-21.5
-    WALL_H = 12.0                                                  # the dragon's wall is a ruin of its own, 3 m under the walk
-    v0, v1, _ = top_of("kh.dragon_viaduct")
-    put_top(m, "kh.dragon_viaduct", 38.5 - (v1 - v0), WALL_H)     # ONE building: its piers stand in the lava, its walk ends at x 38.5
-    dragon_x = 34.2
-    m.place("kh.lava_dragon", dragon_x, WALL_H, oid="dragon")     # saddle 4.5 m over the wall, neck 5.4 m
-    spout = next(s["at"] for s in kind("kh.lava_dragon")["sockets"] if s["name"] == "attach:spout")
-    fall_x, fall_h = dragon_x + spout[0] / PX, WALL_H - spout[1] / PX
-    B.lava(m, fall_x - 0.5, fall_x + 0.5, -1, fall_h - 0.4)       # the fall: a burning curtain, wall-top to channel
-    put_top(m, "kh.hanging_cage", 40.6, 13.5, oid="cage")         # a cage swinging on its chain, half-way up to the east walk
-    put_top(m, "kh.stone_bridge", 44, 15)                         # the wall-walk's east length: x 44-52
+    # --- the three walls: background, but for their walks
+    w0, w1, west_up = top_of("kh.viaduct_west")
+    put_top(m, "kh.viaduct_west", 0.0, west_up)                    # its cut edge on the map's edge; walk x 0-7.5, h 13.4
+    e0, e1, east_up = top_of("kh.viaduct_east")
+    put_top(m, "kh.viaduct_east", W - (e1 - e0), east_up)          # walk x 34.5-42, h 13.4
+    v0, v1, MID = top_of("kh.viaduct_mid")                         # the dragon's wall: its feet on the dais, walk h 11.6
+    dais = kind("kh.dragon_dais")
+    top_west = next(q["at"] for q in dais["sockets"] if q["name"] == "attach:top_west")
+    dais_x = T - top_west[0] / PX
+    wall_x = dais_x - 0.2                                          # the piers' feet sit a hand east of the wall's middle
+    put_top(m, "kh.viaduct_mid", wall_x + v0, MID)                 # walk x 11.4-26.5
+    m.place("kh.dragon_dais", round(dais_x, 3), round(top_west[1] / PX, 3))   # in front of the wall's feet: its top is the dais's cells' top
 
+    # --- the dragon, on its wall: its fore claws at the wall's east end, so its jaws pour past the dais
+    dragon_x = round(wall_x + v1 - 5.4, 2)
+    m.place("kh.lava_dragon", dragon_x, round(MID, 3), oid="dragon")
+    s0, s1, saddle_up = top_of("kh.lava_dragon", "ledge")
+    n0, n1, neck_up = top_of("kh.lava_dragon", "step")
 
-    # --- the low road
-    put_top(m, "kh.stone_ledge", 21.3, 0.5)                       # a block of stone in the lava, its top just over the yard's level
-    B.ground(m, 26, 34, 0, S, down_to=-2)                         # the low bridge's body: solid from the bed up, so the
-    put_top(m, "kh.stone_bridge", 26, 0)                          # channel's bed is no way round the gate (x 26-34)
-    B.tree(m, "bridge_tree", 30, 0)                               # the gate: a haunted tree, 9 m over the bridge (cut it). It was
-                                                                  # a vine 3 m thick; the owner: "那么大的藤蔓为什么不换成树？"
-    put_top(m, "kh.rotten_bridge", 34.4, 0)                       # x 34.4-37.6, and it gives way
-    put_top(m, "kh.stone_ledge", 40.5, 0.5)                       # a second block east of the curtain
+    # --- the gate of the low road, and the way up to the dragon while it rises again
+    B.tree(m, "arch_tree", 19, 0)                                  # under the arch's crown: 9 m over the dais
 
+    # --- the two cages
+    WEST_CAGE = 6.8                                                # from the bank 6.8 m up, to the west wall 6.6 m more
+    c0, c1, _ = top_of("kh.hanging_cage_long")
+    west_end = w1 - w0                                             # the west walk runs from the map's edge to here
+    put_top(m, "kh.hanging_cage_long", west_end + 0.1 - (c1 - c0) / 2, WEST_CAGE, oid="west_cage")   # hung under the wall's broken end
+    HOOK_CAGE = 15.9                                               # a metre under the dragon's neck, 2.5 m over the east wall
+    h0, h1, _ = top_of("kh.hanging_cage")
+    cage_west = dragon_x + n1 + 4.0                                # 4 m east of the neck: the jump passes over the pour
+    put_top(m, "kh.hanging_cage", cage_west, HOOK_CAGE, oid="cage")
+    cage_x = cage_west + (h1 - h0) / 2
+
+    # --- markers. The owner's six collect points: five are claim points, the east foot is the protect point.
     B.mark(m, "spawn", 2, 0)
-    B.mark(m, "respawn", 4, 0)
-    B.mark(m, "respawn", 60, 0)
-    B.mark(m, "nest", 14, 0, foe="crab")
-    B.mark(m, "nest", 51, 0, foe="crab")
-    B.soul_nest(m, 20, 23)
-    B.soul_nest(m, 46, 23)
-    B.goal(m, 3, 0, "claim")
-    B.goal(m, 61, 0, "claim")
-    B.goal(m, 27.5, 0, "claim")
-    B.goal(m, dragon_x, WALL_H + 4.5, "claim")                    # on the dragon's saddle
-    B.goal(m, 48, 15, "claim")
-    B.goal(m, 32.5, 0, "protect")
-    B.goal(m, 12.5, 5, "destroy")                                 # on a hoarding of each tower, and on the walk
-    B.goal(m, 49.5, 5, "destroy")
-    B.goal(m, 12, 15, "destroy")
+    B.mark(m, "respawn", 5, 0)
+    B.mark(m, "respawn", W - 1, 0)
+    B.mark(m, "nest", 7.5, 0, foe="crab")
+    B.mark(m, "nest", W - 3.5, 0, foe="crab")
+    B.soul_nest(m, 9.5, 21)
+    B.soul_nest(m, 31, 21)
+    B.goal(m, 3.8, west_up, "claim")                               # on the west wall
+    B.goal(m, 3, 0, "claim")                                       # at the west wall's foot
+    B.goal(m, round(dragon_x + (s0 + s1) / 2, 3), round(MID, 3) + saddle_up, "claim")   # on the dragon's saddle
+    B.goal(m, round(cage_x, 3), HOOK_CAGE, "claim")                # on the cage on its hook
+    B.goal(m, W - 4, east_up, "claim")                             # on the east wall
+    B.goal(m, W - 2.5, 0, "protect")                               # at the east wall's foot
+    B.goal(m, 6.2, west_up, "destroy")
+    B.goal(m, T + 10, 0, "destroy")                                # on the dais, east of the tree
+    B.goal(m, W - 1.5, east_up, "destroy")
 
-    B.vine_zone(m, 15, 20, 0, 6)                                  # the yards by the channel: a dealt vine is hopped
-    B.vine_zone(m, 44, 49, 0, 6)
+    # Vine Zones under two of the walls (they are backgrounds: a zone deals in front of them). A dealt vine is
+    # hopped once grown; GROWING it is a platform, the lift to the wall over it.
+    B.vine_zone(m, T, T + 4, 0, 6)                                 # the dais west of the tree: up to the dragon's tail
+    B.vine_zone(m, 34, 37, 0, 7)                                   # the east bank: the east wall has no cage under it
 
-    # --- the look: the sky and its moon, nothing repeated; the towers' and the walk's trimmings
+    # --- the look: the sky and its moon; the yard's stone; the hook the east cage hangs from
     spawn = (2.0, 0.0)
     m.canvas = kd.load("Sky")["canvas"]
     kd.back_sets(m, "Sky", spawn)
     back = kd.back_layer(m, "Castle Back")
-    for x in (8, 54):
-        deco(m, "kh.battlement", x, 15, back)                     # crenels on the towers' tops
-        deco(m, "kh.window_a", x, 9.0)                            # on the towers' faces (pictures on the battlefield)
-        deco(m, "kh.wall_torch", x - 1.3, 6.2)
-        deco(m, "kh.wall_torch_b", x + 1.3, 12.0)
-    deco(m, "kh.banner", 14, 12.2, back)                          # banners hang under the walk
-    deco(m, "kh.banner_b", 48, 12.2, back)
-    deco(m, "kh.chain_hook", 41.6, 22.6, back)                    # the cage's chain runs on up
+    deco(m, "kh.chain_hook", round(cage_x, 3), round(HOOK_CAGE - top_of("kh.hanging_cage")[2] + 6.0, 3), back)   # its plate at the map's top
+    # The channel's far wall: the sky is not painted under the floor's line. Two rows of wall, a hand over each
+    # other at every joint: the upper row's tops at the yard's floor, the lower row's feet under the bed's top.
+    for x, upper, lower in ((8.9, "kh.wall_block", "kh.wall_block_b"), (24.9, "kh.wall_block_f", "kh.wall_block_d"),
+                            (28.8, "kh.wall_block_c", "kh.wall_block_e"), (32.7, "kh.wall_block", "kh.wall_block_g")):
+        deco(m, lower, x + 2.0, BED - 0.3, back)
+        deco(m, upper, x + 2.0, round(-PIL_size(upper)[1] / PX, 3), back)
     kd.swap_ground(m, lambda d, x, h: "ground.khc_walk" if d in (S, B.EARTH) else None)   # the tree's mound too
     kd.hide(m)
-    lava = kd.front_layer(m, "Castle Lava")
-    for x in (20.0, 28.0, 36.0):                                  # the channel's lava
-        kd.put(m, "deco.khc_lava", x, -5.0, lava)
-    kd.put(m, "deco.khc_lavafall_foot", fall_x - 1.0, -2.0, lava)
-    h = 0.0
-    while h + 4.0 <= fall_h - 1.5:
-        kd.put(m, "deco.khc_lavafall", fall_x - 1.0, h, lava)
-        h += 4.0
-    kd.put(m, "deco.khc_lavafall_top", fall_x - 1.0, h, lava)
-    kd.put(m, "deco.khc_splash", fall_x - 2.0, -1.6, lava)
 
 
 # ---------------------------------------------------------------------------- L1
@@ -396,7 +407,7 @@ def mire_to_gate(m):
 
 
 MAPS = {
-    "H1": ("kh_hollow_yard", "The Hollow Yard", "high-ground", 64, 36, -4, hollow_yard),
+    "H1": ("kh_hollow_yard", "The Hollow Yard", "high-ground", 42, 30, -5, hollow_yard),
     "L1": ("kh_drowned_path", "The Drowned Path", "low-ground", 64, 30, -5, drowned_path),
     "S1": ("kh_hanging_wood", "The Hanging Wood", "sea-level", 68, 32, -4, hanging_wood),
     "X1": ("kh_mire_to_gate", "From Mire to Gate", "sea-level", 72, 42, -4, mire_to_gate),

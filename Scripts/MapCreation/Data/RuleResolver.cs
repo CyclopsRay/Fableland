@@ -417,6 +417,9 @@ public static partial class RuleResolver
             foreach (PlacedObject o in layer.Objects)
             {
                 if (o == null || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind) || kind.IsMarker) continue;
+                // A background (a wall behind the fight whose body blocks nobody, v0.17.27) takes no room:
+                // what a zone deals stands in front of it.
+                if (kind.IsBackground) continue;
                 if (ObjectCatalogue.BoxOf(kind) is not float[] box) continue;
                 ObjectFrame frame = ObjectPlacement.FrameOf(o, index, 0);
                 float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;

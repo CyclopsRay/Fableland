@@ -121,6 +121,13 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
     public int HitsMerged { get; private set; }
 
     public bool Hittable => Stage is Phase.Growing or Phase.Standing && Hp > 0f && GrownPx > Epsilon;
+    /// <summary>Not yet at its full size (§5.2, v0.17.27; the owner: "只要没有长到最大就可以成为一个platform，
+    /// 这样就可以让玩家跳上去"): a platform. It strikes nobody, and a fighter of the player's side standing on
+    /// a plant that grows upward rides it up. Come to rest (its full length, or rock in its way) it is the
+    /// obstacle again: it strikes whoever touches it, the fighter still standing on it first.</summary>
+    public bool IsPlatform => Stage == Phase.Growing;
+    /// <summary>Ticks of growth on which it carried somebody up.</summary>
+    public int Carries { get; private set; }
     public float AtkMult => FoeStats.ForLevel(Level).AtkMult;
     public float GrowSpeedPx => BaseGrowSpeedPx * FoeStats.ForLevel(Level).SpdMult;
     public IReadOnlyList<ObstacleCell> Cells => _cells;
@@ -136,6 +143,7 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
     private Color _flashColor = Colors.White;
     private readonly Dictionary<ulong, float> _touchCooldown = new();
     private readonly List<ulong> _scratch = new();
+    private readonly List<CharacterBody2D> _riders = new();
     private readonly HashSet<string> _silence = new();
     private readonly Dictionary<string, float> _sightLimits = new();
     private ulong _hitFrame = ulong.MaxValue;
@@ -249,17 +257,22 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
         bool rock = free < step - Epsilon;
         if (free > Epsilon)
         {
-            // Never into a body: one in the way is struck (if it is the player's side) and shoved,
-            // and the vine waits.
+            // Never into a body, and growing it strikes nobody (IsPlatform). A fighter of the player's
+            // side over the tip of a plant that grows upward stands on it and rides: lifted with the tip,
+            // unless something overhead holds them. Anybody else in the way makes it wait.
             Rect2 strip = StripBox(GrownPx, GrownPx + free);
+            Vector2 lift = StepVector * free;
             bool blocked = false;
+            _riders.Clear();
             foreach (CharacterBody2D body in BodiesIn(strip))
             {
-                blocked = true;
-                if (body is ICombatTarget target && target.Side == CombatSide.Player) Strike(target, StepVector);
+                if (Rides(body) && !body.TestMove(body.GlobalTransform, lift)) _riders.Add(body);
+                else blocked = true;
             }
             Blocked = blocked;
             if (blocked) return;
+            foreach (CharacterBody2D rider in _riders) rider.GlobalPosition += lift;
+            if (_riders.Count > 0) Carries++;
             GrownPx += free;
             ApplyExtent();
         }
@@ -356,10 +369,16 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
 
     // ── Its touch ────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Whoever of the player's side touches it is struck and shoved away from it.</summary>
+    /// <summary>Whom a growing plant carries: a fighter of the player's side, on a plant that grows
+    /// upward (a body over its tip stands on it). A foe in its way holds it, as it always did.</summary>
+    private bool Rides(CharacterBody2D body) =>
+        Direction == GrowDirection.Up && body is ICombatTarget { Side: CombatSide.Player };
+
+    /// <summary>Whoever of the player's side touches it is struck and shoved away from it — once it
+    /// has come to rest: growing, it is a platform (<see cref="IsPlatform"/>).</summary>
     private void Touch()
     {
-        if (!Hittable) return;
+        if (!Hittable || IsPlatform) return;
         Rect2 box = WorldBox.Grow(TouchMarginPx);
         foreach (GodotObject found in Overlapping(box, 1u << (Units.LayerPlayer - 1)))
         {

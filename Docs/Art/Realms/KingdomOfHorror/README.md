@@ -89,6 +89,8 @@ change those and run the tool; do not edit this page by hand.
 | [`components/KHF-KH-TREE-STAGES.jpg`](components/KHF-KH-TREE-STAGES.jpg) | `KHF-KH-TREE-STAGES` | The haunted tree at three growth stages again, in the settled look: the shapes of KHD-KH-TREE-STAGES (stump asleep, young, full-grown awake), painted like the first round's haunted tree. | `KHC-KH-TREE, KHD-KH-TREE-STAGES` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHF-KH-VINE-STAGES.jpg`](components/KHF-KH-VINE-STAGES.jpg) | `KHF-KH-VINE-STAGES` | The haunted vine at three growth stages again, in the settled look: the shapes of KHD-KH-VINE-STAGES (sprout, young, full-grown, one plant at one scale), painted like the first round's vine pieces. | `KHC-KH-VINE, KHD-KH-VINE-STAGES` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHF-KH-VIADUCT.jpg`](components/KHF-KH-VIADUCT.jpg) | `KHF-KH-VIADUCT` | The dragon's perch in the Hollow Yard, painted as ONE thing: a ruined length of castle viaduct, two tall piers and their arches under a mossy wall-walk, broken off at both ends. The owner on the wall assembled from bridge sections and stacked columns: "完全没有构成一个有机整体，就像是直接把积木铺起来而已". | `KHC-KH-CASTLE-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHF-KH-DAIS.jpg`](components/KHF-KH-DAIS.jpg) | `KHF-KH-DAIS` | The dais the dragon's viaduct stands on (the owner's sketch, 2026-12-10: "中间需要想想给个什么台子"): one long low block with a level top, the house of the clockwork the dragon's tail winds: cogwheels and chains in its arched recesses. | `KHF-KH-VIADUCT` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHF-KH-DRAGON-PARTS.jpg`](components/KHF-KH-DRAGON-PARTS.jpg) | `KHF-KH-DRAGON-PARTS` | The Lava Dragon as a mechanism (the owner, 2026-12-10: "这个龙我希望变成可交互内容，需要单独实现"): the same dragon in two pieces, its body without its tail and its tail alone, each with a toothed stone hub where they pin together, so the tail turns by steps like a clock's hand. | `KHF-KH-DRAGON` | GPT Image 2.5 Sunburst | for review |
 
 ## The backdrop's layer set
 
@@ -116,7 +118,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-73 images generated for this realm since the pick, 240 credits and $3.26 on OpenAI's API. Every prompt as typed, the model, the day and
+75 images generated for this realm since the pick, 240 credits and $3.37 on OpenAI's API. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

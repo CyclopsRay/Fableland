@@ -14,9 +14,10 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 |---|---|
 | 1. Art review, nothing spent | **done, sent** (2026-12-09, v0.17.18): §1, four side-by-side pictures in `kh-art/review/` |
 | 2. The concept | **accepted as good enough to make the assets from** (the owner, 2026-12-09 night: "这次还可以… 但是这不妨碍我们生成assets", with three complaints the assets and the maps answer: less detail than the settled concept, odd sizes, no challenge; §7). Three rounds: §2 (one main subject each, GPT Image 2.6, off-style), §6 (the same compositions in the settled look, the ChatGPT app) |
-| 3. Assets one by one from the concepts, the kit, the five maps | **done** (§7): the kit, 106 object kinds with their own colliders (v0.17.22); the five maps edited again from it, shown as drafts (v0.17.22, v0.17.24) and, on the owner's "可以，替换", **in the old maps' places since v0.17.25**, the reach check written for them and green. The first kit's `deco.*` tiles and its dressing code are still in the project (the boss map's walls, the lava, the water and the sky use some): retiring the rest waits for the owner's word |
+| 3. Assets one by one from the concepts, the kit, the five maps | **done** (§7): the kit, 106 object kinds with their own colliders (v0.17.22; 112 at v0.17.27); the five maps edited again from it, shown as drafts (v0.17.22, v0.17.24) and, on the owner's "可以，替换", **in the old maps' places since v0.17.25**, the reach check written for them and green. The first kit's `deco.*` tiles and its dressing code are still in the project (the boss map's walls, the lava, the water and the sky use some): retiring the rest waits for the owner's word |
 | 4. The vine and the tree | **done in the game, in the settled look** (v0.17.23, §7): three growth stages each painted again by GPT Image 2.5 Sunburst from the first round's vine and tree sheets (the shapes of the first stage sheets kept), the four Rika clips made again and joined, both drawn from them in every map that has one; pictures sent. The first making (v0.17.20, §4) was in the second round's flat look |
-| 5. Checks, docs, push on the owner's word | checks green at v0.17.25 (below); docs written; **not pushed**: v0.17.18 to v0.17.25 are on the branch, and a push waits for the owner's word |
+| 5. Checks, docs, push on the owner's word | checks green at v0.17.27 (§8a); docs written; **v0.17.18 to v0.17.26 pushed** as the branch `claude/kh-art-f1bd9c` on the owner's "可以push" (2026-12-10); **v0.17.27 is committed and not pushed**: a push waits for the owner's word; `main` is still v0.17.17 |
+| 6. The Hollow Yard to the owner's pen sketch; plants as platforms; the mechanism dragon | **built, v0.17.27** (§8, §8a), pictures sent; the lava's rise waits for the owner's liquids plan |
 
 **Spent on the redo** (the owner's limit: $4 in all, and Rika as needed for the test):
 
@@ -33,7 +34,8 @@ was spent, what was built. Pictures are in `Docs/_handoff/kh-art/`.
 | 2026-12-10 | `KHF-KH-VINE-STAGES`, `KHF-KH-TREE-STAGES`: the three growth stages again in the settled look (2.5 Sunburst, transparent, two inputs each) | $0.13 |
 | 2026-12-10 | Rika: the four growth clips again from the new stills (`--force`), 32 frames each | 32 credits (1030 → 998) |
 | 2026-12-10 | `KHF-KH-VIADUCT`: the dragon's viaduct as one building (2.5 Sunburst, transparent) | $0.06 |
-| | **Total: $1.14 of $4.00; $2.86 left** | |
+| 2026-12-10 | `KHF-KH-DRAGON-PARTS` (the dragon in two pieces: body, tail, a hub on each) and `KHF-KH-DAIS` (the clockwork dais), 2.5 Sunburst, transparent | $0.10 |
+| | **Total: $1.24 of $4.00; $2.76 left** | |
 
 ## 1. The review: what the Vanilla Kingdom did that the Kingdom of Horror skipped
 
@@ -419,6 +421,92 @@ the checks made me change, all of it real:
 4. ~~Accepted drafts take the old maps' places; `KhMapsCheck` is written again for them.~~ Done (v0.17.25, above).
 5. Open, the owner's: retiring the first kit's `deco.*` tiles and dressing code that nothing uses any more; a push.
 
+## 8. The Hollow Yard as the owner drew it, and the mechanism dragon (2026-12-10; v0.17.27)
+
+**The owner, with a pen sketch (`kh-art/owner_sketch_hollow_yard.jpg`), word for word:**
+"庭院这个地图就改成三个这样的背景墙吧，左右分别是半个。然后中间需要想想给个什么台子。这个背景只有上面是可以踩人的，中间不会挡人。然后 树和藤蔓
+都改成只要没有长到最大就可以成为一个platform，这样就可以让玩家跳上去。我给你一个这个地图最终的样子。收集点在那几个位置。然后这个龙我希望变成可交互内容，
+需要单独实现。一开始的时候它不会吐岩浆，这个尾巴会慢慢调回来（顺时针），直到现在图上的位置（大概每1s动一次？如果打到最左边，就会停止10s再动，在最右边
+的时候就会开始吐岩浆）然后尾巴回来的时候开始吐岩浆，岩浆会慢慢涨起来，直到末过下面一层地板。这个岩浆的功能先不管，先把机关龙实现就好。这个尾巴从左边打
+会往右转一格，从右打会向左转一格。评价下我的设计？然后实现"
+
+**What the sketch shows** (one frame, west to east):
+- **Three backdrop walls of the viaduct's kind** (two piers, an arch, a flat top): a HALF one against the west edge, a
+  WHOLE one in the middle, a HALF one against the east edge. Only their tops are stood on; their bodies block nobody.
+- **The middle wall stands on a plinth** (a wide raised block; "需要想想给个什么台子": its design is mine to propose).
+  Under its arch, on the plinth, stands the haunted **tree** (written "tree").
+- **The dragon lies on the middle wall's top**, head to the east, tail curled up at the west end. From its mouth the
+  lava pours down the wall's east side into a channel between the plinth and the east ground (hatched).
+- **A box hangs** by a rope from the west half-wall's top (no marker); **a second box hangs from a hook** in the sky
+  between the middle wall and the east half-wall, with a marker on it.
+- **Six collect (claim) points**, the triangles: on the west half-wall's top; on a low step at the west wall's foot; on
+  the dragon's back; on the hanging box east of the middle; on the east half-wall's top; on the ground at the east
+  wall's foot.
+
+**The mechanism dragon** (to be its own implementation; the lava's own function is for later, with the liquids task):
+- At the start it pours nothing. Its tail turns by steps, clockwise, about one step a second, toward the drawn pose
+  (its "rightmost" place). At the rightmost place the dragon starts to pour, and the lava slowly rises until it covers
+  the lower floor (the rising is for later: "这个岩浆的功能先不管").
+- A hit on the tail from its left turns it one step right (clockwise); from its right, one step left.
+- Hit all the way to its leftmost place, it stops for 10 s before it moves again.
+- **Trees and vines:** while not grown to their full size they are a platform a player can jump onto.
+
+**Open points I chose defaults for (numbers in a data file, to tune):** how many steps the tail has (the owner gave the
+time of a step, not the count); whether the pour stops when the tail is hit back from the rightmost place (default:
+yes, it is a lever); whether foes' hits move the tail (default: only the player's side).
+
+### 8a. What was built (v0.17.27; the work stopped once on the usage limit and went on at the owner's "ok")
+
+**My answer to "评价下我的设计？"** (told to the owner). Good: the tree is the gate AND the lift (cut it, ride it as it
+rises, get off before it is grown); the tail is a chore that pulls a fighter up to the dragon, where a collect point
+is; the three walls read as one viaduct broken in two places. Risks: the tail is cheap to hold (10 s of rest and 8 s
+of steps: one visit every 18 s keeps the lava off for ever), so the rest or the steps may want tuning; the sketch has
+no way up on the east (I laid a Vine Zone under the east wall; a second low cage would be the sure fix); six drawn
+points against the frame's five claim, one protect, three destroy (the east foot is the protect point).
+
+**Plants are platforms while they grow** (`KingdomOfHorror.gdd` §5.2). `HauntedObstacle`: `IsPlatform` (growing),
+`Touch` strikes only once it has come to rest, `Grow` strikes nobody and lifts a fighter of the player's side standing
+over the tip of a plant that grows upward (`Rides`, `Carries`; a ceiling over the rider holds the plant; a foe in the
+way holds it as before). The tree the same when it rises again. The vine's numeric notes and both dictionary entries
+say so.
+
+**The mechanism dragon** (`KingdomOfHorror.gdd` §5.7). `LavaDragonBehaviour` (behaviour `lavaDragon`): 8 steps of 13°,
+a step a second on the map's clock, a blow turns it a step away from the striker (left or right of its hub), 10 s of
+rest when struck to its leftmost, the pour at its rightmost: the first kit's fall as a picture, tile by tile from the
+jaws to the ground, and the game's lava hazard over that column. `PourChanged` is there for the liquids. The tail is
+the kind's part `tail`; the hub is a trigger that carries the numbers; what is struck is the hub and three stretches
+of tail (`DragonTailTarget`, a target of the map like a vine's cells). Art: `KHF-KH-DRAGON-PARTS`, one sheet, the
+dragon without its tail and the tail, a toothed hub on each, cut at one scale (`kh_objects.mechanism_dragon`).
+
+**The map** (`KingdomOfHorrorMaps.gdd` §3b; `build_kh_redo.hollow_yard`), 42 × 30 m, bottom h −5:
+- Three walls from the viaduct's own picture (`kh_objects.viaduct_cuts`): `kh.viaduct_west` and `kh.viaduct_east`,
+  the picture cut at the crown of its arch, the cut on the map's edge (walks h 13.4); `kh.viaduct_mid`, the whole
+  picture without the two widest steps of its feet, on the dais (walk h 11.6). All tagged `background`: a Vine Zone
+  deals in front of them (`ObjectKind.BackgroundTag`, `RuleResolver.BuildRealOccupancy`).
+- "中间需要想想给个什么台子": `kh.dragon_dais` (`KHF-KH-DAIS`), the house of the clockwork the tail winds: cogwheels and
+  chains in three arches, claws on its buttresses, 13.4 × 4 m, a picture over twelve cells of ground. The two banks
+  are the yard's own stone.
+- The channel either side of the dais is dry, 4 m deep, with a wall behind it (the sky is not painted under the
+  floor's line). The pour falls past the dais's east end into it.
+- The cages: `kh.hanging_cage_long` (the cage with 2.5 m more of its own chain) under the west wall's broken end, top
+  h 6.8; the cage on the hook, top h 15.9, its hook's plate at the map's top.
+- The points: claim on the west wall, at its foot, on the dragon's saddle, on the hook's cage, on the east wall;
+  protect at the east wall's foot; destroy on the west wall, on the dais east of the tree, on the east wall.
+- Vine Zones: the dais west of the tree (a lift to the tail), the east bank (a lift to the east wall).
+- Pictures: `kh-art/maps/H1_whole.jpg`, `H1_play.jpg` (the fight's start), `H1_play_turning.jpg`,
+  `H1_whole_pouring.jpg`, `H1_play_pouring.jpg`. `KhMapShots` takes `--at=SECONDS`.
+  (`H1_play_low.jpg` and `H1_play_dragon.jpg` show the yard of v0.17.26, before the sketch.)
+
+**Found on the way** (KNOWLEDGE v0.17.27): a draw call does not repeat a texture past its edge; a zone deals nothing
+under an object's picture; `top_of` answers from the pivot (the west cage hung 5 m off, and every check was green);
+a body laid in a solid the frame it is switched off is pushed aside; the reach check refuses a collider it has no
+word for.
+
+**Open, the owner's:** the three choices of mine above (the step count, the pour stopping when the tail is struck off
+its rightmost, only the player's side moving it); a blow on the tail has no sound or number yet; no dictionary entry
+for the dragon; the lava's rise and what it does (their liquids plan); whether to merge the branch into `main`.
+- Checks at v0.17.27: build 0 warnings 0 errors; KhMapsCheck 3352; MapContentCheck 5422; ObstacleCheck 331 (27 new: the ride, the dragon); ObjectEditorCheck 111; RunWalkCheck 2142; BossFightCheck 500; DictionaryCheck 2357; BalanceCheck 193; SoulCheck 72; TestingCheck 90; HudCheck 35.
+
 ## 3. Decisions (the owner's, as they come)
 
 | Date | Decision | Source |
@@ -434,3 +522,4 @@ the checks made me change, all of it real:
 | 2026-12-10 | **The pilot map's difficulty and direction are right; the other four maps are edited again the same way** | the owner, on H1's draft: "对，做其余四张" |
 | 2026-12-10 | **The five drafts take the old maps' places** (the first kit's retirement was not asked and stays open) | the owner: "可以，替换" |
 | 2026-12-10 | **Push allowed**, after three points: the big vine becomes a tree; the yard's columns and wall must be one whole, not blocks; liquids are the next task (particles for a pouring liquid, live noise for a flowing or still one), the owner's plan to come | the owner: "可以push。但在此之前，我有一些询问：1. 不是有树吗，那么大的藤蔓为什么不换成树？ 2. 部件之间的链接仍然不是很流畅。你自己看庭院的这些柱子和顶上，完全没有构成一个有机整体，就像是直接把积木铺起来而已。 3. 还有岩浆，这个流体我们之后需要重新制作，我希望我们能使用粒子来拟合液体，或者有噪声实时计算液体… 倾泻液体我希望用粒子来拟合，这样也方便计算效果；流动或者静止的液体就只是视觉上用噪声拟合即可，这一步一会我给方案。" |
+| 2026-12-10 | **The Hollow Yard to a pen sketch; plants are platforms while they grow; the dragon is a mechanism** (§8) | the owner, with `kh-art/owner_sketch_hollow_yard.jpg`: "庭院这个地图就改成三个这样的背景墙吧，左右分别是半个。然后中间需要想想给个什么台子。这个背景只有上面是可以踩人的，中间不会挡人。然后 树和藤蔓都改成只要没有长到最大就可以成为一个platform… 这个龙我希望变成可交互内容，需要单独实现… 这个岩浆的功能先不管，先把机关龙实现就好… 评价下我的设计？然后实现"; after the stop on the usage limit: "ok" |

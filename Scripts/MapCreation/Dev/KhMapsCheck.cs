@@ -54,7 +54,7 @@ public partial class KhMapsCheck : Node
         // The maps edited again from the realm's objects (v0.17.25, `Tools/realm_maps/build_kh_redo.py`).
         new("kh_drowned_path", "L1", CombatMapTerrain.Lowground, -5f, 0f, 56f, 0f, 1),
         new("kh_hanging_wood", "S1", CombatMapTerrain.SeaLevel, -4f, 7f, 60f, 6f, 3),
-        new("kh_hollow_yard", "H1", CombatMapTerrain.High, -4f, 0f, 45f, 0f, 1),
+        new("kh_hollow_yard", "H1", CombatMapTerrain.High, -5f, 0f, 36f, 0f, 1),      // as the owner drew it (v0.17.27): 42 x 30 m
         new("kh_mire_to_gate", "X1", CombatMapTerrain.SeaLevel, -4f, 8f, 66f, 8f, 2),
     };
 
@@ -244,6 +244,7 @@ public partial class KhMapsCheck : Node
                 }
                 else if (c.Role == ColliderRoles.Soft && c.HasTag("water")) g.Water.Add(r);
                 else if (c.Role == ColliderRoles.Hazard) g.Hazards.Add(r);
+                else if (c.Role == ColliderRoles.Trigger && kind.Behaviours is { Count: > 0 }) { }   // a mechanism's own (the dragon's hub): no body meets it
                 else Expect(false, $"{spec.Id}: {o.Id} is a {c.Role} collider - a greybox here lays ground as tiles");
             }
         }

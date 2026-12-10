@@ -158,7 +158,7 @@ public static class CombatTargets
 
 /// <summary>
 /// A target that belongs to the map rather than to the fight's cast: an obstacle (the haunted vine
-/// and tree, KingdomOfHorror.gdd §5.1). Every attack hits it like any enemy, but it is no foe: no
+/// and tree, KingdomOfHorror.gdd §5.1) or a mechanism's struck part (the Lava Dragon's tail, §5.7). Every attack hits it like any enemy, but it is no foe: no
 /// kill count, no drops, outside the foe cap, and an aim assist passes it over while a foe or a boss
 /// is in range (<see cref="CombatTargets.AimAssist"/>).
 /// </summary>

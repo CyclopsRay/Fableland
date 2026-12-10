@@ -1,12 +1,12 @@
 # Kingdom of Horror — the map pool and how its art is applied (v0.17)
 
-> **Status (v0.17.26, 2026-12-10): the five maps are in the game and wear the first painted kit (§3.1, §4.4, §4.5),
+> **Status (v0.17.27, 2026-12-10): the five maps are in the game and wear the first painted kit (§3.1, §4.4, §4.5),
 > which the owner reviewed and rejected (2026-12-09: "现在的地图非常丑陋"); their art is being redone from one concept per
 > map, each with a main subject (`KingdomOfHorror.gdd` §10.3, `Docs/_handoff/kh-art.md`). §4 below is the first kit's
 > record. Since v0.17.22 the realm has an OBJECT kit (105 kinds with their own colliders, `Assets/Objects/KingdomOfHorror/`,
 > cut by `Tools/realm_art/kh_objects.py`) and since v0.17.25 the realm's five maps ARE the maps edited again from it
 > (the owner: "可以，替换"; `Tools/realm_maps/build_kh_redo.py`): **§3 below is the first maps' record; the maps in the game
-> are §3b.** `KhMapsCheck` holds their geometry (3421 checks).** The vines and the haunted trees are painted (v0.17.20; in the settled look since v0.17.23); the pumpkins and the souls are still the shapes code
+> are §3b.** `KhMapsCheck` holds their geometry (3352 checks).** The vines and the haunted trees are painted (v0.17.20; in the settled look since v0.17.23); the pumpkins and the souls are still the shapes code
 > draws; the six old maps and the two
 > code-painted kits are still in the game until the owner has seen the five (§5). This document says how the approved concepts become the
 > kit and the five maps, by the same rules the Vanilla Kingdom's pool was built by (`VanillaKingdomMaps.gdd` §2.1, §6;
@@ -52,6 +52,12 @@ This realm's own:
   A zone stops a metre under any one-way limb and keeps 1.5 m clear of every marker.
 - **Haunted trees are the one plant that blocks:** they are obstacles (`KingdomOfHorror.gdd` §5.3), drawn with eyes.
   A tree without eyes is picture.
+- **A plant that is still growing is a platform** (v0.17.27, `KingdomOfHorror.gdd` §5.2): it strikes nobody and
+  carries a fighter standing on it up, so a growing vine or a tree rising again is a way to a high place; grown, it is
+  the obstacle again. A map may count on it for a second way up, never for the only one: the reach check walks a map
+  with every plant grown.
+- **A background wall** (v0.17.27; a kind tagged `background`): painted behind the fight, its body blocks nobody and
+  only its marked top is stood on; a Vine Zone deals in front of it.
 - **Souls:** soul nests sit 8 m or more above the low road; crab nests on the ground.
 - **Colour follows altitude:** cool below, hot above. Lava appears only in the Castle; swamp water only in the Mire.
 - **Magenta is for danger only.** Nothing painted into the ground, the walls or the backdrop is magenta, so a vine is
@@ -123,13 +129,21 @@ toadstool) or hurt (spikes, brambles, lava). §2's rules hold; every coordinate 
   (x 12, 38.5, 57), a bramble on the first two, Vine Zones between. The Great Lantern hangs over the middle flat (its
   top at h 13) from a bough at h 17.9. High road: a toadstool, a walkway (h 10), a limb (h 11), a walkway (h 12), the
   lantern's top, a walkway (h 14), a limb (h 16), a rotten bridge, a limb; a toadstool on the east flat.
-- **H1 The Hollow Yard, "Cross the lava or ride the dragon" (64 × 36 m).** Two yards, a lava channel 24 m wide, two
-  towers over their passages. The Lava Dragon sleeps on a ruined viaduct painted as one building (its walk at h 12, x
-  22.5–38.5; v0.17.26) and pours a fall of lava off its east end. Low road: a low block of stone in the lava, the low
-  bridge (solid) with the gate on it, a haunted tree 9 m over the deck (it was a thick vine until v0.17.26), a rotten
-  bridge, through the fall, a second block. High road: hoardings (h 5, h 10), the wall-walk, a
-  row of spikes, a rotten bridge, down onto the dragon's wall, its saddle (h 16.5, a claim) and neck (h 17.4: a jump
-  from it clears the fall), or a cage swinging beside the fall (h 13.5); the east wall-walk and tower.
+- **H1 The Hollow Yard, "Keep the dragon's tail back" (42 × 30 m; the owner's sketch, v0.17.27).** Almost one screen:
+  narrower than §2's 52 m, because the owner drew it so (`Docs/_handoff/kh-art/owner_sketch_hollow_yard.jpg`). A ruined
+  viaduct crosses the yard in three lengths, all BACKGROUND (only their walks are stood on, their bodies block
+  nobody): a half against each edge of the map (walks at h 13.4, x 0–7.5 and x 34.5–42) and the whole one in the
+  middle (walk at h 11.6, x 11.5–26.5) on a clockwork dais (its top at h 0, x 13–25). The yard's floor is the two
+  banks (x 0–9, x 34–42) and the dais; between them it falls 4 m into a dry channel, where the lava will pour and
+  rise. **The Lava Dragon lies on the middle wall and is a mechanism** (`KingdomOfHorror.gdd` §5.7): its tail turns
+  toward the place where it pours past the dais's east end; a blow turns it back. Low road: bank, channel, dais, the
+  haunted tree under the arch (9 m over the dais: cut it), channel, bank. High road: a cage on a long chain under the
+  west wall's broken end (h 6.8), the west wall, a jump down onto the dragon's wall beside its tail, its saddle
+  (h 16.1, a claim) and its neck (h 16.9), a cage on a hook over the east channel (h 15.9, a claim), the east wall.
+  **Growing plants are the other way up** (§2): the tree rising again carries a fighter to the dragon's wall, and the
+  Vine Zones lie under two of the walls (the dais west of the tree; the east bank, whose wall has no cage). The
+  owner's six collect points: five are the claim points, the east wall's foot is the protect point; the destroy
+  points (the west wall, the dais east of the tree, the east wall) are the builder's.
 - **X1 From Mire to Gate, "The whole climb" (72 × 42 m).** 18 m of mire water on lily pads and stones; the wood (h 0
   and h 4) with a haunted tree and a bramble; the rock (h 8) and the Grinning Gate (picture over a wall of cells, x
   58–64, a passage 6 m high, its top at h 21) with the gate's vine in its mouth. High road: a toadstool, a limb (h 10),
@@ -316,3 +330,5 @@ What each map uses, piece by piece: `Docs/_handoff/kh-kit.md`, Part 2. Pictures:
 | 2026-12-04 | The five maps of §3 | the lead, for the owner to play as greyboxes |
 | 2026-12-04 | The kit is painted and applied to the maps | the owner: "Let's do it. Also apply the art assets to the map" |
 | 2026-12-04 | A ripe obstacle pumpkin's face is hot pink; scenery lanterns stay orange | the lead (§4.2) |
+| 2026-12-10 | The Hollow Yard is the owner's sketch: three background walls (a half at each edge), a dais, the dragon a mechanism, two cages, six collect points; 42 m wide, under §2's 52 | the owner: "庭院这个地图就改成三个这样的背景墙吧，左右分别是半个。然后中间需要想想给个什么台子。这个背景只有上面是可以踩人的，中间不会挡人… 我给你一个这个地图最终的样子。收集点在那几个位置。" |
+| 2026-12-10 | A growing plant is a platform; a map may count on it for a second way up | the owner: "树和藤蔓都改成只要没有长到最大就可以成为一个platform，这样就可以让玩家跳上去" |

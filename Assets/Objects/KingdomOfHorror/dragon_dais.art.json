@@ -1,0 +1,52 @@
+{
+ "kind": "kh.dragon_dais",
+ "category": "structure",
+ "sprite": "dragon_dais.png",
+ "sizePx": [
+  859,
+  258
+ ],
+ "sizeM": [
+  13.42,
+  4.03
+ ],
+ "pivotPx": [
+  430.0,
+  258.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [],
+ "parts": [],
+ "sockets": {
+  "attach:top_west": [
+   -396.0,
+   -256.0
+  ],
+  "attach:top_east": [
+   395.0,
+   -256.0
+  ]
+ },
+ "notes": [
+  "picture: the map lays ground cells behind it; its level top is 4.0 m up and 12.36 m long"
+ ],
+ "provenance": {
+  "sheet": "KHF-KH-DAIS",
+  "piece": 0,
+  "boxInSheet": [
+   26,
+   306,
+   1765,
+   828
+  ],
+  "scale": 0.4942,
+  "input": "KHF-KH-VIADUCT",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-10 05:10",
+  "usd": 0.0513,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. A broad low stone dais: the plinth that the ruined viaduct in the attached picture stands on, built of the same mismatched slate-violet stone, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank and tuft of moss is painted), no outlines. Seen exactly side-on. ONE long low block of masonry, five times as wide as it is tall, with a perfectly straight level top from end to end, capped with a thin course of flat paving stones dusted with pale yellow-green moss, the lightest thing on the piece. Its two ends are plain upright walls of big stones, straight from the top down to the base: no steps, no ramps, no slopes. Its long front face is the house of a great clockwork: three deep round-arched recesses side by side, and inside each one big rusted iron cogwheels and heavy chains, half in shadow, lit from within by a faint orange glow of lava; between the recesses, squat buttresses carved with dragon claws gripping the stone, and iron rings with a few links of hanging chain. Moss and ivy in the joints, a few chipped stones. It stands on one straight level base line, and its base is as wide as its top. Nothing stands on it and nothing rises above its level top. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_b139bac7a0374f90ae7039c53868c938",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

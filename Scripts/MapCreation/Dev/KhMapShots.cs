@@ -25,11 +25,12 @@ public partial class KhMapShots : Node2D
     {
         ("kh_drowned_path", -5f, new Vector2(32f, 7f)),     // the Hollow Giant, the gate's vine in its arch, the boughs over it
         ("kh_hanging_wood", -4f, new Vector2(33f, 12f)),    // the Great Lantern under its bough, the walkways either side
-        ("kh_hollow_yard", -4f, new Vector2(32f, 12f)),     // the Lava Dragon on the broken wall-walk, its fall of lava
+        ("kh_hollow_yard", -5f, new Vector2(21f, 9f)),      // the mechanism dragon on its wall, the tree under its arch
         ("kh_mire_to_gate", -4f, new Vector2(56f, 15f)),    // the Grinning Gate, its vine, the cage and the bridge up to its crown
     };
 
     private string _out;
+    private float _seconds = 8f;
     private Camera2D _camera;
 
     public override async void _Ready()
@@ -40,6 +41,9 @@ public partial class KhMapShots : Node2D
         foreach (string arg in OS.GetCmdlineUserArgs())
         {
             if (arg.StartsWith("--out=")) _out = arg["--out=".Length..];
+            // `--at=SECONDS`: how long the fight has run when the pictures are taken (8: the sprouts have grown).
+            if (arg.StartsWith("--at=") && float.TryParse(arg["--at=".Length..], System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out float at)) _seconds = Mathf.Max(0.1f, at);
             if (!arg.StartsWith("--map=")) continue;
             string[] f = arg["--map=".Length..].Split(':');
             var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -85,7 +89,7 @@ public partial class KhMapShots : Node2D
                 _camera.MakeCurrent();
             }
             build.Motion.Start();
-            await Ticks(60 * 8);                               // eight seconds of the fight: the sprouts have grown
+            await Ticks(Mathf.RoundToInt(60f * _seconds));     // eight seconds of the fight, unless told: the sprouts have grown
 
             float top = bottomH + build.HeightPx / Units.PixelsPerMeter;
             Vector2 size = GetViewportRect().Size;

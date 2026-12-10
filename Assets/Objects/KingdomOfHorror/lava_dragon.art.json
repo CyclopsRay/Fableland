@@ -3,15 +3,15 @@
  "category": "structure",
  "sprite": "lava_dragon.png",
  "sizePx": [
-  942,
+  769,
   576
  ],
  "sizeM": [
-  14.72,
+  12.02,
   9.0
  ],
  "pivotPx": [
-  572.5,
+  397.0,
   576.0
  ],
  "frame": "px from the pivot (the middle of the base), +x right, +y down",
@@ -21,65 +21,138 @@
    "geometry": "polyline",
    "points": [
     [
-     -87.4,
-     -288.0
+     -89.4,
+     -285.1
     ],
     [
-     91.6,
-     -288.0
+     83.6,
+     -285.1
     ]
    ],
    "tags": [
     "ledge"
    ],
-   "heightM": 4.5
+   "heightM": 4.46
   },
   {
    "role": "oneway",
    "geometry": "polyline",
    "points": [
     [
-     143.4,
-     -348.5
+     145.1,
+     -337.0
     ],
     [
-     232.9,
-     -348.5
+     218.2,
+     -337.0
     ]
    ],
    "tags": [
     "step"
    ],
-   "heightM": 5.45
+   "heightM": 5.27
+  },
+  {
+   "role": "trigger",
+   "geometry": "ellipse",
+   "centre": [
+    -323.9,
+    -187.2
+   ],
+   "radii": [
+    76.8,
+    76.8
+   ],
+   "tags": [
+    "hub"
+   ],
+   "behaviour": {
+    "type": "lavaDragon",
+    "steps": 8,
+    "stepSec": 1.0,
+    "restSec": 10.0,
+    "stepDeg": 13.0,
+    "hitGapSec": 0.15,
+    "turnSec": 0.18,
+    "axisDeg": -74.0,
+    "tailLengthM": 5.0,
+    "tailRadiusM": 1.1,
+    "tailCells": 3,
+    "hubRadiusM": 1.2,
+    "fallSprite": "res://Assets/Sprites/Tiles/KingdomOfHorror/Backdrop/Castle/khc_lavafall.png",
+    "fallWidthM": 2.0,
+    "fallMps": 30.0,
+    "burnWidthM": 1.0
+   }
   }
  ],
- "parts": [],
+ "parts": [
+  {
+   "name": "tail",
+   "sprite": "lava_dragon_tail.png",
+   "pivotPx": [
+    94.4,
+    372.2
+   ],
+   "at": [
+    -323.9,
+    -187.2
+   ],
+   "provenance": {
+    "sheet": "KHF-KH-DRAGON-PARTS",
+    "piece": 0,
+    "boxInSheet": [
+     43,
+     256,
+     394,
+     980
+    ],
+    "scale": 0.6207,
+    "input": "KHF-KH-DRAGON",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-10 05:10",
+    "usd": 0.0529,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. The attached picture shows a great stone dragon. Paint that SAME dragon again, taken apart into TWO separate pieces laid side by side with a wide empty gap between them, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank and tuft of moss is painted), no outlines: the same mismatched slate-violet stone blocks, the same moss, the same thin glowing orange cracks, the same heavy build and the same pose, seen exactly side-on, facing right. On the RIGHT, large, filling two thirds of the picture: the dragon WITHOUT its tail. Everything else is as in the attached picture: crouched on four strong bent legs whose claws grip one straight level base line, a deep barrel chest and big haunches, two big bat wings half folded and rising high above its back, the flat saddle of stone capped with pale yellow-green moss on its back between the wings and the shoulders, the thick arched neck, and the horned head held out in front of its chest and tilted down, its jaws wide open and glowing orange inside. Its eyes are closed: it sleeps. Where its tail was, at the back of its haunches on the far left of the body, its rump ends in a big round stone hub, like the boss of a great clockwork wheel seen face-on: a thick disc bound with a rusty iron ring, a ring of square stone teeth around its rim and a round iron pin in its middle. On the LEFT, smaller, a separate piece: the dragon's TAIL alone, standing upright. A long thick tail of the same stone blocks, with a ridge of spikes along its outer edge and thin glowing orange cracks, rising from its thick root at the bottom, leaning a little to the left and curling over at its top into a hooked tip that points to the left, like a scorpion's tail. At its thick root, at the bottom of the piece, the same round toothed stone hub with its rusty iron ring and iron pin, the same size as the hub on the dragon's rump, so that the tail could be pinned onto the dragon there and turn like the hand of a clock. Nothing pours from the dragon's mouth: no stream and no drip of lava, only the orange glow inside its jaws. The two pieces do not touch or overlap; each is whole, none of it cut off by the edge of the image. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_36053722d7d84ec5ae239b65c8ae5d1e",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+   },
+   "sizePx": [
+    218,
+    449
+   ],
+   "sizeM": [
+    3.41,
+    7.02
+   ]
+  }
+ ],
  "sockets": {
   "attach:spout": [
-   303.5,
-   -173.0
+   323.0,
+   -154.0
   ]
  },
  "notes": [
-  "picture, but for its saddle and its neck; the lava fall is the map's, from the spout"
+  "a mechanism (behaviour lavaDragon): its tail, the part `tail`, turns by steps about the hub; picture but for its saddle and its neck; it pours from the spout when the tail is at its rightmost"
  ],
  "provenance": {
-  "sheet": "KHF-KH-DRAGON",
-  "piece": 0,
+  "sheet": "KHF-KH-DRAGON-PARTS",
+  "piece": 1,
   "boxInSheet": [
-   36,
-   67,
-   1519,
-   974
+   543,
+   50,
+   1782,
+   978
   ],
-  "scale": 0.6351,
-  "input": "KHC-KH-CASTLE-A",
+  "scale": 0.6207,
+  "input": "KHF-KH-DRAGON",
   "model": "GPT Image 2.5 Sunburst",
-  "time": "2026-12-09 23:37",
-  "usd": 0.0554,
+  "time": "2026-12-10 05:10",
+  "usd": 0.0529,
   "credits": 0,
-  "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. A great stone dragon: a castle statue come half alive, built of the same mismatched slate-violet stone blocks as the castle in the attached picture, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank and tuft of moss is painted), no outlines. Seen exactly side-on, facing right. It stands on one straight level base line, as if on flat ground. It has a real dragon's build, deep and heavy, NOT long and flat: a barrel chest and big haunches, its body a third as tall as it is long, crouched on four strong bent legs whose claws grip the level base line; a long thick tail curling up behind it on the left; two big bat wings half folded, rising high above its back; a thick neck that arches up and forward, and a horned head held out in front of its chest and tilted down, its jaws wide open and glowing orange inside, a lip of molten lava brimming over its lower teeth. Thin cracks along its neck, chest and tail glow orange with the lava inside it. Its eyes are closed: it sleeps. Along its back, between the wings and the shoulders, a flat saddle of stone capped with pale yellow-green moss, the lightest thing on it, where a fighter could stand. The whole piece is about twice as long as it is tall. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
-  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_0ad53905c67542a7a7ce5237d6e7d911",
+  "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. The attached picture shows a great stone dragon. Paint that SAME dragon again, taken apart into TWO separate pieces laid side by side with a wide empty gap between them, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank and tuft of moss is painted), no outlines: the same mismatched slate-violet stone blocks, the same moss, the same thin glowing orange cracks, the same heavy build and the same pose, seen exactly side-on, facing right. On the RIGHT, large, filling two thirds of the picture: the dragon WITHOUT its tail. Everything else is as in the attached picture: crouched on four strong bent legs whose claws grip one straight level base line, a deep barrel chest and big haunches, two big bat wings half folded and rising high above its back, the flat saddle of stone capped with pale yellow-green moss on its back between the wings and the shoulders, the thick arched neck, and the horned head held out in front of its chest and tilted down, its jaws wide open and glowing orange inside. Its eyes are closed: it sleeps. Where its tail was, at the back of its haunches on the far left of the body, its rump ends in a big round stone hub, like the boss of a great clockwork wheel seen face-on: a thick disc bound with a rusty iron ring, a ring of square stone teeth around its rim and a round iron pin in its middle. On the LEFT, smaller, a separate piece: the dragon's TAIL alone, standing upright. A long thick tail of the same stone blocks, with a ridge of spikes along its outer edge and thin glowing orange cracks, rising from its thick root at the bottom, leaning a little to the left and curling over at its top into a hooked tip that points to the left, like a scorpion's tail. At its thick root, at the bottom of the piece, the same round toothed stone hub with its rusty iron ring and iron pin, the same size as the hub on the dragon's rump, so that the tail could be pinned onto the dragon there and turn like the hand of a clock. Nothing pours from the dragon's mouth: no stream and no drip of lava, only the orange glow inside its jaws. The two pieces do not touch or overlap; each is whole, none of it cut off by the edge of the image. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_36053722d7d84ec5ae239b65c8ae5d1e",
   "pipeline": "Tools/realm_art/kh_objects.py"
  }
 }

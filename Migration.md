@@ -9,6 +9,25 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.27** — **The Hollow Yard is the map the owner drew; a growing plant is a platform; the Lava Dragon is a
+  mechanism** (2026-12-10; the `kh-art` session; the owner, with a pen sketch: "庭院这个地图就改成三个这样的背景墙吧，左右分别是
+  半个… 树和藤蔓都改成只要没有长到最大就可以成为一个platform… 这个龙我希望变成可交互内容，需要单独实现… 评价下我的设计？然后实现").
+  **Plants:** `HauntedObstacle` strikes nobody while it grows and lifts a fighter of the player's side standing over
+  an upward tip; come to rest it strikes whoever touches it (`IsPlatform`, `Rides`, `Carries`). **The dragon:**
+  `LavaDragonBehaviour` (behaviour `lavaDragon`, with `DragonTailTarget` and `DragonPour`): its tail, the kind's part
+  `tail`, turns one of 8 steps of 13° a second toward the place where it pours; a blow turns it a step away from the
+  striker; struck to its leftmost it rests 10 s; the pour is the first kit's fall drawn tile by tile and the game's
+  lava hazard over it. The lava's rise is not built (the owner's liquids task). **Art** (2.5 Sunburst, $0.10):
+  `KHF-KH-DRAGON-PARTS` (body and tail, a hub on each) and `KHF-KH-DAIS` (a clockwork dais). **Kit:** `kh.lava_dragon`
+  again (body + tail part + the mechanism), `kh.viaduct_west`, `kh.viaduct_east`, `kh.viaduct_mid`, `kh.dragon_dais`,
+  `kh.hanging_cage_long`: 112 kinds. **Backgrounds:** a kind tagged `background` takes no room from a rule zone
+  (`ObjectKind.BackgroundTag`, `RuleResolver.BuildRealOccupancy`). **The map:** `kh_hollow_yard` is 42 × 30 m, three
+  walls (a half at each edge), a dry channel 4 m deep either side of the dais, the tree under the arch, two cages;
+  `KhMapsCheck` reads it (bottom −5, far end x 36) and lets a mechanism's trigger be; `KhMapShots` takes
+  `--at=SECONDS`. **Docs:** `KingdomOfHorror.gdd` §5.2, §5.3, §5.7, §7.2; the maps GDD §2, §3b; `kh-art.md` §8;
+  six KNOWLEDGE caveats; the vine's numeric notes and both dictionary entries. **Checks:** build 0 warnings 0 errors; KhMapsCheck 3352; MapContentCheck 5422; ObstacleCheck 331 (27 new: the ride, the dragon); ObjectEditorCheck 111; RunWalkCheck 2142; BossFightCheck 500; DictionaryCheck 2357; BalanceCheck 193; SoulCheck 72; TestingCheck 90; HudCheck 35.
+  **Not pushed:** the commit is on `claude/kh-art-f1bd9c`; a push waits for the owner's word. **Spend:** $0.10 (API
+  $1.24 of $4.00).
 - **0.17.26** — **The Hollow Yard's gate is a haunted tree and its dragon stands on one building** (2026-12-10; the
   `kh-art` session; the owner, allowing the push: "不是有树吗，那么大的藤蔓为什么不换成树？" and "部件之间的链接仍然不是很流畅… 完全
   没有构成一个有机整体，就像是直接把积木铺起来而已"). The 3 m gate vine on the low bridge is a haunted tree (`B.tree`, 9 m over

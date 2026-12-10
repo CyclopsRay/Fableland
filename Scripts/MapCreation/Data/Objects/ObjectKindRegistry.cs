@@ -96,6 +96,8 @@ public static class ColliderTags
         "hull", "cabinRoof", "bell", "bollard", "barrels", "crates", "topiary", "current",
         // …and the Kingdom of Horror's two hazards (kh-art, v0.17.22)
         "spikes", "thorn",
+        // …and the hub of its mechanism dragon's tail (v0.17.27): the trigger that carries the mechanism
+        "hub",
     };
 
     /// <summary>Tags on which a 2 m body must land and stand (§13 physics probes).</summary>
@@ -536,7 +538,7 @@ public static class PngSize
 /// this list is what the data checks know, so an unknown name fails before anything is built.</summary>
 public static class MapBehaviourTypes
 {
-    public static readonly string[] All = { "temporary", "springboard", "shake", "bell", "breakable", "hauntedVine", "hauntedTree" };
+    public static readonly string[] All = { "temporary", "springboard", "shake", "bell", "breakable", "hauntedVine", "hauntedTree", "lavaDragon" };
 
     public static bool IsKnown(string type) => Array.IndexOf(All, type) >= 0;
 }
