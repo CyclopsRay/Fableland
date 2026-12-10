@@ -1,0 +1,127 @@
+using System;
+using System.Collections.Generic;
+
+namespace Fableland.Data;
+
+/// <summary>
+/// <c>Liquids/&lt;Id&gt;.json</c>: a liquid (Liquids.gdd). One liquid has two states: moving, it is a stream of
+/// gameplay particles (<see cref="Sim"/>) that does <see cref="Flood"/> to a body it touches; at rest in a
+/// basin it is a pool, a soft volume as deep as its level (<see cref="Still"/>). <see cref="Look"/> is how it is
+/// drawn. Every liquid reads through this one class: a second liquid is a second file, not code.
+/// </summary>
+public sealed class LiquidNumbers : BalanceFile, IValidated
+{
+    public const string Folder = "Liquids/";
+    public const string LavaId = "Lava";
+
+    /// <summary>The numeric file of the liquid <paramref name="id"/> under <c>Data/Balance/</c>.</summary>
+    public static string PathOf(string id) => Folder + id;
+
+    public required LiquidSimNumbers Sim { get; init; }
+    public required LiquidFloodNumbers Flood { get; init; }
+    public required LiquidStillNumbers Still { get; init; }
+    public required LiquidLookNumbers Look { get; init; }
+
+    public IEnumerable<string> Validate()
+    {
+        if (Sim.GravityMult <= 0f || Sim.FallMps <= 0f) yield return "sim: it must fall (gravityMult and fallMps above 0)";
+        if (Sim.ParticleRadiusM <= 0f || Sim.ParticleRadiusM > 0.5f) yield return $"sim.particleRadiusM {Sim.ParticleRadiusM} must be above 0 and at most half a cell";
+        if (Sim.NeighbourRadiusM <= Sim.ParticleRadiusM * 2f) yield return "sim.neighbourRadiusM must be more than a particle's width";
+        if (Sim.ParticleAreaM2 < 0.005f || Sim.ParticleAreaM2 > 0.5f) yield return $"sim.particleAreaM2 {Sim.ParticleAreaM2} must be 0.005 to 0.5";
+        else if (MathF.Sqrt(Sim.ParticleAreaM2) > Sim.NeighbourRadiusM * 0.8f)
+            yield return $"sim.particleAreaM2 {Sim.ParticleAreaM2}: its particles rest √area apart, which must be well inside neighbourRadiusM {Sim.NeighbourRadiusM}";
+        if (Sim.RunMps <= 0f) yield return "sim.runMps must be above 0: a spill must reach the next pool";
+        if (Sim.SettleSec <= 0f || Sim.LifeSec <= Sim.SettleSec) yield return "sim: settleSec above 0 and lifeSec above it";
+        if (Flood.FullParticles < 1) yield return "flood.fullParticles must be 1 or more";
+        if (Flood.TickSec <= 0f || Still.TickSec <= 0f) yield return "flood.tickSec and still.tickSec must be above 0";
+        if ((1f - Still.StagnationShare) * Still.DragMult < Still.GravityShare)
+            yield return "still: the pool cannot hold its sink — (1 − stagnationShare) × dragMult must be at least gravityShare (TileDef's rule)";
+        if (Look.BlobRadiusM <= 0f) yield return "look.blobRadiusM must be above 0";
+        foreach (string colour in new[] { Look.Color, Look.DeepColor, Look.GlowColor })
+            if (!IsColour(colour)) yield return $"look: '{colour}' is not a colour (#RRGGBB)";
+    }
+
+    private static bool IsColour(string text)
+    {
+        if (string.IsNullOrEmpty(text) || text.Length != 7 || text[0] != '#') return false;
+        for (int i = 1; i < 7; i++)
+            if (!System.Uri.IsHexDigit(text[i])) return false;
+        return true;
+    }
+}
+
+/// <summary>How one particle of a moving stream moves (Liquids.gdd §3).</summary>
+public sealed class LiquidSimNumbers
+{
+    /// <summary>Share of the game's gravity it falls with.</summary>
+    public required float GravityMult { get; init; }
+    /// <summary>The fastest it falls.</summary>
+    public required float FallMps { get; init; }
+    /// <summary>The owner's 凝滞力: how quickly neighbours share one speed, and a run along a floor takes its speed.</summary>
+    public required float ViscosityPerSec { get; init; }
+    /// <summary>How fast a spill runs along a floor toward the next pool.</summary>
+    public required float RunMps { get; init; }
+    /// <summary>A particle's body: what meets the ground and a body.</summary>
+    public required float ParticleRadiusM { get; init; }
+    /// <summary>How far a particle feels its neighbours.</summary>
+    public required float NeighbourRadiusM { get; init; }
+    /// <summary>How strongly sparse neighbours pull together (0 none).</summary>
+    public required float CohesionShare { get; init; }
+    /// <summary>The liquid one particle carries (m²): a source sends its flow over this many particles a second.</summary>
+    public required float ParticleAreaM2 { get; init; }
+    /// <summary>The scatter of a particle's speed as it leaves its source.</summary>
+    public required float SpreadMps { get; init; }
+    /// <summary>A particle at rest outside every pool this long gives its share to the nearest pool.</summary>
+    public required float SettleSec { get; init; }
+    /// <summary>The longest a particle lives before it does so.</summary>
+    public required float LifeSec { get; init; }
+}
+
+/// <summary>A moving stream on a body, in proportion to its particles on the body (Liquids.gdd §4).</summary>
+public sealed class LiquidFloodNumbers
+{
+    /// <summary>Particles on a body that make the whole effect.</summary>
+    public required int FullParticles { get; init; }
+    public required float TickSec { get; init; }
+    public required float FireStack { get; init; }
+    public required float Damage { get; init; }
+    /// <summary>Share of the particles' speed a body is carried along at.</summary>
+    public required float CarryShare { get; init; }
+    public required float CarryMaxMps { get; init; }
+}
+
+/// <summary>A pool at rest: a soft volume as deep as its level, and what it does to a body in it (Liquids.gdd §5).</summary>
+public sealed class LiquidStillNumbers
+{
+    /// <summary><c>SoftVolume.StagnationIndex</c>: the share of its top speed a body keeps inside.</summary>
+    public required float StagnationShare { get; init; }
+    /// <summary><c>SoftVolume.GravityScale</c>: the share of gravity a body keeps inside.</summary>
+    public required float GravityShare { get; init; }
+    /// <summary><c>SoftVolume.SinkSpeed</c>.</summary>
+    public required float SinkMps { get; init; }
+    /// <summary><c>SoftVolume.Drag</c>.</summary>
+    public required float DragMult { get; init; }
+    public required float TickSec { get; init; }
+    public required float FireStack { get; init; }
+    public required float Damage { get; init; }
+    /// <summary>What the pools lose a second while no source of the liquid pours (square metres of the yard's section).</summary>
+    public required float DrainM2PerSec { get; init; }
+}
+
+/// <summary>How a liquid is drawn (Liquids.gdd §6). Presentation only.</summary>
+public sealed class LiquidLookNumbers
+{
+    public required string Color { get; init; }
+    public required string DeepColor { get; init; }
+    public required string GlowColor { get; init; }
+    public required float BlobRadiusM { get; init; }
+    public required float TrailSec { get; init; }
+    public required float ThresholdShare { get; init; }
+    public required float EdgeShare { get; init; }
+    public required float FringeShare { get; init; }
+    public required float GlossShare { get; init; }
+    public required float GlowShare { get; init; }
+    public required float CrustShare { get; init; }
+    public required float FlowMps { get; init; }
+    public required float WaveM { get; init; }
+}

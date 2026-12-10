@@ -25,9 +25,9 @@ fighter's own ult ring kept between fights) **v0.12.14** (the owner's style pick
   with Rika's growth between (v0.17.19, sent); both plants drawn from them in the game (v0.17.20, pictures sent); what is
   next (the objects one by one from the map concepts, the kit, the five maps recomposed: it waits for the owner's word
   on the look). The "sprites follow-up for `kh-vines`" below is replaced by that task and must not be sent; retiring the
-  old maps waits for it too. `main` was pushed at v0.17.17 on 2026-12-09; v0.17.18 to v0.17.26 are on the session's
-  branch `claude/kh-art-f1bd9c`, pushed to origin on the owner's word (2026-12-10); `main` is still v0.17.17: merging
-  the branch into it is not done.
+  old maps waits for it too. **Where things are: v0.17.28 `53e7985` was pushed on 2026-12-10; `main`,
+  `LocalTimeScale` (the main checkout) and origin are all at it** (corrected in v0.17.29: this paragraph and the one
+  below said origin's `main` was still v0.17.17 and that the push waited).
 - **The realm has an object kit and its first map is edited again (v0.17.22, `kh-art.md` §7).** The owner took the third
   round's look as good enough for assets ("这次还可以… 这不妨碍我们生成assets") with three complaints: less detail than the settled
   concept, odd sizes (the dragon "太扁了"), maps without challenge; and the order "我们需要重新设计很多assets，然后重新编辑地图". Done:
@@ -47,15 +47,14 @@ fighter's own ult ring kept between fights) **v0.12.14** (the owner's style pick
   and carries a fighter up; `KingdomOfHorror.gdd` §5.2); **the Lava Dragon is a mechanism** (`lavaDragon`, §5.7: its
   tail steps toward the pour, a blow turns it back). v0.17.27 was pushed on the branch on the owner's "ok push".
   **v0.17.28, on "add to dict, and merge":** the dragon is in the dictionary (`Data/Dictionary/Foes/LavaDragon.json`)
-  and how it runs is a numeric file (`Data/Balance/Obstacles/LavaDragon.json`); **the branch is merged into `main` and
-  `LocalTimeScale` (the main checkout) by fast-forward, locally**: origin's `main` is still v0.17.17 until the owner
-  says push. **The owner then opened the liquids talk** (two kinds: a flooding liquid that acts on contact, a static
+  and how it runs is a numeric file (`Data/Balance/Obstacles/LavaDragon.json`); the branch was merged into `main` and
+  `LocalTimeScale` by fast-forward and **pushed on 2026-12-10: `main`, `LocalTimeScale` and origin at `53e7985`**.
+  **The owner then opened the liquids talk** (two kinds: a flooding liquid that acts on contact, a static
   one that is a soft volume; the Hollow Yard as the example; then "we'll push the version to 0.18"): my proposal is
   in `kh-art.md` §9 with a picture, nothing of it is built.
   **Next, the owner's own task, their plan to come: liquids made again** (a pouring liquid fitted with particles, a
   flowing or still one drawn with live noise): the dragon's pour is a plain picture and a hazard until then, and the
-  lava does not rise. **Open, the owner's:** three choices of mine on the dragon (`kh-art.md` §8a); pushing `main`;
-  their answers on the liquids proposal; retiring the first kit's unused `deco.*` tiles and dressing. API: $1.24 of $4.00; Rika 998.
+  lava does not rise. **Open, the owner's:** three choices of mine on the dragon (`kh-art.md` §8a); retiring the first kit's unused `deco.*` tiles and dressing. API: $1.24 of $4.00; Rika 998.
 - **The look the owner is judging now is the third round's (v0.17.21, `kh-art.md` §6).** The owner on the v0.17.19
   concepts: "两种艺术风格有点不搭边… 你在画新的概念图的时候有没有把之前的喂进去？" They had not been: the key concept was painted
   from the lock's words alone and came back flat and pastel, and everything painted from it followed. The six concepts

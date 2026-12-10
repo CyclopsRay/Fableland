@@ -9,6 +9,12 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.17.29** — **A liquid is an identity with a numeric file; the push of v0.17.28 is written down** (2026-12-10; the
+  `liquids` session, on the owner's "这四点都挺好的 … 数值都先按这个做吧"). `Data/Balance/Liquids/Lava.json` (`sim`, `flood`,
+  `still`, `look`), `LiquidNumbers`, a row in `BalanceRegistry.Liquids`; a second liquid is a second file and a row.
+  **Corrected:** `HANDOFF.md` §0 and the 0.17.28 entry said origin's `main` was still v0.17.17 and that the push
+  waited; v0.17.28 `53e7985` was pushed on 2026-12-10 and `main`, `LocalTimeScale` and origin are at it. **Docs:** T60
+  §2's tree. **Checks:** build 0 warnings 0 errors; BalanceCheck green (the series' run: 204 checks, 29 files).
 - **0.17.28** — **The Lava Dragon is in the dictionary, and how it runs is a numeric file** (2026-12-10; the `kh-art`
   session; the owner: "ok push，add to dict, and merge"). An entry's numbers come from a numeric file (T60 §5), so the
   mechanism's balance numbers moved out of its object kind: `Data/Balance/Obstacles/LavaDragon.json` (`tail`: 8 steps
@@ -19,8 +25,8 @@
   raised, is written by the cutter (`Assets/Sprites/Obstacles/LavaDragon/lava_dragon.png`). **Docs:**
   `KingdomOfHorror.gdd` §5.7, T60 §2, one KNOWLEDGE caveat, `kh-art.md` §8a and §9 (the liquids proposal, with
   `kh-art/liquids_plan_hollow_yard.jpg`: a talk, nothing built). **Checks:** build 0 warnings 0 errors; DictionaryCheck 2411 (50 entries, 7 among the foes); BalanceCheck 199 (28 files); ObstacleCheck 331; KhMapsCheck 3352; MapContentCheck 5422; ObjectEditorCheck 111; RunWalkCheck 2142; TestingCheck 90. **Merged:** `main`
-  and `LocalTimeScale` fast-forwarded to it, locally; v0.17.27 was pushed on the branch; pushing `main` waits for the
-  owner's word.
+  and `LocalTimeScale` fast-forwarded to it, and **pushed on 2026-12-10: `main`, `LocalTimeScale` and origin at
+  `53e7985`** (corrected in v0.17.29; this entry first said the push waited for the owner's word).
 - **0.17.27** — **The Hollow Yard is the map the owner drew; a growing plant is a platform; the Lava Dragon is a
   mechanism** (2026-12-10; the `kh-art` session; the owner, with a pen sketch: "庭院这个地图就改成三个这样的背景墙吧，左右分别是
   半个… 树和藤蔓都改成只要没有长到最大就可以成为一个platform… 这个龙我希望变成可交互内容，需要单独实现… 评价下我的设计？然后实现").

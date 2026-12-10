@@ -14,7 +14,7 @@ public sealed record FoeNumbersRow(string Id, string FoeClass, string ScenePath,
 /// <summary>
 /// Every numeric file, from the registries that name them (T60 §2, §7): the shared files, each
 /// protagonist's (<see cref="CharacterTable.Protagonists"/>), each foe's (<see cref="Foes"/>), each
-/// boss's (<see cref="BossTable"/>) and each obstacle's (<see cref="Obstacles"/>). <c>BalanceCheck</c> loads every one through its type and
+/// boss's (<see cref="BossTable"/>), each obstacle's (<see cref="Obstacles"/>) and each liquid's (<see cref="Liquids"/>). <c>BalanceCheck</c> loads every one through its type and
 /// fails on a file no entry names; the dictionary reads their trees through <c>Balance.Raw</c>.
 /// </summary>
 public static class BalanceRegistry
@@ -44,6 +44,13 @@ public static class BalanceRegistry
         new(LavaDragonNumbers.Path, typeof(LavaDragonNumbers), "obstacle", "LavaDragon"),
     };
 
+    /// <summary>The liquids (Liquids.gdd): every one reads through <see cref="LiquidNumbers"/>, so a second
+    /// liquid is a second file and a row here, no code.</summary>
+    public static readonly IReadOnlyList<BalanceEntry> Liquids = new BalanceEntry[]
+    {
+        new(LiquidNumbers.PathOf(LiquidNumbers.LavaId), typeof(LiquidNumbers), "liquid", LiquidNumbers.LavaId),
+    };
+
     public static IReadOnlyList<BalanceEntry> All
     {
         get
@@ -63,6 +70,7 @@ public static class BalanceRegistry
             foreach (FoeNumbersRow row in FoeBosses)
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "boss", row.Id));
             all.AddRange(Obstacles);
+            all.AddRange(Liquids);
             return all;
         }
     }

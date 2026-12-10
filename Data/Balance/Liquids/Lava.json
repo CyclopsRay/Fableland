@@ -1,0 +1,58 @@
+{
+  "_about": "Lava, a liquid (Liquids.gdd): one liquid in two states. Moving, it is a stream of gameplay particles (sim) that burns and carries what it touches (flood); at rest in a basin it is a pool, a thick soft volume a fighter wades in and burns in (still). How it is drawn is look. A second liquid is a second file shaped like this one, and a registry row.",
+  "id": "Lava",
+  "kind": "liquid",
+  "sim": {
+    "_about": "How one particle of a moving stream moves. It falls at gravityMult of the game's gravity, never faster than fallMps; viscosityPerSec is the owner's 凝滞力 (粘度): how quickly neighbours share one speed, and how quickly a run along a floor takes its speed runMps. Each particle carries particleAreaM2 of the liquid, so a source sends its flow over particleAreaM2 particles a second (the dragon's 3 m²/s: 60, a thin stream fewer), scattered by spreadMps, and at rest particles lie √particleAreaM2 apart: closer, neighbours push apart; farther, up to neighbourRadiusM, they pull together by cohesionShare, so a falling stream holds together as a column. A particle at rest outside every pool for settleSec, or alive lifeSec, gives its lava to the nearest pool (a spill's, to the next pool on its way).",
+    "gravityMult": 0.6,
+    "fallMps": 15,
+    "viscosityPerSec": 4,
+    "runMps": 6,
+    "particleRadiusM": 0.15,
+    "neighbourRadiusM": 0.7,
+    "cohesionShare": 0.35,
+    "particleAreaM2": 0.05,
+    "spreadMps": 0.8,
+    "settleSec": 1.5,
+    "lifeSec": 10
+  },
+  "flood": {
+    "_about": "A moving stream on a body (a fighter or a foe; never the soul), in proportion to the stream's particles on it: fullParticles of them or more is the whole of it. Every tickSec the body takes fireStack fire stacks and damage HP times that share; while touched it is carried along at carryShare of the particles' speed, at most carryMaxMps.",
+    "fullParticles": 6,
+    "tickSec": 0.25,
+    "fireStack": 30,
+    "_fireStackNote": "the lead, 2026-12-10: today's lava hazard (Scenes/LavaHazard.tscn), 30 stacks a 0.25 s tick and no shove, is the full stream's rate and the pool's",
+    "damage": 0,
+    "carryShare": 0.5,
+    "carryMaxMps": 8
+  },
+  "still": {
+    "_about": "A pool at rest in a basin: a soft volume as deep as its level (SoftVolume: the share of its top speed a body keeps, the share of gravity it keeps, how fast it sinks, how hard the pool holds it). A body in it takes fireStack fire stacks and damage HP every tickSec. While no source of it pours, the pools lose drainM2PerSec of lava, the highest pool first.",
+    "stagnationShare": 0.35,
+    "gravityShare": 0.5,
+    "sinkMps": 1.5,
+    "dragMult": 6,
+    "tickSec": 0.25,
+    "fireStack": 30,
+    "_fireStackNote": "the owner, 2026-12-10: \"这四点都挺好的\" — a lava pool is a thick soft volume a fighter wades in, burning while in it",
+    "damage": 0,
+    "drainM2PerSec": 1.5,
+    "_drainNote": "liquids, 2026-12-10, to tune: half the dragon's flow (the lead's suggestion); the full yard (77 m2) drains in about 51 s"
+  },
+  "look": {
+    "_about": "How it is drawn; it changes nothing in play. Every particle is a soft blob blobRadiusM wide with a trail trailSec of its speed long behind it; the blobs and the pools are summed into one picture, and where the sum passes thresholdShare it is liquid, its edge edgeShare soft, with a fuzzy fringe of glowColor out to fringeShare of the threshold (the owner, 2026-12-10: \"给粒子加上毛毛的边和拖尾 … 粒子之间比较近的话就融合成一起\"). color is its body, deepColor its core and its crust, glossShare how strongly it shines where its surface faces up, glowShare how much it lights itself. A pool's crust (crustShare of it) drifts at flowMps and its edges move by waveM.",
+    "color": "#FF7A1C",
+    "deepColor": "#A8200C",
+    "glowColor": "#FFD15A",
+    "blobRadiusM": 0.5,
+    "trailSec": 0.06,
+    "thresholdShare": 0.5,
+    "edgeShare": 0.12,
+    "fringeShare": 0.55,
+    "glossShare": 0.55,
+    "glowShare": 0.6,
+    "crustShare": 0.45,
+    "flowMps": 0.35,
+    "waveM": 0.08
+  }
+}
