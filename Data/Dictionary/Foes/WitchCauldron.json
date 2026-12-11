@@ -1,0 +1,74 @@
+{
+  "_about": "Dictionary entry: Witch's Cauldron (foe). Words only; its numbers come from its numbers source. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "witch_cauldron",
+  "kind": "foe",
+  "name": "Witch's Cauldron",
+  "altNames": [],
+  "epithet": "the mire's careless pot",
+  "summary": "An iron cauldron of boiling lava on the Drowned Path's middle bank: strike it and it tips into the bog.",
+  "description": "A witch's cauldron as tall as a house, hung on its iron frame over a fire, full of lava instead of broth. It is a mechanism of the map: no foe, no health to take.\n\nAny blow of your side on the pot sets it off: it rocks, tips and pours over its lip into the bog beside its bank, which becomes a pool of lava. Fight near it and your own swing may do it. Its pour can catch foes too.",
+  "lore": "",
+  "status": "prototype",
+  "numbers": "Obstacles/WitchCauldron",
+  "art": {
+    "picture": "res://Assets/Sprites/Obstacles/LavaMachines/witch_cauldron.png",
+    "icon": "res://Assets/Sprites/Obstacles/LavaMachines/witch_cauldron.png"
+  },
+  "habitat": {
+    "realms": [
+      "KH"
+    ],
+    "altitude": "The Mire: on the middle bank of the Drowned Path."
+  },
+  "behaviour": "It never moves from its frame and never attacks. It waits; a blow tips it.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Tipped by a Blow",
+      "status": "",
+      "description": "Any attack of your side on the pot, while it hangs still, sets it off. One attack counts once, and blows count at most once every {trigger.gapSec}.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "trigger"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Boil Over",
+      "status": "",
+      "description": "Tripped, it rocks on its frame for {cycle.warnSec}: that is the warning. Then it pours lava for {cycle.pourSec}, a stream that burns and carries whoever stands in it, and the lava pools on the floor below and burns whoever wades in it. Then it rights itself and cools for {cycle.coolSec} and cannot be set off; the pool drains while nothing pours.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "cycle"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Pour",
+      "status": "",
+      "description": "It pours lava over its lip into the bog beside it at its own rate; what the lava does is the lava's.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "pour"
+    }
+  ],
+  "levels": {
+    "description": "It has no level: it is the same in every fight.",
+    "numbers": null
+  },
+  "related": [
+    "foe/lava_dragon",
+    "foe/haunted_vine",
+    "foe/haunted_tree"
+  ],
+  "sources": [
+    "KingdomOfHorror.gdd §5.8"
+  ]
+}

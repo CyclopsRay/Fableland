@@ -1,0 +1,74 @@
+{
+  "_about": "Dictionary entry: Lava Wheel (foe). Words only; its numbers come from its numbers source. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "lava_wheel",
+  "kind": "foe",
+  "name": "Lava Wheel",
+  "altNames": [],
+  "epithet": "the gate's turning clock",
+  "summary": "An iron bucket wheel in the castle's lava race on the climb to the gate: on its own clock it tips lava into the moat.",
+  "description": "A mill wheel of iron buckets turning in a race of lava under the castle's outer wall. It is a mechanism of the map: no foe, no health to take.\n\nIt keeps its own time. Every {trigger.armSec} it speeds up and glows, then tips its buckets into the moat before the gate, which fills with lava; then it slows and waits again. Cross the moat between pours, or take the high road.",
+  "lore": "",
+  "status": "prototype",
+  "numbers": "Obstacles/LavaWheel",
+  "art": {
+    "picture": "res://Assets/Sprites/Obstacles/LavaMachines/lava_wheel.png",
+    "icon": "res://Assets/Sprites/Obstacles/LavaMachines/lava_wheel.png"
+  },
+  "habitat": {
+    "realms": [
+      "KH"
+    ],
+    "altitude": "The climb to the gate: under the castle's outer wall, over its moat."
+  },
+  "behaviour": "It turns slowly all fight long and never attacks. Nothing sets it off but its own clock.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Clockwork",
+      "status": "",
+      "description": "It turns slowly for {trigger.armSec}, then sets itself off. Nothing a fighter does hurries it or holds it back.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "trigger"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Tip the Buckets",
+      "status": "",
+      "description": "Tripped, it spins faster and glows for {cycle.warnSec}: that is the warning. Then it pours lava for {cycle.pourSec}, a stream that burns and carries whoever stands in it, and the lava pools on the floor below and burns whoever wades in it. Then it slows again for {cycle.coolSec} and cannot be set off; the pool drains while nothing pours.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "cycle"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Pour",
+      "status": "",
+      "description": "Its buckets tip lava over the race's lip into the moat at its own rate; what the lava does is the lava's.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "pour"
+    }
+  ],
+  "levels": {
+    "description": "It has no level: it is the same in every fight.",
+    "numbers": null
+  },
+  "related": [
+    "foe/lava_dragon",
+    "foe/haunted_vine",
+    "foe/haunted_tree"
+  ],
+  "sources": [
+    "KingdomOfHorror.gdd §5.8"
+  ]
+}

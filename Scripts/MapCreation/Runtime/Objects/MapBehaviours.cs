@@ -97,6 +97,8 @@ public static class MapBehaviourRegistry
         ["hauntedVine"] = HauntedBehaviour.Vine,
         ["hauntedTree"] = HauntedBehaviour.Tree,
         [LavaDragonBehaviour.Type] = ctx => new LavaDragonBehaviour(ctx),
+        [LavaTrapBehaviour.Type] = ctx => new LavaTrapBehaviour(ctx),
+        [TrapPlateBehaviour.Type] = ctx => new TrapPlateBehaviour(ctx),
     };
 
     public static bool IsKnown(string type) => type != null && Factories.ContainsKey(type);

@@ -161,6 +161,36 @@ toadstool) or hurt (spikes, brambles, lava). §2's rules hold; every coordinate 
 - **B1 PumpKing's Castle (120 × 84 m).** The fight's ground as built in v0.17.8, untouched; the backdrop is the sky,
   its moon and the Pumpkin Keep behind the inner bailey's wall.
 
+### 3c. The trap maps — the realm's five (v0.18.3, 2026-12-11)
+
+The owner (2026-12-11): this world's feature is the **trap** — haunted vines and trees that hurt you, and lava machines
+that turn the floor into a lava pool, so you must be careful what you touch and what you avoid; every map follows it;
+five maps in all, the boss fight included, each with a fresh look and its foes, all playable.
+
+So every map now has **one lava machine as its main subject** (`KingdomOfHorror.gdd` §5.8), each set off a different
+way, and keeps §2's haunted trees and vines on its low road. The Hollow Yard (the owner's sketch, the Lava Dragon) is
+kept as it was; L1, S1 and X1 were designed again around their machine under the same ids (the pool, the saves and the
+checks know them); the boss map keeps its battlefield and gains two machines. The realm's first maps
+(`horror_low_ground`, `horror_sea_level`, `horror_hanging_wood`, `dungeon_high_ground`, `dungeon_hollow_gaol`) left the
+pool for `Maps/Retired/`, which the catalog never reads: the realm deals exactly these five. Built by
+`Tools/realm_maps/build_kh_redo.py`; concepts `KHG-KH-{L1,S1,X1,B1}-A` and parts `KHG-KH-*-PARTS`, `KHG-KH-TRIP-ROOTS`
+(GPT Image, `Tools/realm_art/khg_traps_prompts.json`), cut by `kh_objects.py traps`.
+
+| Map (band, size) | Id | Machine | Set off by | Where its lava goes |
+|---|---|---|---|---|
+| L1 The Witch's Cauldron (low-ground, 64 × 30 m) | `kh_drowned_path` | the cauldron on its iron post (`kh.witch_cauldron`) | a blow of the player's side: one meant for a crab will do | the scorched hollow under its pot (12 m wide, 3 m deep): one pour fills it 1.75 m deep |
+| S1 The Pumpkin Furnace (sea-level, 68 × 32 m) | `kh_hanging_wood` | the pumpkin kiln in a hollow tree (`kh.pumpkin_furnace`) | a fighter of the player's side on one of its three glowing roots (`kh.trip_root*`), or at its mouth | straight down onto the floor before it (x 28–47), 0.6 m deep |
+| H1 The Hollow Yard (high-ground, 42 × 30 m) | `kh_hollow_yard` | the Lava Dragon (§5.7) | its clock; a blow turns its tail | the two channels, then the lower floor |
+| X1 The Lava Wheel (sea-level, 64 × 34 m) | `kh_mire_to_gate` | the lava wheel in the castle's moat (`kh.lava_wheel`) | its clock: every 16.5 s it warns 2.5 s, then ladles 6 s | the moat (16 m wide, 4 m deep), 0.75 m deep: clear about 8 s of each turn |
+| B1 PumpKing's Castle (boss, 120 × 84 m) | `horror_pumpkings_castle_kh` | two Lava Gargoyles (`kh.lava_gargoyle`), on the gatehouse's west face and the tall tower's east face | their clocks, half a turn apart (`delaySec` 0 and 12.75); a blow while one warns or pours silences it 12 s | the outer bailey and the east court, 0.6 m deep; the inner bailey, the boss's arena, never burns |
+
+The four fight maps keep §2: two roads, the low road closed by a haunted tree (in X1 also the gate's thick vine in the
+castle wall's passage), the high road over it haunted by souls; one spawn, two respawns, five claim, one protect and
+three destroy points; crab nests on the ground (the cauldron's beside its hollow: tip it on them), soul nests 8 m or
+more over the low road; the world's foe mix (crab 50, soul 50). Some points stand where the lava goes (the hollow's
+floor, the moat's bed, the furnace's floor): take them between pours. KhMapsCheck proves the four; LavaTrapCheck the
+machines; the boss map is fought by BossFightCheck.
+
 ### 3.1 As built (v0.17.13, `kh-greybox`): the first maps
 
 The four maps are `Maps/kh_drowned_path.json`, `kh_hanging_wood.json`, `kh_hollow_yard.json`, `kh_mire_to_gate.json`,
@@ -330,6 +360,11 @@ What each map uses, piece by piece: `Docs/_handoff/kh-kit.md`, Part 2. Pictures:
 6. **Retire** the old ten maps and the two code-painted kits once the five pass.
 
 ## Decisions log
+
+- **2026-12-11 (v0.18.3), the owner:** "The feature of this world is Trap … lava machines that will turn the floor into
+  lava pool … All other maps also follow this rule … we need 5 maps in total including the boss fight, all refreshing
+  looks, and applied in the game already. Foes also should be applied." → §3c: a lava machine as each map's subject,
+  the old maps retired, the boss map given two gargoyles. The owner asked for no questions; the lead's choices are §3c's.
 
 | Date | Decision | Source |
 |---|---|---|

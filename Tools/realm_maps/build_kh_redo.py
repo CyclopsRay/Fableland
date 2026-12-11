@@ -224,64 +224,69 @@ def hollow_yard(m):
 
 # ---------------------------------------------------------------------------- L1
 
-def drowned_path(m):
-    """L1 The Drowned Path — "Through the Giant" (64 x 30 m).
+def witch_cauldron(m):
+    """L1 The Witch's Cauldron (64 x 30 m; KingdomOfHorrorMaps.gdd §3c, the realm's trap maps, v0.18.3).
 
-    The subject: the Hollow Giant, the colossal dead tree on the middle bank; the path runs through the
-    arch in its trunk and the gate's vine stands in it (9 m: cut it). Either side of its bank the water
-    is 18 m wide and 3 m deep now, not four 4 m gaps.
-    Low road: wade (slow, and the Vine Zones deal vines into the water), or step: mossy stones that hold
-    and lily pads that sink under you, 2.6 to 3 m apart.
-    High road (souls above it): a stump and a limb on each shore, a walkway swinging on its ropes up to
-    the two great boughs that cross over the gate at h 12; a toadstool on the east shore throws you up.
+    The subject: the witch's cauldron on its iron post at the island's east end, a fire under it, its
+    pot hung out over the scorched hollow. Strike it (a blow meant for a crab will do) and it tips:
+    six seconds of lava fill the hollow 1.75 m deep, and it drains in about fourteen. Careful what you
+    touch; or tip it on purpose, while the crabs from the east bank are down in the hollow.
+    Low road: wade the mire (or step its stones and the lily pads that sink), climb onto the island,
+    the haunted tree on it (9 m: cut it), past the fire, down through the hollow and up the east bank.
+    High road (souls above it): a stump, a limb, a walkway on its ropes, the great limb over the tree
+    and the pot, a cage on its chain and a last limb over the hollow; a toadstool comes up from the east.
     """
     E = B.EARTH
-    for x0, x1 in ((0, 9), (27, 37), (55, 64)):                    # two shores and the Giant's bank
+    for x0, x1 in ((0, 9), (25, 35), (47, 64)):                    # the west shore, the island, the east bank
         B.ground(m, x0, x1, 0, E)
-    waters = ((9, 27), (37, 55))
-    for x0, x1 in waters:
-        B.ground(m, x0, x1, -3, E)
-        B.water(m, x0, x1, -3, 0)
+    B.ground(m, 9, 25, -3, E)                                      # the mire: 16 m of water, 3 m deep
+    B.water(m, 9, 25, -3, 0)
+    B.ground(m, 35, 47, -3, E)                                     # the scorched hollow: dry until the pot tips
 
-    # --- the low road over the water
+    # --- the low road
     lay(m, 9.0, [("kh.mire_stone_d", 1.0, 1.4), ("kh.lily_pads", 0.25, 2.6), ("kh.mire_stone_c", 1.7, 2.6)])
-    lay(m, 37.0, [("kh.lily_pads_b", 0.25, 1.6), ("kh.mire_stone", 1.6, 2.6), ("kh.lily_pads", 0.25, 2.8)])
-    B.vine(m, "gate_vine", 32, 0, "up", 9, 1, "medium")            # the gate, in the Giant's arch
+    B.tree(m, "gate_tree", 27.5, 0)                                # the gate, on the island
+    m.place("kh.witch_cauldron", 32.4, 0, oid="cauldron")          # its fire x 31.7-34.5; tipped, its lip pours at x 38
+    basin(m, "hollow", 35, 47, -3, 0)                              # 36 m2: one pour fills it 1.75 m deep
 
     # --- the high road
     m.place("kh.stump", 7.6, 0)
-    west = lay(m, 9.5, [("kh.mossy_limb", 6, 0), ("kh.hanging_walkway", 9, 1.7), ("kh.mossy_limb", 12, 1.3)])
-    east = lay(m, west[-1][1], [("kh.mossy_limb", 12, 0.8), ("kh.hanging_walkway", 9, 1.4), ("kh.mossy_limb", 6, 1.5)])
-    m.place("kh.toadstool", 58, 0)                                 # up from the east shore
+    west = lay(m, 9.5, [("kh.mossy_limb", 6, 0), ("kh.hanging_walkway", 9, 1.7), ("kh.mossy_limb", 12, 1.0)])
+    east = lay(m, west[-1][1], [("kh.hanging_cage", 10, 2.2), ("kh.mossy_limb", 9, 2.0)])
+    m.place("kh.toadstool", 52.5, 0)                               # up from the east bank
 
-    B.mark(m, "spawn", 3, 0)
+    B.mark(m, "spawn", 2.5, 0)
     B.mark(m, "respawn", 1.2, 0)
     B.mark(m, "respawn", 63, 0)
-    B.mark(m, "nest", 28.3, 0, foe="crab")
-    B.mark(m, "nest", 60, 0, foe="crab")
+    B.mark(m, "nest", 49.5, 0, foe="crab")                         # on the hollow's lip: the crabs walk down into it
+    B.mark(m, "nest", 59.5, 0, foe="crab")
     B.soul_nest(m, 20, 17)
     B.soul_nest(m, 44, 17)
-    B.goal(m, 5.2, 0, "claim")
-    B.goal(m, 30, 0, "claim")
-    B.goal(m, 61.5, 0, "claim")
-    B.goal(m, 11.5, 6, "claim")
-    B.goal(m, 30.5, 12, "claim")
-    B.goal(m, 34.5, 0, "protect")
-    B.goal(m, 56, 0, "destroy")
-    B.goal(m, 16, 6, "destroy")
-    B.goal(m, 40, 12, "destroy")
-    for x0, x1 in waters:                                          # vines are dealt into the water, up to h 3
-        B.vine_zone(m, x0, x1, -3, 3)
+    mid = lambda e: round((e[0] + e[1]) / 2, 2)                    # noqa: E731
+    B.goal(m, 5, 0, "claim")
+    B.goal(m, 30.2, 0, "claim")                                    # on the island, between the tree and the fire
+    B.goal(m, mid(west[0]), 6, "claim")
+    B.goal(m, mid(west[2]), 12, "claim")                           # on the great limb over the tree
+    B.goal(m, 61, 0, "claim")
+    B.goal(m, 55.5, 0, "protect")
+    B.goal(m, mid(west[1]), 9, "destroy")
+    B.goal(m, 41, -3, "destroy")                                   # in the hollow: go in between pours
+    B.goal(m, mid(east[1]), 9, "destroy")
+    B.vine_zone(m, 9, 15, -3, 3)                                   # vines are dealt into the water, either side of the pads,
+    B.vine_zone(m, 18, 25, -3, 3)
+    B.vine_zone(m, 43, 47, -3, 3)                                  # and into the hollow's east end: three zones deal two a fight
 
-    spawn = (3.0, 0.0)
+    spawn = (2.5, 0.0)
     quiet_sky(m, spawn)
-    water_art(m, waters, -3)
+    water_art(m, ((9, 25),), -3)
     back = kd.back_layer(m, "Mire Back")
-    for kid, x, h in (("kh.mire_tree_a", 3.5, 0), ("kh.mire_tree_f", 14, -0.4), ("kh.mire_tree_h", 23, -0.4),
-                      ("kh.hollow_giant", 32, 0), ("kh.mire_tree_g", 43, -0.4), ("kh.mire_tree_d", 51, -0.4),
-                      ("kh.mire_tree_b", 61, 0)):
+    for kid, x, h in (("kh.mire_tree_a", 3.5, 0), ("kh.mire_tree_f", 13.5, -0.4), ("kh.mire_tree_h", 21.5, -0.4),
+                      ("kh.mire_tree_g", 51, 0), ("kh.mire_tree_b", 60.5, 0)):
         deco(m, kid, x, h, back)
-    for kid, x in (("kh.reeds", 8.3), ("kh.reeds_c", 27.8), ("kh.lantern_pole", 35.9), ("kh.reeds_b", 55.9)):
+    for kid, x, h in (("kh.mire_stone_e", 37.2, -3.2), ("kh.mire_stone_b", 41.4, -3.3), ("kh.mire_stone_f", 45.2, -3.2),
+                      ("kh.mire_stone_h", 39.3, -1.8), ("kh.mire_stone_g", 43.6, -1.9)):
+        deco(m, kid, x, h, back)                                   # the hollow's far side: no sky under the floor's line
+    for kid, x in (("kh.reeds", 8.3), ("kh.reeds_c", 24.6), ("kh.lantern_pole", 48.3), ("kh.reeds_b", 57.5)):
         deco(m, kid, x, 0)
     kd.swap_ground(m, lambda d, x, h: "ground.khm_bank" if d == E else None)
     kd.hide(m)
@@ -289,137 +294,146 @@ def drowned_path(m):
 
 # ---------------------------------------------------------------------------- S1
 
-def hanging_wood(m):
-    """S1 The Hanging Wood — "Under the Great Lantern" (68 x 32 m).
+def pumpkin_furnace(m):
+    """S1 The Pumpkin Furnace (68 x 32 m; KingdomOfHorrorMaps.gdd §3c).
 
-    The subject: the Great Lantern, the giant carved pumpkin hung on its chains over the middle of the
-    wood; its mossy top is the middle of the high road.
-    Low road: the path in three flats, three haunted trees standing on it (cut each), a thorn bramble
-    to hop on two of the flats, the Vine Zones between.
-    High road (souls above it): nothing on it stands still for long: a toadstool throws you up to a
-    walkway swinging on its ropes, a limb, a second walkway, the lantern's top, a third walkway, a limb,
-    a plank bridge that gives way, a last limb; a second toadstool comes up from the east.
+    The subject: the Pumpkin Furnace, a carved pumpkin kiln grown into a hollow tree in the middle of
+    the wood, its two great limbs the high road's middle. Glowing roots run across the path; step on
+    one and the furnace wakes: a second's rumble, then its jaw drops and five seconds of lava pour onto
+    the floor before it (x 28-47), 0.6 m deep, drained in about seven. Hop the roots' glow or don't be
+    there.
+    Low road: the west flat, its haunted tree (cut it), a root, the furnace's floor with a root either
+    side of its mouth, a step up to the east flat and its haunted tree.
+    High road (souls above it): a toadstool throws you up to a walkway over the west tree, a limb, a
+    cage on its chain, the furnace's west limb, a limb over its crown, its east limb, a plank bridge
+    that gives way, a walkway and a last limb over the east tree.
     """
     E = B.EARTH
-    B.ground(m, 0, 22, 0, E)
-    B.ground(m, 22, 46, 3, E)
-    B.ground(m, 46, 68, 6, E)
-    B.tree(m, "tree_west", 12, 0)
-    B.tree(m, "tree_middle", 38.5, 3)                            # east of the lantern, so the lantern is seen whole
-    B.tree(m, "tree_east", 57, 6)
-    m.place("kh.thorn_bramble", 19.5, 0)
-    m.place("kh.thorn_bramble", 43, 3)
+    B.ground(m, 0, 52, 0, E)
+    B.ground(m, 52, 68, 3, E)
+    B.tree(m, "tree_west", 13, 0)
+    B.tree(m, "tree_east", 61, 3)
+    FX = 38.0
+    m.place("kh.pumpkin_furnace", FX, 0, oid="furnace")            # its mouth pours at x 36.2; its limbs h 8.6 and 8.5
+    basin(m, "furnace_floor", 28, 47, 0, 0.6)                      # the floor before it: 11.4 m2, the rest of a pour runs off
+    for kid, x in (("kh.trip_root", 26.4), ("kh.trip_root_b", 32.0), ("kh.trip_root_c", 43.6)):
+        m.place(kid, x, 0, props={"machine": "furnace"})
 
-    m.place("kh.toadstool", 4.2, 0)
-    road = lay(m, 5.5, [("kh.hanging_walkway", 10, 0), ("kh.mossy_limb", 11, 1.5), ("kh.hanging_walkway", 12, 1.6)])
-    cap = put_top(m, "kh.great_lantern", road[-1][1] + 1.9, 13, oid="lantern")
-    road += lay(m, cap[1], [("kh.hanging_walkway", 14, 1.8), ("kh.mossy_limb", 16, 1.6), ("kh.rotten_bridge", 16, 1.0),
-                            ("kh.mossy_limb", 16, 1.0)])
-    put_top(m, "kh.mossy_limb", cap[0] - 2.4, 17.9)                # the bough the lantern hangs from
-    m.place("kh.toadstool", 64, 6)
+    m.place("kh.toadstool", 5, 0)
+    road = lay(m, 9.0, [("kh.hanging_walkway", 10.5, 0), ("kh.mossy_limb", 11, 1.5), ("kh.hanging_cage", 10, 2.2)])
+    limbs = sorted((min(p[0] for p in c["points"]) / PX, max(p[0] for p in c["points"]) / PX, -c["points"][0][1] / PX)
+                   for c in kind("kh.pumpkin_furnace")["colliders"] if c["role"] == "oneway")
+    west_limb, east_limb = ((FX + a, FX + b, round(up, 3)) for a, b, up in limbs)   # a goal on one stands at its exact top
+    crown = put_top(m, "kh.mossy_limb", west_limb[1] + 0.5, 14.5)  # over the furnace's crown (h 13)
+    road += lay(m, east_limb[1], [("kh.rotten_bridge", 9, 1.5), ("kh.hanging_walkway", 11, 1.6), ("kh.mossy_limb", 13.5, 1.0)])
 
     B.mark(m, "spawn", 2.2, 0)
-    B.mark(m, "respawn", 9, 0)
-    B.mark(m, "respawn", 66.5, 6)
-    B.mark(m, "nest", 15.2, 0, foe="crab")
-    B.mark(m, "nest", 49, 6, foe="crab")
+    B.mark(m, "respawn", 7.5, 0)
+    B.mark(m, "respawn", 67.3, 3)
+    B.mark(m, "nest", 24.2, 0, foe="crab")                         # nests and goals stand outside the Vine Zones: a zone
+    B.mark(m, "nest", 64, 3, foe="crab")                           # deals a vine only where it has room on its floor
     B.soul_nest(m, 22, 20)
-    B.soul_nest(m, 48, 24)
-    B.goal(m, 6.8, 0, "claim")
-    B.goal(m, 26, 3, "claim")
-    B.goal(m, 61.5, 6, "claim")
-    B.goal(m, 16.5, 11, "claim")
-    B.goal(m, 47, 16, "claim")
-    B.goal(m, 32.3, 3, "protect")                                 # under the lantern
-    B.goal(m, 17, 0, "destroy")
-    B.goal(m, 52.5, 6, "destroy")
-    B.goal(m, 61, 16, "destroy")
-    B.vine_zone(m, 13, 22, 0, 6)
-    B.vine_zone(m, 24, 30, 3, 9)
-    B.vine_zone(m, 34, 37, 3, 9)
-    B.vine_zone(m, 47, 55, 6, 12)
+    B.soul_nest(m, 50, 24)
+    mid = lambda e: round((e[0] + e[1]) / 2, 2)                    # noqa: E731
+    B.goal(m, 9.6, 0, "claim")
+    B.goal(m, mid(road[2]), 10, "claim")                           # on the cage on its chain
+    B.goal(m, round(mid(west_limb), 2), west_limb[2], "claim")
+    B.goal(m, mid(crown), 14.5, "claim")
+    B.goal(m, 66, 3, "claim")
+    B.goal(m, 40.5, 0, "protect")                                  # under the furnace: on the floor the lava takes
+    B.goal(m, mid(road[1]), 11, "destroy")
+    B.goal(m, round(mid(east_limb), 2), east_limb[2], "destroy")
+    B.goal(m, mid(road[4]), 11, "destroy")                         # on the east walkway
+    # Three zones with free floors (a vine roots on a floor cell no object covers): the west flat, the foot of the
+    # east step, the east flat. None on the furnace's floor: the furnace stands over it.
+    B.vine_zone(m, 15, 23, 0, 9)                                   # tall enough for a dealt tree under the limb at h 11
+    B.vine_zone(m, 48, 52, 0, 6)
+    B.vine_zone(m, 52, 60, 3, 9)
 
     spawn = (2.2, 0.0)
     quiet_sky(m, spawn)
     back = kd.back_layer(m, "Wood Back")
-    for kid, x, h in (("kh.wood_tree_a", 8.5, 0), ("kh.wood_tree_c", 27.5, 3), ("kh.wood_tree_b", 42.5, 3),
-                      ("kh.wood_tree_a", 53, 6), ("kh.wood_tree_c", 65, 6)):
+    for kid, x, h in (("kh.wood_tree_a", 8.5, 0), ("kh.wood_tree_c", 22.5, 0), ("kh.wood_tree_b", 54.5, 3),
+                      ("kh.wood_tree_e", 65.5, 3)):
         deco(m, kid, x, h, back)
-    for kid, x, h in (("kh.gravestone_g", 23.6, 3), ("kh.lantern_c", 45.2, 3), ("kh.gravestone_c", 59.6, 6)):
-        deco(m, kid, x, h)
+    for kid, x, h in (("kh.gravestone_g", 23.4, 0), ("kh.lantern_c", 49.6, 0), ("kh.gravestone_c", 58.6, 3),
+                      ("kh.mushrooms", 16.4, 0)):
+        deco(m, kid, x, h, back)                                   # behind the fight: a Vine Zone's floor stays free
     kd.swap_ground(m, lambda d, x, h: "ground.khw_path" if d == E else None)
     kd.hide(m)
 
 
 # ---------------------------------------------------------------------------- X1
 
-def mire_to_gate(m):
-    """X1 From Mire to Gate — "The whole climb" (72 x 42 m).
+def lava_wheel(m):
+    """X1 The Lava Wheel (64 x 34 m; KingdomOfHorrorMaps.gdd §3c).
 
-    The subject: the Grinning Gate, the castle's gate tower carved as the pumpkin king's head, at the top
-    of the climb; the gate's vine stands in its mouth (thick, fast, grown: cut it) and its crown, 12.8 m
-    up, is the wall's top.
-    The mire: 18 m of water with lily pads that sink and stones that hold. The wood: a haunted tree on
-    the path (cut it), a bramble on the upper flat; a toadstool throws you up to the limb over the tree,
-    then a swinging walkway, a second limb, a cage swinging on its chain and a plank bridge that gives
-    way, and from it one jump onto the gate's crown. Inside, hoardings climb back up to the crown.
+    The subject: the Lava Wheel, the castle's great iron water-wheel turned in its moat by lava. It
+    turns slowly; every 16.5 s it shakes and glows (2.5 s of warning) and spins fast, ladling six
+    seconds of lava into the moat (0.75 m deep), which drains in about eight. Cross the moat between
+    turns, or over it.
+    Low road: the wood and its haunted tree (cut it), down through the moat under the wheel, the east
+    bank, the gate's passage under the castle wall with its vine (thick and fast: cut it), the court.
+    High road (souls above it): a toadstool, the limb over the tree, two cages on their chains over the
+    moat, a limb and a plank bridge to the wall's top; inside, hoardings climb back up to it.
     """
     E, S = B.EARTH, B.STONE
-    B.ground(m, 0, 4, 0, E)                                        # the west shore
-    B.ground(m, 4, 22, -2, E)                                      # the mire: 18 m of water, 2 m deep
-    B.water(m, 4, 22, -2, 0)
-    stones = lay(m, 4.0, [("kh.lily_pads", 0.25, 1.4), ("kh.mire_stone_d", 1.0, 2.4), ("kh.lily_pads_b", 0.25, 2.4),
-                          ("kh.mire_stone_g", 1.0, 2.4)])
-    B.ground(m, 22, 34, 0, E)                                      # the wood
-    B.ground(m, 34, 46, 4, E)
-    B.tree(m, "tree", 30, 0)
-    m.place("kh.thorn_bramble", 39.5, 4)
-    B.ground(m, 46, 72, 8, S)                                      # the rock
-    B.ground(m, 58, 64, 21, S, down_to=14)                         # the gate's wall, over a passage 6 m high
-    m.place("kh.grinning_gate", 61, 8, oid="gate")                 # the picture of it: x 56.3-65.7, its crown at the wall's top
-    B.vine(m, "gate_vine", 61, 8, "up", 5, 3, "fast", grown=True)
-    for h in (13, 17.5):
-        put_top(m, "kh.hoarding", 66.4, h)                         # inside the court, back up to the crown
+    B.ground(m, 0, 16, 0, E)                                       # the wood
+    B.ground(m, 16, 32, -4, S)                                     # the moat: 16 m wide, 4 m deep, dry between turns
+    B.ground(m, 32, 64, 0, S)                                      # the east bank, the passage, the court
+    B.ground(m, 42, 48, 13, S, down_to=6)                          # the castle wall, over a passage 6 m high
+    B.tree(m, "tree", 11.5, 0)
+    m.place("kh.lava_wheel", 24.0, -4, oid="wheel")                # its feet on the moat's bed; it ladles at x 27.4
+    basin(m, "moat", 16, 32, -4, 0)
+    B.vine(m, "gate_vine", 45, 0, "up", 6, 3, "fast", grown=True)  # in the passage
 
-    m.place("kh.toadstool", 23.4, 0)
-    lay(m, 23.5, [("kh.mossy_limb", 10, 0), ("kh.hanging_walkway", 11, 1.7), ("kh.mossy_limb", 12, 1.5),
-                  ("kh.hanging_cage", 14, 1.0), ("kh.rotten_bridge", 16.5, 0.6)])
+    m.place("kh.toadstool", 4.6, 0)
+    road = lay(m, 7.5, [("kh.mossy_limb", 10.5, 0), ("kh.hanging_cage", 9.5, 2.0), ("kh.hanging_cage", 10.5, 2.6),
+                        ("kh.mossy_limb", 12, 2.2), ("kh.rotten_bridge", 12.5, 1.2)])
+    for h in (4.5, 9):
+        put_top(m, "kh.hoarding", 48.4, h)                         # inside the court, back up to the wall's top (13)
 
-    B.mark(m, "spawn", 2.2, 0)
+    B.mark(m, "spawn", 2.0, 0)
     B.mark(m, "respawn", 1, 0)
-    B.mark(m, "respawn", 48.4, 8)
-    B.mark(m, "nest", 26, 0, foe="crab")
-    B.mark(m, "nest", 69.5, 8, foe="crab")
-    B.soul_nest(m, 44, 21)
-    B.soul_nest(m, 60, 31)
-    sx = (stones[1][0] + stones[1][1]) / 2
-    B.goal(m, round(sx, 1), 1.0, "claim")                          # on the first stone in the mire
-    B.goal(m, 27.8, 0, "claim")
-    B.goal(m, 52.4, 8, "claim")
-    B.goal(m, 67.5, 8, "claim")
-    B.goal(m, 61, 21, "claim")                                     # on the gate's crown
-    B.goal(m, 36.5, 4, "protect")
-    B.goal(m, 32.6, 0, "destroy")
-    B.goal(m, 50.4, 8, "destroy")                                 # on the rock: none stands inside a Vine Zone
-    B.goal(m, 45, 12, "destroy")
-    B.vine_zone(m, 41, 46, 4, 10)                                  # the upper flat, and before the gate
-    B.vine_zone(m, 54, 57, 8, 13)
+    B.mark(m, "respawn", 62.5, 0)
+    B.mark(m, "nest", 17.5, -4, foe="crab")                        # in the moat: the wheel's lava burns crabs too
+    B.mark(m, "nest", 49.5, 0, foe="crab")
+    B.soul_nest(m, 24, 20)
+    B.soul_nest(m, 47, 24)
+    mid = lambda e: round((e[0] + e[1]) / 2, 2)                    # noqa: E731
+    B.goal(m, 7, 0, "claim")
+    B.goal(m, 21.5, -4, "claim")                                   # on the moat's bed: between turns
+    B.goal(m, mid(road[3]), 12, "claim")
+    B.goal(m, 45, 13, "claim")                                     # on the wall's top
+    B.goal(m, 61.5, 0, "claim")
+    B.goal(m, 40, 0, "protect")
+    B.goal(m, mid(road[0]), 10.5, "destroy")
+    B.goal(m, 59, 0, "destroy")
+    B.goal(m, 50.75, 9, "destroy")                                 # on the upper hoarding
+    B.vine_zone(m, 33, 38, 0, 6)                                   # the east bank,
+    B.vine_zone(m, 53, 57.5, 0, 6)                                 # the court,
+    B.vine_zone(m, 24.5, 31, -4, 2)                                # and the moat under the wheel's ladle
 
-    spawn = (2.2, 0.0)
+    spawn = (2.0, 0.0)
     quiet_sky(m, spawn)
-    water_art(m, ((4, 22),), -2)
-    back = kd.back_layer(m, "Climb Back")
-    for kid, x, h in (("kh.mire_tree_b", 1.5, 0), ("kh.mire_tree_f", 13, -0.4), ("kh.wood_tree_b", 27, 0),
-                      ("kh.wood_tree_d", 42, 4), ("kh.wood_tree_c", 51.2, 8), ("kh.tower_keep", 69.5, 8)):   # the cage hangs in the last tree
+    back = kd.back_layer(m, "Moat Back")
+    for kid, x, h in (("kh.wood_tree_b", 5.5, 0), ("kh.wood_tree_d", 14.0, 0), ("kh.tower_keep", 57.0, 0)):
         deco(m, kid, x, h, back)
-    for kid, x, h in (("kh.reeds_b", 3.6, 0), ("kh.lantern_b", 35.2, 4), ("kh.wall_torch", 55.6, 11.5)):
+    for x, upper, lower in ((16.0, "kh.wall_block", "kh.wall_block_b"), (19.9, "kh.wall_block_f", "kh.wall_block_d"),
+                            (23.8, "kh.wall_block_c", "kh.wall_block_e"), (27.7, "kh.wall_block", "kh.wall_block_g")):
+        deco(m, lower, x + 2.0, -4.3, back)                         # the moat's far wall
+        deco(m, upper, x + 2.0, round(-PIL_size(upper)[1] / PX, 3), back)
+    for kid, x, h in (("kh.lantern_b", 34.4, 0), ("kh.wall_torch", 41.3, 7.5), ("kh.wall_torch_b", 48.7, 7.5),
+                      ("kh.banner", 44.0, 9.0)):
         deco(m, kid, x, h)
 
     def ground_of(d, x, h):                                        # only the two grounds: a Vine Zone cell stays one
         if d == E:
-            return "ground.khm_bank" if x < 22 else "ground.khw_path"
+            return "ground.khw_path"
         if d == S:
-            return "ground.khc_walk" if h > 8 else "ground.khc_rock"
+            top = -4 if 16 <= x < 32 else 0
+            surface = abs(h - top) < 0.01 or (42 <= x < 48 and abs(h - 13) < 0.01)
+            return "ground.khc_walk" if surface else "ground.khc_rock"
         return None
     kd.swap_ground(m, ground_of)
     kd.hide(m)
@@ -427,9 +441,9 @@ def mire_to_gate(m):
 
 MAPS = {
     "H1": ("kh_hollow_yard", "The Hollow Yard", "high-ground", 42, 30, -5, hollow_yard),
-    "L1": ("kh_drowned_path", "The Drowned Path", "low-ground", 64, 30, -5, drowned_path),
-    "S1": ("kh_hanging_wood", "The Hanging Wood", "sea-level", 68, 32, -4, hanging_wood),
-    "X1": ("kh_mire_to_gate", "From Mire to Gate", "sea-level", 72, 42, -4, mire_to_gate),
+    "L1": ("kh_drowned_path", "The Witch's Cauldron", "low-ground", 64, 30, -5, witch_cauldron),
+    "S1": ("kh_hanging_wood", "The Pumpkin Furnace", "sea-level", 68, 32, -4, pumpkin_furnace),
+    "X1": ("kh_mire_to_gate", "The Lava Wheel", "sea-level", 64, 34, -5, lava_wheel),
 }
 
 
@@ -440,14 +454,26 @@ BOSS_DRAFT = BOSS_SOURCE                    # edited in place since v0.17.25; ru
 KEEP_RISE_M = 6.5        # the keep stands on higher ground behind the bailey wall: its face shows over the battlements, its foot stays behind them
 
 
+BAILEY_FLOOR = 32.0      # the courts' floor, metres over the boss map's bottom
+# The traps (KingdomOfHorror.gdd §5.8): (id, pivot x, pivot h over the map's bottom, faces west, its court's basin, x0, x1,
+# delaySec). The gargoyle's pivot is its bracket's foot (the picture's bottom left); its back is set into the wall's face.
+GARGOYLES = (
+    ("gargoyle_gate", 59.75, 39.0, True, "outer_bailey", 50, 60, 0.0),        # the gatehouse's west face, over the outer bailey
+    ("gargoyle_tower", 98.25, 40.0, False, "east_court", 98, 112, 12.75),     # the tall tower's east face, over the east court
+)
+
+
 def boss_castle():
-    """B1 PumpKing's Castle: the boss map as it is fought (its Battlefield layer is not touched: the
-    ground, the planks, the vines, every marker), with its backdrop edited again. The far and middle
-    bands of repeated castles go; the Pumpkin Keep, the realm's subject, stands behind the inner bailey
-    between the gatehouse and the tall tower; the sky and its moon stay. Returns what it did."""
+    """B1 PumpKing's Castle: the boss map as it is fought (its ground, planks, vines and markers are not moved),
+    with its backdrop and its traps edited again. The far and middle bands of repeated castles go; the Pumpkin Keep,
+    the realm's subject, stands behind the inner bailey between the gatehouse and the tall tower; the sky and its moon
+    stay. Since v0.18.3 two Lava Gargoyles guard the side courts half a turn apart (`delaySec`): every 12.75 s one of
+    the two courts burns for 5 s; a blow while one warns or pours silences it for 12 s. The inner bailey, the boss's
+    arena, never burns. The castle's inside is rock, only its walks are paved. Running it again changes nothing."""
     doc = json.loads(BOSS_SOURCE.read_text(encoding="utf-8"))
     doc["Layers"] = [layer for layer in doc["Layers"] if layer["Name"] != "Pumpkin Keep"]     # laid again below
     field = next(layer for layer in doc["Layers"] if layer["Role"] == "battlefield")
+    H = field["GridH"]
     # the bailey's floor: the highest ground cell under the keep's middle
     keep_x = 78.5
     column = [t["Y"] for t in field["Tiles"] if t["X"] == int(keep_x) and t["DefId"].startswith("ground.")]
@@ -458,9 +484,33 @@ def boss_castle():
     keep = dict(doc["Layers"][near], Name="Pumpkin Keep", Tiles=[],
                 Objects=[{"Id": "keep", "Kind": "kh.pumpkin_keep", "X": keep_x * PX, "Y": (floor_row - KEEP_RISE_M) * PX}])
     doc["Layers"].insert(near, keep)
+
+    # the traps: each gargoyle and the basin of the court under it
+    ours = {g[0] for g in GARGOYLES} | {g[4] for g in GARGOYLES}
+    objects = [o for o in field.get("Objects", []) if o["Id"] not in ours]
+    for oid, x, h, west, court, x0, x1, delay in GARGOYLES:
+        o = {"Id": oid, "Kind": "kh.lava_gargoyle", "X": round(x * PX, 2), "Y": round((H - h) * PX, 2)}
+        if west:
+            o["FlipX"] = True
+        if delay:
+            o["Props"] = {"delaySec": f"{delay:g}"}
+        objects.append(o)
+        objects.append({"Id": court, "Kind": "core.basin", "X": x0 * PX, "Y": (H - BAILEY_FLOOR) * PX,
+                        "Props": {"liquid": "Lava", "w": f"{x1 - x0:g}", "depth": "0.6"}})
+    field["Objects"] = objects
+
+    # the look: the castle's inside is rock, a cell with open air over it is paved
+    ground = {(t["X"], t["Y"]) for t in field["Tiles"] if t["DefId"].startswith("ground.")}
+    swapped = 0
+    for t in field["Tiles"]:
+        if t["DefId"] in ("ground.khc_walk", "ground.khc_rock"):
+            new = "ground.khc_rock" if (t["X"], t["Y"] - 1) in ground else "ground.khc_walk"
+            swapped += new != t["DefId"]
+            t["DefId"] = new
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     BOSS_DRAFT.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return {"dropped": dropped, "floor_row": floor_row, "grid_h": field["GridH"], "keep_at": [keep_x, floor_row]}
+    return {"dropped": dropped, "floor_row": floor_row, "grid_h": H, "keep_at": [keep_x, floor_row],
+            "traps": [g[0] for g in GARGOYLES], "rock": swapped}
 
 
 def build(key):
@@ -478,7 +528,7 @@ def main(argv):
         wanted.remove("B1")
         did = boss_castle()
         print(f"wrote {BOSS_DRAFT.relative_to(REPO)}: the boss map with {', '.join(did['dropped'])} dropped and the Pumpkin Keep "
-              f"behind the bailey (floor row {did['floor_row']} of {did['grid_h']})")
+              f"behind the bailey (floor row {did['floor_row']} of {did['grid_h']}), traps {', '.join(did['traps'])}, {did['rock']} cells to rock")
     for key in wanted:
         m = build(key)
         path = OUT_DIR / f"{m.id}.json"

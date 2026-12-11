@@ -260,6 +260,19 @@ public partial class BalanceCheck : Node
         // The map's mechanism (§5.7): a behaviour, not a body; it names its file as a constant.
         Expect(BalanceRegistry.Obstacles.Any(row => row.Path == Fableland.MapCreation.Runtime.LavaDragonBehaviour.NumbersPath && row.Id == "LavaDragon"),
             $"mechanism LavaDragon: its behaviour reads '{Fableland.MapCreation.Runtime.LavaDragonBehaviour.NumbersPath}', which no obstacle row of that id names");
+        // The lava machines (§5.8): one behaviour, a file each, named by the kind's `numbers`.
+        foreach (Fableland.MapCreation.Data.ObjectKind kind in Fableland.MapCreation.Data.ObjectKindRegistry.FileKinds)
+        {
+            if (kind.Behaviours == null) continue;
+            foreach (Fableland.MapCreation.Data.BehaviourDef def in kind.Behaviours)
+            {
+                if (def?.Type != Fableland.MapCreation.Runtime.LavaTrapBehaviour.Type) continue;
+                string id = def.Text("numbers");
+                string path = string.IsNullOrEmpty(id) ? null : LavaTrapNumbers.PathOf(id);
+                Expect(path != null && BalanceRegistry.Obstacles.Any(row => row.Path == path && row.Type == typeof(LavaTrapNumbers)),
+                    $"mechanism {kind.Id}: its lavaTrap names the numbers '{id ?? "(none)"}', which no obstacle row of LavaTrapNumbers covers");
+            }
+        }
     }
 
     private static string NumbersPathOf(Node node, Type declaring) =>

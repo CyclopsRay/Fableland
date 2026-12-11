@@ -52,10 +52,10 @@ public partial class KhMapsCheck : Node
     private static readonly MapSpec[] Specs =
     {
         // The maps edited again from the realm's objects (v0.17.25, `Tools/realm_maps/build_kh_redo.py`).
-        new("kh_drowned_path", "L1", CombatMapTerrain.Lowground, -5f, 0f, 56f, 0f, 1),
-        new("kh_hanging_wood", "S1", CombatMapTerrain.SeaLevel, -4f, 7f, 60f, 6f, 3),
+        new("kh_drowned_path", "L1", CombatMapTerrain.Lowground, -5f, 0f, 56f, 0f, 1),      // the Witch's Cauldron (v0.18.3)
+        new("kh_hanging_wood", "S1", CombatMapTerrain.SeaLevel, -4f, 3f, 64f, 3f, 2),       // the Pumpkin Furnace (v0.18.3)
         new("kh_hollow_yard", "H1", CombatMapTerrain.High, -5f, 0f, 36f, 0f, 1),      // as the owner drew it (v0.17.27): 42 x 30 m
-        new("kh_mire_to_gate", "X1", CombatMapTerrain.SeaLevel, -4f, 8f, 66f, 8f, 2),
+        new("kh_mire_to_gate", "X1", CombatMapTerrain.SeaLevel, -5f, 0f, 58f, 0f, 2),       // the Lava Wheel (v0.18.3)
     };
 
     private readonly List<string> _problems = new();

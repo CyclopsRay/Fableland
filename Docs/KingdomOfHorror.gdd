@@ -297,6 +297,27 @@ back).
   (`Assets/Sprites/Obstacles/LavaDragon/lava_dragon.png`, written by the cutter). `DictionaryRegistry.Mechanisms`
   names it by its object kind and its behaviour.
 
+### 5.8 The lava machines — *built v0.18.3 (`lavaTrap`, `trapPlate`; the owner, 2026-12-11: "the feature of this world is Trap")*
+
+Every map of the realm has a lava machine as its main subject (`KingdomOfHorrorMaps.gdd` §3c), and its lava turns the
+floor into a pool for a while. A machine is a mechanism, not a foe: it has no health and a blow never hurts it. Its
+cycle: idle → **warn** (it rocks by `warnShakeDeg` and glows: the telegraph) → **pour** (a liquid source at its spout,
+`Liquids.gdd` §8.1) → **cool**; a trip while it warns, pours or cools is ignored. Three ways to set one off (its
+numeric file's `trigger.mode`):
+
+- **strike** — a blow of the player's side on it (the Witch's Cauldron);
+- **touch** — a fighter of the player's side in its own trigger, or on a plate linked to it: a `trapPlate` kind
+  (`kh.trip_root`, `_b`, `_c`) whose placed prop `machine` names the machine's placed id (the Pumpkin Furnace);
+- **clock** — idle `armSec`, then it trips itself (the Lava Wheel, the Lava Gargoyles); a placed prop `delaySec`
+  adds to its first wait, so two machines can run half a turn apart.
+
+With `blow.stops`, a blow while it warns or pours stops it and it rests `restSec` (a gargoyle: 12 s). Foes, souls and
+the boss never trip one, but its lava burns foes as it burns the player: tip the cauldron on the crabs. Before the
+fight's countdown ends nothing trips. Numbers: `Data/Balance/Obstacles/{WitchCauldron,PumpkinFurnace,LavaWheel,
+LavaGargoyle}.json`; dictionary entries in `Data/Dictionary/Foes/`; kinds in `Assets/Objects/KingdomOfHorror/`, each
+with the part that moves (pot, jaw, wheel) pinned at its bearing and a spout socket where the lip is in the pour pose.
+The check: `res://Scenes/Liquids/LavaTrapCheck.tscn`.
+
 ## 6. Pumpkins — one projectile, two owners — *built v0.17.8*
 *The owner: "reuse what's in Pumpking a Ult code".* The vine's pumpkin **is** the Black Prison's (`PrisonPumpkin`,
 `PumpKing.gdd` Q §4), unchanged for PumpKing: random size (radius 0.25–0.6 m), shot at 9–13 m/s under gravity, bursts on

@@ -1,0 +1,66 @@
+{
+  "id": "kh.trip_root",
+  "displayName": "Trip Root",
+  "realm": "kh",
+  "category": "hazard",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/trip_root.png",
+    "pivot": [
+      134.5,
+      43
+    ]
+  },
+  "colliders": [
+    {
+      "role": "trigger",
+      "shape": "polygon",
+      "points": [
+        [
+          -48.4,
+          -68.6
+        ],
+        [
+          48.4,
+          -68.6
+        ],
+        [
+          48.4,
+          0
+        ],
+        [
+          -48.4,
+          0
+        ]
+      ]
+    }
+  ],
+  "behaviours": [
+    {
+      "type": "trapPlate",
+      "sinkM": 0.06,
+      "collider": 0
+    }
+  ],
+  "provenance": {
+    "sheet": "KHG-KH-TRIP-ROOTS",
+    "piece": 0,
+    "boxInSheet": [
+      67,
+      98,
+      1726,
+      366
+    ],
+    "scale": 0.162,
+    "input": "KHC-KH-WOOD-A, KHG-KH-S1-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-11 05:36",
+    "usd": 0.0626,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Three separate short gnarled tree roots in one row, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank, rivet and tuft of moss is painted), no outlines, each seen exactly side-on, each lying flat along one straight level base line, each about five times as long as it is tall, with dark twisted bark and a little pale yellow-green moss on top. In the middle of each root, a swollen knot of cracked bark glowing orange from inside like an ember: the trip roots in the second attached picture. The three differ a little in their twists. Firelight glows only inside the machine's openings and on the lava: no glow, no halo and no light on the background around the pieces. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the sheet. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_30c1eb8cc178431992df21a7fedb3577",
+    "pipeline": "Tools/realm_art/kh_objects.py",
+    "notes": [
+      "a trip root (trapPlate): a fighter stepping on its glowing knot wakes the machine the map names in the prop `machine`"
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "kh.lava_gargoyle",
+  "displayName": "Lava Gargoyle",
+  "realm": "kh",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/lava_gargoyle.png",
+    "pivot": [
+      29,
+      352
+    ]
+  },
+  "colliders": [
+    {
+      "role": "trigger",
+      "shape": "ellipse",
+      "center": [
+        135.3,
+        -204.2
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "tags": [
+        "hub"
+      ]
+    }
+  ],
+  "sockets": [
+    {
+      "name": "attach:spout",
+      "at": [
+        183,
+        -176
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "jaw",
+      "at": [
+        100.8,
+        -154.9
+      ],
+      "art": {
+        "sprite": "res://Assets/Objects/KingdomOfHorror/lava_gargoyle_jaw.png",
+        "pivot": [
+          12.5,
+          21.7
+        ]
+      }
+    }
+  ],
+  "behaviours": [
+    {
+      "type": "lavaTrap",
+      "numbers": "LavaGargoyle",
+      "part": "jaw",
+      "restDeg": -10.0,
+      "pourDeg": 22.0,
+      "warnShakeDeg": 3.0,
+      "spinDps": 0.0,
+      "spinPourDps": 0.0,
+      "turnSec": 0.35,
+      "spout": "attach:spout",
+      "hitRadiusM": 1.5,
+      "collider": 0
+    }
+  ],
+  "provenance": {
+    "sheet": "KHG-KH-GARGOYLE-PARTS",
+    "piece": 0,
+    "boxInSheet": [
+      213,
+      32,
+      933,
+      990
+    ],
+    "scale": 0.3674,
+    "input": "KHC-KH-CASTLE-A, KHG-KH-B1-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-11 05:36",
+    "usd": 0.063,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Two separate pieces of one machine, laid side by side with a wide empty gap between them, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank, rivet and tuft of moss is painted), no outlines, each seen exactly side-on, facing right. The SECOND attached picture shows the machine in its place: paint that same gargoyle. On the LEFT, large: the GARGOYLE HEAD without its lower jaw, a horned grinning stone gargoyle head of mossy slate-violet stone with thin glowing orange cracks, its upper jaw with stone fangs open over an empty space where the lower jaw was, orange glow and lava deep in its throat, set on a heavy carved stone bracket that juts out to the right from a flat back face on its left, as if from a wall. On the RIGHT, small: the gargoyle's LOWER JAW alone, a stone jaw with stone fangs pointing up, with a round stone hinge knob at its back end on the left. Firelight glows only inside the machine's openings and on the lava: no glow, no halo and no light on the background around the pieces. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the sheet. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_0781271dc4f24dadb9438eb9c1d67262",
+    "pipeline": "Tools/realm_art/kh_objects.py",
+    "notes": [
+      "a mechanism (lavaTrap, LavaGargoyle): the part `jaw` drops open on its clock and it pours from its mouth; a blow on its head silences it a while; picture, it holds nobody"
+    ]
+  }
+}

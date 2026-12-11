@@ -37,6 +37,10 @@ change those and run the tool; do not edit this page by hand.
 | [`concept/KHE-KH-REALM-A.jpg`](concept/KHE-KH-REALM-A.jpg) | `KHE-KH-REALM-A` | The realm's key concept in the settled style: KHD-KH-REALM-A's composition (the Hollow Castle alone on its crag, its keep carved like a jack-o'-lantern, the green moon behind it as a halo) painted again the way HC-C and the witch-green key B are painted. The anchor of the third round. | `HC-C, KHC-KH-REALM-B, KHD-KH-REALM-A` | GPT-6.2 (ChatGPT app) | for review |
 | [`concept/KHE-KH-S1-A.jpg`](concept/KHE-KH-S1-A.jpg) | `KHE-KH-S1-A` | Map concept, S1 The Hanging Wood, in the settled style: KHD-KH-S1-A's composition (the Great Lantern, one giant carved pumpkin lantern hung on chains, with three plank walkways on ropes) painted again the way HC-C and the witch-green key B are painted. | `HC-C, KHC-KH-REALM-B, KHD-KH-S1-A` | GPT-6.2 (ChatGPT app) | for review |
 | [`concept/KHE-KH-X1-A.jpg`](concept/KHE-KH-X1-A.jpg) | `KHE-KH-X1-A` | Map concept, X1 From Mire to Gate (the whole climb), in the settled style: KHD-KH-X1-A's composition (the Grinning Gate, the gate tower carved as a stone head of the pumpkin king, the vine its tongue) painted again the way HC-C and the witch-green key B are painted. | `HC-C, KHC-KH-REALM-B, KHD-KH-X1-A` | GPT-6.2 (ChatGPT app) | for review |
+| [`concept/KHG-KH-B1-A.jpg`](concept/KHG-KH-B1-A.jpg) | `KHG-KH-B1-A` | B1 PumpKing's Castle (the boss): the inner bailey under the Pumpkin Keep, its floor flooded by the Lava Gargoyles. | `KHC-KH-REALM-B, KHC-KH-CASTLE-A` | GPT Image 2.6 Sunburst | for review |
+| [`concept/KHG-KH-L1-A.jpg`](concept/KHG-KH-L1-A.jpg) | `KHG-KH-L1-A` | L1 The Witch's Cauldron (the Mire): the map's subject is the lava machine that tips when struck. | `KHC-KH-REALM-B, KHC-KH-MIRE-A` | GPT Image 2.6 Sunburst | for review |
+| [`concept/KHG-KH-S1-A.jpg`](concept/KHG-KH-S1-A.jpg) | `KHG-KH-S1-A` | S1 The Pumpkin Furnace (the Wood): the map's subject is the lava machine woken by stepping on a glowing root. | `KHC-KH-REALM-B, KHC-KH-WOOD-A` | GPT Image 2.6 Sunburst | for review |
+| [`concept/KHG-KH-X1-A.jpg`](concept/KHG-KH-X1-A.jpg) | `KHG-KH-X1-A` | X1 The Lava Wheel (the Gate): the map's subject is the lava machine that spills on its clock. | `KHC-KH-REALM-B, KHC-KH-CASTLE-A` | GPT Image 2.6 Sunburst | for review |
 
 ## Components separated from a concept
 
@@ -91,6 +95,11 @@ change those and run the tool; do not edit this page by hand.
 | [`components/KHF-KH-VIADUCT.jpg`](components/KHF-KH-VIADUCT.jpg) | `KHF-KH-VIADUCT` | The dragon's perch in the Hollow Yard, painted as ONE thing: a ruined length of castle viaduct, two tall piers and their arches under a mossy wall-walk, broken off at both ends. The owner on the wall assembled from bridge sections and stacked columns: "完全没有构成一个有机整体，就像是直接把积木铺起来而已". | `KHC-KH-CASTLE-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHF-KH-DAIS.jpg`](components/KHF-KH-DAIS.jpg) | `KHF-KH-DAIS` | The dais the dragon's viaduct stands on (the owner's sketch, 2026-12-10: "中间需要想想给个什么台子"): one long low block with a level top, the house of the clockwork the dragon's tail winds: cogwheels and chains in its arched recesses. | `KHF-KH-VIADUCT` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHF-KH-DRAGON-PARTS.jpg`](components/KHF-KH-DRAGON-PARTS.jpg) | `KHF-KH-DRAGON-PARTS` | The Lava Dragon as a mechanism (the owner, 2026-12-10: "这个龙我希望变成可交互内容，需要单独实现"): the same dragon in two pieces, its body without its tail and its tail alone, each with a toothed stone hub where they pin together, so the tail turns by steps like a clock's hand. | `KHF-KH-DRAGON` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHG-KH-CAULDRON-PARTS.jpg`](components/KHG-KH-CAULDRON-PARTS.jpg) | `KHG-KH-CAULDRON-PARTS` | The Witch's Cauldron as a mechanism: its pot and its post, two pieces pinned hub on bearing. | `KHC-KH-MIRE-A, KHG-KH-L1-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHG-KH-FURNACE-PARTS.jpg`](components/KHG-KH-FURNACE-PARTS.jpg) | `KHG-KH-FURNACE-PARTS` | The Pumpkin Furnace as a mechanism: the furnace tree and its iron jaw, two pieces. | `KHC-KH-WOOD-A, KHG-KH-S1-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHG-KH-GARGOYLE-PARTS.jpg`](components/KHG-KH-GARGOYLE-PARTS.jpg) | `KHG-KH-GARGOYLE-PARTS` | The Lava Gargoyle as a mechanism: its head on its bracket and its lower jaw, two pieces. | `KHC-KH-CASTLE-A, KHG-KH-B1-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHG-KH-TRIP-ROOTS.jpg`](components/KHG-KH-TRIP-ROOTS.jpg) | `KHG-KH-TRIP-ROOTS` | Three trip roots: what wakes the Pumpkin Furnace when it is stepped on. | `KHC-KH-WOOD-A, KHG-KH-S1-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHG-KH-WHEEL-PARTS.jpg`](components/KHG-KH-WHEEL-PARTS.jpg) | `KHG-KH-WHEEL-PARTS` | The Lava Wheel as a mechanism: its stone housing and the wheel that turns in it, two pieces. | `KHC-KH-CASTLE-A, KHG-KH-X1-A` | GPT Image 2.5 Sunburst | for review |
 
 ## The backdrop's layer set
 
@@ -118,7 +127,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-75 images generated for this realm since the pick, 240 credits and $3.37 on OpenAI's API. Every prompt as typed, the model, the day and
+84 images generated for this realm since the pick, 240 credits and $3.94 on OpenAI's API. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

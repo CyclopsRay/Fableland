@@ -48,6 +48,11 @@ public static class DictionaryRegistry
     public static readonly IReadOnlyList<(string Id, string Name, string ObjectKind, string Behaviour)> Mechanisms = new[]
     {
         ("lava_dragon", "Lava Dragon", "kh.lava_dragon", "lavaDragon"),
+        // The lava machines (KingdomOfHorror.gdd §5.8): one behaviour, a kind and a numeric file each.
+        ("witch_cauldron", "Witch's Cauldron", "kh.witch_cauldron", "lavaTrap"),
+        ("pumpkin_furnace", "Pumpkin Furnace", "kh.pumpkin_furnace", "lavaTrap"),
+        ("lava_wheel", "Lava Wheel", "kh.lava_wheel", "lavaTrap"),
+        ("lava_gargoyle", "Lava Gargoyle", "kh.lava_gargoyle", "lavaTrap"),
     };
 
     /// <summary>Every identity of a kind, in the registry's order.</summary>

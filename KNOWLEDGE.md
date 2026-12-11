@@ -200,6 +200,36 @@ It is also an x86_64 binary: **never launch Godot from it** (caveat below, v0.11
 
 ## Caveats / gotchas (grow this on every bug fix)
 
+### The lava machines and the trap maps — six caveats (v0.18.3, the `kh-traps` session: five maps, each around a lava machine)
+
+- **A goal point on an object's ledge stands at the ledge's exact top.** Symptom: in S1 every body "failed to reach" the
+  destroy point on the furnace's east limb although the high road passed over it: the point was written at 8.46 m, the
+  limb's top is 8.456 m. Rule: read a ledge's height from the kind's collider (`build_kh_redo.py` reads the furnace's two
+  limbs) and never round it. Why: KhMapsCheck stands a body on the exact top and matches a goal point within its Eps.
+- **A Vine Zone whose floor is covered by markers deals nothing.** Symptom: "seed N deals its Vine Zones (0 dealt)" in
+  all eight seeds: a crab nest and a destroy point stood on the floor of both of S1's zones. Rule: keep nests and goal
+  points beside a zone, not on its floor. Why: a zone deals a vine only where its body fits on the zone's floor
+  (`RuleResolver.Room`), and `mark` keeps a box around every marker's body clear of zone cells.
+- **A Kingdom of Horror map needs three Vine Zones with free floors to deal two pieces in every fight.** Symptom:
+  MapContentCheck "a fight dealt only 1 pieces from its rule zones" on L1 (one zone) and on S1 even with four zones, and
+  "eight seeds dealt the same sky" on X1. Rule: give each map three zones (separate regions: a region is one zone) whose
+  floors no placed object covers: not under a machine, a trip root or a deco in the battlefield layer (put decos in a back
+  layer). Why: `RuleResolver.BuildRealOccupancy` counts the art box of every placed object that is not a marker or a
+  background as taken, and a zone deals 1–3 pieces, each rooted on a free floor cell with room to grow (a haunted tree
+  needs 9 m), with `ReserveW` cells kept around each; MapContentCheck wants two pieces in each of its eight seeds.
+- **A collider's tag must be one of `ColliderTags.Known`.** Symptom: MapContentCheck "collider 0: unknown tag 'machine'"
+  on every machine and "'trap'" on every trip root. Rule: a mechanism's own trigger is tagged `hub` (as the dragon's);
+  a plate's trigger needs no tag. Why: tags are a closed vocabulary that the editor and the checks read.
+- **A behaviour that links to another placed object finds it by id when first needed, not when it is built.** Symptom
+  (caught by LavaTrapCheck before it shipped): a trip root placed before its furnace found no machine. Rule: look the
+  linked object up the first time it is used, under the same map's physics (`TrapPlateBehaviour`). Why: behaviours are
+  built in the map's object order, and a plate can come before its machine.
+- **A realm's retired maps go to `Maps/Retired/`.** Rule: the combat map catalog reads only the top level of `Maps/`, so a
+  map moved there leaves the pool and stays loadable by path for a dev tool (PumpKingShots, VfxGallery); the old writers
+  (`build_maps.py`, `build_band_maps.py`) write the retired stems there, or building them again would put them back in
+  the pool. Why: v0.18.3 retired the realm's five first maps so that it deals exactly its five designed ones.
+
+
 ### Liquids — six caveats (v0.17.30, the `liquids` session: the Hollow Yard's lava as particles and pools)
 
 - **A particle carries a fixed amount of liquid; a source's flow sets how many it sends.** Symptom: the first cut gave

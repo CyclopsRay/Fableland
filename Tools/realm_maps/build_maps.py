@@ -23,6 +23,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mapkit import Map, REPO, metre_carve, metre_fill, metre_layer, metre_object, metre_put, vine_props  # noqa: E402
 
 OUT = REPO / "Maps"
+# The Kingdom of Horror's first maps were retired from the pool in v0.18.3 (the realm deals exactly its five designed
+# maps, `build_kh_redo.py`): built again, they go to Maps/Retired, which the catalog never reads (KNOWLEDGE v0.18.3).
+RETIRED = {"horror_low_ground", "horror_sea_level", "horror_hanging_wood", "dungeon_high_ground", "dungeon_hollow_gaol"}
 
 
 # ================================================================== Starland
@@ -1110,7 +1113,7 @@ def main():
         if want and not any(w in build.__name__ for w in want):
             continue
         m = build()
-        path = OUT / (build.__name__ + ".json")
+        path = (OUT / "Retired" if build.__name__ in RETIRED else OUT) / (build.__name__ + ".json")
         m.write(path)
         n = sum(len(layer.tiles) for layer in m.layers)
         print(f"{path.relative_to(REPO)}  {m.w}x{m.h}  {len(m.layers)} layers  {n} tiles")

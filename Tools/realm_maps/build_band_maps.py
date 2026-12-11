@@ -40,6 +40,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mapkit import Map, REPO, tiles  # noqa: E402
 
 OUT = REPO / "Maps"
+# The Kingdom of Horror's first maps were retired from the pool in v0.18.3 (the realm deals exactly its five designed
+# maps, `build_kh_redo.py`): built again, they go to Maps/Retired, which the catalog never reads (KNOWLEDGE v0.18.3).
+RETIRED = {"horror_low_ground", "horror_sea_level", "horror_hanging_wood", "dungeon_high_ground", "dungeon_hollow_gaol"}
 W = 48
 SPAWN_X = 9
 
@@ -427,7 +430,7 @@ def main():
         if want and not any(w in stem for w in want):
             continue
         m = build(realm)
-        path = OUT / (stem + ".json")
+        path = (OUT / "Retired" if stem in RETIRED else OUT) / (stem + ".json")
         m.write(path)
         n = sum(len(layer.tiles) for layer in m.layers)
         print(f"{path.relative_to(REPO)}  {m.w}x{m.h}  {len(m.layers)} layers  {n} tiles  [{m.terrain}] {','.join(m.goals)}")

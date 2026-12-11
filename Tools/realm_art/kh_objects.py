@@ -30,6 +30,7 @@ solid, red hazard).
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -444,10 +445,146 @@ def mire() -> list:
     return out
 
 
-KITS = {"subjects": subjects, "roads": roads, "castle": castle, "wood": wood, "mire": mire}
+# ── the lava machines (the trap round, 2026-12-11; `khg_traps_prompts.json`, KingdomOfHorror.gdd §5.8) ─────
+# The owner: "lava machines that will turn the floor into lava pool, so you have to be careful of what to touch
+# and what to avoid". Each machine is painted in two pieces on one sheet (its body and the part that moves) and
+# cut at ONE scale, the part pinned hub on bearing as the dragon's tail is. How a machine runs (what sets it off,
+# its warning, its pour) is its numeric file's (`Data/Balance/Obstacles/<numbers>.json`, behaviour `lavaTrap`);
+# here are only the measures of its art: which part moves, how far, where it pours from, where a blow lands.
+TRAP_SHEETS = ("KHG-KH-CAULDRON-PARTS", "KHG-KH-FURNACE-PARTS", "KHG-KH-WHEEL-PARTS", "KHG-KH-GARGOYLE-PARTS")
+
+
+def _machine(sid: str, name: str, body_i: int, part_i: int, fit_ref: str, fit, part_name: str):
+    """Cut a machine's two pieces at one scale: `fit_ref` ("body" or "part") is fitted to `fit`, the other
+    piece is resized by the same factor. Returns (Obj with the body, the part's picture, the scale)."""
+    rgba = V.sheet(sid)
+    pcs = V.pieces(rgba, min_px=2500)
+    if len(pcs) < 2:
+        raise SystemExit(f"{sid}: {len(pcs)} pieces, wanted a body and its part")
+    body_piece, part_piece = pcs[body_i], pcs[part_i]
+    ref_piece, other_piece = (body_piece, part_piece) if fit_ref == "body" else (part_piece, body_piece)
+    ref, k = V.fit_spec(V.cut(rgba, *ref_piece), fit)
+    crop = V.cut(rgba, *other_piece)
+    other = V.clean(V.A.resize(crop, crop.shape[1] * k, crop.shape[0] * k))
+    body, part = (V.clean(ref), other) if fit_ref == "body" else (other, V.clean(ref))
+    o = V.Obj("traps", name, f"{REALM}.{name}", body, provenance(sid, body_piece[1], k, body_i), category="structure")
+    o.part_prov = provenance(sid, part_piece[1], k, part_i)
+    o.part_name = part_name
+    return o, part, k
+
+
+def _pin(o, part, pivot_f, at_px) -> tuple:
+    """Pin the part: its own point `pivot_f` (fractions of the part) onto `at_px` (px in the body's picture)."""
+    ph, pw = part.shape[:2]
+    pivot = (round(pivot_f[0] * pw, 1), round(pivot_f[1] * ph, 1))
+    o.parts.append({"name": o.part_name, "sprite": f"{o.name}_{o.part_name}.png", "img": part,
+                    "pivotPx": [pivot[0], pivot[1]], "at": V.rel([at_px], o.pivot)[0], "provenance": o.part_prov})
+    return pivot
+
+
+def _turned(at_px, part, pivot_px, point_f, deg):
+    """Where a point of the part (fractions) lies in the body's picture once the part is turned by `deg`
+    (Godot's sense: clockwise on screen)."""
+    ph, pw = part.shape[:2]
+    vx, vy = point_f[0] * pw - pivot_px[0], point_f[1] * ph - pivot_px[1]
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return (at_px[0] + vx * c - vy * s, at_px[1] + vx * s + vy * c)
+
+
+def _behaviour(o, centre_px, radius_m, params: dict, tags=("hub",)):
+    """The machine's trigger (a circle where a blow lands or a body touches) carrying the behaviour's measures."""
+    r = radius_m * V.PPM
+    o.ellipse("trigger", (centre_px[0], centre_px[1], r, r), list(tags), behaviour=dict(params, hitRadiusM=radius_m))
+
+
+def traps() -> list:
+    out = []
+
+    # The Witch's Cauldron (L1): a black-iron pot pinned by the hub on its side to the bearing on a squat post,
+    # a fire pit at the post's foot. Struck, it tips (clockwise) and pours from its lip on the right.
+    o, pot, k = _machine("KHG-KH-CAULDRON-PARTS", "witch_cauldron", 0, 1, "part", ("w", 7.0), "pot")
+    h, w = o.img.shape[:2]
+    bearing = (0.672 * w, 0.205 * h)
+    pivot = _pin(o, pot, (0.231, 0.521), bearing)
+    POUR = 50.0
+    o.sockets["attach:spout"] = V.rel([_turned(bearing, pot, pivot, (0.99, 0.282), POUR)], o.pivot)[0]
+    belly = _turned(bearing, pot, pivot, (0.45, 0.55), 0.0)
+    _behaviour(o, belly, 2.6, {"type": "lavaTrap", "numbers": "WitchCauldron", "part": "pot", "restDeg": 0.0,
+                               "pourDeg": POUR, "warnShakeDeg": 5.0, "spinDps": 0.0, "spinPourDps": 0.0, "turnSec": 0.7,
+                               "spout": "attach:spout"})
+    apply(o, ("hazard_rect", "fire", 0.30, 0.82, 0.86, 0.98, FIRE))
+    o.notes.append(f"a mechanism (lavaTrap, WitchCauldron): the part `pot` ({o.m(pot.shape[1])} m wide) is pinned to the "
+                   f"post's bearing {o.height_of(bearing[1])} m up and tips {POUR:g} degrees to pour from its lip; "
+                   "a blow on its belly sets it off; the coals at the post's foot burn")
+    out.append(o)
+
+    # The Pumpkin Furnace (S1): a hollow dead tree grown round a carved pumpkin furnace; its iron jaw hangs
+    # from a hinge at the mouth's top left and swings up to open it; the lava runs out of the mouth and down
+    # the chute painted on the trunk, to the LEFT. Its limbs are stood on.
+    o, jaw, k = _machine("KHG-KH-FURNACE-PARTS", "pumpkin_furnace", 0, 1, "body", ("h", 13.0), "jaw")
+    h, w = o.img.shape[:2]
+    hinge = (0.405 * w, 0.512 * h)
+    pivot = _pin(o, jaw, (0.065, 0.168), hinge)
+    o.sockets["attach:spout"] = V.rel([(0.415 * w, 0.705 * h)], o.pivot)[0]
+    _behaviour(o, (0.50 * w, 0.62 * h), 1.4, {"type": "lavaTrap", "numbers": "PumpkinFurnace", "part": "jaw",
+                                               "restDeg": 0.0, "pourDeg": -72.0, "warnShakeDeg": 3.0, "spinDps": 0.0,
+                                               "spinPourDps": 0.0, "turnSec": 0.45, "spout": "attach:spout"})
+    apply(o, ("flat", "ledge", 0.10, 0.33, 0.336))
+    apply(o, ("flat", "ledge", 0.70, 0.93, 0.348))
+    o.notes.append("a mechanism (lavaTrap, PumpkinFurnace): the part `jaw` swings up about its hinge to open the "
+                   "mouth; the trip roots (kh.trip_root*) and a touch of its mouth wake it; its two limbs are ledges")
+    out.append(o)
+
+    # The Lava Wheel (X1): a wheel of buckets turning in an arched wall; on its clock it turns fast and its
+    # buckets spill on the right.
+    o, wheel, k = _machine("KHG-KH-WHEEL-PARTS", "lava_wheel", 0, 1, "body", ("h", 10.0), "wheel")
+    WHEEL_SHARE = 0.75                       # painted a quarter too big for its arch: it turns inside it
+    wheel = V.clean(V.A.resize(wheel, wheel.shape[1] * WHEEL_SHARE, wheel.shape[0] * WHEEL_SHARE))
+    h, w = o.img.shape[:2]
+    bearing = (0.523 * w, 0.593 * h)
+    pivot = _pin(o, wheel, (0.50, 0.49), bearing)
+    wr = 0.5 * wheel.shape[1]
+    o.sockets["attach:spout"] = V.rel([(bearing[0] + 0.86 * wr, bearing[1] + 0.25 * wr)], o.pivot)[0]
+    _behaviour(o, bearing, 1.2, {"type": "lavaTrap", "numbers": "LavaWheel", "part": "wheel", "restDeg": 0.0,
+                                 "pourDeg": 0.0, "warnShakeDeg": 0.0, "spinDps": 14.0, "spinPourDps": 70.0,
+                                 "turnSec": 0.5, "spout": "attach:spout"})
+    o.notes.append(f"a mechanism (lavaTrap, LavaWheel): the part `wheel` ({o.m(wheel.shape[1])} m across) turns about "
+                   f"the bearing {o.height_of(bearing[1])} m up, slowly at rest, fast while it spills on its right; "
+                   "picture, it holds nobody")
+    out.append(o)
+
+    # The Lava Gargoyle (B1): a horned head on a bracket from a wall; its lower jaw drops open and it pours.
+    o, gjaw, k = _machine("KHG-KH-GARGOYLE-PARTS", "lava_gargoyle", 0, 1, "body", ("h", 5.5), "jaw")
+    h, w = o.img.shape[:2]
+    knob = (0.49 * w, 0.56 * h)
+    pivot = _pin(o, gjaw, (0.077, 0.19), knob)
+    o.sockets["attach:spout"] = V.rel([(0.80 * w, 0.50 * h)], o.pivot)[0]
+    _behaviour(o, (0.62 * w, 0.42 * h), 1.5, {"type": "lavaTrap", "numbers": "LavaGargoyle", "part": "jaw",
+                                               "restDeg": -10.0, "pourDeg": 22.0, "warnShakeDeg": 3.0, "spinDps": 0.0,
+                                               "spinPourDps": 0.0, "turnSec": 0.35, "spout": "attach:spout"})
+    o.notes.append("a mechanism (lavaTrap, LavaGargoyle): the part `jaw` drops open on its clock and it pours from "
+                   "its mouth; a blow on its head silences it a while; picture, it holds nobody")
+    out.append(o)
+
+    # The trip roots (S1): stepping on one wakes the Pumpkin Furnace (behaviour trapPlate; the map names the
+    # machine in the placed root's prop `machine`). The glowing knot is the trigger: jump it, or step on the dull bark.
+    roots = run_sheet("traps", "KHG-KH-TRIP-ROOTS", [
+        (f"trip_root{s}", "kh.trip_root", "hazard", ("w", 4.2), []) for s in ("", "_b", "_c")])
+    for r in roots:
+        rh, rw = r.img.shape[:2]
+        r.poly("trigger", [(0.32 * rw, -0.4 * V.PPM), (0.68 * rw, -0.4 * V.PPM), (0.68 * rw, rh), (0.32 * rw, rh)],
+               [], behaviour={"type": "trapPlate", "sinkM": 0.06})
+        r.notes.append("a trip root (trapPlate): a fighter stepping on its glowing knot wakes the machine the map names "
+                       "in the prop `machine`")
+    out += roots
+    return out
+
+
+KITS = {"subjects": subjects, "roads": roads, "castle": castle, "wood": wood, "mire": mire, "traps": traps}
 AREAS = [("subjects", "Main subjects", ["L1", "S1", "H1", "X1", "B1"]), ("roads", "Roads and traps", []),
-         ("castle", "Castle", ["H1", "X1", "B1"]), ("wood", "Wood", ["S1", "X1"]), ("mire", "Mire", ["L1", "X1"])]
-SHEET_SCALE = {"subjects": 0.2, "roads": 0.375, "castle": 0.3, "wood": 0.3, "mire": 0.3}
+         ("castle", "Castle", ["H1", "X1", "B1"]), ("wood", "Wood", ["S1", "X1"]), ("mire", "Mire", ["L1", "X1"]),
+         ("traps", "Lava machines", ["L1", "S1", "X1", "B1"])]
+SHEET_SCALE = {"subjects": 0.2, "roads": 0.375, "castle": 0.3, "wood": 0.3, "mire": 0.3, "traps": 0.25}
 
 
 def write_kinds(objs: list) -> None:

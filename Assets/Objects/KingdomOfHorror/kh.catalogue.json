@@ -105,6 +105,23 @@
       ]
     },
     {
+      "id": "traps",
+      "name": "Lava machines",
+      "maps": [
+        "L1",
+        "S1",
+        "X1",
+        "B1"
+      ],
+      "kinds": [
+        "kh.witch_cauldron",
+        "kh.pumpkin_furnace",
+        "kh.lava_wheel",
+        "kh.lava_gargoyle",
+        "kh.trip_root"
+      ]
+    },
+    {
       "id": "obstacles",
       "name": "Obstacles",
       "kinds": [
@@ -281,6 +298,14 @@
         "kh.viaduct_west",
         "kh.viaduct_east",
         "kh.viaduct_mid"
+      ]
+    },
+    {
+      "id": "kh.trip_root",
+      "name": "Trip Root",
+      "variants": [
+        "kh.trip_root_b",
+        "kh.trip_root_c"
       ]
     }
   ]

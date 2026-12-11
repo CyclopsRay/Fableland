@@ -42,6 +42,11 @@ public static class BalanceRegistry
         new(HauntedTreeNumbers.Path, typeof(HauntedTreeNumbers), "obstacle", "HauntedTree"),
         // The Hollow Yard's mechanism (§5.7): no health and no level, a map behaviour's numbers (`lavaDragon`).
         new(LavaDragonNumbers.Path, typeof(LavaDragonNumbers), "obstacle", "LavaDragon"),
+        // The lava machines (§5.8): one behaviour (`lavaTrap`), one file each, named by its kind's `numbers`.
+        new(LavaTrapNumbers.PathOf("WitchCauldron"), typeof(LavaTrapNumbers), "obstacle", "WitchCauldron"),
+        new(LavaTrapNumbers.PathOf("PumpkinFurnace"), typeof(LavaTrapNumbers), "obstacle", "PumpkinFurnace"),
+        new(LavaTrapNumbers.PathOf("LavaWheel"), typeof(LavaTrapNumbers), "obstacle", "LavaWheel"),
+        new(LavaTrapNumbers.PathOf("LavaGargoyle"), typeof(LavaTrapNumbers), "obstacle", "LavaGargoyle"),
     };
 
     /// <summary>The liquids (Liquids.gdd): every one reads through <see cref="LiquidNumbers"/>, so a second

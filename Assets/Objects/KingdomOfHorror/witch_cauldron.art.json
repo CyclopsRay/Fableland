@@ -1,0 +1,143 @@
+{
+ "kind": "kh.witch_cauldron",
+ "category": "structure",
+ "sprite": "witch_cauldron.png",
+ "sizePx": [
+  323,
+  316
+ ],
+ "sizeM": [
+  5.05,
+  4.94
+ ],
+ "pivotPx": [
+  142.0,
+  316.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "trigger",
+   "geometry": "ellipse",
+   "centre": [
+    173.2,
+    -241.2
+   ],
+   "radii": [
+    166.4,
+    166.4
+   ],
+   "tags": [
+    "hub"
+   ],
+   "behaviour": {
+    "type": "lavaTrap",
+    "numbers": "WitchCauldron",
+    "part": "pot",
+    "restDeg": 0.0,
+    "pourDeg": 50.0,
+    "warnShakeDeg": 5.0,
+    "spinDps": 0.0,
+    "spinPourDps": 0.0,
+    "turnSec": 0.7,
+    "spout": "attach:spout",
+    "hitRadiusM": 2.6
+   }
+  },
+  {
+   "role": "hazard",
+   "geometry": "polygon",
+   "points": [
+    [
+     -45.0,
+     -57.0
+    ],
+    [
+     136.0,
+     -57.0
+    ],
+    [
+     136.0,
+     -6.0
+    ],
+    [
+     -45.0,
+     -6.0
+    ]
+   ],
+   "tags": [
+    "fire"
+   ],
+   "scene": "FireHazard"
+  }
+ ],
+ "parts": [
+  {
+   "name": "pot",
+   "sprite": "witch_cauldron_pot.png",
+   "pivotPx": [
+    103.5,
+    179.2
+   ],
+   "at": [
+    75.1,
+    -251.2
+   ],
+   "provenance": {
+    "sheet": "KHG-KH-CAULDRON-PARTS",
+    "piece": 1,
+    "boxInSheet": [
+     834,
+     197,
+     1757,
+     905
+    ],
+    "scale": 0.4854,
+    "input": "KHC-KH-MIRE-A, KHG-KH-L1-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-11 05:36",
+    "usd": 0.0633,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Two separate pieces of one machine, laid side by side with a wide empty gap between them, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank, rivet and tuft of moss is painted), no outlines, each seen exactly side-on. The SECOND attached picture shows the machine in its place: paint that same cauldron. On the RIGHT, large, filling half of the picture: the POT alone, a colossal round black-iron witch's cauldron, a little wider than it is tall, on three short stubby feet, with a thick rolled rim and a long open pouring lip sticking out of the rim on its right side; it stands upright and is full to the brim with bubbling orange lava, glowing; on the middle of its side, at half its height, a big round iron hub with a ring of rivets and a round iron pin in its middle, where it is pinned to its post. On the LEFT: the POST alone, standing upright on one straight level base line: a squat stone pillar bound with rusty iron bands, as tall as half the pot, with a round iron bearing on its top the same size as the pot's hub, and at its foot a ring of mossy stones holding a fire pit of glowing coals. Firelight glows only inside the machine's openings and on the lava: no glow, no halo and no light on the background around the pieces. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the sheet. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_3cba7912da704e94a4569ba7e482075a",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+   },
+   "sizePx": [
+    448,
+    344
+   ],
+   "sizeM": [
+    7.0,
+    5.38
+   ]
+  }
+ ],
+ "sockets": {
+  "attach:spout": [
+   356.6,
+   -43.6
+  ]
+ },
+ "notes": [
+  "a mechanism (lavaTrap, WitchCauldron): the part `pot` (7.0 m wide) is pinned to the post's bearing 3.93 m up and tips 50 degrees to pour from its lip; a blow on its belly sets it off; the coals at the post's foot burn"
+ ],
+ "provenance": {
+  "sheet": "KHG-KH-CAULDRON-PARTS",
+  "piece": 0,
+  "boxInSheet": [
+   58,
+   273,
+   724,
+   925
+  ],
+  "scale": 0.4854,
+  "input": "KHC-KH-MIRE-A, KHG-KH-L1-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-11 05:36",
+  "usd": 0.0633,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Two separate pieces of one machine, laid side by side with a wide empty gap between them, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank, rivet and tuft of moss is painted), no outlines, each seen exactly side-on. The SECOND attached picture shows the machine in its place: paint that same cauldron. On the RIGHT, large, filling half of the picture: the POT alone, a colossal round black-iron witch's cauldron, a little wider than it is tall, on three short stubby feet, with a thick rolled rim and a long open pouring lip sticking out of the rim on its right side; it stands upright and is full to the brim with bubbling orange lava, glowing; on the middle of its side, at half its height, a big round iron hub with a ring of rivets and a round iron pin in its middle, where it is pinned to its post. On the LEFT: the POST alone, standing upright on one straight level base line: a squat stone pillar bound with rusty iron bands, as tall as half the pot, with a round iron bearing on its top the same size as the pot's hub, and at its foot a ring of mossy stones holding a fire pit of glowing coals. Firelight glows only inside the machine's openings and on the lava: no glow, no halo and no light on the background around the pieces. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the sheet. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_3cba7912da704e94a4569ba7e482075a",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

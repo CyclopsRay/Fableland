@@ -1,0 +1,74 @@
+{
+  "_about": "Dictionary entry: Pumpkin Furnace (foe). Words only; its numbers come from its numbers source. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "pumpkin_furnace",
+  "kind": "foe",
+  "name": "Pumpkin Furnace",
+  "altNames": [],
+  "epithet": "the wood's hungry kiln",
+  "summary": "A carved pumpkin kiln in a hollow tree of the Hanging Wood: step on a glowing root and it spits lava onto the path.",
+  "description": "A great pumpkin carved into a furnace and grown into a dead tree, its grin a door of fire. It is a mechanism of the map: no foe, no health to take.\n\nGlowing roots run from it across the path. Step on one and the furnace wakes: it rumbles, its mouth drops open and it spits lava down onto the path below, where it pools. Watch your feet: jump the roots.",
+  "lore": "",
+  "status": "prototype",
+  "numbers": "Obstacles/PumpkinFurnace",
+  "art": {
+    "picture": "res://Assets/Sprites/Obstacles/LavaMachines/pumpkin_furnace.png",
+    "icon": "res://Assets/Sprites/Obstacles/LavaMachines/pumpkin_furnace.png"
+  },
+  "habitat": {
+    "realms": [
+      "KH"
+    ],
+    "altitude": "The Wood: in the Hanging Wood, its roots across the path."
+  },
+  "behaviour": "It never moves and never attacks. It waits; a foot on one of its roots wakes it. A root held down wakes it again as soon as it has cooled.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Glowing Roots",
+      "status": "",
+      "description": "A fighter of your side standing on one of its roots sets it off. Foes walk them safely: the furnace knows whose feet they are.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "trigger"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Belch",
+      "status": "",
+      "description": "Tripped, it rumbles and glows for {cycle.warnSec}: that is the warning. Then it pours lava for {cycle.pourSec}, a stream that burns and carries whoever stands in it, and the lava pools on the floor below and burns whoever wades in it. Then it shuts its mouth and cools for {cycle.coolSec} and cannot be set off; the pool drains while nothing pours.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "cycle"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Pour",
+      "status": "",
+      "description": "It spits lava out of its mouth onto the path at its own rate; what the lava does is the lava's.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "pour"
+    }
+  ],
+  "levels": {
+    "description": "It has no level: it is the same in every fight.",
+    "numbers": null
+  },
+  "related": [
+    "foe/lava_dragon",
+    "foe/haunted_vine",
+    "foe/haunted_tree"
+  ],
+  "sources": [
+    "KingdomOfHorror.gdd §5.8"
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "about": "The Kingdom of Horror's trap round (2026-12-11, `Docs/KingdomOfHorrorMaps.gdd` §3c). The owner: \"The feature of this world is 'Trap'. There are haunted vines and trees that hurts you, and lava machines that will turn the floor into lava pool, so you have to be careful of what to touch and what to avoid. All other maps also follow this rule… we need 5 maps in total including the boss fight, all refreshing looks… use gpt to generate image, all allowed.\" So every map but the Hollow Yard (the Lava Dragon's, kept) is designed again around ONE lava machine that is its main subject, each set off a different way: the Witch's Cauldron tips when struck (the Mire), the Pumpkin Furnace wakes when a glowing root is stepped on (the Wood), the Lava Wheel spills on its clock (the Gate), the Lava Gargoyles pour on theirs and a blow silences them (PumpKing's Castle). A concept per map first (GPT Image 2.6 Sunburst: it keeps a composition brief), then each machine painted alone in parts (GPT Image 2.5 Sunburst, the hand of the realm's object kit), the settled look attached to every picture (`fableland-realm-art-method`: KHC-KH-REALM-B and the district's first-round concept). Ids start KHG.",
+  "model": "Concepts: gpt-image-2.6-sunburst, high, opaque. Parts: gpt-image-2.5-sunburst, high, --background transparent.",
+  "blocks": {
+    "concept": "Concept art for ONE screen of a 2D side-view platformer level, seen exactly side-on like a theatre stage, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank, root and tuft of moss is painted), no outlines. The SECOND attached picture shows this district of the kingdom: take its world and its colours from it, not its composition.",
+    "sky": "The upper third of the picture is open violet night sky with soft clouds; sea-green mist lies low behind the ground; the big green-tinged full moon stands right behind the main subject like a halo. Nothing in the background competes with the subject: no castle repeated, no second landmark, only faint low silhouettes of the district far away.",
+    "stage": "The ground the fighters walk on runs along the bottom quarter of the picture; every top a fighter could stand on is capped with pale yellow-green moss, the lightest thing around it.",
+    "magenta": "Hot magenta-pink is used ONLY for the haunted thorny vines and the glowing faces of haunted trees, nowhere else.",
+    "nofolk": "No people, no characters, no creatures, no ghosts.",
+    "row": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame.",
+    "like": "painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank, rivet and tuft of moss is painted), no outlines",
+    "noglow": "Firelight glows only inside the machine's openings and on the lava: no glow, no halo and no light on the background around the pieces.",
+    "no_pink": "No pink, no magenta and no hot pink anywhere on the sheet.",
+    "free_rules": "Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other.",
+    "tail": "No text, no lettering, no numbers, no labels, no watermark, no border."
+  },
+  "sheets": {
+    "KHG-KH-L1-A": {
+      "kind": "concept",
+      "aspect": "16:9",
+      "input": ["KHC-KH-REALM-B", "KHC-KH-MIRE-A"],
+      "kept": null,
+      "what": "L1 The Witch's Cauldron (the Mire): the map's subject is the lava machine that tips when struck.",
+      "prompt": "{concept} The place: a drowned mire at night. THE MAIN SUBJECT, in the middle of the picture: the Witch's Cauldron, a colossal round black-iron cauldron as tall as three men, pinned by a round iron hub on its side to the top of a squat iron-bound stone post, so that it can tip like a ladle; a fire pit of glowing coals in a ring of stones under it; its thick rolled rim has a long pouring lip on its right side; it is full to the brim of bubbling orange lava with a soft glow. It stands on a low island of mossy earth in the middle of the mire. It is caught in the moment it tips: tilted to the right, a thick stream of lava pours from its lip down into a sunken scorched hollow of cracked black peat on the right of the island, where a glowing pool of lava is forming. On the left of the island: dark still swamp water, with mossy stepping stones and lily pads to cross it, and haunted thorny vines in hot magenta rising out of the water. At the island's left end stands a haunted dead tree with a glowing magenta face, blocking the path. Above the water, a mossy dead limb and a plank walkway hanging on ropes make a second road high up; a mossy bough crosses high over the cauldron. Far left and far right: the mossy banks where the path begins and ends, with reeds and a crooked dead mire tree with hanging moss. {sky} {stage} {magenta} {nofolk} {tail}"
+    },
+    "KHG-KH-S1-A": {
+      "kind": "concept",
+      "aspect": "16:9",
+      "input": ["KHC-KH-REALM-B", "KHC-KH-WOOD-A"],
+      "kept": null,
+      "what": "S1 The Pumpkin Furnace (the Wood): the map's subject is the lava machine woken by stepping on a glowing root.",
+      "prompt": "{concept} The place: a dead haunted wood at night, the path climbing from left to right in mossy earthen steps. THE MAIN SUBJECT, a little right of the middle: the Pumpkin Furnace, a colossal hollow dead tree with twisted mossy bark and a broken crown, whose trunk has grown around a giant carved jack-o'-lantern made into a furnace: its carved triangle eyes blaze orange, its wide grinning mouth is an iron furnace door made of a row of iron pumpkin teeth, half open, with orange firelight and lava inside; under the mouth a short stone chute slopes down to the left. Its great roots spread across the path, and some of them have swollen knots glowing orange like embers inside cracked bark: the trip roots that wake the furnace. It is caught in the moment it wakes: a thick stream of lava pours from its mouth down the chute into a sunken pit in the path on the left, the kiln pit, where a glowing pool of lava is forming. On the far left: the path's lowest flat, with a haunted dead tree with a glowing magenta face standing on it, blocking the way. On the right: the path's highest flat, with a second haunted tree and haunted thorny vines in hot magenta coiling up from the ground. High above the path, a second road: a plank walkway hanging on ropes, mossy dead limbs, and the broken mossy top of the furnace tree. {sky} {stage} {magenta} {nofolk} {tail}"
+    },
+    "KHG-KH-X1-A": {
+      "kind": "concept",
+      "aspect": "16:9",
+      "input": ["KHC-KH-REALM-B", "KHC-KH-CASTLE-A"],
+      "kept": null,
+      "what": "X1 The Lava Wheel (the Gate): the map's subject is the lava machine that spills on its clock.",
+      "prompt": "{concept} The place: the foot of the haunted castle's outer wall at night. THE MAIN SUBJECT, in the middle of the picture: the Lava Wheel, a colossal iron-and-timber wheel as tall as four men set in a tall arched opening of the castle's mossy stone wall, turning slowly in a stone sluice; a row of riveted iron buckets on its rim, each brimming with orange lava; a stone channel of lava runs into the top of it from the castle above. It is caught in the moment its buckets spill: on its right side the buckets tip and a thick stream of lava pours down into the dry stone moat at the wall's foot, where a glowing pool of lava is forming. Left of the moat: a stretch of dark mossy wood with a haunted dead tree with a glowing magenta face standing on the path, blocking the way. Right of the moat: the castle's gate, a low dark archway in the wall with haunted thorny vines in hot magenta woven across its mouth. A second road high up: iron cages hanging on chains, a mossy dead limb, and the mossy wall-walk along the top of the wall. {sky} {stage} {magenta} {nofolk} {tail}"
+    },
+    "KHG-KH-B1-A": {
+      "kind": "concept",
+      "aspect": "16:9",
+      "input": ["KHC-KH-REALM-B", "KHC-KH-CASTLE-A"],
+      "kept": null,
+      "what": "B1 PumpKing's Castle (the boss): the inner bailey under the Pumpkin Keep, its floor flooded by the Lava Gargoyles.",
+      "prompt": "{concept} The place: the inner bailey of the haunted pumpkin king's castle at night, a wide flat paved court between a squat gatehouse tower on the left and a tall slim tower on the right, both of mossy mismatched slate-violet stone. THE MAIN SUBJECT, in the middle behind the court: the Pumpkin Keep, a giant carved pumpkin as big as a house built into the castle, with turrets growing out of it and its carved face glowing orange. On the inner faces of the two towers, high up, two Lava Gargoyles: carved stone gargoyle heads on stone brackets, horned and grinning, their jaws open and pouring thick streams of lava down onto the court, where the lava spreads across the flagstones into a shallow glowing pool. Wooden hoardings and a stone balcony on the towers' faces are the high places to escape to. A haunted thorny vine in hot magenta grows in the gatehouse's archway. {sky} {stage} {magenta} {nofolk} {tail}"
+    },
+    "KHG-KH-CAULDRON-PARTS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": ["KHC-KH-MIRE-A", "KHG-KH-L1-A"],
+      "kept": null,
+      "what": "The Witch's Cauldron as a mechanism: its pot and its post, two pieces pinned hub on bearing.",
+      "prompt": "{row} Two separate pieces of one machine, laid side by side with a wide empty gap between them, {like}, each seen exactly side-on. The SECOND attached picture shows the machine in its place: paint that same cauldron. On the RIGHT, large, filling half of the picture: the POT alone, a colossal round black-iron witch's cauldron, a little wider than it is tall, on three short stubby feet, with a thick rolled rim and a long open pouring lip sticking out of the rim on its right side; it stands upright and is full to the brim with bubbling orange lava, glowing; on the middle of its side, at half its height, a big round iron hub with a ring of rivets and a round iron pin in its middle, where it is pinned to its post. On the LEFT: the POST alone, standing upright on one straight level base line: a squat stone pillar bound with rusty iron bands, as tall as half the pot, with a round iron bearing on its top the same size as the pot's hub, and at its foot a ring of mossy stones holding a fire pit of glowing coals. {noglow} {free_rules} {no_pink} {tail}"
+    },
+    "KHG-KH-FURNACE-PARTS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": ["KHC-KH-WOOD-A", "KHG-KH-S1-A"],
+      "kept": null,
+      "what": "The Pumpkin Furnace as a mechanism: the furnace tree and its iron jaw, two pieces.",
+      "prompt": "{row} Two separate pieces of one machine, laid side by side with a wide empty gap between them, {like}, each seen exactly side-on. The SECOND attached picture shows the machine in its place: paint that same furnace. On the LEFT, large, filling two thirds of the picture: the FURNACE TREE without its jaw, a colossal hollow dead tree standing on one straight level base line, twisted mossy bark, its broken crown ending in a flat mossy top, whose trunk has grown around a giant carved jack-o'-lantern furnace: the carved triangle eyes blaze orange; the wide mouth, low on the left side of the trunk, is an EMPTY dark opening with orange firelight and lava deep inside and a short stone chute under it sloping down to the left; big roots spread out on both sides along the base line. On the RIGHT, small: the furnace's JAW alone, an iron door the shape and size of the mouth, made of a row of thick riveted iron pumpkin teeth, with a round iron hinge at its top left corner. {noglow} {free_rules} {no_pink} {tail}"
+    },
+    "KHG-KH-TRIP-ROOTS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": ["KHC-KH-WOOD-A", "KHG-KH-S1-A"],
+      "kept": null,
+      "what": "Three trip roots: what wakes the Pumpkin Furnace when it is stepped on.",
+      "prompt": "{row} Three separate short gnarled tree roots in one row, {like}, each seen exactly side-on, each lying flat along one straight level base line, each about five times as long as it is tall, with dark twisted bark and a little pale yellow-green moss on top. In the middle of each root, a swollen knot of cracked bark glowing orange from inside like an ember: the trip roots in the second attached picture. The three differ a little in their twists. {noglow} {free_rules} {no_pink} {tail}"
+    },
+    "KHG-KH-WHEEL-PARTS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": ["KHC-KH-CASTLE-A", "KHG-KH-X1-A"],
+      "kept": null,
+      "what": "The Lava Wheel as a mechanism: its stone housing and the wheel that turns in it, two pieces.",
+      "prompt": "{row} Two separate pieces of one machine, laid side by side with a wide empty gap between them, {like}, each seen exactly side-on. The SECOND attached picture shows the machine in its place: paint that same wheel. On the LEFT: the HOUSING alone, a tall section of mossy slate-violet castle wall standing on one straight level base line, with a tall round-arched opening through it, dark inside; a stone channel brimming with glowing orange lava runs along the top of the wall and ends over the arch; in the middle of the arch, a round iron bearing on a heavy iron bracket. On the RIGHT: the WHEEL alone, seen face-on, a big round wheel of dark timber spokes bound with riveted iron, with eight riveted iron buckets around its rim, each brimming with glowing orange lava, and a round iron hub at its middle the same size as the bearing. {noglow} {free_rules} {no_pink} {tail}"
+    },
+    "KHG-KH-GARGOYLE-PARTS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": ["KHC-KH-CASTLE-A", "KHG-KH-B1-A"],
+      "kept": null,
+      "what": "The Lava Gargoyle as a mechanism: its head on its bracket and its lower jaw, two pieces.",
+      "prompt": "{row} Two separate pieces of one machine, laid side by side with a wide empty gap between them, {like}, each seen exactly side-on, facing right. The SECOND attached picture shows the machine in its place: paint that same gargoyle. On the LEFT, large: the GARGOYLE HEAD without its lower jaw, a horned grinning stone gargoyle head of mossy slate-violet stone with thin glowing orange cracks, its upper jaw with stone fangs open over an empty space where the lower jaw was, orange glow and lava deep in its throat, set on a heavy carved stone bracket that juts out to the right from a flat back face on its left, as if from a wall. On the RIGHT, small: the gargoyle's LOWER JAW alone, a stone jaw with stone fangs pointing up, with a round stone hinge knob at its back end on the left. {noglow} {free_rules} {no_pink} {tail}"
+    }
+  }
+}

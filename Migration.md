@@ -9,6 +9,19 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.18.3** — **The Kingdom of Horror's trap maps: five maps, each around a lava machine** (2026-12-11; the `kh-traps`
+  session; the owner: "The feature of this world is Trap … we need 5 maps in total including the boss fight"). 0.18.2 is
+  kept for the KNOWLEDGE split (`claude/eloquent-rosalind-ffad82`), not landed here.
+  - **Lava machines** (`KingdomOfHorror.gdd` §5.8): `lavaTrap` (idle → warn → pour → cool; strike, touch or clock; a blow
+    may stop it) and `trapPlate` (a glowing root that sets off the machine its prop `machine` names). Four machines with
+    numeric files (`Data/Balance/Obstacles/{WitchCauldron,PumpkinFurnace,LavaWheel,LavaGargoyle}.json`) and dictionary
+    entries; each is a liquid source while it pours (`Liquids.gdd` §8.1). New check: `LavaTrapCheck`.
+  - **Art**: four concepts and five parts sheets by GPT Image ($0.57; `Tools/realm_art/khg_traps_prompts.json`), cut by
+    `kh_objects.py traps` into seven kinds: the cauldron and its pot, the furnace and its jaw, the wheel, the gargoyle and
+    its jaw, three trip roots.
+  - **Maps** (`KingdomOfHorrorMaps.gdd` §3c): L1 The Witch's Cauldron, S1 The Pumpkin Furnace, X1 The Lava Wheel designed
+    again under their ids; H1 The Hollow Yard kept; the boss map gains two Lava Gargoyles over its side courts, half a
+    turn apart, and a rock inside. The five first KH maps moved to `Maps/Retired/`: the realm deals exactly five.
 - **0.18.1** — **Gamedev skills, adapted to Fableland** (2026-12-11; the `gamedev-agent-skills` session; the owner:
   "装这个", "好，写进去", then "把一部分有conflict的地方改了"). 24 skills from gamedev-skills/awesome-gamedev-agent-skills
   (`38c4a02`, Apache-2.0) are copied into `.claude/skills/`. Fifteen open with an "In Fableland" section that binds their

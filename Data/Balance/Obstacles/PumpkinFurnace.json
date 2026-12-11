@@ -1,0 +1,31 @@
+{
+  "_about": "The Pumpkin Furnace, the Hanging Wood's lava machine (KingdomOfHorror.gdd §5.8): a carved pumpkin kiln in a hollow tree. A fighter of the player's side stepping on one of the glowing roots linked to it (trapPlate) sets it off: it rumbles, its mouth opens and it spits lava down onto the path. Careful where you step. Its picture, its jaw and its mouth belong to the map's kind kh.pumpkin_furnace.",
+  "id": "PumpkinFurnace",
+  "kind": "obstacle",
+  "trigger": {
+    "_about": "What sets it off (KingdomOfHorror.gdd §5.8): strike = a blow of the player's side while it is idle; touch = a fighter of the player's side in its trigger or on a plate linked to it (trapPlate); clock = idle armSec, then it trips itself (a placed object's prop delaySec adds to its first wait). Two blows count at least gapSec apart.",
+    "mode": "touch",
+    "armSec": 0,
+    "_armNote": "a touch machine: unused",
+    "gapSec": 0.15
+  },
+  "cycle": {
+    "_about": "Tripped, it warns warnSec (it rocks and glows: the telegraph), pours pourSec, then cools coolSec before it can be tripped again; a trip while it warns, pours or cools is ignored.",
+    "warnSec": 1.0,
+    "pourSec": 5,
+    "coolSec": 10,
+    "_note": "the lead, 2026-12-11, tuned to its map: 1 s of warning, 5 s of pour (15 m2) straight down out of its mouth onto the floor before it, 10 s before a root can set it off again"
+  },
+  "blow": {
+    "_about": "With stops, a blow while it warns or pours stops it at once and it rests restSec before its clock runs again. A blow never hurts it: it has no health.",
+    "stops": false,
+    "restSec": 0
+  },
+  "pour": {
+    "_about": "The pour (Liquids.gdd §7): which liquid, how much a second (m² of the map's section), how fast and how far below the way the machine faces the stream leaves its spout. What the lava does is the liquid's own file.",
+    "liquid": "Lava",
+    "flowM2PerSec": 3,
+    "spoutMps": 2,
+    "spoutDeg": 90
+  }
+}

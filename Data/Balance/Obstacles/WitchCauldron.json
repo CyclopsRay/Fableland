@@ -1,0 +1,31 @@
+{
+  "_about": "The Witch's Cauldron, the Drowned Path's lava machine (KingdomOfHorror.gdd §5.8): an iron cauldron of boiling lava on the mire's middle bank. Struck, it rocks, tips and pours into the bog beside it, then rights itself and cools. Careful where your blows land. How it runs is here; its picture, its pot and its lip belong to the map's kind kh.witch_cauldron.",
+  "id": "WitchCauldron",
+  "kind": "obstacle",
+  "trigger": {
+    "_about": "What sets it off (KingdomOfHorror.gdd §5.8): strike = a blow of the player's side while it is idle; touch = a fighter of the player's side in its trigger or on a plate linked to it (trapPlate); clock = idle armSec, then it trips itself (a placed object's prop delaySec adds to its first wait). Two blows count at least gapSec apart.",
+    "mode": "strike",
+    "armSec": 0,
+    "_armNote": "a strike machine: unused",
+    "gapSec": 0.15
+  },
+  "cycle": {
+    "_about": "Tripped, it warns warnSec (it rocks and glows: the telegraph), pours pourSec, then cools coolSec before it can be tripped again; a trip while it warns, pours or cools is ignored.",
+    "warnSec": 0.6,
+    "pourSec": 6,
+    "coolSec": 12,
+    "_note": "the lead, 2026-12-11, starting numbers to tune: it rocks 0.6 s, pours 6 s (21 m2), cools 12 s"
+  },
+  "blow": {
+    "_about": "With stops, a blow while it warns or pours stops it at once and it rests restSec before its clock runs again. A blow never hurts it: it has no health.",
+    "stops": false,
+    "restSec": 0
+  },
+  "pour": {
+    "_about": "The pour (Liquids.gdd §7): which liquid, how much a second (m² of the map's section), how fast and how far below the way the machine faces the stream leaves its spout. What the lava does is the liquid's own file.",
+    "liquid": "Lava",
+    "flowM2PerSec": 3.5,
+    "spoutMps": 2,
+    "spoutDeg": 60
+  }
+}

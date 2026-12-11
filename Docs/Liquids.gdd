@@ -209,6 +209,16 @@ lower floor drains in 17.8 s, then both channels fall together, and the yard is 
 **The yard starts dry, so the reach model (KhMapsCheck) is unchanged.** If a map ever starts wet, its reach model must
 learn the pools.
 
+### 8.1 The lava machines as sources (v0.18.3)
+
+A `lavaTrap` (`KingdomOfHorror.gdd` §5.8) is a source like the dragon's pour: at its spout socket, on only while it
+pours, its stream leaving at `pour.spoutMps` and `pour.spoutDeg` below the way it faces (`MapLiquids.SourceBehaviours`).
+A basin needs no walls: on a flat floor a `core.basin` of `depth` 0.6 is a floor that turns to lava (its level starts
+at its bed, the floor). The pool covers the basin's width, not the size of the pour: what is more than width × depth
+runs off. Put the basin under where the stream lands; lava resting outside every basin gives itself to the nearest one
+after `settleSec`. With several sources on a map the pools drain only while none of them pours, so two machines whose
+pours overlap may keep a floor burning (the boss map's gargoyles run half a turn apart).
+
 ## 9. Budgets (T40)
 
 | Budget | Measured on the Hollow Yard |

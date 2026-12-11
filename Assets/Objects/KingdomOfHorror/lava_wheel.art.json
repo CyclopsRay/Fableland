@@ -1,0 +1,117 @@
+{
+ "kind": "kh.lava_wheel",
+ "category": "structure",
+ "sprite": "lava_wheel.png",
+ "sizePx": [
+  751,
+  640
+ ],
+ "sizeM": [
+  11.73,
+  10.0
+ ],
+ "pivotPx": [
+  376.0,
+  640.0
+ ],
+ "frame": "px from the pivot (the middle of the base), +x right, +y down",
+ "colliders": [
+  {
+   "role": "trigger",
+   "geometry": "ellipse",
+   "centre": [
+    16.8,
+    -260.5
+   ],
+   "radii": [
+    76.8,
+    76.8
+   ],
+   "tags": [
+    "hub"
+   ],
+   "behaviour": {
+    "type": "lavaTrap",
+    "numbers": "LavaWheel",
+    "part": "wheel",
+    "restDeg": 0.0,
+    "pourDeg": 0.0,
+    "warnShakeDeg": 0.0,
+    "spinDps": 14.0,
+    "spinPourDps": 70.0,
+    "turnSec": 0.5,
+    "spout": "attach:spout",
+    "hitRadiusM": 1.2
+   }
+  }
+ ],
+ "parts": [
+  {
+   "name": "wheel",
+   "sprite": "lava_wheel_wheel.png",
+   "pivotPx": [
+    235.0,
+    216.6
+   ],
+   "at": [
+    16.8,
+    -260.5
+   ],
+   "provenance": {
+    "sheet": "KHG-KH-WHEEL-PARTS",
+    "piece": 1,
+    "boxInSheet": [
+     1009,
+     202,
+     1770,
+     917
+    ],
+    "scale": 0.8237,
+    "input": "KHC-KH-CASTLE-A, KHG-KH-X1-A",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-11 05:36",
+    "usd": 0.063,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Two separate pieces of one machine, laid side by side with a wide empty gap between them, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank, rivet and tuft of moss is painted), no outlines, each seen exactly side-on. The SECOND attached picture shows the machine in its place: paint that same wheel. On the LEFT: the HOUSING alone, a tall section of mossy slate-violet castle wall standing on one straight level base line, with a tall round-arched opening through it, dark inside; a stone channel brimming with glowing orange lava runs along the top of the wall and ends over the arch; in the middle of the arch, a round iron bearing on a heavy iron bracket. On the RIGHT: the WHEEL alone, seen face-on, a big round wheel of dark timber spokes bound with riveted iron, with eight riveted iron buckets around its rim, each brimming with glowing orange lava, and a round iron hub at its middle the same size as the bearing. Firelight glows only inside the machine's openings and on the lava: no glow, no halo and no light on the background around the pieces. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the sheet. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_04d2fe7911b748388e99b0ccd49dbc4c",
+    "pipeline": "Tools/realm_art/kh_objects.py"
+   },
+   "sizePx": [
+    470,
+    442
+   ],
+   "sizeM": [
+    7.34,
+    6.91
+   ]
+  }
+ ],
+ "sockets": {
+  "attach:spout": [
+   218.9,
+   -201.7
+  ]
+ },
+ "notes": [
+  "a mechanism (lavaTrap, LavaWheel): the part `wheel` (7.34 m across) turns about the bearing 4.07 m up, slowly at rest, fast while it spills on its right; picture, it holds nobody"
+ ],
+ "provenance": {
+  "sheet": "KHG-KH-WHEEL-PARTS",
+  "piece": 0,
+  "boxInSheet": [
+   49,
+   139,
+   961,
+   916
+  ],
+  "scale": 0.8237,
+  "input": "KHC-KH-CASTLE-A, KHG-KH-X1-A",
+  "model": "GPT Image 2.5 Sunburst",
+  "time": "2026-12-11 05:36",
+  "usd": 0.063,
+  "credits": 0,
+  "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. Two separate pieces of one machine, laid side by side with a wide empty gap between them, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank, rivet and tuft of moss is painted), no outlines, each seen exactly side-on. The SECOND attached picture shows the machine in its place: paint that same wheel. On the LEFT: the HOUSING alone, a tall section of mossy slate-violet castle wall standing on one straight level base line, with a tall round-arched opening through it, dark inside; a stone channel brimming with glowing orange lava runs along the top of the wall and ends over the arch; in the middle of the arch, a round iron bearing on a heavy iron bracket. On the RIGHT: the WHEEL alone, seen face-on, a big round wheel of dark timber spokes bound with riveted iron, with eight riveted iron buckets around its rim, each brimming with glowing orange lava, and a round iron hub at its middle the same size as the bearing. Firelight glows only inside the machine's openings and on the lava: no glow, no halo and no light on the background around the pieces. Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other. No pink, no magenta and no hot pink anywhere on the sheet. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_04d2fe7911b748388e99b0ccd49dbc4c",
+  "pipeline": "Tools/realm_art/kh_objects.py"
+ }
+}

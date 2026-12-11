@@ -1,0 +1,31 @@
+{
+  "_about": "The Lava Wheel, the lava machine of From Mire to Gate (KingdomOfHorror.gdd §5.8): an iron bucket wheel turning in the castle's lava race. On its own clock it speeds up, glows and tips its buckets into the moat before the gate, then turns slowly again. Its picture, its wheel and its race's lip belong to the map's kind kh.lava_wheel.",
+  "id": "LavaWheel",
+  "kind": "obstacle",
+  "trigger": {
+    "_about": "What sets it off (KingdomOfHorror.gdd §5.8): strike = a blow of the player's side while it is idle; touch = a fighter of the player's side in its trigger or on a plate linked to it (trapPlate); clock = idle armSec, then it trips itself (a placed object's prop delaySec adds to its first wait). Two blows count at least gapSec apart.",
+    "mode": "clock",
+    "armSec": 14,
+    "_armNote": "the lead, 2026-12-11, to tune: 14 s idle between pours",
+    "gapSec": 0.15
+  },
+  "cycle": {
+    "_about": "Tripped, it warns warnSec (it rocks and glows: the telegraph), pours pourSec, then cools coolSec before it can be tripped again; a trip while it warns, pours or cools is ignored.",
+    "warnSec": 2.5,
+    "pourSec": 6,
+    "coolSec": 0,
+    "_note": "the lead, 2026-12-11, tuned to its map: the moat is 16 m wide; 6 s of pour (12 m2, 0.75 m of lava) drains in 8 s, so it is clear for about 8 s of each 22.5 s turn"
+  },
+  "blow": {
+    "_about": "With stops, a blow while it warns or pours stops it at once and it rests restSec before its clock runs again. A blow never hurts it: it has no health.",
+    "stops": false,
+    "restSec": 0
+  },
+  "pour": {
+    "_about": "The pour (Liquids.gdd §7): which liquid, how much a second (m² of the map's section), how fast and how far below the way the machine faces the stream leaves its spout. What the lava does is the liquid's own file.",
+    "liquid": "Lava",
+    "flowM2PerSec": 2,
+    "spoutMps": 1.5,
+    "spoutDeg": 80
+  }
+}

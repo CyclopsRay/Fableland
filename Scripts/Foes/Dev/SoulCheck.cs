@@ -32,7 +32,7 @@ public partial class SoulCheck : Node2D
     private int _checks;
     private const int SpeedUp = 8;
     private const float FloorY = 1280f;                       // 20 m
-    private const string KhMap = "res://Maps/horror_sea_level.json";
+    private const string KhMap = "res://Maps/kh_hanging_wood.json";   // a shipped KH map (v0.18.3: the old ones are in Maps/Retired)
     private const string VkMap = "res://Maps/vk_sunset_beach.json";
     private static readonly float StageWidth = Units.Px(80f);
     private static float M(float metres) => Units.Px(metres);

@@ -1,0 +1,86 @@
+{
+  "_about": "Dictionary entry: Lava Gargoyle (foe). Words only; its numbers come from its numbers source. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "lava_gargoyle",
+  "kind": "foe",
+  "name": "Lava Gargoyle",
+  "altNames": [],
+  "epithet": "the bailey's watchman",
+  "summary": "A stone gargoyle on the wall of PumpKing's bailey: on its own clock its eyes glow and it pours lava into the bailey. Strike it to shut its jaw.",
+  "description": "A gargoyle carved on the bailey's wall with lava in its throat. It is a mechanism of the map: no foe, no health to take.\n\nIt keeps its own time: every {trigger.armSec} its eyes glow and its jaw drops, and it pours lava into the bailey below, which floods. A blow while it glows or pours shuts its jaw: it stops at once and rests before its clock runs again. Two of them watch the bailey, out of step.",
+  "lore": "",
+  "status": "prototype",
+  "numbers": "Obstacles/LavaGargoyle",
+  "art": {
+    "picture": "res://Assets/Sprites/Obstacles/LavaMachines/lava_gargoyle.png",
+    "icon": "res://Assets/Sprites/Obstacles/LavaMachines/lava_gargoyle.png"
+  },
+  "habitat": {
+    "realms": [
+      "KH"
+    ],
+    "altitude": "The Castle: on the walls of PumpKing's bailey."
+  },
+  "behaviour": "It never leaves its wall and never attacks. Its clock sets it off; a blow silences it for a while.",
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Watchman's Clock",
+      "status": "",
+      "description": "It waits {trigger.armSec}, then sets itself off.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "trigger"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Gush",
+      "status": "",
+      "description": "Tripped, it glows and growls for {cycle.warnSec}: that is the warning. Then it pours lava for {cycle.pourSec}, a stream that burns and carries whoever stands in it, and the lava pools on the floor below and burns whoever wades in it. Then it cools for {cycle.coolSec} and cannot be set off; the pool drains while nothing pours.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "cycle"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Silenced by a Blow",
+      "status": "",
+      "description": "Any attack of your side on it while it glows or pours shuts its jaw: it stops at once and rests {blow.restSec} before its clock runs again.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "blow"
+    },
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Pour",
+      "status": "",
+      "description": "It pours lava out of its jaw into the bailey at its own rate; what the lava does is the lava's.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "always",
+      "numbers": "pour"
+    }
+  ],
+  "levels": {
+    "description": "It has no level: it is the same in every fight.",
+    "numbers": null
+  },
+  "related": [
+    "foe/lava_dragon",
+    "foe/haunted_vine",
+    "foe/haunted_tree"
+  ],
+  "sources": [
+    "KingdomOfHorror.gdd §5.8"
+  ]
+}

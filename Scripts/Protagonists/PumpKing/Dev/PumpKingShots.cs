@@ -21,7 +21,7 @@ using Fableland.Run;
 /// </summary>
 public partial class PumpKingShots : Node
 {
-    private const string Map = "res://Maps/horror_low_ground.json";
+    private const string Map = "res://Maps/Retired/horror_low_ground.json";   // retired from the pool in v0.18.3; still its stage
     private string _outDir;
     private GameManager _arena;
     private PumpKing _king;
