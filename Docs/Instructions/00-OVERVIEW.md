@@ -51,33 +51,33 @@ protect it in every design and code decision.
 
 ## 2. Current state and roadmap
 
-Shipped (v0.3.7, branch `prototype-0-playable`):
-- Arena vertical slice with **Pomegraknight** (full kit), crab foe, hazards, statuses,
-  damage/knockback/stun model, HUD (`Migration.md` §0).
-- Full **map layer**: seeded generation, zones/levels/edges/function nodes, day/stamina,
-  VOID devour, mist, zone-6 singularity, schematic + rendered atlas views.
-- **Design + engineering law is now spec-complete on paper**: the GDD suite
-  (Map/NODES/FOES/ITEMS/Gameplay + 5 character GDDs), this studio manual (`Instructions/`),
-  and the technical rulebook (`Tech/`) are cross-referenced and decision-logged, ready to
-  drive the v0.4.0 build. (Docs only — no new runtime code since v0.3.5.)
+**As of v0.18.4 (2026-12-11).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
+session starts. The first roadmap (v0.4 foes, v0.5 node content, v0.6 wonder items) shipped long ago.
 
-Since then (see `Migration.md` §0 for every version): foes, missions, shelters, items, three
-save slots, five protagonists, the map editor and nine realm tile sets have landed. **v0.10.11
-built the boss-fight system** (`FOES.gdd` §8): at a realm's 4-1 its protagonist is the BOSS —
-the same kit, inherited, on the other side, driven by a rule-based brain on an arena made for
-it — and beating it recruits it. PumpKing is the first. **v0.11.0 arranged the realm pool**
-(`MapGDD.md` §2): eight worlds — the Kingdom of Horror and The Forgotten joined — each with a
-map for every altitude band and a boss arena, PumpKing standing in as every realm's boss, and
-a run check that plays real runs across all of it (`40-QA.md`).
+Built:
+- **Combat:** five protagonists with full kits (Pomegraknight, Cleopastar, Pixolotl, PumpKing, Sifu
+  Pangda), foes on the 8-level scale, the missions, wonder items, statuses, and the boss-fight system:
+  thirteen bosses in the dictionary, BOSS PumpKing the only one whose home is a world.
+- **Run:** the seeded overworld of seven worlds (five per run, the Vanilla Kingdom first), shelters and
+  recruits, plantations and altars, `?` events, zone 6 and the VOID, the sub-realms (the Black Prison,
+  the Duat, Avīci), three save slots and the save book, the title page, the Testing sandbox (DEBUG).
+- **Worlds:** two are at the current art standard (concept, object kit, maps composed from it): the
+  Vanilla Kingdom (ten maps) and the Kingdom of Horror (five trap maps around lava machines; liquids).
+  Starland, The Deserted, Palace of LOOING, Banboo Maze and The Forgotten play on their first tile-set
+  maps, without an object kit or a feature of their own.
+- **Data and tools:** every balance number in `Data/Balance`, the dictionary in `Data/Dictionary`; the
+  map editor with placed objects (format 4); the art pipeline (GPT Image, Tripo, Rika); 27 headless checks.
 
-Planned landings (the version numbers are already reserved in the GDDs — keep them):
+Next — the 2026-12-11 project review's order; the owner sets the real one:
+1. **v0.19, realm bosses:** each world's own hero as its boss. Today PumpKing stands in for every world
+   (`BossTable.StandIn`, the owner's interim rule of v0.11.0); first the owner's rule for what makes a
+   boss differ from its hero (`FOES.gdd` §8.2).
+2. **The other five worlds to the current standard,** one at a time: a feature of the world's own (as the
+   trap is the Kingdom of Horror's), a concept, an object kit, its maps composed from the kit.
+3. **The Kingdom of Horror played and tuned:** its lava machines' numbers are first guesses
+   (`Data/Balance/Obstacles/`).
 
-| Version | Milestone | GDD |
-|---------|-----------|-----|
-| **v0.4.0** | Foe system: `Scripts/Foes/` refactor, Crab + Seagull, 8-level scaling, sight/aggro FSM, evolution | `FOES.gdd` |
-| **v0.5.0** | Node content: missions (Collection/Protect/Destroy/Slaughter/Boss), shelters, day cycle & day-end resolution, team/build | `NODES.gdd` |
-| **v0.6.0** | Wonder items: slots, tags, cooldowns, lifecycle, catalog | `ITEMS.gdd` |
-| later | Plantation GDD + system, boss kits, ?-node events, LV5/6 content, meta-progression, more characters (Cleopastar, Pixolotl, PumpKing, Sifu Pangda) | various |
+Later: heroes for The Deserted and Palace of LOOING; the tsunami (`Realms.gdd` §14); `Docs/IDEAS.md`.
 
 Rule of thumb for ordering: **each milestone must be playable and testable on its own**
 before the next starts (the same vertical-slice discipline that produced prototype 0).
@@ -101,10 +101,11 @@ These override convenience. Every department doc assumes them.
    comes from `Units.cs`. GDDs speak meters/seconds; code converts once, at the edge.
 5. **Versioning trio.** Every commit bumps the patch and keeps `Scripts/Foundation/GameVersion.cs`,
    root `VERSION`, and the HUD `VersionLabel` in sync. Minor version = GDD milestone.
-6. **Every bug becomes a caveat.** After fixing any bug, append symptom → rule → why to
-   `KNOWLEDGE.md`, tagged with the version. Read it before writing code. This file is
-   the studio's institutional memory — the thing a real team would carry in senior
-   engineers' heads.
+6. **Every bug becomes a caveat.** After fixing any bug, add symptom → rule → why, tagged
+   with the version, to its topic skill (`.claude/skills/fableland-*/`, listed at the end of
+   `KNOWLEDGE.md`). Read `KNOWLEDGE.md` before writing code, and the topic skills your task
+   touches. Together they are the studio's institutional memory — the thing a real team
+   would carry in senior engineers' heads.
 7. **Aggregatable modifiers, keyed by source.** Buffs/debuffs/defense/damage multipliers
    are dictionaries keyed by source string that sum — never a single float that gets
    overwritten (the existing `DamageDealtMultiplier` / `_defenseBonuses` pattern).
@@ -118,10 +119,11 @@ These override convenience. Every department doc assumes them.
                and its "why" in the Decisions log. Mark unknowns TBD explicitly.
 2. DATA        Add/adjust the entries in the data tables (30-DATA-AND-BALANCE.md).
 3. ENGINEER    Implement against the pattern recipes (20-ENGINEERING.md). Read
-               KNOWLEDGE.md first. Scene + script changes stay in lockstep.
+               KNOWLEDGE.md and the area's topic skills first. Scene + script
+               changes stay in lockstep.
 4. VERIFY      Static checks always; real build + headless tests when a toolchain is
                available; play the affected loop with a fixed seed (40-QA.md).
-5. RECORD      Bug found? Fix → KNOWLEDGE.md caveat. Design changed during
+5. RECORD      Bug found? Fix → a caveat in its topic skill. Design changed during
                implementation? Back-propagate to the GDD before committing.
 6. SHIP        Bump version trio, changelog line in Migration.md §0, commit.
 ```

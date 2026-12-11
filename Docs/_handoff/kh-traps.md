@@ -46,11 +46,13 @@ Design: `Docs/KingdomOfHorrorMaps.gdd` §3c (the maps), `Docs/KingdomOfHorror.gd
 `dotnet build` 0 errors 0 warnings; MapContentCheck 5355, KhMapsCheck 3391, LavaTrapCheck 71, LiquidCheck 42,
 ObstacleCheck 332, SoulCheck 72, RunWalkCheck 2112 (7 worlds), FlowCheck 100, TestingCheck 90, BossFightCheck 492
 (13 bosses), BalanceCheck 228, DictionaryCheck 2632. On the way: unknown collider tags (`machine`, `trap` → `hub`,
-none) and Vine Zones that dealt one piece (their floors under objects) — both in KNOWLEDGE.
+none) and Vine Zones that dealt one piece (their floors under objects) — both are caveats, in the topic skills
+`fableland-maps` and `fableland-map-editor-objects` since v0.18.4.
 
 ## 3. Open for the owner
 
 - How the five maps play: the machines' numbers are starting values (`Data/Balance/Obstacles/*.json`).
 - The Pumpkin Furnace also wakes when a fighter jumps into its mouth (its own trigger); drop that collider if only
   the roots should wake it.
-- Not merged into main, not pushed.
+- Merged into main and pushed on the owner's "Merge and push" (2026-12-11): `main`, `LocalTimeScale` and origin
+  at `cb99dee`.

@@ -1,8 +1,9 @@
 # Fableland — Engineering Department
 
-How to build and extend the code. **Read `KNOWLEDGE.md` before every session** — it is
-the caveat list that keeps you from re-fixing old bugs; this doc is the architecture
-and the recipes. When the two overlap, KNOWLEDGE.md wins on Godot/C# specifics.
+How to build and extend the code. **Read `KNOWLEDGE.md` before every session**, and the
+topic skills (`.claude/skills/fableland-*/`) your task touches — their caveats keep you from
+re-fixing old bugs; this doc is the architecture and the recipes. When they overlap, the
+caveats win on Godot/C# specifics.
 
 ---
 
@@ -266,5 +267,5 @@ extra function-node counts pass the map invariants (40-QA.md §4).
 Before any commit: brace/paren balance, `.tscn` resource paths resolve, `GetNode`
 paths match scenes, no inherited-member shadowing, version trio synced. When a
 toolchain exists: `dotnet build` + headless test run (40-QA.md §2). After any bug fix:
-KNOWLEDGE.md caveat, no exceptions. Static checks miss type/API-existence errors —
+a caveat in its topic skill, no exceptions. Static checks miss type/API-existence errors —
 say so honestly in commit messages when a real build wasn't possible.

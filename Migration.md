@@ -9,6 +9,19 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.18.4** — **The KNOWLEDGE split merged, the owner's compact VK maps landed, the roadmap current** (2026-12-11; the
+  `kh-traps` session, after the project review the owner asked for; their "Yes, with the split").
+  - **KNOWLEDGE split:** `claude/eloquent-rosalind-ffad82` (v0.18.2) merged; v0.18.3's six caveats moved from
+    `KNOWLEDGE.md` into `fableland-maps` (building-maps) and `fableland-map-editor-objects`, as one mixed section;
+    `Tools/knowledge/check_split.py` OK.
+  - **The compact VK maps:** the owner's choice of 2026-12-01 (all four compact copies of S2, L2, H2, B2), first
+    committed as `4081caa` on a side branch that never reached main, done again on main's `build_vk_maps.py`: the
+    compact builders build `vk_harbour_quay`, `vk_market_day`, `vk_bell_terraces` and `vk_royal_garden` (equal to the
+    compact copies but for id and name; the other six VK maps rebuild byte for byte), the `*_compact` files are gone,
+    the larger builds retired. `VanillaKingdomMaps.gdd` §6 and its decisions log.
+  - **Docs:** `00-OVERVIEW.md` §2 is the current state and the next steps (it stopped at v0.11); `HANDOFF.md` §0.
+  - **A caveat** (`fableland-dev-tooling`): a version number taken by two branches hid an unlanded owner's choice for
+    ten days; list `git branch --no-merged main` before landing.
 - **0.18.3** — **The Kingdom of Horror's trap maps: five maps, each around a lava machine** (2026-12-11; the `kh-traps`
   session; the owner: "The feature of this world is Trap … we need 5 maps in total including the boss fight"). 0.18.2 is
   kept for the KNOWLEDGE split (`claude/eloquent-rosalind-ffad82`), not landed here.
@@ -22,6 +35,17 @@
   - **Maps** (`KingdomOfHorrorMaps.gdd` §3c): L1 The Witch's Cauldron, S1 The Pumpkin Furnace, X1 The Lava Wheel designed
     again under their ids; H1 The Hollow Yard kept; the boss map gains two Lava Gargoyles over its side courts, half a
     turn apart, and a rock inside. The five first KH maps moved to `Maps/Retired/`: the realm deals exactly five.
+- **0.18.2** — **KNOWLEDGE.md by topic** (2026-12-11; a side session of the `gamedev-agent-skills` session; the owner,
+  on the split page: "Approved"). `KNOWLEDGE.md` keeps only its Conventions, the core every session still reads (19 KB,
+  word for word but three pointers that said "below"). Its 1,069 caveat bullets in 338 sections moved word for word into
+  seventeen project skills, `.claude/skills/fableland-*/`, which load when a task touches their topic; the six biggest
+  topics spread over two or three `references/` files by sub-topic. 27 sections that mixed topics are split bullet by
+  bullet, each part under its own title with a line naming the skills that hold the rest. `Tools/knowledge/`: the topic
+  map, the one-time splitter and `check_split.py`, the proof that every old bullet sits in exactly one topic file under
+  its section's title (it fails on five deliberate breakages). The bug-fix and reading rules in `CLAUDE.md`, `AGENTS.md`,
+  `00`/`20`/`40`/`60`, `T20` and `HANDOFF.md` §5 point at the topic skills; old "KNOWLEDGE v0.x.y" citations stay and
+  resolve by `grep -rn 'v0.x.y' .claude/skills/`. `.gitignore` lets `.claude/skills/` in, in the same three lines as
+  v0.18.1. No game code change.
 - **0.18.1** — **Gamedev skills, adapted to Fableland** (2026-12-11; the `gamedev-agent-skills` session; the owner:
   "装这个", "好，写进去", then "把一部分有conflict的地方改了"). 24 skills from gamedev-skills/awesome-gamedev-agent-skills
   (`38c4a02`, Apache-2.0) are copied into `.claude/skills/`. Fifteen open with an "In Fableland" section that binds their

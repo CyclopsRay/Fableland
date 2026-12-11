@@ -388,6 +388,14 @@ in `Docs/VanillaKingdomMaps/maps/`. The eleven old maps of §1 and the ten greyb
 Sizes that grew for the art: S2 68 m, L2 60 m, H2 60 × 42 m, B2 60 m wide. The run check does not
 yet walk every claim point (step 3's acceptance): the reaches were planned by §2.1 and photographed.
 
+**The owner's choice (2026-12-01; landed in v0.18.4).** S2, L2, H2 and B2 first grew to fit the art (68, 60,
+60 × 42 and 60 m); each got a compact copy at the design's size, and the owner chose all four compact copies.
+They are now the maps under the original names (`Tools/realm_maps/build_vk_maps.py`), and the larger builds are
+retired (git history: v0.18.3 holds them last; pictures of each pair in `Docs/VanillaKingdomMaps/maps/variants/`).
+Bell Terraces' tower is the 60 % `vk.bell_tower_small` (belfry at 19 m, reached from the well's roof, no cypress
+lifts); the harbour's lighthouse is the 75 % `vk.lighthouse_small`. The choice was first committed the same day
+(`4081caa`) on a side branch that never reached main, so until v0.18.4 the pool dealt both versions of each.
+
 ## 7. Open questions for the owner
 
 - **Q1** Columns: screens you hide behind (proposed) or solid walls?
@@ -400,6 +408,8 @@ yet walk every claim point (step 3's acceptance): the reaches were planned by §
 
 ## Decisions log
 
+- **2026-12-11 — the compact copies landed (v0.18.4).** The owner's choice of 2026-12-01 (all four compact
+  copies of S2, L2, H2 and B2) is built under the original names; the larger builds are retired.
 - **2026-12-01 — Q1–Q5 taken as proposed** for the build (columns are screens; the tsunami after 25 s
   of calm; 2/3/3/2; fruit hurts foes only; the castle maps built for BOSS PumpKing). The owner may
   still overturn any of them; each is one map builder's line.

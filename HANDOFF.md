@@ -13,16 +13,39 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.18.3 (2026-12-11)
+## 0. Start here — v0.18.4 (2026-12-11)
 
-- **The Kingdom of Horror's trap maps are v0.18.3, on the branch `claude/horror-kingdom-maps-d304b7`** (the `kh-traps`
-  session; the owner: "The feature of this world is Trap … we need 5 maps in total including the boss fight … make all
-  five of them playable", no questions asked). **Read `KingdomOfHorrorMaps.gdd` §3c and `KingdomOfHorror.gdd` §5.8; the
-  record is `Docs/_handoff/kh-traps.md`.** Five maps, each around one lava machine: the Witch's Cauldron (struck), the
-  Pumpkin Furnace (its roots stepped on), the Hollow Yard's dragon (kept), the Lava Wheel (its clock), and the boss
-  map's two Lava Gargoyles (their clocks, half a turn apart). The old KH maps are in `Maps/Retired/`. Not merged or
-  pushed: that waits for the owner's word. v0.18.2 stays the KNOWLEDGE split's; merging it needs its six new caveats
-  moved into its topic skill.
+- **v0.18.4 is on the branch `claude/horror-kingdom-maps-d304b7`; merging it into `main` and pushing wait for the
+  owner's word.** It came of a project review the owner asked for ("What else should we do now? Review the
+  project") and their "Yes, with the split":
+  - **The KNOWLEDGE split (v0.18.2, `claude/eloquent-rosalind-ffad82`) is merged.** `KNOWLEDGE.md` is the conventions
+    core (19 KB, read it whole); the caveats live in seventeen topic skills, `.claude/skills/fableland-*/`, listed at its
+    end. A new caveat goes at the top of its topic's file. v0.18.3's six caveats moved into `fableland-maps` and
+    `fableland-map-editor-objects`; `Tools/knowledge/check_split.py` is green.
+  - **The owner's compact Vanilla Kingdom maps landed.** On 2026-12-01 they chose the compact copies of Harbour Quay,
+    Market Day, Bell Terraces and the Royal Garden; that commit (`4081caa`) stayed on a side branch while main took
+    another v0.15.1, so the run dealt both versions of each (14 VK maps for their 10). The compact builders now build
+    the four maps under the original names, and the larger builds are retired (`VanillaKingdomMaps.gdd` §6). The
+    lesson is a caveat in `fableland-dev-tooling`: list `git branch --no-merged main` before every landing.
+  - **The roadmap is current again:** `Docs/Instructions/00-OVERVIEW.md` §2 (what is built, what comes next).
+- **Next, from the review** (`00-OVERVIEW.md` §2): v0.19 realm bosses, each world's own hero as its boss. The owner
+  started the session `realm-bosses` for it (2026-12-11, its own worktree from main at v0.18.3; it asks the owner first
+  what makes a boss differ from its hero). Then the other five worlds brought to the current standard, one at a time.
+- **Open, the owner's:**
+  - **Two of their editor saves override shipped maps.** `user://maps_1m` holds `vk_arcade_canal.json` and
+    `vk_market_day_compact.json` (saved 2026-12-03), the shipped maps of that day without the cloud zones added on
+    2026-12-04; a user map wins over a shipped one of the same id, so Arcade & Canal plays without its clouds, and since
+    v0.18.4 the old compact Market Day is dealt beside the new one. Deleting or moving them aside is the owner's call
+    (their four older VK saves were moved to `user://maps_archive_vk_2026-12-01/` on their word).
+  - Playing the Kingdom of Horror's five maps: the machines' numbers are first guesses.
+  - Tidying: 54 worktrees (27 GB), 57 of 64 local branches already merged, about 30 idle sessions; stale branches:
+    four `worktree-agent-*` drafts (2026-11-25/26), the dropped delete-save branch (`claude/eloquent-meitner-e0caf7`),
+    and `claude/vanilla-kingdom-map-variants-8593bf` (landed now).
+- **v0.18.3, the Kingdom of Horror's trap maps** (the `kh-traps` session; record `Docs/_handoff/kh-traps.md`;
+  `KingdomOfHorrorMaps.gdd` §3c, `KingdomOfHorror.gdd` §5.8): five maps, each around one lava machine (the Witch's
+  Cauldron, struck; the Pumpkin Furnace, its roots stepped on; the Hollow Yard's dragon, kept; the Lava Wheel, its
+  clock; the boss map's two Lava Gargoyles, their clocks half a turn apart). The old KH maps are in `Maps/Retired/`.
+  **Merged and pushed on the owner's "Merge and push" (2026-12-11): `main`, `LocalTimeScale` and origin at `cb99dee`.**
 
 ## 0b. Before that — v0.18.0 (2026-12-11)
 
@@ -327,7 +350,7 @@ the start (it was pushed the same day); §0 above is v0.17. §0b is the v0.14 li
   explode clip's teal halo; nobody has heard the new sounds; Sifu Pangda's rework (his sounds will
   need party-only sound loading, `Audio.gdd` §14).
 - **Still open from v0.14** (§0a): choose between each of S2, L2, H2, B2 and its compact copy
-  (`Docs/VanillaKingdomMaps/maps/variants/`); Q1–Q5 unanswered (https://claude.ai/artifact/AxRkTb9JPkbEXPgmCt9Wjz);
+  (`Docs/VanillaKingdomMaps/maps/variants/`; *chosen 2026-12-01: the compact copies, landed in v0.18.4*); Q1–Q5 unanswered (https://claude.ai/artifact/AxRkTb9JPkbEXPgmCt9Wjz);
   ground dressing (proposed, not started); smaller: H1's slopes are steps, the run check does not
   walk claim points, the Orchard backdrop's second sun, Testing's last setup picked an archived map,
   small props read small, the washing lines' posts. From v0.13 (§0b): the title page's placeholders,
@@ -1191,9 +1214,10 @@ camera, T50 §6). In parallel, the art pilot's phase 2 once the owner answers it
   - Keep briefs targeted: name the files and caveat headings to read.
   - Commit in versioned pieces as each piece is verified.
   - Read `get_usage` before starting sessions in parallel: on 2026-11-29 the weekly Fable limit was at 71 % a day and a half into its week.
-- **Reading.** `KNOWLEDGE.md` is 185 KB (155 caveats) and `Migration.md` 129 KB; do not read
-  either whole. Read KNOWLEDGE's Conventions, run `grep -n '^### ' KNOWLEDGE.md`, and open only
-  the caveats for your area (named per task above).
+- **Reading.** Since v0.18.2 `KNOWLEDGE.md` is only the conventions core (19 KB): read it whole.
+  Its caveats live in seventeen topic skills, `.claude/skills/fableland-*/` (listed at its end):
+  open only those for your area (named per task above); a cited one is found by its version tag,
+  `grep -rn 'v0.x.y' .claude/skills/`. `Migration.md` is 129 KB; do not read it whole.
 - **Python:** `/opt/homebrew/bin/python3` only. The `python3` on the PATH is an x86 Anaconda that
   starts Godot under Rosetta and hangs loops.
 - **Godot runs:** every run gets a scratch `HOME`, because `user://` is one folder shared with

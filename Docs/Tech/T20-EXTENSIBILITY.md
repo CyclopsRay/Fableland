@@ -99,7 +99,7 @@ Old code is removed in daylight, not left to rot (case study: `Scripts/Enemy.cs`
 v0.4.0):
 1. New system lands working; old one marked `[Obsolete("use Scripts/Foes; removed in 0.5")]`.
 2. All scenes/refs migrated in the same minor version; grep proves zero references.
-3. Deleted (file + scene + KNOWLEDGE.md mention updated) no later than the next minor.
+3. Deleted (file + scene + KNOWLEDGE mentions, core or topic skill, updated) no later than the next minor.
 Never leave two systems both plausibly-canonical — the next session can't tell which
 to extend. `Scene1.tscn`/`Demo.tscn`/`Player.cs` (the throwaway skeleton) get this
 treatment at v0.4.0 too: delete or move under a `Legacy/` folder with a README line.
@@ -121,5 +121,5 @@ treatment at v0.4.0 too: delete or move under a `Legacy/` folder with a README l
 - XML doc-comments on every base-class virtual explaining *when it's called and what
   invariants hold* (the existing `CharacterController` header is the standard —
   its "ADDING A CHARACTER" comment block is worth more than a wiki).
-- When behavior surprises you during work, the fix includes a comment or KNOWLEDGE
+- When behavior surprises you during work, the fix includes a comment or a topic-skill
   caveat *at the surprise site*. Surprise is a defect even when the code is correct.

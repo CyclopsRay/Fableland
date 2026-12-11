@@ -1,0 +1,111 @@
+---
+name: fableland-liquids-shaders
+description: "Fableland caveats on liquids and shaders: LiquidWorld particles, pools, basins and sources (the Lava Dragon's pour), WaterFx, canvas_item and screen-reading shaders, shader compile checks, the VOID look, ViewportTexture readback. Use before changing a liquid, a basin, a source or any shader, or when a liquid leaks, a pool will not form or a shader draws wrong."
+---
+
+# Liquids and shaders: Fableland caveats
+
+Bugs this project has already hit here, and the rules they taught (symptom, rule, why), moved word
+for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you change this area.
+
+- Fableland's own rules (`CLAUDE.md`, the always-read core in `KNOWLEDGE.md`, `Docs/Tech/`) win over
+  the general gamedev skills where they differ.
+- A citation such as "KNOWLEDGE v0.12.25" elsewhere in the repo names a caveat by its version tag:
+  `grep -rn 'v0.12.25' .claude/skills/`.
+- After a bug fix in this area, add its caveat here: a `###` section tagged with the version, at the
+  top of the matching file (newest first).
+- A section whose caveats span topics was split; the line under its title names the skills that
+  hold the rest.
+
+## Caveats
+
+### Liquids — six caveats (v0.17.30, the `liquids` session: the Hollow Yard's lava as particles and pools)
+
+> Part of a mixed section: the rest of its caveats are in `fableland-dev-tooling`, `fableland-godot-csharp`, `fableland-maps`.
+
+- **A particle carries a fixed amount of liquid; a source's flow sets how many it sends.** Symptom: the first cut gave
+  every source 60 particles a second and divided the flow among them, so a stream a tenth as thick had as many
+  particles as a full one and burned a body just as hard ("in proportion to the particles on it" meant nothing).
+  Rule: a liquid's `sim.particleAreaM2` is what one particle holds; a source sends `flow / particleAreaM2` a second, a
+  spill the same. Why: everything that counts particles (a body's share of a stream, the cap, the look's density)
+  stands for volume only if every particle is the same amount.
+- **A particle liquid's rest spacing comes from the particle's area, not from the neighbour radius.** Symptom: the
+  dragon's stream sprayed into a band 5.5 m wide, and a fighter under a full stream burned at 28 stacks a second instead
+  of 120. Neighbours pushed apart below half the neighbour radius (0.35 m), but a stream of 60 particles a second
+  falling at 15 m/s spaces them 0.25 m apart, so the column was always "crowded", and every push became speed (the step
+  takes a particle's speed from how far it moved). Rule: particles rest √`particleAreaM2` apart (0.22 m for lava): a
+  falling stream is sparser than that and cohesion holds it as a column; `LiquidNumbers` refuses an area whose spacing
+  is not well inside the neighbour radius. Why: in a position-based step, a too-wide rest distance pumps energy in
+  every tick.
+- **A spill running along a floor climbs a step one cell high; a particle set on a step or out of the ground is not
+  launched.** Symptom: the haunted tree's root mound (one cell high on the Hollow Yard's dais) dammed the spill: 260
+  particles piled behind it, none reached the west channel, and the particle cap bit (11 m² went straight to a pool).
+  Rule: `LiquidWorld.Climbs` sets a running particle on top of a one-cell wall in its way, and a particle the terrain
+  lifts keeps no upward speed from the lift. A particle at rest outside every pool goes to the nearest basin on its way
+  (a spill's, ahead of it), never back to the basin that spilled it. Why: a true dam would flood the whole east half to
+  h 1 before topping the mound, against the owner's sequence and cap; the push of the lava behind carries it over a
+  low step. And the speed is taken from the move, so a one-tick lift of 64 px would otherwise fire it up at the speed
+  clamp.
+
+### Cleopastar's round 3 — two caveats (v0.15.15, the `cleo` session, landed; the owner's review answers)
+- **A delayed effect needs only what it shows of the past.** The Duat's stripes show a view's edge
+  0.1–2.1 s back, so keep the four edge lines of each past frame (a 21-row ring texture, read back at
+  10 Hz), not 21 frames. 21 frames of a 346 × 194 view would be ~5.6 MB of GPU memory and 21 viewports;
+  the edges are 90 KB and one readback.
+- **A `ViewportTexture` read back with `GetImage()` is the last rendered frame, after a GPU sync.**
+  Keep it small (render the view at its drawn size) and infrequent (10 Hz here).
+
+### A shader that samples `TEXTURE` and writes `COLOR` drops the sprite's modulate — carry the vertex colour in a varying (v0.13.2, vk-kit, live water)
+- **Symptom:** a map layer's tint and opacity reach its sprites as their modulate. A
+  `canvas_item` shader that reads `TEXTURE` at a UV of its own and assigns `COLOR` (the sea's
+  drift, a reflection's ripple) draws the piece at full strength, whatever its layer says.
+- **Rule:** keep the vertex colour in a varying and multiply it in:
+  `varying vec4 tint_in; void vertex() { tint_in = COLOR; }`, then
+  `COLOR = texture(TEXTURE, uv) * tint_in;`. Every kind in `WaterFx.cs` does.
+- **Why:** in `fragment()`, `COLOR` arrives already holding texture × modulate. A fresh sample
+  written over it throws the modulate away.
+
+### A screen-reading shader mirrors only what was drawn before it — put its layer between what it shows and what it must not (v0.13.2, vk-kit, live water)
+- **Symptom (designed around):** the near water's `mirror` (`hint_screen_texture`) reflects the
+  screen above its line. A layer drawn after it is missing from the reflection; one drawn
+  before it is mirrored, so foam or a foreground leaf drawn earlier would show in the water.
+- **Rule:** the mirror's map layer comes after the structure it reflects and before what it
+  must not show. `harbour_town.json` draws the Quay layers, then Near Water, then Foam and
+  Foreground.
+- **Why:** Godot copies the screen once, when the first item that reads it draws; nothing
+  drawn later is in that copy.
+
+### A shader that does not compile fails no node count — and the headless renderer does parse shaders (v0.11.3, VOID treatment; found by a mutation that survived)
+- **Symptom:** the zone-6 walk asserted that the backdrop and every piece of map art carry
+  the VOID material and nothing else does. With the shader's body replaced by nonsense the
+  run check stayed green, 1327 of 1327. The log had `ERROR: Shader compilation failed.` (from
+  `servers/rendering/dummy/storage/material_storage.cpp`) six times; no exit code reads a log.
+- **Rule:** "which nodes carry the material" and "the material draws" are two facts — check
+  both. The headless (dummy) renderer runs the shader compiler, and a shader that fails
+  declares no uniforms, so `Shader.GetShaderUniformList()` is a compile test a headless check
+  can run: `VoidTreatment.ShaderCompiles()`. Give a code-built shader at least one uniform for
+  that reason. How it *looks* still needs a real window: a GDScript `SceneTree` script outside
+  the project, `open -g -n -W -a Godot_mono.app --env HOME=<scratch> --env
+  FABLELAND_SAVE_DIR=<scratch> --args --path "$PWD" -s /abs/script.gd`, starting a run and
+  calling `RunState.BeginAdventure` (C# autoload methods are callable from GDScript by their
+  C# names). Have the script refuse to run unless `OS.get_user_data_dir()` is under the
+  scratch folder.
+- **Why:** I assumed a headless run could not see a shader at all and wrote that into the QA
+  doc; the mutation's log said otherwise. v0.10.11's rule again — a mutation that survives
+  is information — and v0.11.0's: a claim is one a run printed.
+
+### A tint cannot drain, and the arena's backdrop colour and world tint already have an owner (v0.11.3, VOID treatment; designed around)
+- **Hazard (avoided):** the obvious way to restyle a whole map is `World.Modulate` plus a new
+  `Background.Color`. `Modulate` only multiplies: it darkens and tints, it cannot take colour
+  out. And both properties belong to `ArenaEnvironmentController`, which lerps them during a
+  storm and afterwards restores the values it captured in its own `_Ready` — which runs
+  *before* `GameManager._Ready` builds the map (children are ready first), so its "normal"
+  backdrop is the legacy scene's colour, not the authored map's canvas.
+- **Rule:** a whole-map look is a shared material on the art, put on by
+  `MapVisualBuilder.Restyle` (it skips hazard art — group `HazardArtGroup`, added before a
+  looping layer duplicates the node) and on the backdrop rect; `VoidTreatment` is the one
+  user. Read `COLOR` in the shader, never re-sample `TEXTURE`: region rects, the
+  filter-clip flag, flips and layer tints are already in it.
+- **Latent, not fixed here:** if a tsunami is ever wired to an authored map in the arena (no
+  shipped map has a trigger, and `CombatMapRuntime` wires none), the storm will "restore"
+  the backdrop to the legacy colour. Capture the normal presentation after the map is built.
