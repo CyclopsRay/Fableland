@@ -38,6 +38,9 @@ REALM = "VanillaKingdom"
 CANVAS = "#F4A89F"              # the realm's sunset sky (the backdrop sets' canvas)
 OUT_DIR = REPO / "Maps"
 HIDDEN = {"draw": "none"}
+# a water volume: no greybox, drawn as the liquid Water at rest (the shared surface, Liquids.gdd §7a, v0.20): a
+# clear body over what stands in it, a surface that runs in waves, a ring where a body crosses it
+WATER = {"draw": "none", "liquid": "Water"}
 ALL_GOALS = ("claim", "protect", "destroy", "slaughter")
 
 
@@ -287,7 +290,7 @@ def s1_sunset_beach():
     ground(m, "ground.vk_sand", [[0, 0], [63, 0], [63, -1], [65, -1], [65, -2], [67, -2], [67, -3], [72, -3]])
     # The sea: the backdrop paints it; a hidden volume makes it swimmable, foam marks its edge and
     # the near water (on a front layer) mirrors the shore over the shelf.
-    m.grey("water", rect=[63, -3, 72, -0.8], tags=["water", "sea"], props=HIDDEN)
+    m.grey("water", rect=[63, -3, 72, -0.8], tags=["water", "sea"], props=WATER)
     for i, x in enumerate((64.6, 69.4)):
         m.place(f"deco.vkt_foam_strip_{i + 1}", x, -1.55)
     near_water(m, 63, 71, -0.8)
@@ -574,7 +577,7 @@ def h3_arcade_canal():
                 area="Hill", spawn=(7.6, 0))         # in the colonnade (the Hill set: spawn >= 6.9 m in)
     ground(m, "ground.vkc_walk", [[0, 0], [22, 0], [22, -1], [23, -1], [23, -2], [24, -2], [24, BED], [36, BED],
                                   [36, -2], [37, -2], [37, -1], [38, -1], [38, 0], [W, 0]])
-    m.grey("water", rect=[22, BED, 38, SURFACE], tags=["water", "canal"], props=HIDDEN)
+    m.grey("water", rect=[22, BED, 38, SURFACE], tags=["water", "canal"], props=WATER)
     near_water(m, 22, 38, SURFACE)
     # West: the colonnade, two 3-bay modules, its columns screens; orange trees in pots on its gallery.
     m.place("vk.colonnade_3bay", 6.3, 0, oid="colonnade_w")
@@ -630,7 +633,7 @@ def s2_harbour_quay():
     m = new_map("vk_harbour_quay", "Harbour Quay", "sea-level", W, 32, -7, crab=50, gull=50,
                 area="Town", spawn=(6, 0), front=False)
     ground(m, "ground.vkt_quay", [[0, 0], [32, 0], [32, -1], [33, -1], [33, BED], [54, BED], [54, SHELF], [W, SHELF]])
-    m.grey("water", rect=[33, BED, W, SURFACE], tags=["water", "sea"], props=HIDDEN)   # over the shelf too
+    m.grey("water", rect=[33, BED, W, SURFACE], tags=["water", "sea"], props=WATER)   # over the shelf too
     m.place("vk.house_harbour", 5.4, 0, oid="house")
     m.place("vk.market_stall", 13.7, 0, oid="stall_1")
     m.place("vk.market_stall_b", 19.2, 0, oid="stall_2")

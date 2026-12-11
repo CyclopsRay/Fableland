@@ -692,7 +692,7 @@
         {"DefId": "rule.cloudZone", "X": 49, "Y": 12}
       ],
       "Objects": [
-        {"Id": "o10", "Kind": "core.grey_water", "X": 3104, "Y": 1984, "Props": {"draw": "none"}, "Geometry": {"Shape": "rect", "Center": [0, -153.6], "Size": [1984, 307.2], "Tags": ["water", "sea"]}},
+        {"Id": "o10", "Kind": "core.grey_water", "X": 3104, "Y": 1984, "Props": {"draw": "none", "liquid": "Water"}, "Geometry": {"Shape": "rect", "Center": [0, -153.6], "Size": [1984, 307.2], "Tags": ["water", "sea"]}},
         {"Id": "house", "Kind": "vk.house_harbour", "X": 345.6, "Y": 1600},
         {"Id": "stall_1", "Kind": "vk.market_stall", "X": 876.8, "Y": 1600},
         {"Id": "stall_2", "Kind": "vk.market_stall_b", "X": 1228.8, "Y": 1600},

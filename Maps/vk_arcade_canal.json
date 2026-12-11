@@ -876,7 +876,7 @@
         {"DefId": "rule.cloudZone", "X": 55, "Y": 9}
       ],
       "Objects": [
-        {"Id": "o11", "Kind": "core.grey_water", "X": 1920, "Y": 2176, "Props": {"draw": "none"}, "Geometry": {"Shape": "rect", "Center": [0, -96], "Size": [1024, 192], "Tags": ["water", "canal"]}},
+        {"Id": "o11", "Kind": "core.grey_water", "X": 1920, "Y": 2176, "Props": {"draw": "none", "liquid": "Water"}, "Geometry": {"Shape": "rect", "Center": [0, -96], "Size": [1024, 192], "Tags": ["water", "canal"]}},
         {"Id": "colonnade_w", "Kind": "vk.colonnade_3bay", "X": 403.2, "Y": 1792},
         {"Id": "colonnade_e", "Kind": "vk.colonnade_3bay", "X": 1075.2, "Y": 1792},
         {"Id": "pot_1", "Kind": "vk.orange_pot", "X": 268.8, "Y": 1482},

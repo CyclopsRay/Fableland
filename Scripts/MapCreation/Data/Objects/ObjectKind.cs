@@ -453,12 +453,13 @@ public static class ObjectMarkers
     public const string PropFoe = "foe";        // nest: crab · gull (empty = any)
     public const string PropFor = "for";        // goal: comma list of map goals (claim, protect, destroy); empty = all
     public const string PropOrder = "order";    // perch: 1, 2, … (the boss opens on the farthest)
-    public const string PropLiquid = "liquid";  // basin: the liquid it holds (a file under Data/Balance/Liquids/)
+    public const string PropLiquid = "liquid";  // basin: the liquid it holds (a file under Data/Balance/Liquids/); a greybox soft volume: the liquid it is drawn as (Liquids.gdd §7a)
     public const string PropWidth = "w";        // basin: its width east of its pivot, metres
     public const string PropDepth = "depth";    // basin: its rim over its bed, metres
     public const string PropSpill = "spill";    // basin: the basin it spills into over its rim (an object id)
     public const string PropSide = "side";      // basin: the rim it spills over: west · east
     public const string PropOver = "over";      // basin: comma list of the basins it lies over (it fills once they are full)
+    public const string PropFill = "fill";      // basin: the share of its depth it starts filled to, 0 (dry, the default) to 1; it keeps that much
 
     public static readonly string[] All = { Spawn, Respawn, Nest, Goal, Perch, Basin };
 

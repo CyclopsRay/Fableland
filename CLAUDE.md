@@ -63,7 +63,9 @@ live in `Migration.md` (see §0 for the delivered prototype).
 the liquids (`Scripts/Gameplay/World/Liquids`, a liquid's numeric file in `Data/Balance/Liquids`, a basin, a source such as
 the Lava Dragon's pour, the Hollow Yard) also the liquid check, `res://Scenes/Liquids/LiquidCheck.tscn`; for the lava
 machines (`lavaTrap`, `trapPlate`, their numeric files in `Data/Balance/Obstacles`, a kind or a map that places one) also
-the lava trap check, `res://Scenes/Liquids/LavaTrapCheck.tscn`).
+the lava trap check, `res://Scenes/Liquids/LavaTrapCheck.tscn`; for the shared liquid surface
+(`Scripts/Presentation/Liquids`), a water effect (`WaterFx`, the generated sea), `spout`, a basin's `fill`, a soft
+volume's `liquid`, the Toxic status or the Liquid Lab also the lab check, `res://Scenes/Liquids/LiquidLabCheck.tscn`).
 
 ## Conventions (details in KNOWLEDGE.md / Units.cs)
 - **Numbers live in data files (v0.16, `Docs/Tech/T60-DATA-FILES.md`):** every identity's balance

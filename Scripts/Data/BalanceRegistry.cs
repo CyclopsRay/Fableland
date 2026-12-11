@@ -54,6 +54,9 @@ public static class BalanceRegistry
     public static readonly IReadOnlyList<BalanceEntry> Liquids = new BalanceEntry[]
     {
         new(LiquidNumbers.PathOf(LiquidNumbers.LavaId), typeof(LiquidNumbers), "liquid", LiquidNumbers.LavaId),
+        new(LiquidNumbers.PathOf(LiquidNumbers.WaterId), typeof(LiquidNumbers), "liquid", LiquidNumbers.WaterId),
+        new(LiquidNumbers.PathOf(LiquidNumbers.SwampId), typeof(LiquidNumbers), "liquid", LiquidNumbers.SwampId),
+        new(LiquidNumbers.PathOf(LiquidNumbers.AcidId), typeof(LiquidNumbers), "liquid", LiquidNumbers.AcidId),
     };
 
     public static IReadOnlyList<BalanceEntry> All

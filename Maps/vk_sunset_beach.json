@@ -752,7 +752,7 @@
         {"DefId": "rule.cloudZone", "X": 67, "Y": 8}
       ],
       "Objects": [
-        {"Id": "o11", "Kind": "core.grey_water", "X": 4320, "Y": 1792, "Props": {"draw": "none"}, "Geometry": {"Shape": "rect", "Center": [0, -70.4], "Size": [576, 140.8], "Tags": ["water", "sea"]}},
+        {"Id": "o11", "Kind": "core.grey_water", "X": 4320, "Y": 1792, "Props": {"draw": "none", "liquid": "Water"}, "Geometry": {"Shape": "rect", "Center": [0, -70.4], "Size": [576, 140.8], "Tags": ["water", "sea"]}},
         {"Id": "o12", "Kind": "deco.vkt_foam_strip_1", "X": 4134.4, "Y": 1699.2},
         {"Id": "o13", "Kind": "deco.vkt_foam_strip_2", "X": 4441.6, "Y": 1699.2},
         {"Id": "o15", "Kind": "vk.rocks_shore", "X": 102.4, "Y": 1600},

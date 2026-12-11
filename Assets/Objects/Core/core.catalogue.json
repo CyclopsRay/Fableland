@@ -10,7 +10,7 @@
       "id": "greybox", "name": "Greybox",
       "kinds": ["core.grey_solid", "core.grey_oneway", "core.grey_soft", "core.grey_water", "core.grey_current",
                 "core.grey_screen", "core.grey_hazard", "core.grey_trigger", "core.grey_deco", "core.grey_cloud",
-                "core.grey_springboard", "core.grey_bell", "core.grey_fruit_tree", "core.grey_breakable"]
+                "core.grey_springboard", "core.grey_bell", "core.grey_fruit_tree", "core.grey_breakable", "core.spout"]
     }
   ]
 }
