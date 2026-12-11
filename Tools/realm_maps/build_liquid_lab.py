@@ -8,7 +8,8 @@ West to east, on a quay with five pits (x metres from the west, h metres over th
                                   over its east rim: FLOWING water, falling into …
   the pool      x 9-19, h -3-0    … a basin of Water, full: STILL water as a liquid's pool (a fighter swims in it)
   the mire      x 24-32, h -2-0   a greybox water volume drawn as Swamp: still water as a map's SOFT VOLUME
-  the vat       x 37-45, h -3-0   a basin of Acid, started 0.7 full; a spout over it pours on a clock (4 s in 8)
+  the vat       x 37-45, h -3-0   a basin of Acid, started 0.7 full; a spout over it pours on a clock (4 s in 10):
+                                  4 m² a turn, which acid's drain (1 m²/s) takes back in the rest, so it breathes
   the forge     x 49-57, h -2-0   a basin of Lava, started 0.6 full; a spout over it pours on a clock (5 s in 11)
   the cistern   x 62-70, h -5-0   a greybox water volume drawn as Water, 5 m deep: a soft volume to swim in
 
@@ -98,7 +99,7 @@ def build():
     # acid: a vat that starts wet, and a spout on a clock
     vx0, vx1, vbed = PITS["vat"]
     basin(m, "vat", vx0, vx1, vbed, 0, "Acid", fill=0.7)
-    spout(m, "vat_spout", (vx0 + vx1) / 2, 6, "Acid", flow=1.2, on=4, off=4)
+    spout(m, "vat_spout", (vx0 + vx1) / 2, 6, "Acid", flow=1.0, on=4, off=6)
 
     # lava: the forge, the same way
     fx0, fx1, fbed = PITS["forge"]

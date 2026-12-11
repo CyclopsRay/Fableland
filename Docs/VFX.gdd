@@ -238,9 +238,9 @@ the check asserts it:
 | `land` | Dust puff by impact speed (192–1100 px/s → 11–30 px) | arena | Cosmetic |
 | `death` — any · fighter · boss | Death burst · big · big | body | Confirm · Critical · Critical |
 | `heal` · `ult.ready` · `aggro` · `evolve` | Heal · Shine at the head · a small Shine above the head · Cast (a rising bloom) | body | Confirm · Critical · Confirm · Critical |
-| `hurt.tick` — `hazard` / `burn` / `on_fire` / `frozen` | Sting in danger / fire / fire / ice | body | Confirm; **Critical on the player's side** |
+| `hurt.tick` — `hazard` / `burn` / `on_fire` / `frozen` / `toxic` | Sting in danger / fire / fire / ice / poison | body | Confirm; **Critical on the player's side** |
 | `hurt` (the Protect core) | Sting in the danger colour | arena | Critical |
-| loop `status.burning` / `on_fire` / `frozen` / `trapped` / `stunned` | Status loop | body | Critical |
+| loop `status.burning` / `on_fire` / `frozen` / `trapped` / `stunned` / `toxic` (four bubbles rising, poison) | Status loop | body | Critical |
 | loop `telegraph` | Telegraph on the real reach, danger colour | body | Critical |
 | `pomegraknight` / `ba.swing` · `s1.cast` · loop `s1.tornado` · `s1.tornado.tick` · `s2.cast` · `s2.wave` · `s2.seed.expire` | Slash arc · Cast · Field loop · Ring · Cast · Trail · Expire pop | hers | Confirm; the field Critical; the expire Cosmetic |
 | `ba.explode` (tag `dud`) | Burst to the blast radius (an Expire pop) | owner | Critical (Confirm) |

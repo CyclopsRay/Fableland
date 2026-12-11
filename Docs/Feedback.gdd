@@ -275,13 +275,13 @@ The attack names in use today:
 | `death` | foe: its level | — | at the body | *CharacterController.Die · BaseFoe.Die · ProtectCore._Process* |
 | `respawn` | — | — | at the respawn point | *CharacterController.Respawn* |
 | `heal` | — | — | magnitude = amount | *CharacterController.Heal* |
-| `hurt.tick` | — | `hazard` · `burn` · `on_fire` · `frozen` | magnitude = damage since the last one (at most one per kind per 0.35 s) | *HurtTickMeter ← ApplyHazard, DoT* |
+| `hurt.tick` | — | `hazard` · `burn` · `on_fire` · `frozen` · `toxic` (v0.20.2) | magnitude = damage since the last one (at most one per kind per 0.35 s) | *HurtTickMeter ← ApplyHazard, DoT* |
 | `ult.ready` | — | — | — | *CharacterController.GainUltCharge* |
 | `switch.out` · `switch.in` | — | — | at the body; the incoming body raises no `spawn` | *GameManager.ReplacePlayerNode → NotifySwitchedOut / In* |
 | `aggro` (foes) | — | — | direction = facing | *BaseFoe.EnterAggro* |
 | `evolve` (foes) | the new level | — | — | *BaseFoe.Evolve* |
 | `hurt` (`protect_core`) | — | — | magnitude = damage · direction = from the foe | *ProtectCore._Process* |
-| **loop** `status.burning` · `status.on_fire` · `status.frozen` · `status.trapped` · `status.stunned` | — | — | — | *StatusLoops ← CharacterController._Process · BaseFoe._PhysicsProcess; stopped on death and on leaving the tree* |
+| **loop** `status.burning` · `status.on_fire` · `status.frozen` · `status.trapped` · `status.stunned` · `status.toxic` (v0.20.2) | — | — | — | *StatusLoops ← CharacterController._Process · BaseFoe._PhysicsProcess; stopped on death and on leaving the tree* |
 | **loop** `telegraph` (foes) | — | — | size = the attack's reach · magnitude = the tell's seconds · direction | *BaseFoe.SetTelegraphTint / ClearTelegraphTint* |
 
 ### 6.3 Pomegraknight — the reference kit

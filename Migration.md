@@ -9,6 +9,27 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.20.2** — **Toxic, the acid's status; the Liquid Lab's check; every check green** (2026-12-12; the
+  `dynamic-water` session and its subagent; not merged, not pushed).
+  - **Toxic** (KNOWLEDGE.md, Hazards / statuses; `Data/Balance/Shared/Statuses.json`): the third stack status, at most 16
+    stacks, leaving as damage like OnFire's and Frozen's; a body under it deals 0.2 less (the integrator's choice,
+    `Liquids.gdd` §13). `ToxicStatus`, `AddToxicStack`, `HasToxicStatus`, `ToxicStack`, `Hazard.Deliver(toxicStack)`,
+    `FeedbackState.Toxic`, `status.toxic`, a green tint, VFX and audio rows. Acid delivers it: 2 stacks every 0.25 s in
+    its pool and its full stream (the owner's numbers).
+  - **Checks:** new `LiquidLabCheck` 52 (twelve mutants, all killed) and `StatusCheck` 98 (its mutation script is written,
+    not run: the usage window ended). All 29 headless checks green: BossFightCheck 618, RunWalkCheck 2076,
+    MapContentCheck 4976, KhMapsCheck 3391, DictionaryCheck 2705, VfxCheck 1879, AudioCheck 1272, BalanceCheck 253
+    (38 files), FeedbackCheck 248, LiquidCheck 42 (the yard's times unchanged), the rest as before.
+  - **Caveats:** eight in `fableland-liquids-shaders`, one in `fableland-dev-tooling`, one in `fableland-headless-checks`.
+- **0.20.1** — **One surface for every liquid: water, swamp water and acid beside lava; spouts; the Liquid Lab**
+  (2026-12-12). `LiquidSurface` (pools as boxes with waves and rings; `clearShare`, `causticShare`, `bubbleShare`,
+  `surfWave…`, `rippleM`), `Water.json`, `Swamp.json`, `Acid.json`, a basin's `fill`, `core.spout`, `StillLiquid` (a soft
+  volume with the prop `liquid`; the Vanilla Kingdom's three water volumes are drawn as Water),
+  `Maps/Dev/liquid_lab.json`, `Scenes/Liquids/LiquidLab.tscn`. `Liquids.gdd` v0.20 (§7a, §7b, §8.2, §8.3, §12, §13).
+- **0.20.0** — **The generated sea** (2026-12-12; the owner: "water right now is just a background, without any
+  movement. We want it to move, and generate the wave"). `WaterFx` kind `ocean` (`WaterFx.Ocean.cs`) on the six Vanilla
+  Kingdom sky plates: brush strokes, a swell, the sky on the far water, the sun's path, all from numbers
+  (`RealmRepaintPipeline.md` §10.7); `ripple` in the same strokes; `MapScreenshot --film`.
 - **0.19.2** — **Every boss at 0.8 of its pace; merged and pushed** (2026-12-12; the `realm-bosses` session; the owner's
   "Let's do 0.8x slower, then merge and push", then "Every boss at 0.8×" when asked which bosses).
   - **Pace** (`FOES.gdd` §8.2): `boss.gaitScale` is 0.8 in all fourteen boss files (it was 0.6 for a hero's body and 1 for

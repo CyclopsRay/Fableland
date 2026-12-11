@@ -42,9 +42,10 @@ Data/
 │   ├── Shared/
 │   │   ├── Fighter.json             what every fighter starts from (movement feel, lives, ult charge)
 │   │   ├── FoeLevels.json           the 8-level table, unlock levels, day → level, evolution
-│   │   └── FoeMix.json              a world's default foe mix by world code (v0.17.9: KH crab 50, seagull 0, soul 50)
+│   │   ├── FoeMix.json              a world's default foe mix by world code (v0.17.9: KH crab 50, seagull 0, soul 50)
+│   │   └── Statuses.json            the hazard statuses' own numbers (v0.20.2: Toxic's cap and what it costs its body)
 │   ├── Obstacles/                   HauntedVine · HauntedTree (v0.17.8; not foes: `KingdomOfHorror.gdd` §5) · LavaDragon (v0.17.28; a map mechanism, §5.7)
-│   ├── Liquids/                     Lava (v0.17.29; `Liquids.gdd` §3: sim · flood · still · look; a second liquid is a second file)
+│   ├── Liquids/                     Lava (v0.17.29; `Liquids.gdd` §3: sim · flood · still · look; a second liquid is a second file) · Water · Swamp · Acid (v0.20.1)
 │   ├── Protagonists/                Pomegraknight · Pixolotl · Cleopastar · PumpKing · SifuPangda
 │   ├── Bosses/                      PumpKing (= the protagonist's file, patched) · the twelve zone-6 bosses
 │   └── Foes/                        Crab · Seagull

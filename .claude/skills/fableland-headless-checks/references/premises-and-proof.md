@@ -2,6 +2,23 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A mutant put back from a backup keeps its old date, so the build skips it; and a data mutant runs on the last build (v0.20.2, the lab check's mutation run)
+
+- **Symptom:** twelve mutants against `LiquidLabCheck`, then the check on the restored code: red, "the liquid
+  surface's body pass does not compile", four runs in a row. The sources were whole. A mutant in a JSON file had also
+  failed an assertion about splashes that it could not touch, which looked like a flaky probe.
+- **Cause:** the script restored each file with `shutil.move(backup, file)`, which brings back the backup's OLD
+  modification time. `dotnet build` is incremental: nothing looked newer than the assembly, so the "restored" build
+  compiled nothing and the last C# mutant stayed in it. And a JSON mutant needs no build, so the script ran it on
+  whatever was built last: the C# mutant before it.
+- **Rule:** restore a mutated source by writing its text back (a new date), or build with `--no-incremental` after
+  restoring; rebuild before every data-only mutant; and finish a mutation run with a clean build and a green run of
+  the unmutated check. This is v0.12.30's caveat ("a C# break put back in its file still runs until the next
+  build") with the reason the next build may not happen.
+- **Also:** a mutant that survives may be equal to the real code on that stage. "The drain ignores what a pool
+  started with" survived because the lab's pour and its drain move the same amount a tick, so the last step never
+  overshot; the probe now pours an amount that is not a whole number of steps.
+
 ### The Hollow Yard to the owner's sketch — six caveats (v0.17.27, the `kh-art` session: plants as platforms, the mechanism dragon)
 
 > Part of a mixed section: the rest of its caveats are in `fableland-godot-csharp`, `fableland-map-editor-objects`, `fableland-maps`, `fableland-realm-art`.

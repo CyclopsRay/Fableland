@@ -304,8 +304,8 @@ pipe, the head of a fall. Its pivot is its mouth. Its props (the kind's behaviou
 
 It runs on the fight's clock, like the machines. A map has **flowing water** by a spout over a basin that spills
 (`spill`) into another: the lab's tank runs over into its pool (§12). A pool whose spout pours as much in a turn as
-the liquid drains in the rest of it returns to its `fill` every turn (the lab's vat: 1 m²/s for 4 s, then 4 s at
-acid's 1 m²/s drain).
+the liquid can drain in the rest of it returns to its `fill` every turn (the lab's vat: 1 m²/s for 4 s, then 6 s of
+rest, of which acid's 1 m²/s drain needs four).
 
 ### 8.3 A soft volume drawn as a liquid (v0.20)
 
@@ -377,7 +377,7 @@ generated sea, west to east:
 | The tank (x 3–7 m, on a ledge) | A basin of Water, full; a spout over it that never stops. | **Flowing water**: it runs over its east rim and falls into the pool. |
 | The pool (x 9–19 m, 3 m deep) | A basin of Water, full. | **Still water** as a liquid's pool; the fall's rings; a fighter swims and is seen through it. |
 | The mire (x 24–32 m, 2 m deep) | A greybox water volume, `liquid: Swamp`, the Forgotten City's wading numbers. | Swamp water as a **soft volume** (§8.3). |
-| The vat (x 37–45 m, 3 m deep) | A basin of Acid, started 0.7 full; a spout on a clock (4 s in 8). | **Acid and Toxic**: 2 stacks a 0.25 s tick in the pool, as much again under the stream; the pool breathes back to its start. |
+| The vat (x 37–45 m, 3 m deep) | A basin of Acid, started 0.7 full; a spout on a clock (4 s in 10, 1 m²/s). | **Acid and Toxic**: 2 stacks a 0.25 s tick in the pool, more under the stream; the pool rises 4 m² a turn and drains back to its start in the rest. |
 | The forge (x 49–57 m, 2 m deep) | A basin of Lava, started 0.6 full; a spout on a clock (5 s in 11). | Lava on the same surface. |
 | The cistern (x 62–70 m, 5 m deep) | A greybox water volume, `liquid: Water`, the sea's numbers. | Deep water to swim in. |
 
@@ -391,8 +391,8 @@ generated sea, west to east:
 
 | Decision | Why | To overrule |
 |---|---|---|
-| **Toxic's own effect: a body under it deals 0.2 less damage** (no change of speed or defense). | "Same debuff like burning or frozen" gives the stack and its cap; each of the other two also changes the body (OnFire +0.2 damage dealt and faster, Frozen +30 defense and slower). The mirror of OnFire's bonus is the mildest third. | `Data/Balance/Shared/Statuses.json`, `toxic.dealtBonus` (0: a pure stack). |
-| Standing in acid the stack hovers near 10–12, and reaches 16 only under the stream and in the pool at once. | 2 stacks every 0.25 s is 8 a second; over 10 stacks, a tenth of the stack rounded up leaves every 0.2 s, which is 10 a second. The numbers are the owner's; the cap bites when sources add up. | Raise `still.toxicStack` in `Acid.json`. |
+| **Toxic's own effect: a body under it deals 0.2 less damage** (no change of speed or defense). | "Same debuff like burning or frozen" gives the stack and its cap; each of the other two also changes the body (OnFire +0.2 damage dealt and faster, Frozen +30 defense and slower). The mirror of OnFire's bonus is the mildest third. | `Data/Balance/Shared/Statuses.json`, `toxic.dealtPenaltyShare` (0: a pure stack). |
+| Standing in acid the stack hovers near 10, and reaches 16 only under a full stream and in the pool at once. | 2 stacks every 0.25 s is 8 a second; over 10 stacks, a tenth of the stack rounded up leaves every 0.2 s, which is 10 a second. The numbers are the owner's; the cap bites when sources add up (measured: 5 to 10 in the pool, 16 under a 3 m²/s stream as well). | Raise `still.toxicStack` in `Acid.json` (3 or more reaches the cap in the pool alone). |
 | The generated sea replaces the painted one on all six Vanilla Kingdom backdrops, with nothing of the painting shown. | "Replace the vanilla kingdom background water with generated water." The plates keep their painted sea in the file (the VOID treatment and the editor still show it). | A plate's `waterFx` back to `sea top=…`. |
 | The Vanilla Kingdom's three water volumes are drawn as `Water`. | "After that is the static water": they had no look of their own. A hull or a sand step under the waterline now shows through the water. | Drop `liquid` from the three copies (`build_vk_maps.py`, `WATER`). |
 | Water's colours are the Vanilla Kingdom's sea; another realm's water is another liquid file. | One identity, one look (§3). | A second file, e.g. `LoongWater.json`. |

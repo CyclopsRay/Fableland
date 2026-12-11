@@ -1026,13 +1026,13 @@ public partial class LiquidWorld : Node2D
         {
             if (damage > 0f) fighter.ApplyHazard(damage, Vector2.Zero);
             if (fireStack > 0f) fighter.AddFireStack(fireStack);
-            // TOXIC-MERGE if (toxicStack > 0f) fighter.AddToxicStack(toxicStack);
+            if (toxicStack > 0f) fighter.AddToxicStack(toxicStack);
         }
         else if (body is BaseFoe foe)
         {
             if (damage > 0f) foe.ApplyHazard(damage, Vector2.Zero);
             if (fireStack > 0f) foe.AddFireStack(fireStack);
-            // TOXIC-MERGE if (toxicStack > 0f) foe.AddToxicStack(toxicStack);
+            if (toxicStack > 0f) foe.AddToxicStack(toxicStack);
         }
         else return;
         if (!body.IsInsideTree()) return;

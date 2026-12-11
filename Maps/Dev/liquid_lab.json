@@ -566,7 +566,7 @@
         {"Id": "mire", "Kind": "core.grey_water", "X": 1792, "Y": 1536, "Props": {"liquid": "Swamp"}, "Geometry": {"Shape": "rect", "Center": [0, -64], "Size": [512, 128], "Tags": ["water", "swamp"], "Tuning": "softvolume.tf_water"}},
         {"Id": "cistern", "Kind": "core.grey_water", "X": 4224, "Y": 1728, "Props": {"liquid": "Water"}, "Geometry": {"Shape": "rect", "Center": [0, -160], "Size": [512, 320], "Tags": ["water"], "Tuning": "softvolume.ln_water"}},
         {"Id": "vat", "Kind": "core.basin", "X": 2368, "Y": 1600, "Props": {"liquid": "Acid", "w": "8", "depth": "3", "fill": "0.7"}},
-        {"Id": "vat_spout", "Kind": "core.spout", "X": 2624, "Y": 1024, "Props": {"liquid": "Acid", "flowM2PerSec": "1.2", "spoutMps": "2.5", "spoutDeg": "90", "onSec": "4", "offSec": "4"}},
+        {"Id": "vat_spout", "Kind": "core.spout", "X": 2624, "Y": 1024, "Props": {"liquid": "Acid", "flowM2PerSec": "1", "spoutMps": "2.5", "spoutDeg": "90", "onSec": "4", "offSec": "6"}},
         {"Id": "forge", "Kind": "core.basin", "X": 3136, "Y": 1536, "Props": {"liquid": "Lava", "w": "8", "depth": "2", "fill": "0.6"}},
         {"Id": "forge_spout", "Kind": "core.spout", "X": 3392, "Y": 1024, "Props": {"liquid": "Lava", "flowM2PerSec": "1.5", "spoutMps": "2.5", "spoutDeg": "90", "onSec": "5", "offSec": "6", "delaySec": "2"}},
         {"Id": "o20", "Kind": "core.spawn", "X": 1376, "Y": 1408},
