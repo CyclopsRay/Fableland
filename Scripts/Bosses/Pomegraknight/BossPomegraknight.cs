@@ -151,6 +151,19 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
         return to.Normalized().Dot(new Vector2(Facing, 0f)) >= Mathf.Cos(Mathf.DegToRad(N.Ba.HalfAngleDeg) + tolerance);
     }
 
+    /// <summary>The player would be inside her slash's cone if she turned to them: in reach, and no steeper above
+    /// or below her centre than its half-angle (widened as <see cref="InCone"/> widens it). Reach is a circle and
+    /// the cone a wedge: a player close below a 3 m body's centre is in the one and not the other.</summary>
+    private bool CouldStrike()
+    {
+        Vector2 to = _senses.ToTarget;
+        float distance = to.Length(), radius = _senses.TargetRadius;
+        if (distance - radius > SlashRange) return false;
+        if (distance <= radius) return true;
+        float tolerance = Mathf.Asin(Mathf.Clamp(radius / distance, 0f, 1f));
+        return Mathf.Abs(to.X) / distance >= Mathf.Cos(Mathf.DegToRad(N.Ba.HalfAngleDeg) + tolerance);
+    }
+
     /// <summary>Within her slash's reach, whichever way she faces.</summary>
     private bool InReach() => _senses.Distance - _senses.TargetRadius <= SlashRange;
 
@@ -189,7 +202,7 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
 
         // legs, most urgent first
         rules.Add(new BossRule(BossBrain.Move, "stick", () => TornadoSpinning && _senses.HasTarget) { Each = Stick });
-        rules.Add(new BossRule(BossBrain.Move, "chase", () => _senses.HasTarget && !CloseEnough()) { Each = Chase });
+        rules.Add(new BossRule(BossBrain.Move, "chase", () => _senses.HasTarget && (!CloseEnough() || !CouldStrike())) { Each = Chase });
         rules.Add(new BossRule(BossBrain.Move, "face", () => _senses.HasTarget) { Each = Face });
 
         // hands, most urgent first: her ultimate before anything else
@@ -234,7 +247,9 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
 
     /// <summary>Out of reach: run at the player. A ledge they stand on, or a step that stops her — a wall,
     /// or a snag that is none (her feet stalled for <c>brain.stallSec</c>) — she jumps for; a platform under
-    /// her she drops through when they are below.</summary>
+    /// her she drops through when they are below. And in reach but too steep above or below her for the
+    /// cone her slash strikes (v0.19.2: at 1.5 × she stood on a one-way rail 0.9 m over the player, who was
+    /// in reach and straight below her, and never cut): she jumps up to them or drops down to them.</summary>
     private void Chase()
     {
         VirtualPad pad = _brain.Pad;
@@ -254,7 +269,8 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
 
         if (!_senses.OnFloor) return;
         bool under = Mathf.Abs(to.X) <= Units.Px(Brain.JumpUnderM);
-        bool ledgeAbove = under && _senses.Rise > Units.Px(Brain.JumpAboveM);
+        bool steep = InReach() && !CouldStrike();
+        bool ledgeAbove = under && (_senses.Rise > Units.Px(Brain.JumpAboveM) || (steep && _senses.Rise > 0f));
         bool stalled = _stallSec >= Brain.StallSec;
         bool stopped = across && (_senses.OnWall || stalled);
         if (ledgeAbove || stopped)
@@ -262,10 +278,16 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
             pad.Tap(ControlAction.Jump);
             if (stalled) _stallSec = 0f;
         }
-        else if (under && -_senses.Rise > Units.Px(Brain.DropBelowM)) pad.Hold(ControlAction.MoveDown);
+        else if (under && (-_senses.Rise > Units.Px(Brain.DropBelowM) || (steep && _senses.Rise < 0f)))
+        {
+            pad.Hold(ControlAction.MoveDown);
+            // Off a solid edge, Down does nothing: a step toward them takes her over it.
+            if (steep && !across && Mathf.Abs(to.X) > 1f) pad.Hold(to.X > 0f ? ControlAction.MoveRight : ControlAction.MoveLeft);
+        }
     }
 
-    /// <summary>In reach: stand and face the player — her tell runs while they stay in her cone.</summary>
+    /// <summary>In reach, and where her slash could strike them: stand and face the player — her tell runs
+    /// while they stay in her cone.</summary>
     private void Face()
     {
         float dx = _senses.ToTarget.X;

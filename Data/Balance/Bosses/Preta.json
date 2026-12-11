@@ -20,6 +20,6 @@
     "ultRingPerDamage": 5,
     "decisionSec": 0.15,
     "sizeScale": 1.5,
-    "gaitScale": 0.6
+    "gaitScale": 0.8
   }
 }

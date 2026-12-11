@@ -232,19 +232,13 @@ public partial class BossFightCheck : Node
     /// The owner, 2026-12-12: "The BOSS usually looks bigger than the normal player, and move slower, so we
     /// can give player a chance to fight back" (FOES.gdd §8.2). Every boss in a hero's body — the realm
     /// bosses, and zone 6's on the stand-in — is fielded 1.5 × its body, grown where it stands (its feet
-    /// stay on the floor), its reach for blows with it; and it runs at 0.6 of its kit's pace, slower than
-    /// every protagonist. A boss drawn as a boss (its own kit) keeps its size and pace.
+    /// stay on the floor), its reach for blows with it. A boss drawn as a boss (its own kit) keeps its size.
+    /// And every boss runs at one share of its kit's pace, below 1 (the owner's pick of 2026-12-12: 0.8 for
+    /// all; v0.19.1 had 0.6 for a hero's body and 1 for the rest).
     /// </summary>
     private async Task ProbeBossSizeAndGait()
     {
-        float slowestHero = float.MaxValue;
-        string slowestId = "";
-        foreach (ProtagonistNumbersRow row in CharacterTable.Protagonists)
-        {
-            float mps = Balance.Section<BodyNumbers>(row.NumbersPath, "body").MoveSpeedMps;
-            if (mps < slowestHero) (slowestHero, slowestId) = (mps, row.Id);
-        }
-
+        float gait = BossTable.All[0].GaitScale;
         var lines = new List<string>();
         foreach (BossDef def in BossTable.All)
         {
@@ -254,9 +248,10 @@ public partial class BossFightCheck : Node
             bool ownKit = def.ScenePath != BossTable.PumpKing.ScenePath && def != BossTable.Pomegraknight;
             Expect(Mathf.IsEqualApprox(boss.BodyScale, def.SizeScale) && Mathf.IsEqualApprox(boss.GaitScale, def.GaitScale),
                 $"size: {def.DisplayName} is fielded at ×{boss.BodyScale} size and ×{boss.GaitScale} pace; its file says ×{def.SizeScale} and ×{def.GaitScale}");
-            Expect(ownKit ? Mathf.IsEqualApprox(def.SizeScale, 1f) && Mathf.IsEqualApprox(def.GaitScale, 1f)
-                          : def.SizeScale >= 1.5f - 0.001f && def.GaitScale < 1f,
-                $"size: {def.DisplayName} {(ownKit ? "is drawn as a boss: its own size and pace" : "wears a hero's body: it must be larger (×1.5) and slower")} (×{def.SizeScale}, ×{def.GaitScale})");
+            Expect(ownKit ? Mathf.IsEqualApprox(def.SizeScale, 1f) : def.SizeScale >= 1.5f - 0.001f,
+                $"size: {def.DisplayName} {(ownKit ? "is drawn as a boss: its own size" : "wears a hero's body: it must be larger (×1.5)")} (×{def.SizeScale})");
+            Expect(Mathf.IsEqualApprox(def.GaitScale, gait) && gait < 1f,
+                $"size: {def.DisplayName} runs at ×{def.GaitScale} of its kit's pace; every boss runs at one share of it, below 1 ({BossTable.All[0].DisplayName}'s ×{gait})");
             Expect(boss.IsOnFloor() && Mathf.Abs(boss.Feet.Y - FloorY) < Units.Px(0.1f),
                 $"size: {def.DisplayName} grows where it stands — its feet {M(boss.Feet.Y - FloorY)} m off the floor");
 
@@ -269,10 +264,8 @@ public partial class BossFightCheck : Node
             float pace = (boss.Feet.X - from) / (60 * Tick) / metre;
             pad.Hold(ControlAction.MoveRight, false);
             float expected = boss.MoveSpeed * boss.GaitScale / metre;
-            Expect(Mathf.Abs(pace - expected) < 0.3f,
-                $"size: {def.DisplayName} runs {pace:0.0} m/s; its kit's {boss.MoveSpeed / metre:0.0} m/s × {boss.GaitScale} is {expected:0.0}");
-            if (!ownKit)
-                Expect(pace < slowestHero, $"size: {def.DisplayName} runs {pace:0.0} m/s — not slower than {slowestId}, the slowest protagonist ({slowestHero:0.0} m/s)");
+            Expect(Mathf.Abs(pace - expected) < 0.3f && pace < boss.MoveSpeed / metre,
+                $"size: {def.DisplayName} runs {pace:0.0} m/s; its kit's {boss.MoveSpeed / metre:0.0} m/s × {boss.GaitScale} is {expected:0.0}, and it must be slower than its kit");
             lines.Add($"{def.Id} ×{boss.BodyScale:0.#}/{pace:0.0} m/s");
             await Strike(stage);
         }
@@ -285,7 +278,7 @@ public partial class BossFightCheck : Node
         Expect(Mathf.IsEqualApprox(her.HitRadius, hero.HitRadius * BossTable.Pomegraknight.SizeScale),
             $"size: her hit radius is the hero's × {BossTable.Pomegraknight.SizeScale} ({M(her.HitRadius)} m, the hero's {M(hero.HitRadius)} m)");
         await Strike(heroStage);
-        GD.Print($"  boss     size and pace  {string.Join(" · ", lines)} (the slowest protagonist, {slowestId}, {slowestHero:0.0} m/s)");
+        GD.Print($"  boss     size and pace  {string.Join(" · ", lines)} (every boss at ×{gait} of its kit's pace)");
     }
 
     /// <summary>Sets a body down with its feet at <paramref name="feet"/>. A boss is larger than the player

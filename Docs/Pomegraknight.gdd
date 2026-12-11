@@ -376,9 +376,9 @@ owner's "Yes, as proposed", 2026-12-11): 600 HP at foe level 1, ×0.6 damage, po
 PumpKing's ring, and one notch on her signature, **Blush every 7 s** instead of 10. Her magazine,
 speed, jump and the rest of this kit are hers unchanged, the placeholder Pome Grenade included (her
 own ultimate, when designed, replaces it for both). Her numbers are `Data/Balance/Bosses/Pomegraknight.json`,
-`basedOn` hers. Since v0.19.1, like every boss in a hero's body, she is **1.5 ×** this body (3 m) and runs at
-**0.6** of this kit's pace, 6 m/s (`FOES.gdd` §8.2, the owner: "bigger … and move slower, so we can give player a
-chance to fight back"); her reaches stay this kit's, in metres.
+`basedOn` hers. Since v0.19.1, like every boss in a hero's body, she is **1.5 ×** this body (3 m), and since
+v0.19.2, like every boss, she runs at **0.8** of this kit's pace, 8 m/s (`FOES.gdd` §8.2, the owner: "bigger … and
+move slower, so we can give player a chance to fight back"); her reaches stay this kit's, in metres.
 
 She rushes in where PumpKing holds a tower: she runs the player down, stops with them in her reach
 for a 0.3 s tell, then cuts; she blushes when they are near and keeps the Fire Tornado on them;

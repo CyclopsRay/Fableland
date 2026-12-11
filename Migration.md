@@ -9,6 +9,18 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.19.2** — **Every boss at 0.8 of its pace; merged and pushed** (2026-12-12; the `realm-bosses` session; the owner's
+  "Let's do 0.8x slower, then merge and push", then "Every boss at 0.8×" when asked which bosses).
+  - **Pace** (`FOES.gdd` §8.2): `boss.gaitScale` is 0.8 in all fourteen boss files (it was 0.6 for a hero's body and 1 for
+    the Ferryman, Asura and Māra): BOSS Pomegraknight 8 m/s, BOSS PumpKing and zone 6's stand-ins 6.4 m/s, the Ferryman
+    and Asura 8 m/s, Māra 2.4 m/s. Sizes unchanged. The placeholder boss crab (a foe) keeps the crab's walk.
+  - **Her legs** (`FOES.gdd` §8.3b): "chase" also runs when the player is in her reach but too steep above or below her
+    for her slash's cone (`CouldStrike`): she jumps up or drops through to them. At 8 m/s she had stood idle on the Royal
+    Garden, on a one-way rail just above the player, for the rest of the fight.
+  - **Checks:** BossFightCheck's pace rule is "one pace for every boss, each slower than its kit". BossFightCheck 618,
+    RunWalkCheck 2076, FlowCheck 100, HudCheck 124, BalanceCheck 233, DictionaryCheck 2705, all green. One caveat in
+    `fableland-foes-bosses`.
+  - **Landed:** v0.19.0–v0.19.2 fast-forwarded onto `main` and `LocalTimeScale` and pushed.
 - **0.19.1** — **Bigger, slower bosses and the HUD from the owner's sketch** (2026-12-12; the `realm-bosses` session, the
   owner's message after v0.19.0).
   - **Bosses** (`FOES.gdd` §8.2): every boss in a hero's body is 1.5 × its size and runs at 0.6 of its pace; new keys

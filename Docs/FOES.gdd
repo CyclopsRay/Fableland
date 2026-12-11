@@ -412,7 +412,7 @@ boss follows (§8.2); the other heroes follow one at a time.
 | `HeldItemDefId` | a wonder item it holds | none — reserved: nothing reads it yet | none |
 | `DecisionSeconds` | its brain's reaction time (§8.4) | **0.15 s** | **0.15 s** |
 | `SizeScale` | its body's size: the whole body grows where it stands (v0.19.1) | **1.5** — 3 m | **1.5** — 3 m |
-| `GaitScale` | share of its kit's own pace: running, in the air, a soul's flight; not swimming (v0.19.1) | **0.6** — 4.8 m/s, his soul 0.6 of its speed | **0.6** — 6 m/s |
+| `GaitScale` | share of its kit's own pace: running, in the air, a soul's flight; not swimming (v0.19.1; one share for every boss since v0.19.2) | **0.8** — 6.4 m/s, his soul 0.8 of its speed | **0.8** — 8 m/s |
 | Its notch (its file, not the row) | one signature turned up | three heads a throw; Soul Form every 10 s (the hero's 14) | Blush every **7 s** (the hero's 10) |
 
 **The rule for every realm boss (decided 2026-12-11, the owner's "Yes, as proposed"; TBD #2).**
@@ -428,17 +428,19 @@ numbers are BOSS PumpKing's, so the first boss already follows it; the proposal 
 `Docs/_handoff/realm-bosses.md`. What stays decided from the start: a boss is *not identical* to
 its protagonist, and the differences are its row and its file, not code.
 
-**Larger and slower (v0.19.1).** The owner, 2026-12-12: *"The BOSS usually looks bigger than the normal player,
+**Larger and slower (v0.19.1, v0.19.2).** The owner, 2026-12-12: *"The BOSS usually looks bigger than the normal player,
 and move slower, so we can give player a chance to fight back."* Every boss in a hero's body — the realm bosses, and
 zone 6's on the stand-in — is fielded at **1.5 ×** its body: 3 m, as tall as zone 6's bosses drawn as bosses (the
 Ferryman, Asura and Māra). It grows where it stands, its feet on the floor, and every part of it with it
 (its sprite, shapes, fire point, hit radius); its numbers stay in metres, so a slash reaches as far as the hero's.
-And it runs at **0.6** of its kit's pace, slower than every protagonist (the slowest, Sifu Pangda, runs 6.5 m/s):
-BOSS PumpKing 4.8 m/s, BOSS Pomegraknight 6 m/s. The pace is its gait (`CharacterController.GaitScale`: running, in the
-air, a soul's flight), not its move speed: a fighter swims at its move speed, and at 0.6 of it a boss could not rise
-against the sea's drop. Its jumps are the hero's. A boss drawn as a boss keeps its own size and pace (the Ferryman
-and Asura run 10 m/s: whether they slow too is the owner's call). Its brain reads heights feet to feet
-(`BossSenses.Rise`): a larger body's centre stands higher over the same floor.
+And **every boss**, these and the bosses drawn as bosses, runs at **0.8** of its kit's pace (v0.19.2, the owner's pick
+of one pace for all; v0.19.1 had 0.6 for a hero's body and the rest unslowed): BOSS PumpKing and zone 6's stand-ins
+6.4 m/s, BOSS Pomegraknight 8 m/s, the Ferryman and Asura 8 m/s, Māra 2.4 m/s. Each is slower than its own kit; a
+hero's boss is not slower than every protagonist (Sifu Pangda runs 6.5 m/s). The pace is its gait
+(`CharacterController.GaitScale`: running, in the air, a soul's flight), not its move speed: a fighter swims at its
+move speed, and at 0.6 of it a boss could not rise against the sea's drop. Its jumps are the hero's. A boss drawn as a
+boss keeps its own size. Its brain reads heights feet to feet (`BossSenses.Rise`): a larger body's centre stands
+higher over the same floor.
 
 The day axis applies to a boss as to any foe: HP and damage scale with the day's foe level
 (§2). Speed does not — a boss is not a faster protagonist.
@@ -532,7 +534,7 @@ three-stage Pome Slash, Blush and its Fire Tornado, Pome Seed Eruption and the P
 protagonist's), patches only what the rule changes: **600 HP** at foe level 1, **×0.6** damage,
 poise **0.4 / 0.25**, PumpKing's ring, and her notch, **Blush every 7 s** (the hero's 10). Her
 magazine (three swings, a 0.75 s reload), her one jump and the rest of her kit are the hero's. Since
-v0.19.1 she is 1.5 × the hero's size and runs at 0.6 of her pace, 6 m/s (§8.2). Her ultimate is the hero's placeholder Pome Grenade. When her own is designed it replaces
+v0.19.1 she is 1.5 × the hero's size, and since v0.19.2 she runs at 0.8 of her pace, 8 m/s (§8.2). Her ultimate is the hero's placeholder Pome Grenade. When her own is designed it replaces
 both, and her brain reads nothing of it but its radius.
 
 **She rushes in.** Where BOSS PumpKing holds a tower, she comes to the player. The arena's perches
@@ -543,8 +545,8 @@ they stand. Her arenas are the castle's: the Royal Garden and the Castle Sea Wal
 | Channel | Rule | When | Does |
 |---------|------|------|------|
 | legs | **stick** | her Fire Tornado spins | walks onto the player and stays on them (the box is centred on her and goes where she goes); jumps when they are above it |
-| legs | **chase** | the player is out of her reach (until a metre inside it) | runs at them; jumps for a ledge they stand on (more than 1.5 m up, within 3 m across, feet to feet), a wall that stops her, or a snag that does (her feet moved less than 0.25 m across in 0.4 s of running, v0.19.1); holds Down to drop through a platform when they are more than 1.5 m below |
-| legs | **face** | otherwise | stands and faces them |
+| legs | **chase** | the player is out of her reach (until a metre inside it), or in it but too steep above or below her for her slash's cone (v0.19.2) | runs at them; jumps for a ledge they stand on (more than 1.5 m up, within 3 m across, feet to feet), a wall that stops her, or a snag that does (her feet moved less than 0.25 m across in 0.4 s of running, v0.19.1); holds Down to drop through a platform when they are more than 1.5 m below; too steep for her cone, she jumps up to them or drops down to them |
+| legs | **face** | otherwise: in reach, and where her slash could strike them | stands and faces them |
 | hands | **grenade** | her ring is full and the player is within the Grenade's 5 m | the Pome Grenade (Q) |
 | hands | **tornado** | Blush's window is open, and the player is in the tornado's box or the window has 0.5 s left | Attack: the Fire Tornado |
 | hands | **blush** | Blush is ready and the player is within 6 m | Blush (Shift) |
@@ -561,21 +563,21 @@ they stand. Her arenas are the castle's: the Royal Garden and the Castle Sea Wal
 - **Her stall rule (v0.19.1).** At 1.5 × she landed on the gazebo's finial in the Royal Garden, the spike on top of its
   dome's one-way roof, and pushed against it for the rest of the fight: it is no wall, so "a step that stops her" never
   fired. Now, running, if her feet have hardly moved across for `brain.stallSec` she jumps.
-- **Measured** (the boss check, foe level 1; v0.19.1, at 1.5 × and 6 m/s):
-  - On the flat she reaches a player 12 m off in 1.3 s, and cuts 0.33 s after she first sees them
+- **Measured** (the boss check, foe level 1; v0.19.2, at 1.5 × and 8 m/s):
+  - On the flat she reaches a player 12 m off in 1.0 s, and cuts 0.33 s after she first sees them
     in her cone, standing. A combo is three swings 0.33 s apart, then the 0.75 s reload.
   - Against a player who stands still, five swings cost 18 HP. Each slash that lands (9; the
     third would be 18) starts the player's 0.8 s of i-frames, which take the swings after it.
-  - Blush to the spin takes 0.32 s. A player set down 5 m away mid-spin has her back on them,
-    0.2 m across. Each tick of the spin deals 9.
+  - Blush to the spin takes 0.17 s. A player set down 5 m away mid-spin has her back on them,
+    0.0 m across. Each tick of the spin deals 9.
   - Her seeds fly at once at a player 6 m off on the flat. At a player on a ledge 6 m up and 20 m
-    across she holds them (they fall around her) and throws them 6.2 m across, 2.3 s in.
-  - She is onto a 5 m ledge in 1.7 s, and down through a platform to a player below in 0.4 s.
+    across she holds them (they fall around her) and throws them 6.9 m across, 1.7 s in.
+  - She is onto a 5 m ledge in 1.5 s, and down through a platform to a player below in 0.4 s.
   - The Grenade deals 48 to a player 3 m off.
-  - On her arenas she first hurts a player standing at the spawn after 6.2 s (the Castle Sea
-    Wall, from 39.7 m) and 10.6 s (the Royal Garden, from 47 m, the spawn on a 6 m terrace). In the
-    next ten seconds she slashes 4–10 times, blushes and spins twice and throws her seeds once.
-    (At v0.19.0's 2 m and 10 m/s: 3.8 s and 6.6 s.)
+  - On her arenas she first hurts a player standing at the spawn after 4.7 s (the Castle Sea
+    Wall, from 39.7 m) and 7.7 s (the Royal Garden, from 47 m, the spawn on a 6 m terrace). In the
+    next ten seconds she slashes 7–10 times, blushes and spins twice and throws her seeds once.
+    (At v0.19.0's 2 m and 10 m/s: 3.8 s and 6.6 s; at v0.19.1's 6 m/s: 6.2 s and 10.6 s.)
 - **The mirror.** A run begun in the Vanilla Kingdom as Pomegraknight meets her own mirror at the
   capital, and recruits nobody new (§8.6). Until her boss art exists (`// NOTE(art)`) she wears
   BOSS PumpKing's placeholder mark over her head, a small red triangle, so the two read apart.

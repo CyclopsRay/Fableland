@@ -290,7 +290,7 @@ Damage figures are the kit's own constants, before his row's damage share and th
 | **Noose of Craving (爱索)** (S1, 9 s) | A noose flies 12 m low along the floor. Jump it, or be yanked (0.4 s) to his claws and bitten for 25 damage and a 0.5 s stun. Craving is the link that binds beings to the wheel |
 | **Hand of the Wheel (轮手)** (S2, 12 s) | The colossus lets go with one claw and slams a 6 m stretch of floor where you stand. Its shadow is the 1.0 s tell; the slam does 40 damage and knocks you up. Never in the Humans' realm (the Interval) or the Gods' realm, where he holds the throne (the game's rule, kept by the owner 2026-12-04) |
 | **Crown of Five Skulls** (passive, display only) | Each skull is a poison. A sealed one is dark, closed in a gold lotus: the seals shown on his body |
-| **Moves** | A heavy walk at 3 m/s and no jump. He leaps only onto and off the throne |
+| **Moves** | A heavy walk at 3 m/s and no jump (as a boss 0.8 of it, 2.4 m/s, since v0.19.2: every boss runs at 0.8 of its kit's pace, `FOES.gdd` §8.2). He leaps only onto and off the throne |
 | **Brain** | **The realm decides first:** in the Gods' realm he holds the throne. **Otherwise, in order:** the Noose at 6–12 m when it is ready; Claw Rake within 4 m; Hand of the Wheel on a player who has stayed still, or 3 m or more up, for 1.5 s; walk toward you |
 
 ---

@@ -13,13 +13,25 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.19.1 (2026-12-12)
+## 0. Start here — v0.19.2 (2026-12-12)
+
+- **v0.19.2, every boss at 0.8 of its pace** (the owner, 2026-12-12: "Let's do 0.8x slower, then merge and push", and
+  "Every boss at 0.8×" when asked which; record `Docs/_handoff/realm-bosses.md` §7; `FOES.gdd` §8.2). **v0.19.0–v0.19.2
+  merged into `main` and pushed on that word** (main, LocalTimeScale and origin at v0.19.2).
+  - Every boss file's `gaitScale` is 0.8: BOSS Pomegraknight 8 m/s, BOSS PumpKing and zone 6's stand-ins 6.4 m/s, the
+    Ferryman and Asura 8 m/s, Māra 2.4 m/s. Sizes are unchanged (1.5 × for a hero's body).
+  - At 8 m/s she stood idle on the Royal Garden: on a one-way rail just above the player, in reach but too steep for
+    her slash's cone. Her legs now chase in that case too (jump up or drop through); a caveat in `fableland-foes-bosses`.
+  - The boss check's pace rule is now "one pace for every boss, each slower than its kit" (a hero's boss at 8 m/s is
+    faster than Sifu Pangda's 6.5).
+  - **Checks:** BossFightCheck 618, RunWalkCheck 2076, FlowCheck 100, HudCheck 124, BalanceCheck 233, DictionaryCheck
+    2705, all green.
 
 - **v0.19.1, bigger and slower bosses and the HUD from the owner's sketch** (the `realm-bosses` session; record
-  `Docs/_handoff/realm-bosses.md` §5–§6; `FOES.gdd` §8.2, the new `Docs/HUD.gdd`). **Committed on
-  `claude/sad-goldstine-d02ccc` after v0.19.0; neither is merged or pushed: that waits for the owner's word.**
-  - **Bosses:** every boss in a hero's body is 1.5 × its size (3 m) and runs at 0.6 of its pace (BOSS PumpKing 4.8 m/s,
-    BOSS Pomegraknight 6 m/s; the slowest protagonist runs 6.5). New keys `sizeScale` and `gaitScale` in each boss
+  `Docs/_handoff/realm-bosses.md` §5–§6; `FOES.gdd` §8.2, the new `Docs/HUD.gdd`). Committed on
+  `claude/sad-goldstine-d02ccc` after v0.19.0; merged and pushed with v0.19.2.
+  - **Bosses:** every boss in a hero's body is 1.5 × its size (3 m) and ran at 0.6 of its pace (0.8 for every boss since
+    v0.19.2). New keys `sizeScale` and `gaitScale` in each boss
     file; `CharacterController.SetBodyScale` and `GaitScale` (swimming is not slowed). Her brain jumps when a snag
     stops her (`brain.stallSec`): at 3 m she caught on the Royal Garden gazebo's finial.
   - **HUD:** the boss bar at the top middle (the boss's face in the middle, changing at the protagonists' HP bands; HP
@@ -28,12 +40,12 @@ fighter's own ult ring kept between fights) **v0.12.14** (the owner's style pick
     top left; every picture looked up in the realm's folder first (`UiSkin`, `Assets/Sprites/UI/Realms/<realm>/`).
   - **Checks:** HudCheck 124 (was 35), BossFightCheck 615 (was 547), RunWalkCheck 2076, FlowCheck 100, BalanceCheck
     233, DictionaryCheck 2705, KhMapsCheck 3391, all green. Pictures sent to the owner (`Docs/_handoff/realm-bosses/v0191_*`).
-  - **The owner's open choices** (record §6): slow the Ferryman and Asura too (10 m/s, own kits)? Hide the hearts in a
-    run (one heart there, since a fall ends the run)?
+  - **The owner's open choice** (record §6): hide the hearts in a run (one heart there, since a fall ends the run)? The
+    other, the Ferryman's and Asura's pace, was answered by v0.19.2.
 
 - **v0.19.0, the first realm boss that is its world's own hero: BOSS Pomegraknight** (the `realm-bosses` session;
-  record `Docs/_handoff/realm-bosses.md`; `FOES.gdd` §8.2, §8.3b). **Committed on `claude/sad-goldstine-d02ccc`, not
-  merged and not pushed: that waits for the owner's word.**
+  record `Docs/_handoff/realm-bosses.md`; `FOES.gdd` §8.2, §8.3b). Committed on `claude/sad-goldstine-d02ccc`; merged
+  and pushed with v0.19.2.
   - **The rule, the owner's "Yes, as proposed" (2026-12-11, TBD #2 closed):** every realm boss has three times its
     hero's HP, 0.6 of its damage, BOSS PumpKing's poise (0.4 / 0.25) and ring (+10/s, +5 a point), and one notch on
     its signature; the rest is the hero's. PumpKing already fits it. Her notch: Blush every 7 s (the hero's 10). She

@@ -19,6 +19,18 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### Every boss at 0.8 of its pace — one caveat (v0.19.2, the `realm-bosses` session: the owner's "every boss at 0.8×")
+
+- **A brain's "stand and wait" rule must be able to end in the attack it waits for.** Symptom: at 8 m/s on the Royal
+  Garden she never slashed in the whole fight (BossFightCheck: "she must slash, blush and spin"). After her spin she
+  stood on a one-way rail 0.9 m above the player, at their x. They were in her reach, so her legs ran "face" (stand and
+  turn). But they were straight below her 3 m body's centre, outside her slash's 40° cone, so her tell never started,
+  and neither of them moved again. Rule: gate the standing rule on the attack's own test as she would face
+  (`CouldStrike`, the cone `MeleeCone` strikes), and give "in reach but out of the cone" to the moving rule: she jumps
+  up to the player or drops through to them. Why: reach is a circle and the cone a wedge. A larger body's centre stands
+  higher, so the gap between them grew with her size, and her pace only decided whether a fight happened to land her
+  in it (at 6 m/s, in v0.19.1, it did not).
+
 ### Bigger, slower bosses — three caveats (v0.19.1, the `realm-bosses` session: the owner's "bigger and slower")
 
 - **A probe that places or measures a scaled boss works by its feet.** Symptom: three ledge probes failed when bosses

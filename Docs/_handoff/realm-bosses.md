@@ -6,10 +6,10 @@ owner's rule of v0.11.0). Four heroes with a home have full kits and no boss: Po
 Cleopastar (SL), Sifu Pangda (BM) and Pixolotl (TF). The Deserted and the Palace of LOOING have no hero
 and keep the stand-in.
 
-**State: built as v0.19.0 on the owner's "Yes, as proposed" (2026-12-11), and v0.19.1 on their next message
-(bigger, slower bosses and the new HUD, §5), both committed on `claude/sad-goldstine-d02ccc`; not merged into `main`
-and not pushed, which waits for the owner's word.** What was built and measured is §4 and §5, the owner's open
-choices §6; the proposal (§1–§3) is kept as it was answered. Read before writing it: `FOES.gdd` §8,
+**State: built as v0.19.0 on the owner's "Yes, as proposed" (2026-12-11), v0.19.1 on their next message (bigger,
+slower bosses and the new HUD, §5) and v0.19.2 on "Let's do 0.8x slower, then merge and push" (every boss at 0.8 of
+its pace, §7), all on `claude/sad-goldstine-d02ccc`, merged into `main` and pushed with v0.19.2.** What was built and
+measured is §4, §5 and §7, the owner's open choices §6; the proposal (§1–§3) is kept as it was answered. Read before writing it: `FOES.gdd` §8,
 `Scripts/Bosses/` (`BossFighter`, `BossBrain`, `BossPumpKing`), `Data/Balance/Bosses/PumpKing.json`,
 `BossTable.cs`, the four heroes' GDDs and files, `VanillaKingdomMaps.gdd` B1 and B2.
 
@@ -271,9 +271,37 @@ each blow.
 
 ## 6. The owner's open choices after v0.19.1
 
-- **The Ferryman and Asura run 10 m/s.** They are drawn as bosses (their own kits) and kept their own pace. The rule "bosses move slower" would slow them too: say so and their files get a `gaitScale`.
+- ~~**The Ferryman and Asura run 10 m/s.**~~ Answered 2026-12-12: every boss runs at 0.8 of its kit's pace (§7).
 - **Hearts in a run.** A run has no lives (a fall ends it), so the hearts show one heart, which empties when the player
   falls. Hide them in a run instead?
 - **The bosses without a hero's faces** (zone 6's, the placeholder crab) wear the generic mood faces on the bar until
   theirs are drawn.
 - **The Switch slot** is not in the sketch; it is kept, past F.
+
+## 7. Built: v0.19.2 (2026-12-12) — every boss at 0.8 of its pace, then merged and pushed
+
+The owner, after v0.19.1: "Let's do 0.8x slower, then merge and push". Asked which bosses, they picked "Every boss at
+0.8×" (one rule for all: BOSS Pomegraknight 8 m/s, BOSS PumpKing and the zone-6 stand-ins 6.4 m/s, the Ferryman and
+Asura 8 m/s, Māra 2.4 m/s).
+
+- **Files:** `boss.gaitScale` is 0.8 in all fourteen boss files; the two `_noteSize` notes say so. Sizes are unchanged
+  (1.5 × for a hero's body, 1 for the bosses drawn as bosses). The placeholder boss crab is a foe with its own file
+  (`Bosses/BossCrab.json`, no gait) and keeps the crab's walk.
+- **Her legs:** at 8 m/s the boss check failed on the Royal Garden ("she must slash, blush and spin": slash 0). A trace
+  showed her, after her spin, standing on a one-way rail 0.9 m above the player and at their x, in reach, so her legs
+  ran "face", while the player was straight below her centre and outside her slash's 40° cone. Nothing moved either
+  of them for the rest of the fight. Now "chase" also runs when the player is in reach but too steep for the cone
+  (`CouldStrike`, the cone `MeleeCone` strikes, as she would face): she jumps up to them, or holds Down to drop through
+  (and steps toward them, off a solid edge). A caveat in `fableland-foes-bosses`.
+- **The check's rule:** BossFightCheck's size-and-pace probe now asks for one pace for every boss, below 1, and each
+  boss slower than its kit. It no longer asks a hero's boss to be slower than every protagonist: at 8 m/s, BOSS
+  Pomegraknight outruns Sifu Pangda's 6.5.
+- **Measured** (BossFightCheck, foe level 1): she reaches a player 12 m off in 1.0 s; onto a 5 m ledge in 1.5 s, down in
+  0.4 s; set 5 m off mid-spin she closes to 0.0 m; at a player 6 m up and 20 m across she throws her seeds 1.7 s in,
+  6.9 m across. On her arenas she first hurts a player at the spawn after 4.7 s (the Castle Sea Wall) and 7.7 s (the
+  Royal Garden), then in ten seconds slashes 10 and 7 times. BOSS PumpKing walks 5 m back to his perch in 0.7 s and
+  jumps back onto a 5 m ledge in 1.6 s; his soul home is unchanged at 4.1 s.
+- **Checks (all green on the final build):** BossFightCheck OK (618 checks, 14 bosses), RunWalkCheck OK (2076),
+  FlowCheck OK (100), HudCheck OK (124), BalanceCheck OK (233), DictionaryCheck PASS (2705).
+- **Landed:** v0.19.0, v0.19.1 and v0.19.2 fast-forwarded onto `main` and `LocalTimeScale` and pushed, on the owner's
+  word above.

@@ -29,9 +29,9 @@
     "ultRingPerSec": 10,
     "ultRingPerDamage": 5,
     "decisionSec": 0.15,
-    "_noteSize": "The owner, 2026-12-12: a boss looks bigger than the player and moves slower, so the player has a chance to fight back. 1.5 × the hero's body (3 m, as tall as the zone-6 bosses drawn as bosses); 0.6 × its pace on foot, in the air and as a soul (not swimming: the sea sets every body's pace), slower than every protagonist (Sifu Pangda runs 6.5 m/s).",
+    "_noteSize": "The owner, 2026-12-12: a boss looks bigger than the player and moves slower, so the player has a chance to fight back. 1.5 × the hero's body (3 m, as tall as the zone-6 bosses drawn as bosses); 0.8 × its pace on foot, in the air and as a soul, as every boss (the owner's pick, 2026-12-12: one pace for all; v0.19.1 had 0.6 for a hero's body), not swimming: the sea sets every body's pace.",
     "sizeScale": 1.5,
-    "gaitScale": 0.6
+    "gaitScale": 0.8
   },
   "brain": {
     "pressureRangeM": 3.5,

@@ -51,7 +51,7 @@ protect it in every design and code decision.
 
 ## 2. Current state and roadmap
 
-**As of v0.19.1 (2026-12-12).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
+**As of v0.19.2 (2026-12-12).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
 session starts. The first roadmap (v0.4 foes, v0.5 node content, v0.6 wonder items) shipped long ago.
 
 Built:
@@ -59,8 +59,8 @@ Built:
   Pangda), foes on the 8-level scale, the missions, wonder items, statuses, and the boss-fight system:
   fourteen bosses in the dictionary, two of them their world's own hero (BOSS PumpKing, the Kingdom of
   Horror's; BOSS Pomegraknight, the Vanilla Kingdom's, v0.19.0), made by one rule (`FOES.gdd` §8.2);
-  since v0.19.1 a boss in a hero's body is larger and slower than the player, and the HUD is the owner's
-  sketch (`HUD.gdd`: a boss bar at the top middle, the HP ring round the portrait, hearts, realm skins).
+  since v0.19.1 a boss in a hero's body is 1.5 × its size, since v0.19.2 every boss runs at 0.8 of its
+  kit's pace, and the HUD is the owner's sketch (`HUD.gdd`: a boss bar at the top middle, the HP ring round the portrait, hearts, realm skins).
 - **Run:** the seeded overworld of seven worlds (five per run, the Vanilla Kingdom first), shelters and
   recruits, plantations and altars, `?` events, zone 6 and the VOID, the sub-realms (the Black Prison,
   the Duat, Avīci), three save slots and the save book, the title page, the Testing sandbox (DEBUG).

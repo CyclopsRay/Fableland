@@ -376,8 +376,8 @@ him recruits him (`NODES.gdd` §4.5). The boss is this kit — the same class, i
 (`BossPumpKing : PumpKing`) — fighting on the other side: his head bowls at the player. He is
 **not** this protagonist: his HP, damage, poise, magazine and cooldowns are his own row in
 `BossTable` (since v0.19.0 the rule every realm boss follows, `FOES.gdd` §8.2). Everything about the fight — the row, the rules his brain
-follows, his arena — is in `FOES.gdd` §8. Since v0.19.1 he is **1.5 ×** this body (3 m) and walks, jumps across and
-flies as a soul at **0.6** of this kit's pace (4.8 m/s on foot), like every boss in a hero's body (`FOES.gdd` §8.2).
+follows, his arena — is in `FOES.gdd` §8. Since v0.19.1 he is **1.5 ×** this body (3 m), and since v0.19.2 he walks,
+jumps across and flies as a soul at **0.8** of this kit's pace (6.4 m/s on foot), like every boss (`FOES.gdd` §8.2).
 
 Since v0.11.0 the Kingdom of Horror is in the world pool, so a run can reach his castle; and
 until the other realms have bosses of their own, **he stands in at every realm's 4-1**, on
