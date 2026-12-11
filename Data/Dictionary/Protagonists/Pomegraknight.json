@@ -102,13 +102,14 @@
       "numbers": "arrival"
     }
   ],
-  "boss": null,
+  "boss": "boss_pomegraknight",
   "signatureItems": [
     "pome_bravery",
     "pome_seed"
   ],
   "related": [
     "realm/VK",
+    "boss/boss_pomegraknight",
     "item/pome_bravery",
     "item/pome_seed"
   ],

@@ -21,7 +21,8 @@
   "lifecycle": "Kept. Its skill has a cooldown of {cooldownSec}.",
   "owner": null,
   "related": [
-    "boss/boss_pumpking"
+    "boss/boss_pumpking",
+    "boss/boss_pomegraknight"
   ],
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",

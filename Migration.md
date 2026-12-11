@@ -9,6 +9,24 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.19.0** — **BOSS Pomegraknight: the first realm boss that is its world's own hero** (2026-12-12; the
+  `realm-bosses` session, started by the `kh-traps` lead; the owner's "Yes, as proposed", 2026-12-11).
+  - **The rule** (`FOES.gdd` §8.2, TBD #2 closed): three times the hero's HP, 0.6 of its damage, BOSS PumpKing's poise
+    and ring, one notch on its signature; the rest is the hero's.
+  - **BOSS Pomegraknight** (`FOES.gdd` §8.3b): `BossPomegraknight : Pomegraknight` on the Foe side, a rule brain (legs
+    stick, chase, face; hands grenade, tornado, blush, seeds, slash; a 0.3 s tell), `Scenes/Bosses/BossPomegraknight.tscn`,
+    `Data/Balance/Bosses/Pomegraknight.json` (600 HP, ×0.6, 0.4 / 0.25, Blush every 7 s, a `brain` block),
+    `Data/Dictionary/Bosses/Pomegraknight.json`, and `BossTable.Pomegraknight`, the Vanilla Kingdom's row: its 4-1 is
+    fought against her on the Royal Garden or the Castle Sea Wall. A placeholder red mark tells her from a player
+    Pomegraknight.
+  - **Checks:** `BossFightCheck.Pomegraknight.cs` (her numbers, each rule on a stage, the fight on both arenas to the
+    recruit); BossFightCheck 547, RunWalkCheck 2076, BalanceCheck 233, DictionaryCheck 2705, all green. Pictures:
+    `Scenes/Dev/BossPomegraknightShots.tscn`.
+  - **Two caveats** (`fableland-foes-bosses`): a height rule needs a bound across; a boss that leaves its perch at once
+    is read on its first tick.
+  - **Docs:** `FOES.gdd` §8, `Pomegraknight.gdd`, `10-DESIGN.md` TBD #2, `30-DATA-AND-BALANCE.md`, `00-OVERVIEW.md` §2,
+    `HANDOFF.md` §0 (with the lead's three fixes: v0.18.4's landing, the archived editor saves, the Royal Garden's
+    "Boss." paragraph in `VanillaKingdomMaps.gdd` B2).
 - **0.18.4** — **The KNOWLEDGE split merged, the owner's compact VK maps landed, the roadmap current** (2026-12-11; the
   `kh-traps` session, after the project review the owner asked for; their "Yes, with the split").
   - **KNOWLEDGE split:** `claude/eloquent-rosalind-ffad82` (v0.18.2) merged; v0.18.3's six caveats moved from

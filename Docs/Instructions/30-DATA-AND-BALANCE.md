@@ -196,8 +196,12 @@ v0.10.11 (the numbers now in `Data/Balance/Bosses/*.json`, v0.16): `Scripts/Data
 protagonist recruited, world, `BaseHp`, `DamageScale`, poise (`KnockbackTaken`, `StunTaken`),
 `CooldownScale`, its own magazine, a held item, `DecisionSeconds`. BOSS PumpKing: 600 HP,
 damage ×0.6, poise 0.4 / 0.25, cooldowns ×1, one head with a 1.5 s reload, no item, 0.15 s.
-**All first-pass** (TBD #2): the boss's differences from its protagonist are postponed design,
-and this row is where they will go. HP and damage are multiplied by the day's foe-level
+*Until v0.19.0 all first-pass.* **Since v0.19.0 one rule for every realm boss** (TBD #2, decided
+2026-12-11, `FOES.gdd` §8.2): three times its hero's HP, damage ×0.6, poise 0.4 / 0.25, the ring
++10/s and +5 a point, and one notch on its signature, written in its file as a patch of the hero's
+(`basedOn`). BOSS Pomegraknight (`Bosses/Pomegraknight.json`): 600 HP, ×0.6, 0.4 / 0.25, Blush
+every 7 s (the hero's 10), the hero's magazine, 0.15 s; her brain's thresholds are the file's
+`brain` block, in metres and seconds. HP and damage are multiplied by the day's foe-level
 multipliers (`FoeStats`), so do not bake the day into the row. The rule thresholds of his
 brain (ranges, pump stacks by range, how long before he leaves) are tier-1 constants at the
 top of `BossPumpKing.cs`, in metres and seconds. The slope's grade is the tile's (`run: 2`

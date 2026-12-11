@@ -278,13 +278,18 @@ round topiary you can hide in, rose arches, and in the middle a **gazebo** whose
 highest point — but only its very top holds you (round: its sides slide). The boss holds court on
 the far terrace and the rose arch below it; the gazebo between you is contested height.
 
-**What happens.** Terraces at 6 m (west: the player's; east: the boss's), hedges 2.5 m (solid,
+**What happens.** Terraces at 6 m (east: the player's; west: the boss's), hedges 2.5 m (solid,
 standable), topiary (soft), rose arches with tops at 5 m, the gazebo: a plinth at 1 m, four thin
 columns (screens), the entablature ring at 7 m, the dome's top at 10.5 m. Small round fountains at
 the terraces' feet are the steps up.
 
-**Boss.** Perches: the east terrace (first), the east rose arch (15 m away). Helper nests: the
-gazebo's plinth and the east hedge. Spawn on the west terrace.
+**Boss.** Perches: the west terrace (first — farthest from the spawn, x 2.5), then the west rose
+arch's top (x 17, 14.5 m from the first). Helper nests, where the two foes of the half-HP add wave
+come from (`FOES.gdd` §8.6): a crab nest on the gazebo's plinth (x 26) and a gull nest 10 m up,
+over the west hedge (x 12.4). Spawn on the east terrace (x 49.5); respawns on the east hedge and
+the gazebo's ring. The sides are swapped from the first design because the Garden backdrop's castle
+headland is composed for a spawn at least 8.6 m in from the west edge: a spawn on the 5 m west
+terrace would have shown its cut edge (`build_vk_maps.py`, `b2_royal_garden`).
 
 ## 4. The object catalogue — the variants to place
 
@@ -408,6 +413,9 @@ lifts); the harbour's lighthouse is the 75 % `vk.lighthouse_small`. The choice w
 
 ## Decisions log
 
+- **2026-12-12 — Q5 answered by building her (v0.19.0).** BOSS Pomegraknight is the Vanilla Kingdom's own boss
+  (`FOES.gdd` §8.3b), on both castle maps unchanged: she opens on the perch farthest from the player, as the stand-in
+  did, then leaves it and fights where the player stands. Her fight is measured on both (BossFightCheck).
 - **2026-12-11 — the compact copies landed (v0.18.4).** The owner's choice of 2026-12-01 (all four compact
   copies of S2, L2, H2 and B2) is built under the original names; the larger builds are retired.
 - **2026-12-01 — Q1–Q5 taken as proposed** for the build (columns are screens; the tsunami after 25 s

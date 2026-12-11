@@ -1,0 +1,104 @@
+{
+  "_about": "Dictionary entry: BOSS Pomegraknight (boss). Words only; its numbers come from 'Bosses/Pomegraknight'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "boss_pomegraknight",
+  "kind": "boss",
+  "name": "BOSS Pomegraknight",
+  "altNames": [],
+  "epithet": "Guardian of the Vanilla Kingdom",
+  "summary": "Pomegraknight herself, defending her castle against you: beat her to recruit her.",
+  "description": "At the Vanilla Kingdom's capital Pomegraknight waits in the castle grounds, on the other side of the fight. She fights with her own kit, her sword combo, Blush and its Fire Tornado, her seed eruption and the Pome Grenade, but as a boss: tougher, hard to stagger, and quicker to burst into flame. Where PumpKing holds a tower, she comes for you: she runs you down, waits a breath with you in her reach, then cuts.\n\nA run that starts in her kingdom as Pomegraknight meets her own mirror at the capital.",
+  "lore": "",
+  "status": "inGame",
+  "numbers": "Bosses/Pomegraknight",
+  "art": {
+    "picture": "res://Assets/Sprites/Protagonists/Pomegraknight/UI/Poster.png",
+    "icon": "res://Assets/Sprites/Protagonists/Pomegraknight/UI/Mugshot_full.png"
+  },
+  "protagonist": "Pomegraknight",
+  "realm": "VK",
+  "role": "realm",
+  "fieldsKitOf": null,
+  "arena": "The castle grounds: the Royal Garden, a formal lawn between two terraces with a gazebo in the middle, or the Castle Sea Wall. She opens on the perch farthest from you and comes down to fight wherever you stand.",
+  "phases": [
+    {
+      "name": "Reinforcements",
+      "description": "Once she is badly hurt, two of her kingdom's foes arrive to help her, once."
+    }
+  ],
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Pomegranate Shell",
+      "status": "",
+      "description": "Burning cannot hurt her. While she burns her slashes hit harder and her seeds burn.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "statuses.burning"
+    },
+    {
+      "slot": "ba",
+      "input": "attack",
+      "name": "Pome Slash",
+      "status": "",
+      "description": "She runs you down, and with you in her reach she stops and faces you for a breath, her tell, then cuts: a combo of quick slashes, the last one the heaviest. After her third swing she must reload for a moment.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "ba"
+    },
+    {
+      "slot": "skill1",
+      "input": "skill1",
+      "name": "Blush",
+      "status": "",
+      "description": "When you are near she sets herself on fire and spins into the Fire Tornado, which goes wherever she goes: she walks onto you and stays on you while it spins. It comes back sooner than the recruited Pomegraknight's.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "skill1"
+    },
+    {
+      "slot": "skill2",
+      "input": "skill2",
+      "name": "Pome Seed Eruption",
+      "status": "",
+      "description": "When you keep out of her reach, or stand on a ledge above her close by, she bursts her seeds upward in waves; they fall around her, and while she burns they set the ground alight where they land.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "skill2"
+    },
+    {
+      "slot": "ult",
+      "input": "ult",
+      "name": "Pome Grenade",
+      "status": "prototype",
+      "description": "Her ring fills by itself over time as well as with damage. Full, with you close, she bursts like a ripe pomegranate: a blast of fire around her and a fan of burning seeds. A placeholder, as it is for the recruited Pomegraknight, until her ultimate is designed.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "ult"
+    }
+  ],
+  "differences": "Compared with the Pomegraknight you recruit: {boss.baseHp} HP at the lowest foe level, growing with the day; her damage scaled by {boss.damageScale}; she takes only {boss.knockbackTaken} of a knockback and {boss.stunTaken} of a stun; Blush comes back every {skill1.cooldownSec}; and her ultimate ring also fills by itself, at {boss.ultRingPerSec}.",
+  "reward": "Beating her recruits Pomegraknight; a run that began with her recruits nobody new. The first win at a capital also pays its node's reward: Yukai's Rope at an outer realm, and TwistedReality at your starting realm's capital.",
+  "penalty": "",
+  "related": [
+    "protagonist/Pomegraknight",
+    "realm/VK",
+    "item/yukais_rope",
+    "item/twisted_reality"
+  ],
+  "sources": [
+    "FOES.gdd §8.2, §8.3b",
+    "Pomegraknight.gdd",
+    "VanillaKingdomMaps.gdd B1, B2"
+  ]
+}

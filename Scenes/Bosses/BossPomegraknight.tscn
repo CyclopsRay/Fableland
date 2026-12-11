@@ -1,0 +1,10 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Pomegraknight.tscn" id="1"]
+[ext_resource type="Script" path="res://Scripts/Bosses/Pomegraknight/BossPomegraknight.cs" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/PomeSeed.tscn" id="3"]
+
+[node name="BossPomegraknight" instance=ExtResource("1")]
+script = ExtResource("2")
+PomeSeedScene = ExtResource("3")
+metadata/pixels_per_meter = 64

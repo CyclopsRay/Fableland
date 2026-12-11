@@ -1,0 +1,41 @@
+{
+  "_about": "BOSS Pomegraknight (FOES.gdd §8.3b): Pomegraknight's kit with the changes below; values not listed come from Protagonists/Pomegraknight.json, her magazine and speed included. The rule every realm boss follows (FOES.gdd §8.2, the owner's \"Yes, as proposed\" of 2026-12-11): three times the hero's HP, 0.6 of its damage, BOSS PumpKing's poise and ring, and one notch on its signature. HP and damage scale by the day's foe level.",
+  "id": "boss_pomegraknight",
+  "kind": "boss",
+  "basedOn": "Protagonists/Pomegraknight",
+  "skill1": {
+    "cooldownSec": 7,
+    "_note": "her notch: Blush every 7 s, not 10 (the owner's \"Yes, as proposed\", 2026-12-11)"
+  },
+  "boss": {
+    "_note": "baseHp is three times her body.hp (200); the rest is BOSS PumpKing's row",
+    "baseHp": 600,
+    "damageScale": 0.6,
+    "knockbackTaken": 0.4,
+    "stunTaken": 0.25,
+    "cooldownScale": 1,
+    "ultRingPerSec": 10,
+    "ultRingPerDamage": 5,
+    "decisionSec": 0.15
+  },
+  "brain": {
+    "_note": "first guesses, to be measured in play (FOES.gdd §8.3b); the grenade rule reads only ult.radiusM",
+    "tellSec": 0.3,
+    "stopInsideReachM": 1,
+    "blushWithinM": 6,
+    "seedsWithinM": 7,
+    "seedsAboveM": 2.5,
+    "tornadoLastCallSec": 0.5,
+    "jumpAboveM": 1.5,
+    "jumpUnderM": 3,
+    "dropBelowM": 1.5,
+    "acrossWithinM": 0.75,
+    "ruleCooldowns": {
+      "grenadeSec": 0.5,
+      "tornadoSec": 0.3,
+      "blushSec": 0.5,
+      "seedsSec": 0.5,
+      "slashSec": 0.2
+    }
+  }
+}

@@ -13,11 +13,37 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
-## 0. Start here — v0.18.4 (2026-12-11)
+## 0. Start here — v0.19.0 (2026-12-12)
 
-- **v0.18.4 is on the branch `claude/horror-kingdom-maps-d304b7`; merging it into `main` and pushing wait for the
-  owner's word.** It came of a project review the owner asked for ("What else should we do now? Review the
-  project") and their "Yes, with the split":
+- **v0.19.0, the first realm boss that is its world's own hero: BOSS Pomegraknight** (the `realm-bosses` session;
+  record `Docs/_handoff/realm-bosses.md`; `FOES.gdd` §8.2, §8.3b). **Committed on `claude/sad-goldstine-d02ccc`, not
+  merged and not pushed: that waits for the owner's word.**
+  - **The rule, the owner's "Yes, as proposed" (2026-12-11, TBD #2 closed):** every realm boss has three times its
+    hero's HP, 0.6 of its damage, BOSS PumpKing's poise (0.4 / 0.25) and ring (+10/s, +5 a point), and one notch on
+    its signature; the rest is the hero's. PumpKing already fits it. Her notch: Blush every 7 s (the hero's 10). She
+    casts the hero's placeholder Pome Grenade; the owner's later ultimate replaces it for both.
+  - **She is the Vanilla Kingdom's 4-1** (`BossTable.Pomegraknight`, so `HomeBossOf("VK")` and `ForWorld("VK")`
+    return her), on the Royal Garden or the Castle Sea Wall. She rushes in where PumpKing holds a tower: legs stick /
+    chase / face; hands grenade / tornado / blush / seeds / slash, with a 0.3 s tell before a cut. Her file is
+    `Data/Balance/Bosses/Pomegraknight.json` (`basedOn` the hero's, a `brain` block for her thresholds); her
+    dictionary entry is `Data/Dictionary/Bosses/Pomegraknight.json`. A VK run as Pomegraknight meets her mirror; a red
+    mark over her head (placeholder art) tells them apart.
+  - **Checks:** BossFightCheck OK (547 checks, 14 bosses; her probes are `BossFightCheck.Pomegraknight.cs`;
+    mutants without her tell, her stick rule or her seeds' bound across are caught), RunWalkCheck OK (2076 checks),
+    BalanceCheck OK (233), DictionaryCheck PASS (2705). Pictures of her fight were sent to the owner
+    (`Docs/_handoff/realm-bosses/`; the tool is `Scenes/Dev/BossPomegraknightShots.tscn`).
+  - **Follow-ups** (the record's §4): her GDD's +20 % speed under Blush is not in her kit (the owner's call);
+    PumpKing's "black prison walk-out" probe flaked once in five runs.
+  - **Folded in on the lead's request:** HANDOFF §0's merged-and-pushed line, the closed editor-saves item, and the
+    Royal Garden's "Boss." paragraph rewritten from the shipped map (`VanillaKingdomMaps.gdd` B2).
+  - **Next:** the other heroes one at a time, by the same rule (Sifu Pangda, Cleopastar, Pixolotl); each wants its
+    notch named first. Worlds with no hero yet keep the stand-in.
+
+## 0a. Before that — v0.18.4 (2026-12-11)
+
+- **v0.18.4 (`c40e362`) is on `main`: merged and pushed on the owner's "Merge and push" (2026-12-11), so `main`,
+  `LocalTimeScale` and `origin` are all at it.** It came of a project review the owner asked for ("What else
+  should we do now? Review the project") and their "Yes, with the split":
   - **The KNOWLEDGE split (v0.18.2, `claude/eloquent-rosalind-ffad82`) is merged.** `KNOWLEDGE.md` is the conventions
     core (19 KB, read it whole); the caveats live in seventeen topic skills, `.claude/skills/fableland-*/`, listed at its
     end. A new caveat goes at the top of its topic's file. v0.18.3's six caveats moved into `fableland-maps` and
@@ -29,14 +55,16 @@ fighter's own ult ring kept between fights) **v0.12.14** (the owner's style pick
     lesson is a caveat in `fableland-dev-tooling`: list `git branch --no-merged main` before every landing.
   - **The roadmap is current again:** `Docs/Instructions/00-OVERVIEW.md` §2 (what is built, what comes next).
 - **Next, from the review** (`00-OVERVIEW.md` §2): v0.19 realm bosses, each world's own hero as its boss. The owner
-  started the session `realm-bosses` for it (2026-12-11, its own worktree from main at v0.18.3; it asks the owner first
-  what makes a boss differ from its hero). Then the other five worlds brought to the current standard, one at a time.
+  started the session `realm-bosses` for it (2026-12-11); the owner's "Yes, as proposed" settled the rule and v0.19.0
+  built the first (above). Then the other five worlds brought to the current standard, one at a time.
+- **Done 2026-12-11: no editor save stands in for a shipped map any more.** On the owner's "Archive them", then
+  "Archive them too", seven old saves moved to `user://maps_archive_2026-12-11/`, whose `README.txt` lists them. Two
+  came from `user://maps_1m`: `vk_arcade_canal` and `vk_market_day_compact`, the shipped maps of 2026-12-03 without
+  the cloud zones (the second was dealt beside the new Market Day). Five came from `user://maps`: copies of shipped
+  Palace of LOOING, Deserted, Starland and Banboo Maze maps saved on 2026-11-15, which stood in for those maps in
+  runs. None held anything the shipped maps lack, and no saved map now shares a shipped id. (An earlier four VK saves
+  went to `user://maps_archive_vk_2026-12-01/`.)
 - **Open, the owner's:**
-  - **Two of their editor saves override shipped maps.** `user://maps_1m` holds `vk_arcade_canal.json` and
-    `vk_market_day_compact.json` (saved 2026-12-03), the shipped maps of that day without the cloud zones added on
-    2026-12-04; a user map wins over a shipped one of the same id, so Arcade & Canal plays without its clouds, and since
-    v0.18.4 the old compact Market Day is dealt beside the new one. Deleting or moving them aside is the owner's call
-    (their four older VK saves were moved to `user://maps_archive_vk_2026-12-01/` on their word).
   - Playing the Kingdom of Horror's five maps: the machines' numbers are first guesses.
   - Tidying: 54 worktrees (27 GB), 57 of 64 local branches already merged, about 30 idle sessions; stale branches:
     four `worktree-agent-*` drafts (2026-11-25/26), the dropped delete-save branch (`claude/eloquent-meitner-e0caf7`),

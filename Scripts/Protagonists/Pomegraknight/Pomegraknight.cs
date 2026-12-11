@@ -252,6 +252,10 @@ public partial class Pomegraknight : CharacterController
     /// <summary>True while the Fire Tornado spins (checks read it).</summary>
     public bool TornadoSpinning => _tornadoActive > 0f;
 
+    /// <summary>Blush's window: the seconds left in which her next BA is the Fire Tornado, 0 when shut
+    /// (her boss's brain and the checks read it; a view, not a home).</summary>
+    public float TornadoWindowLeft => Mathf.Max(0f, _tornadoCharge);
+
     public override void _ExitTree()
     {
         // Switched out (Tab) or the scene ended mid-spin: a loop is always stopped by name.

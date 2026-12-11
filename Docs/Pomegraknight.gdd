@@ -14,6 +14,8 @@
 > Pomegranate Drop. It turned the ultimate down — *"I'll design their Ult later."* Pome Grenade
 > stays in the build as a **placeholder** only, so her Q is not a dead button until that design
 > arrives (below).
+>
+> **v0.19.0:** she is the Vanilla Kingdom's boss, BOSS Pomegraknight (below; `FOES.gdd` §8.3b).
 
 ## Character Overview
 * **Race:** Pomegranate
@@ -361,6 +363,28 @@ Chibi pixel art sprite sheet, front-facing full body, isolated on black backgrou
 
 Character poster, same design as the reference image. Pomegraknight stands in a wide, grounded combat stance, short sword held in one hand and resting across her shoulder. Her expression is fierce — sharp grin, eyes bright with battle hunger. Flames curl around her shoulders and forearms without consuming her — she is in control of the fire. Behind her, an arc of pomegranate seeds hangs suspended mid-air, some glowing with ember light. Dark background with deep red and orange rim lighting. The overall feeling: a warrior who runs toward danger, not away from it.
 
+
 ---
 
-*Last Updated: December 2026 (v0.15) | Version: 1.2 | Source: Unity CharacterGDD.md*
+## BOSS Pomegraknight (v0.19.0)
+
+At the Vanilla Kingdom's 4-1 Pomegraknight is the BOSS, met in her castle's grounds (the Royal
+Garden or the Castle Sea Wall); beating her recruits her (`NODES.gdd` §4.5). The boss is this kit
+(the same class, inherited: `BossPomegraknight : Pomegraknight`) fighting on the other side. She is
+**not** this protagonist: she follows the rule every realm boss follows (`FOES.gdd` §8.2, the
+owner's "Yes, as proposed", 2026-12-11): 600 HP at foe level 1, ×0.6 damage, poise 0.4 / 0.25,
+PumpKing's ring, and one notch on her signature, **Blush every 7 s** instead of 10. Her magazine,
+speed, jump and the rest of this kit are hers unchanged, the placeholder Pome Grenade included (her
+own ultimate, when designed, replaces it for both). Her numbers are `Data/Balance/Bosses/Pomegraknight.json`,
+`basedOn` hers.
+
+She rushes in where PumpKing holds a tower: she runs the player down, stops with them in her reach
+for a 0.3 s tell, then cuts; she blushes when they are near and keeps the Fire Tornado on them;
+she throws her seeds at a player out of reach or above her. Her brain's rules, what the boss check
+measures and what the player can do about her are in `FOES.gdd` §8.3b. A run begun in the Vanilla
+Kingdom as Pomegraknight meets her own mirror at the capital: until her boss art exists, a red mark
+over her head tells the two apart.
+
+---
+
+*Last Updated: December 2026 (v0.19.0) | Version: 1.2 | Source: Unity CharacterGDD.md*

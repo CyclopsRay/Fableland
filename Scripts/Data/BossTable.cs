@@ -104,9 +104,9 @@ public sealed class BossDef
 /// <summary>
 /// Read-only registry of bosses (T20 §1). Pure C#. Each row is a boss's identity and wiring;
 /// its numbers are its file under <c>Data/Balance/Bosses/</c> (T60, v0.16), read through the row.
-/// They are FIRST-PASS placeholders: the owner postponed boss design ("maybe larger magazine,
-/// quicker CD, extra holding item, or something else" — FOES.gdd §8.2, TBD #2), so each knob
-/// exists and sits at a value that makes the fight playable, not balanced.
+/// A realm boss follows one rule (FOES.gdd §8.2, TBD #2 settled by the owner's "Yes, as proposed",
+/// 2026-12-11): three times its hero's HP, 0.6 of its damage, BOSS PumpKing's poise and ring, and one
+/// notch on its signature. The zone-6 rows' numbers are still first-pass.
 /// </summary>
 public static class BossTable
 {
@@ -126,6 +126,24 @@ public static class BossTable
         NumbersPath = "Bosses/PumpKing",
         NumbersType = typeof(BossPumpKingNumbers),
         HeldItemDefId = null,    // "extra holding item" knob — none yet
+    };
+
+    public const string PomegraknightId = "boss_pomegraknight";
+
+    /// <summary>BOSS Pomegraknight — the Vanilla Kingdom's own, met in the castle's Royal Garden or on its
+    /// sea wall (FOES.gdd §8.3b). Same combo, Blush, Fire Tornado, seeds and Grenade as the protagonist.
+    /// Her numbers: <c>Bosses/Pomegraknight.json</c> (600 HP at foe level 1, damage ×0.6, poise 0.4 / 0.25,
+    /// Blush every 7 s; the hero's magazine).</summary>
+    public static readonly BossDef Pomegraknight = new()
+    {
+        Id = PomegraknightId,
+        DisplayName = "BOSS Pomegraknight",
+        ProtagonistId = "Pomegraknight",
+        WorldAbbr = "VK",
+        ScenePath = "res://Scenes/Bosses/BossPomegraknight.tscn",
+        NumbersPath = "Bosses/Pomegraknight",
+        NumbersType = typeof(BossPomegraknightNumbers),
+        HeldItemDefId = null,    // no boss holds an item yet (FOES.gdd §8.2)
     };
 
     // ── Zone 6 (Docs/Zone6.gdd) ───────────────────────────────────────────────────────────
@@ -209,7 +227,7 @@ public static class BossTable
 
     private static readonly BossDef[] Rows =
     {
-        PumpKing,
+        PumpKing, Pomegraknight,
         Ferryman, Weigher, MengPo, Xolotl, StingyJack, Unwritten,
         Preta, Asura, Boar, FallenDeva, OxHorse, Mara,
     };

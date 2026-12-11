@@ -366,7 +366,9 @@ handles the Spawn skill before calling the base loot logic.
 Landed in **v0.10.11** with the first boss, PumpKing. A boss is not a bigger foe. At the
 **4-1 of every realm the player faces that realm's protagonist as a BOSS, and only beating
 it recruits it** (`NODES.gdd` §4.5). Since **v0.11.0** every realm's 4-1 is a boss fight:
-PumpKing stands in wherever a realm's own boss is not built yet (§8.1).
+PumpKing stands in wherever a realm's own boss is not built yet (§8.1). Since **v0.19.0** the
+Vanilla Kingdom's is its own, BOSS Pomegraknight (§8.3b), the first built to the rule every realm
+boss follows (§8.2); the other heroes follow one at a time.
 
 ### 8.1 What a boss is
 
@@ -389,8 +391,9 @@ PumpKing stands in wherever a realm's own boss is not built yet (§8.1).
   The player keeps their post-hit i-frames against it.
 - **Every realm's 4-1 fields a boss (v0.11.0).** A world whose own protagonist has no boss
   kit yet fields the **stand-in** — `BossTable.StandIn`, which is BOSS PumpKing: the owner's
-  interim rule, "use PumpKing Boss as the BOSS for every realm for now". So today he holds
-  all eight capitals, his own Kingdom of Horror among them (it joined the pool in v0.11.0).
+  interim rule, "use PumpKing Boss as the BOSS for every realm for now". He held every
+  capital, his own Kingdom of Horror among them (it joined the pool in v0.11.0), until
+  **v0.19.0**: the Vanilla Kingdom's is now Pomegraknight's own (§8.3b).
   A world gets its own row as its boss is built (`BossTable.HomeBossOf`), and the stand-in
   then covers only what is left. Beating him anywhere recruits PumpKing — once; after that
   he simply falls. The v0.5.0 scaled-up crab remains for a node that names no boss — the LV6
@@ -398,21 +401,30 @@ PumpKing stands in wherever a realm's own boss is not built yet (§8.1).
 
 ### 8.2 The BOSS row (`Scripts/Data/BossTable.cs`)
 
-| Field | Meaning | BOSS PumpKing |
-|-------|---------|---------------|
-| `BaseHp` | HP at foe level 1, × the day's HP multiplier (§2) | **600** (protagonist: 200; the crab stand-in: 560) |
-| `DamageScale` | share of the kit's damage at foe level 1, × the day's ATK multiplier | **0.6** — a head that lands: 18 on contact + 30 from the blast |
-| `KnockbackTaken` | poise: share of an incoming shove | **0.4** |
-| `StunTaken` | poise: share of an incoming gain-no window | **0.25** |
-| `CooldownScale` | multiplier on the kit's skill cooldowns | **1** |
-| `Ammo` | the boss's own basic-attack magazine | 1 head, 1.5 s reload |
-| `HeldItemDefId` | a wonder item it holds | none — reserved: nothing reads it yet |
-| `DecisionSeconds` | its brain's reaction time (§8.4) | **0.15 s** |
+| Field | Meaning | BOSS PumpKing | BOSS Pomegraknight |
+|-------|---------|---------------|--------------------|
+| `BaseHp` | HP at foe level 1, × the day's HP multiplier (§2) | **600** (protagonist: 200; the crab stand-in: 560) | **600** (protagonist: 200) |
+| `DamageScale` | share of the kit's damage at foe level 1, × the day's ATK multiplier | **0.6** — a head that lands: 18 on contact + 30 from the blast | **0.6** — slashes 9 / 9 / 18, a tornado tick 9, the Grenade 48 |
+| `KnockbackTaken` | poise: share of an incoming shove | **0.4** | **0.4** |
+| `StunTaken` | poise: share of an incoming gain-no window | **0.25** | **0.25** |
+| `CooldownScale` | multiplier on the kit's skill cooldowns | **1** | **1** |
+| `Ammo` | the boss's own basic-attack magazine | 1 head, 1.5 s reload | the hero's: 3 swings, 0.75 s reload |
+| `HeldItemDefId` | a wonder item it holds | none — reserved: nothing reads it yet | none |
+| `DecisionSeconds` | its brain's reaction time (§8.4) | **0.15 s** | **0.15 s** |
+| Its notch (its file, not the row) | one signature turned up | three heads a throw; Soul Form every 10 s (the hero's 14) | Blush every **7 s** (the hero's 10) |
 
-**Every value is a first-pass placeholder.** The owner postponed boss design — "maybe
-larger magazine, quicker CD, extra holding item, or something else" (TBD #2) — so each of
-those knobs exists and sits where the fight is playable, not balanced. What is decided: a boss is
-*not identical* to its protagonist, and the differences are a table row, not code.
+**The rule for every realm boss (decided 2026-12-11, the owner's "Yes, as proposed"; TBD #2).**
+*Until v0.19.0 every value was a first-pass placeholder: the owner had postponed boss design —
+"maybe larger magazine, quicker CD, extra holding item, or something else".* Now one rule makes
+each realm's boss from its hero: **three times the hero's HP; 0.6 of its damage; BOSS PumpKing's
+poise (0.4 of a shove, 0.25 of a stun) and his ring (+10 a second, +5 a point, §8.3); and one
+notch on its signature** — the one thing the hero is known for, turned up a step. Everything else
+is the hero's: magazine, speed, jumps, the rest of the kit. A boss casts its hero's ultimate, as
+designed or as placeholder: BOSS Pomegraknight casts the placeholder Pome Grenade, and her own
+ultimate, when it is designed, replaces it for both. No boss holds an item yet. The rule's
+numbers are BOSS PumpKing's, so the first boss already follows it; the proposal and why:
+`Docs/_handoff/realm-bosses.md`. What stays decided from the start: a boss is *not identical* to
+its protagonist, and the differences are its row and its file, not code.
 
 The day axis applies to a boss as to any foe: HP and damage scale with the day's foe level
 (§2). Speed does not — a boss is not a faster protagonist.
@@ -496,6 +508,64 @@ His hands and legs are separate rule lists (§8.4), most urgent first:
   can throw into. Climb fast: the terraces are four hops. Reach him: while his heads are out he
   has no shell, and until Soul Form is back he has nowhere to go — and Soul Form answers a player
   in his face with a blast.
+
+### 8.3b BOSS Pomegraknight (v0.19.0)
+
+The Vanilla Kingdom's own boss, and the first built to the rule of §8.2 (the owner's "Yes, as
+proposed", 2026-12-11). She is her kit on the Foe side, `BossPomegraknight : Pomegraknight`: the
+three-stage Pome Slash, Blush and its Fire Tornado, Pome Seed Eruption and the Pome Grenade
+(`Pomegraknight.gdd`). Her file, `Data/Balance/Bosses/Pomegraknight.json` (`basedOn` the
+protagonist's), patches only what the rule changes: **600 HP** at foe level 1, **×0.6** damage,
+poise **0.4 / 0.25**, PumpKing's ring, and her notch, **Blush every 7 s** (the hero's 10). Her
+magazine (three swings, a 0.75 s reload), her 10 m/s, her one jump and the rest of her kit are the
+hero's. Her ultimate is the hero's placeholder Pome Grenade. When her own is designed it replaces
+both, and her brain reads nothing of it but its radius.
+
+**She rushes in.** Where BOSS PumpKing holds a tower, she comes to the player. The arena's perches
+only place her at the start, on the one farthest from the player (§8.5), and she fights wherever
+they stand. Her arenas are the castle's: the Royal Garden and the Castle Sea Wall
+(`VanillaKingdomMaps.gdd` B1, B2).
+
+| Channel | Rule | When | Does |
+|---------|------|------|------|
+| legs | **stick** | her Fire Tornado spins | walks onto the player and stays on them (the box is centred on her and goes where she goes); jumps when they are above it |
+| legs | **chase** | the player is out of her reach (until a metre inside it) | runs at them; jumps for a ledge they stand on (more than 1.5 m up, within 3 m across) or a step that stops her; holds Down to drop through a platform when they are more than 1.5 m below |
+| legs | **face** | otherwise | stands and faces them |
+| hands | **grenade** | her ring is full and the player is within the Grenade's 5 m | the Pome Grenade (Q) |
+| hands | **tornado** | Blush's window is open, and the player is in the tornado's box or the window has 0.5 s left | Attack: the Fire Tornado |
+| hands | **blush** | Blush is ready and the player is within 6 m | Blush (Shift) |
+| hands | **seeds** | E is ready, and the player is within 7 m but out of her reach, or more than 2.5 m above her and within 7 m across | Pome Seed Eruption (E) |
+| hands | **slash** | the player has stood in her slash's cone for her tell | Attack, one tap a swing: the combo's next stage |
+
+- **Her tell.** The kit's swing lands on the press: its hits are not on the clips' frames yet
+  (`// NOTE(animation)`). A brain deciding every 0.15 s would cut a player the moment they stepped
+  into reach, so she stops, faces them, and cuts only after **0.3 s** with them in her cone,
+  counted from the decision that first saw them there. The cone is her slash's own test
+  (`MeleeCone`: 4.06 m deep, 40° either side, widened by the player's radius). Within Blush's
+  window a press is the tornado, so the slash waits for the window to shut. Her thresholds are her
+  file's `brain` block, in metres and seconds.
+- **Measured** (the boss check, foe level 1):
+  - On the flat she reaches a player 12 m off in 0.8 s, and cuts 0.33 s after she first sees them
+    in her cone, standing. A combo is three swings 0.33 s apart, then the 0.75 s reload.
+  - Against a player who stands still, five swings cost 18 HP. Each slash that lands (9; the
+    third would be 18) starts the player's 0.8 s of i-frames, which take the swings after it.
+  - Blush to the spin takes 0.17 s. A player set down 5 m away mid-spin has her back on them,
+    0.4 m across. Each tick of the spin deals 9.
+  - Her seeds fly at once at a player 6 m off on the flat. At a player on a ledge 6 m up and 20 m
+    across she holds them (they fall around her) and throws them 5.6 m across, 1.5 s in.
+  - She is onto a 5 m ledge in 1.4 s, and down through a platform to a player below in 0.4 s.
+  - The Grenade deals 48 to a player 3 m off.
+  - On her arenas she first hurts a player standing at the spawn after 3.8 s (the Castle Sea
+    Wall, from 39.6 m) and 6.6 s (the Royal Garden, from 47 m, the spawn on a 6 m terrace). In the
+    next ten seconds she slashes 9 times, blushes and spins twice and throws her seeds once.
+- **The mirror.** A run begun in the Vanilla Kingdom as Pomegraknight meets her own mirror at the
+  capital, and recruits nobody new (§8.6). Until her boss art exists (`// NOTE(art)`) she wears
+  BOSS PumpKing's placeholder mark over her head, a small red triangle, so the two read apart.
+- **What the player can do about it.**
+  - Keep moving. Her tell is a stop, and leaving her cone before it ends starts it again.
+  - Watch Blush. For 3 s her next swing is the Fire Tornado, and she brings it with her. Its box
+    reaches only 1.25 m above and below her centre.
+  - Hit her before Blush or after the spin. While she spins she takes about 40 % less.
 
 ### 8.4 The brain: rule-based
 

@@ -1,0 +1,210 @@
+# Realm bosses: each world's own hero at its 4-1 (session `realm-bosses`, for v0.19.0)
+
+Started 2026-12-11 by the `Horror Kingdom map design` session, after the project review named realm
+bosses as the next version. Today BOSS PumpKing stands in at every capital (`BossTable.StandIn`, the
+owner's rule of v0.11.0). Four heroes with a home have full kits and no boss: Pomegraknight (VK),
+Cleopastar (SL), Sifu Pangda (BM) and Pixolotl (TF). The Deserted and the Palace of LOOING have no hero
+and keep the stand-in.
+
+**State: built as v0.19.0 on the owner's "Yes, as proposed" (2026-12-11), committed on
+`claude/sad-goldstine-d02ccc`; not merged into `main` and not pushed, which waits for the owner's word.**
+What was built and measured is §4; the proposal (§1–§3) is kept as it was answered. Read before writing it: `FOES.gdd` §8,
+`Scripts/Bosses/` (`BossFighter`, `BossBrain`, `BossPumpKing`), `Data/Balance/Bosses/PumpKing.json`,
+`BossTable.cs`, the four heroes' GDDs and files, `VanillaKingdomMaps.gdd` B1 and B2.
+
+## 1. One rule for every boss (FOES.gdd §8.2, TBD #2): recommended
+
+A boss is its hero with three times the HP, steady on its feet, and its signature move turned up one
+notch. This is BOSS PumpKing's row, which the owner has already tuned, applied to every boss:
+
+| | The rule | BOSS PumpKing (built) | BOSS Pomegraknight |
+|---|---|---|---|
+| HP | 3 × the hero's own, × the day's foe level | 600 (his 200) | 600 (her 200) |
+| Damage | 0.6 of the kit's, × the day's ATK | 0.6 | 0.6 |
+| Poise | takes 0.4 of a shove and 0.25 of a stun | same | same |
+| Ring | fills by itself (+10 a second) and +5 a point dealt or taken | same | same |
+| Signature | one notch on the move that defines the hero | 3 heads a throw; Soul Form every 10 s (his 14) | Blush every 7 s (her 10) |
+| The rest | the hero's own: speed, other cooldowns, magazine. No held item. No evolution and no speed from the day (TBD #31 unchanged) | | |
+
+By this rule Cleopastar's boss has 540 HP, Sifu Pangda's 900 and Pixolotl's 450. Each one's notch is
+proposed when that boss is built.
+
+**Why this rule.**
+- The fight shows the player the kit they are about to recruit, move for move.
+- HP and poise make it a boss and not a duel.
+- The notch follows the owner's own PumpKing calls: a stronger signature and a quicker key skill.
+  A blanket "every cooldown ×0.75" would blur every tell.
+- The held item stays reserved: nothing on the Foe side can hold a wonder item yet, and making that
+  possible is a system of its own.
+
+## 2. The first hero: Pomegraknight, the Vanilla Kingdom (recommended)
+
+- **VK is the default home.** Its capital is the boss most runs meet, so her boss replaces PumpKing
+  where he is seen most.
+- **Her kit is the reference kit and is ready to be a boss.** Its file says so ("a boss of her kit would
+  override NumbersPath … and play this same code"), and the GDD already sends her fire patches at the
+  player for a BOSS Pomegraknight.
+- **She is fully animated:** slashes and burning slashes, ignite, erupt, the tornado's three parts,
+  stun and dead.
+- **Her brain is the simplest of the four:** chase and cut. Sifu Pangda's air moves still show his idle
+  pose; Cleopastar's art is being redone and her ultimate is a sub-realm; Pixolotl's tape and rewinds
+  are the hardest to drive.
+- **After her, by how hard the brain is:** Sifu Pangda (BM), Cleopastar (SL), Pixolotl (TF).
+
+A run begun in VK as Pomegraknight meets her own mirror at its capital and recruits nobody new. A run
+begun in the Kingdom of Horror already does the same with PumpKing.
+
+### Her brain: what she presses, and when
+
+PumpKing holds perches and lobs from the height. She rushes in: she leaves her perch and fights where
+you stand. The arena's perches only place her at the start, on the one farthest from you, as for every
+boss. Both VK boss maps take her unchanged: B2 the Royal Garden (52 × 30 m; terraces, hedges, the
+gazebo) and B1 the Castle Sea Wall.
+
+Legs, most urgent first:
+
+| Rule | When | Does |
+|---|---|---|
+| stick | her Fire Tornado is spinning | walks onto you and stays on you (the 8 × 2.5 m box is centred on her); jumps when you are above |
+| chase | you are out of her reach (4 m) | runs at you at 10 m/s (*not 12 burning: see §4, follow-ups*); jumps for a ledge you are on or a step that blocks her; drops through a platform when you are below |
+| face | you are in reach | stands and faces you |
+
+Hands, most urgent first:
+
+| Rule | When | Presses |
+|---|---|---|
+| grenade | her ring is full and you are within 5 m | Q, the Pome Grenade: 48 in 5 m at foe level 1, and Burning |
+| tornado | Blush's 3 s window is open and you are inside the box (4 m either side, 1.25 m up or down), or the window is about to close | Attack: the Fire Tornado in place of slash 1 (9 a tick, 5 ticks) |
+| blush | Blush is ready and you are within 6 m | Shift |
+| seeds | E is ready and you are within 7 m but out of her reach, or on a ledge above her | E: three waves, burning seeds and fire patches whenever she is alight |
+| slash | you are in her 80° cone and have been for 0.3 s | Attack, one tap a swing as her magazine allows: 9 / 9 / 18 (13.5 / 13.5 / 27 burning) |
+
+**Her tell is the 0.3 s in reach before she cuts:** she stops and faces you. Her swings land on the frame
+she presses (the kit's hits are not on the clips' frames yet). Without the tell, a boss that decides
+every 0.15 s would cut a player the moment they stepped into reach. Her other opening is the kit's own:
+after her third swing the magazine is empty for 0.75 s.
+
+**How the fight should play (to be measured):**
+- She closes the gap fast.
+- Every 7 s she bursts into flame, spins through you for 2.5 s (the spin pushes you out at 2 m/s and she
+  follows) and throws burning seeds that set the lawn alight.
+- She casts the Grenade each time her ring fills, about once in two and a half minutes of a quiet fight
+  and sooner the harder it is (PumpKing's rates).
+
+### What gets built once the owner says yes
+
+- `BossPomegraknight : Pomegraknight` on the Foe side, `Scenes/Bosses/BossPomegraknight.tscn`, and the
+  brain above.
+- `Data/Balance/Bosses/Pomegraknight.json`, based on `Protagonists/Pomegraknight`:
+  - `skill1.cooldownSec` 7;
+  - the boss block: 600, 0.6, 0.4 / 0.25, ×1, 10 / 5, 0.15;
+  - the brain's thresholds above.
+- `Data/Dictionary/Bosses/Pomegraknight.json`, started with `dictionary.py new`; VK's realm entry names
+  `boss_pomegraknight`.
+- The VK row in `BossTable`, so that `HomeBossOf("VK")` returns her.
+- BossFightCheck probes: she chases, cuts after her tell, blushes and spins, throws seeds and bursts.
+  The run check finds her at VK's 4-1.
+- Main is merged: this branch fast-forwarded to v0.18.4 on 2026-12-11, and the first commit here is
+  v0.19.0. No merge into `main` and no push without the owner's word.
+
+**Landed on `main`: v0.18.4** (`c40e362`, merged and pushed on the owner's "Merge and push" of 2026-12-11;
+`main`, `LocalTimeScale` and `origin` are at it). This branch fast-forwarded to it the same day, before
+anything was built. What that means here:
+- **Caveats go in the topic skills, not in KNOWLEDGE.md.** KNOWLEDGE.md is now the conventions core
+  and its caveats live in seventeen `.claude/skills/fableland-*/` files. A new caveat goes at the top of
+  the matching file: boss caveats in `fableland-foes-bosses`, kit caveats in `fableland-kits-combat`.
+- **The VK boss map is the compact one.** `Maps/vk_royal_garden.json` is the owner's compact layout
+  (52 × 30 m), and `vk_royal_garden_compact.json` is gone. Its two `core.perch` markers sit 2.5 m and
+  17 m from the west edge and the player spawns at 49.5 m, so she opens on the far west perch.
+  The half-HP add wave comes from a crab nest on the gazebo's plinth (26 m) and a gull nest 10 m
+  up over the west hedge (12.4 m). Her probes and the run check use this map.
+- **The version and three doc fixes.** The first commit here takes the trio from 0.18.4 to 0.19.0.
+  It also carries three doc fixes the lead asked for, made in the working tree on 2026-12-11:
+  - `HANDOFF.md` §0, first bullet: v0.18.4 is merged and pushed. It said the merge and the push
+    waited for the owner.
+  - `HANDOFF.md` §0: the owner's editor-saves item is closed. Seven old saves were archived to
+    `user://maps_archive_2026-12-11/` on the owner's word; checked on disk, no saved map now shares
+    a shipped id.
+  - `VanillaKingdomMaps.gdd` B2: the "Boss." paragraph is rewritten from the shipped map, and the
+    "What happens" paragraph's sides are swapped to match (east: the player's; west: the boss's).
+
+## 3. Questions for the owner
+
+Each question has a default. "Yes, as proposed" takes all four defaults.
+
+1. **First hero:** Pomegraknight? Or Sifu Pangda, Cleopastar, or Pixolotl.
+2. **The rule:** 3× HP, 0.6 damage, PumpKing's poise and ring, one notch? Or one change for every boss
+   in your words, "larger magazine, quicker CD": every cooldown ×0.75 and one more round in the magazine.
+3. **Her notch:** Blush every 7 s? Or a four-swing combo, or none.
+4. **Her ultimate is still a placeholder** ("I'll design their Ult later"). The boss casts it, and your
+   design will replace it for both of them? Or she casts nothing until you design it. Her GDD asks that
+   nothing come to depend on the placeholder; the brain would read only its radius from her file.
+
+**The owner's answer (2026-12-11): "Yes, as proposed"** — all four defaults: Pomegraknight first; the rule;
+Blush every 7 s; she casts the placeholder Grenade, and the owner's design will replace it for both.
+
+## 4. Built: v0.19.0 (2026-12-12)
+
+**Files.**
+- `Scripts/Bosses/Pomegraknight/BossPomegraknight.cs` (her class and brain), `Scenes/Bosses/BossPomegraknight.tscn`
+  (inherits `Scenes/Pomegraknight.tscn`).
+- `Data/Balance/Bosses/Pomegraknight.json` and its type `Scripts/Data/Numbers/Bosses/BossPomegraknightNumbers.cs`
+  (`basedOn` the hero's; `skill1.cooldownSec` 7; the `boss` block; a `brain` block with every threshold of her rules,
+  validated: a tell above 0, a stop inside her reach, a last call inside Blush's window).
+- `Data/Dictionary/Bosses/Pomegraknight.json` (started with `dictionary.py new`); her protagonist entry, VK's realm
+  entry and the two capital rewards (Yukai's Rope, TwistedReality) link it.
+- `BossTable.Pomegraknight`, in `Rows` after PumpKing: `HomeBossOf("VK")` and `ForWorld("VK")` return her.
+- The kit gained one read-only view, `Pomegraknight.TornadoWindowLeft` (Blush's window), for her brain and the checks.
+- `Scripts/Bosses/Dev/BossFightCheck.Pomegraknight.cs` (her probes) and `Scenes/Dev/BossPomegraknightShots.tscn`
+  (`Scripts/Bosses/Dev/BossPomegraknightShots.cs`), which films her fight in a window:
+
+      open -g -n -W --env HOME=/scratch -a /Applications/Godot_mono.app --args --path "$PWD" --log-file /abs/log \
+           --resolution 1152x648 --fixed-fps 60 res://Scenes/Dev/BossPomegraknightShots.tscn \
+           -- --out=/abs/dir [--map=res://Maps/vk_castle_sea_wall.json]
+
+**Her brain as built** is the proposal's, with three refinements found while building and filming:
+- **Her tell counts from the decision that first sees the player in her cone,** so the whole 0.3 s passes after she
+  has seen them. The cone is `MeleeCone`'s own test (4.06 m, 40° either side, widened by the player's radius) about
+  the way she faces.
+- **Her legs stop within a decision's travel** (the v0.15.3 caveat): never less than `brain.acrossWithinM` (0.75 m)
+  or her speed × 0.15 s × 0.75, whichever is more.
+- **Her seeds at a player above her wait until she is within 7 m across.** The pictures showed her throwing them from
+  40 m at a player on the Royal Garden's 6 m terrace (they fall around her); a caveat in `fableland-foes-bosses`.
+
+**Checks (all green on the final build).**
+- **BossFightCheck: OK (547 checks, 14 bosses).** Her lines, at foe level 1:
+  - 600 HP, ×0.60, Blush every 7 s (the hero's 10), the hero's magazine and 10 m/s.
+  - She reaches a player 12 m off in 0.8 s and cuts 0.33 s after she sees them in her cone, standing. Her combo is
+    three swings 0.33 s apart, then the 0.75 s reload.
+  - Against a still player, five swings cost 18 HP. Each landed slash starts the player's 0.8 s of i-frames, which take
+    the swings after it.
+  - Blush to the spin: 0.17 s. A player set down 5 m away mid-spin has her back on them, 0.4 m across; each tick
+    deals 9.
+  - Seeds: at once at a player 6 m off on the flat; at a player on a ledge 6 m up and 20 m across she holds them, then
+    throws 1.5 s in, 5.6 m across.
+  - Onto a 5 m ledge in 1.4 s; down through it to a player below in 0.4 s. The Grenade: 48 on a player 3 m off.
+  - The real Arena, both VK boss maps: she opens on the farthest perch (39.6 m off on the Castle Sea Wall, 47.0 m on
+    the Royal Garden), first hurts a player at the spawn after 3.8 s and 6.6 s, then in ten seconds slashes 9 times,
+    blushes and spins twice, throws her seeds once; beating her resolves the mission, recruits Pomegraknight, and
+    her body frees itself.
+  - **Mutation runs:** a brain that cuts with no tell fails two checks (a cut 0.00 s after sighting; moving 10 m/s at
+    the swing); without the stick rule she closes only to 2.0 m and fails one; the old unbounded seeds rule fails the
+    20 m ledge probe.
+- **RunWalkCheck: OK (2076 checks, 7 worlds):** VK's boss reads 720 HP ×0.72 on day 11.
+- **BalanceCheck: OK (233 checks, 34 files). DictionaryCheck: PASS (55 entries, 2705 checks).** The numbers probe runs
+  (917 lines; no number moved, so there is nothing to compare).
+
+**Pictures** (sent to the owner): `realm-bosses/boss_pomegraknight_mirror.png` (the mirror match on the Castle Sea
+Wall: the player's Pomegraknight left, BOSS Pomegraknight right under the red mark) and
+`realm-bosses/boss_pomegraknight_moments.png` (the Royal Garden, Blush, the tornado, the seeds, the Grenade).
+
+**Follow-ups, not done here.**
+- **Blush's +20 % move speed is in her GDD but not in her kit.** `Pomegraknight.gdd` (Shift — Blush) lists it; Blush
+  sets Burning, and only the separate OnFire status (`_fire`, ×1.2) speeds a body. The hero and the boss both run 10
+  m/s while burning. The owner's call: build the bonus, or strike the line.
+- **PumpKing's "black prison walk-out" probe is flaky:** it failed once in five BossFightCheck runs (0.98 s against
+  0.89 s), in a run whose only change was to her seeds rule, which runs after it. Unrelated to her; worth a look.
+- **Her first contact is always Blush when it is ready** (the blush rule outranks the slash), so the fight opens on the
+  tornado. As designed ("Blush is her power window"); the owner may want it otherwise once they play it.
+- **Next heroes, one at a time, by the same rule:** Sifu Pangda (BM), Cleopastar (SL), Pixolotl (TF). Each needs its
+  notch named first.

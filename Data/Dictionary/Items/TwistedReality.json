@@ -23,7 +23,8 @@
   "lifecycle": "Kept for the run until it saves you. Its bridge has a cooldown of {cooldownDays}, ready when you get it; with no valid destination nothing happens and no cooldown starts.",
   "owner": null,
   "related": [
-    "boss/boss_pumpking"
+    "boss/boss_pumpking",
+    "boss/boss_pomegraknight"
   ],
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",

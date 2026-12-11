@@ -21,7 +21,7 @@
   "colour": "#F28CBF",
   "artMedium": "Mid-century gouache picture book",
   "protagonist": "Pomegraknight",
-  "boss": "boss_pumpking",
+  "boss": "boss_pomegraknight",
   "miniBosses": [],
   "foes": [
     "crab",
@@ -33,10 +33,11 @@
   "openedBy": [],
   "related": [
     "protagonist/Pomegraknight",
-    "boss/boss_pumpking"
+    "boss/boss_pomegraknight"
   ],
   "sources": [
     "MapGDD.md §2, §2.2",
-    "RealmStyleBible.md"
+    "RealmStyleBible.md",
+    "FOES.gdd §8.3b"
   ]
 }

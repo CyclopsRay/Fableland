@@ -19,6 +19,20 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### BOSS Pomegraknight — two caveats (v0.19.0, the `realm-bosses` session)
+
+- **A rule about the target's height needs a bound across.** Symptom: in the pictures of her fight on the Royal Garden,
+  BOSS Pomegraknight threw her seeds from 40 m away. The player spawns on a 6 m terrace, so "the player is more than
+  2.5 m above her" held from anywhere on the lawn, and her seeds fall around her. Rule: bound a height condition across
+  by the reach of what it fires (`brain.seedsWithinM`); BossFightCheck stands a player on a ledge 6 m up and 20 m across
+  and fails a throw from out of range. Why: the boss arenas put the spawn on a terrace or a wall, so height alone is not
+  nearness; the stage probes, which set the player near her, could not see it.
+- **A probe copied from BOSS PumpKing's reads a boss that holds its perch.** Symptom: her fight probe failed "she must
+  open on the perch farthest from the player" (41.2 m off, the farthest 47.0 m) on both her arenas. It read her place
+  60 ticks into the fight, as PumpKing's does, but she leaves her perch at once and had run 6 m. Rule: read where a
+  boss opens on the first tick it stands in the arena (poll the enemy group each tick). Why: "where the boss is after a
+  second" equals "where it opened" only for a boss whose legs hold a perch.
+
 ### The soul and the spawner's third kind — three caveats (v0.17.9, the `kh-souls` session, landed)
 
 > Part of a mixed section: the rest of its caveats are in `fableland-headless-checks`.

@@ -35,6 +35,11 @@ using Fableland.MapCreation.Runtime;
 ///    head's biggest blast; the cast range holds; and on either side — a BOSS PumpKing's
 ///    prison holds the player (silenced, slowed, low jumps, the view darkened), the player's
 ///    holds a boss (silenced, and his brain loses the player).
+/// 6. BOSS Pomegraknight (v0.19.0, FOES.gdd §8.3b; `BossFightCheck.Pomegraknight.cs`): the rule
+///    every realm boss follows, read through her file; each of her rules on a stage (she closes on
+///    a player and cuts only after her tell; Blush and the Fire Tornado kept on the player; her seeds
+///    at a player out of reach, held for a player on a ledge across the arena; up a ledge and down
+///    through it; the Grenade); and her fight on each Vanilla Kingdom boss map, to the recruit.
 ///
 /// Like the map content check it drives the game's own input actions and reads positions.
 /// Each failure prints on its own `FAIL` line; measured numbers print as `boss` lines and
@@ -99,6 +104,7 @@ public partial class BossFightCheck : Node
             await ProbePrisonPumpkins();
             await ProbePrisonTakesSides();
             await ProbeBossUlt();
+            await ProbeBossPomegraknight();
         }
         catch (Exception e)
         {
