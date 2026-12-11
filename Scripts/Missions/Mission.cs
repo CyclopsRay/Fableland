@@ -43,6 +43,10 @@ public abstract class Mission
     /// can open (Māra's lock, Docs/Mara.gdd §7.2). 0 for none.</summary>
     public virtual float SecondaryNotch => 0f;
 
+    /// <summary>The boss bar (Docs/HUD.gdd §3) for a fight against a boss, or null: no boss on the field yet,
+    /// or none in this mission.</summary>
+    public virtual BossBarState? BossBar => null;
+
     /// <summary>A line the HUD should toast now — a boss's signature saying what changed (a
     /// turn of Māra's wheel) — or null. Draining: GameManager polls it every frame.</summary>
     public virtual string ConsumeAnnouncement() => null;

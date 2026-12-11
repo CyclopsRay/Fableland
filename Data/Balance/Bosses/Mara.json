@@ -23,7 +23,9 @@
     "cooldownScale": 1,
     "ultRingPerSec": 10,
     "ultRingPerDamage": 5,
-    "decisionSec": 0.15
+    "decisionSec": 0.15,
+    "sizeScale": 1,
+    "gaitScale": 1
   },
   "ba": {
     "_about": "Claw Rake: a tell, then swipes a beat apart in a cone — more in the asuras' realm; only the last shoves.",

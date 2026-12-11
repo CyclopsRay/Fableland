@@ -81,6 +81,10 @@ public sealed class BossDef
     /// <summary>How often the boss's brain makes a decision — its reaction time.</summary>
     public float DecisionSeconds => Numbers.DecisionSec;
 
+    /// <summary>Its size and its walking speed, as multiples of its kit's (FOES.gdd §8.2).</summary>
+    public float SizeScale => Numbers.SizeScale;
+    public float GaitScale => Numbers.GaitScale;
+
     /// <summary>Realm boss, or a zone-6 mini-boss / final boss (Docs/Zone6.gdd).</summary>
     public BossRole Role { get; init; } = BossRole.Realm;
 

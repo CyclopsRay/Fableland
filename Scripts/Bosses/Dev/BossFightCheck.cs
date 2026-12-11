@@ -105,6 +105,7 @@ public partial class BossFightCheck : Node
             await ProbePrisonTakesSides();
             await ProbeBossUlt();
             await ProbeBossPomegraknight();
+            await ProbeBossSizeAndGait();
         }
         catch (Exception e)
         {
@@ -225,6 +226,75 @@ public partial class BossFightCheck : Node
     {
         stage.QueueFree();
         await Ticks(2);
+    }
+
+    /// <summary>
+    /// The owner, 2026-12-12: "The BOSS usually looks bigger than the normal player, and move slower, so we
+    /// can give player a chance to fight back" (FOES.gdd §8.2). Every boss in a hero's body — the realm
+    /// bosses, and zone 6's on the stand-in — is fielded 1.5 × its body, grown where it stands (its feet
+    /// stay on the floor), its reach for blows with it; and it runs at 0.6 of its kit's pace, slower than
+    /// every protagonist. A boss drawn as a boss (its own kit) keeps its size and pace.
+    /// </summary>
+    private async Task ProbeBossSizeAndGait()
+    {
+        float slowestHero = float.MaxValue;
+        string slowestId = "";
+        foreach (ProtagonistNumbersRow row in CharacterTable.Protagonists)
+        {
+            float mps = Balance.Section<BodyNumbers>(row.NumbersPath, "body").MoveSpeedMps;
+            if (mps < slowestHero) (slowestHero, slowestId) = (mps, row.Id);
+        }
+
+        var lines = new List<string>();
+        foreach (BossDef def in BossTable.All)
+        {
+            Node2D stage = BuildStage(0f, 6000f * Dp);
+            (CharacterController boss, VirtualPad pad) = StageAsleep(stage, def, new Vector2(1500f * Dp, FloorY - 32f * Dp));
+            await Ticks(20);
+            bool ownKit = def.ScenePath != BossTable.PumpKing.ScenePath && def != BossTable.Pomegraknight;
+            Expect(Mathf.IsEqualApprox(boss.BodyScale, def.SizeScale) && Mathf.IsEqualApprox(boss.GaitScale, def.GaitScale),
+                $"size: {def.DisplayName} is fielded at ×{boss.BodyScale} size and ×{boss.GaitScale} pace; its file says ×{def.SizeScale} and ×{def.GaitScale}");
+            Expect(ownKit ? Mathf.IsEqualApprox(def.SizeScale, 1f) && Mathf.IsEqualApprox(def.GaitScale, 1f)
+                          : def.SizeScale >= 1.5f - 0.001f && def.GaitScale < 1f,
+                $"size: {def.DisplayName} {(ownKit ? "is drawn as a boss: its own size and pace" : "wears a hero's body: it must be larger (×1.5) and slower")} (×{def.SizeScale}, ×{def.GaitScale})");
+            Expect(boss.IsOnFloor() && Mathf.Abs(boss.Feet.Y - FloorY) < Units.Px(0.1f),
+                $"size: {def.DisplayName} grows where it stands — its feet {M(boss.Feet.Y - FloorY)} m off the floor");
+
+            // Its pace, measured: run right a second once up to speed.
+            pad.Hold(ControlAction.MoveRight);
+            await Ticks(40);
+            float from = boss.Feet.X;
+            await Ticks(60);
+            float metre = Units.Px(1f);
+            float pace = (boss.Feet.X - from) / (60 * Tick) / metre;
+            pad.Hold(ControlAction.MoveRight, false);
+            float expected = boss.MoveSpeed * boss.GaitScale / metre;
+            Expect(Mathf.Abs(pace - expected) < 0.3f,
+                $"size: {def.DisplayName} runs {pace:0.0} m/s; its kit's {boss.MoveSpeed / metre:0.0} m/s × {boss.GaitScale} is {expected:0.0}");
+            if (!ownKit)
+                Expect(pace < slowestHero, $"size: {def.DisplayName} runs {pace:0.0} m/s — not slower than {slowestId}, the slowest protagonist ({slowestHero:0.0} m/s)");
+            lines.Add($"{def.Id} ×{boss.BodyScale:0.#}/{pace:0.0} m/s");
+            await Strike(stage);
+        }
+
+        // The hero beside her: her blows find a body half again as wide as the player's.
+        Node2D heroStage = BuildStage(0f, 6000f * Dp);
+        CharacterController hero = Spawn<CharacterController>(heroStage, PlayerScene, new Vector2(1500f * Dp, FloorY - 32f * Dp));
+        (CharacterController her, _) = StageAsleep(heroStage, BossTable.Pomegraknight, new Vector2(3500f * Dp, FloorY - 32f * Dp));
+        await Ticks(10);
+        Expect(Mathf.IsEqualApprox(her.HitRadius, hero.HitRadius * BossTable.Pomegraknight.SizeScale),
+            $"size: her hit radius is the hero's × {BossTable.Pomegraknight.SizeScale} ({M(her.HitRadius)} m, the hero's {M(hero.HitRadius)} m)");
+        await Strike(heroStage);
+        GD.Print($"  boss     size and pace  {string.Join(" · ", lines)} (the slowest protagonist, {slowestId}, {slowestHero:0.0} m/s)");
+    }
+
+    /// <summary>Sets a body down with its feet at <paramref name="feet"/>. A boss is larger than the player
+    /// (FOES.gdd §8.2), so its centre stands higher over the same floor: a probe that moves a fielded boss
+    /// places, and measures, its feet.</summary>
+    private static void StandAt(CharacterController body, Vector2 feet)
+    {
+        body.GlobalPosition += feet - body.Feet;
+        body.Velocity = Vector2.Zero;
     }
 
     private static T Spawn<T>(Node parent, string scenePath, Vector2 at) where T : Node2D
@@ -1175,7 +1245,7 @@ public partial class BossFightCheck : Node
         Node2D stage = BuildStage(0f, 6000f * Dp);
         CharacterController boss = StageBoss(stage, def, perch);
         await Ticks(20);
-        boss.GlobalPosition = perch + new Vector2(-Units.Px(5f), 0f);
+        StandAt(boss, new Vector2(perch.X - Units.Px(5f), FloorY));
         int walked = -1;
         for (int i = 0; i < 60 * 4 && walked < 0; i++)
         {
@@ -1200,15 +1270,17 @@ public partial class BossFightCheck : Node
         var high = new Vector2(perch.X, ledgeTop - 32f * Dp);
         boss = StageBoss(stage, def, high);
         await Ticks(20);
-        Expect(boss.IsOnFloor() && boss.GlobalPosition.DistanceTo(high) < Units.Px(0.5f), "his rules: the boss does not stand on a one-way ledge");
-        boss.GlobalPosition = new Vector2(high.X - Units.Px(6f), FloorY - 32f * Dp);
+        var ledgeFeet = new Vector2(high.X, ledgeTop);
+        Expect(boss.IsOnFloor() && boss.Feet.DistanceTo(ledgeFeet) < Units.Px(0.5f),
+            $"his rules: the boss does not stand on a one-way ledge (his feet are {M(boss.Feet.DistanceTo(ledgeFeet))} m off it)");
+        StandAt(boss, new Vector2(high.X - Units.Px(6f), FloorY));
         int climbed = -1;
         for (int i = 0; i < 60 * 6 && climbed < 0; i++)
         {
             await Ticks(1);
-            if (boss.IsOnFloor() && boss.GlobalPosition.DistanceTo(high) < Units.Px(1f)) climbed = i + 1;
+            if (boss.IsOnFloor() && boss.Feet.DistanceTo(ledgeFeet) < Units.Px(1f)) climbed = i + 1;
         }
-        Expect(climbed >= 0, $"his rules: knocked 5 m down off his perch the boss did not get back onto it (he is {M(boss.GlobalPosition.DistanceTo(high))} m from it)");
+        Expect(climbed >= 0, $"his rules: knocked 5 m down off his perch the boss did not get back onto it (he is {M(boss.Feet.DistanceTo(ledgeFeet))} m from it)");
         await Strike(stage);
 
         // --- soul home (v0.15 round 2): knocked off a perch 12 m up — more than any jump climbs,
@@ -1220,18 +1292,19 @@ public partial class BossFightCheck : Node
         boss = StageBoss(stage, def, top);
         var homing = (PumpKing)boss;
         await Ticks(20);
-        boss.GlobalPosition = new Vector2(top.X - Units.Px(5f), FloorY - 32f * Dp);
+        var topFeet = new Vector2(top.X, towerTop);
+        StandAt(boss, new Vector2(top.X - Units.Px(5f), FloorY));
         int home = -1;
         bool soared = false;
         for (int i = 0; i < 60 * 10 && home < 0; i++)
         {
             await Ticks(1);
             soared |= homing.CurrentState == PumpKing.PKState.Soul;
-            if (soared && homing.CurrentState != PumpKing.PKState.Soul && boss.IsOnFloor() && boss.GlobalPosition.DistanceTo(top) < Units.Px(1.5f))
+            if (soared && homing.CurrentState != PumpKing.PKState.Soul && boss.IsOnFloor() && boss.Feet.DistanceTo(topFeet) < Units.Px(1.5f))
                 home = i + 1;
         }
         Expect(soared, "his rules: knocked 12 m below his perch the boss never took to Soul Form (the 'soul home' rule)");
-        Expect(home >= 0, $"his rules: knocked 12 m below his perch the boss did not get back onto it (he is {M(boss.GlobalPosition.DistanceTo(top))} m off)");
+        Expect(home >= 0, $"his rules: knocked 12 m below his perch the boss did not get back onto it (he is {M(boss.Feet.DistanceTo(topFeet))} m off)");
         GD.Print($"  boss     soul home      knocked 12 m below his perch he flies back up in Soul Form and stands on it after {home * Tick:0.0} s");
         await Strike(stage);
 

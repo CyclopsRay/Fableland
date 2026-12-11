@@ -9,6 +9,21 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.19.1** — **Bigger, slower bosses and the HUD from the owner's sketch** (2026-12-12; the `realm-bosses` session, the
+  owner's message after v0.19.0).
+  - **Bosses** (`FOES.gdd` §8.2): every boss in a hero's body is 1.5 × its size and runs at 0.6 of its pace; new keys
+    `boss.sizeScale` / `boss.gaitScale` in every boss file; `CharacterController.SetBodyScale` (feet kept, `HitRadius`,
+    `Feet` and `Crown` scaled) and the body trait `GaitScale` (running, air, soul flight; not swimming);
+    `BossSenses.Feet` / `TargetFeet` / `Rise`; her stall jump (`brain.stallSec`, `stallMoveM`).
+  - **HUD** (`Docs/HUD.gdd`): `BossBar` (face in the middle, HP to both sides, item circle, blow effects, debug numbers),
+    `HpGauge` (the HP ring and the bar's fills, with the chip), `LivesHearts`, `UiSkin` (realm folder, then the main
+    realm's, then the default); `Mission.BossBar` / `BossBarState` replace the boss mission's secondary bar;
+    `HpBlockBar` and `icon_item.svg` removed; 18 default SVGs.
+  - **Checks:** HudCheck 124, BossFightCheck 615 (a size-and-pace probe; ledge probes by the feet), RunWalkCheck 2076,
+    FlowCheck 100, BalanceCheck 233, DictionaryCheck 2705, KhMapsCheck 3391. `BossPomegraknightShots --hurt-boss`.
+  - **Eight caveats:** five in `fableland-hud-ui`, three in `fableland-foes-bosses`.
+  - **Docs:** `HUD.gdd` (new), `FOES.gdd` §8.2, §8.3b, §8.6, `Pomegraknight.gdd`, `PumpKing.gdd`, `10-DESIGN.md`,
+    `20-ENGINEERING.md`, `40-QA.md`, `50-ART-AUDIO.md`, `00-OVERVIEW.md` §2, `HANDOFF.md` §0, the record's §5–§6.
 - **0.19.0** — **BOSS Pomegraknight: the first realm boss that is its world's own hero** (2026-12-12; the
   `realm-bosses` session, started by the `kh-traps` lead; the owner's "Yes, as proposed", 2026-12-11).
   - **The rule** (`FOES.gdd` §8.2, TBD #2 closed): three times the hero's HP, 0.6 of its damage, BOSS PumpKing's poise

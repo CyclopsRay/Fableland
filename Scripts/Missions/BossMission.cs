@@ -233,8 +233,6 @@ public sealed class BossMission : Mission
 
     public override string ConsumeAnnouncement() => _wheel?.ConsumeAnnouncement();
 
-    /// <summary>Māra's last sliver, in gold, while it holds (Mara.gdd §7.2).</summary>
-    public override float SecondaryNotch => _wheel != null && BossAlive && !_wheel.Liberated ? WheelTable.LockShare : 0f;
 
     /// <summary>One wave of the Styx Tide on this arena's main floor.</summary>
     private StyxTideHazard RaiseStyxTide(float direction)
@@ -286,20 +284,31 @@ public sealed class BossMission : Mission
     public override bool HasTimer => true;
     public override float TimeRemaining => _timer;
 
-    public override bool HasSecondaryBar => BossAlive;
-    public override float SecondaryValue => BossHp;
-    public override float SecondaryMax => BossMaxHp;
-
-    public override string SecondaryLabel
+    /// <summary>The boss bar, top middle (Docs/HUD.gdd §3), from the moment the boss is on the field: its
+    /// HP and shell, its face — a boss in a hero's body wears the hero's six faces, every other the generic
+    /// ones — the item it holds, Māra's last sliver in gold while it holds (Mara.gdd §7.2) and, on the
+    /// wheel, the realm it holds. A fallen boss shows an empty bar of its last maximum.</summary>
+    public override BossBarState? BossBar
     {
         get
         {
-            if (!FieldsRealBoss) return "Boss";
-            float shield = BossAlive ? _boss.Shield : 0f;
-            string name = _wheel != null && !_wheel.Liberated ? $"{_def.DisplayName} · {WheelTable.Of(_wheel.Realm).Title}" : _def.DisplayName;
-            return shield > 0.5f ? $"{name} (+{Mathf.CeilToInt(shield)} shell)" : name;
+            if (!_staged || (_boss == null && _placeholder == null)) return null;
+            bool alive = BossAlive;
+            if (alive) _barMax = BossMaxHp;
+            bool wheelHolds = _wheel != null && alive && !_wheel.Liberated;
+            return new BossBarState(
+                Alive: alive,
+                Hp: alive ? BossHp : 0f,
+                MaxHp: _barMax,
+                Shield: alive && _boss != null ? _boss.Shield : 0f,
+                LockShare: wheelHolds ? WheelTable.LockShare : 0f,
+                FaceId: FieldsRealBoss && _def.Role == BossRole.Realm ? _def.ProtagonistId : null,
+                HeldItemDefId: _def?.HeldItemDefId,
+                Caption: wheelHolds ? WheelTable.Of(_wheel.Realm).Title : "");
         }
     }
+
+    private float _barMax = 1f;
 
     public override bool FatalTimeout => _timedOut;
     public override bool IsFinalBoss => _nodeLevel >= 6;

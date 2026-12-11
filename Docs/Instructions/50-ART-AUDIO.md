@@ -92,8 +92,11 @@ The contract, already in place for Pomegraknight:
   burnt VOID are code and never per-world. Kit spec, generation recipe and placement rules:
   **`Docs/Art/OverworldStyle.md`**. Its pins keep the node kinds' shapes as stickers.
 - UI assets live in `Assets/Sprites/UI/` (the generic mood faces by HP band, cooldown rings,
-  ult fill). New HUD elements follow the same set-of-SVG-states pattern. Reserved future HUD:
-  boss HP bar (FOES §8), day/stamina during Adventure, item slots + CD pips.
+  ult fill, and since v0.19.1 the HP ring, the boss bar, the hearts and the item circle). They are the
+  defaults: a realm draws its own by putting a picture of the same name in
+  `Assets/Sprites/UI/Realms/<realm>/`, and every fight in that realm uses it (`Docs/HUD.gdd` §5 lists the
+  names and sizes). New HUD elements follow the same set-of-SVG-states pattern. Reserved future HUD:
+  day/stamina during Adventure, an item's CD pips.
 - **A fighter's mugshot set is six faces, one per HP band, in its own folder:**
   `Assets/Sprites/Protagonists/<Id>/UI/Mugshot_<band>.png`, band being `full` (100 %),
   `high` (above 70 %), `mid` (above 50 %), `low` (above 20 %), `critical` (above 0) and

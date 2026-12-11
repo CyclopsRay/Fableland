@@ -195,6 +195,9 @@ public sealed class BossSenses
 {
     // Self
     public Vector2 Position;
+    /// <summary>Where its feet are: a boss larger than the player stands with its centre higher,
+    /// so a rule about who stands higher compares feet (<see cref="Rise"/>), not centres.</summary>
+    public Vector2 Feet;
     public Vector2 Velocity;
     public bool OnFloor;
     public bool OnWall;
@@ -203,6 +206,7 @@ public sealed class BossSenses
     // The player
     public bool HasTarget;
     public Vector2 TargetPosition;
+    public Vector2 TargetFeet;
     public Vector2 TargetVelocity;
     public float TargetRadius;
     public float Distance;
@@ -212,10 +216,14 @@ public sealed class BossSenses
 
     public Vector2 ToTarget => TargetPosition - Position;
 
+    /// <summary>How much higher the player stands than the boss, feet to feet (below 0: lower).</summary>
+    public float Rise => Feet.Y - TargetFeet.Y;
+
     public void Sample(CharacterController self, float dt)
     {
         Dt = dt;
         Position = self.GlobalPosition;
+        Feet = self.Feet;
         Velocity = self.Velocity;
         OnFloor = self.IsOnFloor();
         OnWall = self.IsOnWall();
@@ -237,6 +245,7 @@ public sealed class BossSenses
 
         HasTarget = true;
         TargetPosition = player.GlobalPosition;
+        TargetFeet = player.Feet;
         TargetVelocity = player.Velocity;
         TargetRadius = player.HitRadius;
         Distance = distance;

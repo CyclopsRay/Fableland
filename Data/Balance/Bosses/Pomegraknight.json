@@ -16,7 +16,10 @@
     "cooldownScale": 1,
     "ultRingPerSec": 10,
     "ultRingPerDamage": 5,
-    "decisionSec": 0.15
+    "decisionSec": 0.15,
+    "_noteSize": "The owner, 2026-12-12: a boss looks bigger than the player and moves slower, so the player has a chance to fight back. 1.5 × the hero's body (3 m, as tall as the zone-6 bosses drawn as bosses); 0.6 × its pace on foot, in the air and as a soul (not swimming: the sea sets every body's pace), slower than every protagonist (Sifu Pangda runs 6.5 m/s).",
+    "sizeScale": 1.5,
+    "gaitScale": 0.6
   },
   "brain": {
     "_note": "first guesses, to be measured in play (FOES.gdd §8.3b); the grenade rule reads only ult.radiusM",
@@ -30,6 +33,8 @@
     "jumpUnderM": 3,
     "dropBelowM": 1.5,
     "acrossWithinM": 0.75,
+    "stallSec": 0.4,
+    "stallMoveM": 0.25,
     "ruleCooldowns": {
       "grenadeSec": 0.5,
       "tornadoSec": 0.3,

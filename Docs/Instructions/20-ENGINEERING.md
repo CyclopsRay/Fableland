@@ -30,7 +30,7 @@ Scripts/
 ├── Data/                    # balance tables: CharacterTable, BossTable, …
 ├── Hazard/                  # Hazard base + Fire/Freeze/Damage/Tsunami + trigger
 ├── Orchestration/Arena/     # GameManager scene/run/mission integrator
-├── UI/                      # Hud, HpBlockBar, DamageNumberManager, ShakeCamera2D
+├── UI/                      # Hud, HpGauge, BossBar, LivesHearts, UiSkin (HUD.gdd), DamageNumberManager, ShakeCamera2D
 ├── Map/                     # DetRandom, MapGenerator, MapData (WorldDef.Pool — append-only),
 │                            #   MapController(+Atlas), MapRenderModel — the seeded overworld
 ├── Run/Dev/                 # v0.11.0 — RunWalkCheck (headless: plays real runs, 40-QA.md)

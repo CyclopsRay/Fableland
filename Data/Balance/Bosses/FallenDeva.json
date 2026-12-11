@@ -18,6 +18,8 @@
     "cooldownScale": 1,
     "ultRingPerSec": 10,
     "ultRingPerDamage": 5,
-    "decisionSec": 0.15
+    "decisionSec": 0.15,
+    "sizeScale": 1.5,
+    "gaitScale": 0.6
   }
 }

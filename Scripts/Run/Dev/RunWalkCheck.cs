@@ -993,8 +993,10 @@ public partial class RunWalkCheck : Node
                     float damage = def.DamageScale * level.AtkMult;
                     Expect(Mathf.IsEqualApprox(boss.MaxHP, hp) && Mathf.IsEqualApprox(boss.CurrentHP, hp),
                         $"{where}: the boss has {boss.CurrentHP:0}/{boss.MaxHP:0} HP; its row gives {def.BaseHp:0} × {level.HpMult} = {hp:0} at foe level {level.Level}");
-                    Expect(Mathf.IsEqualApprox(mission.SecondaryMax, boss.MaxHP) && Mathf.IsEqualApprox(mission.SecondaryValue, boss.CurrentHP),
-                        $"{where}: the boss bar reads {mission.SecondaryValue:0}/{mission.SecondaryMax:0}, the boss has {boss.CurrentHP:0}/{boss.MaxHP:0}");
+                    BossBarState? bar = mission.BossBar;
+                    Expect(bar is { Alive: true } b && Mathf.IsEqualApprox(b.MaxHp, boss.MaxHP) && Mathf.IsEqualApprox(b.Hp, boss.CurrentHP)
+                           && b.FaceId == def.ProtagonistId && !mission.HasSecondaryBar,
+                        $"{where}: the boss bar reads {bar?.Hp:0}/{bar?.MaxHp:0} with {bar?.FaceId ?? "no"} face (old bar shown: {mission.HasSecondaryBar}), the boss has {boss.CurrentHP:0}/{boss.MaxHP:0} and is {def.ProtagonistId}");
                     Expect(Mathf.IsEqualApprox(boss.DamageDealtScale, damage),
                         $"{where}: the boss deals ×{boss.DamageDealtScale:0.00}; its row gives {def.DamageScale} × {level.AtkMult} = ×{damage:0.00}");
                     Expect(Mathf.IsEqualApprox(mission.TimeRemaining, MissionTable.BossTimeLimit(4), 2f),
@@ -1372,8 +1374,9 @@ public partial class RunWalkCheck : Node
             FoeStats.LevelStats level = FoeStats.ForLevel(8);
             float hp = finalDef.BaseHp * level.HpMult;
             WheelOfBecomingField wheel = mission?.Wheel;
-            Expect(final is Mara && Mathf.IsEqualApprox(final.MaxHP, hp, 0.5f) && Mathf.IsEqualApprox(mission.SecondaryMax, final.MaxHP, 0.5f),
-                $"{coreWhere}: Māra must field his own kit with his row's {hp:0} HP — the seals no longer cut it ({final?.GetType().Name}, {final?.MaxHP:0} HP, bar {mission?.SecondaryMax:0})");
+            float barMax = mission?.BossBar?.MaxHp ?? 0f;
+            Expect(final is Mara && Mathf.IsEqualApprox(final.MaxHP, hp, 0.5f) && Mathf.IsEqualApprox(barMax, final.MaxHP, 0.5f),
+                $"{coreWhere}: Māra must field his own kit with his row's {hp:0} HP — the seals no longer cut it ({final?.GetType().Name}, {final?.MaxHP:0} HP, bar {barMax:0})");
             bool skips = wheel != null;
             if (wheel != null)
                 foreach (WheelRealmDef realm in WheelTable.Realms)
@@ -1381,7 +1384,10 @@ public partial class RunWalkCheck : Node
             Expect(wheel != null && wheel.Realm == WheelRealm.Hell && skips && wheel.Wheel.Next(WheelRealm.Hell) == WheelRealm.Humans
                    && wheel.Wheel.Next(WheelRealm.Humans) == WheelRealm.Hell && Mathf.IsEqualApprox(final.HpFloor, final.MaxHP * WheelTable.LockShare, 0.5f),
                 $"{coreWhere}: the wheel must turn from Hell, skip the four sealed realms and hold the lock ({wheel?.Realm}, skips {skips}, floor {final?.HpFloor:0})");
-            Expect(mission != null && Mathf.IsEqualApprox(mission.SecondaryNotch, WheelTable.LockShare), $"{coreWhere}: the boss bar must show the lock ({mission?.SecondaryNotch})");
+            BossBarState? maraBar = mission?.BossBar;
+            Expect(maraBar is { } mb && Mathf.IsEqualApprox(mb.LockShare, WheelTable.LockShare) && mb.Caption == WheelTable.Of(WheelRealm.Hell).Title
+                   && string.IsNullOrEmpty(mb.FaceId),
+                $"{coreWhere}: the boss bar must show the lock and the wheel's realm, on the generic faces (lock {maraBar?.LockShare}, caption '{maraBar?.Caption}', face '{maraBar?.FaceId}')");
             coreLine = $"Māra on {arenaDealt?.Name ?? "no map"} with {final?.MaxHP:0} HP, his wheel on {wheel?.Realm} ({throne.Rules.FinalBossLine})";
             // The core keeps permadeath: falling to Māra ends the run.
             player?.TakeHit(new HitInfo(player.MaxHP * 100f + 1e5f, Vector2.Zero), player.GlobalPosition);

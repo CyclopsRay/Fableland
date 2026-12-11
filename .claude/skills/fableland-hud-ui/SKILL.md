@@ -1,6 +1,6 @@
 ---
 name: fableland-hud-ui
-description: "Fableland caveats on the HUD and menus: Hud.tscn (HpBlockBar, skill slots and labels, portraits), the title page, the Testing screen, the save book, shelter panels, the dictionary viewer, Control layout, UI shortcuts, the debug overlay, BBCode. Use before changing a HUD element, a menu or a page, or when UI overlaps, swallows clicks or takes keys."
+description: "Fableland caveats on the HUD and menus: Hud.tscn (the HP ring and the boss bar: HpGauge, BossBar; hearts; realm UI skins: UiSkin; skill slots and labels, portraits), the title page, the Testing screen, the save book, shelter panels, the dictionary viewer, Control layout, UI shortcuts, the debug overlay, BBCode. Use before changing a HUD element, a menu or a page, or when UI overlaps, swallows clicks or takes keys."
 ---
 
 # The HUD and menus: Fableland caveats

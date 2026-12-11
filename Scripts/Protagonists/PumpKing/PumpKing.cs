@@ -612,10 +612,10 @@ public partial class PumpKing : CharacterController
 
         // Accepted simplification: during Soul, transient knockback/gravity don't
         // apply; source-keyed environmental movement (such as a Blackhole) does. A soul flies
-        // at the share of speed the rules leave a walker (a Black Prison, a seal): flying is
-        // moving too.
+        // at the share of speed the rules leave a walker (a Black Prison, a seal), at its body's
+        // gait (a boss is heavier): flying is moving too.
         Vector2 dir = new Vector2(h, v);
-        Velocity = (dir != Vector2.Zero ? dir.Normalized() * SoulMoveSpeed * MoveSpeedScale : Vector2.Zero)
+        Velocity = (dir != Vector2.Zero ? dir.Normalized() * SoulMoveSpeed * MoveSpeedScale * GaitScale : Vector2.Zero)
             + ContinuousExternalVelocity;
         MoveAndSlide();
 

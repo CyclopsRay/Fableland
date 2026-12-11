@@ -27,6 +27,8 @@ public sealed class BossPomegraknightNumbers : PomegraknightNumbers
             yield return $"brain.tornadoLastCallSec {Brain.TornadoLastCallSec} must be at least 0 and inside Blush's window (skill1.tornado.windowSec {Skill1.Tornado.WindowSec})";
         if (Brain.JumpAboveM <= 0f || Brain.DropBelowM <= 0f || Brain.JumpUnderM <= 0f)
             yield return "brain.jumpAboveM, dropBelowM and jumpUnderM must be above 0";
+        if (Brain.StallSec <= 0f || Brain.StallMoveM <= 0f)
+            yield return "brain.stallSec and stallMoveM must be above 0: a snag would hold her for good";
     }
 }
 
@@ -45,7 +47,8 @@ public sealed class BossPomegraknightBrain
     public required float SeedsAboveM { get; init; }
     /// <summary>With this little of Blush's window left she spins wherever the player is.</summary>
     public required float TornadoLastCallSec { get; init; }
-    /// <summary>The player is this far above her and within <see cref="JumpUnderM"/> across: she jumps.</summary>
+    /// <summary>The player is this far above her and within <see cref="JumpUnderM"/> across: she jumps.
+    /// Heights here (above, below) are feet to feet: she is larger than the player (FOES.gdd §8.2).</summary>
     public required float JumpAboveM { get; init; }
     public required float JumpUnderM { get; init; }
     /// <summary>The player is this far below her and within <see cref="JumpUnderM"/> across: she drops
@@ -54,6 +57,11 @@ public sealed class BossPomegraknightBrain
     /// <summary>She stops walking once this close across (or a decision's travel, if more): under a player
     /// on a ledge, and on a player while she spins.</summary>
     public required float AcrossWithinM { get; init; }
+    /// <summary>Running at the player, her feet have moved less than <see cref="StallMoveM"/> across for this
+    /// long: something stops her that is no wall — a spike on a dome, the lip of a ledge her larger body
+    /// catches on (FOES.gdd §8.2) — and she jumps.</summary>
+    public required float StallSec { get; init; }
+    public required float StallMoveM { get; init; }
     /// <summary>How long each of her rules waits before it may win again.</summary>
     public required BossPomegraknightRuleCooldowns RuleCooldowns { get; init; }
 }

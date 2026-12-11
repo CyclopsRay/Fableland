@@ -41,6 +41,25 @@ public static class Mugshots
     /// <summary>The face that stands for the fighter where no HP is shown, or null.</summary>
     public static string IdentityPath(string id) => FacePath(id, MugshotTable.Identity) ?? SingleFacePath(id);
 
+    /// <summary>The face a portrait shows for a fighter in an HP band, and its tint: its own face for the band
+    /// when it has a set; else its one old face, flushing red as HP falls and grey when it is down; else
+    /// the generic mood face for the band. The player's portrait and the boss's bar both ask here, so a
+    /// boss's face changes at the same thresholds as a protagonist's (<see cref="MugshotTable.BandOf"/>).</summary>
+    public static (string Path, Color Tint) Portrait(string id, HpBand band)
+    {
+        string own = FacePath(id, band);
+        string single = own == null ? SingleFacePath(id) : null;
+        string path = own ?? single ?? MugshotTable.GenericPath(band);
+        Color tint = single == null ? Colors.White : band switch
+        {
+            HpBand.Dead => new Color(0.35f, 0.35f, 0.38f),
+            HpBand.Critical => new Color(1f, 0.45f, 0.45f),
+            HpBand.Low => new Color(1f, 0.72f, 0.72f),
+            _ => Colors.White,
+        };
+        return (path, tint);
+    }
+
     /// <summary>A face as a texture, with mipmaps, loaded once. Null for a null or missing path.
     /// Mipmaps are built here because a face is painted at 256 px and drawn at 84 px in the
     /// portrait and 36 px in the Switch slot, and import settings do not travel with the

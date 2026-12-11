@@ -14,7 +14,13 @@ using Fableland.Run;
 ///
 ///     open -g -n -W --env HOME=/scratch -a /Applications/Godot_mono.app --args --path "$PWD" \
 ///          --resolution 1152x648 --fixed-fps 60 res://Scenes/Dev/BossPomegraknightShots.tscn \
-///          -- --out=/abs/dir [--map=res://Maps/vk_castle_sea_wall.json]
+///          -- --out=/abs/dir [--map=res://Maps/vk_castle_sea_wall.json] [--hurt-boss]
+///
+/// With <c>--hurt-boss</c> (v0.19.1) the tool also strikes her, once she has come in, a blow of a fifth of
+/// her HP every second and a half, down to a fifth, and saves each blow on the boss bar three frames later
+/// (<c>7_blow_*</c>: the pale chip over what she lost, the shake, the sparks, her face by its band), one of
+/// them in debug mode (<c>8_debug</c>: the bar's numbers and the player's). And, with or without it, one frame of
+/// her beside the player on one floor, 3–7 m apart (<c>0_size</c>: she is half again as large).
 ///
 /// Needs a window (no `--headless`) and a scratch HOME (the arena may touch `user://`). The player
 /// wears Pomegraknight, the mirror match of a run begun in the Vanilla Kingdom (the debug page's
@@ -35,6 +41,8 @@ public partial class BossPomegraknightShots : Node
     private const int SwapTick = 20;
     private int _tick, _ultAt = -1;
     private bool _busy, _arrived, _told;
+    private bool _hurtBoss;
+    private int _blows, _nextBlow = -1, _debugOffAt = -1;
 
     public override void _Ready()
     {
@@ -42,6 +50,7 @@ public partial class BossPomegraknightShots : Node
         {
             if (arg.StartsWith("--out=")) _outDir = arg["--out=".Length..];
             if (arg.StartsWith("--map=")) _map = arg["--map=".Length..];
+            if (arg == "--hurt-boss") _hurtBoss = true;
         }
         if (string.IsNullOrWhiteSpace(_outDir))
         {
@@ -94,6 +103,33 @@ public partial class BossPomegraknightShots : Node
         _player.ShowDebugRanges = false;
     }
 
+    /// <summary>A blow on her every 1.5 s once she has come in, a fifth of her HP each, down to a fifth; the
+    /// third is seen in debug mode.</summary>
+    private void HurtBoss()
+    {
+        if (_debugOffAt >= 0 && _tick >= _debugOffAt)
+        {
+            SetDebug(false);
+            _debugOffAt = -1;
+        }
+        if (!_arrived) return;
+        if (_nextBlow < 0) _nextBlow = _tick + 30;
+        if (_tick < _nextBlow || _boss.CurrentHP - _boss.MaxHP * 0.2f < _boss.MaxHP * 0.19f) return;
+        _nextBlow = _tick + 90;
+        _blows++;
+        if (_blows == 3) SetDebug(true);
+        _boss.TakeHit(new HitInfo(_boss.MaxHP * 0.2f, Vector2.Zero), _player.GlobalPosition);
+        Shoot(_blows == 3 ? "8_debug" : $"7_blow_{_blows}", 3);
+        if (_blows == 3) _debugOffAt = _tick + 8;
+    }
+
+    private static void SetDebug(bool on)
+    {
+        DebugManager debug = DebugManager.Instance;
+        if (debug == null || debug.Enabled == on) return;
+        typeof(DebugManager).GetMethod("OnToggle", BindingFlags.NonPublic | BindingFlags.Instance)?.Invoke(debug, null);
+    }
+
     private void Shoot(string name, params int[] after)
     {
         char part = 'a';
@@ -123,9 +159,13 @@ public partial class BossPomegraknightShots : Node
         {
             float across = Mathf.Abs(_boss.GlobalPosition.X - _player.GlobalPosition.X);
             if (!_arrived && across < Units.Px(14f)) { _arrived = true; Shoot("1_arrival", 1); }
+            // Her size beside the player's (v0.19.1, FOES.gdd §8.2): both standing on one floor, a few metres apart.
+            if (_boss.IsOnFloor() && _player.IsOnFloor() && Mathf.Abs(_boss.Feet.Y - _player.Feet.Y) < Units.Px(0.2f)
+                && Mathf.Abs(_boss.Feet.X - _player.Feet.X) is > 192f and < 448f && _seen.Add("size")) Shoot("0_size", 0);
             if (!_told && !_seen.Contains("ba.swing") && _boss.TellProgress >= 0.15f) { _told = true; Shoot("1_tell", 0); }
             if (_boss.TornadoSpinning && _seen.Add("tornado")) Shoot("4_tornado", 12, 40, 80);
             if (_player.CurrentHP < _player.MaxHP * 0.6f) _player.Heal(_player.MaxHP);
+            if (_hurtBoss) HurtBoss();
             // Her ring, once her seeds and her tornado have been shot: she casts at the next chance.
             if (_ultAt < 0 && _seen.Contains("s2.cast") && _seen.Contains("tornado") && _shots.Count == 0
                 && !_boss.TornadoSpinning && across < Units.Px(4f))

@@ -1,0 +1,135 @@
+# HUD.gdd — the fight's HUD (v0.19.1)
+
+Built from the owner's sketch and words of 2026-12-12 (`Docs/_handoff/realm-bosses.md` §5):
+
+> The BOSS needs a HP bar on the top middle of the game, and it doesn't show the HP unless in DBG mode. You also
+> need to make the visual effects when attacking the BOSS the HP will deplete. […] Player's HP move to the outer
+> round of her mugshot, and player should always have a circle about the holding item (if it doesn't have one,
+> that remains empty, use a default pale picture, but that circle still exists). On the top left is the remaining
+> lives, for now just use simple hearts you draw (in the future we want to use different styles of heart in
+> different realms, so make this part, all the UI, read the realm's specific UI icons first, if doesn't exist then
+> use the current default). For the BOSS, its HP bar shows in the top middle, with its mugshot at the center. Its
+> mugshot also change the facial expression just like the player's protagonists (and use the same threshold bar).
+> The HP expand to both sides, and shrink to the middle.
+
+Code: `Scenes/Hud.tscn`, `Scripts/UI/Hud.cs` (the CanvasLayer), `HpGauge.cs` (the ring and the bar's fills),
+`BossBar.cs`, `LivesHearts.cs`, `UiSkin.cs` (where every picture comes from), `Mugshots.Portrait` (the face rule both
+portraits share). Missions never touch the HUD: `GameManager` reads them and pushes (T00 rule).
+
+## 1. Layout
+
+Laid out for the narrowest screen, the default window of 1152 × 648; wider screens add room at the sides (the top
+middle stays centred, the cluster stays in its corner).
+
+| Where | What | Node |
+|-------|------|------|
+| Top left, y 2–20 | the version | `VersionLabel` |
+| Top left, y 22–44 | the lives as hearts (§4) | `Lives` (`LivesHearts`) |
+| Top left, from y 50 | the fight's rules (a realm's law, zone 6, the seals), wrapping at 258 px so a long line never reaches the boss bar | `RulesLabel` |
+| Top middle, y 10–84 | the mission: its title, its progress, its clock | `MissionTitleLabel`, `ProgressLabel`, `TimerLabel` |
+| Top middle, y 76–226 | the boss bar, in a boss fight (§3) | `BossBar` |
+| Under the boss bar | the toast: y 230 while the bar shows, y 110 otherwise | `ToastLabel` |
+| Bottom left | the status cluster (§2) | `StatusCluster` |
+
+The mission's secondary bar (y 82–102) is the Protect mission's alone now: a boss mission shows the boss bar instead.
+
+## 2. The status cluster (bottom left)
+
+- **The portrait**, 84 px: the fighter's face for its HP band (`MugshotTable`, unchanged).
+- **The ult ring** round it, 112 px across, filling from the bottom like a liquid (unchanged).
+- **The HP ring** round that, 152 px across (the owner: "Player's HP move to the outer round of her mugshot"). HP
+  runs clockwise from six o'clock, with the shield (blue) past it and temporary HP (green) past that; a shield past
+  the maximum rescales the ring. A tick every 25 HP, as the old block bar
+  had (coarser past 800 HP). It replaces the old top-left HP bar (`HpBlockBar`, removed).
+- **A blow on the player**: the HP lost stands pale (the chip) for 0.45 s, then drains back to what is left; the HP
+  brightens for 0.15 s. A heal fills at once, with no chip.
+- **Shift** (44 px) at about one o'clock with its key over it, **E** (44 px) at three with its key beside it, and **F**,
+  the held item (40 px), at four with its key beside it, all hugging the HP ring. **The item circle is always there**:
+  the item's own icon, or the skin's pale `item_empty` when nothing is held. Shift and E show the fighter's skill
+  labels on a light badge, their cooldowns' seconds over the sweep (v0.16.11, unchanged).
+- **The Switch slot** (36 px), past F, while a second protagonist can be switched to. It is not in the sketch; it is
+  kept.
+- **The magazine's pips** over the foot of the portrait, inside the ult ring.
+- **The HP in numbers** ("150 / 200") over the ring's top left, **in debug mode only**, like the boss's.
+
+## 3. The boss bar (top middle)
+
+A bar 600 px wide: its fill is 560 × 20, inside a dark track with gold hatched caps at both ends. The boss's face sits
+on its middle in a gold ring (84 px), and the item it holds in a small circle over the face (30 px).
+
+- **The face changes with its HP at the protagonists' thresholds** (`MugshotTable.BandOf`: full, above 70 %, above
+  50 %, above 20 %, above 0, down). Both portraits ask `Mugshots.Portrait`, so the rule cannot drift apart. A boss in
+  a hero's body wears the hero's six faces (BOSS Pomegraknight hers, BOSS PumpKing his). Every other boss wears the
+  generic mood faces until its own are drawn (`// NOTE(art)`).
+- **Its HP grows out of the face to both ends, and shrinks back to it.** The fill starts at the face's edge, so the
+  last HP still shows. Its shell (BOSS PumpKing's Pump Up) rides past the HP in blue. Māra's lock is gold over its
+  share, with a notch at each end (`Mara.gdd` §13.4).
+- **The item circle** is always there, like the player's: the item's icon, or the pale picture (no boss holds an item
+  yet, `FOES.gdd` §8.2).
+- **A caption** under the bar, only when the fight has a word for its whole length: on Māra's wheel, the realm it
+  holds. The mission panel names the boss.
+- **Its numbers** ("240 / 600", "+100" for a shell) under the face, **in debug mode only**.
+- **A blow** (the owner: "Needs some visual effect to show the damage dealt to the boss"):
+  - the HP lost stands pale (the chip) for 0.45 s, then drains to the middle with the HP;
+  - the bar shakes for 0.3 s, harder for a bigger blow (4–12 px);
+  - the face flinches for 0.2 s: it swells by 14 % and flushes red;
+  - sparks fly outward and fall from both ends of what is left, 4 to 14 a side by the blow's size;
+  - the floating damage number over the boss is the game's own (`DamageNumberManager`).
+- **A defeat:** an empty bar under the down face for 1.2 s, then it fades over 0.6 s.
+- **Where it comes from:** `Mission.BossBar` (a `BossBarState`: alive, HP, maximum, shell, lock, whose faces, the
+  held item, the caption), which `BossMission` fills once its boss is on the field; GameManager pushes it every frame
+  with the rest of the mission panel (`Hud.SetBossBar`).
+
+These timings and sizes are presentation, not balance: they are constants of `HpGauge` and `BossBar`, beside the code
+that draws them.
+
+## 4. Lives
+
+A row of hearts under the version: a full heart for each life left, an empty one for each lost (`heart_full`,
+`heart_empty`, 24 × 22). In the debug arena they are the body's lives (`Shared/Fighter.json`, three). In a run, where a
+fall ends the run (`NODES.gdd` §2.2), they show one heart, which empties when the player falls. Whether a run should
+show hearts at all is the owner's call (`Docs/_handoff/realm-bosses.md` §6).
+
+## 5. Realm skins
+
+Every picture of the HUD has a name. A fight looks for each in its realm's folder, then in its world's main realm's,
+then in the default set:
+
+```
+res://Assets/Sprites/UI/Realms/<realm>/<name>.png | .svg | .webp    the map's realm: vk, hc, ln … (lower case)
+res://Assets/Sprites/UI/Realms/<main>/<name>.…                      its world's main realm (kh for the Hollow Castle)
+res://Assets/Sprites/UI/<name>.svg                                  the default
+```
+
+So a realm that draws its own hearts adds `Realms/<realm>/heart_full.png` and `heart_empty.png`, and keeps every other
+default. The realm is the fight's map's (`MapRealm.Of`); its world's main realm is `TileSets.ForWorldAbbr`. No realm
+draws anything yet: every fight uses the default set.
+
+| Name | What | Size |
+|------|------|------|
+| `heart_full`, `heart_empty` | a life left, a life lost | 24 × 22 |
+| `hp_ring_track`, `hp_ring_hp`, `hp_ring_shield`, `hp_ring_temp`, `hp_ring_chip` | the HP ring's layers, each a full ring revealed clockwise from six o'clock | 152 × 152 |
+| `boss_bar_track`, `boss_bar_frame` | the boss bar's track, and its rim and caps over everything | 600 × 32 |
+| `boss_bar_hp`, `boss_bar_shield`, `boss_bar_chip`, `boss_bar_lock` | the boss bar's fills, revealed from the middle out | 560 × 20 |
+| `boss_face_ring`, `boss_item_ring` | the rings round the boss's face and its item | 84, 30 |
+| `item_ring`, `item_empty` | the player's item circle, and its pale picture when nothing is held | 40, 32 |
+| `skill_badge` | the light disc under a skill label | 44 |
+| `ui_ring_backing`, `ui_ult_empty`, `ui_ult_fill`, `ui_cd_overlay` | the portrait's backing, the ult ring, a slot's cooldown sweep | as before |
+| `icon_shift`, `icon_skill_e` | a slot's picture for a fighter without skill labels | as before |
+
+- **A fill picture is drawn at its gauge's size**, so a realm's must match the size above (a cooldown sweep and the ult
+  ring stretch to their slot).
+- **No text in an SVG**: Godot draws none (the HUD check fails a default picture that has any).
+- The folder is one level, the realm id in lower case: macOS folders ignore case, so `VK` and `vk` would be one folder.
+
+## 6. The check
+
+`res://Scenes/Dev/HudCheck.tscn` (`40-QA.md`), 124 checks: the skin's order on made-up files, and every default picture
+present and free of SVG text; the HP ring's shares, shield and temporary HP, ticks, its chip standing then draining,
+a heal without one; the numbers in debug mode only; the item circle with and without an item; the hearts; the boss
+bar's faces by band, the fill past the face, the blow (chip, shake, flinch, sparks born where the HP now ends), shell,
+lock, item, caption, debug numbers, the generic faces, the fade after a defeat, a new boss's first values never a
+blow; and the layout (the boss bar clears the mission panel and the rules, the hearts clear the version, Shift, E, F
+and Switch clear the ring and each other). With `--shots=<dir>` in a window it saves each protagonist's cluster and the
+whole HUD with a boss bar (`hud_boss_blow.png`, `hud_boss_debug.png`). In the arena,
+`Scenes/Dev/BossPomegraknightShots.tscn -- --hurt-boss` saves blows landing on the boss bar.

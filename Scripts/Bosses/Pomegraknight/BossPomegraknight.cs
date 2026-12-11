@@ -67,8 +67,10 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
 
     // ── The boss mark ─────────────────────────────────────────────────────────
 
-    /// <summary>Where the mark hangs: over her head (her body is 2 m; its origin is its centre).</summary>
-    private const float MarkTopM = 2.2f;
+    /// <summary>Where the mark hangs: its top this far over her head, whatever her size (her kit's body
+    /// is 2 m and its origin is its centre, so her head is 1 m over it before she is scaled).</summary>
+    private const float MarkGapM = 1.2f;
+    private const float HeadM = 1f;
 
     /// <summary>
     /// NOTE(art): placeholder. A run begun in the Vanilla Kingdom as Pomegraknight meets her own mirror
@@ -79,10 +81,13 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
     public override void _Draw()
     {
         base._Draw();
-        float top = -Units.Px(MarkTopM);
-        Vector2[] mark = { new(-Units.ViewPx(9f), top), new(Units.ViewPx(9f), top), new(0f, top + Units.ViewPx(14f)) };
+        // Drawn in her own space, which her size scales: undo it, so the mark keeps its size on screen
+        // and its gap over her head.
+        float s = BodyScale;
+        float top = -Units.Px(HeadM) - Units.Px(MarkGapM) / s;
+        Vector2[] mark = { new(-Units.ViewPx(9f) / s, top), new(Units.ViewPx(9f) / s, top), new(0f, top + Units.ViewPx(14f) / s) };
         DrawColoredPolygon(mark, new Color("#D8323A"));
-        DrawPolyline(new[] { mark[0], mark[1], mark[2], mark[0] }, new Color("#FFF1A8"), 1.5f, antialiased: true);
+        DrawPolyline(new[] { mark[0], mark[1], mark[2], mark[0] }, new Color("#FFF1A8"), 1.5f / s, antialiased: true);
     }
 
     // ── IBossFighter ──────────────────────────────────────────────────────────
@@ -120,7 +125,18 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
     {
         _senses.Sample(this, dt);
         _inCone = _senses.HasTarget && InCone() ? (_inCone < 0f ? 0f : _inCone + dt) : -1f;
+        // A snag: she ran last decision and her feet have hardly moved across since.
+        if (_ran && Mathf.Abs(_senses.Feet.X - _stallX) < Units.Px(Brain.StallMoveM)) _stallSec += dt;
+        else
+        {
+            _stallX = _senses.Feet.X;
+            _stallSec = 0f;
+        }
+        _ran = false;
     }
+
+    private bool _ran;                  // the last decision held a move across
+    private float _stallX, _stallSec;   // where her feet were when it began, and how long since
 
     /// <summary>The player is inside the cone her slash would strike now — the test
     /// <see cref="CharacterController.MeleeCone"/> makes: their circle within her reach, inside her
@@ -145,7 +161,8 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
 
     private bool Within(float metres) => _senses.Distance <= Units.Px(metres);
 
-    private bool PlayerAbove(float metres) => -_senses.ToTarget.Y > Units.Px(metres);
+    /// <summary>The player stands more than this many metres higher than she does, feet to feet.</summary>
+    private bool PlayerAbove(float metres) => _senses.Rise > Units.Px(metres);
 
     /// <summary>Within this many metres across, whatever the height.</summary>
     private bool Across(float metres) => Mathf.Abs(_senses.ToTarget.X) <= Units.Px(metres);
@@ -215,8 +232,9 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
 
     // ── Legs ──────────────────────────────────────────────────────────────────
 
-    /// <summary>Out of reach: run at the player. A ledge they stand on, or a step that stops her, she
-    /// jumps for; a platform under her she drops through when they are below.</summary>
+    /// <summary>Out of reach: run at the player. A ledge they stand on, or a step that stops her — a wall,
+    /// or a snag that is none (her feet stalled for <c>brain.stallSec</c>) — she jumps for; a platform under
+    /// her she drops through when they are below.</summary>
     private void Chase()
     {
         VirtualPad pad = _brain.Pad;
@@ -227,6 +245,7 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
         {
             pad.Hold(to.X > 0f ? ControlAction.MoveRight : ControlAction.MoveLeft);
             pad.Facing = 0f;                             // walking sets her facing
+            _ran = true;
         }
         else if (Mathf.Abs(to.X) > 1f)
         {
@@ -235,10 +254,15 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
 
         if (!_senses.OnFloor) return;
         bool under = Mathf.Abs(to.X) <= Units.Px(Brain.JumpUnderM);
-        bool ledgeAbove = under && -to.Y > Units.Px(Brain.JumpAboveM);
-        bool stopped = across && _senses.OnWall;
-        if (ledgeAbove || stopped) pad.Tap(ControlAction.Jump);
-        else if (under && to.Y > Units.Px(Brain.DropBelowM)) pad.Hold(ControlAction.MoveDown);
+        bool ledgeAbove = under && _senses.Rise > Units.Px(Brain.JumpAboveM);
+        bool stalled = _stallSec >= Brain.StallSec;
+        bool stopped = across && (_senses.OnWall || stalled);
+        if (ledgeAbove || stopped)
+        {
+            pad.Tap(ControlAction.Jump);
+            if (stalled) _stallSec = 0f;
+        }
+        else if (under && -_senses.Rise > Units.Px(Brain.DropBelowM)) pad.Hold(ControlAction.MoveDown);
     }
 
     /// <summary>In reach: stand and face the player — her tell runs while they stay in her cone.</summary>

@@ -92,7 +92,9 @@ public static class BossSetup
 
     /// <summary>Applies a table row: bulk and damage scale with the day's foe level exactly
     /// as a foe's do (FOES.gdd §2) — speed does not: a boss is not a faster protagonist —
-    /// and poise is set.</summary>
+    /// and poise is set. Its size and walking speed are its row's (a boss in a protagonist's
+    /// body is larger and slower, FOES.gdd §8.2); it grows where it stands, so call this after
+    /// it is placed.</summary>
     public static void ApplyRow(CharacterController body, BossDef def, int foeLevel)
     {
         FoeStats.LevelStats level = FoeStats.ForLevel(foeLevel);
@@ -100,6 +102,8 @@ public static class BossSetup
         body.SetDamageDealtBonus(Source, def.DamageScale * level.AtkMult - 1f);
         body.SetKnockbackTakenScale(Source, def.KnockbackTaken);
         body.SetStunTakenScale(Source, def.StunTaken);
+        body.SetGaitScale(Source, def.GaitScale);
+        body.SetBodyScale(def.SizeScale);
         // The boss ring (Realms.gdd §13): over time, and per point dealt or taken.
         body.UltChargePerSecond = def.UltRingPerSecond;
         body.UltChargeDealtRate = def.UltRingPerDamage;

@@ -1,26 +1,49 @@
 using Godot;
 using System;
 using Fableland.Data;
+using Fableland.Debug;
 using Fableland.Items;
+using Fableland.Missions;
 using Fableland.UI;
 
 /// <summary>
-/// Minimal HUD — HP bar, lives (debug only), the mission panel (title/progress/timer/secondary
-/// bar), a reward-choice pair of buttons, the Finish-the-Day button, a short-lived reward toast,
-/// a centered banner for the debug win/lose flow, and the bottom-left character status cluster
-/// (mugshot, ult charge ring, and Shift/E/item cooldown icons). Built mostly in the scene
-/// (Hud.tscn) with dynamic bits driven from here. The Shift and E slots show the fighter's own
+/// The HUD (Docs/HUD.gdd; the owner's sketch, 2026-12-12). Top left: the version, then the lives as
+/// hearts. Top middle: the mission panel (title/progress/timer/secondary bar) and, in a boss fight, the
+/// boss bar — its face in the middle, its HP out to both ends (<see cref="BossBar"/>). Bottom left: the
+/// status cluster — the portrait, the ult ring round it and the HP ring round that
+/// (<see cref="HpGauge"/>), with Shift, E and the held item (F) hugging the ring's right side and the
+/// Switch slot past F. HP numbers show only in debug mode. Also a reward-choice pair of buttons, the
+/// Finish-the-Day button, a short-lived toast and a centred banner. Built mostly in the scene (Hud.tscn)
+/// with the gauges, hearts and boss bar made here. Every picture comes from the fight's realm's skin,
+/// falling back to the default (<see cref="UiSkin"/>). The Shift and E slots show the fighter's own
 /// skill labels (the owner, 2026-12-04: black, greys and transparency only — `SkillLabels`), on a
-/// light badge, with the key above and the cooldown's seconds large and outlined.
+/// light badge, with the key beside them and the cooldown's seconds large and outlined.
 ///
 /// GameManager POLLS the active Mission's read-props every frame and pushes them here — missions
 /// never touch the HUD directly (see Mission.cs).
 /// </summary>
 public partial class Hud : CanvasLayer
 {
-    private HpBlockBar _hpBar;
-    private Label _hpLabel;
-    private Label _livesLabel;
+    // Layout (Docs/HUD.gdd §1): the boss bar under the mission panel's clock (whose label reaches y 84); the
+    // toast under the boss bar while it shows; the hearts under the version.
+    public const float BossBarTop = 76f;
+    private const float ToastTop = 110f;
+    private static readonly Vector2 HeartsAt = new(10f, 22f);
+    /// <summary>The HP ring's outer radius (its pictures are 152 px): round the ult ring (r 56) and its backing (r 60).</summary>
+    public const float HpRingRadius = 76f;
+
+    private HpGauge _hpRing;
+    private Label _hpText;                   // the HP in numbers: debug mode only
+    private LivesHearts _lives;
+    private BossBar _bossBar;
+    private UiSkin _skin = UiSkin.Default;
+    private TextureRect _ringBacking;
+    private TextureRect _itemIcon, _itemRing;
+    private Label _itemKey;
+    private string _itemPath;                // the picture the item circle shows (checks)
+    private string _itemDefId;
+    private TextureProgressBar[] _overlays = Array.Empty<TextureProgressBar>();
+    private TextureRect[] _badges = Array.Empty<TextureRect>();
     private Label _banner;
 
     private Label _missionTitleLabel;
@@ -81,9 +104,6 @@ public partial class Hud : CanvasLayer
     {
         ProcessMode = ProcessModeEnum.Always;
 
-        _hpBar = GetNode<HpBlockBar>("HpBar");
-        _hpLabel = GetNode<Label>("HpBar/HpLabel");
-        _livesLabel = GetNode<Label>("LivesLabel");
         _banner = GetNode<Label>("Banner");
         GetNode<Label>("VersionLabel").Text = "v" + GameVersion.Current;
 
@@ -124,8 +144,54 @@ public partial class Hud : CanvasLayer
         _eIcon = GetNode<TextureRect>("StatusCluster/ESlot/Icon");
         _genericShift = _shiftIcon.Texture;
         _genericE = _eIcon.Texture;
-        _shiftKey = DressSkillSlot(GetNode<Control>("StatusCluster/ShiftSlot"), _shiftIcon, _shiftCdLabel, "skill1");
-        _eKey = DressSkillSlot(GetNode<Control>("StatusCluster/ESlot"), _eIcon, _eCdLabel, "skill2");
+        // The sketch's keys: Shift over its slot, E and F beside theirs.
+        (_shiftKey, TextureRect shiftBadge) = DressSkillSlot(GetNode<Control>("StatusCluster/ShiftSlot"), _shiftIcon, _shiftCdLabel, "skill1", beside: false);
+        (_eKey, TextureRect eBadge) = DressSkillSlot(GetNode<Control>("StatusCluster/ESlot"), _eIcon, _eCdLabel, "skill2", beside: true);
+        _badges = new[] { shiftBadge, eBadge };
+        DressItemSlot();
+        _ringBacking = GetNode<TextureRect>("StatusCluster/RingBacking");
+        _overlays = new[] { _shiftCd, _eCd, _itemCd, _switchCdOverlay };
+        // A fill picture is drawn at its own size unless stretched: a slot's sweep must fill its slot,
+        // whatever size a realm draws it at (the default overlay is 36 px; the Shift and E slots 44).
+        foreach (TextureProgressBar overlay in _overlays) overlay.NinePatchStretch = true;
+        _ultRing.NinePatchStretch = true;
+
+        // The HP ring round the portrait (the owner's sketch: "Player's HP move to the outer round of her
+        // mugshot"), behind everything else of the cluster.
+        Control cluster = GetNode<Control>("StatusCluster");
+        Vector2 centre = new((_mugshot.OffsetLeft + _mugshot.OffsetRight) / 2f, (_mugshot.OffsetTop + _mugshot.OffsetBottom) / 2f);
+        _hpRing = new HpGauge
+        {
+            Name = "HpRing",
+            Position = centre - Vector2.One * HpRingRadius,
+            Size = Vector2.One * 2f * HpRingRadius,
+        };
+        cluster.AddChild(_hpRing);
+        cluster.MoveChild(_hpRing, 0);
+        _hpRing.Configure(HpGauge.GaugeShape.Ring, "hp_ring");
+        _hpText = new Label
+        {
+            Name = "HpText",
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Position = new Vector2(centre.X - HpRingRadius, centre.Y - HpRingRadius - 22f),
+            Size = new Vector2(100f, 18f),
+            Visible = false,
+        };
+        _hpText.AddThemeFontSizeOverride("font_size", 13);
+        _hpText.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _hpText.AddThemeConstantOverride("outline_size", 4);
+        cluster.AddChild(_hpText);
+
+        _lives = new LivesHearts { Name = "Lives", Position = HeartsAt };
+        AddChild(_lives);
+        _bossBar = new BossBar { Name = "BossBar" };
+        AddChild(_bossBar);
+        _bossBar.AnchorLeft = 0.5f;
+        _bossBar.AnchorRight = 0.5f;
+        _bossBar.OffsetLeft = -BossBar.Width / 2f;
+        _bossBar.OffsetRight = BossBar.Width / 2f;
+        _bossBar.OffsetTop = BossBarTop;
+        _bossBar.OffsetBottom = BossBarTop + BossBar.Height;
 
         // Faces are painted at 256 px and drawn far smaller: both slots filter with mipmaps.
         Mugshots.Smooth(_mugshot);
@@ -136,7 +202,8 @@ public partial class Hud : CanvasLayer
             Name = "MagazineLabel",
             MouseFilter = Control.MouseFilterEnum.Ignore,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Position = new Vector2(_mugshot.OffsetLeft - 8f, _mugshot.OffsetBottom + 2f),
+            // Over the foot of the portrait, inside the ult ring: the HP ring round it stays clear.
+            Position = new Vector2(_mugshot.OffsetLeft - 8f, _mugshot.OffsetBottom - 6f),
             Size = new Vector2(_mugshot.OffsetRight - _mugshot.OffsetLeft + 16f, 20f),
         };
         _magazineLabel.AddThemeFontSizeOverride("font_size", 14);
@@ -147,56 +214,119 @@ public partial class Hud : CanvasLayer
         _rewardChoice.Visible = false;
         _finishDayButton.Visible = false;
         _timerLabel.Visible = false;
+        SetSkin(_skin);
+        SetHeldItem(null, 0f, 0f);
     }
+
+    /// <summary>The fight's realm's pictures (<see cref="UiSkin"/>): every picture of the HUD is looked for
+    /// in its folder first, the default set after.</summary>
+    public void SetSkin(UiSkin skin)
+    {
+        _skin = skin ?? UiSkin.Default;
+        _hpRing?.ApplySkin(_skin);
+        _bossBar?.ApplySkin(_skin);
+        _lives?.ApplySkin(_skin);
+        _ringBacking.Texture = _skin.Texture("ui_ring_backing");
+        _ultRing.TextureUnder = _skin.Texture("ui_ult_empty");
+        _ultRing.TextureProgress = _skin.Texture("ui_ult_fill");
+        Texture2D sweep = _skin.Texture("ui_cd_overlay");
+        foreach (TextureProgressBar overlay in _overlays) overlay.TextureProgress = sweep;
+        foreach (TextureRect badge in _badges) badge.Texture = _skin.Texture("skill_badge");
+        _itemRing.Texture = _skin.Texture("item_ring");
+        _genericShift = _skin.Texture("icon_shift");
+        _genericE = _skin.Texture("icon_skill_e");
+        if (_labelsOf != null) ShowSkillLabels(_labelsOf);
+        _itemPath = null;
+        SetHeldItem(_itemDefId, 0f, 0f);
+    }
+
+    /// <summary>The skin the HUD draws from now (checks).</summary>
+    public UiSkin Skin => _skin;
 
     public override void _Process(double delta)
     {
-        if (_player == null) return;
+        if (_player == null)
+        {
+            _hpText.Visible = false;
+            return;
+        }
 
         UpdateCooldownSlot(_shiftCd, _shiftCdLabel, _player.ShiftCooldown);
+        _hpText.Visible = DebugManager.Instance is { Enabled: true };
         UpdateCooldownSlot(_eCd, _eCdLabel, _player.ESkillCooldown);
         (int shots, int size) = _player.Magazine;
         _magazineLabel.Text = size > 0 ? new string('●', Mathf.Clamp(shots, 0, size)) + new string('○', Mathf.Max(0, size - shots)) : "";
     }
 
     /// <summary>A skill slot made readable (v0.16.11): a light badge behind the label (the labels are
-    /// black and grey, so they need a light ground on a dark HUD), the label inset in it, the
-    /// cooldown's seconds large, white and outlined over the dark sweep, and the slot's key above it —
-    /// asked of the InputMap, so a rebinding shows.</summary>
-    private static Label DressSkillSlot(Control slot, TextureRect icon, Label cd, string action)
+    /// black and grey, so they need a light ground on a dark HUD; the badge is the skin's
+    /// <c>skill_badge</c>), the label inset in it, the cooldown's seconds large, white and outlined over
+    /// the dark sweep, and the slot's key over it or <paramref name="beside"/> it — asked of the
+    /// InputMap, so a rebinding shows.</summary>
+    private static (Label Key, TextureRect Badge) DressSkillSlot(Control slot, TextureRect icon, Label cd, string action, bool beside)
     {
-        float side = slot.OffsetRight - slot.OffsetLeft;
-        var badge = new Panel { Name = "Badge", MouseFilter = Control.MouseFilterEnum.Ignore };
-        badge.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        int radius = Mathf.RoundToInt(side * 0.5f);
-        badge.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        var badge = new TextureRect
         {
-            BgColor = new Color(0.85f, 0.85f, 0.85f),
-            BorderColor = new Color(0.05f, 0.08f, 0.12f),
-            BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
-            CornerRadiusTopLeft = radius, CornerRadiusTopRight = radius, CornerRadiusBottomLeft = radius, CornerRadiusBottomRight = radius,
-            AntiAliasing = true,
-        });
+            Name = "Badge",
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+        };
+        badge.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         slot.AddChild(badge);
         slot.MoveChild(badge, 0);
         icon.OffsetLeft = 4f; icon.OffsetTop = 4f; icon.OffsetRight = -4f; icon.OffsetBottom = -4f;
         Mugshots.Smooth(icon);
+        StyleCooldown(cd);
+        return (KeyLabel(slot, action, beside), badge);
+    }
 
+    /// <summary>The held item's circle (F): always there (the owner, 2026-12-12: "player should always have a
+    /// circle about the holding item (if it doesn't have one, that remains empty, use a default pale
+    /// picture, but that circle still exists)"): the skin's <c>item_ring</c>, the item's own icon in it, or
+    /// the pale <c>item_empty</c>; its key beside it.</summary>
+    private void DressItemSlot()
+    {
+        _itemIcon = GetNode<TextureRect>("StatusCluster/ItemSlot/Icon");
+        _itemIcon.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+        _itemIcon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+        _itemIcon.OffsetLeft = 5f; _itemIcon.OffsetTop = 5f; _itemIcon.OffsetRight = -5f; _itemIcon.OffsetBottom = -5f;
+        Mugshots.Smooth(_itemIcon);
+        _itemRing = new TextureRect
+        {
+            Name = "Ring",
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+        };
+        _itemRing.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _itemSlot.AddChild(_itemRing);
+        _itemSlot.MoveChild(_itemRing, 0);
+        StyleCooldown(_itemCdLabel);
+        _itemKey = KeyLabel(_itemSlot, "use_item", beside: true);
+    }
+
+    private static void StyleCooldown(Label cd)
+    {
         cd.AddThemeFontSizeOverride("font_size", 20);
         cd.AddThemeColorOverride("font_color", Colors.White);
         cd.AddThemeColorOverride("font_outline_color", Colors.Black);
         cd.AddThemeConstantOverride("outline_size", 6);
+    }
 
+    private static Label KeyLabel(Control slot, string action, bool beside)
+    {
+        float side = slot.OffsetRight - slot.OffsetLeft;
         var key = new Label
         {
             Name = "KeyLabel",
             Text = KeyName(action),
             MouseFilter = Control.MouseFilterEnum.Ignore,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Position = new Vector2(-12f, -15f),
-            Size = new Vector2(side + 24f, 14f),
+            HorizontalAlignment = beside ? HorizontalAlignment.Left : HorizontalAlignment.Center,
+            Position = beside ? new Vector2(side + 2f, side / 2f - 8f) : new Vector2(-12f, -15f),
+            Size = beside ? new Vector2(40f, 16f) : new Vector2(side + 24f, 14f),
         };
-        key.AddThemeFontSizeOverride("font_size", 11);
+        key.AddThemeFontSizeOverride("font_size", beside ? 13 : 11);
         key.AddThemeColorOverride("font_color", Colors.White);
         key.AddThemeColorOverride("font_outline_color", Colors.Black);
         key.AddThemeConstantOverride("outline_size", 4);
@@ -289,16 +419,29 @@ public partial class Hud : CanvasLayer
         _switchIcon.SelfModulate = onCd ? new Color(0.35f, 0.35f, 0.35f, 1f) : Colors.White;
     }
 
-    /// <summary>Drive the existing F/item cooldown radial. Map-only or passive-only held items
-    /// remain visible but have no radial fill, making the equipped state legible in combat.</summary>
+    /// <summary>The held item's circle (F) and its cooldown sweep. The circle is always there: the item's
+    /// icon when one is held, the skin's pale picture when none is (the owner, 2026-12-12). Map-only or
+    /// passive-only held items show with no sweep, making the equipped state legible in combat.</summary>
     public void SetHeldItem(string defId, float remaining, float max)
     {
         bool held = !string.IsNullOrWhiteSpace(defId);
-        _itemSlot.Visible = held;
-        if (!held) return;
-        _itemSlot.TooltipText = $"{ItemCatalog.DisplayName(defId)} — F";
-        UpdateCooldownSlot(_itemCd, _itemCdLabel, (remaining, max));
+        string icon = held && ItemCatalog.TryGet(defId, out ItemDef def) ? def.IconPath : null;
+        string path = icon ?? _skin.PathOf("item_empty");
+        _itemSlot.Visible = true;
+        _itemDefId = defId;
+        if (path != _itemPath)
+        {
+            _itemPath = path;
+            _itemIcon.Texture = icon != null ? Mugshots.Load(icon) : _skin.Texture("item_empty");
+            _itemSlot.TooltipText = held ? $"{ItemCatalog.DisplayName(defId)} — F" : "No item held — F";
+        }
+        UpdateCooldownSlot(_itemCd, _itemCdLabel, held ? (remaining, max) : (0f, 0f));
     }
+
+    /// <summary>Read-only, for checks: the item circle shows, and the picture it shows.</summary>
+    public bool ItemSlotShown => _itemSlot.IsVisibleInTree();
+    public string ItemIconPath => _itemPath;
+    public string ItemKeyText => _itemKey?.Text ?? "";
 
     public void SetUltCharge(float cur, float max)
     {
@@ -324,30 +467,23 @@ public partial class Hud : CanvasLayer
         ShowSkillLabels(protagonistId);
     }
 
-    /// <summary>The portrait for the fighter and band in hand. Its own face for the band when
-    /// it has a set; else its one old face, flushing red as HP falls and grey when it is down;
-    /// else the generic mood face.</summary>
+    /// <summary>The portrait for the fighter and band in hand (<see cref="Mugshots.Portrait"/>).</summary>
     private void ShowPortrait()
     {
-        string own = Mugshots.FacePath(_portraitId, _portraitBand);
-        string single = own == null ? Mugshots.SingleFacePath(_portraitId) : null;
-        _portraitPath = own ?? single ?? MugshotTable.GenericPath(_portraitBand);
+        (string path, Color tint) = Mugshots.Portrait(_portraitId, _portraitBand);
+        _portraitPath = path;
         _mugshot.Texture = Mugshots.Load(_portraitPath);
-        _mugshot.SelfModulate = single == null ? Colors.White : _portraitBand switch
-        {
-            HpBand.Dead => new Color(0.35f, 0.35f, 0.38f),
-            HpBand.Critical => new Color(1f, 0.45f, 0.45f),
-            HpBand.Low => new Color(1f, 0.72f, 0.72f),
-            _ => Colors.White,
-        };
+        _mugshot.SelfModulate = tint;
     }
 
+    /// <summary>The fighter's HP, shield and temporary HP: on the ring round the portrait, and in numbers
+    /// over it in debug mode only.</summary>
     public void SetHp(float cur, float max, float shield = 0f, float tempHP = 0f)
     {
-        _hpBar.SetValues(cur, max, shield, tempHP);
+        _hpRing.SetValues(cur, max, shield, tempHP);
 
         float total = cur + shield + tempHP;
-        _hpLabel.Text = $"{Mathf.CeilToInt(total)} / {Mathf.CeilToInt(max)}";
+        _hpText.Text = $"{Mathf.CeilToInt(total)} / {Mathf.CeilToInt(max)}";
 
         // The portrait's mood follows normal HP — shield and tempHP are temporary buffers
         // that do not change the fighter's face.
@@ -357,8 +493,32 @@ public partial class Hud : CanvasLayer
         ShowPortrait();
     }
 
-    public void SetLives(int lives) => _livesLabel.Text = $"Lives: {lives}";
-    public void SetLivesVisible(bool visible) => _livesLabel.Visible = visible;
+    /// <summary>The lives left as hearts, top left: a full heart a life, an empty one a life lost.</summary>
+    public void SetLives(int remaining, int max) => _lives.SetLives(remaining, max);
+    public void SetLivesVisible(bool visible) => _lives.Visible = visible;
+
+    /// <summary>The boss bar, top middle (<see cref="BossBar"/>); null hides it. The toast moves under it
+    /// while it shows.</summary>
+    public void SetBossBar(BossBarState? state)
+    {
+        _bossBar.Show(state);
+        float top = _bossBar.Shown ? BossBarTop + BossBar.Height + 4f : ToastTop;
+        if (!Mathf.IsEqualApprox(_toastLabel.OffsetTop, top))
+        {
+            float height = _toastLabel.OffsetBottom - _toastLabel.OffsetTop;
+            _toastLabel.OffsetTop = top;
+            _toastLabel.OffsetBottom = top + height;
+        }
+    }
+
+    // ── Read-only, for checks ─────────────────────────────────────────────────────────────
+
+    public HpGauge HpRing => _hpRing;
+    public bool HpTextShown => _hpText.Visible;
+    public string HpText => _hpText.Text;
+    public LivesHearts Lives => _lives;
+    public BossBar Boss => _bossBar;
+    public float ToastTopNow => _toastLabel.OffsetTop;
 
     // ── Mission panel (G4) ────────────────────────────────────────────────────────────────
 

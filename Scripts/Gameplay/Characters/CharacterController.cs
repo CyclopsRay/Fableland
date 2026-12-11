@@ -108,8 +108,27 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		Controls = controls ?? (Side == CombatSide.Player ? PlayerControls.Instance : new VirtualPad());
 
 	/// <summary>Radius of the circle the other side's hit tests treat this body as
-	/// (KNOWLEDGE v0.1.5) — between the half-width and half-height of the 48×64 class shape.</summary>
-	public float HitRadius { get; protected set; } = Units.PlayerHeightPx * 0.45f;
+	/// (KNOWLEDGE v0.1.5) — between the half-width and half-height of the 48×64 class shape.
+	/// A body drawn larger (<see cref="SetBodyScale"/>) is a larger circle.</summary>
+	public float HitRadius { get => _hitRadius * BodyScale; protected set => _hitRadius = value; }
+	private float _hitRadius = Units.PlayerHeightPx * 0.45f;
+
+	/// <summary>How many times its scene's size this body is (1 for every protagonist). A boss in a
+	/// protagonist's body is drawn and stands larger (FOES.gdd §8.2): the whole node scales — the
+	/// picture, the collision box and every child — the way the boss crab does.</summary>
+	public float BodyScale { get; private set; } = 1f;
+
+	/// <summary>Grow (or shrink) this body to <paramref name="size"/> times its scene's size, its feet
+	/// where they stood. Its numbers do not change: reach, speed and every hit box a kit builds from
+	/// its file stay in metres. Call after it is placed (a boss: in <c>BeginFight</c>).</summary>
+	public void SetBodyScale(float size)
+	{
+		if (size <= 0f || Mathf.IsEqualApprox(size, BodyScale)) return;
+		Vector2 feet = Feet;
+		BodyScale = size;
+		Scale = Vector2.One * size;
+		GlobalPosition = feet - _feetOffset * size;
+	}
 
 	/// <summary>Every write passes the HP hold's gate (<c>CharacterController.Rewind.cs</c>,
 	/// <see cref="IHpHold"/>): while her ultimate holds this body's HP, a change is banked.</summary>
@@ -547,6 +566,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	private readonly Dictionary<string, int> _extraJumps = new();
 	private readonly Dictionary<string, float> _jumpHeightScales = new();
 	private readonly Dictionary<string, float> _moveSpeedScales = new();
+	private readonly Dictionary<string, float> _gaitScales = new();
 	private readonly Dictionary<string, float> _cooldownScales = new();
 	private readonly Dictionary<string, float> _reloadScales = new();
 	private readonly Dictionary<string, float> _placeAttackIntervalScales = new();
@@ -567,6 +587,11 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	public float JumpLaunchScale => Mathf.Sqrt(Mathf.Max(0f, JumpHeightScale));
 	/// <summary>Share of move speed that is left (walking, running, swimming).</summary>
 	public float MoveSpeedScale => ScaleOf(_moveSpeedScales);
+	/// <summary>Share of its own pace a body moves at under its own power — running, in the air, a soul's
+	/// flight — but not swimming, where the sea sets every body's pace (a slower swimmer could not rise
+	/// against its drop). A body's trait, not a rule of the place: a boss in a hero's body is heavier
+	/// (FOES.gdd §8.2, 0.6); every other body 1.</summary>
+	public float GaitScale => ScaleOf(_gaitScales);
 	/// <summary>Multiplier on every skill cooldown the kit starts (<see cref="ScaleCooldown"/>).</summary>
 	public float CooldownScale => ScaleOf(_cooldownScales);
 	/// <summary>Multiplier on the magazine's reload time.</summary>
@@ -581,6 +606,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	public void SetGravityScale(string source, float scale) => SetScale(_gravityScales, source, scale);
 	public void SetJumpHeightScale(string source, float scale) => SetScale(_jumpHeightScales, source, scale);
 	public void SetMoveSpeedScale(string source, float scale) => SetScale(_moveSpeedScales, source, scale);
+	public void SetGaitScale(string source, float scale) => SetScale(_gaitScales, source, scale);
 	public void SetCooldownScale(string source, float scale) => SetScale(_cooldownScales, source, scale);
 
 	// ── Crowd control a skill lays on this body (ICombatTarget; the Black Prison) ─────────
@@ -1015,7 +1041,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 
 		// Horizontal intent with momentum: accelerate toward the target, friction to stop.
 		// OnFire/Frozen only scale MoveSpeed — accel/friction are untouched.
-		float target = inputDir * MoveSpeed * _speedPenaltyMult * MoveMultiplier * MoveSpeedScale;
+		float target = inputDir * MoveSpeed * _speedPenaltyMult * MoveMultiplier * MoveSpeedScale * GaitScale;
 		float rate = Mathf.Abs(inputDir) > 0.01f ? (IsOnFloor() ? GroundAccel : AirAccel)
 												 : (IsOnFloor() ? GroundFriction : AirFriction);
 		_intentVel.X = Mathf.MoveToward(_intentVel.X, target, rate * dt);
@@ -1114,7 +1140,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 
 	// ── SoftVolumes: swimming ─────────────────────────────────────────────
 	/// <summary>The top of this body's head, in world space.</summary>
-	private Vector2 Crown => GlobalPosition + _crownOffset;
+	private Vector2 Crown => GlobalPosition + _crownOffset * BodyScale;
 
 	private float SwimVertical(float rise, float swimSpeed, float dt) =>
 		_softVolumes.SwimVertical(_intentVel.Y, rise, swimSpeed * _speedPenaltyMult, swimSpeed,
@@ -1804,7 +1830,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	public Vector2 FeedbackCenter => GlobalPosition;
 	public float FeedbackRadius => HitRadius;
 	/// <summary>Where this body's feet are, in world space (dust, landings).</summary>
-	public Vector2 Feet => GlobalPosition + _feetOffset;
+	public Vector2 Feet => GlobalPosition + _feetOffset * BodyScale;
 
 	/// <summary>True while hit-stop holds this body: it does not move and its animation
 	/// keeps its frame; every clock and every button still runs.</summary>

@@ -2,6 +2,30 @@
 
 Part of the `fableland-hud-ui` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The boss bar and the HP ring — five caveats (v0.19.1, the `realm-bosses` session: the owner's HUD sketch)
+
+- **An event raised before the display moves hands its listeners the old display.** Symptom: the boss bar's sparks flew
+  from the bar's two ends, not from where the HP now ended: `HpGauge.Struck` was raised before `Refresh()`, and
+  `BossBar.OnStruck` read the fill's edges, still full. Rule: raise a "this changed" event after the state and its
+  drawing have both moved. HudCheck checks where the sparks are born, and a mutant with the old order fails it. Why:
+  a listener reads the gauge's public state, not the event's arguments, and nothing warns that the state is stale.
+- **A layer that ends exactly where the layer over it ends still shows at the edge.** Symptom: a faint pale sliver at
+  the HP ring's edge when the chip, shield and temporary-HP layers were all at the HP's share. Rule: hide a layer that
+  adds nothing: the chip only while it chips, the shield and temporary HP only above 0.01 HP. Why: two
+  TextureProgressBars that end at the same angle blend their anti-aliased edges, and the lower colour bleeds through.
+- **A TextureProgressBar holding a share needs `Step = 0`** (designed in). Rule: a Range rounds its value to whole steps,
+  and its default step is 1. So a 0–1 share shows only 0 or 1 unless the step is 0. Why: nothing warns, and the bar
+  simply looks full or empty.
+- **A fill picture from a skin is stretched to its control** (designed in). Rule: set `NinePatchStretch` on every
+  TextureProgressBar and size its control in the scene. A realm's picture of another size then fills the same place
+  (`Docs/HUD.gdd` §5). Why: without it, the bar draws each texture at its own size from the control's corner.
+- **A Label is as tall as its font, not its offsets.** Symptom: HudCheck's layout test failed: the boss bar's item
+  circle overlapped the mission's `TimerLabel` by 1 px. The scene ends the label at y 78, but its rect reaches y 84.
+  Rule: lay out against the live node's `GetGlobalRect()` and let a layout check measure it. Here the boss bar moved
+  down to y 76 (`Hud.BossBarTop`). Why: a Control's minimum size beats its offsets, and a font sets a label's.
+- *Historical:* the `HpBlockBar` caveats below (v0.6.7) describe the old top-left HP bar, which v0.19.1 removed. The
+  player's HP is now the ring round the portrait (`HpGauge`).
+
 ### The HUD's skill slots — two caveats (v0.16.11, the owner's v0.17 brief: "we cannot see the skill label, and the CD number is also gone")
 - **Godot's SVG import draws no text elements.** Symptom: the HUD's E slot was a plain brown disc — its icon spelled
   "E" with an SVG text element, which ThorVG leaves out; the Shift slot was a generic ▶| glyph. Rule: an icon or a label

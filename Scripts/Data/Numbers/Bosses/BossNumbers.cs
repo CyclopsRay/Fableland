@@ -25,6 +25,13 @@ public sealed class BossBlock : IValidated
     public required float UltRingPerDamage { get; init; }
     /// <summary>How often its brain decides: its reaction time.</summary>
     public required float DecisionSec { get; init; }
+    /// <summary>How many times its kit's body it is drawn and stands (FOES.gdd §8.2): a boss in a
+    /// protagonist's body is larger than the player; one drawn as a boss keeps 1.</summary>
+    public required float SizeScale { get; init; }
+    /// <summary>× its kit's own pace — running, in the air, a soul's flight; not swimming, the sea's
+    /// (<c>CharacterController.GaitScale</c>): a boss in a protagonist's body is slower than every
+    /// protagonist, so the player can step away and strike back (FOES.gdd §8.2).</summary>
+    public required float GaitScale { get; init; }
 
     public IEnumerable<string> Validate()
     {
@@ -32,6 +39,8 @@ public sealed class BossBlock : IValidated
         if (DamageScale <= 0f) yield return $"boss.damageScale {DamageScale} must be above 0";
         if (CooldownScale <= 0f) yield return $"boss.cooldownScale {CooldownScale} must be above 0";
         if (DecisionSec <= 0f) yield return $"boss.decisionSec {DecisionSec} must be above 0";
+        if (SizeScale < 0.5f || SizeScale > 3f) yield return $"boss.sizeScale {SizeScale} must be within [0.5, 3]";
+        if (GaitScale <= 0f || GaitScale > 2f) yield return $"boss.gaitScale {GaitScale} must be within (0, 2]";
     }
 }
 

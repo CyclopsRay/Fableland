@@ -17,6 +17,7 @@ When two docs could own a rule, the table below decides; the *other* doc links t
 | `NODES.gdd` | What happens *inside* nodes: mission types & scaling, shelters (Blessed/Mundane, traders, jousting, Rest/Sharpen/Wish), ?-events, day cycle & **day-end resolution order**, team/party rules, run goal & fail states, run-performance tracking |
 | `Gameplay.gdd` | Player-facing gameplay systems that span nodes: ATK/DEF/Vamp stat model, switch-protagonist & landing effects, jousting, trading, planting UI, universal time limits — links to `NODES.gdd` §4 for per-node semantics (which owns the mission/scaling tables) |
 | `FOES.gdd` | Foe types, base stats, 8-level day scaling, sight/aggro FSM, evolution, skills, loot hooks, arena cap, bosses (TBD) |
+| `HUD.gdd` | The fight's HUD: layout, the status cluster (portrait, HP ring, skills, item circle), the boss bar and its blow effects, the hearts, realm UI skins and their picture names |
 | `ITEMS.gdd` | Wonder items: slots, acquisition, anatomy, both cooldown axes, tags (`Perishable/Convertible/Plantable/Possession/Eternal`), lifecycle archetypes, catalog |
 | `<Character>.gdd` (one per playable) | Full kit: overview/HP, passive, BA/Shift/E/Ult, movement, leveling, design + implementation notes, image prompts |
 | Plantation GDD (**to be written**) | Plantation slots, watering, growth, harvest, inheritance rolls |

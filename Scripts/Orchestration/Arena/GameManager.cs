@@ -191,6 +191,7 @@ public partial class GameManager : Node2D
     // Flow cues (Docs/Feedback.gdd §6): what the arena tells the cue bus about itself.
     private string _mapWorld = "";       // the world the authored map was built for; "" if unknown
     private string _mapMedium = "";      // what that map is drawn and scored in: its realm's medium, else its world
+    private string _mapRealm;            // the realm (tile set) that map belongs to; null if unknown — the HUD's skin
     private int _countdownShown = -1;    // the last whole second the countdown raised a tick for
     private int _timeCueShown = -1;      // the last whole second of the mission clock a cue was raised for
 
@@ -506,6 +507,7 @@ public partial class GameManager : Node2D
         // district — the Kingdom of Horror's castle plays the Hollow Castle's theme), any other
         // map its world's. Asked of the table, never of an id (T00).
         string realm = MapRealm.Of(document, _mapWorld);
+        _mapRealm = realm;
         _mapMedium = realm != null && TileSets.TryGet(realm, out TileSets.Info realmInfo) && !string.IsNullOrEmpty(realmInfo.Medium)
             ? realmInfo.Medium : _mapWorld;
 
@@ -654,13 +656,15 @@ public partial class GameManager : Node2D
             _itemRuntime = new ItemRuntime(_player, _protagonist);
             BindPossessions(rs);
             ApplyMushroomDay(rs);
-            _hud.SetLivesVisible(false);       // permadeath in a run — lives don't apply (NODES §2.2)
+            // Permadeath in a run (NODES §2.2): one life, one heart.
+            _hud.SetLives(1, 1);
+            _hud.SetLivesVisible(true);
             UpdateNextMugshot();
         }
         else
         {
             _hud.SetLivesVisible(true);
-            _hud.SetLives(_player.LivesRemaining);
+            _hud.SetLives(_player.LivesRemaining, _player.MaxLives);
         }
         PushItemHud();
     }
@@ -976,6 +980,8 @@ public partial class GameManager : Node2D
 
     private void SetupHud()
     {
+        // The realm's own HUD pictures first, then its world's main realm's, then the default (Docs/HUD.gdd §5).
+        _hud.SetSkin(new UiSkin(_mapRealm, TileSets.ForWorldAbbr(_mapWorld)));
         string title = $"{FoeStats.DifficultyName(FoeLevel)} {MissionTable.DifficultyName(_nodeLevel)} — {MissionName(_missionType)}";
         _hud.SetMissionTitle(title);
         // The rules of this place: listed for the whole fight, and the first said once as the
@@ -1134,6 +1140,7 @@ public partial class GameManager : Node2D
         }
         _hud.SetSecondaryBar(_mission.HasSecondaryBar, _mission.SecondaryValue, _mission.SecondaryMax, _mission.SecondaryLabel);
         _hud.SetSecondaryNotch(_mission.HasSecondaryBar ? _mission.SecondaryNotch : 0f);
+        _hud.SetBossBar(_mission.BossBar);
         _hud.ShowRewardChoice(_mission.NeedsRewardChoice);
         string said = _mission.ConsumeAnnouncement();
         if (!string.IsNullOrEmpty(said)) _hud.ShowToast(said, 3.5f);
@@ -1331,6 +1338,7 @@ public partial class GameManager : Node2D
         if (_hasRun)
         {
             WriteBackHp();   // CurrentHP is already 0 here, so this writes back ~0
+            _hud.SetLives(0, 1);
             // A zone-6 mini-boss beats you without ending the run (Docs/Zone6.gdd §3): the fight
             // is lost, the run goes on — resolved as a failed mission, which RunState turns
             // into the variant's penalty and a battle team on at least a quarter of its HP.
@@ -1354,7 +1362,7 @@ public partial class GameManager : Node2D
         }
 
         // Debug fallback: the old lives/respawn/restart loop.
-        _hud.SetLives(_player.LivesRemaining);
+        _hud.SetLives(_player.LivesRemaining, _player.MaxLives);
         if (_player.LivesRemaining <= 0)
         {
             RaiseFlow("run.over", "death");

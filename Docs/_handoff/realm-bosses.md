@@ -6,9 +6,10 @@ owner's rule of v0.11.0). Four heroes with a home have full kits and no boss: Po
 Cleopastar (SL), Sifu Pangda (BM) and Pixolotl (TF). The Deserted and the Palace of LOOING have no hero
 and keep the stand-in.
 
-**State: built as v0.19.0 on the owner's "Yes, as proposed" (2026-12-11), committed on
-`claude/sad-goldstine-d02ccc`; not merged into `main` and not pushed, which waits for the owner's word.**
-What was built and measured is §4; the proposal (§1–§3) is kept as it was answered. Read before writing it: `FOES.gdd` §8,
+**State: built as v0.19.0 on the owner's "Yes, as proposed" (2026-12-11), and v0.19.1 on their next message
+(bigger, slower bosses and the new HUD, §5), both committed on `claude/sad-goldstine-d02ccc`; not merged into `main`
+and not pushed, which waits for the owner's word.** What was built and measured is §4 and §5, the owner's open
+choices §6; the proposal (§1–§3) is kept as it was answered. Read before writing it: `FOES.gdd` §8,
 `Scripts/Bosses/` (`BossFighter`, `BossBrain`, `BossPumpKing`), `Data/Balance/Bosses/PumpKing.json`,
 `BossTable.cs`, the four heroes' GDDs and files, `VanillaKingdomMaps.gdd` B1 and B2.
 
@@ -208,3 +209,71 @@ Wall: the player's Pomegraknight left, BOSS Pomegraknight right under the red ma
   tornado. As designed ("Blush is her power window"); the owner may want it otherwise once they play it.
 - **Next heroes, one at a time, by the same rule:** Sifu Pangda (BM), Cleopastar (SL), Pixolotl (TF). Each needs its
   notch named first.
+
+## 5. Built: v0.19.1 (2026-12-12) — bigger, slower bosses and the new HUD
+
+The owner's message after v0.19.0, with a hand-drawn sketch of the HUD (quoted whole in `Docs/HUD.gdd`):
+
+> 1 The BOSS usually looks bigger than the normal player, and move slower, so we can give player a chance to fight
+> back. 2. The BOSS needs a HP bar on the top middle of the game, and it doesn't show the HP unless in DBG mode. […]
+
+**Bigger and slower** (`FOES.gdd` §8.2). Every boss in a hero's body (BOSS PumpKing, BOSS Pomegraknight, and zone 6's
+nine on the stand-in) is fielded at **1.5 ×** its body, 3 m, as tall as zone 6's bosses drawn as bosses, and runs at
+**0.6** of its kit's pace: BOSS PumpKing 4.8 m/s, BOSS Pomegraknight 6 m/s, slower than every protagonist (the slowest,
+Sifu Pangda, runs 6.5 m/s).
+- Two new keys in every boss file's `boss` block, `sizeScale` and `gaitScale` (validated: [0.5, 3] and (0, 2]); the
+  hero-bodied bosses' files carry the owner's rule in a `_noteSize`.
+- `CharacterController.SetBodyScale` grows the whole node where it stands: its feet stay put, every child (sprite,
+  shapes, fire point, hit boxes) scales, and `HitRadius`, `Feet` and the crown scale with it. Numbers stay in metres:
+  her slash still reaches 4.06 m.
+- The pace is a new body trait, `GaitScale` (running, in the air, a soul's flight), not `MoveSpeedScale`: a fighter's
+  swim speed is its move speed, and at 0.6 of it a boss holding Up in the sea still sank (0.36 m/s down). Swimming is the sea's pace for every body.
+- `BossSenses` gained `Feet`, `TargetFeet` and `Rise` (feet to feet): her jump and drop rules read heights feet to
+  feet, since a larger body's centre stands higher over the same floor.
+- **Her stall rule** (`brain.stallSec` 0.4, `brain.stallMoveM` 0.25): running at the player, if her feet have moved
+  less than 0.25 m across in 0.4 s she jumps. At 1.5 × she landed on the gazebo's finial in the Royal Garden (the
+  spike on top of its dome's one-way roof) and pushed against it for the rest of the fight; it is no wall, so the old
+  rule ("a step that stops her": `IsOnWall`) never fired.
+- The bosses drawn as bosses (the Ferryman, Asura, Māra: their own kits) keep their own size and pace.
+
+**The HUD** (`Docs/HUD.gdd`, the owner's sketch):
+- The boss bar, top middle: the boss's face in the middle, changing at the protagonists' HP thresholds; its HP grows
+  out to both ends and shrinks back to the middle; the item it holds in a circle over its face; numbers only in debug
+  mode. A blow leaves a pale chip over the HP lost, which then drains; the bar shakes, the face flinches, sparks fly
+  from both ends of what is left. A defeat fades it.
+- The player's HP is a ring round the portrait (outside the ult ring); the old top-left bar (`HpBlockBar`) is gone.
+  The HP in numbers only in debug mode.
+- The item circle (F) is always there, the pale `item_empty` when nothing is held.
+- The lives as hearts, top left.
+- Every HUD picture comes from the fight's realm's folder first, then its world's main realm's, then the default set
+  (`UiSkin`); 18 new default SVGs in `Assets/Sprites/UI/`.
+- The boss mission feeds the bar through `Mission.BossBar` (`BossBarState`) and no longer through the secondary bar.
+
+**Checks (all green on the final build):**
+- **HudCheck: OK (124 checks, was 35)**: the skin rule, the ring and its chip, the numbers in debug mode only, the item
+  circle, the hearts, the boss bar (faces, blow, shell, lock, fade), the layout. A mutant raising the blow before the
+  fills move (sparks at the bar's ends: the first build's bug) fails it.
+- **BossFightCheck: OK (615 checks, was 547)**: a new probe fields all 14 bosses and measures each one's size, feet,
+  pace (4.8 / 6.0 m/s for the hero-bodied, 10 / 10 / 3 for the Ferryman, Asura and Māra) and her hit radius against
+  the hero's. The probes that moved a fielded boss now place and measure its feet (`StandAt`): placed by its centre at a
+  2 m body's height, a 3 m body's feet start inside a one-way ledge and fall through it. Her lines now: reaches a
+  player 12 m off in 1.3 s; onto a 5 m ledge in 1.7 s, down in 0.4 s; set 5 m off mid-spin she closes to 0.2 m; on her
+  arenas she first hurts a player at the spawn after 6.2 s (the Castle Sea Wall) and 10.6 s (the Royal Garden).
+  Without the stall rule the Royal Garden fight fails.
+- **RunWalkCheck: OK (2076)**, reading the boss bar where it read the secondary bar. **FlowCheck: OK (100).**
+  **BalanceCheck: OK (233). DictionaryCheck: PASS (2705). KhMapsCheck: OK (3391).** `dotnet build`: 0 warnings.
+
+**Pictures** (sent to the owner): `realm-bosses/v0191_boss_size_and_hud.png` (the Castle Sea Wall: the player left,
+BOSS Pomegraknight half again as tall on the right, the whole new HUD), `v0191_boss_bar_blow.png` (a blow on her bar),
+`v0191_debug_numbers.png` (debug mode), `v0191_status_clusters.png` (the five protagonists' clusters) and
+`v0191_boss_bar_closeup.png`. The shot tool's new `--hurt-boss` strikes her a fifth of her HP every 1.5 s and saves
+each blow.
+
+## 6. The owner's open choices after v0.19.1
+
+- **The Ferryman and Asura run 10 m/s.** They are drawn as bosses (their own kits) and kept their own pace. The rule "bosses move slower" would slow them too: say so and their files get a `gaitScale`.
+- **Hearts in a run.** A run has no lives (a fall ends it), so the hearts show one heart, which empties when the player
+  falls. Hide them in a run instead?
+- **The bosses without a hero's faces** (zone 6's, the placeholder crab) wear the generic mood faces on the bar until
+  theirs are drawn.
+- **The Switch slot** is not in the sketch; it is kept, past F.

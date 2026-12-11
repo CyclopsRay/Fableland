@@ -290,23 +290,22 @@ public partial class BossFightCheck
         for (int i = 0; i < 60 * 5 && up < 0; i++)
         {
             await Ticks(1);
-            if (boss.IsOnFloor() && Mathf.Abs(boss.GlobalPosition.Y - player.GlobalPosition.Y) < Units.Px(0.5f)) up = i + 1;
+            if (boss.IsOnFloor() && Mathf.Abs(boss.Feet.Y - ledgeTop) < Units.Px(0.5f)) up = i + 1;
         }
-        Expect(up >= 0, $"her rules: a player on a ledge 5 m up, she never got onto it (she stands {M(player.GlobalPosition.Y - boss.GlobalPosition.Y)} m below it)");
+        Expect(up >= 0, $"her rules: a player on a ledge 5 m up, she never got onto it (her feet are {M(boss.Feet.Y - ledgeTop)} m below it)");
 
         // Down: the player on the floor just beside the ledge's middle, she on the ledge.
         player.GlobalPosition = new Vector2(ledgeX - Units.Px(1f), FloorY - 32f * Dp);
         player.Velocity = Vector2.Zero;
-        boss.GlobalPosition = new Vector2(ledgeX, ledgeTop - 32f * Dp);
-        boss.Velocity = Vector2.Zero;
+        StandAt(boss, new Vector2(ledgeX, ledgeTop));   // her feet on its top: set lower, she would fall through on her own
         await Ticks(10);
         int down = -1;
         for (int i = 0; i < 60 * 4 && down < 0; i++)
         {
             await Ticks(1);
-            if (boss.IsOnFloor() && boss.GlobalPosition.Y > FloorY - Units.Px(1.5f)) down = i + 1;
+            if (boss.IsOnFloor() && boss.Feet.Y > FloorY - Units.Px(0.5f)) down = i + 1;
         }
-        Expect(down >= 0, $"her rules: standing on a one-way ledge with the player below her, she never dropped through it (she is {M(FloorY - boss.GlobalPosition.Y)} m over the floor)");
+        Expect(down >= 0, $"her rules: standing on a one-way ledge with the player below her, she never dropped through it (her feet are {M(FloorY - boss.Feet.Y)} m over the floor)");
         GD.Print($"  boss     her ledges     onto a ledge 5 m up in {up * Tick:0.0} s · down through it to a player below in {down * Tick:0.0} s");
         await Strike(stage);
     }

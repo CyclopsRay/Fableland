@@ -19,6 +19,24 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### Bigger, slower bosses — three caveats (v0.19.1, the `realm-bosses` session: the owner's "bigger and slower")
+
+- **A probe that places or measures a scaled boss works by its feet.** Symptom: three ledge probes failed when bosses
+  became 1.5 × (PumpKing's one-way ledge, and both of hers). They placed and compared centres, and a 3 m body's centre
+  stands 0.5 m higher over the same floor. Placed by its centre at a 2 m body's height, its feet started inside a
+  one-way ledge and it fell through. Rule: place with `StandAt(body, feet)` and measure `body.Feet`. A brain reads heights
+  feet to feet (`BossSenses.Feet`, `TargetFeet`, `Rise`). Why: `GlobalPosition` is the body's centre, and only `Feet`
+  and `Crown` follow `BodyScale`.
+- **Slowing a body's move speed also slows its swimming.** Symptom: BossFightCheck's swim probe failed: a boss at 0.6 of
+  its move speed held Up in the sea and still sank, 0.36 m/s. Rule: a boss's slower pace is `GaitScale` (running, the
+  air, a soul's flight). Swimming does not read it. Keep `MoveSpeedScale` for what should slow every way of moving.
+  Why: `swimSpeed` is `MoveSpeed × MoveMultiplier × MoveSpeedScale`, and the sea's drop does not scale with it.
+- **A bigger body finds snags in the art that a smaller one passed.** Symptom: her Royal Garden fight failed. At 1.5 ×
+  she landed on the gazebo's finial (the spike on top of its dome's one-way roof) and pushed right for 18 s. It is
+  not a wall, so her "a step stops her" jump (`IsOnWall`) never fired. Rule: a chasing brain also jumps when its feet
+  have hardly moved across while it runs (her `brain.stallSec` 0.4 s, `stallMoveM` 0.25 m), whatever stops it. Why:
+  object colliders follow their pictures, with spikes and lips that no greybox has, and a new size meets new ones.
+
 ### BOSS Pomegraknight — two caveats (v0.19.0, the `realm-bosses` session)
 
 - **A rule about the target's height needs a bound across.** Symptom: in the pictures of her fight on the Royal Garden,
