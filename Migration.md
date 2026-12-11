@@ -9,6 +9,17 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.18.2** — **KNOWLEDGE.md by topic** (2026-12-11; a side session of the `gamedev-agent-skills` session; the owner,
+  on the split page: "Approved"). `KNOWLEDGE.md` keeps only its Conventions, the core every session still reads (19 KB,
+  word for word but three pointers that said "below"). Its 1,069 caveat bullets in 338 sections moved word for word into
+  seventeen project skills, `.claude/skills/fableland-*/`, which load when a task touches their topic; the six biggest
+  topics spread over two or three `references/` files by sub-topic. 27 sections that mixed topics are split bullet by
+  bullet, each part under its own title with a line naming the skills that hold the rest. `Tools/knowledge/`: the topic
+  map, the one-time splitter and `check_split.py`, the proof that every old bullet sits in exactly one topic file under
+  its section's title (it fails on five deliberate breakages). The bug-fix and reading rules in `CLAUDE.md`, `AGENTS.md`,
+  `00`/`20`/`40`/`60`, `T20` and `HANDOFF.md` §5 point at the topic skills; old "KNOWLEDGE v0.x.y" citations stay and
+  resolve by `grep -rn 'v0.x.y' .claude/skills/`. `.gitignore` lets `.claude/skills/` in, in the same three lines as
+  v0.18.1. No game code change.
 - **0.18.0** — **Liquids, lava first: finalized** (2026-12-11; the `liquids` session; the owner on the polished look:
   "定稿"). The series v0.17.29–v0.17.31 built the liquids, and this closes it. Design `Docs/Liquids.gdd`, record
   `Docs/_handoff/liquids.md`.

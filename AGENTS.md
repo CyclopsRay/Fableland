@@ -5,9 +5,11 @@ playable vertical slice stars **Pomegraknight**. Full plan, controls, and file m
 live in `Migration.md` (see §0 for the delivered prototype).
 
 ## Read first — every session
-- **`KNOWLEDGE.md`** — engineering conventions AND a running list of Godot/C# caveats
-  learned from past bugs. **Read it before writing or changing code** so you don't repeat
-  a mistake we've already hit and fixed.
+- **`KNOWLEDGE.md`** — the engineering conventions, the always-read core. **Read it before
+  writing or changing code.** The caveats learned from past bugs live, since v0.18.2, in
+  seventeen topic skills under `.claude/skills/fableland-*/`, listed at its end: load the ones
+  your task touches (plain Markdown: each `SKILL.md` names its topic's files) so you don't repeat a mistake we've already hit and fixed.
+  A cited "KNOWLEDGE v0.x.y" is found by its tag: `grep -rn 'v0.x.y' .claude/skills/`.
 - `Migration.md` §0 — what's built, how to run (Godot 4.7 .NET, F5 → `Scenes/Arena.tscn`),
   controls, and how each simplification maps to the full port.
 - **`Docs/Instructions/00-OVERVIEW.md`** — the studio operating manual: roadmap, golden
@@ -28,9 +30,11 @@ live in `Migration.md` (see §0 for the delivered prototype).
   (`WaterFx`). Read it before turning a concept into tiles or a map.
 
 ## Mandatory workflow
-- **After fixing ANY bug, add a caveat to `KNOWLEDGE.md`** (symptom → rule → why) under
-  "Caveats / gotchas", tagged with the version. This is how future chats avoid re-making
-  the same mistake — do not skip it.
+- **After fixing ANY bug, add a caveat to its topic skill** (symptom → rule → why): a `###`
+  section tagged with the version, at the top of the matching file in
+  `.claude/skills/fableland-<topic>/` (its `SKILL.md` says which file holds what; the topics are
+  listed at the end of `KNOWLEDGE.md`, and a caveat that fits none starts a new topic skill).
+  This is how future chats avoid re-making the same mistake — do not skip it.
 - **Versioning:** bump the patch (+0.0.1) on **every commit**. Keep these three in sync:
   `Scripts/Foundation/GameVersion.cs`, the repo-root `VERSION` file, and the HUD `VersionLabel` in
   `Scenes/Hud.tscn`. The version renders top-left in-game.

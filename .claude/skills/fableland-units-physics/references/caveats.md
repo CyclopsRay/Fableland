@@ -1,0 +1,252 @@
+# Units and body physics: Fableland caveats
+
+Part of the `fableland-units-physics` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
+
+### PumpKing's round 2 — six caveats (v0.15.10, the `pumpking` session, landed; the owner's review answers)
+> Part of a mixed section: the rest of its caveats are in `fableland-animation`, `fableland-foes-bosses`, `fableland-headless-checks`, `fableland-kits-combat`.
+
+- **A stiff spring stepped once per rendered frame rings headless (PumpKing's head).** The head's lag
+  never settled in the anim check. Integrate a stiff spring in fixed sub-steps (1/240 s) of the body's
+  act-delta: headless, one rendered frame can stand for several physics ticks (v0.12.30's caveat),
+  and ω·dt > 1 rings an explicit step.
+
+### The v0.15 review — six caveats (v0.15.8, the integrator, from two read-only reviews of v0.15.2–v0.15.5)
+> Part of a mixed section: the rest of its caveats are in `fableland-feedback-vfx-audio`, `fableland-headless-checks`, `fableland-kits-combat`.
+
+- **A body that moves itself outside the base tick must empty the base's velocity channels.**
+  - *Symptom (found by reading):* PumpKing's Soul Form writes `Velocity` itself and never runs the
+    base tick, so `_intentVel` / `_externalVel` stood still under it and kept collecting
+    `AddImpulse` (which has no invincibility gate). A jump cast into Shift launched him 3.7 m when
+    the soul ended; ten tsunami pushes taken as a soul threw him 26 m; a Tab mid-soul handed the
+    same to the incoming body (`InheritVelocityFrom`).
+  - *Rule:* such a state empties both channels when it starts, on each of its ticks and when it
+    ends (`PumpKing.ForgetBaseMotion`), and drops the soft-volume current the base tick last set
+    (`SoftVolumeFlowSource`, now protected). `ProbeSoulKeepsNoMomentum` fails by name without it.
+  - *Why:* v0.15.3 made Shift instant and invincible, so its intended uses are the triggers.
+
+### Cleopastar's v0.15 pass — seven caveats (v0.15.5, the `cleo` session, landed)
+> Part of a mixed section: the rest of its caveats are in `fableland-feedback-vfx-audio`, `fableland-headless-checks`, `fableland-kits-combat`, `fableland-sub-realms`.
+
+- **"No gravity" is no acceleration, not no motion.** A passive body (a foe) in a zero-gravity
+  medium keeps the velocity it brought in (the passive rule only caps it). Test the change in
+  velocity, and give a void enough drag that a stroke or a blow settles.
+
+### Map objects (format 4) — six caveats from building phase 1 (v0.14.2, the `map-objects` session's branch, landed)
+> Part of a mixed section: the rest of its caveats are in `fableland-godot-csharp`, `fableland-maps`.
+
+- **A flat-bottomed body stands on a dome's shoulder.** Symptom: Pomegraknight dropped centred on a
+  2.5 m dome's 60° flank stayed up. Rule: his collider is a 1.5 m box whose inner corner touches
+  first, where the dome is flatter than 45°, so a dome slides a body off only beyond its 45° line
+  by half a body width; probe a flank with the body's leading corner over the steep point. Why: the
+  floor test is the contact normal's angle, and a box touches with its corner.
+- **A cone's tip is a perch.** A drop on the steepest point beside a 17 px flat apex rests on it;
+  probe a third of the way down a flank.
+
+### A typed pixel number is a unit bug waiting for the next change of scale (v0.12.23, scale-64)
+- **Symptom:** after `PixelsPerMeter` went from 32 to 64, a fighter ran at half speed, foes
+  reached half as far, the tornado's box was a quarter of its area, a boss check's fighters
+  stood half a metre into the floor — everywhere a number had been typed (`MoveSpeed = 320f`,
+  `new Vector2(0f, -28f)`, `FloorY - 32f`) instead of derived.
+- **Rule:** in world code write metres (`Units.Px(10f)`) or, for something sized for the eye,
+  design pixels (`Units.ViewPx(3f)`). In a check's stage write `3000f * Dp`
+  (`Dp = Units.WorldPerViewPixel`) or metres. `Tools/scale64/px_literals.py` rewrites a list
+  of file:line numbers exactly (the value in metres is what it was).
+- **Why:** about 290 numbers in world code and 490 in six checks' stages had to be found by
+  sweep, by failing checks and by comparing captures. The checks found the ones that play; only the captures found the ones
+  that are merely drawn.
+
+### A camera's zoom makes "the viewport's size" the wrong number in the world (v0.12.23, scale-64)
+- **Symptom:** with the camera at zoom 0.5 a room's camera limits left half the room out, the
+  effects' off-screen cull and ambient box covered a quarter of the screen.
+- **Rule:** world code that needs "one screen" asks `Units.ViewSize(viewportSize)` (or
+  inverts the canvas transform, as `VfxDirector.ViewRect` does); `Camera2D.Offset` and
+  limits are world pixels; a HUD on a canvas layer never sees any of it.
+- **Why:** `GetViewportRect()` is in design pixels; the world is seen through the zoom.
+
+### A converter must leave a mark, and must never be run over the whole tree twice (v0.12.23, scale-64)
+- **Rule:** a map has its `Version`, a sidecar `"cellMeters": 1`, a scene
+  `metadata/pixels_per_meter = 64` on its root; `scale64.py incoming <base> <branch>`
+  converts exactly what a branch brought. A scene made after the change has no mark and
+  needs none.
+- **Why:** a scene has no version, and doubling one twice is silent.
+
+### Draw placeholder detail in metres, not as shares of a gameplay radius (v0.12.13, the Black Prison; caught before it ran)
+- **Symptom it would have had:** the prison's radius went from 3 m to 19.1 m. Its thorns
+  (r × 0.2), houses (r × 0.34), vines and the recast's mouth (r × 0.75 — a 14 m grin) were
+  all shares of the radius and would have grown six-fold; the thorns' base was an angle, so it
+  widened too.
+- **Rule:** size a drawing's details in metres (`Units.Px(...)`); let only *counts* follow the
+  radius (thorns every 0.5 m of rim, dashes every metre, segments by circumference). Anything
+  that belongs to a smaller gameplay shape (the mouth, the vines over the pumpkins' heart) is
+  drawn from that shape (`BlackPrison.Heart`), not from the outer one.
+- **Why:** gameplay radii are retuned by design; a placeholder keyed to them changes its look
+  without anyone touching it.
+
+### One stream laid as several tiles pushed twice as hard at every joint (v0.11.1 fix; shipped in v0.10.9)
+- **Symptom (found while writing a probe stage, then measured):** a bubble column is a
+  stack of `softvolume.ln_bubbles` tiles and a waterfall a stack of `bm_waterfall`; each
+  placed tile is its own `SoftVolume`. `SoftVolumeSet` summed the `Flow` of every volume a
+  body overlaps — and a body across the joint of two tiles overlaps both. Riding up a
+  column whose lift is 4 m/s, the body did **11 m/s** for the ticks it straddled a joint
+  (2 × 7 up, less the 3 m/s sink); by the same sum a waterfall carried 28 m/s there instead
+  of 14. v0.10.9's probe measured each carrier inside a single tile, so it never saw a joint.
+- **Rule:** an identical carry counts once (`SoftVolumeSet.AlreadyCarrying`): tiles of one
+  kind and flip have bit-identical `Flow`, so equality identifies "the same stream"; two
+  different streams that cross still add. The probe now rides a body across a joint and
+  compares the fastest single tick with the speed inside one tile. **When a thing is
+  authored as repeated tiles, test it across a seam, not inside one tile.**
+- **Why:** the per-tile volume is an authoring unit, not a physical one. Summing is right
+  for different things and wrong for pieces of one thing; media never had the problem
+  because they combine strictest-first, where two equal volumes are idempotent.
+
+### A repeatable impulse is a speed — report the rate, not the single press (v0.11.1, swimming)
+- **Symptom (found by arithmetic when the owner asked about swimming up; it had shipped):**
+  in water a jump was documented as "a 3.4 m stroke, repeatable" — jumps refresh inside any
+  medium and the cooldown is 0.3 s. Nobody divided: 3 m every 0.32 s is **about 10 m/s**
+  upward by tapping Space, in a sea whose swimming speed is 5.5 and where running on land
+  is 10. The probe asserted the height of one stroke and was green, and the number the
+  owner was shown ("3.4 m") hid what the mechanic does.
+- **Rule:** for anything a player can repeat, measure and report the **rate** (effect per
+  press ÷ the shortest gap between presses), next to every sustained way of doing the same
+  thing. The probe taps Jump every other tick, counts the launches against what the
+  cooldown allows, and prints `sea climb  holding Up 2.5 m/s · tapping Jump 10.0 m/s · both
+  10.7 m/s`. Whether that ratio is right is the owner's decision — a first cut of the
+  swimming work removed jumping inside volumes for this reason and the owner put it back, wanting both
+  ways; the cooldown is the knob (TBD #35) — but it must be decided on the rate.
+- **Why:** a per-press number reads as small; a player's thumb turns it into a velocity.
+
+### Swimming: three ways the obvious rule goes wrong (v0.11.1, caught before it shipped)
+- **Thrust must never brake, and a launch must coast under gravity.** Vertical steering is
+  "accelerate toward ±speed + drop". Written as a plain `MoveToward`, holding Up *slows* a
+  jump launch (the launch is faster than the target). Written as "no gravity while a
+  direction is held", holding Up lets a launch **out-rise the open air** wherever the
+  resistance is weaker than gravity (all foliage) — the v0.10.9 water bug again. So:
+  thrust only ever adds speed toward its target; a body already faster than its own
+  swimming is left to the settle (gravity toward the drop) and the resistance.
+  `SoftVolumeSet.SelfTest` holds a launch with Up held against the same launch in the open.
+- **Overlap arithmetic can make a trap.** Media combine strictest-first, so kelp (0.3) in
+  the sea swam at 3 m/s against the sea's 3 m/s sink: up was exactly **0**. A medium whose
+  swimming speed is not above its drop cannot be left upward. Every registered medium is
+  asked the model (`CheckEveryMediumCanBeSwumUp`), and the probe swims the shipped overlap.
+- **Membership is binary, so "push until out" hovers the whole body on top.** A body is
+  "in" a volume while any part overlaps. If Up pushes as long as the body is in, it rises
+  until only its feet touch, falls back, is pushed again — standing on the sea, buzzing. So
+  Up pushes only while the **head** is under (`SoftVolumeSet.Covers(Crown)`), which rests
+  the head at the surface (within 0.2 m in water). Anything else keyed to that line has to
+  allow for the head bobbing across it. `Covers` is geometry on the volume's own shapes:
+  its `Area2D` is on collision layer 0, so a physics point query cannot find it.
+
+### A "resting" branch that multiplies the velocity every tick is not friction — PumpKing's head never rolled (v0.10.11, boss fight)
+- **Symptom:** the head's code and GDD both describe a roll — "settles into a capped roll",
+  6 m/s cap, 3 m/s² roll friction — but a head on a floor stopped within 0.7 m. Every tick it
+  rested, gravity pushed it 0.5 px into the floor, `MoveAndCollide` reported the contact, and
+  the contact branch applied the 85% *bounce* retention to the whole velocity — 15% of the
+  speed gone sixty times a second, about 1600 px/s² against a designed 96. It also threw away
+  the rest of that tick's move (`MoveAndCollide` stops at the contact; nobody slid the
+  remainder). Nobody noticed on level ground because a thrown head has spent its speed on
+  fourteen bounces before it rests. On a slope it would have crawled at 1–2 m/s.
+- **Rule:** decide *bounce or roll* by how hard the contact is (the speed it would leave the
+  surface with), and in the roll keep the velocity along the surface, apply friction to that,
+  and spend the unspent part of the tick moving along it. A restitution factor belongs to a
+  bounce, never to a resting contact. The boss check measures both: a 6 m/s roll must run 6 m.
+- **Why:** with a kinematic body, "is touching the floor" happens every tick, so anything
+  written in the collision branch is applied at 60 Hz. A per-contact factor is silently a
+  per-second rate of `factor⁶⁰`.
+
+### A cap applied before the tick's acceleration is not a cap, and the leftover of a move carries the old speed (v0.10.11, boss fight)
+- **Symptom (found by the probe, never shipped):** with the roll fixed, a head ran a 1:2 slope
+  at 6.5 m/s across against a 6.0 cap — then, with the cap moved, still at 6.4. Two causes.
+  The cap clamped `_velocity.X` at the top of the tick, *then* gravity's pull down the slope
+  was added and kept. And the rest of the tick was spent along `GetRemainder().Slide(normal)`
+  — the leftover of the pre-contact motion, which still carried that uncapped speed.
+- **Rule:** cap what the tick *ends* with, and move the remainder at the new velocity
+  (`_velocity × dt × unspent fraction`), not along the old motion's leftover.
+- **Why:** a slope turns "gravity" into "acceleration along the direction you are capping";
+  on level ground the same code was exact, which is why the cap looked right for months.
+
+### A change of slope is not a fall — a rolling head bounced four times at the foot of the slope (v0.10.11, boss fight)
+- **Symptom (found by the probe, never shipped):** the boss's head reached the bottom of his
+  slope and died 3 cells later, far short of a player standing there. Rolling off a 1:2 slope
+  onto level ground it met the floor at 3 m/s — above the 1.5 m/s roll threshold — so it
+  bounced, and each bounce kept 85% of everything: four bounces, half its speed.
+- **Rule:** a body that was rolling on the previous tick and meets floor at another angle
+  keeps rolling (`_ticksSinceRoll`). Only a contact after real air time is judged as a landing.
+- **Why:** the threshold answers "did it fall onto this?", and a corner in the floor looks
+  like a fall to a test that only sees the speed into the surface.
+
+### A resistance weaker than a body's own acceleration is not a speed cap — the first water let a swimmer run at 95% and out-jump the air (v0.10.9, water)
+- **Symptom (caught by doing the arithmetic, then measured; never shipped):** water was first
+  tuned as "a SoftVolume with stagnation 0.5 and 35% gravity" and described as *half speed,
+  floaty*. On a real character it was neither. A SoftVolume's resistance is a deceleration,
+  `g × (1 − stagnation)` ≈ 1000 px/s², applied toward the cap; a character accelerates at
+  1900 px/s² in the air and 3200 on the ground. So a held direction simply outran it — the
+  swimmer settled at **9.5 of 10 m/s** — and with gravity cut to 35% and that weak a
+  resistance a jump rose **9.4 m, against 8.3 m in the open**. Left alone the body sank at
+  6 m/s. The same has always been true of foliage: its cap shortens a *coast*, not a run.
+- **Rule:** an index is not a behaviour. A medium that must really hold a body needs `Drag`
+  (the resistance multiplier: the cap holds once `g × (1 − s) × drag` exceeds the body's
+  acceleration — about 4 and up for a fighter) and, if it is buoyant, `SinkSpeed` (an
+  **absolute** sink cap: every other index is relative to a body's own top speed, so without
+  it a 2.8 m/s crab hangs in the water for a minute). `TileRegistry.Validate` refuses a
+  `SinkSpeed` the medium cannot hold. And **tune by what the content check's probe prints**
+  (`physics  sea  sinks 3.0 m/s · swims 5.5 m/s · …`) — it puts the real Pomegraknight in
+  each shipped kind — never by reading the tuning table.
+- **Why:** the resistance and the input are two accelerations racing toward different
+  targets; whichever is larger wins, and the loser only shows when the input stops. Nothing
+  in a table of 0..1 indices says which one that is.
+
+### A body must not remember "the" soft volume it is in — leaving an inner one forgot the outer (v0.10.9, water)
+- **Symptom (caught before it shipped):** players and foes each kept a single `_softVolume`
+  reference: entering one set it, leaving that same one cleared it. Fine while volumes never
+  overlapped. A sea with a current in it broke it at once: enter the sea, enter the current
+  (now "the" volume is the current), drift out of the current → the reference is cleared and
+  the body is in *nothing* — full gravity and no swimming, in the middle of the sea, until it
+  happens to cross into the next water tile.
+- **Rule:** membership is a set. `SoftVolumeSet` (`Scripts/Gameplay/World/SoftVolume.cs`), one
+  per `CharacterController` and per `BaseFoe`, holds every volume the body overlaps and adds
+  them up: carries are summed; among the media the **strictest** of each wins — lowest cap,
+  highest drag and damping, most buoyancy, slowest sink — so kelp in the sea is never easier
+  to cross than the sea. Both body types call `Resist`, `GravityScale`, `Flow`, `InMedium` on
+  the set and nothing on an individual volume. It prunes volumes freed without an exit event
+  (a map torn down under a body).
+- **Why:** enter/exit events are per volume, but what a body feels is a property of where it
+  is. Any "current X" field fed by enter/exit events is wrong the first time two X overlap —
+  the same bug class as a status flag toggled by two sources.
+
+### Collision-layer constants use the project’s plural `LayerFoes` name (v0.8.1, Cleopastar build fix)
+- **Symptom:** the new Cleopastar terrain/effect split failed to compile after referring to a
+  nonexistent `Units.LayerFoe` constant.
+- **Rule:** use the exact shared `Units` constants—`LayerPlayer`, `LayerFoes`, `LayerGround`,
+  `LayerPlatform`, `LayerProjectile`, and `LayerHazard`—rather than inferring a singular name.
+- **Why:** collision layers are a project-wide API. A one-character spelling variation prevents
+  the whole game assembly from building and is easier to avoid than diagnose later.
+
+### SoftVolume resistance must modify a live jump instead of replacing it (v0.6.17, movement bug fix)
+- **Symptom:** SoftVolumes supplied a one-way top (requiring Down to enter) and replaced intent
+  velocity with a small fixed field on overlap. A normal `-Units.JumpSpeed` launch was therefore
+  cancelled immediately. A follow-up briefly removed jump refresh with the top, but cloud/tree
+  traversal still needs a refreshed jump while the body is inside.
+- **Rule:** SoftVolumes are `Area2D` fields with no top collider. Run normal movement/gravity/jump
+  first, then move the existing intent velocity gradually toward the indexed cap and drift; derive
+  the default resistance from `Units.Gravity × (1 - StagnationIndex)`. Ground/platform **and an
+  active SoftVolume** refresh jumps, with the latter refresh occurring before jump input. Continue
+  applying the separate in-volume external-velocity damping.
+- **Why:** a viscous cloud should shorten a jump through accumulated delta-v, not erase the input
+  frame that began it. Retaining the two velocity channels also keeps wind and knockback behavior
+  composable.
+
+### Air jumps need coyote time, not just an on-floor refresh (v0.2.0)
+- **Symptom:** a 1-jump character (`MaxJumps = 1`, e.g. Pomegraknight) could jump at any
+  point during a fall, not just right at the edge — because `_jumpsRemaining` only reset
+  on `IsOnFloor()` and only decremented when a jump was actually pressed. Walking off a
+  ledge without jumping left the single jump charge sitting unused indefinitely, so it
+  could be spent airborne like a free double-jump/tornado-kick.
+- **Rule:** track `_airborneTimer` since leaving a surface. Within `CoyoteTime` (0.2s) a
+  jump still works normally (edge jump preserved). If that window elapses **without** a
+  manual jump (`_jumpedSinceGrounded` stays false), forfeit one jump charge once
+  (`_coyoteConsumed` guards against repeating it). Touching ground/platform or entering an active
+  SoftVolume
+  calls `RefreshJumps()` which resets all three fields. This makes `MaxJumps` mean "jumps
+  before your foot has been off a surface for a beat," not "jumps since the last button
+  press," so multi-jump characters keep their real air jumps while 1-jump characters can't
+  jump mid-air past the grace window.

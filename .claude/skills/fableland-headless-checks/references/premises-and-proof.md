@@ -1,0 +1,183 @@
+# Writing headless checks: What a check proves
+
+Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
+
+### The Hollow Yard to the owner's sketch — six caveats (v0.17.27, the `kh-art` session: plants as platforms, the mechanism dragon)
+
+> Part of a mixed section: the rest of its caveats are in `fableland-godot-csharp`, `fableland-map-editor-objects`, `fableland-maps`, `fableland-realm-art`.
+
+- **A body laid inside a solid in the frame that solid is switched off is pushed out of it first.** Symptom: the
+  check's fighter, put on the tree's root right after `CutDown`, stood 1.75 m beside the trunk and was never carried
+  ("the tree carries 0.00 m"). The trunk's shape is disabled deferred; the new body was resolved against it once. Rule:
+  after a cut (or any deferred disable) a check waits before it lays a body where the solid stood.
+
+### Map objects, rule zones and the editor — seven caveats (v0.16.11, the owner's v0.17 brief)
+> Part of a mixed section: the rest of its caveats are in `fableland-map-editor-objects`.
+
+- **A teleported fighter keeps its own vertical speed.** Symptom: a probe dropped a body 0.1 m above the stall's
+  counter and measured a 14.7 m throw — the body was still rising from the previous probe's springboard (its intent
+  velocity survives `GlobalPosition` and `Velocity = 0`) and flew up through the roof's one-way, landing on it. Rule:
+  between drops, let the body land on open floor first (`ProbeWallsAndFountain.Rise`). Why: `CharacterController`
+  keeps `_intentVel` and `_externalVel` apart and rebuilds `Velocity` from them every tick.
+- **An open dialog takes the keys.** Symptom: twelve object-editor steps failed at once — the check had opened the
+  effect-area painter (an `AcceptDialog`) and never closed it, so every key after it (O, M) went to the dialog and the
+  brush stayed in hand. Rule: a check that opens a dialog closes it (`MapEditor.CloseEffectPainter`) before pressing keys.
+  Why: an exclusive popup window receives the input `Input.ParseInputEvent` sends.
+- **A string the rule forbids can hide in a comment.** The generic E icon's own comment named the SVG text element it
+  avoids, and the label rule (a substring test) failed it. Write comments that describe the rule without spelling the
+  forbidden token, or parse the file instead of searching it.
+
+### PumpKing's round 2 — six caveats (v0.15.10, the `pumpking` session, landed; the owner's review answers)
+> Part of a mixed section: the rest of its caveats are in `fableland-animation`, `fableland-foes-bosses`, `fableland-kits-combat`, `fableland-units-physics`.
+
+- **`IsOnFloor()` is the last move's answer.** A player teleported into the air read "on the floor"
+  and the fight probe measured from mid-air (v0.15.4's slope-probe failure was the same). After
+  moving a body, let it tick before asking.
+- **A held jump is not a tap.** Tapping `jump` for one tick gives a hop too low for a 4 m riser; a
+  probe that climbs holds it (14 ticks) for a full jump.
+
+### Pixolotl's Shift as a tape of the field — eight caveats (v0.15.6, the `pixo-rewind` session, landed)
+> Part of a mixed section: the rest of its caveats are in `fableland-dev-tooling`, `fableland-godot-csharp`, `fableland-kits-combat`, `fableland-sub-realms`.
+
+- **A probe that puts a body back "exactly" must not have spawned it inside the floor.** "She
+  stopped 0.3 m from where she showed up": the stage's spawn height suits Pomegraknight's shape and
+  left Pixolotl a few pixels in the floor; her arrival moves her to the nearest free spot. The
+  probe spawns her in open air.
+- **A probe that states its premise fails by name when another kit changes the world under it.**
+  After merging pixo the boss check said "the probe's blow took 0 HP (its premise)": the probe marks
+  her show-up with `NotifySwitchedIn()`, and since v0.15.4 a Tab arrival wraps her in a bubble that
+  swallows the first hit. The probe now lands two blows; without its premise line the heal check
+  would have passed on 0 HP lost.
+
+### The map editor's Objects mode, the collider studio and moving parts — ten caveats (v0.14.3, the `map-objects` session's phases 2–5, landed)
+> Part of a mixed section: the rest of its caveats are in `fableland-dev-tooling`, `fableland-godot-csharp`, `fableland-hud-ui`, `fableland-map-editor-objects`, `fableland-realm-art`.
+
+- **Synthetic mouse events do not reach the GUI in a headless run** (keys do): a scripted click
+  through `Viewport.PushInput` or `Input.ParseInputEvent` never reached the canvas. Rule: a headless
+  check drives a Control by calling its `_GuiInput` with local positions, and the Control reads the
+  cursor from the events it gets (`GridView.MouseWorld`), never `GetLocalMousePosition()`. Why: a
+  headless display server has no OS cursor.
+- **A carry probe must start where the moving thing is now:** after a 10 s probe the sails had
+  turned 200° and the "up-right" sail pointed into the tower; pick the piece by its current pose.
+
+### Read a probe's premise from the state, not from what the probe tests (v0.12.30, checks)
+- **Symptom:** the probe "a soul begun in the loop holds a frame of its own" found the soul's
+  start by the first frame showing the `soul` clip. A deliberate break that kept the loop's
+  frame on show moved that first frame past the stun, so the break failed the probe's
+  premise ("the soul did not begin inside the loop"), not the assertion it was written for.
+- **Rule:** find the moment from the kit's state (`CurrentState == Soul`, sampled in the same
+  frames as the looks), and assert the clip on its own line.
+- **Why:** a premise read from the presentation moves with the bug it is there to catch
+  (compare v0.12.24's "A probe must hold its premise").
+
+### A C# break put back in its file still runs until the next build (v0.12.30, tooling)
+- **Symptom:** a scratch break script restored each `.cs` file after its break and built
+  once at the end. Every scene break after a C# break ran on the broken assembly, and all
+  six failed one probe they had nothing to do with.
+- **Rule:** after restoring a `.cs` file, build before the next run.
+- **Why:** Godot runs the last built assembly, not the source on disk.
+
+### A probe must hold its premise, and ask it on the tick — a crab shoved PumpKing out of his own prison in 1 run of 120 (v0.12.24, the boss check; found at a landing that added no code)
+- **Symptom:** `BossFightCheck` failed once in six whole runs with "black prison on foes: a crab
+  outside turned on a player who was in another world". Run alone 120 times, the probe failed
+  once. PumpKing stands still in it; the level-6 crab caught in the prison with him strikes him,
+  and five blows usually carry him from 14.0 m to 16.1 m from the patch's anchor. In the failing
+  run three blows carried him past 16.9 m — the exit border plus his own radius — at tick 140,
+  and the watcher outside saw him at tick 180. He was back on the battlefield, so the watcher
+  was right; the probe read "aggroed while the prison stands" as "aggroed while he is in another
+  world".
+- **Rule:** when a probe asserts something *while a condition holds*: hold the condition (its
+  PumpKing takes no shove — `SetKnockbackTakenScale("probe.no_shove", 0f)`, beside its
+  `probe.no_stun`); ask the condition on the tick the assertion reads (`In(prison, king)`); and
+  assert the premise by name ("left his prison before it ended"), so a broken premise fails as
+  itself. To find a rare failure, run the one probe in a loop from a temporary line in `_Ready`
+  (120 runs of it take two minutes; the whole check takes two minutes once). After the fix:
+  120 of 120, and the check counts 298.
+- **Why:** the prison's pumpkins fall at random on purpose (`BlackPrison.Rng` is seeded only in
+  the pumpkin probe), each one that stuns the crab re-times its blows, and the border is not a
+  wall. Every number involved is the same in metres as before the 64 px/m change, so the change
+  is not thought to be the cause; the older tree was not run 120 times to measure it.
+- **In the game, left as it is:** a foe caught with PumpKing can shove him out of his own prison
+  — the rule as written (whoever crosses the border leaves). The owner's to judge.
+
+### A press made while stunned is lost — a mutant survived because the probe's PumpKing was stunned (v0.12.11, found by the mutation run)
+- **Symptom:** "the recast twice" survived. The probe pressed Q once more after the blink and
+  saw no second blink. With the mutant, the press should have opened a second mouth.
+- **Cause:** the blink lands him beside the penned crab. Its body blow stuns him for 0.25 s,
+  and a stunned body does not read buttons (`HandleAbilities` runs only when not `Frozen`). A
+  `JustPressed` lasts one frame, so the press was simply gone and the assertion was vacuous.
+- **Rule:** when a probe presses a button on a body that something can hit, take its stuns away
+  (`SetStunTakenScale("probe.…", 0)`, a poise source). Press more than once, and count the cue
+  the press raises (`ult.recast`), not only the effect.
+- **Why:** "nothing happened" passes for two reasons: the rule held, or the press never arrived.
+  Only the cue of the press tells them apart.
+
+### A lookup's check must ask for "none" as well as for each hit (v0.12.9, recruit check)
+- **Symptom:** a mutation that let the nearest station answer from anywhere (reach ignored)
+  survived: walking past the stations in order still met each one in order.
+- **Rule:** when a check tests a lookup, also stand somewhere it must answer nothing (the
+  shelter's arrival point is out of every station's reach).
+
+### Two mutations in one batch can hide each other (v0.12.9, recruit check)
+- **Symptom:** "a party of one shows a Switch slot" looked caught — but in that batch "a run
+  starts with five" also ran, so the party was three and the slot showed anyway.
+- **Rule:** batch only mutations whose preconditions are independent; rerun any whose catching
+  line could have been tripped by another one, alone. (It was caught alone.)
+
+### A blow big enough to set a boss's HP in a check also stuns it (v0.12.1, boss check)
+- **Symptom:** the Asura's flurry was "0 arms" — the check had just knocked off 49 % of its HP
+  and tapped Attack two ticks later, inside the stun that blow earned.
+- **Rule:** wait out the stun (≈ 45 ticks) before pressing a boss's buttons after a big hit.
+
+### Compare cooldowns by their start, not by what is left (v0.12.0, zone-6 check)
+- **Symptom:** PumpKing's 0.5 s Pump read 0.57 / 0.45 s left after four ticks — ×1.27, not the
+  seal's ×1.25 — because both had run the same 0.07 s.
+- **Rule:** assert the max's ratio and that both have run equally long (max − left equal); a
+  ratio of remaining times is not scale-invariant.
+
+### State a check removes by hand must go through its owner (v0.11.7, audio check)
+- **Symptom:** "the realm's bank was not warmed on arena.enter", and every engine probe after
+  it failed. The memory stage had nulled rendered sets directly to measure eviction; the
+  cache's "already requested" set still listed them, so they were never rendered again.
+- **Rule:** evict through `AudioCache.EvictRealm` / `Clear`. One owner per piece of state
+  (T00 rule 2) applies to checks too.
+
+### "The same answer twice" proves nothing for a pure function, and one pinned seed is not a pin (v0.11.3, reference)
+- The zone-6 selection check asks for a node's map twice. Asked the same way twice it could
+  not fail. The second call hands the run's worlds over **reversed**: removing the sort that
+  makes the answer depend on *which* worlds, not their order, then fails 59 lines. Vary what
+  is allowed to vary — order, call count, a fresh object — or the check is a tautology.
+- A deliberate extra draw from the missions' stream moved the signature of seven of the
+  eight seeds pinned on the pool of eight and five of the six older ones; seed `DEBUG` came
+  out the same in both tables (the shifted rolls landed in the same bands). Pin several.
+- Record a pin **before** the change (v0.11.0's rule): `RunWalkCheck.OnThePoolOfEight` was
+  filled from a run at `d94b4c5` with nothing else edited — add the table empty, run, copy
+  what the failure lines print.
+
+### A detector tuned on the healthy signal missed the failure it was written for (v0.11.1, probe; caught by its own mutation run)
+- **Symptom:** the probe proves the jump cooldown holds inside a volume by tapping Jump
+  every other tick and counting launches. It counted a launch as "upward speed rose by
+  40% of a jump's launch speed in one tick" — true of every launch in a working game,
+  where a stroke has faded before the next. With the cooldown removed (the mutation the
+  assertion exists for) the body re-launched every two ticks, its speed never fell far,
+  and the counter reported **1 launch** where there were 25. The run still failed, on a
+  different assertion, by luck.
+- **Rule:** build a detector from what *cannot* happen otherwise, not from what the event
+  looks like when all is well: with no direction held nothing but a launch adds upward
+  speed in a volume, so any gain counts. And **run the mutation an assertion is for, and
+  read which line failed** — a red run is not proof that the right check caught it. The
+  mutation runner requires each failure to name its mechanism for this reason.
+- **Why:** a threshold calibrated on normal behaviour encodes the very assumption the
+  check is supposed to test.
+
+### Playing a run from a check: what bit, in order (v0.11.0, reference)
+> Part of a mixed section: the rest of its caveats are in `fableland-run-saves`.
+
+- **A restored source file is not a restored assembly.** The mutation runner rebuilt only
+  when it had mutated a `.cs` file, so the two *data* mutations that followed a code mutation
+  ran against that mutation's DLL and "failed" with its failures. Build before every
+  mutation, data ones included — and read which line caught it (v0.10.11's rule, again).
+- **The number that went into the design doc was wrong until it was printed.** Reading
+  `_invulnTimer` said a head that touches the player costs the contact only (18), because the
+  blast would land inside the i-frames; the check printed 80 at ×1 — both land, since only a
+  hit *with knockback* arms the timer. A design number is one a check prints.

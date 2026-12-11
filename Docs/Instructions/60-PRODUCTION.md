@@ -15,7 +15,7 @@ this real solo:
 - A hat only consumes **written** input. If you-the-engineer can't find the number in
   a GDD/table, the task bounces back to design (write it, even if it takes 2 minutes)
   rather than getting invented inline.
-- A hat leaves **written** output: GDD deltas, table entries, KNOWLEDGE caveats,
+- A hat leaves **written** output: GDD deltas, table entries, topic-skill caveats,
   changelog lines. The repo is the studio; nothing lives only in your head, because
   "you" next month is effectively a new hire.
 - Timebox hat-switches. Design sessions produce specs without opening the editor;
@@ -78,7 +78,7 @@ the design), then by **loop completeness** (playable end-to-end), then polish.
 - [ ] Numbers live in Balance tables, not literals; tier-3 values go through the
       modifier stack (30-DATA §1)
 - [ ] Static checks pass; real build when toolchain exists; affected loop played
-- [ ] Bugs fixed en route → KNOWLEDGE.md caveats
+- [ ] Bugs fixed en route → caveats in their topic skills
 - [ ] Debug harness exists for the new system
 - [ ] Version trio bumped, changelog line written
 - [ ] TBDs created for anything punted
@@ -86,9 +86,9 @@ the design), then by **loop completeness** (playable end-to-end), then polish.
 ## 6. Session hygiene (for AI-assisted development)
 
 This project is largely built in AI coding sessions; production owns making them safe:
-- Session start: read `CLAUDE.md` → `KNOWLEDGE.md` → the GDD for the day's system.
+- Session start: read `CLAUDE.md` → `KNOWLEDGE.md` → the topic skills and the GDD for the day's system.
 - One milestone-task per session where possible; end sessions at committable states.
-- Anything discovered-but-not-fixed goes into the TBD registry or a KNOWLEDGE caveat
+- Anything discovered-but-not-fixed goes into the TBD registry or a topic-skill caveat
   *within the session* — context evaporates when the session ends.
 - The docs (not chat history) are the handoff. If a session made a decision, a file
   changed; if no file changed, the decision didn't happen.

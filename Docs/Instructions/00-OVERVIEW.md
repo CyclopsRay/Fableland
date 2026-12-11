@@ -101,10 +101,11 @@ These override convenience. Every department doc assumes them.
    comes from `Units.cs`. GDDs speak meters/seconds; code converts once, at the edge.
 5. **Versioning trio.** Every commit bumps the patch and keeps `Scripts/Foundation/GameVersion.cs`,
    root `VERSION`, and the HUD `VersionLabel` in sync. Minor version = GDD milestone.
-6. **Every bug becomes a caveat.** After fixing any bug, append symptom → rule → why to
-   `KNOWLEDGE.md`, tagged with the version. Read it before writing code. This file is
-   the studio's institutional memory — the thing a real team would carry in senior
-   engineers' heads.
+6. **Every bug becomes a caveat.** After fixing any bug, add symptom → rule → why, tagged
+   with the version, to its topic skill (`.claude/skills/fableland-*/`, listed at the end of
+   `KNOWLEDGE.md`). Read `KNOWLEDGE.md` before writing code, and the topic skills your task
+   touches. Together they are the studio's institutional memory — the thing a real team
+   would carry in senior engineers' heads.
 7. **Aggregatable modifiers, keyed by source.** Buffs/debuffs/defense/damage multipliers
    are dictionaries keyed by source string that sum — never a single float that gets
    overwritten (the existing `DamageDealtMultiplier` / `_defenseBonuses` pattern).
@@ -118,10 +119,11 @@ These override convenience. Every department doc assumes them.
                and its "why" in the Decisions log. Mark unknowns TBD explicitly.
 2. DATA        Add/adjust the entries in the data tables (30-DATA-AND-BALANCE.md).
 3. ENGINEER    Implement against the pattern recipes (20-ENGINEERING.md). Read
-               KNOWLEDGE.md first. Scene + script changes stay in lockstep.
+               KNOWLEDGE.md and the area's topic skills first. Scene + script
+               changes stay in lockstep.
 4. VERIFY      Static checks always; real build + headless tests when a toolchain is
                available; play the affected loop with a fixed seed (40-QA.md).
-5. RECORD      Bug found? Fix → KNOWLEDGE.md caveat. Design changed during
+5. RECORD      Bug found? Fix → a caveat in its topic skill. Design changed during
                implementation? Back-propagate to the GDD before committing.
 6. SHIP        Bump version trio, changelog line in Migration.md §0, commit.
 ```

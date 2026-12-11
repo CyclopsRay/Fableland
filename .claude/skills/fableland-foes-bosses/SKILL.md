@@ -1,0 +1,189 @@
+---
+name: fableland-foes-bosses
+description: "Fableland caveats on foes and bosses: BaseFoe (crab, seagull, soul), FoeSpawner and its kinds, waves and missions, aggro and sight, husks; bosses as BossX : X with BossBrain, BossSenses, VirtualPad, boss arenas and perches. Use before changing a foe, the spawner, a mission, a boss brain or a boss fight, or when a foe or boss acts, aims or spawns wrong."
+---
+
+# Foes and bosses: Fableland caveats
+
+Bugs this project has already hit here, and the rules they taught (symptom, rule, why), moved word
+for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you change this area.
+
+- Fableland's own rules (`CLAUDE.md`, the always-read core in `KNOWLEDGE.md`, `Docs/Tech/`) win over
+  the general gamedev skills where they differ.
+- A citation such as "KNOWLEDGE v0.12.25" elsewhere in the repo names a caveat by its version tag:
+  `grep -rn 'v0.12.25' .claude/skills/`.
+- After a bug fix in this area, add its caveat here: a `###` section tagged with the version, at the
+  top of the matching file (newest first).
+- A section whose caveats span topics was split; the line under its title names the skills that
+  hold the rest.
+
+## Caveats
+
+### The soul and the spawner's third kind — three caveats (v0.17.9, the `kh-souls` session, landed)
+
+> Part of a mixed section: the rest of its caveats are in `fableland-headless-checks`.
+
+- **A foe that leaves unbeaten must be dead before it is freed** (designed in). Symptom it would have had: a soul used
+  up by its haunt could still be struck later in the same physics frame (it is only freed at the frame's end), die, raise
+  `death`, count as a kill and leave a Last Breath. Rule: leave through `BaseFoe.UseUp(action)`, which marks the foe dead
+  first (no hit lands, no second exit), raises its own cue and not `death`, skips `OnDeath` and the husk, and raises
+  `UsedUp` for whoever counts kills. Never `QueueFree` a living foe and call it gone. Why: `QueueFree` defers to the end of
+  the frame; everything that reads `_dead` (hits, hazards, executes) still sees a living foe until then.
+- **A map's foe table may be all souls: its validity is the sum of three weights** (designed in). Rule: `MapJson` drops an
+  entry only when crab + seagull + (soul or 0) ≤ 0 or a weight is negative. Why: the old rule (crab + seagull ≤ 0) would
+  have dropped a "soul 100" table without a word and fallen back to the world's mix.
+
+### The Kingdom of Horror's obstacles — five caveats (v0.17.8, the `kh-vines` session, landed; the owner's "obstacles" brief)
+
+> Part of a mixed section: the rest of its caveats are in `fableland-headless-checks`, `fableland-map-editor-objects`.
+
+- **A taller building in front hides what a perch saw.** Symptom: BossFightCheck failed "a player standing still within
+  his reach was never hurt by a head": with the castle's front tower raised to a 15 m gatehouse, every head from the tall
+  tower burst on the gatehouse, and the probe's player, 38 m out on the climb, was never touched. Rule: a probe that
+  stands a body "within his reach" finds that spot from his own aim (`PredictBurst`, `NearestReached`, the check's "his
+  reach" line), never from a fixed distance. Why: a head bursts on the first ground it touches and falls in a cone
+  43–60° below him, so any change to the skyline between a perch and its target moves his reach (the 2026-12-03 rebuild
+  met the same thing with two towers of one height).
+
+### Pixolotl's round 3 — five caveats (v0.15.16, the `pixo-rewind` session, landed; the owner's review answers)
+> Part of a mixed section: the rest of its caveats are in `fableland-headless-checks`, `fableland-kits-combat`.
+
+- **A crab takes double from above, and "above" is where the hit's source is.** The ultimate's catch reads
+  40, not 20, on a crab at her feet: `CrabFoe.IncomingDamageMult` doubles a hit whose source lies in a 60°
+  cone over it, and the catch's source is the bubble's centre, her chest. A probe that expects 20 uses a foe
+  beside her, or a dummy.
+
+### PumpKing's round 2 — six caveats (v0.15.10, the `pumpking` session, landed; the owner's review answers)
+> Part of a mixed section: the rest of its caveats are in `fableland-animation`, `fableland-headless-checks`, `fableland-kits-combat`, `fableland-units-physics`.
+
+- **A projectile's reach is a cone when its fall is capped (BOSS PumpKing).** The boss's heads never
+  reached a player: his own tower's roof stopped them, then the front tower, then its balcony. At
+  16 m/s across against a 15 m/s fall cap a head lands only ~43°–60° below its thrower. Aim by flying
+  the real projectile (its cap, its circle cast against the ground, a burst on contact), and lay a
+  boss map so each perch's cone is clear — which is why his castle's towers are 6 m and 28 m, not equal.
+
+### PumpKing's v0.15 pass — eight caveats (v0.15.3, the `pumpking` session and the integrator, landed)
+> Part of a mixed section: the rest of its caveats are in `fableland-feedback-vfx-audio`, `fableland-headless-checks`.
+
+- **A brain's stop window must be wider than a decision's travel (BOSS PumpKing).** A brain that
+  decides every `DecisionSeconds` stops within `max(reach, speed × period × 0.75)`; at 8 m/s a 0.6 m
+  window saw the soul pass the perch and turn back — between two decisions the held buttons keep
+  moving him.
+
+### A crab doubles a blow from above — a pumpkin's 25 read 48 (v0.12.11, caught in the check)
+- **Symptom:** pumpkin hits of 38–48 against a 10–25 rule.
+- **Rule:** a probe that measures damage on a crab must allow its Soft Shell (FOES §3, ×2 from a
+  source in the 60° cone above), or strike it from the side. The prison probe puts the blast
+  centre at a crab's height for the same reason.
+- **Why:** the hit is right. The source position is part of a hit, and crabs read it.
+
+### A sight cap must reach a boss's senses, or the boss is blind in name only (v0.12.11, designed around)
+- **Rule:** a boss brain sees through `BossSenses.Sample` alone, so the cap is enforced there.
+  `CharacterController.SightLimitPx` past the target means "no target".
+- **Why:** a kit never reads the player. Only the brain does.
+
+### "Damage on contact" from a hazard that ticks is a stream of hits (v0.12.4, the seagull's puddle, audit #11)
+- **Symptom:** FOES §4's puddle "deals 30 base damage on contact". As a `Hazard`, it hit four
+  times a second for 3 s, up to 360 damage: a still player lost 200 HP (all of it) in the flow
+  check's mutant run.
+- **Rule:** "on contact" means once for each body. Keep a set of bodies already struck.
+
+### A kit whose state the arena pushes must start with no power (v0.12.3, Māra)
+- **Symptom:** in the boss check, Māra's rake showed a doubled tell, and his noose missed a
+  player 9 m in front of him.
+- **Cause:** his realm defaulted to Hell, the realm the wheel opens on. A body fielded without
+  the wheel (as the boss check fields it) therefore fought under Doubt for good: half his
+  strikes went to the mirrored side.
+- **Rule:** a kit told its state by the fight (`IWheelFighter`) starts in the neutral state
+  (the human realm). The wheel sets the opening realm itself when it begins.
+
+### A press is read before the physics tick that turns the body (v0.12.3, Māra; designed around)
+- **The order.** A brain rule does `FaceTarget(pad); pad.Tap(...)` in `_Process`, and the body
+  reads the press in that same process step. `FaceByHint`, which turns the body to the pad's
+  facing, runs in the next physics tick. A kit that fixes a direction at the press (a tell's
+  side) would use the old facing.
+- **Rule:** take `Controls.FacingHint` at the press.
+- **The checks cannot see this.** A mutant without the rule survives the boss check: at the
+  checks' 8× physics rate, the ticks that turn the body run before the frame's process step
+  reads the press.
+
+### A foe acts on its first tick and faces a random way — a probe that cleared its log after spawning one had already lost what it was waiting for (v0.11.2, feedback check)
+- **Symptom:** "a level-6 crab beside the player raises `jump`" failed every run, and "a
+  seagull's dash starts its telegraph loop" failed two runs in three. Both probes spawned the
+  foe, waited a few ticks for it to settle, cleared the cue log, poked the foe, and waited.
+  The crab had seen the player on its first sight check and jumped on its second tick; the
+  gull, when it happened to face the player, had started its telegraph before the log was
+  cleared. Each then sat on a 5–10 s cooldown while the probe waited for a cue already gone.
+- **Rule:** clear, *then* spawn. And stage what a foe must do rather than hope it notices:
+  a hit turns it on the player whichever way it faces (the gull probe hits it only if the
+  telegraph has not already begun). This is the v0.10.11 "a crab walks left or right at
+  random" caveat again, one layer up — the unseeded `BaseFoe.Rng` decides the first second.
+- **Why:** sight timers start at zero, so a foe's first decision is made on the tick it is
+  placed. "Wait for it to settle" is exactly when that happens.
+
+### Noted, not changed: a dashing seagull usually lands its contact hit, and its i-frames eat the dash (v0.11.2, found by the feedback check)
+- The probe expected a dashing gull's hit on the player to be `seagull/s2.dash` (50 base
+  damage) and got `seagull/contact` (20). Each tick `BaseFoe` tests contact damage (range
+  44 px) *before* skills, and the dash tests 48 px: a gull closing at 16 px a tick is inside
+  both on the same tick most of the time (by arithmetic about three times in four — not
+  measured), contact lands first, and its knockback starts the player's 0.8 s of i-frames,
+  which refuse the dash. Whether a dash should suppress
+  contact is a FOES balance decision — it is in the Feedback GDD's decisions log, unfixed.
+
+### A fighter built from a protagonist's scene brings the player's camera, group and keyboard with it (v0.10.11, boss fight — designed around)
+- **Symptom (avoided):** `BossPumpKing.tscn` inherits `PumpKing.tscn`, which has a `Camera2D`
+  with the shake script, and `CharacterController` used to claim `LocalPlayer`, join `player`
+  and read `Input` unconditionally. A boss made that way steals `ShakeCamera2D.Instance` (and
+  possibly the view), is attacked by crabs as "the player", is skipped by every player attack
+  (they looked for `BaseFoe`), and walks when the player presses right.
+- **Rule:** the base decides all of it from `Side`. A Foe-side body removes its camera in
+  `_EnterTree` — before the child enters the tree and claims the singleton — and swaps
+  `PlayerControls` for a `VirtualPad` there too, so it never reads the keyboard, not even for
+  the frame before a brain is attached. The boss check pins each (and was mutation-tested).
+- **Why:** a protagonist scene is "the player" in a dozen small ways that are not in one
+  place. Inheriting the scene is still right — it is 560 lines of animation — but the
+  identity has to be taken out explicitly, at the one moment it is still inert.
+
+### One button, two loops: a tap must be owed to the physics loop and the process loop separately (v0.10.11, boss brain)
+- **Symptom (avoided):** abilities read input in `_Process`, jumps in `_PhysicsProcess`. A
+  virtual pad that held a tapped button "for one frame" would be seen by whichever loop ran
+  next and missed by the other whenever no physics tick fell inside that frame — a boss that
+  sometimes does not jump, depending on the frame rate.
+- **Rule:** `VirtualPad.Tap` arms the press once for each loop; `StepProcess` / `StepPhysics`
+  each consume their own, before the body runs (`BossBrain` has process priorities of −100).
+  Its `SelfTest` steps one loop many times and checks the other is still owed.
+- **Why:** Godot's own `is_action_just_pressed` keeps a frame number per loop for the same
+  reason. Anything that imitates input has to imitate that.
+
+### A universal combat countdown needs a gate, not an ambient-spawner flag (v0.10.4, opening countdown fix)
+- **Symptom:** the Arena's three-second grace disabled only ambient spawns and its countdown
+  text was overwritten by the normal mission HUD push; Slaughter waves and direct boss setup
+  could therefore appear immediately or obscure the countdown.
+- **Rule:** put the opening policy in `GameManager` and expose one explicit spawn gate in
+  `FoeSpawner`. Queue mission waves behind it, defer direct boss construction to the first
+  mission tick, and keep mission HUD from writing over the countdown.
+- **Why:** a shared lifecycle rule must govern every spawn path. Reusing a mission-specific
+  ambient flag creates bypasses and silently changes Slaughter/Boss ownership semantics.
+
+### Group membership is load-bearing — a BaseFoe subclass inherits cap/sweep semantics (v0.5.0)
+- **Symptom:** `DestroyObjective` subclasses `BaseFoe` (so player attacks hit it), which
+  auto-joins groups `"enemy"` AND `"foe"` in `BaseFoe._Ready`. `FoeSpawner.LiveFoeCount()`
+  counts group `"foe"` against the ambient cap (6) — so a LV5 Destroy mission's 5 objectives
+  left room for exactly 1 hostile foe, starving the mission of its harassment pressure.
+- **Rule:** groups are semantic contracts, not tags: `"enemy"` = "player attacks iterate me",
+  `"foe"` = "I count against the spawn cap / mission foe sweeps". A subclass that wants one
+  semantic but not the other must `RemoveFromGroup` in `_Ready` **after** `base._Ready()`.
+  When adding any new BaseFoe subclass or any new `GetNodesInGroup` consumer, check both
+  groups' meanings first.
+- **Why:** inheritance buys the hit-test integration for free but silently buys every
+  group-based behavior too; the cap dilution had no error, just wrong difficulty.
+
+### Capture spawn-relative anchors on the first physics frame, not in _Ready (v0.4.0)
+- **Symptom:** a seagull read its patrol home/height from `GlobalPosition` in `_Ready`, but
+  spawners set `GlobalPosition` **after** `AddChild` (i.e. after `_Ready`), so it anchored
+  to (0,0)/the scene-file position and patrolled around the wrong point.
+- **Rule:** anything that depends on the *final* spawn position (patrol origin, fixed flight
+  height, home range) must be captured **after** the spawner has placed the node. `BaseFoe`
+  latches `SpawnOrigin` on its first `_PhysicsProcess` tick and calls `OnSpawnPlaced()` then —
+  don't read spawn position in `_Ready`. (Same family as the "call `Init(...)` after
+  `AddChild`" reference note below.)

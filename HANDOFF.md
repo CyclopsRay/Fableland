@@ -1180,9 +1180,10 @@ camera, T50 §6). In parallel, the art pilot's phase 2 once the owner answers it
   - Keep briefs targeted: name the files and caveat headings to read.
   - Commit in versioned pieces as each piece is verified.
   - Read `get_usage` before starting sessions in parallel: on 2026-11-29 the weekly Fable limit was at 71 % a day and a half into its week.
-- **Reading.** `KNOWLEDGE.md` is 185 KB (155 caveats) and `Migration.md` 129 KB; do not read
-  either whole. Read KNOWLEDGE's Conventions, run `grep -n '^### ' KNOWLEDGE.md`, and open only
-  the caveats for your area (named per task above).
+- **Reading.** Since v0.18.2 `KNOWLEDGE.md` is only the conventions core (19 KB): read it whole.
+  Its caveats live in seventeen topic skills, `.claude/skills/fableland-*/` (listed at its end):
+  open only those for your area (named per task above); a cited one is found by its version tag,
+  `grep -rn 'v0.x.y' .claude/skills/`. `Migration.md` is 129 KB; do not read it whole.
 - **Python:** `/opt/homebrew/bin/python3` only. The `python3` on the PATH is an x86 Anaconda that
   starts Godot under Rosetta and hangs loops.
 - **Godot runs:** every run gets a scratch `HOME`, because `user://` is one folder shared with
