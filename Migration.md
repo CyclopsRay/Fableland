@@ -9,6 +9,26 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.19.3** — **BOSS Pixolotl: the Forgotten's 4-1 is fought against its own hero** (2026-12-12; the `realm-bosses`
+  session; the owner's "Do Pixolotl next, then Cleopastar").
+  - **The boss** (`FOES.gdd` §8.3c, `Pixolotl.gdd`): `BossPixolotl : Pixolotl` (`Scripts/Bosses/Pixolotl/`),
+    `Scenes/Bosses/BossPixolotl.tscn`, `BossTable.Pixolotl` (TF), `Data/Balance/Bosses/Pixolotl.json` with
+    `BossPixolotlNumbers` (a `brain` block). Her notch, RANIBOBER every 10 s (the hero's 15), was chosen by the rule
+    and is the owner's to change. A zoner: legs call / vault / flee / approach / hold (in the air the takeoff rule
+    keeps them); hands ult / rewind (trap, pop, escape) / overcharge / volley, with a 0.3 s tell.
+  - **Her kit:** `PixolotlBubble` takes its thrower's side (mask, hits, rewind side, pop cue), and a Pixolotl adopts only
+    her side's bubbles; her arrival's damage takes `DamageDealtMultiplier`; views for a brain (`ShiftHeld`,
+    `Overcharged`, `SkillsIdle`, `BubblesAtHand`, `LastTimeBubble`).
+  - **Shared:** `BossMark` (the red placeholder mark of every hero's boss; BOSS Pomegraknight uses it). BossFightCheck's
+    size probe reads a boss's role; BOSS Pomegraknight's stand-in check finds a realm with no hero boss in the pool.
+  - **Dictionary:** `Bosses/Pixolotl.json` (new); the Forgotten's realm entry names her; Pixolotl's, TwistedReality's
+    and Yukai's Rope's entries link her.
+  - **Checks:** BossFightCheck 686 (her eleven probes, `BossFightCheck.Pixolotl.cs`), RunWalkCheck 2075, BalanceCheck
+    238, DictionaryCheck 2778, HudCheck 124, FlowCheck 100, PixolotlKitCheck 75, PixolotlAnimCheck 264, FeedbackCheck
+    248. `Scenes/Dev/BossPixolotlShots.tscn` saves her fight's frames.
+  - **Five caveats:** two in `fableland-foes-bosses`, two in `fableland-kits-combat`, one in `fableland-headless-checks`.
+  - **Docs:** `FOES.gdd` §8, §8.1, §8.2, §8.3c; `Pixolotl.gdd` v1.8; `HUD.gdd`; `10-DESIGN.md`; `40-QA.md`;
+    `00-OVERVIEW.md` §2; `HANDOFF.md` §0; the record's §8.
 - **0.19.2** — **Every boss at 0.8 of its pace; merged and pushed** (2026-12-12; the `realm-bosses` session; the owner's
   "Let's do 0.8x slower, then merge and push", then "Every boss at 0.8×" when asked which bosses).
   - **Pace** (`FOES.gdd` §8.2): `boss.gaitScale` is 0.8 in all fourteen boss files (it was 0.6 for a hero's body and 1 for

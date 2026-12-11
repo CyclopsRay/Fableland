@@ -67,27 +67,16 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
 
     // ── The boss mark ─────────────────────────────────────────────────────────
 
-    /// <summary>Where the mark hangs: its top this far over her head, whatever her size (her kit's body
-    /// is 2 m and its origin is its centre, so her head is 1 m over it before she is scaled).</summary>
-    private const float MarkGapM = 1.2f;
-    private const float HeadM = 1f;
-
     /// <summary>
     /// NOTE(art): placeholder. A run begun in the Vanilla Kingdom as Pomegraknight meets her own mirror
     /// at the capital: two of the same fighter on one lawn, and a fighter must read first
-    /// (RealmStyleBible §2.6). Until her boss art exists, the same mark BOSS PumpKing wears hangs over
-    /// her — a small triangle in danger red.
+    /// (RealmStyleBible §2.6). Until her boss art exists she wears the mark every hero's boss wears
+    /// (<see cref="BossMark"/>), drawn in her own space, which her size scales.
     /// </summary>
     public override void _Draw()
     {
         base._Draw();
-        // Drawn in her own space, which her size scales: undo it, so the mark keeps its size on screen
-        // and its gap over her head.
-        float s = BodyScale;
-        float top = -Units.Px(HeadM) - Units.Px(MarkGapM) / s;
-        Vector2[] mark = { new(-Units.ViewPx(9f) / s, top), new(Units.ViewPx(9f) / s, top), new(0f, top + Units.ViewPx(14f) / s) };
-        DrawColoredPolygon(mark, new Color("#D8323A"));
-        DrawPolyline(new[] { mark[0], mark[1], mark[2], mark[0] }, new Color("#FFF1A8"), 1.5f / s, antialiased: true);
+        BossMark.Draw(this, BodyScale);
     }
 
     // ── IBossFighter ──────────────────────────────────────────────────────────

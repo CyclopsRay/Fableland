@@ -150,6 +150,24 @@ public static class BossTable
         HeldItemDefId = null,    // no boss holds an item yet (FOES.gdd §8.2)
     };
 
+    public const string PixolotlId = "boss_pixolotl";
+
+    /// <summary>BOSS Pixolotl — the Forgotten's own, met in the Forgotten City's boss arena (FOES.gdd §8.3c).
+    /// Same bubbles, garland, RANIBOBER, Sobrecarga and Camino de Cempasúchil as the protagonist. Her numbers:
+    /// <c>Bosses/Pixolotl.json</c> (450 HP at foe level 1, damage ×0.6, poise 0.4 / 0.25, RANIBOBER every
+    /// 10 s; the hero's magazine and bubbles).</summary>
+    public static readonly BossDef Pixolotl = new()
+    {
+        Id = PixolotlId,
+        DisplayName = "BOSS Pixolotl",
+        ProtagonistId = "Pixolotl",
+        WorldAbbr = "TF",
+        ScenePath = "res://Scenes/Bosses/BossPixolotl.tscn",
+        NumbersPath = "Bosses/Pixolotl",
+        NumbersType = typeof(BossPixolotlNumbers),
+        HeldItemDefId = null,    // no boss holds an item yet (FOES.gdd §8.2)
+    };
+
     // ── Zone 6 (Docs/Zone6.gdd) ───────────────────────────────────────────────────────────
     // Every zone-6 boss fields the stand-in kit — BOSS PumpKing's scene — until its own kit is
     // built, the same interim rule every realm's boss follows (v0.11.0). The concept line is
@@ -231,7 +249,7 @@ public static class BossTable
 
     private static readonly BossDef[] Rows =
     {
-        PumpKing, Pomegraknight,
+        PumpKing, Pomegraknight, Pixolotl,
         Ferryman, Weigher, MengPo, Xolotl, StingyJack, Unwritten,
         Preta, Asura, Boar, FallenDeva, OxHorse, Mara,
     };

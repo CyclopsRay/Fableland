@@ -11,6 +11,9 @@ using Fableland.Data;
 /// passes every one-way Platform and pops only when its core is in the ground; and the
 /// sprite is drawn smaller than either reach. All three come from her file's
 /// <c>shots.bubble</c> (<see cref="PixoBubble"/>).
+///
+/// It fights for whoever fires it (v0.19.3): a protagonist's bubbles look for foes, a BOSS Pixolotl's for
+/// the player (<see cref="Side"/>, as PumpKing's head and Pomegraknight's seeds do).
 /// </summary>
 public partial class PixolotlBubble : Area2D
 {
@@ -25,6 +28,7 @@ public partial class PixolotlBubble : Area2D
     private float _age;
     private float _damageMultiplier = 1f;
     private bool _active;
+    private CombatSide _side = CombatSide.Player;
     private readonly HashSet<ulong> _hitTargets = new();
     private Area2D _terrainProbe;
 
@@ -36,13 +40,17 @@ public partial class PixolotlBubble : Area2D
 
     public bool Active => _active;
     public Pixolotl TemporalOwner => _owner;
+    /// <summary>The side it fights for: its pool's, taken from the Pixolotl who makes it or fires it. It
+    /// stays when she leaves (a Tab), so a body of the other side never adopts it.</summary>
+    public CombatSide Side => _side;
     public float LocalAge => _age;
 
     public override void _Ready()
     {
-        // The foe trigger: the scene's own shape, sized from the table, seeing only foes.
+        // The foe trigger: the scene's own shape, sized from the table, seeing only the other side —
+        // the Foes layer for a protagonist's bubble, the Player layer for a boss's.
         CollisionMask = 0;
-        SetCollisionMaskValue(Units.LayerFoes, true);
+        CombatTargets.AimMask(this, _side);
         var trigger = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
         if (trigger != null) trigger.Shape = new CircleShape2D { Radius = Units.Px(B.FoeDiameterM * 0.5f) };
         BodyEntered += OnBodyEntered;
@@ -69,7 +77,12 @@ public partial class PixolotlBubble : Area2D
     public void Activate(Pixolotl owner, Vector2 origin, Vector2 launchVelocity, float damageMultiplier)
     {
         _owner = owner;
-        if (owner != null) Numbers = owner.Numbers.Shots.Bubble;
+        if (owner != null)
+        {
+            Numbers = owner.Numbers.Shots.Bubble;
+            _side = owner.Side;
+        }
+        CombatTargets.AimMask(this, _side);
         _origin = origin;
         _launchVelocity = launchVelocity;
         _damageMultiplier = damageMultiplier;
@@ -85,7 +98,11 @@ public partial class PixolotlBubble : Area2D
         QueueRedraw();
     }
 
-    public void BindOwner(Pixolotl owner) => _owner = owner;
+    public void BindOwner(Pixolotl owner)
+    {
+        _owner = owner;
+        if (owner != null) _side = owner.Side;
+    }
 
     public void Deactivate()
     {
@@ -146,9 +163,8 @@ public partial class PixolotlBubble : Area2D
     private void OnBodyEntered(Node2D body)
     {
         if (!_active) return;
-        // NOTE(boss): Player-side until Pixolotl has a BOSS variant (see PumpKingHead).
-        // The foe trigger sees only the Foes layer (v0.15): terrain is the probe's business.
-        if (!CombatTargets.TryGetHostile(body, CombatSide.Player, out ICombatTarget foe)) return;
+        // The trigger sees only the other side's layer (v0.15, v0.19.3): terrain is the probe's business.
+        if (!CombatTargets.TryGetHostile(body, _side, out ICombatTarget foe)) return;
         ulong id = foe.TargetId;
         if (!_hitTargets.Add(id)) return;
         // Named for the feedback directors; "pixolotl" as a string, because a bubble outlives
@@ -182,7 +198,7 @@ public partial class PixolotlBubble : Area2D
     /// <summary>The bubble bursts (Feedback.gdd §6: <c>pixolotl / ba.bubble.pop</c>, class
     /// <c>projectile</c>): on the ground it hit, or where its life ran out.</summary>
     private void RaisePop(string tag) =>
-        CueBus.EmitAt(CueOwner, "ba.bubble.pop", GlobalPosition, side: CombatSide.Player,
+        CueBus.EmitAt(CueOwner, "ba.bubble.pop", GlobalPosition, side: _side,
             size: VisualDiameterPx * 0.5f, tag: tag, ownerClass: CueOwners.Projectile);
 
     public override void _Draw()

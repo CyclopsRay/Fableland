@@ -1,9 +1,11 @@
-# Pixolotl — GDD v1.7 (numbers in their file since v0.16)
+# Pixolotl — GDD v1.8 (numbers in their file since v0.16)
 
 > **Godot rework of the Unity kit.** All distances use metres and all ordinary
 > timing uses seconds. Pixolotl additionally owns a **local time rate**; rules that
 > use it say so explicitly. In-run character leveling is removed: HP is a flat base
 > and permanent growth comes from the run's additive HP/ATK/DEF pools.
+>
+> **v0.19.3:** she is the Forgotten's boss, BOSS Pixolotl (below; `FOES.gdd` §8.3c).
 
 ## Character Overview
 
@@ -322,7 +324,8 @@ ultimate's shell on what it caught) is part of that body and goes where it goes.
 1. Pixolotl keeps that point's position and receives the velocity she had there.
 2. She heals `0.5 × max(0, HP she had at that point − current HP)`, capped at Max HP. Her HP
    is never reduced.
-3. Every foe in the centered 3 m × 3 m square takes 25 damage and is **Trapped** for 1
+3. Every foe in the centered 3 m × 3 m square takes 25 damage (× her damage bonuses, as every
+   hit of hers is; until v0.19.3 the arrival alone skipped them) and is **Trapped** for 1
    second: no self-directed movement or jump, but skills may still be cast. Foes were not
    wound back, so the square catches whoever is standing on her route *now* — the garland
    is dangerous ground.
@@ -722,8 +725,10 @@ volley returns to the pool without a pop. The live cap is 18 (three volleys of s
 
 Shift uses `JustPressed` to enter a state and the button no longer being held to resolve it. E uses one
 `JustPressed` click to begin its self-contained burst. The arena switch controller must
-respect Pixolotl's skill-state lock. Her bubbles are player-owned projectiles and survive
-ordinary Tab switches; a returning Pixolotl rebinds them by group/owner id.
+respect Pixolotl's skill-state lock. Her bubbles survive ordinary Tab switches; a returning
+Pixolotl rebinds them by group/owner id. A bubble fights on its thrower's side (v0.19.3): it hits
+what is hostile to that side, is wound back by that side's Shift, and is adopted only by a
+Pixolotl of that side, so the player's Pixolotl never takes BOSS Pixolotl's bubbles, nor she theirs.
 
 ---
 
@@ -748,6 +753,30 @@ tail, and the five protagonists share one memory budget. Her bank is 765 KB (was
 
 ---
 
+## BOSS Pixolotl (v0.19.3)
+
+At the Forgotten's 4-1 Pixolotl is the BOSS, met in the Forgotten City's boss arena; beating her
+recruits her (`NODES.gdd` §4.5). The boss is this kit (the same class, inherited:
+`BossPixolotl : Pixolotl`) fighting on the other side. She is **not** this protagonist: she follows
+the rule every realm boss follows (`FOES.gdd` §8.2, the owner's "Yes, as proposed", 2026-12-11):
+450 HP at foe level 1, ×0.6 damage, poise 0.4 / 0.25, PumpKing's ring, and one notch on her
+signature, **RANIBOBER every 10 s** instead of 15 — chosen by the rule when she was built (the
+owner's "Do Pixolotl next", 2026-12-12) and the owner's to change. Her magazine, bubbles, speed,
+float and the rest of this kit are hers unchanged. Her numbers are `Data/Balance/Bosses/Pixolotl.json`,
+`basedOn` hers. Like every boss in a hero's body she is **1.5 ×** this body (3 m), and like every
+boss she runs at **0.8** of this kit's pace, 5.6 m/s (`FOES.gdd` §8.2).
+
+Where PumpKing holds a tower and Pomegraknight rushes in, she keeps her distance: she holds the
+player inside her bubbles' reach and out of her face, waits a 0.3 s tell before her first fan, and
+backs away when they close in. Her garland is the threat: a player standing on it is wound back to
+and trapped by her arrival; one beside her is trapped where she stands; one in her face on none of
+it sees her wind herself away along it. Her brain's rules, what the boss check measures and what
+the player can do about her are in `FOES.gdd` §8.3c. A run begun in the Forgotten as Pixolotl meets
+her own mirror at the capital: until her boss art exists, a red mark over her head tells the two
+apart.
+
+---
+
 ## Image Generation Prompts
 
 **TODO** — deferred to the art pass.
@@ -755,6 +784,14 @@ tail, and the five protagonists share one memory budget. Her bank is 765 KB (was
 ---
 
 ## Decisions log
+
+### v1.8 — BOSS Pixolotl (2026-12-12, v0.19.3)
+
+- She is the Forgotten's boss (above). Her notch, RANIBOBER every 10 s, is the rule's choice and the
+  owner's to change.
+- Her bubbles take their thrower's side, so two Pixolotls on two sides keep their bubbles apart.
+- The arrival's 25 is scaled by her damage bonuses, as her bubbles, her arrival bubble's pop and her
+  ultimate's catch always were; a boss's ×0.6 reaches it too.
 
 ### v1.1 — Temporal route rework (July 2026)
 
@@ -855,4 +892,4 @@ its show-up time)."*
   laser, her blackhole (a realm's door), the white hole, burning ground and Pixolotl's own
   time-out stay where they are and run on; a realm's transfer always wins over the tape.
 
-*Last Updated: December 2026 (v0.15, round 2: the owner's answers — Shift's scope, the ultimate, the arrival) | Version: 1.6*
+*Last Updated: December 2026 (v0.19.3: BOSS Pixolotl, her bubbles' sides, the arrival scaled) | Version: 1.8*

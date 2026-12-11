@@ -139,7 +139,7 @@ public partial class Pixolotl
         switch (ShiftScope)
         {
             case RewindScope.Own:
-                order.Takes = static (_, thing) => thing is PixolotlBubble;
+                order.Takes = (_, thing) => thing is PixolotlBubble bubble && bubble.Side == mine;
                 break;
             case RewindScope.Side:
                 order.Takes = (_, thing) => thing.RewindKind == RewindKind.Shot && thing.RewindSide == mine;
@@ -227,7 +227,8 @@ public partial class Pixolotl
         {
             Vector2 delta = foe.GlobalPosition - GlobalPosition;
             if (Mathf.Abs(delta.X) > half + foe.HitRadius || Mathf.Abs(delta.Y) > half + foe.HitRadius) continue;
-            float dealt = foe.TakeHit(new HitInfo(N.Skill1.Arrive.Damage, Vector2.Zero, 0f).FromRanged(this, "shift.arrive"), GlobalPosition);
+            // Scaled as her other hits are: a bonus (OnFire, a blessing) and a boss's row reach it too (v0.19.3).
+            float dealt = foe.TakeHit(new HitInfo(N.Skill1.Arrive.Damage * DamageDealtMultiplier, Vector2.Zero, 0f).FromRanged(this, "shift.arrive"), GlobalPosition);
             foe.ApplyTrapped(N.Statuses.Trap.DurationSec);
             ReportDamageDealt(dealt);
         }

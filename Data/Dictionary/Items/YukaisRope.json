@@ -22,7 +22,8 @@
   "owner": null,
   "related": [
     "boss/boss_pumpking",
-    "boss/boss_pomegraknight"
+    "boss/boss_pomegraknight",
+    "boss/boss_pixolotl"
   ],
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",

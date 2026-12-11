@@ -2,6 +2,23 @@
 
 Part of the `fableland-kits-combat` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### BOSS Pixolotl — two caveats (v0.19.3, the `realm-bosses` session)
+
+- **Every hit a kit deals multiplies by its damage scale, the odd one too.** Symptom: BossFightCheck read her arrival at
+  25 on the player, where the rule gives a boss ×0.6 (15); her bubbles and her ultimate's catch read 12 (20 × 0.6).
+  `ApplyArrivalEffect` built its `HitInfo` from the raw `skill1.arrive.damage`, so the hero's own bonuses (OnFire, a
+  blessing) never reached it either. Rule: a kit hands `damage * DamageDealtMultiplier` to every `HitInfo` it builds
+  itself; a shot gets the multiplier when it is fired. Grep a kit for `new HitInfo(` when it gains a boss: each line
+  must show the multiplier or a shot's stored one. Why: the multiplier is applied where the hit is built, not in
+  `TakeHit`, so a line that forgets it is silent until a scale other than 1 meets it.
+- **A shot shared through a pool must carry its thrower's side.** Symptom (designed out before the first run): her
+  bubbles masked and hit the Foe side whoever threw them, wound back on the Player side's Shift, and every Pixolotl
+  adopted every bubble in the `pixolotl_bubble` group. A boss Pixolotl's bubbles would have hit the bosses' side and
+  been taken over by the player's Pixolotl. Rule: a shot takes its side from its owner when it is activated or bound
+  (`PixolotlBubble.Side`, `CombatTargets.AimMask(this, side)`, `TryGetHostile(body, side, …)`, `RewindSide`), and a kit
+  adopts from a shared group only its own side's shots. Why: a kit written for the player is player-side in a dozen
+  small ways (the v0.10.11 caveat in `fableland-foes-bosses`), and a group shared by every copy of a kit is one more.
+
 ### The v0.15 review — six caveats (v0.15.8, the integrator, from two read-only reviews of v0.15.2–v0.15.5)
 > Part of a mixed section: the rest of its caveats are in `fableland-feedback-vfx-audio`, `fableland-headless-checks`, `fableland-units-physics`.
 

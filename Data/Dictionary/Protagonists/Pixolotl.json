@@ -97,13 +97,14 @@
       "numbers": "arrival"
     }
   ],
-  "boss": null,
+  "boss": "boss_pixolotl",
   "signatureItems": [
     "pixolotls_feather",
     "pixolotls_wish"
   ],
   "related": [
     "realm/TF",
+    "boss/boss_pixolotl",
     "item/pixolotls_feather",
     "item/pixolotls_wish"
   ],

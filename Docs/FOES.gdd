@@ -368,7 +368,8 @@ Landed in **v0.10.11** with the first boss, PumpKing. A boss is not a bigger foe
 it recruits it** (`NODES.gdd` §4.5). Since **v0.11.0** every realm's 4-1 is a boss fight:
 PumpKing stands in wherever a realm's own boss is not built yet (§8.1). Since **v0.19.0** the
 Vanilla Kingdom's is its own, BOSS Pomegraknight (§8.3b), the first built to the rule every realm
-boss follows (§8.2); the other heroes follow one at a time.
+boss follows (§8.2); since **v0.19.3** the Forgotten's is too, BOSS Pixolotl (§8.3c). The other heroes
+follow one at a time.
 
 ### 8.1 What a boss is
 
@@ -393,7 +394,8 @@ boss follows (§8.2); the other heroes follow one at a time.
   kit yet fields the **stand-in** — `BossTable.StandIn`, which is BOSS PumpKing: the owner's
   interim rule, "use PumpKing Boss as the BOSS for every realm for now". He held every
   capital, his own Kingdom of Horror among them (it joined the pool in v0.11.0), until
-  **v0.19.0**: the Vanilla Kingdom's is now Pomegraknight's own (§8.3b).
+  **v0.19.0**: the Vanilla Kingdom's is now Pomegraknight's own (§8.3b), and since **v0.19.3** the
+  Forgotten's is Pixolotl's (§8.3c).
   A world gets its own row as its boss is built (`BossTable.HomeBossOf`), and the stand-in
   then covers only what is left. Beating him anywhere recruits PumpKing — once; after that
   he simply falls. The v0.5.0 scaled-up crab remains for a node that names no boss — the LV6
@@ -401,19 +403,19 @@ boss follows (§8.2); the other heroes follow one at a time.
 
 ### 8.2 The BOSS row (`Scripts/Data/BossTable.cs`)
 
-| Field | Meaning | BOSS PumpKing | BOSS Pomegraknight |
-|-------|---------|---------------|--------------------|
-| `BaseHp` | HP at foe level 1, × the day's HP multiplier (§2) | **600** (protagonist: 200; the crab stand-in: 560) | **600** (protagonist: 200) |
-| `DamageScale` | share of the kit's damage at foe level 1, × the day's ATK multiplier | **0.6** — a head that lands: 18 on contact + 30 from the blast | **0.6** — slashes 9 / 9 / 18, a tornado tick 9, the Grenade 48 |
-| `KnockbackTaken` | poise: share of an incoming shove | **0.4** | **0.4** |
-| `StunTaken` | poise: share of an incoming gain-no window | **0.25** | **0.25** |
-| `CooldownScale` | multiplier on the kit's skill cooldowns | **1** | **1** |
-| `Ammo` | the boss's own basic-attack magazine | 1 head, 1.5 s reload | the hero's: 3 swings, 0.75 s reload |
-| `HeldItemDefId` | a wonder item it holds | none — reserved: nothing reads it yet | none |
-| `DecisionSeconds` | its brain's reaction time (§8.4) | **0.15 s** | **0.15 s** |
-| `SizeScale` | its body's size: the whole body grows where it stands (v0.19.1) | **1.5** — 3 m | **1.5** — 3 m |
-| `GaitScale` | share of its kit's own pace: running, in the air, a soul's flight; not swimming (v0.19.1; one share for every boss since v0.19.2) | **0.8** — 6.4 m/s, his soul 0.8 of its speed | **0.8** — 8 m/s |
-| Its notch (its file, not the row) | one signature turned up | three heads a throw; Soul Form every 10 s (the hero's 14) | Blush every **7 s** (the hero's 10) |
+| Field | Meaning | BOSS PumpKing | BOSS Pomegraknight | BOSS Pixolotl |
+|-------|---------|---------------|--------------------|---------------|
+| `BaseHp` | HP at foe level 1, × the day's HP multiplier (§2) | **600** (protagonist: 200; the crab stand-in: 560) | **600** (protagonist: 200) | **450** (protagonist: 150) |
+| `DamageScale` | share of the kit's damage at foe level 1, × the day's ATK multiplier | **0.6** — a head that lands: 18 on contact + 30 from the blast | **0.6** — slashes 9 / 9 / 18, a tornado tick 9, the Grenade 48 | **0.6** — a bubble 12, the arrival 15, the ultimate's catch 12 |
+| `KnockbackTaken` | poise: share of an incoming shove | **0.4** | **0.4** | **0.4** |
+| `StunTaken` | poise: share of an incoming gain-no window | **0.25** | **0.25** | **0.25** |
+| `CooldownScale` | multiplier on the kit's skill cooldowns | **1** | **1** | **1** |
+| `Ammo` | the boss's own basic-attack magazine | 1 head, 1.5 s reload | the hero's: 3 swings, 0.75 s reload | the hero's: 3 volleys of 6 bubbles, 0.9 s reload |
+| `HeldItemDefId` | a wonder item it holds | none — reserved: nothing reads it yet | none | none |
+| `DecisionSeconds` | its brain's reaction time (§8.4) | **0.15 s** | **0.15 s** | **0.15 s** |
+| `SizeScale` | its body's size: the whole body grows where it stands (v0.19.1) | **1.5** — 3 m | **1.5** — 3 m | **1.5** — 3 m |
+| `GaitScale` | share of its kit's own pace: running, in the air, a soul's flight; not swimming (v0.19.1; one share for every boss since v0.19.2) | **0.8** — 6.4 m/s, his soul 0.8 of its speed | **0.8** — 8 m/s | **0.8** — 5.6 m/s |
+| Its notch (its file, not the row) | one signature turned up | three heads a throw; Soul Form every 10 s (the hero's 14) | Blush every **7 s** (the hero's 10) | RANIBOBER every **10 s** (the hero's 15) |
 
 **The rule for every realm boss (decided 2026-12-11, the owner's "Yes, as proposed"; TBD #2).**
 *Until v0.19.0 every value was a first-pass placeholder: the owner had postponed boss design —
@@ -435,7 +437,7 @@ Ferryman, Asura and Māra). It grows where it stands, its feet on the floor, and
 (its sprite, shapes, fire point, hit radius); its numbers stay in metres, so a slash reaches as far as the hero's.
 And **every boss**, these and the bosses drawn as bosses, runs at **0.8** of its kit's pace (v0.19.2, the owner's pick
 of one pace for all; v0.19.1 had 0.6 for a hero's body and the rest unslowed): BOSS PumpKing and zone 6's stand-ins
-6.4 m/s, BOSS Pomegraknight 8 m/s, the Ferryman and Asura 8 m/s, Māra 2.4 m/s. Each is slower than its own kit; a
+6.4 m/s, BOSS Pomegraknight 8 m/s, BOSS Pixolotl 5.6 m/s, the Ferryman and Asura 8 m/s, Māra 2.4 m/s. Each is slower than its own kit; a
 hero's boss is not slower than every protagonist (Sifu Pangda runs 6.5 m/s). The pace is its gait
 (`CharacterController.GaitScale`: running, in the air, a soul's flight), not its move speed: a fighter swims at its
 move speed, and at 0.6 of it a boss could not rise against the sea's drop. Its jumps are the hero's. A boss drawn as a
@@ -586,6 +588,79 @@ they stand. Her arenas are the castle's: the Royal Garden and the Castle Sea Wal
   - Watch Blush. For 3 s her next swing is the Fire Tornado, and she brings it with her. Its box
     reaches only 1.25 m above and below her centre.
   - Hit her before Blush or after the spin. While she spins she takes about 40 % less.
+
+### 8.3c BOSS Pixolotl (v0.19.3)
+
+The Forgotten's own boss, the second built to the rule of §8.2 (the owner's "Do Pixolotl next, then
+Cleopastar", 2026-12-12). She is her kit on the Foe side, `BossPixolotl : Pixolotl`: Branquias,
+RANIBOBER and its garland, Sobrecarga, Camino de Cempasúchil and her float (`Pixolotl.gdd`). Her
+file, `Data/Balance/Bosses/Pixolotl.json` (`basedOn` the protagonist's), patches only what the rule
+changes: **450 HP** at foe level 1, **×0.6** damage, poise **0.4 / 0.25**, PumpKing's ring, 1.5 × her
+size, 0.8 of her pace (5.6 m/s), and her notch, **RANIBOBER every 10 s** (the hero's 15). The notch
+was chosen by the rule when she was built, a cut as deep as the two before it (Blush 7 of 10, Soul
+Form 10 of 14); it is the owner's to change, in her file. Her magazine (three volleys of six bubbles,
+a 0.9 s reload), her bubbles, her one jump and her float are the hero's.
+
+**Her bubbles take sides (v0.19.3).** A bubble was the player's whoever threw it, and every Pixolotl
+adopted every bubble of the shared pool. Now a bubble fights on its thrower's side: it hits what is
+hostile to that side, a Shift of that side winds it back, and only a Pixolotl of that side adopts it,
+so the player's Pixolotl and the boss keep theirs apart. Her arrival's damage is scaled like her
+other hits now, so the rule's ×0.6 reaches it (it dealt the kit's raw 25 to a player).
+
+**She keeps her distance.** Where BOSS PumpKing holds a tower and BOSS Pomegraknight rushes in, she
+holds the player inside her bubbles' reach and out of her face. Her arena is the Forgotten City's
+(`Maps/forgotten_boss_arena.json`: a swamp floor, two slabs, a stepped terrace on the east side); she
+opens on the perch farthest from the player (§8.5), high on the terrace.
+
+| Channel | Rule | When | Does |
+|---------|------|------|------|
+| legs | **call** | she calls her ultimate, or its bubble is growing | stands and faces the player, so the bubble forms where she called it |
+| legs | **vault** | backing away, a wall or a step has stopped her a second time | walks over the player, the way she came, with a jump: for 0.8 s and on until she lands |
+| legs | **flee** | the player is within 4 m of her (to the edge of their circle) | backs away; the first time a wall or a step stops her, she jumps it |
+| legs | **approach** | the player is out of her reach: more than 9 m across, 6 m above or 1 m below her, feet to feet | across, closes to 8 m; above or below, gets within 3 m across of them and jumps for their ledge or drops through her platform; jumps a wall or a snag that stops her |
+| legs | **hold** | otherwise: in her reach | stands and faces them |
+| hands | **ult** | her ring is full and the player is within 5 m | Camino de Cempasúchil (Q) |
+| hands | **rewind** | Shift is ready with 0.25 s of tape behind her, and the player stands on her garland: some point of her path would put her arrival's square round them (1.25 m of its 1.5 m half-side, plus their radius). Or they are within 3 m, on none of it, and a point of it is 3 m farther from them than she stands | holds Shift. A trap: until the square round her holds them, then lets go (beside her, at once: a pop). An escape: until no point left behind her is farther from them |
+| hands | **overcharge** | E is ready, Shift is not, and the player is within 6 m | Sobrecarga (E) |
+| hands | **volley** | the player has stood in her reach for her tell, and a whole fan of bubbles is at hand | Attack, one tap a volley |
+
+- **Her tell.** 0.3 s with the player in her reach, counted from the decision that first saw them
+  there. Her bubbles fly at 6 m/s and rise after 1.5 s, so the fan itself is the rest of it.
+- **In the air her legs keep the rule that held them when she left the floor.** From the top of a jump
+  the player is below her and out of her reach: a rule that read that turned her back over them in
+  mid-air (her first probes caught it, cornered against a wall). Her thresholds are her file's
+  `brain` block, in metres and seconds.
+- **Her pool.** Her fans come from the hero's pool of eighteen bubbles, three volleys, and a bubble
+  lives 10 s: in the open she fires three fans and waits for bubbles to burst, or winds them back with
+  Shift, which hands them back. A balance note for the owner: about three fans in ten seconds when she
+  does not rewind.
+- **Measured** (the boss check, foe level 1; v0.19.3, at 1.5 × and 5.6 m/s):
+  - On the flat a player 16 m off is in her reach after 1.3 s. Her first fan flies 0.33 s later, from
+    8.4–8.5 m (it varies a little from run to run), standing; its first bubble hits at 3.0 s. Every bubble of hers in the air is Foe-side.
+  - A player set down 2.5 m away is past 4 m again in 0.5 s. With a wall at her back and the player
+    3 m off she jumps once, then vaults them: past them in 2.5 s.
+  - A player on her path a second behind her is trapped: she lets go 0.83 s after the press, 0.86 s
+    of tape back, 1.9–2.0 m across from them, and her arrival deals 15 (25 × 0.6) and traps them. A
+    player 1.5 m beside her is trapped where she stands, 0.17 s after the press.
+  - A player set down 2.6 m ahead of her, after she stopped 11–12 m into her walk: she winds 2.4–2.6 s
+    back in about 2 s and ends 14–15 m from them.
+  - Sobrecarga at a player 5 m off, Shift away: at once, her clock ×1.5.
+  - She is onto a ledge 7 m up in 1.6–1.7 s, and down through one 5 m up in 0.6 s.
+  - Her ultimate at a player 4.8 m off: called at once; she stands through the 1.5 s cast (0.0 m),
+    and its catch deals 12 and winds them back.
+  - On the Forgotten City's boss arena she opens 61.3 m from the player, on the terrace, and first
+    hurts a player standing at the spawn after 10.9 s, with a bubble. A player who then runs at her
+    for 8 s is met by a flee, a trap and Sobrecarga.
+- **The mirror.** A run begun in the Forgotten as Pixolotl meets her own mirror at the capital, and
+  recruits nobody new (§8.6). Until her boss art exists (`// NOTE(art)`) she wears the red mark every
+  hero's boss wears (`BossMark`), over the hover her sprite rides.
+- **What the player can do about it.**
+  - Keep off her garland. Its flags hang over the route she came by, and standing on it while
+    RANIBOBER is ready is what she waits for. After a rewind it is 10 s away.
+  - Close in where her garland is not: she backs away at 5.6 m/s, slower than most protagonists run.
+  - Walk out of her ultimate's circle: she stands through its 1.5 s cast, and the bubble forms 8 m
+    round where she called it.
+  - Hit her before a rewind or after it: while the tape rolls she takes 40 % less and no stun.
 
 ### 8.4 The brain: rule-based
 

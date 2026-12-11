@@ -35,6 +35,11 @@ using Fableland.MapCreation.Runtime;
 ///    head's biggest blast; the cast range holds; and on either side — a BOSS PumpKing's
 ///    prison holds the player (silenced, slowed, low jumps, the view darkened), the player's
 ///    holds a boss (silenced, and his brain loses the player).
+/// 7. BOSS Pixolotl (v0.19.3, FOES.gdd §8.3c; `BossFightCheck.Pixolotl.cs`): the rule read through her
+///    file; each of her rules on a stage (she closes to her reach and fires after her tell, on the Foe side;
+///    she backs away and vaults a player who corners her; RANIBOBER traps a player on her garland, pops one
+///    beside her and carries her off from one in her face; Sobrecarga; ledges; Camino de Cempasúchil); and
+///    her fight on the Forgotten's boss arena, kept off by her and RANIBOBER, to the recruit.
 /// 6. BOSS Pomegraknight (v0.19.0, FOES.gdd §8.3b; `BossFightCheck.Pomegraknight.cs`): the rule
 ///    every realm boss follows, read through her file; each of her rules on a stage (she closes on
 ///    a player and cuts only after her tell; Blush and the Fire Tornado kept on the player; her seeds
@@ -105,6 +110,7 @@ public partial class BossFightCheck : Node
             await ProbePrisonTakesSides();
             await ProbeBossUlt();
             await ProbeBossPomegraknight();
+            await ProbeBossPixolotl();
             await ProbeBossSizeAndGait();
         }
         catch (Exception e)
@@ -245,7 +251,9 @@ public partial class BossFightCheck : Node
             Node2D stage = BuildStage(0f, 6000f * Dp);
             (CharacterController boss, VirtualPad pad) = StageAsleep(stage, def, new Vector2(1500f * Dp, FloorY - 32f * Dp));
             await Ticks(20);
-            bool ownKit = def.ScenePath != BossTable.PumpKing.ScenePath && def != BossTable.Pomegraknight;
+            // A boss drawn as a boss: a zone-6 boss on its own kit. Every realm boss, and every zone-6 boss on
+            // the stand-in, wears a hero's body.
+            bool ownKit = def.Role != BossRole.Realm && def.ScenePath != BossTable.PumpKing.ScenePath;
             Expect(Mathf.IsEqualApprox(boss.BodyScale, def.SizeScale) && Mathf.IsEqualApprox(boss.GaitScale, def.GaitScale),
                 $"size: {def.DisplayName} is fielded at ×{boss.BodyScale} size and ×{boss.GaitScale} pace; its file says ×{def.SizeScale} and ×{def.GaitScale}");
             Expect(ownKit ? Mathf.IsEqualApprox(def.SizeScale, 1f) : def.SizeScale >= 1.5f - 0.001f,

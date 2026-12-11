@@ -1,0 +1,49 @@
+{
+  "_about": "BOSS Pixolotl (FOES.gdd §8.3c): Pixolotl's kit with the changes below; values not listed come from Protagonists/Pixolotl.json, her magazine, bubbles and speed included. The rule every realm boss follows (FOES.gdd §8.2, the owner's \"Yes, as proposed\" of 2026-12-11): three times the hero's HP, 0.6 of its damage, BOSS PumpKing's poise and ring, and one notch on its signature. HP and damage scale by the day's foe level.",
+  "id": "boss_pixolotl",
+  "kind": "boss",
+  "basedOn": "Protagonists/Pixolotl",
+  "skill1": {
+    "cooldownSec": 10,
+    "_note": "her notch: RANIBOBER every 10 s, not 15 — chosen by the rule when she was built (v0.19.3, on the owner's \"Do Pixolotl next\" of 2026-12-12), a notch about as deep as the two before (Blush 7 of 10, Soul Form 10 of 14); the owner's to change, here"
+  },
+  "boss": {
+    "_note": "baseHp is three times her body.hp (150); the rest is BOSS PumpKing's row",
+    "baseHp": 450,
+    "damageScale": 0.6,
+    "knockbackTaken": 0.4,
+    "stunTaken": 0.25,
+    "cooldownScale": 1,
+    "ultRingPerSec": 10,
+    "ultRingPerDamage": 5,
+    "decisionSec": 0.15,
+    "_noteSize": "1.5 × the hero's body and 0.8 × its pace, as every boss in a hero's body (the owner, 2026-12-12: a boss looks bigger than the player and moves slower, so the player has a chance to fight back); not swimming: the sea sets every body's pace.",
+    "sizeScale": 1.5,
+    "gaitScale": 0.8
+  },
+  "brain": {
+    "_note": "first guesses, to be measured in play (FOES.gdd §8.3c). She is a zoner: she keeps the player inside her bubbles' reach and out of her face. Heights are feet to feet; the rewind's square is the kit's skill1.arrive.",
+    "tellSec": 0.3,
+    "keepAwayM": 4,
+    "reachAcrossM": 9,
+    "reachAboveM": 6,
+    "reachBelowM": 1,
+    "stopInsideReachM": 1,
+    "escapeWithinM": 3,
+    "escapeGainM": 3,
+    "trapInsideM": 0.25,
+    "overchargeWithinM": 6,
+    "ultWithinM": 5,
+    "jumpUnderM": 3,
+    "acrossWithinM": 0.75,
+    "stallSec": 0.4,
+    "stallMoveM": 0.25,
+    "vaultSec": 0.8,
+    "ruleCooldowns": {
+      "ultSec": 0.5,
+      "rewindSec": 0.5,
+      "overchargeSec": 0.5,
+      "volleySec": 0.2
+    }
+  }
+}

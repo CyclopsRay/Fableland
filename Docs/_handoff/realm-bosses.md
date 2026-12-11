@@ -8,8 +8,10 @@ and keep the stand-in.
 
 **State: built as v0.19.0 on the owner's "Yes, as proposed" (2026-12-11), v0.19.1 on their next message (bigger,
 slower bosses and the new HUD, §5) and v0.19.2 on "Let's do 0.8x slower, then merge and push" (every boss at 0.8 of
-its pace, §7), all on `claude/sad-goldstine-d02ccc`, merged into `main` and pushed with v0.19.2.** What was built and
-measured is §4, §5 and §7, the owner's open choices §6; the proposal (§1–§3) is kept as it was answered. Read before writing it: `FOES.gdd` §8,
+its pace, §7), all on `claude/sad-goldstine-d02ccc`, merged into `main` and pushed with v0.19.2. BOSS Pixolotl is
+v0.19.3 on the owner's "Do Pixolotl next, then Cleopastar" (2026-12-12, §8), committed on the same branch and not
+merged: the owner merges and pushes.** What was built and measured is §4, §5, §7 and §8, the owner's open choices §6
+and §8; the proposal (§1–§3) is kept as it was answered. Read before writing it: `FOES.gdd` §8,
 `Scripts/Bosses/` (`BossFighter`, `BossBrain`, `BossPumpKing`), `Data/Balance/Bosses/PumpKing.json`,
 `BossTable.cs`, the four heroes' GDDs and files, `VanillaKingdomMaps.gdd` B1 and B2.
 
@@ -305,3 +307,49 @@ Asura 8 m/s, Māra 2.4 m/s).
   FlowCheck OK (100), HudCheck OK (124), BalanceCheck OK (233), DictionaryCheck PASS (2705).
 - **Landed:** v0.19.0, v0.19.1 and v0.19.2 fast-forwarded onto `main` and `LocalTimeScale` and pushed, on the owner's
   word above.
+
+## 8. Built: v0.19.3 (2026-12-12) — BOSS Pixolotl, the Forgotten's own
+
+The owner, asked whether BOSS Sifu Pangda should be next: "Do Pixolotl next, then Cleopastar". Built by §1's rule;
+`FOES.gdd` §8.3c is her design, `Pixolotl.gdd` her boss section.
+
+- **Her notch, my choice, the owner's to change:** RANIBOBER every **10 s** (the hero's 15), a cut as deep as the two
+  before it (Blush 7 of 10, Soul Form 10 of 14). It is `skill1.cooldownSec` in `Data/Balance/Bosses/Pixolotl.json`.
+  The rest is the rule: 450 HP (3 × 150), ×0.6, poise 0.4 / 0.25, PumpKing's ring, 1.5 ×, 0.8 of her pace (5.6 m/s).
+- **She keeps her distance** (BOSS PumpKing holds a tower, BOSS Pomegraknight rushes in). Legs: call (she stands
+  through her ultimate's cast), vault, flee, approach, hold. Hands: ult, rewind, overcharge, volley. Her rewind is
+  the brain's core: a **trap** when the player stands where some point of her path would put her arrival's square
+  round them (she holds Shift until the square round her holds them; beside her, at once: a pop), an **escape** when
+  they are within 3 m on none of it and some point of it is 3 m farther from them (she lets go at the farthest).
+- **Her bubbles take sides.** They were the player's whoever threw them, and every Pixolotl adopted every bubble in
+  the shared pool. Now each fights on its thrower's side and only her own side's Pixolotl adopts it.
+- **A kit bug fixed:** her arrival dealt the raw 25, ignoring her damage scale, where her other hits use it. Now 15 for
+  the boss; the hero's arrival now takes her bonuses (OnFire, blessings).
+- **Shared code:** `Scripts/Bosses/BossMark.cs` draws the red placeholder mark for every hero's boss
+  (BOSS Pomegraknight's own drawing moved there). BossFightCheck's size probe tells a boss on its own kit by its role,
+  so a new hero's boss needs no edit there; BOSS Pomegraknight's "a realm with no hero boss keeps the stand-in" check
+  finds such a realm in the pool instead of naming Starland.
+- **Her probes** (`BossFightCheck.Pixolotl.cs`, eleven): her numbers; reach and tell, and her bubbles Foe-side;
+  keeping away; cornered → vault; the trap, the pop and the escape (with the arrival ×0.6); Sobrecarga; ledges; her
+  ultimate; the fight on the Forgotten City's arena to the recruit. Their first run failed four (the vault, the
+  escape twice, the ultimate's stance) and taught two brain rules and a probe rule (three caveats, below).
+- **Measured** (BossFightCheck, foe level 1): a player 16 m off is in her reach in 1.3 s and her first fan flies 0.33 s
+  later; a player 2.5 m off is past 4 m again in 0.5 s; cornered, she is past the player in 2.5 s; a trap lets go
+  0.83 s after the press (0.86 s of tape), a pop 0.17 s after; an escape winds about 2.5 s back in about 2 s and ends
+  14–15 m away; onto a 7 m ledge in 1.6 s, down through a 5 m one in 0.6 s; her ultimate is called at once and she
+  stands through the cast (0.0 m). On her arena she first hurts a player at the spawn after 10.9 s (she opens 61 m
+  off, on the terrace); a player running at her meets a flee, a trap and Sobrecarga.
+- **A balance note for the owner:** her fans come from the hero's pool of 18 bubbles (three volleys) and a bubble lives
+  10 s, so without rewinding she fires about three fans in ten seconds.
+- **Caveats:** two in `fableland-foes-bosses` (in the air the legs keep their takeoff rule; legs read what the hands
+  will press), two in `fableland-kits-combat` (every hit takes the damage scale; a pooled shot carries its side), one
+  in `fableland-headless-checks` (a gap set on a moving boss is not the gap it decides on).
+- **Checks (all green on the final build):** BossFightCheck OK (686 checks, 15 bosses), RunWalkCheck OK (2075: one
+  check fewer, as the Forgotten no longer fields another hero's kit, so "the stand-in's own hero did not join" no
+  longer applies there), BalanceCheck OK (238, 35 files), DictionaryCheck PASS (2778, 15 bosses), HudCheck OK (124),
+  FlowCheck OK (100), PixolotlKitCheck OK (75), PixolotlAnimCheck OK (264), FeedbackCheck OK (248).
+- **Pictures** (sent to the owner): `realm-bosses/boss_pixolotl_moments.png` (her tell, her fan, a trap, her
+  ultimate's cast and catch) and `realm-bosses/boss_pixolotl_mirror.png` (the mirror match at 1.5 ×), from
+  `Scenes/Dev/BossPixolotlShots.tscn`.
+- **Not merged:** v0.19.3 is on `claude/sad-goldstine-d02ccc`; merging and pushing wait for the owner's word.
+- **Next, on the owner's word above:** BOSS Cleopastar (Starland), the same way.

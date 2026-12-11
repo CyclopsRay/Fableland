@@ -19,6 +19,23 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### BOSS Pixolotl — two caveats (v0.19.3, the `realm-bosses` session: the owner's "Do Pixolotl next")
+
+- **In the air a boss's legs keep the rule that held them when it left the floor.** Symptom: BossFightCheck's cornered
+  probe never saw her vault. Backed against a wall she jumped to get away, and from the top of the jump the player was
+  6 m below her feet, out of her reach (it reaches 1 m below), so "approach" took her legs and walked her back over the
+  player in mid-air. Rule: a leg rule reads what it sees only on the floor. In the air, whichever rule held the legs at
+  takeoff keeps them until the boss lands (her `Legs(rule, sees)`, `_airLegs`), and a vault runs on until it lands.
+  Why: a jump is a commitment. Heights are read feet to feet, so every jump puts the player "below" for a while, and a
+  rule that turns on that steers the jump back. Pomegraknight never met it: she has no rule that jumps away.
+- **The legs decide before the hands, so a leg rule must read what the hands will press on the same decision.**
+  Symptom: her ultimate's probe saw her drift 0.9 m after the cast began, though her "call" rule stands her while the
+  bubble grows. On the decision she pressed Q the bubble did not exist yet, so the legs ran "flee", and the walk they
+  held carried her for the 0.15 s until the next decision. Rule: give the leg rule the hand rule's own test (her
+  `UltReady()` serves both). And one rule must not hold both ways: her flee, choosing to vault, held its own way first
+  and the vault's after, and the two cancelled for a decision. Why: `BossRuleSet` decides channels in the order their
+  first rules were added, legs first, and a pad's held buttons last until the next decision.
+
 ### Every boss at 0.8 of its pace — one caveat (v0.19.2, the `realm-bosses` session: the owner's "every boss at 0.8×")
 
 - **A brain's "stand and wait" rule must be able to end in the attack it waits for.** Symptom: at 8 m/s on the Royal

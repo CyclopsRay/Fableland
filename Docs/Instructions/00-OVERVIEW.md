@@ -51,14 +51,15 @@ protect it in every design and code decision.
 
 ## 2. Current state and roadmap
 
-**As of v0.19.2 (2026-12-12).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
+**As of v0.19.3 (2026-12-12).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
 session starts. The first roadmap (v0.4 foes, v0.5 node content, v0.6 wonder items) shipped long ago.
 
 Built:
 - **Combat:** five protagonists with full kits (Pomegraknight, Cleopastar, Pixolotl, PumpKing, Sifu
   Pangda), foes on the 8-level scale, the missions, wonder items, statuses, and the boss-fight system:
-  fourteen bosses in the dictionary, two of them their world's own hero (BOSS PumpKing, the Kingdom of
-  Horror's; BOSS Pomegraknight, the Vanilla Kingdom's, v0.19.0), made by one rule (`FOES.gdd` §8.2);
+  fifteen bosses in the dictionary, three of them their world's own hero (BOSS PumpKing, the Kingdom of
+  Horror's; BOSS Pomegraknight, the Vanilla Kingdom's, v0.19.0; BOSS Pixolotl, the Forgotten's, v0.19.3),
+  made by one rule (`FOES.gdd` §8.2);
   since v0.19.1 a boss in a hero's body is 1.5 × its size, since v0.19.2 every boss runs at 0.8 of its
   kit's pace, and the HUD is the owner's sketch (`HUD.gdd`: a boss bar at the top middle, the HP ring round the portrait, hearts, realm skins).
 - **Run:** the seeded overworld of seven worlds (five per run, the Vanilla Kingdom first), shelters and
@@ -74,8 +75,9 @@ Built:
 Next — the 2026-12-11 project review's order; the owner sets the real one:
 1. **v0.19, realm bosses:** each world's own hero as its boss, one at a time. The owner's rule is settled
    ("Yes, as proposed", 2026-12-11: three times the hero's HP, 0.6 of its damage, PumpKing's poise and
-   ring, one notch on its signature; `FOES.gdd` §8.2), and BOSS Pomegraknight is built (v0.19.0, §8.3b).
-   Next Sifu Pangda, Cleopastar and Pixolotl; PumpKing stands in where a world has no hero yet.
+   ring, one notch on its signature; `FOES.gdd` §8.2). BOSS Pomegraknight is built (v0.19.0, §8.3b), and
+   BOSS Pixolotl (v0.19.3, §8.3c). Next Cleopastar (the owner's "Do Pixolotl next, then Cleopastar"), then
+   Sifu Pangda; PumpKing stands in where a world has no hero yet.
 2. **The other five worlds to the current standard,** one at a time: a feature of the world's own (as the
    trap is the Kingdom of Horror's), a concept, an object kit, its maps composed from the kit.
 3. **The Kingdom of Horror played and tuned:** its lava machines' numbers are first guesses

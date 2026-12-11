@@ -6,6 +6,7 @@ using Godot;
 using Fableland.Data;
 using Fableland.Missions;
 using Fableland.Run;
+using Fableland.Map;
 
 /// <summary>
 /// BOSS Pomegraknight (FOES.gdd §8.3b): the rule every realm boss follows, read through her file; each
@@ -51,8 +52,9 @@ public partial class BossFightCheck
         BossDef def = BossTable.Pomegraknight;
         Expect(BossTable.HomeBossOf("VK") == def && BossTable.ForWorld("VK") == def,
             $"her numbers: the Vanilla Kingdom's 4-1 must field BOSS Pomegraknight (it fields '{BossTable.ForWorld("VK")?.Id}')");
-        Expect(BossTable.ForWorld("SL") == BossTable.StandIn,
-            "her numbers: a realm whose hero has no boss yet keeps the stand-in");
+        WorldDef bossless = WorldDef.Pool.Find(world => BossTable.HomeBossOf(world.Abbr) == null);
+        Expect(bossless == null || BossTable.ForWorld(bossless.Abbr) == BossTable.StandIn,
+            $"her numbers: a realm whose hero has no boss yet keeps the stand-in ({bossless?.Abbr} fields '{(bossless == null ? "" : BossTable.ForWorld(bossless.Abbr)?.Id)}')");
 
         Node2D stage = BuildStage(0f, 6000f * Dp);
         BossPomegraknight boss = StagePome(stage, new Vector2(3000f * Dp, FloorY - 32f * Dp));

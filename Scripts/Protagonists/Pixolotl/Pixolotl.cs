@@ -51,6 +51,28 @@ public partial class Pixolotl : CharacterController
 
     public override (float Remaining, float Max) ShiftCooldown => (_shiftCd, ScaleCooldown(N.Skill1.CooldownSec));
     public override (float Remaining, float Max) ESkillCooldown => (_eCd, ScaleCooldown(N.Skill2.CooldownSec));
+    // ── Views for a boss's brain and the checks (v0.19.3): what state her skills are in. ──
+    /// <summary>Her Shift has her: the plant, or the tape rolling.</summary>
+    public bool ShiftHeld => _state == TemporalState.ShiftRewind;
+    /// <summary>Sobrecarga runs: her clock is fast, and Shift is banned until it ends.</summary>
+    public bool Overcharged => _state == TemporalState.EActive;
+    /// <summary>No skill has her, nor Shift's recovery: Shift or E may start.</summary>
+    public bool SkillsIdle => _state == TemporalState.Normal;
+    /// <summary>Bubbles in her pool that are not in the air: a volley fires one per angle, as many as there are.</summary>
+    public int BubblesAtHand
+    {
+        get
+        {
+            int free = 0;
+            foreach (PixolotlBubble bubble in _bubblePool)
+                if (IsInstanceValid(bubble) && !bubble.Active) free++;
+            return free;
+        }
+    }
+    /// <summary>The bubble of her last ultimate while it is still on the field, else null.</summary>
+    public PixolotlTimeBubble LastTimeBubble => _lastTimeBubble != null && IsInstanceValid(_lastTimeBubble) ? _lastTimeBubble : null;
+    private PixolotlTimeBubble _lastTimeBubble;
+
     // E expressly permits movement and Branquias, but no other arena action. Shift and
     // its recovery lock controls as well, so all three non-Normal states reject these.
     public override bool CanSwitchProtagonist => _state == TemporalState.Normal;
@@ -204,6 +226,7 @@ public partial class Pixolotl : CharacterController
         var bubble = new PixolotlTimeBubble { Name = "PixolotlTimeBubble" };
         GetParent().AddChild(bubble);
         bubble.Begin(this, DamageDealtMultiplier);
+        _lastTimeBubble = bubble;
         PlayAnim("super", restart: true);   // Unity's Pixo_super: she calls it
     }
 
@@ -286,11 +309,13 @@ public partial class Pixolotl : CharacterController
         if (StopOverchargeLoop()) CueBus.Emit(this, "e.end");
     }
 
+    /// <summary>A body that comes in (a Tab) takes over the bubbles a Pixolotl of her side left flying, so
+    /// they keep her clock. Never the other side's: a BOSS Pixolotl's bubbles stay hers (v0.19.3).</summary>
     private void RegisterExistingBubbles()
     {
         foreach (Node node in GetTree().GetNodesInGroup("pixolotl_bubble"))
         {
-            if (node is not PixolotlBubble bubble || _bubblePool.Contains(bubble)) continue;
+            if (node is not PixolotlBubble bubble || _bubblePool.Contains(bubble) || bubble.Side != Side) continue;
             bubble.BindOwner(this);
             _bubblePool.Add(bubble);
         }
@@ -303,6 +328,7 @@ public partial class Pixolotl : CharacterController
         {
             PixolotlBubble bubble = BubbleScene.Instantiate<PixolotlBubble>();
             bubble.Numbers = N.Shots.Bubble;     // before it enters the tree: its _Ready sizes its circles
+            bubble.BindOwner(this);              // …and aims them at the other side (its _Ready lets go of her again)
             // Deferred on purpose. This runs from _Ready; when the body is authored inside a
             // scene (Arena.tscn's default Pixolotl) that scene is still setting up its
             // children, and Godot refuses a direct AddChild to it — the pool then held 18

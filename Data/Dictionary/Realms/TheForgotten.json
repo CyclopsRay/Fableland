@@ -21,7 +21,7 @@
   "colour": "#1AA89E",
   "artMedium": "Pixel art",
   "protagonist": "Pixolotl",
-  "boss": "boss_pumpking",
+  "boss": "boss_pixolotl",
   "miniBosses": [],
   "foes": [
     "crab",
@@ -33,10 +33,11 @@
   "openedBy": [],
   "related": [
     "protagonist/Pixolotl",
-    "boss/boss_pumpking"
+    "boss/boss_pixolotl"
   ],
   "sources": [
     "MapGDD.md §2, §2.2",
-    "RealmStyleBible.md"
+    "RealmStyleBible.md",
+    "FOES.gdd §8.3c"
   ]
 }

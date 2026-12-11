@@ -1,0 +1,103 @@
+{
+  "_about": "Dictionary entry: BOSS Pixolotl (boss). Words only; its numbers come from 'Bosses/Pixolotl'. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "boss_pixolotl",
+  "kind": "boss",
+  "name": "BOSS Pixolotl",
+  "altNames": [],
+  "epithet": "Keeper of the Forgotten City",
+  "summary": "Pixolotl herself, holding her city against you: beat her to recruit her.",
+  "description": "At the Forgotten's capital Pixolotl waits in the city's boss arena, on the other side of the fight. She fights with her own kit, her bubble fans, the garland of her path, RANIBOBER, Sobrecarga and Camino de Cempasúchil, but as a boss: tougher, hard to stagger, and quicker to rewind. Where PumpKing holds a tower and Pomegraknight runs you down, she keeps her distance: she holds you where her bubbles reach and backs away when you close in. Her garland is the threat: she can wind herself back along it, and whoever stands where she arrives is hit and held.\n\nA run that starts in her realm as Pixolotl meets her own mirror at the capital.",
+  "lore": "",
+  "status": "inGame",
+  "numbers": "Bosses/Pixolotl",
+  "art": {
+    "picture": "res://Assets/Sprites/Protagonists/Pixolotl/UI/Poster.png",
+    "icon": "res://Assets/Sprites/Protagonists/Pixolotl/UI/Mugshot_full.png"
+  },
+  "protagonist": "Pixolotl",
+  "realm": "TF",
+  "role": "realm",
+  "fieldsKitOf": null,
+  "arena": "The Forgotten City's boss arena: a swamp floor under the pyramid city, two stone slabs over it and a stepped terrace on its east side. She opens on the perch farthest from you, high on the terrace, and comes down to hold you in her reach.",
+  "phases": [
+    {
+      "name": "Reinforcements",
+      "description": "Once she is badly hurt, two of her realm's foes arrive to help her, once."
+    }
+  ],
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Tiempo de Papel Picado",
+      "status": "",
+      "description": "The field keeps a short tape of where everything has been, and her own stretch of it hangs over her as a papel picado garland: the route she can wind herself back along. Keep off it.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "passive"
+    },
+    {
+      "slot": "ba",
+      "input": "attack",
+      "name": "Branquias",
+      "status": "",
+      "description": "With you in her reach she waits a breath, her tell, then fires her fan: bubbles out to both sides, carrying her momentum, then rising into a slow curtain. A bubble hurts you once. A few fans and she must wait for her bubbles to burst, or wind them back.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "ba"
+    },
+    {
+      "slot": "skill1",
+      "input": "skill1",
+      "name": "RANIBOBER",
+      "status": "",
+      "description": "Her signature, and it comes back sooner than the recruited Pixolotl's. Stand on her garland and she holds the tape until it has carried her back to you, then lets go: where she arrives you are hit and trapped. Step beside her and she does it where she stands. Close in where her garland is not, and she winds herself back as far as it goes, away from you. While the tape rolls she takes less from your blows, and none of your stuns.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "skill1"
+    },
+    {
+      "slot": "skill2",
+      "input": "skill2",
+      "name": "SOBRECARGA",
+      "status": "",
+      "description": "When you are on her and RANIBOBER is not ready, her clock runs fast for a few moments: she moves, fires and reloads faster, and so do her bubbles.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "skill2"
+    },
+    {
+      "slot": "ult",
+      "input": "ult",
+      "name": "Camino de Cempasúchil",
+      "status": "",
+      "description": "Her ring fills by itself over time as well as with damage. Full, with you close, she calls it and stands: a wave marks a circle around her and a bubble grows to fill it. Walk out before it forms. Caught, you are hit, held and wound back through the last few seconds, helpless, and everything that hit you meanwhile lands at the end.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "ult"
+    }
+  ],
+  "differences": "Compared with the Pixolotl you recruit: {boss.baseHp} HP at the lowest foe level, growing with the day; her damage scaled by {boss.damageScale}; she takes only {boss.knockbackTaken} of a knockback and {boss.stunTaken} of a stun; RANIBOBER comes back every {skill1.cooldownSec}; and her ultimate ring also fills by itself, at {boss.ultRingPerSec}.",
+  "reward": "Beating her recruits Pixolotl; a run that began with her recruits nobody new. The first win at a capital also pays its node's reward: Yukai's Rope at an outer realm, and TwistedReality at your starting realm's capital.",
+  "penalty": "",
+  "related": [
+    "protagonist/Pixolotl",
+    "realm/TF",
+    "item/yukais_rope",
+    "item/twisted_reality"
+  ],
+  "sources": [
+    "FOES.gdd §8.2, §8.3c",
+    "Pixolotl.gdd"
+  ]
+}

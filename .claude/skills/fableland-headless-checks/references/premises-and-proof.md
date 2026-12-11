@@ -2,6 +2,16 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### BOSS Pixolotl's escape — one caveat (v0.19.3, the `realm-bosses` session)
+
+- **A gap a probe sets on a moving boss is not the gap its brain decides on.** Symptom: the escape probe set the player
+  2.5 m ahead of her while she walked at them, so that RANIBOBER would carry her away. She trapped them in place
+  instead: by her next decision (up to 0.15 s later, at 5.6 m/s) the walk she was holding had closed the gap to 1.7 m,
+  inside her arrival's square. Rule: stage a distance only on a boss that is standing (wait for its standing rule and
+  a still body), or allow a decision's travel in the distance you set. Why: a brain decides every `DecisionSeconds`, and
+  the buttons it held keep moving the body until then; the probe's placing lands at a random point between two
+  decisions.
+
 ### The Hollow Yard to the owner's sketch — six caveats (v0.17.27, the `kh-art` session: plants as platforms, the mechanism dragon)
 
 > Part of a mixed section: the rest of its caveats are in `fableland-godot-csharp`, `fableland-map-editor-objects`, `fableland-maps`, `fableland-realm-art`.
