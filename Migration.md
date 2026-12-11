@@ -9,6 +9,15 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.18.1** — **Gamedev skills, adapted to Fableland** (2026-12-11; the `gamedev-agent-skills` session; the owner:
+  "装这个", "好，写进去", then "把一部分有conflict的地方改了"). 24 skills from gamedev-skills/awesome-gamedev-agent-skills
+  (`38c4a02`, Apache-2.0) are copied into `.claude/skills/`. Fifteen open with an "In Fableland" section that binds their
+  advice to our code — numbers in numeric files, `Controls`, `Units`, `DetRandom`, per-fighter hit-stop, the capped
+  autoloads and the cue bus, the save book, our map format and checks, the realm art method — and `game-feel`'s own shake
+  camera and `Engine.time_scale` hit-stop are replaced by pointers to `ShakeCamera2D` and `ApplyHitStop`. `.gitignore`
+  now tracks `.claude/skills/` and `.claude/settings.json`; the latter switches off the owner's user-level plugins of the
+  same skills in this project. `CLAUDE.md` says ours wins; provenance and licence in `Tools/gamedev_skills/`. No game
+  code change.
 - **0.18.0** — **Liquids, lava first: finalized** (2026-12-11; the `liquids` session; the owner on the polished look:
   "定稿"). The series v0.17.29–v0.17.31 built the liquids, and this closes it. Design `Docs/Liquids.gdd`, record
   `Docs/_handoff/liquids.md`.

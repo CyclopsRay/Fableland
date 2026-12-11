@@ -81,6 +81,15 @@ the Lava Dragon's pour, the Hollow Yard) also the liquid check, `res://Scenes/Li
   protagonist's class on the Foe side (`BossPumpKing : PumpKing`, `Docs/FOES.gdd` §8). Kits
   read `Controls` and hit `CombatTargets.HostileTo(GetTree(), Side)` / `ICombatTarget`.
 
+## Gamedev skills (v0.18.1)
+`.claude/skills/` holds 24 general Godot 4.7 skills adapted from gamedev-skills/awesome-gamedev-agent-skills
+(`godot-csharp`, `game-feel`, `procedural-gen`, …); each loads when a task matches, or by `/<name>`. Fifteen
+open with an "In Fableland" section that binds their advice to our code (numbers, `Controls`, `Units`,
+`DetRandom`, hit-stop, autoloads, saves, maps, art). Where a skill still differs from this file,
+`KNOWLEDGE.md`, `Docs/Tech/` or `Docs/Instructions/`, ours wins — and add the fix to that skill's section.
+The owner's user-level plugins of the same skills are off here (`.claude/settings.json`). Provenance, licence,
+what was left out and how to update: `Tools/gamedev_skills/README.md`. Installing more is the owner's call.
+
 ## Don'ts
 - Don't rename/move scripts or scene nodes without updating `.tscn` `ext_resource` paths and
   `GetNode`/`NodePath` references, or exported-property assignments in scenes.

@@ -34,7 +34,9 @@ Icon
 /android/
 
 # Claude
-.claude/
+.claude/*
+!.claude/skills/
+!.claude/settings.json
 
 # Full-size AI images (previews are tracked under Docs/Art/Realms/ and Docs/Art/StyleExploration/;
 # Tools/art_originals.py finds the full-size files). ArtOriginals/ is their durable home in the
