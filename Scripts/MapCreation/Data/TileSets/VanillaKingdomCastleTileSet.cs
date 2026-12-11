@@ -27,7 +27,7 @@ internal static class VanillaKingdomCastleTileSet
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkc_boat_b", "Sailing Boat B", 4f, 2f, "#F4A89F", "Castle/vkc_boat_b");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkc_sea_stack", "Sea Stack", 4f, 4f, "#F4A89F", "Castle/vkc_sea_stack");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkc_headland", "Headland Town", 16f, 14f, "#F4A89F", "Castle/vkc_headland");
-        yield return RealmTiles.Backdrop(Set, Dir, "deco.vkc_sea", "Castle Sea", 40f, 14f, "#F4A89F", "Castle/vkc_sea", "sea top=0");
+        yield return RealmTiles.Backdrop(Set, Dir, "deco.vkc_sea", "Castle Sea", 40f, 14f, "#F4A89F", "Castle/vkc_sea", "ocean top=0.0225 sun=0.6628");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkc_lighthouse_refl", "Lighthouse Islet (reflection)", 6f, 4f, "#F4A89F", "Castle/vkc_lighthouse_refl", "ripple");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkc_boat_a_refl", "Sailing Boat A (reflection)", 2f, 2f, "#F4A89F", "Castle/vkc_boat_a_refl", "ripple");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkc_boat_b_refl", "Sailing Boat B (reflection)", 2f, 2f, "#F4A89F", "Castle/vkc_boat_b_refl", "ripple");

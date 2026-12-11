@@ -12,10 +12,15 @@ using Fableland.MapCreation.Data;
 /// hands every tile sprite here and this gives the sprite a material, or leaves it alone.
 /// Presentation only: nothing here touches what a tile does.
 ///
-///   sea     the sea's strokes: two copies of the water below `top` (a share of the sprite's
-///           height) drift a little apart and back and fade in and out by turns, more toward
-///           the viewer — every stroke stays whole (sliding rows tore them apart)
-///   ripple  a reflection piece breaks into thin streaks that shift a little, smoothly
+///   ocean   the generated sea (v0.20, `WaterFx.Ocean.cs`): below `top` (the horizon, a share of
+///           the sprite's height) the plate's painting is not shown — the water is drawn from
+///           numbers in the plate's manner: rows of brush strokes, a swell rolling toward the
+///           viewer, the evening sky on the far water and the sun's path under `sun`
+///   sea     a painted strip that drifts (the Kingdom of Horror's swamp and lava strips): two
+///           copies of the water below `top` drift a little apart and back and fade in and out
+///           by turns, more toward the viewer — every stroke stays whole (sliding rows tore them)
+///   ripple  a reflection piece lies in rows of strokes, as the generated sea does: each row swings
+///           sideways, the rows roll toward the viewer, and toward its foot the waves break it
 ///   foam    a foam strip or splash breathes: its opacity and place swing slowly
 ///   mirror  the near water mirrors what the screen shows just above its line (`top`, a share
 ///           of the sprite's height: the waterline) — the structure, the fighters, foes,
@@ -25,7 +30,7 @@ using Fableland.MapCreation.Data;
 /// The defaults are the Vanilla Kingdom's, tuned on its harbour; a realm sets its own in the
 /// prop. Each kind compiles once; each sprite gets its own material (its own settings).
 /// </summary>
-public static class WaterFx
+public static partial class WaterFx
 {
     public const string Sea = "sea", Ripple = "ripple", Foam = "foam", Mirror = "mirror";
 
@@ -52,12 +57,25 @@ void fragment() {
 
     private const string RippleCode = @"shader_type canvas_item;
 uniform float amp = 0.004;      // sideways shift at the reflection's foot, in UV
-uniform float freq = 60.0;      // streaks over the reflection's height
+uniform float freq = 60.0;      // rows of strokes over the reflection's height (x 0.25)
+uniform float gaps = 0.5;       // how much of it the waves take away at its foot
 varying vec4 tint_in;
 void vertex() { tint_in = COLOR; }
+float hash21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 void fragment() {
-	float off = sin(TIME * 1.3 + UV.y * freq) * amp * (0.3 + UV.y);
-	COLOR = texture(TEXTURE, UV + vec2(off, 0.0)) * tint_in;
+	// the reflection lies in rows of strokes, as the generated sea does: each row swings sideways on its own, the
+	// rows roll toward the viewer with the swell, and the further from its thing the more strokes the waves break
+	float t = TIME;
+	float rowf = UV.y * freq * 0.25 - t * 0.35;
+	float row = floor(rowf);
+	float h = hash21(vec2(row, 3.0));
+	float off = (sin(t * (0.9 + 0.8 * h) + h * 6.2832) * 0.7 + (h - 0.5)) * amp * 2.0 * (0.3 + UV.y);
+	vec4 c = texture(TEXTURE, UV + vec2(off, 0.0));
+	float cell = floor((UV.x + off) * freq * 0.4 * (0.6 + 0.8 * h) + h * 37.0 + t * (h - 0.5) * 0.3);
+	float tone = 0.5 + 0.5 * sin(t * 0.7 + hash21(vec2(cell, row)) * 6.2832);
+	float broken = step(tone, gaps * smoothstep(0.05, 0.9, UV.y));
+	c.a *= mix(1.0, 0.3, broken);
+	COLOR = c * tint_in;
 }
 ";
 
@@ -102,12 +120,15 @@ void fragment() {
 }
 ";
 
+    /// <summary>A setting <see cref="Apply"/> fills in itself (the sprite's size in metres): a tile never sets it.</summary>
+    public const string SizeSetting = "size_m";
+
     private static readonly Dictionary<string, Shader> Shaders = new();
 
     /// <summary>The kinds and their code (the content check compiles each).</summary>
     public static IReadOnlyDictionary<string, string> Kinds { get; } = new Dictionary<string, string>
     {
-        [Sea] = SeaCode, [Ripple] = RippleCode, [Foam] = FoamCode, [Mirror] = MirrorCode,
+        [Ocean] = OceanCode, [Sea] = SeaCode, [Ripple] = RippleCode, [Foam] = FoamCode, [Mirror] = MirrorCode,
     };
 
     /// <summary>Gives the sprite its water material when the tile's kind asks for one.</summary>
@@ -121,11 +142,14 @@ void fragment() {
         var material = new ShaderMaterial { Shader = shader, ResourceName = "water_" + kind };
         foreach (var (key, value) in args)
         {
-            if (key == "tint")
-                material.SetShaderParameter("tint", new Color(value));
+            if (value.StartsWith('#'))
+                material.SetShaderParameter(key, new Color(value));      // a colour: `tint=#6C8B89`
             else if (float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float number))
                 material.SetShaderParameter(key, number);
         }
+        // the generated sea draws in metres: the plate's size comes from the tile's footprint
+        if (kind == Ocean)
+            material.SetShaderParameter(SizeSetting, new Vector2(def.FootprintW, def.FootprintH) * MapGrid.MetersPerCell);
         // copies of one foam strip must not breathe in step: the phase comes from where it lies
         if (kind == Foam && tile != null) material.SetShaderParameter("phase", tile.X * 0.37f + tile.Y * 1.3f);
         sprite.Material = material;
@@ -157,7 +181,13 @@ void fragment() {
                 continue;
             }
             foreach (string key in args.Keys)
+            {
                 if (!declared.Contains(key)) failures.Add($"{def.Id}: the '{kind}' effect has no setting '{key}'");
+                else if (key == SizeSetting) failures.Add($"{def.Id}: '{SizeSetting}' is the tile's footprint, not a setting");
+            }
+            // the generated sea needs to know where the water begins and where the sun stands over it
+            if (kind == Ocean && !(args.ContainsKey("top") && args.ContainsKey("sun")))
+                failures.Add($"{def.Id}: the generated sea needs 'top' (the horizon) and 'sun' (the sun's place across the plate)");
         }
         return failures;
     }

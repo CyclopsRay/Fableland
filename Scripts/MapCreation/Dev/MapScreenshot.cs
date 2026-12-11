@@ -18,6 +18,10 @@ using Fableland.MapCreation.Runtime;
 /// For each map it saves `&lt;map&gt;_spawn.png` (the opening screen, with Pomegraknight standing
 /// at the spawn for scale and contrast) and `_mid` / `_high` / `_far` views that exercise
 /// camera parallax. Needs a real window (it cannot run `--headless`); it quits by itself.
+///
+/// `--film=N` also films the opening screen: N frames, every `--every=K`th saved as
+/// `&lt;map&gt;_film_0001.png` … (a map's living parts: its water, its clouds). Run it with Godot's
+/// `--fixed-fps 60`, so a frame is a sixtieth of a second whatever a save costs (caveat v0.15.6).
 /// </summary>
 public partial class MapScreenshot : Node2D
 {
@@ -26,11 +30,15 @@ public partial class MapScreenshot : Node2D
     public override async void _Ready()
     {
         string outDir = null, only = null, deal = null;
+        _film = 0;
+        _every = 4;
         foreach (string arg in OS.GetCmdlineUserArgs())
         {
             if (arg.StartsWith("--out=")) outDir = arg.Substring("--out=".Length);
             else if (arg.StartsWith("--map=")) only = arg.Substring("--map=".Length);
             else if (arg.StartsWith("--deal=")) deal = arg.Substring("--deal=".Length);
+            else if (arg.StartsWith("--film=")) int.TryParse(arg.Substring("--film=".Length), out _film);
+            else if (arg.StartsWith("--every=")) int.TryParse(arg.Substring("--every=".Length), out _every);
         }
         if (string.IsNullOrWhiteSpace(outDir))
         {
@@ -63,6 +71,8 @@ public partial class MapScreenshot : Node2D
         GD.Print($"MapScreenshot: wrote {shots} image(s) to {outDir}");
         GetTree().Quit();
     }
+
+    private int _film, _every = 4;
 
     private async System.Threading.Tasks.Task<int> Capture(MapDocument doc, string name, string outDir)
     {
@@ -125,6 +135,22 @@ public partial class MapScreenshot : Node2D
             Error error = image.SavePng(file);
             if (error == Error.Ok) written++;
             else GD.PushError($"MapScreenshot: could not write {file}: {error}");
+        }
+
+        // --film: the opening screen over time
+        if (_film > 0)
+        {
+            camera.GlobalPosition = spawn;
+            camera.ResetSmoothing();
+            int saved = 0;
+            for (int frame = 0; frame < _film; frame++)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                if (frame % Mathf.Max(1, _every) != 0) continue;
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                string file = Path.Combine(outDir, $"{name}_film_{++saved:0000}.png");
+                if (GetViewport().GetTexture().GetImage().SavePng(file) == Error.Ok) written++;
+            }
         }
         return written;
     }

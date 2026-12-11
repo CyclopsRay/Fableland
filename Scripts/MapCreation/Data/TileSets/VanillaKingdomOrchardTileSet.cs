@@ -17,7 +17,7 @@ internal static class VanillaKingdomOrchardTileSet
 
     public static IEnumerable<TileDef> Defs()
     {
-        yield return RealmTiles.Backdrop(Set, Dir, "deco.vko_sky", "Orchard Sky and Sea", 38f, 24f, "#F4A89F", "Orchard/vko_sky", "sea top=0.3948");
+        yield return RealmTiles.Backdrop(Set, Dir, "deco.vko_sky", "Orchard Sky and Sea", 38f, 24f, "#F4A89F", "Orchard/vko_sky", "ocean top=0.3948 sun=0.7720");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vko_far_1", "Far 1", 28f, 6f, "#F4A89F", "Orchard/vko_far_1");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vko_far_2", "Far 2", 12f, 4f, "#F4A89F", "Orchard/vko_far_2");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vko_far_2_refl", "Far 2 (reflection)", 4f, 2f, "#F4A89F", "Orchard/vko_far_2_refl", "ripple");

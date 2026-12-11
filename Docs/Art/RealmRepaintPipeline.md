@@ -414,10 +414,36 @@ which gives it a material or leaves it alone — nothing about what a tile does 
 
 | kind | on | settings (defaults: the Vanilla Kingdom's) |
 |---|---|---|
-| `sea` | the Sky plate | `top` the horizon as a share of the plate's height, `drift`, `speed` |
-| `ripple` | every reflection piece | `amp`, `freq` |
+| `ocean` | the Sky plate (v0.20: the generated sea, below) | `top` the horizon as a share of the plate's height, `sun` the sun's place across the plate; `speed`, `stroke`, `swell`, `path`, `path_width`, `sky_reach`; the colours `far_color`, `blue_color`, `mid_color`, `near_color`, `light_color`, `sky_color`, `sun_color`, `glint_color` (`#RRGGBB`) |
+| `sea` | a painted strip of liquid (the Kingdom of Horror's swamp and lava strips; the Sky plate until v0.20) | `top`, `drift`, `speed` |
+| `ripple` | every reflection piece | `amp`, `freq`, `gaps` |
 | `foam` | each foam strip and splash (kit pieces) | `drift`; the phase comes from where a copy lies, so copies never breathe in step |
 | `mirror` | the near water, a white kit strip on a front layer after the structure | `top` the waterline as a share of the strip's height, `tint`, `tint_amount`, `strength`, `squash`, `wobble`, `fade` |
+
+**The generated sea (v0.20; the owner, 2026-12-12: "water right now is just a background, without any movement. We
+want it to move, and generate the wave … consider the light (sunset), wave, and reflection, and be as close to the
+concept").** The cross-fade above moved the painted strokes by a few pixels, which read as a still picture. The `ocean`
+kind (`Scripts/MapCreation/Runtime/WaterFx.Ocean.cs`) shows nothing of the plate's painted sea: below the horizon the
+water is drawn from numbers, in the plate's own manner.
+
+- **Strokes.** Rows of gouache brush strokes, thin at the horizon (3 cm) and taller toward the viewer (30 cm at 9 m):
+  each stroke a lens with pointed ends, the rows locked together like scales, their edges ragged. Each stroke has a
+  tone of its own that swings slowly (deep, plain, pale, light), and the rows slide past each other.
+- **The water's colour by distance**, measured on the Beach plate away from the sun's path: `#9AA0C2` at the horizon,
+  `#789FBF` at 1 m, `#7AABB1` at 3 m, `#5A96A8` from 8 m; the pale strokes `#ADC5AC`.
+- **The swell.** Long waves roll toward the viewer; they lift and press the rows as they pass and light their near
+  slopes, and their crests catch the light as thin cream strokes.
+- **The light.** The evening sky (`#F4A6AA`) lies on the far water, most of it around the sun. Under the sun runs its
+  path: a column of lit strokes (`#FDD0A5`, cream `#FFECC7`) that twinkle and break up toward the viewer. The sun's
+  place across the plate is `sun`, measured by the recipe (`backdrop.sun_share`: the brightest columns of the band of
+  sky over the horizon; the Castle's sun is a piece of its own, so its place comes from that piece).
+- **Reflections of things** stay pieces of their own (above); `ripple` now lays them in the same rows of strokes,
+  rolling toward the viewer and broken by the waves toward their foot.
+- One pass, about 60 hashes a pixel, no texture but the plate; rows thinner than a pixel melt into their mean colour.
+
+A realm with another sea sets its own colours in the prop. The recipes set the kind and its two numbers
+(`backdrop.ocean_fx`); the six Vanilla Kingdom plates were switched by hand to the same numbers the recipes print,
+without exporting their pictures again.
 
 The recipe sets them (`vk_town.py --export`: the sea's `top` from the plate's place, `ripple` on
 every `_refl` piece, the foam kit and the mirror from the page's water settings), and the map builder
