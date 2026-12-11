@@ -1,0 +1,12 @@
+{
+  "_about": "The hazard statuses' own numbers: the same on every body that can wear one, a fighter on either side or a foe (KNOWLEDGE.md, Hazards / statuses). Read through ToxicStatus. Toxic is the first status with a section here; OnFire's and Frozen's numbers are still literals in CharacterController and BaseFoe. What lays a status on a body, and how fast, is that thing's own number (a liquid's file, a hazard's scene), never this file's.",
+  "id": "Statuses",
+  "kind": "shared",
+  "toxic": {
+    "_about": "Toxic, the acid's status: a stack like OnFire's and Frozen's. Every 0.2 s a tenth of it (rounded up) leaves and is dealt to its body as damage, after defence; that decay is the stack's own (DecayingDebuff), the same for all three. maxStack is the most a body holds, whatever is added. While a body has any, it deals dealtPenaltyShare less damage: the share is taken off its damage-dealt bonuses, which add up, so it cancels OnFire's +0.2 and stacks with a boss's own share.",
+    "maxStack": 16,
+    "_maxStackNote": "the owner, 2026-12-12: \"apply toxicity (same debuff like burning or frozen, add 2 stacks per 0.25s, maximum 16 stacks)\". The 2 stacks per 0.25 s are the acid's own numbers, in its liquid file.",
+    "dealtPenaltyShare": 0.2,
+    "_dealtPenaltyNote": "the integrator, 2026-12-12: the mirror of OnFire's +0.2. Written as a share to lose, not as a bonus of -0.2: a numeric file holds no negative number that is not a metre, a speed or an angle (BalanceRules)."
+  }
+}

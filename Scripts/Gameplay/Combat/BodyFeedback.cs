@@ -135,6 +135,7 @@ public enum HurtSource
     Burn = 1,
     OnFire = 2,
     Frozen = 3,
+    Toxic = 4,
 }
 
 /// <summary>
@@ -145,7 +146,8 @@ public enum HurtSource
 public sealed class HurtTickMeter
 {
     public const string Action = "hurt.tick";
-    public static readonly string[] Tags = { "hazard", "burn", "on_fire", "frozen" };
+    /// <summary>One tag per <see cref="HurtSource"/>, in its order.</summary>
+    public static readonly string[] Tags = { "hazard", "burn", "on_fire", "frozen", "toxic" };
 
     private readonly float[] _damage = new float[Tags.Length];
     private readonly float[] _wait = new float[Tags.Length];
@@ -176,25 +178,25 @@ public sealed class HurtTickMeter
 }
 
 /// <summary>
-/// The five statuses a body shows for as long as they last. Each is a loop on the cue bus:
+/// The six statuses a body shows for as long as they last. Each is a loop on the cue bus:
 /// <c>status.burning</c>, <c>status.on_fire</c>, <c>status.frozen</c>, <c>status.trapped</c>,
-/// <c>status.stunned</c>. A body calls <see cref="Sync"/> with what it is under now and keeps
-/// what comes back; the difference is started and stopped here.
+/// <c>status.stunned</c>, <c>status.toxic</c>. A body calls <see cref="Sync"/> with what it is
+/// under now and keeps what comes back; the difference is started and stopped here.
 /// </summary>
 public static class StatusLoops
 {
     public const FeedbackState Mask = FeedbackState.Burning | FeedbackState.OnFire | FeedbackState.Frozen
-                                    | FeedbackState.Trapped | FeedbackState.Stunned;
+                                    | FeedbackState.Trapped | FeedbackState.Stunned | FeedbackState.Toxic;
 
     private static readonly FeedbackState[] Bits =
     {
         FeedbackState.Burning, FeedbackState.OnFire, FeedbackState.Frozen,
-        FeedbackState.Trapped, FeedbackState.Stunned,
+        FeedbackState.Trapped, FeedbackState.Stunned, FeedbackState.Toxic,
     };
 
     public static readonly string[] Actions =
     {
-        "status.burning", "status.on_fire", "status.frozen", "status.trapped", "status.stunned",
+        "status.burning", "status.on_fire", "status.frozen", "status.trapped", "status.stunned", "status.toxic",
     };
 
     /// <summary>Start the loops that began and stop the ones that ended. Returns the loops

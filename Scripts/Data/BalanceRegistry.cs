@@ -68,6 +68,8 @@ public static class BalanceRegistry
                 new(SharedFighterNumbers.Path, typeof(SharedFighterNumbers), "shared", "Fighter"),
                 new(FoeLevelsNumbers.Path, typeof(FoeLevelsNumbers), "shared", "FoeLevels"),
                 new(FoeMixNumbers.Path, typeof(FoeMixNumbers), "shared", "FoeMix"),
+                // The hazard statuses' own numbers, the same on every body (Toxic's cap and its weaker blow).
+                new(StatusesNumbers.Path, typeof(StatusesNumbers), "shared", "Statuses"),
             };
             foreach (ProtagonistNumbersRow row in CharacterTable.Protagonists)
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "protagonist", row.Id));

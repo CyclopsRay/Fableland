@@ -17,7 +17,7 @@ using Fableland.Run;
 ///
 /// Provides: movement + double-jump (with coyote time), HP/lives, i-frames,
 /// knockback, death/respawn, a generic Burning status (DoT for non-immune
-/// targets; a passive trigger for those who are), the hazard-driven OnFire/Frozen
+/// targets; a passive trigger for those who are), the hazard-driven OnFire/Frozen/Toxic
 /// statuses (stackable, self-decaying — see <see cref="DecayingDebuff"/>), a
 /// post-swing move-speed penalty, a melee cone helper, and a debug-draw hook that
 /// subclasses use to visualize skill ranges.
@@ -136,6 +136,12 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	private float _hpNow;
 	public bool HasFrozenStatus => _frozenDebuff.Active;
 	public bool HasOnFireStatus => _fire.Active;
+	public bool HasToxicStatus => _toxic.Active;
+	/// <summary>The points each hazard status holds now (0 when it is off) — read-only, for
+	/// checks and tooling.</summary>
+	public float OnFireStack => _fire.Stack;
+	public float FrozenStack => _frozenDebuff.Stack;
+	public float ToxicStack => _toxic.Stack;
 	public Vector2 FacingDirection => new(Facing, 0f);
 
 	/// <summary>Subclass hook: expose a shield pool for the HUD. Base returns 0;
@@ -208,15 +214,16 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	protected bool BurnImmune;             // set in InitCharacter (Pomegraknight = true)
 	protected float BurnDotPerSecond = 12f;
 
-	/// <summary>1 + sum of active damage-dealt bonuses (e.g. OnFire → +0.2). Multiple
-	/// sources add rather than multiply, so a 0.2 and a 0.3 bonus together give 0.5.</summary>
+	/// <summary>1 + sum of active damage-dealt bonuses (e.g. OnFire → +0.2, Toxic → −0.2). Multiple
+	/// sources add rather than multiply, so a 0.2 and a 0.3 bonus together give 0.5. Never below
+	/// 0: penalties that add up past the whole blow leave a blow that deals nothing, not one that heals.</summary>
 	protected float DamageDealtMultiplier
 	{
 		get
 		{
 			float sum = 0f;
 			foreach (float v in _dealtDmgBonuses.Values) sum += v;
-			return 1f + sum;
+			return Mathf.Max(0f, 1f + sum);
 		}
 	}
 
@@ -285,7 +292,10 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	// slows + grants defense the same way. Both are stackable "points" (max 99).
 	private readonly DecayingDebuff _fire = new();
 	private readonly DecayingDebuff _frozenDebuff = new();
-	// Aggregatable damage-dealt bonuses by source name (e.g. "OnFire" → +0.2);
+	// Toxic (the acid's): the same stack with its own cap, and a weaker blow while it lasts —
+	// no speed, no defense. Its numbers are Shared/Statuses.json's (ToxicStatus).
+	private readonly DecayingDebuff _toxic = ToxicStatus.NewStack();
+	// Aggregatable damage-dealt bonuses by source name (e.g. "OnFire" → +0.2, "Toxic" → −0.2);
 	// total multiplier = 1 + sum of all active entries.
 	private readonly Dictionary<string, float> _dealtDmgBonuses = new();
 	// Aggregatable defense bonuses by source name (e.g. "Frozen" → +30).
@@ -897,6 +907,8 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		if (fireDmg > 0f) ApplyDotDamage(fireDmg, HurtSource.OnFire);
 		float frozenDmg = _frozenDebuff.Tick(dt);
 		if (frozenDmg > 0f) ApplyDotDamage(frozenDmg, HurtSource.Frozen);
+		float toxicDmg = _toxic.Tick(dt);
+		if (toxicDmg > 0f) ApplyDotDamage(toxicDmg, HurtSource.Toxic);
 
 		if (_fire.Active) _dealtDmgBonuses["OnFire"] = 0.2f;
 		else _dealtDmgBonuses.Remove("OnFire");
@@ -904,13 +916,18 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		if (_frozenDebuff.Active) _defenseBonuses["Frozen"] = 30f;
 		else _defenseBonuses.Remove("Frozen");
 
+		if (_toxic.Active) _dealtDmgBonuses[ToxicStatus.Source] = ToxicStatus.DealtBonus;
+		else _dealtDmgBonuses.Remove(ToxicStatus.Source);
+
 		UpdateStatusTint();
 	}
 
+	// One owner of Sprite.SelfModulate: the status on show. Frozen first, then Burning or OnFire, then Toxic.
 	private void UpdateStatusTint()
 	{
 		if (_frozenDebuff.Active) Sprite.SelfModulate = new Color(0.55f, 0.85f, 1f);
 		else if (IsBurning || _fire.Active) Sprite.SelfModulate = new Color(1f, 0.55f, 0.35f);
+		else if (_toxic.Active) Sprite.SelfModulate = ToxicStatus.Tint;
 		else Sprite.SelfModulate = _baseTint;
 	}
 
@@ -1583,6 +1600,16 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		DebugManager.Instance?.LogStatus("Frozen", amount);
 	}
 
+	/// <summary>Add integer "points" to the stackable Toxic hazard debuff (the acid's): the stack
+	/// stops at its cap (<see cref="ToxicStatus.MaxStack"/>), decays itself as damage like the other
+	/// two, and while it lasts this body deals less damage.</summary>
+	public void AddToxicStack(float amount)
+	{
+		if (Invincible) return;
+		_toxic.AddStack(amount);
+		DebugManager.Instance?.LogStatus(ToxicStatus.Source, amount);
+	}
+
 	/// <summary>Set/clear a named, aggregatable defense contribution (e.g. a skill's
 	/// temporary damage mitigation). Defense is the only damage-taken lever — there's
 	/// no separate flat "damage reduction" multiplier alongside it.</summary>
@@ -1675,12 +1702,23 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		float dealt = amount * DefenseMultiplier;
 		_hurtTicks.Add(this, source, dealt);
 		dealt = AbsorbDamage(dealt);
-		DebugManager.Instance?.LogDotDmg(dealt, IsBurning ? "Burn" : _fire.Active ? "OnFire" : "Frozen");
+		DebugManager.Instance?.LogDotDmg(dealt, DotLabel(source));
 		CurrentHP = HpAfterLoss(dealt);
 		NotifyHpChanged();
 		GainUltCharge(dealt * UltChargeReceivedRate);
 		if (CurrentHP <= 0f) Die();
 	}
+
+	/// <summary>The debug log's word for a tick of damage over time: the status that dealt it
+	/// (two can run at once, so it is read from the tick, not from what the body is under).</summary>
+	private static string DotLabel(HurtSource source) => source switch
+	{
+		HurtSource.Burn => "Burn",
+		HurtSource.OnFire => "OnFire",
+		HurtSource.Frozen => "Frozen",
+		HurtSource.Toxic => ToxicStatus.Source,
+		_ => "Hazard",
+	};
 
 	/// <summary>Add ult charge (clamped to MaxUltCharge) and notify the HUD. Enemy
 	/// credits the rate for damage dealt via <see cref="LocalPlayer"/>; this
@@ -1740,6 +1778,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		IsBurning = false;
 		_fire.Clear();
 		_frozenDebuff.Clear();
+		_toxic.Clear();
 		_dealtDmgBonuses.Clear();
 		_defenseBonuses.Clear();
 		_fireDurationExtensions.Clear();
@@ -1799,6 +1838,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		_invulnTimer = 2f;
 		_fire.Clear();
 		_frozenDebuff.Clear();
+		_toxic.Clear();
 		_dealtDmgBonuses.Clear();
 		_defenseBonuses.Clear();
 		_fireDurationExtensions.Clear();
@@ -1859,6 +1899,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		if (IsBurning) state |= FeedbackState.Burning;
 		if (_fire.Active) state |= FeedbackState.OnFire;
 		if (_frozenDebuff.Active) state |= FeedbackState.Frozen;
+		if (_toxic.Active) state |= FeedbackState.Toxic;
 		if (_trappedTimer > 0f) state |= FeedbackState.Trapped;
 		if (_stunTimer > 0f) state |= FeedbackState.Stunned;
 		return state;

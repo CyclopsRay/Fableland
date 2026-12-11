@@ -195,6 +195,7 @@ public enum FeedbackState
     Submerged = 1 << 8,     // inside a soft volume that is a medium (water, foliage, cloud)
     Invulnerable = 1 << 9,
     Dead = 1 << 10,
+    Toxic = 1 << 11,        // the acid's stack (after the rest: no older bit moves)
 }
 
 /// <summary>

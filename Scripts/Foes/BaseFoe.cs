@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Shared foe base (FOES.gdd §9). Replaces the old single <c>Enemy.cs</c>; reuses its
-/// working intent + external-velocity model, hazard-driven OnFire/Frozen statuses,
+/// working intent + external-velocity model, hazard-driven OnFire/Frozen/Toxic statuses,
 /// defense pool, hit-flash/popup/shake, and gain-no stun — and adds the FOES systems:
 /// level scaling (<see cref="FoeStats"/>), a sight/aggro FSM, level-gated skills, and
 /// in-combat evolution.
@@ -118,13 +118,25 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     // ── Hazard-driven statuses, identical semantics to CharacterController ──────────
     private readonly DecayingDebuff _fire = new();
     private readonly DecayingDebuff _frozenDebuff = new();
+    // Toxic (the acid's): its own cap and a weaker blow while it lasts; Shared/Statuses.json (ToxicStatus).
+    private readonly DecayingDebuff _toxic = ToxicStatus.NewStack();
     private readonly Dictionary<string, float> _dealtDmgBonuses = new();
     private readonly Dictionary<string, float> _defenseBonuses = new();
 
+    /// <summary>1 + the sum of the damage-dealt bonuses: OnFire's +0.2, Toxic's −0.2 (its file's share).</summary>
     protected float DealtDamageMultiplier
     {
         get { float s = 0f; foreach (float v in _dealtDmgBonuses.Values) s += v; return 1f + s; }
     }
+
+    /// <summary>What this foe's damage is multiplied by right now, its level's ATK aside — read-only,
+    /// for checks and tooling (a fighter's is <c>CharacterController.DamageDealtScale</c>).</summary>
+    public float DamageDealtScale => DealtDamageMultiplier;
+    /// <summary>The points each hazard status holds now (0 when it is off) — read-only, for
+    /// checks and tooling.</summary>
+    public float OnFireStack => _fire.Stack;
+    public float FrozenStack => _frozenDebuff.Stack;
+    public float ToxicStack => _toxic.Stack;
     /// <summary>Defense → damage-taken multiplier: dmg = 100/(100+defense).</summary>
     private float DefenseMultiplier
     {
@@ -142,7 +154,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     /// <summary>What its statuses and a skill's share leave of a speed of its own that the level
     /// does not scale (the soul's chase): multiply that speed by this.</summary>
     protected float SpeedShare => MoveMultiplier * MoveSpeedScale;
-    /// <summary>A base damage amount scaled by foe ATK and any active OnFire bonus.</summary>
+    /// <summary>A base damage amount scaled by foe ATK and its statuses' share (OnFire more, Toxic less).</summary>
     protected float EffectiveDamage(float baseAmount) => baseAmount * AtkMult * DealtDamageMultiplier;
 
     // ── Visuals ─────────────────────────────────────────────────────────────────────
@@ -484,9 +496,13 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         if (fireDmg > 0f && !Invincible) { _hp -= fireDmg; PopNumber(fireDmg); _hurtTicks.Add(this, HurtSource.OnFire, fireDmg); }
         float frozenDmg = _frozenDebuff.Tick(dt) * DefenseMultiplier;
         if (frozenDmg > 0f) { _hp -= frozenDmg; PopNumber(frozenDmg); _hurtTicks.Add(this, HurtSource.Frozen, frozenDmg); }
+        // Toxic: the stack runs down either way; what leaves hurts only a foe that can be hurt.
+        float toxicDmg = _toxic.Tick(dt) * DefenseMultiplier;
+        if (toxicDmg > 0f && !Invincible) { _hp -= toxicDmg; PopNumber(toxicDmg); _hurtTicks.Add(this, HurtSource.Toxic, toxicDmg); }
 
         if (_fire.Active) _dealtDmgBonuses["OnFire"] = 0.2f; else _dealtDmgBonuses.Remove("OnFire");
         if (_frozenDebuff.Active) _defenseBonuses["Frozen"] = 30f; else _defenseBonuses.Remove("Frozen");
+        if (_toxic.Active) _dealtDmgBonuses[ToxicStatus.Source] = ToxicStatus.DealtBonus; else _dealtDmgBonuses.Remove(ToxicStatus.Source);
 
         if (_hp <= 0f) { Die(); return true; }
         return false;
@@ -745,6 +761,10 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     // Only a map hazard lays these on a foe (Hazard.Deliver).
     public void AddFireStack(float amount) { if (FeelsTheMap) _fire.AddStack(amount); }
     public void AddFrozenStack(float amount) { if (FeelsTheMap) _frozenDebuff.AddStack(amount); }
+    /// <summary>Add points to the Toxic stack (the acid's; capped at <see cref="ToxicStatus.MaxStack"/>).
+    /// A foe the map does not touch takes none, as with fire; nor does one that cannot be hurt
+    /// (a status is refused to an invincible body, KNOWLEDGE v0.15.8).</summary>
+    public void AddToxicStack(float amount) { if (FeelsTheMap && !Invincible) _toxic.AddStack(amount); }
     /// <summary>Canonical Trapped root: movement is locked and new knockback is ignored,
     /// while the foe's skill logic may still run and gravity remains active.</summary>
     public void ApplyTrapped(float duration)
@@ -896,6 +916,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         if (_telegraphActive) return _telegraphTint;
         if (_frozenDebuff.Active) return new Color(0.55f, 0.85f, 1f);
         if (_burnTimer > 0f || _fire.Active) return new Color(1f, 0.6f, 0.35f);
+        if (_toxic.Active) return ToxicStatus.Tint;
         return Colors.White;
     }
 
@@ -940,6 +961,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         if (_burnTimer > 0f) state |= FeedbackState.Burning;
         if (_fire.Active) state |= FeedbackState.OnFire;
         if (_frozenDebuff.Active) state |= FeedbackState.Frozen;
+        if (_toxic.Active) state |= FeedbackState.Toxic;
         if (_trappedTimer > 0f) state |= FeedbackState.Trapped;
         if (_stunTimer > 0f) state |= FeedbackState.Stunned;
         return state;

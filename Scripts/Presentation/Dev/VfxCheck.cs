@@ -207,7 +207,7 @@ public partial class VfxCheck : Node
     private static readonly string[] BodyActions =
     {
         "spawn", "jump", "land", "death", "respawn", "heal", HurtTickMeter.Action, "ult.ready", "switch.out", "switch.in",
-        "aggro", "evolve", "hurt", "status.burning", "status.on_fire", "status.frozen", "status.trapped", "status.stunned", "telegraph",
+        "aggro", "evolve", "hurt", "status.burning", "status.on_fire", "status.frozen", "status.trapped", "status.stunned", "status.toxic", "telegraph",
     };
 
     private static readonly (string Owner, string Class)[] Owners =

@@ -185,8 +185,8 @@ public partial class AudioCheck : Node
             words.Add(new Word(owner, cls, "land"));
             words.Add(new Word(owner, cls, "death"));
             words.Add(new Word(owner, cls, "heal"));
-            foreach (string tag in new[] { "hazard", "burn", "on_fire", "frozen" }) words.Add(new Word(owner, cls, "hurt.tick", 0, tag));
-            foreach (string status in new[] { "burning", "on_fire", "frozen", "trapped", "stunned" })
+            foreach (string tag in new[] { "hazard", "burn", "on_fire", "frozen", "toxic" }) words.Add(new Word(owner, cls, "hurt.tick", 0, tag));
+            foreach (string status in new[] { "burning", "on_fire", "frozen", "trapped", "stunned", "toxic" })
                 words.Add(new Word(owner, cls, "status." + status, 0, null, true));
             words.Add(new Word(owner, cls, SfxTable.HitTaken));
             if (cls == CueOwners.Foe)
