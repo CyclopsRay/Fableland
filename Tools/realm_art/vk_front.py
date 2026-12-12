@@ -13,8 +13,9 @@ rowing boat). Design: `Docs/Art/RealmStyleBible.md` §2.9; how the game draws a 
 Writes
 
     Assets/Sprites/Tiles/VanillaKingdom/Face/vkf_<face>.png   a strip per face, 64 px per metre, 6 m tall
-                                                              (a tier: 3 m), exactly one PERIOD wide:
-                                                              the game repeats it sideways
+                                                              (a wall's tier: 3 m), exactly one PERIOD wide:
+                                                              the game repeats it sideways; with them the end
+                                                              pieces, foot strips and crests
     Assets/Sprites/Tiles/VanillaKingdom/Face/faces.json       what each strip is and where it came from
     Assets/Sprites/Tiles/VanillaKingdom/Backdrop/Front/…      the figures, one Decoration tile each
     Scripts/MapCreation/Data/TileSets/VanillaKingdomFrontTileSet.cs
@@ -269,6 +270,18 @@ def faces(src: Path) -> dict:
     opens = {"vkf_quay", "vkf_embank"}
     out = {stem: (solid(img, 6) if stem in opens else solid(img), meta) for stem, (img, meta) in out.items()}
     out.update(ends(src))           # ends and feet are cut-outs: clear around their paint
+    for stem, crest_stem in CRESTS.items():
+        img, meta = out[stem]
+        out[crest_stem] = (crest(img, seed=621), dict(sheet=meta["sheet"], what="The strip's own sunlit top, clear along a ragged "
+                                                      "lower edge: the crest that lies along the top of raised ground "
+                                                      "where it slopes, as wide as its strip."))
+    for stem, root_stem in ROOTS.items():
+        img, meta = out[stem]
+        out[root_stem] = (root(img, seed=623), dict(sheet=meta["sheet"], overMeters=ROOT_OVER_M,
+                                                    what="A band of the strip from under its top light, clear along a ragged "
+                                                    "edge above and below: what lies over the seam, and over the strip's "
+                                                    "sunlit top, under raised ground of the same pile (a hill is one mass, "
+                                                    "over the walking line and under it)."))
     return out
 
 
@@ -331,10 +344,95 @@ def _faces(src: Path) -> dict:
     rocks = V.magenta(src, "VKF-VK-HILL-ROCKS")
     strip = periodic(band(rocks, top_line(rocks[..., 3])), seed=615)
     out["vkf_rocks"] = (strip, dict(sheet="VKF-VK-HILL-ROCKS", what="The hill's pile of boulders under a top of sunlit grass, with "
-                                    "grass, bushes and flowers between them, 6 m: the hill under its walking line."))
-    out["vkf_rocks_tier"] = (strip[:int(TIER_M * PX)].copy(),
-                             dict(sheet="VKF-VK-HILL-ROCKS", what="Its top 3 m: the tier of a raised grass terrace (the hill's "
-                                  "shoulders and its top)."))
+                                    "grass, bushes and flowers between them, 6 m: the hill under its walking line, and the face "
+                                    "of its raised ground (one stretch as tall as the pile: a hill is one mass)."))
+    return out
+
+
+# ------------------------------------------------------------------ crests
+
+# What lies along the top of raised ground that SLOPES (v0.21.2: Windmill Hill's shoulders). The game cuts a face
+# along the ground's line, and a cut shows the middle of the picture; the crest is the strip's own sunlit top, laid
+# along that line with each column upright. strip -> its crest
+CRESTS = {"vkf_rocks": "vkf_rock_crest"}
+CREST_M = 1.0            # a crest's height: as far down as the strip's top light reaches
+CREST_WHOLE_M = 0.34     # ... of which this much, from the top, is whole paint
+# Where raised ground is ONE MASS with the ground under the walking line (the same pile over and under it), the
+# seam between the two would be a ruled line, and the strip's sunlit top under the mass a second walking line that
+# nobody walks: the ROOT lies over both — a band of the strip from under its top light, clear along a ragged edge
+# above and below. strip -> its root
+ROOTS = {"vkf_rocks": "vkf_rock_root"}
+ROOT_FROM_M = 1.0        # a root starts this far down its strip: under the top light
+ROOT_M = 2.5             # ... and is this tall
+ROOT_OVER_M = 0.75       # ... of which this much lies OVER the walking line (`GroundFaceDef.RootOverM`), ragged along its top
+ROOT_FADE_M = 0.9        # ... and this much, at the bottom, is its ragged lower edge
+
+
+def crest(strip: np.ndarray, seed: int) -> np.ndarray:
+    """A strip's CREST: its top CREST_M, whole along the top and clear along a ragged lower edge. The edge follows
+    the picture (a sunlit tuft reaches further down than the shade between two) and wanders along the strip; it
+    repeats with its strip, column for column, so on level ground it lies on the strip's own top unseen."""
+    h, whole = int(round(CREST_M * PX)), int(round(CREST_WHOLE_M * PX))
+    out = strip[:h].copy()
+    w = out.shape[1]
+    rng = np.random.default_rng(seed)
+    lum = out[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
+    lo, hi = np.percentile(lum[whole:], [15, 85])
+    bright = np.clip((lum - lo) / max(hi - lo, 1e-3), 0.0, 1.0)
+    # what reaches further down is sunlit GROWTH (yellow and green: more green than blue, not much redder than
+    # green), never a stone, lit or shaded: a boulder cut off by the crest's edge would lie on the face under it
+    # as a floating cap
+    r, g, b = out[..., 0], out[..., 1], out[..., 2]
+    growth = np.clip((g - b) / 0.25, 0.0, 1.0) * np.clip(1.0 - np.maximum(r - g - 0.12, 0.0) / 0.1, 0.0, 1.0)
+    # a wander along the strip, whole periods of it so the crest repeats
+    x = np.arange(w, dtype=np.float32) / w
+    wander = sum(a * np.sin(2 * np.pi * (k * x + rng.random())) for k, a in ((7, 0.5), (17, 0.3), (41, 0.2)))
+    t = np.clip((np.arange(h, dtype=np.float32) - whole) / max(h - 1 - whole, 1), 0.0, 1.0)[:, None]      # 0 at the whole rows' end, 1 at the bottom
+    keep = (1.0 - t) + 0.25 * wander[None, :] + 0.35 * (bright - 0.5) - 0.6 * (1.0 - growth)
+    alpha = np.clip(keep / 0.3, 0.0, 1.0)
+    alpha = alpha * alpha * (3.0 - 2.0 * alpha)
+    for axis in (0, 1):                                          # no single specks: the edge is tufts
+        alpha = (np.roll(alpha, 1, axis) + 2.0 * alpha + np.roll(alpha, -1, axis)) / 4.0
+    alpha *= np.clip((1.0 - t) / 0.12, 0.0, 1.0)                 # nothing reaches the bottom rows
+    alpha[:whole] = 1.0
+    alpha[-2:] = 0.0
+    out[..., 3] = np.minimum(out[..., 3], alpha)
+    return out
+
+
+def root(strip: np.ndarray, seed: int) -> np.ndarray:
+    """A strip's ROOT: ROOT_M of it from ROOT_FROM_M down, whole in the middle and clear along a ragged edge above
+    (its first ROOT_OVER_M: what stands over the walking line, before the foot of the mass) and below. Both edges
+    wander along the strip and keep to the picture's lighter shapes (a leaf, a stone's top), so the band ends in
+    things and not in a ruled line. It repeats with its strip."""
+    y0, h = int(round(ROOT_FROM_M * PX)), int(round(ROOT_M * PX))
+    over, fade = int(round(ROOT_OVER_M * PX)), int(round(ROOT_FADE_M * PX))
+    out = strip[y0:y0 + h].copy()
+    w = out.shape[1]
+    rng = np.random.default_rng(seed)
+    lum = out[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
+    lo, hi = np.percentile(lum, [15, 85])
+    bright = np.clip((lum - lo) / max(hi - lo, 1e-3), 0.0, 1.0)
+    x = np.arange(w, dtype=np.float32) / w
+
+    def wander(freqs):
+        return sum(a * np.sin(2 * np.pi * (k * x + rng.random())) for k, a in freqs)
+
+    rows = np.arange(h, dtype=np.float32)[:, None]
+    # 1 inside the band, falling to 0 at its top row and at its bottom row
+    up = np.clip(rows / max(over, 1), 0.0, 1.0)
+    down = np.clip((h - 1 - rows) / max(fade, 1), 0.0, 1.0)
+    keep_up = up + 0.3 * wander(((6, 0.5), (15, 0.3), (37, 0.2)))[None, :] + 0.5 * (bright - 0.5) - 0.3
+    keep_down = down + 0.3 * wander(((5, 0.5), (13, 0.3), (31, 0.2)))[None, :] + 0.5 * (bright - 0.5) - 0.3
+    alpha = np.clip(np.minimum(keep_up, keep_down) / 0.3, 0.0, 1.0)
+    alpha = alpha * alpha * (3.0 - 2.0 * alpha)
+    for axis in (0, 1):
+        alpha = (np.roll(alpha, 1, axis) + 2.0 * alpha + np.roll(alpha, -1, axis)) / 4.0
+    alpha *= np.clip(up / 0.15, 0.0, 1.0) * np.clip(down / 0.12, 0.0, 1.0)      # nothing reaches its first or last rows
+    alpha[over + 4:h - fade] = 1.0                 # whole across the walking line and under it: the apron's top is covered
+    alpha[:2] = 0.0
+    alpha[-2:] = 0.0
+    out[..., 3] = np.minimum(out[..., 3], alpha)
     return out
 
 

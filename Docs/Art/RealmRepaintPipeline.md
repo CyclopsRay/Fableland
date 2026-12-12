@@ -489,6 +489,17 @@ draw extra figures … well designed and beautiful, same to the concept style". 
   side must be the RIGHT one on both: the game mirrors an end for an east end. ForegroundCheck holds an end to a
   tier's height, paint along its right side and nothing at its far top (a heap, not a block), and a foot strip to
   a broken top (plants, not a band).
+- **A crest and a root are cut by code, not painted** (v0.21.2, no new sheet; Windmill Hill's real slopes). Where
+  raised ground slopes the game cuts its face along the ground's line, and a cut shows the middle of the picture;
+  where a hill stands on the same pile there is a seam and, under it, the strip's bright top. `vk_front.py` cuts two
+  ribbons out of the strip itself, each as wide as the strip so they repeat with it column for column: the
+  **crest** (`crest`: the top metre, whole for its first third, then kept only where the paint is sunlit growth —
+  more green than blue, not much redder than green — with a wander along the strip, so its lower edge is tufts;
+  a stone is never kept below the whole rows: cut off, its lit top would lie on the face as a floating cap) and
+  the **root** (`root`: 2.5 m from one metre down, under the top light, whole in the middle, its top 0.75 m and
+  its bottom 0.9 m cut along the picture's lighter shapes). The hill's tier is no longer its own file: the 6 m
+  strip is the face over the line too (one stretch as tall as the pile). ForegroundCheck holds a crest to a whole
+  top and a clear bottom, a root to a clear top and bottom and a whole middle.
 - **A living face** is a shader over the painted strip (`WaterFx` shore, `WaterFx.Shore.cs`), worked out in a
   harness outside the build over a real frame of the map, then moved into its C# string. Its foam is the realm's
   PAINTED foam strip, laid along each wave's edge: painted where it can be, computed where it must move. One pass

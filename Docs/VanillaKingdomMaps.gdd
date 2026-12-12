@@ -231,6 +231,18 @@ what happen in the map is interesting."
 **Goals.** Claim: the four sail tips, the hub balcony · Protect: the hub balcony · Destroy: the two
 grain-sack piles on the plateau, the east slope's cart.
 
+**As built (v0.21.2).** The hill is this blueprint's: flat foot 0–7 m and 49–56 m, slopes of 1 in 2 from x 7 to
+x 19 and from x 37 to x 49, plateau at 6 m between. Until v0.21.2 it climbed in two steps of 3 m (no slope art);
+the owner asked for the real slopes on 2026-12-12. The ground's face is the hill concept's pile of boulders as
+one mass, cut along the slopes under a crest of sunlit grass (`MapCreation.gdd` §1.3). What stands where:
+a pine at each slope's foot with a hut before its outer roots (x 5.5 and 2.7, mirrored); the cypresses 1 m in
+from the plateau's edges (x 20, 36); the hay cart at the east slope's foot, before the hut (x 52.2: the
+blueprint's "east slope's cart" cannot stand on the slope — level, its wheels would hang in the air; turned to
+the slope, its bed is a wall for whoever climbs from the foot); the crab nests half way up each slope (x 13 and
+43, h 3); the spawn at the west slope's foot (x 7); the east respawn at the map's east end. Things stand where
+the ground is level because they are drawn in front of the ground's face; fighters and crabs walk the slopes,
+their pictures drawn on the slope's line.
+
 ### H2 · Bell Terraces — *"Climb to the bell"* (high-ground, 56 × 38 m, symmetric)
 
 **The idea.** From `VKC-VK-TOWN-B`: terraced gardens stepping up the hill on both sides to a
@@ -430,6 +442,11 @@ lifts); the harbour's lighthouse is the 75 % `vk.lighthouse_small`. The choice w
 
 ## Decisions log
 
+- **2026-12-12 — Windmill Hill gets its real slopes (v0.21.2).** Asked "Shall I give Windmill Hill real slopes, as
+  its blueprint asked?", the owner: "Yes, real slopes". The two 3 m steps of 2026-12-01 ("there is no slope or
+  terrace art, so H1 and H2 climb in whole-metre steps") are gone from H1: the ground's face can be cut along a
+  slope since v0.21.1, and raised ground can carry a sloped top since v0.21.2. H2 keeps its terraces: they are
+  its design (gardens stepping up to the piazza), not a stand-in for a slope.
 - **2026-12-12 — Q5 answered by building her (v0.19.0).** BOSS Pomegraknight is the Vanilla Kingdom's own boss
   (`FOES.gdd` §8.3b), on both castle maps unchanged: she opens on the perch farthest from the player, as the stand-in
   did, then leaves it and fights where the player stands. Her fight is measured on both (BossFightCheck).

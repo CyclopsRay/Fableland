@@ -2,6 +2,35 @@
 
 Part of the `fableland-units-physics` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A box on a slope rests on one corner: draw the body lower, and read the gap, do not work it out (v0.21.2, the `dynamic-water` session: Windmill Hill's slopes)
+
+- **Symptom:** the first film of a LIVE fighter on the new hill (`MapScreenshot -- --walk=east`): on the slope the
+  knight floated beside it, and walking down it had the sea under its feet. A body's collision box does not
+  turn: on a slope it rests on its uphill bottom corner, so the middle of its base hangs over the ground by half
+  its width times the slope — 24 px (0.375 m) for the fighters' 96 px box on 1 in 2, 22 px for a crab's 88 px.
+  True of every slope since v0.10.11; nobody had looked, because the still hero of the screenshots is a picture
+  set on the line by hand.
+- **Rule:** both kinds of body hold a `SlopeStance`. Each physics tick it reads, with ONE ray down from the middle
+  of the body's base, how far the ground lies; each frame it eases the body's sprites that much lower by their own
+  draw offset (`Sprite2D.Offset`, through the sprite's scale and turn). Only the pictures move: positions, hit
+  boxes, the camera and every measure are the physics'. A body that never stands on a slope is never written to.
+- **Read the gap; do not compute it from the floor's angle.** Worked out as half width × slope it is right in the
+  middle of a slope and wrong at both ends: at a slope's foot the box already rests on the slope while its middle
+  is over level ground (at the hill's spawn: 19.2 px true, 24 px computed — the picture would sink 5 px into the
+  floor, and up to 24 px a step earlier), and at the top the same the other way. The check's mutant that computes
+  it is killed at the spawn.
+- **It counts only on tilted ground:** the floor under the box or the ground under its middle must be tilted. A
+  body half over a bench's edge keeps its picture on the bench (a step is not a slope), and the drop is capped by
+  half width × the tilt.
+- **Why the offset and not the node:** a sprite's draw offset is nobody else's (no clip animates it; Pixolotl's
+  hover moves her sprite's `Position`), it needs no change to any scene, and a body's children that are not
+  sprites (hit boxes, the camera, markers) must NOT move. What it does not reach: things a kit draws by code at
+  the body's point, and bodies that are not `CharacterController` or `BaseFoe`.
+- **A probe's reference is the box, not a rest pose.** The walk's first numbers took "the body's point over its
+  feet" from where the fighter came to rest — at the spawn, on the slope's first metre, 19.2 px up — and every
+  later figure was 19.2 px off (the plateau read as 19.2 px under the ground). Take the base from the collision
+  shape (`CollisionShape2D`'s box: half its height under the body's point).
+
 ### PumpKing's round 2 — six caveats (v0.15.10, the `pumpking` session, landed; the owner's review answers)
 > Part of a mixed section: the rest of its caveats are in `fableland-animation`, `fableland-foes-bosses`, `fableland-headless-checks`, `fableland-kits-combat`.
 

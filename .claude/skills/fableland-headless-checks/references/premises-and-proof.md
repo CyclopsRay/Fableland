@@ -3,6 +3,45 @@
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
 
+### A mutant killed by a throw is not a kill you can read, and four more from walking a map for real (v0.21.2, `ForegroundCheck`'s thirty-nine)
+
+- **Symptom:** the mutant "the root carries no shade" died with `the check threw: IndexOutOfRangeException`: the
+  probe indexed `VertexColors[i]` before asking how many there were. The run counted a kill, but its line said
+  nothing about the promise, and every probe after it in that run was skipped.
+- **Rule:** read each mutant's FAIL line, not the count: it must name the promise the mutant broke. A probe that
+  indexes, casts or dereferences something a mutant can remove asks first, and counts the absence as the failure.
+- **Why:** a throw ends the whole check, so one broken premise hides every other result of that run — the same
+  shape as v0.21.1's null `Objects` on made-up ground.
+- **Also:** a slope's line is read 0.01 px inside its solid, so a slope's foot or top is 0.005 px off its row.
+  Compare built boxes with a tolerance (`(size − want).Length() < 0.5`), never `IsEqualApprox`.
+- **A picture with a frozen body proves nothing about bodies; walk the thing, and walk it BACK.** Three captures of
+  the new hill looked finished. A live fighter then (a) floated over the slopes (its box rides on a corner) and
+  (b) could not climb the east slope from its foot (a turned cart's one-way bed is a wall from below) — and (b)
+  only showed on the way back: walking down, the cart let it through. Rule: what a map promises a body gets a
+  probe with a real body on the map's own collision, in both directions (`ForegroundCheck.ProbeWalk`), and a look
+  with a live one (`MapScreenshot -- --walk=east`).
+- **A data mutant runs on whatever was BUILT last.** The harness put each mutated source file back but did not
+  rebuild, so the map and art mutants that followed a code mutant ran on that code mutant's assembly: "a cypress
+  turned on the plateau" also reported the symptom of the mutant before it (the picture lowered twice as far).
+  Their own FAIL lines were there too, so the kills stood — but a data mutant that only the stale code killed
+  would have counted. Rule: rebuild clean after the code mutants, before the first map or art mutant, and end the
+  run with the clean tree checked more than once.
+- **An AI's choice is not a premise.** "The crab climbs from its nest" passed, then failed on the clean tree: a crab
+  that sees nobody patrols either way, and the fighter was out of its sight (8 m by 3 m: a slope takes a body out
+  of the 3 m in six metres). The probe now asks what the map promises a crab — it stands on the slope, drawn on
+  its line, and walks it — and leaves "which way" to the foe's own checks; that a box can CLIMB is the fighter's
+  walk. Run a new timing probe several times before believing it (eight of eight here).
+- **A probe's drop point is part of the map.** "The cart's bed holds a body" landed on the hut's roof one run in
+  two: the body was let go 5 m up, over a one-way roof that crosses the cart's place. Set a body down just over
+  the thing it is to stand on, give it a few ticks to forget the floor it left (`IsOnFloor` is the last tick's),
+  then wait for the floor.
+- **A pad is stepped by whoever owns it.** The walk's first run reported "0 ticks on the slope": a `VirtualPad`
+  that nobody steps never presents a held button (`StepProcess` / `StepPhysics`, once per loop, in the owner's
+  `_Process` / `_PhysicsProcess` — a parent, so it runs before the body that reads it).
+- **Also:** a probe that asks "is the ground's own art gone from under the faces" through the plan's own `Hides`
+  cannot see a plan that hides nothing (mutant R22 was killed by the rule's probe on made-up ground, not by the
+  built map). When a built probe leans on the plan's answer, hold that answer on made-up ground as well.
+
 ### Made-up ground at a rule's edge finds what the shipped maps pass by luck; three small traps (v0.21.1, `ForegroundCheck`)
 
 - **Probe a rule at its numbers, not only on shipped maps.** The walking line is "the lowest level four dry columns

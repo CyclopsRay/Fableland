@@ -33,8 +33,8 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o1", "Kind": "deco.vkh_sky", "X": 524.8, "Y": 3200},
-        {"Id": "o2", "Kind": "deco.vkh_far_2", "X": 620.8, "Y": 2528}
+        {"Id": "o1", "Kind": "deco.vkh_sky", "X": 462.08, "Y": 3200},
+        {"Id": "o2", "Kind": "deco.vkh_far_2", "X": 558.08, "Y": 2528}
       ]
     },
     {
@@ -55,12 +55,12 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o3", "Kind": "deco.vkh_far_1", "X": 70.4, "Y": 2240},
-        {"Id": "o4", "Kind": "deco.vkh_far_3", "X": 902.4, "Y": 2112},
-        {"Id": "o5", "Kind": "deco.vkh_far_4", "X": 1382.4, "Y": 2048},
-        {"Id": "o6", "Kind": "deco.vkh_far_5", "X": 1510.4, "Y": 2144},
-        {"Id": "o7", "Kind": "deco.vkh_far_6", "X": 1574.4, "Y": 2528},
-        {"Id": "o8", "Kind": "deco.vkh_far_6_refl", "X": 1478.4, "Y": 2592}
+        {"Id": "o3", "Kind": "deco.vkh_far_1", "X": 10.24, "Y": 2240},
+        {"Id": "o4", "Kind": "deco.vkh_far_3", "X": 842.24, "Y": 2112},
+        {"Id": "o5", "Kind": "deco.vkh_far_4", "X": 1322.24, "Y": 2048},
+        {"Id": "o6", "Kind": "deco.vkh_far_5", "X": 1450.24, "Y": 2144},
+        {"Id": "o7", "Kind": "deco.vkh_far_6", "X": 1514.24, "Y": 2528},
+        {"Id": "o8", "Kind": "deco.vkh_far_6_refl", "X": 1418.24, "Y": 2592}
       ]
     },
     {
@@ -81,8 +81,8 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o9", "Kind": "deco.vkh_mid_1", "X": 480, "Y": 2752},
-        {"Id": "o10", "Kind": "deco.vkh_mid_1_refl", "X": 480, "Y": 2944}
+        {"Id": "o9", "Kind": "deco.vkh_mid_1", "X": 428.8, "Y": 2752},
+        {"Id": "o10", "Kind": "deco.vkh_mid_1_refl", "X": 428.8, "Y": 2944}
       ]
     },
     {
@@ -155,14 +155,13 @@
         {"DefId": "ground.vk_grass", "X": 8, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 8, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 8, "Y": 43},
+        {"DefId": "ground.vk_grass", "X": 9, "Y": 37},
         {"DefId": "ground.vk_grass", "X": 9, "Y": 38},
         {"DefId": "ground.vk_grass", "X": 9, "Y": 39},
         {"DefId": "ground.vk_grass", "X": 9, "Y": 40},
         {"DefId": "ground.vk_grass", "X": 9, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 9, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 9, "Y": 43},
-        {"DefId": "ground.vk_grass", "X": 10, "Y": 35},
-        {"DefId": "ground.vk_grass", "X": 10, "Y": 36},
         {"DefId": "ground.vk_grass", "X": 10, "Y": 37},
         {"DefId": "ground.vk_grass", "X": 10, "Y": 38},
         {"DefId": "ground.vk_grass", "X": 10, "Y": 39},
@@ -170,7 +169,6 @@
         {"DefId": "ground.vk_grass", "X": 10, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 10, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 10, "Y": 43},
-        {"DefId": "ground.vk_grass", "X": 11, "Y": 35},
         {"DefId": "ground.vk_grass", "X": 11, "Y": 36},
         {"DefId": "ground.vk_grass", "X": 11, "Y": 37},
         {"DefId": "ground.vk_grass", "X": 11, "Y": 38},
@@ -179,7 +177,6 @@
         {"DefId": "ground.vk_grass", "X": 11, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 11, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 11, "Y": 43},
-        {"DefId": "ground.vk_grass", "X": 12, "Y": 35},
         {"DefId": "ground.vk_grass", "X": 12, "Y": 36},
         {"DefId": "ground.vk_grass", "X": 12, "Y": 37},
         {"DefId": "ground.vk_grass", "X": 12, "Y": 38},
@@ -206,6 +203,7 @@
         {"DefId": "ground.vk_grass", "X": 14, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 14, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 14, "Y": 43},
+        {"DefId": "ground.vk_grass", "X": 15, "Y": 34},
         {"DefId": "ground.vk_grass", "X": 15, "Y": 35},
         {"DefId": "ground.vk_grass", "X": 15, "Y": 36},
         {"DefId": "ground.vk_grass", "X": 15, "Y": 37},
@@ -215,6 +213,7 @@
         {"DefId": "ground.vk_grass", "X": 15, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 15, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 15, "Y": 43},
+        {"DefId": "ground.vk_grass", "X": 16, "Y": 34},
         {"DefId": "ground.vk_grass", "X": 16, "Y": 35},
         {"DefId": "ground.vk_grass", "X": 16, "Y": 36},
         {"DefId": "ground.vk_grass", "X": 16, "Y": 37},
@@ -224,7 +223,6 @@
         {"DefId": "ground.vk_grass", "X": 16, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 16, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 16, "Y": 43},
-        {"DefId": "ground.vk_grass", "X": 17, "Y": 32},
         {"DefId": "ground.vk_grass", "X": 17, "Y": 33},
         {"DefId": "ground.vk_grass", "X": 17, "Y": 34},
         {"DefId": "ground.vk_grass", "X": 17, "Y": 35},
@@ -236,7 +234,6 @@
         {"DefId": "ground.vk_grass", "X": 17, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 17, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 17, "Y": 43},
-        {"DefId": "ground.vk_grass", "X": 18, "Y": 32},
         {"DefId": "ground.vk_grass", "X": 18, "Y": 33},
         {"DefId": "ground.vk_grass", "X": 18, "Y": 34},
         {"DefId": "ground.vk_grass", "X": 18, "Y": 35},
@@ -464,7 +461,6 @@
         {"DefId": "ground.vk_grass", "X": 36, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 36, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 36, "Y": 43},
-        {"DefId": "ground.vk_grass", "X": 37, "Y": 32},
         {"DefId": "ground.vk_grass", "X": 37, "Y": 33},
         {"DefId": "ground.vk_grass", "X": 37, "Y": 34},
         {"DefId": "ground.vk_grass", "X": 37, "Y": 35},
@@ -476,7 +472,6 @@
         {"DefId": "ground.vk_grass", "X": 37, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 37, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 37, "Y": 43},
-        {"DefId": "ground.vk_grass", "X": 38, "Y": 32},
         {"DefId": "ground.vk_grass", "X": 38, "Y": 33},
         {"DefId": "ground.vk_grass", "X": 38, "Y": 34},
         {"DefId": "ground.vk_grass", "X": 38, "Y": 35},
@@ -488,6 +483,7 @@
         {"DefId": "ground.vk_grass", "X": 38, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 38, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 38, "Y": 43},
+        {"DefId": "ground.vk_grass", "X": 39, "Y": 34},
         {"DefId": "ground.vk_grass", "X": 39, "Y": 35},
         {"DefId": "ground.vk_grass", "X": 39, "Y": 36},
         {"DefId": "ground.vk_grass", "X": 39, "Y": 37},
@@ -497,6 +493,7 @@
         {"DefId": "ground.vk_grass", "X": 39, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 39, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 39, "Y": 43},
+        {"DefId": "ground.vk_grass", "X": 40, "Y": 34},
         {"DefId": "ground.vk_grass", "X": 40, "Y": 35},
         {"DefId": "ground.vk_grass", "X": 40, "Y": 36},
         {"DefId": "ground.vk_grass", "X": 40, "Y": 37},
@@ -524,7 +521,6 @@
         {"DefId": "ground.vk_grass", "X": 42, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 42, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 42, "Y": 43},
-        {"DefId": "ground.vk_grass", "X": 43, "Y": 35},
         {"DefId": "ground.vk_grass", "X": 43, "Y": 36},
         {"DefId": "ground.vk_grass", "X": 43, "Y": 37},
         {"DefId": "ground.vk_grass", "X": 43, "Y": 38},
@@ -533,7 +529,6 @@
         {"DefId": "ground.vk_grass", "X": 43, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 43, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 43, "Y": 43},
-        {"DefId": "ground.vk_grass", "X": 44, "Y": 35},
         {"DefId": "ground.vk_grass", "X": 44, "Y": 36},
         {"DefId": "ground.vk_grass", "X": 44, "Y": 37},
         {"DefId": "ground.vk_grass", "X": 44, "Y": 38},
@@ -542,8 +537,6 @@
         {"DefId": "ground.vk_grass", "X": 44, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 44, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 44, "Y": 43},
-        {"DefId": "ground.vk_grass", "X": 45, "Y": 35},
-        {"DefId": "ground.vk_grass", "X": 45, "Y": 36},
         {"DefId": "ground.vk_grass", "X": 45, "Y": 37},
         {"DefId": "ground.vk_grass", "X": 45, "Y": 38},
         {"DefId": "ground.vk_grass", "X": 45, "Y": 39},
@@ -551,6 +544,7 @@
         {"DefId": "ground.vk_grass", "X": 45, "Y": 41},
         {"DefId": "ground.vk_grass", "X": 45, "Y": 42},
         {"DefId": "ground.vk_grass", "X": 45, "Y": 43},
+        {"DefId": "ground.vk_grass", "X": 46, "Y": 37},
         {"DefId": "ground.vk_grass", "X": 46, "Y": 38},
         {"DefId": "ground.vk_grass", "X": 46, "Y": 39},
         {"DefId": "ground.vk_grass", "X": 46, "Y": 40},
@@ -977,31 +971,33 @@
         {"DefId": "rule.cloudZone", "X": 54, "Y": 13}
       ],
       "Objects": [
-        {"Id": "o11", "Kind": "vk.miller_hut", "X": 288, "Y": 2432},
-        {"Id": "o12", "Kind": "vk.miller_hut", "X": 3296, "Y": 2432, "FlipX": true},
-        {"Id": "o13", "Kind": "vk.umbrella_pine", "X": 550.4, "Y": 2432},
-        {"Id": "o14", "Kind": "vk.umbrella_pine", "X": 3033.6, "Y": 2432, "FlipX": true},
-        {"Id": "cart", "Kind": "vk.hay_cart", "X": 2720, "Y": 2240, "FlipX": true},
+        {"Id": "o11", "Kind": "core.grey_solid", "X": 832, "Y": 2496, "Props": {"draw": "none"}, "Geometry": {"Shape": "polygon", "Points": [[-384, -64], [384, -448], [384, 0], [-384, 0]], "Tags": ["ground"]}},
+        {"Id": "o12", "Kind": "core.grey_solid", "X": 2752, "Y": 2496, "Props": {"draw": "none"}, "Geometry": {"Shape": "polygon", "Points": [[-384, -448], [384, -64], [384, 0], [-384, 0]], "Tags": ["ground"]}},
+        {"Id": "o13", "Kind": "vk.umbrella_pine", "X": 352, "Y": 2432},
+        {"Id": "o14", "Kind": "vk.umbrella_pine", "X": 3232, "Y": 2432, "FlipX": true},
+        {"Id": "o15", "Kind": "vk.miller_hut", "X": 172.8, "Y": 2432},
+        {"Id": "o16", "Kind": "vk.miller_hut", "X": 3411.2, "Y": 2432, "FlipX": true},
+        {"Id": "cart", "Kind": "vk.hay_cart", "X": 3340.8, "Y": 2432, "FlipX": true},
         {"Id": "mill", "Kind": "vk.windmill", "X": 1792, "Y": 2048},
         {"Id": "sacks_w", "Kind": "vk.grain_sacks", "X": 1382.4, "Y": 2048},
         {"Id": "sacks_e", "Kind": "vk.grain_sacks", "X": 2201.6, "Y": 2048, "FlipX": true},
-        {"Id": "o19", "Kind": "vk.cypress", "X": 1216, "Y": 2048},
-        {"Id": "o20", "Kind": "vk.cypress", "X": 2368, "Y": 2048, "FlipX": true},
-        {"Id": "o21", "Kind": "core.respawn", "X": 3072, "Y": 2432},
-        {"Id": "o22", "Kind": "core.respawn", "X": 1536, "Y": 2048},
-        {"Id": "o23", "Kind": "core.nest", "X": 832, "Y": 2240, "Props": {"foe": "crab"}},
-        {"Id": "o24", "Kind": "core.nest", "X": 2752, "Y": 2240, "Props": {"foe": "crab"}},
-        {"Id": "o25", "Kind": "core.nest", "X": 448, "Y": 512, "Props": {"foe": "gull"}},
-        {"Id": "o26", "Kind": "core.nest", "X": 3136, "Y": 512, "Props": {"foe": "gull"}},
-        {"Id": "o27", "Kind": "core.goal", "X": 0, "Y": 64, "Parent": "mill", "Socket": "sails/attach:sail_tip_45", "Props": {"for": "claim"}},
-        {"Id": "o28", "Kind": "core.goal", "X": 0, "Y": 64, "Parent": "mill", "Socket": "sails/attach:sail_tip_135", "Props": {"for": "claim"}},
-        {"Id": "o29", "Kind": "core.goal", "X": 0, "Y": 64, "Parent": "mill", "Socket": "sails/attach:sail_tip_225", "Props": {"for": "claim"}},
-        {"Id": "o30", "Kind": "core.goal", "X": 0, "Y": 64, "Parent": "mill", "Socket": "sails/attach:sail_tip_315", "Props": {"for": "claim"}},
-        {"Id": "o31", "Kind": "core.goal", "X": 1785.5, "Y": 1391, "Props": {"for": "claim,protect"}},
-        {"Id": "o32", "Kind": "core.goal", "X": 1382.4, "Y": 1957.56, "Props": {"for": "destroy"}},
-        {"Id": "o33", "Kind": "core.goal", "X": 2201.6, "Y": 1957.56, "Props": {"for": "destroy"}},
-        {"Id": "o34", "Kind": "core.goal", "X": 2702.5, "Y": 2160.12, "Props": {"for": "destroy"}},
-        {"Id": "o35", "Kind": "core.spawn", "X": 512, "Y": 2432}
+        {"Id": "o21", "Kind": "vk.cypress", "X": 1280, "Y": 2048},
+        {"Id": "o22", "Kind": "vk.cypress", "X": 2304, "Y": 2048, "FlipX": true},
+        {"Id": "o23", "Kind": "core.respawn", "X": 3507.2, "Y": 2432},
+        {"Id": "o24", "Kind": "core.respawn", "X": 1536, "Y": 2048},
+        {"Id": "o25", "Kind": "core.nest", "X": 832, "Y": 2240, "Props": {"foe": "crab"}},
+        {"Id": "o26", "Kind": "core.nest", "X": 2752, "Y": 2240, "Props": {"foe": "crab"}},
+        {"Id": "o27", "Kind": "core.nest", "X": 448, "Y": 512, "Props": {"foe": "gull"}},
+        {"Id": "o28", "Kind": "core.nest", "X": 3136, "Y": 512, "Props": {"foe": "gull"}},
+        {"Id": "o29", "Kind": "core.goal", "X": 0, "Y": 64, "Parent": "mill", "Socket": "sails/attach:sail_tip_45", "Props": {"for": "claim"}},
+        {"Id": "o30", "Kind": "core.goal", "X": 0, "Y": 64, "Parent": "mill", "Socket": "sails/attach:sail_tip_135", "Props": {"for": "claim"}},
+        {"Id": "o31", "Kind": "core.goal", "X": 0, "Y": 64, "Parent": "mill", "Socket": "sails/attach:sail_tip_225", "Props": {"for": "claim"}},
+        {"Id": "o32", "Kind": "core.goal", "X": 0, "Y": 64, "Parent": "mill", "Socket": "sails/attach:sail_tip_315", "Props": {"for": "claim"}},
+        {"Id": "o33", "Kind": "core.goal", "X": 1785.5, "Y": 1391, "Props": {"for": "claim,protect"}},
+        {"Id": "o34", "Kind": "core.goal", "X": 1382.4, "Y": 1957.56, "Props": {"for": "destroy"}},
+        {"Id": "o35", "Kind": "core.goal", "X": 2201.6, "Y": 1957.56, "Props": {"for": "destroy"}},
+        {"Id": "o36", "Kind": "core.goal", "X": 3323.3, "Y": 2352.12, "Props": {"for": "destroy"}},
+        {"Id": "o37", "Kind": "core.spawn", "X": 448, "Y": 2432}
       ]
     },
     {
@@ -1022,9 +1018,9 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o36", "Kind": "deco.vkf_hibiscus", "X": 422.4, "Y": 2835.2},
-        {"Id": "o37", "Kind": "deco.vkf_white_bush", "X": 2009.6, "Y": 2822.4},
-        {"Id": "o38", "Kind": "deco.vkf_white_leaves", "X": 3712, "Y": 2835.2, "FlipX": true}
+        {"Id": "o38", "Kind": "deco.vkf_hibiscus", "X": 435.2, "Y": 2835.2},
+        {"Id": "o39", "Kind": "deco.vkf_white_bush", "X": 2022.4, "Y": 2822.4},
+        {"Id": "o40", "Kind": "deco.vkf_white_leaves", "X": 3724.8, "Y": 2835.2, "FlipX": true}
       ]
     }
   ]

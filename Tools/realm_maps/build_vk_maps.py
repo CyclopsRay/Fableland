@@ -526,48 +526,64 @@ def h1_windmill_hill():
     rides each sail's tip, the balcony under the hub is the place to stand still (and the wonder
     item's). Two cypresses on the plateau's edges are the lifts back up to the sails; gulls circle.
 
-    Fitted to the art: the hill is two grass steps of 3 m (foot · terrace · plateau at 6 m; no
-    slope art exists, and a 3 m step is one easy jump) rather than the blueprint's 1:2 slopes; the
-    balcony is the art's, 10.3 m above the tower's foot (16.3 m), the hub 20.9 m as designed."""
-    m = new_map("vk_windmill_hill", "Windmill Hill", "high-ground", 56, 44, -6, crab=35, gull=65,
-                area="Hill", spawn=(8, 0))
-    ground(m, "ground.vk_grass", [[0, 0], [10, 0], [10, 3], [17, 3], [17, 6], [39, 6], [39, 3], [46, 3], [46, 0], [56, 0]])
+    The hill is the blueprint's: a flat foot each side, 1:2 slopes up to a plateau at 6 m (v0.21.2; the
+    owner, 2026-12-12: "Yes, real slopes". Until then it climbed in two steps of 3 m, for want of slope
+    art: the ground's face is cut along a slope now). Fitted to the art: the balcony is the art's, 10.3 m
+    above the tower's foot (16.3 m), the hub 20.9 m as designed. What stands on the ground stands where
+    it is level: objects are drawn before the ground's face, so a foot on a slope shows — and a thing
+    with a top to stand on cannot be turned to a slope either (its tilted top would be a wall for whoever
+    walks up into its low end: `ObjectMap.place` refuses it). So the blueprint's "east slope's cart"
+    stands at the east slope's foot, before the hut."""
+    W, RISE = 56, 6
+    FOOT, TOP = 7, 19           # where the west slope starts and where it reaches the plateau; the east side mirrors them
+    m = new_map("vk_windmill_hill", "Windmill Hill", "high-ground", W, 44, -6, crab=35, gull=65,
+                area="Hill", spawn=(FOOT, 0))         # at the slope's foot (the Hill set: spawn >= 6.9 m in)
+    ground(m, "ground.vk_grass", [[0, 0], [FOOT, 0], [TOP, RISE], [W - TOP, RISE], [W - FOOT, 0], [W, 0]])
 
-    # The foot: a miller's hut each side, an umbrella pine beside it (hut roof → crown → terrace).
-    m.place("vk.miller_hut", 4.5, 0)
-    m.place("vk.miller_hut", 51.5, 0, flip=True)
-    m.place("vk.umbrella_pine", 8.6, 0)
-    m.place("vk.umbrella_pine", 47.4, 0, flip=True)
-    # The terraces: the east one keeps the miller's cart.
-    m.place("vk.hay_cart", 42.5, 3, flip=True, oid="cart")
+    def hill(x):
+        """The ground's height at x."""
+        x = min(x, W - x)
+        return 0.0 if x <= FOOT else RISE if x >= TOP else (x - FOOT) * RISE / (TOP - FOOT)
+
+    # The foot: an umbrella pine where the slope starts (its roots end where the ground turns up; its crown a
+    # perch over the hut and the slope's foot), and before its outer roots a miller's hut, each side. The
+    # miller's cart stands at the east slope's foot, before the hut and the pine's roots (drawn after them):
+    # bed, then the hut's roof, then the pine's crown.
+    m.place("vk.umbrella_pine", 5.5, 0)
+    m.place("vk.umbrella_pine", W - 5.5, 0, flip=True)
+    m.place("vk.miller_hut", 2.7, 0)
+    m.place("vk.miller_hut", W - 2.7, 0, flip=True)
+    CART_X = 52.2
+    m.place("vk.hay_cart", CART_X, 0, flip=True, oid="cart")
     # The plateau: the mill, the grain sacks at its foot, a cypress on each edge (a lift to 21 m).
-    mill = m.place("vk.windmill", 28, 6, oid="mill")
-    m.place("vk.grain_sacks", 21.6, 6, oid="sacks_w")
-    m.place("vk.grain_sacks", 34.4, 6, flip=True, oid="sacks_e")
-    m.place("vk.cypress", 19.0, 6)
-    m.place("vk.cypress", 37.0, 6, flip=True)
+    mill = m.place("vk.windmill", 28, RISE, oid="mill")
+    m.place("vk.grain_sacks", 21.6, RISE, oid="sacks_w")
+    m.place("vk.grain_sacks", 34.4, RISE, flip=True, oid="sacks_e")
+    m.place("vk.cypress", 20.0, RISE)
+    m.place("vk.cypress", W - 20.0, RISE, flip=True)
 
-    # Markers.
-    m.marker("respawn", 48.0, 0)
-    m.marker("respawn", 24.0, 6)
-    m.marker("nest", 13.0, 3, foe="crab")
-    m.marker("nest", 43.0, 3, foe="crab")
+    # Markers. The crabs' nests are on the slopes, half way up: they climb to the mill or run down to the huts.
+    m.marker("respawn", W - 1.2, 0)
+    m.marker("respawn", 24.0, RISE)
+    m.marker("nest", 13.0, hill(13.0), foe="crab")
+    m.marker("nest", 43.0, hill(43.0), foe="crab")
     m.marker("nest", 7.0, 30, foe="gull")
     m.marker("nest", 49.0, 30, foe="gull")
     # Claim: the four sail tips (riding; h = -1 puts the goal's point on the tip) and the balcony.
     for deg in (45, 135, 225, 315):
         m.marker("goal", 0, -1, parent=mill, socket=f"sails/attach:sail_tip_{deg}", **{"for": "claim"})
-    at_socket(m, "goal", "vk.windmill", 28, 6, "item", for_=("claim", "protect"))
+    at_socket(m, "goal", "vk.windmill", 28, RISE, "item", for_=("claim", "protect"))
     # Destroy: the two sack piles and the cart.
-    at_socket(m, "goal", "vk.grain_sacks", 21.6, 6, "destroy", for_=("destroy",), dh=0.71)
-    at_socket(m, "goal", "vk.grain_sacks", 34.4, 6, "destroy", flip=True, for_=("destroy",), dh=0.71)
-    at_socket(m, "goal", "vk.hay_cart", 42.5, 3, "destroy", flip=True, for_=("destroy",), dh=0.17)
-    # Clear of the sails' circle: over each pine (crowns 13 m) and up to the cap's height.
+    at_socket(m, "goal", "vk.grain_sacks", 21.6, RISE, "destroy", for_=("destroy",), dh=0.71)
+    at_socket(m, "goal", "vk.grain_sacks", 34.4, RISE, "destroy", flip=True, for_=("destroy",), dh=0.71)
+    at_socket(m, "goal", "vk.hay_cart", CART_X, 0, "destroy", flip=True, for_=("destroy",), dh=0.17)
+    # Clear of the sails' circle: over each pine (crowns 14 m) and up to the cap's height.
     cloud_zones(m, (1, 15, 14, 21), (1, 15, 24, 30), (41, 55, 14, 21), (41, 55, 24, 30))
-    # The foreground: the hill is the concept's pile of boulders — its tiers the grass's own face (boulders under
-    # a top of sunlit grass, a heap of boulders at every end, plants along every foot), and under the walking
-    # line the map asks for the same pile, 6 m of it (the owner, 2026-12-12: "why don't you use what's in the
-    # concept figure, the pile of stone?"). Before it, as the concept frames the hill, dark leaves in the corners.
+    # The foreground: the hill is the concept's pile of boulders — its raised ground the grass's own face (the
+    # pile, one mass from the foot over the top, cut along the slopes, a crest of sunlit grass along them), and
+    # under the walking line the map asks for the same pile, 6 m of it (the owner, 2026-12-12: "why don't you use
+    # what's in the concept figure, the pile of stone?"). Before it, as the concept frames the hill, dark leaves
+    # in the corners.
     m.front = {"Apron": "vk.rocks", "Shift": 5}
     figure(m, "deco.vkf_hibiscus", 4.6, base=-6.3, near=True)
     figure(m, "deco.vkf_white_bush", 27.5, base=-6.1, near=True)

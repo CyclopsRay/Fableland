@@ -9,6 +9,39 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.21.2** — **Windmill Hill's real slopes: ground that climbs is one mass** (2026-12-12; the `dynamic-water`
+  session, on the v0.20 branch; not merged, not pushed).
+  - **The owner:** asked "Shall I give Windmill Hill real slopes, as its blueprint asked?" — "Yes, real slopes".
+  - **The map:** Windmill Hill is its blueprint's hill: a flat foot each side (7 m), slopes of 1 in 2 (x 7 to 19,
+    37 to 49), a plateau at 6 m. The two 3 m steps are gone. A pine stands at each slope's foot with a hut before
+    its outer roots, the cypresses 1 m in from the plateau's edges, the hay cart at the east slope's foot before
+    the hut, the crab nests half way up each slope, the spawn at the west slope's foot. The other nine maps are
+    unchanged, byte for byte.
+  - **The rule:** a column is raised where its exact top (its cells', or its slope's hidden `ground` solid)
+    stands over the walking line, and columns whose tops meet are ONE stretch — so ground that climbs without a
+    wall is one face from foot to foot (`FaceRun.TopPx` over the line too). A wall still ends a stretch and
+    stands open; a level top off the rows is cut along its own line.
+  - **The look:** the pile's strip stays where it is and is cut along the ground's line (`GroundFace.Rise`); a
+    **crest** of the strip's own sunlit top lies along that line, each column upright (`GroundFaceDef.Crest`);
+    where the pile under the line is the same picture, a **root** covers the seam and the apron's bright top, and
+    fades in at a slope's foot so the walking line runs into the hill (`Root`, `RootOverM`). The hill's face is
+    now one stretch 6 m tall (`vk.rocks_rise`, the apron's own strip: `vkf_rocks_tier.png` is gone); an end piece
+    keeps its own height (`EndRows`).
+  - **Found on the way:** the first tier over a walking line showed the apron's own stones (a tier's strip is the
+    top of its apron's picture and both started at the same place along it; shipped in v0.21.1 on Windmill Hill
+    and in the Royal Garden). A band of tiers now starts `(band + 1) · TierStep` along its strip.
+  - **A body on a slope is drawn on it** (`SlopeStance`, held by `CharacterController` and `BaseFoe`): a body's
+    box rests on one corner on a slope, and its sprites are drawn lower by how far the ground lies under the
+    middle of its base (one ray a physics tick; the sprites' own draw offset; nothing but the picture moves).
+    Found by filming a LIVE fighter on the new hill (`MapScreenshot -- --walk=east`): walking down, it floated
+    over the slope with the sea under its feet. True of every slope since v0.10.11; the hill made it the main
+    path.
+  - **A turned top is a wall.** The cart was first parked on the east slope, turned to it. Its one-way bed turned
+    with it, and a tilted one-way stops whoever walks up into its low end: the fighter could not climb the east
+    slope from its foot (found by the check's walk back, not by any picture). The cart stands level at the foot;
+    `ObjectMap.place` refuses to turn a thing with a top to stand on, and ForegroundCheck holds every Vanilla
+    Kingdom map to that and walks the hill both ways.
+  - **Art:** no new painting. The crest and the root are cut by code out of the strip (`vk_front.crest`, `root`).
 - **0.21.1** — **Where parts meet: the hill's pile of boulders, softened ends, a beach that goes down into its sea**
   (2026-12-12; the `dynamic-water` session, on the v0.20 branch; not merged, not pushed).
   - **The owner, on v0.21.0:** "Take the windmill for example why don't you use what's in the concept figure, the

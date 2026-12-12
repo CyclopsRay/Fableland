@@ -170,6 +170,10 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     private HitStopClock _hitStop;
     private readonly HurtTickMeter _hurtTicks = new();
     private readonly BodyFlash _flash = new();
+    // how the body is drawn on a slope: its pictures lowered to the ground under its middle (SlopeStance)
+    private readonly SlopeStance _stance = new();
+    /// <summary>How far down the body's pictures are drawn right now, px (0 off a slope).</summary>
+    public float SlopeDropPx => _stance.DropPx;
     private FeedbackState _statusLoops;
     private string _feedbackId;
     private bool _wasOnFloor;
@@ -414,6 +418,8 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         bool held = _hitStop.Tick(dt);
         _flash.Tick(dt);
         _hurtTicks.Tick(dt);
+        _stance.Measure(this);          // where the last tick left it
+        _stance.Tick(this, dt);
 
         TickTimers(dt);
         var player = GetTree().GetFirstNodeInGroup("player") as CharacterController;

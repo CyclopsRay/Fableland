@@ -215,7 +215,7 @@ a bubble column is drawn where it lifts. The one licensed exception is a **hidde
 which is hidden on purpose and so is drawn as a few faint streaks: visible to a player who
 is looking for it, not to one who is not.
 
-### 2.9 The front and the foreground: what stands under the walking line (v0.21; where parts meet, v0.21.1)
+### 2.9 The front and the foreground: what stands under the walking line (v0.21; where parts meet, v0.21.1; a hill is one mass, v0.21.2)
 
 The owner (2026-12-12), on the Vanilla Kingdom's beach concept: *"In the front view we see the sea wave on the
 beach which is very beautiful … since we want to show the tank sometimes, it might be hard to design the foreground
@@ -277,6 +277,24 @@ picture with dark leaves, rocks and water. Until v0.21 a map showed a flat cut o
   the fight stays readable: where the surface is (the line, and the rings of who breaks it), where the bed is
   (the sand's line), who is in the water.
 - Rule 3 reaches the slope: no figure stands before sand that goes down under the line — bodies walk there.
+- **A hill is one mass, and its top is its own line** (v0.21.2; asked of the owner and answered "Yes, real
+  slopes"). Where ground climbs without a wall, the fighters walk the slope and the face is ONE picture from the
+  slope's foot over the top and down again — no shelf, no step, no end piece. Four things make it read as a
+  hill and not as a picture cut with a ruler:
+  - the pile's strip stays where it is and is cut along the ground's line, so no boulder is squeezed or leant;
+  - along that line lies the **crest**, the strip's own sunlit top drawn out along the slope with every column
+    upright: the bright top a fighter reads as "ground" runs unbroken from the foot's walking line, up the
+    slope, along the plateau and down;
+  - the pile over the line and the pile under it are another stretch of the same strip each, and where they
+    meet lies the **root**, a band of plants and stones with a ragged edge above and below: no seam, and no
+    second bright line under the hill (a sunlit line is a promise of ground; under a hill nobody walks it);
+  - at a slope's foot the root fades in as the ground rises, so the foot's walking line runs INTO the hill.
+- **Things stand where the ground is level; bodies are drawn on the slope.** A thing is drawn in front of the
+  ground's face, so a level foot on a slope shows its corner in the air: trees, huts, sacks and the hay cart
+  stand on the foot or the plateau (a pine's roots end where the slope starts). A thing with a top to stand on
+  is not turned to a slope either: its tilted top stops whoever climbs into its low end. A BODY walks the slope,
+  and its picture is lowered to the ground under its middle (`SlopeStance`): a fighter's box rests on one corner
+  there, and drawn as it collides it would float.
 
 **Composing the figures** (the concepts' own grammar): a dark clump in each bottom corner of the MAP (not of every
 screen); between them one accent every 15 to 20 m, never the same figure twice running; a figure stands on the
@@ -288,7 +306,12 @@ in-place run of its area's concept ("keep only the wall the fighters stand on, w
 bottom"), cut at the walking line, cleaned of the concept's little fighters' feet, made solid (no clear pixel: what
 is behind a face is whatever is behind the map) and made to repeat; a bridge repeats from pier middle to pier
 middle. End pieces and foot strips are a free sheet per kind of face (two ends, their straight vertical side on
-the right, and one long strip of planting), each scaled to its tier. Figures are a free sheet of four per area on a transparent ground, each from its own area's concept, cut
+the right, and one long strip of planting), each scaled to its tier. A crest and a root are CUT BY CODE from
+the strip itself, no new painting: the crest is the strip's top metre, kept whole along the top and cut away
+below along its own sunlit growth (never through a stone: a boulder's cut-off top would lie on the face as a
+floating cap); the root is the strip from under its top light, its two edges ragged along the picture's lighter
+shapes. Both stay as wide as the strip, column for column, so on level ground a crest lies on the strip's own
+top unseen. Figures are a free sheet of four per area on a transparent ground, each from its own area's concept, cut
 and sized against a 2 m fighter. A living face is a shader over its painted strip (`WaterFx` shore).
 
 **The Vanilla Kingdom's faces and figures.**
@@ -299,10 +322,11 @@ and sized against a 2 m fighter. A living face is a shader over its painted stri
 | `ground.vkt_quay` | **the quay**: its light cap, stone face, steps, rings and jetty (`VKC-VK-TOWN-QUAY`), open under its foot, the harbour's water before it; a step down to the water is the quay's own stone | stone tiers | the quay's stone |
 | `ground.vkc_walk` | **the city's bridge**: stone, ivy and low arches (`VKF-VK-CITY-FACE`), the canal's water before it | stone tiers | the terrace wall's stone |
 | `ground.vk_terrace` | **the terrace wall** (`VKF-VK-TERRACE-FACE`) | the same wall, in 3 m tiers; a buttress at each open end, ferns and small bushes along each foot (`VKF-VK-WALL-ENDS`) | — |
-| `ground.vk_grass` | **the meadow** (`VKF-VK-MEADOW`) | **the hill's pile of boulders** in 3 m tiers under a top of sunlit grass (`VKF-VK-HILL-ROCKS`, the hill concept's own pile); a heap of boulders at each open end, grass, stones and flowers along each foot (`VKF-VK-HILL-ENDS`). The dry-stone tiers of v0.21.0 (`VKF-VK-DRYSTONE`) are kept as a face no ground asks for | — |
+| `ground.vk_grass` | **the meadow** (`VKF-VK-MEADOW`) | **the hill's pile of boulders** under a top of sunlit grass (`VKF-VK-HILL-ROCKS`, the hill concept's own pile), one stretch 6 m tall; where the ground slopes, cut along it under its crest; on the same pile under the line, its root over the seam; where it ends in a wall, a heap of boulders at the open end, and grass, stones and flowers along a foot that stands on other ground (`VKF-VK-HILL-ENDS`). The dry-stone tiers of v0.21.0 (`VKF-VK-DRYSTONE`) are kept as a face no ground asks for | — |
 
 A map may ask otherwise (`Front` in its file): Windmill Hill stands on the same pile of boulders under its
-walking line too (`vk.rocks`: the concept's whole lower half is that pile); the Bell Terraces rise from the meadow (four tiers over six more
+walking line too (`vk.rocks`: the concept's whole lower half is that pile), and since v0.21.2 it is the
+blueprint's hill — a flat foot each side, slopes of 1 in 2, a plateau at 6 m; the Bell Terraces rise from the meadow (four tiers over six more
 metres of the same wall was too much stone), the Royal Garden's two terraces are dressed stone, the Castle Sea
 Wall's walk stands on arches and keeps its own arcade. Maps that share a face start at different points along
 its strip (`Shift`), so no two open on the same stretch of meadow, quay or bridge. Figures: beach (boulders with dune grass, the reef and its

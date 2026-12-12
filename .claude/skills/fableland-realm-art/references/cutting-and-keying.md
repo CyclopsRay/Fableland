@@ -3,6 +3,21 @@
 Part of the `fableland-realm-art` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
 
+### A crest and a root cut out of the strip itself — three caveats (v0.21.2, the `dynamic-water` session: `vk_front.crest`, `root`)
+
+- **A ribbon that lies on a strip is cut from that strip, column for column.** The crest (the top metre) and the
+  root (2.5 m from a metre down) keep the strip's width and its phase, so they repeat with it and, on level
+  ground, the crest lies on the strip's own top unseen. No new painting: a painted "grass edge" would be another
+  hand and another period.
+- **A ragged edge follows the picture, and never cuts a stone.** Symptom: a first crest kept "what is bright", and a
+  boulder's lit top stayed in it, cut off straight below: laid over another stretch of the pile it was a floating
+  cap. Rule: under its whole rows a crest keeps only sunlit GROWTH — more green than blue, and not much redder
+  than green (a lit stone is orange-pink, a shaded one lilac) — with a slow wander along the strip, then a light
+  blur of the alpha so the edge is tufts, not specks. A root's edges keep to the picture's lighter shapes.
+- **What must be whole is set after the edge is made.** The crest's first third and the root's middle are written
+  to full alpha last, and the first and last rows to none: the blur and the wander must not open a hairline on the
+  ground's line or leave paint on a row that the game's ribbon maps to its own edge. ForegroundCheck counts both.
+
 ### End pieces and foot strips — three caveats (v0.21.1, the `dynamic-water` session: `vk_front.ends`)
 
 - **A piece that joins a repeating strip is asked with its joining side straight, vertical and NAMED.** "Its RIGHT

@@ -77,8 +77,26 @@ public sealed class GroundFaceDef
     /// <summary>What grows along the foot of a tier, where it stands on what is under it: a strip that repeats
     /// sideways, so the seam is plants and not a ruled line.</summary>
     public string Foot { get; init; }
-    /// <summary>How many cells further along the strip each tier down starts: tier under tier is another stretch.</summary>
+    /// <summary>How many cells further along the strip each band of tiers starts, counted up from the walking line
+    /// (the first band one step along: it is another stretch than the apron under it, which may be the same
+    /// picture): tier over tier is not the same stones twice.</summary>
     public int TierStep { get; init; } = 11;
+    /// <summary>How tall an end piece stands, rows (its picture's own height): a taller end rises straight behind it.</summary>
+    public int EndRows { get; init; } = GroundFaces.TierRows;
+    /// <summary>What lies along the top of raised ground that SLOPES (a hill's shoulder): a ribbon of the face's own
+    /// sunlit top, clear along its lower edge, as wide as the strip. The face under a slope is cut along the
+    /// ground's line, and a cut shows the middle of the picture; the crest follows the line, each column of it
+    /// upright, so the ground's top is its top again. Null: a sloped top stays a bare cut.</summary>
+    public string Crest { get; init; }
+    /// <summary>What lies along the foot of raised ground that is ONE MASS with the ground under the walking line
+    /// (the apron under it is the same picture: a pile of boulders over the line and under it): a band of the
+    /// strip from under its top light, clear along a ragged edge above and below, as wide as the strip. It lies
+    /// over the seam between the two — in place of the foot strip — and over the apron's sunlit top under the
+    /// mass: a bright line there is a walking line nobody walks. Null: the apron keeps its top under the face (a
+    /// wall stands ON a meadow).</summary>
+    public string Root { get; init; }
+    /// <summary>How much of the root lies over the walking line, metres (the rest under it).</summary>
+    public float RootOverM { get; init; } = 0.75f;
 }
 
 /// <summary>
@@ -118,17 +136,20 @@ public static class GroundFaces
         Add(new GroundFaceDef { Id = "vk.drystone", Texture = Vk + "vkf_drystone_tier.png", Rows = TierRows, Tier = true, Foot = Vk + "vkf_rock_foot.png" });
         // the hill's pile of boulders (v0.21.1; the owner: "why don't you use what's in the concept figure, the pile of stone?")
         Add(new GroundFaceDef { Id = "vk.rocks", Texture = Vk + "vkf_rocks.png" });
+        // ... and over the line: the same pile, a stretch 6 m tall (v0.21.2: a hill is one mass, not shelves of 3 m),
+        // with the crest that lies along its top where the ground slopes
         Add(new GroundFaceDef
         {
-            Id = "vk.rocks_tier", Texture = Vk + "vkf_rocks_tier.png", Rows = TierRows, Tier = true,
+            Id = "vk.rocks_rise", Texture = Vk + "vkf_rocks.png", Rows = ApronRows, Tier = true,
             Ends = new[] { Vk + "vkf_rock_end_a.png", Vk + "vkf_rock_end_b.png" }, Foot = Vk + "vkf_rock_foot.png",
+            Crest = Vk + "vkf_rock_crest.png", Root = Vk + "vkf_rock_root.png",
         });
 
         ByGround["ground.vk_sand"] = ("vk.strand", null, "vk.sand");
         ByGround["ground.vkt_quay"] = ("vk.quay", "vk.wall_tier", "vk.quay_stone");      // a harbour's bed is its quay's stone
         ByGround["ground.vkc_walk"] = ("vk.embank", "vk.wall_tier", "vk.wall");
         ByGround["ground.vk_terrace"] = ("vk.wall", "vk.wall_tier", null);
-        ByGround["ground.vk_grass"] = ("vk.meadow", "vk.rocks_tier", null);
+        ByGround["ground.vk_grass"] = ("vk.meadow", "vk.rocks_rise", null);
     }
 
     private static void Add(GroundFaceDef def) => Faces[def.Id] = def;
@@ -157,9 +178,10 @@ public readonly record struct FaceRun(GroundFaceDef Face, int X0, int X1, int Ro
     /// <summary>The liquid that stands before it (null: none), and its level, layer px.</summary>
     public string Liquid { get; init; }
     public float LiquidTopPx { get; init; } = float.NaN;
-    /// <summary>A stretch whose ground SLOPES away under the walking line (a beach going down into its sea): the
-    /// ground's height at each column boundary from X0 to X1, layer px (X1 − X0 + 1 values). The strip stays where
-    /// it is and is cut along this line. Null: the stretch's top is level, at Row0.</summary>
+    /// <summary>A stretch whose ground SLOPES — away under the walking line (a beach going down into its sea), or up
+    /// over it (a hill's shoulder): the ground's height at each column boundary from X0 to X1, layer px
+    /// (X1 − X0 + 1 values). The strip stays where it is and is cut along this line. Null: the stretch's top is
+    /// level, at Row0. Over the line, Row0 is then the row of the stretch's highest point.</summary>
     public float[] TopPx { get; init; }
     /// <summary>A tier's ends: how many rows of its west and east end stand over lower ground beside it (0: the
     /// end is against the map's edge, against ground as high, or the map keeps it bare).</summary>
@@ -187,7 +209,10 @@ public readonly record struct LiquidSheet(string Liquid, float X0, float X1, flo
 ///     columns): past a wall, a dry column that is lower (a step down to the water) shows its face's
 ///     <see cref="GroundFaceDef.Steps"/> from its own surface, and a column under a liquid (a harbour's bed) is no
 ///     front: it stays the cut the fighters swim in and shows its ground's bed face if the kind has one;
-///   • a RISER is the ground of a column over the line, from its surface down to the line: a terrace's wall.
+///   • a RISER is the ground of a column over the line, from its top down to the line: a terrace's wall. Columns
+///     side by side whose tops meet are one stretch, so ground that climbs without a wall (a hill's shoulder; the
+///     exact line is the ground's own hidden solid) is ONE face from its foot over its top, cut along that line;
+///     a wall between two columns ends a stretch, and its end stands open where the ground beside it is lower.
 ///
 /// A face covers ground cells only. Nothing here is drawn; <c>GroundFace</c> builds the pictures.
 /// </summary>
@@ -361,19 +386,46 @@ public sealed class GroundFacePlan
                 }
         }
 
-        // the risers: columns over the line, grouped by surface
-        string riserOf(int x) => surface[x] < line ? Pick(front?.Riser, GroundFaces.Of(ground[surface[x] * w + x]).Riser) : null;
+        // the risers: ground over the line. A column is raised where its top — its cells', or its slope's exact line —
+        // stands over the line; columns side by side whose tops meet are one stretch
+        bool raised(int x) => surface[x] < h && Math.Min(plan._topL[x], plan._topR[x]) < linePx - 0.5f;
+        string riserOf(int x) => raised(x) ? Pick(front?.Riser, GroundFaces.Of(ground[surface[x] * w + x]).Riser) : null;
+        float over(float top) => Math.Min(top, linePx);
         for (int x = 0; x < w;)
         {
             string id = riserOf(x);
             if (!GroundFaces.TryGet(id, out GroundFaceDef face) || !face.Tier) { x++; continue; }
-            int x0 = x, top = surface[x];
-            while (x < w && surface[x] == top && riserOf(x) == id) x++;
-            // how much of each end stands over lower ground: down to the neighbour's surface, or to the line
-            int open(int col) => col < 0 || col >= w || (front?.Bare != null && front.Bare.Contains(col < x0 ? x0 : x)) ? 0
-                : Math.Clamp(Math.Min(surface[col], line) - top, 0, line - top);
-            plan.Runs.Add(new FaceRun(face, x0, x, top, line - top, Apron: false) { EndWest = open(x0 - 1), EndEast = open(x) });
-            plan.Mark(x0, x, top, line, hide: true, faceRows: line - top);
+            int x0 = x;
+            x++;
+            while (x < w && riserOf(x) == id && Math.Abs(over(plan._topR[x - 1]) - over(plan._topL[x])) <= SlopeJoinPx) x++;
+            // its top, boundary by boundary, and whether it is level
+            var tops = new float[x - x0 + 1];
+            float highest = linePx;
+            for (int i = 0; i <= x - x0; i++)
+            {
+                tops[i] = over(i < x - x0 ? plan._topL[x0 + i] : plan._topR[x - 1]);
+                highest = Math.Min(highest, tops[i]);
+            }
+            int top = (int)Math.Floor(highest / MapGrid.PixelsPerCell + 0.01f);
+            bool flat = Math.Abs(highest - top * MapGrid.PixelsPerCell) < 0.5f;     // level, and on a row's line
+            foreach (float t in tops) flat &= Math.Abs(t - highest) < 0.5f;
+            // how much of each end stands over lower ground: down to the neighbour's top, or to the line
+            int open(int col, float endTop)
+            {
+                if (col < 0 || col >= w || (front?.Bare != null && front.Bare.Contains(col < x0 ? x0 : x))) return 0;
+                float beside = surface[col] >= h ? linePx : over(col < x0 ? plan._topR[col] : plan._topL[col]);
+                return Math.Clamp((int)Math.Floor((beside - endTop) / MapGrid.PixelsPerCell + 0.01f), 0, line - top);
+            }
+            var run = new FaceRun(face, x0, x, top, line - top, Apron: false) { EndWest = open(x0 - 1, tops[0]), EndEast = open(x, tops[^1]) };
+            if (flat)
+            {
+                plan.Runs.Add(run);
+                plan.Mark(x0, x, top, line, hide: true, faceRows: line - top);
+                continue;
+            }
+            plan.Runs.Add(run with { TopPx = tops });
+            for (int c = x0; c < x; c++)            // a sloped stretch: each column from its own first whole cell
+                plan.Mark(c, c + 1, Math.Min(surface[c], line), line, hide: true, faceRows: Math.Max(0, line - surface[c]));
         }
 
         // the liquid before the faces: one sheet per stretch of runs side by side with one liquid at one level

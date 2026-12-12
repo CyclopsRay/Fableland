@@ -3,6 +3,39 @@
 Part of the `fableland-maps` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
 
+### Ground that climbs: one mass, its crest and its root — six caveats (v0.21.2, the `dynamic-water` session: Windmill Hill's real slopes)
+
+- **The first tier over the line showed the apron's own stones.** Symptom (shipped in v0.21.1, seen only when the
+  hill was looked at again): on Windmill Hill the same boulders stood twice, one row over the other, across the
+  walking line; the Royal Garden's wall did the same. A tier's strip is the top of its apron's picture, and band 0
+  started at the same place along it as the apron. Rule: a band of tiers starts `(band + 1) · TierStep` along the
+  strip — the first band over the line is already another stretch than what is under it. Why: "tier over tier is
+  not the same stones twice" was counted from the first tier, and the apron is the tier under that one.
+- **Raised ground is read from the ground's exact line, not from its cells.** A slope over the line has cells a
+  metre a step under a hidden `ground` solid; read from the cells it is eleven little terraces with a heap of
+  boulders at every step (the check's mutant K1 shows it). Rule: a column is raised where its exact top stands
+  over the line, and columns whose tops meet within 2 px are ONE stretch (`FaceRun.TopPx`); a level top that is
+  not on a row's line (a terrace half a metre up) is cut along its own line too, never hung from a row.
+- **A cut along a slope shows the middle of the picture.** The strip must stay where it is (drawn out along the
+  slope, a boulder leans and a flower is an ellipse), so the slope's top edge is whatever the strip holds there: a
+  sliced boulder against the sky. Rule: the face's `Crest` lies along the ground's line — the strip's own sunlit
+  top, each column upright (a point shows the row as far down as it lies under the line), the apron's stretch of
+  the strip, never under the walking line, laid over everything else of the face.
+- **A bright top inside a mass is a walking line nobody walks.** Symptom: under the whole hill the apron's sunlit
+  top ran on at the foot's level, with the foot strip's neat row of pebbles on it: a kerb, and a promise of ground
+  where there is none. Rule: where the apron under a raised stretch is the face's own picture, its `Root` lies
+  across the walking line (over the seam, in place of the foot strip, and over the apron's top light), its edges
+  ragged above and below, never over the ground's own line. Where the stretch's top comes down to the line it
+  fades in as the ground rises a metre, so the foot's walking line runs INTO the slope; at a wall it starts whole.
+  A wall on a meadow keeps the meadow's top: that line is true.
+- **A ribbon's rows stop half a texel inside its picture.** (Designed around.) The strips repeat, so a sample on a
+  ribbon's first or last row takes in the row from the other edge: a clear hairline on the ground's line, or a
+  bright one under the crest. The crest and the root map their height to the rows from the middle of the first to
+  the middle of the last but one; ForegroundCheck holds the crest's rows inside that.
+- **Points in a line along an outline may be dropped with their shade.** (Designed around.) The root carries a
+  shade at every column's edge, all of them on two straight lines; a `Polygon2D` given only the outline hands it to
+  a triangulator. It is given its four-sided pieces (`Polygons`), one per column.
+
 ### Ground faces: slopes, ends and the open sea — six caveats (v0.21.1, the `dynamic-water` session: the owner's review of the first foreground)
 
 - **The cells under a slope are steps nobody sees: they are not a walking line.** Symptom: on made-up ground a beach

@@ -3,6 +3,7 @@ namespace Fableland.MapCreation.Dev;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using Godot;
 using Fableland.Data;
 using Fableland.MapCreation.Data;
@@ -16,20 +17,27 @@ using Fableland.Presentation.Liquids;
 ///
 /// What the foreground promises is that it never costs the fight its clarity. So:
 ///
-/// • the faces: every ground kind's faces exist with their pictures (an apron 6 m, a tier 3 m, no clear pixel in a
-///   face that is not open), an open face names solid steps, a living face's shader compiles; a tier's end pieces
-///   are a tier tall and lean out (clear at their far top), its foot strip is low and broken along its top;
+/// • the faces: every ground kind's faces exist with their pictures (an apron 6 m, a tier 3 or 6 m, no clear pixel in
+///   a face that is not open), an open face names solid steps, a living face's shader compiles; a tier's end pieces
+///   lean out (clear at their far top), its foot strip is low and broken along its top; a crest is whole along its
+///   top and clear along its bottom, a root clear along both, each as wide as its strip;
 /// • the rule, on made-up ground: where the walking line is found, what an apron, a riser, a step and a bed are,
 ///   which ends of a terrace stand open, how a face follows ground that slopes away and where a strand's sea
-///   begins, what a map's own say changes, and that ground that stands on nothing has no face;
+///   begins, that ground which climbs without a wall is ONE raised stretch cut along its line, what a map's own say
+///   changes, and that ground that stands on nothing has no face;
 /// • the ten Vanilla Kingdom maps: each has its walking line 6 m over its bottom edge (7 m where a basin is deeper);
 ///   every faced cell is ground, so no cell a body can reach from the spawn is behind a face; no paint of a front
 ///   layer stands over the walking line or over water a body can swim in, wherever the camera carries it; the water
 ///   before a quay is one sheet with the basin beside it, and each mirror lies on the water it mirrors;
 /// • built for real: the faces' sprites, their regions and materials, the ground's own art gone from under them, the
 ///   liquid's boxes; the beach cut along its slope, its sea laid over the sunken sand in front of the swimmers and
-///   the pool under it left its surface only; the hill's tiers, each another stretch of the strip, a foot strip on
-///   every seam and an end piece at every open end, behind the fighters.
+///   the pool under it left its surface only; the hill as one mass — its strip cut along the slopes, a crest on the
+///   ground's line, a root over the seam with the pile under the line, no foot strip and no end; a terrace's tiers,
+///   each another stretch of the strip, a foot strip on every seam and an end piece at every open end; all of it
+///   behind the fighters;
+/// • walked for real: a fighter on Windmill Hill's own collision, from the spawn over the hill and back — never off
+///   the floor, never stopped on a slope, its picture drawn on the ground's line (`SlopeStance`); the cart's bed
+///   holds it; a crab climbs from its nest. And on every map: no turned thing has a top to stand on.
 ///
 /// `-- --plans` prints what each map's ground shows instead (a look for whoever changes a map or the rule).
 /// </summary>
@@ -51,7 +59,7 @@ public partial class ForegroundCheck : Node2D
     private int _checks;
     private readonly Dictionary<string, Rect2> _paint = new();
 
-    public override void _Ready()
+    public override async void _Ready()
     {
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--plans") >= 0)
         {
@@ -68,6 +76,23 @@ public partial class ForegroundCheck : Node2D
             ProbeBuilt();
         }
         catch (Exception e) { _problems.Add("the check threw: " + e); }
+        // walked for real: a fighter on the hill's own collision, at four times the clock's pace
+        int tps = Engine.PhysicsTicksPerSecond;
+        double pace = Engine.TimeScale;
+        try
+        {
+            InputDefaults.Ensure();
+            await Ticks(1);
+            Engine.PhysicsTicksPerSecond = tps * SpeedUp;
+            Engine.TimeScale = SpeedUp;
+            await ProbeWalk();
+        }
+        catch (Exception e) { _problems.Add("the walk threw: " + e); }
+        finally
+        {
+            Engine.PhysicsTicksPerSecond = tps;
+            Engine.TimeScale = pace;
+        }
         foreach (string problem in _problems) GD.Print("FAIL  " + problem);
         GD.Print(_problems.Count == 0 ? $"ForegroundCheck: OK ({_checks} checks)" : $"ForegroundCheck: {_problems.Count} problem(s) in {_checks} checks");
         GetTree().Quit(_problems.Count == 0 ? 0 : 1);
@@ -133,7 +158,7 @@ public partial class ForegroundCheck : Node2D
 
         foreach (GroundFaceDef face in GroundFaces.All)
         {
-            Expect(face.Rows == (face.Tier ? GroundFaces.TierRows : GroundFaces.ApronRows), $"face {face.Id}: {face.Rows} rows");
+            Expect(face.Rows == GroundFaces.ApronRows || (face.Tier && face.Rows == GroundFaces.TierRows), $"face {face.Id}: {face.Rows} rows (an apron 6, a tier 3 or 6)");
             Image image = SourceImage(face.Texture);
             Expect(image != null, $"face {face.Id}: no picture at {face.Texture}");
             if (image == null) continue;
@@ -157,8 +182,8 @@ public partial class ForegroundCheck : Node2D
                 int lap = Mathf.RoundToInt(face.EndLapM * cell);
                 // a tier tall; wider than what of it lies inside the face; paint where it meets the face (its right
                 // side), and nothing at its far top: it leans out, a heap and not a block
-                Expect(end.GetHeight() == face.Rows * (int)cell && end.GetWidth() >= 2 * lap + (int)cell,
-                    $"end piece {path}: {end.GetWidth()} x {end.GetHeight()} px (a tier tall, wider than twice its {face.EndLapM} m lap and a metre)");
+                Expect(end.GetHeight() == face.EndRows * (int)cell && face.EndRows <= face.Rows && end.GetWidth() >= 2 * lap + (int)cell,
+                    $"end piece {path}: {end.GetWidth()} x {end.GetHeight()} px ({face.EndRows} m tall, wider than twice its {face.EndLapM} m lap and a metre)");
                 Expect(Painted(end, end.GetWidth() - lap, 0, lap, end.GetHeight()) >= 0.6f,
                     $"end piece {path}: only {Painted(end, end.GetWidth() - lap, 0, lap, end.GetHeight()):0.00} of its right side is paint, where it lies over the face");
                 Expect(Painted(end, 0, 0, (int)cell, (int)cell) <= 0.1f,
@@ -177,6 +202,35 @@ public partial class ForegroundCheck : Node2D
                 }
             }
             Expect(!face.Tier || face.TierStep > 0, $"tier {face.Id}: each band shows the same stretch of its strip (TierStep {face.TierStep})");
+            if (face.Crest != null)
+            {
+                // a crest lies on the ground's line where it slopes: whole along its top (no hairline on the line), clear
+                // along its bottom (it ends in tufts), and its strip's own width (column for column the strip's top)
+                Image crest = SourceImage(face.Crest);
+                Expect(face.Tier && crest != null, $"face {face.Id}: no crest at {face.Crest} (or the face is no tier)");
+                if (crest != null)
+                {
+                    float top = Painted(crest, 0, 0, crest.GetWidth(), 8), bottom = Painted(crest, 0, crest.GetHeight() - 2, crest.GetWidth(), 2);
+                    float all = Painted(crest, 0, 0, crest.GetWidth(), crest.GetHeight());
+                    Expect(crest.GetWidth() == image.GetWidth() && crest.GetHeight() <= 2 * (int)cell && top >= 0.999f && bottom == 0f && all is >= 0.3f and <= 0.9f,
+                        $"crest {face.Crest}: {crest.GetWidth()} x {crest.GetHeight()} px, {top:0.000} of its top rows, {bottom:0.000} of its last rows and {all:0.00} of it are paint (its strip's width, 2 m at most, whole along the top, clear along the bottom)");
+                }
+            }
+            if (face.Root != null)
+            {
+                // a root lies over the seam of a mass with the same pile under the line: clear along its top and its
+                // bottom (it ends in things, not in a line), whole across the walking line and the apron's top light
+                Image root = SourceImage(face.Root);
+                Expect(face.Tier && root != null, $"face {face.Id}: no root at {face.Root} (or the face is no tier)");
+                if (root != null)
+                {
+                    int over = Mathf.RoundToInt(face.RootOverM * cell);
+                    float top = Painted(root, 0, 0, root.GetWidth(), 2), bottom = Painted(root, 0, root.GetHeight() - 2, root.GetWidth(), 2);
+                    float across = Painted(root, 0, over + 4, root.GetWidth(), (int)(0.6f * cell));
+                    Expect(root.GetWidth() == image.GetWidth() && over > 0 && root.GetHeight() >= over + (int)cell && top == 0f && bottom == 0f && across >= 0.999f,
+                        $"root {face.Root}: {root.GetWidth()} x {root.GetHeight()} px with {face.RootOverM} m over the line; {top:0.000} of its first rows, {bottom:0.000} of its last and {across:0.000} of the 0.6 m under the line are paint (clear, clear, whole)");
+                }
+            }
             if (face.Liquid != null)
             {
                 bool known = true;
@@ -256,7 +310,7 @@ public partial class ForegroundCheck : Node2D
         GroundFacePlan zig = PlanOf(Ground(24, 16, "ground.vk_grass", x => x is >= 10 and < 14 ? 4 : x is >= 8 and < 16 ? 7 : 10));
         Expect(zig.Line == 10, $"terraces: the walking line is row {zig.Line}, not 10 (the lowest level)");
         List<FaceRun> risers = zig.Runs.FindAll(r => !r.Apron);
-        Expect(risers.Count == 3 && risers.TrueForAll(r => r.Face.Id == "vk.rocks_tier" && r.Face.Tier), "terraces: three stretches of the hill's boulder tiers");
+        Expect(risers.Count == 3 && risers.TrueForAll(r => r.Face.Id == "vk.rocks_rise" && r.Face.Tier), "terraces: three stretches of the hill's boulder tiers");
         Expect(risers.Exists(r => r is { X0: 8, X1: 10, Row0: 7, Rows: 3 }) && risers.Exists(r => r is { X0: 10, X1: 14, Row0: 4, Rows: 6 })
                && risers.Exists(r => r is { X0: 14, X1: 16, Row0: 7, Rows: 3 }), "terraces: each tier runs from its terrace's surface down to the line");
         Expect(zig.Runs.Exists(r => r is { Apron: true, X0: 0, X1: 24, Row0: 10 }), "terraces: the apron runs unbroken under them");
@@ -343,10 +397,45 @@ public partial class ForegroundCheck : Node2D
         Slope(hollow.Layers.Find(l => l.Role == MapLayerData.RoleBattlefield), (8, 10f), (11, 11f), (13, 11f), (16, 10f), (16, 11.5f), (8, 11.5f));
         GroundFacePlan down = PlanOf(hollow);
         Expect(down.Line == 10, $"a hollow six columns wide under its slopes is not the walking line (row {down.Line})");
+
+        // ground that CLIMBS without a wall (a hill's shoulder: cells a metre a step under the slope's own line) is
+        // one raised stretch from its foot over its top, cut along that line; a wall ends it, and stands open
+        GroundFacePlan rise = PlanOf(Rise());
+        List<FaceRun> shoulders = rise.Runs.FindAll(r => !r.Apron);
+        Expect(rise.Line == 10 && shoulders.Count == 1 && shoulders[0] is { X0: 4, X1: 16, Row0: 6, Rows: 4, EndWest: 0, EndEast: 4 } && shoulders[0].Face.Id == "vk.rocks_rise"
+               && shoulders[0].TopPx is { Length: 13 },
+            $"a slope up to a plateau and a wall down: one raised stretch from the slope's foot (x 4) to the wall (x 16), its west end on the line and its east end 4 rows open ({shoulders.Count} stretches)");
+        if (shoulders.Count == 1 && shoulders[0].TopPx is { Length: 13 } climb)
+        {
+            bool at(int column, float row) => Mathf.Abs(climb[column] - row * cell) < 0.05f;
+            Expect(at(0, 10f) && at(1, 9.5f) && at(2, 9f) && at(5, 7.5f) && at(8, 6f) && at(12, 6f),
+                $"the raised stretch's top is the slope's own line, column boundary by boundary, then the plateau ({climb[0] / cell:0.000} {climb[1] / cell:0.000} {climb[8] / cell:0.000} {climb[12] / cell:0.000})");
+            // the cell a slope's line passes over is air; the first whole cell of ground under it is faced and hidden
+            Expect(!rise.Covers(4, 9) && !rise.Covers(6, 8) && rise.Covers(6, 9) && rise.Hides(6, 9) && rise.Covers(12, 6) && !rise.Covers(12, 5) && !rise.Covers(16, 9),
+                "under a slope that climbs each column is faced from its own first whole cell of ground");
+        }
+        Expect(rise.Runs.Exists(r => r is { Apron: true, X0: 0, X1: 24, Row0: 10, TopPx: null }), "a slope that climbs: the apron runs unbroken and level under it");
+        // a terrace whose top is not on a row's line (half a metre up) is cut along its line too, not hung from a row
+        MapDocument half = Ground(24, 16, "ground.vk_grass", _ => 10);
+        Slope(half.Layers.Find(l => l.Role == MapLayerData.RoleBattlefield), (8, 9.5f), (16, 9.5f), (16, 10.5f), (8, 10.5f));
+        FaceRun step2 = PlanOf(half).Runs.Find(r => !r.Apron);
+        Expect(step2.Face != null && step2 is { X0: 8, X1: 16, Row0: 9, Rows: 1, EndWest: 0, EndEast: 0 } && step2.TopPx is { Length: 9 } halfTop
+               && Mathf.Abs(halfTop[0] - 9.5f * cell) < 0.05f && Mathf.Abs(halfTop[8] - 9.5f * cell) < 0.05f,
+            "a terrace half a metre high is a raised stretch whose top is its own line (9.5), its ends too low to stand open");
         Expect(down.Runs.Count == 1 && down.Runs[0] is { X0: 0, X1: 24, Row0: 10 } && down.Runs[0].TopPx is { Length: 25 } tops
                && Mathf.Abs(tops[8] - 10f * cell) < 0.05f && Mathf.Abs(tops[11] - 11f * cell) < 0.05f && Mathf.Abs(tops[13] - 11f * cell) < 0.05f
                && Mathf.Abs(tops[16] - 10f * cell) < 0.05f && GroundFace.SeaOf(down, down.Runs[0]) == null,
             "a meadow follows a dry hollow down and up again, and has no sea");
+    }
+
+    /// <summary>Made-up ground that climbs: level at row 10, a 1:2 slope from x 4 up to a plateau at row 6 (x 12..16),
+    /// then a wall straight down to the line. Under the slope the cells are a metre a step; the slope's own line is
+    /// a hidden solid.</summary>
+    private static MapDocument Rise()
+    {
+        MapDocument doc = Ground(24, 16, "ground.vk_grass", x => x < 4 || x >= 16 ? 10 : x >= 12 ? 6 : 10 - (x - 4) / 2);
+        Slope(doc.Layers.Find(l => l.Role == MapLayerData.RoleBattlefield), (4, 10f), (12, 6f), (12, 11f), (4, 11f));
+        return doc;
     }
 
     /// <summary>A hidden solid tagged `ground` on the layer: a slope's exact line (points in cells: column, row).</summary>
@@ -438,6 +527,17 @@ public partial class ForegroundCheck : Node2D
         }
         if (line <= 0) return;
 
+        // a thing with a top to stand on is not turned: a one-way top turns with its copy, and tilted it is a wall
+        // for whoever walks up into its low end
+        int walls = 0;
+        foreach (PlacedObject o in field.Objects ?? new List<PlacedObject>())
+        {
+            if (Mathf.Abs(o.Rot) < 0.01f || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind turned) || turned.Greybox) continue;
+            foreach (ColliderDef collider in turned.Colliders ?? new List<ColliderDef>())
+                if (collider.Role == ColliderRoles.OneWay) { walls++; break; }
+        }
+        Expect(walls == 0, $"{id}: {walls} turned things have a top to stand on (a tilted one-way stops whoever walks up into its low end)");
+
         // a face covers ground only: nothing a body can reach is behind one
         int faced = 0, wrong = 0, behind = 0;
         for (int y = 0; y < h; y++)
@@ -507,20 +607,21 @@ public partial class ForegroundCheck : Node2D
             Expect(mirrors > 0, $"{id}: water stands before its face but nothing mirrors the shore on it");
         }
 
-        // ground that slopes away under the line: its face never stands over the line, and covers only cells that
-        // lie wholly under the slope — the air over a slope is where bodies walk
+        // ground that slopes: under the line its face never stands over the line, over it never under; either way it
+        // covers only cells that lie wholly under the slope — the air over a slope is where bodies walk
         foreach (FaceRun run in plan.Runs)
         {
             if (run.TopPx == null) continue;
-            int high = 0, early = 0;
+            int wrongSide = 0, early = 0;
             for (int i = 0; i + 1 < run.TopPx.Length; i++)
             {
-                if (run.TopPx[i] < line * cell - 0.5f || run.TopPx[i + 1] < line * cell - 0.5f) high++;
-                float lower = Mathf.Max(run.TopPx[i], run.TopPx[i + 1]);       // the lower of the column's two sides
-                for (int y = line; y < h && y * cell < lower - 0.5f; y++)
+                float a = run.TopPx[i], b = run.TopPx[i + 1];
+                if (run.Apron ? a < line * cell - 0.5f || b < line * cell - 0.5f : a > line * cell + 0.5f || b > line * cell + 0.5f) wrongSide++;
+                float lower = Mathf.Max(a, b);       // the lower of the column's two sides
+                for (int y = run.Apron ? line : run.Row0; y < (run.Apron ? h : line) && y * cell < lower - 0.5f; y++)
                     if (plan.Covers(run.X0 + i, y)) early++;
             }
-            Expect(high == 0 && early == 0, $"{id}: the face at {run.X0}..{run.X1} m follows a slope: {high} columns of its top stand over the walking line, {early} cells the slope's line passes over are faced (bodies walk there)");
+            Expect(wrongSide == 0 && early == 0, $"{id}: the face at {run.X0}..{run.X1} m follows a slope: {wrongSide} columns of its top stand on the wrong side of the walking line, {early} cells the slope's line passes over are faced (bodies walk there)");
         }
         if (id == "vk_sunset_beach")
         {
@@ -531,7 +632,41 @@ public partial class ForegroundCheck : Node2D
                    && Mathf.Abs(sea.Top - (line + 0.8f) * cell) < 0.5f && Mathf.Abs(sea.X1 - w * cell) < 0.5f,
                 "Sunset Beach: its sea lies on the strand's slope, 0.8 m under the walking line, the shore at x 65, out to the east edge");
         }
-        if (id == "vk_windmill_hill") Expect(doc.Front?.Apron == "vk.rocks", "Windmill Hill stands on the concept's pile of boulders (the map's own apron)");
+        if (id == "vk_windmill_hill")
+        {
+            Expect(doc.Front?.Apron == "vk.rocks", "Windmill Hill stands on the concept's pile of boulders (the map's own apron)");
+            // the hill is the blueprint's: a flat foot, 1:2 slopes, a plateau at 6 m — one raised stretch, no wall in it
+            List<FaceRun> raised = plan.Runs.FindAll(r => !r.Apron);
+            FaceRun mound = raised.Count == 1 ? raised[0] : default;
+            Expect(raised.Count == 1 && mound is { X0: 7, X1: 49, Rows: 6, EndWest: 0, EndEast: 0 } && mound.Row0 == line - 6 && mound.Face.Id == "vk.rocks_rise" && mound.TopPx is { Length: 43 },
+                $"Windmill Hill: one raised stretch from x 7 to x 49, 6 m high, with no open end ({raised.Count} stretches)");
+            if (mound.TopPx is { Length: 43 } top)
+            {
+                int off = 0;
+                for (int i = 0; i <= 42; i++)
+                {
+                    float want = line - Mathf.Min(6f, Mathf.Min(i, 42 - i) * 0.5f);       // 1:2 up, the plateau, 1:2 down
+                    if (Mathf.Abs(top[i] - want * cell) > 0.05f) off++;
+                }
+                Expect(off == 0, $"Windmill Hill: its top climbs 1 in 2 from each foot to a plateau at 6 m (x 19..37); {off} of 43 points are off that line");
+            }
+            // what stands on the hill stands on its ground: markers on the ground's own line, things where it is level
+            // and unturned (a thing is drawn before the ground's face: its foot on a slope shows)
+            int floating = 0, tilted = 0, stood = 0;
+            foreach (PlacedObject o in field.Objects)
+            {
+                if (o.Parent != null || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind) || kind.Greybox) continue;
+                bool marker = o.Kind is "core.spawn" or "core.respawn" || (o.Kind == "core.nest" && o.Prop("foe") == "crab");
+                if (!marker && !o.Kind.StartsWith("vk.")) continue;
+                stood++;
+                float ground = plan.GroundAt(o.X);
+                if (Mathf.Abs(ground - o.Y) > 1f) floating++;
+                if (!marker && (Mathf.Abs(plan.GroundAt(o.X - 0.4f * cell) - ground) > 0.5f || Mathf.Abs(plan.GroundAt(o.X + 0.4f * cell) - ground) > 0.5f || o.Rot != 0f)) tilted++;
+            }
+            Expect(stood >= 13 && floating == 0 && tilted == 0, $"Windmill Hill: of {stood} things and markers on its ground, {floating} do not stand on the ground's line and {tilted} things stand where it slopes, or turned");
+            PlacedObject cart = field.Objects.Find(o => o.Id == "cart");
+            Expect(cart != null && cart.X > 49f * cell && Mathf.Abs(cart.Y - line * cell) <= 1f, "Windmill Hill: the hay cart stands level at the east slope's foot");
+        }
 
         // the map's own say reads back
         if (id == "vk_royal_garden") Expect(doc.Front?.Riser == "vk.wall_tier", "the Royal Garden's terraces are dressed stone (the map's own riser)");
@@ -703,32 +838,159 @@ public partial class ForegroundCheck : Node2D
             "Fishermen's Row: one sheet of water before the quay, 60 m, 2.6 m under the line, with no watch on the physics");
         row.QueueFree();
 
-        // the hill: its pile of boulders under the line; tiers, each another stretch of the strip; a foot strip on every
-        // seam and a heap at every open end
+        // the hill: its pile of boulders under the line, and over it ONE mass — the strip where it is, cut along the
+        // slopes; a crest on the ground's line; a root over the seam with the pile under the line; no foot strip, no end
         (Node2D hill, GroundFacePlan hillPlan, MapLayerData hillField) = Build("vk_windmill_hill");
+        float hillLine = hillPlan.Line * cell;
         List<Node2D> hillFaces = Faces(hill);
-        Expect(hillFaces.Count == hillPlan.Runs.Count && Stills(hill).Count == 0, "the hill draws its planned faces and no water");
+        Expect(hillFaces.Count == hillPlan.Runs.Count && hillFaces.Count == 2 && Stills(hill).Count == 0, $"the hill draws its two faces (the pile under the line, the mass over it) and no water ({hillFaces.Count})");
         Sprite2D pile = hillFaces.Find(f => (string)f.GetMeta(GroundFace.FaceMeta) == "vk.rocks")?.GetNodeOrNull<Sprite2D>("Strip");
         Expect(pile != null && pile.Material == null && Mathf.IsEqualApprox(pile.RegionRect.Position.X, hillPlan.Shift * cell)
                && pile.RegionRect.Size.IsEqualApprox(new Vector2(hillField.GridW * cell, 6f * cell)),
             "the hill stands on its pile of boulders: one still strip across the map, 6 m down, from the map's own place along it");
-        Node2D tall = hillFaces.Find(f => (string)f.GetMeta(GroundFace.FaceMeta) == "vk.rocks_tier" && f.GetNodeOrNull<Sprite2D>("Strip1") != null);
-        Node2D low = hillFaces.Find(f => (string)f.GetMeta(GroundFace.FaceMeta) == "vk.rocks_tier" && f.GetNodeOrNull<Sprite2D>("Strip1") == null);
-        Sprite2D upper = tall?.GetNodeOrNull<Sprite2D>("Strip"), lower = tall?.GetNodeOrNull<Sprite2D>("Strip1");
-        Expect(upper != null && lower != null && Mathf.IsEqualApprox(upper.RegionRect.Size.Y, 3f * cell) && Mathf.IsEqualApprox(lower.RegionRect.Size.Y, 3f * cell)
-               && upper.Texture.GetHeight() == 3 * (int)cell && Mathf.IsEqualApprox(lower.Position.Y, 3f * cell)
-               && GroundFaces.TryGet("vk.rocks_tier", out GroundFaceDef rocks)
-               && Mathf.IsEqualApprox(upper.RegionRect.Position.X - lower.RegionRect.Position.X, rocks.TierStep * cell),
-            "the hill's upper terrace: two tiers of boulders from one 3 m strip, the upper another stretch of it than the lower");
-        Sprite2D single = low?.GetNodeOrNull<Sprite2D>("Strip");
-        Expect(single != null && lower != null && Mathf.IsEqualApprox(single.RegionRect.Position.X - low.Position.X, lower.RegionRect.Position.X - tall.Position.X),
-            "one band of the hill shows one stretch of the strip from terrace to terrace: the boulders run on behind the higher terrace");
-        ProbeTiers("the hill", hill, hillPlan, 4, 4, "vkf_rock_end");
+        Node2D mass = hillFaces.Find(f => (string)f.GetMeta(GroundFace.FaceMeta) == "vk.rocks_rise");
+        var massStrip = mass?.GetNodeOrNull<Polygon2D>("Strip");
+        GroundFaces.TryGet("vk.rocks_rise", out GroundFaceDef rocks);
+        Expect(massStrip != null && mass.GetChildCount() == 1 && massStrip.TextureRepeat == CanvasItem.TextureRepeatEnum.Enabled && massStrip.Texture == pile?.Texture
+               && mass.Position.IsEqualApprox(new Vector2(7f * cell, hillLine - 6f * cell)),
+            "the hill over the line is one polygon of the pile's own strip, from the west slope's foot, as high as the plateau");
+        if (massStrip != null)
+        {
+            Rect2 box = BoundsOf(massStrip.Polygon);
+            int off = 0, moved = 0, tops = 0;
+            for (int i = 0; i < massStrip.Polygon.Length; i++)
+            {
+                Vector2 p = massStrip.Polygon[i] + mass.Position;
+                // the strip where it is: a band's top is the strip's top, and the first band over the line one step along
+                if (!massStrip.UV[i].IsEqualApprox(new Vector2(p.X + (hillPlan.Shift + rocks.TierStep) * cell, p.Y - (hillLine - 6f * cell)))) moved++;
+                if (p.Y > hillLine - 0.5f) continue;
+                tops++;
+                if (Mathf.Abs(hillPlan.GroundAt(Mathf.Clamp(p.X, 7f * cell + 0.01f, 49f * cell - 0.01f)) - p.Y) > 0.6f) off++;
+            }
+            Expect(box.Position.Length() < 0.5f && (box.Size - new Vector2(42f * cell, 6f * cell)).Length() < 0.5f && tops >= 2 && off == 0,
+                $"the mass runs from foot to foot (42 m), and its top edge is the ground's own line: up the slope, along the plateau, down ({box}, {tops} points over the line, {off} off the ground)");
+            Expect(moved == 0, "the mass's strip stays where it is under the cut, another stretch of it than the pile under the line");
+        }
+        List<Node2D> hillCrests = Metas(hill, GroundFace.CrestMeta), hillRoots = Metas(hill, GroundFace.RootMeta);
+        var ribbon = hillCrests.Count == 1 ? hillCrests[0].GetNodeOrNull<Polygon2D>("Ribbon") : null;
+        Expect(ribbon != null && ribbon.Texture.ResourcePath.Contains("vkf_rock_crest") && ribbon.TextureRepeat == CanvasItem.TextureRepeatEnum.Enabled
+               && hillCrests[0].ZIndex == 0 && hillCrests[0].GetParent() == mass?.GetParent() && hillCrests[0].GetIndex() > mass.GetIndex(),
+            $"one crest lies along the hill's top ({hillCrests.Count}), among the layer's pictures and over the mass");
+        if (ribbon != null)
+        {
+            int onLine = 0, astray = 0, under = 0, slid = 0;
+            float tall = ribbon.Texture.GetHeight();
+            for (int i = 0; i < ribbon.Polygon.Length; i++)
+            {
+                Vector2 p = ribbon.Polygon[i] + hillCrests[0].Position;
+                float ground = hillPlan.GroundAt(Mathf.Clamp(p.X, 7f * cell + 0.01f, 49f * cell - 0.01f));
+                if (p.Y > hillLine + 0.5f) under++;
+                // each column upright: a point shows the picture's row as far down as it lies under the ground's line
+                if (Mathf.Abs(ribbon.UV[i].X - (p.X + hillPlan.Shift * cell)) > 0.01f || Mathf.Abs(ribbon.UV[i].Y - 0.5f - (p.Y - ground)) > 0.6f
+                    || ribbon.UV[i].Y < 0.49f || ribbon.UV[i].Y > tall - 0.99f) slid++;
+                if (ribbon.UV[i].Y > 1f) continue;
+                onLine++;
+                if (Mathf.Abs(ground - p.Y) > 0.6f) astray++;
+            }
+            Expect(onLine >= 4 && astray == 0 && under == 0, $"the crest's top edge is the ground's line from foot to foot, and none of it lies under the walking line ({onLine} points on the line, {astray} off it, {under} under the walking line)");
+            Expect(slid == 0, $"the crest is drawn out along the slope, each column upright, the apron's own stretch of the strip, inside its picture's rows ({slid} points off)");
+        }
+        var band = hillRoots.Count == 1 ? hillRoots[0].GetNodeOrNull<Polygon2D>("Ribbon") : null;
+        Expect(band != null && band.Texture.ResourcePath.Contains("vkf_rock_root") && hillRoots[0].ZIndex == 0 && hillRoots[0].GetParent() == mass?.GetParent()
+               && hillRoots[0].GetIndex() > mass.GetIndex() && hillRoots[0].GetIndex() < hillCrests[0].GetIndex(),
+            $"one root lies along the hill's foot ({hillRoots.Count}), over the mass and the pile, under the crest");
+        if (band != null)
+        {
+            Rect2 box = BoundsOf(band.Polygon);
+            box.Position += hillRoots[0].Position;
+            int over = 0, shade = 0;
+            for (int i = 0; i < band.Polygon.Length; i++)
+            {
+                Vector2 p = band.Polygon[i] + hillRoots[0].Position;
+                if (p.Y < hillPlan.GroundAt(Mathf.Clamp(p.X, 7f * cell + 0.01f, 49f * cell - 0.01f)) + 0.5f * cell - 13f && p.Y < hillLine - 0.5f) over++;
+                float x = p.X / cell, want = Mathf.Clamp(Mathf.Min(x - 7f, 49f - x) / 2f, 0f, 1f);      // whole where the ground has risen a metre
+                if (i >= band.VertexColors.Length || Mathf.Abs(band.VertexColors[i].A - want) > 0.01f) shade++;
+            }
+            Expect(Mathf.Abs(box.Position.X - 7f * cell) < 0.5f && Mathf.Abs(box.End.X - 49f * cell) < 0.5f && Mathf.Abs(box.Position.Y - (hillLine - rocks.RootOverM * cell)) < 0.5f
+                   && box.End.Y > hillLine + cell && over == 0,
+                $"the root runs from foot to foot across the walking line, {rocks.RootOverM} m over it and more than a metre under, nowhere over the ground's own line ({box}, {over} points over the ground)");
+            Expect(shade == 0 && band.VertexColors.Length == band.Polygon.Length, $"the root fades in from each slope's foot as the ground rises a metre, and is whole between ({shade} points shaded otherwise)");
+        }
+        Expect(Metas(hill, GroundFace.FootMeta).Count == 0 && Metas(hill, GroundFace.EndMeta).Count == 0,
+            $"the hill is one mass: no foot strip on a seam ({Metas(hill, GroundFace.FootMeta).Count}), no end piece ({Metas(hill, GroundFace.EndMeta).Count})");
+        Expect(GroundArtUnder(hill, hillPlan) == 0, $"{GroundArtUnder(hill, hillPlan)} pieces of the hill's own ground art are still drawn under its faces");
         hill.QueueFree();
 
-        // the Bell Terraces: dressed walls, three tiers at the top; a buttress at every open end
+        // a slope that ends in a WALL, on the same pile: an end piece stands at the wall's foot (a tier tall under a
+        // taller wall), and the root fades in at the slope's foot and is whole at the wall
+        MapDocument riseDoc = Rise();
+        riseDoc.Front = new MapFrontData { Apron = "vk.rocks" };
+        (Node2D riseWorld, GroundFacePlan risePlan) = BuildDoc(riseDoc, "rise");
+        List<Node2D> riseEnds = Metas(riseWorld, GroundFace.EndMeta), riseRoots = Metas(riseWorld, GroundFace.RootMeta);
+        Sprite2D heap = riseEnds.Count == 1 && riseEnds[0].GetChildCount() == 1 ? riseEnds[0].GetChild(0) as Sprite2D : null;
+        Expect(heap?.Texture != null && riseEnds[0].Name == "End_e_16" && heap.FlipH && Mathf.Abs(heap.Texture.GetHeight() * heap.Scale.Y - 3f * cell) < 0.5f
+               && Mathf.Abs(riseEnds[0].Position.Y + 3f * cell - risePlan.Line * cell) < 0.5f,
+            $"a slope that ends in a wall 4 m high: one end piece at the wall ({riseEnds.Count}), 3 m tall, standing on the walking line");
+        var riseBand = riseRoots.Count == 1 ? riseRoots[0].GetNodeOrNull<Polygon2D>("Ribbon") : null;
+        Expect(riseBand != null && riseBand.VertexColors.Length == riseBand.Polygon.Length && riseBand.VertexColors[0].A == 0f && Mathf.Abs(riseBand.VertexColors[1].A - 0.5f) < 0.01f
+               && riseBand.VertexColors[2].A == 1f && riseBand.VertexColors[12].A == 1f,
+            "its root fades in over the slope's first two metres and is whole at the wall");
+        Expect(Metas(riseWorld, GroundFace.CrestMeta).Count == 1 && Metas(riseWorld, GroundFace.FootMeta).Count == 0, "it carries a crest, and no foot strip (its root lies on the seam)");
+        riseWorld.QueueFree();
+
+        // a LEVEL grass terrace on a meadow: the pile's top 3 m as one tier, a heap at each open end, a foot strip on
+        // its seam — and no crest (its top is the strip's own) and no root (a meadow is not its pile)
+        (Node2D shelf, GroundFacePlan shelfPlan) = BuildDoc(Ground(24, 16, "ground.vk_grass", x => x is >= 8 and < 16 ? 7 : 10), "shelf");
+        Sprite2D tierStrip = Faces(shelf).Find(f => (string)f.GetMeta(GroundFace.FaceMeta) == "vk.rocks_rise")?.GetNodeOrNull<Sprite2D>("Strip");
+        Expect(tierStrip != null && tierStrip.Texture.GetHeight() == 6 * (int)cell && Mathf.IsEqualApprox(tierStrip.RegionRect.Size.Y, 3f * cell)
+               && Mathf.IsEqualApprox(tierStrip.RegionRect.Position.X, (8 + rocks.TierStep) * cell)
+               && Metas(shelf, GroundFace.CrestMeta).Count == 0 && Metas(shelf, GroundFace.RootMeta).Count == 0,
+            "a level grass terrace 3 m high shows the top 3 m of the pile's strip, one step along it, with no crest and no root");
+        ProbeTiers("a grass terrace on a meadow", shelf, shelfPlan, 1, 2, "vkf_rock_end");
+        shelf.QueueFree();
+
+        // the same terrace on the pile: one mass with what is under the line — a root whole from wall to wall (an
+        // end piece stands at each), and no foot strip on that seam
+        MapDocument onPile = Ground(24, 16, "ground.vk_grass", x => x is >= 8 and < 16 ? 7 : 10);
+        onPile.Front = new MapFrontData { Apron = "vk.rocks" };
+        (Node2D ledge, _) = BuildDoc(onPile, "ledge");
+        List<Node2D> ledgeRoots = Metas(ledge, GroundFace.RootMeta);
+        var ledgeBand = ledgeRoots.Count == 1 ? ledgeRoots[0].GetNodeOrNull<Polygon2D>("Ribbon") : null;
+        bool whole = ledgeBand != null && ledgeBand.VertexColors.Length == ledgeBand.Polygon.Length;
+        if (whole)
+            foreach (Color c in ledgeBand.VertexColors) whole &= c.A == 1f;
+        Expect(whole && Metas(ledge, GroundFace.FootMeta).Count == 0 && Metas(ledge, GroundFace.EndMeta).Count == 2 && Metas(ledge, GroundFace.CrestMeta).Count == 0,
+            $"a level terrace on its own pile: a root whole from wall to wall ({ledgeRoots.Count}), no foot strip ({Metas(ledge, GroundFace.FootMeta).Count}), a heap at each end ({Metas(ledge, GroundFace.EndMeta).Count})");
+        ledge.QueueFree();
+
+        // a slope that starts on a low wall: the wall's end piece stands at ITS foot, as tall as the wall
+        MapDocument bluffDoc = Ground(24, 16, "ground.vk_grass", x => x < 4 || x >= 12 ? 10 : x >= 8 ? 6 : 8 - (x - 4) / 2);
+        Slope(bluffDoc.Layers.Find(l => l.Role == MapLayerData.RoleBattlefield), (4, 8f), (8, 6f), (8, 9f), (4, 9f));
+        (Node2D bluff, GroundFacePlan bluffPlan) = BuildDoc(bluffDoc, "bluff");
+        FaceRun bluffRun = bluffPlan.Runs.Find(r => !r.Apron);
+        Node2D lowEnd = Metas(bluff, GroundFace.EndMeta).Find(e => e.Name == "End_w_4");
+        Sprite2D lowHeap = lowEnd != null && lowEnd.GetChildCount() == 1 ? lowEnd.GetChild(0) as Sprite2D : null;
+        Expect(bluffRun is { X0: 4, X1: 12, Row0: 6, EndWest: 2, EndEast: 4 } && lowHeap?.Texture != null && !lowHeap.FlipH
+               && Mathf.Abs(lowHeap.Texture.GetHeight() * lowHeap.Scale.Y - 2f * cell) < 0.5f && Mathf.Abs(lowEnd.Position.Y - 8f * cell) < 0.5f,
+            $"a slope that starts on a wall 2 m high: that end stands 2 rows open, and its piece stands from the wall's own top (row 8) down to the walking line, 2 m tall (at row {lowEnd?.Position.Y / cell:0.00})");
+        bluff.QueueFree();
+
+        // the Bell Terraces: dressed walls, three tiers at the top, each another stretch of the strip — and one band
+        // one stretch from terrace to terrace; a buttress at every open end
         (Node2D bells, GroundFacePlan bellsPlan, _) = Build("vk_bell_terraces");
         ProbeTiers("the Bell Terraces", bells, bellsPlan, 9, 6, "vkf_wall_end");
+        GroundFaces.TryGet("vk.wall_tier", out GroundFaceDef wall);
+        Node2D tall3 = Faces(bells).Find(f => f.GetNodeOrNull<Sprite2D>("Strip2") != null);
+        Node2D low1 = Faces(bells).Find(f => (string)f.GetMeta(GroundFace.FaceMeta) == "vk.wall_tier" && f.GetNodeOrNull<Sprite2D>("Strip1") == null);
+        Sprite2D t0 = tall3?.GetNodeOrNull<Sprite2D>("Strip"), t1 = tall3?.GetNodeOrNull<Sprite2D>("Strip1"), t2 = tall3?.GetNodeOrNull<Sprite2D>("Strip2");
+        Expect(t0 != null && t1 != null && t2 != null && Mathf.IsEqualApprox(t0.RegionRect.Size.Y, 3f * cell) && Mathf.IsEqualApprox(t2.Position.Y, 6f * cell)
+               && Mathf.IsEqualApprox(t0.RegionRect.Position.X - t1.RegionRect.Position.X, wall.TierStep * cell)
+               && Mathf.IsEqualApprox(t1.RegionRect.Position.X - t2.RegionRect.Position.X, wall.TierStep * cell)
+               && Mathf.IsEqualApprox(t2.RegionRect.Position.X - tall3.Position.X, (bellsPlan.Shift + wall.TierStep) * cell),
+            "the Bell Terraces' top terrace: three tiers from one 3 m strip, each another stretch of it, the lowest one step along from the apron's");
+        Sprite2D single = low1?.GetNodeOrNull<Sprite2D>("Strip");
+        Expect(single != null && t2 != null && Mathf.IsEqualApprox(single.RegionRect.Position.X - low1.Position.X, t2.RegionRect.Position.X - tall3.Position.X),
+            "one band of the Bell Terraces shows one stretch of the strip from terrace to terrace: the stones run on behind the higher terrace");
 
         // maps that share a face open on different stretches of it
         (Node2D orchard, GroundFacePlan orchardPlan, _) = Build("vk_pomegranate_orchard");
@@ -758,7 +1020,7 @@ public partial class ForegroundCheck : Node2D
         float seams = 0f;
         foreach (FaceRun run in plan.Runs)
         {
-            if (run.Apron) continue;
+            if (run.Apron || run.TopPx != null) continue;
             int count = (run.Rows + run.Face.Rows - 1) / run.Face.Rows;
             tiers += count;
             seams += count * (run.X1 - run.X0) * cell;
@@ -800,6 +1062,155 @@ public partial class ForegroundCheck : Node2D
         Expect(offSeam == 0 && Mathf.Abs(laid - seams) < 1f, $"{name}: the foot strips lie on the seams, as long as their tiers ({offSeam} off a seam, {laid / cell:0.0} m laid for {seams / cell:0.0} m of seam)");
     }
 
+    // ------------------------------------------------------------------ walked for real
+
+    private const string FighterScene = "res://Scenes/Pomegraknight.tscn";
+    private const int SpeedUp = 4;
+    private readonly List<VirtualPad> _pads = new();
+
+    // a pad is stepped by whoever owns it, once per loop, before the body that reads it (a parent runs first)
+    public override void _Process(double delta)
+    {
+        foreach (VirtualPad pad in _pads) pad.StepProcess();
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        foreach (VirtualPad pad in _pads) pad.StepPhysics();
+    }
+
+    private async Task Ticks(int count)
+    {
+        for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+    }
+
+    private async Task<bool> Until(Func<bool> done, float seconds)
+    {
+        for (int i = 0, max = Mathf.Max(1, Mathf.RoundToInt(seconds * 60f)); i < max; i++)
+        {
+            if (done()) return true;
+            await Ticks(1);
+        }
+        return done();
+    }
+
+    /// <summary>The drawn line is the walked line. A fighter on Windmill Hill's own collision walks from the spawn up
+    /// the west slope, over the plateau, down the east slope — and back again, the whole way: nothing on a slope
+    /// may stop a body that climbs it. Its box rests on a corner on a slope (the middle of its base half its width
+    /// times the slope over the line), and its picture is drawn that much lower (`SlopeStance`): on the line. Then
+    /// the cart at the east foot holds it, level; and a crab from its nest climbs the slope the same way.</summary>
+    private async Task ProbeWalk()
+    {
+        float cell = MapGrid.PixelsPerCell;
+        MapDocument doc = LoadMap("vk_windmill_hill");
+        MapLayerData field = doc.Layers.Find(l => l.Role == MapLayerData.RoleBattlefield);
+        GroundFacePlan plan = GroundFace.Plan(doc, field);
+        var world = new Node2D { Name = "walk" };
+        var hazards = new Node2D { Name = "walkHazards" };
+        AddChild(world);
+        AddChild(hazards);
+        CombatMapBuild build = CombatMapRuntime.Build(doc, world, hazards);
+        await Ticks(3);
+        var pad = new VirtualPad { Facing = 1f };
+        _pads.Add(pad);
+        var body = ResourceLoader.Load<PackedScene>(FighterScene).Instantiate<CharacterController>();
+        world.AddChild(body);
+        Vector2 spawn = build.CharacterSpawns[0];
+        body.GlobalPosition = spawn;
+        body.SetSpawnPoint(spawn);
+        body.UseControls(pad);
+        var box = body.GetNodeOrNull<CollisionShape2D>("CollisionShape2D")?.Shape as RectangleShape2D;
+        Sprite2D picture = body.GetNodeOrNull<Sprite2D>("Sprite2D");
+        Expect(box != null && picture != null, "the fighter has a box to stand on and a picture");
+        if (box == null || picture == null) return;
+        float half = box.Size.X * 0.5f, hang = half * 0.5f;                   // on a slope of 1 in 2 a box rests on a corner
+        float Gap(Node2D who, float down) => plan.GroundAt(who.GlobalPosition.X) - (who.GlobalPosition.Y + down);   // its base's middle over the ground's line
+        float Drawn() => (picture.Offset.Y - 0f) * picture.Scale.Y;         // how far down its picture is drawn (its own offset is none)
+
+        // at the spawn, the slope's foot: its box already rests on the slope's first metre
+        bool landed = await Until(() => body.IsOnFloor(), 3f);
+        await Ticks(30);
+        float atSpawn = Gap(body, box.Size.Y * 0.5f);
+        Expect(landed && atSpawn >= -1f && atSpawn <= hang + 1f && Mathf.Abs(atSpawn - body.SlopeDropPx) <= 1.5f && Mathf.Abs(Drawn() - body.SlopeDropPx) <= 0.5f,
+            $"at the spawn the fighter stands on the ground, drawn on its line (its base {atSpawn:0.0} px over the line, its picture {body.SlopeDropPx:0.0} px lower, drawn {Drawn():0.0})");
+
+        // a leg of the walk: hold a way until x passes a place; what was seen between two places on the way
+        (int Ticks, int Off, float High, float Low, float Astray, float Drop) leg = default;
+        async Task<bool> Go(float untilM, float fromM, float toM, bool east)
+        {
+            leg = (0, 0, float.NegativeInfinity, float.PositiveInfinity, 0f, 0f);
+            pad.ReleaseHolds();
+            pad.Hold(east ? ControlAction.MoveRight : ControlAction.MoveLeft);
+            for (int waited = 0; (east ? body.GlobalPosition.X < untilM * cell : body.GlobalPosition.X > untilM * cell) && waited < 60 * 12; waited++)
+            {
+                await Ticks(1);
+                float x = body.GlobalPosition.X;
+                if (x <= fromM * cell || x >= toM * cell) continue;
+                float gap = Gap(body, box.Size.Y * 0.5f);
+                leg = (leg.Ticks + 1, leg.Off + (body.IsOnFloor() ? 0 : 1), Mathf.Max(leg.High, gap), Mathf.Min(leg.Low, gap),
+                    Mathf.Max(leg.Astray, Mathf.Abs(gap - body.SlopeDropPx)), Mathf.Max(leg.Drop, body.SlopeDropPx));
+            }
+            pad.ReleaseHolds();
+            return east ? body.GlobalPosition.X >= untilM * cell : body.GlobalPosition.X <= untilM * cell;
+        }
+        void OnSlope(string what, bool reached)
+        {
+            Expect(reached && leg.Ticks >= 20 && leg.Off <= 2, $"{what}: the fighter walks it without leaving the ground (reached {reached}; {leg.Off} of {leg.Ticks} ticks off the floor)");
+            Expect(leg.Low >= hang - 2f && leg.High <= hang + 2f, $"{what}: its box rests on a corner, the middle of its base {hang:0.0} px over the line ({leg.Low:0.0}..{leg.High:0.0} px)");
+            Expect(leg.Astray <= 2f, $"{what}: its picture is drawn on the ground's line (at worst {leg.Astray:0.0} px off it)");
+        }
+
+        bool up = await Go(19.5f, 8.5f, 17.5f, east: true);
+        OnSlope("up the west slope", up);
+        bool across = await Go(36.5f, 20.5f, 35.5f, east: true);
+        Expect(across && leg.Off == 0 && leg.Drop == 0f && Mathf.Abs(leg.Low) <= 1f && Mathf.Abs(leg.High) <= 1f,
+            $"across the plateau the fighter stands on the line and its picture is where it is ({leg.Low:0.0}..{leg.High:0.0} px over the line, lowered {leg.Drop:0.0})");
+        bool down = await Go(50.5f, 38.5f, 47.5f, east: true);
+        OnSlope("down the east slope", down);
+        bool back = await Go(36.5f, 38.5f, 47.5f, east: false);
+        OnSlope("back up the east slope", back);
+        bool home = await Go(6.6f, 8.5f, 17.5f, east: false);
+        OnSlope("back down the west slope", home);
+
+        // a crab at its nest on the west slope: it stands on the slope, drawn on its line, and walks it (which way a
+        // crab that sees nobody patrols is not this check's to say; that a box can climb, the fighter has shown)
+        var crab = ResourceLoader.Load<PackedScene>("res://Scenes/Foes/CrabFoe.tscn").Instantiate<CrabFoe>();
+        world.AddChild(crab);
+        crab.GlobalPosition = new Vector2(13f * cell, plan.GroundAt(13f * cell) - cell);
+        var shell = crab.GetNodeOrNull<CollisionShape2D>("CollisionShape2D")?.Shape as RectangleShape2D;
+        float crabAstray = 0f, crabDrop = 0f, crabWalked = 0f;
+        int crabTicks = 0;
+        for (int i = 0; i < 60 * 8 && shell != null && crabWalked < 3f; i++)
+        {
+            await Ticks(1);
+            float x = crab.GlobalPosition.X / cell;
+            if (i < 20 || !crab.IsOnFloor() || x < 8.5f || x > 17.5f) continue;     // the first ticks it falls to the slope
+            crabTicks++;
+            crabAstray = Mathf.Max(crabAstray, Mathf.Abs(Gap(crab, shell.Size.Y * 0.5f) - crab.SlopeDropPx));
+            crabDrop = Mathf.Max(crabDrop, crab.SlopeDropPx);
+            crabWalked = Mathf.Max(crabWalked, Mathf.Abs(x - 13f));
+        }
+        Expect(shell != null && crabTicks >= 20 && crabDrop > 4f && crabAstray <= 2f && crabWalked >= 3f,
+            $"a crab from its nest stands on the west slope, drawn on its line, and walks it ({crabTicks} ticks on the slope, its picture {crabDrop:0.0} px lower, at worst {crabAstray:0.0} px off the line; it walked {crabWalked:0.0} m along it)");
+        crab.QueueFree();
+        await Ticks(2);
+
+        // onto the cart at the east foot: set down just over its bed (under the hut's roof, which a body on the bed
+        // stands through), it stands there, level
+        PlacedObject cart = field.Objects.Find(o => o.Id == "cart");
+        body.Velocity = Vector2.Zero;
+        body.GlobalPosition = new Vector2(cart.X, cart.Y - 1.25f * cell - box.Size.Y * 0.5f - 20f);
+        await Ticks(6);                                                     // a tick or two to forget the floor it left
+        bool onCart = await Until(() => body.IsOnFloor(), 3f);
+        await Ticks(30);
+        float bed = Gap(body, box.Size.Y * 0.5f), restX = body.GlobalPosition.X;
+        await Ticks(60);
+        Expect(onCart && Mathf.Abs(bed - 1.25f * cell) <= 3f && body.SlopeDropPx == 0f && Mathf.Abs(body.GlobalPosition.X - restX) < 0.5f && body.IsOnFloor(),
+            $"the hay cart's bed holds a body, level, 1.25 m over the ground ({bed / cell:0.00} m; its picture lowered {body.SlopeDropPx:0.0} px)");
+        world.QueueFree();
+        hazards.QueueFree();
+    }
+
     private (Node2D World, GroundFacePlan Plan, MapLayerData Field) Build(string id)
     {
         MapDocument doc = LoadMap(id);
@@ -808,6 +1219,15 @@ public partial class ForegroundCheck : Node2D
         MapVisualBuilder.Build(doc, world, "ForegroundCheck");
         MapLayerData field = doc.Layers.Find(l => l.Role == MapLayerData.RoleBattlefield);
         return (world, GroundFace.Plan(doc, field), field);
+    }
+
+    /// <summary>A made-up map built as the game builds one.</summary>
+    private (Node2D World, GroundFacePlan Plan) BuildDoc(MapDocument doc, string name)
+    {
+        var world = new Node2D { Name = name };
+        AddChild(world);
+        MapVisualBuilder.Build(doc, world, "ForegroundCheck");
+        return (world, PlanOf(doc));
     }
 
     private static List<Node2D> Faces(Node root)

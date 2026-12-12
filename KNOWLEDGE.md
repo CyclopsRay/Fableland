@@ -37,7 +37,13 @@ For architecture, controls, and the file map, see `Migration.md` §0.
   a terrace's open end gets its end piece and every tier's foot its plants (scenery behind the
   fighters; the collision stays the block), a face follows its ground down a slope (the slope's line
   is a hidden solid tagged `ground`, its turns on whole metres), and a pool on a strand's slope is an
-  open sea drawn by the strand, never a tank.
+  open sea drawn by the strand, never a tank. Ground that CLIMBS without a wall (v0.21.2: Windmill
+  Hill's slopes) is one raised face cut along its line, with its crest on that line and, on its own
+  pile, its root over the seam: lay it as a sloped line in the builder's `ground()`, stand things
+  where the ground is level, never turn a thing that has a top to stand on (tilted, a one-way is a
+  wall for whoever walks up into its low end), and never fake a hill with steps. A body on a slope
+  is drawn on it (`SlopeStance`: its box rests on one corner, its picture is lowered to the ground
+  under its middle); only the picture moves.
 
 **Collision layers** (1-based numbers; names fixed):
 `1 Player, 2 Foes, 3 Ground, 4 Platform, 5 Projectile, 6 Hazard`.

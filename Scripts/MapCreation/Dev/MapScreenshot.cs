@@ -27,6 +27,8 @@ using Fableland.MapCreation.Runtime;
 /// at that place instead of the spawn (metres from the battlefield's top left: a body in a map's water).
 /// `--drain` swaps every piece of the map's art to one plain grey material, as a whole-map look does
 /// (`MapVisualBuilder.Restyle`: the VOID): what a map shows when its own effects are taken away.
+/// `--walk=east` (or `west`) lets the protagonist LIVE through the film and walk that way on the map's own
+/// collision, the camera with it: how a body stands on the ground it is drawn on (a slope, a step, a turned cart).
 /// </summary>
 public partial class MapScreenshot : Node2D
 {
@@ -47,6 +49,7 @@ public partial class MapScreenshot : Node2D
             else if (arg == "--pan") _pan = true;
             else if (arg.StartsWith("--from=")) _from = arg.Substring("--from=".Length);
             else if (arg == "--drain") _drain = true;
+            else if (arg.StartsWith("--walk=")) _walk = arg.Substring("--walk=".Length) == "west" ? -1 : 1;
             else if (arg.StartsWith("--hero="))
             {
                 string[] at = arg.Substring("--hero=".Length).Split(',');
@@ -92,6 +95,13 @@ public partial class MapScreenshot : Node2D
     private string _from;
     private bool _drain;
     private Vector2? _hero;
+    private int _walk;
+    private readonly VirtualPad _pad = new();
+
+    // the walker's pad is stepped here, once per loop, before the body that reads it (a parent runs first)
+    public override void _Process(double delta) => _pad.StepProcess();
+
+    public override void _PhysicsProcess(double delta) => _pad.StepPhysics();
 
     private async System.Threading.Tasks.Task<int> Capture(MapDocument doc, string name, string outDir)
     {
@@ -128,9 +138,11 @@ public partial class MapScreenshot : Node2D
         AddChild(camera);
         camera.MakeCurrent();
 
-        // The protagonist, frozen, purely as a scale and contrast reference.
+        // The protagonist, frozen, purely as a scale and contrast reference (alive in a film with --walk).
+        Node2D walker = null;
         if (ResourceLoader.Load<PackedScene>(CharacterScene)?.Instantiate() is Node2D hero)
         {
+            walker = hero;
             hero.ProcessMode = ProcessModeEnum.Disabled;
             hero.Position = _hero ?? spawn;
             AddChild(hero);
@@ -167,9 +179,23 @@ public partial class MapScreenshot : Node2D
         {
             camera.GlobalPosition = views.Find(v => v.Tag == _from) is { Tag: not null } view ? view.At : spawn;
             camera.ResetSmoothing();
+            if (_walk != 0 && walker is CharacterController body)
+            {
+                InputDefaults.Ensure();
+                body.SetSpawnPoint(body.GlobalPosition);
+                body.UseControls(_pad);
+                body.ProcessMode = ProcessModeEnum.Inherit;
+                _pad.Facing = _walk;
+                _pad.Hold(_walk > 0 ? ControlAction.MoveRight : ControlAction.MoveLeft);
+            }
             int saved = 0;
             for (int frame = 0; frame < _film; frame++)
             {
+                if (_walk != 0 && walker != null)
+                {
+                    camera.GlobalPosition = walker.GlobalPosition;      // the limits clamp it
+                    camera.ResetSmoothing();
+                }
                 if (_pan)
                 {
                     float t = _film > 1 ? frame / (float)(_film - 1) : 0f;

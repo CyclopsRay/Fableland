@@ -317,6 +317,10 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	private HitStopClock _hitStop;
 	private readonly HurtTickMeter _hurtTicks = new();
 	private readonly BodyFlash _flash = new();
+	// how the body is drawn on a slope: its pictures lowered to the ground under its middle (SlopeStance)
+	private readonly SlopeStance _stance = new();
+	/// <summary>How far down the body's pictures are drawn right now, px (0 off a slope).</summary>
+	public float SlopeDropPx => _stance.DropPx;
 	private FeedbackState _statusLoops;    // which status loops are started on the cue bus
 	private string _feedbackId;
 	private bool _spawnCueRaised;
@@ -846,6 +850,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		// What is only shown runs in world time, whatever the body's own clock is doing.
 		_flash.Tick((float)delta);
 		_hurtTicks.Tick((float)delta);
+		_stance.Tick(this, (float)delta);
 		if (_dead) { if (ShowDebugRanges) QueueRedraw(); return; }
 		CombatInactivitySeconds += (float)delta;
 		if (UltChargePerSecond > 0f) GainUltCharge(UltChargePerSecond * dt);
@@ -933,6 +938,8 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 
 	public override void _PhysicsProcess(double delta)
 	{
+		// Where the last tick left the body: how far the ground lies under its middle, on a slope.
+		_stance.Measure(this);
 		// The first tick finds the body where its spawner put it (_Ready ran before that).
 		if (!_spawnCueRaised)
 		{

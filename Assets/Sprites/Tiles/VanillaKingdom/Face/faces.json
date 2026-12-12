@@ -93,21 +93,10 @@
   },
   "vkf_rocks": {
    "sheet": "VKF-VK-HILL-ROCKS",
-   "what": "The hill's pile of boulders under a top of sunlit grass, with grass, bushes and flowers between them, 6 m: the hill under its walking line.",
+   "what": "The hill's pile of boulders under a top of sunlit grass, with grass, bushes and flowers between them, 6 m: the hill under its walking line, and the face of its raised ground (one stretch as tall as the pile: a hill is one mass).",
    "sizeMeters": [
     34.0,
     6.0
-   ],
-   "source": "VKF-VK-HILL-ROCKS",
-   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
-   "pipeline": "Tools/realm_art/vk_front.py"
-  },
-  "vkf_rocks_tier": {
-   "sheet": "VKF-VK-HILL-ROCKS",
-   "what": "Its top 3 m: the tier of a raised grass terrace (the hill's shoulders and its top).",
-   "sizeMeters": [
-    34.0,
-    3.0
    ],
    "source": "VKF-VK-HILL-ROCKS",
    "model": "GPT Image 2.5 Sunburst (OpenAI API)",
@@ -176,6 +165,29 @@
     0.75
    ],
    "source": "VKF-VK-WALL-ENDS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rock_crest": {
+   "sheet": "VKF-VK-HILL-ROCKS",
+   "what": "The strip's own sunlit top, clear along a ragged lower edge: the crest that lies along the top of raised ground where it slopes, as wide as its strip.",
+   "sizeMeters": [
+    34.0,
+    1.0
+   ],
+   "source": "VKF-VK-HILL-ROCKS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rock_root": {
+   "sheet": "VKF-VK-HILL-ROCKS",
+   "overMeters": 0.75,
+   "what": "A band of the strip from under its top light, clear along a ragged edge above and below: what lies over the seam, and over the strip's sunlit top, under raised ground of the same pile (a hill is one mass, over the walking line and under it).",
+   "sizeMeters": [
+    34.0,
+    2.5
+   ],
+   "source": "VKF-VK-HILL-ROCKS",
    "model": "GPT Image 2.5 Sunburst (OpenAI API)",
    "pipeline": "Tools/realm_art/vk_front.py"
   }

@@ -3,6 +3,36 @@
 Part of the `fableland-maps` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
 
+### Giving a shipped hill its slopes — five caveats (v0.21.2, the `dynamic-water` session: Windmill Hill)
+
+- **A `sed` over a builder that builds ten maps changes every line that matches.** Symptom: trying spawn places for
+  the hill with `sed -i 's/area="Hill", spawn=(…, 0))/…/'` also rewrote Arcade & Canal's spawn (7.6 → 8.0); the
+  builder's own diff showed it before any map was written. Rule: change a builder by its exact, unique lines; after
+  ANY change to it rebuild all ten maps and compare every file with the committed one (`md5 -q Maps/vk_*.json`):
+  only the map you meant may differ. Why: the builder is one file for ten shipped maps, and their lines look alike.
+- **"composed N m east of the start screen's frame" is a refusal for a shipped map.** The Hill set's far plate
+  needs the spawn at least 6.9 m in: with the spawn at x 5 the whole Far layer moved 1.72 m. The spawn stands at
+  the west slope's foot (x 7).
+- **Things are drawn before the ground's face: a foot on a slope shows.** A trunk or a hut on a slope has one
+  corner in the air and the other in the grass. Rule: stand things where the ground is level, and measure the
+  ART's foot, not its collider — the umbrella pine's roots are 2.9 m wide under a trunk of 1.2 m (its collider is
+  only the crown). On a 7 m foot the pine stands where the slope starts and the hut before its outer roots (placed
+  after it, so drawn over them). ForegroundCheck holds every thing on the hill to level ground and every marker
+  to the ground's own line.
+- **A thing with a top to stand on is never turned: tilted, a one-way is a WALL.** Symptom: the hay cart was
+  parked on the east slope, turned 26.57° with it, and looked right. A fighter walking UP that slope from its foot
+  stopped dead at the cart (`IsOnWall`, velocity 0); walking down it passed. The cart's one-way bed turns with its
+  copy, and the engine takes any contact within 45° of a one-way's own axis for a landing: the bed's low end, at
+  chest height, takes a climber's chest for a body landing on it. No picture shows it, and the still hero of
+  `MapScreenshot` proves nothing: the check's walk BACK found it. Rule: `ObjectMap.place` refuses `rot` on a kind
+  with a one-way collider; such a thing stands level, on level ground (the cart: at the slope's foot, before the
+  hut). A thing without one may turn (`Rot` is clockwise on the screen, applied after the mirror; a socket's
+  offset turns with it: `(dx·cos + dh·sin, dh·cos − dx·sin)` from the pivot, h up).
+- **A slope given to `ground()` as a sloped line lays its own cells and its own hidden solid** (the cells that fit
+  wholly under the line, a metre a step; the solid from a metre under the line's lowest point). Its turns go on
+  whole metres, as a beach's. Markers on it take their height from the line (`hill(x)` in the builder), never a
+  typed number: the crab nests kept their old (x, h) only because the slope happens to pass through them.
+
 ### Sloping a shipped beach into its sea — four caveats (v0.21.1, the `dynamic-water` session)
 
 - **A slope's turns go on whole metres.** Symptom: a shore at x 65.5 was drawn 5 px off the ground bodies walk on.

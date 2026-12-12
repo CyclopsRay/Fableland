@@ -18,6 +18,9 @@ using Fableland.Presentation.Liquids;
 ///     edge; where its ground slopes away (a beach into its sea) it is a polygon of the same strip, cut along the
 ///     ground's line;
 ///   • a raised terrace's face is laid tier by tier, each tier another stretch of its strip;
+///   • raised ground whose top SLOPES (a hill's shoulder) is one mass: its strip stays where it is, band over band,
+///     cut along the ground's line, and the face's CREST lies along that line, each column of it upright — the
+///     ground's sunlit top follows the slope, and the cut through the picture is under it;
 ///   • along a tier's FOOT, where it stands on what is under it, a strip of plants: the seam is not a ruled line;
 ///   • at a tier's END, where the ground beside it is lower, its end piece (a heap of boulders, a buttress) leans
 ///     out over the lower ground: the terrace does not end in a vertical cut. It is scenery behind the fighters;
@@ -102,21 +105,36 @@ public static class GroundFace
         // over the line: a terrace's face, tier by tier, each another stretch of its strip
         var feet = new List<Node2D>();
         var ends = new List<Node2D>();
+        var crests = new List<Node2D>();
+        var roots = new List<Node2D>();
         foreach (FaceRun run in plan.Runs)
         {
             if (run.Apron) continue;
             Texture2D texture = Load(run.Face.Texture, run.Face.Id, logTag);
             if (texture == null) continue;
+            // one mass with the ground under the line: its root lies over the seam, and no foot strip grows there
+            bool rooted = false;
+            if (run.Face.Root != null && Root(plan, run, logTag) is { } root)
+            {
+                roots.Add(root);
+                rooted = true;
+            }
             float width = (run.X1 - run.X0) * cell;
             Node2D host = Host(run, new Vector2(run.X0 * cell, run.Row0 * cell));
             int tier = Mathf.Max(1, run.Face.Rows);
             Texture2D foot = run.Face.Foot != null ? Load(run.Face.Foot, run.Face.Id, logTag) : null;
-            for (int k = 0; k * tier < run.Rows; k++)
+            if (run.TopPx != null)
+            {
+                Rise(plan, run, host, texture, foot, feet, rooted);
+                if (run.Face.Crest != null && Crest(plan, run, logTag) is { } crest) crests.Add(crest);
+            }
+            for (int k = 0; run.TopPx == null && k * tier < run.Rows; k++)
             {
                 int rows = Mathf.Min(tier, run.Rows - k * tier);
                 // which band of the map this tier lies in, counted up from the walking line: every stretch of one
                 // band shows the same part of the strip (a band runs unbroken under a higher terrace), and each
-                // band another part (tier over tier is not the same stones twice)
+                // band another part (tier over tier is not the same stones twice; nor is the first band the apron
+                // under it, which may be the same picture)
                 int band = (plan.Line - (run.Row0 + k * tier) - 1) / tier;
                 host.AddChild(new Sprite2D
                 {
@@ -124,11 +142,11 @@ public static class GroundFace
                     Texture = texture,
                     Centered = false,
                     RegionEnabled = true,
-                    RegionRect = new Rect2((run.X0 + plan.Shift + band * run.Face.TierStep) * cell, 0f, width, rows * cell),
+                    RegionRect = new Rect2((run.X0 + plan.Shift + (band + 1) * run.Face.TierStep) * cell, 0f, width, rows * cell),
                     TextureRepeat = CanvasItem.TextureRepeatEnum.Enabled,
                     Position = new Vector2(0f, k * tier * cell),
                 });
-                if (foot == null) continue;
+                if (foot == null || (rooted && k * tier + rows == run.Rows)) continue;
                 // what grows along this tier's foot, over the seam with what it stands on
                 var fringe = new Node2D { Name = "Foot_" + run.X0 + "_" + k, Position = new Vector2(run.X0 * cell, (run.Row0 + k * tier + rows) * cell) };
                 fringe.SetMeta(FootMeta, run.Face.Id);
@@ -153,9 +171,11 @@ public static class GroundFace
                 if (run.EndEast > 0) ends.Add(End(run, west: false, run.EndEast, logTag));
             }
         }
+        foreach (Node2D root in roots) node.AddVisual(root);         // over the apron's top, under the plants on the seam
         foreach (Node2D fringe in feet) node.AddVisual(fringe);
         foreach (Node2D end in ends)
             if (end != null) node.AddVisual(end);
+        foreach (Node2D crest in crests) node.AddVisual(crest);       // over the feet: the top line stays the ground's
 
         // The liquid before the faces. A sheet beside a pool of the map's is drawn by that pool's own picture
         // (MapObjectArt asks Current for it): one box, one surface. A sheet on its own gets its picture here.
@@ -194,17 +214,248 @@ public static class GroundFace
         string[] pictures = run.Face.Ends;
         Texture2D texture = Load(pictures[Mathf.Abs((west ? run.X0 : run.X1) + run.Row0) % pictures.Length], run.Face.Id, logTag);
         if (texture == null) return null;
-        float tall = Mathf.Min(openRows, run.Face.Rows) * cell, scale = tall / texture.GetHeight(), wide = texture.GetWidth() * scale;
+        float tall = Mathf.Min(openRows, run.Face.EndRows) * cell, scale = tall / texture.GetHeight(), wide = texture.GetWidth() * scale;
         float lap = run.Face.EndLapM * cell * scale;
         float edge = (west ? run.X0 : run.X1) * cell;
+        float top = run.TopPx == null ? run.Row0 * cell : west ? run.TopPx[0] : run.TopPx[^1];      // the end's own top
         var end = new Node2D
         {
             Name = "End_" + (west ? "w" : "e") + "_" + (west ? run.X0 : run.X1),
-            Position = new Vector2(west ? edge + lap - wide : edge - lap, (run.Row0 + openRows) * cell - tall),
+            Position = new Vector2(west ? edge + lap - wide : edge - lap, top + openRows * cell - tall),
         };
         end.SetMeta(EndMeta, run.Face.Id);
         end.AddChild(new Sprite2D { Texture = texture, Centered = false, Scale = new Vector2(scale, scale), FlipH = !west });
         return end;
+    }
+
+    /// <summary>How far under the ground's line a foot strip keeps: the crest's bright rows stay the ground's own.</summary>
+    private const float FootUnderTopPx = 24f;
+
+    /// <summary>Raised ground whose top slopes, as one mass: band over band from the walking line up (a band is as
+    /// tall as the face's strip, its top the strip's top, every band another stretch of it), each band the strip
+    /// where it is, cut along the ground's line; along each band's foot the face's foot strip, cut under that line
+    /// too — plants do not stand over the ground they grow on.</summary>
+    private static void Rise(GroundFacePlan plan, FaceRun run, Node2D host, Texture2D texture, Texture2D foot, List<Node2D> feet, bool rooted)
+    {
+        float cell = MapGrid.PixelsPerCell, line = plan.Line * cell;
+        int tier = Mathf.Max(1, run.Face.Rows);
+        List<Vector2> top = TopOf(run);
+        for (int band = 0; band * tier < run.Rows; band++)
+        {
+            float floor = line - band * tier * cell, ceiling = floor - tier * cell;
+            int n = 0;
+            foreach (List<Vector2> chain in Under(top, ceiling, floor))
+            {
+                Vector2[] points = Closed(chain, floor);
+                var uv = new Vector2[points.Length];
+                for (int i = 0; i < points.Length; i++)
+                {
+                    uv[i] = new Vector2(points[i].X + (plan.Shift + (band + 1) * run.Face.TierStep) * cell, points[i].Y - ceiling);
+                    points[i] -= host.Position;
+                }
+                host.AddChild(new Polygon2D
+                {
+                    Name = band == 0 && n == 0 ? "Strip" : "Strip" + band + "_" + n,
+                    Texture = texture,
+                    Polygon = points,
+                    UV = uv,
+                    TextureRepeat = CanvasItem.TextureRepeatEnum.Enabled,
+                });
+                n++;
+            }
+            if (foot == null || (rooted && band == 0)) continue;
+            // what grows along this band's foot: from the seam up as far as the strip is tall, and nowhere over the ground
+            float seam = floor + FootSinkPx, high = seam - foot.GetHeight();
+            var lowered = top.ConvertAll(p => new Vector2(p.X, p.Y + FootUnderTopPx));
+            n = 0;
+            foreach (List<Vector2> chain in Under(lowered, high, seam))
+            {
+                Vector2[] points = Closed(chain, seam);
+                var at = new Vector2(chain[0].X, floor);
+                var uv = new Vector2[points.Length];
+                for (int i = 0; i < points.Length; i++)
+                {
+                    uv[i] = new Vector2(points[i].X + (plan.Shift + band * 5) * cell, points[i].Y - high);
+                    points[i] -= at;
+                }
+                var fringe = new Node2D { Name = "Foot_" + run.X0 + "_" + band + (n == 0 ? "" : "_" + n), Position = at };
+                fringe.SetMeta(FootMeta, run.Face.Id);
+                fringe.AddChild(new Polygon2D { Texture = foot, Polygon = points, UV = uv, TextureRepeat = CanvasItem.TextureRepeatEnum.Enabled });
+                feet.Add(fringe);
+                n++;
+            }
+        }
+    }
+
+    /// <summary>The crest of raised ground whose top slopes: a ribbon of the face's crest picture hung from the
+    /// ground's line, each column of it upright (the picture is drawn out along the slope, never turned), from the
+    /// stretch's west end to its east, and never under the walking line. It is laid over the face and its feet.</summary>
+    private static Node2D Crest(GroundFacePlan plan, FaceRun run, string logTag)
+    {
+        Texture2D texture = Load(run.Face.Crest, run.Face.Id, logTag);
+        if (texture == null) return null;
+        float cell = MapGrid.PixelsPerCell, line = plan.Line * cell;
+        // the picture's rows from the middle of its first to the middle of its last but one: the strip repeats, and a
+        // sample past either would take in the row from the other edge (a clear hairline on the ground's line)
+        const float first = 0.5f;
+        float tall = texture.GetHeight() - 1f - first;
+        List<Vector2> top = TopOf(run);
+        var under = Held(top.ConvertAll(p => new Vector2(p.X, p.Y + tall)), float.NegativeInfinity, line);
+        var points = new List<Vector2>(top);
+        for (int i = under.Count - 1; i >= 0; i--)
+            if (!points.Exists(p => p.DistanceSquaredTo(under[i]) < 0.01f)) points.Add(under[i]);
+        if (points.Count < 3) return null;
+        var at = new Vector2(run.X0 * cell, run.Row0 * cell);
+        var polygon = new Vector2[points.Count];
+        var uv = new Vector2[points.Count];
+        for (int i = 0; i < polygon.Length; i++)
+        {
+            polygon[i] = points[i] - at;
+            uv[i] = new Vector2(points[i].X + plan.Shift * cell, first + points[i].Y - HeightAt(top, points[i].X));
+        }
+        var crest = new Node2D { Name = "Crest_" + run.X0, Position = at };
+        crest.SetMeta(CrestMeta, run.Face.Id);
+        crest.AddChild(new Polygon2D { Name = "Ribbon", Texture = texture, Polygon = polygon, UV = uv, TextureRepeat = CanvasItem.TextureRepeatEnum.Enabled });
+        return crest;
+    }
+
+    /// <summary>How far from where a mass's top comes down to the walking line its root is whole, cells at most: the
+    /// apron's top fades out under the rising ground, not at a cut.</summary>
+    private const int RootRampCells = 4;
+
+    /// <summary>The root of raised ground that is one mass with the ground under the line (<see cref="GroundFaceDef.Root"/>):
+    /// where the apron under the stretch is the face's own picture, a band along the walking line — over the seam
+    /// between the two and over that apron's sunlit top — from the stretch's west end to its east, nowhere over the
+    /// ground's own line. Where the stretch's top comes down to the walking line (a slope's foot) the band fades in
+    /// as the ground rises a metre; at a wall it starts whole (an end piece stands there).</summary>
+    private static Node2D Root(GroundFacePlan plan, FaceRun run, string logTag)
+    {
+        if (!plan.Runs.Exists(r => r.Apron && r.TopPx == null && r.Row0 == plan.Line && r.StripRow == 0 && r.X0 <= run.X0 && r.X1 >= run.X1
+                                   && r.Face.Texture == run.Face.Texture)) return null;
+        Texture2D texture = Load(run.Face.Root, run.Face.Id, logTag);
+        if (texture == null) return null;
+        float cell = MapGrid.PixelsPerCell, line = plan.Line * cell;
+        const float first = 0.5f;
+        float tall = texture.GetHeight() - 1f - first, over = Mathf.Min(run.Face.RootOverM * cell, tall);
+        int columns = run.X1 - run.X0;
+        float topAt(int i) => run.TopPx == null ? run.Row0 * cell : run.TopPx[i];
+        // how far in from each end the ground has risen a metre over the line (0: a wall stands at that end)
+        int ramp(bool west)
+        {
+            for (int i = 0; i <= columns; i++)
+                if (topAt(west ? i : columns - i) <= line - cell + 0.5f) return Mathf.Min(i, Mathf.Min(RootRampCells, columns / 2));
+            return Mathf.Min(RootRampCells, columns / 2);
+        }
+        int inWest = ramp(true), inEast = columns - ramp(false);
+        float shade(int i) => i < inWest ? i / (float)inWest : i > inEast ? (columns - i) / (float)(columns - inEast) : 1f;
+        // a point over and a point under at every column's edge; the upper one never over the ground's own line
+        var at = new Vector2(run.X0 * cell, line - over);
+        int count = columns + 1;
+        var polygon = new Vector2[count * 2];
+        var uv = new Vector2[count * 2];
+        var colors = new Color[count * 2];
+        for (int i = 0; i < count; i++)
+        {
+            int under = count * 2 - 1 - i;
+            float x = i * cell, top = Mathf.Clamp(topAt(i) + FootUnderTopPx - at.Y, 0f, over);
+            polygon[i] = new Vector2(x, top);
+            polygon[under] = new Vector2(x, tall);
+            uv[i] = new Vector2(at.X + x + (plan.Shift + RootAlong) * cell, first + top);
+            uv[under] = new Vector2(at.X + x + (plan.Shift + RootAlong) * cell, first + tall);
+            colors[i] = colors[under] = new Color(1f, 1f, 1f, shade(i));
+        }
+        // one four-sided piece per column: the outline's own points lie in a line along the bottom, and a
+        // triangulator may drop such a point with its shade
+        var pieces = new Godot.Collections.Array();
+        for (int i = 0; i + 1 < count; i++) pieces.Add(new[] { i, i + 1, count * 2 - 2 - i, count * 2 - 1 - i });
+        var root = new Node2D { Name = "Root_" + run.X0, Position = at };
+        root.SetMeta(RootMeta, run.Face.Id);
+        root.AddChild(new Polygon2D
+        {
+            Name = "Ribbon", Texture = texture, Polygon = polygon, UV = uv, VertexColors = colors, Polygons = pieces,
+            TextureRepeat = CanvasItem.TextureRepeatEnum.Enabled,
+        });
+        return root;
+    }
+
+    /// <summary>How far along its strip a root lies from the apron it covers, cells: not the same stones a metre up.</summary>
+    private const int RootAlong = 17;
+
+    /// <summary>A sloped stretch's top as points, layer px: its turns only (a point on a straight stretch is left out).</summary>
+    private static List<Vector2> TopOf(FaceRun run)
+    {
+        float cell = MapGrid.PixelsPerCell;
+        var top = new List<Vector2>();
+        for (int i = 0; i < run.TopPx.Length; i++) top.Add(new Vector2((run.X0 + i) * cell, run.TopPx[i]));
+        Thin(top);
+        return top;
+    }
+
+    /// <summary>Drops the points of a line that lie on the straight between their neighbours.</summary>
+    private static void Thin(List<Vector2> line)
+    {
+        for (int i = line.Count - 2; i > 0; i--)
+        {
+            Vector2 a = line[i - 1], b = line[i], c = line[i + 1];
+            if (Mathf.Abs((b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X)) < 0.01f * Mathf.Max(1f, c.X - a.X)) line.RemoveAt(i);
+        }
+    }
+
+    /// <summary>The height of a line of points (rising x) at x: between its points the straight, past its ends the end.</summary>
+    private static float HeightAt(List<Vector2> line, float x)
+    {
+        for (int i = 0; i + 1 < line.Count; i++)
+            if (x <= line[i + 1].X || i + 2 == line.Count)
+            {
+                Vector2 a = line[i], b = line[i + 1];
+                return b.X - a.X < 0.001f ? a.Y : a.Y + (b.Y - a.Y) * Mathf.Clamp((x - a.X) / (b.X - a.X), 0f, 1f);
+            }
+        return line.Count > 0 ? line[0].Y : 0f;
+    }
+
+    /// <summary>A line of points (rising x) held between two heights, with a point wherever it crosses one.</summary>
+    private static List<Vector2> Held(List<Vector2> line, float ceiling, float floor)
+    {
+        var held = new List<Vector2>();
+        for (int i = 0; i < line.Count; i++)
+        {
+            Vector2 a = line[i];
+            held.Add(new Vector2(a.X, Mathf.Clamp(a.Y, ceiling, floor)));
+            if (i + 1 == line.Count) break;
+            Vector2 b = line[i + 1];
+            var cuts = new List<float>();
+            foreach (float level in new[] { ceiling, floor })
+                if (float.IsFinite(level) && (a.Y - level) * (b.Y - level) < 0f) cuts.Add(a.X + (b.X - a.X) * (level - a.Y) / (b.Y - a.Y));
+            cuts.Sort();
+            foreach (float x in cuts) held.Add(new Vector2(x, Mathf.Clamp(a.Y + (b.Y - a.Y) * (x - a.X) / (b.X - a.X), ceiling, floor)));
+        }
+        return held;
+    }
+
+    /// <summary>What of a top line lies between two heights, as stretches: the line held between them, cut wherever it
+    /// comes down to the floor (nothing stands there), each stretch its turns only.</summary>
+    private static List<List<Vector2>> Under(List<Vector2> top, float ceiling, float floor)
+    {
+        List<Vector2> held = Held(top, ceiling, floor);
+        var stretches = new List<List<Vector2>>();
+        List<Vector2> open = null;
+        for (int i = 0; i + 1 < held.Count; i++)
+        {
+            if (held[i].Y >= floor - 0.01f && held[i + 1].Y >= floor - 0.01f) { open = null; continue; }
+            if (open == null) stretches.Add(open = new List<Vector2> { held[i] });
+            open.Add(held[i + 1]);
+        }
+        foreach (List<Vector2> stretch in stretches) Thin(stretch);
+        return stretches;
+    }
+
+    /// <summary>A stretch of top line closed along the floor: the outline of what stands under it.</summary>
+    private static Vector2[] Closed(List<Vector2> chain, float floor)
+    {
+        var points = new List<Vector2>(chain);
+        if (chain[^1].Y < floor - 0.01f) points.Add(new Vector2(chain[^1].X, floor));
+        if (chain[0].Y < floor - 0.01f) points.Add(new Vector2(chain[0].X, floor));
+        return points.ToArray();
     }
 
     /// <summary>The sea a strand goes down into: the pool that lies on the stretch's slope, under the walking line —
@@ -305,8 +556,9 @@ public static class GroundFace
     }
 
     /// <summary>Meta on a face's node: its face id (the checks find the faces by it); on a foot strip; on an end; on
-    /// the sea a strand lays over its sunken sand.</summary>
-    public const string FaceMeta = "ground_face", FootMeta = "ground_face_foot", EndMeta = "ground_face_end", SeaMeta = "ground_face_sea";
+    /// the sea a strand lays over its sunken sand; on the crest along a sloped top; on the root along a mass's foot.</summary>
+    public const string FaceMeta = "ground_face", FootMeta = "ground_face_foot", EndMeta = "ground_face_end", SeaMeta = "ground_face_sea",
+        CrestMeta = "ground_face_crest", RootMeta = "ground_face_root";
 
     /// <summary>The plan of the layer whose objects are being built (set by <see cref="MapVisualBuilder"/> around
     /// them): a pool's picture asks it for the ground it lies on and the sheets it takes in. Null outside that.</summary>
