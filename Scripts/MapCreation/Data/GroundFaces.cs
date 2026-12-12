@@ -30,6 +30,11 @@ public sealed class MapFrontData
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? Shift { get; set; }
 
+    /// <summary>Columns at which a raised face's end piece is not drawn (the map stands something of its own at
+    /// that corner: a stair). Null: every exposed end gets its piece.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<int> Bare { get; set; }
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement> Extra { get; set; }
 }
@@ -62,6 +67,18 @@ public sealed class GroundFaceDef
     /// shown from that ground's own surface; null: this face, from as far down as the ground starts. An open face
     /// names a solid one: a step is not a hole.</summary>
     public string Steps { get; init; }
+    /// <summary>How a tier ENDS where its terrace stops and the ground beside it is lower: pictures of the end
+    /// (a heap of boulders, a buttress), one tier tall, their straight side on the RIGHT, where they meet the face
+    /// (mirrored for an east end). Without them the face ends in a vertical cut. They are scenery behind the
+    /// fighters: they lean out over the lower ground and block nobody.</summary>
+    public string[] Ends { get; init; }
+    /// <summary>How far an end's straight side lies inside the face it ends, metres: the two overlap that much.</summary>
+    public float EndLapM { get; init; } = 0.7f;
+    /// <summary>What grows along the foot of a tier, where it stands on what is under it: a strip that repeats
+    /// sideways, so the seam is plants and not a ruled line.</summary>
+    public string Foot { get; init; }
+    /// <summary>How many cells further along the strip each tier down starts: tier under tier is another stretch.</summary>
+    public int TierStep { get; init; } = 11;
 }
 
 /// <summary>
@@ -92,15 +109,26 @@ public static class GroundFaces
         Add(new GroundFaceDef { Id = "vk.quay_stone", Texture = Vk + "vkf_quay_stone.png" });
         Add(new GroundFaceDef { Id = "vk.embank", Texture = Vk + "vkf_embank.png", Open = true, Liquid = "Water", LiquidDepthM = 3f, Steps = "vk.wall" });
         Add(new GroundFaceDef { Id = "vk.wall", Texture = Vk + "vkf_wall.png" });
-        Add(new GroundFaceDef { Id = "vk.wall_tier", Texture = Vk + "vkf_wall_tier.png", Rows = TierRows, Tier = true });
+        Add(new GroundFaceDef
+        {
+            Id = "vk.wall_tier", Texture = Vk + "vkf_wall_tier.png", Rows = TierRows, Tier = true,
+            Ends = new[] { Vk + "vkf_wall_end_a.png", Vk + "vkf_wall_end_b.png" }, Foot = Vk + "vkf_wall_foot.png",
+        });
         Add(new GroundFaceDef { Id = "vk.meadow", Texture = Vk + "vkf_meadow.png", Fx = "sway" });
-        Add(new GroundFaceDef { Id = "vk.drystone", Texture = Vk + "vkf_drystone_tier.png", Rows = TierRows, Tier = true });
+        Add(new GroundFaceDef { Id = "vk.drystone", Texture = Vk + "vkf_drystone_tier.png", Rows = TierRows, Tier = true, Foot = Vk + "vkf_rock_foot.png" });
+        // the hill's pile of boulders (v0.21.1; the owner: "why don't you use what's in the concept figure, the pile of stone?")
+        Add(new GroundFaceDef { Id = "vk.rocks", Texture = Vk + "vkf_rocks.png" });
+        Add(new GroundFaceDef
+        {
+            Id = "vk.rocks_tier", Texture = Vk + "vkf_rocks_tier.png", Rows = TierRows, Tier = true,
+            Ends = new[] { Vk + "vkf_rock_end_a.png", Vk + "vkf_rock_end_b.png" }, Foot = Vk + "vkf_rock_foot.png",
+        });
 
         ByGround["ground.vk_sand"] = ("vk.strand", null, "vk.sand");
         ByGround["ground.vkt_quay"] = ("vk.quay", "vk.wall_tier", "vk.quay_stone");      // a harbour's bed is its quay's stone
         ByGround["ground.vkc_walk"] = ("vk.embank", "vk.wall_tier", "vk.wall");
         ByGround["ground.vk_terrace"] = ("vk.wall", "vk.wall_tier", null);
-        ByGround["ground.vk_grass"] = ("vk.meadow", "vk.drystone", null);
+        ByGround["ground.vk_grass"] = ("vk.meadow", "vk.rocks_tier", null);
     }
 
     private static void Add(GroundFaceDef def) => Faces[def.Id] = def;
@@ -129,6 +157,14 @@ public readonly record struct FaceRun(GroundFaceDef Face, int X0, int X1, int Ro
     /// <summary>The liquid that stands before it (null: none), and its level, layer px.</summary>
     public string Liquid { get; init; }
     public float LiquidTopPx { get; init; } = float.NaN;
+    /// <summary>A stretch whose ground SLOPES away under the walking line (a beach going down into its sea): the
+    /// ground's height at each column boundary from X0 to X1, layer px (X1 − X0 + 1 values). The strip stays where
+    /// it is and is cut along this line. Null: the stretch's top is level, at Row0.</summary>
+    public float[] TopPx { get; init; }
+    /// <summary>A tier's ends: how many rows of its west and east end stand over lower ground beside it (0: the
+    /// end is against the map's edge, against ground as high, or the map keeps it bare).</summary>
+    public int EndWest { get; init; }
+    public int EndEast { get; init; }
 }
 
 /// <summary>The liquid that stands before a stretch of faces, as ONE box: from X0 to X1, from its level down to the
@@ -142,12 +178,15 @@ public readonly record struct LiquidSheet(string Liquid, float X0, float X1, flo
 ///
 ///   • a column's GROUND is its run of 1 × 1 ground cells standing on the layer's bottom row; its surface is that
 ///     run's top;
-///   • the WALKING LINE is the lowest surface that at least <see cref="LeastLineColumns"/> dry columns share (dry:
-///     no liquid lies on it) — or the map's own (<see cref="MapFrontData.Line"/>);
-///   • the APRON is every ground cell under that line: the land in front of the fight. A dry column whose surface
-///     is lower (a step down to the water) shows its face's <see cref="GroundFaceDef.Steps"/> from its own surface.
-///     A column under a liquid (a sea's bed, a canal's) is no front: it stays the cut the fighters swim in, and
-///     shows its ground's bed face if the kind has one;
+///   • the WALKING LINE is the lowest surface that at least <see cref="LeastLineColumns"/> dry, level columns share
+///     (dry: no liquid lies on it; level: its ground does not slope over its cells) — or the map's own
+///     (<see cref="MapFrontData.Line"/>);
+///   • the APRON is every ground cell under that line: the land in front of the fight. It FOLLOWS ITS GROUND DOWN A
+///     SLOPE: where the ground goes down without a wall (a beach into its sea; the exact line is the ground's own
+///     hidden solid), the face goes with it, cut along the slope, wet or dry. A WALL ends it (a drop between two
+///     columns): past a wall, a dry column that is lower (a step down to the water) shows its face's
+///     <see cref="GroundFaceDef.Steps"/> from its own surface, and a column under a liquid (a harbour's bed) is no
+///     front: it stays the cut the fighters swim in and shows its ground's bed face if the kind has one;
 ///   • a RISER is the ground of a column over the line, from its surface down to the line: a terrace's wall.
 ///
 /// A face covers ground cells only. Nothing here is drawn; <c>GroundFace</c> builds the pictures.
@@ -166,8 +205,27 @@ public sealed class GroundFacePlan
     public int GridW { get; private set; }
     public int GridH { get; private set; }
 
+    /// <summary>Ground that goes down by no more than this between two columns is a slope the apron follows; more is a wall.</summary>
+    public const float SlopeJoinPx = 2f;
+
     private bool[] _hidden = Array.Empty<bool>();
     private bool[] _faced = Array.Empty<bool>();
+    /// <summary>Every body of liquid on the layer, as boxes (layer px).</summary>
+    public List<(string Liquid, float X0, float X1, float Top, float Bottom)> PoolBoxes { get; private set; } = new();
+
+    private int[] _surface = Array.Empty<int>();
+    private float[] _topL = Array.Empty<float>(), _topR = Array.Empty<float>();
+
+    /// <summary>The height of the ground standing on the layer's bottom row at <paramref name="xPx"/>, layer px
+    /// (its exact line where it slopes); +∞ where no ground stands. What a pool lies on: its picture ends here.</summary>
+    public float GroundAt(float xPx)
+    {
+        float cell = MapGrid.PixelsPerCell;
+        int c = (int)Math.Floor(xPx / cell);
+        if (c < 0 || c >= _topL.Length) return float.PositiveInfinity;
+        float t = Math.Clamp(xPx / cell - c, 0f, 1f);
+        return _topL[c] + (_topR[c] - _topL[c]) * t;
+    }
 
     /// <summary>The ground cell's own art is not drawn: a face stands for it.</summary>
     public bool Hides(int x, int y) => x >= 0 && y >= 0 && x < GridW && y < GridH && _hidden[y * GridW + x];
@@ -209,37 +267,84 @@ public sealed class GroundFacePlan
         }
 
         List<(string Liquid, float X0, float X1, float Top, float Bottom)> pools = Pools(layer);
-        plan.Line = front?.Line is int given && given > 0 && given < h ? given : FindLine(surface, h, pools);
+        plan.PoolBoxes = pools;
+        plan._surface = surface;
+        plan._topL = new float[w];
+        plan._topR = new float[w];
+        for (int x = 0; x < w; x++)
+            plan._topL[x] = plan._topR[x] = surface[x] >= h ? float.PositiveInfinity : surface[x] * MapGrid.PixelsPerCell;
+        Slopes(layer, w, plan._topL, plan._topR);
+        // a column whose ground slopes over its cells is no level to stand a line on: the cells under a slope are
+        // steps nobody sees, and four of them in a row are not the map's walking line
+        var aslope = new bool[w];
+        for (int x = 0; x < w; x++)
+            aslope[x] = surface[x] < h && (Math.Abs(plan._topL[x] - surface[x] * MapGrid.PixelsPerCell) > 0.5f
+                                           || Math.Abs(plan._topR[x] - surface[x] * MapGrid.PixelsPerCell) > 0.5f);
+        plan.Line = front?.Line is int given && given > 0 && given < h ? given : FindLine(surface, h, pools, aslope);
         if (plan.Line < 0) return plan;
         int line = plan.Line;
+        float linePx = line * MapGrid.PixelsPerCell;
+
+        // which columns the apron reaches: those at the line, and those the ground goes down to without a wall
+        float under(float top) => Math.Max(top, linePx);
+        var reached = new bool[w];
+        for (int x = 0; x < w; x++) reached[x] = surface[x] <= line;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            for (int x = 0; x + 1 < w; x++)
+                if (reached[x] && !reached[x + 1] && surface[x + 1] < h && Math.Abs(under(plan._topR[x]) - under(plan._topL[x + 1])) <= SlopeJoinPx)
+                    reached[x + 1] = true;
+            for (int x = w - 1; x > 0; x--)
+                if (reached[x] && !reached[x - 1] && surface[x - 1] < h && Math.Abs(under(plan._topL[x]) - under(plan._topR[x - 1])) <= SlopeJoinPx)
+                    reached[x - 1] = true;
+        }
 
         // under the line: the apron; steps (dry ground that starts lower); beds (ground under a liquid)
-        var under = new (GroundFaceDef Face, int Start, int Skip, GroundFaceDef Water)[w];
+        var under_ = new (GroundFaceDef Face, int Start, int Skip, GroundFaceDef Water)[w];
         for (int x = 0; x < w; x++)
         {
             if (surface[x] >= h) continue;
             int start = Math.Max(line, surface[x]);
             (string apronId, _, string bedId) = GroundFaces.Of(ground[start * w + x]);
+            if (reached[x] && surface[x] > line)
+            {
+                // ground the apron follows down a slope: the face stays where it is, cut along the ground's line
+                if (GroundFaces.TryGet(Pick(front?.Apron, apronId), out GroundFaceDef sloped) && !sloped.Tier)
+                    under_[x] = (sloped, line, 0, sloped);
+                continue;
+            }
             if (surface[x] > line && IsWet(x, surface[x], pools))
             {
                 if (front?.Apron != GroundFaces.None && GroundFaces.TryGet(bedId, out GroundFaceDef bed) && !bed.Tier)
-                    under[x] = (bed, start, 0, null);
+                    under_[x] = (bed, start, 0, null);
                 continue;
             }
             if (!GroundFaces.TryGet(Pick(front?.Apron, apronId), out GroundFaceDef apron) || apron.Tier) continue;
             if (surface[x] > line && GroundFaces.TryGet(apron.Steps, out GroundFaceDef steps) && !steps.Tier)
-                under[x] = (steps, start, 0, apron);
+                under_[x] = (steps, start, 0, apron);
             else
-                under[x] = (apron, start, start - line, apron);
+                under_[x] = (apron, start, start - line, apron);
         }
         for (int x = 0; x < w;)
         {
-            var (face, start, skip, water) = under[x];
+            var (face, start, skip, water) = under_[x];
             if (face == null) { x++; continue; }
             int x0 = x;
-            while (x < w && under[x].Face == face && under[x].Start == start && under[x].Water == water) x++;
+            while (x < w && under_[x].Face == face && under_[x].Start == start && under_[x].Water == water) x++;
             int shown = Math.Max(0, Math.Min(face.Rows - skip, h - start));
             var run = new FaceRun(face, x0, x, start, shown, Apron: true) { StripRow = skip };
+            // a stretch that starts at the line may hold ground that slopes away under it: its top, boundary by boundary
+            if (start == line && skip == 0)
+            {
+                var tops = new float[x - x0 + 1];
+                bool level = true;
+                for (int i = 0; i <= x - x0; i++)
+                {
+                    tops[i] = i < x - x0 ? under(plan._topL[x0 + i]) : under(plan._topR[x - 1]);
+                    level &= Math.Abs(tops[i] - linePx) < 0.5f;
+                }
+                if (!level) run = run with { TopPx = tops };
+            }
             if (water?.Liquid != null)
                 run = run with
                 {
@@ -247,7 +352,13 @@ public sealed class GroundFacePlan
                     LiquidTopPx = Math.Max(start * MapGrid.PixelsPerCell, LiquidTop(water, x0, x, line, h, pools)),
                 };
             plan.Runs.Add(run);
-            plan.Mark(x0, x, start, face.Open ? h : start + shown, hide: true, faceRows: shown);
+            if (run.TopPx == null) plan.Mark(x0, x, start, face.Open ? h : start + shown, hide: true, faceRows: shown);
+            else
+                for (int c = x0; c < x; c++)        // a sloped stretch: each column from its own first whole cell
+                {
+                    int first = Math.Max(start, surface[c]);
+                    plan.Mark(c, c + 1, first, face.Open ? h : start + shown, hide: true, faceRows: Math.Max(0, start + shown - first));
+                }
         }
 
         // the risers: columns over the line, grouped by surface
@@ -258,7 +369,10 @@ public sealed class GroundFacePlan
             if (!GroundFaces.TryGet(id, out GroundFaceDef face) || !face.Tier) { x++; continue; }
             int x0 = x, top = surface[x];
             while (x < w && surface[x] == top && riserOf(x) == id) x++;
-            plan.Runs.Add(new FaceRun(face, x0, x, top, line - top, Apron: false));
+            // how much of each end stands over lower ground: down to the neighbour's surface, or to the line
+            int open(int col) => col < 0 || col >= w || (front?.Bare != null && front.Bare.Contains(col < x0 ? x0 : x)) ? 0
+                : Math.Clamp(Math.Min(surface[col], line) - top, 0, line - top);
+            plan.Runs.Add(new FaceRun(face, x0, x, top, line - top, Apron: false) { EndWest = open(x0 - 1), EndEast = open(x) });
             plan.Mark(x0, x, top, line, hide: true, faceRows: line - top);
         }
 
@@ -311,6 +425,49 @@ public sealed class GroundFacePlan
         }
     }
 
+    /// <summary>The exact line of ground that does not lie on the grid: a solid tagged `ground` (the hidden helper a
+    /// map builder lays under a slope, over the cells that fit wholly under it). Where one covers a column, the
+    /// column's top is its upper edge at the column's two sides.</summary>
+    private static void Slopes(MapLayerData layer, int w, float[] topL, float[] topR)
+    {
+        if (layer.Objects == null) return;
+        float cell = MapGrid.PixelsPerCell;
+        Dictionary<string, PlacedObject> index = ObjectPlacement.Index(layer);
+        foreach (PlacedObject o in layer.Objects)
+        {
+            if (o == null || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind) || !kind.Greybox) continue;
+            foreach (var (collider, _) in ObjectPlacement.WorldColliders(o, kind, index))
+            {
+                if (collider.Role != ColliderRoles.Solid || !collider.IsClosed || !collider.HasTag("ground")) continue;
+                MapPoint[] poly = collider.Outline();
+                if (poly.Length < 3) continue;
+                float x0 = poly[0].X, x1 = x0;
+                foreach (MapPoint p in poly) { x0 = Math.Min(x0, p.X); x1 = Math.Max(x1, p.X); }
+                for (int c = Math.Max(0, (int)Math.Floor(x0 / cell)); c < w && c * cell < x1; c++)
+                {
+                    float left = UpperEdge(poly, Math.Clamp(c * cell, x0 + 0.01f, x1 - 0.01f));
+                    float right = UpperEdge(poly, Math.Clamp((c + 1) * cell, x0 + 0.01f, x1 - 0.01f));
+                    if (!float.IsNaN(left)) topL[c] = Math.Min(topL[c], left);
+                    if (!float.IsNaN(right)) topR[c] = Math.Min(topR[c], right);
+                }
+            }
+        }
+    }
+
+    /// <summary>The highest point of a closed outline on the vertical line at x (NaN: the line misses it).</summary>
+    private static float UpperEdge(MapPoint[] poly, float x)
+    {
+        float best = float.NaN;
+        for (int i = 0; i < poly.Length; i++)
+        {
+            MapPoint a = poly[i], b = poly[(i + 1) % poly.Length];
+            if ((a.X - x) * (b.X - x) > 0f || Math.Abs(a.X - b.X) < 1e-4f) continue;
+            float y = a.Y + (b.Y - a.Y) * (x - a.X) / (b.X - a.X);
+            if (float.IsNaN(best) || y < best) best = y;
+        }
+        return best;
+    }
+
     /// <summary>A liquid lies on the column's surface: over the middle of the cell that stands on it.</summary>
     private static bool IsWet(int x, int surfaceRow, List<(string Liquid, float X0, float X1, float Top, float Bottom)> pools)
     {
@@ -321,14 +478,17 @@ public sealed class GroundFacePlan
         return false;
     }
 
-    /// <summary>The walking line: the lowest surface that enough dry columns share (-1: none).</summary>
-    public static int FindLine(int[] surface, int gridH, List<(string Liquid, float X0, float X1, float Top, float Bottom)> pools)
+    /// <summary>The walking line: the lowest surface that enough dry, level columns share (-1: none).
+    /// <paramref name="sloped"/>: the columns whose ground slopes over their cells (they count for no level).</summary>
+    public static int FindLine(int[] surface, int gridH, List<(string Liquid, float X0, float X1, float Top, float Bottom)> pools,
+        bool[] sloped = null)
     {
         var counts = new Dictionary<int, int>();
         for (int x = 0; x < surface.Length; x++)
         {
             int s = surface[x];
             if (s <= 0 || s >= gridH) continue;                 // no ground, or ground to the very top
+            if (sloped != null && sloped[x]) continue;
             if (IsWet(x, s, pools)) continue;
             counts[s] = counts.TryGetValue(s, out int n) ? n + 1 : 1;
         }

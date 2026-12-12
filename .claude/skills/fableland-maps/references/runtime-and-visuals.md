@@ -2,6 +2,36 @@
 
 Part of the `fableland-maps` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+
+### Ground faces: slopes, ends and the open sea — six caveats (v0.21.1, the `dynamic-water` session: the owner's review of the first foreground)
+
+- **The cells under a slope are steps nobody sees: they are not a walking line.** Symptom: on made-up ground a beach
+  whose slope's first step was four columns wide lost its walking line to that step, one row down, and the whole
+  beach became a "terrace" over it. The shipped beach escaped by luck: its first step is three columns. Rule: a
+  column whose ground slopes over its cells (a hidden `ground` solid whose upper edge is not the cell's top) counts
+  for no level (`GroundFacePlan.FindLine(…, sloped)`). Why: the rule reads levels from cells, and a slope's cells
+  are the staircase a builder lays under the slope's line.
+- **A liquid's slab over a slope reads as a tank however its bed is shaped.** Symptom: the pool's picture was shaped
+  to the sloping sand and still stood before the foreground's sea as a wedge of darker glass with a ruled top and a
+  diagonal bottom. Rule: where a strand goes under a pool the STRAND draws the sea (its own strokes over the sunken
+  sand, in front of the swimmers: `GroundFace.SeaSheet`, `over` in the shore effect) and the pool keeps only its
+  surface (`StillLiquid.Open`). Why: the cut and the front view are two languages of water; side by side the eye
+  reads their border as a pane of glass.
+- **One waterline is one only if both halves end at the same point.** Symptom: the wave's edge was eased to the
+  walking line at the shore, but the sand there has already dropped to the sea's level: the foam reached the sand's
+  top 1.6 m west of the shore and 0.6 m over the sea. Rule: the edge's mean runs to the SEA'S level
+  (`sea_m + (line − sea_m)·keep`), so it lands on the sand's line where the pool's surface begins.
+- **An end piece is one tier tall and stands at the foot of the open end.** Scaled to the whole open height, a 6 m
+  end was a heap twice as wide with boulders twice the tier's size. A taller end rises straight behind its piece, as
+  a wall behind its buttress.
+- **A band of tiers takes its stretch of the strip from its height over the line**, not from its place in its own
+  terrace. Counted per terrace, the single tier of a low terrace and the lower tier of the high one beside it showed
+  different stones, and the join between terraces showed as a vertical cut in the rock. One band, one stretch: the
+  stones run on behind the higher terrace.
+- **What stands on a sea bed stands where the bed is flat.** Objects draw in front of faces: the breakwater's west
+  boulder stood where the slope had not reached the bed, and its foot showed as a dark wedge under the sand's line.
+  The slope now ends before it (x 69; the breakwater spans 68.5..72.9).
+
 ### Ground faces — five caveats (v0.21.0, the `dynamic-water` session: the foreground under the walking line)
 
 - **Behind a face lies whatever is behind the map: a face has no clear pixel.** Symptom: a turquoise strip a third of

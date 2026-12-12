@@ -19,6 +19,8 @@ public partial class StillLiquid : Node2D
     private readonly string _liquid;
     private readonly bool _watch = true;
     private readonly System.Collections.Generic.List<Rect2> _more = new();
+    private System.Collections.Generic.List<(float X0, float X1, float BedWest, float BedEast)> _parts;
+    private bool _open;
     private readonly LiquidSurface.State _state = new();
     private ShaderMaterial _body, _light;
     private Vector2 _at;            // where this node stands in the map when it is made ready
@@ -43,6 +45,22 @@ public partial class StillLiquid : Node2D
     /// a ground face beside a pool. The boxes are drawn in one pass, so where they meet nothing shows.</summary>
     public void Also(Rect2 box) => _more.Add(box);
 
+    /// <summary>The body's own shape, in place of its box (before the node is made ready): parts side by side, each
+    /// from one x to the next, from the body's level down to a bed that may slope (its depth at its west and at its
+    /// east end, this node's space). A sea over a beach thins to nothing at the shore. The watch stays the box.</summary>
+    public void Shape(System.Collections.Generic.List<(float X0, float X1, float BedWest, float BedEast)> parts) => _parts = parts;
+
+    /// <summary>An open sea (before the node is made ready): its body is not drawn here — the strand it lies on
+    /// draws the sea over it, in its own strokes (MapCreation.gdd §1.3) — and what stays is its surface: the line,
+    /// the rings of who breaks it, the light under it. A tank's slab of water is what a beach must not end in.</summary>
+    public void Open() => _open = true;
+
+    /// <summary>Drawn as an open sea: its surface only (<see cref="Open"/>).</summary>
+    public bool IsOpen => _open;
+
+    /// <summary>The parts the body is drawn in, when it was shaped (null: its box).</summary>
+    public System.Collections.Generic.IReadOnlyList<(float X0, float X1, float BedWest, float BedEast)> Parts => _parts;
+
     public string LiquidId => _liquid;
     public Rect2 Box => _box;
     /// <summary>Every box drawn: the body's own, then those it took in.</summary>
@@ -61,6 +79,17 @@ public partial class StillLiquid : Node2D
         }
         float reach = Mathf.Max(Units.Px(HeadroomM), look.GlowShare >= GlowFrom ? Units.Px(look.GlowM) : 0f);
         Rect2 all = _box;
+        if (_parts is { Count: > 0 })
+        {
+            float x0 = _parts[0].X0, x1 = _parts[0].X1, deep = _box.Position.Y;
+            foreach (var part in _parts)
+            {
+                x0 = Mathf.Min(x0, part.X0);
+                x1 = Mathf.Max(x1, part.X1);
+                deep = Mathf.Max(deep, Mathf.Max(part.BedWest, part.BedEast));
+            }
+            all = new Rect2(x0, _box.Position.Y, x1 - x0, deep - _box.Position.Y);
+        }
         foreach (Rect2 more in _more) all = all.Merge(more);
         Rect2 area = all.Grow(reach);
         var texel = new Vector2(1f / area.Size.X, 1f / area.Size.Y);
@@ -74,8 +103,13 @@ public partial class StillLiquid : Node2D
             AddChild(Pass("Glow", area, _light));
         }
         _body = LiquidSurface.BodyMaterial(look, area.Position + _at, area.Size, texel);
+        if (_open) _body.SetShaderParameter("veil", 0f);
         AddChild(Pass("Surface", area, _body));
-        _state.AddPool(_box.Position.X + _at.X, _box.End.X + _at.X, _box.Position.Y + _at.Y, _box.End.Y + _at.Y, surface: true);
+        if (_parts is { Count: > 0 })
+            foreach (var part in _parts)        // each a hair into its neighbours, so no join shows between them
+                _state.AddPool(part.X0 - 1.5f + _at.X, part.X1 + 1.5f + _at.X, _box.Position.Y + _at.Y, part.BedWest + _at.Y, surface: true, bedEast: part.BedEast + _at.Y);
+        else
+            _state.AddPool(_box.Position.X + _at.X, _box.End.X + _at.X, _box.Position.Y + _at.Y, _box.End.Y + _at.Y, surface: true);
         foreach (Rect2 more in _more)
             _state.AddPool(more.Position.X + _at.X, more.End.X + _at.X, more.Position.Y + _at.Y, more.End.Y + _at.Y, surface: true);
         _state.Apply(_body, _light, 0f);

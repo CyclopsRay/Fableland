@@ -9,7 +9,8 @@
     "free": "copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun, no outlines",
     "base": "Each piece is seen straight from the front, like a stage flat in a side-view game, and ends below in one straight level base line.",
     "free_rules": "Each piece is complete, none cut off by the edge of the image, with wide empty margins around each; the pieces do not touch or overlap each other.",
-    "tail": "No text, no lettering, no numbers, no labels, no watermark, no border."
+    "tail": "No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "strip": "The two heaps are complete, with empty margins around them, and do not touch each other or the strip; the strip runs from the left edge of the image to the right edge."
   },
   "sheets": {
     "VKF-VK-CITY-FACE": {
@@ -83,6 +84,33 @@
       "kept": true,
       "what": "Foreground, free — the city's four: the dark leaves with oranges from the bottom-left corner, the moored rowing boat, a cluster of mooring posts, a clump of dark fan leaves with white flowers.",
       "prompt": "{row} Four separate foreground pieces {free}. Top left: the clump of big dark navy and teal leaves with ripe oranges from the bottom-left corner of the attached picture; wider than it is tall. Top right: the moored wooden rowing boat from the bottom right of the attached picture, whole, seen exactly side-on, its planks painted dull red and blue; nothing under it. Bottom left: a cluster of three weathered wooden mooring posts of different heights, a rope looped around the tallest. Bottom right: a clump of dark fan-shaped leaves with small white flowers; wider than it is tall. {base} {free_rules} {tail}"
+    },
+    "VKF-VK-HILL-ROCKS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "VKC-VK-HILL-A",
+      "layer": "Battlefield+Front",
+      "kept": true,
+      "what": "Battlefield and Front, one run, in place — the hill's pile of boulders whole as one band: a straight top of sunlit grass at the walking line, the piled boulders with grass, bushes and flowers down to the bottom of the frame, on magenta. The face of Windmill Hill (the owner, 2026-12-12: \"why don't you use what's in the concept figure, the pile of stone?\").",
+      "prompt": "Edit the attached picture: keep only the rocky hillside that the windmill stands on — its pile of big rounded grey boulders with the grass, moss, bushes and flowers growing between them — and paint it whole as one long band from the left edge of the picture to the right edge: its top is one straight level line of sunlit grass at the height where the two little fighters stand, and under that line the piled boulders go straight down to the bottom edge of the picture, big boulders resting on big boulders, the same pile all the way across and all the way down. {like} {inplace} Where the two little fighters, the path, the slopes and the dark leaves and flowers in the bottom-left corner hid it, paint boulders, grass and flowers in, continuing the pile evenly. The top edge of the band is one straight level line from edge to edge and its lightest part. Everything above that line — the windmill, the trees, the houses, the sea and the sky — is taken away. {key} {tail}"
+    },
+    "VKF-VK-HILL-ENDS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "VKC-VK-HILL-A",
+      "layer": "Front",
+      "kept": true,
+      "what": "Free — how a bank of boulders ENDS: two steep heaps (a straight vertical side where they meet the bank, stepping down boulder by boulder to the ground) and a long strip of grass, stones and flowers for the foot of a rock. They stand where a raised terrace's face would end in a vertical corner.",
+      "prompt": "{row} Three separate pieces {free}. Top left: the END of a bank of piled boulders, like the big rounded grey boulders of the hillside in the attached picture: a steep heap about as wide as it is tall; its RIGHT side is one straight vertical edge from top to bottom, as if the heap were cut there; from its flat grassy top at the right it steps down boulder by boulder to the ground at its left; moss and grass on its upper boulders, small red flowers at its foot. Top right: a second such end, the same build (the straight vertical edge on its RIGHT, stepping down to the LEFT), with different boulders and small white flowers at its foot. Bottom: a long low strip that runs the whole width of the image: tufts of grass, small stones and tiny red and white flowers, as they grow along the foot of a rock; about one twelfth of the image height. {base} {strip} {tail}"
+    },
+    "VKF-VK-WALL-ENDS": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": "VKC-VK-TOWN-B",
+      "layer": "Front",
+      "kept": true,
+      "what": "Free — how a stone terrace wall ENDS: two buttresses (a straight vertical side where they meet the wall, leaning out toward their foot) and a long strip of planting for the foot of a wall.",
+      "prompt": "{row} Three separate pieces {free}. Top left: the END of a stone terrace wall, like the sun-warmed stone walls in the attached picture: a buttress built of big corner stones, about twice as tall as it is wide; its RIGHT side is one straight vertical edge from top to bottom, as if the wall were cut there; its LEFT side leans outward toward its foot in two or three big steps of stone, so it is wider at the bottom than at the top; ivy hangs over its top, a fern grows at its foot. Top right: a second such wall end, the same build (the straight vertical edge on its RIGHT, stepping out to the LEFT), with different stones and a small bush with red flowers at its foot. Bottom: a long low strip that runs the whole width of the image: small ferns, tufts of grass and little bushes with red flowers, as planted along the foot of a wall; about one twelfth of the image height. {base} {strip} {tail}"
     }
   }
 }

@@ -82,12 +82,100 @@
   },
   "vkf_drystone_tier": {
    "sheet": "VKF-VK-DRYSTONE",
-   "what": "A dry-stone terrace wall under a fringe of grass and flowers: the tier of a raised grass terrace.",
+   "what": "A dry-stone terrace wall under a fringe of grass and flowers: a tier for a field's terrace.",
    "sizeMeters": [
     54.0,
     3.0
    ],
    "source": "VKF-VK-DRYSTONE",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rocks": {
+   "sheet": "VKF-VK-HILL-ROCKS",
+   "what": "The hill's pile of boulders under a top of sunlit grass, with grass, bushes and flowers between them, 6 m: the hill under its walking line.",
+   "sizeMeters": [
+    34.0,
+    6.0
+   ],
+   "source": "VKF-VK-HILL-ROCKS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rocks_tier": {
+   "sheet": "VKF-VK-HILL-ROCKS",
+   "what": "Its top 3 m: the tier of a raised grass terrace (the hill's shoulders and its top).",
+   "sizeMeters": [
+    34.0,
+    3.0
+   ],
+   "source": "VKF-VK-HILL-ROCKS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rock_end_a": {
+   "sheet": "VKF-VK-HILL-ENDS",
+   "what": "How a face ends: a steep heap of boulders, its straight side on the right (the side that meets the face), one tier tall.",
+   "sizeMeters": [
+    3.625,
+    3.0
+   ],
+   "source": "VKF-VK-HILL-ENDS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rock_end_b": {
+   "sheet": "VKF-VK-HILL-ENDS",
+   "what": "How a face ends: a steep heap of boulders, its straight side on the right (the side that meets the face), one tier tall.",
+   "sizeMeters": [
+    3.375,
+    3.0
+   ],
+   "source": "VKF-VK-HILL-ENDS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rock_foot": {
+   "sheet": "VKF-VK-HILL-ENDS",
+   "what": "What grows along a face's foot: grass, small stones and flowers. It repeats sideways.",
+   "sizeMeters": [
+    10.0,
+    0.75
+   ],
+   "source": "VKF-VK-HILL-ENDS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_wall_end_a": {
+   "sheet": "VKF-VK-WALL-ENDS",
+   "what": "How a face ends: a stepped stone buttress, its straight side on the right (the side that meets the face), one tier tall.",
+   "sizeMeters": [
+    3.078125,
+    3.0
+   ],
+   "source": "VKF-VK-WALL-ENDS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_wall_end_b": {
+   "sheet": "VKF-VK-WALL-ENDS",
+   "what": "How a face ends: a stepped stone buttress, its straight side on the right (the side that meets the face), one tier tall.",
+   "sizeMeters": [
+    3.203125,
+    3.0
+   ],
+   "source": "VKF-VK-WALL-ENDS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_wall_foot": {
+   "sheet": "VKF-VK-WALL-ENDS",
+   "what": "What grows along a face's foot: ferns, grass and small flowering bushes. It repeats sideways.",
+   "sizeMeters": [
+    8.0,
+    0.75
+   ],
+   "source": "VKF-VK-WALL-ENDS",
    "model": "GPT Image 2.5 Sunburst (OpenAI API)",
    "pipeline": "Tools/realm_art/vk_front.py"
   }

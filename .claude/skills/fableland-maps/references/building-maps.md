@@ -2,6 +2,23 @@
 
 Part of the `fableland-maps` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+
+### Sloping a shipped beach into its sea — four caveats (v0.21.1, the `dynamic-water` session)
+
+- **A slope's turns go on whole metres.** Symptom: a shore at x 65.5 was drawn 5 px off the ground bodies walk on.
+  The game reads a slope's line at every column boundary and draws straight between them; the collision is the exact
+  polygon. Rule: `DIP, SHORE, DEEP` are whole metres (62, 65, 69).
+- **The cells under a slope fit wholly under its line, and its hidden solid is a real polygon.** A cell's top lies at
+  or under the line's lowest point in its column (a metre a step). The solid (`slope`, tagged `ground`, not drawn)
+  needs an inside everywhere: one whose bottom edge touched its top along a stretch "crosses itself", is refused when
+  the map loads, and then there is no slope at all — give it depth, down into its cells.
+- **Sand that goes down under the line is where bodies walk.** The figures' no-go stretch (`m.tanks`) starts where
+  the dip starts, not at the water: the reef moved 0.9 m west. What stood on the old flat end moves too (a dune
+  grass, the crab nest).
+- **What was laid for the tank goes with the tank.** The near water's mirror over the old sea box mirrored the shore
+  onto a slab; an open sea is the strand's strokes. A kit piece made for a look that was then dropped is removed from
+  the art tool as well, or the set keeps a tile kind no map places.
+
 ### Laying a foreground on shipped maps — five caveats (v0.21.0, the `dynamic-water` session: ten Vanilla Kingdom maps)
 
 - **Anything placed in mid-function moves every later object's id, and a named id counts too.** Symptom: giving the

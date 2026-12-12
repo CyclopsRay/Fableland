@@ -33,7 +33,11 @@ For architecture, controls, and the file map, see `Migration.md` §0.
   harbour's water, a terrace's wall. Nothing of it is placed, so nothing a body can reach is ever
   behind it. What a map builder places before it are FIGURES on front layers; their paint stays
   under the walking line and off water a body can swim in (`ForegroundCheck`). Never dress the band
-  under a floor by hand with tiles or front-layer art.
+  under a floor by hand with tiles or front-layer art. Where parts meet (v0.21.1) the face does it too:
+  a terrace's open end gets its end piece and every tier's foot its plants (scenery behind the
+  fighters; the collision stays the block), a face follows its ground down a slope (the slope's line
+  is a hidden solid tagged `ground`, its turns on whole metres), and a pool on a strand's slope is an
+  open sea drawn by the strand, never a tank.
 
 **Collision layers** (1-based numbers; names fixed):
 `1 Player, 2 Foes, 3 Ground, 4 Platform, 5 Projectile, 6 Hazard`.

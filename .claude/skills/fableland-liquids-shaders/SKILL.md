@@ -19,6 +19,32 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### The open sea — four caveats (v0.21.1, the `dynamic-water` session: a beach that goes down into its sea)
+
+> The map side of these is in `fableland-maps` (`references/runtime-and-visuals.md`, v0.21.1).
+
+- **A node whose picture is only its effect's input must show nothing when its material is swapped.** Found by
+  reading, before any zone-6 run: `MapVisualBuilder.Restyle` (the VOID) puts one material on every `Sprite2D` and
+  `Polygon2D` of a map. The sea's sheet is a polygon of the strand's SAND strip in front of the fighters, so a
+  zone-6 beach would have laid a slab of drained sand over its swimmers. Rule: such a node carries `SelfModulate`
+  alpha 0 and its own effect takes the tint's colour only (`COLOR = vec4(col * tint_in.rgb, alpha)`); whatever
+  replaces the material then multiplies the picture by nothing. Looked at with `MapScreenshot -- --drain`. The
+  liquid passes get there another way (their texture is one clear pixel) — which is also why a map's still water is
+  not drawn at all under a whole-map look.
+
+- **One sea across two polygons is one shader, one strip and one rule for the UV.** The sheet over the sunken sand is
+  a duplicate of the strand's material with one flag (`over`), the same texture, and each point's UV is its own place
+  plus the strip's (`point + (X0 + Shift)·cell`). The strokes are computed from metres along the beach and under the
+  walking line, so they are the same on both sides of the sand's line. A second shader, or a UV that starts at the
+  sheet's own corner, draws a seam along the sand.
+- **A sheet in front of the fighters hides by its strokes, not evenly.** The pale strokes hide most (`sea_hide`), the
+  gaps between them least, and the sheet thins to nothing over 0.14 m at the sea's level: a swimmer reads through
+  it, and the pool's own moving surface line (a few px of wave and rings) never shows a gap over the sheet's
+  straight top.
+- **A body that is not drawn is a uniform, not a second look.** `veil` in the shared surface scales how much of a
+  pool's body is drawn; at 0 what is never seen through stays (the surface line, plates, the net of light, bubbles,
+  glints). The pool, its watch on the physics and its rings are untouched: only `StillLiquid.Open` knows.
+
 ### The strand: painted foam on a computed edge — three caveats (v0.21.0, the `dynamic-water` session)
 
 - **Lay a painted strip along a computed line by where its paint lies in its picture.** Symptom: the foam floated a

@@ -22,7 +22,11 @@ using Fableland.MapCreation.Runtime;
 /// `--film=N` also films the opening screen: N frames, every `--every=K`th saved as
 /// `&lt;map&gt;_film_0001.png` … (a map's living parts: its water, its clouds). Run it with Godot's
 /// `--fixed-fps 60`, so a frame is a sixtieth of a second whatever a save costs (caveat v0.15.6).
-/// With `--pan` the film's camera travels the map's floor from west to east (the foreground's parallax).
+/// With `--pan` the film's camera travels the map's floor from west to east (the foreground's parallax);
+/// `--from=far` films another of the views instead of the opening screen. `--hero=x,y` stands the protagonist
+/// at that place instead of the spawn (metres from the battlefield's top left: a body in a map's water).
+/// `--drain` swaps every piece of the map's art to one plain grey material, as a whole-map look does
+/// (`MapVisualBuilder.Restyle`: the VOID): what a map shows when its own effects are taken away.
 /// </summary>
 public partial class MapScreenshot : Node2D
 {
@@ -41,6 +45,15 @@ public partial class MapScreenshot : Node2D
             else if (arg.StartsWith("--film=")) int.TryParse(arg.Substring("--film=".Length), out _film);
             else if (arg.StartsWith("--every=")) int.TryParse(arg.Substring("--every=".Length), out _every);
             else if (arg == "--pan") _pan = true;
+            else if (arg.StartsWith("--from=")) _from = arg.Substring("--from=".Length);
+            else if (arg == "--drain") _drain = true;
+            else if (arg.StartsWith("--hero="))
+            {
+                string[] at = arg.Substring("--hero=".Length).Split(',');
+                if (at.Length == 2 && float.TryParse(at[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hx)
+                    && float.TryParse(at[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hy))
+                    _hero = new Vector2(hx, hy) * MapGrid.PixelsPerCell;
+            }
         }
         if (string.IsNullOrWhiteSpace(outDir))
         {
@@ -76,6 +89,9 @@ public partial class MapScreenshot : Node2D
 
     private int _film, _every = 4;
     private bool _pan;
+    private string _from;
+    private bool _drain;
+    private Vector2? _hero;
 
     private async System.Threading.Tasks.Task<int> Capture(MapDocument doc, string name, string outDir)
     {
@@ -97,6 +113,11 @@ public partial class MapScreenshot : Node2D
 
         Vector2 spawn = build.CharacterSpawns.Count > 0 ? build.CharacterSpawns[0] : size * 0.5f;
         build.AnchorParallax(spawn);
+        if (_drain)
+            MapVisualBuilder.Restyle(build.ParallaxLayers, new ShaderMaterial
+            {
+                Shader = new Shader { Code = "shader_type canvas_item; void fragment() { COLOR.rgb = vec3(dot(COLOR.rgb, vec3(0.299, 0.587, 0.114))); }" },
+            });
 
         var camera = new Camera2D
         {
@@ -111,7 +132,7 @@ public partial class MapScreenshot : Node2D
         if (ResourceLoader.Load<PackedScene>(CharacterScene)?.Instantiate() is Node2D hero)
         {
             hero.ProcessMode = ProcessModeEnum.Disabled;
-            hero.Position = spawn;
+            hero.Position = _hero ?? spawn;
             AddChild(hero);
             if (hero.GetNodeOrNull<Camera2D>("Camera2D") is Camera2D heroCamera) heroCamera.Enabled = false;
             camera.MakeCurrent();
@@ -144,7 +165,7 @@ public partial class MapScreenshot : Node2D
         // its east (what slides past what: the far layers, the foreground)
         if (_film > 0)
         {
-            camera.GlobalPosition = spawn;
+            camera.GlobalPosition = views.Find(v => v.Tag == _from) is { Tag: not null } view ? view.At : spawn;
             camera.ResetSmoothing();
             int saved = 0;
             for (int frame = 0; frame < _film; frame++)

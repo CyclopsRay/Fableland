@@ -2,6 +2,22 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+
+### Made-up ground at a rule's edge finds what the shipped maps pass by luck; three small traps (v0.21.1, `ForegroundCheck`)
+
+- **Probe a rule at its numbers, not only on shipped maps.** The walking line is "the lowest level four dry columns
+  share". The shipped beach's slope has a first step three columns wide, so every check on it passed; the probe on
+  made-up ground used four, and the line fell onto the hidden step (the maps skill has the fix, v0.21.1). Write the
+  probe with the rule's own threshold in it.
+- **An unset shader parameter reads back as Nil, and `Nil.AsSingle()` is 0.** "The veil is 0" must ask for the type
+  as well (`VariantType == Variant.Type.Float`), and "nothing veils it" is `Variant.Type.Nil`; otherwise the mutant
+  that never sets the parameter survives.
+- **`Mathf.IsEqualApprox` is relative (about a millionth of the value).** A height read 0.01 px inside a polygon's
+  corner is "not equal" to 640. Compare pixels with a tolerance the check names (0.05 px).
+- **A mutation run rewrites source files and writes them back.** While it runs, edit nothing it touches (the docs are
+  safe): its restore would undo the edit, or the edit would be tested as part of a mutant. Twenty-six mutants for
+  this revision (twenty-one code changes, three edited map files, two repainted pictures), all killed.
+
 ### A check written for a rule finds the rule's breaches the day it is written; a headless check reads pictures as files (v0.21.0, `ForegroundCheck`)
 
 - The foreground's check failed on its first run on three real things nobody had seen in the captures: a clear top

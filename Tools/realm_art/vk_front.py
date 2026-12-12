@@ -267,7 +267,9 @@ def faces(src: Path) -> dict:
     has no clear pixel; an open one (the quay, the bridge) has none in its top rows, where the fighters stand."""
     out = _faces(src)
     opens = {"vkf_quay", "vkf_embank"}
-    return {stem: (solid(img, 6) if stem in opens else solid(img), meta) for stem, (img, meta) in out.items()}
+    out = {stem: (solid(img, 6) if stem in opens else solid(img), meta) for stem, (img, meta) in out.items()}
+    out.update(ends(src))           # ends and feet are cut-outs: clear around their paint
+    return out
 
 
 def _faces(src: Path) -> dict:
@@ -324,7 +326,63 @@ def _faces(src: Path) -> dict:
                               "toward the viewer."))
 
     out["vkf_drystone_tier"] = (drystone(src), dict(sheet="VKF-VK-DRYSTONE", what="A dry-stone terrace wall under a fringe of "
-                                                    "grass and flowers: the tier of a raised grass terrace."))
+                                                    "grass and flowers: a tier for a field's terrace."))
+
+    rocks = V.magenta(src, "VKF-VK-HILL-ROCKS")
+    strip = periodic(band(rocks, top_line(rocks[..., 3])), seed=615)
+    out["vkf_rocks"] = (strip, dict(sheet="VKF-VK-HILL-ROCKS", what="The hill's pile of boulders under a top of sunlit grass, with "
+                                    "grass, bushes and flowers between them, 6 m: the hill under its walking line."))
+    out["vkf_rocks_tier"] = (strip[:int(TIER_M * PX)].copy(),
+                             dict(sheet="VKF-VK-HILL-ROCKS", what="Its top 3 m: the tier of a raised grass terrace (the hill's "
+                                  "shoulders and its top)."))
+    return out
+
+
+# ------------------------------------------------------------------ ends and feet
+
+# How a raised terrace's face ENDS, and what grows along its FOOT (v0.21.1; the owner, 2026-12-12: "the connection
+# between different parts are verticle corners, which is not nature"). sheet -> (stem of its two ends, of its foot)
+ENDS = {
+    "VKF-VK-HILL-ENDS": ("vkf_rock_end", "vkf_rock_foot", "a steep heap of boulders", "grass, small stones and flowers"),
+    "VKF-VK-WALL-ENDS": ("vkf_wall_end", "vkf_wall_foot", "a stepped stone buttress", "ferns, grass and small flowering bushes"),
+}
+FOOT_M = 0.75            # a foot strip's height
+
+
+def ends(src: Path) -> dict:
+    """The end pieces and foot strips as (image, notes). An END is cut whole and scaled to one tier (3 m): its
+    straight vertical side is its RIGHT edge, where it meets the face (the game mirrors it for an east end). A
+    FOOT strip is scaled to FOOT_M and made to repeat: it lies along the seam where a face stands on what is
+    under it, so that seam is plants, not a ruled line."""
+    out = {}
+    for sheet_id, (end_stem, foot_stem, end_what, foot_what) in ENDS.items():
+        sheet = A_rgba(src / f"{sheet_id}.png")
+        alpha = sheet[..., 3] > 0.08
+        h = sheet.shape[0]
+        rows = solid_runs(~alpha.any(axis=1), 4)
+        gaps = [g for g in rows if g[0] > h // 4 and g[1] < h - 8]
+        y_split = sum(max(gaps, key=lambda g: g[1] - g[0])) // 2          # between the two heaps and the strip
+        top, bottom = sheet[:y_split], sheet[y_split:]
+        cols = (top[..., 3] > 0.08).any(axis=0)
+        xs = np.nonzero(cols)[0]
+        inner = [g for g in solid_runs(~cols, 4) if g[0] > xs.min() and g[1] < xs.max()]
+        x_split = sum(max(inner, key=lambda g: g[1] - g[0])) // 2
+        for letter, part in (("a", top[:, :x_split]), ("b", top[:, x_split:])):
+            box = C.alpha_bbox(part, 20.0 / 255.0)
+            cut = part[box[1]:box[3], box[0]:box[2]]
+            scale = TIER_M * PX / cut.shape[0]
+            img = np.clip(C.resize(cut, int(round(cut.shape[1] * scale)), int(TIER_M * PX)), 0.0, 1.0)
+            out[f"{end_stem}_{letter}"] = (img, dict(sheet=sheet_id, what=f"How a face ends: {end_what}, its straight side on "
+                                                     "the right (the side that meets the face), one tier tall."))
+        box = C.alpha_bbox(bottom, 20.0 / 255.0)
+        cut = bottom[box[1]:box[3], box[0]:box[2]]
+        scale = FOOT_M * PX / cut.shape[0]
+        strip = np.clip(C.resize(cut, int(round(cut.shape[1] * scale)), int(round(FOOT_M * PX))), 0.0, 1.0)
+        over = int(1.0 * PX)
+        period = strip.shape[1] - over
+        period -= period % PX
+        out[foot_stem] = (A.wrap(strip, period, over, seed=617, hard_from=0),
+                          dict(sheet=sheet_id, what=f"What grows along a face's foot: {foot_what}. It repeats sideways."))
     return out
 
 

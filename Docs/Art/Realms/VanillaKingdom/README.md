@@ -90,6 +90,9 @@ change those and run the tool; do not edit this page by hand.
 | [`components/VKF-VK-TERRACE-FACE.jpg`](components/VKF-VK-TERRACE-FACE.jpg) | `VKF-VK-TERRACE-FACE` | Battlefield and Front, one run, in place — the hillside town's terrace wall whole: its pale top (split off by code at the walking line) and its face of sun-warmed stone down to the bottom of the frame, on magenta. The face of `ground.vk_terrace`, and the tiers of every raised terrace. | `VKC-VK-TOWN-B` | GPT Image 2.5 Sunburst | yes |
 | [`components/VKF-VK-CITY-FIGS.jpg`](components/VKF-VK-CITY-FIGS.jpg) | `VKF-VK-CITY-FIGS` | Foreground, free — the city's four: the dark leaves with oranges from the bottom-left corner, the moored rowing boat, a cluster of mooring posts, a clump of dark fan leaves with white flowers. | `VKC-VK-CITY-A` | GPT Image 2.5 Sunburst | yes |
 | [`components/VKF-VK-GARDEN-FIGS.jpg`](components/VKF-VK-GARDEN-FIGS.jpg) | `VKF-VK-GARDEN-FIGS` | Foreground, free — the garden's four: the two rose bushes from the bottom corners, a stone urn of flowers, a long clipped box hedge. | `VKC-VK-GARDEN-A` | GPT Image 2.5 Sunburst | yes |
+| [`components/VKF-VK-HILL-ROCKS.jpg`](components/VKF-VK-HILL-ROCKS.jpg) | `VKF-VK-HILL-ROCKS` | Battlefield and Front, one run, in place — the hill's pile of boulders whole as one band: a straight top of sunlit grass at the walking line, the piled boulders with grass, bushes and flowers down to the bottom of the frame, on magenta. The face of Windmill Hill (the owner, 2026-12-12: "why don't you use what's in the concept figure, the pile of stone?"). | `VKC-VK-HILL-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/VKF-VK-HILL-ENDS.jpg`](components/VKF-VK-HILL-ENDS.jpg) | `VKF-VK-HILL-ENDS` | Free — how a bank of boulders ENDS: two steep heaps (a straight vertical side where they meet the bank, stepping down boulder by boulder to the ground) and a long strip of grass, stones and flowers for the foot of a rock. They stand where a raised terrace's face would end in a vertical corner. | `VKC-VK-HILL-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/VKF-VK-WALL-ENDS.jpg`](components/VKF-VK-WALL-ENDS.jpg) | `VKF-VK-WALL-ENDS` | Free — how a stone terrace wall ENDS: two buttresses (a straight vertical side where they meet the wall, leaning out toward their foot) and a long strip of planting for the foot of a wall. | `VKC-VK-TOWN-B` | GPT Image 2.5 Sunburst | for review |
 
 ## The backdrop's layer set
 
@@ -144,7 +147,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-94 images generated for this realm since the pick, 1720 credits and $0.50 on OpenAI's API. Every prompt as typed, the model, the day and
+97 images generated for this realm since the pick, 1720 credits and $0.68 on OpenAI's API. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

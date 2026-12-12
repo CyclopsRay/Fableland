@@ -194,6 +194,7 @@ def new_map(map_id, name, band, w, h, bottom, crab, gull, area, spawn, front=Fal
                   goals=("boss",) if boss else ALL_GOALS, hardship=(4,) if boss else (), crab=crab, seagull=gull)
     m.area, m.spawn_at, m.front_set = area, spawn, front
     m.figures, m.waters, m.tanks = [], [], []   # the foreground (lay_figures); the waters a body can swim in, (x0, x1)
+    m.slopes = []                               # exact slopes over stepped terrain (`slope`), laid when the map is done
     lay_backdrop(m, area, spawn)
     if far:
         far(m)
@@ -275,6 +276,16 @@ def near_water(m, x0, x1, surface):
         m.place(MIRROR, round(x0 + step * (i + 0.5), 3), surface + MIRROR_LINE - 4.0, layer=layer)
 
 
+def slope(m, pts):
+    """The exact line of ground that goes down between whole cells — a beach into its sea — over terrain laid as
+    steps under it: a hidden solid whose upper edge is the line ([[x, h], ...], a closed outline, metres), tagged
+    `ground`. Bodies walk the slope, and the game cuts the ground's face along it (`GroundFacePlan`: a face
+    follows its ground down a slope). Its turns go on whole metres (the game reads the line at every column's
+    edge), the cells under it fit wholly under the line, and the outline is a real polygon with depth (one whose
+    bottom touches its top is refused when the map loads). Laid when the map is done, so no object's id moves."""
+    m.slopes.append(pts)
+
+
 def water_front(m, x0, x1, surface, foam=True, align="west"):
     """The water before a quay or a bridge, from x0 to x1 at h `surface` (the level the game lays its
     liquid at: the map's pool, else the face's own depth): the screen's mirror in whole 8 m pieces, so
@@ -329,6 +340,8 @@ def figure(m, tile, x, base=None, top=None, flip=False, near=False, wet=False):
 def lay_figures(m):
     """The figures that stand in the water (on the battlefield, under the water's sheet), the water fronts'
     mirrors, then their foam lines and the other figures: Front (parallax 1), then Foreground (parallax 1.2)."""
+    for pts in m.slopes:
+        m.grey("solid", pts=pts, tags=["ground"], props=HIDDEN)
     if not (m.figures or m.waters):
         return
     tiles = mapkit.preview.load_tiles()
@@ -419,14 +432,20 @@ def s1_sunset_beach():
     m = new_map("vk_sunset_beach", "Sunset Beach", "sea-level", 72, 31, -6, crab=60, gull=40,
                 area="Beach", spawn=(11, 0))
 
-    # The beach: sand at h 0 to the waterline (x 63), then the shelf under the sea, one metre a step.
-    ground(m, "ground.vk_sand", [[0, 0], [63, 0], [63, -1], [65, -1], [65, -2], [67, -2], [67, -3], [72, -3]])
-    # The sea: the backdrop paints it; a hidden volume makes it swimmable, foam marks its edge and
-    # the near water (on a front layer) mirrors the shore over the shelf.
-    m.grey("water", rect=[63, -3, 72, -0.8], tags=["water", "sea"], props=WATER)
-    for i, x in enumerate((64.6, 69.4)):
-        m.place(f"deco.vkt_foam_strip_{i + 1}", x, -1.55)
-    near_water(m, 63, 71, -0.8)
+    # The beach: sand at h 0 to x 62, then it goes DOWN INTO THE SEA, gently to the shore (x 65, where it meets the
+    # sea's level, h -0.8) and steeper under the water to the sea bed (h -3 at x 69) — not a tank (the owner,
+    # 2026-12-12: "the water level gradually drop into the sea in a slope, rather than current water tank"). The
+    # terrain under the slope is cells, a metre a step; the exact line is `slope`'s, its turns on whole metres
+    # (the game reads the line column by column).
+    SEA, DIP, SHORE, DEEP = -0.8, 62, 65, 69
+    ground(m, "ground.vk_sand", [[0, 0], [DIP, 0], [DIP, -1], [SHORE, -1], [SHORE, -2], [67, -2], [67, -3], [72, -3]])
+    slope(m, [[DIP, 0], [SHORE, SEA], [DEEP, -3], [DIP, -3]])
+    # The sea: a hidden volume makes it swimmable. The game draws it as the strand's own sea (a pool on a strand's
+    # slope: the wave's edge sweeps up to the shore and the sea lies over the sunken sand); foam lies on its
+    # surface from the shore out.
+    m.grey("water", rect=[63, -3, 72, SEA], tags=["water", "sea"], props=WATER)
+    for i, x in enumerate((SHORE + 3.0, 70.2)):
+        m.place(f"deco.vkt_foam_strip_{i + 1}", x, round(SEA + FOAM_BASE - 2.0, 3))
 
     # West: the dune rocks seal the west end; sandcastle A in front of them.
     m.place("vk.rocks_shore", 1.6, 0)
@@ -449,7 +468,7 @@ def s1_sunset_beach():
     m.place("vk.beach_umbrella", 51.5, 0, flip=True, oid="umbrella_2")
     m.place("vk.sun_lounger", 55.3, 0, oid="lounger_3")
     m.place("vk.palm_coconut_lean_r_b", 59.95, 0, oid="palm_c")
-    m.place("vk.beach_grass", 61.6, 0)
+    m.place("vk.beach_grass", 61.1, 0)
     # East: the breakwater stands on the seabed and closes the sea.
     m.place("vk.breakwater", 70.7, -3)
 
@@ -465,7 +484,7 @@ def s1_sunset_beach():
     m.marker("respawn", 41.5, 0)
     m.marker("nest", 19.0, 0, foe="crab")
     m.marker("nest", 33.0, 0, foe="crab")
-    m.marker("nest", 62.3, 0, foe="crab")          # crabs walk up out of the sea
+    m.marker("nest", 61.5, 0, foe="crab")          # crabs walk up out of the sea
     m.marker("nest", 12.0, 20, foe="gull")
     m.marker("nest", 60.0, 20, foe="gull")
     # Claim: the tower roof, lounger 1, palm A's crown top, sandcastle B's top, above cloud 3.
@@ -489,11 +508,11 @@ def s1_sunset_beach():
     cloud_zones(m, (4, 35, 16, 21), (37, 68, 16, 21))
     # The foreground. The strand is the sand's own face (the game draws it, with its wave). On it lie dune
     # grass and driftwood; the reef and its surf close the beach before the sea; dark boulders stand nearer.
-    m.tanks = [(63, 72)]
+    m.tanks = [(DIP, 72)]       # no figure before the sand that goes down, nor before the sea: bodies are there
     figure(m, "deco.vkf_dune_grass", 3.4, base=-2.0)
     figure(m, "deco.vkf_driftwood", 25.0, base=-1.9)
     figure(m, "deco.vkf_dune_grass", 45.0, base=-2.1, flip=True)
-    figure(m, "deco.vkf_beach_reef", 57.3, base=-3.8)
+    figure(m, "deco.vkf_beach_reef", 56.4, base=-3.8)
     figure(m, "deco.vkf_beach_boulders", 5.0, base=-6.3, near=True)
     figure(m, "deco.vkf_beach_boulders", 36.5, base=-6.6, near=True, flip=True)
     return done(m)
@@ -545,11 +564,13 @@ def h1_windmill_hill():
     at_socket(m, "goal", "vk.hay_cart", 42.5, 3, "destroy", flip=True, for_=("destroy",), dh=0.17)
     # Clear of the sails' circle: over each pine (crowns 13 m) and up to the cap's height.
     cloud_zones(m, (1, 15, 14, 21), (1, 15, 24, 30), (41, 55, 14, 21), (41, 55, 24, 30))
-    # The foreground: the meadow under the hill and the dry-stone tiers are the grass's own faces; before them,
-    # as the concept frames the hill, dark leaves in the corners and the hillside's boulders.
+    # The foreground: the hill is the concept's pile of boulders — its tiers the grass's own face (boulders under
+    # a top of sunlit grass, a heap of boulders at every end, plants along every foot), and under the walking
+    # line the map asks for the same pile, 6 m of it (the owner, 2026-12-12: "why don't you use what's in the
+    # concept figure, the pile of stone?"). Before it, as the concept frames the hill, dark leaves in the corners.
+    m.front = {"Apron": "vk.rocks", "Shift": 5}
     figure(m, "deco.vkf_hibiscus", 4.6, base=-6.3, near=True)
-    figure(m, "deco.vkf_boulders_three", 21.0, base=-6.3, near=True)
-    figure(m, "deco.vkf_boulder_moss", 36.0, base=-6.2, near=True, flip=True)
+    figure(m, "deco.vkf_white_bush", 27.5, base=-6.1, near=True)
     figure(m, "deco.vkf_white_leaves", 52.0, base=-6.3, near=True, flip=True)
     return done(m)
 

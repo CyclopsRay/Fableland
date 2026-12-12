@@ -141,12 +141,13 @@ void fragment() {
     /// <summary>Gives a ground face's strip its living material (`GroundFaceDef.Fx`, the same `name key=value …` a
     /// tile's prop takes; a value that starts with `res://` is a picture). <paramref name="stripMeters"/> is the
     /// strip's size: a face's effect draws in metres along it.</summary>
-    public static void ApplySpec(Sprite2D sprite, string spec, Vector2 stripMeters)
+    public static ShaderMaterial ApplySpec(CanvasItem strip, string spec, Vector2 stripMeters)
     {
         ShaderMaterial material = MaterialOf(spec);
-        if (sprite == null || material == null) return;
+        if (strip == null || material == null) return null;
         material.SetShaderParameter(StripSetting, stripMeters);
-        sprite.Material = material;
+        strip.Material = material;
+        return material;
     }
 
     private static ShaderMaterial MaterialOf(string spec)
@@ -217,10 +218,17 @@ void fragment() {
             if (kind == Ocean && !(args.ContainsKey("top") && args.ContainsKey("sun")))
                 failures.Add($"{def.Id}: the generated sea needs 'top' (the horizon) and 'sun' (the sun's place across the plate)");
         }
+        // what the ground face tells a strand whose sand goes down into a sea (`GroundFace.TellDip`, `SeaSheet`)
+        foreach (string told in new[] { "dip_x", "dip_y", "sea_m", "shore_x", "over", "sea_hide" })
+            if (uniforms.TryGetValue(Shore, out HashSet<string> shore) && shore.Count > 0 && !shore.Contains(told))
+                failures.Add($"the '{Shore}' effect has no '{told}' (the ground face sets it where a beach goes down into its sea)");
         // every ground face has its strip, and one that lives names a kind and only settings that kind has
         foreach (GroundFaceDef face in GroundFaces.All)
         {
             if (!ResourceLoader.Exists(face.Texture)) failures.Add($"ground face {face.Id}: no picture at {face.Texture}");
+            foreach (string end in face.Ends ?? System.Array.Empty<string>())
+                if (!ResourceLoader.Exists(end)) failures.Add($"ground face {face.Id}: no end piece at {end}");
+            if (face.Foot != null && !ResourceLoader.Exists(face.Foot)) failures.Add($"ground face {face.Id}: no foot strip at {face.Foot}");
             if (string.IsNullOrWhiteSpace(face.Fx)) continue;
             string kind = Parse(face.Fx, out Dictionary<string, string> args);
             if (kind == null || !uniforms.TryGetValue(kind, out HashSet<string> declared))

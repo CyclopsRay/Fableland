@@ -184,7 +184,9 @@ public static class MapObjectArt
                 hi = new Vector2(Mathf.Max(hi.X, p.X), Mathf.Max(hi.Y, p.Y));
             }
             var still = new Fableland.Presentation.Liquids.StillLiquid(liquid, new Rect2(lo, hi - lo));
-            // the water before a ground face beside this pool is this pool's too: one sheet (MapCreation.gdd §1.3)
+            // the pool's picture ends at the ground it lies on, and the water before a ground face beside it is this
+            // pool's too: one sheet (MapCreation.gdd §1.3, Liquids.gdd §8.4)
+            GroundFace.Bed(still, new Rect2(lo, hi - lo), host.Position);
             GroundFace.Join(still, liquid, new Rect2(lo, hi - lo), host.Position);
             host.AddChild(still);
             any = true;

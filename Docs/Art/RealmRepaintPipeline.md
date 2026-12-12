@@ -476,6 +476,19 @@ draw extra figures … well designed and beautiful, same to the concept style". 
   several things (three mooring posts). Each piece is sized by its paint's width against a 2 m fighter and stood on
   the bottom edge of a canvas of whole even metres; its paint's box goes into the set's `backdrop.json` (`artBox`),
   which is what the map builder stands it by.
+- **The hill's pile of boulders, end pieces and foot strips** (v0.21.1, three more sheets, $0.18; the owner: "why
+  don't you use what's in the concept figure, the pile of stone?"). The pile is one more in-place run of the hill's
+  concept ("keep only the rocky hillside that the windmill stands on … paint it whole as one long band … its top
+  is one straight level line of sunlit grass … big boulders resting on big boulders, the same pile all the way
+  across and all the way down"): its 6 m are the face under the line, its top 3 m the tier. How a face ENDS is a
+  free sheet of three pieces per kind of face: "the END of a bank of piled boulders … its RIGHT side is one
+  straight vertical edge from top to bottom, as if the heap were cut there; from its flat grassy top at the right
+  it steps down boulder by boulder to the ground at its left", a second such end, and "a long strip" of what grows
+  at its foot. Code splits the sheet (the two ends over the strip, at the emptiest band of rows; the ends at the
+  widest gap), scales an end to one tier (3 m) and the strip to 0.75 m, and makes the strip repeat. The straight
+  side must be the RIGHT one on both: the game mirrors an end for an east end. ForegroundCheck holds an end to a
+  tier's height, paint along its right side and nothing at its far top (a heap, not a block), and a foot strip to
+  a broken top (plants, not a band).
 - **A living face** is a shader over the painted strip (`WaterFx` shore, `WaterFx.Shore.cs`), worked out in a
   harness outside the build over a real frame of the map, then moved into its C# string. Its foam is the realm's
   PAINTED foam strip, laid along each wave's edge: painted where it can be, computed where it must move. One pass

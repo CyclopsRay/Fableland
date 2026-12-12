@@ -9,6 +9,32 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.21.1** — **Where parts meet: the hill's pile of boulders, softened ends, a beach that goes down into its sea**
+  (2026-12-12; the `dynamic-water` session, on the v0.20 branch; not merged, not pushed).
+  - **The owner, on v0.21.0:** "Take the windmill for example why don't you use what's in the concept figure, the
+    pile of stone? … the connection between different parts are verticle corners, which is not nature. I understand
+    that when putting those blocks we put block by block, but is there anyway to make the transition more natural?
+    Also the beach, the right side is just sea and it should be performed like the water front and then the water
+    level gradually drop into the sea in a slope, rather than current water tank."
+  - **The hill:** raised grass ground is the concept's pile of boulders in 3 m tiers (`vk.rocks_tier`), and Windmill
+    Hill stands on the same pile under its walking line (`vk.rocks`, the map's `Front`). Three more sheets, $0.18.
+  - **Ends and seams:** a tier's open end gets an end piece (a heap of boulders; a buttress on the terrace walls of
+    the Bell Terraces and the Royal Garden), one tier tall, at the end's foot, lapping into its face, mirrored for
+    an east end — scenery behind the fighters, the collision stays the block. A strip of plants lies along every
+    tier's foot. Each band of tiers shows its own stretch of the strip, the same from terrace to terrace
+    (`GroundFaceDef.Ends`, `EndLapM`, `Foot`, `TierStep`; a map's `Front.Bare`).
+  - **Slopes:** a face follows its ground down a slope under the line, cut along the slope's line (a hidden solid
+    tagged `ground`; `FaceRun.TopPx`); a wall still ends it. The hidden steps under a slope no longer count for the
+    walking line (found by the check's made-up ground: the shipped beach passed by one column).
+  - **The open sea:** Sunset Beach's sand goes down from x 62, meets the sea at x 65 and reaches the sea bed at x 69.
+    The wave's edge sweeps up the sand to the shore; from there the strand's own sea lies over the sunken sand, in
+    front of the swimmers (`GroundFace.SeaOf`, `SeaSheet`; `over`, `sea_hide`, `dip_x`, `dip_y`, `sea_m`, `shore_x`
+    in the shore effect), and the pool keeps only its surface (`StillLiquid.Open`, `veil`). A still liquid's picture
+    is shaped to its bed (`StillLiquid.Shape`, `beds`).
+  - **Tools:** `ForegroundCheck -- --plans` prints every map's plan; `MapScreenshot` films another view (`--from`),
+    stands the protagonist anywhere (`--hero`) and shows a map as a whole-map look leaves it (`--drain`).
+  - **Checks:** ForegroundCheck 474 (26 more mutants, all killed); the full suite's numbers are in `HANDOFF.md` §0.
+  - **Not built:** a slope over the walking line (a ramp up to a terrace), a beach whose sea lies west.
 - **0.21.0** — **The foreground: under the walking line the ground shows its face, on all ten Vanilla Kingdom maps**
   (2026-12-12; the `dynamic-water` session, on the v0.20 branch; not merged, not pushed).
   - **The owner:** "In the front view we see the sea wave on the beach which is very beautiful … I still want to start

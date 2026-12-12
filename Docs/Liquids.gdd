@@ -333,8 +333,19 @@ there: the ground behind it is solid).
 - The near water's mirror lies on the sheet as it does over a basin (`water_front` in the map builder): the wall,
   the stalls and the fighters are mirrored before the quay.
 
-The beach is not this: its water is the strand's own wave (`WaterFx` shore), a ground seen from the sea side; its
-sea stays the cut-away pool at its east end, and the reef closes the join.
+The beach is not this: its water is the strand's own wave (`WaterFx` shore), a ground seen from the sea side.
+
+**A pool shaped to its bed (v0.21.1).** A still liquid's picture ends at the ground under it, column by column
+(`GroundFace.Bed` → `StillLiquid.Shape`: parts side by side, each with a bed that may slope; `beds` in the shared
+surface): a sea over a sloping beach thins to nothing at its shore, and a stepped bed is not painted over. Without
+ground under it, or with a bed too broken for the pass (more than eight parts), the box is the picture.
+
+**An open sea (v0.21.1; the owner, 2026-12-12: "rather than current water tank").** A pool that lies on a STRAND's
+slope is not drawn as a cut at all (`MapCreation.gdd` §1.3): the strand draws the sea — its own strokes laid over
+the sunken sand, in front of the swimmers — and the pool's picture leaves its body out (`StillLiquid.Open`; `veil`
+0 in the shared surface: only what is never seen through is drawn). What stays is the surface: its line, the rings
+of who breaks it, the net of light under it. The pool still does everything a pool does; only its look is another's.
+A harbour, a canal and the Liquid Lab's basins stay cuts.
 
 ## 9. Budgets (T40)
 

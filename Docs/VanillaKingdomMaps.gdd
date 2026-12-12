@@ -57,7 +57,10 @@ protect, destroy, slaughter) and every hardship level; the boss maps serve `boss
   strand with its wave, the quay over the harbour's water, the city's bridge, a terrace's wall, the
   meadow), drawn by the game on solid ground only; the builder adds figures before it (`figure`): a boat,
   mooring posts, driftwood, dark leaves with flowers and fruit, boulders. Nothing of it is painted over
-  the floor's line or over water a body can go into (`ForegroundCheck`).
+  the floor's line or over water a body can go into (`ForegroundCheck`). Where parts meet nothing is a
+  vertical corner (v0.21.1): a raised terrace's face ends in a heap of boulders or a buttress (scenery
+  behind the fighters; the terrace's end is still a wall to climb), plants grow along every seam, and
+  the beach goes down into its sea.
 - **Foes.** Crabs walk, patrol and turn at walls; gulls fly at a fixed height set by their nest
   and poop on whatever is below (`FOES.gdd` §3–4). A map sets the mix and where the nests are.
 - **Marked for every goal.** One spawn, two respawns, crab and gull nests, five claim points, one
@@ -91,6 +94,13 @@ and the sea comes for you. **The calm is the hazard.**
   the sea (east → west). Everything below **h 9** is hit (35 % max HP, shove). Safe: the tower roof
   (9.5), the top of a palm crown (10), the clouds. Cooldown 20 s after it passes.
 - The campfire burns (`FireHazard`) — the log benches beside it are low perches.
+
+- **The east end goes down into the sea** (v0.21.1; the owner: "the water level gradually drop into the
+  sea in a slope, rather than current water tank"). From x 62 the sand slopes: gently to the shore at
+  x 65, where it meets the sea's level (h −0.8), then steeper under the water to the sea bed (h −3 from
+  x 69). A body walks down into the water and swims from there; the breakwater on the sea bed closes
+  the east. It is drawn as an open sea: the foreground's wave sweeps up to the shore, and the sea
+  lies over the sunken sand (`MapCreation.gdd` §1.3).
 
 **Foes.** Crab 60 / gull 40. Crab nests on the sand and at the waterline (crabs walk up out of the
 sea); gull nests high at both ends, gulls patrolling at cloud height.

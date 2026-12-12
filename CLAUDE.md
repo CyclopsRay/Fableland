@@ -68,8 +68,9 @@ the lava trap check, `res://Scenes/Liquids/LavaTrapCheck.tscn`; for the shared l
 volume's `liquid`, the Toxic status or the Liquid Lab also the lab check, `res://Scenes/Liquids/LiquidLabCheck.tscn`;
 for a status (`DecayingDebuff`, `ToxicStatus`, `Data/Balance/Shared/Statuses.json`, a body's status ticking or tint,
 `Hazard.Deliver`) also the status check, `res://Scenes/Combat/StatusCheck.tscn`; for a ground face (`GroundFaces`,
-`GroundFace`, a strip in `Assets/Sprites/Tiles/<Realm>/Face`, its `WaterFx` shore or sway), a foreground figure, a
-Vanilla Kingdom map or its builder's figures and water fronts also the foreground check,
+`GroundFace`, a strip, an end piece or a foot strip in `Assets/Sprites/Tiles/<Realm>/Face`, its `WaterFx` shore or
+sway), a still liquid's shape or open sea, a foreground figure, a Vanilla Kingdom map or its builder's figures,
+slopes and water fronts also the foreground check,
 `res://Scenes/MapCreation/ForegroundCheck.tscn`).
 
 ## Conventions (details in KNOWLEDGE.md / Units.cs)

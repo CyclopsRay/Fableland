@@ -2,6 +2,20 @@
 
 Part of the `fableland-realm-art` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+
+### End pieces and foot strips — three caveats (v0.21.1, the `dynamic-water` session: `vk_front.ends`)
+
+- **A piece that joins a repeating strip is asked with its joining side straight, vertical and NAMED.** "Its RIGHT
+  side is one straight vertical edge from top to bottom, as if the heap were cut there" on both pieces of the sheet:
+  the game mirrors a piece for an east end, so two pieces with their straight sides on different sides would give
+  one end facing the wrong way.
+- **It is laid lapping into the strip, never butted against it** (0.7 m of an end lies inside the face): a butt
+  joint shows as a ruled vertical line between two paintings of boulders; an overlap reads as one heap before
+  another.
+- **Scale a joining piece to the strip's tier, not to the space it fills.** An end stretched to a 6 m open height
+  had boulders twice the size of the tier's beside it. A foot strip is 0.75 m: taller, it hides the tier's lowest
+  stones; its top must be broken (plants), which `ForegroundCheck` holds.
+
 ### Cutting faces and figures — six caveats (v0.21.0, the `dynamic-water` session: `Tools/realm_art/vk_front.py`)
 
 - **An in-place run keeps the concept's two little fighters.** Their shoes and shadows lie on the first rows under

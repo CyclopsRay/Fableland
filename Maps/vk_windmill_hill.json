@@ -13,6 +13,7 @@
   "ModifiedUtc": "2026-11-13T00:00:00.0000000Z",
   "Canvas": {"Type": "solidColor", "Color": "#F4A89F", "ModeId": null},
   "Bounds": "sealed",
+  "Front": {"Apron": "vk.rocks", "Shift": 5},
   "Layers": [
     {
       "Role": "farview",
@@ -1022,9 +1023,8 @@
       ],
       "Objects": [
         {"Id": "o36", "Kind": "deco.vkf_hibiscus", "X": 422.4, "Y": 2835.2},
-        {"Id": "o37", "Kind": "deco.vkf_boulders_three", "X": 1510.4, "Y": 2835.2},
-        {"Id": "o38", "Kind": "deco.vkf_boulder_moss", "X": 2662.4, "Y": 2828.8, "FlipX": true},
-        {"Id": "o39", "Kind": "deco.vkf_white_leaves", "X": 3712, "Y": 2835.2, "FlipX": true}
+        {"Id": "o37", "Kind": "deco.vkf_white_bush", "X": 2009.6, "Y": 2822.4},
+        {"Id": "o38", "Kind": "deco.vkf_white_leaves", "X": 3712, "Y": 2835.2, "FlipX": true}
       ]
     }
   ]

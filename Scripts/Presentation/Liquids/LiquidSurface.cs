@@ -86,8 +86,8 @@ public static class LiquidSurface
     /// <summary>What a pass is told of the pools and the rings; it tells the materials only what changed.</summary>
     public sealed class State
     {
-        private readonly float[] _pools = new float[MaxPools * 4], _surfaces = new float[MaxPools];
-        private readonly float[] _sentPools = new float[MaxPools * 4], _sentSurfaces = new float[MaxPools];
+        private readonly float[] _pools = new float[MaxPools * 4], _surfaces = new float[MaxPools], _beds = new float[MaxPools];
+        private readonly float[] _sentPools = new float[MaxPools * 4], _sentSurfaces = new float[MaxPools], _sentBeds = new float[MaxPools];
         private readonly float[] _ripples = new float[MaxRipples * 4];
         private int _poolCount, _sentPoolCount = -1, _rippleNext, _rippleLive;
         private bool _ripplesDirty = true;
@@ -98,8 +98,9 @@ public static class LiquidSurface
         public void ClearPools() => _poolCount = 0;
 
         /// <summary>A pool: its west and east walls, its level and its bed (px, the pass's space); <paramref name="surface"/>
-        /// false for a pool under a full one (no surface of its own). False when the pass is full.</summary>
-        public bool AddPool(float x0, float x1, float level, float bed, bool surface)
+        /// false for a pool under a full one (no surface of its own). A bed may slope: <paramref name="bed"/> is then its
+        /// depth at the west wall and <paramref name="bedEast"/> at the east (a sea over a beach). False when the pass is full.</summary>
+        public bool AddPool(float x0, float x1, float level, float bed, bool surface, float? bedEast = null)
         {
             if (_poolCount >= MaxPools) return false;
             int at = _poolCount * 4;
@@ -107,6 +108,7 @@ public static class LiquidSurface
             _pools[at + 1] = x1;
             _pools[at + 2] = level;
             _pools[at + 3] = bed;
+            _beds[_poolCount] = bedEast ?? bed;
             _surfaces[_poolCount++] = surface ? 1f : 0f;
             return true;
         }
@@ -132,15 +134,17 @@ public static class LiquidSurface
             glow?.SetShaderParameter("now", now);
             bool pools = _poolCount != _sentPoolCount;
             for (int i = 0; !pools && i < _poolCount * 4; i++) pools = _pools[i] != _sentPools[i];
-            for (int i = 0; !pools && i < _poolCount; i++) pools = _surfaces[i] != _sentSurfaces[i];
+            for (int i = 0; !pools && i < _poolCount; i++) pools = _surfaces[i] != _sentSurfaces[i] || _beds[i] != _sentBeds[i];
             if (pools)
             {
                 System.Array.Copy(_pools, _sentPools, _pools.Length);
                 System.Array.Copy(_surfaces, _sentSurfaces, _surfaces.Length);
+                System.Array.Copy(_beds, _sentBeds, _beds.Length);
                 _sentPoolCount = _poolCount;
                 body?.SetShaderParameter("pool_count", _poolCount);
                 body?.SetShaderParameter("pools", _pools);
                 body?.SetShaderParameter("surfaces", _surfaces);
+                body?.SetShaderParameter("beds", _beds);
                 glow?.SetShaderParameter("pool_count", _poolCount);
                 glow?.SetShaderParameter("pools", _pools);
             }
@@ -160,7 +164,7 @@ public static class LiquidSurface
         var failures = new List<string>();
         foreach ((string name, string code, string[] needs) in new[]
                  {
-                     ("body", Code, new[] { "pools", "surfaces", "ripples", "now", "clear", "caustic", "bubble", "surf_amp" }),
+                     ("body", Code, new[] { "pools", "surfaces", "beds", "ripples", "now", "clear", "caustic", "bubble", "surf_amp", "veil" }),
                      ("glow", GlowCode, new[] { "pools", "now", "reach_px" }),
                  })
         {
@@ -238,6 +242,7 @@ uniform float wave = 0.08;
 uniform float clear = 0.0;          // how far one sees through it
 uniform float caustic = 0.0;        // the net of light under a pool's surface
 uniform float bubble = 0.0;         // how much of a pool's bed sends up bubbles
+uniform float veil = 1.0;           // how much of a pool's body is drawn: 0 leaves its surface, its light and what rides on it
 uniform float skin_px = 57.6;       // the depth of a pool's skin
 uniform float surf_amp = 2.0;       // a pool's waves: height, length (px), speed (px/s)
 uniform float surf_len = 200.0;
@@ -249,6 +254,7 @@ uniform vec2 texel = vec2(0.0015, 0.002);
 uniform float now = 0.0;            // the pass's clock, seconds
 uniform int pool_count = 0;
 uniform float pools[48];            // per pool: west wall, east wall, level, bed (px)
+uniform float beds[12];             // per pool: its bed at the east wall (the same as its bed, unless it slopes)
 uniform float surfaces[12];         // per pool: 1 a surface of its own, 0 under a full pool
 uniform int ripple_count = 0;
 uniform float ripples[32];          // per ring: x, level, born (s), strength
@@ -296,7 +302,7 @@ void fragment() {
         float x0 = pools[i * 4];
         float x1 = pools[i * 4 + 1];
         float lv = pools[i * 4 + 2];
-        float b = pools[i * 4 + 3];
+        float b = mix(pools[i * 4 + 3], beds[i], clamp((at.x - x0) / max(x1 - x0, 1.0), 0.0, 1.0));     // a bed may slope
         if (at.x < x0 - 1.0 || at.x > x1 + 1.0 || at.y > b + 1.0 || at.y < lv - 64.0) continue;
         float l = surfaces[i] > 0.5 ? lift_at(at.x, lv, t) : 0.0;
         float d = at.y - (lv - l);
@@ -385,7 +391,7 @@ void fragment() {
     // How far one sees through it: a pool is clearest under its surface; a stream where it is thin.
     float seen = clear * (1.0 - 0.5 * smoothstep(0.0, skin_px * 4.0, depth)) * (1.0 - solid);
     float thin = clear * 0.45 * (1.0 - heat);
-    float opaque = mix(1.0 - thin, 1.0 - seen, pool);
+    float opaque = mix(1.0 - thin, mix(solid, 1.0 - seen, veil), pool);
     vec3 fringe_color = mix(edge_color.rgb, glow_color.rgb, 0.5);
     COLOR = vec4(mix(fringe_color, col, body), max(body * opaque, halo * glow * 0.7));
 }

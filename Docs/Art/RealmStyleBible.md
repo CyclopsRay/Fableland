@@ -215,12 +215,16 @@ a bubble column is drawn where it lifts. The one licensed exception is a **hidde
 which is hidden on purpose and so is drawn as a few faint streaks: visible to a player who
 is looking for it, not to one who is not.
 
-### 2.9 The front and the foreground: what stands under the walking line (v0.21)
+### 2.9 The front and the foreground: what stands under the walking line (v0.21; where parts meet, v0.21.1)
 
 The owner (2026-12-12), on the Vanilla Kingdom's beach concept: *"In the front view we see the sea wave on the
 beach which is very beautiful … since we want to show the tank sometimes, it might be hard to design the foreground
 while still make all the information clear. But I still want to start designing it, and you lead the design"* —
-then, on the mock-up, *"looks good, let's fix the design and populate to the rest maps"*.
+then, on the mock-up, *"looks good, let's fix the design and populate to the rest maps"*. And on the first
+build (the same day): *"Take the windmill for example why don't you use what's in the concept figure, the pile of
+stone? … the connection between different parts are verticle corners, which is not nature … Also the beach, the
+right side is just sea and it should be performed like the water front and then the water level gradually drop
+into the sea in a slope, rather than current water tank."* — **Where parts meet**, below.
 
 Every concept paints the ground going on toward the viewer under the fighters' feet, and frames the bottom of the
 picture with dark leaves, rocks and water. Until v0.21 a map showed a flat cut of its ground there. The design:
@@ -252,6 +256,28 @@ picture with dark leaves, rocks and water. Until v0.21 a map showed a flat cut o
    drawn as one sheet (the shared liquid surface, `Liquids.gdd` §8.3); the near water's mirror lies on it, so the
    wall, the stalls and the fighters are mirrored before the quay as they are over the basin.
 
+**Where parts meet** (v0.21.1). A map is laid block by block, and that must not show:
+
+- **A terrace does not end in a vertical corner.** Where raised ground stops over lower ground, its face ends in
+  an END PIECE: a heap of boulders stepping down to the ground (the hill), a stone buttress leaning out toward its
+  foot (a terrace wall). It stands at the foot of the open end, one tier tall, a little of it inside the face and
+  the rest leaning out over the lower ground. It is scenery, behind the fighters: the collision stays the block's
+  vertical end, and a fighter walks before the heap up to it.
+- **A seam is not a ruled line.** Along the foot of every tier, where it stands on the ground or on the tier
+  under it, lies a strip of what grows there: grass, small stones and flowers at a rock's foot; ferns and small
+  flowering bushes at a wall's.
+- **Tier over tier is not the same stones twice.** Each band of a hill shows another stretch of the strip, and one
+  band shows one stretch from terrace to terrace: the stones run on behind the higher terrace.
+- **A beach ends in its sea, not in a tank.** The sand goes DOWN into the sea — gently to the shore, steeper under
+  the water — and the strand goes with it, cut along the sand's line. The wave's edge leaves its place in the band
+  and sweeps up the sand to the shore; from there on it is the sea's own surface: ONE waterline across the map.
+  East of the shore everything under that line is the same sea in the same strokes, laid over the sunken sand and
+  in front of whoever swims there (they are seen through it), with the sand's line showing in it — plainly in the
+  shallows, less as the water deepens. The tank's slab, its ruled surface and its box are gone; what the cut gave
+  the fight stays readable: where the surface is (the line, and the rings of who breaks it), where the bed is
+  (the sand's line), who is in the water.
+- Rule 3 reaches the slope: no figure stands before sand that goes down under the line — bodies walk there.
+
 **Composing the figures** (the concepts' own grammar): a dark clump in each bottom corner of the MAP (not of every
 screen); between them one accent every 15 to 20 m, never the same figure twice running; a figure stands on the
 bottom edge (a base line in mid-band reads as a cut-out) unless it is a thing that lies or floats in the band
@@ -261,7 +287,8 @@ bottom edge (a base line in mid-band reads as a cut-out) unless it is a thing th
 in-place run of its area's concept ("keep only the wall the fighters stand on, whole, edge to edge, down to the
 bottom"), cut at the walking line, cleaned of the concept's little fighters' feet, made solid (no clear pixel: what
 is behind a face is whatever is behind the map) and made to repeat; a bridge repeats from pier middle to pier
-middle. Figures are a free sheet of four per area on a transparent ground, each from its own area's concept, cut
+middle. End pieces and foot strips are a free sheet per kind of face (two ends, their straight vertical side on
+the right, and one long strip of planting), each scaled to its tier. Figures are a free sheet of four per area on a transparent ground, each from its own area's concept, cut
 and sized against a 2 m fighter. A living face is a shader over its painted strip (`WaterFx` shore).
 
 **The Vanilla Kingdom's faces and figures.**
@@ -271,10 +298,11 @@ and sized against a 2 m fighter. A living face is a shader over its painted stri
 | `ground.vk_sand` | **the strand**: the painted sand (`VKC-VK-BEACH-SAND`), and over it, from numbers: wet sand, two trains of waves that run up fast and slide back slowly, the realm's PAINTED foam along their edges, lace, the shallows in the generated sea's strokes, the sun's path | — | the still sand |
 | `ground.vkt_quay` | **the quay**: its light cap, stone face, steps, rings and jetty (`VKC-VK-TOWN-QUAY`), open under its foot, the harbour's water before it; a step down to the water is the quay's own stone | stone tiers | the quay's stone |
 | `ground.vkc_walk` | **the city's bridge**: stone, ivy and low arches (`VKF-VK-CITY-FACE`), the canal's water before it | stone tiers | the terrace wall's stone |
-| `ground.vk_terrace` | **the terrace wall** (`VKF-VK-TERRACE-FACE`) | the same wall, in 3 m tiers | — |
-| `ground.vk_grass` | **the meadow** (`VKF-VK-MEADOW`) | **dry-stone tiers** under a fringe of grass and flowers (`VKF-VK-DRYSTONE`) | — |
+| `ground.vk_terrace` | **the terrace wall** (`VKF-VK-TERRACE-FACE`) | the same wall, in 3 m tiers; a buttress at each open end, ferns and small bushes along each foot (`VKF-VK-WALL-ENDS`) | — |
+| `ground.vk_grass` | **the meadow** (`VKF-VK-MEADOW`) | **the hill's pile of boulders** in 3 m tiers under a top of sunlit grass (`VKF-VK-HILL-ROCKS`, the hill concept's own pile); a heap of boulders at each open end, grass, stones and flowers along each foot (`VKF-VK-HILL-ENDS`). The dry-stone tiers of v0.21.0 (`VKF-VK-DRYSTONE`) are kept as a face no ground asks for | — |
 
-A map may ask otherwise (`Front` in its file): the Bell Terraces rise from the meadow (four tiers over six more
+A map may ask otherwise (`Front` in its file): Windmill Hill stands on the same pile of boulders under its
+walking line too (`vk.rocks`: the concept's whole lower half is that pile); the Bell Terraces rise from the meadow (four tiers over six more
 metres of the same wall was too much stone), the Royal Garden's two terraces are dressed stone, the Castle Sea
 Wall's walk stands on arches and keeps its own arcade. Maps that share a face start at different points along
 its strip (`Shift`), so no two open on the same stretch of meadow, quay or bridge. Figures: beach (boulders with dune grass, the reef and its

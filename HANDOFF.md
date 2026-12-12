@@ -13,6 +13,43 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
+## 0. Start here — v0.21.1 (2026-12-12, the `dynamic-water` session: where parts meet)
+
+- **Where:** the same branch, `claude/dynamic-water-surface-360297` (worktree
+  `.claude/worktrees/dynamic-water-surface-360297`), six commits on `main` at v0.19.2. **Not merged, not pushed:
+  both wait for the owner's word.** `Migration.md` §0 has the entry.
+- **What it is:** the owner's three points on v0.21.0, built. (1) Windmill Hill is the concept's pile of boulders:
+  its tiers and the six metres under its walking line. (2) No vertical corners: a terrace's open end gets an end
+  piece (a heap of boulders on grass ground, a buttress on a terrace wall), every tier's foot a strip of plants,
+  each band of tiers its own stretch of the strip. The collision is still block by block; an end piece is scenery
+  behind the fighters. (3) Sunset Beach goes down into its sea (the dip from x 62, the shore at x 65, the sea bed
+  from x 69) and its sea is OPEN: the foreground's wave sweeps up the sand to the shore, the strand's own sea lies
+  over the sunken sand in front of the swimmers, and the pool keeps only its surface. Design: `RealmStyleBible.md`
+  §2.9 ("Where parts meet"); engine: `MapCreation.gdd` §1.3; liquids: `Liquids.gdd` §8.4.
+- **To see it:** Sunset Beach's east end, Windmill Hill, the Bell Terraces, the Royal Garden; or
+  `MapScreenshot.tscn -- --out=/abs/dir --map=vk_sunset_beach --film=600 --every=6 --from=far --hero=67.6,26.9`.
+  `ForegroundCheck.tscn -- --plans` prints what every map's ground shows.
+- **Checks at this commit:** build 0 warnings, 0 errors; all 30 headless checks exit 0 on the committed tree
+  (scratch HOME): BossFightCheck 618 (14 bosses), StatusCheck 98, BalanceCheck 253 (38 files), DictionaryCheck 2705
+  PASS, CleopastarCheck 68, HudCheck 124, MainPageCheck clean, PixolotlAnimCheck 264, PixolotlKitCheck 75, PomeCheck
+  27, SaveBookCheck 116, AudioCheck 1272, FeedbackCheck 248, VfxCheck 1879, SoulCheck 72, LavaTrapCheck 71,
+  LiquidCheck 42, LiquidLabCheck 52, ColliderStudioCheck 27, ForegroundCheck 474, KhMapsCheck 3391, MapContentCheck
+  5115 (565 tile kinds), ObjectEditorCheck 111, ObstacleCheck 332, FlowCheck 100, RealmCheck 44, RecruitShelterCheck
+  420, RunWalkCheck 2076 (7 worlds), Zone6Check 115, TestingCheck 90. Twenty-six mutants for this revision, all
+  killed.
+- **Open, the owner's to say:** the looks; and one thing this work turned up — **Windmill Hill's blueprint asked for
+  1:2 slopes** (`VanillaKingdomMaps.gdd` H1) and was built as two 3 m steps "because no slope art exists" (the
+  builder's own note). The game can now cut a face along a slope, so the hill could be a real mound to walk up. It
+  needs a riser whose top slopes (not built: only ground under the line follows a slope) and new places for what
+  stands on the two terraces (the cart, two crab nests). Asked; not done without their word.
+- **Not built:** a slope over the walking line (above); a beach whose sea lies to its west (it would stay a cut).
+- **Seen, not touched:** the Vanilla Kingdom's sky plate has a stretched margin that shows as faint streaks at the
+  far east of the beach (it did before this work; the Kingdom of Horror's kit reflects its margins instead,
+  `Tools/realm_art/kh_kit.py`). And under a whole-map look (zone 6's VOID) a map's still water is not drawn: the
+  shared surface's passes hold no picture, so `Restyle` leaves nothing of them (true of every pool since v0.20;
+  the beach's sea is then bare sand under the swimmers — `MapScreenshot -- --drain` shows it). A VOID look for
+  liquids is its own small piece of work.
+
 ## 0. Start here — v0.21.0 (2026-12-12, the `dynamic-water` session: the foreground)
 
 - **Where:** the same branch as v0.20, `claude/dynamic-water-surface-360297` (worktree
