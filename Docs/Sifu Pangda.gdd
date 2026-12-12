@@ -4,6 +4,10 @@
 > (meters·seconds). In-run character leveling was removed in v0.3.7: HP is a
 > flat base and permanent growth comes from the additive HP/ATK/DEF pools.
 
+> **Status (2026-12-13): needs rework, in the owner's words "that character needs rework".** His boss waits for it:
+> the Banboo Maze keeps the stand-in BOSS PumpKing at its 4-1 (`FOES.gdd` §8.1), and beating him there still brings
+> Sifu Pangda (`NODES.gdd` §4.5).
+
 ## Character Overview
 
 | Field | Value |

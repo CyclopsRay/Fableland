@@ -51,7 +51,7 @@ protect it in every design and code decision.
 
 ## 2. Current state and roadmap
 
-**As of v0.21.4 (2026-12-13).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
+**As of v0.21.5 (2026-12-13).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
 session starts. The first roadmap (v0.4 foes, v0.5 node content, v0.6 wonder items) shipped long ago.
 
 Built:
@@ -87,7 +87,8 @@ Next — the 2026-12-11 project review's order; the owner sets the real one:
    ("Yes, as proposed", 2026-12-11: three times the hero's HP, 0.6 of its damage, PumpKing's poise and
    ring, one notch on its signature; `FOES.gdd` §8.2). BOSS Pomegraknight is built (v0.19.0, §8.3b),
    BOSS Pixolotl (v0.19.3, §8.3c) and BOSS Cleopastar (v0.21.4, §8.3d; the owner's "Do Pixolotl next, then
-   Cleopastar"). Next Sifu Pangda; PumpKing stands in where a world has no hero yet.
+   Cleopastar"). BOSS Sifu Pangda waits for his rework (the owner, 2026-12-13: "that character needs rework");
+   PumpKing stands in where a world has no hero's boss yet, the Banboo Maze among them.
 2. **The other five worlds to the current standard,** one at a time: a feature of the world's own (as the
    trap is the Kingdom of Horror's), a concept, an object kit, its maps composed from the kit.
 3. **The Kingdom of Horror played and tuned:** its lava machines' numbers are first guesses

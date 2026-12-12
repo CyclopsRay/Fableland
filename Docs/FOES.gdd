@@ -396,9 +396,12 @@ boss follows (§8.2); since **v0.19.3** the Forgotten's is too, BOSS Pixolotl (�
   capital, his own Kingdom of Horror among them (it joined the pool in v0.11.0), until
   **v0.19.0**: the Vanilla Kingdom's is now Pomegraknight's own (§8.3b), since **v0.19.3** the
   Forgotten's is Pixolotl's (§8.3c), and since **v0.21.4** Starland's is Cleopastar's (§8.3d).
+  The Banboo Maze keeps him until Sifu Pangda is reworked (the owner, 2026-12-13: "BOSS Sifu use a
+  default BOSS for now, that character needs rework").
   A world gets its own row as its boss is built (`BossTable.HomeBossOf`), and the stand-in
-  then covers only what is left. Beating him anywhere recruits PumpKing — once; after that
-  he simply falls. The v0.5.0 scaled-up crab remains for a node that names no boss — the LV6
+  then covers only what is left. Beating him recruits the world's own hero, not him (`NODES.gdd`
+  §4.5): Sifu Pangda in the Banboo Maze, nobody where no hero lives, himself only in his own
+  Kingdom of Horror — once; after that he simply falls. The v0.5.0 scaled-up crab remains for a node that names no boss — the LV6
   core — and as the fallback when a boss's scene fails to load.
 
 ### 8.2 The BOSS row (`Scripts/Data/BossTable.cs`)

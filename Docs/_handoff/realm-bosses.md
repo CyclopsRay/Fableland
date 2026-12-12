@@ -12,8 +12,9 @@ its pace, §7), all on `claude/sad-goldstine-d02ccc`, merged into `main` and pus
 v0.19.3 on the owner's "Do Pixolotl next, then Cleopastar" (2026-12-12, §8), committed on the same branch and merged
 into `main` at v0.21.3 (with the dynamic-water line's v0.20.0–v0.21.2) on the owner's "Merge" (2026-12-13); not pushed.
 BOSS Cleopastar is v0.21.4 (§9), committed on the same
-branch and not merged.** What was built and measured is §4, §5, §7, §8 and §9, the owner's open choices §6,
-§8 and §9; the proposal (§1–§3) is kept as it was answered. Read before writing it: `FOES.gdd` §8,
+branch and merged into `main` on the owner's "Merge" (2026-12-13); not pushed. The line pauses there (§10): BOSS Sifu
+Pangda waits for his rework, and the Banboo Maze keeps the stand-in.** What was built and measured is §4, §5, §7, §8
+and §9, the owner's open choices §6, §8, §9 and §10; the proposal (§1–§3) is kept as it was answered. Read before writing it: `FOES.gdd` §8,
 `Scripts/Bosses/` (`BossFighter`, `BossBrain`, `BossPumpKing`), `Data/Balance/Bosses/PumpKing.json`,
 `BossTable.cs`, the four heroes' GDDs and files, `VanillaKingdomMaps.gdd` B1 and B2.
 
@@ -418,5 +419,24 @@ line with the dynamic-water line (on the owner's "Merge", 2026-12-13); `FOES.gdd
 - **Pictures** (sent to the owner): `realm-bosses/boss_cleopastar_moments.png` (her tell, a star, a sun made and
   flared, the Decree), `realm-bosses/boss_cleopastar_duat.png` (the gate, a laser drawn from inside, the white hole)
   and `realm-bosses/boss_cleopastar_mirror.png` (the mirror match at 1.5 ×), from `Scenes/Dev/BossCleopastarShots.tscn`.
-- **Not merged:** v0.21.4 is on `claude/sad-goldstine-d02ccc`; merging and pushing wait for the owner's word.
-- **Next:** BOSS Sifu Pangda (the Banboo Maze), the last hero with a home.
+- **Merged:** v0.21.4 fast-forwarded onto `main` and `LocalTimeScale` on the owner's "Merge" (2026-12-13); not
+  pushed (origin at v0.21.2).
+- **Next:** none; the line pauses (§10).
+
+## 10. Paused (2026-12-13): BOSS Sifu Pangda waits for his rework
+
+The owner, asked whether BOSS Sifu Pangda (the Banboo Maze) should be next: "Not now. BOSS Sifu use a default BOSS for now, that character needs rework. Let's wrap up here." So the
+Banboo Maze keeps the default boss, the stand-in BOSS PumpKing (`BossTable.StandIn`), at its 4-1, as it already does: it
+has no realm boss row, and `BossTable.ForWorld` falls back to the stand-in. Beaten there he still brings Sifu Pangda
+(the recruit belongs to the realm, `NODES.gdd` §4.5). Nothing in the game was changed for it (v0.21.5 is notes only).
+When Sifu Pangda is reworked, his boss follows §1's rule like the others (900 HP by today's numbers, which the rework
+may change).
+
+- **Where things stand:** v0.21.4 is on `main` and `LocalTimeScale` on the owner's "Merge"; origin is at v0.21.2, so
+  v0.21.3 and later wait for the owner's word to push. v0.21.5 (this section and the hand-off) is on
+  `claude/sad-goldstine-d02ccc`; merging it waits for the owner's word too.
+- **Open, the owner's:** the notches chosen by the rule (BOSS Pomegraknight's Blush every 7 s, BOSS Pixolotl's
+  RANIBOBER every 10 s, BOSS Cleopastar's Eye of Ra every 8 s); BOSS Cleopastar's `decreeMinStars` 1; Blush's +20 %
+  speed, in her GDD and not her kit (§4); BOSS Pomegraknight always opens with Blush (§4).
+- **Open, engineering:** PumpKing's "black prison walk-out" probe failed once in five runs (§4); RunWalkCheck and
+  FeedbackCheck print leak warnings at exit and pass.

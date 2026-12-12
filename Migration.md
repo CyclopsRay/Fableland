@@ -9,6 +9,17 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.21.5** — **Wrap-up: v0.21.4 landed on `main`; BOSS Sifu Pangda waits for his rework** (2026-12-13; the
+  `realm-bosses` session; the owner's "Not now. BOSS Sifu use a default BOSS for now, that character needs rework. Let's wrap up here.").
+  - **No code changed.** The Banboo Maze already fields the default boss, the stand-in BOSS PumpKing
+    (`BossTable.ForWorld` falls back to `StandIn` for a world with no realm boss row), and beaten there he brings Sifu
+    Pangda.
+  - **Docs:** the record's §10 (the line pauses; what is open); `HANDOFF.md` §0; `Sifu Pangda.gdd` (status: needs
+    rework); `FOES.gdd` §8.1 (the Banboo Maze keeps the stand-in; whom beating him recruits, as `NODES.gdd` §4.5 says);
+    `10-DESIGN.md` TBD #2; `00-OVERVIEW.md` §2. v0.21.4's "not merged" lines now say it landed (main and
+    LocalTimeScale, not pushed).
+  - **Checks:** build 0 warnings, 0 errors; HudCheck 124 and MainPageCheck clean (the version label), DictionaryCheck PASS
+    (2853); no code changed since 0.21.4, whose 30 checks were green.
 - **0.21.4** — **BOSS Cleopastar: Starland's 4-1 is fought against its own hero** (2026-12-13; the `realm-bosses`
   session; the owner's "Do Pixolotl next, then Cleopastar").
   - **The boss** (`FOES.gdd` §8.3d, `Cleopastar.gdd` v3.3): `BossCleopastar : Cleopastar` (`Scripts/Bosses/Cleopastar/`),
