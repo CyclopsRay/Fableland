@@ -19,6 +19,51 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### BOSS Cleopastar — five caveats (v0.21.4, the `realm-bosses` session: the owner's "Do Pixolotl next, then Cleopastar")
+
+- **A boss inside its own sub-realm is blind through `BossSenses`; there it sees the field the way its kit does.**
+  Symptom (designed out before the first run): riding her Duat she is in another realm than the player, and
+  `BossSenses.Sample` reports no target across realms (`Realm.SameAs`), so a brain built on it alone would ride
+  the whole 3 s pressing nothing. Rule: a rule that runs inside a sub-realm reads the battlefield through that
+  realm's own projection, as the hero's windows show it (the player from `PlayerGroup`, on the battlefield; her way
+  out from `duat.ToMain(GlobalPosition)`; her `SeeFromDuat`), and aims along that line: angles survive the
+  projection, so the line she aims inside is the line that burns outside. Why: the senses' realm check is right
+  everywhere else (no boss sees a player in the Black Prison through the wall between realms); the ride is the one
+  moment the kit itself looks across.
+- **A brain rule must wait out the kit's own refusal window.** Symptom: the sun probe read her flare's first tick at
+  8.3 where it expected 6.0. Her flare rule pressed E again on the sun's first decision, inside the 0.25 s in which
+  the kit refuses a recast (`recastAfterSec`); the press was lost without a word, and a later press flared a sun that
+  had grown a level meanwhile. Rule: a rule that presses a recast reads the kit's own gate first (her `SunHolds`:
+  `sun.Age >= sun.Numbers.RecastAfterSec`), and a probe reads the number to expect from the object when it lands
+  (`Sun.DamagePerTick` at the first tick), not from the level it assumed. Why: a kit that refuses a press says
+  nothing, while the brain's rule counts as fired and its cooldown runs.
+- **On flat ground a star at rest lives about 2.6 s, so a rule that waits for two at rest never fires.** Symptom:
+  with `decreeMinStars` 2 her Decree fired neither in its probe nor in the fight. A star hovers 1 s where it stopped,
+  then sinks at 0.5 m/s and bursts on the first solid ground its probe touches; thrown one at a time after a tell,
+  two seldom rest at once. Rule: set a brain's thresholds by what the stage holds, measured (one star is enough:
+  `decreeMinStars` 1), and stage a probe where the thing lasts (her Decree's probe rests its star over a one-way
+  ledge, which a star's probe does not see). Why: a number read from the kit's own words ("every star at rest")
+  ignores how long each one lasts on a real floor.
+- **A boss that opens a sub-realm needs its own row in `RealmTable.Sources`; its hero's row does not cover it.**
+  Symptom: her picture run, a real run's boss fight, logged "'realm.pl.duat' was not preloaded; building it now (a
+  hitch)" at her first gate; the boss check had logged the same at her staged gate and passed. The arena builds before the fight every realm its
+  owners list (`GameManager.SetupRealms`: the party's roster ids and the boss row's id); "Cleopastar" listed the
+  Duat and "boss_cleopastar" listed nothing, so every fight against her built the Duat's map the moment she opened
+  it. Rule: a hero's boss row lists every realm its hero lists (`boss_pumpking` lists the Black Prison, as `PumpKing`
+  does), and the dictionary's realm entry names it in `openedBy`; BossFightCheck's numbers probe now holds every
+  realm boss to it (its mutant, the row removed, fails by name), and her gate probe prepares her realms from her row
+  as her arena does and fails when the gate builds one. Why: sources are keyed by owner id and a boss row is an owner
+  of its own (a player's Cleopastar and the boss each get a space of their own); a warning in a log is not a
+  failure, so a check that must not see one asserts it.
+- **A world's own boss takes its 4-1 from the stand-in, and a check that staged the stand-in there goes stale.**
+  Symptom: RecruitShelterCheck failed "capital SL (SL-4-1): the arena fields 'boss_cleopastar' … the stand-in holds
+  Starland": it beats Starland's capital in a real run to recruit Cleopastar, and it pinned the boss to
+  `BossTable.PumpKingId`. The checks run while she was built (boss, balance, HUD, dictionary, run, flow) passed; only
+  the whole suite showed it. Rule: before committing a realm boss, grep the checks, the code's comments and the docs
+  for its world (its abbreviation, "stand-in", `PumpKingId`; `NODES.gdd` §4.5 still had the stand-in everywhere) and
+  run every check, not only the boss's. Why: a run's 4-1 is whoever `BossTable.ForWorld` names, so each boss moves
+  that world's capital in every check that walks a run there; the next to move is the Banboo Maze (Sifu Pangda).
+
 ### BOSS Pixolotl — two caveats (v0.19.3, the `realm-bosses` session: the owner's "Do Pixolotl next")
 
 - **In the air a boss's legs keep the rule that held them when it left the floor.** Symptom: BossFightCheck's cornered

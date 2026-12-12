@@ -1,4 +1,7 @@
-# Cleopastar — GDD v3.2
+# Cleopastar — GDD v3.3
+
+> **v3.3 (v0.21.4):** Starland's 4-1 fields **BOSS Cleopastar**, this kit on the Foe side (§ BOSS
+> Cleopastar, below; `FOES.gdd` §8.3d). Her stars now take their thrower's side.
 
 > **Ported from the Unity `GloryOfFableland` source.** Numbers reflect the shipped Unity
 > kit; Godot movement derives from `Units.cs` (all speeds/distances in meters·seconds).
@@ -428,6 +431,36 @@ everyone through a window shader. The lens is a screen-reading shader on a quad 
 
 ---
 
+## BOSS Cleopastar (v0.21.4)
+
+At Starland's 4-1 Cleopastar is the BOSS, met in the Starfield's boss arena; beating her recruits her
+(`NODES.gdd` §4.5). The boss is this kit (the same class, inherited: `BossCleopastar : Cleopastar`)
+fighting on the other side. She is **not** this protagonist: she follows the rule every realm boss
+follows (`FOES.gdd` §8.2, the owner's "Yes, as proposed", 2026-12-11): 540 HP at foe level 1, ×0.6
+damage, poise 0.4 / 0.25, PumpKing's ring, and one notch on her signature, **the Eye of Ra every 8 s**
+instead of 12 — chosen by the rule when she was built (the owner's "Do Pixolotl next, then Cleopastar",
+2026-12-12) and the owner's to change. Her Glows, stars, sun, blackhole, speed and the rest of this kit
+are hers unchanged. Her numbers are `Data/Balance/Bosses/Cleopastar.json`, `basedOn` hers. Like every
+boss in a hero's body she is **1.5 ×** this body (3 m), and like every boss she runs at **0.8** of this
+kit's pace, 5.6 m/s (`FOES.gdd` §8.2).
+
+- **She snipes** (`FOES.gdd` §8.3d): she keeps the player at range (backs away inside 7 m, closes in past
+  18 m), throws a star at where they will be after her tell and lets go at their distance, sends any
+  star of hers at rest back at them with Nut's Decree, makes a sun of a star resting near them and flares
+  it when they are in its grip (or shoots it once it has grown), and with a full ring opens the Duat Gate
+  across at them and dives in: riding, she lays lasers through her way out at them, and comes out through
+  a white hole with her five stars.
+- **Her stars take sides (v0.21.4).** A star was the player's whoever threw it ("NOTE(boss)" in
+  `CleoStar`). Now a star takes its thrower's side when its thrower is set (its trigger, its blast, its
+  graze, its jump volume, its place on the tape) and keeps it when she is gone; a sun catches and absorbs
+  only its side's stars; a body switched in by Tab adopts only its side's stars, sun and blackhole; and a
+  white hole bursts stars only for a Cleopastar of its hole's side. So the player's Cleopastar and the
+  boss can share a field.
+- **Her row opens the Duat** as this kit's does (`RealmTable.Sources`), so the arena builds its space before
+  her fight; a player's Cleopastar and the boss each get one.
+
+---
+
 ## Image Generation Prompts
 
 ### Prompt 1: In-Game Chibi Sprite (Reference Sheet)
@@ -453,6 +486,9 @@ Character poster, same design as the reference image. Cleopastar stands in a thr
 
 ## Decisions log
 
+- **(v3.3, v0.21.4) BOSS Cleopastar.** Starland's 4-1 fields her (§ BOSS Cleopastar). Her notch, the Eye
+  of Ra every 8 s, is my choice by the rule, the owner's to change. Her stars, sun, blackhole and white
+  holes take their thrower's side, and a Tab-in body adopts only its side's.
 - **(v3.0, v0.15) Speed 7 m/s.** The owner: "moving too fast". 7, below the 8 m/s fighters and
   above Sifu Pangda's 6.5 — the same call Pixolotl's session made.
 - **(v3.0) Stars: small to see, big to foes, small to ground, blind to platforms.** The
@@ -514,4 +550,4 @@ Character poster, same design as the reference image. Cleopastar stands in a thr
 
 ---
 
-*Last Updated: December 2026 (v0.15 round 3: the Duat's inside — a paved live view with delayed edge stripes) | Version: 3.2 | Source: Unity CharacterGDD.md*
+*Last Updated: December 2026 (v0.15 round 3: the Duat's inside — a paved live view with delayed edge stripes) | Version: 3.3 (v0.21.4: BOSS Cleopastar) | Source: Unity CharacterGDD.md*

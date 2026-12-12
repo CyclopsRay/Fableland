@@ -75,6 +75,8 @@ public partial class CleoSun : Node2D
     private float _fade;
     private float _damageMultiplier = 1f;
     private CombatSide _side = CombatSide.Player;
+    /// <summary>Its thrower's side (a body of another side never adopts it on a Tab).</summary>
+    public CombatSide Side => _side;
     private string _pullSource;
     private readonly List<ICombatTarget> _pulled = new();
     private readonly List<ICombatTarget> _seen = new();
@@ -198,7 +200,8 @@ public partial class CleoSun : Node2D
         if (Level >= MaxLevel) return;
         _scratch.Clear();
         foreach (Node node in GetTree().GetNodesInGroup(CleoStar.Group))
-            if (node is CleoStar star && IsInstanceValid(star) && !star.IsQueuedForDeletion() && !star.Absorbed)
+            if (node is CleoStar star && IsInstanceValid(star) && !star.IsQueuedForDeletion() && !star.Absorbed
+                && star.Side == _side)   // only its side's stars (v0.21.4: a boss of hers shares the field)
                 _scratch.Add(star);
         foreach (CleoStar star in _scratch)
         {
@@ -239,7 +242,8 @@ public partial class CleoSun : Node2D
     {
         _scratch.Clear();
         foreach (Node node in GetTree().GetNodesInGroup(CleoStar.Group))
-            if (node is CleoStar star && IsInstanceValid(star) && !star.IsQueuedForDeletion() && !star.Absorbed)
+            if (node is CleoStar star && IsInstanceValid(star) && !star.IsQueuedForDeletion() && !star.Absorbed
+                && star.Side == _side)   // only its side's stars (v0.21.4: a boss of hers shares the field)
                 _scratch.Add(star);
 
         Vector2 centre = GlobalPosition;

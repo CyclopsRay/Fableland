@@ -72,6 +72,8 @@ public partial class CleoBlackhole : Node2D
     // ── State (pixo-rewind: Docs/_handoff/cleo.md) ──
     private Cleopastar _caster;
     private CombatSide _side = CombatSide.Player;
+    /// <summary>Its caster's side (a body of another side never adopts it on a Tab).</summary>
+    public CombatSide Side => _side;
     private float _damageMultiplier = 1f;
     private Vector2 _direction = Vector2.Right;
     private float _radius;
@@ -204,7 +206,7 @@ public partial class CleoBlackhole : Node2D
         Swallowed++;
         _swallowPulse = 0.35f;
         float size = body is ICombatTarget target ? target.HitRadius : Units.Px(1f);
-        CueBus.EmitAt(CueOwner, "ult.swallow", GlobalPosition, this, _side, variant: body is Cleopastar ? 1 : 0, size: size,
+        CueBus.EmitAt(CueOwner, "ult.swallow", GlobalPosition, this, _side, variant: IsHers(body) ? 1 : 0, size: size,
             magnitude: _realm?.Def.RideSeconds ?? 0f, ownerClass: CueOwners.Fighter);
     }
 
@@ -219,9 +221,13 @@ public partial class CleoBlackhole : Node2D
         GetParent().AddChild(hole);
         CleoWhiteHoleNumbers white = Numbers.WhiteHole;
         hole.Begin(_side, credit, spot, white.Damage * _damageMultiplier, Units.Px(white.RadiusM),
-            Units.Px(white.KnockbackMps), body is Cleopastar, white.BurstStars);
-        if (body is Cleopastar cleo && IsInstanceValid(cleo) && !cleo.IsDefeated) cleo.BurstFromWhiteHole(spot, white.BurstStars);
+            Units.Px(white.KnockbackMps), IsHers(body), white.BurstStars);
+        if (IsHers(body) && body is Cleopastar cleo && IsInstanceValid(cleo) && !cleo.IsDefeated) cleo.BurstFromWhiteHole(spot, white.BurstStars);
     }
+
+    /// <summary>The rider is a Cleopastar of the hole's side: her way out bursts her stars. Another side's
+    /// Cleopastar (the player's, in a BOSS Cleopastar's hole: v0.21.4) is a rider like any other.</summary>
+    private bool IsHers(Node2D body) => body is Cleopastar cleo && cleo.Side == _side;
 
     // ── The inside ───────────────────────────────────────────────────────────────
 

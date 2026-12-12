@@ -215,7 +215,7 @@ public static class DictionaryRegistry
     private static JsonObject SubRealmTree(RealmDef realm)
     {
         var openedBy = new JsonArray();
-        foreach (string owner in new[] { "PumpKing", "Cleopastar", BossTable.PumpKingId })
+        foreach (string owner in new[] { "PumpKing", "Cleopastar", BossTable.PumpKingId, BossTable.CleopastarId })
             if (RealmTable.SourcesOf(owner).Contains(realm.Id)) openedBy.Add(owner);
         var tree = new JsonObject
         {

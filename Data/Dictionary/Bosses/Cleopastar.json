@@ -1,0 +1,104 @@
+{
+  "_about": "Dictionary entry: BOSS Cleopastar (boss). Words only; its numbers come from its numbers source. Docs/Dictionary.gdd; Docs/Tech/T60-DATA-FILES.md §5.",
+  "id": "boss_cleopastar",
+  "kind": "boss",
+  "name": "BOSS Cleopastar",
+  "altNames": [],
+  "epithet": "Keeper of the Starfield",
+  "summary": "Cleopastar herself, holding her realm against you: beat her to recruit her.",
+  "description": "At Starland's capital Cleopastar waits in the Starfield's boss arena, on the other side of the fight. She fights with her own kit, her stars, Nut's Decree, the Eye of Ra and the Duat Gate, but as a boss: tougher, hard to stagger, and quicker to make a sun. Where PumpKing holds a tower, Pomegraknight runs you down and Pixolotl holds you in her bubbles' reach, she snipes: she keeps you at long range, lays her stars on you, and sends every star that missed back at you.\n\nA run that starts in her realm as Cleopastar meets her own mirror at the capital.",
+  "lore": "",
+  "status": "inGame",
+  "numbers": "Bosses/Cleopastar",
+  "art": {
+    "picture": "res://Assets/Sprites/Protagonists/Cleopastar/UI/Poster.png",
+    "icon": "res://Assets/Sprites/Protagonists/Cleopastar/UI/Mugshot_full.png"
+  },
+  "protagonist": "Cleopastar",
+  "realm": "SL",
+  "role": "realm",
+  "fieldsKitOf": null,
+  "arena": "The Starfield's boss arena: a vast, level floor of sand and sandstone under the dusk stars, two stone slabs over it and obelisks far behind. She opens on the perch farthest from you and keeps the whole width of it between you.",
+  "phases": [
+    {
+      "name": "Reinforcements",
+      "description": "Once she is badly hurt, two of her realm's foes arrive to help her, once."
+    }
+  ],
+  "abilities": [
+    {
+      "slot": "passive",
+      "input": null,
+      "name": "Starlight Charge",
+      "status": "",
+      "description": "Her Glows come back one at a time; each is a star. Count them: when she is out, she waits.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "magazine"
+    },
+    {
+      "slot": "ba",
+      "input": "attack",
+      "name": "Star Shot",
+      "status": "",
+      "description": "With you in her reach she waits a breath, her tell, then flicks a star at where you will be. It flies slowly, stops where you were, hovers and sinks; touch it and it bursts.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "ba"
+    },
+    {
+      "slot": "skill1",
+      "input": "skill1",
+      "name": "Nut's Decree",
+      "status": "",
+      "description": "She raises her cane and every star she has left lying about glides at you at once, faster the farther it has to come. A star that missed you comes back.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "skill1"
+    },
+    {
+      "slot": "skill2",
+      "input": "skill2",
+      "name": "Eye of Ra",
+      "status": "",
+      "description": "Her signature, and it comes back sooner than the recruited Cleopastar's. A star of hers resting near you becomes a sun: it draws you in and swallows her other stars to grow. Caught in its grip, she flares it, burning and stunning you; grown, she shoots it at you.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "skill2"
+    },
+    {
+      "slot": "ult",
+      "input": "ult",
+      "name": "Duat Gate",
+      "status": "",
+      "description": "Her ring fills by itself over time as well as with damage. Full, she opens a blackhole beside her that drifts your way, and steps into it. While she rides her Duat, red lines cross the arena through the faint starlight where she will come out: each burns a moment later. She comes out through a white hole that throws back whoever stands by it, and her stars burst from it. Touch the hole and you ride it too, and the white hole you come out of hurts you.",
+      "parts": [],
+      "lore": "",
+      "labels": [],
+      "unlock": "",
+      "numbers": "ult"
+    }
+  ],
+  "differences": "Compared with the Cleopastar you recruit: {boss.baseHp} HP at the lowest foe level, growing with the day; her damage scaled by {boss.damageScale}; she takes only {boss.knockbackTaken} of a knockback and {boss.stunTaken} of a stun; the Eye of Ra comes back every {skill2.cooldownSec}; and her ultimate ring also fills by itself, at {boss.ultRingPerSec}.",
+  "reward": "Beating her recruits Cleopastar; a run that began with her recruits nobody new. The first win at a capital also pays its node's reward: Yukai's Rope at an outer realm, and TwistedReality at your starting realm's capital.",
+  "penalty": "",
+  "related": [
+    "protagonist/Cleopastar",
+    "realm/SL",
+    "realm/realm.pl.duat",
+    "item/yukais_rope",
+    "item/twisted_reality"
+  ],
+  "sources": [
+    "FOES.gdd §8.2, §8.3d",
+    "Cleopastar.gdd"
+  ]
+}

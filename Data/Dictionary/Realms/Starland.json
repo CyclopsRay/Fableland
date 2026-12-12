@@ -21,7 +21,7 @@
   "colour": "#F28C26",
   "artMedium": "Flat minimalist poster",
   "protagonist": "Cleopastar",
-  "boss": "boss_pumpking",
+  "boss": "boss_cleopastar",
   "miniBosses": [],
   "foes": [
     "crab",
@@ -33,10 +33,11 @@
   "openedBy": [],
   "related": [
     "protagonist/Cleopastar",
-    "boss/boss_pumpking"
+    "boss/boss_cleopastar"
   ],
   "sources": [
     "MapGDD.md §2, §2.2",
-    "RealmStyleBible.md"
+    "RealmStyleBible.md",
+    "FOES.gdd §8.3d"
   ]
 }

@@ -168,6 +168,24 @@ public static class BossTable
         HeldItemDefId = null,    // no boss holds an item yet (FOES.gdd §8.2)
     };
 
+    public const string CleopastarId = "boss_cleopastar";
+
+    /// <summary>BOSS Cleopastar — Starland's own, met in the Starfield's boss arena (FOES.gdd §8.3d). Same
+    /// Glows, stars, Nut's Decree, Eye of Ra and Duat Gate as the protagonist. Her numbers:
+    /// <c>Bosses/Cleopastar.json</c> (540 HP at foe level 1, damage ×0.6, poise 0.4 / 0.25, the Eye of Ra every
+    /// 8 s; the hero's Glows and stars).</summary>
+    public static readonly BossDef Cleopastar = new()
+    {
+        Id = CleopastarId,
+        DisplayName = "BOSS Cleopastar",
+        ProtagonistId = "Cleopastar",
+        WorldAbbr = "SL",
+        ScenePath = "res://Scenes/Bosses/BossCleopastar.tscn",
+        NumbersPath = "Bosses/Cleopastar",
+        NumbersType = typeof(BossCleopastarNumbers),
+        HeldItemDefId = null,    // no boss holds an item yet (FOES.gdd §8.2)
+    };
+
     // ── Zone 6 (Docs/Zone6.gdd) ───────────────────────────────────────────────────────────
     // Every zone-6 boss fields the stand-in kit — BOSS PumpKing's scene — until its own kit is
     // built, the same interim rule every realm's boss follows (v0.11.0). The concept line is
@@ -249,7 +267,7 @@ public static class BossTable
 
     private static readonly BossDef[] Rows =
     {
-        PumpKing, Pomegraknight, Pixolotl,
+        PumpKing, Pomegraknight, Pixolotl, Cleopastar,
         Ferryman, Weigher, MengPo, Xolotl, StingyJack, Unwritten,
         Preta, Asura, Boar, FallenDeva, OxHorse, Mara,
     };

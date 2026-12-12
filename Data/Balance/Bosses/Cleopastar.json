@@ -1,0 +1,54 @@
+{
+  "_about": "BOSS Cleopastar (FOES.gdd §8.3d): Cleopastar's kit with the changes below; values not listed come from Protagonists/Cleopastar.json, her Glows, stars, sun, blackhole and speed included. The rule every realm boss follows (FOES.gdd §8.2, the owner's \"Yes, as proposed\" of 2026-12-11): three times the hero's HP, 0.6 of its damage, BOSS PumpKing's poise and ring, and one notch on its signature. HP and damage scale by the day's foe level.",
+  "id": "boss_cleopastar",
+  "kind": "boss",
+  "basedOn": "Protagonists/Cleopastar",
+  "skill2": {
+    "cooldownSec": 8,
+    "_note": "her notch: the Eye of Ra every 8 s, not 12 — chosen by the rule when she was built (v0.21.4, on the owner's \"Do Pixolotl next, then Cleopastar\" of 2026-12-12): her main cycle is a sun made and shot, and a cut of a third is as deep as RANIBOBER's (10 of 15); the owner's to change, here"
+  },
+  "boss": {
+    "_note": "baseHp is three times her body.hp (180); the rest is BOSS PumpKing's row",
+    "baseHp": 540,
+    "damageScale": 0.6,
+    "knockbackTaken": 0.4,
+    "stunTaken": 0.25,
+    "cooldownScale": 1,
+    "ultRingPerSec": 10,
+    "ultRingPerDamage": 5,
+    "decisionSec": 0.15,
+    "_noteSize": "1.5 × the hero's body and 0.8 × its pace, as every boss in a hero's body (the owner, 2026-12-12: a boss looks bigger than the player and moves slower, so the player has a chance to fight back); not swimming: the sea and her Duat set every body's pace.",
+    "sizeScale": 1.5,
+    "gaitScale": 0.8
+  },
+  "brain": {
+    "_note": "first guesses, to be measured in play (FOES.gdd §8.3d). She is a sniper: she keeps the player at range and out of her face. Heights are feet to feet. decreeMinStars 1: on flat ground a star at rest falls onto the floor in about 2.6 s, so two seldom rest at once; a star that misses comes back.",
+    "tellSec": 0.3,
+    "keepAwayM": 7,
+    "reachAcrossM": 18,
+    "reachAboveM": 10,
+    "reachBelowM": 10,
+    "stopInsideReachM": 2,
+    "leadMaxSec": 0.75,
+    "releaseSlackM": 0.9,
+    "decreeMinStars": 1,
+    "decreeSunLevel": 3,
+    "decreeSunLeftSec": 2,
+    "decreeLeadSec": 0.25,
+    "sunStarWithinM": 12,
+    "diveSec": 1.5,
+    "jumpUnderM": 3,
+    "acrossWithinM": 0.75,
+    "stallSec": 0.4,
+    "stallMoveM": 0.25,
+    "vaultSec": 0.8,
+    "ruleCooldowns": {
+      "ultSec": 0.5,
+      "laserSec": 0.2,
+      "flareSec": 0.5,
+      "sunSec": 0.5,
+      "decreeSec": 0.5,
+      "starSec": 0.3
+    }
+  }
+}

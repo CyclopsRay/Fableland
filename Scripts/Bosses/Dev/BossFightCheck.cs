@@ -35,6 +35,12 @@ using Fableland.MapCreation.Runtime;
 ///    head's biggest blast; the cast range holds; and on either side — a BOSS PumpKing's
 ///    prison holds the player (silenced, slowed, low jumps, the view darkened), the player's
 ///    holds a boss (silenced, and his brain loses the player).
+/// 8. BOSS Cleopastar (v0.21.4, FOES.gdd §8.3d; `BossFightCheck.Cleopastar.cs`): the rule read through her
+///    file; each of her rules on a stage (she closes to her reach and throws after her tell, her stars on the
+///    Foe side and never the player's Cleopastar's; she backs away and vaults a player who corners her; Nut's
+///    Decree sends her stars at rest at the player; the Eye of Ra makes a sun by them and flares it; the Duat
+///    Gate: she dives in, lays lasers through her way out and bursts out); and her fight on Starland's boss
+///    arena, to the recruit.
 /// 7. BOSS Pixolotl (v0.19.3, FOES.gdd §8.3c; `BossFightCheck.Pixolotl.cs`): the rule read through her
 ///    file; each of her rules on a stage (she closes to her reach and fires after her tell, on the Foe side;
 ///    she backs away and vaults a player who corners her; RANIBOBER traps a player on her garland, pops one
@@ -111,6 +117,7 @@ public partial class BossFightCheck : Node
             await ProbeBossUlt();
             await ProbeBossPomegraknight();
             await ProbeBossPixolotl();
+            await ProbeBossCleopastar();
             await ProbeBossSizeAndGait();
         }
         catch (Exception e)

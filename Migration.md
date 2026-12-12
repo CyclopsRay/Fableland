@@ -9,6 +9,32 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.21.4** — **BOSS Cleopastar: Starland's 4-1 is fought against its own hero** (2026-12-13; the `realm-bosses`
+  session; the owner's "Do Pixolotl next, then Cleopastar").
+  - **The boss** (`FOES.gdd` §8.3d, `Cleopastar.gdd` v3.3): `BossCleopastar : Cleopastar` (`Scripts/Bosses/Cleopastar/`),
+    `Scenes/Bosses/BossCleopastar.tscn`, `BossTable.Cleopastar` (SL), `Data/Balance/Bosses/Cleopastar.json` with
+    `BossCleopastarNumbers` (a `brain` block, `ruleCooldowns`). Her notch, the Eye of Ra every 8 s (the hero's 12), was
+    chosen by the rule and is the owner's to change; `decreeMinStars` 1 was set by measuring. A sniper: legs ride / dive /
+    vault / flee / approach / hold; hands ult / laser / flare / sun / decree / star, with a 0.3 s tell. Riding her Duat
+    she sees the battlefield through its projection (`SeeFromDuat`), not through `BossSenses`.
+  - **Her kit:** `CleoStar` takes its thrower's side when `Thrower` is set (trigger, blast, graze, jump volume, tape,
+    cues: `AimBySide`); `CleoSun` catches and absorbs only its side's stars; a Tab-in Cleopastar adopts only her side's
+    stars, sun and blackhole; a white hole bursts stars only for its side's Cleopastar (`IsHers`); `Side` on the sun and
+    the hole; views for a brain (`StarInFlight`, `Stars`).
+  - **Her realm:** `RealmTable.Sources` gives `boss_cleopastar` the Duat, so the arena builds it before her fight (it was
+    built at her first gate, a hitch); the Duat's dictionary entry and its numbers tree name her; BossFightCheck holds
+    every realm boss to its hero's realms, and her gate probe fails when the gate has to build the Duat.
+  - **Dictionary:** `Bosses/Cleopastar.json` (new); Starland's realm entry names her (it named BOSS PumpKing);
+    Cleopastar's, TwistedReality's, Yukai's Rope's and the Duat's entries link her.
+  - **Checks:** all 30 green on the final build: BossFightCheck 761 (16 bosses), RecruitShelterCheck 422, RunWalkCheck
+    2074 (one fewer: Starland's capital is its own hero's), BalanceCheck 263 (40 files), DictionaryCheck PASS (2853),
+    the other 25 as at v0.21.3; both of her realm row's mutants fail by name; build 0 warnings, 0 errors.
+    `Scenes/Dev/BossCleopastarShots.tscn` saves her fight's frames.
+  - **RecruitShelterCheck** expects BOSS Cleopastar at Starland's 4-1 (it pinned the stand-in); `NODES.gdd` §4.5 names
+    the realm bosses and takes its stand-in example from the Banboo Maze (the stand-in beaten there brings Sifu Pangda).
+  - **Seven caveats:** five in `fableland-foes-bosses`, one in `fableland-kits-combat`, one in `fableland-headless-checks`.
+  - **Docs:** `FOES.gdd` §8, §8.1, §8.2, §8.3d; `Cleopastar.gdd` v3.3; `NODES.gdd` §4.5; `HUD.gdd`; `10-DESIGN.md`; `40-QA.md`;
+    `00-OVERVIEW.md` §2; `HANDOFF.md` §0; the record's §9.
 - **0.21.3** — **The two lines merged: BOSS Pixolotl (0.19.3) with the liquids and the foreground (0.20.0–0.21.2)**
   (2026-12-13; the `realm-bosses` session, on the owner's "Merge"). A merge commit: `main` at 0.21.2 into
   `claude/sad-goldstine-d02ccc` at 0.19.3. The two lines touched seven files in common, all text: the version trio,

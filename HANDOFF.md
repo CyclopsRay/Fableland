@@ -13,6 +13,30 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
+## 0. Start here — v0.21.4 (2026-12-13, the `realm-bosses` session: BOSS Cleopastar)
+
+- **v0.21.4, BOSS Cleopastar: Starland's 4-1 is fought against its own hero** (on the owner's "Do Pixolotl next, then
+  Cleopastar"; record `Docs/_handoff/realm-bosses.md` §9; `FOES.gdd` §8.3d, `Cleopastar.gdd` v3.3). **Committed on
+  `claude/sad-goldstine-d02ccc`, on v0.21.3; not merged, not pushed: both wait for the owner's word.**
+  - **Her notch is my choice by the rule, the owner's to change:** the Eye of Ra every 8 s (the hero's 12), in
+    `Data/Balance/Bosses/Cleopastar.json`. The rest is the rule: 540 HP, ×0.6, poise 0.4 / 0.25, PumpKing's ring,
+    1.5 ×, 5.6 m/s. Her Decree fires with one star of hers at rest (`decreeMinStars` 1, measured: two seldom rest at
+    once).
+  - **She snipes:** she keeps the player between 7 and 18 m, throws a star at where they will be, sends a star that
+    missed back with Nut's Decree, makes a sun of a star resting by them and flares it when they are in its grip, and
+    with a full ring opens the Duat Gate at them and dives in: inside, she lays lasers through her way out at them;
+    out, a white hole and her five stars.
+  - **Kit changes:** her stars, sun, blackhole and white hole take their thrower's side (a player's Cleopastar never
+    adopts the boss's stars, sun or hole); her sun cannot execute the player. Her row opens the Duat, so the arena
+    builds it before the fight (it was built at her first gate, a hitch, until the pictures showed it).
+  - **A check she outdated:** RecruitShelterCheck pinned Starland's 4-1 to the stand-in; it now expects her there.
+    `NODES.gdd` §4.5 names the realm bosses (the stand-in beaten in the Banboo Maze brings Sifu Pangda).
+  - **Pictures sent:** `Docs/_handoff/realm-bosses/boss_cleopastar_{moments,duat,mirror}.png`.
+  - **Checks:** all 30 green on the final build: BossFightCheck 761 (16 bosses), RecruitShelterCheck 422, RunWalkCheck
+    2074 (one fewer: Starland's capital is its own hero's), BalanceCheck 263 (40 files), DictionaryCheck PASS (2853),
+    the other 25 as at v0.21.3; both of her realm row's mutants fail by name; build 0 warnings, 0 errors.
+  - **Next:** BOSS Sifu Pangda (the Banboo Maze), the last hero with a home.
+
 ## 0. Start here — v0.21.3 (2026-12-13, the `realm-bosses` session: the two lines merged)
 
 - **Where:** `main` and `LocalTimeScale` at v0.21.3, merged on the owner's "Merge" (2026-12-13): the realm-bosses
@@ -28,8 +52,7 @@ fighter's own ult ring kept between fights) **v0.12.14** (the owner's style pick
   ColliderStudioCheck 27, ForegroundCheck 532, KhMapsCheck 3391, MapContentCheck 5117 (565 tile kinds),
   ObjectEditorCheck 111, ObstacleCheck 332, FlowCheck 100, RealmCheck 44, RecruitShelterCheck 421, RunWalkCheck 2075
   (7 worlds), Zone6Check 115, TestingCheck 90.
-- **Next:** BOSS Cleopastar (Starland) as v0.21.4, on the owner's "Do Pixolotl next, then Cleopastar"; then Sifu
-  Pangda.
+- **Next:** BOSS Cleopastar (Starland) as v0.21.4, on the owner's "Do Pixolotl next, then Cleopastar" (above).
 
 ## 0. Start here — v0.21.2 (2026-12-12, the `dynamic-water` session: Windmill Hill's real slopes)
 

@@ -49,6 +49,10 @@ public partial class Cleopastar : CharacterController
     public bool UltReady => UltCharge >= MaxUltCharge && Blackhole == null;
     /// <summary>A basic attack now would throw a star: a Glow ready, under the cap, none in flight.</summary>
     public bool CanThrow => Ammo != null && Ammo.CanUse && StarsOut < MaxStars && !IsInstanceValid(_flightStar);
+    /// <summary>The star in flight, if one is: a brain lets go of Attack once it has flown far enough.</summary>
+    public CleoStar StarInFlight => IsInstanceValid(_flightStar) ? _flightStar : null;
+    /// <summary>Her stars on the field, her sun not counted (a brain reads which rest, and where).</summary>
+    public IReadOnlyList<CleoStar> Stars { get { PruneStars(); return _stars; } }
 
     /// <summary>The Duat she is riding, if she is in one (her BA there is a laser).</summary>
     public RealmInstance Duat => Realm.Of(this) is { } realm && realm.Def.Id == RealmTable.DuatId ? realm : null;
@@ -59,16 +63,17 @@ public partial class Cleopastar : CharacterController
         // Stars are player-owned projectiles, so they survive a Tab switch. A fresh
         // Cleo body adopts them when she returns and can command them again.
         // Their damage is credited to her again: the body that threw them is gone (v0.15 review).
+        // Only her side's (v0.21.4): a BOSS Cleopastar's stars, sun and blackhole are never the player's.
         foreach (Node node in GetTree().GetNodesInGroup(CleoStar.Group))
-            if (node is CleoStar star && !star.IsQueuedForDeletion())
+            if (node is CleoStar star && !star.IsQueuedForDeletion() && star.Side == Side)
             {
                 RegisterStar(star);
                 star.Thrower = this;
             }
         foreach (Node node in GetParent()?.GetChildren() ?? new Godot.Collections.Array<Node>())
         {
-            if (node is CleoSun sun && sun.Stage != CleoSun.Phase.Over) { _sun = sun; sun.Adopt(this); }
-            if (node is CleoBlackhole hole && hole.Standing) { _blackhole = hole; hole.Adopt(this); }
+            if (node is CleoSun sun && sun.Stage != CleoSun.Phase.Over && sun.Side == Side) { _sun = sun; sun.Adopt(this); }
+            if (node is CleoBlackhole hole && hole.Standing && hole.Side == Side) { _blackhole = hole; hole.Adopt(this); }
         }
     }
 

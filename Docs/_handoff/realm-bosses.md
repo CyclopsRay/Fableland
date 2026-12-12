@@ -11,8 +11,9 @@ slower bosses and the new HUD, §5) and v0.19.2 on "Let's do 0.8x slower, then m
 its pace, §7), all on `claude/sad-goldstine-d02ccc`, merged into `main` and pushed with v0.19.2. BOSS Pixolotl is
 v0.19.3 on the owner's "Do Pixolotl next, then Cleopastar" (2026-12-12, §8), committed on the same branch and merged
 into `main` at v0.21.3 (with the dynamic-water line's v0.20.0–v0.21.2) on the owner's "Merge" (2026-12-13); not pushed.
-BOSS Cleopastar follows as v0.21.4.** What was built and measured is §4, §5, §7 and §8, the owner's open choices §6
-and §8; the proposal (§1–§3) is kept as it was answered. Read before writing it: `FOES.gdd` §8,
+BOSS Cleopastar is v0.21.4 (§9), committed on the same
+branch and not merged.** What was built and measured is §4, §5, §7, §8 and §9, the owner's open choices §6,
+§8 and §9; the proposal (§1–§3) is kept as it was answered. Read before writing it: `FOES.gdd` §8,
 `Scripts/Bosses/` (`BossFighter`, `BossBrain`, `BossPumpKing`), `Data/Balance/Bosses/PumpKing.json`,
 `BossTable.cs`, the four heroes' GDDs and files, `VanillaKingdomMaps.gdd` B1 and B2.
 
@@ -354,3 +355,68 @@ The owner, asked whether BOSS Sifu Pangda should be next: "Do Pixolotl next, the
   `Scenes/Dev/BossPixolotlShots.tscn`.
 - **Not merged:** v0.19.3 is on `claude/sad-goldstine-d02ccc`; merging and pushing wait for the owner's word.
 - **Next, on the owner's word above:** BOSS Cleopastar (Starland), the same way.
+
+## 9. Built: v0.21.4 (2026-12-13) — BOSS Cleopastar, Starland's own
+
+The owner's "Do Pixolotl next, then Cleopastar" (2026-12-12). Built by §1's rule on top of v0.21.3, the merge of this
+line with the dynamic-water line (on the owner's "Merge", 2026-12-13); `FOES.gdd` §8.3d is her design,
+`Cleopastar.gdd` her boss section (v3.3).
+
+- **Her notch, my choice, the owner's to change:** the Eye of Ra every **8 s** (the hero's 12). Her main cycle is a sun
+  made and then flared or shot, and a cut of a third is as deep as RANIBOBER's (10 of 15). It is `skill2.cooldownSec`
+  in `Data/Balance/Bosses/Cleopastar.json`. The rest is the rule: 540 HP (3 × 180), ×0.6, poise 0.4 / 0.25, PumpKing's
+  ring, 1.5 ×, 0.8 of her pace (5.6 m/s).
+- **She snipes** (BOSS PumpKing holds a tower, BOSS Pomegraknight rushes in, BOSS Pixolotl holds you in her bubbles'
+  reach). Legs: ride, dive, vault, flee (inside 7 m), approach (past 18 m across, or 10 m above or below), hold.
+  Hands: ult, laser, flare, sun, decree, star. A star is thrown at where the player will be (at most 0.75 s ahead)
+  and held until it has flown their distance, so it stops on them; a star that missed rests by them and feeds her
+  Decree or her sun.
+- **Riding her Duat she is blind through `BossSenses`** (another realm): her brain reads the battlefield through the
+  Duat's projection, as the hero's windows do, and lays lasers through her way out at the player.
+- **Her stars take sides.** A star was the player's whoever threw it; now it takes its thrower's side when the
+  thrower is set (trigger, blast, graze, jump volume, tape), a sun catches and absorbs only its side's stars, a Tab-in
+  body adopts only its side's stars, sun and blackhole, and a white hole bursts stars only for its side's
+  Cleopastar. Her sun cannot execute the player (`Execute` spares the Player side).
+- **A bug of mine found by the pictures:** her row did not open the Duat (`RealmTable.Sources` listed only the hero's
+  roster id), so the arena built the Duat's space at her first gate, a hitch; the boss check had logged the same
+  warning at her staged gate and passed. Her row now opens it, the Duat's dictionary entry names her, BossFightCheck
+  holds every realm boss to its hero's realms (its mutant, her row removed, fails by name), and her gate probe
+  prepares her realms from her row, as her arena does, and fails when the gate has to build one.
+- **A check this version outdated:** RecruitShelterCheck pinned Starland's 4-1 to the stand-in PumpKing; it now expects
+  BOSS Cleopastar there, and its stand-in leg is TheDeserted's, who brings nobody. `NODES.gdd` §4.5 names the realm
+  bosses now (it still had the stand-in in every realm but the Kingdom of Horror) and takes its example of a recruit
+  that belongs to the realm from the Banboo Maze: the stand-in beaten there brings Sifu Pangda.
+- **A number of hers I set by measuring:** `decreeMinStars` 1 (the Decree fires with one star of hers at rest). With 2
+  it never fired: on flat ground a star at rest lives about 2.6 s (it hovers 1 s, sinks at 0.5 m/s and bursts on the
+  floor), and two seldom rest at once.
+- **Her probes** (`BossFightCheck.Cleopastar.cs`, eight): her numbers; reach and tell, her stars Foe-side and the
+  mirror (a player's Cleopastar adopts none of hers); keeping away; cornered → vault; the Decree (staged over a one-way
+  ledge); the sun and its flare; the gate, a laser from inside and the white hole; the fight on the Starfield's arena
+  to the recruit.
+- **Measured** (BossFightCheck, foe level 1): a player 26 m off is in her reach in 1.5 s and her first star flies 0.32
+  s later, from 17.6 m (it hits at 3.2 s, for 18); a player 3 m off is past 7 m again in 1.0 s; cornered, she is over
+  the player in 2.5 s; with one star of hers at rest her Decree comes 0.10 s after Shift is ready and its glide hits
+  0.38 s later, for 26; her star by the player is a sun at 3.0 s, 0.4 m from them, flared at 3.3 s (four ticks of 6);
+  with her ring full she opens the gate at once, is inside at 0.4 s, presses 9 lasers (the first hits at 2.1 s, for
+  42) and is out at 3.4 s with her stars. On the Starfield's arena she opens 61.3 m from the player on the farthest
+  perch and first hurts them after 9.3 s (a star), then 4 stars and a gate in the next 5 s, no Decree, sun or flare; a
+  player running at her for 8 s makes her flee once.
+- **Caveats:** five in `fableland-foes-bosses` (blind in a sub-realm; wait out the kit's refusal window; a star at
+  rest lives 2.6 s; a boss that opens a sub-realm needs its own row; a world's own boss outdates a check that staged
+  the stand-in there), one in `fableland-kits-combat` (a shot told its thrower late takes its side in the setter), one
+  in `fableland-headless-checks` (a moved body is at its old place for an Area2D until a physics tick).
+- **Checks (all green on the final build, the tree unchanged across the run; after it only a comment in RunWalkCheck
+  and these lines changed):** BossFightCheck OK (761 checks, 16 bosses), RecruitShelterCheck OK (422), RunWalkCheck OK
+  (2074, 7 worlds: one check fewer, as Starland no longer fields another hero's kit, so "the stand-in's own
+  protagonist did not join" no longer applies there), BalanceCheck OK (263, 40 files), DictionaryCheck PASS (2853, 57
+  entries, 16 bosses), CleopastarCheck OK (68), HudCheck OK (124), FlowCheck OK (100), and the other 22 as at v0.21.3:
+  StatusCheck 98, MainPageCheck clean, PixolotlAnimCheck 264, PixolotlKitCheck 75, PomeCheck 27, SaveBookCheck 116,
+  AudioCheck 1272, FeedbackCheck 248, VfxCheck 1879, SoulCheck 72, LavaTrapCheck 71, LiquidCheck 42, LiquidLabCheck
+  52, ColliderStudioCheck 27, ForegroundCheck 532, KhMapsCheck 3391, MapContentCheck 5117 (565 tile kinds),
+  ObjectEditorCheck 111, ObstacleCheck 332, RealmCheck 44, Zone6Check 115, TestingCheck 90. Both of her realm row's
+  mutants fail by name. Build: 0 warnings, 0 errors.
+- **Pictures** (sent to the owner): `realm-bosses/boss_cleopastar_moments.png` (her tell, a star, a sun made and
+  flared, the Decree), `realm-bosses/boss_cleopastar_duat.png` (the gate, a laser drawn from inside, the white hole)
+  and `realm-bosses/boss_cleopastar_mirror.png` (the mirror match at 1.5 ×), from `Scenes/Dev/BossCleopastarShots.tscn`.
+- **Not merged:** v0.21.4 is on `claude/sad-goldstine-d02ccc`; merging and pushing wait for the owner's word.
+- **Next:** BOSS Sifu Pangda (the Banboo Maze), the last hero with a home.

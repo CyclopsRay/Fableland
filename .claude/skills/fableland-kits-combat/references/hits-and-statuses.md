@@ -2,6 +2,19 @@
 
 Part of the `fableland-kits-combat` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### BOSS Cleopastar — one caveat (v0.21.4, the `realm-bosses` session)
+
+- **A shot whose thrower is known only after `AddChild` takes its side when the thrower is set, and so does all that
+  it touches.** Symptom (designed out before the first run): a star was the player's whoever threw it (`NOTE(boss)`
+  in `CleoStar`): its trigger, blast, graze, jump volume and place on the tape were the Player side's, a sun caught
+  every star, a Tab-in Cleopastar adopted every star, sun and blackhole in the field, and a white hole burst stars for
+  any Cleopastar. A boss's stars would have hit the bosses and fed the player's sun. Rule: when the side cannot be
+  read in `_Ready` (a star is added, then given its thrower), take it in the setter (`CleoStar.Thrower` sets `_side`
+  and re-aims: `AimBySide`), and make every consumer ask for its own side: the sun's catch and absorb, a Tab-in's
+  adoption, the white hole's burst (`IsHers`). A body adopts a projectile only of its own side. Why: v0.19.3's rule
+  (a pooled shot carries its side) covers a shot that knows its owner when it is activated; a shot told later keeps
+  the default until someone writes over it.
+
 ### BOSS Pixolotl — two caveats (v0.19.3, the `realm-bosses` session)
 
 - **Every hit a kit deals multiplies by its damage scale, the odd one too.** Symptom: BossFightCheck read her arrival at

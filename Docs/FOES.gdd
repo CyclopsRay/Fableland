@@ -368,8 +368,8 @@ Landed in **v0.10.11** with the first boss, PumpKing. A boss is not a bigger foe
 it recruits it** (`NODES.gdd` §4.5). Since **v0.11.0** every realm's 4-1 is a boss fight:
 PumpKing stands in wherever a realm's own boss is not built yet (§8.1). Since **v0.19.0** the
 Vanilla Kingdom's is its own, BOSS Pomegraknight (§8.3b), the first built to the rule every realm
-boss follows (§8.2); since **v0.19.3** the Forgotten's is too, BOSS Pixolotl (§8.3c). The other heroes
-follow one at a time.
+boss follows (§8.2); since **v0.19.3** the Forgotten's is too, BOSS Pixolotl (§8.3c), and since
+**v0.21.4** Starland's, BOSS Cleopastar (§8.3d). The other heroes follow one at a time.
 
 ### 8.1 What a boss is
 
@@ -394,8 +394,8 @@ follow one at a time.
   kit yet fields the **stand-in** — `BossTable.StandIn`, which is BOSS PumpKing: the owner's
   interim rule, "use PumpKing Boss as the BOSS for every realm for now". He held every
   capital, his own Kingdom of Horror among them (it joined the pool in v0.11.0), until
-  **v0.19.0**: the Vanilla Kingdom's is now Pomegraknight's own (§8.3b), and since **v0.19.3** the
-  Forgotten's is Pixolotl's (§8.3c).
+  **v0.19.0**: the Vanilla Kingdom's is now Pomegraknight's own (§8.3b), since **v0.19.3** the
+  Forgotten's is Pixolotl's (§8.3c), and since **v0.21.4** Starland's is Cleopastar's (§8.3d).
   A world gets its own row as its boss is built (`BossTable.HomeBossOf`), and the stand-in
   then covers only what is left. Beating him anywhere recruits PumpKing — once; after that
   he simply falls. The v0.5.0 scaled-up crab remains for a node that names no boss — the LV6
@@ -403,19 +403,19 @@ follow one at a time.
 
 ### 8.2 The BOSS row (`Scripts/Data/BossTable.cs`)
 
-| Field | Meaning | BOSS PumpKing | BOSS Pomegraknight | BOSS Pixolotl |
-|-------|---------|---------------|--------------------|---------------|
-| `BaseHp` | HP at foe level 1, × the day's HP multiplier (§2) | **600** (protagonist: 200; the crab stand-in: 560) | **600** (protagonist: 200) | **450** (protagonist: 150) |
-| `DamageScale` | share of the kit's damage at foe level 1, × the day's ATK multiplier | **0.6** — a head that lands: 18 on contact + 30 from the blast | **0.6** — slashes 9 / 9 / 18, a tornado tick 9, the Grenade 48 | **0.6** — a bubble 12, the arrival 15, the ultimate's catch 12 |
-| `KnockbackTaken` | poise: share of an incoming shove | **0.4** | **0.4** | **0.4** |
-| `StunTaken` | poise: share of an incoming gain-no window | **0.25** | **0.25** | **0.25** |
-| `CooldownScale` | multiplier on the kit's skill cooldowns | **1** | **1** | **1** |
-| `Ammo` | the boss's own basic-attack magazine | 1 head, 1.5 s reload | the hero's: 3 swings, 0.75 s reload | the hero's: 3 volleys of 6 bubbles, 0.9 s reload |
-| `HeldItemDefId` | a wonder item it holds | none — reserved: nothing reads it yet | none | none |
-| `DecisionSeconds` | its brain's reaction time (§8.4) | **0.15 s** | **0.15 s** | **0.15 s** |
-| `SizeScale` | its body's size: the whole body grows where it stands (v0.19.1) | **1.5** — 3 m | **1.5** — 3 m | **1.5** — 3 m |
-| `GaitScale` | share of its kit's own pace: running, in the air, a soul's flight; not swimming (v0.19.1; one share for every boss since v0.19.2) | **0.8** — 6.4 m/s, his soul 0.8 of its speed | **0.8** — 8 m/s | **0.8** — 5.6 m/s |
-| Its notch (its file, not the row) | one signature turned up | three heads a throw; Soul Form every 10 s (the hero's 14) | Blush every **7 s** (the hero's 10) | RANIBOBER every **10 s** (the hero's 15) |
+| Field | Meaning | BOSS PumpKing | BOSS Pomegraknight | BOSS Pixolotl | BOSS Cleopastar |
+|-------|---------|---------------|--------------------|---------------|-----------------|
+| `BaseHp` | HP at foe level 1, × the day's HP multiplier (§2) | **600** (protagonist: 200; the crab stand-in: 560) | **600** (protagonist: 200) | **450** (protagonist: 150) | **540** (protagonist: 180) |
+| `DamageScale` | share of the kit's damage at foe level 1, × the day's ATK multiplier | **0.6** — a head that lands: 18 on contact + 30 from the blast | **0.6** — slashes 9 / 9 / 18, a tornado tick 9, the Grenade 48 | **0.6** — a bubble 12, the arrival 15, the ultimate's catch 12 | **0.6** — a star 18, a glide 18–60, a flare tick 6–15, the laser 42, the white hole 24 |
+| `KnockbackTaken` | poise: share of an incoming shove | **0.4** | **0.4** | **0.4** | **0.4** |
+| `StunTaken` | poise: share of an incoming gain-no window | **0.25** | **0.25** | **0.25** | **0.25** |
+| `CooldownScale` | multiplier on the kit's skill cooldowns | **1** | **1** | **1** | **1** |
+| `Ammo` | the boss's own basic-attack magazine | 1 head, 1.5 s reload | the hero's: 3 swings, 0.75 s reload | the hero's: 3 volleys of 6 bubbles, 0.9 s reload | the hero's: 5 Glows, 1.5 s reload |
+| `HeldItemDefId` | a wonder item it holds | none — reserved: nothing reads it yet | none | none | none |
+| `DecisionSeconds` | its brain's reaction time (§8.4) | **0.15 s** | **0.15 s** | **0.15 s** | **0.15 s** |
+| `SizeScale` | its body's size: the whole body grows where it stands (v0.19.1) | **1.5** — 3 m | **1.5** — 3 m | **1.5** — 3 m | **1.5** — 3 m |
+| `GaitScale` | share of its kit's own pace: running, in the air, a soul's flight; not swimming (v0.19.1; one share for every boss since v0.19.2) | **0.8** — 6.4 m/s, his soul 0.8 of its speed | **0.8** — 8 m/s | **0.8** — 5.6 m/s | **0.8** — 5.6 m/s |
+| Its notch (its file, not the row) | one signature turned up | three heads a throw; Soul Form every 10 s (the hero's 14) | Blush every **7 s** (the hero's 10) | RANIBOBER every **10 s** (the hero's 15) | the Eye of Ra every **8 s** (the hero's 12) |
 
 **The rule for every realm boss (decided 2026-12-11, the owner's "Yes, as proposed"; TBD #2).**
 *Until v0.19.0 every value was a first-pass placeholder: the owner had postponed boss design —
@@ -437,7 +437,7 @@ Ferryman, Asura and Māra). It grows where it stands, its feet on the floor, and
 (its sprite, shapes, fire point, hit radius); its numbers stay in metres, so a slash reaches as far as the hero's.
 And **every boss**, these and the bosses drawn as bosses, runs at **0.8** of its kit's pace (v0.19.2, the owner's pick
 of one pace for all; v0.19.1 had 0.6 for a hero's body and the rest unslowed): BOSS PumpKing and zone 6's stand-ins
-6.4 m/s, BOSS Pomegraknight 8 m/s, BOSS Pixolotl 5.6 m/s, the Ferryman and Asura 8 m/s, Māra 2.4 m/s. Each is slower than its own kit; a
+6.4 m/s, BOSS Pomegraknight 8 m/s, BOSS Pixolotl and BOSS Cleopastar 5.6 m/s, the Ferryman and Asura 8 m/s, Māra 2.4 m/s. Each is slower than its own kit; a
 hero's boss is not slower than every protagonist (Sifu Pangda runs 6.5 m/s). The pace is its gait
 (`CharacterController.GaitScale`: running, in the air, a soul's flight), not its move speed: a fighter swims at its
 move speed, and at 0.6 of it a boss could not rise against the sea's drop. Its jumps are the hero's. A boss drawn as a
@@ -661,6 +661,79 @@ opens on the perch farthest from the player (§8.5), high on the terrace.
   - Walk out of her ultimate's circle: she stands through its 1.5 s cast, and the bubble forms 8 m
     round where she called it.
   - Hit her before a rewind or after it: while the tape rolls she takes 40 % less and no stun.
+
+### 8.3d BOSS Cleopastar (v0.21.4)
+
+Starland's own boss, the third built to the rule of §8.2 (the owner's "Do Pixolotl next, then
+Cleopastar", 2026-12-12). She is her kit on the Foe side, `BossCleopastar : Cleopastar`: her Glows and
+stars, Nut's Decree, the Eye of Ra and the Duat Gate (`Cleopastar.gdd`). Her file,
+`Data/Balance/Bosses/Cleopastar.json` (`basedOn` the protagonist's), patches only what the rule changes:
+**540 HP** at foe level 1, **×0.6** damage, poise **0.4 / 0.25**, PumpKing's ring, 1.5 × her size, 0.8 of
+her pace (5.6 m/s), and her notch, **the Eye of Ra every 8 s** (the hero's 12). The notch was chosen by
+the rule when she was built: her main cycle is a sun made and shot (`Cleopastar.gdd`, Shift), and a cut of
+a third is as deep as RANIBOBER's (10 of 15); it is the owner's to change, in her file. Her five Glows,
+her stars, her sun, her blackhole and her two jumps are the hero's.
+
+**Her stars take sides (v0.21.4).** A star was the player's whoever threw it. Now a star fights on its
+thrower's side (its trigger, its blast, its graze, its jump volume and its place on the tape), a sun
+catches and swallows only its side's stars, a body switched in by Tab adopts only its side's stars, sun
+and blackhole, and only a Cleopastar of the hole's side bursts stars from its white hole: the player's
+Cleopastar and the boss keep theirs apart. Her sun cannot execute the player (`Execute` spares the
+Player side). Her row opens the Duat as the hero's does (`RealmTable.Sources`), so the arena builds its space before
+the fight; without it the Duat was built at her first gate, a hitch.
+
+**She snipes.** Where BOSS PumpKing holds a tower, BOSS Pomegraknight rushes in and BOSS Pixolotl holds
+the player in her bubbles' reach, she keeps them at long range and sends back every star that missed.
+Her arena is the Starfield's (`Maps/starfield_boss_arena.json`: a vast, level floor of sand and
+sandstone, two slabs over it, obelisks far behind); she opens on the perch farthest from the player (§8.5).
+
+| Channel | Rule | When | Does |
+|---------|------|------|------|
+| legs | **ride** | she rides her Duat | floats: its void has no floor |
+| legs | **dive** | her hole opened less than 1.5 s ago | walks into it |
+| legs | **vault** | backing away, a wall or a step has stopped her a second time | walks over the player, the way she came, with a jump: for 0.8 s and on until she lands |
+| legs | **flee** | the player is within 7 m of her (to the edge of their circle) | backs away; the first time a wall or a step stops her, she jumps it |
+| legs | **approach** | the player is out of her reach: more than 18 m across, or 10 m above or below her, feet to feet | across, closes to 16 m; above or below, gets within 3 m across of them and jumps for their ledge or drops through her platform |
+| legs | **hold** | otherwise: in her reach | stands and faces them |
+| hands | **ult** | her ring is full, on the battlefield | the Duat Gate (Q), aimed across at the player: the hole drifts their way, and she dives in |
+| hands | **laser** | she rides her Duat and sees the player on the battlefield | Attack, aimed from her way-out point at them: a laser along that line, both ways, across the arena |
+| hands | **flare** | her sun shines (past the kit's 0.25 s) and the player is in its foe range | E again: the flare |
+| hands | **sun** | E is ready, no sun, and a star of hers rests within 12 m of the player | E on the star nearest them: the Eye of Ra |
+| hands | **decree** | Shift is ready, and a star of hers rests (no sun), or her sun has grown to level 3 or has 2 s left | Nut's Decree (Shift) at where the player will be in 0.25 s |
+| hands | **star** | the player has stood in her reach for her tell, and she can throw | Attack, aimed where they will be when it arrives (at most 0.75 s ahead), held until the star has flown their distance |
+
+- **Her tell.** 0.3 s with the player in her reach. Her stars fly at 12 m/s, so the star itself is the rest of it.
+- **Her riding brain.** In her Duat she is in another realm than the player, and her senses
+  (`BossSenses`, which see no one in another realm) are blind there. She sees the battlefield the way the
+  hero does, through its windows: where the player stands and where her own way out lies. Angles survive
+  the projection, so the line she aims inside is the line that burns outside.
+- **A star at rest falls onto the floor in about 2.6 s** on flat ground (it hovers 1 s and sinks at
+  0.5 m/s from the player's chest height): two seldom rest at once, so one is enough for the Decree. A
+  star that misses comes back.
+- **Measured** (the boss check, foe level 1; v0.21.4, at 1.5 × and 5.6 m/s):
+  - On the flat a player 26 m off is in her reach after 1.5 s; her first star leaves 0.33 s later, from
+    17–18 m, and hits them at 3.2 s for 18 (30 × 0.6). Her stars in flight are Foe-side, and a player's
+    Cleopastar set down by them adopts none.
+  - A player set down 3 m away is past 7 m again in 1.0 s. With a wall at her back and the player 4 m off
+    she jumps once, then vaults them: past them in 2.4–2.5 s.
+  - A star of hers at rest and Shift ready: the Decree in 0.12 s, its glide hits a player 8 m from the star
+    0.32 s later, for 23.6.
+  - E ready and her star at rest by the player: a sun at once, within 1 m of them; the flare once it may,
+    0.4 s later: four ticks, the first 6 (10 × 0.6).
+  - Her ring full and a player 12 m off: the gate at once, inside 0.4 s later; her first laser hits the
+    player still standing there at 2.1 s for 42 (70 × 0.6); out at 3.4 s, her stars bursting from the white hole.
+  - On the Starfield's boss arena she opens 61.3 m from the player and first hurts a player standing at the
+    spawn after 9.3–9.5 s, with a star. A player who then runs at her for 8 s is met by a flee.
+- **The mirror.** A run begun in Starland as Cleopastar meets her own mirror at the capital, and recruits
+  nobody new (§8.6). Until her boss art exists (`// NOTE(art)`) she wears the red mark every hero's boss
+  wears (`BossMark`).
+- **What the player can do about it.**
+  - Move after each star: it flies to where you will be if you keep going, and stops where you were.
+  - Mind the stars that missed: while Nut's Decree is ready, one at rest is a shot that comes back.
+  - Keep off a star of hers near you when her Eye of Ra is ready, and out of a sun's grip.
+  - When she goes into her hole, watch the red lines: each burns 0.6 s after it is drawn, and the faint
+    starlight is where she will come out.
+  - Close in: she backs away at 5.6 m/s, slower than most protagonists run.
 
 ### 8.4 The brain: rule-based
 

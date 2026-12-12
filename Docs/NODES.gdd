@@ -389,14 +389,19 @@ that affect allies, they may work on the core (TBD per ability).
   node's world). Recruiting is `RunState.GrantProtagonist` — once: a protagonist already
   owned is not added again. PumpKing is the first, and since v0.11.0 he **stands in at every
   realm's 4-1** until each realm has its own boss (`FOES.gdd` §8.1); every realm also has a
-  boss arena of its own. Only the LV6 core still fields the placeholder.
+  boss arena of its own. Only the LV6 core still fields the placeholder. Since v0.19 a realm's
+  own hero takes its 4-1 from him as its BOSS (`FOES.gdd` §8.2–§8.3d): BOSS Pomegraknight in
+  the Vanilla Kingdom (v0.19.0), BOSS Pixolotl in The Forgotten (v0.19.3), BOSS Cleopastar in
+  Starland (v0.21.4); the Kingdom of Horror's was always his own.
 
   **The recruit belongs to the realm, not the kit (v0.12.9).** The handshake names the
   recruit too (`AdventureContext.RecruitId`: the realm's home protagonist, looked up by
   `RunState` from the world data — the arena never asks which world it is in), and the boss
-  mission pays it. So the stand-in PumpKing beaten in Starland brings **Cleopastar**, not
-  himself; in the Kingdom of Horror he is the realm's own boss and brings himself; beaten in
-  VanillaKindom he brings Pomegraknight, who is already there; beaten where nobody lives yet (TheDeserted, the
+  mission pays it. So the stand-in PumpKing beaten in the Banboo Maze brings **Sifu Pangda**,
+  not himself; in the Kingdom of Horror he is the realm's own boss and brings himself; a realm's
+  own BOSS brings its hero (BOSS Cleopastar beaten in Starland brings Cleopastar; BOSS
+  Pomegraknight brings Pomegraknight, already on the roster of a run begun there); beaten where
+  nobody lives yet (TheDeserted, the
   Palace of LOOING, and a saved run's retired HollowCastle) he brings nobody. Yukai's Rope is paid either way, and the
   first capital's TwistedReality as before. When a realm's own boss kit is built, its row's
   protagonist must be the realm's home protagonist (the recruit check holds the two tables

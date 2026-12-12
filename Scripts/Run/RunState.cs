@@ -382,8 +382,7 @@ public partial class RunState : Node
             Terrain = node?.Terrain ?? "sea-level",
         };
         // A realm's 4-1 is held by that realm's protagonist as a BOSS (NODES §4.5); a world
-        // whose own is not built yet fields the stand-in (BossTable.ForWorld — PumpKing, for
-        // now, in every realm).
+        // whose own is not built yet fields the stand-in (BossTable.ForWorld: BOSS PumpKing).
         if (kind == NodeKind.Boss && node != null && node.Level == 4)
         {
             adventure.BossId = BossTable.ForWorld(node.Zone)?.Id ?? "";

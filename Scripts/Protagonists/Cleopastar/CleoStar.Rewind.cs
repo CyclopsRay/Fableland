@@ -18,7 +18,7 @@ public partial class CleoStar : IRewindable
     private const int RewindReleaseBuffered = 8;
 
     public RewindKind RewindKind => RewindKind.Shot;
-    public CombatSide? RewindSide => CombatSide.Player;
+    public CombatSide? RewindSide => _side;
     public bool RewindLive => !_absorbed;
 
     public void CaptureRewind(ref RewindState state)

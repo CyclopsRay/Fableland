@@ -97,6 +97,7 @@ public static class RealmTable
         ["PumpKing"] = new[] { BlackPrisonId },
         ["boss_pumpking"] = new[] { BlackPrisonId },
         ["Cleopastar"] = new[] { DuatId },
+        ["boss_cleopastar"] = new[] { DuatId },   // v0.21.4: her own row, or the arena builds the Duat at her first gate
     };
 
     public static IReadOnlyList<string> SourcesOf(string ownerId) =>

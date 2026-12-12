@@ -1,0 +1,10 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Cleopastar.tscn" id="1"]
+[ext_resource type="Script" path="res://Scripts/Bosses/Cleopastar/BossCleopastar.cs" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/CleoStar.tscn" id="3"]
+
+[node name="BossCleopastar" instance=ExtResource("1")]
+script = ExtResource("2")
+CleoStarScene = ExtResource("3")
+metadata/pixels_per_meter = 64

@@ -64,8 +64,8 @@ public sealed class BossMission : Mission
 
         if (!string.IsNullOrWhiteSpace(arena.BossId) && !BossTable.TryGet(arena.BossId, out _def))
             GD.PushError($"[BossMission] unknown boss '{arena.BossId}'; fielding the placeholder.");
-        // Who this realm's 4-1 recruits is the handshake's call (NODES §4.5), not the kit's: a
-        // stand-in PumpKing beaten in Starland recruits Starland's own. Read before the fight,
+        // Who this realm's 4-1 recruits is the handshake's call (NODES §4.5), not the kit's: the
+        // stand-in PumpKing beaten in the Banboo Maze recruits Sifu Pangda. Read before the fight,
         // so the toast can tell a newcomer from someone already on the roster.
         _recruitId = arena.RecruitId ?? "";
         _alreadyRecruited = _recruitId.Length > 0 && RunState.Instance?.FindProtagonist(_recruitId) != null;

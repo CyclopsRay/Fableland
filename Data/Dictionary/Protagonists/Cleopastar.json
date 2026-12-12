@@ -97,11 +97,12 @@
       "numbers": "arrival"
     }
   ],
-  "boss": null,
+  "boss": "boss_cleopastar",
   "signatureItems": [],
   "related": [
     "realm/SL",
-    "realm/realm.pl.duat"
+    "realm/realm.pl.duat",
+    "boss/boss_cleopastar"
   ],
   "sources": [
     "Cleopastar.gdd v3.2 (round 3)",

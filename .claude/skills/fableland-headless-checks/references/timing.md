@@ -2,6 +2,17 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A body a probe moves is still at its old place for an Area2D until a physics tick — one caveat (v0.21.4, the `realm-bosses` session)
+
+- **Symptom:** BOSS Cleopastar's Decree probe saw her resting star burst before she cast anything. The probe had made
+  the player untouchable (their Player layer bit cleared), set them down 8 m from the star (`StandAt`) and given the
+  bit back in the same frame: the star's trigger, an `Area2D`, saw the player at the place the physics server still
+  had for them, inside its 2 m, and went off.
+- **Rule:** after moving a body that a probe has hidden from triggers, wait two physics ticks before showing it again
+  (`StandAt`, `await Ticks(2)`, then `Untouchable(player, false)`).
+- **Why:** a `GlobalPosition` write reaches the physics server's copy of the body at the next physics step; overlaps
+  are computed from that copy, so a layer restored first is tested at the old place.
+
 ### The soul and the spawner's third kind — three caveats (v0.17.9, the `kh-souls` session, landed)
 
 > Part of a mixed section: the rest of its caveats are in `fableland-foes-bosses`.

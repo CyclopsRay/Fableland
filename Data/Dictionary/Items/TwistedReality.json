@@ -25,7 +25,8 @@
   "related": [
     "boss/boss_pumpking",
     "boss/boss_pomegraknight",
-    "boss/boss_pixolotl"
+    "boss/boss_pixolotl",
+    "boss/boss_cleopastar"
   ],
   "sources": [
     "ITEMS.gdd §1.2, §4, §7",

@@ -20,8 +20,8 @@ using Fableland.Shelter;
 ///
 /// Recruitment: every protagonist has one home world, agreeing with the boss table and with
 /// the home medium its sounds and effects wear; a new run starts with its home protagonist
-/// alone; a realm's 4-1 recruits the realm's own — the stand-in PumpKing beaten in Starland
-/// brings Cleopastar, not himself — once, into an empty team slot (else the bench), at full HP
+/// alone; a realm's 4-1 recruits the realm's own — BOSS Cleopastar beaten in Starland brings
+/// Cleopastar — once, into an empty team slot (else the bench), at full HP
 /// with the roster's Blessings, and the toast and the day's notes say so; a realm with no
 /// protagonist recruits nobody; a one-fighter fight has no Switch slot and Tab does nothing, a
 /// two-fighter fight switches; a save keeps its roster; the debug path gives all five.
@@ -395,9 +395,9 @@ public partial class RecruitShelterCheck : Node
         return summary;
     }
 
-    /// <summary>Starting alone, beating Starland's capital — held by the stand-in PumpKing —
-    /// brings Cleopastar; the next fight switches to her; TheDeserted's brings nobody (HollowCastle's did, until
-    /// it left the pool in v0.17; the run check wakes a save that holds it).</summary>
+    /// <summary>Starting alone, beating Starland's capital — held by its own hero, BOSS Cleopastar, since v0.21.4 —
+    /// brings Cleopastar; the next fight switches to her; TheDeserted's, held by the stand-in PumpKing, brings nobody
+    /// (HollowCastle's did, until it left the pool in v0.17; the run check wakes a save that holds it).</summary>
     private async Task RecruitAtTheCapitals()
     {
         RunState run = RunState.Instance;
@@ -413,8 +413,8 @@ public partial class RecruitShelterCheck : Node
         var mission = arena.CurrentMission as BossMission;
         for (int i = 0; i < 600 && mission is { FieldsRealBoss: false }; i++) await Ticks(1);
         await Ticks(20);
-        Expect(arena.BossId == BossTable.PumpKingId && arena.RecruitId == "Cleopastar",
-            $"{where}: the arena fields '{arena.BossId}' and would recruit '{arena.RecruitId}'; the stand-in holds Starland and Starland's own joins (NODES §4.5)");
+        Expect(arena.BossId == BossTable.CleopastarId && arena.RecruitId == "Cleopastar",
+            $"{where}: the arena fields '{arena.BossId}' and would recruit '{arena.RecruitId}'; Starland's own hero holds it as BOSS Cleopastar and joins (NODES §4.5, FOES §8.3d)");
         var hud = arena.GetNodeOrNull<global::Hud>("Hud");
         Expect(hud != null && !hud.SwitchSlotShown, "one fighter: the Switch slot must be hidden — there is nobody to switch to");
         CharacterController before = Player(GetTree());
@@ -424,8 +424,8 @@ public partial class RecruitShelterCheck : Node
         await Ticks(10);
         Expect(before != null && Player(GetTree()) == before && !before.IsQueuedForDeletion(), "one fighter: Tab must do nothing");
         Expect(await Win(arena), $"{where}: beating the boss did not resolve the fight");
-        Expect(run.FindProtagonist("Cleopastar") != null && run.FindProtagonist("PumpKing") == null,
-            $"{where}: after the win the roster is [{Names(run.Owned)}]; Cleopastar joins, and the stand-in's own PumpKing does not");
+        Expect(run.FindProtagonist("Cleopastar") != null && run.Owned.Count == 2,
+            $"{where}: after the win the roster is [{Names(run.Owned)}]; Cleopastar joins, once, and nobody else");
         Expect(string.Join(",", run.ActiveBuild) == "Pomegraknight,Cleopastar", $"{where}: the team is [{string.Join(", ", run.ActiveBuild)}]");
         Expect(mission != null && mission.SuccessToast.Contains("Cleopastar joins you"), $"{where}: the toast says '{mission?.SuccessToast}'");
         Expect(run.LastRewardLine.Contains("Cleopastar joins you"), $"{where}: the reward line says '{run.LastRewardLine}'");
@@ -467,7 +467,7 @@ public partial class RecruitShelterCheck : Node
                 $"{where}: roster {roster} → {run.Owned.Count}, toast '{mission?.SuccessToast}'; a realm with no protagonist recruits nobody");
             await EndTheDay(where);
         }
-        GD.Print($"  recruit  capitals       {seed}: alone, Tab does nothing and there is no Switch slot; the stand-in beaten in Starland brings Cleopastar into slot 2; next fight she is in the slot and Tab brings her; TheDeserted's brings nobody");
+        GD.Print($"  recruit  capitals       {seed}: alone, Tab does nothing and there is no Switch slot; BOSS Cleopastar beaten in Starland brings her into slot 2; next fight she is in the slot and Tab brings her; TheDeserted's brings nobody");
     }
 
     // ---------------------------------------------------------------- the shelter: data

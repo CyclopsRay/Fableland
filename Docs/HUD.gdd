@@ -59,7 +59,7 @@ on its middle in a gold ring (84 px), and the item it holds in a small circle ov
 
 - **The face changes with its HP at the protagonists' thresholds** (`MugshotTable.BandOf`: full, above 70 %, above
   50 %, above 20 %, above 0, down). Both portraits ask `Mugshots.Portrait`, so the rule cannot drift apart. A boss in
-  a hero's body wears the hero's six faces (BOSS Pomegraknight hers, BOSS Pixolotl hers, BOSS PumpKing his). Every other boss wears the
+  a hero's body wears the hero's six faces (BOSS Pomegraknight hers, BOSS Pixolotl hers, BOSS Cleopastar hers, BOSS PumpKing his). Every other boss wears the
   generic mood faces until its own are drawn (`// NOTE(art)`).
 - **Its HP grows out of the face to both ends, and shrinks back to it.** The fill starts at the face's edge, so the
   last HP still shows. Its shell (BOSS PumpKing's Pump Up) rides past the HP in blue. Māra's lock is gold over its

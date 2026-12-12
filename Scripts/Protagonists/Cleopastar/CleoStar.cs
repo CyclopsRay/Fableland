@@ -29,7 +29,11 @@ public sealed class CleoGlideVolley
 /// Cleopastar; a protagonist swapped in later must not inherit its movement drag.</summary>
 public partial class CleoStarSoftVolume : SoftVolume
 {
-    protected override bool AffectsBody(Node2D body) => body is Cleopastar;
+    /// <summary>Its star's side: only a Cleopastar of that side moves through it (v0.21.4: a boss of
+    /// hers and the player's Cleopastar can share a field).</summary>
+    public CombatSide Side { get; set; } = CombatSide.Player;
+
+    protected override bool AffectsBody(Node2D body) => body is Cleopastar cleo && cleo.Side == Side;
 }
 
 /// <summary>
@@ -92,6 +96,10 @@ public partial class CleoStar : Area2D
     public bool Absorbed => _absorbed;
     /// <summary>A sun holds it: it drifts in, and does not explode on foes on the way.</summary>
     public bool Caught => _caught;
+    /// <summary>Whose side it fights on: its thrower's, taken when <see cref="Thrower"/> is set (v0.21.4:
+    /// a BOSS Cleopastar's stars hit the player). A star placed alone is the player's.</summary>
+    public CombatSide Side => _side;
+    private CombatSide _side = CombatSide.Player;
 
     // ── State (pixo-rewind reads this list: Docs/_handoff/cleo.md) ──
     private Motion _motion = Motion.Flight;
@@ -140,11 +148,9 @@ public partial class CleoStar : Area2D
         _contactShape = GetNode<CollisionShape2D>("CollisionShape2D");
         BodyEntered += OnBodyEntered;
 
-        // The foe trigger sees foes only. Terrain is the probe's business.
-        SetCollisionMaskValue(Units.LayerPlayer, false);
+        // The trigger sees its side's foes only (AimBySide, below). Terrain is the probe's business.
         SetCollisionMaskValue(Units.LayerGround, false);
         SetCollisionMaskValue(Units.LayerPlatform, false);
-        SetCollisionMaskValue(Units.LayerFoes, true);
 
         // Ground only: a star passes every one-way platform (the owner, v0.15).
         _terrainProbe = new Area2D { Name = "TerrainProbe", CollisionLayer = 0, CollisionMask = 0 };
@@ -172,7 +178,6 @@ public partial class CleoStar : Area2D
             // jumps) instead of becoming something she swims in, as map volumes are.
             Swimmable = false,
         };
-        _starVolume.SetCollisionMaskValue(Units.LayerPlayer, true);
         _starVolumeShape = new CollisionShape2D
         {
             Name = "CollisionShape2D",
@@ -183,6 +188,7 @@ public partial class CleoStar : Area2D
         _starVolume.BodyEntered += OnStarVolumeBodyEntered;
         _starVolume.BodyExited += OnStarVolumeBodyExited;
         AddChild(_starVolume);
+        AimBySide();
 
         Texture2D texture = StarTexture();
         if (texture != null)
@@ -208,7 +214,31 @@ public partial class CleoStar : Area2D
     /// <summary>Who threw it: the damage its explosions deal is credited to her, so what listens
     /// to damage dealt (Pome's Bravery's omni-vamp) hears it (audit v0.11.1 #14). Null after a
     /// Tab switch frees her; the star flies on and credits nobody.</summary>
-    public CharacterController Thrower { get; set; }
+    public CharacterController Thrower
+    {
+        get => _thrower;
+        set
+        {
+            _thrower = value;
+            // Its side is its thrower's, and stays when she is gone. Set right after AddChild, before
+            // the star's first physics tick.
+            if (value == null || value.Side == _side) return;
+            _side = value.Side;
+            AimBySide();
+        }
+    }
+    private CharacterController _thrower;
+
+    /// <summary>The trigger sees the bodies its side fights (crabs and bosses for the player's stars, the
+    /// player for a boss's); the jump volume sees its own side's bodies, where its Cleopastar is.</summary>
+    private void AimBySide()
+    {
+        CombatTargets.AimMask(this, _side);
+        if (_starVolume == null) return;
+        _starVolume.Side = _side;
+        _starVolume.SetCollisionMaskValue(Units.LayerPlayer, _side == CombatSide.Player);
+        _starVolume.SetCollisionMaskValue(Units.LayerFoes, _side == CombatSide.Foe);
+    }
 
     private Node2D LiveThrower => Thrower != null && IsInstanceValid(Thrower) ? Thrower : null;
 
@@ -262,7 +292,7 @@ public partial class CleoStar : Area2D
         if (_lifeRemaining <= 0f)
         {
             NotifyFlightEnded();
-            CueBus.EmitAt(CueOwner, "ba.star.fade", GlobalPosition, this, CombatSide.Player, size: VisualRadius,
+            CueBus.EmitAt(CueOwner, "ba.star.fade", GlobalPosition, this, _side, size: VisualRadius,
                 ownerClass: CueOwners.Projectile);
             QueueFree();
             return;
@@ -343,7 +373,7 @@ public partial class CleoStar : Area2D
     {
         if (!IsInsideTree() || _absorbed) return;
         var touched = new List<ICombatTarget>();
-        foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), CombatSide.Player))
+        foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), _side))
             if (!_grazed.Contains(foe.TargetId) && foe.GlobalPosition.DistanceTo(GlobalPosition) - foe.HitRadius <= VisualRadius)
                 touched.Add(foe);
         foreach (ICombatTarget foe in touched)
@@ -407,12 +437,11 @@ public partial class CleoStar : Area2D
     private void OnBodyEntered(Node2D body)
     {
         if (body == null || _absorbed || _caught) return;
-        // The broad effect trigger is for foes only. Cleopastar is never a direct
-        // projectile collision target; her SoftVolume has exhausted-jump rules.
-        // NOTE(boss): a star fights on the Player side until Cleopastar has a BOSS variant;
-        // then it takes its side from whoever launched it, as PumpKing's head does.
-        if (body is CharacterController { Side: CombatSide.Player }) return; // no player-vs-player effect in this slice
-        if (CombatTargets.TryGetHostile(body, CombatSide.Player, out ICombatTarget trigger)) ExplodeNormal(trigger);
+        // The broad effect trigger is for its side's foes only. Its own side is never a direct
+        // collision target; her SoftVolume has exhausted-jump rules. A star takes its side from
+        // whoever threw it (v0.21.4), as PumpKing's head does.
+        if (body is CharacterController fighter && fighter.Side == _side) return;
+        if (CombatTargets.TryGetHostile(body, _side, out ICombatTarget trigger)) ExplodeNormal(trigger);
     }
 
     private void OnTerrainBodyEntered(Node2D body)
@@ -473,7 +502,7 @@ public partial class CleoStar : Area2D
         // A stationary star's blast is the BA's; a gliding one is Nut's Decree's (or the white
         // hole's burst, which glides the same way).
         string action = gliding ? "s1.glide" : "ba.star";
-        foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), CombatSide.Player))
+        foreach (ICombatTarget foe in CombatTargets.HostileTo(GetTree(), _side))
         {
             Vector2 to = foe.GlobalPosition - GlobalPosition;
             float distance = to.Length();
@@ -487,7 +516,7 @@ public partial class CleoStar : Area2D
             Credit(foe.TakeHit(hit, GlobalPosition));
         }
 
-        CueBus.EmitAt(CueOwner, "ba.star.burst", GlobalPosition, this, CombatSide.Player, variant: gliding ? 1 : 0,
+        CueBus.EmitAt(CueOwner, "ba.star.burst", GlobalPosition, this, _side, variant: gliding ? 1 : 0,
             size: NormalRadius, magnitude: damage * _damageMultiplier, direction: _lastDirection,
             ownerClass: CueOwners.Projectile);
         QueueFree();
@@ -513,7 +542,7 @@ public partial class CleoStar : Area2D
 
     private void OnStarVolumeBodyEntered(Node2D body)
     {
-        if (body is Cleopastar cleo) _insideStarVolume.Add(cleo);
+        if (body is Cleopastar cleo && cleo.Side == _side) _insideStarVolume.Add(cleo);
     }
 
     private void OnStarVolumeBodyExited(Node2D body)

@@ -1009,8 +1009,8 @@ public partial class RunWalkCheck : Node
                     // Beating him: the node completes, the first capital of the home realm
                     // yields TwistedReality, and the REALM's own protagonist joins, once —
                     // whichever kit held the capital (NODES §4.5, v0.12.9: a run starts with
-                    // one fighter; the stand-in PumpKing beaten in Starland brings Cleopastar,
-                    // not himself). A realm with no protagonist yet recruits nobody.
+                    // one fighter; the stand-in PumpKing beaten in the Banboo Maze brings Sifu
+                    // Pangda, not himself). A realm with no protagonist yet recruits nobody.
                     string recruit = WorldDef.HomeProtagonistOf(world.Abbr);
                     bool owned = recruit != null && run.FindProtagonist(recruit) != null;
                     bool kitOwned = run.FindProtagonist(def.ProtagonistId) != null;

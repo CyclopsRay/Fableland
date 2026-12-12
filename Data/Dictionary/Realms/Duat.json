@@ -39,10 +39,12 @@
   "landscape": "A black void. Around each rider the battlefield shows as a live view of where they will come out, its edges streaked outward, tiled densely across the dark.",
   "subRealms": [],
   "openedBy": [
-    "protagonist/Cleopastar"
+    "protagonist/Cleopastar",
+    "boss/boss_cleopastar"
   ],
   "related": [
-    "protagonist/Cleopastar"
+    "protagonist/Cleopastar",
+    "boss/boss_cleopastar"
   ],
   "sources": [
     "Cleopastar.gdd v3.2, Duat Gate",
