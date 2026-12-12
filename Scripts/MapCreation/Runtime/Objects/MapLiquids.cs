@@ -18,7 +18,7 @@ using Fableland.Presentation.Liquids;
 public static class MapLiquids
 {
     /// <summary>Behaviours that are a source of the map's liquids.</summary>
-    public static readonly string[] SourceBehaviours = { LavaDragonBehaviour.Type, LavaTrapBehaviour.Type };
+    public static readonly string[] SourceBehaviours = { LavaDragonBehaviour.Type, LavaTrapBehaviour.Type, SpoutBehaviour.Type };
 
     public static LiquidWorld Build(MapDocument document, Node2D physics, MapObjectMotion motion, MapFight fight, string logTag)
     {
@@ -75,6 +75,7 @@ public static class MapLiquids
             SpillTo = string.IsNullOrEmpty(spill) ? null : spill,
             SpillSide = side == "east" ? 1 : -1,
             Over = over.ToArray(),
+            Fill = float.IsNaN(Metres(o, ObjectMarkers.PropFill)) ? 0f : Mathf.Clamp(Metres(o, ObjectMarkers.PropFill), 0f, 1f),
         };
     }
 

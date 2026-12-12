@@ -13,6 +13,7 @@
   "ModifiedUtc": "2026-11-13T00:00:00.0000000Z",
   "Canvas": {"Type": "solidColor", "Color": "#F4A89F", "ModeId": null},
   "Bounds": "sealed",
+  "Front": {"Shift": 17},
   "Layers": [
     {
       "Role": "farview",
@@ -692,7 +693,7 @@
         {"DefId": "rule.cloudZone", "X": 49, "Y": 12}
       ],
       "Objects": [
-        {"Id": "o10", "Kind": "core.grey_water", "X": 3104, "Y": 1984, "Props": {"draw": "none"}, "Geometry": {"Shape": "rect", "Center": [0, -153.6], "Size": [1984, 307.2], "Tags": ["water", "sea"]}},
+        {"Id": "o10", "Kind": "core.grey_water", "X": 3104, "Y": 1984, "Props": {"draw": "none", "liquid": "Water"}, "Geometry": {"Shape": "rect", "Center": [0, -153.6], "Size": [1984, 307.2], "Tags": ["water", "sea"]}},
         {"Id": "house", "Kind": "vk.house_harbour", "X": 345.6, "Y": 1600},
         {"Id": "stall_1", "Kind": "vk.market_stall", "X": 876.8, "Y": 1600},
         {"Id": "stall_2", "Kind": "vk.market_stall_b", "X": 1228.8, "Y": 1600},
@@ -722,7 +723,8 @@
         {"Id": "o41", "Kind": "core.goal", "X": 880.8, "Y": 1475.84, "Props": {"for": "destroy"}},
         {"Id": "o42", "Kind": "core.goal", "X": 1465.1, "Y": 1486.04, "Props": {"for": "destroy"}},
         {"Id": "o43", "Kind": "core.goal", "X": 1881.6, "Y": 1542.84, "Props": {"for": "destroy"}},
-        {"Id": "o44", "Kind": "core.spawn", "X": 384, "Y": 1600}
+        {"Id": "o44", "Kind": "core.spawn", "X": 384, "Y": 1600},
+        {"Id": "o54", "Kind": "deco.vkf_mooring_posts", "X": 864, "Y": 1817.6}
       ]
     },
     {
@@ -746,7 +748,58 @@
         {"Id": "o24", "Kind": "deco.vkt_mirror", "X": 2360, "Y": 1844.787},
         {"Id": "o25", "Kind": "deco.vkt_mirror", "X": 2856, "Y": 1844.787},
         {"Id": "o26", "Kind": "deco.vkt_mirror", "X": 3352, "Y": 1844.787},
-        {"Id": "o27", "Kind": "deco.vkt_mirror", "X": 3848, "Y": 1844.787}
+        {"Id": "o27", "Kind": "deco.vkt_mirror", "X": 3848, "Y": 1844.787},
+        {"Id": "o45", "Kind": "deco.vkt_mirror", "X": 1848, "Y": 1844.787},
+        {"Id": "o46", "Kind": "deco.vkt_mirror", "X": 1336, "Y": 1844.787},
+        {"Id": "o47", "Kind": "deco.vkt_mirror", "X": 824, "Y": 1844.787},
+        {"Id": "o48", "Kind": "deco.vkt_mirror", "X": 312, "Y": 1844.787}
+      ]
+    },
+    {
+      "Role": "closeview",
+      "Name": "Front",
+      "ParallaxX": 1.0,
+      "ParallaxY": 1.0,
+      "Loop": false,
+      "Collision": false,
+      "Tint": null,
+      "Opacity": 1.0,
+      "SwayAmplitudePx": 0.0,
+      "SwayPeriodSec": 4.0,
+      "AutoScrollX": 0.0,
+      "AutoScrollY": 0.0,
+      "GridW": 64,
+      "GridH": 42,
+      "Tiles": [
+      ],
+      "Objects": [
+        {"Id": "o49", "Kind": "deco.vkt_foam_strip_1", "X": 192, "Y": 1777.92},
+        {"Id": "o50", "Kind": "deco.vkt_foam_strip_2", "X": 576, "Y": 1777.92},
+        {"Id": "o51", "Kind": "deco.vkt_foam_strip_3", "X": 960, "Y": 1777.92},
+        {"Id": "o52", "Kind": "deco.vkt_foam_strip_1", "X": 1344, "Y": 1777.92},
+        {"Id": "o53", "Kind": "deco.vkt_foam_strip_2", "X": 1728, "Y": 1777.92}
+      ]
+    },
+    {
+      "Role": "closeview",
+      "Name": "Foreground",
+      "ParallaxX": 1.2,
+      "ParallaxY": 1.0,
+      "Loop": false,
+      "Collision": false,
+      "Tint": null,
+      "Opacity": 1.0,
+      "SwayAmplitudePx": 0.0,
+      "SwayPeriodSec": 4.0,
+      "AutoScrollX": 0.0,
+      "AutoScrollY": 0.0,
+      "GridW": 113,
+      "GridH": 73,
+      "Tiles": [
+      ],
+      "Objects": [
+        {"Id": "o55", "Kind": "deco.vkf_hibiscus", "X": 435.2, "Y": 2067.2},
+        {"Id": "o56", "Kind": "deco.vkf_dark_rocks", "X": 1536.512, "Y": 2060.8}
       ]
     }
   ]

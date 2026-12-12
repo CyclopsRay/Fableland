@@ -27,6 +27,23 @@ For architecture, controls, and the file map, see `Migration.md` §0.
   the 2 m module (`MapGrid.ModulePx`): their footprints are even, their ground atlases carry
   `autotileSpan` 2. `Tools/scale64/README.md` has the rules, and the recipe for a branch cut
   before the change.
+- **Under a map's walking line the ground shows its FACE** (v0.21; `Docs/MapCreation.gdd` §1.3,
+  `Docs/Art/RealmStyleBible.md` §2.9): `GroundFace` draws it by itself, on solid ground only, from
+  `GroundFaces` (which face a ground kind shows) — the strand with its wave, the quay over the
+  harbour's water, a terrace's wall. Nothing of it is placed, so nothing a body can reach is ever
+  behind it. What a map builder places before it are FIGURES on front layers; their paint stays
+  under the walking line and off water a body can swim in (`ForegroundCheck`). Never dress the band
+  under a floor by hand with tiles or front-layer art. Where parts meet (v0.21.1) the face does it too:
+  a terrace's open end gets its end piece and every tier's foot its plants (scenery behind the
+  fighters; the collision stays the block), a face follows its ground down a slope (the slope's line
+  is a hidden solid tagged `ground`, its turns on whole metres), and a pool on a strand's slope is an
+  open sea drawn by the strand, never a tank. Ground that CLIMBS without a wall (v0.21.2: Windmill
+  Hill's slopes) is one raised face cut along its line, with its crest on that line and, on its own
+  pile, its root over the seam: lay it as a sloped line in the builder's `ground()`, stand things
+  where the ground is level, never turn a thing that has a top to stand on (tilted, a one-way is a
+  wall for whoever walks up into its low end), and never fake a hill with steps. A body on a slope
+  is drawn on it (`SlopeStance`: its box rests on one corner, its picture is lowered to the ground
+  under its middle); only the picture moves.
 
 **Collision layers** (1-based numbers; names fixed):
 `1 Player, 2 Foes, 3 Ground, 4 Platform, 5 Projectile, 6 Hazard`.
@@ -119,7 +136,7 @@ should keep hurting you the way a discrete punch's i-frames shouldn't. One-shot 
 `TsunamiHazard`) go through the normal `TakeHit` instead, explicitly opting into invuln/knockback
 gating since they're meant to land once.
 `DecayingDebuff` is the stack behind **OnFire** and **Frozen** (not necessarily debuffs — OnFire
-is a buff): integer "points", capped at `MaxStack` (99), added flat on each hit (stackable),
+is a buff): integer "points", capped at its own `MaxStack` (99 by default; Toxic's is its file's), added flat on each hit (stackable),
 decaying 10%/0.2s (`Mathf.Ceil`, so it always reaches exactly 0, never asymptotes) with the
 decayed amount dealt as damage. While active: OnFire multiplies **`MoveSpeed` only** (not
 accel/friction — deliberately left alone so this doesn't complicate momentum tuning) by 1.2 and
@@ -129,6 +146,14 @@ an aggregatable **defense** pool (`_defenseBonuses`, same dictionary-by-source p
 **Defense → damage-taken multiplier is `100/(100+defense)`** (`DefenseMultiplier`; base defense
 is 0, so no status = no mitigation), applied to everything taken: hits, hazard ticks, and
 Burn/Fire/Frozen's own self-damage.
+**Toxic** (v0.20.2, the acid's: `Docs/Liquids.gdd` §3) is the third stack: `Data/Balance/Shared/Statuses.json`'s
+`toxic` gives its cap (`maxStack` 16) and what it costs its body (`dealtPenaltyShare` 0.2, taken off
+`DamageDealtMultiplier` under the source `"Toxic"`, so it cancels OnFire's +0.2 and a ×0.6 boss deals ×0.4). No
+speed or defence change. Both bodies read it through `ToxicStatus`; `AddToxicStack` / `HasToxicStatus` /
+`ToxicStack` are the API and `Hazard.Deliver` has a `toxicStack`. It is refused to an invincible body and to the
+soul, cleared by death and respawn, shown as `FeedbackState.Toxic`, the loop `status.toxic`, hurt ticks tagged
+`toxic` and a green tint after Frozen's and Burning's. At acid's 2 stacks per 0.25 s a body settles near 10 stacks:
+the cap needs more than 2.5 (a full stream and the pool at once).
 
 **Feedback** (v0.11.2; `Docs/Feedback.gdd`, `Docs/Tech/T10` §4b) — how a moment is told:
 - **Gameplay raises a cue and forgets it** — `CueBus.Emit(this, "ba.swing", variant: stage,

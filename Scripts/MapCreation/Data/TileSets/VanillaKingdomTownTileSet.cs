@@ -17,7 +17,7 @@ internal static class VanillaKingdomTownTileSet
 
     public static IEnumerable<TileDef> Defs()
     {
-        yield return RealmTiles.Backdrop(Set, Dir, "deco.vkt_sky", "Town Sky and Sea", 38f, 24f, "#F4A89F", "Town/vkt_sky", "sea top=0.3672");
+        yield return RealmTiles.Backdrop(Set, Dir, "deco.vkt_sky", "Town Sky and Sea", 38f, 24f, "#F4A89F", "Town/vkt_sky", "ocean top=0.3672 sun=0.6736");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkt_far_1", "Far 1", 18f, 6f, "#F4A89F", "Town/vkt_far_1");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkt_far_2", "Far 2", 8f, 4f, "#F4A89F", "Town/vkt_far_2");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkt_far_3", "Far 3", 14f, 12f, "#F4A89F", "Town/vkt_far_3");

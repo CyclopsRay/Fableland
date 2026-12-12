@@ -2,6 +2,25 @@
 
 Part of the `fableland-dev-tooling` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Art exported again is not seen until it is imported (v0.21.0, the `dynamic-water` session)
+
+- **Symptom:** the dry-stone tier was made solid, exported, captured, and the capture showed the old one, sea-blue
+  gaps and all; a wrong fix was nearly looked for.
+- **Rule:** after any recipe writes a PNG, run `Godot --headless --path . --import` before a capture or a check that
+  reads textures. A check that reads the SOURCE picture (`Image.LoadFromFile`, as `ForegroundCheck` does) sees the
+  new file at once; the game does not.
+- **Why:** a run draws `.godot/imported/*.ctex`; only the editor or `--import` remakes them.
+
+### A session's worktree can be cut behind `main` (v0.20.1, the `dynamic-water` session)
+
+- **Symptom:** this session's worktree started at v0.18.4 while `main`, the main checkout and origin were already at
+  v0.19.2 (three commits of the realm bosses had landed minutes before); `VERSION` in the worktree said 0.18.4.
+- **Rule:** before the first edit, `git rev-parse main HEAD`. When the branch has no commit of its own,
+  `git merge --ff-only main`, then `--import` and build again (new art, new scripts). Then read `VERSION` in every
+  worktree as v0.10.11's caveat says: the next free number here was a line of its own, v0.20.
+- **Why:** a branch cut behind main builds on old code and lands as a merge; fast-forwarding an empty branch costs
+  a minute.
+
 ### An owner's choice committed on a side branch never landed: two commits took one version number (v0.18.4, the `kh-traps` session's project review)
 
 - **Symptom:** the owner chose the compact copies of four Vanilla Kingdom maps on 2026-12-01. The choice was committed

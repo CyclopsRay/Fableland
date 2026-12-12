@@ -106,22 +106,24 @@ public abstract partial class Hazard : Area2D
     /// every <see cref="TickInterval"/>, faster than the post-hit invuln window.
     /// Each delivered tick raises one <c>hazard</c>/<c>tick</c> cue at the victim.</summary>
     protected void Deliver(Node2D body, float damage, Vector2 knockback,
-                           float fireStack = 0f, float frozenStack = 0f)
+                           float fireStack = 0f, float frozenStack = 0f, float toxicStack = 0f)
     {
         if (body is CharacterController c)
         {
             if (damage > 0f || knockback != Vector2.Zero) c.ApplyHazard(damage, knockback);
             if (fireStack > 0f) c.AddFireStack(fireStack);
             if (frozenStack > 0f) c.AddFrozenStack(frozenStack);
+            if (toxicStack > 0f) c.AddToxicStack(toxicStack);
         }
         else if (body is BaseFoe e)
         {
             if (damage > 0f || knockback != Vector2.Zero) e.ApplyHazard(damage, knockback);
             if (fireStack > 0f) e.AddFireStack(fireStack);
             if (frozenStack > 0f) e.AddFrozenStack(frozenStack);
+            if (toxicStack > 0f) e.AddToxicStack(toxicStack);
         }
         else return;
-        RaiseTickCue(body, damage > 0f ? damage : fireStack + frozenStack);
+        RaiseTickCue(body, damage > 0f ? damage : fireStack + frozenStack + toxicStack);
     }
 
     /// <summary>The cue for one tick on one body: owner <c>hazard</c>, action <c>tick</c>,

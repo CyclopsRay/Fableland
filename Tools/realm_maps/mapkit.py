@@ -622,6 +622,7 @@ class ObjectMap:
         self.layers = []
         self.battlefield = None
         self.events = []
+        self.front = None        # the map's own say over its ground faces (MapCreation.gdd §1.3): {"Riser": ...}
         self._objects = {}       # layer -> list of object dicts
         self._ids = set()
 
@@ -741,6 +742,13 @@ class ObjectMap:
                 raise MapError(f"{self.name}: '{kind}' at ({x}, {h}) has its pivot outside the layer")
         o = {"Id": self._new_id(oid), "Kind": kind, "X": num(X), "Y": num(Y)}
         if norm_deg(rot):
+            # A one-way top turns with its copy, and a tilted one-way is a WALL for whoever walks up into its low
+            # end (the engine takes a contact within 45° of the top's own axis for a landing): a cart turned to a
+            # 1:2 slope stopped every body that climbed the slope from below. Stand such a thing level.
+            tops = [c for c in (object_kinds().get(kind, {}).get("colliders") or []) if c.get("role") == "oneway"]
+            if tops and geometry is None:
+                raise MapError(f"{self.name}: '{kind}' has a top to stand on ({', '.join(' '.join(c.get('tags') or ['oneway']) for c in tops)}) and "
+                               f"cannot be turned ({rot}°): its tilted top would wall off whoever walks up into its low end")
             o["Rot"] = norm_deg(rot)
         if flip:
             o["FlipX"] = True
@@ -852,6 +860,8 @@ class ObjectMap:
             doc["Bounds"] = self.bounds
         if self.events:
             doc["Events"] = self.events
+        if self.front:
+            doc["Front"] = self.front
         doc["Layers"] = []
         for layer in self.layers:
             d = layer.to_json()

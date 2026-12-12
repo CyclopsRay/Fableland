@@ -9,7 +9,7 @@ playable things of these maps are OBJECTS (`vk_objects.py`), so a set here holds
 behind the fight — the lean form of `vk_town.py` / `vk_castle.py`, one recipe for all four:
 
 * **Sky** (parallax 0.02): the plate, graded row by row to its concept where the concept shows sky
-  or sea; it moves as water below the horizon (`WaterFx sea`).
+  or sea; below the horizon the game draws the sea itself (`WaterFx ocean`: the generated sea).
 * **Far** (0.06): every far piece, each with a reflection piece of its own if it stands in the
   sea (`WaterFx ripple`); far land lying flat on the horizon goes with the Sky.
 * **Middle** (0.2): the town / hills / castle across the water, with its reflection.
@@ -149,7 +149,7 @@ def build(key: str):
                         "The land across the water: a town on its cliffs, green hills, the castle.", a["mid"])
     for p in bd.pieces:
         if p["tile"] == f"deco.{code}_sky":
-            p["fx"] = "sea top=%.4f" % (-p["at_m"][1] / p["size_m"][1])
+            p["fx"] = B.ocean_fx(p)                          # the generated sea, the sun's path under the sun
         elif p["tile"] in ripple:
             p["fx"] = "ripple"
     return bd, concept, horizon_y

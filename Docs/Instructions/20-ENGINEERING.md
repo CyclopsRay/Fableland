@@ -71,7 +71,7 @@ assignments; don't shadow inherited members; never commit the PAT.
   **radius-aware** (target circle overlap, not center point — KNOWLEDGE caveat v0.1.5).
 - **Damage taken:** single lever — defense: `mult = 100/(100+defense)`, defense being an
   aggregatable pool. Don't add flat damage-reduction multipliers (removed in v0.2.1).
-- **Statuses:** `DecayingDebuff` (integer points, cap 99, 10%/0.2 s decay, ceil) backs
+- **Statuses:** `DecayingDebuff` (integer points, its own cap — 99, Toxic's 16 —, 10%/0.2 s decay, ceil) backs
   OnFire/Frozen. New stackable buffs follow the **single-shared-timer** model: timer
   on the buff instance, not per stack.
 - **Modifiers:** dictionaries keyed by source string that aggregate (sum), e.g.

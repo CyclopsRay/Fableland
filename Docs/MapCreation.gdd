@@ -81,6 +81,143 @@ environmental event owns temporary wind, tint, and hazard spawning.
 Battlefield fixes: parallax (1,1), loop false, collision true, sway 0. Its `gridW/H`
 define the map bounds shown in map properties (default **128 × 72** cells, max 1024 × 512).
 
+### 1.3 Ground faces — the front of the ground (v0.21; slopes, ends and the open sea v0.21.1; ground that climbs v0.21.2)
+
+Under its walking line a battlefield's ground is drawn from the FRONT, not as the flat cut of its fill: the land
+going on toward the viewer (`Docs/Art/RealmStyleBible.md` §2.9 has the design and the art). The game does it by
+itself, from the map alone; nothing is placed.
+
+**The data.** `GroundFaces` (`Scripts/MapCreation/Data/GroundFaces.cs`) holds the faces and says which a ground
+kind shows:
+
+| a face (`GroundFaceDef`) | |
+|---|---|
+| `Texture` | its strip, 64 px per metre, exactly one period wide: it repeats sideways from the map's west edge |
+| `Rows` | 6 for an apron (the walking line to the bottom edge of a concept's frame); a tier's own height: 3 for a wall, 6 for the hill's pile (one stretch as tall as the pile: a hill is one mass, not shelves) |
+| `Tier` | a wall that also repeats downwards: the face of ground raised over the line |
+| `Open` | the strip has holes (water under a quay, a bridge's arches): the ground's own art is not drawn behind it, down to the map's bottom, so what lies behind the battlefield shows through |
+| `Fx` | a living effect on the strip, a `WaterFx` line (`shore foam_tex=res://…`) |
+| `Liquid`, `LiquidDepthM` | a liquid that stands before the face, and its level under the line on a map with no pool of it |
+| `Steps` | the face of dry ground that starts lower than the line (steps down to the water); an open face names a solid one |
+| `Ends`, `EndLapM`, `EndRows` | (v0.21.1) how a tier ENDS where its terrace stops over lower ground: pictures of the end (a heap of boulders, a buttress), `EndRows` tall (3), their straight side on the right where they meet the face (mirrored for an east end), lapping `EndLapM` into it. Without them a terrace ends in a vertical cut |
+| `Foot` | (v0.21.1) a low strip of plants laid along the seam at a tier's foot: the seam is not a ruled line |
+| `TierStep` | (v0.21.1) how many metres further along the strip each band of tiers starts, counted up from the line — the first band one step along (v0.21.2): tier over tier is another stretch of the same stones, and the first tier is not the apron under it over again (a wall's tier is the top of its apron's picture) |
+| `Crest` | (v0.21.2) what lies along the top of raised ground that SLOPES: a ribbon of the strip's own sunlit top, whole along its top and clear along a ragged lower edge, as wide as the strip. A face under a slope is cut along the ground's line, and a cut shows the middle of the picture; the crest follows the line, each column of it upright |
+| `Root`, `RootOverM` | (v0.21.2) what lies along the foot of raised ground that is ONE MASS with the ground under the line (the apron under it is the same picture): a band of the strip from under its top light, clear along a ragged edge above and below, `RootOverM` of it over the line. It covers the seam (in place of the foot strip) and the apron's sunlit top under the mass, which would be a walking line nobody walks |
+
+A ground kind names up to three: its **apron** (under the line), its **riser** (a tier, over it) and its **bed**
+(under a liquid). A map may say otherwise: `Front` in its file — `Apron`, `Riser` (a face id, or `none`),
+`Line` (the row under the walking line), `Shift` (how many metres along its strips the map's west edge lies:
+maps that share a face open on different stretches of it) and `Bare` (columns at which a terrace's end piece is
+left out, because the map stands something of its own at that corner: the terrace's first column for its west
+end, the column past it for its east end). Without it every kind shows its own.
+
+**The rule** (`GroundFacePlan.For`, pure data, the same answer for the game and the checks):
+
+- a column's ground is its run of 1 × 1 ground cells that stands on the layer's bottom row; its surface is the
+  run's top. Ground that stands on nothing (a walk on arches) has no face;
+- the **walking line** is the lowest surface that at least four dry, level columns share (dry: no liquid lies on
+  it; level: its ground does not slope over its cells — the cells under a slope are steps nobody sees), or the
+  map's `Line`;
+- the **apron** is every ground cell under the line. It **follows its ground down a slope** (v0.21.1): where the
+  ground goes down without a wall — the slope's exact line is a hidden solid tagged `ground`, laid over the cells
+  that fit wholly under it (`slope` in the map builder) — the same face goes with it, cut along that line, wet or
+  dry (`FaceRun.TopPx`, the ground's height at every column boundary). A **wall** ends it (a drop of more than
+  2 px between two columns): past a wall, a dry column whose surface is lower (a step down to the water) shows the
+  face's `Steps` from its own surface (or the face itself, from as far down as it starts), and a column under a
+  liquid is no front: it shows its kind's bed, or its plain fill — the cut the fighters swim in;
+- a **riser** is the ground of a column over the line, from its top down to the line. A column is raised where
+  its top — its cells', or its slope's exact line — stands over the line, and columns side by side whose tops meet
+  (within 2 px) are ONE stretch: ground that **climbs without a wall** (v0.21.2: a hill's shoulder, its exact
+  line a hidden `ground` solid over cells a metre a step) is one face from its foot over its top and down again,
+  with its top as `FaceRun.TopPx`; a level terrace is a stretch whose top lies on a row's line (`TopPx` null).
+  A **wall** between two columns ends a stretch. Each END stands open as far as the ground beside it is lower —
+  down to that ground's top, or to the line (`EndWest`, `EndEast`, whole rows) — and not at all where the top
+  comes down to the line, against the map's edge, against ground as high, or where the map keeps it `Bare`;
+- a **strand's sea** (`GroundFace.SeaOf`, v0.21.1) is a pool that lies on a strand's slope, under the line; its
+  **shore** is where the sand, going east, first goes under the pool's level;
+- the **liquid** before the faces is one box per stretch that shares a liquid and a level: at the level of the
+  map's nearest pool of that liquid (so one sheet runs across the cut and the front), else at the face's own depth.
+
+A face covers ground cells only. Whatever a body can reach is therefore never behind one, and wherever a body
+can go under the line the map keeps its cut-away view. Under a slope — down under the line or up over it — each
+column is faced from its own first whole cell of ground: the air over the slope, where bodies walk, is nobody's
+face.
+
+**Drawing** (`GroundFace.Build`, called by `MapVisualBuilder` for the battlefield). Under the line one sprite per
+stretch — a region of the strip, repeating — or, where its ground slopes, one polygon of the same strip in the
+same place, cut along the ground's line. A raised face is laid tier by tier: each band of the map, counted up
+from the line, shows its own stretch of the strip (`TierStep`), the same from terrace to terrace, so the stones
+run on behind a higher terrace. Then a foot strip along every tier's seam, and a piece at every open end, at
+the end's foot (a taller end rises straight behind it, as a wall behind its buttress).
+
+**Raised ground that slopes is one mass** (v0.21.2; the owner, 2026-12-12: "Yes, real slopes"). Its strip stays
+where it is — band over band from the line up, a band as tall as the strip, its top the strip's top — and each
+band is a polygon cut along the ground's line (`Rise`). Three more pieces make it a hill and not a cut-out:
+
+- the **crest** (`Crest`): a ribbon hung from the ground's line from the stretch's west end to its east, never
+  under the walking line. The picture is drawn out along the slope, never turned: a point shows the row as far
+  down as it lies under the ground's line, so grass stands upright on a slope. It uses the apron's stretch of the
+  strip, so the sunlit top runs unbroken from the foot's walking line up the slope and along the plateau;
+- the **root** (`Root`), only where the apron under the stretch is the face's own picture: a band across the
+  walking line that hides the seam and the apron's bright top. Where the stretch's top comes down to the line it
+  fades in as the ground rises a metre (so the foot's walking line runs into the slope and ends there); at a wall
+  it starts whole. Its upper edge never stands over the ground's own line. No foot strip is laid on that seam;
+- at a band's foot inside the mass (a face of 3 m tiers under a slope), the foot strip, cut under the ground's
+  line too: plants do not stand over the ground they grow on.
+
+Order: faces, roots, foot strips, end pieces, crests. All of it is added after the layer's tiles and before its
+objects, so behind every actor — and an object is drawn in front of all of it: its foot on a slope shows, so a
+map stands things where the ground is level. Turning a thing to the slope is no way out for a thing with a top to
+stand on: a one-way top turns with its copy, and the engine takes any contact within 45° of a one-way's own axis
+for a landing, so a tilted top is a WALL for whoever walks up into its low end (a cart turned to Windmill Hill's
+east slope stopped every body that climbed it from the foot). `ObjectMap.place` refuses such a turn and
+ForegroundCheck holds every Vanilla Kingdom map to it.
+
+**A body on a slope is drawn on it** (`SlopeStance`, v0.21.2; held by `CharacterController` and `BaseFoe`). A
+body's collision box does not turn: on a slope it rests on its uphill bottom corner, and the middle of its base
+hangs over the ground by half its width times the slope — 0.375 m for a 1.5 m fighter on 1 in 2. Drawn where it
+collides it floats (seen on the first film of the new hill: a fighter walking down had the sea under its feet).
+Each physics tick one ray reads how far the ground lies under the middle of the body's base; each frame the
+body's sprites are eased to that much lower, by their own draw offset. Only the pictures move: the body, its hit
+boxes, its camera and every measure stay where the physics has them. The gap is READ, not worked out from the
+floor's angle: at a slope's foot and top the box rests on the slope while its middle is over level ground. It
+counts only where the floor under the box, or the ground under its middle, is tilted — a body half over a bench's
+edge keeps its picture on the bench. The ground cells a face stands for draw nothing
+of their own. A sheet of liquid beside a pool of the map's is drawn by that pool's own picture (one body, one
+surface: `StillLiquid.Also`); a sheet on its own gets a picture that asks nothing of the physics. Cost: a handful
+of sprites a map and one liquid pass.
+
+**An end piece is scenery.** It leans out over lower ground a body can walk on, behind that body: the terrace's
+collision is still its own vertical end, block by block, and a fighter walks before the heap up to it. That is
+the price of an end that is not a vertical corner (the owner, 2026-12-12: "the connection between different parts
+are verticle corners, which is not nature … is there anyway to make the transition more natural?").
+
+**An open sea** (v0.21.1; the owner: "the water level gradually drop into the sea in a slope, rather than current
+water tank"). Where a strand has a sea, the shore effect is told the sand's line, the sea's level and the shore
+(`dip_x`, `dip_y`, `sea_m`, `shore_x`): the wave's edge leaves its place in the band and sweeps up the sand to
+meet the shore. From the shore out, the strand's own sea is laid over the sunken sand — one more polygon of the
+same strip and effect (`over`), from the sea's level down to the sand — at the liquids' place in the draw order:
+in front of the fighters, who are seen through it (`sea_hide`). The pool's own picture leaves its body out
+(`StillLiquid.Open`): its surface line, the rings of who breaks it and the light under it stay. One waterline
+then runs from the foreground's wave up to the shore and on as the sea's surface, and a beach ends in its sea,
+not in a tank. The sheet's strip is its effect's input, not a picture: the sheet carries no opacity of its own
+(`SelfModulate` alpha 0; the effect takes the tint's colour only), so a whole-map look that swaps every material
+(the VOID, `MapVisualBuilder.Restyle`) draws nothing there instead of a slab of sand before the swimmers.
+
+**Not built yet:** a beach whose sea lies to its WEST (the effect knows a sea to the east; such a pool stays a
+cut, with its own picture); a crest or a root for a face other than the hill's pile (a stone wall whose top
+slopes shows a bare cut: paint its crest first).
+
+**The editor's canvas** draws the ground as tiles, as before: a face is what play shows (the Playtest and a run
+both build through `MapVisualBuilder`).
+
+**Check:** `res://Scenes/MapCreation/ForegroundCheck.tscn` (the faces and their pictures, the rule on made-up
+ground, the ten Vanilla Kingdom maps, the built nodes, a fighter walking Windmill Hill for real; twelve mutants
+killed on 2026-12-12, twenty-six more for the slopes, the ends, the feet and the open sea, and thirty-nine for
+ground that climbs, its crest and its root, the walk and the slope stance). With `-- --plans` it prints what each map's ground shows
+instead: its line, every stretch of face, its ends, a slope's turns, the sea and the shore.
+
 ## 2. Cells and tiles
 
 ### 2.1 The cell

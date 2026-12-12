@@ -13,6 +13,9 @@ public sealed class LiquidNumbers : BalanceFile, IValidated
 {
     public const string Folder = "Liquids/";
     public const string LavaId = "Lava";
+    public const string WaterId = "Water";
+    public const string SwampId = "Swamp";
+    public const string AcidId = "Acid";
 
     /// <summary>The numeric file of the liquid <paramref name="id"/> under <c>Data/Balance/</c>.</summary>
     public static string PathOf(string id) => Folder + id;
@@ -34,12 +37,20 @@ public sealed class LiquidNumbers : BalanceFile, IValidated
         if (Sim.SettleSec <= 0f || Sim.LifeSec <= Sim.SettleSec) yield return "sim: settleSec above 0 and lifeSec above it";
         if (Flood.FullParticles < 1) yield return "flood.fullParticles must be 1 or more";
         if (Flood.TickSec <= 0f || Still.TickSec <= 0f) yield return "flood.tickSec and still.tickSec must be above 0";
+        if (Flood.FireStack < 0f || Flood.ToxicStack < 0f || Still.FireStack < 0f || Still.ToxicStack < 0f || Flood.Damage < 0f || Still.Damage < 0f)
+            yield return "flood and still: stacks and damage are 0 or more";
+        if (Still.DrainM2PerSec < 0f) yield return "still.drainM2PerSec is 0 (it stays) or more";
         if ((1f - Still.StagnationShare) * Still.DragMult < Still.GravityShare)
             yield return "still: the pool cannot hold its sink — (1 − stagnationShare) × dragMult must be at least gravityShare (TileDef's rule)";
         if (Look.BlobRadiusM <= 0f) yield return "look.blobRadiusM must be above 0";
         if (Look.FlatShare <= 0f || Look.FlatShare > 1f) yield return $"look.flatShare {Look.FlatShare} must be above 0 and at most 1";
         if (Look.SkinM <= 0f) yield return "look.skinM must be above 0";
         if (Look.GlowM > 4f) yield return $"look.glowM {Look.GlowM}: a liquid's light reaches at most 4 m (the glow pass samples that far)";
+        foreach ((string name, float share) in new[] { ("clearShare", Look.ClearShare), ("causticShare", Look.CausticShare), ("bubbleShare", Look.BubbleShare) })
+            if (share < 0f || share > 1f) yield return $"look.{name} {share} must be 0 to 1";
+        if (Look.SurfWaveM < 0f || Look.SurfWaveM > 0.5f) yield return $"look.surfWaveM {Look.SurfWaveM} must be 0 to 0.5: a pool's waves stay under half a metre";
+        if (Look.SurfWaveLenM <= 0f) yield return "look.surfWaveLenM must be above 0";
+        if (Look.RippleM < 0f || Look.RippleM > 1f) yield return $"look.rippleM {Look.RippleM} must be 0 to 1";
         foreach (string colour in new[] { Look.Color, Look.EdgeColor, Look.HotColor, Look.CoreColor, Look.DeepColor, Look.GlowColor, Look.CrustColor })
             if (!IsColour(colour)) yield return $"look: '{colour}' is not a colour (#RRGGBB)";
     }
@@ -87,6 +98,8 @@ public sealed class LiquidFloodNumbers
     public required int FullParticles { get; init; }
     public required float TickSec { get; init; }
     public required float FireStack { get; init; }
+    /// <summary>Toxic stacks a full stream gives a tick (acid; 0 for a liquid that does not poison).</summary>
+    public required float ToxicStack { get; init; }
     public required float Damage { get; init; }
     /// <summary>Share of the particles' speed a body is carried along at.</summary>
     public required float CarryShare { get; init; }
@@ -106,8 +119,11 @@ public sealed class LiquidStillNumbers
     public required float DragMult { get; init; }
     public required float TickSec { get; init; }
     public required float FireStack { get; init; }
+    /// <summary>Toxic stacks a body in the pool takes a tick (acid; 0 for a liquid that does not poison).</summary>
+    public required float ToxicStack { get; init; }
     public required float Damage { get; init; }
-    /// <summary>What the pools lose a second while no source of the liquid pours (square metres of the yard's section).</summary>
+    /// <summary>What the pools lose a second while no source of the liquid pours (square metres of the yard's section).
+    /// 0: the liquid stays where it lies (water). A pool a map starts wet keeps that much whatever this is.</summary>
     public required float DrainM2PerSec { get; init; }
 }
 
@@ -146,4 +162,16 @@ public sealed class LiquidLookNumbers
     public required float CrustShare { get; init; }
     public required float FlowMps { get; init; }
     public required float WaveM { get; init; }
+    /// <summary>How far one sees through it (0 lava: not at all; water most). A pool is clearest under its surface.</summary>
+    public required float ClearShare { get; init; }
+    /// <summary>The net of light that plays under a pool's surface (water; 0 none).</summary>
+    public required float CausticShare { get; init; }
+    /// <summary>How much of a pool's bed sends up bubbles (acid; 0 none).</summary>
+    public required float BubbleShare { get; init; }
+    /// <summary>A pool's surface waves: their height, their length and how fast they run (0 height: a flat surface).</summary>
+    public required float SurfWaveM { get; init; }
+    public required float SurfWaveLenM { get; init; }
+    public required float SurfWaveMps { get; init; }
+    /// <summary>The height of the ring a body or a stream sends over a pool's surface where it breaks it (0 none).</summary>
+    public required float RippleM { get; init; }
 }

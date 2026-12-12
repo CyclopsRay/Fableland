@@ -9,6 +9,129 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.21.3** — **The two lines merged: BOSS Pixolotl (0.19.3) with the liquids and the foreground (0.20.0–0.21.2)**
+  (2026-12-13; the `realm-bosses` session, on the owner's "Merge"). A merge commit: `main` at 0.21.2 into
+  `claude/sad-goldstine-d02ccc` at 0.19.3. The two lines touched seven files in common, all text: the version trio,
+  this section, `HANDOFF.md` §0, `00-OVERVIEW.md` §2's date line, and the top of `fableland-headless-checks`'
+  premises-and-proof file (both sides' caveats kept, newest first). No code conflicted. Also: `00-OVERVIEW.md` §2's
+  line on the five worlds without a kit is back in its Worlds bullet (0.21's edit had left it under the foreground's),
+  and the record `Docs/_handoff/realm-bosses.md` says 0.19.3 is merged. 0.20.0–0.21.2's entries said
+  "not merged, not pushed": they were merged and pushed at 0.21.2.
+  - **Checks:** build 0 warnings, 0 errors; all 30 headless checks exit 0 on the merged tree (scratch HOME; the tree's
+    fingerprint the same before and after the run): BossFightCheck 686 (15 bosses), StatusCheck 98, BalanceCheck 258
+    (39 files), DictionaryCheck 2778 PASS, CleopastarCheck 68, HudCheck 124, MainPageCheck clean, PixolotlAnimCheck
+    264, PixolotlKitCheck 75, PomeCheck 27, SaveBookCheck 116, AudioCheck 1272, FeedbackCheck 248, VfxCheck 1879,
+    SoulCheck 72, LavaTrapCheck 71, LiquidCheck 42, LiquidLabCheck 52, ColliderStudioCheck 27, ForegroundCheck 532,
+    KhMapsCheck 3391, MapContentCheck 5117 (565 tile kinds), ObjectEditorCheck 111, ObstacleCheck 332, FlowCheck 100,
+    RealmCheck 44, RecruitShelterCheck 421, RunWalkCheck 2075 (7 worlds), Zone6Check 115, TestingCheck 90.
+- **0.21.2** — **Windmill Hill's real slopes: ground that climbs is one mass** (2026-12-12; the `dynamic-water`
+  session, on the v0.20 branch; merged and pushed at 0.21.2).
+  - **The owner:** asked "Shall I give Windmill Hill real slopes, as its blueprint asked?" — "Yes, real slopes".
+  - **The map:** Windmill Hill is its blueprint's hill: a flat foot each side (7 m), slopes of 1 in 2 (x 7 to 19,
+    37 to 49), a plateau at 6 m. The two 3 m steps are gone. A pine stands at each slope's foot with a hut before
+    its outer roots, the cypresses 1 m in from the plateau's edges, the hay cart at the east slope's foot before
+    the hut, the crab nests half way up each slope, the spawn at the west slope's foot. The other nine maps are
+    unchanged, byte for byte.
+  - **The rule:** a column is raised where its exact top (its cells', or its slope's hidden `ground` solid)
+    stands over the walking line, and columns whose tops meet are ONE stretch — so ground that climbs without a
+    wall is one face from foot to foot (`FaceRun.TopPx` over the line too). A wall still ends a stretch and
+    stands open; a level top off the rows is cut along its own line.
+  - **The look:** the pile's strip stays where it is and is cut along the ground's line (`GroundFace.Rise`); a
+    **crest** of the strip's own sunlit top lies along that line, each column upright (`GroundFaceDef.Crest`);
+    where the pile under the line is the same picture, a **root** covers the seam and the apron's bright top, and
+    fades in at a slope's foot so the walking line runs into the hill (`Root`, `RootOverM`). The hill's face is
+    now one stretch 6 m tall (`vk.rocks_rise`, the apron's own strip: `vkf_rocks_tier.png` is gone); an end piece
+    keeps its own height (`EndRows`).
+  - **Found on the way:** the first tier over a walking line showed the apron's own stones (a tier's strip is the
+    top of its apron's picture and both started at the same place along it; shipped in v0.21.1 on Windmill Hill
+    and in the Royal Garden). A band of tiers now starts `(band + 1) · TierStep` along its strip.
+  - **A body on a slope is drawn on it** (`SlopeStance`, held by `CharacterController` and `BaseFoe`): a body's
+    box rests on one corner on a slope, and its sprites are drawn lower by how far the ground lies under the
+    middle of its base (one ray a physics tick; the sprites' own draw offset; nothing but the picture moves).
+    Found by filming a LIVE fighter on the new hill (`MapScreenshot -- --walk=east`): walking down, it floated
+    over the slope with the sea under its feet. True of every slope since v0.10.11; the hill made it the main
+    path.
+  - **A turned top is a wall.** The cart was first parked on the east slope, turned to it. Its one-way bed turned
+    with it, and a tilted one-way stops whoever walks up into its low end: the fighter could not climb the east
+    slope from its foot (found by the check's walk back, not by any picture). The cart stands level at the foot;
+    `ObjectMap.place` refuses to turn a thing with a top to stand on, and ForegroundCheck holds every Vanilla
+    Kingdom map to that and walks the hill both ways.
+  - **Art:** no new painting. The crest and the root are cut by code out of the strip (`vk_front.crest`, `root`).
+- **0.21.1** — **Where parts meet: the hill's pile of boulders, softened ends, a beach that goes down into its sea**
+  (2026-12-12; the `dynamic-water` session, on the v0.20 branch; merged and pushed at 0.21.2).
+  - **The owner, on v0.21.0:** "Take the windmill for example why don't you use what's in the concept figure, the
+    pile of stone? … the connection between different parts are verticle corners, which is not nature. I understand
+    that when putting those blocks we put block by block, but is there anyway to make the transition more natural?
+    Also the beach, the right side is just sea and it should be performed like the water front and then the water
+    level gradually drop into the sea in a slope, rather than current water tank."
+  - **The hill:** raised grass ground is the concept's pile of boulders in 3 m tiers (`vk.rocks_tier`), and Windmill
+    Hill stands on the same pile under its walking line (`vk.rocks`, the map's `Front`). Three more sheets, $0.18.
+  - **Ends and seams:** a tier's open end gets an end piece (a heap of boulders; a buttress on the terrace walls of
+    the Bell Terraces and the Royal Garden), one tier tall, at the end's foot, lapping into its face, mirrored for
+    an east end — scenery behind the fighters, the collision stays the block. A strip of plants lies along every
+    tier's foot. Each band of tiers shows its own stretch of the strip, the same from terrace to terrace
+    (`GroundFaceDef.Ends`, `EndLapM`, `Foot`, `TierStep`; a map's `Front.Bare`).
+  - **Slopes:** a face follows its ground down a slope under the line, cut along the slope's line (a hidden solid
+    tagged `ground`; `FaceRun.TopPx`); a wall still ends it. The hidden steps under a slope no longer count for the
+    walking line (found by the check's made-up ground: the shipped beach passed by one column).
+  - **The open sea:** Sunset Beach's sand goes down from x 62, meets the sea at x 65 and reaches the sea bed at x 69.
+    The wave's edge sweeps up the sand to the shore; from there the strand's own sea lies over the sunken sand, in
+    front of the swimmers (`GroundFace.SeaOf`, `SeaSheet`; `over`, `sea_hide`, `dip_x`, `dip_y`, `sea_m`, `shore_x`
+    in the shore effect), and the pool keeps only its surface (`StillLiquid.Open`, `veil`). A still liquid's picture
+    is shaped to its bed (`StillLiquid.Shape`, `beds`).
+  - **Tools:** `ForegroundCheck -- --plans` prints every map's plan; `MapScreenshot` films another view (`--from`),
+    stands the protagonist anywhere (`--hero`) and shows a map as a whole-map look leaves it (`--drain`).
+  - **Checks:** ForegroundCheck 474 (26 more mutants, all killed); the full suite's numbers are in `HANDOFF.md` §0.
+  - **Not built:** a slope over the walking line (a ramp up to a terrace), a beach whose sea lies west.
+- **0.21.0** — **The foreground: under the walking line the ground shows its face, on all ten Vanilla Kingdom maps**
+  (2026-12-12; the `dynamic-water` session, on the v0.20 branch; merged and pushed at 0.21.2).
+  - **The owner:** "In the front view we see the sea wave on the beach which is very beautiful … I still want to start
+    designing it, and you lead the design"; on the mock-ups, "looks good, let's fix the design and populate to the rest
+    maps in VK realm. You might need to draw extra figures … same to the concept style". Design:
+    `Docs/Art/RealmStyleBible.md` §2.9; engine: `Docs/MapCreation.gdd` §1.3; method: `RealmRepaintPipeline.md` §10.8.
+  - **Ground faces** (`GroundFaces`, `GroundFacePlan`, `GroundFace`): under a map's walking line (found from the map:
+    the lowest level four dry columns share) the battlefield's ground is drawn from the front, on solid ground only,
+    after the tiles and before the objects; a raised terrace's ground is a wall in 3 m tiers; ground under a liquid
+    stays the cut and shows its bed; a map may say otherwise (`Front`: `Apron`, `Riser`, `Line`, `Shift`). Seven
+    strips for the Vanilla Kingdom's five ground kinds.
+  - **Living faces:** the strand (`WaterFx` shore: wet sand, two trains of waves, the realm's painted foam along a
+    computed edge, lace, shallows in the generated sea's strokes, the sun's path) and the meadow (`sway`).
+  - **One sheet of water:** the water before a quay or a bridge is the basin's own, at its level, in one picture
+    (`StillLiquid.Also`, waves in the map's space, `Liquids.gdd` §8.4); the mirror lies on it.
+  - **The ten maps** (`build_vk_maps.py`): the walking line 6 m over the bottom edge everywhere (the harbour and the
+    canal 7 m), figures on two front layers (`figure`: `Front` at parallax 1, `Foreground` at 1.2), boats and posts
+    standing in the water, water fronts with mirror and foam; no existing object's id moved. The castle's corner
+    leaves are sunk under the walk's line. The Liquid Lab refuses the face.
+  - **Art:** eight sheets through the API ($0.50): three in-place faces, dry-stone tiers, four sheets of four
+    figures; `Tools/realm_art/vk_front.py` cuts them (17 new figure tiles, 565 tile kinds in all).
+  - **Tools:** `MapScreenshot --pan` films the camera travelling a map's floor.
+  - **Checks:** new `ForegroundCheck` 389 (twelve mutants, all killed). All 30 headless checks green:
+    RunWalkCheck 2076, MapContentCheck 5116, BossFightCheck 618, KhMapsCheck 3391,
+    DictionaryCheck 2705, VfxCheck 1879, AudioCheck 1272, LiquidLabCheck 52, LiquidCheck 42,
+    the rest as before.
+  - **Caveats:** five in `fableland-maps` (runtime), five in `fableland-maps` (building), six in `fableland-realm-art`,
+    three in `fableland-liquids-shaders`, one each in `fableland-dev-tooling` and `fableland-headless-checks`.
+- **0.20.2** — **Toxic, the acid's status; the Liquid Lab's check; every check green** (2026-12-12; the
+  `dynamic-water` session and its subagent; merged and pushed at 0.21.2).
+  - **Toxic** (KNOWLEDGE.md, Hazards / statuses; `Data/Balance/Shared/Statuses.json`): the third stack status, at most 16
+    stacks, leaving as damage like OnFire's and Frozen's; a body under it deals 0.2 less (the integrator's choice,
+    `Liquids.gdd` §13). `ToxicStatus`, `AddToxicStack`, `HasToxicStatus`, `ToxicStack`, `Hazard.Deliver(toxicStack)`,
+    `FeedbackState.Toxic`, `status.toxic`, a green tint, VFX and audio rows. Acid delivers it: 2 stacks every 0.25 s in
+    its pool and its full stream (the owner's numbers).
+  - **Checks:** new `LiquidLabCheck` 52 (twelve mutants, all killed) and `StatusCheck` 98 (its mutation script is written,
+    not run: the usage window ended). All 29 headless checks green: BossFightCheck 618, RunWalkCheck 2076,
+    MapContentCheck 4976, KhMapsCheck 3391, DictionaryCheck 2705, VfxCheck 1879, AudioCheck 1272, BalanceCheck 253
+    (38 files), FeedbackCheck 248, LiquidCheck 42 (the yard's times unchanged), the rest as before.
+  - **Caveats:** eight in `fableland-liquids-shaders`, one in `fableland-dev-tooling`, one in `fableland-headless-checks`.
+- **0.20.1** — **One surface for every liquid: water, swamp water and acid beside lava; spouts; the Liquid Lab**
+  (2026-12-12). `LiquidSurface` (pools as boxes with waves and rings; `clearShare`, `causticShare`, `bubbleShare`,
+  `surfWave…`, `rippleM`), `Water.json`, `Swamp.json`, `Acid.json`, a basin's `fill`, `core.spout`, `StillLiquid` (a soft
+  volume with the prop `liquid`; the Vanilla Kingdom's three water volumes are drawn as Water),
+  `Maps/Dev/liquid_lab.json`, `Scenes/Liquids/LiquidLab.tscn`. `Liquids.gdd` v0.20 (§7a, §7b, §8.2, §8.3, §12, §13).
+- **0.20.0** — **The generated sea** (2026-12-12; the owner: "water right now is just a background, without any
+  movement. We want it to move, and generate the wave"). `WaterFx` kind `ocean` (`WaterFx.Ocean.cs`) on the six Vanilla
+  Kingdom sky plates: brush strokes, a swell, the sky on the far water, the sun's path, all from numbers
+  (`RealmRepaintPipeline.md` §10.7); `ripple` in the same strokes; `MapScreenshot --film`.
 - **0.19.3** — **BOSS Pixolotl: the Forgotten's 4-1 is fought against its own hero** (2026-12-12; the `realm-bosses`
   session; the owner's "Do Pixolotl next, then Cleopastar").
   - **The boss** (`FOES.gdd` §8.3c, `Pixolotl.gdd`): `BossPixolotl : Pixolotl` (`Scripts/Bosses/Pixolotl/`),

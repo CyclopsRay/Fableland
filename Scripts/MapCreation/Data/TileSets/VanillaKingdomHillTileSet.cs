@@ -17,7 +17,7 @@ internal static class VanillaKingdomHillTileSet
 
     public static IEnumerable<TileDef> Defs()
     {
-        yield return RealmTiles.Backdrop(Set, Dir, "deco.vkh_sky", "Hill Sky and Sea", 38f, 24f, "#F4A89F", "Hill/vkh_sky", "sea top=0.5003");
+        yield return RealmTiles.Backdrop(Set, Dir, "deco.vkh_sky", "Hill Sky and Sea", 38f, 24f, "#F4A89F", "Hill/vkh_sky", "ocean top=0.5003 sun=0.8046");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkh_far_1", "Far 1", 22f, 8f, "#F4A89F", "Hill/vkh_far_1");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkh_far_2", "Far 2", 20f, 4f, "#F4A89F", "Hill/vkh_far_2");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkh_far_3", "Far 3", 10f, 2f, "#F4A89F", "Hill/vkh_far_3");

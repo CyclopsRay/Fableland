@@ -23,7 +23,7 @@ using Fableland.Run;
 ///    its owner; the setting switches it off; Jump pressed during a stop is not lost; and
 ///    the kits that move themselves (Sifu Pangda's dive, PumpKing's Soul Form) hold too.
 /// 4. Body cues — spawn, jump, land, heal, ult.ready, death, respawn, switch.in / out, the
-///    five status loops (start AND stop, on death and on leaving the tree too), the merged
+///    six status loops (start AND stop, on death and on leaving the tree too), the merged
 ///    hurt.tick, hazards, soft volumes, a foe's aggro / evolve / telegraph.
 /// 5. Pomegraknight, the reference kit: every cue of her kit, with its variants.
 /// 6. The feel director: shake stays under its tier's cap however many hits coincide, the
@@ -758,11 +758,14 @@ public partial class FeedbackCheck : Node
         ClearLog();
         player.AddFireStack(30f);
         player.AddFrozenStack(30f);
+        player.AddToxicStack(30f);
         dummy.SetBurning(30f);
         await Ticks(8);
-        Expect(Count(_starts, "pomegraknight", "status.on_fire") == 1 && Count(_starts, "pomegraknight", "status.frozen") == 1, "loops: OnFire and Frozen start as loops");
+        Expect(Count(_starts, "pomegraknight", "status.on_fire") == 1 && Count(_starts, "pomegraknight", "status.frozen") == 1
+            && Count(_starts, "pomegraknight", "status.toxic") == 1, "loops: OnFire, Frozen and Toxic start as loops");
         player.TakeHit(new HitInfo(99999f), player.GlobalPosition);
-        Expect(Count(_stops, "pomegraknight", "status.on_fire") == 1 && Count(_stops, "pomegraknight", "status.frozen") == 1, "loops: a body that dies stops its loops");
+        Expect(Count(_stops, "pomegraknight", "status.on_fire") == 1 && Count(_stops, "pomegraknight", "status.frozen") == 1
+            && Count(_stops, "pomegraknight", "status.toxic") == 1, "loops: a body that dies stops its loops");
         dummy.QueueFree();
         await Ticks(4);
         Expect(Count(_stops, "destroy_objective", "status.burning") == 1, "loops: a body that leaves the tree stops its loops");

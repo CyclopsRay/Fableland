@@ -13,11 +13,153 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
+## 0. Start here — v0.21.3 (2026-12-13, the `realm-bosses` session: the two lines merged)
+
+- **Where:** `main` and `LocalTimeScale` at v0.21.3, merged on the owner's "Merge" (2026-12-13): the realm-bosses
+  line (v0.19.3, BOSS Pixolotl, branch `claude/sad-goldstine-d02ccc`) with the dynamic-water line (v0.20.0–v0.21.2,
+  the liquids' looks and the foreground, merged and pushed at v0.21.2). **Not pushed: origin is at v0.21.2; the push
+  waits for the owner's word.** `Migration.md` §0 has the entry; the two lines' own sections follow, newest first.
+- **The merge:** only text conflicted (the version trio, `Migration.md` §0, this section, `00-OVERVIEW.md` §2's date
+  line, the top of a skill's caveats file); no code. Checks: build 0 warnings, 0 errors; all 30 headless checks exit 0
+  on the merged tree (scratch HOME; the tree's fingerprint the same before and after the run): BossFightCheck 686 (15
+  bosses), StatusCheck 98, BalanceCheck 258 (39 files), DictionaryCheck 2778 PASS, CleopastarCheck 68, HudCheck 124,
+  MainPageCheck clean, PixolotlAnimCheck 264, PixolotlKitCheck 75, PomeCheck 27, SaveBookCheck 116, AudioCheck 1272,
+  FeedbackCheck 248, VfxCheck 1879, SoulCheck 72, LavaTrapCheck 71, LiquidCheck 42, LiquidLabCheck 52,
+  ColliderStudioCheck 27, ForegroundCheck 532, KhMapsCheck 3391, MapContentCheck 5117 (565 tile kinds),
+  ObjectEditorCheck 111, ObstacleCheck 332, FlowCheck 100, RealmCheck 44, RecruitShelterCheck 421, RunWalkCheck 2075
+  (7 worlds), Zone6Check 115, TestingCheck 90.
+- **Next:** BOSS Cleopastar (Starland) as v0.21.4, on the owner's "Do Pixolotl next, then Cleopastar"; then Sifu
+  Pangda.
+
+## 0. Start here — v0.21.2 (2026-12-12, the `dynamic-water` session: Windmill Hill's real slopes)
+
+- **Where:** the same branch, `claude/dynamic-water-surface-360297` (worktree
+  `.claude/worktrees/dynamic-water-surface-360297`), seven commits on `main` at v0.19.2. **Merged and pushed at
+  v0.21.2 on the owner's "Merge and push".** `Migration.md` §0 has the entry.
+- **What it is:** the owner's answer to v0.21.1's open question ("Yes, real slopes"). Windmill Hill is its
+  blueprint's hill: a flat foot each side, slopes of 1 in 2, a plateau at 6 m — no step left in it. Raised ground
+  can now carry a sloped top: ground that climbs without a wall is ONE face from foot to foot, the pile's strip
+  cut along the ground's line, a crest of its own sunlit top on that line, and a root over the seam with the pile
+  under the walking line (so the foot's walking line runs into the hill and no bright line runs under it).
+  Design: `RealmStyleBible.md` §2.9 ("A hill is one mass"); engine: `MapCreation.gdd` §1.3 ("Raised ground that
+  slopes is one mass"); the map: `VanillaKingdomMaps.gdd` H1 ("As built").
+- **What moved on the hill:** the huts and pines (a pine at each slope's foot, a hut before its outer roots), the
+  cypresses (1 m in from the plateau's edges), the spawn (the west slope's foot, x 7), the east respawn, and the
+  hay cart: from the old east terrace to the east slope's foot, before the hut. The crab nests are on the slopes.
+  Everything else stands where it stood; the other nine maps are byte for byte the same.
+- **Two things every later map needs to know** (both found by walking a real fighter over the hill, neither by
+  a picture): (1) **a body on a slope is drawn on it** — `SlopeStance`, held by every fighter and foe, lowers a
+  body's sprites to the ground under the middle of its base (its box rests on one corner there; drawn as it
+  collides it floats). Only the picture moves. (2) **a thing with a top to stand on is never turned**: its
+  one-way top turns with it, and tilted it is a wall for whoever walks up into its low end. `ObjectMap.place`
+  refuses it; the editor still lets a hand turn one (not guarded there).
+- **Also fixed:** the first tier over a walking line showed the apron's own stones (v0.21.1, Windmill Hill and the
+  Royal Garden): a band of tiers now starts one step along its strip.
+- **To see it:** Windmill Hill (`MapScreenshot.tscn -- --out=/abs/dir --map=vk_windmill_hill`, four views; add
+  `--film=330 --every=6 --walk=east` to watch a live fighter walk it).
+- **Checks at this commit:** build 0 warnings, 0 errors; all 30 headless checks exit 0 on the committed tree
+  (scratch HOME; the tree's fingerprint the same before and after the run): BossFightCheck 618 (14 bosses),
+  StatusCheck 98, BalanceCheck 253 (38 files), DictionaryCheck 2705 with no error, CleopastarCheck 68, HudCheck
+  124, MainPageCheck clean, PixolotlAnimCheck 264, PixolotlKitCheck 75, PomeCheck 27, SaveBookCheck 116, AudioCheck
+  1272, FeedbackCheck 248, VfxCheck 1879, SoulCheck 72, LavaTrapCheck 71, LiquidCheck 42, LiquidLabCheck 52,
+  ColliderStudioCheck 27, ForegroundCheck 532, KhMapsCheck 3391, MapContentCheck 5117 (565 tile kinds),
+  ObjectEditorCheck 111, ObstacleCheck 332, FlowCheck 100, RealmCheck 44, RecruitShelterCheck 420, RunWalkCheck
+  2076 (7 worlds), Zone6Check 115, TestingCheck 90. Thirty-nine mutants for this revision, all killed, each by a
+  line that names its own promise; ForegroundCheck's walk ran green eight times in a row (it had one flaky
+  assertion on the way, about which way a crab patrols: gone).
+- **Open, the owner's to say:** the looks.
+- **Not built:** a crest or a root for any face but the hill's pile (a stone wall whose top slopes would show a
+  bare cut); a beach whose sea lies to its west; the editor's own guard against turning a thing with a top. The
+  Bell Terraces keep their terraces: they are that map's design. `SlopeStance` lowers a body's own sprites; the
+  zone-6 bosses that are not `CharacterController`s, and anything a kit draws at the body's point by code, are
+  not lowered.
+- **Seen, not touched** (both older than this work, both in v0.21.1's section below): the sky plate's stretched
+  margin at the beach's far east; still water is not drawn under a whole-map look (the VOID).
+
+## 0. Start here — v0.21.1 (2026-12-12, the `dynamic-water` session: where parts meet)
+
+- **Where:** the same branch, `claude/dynamic-water-surface-360297` (worktree
+  `.claude/worktrees/dynamic-water-surface-360297`), six commits on `main` at v0.19.2. **Merged and pushed at
+  v0.21.2 on the owner's "Merge and push".** `Migration.md` §0 has the entry.
+- **What it is:** the owner's three points on v0.21.0, built. (1) Windmill Hill is the concept's pile of boulders:
+  its tiers and the six metres under its walking line. (2) No vertical corners: a terrace's open end gets an end
+  piece (a heap of boulders on grass ground, a buttress on a terrace wall), every tier's foot a strip of plants,
+  each band of tiers its own stretch of the strip. The collision is still block by block; an end piece is scenery
+  behind the fighters. (3) Sunset Beach goes down into its sea (the dip from x 62, the shore at x 65, the sea bed
+  from x 69) and its sea is OPEN: the foreground's wave sweeps up the sand to the shore, the strand's own sea lies
+  over the sunken sand in front of the swimmers, and the pool keeps only its surface. Design: `RealmStyleBible.md`
+  §2.9 ("Where parts meet"); engine: `MapCreation.gdd` §1.3; liquids: `Liquids.gdd` §8.4.
+- **To see it:** Sunset Beach's east end, Windmill Hill, the Bell Terraces, the Royal Garden; or
+  `MapScreenshot.tscn -- --out=/abs/dir --map=vk_sunset_beach --film=600 --every=6 --from=far --hero=67.6,26.9`.
+  `ForegroundCheck.tscn -- --plans` prints what every map's ground shows.
+- **Checks at this commit:** build 0 warnings, 0 errors; all 30 headless checks exit 0 on the committed tree
+  (scratch HOME): BossFightCheck 618 (14 bosses), StatusCheck 98, BalanceCheck 253 (38 files), DictionaryCheck 2705
+  PASS, CleopastarCheck 68, HudCheck 124, MainPageCheck clean, PixolotlAnimCheck 264, PixolotlKitCheck 75, PomeCheck
+  27, SaveBookCheck 116, AudioCheck 1272, FeedbackCheck 248, VfxCheck 1879, SoulCheck 72, LavaTrapCheck 71,
+  LiquidCheck 42, LiquidLabCheck 52, ColliderStudioCheck 27, ForegroundCheck 474, KhMapsCheck 3391, MapContentCheck
+  5115 (565 tile kinds), ObjectEditorCheck 111, ObstacleCheck 332, FlowCheck 100, RealmCheck 44, RecruitShelterCheck
+  420, RunWalkCheck 2076 (7 worlds), Zone6Check 115, TestingCheck 90. Twenty-six mutants for this revision, all
+  killed.
+- **Open, the owner's to say:** the looks. (The question this work turned up — Windmill Hill's blueprint asked for
+  1:2 slopes and was built as two 3 m steps — was answered "Yes, real slopes" and built as v0.21.2, above.)
+- **Not built:** a beach whose sea lies to its west (it would stay a cut).
+- **Seen, not touched:** the Vanilla Kingdom's sky plate has a stretched margin that shows as faint streaks at the
+  far east of the beach (it did before this work; the Kingdom of Horror's kit reflects its margins instead,
+  `Tools/realm_art/kh_kit.py`). And under a whole-map look (zone 6's VOID) a map's still water is not drawn: the
+  shared surface's passes hold no picture, so `Restyle` leaves nothing of them (true of every pool since v0.20;
+  the beach's sea is then bare sand under the swimmers — `MapScreenshot -- --drain` shows it). A VOID look for
+  liquids is its own small piece of work.
+
+## 0. Start here — v0.21.0 (2026-12-12, the `dynamic-water` session: the foreground)
+
+- **Where:** the same branch as v0.20, `claude/dynamic-water-surface-360297` (worktree
+  `.claude/worktrees/dynamic-water-surface-360297`), now four commits on `main` at v0.19.2. **Merged and pushed
+  at v0.21.2 on the owner's "Merge and push".** `Migration.md` §0 has the entry.
+- **What it is:** under every Vanilla Kingdom map's walking line the ground shows its FACE, drawn by the game on
+  solid ground only (the strand with its wave, the quay over one sheet of water with its basin, the city's bridge,
+  terrace walls in tiers, the meadow), with figures before it. Design: `Docs/Art/RealmStyleBible.md` §2.9; engine:
+  `Docs/MapCreation.gdd` §1.3; art method: `Docs/Art/RealmRepaintPipeline.md` §10.8; the owner's words are quoted in
+  all three.
+- **To see it:** any Vanilla Kingdom map; or `MapScreenshot.tscn -- --out=/abs/dir --map=vk_sunset_beach --film=420
+  --every=5` (the wave), with `--pan` for the camera's travel. All 30 headless checks are green at this commit
+  (`ForegroundCheck` 389 is the new one).
+- **The owner has** the before-and-after sheets of the ten maps and five films. **Open, theirs to say:** the looks;
+  and what I chose without asking — the Bell Terraces rise from the meadow (not six more metres of wall), the Royal
+  Garden's clipped border and urns and its dressed-stone terraces, the castle's corner leaves sunk under the walk's
+  line, the walking line raised to the concepts' 6 m on the six maps that stood 2 m over their bottom edge, a wind
+  sway on the meadow, four maps sharing one meadow strip (each opens on another stretch; a second strip is one more
+  picture, $0.08).
+- **Not done, on purpose:** other realms (each gets its foreground the same way: faces for its ground kinds, a sheet
+  of figures per district); the map editor's canvas still draws the ground as tiles (a face is what play shows);
+  the Royal Garden's backdrop shows its headland plate's cut edge when the camera is far west (it did before this
+  work: the v0.14.6 caveat on a moved plate); v0.20's own leftovers below still stand.
+
+## 0. Start here — v0.20.2 (2026-12-12, the `dynamic-water` session; the usage window ended mid-wrap-up)
+
+- **Where:** branch `claude/dynamic-water-surface-360297` (worktree `.claude/worktrees/dynamic-water-surface-360297`),
+  three commits on `main` at v0.19.2: v0.20.0 the generated sea, v0.20.1 the shared liquid surface and the Liquid Lab,
+  v0.20.2 Toxic and the checks. **Merged and pushed at v0.21.2 on the owner's "Merge and push".** `Migration.md` §0 has the
+  three entries; the design is `Docs/Liquids.gdd` (v0.20), the sea's method `Docs/Art/RealmRepaintPipeline.md` §10.7.
+- **The owner's brief** is quoted in `Liquids.gdd` §1a; what was decided without asking is its §13 (Toxic's own effect,
+  the Vanilla Kingdom's water volumes drawn as Water, the Kingdom of Horror's painted mire left alone, …).
+- **To see it:** `Godot --path . res://Scenes/Liquids/LiquidLab.tscn` (the lab, in the real arena); any Vanilla Kingdom
+  map for the sea. All 29 headless checks are green at this commit.
+- **Left undone when the window ended:**
+  1. `StatusCheck`'s mutation run (script: the subagent's `mutate.py`, see `Docs/_handoff/toxic-status.md` §5; mind
+     the new caveat in `fableland-headless-checks` about restored files and incremental builds).
+  2. The lab film's acid station shows an invincible fighter, which takes no Toxic: film it with a vulnerable one
+     (`LiquidLab.cs`, `hero.Invincible`) to see the green tint and the bubbles' aura (never seen in a window).
+  3. The owner has seen the sea's clip and stills; the lab's clips were sent last. Their word on the looks, on §13's
+     decisions, and on merging is open.
+  4. Follow-ups: the Kingdom of Horror's mire as `Swamp` (the owner's call), a lava and an acid splash cue (a pool
+     plays the water's), flow streaks for currents, reflections on a pool.
+- The sections below are the realm-bosses line, as written (v0.19.3 merged at v0.21.3).
+
 ## 0. Start here — v0.19.3 (2026-12-12)
 
 - **v0.19.3, BOSS Pixolotl: the Forgotten's 4-1 is fought against its own hero** (the `realm-bosses` session, on the
   owner's "Do Pixolotl next, then Cleopastar"; record `Docs/_handoff/realm-bosses.md` §8; `FOES.gdd` §8.3c,
-  `Pixolotl.gdd`). **Committed on `claude/sad-goldstine-d02ccc`, not merged: the owner merges and pushes.**
+  `Pixolotl.gdd`). **Merged into `main` at v0.21.3 on the owner's "Merge" (2026-12-13).**
   - **Her notch is my choice by the rule, the owner's to change:** RANIBOBER every 10 s (the hero's 15), in
     `Data/Balance/Bosses/Pixolotl.json`. The rest is the rule: 450 HP, ×0.6, poise 0.4 / 0.25, PumpKing's ring,
     1.5 ×, 5.6 m/s.
@@ -30,7 +172,9 @@ fighter's own ult ring kept between fights) **v0.12.14** (the owner's style pick
   - **Checks:** BossFightCheck 686 (15 bosses), RunWalkCheck 2075 (one fewer, expected: §8), BalanceCheck 238,
     DictionaryCheck 2778, HudCheck 124, FlowCheck 100, PixolotlKitCheck 75, PixolotlAnimCheck 264, FeedbackCheck 248,
     all green. Pictures sent (`Docs/_handoff/realm-bosses/boss_pixolotl_*.png`).
-  - **Next:** BOSS Cleopastar (Starland) as v0.19.4, the same way; then Sifu Pangda.
+  - **Next:** BOSS Cleopastar (Starland), the same way (v0.21.4); then Sifu Pangda.
+
+## 0. Start here — v0.19.2 (2026-12-12)
 
 - **v0.19.2, every boss at 0.8 of its pace** (the owner, 2026-12-12: "Let's do 0.8x slower, then merge and push", and
   "Every boss at 0.8×" when asked which; record `Docs/_handoff/realm-bosses.md` §7; `FOES.gdd` §8.2). **v0.19.0–v0.19.2

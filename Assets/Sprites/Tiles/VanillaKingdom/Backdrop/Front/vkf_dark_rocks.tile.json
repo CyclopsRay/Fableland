@@ -1,0 +1,22 @@
+{
+  "id": "deco.vkf_dark_rocks",
+  "displayName": "Dark rocks",
+  "role": "Decoration",
+  "footprint": {
+    "w": 6,
+    "h": 2
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Kingdom look C, a foreground figure: a thing that stands before the fighters, under the walking line, painted from its area's concept (`Docs/Art/RealmStyleBible.md` §2.9). SUBJECT: Dark rounded rocks standing in the water.",
+  "source": "VKC-VK-TOWN-FORE-B",
+  "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 6.0,
+    "h": 2.0
+  },
+  "backdropLayer": "kit",
+  "backdropArea": "Front"
+}

@@ -2,6 +2,87 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A mutant killed by a throw is not a kill you can read, and four more from walking a map for real (v0.21.2, `ForegroundCheck`'s thirty-nine)
+
+- **Symptom:** the mutant "the root carries no shade" died with `the check threw: IndexOutOfRangeException`: the
+  probe indexed `VertexColors[i]` before asking how many there were. The run counted a kill, but its line said
+  nothing about the promise, and every probe after it in that run was skipped.
+- **Rule:** read each mutant's FAIL line, not the count: it must name the promise the mutant broke. A probe that
+  indexes, casts or dereferences something a mutant can remove asks first, and counts the absence as the failure.
+- **Why:** a throw ends the whole check, so one broken premise hides every other result of that run — the same
+  shape as v0.21.1's null `Objects` on made-up ground.
+- **Also:** a slope's line is read 0.01 px inside its solid, so a slope's foot or top is 0.005 px off its row.
+  Compare built boxes with a tolerance (`(size − want).Length() < 0.5`), never `IsEqualApprox`.
+- **A picture with a frozen body proves nothing about bodies; walk the thing, and walk it BACK.** Three captures of
+  the new hill looked finished. A live fighter then (a) floated over the slopes (its box rides on a corner) and
+  (b) could not climb the east slope from its foot (a turned cart's one-way bed is a wall from below) — and (b)
+  only showed on the way back: walking down, the cart let it through. Rule: what a map promises a body gets a
+  probe with a real body on the map's own collision, in both directions (`ForegroundCheck.ProbeWalk`), and a look
+  with a live one (`MapScreenshot -- --walk=east`).
+- **A data mutant runs on whatever was BUILT last.** The harness put each mutated source file back but did not
+  rebuild, so the map and art mutants that followed a code mutant ran on that code mutant's assembly: "a cypress
+  turned on the plateau" also reported the symptom of the mutant before it (the picture lowered twice as far).
+  Their own FAIL lines were there too, so the kills stood — but a data mutant that only the stale code killed
+  would have counted. Rule: rebuild clean after the code mutants, before the first map or art mutant, and end the
+  run with the clean tree checked more than once.
+- **An AI's choice is not a premise.** "The crab climbs from its nest" passed, then failed on the clean tree: a crab
+  that sees nobody patrols either way, and the fighter was out of its sight (8 m by 3 m: a slope takes a body out
+  of the 3 m in six metres). The probe now asks what the map promises a crab — it stands on the slope, drawn on
+  its line, and walks it — and leaves "which way" to the foe's own checks; that a box can CLIMB is the fighter's
+  walk. Run a new timing probe several times before believing it (eight of eight here).
+- **A probe's drop point is part of the map.** "The cart's bed holds a body" landed on the hut's roof one run in
+  two: the body was let go 5 m up, over a one-way roof that crosses the cart's place. Set a body down just over
+  the thing it is to stand on, give it a few ticks to forget the floor it left (`IsOnFloor` is the last tick's),
+  then wait for the floor.
+- **A pad is stepped by whoever owns it.** The walk's first run reported "0 ticks on the slope": a `VirtualPad`
+  that nobody steps never presents a held button (`StepProcess` / `StepPhysics`, once per loop, in the owner's
+  `_Process` / `_PhysicsProcess` — a parent, so it runs before the body that reads it).
+- **Also:** a probe that asks "is the ground's own art gone from under the faces" through the plan's own `Hides`
+  cannot see a plan that hides nothing (mutant R22 was killed by the rule's probe on made-up ground, not by the
+  built map). When a built probe leans on the plan's answer, hold that answer on made-up ground as well.
+
+### Made-up ground at a rule's edge finds what the shipped maps pass by luck; three small traps (v0.21.1, `ForegroundCheck`)
+
+- **Probe a rule at its numbers, not only on shipped maps.** The walking line is "the lowest level four dry columns
+  share". The shipped beach's slope has a first step three columns wide, so every check on it passed; the probe on
+  made-up ground used four, and the line fell onto the hidden step (the maps skill has the fix, v0.21.1). Write the
+  probe with the rule's own threshold in it.
+- **An unset shader parameter reads back as Nil, and `Nil.AsSingle()` is 0.** "The veil is 0" must ask for the type
+  as well (`VariantType == Variant.Type.Float`), and "nothing veils it" is `Variant.Type.Nil`; otherwise the mutant
+  that never sets the parameter survives.
+- **`Mathf.IsEqualApprox` is relative (about a millionth of the value).** A height read 0.01 px inside a polygon's
+  corner is "not equal" to 640. Compare pixels with a tolerance the check names (0.05 px).
+- **A mutation run rewrites source files and writes them back.** While it runs, edit nothing it touches (the docs are
+  safe): its restore would undo the edit, or the edit would be tested as part of a mutant. Twenty-six mutants for
+  this revision (twenty-one code changes, three edited map files, two repainted pictures), all killed.
+
+### A check written for a rule finds the rule's breaches the day it is written; a headless check reads pictures as files (v0.21.0, `ForegroundCheck`)
+
+- The foreground's check failed on its first run on three real things nobody had seen in the captures: a clear top
+  row on four faces, a foam strip over the harbour's water, and its own wrong path for a liquid's file. Rule: write
+  the check as soon as the rule is stated, before the looks are called done.
+- **A headless run has no texture data.** A picture's painted box or its clear pixels are read from the source file
+  (`Image.LoadFromFile(ProjectSettings.GlobalizePath(resPath))`), not from the loaded texture.
+- Twelve mutants (five edited map files, seven code changes) were all killed; each code mutant was written back,
+  not restored from a copy, as the caveat below asks.
+
+### A mutant put back from a backup keeps its old date, so the build skips it; and a data mutant runs on the last build (v0.20.2, the lab check's mutation run)
+
+- **Symptom:** twelve mutants against `LiquidLabCheck`, then the check on the restored code: red, "the liquid
+  surface's body pass does not compile", four runs in a row. The sources were whole. A mutant in a JSON file had also
+  failed an assertion about splashes that it could not touch, which looked like a flaky probe.
+- **Cause:** the script restored each file with `shutil.move(backup, file)`, which brings back the backup's OLD
+  modification time. `dotnet build` is incremental: nothing looked newer than the assembly, so the "restored" build
+  compiled nothing and the last C# mutant stayed in it. And a JSON mutant needs no build, so the script ran it on
+  whatever was built last: the C# mutant before it.
+- **Rule:** restore a mutated source by writing its text back (a new date), or build with `--no-incremental` after
+  restoring; rebuild before every data-only mutant; and finish a mutation run with a clean build and a green run of
+  the unmutated check. This is v0.12.30's caveat ("a C# break put back in its file still runs until the next
+  build") with the reason the next build may not happen.
+- **Also:** a mutant that survives may be equal to the real code on that stage. "The drain ignores what a pool
+  started with" survived because the lab's pour and its drain move the same amount a tick, so the last step never
+  overshot; the probe now pours an amount that is not a whole number of steps.
+
 ### BOSS Pixolotl's escape — one caveat (v0.19.3, the `realm-bosses` session)
 
 - **A gap a probe sets on a moving boss is not the gap its brain decides on.** Symptom: the escape probe set the player

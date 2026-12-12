@@ -1,0 +1,38 @@
+{
+  "id": "core.spout",
+  "displayName": "Spout",
+  "realm": "core",
+  "category": "greybox",
+  "colliders": [
+    {
+      "role": "art",
+      "shape": "rect",
+      "center": [
+        0,
+        -16
+      ],
+      "size": [
+        64,
+        32
+      ]
+    }
+  ],
+  "behaviours": [
+    {
+      "type": "spout",
+      "liquid": "Water",
+      "flowM2PerSec": 1.5,
+      "spoutMps": 2.5,
+      "spoutDeg": 90,
+      "onSec": 0,
+      "offSec": 0
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "A spout (Liquids.gdd §8.2, v0.20): a mouth that pours one of the map's liquids, so a map has flowing water, acid or lava. Its pivot is its mouth. Props (same names as its behaviour's): liquid = Water (a file under Data/Balance/Liquids/); flowM2PerSec; spoutMps and spoutDeg (90 = straight down, 0 = level the way it faces; Flip H pours the other way); onSec and offSec = its clock (either 0: it never stops); delaySec shifts a copy's clock."
+  }
+}

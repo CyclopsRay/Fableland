@@ -357,6 +357,13 @@ public static class SfxTable
             .OfRealm().Looping().Voices(2, 0f, 45).Level(-14f, -12f).Others(-5f);
         Row(Any, "status.stunned", 1f, (c, _, _) => c.Medium.Texture(c, 0f, c.Body, Tex.Daze, 1f))
             .OfRealm().Looping().Voices(2, 0f, 45).Level(-15f, -12f).Others(-5f);
+        // Toxic: the acid at work on a body — a wet bubbling over a faint, sick hum. Half a second: the
+        // largest realm bank (SL) had 61 KB left of its budget, and a toxic hurt tick plays hurt.tick's plain case.
+        Row(Any, "status.toxic", 0.5f, (c, _, _) =>
+        {
+            c.Medium.Texture(c, 0f, c.Body, Tex.Water, 1f);
+            c.Medium.Texture(c, 0f, c.Body, Tex.Buzz, 0.3f);
+        }).OfRealm().Looping().Voices(2, 0f, 40).Level(-15f, -12f).Others(-5f);
 
         Row(Foe, "telegraph", 0.5f, (c, _, _) =>
         {

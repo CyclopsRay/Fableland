@@ -60,6 +60,7 @@ public static class MapObjectArt
 
         if (kind.IsAdapter) AddAdapterArt(host, kind.AdapterTile);
         else if (kind.Art != null) AddSprite(host, kind.Art);
+        else if (AddLiquid(host, o, kind)) { }      // a soft volume drawn as a liquid (prop `liquid`)
         else if (!IsHiddenHelper(o, kind) && !DrawsItself(kind)) AddGreybox(host, ObjectPlacement.LocalColliders(o, kind));
 
         ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
@@ -160,6 +161,37 @@ public static class MapObjectArt
         foreach (BehaviourDef b in kind.Behaviours)
             if (b?.Type is "hauntedVine" or "hauntedTree") return true;
         return false;
+    }
+
+    /// <summary>Liquids.gdd §7a — a greybox soft volume whose copy names a liquid (prop <see cref="ObjectMarkers.PropLiquid"/>:
+    /// Water, Swamp, …) is drawn as that liquid at rest, over each of its soft colliders' boxes: the shared surface,
+    /// with waves, and a ring where a body crosses it. What the volume does is its collider's; this is its look.
+    /// The prop wins over <see cref="DrawProp"/>: a helper hidden under painted water shows once it names a liquid.</summary>
+    private static bool AddLiquid(Node2D host, PlacedObject o, ObjectKind kind)
+    {
+        string liquid = o?.Prop(ObjectMarkers.PropLiquid)?.Trim();
+        if (string.IsNullOrEmpty(liquid) || kind == null || !kind.Greybox) return false;
+        bool any = false;
+        foreach (SampledCollider c in ObjectPlacement.LocalColliders(o, kind))
+        {
+            if (c.Role != ColliderRoles.Soft || !c.IsClosed) continue;
+            Vector2[] outline = ObjectCollision.ToVectors(c.Outline());
+            if (outline.Length < 3) continue;
+            Vector2 lo = outline[0], hi = outline[0];
+            foreach (Vector2 p in outline)
+            {
+                lo = new Vector2(Mathf.Min(lo.X, p.X), Mathf.Min(lo.Y, p.Y));
+                hi = new Vector2(Mathf.Max(hi.X, p.X), Mathf.Max(hi.Y, p.Y));
+            }
+            var still = new Fableland.Presentation.Liquids.StillLiquid(liquid, new Rect2(lo, hi - lo));
+            // the pool's picture ends at the ground it lies on, and the water before a ground face beside it is this
+            // pool's too: one sheet (MapCreation.gdd §1.3, Liquids.gdd §8.4)
+            GroundFace.Bed(still, new Rect2(lo, hi - lo), host.Position);
+            GroundFace.Join(still, liquid, new Rect2(lo, hi - lo), host.Position);
+            host.AddChild(still);
+            any = true;
+        }
+        return any;
     }
 
     /// <summary>A kind with no picture, drawn from its colliders: flat shapes in the role colours.</summary>

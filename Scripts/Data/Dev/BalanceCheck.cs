@@ -308,6 +308,8 @@ public partial class BalanceCheck : Node
             parts.Add($"magazine {Show(magazine["capacity"])} (+{Show(magazine["reloadSize"])} per {Show(magazine["reloadDelaySec"])} s)");
         if (raw["levels"] is JsonArray levels && raw["unlocks"] is JsonObject unlocks)
             parts.Add($"{levels.Count} levels, unlocks aggro {Show(unlocks["aggro"])} · sight {Show(unlocks["improvedSight"])} · skill1 {Show(unlocks["skill1"])} · skill2 {Show(unlocks["skill2"])}, evolves after {Show(raw["evolution"]?["afterSec"])} s");
+        if (raw["toxic"] is JsonObject toxic)
+            parts.Add($"toxic: at most {Show(toxic["maxStack"])} stacks · deals {Show(toxic["dealtPenaltyShare"])} less");
         foreach (string section in new[] { "ba", "skill1", "skill2", "ult", "arrival", "passive", "sight" })
             if (raw.ContainsKey(section)) parts.Add(section);
         string chain = ChainOf(entry.Path);

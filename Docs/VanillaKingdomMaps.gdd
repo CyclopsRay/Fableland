@@ -51,6 +51,16 @@ protect, destroy, slaughter) and every hardship level; the boss maps serve `boss
   or should columns be solid?*
 - **Sealed.** Solid floor edge to edge and the map's bounds closed on both sides (`MapObjects.gdd`
   §9 — the bounds seal themselves; no more hand-built edge walls).
+- **A foreground (v0.21; `Art/RealmStyleBible.md` §2.9).** Every map's floor (h = 0) stands 6 m over its
+  bottom edge, as in every concept (7 m where a basin is deeper: the harbour, the canal), so a map's file
+  is that much taller than the size its heading gives. Under the floor the ground shows its face (the
+  strand with its wave, the quay over the harbour's water, the city's bridge, a terrace's wall, the
+  meadow), drawn by the game on solid ground only; the builder adds figures before it (`figure`): a boat,
+  mooring posts, driftwood, dark leaves with flowers and fruit, boulders. Nothing of it is painted over
+  the floor's line or over water a body can go into (`ForegroundCheck`). Where parts meet nothing is a
+  vertical corner (v0.21.1): a raised terrace's face ends in a heap of boulders or a buttress (scenery
+  behind the fighters; the terrace's end is still a wall to climb), plants grow along every seam, and
+  the beach goes down into its sea.
 - **Foes.** Crabs walk, patrol and turn at walls; gulls fly at a fixed height set by their nest
   and poop on whatever is below (`FOES.gdd` §3–4). A map sets the mix and where the nests are.
 - **Marked for every goal.** One spawn, two respawns, crab and gull nests, five claim points, one
@@ -84,6 +94,13 @@ and the sea comes for you. **The calm is the hazard.**
   the sea (east → west). Everything below **h 9** is hit (35 % max HP, shove). Safe: the tower roof
   (9.5), the top of a palm crown (10), the clouds. Cooldown 20 s after it passes.
 - The campfire burns (`FireHazard`) — the log benches beside it are low perches.
+
+- **The east end goes down into the sea** (v0.21.1; the owner: "the water level gradually drop into the
+  sea in a slope, rather than current water tank"). From x 62 the sand slopes: gently to the shore at
+  x 65, where it meets the sea's level (h −0.8), then steeper under the water to the sea bed (h −3 from
+  x 69). A body walks down into the water and swims from there; the breakwater on the sea bed closes
+  the east. It is drawn as an open sea: the foreground's wave sweeps up to the shore, and the sea
+  lies over the sunken sand (`MapCreation.gdd` §1.3).
 
 **Foes.** Crab 60 / gull 40. Crab nests on the sand and at the waterline (crabs walk up out of the
 sea); gull nests high at both ends, gulls patrolling at cloud height.
@@ -213,6 +230,18 @@ what happen in the map is interesting."
 
 **Goals.** Claim: the four sail tips, the hub balcony · Protect: the hub balcony · Destroy: the two
 grain-sack piles on the plateau, the east slope's cart.
+
+**As built (v0.21.2).** The hill is this blueprint's: flat foot 0–7 m and 49–56 m, slopes of 1 in 2 from x 7 to
+x 19 and from x 37 to x 49, plateau at 6 m between. Until v0.21.2 it climbed in two steps of 3 m (no slope art);
+the owner asked for the real slopes on 2026-12-12. The ground's face is the hill concept's pile of boulders as
+one mass, cut along the slopes under a crest of sunlit grass (`MapCreation.gdd` §1.3). What stands where:
+a pine at each slope's foot with a hut before its outer roots (x 5.5 and 2.7, mirrored); the cypresses 1 m in
+from the plateau's edges (x 20, 36); the hay cart at the east slope's foot, before the hut (x 52.2: the
+blueprint's "east slope's cart" cannot stand on the slope — level, its wheels would hang in the air; turned to
+the slope, its bed is a wall for whoever climbs from the foot); the crab nests half way up each slope (x 13 and
+43, h 3); the spawn at the west slope's foot (x 7); the east respawn at the map's east end. Things stand where
+the ground is level because they are drawn in front of the ground's face; fighters and crabs walk the slopes,
+their pictures drawn on the slope's line.
 
 ### H2 · Bell Terraces — *"Climb to the bell"* (high-ground, 56 × 38 m, symmetric)
 
@@ -413,6 +442,11 @@ lifts); the harbour's lighthouse is the 75 % `vk.lighthouse_small`. The choice w
 
 ## Decisions log
 
+- **2026-12-12 — Windmill Hill gets its real slopes (v0.21.2).** Asked "Shall I give Windmill Hill real slopes, as
+  its blueprint asked?", the owner: "Yes, real slopes". The two 3 m steps of 2026-12-01 ("there is no slope or
+  terrace art, so H1 and H2 climb in whole-metre steps") are gone from H1: the ground's face can be cut along a
+  slope since v0.21.1, and raised ground can carry a sloped top since v0.21.2. H2 keeps its terraces: they are
+  its design (gardens stepping up to the piazza), not a stand-in for a slope.
 - **2026-12-12 — Q5 answered by building her (v0.19.0).** BOSS Pomegraknight is the Vanilla Kingdom's own boss
   (`FOES.gdd` §8.3b), on both castle maps unchanged: she opens on the perch farthest from the player, as the stand-in
   did, then leaves it and fights where the player stands. Her fight is measured on both (BossFightCheck).

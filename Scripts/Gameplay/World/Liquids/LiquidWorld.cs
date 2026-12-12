@@ -20,6 +20,9 @@ public sealed class LiquidBasinSpec
     public int SpillSide;
     /// <summary>The basins it lies over: it holds lava only once every one of them is full.</summary>
     public string[] Over = Array.Empty<string>();
+    /// <summary>The share of its depth it starts filled to (0 dry, 1 to its rim). A pool that starts wet keeps that
+    /// much: the liquid's drain takes only what was poured on top of it (Liquids.gdd §5.2, v0.20).</summary>
+    public float Fill;
 }
 
 /// <summary>The terrain a liquid meets: the map's ground cells (world px). Outside the map to the west and the
@@ -71,6 +74,11 @@ public readonly record struct LiquidLedger(double Poured, double InBasins, doubl
     public double Error => Poured - InBasins - InFlight - Drained - Lost;
 }
 
+/// <summary>A pool's surface was broken at <see cref="X"/> (world px): by a body crossing it or by a stream falling
+/// into it (Liquids.gdd §7a). <see cref="Strength"/> is 0..1; <see cref="At"/> is the world's <c>Clock</c>. The view
+/// reads these to send a ring over the surface; play never does.</summary>
+public readonly record struct LiquidSplash(int Basin, float X, float Strength, double At);
+
 /// <summary>
 /// The liquids of one map (Liquids.gdd): a moving liquid as gameplay particles, a still one as pools in the
 /// map's basins, joined by volume. Gameplay: it knows nothing of maps (it is handed the terrain and the basins),
@@ -119,6 +127,10 @@ public partial class LiquidWorld : Node2D
         public int Liquid, SpillTo = -1, CoveredBy = -1;
         public int[] Covers = Array.Empty<int>();
         public float WidthM, Capacity, Volume, PendingSpill;
+        /// <summary>What it started with: the drain leaves that much.</summary>
+        public float Hold;
+        /// <summary>The stream that fell into it since its last splash: its volume, and where (x weighted by volume).</summary>
+        public float SplashVolume, SplashX, SplashClock;
         public SoftVolume Pool;
         public RectangleShape2D PoolShape;
         public CollisionShape2D PoolNode;
@@ -135,7 +147,7 @@ public partial class LiquidWorld : Node2D
         public CollisionShape2D Shape;
         public float FloodDose, FloodClock, StillClock;
         public bool Flooded, InPool, Carrying;
-        public int CarryLiquid = -1;
+        public int CarryLiquid = -1, Pool = -1;
     }
 
     private readonly LiquidTerrain _terrain;
@@ -157,6 +169,16 @@ public partial class LiquidWorld : Node2D
     private readonly List<Contact> _contacts = new();
     private Area2D _sense;
     private string _logTag = "Liquids";
+
+    /// <summary>How many splashes the view can look back over.</summary>
+    public const int SplashRing = 16;
+    private const float SplashEverySec = 0.15f;
+    private readonly LiquidSplash[] _splashes = new LiquidSplash[SplashRing];
+    /// <summary>Every splash since the map was built; the last <see cref="SplashRing"/> can be read.</summary>
+    public long SplashCount { get; private set; }
+    public LiquidSplash SplashAt(long index) => _splashes[(int)(((index % SplashRing) + SplashRing) % SplashRing)];
+    /// <summary>Seconds this world has stepped.</summary>
+    public double Clock { get; private set; }
 
     /// <summary>The most particles alive at once since the map was built.</summary>
     public int PeakDrops { get; private set; }
@@ -182,6 +204,14 @@ public partial class LiquidWorld : Node2D
         if (!string.IsNullOrEmpty(logTag)) _logTag = logTag;
         foreach (LiquidBasinSpec spec in basins ?? Array.Empty<LiquidBasinSpec>()) AddBasin(spec);
         LinkBasins();
+        // A basin a map starts wet: it holds that much from the first tick and keeps it (it counts as poured).
+        foreach (Basin b in _basins)
+        {
+            float start = b.Capacity * Math.Clamp(b.Spec.Fill, 0f, 1f);
+            if (start <= 0f) continue;
+            b.Volume = b.Hold = start;
+            _liquids[b.Liquid].Poured += start;
+        }
         _gridCell = MathF.Max(8f, MaxNeighbourPx());
         _gridCols = (int)MathF.Ceiling(terrain.WidthPx / _gridCell) + 2;
         _gridRows = (int)MathF.Ceiling((terrain.HeightPx + Units.Px(8f)) / _gridCell) + 2;
@@ -420,8 +450,10 @@ public partial class LiquidWorld : Node2D
             EmitSources(dt);
             EmitSpills();
         }
+        Clock += dt;
         Move(dt);
         Settle(dt);
+        StreamSplashes(dt);
         Drain(dt);
         ShowPools();
         Touch(dt);
@@ -663,7 +695,13 @@ public partial class LiquidWorld : Node2D
             {
                 Basin b = _basins[_order[k]];
                 if (b.Liquid != d.Liquid || d.P.X < b.Spec.X0 || d.P.X > b.Spec.X1 || !Accepts(_order[k])) continue;
-                if (d.P.Y + l.RadiusPx >= b.LevelY - AbsorbTolPx) { into = _order[k]; break; }
+                if (d.P.Y + l.RadiusPx >= b.LevelY - AbsorbTolPx)
+                {
+                    into = _order[k];
+                    b.SplashVolume += d.Volume;                  // it fell into the pool: the surface is broken there
+                    b.SplashX += d.P.X * d.Volume;
+                    break;
+                }
             }
             if (into < 0)
             {
@@ -685,6 +723,27 @@ public partial class LiquidWorld : Node2D
             }
             Deposit(into, d.Volume);
             Remove(i);
+        }
+    }
+
+    private void Splash(int basin, float x, float strength)
+    {
+        _splashes[(int)(SplashCount % SplashRing)] = new LiquidSplash(basin, x, Math.Clamp(strength, 0f, 1f), Clock);
+        SplashCount++;
+    }
+
+    /// <summary>Where a stream falls into a pool it breaks the surface: one splash every <see cref="SplashEverySec"/>
+    /// at the middle of what fell, as strong as the stream is thick (a full source's 3 m² a second is the whole of it).</summary>
+    private void StreamSplashes(float dt)
+    {
+        for (int i = 0; i < _basins.Count; i++)
+        {
+            Basin b = _basins[i];
+            if (b.SplashClock > 0f) b.SplashClock -= dt;
+            if (b.SplashVolume <= 0f || b.SplashClock > 0f) continue;
+            if (b.Volume > 0.01f) Splash(i, b.SplashX / b.SplashVolume, 0.15f + b.SplashVolume / (3f * SplashEverySec) * 0.6f);
+            b.SplashVolume = b.SplashX = 0f;
+            b.SplashClock = SplashEverySec;
         }
     }
 
@@ -734,7 +793,9 @@ public partial class LiquidWorld : Node2D
             b.Volume = b.Capacity;
             volume -= Math.Max(0f, room);
             if (b.CoveredBy >= 0 && Accepts(b.CoveredBy)) { basin = b.CoveredBy; continue; }   // the pool is one surface now
-            if (b.SpillTo >= 0 && !_basins[b.SpillTo].Full) { b.PendingSpill += volume; return; } // over its rim, a stream
+            // Over its rim, a stream toward its spill basin — whether or not that one has room: a tank that runs over
+            // into a full pool goes on running, and what the pool cannot take goes on by the pool's own rule (v0.20).
+            if (b.SpillTo >= 0) { b.PendingSpill += volume; return; }
             if (b.CoveredBy >= 0)
             {
                 int open = -1;                                               // a basin beside it under the same cover
@@ -758,8 +819,8 @@ public partial class LiquidWorld : Node2D
             for (int k = _order.Length - 1; k >= 0 && left > 0f; k--)
             {
                 Basin b = _basins[_order[k]];
-                if (b.Liquid != liquid || b.Covers.Length == 0 || b.Volume <= 0f) continue;
-                float take = Math.Min(b.Volume, left);
+                if (b.Liquid != liquid || b.Covers.Length == 0 || b.Volume <= b.Hold) continue;
+                float take = Math.Min(b.Volume - b.Hold, left);
                 b.Volume -= take;
                 left -= take;
                 l.Drained += take;
@@ -767,13 +828,13 @@ public partial class LiquidWorld : Node2D
             if (left <= 0f) continue;
             float width = 0f;
             foreach (Basin b in _basins)
-                if (b.Liquid == liquid && b.Covers.Length == 0 && b.Volume > 0f) width += b.WidthM;
+                if (b.Liquid == liquid && b.Covers.Length == 0 && b.Volume > b.Hold) width += b.WidthM;
             if (width <= 0f) continue;
             float share = left / width;
             foreach (Basin b in _basins)
             {
-                if (b.Liquid != liquid || b.Covers.Length > 0 || b.Volume <= 0f) continue;
-                float take = Math.Min(b.Volume, share * b.WidthM);
+                if (b.Liquid != liquid || b.Covers.Length > 0 || b.Volume <= b.Hold) continue;
+                float take = Math.Min(b.Volume - b.Hold, share * b.WidthM);
                 b.Volume -= take;
                 l.Drained += take;
             }
@@ -920,46 +981,62 @@ public partial class LiquidWorld : Node2D
         }
         if (pool < 0)
         {
+            if (c.InPool && c.Pool >= 0) Splash(c.Pool, box.GetCenter().X, CrossingStrength(c.Body) * 0.7f);   // it left
             c.InPool = false;
+            c.Pool = -1;
             return;
         }
         LiquidStillNumbers s = _liquids[_basins[pool].Liquid].N.Still;
         if (!c.InPool)
         {
             c.InPool = true;
+            c.Pool = pool;
             c.StillClock = s.TickSec;
-            Deliver(c.Body, s.Damage, s.FireStack, _liquids[_basins[pool].Liquid].Tag);
+            Splash(pool, box.GetCenter().X, CrossingStrength(c.Body));                                         // it went in
+            Deliver(c.Body, s.Damage, s.FireStack, s.ToxicStack, _liquids[_basins[pool].Liquid].Tag);
             return;
         }
+        c.Pool = pool;
         c.StillClock -= dt;
         if (c.StillClock > 0f) return;
         c.StillClock += s.TickSec;
-        Deliver(c.Body, s.Damage, s.FireStack, _liquids[_basins[pool].Liquid].Tag);
+        Deliver(c.Body, s.Damage, s.FireStack, s.ToxicStack, _liquids[_basins[pool].Liquid].Tag);
+    }
+
+    /// <summary>How hard a body breaks a surface it crosses: by its speed, a 12 m/s dive the whole of it.</summary>
+    private static float CrossingStrength(Node2D body)
+    {
+        float speed = body is CharacterBody2D b ? b.Velocity.Length() : 0f;
+        return Math.Clamp(speed / Units.Px(12f), 0.3f, 1f);
     }
 
     private void DeliverFlood(Contact c, Liquid l, float share)
     {
         if (share <= 0f) return;
-        Deliver(c.Body, l.N.Flood.Damage * share, l.N.Flood.FireStack * share, l.Tag);
+        Deliver(c.Body, l.N.Flood.Damage * share, l.N.Flood.FireStack * share, l.N.Flood.ToxicStack * share, l.Tag);
     }
 
-    /// <summary>One tick of a liquid on a body (as <c>Hazard.Deliver</c>: hazard damage past the i-frames, fire stacks),
-    /// and its <c>hazard</c>/<c>tick</c> cue tagged with the liquid.</summary>
-    private void Deliver(Node2D body, float damage, float fireStack, string tag)
+    /// <summary>One tick of a liquid on a body (as <c>Hazard.Deliver</c>: hazard damage past the i-frames, fire and
+    /// toxic stacks), and its <c>hazard</c>/<c>tick</c> cue tagged with the liquid. A liquid that does nothing to a
+    /// body (water) raises no cue: it is not a hazard.</summary>
+    private void Deliver(Node2D body, float damage, float fireStack, float toxicStack, string tag)
     {
+        if (damage <= 0f && fireStack <= 0f && toxicStack <= 0f) return;
         if (body is CharacterController fighter)
         {
             if (damage > 0f) fighter.ApplyHazard(damage, Vector2.Zero);
             if (fireStack > 0f) fighter.AddFireStack(fireStack);
+            if (toxicStack > 0f) fighter.AddToxicStack(toxicStack);
         }
         else if (body is BaseFoe foe)
         {
             if (damage > 0f) foe.ApplyHazard(damage, Vector2.Zero);
             if (fireStack > 0f) foe.AddFireStack(fireStack);
+            if (toxicStack > 0f) foe.AddToxicStack(toxicStack);
         }
         else return;
         if (!body.IsInsideTree()) return;
         CueBus.EmitAt(CueOwners.Hazard, "tick", body.GlobalPosition, this, (body as IFeedbackBody)?.Side ?? CombatSide.Player,
-            size: Units.Px(1f), magnitude: damage > 0f ? damage : fireStack, tag: tag);
+            size: Units.Px(1f), magnitude: damage > 0f ? damage : fireStack + toxicStack, tag: tag);
     }
 }

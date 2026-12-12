@@ -2,7 +2,7 @@ using Godot;
 
 /// <summary>
 /// A stackable, self-decaying "points" status shared by hazard-driven statuses
-/// (Fire's "OnFire", Freeze's "Frozen"): every <see cref="TickInterval"/> seconds,
+/// (Fire's "OnFire", Freeze's "Frozen", the acid's "Toxic"): every <see cref="TickInterval"/> seconds,
 /// 10% of the current stack (rounded up, kept integer) burns off as damage. A new
 /// hit adds flat points on top of whatever is left (capped at <see cref="MaxStack"/>),
 /// so repeated exposure stacks.
@@ -11,7 +11,12 @@ public class DecayingDebuff
 {
     private const float TickInterval = 0.2f;
     private const float DecayFraction = 0.1f;
-    public const float MaxStack = 99f;
+    /// <summary>The cap of a status that names none (OnFire, Frozen).</summary>
+    public const float DefaultMaxStack = 99f;
+
+    /// <summary>The most points this status holds, whatever is added: its own cap (Toxic's is
+    /// its file's, <c>Shared/Statuses.json</c>).</summary>
+    public float MaxStack { get; }
 
     public float Stack { get; private set; }
     public bool Active => Stack > 0f;
@@ -20,6 +25,8 @@ public class DecayingDebuff
     // A status application may be extended by a held wonder item. This delays the next decay
     // sequence without changing the stack magnitude, so "+0.2 s" never becomes extra damage.
     private float _durationExtensionRemaining;
+
+    public DecayingDebuff(float maxStack = DefaultMaxStack) => MaxStack = maxStack;
 
     public void AddStack(float amount, float durationExtension = 0f)
     {

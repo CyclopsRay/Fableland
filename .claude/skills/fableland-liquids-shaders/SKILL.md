@@ -19,6 +19,82 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### The open sea — four caveats (v0.21.1, the `dynamic-water` session: a beach that goes down into its sea)
+
+> The map side of these is in `fableland-maps` (`references/runtime-and-visuals.md`, v0.21.1).
+
+- **A node whose picture is only its effect's input must show nothing when its material is swapped.** Found by
+  reading, before any zone-6 run: `MapVisualBuilder.Restyle` (the VOID) puts one material on every `Sprite2D` and
+  `Polygon2D` of a map. The sea's sheet is a polygon of the strand's SAND strip in front of the fighters, so a
+  zone-6 beach would have laid a slab of drained sand over its swimmers. Rule: such a node carries `SelfModulate`
+  alpha 0 and its own effect takes the tint's colour only (`COLOR = vec4(col * tint_in.rgb, alpha)`); whatever
+  replaces the material then multiplies the picture by nothing. Looked at with `MapScreenshot -- --drain`. The
+  liquid passes get there another way (their texture is one clear pixel) — which is also why a map's still water is
+  not drawn at all under a whole-map look.
+
+- **One sea across two polygons is one shader, one strip and one rule for the UV.** The sheet over the sunken sand is
+  a duplicate of the strand's material with one flag (`over`), the same texture, and each point's UV is its own place
+  plus the strip's (`point + (X0 + Shift)·cell`). The strokes are computed from metres along the beach and under the
+  walking line, so they are the same on both sides of the sand's line. A second shader, or a UV that starts at the
+  sheet's own corner, draws a seam along the sand.
+- **A sheet in front of the fighters hides by its strokes, not evenly.** The pale strokes hide most (`sea_hide`), the
+  gaps between them least, and the sheet thins to nothing over 0.14 m at the sea's level: a swimmer reads through
+  it, and the pool's own moving surface line (a few px of wave and rings) never shows a gap over the sheet's
+  straight top.
+- **A body that is not drawn is a uniform, not a second look.** `veil` in the shared surface scales how much of a
+  pool's body is drawn; at 0 what is never seen through stays (the surface line, plates, the net of light, bubbles,
+  glints). The pool, its watch on the physics and its rings are untouched: only `StillLiquid.Open` knows.
+
+### The strand: painted foam on a computed edge — three caveats (v0.21.0, the `dynamic-water` session)
+
+- **Lay a painted strip along a computed line by where its paint lies in its picture.** Symptom: the foam floated a
+  metre up the sand from the water's edge. The foam strip's paint is in the top quarter of its 2 m canvas (its base a
+  quarter down), and it was mapped as if centred. Rule: measure the strip (rows with paint, the base row) and map
+  that base to the line; mask the texture rows outside the paint, or a repeating sampler lays a second copy.
+- **A wave's phase along the shore must change slowly.** With strong noise in the phase one stretch of beach was
+  running up while its neighbour ran back, and the edge drew sharp triangles. A fifth of a cycle over twenty metres
+  reads as one wave arriving a little later along the beach.
+- **A face's effect draws in metres from the strip's size (`tex_m`), not from the sprite's.** A stretch is a region
+  of a repeating strip, so UV runs along the STRIP: `UV * tex_m` is metres along the map and under the walking
+  line, and the picture is one sheet whatever stretches it is drawn in.
+
+### The generated sea and the shared liquid surface — eight caveats (v0.20.1, the `dynamic-water` session)
+
+- **A local named like a uniform does not compile, and adding a uniform is an edit like any other.** Symptom: all six
+  Vanilla Kingdom maps were captured with the sea shader dead (`SHADER ERROR: Redefinition of 'path'`): the last
+  thing added was a setting called `path`, and `fragment()` already had a `vec3 path`. The look had been judged in a
+  harness before those settings were added. Rule: after ANY edit to a shader's text, run what compiles it: the content
+  check (`WaterFx.SelfTest`), the lab check (`LiquidSurface.SelfTest`) or the harness. Why: a shader that fails draws
+  the plain sprite and fails nothing else (v0.11.3's caveat); only the compile test says so.
+- **Work a shader's look out from a text file, outside the build.** A `SceneTree` script outside the project that
+  loads the shader's text from a path, shows it on the real plate at the game's framing and saves a few frames under
+  `--fixed-fps 60` turns a look around in 15 s; a C# string costs a build each time. Move the text into C# when it is
+  settled. Size the picture by `root.get_visible_rect().size`, never `root.size`: under the project's stretch the
+  second is the window's pixels, and the first try drew the plate 1.67 times too big (v0.17.30's caveat again).
+- **A painted look is quantised by the stroke, not by the pixel.** Symptom: posterised value noise gave smooth
+  lava-lamp blobs, nothing like the plate's gouache. Rule: lay brush strokes as cells (rows of lenses that lock
+  together), give each stroke ONE tone, and ask every slow field (the big light and dark reaches, the sun's column) at
+  the stroke's middle, not at the pixel, so no boundary cuts a stroke; warp the lookup for wandering rows and ragged
+  edges. Rows thinner than a pixel melt into their mean (`fwidth`), or the horizon shimmers.
+- **A pool in a quarter-size picture cannot move; hand pools to the shader as boxes.** Until v0.20 a pool was a block
+  drawn into the particles' picture: blurred walls, a surface 11 px over its level, no waves. Now each pass gets the
+  liquid's pools as numbers (`uniform float pools[48]`: walls, level, bed) and its rings (`ripples[32]`). A `float[]`
+  from C# sets such a uniform; send it only when it changes (each call allocates), the clock every frame.
+- **One look key used for two things breaks the second liquid.** `edgeColor` is a stream's rim and was also the
+  colour of a pool's streaks. For lava both are its red; for water the rim is pale foam, so every pool's depth turned
+  grey. Rule: when a second identity reuses a file's keys, look at each key's every use; here a clear liquid's
+  streaks take its body colour.
+- **"Spill only while the next basin has room" stops a fall the moment its pool is full.** A tank that runs over
+  into a full pool must go on running. Rule (Liquids.gdd §5.2): a basin spills toward its `spill` basin whatever
+  that one holds; what the full one cannot take goes on by its own rule. The Hollow Yard measures the same
+  (LiquidCheck): its channels are under a cover, which takes the overflow first.
+- **A pool a map starts wet needs its own floor under the drain.** The drain empties every pool while nothing pours:
+  a lab's lava and acid pools would be gone in seconds. `fill` sets the start and `Basin.Hold` keeps it.
+- **A status's cap can be out of reach of its only source.** Acid gives 2 Toxic stacks every 0.25 s (8 a second);
+  over 10 stacks, a tenth of the stack rounded up leaves every 0.2 s (10 a second). In the pool alone the stack hovers
+  near 10 to 12 and never sees 16. Rule: work out where gain meets loss before writing "it reaches the cap" in a
+  check or a document; the lab check measures the cap under the stream and the pool together.
+
 ### Liquids — six caveats (v0.17.30, the `liquids` session: the Hollow Yard's lava as particles and pools)
 
 > Part of a mixed section: the rest of its caveats are in `fableland-dev-tooling`, `fableland-godot-csharp`, `fableland-maps`.

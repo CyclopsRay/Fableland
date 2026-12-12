@@ -456,7 +456,7 @@ public abstract class VfxStyle
     }
 
     /// <summary>A status worn by a body of radius Size. Variant: 0 burning, 1 on fire,
-    /// 2 frozen, 3 trapped, 4 stunned (<see cref="VfxTable.StatusIndex"/>).</summary>
+    /// 2 frozen, 3 trapped, 4 stunned, 5 toxic (<see cref="VfxTable.StatusIndex"/>).</summary>
     protected virtual void DrawAura(VfxMark m)
     {
         float r = Mathf.Max(10f, m.S.Size), time = m.Time;
@@ -483,6 +483,15 @@ public abstract class VfxStyle
                 {
                     float a = time * 5f + i * Tau / 3f;
                     Chip(m, new Vector2(Mathf.Cos(a) * r * 0.75f, -r * 1.35f + Mathf.Sin(a) * r * 0.20f), a, r * 0.26f, 0.25f, i);
+                }
+                break;
+            case 5:     // toxic: bubbles rising off the body, swelling until they are gone
+                for (int i = 0; i < 4; i++)
+                {
+                    float phase = Mathf.PosMod(time * 0.8f + i / 4f + R(seed, i) * 0.3f, 1f);
+                    var p = new Vector2(Rs(seed, i + 30) * r * 0.8f + Mathf.Sin(phase * 5f + i) * 3f, r * 0.6f - phase * r * 2.0f);
+                    float bubble = r * (0.18f + 0.16f * phase);
+                    Hoop(m, p, bubble, bubble, phase);
                 }
                 break;
             default:    // burning / on fire: tongues rising off the body

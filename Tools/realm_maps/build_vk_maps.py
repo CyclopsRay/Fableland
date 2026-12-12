@@ -15,7 +15,17 @@ carries you).
 
 Layers, back to front: the area's backdrop set (`Assets/Sprites/Tiles/VanillaKingdom/Backdrop/<area>`,
 laid by `backdrops.lay` on a 2 m plan and carried to the 1 m grid by the game's own rule), the
-battlefield (terrain on the 1 m grid, then the objects in draw order), the set's front pieces.
+battlefield (terrain on the 1 m grid, then the objects in draw order), the near water's mirror, the
+foreground.
+
+THE FOREGROUND (v0.21, `Docs/Art/RealmStyleBible.md` §2.9). Every map's walking line stands 6 m over
+its bottom edge, as in every concept (a map with a deeper basin stands higher). Under the line the
+game draws the ground's FACE by itself, wherever the ground is solid (`GroundFace`: the strand, the
+quay over the harbour's water, the city's bridge, a terrace's wall, the meadow) — nothing of it is
+placed here. What this script places are the FIGURES (`figure`): things standing in that band
+(`Front`, parallax 1) and the nearer dark clumps that slide past a fifth faster (`Foreground`,
+parallax 1.2). A figure's paint stays under the walking line and off every water a body can swim in;
+`figure` refuses one that does not.
 
 Helpers under the art — a sea's water, a seabed, a bank's exact slope — are greybox shapes with
 `draw: none` (`MapObjectArt.IsHiddenHelper`): they collide, the editor shows them, play does not.
@@ -35,9 +45,13 @@ import mapkit  # noqa: E402
 from mapkit import Map, MapError, ObjectMap, PX, object_kinds  # noqa: E402
 
 REALM = "VanillaKingdom"
+VIEW_W = 36.0                   # one screen, metres
 CANVAS = "#F4A89F"              # the realm's sunset sky (the backdrop sets' canvas)
 OUT_DIR = REPO / "Maps"
 HIDDEN = {"draw": "none"}
+# a water volume: no greybox, drawn as the liquid Water at rest (the shared surface, Liquids.gdd §7a, v0.20): a
+# clear body over what stands in it, a surface that runs in waves, a ring where a body crosses it
+WATER = {"draw": "none", "liquid": "Water"}
 ALL_GOALS = ("claim", "protect", "destroy", "slaughter")
 
 
@@ -170,15 +184,17 @@ def stand_variant(m, layer, tile, x_m, waterline_m):
         m.place(tile + "_refl", round(left_mid, 3), round(m.top_h - line - tiles[tile + "_refl"]["h"], 3), layer=layer)
 
 
-def new_map(map_id, name, band, w, h, bottom, crab, gull, area, spawn, front=True, far=None):
+def new_map(map_id, name, band, w, h, bottom, crab, gull, area, spawn, front=False, far=None):
     """A sealed metre-mode map with its band's goals, its area's far backdrop and an empty field.
-    `front`: lay the set's front pieces too (the Town set's were composed for the harbour's quay
-    edge — a boat and a palm — and stand in a street's way). `far(m)` adds the map's own far layers
-    (behind the battlefield, in front of the set's)."""
+    `front`: lay the set's own front pieces too — none does since v0.21: they were composed for one
+    concept's frame and rise over the walking line; the foreground is `figure`'s now. `far(m)` adds
+    the map's own far layers (behind the battlefield, in front of the set's)."""
     boss = band == "boss"
     m = ObjectMap(map_id, name, "VK", w, h, bottom=bottom, canvas=CANVAS, terrain="*" if boss else band,
                   goals=("boss",) if boss else ALL_GOALS, hardship=(4,) if boss else (), crab=crab, seagull=gull)
-    m.area, m.spawn_at, m.front = area, spawn, front
+    m.area, m.spawn_at, m.front_set = area, spawn, front
+    m.figures, m.waters, m.tanks = [], [], []   # the foreground (lay_figures); the waters a body can swim in, (x0, x1)
+    m.slopes = []                               # exact slopes over stepped terrain (`slope`), laid when the map is done
     lay_backdrop(m, area, spawn)
     if far:
         far(m)
@@ -189,8 +205,9 @@ def new_map(map_id, name, band, w, h, bottom, crab, gull, area, spawn, front=Tru
 def done(m):
     """The front backdrop pieces, the spawn marker, the checks mapkit makes; then the file."""
     m.marker("spawn", *m.spawn_at)
-    if m.front:
+    if m.front_set:
         lay_backdrop(m, m.area, m.spawn_at, front=True)
+    lay_figures(m)
     m.finish()
     path = OUT_DIR / f"{m.id}.json"
     doc = m.write(path)
@@ -241,6 +258,8 @@ def at_socket(m, what, k, x, h, name, flip=False, dh=0.0, **props):
     return m.marker(what, x + dx, h + sh + dh, **props)
 
 
+QUAY_WATER = -2.6                   # where the water stands before a quay on a map with no pool (`GroundFaces`: vk.quay)
+EMBANK_WATER = -3.0                 # ... and before the city's bridge (vk.embank)
 MIRROR = "deco.vkt_mirror"          # the harbour's near water: mirrors the screen above its line (WaterFx)
 MIRROR_LINE = 0.3438 * 4.0           # its line, metres below the sprite's top (`mirror top=0.3438`, 4 m tall)
 
@@ -255,6 +274,136 @@ def near_water(m, x0, x1, surface):
     step = (x1 - x0) / n
     for i in range(n):
         m.place(MIRROR, round(x0 + step * (i + 0.5), 3), surface + MIRROR_LINE - 4.0, layer=layer)
+
+
+def slope(m, pts):
+    """The exact line of ground that goes down between whole cells — a beach into its sea — over terrain laid as
+    steps under it: a hidden solid whose upper edge is the line ([[x, h], ...], a closed outline, metres), tagged
+    `ground`. Bodies walk the slope, and the game cuts the ground's face along it (`GroundFacePlan`: a face
+    follows its ground down a slope). Its turns go on whole metres (the game reads the line at every column's
+    edge), the cells under it fit wholly under the line, and the outline is a real polygon with depth (one whose
+    bottom touches its top is refused when the map loads). Laid when the map is done, so no object's id moves."""
+    m.slopes.append(pts)
+
+
+def water_front(m, x0, x1, surface, foam=True, align="west"):
+    """The water before a quay or a bridge, from x0 to x1 at h `surface` (the level the game lays its
+    liquid at: the map's pool, else the face's own depth): the screen's mirror in whole 8 m pieces, so
+    the wall, the stalls and the fighters lie on it, and (`foam`) the realm's foam along the wall's
+    waterline. `align`: the pieces start at x0 ("west") or end at x1 ("east": beside a pool whose own
+    mirror starts there). Laid when the map is done, after everything the map already holds, so no
+    object's id moves."""
+    m.waters.append((float(x0), float(x1), float(surface), foam, align))
+
+
+# ------------------------------------------------------------------ the foreground (RealmStyleBible §2.9)
+
+FORE_PX = 1.2        # the Foreground slides a fifth faster than the fight: it is nearer
+FORE_CLEAR = 0.3     # a figure's paint stays this far under the walking line, metres
+FORE_SINK = 10       # the figure layers reach this far under the map's bottom edge: a tall clump is sunk into it
+FOAM_BASE = 0.42     # a foam strip's base line, metres under its canvas's top (the strip is 6 x 2 m)
+
+# The paint of the older foreground pieces inside their canvases: (x0, top, x1, bottom), metres from the
+# canvas's left and top. The Front set's figures carry theirs (`artBox` in its backdrop.json).
+OLD_ART = {
+    "deco.vkt_fore_leaves": (0.45, 0.16, 13.94, 7.75),
+    "deco.vkc_leaves_a": (0.09, 0.09, 9.09, 8.09),
+    "deco.vkc_leaves_b": (0.22, 0.11, 8.38, 6.61),
+}
+_ART = {}
+
+
+def art_box(tile):
+    if not _ART:
+        _ART.update(OLD_ART)
+        for piece in backdrops.load(REALM, "Front")["kit"]:
+            if "artBox" in piece:
+                _ART[piece["tile"]] = tuple(piece["artBox"])
+    try:
+        return _ART[tile]
+    except KeyError:
+        raise MapError(f"no paint box for figure '{tile}'") from None
+
+
+def figure(m, tile, x, base=None, top=None, flip=False, near=False, wet=False):
+    """A foreground figure: its PAINT's middle at x metres, its paint's foot at h `base` (or its paint's top
+    at h `top`). On the Front layer it is a thing standing in the band under the walking line; with `near`
+    it is on the Foreground layer, and x is where it stands when the camera is over it; with `wet` it stands
+    IN the water before a quay (a boat, mooring posts): it lies on the battlefield, behind the water's sheet,
+    which tints what is under its surface and draws its line across the hull, and the mirror shows it.
+    It is laid when the map is done. Refused: paint within FORE_CLEAR of the walking line (h 0: the lowest
+    line a fighter stands on), or over water a body can swim in (`m.tanks`), anywhere the camera can carry
+    it."""
+    m.figures.append(dict(tile=tile, x=float(x), base=base, top=top, flip=flip, near=near, wet=wet))
+
+
+def lay_figures(m):
+    """The figures that stand in the water (on the battlefield, under the water's sheet), the water fronts'
+    mirrors, then their foam lines and the other figures: Front (parallax 1), then Foreground (parallax 1.2)."""
+    for pts in m.slopes:
+        m.grey("solid", pts=pts, tags=["ground"], props=HIDDEN)
+    if not (m.figures or m.waters):
+        return
+    tiles = mapkit.preview.load_tiles()
+    m.figures.sort(key=lambda f: not f["wet"])              # the wet ones first: the mirror shows what is drawn before it
+    for x0, x1, surface, _, align in m.waters:
+        layer = getattr(m, "near_layer", None)
+        if layer is None:
+            layer = m.near_layer = m.closeview("Near water")
+        n = int(math.ceil((x1 - x0) / 8.0 - 1e-6))
+        for i in range(n):
+            x = x0 + 4.0 + 8.0 * i if align == "west" else x1 - 4.0 - 8.0 * i
+            if 0.0 <= x <= m.w:                             # a pivot stays inside its layer
+                m.place(MIRROR, round(x, 3), surface + MIRROR_LINE - 4.0, layer=layer)
+    front = fore = None
+
+    def front_layer():
+        nonlocal front
+        if front is None:
+            front = mapkit.Layer(m, "closeview", "Front", m.w, m.h + FORE_SINK, (1.0, 1.0), False, False)
+            m.layers.append(front)
+        return front
+
+    for i, (x0, x1, surface, foam, _) in enumerate(m.waters):
+        x, k = x0 + 3.0, i
+        while foam and x + 3.0 <= x1 + 1e-6:                # whole 6 m strips, none past the water front's end
+            for t0x, t1x in m.tanks:
+                if x - 3.0 < t1x and x + 3.0 > t0x:
+                    raise MapError(f"{m.id}: a foam strip at x {x} reaches over the water at {t0x}..{t1x} m")
+            m.place(f"deco.vkt_foam_strip_{k % 3 + 1}", round(x, 3), round(surface + FOAM_BASE - 2.0, 3), layer=front_layer())
+            x, k = x + 6.0, k + 1
+    _, ax, _, _, _ = start_screen(m, m.area, m.spawn_at)
+    lo_cam, hi_cam = VIEW_W / 2, max(VIEW_W / 2, m.w - VIEW_W / 2)
+    for f in m.figures:
+        tile = f["tile"]
+        x0, t0, x1, b0 = art_box(tile)
+        cw, ch = tiles[tile]["w"], tiles[tile]["h"]
+        tall, half = b0 - t0, (x1 - x0) / 2.0
+        top = f["top"] if f["top"] is not None else f["base"] + tall
+        if top > -FORE_CLEAR + 1e-6:
+            raise MapError(f"{m.id}: figure '{tile}' at x {f['x']} reaches h {top:.2f}: a figure stays {FORE_CLEAR} m under the walking line")
+        off = (x0 + x1) / 2.0 - cw / 2.0                    # the paint's middle from the canvas's
+        cx = f["x"] - (-off if f["flip"] else off)
+        lo, hi = f["x"] - half, f["x"] + half               # the paint's reach along the map
+        layer = None
+        cam = min(max(f["x"], lo_cam), hi_cam)
+        near_cx = cx + (FORE_PX - 1.0) * (cam - ax)         # authored so it stands at x when the camera is over it
+        if f["near"] and near_cx < 0:
+            # a pivot cannot lie west of its layer (a spawn at the map's east end pulls a west figure there):
+            # it stands at parallax 1 instead
+            print(f"  {m.id}: near figure '{tile}' at x {f['x']} stands on the Front layer (its near place is {near_cx:.1f} m)")
+        elif f["near"]:
+            if fore is None:
+                fore = parallax_layer(m, "Foreground", FORE_PX, 1.0, "closeview")
+            layer, cx = fore, near_cx
+            lo -= (FORE_PX - 1.0) * (hi_cam - cam)          # ... and where the camera's travel carries it
+            hi += (FORE_PX - 1.0) * (cam - lo_cam)
+        for t0x, t1x in m.tanks:
+            if lo < t1x and hi > t0x:
+                raise MapError(f"{m.id}: figure '{tile}' at x {f['x']} reaches {lo:.1f}..{hi:.1f} m, over the water at {t0x}..{t1x} m")
+        if f["wet"]:
+            layer = m.battlefield
+        m.place(tile, round(cx, 3), round(top + t0 - ch, 3), flip=f["flip"], layer=layer or front_layer())
 
 
 def cloud_zones(m, *bands):
@@ -280,17 +429,23 @@ def s1_sunset_beach():
     sand, gulls the sky; loungers lift you out of a crab's reach, palm crowns are slow perches, the
     clouds hold you a moment, the lifeguard tower is the one high ground; the campfire burns in the
     best landing ground; 25 s without a scratch and the sea comes for you (all below h 9)."""
-    m = new_map("vk_sunset_beach", "Sunset Beach", "sea-level", 72, 30, -5, crab=60, gull=40,
+    m = new_map("vk_sunset_beach", "Sunset Beach", "sea-level", 72, 31, -6, crab=60, gull=40,
                 area="Beach", spawn=(11, 0))
 
-    # The beach: sand at h 0 to the waterline (x 63), then the shelf under the sea, one metre a step.
-    ground(m, "ground.vk_sand", [[0, 0], [63, 0], [63, -1], [65, -1], [65, -2], [67, -2], [67, -3], [72, -3]])
-    # The sea: the backdrop paints it; a hidden volume makes it swimmable, foam marks its edge and
-    # the near water (on a front layer) mirrors the shore over the shelf.
-    m.grey("water", rect=[63, -3, 72, -0.8], tags=["water", "sea"], props=HIDDEN)
-    for i, x in enumerate((64.6, 69.4)):
-        m.place(f"deco.vkt_foam_strip_{i + 1}", x, -1.55)
-    near_water(m, 63, 71, -0.8)
+    # The beach: sand at h 0 to x 62, then it goes DOWN INTO THE SEA, gently to the shore (x 65, where it meets the
+    # sea's level, h -0.8) and steeper under the water to the sea bed (h -3 at x 69) — not a tank (the owner,
+    # 2026-12-12: "the water level gradually drop into the sea in a slope, rather than current water tank"). The
+    # terrain under the slope is cells, a metre a step; the exact line is `slope`'s, its turns on whole metres
+    # (the game reads the line column by column).
+    SEA, DIP, SHORE, DEEP = -0.8, 62, 65, 69
+    ground(m, "ground.vk_sand", [[0, 0], [DIP, 0], [DIP, -1], [SHORE, -1], [SHORE, -2], [67, -2], [67, -3], [72, -3]])
+    slope(m, [[DIP, 0], [SHORE, SEA], [DEEP, -3], [DIP, -3]])
+    # The sea: a hidden volume makes it swimmable. The game draws it as the strand's own sea (a pool on a strand's
+    # slope: the wave's edge sweeps up to the shore and the sea lies over the sunken sand); foam lies on its
+    # surface from the shore out.
+    m.grey("water", rect=[63, -3, 72, SEA], tags=["water", "sea"], props=WATER)
+    for i, x in enumerate((SHORE + 3.0, 70.2)):
+        m.place(f"deco.vkt_foam_strip_{i + 1}", x, round(SEA + FOAM_BASE - 2.0, 3))
 
     # West: the dune rocks seal the west end; sandcastle A in front of them.
     m.place("vk.rocks_shore", 1.6, 0)
@@ -313,7 +468,7 @@ def s1_sunset_beach():
     m.place("vk.beach_umbrella", 51.5, 0, flip=True, oid="umbrella_2")
     m.place("vk.sun_lounger", 55.3, 0, oid="lounger_3")
     m.place("vk.palm_coconut_lean_r_b", 59.95, 0, oid="palm_c")
-    m.place("vk.beach_grass", 61.6, 0)
+    m.place("vk.beach_grass", 61.1, 0)
     # East: the breakwater stands on the seabed and closes the sea.
     m.place("vk.breakwater", 70.7, -3)
 
@@ -329,7 +484,7 @@ def s1_sunset_beach():
     m.marker("respawn", 41.5, 0)
     m.marker("nest", 19.0, 0, foe="crab")
     m.marker("nest", 33.0, 0, foe="crab")
-    m.marker("nest", 62.3, 0, foe="crab")          # crabs walk up out of the sea
+    m.marker("nest", 61.5, 0, foe="crab")          # crabs walk up out of the sea
     m.marker("nest", 12.0, 20, foe="gull")
     m.marker("nest", 60.0, 20, foe="gull")
     # Claim: the tower roof, lounger 1, palm A's crown top, sandcastle B's top, above cloud 3.
@@ -351,6 +506,15 @@ def s1_sunset_beach():
             Trigger={"CalmSeconds": 25, "LingerZone": [62, 72], "LingerSeconds": 5})
     # Above the drifting clouds (12-15.5 m): a band dealt anew every fight.
     cloud_zones(m, (4, 35, 16, 21), (37, 68, 16, 21))
+    # The foreground. The strand is the sand's own face (the game draws it, with its wave). On it lie dune
+    # grass and driftwood; the reef and its surf close the beach before the sea; dark boulders stand nearer.
+    m.tanks = [(DIP, 72)]       # no figure before the sand that goes down, nor before the sea: bodies are there
+    figure(m, "deco.vkf_dune_grass", 3.4, base=-2.0)
+    figure(m, "deco.vkf_driftwood", 25.0, base=-1.9)
+    figure(m, "deco.vkf_dune_grass", 45.0, base=-2.1, flip=True)
+    figure(m, "deco.vkf_beach_reef", 56.4, base=-3.8)
+    figure(m, "deco.vkf_beach_boulders", 5.0, base=-6.3, near=True)
+    figure(m, "deco.vkf_beach_boulders", 36.5, base=-6.6, near=True, flip=True)
     return done(m)
 
 
@@ -362,44 +526,68 @@ def h1_windmill_hill():
     rides each sail's tip, the balcony under the hub is the place to stand still (and the wonder
     item's). Two cypresses on the plateau's edges are the lifts back up to the sails; gulls circle.
 
-    Fitted to the art: the hill is two grass steps of 3 m (foot · terrace · plateau at 6 m; no
-    slope art exists, and a 3 m step is one easy jump) rather than the blueprint's 1:2 slopes; the
-    balcony is the art's, 10.3 m above the tower's foot (16.3 m), the hub 20.9 m as designed."""
-    m = new_map("vk_windmill_hill", "Windmill Hill", "high-ground", 56, 40, -2, crab=35, gull=65,
-                area="Hill", spawn=(8, 0))
-    ground(m, "ground.vk_grass", [[0, 0], [10, 0], [10, 3], [17, 3], [17, 6], [39, 6], [39, 3], [46, 3], [46, 0], [56, 0]])
+    The hill is the blueprint's: a flat foot each side, 1:2 slopes up to a plateau at 6 m (v0.21.2; the
+    owner, 2026-12-12: "Yes, real slopes". Until then it climbed in two steps of 3 m, for want of slope
+    art: the ground's face is cut along a slope now). Fitted to the art: the balcony is the art's, 10.3 m
+    above the tower's foot (16.3 m), the hub 20.9 m as designed. What stands on the ground stands where
+    it is level: objects are drawn before the ground's face, so a foot on a slope shows — and a thing
+    with a top to stand on cannot be turned to a slope either (its tilted top would be a wall for whoever
+    walks up into its low end: `ObjectMap.place` refuses it). So the blueprint's "east slope's cart"
+    stands at the east slope's foot, before the hut."""
+    W, RISE = 56, 6
+    FOOT, TOP = 7, 19           # where the west slope starts and where it reaches the plateau; the east side mirrors them
+    m = new_map("vk_windmill_hill", "Windmill Hill", "high-ground", W, 44, -6, crab=35, gull=65,
+                area="Hill", spawn=(FOOT, 0))         # at the slope's foot (the Hill set: spawn >= 6.9 m in)
+    ground(m, "ground.vk_grass", [[0, 0], [FOOT, 0], [TOP, RISE], [W - TOP, RISE], [W - FOOT, 0], [W, 0]])
 
-    # The foot: a miller's hut each side, an umbrella pine beside it (hut roof → crown → terrace).
-    m.place("vk.miller_hut", 4.5, 0)
-    m.place("vk.miller_hut", 51.5, 0, flip=True)
-    m.place("vk.umbrella_pine", 8.6, 0)
-    m.place("vk.umbrella_pine", 47.4, 0, flip=True)
-    # The terraces: the east one keeps the miller's cart.
-    m.place("vk.hay_cart", 42.5, 3, flip=True, oid="cart")
+    def hill(x):
+        """The ground's height at x."""
+        x = min(x, W - x)
+        return 0.0 if x <= FOOT else RISE if x >= TOP else (x - FOOT) * RISE / (TOP - FOOT)
+
+    # The foot: an umbrella pine where the slope starts (its roots end where the ground turns up; its crown a
+    # perch over the hut and the slope's foot), and before its outer roots a miller's hut, each side. The
+    # miller's cart stands at the east slope's foot, before the hut and the pine's roots (drawn after them):
+    # bed, then the hut's roof, then the pine's crown.
+    m.place("vk.umbrella_pine", 5.5, 0)
+    m.place("vk.umbrella_pine", W - 5.5, 0, flip=True)
+    m.place("vk.miller_hut", 2.7, 0)
+    m.place("vk.miller_hut", W - 2.7, 0, flip=True)
+    CART_X = 52.2
+    m.place("vk.hay_cart", CART_X, 0, flip=True, oid="cart")
     # The plateau: the mill, the grain sacks at its foot, a cypress on each edge (a lift to 21 m).
-    mill = m.place("vk.windmill", 28, 6, oid="mill")
-    m.place("vk.grain_sacks", 21.6, 6, oid="sacks_w")
-    m.place("vk.grain_sacks", 34.4, 6, flip=True, oid="sacks_e")
-    m.place("vk.cypress", 19.0, 6)
-    m.place("vk.cypress", 37.0, 6, flip=True)
+    mill = m.place("vk.windmill", 28, RISE, oid="mill")
+    m.place("vk.grain_sacks", 21.6, RISE, oid="sacks_w")
+    m.place("vk.grain_sacks", 34.4, RISE, flip=True, oid="sacks_e")
+    m.place("vk.cypress", 20.0, RISE)
+    m.place("vk.cypress", W - 20.0, RISE, flip=True)
 
-    # Markers.
-    m.marker("respawn", 48.0, 0)
-    m.marker("respawn", 24.0, 6)
-    m.marker("nest", 13.0, 3, foe="crab")
-    m.marker("nest", 43.0, 3, foe="crab")
+    # Markers. The crabs' nests are on the slopes, half way up: they climb to the mill or run down to the huts.
+    m.marker("respawn", W - 1.2, 0)
+    m.marker("respawn", 24.0, RISE)
+    m.marker("nest", 13.0, hill(13.0), foe="crab")
+    m.marker("nest", 43.0, hill(43.0), foe="crab")
     m.marker("nest", 7.0, 30, foe="gull")
     m.marker("nest", 49.0, 30, foe="gull")
     # Claim: the four sail tips (riding; h = -1 puts the goal's point on the tip) and the balcony.
     for deg in (45, 135, 225, 315):
         m.marker("goal", 0, -1, parent=mill, socket=f"sails/attach:sail_tip_{deg}", **{"for": "claim"})
-    at_socket(m, "goal", "vk.windmill", 28, 6, "item", for_=("claim", "protect"))
+    at_socket(m, "goal", "vk.windmill", 28, RISE, "item", for_=("claim", "protect"))
     # Destroy: the two sack piles and the cart.
-    at_socket(m, "goal", "vk.grain_sacks", 21.6, 6, "destroy", for_=("destroy",), dh=0.71)
-    at_socket(m, "goal", "vk.grain_sacks", 34.4, 6, "destroy", flip=True, for_=("destroy",), dh=0.71)
-    at_socket(m, "goal", "vk.hay_cart", 42.5, 3, "destroy", flip=True, for_=("destroy",), dh=0.17)
-    # Clear of the sails' circle: over each pine (crowns 13 m) and up to the cap's height.
+    at_socket(m, "goal", "vk.grain_sacks", 21.6, RISE, "destroy", for_=("destroy",), dh=0.71)
+    at_socket(m, "goal", "vk.grain_sacks", 34.4, RISE, "destroy", flip=True, for_=("destroy",), dh=0.71)
+    at_socket(m, "goal", "vk.hay_cart", CART_X, 0, "destroy", flip=True, for_=("destroy",), dh=0.17)
+    # Clear of the sails' circle: over each pine (crowns 14 m) and up to the cap's height.
     cloud_zones(m, (1, 15, 14, 21), (1, 15, 24, 30), (41, 55, 14, 21), (41, 55, 24, 30))
+    # The foreground: the hill is the concept's pile of boulders — its raised ground the grass's own face (the
+    # pile, one mass from the foot over the top, cut along the slopes, a crest of sunlit grass along them), and
+    # under the walking line the map asks for the same pile, 6 m of it (the owner, 2026-12-12: "why don't you use
+    # what's in the concept figure, the pile of stone?"). Before it, as the concept frames the hill, dark leaves
+    # in the corners.
+    m.front = {"Apron": "vk.rocks", "Shift": 5}
+    figure(m, "deco.vkf_hibiscus", 4.6, base=-6.3, near=True)
+    figure(m, "deco.vkf_white_bush", 27.5, base=-6.1, near=True)
+    figure(m, "deco.vkf_white_leaves", 52.0, base=-6.3, near=True, flip=True)
     return done(m)
 
 
@@ -413,8 +601,8 @@ def l1_fishermens_row():
     Fitted to the art: the washing lines came with their own posts, so they stand in the street in
     the gaps between the houses — springboards (3 m) from the street up to the roof lane, their sheets
     screens to hide behind — and the roof lane is run by hopping roof to roof (gaps 3.5-4.5 m)."""
-    m = new_map("vk_fishermens_row", "Fishermen's Row", "low-ground", 60, 24, -2, crab=65, gull=35,
-                area="Town", spawn=(5.6, 0), front=False)   # the Town set's middle plate needs the spawn >= 5.5 m in
+    m = new_map("vk_fishermens_row", "Fishermen's Row", "low-ground", 60, 28, -6, crab=65, gull=35,
+                area="Town", spawn=(5.6, 0))   # the Town set's middle plate needs the spawn >= 5.5 m in
     ground(m, "ground.vkt_quay", [[0, 0], [60, 0]])
 
     # The row, west to east: pitched M, flat with a lemon tree, pitched L (the tallest), flat with the
@@ -457,6 +645,15 @@ def l1_fishermens_row():
         at_socket(m, "goal", k, x, 0, "destroy", for_=("destroy",), dh=span(k, "pot")[2] - sock(k, "destroy")[1])
     # Over the roofs (5-6 m).
     cloud_zones(m, (3, 29, 8, 13), (31, 57, 8, 13))
+    # The foreground: the quay's stone face over the harbour's water (the quay's own face); the row's boats
+    # and mooring posts stand in it; dark leaves and rocks nearer.
+    water_front(m, 0, 60, QUAY_WATER)
+    figure(m, "deco.vkf_rowboat", 13.0, base=QUAY_WATER - 0.55, wet=True)
+    figure(m, "deco.vkf_mooring_posts", 31.0, base=QUAY_WATER - 0.9, wet=True)
+    figure(m, "deco.vkf_rowboat", 49.5, base=QUAY_WATER - 0.55, flip=True, wet=True)
+    figure(m, "deco.vkf_hibiscus", 4.4, base=-6.3, near=True)
+    figure(m, "deco.vkf_dark_rocks", 25.0, base=-6.2, near=True)
+    figure(m, "deco.vkf_white_leaves", 55.5, base=-6.2, near=True, flip=True)
     return done(m)
 
 
@@ -504,6 +701,10 @@ def b1_castle_sea_wall():
     m.marker("perch", 46.5, span("vk.castle_annex", "rooftop")[2])
     # Over the walk, between the gatehouse and the annex (tops at 6 m).
     cloud_zones(m, (10, 26, 9, 15), (28, 44, 9, 15))
+    # The foreground: the concept's two clumps of leaves and pomegranates, sunk under the walk's line (until
+    # v0.21 they rose a metre over it, before the fighters).
+    figure(m, "deco.vkc_leaves_a", 4.0, top=-1.0, near=True)
+    figure(m, "deco.vkc_leaves_b", 56.0, top=-1.4, near=True)
     return done(m)
 
 
@@ -517,7 +718,7 @@ def l3_pomegranate_orchard():
 
     Fitted to the art: the farmhouse brings its own tree on its west side, so the four orchard trees
     stand two each side of it; its pitched roof 6.6 m, the terrace wing 4.3 m, the dovecote 8.5 m."""
-    m = new_map("vk_pomegranate_orchard", "Pomegranate Orchard", "low-ground", 60, 24, -2, crab=55, gull=45,
+    m = new_map("vk_pomegranate_orchard", "Pomegranate Orchard", "low-ground", 60, 28, -6, crab=55, gull=45,
                 area="Orchard", spawn=(11, 0))
     ground(m, "ground.vk_grass", [[0, 0], [60, 0]])
     m.place("vk.hay_cart", 3.3, 0, oid="hay_cart")
@@ -553,6 +754,14 @@ def l3_pomegranate_orchard():
     goal(m, 31.0 + 5.4, 0, "destroy")
     # Over the crowns and the chapel (8 m).
     cloud_zones(m, (3, 29, 10, 16), (31, 57, 10, 16))
+    # The foreground: the meadow is the grass's own face (17 m along its strip: four maps share it, and each
+    # opens on another stretch); before it the orchard's own fruit in dark leaves, and the boulders the
+    # concept sets in its grass.
+    m.front = {"Shift": 17}
+    figure(m, "deco.vkc_leaves_b", 4.4, top=-1.9, near=True, flip=True)
+    figure(m, "deco.vkf_boulders_three", 22.0, base=-6.3, near=True)
+    figure(m, "deco.vkf_boulder_moss", 40.5, base=-6.2, near=True, flip=True)
+    figure(m, "deco.vkf_hibiscus", 55.2, base=-6.4, near=True, flip=True)
     return done(m)
 
 
@@ -574,7 +783,8 @@ def h3_arcade_canal():
                 area="Hill", spawn=(7.6, 0))         # in the colonnade (the Hill set: spawn >= 6.9 m in)
     ground(m, "ground.vkc_walk", [[0, 0], [22, 0], [22, -1], [23, -1], [23, -2], [24, -2], [24, BED], [36, BED],
                                   [36, -2], [37, -2], [37, -1], [38, -1], [38, 0], [W, 0]])
-    m.grey("water", rect=[22, BED, 38, SURFACE], tags=["water", "canal"], props=HIDDEN)
+    m.grey("water", rect=[22, BED, 38, SURFACE], tags=["water", "canal"], props=WATER)
+    m.tanks = [(22, 38)]                     # the canal and the steps down to it
     near_water(m, 22, 38, SURFACE)
     # West: the colonnade, two 3-bay modules, its columns screens; orange trees in pots on its gallery.
     m.place("vk.colonnade_3bay", 6.3, 0, oid="colonnade_w")
@@ -612,6 +822,17 @@ def h3_arcade_canal():
     goal(m, 39.4, tub, "destroy")
     # Over the arcade (7 m) and the canal; higher, over the houses' roofs (16 m).
     cloud_zones(m, (3, 37, 10, 16), (18, 56, 18, 24))
+    # The foreground: the city's bridge is the walk's own face, over the canal's water; boats and mooring
+    # posts stand in it either side of the canal; dark leaves and oranges nearer, at the map's ends.
+    m.front = {"Shift": 12}                                       # another stretch of the bridge than Market Day's
+    water_front(m, 0, 22, SURFACE, foam=False, align="east")      # one sheet with the canal's own mirror
+    water_front(m, 38, W, SURFACE, foam=False)
+    figure(m, "deco.vkf_rowboat", 10.5, base=SURFACE - 0.55, wet=True)
+    figure(m, "deco.vkf_mooring_posts", 18.6, base=SURFACE - 0.9, wet=True)
+    figure(m, "deco.vkf_mooring_posts", 41.4, base=SURFACE - 0.9, flip=True, wet=True)
+    figure(m, "deco.vkf_rowboat", 51.0, base=SURFACE - 0.55, flip=True, wet=True)
+    figure(m, "deco.vkf_orange_leaves", 3.6, base=-7.3, near=True)
+    figure(m, "deco.vkf_white_leaves", 56.2, base=-7.2, near=True, flip=True)
     return done(m)
 
 
@@ -628,9 +849,10 @@ def s2_harbour_quay():
     (8.1 m) stand about where the full-size one's do, in 3 m less of the harbour's mouth."""
     W, SURFACE, BED, SHELF = 64, -1.2, -6, -3
     m = new_map("vk_harbour_quay", "Harbour Quay", "sea-level", W, 32, -7, crab=50, gull=50,
-                area="Town", spawn=(6, 0), front=False)
+                area="Town", spawn=(6, 0))
+    m.tanks = [(32, W)]                      # the landing step and the harbour
     ground(m, "ground.vkt_quay", [[0, 0], [32, 0], [32, -1], [33, -1], [33, BED], [54, BED], [54, SHELF], [W, SHELF]])
-    m.grey("water", rect=[33, BED, W, SURFACE], tags=["water", "sea"], props=HIDDEN)   # over the shelf too
+    m.grey("water", rect=[33, BED, W, SURFACE], tags=["water", "sea"], props=WATER)   # over the shelf too
     m.place("vk.house_harbour", 5.4, 0, oid="house")
     m.place("vk.market_stall", 13.7, 0, oid="stall_1")
     m.place("vk.market_stall_b", 19.2, 0, oid="stall_2")
@@ -673,6 +895,13 @@ def s2_harbour_quay():
     at_socket(m, "goal", "vk.crate_stack", 22.9, 0, "destroy", for_=("destroy",), dh=0.89)
     at_socket(m, "goal", "vk.bollard", 29.4, 0, "destroy", for_=("destroy",), dh=0.44)
     cloud_zones(m, (8, 30, 12, 19), (32, 50, 12, 19))
+    # The foreground: the quay's stone face behind the harbour's own water; mooring posts before it; dark
+    # leaves and rocks nearer, well west of the harbour.
+    m.front = {"Shift": 17}                               # another stretch of the quay than Fishermen's Row's
+    water_front(m, 0, 32.875, SURFACE, align="east")      # one sheet with the harbour's own mirror (it starts there)
+    figure(m, "deco.vkf_mooring_posts", 13.5, base=SURFACE - 2.2, wet=True)
+    figure(m, "deco.vkf_hibiscus", 4.4, base=-7.3, near=True)
+    figure(m, "deco.vkf_dark_rocks", 21.0, base=-7.2, near=True)
     return done(m)
 
 
@@ -680,8 +909,8 @@ def l2_market_day():
     """L2 at the design's 56 m: the same plaza, no piece made smaller — the stalls stand shoulder to
     shoulder, each tub tree between a pair, and the east house is the narrow one."""
     W = 56
-    m = new_map("vk_market_day", "Market Day", "low-ground", W, 26, -2, crab=50, gull=50,
-                area="Town", spawn=(6, 0), front=False)
+    m = new_map("vk_market_day", "Market Day", "low-ground", W, 30, -6, crab=50, gull=50,
+                area="Town", spawn=(6, 0))
     ground(m, "ground.vkc_walk", [[0, 0], [W, 0]])
     m.place("vk.house_2storey", 4.2, 0, oid="house_w")
     m.place("vk.house_2storey_b", 52.6, 0, flip=True, oid="house_e")
@@ -710,6 +939,15 @@ def l2_market_day():
     at_socket(m, "goal", "vk.awning_stall_b", 37.6, 0, "destroy", flip=True, for_=("destroy",), dh=-0.37)
     goal(m, 4.2 - 0.6, 0, "destroy")
     cloud_zones(m, (8, 26, 10, 18), (30, 48, 10, 18))
+    # The foreground: the square stands on the city's bridge (the walk's own face) over the water; market
+    # boats and mooring posts before it; dark leaves and oranges nearer.
+    water_front(m, 0, W, EMBANK_WATER, foam=False)
+    figure(m, "deco.vkf_rowboat", 16.5, base=EMBANK_WATER - 0.55, wet=True)
+    figure(m, "deco.vkf_mooring_posts", 21.0, base=EMBANK_WATER - 0.9, wet=True)
+    figure(m, "deco.vkf_rowboat", 43.0, base=EMBANK_WATER - 0.55, flip=True, wet=True)
+    figure(m, "deco.vkf_orange_leaves", 3.8, base=-6.3, near=True)
+    figure(m, "deco.vkf_white_leaves", 29.0, base=-6.5, near=True)
+    figure(m, "deco.vkf_orange_leaves", 52.5, base=-6.4, near=True, flip=True)
     return done(m)
 
 
@@ -719,7 +957,7 @@ def h2_bell_terraces():
     beside the tower is the step — from its roof (12.5 m) one jump reaches the belfry (19 m). The
     cypresses stand at the foot of each side, as designed; gulls circle the tower at 20-26 m."""
     W = 56
-    m = new_map("vk_bell_terraces", "Bell Terraces", "high-ground", W, 38, -2, crab=50, gull=50,
+    m = new_map("vk_bell_terraces", "Bell Terraces", "high-ground", W, 42, -6, crab=50, gull=50,
                 area="Hill", spawn=(8.0, 3))
     steps = [[0, 0], [6, 0], [6, 3], [13, 3], [13, 6], [19, 6], [19, 9], [37, 9], [37, 6], [43, 6], [43, 3],
              [50, 3], [50, 0], [W, 0]]
@@ -755,6 +993,15 @@ def h2_bell_terraces():
     goal(m, 16.0, 6, "destroy")
     goal(m, W - 16.0, 6, "destroy")
     cloud_zones(m, (3, 20, 14, 21), (3, 20, 23, 28), (36, 53, 14, 21), (36, 53, 23, 28))
+    # The foreground: the terraces' walls are the stone's own face, tier on tier. Under the lowest line the map
+    # asks for the meadow (the stone's own apron is 6 m more of the same wall: under four tiers it is too much
+    # stone): the town's terraces rise from the flowering slope, as the concept plants their foot.
+    m.front = {"Apron": "vk.meadow", "Shift": 9}
+    figure(m, "deco.vkf_hibiscus", 4.6, base=-6.3, near=True)
+    figure(m, "deco.vkf_boulders_three", 19.5, base=-6.3, near=True)
+    figure(m, "deco.vkf_white_bush", 30.0, base=-6.1, near=True, flip=True)
+    figure(m, "deco.vkf_boulder_moss", 40.0, base=-6.2, near=True, flip=True)
+    figure(m, "deco.vkf_white_leaves", 52.0, base=-6.3, near=True, flip=True)
     return done(m)
 
 
@@ -764,7 +1011,7 @@ def b2_royal_garden():
     castle headland is composed for a spawn at least 8.6 m in from the west edge; a spawn on a 5 m west
     terrace would have shown its cut edge.)"""
     W, T = 52, 5
-    m = new_map("vk_royal_garden", "The Royal Garden", "boss", W, 30, -2, crab=50, gull=50,
+    m = new_map("vk_royal_garden", "The Royal Garden", "boss", W, 34, -6, crab=50, gull=50,
                 area="Garden", spawn=(W - 2.5, 6))
     ground(m, "ground.vk_grass", [[0, 6], [T, 6], [T, 0], [W - T, 0], [W - T, 6], [W, 6]])
     for side, flip in ((0, False), (W, True)):
@@ -784,6 +1031,16 @@ def b2_royal_garden():
     m.marker("perch", T - 2.5, 6)                                         # the west terrace, first
     m.marker("perch", T + 12.0, span("vk.rose_arch", "arch")[2])         # then the west rose arch
     cloud_zones(m, (8, 24, 12, 19), (27, 44, 12, 19))
+    # The foreground: the lawn's flowers are the grass's own face; the two terraces' walls are dressed stone,
+    # not a field's dry stone (the map's own say); a clipped box border runs along the bed with two urns before
+    # it, rose bushes nearer.
+    m.front = {"Riser": "vk.wall_tier", "Shift": 26}
+    for i, x in enumerate((10, 18, 26, 34, 42)):          # one clipped border, end to end, between the terraces
+        figure(m, "deco.vkf_box_hedge", x, base=-2.3, flip=i % 2 == 1)
+    figure(m, "deco.vkf_urn", 14.0, base=-3.3)
+    figure(m, "deco.vkf_urn", 38.0, base=-3.3, flip=True)
+    figure(m, "deco.vkf_roses_a", 4.2, base=-6.3, near=True)
+    figure(m, "deco.vkf_roses_b", 48.0, base=-6.4, near=True)
     return done(m)
 
 

@@ -249,8 +249,8 @@ its own run.
 | Middle | farview | 0.15–0.45 | headlands, towns across the water, moored boats, sea stacks, rocks and surf | cut-outs |
 | Near | farview at 1.0 | 1.0 | the structure behind the fight: walls, towers, houses, stalls, props | cut-outs (often two runs) |
 | Battlefield | battlefield | 1.0 | what is stood on: the ground's top and the ledges — always the lightest tops | cut from the run that paints the structure |
-| Front | closeview | 1.0 | the walk's or quay's face, arches, posts | cut from the same run as the Battlefield |
-| Foreground | closeview | 1.1–1.25 | leaves, rocks, a boat, a palm before the fighters | whole pieces on chroma green |
+| Front | the ground's FACE (v0.21: the game draws it on solid ground under the walking line, §10.8); a walk on arches keeps its arcade as a closeview piece | 1.0 | the walk's or quay's face, arches, posts; the strand; a terrace's wall; the meadow | cut from the same run as the Battlefield, made solid and repeating |
+| Foreground | closeview, two layers (v0.21) | 1.0 (`Front`: things standing in the band) and 1.2 (`Foreground`: the nearer clumps) | leaves, rocks, a boat, posts before the fighters — under the walking line, off any water a body can go into | whole pieces on a transparent sheet, four to a sheet |
 
 ### 10.2 One run per layer, in the concept's frame
 
@@ -414,10 +414,99 @@ which gives it a material or leaves it alone — nothing about what a tile does 
 
 | kind | on | settings (defaults: the Vanilla Kingdom's) |
 |---|---|---|
-| `sea` | the Sky plate | `top` the horizon as a share of the plate's height, `drift`, `speed` |
-| `ripple` | every reflection piece | `amp`, `freq` |
+| `ocean` | the Sky plate (v0.20: the generated sea, below) | `top` the horizon as a share of the plate's height, `sun` the sun's place across the plate; `speed`, `stroke`, `swell`, `path`, `path_width`, `sky_reach`; the colours `far_color`, `blue_color`, `mid_color`, `near_color`, `light_color`, `sky_color`, `sun_color`, `glint_color` (`#RRGGBB`) |
+| `sea` | a painted strip of liquid (the Kingdom of Horror's swamp and lava strips; the Sky plate until v0.20) | `top`, `drift`, `speed` |
+| `ripple` | every reflection piece | `amp`, `freq`, `gaps` |
 | `foam` | each foam strip and splash (kit pieces) | `drift`; the phase comes from where a copy lies, so copies never breathe in step |
 | `mirror` | the near water, a white kit strip on a front layer after the structure | `top` the waterline as a share of the strip's height, `tint`, `tint_amount`, `strength`, `squash`, `wobble`, `fade` |
+
+**The generated sea (v0.20; the owner, 2026-12-12: "water right now is just a background, without any movement. We
+want it to move, and generate the wave … consider the light (sunset), wave, and reflection, and be as close to the
+concept").** The cross-fade above moved the painted strokes by a few pixels, which read as a still picture. The `ocean`
+kind (`Scripts/MapCreation/Runtime/WaterFx.Ocean.cs`) shows nothing of the plate's painted sea: below the horizon the
+water is drawn from numbers, in the plate's own manner.
+
+- **Strokes.** Rows of gouache brush strokes, thin at the horizon (3 cm) and taller toward the viewer (30 cm at 9 m):
+  each stroke a lens with pointed ends, the rows locked together like scales, their edges ragged. Each stroke has a
+  tone of its own that swings slowly (deep, plain, pale, light), and the rows slide past each other.
+- **The water's colour by distance**, measured on the Beach plate away from the sun's path: `#9AA0C2` at the horizon,
+  `#789FBF` at 1 m, `#7AABB1` at 3 m, `#5A96A8` from 8 m; the pale strokes `#ADC5AC`.
+- **The swell.** Long waves roll toward the viewer; they lift and press the rows as they pass and light their near
+  slopes, and their crests catch the light as thin cream strokes.
+- **The light.** The evening sky (`#F4A6AA`) lies on the far water, most of it around the sun. Under the sun runs its
+  path: a column of lit strokes (`#FDD0A5`, cream `#FFECC7`) that twinkle and break up toward the viewer. The sun's
+  place across the plate is `sun`, measured by the recipe (`backdrop.sun_share`: the brightest columns of the band of
+  sky over the horizon; the Castle's sun is a piece of its own, so its place comes from that piece).
+- **Reflections of things** stay pieces of their own (above); `ripple` now lays them in the same rows of strokes,
+  rolling toward the viewer and broken by the waves toward their foot.
+- One pass, about 60 hashes a pixel, no texture but the plate; rows thinner than a pixel melt into their mean colour.
+
+A realm with another sea sets its own colours in the prop. The recipes set the kind and its two numbers
+(`backdrop.ocean_fx`); the six Vanilla Kingdom plates were switched by hand to the same numbers the recipes print,
+without exporting their pictures again.
+
+### 10.8 The front and the foreground (v0.21; the owner, 2026-12-12)
+
+"In the front view we see the sea wave on the beach which is very beautiful … I still want to start designing it,
+and you lead the design" — then "let's fix the design and populate to the rest maps in VK realm. You might need to
+draw extra figures … well designed and beautiful, same to the concept style". The design is the style bible's
+§2.9; how the game draws a face is `MapCreation.gdd` §1.3. The art, by `Tools/realm_art/vk_front.py` from
+`vk_front_prompts.json` (eight sheets, GPT Image 2.5 Sunburst through the API, $0.50):
+
+- **A face is an in-place run**, exactly as the quay and the castle walk were (10.2): "keep only the long stone
+  terrace wall that the two little fighters stand on and paint it whole from the left edge to the right edge …
+  going straight down to the bottom edge of the picture … The top of the wall is one straight level line and the
+  lightest part." Asked at xhigh on magenta. All three (the city's bridge, the terrace wall, the meadow) came back
+  usable on the first roll.
+- **Code then:** finds the walking line (the first row the kept thing fills from edge to edge); **paints the
+  concept's two little fighters' feet and shadows out** of the top half metre (an in-place run keeps them: the row
+  under their shoes is painted again from the nearest clean stretch); takes 6 m under the line at 64 px per metre;
+  makes it repeat (`aikit.wrap`: 34 m of the 36 m frame; stone cut along a ragged edge, sand blended); a strip with
+  openings (the bridge's arches) repeats from the middle of one pier to the middle of another, so every arch stays
+  whole; **makes it solid** — a cut's top edge is a row of half-clear pixels, and behind a face lies whatever is
+  behind the map, so a clear pixel takes the colour under it (an open face only in its top rows). A tier is the
+  wall's top 3 m; the dry-stone tier is a free sheet of two long walls, their stones scaled to the whole 3 m with
+  the fringe of grass and flowers laid over the top half metre.
+- **The older kit's quay** keeps its light cap as a piece of its own (the face starts a third of a metre down): a
+  face starts AT the walking line, so the cap is laid back over the face's clear top rows.
+- **Figures are a free sheet of four** on a transparent ground (`--background transparent`, high), each sheet from
+  its own area's concept: "Four separate foreground pieces copied from the attached picture and painted exactly
+  like it … Top left: … Bottom right: …; each piece … ends below in one straight level base line". The sheet is
+  split, not labelled (two rows at its emptiest band of rows, each row at its widest gap), because a piece may be
+  several things (three mooring posts). Each piece is sized by its paint's width against a 2 m fighter and stood on
+  the bottom edge of a canvas of whole even metres; its paint's box goes into the set's `backdrop.json` (`artBox`),
+  which is what the map builder stands it by.
+- **The hill's pile of boulders, end pieces and foot strips** (v0.21.1, three more sheets, $0.18; the owner: "why
+  don't you use what's in the concept figure, the pile of stone?"). The pile is one more in-place run of the hill's
+  concept ("keep only the rocky hillside that the windmill stands on … paint it whole as one long band … its top
+  is one straight level line of sunlit grass … big boulders resting on big boulders, the same pile all the way
+  across and all the way down"): its 6 m are the face under the line, its top 3 m the tier. How a face ENDS is a
+  free sheet of three pieces per kind of face: "the END of a bank of piled boulders … its RIGHT side is one
+  straight vertical edge from top to bottom, as if the heap were cut there; from its flat grassy top at the right
+  it steps down boulder by boulder to the ground at its left", a second such end, and "a long strip" of what grows
+  at its foot. Code splits the sheet (the two ends over the strip, at the emptiest band of rows; the ends at the
+  widest gap), scales an end to one tier (3 m) and the strip to 0.75 m, and makes the strip repeat. The straight
+  side must be the RIGHT one on both: the game mirrors an end for an east end. ForegroundCheck holds an end to a
+  tier's height, paint along its right side and nothing at its far top (a heap, not a block), and a foot strip to
+  a broken top (plants, not a band).
+- **A crest and a root are cut by code, not painted** (v0.21.2, no new sheet; Windmill Hill's real slopes). Where
+  raised ground slopes the game cuts its face along the ground's line, and a cut shows the middle of the picture;
+  where a hill stands on the same pile there is a seam and, under it, the strip's bright top. `vk_front.py` cuts two
+  ribbons out of the strip itself, each as wide as the strip so they repeat with it column for column: the
+  **crest** (`crest`: the top metre, whole for its first third, then kept only where the paint is sunlit growth —
+  more green than blue, not much redder than green — with a wander along the strip, so its lower edge is tufts;
+  a stone is never kept below the whole rows: cut off, its lit top would lie on the face as a floating cap) and
+  the **root** (`root`: 2.5 m from one metre down, under the top light, whole in the middle, its top 0.75 m and
+  its bottom 0.9 m cut along the picture's lighter shapes). The hill's tier is no longer its own file: the 6 m
+  strip is the face over the line too (one stretch as tall as the pile). ForegroundCheck holds a crest to a whole
+  top and a clear bottom, a root to a clear top and bottom and a whole middle.
+- **A living face** is a shader over the painted strip (`WaterFx` shore, `WaterFx.Shore.cs`), worked out in a
+  harness outside the build over a real frame of the map, then moved into its C# string. Its foam is the realm's
+  PAINTED foam strip, laid along each wave's edge: painted where it can be, computed where it must move. One pass
+  over the band (30 % of the screen): about 150 hashes and five texture reads a pixel, no buffer, nothing read
+  back.
+- **After the art changes, import before looking** (`Godot --headless --path . --import`): a run uses the imported
+  copy, and the first look at the new dry-stone tier showed the old one.
 
 The recipe sets them (`vk_town.py --export`: the sea's `top` from the plate's place, `ripple` on
 every `_refl` piece, the foam kit and the mirror from the page's water settings), and the map builder

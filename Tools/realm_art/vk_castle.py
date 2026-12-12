@@ -834,9 +834,13 @@ def export(src: Path) -> dict:
     lays them."""
     import vk_variants as VV
     bd, concept, notes, parts = build(src)
-    for p in bd.pieces:                                   # the sea moves; reflections ripple
+    sun = next(p for p in bd.pieces if p["tile"] == "deco.vkc_sun")
+    disc = sun["img"][..., 3].sum(axis=0)
+    sun_x = sun["at_m"][0] + float((disc * np.arange(disc.size)).sum() / disc.sum() / disc.size) * sun["size_m"][0]
+    for p in bd.pieces:                                   # the game draws the sea (the generated sea); reflections ripple
         if p["tile"] == "deco.vkc_sea":
-            p["fx"] = "sea top=0"
+            # its top is the horizon (a hair under the canvas's top); the sun is a piece of its own
+            p["fx"] = "ocean top=%.4f sun=%.4f" % (-p["at_m"][1] / p["size_m"][1], (sun_x - p["at_m"][0]) / p["size_m"][0])
         elif p["tile"].endswith("_refl"):
             p["fx"] = "ripple"
     sea = opaque(src, "VKC-VK-CASTLE-SEA")

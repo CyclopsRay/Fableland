@@ -54,6 +54,9 @@ public static class BalanceRegistry
     public static readonly IReadOnlyList<BalanceEntry> Liquids = new BalanceEntry[]
     {
         new(LiquidNumbers.PathOf(LiquidNumbers.LavaId), typeof(LiquidNumbers), "liquid", LiquidNumbers.LavaId),
+        new(LiquidNumbers.PathOf(LiquidNumbers.WaterId), typeof(LiquidNumbers), "liquid", LiquidNumbers.WaterId),
+        new(LiquidNumbers.PathOf(LiquidNumbers.SwampId), typeof(LiquidNumbers), "liquid", LiquidNumbers.SwampId),
+        new(LiquidNumbers.PathOf(LiquidNumbers.AcidId), typeof(LiquidNumbers), "liquid", LiquidNumbers.AcidId),
     };
 
     public static IReadOnlyList<BalanceEntry> All
@@ -65,6 +68,8 @@ public static class BalanceRegistry
                 new(SharedFighterNumbers.Path, typeof(SharedFighterNumbers), "shared", "Fighter"),
                 new(FoeLevelsNumbers.Path, typeof(FoeLevelsNumbers), "shared", "FoeLevels"),
                 new(FoeMixNumbers.Path, typeof(FoeMixNumbers), "shared", "FoeMix"),
+                // The hazard statuses' own numbers, the same on every body (Toxic's cap and its weaker blow).
+                new(StatusesNumbers.Path, typeof(StatusesNumbers), "shared", "Statuses"),
             };
             foreach (ProtagonistNumbersRow row in CharacterTable.Protagonists)
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "protagonist", row.Id));

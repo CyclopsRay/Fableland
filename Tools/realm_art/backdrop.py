@@ -64,6 +64,26 @@ PY = 0.04                             # the one vertical parallax of every backd
 DOCS = C.REPO / "Docs" / "Art" / "Realms"
 
 
+def sun_share(img: np.ndarray, top: float, height_m: float, band_m: float = 2.5) -> float:
+    """Where the low sun stands across a sky plate, as a share of its width: the middle of the brightest columns
+    in the band of sky just above the horizon (`top`, a share of the plate's height). The generated sea
+    (`WaterFx` ocean) lays the sun's path under it."""
+    H, W = img.shape[:2]
+    y1 = int(round(top * H))
+    y0 = max(0, int(round(y1 - band_m / height_m * H)))
+    col = (img[y0:y1, :, :3] @ np.array([0.3, 0.59, 0.11], np.float32)).mean(axis=0)
+    k = max(3, W // 200)
+    col = np.convolve(col, np.ones(k) / k, mode="same")
+    weight = np.clip(col - (col.max() - 0.25 * (col.max() - np.median(col))), 0.0, None)
+    return float((weight * np.arange(W)).sum() / weight.sum() / W)
+
+
+def ocean_fx(piece: dict) -> str:
+    """The generated sea's settings for a sky-and-sea plate: the horizon and the sun's place, from the plate."""
+    top = -piece["at_m"][1] / piece["size_m"][1]
+    return "ocean top=%.4f sun=%.4f" % (top, sun_share(piece["img"], top, piece["size_m"][1]))
+
+
 class Backdrop:
     """Collects a realm's layers and pieces, then writes them."""
 

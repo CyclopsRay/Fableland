@@ -125,6 +125,7 @@ public static class VfxTable
         "status.frozen" => 2,
         "status.trapped" => 3,
         "status.stunned" => 4,
+        "status.toxic" => 5,
         _ => 0,
     };
 
@@ -318,6 +319,7 @@ public static class VfxTable
                 ("burn", Sting("hurt_burn", VfxElement.Fire)),
                 ("on_fire", Sting("hurt_on_fire", VfxElement.Fire)),
                 ("frozen", Sting("hurt_frozen", VfxElement.Ice)),
+                ("toxic", Sting("hurt_toxic", VfxElement.Poison)),
             },
         })
         .Add(CueOwners.Any, "ult.ready", new VfxDef
@@ -356,6 +358,7 @@ public static class VfxTable
         .Add(CueOwners.Any, "status.frozen", Status("status_frozen", VfxElement.Ice, 2))
         .Add(CueOwners.Any, "status.trapped", Status("status_trapped", VfxElement.Danger, 3))
         .Add(CueOwners.Any, "status.stunned", Status("status_stunned", VfxElement.Light, 4))
+        .Add(CueOwners.Any, "status.toxic", Status("status_toxic", VfxElement.Poison, 5))
         .Add(CueOwners.Any, "telegraph", new VfxDef
         {
             // Drawn on the attack's real reach, in the realm's danger colour, in the foe's medium.

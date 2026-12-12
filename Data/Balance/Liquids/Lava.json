@@ -17,17 +17,18 @@
     "lifeSec": 10
   },
   "flood": {
-    "_about": "A moving stream on a body (a fighter or a foe; never the soul), in proportion to the stream's particles on it: fullParticles of them or more is the whole of it. Every tickSec the body takes fireStack fire stacks and damage HP times that share; while touched it is carried along at carryShare of the particles' speed, at most carryMaxMps.",
+    "_about": "A moving stream on a body (a fighter or a foe; never the soul), in proportion to the stream's particles on it: fullParticles of them or more is the whole of it. Every tickSec the body takes fireStack fire stacks, toxicStack toxic stacks and damage HP times that share; while touched it is carried along at carryShare of the particles' speed, at most carryMaxMps.",
     "fullParticles": 6,
     "tickSec": 0.25,
     "fireStack": 30,
     "_fireStackNote": "the lead, 2026-12-10: today's lava hazard (Scenes/LavaHazard.tscn), 30 stacks a 0.25 s tick and no shove, is the full stream's rate and the pool's",
+    "toxicStack": 0,
     "damage": 0,
     "carryShare": 0.5,
     "carryMaxMps": 8
   },
   "still": {
-    "_about": "A pool at rest in a basin: a soft volume as deep as its level (SoftVolume: the share of its top speed a body keeps, the share of gravity it keeps, how fast it sinks, how hard the pool holds it). A body in it takes fireStack fire stacks and damage HP every tickSec. While no source of it pours, the pools lose drainM2PerSec of lava, the highest pool first.",
+    "_about": "A pool at rest in a basin: a soft volume as deep as its level (SoftVolume: the share of its top speed a body keeps, the share of gravity it keeps, how fast it sinks, how hard the pool holds it). A body in it takes fireStack fire stacks, toxicStack toxic stacks and damage HP every tickSec. While no source of it pours, the pools lose drainM2PerSec of lava, the highest pool first (a pool a map starts wet keeps that much).",
     "stagnationShare": 0.35,
     "gravityShare": 0.5,
     "sinkMps": 1.5,
@@ -35,12 +36,13 @@
     "tickSec": 0.25,
     "fireStack": 30,
     "_fireStackNote": "the owner, 2026-12-10: \"这四点都挺好的\" — a lava pool is a thick soft volume a fighter wades in, burning while in it",
+    "toxicStack": 0,
     "damage": 0,
     "drainM2PerSec": 1.5,
     "_drainNote": "liquids, 2026-12-10, to tune: half the dragon's flow (the lead's suggestion); the full yard (77 m2) drains in about 51 s"
   },
   "look": {
-    "_about": "How it is drawn; it changes nothing in play. Every particle is a soft blob blobRadiusM wide with a trail trailSec of its speed long behind it (a sheet running along a floor drawn flatShare as tall); the blobs and the pools are summed into one picture, and where the sum passes thresholdShare it is liquid, its edge edgeShare soft, with a fuzzy fringe out to fringeShare of the threshold (the owner, 2026-12-10: \"给粒子加上毛毛的边和拖尾 … 粒子之间比较近的话就融合成一起\"). A stream is hot from its rim (edgeColor) through its body (color) and hotColor to coreColor at the heart of a thick one, streaked along its fall by streakShare. A pool is deepColor in its depth, streaked sideways, under a hot skin skinM deep whose surface is a line of coreColor; crustShare of its surface drifts as cooled plates of crustColor rimmed with light, at flowMps. glossShare is how strongly it shines where its surface faces the light; it lights what is around it with glowColor, glowShare strong, out to glowM. Its edges move by waveM. The colours are the Kingdom of Horror's painted lava (khc_lavafall.png, khc_lava.png; the lead's note on v0.17.30's look: flat orange paint, no hot centre, no light of its own; the owner: \"先打磨\").",
+    "_about": "How it is drawn; it changes nothing in play. Every particle is a soft blob blobRadiusM wide with a trail trailSec of its speed long behind it (a sheet running along a floor drawn flatShare as tall); the blobs and the pools are summed into one picture, and where the sum passes thresholdShare it is liquid, its edge edgeShare soft, with a fuzzy fringe out to fringeShare of the threshold (the owner, 2026-12-10: \"给粒子加上毛毛的边和拖尾 … 粒子之间比较近的话就融合成一起\"). A stream is hot from its rim (edgeColor) through its body (color) and hotColor to coreColor at the heart of a thick one, streaked along its fall by streakShare. A pool is deepColor in its depth, streaked sideways, under a hot skin skinM deep whose surface is a line of coreColor; crustShare of its surface drifts as cooled plates of crustColor rimmed with light, at flowMps. glossShare is how strongly it shines where its surface faces the light; it lights what is around it with glowColor, glowShare strong, out to glowM. Its edges move by waveM. v0.20, the shared surface (Liquids.gdd §7a): clearShare is how far one sees through it (lava: not at all), causticShare the net of light under a pool's surface, bubbleShare how much of a pool's bed sends up bubbles; a pool's surface runs in waves surfWaveM high and surfWaveLenM long at surfWaveMps (lava's are low and slow: it is thick), and where a body or a stream breaks it a ring rippleM high runs out. The colours are the Kingdom of Horror's painted lava (khc_lavafall.png, khc_lava.png; the lead's note on v0.17.30's look: flat orange paint, no hot centre, no light of its own; the owner: \"先打磨\").",
     "color": "#FD7803",
     "edgeColor": "#F63A02",
     "hotColor": "#FDC81F",
@@ -61,6 +63,13 @@
     "streakShare": 0.35,
     "crustShare": 0.3,
     "flowMps": 0.35,
-    "waveM": 0.08
+    "waveM": 0.08,
+    "clearShare": 0,
+    "causticShare": 0,
+    "bubbleShare": 0,
+    "surfWaveM": 0.03,
+    "surfWaveLenM": 3.2,
+    "surfWaveMps": 0.45,
+    "rippleM": 0.1
   }
 }

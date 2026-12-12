@@ -13,6 +13,7 @@
   "ModifiedUtc": "2026-11-13T00:00:00.0000000Z",
   "Canvas": {"Type": "solidColor", "Color": "#F4A89F", "ModeId": null},
   "Bounds": "sealed",
+  "Front": {"Shift": 12},
   "Layers": [
     {
       "Role": "farview",
@@ -876,7 +877,7 @@
         {"DefId": "rule.cloudZone", "X": 55, "Y": 9}
       ],
       "Objects": [
-        {"Id": "o11", "Kind": "core.grey_water", "X": 1920, "Y": 2176, "Props": {"draw": "none"}, "Geometry": {"Shape": "rect", "Center": [0, -96], "Size": [1024, 192], "Tags": ["water", "canal"]}},
+        {"Id": "o11", "Kind": "core.grey_water", "X": 1920, "Y": 2176, "Props": {"draw": "none", "liquid": "Water"}, "Geometry": {"Shape": "rect", "Center": [0, -96], "Size": [1024, 192], "Tags": ["water", "canal"]}},
         {"Id": "colonnade_w", "Kind": "vk.colonnade_3bay", "X": 403.2, "Y": 1792},
         {"Id": "colonnade_e", "Kind": "vk.colonnade_3bay", "X": 1075.2, "Y": 1792},
         {"Id": "pot_1", "Kind": "vk.orange_pot", "X": 268.8, "Y": 1482},
@@ -899,7 +900,11 @@
         {"Id": "o33", "Kind": "core.goal", "X": 268.8, "Y": 1385, "Props": {"for": "destroy"}},
         {"Id": "o34", "Kind": "core.goal", "X": 934.4, "Y": 1385, "Props": {"for": "destroy"}},
         {"Id": "o35", "Kind": "core.goal", "X": 2521.6, "Y": 1695, "Props": {"for": "destroy"}},
-        {"Id": "o36", "Kind": "core.spawn", "X": 486.4, "Y": 1792}
+        {"Id": "o36", "Kind": "core.spawn", "X": 486.4, "Y": 1792},
+        {"Id": "o43", "Kind": "deco.vkf_rowboat", "X": 672, "Y": 2019.2},
+        {"Id": "o44", "Kind": "deco.vkf_mooring_posts", "X": 1190.4, "Y": 2041.6},
+        {"Id": "o45", "Kind": "deco.vkf_mooring_posts", "X": 2649.6, "Y": 2041.6, "FlipX": true},
+        {"Id": "o46", "Kind": "deco.vkf_rowboat", "X": 3264, "Y": 2019.2, "FlipX": true}
       ]
     },
     {
@@ -921,7 +926,35 @@
       ],
       "Objects": [
         {"Id": "o12", "Kind": "deco.vkt_mirror", "X": 1664, "Y": 2151.987},
-        {"Id": "o13", "Kind": "deco.vkt_mirror", "X": 2176, "Y": 2151.987}
+        {"Id": "o13", "Kind": "deco.vkt_mirror", "X": 2176, "Y": 2151.987},
+        {"Id": "o37", "Kind": "deco.vkt_mirror", "X": 1152, "Y": 2151.987},
+        {"Id": "o38", "Kind": "deco.vkt_mirror", "X": 640, "Y": 2151.987},
+        {"Id": "o39", "Kind": "deco.vkt_mirror", "X": 128, "Y": 2151.987},
+        {"Id": "o40", "Kind": "deco.vkt_mirror", "X": 2688, "Y": 2151.987},
+        {"Id": "o41", "Kind": "deco.vkt_mirror", "X": 3200, "Y": 2151.987},
+        {"Id": "o42", "Kind": "deco.vkt_mirror", "X": 3712, "Y": 2151.987}
+      ]
+    },
+    {
+      "Role": "closeview",
+      "Name": "Foreground",
+      "ParallaxX": 1.2,
+      "ParallaxY": 1.0,
+      "Loop": false,
+      "Collision": false,
+      "Tint": null,
+      "Opacity": 1.0,
+      "SwayAmplitudePx": 0.0,
+      "SwayPeriodSec": 4.0,
+      "AutoScrollX": 0.0,
+      "AutoScrollY": 0.0,
+      "GridW": 108,
+      "GridH": 76,
+      "Tiles": [
+      ],
+      "Objects": [
+        {"Id": "o47", "Kind": "deco.vkf_orange_leaves", "X": 363.52, "Y": 2259.2},
+        {"Id": "o48", "Kind": "deco.vkf_white_leaves", "X": 4037.12, "Y": 2252.8, "FlipX": true}
       ]
     }
   ]

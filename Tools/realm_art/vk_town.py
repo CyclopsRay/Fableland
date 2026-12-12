@@ -336,9 +336,9 @@ def export(src: Path) -> dict:
     ground. `Tools/realm_maps/build_harbour_map.py` lays them as the concept stands them."""
     bd, concept, notes = build(src)
     water = notes["water"]
-    for p in bd.pieces:                                   # the sea moves below the horizon; reflections ripple
+    for p in bd.pieces:                                   # the game draws the sea below the horizon; reflections ripple
         if p["tile"] == "deco.vkt_sky":
-            p["fx"] = "sea top=%.4f" % (-p["at_m"][1] / p["size_m"][1])
+            p["fx"] = B.ocean_fx(p)                       # the generated sea, the sun's path under the sun
         elif p["tile"] in notes["ripple"]:
             p["fx"] = "ripple"
     # the foam kit: the strips along the waterline, the splashes at the posts' feet. A kit place is

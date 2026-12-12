@@ -1,0 +1,195 @@
+{
+ "about": "The Vanilla Kingdom's ground faces (Tools/realm_art/vk_front.py wrote them; `GroundFaces` names them; `GroundFace` draws them on solid ground under a walking line). Each strip is one period wide at 64 px per metre and repeats sideways; a tier repeats downwards too.",
+ "faces": {
+  "vkf_strand": {
+   "sheet": "VKC-VK-BEACH-SAND",
+   "what": "The beach's sand, from its far edge down 6 m: the strand's dry ground. The wet edge, the wave and the shallows are drawn over it (`WaterFx` shore).",
+   "sizeMeters": [
+    34.0,
+    6.0
+   ],
+   "source": "VKC-VK-BEACH-SAND",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_quay": {
+   "sheet": "VKC-VK-TOWN-QUAY",
+   "what": "The harbour quay's light cap and stone face, its steps, mooring posts and jetty (one period of `deco.vkt_quay_top` over `deco.vkt_quay_face`). Open below: the harbour's water shows under it.",
+   "sizeMeters": [
+    34.0,
+    6.0
+   ],
+   "source": "VKC-VK-TOWN-QUAY",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_quay_stone": {
+   "sheet": "VKC-VK-TOWN-QUAY",
+   "what": "The quay's own blocks, solid to 6 m: the face of the steps down to its water (a stretch of its wall with no steps or posts, its courses carried on down).",
+   "sizeMeters": [
+    4.0,
+    6.0
+   ],
+   "source": "VKC-VK-TOWN-QUAY",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_embank": {
+   "sheet": "VKF-VK-CITY-FACE",
+   "arches": 2,
+   "stretch": 1.0069,
+   "what": "The city's street bridge: stone, ivy and low arches, pier middle to pier middle. Open: the water shows through the arches.",
+   "sizeMeters": [
+    25.0,
+    6.0
+   ],
+   "source": "VKF-VK-CITY-FACE",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_wall": {
+   "sheet": "VKF-VK-TERRACE-FACE",
+   "what": "The hillside town's terrace wall, 6 m of sun-warmed stone.",
+   "sizeMeters": [
+    34.0,
+    6.0
+   ],
+   "source": "VKF-VK-TERRACE-FACE",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_wall_tier": {
+   "sheet": "VKF-VK-TERRACE-FACE",
+   "what": "Its top 3 m: the tier of a raised stone terrace.",
+   "sizeMeters": [
+    34.0,
+    3.0
+   ],
+   "source": "VKF-VK-TERRACE-FACE",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_meadow": {
+   "sheet": "VKF-VK-MEADOW",
+   "what": "The orchard's meadow under the path: grass and flowers, deeper toward the viewer.",
+   "sizeMeters": [
+    34.0,
+    6.0
+   ],
+   "source": "VKF-VK-MEADOW",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_drystone_tier": {
+   "sheet": "VKF-VK-DRYSTONE",
+   "what": "A dry-stone terrace wall under a fringe of grass and flowers: a tier for a field's terrace.",
+   "sizeMeters": [
+    54.0,
+    3.0
+   ],
+   "source": "VKF-VK-DRYSTONE",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rocks": {
+   "sheet": "VKF-VK-HILL-ROCKS",
+   "what": "The hill's pile of boulders under a top of sunlit grass, with grass, bushes and flowers between them, 6 m: the hill under its walking line, and the face of its raised ground (one stretch as tall as the pile: a hill is one mass).",
+   "sizeMeters": [
+    34.0,
+    6.0
+   ],
+   "source": "VKF-VK-HILL-ROCKS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rock_end_a": {
+   "sheet": "VKF-VK-HILL-ENDS",
+   "what": "How a face ends: a steep heap of boulders, its straight side on the right (the side that meets the face), one tier tall.",
+   "sizeMeters": [
+    3.625,
+    3.0
+   ],
+   "source": "VKF-VK-HILL-ENDS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rock_end_b": {
+   "sheet": "VKF-VK-HILL-ENDS",
+   "what": "How a face ends: a steep heap of boulders, its straight side on the right (the side that meets the face), one tier tall.",
+   "sizeMeters": [
+    3.375,
+    3.0
+   ],
+   "source": "VKF-VK-HILL-ENDS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rock_foot": {
+   "sheet": "VKF-VK-HILL-ENDS",
+   "what": "What grows along a face's foot: grass, small stones and flowers. It repeats sideways.",
+   "sizeMeters": [
+    10.0,
+    0.75
+   ],
+   "source": "VKF-VK-HILL-ENDS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_wall_end_a": {
+   "sheet": "VKF-VK-WALL-ENDS",
+   "what": "How a face ends: a stepped stone buttress, its straight side on the right (the side that meets the face), one tier tall.",
+   "sizeMeters": [
+    3.078125,
+    3.0
+   ],
+   "source": "VKF-VK-WALL-ENDS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_wall_end_b": {
+   "sheet": "VKF-VK-WALL-ENDS",
+   "what": "How a face ends: a stepped stone buttress, its straight side on the right (the side that meets the face), one tier tall.",
+   "sizeMeters": [
+    3.203125,
+    3.0
+   ],
+   "source": "VKF-VK-WALL-ENDS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_wall_foot": {
+   "sheet": "VKF-VK-WALL-ENDS",
+   "what": "What grows along a face's foot: ferns, grass and small flowering bushes. It repeats sideways.",
+   "sizeMeters": [
+    8.0,
+    0.75
+   ],
+   "source": "VKF-VK-WALL-ENDS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rock_crest": {
+   "sheet": "VKF-VK-HILL-ROCKS",
+   "what": "The strip's own sunlit top, clear along a ragged lower edge: the crest that lies along the top of raised ground where it slopes, as wide as its strip.",
+   "sizeMeters": [
+    34.0,
+    1.0
+   ],
+   "source": "VKF-VK-HILL-ROCKS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_rock_root": {
+   "sheet": "VKF-VK-HILL-ROCKS",
+   "overMeters": 0.75,
+   "what": "A band of the strip from under its top light, clear along a ragged edge above and below: what lies over the seam, and over the strip's sunlit top, under raised ground of the same pile (a hill is one mass, over the walking line and under it).",
+   "sizeMeters": [
+    34.0,
+    2.5
+   ],
+   "source": "VKF-VK-HILL-ROCKS",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  }
+ }
+}

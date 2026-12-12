@@ -2,6 +2,72 @@
 
 Part of the `fableland-maps` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+
+### Giving a shipped hill its slopes — five caveats (v0.21.2, the `dynamic-water` session: Windmill Hill)
+
+- **A `sed` over a builder that builds ten maps changes every line that matches.** Symptom: trying spawn places for
+  the hill with `sed -i 's/area="Hill", spawn=(…, 0))/…/'` also rewrote Arcade & Canal's spawn (7.6 → 8.0); the
+  builder's own diff showed it before any map was written. Rule: change a builder by its exact, unique lines; after
+  ANY change to it rebuild all ten maps and compare every file with the committed one (`md5 -q Maps/vk_*.json`):
+  only the map you meant may differ. Why: the builder is one file for ten shipped maps, and their lines look alike.
+- **"composed N m east of the start screen's frame" is a refusal for a shipped map.** The Hill set's far plate
+  needs the spawn at least 6.9 m in: with the spawn at x 5 the whole Far layer moved 1.72 m. The spawn stands at
+  the west slope's foot (x 7).
+- **Things are drawn before the ground's face: a foot on a slope shows.** A trunk or a hut on a slope has one
+  corner in the air and the other in the grass. Rule: stand things where the ground is level, and measure the
+  ART's foot, not its collider — the umbrella pine's roots are 2.9 m wide under a trunk of 1.2 m (its collider is
+  only the crown). On a 7 m foot the pine stands where the slope starts and the hut before its outer roots (placed
+  after it, so drawn over them). ForegroundCheck holds every thing on the hill to level ground and every marker
+  to the ground's own line.
+- **A thing with a top to stand on is never turned: tilted, a one-way is a WALL.** Symptom: the hay cart was
+  parked on the east slope, turned 26.57° with it, and looked right. A fighter walking UP that slope from its foot
+  stopped dead at the cart (`IsOnWall`, velocity 0); walking down it passed. The cart's one-way bed turns with its
+  copy, and the engine takes any contact within 45° of a one-way's own axis for a landing: the bed's low end, at
+  chest height, takes a climber's chest for a body landing on it. No picture shows it, and the still hero of
+  `MapScreenshot` proves nothing: the check's walk BACK found it. Rule: `ObjectMap.place` refuses `rot` on a kind
+  with a one-way collider; such a thing stands level, on level ground (the cart: at the slope's foot, before the
+  hut). A thing without one may turn (`Rot` is clockwise on the screen, applied after the mirror; a socket's
+  offset turns with it: `(dx·cos + dh·sin, dh·cos − dx·sin)` from the pivot, h up).
+- **A slope given to `ground()` as a sloped line lays its own cells and its own hidden solid** (the cells that fit
+  wholly under the line, a metre a step; the solid from a metre under the line's lowest point). Its turns go on
+  whole metres, as a beach's. Markers on it take their height from the line (`hill(x)` in the builder), never a
+  typed number: the crab nests kept their old (x, h) only because the slope happens to pass through them.
+
+### Sloping a shipped beach into its sea — four caveats (v0.21.1, the `dynamic-water` session)
+
+- **A slope's turns go on whole metres.** Symptom: a shore at x 65.5 was drawn 5 px off the ground bodies walk on.
+  The game reads a slope's line at every column boundary and draws straight between them; the collision is the exact
+  polygon. Rule: `DIP, SHORE, DEEP` are whole metres (62, 65, 69).
+- **The cells under a slope fit wholly under its line, and its hidden solid is a real polygon.** A cell's top lies at
+  or under the line's lowest point in its column (a metre a step). The solid (`slope`, tagged `ground`, not drawn)
+  needs an inside everywhere: one whose bottom edge touched its top along a stretch "crosses itself", is refused when
+  the map loads, and then there is no slope at all — give it depth, down into its cells.
+- **Sand that goes down under the line is where bodies walk.** The figures' no-go stretch (`m.tanks`) starts where
+  the dip starts, not at the water: the reef moved 0.9 m west. What stood on the old flat end moves too (a dune
+  grass, the crab nest).
+- **What was laid for the tank goes with the tank.** The near water's mirror over the old sea box mirrored the shore
+  onto a slab; an open sea is the strand's strokes. A kit piece made for a look that was then dropped is removed from
+  the art tool as well, or the set keeps a tile kind no map places.
+
+### Laying a foreground on shipped maps — five caveats (v0.21.0, the `dynamic-water` session: ten Vanilla Kingdom maps)
+
+- **Anything placed in mid-function moves every later object's id, and a named id counts too.** Symptom: giving the
+  harbour eight mirror pieces where it had four turned o28 into o32 for every marker after them (`_new_id` numbers
+  from how many ids exist, named ones included). Rule: what is added to a shipped map is recorded and laid when the
+  map is DONE (`water_front`, `figure` → `lay_figures`), after everything it already held; then compare every
+  object's id, kind and layer with the committed file before believing the build.
+- **A map's bottom edge is the camera's floor; grow a map downwards, never shift it.** The six maps that stood 2 m
+  over their bottom got four more rows at the bottom (`h + 4`, `bottom - 4`): the top edge keeps its height, so no
+  row index, object or far layer moves; only the walking line rises on the screen (to the concepts' 70 %).
+- **A figure on a layer that slides (parallax 1.2) can fall west of its layer.** Symptom: "pivot outside the layer"
+  for the Royal Garden's west rose bush: its place is `x + 0.2 x (camera - spawn)` and the spawn is at the east end.
+  Rule: the builder stands such a figure on the parallax-1 layer and says so.
+- **A foam strip is 6 m and a mirror 8 m: the last piece of a run can reach over water a body swims in.** The harbour's
+  quay foam ended 3 m into the harbour; `ForegroundCheck` caught it, and the builder now refuses it. Mirrors beside a
+  pool end where the pool's own begin (`align="east"`), or the overlap is mirrored twice.
+- **A map that uses a faced ground kind grows a front by itself.** The Liquid Lab stands on quay stone and would have
+  shown the harbour's water before its test pits: a map that wants none says so (`m.front = {"Apron": "none", …}`).
+
 ### The lava machines and the trap maps — six caveats (v0.18.3, the `kh-traps` session: five maps, each around a lava machine)
 
 > Part of a mixed section: the rest of its caveats are in `fableland-map-editor-objects`.

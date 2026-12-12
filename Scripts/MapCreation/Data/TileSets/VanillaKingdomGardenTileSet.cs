@@ -17,7 +17,7 @@ internal static class VanillaKingdomGardenTileSet
 
     public static IEnumerable<TileDef> Defs()
     {
-        yield return RealmTiles.Backdrop(Set, Dir, "deco.vkg_sky", "Garden Sky and Sea", 38f, 24f, "#F4A89F", "Garden/vkg_sky", "sea top=0.3823");
+        yield return RealmTiles.Backdrop(Set, Dir, "deco.vkg_sky", "Garden Sky and Sea", 38f, 24f, "#F4A89F", "Garden/vkg_sky", "ocean top=0.3823 sun=0.6740");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkg_far_1", "Far 1", 26f, 6f, "#F4A89F", "Garden/vkg_far_1");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkg_far_2", "Far 2", 10f, 4f, "#F4A89F", "Garden/vkg_far_2");
         yield return RealmTiles.Backdrop(Set, Dir, "deco.vkg_far_2_refl", "Far 2 (reflection)", 10f, 4f, "#F4A89F", "Garden/vkg_far_2_refl", "ripple");

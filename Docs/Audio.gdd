@@ -205,7 +205,7 @@ and Sifu Pangda → BM, confirmed by the owner on 2026-12-04 (`Feedback.gdd` §8
 
 Every body also has the class rows — spawn, jump (ground / air / swim), land (by speed),
 death, respawn, heal, `hurt.tick` (by kind), `ult.ready` (its motif, for a wired kit),
-switch out / in, a foe's aggro and evolve, and the five status loops, which belong to the
+switch out / in, a foe's aggro and evolve, and the six status loops (Toxic's since v0.20.2), which belong to the
 realm. The world's rows — soft volumes (water, foliage, other), hazard ticks (fire, freeze,
 lava, spike, poop, damage), the tsunami, the realm's ambience — are always the realm's
 medium: a Dungeon spike is struck iron, a Forgotten City spike is three chip notes.

@@ -2,6 +2,92 @@
 
 Part of the `fableland-maps` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+
+### Ground that climbs: one mass, its crest and its root — six caveats (v0.21.2, the `dynamic-water` session: Windmill Hill's real slopes)
+
+- **The first tier over the line showed the apron's own stones.** Symptom (shipped in v0.21.1, seen only when the
+  hill was looked at again): on Windmill Hill the same boulders stood twice, one row over the other, across the
+  walking line; the Royal Garden's wall did the same. A tier's strip is the top of its apron's picture, and band 0
+  started at the same place along it as the apron. Rule: a band of tiers starts `(band + 1) · TierStep` along the
+  strip — the first band over the line is already another stretch than what is under it. Why: "tier over tier is
+  not the same stones twice" was counted from the first tier, and the apron is the tier under that one.
+- **Raised ground is read from the ground's exact line, not from its cells.** A slope over the line has cells a
+  metre a step under a hidden `ground` solid; read from the cells it is eleven little terraces with a heap of
+  boulders at every step (the check's mutant K1 shows it). Rule: a column is raised where its exact top stands
+  over the line, and columns whose tops meet within 2 px are ONE stretch (`FaceRun.TopPx`); a level top that is
+  not on a row's line (a terrace half a metre up) is cut along its own line too, never hung from a row.
+- **A cut along a slope shows the middle of the picture.** The strip must stay where it is (drawn out along the
+  slope, a boulder leans and a flower is an ellipse), so the slope's top edge is whatever the strip holds there: a
+  sliced boulder against the sky. Rule: the face's `Crest` lies along the ground's line — the strip's own sunlit
+  top, each column upright (a point shows the row as far down as it lies under the line), the apron's stretch of
+  the strip, never under the walking line, laid over everything else of the face.
+- **A bright top inside a mass is a walking line nobody walks.** Symptom: under the whole hill the apron's sunlit
+  top ran on at the foot's level, with the foot strip's neat row of pebbles on it: a kerb, and a promise of ground
+  where there is none. Rule: where the apron under a raised stretch is the face's own picture, its `Root` lies
+  across the walking line (over the seam, in place of the foot strip, and over the apron's top light), its edges
+  ragged above and below, never over the ground's own line. Where the stretch's top comes down to the line it
+  fades in as the ground rises a metre, so the foot's walking line runs INTO the slope; at a wall it starts whole.
+  A wall on a meadow keeps the meadow's top: that line is true.
+- **A ribbon's rows stop half a texel inside its picture.** (Designed around.) The strips repeat, so a sample on a
+  ribbon's first or last row takes in the row from the other edge: a clear hairline on the ground's line, or a
+  bright one under the crest. The crest and the root map their height to the rows from the middle of the first to
+  the middle of the last but one; ForegroundCheck holds the crest's rows inside that.
+- **Points in a line along an outline may be dropped with their shade.** (Designed around.) The root carries a
+  shade at every column's edge, all of them on two straight lines; a `Polygon2D` given only the outline hands it to
+  a triangulator. It is given its four-sided pieces (`Polygons`), one per column.
+
+### Ground faces: slopes, ends and the open sea — six caveats (v0.21.1, the `dynamic-water` session: the owner's review of the first foreground)
+
+- **The cells under a slope are steps nobody sees: they are not a walking line.** Symptom: on made-up ground a beach
+  whose slope's first step was four columns wide lost its walking line to that step, one row down, and the whole
+  beach became a "terrace" over it. The shipped beach escaped by luck: its first step is three columns. Rule: a
+  column whose ground slopes over its cells (a hidden `ground` solid whose upper edge is not the cell's top) counts
+  for no level (`GroundFacePlan.FindLine(…, sloped)`). Why: the rule reads levels from cells, and a slope's cells
+  are the staircase a builder lays under the slope's line.
+- **A liquid's slab over a slope reads as a tank however its bed is shaped.** Symptom: the pool's picture was shaped
+  to the sloping sand and still stood before the foreground's sea as a wedge of darker glass with a ruled top and a
+  diagonal bottom. Rule: where a strand goes under a pool the STRAND draws the sea (its own strokes over the sunken
+  sand, in front of the swimmers: `GroundFace.SeaSheet`, `over` in the shore effect) and the pool keeps only its
+  surface (`StillLiquid.Open`). Why: the cut and the front view are two languages of water; side by side the eye
+  reads their border as a pane of glass.
+- **One waterline is one only if both halves end at the same point.** Symptom: the wave's edge was eased to the
+  walking line at the shore, but the sand there has already dropped to the sea's level: the foam reached the sand's
+  top 1.6 m west of the shore and 0.6 m over the sea. Rule: the edge's mean runs to the SEA'S level
+  (`sea_m + (line − sea_m)·keep`), so it lands on the sand's line where the pool's surface begins.
+- **An end piece is one tier tall and stands at the foot of the open end.** Scaled to the whole open height, a 6 m
+  end was a heap twice as wide with boulders twice the tier's size. A taller end rises straight behind its piece, as
+  a wall behind its buttress.
+- **A band of tiers takes its stretch of the strip from its height over the line**, not from its place in its own
+  terrace. Counted per terrace, the single tier of a low terrace and the lower tier of the high one beside it showed
+  different stones, and the join between terraces showed as a vertical cut in the rock. One band, one stretch: the
+  stones run on behind the higher terrace.
+- **What stands on a sea bed stands where the bed is flat.** Objects draw in front of faces: the breakwater's west
+  boulder stood where the slope had not reached the bed, and its foot showed as a dark wedge under the sand's line.
+  The slope now ends before it (x 69; the breakwater spans 68.5..72.9).
+
+### Ground faces — five caveats (v0.21.0, the `dynamic-water` session: the foreground under the walking line)
+
+- **Behind a face lies whatever is behind the map: a face has no clear pixel.** Symptom: a turquoise strip a third of
+  a metre deep under the cottages' feet on Fishermen's Row (the fighters stood on a slice of sea), and a hairline under
+  the feet on four other faces. The quay's kit face starts a third of a metre under the walking line (its light cap is
+  a piece of its own), and every cut's top edge is a row of half-clear pixels; the ground's own art is not drawn under
+  a face. Rule: a face starts AT the walking line and is solid (`vk_front.solid`; an open face in its top rows);
+  `ForegroundCheck` counts the clear pixels of every strip. Why: a tile hides its neighbour's holes, a face replaces
+  the tile.
+- **A step under an open face is a hole.** Symptom: under the canal's two steps the "ground" showed the sea through
+  the bridge's arch. Rule: dry ground that starts lower than the walking line shows the face's `Steps`, a solid face,
+  from its own surface (`GroundFaceDef.Steps`); an open face must name one.
+- **One body of liquid is one picture.** Symptom: a hairline where the water before the quay met the harbour's, and
+  another at the landing step: three `StillLiquid`s side by side, each fading its own wall over a pixel. Rule: boxes
+  of one body go into ONE picture (`StillLiquid.Also`: the pass takes the strongest box at each pixel), overlapping
+  by a few pixels; the pool's picture takes in the sheets beside it (`GroundFace.Join`). And a still liquid's waves
+  run in the map's space (`GlobalPosition` when it is made ready), or two bodies at one level are out of step.
+- **A face that hides part of an atlas block breaks the block's one-piece drawing.** A ground atlas cell spans 2 x 2
+  map cells and its first cell draws all four; if a face hides that first cell the other three draw nothing. Rule:
+  a block a face cuts into is drawn cell by cell (`MapVisualBuilder.AnyHidden`).
+- **Where the walking line is cannot be read from the ground alone.** The lowest wide level of the harbour is its sea
+  bed. Rule: the line is the lowest level four DRY columns share (no liquid over it); a map may name it (`Front.Line`).
+
 ### The arena builds hazards under their own root (after v0.14.4)
 - **Symptom:** a parity check walking the arena's `world` and the Playtest found 16 and 17 pieces:
   the campfire's fire was missing from the arena's count.

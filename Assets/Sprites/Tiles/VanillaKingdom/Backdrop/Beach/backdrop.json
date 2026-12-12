@@ -29,7 +29,7 @@
       -1.0,
       -11.404017857142858
      ],
-     "waterFx": "sea top=0.4752"
+     "waterFx": "ocean top=0.4752 sun=0.6654"
     },
     {
      "tile": "deco.vks_far_5",

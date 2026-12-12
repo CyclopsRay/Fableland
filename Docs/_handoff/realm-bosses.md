@@ -9,8 +9,9 @@ and keep the stand-in.
 **State: built as v0.19.0 on the owner's "Yes, as proposed" (2026-12-11), v0.19.1 on their next message (bigger,
 slower bosses and the new HUD, §5) and v0.19.2 on "Let's do 0.8x slower, then merge and push" (every boss at 0.8 of
 its pace, §7), all on `claude/sad-goldstine-d02ccc`, merged into `main` and pushed with v0.19.2. BOSS Pixolotl is
-v0.19.3 on the owner's "Do Pixolotl next, then Cleopastar" (2026-12-12, §8), committed on the same branch and not
-merged: the owner merges and pushes.** What was built and measured is §4, §5, §7 and §8, the owner's open choices §6
+v0.19.3 on the owner's "Do Pixolotl next, then Cleopastar" (2026-12-12, §8), committed on the same branch and merged
+into `main` at v0.21.3 (with the dynamic-water line's v0.20.0–v0.21.2) on the owner's "Merge" (2026-12-13); not pushed.
+BOSS Cleopastar follows as v0.21.4.** What was built and measured is §4, §5, §7 and §8, the owner's open choices §6
 and §8; the proposal (§1–§3) is kept as it was answered. Read before writing it: `FOES.gdd` §8,
 `Scripts/Bosses/` (`BossFighter`, `BossBrain`, `BossPumpKing`), `Data/Balance/Bosses/PumpKing.json`,
 `BossTable.cs`, the four heroes' GDDs and files, `VanillaKingdomMaps.gdd` B1 and B2.
