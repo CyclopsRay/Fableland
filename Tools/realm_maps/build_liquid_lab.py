@@ -67,6 +67,9 @@ def spout(m, oid, x, h, liquid, flow, on=0.0, off=0.0, delay=0.0, speed=2.5, deg
 
 def build():
     m = ObjectMap("liquid_lab_v020", "Liquid Lab", "VK", WIDTH, HEIGHT, bottom=BOTTOM, canvas="#F4A89F", terrain="*")
+    # a test bench shows its liquids, not a waterfront: the quay ground's own face (the quay's stones over the
+    # harbour's water, MapCreation.gdd §1.3) is refused here — the lab keeps the plain cut of its pits
+    m.front = {"Apron": "none", "Riser": "none"}
     VK.lay_backdrop(m, "Beach", SPAWN)                      # the generated sea behind everything
     m.field()
 

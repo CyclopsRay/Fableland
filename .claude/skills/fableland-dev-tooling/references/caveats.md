@@ -2,6 +2,15 @@
 
 Part of the `fableland-dev-tooling` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Art exported again is not seen until it is imported (v0.21.0, the `dynamic-water` session)
+
+- **Symptom:** the dry-stone tier was made solid, exported, captured, and the capture showed the old one, sea-blue
+  gaps and all; a wrong fix was nearly looked for.
+- **Rule:** after any recipe writes a PNG, run `Godot --headless --path . --import` before a capture or a check that
+  reads textures. A check that reads the SOURCE picture (`Image.LoadFromFile`, as `ForegroundCheck` does) sees the
+  new file at once; the game does not.
+- **Why:** a run draws `.godot/imported/*.ctex`; only the editor or `--import` remakes them.
+
 ### A session's worktree can be cut behind `main` (v0.20.1, the `dynamic-water` session)
 
 - **Symptom:** this session's worktree started at v0.18.4 while `main`, the main checkout and origin were already at

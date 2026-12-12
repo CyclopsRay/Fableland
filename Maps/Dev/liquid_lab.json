@@ -13,6 +13,7 @@
   "ModifiedUtc": "2026-11-13T00:00:00.0000000Z",
   "Canvas": {"Type": "solidColor", "Color": "#F4A89F", "ModeId": null},
   "Bounds": "sealed",
+  "Front": {"Apron": "none", "Riser": "none"},
   "Layers": [
     {
       "Role": "farview",

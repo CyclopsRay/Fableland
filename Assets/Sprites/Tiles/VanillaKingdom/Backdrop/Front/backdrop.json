@@ -1,0 +1,322 @@
+{
+ "about": "A backdrop layer set, far to near (Tools/realm_art/backdrop.py wrote it; Tools/realm_maps/backdrops.py lays it). Metres; places are on the start screen, x from its left edge, y from the horizon (down is +). Kit pieces move with the battlefield and are placed by the map builder: x from the concept frame's left edge, y from the walking line (up is -).",
+ "realm": "VanillaKingdom",
+ "area": "Front",
+ "tileSet": "vk",
+ "canvas": "#F4A89F",
+ "viewMeters": [
+  36.0,
+  20.25
+ ],
+ "horizonMeters": 0.0,
+ "parallaxY": 0.04,
+ "layers": [],
+ "kit": [
+  {
+   "tile": "deco.vkf_dark_rocks",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.391,
+    0.484,
+    5.594,
+    2.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_beach_boulders",
+   "sizeMeters": [
+    10.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.5,
+    0.062,
+    9.5,
+    4.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_beach_reef",
+   "sizeMeters": [
+    12.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.5,
+    1.328,
+    11.5,
+    4.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_driftwood",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.703,
+    1.109,
+    5.297,
+    2.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_dune_grass",
+   "sizeMeters": [
+    4.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.5,
+    0.5,
+    3.5,
+    2.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_hibiscus",
+   "sizeMeters": [
+    10.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.5,
+    0.562,
+    9.5,
+    4.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_boulder_moss",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.0,
+    1.578,
+    4.0,
+    4.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_boulders_three",
+   "sizeMeters": [
+    8.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.75,
+    1.922,
+    7.25,
+    4.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_white_bush",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.5,
+    0.266,
+    5.5,
+    2.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_roses_a",
+   "sizeMeters": [
+    8.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.25,
+    0.359,
+    7.75,
+    4.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_roses_b",
+   "sizeMeters": [
+    8.0,
+    6.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.25,
+    1.781,
+    7.75,
+    6.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_urn",
+   "sizeMeters": [
+    2.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.094,
+    1.938,
+    1.891,
+    4.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_box_hedge",
+   "sizeMeters": [
+    8.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.0,
+    0.641,
+    8.0,
+    2.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_orange_leaves",
+   "sizeMeters": [
+    8.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.0,
+    0.062,
+    8.0,
+    4.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_rowboat",
+   "sizeMeters": [
+    6.0,
+    2.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.203,
+    0.016,
+    5.797,
+    2.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_mooring_posts",
+   "sizeMeters": [
+    4.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.797,
+    1.422,
+    3.203,
+    4.0
+   ]
+  },
+  {
+   "tile": "deco.vkf_white_leaves",
+   "sizeMeters": [
+    8.0,
+    4.0
+   ],
+   "frameMeters": [
+    0.0,
+    0.0
+   ],
+   "layer": "Foreground",
+   "artBox": [
+    0.25,
+    1.453,
+    7.75,
+    4.0
+   ]
+  }
+ ]
+}

@@ -316,6 +316,26 @@ the volume does is its collider's tuning; the liquid is only its look.** The pro
 Kingdom's three water volumes (the harbour's basin, the canal, the beach's shallows) carry `liquid: Water` since
 v0.20: until then they showed only the backdrop's sea and the near water's mirror, with nothing at their waterline.
 
+### 8.4 The water before a ground face (v0.21)
+
+A quay or a bridge stands in water, and from the sea side that water lies before its wall (`MapCreation.gdd` §1.3:
+a face with a `Liquid`). It is drawn as that liquid at rest, from its level to the map's bottom edge, over the
+wall: the wall's foot, its steps and its posts are seen through it. It asks nothing of the physics (no body can be
+there: the ground behind it is solid).
+
+- **One sheet.** Where the map holds a pool of the same liquid beside the face (the harbour beside its quay, the
+  canal between its two walks), the sheet takes the pool's level and is drawn BY the pool's own picture: a
+  `StillLiquid` holds several boxes of one body (`Also`), drawn in one pass, so where they meet nothing shows. Two
+  pictures side by side showed a hairline (each fades its own wall over a pixel).
+- **Waves in the map's space.** A still liquid's waves run from where it stands in the map, not from its own node,
+  so bodies of one level side by side are in step.
+- **No pool on the map:** the face's own depth (the harbour quay's 2.6 m, the bridge's 3 m).
+- The near water's mirror lies on the sheet as it does over a basin (`water_front` in the map builder): the wall,
+  the stalls and the fighters are mirrored before the quay.
+
+The beach is not this: its water is the strand's own wave (`WaterFx` shore), a ground seen from the sea side; its
+sea stays the cut-away pool at its east end, and the reef closes the join.
+
 ## 9. Budgets (T40)
 
 | Budget | Measured on the Hollow Yard |
@@ -356,6 +376,10 @@ The fused look needed no more particles.
 - the yard on the fight's clock and the physics tick.
 
 Run windowed with `-- --shots=DIR`, it saves the yard's telling moments and the frames of a GIF.
+
+`res://Scenes/MapCreation/ForegroundCheck.tscn` (v0.21) holds §8.4: the water before a quay is one body with the
+basin beside it (the pool's picture holds the sheet's box), a quay with no pool gets a sheet that asks nothing of
+the physics, and every mirror lies on a water's surface.
 
 `res://Scenes/Liquids/LiquidLabCheck.tscn` (`Scripts/MapCreation/Dev/LiquidLabCheck.cs`, v0.20), headless, on the lab:
 

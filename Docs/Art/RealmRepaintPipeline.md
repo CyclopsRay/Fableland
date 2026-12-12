@@ -249,8 +249,8 @@ its own run.
 | Middle | farview | 0.15–0.45 | headlands, towns across the water, moored boats, sea stacks, rocks and surf | cut-outs |
 | Near | farview at 1.0 | 1.0 | the structure behind the fight: walls, towers, houses, stalls, props | cut-outs (often two runs) |
 | Battlefield | battlefield | 1.0 | what is stood on: the ground's top and the ledges — always the lightest tops | cut from the run that paints the structure |
-| Front | closeview | 1.0 | the walk's or quay's face, arches, posts | cut from the same run as the Battlefield |
-| Foreground | closeview | 1.1–1.25 | leaves, rocks, a boat, a palm before the fighters | whole pieces on chroma green |
+| Front | the ground's FACE (v0.21: the game draws it on solid ground under the walking line, §10.8); a walk on arches keeps its arcade as a closeview piece | 1.0 | the walk's or quay's face, arches, posts; the strand; a terrace's wall; the meadow | cut from the same run as the Battlefield, made solid and repeating |
+| Foreground | closeview, two layers (v0.21) | 1.0 (`Front`: things standing in the band) and 1.2 (`Foreground`: the nearer clumps) | leaves, rocks, a boat, posts before the fighters — under the walking line, off any water a body can go into | whole pieces on a transparent sheet, four to a sheet |
 
 ### 10.2 One run per layer, in the concept's frame
 
@@ -444,6 +444,45 @@ water is drawn from numbers, in the plate's own manner.
 A realm with another sea sets its own colours in the prop. The recipes set the kind and its two numbers
 (`backdrop.ocean_fx`); the six Vanilla Kingdom plates were switched by hand to the same numbers the recipes print,
 without exporting their pictures again.
+
+### 10.8 The front and the foreground (v0.21; the owner, 2026-12-12)
+
+"In the front view we see the sea wave on the beach which is very beautiful … I still want to start designing it,
+and you lead the design" — then "let's fix the design and populate to the rest maps in VK realm. You might need to
+draw extra figures … well designed and beautiful, same to the concept style". The design is the style bible's
+§2.9; how the game draws a face is `MapCreation.gdd` §1.3. The art, by `Tools/realm_art/vk_front.py` from
+`vk_front_prompts.json` (eight sheets, GPT Image 2.5 Sunburst through the API, $0.50):
+
+- **A face is an in-place run**, exactly as the quay and the castle walk were (10.2): "keep only the long stone
+  terrace wall that the two little fighters stand on and paint it whole from the left edge to the right edge …
+  going straight down to the bottom edge of the picture … The top of the wall is one straight level line and the
+  lightest part." Asked at xhigh on magenta. All three (the city's bridge, the terrace wall, the meadow) came back
+  usable on the first roll.
+- **Code then:** finds the walking line (the first row the kept thing fills from edge to edge); **paints the
+  concept's two little fighters' feet and shadows out** of the top half metre (an in-place run keeps them: the row
+  under their shoes is painted again from the nearest clean stretch); takes 6 m under the line at 64 px per metre;
+  makes it repeat (`aikit.wrap`: 34 m of the 36 m frame; stone cut along a ragged edge, sand blended); a strip with
+  openings (the bridge's arches) repeats from the middle of one pier to the middle of another, so every arch stays
+  whole; **makes it solid** — a cut's top edge is a row of half-clear pixels, and behind a face lies whatever is
+  behind the map, so a clear pixel takes the colour under it (an open face only in its top rows). A tier is the
+  wall's top 3 m; the dry-stone tier is a free sheet of two long walls, their stones scaled to the whole 3 m with
+  the fringe of grass and flowers laid over the top half metre.
+- **The older kit's quay** keeps its light cap as a piece of its own (the face starts a third of a metre down): a
+  face starts AT the walking line, so the cap is laid back over the face's clear top rows.
+- **Figures are a free sheet of four** on a transparent ground (`--background transparent`, high), each sheet from
+  its own area's concept: "Four separate foreground pieces copied from the attached picture and painted exactly
+  like it … Top left: … Bottom right: …; each piece … ends below in one straight level base line". The sheet is
+  split, not labelled (two rows at its emptiest band of rows, each row at its widest gap), because a piece may be
+  several things (three mooring posts). Each piece is sized by its paint's width against a 2 m fighter and stood on
+  the bottom edge of a canvas of whole even metres; its paint's box goes into the set's `backdrop.json` (`artBox`),
+  which is what the map builder stands it by.
+- **A living face** is a shader over the painted strip (`WaterFx` shore, `WaterFx.Shore.cs`), worked out in a
+  harness outside the build over a real frame of the map, then moved into its C# string. Its foam is the realm's
+  PAINTED foam strip, laid along each wave's edge: painted where it can be, computed where it must move. One pass
+  over the band (30 % of the screen): about 150 hashes and five texture reads a pixel, no buffer, nothing read
+  back.
+- **After the art changes, import before looking** (`Godot --headless --path . --import`): a run uses the imported
+  copy, and the first look at the new dry-stone tier showed the old one.
 
 The recipe sets them (`vk_town.py --export`: the sea's `top` from the plate's place, `ripple` on
 every `_refl` piece, the foam kit and the mirror from the page's water settings), and the map builder

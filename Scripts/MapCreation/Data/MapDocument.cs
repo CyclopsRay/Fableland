@@ -103,6 +103,11 @@ public sealed class MapDocument
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<MapEventData> Events { get; set; }
 
+    /// <summary>MapCreation.gdd §1.3 — the map's own say over its ground faces (which face, where the walking
+    /// line is). Null: every ground kind shows its own face and the line is found from the ground.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MapFrontData Front { get; set; }
+
     /// <summary>Back-to-front draw order: farview sublayers…, battlefield, closeview
     /// sublayers…. List order IS draw order (T00 rule 3: explicit order, no z-index).
     /// Canvas is NOT a layer.</summary>

@@ -9,6 +9,34 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.21.0** — **The foreground: under the walking line the ground shows its face, on all ten Vanilla Kingdom maps**
+  (2026-12-12; the `dynamic-water` session, on the v0.20 branch; not merged, not pushed).
+  - **The owner:** "In the front view we see the sea wave on the beach which is very beautiful … I still want to start
+    designing it, and you lead the design"; on the mock-ups, "looks good, let's fix the design and populate to the rest
+    maps in VK realm. You might need to draw extra figures … same to the concept style". Design:
+    `Docs/Art/RealmStyleBible.md` §2.9; engine: `Docs/MapCreation.gdd` §1.3; method: `RealmRepaintPipeline.md` §10.8.
+  - **Ground faces** (`GroundFaces`, `GroundFacePlan`, `GroundFace`): under a map's walking line (found from the map:
+    the lowest level four dry columns share) the battlefield's ground is drawn from the front, on solid ground only,
+    after the tiles and before the objects; a raised terrace's ground is a wall in 3 m tiers; ground under a liquid
+    stays the cut and shows its bed; a map may say otherwise (`Front`: `Apron`, `Riser`, `Line`, `Shift`). Seven
+    strips for the Vanilla Kingdom's five ground kinds.
+  - **Living faces:** the strand (`WaterFx` shore: wet sand, two trains of waves, the realm's painted foam along a
+    computed edge, lace, shallows in the generated sea's strokes, the sun's path) and the meadow (`sway`).
+  - **One sheet of water:** the water before a quay or a bridge is the basin's own, at its level, in one picture
+    (`StillLiquid.Also`, waves in the map's space, `Liquids.gdd` §8.4); the mirror lies on it.
+  - **The ten maps** (`build_vk_maps.py`): the walking line 6 m over the bottom edge everywhere (the harbour and the
+    canal 7 m), figures on two front layers (`figure`: `Front` at parallax 1, `Foreground` at 1.2), boats and posts
+    standing in the water, water fronts with mirror and foam; no existing object's id moved. The castle's corner
+    leaves are sunk under the walk's line. The Liquid Lab refuses the face.
+  - **Art:** eight sheets through the API ($0.50): three in-place faces, dry-stone tiers, four sheets of four
+    figures; `Tools/realm_art/vk_front.py` cuts them (17 new figure tiles, 565 tile kinds in all).
+  - **Tools:** `MapScreenshot --pan` films the camera travelling a map's floor.
+  - **Checks:** new `ForegroundCheck` 389 (twelve mutants, all killed). All 30 headless checks green:
+    RunWalkCheck 2076, MapContentCheck 5116, BossFightCheck 618, KhMapsCheck 3391,
+    DictionaryCheck 2705, VfxCheck 1879, AudioCheck 1272, LiquidLabCheck 52, LiquidCheck 42,
+    the rest as before.
+  - **Caveats:** five in `fableland-maps` (runtime), five in `fableland-maps` (building), six in `fableland-realm-art`,
+    three in `fableland-liquids-shaders`, one each in `fableland-dev-tooling` and `fableland-headless-checks`.
 - **0.20.2** — **Toxic, the acid's status; the Liquid Lab's check; every check green** (2026-12-12; the
   `dynamic-water` session and its subagent; not merged, not pushed).
   - **Toxic** (KNOWLEDGE.md, Hazards / statuses; `Data/Balance/Shared/Statuses.json`): the third stack status, at most 16

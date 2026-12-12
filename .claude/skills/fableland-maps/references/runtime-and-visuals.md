@@ -2,6 +2,29 @@
 
 Part of the `fableland-maps` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Ground faces — five caveats (v0.21.0, the `dynamic-water` session: the foreground under the walking line)
+
+- **Behind a face lies whatever is behind the map: a face has no clear pixel.** Symptom: a turquoise strip a third of
+  a metre deep under the cottages' feet on Fishermen's Row (the fighters stood on a slice of sea), and a hairline under
+  the feet on four other faces. The quay's kit face starts a third of a metre under the walking line (its light cap is
+  a piece of its own), and every cut's top edge is a row of half-clear pixels; the ground's own art is not drawn under
+  a face. Rule: a face starts AT the walking line and is solid (`vk_front.solid`; an open face in its top rows);
+  `ForegroundCheck` counts the clear pixels of every strip. Why: a tile hides its neighbour's holes, a face replaces
+  the tile.
+- **A step under an open face is a hole.** Symptom: under the canal's two steps the "ground" showed the sea through
+  the bridge's arch. Rule: dry ground that starts lower than the walking line shows the face's `Steps`, a solid face,
+  from its own surface (`GroundFaceDef.Steps`); an open face must name one.
+- **One body of liquid is one picture.** Symptom: a hairline where the water before the quay met the harbour's, and
+  another at the landing step: three `StillLiquid`s side by side, each fading its own wall over a pixel. Rule: boxes
+  of one body go into ONE picture (`StillLiquid.Also`: the pass takes the strongest box at each pixel), overlapping
+  by a few pixels; the pool's picture takes in the sheets beside it (`GroundFace.Join`). And a still liquid's waves
+  run in the map's space (`GlobalPosition` when it is made ready), or two bodies at one level are out of step.
+- **A face that hides part of an atlas block breaks the block's one-piece drawing.** A ground atlas cell spans 2 x 2
+  map cells and its first cell draws all four; if a face hides that first cell the other three draw nothing. Rule:
+  a block a face cuts into is drawn cell by cell (`MapVisualBuilder.AnyHidden`).
+- **Where the walking line is cannot be read from the ground alone.** The lowest wide level of the harbour is its sea
+  bed. Rule: the line is the lowest level four DRY columns share (no liquid over it); a map may name it (`Front.Line`).
+
 ### The arena builds hazards under their own root (after v0.14.4)
 - **Symptom:** a parity check walking the arena's `world` and the Playtest found 16 and 17 pieces:
   the campfire's fire was missing from the arena's count.

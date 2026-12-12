@@ -622,6 +622,7 @@ class ObjectMap:
         self.layers = []
         self.battlefield = None
         self.events = []
+        self.front = None        # the map's own say over its ground faces (MapCreation.gdd §1.3): {"Riser": ...}
         self._objects = {}       # layer -> list of object dicts
         self._ids = set()
 
@@ -852,6 +853,8 @@ class ObjectMap:
             doc["Bounds"] = self.bounds
         if self.events:
             doc["Events"] = self.events
+        if self.front:
+            doc["Front"] = self.front
         doc["Layers"] = []
         for layer in self.layers:
             d = layer.to_json()

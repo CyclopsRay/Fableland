@@ -215,6 +215,78 @@ a bubble column is drawn where it lifts. The one licensed exception is a **hidde
 which is hidden on purpose and so is drawn as a few faint streaks: visible to a player who
 is looking for it, not to one who is not.
 
+### 2.9 The front and the foreground: what stands under the walking line (v0.21)
+
+The owner (2026-12-12), on the Vanilla Kingdom's beach concept: *"In the front view we see the sea wave on the
+beach which is very beautiful … since we want to show the tank sometimes, it might be hard to design the foreground
+while still make all the information clear. But I still want to start designing it, and you lead the design"* —
+then, on the mock-up, *"looks good, let's fix the design and populate to the rest maps"*.
+
+Every concept paints the ground going on toward the viewer under the fighters' feet, and frames the bottom of the
+picture with dark leaves, rocks and water. Until v0.21 a map showed a flat cut of its ground there. The design:
+
+**The frame.** A map's walking line (its lowest floor) stands **6 m over its bottom edge**, as in every concept
+(a map with a deeper basin stands higher: the harbour and the canal, 7 m). That band is the foreground.
+
+**Three things live in it.**
+
+| | what it is | who puts it there | where |
+|---|---|---|---|
+| **Front** | the FACE of the ground: the strand with its wave, the quay's stones over the harbour's water, the city's bridge, a terrace's wall, the meadow | the game, by itself (`GroundFace`, `MapCreation.gdd` §1.3) | on solid ground only |
+| **the cut** ("the tank") | the side view of whatever a body can go into under the line: a sea, a canal | nobody: it is what a map shows where there is no face | wherever a body can go under the line |
+| **Foreground** | FIGURES: things standing in the band (a boat, mooring posts, driftwood, an urn: layer `Front`, parallax 1) and the nearer dark clumps that slide past a fifth faster (leaves with flowers and fruit, boulders, rocks: layer `Foreground`, parallax 1.2) | the map builder (`figure`) | under the line, off the cut |
+
+**The rules that keep the fight readable** (`ForegroundCheck` holds 1, 2, 3 and 6 on every Vanilla Kingdom map):
+
+1. **A face covers solid ground only.** It is the ground's own skin, so nothing a body can reach is ever behind
+   it, and no one places it: an edited map cannot hide a fighter behind a wave.
+2. **Nothing of a front layer is painted over the walking line.** A figure's paint stays 0.3 m under it. The
+   concept's clumps that rise over the line at the corners are sunk until their tops are under it.
+3. **No figure stands before water a body can go into**, wherever the camera carries its layer. Where ground gives
+   way to such water the face stops and the cut begins; a figure closes the join (the beach's reef and its surf).
+4. **Quiet at the feet.** The top two metres of a face hold nothing that moves and no strong contrast: the strand's
+   wave never comes nearer than 2 m to the line. Foam, glints and dark shapes belong to the band's lower half.
+5. **What moves, moves slowly**: a wave every 7 s, foam that breathes. A hit must always out-shout the scenery.
+6. **The Foreground slides sideways only** (parallax 1.2 across, 1 up and down): its paint can never cross the line.
+7. **One water.** The water before a quay or a bridge is the same water as the basin beside it, at the same level,
+   drawn as one sheet (the shared liquid surface, `Liquids.gdd` §8.3); the near water's mirror lies on it, so the
+   wall, the stalls and the fighters are mirrored before the quay as they are over the basin.
+
+**Composing the figures** (the concepts' own grammar): a dark clump in each bottom corner of the MAP (not of every
+screen); between them one accent every 15 to 20 m, never the same figure twice running; a figure stands on the
+bottom edge (a base line in mid-band reads as a cut-out) unless it is a thing that lies or floats in the band
+(driftwood on the sand, a boat at the waterline). Less is more over a face that is already rich (the meadow).
+
+**How the art is made** (`Tools/realm_art/vk_front.py`, `vk_front_prompts.json`; pipeline §10.8). A face is an
+in-place run of its area's concept ("keep only the wall the fighters stand on, whole, edge to edge, down to the
+bottom"), cut at the walking line, cleaned of the concept's little fighters' feet, made solid (no clear pixel: what
+is behind a face is whatever is behind the map) and made to repeat; a bridge repeats from pier middle to pier
+middle. Figures are a free sheet of four per area on a transparent ground, each from its own area's concept, cut
+and sized against a 2 m fighter. A living face is a shader over its painted strip (`WaterFx` shore).
+
+**The Vanilla Kingdom's faces and figures.**
+
+| ground | under the line | over it (a raised terrace) | under a liquid |
+|---|---|---|---|
+| `ground.vk_sand` | **the strand**: the painted sand (`VKC-VK-BEACH-SAND`), and over it, from numbers: wet sand, two trains of waves that run up fast and slide back slowly, the realm's PAINTED foam along their edges, lace, the shallows in the generated sea's strokes, the sun's path | — | the still sand |
+| `ground.vkt_quay` | **the quay**: its light cap, stone face, steps, rings and jetty (`VKC-VK-TOWN-QUAY`), open under its foot, the harbour's water before it; a step down to the water is the quay's own stone | stone tiers | the quay's stone |
+| `ground.vkc_walk` | **the city's bridge**: stone, ivy and low arches (`VKF-VK-CITY-FACE`), the canal's water before it | stone tiers | the terrace wall's stone |
+| `ground.vk_terrace` | **the terrace wall** (`VKF-VK-TERRACE-FACE`) | the same wall, in 3 m tiers | — |
+| `ground.vk_grass` | **the meadow** (`VKF-VK-MEADOW`) | **dry-stone tiers** under a fringe of grass and flowers (`VKF-VK-DRYSTONE`) | — |
+
+A map may ask otherwise (`Front` in its file): the Bell Terraces rise from the meadow (four tiers over six more
+metres of the same wall was too much stone), the Royal Garden's two terraces are dressed stone, the Castle Sea
+Wall's walk stands on arches and keeps its own arcade. Maps that share a face start at different points along
+its strip (`Shift`), so no two open on the same stretch of meadow, quay or bridge. Figures: beach (boulders with dune grass, the reef and its
+surf, driftwood, dune grass), hill (dark leaves with red flowers, a mossy boulder, three boulders, a white-flowered
+bush), garden (two rose bushes, an urn, a clipped box hedge), city (dark leaves with oranges, a rowing boat,
+mooring posts, dark leaves with white flowers), and the older pieces: the harbour's dark rocks, the castle's
+leaves and pomegranates.
+
+**Another realm** gets its foreground the same way: faces for its ground kinds (`GroundFaces`), a sheet of
+figures per district, its own liquid before its quays (lava before a furnace wall is the same rule), and its
+maps' bottoms at the frame's 6 m. Until a realm does, its front layers are as they were.
+
 ## 3. Starfield — Starland (SL)
 
 > Egypt at dusk under a field of stars. Emptiness is the composition.

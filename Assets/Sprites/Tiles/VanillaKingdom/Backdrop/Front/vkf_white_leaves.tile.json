@@ -1,0 +1,22 @@
+{
+  "id": "deco.vkf_white_leaves",
+  "displayName": "Dark leaves and white flowers",
+  "role": "Decoration",
+  "footprint": {
+    "w": 8,
+    "h": 4
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Kingdom look C, a foreground figure: a thing that stands before the fighters, under the walking line, painted from its area's concept (`Docs/Art/RealmStyleBible.md` §2.9). SUBJECT: Dark fan-shaped leaves with small white flowers.",
+  "source": "VKF-VK-CITY-FIGS",
+  "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 8.0,
+    "h": 4.0
+  },
+  "backdropLayer": "kit",
+  "backdropArea": "Front"
+}

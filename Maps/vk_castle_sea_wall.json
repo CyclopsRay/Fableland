@@ -505,8 +505,8 @@
       "Tiles": [
       ],
       "Objects": [
-        {"Id": "o42", "Kind": "deco.vkc_leaves_a", "X": 320, "Y": 2080},
-        {"Id": "o43", "Kind": "deco.vkc_leaves_b", "X": 2272, "Y": 2048}
+        {"Id": "o42", "Kind": "deco.vkc_leaves_a", "X": 346.24, "Y": 2234.24},
+        {"Id": "o43", "Kind": "deco.vkc_leaves_b", "X": 4000, "Y": 2130.56}
       ]
     }
   ]

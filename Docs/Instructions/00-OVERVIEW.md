@@ -51,7 +51,7 @@ protect it in every design and code decision.
 
 ## 2. Current state and roadmap
 
-**As of v0.20 (2026-12-12).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
+**As of v0.21 (2026-12-12).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
 session starts. The first roadmap (v0.4 foes, v0.5 node content, v0.6 wonder items) shipped long ago.
 
 Built:
@@ -70,10 +70,15 @@ Built:
   shared surface (pools with waves and rings, streams of particles); acid gives Toxic, the third stack
   status; a map's water volumes can be drawn as a liquid; the sea behind the Vanilla Kingdom's maps is
   drawn by a shader (the generated sea); the Liquid Lab (`Scenes/Liquids/LiquidLab.tscn`) shows them all.
+- **The foreground (v0.21; `Art/RealmStyleBible.md` §2.9, `MapCreation.gdd` §1.3):** under a map's walking
+  line the ground shows its face, drawn by the game on solid ground only (the strand with its wave, the
+  quay over one sheet of water with its basin, the city's bridge, terrace walls, the meadow), with figures
+  before it; wherever a body can go under the line the map keeps its cut-away view. On all ten Vanilla
+  Kingdom maps; other realms get theirs the same way.
   Starland, The Deserted, Palace of LOOING, Banboo Maze and The Forgotten play on their first tile-set
   maps, without an object kit or a feature of their own.
 - **Data and tools:** every balance number in `Data/Balance`, the dictionary in `Data/Dictionary`; the
-  map editor with placed objects (format 4); the art pipeline (GPT Image, Tripo, Rika); 29 headless checks.
+  map editor with placed objects (format 4); the art pipeline (GPT Image, Tripo, Rika); 30 headless checks.
 
 Next — the 2026-12-11 project review's order; the owner sets the real one:
 1. **v0.19, realm bosses:** each world's own hero as its boss, one at a time. The owner's rule is settled

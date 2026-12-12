@@ -2,6 +2,16 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A check written for a rule finds the rule's breaches the day it is written; a headless check reads pictures as files (v0.21.0, `ForegroundCheck`)
+
+- The foreground's check failed on its first run on three real things nobody had seen in the captures: a clear top
+  row on four faces, a foam strip over the harbour's water, and its own wrong path for a liquid's file. Rule: write
+  the check as soon as the rule is stated, before the looks are called done.
+- **A headless run has no texture data.** A picture's painted box or its clear pixels are read from the source file
+  (`Image.LoadFromFile(ProjectSettings.GlobalizePath(resPath))`), not from the loaded texture.
+- Twelve mutants (five edited map files, seven code changes) were all killed; each code mutant was written back,
+  not restored from a copy, as the caveat below asks.
+
 ### A mutant put back from a backup keeps its old date, so the build skips it; and a data mutant runs on the last build (v0.20.2, the lab check's mutation run)
 
 - **Symptom:** twelve mutants against `LiquidLabCheck`, then the check on the restored code: red, "the liquid

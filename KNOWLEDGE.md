@@ -27,6 +27,13 @@ For architecture, controls, and the file map, see `Migration.md` §0.
   the 2 m module (`MapGrid.ModulePx`): their footprints are even, their ground atlases carry
   `autotileSpan` 2. `Tools/scale64/README.md` has the rules, and the recipe for a branch cut
   before the change.
+- **Under a map's walking line the ground shows its FACE** (v0.21; `Docs/MapCreation.gdd` §1.3,
+  `Docs/Art/RealmStyleBible.md` §2.9): `GroundFace` draws it by itself, on solid ground only, from
+  `GroundFaces` (which face a ground kind shows) — the strand with its wave, the quay over the
+  harbour's water, a terrace's wall. Nothing of it is placed, so nothing a body can reach is ever
+  behind it. What a map builder places before it are FIGURES on front layers; their paint stays
+  under the walking line and off water a body can swim in (`ForegroundCheck`). Never dress the band
+  under a floor by hand with tiles or front-layer art.
 
 **Collision layers** (1-based numbers; names fixed):
 `1 Player, 2 Foes, 3 Ground, 4 Platform, 5 Projectile, 6 Hazard`.

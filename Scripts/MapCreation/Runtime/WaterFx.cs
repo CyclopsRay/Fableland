@@ -22,6 +22,9 @@ using Fableland.MapCreation.Data;
 ///   ripple  a reflection piece lies in rows of strokes, as the generated sea does: each row swings
 ///           sideways, the rows roll toward the viewer, and toward its foot the waves break it
 ///   foam    a foam strip or splash breathes: its opacity and place swing slowly
+///   shore   the strand (v0.21, `WaterFx.Shore.cs`): a beach's ground face — wet sand, the wave that runs up and
+///           slides back with its painted foam, the shallows — over the painted sand (`GroundFace`, not a tile)
+///   sway    the meadow in the wind (v0.21, `WaterFx.Sway.cs`): a grass ground face leans as gusts cross it
 ///   mirror  the near water mirrors what the screen shows just above its line (`top`, a share
 ///           of the sprite's height: the waterline) — the structure, the fighters, foes,
 ///           effects — squashed, wobbled, tinted and fading with depth. Its tile sits on a
@@ -129,14 +132,27 @@ void fragment() {
     public static IReadOnlyDictionary<string, string> Kinds { get; } = new Dictionary<string, string>
     {
         [Ocean] = OceanCode, [Sea] = SeaCode, [Ripple] = RippleCode, [Foam] = FoamCode, [Mirror] = MirrorCode,
+        [Shore] = ShoreCode, [Sway] = SwayCode,
     };
 
-    /// <summary>Gives the sprite its water material when the tile's kind asks for one.</summary>
-    public static void Apply(Sprite2D sprite, TileDef def, PlacedTile tile)
+    /// <summary>A setting <see cref="ApplySpec"/> fills in itself (the strip's size in metres): a face never sets it.</summary>
+    public const string StripSetting = "tex_m";
+
+    /// <summary>Gives a ground face's strip its living material (`GroundFaceDef.Fx`, the same `name key=value …` a
+    /// tile's prop takes; a value that starts with `res://` is a picture). <paramref name="stripMeters"/> is the
+    /// strip's size: a face's effect draws in metres along it.</summary>
+    public static void ApplySpec(Sprite2D sprite, string spec, Vector2 stripMeters)
     {
-        if (sprite == null || def?.Props == null || !def.Props.TryGetValue(TileProps.WaterFx, out string spec)) return;
+        ShaderMaterial material = MaterialOf(spec);
+        if (sprite == null || material == null) return;
+        material.SetShaderParameter(StripSetting, stripMeters);
+        sprite.Material = material;
+    }
+
+    private static ShaderMaterial MaterialOf(string spec)
+    {
         string kind = Parse(spec, out Dictionary<string, string> args);
-        if (kind == null || !Kinds.TryGetValue(kind, out string code)) return;
+        if (kind == null || !Kinds.TryGetValue(kind, out string code)) return null;
         if (!Shaders.TryGetValue(kind, out Shader shader))
             Shaders[kind] = shader = new Shader { Code = code };
         var material = new ShaderMaterial { Shader = shader, ResourceName = "water_" + kind };
@@ -144,9 +160,21 @@ void fragment() {
         {
             if (value.StartsWith('#'))
                 material.SetShaderParameter(key, new Color(value));      // a colour: `tint=#6C8B89`
+            else if (value.StartsWith("res://"))
+                material.SetShaderParameter(key, ResourceLoader.Load<Texture2D>(value));   // a picture: the foam strip
             else if (float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float number))
                 material.SetShaderParameter(key, number);
         }
+        return material;
+    }
+
+    /// <summary>Gives the sprite its water material when the tile's kind asks for one.</summary>
+    public static void Apply(Sprite2D sprite, TileDef def, PlacedTile tile)
+    {
+        if (sprite == null || def?.Props == null || !def.Props.TryGetValue(TileProps.WaterFx, out string spec)) return;
+        ShaderMaterial material = MaterialOf(spec);
+        if (material == null) return;
+        string kind = Parse(spec, out _);
         // the generated sea draws in metres: the plate's size comes from the tile's footprint
         if (kind == Ocean)
             material.SetShaderParameter(SizeSetting, new Vector2(def.FootprintW, def.FootprintH) * MapGrid.MetersPerCell);
@@ -188,6 +216,25 @@ void fragment() {
             // the generated sea needs to know where the water begins and where the sun stands over it
             if (kind == Ocean && !(args.ContainsKey("top") && args.ContainsKey("sun")))
                 failures.Add($"{def.Id}: the generated sea needs 'top' (the horizon) and 'sun' (the sun's place across the plate)");
+        }
+        // every ground face has its strip, and one that lives names a kind and only settings that kind has
+        foreach (GroundFaceDef face in GroundFaces.All)
+        {
+            if (!ResourceLoader.Exists(face.Texture)) failures.Add($"ground face {face.Id}: no picture at {face.Texture}");
+            if (string.IsNullOrWhiteSpace(face.Fx)) continue;
+            string kind = Parse(face.Fx, out Dictionary<string, string> args);
+            if (kind == null || !uniforms.TryGetValue(kind, out HashSet<string> declared))
+            {
+                failures.Add($"ground face {face.Id}: unknown effect '{face.Fx}'");
+                continue;
+            }
+            if (!declared.Contains(StripSetting)) failures.Add($"ground face {face.Id}: the '{kind}' effect does not draw along a strip (no '{StripSetting}')");
+            foreach (var (key, value) in args)
+            {
+                if (!declared.Contains(key)) failures.Add($"ground face {face.Id}: the '{kind}' effect has no setting '{key}'");
+                else if (key == StripSetting) failures.Add($"ground face {face.Id}: '{StripSetting}' is the strip's size, not a setting");
+                else if (value.StartsWith("res://") && !ResourceLoader.Exists(value)) failures.Add($"ground face {face.Id}: no picture at {value}");
+            }
         }
         return failures;
     }

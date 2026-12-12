@@ -19,6 +19,19 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### The strand: painted foam on a computed edge — three caveats (v0.21.0, the `dynamic-water` session)
+
+- **Lay a painted strip along a computed line by where its paint lies in its picture.** Symptom: the foam floated a
+  metre up the sand from the water's edge. The foam strip's paint is in the top quarter of its 2 m canvas (its base a
+  quarter down), and it was mapped as if centred. Rule: measure the strip (rows with paint, the base row) and map
+  that base to the line; mask the texture rows outside the paint, or a repeating sampler lays a second copy.
+- **A wave's phase along the shore must change slowly.** With strong noise in the phase one stretch of beach was
+  running up while its neighbour ran back, and the edge drew sharp triangles. A fifth of a cycle over twenty metres
+  reads as one wave arriving a little later along the beach.
+- **A face's effect draws in metres from the strip's size (`tex_m`), not from the sprite's.** A stretch is a region
+  of a repeating strip, so UV runs along the STRIP: `UV * tex_m` is metres along the map and under the walking
+  line, and the picture is one sheet whatever stretches it is drawn in.
+
 ### The generated sea and the shared liquid surface — eight caveats (v0.20.1, the `dynamic-water` session)
 
 - **A local named like a uniform does not compile, and adding a uniform is an edit like any other.** Symptom: all six

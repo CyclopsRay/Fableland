@@ -56,6 +56,8 @@ public static class MapVisualBuilder
             }
 
             LayerOccupancy occupancy = LayerOccupancy.Build(layer, Lookup);
+            // MapCreation.gdd §1.3: under the walking line the battlefield's ground shows its face, not its fill
+            GroundFacePlan faces = layer.Role == MapLayerData.RoleBattlefield ? GroundFace.Plan(document, layer) : null;
             foreach (PlacedTile tile in layer.Tiles)
             {
                 if (tile == null) continue;
@@ -67,15 +69,18 @@ public static class MapVisualBuilder
                 // Rule zones are generation markers and spawn/goal tiles are gameplay markers:
                 // both are editor-only quads with nothing to show in play.
                 if (def.Category == TileCategory.Rule || IsRuntimeMarker(def.Category)) continue;
-                Node2D visual = CreateTileVisual(tile, def, occupancy, layer.GridW, layer.GridH);
-                if (visual == null) continue;   // its art is part of a neighbour's piece (a whole atlas cell)
+                Node2D visual = CreateTileVisual(tile, def, occupancy, layer.GridW, layer.GridH, faces);
+                if (visual == null) continue;   // its art is part of a neighbour's piece (a whole atlas cell), or a face's
                 // Marked before it is added: a looping layer duplicates it, group and all.
                 if (def.Category == TileCategory.Hazard) visual.AddToGroup(HazardArtGroup);
                 node.AddVisual(visual);
             }
+            GroundFace.Build(faces, node, logTag);      // after the tiles, before the objects: behind every actor
             // MapObjects.gdd §5: a layer's objects draw after its tiles, in list order; moving ones
             // are posed by the map's motion (§7) when the caller plays the map.
-            MapObjectArt.AddLayerObjects(layer, node, logTag, motion);
+            GroundFace.Current = faces;                 // a pool's picture takes in the water before the faces beside it
+            try { MapObjectArt.AddLayerObjects(layer, node, logTag, motion); }
+            finally { GroundFace.Current = null; }
         }
         return layers;
     }
@@ -122,8 +127,10 @@ public static class MapVisualBuilder
     /// whole and the others draw nothing — one piece, no seam inside it, and the node count
     /// a 2 m map always had.</summary>
     public static Node2D CreateTileVisual(PlacedTile tile, TileDef def, LayerOccupancy occupancy,
-        int gridW, int gridH)
+        int gridW, int gridH, GroundFacePlan faces = null)
     {
+        // a ground cell under a face draws nothing of its own (§1.3)
+        if (faces != null && def.Category == TileCategory.Ground && faces.Hides(tile.X, tile.Y)) return null;
         float cell = MapGrid.PixelsPerCell;
         Vector2 footprint = new(def.FootprintW * cell, def.FootprintH * cell);
 
@@ -133,7 +140,8 @@ public static class MapVisualBuilder
             authoringView: false);
         TileVisual visual = VisualAt(tile.X, tile.Y);
 
-        bool wholeBlock = visual.HasRegion && visual.Span > 1 && IsWholeBlock(tile, def, occupancy, visual, VisualAt);
+        bool wholeBlock = visual.HasRegion && visual.Span > 1 && IsWholeBlock(tile, def, occupancy, visual, VisualAt)
+            && !AnyHidden(faces, tile, visual);     // a block a face cuts into is drawn cell by cell
         if (wholeBlock)
         {
             if (visual.SubCol != 0 || visual.SubRow != 0) return null;
@@ -227,6 +235,17 @@ public static class MapVisualBuilder
                 return false;
         }
         return true;
+    }
+
+    /// <summary>True when a face hides any cell of the atlas-cell block this cell belongs to.</summary>
+    private static bool AnyHidden(GroundFacePlan faces, PlacedTile tile, TileVisual visual)
+    {
+        if (faces == null || faces.IsEmpty) return false;
+        int left = tile.X - visual.SubCol, top = tile.Y - visual.SubRow;
+        for (int subRow = 0; subRow < visual.Span; subRow++)
+        for (int subCol = 0; subCol < visual.Span; subCol++)
+            if (faces.Hides(left + subCol, top + subRow)) return true;
+        return false;
     }
 
     private static TileDef Lookup(string id) => TileRegistry.TryGet(id, out TileDef def) ? def : null;

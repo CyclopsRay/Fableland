@@ -2,6 +2,25 @@
 
 Part of the `fableland-realm-art` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Cutting faces and figures — six caveats (v0.21.0, the `dynamic-water` session: `Tools/realm_art/vk_front.py`)
+
+- **An in-place run keeps the concept's two little fighters.** Their shoes and shadows lie on the first rows under
+  the walking line and came back as dark dashes along the top of the wall and of the meadow. Rule: after finding the
+  line, paint the top half metre again from the nearest clean stretch wherever a pixel is far darker than its band
+  (`clean_top`).
+- **The walking line of an in-place run is the first row the kept thing FILLS**, not its first painted row: the
+  fighters stand over it.
+- **Split a free sheet; do not label it.** Symptom: the mooring posts came out as one post 13 m tall: the four
+  largest pieces of the sheet were taken, and three posts are three pieces. Rule: a 2 x 2 sheet is cut at its
+  emptiest band of rows and each row at its widest gap (`pieces_of`).
+- **A strip with openings repeats between two like points.** The bridge's 36 m frame begins and ends inside an arch;
+  repeated whole it joined two half arches of different heights. Rule: cut from the middle of the first whole pier
+  to the middle of the last (`between_piers`): the seam lies in stone.
+- **"Plain wall" cannot be found by its alpha**: the quay's steps and rings are as solid as its wall. The stretch
+  used for the quay's stone is named in metres and only checked for posts hanging under it.
+- **An older piece can carry a stray line of paint** (the harbour's dark rocks: a dash a metre over them, on the
+  water). Keep a piece's tallest band of painted rows.
+
 ### Cutting a painted kit — ten caveats (v0.17.14, the `kh-kit` session, landed: the Kingdom of Horror's kit, `Tools/realm_art/kh_kit.py`)
 
 - **A strict magenta key with a hole rule erases dark crimson.** Symptom: `vk_castle.magenta_strict` drops a pixel whose

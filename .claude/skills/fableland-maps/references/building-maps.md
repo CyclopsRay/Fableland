@@ -2,6 +2,25 @@
 
 Part of the `fableland-maps` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Laying a foreground on shipped maps — five caveats (v0.21.0, the `dynamic-water` session: ten Vanilla Kingdom maps)
+
+- **Anything placed in mid-function moves every later object's id, and a named id counts too.** Symptom: giving the
+  harbour eight mirror pieces where it had four turned o28 into o32 for every marker after them (`_new_id` numbers
+  from how many ids exist, named ones included). Rule: what is added to a shipped map is recorded and laid when the
+  map is DONE (`water_front`, `figure` → `lay_figures`), after everything it already held; then compare every
+  object's id, kind and layer with the committed file before believing the build.
+- **A map's bottom edge is the camera's floor; grow a map downwards, never shift it.** The six maps that stood 2 m
+  over their bottom got four more rows at the bottom (`h + 4`, `bottom - 4`): the top edge keeps its height, so no
+  row index, object or far layer moves; only the walking line rises on the screen (to the concepts' 70 %).
+- **A figure on a layer that slides (parallax 1.2) can fall west of its layer.** Symptom: "pivot outside the layer"
+  for the Royal Garden's west rose bush: its place is `x + 0.2 x (camera - spawn)` and the spawn is at the east end.
+  Rule: the builder stands such a figure on the parallax-1 layer and says so.
+- **A foam strip is 6 m and a mirror 8 m: the last piece of a run can reach over water a body swims in.** The harbour's
+  quay foam ended 3 m into the harbour; `ForegroundCheck` caught it, and the builder now refuses it. Mirrors beside a
+  pool end where the pool's own begin (`align="east"`), or the overlap is mirrored twice.
+- **A map that uses a faced ground kind grows a front by itself.** The Liquid Lab stands on quay stone and would have
+  shown the harbour's water before its test pits: a map that wants none says so (`m.front = {"Apron": "none", …}`).
+
 ### The lava machines and the trap maps — six caveats (v0.18.3, the `kh-traps` session: five maps, each around a lava machine)
 
 > Part of a mixed section: the rest of its caveats are in `fableland-map-editor-objects`.

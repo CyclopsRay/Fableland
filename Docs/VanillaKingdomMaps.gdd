@@ -51,6 +51,13 @@ protect, destroy, slaughter) and every hardship level; the boss maps serve `boss
   or should columns be solid?*
 - **Sealed.** Solid floor edge to edge and the map's bounds closed on both sides (`MapObjects.gdd`
   §9 — the bounds seal themselves; no more hand-built edge walls).
+- **A foreground (v0.21; `Art/RealmStyleBible.md` §2.9).** Every map's floor (h = 0) stands 6 m over its
+  bottom edge, as in every concept (7 m where a basin is deeper: the harbour, the canal), so a map's file
+  is that much taller than the size its heading gives. Under the floor the ground shows its face (the
+  strand with its wave, the quay over the harbour's water, the city's bridge, a terrace's wall, the
+  meadow), drawn by the game on solid ground only; the builder adds figures before it (`figure`): a boat,
+  mooring posts, driftwood, dark leaves with flowers and fruit, boulders. Nothing of it is painted over
+  the floor's line or over water a body can go into (`ForegroundCheck`).
 - **Foes.** Crabs walk, patrol and turn at walls; gulls fly at a fixed height set by their nest
   and poop on whatever is below (`FOES.gdd` §3–4). A map sets the mix and where the nests are.
 - **Marked for every goal.** One spawn, two respawns, crab and gull nests, five claim points, one

@@ -1,0 +1,22 @@
+{
+  "id": "deco.vkf_boulders_three",
+  "displayName": "Three boulders",
+  "role": "Decoration",
+  "footprint": {
+    "w": 8,
+    "h": 4
+  },
+  "cellMeters": 1,
+  "fillFootprint": true,
+  "prompt": "Vanilla Kingdom look C, a foreground figure: a thing that stands before the fighters, under the walking line, painted from its area's concept (`Docs/Art/RealmStyleBible.md` §2.9). SUBJECT: Three smaller boulders with grass and red flowers between them.",
+  "source": "VKF-VK-HILL-FIGS",
+  "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+  "pipeline": "Tools/realm_art/backdrop.py",
+  "tileSet": "vk",
+  "sizeMeters": {
+    "w": 8.0,
+    "h": 4.0
+  },
+  "backdropLayer": "kit",
+  "backdropArea": "Front"
+}

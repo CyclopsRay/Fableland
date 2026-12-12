@@ -1,0 +1,95 @@
+{
+ "about": "The Vanilla Kingdom's ground faces (Tools/realm_art/vk_front.py wrote them; `GroundFaces` names them; `GroundFace` draws them on solid ground under a walking line). Each strip is one period wide at 64 px per metre and repeats sideways; a tier repeats downwards too.",
+ "faces": {
+  "vkf_strand": {
+   "sheet": "VKC-VK-BEACH-SAND",
+   "what": "The beach's sand, from its far edge down 6 m: the strand's dry ground. The wet edge, the wave and the shallows are drawn over it (`WaterFx` shore).",
+   "sizeMeters": [
+    34.0,
+    6.0
+   ],
+   "source": "VKC-VK-BEACH-SAND",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_quay": {
+   "sheet": "VKC-VK-TOWN-QUAY",
+   "what": "The harbour quay's light cap and stone face, its steps, mooring posts and jetty (one period of `deco.vkt_quay_top` over `deco.vkt_quay_face`). Open below: the harbour's water shows under it.",
+   "sizeMeters": [
+    34.0,
+    6.0
+   ],
+   "source": "VKC-VK-TOWN-QUAY",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_quay_stone": {
+   "sheet": "VKC-VK-TOWN-QUAY",
+   "what": "The quay's own blocks, solid to 6 m: the face of the steps down to its water (a stretch of its wall with no steps or posts, its courses carried on down).",
+   "sizeMeters": [
+    4.0,
+    6.0
+   ],
+   "source": "VKC-VK-TOWN-QUAY",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_embank": {
+   "sheet": "VKF-VK-CITY-FACE",
+   "arches": 2,
+   "stretch": 1.0069,
+   "what": "The city's street bridge: stone, ivy and low arches, pier middle to pier middle. Open: the water shows through the arches.",
+   "sizeMeters": [
+    25.0,
+    6.0
+   ],
+   "source": "VKF-VK-CITY-FACE",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_wall": {
+   "sheet": "VKF-VK-TERRACE-FACE",
+   "what": "The hillside town's terrace wall, 6 m of sun-warmed stone.",
+   "sizeMeters": [
+    34.0,
+    6.0
+   ],
+   "source": "VKF-VK-TERRACE-FACE",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_wall_tier": {
+   "sheet": "VKF-VK-TERRACE-FACE",
+   "what": "Its top 3 m: the tier of a raised stone terrace.",
+   "sizeMeters": [
+    34.0,
+    3.0
+   ],
+   "source": "VKF-VK-TERRACE-FACE",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_meadow": {
+   "sheet": "VKF-VK-MEADOW",
+   "what": "The orchard's meadow under the path: grass and flowers, deeper toward the viewer.",
+   "sizeMeters": [
+    34.0,
+    6.0
+   ],
+   "source": "VKF-VK-MEADOW",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  },
+  "vkf_drystone_tier": {
+   "sheet": "VKF-VK-DRYSTONE",
+   "what": "A dry-stone terrace wall under a fringe of grass and flowers: the tier of a raised grass terrace.",
+   "sizeMeters": [
+    54.0,
+    3.0
+   ],
+   "source": "VKF-VK-DRYSTONE",
+   "model": "GPT Image 2.5 Sunburst (OpenAI API)",
+   "pipeline": "Tools/realm_art/vk_front.py"
+  }
+ }
+}

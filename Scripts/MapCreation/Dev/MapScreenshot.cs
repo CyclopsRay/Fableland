@@ -22,6 +22,7 @@ using Fableland.MapCreation.Runtime;
 /// `--film=N` also films the opening screen: N frames, every `--every=K`th saved as
 /// `&lt;map&gt;_film_0001.png` … (a map's living parts: its water, its clouds). Run it with Godot's
 /// `--fixed-fps 60`, so a frame is a sixtieth of a second whatever a save costs (caveat v0.15.6).
+/// With `--pan` the film's camera travels the map's floor from west to east (the foreground's parallax).
 /// </summary>
 public partial class MapScreenshot : Node2D
 {
@@ -39,6 +40,7 @@ public partial class MapScreenshot : Node2D
             else if (arg.StartsWith("--deal=")) deal = arg.Substring("--deal=".Length);
             else if (arg.StartsWith("--film=")) int.TryParse(arg.Substring("--film=".Length), out _film);
             else if (arg.StartsWith("--every=")) int.TryParse(arg.Substring("--every=".Length), out _every);
+            else if (arg == "--pan") _pan = true;
         }
         if (string.IsNullOrWhiteSpace(outDir))
         {
@@ -73,6 +75,7 @@ public partial class MapScreenshot : Node2D
     }
 
     private int _film, _every = 4;
+    private bool _pan;
 
     private async System.Threading.Tasks.Task<int> Capture(MapDocument doc, string name, string outDir)
     {
@@ -137,7 +140,8 @@ public partial class MapScreenshot : Node2D
             else GD.PushError($"MapScreenshot: could not write {file}: {error}");
         }
 
-        // --film: the opening screen over time
+        // --film: the opening screen over time; with --pan the camera travels the map's floor from its west end to
+        // its east (what slides past what: the far layers, the foreground)
         if (_film > 0)
         {
             camera.GlobalPosition = spawn;
@@ -145,6 +149,12 @@ public partial class MapScreenshot : Node2D
             int saved = 0;
             for (int frame = 0; frame < _film; frame++)
             {
+                if (_pan)
+                {
+                    float t = _film > 1 ? frame / (float)(_film - 1) : 0f;
+                    camera.GlobalPosition = new Vector2(Mathf.Lerp(0f, size.X, t * t * (3f - 2f * t)), size.Y);   // the limits clamp it
+                    camera.ResetSmoothing();
+                }
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 if (frame % Mathf.Max(1, _every) != 0) continue;
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);

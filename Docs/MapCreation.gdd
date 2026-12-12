@@ -81,6 +81,58 @@ environmental event owns temporary wind, tint, and hazard spawning.
 Battlefield fixes: parallax (1,1), loop false, collision true, sway 0. Its `gridW/H`
 define the map bounds shown in map properties (default **128 × 72** cells, max 1024 × 512).
 
+### 1.3 Ground faces — the front of the ground (v0.21)
+
+Under its walking line a battlefield's ground is drawn from the FRONT, not as the flat cut of its fill: the land
+going on toward the viewer (`Docs/Art/RealmStyleBible.md` §2.9 has the design and the art). The game does it by
+itself, from the map alone; nothing is placed.
+
+**The data.** `GroundFaces` (`Scripts/MapCreation/Data/GroundFaces.cs`) holds the faces and says which a ground
+kind shows:
+
+| a face (`GroundFaceDef`) | |
+|---|---|
+| `Texture` | its strip, 64 px per metre, exactly one period wide: it repeats sideways from the map's west edge |
+| `Rows` | 6 for an apron (the walking line to the bottom edge of a concept's frame), 3 for a tier |
+| `Tier` | a wall that also repeats downwards: the face of ground raised over the line |
+| `Open` | the strip has holes (water under a quay, a bridge's arches): the ground's own art is not drawn behind it, down to the map's bottom, so what lies behind the battlefield shows through |
+| `Fx` | a living effect on the strip, a `WaterFx` line (`shore foam_tex=res://…`) |
+| `Liquid`, `LiquidDepthM` | a liquid that stands before the face, and its level under the line on a map with no pool of it |
+| `Steps` | the face of dry ground that starts lower than the line (steps down to the water); an open face names a solid one |
+
+A ground kind names up to three: its **apron** (under the line), its **riser** (a tier, over it) and its **bed**
+(under a liquid). A map may say otherwise: `Front` in its file — `Apron`, `Riser` (a face id, or `none`),
+`Line` (the row under the walking line) and `Shift` (how many metres along its strips the map's west edge lies:
+maps that share a face open on different stretches of it). Without it every kind shows its own.
+
+**The rule** (`GroundFacePlan.For`, pure data, the same answer for the game and the checks):
+
+- a column's ground is its run of 1 × 1 ground cells that stands on the layer's bottom row; its surface is the
+  run's top. Ground that stands on nothing (a walk on arches) has no face;
+- the **walking line** is the lowest surface that at least four dry columns share (dry: no liquid lies on it), or
+  the map's `Line`;
+- the **apron** is every ground cell under the line. A dry column whose surface is lower (a step down to the
+  water) shows the face's `Steps` from its own surface (or the face itself, from as far down as it starts). A
+  column under a liquid is no front: it shows its kind's bed, or its plain fill — the cut the fighters swim in;
+- a **riser** is the ground of a column over the line, from its surface down to the line, in tiers;
+- the **liquid** before the faces is one box per stretch that shares a liquid and a level: at the level of the
+  map's nearest pool of that liquid (so one sheet runs across the cut and the front), else at the face's own depth.
+
+A face covers ground cells only. Whatever a body can reach is therefore never behind one, and wherever a body
+can go under the line the map keeps its cut-away view.
+
+**Drawing** (`GroundFace.Build`, called by `MapVisualBuilder` for the battlefield): one sprite per stretch — a
+region of the strip, repeating — added after the layer's tiles and before its objects, so behind every actor. The
+ground cells it stands for draw nothing of their own. A sheet of liquid beside a pool of the map's is drawn by that
+pool's own picture (one body, one surface: `StillLiquid.Also`); a sheet on its own gets a picture that asks
+nothing of the physics. Cost: a handful of sprites a map and one liquid pass.
+
+**The editor's canvas** draws the ground as tiles, as before: a face is what play shows (the Playtest and a run
+both build through `MapVisualBuilder`).
+
+**Check:** `res://Scenes/MapCreation/ForegroundCheck.tscn` (the faces and their pictures, the rule on made-up
+ground, the ten Vanilla Kingdom maps, the built nodes; twelve mutants killed on 2026-12-12).
+
 ## 2. Cells and tiles
 
 ### 2.1 The cell
