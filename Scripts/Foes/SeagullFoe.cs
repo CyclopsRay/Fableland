@@ -2,9 +2,14 @@ using Godot;
 using Fableland.Data;
 
 /// <summary>
-/// Seagull foe (FOES.gdd §4) — the aerial harasser. No gravity, momentum-based flight,
-/// no contact damage. Patrols at a fixed height, aggros by accelerating toward the
-/// player's X while holding height. Skill 1 = Poop (lv4+), Skill 2 = Dash (lv6+).
+/// Seagull foe (FOES.gdd §4) — the aerial harasser. No gravity, momentum-based flight. Patrols at
+/// a height of its own (the spawner's, <see cref="SeagullSky"/>), aggros by accelerating toward the
+/// player's X while holding height. Skill 1 = Poop (every level), Skill 2 = Dash (lv6+).
+///
+/// Only terrain stops it: no bird, crab or fighter blocks or pushes it. Where something stops its
+/// flight across — an obstacle, the map's edge — it turns round (FOES §4, Turning round): in patrol,
+/// in the chase (it then flies the other way for a while), and out of a dive, which ends at the
+/// first solid thing it touches.
 /// </summary>
 public partial class SeagullFoe : BaseFoe
 {
@@ -25,7 +30,18 @@ public partial class SeagullFoe : BaseFoe
 
     private float _spawnX;
     private float _heightY;
+    private bool _placed;
     private float _flightAccel;
+    private float _lastOff;     // patrol: where it was against its reach on the last patrol tick
+    private float _awayTimer;   // chase: it turned at an obstacle and flies the other way this long
+
+    /// <summary>The height it patrols at, world px: its own, where it was spawned (FOES §4). Before
+    /// its first tick, where it has been put.</summary>
+    public float PatrolHeightY => _placed ? _heightY : GlobalPosition.Y;
+    /// <summary>The way it flies across: −1 left, +1 right. Read-only, for checks.</summary>
+    public float Heading => Dir;
+    /// <summary>Chasing, it has turned at an obstacle and is flying the other way. Read-only, for checks.</summary>
+    public bool TurnedAway => _awayTimer > 0f;
 
     private enum DashPhase { None, Telegraph, Dashing }
     private DashPhase _dash = DashPhase.None;
@@ -36,21 +52,29 @@ public partial class SeagullFoe : BaseFoe
 
     /// <summary>Read-only, for checks.</summary>
     public bool Dashing => _dash == DashPhase.Dashing;
+    /// <summary>It has stopped and shows red before a dive. Read-only, for checks.</summary>
+    public bool Telegraphing => _dash == DashPhase.Telegraph;
     private float _dashTimer;
     private Vector2 _dashDir = Vector2.Right;   // direction toward player, locked at telegraph start
     private bool _dashHit;
+    private bool _diveFlown;                    // the dive has moved at least one tick
 
     protected override void InitFoe()
     {
         N = Balance.Load<SeagullNumbers>(NumbersPath);
         UseGravity = false;
         SightInterval = N.Sight.IntervalSec;
+        // Only terrain stops a gull (FOES §4): solid ground, and nothing else — no bird, crab or
+        // fighter blocks or pushes it, and it flies through one-way platforms. Set here, whatever
+        // its scene says.
+        CollisionMask = 1u << (Units.LayerGround - 1);
     }
 
     protected override void OnSpawnPlaced()
     {
         _spawnX = SpawnOrigin.X;
-        _heightY = SpawnOrigin.Y;   // fixed patrol height (set at spawn)
+        _heightY = SpawnOrigin.Y;   // its own patrol height (set at spawn)
+        _placed = true;
         var p = GetTree().GetFirstNodeInGroup("player") as CharacterController;
         // With no player at hand, the universal fighter's (Shared/Fighter.json).
         float groundAccel = p != null ? p.GroundAccel
@@ -58,15 +82,20 @@ public partial class SeagullFoe : BaseFoe
         _flightAccel = groundAccel / N.Flight.TurnAccelDivisor;   // FOES §4: turn accel = player ground accel / 3
     }
 
-    // ── Patrol: fixed height, turn at its reach from spawn (or on a wall) ─────────────
+    // ── Patrol: its own height; it turns at its reach from spawn, at an obstacle, at the map's edge ──
     protected override void UpdatePatrol(float dt)
     {
         if (_dash != DashPhase.None) return;   // dash owns movement while active
+        _awayTimer = 0f;                        // nobody to steer back at
+        // It turns back as it PASSES its reach, not for as long as it is beyond it: past its reach
+        // with an obstacle on its way home, a gull told "home" every tick would fly into the obstacle,
+        // turn, and be told "home" again — stuck against it.
         float off = GlobalPosition.X - _spawnX;
         float reach = Units.Px(N.Flight.PatrolReachM);
-        if (off >= reach) Dir = -1f;
-        else if (off <= -reach) Dir = 1f;
-        if (IsOnWall()) Dir = -Dir;            // arena is narrower than 100 m → wall-turn
+        if (off >= reach && _lastOff < reach) Dir = -1f;
+        else if (off <= -reach && _lastOff > -reach) Dir = 1f;
+        _lastOff = off;
+        TurnRoundIfBlocked();
         Steer(Dir * CurrentMoveSpeed, dt);
         HoldHeight();
     }
@@ -75,10 +104,45 @@ public partial class SeagullFoe : BaseFoe
     protected override void UpdateAggro(float dt, CharacterController player)
     {
         if (_dash != DashPhase.None) return;
-        float dx = player.GlobalPosition.X - GlobalPosition.X;
-        Dir = Mathf.Sign(dx == 0f ? Dir : dx);
+        if (_awayTimer > 0f) _awayTimer -= dt;   // it turned at an obstacle: it flies on the other way
+        else
+        {
+            float dx = player.GlobalPosition.X - GlobalPosition.X;
+            Dir = Mathf.Sign(dx == 0f ? Dir : dx);
+        }
+        // Steering straight back at the player would press it on the obstacle again at once.
+        if (TurnRoundIfBlocked()) _awayTimer = N.Flight.TurnAwaySec;
         Steer(Dir * CurrentMoveSpeed, dt);
         HoldHeight();
+    }
+
+    // ── Turning round (FOES §4): an obstacle on its way, the map's edge ───────────────
+
+    /// <summary>How far a surface's normal must lean against the gull's way across to stop its
+    /// flight: a wall leans 1, ground that rises 1 in 2 leans 0.45; a level floor or ceiling leans 0,
+    /// and a gull flies along those. Geometry, not balance.</summary>
+    private const float FacingLean = 0.1f;
+
+    /// <summary>Something stops its flight across, toward <paramref name="across"/> (−1, +1): its
+    /// last move ran into solid ground that faces it, or its body is at the map's edge on that side
+    /// (an open map has no wall there; a sealed one has, just past the edge).</summary>
+    private bool BlockedAcross(float across)
+    {
+        if (across == 0f) return false;
+        for (int i = 0; i < GetSlideCollisionCount(); i++)
+            if (GetSlideCollision(i).GetNormal().X * across < -FacingLean) return true;
+        if (FieldBounds() is not Rect2 field) return false;
+        return across > 0f ? GlobalPosition.X + HitRadius >= field.End.X : GlobalPosition.X - HitRadius <= field.Position.X;
+    }
+
+    /// <summary>It turns round where something stops its flight across, and what stopped it took the
+    /// speed it had into it: it flies away from the next tick on, it does not press. True when it turned.</summary>
+    private bool TurnRoundIfBlocked()
+    {
+        if (!BlockedAcross(Dir)) return false;
+        if (IntentVel.X * Dir > 0f) IntentVel.X = 0f;
+        Dir = -Dir;
+        return true;
     }
 
     private void Steer(float targetVx, float dt)
@@ -107,6 +171,7 @@ public partial class SeagullFoe : BaseFoe
                 _dash = DashPhase.Dashing;
                 _dashTimer = N.Skill2.DurationSec;
                 _dashHit = false;
+                _diveFlown = false;
                 ClearTelegraphTint();
             }
             return;
@@ -122,7 +187,9 @@ public partial class SeagullFoe : BaseFoe
                 Vector2 kb = _dashDir * Units.Px(N.Skill2.KnockbackMps);   // knockback in dash direction
                 Strike(player, new HitInfo(EffectiveDamage(N.Skill2.Damage), kb, N.Skill2.StunSec).From(this, "s2.dash"));
             }
-            if (_dashTimer <= 0f) _dash = DashPhase.None;
+            if (DiveMetSomething()) EndDive();
+            else if (_dashTimer <= 0f) _dash = DashPhase.None;
+            _diveFlown = true;
             return;
         }
 
@@ -151,6 +218,26 @@ public partial class SeagullFoe : BaseFoe
             _poopCd = N.Skill1.CooldownSec;
             DropPoop();
         }
+    }
+
+    /// <summary>The dive's last move touched something solid, or carried it to the map's edge. (Only a
+    /// move made diving counts: what it rested against while it showed red is not the dive's.)</summary>
+    private bool DiveMetSomething() =>
+        _diveFlown && (GetSlideCollisionCount() > 0 || BlockedAcross(Mathf.Sign(_dashDir.X)));
+
+    /// <summary>
+    /// A dive ends at the first solid thing it touches (FOES §4): it does not grind along it for the
+    /// rest of its time. Off anything that stops its way across — a wall, rising ground, the map's
+    /// edge — it turns round, and chasing it flies away for a while as after any turn; off level
+    /// ground it swoops on the way it was going. Its height hold lifts it back either way.
+    /// </summary>
+    private void EndDive()
+    {
+        _dash = DashPhase.None;
+        float across = Mathf.Sign(_dashDir.X);
+        if (across == 0f) return;
+        Dir = across;
+        if (TurnRoundIfBlocked()) _awayTimer = N.Flight.TurnAwaySec;
     }
 
     private void DropPoop()

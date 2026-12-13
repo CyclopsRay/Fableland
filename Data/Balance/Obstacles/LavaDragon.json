@@ -15,7 +15,9 @@
   },
   "blow": {
     "_about": "A blow turns the tail one step away from the striker (the owner, 2026-12-10: \"这个尾巴从左边打会往右转一格，从右打会向左转一格\"). One attack counts once however many parts of the tail it covers, and two steps by blows are at least gapSec apart.",
-    "gapSec": 0.15
+    "gapSec": 0.15,
+    "restartsRest": true,
+    "_restartsRestNote": "the owner, 2026-12-13: \"Hits restart the 10 s\" — stopped at its leftmost the tail does not turn; a blow from either side starts restSec again, so the dragon stays held for as long as it is struck. false: a blow during the rest is a blow like any other."
   },
   "pour": {
     "_about": "With the tail at its rightmost the dragon pours its liquid (Liquids.gdd): flowM2PerSec of it a second, as a stream that leaves its jaws at spoutMps, spoutDeg below the way its head faces. The stream fills the yard's channels, spills over the dais and floods the lower floor; what the lava does is the liquid's own file.",

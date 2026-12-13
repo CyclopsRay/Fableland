@@ -2,6 +2,27 @@
 
 Part of the `fableland-map-editor-objects` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The Lava Dragon's tail: a stopped thing still answers to blows, and a hit shape is fitted to the picture — two caveats (v0.22.1; `Docs/KingdomOfHorror.gdd` §5.7)
+
+- **Symptom (a bug, the owner's):** struck to its leftmost the dragon's tail stops for 10 s. While it was stopped, a blow
+  from its left still turned it a step (it then sat one step up, "resting"), and the next blow from its right knocked it
+  back and started the 10 s again; a blow from the right alone did nothing. So what a blow did to the stopped tail
+  depended on the side, and the stop could be restarted only by that back-and-forth. The owner's rule (2026-12-13):
+  "Hits restart the 10 s".
+- **Rule:** when a mechanism has a stopped or resting state, say what a blow does **in that state**, in the design table
+  and in the code, as its own case before the ordinary one (`LavaDragonBehaviour.Receive`: stopped at its leftmost it
+  does not turn, and a blow from either side starts its rest again; `blow.restartsRest`). The check strikes the resting
+  thing from both sides.
+- **Why:** the rest was written as "the clock does not move it" only; a blow kept its ordinary meaning, which no line of
+  the design had asked for.
+- **Symptom (the owner's):** "The dragon's tail's hitbox is too small". Its hit circles were a row down the tail's
+  centre line; measured against the tail's picture they covered 82 % of it (the tail curls, and its tip stands to one side).
+- **Rule:** a thing that must be struck has hit shapes fitted to its picture, given by the kind as the art's own measures
+  (`tailCellsAt`: along its line, to its side, radius) — in the generator (`Tools/realm_art/kh_objects.py`) and both files
+  it writes — and its check reads the picture's own file (`Image.LoadFromFile` on the globalized path: a headless run has
+  no renderer to ask) and holds the share covered (`ObstacleCheck`: 97 % or more; it reads 99.6 %).
+- **Why:** a length and a radius describe a straight bar; nothing compared them with what is drawn.
+
 ### The lava machines and the trap maps — six caveats (v0.18.3, the `kh-traps` session: five maps, each around a lava machine)
 
 > Part of a mixed section: the rest of its caveats are in `fableland-maps`.

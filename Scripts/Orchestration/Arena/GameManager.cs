@@ -108,6 +108,8 @@ public partial class GameManager : Node2D
 
     /// <summary>The authored map's size in pixels (zero on the legacy arena).</summary>
     public Vector2 AuthoredMapSize => _usingAuthoredMap ? new Vector2(_authoredMapWidth, _authoredMapHeight) : Vector2.Zero;
+    /// <summary>The map's enemy spawn points, nests and markers alike (read-only, for checks and tools).</summary>
+    public System.Collections.Generic.IReadOnlyList<CombatMapSpawnPoint> EnemySpawnPoints => _authoredEnemySpawns;
 
     /// <summary>True once the mission has resolved and its outcome was reported to the run.</summary>
     public bool GoalResolved => _goalResolved;
@@ -1437,8 +1439,10 @@ public partial class GameManager : Node2D
     // ── Foe/placement services the mission layer expects ─────────────────────────────────
 
     /// <summary>Pick a spawn point among the "enemy_spawn" markers (or the play space if none),
-    /// aerial ⇒ 3–5 m above ground (C1: seagulls patrol at spawn height).</summary>
-    public Vector2 RandomFoeSpawn(DetRandom rng, bool aerial)
+    /// aerial ⇒ over the nest at a height of its own (C1: a seagull patrols at its spawn height;
+    /// <see cref="SeagullSky"/>, FOES.gdd §4). The height is one draw, as it always was.
+    /// <paramref name="placing"/> is the gull being placed, already in the tree.</summary>
+    public Vector2 RandomFoeSpawn(DetRandom rng, bool aerial, Node placing = null)
     {
         if (_usingAuthoredMap && _authoredEnemySpawns.Count > 0)
         {
@@ -1452,17 +1456,14 @@ public partial class GameManager : Node2D
             {
                 CombatMapSpawnPoint nest = eligible[rng.Range(0, eligible.Count - 1)];
                 if (aerial)
-                    return nest.Position - new Vector2(0f, Units.Px(rng.Range(3, 5)));
+                    return SeagullSky.Above(this, nest.Position, rng.NextDouble(), placing);
                 return nest.Position;
             }
         }
 
         float x = PickSpawnX(rng);
         if (aerial)
-        {
-            float upPx = Units.Px(rng.Range(3, 5));
-            return new Vector2(x, ArenaBuilder.GroundTopY - upPx);
-        }
+            return SeagullSky.Above(this, new Vector2(x, ArenaBuilder.GroundTopY), rng.NextDouble(), placing);
         return new Vector2(x, ArenaBuilder.GroundTopY - Units.Px(0.625f));
     }
 

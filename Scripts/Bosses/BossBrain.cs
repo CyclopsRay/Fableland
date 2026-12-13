@@ -226,7 +226,7 @@ public sealed class BossSenses
         Feet = self.Feet;
         Velocity = self.Velocity;
         OnFloor = self.IsOnFloor();
-        OnWall = self.IsOnWall();
+        OnWall = self.BlockedByWall;   // not IsOnWall(): a lip stepped over did not stop him (CharacterController.MoveFeel.cs)
         HpRatio = self.HpRatio;
 
         HasTarget = false;

@@ -27,7 +27,7 @@
       "input": null,
       "name": "Clockwork Tail",
       "status": "",
-      "description": "Every {tail.stepSec} its tail turns one step of {tail.stepDeg} clockwise, toward the place where the dragon pours. Struck all the way back to where it started, it stops there for {tail.restSec} before its clock moves it again.",
+      "description": "Every {tail.stepSec} its tail turns one step of {tail.stepDeg} clockwise, toward the place where the dragon pours. Struck all the way back to where it started, it stops there for {tail.restSec} before its clock moves it again; every blow while it is stopped starts that rest again.",
       "parts": [],
       "lore": "",
       "labels": [],

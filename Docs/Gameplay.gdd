@@ -39,7 +39,7 @@ patrol turnaround exceeds this width — patrolling gulls wall-turn in practice.
 | Action | Input | Detail |
 |--------|-------|--------|
 | Move | `A`/`D` or `←`/`→` | Left/right movement |
-| Jump | `Space` | Jump (character-specific max jumps) |
+| Jump | `Space` | Jump (character-specific max jumps). Held, the whole jump; tapped, 0.6 of it (§A.2.4) |
 | Drop through platform | `S`/`Down` | Drop through one-way platforms |
 | Swim (inside a SoftVolume) | `W`/`S` or `↑`/`↓`, with `A`/`D` | A fighter swims in every soft volume — foliage, cloud, bamboo, water. Up and Down steer as Left and Right do. `Space` still jumps inside one — a stroke, as often as the 0.3 s jump cooldown allows — so there are two ways up |
 | Skill 1 (Shift) | `Left Shift` | Character-specific Shift ability |
@@ -211,6 +211,90 @@ Local time is an explicit simulation contract. It is not an excuse to add ad hoc
 per-character cooldown multipliers. New time-sensitive gameplay classes accept their
 owner's act-delta or an equivalent time-domain provider. Pixolotl is the first consumer:
 her 1.5× E rate affects herself and every live bubble she owns.
+
+### A.2.4 Jump height by hold, and tolerance (v0.22.x)
+
+The owner, 2026-12-13:
+
+> 2. small jump and long jump should be different. If only simply click on the space, the player
+> should jump lower. Let's take it to 0.6 the greatest height.
+>
+> 6. Moving and jumping tolerance. When the slope has just a few pixels bump and the player is
+> charging in the way, or when the player jump to the corner of the ceiling, the system should check
+> some tolerant range around the current position, and let the player pass.
+
+**Jump height by hold.**
+
+- **Held, a jump is the jump it always was**: the model's 8 m in 1 s (`Units.cs`; 8.27 m as a body
+  moves it tick by tick). Nothing about a full jump changed, so every reach, perch and arena built
+  on it stands.
+- **Let go while it still rises, and the rise ends at the larger of the tap's height and the height
+  at the release, softened.** The tap's height is `jumpTapHeightShare` of the whole jump: **0.6**,
+  4.96 m. Softened means the rise is braked, never stopped: the brake is at most
+  `jumpReleaseBrakeMult` gravities (4), so a body let go above the tap's height still climbs a
+  quarter of what was left of its jump, and nothing halts in mid-air. At the top the brake hands
+  over to gravity: the fall starts from rest, as an uncut jump's does.
+- **A tap is any press up to about 0.13 s** (8 ticks), not only a one-tick press: a click of Space
+  is a tenth of a second long, and it is the low jump. What a hold gives (measured by the check):
+
+  | Jump held for | 1–8 ticks (≤ 0.13 s) | 9 | 10 | 12 (0.2 s) | 15 (0.25 s) | 18 (0.3 s) | 22 | 26 | 30 (0.5 s, the top) |
+  |---|---|---|---|---|---|---|---|---|---|
+  | Share of the whole jump | 0.60 | 0.61 | 0.65 | 0.71 | 0.79 | 0.86 | 0.94 | 0.98 | 1.00 |
+
+  A tapped jump from the ground is in the air 0.70 s; a held one 1 s.
+- **Ground jumps and air jumps alike**, each measured from where it was pressed. The share is of
+  *that* jump: a place's law on jump height or gravity scales the whole jump and the tap with it.
+- **Not cut:** a jump launched inside a soft volume — a stroke in water, where tapping is how a
+  swimmer climbs, and a jump inside a volume that is not swum in (§A.2) *(mine; the owner's to
+  change)*; a springboard's throw; a shove.
+- **Who gets it is the controls' word** (`ICharacterControls.ReleaseCutsJump`), not the body's. The
+  keyboard's releases count: the player's protagonists, in a fight and on a shelter walk, mirrored
+  by a Weird Mushroom or not. A `VirtualPad`'s do not unless its driver says so: **a BOSS's brain
+  taps Jump and still gets the whole jump**, and so do the checks that drive a body with a pad —
+  perches, boss arenas and reach checks assume the full height.
+- The release is read as a level, not an edge: a click shorter than a physics tick, or a release
+  that falls inside a hit-stop, still makes the low jump. It is decided once, on the tick the
+  release is seen, and it lives in the jump's own (intent) speed: a knockback on top of a short
+  jump is neither cut nor mistaken for height.
+
+**Tolerance.** After a fighter's ordinary move, two snags are forgiven. Each is made of moves the
+body could have made itself, every one of them swept against the same collision — so never through
+a wall, never onto a ledge taller than the tolerance, never down through a one-way platform.
+
+- **A lip in the ground** (`lipToleranceM`, **0.125 m**): a body moving sideways that is stopped by
+  something whose top is no more than 0.125 m above its feet is lifted over it, carried on by what
+  was left of that tick's move, and set down. It keeps its speed. At a run, in a dash, shoved along
+  the floor, where a slope meets level ground a few pixels low (the owner's case) — and in the air,
+  where a jump that tops out up to 0.125 m short of a ledge gets onto it *(mine; the owner's to
+  change: the words name running and charging)*. A lip 0.03 m taller stops the body as before.
+- **A ceiling corner** (`ceilingCornerToleranceM`, **0.2 m**): a rise stopped by a level ceiling
+  that covers the body by no more than 0.2 m on one side moves the body aside by exactly that
+  overlap, and the rise goes on. Either side; the smaller move wins. It ends the rise as before
+  when the ceiling covers more, when a wall stands where the body would have to go, and when the
+  ceiling is sloped *(mine: along a slope a body would be handed sideways tick after tick)*. A
+  one-way platform is no ceiling: a body rises through it exactly as before and is not moved.
+- **Every fighter**: the player's protagonists and a BOSS in a protagonist's class share the body
+  (`CharacterController`). The tolerances are metres of world, the same for a boss drawn larger than
+  a hero *(mine; the owner's to change)*. Foes (`BaseFoe`) have their own body and do not get
+  them, nor do the two kit states that move the body themselves (Sifu Pangda's dash, PumpKing's
+  Soul Form) until they call `SlideWithTolerance`.
+- A body asks `BlockedByWall` / `HitCeiling`, not Godot's `IsOnWall()` / `IsOnCeiling()`, which are
+  the plain slide's and still say "wall" on the tick a lip was stepped over. A boss's senses, Māra's
+  charge and the Ferryman's ram do.
+
+| Number (`Data/Balance/Shared/Fighter.json`, `body`) | Value | What it is | Whose |
+|---|---|---|---|
+| `jumpTapHeightShare` | 0.6 | a tap's height, as a share of the whole jump | the owner's |
+| `jumpReleaseBrakeMult` | 4 | the hardest a release brakes a rise, in gravities: the softening | mine; the owner's to change |
+| `lipToleranceM` | 0.125 | the tallest lip a body is lifted over | proposed by the lead; the owner's to change |
+| `ceilingCornerToleranceM` | 0.2 | the widest overlap of a ceiling corner a rising body is moved past | proposed by the lead; the owner's to change |
+
+A fighter's own file can list any of them under its `body` to differ. The brake decides how long a
+press is still a tap: at 4 it is 0.13 s (measured); at 3, 0.11 s; with no cap every press shorter
+than 0.18 s would be the tap, and a release higher up would stop the body dead (the last two worked
+out, not measured).
+
+Checked by `res://Scenes/Dev/MoveFeelCheck.tscn` (`Docs/_handoff/exp-move.md` has its QA entry).
 
 ### A.3 Switch Protagonist (Tab, 12 s CD)
 

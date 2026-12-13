@@ -2,6 +2,33 @@
 
 Part of the `fableland-hud-ui` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The DBG collision overlay — caveats from building it (v0.22.1, the `dbg` agent of the `game-start` session; `Docs/DEBUG_MODE.md` §13)
+
+1. **A pooled object at rest is still in the tree with its shapes on** (found in the first fight picture;
+   `fableland-kits-combat` or `fableland-godot-csharp`). Symptom: the legend read "projectile 18, trigger 19"
+   with nothing in flight — Pixolotl's eighteen pooled bubbles and their terrain probes, parked at the map's
+   origin. Rule: a tool that lists colliders asks whether the owner takes part in physics — on a layer or
+   looking at one, `ProcessMode` not Disabled, an area `Monitoring` or `Monitorable` — and leaves out what is
+   off AND hidden. A shape's own `Disabled` says nothing here. Why: a pool parks a node by switching it off
+   (`Monitoring`/`Monitorable` false, hidden, process disabled), not by taking it out of the tree; its layer
+   and its shapes stay as they were. Every check of the list was green: the list was right, the legend wrong
+   for a reader.
+2. **`_Draw` runs in a headless check** (`fableland-headless-checks`). Fact: a `CanvasItem`'s draw call is made
+   headless too, so a check can count what a node drew (a counter set in `_Draw` or in a `Draw` signal's
+   handler) — mutant M10 "the movers are not drawn" is caught headless. It still has no pixels: where a shape
+   lands is seen only in the picture.
+3. **A list paced in real time needs a real-time wait in a sped-up check, and a premise held by the clock**
+   (`fableland-headless-checks`; the same family as v0.11.2's flash limiter). The overlay lists every 250 ms of
+   real time; headless, hundreds of frames pass in that time. The check waits with a clock (`UntilReal`), and
+   its "an arrival is listed at once" probe first makes a list itself, waits out the 50 ms gap and asserts that
+   the next periodic list is not yet due — otherwise the periodic list can do the arrival's work and the
+   probe passes or fails by luck.
+4. **`ObjectKindRegistry.Register` before the registry has loaded marks it loaded** (designed around;
+   `fableland-map-editor-objects`). A check that registers a kind of its own calls `EnsureLoaded()` first, or
+   the shipped kinds are never read in that process.
+5. **`RenderingServer.CanvasItemZMax` is a `long`** in the C# bindings: `ZIndex = (int)RenderingServer.CanvasItemZMax`
+   (CS0266 says so; `fableland-godot-csharp`).
+
 ### The pointers at the screen's edge and the BOSS's look — five caveats (v0.22.0, the `game-start` session; `Docs/HUD.gdd` §3, §7)
 
 - **A rect of negative width is flipped where it stands** (a bug; only the picture showed it). Symptom: the boss's

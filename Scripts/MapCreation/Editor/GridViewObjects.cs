@@ -199,17 +199,9 @@ public partial class GridView
     }
 
     /// <summary>The overlay colours of §10: standable green, solid stone, soft leaf, water blue,
-    /// hazard orange, screen violet, trigger gold.</summary>
-    private static Color OverlayColor(SampledCollider c)
-    {
-        if (c.Role == ColliderRoles.OneWay) return new Color("5DBB63");
-        if (c.Role == ColliderRoles.Solid)
-        {
-            foreach (string tag in ColliderTags.Standable) if (c.HasTag(tag)) return new Color("5DBB63");
-            return new Color("8C8577");
-        }
-        return MapObjectArt.RoleColor(c);
-    }
+    /// hazard orange, screen violet, trigger gold — the one table (<see cref="MapObjectArt.OverlayColor(SampledCollider)"/>),
+    /// which the DBG collision overlay draws a running map with too.</summary>
+    private static Color OverlayColor(SampledCollider c) => MapObjectArt.OverlayColor(c);
 
     private void DrawMarker(PlacedObject o, ObjectKind kind, ObjectFrame frame, float alpha)
     {
@@ -219,15 +211,7 @@ public partial class GridView
             p = ObjectPlacement.MarkerPoint(o, kind, ObjectPlacement.Index(State.CurrentLayer), T);
         Vector2 point = WorldToScreen(new Vector2(p.X, p.Y));
         Vector2 feet = WorldToScreen(new Vector2(frame.Origin.X, frame.Origin.Y));
-        Color color = kind.Marker switch
-        {
-            ObjectMarkers.Spawn => new Color("FFFFFF"),
-            ObjectMarkers.Respawn => new Color("9AD0FF"),
-            ObjectMarkers.Nest => new Color("FF7A6B"),
-            ObjectMarkers.Perch => new Color("FFB347"),
-            ObjectMarkers.Basin => new Color("FF7A1C"),
-            _ => new Color("FFE15A"),
-        };
+        Color color = MapObjectArt.MarkerColor(kind.Marker);
         color.A *= alpha;
         float r = Mathf.Max(7f, 22f * _zoom);
         DrawLine(feet, point, color, 2f);

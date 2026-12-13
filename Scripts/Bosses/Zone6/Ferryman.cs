@@ -179,7 +179,7 @@ public partial class Ferryman : Zone6BossFighter
             float dealt = target.TakeHit(new HitInfo(ram.Damage * DamageDealtMultiplier, knock).From(this, "s3.ram"), GlobalPosition);
             if (dealt > 0f) ReportDamageDealt(dealt);
         }
-        if (_ramLeft <= 0f || (IsOnWall() && _ramLeft < ram.MaxSec - ram.WallGraceSec)) EndRam();
+        if (_ramLeft <= 0f || (BlockedByWall && _ramLeft < ram.MaxSec - ram.WallGraceSec)) EndRam();
     }
 
     private void EndRam()

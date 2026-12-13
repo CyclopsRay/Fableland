@@ -293,18 +293,20 @@ public partial class MapContentCheck
     }
 
     /// <summary>Presses Jump once, whatever else is held, and returns how far the body rose
-    /// within `ticks`.</summary>
+    /// within `ticks`. The key stays down for the whole window: this is the player's own key,
+    /// and since v0.22 its tap is the low jump (Gameplay.gdd §A.2.4) — the design height is a
+    /// held jump's. A stroke inside a volume is the same either way.</summary>
     private async Task<float> MeasureJump(Node2D body, int ticks)
     {
         float start = body.GlobalPosition.Y, top = start;
         Input.ActionPress("jump");
         await Ticks(1);
-        Input.ActionRelease("jump");
         for (int i = 1; i < ticks; i++)
         {
             await Ticks(1);
             top = Mathf.Min(top, body.GlobalPosition.Y);
         }
+        Input.ActionRelease("jump");
         return start - top;
     }
 

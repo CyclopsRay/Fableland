@@ -4,7 +4,7 @@ Everything the debug/QA tooling does, in one place. Cross-referenced from
 `Docs/Instructions/40-QA.md` §1(4) (in-game debug harnesses). Code lives in
 `Scripts/Debug/` (`DebugManager.cs`, `ProtagonistRoster.cs`, `DebugLogEntry.cs`)
 plus per-system knobs noted below. Current as of **v0.11.0** (§10: boss fights; §11: tooling
-that starts a run; §12: Testing, 2026-11-30).
+that starts a run; §12: Testing, 2026-11-30; §13: the collision overlay, 2026-12-13).
 
 `DebugManager` is a **`CanvasLayer` autoload** — it persists across every scene
 (Menu, Map, Arena, Shelter, Event, RunOver), so all of its controls are reachable
@@ -23,6 +23,8 @@ Debug mode ON gates:
 - The **SKIP** button (appears under `DBG`).
 - The **TEST** button (appears under SKIP) — Testing, the DIY fight mode (§12).
 - **Key 4** — the protagonist page (§4).
+- **The collision overlay** — every collider of the scene on show, drawn in the map creator's
+  colours (§13).
 - **The shelter Team Build menu's item & roster visibility** (§9) — with debug ON it
   additionally lists PumpKing and all 13 catalog items for assignment.
 - **Debug logging** — `DebugManager.Log(...)` records entries (and streams them to
@@ -114,7 +116,8 @@ KNOWLEDGE.md caveat "A debug-override export must be gated behind 'no run exists
 ## 8. Other per-system harnesses (pre-dating this manual)
 
 - **`CharacterController.ShowDebugRanges`** (export) — draws combat range/hit-test
-  gizmos around the character.
+  gizmos around the character. It has its own switch and is not part of DBG: the collision
+  overlay (§13) draws what a body COLLIDES with, this draws how far its attacks reach.
 - **Map scene**: seed field + dice (reroll/reproduce a map), Rest/Mist debug
   buttons, View (schematic/atlas) and Cam (Flat/BossUp/HeadingUp) toggles — see
   `Docs/MapGDD.md` and KNOWLEDGE.md's map reference notes.
@@ -224,6 +227,99 @@ Delete, in `user://testing/` (never the save slots; a test never saves or delete
 
 Unlike §10's staged boss fights (the no-run debug arena: three lives, R to restart), a test fight is
 the run's path. Both stay. The check is `Scenes/Testing/TestingCheck.tscn` (`40-QA.md`).
+
+## 13. The collision overlay — every collider, in the map creator's colours (unversioned, 2026-12-13)
+
+> The owner (2026-12-13): "When DBG is on, all item in game shows their collision box (different area have
+> different color, we can use the setting in the map creator)"
+
+While DBG is on, every collider of the scene on show is drawn over the world: an outline and a
+translucent fill in the colour of its kind of area, above the art and under the HUD, with a small
+legend bottom right (the kinds on show and how many of each). It is there wherever colliders are — a
+fight, the map editor's Playtest, a shelter's room, a debug arena. A page with no collider shows
+nothing, not even the legend. With DBG off the overlay's node does not exist: nothing is listed,
+drawn or paid for.
+
+### 13.1 The colours
+
+One table for the editor and the game: `MapObjectArt.OverlayColor` (`MapObjects.gdd` §10 — the map
+editor's canvas, its palette pictures and the collider studio draw with it). The overlay asks that
+table; it holds no copy. What the editor has no colour for takes one from its collision layer.
+
+| Kind | Colour | From | What is drawn in it |
+|---|---|---|---|
+| `standable` | `#5DBB63` green | editor: a one-way, or a solid tagged as a top to stand on (`rooftop`, `balcony`, `deck`, `ledge`, `terrace`) | one-way platforms (layer 4), an object's one-ways and tagged tops |
+| `solid` | `#8C8577` stone | editor: solid | the map's ground and walls (layer 3), its sealed bounds, an object's solids, a shelter's room |
+| `soft` | `#9CCB5A` leaf | editor: soft | soft volumes: bushes, bamboo, crowns, clouds, currents |
+| `water` | `#4FA3E0` blue | editor: soft tagged `water` or `lift` | water — an object's collider tagged so, or a tile volume whose tuning is water (`SoftVolume.MediumKind`) |
+| `hazard` | `#F08A24` orange | editor: hazard | every `Hazard`, and anything on layer 6 |
+| `screen` | `#9B6BD6` violet | editor: screen | the map's screens: a body inside is hidden from foes |
+| `trigger` | `#E8C33A` gold | editor: trigger | an area on no layer, which only senses: pickups, goals, triggers, a pool's watch |
+| `player` | `#FFFFFF` white | layer 1, the editor's spawn marker *(mine; the owner's to change)* | fighters on the player's side |
+| `foe` | `#FF7A6B` red | layer 2, the editor's nest marker *(mine; the owner's to change)* | foes, a BOSS, and what is there to be hit (a destroy objective, a bell's target) |
+| `projectile` | `#FF4FD8` magenta | layer 5, the overlay's own *(mine; the owner's to change)* | seeds, bubbles, bottles, a rolling head |
+| `other` | `#D8D2C4` pale | no layer: the editor's colour for a collider with no role | a body on none of the six layers, a shape with no owner |
+
+The table in code is `CollisionOverlay.Kinds`. To change an editor colour, change it in
+`MapObjectArt.RoleColor`: the editor and the game follow together (the palette's filter badges hold the
+same seven as words of their own, `ObjectFacts.Filters`; the check compares the two).
+
+### 13.2 What a collider is
+
+Read from what it was built as, in this order; no object has code for it:
+
+1. its owner is a `Hazard`, or on layer 6 → **hazard**;
+2. its owner is a `SoftVolume` → **soft**, or **water** by its tags or its tuning;
+3. its owner is a `StaticBody2D` (an `AnimatableBody2D` too): on layer 3 → **solid** — unless the
+   editor's tags on the shape make it **standable**; on layer 4, or the shape is one-way → **standable**.
+   A static body's layer 1 is not read as the Player's: it is the engine's default layer, and the map's
+   builders leave it on beside Ground or Platform (a ground tile is on layers 1 and 3);
+4. any other body, and any other area: the first layer it is on, in the order Player, Foes,
+   Projectile, Ground, Platform, Hazard → that layer's kind; an area on no layer → **trigger**;
+   a body on no layer → **other**;
+5. a map's screen (`MapHidingZone`; a polygon with no physics shape) → **screen**. Sky cover is left
+   out: it is the soft crown already drawn.
+
+The editor's tags reach the game on the built node: `MapObjectPhysics` writes a collider's tags to the
+meta `map_tags` of its shape (solids, one-ways) or its volume (soft). That link existed; nothing was added.
+
+Shapes drawn: `CollisionShape2D` with a rectangle, circle, capsule, segment, convex or concave polygon
+(a world boundary and a separation ray as a line), and `CollisionPolygon2D` (filled in Solids mode,
+outlined in Segments mode).
+
+### 13.3 Three states *(mine; the owner's to change)*
+
+- **Live**: outline 2 px, fill 28 % — as the editor's own overlay draws a collider. A sensing area
+  (`trigger`) is filled 10 %, and not at all when it is more than 12 m each way (a liquid's map-wide
+  watch would tint the whole view).
+- **Off**: a shape that is disabled, or whose owner takes no part in physics now (on no layer and
+  looking at none, its node switched off, an area that neither watches nor can be watched) — a cloud
+  that let go, a pool not yet formed. Drawn faint (40 %), not filled. Still on the list.
+- **Put away**: off AND hidden — a pooled bubble waiting at the map's origin. Not listed, not drawn.
+
+### 13.4 How it works, and what it costs
+
+- One node, `CollisionOverlay` (`Scripts/Debug/CollisionOverlay.cs`), named `DbgCollisionOverlay`.
+  `DebugManager` adds it to the current scene while DBG is on **and its own layer is visible**, and
+  frees it otherwise; after a scene change it makes one for the new scene. A capture tool that hides
+  the debug layer ("the frames are of the game") therefore hides the boxes too.
+- It draws in the world's canvas at the top z index, so above every art layer and under the HUD (a
+  `CanvasLayer`); the legend is on a layer of its own just over the world.
+- It only reads. Four times a second (real time) it lists the tree's shape nodes — and at once when a
+  collider enters the tree (a shot's box is on it from its first frames; never sooner than 50 ms after
+  the last list). Every frame it asks each owner that can move where it is (one question an owner,
+  however many shapes it carries) and drops whatever was freed. Shapes of a plain `StaticBody2D` are
+  drawn again only when one changes. It asks the physics server nothing and writes to no collider.
+- A pooled thing that is sent out again (Pixolotl's bubbles are switched on, not added) is listed by
+  the next quarter-second list: its box can be up to 0.25 s late.
+- Measured on `vk_harbour_quay` in a Slaughter fight (452 colliders): a list takes about 1 ms, and a
+  frame asks 11 owners.
+- Read-only list for tools and checks: `DebugManager.Instance.Collisions?.Entries` — each entry has
+  its `Node`, `Owner`, `Kind`, `Color`, `Active`, `Moves`, `Transform`, `Form`, `Tags`.
+
+The check is `Scenes/Dev/CollisionOverlayCheck.tscn` (headless; with `-- --shots=<dir>` in a window
+it saves a fight, the editor's Playtest and a staged map with DBG on; with `-- --list` it prints
+every entry that is not plain ground or a platform).
 
 ---
 

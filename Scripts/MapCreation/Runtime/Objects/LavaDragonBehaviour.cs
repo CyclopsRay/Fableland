@@ -20,6 +20,8 @@ using Fableland.MapCreation.Data;
 ///   (clockwise); from the right, one step to the left. One attack counts once however many parts of the
 ///   tail it covers, and two steps by hits are at least <c>hitGapSec</c> apart.
 /// • Hit all the way to its leftmost it stops there for <c>restSec</c> before its clock moves it again.
+///   Stopped, it does not turn: a blow from either side starts that rest again, so it stays held for as
+///   long as it is struck (the owner, 2026-12-13: "Hits restart the 10 s"; <c>blow.restartsRest</c>).
 ///
 /// While it pours, its jaws (the kind's `attach:spout` socket) are a source of the map's liquids (v0.18,
 /// Liquids.gdd §7): a stream of its liquid's particles that burns and carries whoever it touches, fills the
@@ -42,6 +44,7 @@ public partial class LavaDragonBehaviour : Node
     private readonly MapBehaviourContext _ctx;
     private readonly List<DragonTailTarget> _targets = new();
     private readonly List<float> _targetAlong = new();     // px from the hub along the tail (0: the hub itself)
+    private readonly List<float> _targetAcross = new();    // px to the tail's side (a quarter turn clockwise of its line)
     private readonly HashSet<(ulong, string, string, int)> _hitsThisFrame = new();
     private ulong _hitFrame = ulong.MaxValue;
     private double _time, _lastHitStep = double.NegativeInfinity;
@@ -70,6 +73,8 @@ public partial class LavaDragonBehaviour : Node
     public int OwnSteps { get; private set; }
     public int HitSteps { get; private set; }
     public int HitsTurnedAway { get; private set; }
+    /// <summary>Blows that started its rest again while it was stopped at its leftmost.</summary>
+    public int RestRestarts { get; private set; }
     /// <summary>Its hub, world px: a blow from its left turns the tail right.</summary>
     public Vector2 Hub { get; private set; }
     public Vector2 Spout { get; private set; }
@@ -108,12 +113,18 @@ public partial class LavaDragonBehaviour : Node
         if (spout == null) GD.PushError($"[{_ctx.LogTag}] {_ctx.Kind.Id}: lavaDragon needs a socket named '{SpoutSocket}'.");
         Spout = origin + new Vector2((spout?.Point.X ?? 0f) * side, spout?.Point.Y ?? 0f);
 
-        // What attacks land on: its hub, and a row of circles along the tail that turn with it.
+        // What attacks land on: its hub, and circles laid over the tail that turn with it. The kind gives
+        // them fitted to the tail's picture (`tailCellsAt`): the owner, 2026-12-13, "The dragon's tail's
+        // hitbox is too small" — a row down the middle of a tail that curls covered four fifths of it. A
+        // kind without the list gets that row.
         float length = Units.Px(Need("tailLengthM"));
-        AddTarget("Hub", 0f, Units.Px(Need("hubRadiusM")));
-        float radius = Units.Px(Need("tailRadiusM"));
-        int cells = Mathf.Max(1, Mathf.RoundToInt(Need("tailCells")));
-        for (int i = 0; i < cells; i++) AddTarget($"Tail{i}", length * (i + 1f) / cells - radius * 0.5f, radius);
+        AddTarget("Hub", 0f, 0f, Units.Px(Need("hubRadiusM")));
+        if (!AddFittedCells())
+        {
+            float radius = Units.Px(Need("tailRadiusM"));
+            int cells = Mathf.Max(1, Mathf.RoundToInt(Need("tailCells")));
+            for (int i = 0; i < cells; i++) AddTarget($"Tail{i}", length * (i + 1f) / cells - radius * 0.5f, 0f, radius);
+        }
         PlaceTargets();
 
         // Its jaws: a source of the map's liquids, off until the tail is raised all the way.
@@ -136,12 +147,45 @@ public partial class LavaDragonBehaviour : Node
         return 0f;
     }
 
-    private void AddTarget(string name, float along, float radius)
+    /// <summary>The kind's own circles over its tail's picture: <c>tailCellsAt</c>, a list of
+    /// [along the tail's line from its hub, to its side, radius] in metres. False when the kind has none.</summary>
+    private bool AddFittedCells()
+    {
+        if (_ctx.Def?.Params == null || !_ctx.Def.Params.TryGetValue("tailCellsAt", out System.Text.Json.JsonElement cells)
+            || cells.ValueKind != System.Text.Json.JsonValueKind.Array) return false;
+        int made = 0;
+        foreach (System.Text.Json.JsonElement cell in cells.EnumerateArray())
+        {
+            if (cell.ValueKind != System.Text.Json.JsonValueKind.Array || cell.GetArrayLength() != 3)
+            {
+                GD.PushError($"[{_ctx.LogTag}] {_ctx.Kind.Id}: lavaDragon's tailCellsAt holds [alongM, acrossM, radiusM] triples.");
+                continue;
+            }
+            AddTarget($"Tail{made}", Units.Px(cell[0].GetSingle()), Units.Px(cell[1].GetSingle()), Units.Px(cell[2].GetSingle()));
+            made++;
+        }
+        return made > 0;
+    }
+
+    private void AddTarget(string name, float along, float across, float radius)
     {
         var target = new DragonTailTarget(this, _ctx.Object.Id + "_" + name, radius);
         _targets.Add(target);
         _targetAlong.Add(along);
+        _targetAcross.Add(across);
         _ctx.Physics.AddChild(target);
+    }
+
+    /// <summary>To the tail's side as it is drawn now, world: a quarter turn clockwise of its line in the
+    /// picture as painted, mirrored with a flipped dragon.</summary>
+    public Vector2 TailSide
+    {
+        get
+        {
+            float side = _ctx.Object.FlipX ? -1f : 1f;
+            Vector2 axis = Vector2.Right.Rotated(Mathf.DegToRad(AxisDeg + ShownDeg));
+            return new Vector2(-axis.Y * side, axis.X);
+        }
     }
 
     /// <summary>Which way the tail points from its hub as it is drawn now, world.</summary>
@@ -157,8 +201,8 @@ public partial class LavaDragonBehaviour : Node
 
     private void PlaceTargets()
     {
-        Vector2 axis = TailAxis;
-        for (int i = 0; i < _targets.Count; i++) _targets[i].GlobalPosition = Hub + axis * _targetAlong[i];
+        Vector2 axis = TailAxis, side = TailSide;
+        for (int i = 0; i < _targets.Count; i++) _targets[i].GlobalPosition = Hub + axis * _targetAlong[i] + side * _targetAcross[i];
     }
 
     // ── Its clock ─────────────────────────────────────────────────────────────────────────
@@ -218,7 +262,18 @@ public partial class LavaDragonBehaviour : Node
             HitsTurnedAway++;
             return 0f;
         }
-        if (Turn(sourcePos.X < Hub.X ? +1 : -1, byHit: true)) _lastHitStep = _time;
+        // Stopped at its leftmost it does not turn: a blow from either side starts its rest again, so it
+        // stays held for as long as it is struck (the owner, 2026-12-13: "Hits restart the 10 s"). A blow
+        // that would push it past its leftmost, its rest over, stops it too: it was struck to its leftmost.
+        bool fromLeft = sourcePos.X < Hub.X;
+        if (N.Blow.RestartsRest && Step == 0 && (RestLeft > 0f || !fromLeft))
+        {
+            RestLeft = RestSec;
+            RestRestarts++;
+            _lastHitStep = _time;
+            return 0f;
+        }
+        if (Turn(fromLeft ? +1 : -1, byHit: true)) _lastHitStep = _time;
         return 0f;      // stone: it takes no damage, it turns
     }
 

@@ -819,6 +819,9 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		if (other == null) return;
 		_intentVel = other._intentVel;
 		_externalVel = other._externalVel;
+		// The jump under way comes with it: the same finger is on the same key.
+		_jumpRiseSpeed = other._jumpRiseSpeed;
+		_jumpBrake = other._jumpBrake;
 		Velocity = (_intentVel + _externalVel) * LocalTime.ClampRate(LocalTimeRate);
 	}
 
@@ -829,6 +832,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	{
 		if (_dead || upSpeed <= 0f) return;
 		_intentVel.Y = -upSpeed;
+		EndJumpRise();   // the map's throw, not a jump: letting go of Jump does not cut it
 		Velocity = (_intentVel + _externalVel) * LocalTime.ClampRate(LocalTimeRate);
 	}
 
@@ -841,6 +845,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	{
 		_intentVel = intent;
 		_externalVel = external;
+		EndJumpRise();   // a velocity put back is not a jump under the finger
 		Velocity = (_intentVel + _externalVel) * LocalTime.ClampRate(LocalTimeRate);
 	}
 
@@ -1010,8 +1015,12 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		// buoyant medium keeps only part of gravity: buoyancy and gravity are simply added.
 		if (!IsOnFloor())
 		{
-			if (swimming) _intentVel.Y = SwimVertical(rise, swimSpeed, dt);
-			else _intentVel.Y += Gravity * GravityScale * _softVolumes.GravityScale * dt;
+			if (swimming)
+			{
+				EndJumpRise();   // a body that swims is steered: nothing of a jump is left to cut
+				_intentVel.Y = SwimVertical(rise, swimSpeed, dt);
+			}
+			else _intentVel.Y = AfterGravity(_intentVel.Y, Gravity * GravityScale * _softVolumes.GravityScale, dt);
 
 			// Coyote time: leaving a surface doesn't cost a jump for CoyoteTime
 			// seconds (so you can still edge-jump), but if that window elapses
@@ -1061,6 +1070,10 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 					// root of the height share (h = v²/2g), whatever the gravity here.
 					float launch = JumpVelocity * JumpLaunchScale;
 					_intentVel.Y = launch;
+					// Jump height by hold (CharacterController.MoveFeel.cs): from here on, letting
+					// go cuts this rise short — if this body's controls say a release counts (the
+					// keyboard; a pad only when its driver opted in), and never for a stroke.
+					BeginJumpRise(-launch);
 					if (spentNormalJump) _jumpsRemaining--;
 					_jumpCdTimer = JumpCooldown;
 					_jumpedSinceGrounded = true;
@@ -1094,7 +1107,9 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		// Velocity over the world physics tick, so output must be rate-scaled as well.
 		Velocity = LocalMotionVelocity * motionRate;
 		float fallSpeed = Velocity.Y;
-		MoveAndSlide();
+		// The move, then its tolerance (CharacterController.MoveFeel.cs): a low lip is stepped
+		// over and a clipped ceiling corner passed, where the plain slide would have stopped.
+		SlideWithTolerance((float)delta);
 		ReconcileCollisions();
 
 		bool onFloor = IsOnFloor();
@@ -1140,12 +1155,14 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	private void ReconcileCollisions()
 	{
 		if (IsOnFloor() && _externalVel.Y > 0f) _externalVel.Y = 0f;
-		if (IsOnCeiling())
+		// Godot's flags are the plain slide's: a ceiling corner the body was nudged past, or a lip
+		// it was lifted over, still reads as a ceiling or a wall until the next move.
+		if (HitCeiling)
 		{
 			if (_intentVel.Y < 0f) _intentVel.Y = 0f;
 			if (_externalVel.Y < 0f) _externalVel.Y = 0f;
 		}
-		if (IsOnWall()) _externalVel.X = 0f;
+		if (BlockedByWall) _externalVel.X = 0f;
 	}
 
 	/// <summary>

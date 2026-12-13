@@ -216,11 +216,18 @@ public static class MapObjectArt
     }
 
     /// <summary>MapObjects.gdd §10's overlay colours: standable green, solid stone, soft leaf,
-    /// water blue, hazard orange, screen violet, trigger gold.</summary>
-    public static Color RoleColor(SampledCollider c)
+    /// water blue, hazard orange, screen violet, trigger gold. THE table of collider colours: the
+    /// greyboxes in play, the editor (through <see cref="OverlayColor(SampledCollider)"/>) and the DBG
+    /// collision overlay (Docs/DEBUG_MODE.md §13) all read it, so they cannot disagree.</summary>
+    public static Color RoleColor(SampledCollider c) => RoleColor(c.Role, c.HasTag);
+
+    /// <summary>The same table for a collider known only by its role and its tags: a collider as it
+    /// was built, which is a node and no longer a <see cref="SampledCollider"/> (the DBG overlay).
+    /// <paramref name="hasTag"/> may be null (no tags).</summary>
+    public static Color RoleColor(string role, Func<string, bool> hasTag)
     {
-        if (c.Role == ColliderRoles.Soft && (c.HasTag("water") || c.HasTag("lift"))) return new Color("4FA3E0");
-        return c.Role switch
+        if (role == ColliderRoles.Soft && hasTag != null && (hasTag("water") || hasTag("lift"))) return new Color("4FA3E0");
+        return role switch
         {
             ColliderRoles.Solid => new Color("8C8577"),
             ColliderRoles.OneWay => new Color("5DBB63"),
@@ -231,6 +238,34 @@ public static class MapObjectArt
             _ => new Color("D8D2C4"),
         };
     }
+
+    /// <summary>The colour a collider is outlined in over a map (§10's overlays): its role's, except
+    /// that a solid tagged as a surface to stand on (<see cref="ColliderTags.Standable"/>) is standable
+    /// green, as a one-way is. One answer for the editor's canvas, its palette pictures, the collider
+    /// studio and the DBG collision overlay in play.</summary>
+    public static Color OverlayColor(SampledCollider c) => OverlayColor(c.Role, c.HasTag);
+
+    /// <summary><see cref="OverlayColor(SampledCollider)"/> for a collider known by its role and tags.</summary>
+    public static Color OverlayColor(string role, Func<string, bool> hasTag)
+    {
+        if (role == ColliderRoles.Solid && hasTag != null)
+            foreach (string tag in ColliderTags.Standable)
+                if (hasTag(tag)) return RoleColor(ColliderRoles.OneWay, null);
+        return RoleColor(role, hasTag);
+    }
+
+    /// <summary>The colour of a marker in the editor (§10): where the fighters come in is white, where
+    /// they come back pale blue, a nest red, a perch amber, a basin orange, a goal yellow. The DBG
+    /// collision overlay takes a fighter's colour from the spawn's and a foe's from the nest's.</summary>
+    public static Color MarkerColor(string marker) => marker switch
+    {
+        ObjectMarkers.Spawn => new Color("FFFFFF"),
+        ObjectMarkers.Respawn => new Color("9AD0FF"),
+        ObjectMarkers.Nest => new Color("FF7A6B"),
+        ObjectMarkers.Perch => new Color("FFB347"),
+        ObjectMarkers.Basin => new Color("FF7A1C"),
+        _ => new Color("FFE15A"),
+    };
 
     private static bool HasScreen(PlacedObject o, ObjectKind kind)
     {

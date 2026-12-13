@@ -2,6 +2,34 @@
 
 Part of the `fableland-units-physics` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Jump height by hold, and movement tolerance — caveats (v0.22.1, the `move` agent of the `game-start` session; `Docs/Gameplay.gdd` §A.2.4)
+
+- **A probe that taps the player's own Jump key now measures the low jump** (`fableland-headless-checks`, timing).
+  *Symptom (expected, fixed before it ran red):* `MapContentCheck` "a jump from the ground must still reach the design
+  height" and `BossFightCheck` "a jump from the slope rose …; the standard jump is 8 m" both press `Input.ActionPress("jump")`
+  for one tick. *Rule:* a probe on `PlayerControls` holds the key until the top when it wants the whole jump; a probe on a
+  `VirtualPad` taps as before, and sets `ReleaseCutsJump` only when the hold is what it tests. *Why:* the keyboard's
+  release is a player's; a pad's tap always lets go on the next tick.
+- **A share of a jump's height is a share of what the body rises, tick by tick** (`fableland-units-physics`).
+  *Symptom (found by arithmetic, never ran):* braking a tap toward 0.6 × v₀²/2g, with distances from the continuous
+  formula, lands it 6.8 px (0.1 m) high. *Rule:* the body's speed is cut first each tick and it is moved after, and the
+  launch tick moves it at the whole launch speed: a jump rises v₀²/2g + v₀·dt/2 (8.27 m), and a body braking at `a` from
+  `v` still rises v²/2a − v·dt/2. *Why:* half a tick of launch speed is 17 px.
+- **Godot's `IsOnWall()` and `IsOnCeiling()` are the plain slide's answer** (`fableland-units-physics`). *Rule:* after
+  the tolerance has moved a body past a lip or a corner they still say "wall" or "ceiling" until the next move; ask
+  `BlockedByWall` / `HitCeiling`. *Why:* a `CharacterBody2D`'s flags cannot be set, only made again by a slide.
+- **An edge and a level differ only when a press and its release share a tick** (`fableland-headless-checks`, proof).
+  *Symptom:* the mutant "the release is read with `JustReleased`" left the check green: a `VirtualPad`'s tap always spans
+  one whole tick, so its release edge arrives on the tick after the launch, exactly where the level is read. *Rule:* to
+  hold "read as a level", press and release the REAL key before one tick runs (`Input.ActionPress` then
+  `Input.ActionRelease`): the press still launches (`IsActionJustPressed` does not ask that the key is still down), and
+  the edge has come and gone before there is a jump to cut.
+- **A rule held by several sweeps has no one-line mutant** (same file). The corner's sideways sweep made a plain
+  assignment survived: the sweeps after it start inside the wall and report "stuck". Noted as equivalent, with the reason.
+- **`BalanceCheck` spells out a whole `body` in memory** (`fableland-numbers-dictionary`). *Symptom:* `balance check
+  threw: … Typed.json: body: … missing required properties including: 'jumpTapHeightShare' …`. *Rule:* a new required
+  key of `BodyNumbers` goes into `BalanceCheck.Body` as well as `Shared/Fighter.json`.
+
 ### A box on a slope rests on one corner: draw the body lower, and read the gap, do not work it out (v0.21.2, the `dynamic-water` session: Windmill Hill's slopes)
 
 - **Symptom:** the first film of a LIVE fighter on the new hill (`MapScreenshot -- --walk=east`): on the slope the

@@ -61,8 +61,9 @@ protect, destroy, slaughter) and every hardship level; the boss maps serve `boss
   vertical corner (v0.21.1): a raised terrace's face ends in a heap of boulders or a buttress (scenery
   behind the fighters; the terrace's end is still a wall to climb), plants grow along every seam, and
   the beach goes down into its sea.
-- **Foes.** Crabs walk, patrol and turn at walls; gulls fly at a fixed height set by their nest
-  and poop on whatever is below (`FOES.gdd` §3–4). A map sets the mix and where the nests are.
+- **Foes.** Crabs walk, patrol and turn at walls; gulls fly each at a height of its own, in a band
+  set by their nest (around a nest in the sky), and poop on whatever is below (`FOES.gdd` §3–4). A map
+  sets the mix and where the nests are.
 - **Marked for every goal.** One spawn, two respawns, crab and gull nests, five claim points, one
   protect point, three destroy points (boss maps: two perches and two helper nests).
 

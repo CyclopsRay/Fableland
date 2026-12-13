@@ -9,6 +9,31 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.1** — **Five of the owner's eight points: DBG collision boxes, the jump by hold, the birds, movement tolerance, the dragon** (2026-12-13; the
+  `game-start` session with three agents, each in its own worktree; the owner's "Continue on enhancing the game experience. You can summon sub
+  agents to do in parallel"). Points 4 (map goals), 5 (practice presets) and 8 (the playtest's statistics) are not built yet.
+  - **Point 1 — with DBG on, every collider is drawn** (`Docs/DEBUG_MODE.md` §13): one overlay node the debug manager adds to the running scene
+    (`Scripts/Debug/CollisionOverlay.cs`), reading shapes from the tree; coloured by kind of area from **one table the map creator's overlays now
+    read too** (`MapObjectArt.RoleColor`, `OverlayColor`, `MarkerColor`), with a legend. It only reads: no physics changes.
+  - **Points 2 and 6 — the jump follows the hold, and small things no longer stop a fighter** (`Docs/Gameplay.gdd` §A.2.4;
+    `CharacterController.MoveFeel.cs`; four numbers in `Shared/Fighter.json`'s `body`): a held jump is unchanged (8.27 m as the body moves it), a tap
+    tops out at 0.6 of it (4.96 m), a longer hold in between. Only the keyboard gets the cut (`ICharacterControls.ReleaseCutsJump`); a brain's tap on
+    a `VirtualPad` is still the whole jump. A lip up to 0.125 m is stepped over, a ceiling corner up to 0.2 m is passed by a move of just the overlap.
+    `BossSenses.OnWall`, Māra's charge and the Ferryman's ram ask `BlockedByWall` now.
+  - **Point 3 — the birds** (`Docs/FOES.gdd` §4; `Scripts/Foes/SeagullSky.cs`; `Foes/Seagull.json` → `spawn`): a height anywhere in 3–8 m over the
+    nest (they flew on three lines: 3, 4 or 5 m, one of them off the map on Sunset Beach), 2 m from every gull already flying, sliding down under a
+    ceiling or the map's top; no gull put down over another; a gull's mask is Ground alone; it turns round at a wall, rising ground and the map's
+    edge in patrol and in the chase; a dive ends at the first solid thing it touches. No new random draw.
+  - **Point 7 — the Lava Dragon** (`Docs/KingdomOfHorror.gdd` §5.7): its tail's hit circles are fitted to its picture (`tailCellsAt`: 99.6 % of the
+    tail that is drawn; the row down its middle covered 82 %), and, the owner's answer, **"Hits restart the 10 s"**: stopped at its leftmost the tail
+    does not turn, and a blow from either side starts its rest again (`blow.restartsRest`).
+  - **Checks:** new `CollisionOverlayCheck` (96), `MoveFeelCheck` (146), `SeagullCheck` (209); `ObstacleCheck` 337. **All 34 checks green** on the
+    combined build. Deliberate breaks: 13 (overlay), 13 (movement: 12 caught, one equivalent), 14 (birds), 3 (dragon). Caveats filed:
+    `fableland-hud-ui`, `fableland-units-physics`, `fableland-foes-bosses`, `fableland-map-editor-objects`. Records: `Docs/_handoff/exp-dbg.md`,
+    `exp-move.md`, `exp-birds.md`.
+  - **For the owner to judge:** the jump's feel has not been played in a window; on the Vanilla Kingdom maps the gulls still live at cloud height
+    (a nest height per map, in the maps' builder); map static bodies are on the Player layer as well as Ground or Platform (noticed by the overlay,
+    not changed); each agent's own choices are listed in its record.
 - **0.22.0** — **The game's start: a story, a ship, the map first; pointers to what is off the screen; the BOSS's look; a Practice icon** (2026-12-13; the
   `game-start` session; the owner's six-point brief, "we want to start with bug fixing, and improve the experience", and "Yes, add it").
   - **A run tells a story — its difficulty** (`NODES.gdd` §11.1). The new-game bubble first asks "This is a story about ……": friendship (as the game

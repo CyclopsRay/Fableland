@@ -167,17 +167,9 @@ public partial class ObjectKindPicture : Control
         DrawPolyline(line, color, c.IsClosed ? 1.5f : 3f, antialiased: true);
     }
 
-    /// <summary>§10's overlay colours (standable green, solid stone, soft leaf, water blue, …).</summary>
-    public static Color OverlayColor(SampledCollider c)
-    {
-        if (c.Role == ColliderRoles.OneWay) return new Color("5DBB63");
-        if (c.Role == ColliderRoles.Solid)
-        {
-            foreach (string tag in ColliderTags.Standable) if (c.HasTag(tag)) return new Color("5DBB63");
-            return new Color("8C8577");
-        }
-        return MapObjectArt.RoleColor(c);
-    }
+    /// <summary>§10's overlay colours (standable green, solid stone, soft leaf, water blue, …): the one
+    /// table, <see cref="MapObjectArt.OverlayColor(SampledCollider)"/>.</summary>
+    public static Color OverlayColor(SampledCollider c) => MapObjectArt.OverlayColor(c);
 
     private void DrawMarker()
     {

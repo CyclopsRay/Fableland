@@ -796,9 +796,7 @@ public partial class ColliderStudio : Control
         {
             ColliderDef def = Kind.Colliders[i];
             SampledCollider s = ColliderSampling.Sample(def, null, out _);
-            Color color = s != null ? MapObjectArt.RoleColor(s) : Colors.Red;
-            if (s != null && s.Role == ColliderRoles.Solid)
-                foreach (string tag in ColliderTags.Standable) if (s.HasTag(tag)) color = new Color("5DBB63");
+            Color color = s != null ? MapObjectArt.OverlayColor(s) : Colors.Red;   // §10's one table
             if (s != null)
             {
                 MapPoint[] outline = s.Outline();

@@ -19,6 +19,49 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### The seagulls' heights, turns and dives — caveats (v0.22.1, the `birds` agent of the `game-start` session; `Docs/FOES.gdd` §4)
+
+1. **A gull's nest is not on the ground** (`fableland-foes-bosses` or `fableland-maps`).
+   *Symptom:* the first real-arena run of the new check had all six of Sunset Beach's gulls within 0.25 m of each
+   other: a band "3 to 8 m over the nest", cut at the map's top, was 0.25 m tall there; and before the change a third
+   of that map's gulls were spawned above the map. *Rule:* a rule written "over the nest" is measured on the shipped
+   maps before it is believed (the check prints each map's heights over its nests); where the band does not fit it
+   slides, it is not cut. *Why:* the Vanilla Kingdom's builder places gull nests by the height it wants the gulls at,
+   having taken the old 3–5 m off; the older maps' nests are on the ground and shared with crabs.
+2. **A rule that turns a body for as long as a condition holds fights the rule that turns it at an obstacle**
+   (`fableland-foes-bosses`). *Symptom* (designed out, then shown by the break M9): past its 100 m reach with a wall
+   on its way home, a gull told "home" every tick flies into the wall, is turned by the wall, and is told "home"
+   again: it never leaves the wall. *Rule:* turn on the crossing, not on the state (`_lastOff`). *Why:* two rules
+   that each set the same direction every tick alternate when they disagree.
+3. **Bodies of one speed put down in one spot stay in one spot** (`fableland-foes-bosses`). *Symptom:* the first
+   picture: five gulls of one nest as a column, 1 m apart, wing over head — different heights, and still "colliding".
+   *Rule:* judge "apart" by the picture's size (a gull's is 2 m, its body 0.875 m), and when the band cannot keep
+   them apart, start them beside each other. *Why:* a wave arrives in one frame at few nests, and nothing ever
+   separates foes that fly at the same speed the same way.
+4. **A map with `Bounds` unset is not a map without walls** (`fableland-maps`). *Symptom:* the probe "an open map's
+   edge, where nothing solid stands" found no such edge on `forgotten_sea_level`: the 27 older maps wall themselves
+   with three columns of ground at each side. *Rule:* a probe that needs an edge with nothing at it builds its own
+   stage (`ArenaRealmSpaces.Prepare` with a rectangle); on a shipped map, find the wall by a ray and probe that.
+5. **One draw replaced by one draw keeps the stream; pin it before the change** (`fableland-overworld` /
+   `fableland-headless-checks`). `DetRandom.Range` and `NextDouble` each advance the state once, so a draw of
+   another range in the same place shifts nothing after it. The pin (kind and nest X of 24 foes, three seeds, three
+   maps) was recorded with the old spawner still in place, from a probe whose table was empty (v0.11.3's rule), and
+   the break "one more draw" fails all three.
+6. **A foe's first heading is its own random stream's** (`fableland-headless-checks`). A probe that needs a gull to
+   fly one way tries seeds until `Heading` says so (64 at most), rather than pushing it or waiting for a turn.
+7. **`Arena.tscn` names a map** (`DebugCombatMapPath` = Sunset Beach). A check that wants the legacy arena sets the
+   path to `""`; leaving it alone is not "no map".
+8. **A scripted cut "from this heading to the next" must look for the next one after the first**
+   (`fableland-dev-tooling`). *Symptom:* `Docs/FOES.gdd` grew by 128 lines: the crab's sections twice, then the
+   seagull's opening again. The edit cut from the gull's table to `s.index('### Aggro (level 2+)')` — and the crab's
+   section, earlier in the file, has a heading of the same name, so the cut ran backwards. Nothing fails: a design
+   doc has no check; it was found by reading the section back. *Rule:* `s.index(marker, start)`; assert that the
+   text replaced occurs once; read the diff's stat before committing (a doubled stretch shows as far more lines
+   than were written). *Why:* every foe's section has the same headings.
+9. **A check's detector written at one number breaks at the next.** "The same draw gives the same height, another
+   draw another" placed two gulls a metre inside the band's ends; at a 2 m gap that shuts the whole band and every
+   draw gives the middle. The premise now leaves room by construction (one gull near the band's foot).
+
 ### BOSS Cleopastar — five caveats (v0.21.4, the `realm-bosses` session: the owner's "Do Pixolotl next, then Cleopastar")
 
 - **A boss inside its own sub-realm is blind through `BossSenses`; there it sees the field the way its kit does.**

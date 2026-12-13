@@ -39,6 +39,16 @@ public interface ICharacterControls
     /// <summary>−1 / +1 turns a fighter that is not moving to face left / right; 0 leaves
     /// its facing alone. A player's facing follows their movement keys, so theirs is 0.</summary>
     float FacingHint { get; }
+
+    /// <summary>
+    /// Whether letting go of Jump cuts the rise short (jump height by hold, Gameplay.gdd §A.2.4).
+    /// THIS IS WHERE IT IS DECIDED WHO GETS THE SHORT JUMP: a source says so itself, and the body
+    /// (<c>CharacterController</c>, at the launch) only asks. The keyboard does
+    /// (<see cref="PlayerControls"/>): its releases are a player's finger. A <see cref="VirtualPad"/>
+    /// does not unless its driver opts in: a boss brain and most checks <see cref="VirtualPad.Tap"/>
+    /// Jump, which lets go on the next tick, and their perches, arenas and reach assume the full jump.
+    /// </summary>
+    bool ReleaseCutsJump { get; }
 }
 
 /// <summary>The player's keyboard and mouse, through the project's InputMap.</summary>
@@ -67,6 +77,8 @@ public sealed class PlayerControls : ICharacterControls
 
     public Vector2 AimPoint(Node2D body) => body.GetGlobalMousePosition();
     public float FacingHint => 0f;
+    /// <summary>A player's hold is a player's choice: a tap of Space is the low jump.</summary>
+    public bool ReleaseCutsJump => true;
 }
 
 /// <summary>
@@ -93,6 +105,7 @@ public sealed class MirroredControls : ICharacterControls
     public bool JustReleased(ControlAction action) => _inner.JustReleased(Mirror(action));
     public Vector2 AimPoint(Node2D body) => _inner.AimPoint(body);
     public float FacingHint => -_inner.FacingHint;
+    public bool ReleaseCutsJump => _inner.ReleaseCutsJump;
 }
 
 /// <summary>
@@ -123,6 +136,12 @@ public sealed class VirtualPad : ICharacterControls
 
     /// <summary>−1 / +1 / 0 — see <see cref="ICharacterControls.FacingHint"/>.</summary>
     public float Facing { get; set; }
+
+    /// <summary>Off unless the driver turns it on: a pad's <see cref="Tap"/> is a whole jump, as it
+    /// was before jump height followed the hold (see <see cref="ICharacterControls.ReleaseCutsJump"/>).
+    /// A driver that holds and lets go like a player (the move-feel check) sets it; then a tap is
+    /// the low jump and a <see cref="Hold"/> the full one.</summary>
+    public bool ReleaseCutsJump { get; set; }
 
     public void Hold(ControlAction action, bool held = true) => _wanted[(int)action] = held;
 

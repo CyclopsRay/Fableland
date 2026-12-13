@@ -59,6 +59,14 @@ public partial class DebugManager : CanvasLayer
     private readonly List<Button> _protagonistButtons = new();
     private bool _protagonistPageVisible;
 
+    // ---- the collision overlay (DEBUG_MODE.md §13) ----
+    private CollisionOverlay _collisions;
+
+    /// <summary>The colliders drawn over the scene on show, or null: DBG is off, the debug layer is hidden
+    /// (a capture tool's "the frames are of the game"), or there is no scene. One node, added to the current
+    /// scene while DBG is on and freed when it goes off, so DBG off costs two tests a frame.</summary>
+    public CollisionOverlay Collisions => IsInstanceValid(_collisions) ? _collisions : null;
+
     // ---- layout constants ----
     private const float BtnW = 56f;
     private const float BtnH = 44f;
@@ -317,6 +325,7 @@ public partial class DebugManager : CanvasLayer
     {
         // Reposition on every frame so buttons keep hugging the right edge after resize.
         RepositionButtons();
+        UpdateCollisionOverlay();       // with DBG off and no overlay: two tests, no engine call
 
         // TEST reads SETUP during a test fight (it goes back to the setup), and its note fades.
         RunState run = RunState.Instance;
@@ -413,6 +422,26 @@ public partial class DebugManager : CanvasLayer
         if (!Enabled) _testNote.Visible = false;
         if (Enabled) LogSystem("Debug mode ON");
         else if (_protagonistPageVisible) ToggleProtagonistPage();   // force-close on debug OFF
+        if (!Enabled) UpdateCollisionOverlay();     // off: its list empties now (on: the next frame adds it)
+    }
+
+    /// <summary>Keeps one <see cref="CollisionOverlay"/> over the scene on show while DBG is on and this
+    /// layer is visible, and none otherwise. A scene change frees the overlay with its scene; the next
+    /// frame makes one for the new scene. Removing empties its list at once; the node goes at the
+    /// frame's end, so this is safe to call from anywhere (a button, a check, a scene being built).</summary>
+    private void UpdateCollisionOverlay()
+    {
+        if (_collisions != null && !IsInstanceValid(_collisions)) _collisions = null;     // its scene went
+        Node scene = Enabled && Visible ? GetTree().CurrentScene : null;
+        if (_collisions != null && (scene == null || _collisions.GetParent() != scene))
+        {
+            _collisions.Clear();
+            _collisions.QueueFree();
+            _collisions = null;
+        }
+        if (scene == null || _collisions != null || !scene.IsNodeReady()) return;
+        _collisions = new CollisionOverlay { Name = "DbgCollisionOverlay" };
+        scene.AddChild(_collisions);
     }
 
     /// <summary>Scenes a run is played in: Testing does not open there (it would replace the run's

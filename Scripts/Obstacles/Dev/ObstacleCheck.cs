@@ -794,9 +794,27 @@ public partial class ObstacleCheck : Node
         Expect(dragon.Step == 0 && Mathf.Abs(dragon.RestLeft - dragon.RestSec) < 0.05f,
             $"dragon: struck to its leftmost it rests {dragon.RestLeft:0.0} s; its kind says {dragon.RestSec}");
         int own = dragon.OwnSteps;
+
+        // Struck again while it is stopped, from either side, it does not turn and its rest starts again
+        // (the owner, 2026-12-13: "Hits restart the 10 s"): it stays held for as long as it is struck.
+        int restarts = dragon.RestRestarts;
+        await Seconds(dragon.RestSec * 0.6f);
+        dragon.Targets[0].TakeHit(blow, west);
+        Expect(dragon.Step == 0 && Mathf.Abs(dragon.RestLeft - dragon.RestSec) < 0.05f && dragon.RestRestarts == restarts + 1,
+            $"dragon: a blow from its left while it is stopped must not turn it, and must start its rest again (step {dragon.Step}, {dragon.RestLeft:0.0} s of rest left)");
+        await Seconds(dragon.RestSec * 0.6f);
+        dragon.Targets[dragon.Targets.Count - 1].TakeHit(blow, east);
+        Expect(dragon.Step == 0 && Mathf.Abs(dragon.RestLeft - dragon.RestSec) < 0.05f && dragon.RestRestarts == restarts + 2 && dragon.OwnSteps == own,
+            $"dragon: a blow from its right while it is stopped starts its rest again too; 1.2 rests on, it has not moved (step {dragon.Step}, {dragon.RestLeft:0.0} s left, {dragon.OwnSteps - own} own steps)");
+
         await Seconds(dragon.RestSec - 0.5f);
         Expect(dragon.Step == 0 && dragon.OwnSteps == own, $"dragon: it does not move in its rest (step {dragon.Step} after {dragon.RestSec - 0.5f} s)");
-        await Seconds(0.5f + dragon.StepSec + 0.2f);
+        // Its rest over and its clock not yet round: a blow that would push it past its leftmost stops it again.
+        await Seconds(0.5f + dragon.StepSec * 0.5f);
+        Expect(dragon.Step == 0 && dragon.RestLeft <= 0f, $"dragon: premise — half a step after its rest it still lies at its leftmost, at rest no longer (step {dragon.Step}, {dragon.RestLeft:0.0} s)");
+        dragon.Targets[0].TakeHit(blow, east);
+        Expect(dragon.Step == 0 && Mathf.Abs(dragon.RestLeft - dragon.RestSec) < 0.05f, $"dragon: struck from its right at its leftmost it stops again ({dragon.RestLeft:0.0} s of rest)");
+        await Seconds(dragon.RestSec + dragon.StepSec + 0.2f);
         Expect(dragon.Step == 1, $"dragon: its rest over, its clock moves it again (step {dragon.Step})");
 
         // At its rightmost it stays, and pours: its jaws are a source of the map's liquids (Liquids.gdd §7).
@@ -805,6 +823,11 @@ public partial class ObstacleCheck : Node
         await Seconds(dragon.StepSec * (dragon.Steps - 1) + 0.3f);
         Expect(dragon.Step == dragon.Steps && dragon.Pouring && pours == 1 && dragon.Liquids != null && dragon.Liquids.SourceOn(dragon.Source),
             $"dragon: at its rightmost it pours (step {dragon.Step} of {dragon.Steps}, {pours} pour)");
+        // What can be struck is the tail that is drawn (the owner, 2026-12-13: "The dragon's tail's hitbox is
+        // too small"): here, in the pose it is painted in, its circles lie over its picture.
+        await Seconds(dragon.TurnSec + 0.1f);
+        float covered = TailCoveredShare(dragon);
+        Expect(covered >= 0.97f, $"dragon: its hit circles cover {covered:P1} of its tail's picture; a blow on any part of the tail that is drawn must land (97 % or more; a row down its middle covered 82 %)");
         own = dragon.OwnSteps;
         await Seconds(dragon.StepSec * 2f);
         Expect(dragon.Step == dragon.Steps && dragon.OwnSteps == own && dragon.Pouring, "dragon: it stays at its rightmost, pouring");
@@ -818,13 +841,52 @@ public partial class ObstacleCheck : Node
         await Seconds(dragon.StepSec + 0.2f);
         Expect(dragon.Pouring && pours == 2, $"dragon: one step later it pours again ({pours} pours)");
         GD.Print($"  obstacle dragon        {dragon.Steps} steps of {dragon.StepDeg}°, one every {dragon.StepSec} s · a blow turns it a step away from the striker · " +
-                 $"{dragon.RestSec} s of rest at its leftmost · it pours at its rightmost ({pours} pours, {stops} stop)");
+                 $"{dragon.RestSec} s of rest at its leftmost, started again by every blow while it lasts · its circles cover {covered:P1} of its tail's picture · it pours at its rightmost ({pours} pours, {stops} stop)");
         world.QueueFree();
         hazards.QueueFree();
         await Ticks(2);
     }
 
     // ── 9. The tree ──────────────────────────────────────────────────────────────────────
+
+    /// <summary>How much of the tail's picture its hit circles cover, in the pose it is painted in (the tail's
+    /// part is drawn with its pivot on the hub, a picture's pixel a world pixel). Read from the picture's own
+    /// file: a headless run has no renderer to ask.</summary>
+    private static float TailCoveredShare(LavaDragonBehaviour dragon)
+    {
+        string sprite = null;
+        Vector2 pivot = default;
+        using (var kind = System.Text.Json.JsonDocument.Parse(FileAccess.GetFileAsString("res://Assets/Objects/KingdomOfHorror/lava_dragon.object.json")))
+        {
+            foreach (System.Text.Json.JsonElement part in kind.RootElement.GetProperty("parts").EnumerateArray())
+            {
+                if (part.GetProperty("name").GetString() != "tail") continue;
+                System.Text.Json.JsonElement art = part.GetProperty("art");
+                sprite = art.GetProperty("sprite").GetString();
+                pivot = new Vector2(art.GetProperty("pivot")[0].GetSingle(), art.GetProperty("pivot")[1].GetSingle());
+            }
+        }
+        if (sprite == null) return 0f;
+        Image picture = Image.LoadFromFile(ProjectSettings.GlobalizePath(sprite));
+        if (picture == null || picture.IsEmpty()) return 0f;
+        int seen = 0, inside = 0;
+        for (int y = 0; y < picture.GetHeight(); y += 2)
+        {
+            for (int x = 0; x < picture.GetWidth(); x += 2)
+            {
+                if (picture.GetPixel(x, y).A < 0.16f) continue;
+                seen++;
+                Vector2 at = dragon.Hub + new Vector2(x, y) - pivot;
+                foreach (DragonTailTarget target in dragon.Targets)
+                {
+                    if (target.GlobalPosition.DistanceTo(at) > target.HitRadius) continue;
+                    inside++;
+                    break;
+                }
+            }
+        }
+        return seen == 0 ? 0f : (float)inside / seen;
+    }
 
     private async Task ProbeTree()
     {

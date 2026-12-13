@@ -53,7 +53,12 @@ live in `Migration.md` (see §0 for the delivered prototype).
   `res://Scenes/Testing/TestingCheck.tscn`; for a story (`StoryTable`, `Data/Balance/Stories`), the ship a run
   starts on, the map's landing, the new-game bubble, what a save holds of a fight (`CheckpointBeforeFight`, the
   arena's pause menu) or the VOID's rule for a function node also the start check,
-  `res://Scenes/Run/GameStartCheck.tscn`; for numeric files (`Data/Balance`), a kit's numbers or a
+  `res://Scenes/Run/GameStartCheck.tscn`; for a fighter's movement or jump (`CharacterController`'s tick,
+  `CharacterController.MoveFeel.cs`, a controls source, the jump and tolerance numbers of `Shared/Fighter.json`) also
+  the move-feel check, `res://Scenes/Dev/MoveFeelCheck.tscn`; for the seagull, its spawn heights or
+  `BaseFoe.FieldBounds` also the seagull check, `res://Scenes/Foes/SeagullCheck.tscn`; for the DBG collision overlay,
+  the collider colours' table or how a map's colliders are built or tagged also the overlay check,
+  `res://Scenes/Dev/CollisionOverlayCheck.tscn`; for numeric files (`Data/Balance`), a kit's numbers or a
   body's `NumbersPath` also the balance check, `res://Scenes/Data/BalanceCheck.tscn`, and the numbers
   probe before and after a move, `res://Scenes/Dev/NumbersProbe.tscn`, whose two outputs must match; for
   the dictionary's entries (`Data/Dictionary`), a registry it covers, a numeric file or the viewer also the

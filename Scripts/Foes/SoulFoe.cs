@@ -182,14 +182,7 @@ public partial class SoulFoe : BaseFoe
     // ── The map's edge ────────────────────────────────────────────────────────────────
     /// <summary>The space it may not leave: the sub-realm it is in, else the battlefield; none in a
     /// scene with no realm spaces (a bare check stage).</summary>
-    private Rect2? Bounds()
-    {
-        RealmInstance realm = Realm.Of(this);
-        if (realm != null) return realm.Space.Bounds;
-        if (GetTree().GetFirstNodeInGroup(Realm.SpacesGroup) is IRealmSpaces spaces && spaces.MainBounds.Size != Vector2.Zero)
-            return spaces.MainBounds;
-        return null;
-    }
+    private Rect2? Bounds() => FieldBounds();
 
     /// <summary>A point moved inside the bounds, its whole body on the map.</summary>
     private Vector2 Inside(Vector2 point)

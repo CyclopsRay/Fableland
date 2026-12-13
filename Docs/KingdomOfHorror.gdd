@@ -265,6 +265,8 @@ back).
 |---|---|---|
 | Its clock | one step clockwise every **1 s** of the fight | the owner's |
 | Struck to its leftmost | it stops there **10 s**, then its clock moves it again | the owner's |
+| Struck again while it is stopped | it does not turn, from either side: **the 10 s start again**, so it stays held for as long as it is struck (`blow.restartsRest`). A blow from its right at its leftmost, its rest over, stops it again | the owner's, 2026-12-13: "Hits restart the 10 s" (until v0.22.0 a blow from the right did nothing there, and one from the left turned the stopped tail a step) |
+| What a blow lands on | its hub (1.2 m) and six circles laid over the tail's picture (`tailCellsAt` of the kind: along its line, to its side, radius), turning with it: **99.6 %** of the tail that is drawn | the owner's, 2026-12-13: "The dragon's tail's hitbox is too small" (a row of three circles down its middle covered 82 %: the tail curls and its tip stands to one side) |
 | A blow | one step away from the striker: from the left of its hub, a step right; from the right, a step left | the owner's |
 | Steps, and a step's turn | **8** steps of **13°** (104° in all: 8 s from its leftmost to the pour) | mine, to tune: the owner gave a step's time, not their count |
 | Blows that count | one attack counts once however many parts of the tail it covers; two steps by blows are at least 0.15 s apart | mine |

@@ -166,6 +166,7 @@ The aerial harasser. No gravity, momentum-based movement, zoning tools.
 | Contact damage | yes, at its ATK, every 0.9 s — on since v0.6.5 (the first design had none) — but **not while it dashes**, so the dash's own hit lands (v0.12.4; TBD #39) |
 | Hit radius | 20 px |
 | External damping | 600 px/s² |
+| Stopped by | **solid ground only** — no bird, crab or fighter blocks or pushes it, and it flies through one-way platforms (see Turning round) |
 
 ### Passive — Flight
 
@@ -178,14 +179,77 @@ The aerial harasser. No gravity, momentum-based movement, zoning tools.
 
 ### Patrol
 
-Flies at a fixed height until it reaches **100 m** (3200 px) from its spawn point, then
-turns around and flies back. Height is set at spawn (configurable, default ~3–5 m above
-ground).
+Flies at a height of its own until it passes **100 m** from its spawn point, meets an obstacle
+or comes to the map's edge; there it turns round and flies back (see Turning round).
+
+**Its height** (2026-12-13). The owner: *"The current birds should be spawned at different height,
+and they shouldn't collide with each other."* Every gull keeps the height it is spawned at, and no
+two are given the same one (`SeagullSky`; the numbers are `Foes/Seagull.json` → `spawn`):
+
+| Number | Value | What it is |
+|---|---|---|
+| `minHeightM` – `maxHeightM` | **3 – 8 m** over its nest | the band, with open sky over the nest *(mine; the owner's to change — it was a whole 3, 4 or 5 m)* |
+| `apartM` | **2 m** | a new gull's height is at least this far from the height of every gull already flying — a gull's drawn height, wings up, so two that far apart do not overlap *(mine; the owner's to change)* |
+| `clearanceM` | **1 m** | the air its centre keeps under a ceiling and under the map's top — half its drawn height, so a gull under the map's top is whole on the screen *(mine; the owner's to change)* |
+
+- **Anywhere in the band**, each height as likely as another: not three lines.
+- **Apart, where the band allows.** Each gull already flying shuts 2 m either side of its own height
+  (its patrol height in the world, whichever nest it came from); the new gull's height is drawn in what
+  is left. Two gulls are always 2 m apart. When nothing is left, the new gull takes the height of the
+  band farthest from them all: a third gull is never nearer than 1.25 m to the other two (a quarter of
+  the band), and however many fly, no two share a height.
+- **Under a ceiling or the map's top the band slides down**, keeping 1 m under it, as far as its foot
+  stays 3 m over the ground under the nest; past that it is cut short, and a band with no room is one
+  height. So a nest **in the sky** (the Vanilla Kingdom's, `VanillaKingdomMaps.gdd` §2.1) has its
+  gulls around it — Sunset Beach's fly 1 to 6 m under the map's top — and a nest **on the ground**
+  never has a gull lower than 3 m over that ground. *(Before, a gull was put a whole 3, 4 or 5 m over
+  its nest whatever was there: Sunset Beach's nests are 4 m under the map's top, so its gulls flew a
+  metre under the top, on it, or a metre above the map — three lines, one of them off the map.)*
+- **No gull is put down over another** *(mine; the owner's to change)*. Gulls of one level fly at one
+  speed, so two put down in one spot flying the same way would stay one drawn over the other for good
+  — and a wave arrives in one frame. Where another gull is at the new gull's place, nearer than 2 m
+  both across and in height, the new gull starts beside it: 2 m to one side, 2 m to the other, 4 m …
+  up to 8 m, at the first place that is clear of every gull, on the map and in free air. Put down
+  beside each other, they stay beside each other. (Two that fly opposite ways still cross: they pass
+  through each other.)
+- **One draw decides it**, and it is the draw the spawner always made for a gull's height: a seed
+  deals the same foes at the same nests as it did (`SeagullCheck` holds three seeds to a recording made
+  before the change).
 
 ### Aggro (level 2+)
 
 When the player is detected (see Sight), accelerates horizontally toward the player's
 X position. Vertical position is maintained (the seagull doesn't dive during basic aggro).
+Stopped on its way, it turns round (see Turning round).
+
+### Turning round (2026-12-13)
+
+The owner: *"They should be able to turn around when they touch the edge of the map or any
+obstacles."*
+
+- **What stops a gull's flight across:** solid ground that faces it — a wall, a block in the air, a
+  vine, ground that rises (anything steeper than about 1 in 10) — and the **map's edge**, whether the
+  map is sealed there or open. A level floor or ceiling does not: a gull flies along those. Nothing
+  else stops it: not a bird, not a crab, not a fighter, not a one-way platform.
+- **Patrolling**, it turns round there, and what stopped it took the speed it had into it: it flies
+  away from the next tick; it does not press on it.
+- **Chasing**, the same — and it then flies the other way for `flight.turnAwaySec` **1.5 s** *(mine;
+  the owner's to change)* before it steers at the player's X again. (Steering straight back would
+  press it on the obstacle at once.) A player behind a wall has a gull pacing before the wall.
+- **A dive ends at the first solid thing it touches** *(mine; the owner's to change)*: it no longer
+  grinds along it for the rest of its 0.5 s. Off a wall, rising ground or the map's edge the gull turns
+  round, and flies away as after any turn; off level ground it flies on the way it was going. Either
+  way it climbs back to its own height. It still dives through one-way platforms, and its blow still
+  lands before it reaches the ground a player stands on.
+- **The poop** is unchanged: dropped where the gull is, it falls and puddles on the first surface.
+- **Its reach** turns it as it *passes* 100 m from its spawn, not for as long as it is beyond: beyond
+  its reach with a wall on its way home, it turns at the wall like anywhere else.
+- **The stated times** (`SeagullCheck`): within **0.15 s** of touching what stops it, a gull flies
+  away at a quarter of its speed or more; patrolling or chasing, it is never under a tenth of its
+  speed for longer than **0.1 s** (the second it shows red before a dive is its own).
+- **Not changed:** a soft volume (a cloud, a tree's crown) slows a gull that flies through it, as it
+  slows every foe; and a gull holds to its own height, so one that dived under an overhang flies along
+  its underside until it can rise.
 
 ### Sight (level 2–3)
 
@@ -217,7 +281,8 @@ When **aggro'd**: the seagull **stops moving for 1 s** and **turns red** (telegr
 then **dashes 15 m** (480 px) **at 30 m/s** (0.5 s) toward the player's position at the
 start of the telegraph — **aimed in both axes** in the code since v0.5.0 (the first design said
 horizontal; at its patrol height of 3–5 m a level dash would pass over a grounded player). **Pierces through** the player (does not stop on contact). Deals
-**50 base damage** on contact during the dash.
+**50 base damage** on contact during the dash. The dive **ends at the first solid thing it touches**
+(2026-12-13, Turning round): a wall, the ground under the player, the map's edge.
 
 Damage: 50 base (× ATK multiplier from foe level).
 
@@ -980,6 +1045,15 @@ weighted choice. The selected marker is the foe's nest/spawn origin; map-defined
 - **(v0.3.7) Seagull dash speed fixed at 30 m/s** (15 m in 0.5 s, after the 1 s red
   telegraph). Note the 100 m patrol turnaround exceeds the ~62 m standard arena — a
   patrolling gull effectively wall-turns.
+- **(2026-12-13, the owner's "birds") Gulls at heights of their own, and turning round** (§4, Patrol
+  and Turning round). The owner's: different heights; no bird against bird; turn round at the map's
+  edge and at any obstacle. Mine, the owner's to change: the band (3–8 m), the gap (2 m), the
+  clearance (1 m); that the band slides down under a ceiling or the map's top rather than being
+  cut; that a gull whose place is taken starts beside it; the chase's 1.5 s away; that a dive ends
+  at the first solid thing it touches. Left as it was,
+  the owner's to judge: on the Vanilla Kingdom's maps the gull nests are 10–30 m up ("cloud height"
+  in the map builder), so their gulls still fly far over a fighter on the ground and seldom see one;
+  bringing them down is a nest height per map, not a foe rule.
 - **(v0.3.7) Evolution HP formula canonized:** ratio-preserved, then +30% of new max,
   capped at new max (see §5).
 - **(v0.3.7) WonderPage → wonder core.** The loot hook drops the run currency; the old

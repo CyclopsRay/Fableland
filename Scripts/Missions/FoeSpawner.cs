@@ -8,7 +8,8 @@ namespace Fableland.Missions;
 /// ticked by it; a mission configures it (on/off, cap, wave spawns). All randomness flows
 /// from a deterministic sub-stream, and every spawned foe is handed a seeded
 /// <see cref="RandomNumberGenerator"/> derived from it (C2). Crabs get their BabyCrabScene
-/// injected (C3, cyclic-resource caveat); seagulls spawn a few metres up (C1); a soul, the third
+/// injected (C3, cyclic-resource caveat); seagulls spawn a few metres up, each at a height of its
+/// own (C1, <see cref="SeagullSky"/>); a soul, the third
 /// kind (KingdomOfHorror.gdd §7.1), appears at any enemy marker, which becomes its haunt.
 /// </summary>
 public sealed class FoeSpawner
@@ -176,7 +177,7 @@ public sealed class FoeSpawner
         var foe = _arena.SeagullScene.Instantiate<SeagullFoe>();
         SeedRng(foe);
         _arena.Entities.AddChild(foe);
-        foe.GlobalPosition = _arena.RandomFoeSpawn(_rng, aerial: true);   // C1: 3–5 m up
+        foe.GlobalPosition = _arena.RandomFoeSpawn(_rng, aerial: true, placing: foe);   // C1: at a height of its own
         foe.Init(level);
         return foe;
     }

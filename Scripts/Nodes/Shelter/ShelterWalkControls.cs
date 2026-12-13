@@ -31,4 +31,7 @@ public sealed class ShelterWalkControls : ICharacterControls
     public Vector2 AimPoint(Node2D body) => body.GlobalPosition + new Vector2(Units.Px(2f), 0f);
 
     public float FacingHint => Frozen ? 0f : _source.FacingHint;
+
+    /// <summary>A walker's jump follows the hold exactly as its source's does in a fight.</summary>
+    public bool ReleaseCutsJump => _source.ReleaseCutsJump;
 }

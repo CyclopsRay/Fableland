@@ -24,9 +24,9 @@
       "KH",
       "TF"
     ],
-    "altitude": "In the air, high in the map, flying a long patrol at a fixed height."
+    "altitude": "In the air, high in the map, each gull flying a long patrol at a height of its own."
   },
-  "behaviour": "Flies back and forth along a long patrol. When it sees you it follows your position across the sky, keeping its height, and hurts on contact except while it dashes.",
+  "behaviour": "Flies back and forth along a long patrol, turning round at a wall, at rising ground and at the map's edge. No two gulls fly at the same height, and they pass through each other. When it sees you it follows your position across the sky, keeping its height, and hurts on contact except while it dashes.",
   "abilities": [
     {
       "slot": "passive",
@@ -81,7 +81,7 @@
       "input": null,
       "name": "Dash",
       "status": "",
-      "description": "It stops and turns red for {skill2.telegraphSec}, then dashes straight through you at {skill2.speedMps} toward where you were.",
+      "description": "It stops and turns red for {skill2.telegraphSec}, then dashes straight through you at {skill2.speedMps} toward where you were. The dive ends at the first solid thing it touches.",
       "parts": [],
       "lore": "",
       "labels": [],

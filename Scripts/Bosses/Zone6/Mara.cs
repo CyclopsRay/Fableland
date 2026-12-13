@@ -552,7 +552,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         ChargeHits(GlobalPosition, N.Realms.Animals.Charge.Damage, _charged, image: false);
         foreach (MaraImage image in LiveImages())
             if (_imageCharged.TryGetValue(image, out HashSet<ulong> hit)) ChargeHits(image.GlobalPosition, N.Realms.Animals.Charge.Damage * N.Realms.Animals.Images.DamageShare, hit, image: true);
-        if (_chargeLeft <= 0f || (IsOnWall() && _chargeLeft < N.Realms.Animals.Charge.DurationSec - N.Realms.Animals.Charge.WallGraceSec)) EndCharge();
+        if (_chargeLeft <= 0f || (BlockedByWall && _chargeLeft < N.Realms.Animals.Charge.DurationSec - N.Realms.Animals.Charge.WallGraceSec)) EndCharge();
     }
 
     private void ChargeHits(Vector2 origin, float damage, HashSet<ulong> already, bool image)

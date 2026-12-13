@@ -564,17 +564,18 @@ public partial class BossFightCheck : Node
         Expect(upSpeed > runSpeed * 0.6f && upSpeed < runSpeed * 0.97f,
             $"walking a slope: uphill it covered {M(upSpeed)} m/s across against {M(runSpeed)} on the flat; a 1:2 climb should cost some speed, not most of it");
 
-        // A jump from the slope is still the standard jump.
+        // A jump from the slope is still the standard jump. The key is held to its top: this
+        // walker reads the player's own keys, whose tap is the low jump (Gameplay.gdd §A.2.4).
         await Ticks(20);
         float startY = walker.GlobalPosition.Y, apex = startY;
         Input.ActionPress("jump");
         await Ticks(1);
-        Input.ActionRelease("jump");
         for (int i = 0; i < 70; i++)
         {
             await Ticks(1);
             apex = Mathf.Min(apex, walker.GlobalPosition.Y);
         }
+        Input.ActionRelease("jump");
         float jump = startY - apex;
         Expect(Mathf.Abs(jump - Units.Px(8f)) < Units.Px(0.6f), $"walking a slope: a jump from the slope rose {M(jump)} m; the standard jump is 8 m");
 

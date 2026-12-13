@@ -32,6 +32,18 @@ public sealed class BodyNumbers : IValidated
     public required float JumpCooldownSec { get; init; }
     /// <summary>The grace after leaving a surface in which a jump still counts as from it.</summary>
     public required float CoyoteTimeSec { get; init; }
+    /// <summary>Jump height by hold (Gameplay.gdd §A.2.4): how high a bare tap of Jump tops out, as a
+    /// share of the full jump a held button gives (0.6). 1 = letting go changes nothing.</summary>
+    public required float JumpTapHeightShare { get; init; }
+    /// <summary>How hard letting go may brake a rise, in gravities (4): the softening. Above the tap's
+    /// height the rise ends as fast as this allows and no faster, so nothing stops dead in the air.</summary>
+    public required float JumpReleaseBrakeMult { get; init; }
+    /// <summary>Tolerance (Gameplay.gdd §A.2.4): a lip in the ground no higher than this does not stop a
+    /// body moving into it: it is lifted over (0.125 m).</summary>
+    public required float LipToleranceM { get; init; }
+    /// <summary>A ceiling corner that overlaps a rising body by no more than this, sideways, nudges it
+    /// aside instead of ending its rise (0.2 m).</summary>
+    public required float CeilingCornerToleranceM { get; init; }
     /// <summary>How fast the fighter reaches the speed it wants, on the ground and in the air.</summary>
     public required float GroundAccelMps2 { get; init; }
     public required float AirAccelMps2 { get; init; }
@@ -53,6 +65,12 @@ public sealed class BodyNumbers : IValidated
         if (MaxJumps < 0) yield return $"body.maxJumps {MaxJumps} must not be negative";
         if (GroundAccelMps2 <= 0f || AirAccelMps2 <= 0f) yield return "body: the accelerations must be above 0";
         if (UltChargeMax <= 0f) yield return $"body.ultChargeMax {UltChargeMax} must be above 0";
+        if (JumpTapHeightShare <= 0f || JumpTapHeightShare > 1f) yield return $"body.jumpTapHeightShare {JumpTapHeightShare} must be in (0, 1]";
+        if (JumpReleaseBrakeMult < 1f) yield return $"body.jumpReleaseBrakeMult {JumpReleaseBrakeMult} must be at least 1 (gravity itself)";
+        // A step taller than the floor snap (Units.FloorSnapPx, 0.375 m) would leave the body in the air over
+        // the ground it stepped from; a nudge of half a body's width (0.75 m) would be a teleport.
+        if (LipToleranceM < 0f || LipToleranceM > 0.375f) yield return $"body.lipToleranceM {LipToleranceM} must be in [0, 0.375]";
+        if (CeilingCornerToleranceM < 0f || CeilingCornerToleranceM > 0.5f) yield return $"body.ceilingCornerToleranceM {CeilingCornerToleranceM} must be in [0, 0.5]";
     }
 }
 

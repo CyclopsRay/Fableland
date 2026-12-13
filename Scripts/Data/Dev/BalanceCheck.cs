@@ -63,7 +63,8 @@ public partial class BalanceCheck : Node
 
     private const string Body = """
         "body": { "hp": 100, "lives": 3, "moveSpeedMps": 10, "maxJumps": 2, "jumpCooldownSec": 0.3,
-          "coyoteTimeSec": 0.2, "groundAccelMps2": 100, "airAccelMps2": 59.375, "groundFrictionMps2": 93.75,
+          "coyoteTimeSec": 0.2, "jumpTapHeightShare": 0.6, "jumpReleaseBrakeMult": 4, "lipToleranceM": 0.125,
+          "ceilingCornerToleranceM": 0.2, "groundAccelMps2": 100, "airAccelMps2": 59.375, "groundFrictionMps2": 93.75,
           "airFrictionMps2": 21.875, "externalDampingMps2": 28.125, "ultChargeMax": 1500,
           "ultChargePerDamageDealt": 1, "ultChargePerDamageTaken": 2 }
         """;

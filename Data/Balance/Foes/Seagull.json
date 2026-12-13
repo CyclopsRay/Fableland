@@ -27,10 +27,20 @@
       "coneDeg": 120
     }
   },
+  "spawn": {
+    "_about": "Where a new gull flies (FOES.gdd §4, Patrol): at its own height over its nest, drawn in this band and kept apartM from the height of every gull already flying, where the band allows. Under a ceiling or the map's top the band slides down to keep clearanceM of air over the gull's centre, as far as its foot stays minHeightM over the ground under the nest. A gull whose place is taken (another gull nearer than apartM across and in height) starts apartM beside it.",
+    "minHeightM": 3,
+    "maxHeightM": 8,
+    "apartM": 2,
+    "clearanceM": 1,
+    "_note": "apartM is a gull's drawn size, wings up (its picture is 2 m across and tall): two gulls that far apart do not overlap. clearanceM is half of it: a gull under the map's top is whole on the screen."
+  },
   "flight": {
     "turnAccelDivisor": 3,
     "patrolReachM": 100,
-    "heightReturnPerSec": 6
+    "heightReturnPerSec": 6,
+    "turnAwaySec": 1.5,
+    "_note": "turnAwaySec: chasing, a gull that touched an obstacle or the map's edge flies the other way this long before it steers at the player again (FOES.gdd §4, Turning round)."
   },
   "skill1": {
     "_about": "The poop: falls, hurts on a direct hit, and leaves a puddle that hurts the same.",

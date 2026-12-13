@@ -48,6 +48,8 @@ public sealed class DragonTailNumbers
 public sealed class DragonBlowNumbers
 {
     public required float GapSec { get; init; }
+    /// <summary>Stopped at its leftmost, a blow does not turn the tail: it starts its rest again.</summary>
+    public required bool RestartsRest { get; init; }
 }
 
 /// <summary>The pour (Liquids.gdd §7): which liquid, how much a second, and how it leaves the jaws.</summary>

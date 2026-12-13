@@ -166,8 +166,14 @@ def P(name, fit, family=None):                         # a plant that is picture
 # file's, `Data/Balance/Obstacles/LavaDragon.json`. Here are only the measures of ITS ART that the behaviour
 # needs: which way the painted tail points from its hub, how long it is and where a blow lands on it, and the
 # fall's picture.
+# `tailCellsAt` (v0.22.1; the owner, 2026-12-13: "The dragon's tail's hitbox is too small"): the circles a blow
+# lands on, fitted to the tail's picture — [along its line from the hub, to its side (a quarter turn clockwise
+# of the line: positive), radius], in metres. They cover 99.6 % of `lava_dragon_tail.png`; the old row of
+# `tailCells` circles of `tailRadiusM` down the middle covered 82 % (the tail curls, and its tip stands to one
+# side). The row stays as what a kind without the list gets.
 DRAGON = {"type": "lavaDragon",
           "axisDeg": -74.0, "tailLengthM": 5.0, "tailRadiusM": 1.1, "tailCells": 3, "hubRadiusM": 1.2,
+          "tailCellsAt": [[0.0, 0.0, 1.45], [1.2, -0.1, 1.5], [2.3, 0.0, 1.3], [3.4, 0.1, 1.15], [4.4, -0.6, 1.5], [5.0, -1.6, 1.25]],
           "fallSprite": "res://Assets/Sprites/Tiles/KingdomOfHorror/Backdrop/Castle/khc_lavafall.png", "fallWidthM": 2.0}
 DRAGON_PORTRAIT = ROOT / "Assets" / "Sprites" / "Obstacles" / "LavaDragon" / "lava_dragon.png"
 

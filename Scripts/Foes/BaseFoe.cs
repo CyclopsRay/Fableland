@@ -399,6 +399,19 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     /// foe (so GlobalPosition is final). Override to capture spawn-relative anchors.</summary>
     protected virtual void OnSpawnPlaced() { }
 
+    /// <summary>The space a foe that keeps to the map may not leave (the soul, the seagull): the
+    /// sub-realm it is in, else the battlefield; none in a scene with no realm spaces (a bare check
+    /// stage).</summary>
+    protected Rect2? FieldBounds()
+    {
+        Fableland.Realms.RealmInstance realm = Fableland.Realms.Realm.Of(this);
+        if (realm != null) return realm.Space.Bounds;
+        if (GetTree().GetFirstNodeInGroup(Fableland.Realms.Realm.SpacesGroup) is Fableland.Realms.IRealmSpaces spaces
+            && spaces.MainBounds.Size != Vector2.Zero)
+            return spaces.MainBounds;
+        return null;
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         if (!_initialized || _dead) return;      // guard un-Init'd first frame (caveat)
