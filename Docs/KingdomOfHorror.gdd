@@ -267,8 +267,13 @@ The same obstacle with a tree's body: **tall from the start** (it does not grow;
 the way, its crown is only picture), **180 health**, **20 s of rest**, then it rises again over 5 s. Its pumpkins hang
 in its crown. It is the destroyable tree the old Dark Wood brief asked for (TBD #25). **Rising again it is a platform**
 like a growing vine (§5.2): it carries a fighter from its root up its trunk, 8 m in its 5 s, and at its full height it
-strikes them. Cut the gate, wait out its rest, ride it: in the Hollow Yard that is the way from the dais to the
-dragon's wall.
+strikes them. Cut the gate, wait out its rest, ride it: in the Hollow Yard that is the way from the dais toward the
+dragon's wall (it sets a fighter 9 m up; the wall's walk is a jump over that, at h 13.4 since 2026-12-14).
+**Where a tree stands.** A tree is 8 m and a jump's feet rise 8.27 m, so a tree that must be cut stands a metre up. In
+the Hollow Yard it stands on a bed of its own roots (`kh.tree_root_bed`, `KingdomOfHorrorMaps.gdd` §3b): its roots come
+down onto the paving and a liquid runs round its foot. *(On the three other maps it still stands on a mound two cells
+wide, narrower than its painted roots, which hang in the air either side: the same look the owner corrected in the
+yard. Not asked there; the bed is a kind any map can lay.)*
 
 ### 5.4 Skill 1 — Fruit (level 4+)
 A vine that has stood **uncut for 10 s** grows a pumpkin on its body. The pumpkin **ripens for 3 s in plain sight**; cut
@@ -340,8 +345,9 @@ back).
 - **Its lava is a liquid (v0.18, `Docs/Liquids.gdd`).** While the dragon pours, its jaws (`attach:spout`) are a source
   of the map's liquids. The stream is gameplay particles: it burns at today's lava rate in proportion to the particles
   on a body, and it carries the body along. It falls into the east channel, fills it, spills west across the dais
-  (over the tree's roots) into the west channel, then floods the lower floor to a cap 0.6 m over h 0: 26.8 s from the
-  first pour at 3 m²/s. A pool is a soft volume that a fighter wades in and burns in. Struck back, the dragon stops
+  (level, past the tree's foot: `Liquids.gdd` §4.2) into the west channel, then floods the lower floor to a cap 0.6 m
+  over h 0, one sheet from bank to bank: 22.9 s from the first pour at 3 m²/s (26.8 s until 2026-12-14, when the dais
+  was made 16 m long and the channels narrower). A pool is a soft volume that a fighter wades in and burns in. Struck back, the dragon stops
   pouring and the pools drain, the floor first, at 1.5 m²/s. The pour's numbers are the dragon's numeric file, section
   `pour`: the liquid, `flowM2PerSec` 3, and how the lava leaves the jaws (`spoutMps` 2.5, `spoutDeg` 35); the lava's
   own numbers are `Data/Balance/Liquids/Lava.json`. The placeholder fall picture and its hazard column are gone; the
@@ -589,4 +595,5 @@ on seven worlds and wakes a save that holds HollowCastle.
 | 2026-12-10 | The Lava Dragon is a mechanism: its tail steps clockwise once a second, a blow turns it a step away, 10 s of rest at its leftmost, it pours at its rightmost; the lava's own work comes later (§5.7) | the owner: "这个龙我希望变成可交互内容，需要单独实现… 这个岩浆的功能先不管，先把机关龙实现就好" |
 | 2026-12-10 | The Hollow Yard is the map the owner drew: three background walls (a half at each edge), a dais under the middle one, six collect points | the owner's sketch; "庭院这个地图就改成三个这样的背景墙吧，左右分别是半个… 这个背景只有上面是可以踩人的，中间不会挡人" |
 | 2026-12-13 | The haunted vine is several plants of different heights, each with its own pictures, growth and specifications; none is one picture turned this way and that; the small one is a haunted bush (§5.2a) | the owner: "生成几种高矮不同的haunted vine，以及对应的动画，不要用一个翻来覆去的做。小的可以是haunted bush，等等，不同规格各的" |
+| 2026-12-14 | The Hollow Yard: the tree stands on the ground (a bed of its own roots); nothing on the floor holds the lava back (the bed's body is an object's, not ground cells); the three walls are one height; the side walls stand on machinery too (§5.3, §5.7; `KingdomOfHorrorMaps.gdd` §3b; `Docs/_handoff/fix-yard.md`) | the owner, 2026-12-13: "中间的树没有在地上，然后地上似乎有什么东西会挡住岩浆的流动（当岩浆很高的时候）。另外中间的石柱比旁边的矮。旁边的下面也应该像中间的一样是机关。" |
 | 2026-12-13 | *Mine, to confirm:* four plants (bush 1–2 m, briar to 4 m, vine to 7 m, great vine to 12 m) and their names; the length decides the plant; the three new plants' numbers; a thick body is two different plants; a Vine Zone's mix where all fit, 3 : 3 : 4 : 2 to 4 trees | `Docs/_handoff/fix-vines.md`, read from the owner's words above |

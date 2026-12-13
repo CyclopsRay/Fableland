@@ -2,6 +2,13 @@
 
 Part of the `fableland-dev-tooling` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A cutter nobody runs rots — a caveat (v0.22.6, the `yard` agent of the `game-start` session: `Tools/realm_art/kh_objects.py castle`)
+
+- **`fableland-dev-tooling`: a cutter nobody runs rots.** Symptom: `kh_objects.py castle` died with `NameError:
+  BACKGROUND`: v0.17.28 moved the dragon's numbers out of the script and took the constant with them; the kit was not
+  cut again for two weeks. Rule: after editing a cutter, run it, and a re-cut of an unchanged sheet must leave `git
+  status` clean (it does: the castle kit's 36 objects came out byte for byte).
+
 ### Art exported again is not seen until it is imported (v0.21.0, the `dynamic-water` session)
 
 - **Symptom:** the dry-stone tier was made solid, exported, captured, and the capture showed the old one, sea-blue

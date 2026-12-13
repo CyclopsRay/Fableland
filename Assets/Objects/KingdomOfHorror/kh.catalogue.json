@@ -56,7 +56,6 @@
         "kh.stone_pier",
         "kh.balcony",
         "kh.dragon_viaduct",
-        "kh.dragon_dais",
         "kh.dragon_spout",
         "kh.dragon_mask",
         "kh.lava_cauldron",
@@ -65,6 +64,18 @@
         "kh.wall_torch",
         "kh.chain_hook",
         "kh.window"
+      ]
+    },
+    {
+      "id": "yard",
+      "name": "The Hollow Yard",
+      "maps": [
+        "H1"
+      ],
+      "kinds": [
+        "kh.dragon_dais",
+        "kh.yard_base",
+        "kh.tree_root_bed"
       ]
     },
     {
@@ -309,6 +320,14 @@
       "variants": [
         "kh.trip_root_b",
         "kh.trip_root_c"
+      ]
+    },
+    {
+      "id": "kh.yard_base",
+      "name": "Yard Base",
+      "variants": [
+        "kh.yard_base_west",
+        "kh.yard_base_east"
       ]
     }
   ]

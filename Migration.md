@@ -9,6 +9,33 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.6** — **The Hollow Yard rebuilt to the owner's four points** (2026-12-14; point 4 of the owner's brief of 2026-12-13, by a Fable agent
+  in its own worktree). The owner: "龙庭院地图 中间的树没有在地上，然后地上似乎有什么东西会挡住岩浆的流动（当岩浆很高的时候）。另外中间的石柱比旁边
+  的矮。旁边的下面也应该像中间的一样是机关。"
+  - **The tree stands on the ground.** It stood on a mound of two ground cells (2 m wide) while its painted roots are 5.9 m wide: 1.9 m of root
+    hung in the air either side. It now stands on a painted bed of its own roots (`kh.tree_root_bed`, 7 × 1.6 m) between the piers' feet. Only
+    the 2 × 1 m under the trunk is a body, so the trunk still tops out 9 m over the dais and the low road stays closed.
+  - **Nothing holds the lava back.** The same mound was the cause: two ground cells a metre high in a pool 0.6 m deep. The spill humped over
+    it and it stood dry in the flood (a liquid's terrain is the ground cells). The tree's foot is now an object's body, which a liquid does not
+    meet; the liquids' engine is untouched. The spill's sheet rests 0.02 m over the dais (1.02 m on the mound before).
+  - **The middle wall is as tall as the side ones.** It was the viaduct with 1.8 m of its feet cut off to fit a 12 m dais. The dais is now 16 m
+    (x 11–27, a new painting) and carries the whole viaduct: all three walks at h 13.41, no step.
+  - **Machinery under the side ones.** The two half walls stand on the halves of a second clockwork block (`kh.yard_base_west` / `_east`: a
+    flywheel running off the map's edge, an arch of pistons), in place of plain banks.
+  - **What moved with it:** the channels (`east_channel` x 27–34, 28 m²; `west_channel` x 8–11, 12 m²), so the flood comes sooner: the east
+    channel full 10.5 s after the first pour, the west 17.2 s, the cap 22.9 s (13.1 / 20.4 / 26.8 before), dry 44.5 s after the pour stops.
+    The west bank is 8 m: its crab nest and the claim point at the wall's foot moved half a metre. `Docs/Liquids.gdd` §4.2 and §8, both
+    Kingdom of Horror GDDs.
+  - **Art:** three GPT Image 2.5 pictures (the dais, the bases, the root bed; $0.19), each with the settled pictures attached, each accepted
+    on its first roll. Fixed beside it: `Tools/realm_art/kh_objects.py castle` had not run since v0.17.28 (a constant deleted by mistake).
+  - **Checks:** `LiquidCheck` 46 (was 42: no ground cell in the pool, the spill lifted by no step, the pool one box; its state hashes are now
+    all taken before the cap), `KhMapsCheck` 3550 (the walks of one family at one height; the tree's roots on ground or paint),
+    `MapContentCheck` 5128. **All 38 checks green.** Deliberate breaks: one for each new assertion. Caveats filed in
+    `fableland-liquids-shaders`, `fableland-maps`, `fableland-realm-art`, `fableland-dev-tooling`, `fableland-headless-checks`. Record and
+    before/after pictures: `Docs/_handoff/fix-yard.md`, `fix-yard/`.
+  - **For the owner to judge:** the look; the flood 4 s sooner (`pour.flowM2PerSec` 2.5 would give about 27 s again); the dais at 16 m of the
+    map's 42; the tree's metre of lift on its root bed; and **the other Kingdom of Horror maps' trees still stand on the same 2 m mound with
+    their roots in the air** (not touched: `kh.tree_root_bed` is a kind any map can lay, and KhMapsCheck's `Rooted` would hold it there).
 - **0.22.5** — **Bosses rest between attacks: a measure and a dial for a boss's wish to attack; BOSS PumpKing throws one head** (2026-12-14;
   point 6 of the owner's brief of 2026-12-13, "several new bugs", by an Opus agent in its own worktree). The owner: "BOSS的攻击欲望太强了。比如
   现在的pumpking，一直在攻击，都没有给人接近的机会。还有Pumpking还是一次丢一个南瓜吧，每次丢的时候可以有些许的eps角度。我们需要一个系统来衡量BOSS的

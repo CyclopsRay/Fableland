@@ -3,6 +3,7 @@ namespace Fableland.MapCreation.Dev;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Godot;
 using Fableland.Data;
@@ -19,7 +20,9 @@ using Fableland.MapCreation.Data;
 /// 2. <b>Each map</b>, read as the run reads it (its tiles, its greybox colliders, its obstacles at full length):
 ///    world KH, its band, every ordinary goal, every hardship level, sealed, no foe weights of its own; one spawn,
 ///    two respawns, five claim points, one protect point, three destroy points; crab nests on the ground, soul
-///    nests 8 m or more over the low road; its Vine Zones deal (eight seeds) and its placed obstacles stand.
+///    nests 8 m or more over the low road; its Vine Zones deal (eight seeds) and its placed obstacles stand;
+///    the walks of its background walls of one family are one height (the Hollow Yard's three lengths of
+///    viaduct); and, where the spec says so, a haunted tree's painted roots lie on something (ground or paint).
 /// 3. <b>Reach</b> (a model that only does what a body can: each body's measured jump less 0.15 m and its run
 ///    less 5 %, eleven ways to leave a top - run, stand, let go, step off, drop through - one jump, no sliding up
 ///    walls, never within 0.15 m of an obstacle, never into lava): from the spawn, every goal point, with every
@@ -47,14 +50,16 @@ public partial class KhMapsCheck : Node
     /// <summary>The design's terms for a map: its band, the h of its bottom edge, the highest floor of its low
     /// road, where its far end is (x from, at h) and what it holds by hand.</summary>
     private sealed record MapSpec(string Id, string Code, string Band, float BottomH, float LowMaxH, float EndX, float EndH,
-        int Placed);
+        int Placed, bool Rooted = false);
 
     private static readonly MapSpec[] Specs =
     {
         // The maps edited again from the realm's objects (v0.17.25, `Tools/realm_maps/build_kh_redo.py`).
         new("kh_drowned_path", "L1", CombatMapTerrain.Lowground, -5f, 0f, 56f, 0f, 1),      // the Witch's Cauldron (v0.18.3)
         new("kh_hanging_wood", "S1", CombatMapTerrain.SeaLevel, -4f, 3f, 64f, 3f, 2),       // the Pumpkin Furnace (v0.18.3)
-        new("kh_hollow_yard", "H1", CombatMapTerrain.High, -5f, 0f, 36f, 0f, 1),      // as the owner drew it (v0.17.27): 42 x 30 m
+        // As the owner drew it (v0.17.27): 42 x 30 m. Rooted (the owner, 2026-12-13: "中间的树没有在地上"): its tree stands on a
+        // bed of its own roots. The other three maps' trees still stand on a mound two cells wide, narrower than their roots.
+        new("kh_hollow_yard", "H1", CombatMapTerrain.High, -5f, 0f, 36f, 0f, 1, Rooted: true),
         new("kh_mire_to_gate", "X1", CombatMapTerrain.SeaLevel, -5f, 0f, 58f, 0f, 2),       // the Lava Wheel (v0.18.3)
     };
 
@@ -197,6 +202,11 @@ public partial class KhMapsCheck : Node
         public readonly List<Vector2> Spawns = new(), Respawns = new();
         public readonly List<(string Modes, Vector2 Feet)> Goals = new();
         public readonly List<(string Foe, Vector2 Feet)> Nests = new();
+        /// <summary>The walk of each background wall: its kind's family, its object, its height (h, m).</summary>
+        public readonly List<(string Family, string Id, float H)> Walks = new();
+        /// <summary>The haunted trees placed by hand: where each is rooted (m).</summary>
+        public readonly List<(string Id, Vector2 Root)> Trees = new();
+        public MapLayerData Field;
         public float Hm(float y) => Spec.BottomH + H - y;     // metres over the main floor
         public float Ym(float h) => Spec.BottomH + H - h;
     }
@@ -204,7 +214,7 @@ public partial class KhMapsCheck : Node
     private Geo Read(MapSpec spec, MapDocument doc)
     {
         MapLayerData field = doc.Layers.Find(l => l?.Role == MapLayerData.RoleBattlefield);
-        var g = new Geo { Spec = spec, Doc = doc, W = field.GridW, H = field.GridH };
+        var g = new Geo { Spec = spec, Doc = doc, W = field.GridW, H = field.GridH, Field = field };
         foreach (PlacedTile t in field.Tiles)
         {
             if (t.DefId == Zone) { g.Zone.Add((t.X, t.Y)); continue; }
@@ -212,15 +222,6 @@ public partial class KhMapsCheck : Node
             for (int dy = 0; dy < def.FootprintH; dy++)
                 for (int dx = 0; dx < def.FootprintW; dx++) g.Solid.Add((t.X + dx, t.Y + dy));
         }
-        for (int y = 0; y < g.H; y++)
-            for (int x = 0; x < g.W;)
-            {
-                if (!g.Solid.Contains((x, y)) || g.Solid.Contains((x, y - 1))) { x++; continue; }
-                int x0 = x;
-                while (x < g.W && g.Solid.Contains((x, y)) && !g.Solid.Contains((x, y - 1))) x++;
-                g.Ground.Add(new Top(x0, x, y, false));
-            }
-
         Dictionary<string, PlacedObject> index = ObjectPlacement.Index(field);
         foreach (PlacedObject o in field.Objects ?? new List<PlacedObject>())
         {
@@ -237,19 +238,127 @@ public partial class KhMapsCheck : Node
             {
                 Rect2 r = Bounds(c);
                 // An obstacle placed by hand, whichever kind of the vine's family it was placed as (§5.2a).
-                if (kind.Behaviours != null && kind.Behaviours.Exists(b => b?.Type is "hauntedVine" or "hauntedTree")) g.Placed.Add((o.Id, o.Kind, r));
+                if (kind.Behaviours != null && kind.Behaviours.Exists(b => b?.Type is "hauntedVine" or "hauntedTree"))
+                {
+                    g.Placed.Add((o.Id, o.Kind, r));
+                    if (kind.Behaviours.Exists(b => b?.Type == "hauntedTree")) g.Trees.Add((o.Id, feet));
+                }
                 else if (c.Role == ColliderRoles.OneWay)
                 {
                     Expect(r.Size.Y < Eps, $"{spec.Id}: the one-way {o.Id} is level");
                     g.Ledges.Add(new Top(r.Position.X, r.End.X, r.Position.Y, true));
+                    if (kind.IsBackground) g.Walks.Add((kind.FamilyId, o.Id, g.Hm(r.Position.Y)));
+                }
+                else if (c.Role == ColliderRoles.Solid && OnCells(r))
+                {
+                    // An object's own body that fills whole cells is ground to a body, as cells are (the root bed
+                    // under the Hollow Yard's tree: an object's, so that no liquid is dammed by it — Liquids.gdd §4.2).
+                    for (int y = Mathf.RoundToInt(r.Position.Y); y < Mathf.RoundToInt(r.End.Y); y++)
+                        for (int x = Mathf.RoundToInt(r.Position.X); x < Mathf.RoundToInt(r.End.X); x++) g.Solid.Add((x, y));
                 }
                 else if (c.Role == ColliderRoles.Soft && c.HasTag("water")) g.Water.Add(r);
                 else if (c.Role == ColliderRoles.Hazard) g.Hazards.Add(r);
                 else if (c.Role == ColliderRoles.Trigger && kind.Behaviours is { Count: > 0 }) { }   // a mechanism's own (the dragon's hub): no body meets it
-                else Expect(false, $"{spec.Id}: {o.Id} is a {c.Role} collider - a greybox here lays ground as tiles");
+                else Expect(false, $"{spec.Id}: {o.Id} is a {c.Role} collider - ground here is tiles, or an object's body that fills whole cells");
             }
         }
+        for (int y = 0; y < g.H; y++)
+            for (int x = 0; x < g.W;)
+            {
+                if (!g.Solid.Contains((x, y)) || g.Solid.Contains((x, y - 1))) { x++; continue; }
+                int x0 = x;
+                while (x < g.W && g.Solid.Contains((x, y)) && !g.Solid.Contains((x, y - 1))) x++;
+                g.Ground.Add(new Top(x0, x, y, false));
+            }
         return g;
+    }
+
+    /// <summary>A box whose four sides lie on the 1 m grid (m).</summary>
+    private static bool OnCells(Rect2 r)
+    {
+        static bool Whole(float v) => Mathf.Abs(v - Mathf.Round(v)) < 0.01f;
+        return r.Size.X > 0.5f && r.Size.Y > 0.5f && Whole(r.Position.X) && Whole(r.Position.Y) && Whole(r.End.X) && Whole(r.End.Y);
+    }
+
+    // ── 2b. The look a map must keep: walks of one height, a tree's roots on something ─────
+
+    private const string TreeStages = "res://Assets/Sprites/Obstacles/HauntedTree/tree_stages.json";
+    private const float RootsUnder = 0.3f;     // m under a tree's root line within which something must be drawn
+    private const float RootsStep = 0.125f;    // m between the samples across its roots
+
+    /// <summary>The spread of the grown haunted tree's painted roots, m west and east of its root: read from its
+    /// grown still as the game draws it (ObstacleArt.DrawStill: the picture's root on the tree's, slimmed across to
+    /// its trunk's width). NaN when its pictures are not in the project (then it is drawn plain and has no roots).</summary>
+    private static (float West, float East) TreeRoots()
+    {
+        string text = ResText.Read(TreeStages);
+        if (text == null) return (float.NaN, float.NaN);
+        using JsonDocument doc = JsonDocument.Parse(text);
+        JsonElement s = doc.RootElement;
+        float rootX = s.GetProperty("root")[0].GetSingle(), rootY = s.GetProperty("root")[1].GetSingle();
+        float fullPx = s.GetProperty("full_m").GetSingle() * s.GetProperty("px_per_m").GetSingle();
+        string still = null;
+        foreach (JsonElement stage in s.GetProperty("stages").EnumerateArray()) still = stage.GetProperty("still").GetString();
+        Image image = Image.LoadFromFile(ProjectSettings.GlobalizePath(TreeStages[..(TreeStages.LastIndexOf('/') + 1)] + still));
+        if (image == null || image.IsEmpty()) return (float.NaN, float.NaN);
+        var tree = Balance.Load<HauntedTreeNumbers>(HauntedTreeNumbers.Path);
+        float k = Units.Px(tree.Trunk.HeightM) / s.GetProperty("body_share").GetSingle() / fullPx;
+        float across = Mathf.Clamp(Units.Px(tree.Trunk.WidthM) / (s.GetProperty("column_share").GetSingle() * fullPx * k), 0.8f, 1.3f);
+        int x0 = int.MaxValue, x1 = int.MinValue, rows = Mathf.CeilToInt(Units.Px(RootsUnder) / k);
+        for (int y = Mathf.Max(0, (int)rootY - rows); y <= Mathf.Min(image.GetHeight() - 1, (int)rootY); y++)
+            for (int x = 0; x < image.GetWidth(); x++)
+                if (image.GetPixel(x, y).A > 0.5f) { x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); }
+        if (x1 < x0) return (float.NaN, float.NaN);
+        return ((rootX - x0) * k * across / PPM, (x1 + 1 - rootX) * k * across / PPM);
+    }
+
+    /// <summary>What a map shows at a point of its battlefield: the paint of the objects placed on it (each
+    /// picture's own pixels, read from its file; a turned object, a part and a hidden helper are left out).</summary>
+    private sealed class Paint
+    {
+        private readonly List<(Image Image, Vector2 Corner, bool Flip)> _sprites = new();
+
+        public Paint(MapLayerData field)
+        {
+            foreach (PlacedObject o in field.Objects ?? new List<PlacedObject>())
+            {
+                if (!ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind) || kind.IsMarker || string.IsNullOrEmpty(kind.Art?.Sprite)) continue;
+                if (kind.Art.FrameCount > 1 || Mathf.Abs(o.Rot) > 0.01f || !string.IsNullOrEmpty(o.Parent) || o.Prop("draw") == "none") continue;
+                Image image = Image.LoadFromFile(ProjectSettings.GlobalizePath(kind.Art.Sprite));
+                if (image == null || image.IsEmpty()) continue;
+                MapPoint pivot = kind.Art.PivotPoint;
+                _sprites.Add((image, new Vector2(o.X - (o.FlipX ? image.GetWidth() - pivot.X : pivot.X), o.Y - pivot.Y), o.FlipX));
+            }
+        }
+
+        /// <summary>Is a point (m) painted?</summary>
+        public bool At(float xM, float yM)
+        {
+            foreach ((Image image, Vector2 corner, bool flip) in _sprites)
+            {
+                int x = Mathf.FloorToInt(xM * PPM - corner.X), y = Mathf.FloorToInt(yM * PPM - corner.Y);
+                if (x < 0 || y < 0 || x >= image.GetWidth() || y >= image.GetHeight()) continue;
+                if (image.GetPixel(flip ? image.GetWidth() - 1 - x : x, y).A > 0.5f) return true;
+            }
+            return false;
+        }
+    }
+
+    /// <summary>A haunted tree's roots lie on something: across the whole spread of its painted roots, ground or
+    /// an object's paint is drawn within <see cref="RootsUnder"/> under its root line. (The owner on the Hollow
+    /// Yard, 2026-12-13: "中间的树没有在地上": it stood on a mound two cells wide and its roots, 5.8 m wide, hung in
+    /// the air either side.) Returns the metres of its roots that hang over nothing.</summary>
+    private static float RootsInTheAir(Geo g, Paint paint, Vector2 root, (float West, float East) roots)
+    {
+        float bare = 0f;
+        for (float x = root.X - roots.West + RootsStep / 2f; x < root.X + roots.East; x += RootsStep)
+        {
+            bool held = false;
+            for (float d = 0.02f; d <= RootsUnder + Eps && !held; d += 0.04f)
+                held = g.Solid.Contains((Mathf.FloorToInt(x), Mathf.FloorToInt(root.Y + d))) || paint.At(x, root.Y + d);
+            if (!held) bare += RootsStep;
+        }
+        return bare;
     }
 
     private static Rect2 Bounds(SampledCollider c)
@@ -297,6 +406,32 @@ public partial class KhMapsCheck : Node
             Expect(over >= 8f - Eps, $"{n}: the soul nest at ({feet.X:0.#}, {g.Hm(feet.Y):0.#}) is 8 m or more over the low road (it is {over:0.0} m)");
         }
         Expect(g.Spawns.Count > 0 && OnGround(g, g.Spawns[0]), $"{n}: the spawn stands on the ground");
+
+        // The walks of background walls of one family are one height (the owner on the Hollow Yard, 2026-12-13:
+        // "中间的石柱比旁边的矮": the three lengths of its viaduct).
+        var lookNotes = new List<string>();
+        foreach (IGrouping<string, (string Family, string Id, float H)> family in g.Walks.GroupBy(w => w.Family))
+        {
+            if (family.Count() < 2) continue;
+            float lo = family.Min(w => w.H), hi = family.Max(w => w.H);
+            Expect(hi - lo < 0.02f, $"{n}: the walks of its {family.Count()} walls of {family.Key} are one height "
+                                    + $"({string.Join(", ", family.Select(w => $"{w.Id} {w.H:0.00} m"))})");
+            lookNotes.Add($"{family.Count()} walks of {family.Key} at h {lo:0.00} m");
+        }
+        if (spec.Rooted)
+        {
+            (float West, float East) roots = TreeRoots();
+            Expect(g.Trees.Count > 0 && !float.IsNaN(roots.West), $"{n}: has a haunted tree, and its painted roots are read ({g.Trees.Count} trees)");
+            var paint = new Paint(g.Field);
+            foreach ((string id, Vector2 root) in g.Trees)
+            {
+                if (float.IsNaN(roots.West)) break;
+                float bare = RootsInTheAir(g, paint, root, roots);
+                Expect(bare < 0.2f, $"{n}: the haunted tree {id}'s roots are on the ground — {bare:0.00} m of their {roots.West + roots.East:0.0} m "
+                                    + $"hang over nothing (no ground and no paint within {RootsUnder} m under its root line)");
+                lookNotes.Add($"the tree {id}'s roots ({roots.West + roots.East:0.0} m) lie on ground or paint, {bare:0.00} m in the air");
+            }
+        }
 
         // The Vine Zones deal, inside their cells and clear of every marker's body.
         var dealtSets = new List<List<Rect2>>();
@@ -369,6 +504,7 @@ public partial class KhMapsCheck : Node
                  $"{g.Placed.Count} placed obstacles · {g.Zone.Count} zone cells deal {dealtCount} in {Seeds} seeds");
         GD.Print($"  reach  {n}: goal points reached with one jump, the worst of standing and {Seeds} seeds: {string.Join(" · ", reachNotes)}; the high road passed by all");
         GD.Print($"  low    {n}: {string.Join(" · ", lowNotes)}; cut, it is walked by all");
+        if (lookNotes.Count > 0) GD.Print($"  look   {n}: {string.Join(" · ", lookNotes)}");
     }
 
     private static Rect2 BodyAt(Vector2 feet, float halfW, float height) => new(feet.X - halfW, feet.Y - height, 2f * halfW, height);

@@ -15,7 +15,8 @@ using Fableland.MapCreation.Runtime;
 /// <summary>
 /// The liquids, headless (Docs/Liquids.gdd). On the real Hollow Yard, stepped by hand: the dragon's pour fills the
 /// east channel, spills west across the dais into the west channel, then floods the lower floor to its cap, in about
-/// the time the owner asked for; volume is conserved; the particles stay under their cap; a tick makes no garbage;
+/// the time the owner asked for; no ground stands in that pool between its banks and no step lifts the spill on its
+/// way (the tree's foot is an object's body, not ground); volume is conserved; the particles stay under their cap; a tick makes no garbage;
 /// the same seed runs the same twice. Struck back, the pools drain, the floor first. Then a stage of its own: a body in
 /// a full stream burns at the stream's full rate, in a thin one in proportion to the particles on it, beside one not
 /// at all, and is carried along; a body in a pool burns and is in the pool's soft volume; a foe too, never the soul.
@@ -24,7 +25,9 @@ using Fableland.MapCreation.Runtime;
 ///     Godot --headless --path . res://Scenes/Liquids/LiquidCheck.tscn      # exit 0 = clean
 ///
 /// In a window, <c>-- --shots=/abs/dir</c> plays the yard instead and saves its telling moments (the pour starts,
-/// the east channel half full, the spill, flooded, draining) and, in <c>frames/</c>, the frames of a GIF.
+/// the east channel half full, the spill, flooded, draining) and, in <c>frames/</c>, the frames of a GIF; with them
+/// the yard dry and flooded from close by (the tree's foot, a side wall's base, the dais at the cap), each at a
+/// framing that never changes, so two runs make a before and an after. <c>--dbg</c> lays DBG's collision boxes over it.
 /// </summary>
 public partial class LiquidCheck : Node2D
 {
@@ -66,11 +69,15 @@ public partial class LiquidCheck : Node2D
     private readonly List<Tracked> _tracked = new();
     private int _checks;
     private string _shots;
+    private bool _dbg;
 
     public override async void _Ready()
     {
         foreach (string arg in OS.GetCmdlineUserArgs())
+        {
             if (arg.StartsWith("--shots=")) _shots = arg["--shots=".Length..].Trim('"');
+            if (arg == "--dbg") _dbg = true;
+        }
         if (DisplayServer.GetName() == "headless") _shots = null;
         InputDefaults.Ensure();
         CueBus.Raised += OnCue;
@@ -195,7 +202,9 @@ public partial class LiquidCheck : Node2D
         return n;
     }
 
-    private static readonly int[] HashSteps = { 300, 900, 1500 };
+    /// <summary>When the state is hashed: 5, 15 and 20 s into the pour, all before the lower floor is capped (22.9 s),
+    /// where the fill's loop ends (1500 was past it once the yard held less lava: its hash was never taken).</summary>
+    private static readonly int[] HashSteps = { 300, 900, 1200 };
 
     private async Task ProbeYard()
     {
@@ -208,21 +217,30 @@ public partial class LiquidCheck : Node2D
         }
         LiquidWorld w = run.Liquids;
         LiquidWorld.Basin east = run.East, west = run.West, floor = run.Floor;
-        Expect(Near(east.Spec.X0, M(25f)) && Near(east.Spec.X1, M(34f)) && Near(east.Spec.BedY, H(-4f)) && Near(east.Spec.RimY, H(0f))
-               && Mathf.Abs(east.Capacity - 36f) < 0.01f,
-            $"yard: the east channel is x 25–34 m from h −4 to h 0, 36 m² ({east.Capacity:0.00} m²)");
-        Expect(Near(west.Spec.X0, M(9f)) && Near(west.Spec.X1, M(13f)) && Mathf.Abs(west.Capacity - 16f) < 0.01f,
-            $"yard: the west channel is x 9–13 m, 16 m² ({west.Capacity:0.00} m²)");
+        Expect(Near(east.Spec.X0, M(27f)) && Near(east.Spec.X1, M(34f)) && Near(east.Spec.BedY, H(-4f)) && Near(east.Spec.RimY, H(0f))
+               && Mathf.Abs(east.Capacity - 28f) < 0.01f,
+            $"yard: the east channel is x 27–34 m from h −4 to h 0, 28 m² ({east.Capacity:0.00} m²)");
+        Expect(Near(west.Spec.X0, M(8f)) && Near(west.Spec.X1, M(11f)) && Mathf.Abs(west.Capacity - 12f) < 0.01f,
+            $"yard: the west channel is x 8–11 m, 12 m² ({west.Capacity:0.00} m²)");
         Expect(floor.Covers.Length == 2 && Near(floor.Spec.BedY, H(0f)) && Near(floor.Spec.RimY, H(0.6f))
                && east.SpillTo >= 0 && w.Basins[east.SpillTo] == west && east.Spec.SpillSide < 0,
             "yard: the lower floor lies over both channels with its cap 0.6 m over h 0, and the east channel spills west into the west one");
         Expect(w.DropCount == 0 && run.Pooled == 0 && !w.SourceOn(run.Dragon.Source),
             "yard: it starts dry, the jaws shut (so the reach model is unchanged)");
+        // Nothing of the ground stands in the lower floor's sheet between its banks (the owner, 2026-12-13: "地上似乎有什么东西
+        // 会挡住岩浆的流动（当岩浆很高的时候）": the tree stood on a mound of two ground cells, a metre high in a pool 0.6 m deep).
+        var dry = new List<int>();
+        float inPool = (floor.Spec.BedY + floor.Spec.RimY) * 0.5f;
+        for (float x = floor.Spec.X0 + M(0.5f); x < floor.Spec.X1; x += M(1f))
+            if (w.Terrain.At(x, inPool)) dry.Add(Mathf.FloorToInt(x / M(1f)));
+        Expect(dry.Count == 0,
+            $"yard: no ground stands in the lower floor's pool: at its cap it is one sheet from bank to bank ({dry.Count} dry cells, at x {string.Join(", ", dry)} m)");
 
         int liquid = w.LiquidIndex(Lava);
         ByHand(w);
         w.SetSourceOn(run.Dragon.Source, true);
-        float tEast = -1f, tWest = -1f, tFloor = -1f, westEarly = 0f, floorEarly = 0f;
+        float tEast = -1f, tWest = -1f, tFloor = -1f, westEarly = 0f, floorEarly = 0f, spillRise = 0f;
+        float lavaRadius = M(w.NumbersOf(liquid).Sim.ParticleRadiusM);
         int spill = 0, step = 0, hashed = 0;
         var hashes = new ulong[HashSteps.Length];
         double worst = 0;
@@ -248,7 +266,14 @@ public partial class LiquidCheck : Node2D
             if (tFloor < 0f && floor.Full) tFloor = t;
             if (tEast < 0f) westEarly = Mathf.Max(westEarly, west.Volume);
             if (tEast < 0f || tWest < 0f) floorEarly = Mathf.Max(floorEarly, floor.Volume);
-            if (tEast >= 0f && tWest < 0f) spill = Math.Max(spill, RunningOver(w, -1, M(13f), M(25f), H(0f) + 4f));
+            if (tEast >= 0f && tWest < 0f)
+            {
+                spill = Math.Max(spill, RunningOver(w, -1, M(13f), M(25f), H(0f) + 4f));
+                // How high the spill's sheet stands over the dais's floor: a step in its way would lift it.
+                foreach (LiquidDrop d in w.Drops)
+                    if (d.Run == -1 && d.Ground && d.P.X > west.Spec.X1 + M(1f) && d.P.X < east.Spec.X0 - M(1f))
+                        spillRise = Mathf.Max(spillRise, H(0f) - (d.P.Y + lavaRadius));
+            }
             if ((step + 1) % 60 == 0) worst = Math.Max(worst, Math.Abs(w.LedgerOf(liquid).Error));
             if (hashed < HashSteps.Length && step + 1 == HashSteps[hashed]) hashes[hashed++] = w.StateHash();
         }
@@ -257,12 +282,18 @@ public partial class LiquidCheck : Node2D
         float total = east.Capacity + west.Capacity + floor.Capacity;
         float us = costed > 0 ? (float)(cost * 1e6 / Stopwatch.Frequency / costed) : 0f, usMax = (float)(slowest * 1e6 / Stopwatch.Frequency);
         GD.Print($"LiquidCheck: yard at {flow:0.00} m²/s — east full {tEast:0.0} s, west {tWest:0.0} s, lower floor capped {tFloor:0.0} s; "
+                 + $"the spill's sheet at most {Mm(spillRise)} m over the dais; "
                  + $"peak {w.PeakDrops} particles (cap {LiquidWorld.MaxDrops}), {w.Shortcut:0.00} m² past the cap; a step {us:0} µs (slowest {usMax:0} µs); {bytes} bytes made in {costed} steps");
         Expect(tEast > 0f && tWest > tEast && tFloor > tWest,
             $"yard: the east channel fills first ({tEast:0.0} s), then the west ({tWest:0.0} s), then the lower floor to its cap ({tFloor:0.0} s)");
         Expect(westEarly < 0.5f, $"yard: the west channel takes no lava before the east one is full ({westEarly:0.00} m²)");
         Expect(floorEarly <= 0f, $"yard: the lower floor takes none before both channels are full ({floorEarly:0.00} m²)");
         Expect(spill >= 3, $"yard: full, the east channel spills west across the dais as a stream ({spill} particles on the dais at once)");
+        Expect(spillRise < M(0.3f),
+            $"yard: the spill runs level across the dais, held back by nothing: no step lifts it (its sheet rests {Mm(spillRise)} m over the floor at most)");
+        Expect(floor.Full && floor.PoolOn && Near(floor.PoolShape.Size.X, floor.Spec.X1 - floor.Spec.X0) && Near(floor.Spec.X1 - floor.Spec.X0, w.Terrain.WidthPx)
+               && Mathf.Abs(floor.PoolShape.Size.Y - M(0.6f)) < 1f,
+            $"yard: at the cap the lower floor's pool is one body the map's whole width, 0.6 m deep ({Mm(floor.PoolShape.Size.X)} m by {Mm(floor.PoolShape.Size.Y)} m)");
         if (flow > 0f)
         {
             float eastIdeal = east.Capacity / flow, westIdeal = (east.Capacity + west.Capacity) / flow, floorIdeal = total / flow;
@@ -312,7 +343,8 @@ public partial class LiquidCheck : Node2D
         ulong[] again = await Hashes("a"), other = await Hashes("b");
         bool same = true;
         for (int i = 0; i < HashSteps.Length; i++) same &= hashes[i] == again[i] && hashes[i] != 0;
-        Expect(same, $"yard: the same seed runs the same twice (hashes at 5, 15, 25 s: {string.Join(", ", hashes)} / {string.Join(", ", again)})");
+        Expect(hashed == HashSteps.Length, $"yard: every hash was taken before the floor was capped ({hashed} of {HashSteps.Length}: the last at {HashSteps[^1] * Dt:0} s, capped at {tFloor:0.0} s)");
+        Expect(same, $"yard: the same seed runs the same twice (hashes at 5, 15, 20 s: {string.Join(", ", hashes)} / {string.Join(", ", again)})");
         Expect(other[0] != hashes[0], "yard: another seed scatters the particles otherwise (the hash sees them)");
     }
 
@@ -529,6 +561,16 @@ public partial class LiquidCheck : Node2D
         LiquidWorld w = run.Liquids;
         LavaDragonBehaviour dragon = run.Dragon;
         run.Build.Motion.Start();
+        if (_dbg) AddChild(new Fableland.Debug.CollisionOverlay { Name = "DbgCollisionOverlay" });
+
+        async Task Close(string name, float xM, float hM)
+        {
+            camera.Zoom = Vector2.One;                              // a metre is 64 px: twice the game's
+            camera.GlobalPosition = new Vector2(M(xM), H(hM));
+            await Save(Path.Combine(_shots, name + ".png"), size, 0, whole: false);
+            camera.Zoom = new Vector2(fit, fit);
+            camera.GlobalPosition = size / 2f;
+        }
 
         var taken = new HashSet<string>();
         int frame = 0, tick = 0;
@@ -548,7 +590,8 @@ public partial class LiquidCheck : Node2D
                 lastBlow = t;
             }
             string moment = null;
-            if (pourAt > 0f && t >= pourAt + 1f && !taken.Contains("1_pour")) moment = "1_pour";
+            if (t >= 7.5f && !taken.Contains("0_dry")) moment = "0_dry";      // the plants grown, the jaws still shut
+            else if (pourAt > 0f && t >= pourAt + 1f && !taken.Contains("1_pour")) moment = "1_pour";
             else if (run.East.Volume >= run.East.Capacity * 0.5f && !taken.Contains("2_east_half")) moment = "2_east_half";
             else if (fullAt > 0f && t >= fullAt + 2.5f && !taken.Contains("3_spill")) moment = "3_spill";
             else if (floodAt > 0f && !taken.Contains("4_flooded")) moment = "4_flooded";
@@ -558,6 +601,17 @@ public partial class LiquidCheck : Node2D
             {
                 taken.Add(moment);
                 await Save(Path.Combine(_shots, moment + ".png"), size, 0);
+                if (moment == "0_dry")
+                {
+                    await Close("0_tree_foot", 19f, 3f);
+                    await Close("0_west_base", 7f, 0.5f);
+                    await Close("0_east_base", 35f, 0.5f);
+                }
+                if (moment == "4_flooded")
+                {
+                    await Close("4_flooded_dais", 19f, 3f);
+                    await Close("4_flooded_west", 7f, 0.5f);
+                }
                 if (moment == "3_spill")
                 {
                     camera.Zoom = Units.ViewZoomVector;

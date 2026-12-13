@@ -2,6 +2,12 @@
 
 Part of the `fableland-realm-art` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### "The same thing again, longer" wants the thing itself attached — a caveat (v0.22.6, the `yard` agent of the `game-start` session: the dais, the side bases, the root bed)
+
+- **`fableland-realm-art` (generation): "the same thing again, longer" wants the thing itself attached.** The dais,
+  its neighbour and the root bed each came right on the first roll with the settled picture attached FIRST and what
+  it stands under second, and the prompt saying what differs in counts ("FOUR recesses instead of three"). $0.064 each.
+
 ### Growth clips between pinned stills: what Rika holds and what it does not — three caveats (v0.22.4, the `vines` agent of the `game-start` session: the bush, the briar, the great vine)
 
 - **A plant wider than it is tall is set smaller in Rika's frame**, 8 px clear at each side, and the sidecar records

@@ -19,6 +19,17 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### What stands in a floor that floods — a caveat (v0.22.6, the `yard` agent of the `game-start` session; `Docs/Liquids.gdd` §4.2, the Hollow Yard)
+
+- **`fableland-liquids-shaders` / `fableland-maps`: what stands in a floor that floods is an object's body, never
+  ground cells.** Symptom: on the Hollow Yard the spill humped over a block under the tree and piled up behind it, and
+  with the lower floor at its cap the block stood dry in the pool ("地上似乎有什么东西会挡住岩浆的流动"). It was the tree's
+  root mound, two ground cells a metre high in a pool 0.6 m deep. Rule: a thing a liquid must be HELD by (a bank, a
+  bed, a wall) is ground cells; a thing that only stands in it (a tree's foot, a plinth) is an object with its own
+  collider, and the pool is drawn before it. Why: a liquid's terrain is the ground cells alone
+  (`MapLiquids.TerrainOf`), and a floor seen from the side has depth: lava runs round a tree. v0.17.30's
+  `LiquidWorld.Climbs` had treated the symptom (the spill climbs a one-cell step); the cause was the map's.
+
 ### The open sea — four caveats (v0.21.1, the `dynamic-water` session: a beach that goes down into its sea)
 
 > The map side of these is in `fableland-maps` (`references/runtime-and-visuals.md`, v0.21.1).

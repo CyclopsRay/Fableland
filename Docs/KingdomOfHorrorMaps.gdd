@@ -129,30 +129,46 @@ toadstool) or hurt (spikes, brambles, lava). §2's rules hold; every coordinate 
   (x 12, 38.5, 57), a bramble on the first two, Vine Zones between. The Great Lantern hangs over the middle flat (its
   top at h 13) from a bough at h 17.9. High road: a toadstool, a walkway (h 10), a limb (h 11), a walkway (h 12), the
   lantern's top, a walkway (h 14), a limb (h 16), a rotten bridge, a limb; a toadstool on the east flat.
-- **H1 The Hollow Yard, "Keep the dragon's tail back" (42 × 30 m; the owner's sketch, v0.17.27).** Almost one screen:
-  narrower than §2's 52 m, because the owner drew it so (`Docs/_handoff/kh-art/owner_sketch_hollow_yard.jpg`). A ruined
-  viaduct crosses the yard in three lengths, all BACKGROUND (only their walks are stood on, their bodies block
-  nobody): a half against each edge of the map (walks at h 13.4, x 0–7.5 and x 34.5–42) and the whole one in the
-  middle (walk at h 11.6, x 11.5–26.5) on a clockwork dais (its top at h 0, x 13–25). The yard's floor is the two
-  banks (x 0–9, x 34–42) and the dais; between them it falls 4 m into a dry channel, where the lava will pour and
-  rise. **The Lava Dragon lies on the middle wall and is a mechanism** (`KingdomOfHorror.gdd` §5.7): its tail turns
-  toward the place where it pours past the dais's east end; a blow turns it back. Low road: bank, channel, dais, the
-  haunted tree under the arch (9 m over the dais: cut it), channel, bank. High road: a cage on a long chain under the
-  west wall's broken end (h 6.8), the west wall, a jump down onto the dragon's wall beside its tail, its saddle
-  (h 16.1, a claim) and its neck (h 16.9), a cage on a hook over the east channel (h 15.9, a claim), the east wall.
-  **Growing plants are the other way up** (§2): the tree rising again carries a fighter to the dragon's wall, and the
-  Vine Zones lie under two of the walls (the dais west of the tree; the east bank, whose wall has no cage). The
-  owner's six collect points: five are the claim points, the east wall's foot is the protect point; the destroy
-  points (the west wall, the dais east of the tree, the east wall) are the builder's.
+- **H1 The Hollow Yard, "Keep the dragon's tail back" (42 × 30 m; the owner's sketch, v0.17.27; corrected by the owner
+  2026-12-13, `Docs/_handoff/fix-yard.md`).** Almost one screen: narrower than §2's 52 m, because the owner drew it so
+  (`Docs/_handoff/kh-art/owner_sketch_hollow_yard.jpg`). A ruined viaduct crosses the yard in three lengths, all
+  BACKGROUND (only their walks are stood on, their bodies block nobody): a half against each edge of the map (walks x
+  0–7.5 and x 34.5–42) and the whole one in the middle (walk x 11.5–26.5). **The three are one painting and one
+  height: every walk is at h 13.4** (the owner: "中间的石柱比旁边的矮"; until then the middle one stood without the two
+  lowest steps of its feet, its walk at h 11.6). **Each stands on a clockwork base 4 m tall** (the owner: "旁边的下面也应该
+  像中间的一样是机关"): the whole viaduct on the dragon's dais, as long as its feet are wide (its top x 11–27, four arches
+  of cogwheels and chains; 12 m and three arches until then), the two halves on the two halves of a second block (a
+  great flywheel that runs off the map's edge, an arch of pistons toward the yard; plain stone banks until then).
+  The yard's floor is the two banks (x 0–8, x 34–42) and the dais; between them it falls 4 m into two dry channels,
+  where the lava will pour and rise. **The Lava Dragon lies on the middle wall and is a mechanism**
+  (`KingdomOfHorror.gdd` §5.7): its tail turns toward the place where it pours past the dais's east end; a blow turns
+  it back. Low road: bank, channel, dais, the haunted tree under the arch (9 m over the dais: cut it), channel, bank.
+  **The tree stands on a bed of its own roots** between the feet of the two piers (`kh.tree_root_bed`: the owner,
+  "中间的树没有在地上": it stood on a mound two cells wide, and its roots, 5.8 m wide, hung in the air either side). The
+  bed lifts it the metre that makes it too tall to hop; of the bed only the two metres under the trunk are a body, an
+  OBJECT's and no ground cell, so that lava runs round the tree's foot (`Liquids.gdd` §4.2). High road: a cage on a long
+  chain under the west wall's broken end (h 6.8), the west wall, a level jump of 4 m onto the dragon's wall beside its
+  tail, its saddle (h 17.9, a claim) and its neck (h 18.7), down onto a cage on a hook over the east channel (h 15.9,
+  a claim), the east wall.
+  **Growing plants are the other way up** (§2): the tree rising again carries a fighter 9 m up, a jump under the
+  dragon's wall, and the Vine Zones lie under two of the walls (the dais's west end; the east bank, whose wall has no
+  cage). The owner's six collect points: five are the claim points, the east wall's foot is the protect point; the
+  destroy points (the west wall, the dais east of the tree, the east wall) are the builder's.
   **Its lava (v0.18, `Liquids.gdd` §8): three basins** (markers `core.basin`):
-  - `east_channel`: x 25–34, h −4 to h 0, 36 m², spills west;
-  - `west_channel`: x 9–13, 16 m²;
+  - `east_channel`: x 27–34, h −4 to h 0, 28 m², spills west;
+  - `west_channel`: x 8–11, 12 m²;
   - `lower_floor`: the whole width from h 0 to a cap at h 0.6, 25.2 m², over both channels.
 
-  The dragon's pour fills the east channel (13.1 s), spills across the dais over the tree's roots into the west
-  channel (20.4 s), then floods the floor to its cap (26.8 s). Struck back, the yard drains, the floor first. **The yard
-  starts dry, so its reach model is unchanged.** The low road through a flooded floor is a wade through burning lava;
-  the high road is not touched.
+  The dragon's pour fills the east channel (10.5 s), spills level across the dais past the tree's foot into the west
+  channel (17.2 s), then floods the floor to its cap (22.9 s): one sheet from bank to bank, with no ground standing in
+  it. Struck back, the yard drains, the floor first. **The yard starts dry, so its reach model is unchanged.** The low
+  road through a flooded floor is a wade through burning lava; the high road is not touched.
+  *Mine; the owner's to change:* the dais is 16 m and not the viaduct cut narrower (so the west channel is 3 m wide and
+  the east one 7 m, and the flood comes at 22.9 s where it came at 26.8 s); the side bases are their own painting, not
+  the dais's halves; the tree keeps its metre of lift (rooted on the dais itself it would be 8 m and hopped); the cage
+  on its hook stays at h 15.9, now 2.8 m under the dragon's neck; the west bank is 8 m as the east one is (it was 9:
+  its crab nest stands at x 7, the claim point at its wall's foot at x 5.75); the cut-down viaduct (`kh.viaduct_mid`)
+  stays in the kit, used by no map.
 - **X1 From Mire to Gate, "The whole climb" (72 × 42 m).** 18 m of mire water on lily pads and stones; the wood (h 0
   and h 4) with a haunted tree and a bramble; the rock (h 8) and the Grinning Gate (picture over a wall of cells, x
   58–64, a passage 6 m high, its top at h 21) with the gate's vine in its mouth. High road: a toadstool, a limb (h 10),
@@ -376,3 +392,4 @@ What each map uses, piece by piece: `Docs/_handoff/kh-kit.md`, Part 2. Pictures:
 | 2026-12-04 | A ripe obstacle pumpkin's face is hot pink; scenery lanterns stay orange | the lead (§4.2) |
 | 2026-12-10 | The Hollow Yard is the owner's sketch: three background walls (a half at each edge), a dais, the dragon a mechanism, two cages, six collect points; 42 m wide, under §2's 52 | the owner: "庭院这个地图就改成三个这样的背景墙吧，左右分别是半个。然后中间需要想想给个什么台子。这个背景只有上面是可以踩人的，中间不会挡人… 我给你一个这个地图最终的样子。收集点在那几个位置。" |
 | 2026-12-10 | A growing plant is a platform; a map may count on it for a second way up | the owner: "树和藤蔓都改成只要没有长到最大就可以成为一个platform，这样就可以让玩家跳上去" |
+| 2026-12-14 | The Hollow Yard's three walls are one height (h 13.4: the middle one is the whole viaduct on a dais 16 m long); the side walls stand on clockwork bases; the tree stands on a bed of its own roots, whose body is an object's so that lava runs round it | the owner, 2026-12-13: "中间的树没有在地上，然后地上似乎有什么东西会挡住岩浆的流动（当岩浆很高的时候）。另外中间的石柱比旁边的矮。旁边的下面也应该像中间的一样是机关。" |

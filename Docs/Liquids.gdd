@@ -113,8 +113,18 @@ physics tick, keeps a pool of structs (`LiquidDrop`), allocates nothing per tick
 
 The map's ground cells, and nothing else. Outside the map to the west and the east is wall; under it is ground. A
 particle lands on a floor, stops at a wall or a ceiling, and is lifted out if its neighbours push it into the ground. **A
-spill climbs a step one cell high**, because the lava behind pushes it over, for example the tree's roots on the Hollow
-Yard's dais. Object colliders and slopes are not seen by the liquid (§10).
+spill climbs a step one cell high**, because the lava behind pushes it over. Object colliders and slopes are not seen
+by the liquid (§10).
+
+**What stands IN a floor that floods is an object's body, never ground cells** (2026-12-14, the Hollow Yard; the owner:
+"地上似乎有什么东西会挡住岩浆的流动（当岩浆很高的时候）"). The yard's haunted tree stood on a mound of two ground cells, a
+metre high, in the middle of the dais: the spill had to climb it (it humped over it and piled up behind it) and, with the
+lower floor at its cap 0.6 m deep, the mound stood out of the pool as a dry block. In a side view a floor has depth: lava
+runs round a tree's foot, before it and behind it; only what crosses the whole yard, a bank or a wall, holds it. So the
+tree's foot is now the body of an object (`kh.tree_root_bed`), which a liquid's terrain does not hold, and the pool is
+drawn before it. A thing a liquid must be held by is laid as ground cells; a thing that only stands in it, as an object.
+LiquidCheck holds both for the yard: no ground cell stands in the lower floor's pool between its banks, and the
+spill's sheet is lifted by nothing on its way (it rests 0.02 m over the dais at most; on the mound it stood a metre up).
 
 ### 4.3 On a body (the `flood` section)
 
@@ -256,25 +266,31 @@ The six Vanilla Kingdom backdrops use it; `Water`'s colours are the same sea's, 
 
 ## 8. The Hollow Yard (H1)
 
-The map's basins (`Tools/realm_maps/build_kh_redo.py`, `hollow_yard`):
+The map's basins (`Tools/realm_maps/build_kh_redo.py`, `hollow_yard`), as they are since 2026-12-14 (the dais is 16 m
+long, so that the whole viaduct stands on it: `KingdomOfHorrorMaps.gdd` §3b; until then the east channel was x 25–34,
+36 m², and the west one x 9–13, 16 m²):
 
 | Basin | Where | Volume | Joins |
 |---|---|---|---|
-| `east_channel` | x 25–34 m, bed h −4, rim h 0 | 36 m² | Spills west across the dais into the west channel. |
-| `west_channel` | x 9–13 m, same depth | 16 m² | |
+| `east_channel` | x 27–34 m, bed h −4, rim h 0 | 28 m² | Spills west across the dais into the west channel. |
+| `west_channel` | x 8–11 m, same depth | 12 m² | |
 | `lower_floor` | x 0–42 m, from h 0 to a cap 0.6 m over it | 25.2 m² | Lies over both channels. |
 
 The dragon pours into the east channel once its tail reaches its rightmost, 8 s into the fight. Measured by LiquidCheck
 at 3 m²/s:
 
-| Moment | Time from the first pour |
-|---|---|
-| The east channel is full | 13.1 s |
-| The west channel is full | 20.4 s |
-| The lower floor is at its cap | 26.8 s (the owner's "about 25 s") |
+| Moment | Time from the first pour | Until 2026-12-14 |
+|---|---|---|
+| The east channel is full | 10.5 s | 13.1 s |
+| The west channel is full | 17.2 s | 20.4 s |
+| The lower floor is at its cap | 22.9 s (the owner's "about 25 s") | 26.8 s |
 
-On the way, the spill rolls over the tree's roots (§4.2). Struck back off its rightmost, the dragon stops pouring. The
-lower floor drains in 17.8 s, then both channels fall together, and the yard is dry 52.4 s after the pour stopped.
+The yard holds 65.2 m² where it held 77.2: the pour and the cap's depth are the owner's and were not moved, so the
+flood comes four seconds sooner *(mine; the owner's to change: `flowM2PerSec` 2.5 in the dragon's file gives 27 s again)*.
+On the way the spill runs level across the dais, past the tree's foot (§4.2): no ground stands in its way, and none
+stands in the lower floor's pool, which at its cap is one sheet from bank to bank. Struck back off its rightmost, the
+dragon stops pouring. The lower floor drains in 17.9 s, then both channels fall together, and the yard is dry 44.5 s
+after the pour stopped (52.4 s until 2026-12-14).
 
 **The yard starts dry, so the reach model (KhMapsCheck) is unchanged.** If a map ever starts wet, its reach model must
 learn the pools.
@@ -361,8 +377,10 @@ The fused look needed no more particles.
 
 ## 10. Limits and next
 
-- **What the liquid sees.** Only tile ground cells: not an object's collider, and not a slope. Today no basin or stream
-  meets either.
+- **What the liquid sees.** Only tile ground cells: not an object's collider, and not a slope. No basin or stream
+  meets a slope. One object's body stands in a floor that floods, on purpose (§4.2: the Hollow Yard's tree on its root
+  bed, collider tags `wall` and `trunk`); if the liquids ever learn object colliders, a body tagged `trunk` stays out
+  of their terrain, and LiquidCheck's yard section says so by name.
 - **The splash.** A pool's soft volume plays the water splash, because its medium is `water`. A lava cue is a follow-up.
 - **The Mire's water** is still its painted strips over a hidden soft volume (`Maps/kh_drowned_path.json`). `Swamp`
   exists since v0.20 and the lab shows it; giving the mire `liquid: Swamp` (and retiring the strips) is the owner's
@@ -378,7 +396,9 @@ The fused look needed no more particles.
 
 - volume conservation;
 - the three stages' times and their order;
-- the spill on the dais;
+- the spill on the dais, and that it runs level: no step lifts its sheet (§4.2; 2026-12-14);
+- the lower floor at its cap: no ground cell stands in the pool between its banks, and the pool a body wades in is
+  one box the map's whole width, 0.6 m deep (2026-12-14);
 - the drain order;
 - the particle cap;
 - no garbage per tick;
@@ -386,7 +406,9 @@ The fused look needed no more particles.
 - contact effects in proportion: the full, thin and jet streams, the pool, a foe, the soul;
 - the yard on the fight's clock and the physics tick.
 
-Run windowed with `-- --shots=DIR`, it saves the yard's telling moments and the frames of a GIF.
+Run windowed with `-- --shots=DIR`, it saves the yard's telling moments and the frames of a GIF, and the yard from
+close by, dry and flooded, at framings that never change (the tree's foot, a side wall's base, the dais at the cap): two
+runs are a before and an after. `--dbg` lays DBG's collision boxes over every picture.
 
 `res://Scenes/MapCreation/ForegroundCheck.tscn` (v0.21) holds §8.4: the water before a quay is one body with the
 basin beside it (the pool's picture holds the sheet's box), a quay with no pool gets a sheet that asks nothing of
@@ -431,6 +453,6 @@ generated sea, west to east:
 | The generated sea replaces the painted one on all six Vanilla Kingdom backdrops, with nothing of the painting shown. | "Replace the vanilla kingdom background water with generated water." The plates keep their painted sea in the file (the VOID treatment and the editor still show it). | A plate's `waterFx` back to `sea top=…`. |
 | The Vanilla Kingdom's three water volumes are drawn as `Water`. | "After that is the static water": they had no look of their own. A hull or a sand step under the waterline now shows through the water. | Drop `liquid` from the three copies (`build_vk_maps.py`, `WATER`). |
 | Water's colours are the Vanilla Kingdom's sea; another realm's water is another liquid file. | One identity, one look (§3). | A second file, e.g. `LoongWater.json`. |
-| A pool that starts wet keeps that much; a basin spills toward its `spill` basin even when that one is full. | A lab pool must not drain away, and a fall must not stop when its pool is full. The Hollow Yard measures the same as before (LiquidCheck: 13.1 s, 20.4 s, 26.8 s). | §5.2. |
+| A pool that starts wet keeps that much; a basin spills toward its `spill` basin even when that one is full. | A lab pool must not drain away, and a fall must not stop when its pool is full. The Hollow Yard measured the same as before (LiquidCheck then: 13.1 s, 20.4 s, 26.8 s; §8 has today's). | §5.2. |
 | Lava got low, slow waves and rings (0.03 m, 0.10 m). | So that lava "does the same thing"; its colours, skin, plates and light are untouched. | `Lava.json`, `surfWaveM` and `rippleM` to 0. |
 | The Kingdom of Horror's painted mire and lava strips are untouched. | That art was redone to the owner's direction in v0.17. | §10. |

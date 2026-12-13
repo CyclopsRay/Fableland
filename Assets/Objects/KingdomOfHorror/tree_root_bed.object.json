@@ -1,0 +1,72 @@
+{
+  "id": "kh.tree_root_bed",
+  "displayName": "Tree Root Bed",
+  "realm": "kh",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/tree_root_bed.png",
+    "pivot": [
+      224,
+      105
+    ]
+  },
+  "colliders": [
+    {
+      "role": "solid",
+      "shape": "polygon",
+      "points": [
+        [
+          -64,
+          -64
+        ],
+        [
+          64,
+          -64
+        ],
+        [
+          64,
+          0
+        ],
+        [
+          -64,
+          0
+        ]
+      ],
+      "tags": [
+        "wall",
+        "trunk"
+      ]
+    }
+  ],
+  "sockets": [
+    {
+      "name": "attach:top",
+      "at": [
+        0,
+        -64
+      ]
+    }
+  ],
+  "provenance": {
+    "sheet": "KHI-KH-ROOTS",
+    "piece": 0,
+    "boxInSheet": [
+      28,
+      441,
+      1763,
+      849
+    ],
+    "scale": 0.2582,
+    "input": "KHF-KH-TREE-STAGES, KHF-KH-VIADUCT",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-14 00:12",
+    "usd": 0.063,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the width of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. The FIRST attached picture shows a haunted tree from my own game at three ages. Paint only the FOOT that the full-grown tree (the big one on the right) stands on, WITHOUT the tree: a low, wide bed of its own roots, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every ridge of bark, every crack and chip is painted), no outlines, with the same plum-dark twisted bark and the same root shapes as that tree's roots. Seen exactly side-on. A low mound about four times as wide as it is tall: thick gnarled roots, knotted and braided over one another, gripping and cracking a heap of big broken slate-violet paving stones and dark earth (the stone is the stone of the ruined viaduct in the SECOND attached picture). Its top is broad and nearly level, a shallow saddle where a trunk would stand, with NOTHING on it: no trunk, no stump, no branches, no face, no eyes, no leaves. At its left and right ends the roots run down to the ground and creep outward, thinning to pointed tips that lie flat on the base line. A few roots hang down the front like fingers. No pale moss anywhere on it and no glow: only dark bark, dark earth and a few dull violet stones. It lies on one straight level base line, as if on flat paving. No pink, no magenta and no hot pink anywhere. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_f3ba32e4c7ac43abb1cbd46813a6c296",
+    "pipeline": "Tools/realm_art/kh_objects.py",
+    "notes": [
+      "the haunted tree's foot: picture 7.0 m wide and 1.64 m tall, a body 2 m wide and 1 m high under the trunk (an object's: a liquid runs round it); the tree stands on `attach:top`"
+    ]
+  }
+}

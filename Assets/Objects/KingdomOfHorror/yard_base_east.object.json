@@ -1,0 +1,57 @@
+{
+  "id": "kh.yard_base_east",
+  "displayName": "Yard Base East",
+  "realm": "kh",
+  "category": "structure",
+  "art": {
+    "sprite": "res://Assets/Objects/KingdomOfHorror/yard_base_east.png",
+    "pivot": [
+      272.5,
+      275
+    ]
+  },
+  "colliders": [],
+  "family": "kh.yard_base",
+  "sockets": [
+    {
+      "name": "attach:top_west",
+      "at": [
+        -242.5,
+        -274
+      ]
+    },
+    {
+      "name": "attach:top_east",
+      "at": [
+        269.5,
+        -274
+      ]
+    }
+  ],
+  "tags": [
+    "background"
+  ],
+  "provenance": {
+    "sheet": "KHI-KH-BASES",
+    "piece": 0,
+    "boxInSheet": [
+      24,
+      305,
+      1769,
+      747
+    ],
+    "scale": 0.6229,
+    "input": "KHI-KH-DAIS, KHF-KH-VIADUCT",
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-14 00:10",
+    "usd": 0.0641,
+    "credits": 0,
+    "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the width of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. The FIRST attached picture is a broad low stone dais from my own game: the plinth, and the house of a great clockwork, that a ruined viaduct like the one in the SECOND attached picture stands on. Paint ANOTHER dais of the same building, its neighbour: the same stone, the same paving on top, the same carved claws and iron rings, but a different clockwork inside, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same mismatched slate-violet stone, the same rusted iron, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip and tuft of moss is painted), no outlines. Seen exactly side-on. ONE long low block of masonry, exactly as long and as tall as the dais in the first picture (four times as wide as it is tall), with a perfectly straight level top from end to end, capped with the same thin course of flat paving stones dusted with pale yellow-green moss, the lightest thing on the piece. Its two ends are plain upright walls of big stones, straight from the top down to the base: no steps, no ramps, no slopes. Its long front face is a clockwork house with THREE round-arched recesses: in the exact middle of the block ONE very wide low arch, a third of the block's length, and inside it one single enormous rusted iron flywheel with thick spokes, seen face-on, its hub exactly in the middle of the block, its rim almost touching the arch, half in shadow and lit from behind by a faint orange glow of lava; either side of it one smaller round-arched recess holding a pair of rusted iron pistons, a small cogwheel and heavy hanging chains. Between the recesses, and at the two ends, squat buttresses carved with dragon claws gripping the stone, and iron rings with a few links of hanging chain. The left half and the right half of the block are alike in their masses, like a mirror, but not copies: the stones, the moss and the chains differ. Moss and ivy in the joints, a few chipped stones. It stands on one straight level base line, and its base is as wide as its top. Nothing stands on it and nothing rises above its level top: no viaduct, no piers. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_39d3ff61bcda4b67bbaf9f91debb19a5",
+    "pipeline": "Tools/realm_art/kh_objects.py",
+    "note": "half of the block: its columns 0..542",
+    "notes": [
+      "picture: the map lays ground cells behind it; its level top is 4.28 m up and 8.0 m long; half of the side walls' base, cut down its middle: the cut edge goes on a map's edge"
+    ]
+  }
+}

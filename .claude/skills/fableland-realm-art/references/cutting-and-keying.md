@@ -2,6 +2,15 @@
 
 Part of the `fableland-realm-art` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Fit a painted block by its top's length, at one scale — a caveat (v0.22.6, the `yard` agent of the `game-start` session: the Hollow Yard's 16 m dais)
+
+- **`fableland-realm-art` (cutting): fit a painted block to its cells by its top's length, at one scale.** Symptom:
+  asked for "a little more than four times as wide as tall", the long dais came 15.03 m long at 4 m tall where 16 was
+  wanted; fitting both measures would have stretched it 6 %. Rule: the top's length is the collision's (the cells
+  under it), so fit that, to the pixel; let the block be as tall as the painter made it and its foot lie under the
+  floor's line (0.23 to 0.28 m here). Why: a model does not hit a ratio; a stretched painting is forbidden, a sunk
+  plinth is a plinth.
+
 ### A leaning plant's body is read by its reach — a caveat (v0.22.4, the `vines` agent of the `game-start` session: the haunted briar, `khd_stages.py`)
 
 - **A leaning stem has no column over its root.** Symptom (caught on the first measure): the briar's bare stem is

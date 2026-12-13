@@ -2,6 +2,15 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A sample taken inside a loop is a premise: assert that it was taken — a caveat (v0.22.6, the `yard` agent of the `game-start` session: LiquidCheck's state hashes)
+
+- **`fableland-headless-checks`: a sample taken inside a loop is a premise; assert that it was taken.** Symptom:
+  LiquidCheck hashed the yard's state at 5, 15 and 25 s inside the loop that ends when the floor is capped. The
+  rebuilt yard caps at 22.9 s, so the third hash was never taken, and a 0 was compared with a real hash: the check said
+  "the same seed does not run the same twice", which was false. Rule: count the samples and assert the count, and put
+  the instants inside the phase they measure. Why: a check that compares what it did not measure reports the wrong
+  fault.
+
 ### Hold a dial to what it governs, and give a probe's helper no default for what it varies — two caveats (v0.22.5, the `boss` agent of the `game-start` session: BossAggressionCheck)
 
 - **"Openings longer at a lower setting" is not a rule for every kit** (`fableland-headless-checks`). *Symptom:* the

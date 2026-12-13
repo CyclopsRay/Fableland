@@ -2,6 +2,14 @@
 
 Part of the `fableland-maps` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A thing that only stands in a pool is an object, not ground cells — a caveat (v0.22.6, the `yard` agent of the `game-start` session; the Hollow Yard)
+
+- **See `fableland-liquids-shaders`, v0.22.6:** a bank, a bed or a wall that must HOLD a liquid is ground cells; a tree's
+  foot or a plinth that only stands in it is an object with its own collider. The Hollow Yard's tree stood on two ground
+  cells a metre high in a pool 0.6 m deep: the spill humped over them and they stood dry in the flood. KhMapsCheck's
+  reach model takes an object's own body that fills whole cells as ground (the tree's root bed) and refuses any other
+  solid collider of an object by name; a map whose spec says `Rooted` has its trees' painted roots measured.
+
 ### Where a goal may stand — caveats from auditing every map's goal places (v0.22.3, the `goals` agent of the `game-start` session; `Docs/MapCreation.gdd` §9)
 
 1. **`build_maps.py` rewrites `horror_pumpkings_castle.json` wholesale.** Symptom: rebuilding the showcase maps

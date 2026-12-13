@@ -3,50 +3,50 @@
  "category": "structure",
  "sprite": "dragon_dais.png",
  "sizePx": [
-  859,
-  258
+  1095,
+  274
  ],
  "sizeM": [
-  13.42,
-  4.03
+  17.11,
+  4.28
  ],
  "pivotPx": [
-  430.0,
-  258.0
+  548.0,
+  274.0
  ],
  "frame": "px from the pivot (the middle of the base), +x right, +y down",
  "colliders": [],
  "parts": [],
  "sockets": {
   "attach:top_west": [
-   -396.0,
-   -256.0
+   -517.0,
+   -271.0
   ],
   "attach:top_east": [
-   395.0,
-   -256.0
+   507.0,
+   -271.0
   ]
  },
  "notes": [
-  "picture: the map lays ground cells behind it; its level top is 4.0 m up and 12.36 m long"
+  "picture: the map lays ground cells behind it; its level top is 4.23 m up and 16.0 m long; sixteen cells of ground"
  ],
  "provenance": {
-  "sheet": "KHF-KH-DAIS",
+  "sheet": "KHI-KH-DAIS",
   "piece": 0,
   "boxInSheet": [
-   26,
-   306,
-   1765,
-   828
+   22,
+   308,
+   1770,
+   747
   ],
-  "scale": 0.4942,
-  "input": "KHF-KH-VIADUCT",
+  "scale": 0.6263,
+  "input": "KHF-KH-DAIS, KHF-KH-VIADUCT",
   "model": "GPT Image 2.5 Sunburst",
-  "time": "2026-12-10 05:10",
-  "usd": 0.0513,
+  "time": "2026-12-14 00:09",
+  "usd": 0.0636,
   "credits": 0,
-  "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. A broad low stone dais: the plinth that the ruined viaduct in the attached picture stands on, built of the same mismatched slate-violet stone, painted exactly like the attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip, plank and tuft of moss is painted), no outlines. Seen exactly side-on. ONE long low block of masonry, five times as wide as it is tall, with a perfectly straight level top from end to end, capped with a thin course of flat paving stones dusted with pale yellow-green moss, the lightest thing on the piece. Its two ends are plain upright walls of big stones, straight from the top down to the base: no steps, no ramps, no slopes. Its long front face is the house of a great clockwork: three deep round-arched recesses side by side, and inside each one big rusted iron cogwheels and heavy chains, half in shadow, lit from within by a faint orange glow of lava; between the recesses, squat buttresses carved with dragon claws gripping the stone, and iron rings with a few links of hanging chain. Moss and ivy in the joints, a few chipped stones. It stands on one straight level base line, and its base is as wide as its top. Nothing stands on it and nothing rises above its level top. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
-  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_b139bac7a0374f90ae7039c53868c938",
+  "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the width of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. The FIRST attached picture is a broad low stone dais from my own game: the plinth, and the house of a great clockwork, that the ruined viaduct in the SECOND attached picture stands on. Paint that SAME dais again, made LONGER, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same mismatched slate-violet stone, the same rusted iron, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip and tuft of moss is painted), no outlines. Seen exactly side-on. ONE long low block of masonry, a little more than four times as wide as it is tall (the first picture's dais is about three times as wide as tall: this one is a third longer and exactly as tall), with a perfectly straight level top from end to end, capped with the same thin course of flat paving stones dusted with pale yellow-green moss, the lightest thing on the piece. Its two ends are plain upright walls of big stones, straight from the top down to the base: no steps, no ramps, no slopes. Its long front face is the same clockwork house as in the first picture, but with FOUR deep round-arched recesses side by side instead of three, all the same size, evenly spaced: inside each one big rusted iron cogwheels and heavy chains, half in shadow, lit from within by a faint orange glow of lava; between the recesses, and at the two ends, the same squat buttresses carved with dragon claws gripping the stone, and iron rings with a few links of hanging chain. Moss and ivy in the joints, a few chipped stones. It stands on one straight level base line, and its base is as wide as its top. Nothing stands on it and nothing rises above its level top: no viaduct, no piers, no dragon. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+  "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_28c3158214364f43a6e8e6f0496a67f0",
   "pipeline": "Tools/realm_art/kh_objects.py"
  }
 }

@@ -23,7 +23,7 @@ it about that point. Everything else stands on the middle of its base.
 Usage:
     /opt/homebrew/bin/python3 Tools/realm_art/kh_objects.py [kit ...] [--sheet DIR]
 
-kits: subjects, roads, castle, wood, mire. `--sheet DIR` writes `kh_<kit>_objects.jpg` there: every
+kits: subjects, roads, castle, yard, wood, mire, traps. `--sheet DIR` writes `kh_<kit>_objects.jpg` there: every
 object of the kit at one scale beside a 2 m fighter with its colliders drawn (green one-way, blue
 solid, red hazard).
 """
@@ -166,6 +166,10 @@ def P(name, fit, family=None):                         # a plant that is picture
 # file's, `Data/Balance/Obstacles/LavaDragon.json`. Here are only the measures of ITS ART that the behaviour
 # needs: which way the painted tail points from its hub, how long it is and where a blow lands on it, and the
 # fall's picture.
+# A background (`ObjectKind.BackgroundTag`): painted behind the fight, its body blocks nobody, and what a
+# Vine Zone deals stands in front of it. The owner on the walls: "这个背景只有上面是可以踩人的，中间不会挡人".
+# (v0.17.28 dropped this line with the dragon's numbers and the castle kit could not be cut again until 2026-12-14.)
+BACKGROUND = ["background"]
 # `tailCellsAt` (v0.22.1; the owner, 2026-12-13: "The dragon's tail's hitbox is too small"): the circles a blow
 # lands on, fitted to the tail's picture — [along its line from the hub, to its side (a quarter turn clockwise
 # of the line: positive), radius], in metres. They cover 99.6 % of `lava_dragon_tail.png`; the old row of
@@ -232,7 +236,10 @@ def viaduct_cuts(whole: "V.Obj", feet_m: float = 1.8) -> list:
         against a map's WEST edge (the picture's east half: its arch runs off the map, its broken end points
         in), `viaduct_east` against the east edge; the cut edge goes on the map's edge.
       * `viaduct_mid`: the whole viaduct without the two lowest steps of its piers' feet (`feet_m`), which
-        spread wider than the dais it stands on: what is left of each foot, 4 m wide, stands on the dais."""
+        spread wider than the first dais (12 m): what is left of each foot, 4 m wide, stood on that dais, and
+        its walk was 1.8 m under the halves'. No map uses it since 2026-12-14: the owner asked for one height
+        ("中间的石柱比旁边的矮"), the dais was painted 16 m long (`dais`) and the Hollow Yard stands the WHOLE
+        viaduct on it. It stays in the kit as a shorter length for a map that wants one."""
     h, w = whole.img.shape[:2]
     mid = w // 2
     deck = next(c for c in whole.colliders if c["role"] == "oneway")
@@ -258,24 +265,65 @@ def viaduct_cuts(whole: "V.Obj", feet_m: float = 1.8) -> list:
     return out
 
 
+def _block(sid: str, top_m: float):
+    """A long low block with a level top (a dais), fitted to the ground cells it is laid over: its level top is
+    `top_m` long, to the pixel, at ONE scale (never stretched). How tall that leaves it is the painter's: the map
+    stands it with its top on the cells' top, and what it has more than the ground is deep lies under the
+    floor's line at its foot. Returns (picture, the top's row, its west and east ends in px, the sheet's box,
+    the scale)."""
+    import numpy as np
+    rgba = V.sheet(sid)
+    piece = max(V.pieces(rgba, min_px=2500), key=lambda t: int(t[0].sum()))
+    crop = V.cut(rgba, *piece)
+    y = V.first_wide_row(crop, 0.8)
+    xs = np.nonzero(crop[y + 2, :, 3] > 0.5)[0]
+    k = top_m * V.PPM / float(xs.max() + 1 - xs.min())
+    img = V.clean(V.A.resize(crop, crop.shape[1] * k, crop.shape[0] * k))
+    y = V.first_wide_row(img, 0.8)
+    xs = np.nonzero(img[y + 2, :, 3] > 0.5)[0]
+    x0 = int(xs.min())
+    return img, y, x0, x0 + int(round(top_m * V.PPM)), piece[1], k
+
+
+def _picture_block(o: "V.Obj", y: float, x0: float, x1: float, what: str) -> "V.Obj":
+    """A block that is picture: the map lays ground cells behind it and its level top is their top."""
+    o.sockets["attach:top_west"] = V.rel([(float(x0), float(y))], o.pivot)[0]
+    o.sockets["attach:top_east"] = V.rel([(float(x1), float(y))], o.pivot)[0]
+    o.notes.append(f"picture: the map lays ground cells behind it; its level top is {o.height_of(y)} m up and "
+                   f"{round((x1 - x0) / V.PPM, 2)} m long; {what}")
+    o.tags = BACKGROUND
+    return o
+
+
 def dais() -> "V.Obj":
     """The dais the dragon's viaduct stands on (the owner: "中间需要想想给个什么台子"): the house of the
     clockwork its tail winds, 4 m tall. Picture: the map lays ground cells behind it, and its level top is
-    their top (sockets `attach:top_west` and `attach:top_east` are its ends)."""
-    import numpy as np
-    sid = "KHF-KH-DAIS"
-    rgba = V.sheet(sid)
-    piece = max(V.pieces(rgba, min_px=2500), key=lambda t: int(t[0].sum()))
-    img, k = V.fit_spec(V.cut(rgba, *piece), ("widetop", 0.8, 4.0))
-    o = V.Obj("castle", "dragon_dais", f"{REALM}.dragon_dais", V.clean(img), provenance(sid, piece[1], k, 0), category="structure")
-    y = V.first_wide_row(o.img, 0.8)
-    xs = np.nonzero(o.img[y + 2, :, 3] > 0.5)[0]
-    o.sockets["attach:top_west"] = V.rel([(float(xs.min()), float(y))], o.pivot)[0]
-    o.sockets["attach:top_east"] = V.rel([(float(xs.max() + 1), float(y))], o.pivot)[0]
-    o.notes.append(f"picture: the map lays ground cells behind it; its level top is {o.height_of(y)} m up and "
-                   f"{round((xs.max() + 1 - xs.min()) / V.PPM, 2)} m long")
-    o.tags = BACKGROUND
-    return o
+    their top (sockets `attach:top_west` and `attach:top_east` are its ends).
+
+    Since 2026-12-14 it is 16 m long (`KHI-KH-DAIS`, the first dais painted again a third longer; the first,
+    `KHF-KH-DAIS`, was 12.4 m): the WHOLE viaduct stands on it, whose feet are 15.5 m wide, so the dragon's
+    wall is as tall as the two halves at the map's edges (the owner: "中间的石柱比旁边的矮")."""
+    sid = "KHI-KH-DAIS"
+    img, y, x0, x1, box, k = _block(sid, 16.0)
+    o = V.Obj("yard", "dragon_dais", f"{REALM}.dragon_dais", img, provenance(sid, box, k, 0), category="structure")
+    return _picture_block(o, y, x0, x1, "sixteen cells of ground")
+
+
+def side_bases() -> list:
+    """The clockwork bases under the two half viaducts (the owner, 2026-12-13: "旁边的下面也应该像中间的一样是机关"):
+    ONE block the dais's size, with another clockwork in it, cut in two down the middle of its top as the
+    viaduct is cut down the crown of its arch. `yard_base_west` stands against a map's WEST edge (the
+    picture's east half: its cut on the map's edge, its finished end toward the yard), `yard_base_east` against
+    the east edge. Pictures: the map lays the banks' ground cells behind them."""
+    sid = "KHI-KH-BASES"
+    img, y, x0, x1, box, k = _block(sid, 16.0)
+    mid = (x0 + x1) // 2
+    out = []
+    for name, a, b, t0, t1 in (("yard_base_west", mid, img.shape[1], 0, x1 - mid), ("yard_base_east", 0, mid, x0, mid)):
+        o = V.Obj("yard", name, f"{REALM}.yard_base", img[:, a:b].copy(),
+                  dict(provenance(sid, box, k, 0), note=f"half of the block: its columns {a}..{b}"), category="structure")
+        out.append(_picture_block(o, y, t0, t1, "half of the side walls' base, cut down its middle: the cut edge goes on a map's edge"))
+    return out
 
 
 def long_cage(cage: "V.Obj", extra_m: float = 2.5) -> "V.Obj":
@@ -380,7 +428,6 @@ def castle() -> list:
     out += run_sheet("castle", "KHF-KH-VIADUCT", [
         ("dragon_viaduct", None, "structure", ("w", 16.0), [("flat", "deck", 0.03, 0.97, 0.093)])])
     out += viaduct_cuts(out[-1])
-    out.append(dais())
     out += run_sheet("castle", "KHC-KH-CASTLE-BRIDGE", [                 # the same pier as picture: a column that holds nothing
         None, D("stone_column", ("h", 5.0), "kh.stone_pier"), None])
     out += run_sheet("castle", "KHC-KH-CASTLE-FIRE", [
@@ -397,6 +444,48 @@ def castle() -> list:
     out += run_sheet("castle", "KHC-KH-CASTLE-WINDOWS", [
         D(f"window_{c}", ("h", hm), "kh.window") for c, hm in zip("abcde", (3.0, 2.0, 2.4, 2.0, 2.4))])
     return out
+
+
+# ── the Hollow Yard's own: what its three walls stand on, and the tree's foot ──────────
+ROOT_BED_WIDE_M = 7.0      # a little wider than the tree's own roots (5.8 m): its top carries them, its tips lie before the piers' feet
+ROOT_BED_FOOT_M = (2.0, 1.0)   # what of it is a body: as wide as the tree's trunk and a metre high, under the trunk
+
+
+def root_bed() -> "V.Obj":
+    """The haunted tree's foot in the Hollow Yard (the owner, 2026-12-13: "中间的树没有在地上"): a bed of its own
+    roots, a metre high where the trunk stands, their tips on the paving. The tree stood on a mound of two
+    ground cells, narrower than its painted roots, which hung in the air either side of it.
+
+    A map lays the bed on the floor and the tree on the bed (`attach:top`). It is picture but for the two
+    metres under the trunk: a body as wide as the trunk, so nobody passes under the tree and the trunk tops
+    out 9 m over the floor (too tall to hop), and no wider, so nobody stands beside the trunk a metre up.
+    The body is an OBJECT's, not ground cells: a liquid's terrain is the ground cells alone (Liquids.gdd
+    §4.2), so lava runs round the tree's foot and is not dammed by it (the mound of cells was a dam a spill
+    had to climb, and at the floor's cap it stood out of the pool as a dry block)."""
+    sid = "KHI-KH-ROOTS"
+    rgba = V.sheet(sid)
+    piece = max(V.pieces(rgba, min_px=2500), key=lambda t: int(t[0].sum()))
+    img, k = V.fit_spec(V.cut(rgba, *piece), ("w", ROOT_BED_WIDE_M))
+    o = V.Obj("yard", "tree_root_bed", f"{REALM}.tree_root_bed", V.clean(img), provenance(sid, piece[1], k, 0),
+              category="structure")
+    h, w = o.img.shape[:2]
+    o.pivot = (w / 2.0, float(h))
+    half, tall = ROOT_BED_FOOT_M[0] / 2 * V.PPM, ROOT_BED_FOOT_M[1] * V.PPM
+    cx = w / 2.0
+    # `wall`: of a kind's solids only a wall blocks (objectkit.walls_only); `trunk`: it is the tree's body
+    o.poly("solid", [(cx - half, h - tall), (cx + half, h - tall), (cx + half, h), (cx - half, h)], ["wall", "trunk"],
+           heightM=ROOT_BED_FOOT_M[1])
+    o.sockets["attach:top"] = V.rel([(cx, h - tall)], o.pivot)[0]
+    o.notes.append(f"the haunted tree's foot: picture {o.m(w)} m wide and {o.m(h)} m tall, a body {ROOT_BED_FOOT_M[0]:g} m "
+                   f"wide and {ROOT_BED_FOOT_M[1]:g} m high under the trunk (an object's: a liquid runs round it); "
+                   "the tree stands on `attach:top`")
+    return o
+
+
+def yard() -> list:
+    """What the Hollow Yard's walls stand on (2026-12-14, `khi_yard_prompts.json`): the dragon's dais, as long
+    as the whole viaduct's feet are wide, the two halves of the side walls' base, and the tree's foot."""
+    return [dais()] + side_bases() + [root_bed()]
 
 
 # ── the wood: trees without eyes, graves, lights, fallen wood ──────────────────────────
@@ -586,11 +675,12 @@ def traps() -> list:
     return out
 
 
-KITS = {"subjects": subjects, "roads": roads, "castle": castle, "wood": wood, "mire": mire, "traps": traps}
+KITS = {"subjects": subjects, "roads": roads, "castle": castle, "yard": yard, "wood": wood, "mire": mire, "traps": traps}
 AREAS = [("subjects", "Main subjects", ["L1", "S1", "H1", "X1", "B1"]), ("roads", "Roads and traps", []),
-         ("castle", "Castle", ["H1", "X1", "B1"]), ("wood", "Wood", ["S1", "X1"]), ("mire", "Mire", ["L1", "X1"]),
+         ("castle", "Castle", ["H1", "X1", "B1"]), ("yard", "The Hollow Yard", ["H1"]),
+         ("wood", "Wood", ["S1", "X1"]), ("mire", "Mire", ["L1", "X1"]),
          ("traps", "Lava machines", ["L1", "S1", "X1", "B1"])]
-SHEET_SCALE = {"subjects": 0.2, "roads": 0.375, "castle": 0.3, "wood": 0.3, "mire": 0.3, "traps": 0.25}
+SHEET_SCALE = {"subjects": 0.2, "roads": 0.375, "castle": 0.3, "yard": 0.3, "wood": 0.3, "mire": 0.3, "traps": 0.25}
 
 
 def write_kinds(objs: list) -> None:

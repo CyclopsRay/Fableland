@@ -2,6 +2,15 @@
 
 Part of the `fableland-realm-art` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A plant's floor is as wide as its roots — a caveat (v0.22.6, the `yard` agent of the `game-start` session; the haunted tree on the Hollow Yard)
+
+- **`fableland-realm-art` (art rules): a plant's picture is wider than its body, so its floor must be as wide as its
+  roots.** Symptom: the haunted tree "is not on the ground": its trunk is 2 m and stood on a mound 2 m wide, its
+  painted roots are 5.9 m wide at the root line. Rule: read the spread from the still as the game draws it
+  (`tree_stages.json`: root, `body_share`, `column_share`; slimmed across to the trunk) and lay something as wide
+  under it: a painted bed, a painted step. KhMapsCheck measures it on a map marked `Rooted`. Why: a body's box says
+  nothing of where its picture ends.
+
 ### The Hollow Yard to the owner's sketch — six caveats (v0.17.27, the `kh-art` session: plants as platforms, the mechanism dragon)
 
 > Part of a mixed section: the rest of its caveats are in `fableland-godot-csharp`, `fableland-headless-checks`, `fableland-map-editor-objects`, `fableland-maps`.

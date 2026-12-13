@@ -103,6 +103,9 @@ change those and run the tool; do not edit this page by hand.
 | [`components/KHH-KH-BRIAR-STAGES.jpg`](components/KHH-KH-BRIAR-STAGES.jpg) | `KHH-KH-BRIAR-STAGES` | The haunted briar at three growth stages, one plant at one scale: a short straight spike, a young stem whose tip has just split in two, and the full-grown briar, one thick leaning stem that splits two-thirds of the way up into three clawed branches. The short one of the vine's family (2 to 4 m). | `KHF-KH-VINE-STAGES, KHC-KH-VINE, KHC-KH-REALM-B` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHH-KH-BUSH-STAGES.jpg`](components/KHH-KH-BUSH-STAGES.jpg) | `KHH-KH-BUSH-STAGES` | The haunted bush at three growth stages, one plant at one scale: a tuft of three stubby shoots, a small clump of four curling shoots, and the full-grown bush, a squat dome of short thick thorny shoots curled like a clenched claw round one closed bud, about as wide as it is tall. The smallest of the vine's family (1 to 2 m). | `KHF-KH-VINE-STAGES, KHC-KH-VINE, KHC-KH-REALM-B` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHH-KH-GREATVINE-STAGES.jpg`](components/KHH-KH-GREATVINE-STAGES.jpg) | `KHH-KH-GREATVINE-STAGES` | The great haunted vine at three growth stages, one plant at one scale: three thin shoots twisted into a short point, a young straight rope of three stems, and the full-grown great vine, a tall straight pillar of three thick stems twisted like a rope, thorns all the way up, crowned by a closed bud in a ring of long thorns. The tallest of the vine's family (7 to 12 m). | `KHF-KH-VINE-STAGES, KHC-KH-VINE, KHC-KH-REALM-B` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHI-KH-DAIS.jpg`](components/KHI-KH-DAIS.jpg) | `KHI-KH-DAIS` | The dragon's dais, painted again a third longer: the whole viaduct (16 m at its feet, its walk as high as the side walls') stands on it, so it is 16 m long where the first was 12. The same clockwork house: four arched recesses of cogwheels and chains where the first had three. | `KHF-KH-DAIS, KHF-KH-VIADUCT` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHI-KH-BASES.jpg`](components/KHI-KH-BASES.jpg) | `KHI-KH-BASES` | The clockwork base under the two half viaducts at the map's edges (the owner, 2026-12-13: "旁边的下面也应该像中间的一样是机关"): one long block the size of the dais, cut in two down its middle as the viaduct is; each half stands against an edge of the map, its cut on the edge, so the great wheel in its middle arch runs off the map. The same house as the dais with another clockwork in it: one great flywheel in a wide middle arch, a smaller arch of pistons and chains either side. | `KHI-KH-DAIS, KHF-KH-VIADUCT` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHI-KH-ROOTS.jpg`](components/KHI-KH-ROOTS.jpg) | `KHI-KH-ROOTS` | The haunted tree's foot in the Hollow Yard (the owner, 2026-12-13: "中间的树没有在地上"): the bed of its own roots that lifts it a metre between the viaduct's two feet, so its roots come down onto the dais's paving and nothing of it hangs in the air. Picture, but for the two metres under the trunk; lava runs round it. | `KHF-KH-TREE-STAGES, KHF-KH-VIADUCT` | GPT Image 2.5 Sunburst | for review |
 
 ## The backdrop's layer set
 
@@ -130,7 +133,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-87 images generated for this realm since the pick, 240 credits and $4.16 on OpenAI's API. Every prompt as typed, the model, the day and
+90 images generated for this realm since the pick, 240 credits and $4.35 on OpenAI's API. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

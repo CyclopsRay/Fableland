@@ -2075,6 +2075,78 @@
    "credits": 0,
    "kept": null,
    "path": "Docs/Art/Realms/KingdomOfHorror/components/KHH-KH-GREATVINE-STAGES.jpg"
+  },
+  {
+   "file": "KHI-KH-DAIS.jpg",
+   "original": "KHI-KH-DAIS.png",
+   "id": "KHI-KH-DAIS",
+   "world": "KH",
+   "letter": "DAIS",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2303077,
+   "generated": "2026-12-14 00:09",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_28c3158214364f43a6e8e6f0496a67f0",
+   "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the width of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. The FIRST attached picture is a broad low stone dais from my own game: the plinth, and the house of a great clockwork, that the ruined viaduct in the SECOND attached picture stands on. Paint that SAME dais again, made LONGER, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same mismatched slate-violet stone, the same rusted iron, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip and tuft of moss is painted), no outlines. Seen exactly side-on. ONE long low block of masonry, a little more than four times as wide as it is tall (the first picture's dais is about three times as wide as tall: this one is a third longer and exactly as tall), with a perfectly straight level top from end to end, capped with the same thin course of flat paving stones dusted with pale yellow-green moss, the lightest thing on the piece. Its two ends are plain upright walls of big stones, straight from the top down to the base: no steps, no ramps, no slopes. Its long front face is the same clockwork house as in the first picture, but with FOUR deep round-arched recesses side by side instead of three, all the same size, evenly spaced: inside each one big rusted iron cogwheels and heavy chains, half in shadow, lit from within by a faint orange glow of lava; between the recesses, and at the two ends, the same squat buttresses carved with dragon claws gripping the stone, and iron rings with a few links of hanging chain. Moss and ivy in the joints, a few chipped stones. It stands on one straight level base line, and its base is as wide as its top. Nothing stands on it and nothing rises above its level top: no viaduct, no piers, no dragon. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0636,
+   "kind": "components",
+   "what": "The dragon's dais, painted again a third longer: the whole viaduct (16 m at its feet, its walk as high as the side walls') stands on it, so it is 16 m long where the first was 12. The same clockwork house: four arched recesses of cogwheels and chains where the first had three.",
+   "input": "KHF-KH-DAIS, KHF-KH-VIADUCT",
+   "credits": 0,
+   "kept": null,
+   "path": "Docs/Art/Realms/KingdomOfHorror/components/KHI-KH-DAIS.jpg"
+  },
+  {
+   "file": "KHI-KH-BASES.jpg",
+   "original": "KHI-KH-BASES.png",
+   "id": "KHI-KH-BASES",
+   "world": "KH",
+   "letter": "BASES",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2227064,
+   "generated": "2026-12-14 00:10",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_39d3ff61bcda4b67bbaf9f91debb19a5",
+   "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the width of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. The FIRST attached picture is a broad low stone dais from my own game: the plinth, and the house of a great clockwork, that a ruined viaduct like the one in the SECOND attached picture stands on. Paint ANOTHER dais of the same building, its neighbour: the same stone, the same paving on top, the same carved claws and iron rings, but a different clockwork inside, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same mismatched slate-violet stone, the same rusted iron, the same colours, the same night light, and the same dense painted detail on every surface (every stone block, crack, chip and tuft of moss is painted), no outlines. Seen exactly side-on. ONE long low block of masonry, exactly as long and as tall as the dais in the first picture (four times as wide as it is tall), with a perfectly straight level top from end to end, capped with the same thin course of flat paving stones dusted with pale yellow-green moss, the lightest thing on the piece. Its two ends are plain upright walls of big stones, straight from the top down to the base: no steps, no ramps, no slopes. Its long front face is a clockwork house with THREE round-arched recesses: in the exact middle of the block ONE very wide low arch, a third of the block's length, and inside it one single enormous rusted iron flywheel with thick spokes, seen face-on, its hub exactly in the middle of the block, its rim almost touching the arch, half in shadow and lit from behind by a faint orange glow of lava; either side of it one smaller round-arched recess holding a pair of rusted iron pistons, a small cogwheel and heavy hanging chains. Between the recesses, and at the two ends, squat buttresses carved with dragon claws gripping the stone, and iron rings with a few links of hanging chain. The left half and the right half of the block are alike in their masses, like a mirror, but not copies: the stones, the moss and the chains differ. Moss and ivy in the joints, a few chipped stones. It stands on one straight level base line, and its base is as wide as its top. Nothing stands on it and nothing rises above its level top: no viaduct, no piers. Firelight glows only inside the carved openings: no glow, no halo and no light on the background around the piece. No pink, no magenta and no hot pink anywhere: not in the moss, the stone, the wood or the light. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0641,
+   "kind": "components",
+   "what": "The clockwork base under the two half viaducts at the map's edges (the owner, 2026-12-13: \"旁边的下面也应该像中间的一样是机关\"): one long block the size of the dais, cut in two down its middle as the viaduct is; each half stands against an edge of the map, its cut on the edge, so the great wheel in its middle arch runs off the map. The same house as the dais with another clockwork in it: one great flywheel in a wide middle arch, a smaller arch of pistons and chains either side.",
+   "input": "KHI-KH-DAIS, KHF-KH-VIADUCT",
+   "credits": 0,
+   "kept": null,
+   "path": "Docs/Art/Realms/KingdomOfHorror/components/KHI-KH-BASES.jpg"
+  },
+  {
+   "file": "KHI-KH-ROOTS.jpg",
+   "original": "KHI-KH-ROOTS.png",
+   "id": "KHI-KH-ROOTS",
+   "world": "KH",
+   "letter": "ROOTS",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1609567,
+   "generated": "2026-12-14 00:12",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_f3ba32e4c7ac43abb1cbd46813a6c296",
+   "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the piece: no ground, no floor, no sky, no shadow on the background, no frame. ONE single object, large, filling most of the width of the picture, whole, none of it cut off by the edge of the image, with an empty margin all around it. The FIRST attached picture shows a haunted tree from my own game at three ages. Paint only the FOOT that the full-grown tree (the big one on the right) stands on, WITHOUT the tree: a low, wide bed of its own roots, painted exactly like the FIRST attached picture: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same colours, the same night light, and the same dense painted detail on every surface (every ridge of bark, every crack and chip is painted), no outlines, with the same plum-dark twisted bark and the same root shapes as that tree's roots. Seen exactly side-on. A low mound about four times as wide as it is tall: thick gnarled roots, knotted and braided over one another, gripping and cracking a heap of big broken slate-violet paving stones and dark earth (the stone is the stone of the ruined viaduct in the SECOND attached picture). Its top is broad and nearly level, a shallow saddle where a trunk would stand, with NOTHING on it: no trunk, no stump, no branches, no face, no eyes, no leaves. At its left and right ends the roots run down to the ground and creep outward, thinning to pointed tips that lie flat on the base line. A few roots hang down the front like fingers. No pale moss anywhere on it and no glow: only dark bark, dark earth and a few dull violet stones. It lies on one straight level base line, as if on flat paving. No pink, no magenta and no hot pink anywhere. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.063,
+   "kind": "components",
+   "what": "The haunted tree's foot in the Hollow Yard (the owner, 2026-12-13: \"中间的树没有在地上\"): the bed of its own roots that lifts it a metre between the viaduct's two feet, so its roots come down onto the dais's paving and nothing of it hangs in the air. Picture, but for the two metres under the trunk; lava runs round it.",
+   "input": "KHF-KH-TREE-STAGES, KHF-KH-VIADUCT",
+   "credits": 0,
+   "kept": null,
+   "path": "Docs/Art/Realms/KingdomOfHorror/components/KHI-KH-ROOTS.jpg"
   }
  ],
  "note": "Every image generated for this realm since the pick. Originals are not in git: Tools/art_originals.py finds one by id."
