@@ -1555,20 +1555,37 @@ public partial class GameManager : Node2D
         return RandomPlacementPoint(rng);
     }
 
-    /// <summary>Puts a mission's objective on a Level Goal point — the same draw as
-    /// <see cref="RandomLevelGoalPoint"/> — and, when that goal rides a moving part (a windmill's
-    /// sail, MapObjects.gdd §7), parents it there so it rides along.</summary>
-    public void PlaceAtLevelGoal(Node2D node, DetRandom rng)
+    /// <summary>
+    /// One more point for a mission that puts out several things at once — the cores of a collection, the
+    /// objectives of a destroy (MapCreation.gdd §9, "Where a goal may stand"): one of the mission's own points that
+    /// nothing holds yet (<paramref name="taken"/>); when every one is held, one of the map's other still goal
+    /// points (<see cref="CombatMapBuild.SpareGoalPoints"/>); only when every point is held does a point take a
+    /// second. One draw from <paramref name="rng"/>, as <see cref="RandomLevelGoalPoint"/>. Until v0.22.1 every
+    /// draw was free, so two cores or two objectives often stood on one point, and a destroy dealing four or five
+    /// objectives onto a map's three points always stacked them.
+    /// </summary>
+    public Vector2 FreeLevelGoalPoint(DetRandom rng, System.Collections.Generic.IReadOnlyCollection<Vector2> taken)
     {
-        Vector2 point = RandomLevelGoalPoint(rng);
+        if (_authoredLevelGoalSpawns.Count == 0 || _mapBuild == null) return RandomPlacementPoint(rng);
+        return _mapBuild.FreeGoalPoint(CombatMapCatalog.GoalFor(_missionType), rng, taken) ?? RandomPlacementPoint(rng);
+    }
+
+    /// <summary>Puts a mission's objective on a Level Goal point — the same draw as
+    /// <see cref="RandomLevelGoalPoint"/>, or with <paramref name="taken"/> as <see cref="FreeLevelGoalPoint"/> —
+    /// and, when that goal rides a moving part (a windmill's sail, MapObjects.gdd §7), parents it there so it
+    /// rides along. Returns the point drawn.</summary>
+    public Vector2 PlaceAtLevelGoal(Node2D node, DetRandom rng, System.Collections.Generic.IReadOnlyCollection<Vector2> taken = null)
+    {
+        Vector2 point = taken == null ? RandomLevelGoalPoint(rng) : FreeLevelGoalPoint(rng, taken);
         Node2D anchor = _mapBuild?.LevelGoalAnchorAt(point);
         if (anchor != null && node.GetParent() != null)
         {
             node.Reparent(anchor, keepGlobalTransform: false);
             node.Position = Vector2.Zero;
-            return;
+            return point;
         }
         node.GlobalPosition = point;
+        return point;
     }
 
     private Vector2 NextRespawnPoint()

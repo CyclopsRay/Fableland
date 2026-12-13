@@ -9,6 +9,24 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.3** — **The last of the eight: every map's goal places checked** (2026-12-13; an Opus agent in its own worktree; the owner's "4. Check
+  each map, if their goals are set in the reasonable places"). With this the owner's eight-point brief is complete.
+  - **The audit** (`Docs/_handoff/exp-goals.md`: a table per map): the 41 maps a run can be dealt, 580 goal points counted once per mission, each
+    held to the rule now written in `Docs/MapCreation.gdd` §9 ("Where a goal may stand"): on walkable ground, in reach of the least able
+    protagonist with the held jump, inside the map, not in a hazard or an unfair zone, not on a spawn or a nest, enough distinct points, spread out.
+  - **Four points were wrong, and are moved** (in the builders, then rebuilt): on `kh_hollow_yard` the claim point stood 1 m from the player's
+    spawn and the protect point 1 m from a crab nest (crabs were born touching the core); on `starfield_long_horizon` the summit's goal floated
+    2 m over the summit.
+  - **A bug in the arena, fixed:** each core of a Collection and each objective of a Destroy was drawn from all the points every time, so two
+    could stand on one point (three cores on five points started with two on one point about half the time; a Destroy dealing four or five
+    objectives onto a map's three points always stacked them). Each now takes a point nothing else holds, a moved core goes elsewhere, and a
+    Destroy that runs out of its own points uses the map's other still points (`CombatMapBuild.FreeGoalPoint`, `SpareGoalPoints`;
+    `GameManager.FreeLevelGoalPoint`). Still one random draw per item; a seed now deals different points than before.
+  - **Left for the owner to judge** (pictures in `Docs/_handoff/exp-goals/`): `vk_windmill_hill` has four still places for a level-5 Destroy's
+    five objectives (its claim points ride the sails); the Kingdom of Horror's trap maps put six goals in lava basins, by their design; on
+    `forgotten_canals_of_the_sun` the three slowest protagonists reach five eastern points only through a hazard.
+  - **Checks:** new `GoalPlacesCheck` (4540 checks, 580 goal points; eight deliberate breaks, each caught) and a picture tool,
+    `Scenes/MapCreation/GoalPlacesShots.tscn`. **All 36 checks green.** The reach part of the check is a model: no point was walked to in real physics.
 - **0.22.2** — **Two more of the eight: Practice opens on a list of battles; the editor's Playtest becomes a tool** (2026-12-13; two Opus agents
   in their own worktrees; the owner's "Yes you can summon opus for the rest problems, then merge and push"). Point 4 (map goals) follows.
   - **Point 5 — Practice opens on a list of battles** (`Docs/TestingMode.gdd` §5–§6; `PracticeListController`, `PracticePresets`,

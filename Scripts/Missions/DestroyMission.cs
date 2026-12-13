@@ -27,13 +27,17 @@ public sealed class DestroyMission : Mission
         _total = MissionTable.DestroyObjectives(nodeLevel);
         float hp = MissionTable.DestroyObjectiveHp(nodeLevel);
 
+        var taken = new List<Vector2>();
         for (int i = 0; i < _total; i++)
         {
             var obj = arena.DestroyObjectiveScene.Instantiate<DestroyObjective>();
             obj.Rng = new RandomNumberGenerator { Seed = rng.NextULong() };
             arena.Entities.AddChild(obj);                 // _Ready auto-Inits at level 1
-            // Destroy maps author Level Goal tiles as enemy-objective positions.
-            obj.GlobalPosition = arena.RandomLevelGoalPoint(rng);
+            // Destroy maps author Level Goal tiles as enemy-objective positions: each objective on a point of its
+            // own, the map's other still points once the destroy points run out (MapCreation.gdd §9).
+            Vector2 at = arena.FreeLevelGoalPoint(rng, taken);
+            taken.Add(at);
+            obj.GlobalPosition = at;
             obj.OverrideMaxHp(hp);                        // fixed table HP, not level-scaled
             _objectives.Add(obj);
         }

@@ -2,6 +2,25 @@
 
 Part of the `fableland-maps` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Where a goal may stand — caveats from auditing every map's goal places (v0.22.3, the `goals` agent of the `game-start` session; `Docs/MapCreation.gdd` §9)
+
+1. **`build_maps.py` rewrites `horror_pumpkings_castle.json` wholesale.** Symptom: rebuilding the showcase maps
+   to move one goal turned the castle's 24 000-line file into a different map (the greybox before its dress). Rule:
+   after any `build_maps.py` run, `git checkout Maps/horror_pumpkings_castle.json` (or run `build_kh_redo.py B1`,
+   which dresses it); compare every file. Why: `build_kh_redo.py` re-dresses the castle from that file
+   (`BOSS_SOURCE`), so the shipped castle is not `build_maps.py`'s output. (`fableland-maps`, building-maps.)
+2. **Goal draws were free.** Symptom: two cores on one point; a destroy's 4th and 5th objective on top of others.
+   Rule: a mission that puts out several things draws each from the points nothing holds
+   (`GameManager.FreeLevelGoalPoint`). Why: three points and up to five objectives; draws with replacement.
+   (`fableland-foes-bosses`, missions.)
+3. **A volume is left by a jump chain, not by one stroke.** Symptom: a reach model with the GDD's "a jump clears
+   the sea by 2.1 m, a bamboo by 5.1 m" called Cloud Court's upper half unreachable. Rule: measure the exit with a
+   second press as the cooldown ends; a cloud gives 7.1 m, a bamboo 9.0 m. Why: inside a volume the jump charge is
+   refilled every tick, and just out of it the coyote grace makes the next press a ground jump.
+   (`fableland-units-physics`.)
+4. **`build_kh_redo.py` with no argument takes over two minutes** (all five maps and the castle's dress): name the
+   map (`H1`) when one changed. (`fableland-maps`.)
+
 
 ### Giving a shipped hill its slopes — five caveats (v0.21.2, the `dynamic-water` session: Windmill Hill)
 

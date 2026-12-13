@@ -60,7 +60,9 @@ live in `Migration.md` (see §0 for the delivered prototype).
   the collider colours' table or how a map's colliders are built or tagged also the overlay check,
   `res://Scenes/Dev/CollisionOverlayCheck.tscn`; for the practice list or a shipped practice battle (`Data/Practice`)
   the testing check again; for the map editor's Playtest, its statistics window (`Scripts/UI/DamageStats`) or the
-  training puppet also the playtest check, `res://Scenes/MapCreation/PlaytestCheck.tscn`; for numeric files (`Data/Balance`), a kit's numbers or a
+  training puppet also the playtest check, `res://Scenes/MapCreation/PlaytestCheck.tscn`; for a map's goal points,
+  spawns or nests, a map builder, or how a mission draws its goal points (`CombatMapBuild.FreeGoalPoint`) also the
+  goal-places check, `res://Scenes/MapCreation/GoalPlacesCheck.tscn`; for numeric files (`Data/Balance`), a kit's numbers or a
   body's `NumbersPath` also the balance check, `res://Scenes/Data/BalanceCheck.tscn`, and the numbers
   probe before and after a move, `res://Scenes/Dev/NumbersProbe.tscn`, whose two outputs must match; for
   the dictionary's entries (`Data/Dictionary`), a registry it covers, a numeric file or the viewer also the

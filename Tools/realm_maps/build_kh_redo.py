@@ -185,11 +185,11 @@ def hollow_yard(m):
     B.soul_nest(m, 9.5, 21)
     B.soul_nest(m, 31, 21)
     B.goal(m, 3.8, west_up, "claim")                               # on the west wall
-    B.goal(m, 3, 0, "claim")                                       # at the west wall's foot
+    B.goal(m, 6.25, 0, "claim")                                    # at the west wall's foot, clear of the spawn (it stood 1 m from it until v0.22.1)
     B.goal(m, round(dragon_x + (s0 + s1) / 2, 3), round(MID, 3) + saddle_up, "claim")   # on the dragon's saddle
     B.goal(m, round(cage_x, 3), HOOK_CAGE, "claim")                # on the cage on its hook
     B.goal(m, W - 4, east_up, "claim")                             # on the east wall
-    B.goal(m, W - 2.5, 0, "protect")                               # at the east wall's foot
+    B.goal(m, W - 0.75, 0, "protect")                              # at the east wall's foot, clear of the crab nest (1 m from it until v0.22.1: crabs were born touching the core)
     B.goal(m, 6.2, west_up, "destroy")
     B.goal(m, T + 10, 0, "destroy")                                # on the dais, east of the tree
     B.goal(m, W - 1.5, east_up, "destroy")

@@ -125,7 +125,9 @@ def starfield_long_horizon():
         f.put("spawn.respawn", x, y)
     for x, y in ((18, FLOOR - 1), (29, 5), (38, FLOOR - 4), (47, 4), (72, FLOOR - 1), (84, 3), (91, 12)):
         f.put("spawn.enemy", x, y)
-    for x, y in ((12, FLOOR - 1), (22, 11), (37, FLOOR - 4), (60, 7), (66, 12), (80, FLOOR - 2), (88, 12)):
+    # The summit's goal stands on the summit, beside its respawn (until v0.22.1 it was a row up, over the respawn's
+    # cell, and floated 2 m: a protect core there was out of every crab's reach, a destroy objective fell to it).
+    for x, y in ((12, FLOOR - 1), (22, 11), (37, FLOOR - 4), (59, 8), (66, 12), (80, FLOOR - 2), (88, 12)):
         f.put("goal.level", x, y)
 
     # -- foreground ----------------------------------------------------------------

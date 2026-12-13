@@ -19,8 +19,10 @@ namespace Fableland.Missions;
 /// </summary>
 public sealed class CollectionMission : Mission
 {
-    private const int Concurrent = 3;
-    private const float DespawnTime = 12f;
+    /// <summary>Cores on the field at once, and how long one stays before it moves. Public: the goal-place
+    /// check counts the points a map needs from them (MapCreation.gdd §9).</summary>
+    public const int Concurrent = 3;
+    public const float DespawnTime = 12f;
     private const float GraceTime = 10f;
 
     private GameManager _arena;
@@ -33,7 +35,8 @@ public sealed class CollectionMission : Mission
     private bool _completing;        // N reached → grace window running
     private float _graceTimer;
 
-    private sealed class Core { public WonderCorePickup Node; public float Despawn; }
+    /// <summary>A core on the field: its pickup, its time left, and the goal point it was put on.</summary>
+    private sealed class Core { public WonderCorePickup Node; public float Despawn; public Vector2 At; }
     private readonly List<Core> _cores = new();
 
     public override void Setup(GameManager arena, int nodeLevel, DetRandom rng)
@@ -64,13 +67,13 @@ public sealed class CollectionMission : Mission
         for (int i = _cores.Count - 1; i >= 0; i--)
         {
             var c = _cores[i];
-            if (!IsInstanceValid(c.Node)) { _cores.RemoveAt(i); SpawnCore(); continue; }
+            if (!IsInstanceValid(c.Node)) { _cores.RemoveAt(i); SpawnCore(c.At); continue; }
             c.Despawn -= dt;
             if (c.Despawn <= 0f)
             {
                 c.Node.QueueFree();
                 _cores.RemoveAt(i);
-                SpawnCore();
+                SpawnCore(c.At);   // a replacement spawns elsewhere
             }
         }
 
@@ -82,15 +85,21 @@ public sealed class CollectionMission : Mission
         }
     }
 
-    private void SpawnCore()
+    /// <param name="leaving">The point a core just left (it moved after its time, or was picked up): the new one
+    /// goes elsewhere.</param>
+    private void SpawnCore(Vector2? leaving = null)
     {
         if (_completing || _arena?.WonderCorePickupScene == null) return;
         var node = _arena.WonderCorePickupScene.Instantiate<WonderCorePickup>();
         _arena.Entities.AddChild(node);
         // Claim maps author Level Goal tiles as Wonder Core spawn points. The arena keeps a
-        // normal-placement fallback for legacy maps and direct-F5 debug play.
-        _arena.PlaceAtLevelGoal(node, _rng);   // a core on a moving sail rides it (MapObjects.gdd §7)
-        var core = new Core { Node = node, Despawn = DespawnTime };
+        // normal-placement fallback for legacy maps and direct-F5 debug play. A core never stands on a
+        // point another core holds (MapCreation.gdd §9).
+        var taken = new List<Vector2>();
+        foreach (Core other in _cores) taken.Add(other.At);
+        if (leaving.HasValue) taken.Add(leaving.Value);
+        Vector2 at = _arena.PlaceAtLevelGoal(node, _rng, taken);   // a core on a moving sail rides it (MapObjects.gdd §7)
+        var core = new Core { Node = node, Despawn = DespawnTime, At = at };
         node.Collected += () => OnCollected(core);
         _cores.Add(core);
     }
@@ -114,7 +123,7 @@ public sealed class CollectionMission : Mission
         }
         else if (!_completing)
         {
-            SpawnCore();   // keep 3 on the field
+            SpawnCore(core.At);   // keep 3 on the field, not where the player just stood
         }
     }
 

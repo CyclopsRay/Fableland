@@ -2,6 +2,7 @@ namespace Fableland.MapCreation.Runtime;
 
 using System.Collections.Generic;
 using Godot;
+using Fableland.Map;
 using Fableland.MapCreation.Data;
 
 /// <summary>
@@ -189,6 +190,50 @@ public sealed class CombatMapBuild
             if (modes == null || System.Array.IndexOf(modes, goal) >= 0) points.Add(LevelGoalSpawns[i]);
         }
         return points.Count > 0 ? points : new List<Vector2>(LevelGoalSpawns);
+    }
+
+    /// <summary>The goal points a mission that puts out several things at once may spill onto when its own
+    /// (<see cref="LevelGoalsFor"/>) are all held (MapCreation.gdd §9, "Where a goal may stand"): the map's other
+    /// still points - never a boss's perch, never a point riding a moving part, never one of its own.</summary>
+    public List<Vector2> SpareGoalPoints(string goal)
+    {
+        List<Vector2> own = LevelGoalsFor(goal);
+        var spare = new List<Vector2>();
+        for (int i = 0; i < LevelGoalSpawns.Count; i++)
+        {
+            string[] modes = i < LevelGoalFor.Count ? LevelGoalFor[i] : null;
+            if (i < LevelGoalAnchors.Count && LevelGoalAnchors[i] != null) continue;
+            if (modes != null && modes.Length == 1 && modes[0] == CombatMapGoals.Boss) continue;
+            Vector2 p = LevelGoalSpawns[i];
+            if (own.Exists(o => o.DistanceTo(p) < 0.5f) || spare.Exists(s => s.DistanceTo(p) < 0.5f)) continue;
+            spare.Add(p);
+        }
+        return spare;
+    }
+
+    /// <summary>One more point for a mission that puts out several things at once (MapCreation.gdd §9): one of its
+    /// own points that nothing in <paramref name="taken"/> holds; when every one is held, one of the
+    /// <see cref="SpareGoalPoints"/>; only when every point is held, any of its own (a second on one point). One draw
+    /// from <paramref name="rng"/>. Null when the map has no goal point at all.</summary>
+    public Vector2? FreeGoalPoint(string goal, DetRandom rng, IReadOnlyCollection<Vector2> taken)
+    {
+        List<Vector2> own = LevelGoalsFor(goal);
+        if (own.Count == 0) return null;
+        List<Vector2> free = Unheld(own, taken);
+        if (free.Count == 0) free = Unheld(SpareGoalPoints(goal), taken);
+        if (free.Count == 0) free = own;
+        return free[rng.Range(0, free.Count - 1)];
+    }
+
+    private static List<Vector2> Unheld(List<Vector2> points, IReadOnlyCollection<Vector2> taken)
+    {
+        if (taken == null || taken.Count == 0) return points;
+        return points.FindAll(p =>
+        {
+            foreach (Vector2 t in taken)
+                if (t.DistanceTo(p) < 0.5f) return false;
+            return true;
+        });
     }
 
     /// <summary>The map's art layers, back to front. Call <see cref="AnchorParallax"/> once

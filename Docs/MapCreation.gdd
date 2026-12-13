@@ -1177,6 +1177,35 @@ edited, as a wall of cards (rebuilt in v0.10.7).
   markers log a warning and use the legacy placement fallback so a bad custom map cannot crash a
   permadeath run. (Selection no longer deals such a map — readiness, above — so the fallback now
   only guards a file that changes on disk between selection and arena entry.)
+- **Where a goal may stand (2026-12-13).** The owner: "Check each map, if their goals are set in the
+  reasonable places." A Level Goal point (a `goal.level` tile, a `core.goal` or a `core.perch`; its
+  point is a 2 m body's centre, its feet a metre under it) is reasonable for a mission when it is:
+  1. **in the map** — the goal's 2 m body inside the map's rectangle (the camera's limits, the walls);
+  2. **not in the ground** — what the mission puts there (a core, the protect core, an objective, the
+     boss) has no solid ground in it;
+  3. **standing** — what must stand (the protect core, a destroy objective, which falls, a boss on its
+     perch) has ground or a one-way at most **0.5 m** under its feet *(mine; the owner's to change)*; a
+     wonder core may hover where a body can touch it;
+  4. **fair** — its body is in no hazard and no Vine Zone (dealt obstacles could box it in); in a basin
+     a liquid fills, or in a volume a body swims in, it is allowed and listed (the Kingdom of Horror's
+     traps put some there on purpose);
+  5. **reached** — from the player's spawn the least able protagonist touches it with one held jump,
+     unhurt and cutting nothing (a point reached only through a hazard, or only by cutting an obstacle,
+     is the owner's call and listed); one on a moving part is in reach at some moment of every 12 s, a
+     wonder core's life;
+  6. **clear of the spawns** — **2 m** or more from the player's spawn, and a protect core's or an
+     objective's point 2 m or more from every foe nest (a foe born closer is already in the core's
+     contact range) *(mine; the owner's to change)*;
+  7. **one of enough places, spread** — a collection needs **4** distinct places (three cores out, one
+     elsewhere for a core that moves) spanning **half** the map's width *(mine)*; a destroy **5** (LV5
+     deals five objectives); a boss arena two perches. Points closer than **1 m** are one place *(mine)*.
+
+  The arena never stands two things on one point: a collection's cores and a destroy's objectives are
+  each drawn from the points nothing holds (`CombatMapBuild.FreeGoalPoint`), a moved core goes elsewhere,
+  and a destroy whose own points are all held spills onto the map's other still points (never a perch,
+  never a point riding a moving part) before any point takes a second. `GoalPlacesCheck`
+  (`res://Scenes/MapCreation/GoalPlacesCheck.tscn`) holds every shipped map to this rule; a map that
+  breaks a rule by design is listed in its `ByDesign` table with the line of its GDD that says so.
 - Map data also owns `foeCompositions` (level 0 = map default; crab/seagull weights) and optional
   `foeSpawnRules` keyed to authored marker-row Y. The periodic spawner produces one foe every
   4 s, filters types with no eligible nest *before* its weighted roll, and each spawned foe
