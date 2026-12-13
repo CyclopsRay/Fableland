@@ -6,6 +6,7 @@ using System.Globalization;
 using Godot;
 using Fableland.MapCreation.Data;
 using Fableland.MapCreation.Runtime;
+using Fableland.UI;
 
 /// <summary>
 /// An isolated, disposable runtime for Map Creation's Play button (MapCreation.gdd §7.1a).
@@ -15,11 +16,22 @@ using Fableland.MapCreation.Runtime;
 ///
 /// Artwork, collision shapes and hazards come from the builders shared with the combat
 /// arena (`Scripts/MapCreation/Runtime/`), so what plays here is what plays in a run.
+///
+/// A playtest is a tool, not a fight (§7.1a, the owner, 2026-12-13): the player cannot die —
+/// hits and hazards land and count, but an HP floor (<see cref="NoDeathFloorSource"/>) keeps 1 HP,
+/// and a fall out of the map puts the fighter back at the spawn — and a statistics window
+/// (<see cref="DamageStatsWindow"/>) shows the damage dealt and taken, and what a training puppet
+/// (<see cref="TrainingPuppet"/>) placed from it takes.
 /// </summary>
 public partial class MapPlaytestController : Node2D
 {
     private const string LogTag = "MapPlaytest";
     private const string PomegraknightScenePath = "res://Scenes/Pomegraknight.tscn";
+
+    /// <summary>The name of the HP floor that keeps the player alive here (<c>CharacterController.SetHpFloor</c>).</summary>
+    public const string NoDeathFloorSource = "playtest";
+    /// <summary>A fighter whose middle is this far under the map's bottom edge has fallen out of it.</summary>
+    public static readonly float FallOutDepthPx = Units.Px(2f);
 
     private MapDocument _document;
     private Node2D _worldVisual;
@@ -33,9 +45,20 @@ public partial class MapPlaytestController : Node2D
     private float _battlefieldWidth;
     private float _battlefieldHeight;
     private bool _escWasDown;
+    private DamageStatsWindow _stats;
+    private TrainingPuppet _puppet;
 
     /// <summary>Raised on Escape. The editor owns disposal and restoring its chrome.</summary>
     public event Action ExitRequested;
+
+    /// <summary>The fighter being played (for checks).</summary>
+    public CharacterController Player => _player;
+    /// <summary>The statistics window (for checks).</summary>
+    public DamageStatsWindow Stats => _stats;
+    /// <summary>The training puppet, or null when none is placed.</summary>
+    public TrainingPuppet Puppet => _puppet != null && IsInstanceValid(_puppet) && !_puppet.IsQueuedForDeletion() ? _puppet : null;
+    /// <summary>Times a fall out of the map put the fighter back at the spawn (for checks).</summary>
+    public int FallsCaught { get; private set; }
 
     /// <summary>Must be called before the controller is added to the scene tree.</summary>
     public void Initialize(MapDocument document)
@@ -103,6 +126,33 @@ public partial class MapPlaytestController : Node2D
         _escWasDown = escapeDown;
     }
 
+    public override void _PhysicsProcess(double delta)
+    {
+        // A fall out of the map is not a death here: the fighter is put back at the spawn, as a
+        // respawn does (full HP, the respawn's short grace), and no life is lost.
+        if (_player == null || !IsInstanceValid(_player) || _battlefieldHeight <= 0f) return;
+        if (_player.GlobalPosition.Y > _battlefieldHeight + FallOutDepthPx) ReturnToSpawn("fell out of the map");
+    }
+
+    private void ReturnToSpawn(string why)
+    {
+        _player.Respawn();
+        _player.SetHpFloor(NoDeathFloorSource, 1f);
+        FallsCaught++;
+        GD.Print($"[MapPlaytest] the fighter {why}: back at the spawn.");
+    }
+
+    /// <summary>Nothing in the playtest should get past the HP floor; if something ever does, the fighter
+    /// is brought back rather than left dead in a scene with no one to revive it — and the log says so.</summary>
+    private void OnPlayerDied()
+    {
+        GD.PushWarning("[MapPlaytest] the fighter died past the playtest's HP floor: brought back at the spawn.");
+        Callable.From(() =>
+        {
+            if (_player != null && IsInstanceValid(_player)) ReturnToSpawn("died");
+        }).CallDeferred();
+    }
+
     private void BuildCanvas()
     {
         var canvas = new CanvasLayer { Name = "Canvas", Layer = -1 };
@@ -131,7 +181,43 @@ public partial class MapPlaytestController : Node2D
         hint.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.8f));
         hint.AddThemeConstantOverride("outline_size", 5);
         hud.AddChild(hint);
+
+        // The statistics window (§7.1a). The Playtest shows no HUD, so the bottom-left corner is free:
+        // the window rests in it (a scene with the HUD would rest it clear of the status cluster).
+        _stats = new DamageStatsWindow { Name = "DamageStats", BottomClearance = DamageStatsWindow.EdgeMargin };
+        _stats.PlacePuppetPressed += PlacePuppet;
+        _stats.RemovePuppetPressed += RemovePuppet;
+        hud.AddChild(_stats);
         AddChild(hud);
+    }
+
+    /// <summary>"Place puppet here": the one training puppet stands where the fighter's feet are (in the air
+    /// if they are); pressed again, it moves there.</summary>
+    public void PlacePuppet()
+    {
+        if (_player == null || !IsInstanceValid(_player)) return;
+        Vector2 at = _player.Feet - new Vector2(0f, TrainingPuppet.FeetBelowMiddle);
+        TrainingPuppet puppet = Puppet;
+        if (puppet != null)
+        {
+            puppet.MoveTo(at);
+        }
+        else
+        {
+            puppet = new TrainingPuppet { Name = "TrainingPuppet", Position = _entities.ToLocal(at) };
+            _entities.AddChild(puppet);
+            _puppet = puppet;
+        }
+        _stats.Puppet = puppet;
+    }
+
+    /// <summary>"Remove puppet": the puppet leaves the map.</summary>
+    public void RemovePuppet()
+    {
+        TrainingPuppet puppet = Puppet;
+        _puppet = null;
+        if (_stats != null) _stats.Puppet = null;
+        puppet?.QueueFree();
     }
 
     private void BuildVisualMap()
@@ -269,6 +355,12 @@ public partial class MapPlaytestController : Node2D
         _player = scene.Instantiate<CharacterController>();
         _player.Position = FindPlayerSpawn();
         _entities.AddChild(_player);
+
+        // A tool, not a fight (§7.1a): hits and hazards land and count, but HP stops at 1. A left
+        // click on the statistics window is the window's, not also a swing.
+        _player.SetHpFloor(NoDeathFloorSource, 1f);
+        _player.Died += OnPlayerDied;
+        _player.UseControls(new PointerGuardedControls(PlayerControls.Instance, () => _stats != null && _stats.OwnsPointer));
 
         // Parallax must follow the camera's real rendered center, rather than the player
         // body (which diverges during smoothing and screen shake). The spawn is the authored

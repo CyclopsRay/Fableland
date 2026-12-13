@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "Name": "BOSS PumpKing · his castle",
+  "Place": "Outer",
+  "World": "KH",
+  "Level": 4,
+  "Band": "sea-level",
+  "Goal": "Boss",
+  "BossId": "boss_pumpking",
+  "MapMode": "Picked",
+  "MapId": "horror_pumpkings_castle_kh",
+  "Day": 15,
+  "FoeLevel": 0,
+  "Seed": "PUMPKING",
+  "Team": [
+    {
+      "Id": "Cleopastar",
+      "HpPercent": 100,
+      "BonusAtk": 10,
+      "BonusDef": 10,
+      "MaxHpPoints": 0,
+      "UltPercent": 40,
+      "HeldItemId": "yukais_rope"
+    },
+    {
+      "Id": "Pomegraknight",
+      "HpPercent": 100,
+      "BonusAtk": 10,
+      "BonusDef": 10,
+      "MaxHpPoints": 0,
+      "UltPercent": 20,
+      "HeldItemId": "pome_bravery"
+    }
+  ],
+  "Opener": 0,
+  "Backpack": []
+}

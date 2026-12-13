@@ -1,0 +1,28 @@
+{
+  "Version": 1,
+  "Name": "Collection · the first landing",
+  "Place": "Outer",
+  "World": "VK",
+  "Level": 1,
+  "Band": "sea-level",
+  "Goal": "Collection",
+  "BossId": "",
+  "MapMode": "Picked",
+  "MapId": "vk_harbour_quay",
+  "Day": 2,
+  "FoeLevel": 0,
+  "Seed": "HARBOUR1",
+  "Team": [
+    {
+      "Id": "Pomegraknight",
+      "HpPercent": 100,
+      "BonusAtk": 0,
+      "BonusDef": 0,
+      "MaxHpPoints": 0,
+      "UltPercent": 0,
+      "HeldItemId": "pome_bravery"
+    }
+  ],
+  "Opener": 0,
+  "Backpack": []
+}

@@ -821,6 +821,90 @@ The playtest camera is constrained to the Battlefield rectangle exactly:
 prototype limits serialized on the character scene, with no extra top/bottom/side margin, so
 the visible camera frame stays inside the authored map and can reach its final row.
 
+#### The Playtest is a tool, not a fight: no death, statistics, a training puppet (2026-12-13, `exp-playtest`)
+
+The owner, 2026-12-13: *"In the playtest, the player will not die. There will be a statistic window
+at the left bottom corner (and you can drag it or minimize it), 2 columns, left is player dealing
+damage, receiving damage (in 5s, in 10s (and will be clear if not receiving damage in 10s), dps), the
+right is you can place a puppet at the current position, and it will take damage (have very high HP
+and will recover itself if not receiving dmg in 10s). In the state window we can see how much damage
+we deal to it (in 5s, in 10s, dps)"*. The same day the owner confirmed that "the playtest" is this
+editor's Playtest only: a practice fight stays a real fight, where the player can die. The window and
+the puppet are nodes of their own all the same, so another scene can host them.
+
+**1. The player cannot die.** Hits, hazard ticks and status ticks land as in a fight — the shove,
+the stun, the number over the body, the statistics — but HP never falls below 1: the playtest sets
+an HP floor on its fighter (`CharacterController.SetHpFloor("playtest", 1)`, the floor Māra's lock
+already used; `MapPlaytestController.NoDeathFloorSource`). A **fall out of the map** — the fighter's
+middle 2 m under the battlefield's bottom edge — puts the fighter back at the spawn as a respawn
+does: full HP and the respawn's 2 s grace, and no life is lost *(mine; the owner's to change: a
+fall could keep the HP it had)*. Should anything ever get past the floor, the playtest brings the
+fighter back the same way and logs a warning, rather than leave a dead body in a scene with no one
+to revive it. A normal fight is unchanged.
+
+**2. The statistics window** (`Scripts/UI/DamageStats/DamageStatsWindow.cs`). It rests in the
+bottom-left corner, 16 px from both edges *(mine: the Playtest shows no HUD, so the corner is free;
+a scene that shows the HUD rests it just above the HUD's status cluster,
+`DamageStatsWindow.ClearOfHudStatusCluster`, 216 px from the bottom)*. It is dragged by its title
+bar; its **–** button folds it to the bar and **+** opens it again, the bar staying where it was;
+it never leaves the screen — dragged, folded, opened or the game window resized. A left click on
+it is the window's and never also a swing (the left mouse button is Attack:
+`PointerGuardedControls`, installed by the playtest on its fighter), and its buttons never take
+the keyboard's focus (Space is Jump, and a focused button's press).
+
+| Column | Rows |
+|---|---|
+| left | **You deal** — in 5 s, in 10 s, DPS; **You take** — in 5 s, in 10 s, DPS |
+| right | **Place puppet here**, **Remove puppet**; **Puppet takes** — in 5 s, in 10 s, DPS, and its HP |
+
+- **in 5 s / in 10 s** — the damage whose moment lies within the last 5 / 10 seconds of game time.
+- **A burst** begins with the first damage after a column was clear and ends once **10 s pass
+  without damage**; every number of that column then reads 0. That is how "You take" clears, as the
+  owner asks; the same rule holds for "You deal" and the puppet *(mine)*.
+- **DPS** = the burst's damage ÷ the burst's length, measured **from its first damage to its
+  latest, at least 1 s** *(mine; the tooltip says the same)*. Measured to the latest damage and
+  not to now, it holds still while the player reads it; the least 1 s keeps a single blow from
+  reading as infinity (one blow of 30 reads 30.0).
+- **What counts.** *You deal*: every hit that lands on the other side — a foe, a boss, an
+  obstacle, the puppet: the game's own single-player rule, by which a foe's every hit fills the
+  player's ring (`BaseFoe.TakeHit`) — and every **burn** tick there (a burn is only ever a kit's;
+  the map's ticks on a foe are not the player's). *You take*: every hit, hazard tick and status
+  tick on the player's side. *The puppet*: every hit and burn tick on the puppet. Damage is what
+  the number over the body shows: after defence. (A shield soaks a hit's share before the hit is
+  shown and a tick's after the tick is counted; no fighter in the playtest has one.)
+- **Where it is seen: the cue bus only.** `CueBus.HitLanded` for the hits, and `CueBus.TickLanded`
+  for the ticks: every hazard or status tick, unmerged, raised by `HurtTickMeter.Add`, which every
+  hazard and status tick of a fighter and of a foe passes through (the `hurt.tick` cue still merges
+  them, for the eye and the ear). The window keeps a game-time clock of its own (physics ticks).
+
+**3. The training puppet** (`Scripts/Gameplay/Combat/TrainingPuppet.cs`). **Place puppet here**
+stands the one puppet where the fighter's feet are (in the air, if they are); pressed again, the
+same puppet moves there, its HP and any burn with it; **Remove puppet** takes it away. It is a
+foe-side target that every kit hits as it hits a foe: a body on the Foes layer (a projectile finds
+it), in the `enemy` group (every melee loop and aim assist finds it; not in `foe`, so no spawn cap
+and no mission sweep counts it), an `ICombatTarget` raising one hit cue per hit (the feel, the
+effects and the sounds treat it as a foe) and filling the player's ring as a foe does. It does not
+move, attack or die: knockback, a trap and every crowd control are nothing to it, its HP never falls
+below 1 and an execute does nothing. It has **10,000 HP** *(mine: a boss has 450–600 at level 1;
+the owner's to change)* and is back to full once **10 s pass without damage** (a green number says
+so). **Statuses** *(mine)*: a kit's burn burns on it as on a foe — at the crab's rate
+(`Foes/Crab`'s `body.burnDamagePerSec`, 14/s), with its tick cue, its tint and its status loop; the
+map does not touch it (no hazard tick, no OnFire, Frozen or Toxic: `Hazard.Deliver` knows fighters
+and foes only), so its column holds only what the player dealt. It is drawn in code, a straw puppet
+on a post with its HP over its head (`NOTE(art)`); with DBG on, its box is drawn as a foe's.
+
+**4. Numbers.** These are a tool's numbers and live beside its code: `TrainingPuppet.FullHp`
+(10,000) and `.RecoverAfterSeconds` (10), `DamageMeter.BurstEndSeconds` (10), `.MinBurstSeconds`
+(1), `.ShortWindow` / `.LongWindow` (5 / 10), the window's sizes; the fall's depth is
+`MapPlaytestController.FallOutDepthPx` (2 m).
+
+**The check:** `res://Scenes/MapCreation/PlaytestCheck.tscn` (40-QA.md): a normal fight still
+kills; in the playtest a lethal hit leaves 1 HP and spikes go on hurting at 1 HP, every tick shown
+and counted; a fall comes back to the spawn; the windows roll off and "You take" clears after 10 s;
+a click on the window is no swing; the puppet takes Pomegraknight's real combo and a burn, never
+dies, is full again after 10 s, is one, moves and goes; the window rests in its corner, drags,
+stays on the screen, folds and opens.
+
 ### 7.2 Tools (left rail, top-to-bottom)
 
 | Tool | Key | Behavior |
@@ -1132,7 +1216,8 @@ Scripts/MapCreation/
     CommandStack.cs        §7.7
     Tools/                 one class per tool (§7.2), registry-listed
   Playtest/
-    MapPlaytestController.cs  isolated runtime map builder (§7.1a, §9)
+    MapPlaytestController.cs  isolated runtime map builder (§7.1a, §9); the no-death floor, the
+                              fall back to the spawn, the statistics window and the puppet
   Runtime/
     CombatMapCatalog.cs       deterministic selection + v1/v2 map loading
     CombatMapRuntime.cs       normal-adventure tile/collider/marker instantiation
@@ -1147,6 +1232,10 @@ Scripts/MapCreation/
     MapContentCheckPhysics.cs (same class) soft-volume parity, and the physics probe: a real
                               character run through each shipped water kind (§2.2a)
     MapScreenshot.cs          renders built-in maps to PNG through the real runtime
+    PlaytestCheck.cs          headless: the Playtest as a tool (§7.1a)
+Scripts/UI/DamageStats/   DamageMeter.cs (pure C#: windows, bursts, DPS) and DamageStatsWindow.cs (§7.1a)
+Scripts/Gameplay/Combat/TrainingPuppet.cs   the training puppet (§7.1a)
+Scripts/Gameplay/Characters/PointerGuardedControls.cs   a click on a window is no swing (§7.1a)
 Scenes/MapCreation/MapBrowser.tscn, MapEditor.tscn   (thin roots, no fabricated uid=)
 Scenes/MapCreation/MapContentCheck.tscn, MapScreenshot.tscn   (dev tools, 40-QA.md)
 Scripts/Gameplay/World/SoftVolume.cs   the volume, the resistance, and SoftVolumeSet (§2.2a)
@@ -1352,4 +1441,12 @@ the closeview blur shader is dropped (closeview is real scenery now, §1, not a 
   regenerate when a kit changes; the showcase maps stay hand-composed and stay on `*`. The
   content check now requires the set, so a realm can no longer be "covered" by one map that
   happens to serve every band.
-
+- **(2026-12-13, `exp-playtest`) The Playtest's statistics hear the cue bus, and the bus learned
+  the ticks.** Every discrete hit already raised one `HitCue` with both ends; hazard and status
+  ticks raised only the merged `hurt.tick` cue, whose last share waits for the next tick of its
+  kind — a tally of the last 5 s cannot wait. Rather than wire a counter into each body's three
+  intakes, `HurtTickMeter.Add` (which every tick of a fighter and a foe already passes through)
+  now raises `CueBus.TickLanded` for every tick, unmerged; the window listens to that and to
+  `HitLanded`, and to nothing else. No line of `CharacterController` or `BaseFoe` changed for it,
+  and the no-death rule is the HP floor the fighter already had (Māra's lock), so a normal fight
+  runs the same code it ran before.

@@ -1,0 +1,46 @@
+{
+  "Version": 1,
+  "Name": "Destroy · the Lava Wheel",
+  "Place": "Outer",
+  "World": "KH",
+  "Level": 3,
+  "Band": "sea-level",
+  "Goal": "Destroy",
+  "BossId": "",
+  "MapMode": "Picked",
+  "MapId": "kh_mire_to_gate",
+  "Day": 22,
+  "FoeLevel": 0,
+  "Seed": "LAVAWHL3",
+  "Team": [
+    {
+      "Id": "PumpKing",
+      "HpPercent": 100,
+      "BonusAtk": 20,
+      "BonusDef": 10,
+      "MaxHpPoints": 0,
+      "UltPercent": 30,
+      "HeldItemId": "fanchens_heart"
+    },
+    {
+      "Id": "Pixolotl",
+      "HpPercent": 100,
+      "BonusAtk": 20,
+      "BonusDef": 10,
+      "MaxHpPoints": 0,
+      "UltPercent": 30,
+      "HeldItemId": "yukais_rope"
+    },
+    {
+      "Id": "Cleopastar",
+      "HpPercent": 100,
+      "BonusAtk": 20,
+      "BonusDef": 10,
+      "MaxHpPoints": 0,
+      "UltPercent": 0,
+      "HeldItemId": ""
+    }
+  ],
+  "Opener": 0,
+  "Backpack": []
+}

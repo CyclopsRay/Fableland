@@ -2,6 +2,70 @@
 
 Part of the `fableland-hud-ui` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The Playtest's statistics window and training puppet — caveats (v0.22.2, the `playtest` agent of the `game-start` session; `Docs/MapCreation.gdd` §7.1a; they also speak to headless checks and the cue bus)
+
+1. **`fableland-headless-checks` — a check that counts through the channel under test can pass by counting nothing.**
+   Symptom (mutant M4): with `CueBus.TickLanded` silenced, "You take grew by the spikes' ticks (0 for 0 × 12)" held,
+   because the ticks were counted from that same bus. Rule: count a premise through a channel of its own (the numbers
+   the ticks show, the HP a burn costs), then assert the channel under test agrees with it. Why: 0 = 0 × 12.
+2. **`fableland-headless-checks` (or `fableland-hud-ui`) — in a window, push a whole drag in one frame.** Symptom:
+   the windowed run failed "a drag of its title bar moves it as far ((-16, -424))" — the window jumped to (0, 0); the
+   headless run was green. Rule: push the press, the moves and the release with no frame between them; a pushed click
+   is safe, its press carries its own position. Why: the system cursor's own motion events arrive between frames, and
+   Godot routes every motion to the control that holds the mouse focus, so one real event mid-drag moves the window
+   to wherever that cursor is (the same family as v0.13.5's "a pushed mouse loses to the real one").
+3. **`fableland-dev-tooling` — a picture of a moment: pause the tree while the frames are drawn.** Symptom: the folded
+   picture showed the puppet's green "+60": between the moment and the capture, ~9 s of game time passed and it
+   recovered. Rule: pause the tree, wait the `FramePostDraw`s, capture, unpause (`PlaytestCheck.Shot`). Why: a window
+   started in the background (`open -g`) is drawn seldom, while the main loop keeps stepping physics and process.
+4. **`fableland-feedback-vfx-audio` — a tally never reads `hurt.tick`** (designed in). `hurt.tick` carries the damage
+   since the last cue of its kind (at most one per 0.35 s), and its last share waits for the next tick of that kind;
+   a "last 5 s" sum would miss it. Count ticks on `CueBus.TickLanded` (every tick, unmerged, raised by
+   `HurtTickMeter.Add`) and hang effects on `hurt.tick`, never the other way round.
+5. **`fableland-hud-ui` — a click on a window over a fight is also an Attack press** (designed in; mutant M7 proves
+   the guard). Godot's `Input` singleton updates action states before the GUI sees the event, so
+   `IsActionJustPressed("attack")` is true even when a Button took the left click, and a fighter on `PlayerControls`
+   swings (beside the puppet, into the very numbers the window shows). Rule: a window over a fight says when the press
+   is its own (`OwnsPointer`, set in `_Input`) and the host wraps the fighter's controls (`PointerGuardedControls`);
+   its buttons take no keyboard focus (`FocusMode.None`: Space is Jump and a focused button's accept).
+6. **`fableland-headless-checks` — headless, `GetViewportRect()` reads 1152 × 1152.** A check that asserts a place on
+   the screen reads the viewport's size; it never assumes 648 (in a 1152 × 648 window the same rect is 648 tall).
+
+### The practice list — caveats from building it (v0.22.2, the `practice` agent of the `game-start` session; `Docs/TestingMode.gdd` §5–§6)
+
+1. **(fableland-maps or fableland-godot-csharp) A probe freed only when it is the type you hoped for leaks
+   when it is not.** Symptom: `TestingCheck` ended with "1 ObjectDB instance was leaked … Leaked instance:
+   Area2D" (and an orphan `TsunamiHazard` name) once its practice list fought on Sunset Beach.
+   `MapEventRunner.Attach` did `if (wave.Instantiate() is Hazard probe) { …; probe.Free(); }`, and the tsunami
+   is an `Area2D`, not a `Hazard`: the instance was never freed, one per fight on every map with a tsunami
+   event. Rule: keep what `Instantiate()` returns in a variable and free it whatever it turns out to be; test
+   its type separately. Why: a pattern match that fails also skips the cleanup inside its block, and nothing
+   warns — only `--verbose` at exit names the class.
+2. **(fableland-headless-checks) A check that fights more maps finds what other checks' maps never showed.**
+   The leak above was there since the map event runner existed; no check fought Sunset Beach to the scene's
+   end. Read a check's exit lines too (leaks, orphans), not only its result line, when it starts touching new
+   content.
+3. **(fableland-hud-ui) A list built from data names what it is from the data.** The row's line is made from
+   the setup (`PracticePresets.LineOf`), so an edited or a player's battle never shows a stale hand-written
+   line; the check holds that each line names the team, the boss and the map.
+4. **(fableland-dev-tooling or fableland-headless-checks) A hidden window draws nothing: bound every wait for
+   a drawn frame.** Symptom: a windowed `TestingCheck -- --shots=…` sat at 2 % CPU for six minutes after
+   "practice list opened"; the run before it, with the window in view, took 29 s. Rule: in a windowed
+   capture wait for `FramePostDraw` through an awaiter polled on process frames with a real-time limit
+   (`TestingCheck.Shot`: four frames or 3 s, then a line saying no picture was taken), never a bare
+   `await ToSignal(RenderingServer.Singleton, FramePostDraw)`. Why: macOS reports a window behind others as
+   occluded and Godot skips drawing while no window can draw; process and physics frames go on, so only
+   the draw signal is missing — the same family as "never await a frame signal headless".
+5. **(fableland-hud-ui) A rule that two screens judge by must live in one place.** Symptom (from a picture):
+   the editor page told the Ferryman's gate on Sunset Beach "not made for Boss: missing goal markers fall
+   back to open ground" — it judged a zone-6 fight's map by its effective goal (Boss), while the deal gives a
+   gate an ordinary map. Rule: the editor's note and the shipped battles' strict reading both ask
+   `PracticePresets.MapServes`; the check asserts no shipped battle raises a note. Why: the editor had its own
+   copy of half the deal's rule, written before zone 6's gates became boss fights on ordinary maps.
+6. **(fableland-hud-ui) A dialog's title is one line in its title bar: keep it short.** The Save dialog's
+   "Save your own copy (the shipped battle stays as it is)" was cut to "…st…" at 380 px; the title is now
+   "Save your own copy" and the explanation a label above the name.
+
 ### The DBG collision overlay — caveats from building it (v0.22.1, the `dbg` agent of the `game-start` session; `Docs/DEBUG_MODE.md` §13)
 
 1. **A pooled object at rest is still in the tree with its shapes on** (found in the first fight picture;

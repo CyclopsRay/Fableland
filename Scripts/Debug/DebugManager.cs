@@ -119,7 +119,7 @@ public partial class DebugManager : CanvasLayer
             Text = "TEST",
             CustomMinimumSize = new Vector2(BtnW, BtnH),
             Visible = false,
-            TooltipText = "Testing: set up any fight and play it (Docs/TestingMode.gdd)",
+            TooltipText = "Practice: pick a battle, or set up any fight and play it (Docs/TestingMode.gdd)",
         };
         _testBtn.Pressed += OnTestPressed;
         AddChild(_testBtn);
@@ -451,8 +451,9 @@ public partial class DebugManager : CanvasLayer
         "res://Scenes/Map.tscn", "res://Scenes/Shelter.tscn", "res://Scenes/Event.tscn",
     };
 
-    /// <summary>TEST: open Testing's setup (Docs/TestingMode.gdd §5.1). During a test fight it is
-    /// SETUP, back to the setup; during a run it does not open, and says why.</summary>
+    /// <summary>TEST: open the practice list, as the title page's Practice icon does (Docs/TestingMode.gdd
+    /// §5.1). During a test fight it is SETUP, back to the setup; during a run it does not open, and
+    /// says why; on the practice pages it does nothing.</summary>
     private void OnTestPressed()
     {
         RunState run = RunState.Instance;
@@ -462,7 +463,7 @@ public partial class DebugManager : CanvasLayer
             return;
         }
         string scene = GetTree().CurrentScene?.SceneFilePath ?? "";
-        if (scene == RunState.TestingScenePath) return;
+        if (scene == RunState.TestingScenePath || scene == RunState.PracticeScenePath) return;
         bool inRunFight = scene == "res://Scenes/Arena.tscn" && run?.CurrentAdventure != null && !run.RunFinished;
         if (inRunFight || Array.IndexOf(RunScenes, scene) >= 0)
         {
@@ -473,7 +474,7 @@ public partial class DebugManager : CanvasLayer
         }
         if (_protagonistPageVisible) ToggleProtagonistPage();
         GetTree().Paused = false;
-        GetTree().ChangeSceneToFile(RunState.TestingScenePath);
+        GetTree().ChangeSceneToFile(RunState.PracticeScenePath);
     }
 
     private void ToggleLogViewer()

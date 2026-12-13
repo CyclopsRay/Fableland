@@ -1,0 +1,28 @@
+{
+  "Version": 1,
+  "Name": "BOSS Pomegraknight · the home capital",
+  "Place": "Outer",
+  "World": "VK",
+  "Level": 4,
+  "Band": "sea-level",
+  "Goal": "Boss",
+  "BossId": "boss_pomegraknight",
+  "MapMode": "Picked",
+  "MapId": "vk_royal_garden",
+  "Day": 7,
+  "FoeLevel": 0,
+  "Seed": "ROYALGDN",
+  "Team": [
+    {
+      "Id": "Pomegraknight",
+      "HpPercent": 100,
+      "BonusAtk": 10,
+      "BonusDef": 0,
+      "MaxHpPoints": 0,
+      "UltPercent": 30,
+      "HeldItemId": "pome_bravery"
+    }
+  ],
+  "Opener": 0,
+  "Backpack": []
+}

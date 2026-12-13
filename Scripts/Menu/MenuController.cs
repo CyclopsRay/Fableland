@@ -12,8 +12,8 @@ public partial class MenuController : Control
     private Label _note;
     private Tween _noteTween;
 
-    /// <summary>What the Practice icon does: open the practice setup — the Testing screen
-    /// (Docs/TestingMode.gdd), where any fight is set up and played and nothing is saved. A seam: a
+    /// <summary>What the Practice icon does: open the practice list — battles ready to fight or to open
+    /// in the editor page (Docs/TestingMode.gdd §5.1), where nothing is saved to a run. A seam: a
     /// check that is itself the current scene counts the call instead of leaving for another scene.</summary>
     public System.Action OpenPractice { get; set; }
 
@@ -39,10 +39,11 @@ public partial class MenuController : Control
         mapCreation.Visible = OS.IsDebugBuild();
         // Settings bottom left and Quit bottom right (audit v0.11.1 #20: the title had no Quit).
         // Credits and trophy have no screens yet. The dictionary opens its reader, in a placeholder
-        // look (Docs/Dictionary.gdd §5, v0.16). Practice opens the Testing setup (the owner,
-        // 2026-12-13: "where is our practice mode? I don't see the icon" — "Yes, add it"; until then
-        // it opened only from TEST under DBG, which is still there).
-        OpenPractice ??= () => GetTree().ChangeSceneToFile(RunState.TestingScenePath);
+        // look (Docs/Dictionary.gdd §5, v0.16). Practice opens the practice list (the owner,
+        // 2026-12-13: "where is our practice mode? I don't see the icon" — "Yes, add it"; and "instead
+        // of directly go to the editor page, now first is a list of preset battles"). TEST under DBG
+        // opens the same list.
+        OpenPractice ??= () => GetTree().ChangeSceneToFile(RunState.PracticeScenePath);
         GetNode<Button>("Chrome/Icons/PracticeButton").Pressed += () => OpenPractice?.Invoke();
         GetNode<Button>("Chrome/Icons/SettingsButton").Pressed += () => Fableland.UI.SettingsDialog.Open(this);
         GetNode<Button>("Chrome/QuitButton").Pressed += () => GetTree().Quit();

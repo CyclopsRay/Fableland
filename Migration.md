@@ -9,6 +9,25 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.2** — **Two more of the eight: Practice opens on a list of battles; the editor's Playtest becomes a tool** (2026-12-13; two Opus agents
+  in their own worktrees; the owner's "Yes you can summon opus for the rest problems, then merge and push"). Point 4 (map goals) follows.
+  - **Point 5 — Practice opens on a list of battles** (`Docs/TestingMode.gdd` §5–§6; `PracticeListController`, `PracticePresets`,
+    `Scenes/Testing/PracticeList.tscn`): the Practice icon and TEST under DBG open the list — eleven shipped battles (`Data/Practice/*.json`, in
+    `TestSetup`'s own shape, read strictly: four realm bosses, the Ferryman's gate, the Unwritten and Māra, and one each of Collection, Protect,
+    Destroy and Slaughter, each with a team and a build), then the player's own, the last fight, and a new battle. **Fight** plays one at once,
+    **Edit** opens the editor page on it; a shipped battle edited is saved as the player's own copy; the editor's Back returns to the list.
+    Found on the way and fixed: `MapEventRunner` leaked an Area2D per fight on Sunset Beach; the editor called a zone-6 gate's ordinary map "not
+    made for Boss".
+  - **Point 8 — the map editor's Playtest** (the owner confirmed: only there; `Docs/MapCreation.gdd` §7.1a): the fighter cannot die (an HP floor
+    of 1; a fall out of the map puts it back at the spawn); a **statistics window** (`Scripts/UI/DamageStats/`: dragged by its title bar, folded
+    by its button, kept on the screen) with *You deal*, *You take* and the puppet's damage in the last 5 s, the last 10 s and as DPS (a burst's
+    damage over its length; a burst ends after 10 s with no damage, and its column clears); a **training puppet** placed at the fighter's feet
+    (`TrainingPuppet`: 10,000 HP, never dies, back to full after 10 s, hit by every kit as a foe). `CueBus.TickLanded` is new: every hazard and
+    status tick, exact and unmerged.
+  - **Checks:** `TestingCheck` 467 (was 127), new `PlaytestCheck` (60). **All 35 checks green** on the combined build. Deliberate breaks: 10
+    (practice), 9 (playtest). Caveats filed in `fableland-hud-ui`. Records: `Docs/_handoff/exp-practice.md`, `exp-playtest.md`.
+  - **For the owner to judge:** the eleven battles' teams and builds are first guesses and none was played to its end; the puppet and the window
+    are placeholders; the Playtest itself shows no HP; a click on the window is not a swing.
 - **0.22.1** — **Five of the owner's eight points: DBG collision boxes, the jump by hold, the birds, movement tolerance, the dragon** (2026-12-13; the
   `game-start` session with three agents, each in its own worktree; the owner's "Continue on enhancing the game experience. You can summon sub
   agents to do in parallel"). Points 4 (map goals), 5 (practice presets) and 8 (the playtest's statistics) are not built yet.

@@ -1,0 +1,53 @@
+{
+  "Version": 1,
+  "Name": "The Unwritten · the Void Frontier's core",
+  "Place": "Zone6",
+  "Goal": "Boss",
+  "BossId": "",
+  "MapMode": "Picked",
+  "MapId": "starfield_sea_level_sl",
+  "Zone6Variant": "void_frontier",
+  "Zone6Gate": 6,
+  "Gravity": 0.704,
+  "Seals": {},
+  "MaraSealed": [],
+  "Day": 44,
+  "FoeLevel": 0,
+  "Seed": "UNWRITTN",
+  "Team": [
+    {
+      "Id": "Pomegraknight",
+      "HpPercent": 100,
+      "BonusAtk": 40,
+      "BonusDef": 30,
+      "MaxHpPoints": 30,
+      "UltPercent": 80,
+      "HeldItemId": "pome_bravery"
+    },
+    {
+      "Id": "Cleopastar",
+      "HpPercent": 100,
+      "BonusAtk": 40,
+      "BonusDef": 30,
+      "MaxHpPoints": 30,
+      "UltPercent": 60,
+      "HeldItemId": "fanchens_heart"
+    },
+    {
+      "Id": "Pixolotl",
+      "HpPercent": 100,
+      "BonusAtk": 40,
+      "BonusDef": 30,
+      "MaxHpPoints": 30,
+      "UltPercent": 60,
+      "HeldItemId": "yukais_rope"
+    }
+  ],
+  "Opener": 0,
+  "Backpack": [
+    {
+      "Id": "twisted_reality",
+      "Enchanted": false
+    }
+  ]
+}

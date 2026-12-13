@@ -13,10 +13,12 @@ using Fableland.Run;
 namespace Fableland.Testing;
 
 /// <summary>
-/// The Testing screen (Docs/TestingMode.gdd §4): every parameter of a fight on one plain page —
+/// The practice editor page (Docs/TestingMode.gdd §4): every parameter of a fight on one plain page —
 /// the fight, the team (up to five), the run around it — and FIGHT, which hands the setup to
-/// <see cref="RunState.BeginTestFight"/>. It opens on the last fight (the owner, 2026-11-30)
-/// or, back from a fight, on the setup exactly as it was. Godot controls only, built in code
+/// <see cref="RunState.BeginTestFight"/>. The practice list opens it on a battle (Edit); back from a
+/// fight it shows the setup exactly as it was fought. Where the setup came from
+/// (<see cref="TestingSession.Source"/>) decides what Save does: a shipped battle is never written —
+/// Save keeps the player's own copy. Back returns to the list. Godot controls only, built in code
 /// like the debug pages; nothing here touches a save slot.
 /// </summary>
 public partial class TestingSetupController : Control
@@ -29,23 +31,24 @@ public partial class TestingSetupController : Control
     private static readonly Color Bad = new(1.00f, 0.55f, 0.50f);
     private const string MapDealt = "dealt";
     private const string MapLegacy = "legacy";
-    private static readonly string[] Mushrooms = { "", "Frail", "Swapped", "Fleet", "Springy" };
+    private static readonly string[] Mushrooms = TestSetup.Mushrooms;
     private static readonly string[] Bands = { CombatMapTerrain.SeaLevel, CombatMapTerrain.Lowground, CombatMapTerrain.High };
 
     private TestSetup _setup;
     private bool _loading;
+    private bool _leaving;
     private List<CombatMapSelection> _maps = new();
     private string _dealtKey;
     private CombatMapSelection _dealtMap;
 
-    private OptionButton _presets, _place, _world, _level, _band, _goal, _boss, _map;
+    private OptionButton _place, _world, _level, _band, _goal, _boss, _map;
     private OptionButton _foeLevel, _law, _variant, _gate, _addItem;
     private CheckBox _voidDrawn, _enchanted;
-    private Label _dealt, _levelInfo, _dayInfo, _summary, _notes, _result;
+    private Label _origin, _dealt, _levelInfo, _dayInfo, _summary, _notes, _result;
     private SpinBox _day, _gravity;
     private LineEdit _seed, _nodeId;
     private ItemList _backpack;
-    private Button _fight, _again, _savePreset, _deletePreset;
+    private Button _fight, _again, _savePreset, _saveAs, _deletePreset, _back;
     private VBoxContainer _zone6Box;
     private readonly List<Control> _outerOnly = new();
     private readonly SpinBox[] _seals = new SpinBox[5];
@@ -63,17 +66,31 @@ public partial class TestingSetupController : Control
 
     /// <summary>The setup on screen (read-only: tooling and the check).</summary>
     public TestSetup Setup => _setup;
+    /// <summary>Where the setup on screen came from, and its name (Shipped and Mine only).</summary>
+    public PracticeSource Source => TestingSession.Source;
+    public string PresetName => TestingSession.PresetName;
+    /// <summary>The line beside the title that says what is being edited.</summary>
+    public string OriginText => _origin?.Text ?? "";
+    /// <summary>The notes under the fight's line (none for a battle a run could meet as it is).</summary>
+    public string NotesText => _notes != null && _notes.Visible ? _notes.Text : "";
 
     public override void _Ready()
     {
         SetAnchorsPreset(LayoutPreset.FullRect);
         _maps = CombatMapCatalog.AllPlayable(CombatMapCatalog.UserMapsEnabled);
         Build();
-        TestSetup start = TestingSession.Current?.Clone() ?? TestSetupStore.LoadLastFight() ?? TestSetup.Default();
+        // The list opens this page on a battle (Edit), and a fight comes back to the setup it fought.
+        // Opened any other way, it shows the last fight, or a new battle.
+        if (TestingSession.Current == null)
+        {
+            TestSetup last = TestSetupStore.LoadLastFight();
+            TestingSession.Open(last ?? TestSetup.Default(), last != null ? PracticeSource.LastFight : PracticeSource.New);
+        }
+        TestSetup start = TestingSession.Current.Clone();
         start.Clamp();
         _setup = start;
-        RefreshPresets(TestingSession.PresetName);
         Fill();
+        ShowOrigin();
         ShowLastResult();
     }
 
@@ -105,29 +122,29 @@ public partial class TestingSetupController : Control
         main.AddThemeConstantOverride("separation", 8);
         margin.AddChild(main);
 
-        // Top bar: the name, the presets, Back.
+        // Top bar: the name, what is being edited, Save, Back (to the practice list).
         var top = new HBoxContainer();
-        // The title page's Practice icon opens this screen (v0.22), so it is named for a player; TEST
-        // under DBG opens the same one.
+        // The title page's Practice icon opens the practice list (v0.22), and its Edit this page; TEST
+        // under DBG opens the same list.
         top.AddChild(Caption("PRACTICE", 24, Ink));
-        top.AddChild(Caption("· any fight, any team; nothing is saved", 15, Amber));
-        top.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        top.AddChild(Caption("Preset", 14, Dim));
-        _presets = NewOptions(200);
-        _presets.ItemSelected += OnPresetChosen;
-        top.AddChild(_presets);
-        _savePreset = new Button { Text = "Save" };
+        _origin = Caption("", 15, Amber);
+        _origin.Name = "Origin";
+        _origin.ClipText = true;
+        _origin.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        _origin.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        top.AddChild(_origin);
+        _savePreset = new Button { Name = "Save", Text = "Save" };
         _savePreset.Pressed += SavePreset;
-        var saveAs = new Button { Text = "Save as…" };
-        saveAs.Pressed += AskPresetName;
-        _deletePreset = new Button { Text = "Delete" };
+        _saveAs = new Button { Name = "SaveAs", Text = "Save as…" };
+        _saveAs.Pressed += AskPresetName;
+        _deletePreset = new Button { Name = "Delete", Text = "Delete" };
         _deletePreset.Pressed += AskDeletePreset;
-        var back = new Button { Text = "Back (Esc)" };
-        back.Pressed += Back;
+        _back = new Button { Name = "Back", Text = "Back (Esc)", TooltipText = "Back to the practice list" };
+        _back.Pressed += Back;
         top.AddChild(_savePreset);
-        top.AddChild(saveAs);
+        top.AddChild(_saveAs);
         top.AddChild(_deletePreset);
-        top.AddChild(back);
+        top.AddChild(_back);
         main.AddChild(top);
 
         var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
@@ -152,7 +169,7 @@ public partial class TestingSetupController : Control
         texts.AddChild(_notes);
         texts.AddChild(_result);
         var buttons = new VBoxContainer();
-        _fight = new Button { Text = "FIGHT", CustomMinimumSize = new Vector2(180, 48) };
+        _fight = new Button { Name = "Fight", Text = "FIGHT", CustomMinimumSize = new Vector2(180, 48) };
         _fight.AddThemeFontSizeOverride("font_size", 22);
         _fight.Pressed += OnFight;
         _again = new Button { Text = "Fight again" };
@@ -254,6 +271,7 @@ public partial class TestingSetupController : Control
     private void BuildAroundColumn(VBoxContainer c)
     {
         _day = Spin(1, TestSetup.MaxDay, 1);
+        _day.Name = "Day";
         _day.ValueChanged += _ => Changed();
         _dayInfo = Caption("", 13, Good);
         Field(c, "Day", Line(_day, _dayInfo));
@@ -583,11 +601,29 @@ public partial class TestingSetupController : Control
         if (refusal != null) notes.Insert(0, refusal);
         _notes.Text = notes.Count == 0 ? "" : "Note: " + string.Join("\nNote: ", notes);
         _notes.Visible = notes.Count > 0;
-        _fight.Disabled = refusal != null;
+        _fight.Disabled = refusal != null || _leaving;
         _again.Disabled = RunState.Instance?.LastTestResult?.Setup == null;
-        bool named = _presets.Selected > 0;
-        _savePreset.Disabled = !named;
-        _deletePreset.Disabled = !named;
+        // Save always does something: over the player's own battle, or a new one of theirs (never a
+        // shipped file). Only the player's own can be deleted.
+        _deletePreset.Disabled = TestingSession.Source != PracticeSource.Mine;
+    }
+
+    /// <summary>The line beside the title: what is being edited, and what Save will do with it.</summary>
+    private void ShowOrigin()
+    {
+        string name = TestingSession.PresetName;
+        _origin.Text = TestingSession.Source switch
+        {
+            PracticeSource.Shipped => $"· {name} — shipped: Save keeps your own copy",
+            PracticeSource.Mine => $"· {name} — your battle",
+            PracticeSource.LastFight => "· the last fight",
+            _ => "· a new battle",
+        };
+        _origin.TooltipText = _origin.Text;
+        _savePreset.TooltipText = TestingSession.Source == PracticeSource.Mine
+            ? $"Save over your battle “{name}”"
+            : "Save as a battle of your own (it shows on the practice list)";
+        Refresh();
     }
 
     private void ShowLastResult()
@@ -679,13 +715,12 @@ public partial class TestingSetupController : Control
     private List<string> Notes(TestSetup s)
     {
         var notes = new List<string>();
-        MissionType goal = s.EffectiveGoal;
         if (s.MapMode == TestMapMode.Picked)
         {
             CombatMapSelection picked = FindMap(s.MapId);
             if (picked == null) notes.Add($"The map '{s.MapId}' is gone or unfinished: FIGHT will refuse it.");
-            else if (picked.Document.Goals is { Count: > 0 } goals && !goals.Contains(CombatMapCatalog.GoalFor(goal)))
-                notes.Add($"{picked.Document.Name} is not made for {goal}: missing goal markers fall back to open ground.");
+            // The deal's own rule: a zone-6 gate is dealt an ordinary map, the core its variant's arena.
+            else if (!PracticePresets.MapServes(s, picked.Document)) notes.Add(PracticePresets.MapMismatch(s, picked.Document));
         }
         else if (s.MapMode == TestMapMode.Dealt && DealtMap(s) == null)
             notes.Add("No map matches this place: the legacy arena opens, as in a run.");
@@ -706,48 +741,36 @@ public partial class TestingSetupController : Control
         return notes;
     }
 
-    // ── Presets, FIGHT, Back ──────────────────────────────────────────────────────────
+    // ── Save, FIGHT, Back ─────────────────────────────────────────────────────────────
 
-    private void RefreshPresets(string select)
-    {
-        _presets.Clear();
-        _presets.AddItem("Last fight");
-        foreach (string name in TestSetupStore.PresetNames()) _presets.AddItem(name);
-        int index = 0;
-        for (int i = 1; i < _presets.ItemCount; i++)
-            if (string.Equals(_presets.GetItemText(i), select, StringComparison.OrdinalIgnoreCase)) index = i;
-        _presets.Select(index);
-    }
-
-    private string CurrentPresetName() => _presets.Selected > 0 ? _presets.GetItemText(_presets.Selected) : "";
-
-    private void OnPresetChosen(long index)
-    {
-        TestSetup loaded = index <= 0
-            ? TestSetupStore.LoadLastFight() ?? TestSetup.Default()
-            : TestSetupStore.LoadPreset(_presets.GetItemText((int)index));
-        if (loaded == null) { ShowError("That preset could not be read."); return; }
-        loaded.Clamp();
-        _setup = loaded;
-        TestingSession.PresetName = CurrentPresetName();
-        Fill();
-    }
-
+    /// <summary>Save: over the player's own battle; anything else — a shipped battle, the last fight, a
+    /// new one — is saved as a battle of the player's own, under a name they give (§6). The store
+    /// writes only in its own folder: a shipped battle's file is never written.</summary>
     private void SavePreset()
     {
-        string name = CurrentPresetName();
-        if (name.Length == 0) { AskPresetName(); return; }
+        string name = TestingSession.PresetName;
+        if (TestingSession.Source != PracticeSource.Mine || name.Length == 0) { AskPresetName(); return; }
         ReadControls();
         if (!TestSetupStore.SavePreset(name, _setup, out string error)) ShowError(error);
-        else ShowSaid($"Saved preset “{name}”.");
+        else ShowSaid($"Saved your battle “{name}”.");
     }
 
     private void AskPresetName()
     {
-        var dialog = new ConfirmationDialog { Title = "Save the setup as a preset", OkButtonText = "Save" };
-        var name = new LineEdit { PlaceholderText = "A name, e.g. PumpKing vs Pome", CustomMinimumSize = new Vector2(320, 0) };
-        name.Text = CurrentPresetName();
-        dialog.AddChild(name);
+        bool shipped = TestingSession.Source == PracticeSource.Shipped;
+        var dialog = new ConfirmationDialog
+        {
+            Name = "PresetNameDialog",
+            Title = shipped ? "Save your own copy" : "Save as your own battle",
+            OkButtonText = "Save",
+        };
+        var body = new VBoxContainer();
+        body.AddThemeConstantOverride("separation", 6);
+        dialog.AddChild(body);
+        if (shipped) body.AddChild(Caption("The shipped battle stays as it is: this keeps a battle of your own.", 13, Dim));
+        var name = new LineEdit { Name = "PresetName", PlaceholderText = "A name, e.g. PumpKing vs Pome", CustomMinimumSize = new Vector2(380, 0) };
+        name.Text = TestingSession.Source is PracticeSource.Mine or PracticeSource.Shipped ? TestingSession.PresetName : "";
+        body.AddChild(name);
         dialog.RegisterTextEnter(name);
         dialog.Confirmed += () =>
         {
@@ -756,10 +779,11 @@ public partial class TestingSetupController : Control
             if (!TestSetupStore.SavePreset(chosen, _setup, out string error)) ShowError(error);
             else
             {
-                RefreshPresets(chosen);
-                TestingSession.PresetName = CurrentPresetName();
-                ShowSaid($"Saved preset “{chosen}”.");
-                Refresh();
+                // From now on this page edits the player's own battle: Save writes over it.
+                TestingSession.Source = PracticeSource.Mine;
+                TestingSession.PresetName = chosen;
+                ShowOrigin();
+                ShowSaid($"Saved your battle “{chosen}”: it waits on the practice list.");
             }
             dialog.QueueFree();
         };
@@ -771,16 +795,22 @@ public partial class TestingSetupController : Control
 
     private void AskDeletePreset()
     {
-        string name = CurrentPresetName();
-        if (name.Length == 0) return;
-        var dialog = new ConfirmationDialog { Title = "Delete preset", DialogText = $"Delete the preset “{name}”? The setup on screen stays.", OkButtonText = "Delete" };
+        string name = TestingSession.PresetName;
+        if (TestingSession.Source != PracticeSource.Mine || name.Length == 0) return;
+        var dialog = new ConfirmationDialog
+        {
+            Name = "DeleteDialog",
+            Title = "Delete your battle",
+            DialogText = $"Delete your battle “{name}”? The setup on screen stays.",
+            OkButtonText = "Delete",
+        };
         dialog.Confirmed += () =>
         {
             TestSetupStore.DeletePreset(name);
-            RefreshPresets("");
+            TestingSession.Source = PracticeSource.New;
             TestingSession.PresetName = "";
-            ShowSaid($"Deleted preset “{name}”.");
-            Refresh();
+            ShowOrigin();
+            ShowSaid($"Deleted your battle “{name}”.");
             dialog.QueueFree();
         };
         dialog.Canceled += dialog.QueueFree;
@@ -788,16 +818,20 @@ public partial class TestingSetupController : Control
         dialog.PopupCentered();
     }
 
-    /// <summary>FIGHT: the setup on screen becomes the sandbox run and its fight (§5.2).</summary>
+    /// <summary>FIGHT: the setup on screen becomes the sandbox run and its fight (§5.2). Back from the
+    /// fight this page shows it again, from the same source.</summary>
     public void OnFight()
     {
         if (_fight.Disabled) return;
         ReadControls();
         TestingSession.Current = _setup.Clone();
-        TestingSession.PresetName = CurrentPresetName();
         if (RunState.Instance == null) { ShowError("The run state is missing: the game was not started normally."); return; }
         if (!RunState.Instance.BeginTestFight(_setup, out string error)) ShowError(error);
-        else _fight.Disabled = true;   // the arena is on its way; one press is one fight
+        else
+        {
+            _leaving = true;
+            _fight.Disabled = true;   // the arena is on its way; one press is one fight
+        }
     }
 
     private void FightAgain()
@@ -809,12 +843,15 @@ public partial class TestingSetupController : Control
         OnFight();
     }
 
-    /// <summary>Back: to the title screen, leaving no test run behind (§5.5).</summary>
+    /// <summary>Back: to the practice list, leaving no test run behind (§5.5); the list's Back goes on
+    /// to the title page.</summary>
     public void Back()
     {
+        if (_leaving) return;
+        _leaving = true;
         RunState.Instance?.LeaveTesting();
         TestingSession.Clear();
-        GetTree().ChangeSceneToFile("res://Scenes/Menu.tscn");
+        GetTree().ChangeSceneToFile(RunState.PracticeScenePath);
     }
 
     private void ShowError(string text)

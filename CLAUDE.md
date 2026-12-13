@@ -58,7 +58,9 @@ live in `Migration.md` (see §0 for the delivered prototype).
   the move-feel check, `res://Scenes/Dev/MoveFeelCheck.tscn`; for the seagull, its spawn heights or
   `BaseFoe.FieldBounds` also the seagull check, `res://Scenes/Foes/SeagullCheck.tscn`; for the DBG collision overlay,
   the collider colours' table or how a map's colliders are built or tagged also the overlay check,
-  `res://Scenes/Dev/CollisionOverlayCheck.tscn`; for numeric files (`Data/Balance`), a kit's numbers or a
+  `res://Scenes/Dev/CollisionOverlayCheck.tscn`; for the practice list or a shipped practice battle (`Data/Practice`)
+  the testing check again; for the map editor's Playtest, its statistics window (`Scripts/UI/DamageStats`) or the
+  training puppet also the playtest check, `res://Scenes/MapCreation/PlaytestCheck.tscn`; for numeric files (`Data/Balance`), a kit's numbers or a
   body's `NumbersPath` also the balance check, `res://Scenes/Data/BalanceCheck.tscn`, and the numbers
   probe before and after a move, `res://Scenes/Dev/NumbersProbe.tscn`, whose two outputs must match; for
   the dictionary's entries (`Data/Dictionary`), a registry it covers, a numeric file or the viewer also the

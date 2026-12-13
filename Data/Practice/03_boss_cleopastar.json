@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "Name": "BOSS Cleopastar · the Starfield",
+  "Place": "Outer",
+  "World": "SL",
+  "Level": 4,
+  "Band": "sea-level",
+  "Goal": "Boss",
+  "BossId": "boss_cleopastar",
+  "MapMode": "Picked",
+  "MapId": "starfield_boss_arena_sl",
+  "Day": 18,
+  "FoeLevel": 0,
+  "Seed": "STARFELD",
+  "Team": [
+    {
+      "Id": "PumpKing",
+      "HpPercent": 100,
+      "BonusAtk": 10,
+      "BonusDef": 20,
+      "MaxHpPoints": 0,
+      "UltPercent": 30,
+      "HeldItemId": "fanchens_heart"
+    },
+    {
+      "Id": "Pixolotl",
+      "HpPercent": 100,
+      "BonusAtk": 10,
+      "BonusDef": 20,
+      "MaxHpPoints": 0,
+      "UltPercent": 30,
+      "HeldItemId": "yukais_rope"
+    }
+  ],
+  "Opener": 0,
+  "Backpack": []
+}

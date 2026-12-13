@@ -183,8 +183,11 @@ map creation, practice, credits, trophy, dictionary**. They are interface (Godot
 painted into the art. Today Map Creation shows in debug builds only (audit v0.11.1 #4). Credits and
 trophy have no screens yet. **The sketch's sixth icon, testing, is back as Practice** (brief 16,
 v0.22.0; it was dropped by brief 14): two crossed swords, third in the row where the sketch had
-it. It opens the Testing setup (`TestingMode.gdd`) for every player, in every build; the screen is
-titled PRACTICE. TEST under DBG still opens the same screen.
+it. It opens practice (`TestingMode.gdd`) for every player, in every build. **Since 2026-12-13 it opens
+the practice list** (`TestingMode.gdd` §5.1; the owner: "instead of directly go to the editor page, now
+first is a list of preset battles"): shipped battles, the player's own, the last fight and a new battle,
+each with Fight and Edit; Edit opens the editor page (until then the icon's target, titled PRACTICE),
+whose Back returns to the list, and the list's Back to this page. TEST under DBG opens the same list.
 
 - **Quit** sits on its own in the **bottom-right corner** (the owner, brief 8).
 - **Testing**, the owner's definition (brief 8): pick any level and play **a real match** in it,
@@ -340,9 +343,9 @@ of buttons — is gone; its flows are kept. Hand-off: `Docs/_handoff/mainpage-bu
   book"; v0.13.7): on its first page, where the quill starts a new game, or on that save's
   smudged page. **Click 5:** the save book (v0.13.6). **Click 1–4:** nothing.
 - **The icons** (round interface buttons, `icon_*.svg`), bottom left: settings → `SettingsDialog`;
-  map creation (debug builds only) → the map browser; practice → the Testing setup (v0.22.0,
-  `MenuController.OpenPractice`); credits, trophy → a short note "not built yet"; dictionary → its
-  reader. **Quit** bottom right.
+  map creation (debug builds only) → the map browser; practice → the practice list (2026-12-13; the
+  Testing setup itself from v0.22.0 until then, `MenuController.OpenPractice`); credits, trophy → a
+  short note "not built yet"; dictionary → its reader. **Quit** bottom right.
 - **Not built yet:** the tornado's spin and gold rim, the protagonists' own hover clips (§8.3),
   keyboard or gamepad focus over the zones (§4), the save book (§5b), Endless darkness, the
   Cloud Court.
@@ -442,6 +445,7 @@ All answered (§1, briefs 1–14) except what the owner has set aside for later:
 
 | Date | Decision | Why | By |
 |---|---|---|---|
+| 2026-12-13 | The Practice icon opens the **practice list** (`TestingMode.gdd` §5.1), not the editor page; the list's Back returns to the title page. | The owner, the same day: "instead of directly go to the editor page, now first is a list of preset battles" (`TestingMode.gdd` brief 7). | the owner |
 | 2026-12-13 | A **Practice** icon on the title page, third in the row, opens the Testing setup for every player; the screen is titled PRACTICE. TEST under DBG stays. | The owner's brief 16: "Yes, add it". It reverses brief 14 for Testing only; the debugging tools stay under DEBUG mode. | the owner |
 | 2026-12-13 | The new-game bubble asks the story first (five rows), then the kingdom, with a left arrow at the bottom left back to the stories. Friendship, adventure and tribulation have rules; catastrophe and annihilation are told as tribulation. | The owner's brief 15. | the owner |
 | 2026-12-13 | The very first game is asked its story too, then starts in the Vanilla Kingdom with no kingdoms step. Each story's row says what its ship gives, written from its numbers. | The story is the difficulty: a first game must be able to choose it. | provisional (mine) |

@@ -156,6 +156,9 @@ public sealed class HurtTickMeter
     public void Add(IFeedbackBody body, HurtSource source, float damage)
     {
         if (damage <= 0f) return;
+        // Every tick, unmerged, for whoever keeps a tally (the Playtest's statistics); the merge
+        // below is for the eye and the ear only.
+        CueBus.EmitTick(new TickCue(body, source, damage));
         int i = (int)source;
         _damage[i] += damage;
         if (_wait[i] > 0f) return;

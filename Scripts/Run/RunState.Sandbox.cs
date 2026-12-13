@@ -70,7 +70,11 @@ public sealed class TestResult
 /// </summary>
 public partial class RunState
 {
+    /// <summary>The practice editor page: every parameter of one fight (Docs/TestingMode.gdd §4); every
+    /// way out of a practice fight comes back here.</summary>
     public const string TestingScenePath = "res://Scenes/Testing/TestingSetup.tscn";
+    /// <summary>The practice list: what the Practice icon and TEST open (Docs/TestingMode.gdd §5.1).</summary>
+    public const string PracticeScenePath = "res://Scenes/Testing/PracticeList.tscn";
     /// <summary>The most fighters a team can ever field (the owner, 2026-11-30): a test may field
     /// them all; a run's cap is <see cref="PartyCap"/>.</summary>
     public const int MaxPartyCap = TestSetup.MaxTeam;

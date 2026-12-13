@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "Name": "Slaughter · the Bamboo Sea",
+  "Place": "Outer",
+  "World": "BM",
+  "Level": 2,
+  "Band": "sea-level",
+  "Goal": "Slaughter",
+  "BossId": "",
+  "MapMode": "Picked",
+  "MapId": "wulin_bamboo_sea_bm",
+  "Day": 19,
+  "FoeLevel": 0,
+  "Seed": "BAMBOO02",
+  "Team": [
+    {
+      "Id": "Sifu Pangda",
+      "HpPercent": 100,
+      "BonusAtk": 10,
+      "BonusDef": 10,
+      "MaxHpPoints": 0,
+      "UltPercent": 40,
+      "HeldItemId": "forgotten_kashaya"
+    },
+    {
+      "Id": "Pomegraknight",
+      "HpPercent": 100,
+      "BonusAtk": 10,
+      "BonusDef": 10,
+      "MaxHpPoints": 0,
+      "UltPercent": 0,
+      "HeldItemId": "pome_bravery"
+    }
+  ],
+  "Opener": 0,
+  "Backpack": []
+}

@@ -115,7 +115,9 @@ public partial class MainPageCheck : Node
         await Shoot("mainpage_zone6", cursorAt: Page(Probe[MainPage.Typhoon]));
 
         // The Practice icon (the owner, 2026-12-13: "Yes, add it"): in the row after Map Creation, as the
-        // sketch had Testing; a click on it opens the practice setup, and nothing else does.
+        // sketch had Testing; a click on it opens practice, and nothing else does. What it opens is the
+        // practice list, not the editor page (the owner, 2026-12-13: "instead of directly go to the editor
+        // page, now first is a list of preset battles"); TestingCheck clicks the real icon and sees the list.
         var icons = _menu.GetNode<Control>("Chrome/Icons");
         Button practiceIcon = icons.GetNodeOrNull<Button>("PracticeButton");
         Expect(practiceIcon != null && practiceIcon.IsVisibleInTree() && practiceIcon.TooltipText == "Practice" && practiceIcon.Icon != null,
@@ -128,11 +130,13 @@ public partial class MainPageCheck : Node
             Expect(GetViewport().GetVisibleRect().Encloses(rect), $"the Practice icon is not wholly on the screen ({rect})");
             foreach (string other in new[] { "SettingsButton", "MapCreationButton", "CreditsButton", "TrophyButton", "DictionaryButton" })
                 Expect(!rect.Intersects(icons.GetNode<Button>(other).GetGlobalRect()), $"the Practice icon overlaps {other}");
-            Expect(practice == 0, "the practice setup opened before its icon was clicked");
+            Expect(practice == 0, "practice opened before its icon was clicked");
             await ClickScreen(rect.GetCenter());
-            Expect(practice == 1, $"a click on the Practice icon opened the practice setup {practice} time(s)");
+            Expect(practice == 1, $"a click on the Practice icon opened practice {practice} time(s)");
+            Expect(RunState.PracticeScenePath == "res://Scenes/Testing/PracticeList.tscn" && ResourceLoader.Exists(RunState.PracticeScenePath),
+                "the practice list's scene is missing");
             Expect(RunState.TestingScenePath == "res://Scenes/Testing/TestingSetup.tscn" && ResourceLoader.Exists(RunState.TestingScenePath),
-                "the practice setup's scene is missing");
+                "the practice editor page's scene is missing");
         }
         await Shoot("mainpage_practice");
 

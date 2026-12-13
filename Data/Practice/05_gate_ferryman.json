@@ -1,0 +1,53 @@
+{
+  "Version": 1,
+  "Name": "The Ferryman · the Void Frontier's first gate",
+  "Place": "Zone6",
+  "Goal": "Boss",
+  "BossId": "",
+  "MapMode": "Picked",
+  "MapId": "vk_sunset_beach",
+  "Zone6Variant": "void_frontier",
+  "Zone6Gate": 1,
+  "Gravity": 1.0,
+  "Seals": {},
+  "MaraSealed": [],
+  "Day": 41,
+  "FoeLevel": 0,
+  "Seed": "FERRYMAN",
+  "Team": [
+    {
+      "Id": "Pomegraknight",
+      "HpPercent": 100,
+      "BonusAtk": 30,
+      "BonusDef": 30,
+      "MaxHpPoints": 20,
+      "UltPercent": 60,
+      "HeldItemId": "pome_bravery"
+    },
+    {
+      "Id": "Cleopastar",
+      "HpPercent": 100,
+      "BonusAtk": 30,
+      "BonusDef": 30,
+      "MaxHpPoints": 20,
+      "UltPercent": 40,
+      "HeldItemId": "yukais_rope"
+    },
+    {
+      "Id": "PumpKing",
+      "HpPercent": 100,
+      "BonusAtk": 30,
+      "BonusDef": 30,
+      "MaxHpPoints": 20,
+      "UltPercent": 40,
+      "HeldItemId": "fanchens_heart"
+    }
+  ],
+  "Opener": 0,
+  "Backpack": [
+    {
+      "Id": "twisted_reality",
+      "Enchanted": false
+    }
+  ]
+}

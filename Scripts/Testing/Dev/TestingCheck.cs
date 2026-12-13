@@ -8,6 +8,7 @@ using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Godot;
 using Fableland.Data;
+using Fableland.Data.DictionaryData;
 using Fableland.Debug;
 using Fableland.Map;
 using Fableland.MapCreation.Runtime;
@@ -22,8 +23,14 @@ using Fableland.UI;
 ///
 /// 1. The setup as data: defaults, ranges, a team of five, zone 6's node ids, presets saved,
 ///    listed, read back and deleted.
-/// 2. The entry: TEST appears under DBG, opens the setup from the title screen, reads SETUP in a
-///    test fight, and refuses on a run's map.
+/// 2. The entry: the title page's Practice icon and TEST under DBG open the practice list (TEST does
+///    nothing on it), TEST reads SETUP in a test fight.
+/// 2b. The practice list (the owner, 2026-12-13): every shipped battle loads strictly and could be met
+///    in a run; the rows and their order (shipped, the player's own, the last fight, a new battle), each
+///    with its name, its line and its faces; it fits 1152 × 648 and scrolls; Edit opens each battle
+///    unchanged in the editor page, whose Back returns to the list; an edited shipped battle is saved as
+///    the player's own and its file is never written; Fight plays every shipped battle for real, and
+///    back from the fight the editor page shows it; the list's Back returns to the title page.
 /// 3. Real fights through the run's own handshake: BOSS PumpKing at the Kingdom of Horror's 4-1
 ///    with Sifu Pangda alone; an Avīci gate with seals in you, Māra weakened and a team of three;
 ///    a picked map of another world with a forced law, a forced foe level, five fighters and a
@@ -83,6 +90,7 @@ public partial class TestingCheck : Node
             await BeatTheFinalBoss();
             await GoalMarksInEachFight();
             await LeaveTheScreen();
+            await CheckThePracticeList();
             Expect(SameFiles(before, Snapshot(saves)), "the slot folder changed during the test fights");
             await RememberARunsFight();
         }
@@ -161,16 +169,40 @@ public partial class TestingCheck : Node
     private async Task CheckTheEntry()
     {
         GetTree().ChangeSceneToFile("res://Scenes/Menu.tscn");
-        await SceneIs<Control>(120, "res://Scenes/Menu.tscn");
+        Control menu = await SceneIs<Control>(120, "res://Scenes/Menu.tscn");
+        // The title page's Practice icon, its own action (MainPageCheck counts the click through a seam):
+        // the practice list, not the editor page (the owner, 2026-12-13).
+        Button icon = menu?.GetNodeOrNull<Button>("Chrome/Icons/PracticeButton");
+        Expect(icon != null, "the title page has no Practice icon");
+        icon?.EmitSignal(BaseButton.SignalName.Pressed);
+        PracticeListController list = await List();
+        Expect(list != null, "the Practice icon did not open the practice list");
+        if (list != null)
+        {
+            Expect(list.Rows.Count > 0 && AllCanFight(list), "the practice list opened on a battle that cannot be fought");
+            await Shot("practice_list_first_visit");
+            list.BackButton.EmitSignal(BaseButton.SignalName.Pressed);
+            Expect(await SceneIs<Control>(300, "res://Scenes/Menu.tscn") != null, "Back from the practice list did not return to the title page");
+        }
+
         Button test = DebugButton("TEST");
         Expect(test != null && !test.Visible, "TEST must be hidden while DEBUG is off");
         if (DebugManager.Instance != null && !DebugManager.Instance.Enabled) DebugButton("DBG")?.EmitSignal(BaseButton.SignalName.Pressed);
         Expect(DebugManager.Instance?.Enabled == true && test != null && test.Visible, "TEST must show while DEBUG is on");
         test?.EmitSignal(BaseButton.SignalName.Pressed);
-        TestingSetupController screen = await Screen();
-        Expect(screen != null, "TEST on the title screen did not open Testing");
-        Expect(screen?.Setup?.Refusal() == null, "Testing opened on a setup that cannot be fought");
-        await Shot("setup_default");
+        list = await List();
+        Expect(list != null, "TEST under DBG on the title screen did not open the practice list");
+        // On the practice pages TEST does nothing: the list stays where it is.
+        test?.EmitSignal(BaseButton.SignalName.Pressed);
+        await Ticks(4);
+        Expect(list != null && GetTree().CurrentScene == list && !list.IsQueuedForDeletion(), "TEST pressed on the practice list left it");
+    }
+
+    private static bool AllCanFight(PracticeListController list)
+    {
+        foreach (PracticeListController.Row row in list.Rows)
+            if (row.Battle.Setup?.Refusal() != null) return false;
+        return true;
     }
 
     // ── 3. Real fights ───────────────────────────────────────────────────────────────
@@ -524,13 +556,301 @@ public partial class TestingCheck : Node
             if (leave == null) { GetTree().Paused = false; run.SaveAndQuit(fightUnfinished: true); }
             TestingSetupController screen = await Screen();
             Expect(screen != null && run.LastTestResult?.Outcome == TestOutcome.Abandoned && !GetTree().Paused, "leaving a test fight by its pause menu did not go back to the setup");
-            // Back: no test run stays behind.
+            // Back: to the practice list, and its Back to the title screen; no test run stays behind.
             screen?.Back();
-            Expect(await SceneIs<Control>(300, "res://Scenes/Menu.tscn") != null, "Back did not return to the title screen");
+            PracticeListController list = await List();
+            Expect(list != null, "Back from the editor page did not return to the practice list");
+            list?.Back();
+            Expect(await SceneIs<Control>(300, "res://Scenes/Menu.tscn") != null, "Back from the practice list did not return to the title screen");
         }
         Expect(!run.IsSandbox && run.CurrentAdventure == null && run.Owned.Count == 0 && run.Graph == null && run.ActiveSaveSlot == -1,
             "leaving Testing left a test run behind");
         Expect(run.PartyCap() == 3, "a run's party cap must stay 3 outside a test");
+    }
+
+    // ── 2b. The practice list (the owner, 2026-12-13) ────────────────────────────────
+
+    /// <summary>
+    /// "Instead of directly go to the editor page, now first is a list of preset battles" — with presets
+    /// "like the boss fight" and "some reasonable build up, so they can open and edit". Runs after the test
+    /// fights, so the last fight is there; two battles of the player's own are saved in the scratch folder.
+    /// </summary>
+    private async Task CheckThePracticeList()
+    {
+        const string where = "the practice list";
+        RunState run = RunState.Instance;
+
+        // The shipped battles as data: each loads strictly, each could be met in a run, every kind is there.
+        var problems = new List<string>();
+        List<PracticeBattle> shipped = PracticePresets.Shipped(problems);
+        IReadOnlyList<string> files = PracticePresets.ShippedFiles();
+        Dictionary<string, CombatMapSelection> maps = PracticePresets.ShippedMaps();
+        Expect(problems.Count == 0, $"{where}: a shipped battle does not load strictly — {string.Join(" | ", problems)}");
+        Expect(files.Count >= 11 && shipped.Count == files.Count, $"{where}: {shipped.Count} of {files.Count} shipped battle file(s) loaded (11 shipped)");
+        foreach (BossDef boss in BossTable.RealmBosses())
+            Expect(shipped.Exists(b => !b.Setup.InZone6 && b.Setup.Goal == MissionType.Boss && b.Setup.Level == 4 && b.Setup.World == boss.WorldAbbr
+                                       && PracticePresets.BossOf(b.Setup)?.Id == boss.Id),
+                $"{where}: no shipped battle against {boss.DisplayName} at {boss.WorldAbbr}'s capital");
+        Expect(shipped.Exists(b => b.Setup.InZone6 && b.Setup.Zone6Gate <= 5), $"{where}: no shipped zone-6 gate");
+        Expect(shipped.Exists(b => b.Setup.InZone6 && b.Setup.Zone6Gate >= 6), $"{where}: no shipped final boss");
+        foreach (MissionType goal in new[] { MissionType.Collection, MissionType.Protect, MissionType.Destroy, MissionType.Slaughter })
+            Expect(shipped.Exists(b => !b.Setup.InZone6 && b.Setup.Goal == goal), $"{where}: no shipped {goal} battle");
+        foreach (PracticeBattle b in shipped)
+            Expect(b.Setup.Refusal() == null && b.Setup.Fielded().Count is >= 1 and <= PracticePresets.RunPartyCap && b.Setup.FoeLevel == 0
+                   && b.Setup.MapMode == TestMapMode.Picked,
+                $"{where}: '{b.Name}' is not a fight a run could meet (a team of {b.Setup.Fielded().Count}, foe level {b.Setup.FoeLevel}, map {b.Setup.MapMode})");
+        // Strict, proven on the text of the first file (BOSS Pomegraknight's): each break of the shape refuses
+        // it; the tables refuse unknown ids.
+        string text = files.Count > 0 ? ResDataFiles.Instance.ReadText(PracticePresets.Folder + files[0]) ?? "" : "";
+        Expect(text.Length > 0 && PracticePresets.ReadStrict(text, new List<string>()) != null, $"{where}: premise — the first shipped file reads");
+        foreach ((string broken, string what) in new[]
+        {
+            (text.Replace("\"HeldItemId\"", "\"HeldItem\""), "an unknown key"),
+            (text.Replace("\"HpPercent\": 100", "\"HpPercent\": 140"), "a value out of its range"),
+            (text.Replace("\"BossId\": \"boss_pomegraknight\"", "\"BossId\": null"), "a null"),
+            (text.Replace("\"Goal\": \"Boss\"", "\"Goal\": 4"), "an enum written as a number"),
+            (text.Replace("\"Day\": 7", "\"Day\": 7.5"), "a fraction for a whole number"),
+        })
+        {
+            Expect(broken != text, $"{where}: premise — the break '{what}' changes the first shipped file");
+            Expect(PracticePresets.ReadStrict(broken, new List<string>()) == null, $"{where}: a shipped file with {what} was read");
+        }
+        if (shipped.Count > 0)
+        {
+            TestSetup unknown = shipped[0].Setup.Clone();
+            unknown.Team[0].HeldItemId = "no_such_item";
+            unknown.MapId = "no_such_map";
+            unknown.Team.Add(new TestFighter { Id = "PumpKing" });
+            unknown.Team.Add(new TestFighter { Id = "Pixolotl" });
+            unknown.Team.Add(new TestFighter { Id = "Cleopastar" });
+            List<string> found = PracticePresets.Problems(unknown, maps);
+            Expect(found.Exists(p => p.Contains("no_such_item")) && found.Exists(p => p.Contains("no_such_map")) && found.Exists(p => p.Contains("at most 3")),
+                $"{where}: an unknown item, an unknown map or four fighters went unrefused ({string.Join(" | ", found)})");
+        }
+        // The deal's rule for a map (the editor page's note asks it too): a zone-6 gate an ordinary map, never a
+        // boss arena; the Void Frontier's core only its fixed floor; a realm's capital a boss arena.
+        if (maps.TryGetValue("vk_sunset_beach", out CombatMapSelection beach) && maps.TryGetValue("wulin_boss_arena_bm", out CombatMapSelection wulinArena)
+            && maps.TryGetValue(Zone6Table.VoidFrontier.FinalArenaMapId, out CombatMapSelection floor))
+        {
+            var gate = new TestSetup { Place = TestPlace.Zone6, Zone6Variant = Zone6Table.VoidFrontierId, Zone6Gate = 2 };
+            var core = new TestSetup { Place = TestPlace.Zone6, Zone6Variant = Zone6Table.VoidFrontierId, Zone6Gate = 6 };
+            var capital = new TestSetup { World = "BM", Level = 4, Goal = MissionType.Boss };
+            Expect(PracticePresets.MapServes(gate, beach.Document) && !PracticePresets.MapServes(gate, wulinArena.Document)
+                   && PracticePresets.MapServes(core, floor.Document) && !PracticePresets.MapServes(core, wulinArena.Document) && !PracticePresets.MapServes(core, beach.Document)
+                   && PracticePresets.MapServes(capital, wulinArena.Document) && !PracticePresets.MapServes(capital, beach.Document),
+                $"{where}: the map rule does not deal as a run deals (a gate an ordinary map, the Void Frontier's core its floor, a capital a boss arena)");
+        }
+        else Expect(false, $"{where}: premise — Sunset Beach, Wulin's boss arena and the Void Frontier's floor are shipped maps");
+
+        // The player's own battles (two, to see their order) and the last fight (the fights above left one).
+        TestSetup zeta = BossSetup();
+        zeta.Day = 20;
+        var alpha = new TestSetup { World = "TF", Level = 2, Goal = MissionType.Destroy, Team = { new TestFighter { Id = "Pixolotl", BonusAtk = 30 } } };
+        Expect(TestSetupStore.SavePreset("Zeta drill", zeta, out string zetaError) && TestSetupStore.SavePreset("Alpha drill", alpha, out _),
+            $"{where}: the player's battles could not be saved: {zetaError}");
+        TestSetup last = TestSetupStore.LoadLastFight();
+        Expect(last != null, $"{where}: premise — the test fights above left a last fight");
+
+        // The list, as the Practice icon opens it.
+        string shippedFolder = ProjectSettings.GlobalizePath(PracticePresets.Folder);
+        Dictionary<string, (long, DateTime)> shippedBefore = Snapshot(shippedFolder);
+        var opening = System.Diagnostics.Stopwatch.StartNew();
+        GetTree().ChangeSceneToFile(RunState.PracticeScenePath);
+        PracticeListController list = await List();
+        Expect(list != null, $"{where}: the list did not open");
+        if (list == null) return;
+        GD.Print($"  testing  practice list  opened in {opening.ElapsedMilliseconds} ms ({list.Rows.Count} rows; the shipped files read strictly, the maps named)");
+        Expect(list.Problems.Count == 0, $"{where}: the list left out shipped battles: {string.Join(" | ", list.Problems)}");
+
+        // Its rows, in order: the shipped battles as their files are named, the player's own by name, the last fight, a new battle.
+        var expected = new List<string>();
+        foreach (PracticeBattle b in shipped) expected.Add($"Shipped:{b.Name}");
+        List<string> mine = TestSetupStore.PresetNames();
+        Expect(mine.Count == 2 && mine[0] == "Alpha drill" && mine[1] == "Zeta drill", $"{where}: premise — the player's battles are [{string.Join(", ", mine)}]");
+        foreach (string name in mine) expected.Add($"Mine:{name}");
+        expected.Add($"LastFight:{PracticePresets.LastFightName}");
+        expected.Add($"New:{PracticePresets.NewBattleName}");
+        var shown = new List<string>();
+        foreach (PracticeListController.Row row in list.Rows) shown.Add($"{row.Battle.Source}:{row.Battle.Name}");
+        Expect(string.Join(" | ", shown) == string.Join(" | ", expected), $"{where}: the rows are [{string.Join(" | ", shown)}], not [{string.Join(" | ", expected)}]");
+        for (int i = 0; i < shipped.Count && i < list.Rows.Count; i++)
+            Expect(list.Rows[i].Battle.Key == PracticePresets.Folder + files[i], $"{where}: row {i + 1} is {list.Rows[i].Battle.Key}, not the file {files[i]}");
+
+        // Each row: its name, one line on who fights whom where, its team's faces, Fight and Edit.
+        foreach (PracticeListController.Row row in list.Rows)
+        {
+            TestSetup s = row.Battle.Setup;
+            string said = row.Line.Text;
+            bool line = said.Length > 0 && s.Fielded().TrueForAll(f => said.Contains(f.Id));
+            BossDef boss = PracticePresets.BossOf(s);
+            if (boss != null) line &= said.Contains(boss.DisplayName);
+            if (s.MapMode == TestMapMode.Picked && maps.TryGetValue(s.MapId, out CombatMapSelection map)) line &= said.Contains(map.Document.Name);
+            Expect(row.Title.Text == row.Battle.Name && line, $"{where}: the row '{row.Battle.Name}' reads '{row.Title.Text}': '{said}'");
+            Expect(row.Faces.Count == s.Fielded().Count && row.Faces.TrueForAll(face => face.Texture != null),
+                $"{where}: the row '{row.Battle.Name}' shows {row.Faces.Count} face(s) for a team of {s.Fielded().Count}");
+            Expect(row.Fight.IsVisibleInTree() && !row.Fight.Disabled && row.Edit.IsVisibleInTree() && !row.Edit.Disabled,
+                $"{where}: the row '{row.Battle.Name}' has no Fight or no Edit");
+            if (boss?.Role == BossRole.Realm)
+                Expect(row.BossFace?.Texture != null && row.BossFace.FlipH, $"{where}: the row '{row.Battle.Name}' does not show {boss.DisplayName}'s face, turned left");
+        }
+        PracticeListController.Row zetaRow = FindRow(list, PracticeSource.Mine, "Zeta drill");
+        TestSetup zetaNamed = zeta.Clone();
+        zetaNamed.Name = "Zeta drill";
+        Expect(zetaRow != null && SameSetup(zetaRow.Battle.Setup, zetaNamed), $"{where}: the player's battle is not the one saved");
+        Expect(FindRow(list, PracticeSource.LastFight, PracticePresets.LastFightName) is { } lastRow && SameSetup(lastRow.Battle.Setup, last),
+            $"{where}: the last fight's row is not the last fight");
+        Expect(FindRow(list, PracticeSource.New, PracticePresets.NewBattleName) is { } newRow && SameSetup(newRow.Battle.Setup, TestSetup.Default()),
+            $"{where}: a new battle does not start from the default setup");
+
+        // It fits 1152 × 648, leaves the debug buttons their lane, and scrolls to its last row.
+        await Ticks(2);
+        Rect2 view = GetViewport().GetVisibleRect();
+        Rect2 scrollRect = list.Scroll.GetGlobalRect();
+        Expect(view.Encloses(scrollRect) && scrollRect.Size.Y > 300f, $"{where}: the scrolling list is not wholly on the screen ({scrollRect} in {view})");
+        foreach (PracticeListController.Row row in list.Rows)
+        {
+            Rect2 edit = row.Edit.GetGlobalRect(), title = row.Title.GetGlobalRect(), line = row.Line.GetGlobalRect();
+            Expect(edit.End.X <= view.End.X - 66f && title.Position.X >= 0f && line.End.X <= edit.Position.X && line.Size.Y < 60f,
+                $"{where}: the row '{row.Battle.Name}' runs into the debug lane or over its buttons (Edit {edit}, line {line})");
+        }
+        VScrollBar bar = list.Scroll.GetVScrollBar();
+        Expect(bar.MaxValue > scrollRect.Size.Y + 1f, $"{where}: the list does not scroll ({bar.MaxValue:0} px of rows in {scrollRect.Size.Y:0} px)");
+        await Shot("practice_list");
+        list.Scroll.ScrollVertical = (int)bar.MaxValue;
+        await Ticks(3);
+        Rect2 bottom = list.Rows[^1].Root.GetGlobalRect();
+        Expect(list.Scroll.GetGlobalRect().Grow(1f).Encloses(bottom), $"{where}: the last row cannot be scrolled into view ({bottom})");
+        await Shot("practice_list_end");
+        list.Scroll.ScrollVertical = 0;
+
+        // Edit opens each battle in the editor page as it is, and the editor's Back returns to the list.
+        int rows = list.Rows.Count;
+        string longest = "";
+        foreach (PracticeBattle b in shipped) if (b.Name.Length > longest.Length) longest = b.Name;
+        for (int i = 0; i < rows && list != null; i++)
+        {
+            PracticeBattle battle = list.Rows[i].Battle;
+            list.Rows[i].Edit.EmitSignal(BaseButton.SignalName.Pressed);
+            TestingSetupController editor = await Screen();
+            Expect(editor != null && SameSetup(editor.Setup, battle.Setup), $"{where}: Edit on '{battle.Name}' did not open it as it is");
+            if (editor == null) return;
+            Expect(SameSetup(editor.ReadBack(), battle.Setup), $"{where}: the editor page's controls cannot hold '{battle.Name}' — read back, it is {JsonSerializer.Serialize(editor.ReadBack(), Json)}");
+            string word = battle.Source switch { PracticeSource.LastFight => "last fight", PracticeSource.New => "new battle", _ => battle.Name };
+            Expect(editor.Source == battle.Source && editor.OriginText.Contains(word), $"{where}: the editor page opened '{battle.Name}' as '{editor.OriginText}' ({editor.Source})");
+            // A shipped battle is one a run could meet as it is: the editor page has nothing to warn about.
+            if (battle.Source == PracticeSource.Shipped)
+                Expect(editor.NotesText.Length == 0, $"{where}: the editor page warns about the shipped battle '{battle.Name}': {editor.NotesText}");
+            if (i == 0) await Shot("practice_editor_from_preset");
+            if (battle.Name == longest) await Shot("practice_editor_longest_name");
+            Button back = editor.FindChild("Back", true, false) as Button;
+            Expect(back != null, $"{where}: the editor page has no Back");
+            back?.EmitSignal(BaseButton.SignalName.Pressed);
+            list = await List();
+            Expect(list != null, $"{where}: Back from the editor page did not return to the practice list");
+        }
+        if (list == null) return;
+
+        // An edit never writes a shipped file: the edited battle is saved as the player's own, then over it.
+        {
+            PracticeBattle battle = list.Rows[0].Battle;
+            list.Rows[0].Edit.EmitSignal(BaseButton.SignalName.Pressed);
+            TestingSetupController editor = await Screen();
+            var day = editor?.FindChild("Day", true, false) as SpinBox;
+            var save = editor?.FindChild("Save", true, false) as Button;
+            Expect(editor != null && day != null && save != null, $"{where}: premise — the editor page has its Day box and Save");
+            if (editor == null || day == null || save == null) return;
+            day.Value = battle.Setup.Day + 1;
+            Expect(editor.Setup.Day == battle.Setup.Day + 1, $"{where}: premise — the edit reached the setup on screen");
+            save.EmitSignal(BaseButton.SignalName.Pressed);
+            await Ticks(2);
+            var ask = editor.FindChild("PresetNameDialog", true, false) as ConfirmationDialog;
+            var name = ask?.FindChild("PresetName", true, false) as LineEdit;
+            Expect(ask != null && name != null && name.Text == battle.Name,
+                $"{where}: Save on an edited shipped battle did not ask for a name of the player's own (asked: {ask != null}, '{name?.Text}')");
+            await Shot("practice_save_own_copy");
+            if (name != null) name.Text = "My edited capital";
+            ask?.EmitSignal(AcceptDialog.SignalName.Confirmed);
+            await Ticks(2);
+            Expect(TestSetupStore.LoadPreset("My edited capital")?.Day == battle.Setup.Day + 1,
+                $"{where}: Save on an edited shipped battle did not keep the player's own copy with the edit");
+            Expect(editor.Source == PracticeSource.Mine && editor.PresetName == "My edited capital" && editor.OriginText.Contains("My edited capital"),
+                $"{where}: after Save the editor page does not edit the player's copy ({editor.Source} '{editor.PresetName}')");
+            day.Value = battle.Setup.Day + 2;
+            save.EmitSignal(BaseButton.SignalName.Pressed);
+            await Ticks(2);
+            Expect(editor.FindChild("PresetNameDialog", true, false) == null && TestSetupStore.LoadPreset("My edited capital")?.Day == battle.Setup.Day + 2,
+                $"{where}: Save on the player's own battle did not write over it without asking");
+            Expect(SameFiles(shippedBefore, Snapshot(shippedFolder)), $"{where}: an edit wrote a shipped battle's file");
+            List<PracticeBattle> again = PracticePresets.Shipped(new List<string>());
+            Expect(again.Count > 0 && SameSetup(again[0].Setup, battle.Setup), $"{where}: the shipped battle no longer reads as it shipped");
+            (editor.FindChild("Back", true, false) as Button)?.EmitSignal(BaseButton.SignalName.Pressed);
+            list = await List();
+            Expect(list != null && FindRow(list, PracticeSource.Mine, "My edited capital") != null, $"{where}: the player's copy is not on the list");
+            if (list == null) return;
+        }
+
+        // Fight plays every shipped battle for real; back from the fight the editor page shows it (the rule
+        // of §5.4), and its Back returns to the list.
+        for (int i = 0; i < shipped.Count && list != null; i++)
+        {
+            PracticeBattle battle = list.Rows[i].Battle;
+            TestSetup s = battle.Setup;
+            string fight = $"Fight on '{battle.Name}'";
+            list.Rows[i].Fight.EmitSignal(BaseButton.SignalName.Pressed);
+            GameManager arena = await ArenaOpens(fight);
+            if (arena != null)
+            {
+                AdventureContext adventure = run.CurrentAdventure;
+                BossDef boss = PracticePresets.BossOf(s);
+                Expect(arena.CurrentMission?.GetType().Name == $"{s.EffectiveGoal}Mission" && (boss == null || arena.BossId == boss.Id),
+                    $"{fight}: the fight is {arena.CurrentMission?.GetType().Name} against '{arena.BossId}', not {s.EffectiveGoal} against '{boss?.Id}'");
+                Expect(CombatMapCatalog.LoadDocument(adventure?.CombatMapPath)?.Id == s.MapId && arena.UsesAuthoredMap,
+                    $"{fight}: the map is '{adventure?.CombatMapPath}', not '{s.MapId}'");
+                Expect(string.Join(",", adventure?.BattleTeam?.MemberIds ?? Array.Empty<string>()) == string.Join(",", s.Fielded().ConvertAll(f => f.Id))
+                       && arena.PlayerBody?.Name.ToString() == s.Team[s.Opener].Id,
+                    $"{fight}: the team is [{string.Join(",", adventure?.BattleTeam?.MemberIds ?? Array.Empty<string>())}] opened by {arena.PlayerBody?.Name}");
+                Expect(arena.FoeLevel == PracticePresets.FoeLevelOf(s), $"{fight}: foe level {arena.FoeLevel}, not {PracticePresets.FoeLevelOf(s)}");
+                foreach (TestFighter f in s.Fielded())
+                {
+                    ProtagonistState p = run.FindProtagonist(f.Id);
+                    Expect(p != null && p.BonusAtk == f.BonusAtk && p.BonusDef == f.BonusDef && p.MaxHpPercentPoints == f.MaxHpPoints && (p.HeldItemDefId ?? "") == f.HeldItemId,
+                        $"{fight}: {f.Id} fights with ATK {p?.BonusAtk}, DEF {p?.BonusDef}, max HP +{p?.MaxHpPercentPoints}, holding '{p?.HeldItemDefId}' — not the battle's build");
+                }
+                if (s.InZone6)
+                {
+                    bool sealsHold = true;
+                    foreach ((string poison, int stacks) in s.Seals) sealsHold &= arena.Rules.SealStacksOf(poison) == stacks;
+                    Expect(arena.Rules.Zone6Role == (s.Zone6Gate >= 6 ? Zone6Role.Final : Zone6Role.MiniBoss) && arena.Rules.Zone6VariantId == s.Zone6Variant && sealsHold
+                           && new HashSet<string>(arena.Rules.MaraSealedPoisons).SetEquals(s.MaraSealed) && Mathf.IsEqualApprox(arena.Rules.Zone6Gravity, s.Gravity, 1e-4f),
+                        $"{fight}: zone 6's rules are not the battle's ({arena.Rules.Zone6Role} of '{arena.Rules.Zone6VariantId}', gravity ×{arena.Rules.Zone6Gravity}, {arena.Rules.SealLine})");
+                }
+                if (boss != null) Expect(await BossStands() != null, $"{fight}: the boss never stood");
+                run.SaveAndQuit();                     // the pause menu's "Back to the setup"
+                TestingSetupController editor = await Screen(900);
+                Expect(editor != null && SameSetup(editor.Setup, s) && editor.Source == PracticeSource.Shipped && editor.PresetName == battle.Name
+                       && run.LastTestResult?.Outcome == TestOutcome.Abandoned,
+                    $"{fight}: back from the fight the editor page does not show the battle ({editor?.Source} '{editor?.PresetName}', {run.LastTestResult?.Outcome})");
+                if (i == 0) await Shot("practice_editor_after_a_fight");
+                (editor?.FindChild("Back", true, false) as Button)?.EmitSignal(BaseButton.SignalName.Pressed);
+            }
+            list = await List();
+            Expect(list != null, $"{fight}: the practice list did not come back");
+        }
+        if (list == null) return;
+        GD.Print($"  testing  practice list  {shipped.Count} shipped battles fought from the list, {list.Rows.Count} rows");
+
+        // Back from the list: the title page, and no test run stays behind.
+        list.BackButton.EmitSignal(BaseButton.SignalName.Pressed);
+        Expect(await SceneIs<Control>(300, "res://Scenes/Menu.tscn") != null, $"{where}: Back from the list did not return to the title page");
+        Expect(!run.IsSandbox && run.CurrentAdventure == null && run.Owned.Count == 0 && TestingSession.Current == null,
+            $"{where}: leaving practice left a test run behind");
+    }
+
+    private static PracticeListController.Row FindRow(PracticeListController list, PracticeSource source, string name)
+    {
+        foreach (PracticeListController.Row row in list.Rows)
+            if (row.Battle.Source == source && row.Battle.Name == name) return row;
+        return null;
     }
 
     // ── 5. The last fight of a real run is Testing's default ─────────────────────────
@@ -566,9 +886,15 @@ public partial class TestingCheck : Node
         Expect(last != null && last.Fielded().Count == run.CurrentAdventure?.BattleTeam?.Count, $"{where}: the remembered team is not the battle team");
         run.SaveAndQuit();
         await SceneIs<Control>(300, "res://Scenes/Menu.tscn");
-        GetTree().ChangeSceneToFile(RunState.TestingScenePath);
-        TestingSetupController screen = await Screen();
-        Expect(screen != null && screen.Setup.NodeId == node.Id, $"{where}: Testing did not open on the run's last fight");
+        // The practice list offers it as the last fight, and Edit opens it.
+        GetTree().ChangeSceneToFile(RunState.PracticeScenePath);
+        PracticeListController list = await List();
+        PracticeListController.Row lastRow = list == null ? null : FindRow(list, PracticeSource.LastFight, PracticePresets.LastFightName);
+        Expect(lastRow != null && lastRow.Battle.Setup.NodeId == node.Id, $"{where}: the practice list does not offer the run's last fight");
+        lastRow?.Edit.EmitSignal(BaseButton.SignalName.Pressed);
+        TestingSetupController screen = lastRow == null ? null : await Screen();
+        Expect(screen != null && screen.Setup.NodeId == node.Id && screen.Source == PracticeSource.LastFight,
+            $"{where}: Edit on the last fight did not open the run's fight");
         await Shot("setup_last_fight_of_a_run");
         GetTree().ChangeSceneToFile("res://Scenes/Menu.tscn");
         await Ticks(3);
@@ -586,10 +912,10 @@ public partial class TestingCheck : Node
 
     // ── Helpers ──────────────────────────────────────────────────────────────────────
 
-    /// <summary>Shows a setup on the Testing screen (as coming back from a fight would).</summary>
+    /// <summary>Shows a setup on the editor page (as coming back from a fight would).</summary>
     private async Task ShowSetup(TestSetup setup, string shot)
     {
-        TestingSession.Current = setup.Clone();
+        TestingSession.Open(setup);
         GetTree().ChangeSceneToFile(RunState.TestingScenePath);
         await Screen();
         await Shot(shot);
@@ -599,9 +925,16 @@ public partial class TestingCheck : Node
     private async Task<GameManager> Fight(string where, TestSetup setup)
     {
         RunState run = RunState.Instance;
-        TestingSession.Current = setup.Clone();
+        TestingSession.Open(setup);
         Expect(run.BeginTestFight(setup, out string error), $"{where}: FIGHT was refused: {error}");
         if (error != null) return null;
+        return await ArenaOpens(where);
+    }
+
+    /// <summary>The arena a FIGHT (or a Fight on the list) is opening — a new one, ready, its mission set.</summary>
+    private async Task<GameManager> ArenaOpens(string where)
+    {
+        RunState run = RunState.Instance;
         GameManager arena = null;
         for (int i = 0; i < 600 && arena == null; i++)
         {
@@ -615,6 +948,16 @@ public partial class TestingCheck : Node
     }
 
     private GameManager _lastArena;
+
+    private async Task<PracticeListController> List(int budgetTicks = 600)
+    {
+        for (int i = 0; i < budgetTicks; i++)
+        {
+            if (GetTree().CurrentScene is PracticeListController list && list.IsNodeReady() && !list.IsQueuedForDeletion()) return list;
+            await Ticks(1);
+        }
+        return null;
+    }
 
     private async Task<TestingSetupController> Screen(int budgetTicks = 600)
     {
@@ -658,7 +1001,19 @@ public partial class TestingCheck : Node
     private async Task Shot(string name)
     {
         if (_shots.Length == 0 || name.Length == 0 || DisplayServer.GetName() == "headless") return;
-        for (int i = 0; i < 4; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        // A window draws only while it can be seen: hidden behind another one it draws no frame, and
+        // FramePostDraw never comes (a run stalled here for minutes). Four drawn frames, or 3 s at most.
+        ulong until = Time.GetTicksMsec() + 3000;
+        for (int drawn = 0; drawn < 4; drawn++)
+        {
+            SignalAwaiter frame = ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            while (!frame.IsCompleted && Time.GetTicksMsec() < until) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (!frame.IsCompleted)
+            {
+                GD.Print($"  testing  no picture '{name}': the window drew no frame in 3 s (is it hidden behind another window?)");
+                return;
+            }
+        }
         Directory.CreateDirectory(_shots);
         GetViewport().GetTexture().GetImage().SavePng(Path.Combine(_shots, name + ".png"));
     }

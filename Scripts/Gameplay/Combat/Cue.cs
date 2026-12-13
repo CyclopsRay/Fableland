@@ -159,6 +159,33 @@ public readonly struct HitCue
     }
 }
 
+/// <summary>
+/// One tick of damage that is not a discrete hit — a hazard's or a status's — exactly as a body
+/// reports it to its <see cref="HurtTickMeter"/>, which every hazard and damage-over-time tick of
+/// a fighter and of a foe passes through. Raised for EVERY tick, before the meter merges ticks
+/// into "hurt.tick" cues for the eye and the ear: it is for tallies (the editor Playtest's
+/// statistics, <c>Docs/MapCreation.gdd</c> §7.1a), never for an effect — hang an effect on
+/// "hurt.tick". Damage is after defence; a fighter's shield, if it has one, soaks it afterwards.
+/// </summary>
+public readonly struct TickCue
+{
+    /// <summary>The body that lost the HP.</summary>
+    public readonly Node2D Victim;
+    /// <summary>The side that body is on.</summary>
+    public readonly CombatSide Side;
+    /// <summary>What dealt it: a hazard, or which status.</summary>
+    public readonly HurtSource Source;
+    public readonly float Damage;
+
+    public TickCue(IFeedbackBody victim, HurtSource source, float damage)
+    {
+        Victim = victim as Node2D;
+        Side = victim?.Side ?? CombatSide.Foe;
+        Source = source;
+        Damage = damage;
+    }
+}
+
 /// <summary>The owner names that are systems rather than content, and the class names the
 /// lookup falls back to.</summary>
 public static class CueOwners
@@ -271,6 +298,7 @@ public static class CueBus
 {
     private static readonly List<Action<Cue>> RaisedListeners = new();
     private static readonly List<Action<HitCue>> HitListeners = new();
+    private static readonly List<Action<TickCue>> TickListeners = new();
     private static readonly List<Action<Cue>> LoopStartListeners = new();
     private static readonly List<Action<Cue>> LoopStopListeners = new();
 
@@ -286,6 +314,14 @@ public static class CueBus
     {
         add { if (value != null) HitListeners.Add(value); }
         remove { HitListeners.Remove(value); }
+    }
+
+    /// <summary>A hazard's or a status's tick of damage, every one, unmerged (<see cref="TickCue"/>):
+    /// for tallies, never for effects.</summary>
+    public static event Action<TickCue> TickLanded
+    {
+        add { if (value != null) TickListeners.Add(value); }
+        remove { TickListeners.Remove(value); }
     }
 
     /// <summary>Something that lasts began. The same source + owner + action ends it.</summary>
@@ -309,6 +345,8 @@ public static class CueBus
     /// check prove a moment raised a cue without subscribing.</summary>
     public static int RaisedCount { get; private set; }
     public static int HitCount { get; private set; }
+    /// <summary>Ticks raised since boot (<see cref="TickLanded"/>).</summary>
+    public static int TickCount { get; private set; }
     public static int LoopStartCount { get; private set; }
     public static int LoopStopCount { get; private set; }
 
@@ -351,6 +389,18 @@ public static class CueBus
         {
             try { HitListeners[i](hit); }
             catch (Exception e) { GD.PushError($"[CueBus] hit listener failed: {e}"); }
+        }
+    }
+
+    /// <summary>Raised by <see cref="HurtTickMeter.Add"/> for every tick it is told of.</summary>
+    public static void EmitTick(in TickCue tick)
+    {
+        if (!Enabled) return;
+        TickCount++;
+        for (int i = 0; i < TickListeners.Count; i++)
+        {
+            try { TickListeners[i](tick); }
+            catch (Exception e) { GD.PushError($"[CueBus] tick listener failed: {e}"); }
         }
     }
 

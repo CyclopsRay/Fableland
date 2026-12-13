@@ -1,0 +1,46 @@
+{
+  "Version": 1,
+  "Name": "BOSS Pixolotl · the Forgotten City",
+  "Place": "Outer",
+  "World": "TF",
+  "Level": 4,
+  "Band": "sea-level",
+  "Goal": "Boss",
+  "BossId": "boss_pixolotl",
+  "MapMode": "Picked",
+  "MapId": "forgotten_boss_arena_tf",
+  "Day": 27,
+  "FoeLevel": 0,
+  "Seed": "FORGOTTN",
+  "Team": [
+    {
+      "Id": "Sifu Pangda",
+      "HpPercent": 100,
+      "BonusAtk": 20,
+      "BonusDef": 20,
+      "MaxHpPoints": 10,
+      "UltPercent": 50,
+      "HeldItemId": "forgotten_kashaya"
+    },
+    {
+      "Id": "Cleopastar",
+      "HpPercent": 100,
+      "BonusAtk": 20,
+      "BonusDef": 20,
+      "MaxHpPoints": 10,
+      "UltPercent": 20,
+      "HeldItemId": "yukais_rope"
+    },
+    {
+      "Id": "Pomegraknight",
+      "HpPercent": 100,
+      "BonusAtk": 20,
+      "BonusDef": 20,
+      "MaxHpPoints": 10,
+      "UltPercent": 0,
+      "HeldItemId": "pome_bravery"
+    }
+  ],
+  "Opener": 0,
+  "Backpack": []
+}

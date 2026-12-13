@@ -209,11 +209,13 @@ must be kept off the real slots:
 Testing lives under DEBUG mode (the owner, 2026-11-30: no icon of its own) — and, since v0.22.0, the
 title page's **Practice** icon opens the same screen for every player (the owner, 2026-12-13: "Yes,
 add it"; `Docs/MainPage.gdd` §5). While DBG is on, a **TEST**
-button sits under SKIP. It opens the Testing screen (`Scenes/Testing/TestingSetup.tscn`,
-`Docs/TestingMode.gdd`) from anywhere no run is being played — the title screen, the map
-editor's browser, the run-over screen, a debug arena. On a run's map, in a shelter, an event or a
-run's fight it does not open, and says why ("Save & Quit first"). In a test fight it reads
-**SETUP** and goes back to the setup.
+button sits under SKIP. It opens practice from anywhere no run is being played — the title screen,
+the map editor's browser, the run-over screen, a debug arena: since 2026-12-13 the **practice list**
+(`Scenes/Testing/PracticeList.tscn`, `Docs/TestingMode.gdd` §5.1: shipped battles, the player's own,
+the last fight, a new battle; Fight or Edit), whose Edit opens the Testing screen, now the editor page
+(`Scenes/Testing/TestingSetup.tscn`). On the practice pages it does nothing. On a run's map, in a
+shelter, an event or a run's fight it does not open, and says why ("Save & Quit first"). In a test
+fight it reads **SETUP** and goes back to the setup.
 
 The screen sets every input a real fight reads — place (an outer realm, or zone 6's gates and
 core), world, node level, band, goal, any of the 13 bosses, any map (dealt as a run would, picked,

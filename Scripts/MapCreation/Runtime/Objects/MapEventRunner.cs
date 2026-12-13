@@ -52,7 +52,11 @@ public partial class MapEventRunner : Node
 
         // The wave's height decides what it hits: its top on the safe line.
         float waveH = Units.Px(8f);
-        if (wave.Instantiate() is Hazard probe) { waveH = probe.BoxSize.Y; probe.Free(); }
+        // The probe is freed whatever it is: the tsunami is an Area2D, not a Hazard, and a probe freed
+        // only as a Hazard was leaked once a fight on every map with this event (Sunset Beach).
+        Node probe = wave.Instantiate();
+        if (probe is Hazard hazard) waveH = hazard.BoxSize.Y;
+        probe?.Free();
         float safeY = _floorY - Units.Px(_event.SafeAboveM ?? 9f);
         _trigger = new TsunamiTrigger
         {

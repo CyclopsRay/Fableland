@@ -6,10 +6,17 @@
 > fight reads (§3), the screen (§4), the run's own path in and back (§5), presets and the last
 > fight (§6), save safety (§7), what was built (§8) and its check (§9). Review page:
 > https://claude.ai/artifact/GK9T5SixPoAEsazRWatvfh. Screens as built: `Docs/Art/Testing/captures/`.
+>
+> **2026-12-13, the practice list (built on `fe95c89`, unversioned: the integrator lands it; brief 7).**
+> Practice now opens on **a list of battles** (§5.1): eleven shipped battles with teams and builds a
+> run could have — the four realm bosses, a zone-6 gate, both final bosses, one of each other goal
+> (§6.2) — then the player's own, the last fight and a new battle; **Fight** plays one at once,
+> **Edit** opens it in the editor page (the screen of §4). A shipped battle is never written: edited,
+> it is saved as the player's own (§6.3). Choices marked *(mine; the owner's to change)*.
 
-Code (§8): `Scripts/Testing/` (the setup, its store, the screen), the sandbox run in
-`Scripts/Run/RunState.Sandbox.cs`, the TEST button in `Scripts/Debug/DebugManager.cs`. Check (§9):
-`Scenes/Testing/TestingCheck.tscn`.
+Code (§8): `Scripts/Testing/` (the setup, its store, the editor page, the practice list and its
+battles), the shipped battles in `Data/Practice/`, the sandbox run in `Scripts/Run/RunState.Sandbox.cs`,
+the TEST button in `Scripts/Debug/DebugManager.cs`. Check (§9): `Scenes/Testing/TestingCheck.tscn`.
 
 ---
 
@@ -36,9 +43,14 @@ Code (§8): `Scripts/Testing/` (the setup, its store, the screen), the sandbox r
    another thread and we haven't merge it" — and, asked whether to add a Practice icon on the title page
    that opens Testing: **"Yes, add it"** (`Docs/MainPage.gdd` brief 16). To a player this mode is
    **Practice**.
+7. 2026-12-13, item 5 of the owner's list that day: "5. In the practice, generate some presets, like the
+   boss fight, and assign the players some reasonable build up, so they can open and edit. So instead
+   of directly go to the editor page, now first is a list of preset battles."
 
 | Ask | Here |
 |-----|------|
+| Presets like the boss fight, each team with a reasonable build; open and edit them | §6.2 (the shipped battles), §6.3 (editing one) |
+| A list of preset battles first, not the editor page | §5.1 (the practice list) |
 | A DIY mode: build any team, challenge any level | §3 (what can be set), §4 (the screen) |
 | A real match, not the editor's Playtest | §2, §5 — the run's own fight, through the run's own handshake |
 | Configure items, the character set, day, tier "and so on" — everything about the fight | §3: every input a fight reads, found in the code |
@@ -145,12 +157,19 @@ by" says where the value comes from in a real run; the last column is what Testi
 | Table numbers — boss HP and damage, mission timers and counts, foe multipliers, character stats | Balance data (`Scripts/Data/`). Editing it live is the planned tuning overlay (`30-DATA-AND-BALANCE.md` §4), which Testing would pair with — Q3. |
 | Settings (controls, feel) | The player's own, as in a run. |
 
-## 4. The screen (v1: plain)
+## 4. The screen (v1: plain) — the editor page
 
 `Scenes/Testing/TestingSetup.tscn` — one screen, Godot controls only (option buttons, spin
 boxes, check boxes, item lists). Nothing painted, no art. Sketch: `Docs/Art/Testing/testing_setup_sketch.svg`.
+Since 2026-12-13 it is the **editor page**, opened from the practice list (§5.1) with a battle loaded.
+Its top bar no longer has the Preset dropdown (the list chooses now): it reads **PRACTICE · what is
+being edited** — "BOSS PumpKing · his castle — shipped: Save keeps your own copy", "Zeta
+drill — your battle", "the last fight", "a new battle" — then **Save**, **Save as…**, **Delete** (the
+player's own only) and **Back** (to the list). *(mine; the owner's to change)*
 
 ### 4.1 Layout
+
+The v1 sketch (the top bar as it was until 2026-12-13; the columns and the bottom bar are unchanged):
 
 ```
 ┌ TESTING ·  DEBUG ─────────────── Preset [ PumpKing vs Pome ▾ ] [Save] [Save as…] [Delete]  [Back] ┐
@@ -192,7 +211,11 @@ boxes, check boxes, item lists). Nothing painted, no art. Sketch: `Docs/Art/Test
   the map's name and world, the foe level, the seed, the rules lines).
 - **Notes**, never blocks: a picked map not authored for the goal ("goal markers fall back to
   open ground"), a map with no enemy spawn, a zone-6 boss fought outside zone 6 ("without its
-  variant's rules"), a held item that only works on the overworld. **FIGHT** is refused only when
+  variant's rules"), a held item that only works on the overworld. *Since 2026-12-13 a picked map is
+  judged by the deal's own rule (`PracticePresets.MapServes`, shared with the shipped battles' strict
+  reading): a zone-6 gate is dealt an ordinary map and its core the variant's arena, so the Ferryman on
+  Sunset Beach is not told "not made for Boss" any more; a boss arena at a gate, or another floor for the
+  Unwritten, is.* **FIGHT** is refused only when
   the team is empty.
 - **Last test fight** — the result of the last test (§5.4). **FIGHT** starts the setup on screen; **Fight again** replays the last one fought.
 
@@ -204,16 +227,63 @@ slot 1 is the second click. Everything else keeps its value.
 
 ### 4.5 Keys
 
-Esc = Back (to the title screen). Enter = FIGHT. Tab moves between fields (Godot's own focus).
+Esc = Back (to the practice list; until 2026-12-13, to the title screen). Enter = FIGHT. Tab moves
+between fields (Godot's own focus). On the list, Esc = Back to the title page.
 
 ## 5. The flow
 
-### 5.1 Getting in — the Practice icon, and TEST under DEBUG
+| From | Press | To |
+|---|---|---|
+| the title page | the Practice icon, or TEST under DBG | **the practice list** (§5.1) |
+| the practice list | a row's **Edit** | **the editor page** (§4), that battle loaded |
+| the practice list | a row's **Fight** | **the fight** (§5.2) |
+| the practice list | **Back** (Esc) | the title page (§5.5) |
+| the editor page | **FIGHT** (Enter), **Fight again** | **the fight** |
+| the editor page | **Back** (Esc) | the practice list |
+| the fight | every way out (§5.4) | the editor page, on the battle fought |
+
+### 5.1 Getting in — the practice list (the Practice icon, and TEST under DEBUG)
+
+**Since 2026-12-13 Practice opens on a list of battles** (brief 7: "instead of directly go to the editor
+page, now first is a list of preset battles"): `Scenes/Testing/PracticeList.tscn`
+(`PracticeListController`, `RunState.PracticeScenePath`). The Practice icon (`MenuController.OpenPractice`)
+and TEST under DBG open it; the editor page opens from it.
+
+```
+┌ PRACTICE · pick a battle: Fight plays it now, Edit opens it in the editor first. …  [Back (Esc)] ┐
+│ Last practice fight: WON in 2:13 · Cleopastar 64 %, Pomegraknight 100 % · …   (after a fight)   │
+│ SHIPPED BATTLES  ready to fight, each with a team and a build a run could have by then; …      ▲│
+│ ┌ [face][face]          vs [boss]  BOSS PumpKing · his castle                 [Fight] [Edit] ┐  ││
+│ │                                  Cleopastar and Pomegraknight vs BOSS PumpKing, at Hollow   │  ││
+│ │                                  Castle · PumpKing's Castle (Kingdom of Horror) — day 15, … │  ││
+│ └─────────────────────────────────────────────────────────────────────────────────────────────┘  ││
+│ … ten more …                                                                                     ││
+│ YOUR BATTLES  saved from the editor page       (or: None yet: Edit any battle and Save it, …)   ││
+│ THE LAST FIGHT  the fight played last: a practice fight's, or in a debug build a run's           ││
+│ A NEW BATTLE  set up any fight yourself                                                          ▼│
+└──────────────────────────────────────────────────────────────────────────────── (DBG lane) ──────┘
+```
+
+- **The rows, in this order:** the shipped battles (§6.2, in their files' order), the player's own
+  (§6.3, by name), the last fight (when there is one) and a new battle (the default setup: Pomegraknight
+  alone, a Vanilla Kingdom Collection). Each section has a header; an empty one says so.
+- **A row:** the team's faces in battle order (room for five, so the names line up), for a realm boss
+  "vs" and the boss's face — the hero's face it wears, turned to look left and in the boss's shade
+  (`BossLook`, as on the boss bar; zone 6's bosses have no faces yet and the line names them) — its
+  name, and **one line on who fights whom, where and when**, made from the setup itself
+  (`PracticePresets.LineOf`), so it is never stale: "Cleopastar and Pomegraknight vs BOSS PumpKing, at
+  Hollow Castle · PumpKing's Castle (Kingdom of Horror) — day 15, foe level 2". *(The line, its words and
+  the boss's face: mine; the owner's to change.)*
+- **Fight** plays the battle at once, as the editor page's FIGHT would (`RunState.BeginTestFight`; the last
+  fight is remembered as always). **Edit** opens the editor page with it loaded, exactly as it is.
+- **Back** (Esc) returns to the title page and leaves no test run behind (§5.5). A plain look, the
+  editor page's own style; it fits 1152 × 648, leaves the debug buttons their lane, and scrolls.
+- TEST does nothing on the practice pages (as it did on the setup).
 
 **Since v0.22.0 the title page has a Practice icon** (brief 6; `Docs/MainPage.gdd` §5): two crossed
-swords, third in the icon row. It opens this setup for every player, in every build
-(`MenuController.OpenPractice`), and the screen is titled **PRACTICE** — "any fight, any team; nothing is
-saved". Nothing else changed: the same screen, the same sandbox, the same safety (§7).
+swords, third in the icon row. Until 2026-12-13 it opened the setup (now the editor page) directly, for
+every player, in every build, titled **PRACTICE** — "any fight, any team; nothing is saved". The sandbox
+and the safety (§7) are unchanged.
 
 Until then (the owner's ruling of 2026-11-30, brief 3) Testing had no icon of its own and lived under
 **DEBUG mode** alone, "that bottom that always on the screen in the game": the **DBG** button
@@ -222,8 +292,8 @@ Until then (the owner's ruling of 2026-11-30, brief 3) Testing had no icon of it
 - While DBG is on, a **TEST** button appears under it, beside SKIP, the way SKIP appears. The
   DBG overlay is the same on every screen, so this is the entry on today's menu and on the new main
   page alike, and the menu itself is not changed. (Placement provisional.)
-- It opens the setup when no run is being played: from the title screen, the map editor's browser
-  or the run-over screen. During a run (the map, a shelter, an event, a run's fight) it does not
+- It opens the practice list (until 2026-12-13, the setup) when no run is being played: from the title
+  screen, the map editor's browser or the run-over screen. During a run (the map, a shelter, an event, a run's fight) it does not
   open, and says why: "Testing opens from the title screen — Save & Quit first", since a run's
   progress since its last checkpoint lives only in memory. (Provisional.)
 - During a test fight it reads **SETUP** and abandons the fight back to the setup, the same as the
@@ -273,28 +343,106 @@ discarded (Q4: the setup comes back unchanged). The **last test fight** line say
 happened: the outcome, the time, each fighter's HP left, and the reward the run would have paid
 (the same line the arena's toast shows — `RunState.LastRewardLine`, `LastZone6Note`).
 
+**A fight started from the list comes back to the editor page too, on that battle** — today's rule
+kept *(mine; the owner's to change)*. The editor page keeps where the battle came from
+(`TestingSession.Source`: a shipped battle stays read-only, the player's own is saved over), says the
+result, and has **Fight again** beside FIGHT; its Back is one step to the list. Coming back to the list
+instead was weighed and set aside: the pause menu's "Back to the setup" and the DBG button's SETUP
+would no longer say where they go, and a battle just lost is the one most worth a change. The list
+shows the last result at its top when it is reached.
+
 ### 5.5 Leaving
 
-**Back** returns to the title screen and clears the sandbox: no adventure, no slot, no run left in
+**Back** on the editor page returns to the practice list; **Back** on the list returns to the title
+screen. Both clear the sandbox (`RunState.LeaveTesting`): no adventure, no slot, no run left in
 `RunState` (the key-4 page's staged fights refuse while an adventure is set, so this matters).
 
 ## 6. Presets and the last fight
 
-- **The last fight is the default** (the owner, 2026-11-30). Testing opens on it, under the preset
-  name **Last fight**: every test fight is remembered, and so — in a debug build — is every fight a
-  run enters (`RunState.RememberLastFight`): its place, map, boss, day, seed and node id (so the
-  arena draws the same way), the battle team as it entered (HP, bonuses, rings, held items,
-  cooldowns, today's mushroom), the backpack and zone 6. A hard fight in a run is one TEST press
-  away from being fought again. File: `user://testing/last_fight.json`.
-- **Save / Save as… / Delete**: a setup is saved by name as `user://testing/presets/<name>.json`
-  (versioned, properties with `{ get; set; }`, enums as names, atomic writes — `MapCreation.gdd`
-  §8's rules). The owner's own presets only (Q5).
-- Back from a fight the screen shows the setup exactly as it was when FIGHT was pressed, saved or
-  not (`TestingSession`); Back clears that, so the next visit opens on the last fight again.
-- A preset names content by id; a value out of range is put back in range (`TestSetup.Clamp`), an
-  unknown item or map is skipped or refused with a note — never a crash.
+The practice list (§5.1) shows four kinds of battle, in this order: **shipped** battles (§6.2), the
+player's **own** (§6.3), **the last fight** (§6.1) and **a new battle** (the default setup).
+
+### 6.1 The last fight
+
+- **The last fight was the default** (the owner, 2026-11-30): Testing opened on it. Since the list
+  (2026-12-13) it is a row of its own, **The last fight**, under its own header, and Edit opens it (the
+  editor page, opened any other way, still shows it). Every test fight is remembered, and so — in a
+  debug build — is every fight a run enters (`RunState.RememberLastFight`): its place, map, boss, day,
+  seed and node id (so the arena draws the same way), the battle team as it entered (HP, bonuses,
+  rings, held items, cooldowns, today's mushroom), the backpack and zone 6. A hard fight in a run is
+  one TEST press and one Fight away from being fought again. File: `user://testing/last_fight.json`.
+- Back from a fight the editor page shows the setup exactly as it was when Fight or FIGHT was
+  pressed, saved or not, from the same source (`TestingSession`: the setup, its source, its name);
+  Back clears that.
 - When a tool points the save service at a scratch folder (a check, `FABLELAND_SAVE_DIR`), these
   files go to `<folder>/testing` instead, so a scripted run never overwrites the owner's.
+
+### 6.2 The shipped battles (brief 7)
+
+**Where and in what shape** *(mine; the owner's to change)*: `Data/Practice/`, one file per battle, in
+`TestSetup`'s own JSON shape — the very shape the player's presets are saved in (PascalCase properties,
+enums as names), with a `Name` — so a player's preset can be copied in as it is. A property left out
+takes its default (no cooldowns, no mushroom, the world's law). The list shows them in their files'
+order (`01_…` to `11_…`). Read-only: nothing in the game writes there (`PracticePresets`); the store
+writes only under `user://testing/`.
+
+**Read strictly** (`PracticePresets.ReadStrict`, `Problems`), unlike a player's preset, which is put
+back in range: an unknown key, a wrong type, an enum written as a number, a comment or a trailing
+comma, a `null`, or a value `TestSetup.Clamp` would change refuse the file; so do an id no table knows
+(world, band, boss, variant, poison, protagonist, item, mushroom), a map that is not shipped or not
+made for the fight (a goal's map, a boss arena at a 4-1, an ordinary map at a gate, the variant's fixed
+arena at the core — the Void Frontier's is Starland's sea-level plain), the legacy arena, a forced law,
+a node id, a seed that is not a run's (eight of 0-9 and A-Z), an outer battle drawn VOID-touched, and
+more than **3** fighters — a run's party cap (a test may field five; a shipped battle is one a run
+could meet). A refused file is left off the list with a warning, never a crash; the check fails on it.
+
+**What a shipped battle is** *(the battles, their teams and builds: mine; the owner's to change)*:
+- **One a run could meet.** The foe level always follows the day (`FoeLevel` 0; zone 6 its own: 7 at
+  a gate, 8 at the core). The day is when a run plausibly gets there: a run's home capital in its
+  first week, the next capitals around days 15–27, zone 6 from day 41 (the outer ring falls on day 45).
+- **A team a run could field.** A run starts with its home world's protagonist alone and recruits a
+  realm's hero by beating its capital (NODES §3.1, §4.5), so a realm boss's team never holds the boss's
+  own hero — except at a run's home capital, which is a mirror fight. Each battle says which run it
+  stands for.
+- **A build a run could have by then.** ATK and DEF are the shelter's Sharpen Weapon and Sharpen
+  Armor (+10 each, one a day spent; global, so the whole team has the same); max HP +10 a Rest's excess,
+  +20 a Weird Mushroom eaten; one wonder item held each where it suits the kit — Pome's Bravery
+  (Pomegraknight's OnFire), Yukai's Rope (Cleopastar's and Pixolotl's time in the air), FanChen's Heart
+  (PumpKing's tank, Cleopastar's guard), The Forgotten Kashaya (Sifu Pangda's melee); rings part full,
+  as fights fill them; full HP; zone 6 carries TwistedReality in the backpack.
+- **On its own map, picked.** A fixed map, so the line always names the same place; a realm boss in
+  its own arena, a goal on one of its world's maps for its band.
+
+| # | Name | Who vs whom | Where | Day, foe level | Build | A run that… |
+|---|------|-------------|-------|----------------|-------|-------------|
+| 1 | BOSS Pomegraknight · the home capital | Pomegraknight vs BOSS Pomegraknight | The Royal Garden (VK 4-1) | 7, LV1 | ATK +10; Pome's Bravery; ult 30 % | started in the Vanilla Kingdom (the default home) and reached its own capital in its first week: a mirror |
+| 2 | BOSS PumpKing · his castle | Cleopastar (opens), Pomegraknight vs BOSS PumpKing | Hollow Castle · PumpKing's Castle (KH 4-1) | 15, LV2 | ATK +10, DEF +10; Yukai's Rope, Pome's Bravery; ult 40 / 20 % | started in Starland and took the Vanilla Kingdom's capital |
+| 3 | BOSS Cleopastar · the Starfield | PumpKing (opens), Pixolotl vs BOSS Cleopastar | Starfield · Boss Arena (SL 4-1) | 18, LV2 | ATK +10, DEF +20; FanChen's Heart, Yukai's Rope; ult 30 / 30 % | started in the Kingdom of Horror and took the Forgotten City |
+| 4 | BOSS Pixolotl · the Forgotten City | Sifu Pangda (opens), Cleopastar, Pomegraknight vs BOSS Pixolotl | Forgotten City · Boss Arena (TF 4-1) | 27, LV3 | ATK +20, DEF +20, max HP +10; Kashaya, Yukai's Rope, Pome's Bravery; ult 50 / 20 / 0 % | started in the Banboo Maze and took two capitals |
+| 5 | The Ferryman · the Void Frontier's first gate | Pomegraknight, Cleopastar, PumpKing vs the Ferryman (渡魂人) | Sunset Beach, VOID-touched (zone 6, the Void Frontier, gate 1) | 41, LV7 | ATK +30, DEF +30, max HP +20; Pome's Bravery, Yukai's Rope, FanChen's Heart; ult 60 / 40 / 40 %; TwistedReality; gravity ×1.00 | has just crossed into zone 6 |
+| 6 | The Unwritten · the Void Frontier's core | Pomegraknight, Cleopastar, Pixolotl vs the Unwritten (无名者) | Starfield · Sea Level (the variant's fixed floor) | 44, LV8 | ATK +40, DEF +30, max HP +30; Pome's Bravery, FanChen's Heart, Yukai's Rope; ult 80 / 60 / 60 %; TwistedReality; gravity ×0.704 | won two gates and lost one (×0.8 × 0.8 × 1.1) |
+| 7 | Māra · Avīci's core | Pixolotl, PumpKing, Sifu Pangda vs Māra Pāpīyas (天魔波旬) | Loong's Nest · Boss Arena (zone 6, Avīci, the core) | 44, LV8 | ATK +40, DEF +30, max HP +30; Yukai's Rope, FanChen's Heart, Kashaya; ult 80 / 50 / 50 %; TwistedReality; Greed, Anger, Pride sealed in Māra; Doubt 1 in you | won three gates and lost to Ox-Head and Horse-Face once |
+| 8 | Collection · the first landing | Pomegraknight vs the foes, 10 wonder cores | Harbour Quay (VK LV1, sea level) | 2, LV1 | nothing yet; Pome's Bravery | has just landed (the first fight of a run) |
+| 9 | Protect · the Starfield's low ground | Cleopastar (opens), Pomegraknight vs the foes, a core for 60 s | Starfield · Low Ground (SL LV2) | 12, LV2 | ATK +10; FanChen's Heart, Pome's Bravery; ult 20 / 0 % | started in Starland, Pomegraknight just recruited |
+| 10 | Destroy · the Lava Wheel | PumpKing (opens), Pixolotl, Cleopastar vs the foes, 4 objectives | The Lava Wheel (KH LV3, sea level) | 22, LV3 | ATK +20, DEF +10; FanChen's Heart, Yukai's Rope, nothing; ult 30 / 30 / 0 % | started in the Kingdom of Horror, two recruited |
+| 11 | Slaughter · the Bamboo Sea | Sifu Pangda (opens), Pomegraknight vs 3 waves of foes | Wulin · Bamboo Sea Pagoda (BM LV2) | 19, LV2 | ATK +10, DEF +10; Kashaya, Pome's Bravery; ult 40 / 0 % | started in the Banboo Maze, Pomegraknight recruited |
+
+Not shipped *(mine; the owner's to change)*: the Deserted's, the Palace of Loong's and the Banboo Maze's
+capitals — they field the stand-in, BOSS PumpKing (BOSS Sifu Pangda waits for his rework), so they would
+be battle 2 on another arena; the other nine zone-6 gates (Edit, then the Boss dropdown, takes a battle
+to any of them).
+
+### 6.3 The player's own battles, and editing a shipped one
+
+- **Save / Save as… / Delete** on the editor page: a setup is saved by name as
+  `user://testing/presets/<name>.json` (versioned, properties with `{ get; set; }`, enums as names,
+  atomic writes — `MapCreation.gdd` §8's rules) and shows on the list under **Your battles**, by name.
+- **A shipped battle edited is saved as the player's own, never over its file** (brief 7's "open and
+  edit"): Save on a shipped battle asks for a name — the shipped one's, to keep or change — and writes the
+  player's copy; from then on the editor page edits that copy, and Save writes over it without asking.
+  Save on the last fight or a new battle asks for a name too. Delete is for the player's own only.
+- A player's preset names content by id; a value out of range is put back in range (`TestSetup.Clamp`),
+  an unknown item or map is skipped or refused with a note — never a crash.
 
 ## 7. Safety: the player's saves, maps and seed
 
@@ -328,8 +476,13 @@ checkpoints; `EndRun` **deletes** the active slot. A test must never reach them.
 | `RunState` doors | orchestration | `SaveActiveRun`, `SaveAndQuit`, `EndDay`, `ReturnToMap`, `EndRun`, `TryRecoverFromBossFailure`, `ReportGoal` check the flag first; `NewRun` and a slot load clear it; `PartyCap()` is 5 in a test. |
 | `AdventureContext.FoeLevel` | handshake | 0 = the rule; 1–8 forces it (Q2). `GameManager` reads it — the arena's only change. |
 | `CombatMapCatalog.AllPlayable`, `IsShipped` | orchestration | Every fightable map, shipped and the player's, under the deal's own readiness rule. |
-| `Scripts/Testing/TestingSetupController.cs` + `Scenes/Testing/TestingSetup.tscn` | presentation | The screen (§4), built in code; a lane on the right for the debug buttons. |
-| `DebugManager` | presentation (debug) | TEST under DBG (§5.1): opens the setup, refuses in a run's scenes, reads SETUP in a test fight. `MenuController` is not touched. |
+| `Scripts/Testing/TestingSetupController.cs` + `Scenes/Testing/TestingSetup.tscn` | presentation | The editor page (§4), built in code; a lane on the right for the debug buttons. Since 2026-12-13: no Preset dropdown; the line beside the title says what is edited; Save follows `TestingSession.Source` (§6.3); Back goes to the list. Its Day box, Save, Save as…, Delete, Back, FIGHT and the name dialog have node names for tools. |
+| `Data/Practice/*.json` | data | The shipped battles (§6.2): `TestSetup`'s own JSON shape, one file each, listed in file-name order. |
+| `Scripts/Testing/PracticePresets.cs` | orchestration | The list's battles in order (`Battles`), the shipped ones read strictly (`Shipped`, `ReadStrict`, `Problems`), and what a battle is in one line (`LineOf`, `BossOf`, `FoeLevelOf`, `WorldName`). Writes nothing. |
+| `Scripts/Testing/PracticeListController.cs` + `Scenes/Testing/PracticeList.tscn` | presentation | The practice list (§5.1), built in code: sections, rows (faces, the boss's face, name, line, Fight, Edit), the last result, Back. `RunState.PracticeScenePath`. |
+| `TestingSession.Source`, `PracticeSource` (in `TestSetupStore.cs`) | orchestration | Where the editor page's setup came from — shipped, the player's own, the last fight, new — and its name, kept across a fight; `TestingSession.Open`. |
+| `DebugManager` | presentation (debug) | TEST under DBG (§5.1): opens the practice list (until 2026-12-13, the setup), refuses in a run's scenes, does nothing on the practice pages, reads SETUP in a test fight. |
+| `MenuController.OpenPractice` | presentation | The Practice icon: the practice list (`RunState.PracticeScenePath`). |
 | `CharacterController.DefaultMaxUltCharge`, `OnCapitalWon` | — | The ring size a test's ult % is a share of (no kit changes it); the Claw does not fire with no overworld to crack. |
 
 Additive: no table, kit or mission changes. The arena's code reads one new handshake field; nothing
@@ -337,13 +490,40 @@ in it knows about tests. The HUD's *Finish the Day* keeps its words (it ends a t
 
 ## 9. QA (as built)
 
-`Scenes/Testing/TestingCheck.tscn`, headless, exit 0 = clean (89 checks, about 6 s; `40-QA.md` §2):
+`Scenes/Testing/TestingCheck.tscn`, headless, exit 0 = clean (467 checks, about 25 s since the practice
+list; `40-QA.md` §2):
 
 1. **The setup as data** — defaults, every range, a team of five, a fighter in two slots, zone 6's
    node ids and roles, the home capital's index; presets saved, listed, read back, refused
    nameless, deleted.
-2. **The entry** — TEST hidden while DEBUG is off, shown when on, opens the setup from the title
-   screen.
+2. **The entry** — the title page's Practice icon (its own action, not MainPageCheck's seam) opens the
+   practice list, whose Back returns to the title page; TEST hidden while DEBUG is off, shown when on,
+   opens the list from the title screen, and does nothing on it.
+2b. **The practice list** (2026-12-13, after the fights below, so the last fight exists) — every shipped
+   battle loads strictly and none is left out (eleven); a battle against each realm boss at its world's
+   capital, a zone-6 gate, a final boss, one of each other goal; each one a run could meet (one to three
+   fighters, the day's foe level, a picked map); five breaks of a shipped file's text (an unknown key, a
+   value out of range, a null, an enum as a number, a fraction for a whole number) each refused, and an
+   unknown item, an unknown map and four fighters each named. The rows in order — shipped in file
+   order, the player's two by name, the last fight, a new battle — each with its name, a line naming
+   its team, its boss and its map, a face per fighter, a realm boss's face turned left, Fight and Edit;
+   the list on the screen at 1152 × 648, every row clear of the debug lane, scrolling to its last row.
+   **Edit** on every row opens it unchanged in the editor page (the setup and its controls read back),
+   from the right source, and the editor's **Back** returns to the list. **An edit never writes a
+   shipped file**: a shipped battle's day changed, Save asks for a name (the shipped one's), keeps the
+   player's copy with the edit and edits it from then on; Save again writes over the copy without
+   asking; the shipped folder is byte-for-byte and time-for-time what it was, and the battle reads as
+   it shipped. **Fight** on every shipped battle opens its real fight — the mission, the boss, the
+   picked map, the team in order and its opener, the foe level, each fighter's ATK, DEF, max HP and
+   held item, zone 6's role, variant, seals, Māra's sealed powers and gravity; the boss stands — and,
+   left by the pause menu, the editor page shows the battle from its shipped source. The list's Back
+   returns to the title page with no test run behind. No shipped battle raises a note on the editor page,
+   and the map rule deals as a run deals (a gate an ordinary map, the Void Frontier's core its floor, a
+   capital a boss arena). Ten breaks were run (2026-12-13), each caught by name: a shipped file with a
+   value out of range, TEST or the Practice icon opening the editor page, the player's own battles left
+   off the list, an editor box that cannot hold ATK +40, Save writing over a shipped file, the editor's
+   Back going to the title page, the shipped battles listed by name, the editor's old map note, a boss
+   arena allowed at a gate.
 3. **BOSS PumpKing with Sifu Pangda alone** at the Kingdom of Horror's 4-1: PumpKing's Castle, the
    boss stands, Sifu Pangda in play with the ring the setup gave, the day's foe level, a sandbox
    with no slot; won and Finished: back on the unchanged setup, "PumpKing joins you" said.
@@ -357,7 +537,8 @@ in it knows about tests. The HUD's *Finish the Day* keeps its words (it ends a t
    gravity as set), Save & Quit — lands on the setup with the right outcome; Back leaves no test run
    and a run's party cap is 3 again.
 7. **The saves** — the player's run in slot 2 is untouched by all of the above.
-8. **The last fight of a run** — a real run's LV1 fight is remembered and Testing opens on it.
+8. **The last fight of a run** — a real run's LV1 fight is remembered; the practice list offers it as
+   the last fight, and Edit opens it.
 
 Five mutants were run (2026-11-30), each caught: the `EndRun` door removed, a test's party cap at 3,
 a run's fight not remembered, an adventure left behind, a gravity box that rounds 0.64 to 0.65.
@@ -369,8 +550,10 @@ flow check and the recruit check pass on the refactored `BeginAdventure`.
 
 Art and layout polish; editing table numbers (the tuning overlay, `30-DATA-AND-BALANCE.md` §4);
 changes no run can make — a foe mix, boss HP, timers, stats (Q3; a "no extra foes" switch is the
-first candidate); carrying a fight's aftermath into the next (Q4); built-in presets (Q5); the
-overworld (phantoms, devour, day end); recording or replaying input.
+first candidate); carrying a fight's aftermath into the next (Q4); the overworld (phantoms, devour,
+day end); recording or replaying input. *(Built-in presets were out too (Q5) until brief 7 asked for
+them: §6.2.)* Still out of the list: renaming or deleting the player's battles from the list (the
+editor page does both), a picture of each map on its row, and the zone-6 bosses' own faces.
 
 ## 11. The owner's answers (2026-11-30)
 
@@ -380,7 +563,7 @@ overworld (phantoms, devour, day end); recording or replaying input.
 | Q2 | "Tier": node level or foe level? A direct foe level? | As recommended: tier = node level; the foe level is also settable directly, defaulting to the day's. |
 | Q3 | Change what no run can (foe mix, boss HP, timers, stats)? | As recommended: not in v1; the tuning overlay's job. |
 | Q4 | Carry a fight's aftermath into the next? | As recommended: the setup comes back unchanged; **Fight again**. |
-| Q5 | Built-in presets? | As recommended: the owner's own only. |
+| Q5 | Built-in presets? | As recommended: the owner's own only. *Reversed 2026-12-13 by brief 7: shipped battles, ready to fight and to edit (§6.2).* |
 | Q6 | Keep the key-4 page's staged fights? | As recommended: keep them for now. |
 | + | (the owner's additions) | The default setting is **the last fight**; a team can be **up to 5**. |
 
@@ -388,6 +571,12 @@ overworld (phantoms, devour, day end); recording or replaying input.
 
 | Date | Decision | Why | By |
 |---|---|---|---|
+| 2026-12-13 | Practice opens on **a list of battles** — shipped, the player's own, the last fight, a new battle — each with Fight and Edit; the setup screen becomes the editor page, opened by Edit; its Back returns to the list, the list's to the title. The Practice icon and TEST open the list. | The owner's brief 7: "instead of directly go to the editor page, now first is a list of preset battles". | the owner |
+| 2026-12-13 | **Shipped battles** "like the boss fight", each with "some reasonable build up", which the player can "open and edit"; an edited one is saved as the player's own, never over its file. Reverses Q5. | Brief 7. | the owner |
+| 2026-12-13 | The shipped battles live in `Data/Practice/`, one file each in `TestSetup`'s own JSON shape, read strictly, listed in file order; eleven of them (§6.2): the four realm bosses with kits of their own, the Ferryman's gate, the Unwritten, Māra, and one Collection, Protect, Destroy and Slaughter, each a fight a run could meet (≤ 3 fighters, the day's foe level, its own map). The stand-in capitals and the other gates are not shipped. *(mine; the owner's to change)* | A player's preset can be copied in as it is; strict reading catches a typo before a player meets it; one realm-boss battle per boss kit, not one per arena. | design |
+| 2026-12-13 | A row's line is made from its setup (who vs whom, where, day and foe level), never written by hand; a realm boss's row shows its face turned left in the boss's shade. *(mine; the owner's to change)* | The player's own battles need one too, and a made line cannot go stale after an edit. | design |
+| 2026-12-13 | Back from a fight started on the list: the editor page on that battle, as before (§5.4). *(mine; the owner's to change)* | The pause menu's "Back to the setup" and SETUP stay true; the editor page holds the result and Fight again; one Back reaches the list. | design |
+| 2026-12-13 | The editor page loses its Preset dropdown; the line beside the title says what is edited, and Save follows it (over the player's own; a name asked for anything else). *(mine; the owner's to change)* | The list chooses the battle now; a second chooser on the page would edit a battle the list did not open. | design |
 | 2026-12-13 | A **Practice** icon on the title page opens the setup for every player; the screen is titled PRACTICE. TEST under DBG stays, and so does everything else. | The owner: "where is our practice mode? I don't see the icon" — "Yes, add it". It reverses the 2026-11-30 ruling (no icon) for the entry only. | the owner |
 | 2026-11-30 | Testing is a real match: the run's arena entered through the run's handshake; no fight code knows it is a test. | The owner: "a real match"; the task: no special-case fight code. | the owner (brief), design |
 | 2026-11-30 | No icon or button of its own: Testing is entered under DEBUG mode (the DBG switch, the button always on screen); the main page's icon row has no Testing. | The owner's briefs 13–14, relayed as a ruling for this design. | the owner |

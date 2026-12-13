@@ -162,16 +162,34 @@ public static class TestSetupStore
     }
 }
 
-/// <summary>What the Testing screen holds across a fight (§5.4): the setup on screen when FIGHT
-/// was pressed, and the preset it came from. Cleared when the screen is left with Back.</summary>
+/// <summary>Where the setup on the practice editor page came from (Docs/TestingMode.gdd §6): it
+/// decides what Save does. A shipped battle is read-only — Save keeps a copy of the player's own,
+/// never a write over its file; the player's own is saved over; the last fight and a new battle
+/// are saved as a new one.</summary>
+public enum PracticeSource { New, Shipped, Mine, LastFight }
+
+/// <summary>What the practice pages hold across a fight (§5.4): the setup on the editor page when
+/// FIGHT was pressed (or the battle the list fought or opened), where it came from, and its name.
+/// Cleared when the editor page is left with Back.</summary>
 public static class TestingSession
 {
     public static TestSetup Current { get; set; }
+    /// <summary>The battle's name when <see cref="Source"/> is Shipped or Mine; "" otherwise.</summary>
     public static string PresetName { get; set; } = "";
+    public static PracticeSource Source { get; set; } = PracticeSource.New;
+
+    /// <summary>The editor page will show this setup (a copy), from that source.</summary>
+    public static void Open(TestSetup setup, PracticeSource source = PracticeSource.New, string name = "")
+    {
+        Current = setup?.Clone();
+        Source = source;
+        PresetName = source is PracticeSource.Shipped or PracticeSource.Mine ? name ?? "" : "";
+    }
 
     public static void Clear()
     {
         Current = null;
         PresetName = "";
+        Source = PracticeSource.New;
     }
 }

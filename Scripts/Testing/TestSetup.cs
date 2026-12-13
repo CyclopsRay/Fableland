@@ -71,6 +71,9 @@ public sealed class TestSetup
     /// <summary><see cref="Law"/>: no law, whatever the world.</summary>
     public const string LawNone = "none";
     public const string DefaultSeed = "TEST0001";
+    /// <summary>What <see cref="TestFighter.Mushroom"/> may hold: none, or a <c>MushroomOutcome</c>
+    /// a test can give (the editor's dropdown, in this order).</summary>
+    public static readonly string[] Mushrooms = { "", "Frail", "Swapped", "Fleet", "Springy" };
 
     public int Version { get; set; } = CurrentVersion;
     /// <summary>The preset's name ("" for the last fight and unsaved setups).</summary>

@@ -1,0 +1,59 @@
+{
+  "Version": 1,
+  "Name": "Māra · Avīci's core",
+  "Place": "Zone6",
+  "Goal": "Boss",
+  "BossId": "",
+  "MapMode": "Picked",
+  "MapId": "loongs_nest_boss_arena_pl",
+  "Zone6Variant": "avici",
+  "Zone6Gate": 6,
+  "Gravity": 1.0,
+  "Seals": {
+    "doubt": 1
+  },
+  "MaraSealed": [
+    "greed",
+    "anger",
+    "pride"
+  ],
+  "Day": 44,
+  "FoeLevel": 0,
+  "Seed": "MARACORE",
+  "Team": [
+    {
+      "Id": "Pixolotl",
+      "HpPercent": 100,
+      "BonusAtk": 40,
+      "BonusDef": 30,
+      "MaxHpPoints": 30,
+      "UltPercent": 80,
+      "HeldItemId": "yukais_rope"
+    },
+    {
+      "Id": "PumpKing",
+      "HpPercent": 100,
+      "BonusAtk": 40,
+      "BonusDef": 30,
+      "MaxHpPoints": 30,
+      "UltPercent": 50,
+      "HeldItemId": "fanchens_heart"
+    },
+    {
+      "Id": "Sifu Pangda",
+      "HpPercent": 100,
+      "BonusAtk": 40,
+      "BonusDef": 30,
+      "MaxHpPoints": 30,
+      "UltPercent": 50,
+      "HeldItemId": "forgotten_kashaya"
+    }
+  ],
+  "Opener": 0,
+  "Backpack": [
+    {
+      "Id": "twisted_reality",
+      "Enchanted": false
+    }
+  ]
+}
