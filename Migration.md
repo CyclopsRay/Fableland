@@ -9,6 +9,11 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.8** — **Wrap-up: v0.22.4–v0.22.7 landed on `main`; the windmill's balcony stays as built** (2026-12-14; docs only).
+  - On the owner's "Merge and push", v0.22.4 to v0.22.7 (`a5402d44`) were merged into `main` and `LocalTimeScale` and pushed.
+  - **The windmill's balcony** (`Docs/MapObjects.gdd` §7a): asked whether it should hold a fighter while the sails pass over it, the owner
+    chose **"Keep as built"**: the sails, drawn in front, take a fighter off the balcony's middle. It is not to be made calm.
+  - `HANDOFF.md` §0 corrected (its v0.22.7 note was written before the merge). No code, data or check changed.
 - **0.22.7** — **The tsunami repainted and completed; the overlap rule cures the trembling on the windmill** (2026-12-14; points 1 and 2, the
   last two of the owner's brief of 2026-12-13, by two Opus agents in their own worktrees). With this all seven points are built.
   - **Point 1 — the tsunami** (`Docs/Gameplay.gdd` §A.6.1, `Docs/MapObjects.gdd` §9). The owner: "the tsunami is not looking good. Try to

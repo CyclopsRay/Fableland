@@ -268,7 +268,8 @@ keep adding up; ties and undrawn blocks are left alone; the grace is 0.1 s; the 
 at all, not "the volume covers its feet"); no crossing cue when the rule leaves a volume out. **If the balcony should
 hold while the sails turn**, the rule is not where to change it: either the sails' soft shapes begin past the balcony
 (they now reach 3.3 m from the hub; the balcony is 4.6 m under it), or a collider is given a say over its draw order —
-neither is built.
+neither is built. **Decided (the owner, 2026-12-14): "Keep as built".** The balcony follows the rule: the sails,
+drawn in front, take a fighter off its middle. Do not make it calm.
 
 ## 8. Behaviours — interactive objects
 
@@ -767,3 +768,7 @@ objectives riding or breakable. (A `From: west` tsunami came on 2026-12-13, `Doc
   exception, a volume by counting for nothing in its `SoftVolumeSet`) while they meet and 0.1 s after
   (`Shared/Overlap.json`). Solids, volume over volume, ties and undrawn blocks take no part; a moving frame's volumes
   carry once. The overlap agent's choices, the owner's to change.
+- **2026-12-14 — the windmill's balcony stays as the overlap rule leaves it** (§7a). Asked "Should the windmill's
+  balcony hold a fighter while the sails pass over it?", with a calm balcony on offer as a change to the windmill's
+  data, the owner chose **"Keep as built"**: the sails are drawn in front, so the middle of the balcony does not hold
+  a fighter while they turn; it is in the sail, swims and goes round with it. The balcony's ends hold between sails.

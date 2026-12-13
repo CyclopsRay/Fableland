@@ -51,7 +51,7 @@ protect it in every design and code decision.
 
 ## 2. Current state and roadmap
 
-**As of v0.22.7 (2026-12-14).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
+**As of v0.22.8 (2026-12-14).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
 session starts. The first roadmap (v0.4 foes, v0.5 node content, v0.6 wonder items) shipped long ago.
 
 Built:
