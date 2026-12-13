@@ -36,7 +36,7 @@ public abstract partial class Zone6BossFighter : CharacterController, IBossFight
         Def = def;
         BossSetup.ApplyRow(this, def, foeLevel);
         Arena = arena;
-        Brain = BossBrain.Attach(this, def.DecisionSeconds);
+        Brain = BossBrain.Attach(this, def, foeLevel, arena);   // its dial: the story, the node, the day (FOES.gdd §8.4b)
         Brain.Sense = dt =>
         {
             Senses.Sample(this, dt);

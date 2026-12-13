@@ -9,6 +9,37 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.5** — **Bosses rest between attacks: a measure and a dial for a boss's wish to attack; BOSS PumpKing throws one head** (2026-12-14;
+  point 6 of the owner's brief of 2026-12-13, "several new bugs", by an Opus agent in its own worktree). The owner: "BOSS的攻击欲望太强了。比如
+  现在的pumpking，一直在攻击，都没有给人接近的机会。还有Pumpking还是一次丢一个南瓜吧，每次丢的时候可以有些许的eps角度。我们需要一个系统来衡量BOSS的
+  攻击欲望，在不同的难度和等级天数下，应该给不同的AI逻辑 … 现在还是把它当作一个决策模型".
+  - **The measure** (`BossAggressionMeter`, on every brain; `Docs/FOES.gdd` §8.4b): the share of time spent attacking, the share under threat,
+    attacks a minute, and the openings (stretches with no attack under way and no shot of the boss's in the air at the player): how many, their
+    mean, the shortest, the longest. Debug mode's mission line shows each boss's setting and its measure.
+  - **The dial:** setting = (the story's part + the node's + the day's) × the boss file's `boss.aggressionScale`, held to 0–1. The story:
+    friendship 0.2, adventure 0.35, tribulation 0.5 (`bosses.aggression` in the story files; catastrophe and annihilation as tribulation). The
+    node: a realm's 4-1 +0, a zone-6 gate +0.15, the core +0.25; the day, by foe level 1–8: 0 to +0.3
+    (`Data/Balance/Shared/BossAggression.json`). What a setting means: at 0 a boss rests 3 s after every attack and starts one on a quarter of
+    its decisions; at 0.2, 2.4 s; at 0.5, 1.4 s after bursts of two; at 1, 0.4 s after bursts of three.
+  - **The gate** (`BossRestGate`, one on every rule set, `BossPacing.cs`): only rules of kind Attack wait for the dial; follow-ups, defence,
+    upkeep and movement never do, so a resting boss still walks, chases, holds its perch, flees and pumps, and PumpKing still leaves in Soul
+    Form when a player is in his face. No boss's rules were rewritten, only tagged. Fixed beside it: the Ferryman's, Asura's and Māra's melee
+    rules now ask the magazine before they press (they pressed every 0.2–0.3 s while the kit refused most presses).
+  - **BOSS PumpKing throws one head at a time** (it was three, 20° apart), each up to 3° off his aim (`brain.aimJitterDeg`), drawn from the
+    fight's own seeded stream: from a tower a far throw can miss by metres. The hero's kit is unchanged.
+  - **Measured** (headless, a player standing in reach; friendship, a realm's 4-1, days 1–10 = setting 0.2): PumpKing attacks 13 % of the time
+    with openings of 2.6 s (2.4–3.2 s); before, his openings were 1.4 s, with three heads a throw. A player 12 m away who sets off when his head
+    bursts reaches him in 1.0 s, and his next attack comes 2.9 s after the burst. At the top of the dial he attacks 22 % with 1.4 s openings;
+    Pomegraknight goes from 36 % to 72 %. A fight is handed its story, node level and stream by `GameManager.Story` → `BossMission` →
+    `BossArena` → `BossBrain.Attach`.
+  - **Where a learned policy would go** (the owner: reinforcement learning later, a decision model now): in place of `BossRuleSet.Decide`,
+    scored on this measure (§8.4b).
+  - **Checks:** new `BossAggressionCheck` (98 checks, 16 bosses), `BossFightCheck` 763 (its rule probes run with the dial off, its arena fights
+    with it), `BalanceCheck` 317 (50 files). **All 38 checks green** on the combined build. Deliberate breaks: 10. Caveats filed in
+    `fableland-foes-bosses` and `fableland-headless-checks`. Record: `Docs/_handoff/fix-boss.md`.
+  - **For the owner to judge:** every number of the dial; how the rests feel by hand (every number here is from a headless fight against a
+    player who stands still); zone 6's bosses on their real arenas; debug and Practice fights are told as friendship; the story picker's words
+    do not yet say that a harder story's bosses rest less.
 - **0.22.4** — **The short jump is one smooth arc; no two foes alike; the haunted vine is a family of four plants** (2026-12-13; points 7, 3 and
   5 of the owner's seven-point brief "several new bugs", by two agents in their own worktrees: an Opus one for the jump and the foes, a Fable
   one for the plants). The other four points (the bosses' wish to attack, the tsunami, the overlap rule, the Hollow Yard) follow.

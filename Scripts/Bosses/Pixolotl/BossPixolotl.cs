@@ -121,7 +121,7 @@ public partial class BossPixolotl : Pixolotl, IBossFighter
 
         // The arena's perches placed her (BossMission opens her on the farthest); she never goes back to one,
         // so the arena is not kept.
-        _brain = BossBrain.Attach(this, def.DecisionSeconds);
+        _brain = BossBrain.Attach(this, def, foeLevel, arena);   // its dial: the story, the node, the day (FOES.gdd §8.4b)
         _brain.Sense = Sense;
         BuildRules(_brain.Rules);
     }
@@ -238,11 +238,13 @@ public partial class BossPixolotl : Pixolotl, IBossFighter
         rules.Add(new BossRule(BossBrain.Move, "approach", () => Legs("approach", _senses.HasTarget && !InReach())) { Each = Approach });
         rules.Add(new BossRule(BossBrain.Move, "hold", () => Legs("hold", _senses.HasTarget)) { Each = Face });
 
-        // hands, most urgent first: her ultimate before anything else
+        // hands, most urgent first: her ultimate before anything else. Below them the brain's own "rest" (FOES.gdd
+        // §8.4b): the dial holds her attacks back (Sobrecarga is upkeep and never waits; her legs never do).
         rules.Add(new BossRule(BossBrain.Act, "ult", UltReady)
         {
             OnStart = () => pad.Tap(ControlAction.Ult),
             Cooldown = Brain.RuleCooldowns.UltSec,
+            Busy = () => UltGrowing,
         });
         rules.Add(new BossRule(BossBrain.Act, "rewind", RewindWanted)
         {
@@ -256,6 +258,7 @@ public partial class BossPixolotl : Pixolotl, IBossFighter
         {
             OnStart = () => pad.Tap(ControlAction.Skill2),
             Cooldown = Brain.RuleCooldowns.OverchargeSec,
+            Kind = BossRuleKind.Upkeep,       // her clock quickens: it hits nobody (FOES.gdd §8.4b)
         });
         rules.Add(new BossRule(BossBrain.Act, "volley",
             () => CanVolley && _inReach + TellSlackSec >= Brain.TellSec)

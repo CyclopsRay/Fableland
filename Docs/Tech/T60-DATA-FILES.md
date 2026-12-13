@@ -44,7 +44,9 @@ Data/
 │   │   ├── FoeLevels.json           the 8-level table, unlock levels, day → level, evolution
 │   │   ├── FoeMix.json              a world's default foe mix by world code (v0.17.9: KH crab 50, seagull 0, soul 50)
 │   │   ├── Statuses.json            the hazard statuses' own numbers (v0.20.2: Toxic's cap and what it costs its body)
-│   │   └── Story.json               what every story starts from (v0.22.0: what the ship gives — the gentlest story's numbers)
+│   │   ├── Story.json               what every story starts from (v0.22.0: what the ship gives — the gentlest story's numbers;
+│   │   │                            v0.22.5: its bosses' part of their wish to attack, `bosses.aggression`)
+│   │   └── BossAggression.json      a boss's wish to attack (v0.22.5, FOES.gdd §8.4b): the node's and the day's parts, the dial
 │   ├── Stories/                     Friendship · Adventure · Tribulation · Catastrophe · Annihilation (v0.22.0; a run's difficulty, `NODES.gdd` §11:
 │   │                                each lists what it takes away from Shared/Story, or from the story before it)
 │   ├── Obstacles/                   HauntedVine · HauntedTree (v0.17.8; not foes: `KingdomOfHorror.gdd` §5) · LavaDragon (v0.17.28; a map mechanism, §5.7)

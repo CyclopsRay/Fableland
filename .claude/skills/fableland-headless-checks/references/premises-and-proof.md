@@ -2,6 +2,16 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Hold a dial to what it governs, and give a probe's helper no default for what it varies — two caveats (v0.22.5, the `boss` agent of the `game-start` session: BossAggressionCheck)
+
+- **"Openings longer at a lower setting" is not a rule for every kit** (`fableland-headless-checks`). *Symptom:* the
+  check's first run failed Pixolotl: 2.6 s openings at 0.2, 6.8 s at 1 — at the top she empties her bubble pool in
+  three quick volleys and waits for it. *Rule:* hold the dial to what it governs (attack share, attacks a minute, the
+  shortest opening against the rest at a burst of 1), not to a mean the kit's own limits can turn over.
+- **A helper's default parameter hid a missing argument** (`fableland-headless-checks`). The fielded probe's
+  `SpawnBoss(…, foeLevel = 1)` was called without the case's foe level and failed four cases by exactly the day's
+  part: the check was wrong, not the game. Give a probe helper no default for what the probe varies.
+
 ### A few seeds are not a distribution, and a check's foe is a specimen — two caveats (v0.22.4, the `vines` and `feel` agents of the `game-start` session)
 
 - **Twenty-four seeds are not a distribution.** Symptom: the family's zone probe dealt 17 great vines of 66 pieces

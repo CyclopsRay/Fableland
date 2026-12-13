@@ -2,6 +2,15 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A press and its blow share a frame; the clock ticks later — a caveat (v0.22.5, the `boss` agent of the `game-start` session: `BossAggressionMeter`)
+
+- **A blow the kit lands on the press comes before the next physics tick** (`fableland-headless-checks`). *Symptom:*
+  the first run counted every one of the Ferryman's sweeps and some of Pomegraknight's cuts "inside an opening". The
+  brain presses in `_Process`, the body swings in the same frame, and the meter only marked the attack at its next
+  `_PhysicsProcess`. *Rule:* a measure that a press starts marks it at the press (`BossAggressionMeter.Pressed` sets
+  `AttackOpen`). *Why:* decisions and kits run in process frames, clocks in physics ticks; at the checks' 8× several
+  ticks can pass between frames, and none between a press and its blow.
+
 ### The launch tick's rise, and a build under a running check — two caveats (v0.22.4, the `feel` and `vines` agents of the `game-start` session)
 
 - **`fableland-headless-checks` (timing), v0.22.4 — the launch tick's rise includes the floor's contact margin.**

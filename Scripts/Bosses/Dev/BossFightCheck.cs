@@ -168,6 +168,9 @@ public partial class BossFightCheck : Node
     {
         Absorb("VirtualPad", VirtualPad.SelfTest());
         Absorb("BossRuleSet", BossRuleSet.SelfTest());
+        // The dial's gate and the measure (v0.22.5, FOES.gdd §8.4b); the pace itself is BossAggressionCheck's.
+        Absorb("BossRestGate", BossRestGate.SelfTest());
+        Absorb("BossAggressionMeter", BossAggressionMeter.SelfTest());
         Absorb("BossTable", BossTable.Validate());
     }
 
@@ -596,7 +599,7 @@ public partial class BossFightCheck : Node
         CharacterController boss = Spawn<CharacterController>(stage, def.ScenePath, new Vector2(1500f * Dp, FloorY - 32f * Dp));
         var fighter = (IBossFighter)boss;
         Expect(boss.Controls is VirtualPad, "sides: a Foe-side fighter must not read the keyboard even before a brain is attached");
-        fighter.BeginFight(def, 1, new BossArena(new[] { boss.GlobalPosition }, 0));
+        fighter.BeginFight(def, 1, Unbound(boss.GlobalPosition));
         await Ticks(10);
 
         Expect(player.IsInGroup(CombatTargets.PlayerGroup) && !player.IsInGroup(CombatTargets.EnemyGroup), "sides: the player's body must be in 'player' only");
@@ -758,7 +761,7 @@ public partial class BossFightCheck : Node
         float middle = FloorY - depth * 0.5f;
         CharacterController player = Spawn<CharacterController>(stage, PlayerScene, new Vector2(1200f * Dp, middle));
         CharacterController boss = Spawn<CharacterController>(stage, def.ScenePath, new Vector2(2600f * Dp, middle));
-        ((IBossFighter)boss).BeginFight(def, 1, new BossArena(new[] { boss.GlobalPosition }, 0));
+        ((IBossFighter)boss).BeginFight(def, 1, Unbound(boss.GlobalPosition));
         BossBrain brain = boss.GetNode<BossBrain>("BossBrain");
         brain.Sleep();                       // before its first decision: he throws nothing, holds nothing
         VirtualPad pad = brain.Pad;          // …and stays on this pad, which the sleeping brain still steps
@@ -1223,9 +1226,16 @@ public partial class BossFightCheck : Node
     private static CharacterController StageBoss(Node2D stage, BossDef def, Vector2 perch)
     {
         CharacterController boss = Spawn<CharacterController>(stage, def.ScenePath, perch);
-        ((IBossFighter)boss).BeginFight(def, 1, new BossArena(new[] { perch }, 0));
+        ((IBossFighter)boss).BeginFight(def, 1, Unbound(perch));
         return boss;
     }
+
+    /// <summary>A one-perch arena whose boss keeps its rules' own pace (v0.22.5, FOES.gdd §8.4b): this check
+    /// gives each rule the one situation it is for and times it, so the dial — which only ever holds an attack
+    /// back, by the story, the node and the day — is switched off here, as a brain is put to sleep to test a kit
+    /// alone. How a boss rests between attacks is BossAggressionCheck's. The fights on the shipped arenas go
+    /// through the mission and fight with the dial a debug fight is given (the gentlest story's).</summary>
+    private static BossArena Unbound(Vector2 perch) => new(new[] { perch }, 0) { Dial = BossAggression.Unbound };
 
     /// <summary>A thin one-way ledge, like the balcony: stood on from above, jumped through
     /// from below.</summary>
@@ -1438,8 +1448,9 @@ public partial class BossFightCheck : Node
         Expect(above > Units.Px(6f),
             $"the fight: the boss opens {M(above)} m above the player; his arena is meant to give him the high ground");
 
-        // Since v0.15 his head bursts where it first lands; since round 2 he throws three at once
-        // from a tower's top, and only height carries a head far (it falls at its 15 m/s cap
+        // Since v0.15 his head bursts where it first lands; from round 2 to v0.22.3 he threw three at
+        // once, since v0.22.5 one, a few degrees off his aim (FOES.gdd §8.3), from a tower's top, and
+        // only height carries a head far (it falls at its 15 m/s cap
         // while it flies 16 m/s across: a cone ~43 degrees below him, nothing steeper than ~60).
         // The player comes within it and stands still. The boss must pump, throw, and a head
         // must hurt them. Until v0.17 that was 38 m out on the climb, which his tall tower saw
@@ -1461,7 +1472,8 @@ public partial class BossFightCheck : Node
             Vector2 dir = aimer.ThrowDirectionAt(player.GlobalPosition, player.HitRadius);
             (Vector2 at, float miss) = aimer.PredictBurst(player.GlobalPosition, dir, player.HitRadius);
             GD.Print($"  boss     his aim        at a player {M(player.GlobalPosition.X - open.X)} m across and {M(player.GlobalPosition.Y - open.Y)} m down he throws at {Mathf.RadToDeg(Mathf.Atan2(-dir.Y, Mathf.Abs(dir.X))):0} degrees, to burst {M(miss)} m from them at ({M(at.X - open.X)}, {M(at.Y - open.Y)}) m");
-            // His volley from each perch at that player: the three heads, 20 degrees apart.
+            // His throw from each perch at that player, as his aim sends it (one head since v0.22.5; the few
+            // degrees his brain turns each throw by are its own, BossAggressionCheck's).
             foreach (Vector2 perch in arena.LevelGoalPoints)
             {
                 (Vector2 At, float Seconds)[] heads = aimer.PredictVolley(perch, player.GlobalPosition, player.HitRadius);
@@ -1473,16 +1485,16 @@ public partial class BossFightCheck : Node
                     t0 = Mathf.Min(t0, seconds); t1 = Mathf.Max(t1, seconds);
                     parts.Add($"{M(burst.X - player.GlobalPosition.X)} m after {seconds:0.00} s");
                 }
-                GD.Print($"  boss     volley {Fableland.Bosses.BossPumpKing.BossHeadSpreadDegrees:0}°    from the perch at ({M(perch.X - player.GlobalPosition.X)}, {M(perch.Y - player.GlobalPosition.Y)}) m of the player: bursts at {string.Join(" · ", parts)} — {M(hi - lo)} m apart over {t1 - t0:0.00} s (window {PumpKingHead.VolleyWindowSeconds:0.0} s)");
+                GD.Print($"  boss     throw ×{heads.Length} {Fableland.Bosses.BossPumpKing.BossHeadSpreadDegrees:0}° from the perch at ({M(perch.X - player.GlobalPosition.X)}, {M(perch.Y - player.GlobalPosition.Y)}) m of the player: bursts at {string.Join(" · ", parts)} — {M(hi - lo)} m apart over {t1 - t0:0.00} s (window {PumpKingHead.VolleyWindowSeconds:0.0} s)");
             }
-            // What each perch's volley reaches of the ground west of it (KingdomOfHorror.gdd §8: his
+            // What each perch's throw reaches of the ground west of it (KingdomOfHorror.gdd §8: his
             // low perch is 9 m higher than before v0.17, so its reach down the climb is measured again).
             foreach (Vector2 perch in arena.LevelGoalPoints)
             {
                 (float near, float far, int spots) = VolleyReach(aimer, perch, player.HitRadius);
                 GD.Print(spots == 0
-                    ? $"  boss     his reach      from the perch at x {M(perch.X)} m his volley reaches no ground west of it"
-                    : $"  boss     his reach      from the perch at x {M(perch.X)} m, {M(arrival.Y - perch.Y)} m over the wood: his volley reaches the ground from {M(near)} to {M(far)} m west of it ({spots} of the metres between)");
+                    ? $"  boss     his reach      from the perch at x {M(perch.X)} m his throw reaches no ground west of it"
+                    : $"  boss     his reach      from the perch at x {M(perch.X)} m, {M(arrival.Y - perch.Y)} m over the wood: his throw reaches the ground from {M(near)} to {M(far)} m west of it ({spots} of the metres between)");
             }
         }
         float playerHp = player.CurrentHP;
@@ -1507,7 +1519,7 @@ public partial class BossFightCheck : Node
         }
         Expect(throws >= 1, "the fight: in 30 s the boss never threw his head");
         Expect(GodotObject.IsInstanceValid(player) && player.CurrentHP < playerHp, "the fight: a player standing still within his reach was never hurt by a head");
-        Expect(maxHeads >= PumpKingBossHeads, $"the fight: at most {maxHeads} of his heads were out at once; a throw of his sends {PumpKingBossHeads}");
+        Expect(maxHeads == PumpKingBossHeads, $"the fight: at most {maxHeads} of his heads were out at once; a throw of his sends {PumpKingBossHeads}");
         float hurt = GodotObject.IsInstanceValid(player) ? playerHp - player.CurrentHP : 0f;
 
         // Climb the arena's real terraces (v0.15 round 2: ramp blocks with a 4 m riser after

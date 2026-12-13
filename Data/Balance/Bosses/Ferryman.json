@@ -24,7 +24,8 @@
     "ultRingPerDamage": 5,
     "decisionSec": 0.15,
     "sizeScale": 1,
-    "gaitScale": 0.8
+    "gaitScale": 0.8,
+    "aggressionScale": 1
   },
   "ba": {
     "_about": "Oar Sweep: a cone in front of him, then a shove.",

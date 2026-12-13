@@ -46,7 +46,10 @@ live in `Migration.md` (see §0 for the delivered prototype).
   match scenes). Remember static checks miss type/API-existence errors — do a real build
   when a toolchain is available (`dotnet build Fableland.csproj`; for map/tile work also the
   headless content check in `Docs/Instructions/40-QA.md` §(2); for bosses, kits, input, hit
-  intake or slopes also the boss check, `res://Scenes/Bosses/BossFightCheck.tscn`; for the
+  intake or slopes also the boss check, `res://Scenes/Bosses/BossFightCheck.tscn`; for a boss's brain or
+  rules, the aggression dial (`Shared/BossAggression.json`, a story's `bosses.aggression`, a boss file's
+  `boss.aggressionScale`) or BOSS PumpKing's throw also the boss aggression check,
+  `res://Scenes/Bosses/BossAggressionCheck.tscn`; for the
   world pool, map generation, saves, the run flow or a shipped map also the run check,
   `res://Scenes/Run/RunWalkCheck.tscn` — it plays real runs and never touches `user://`; for
   Testing, the sandbox run, the run's save and exit doors or a mission's goal marks also the testing check,

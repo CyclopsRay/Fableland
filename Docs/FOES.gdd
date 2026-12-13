@@ -527,7 +527,7 @@ boss follows (§8.2); since **v0.19.3** the Forgotten's is too, BOSS Pixolotl (�
 | `DecisionSeconds` | its brain's reaction time (§8.4) | **0.15 s** | **0.15 s** | **0.15 s** | **0.15 s** |
 | `SizeScale` | its body's size: the whole body grows where it stands (v0.19.1) | **1.5** — 3 m | **1.5** — 3 m | **1.5** — 3 m | **1.5** — 3 m |
 | `GaitScale` | share of its kit's own pace: running, in the air, a soul's flight; not swimming (v0.19.1; one share for every boss since v0.19.2) | **0.8** — 6.4 m/s, his soul 0.8 of its speed | **0.8** — 8 m/s | **0.8** — 5.6 m/s | **0.8** — 5.6 m/s |
-| Its notch (its file, not the row) | one signature turned up | three heads a throw; Soul Form every 10 s (the hero's 14) | Blush every **7 s** (the hero's 10) | RANIBOBER every **10 s** (the hero's 15) | the Eye of Ra every **8 s** (the hero's 12) |
+| Its notch (its file, not the row) | one signature turned up | Soul Form every 10 s (the hero's 14); three heads a throw until v0.22.5, now the hero's one (§8.3) | Blush every **7 s** (the hero's 10) | RANIBOBER every **10 s** (the hero's 15) | the Eye of Ra every **8 s** (the hero's 12) |
 
 **The rule for every realm boss (decided 2026-12-11, the owner's "Yes, as proposed"; TBD #2).**
 *Until v0.19.0 every value was a first-pass placeholder: the owner had postponed boss design —
@@ -600,14 +600,17 @@ so from a perch it reaches a cone ~43° below him (nothing steeper than ~60°) �
 tower, 40 m out onto the climb. *Until v0.15 it rolled, and on his castle's 1:2 slope it ran the
 whole slope at 6 m/s to a player at its foot.*
 
-**His own kit numbers (v0.15 round 2, the owner: "multiple heads shooting at the same time, and
-shorter CD for shift"; round 3: "9 is too small. Make it 20" and "Make it 10s"):** a throw sends
-**three heads, 20° apart** about his aim, and his **Soul Form comes back after 10 s** (the
-protagonist's: 14). **Heads falling together lose force (round 3, the owner):** on any body, a
-hit from another head within **0.5 s** of a head's full hit deals **25 %** (a head's own blast
-after its own contact stays whole; the shove stays whole). The boss check measures both towers
-at a player on the climb: from the tall one the three burst 38 m apart over 1.8 s (only one can
-reach the player); from the short one 2.4 m apart within 0.18 s (the rule bites).
+**One head at a time (v0.22.5, the owner, 2026-12-13: "Pumpking还是一次丢一个南瓜吧，每次丢的时候可以有些许的eps角度"):**
+a throw sends the hero's **one head**, turned off his aim by up to **3°** either way (`brain.aimJitterDeg`), drawn for
+each throw from the fight's own stream, so the same seed throws the same angles (§8.4b). At 6 m a few degrees move a
+burst a few centimetres; from a tower 40 m off, a few metres: a far throw no longer always lands on a player who stands
+still. His **Soul Form comes back after 10 s** (the protagonist's: 14). Between his attacks he rests by the dial (§8.4b).
+The hero's own kit is unchanged: it always threw one head (`ba.heads` 1), and the angle is the boss brain's, not the kit's.
+*Until v0.22.5 (v0.15 round 2, the owner: "multiple heads shooting at the same time, and shorter CD for shift"; round 3:
+"9 is too small. Make it 20" and "Make it 10s") a throw sent **three heads, 20° apart**: from the tall tower they burst
+38 m apart over 1.8 s, from the short one 2.4 m apart within 0.18 s.* **Heads falling together lose force (round 3, the
+owner):** on any body, a hit from another head within **0.5 s** of a head's full hit deals **25 %** (a head's own blast
+after its own contact stays whole; the shove stays whole) — it stays, for two PumpKings or two throws in a row.
 
 His hands and legs are separate rule lists (§8.4), most urgent first:
 
@@ -620,8 +623,9 @@ His hands and legs are separate rule lists (§8.4), most urgent first:
 | hands | **black prison** *(v0.12.19)* | his ring is full and the aim point is within 8 m | opens it (Q) **5 m ahead of the player along the way they move** — they walk into its centre during the 1 s warning; on a player slower than 1 m/s across, on them; at the player's own height (`Realms.gdd` §13) |
 | hands | **soul away** | the player has been in his face — within 3.5 m, about level — for 1.2 s, and Soul Form is ready | Soul Form (Shift): his head bursts in their face (since v0.15), and he leaves, invincible, for the perch farthest from the player |
 | hands | **soul home** *(v0.15 round 2)* | he is more than 7 m below his perch (knocked off a tower) and Soul Form is ready | Soul Form back up to the nearest perch |
-| hands | **bowl** | head on his neck and pumped enough for the range | aims and throws (BA) |
+| hands | **bowl** | head on his neck and pumped enough for the range | aims and throws (BA): one head, a few degrees off his aim (v0.22.5) |
 | hands | **pump up** | not yet pumped enough for the range | Pump Up (E) |
+| hands | **rest** *(v0.22.5, every brain's)* | the dial holds his attacks back (§8.4b) and nothing else wants his hands | nothing: "black prison" and "bowl" wait; "recast", "soul away", "soul home" and "pump up" never do |
 
 - **His ring** (v0.12.19, `Realms.gdd` §13): a boss's ring fills **+10 a second** of the fight and
   **+5 a point of damage** he deals or takes (`BossDef.UltRingPerSecond` / `UltRingPerDamage`,
@@ -702,7 +706,9 @@ they stand. Her arenas are the castle's: the Royal Garden and the Castle Sea Wal
   - On her arenas she first hurts a player standing at the spawn after 4.7 s (the Castle Sea
     Wall, from 39.7 m) and 7.7 s (the Royal Garden, from 47 m, the spawn on a 6 m terrace). In the
     next ten seconds she slashes 7–10 times, blushes and spins twice and throws her seeds once.
-    (At v0.19.0's 2 m and 10 m/s: 3.8 s and 6.6 s; at v0.19.1's 6 m/s: 6.2 s and 10.6 s.)
+    (At v0.19.0's 2 m and 10 m/s: 3.8 s and 6.6 s; at v0.19.1's 6 m/s: 6.2 s and 10.6 s.) *Since v0.22.5 a
+    fight rests by the dial (§8.4b; a debug fight is told as friendship, 0.20): 4.9 s and 7.6 s, both with the
+    Fire Tornado, then in ten seconds one slash, two Blushes and two spins. Her rule probes above run unbound.*
 - **The mirror.** A run begun in the Vanilla Kingdom as Pomegraknight meets her own mirror at the
   capital, and recruits nobody new (§8.6). Until her boss art exists (`// NOTE(art)`) she wears
   BOSS PumpKing's placeholder mark over her head, a small red triangle, so the two read apart.
@@ -772,8 +778,8 @@ opens on the perch farthest from the player (§8.5), high on the terrace.
   - Her ultimate at a player 4.8 m off: called at once; she stands through the 1.5 s cast (0.0 m),
     and its catch deals 12 and winds them back.
   - On the Forgotten City's boss arena she opens 61.3 m from the player, on the terrace, and first
-    hurts a player standing at the spawn after 10.9 s, with a bubble. A player who then runs at her
-    for 8 s is met by a flee, a trap and Sobrecarga.
+    hurts a player standing at the spawn after 10.9 s, with a bubble (12.6 s since v0.22.5, resting by the dial at
+    friendship's 0.20, §8.4b). A player who then runs at her for 8 s is met by a flee, a trap and Sobrecarga.
 - **The mirror.** A run begun in the Forgotten as Pixolotl meets her own mirror at the capital, and
   recruits nobody new (§8.6). Until her boss art exists (`// NOTE(art)`) she wears the red mark every
   hero's boss wears (`BossMark`), over the hover her sprite rides.
@@ -846,7 +852,8 @@ sandstone, two slabs over it, obelisks far behind); she opens on the perch farth
   - Her ring full and a player 12 m off: the gate at once, inside 0.4 s later; her first laser hits the
     player still standing there at 2.1 s for 42 (70 × 0.6); out at 3.4 s, her stars bursting from the white hole.
   - On the Starfield's boss arena she opens 61.3 m from the player and first hurts a player standing at the
-    spawn after 9.3–9.5 s, with a star. A player who then runs at her for 8 s is met by a flee.
+    spawn after 9.3–9.5 s, with a star (9.7 s since v0.22.5, resting by the dial at friendship's 0.20, §8.4b). A
+    player who then runs at her for 8 s is met by a flee.
 - **The mirror.** A run begun in Starland as Cleopastar meets her own mirror at the capital, and recruits
   nobody new (§8.6). Until her boss art exists (`// NOTE(art)`) she wears the red mark every hero's boss
   wears (`BossMark`).
@@ -873,11 +880,144 @@ allow (cooldowns, the magazine, firing segments, state gates all still apply).
   also *commit* for a time, during which nothing in its channel interrupts it.
 - **Reaction time.** The brain decides every `DecisionSeconds` (0.15 s), not every frame,
   and senses the fight only then.
-- **Readable.** With debug mode on, the mission line shows what each channel is doing
-  (`[move:hold perch · act:bowl]`).
+- **Readable.** With debug mode on, the mission line shows what each channel is doing and,
+  since v0.22.5, the boss's setting and its measure (§8.4b):
+  `[move:hold perch · act:rest · 0.20: attacking 13 % · threat 13 % · 17.5 openings/min, 2.6 s (2.4–3.2)]`.
 - **Rule-based is the first driver, not the only one.** Anything that can fill a virtual pad
   can drive a boss — a behaviour tree, a recorded input track, a trained policy — with no
   change to the kit, the mission or the map.
+
+### 8.4b A boss's wish to attack: the measure, the dial, the rest (v0.22.5)
+
+The owner, 2026-12-13:
+
+> 6. BOSS的攻击欲望太强了。比如现在的pumpking，一直在攻击，都没有给人接近的机会。还有Pumpking还是一次丢一个南瓜吧，每次丢的时候可以有些许的eps角度。我们需要一个系统来衡量BOSS的攻击欲望，在不同的难度和等级天数下，应该给不同的AI逻辑。当然 我们之后可以考虑用强化学习，但是现在还是把它当作一个决策模型
+>
+> (A boss's wish to attack is too strong. Today's PumpKing, for one, attacks without pause and gives no chance to get
+> close. PumpKing should throw one pumpkin at a time, each throw with a slight random angle. We need a system that
+> measures a boss's wish to attack; under different difficulties, levels and days it should be given different AI
+> logic. Later we may consider reinforcement learning, but for now treat it as a decision model.)
+
+Three parts: a **measure** that reads a fight, a **dial** that the story, the node and the day set, and a **gate** on
+every brain that makes resting one of its decisions. PumpKing's one head is in §8.3.
+
+**The measure** (`BossAggressionMeter`, one on every brain; read-only numbers for the checks and the debug overlay):
+
+- **Attacking**: an attack or skill in wind-up, active or recovery. A press of an attack (or of its follow-up) counts
+  for at least **0.4 s** (`pressSec`: a kit's blow lands on the press, its clips have no frames yet,
+  `// NOTE(animation)`), and for as long as its rule holds the hands or its kit says the attack is still under way
+  (`BossRule.Busy`: the Black Prison standing, Blush's window and the Fire Tornado, a sun shining, the Duat, the six
+  arms' hits, Māra's tell, swipes and hand).
+- **A shot at the player**: a live shot of the boss's side on the field (anything on the field's tape as a shot, an
+  `IRewindable`: a head, a seed, a bubble, a star, a coin), for at most **2 s** after it is thrown (`shotAimSec`: by
+  then it has landed, or it is a thing left on the field — Pixolotl's bubbles rise after 1.5 s, Cleopastar's stars come
+  to rest).
+- **An opening**: a stretch with neither: when a player can close in. It is counted when it ends, and only once it began
+  after a threat (the stretch before the first attack is not between attacks).
+- **Its numbers**: attack share and threat share of the time watched, attacks a minute, and the openings: how many, how
+  many a minute, mean, shortest, longest, every length.
+
+**The dial.** One **setting**, from 0 (the gentlest a boss is fielded) to 1 (the fiercest), drives every boss's brain:
+
+  setting = (the story's part + the node's part + the day's part) × the boss's own `boss.aggressionScale`, held to [0, 1].
+
+| Part | Where | Values *(mine; the owner's to tune)* |
+|------|-------|--------------------------------------|
+| The run's story (its difficulty, `RunState.StoryRow`) | `Stories/*.json`, `bosses.aggression` — the gentlest's in `Shared/Story.json`; a harder story's number is in its file, never a branch on its id | friendship **0.2** · adventure **0.35** · tribulation **0.5** · catastrophe and annihilation as tribulation until written |
+| The node's level | `Shared/BossAggression.json`, `nodeLevel` | a realm's 4-1 (LV4) **0** · zone 6's gates (LV5) **0.15** · its core (LV6) **0.25** |
+| The day, through the foe level (§2) | `Shared/BossAggression.json`, `dayByFoeLevel` | foe level 1–8: **0 · 0.05 · 0.1 · 0.15 · 0.2 · 0.25 · 0.25 · 0.3** (zone 6 fights at 7 and 8, set by its node) |
+| The boss | its own file, `boss.aggressionScale` | **1** for every boss |
+
+What that gives (the check reads every cell from the files' raw numbers):
+
+| Story | 4-1, days 1–10 | 4-1, from day 41 | a zone-6 gate | zone 6's core |
+|-------|---------------|------------------|---------------|---------------|
+| friendship | **0.20** | 0.45 | 0.60 | 0.75 |
+| adventure | 0.35 | 0.60 | 0.75 | 0.90 |
+| tribulation (catastrophe, annihilation) | 0.50 | 0.75 | 0.90 | 1.00 |
+
+The dial's rows (`dial`) turn the setting into how the brain rests; between two rows the numbers run straight, and a
+burst is rounded down *(mine; the owner's to tune)*:
+
+| Setting | Rest after an attack or a burst | Burst | The same attack again after at least | Starts an attack it could start |
+|---------|-------------------------------|-------|--------------------------------------|---------------------------------|
+| 0 | 3 s | 1 | 3 s | on 25 % of its decisions |
+| **0.2** | **2.4 s** | 1 | 2.4 s | 40 % |
+| 0.5 | 1.4 s | 2 | 1.4 s | 65 % |
+| 1 | 0.4 s | 3 | 0.6 s | 100 % |
+
+- **Rest**: after `burst` attacks the boss starts none until the field has been quiet — no attack of its under way and
+  no shot of its at the player, the measure's own opening — for the rest. A natural pause that long counts as a rest.
+  So at a burst of 1 every opening between two attacks lasts at least the rest.
+- **The same attack again**: a floor on that rule's own cooldown.
+- **Starts**: a chance drawn once a decision, from the fight's own stream (the mission's, from the run's seed: the same
+  seed, the same fight), never `GD.Randf`. When it fails the boss waits that decision, facing the player.
+
+**The brain obeys it** (`BossRestGate`, on every brain's rule set; no boss's rules were rewritten). Every rule has a kind
+(`BossRuleKind`): only an **attack** waits for the dial. A **follow-up** (the second half of an attack already started),
+**defence**, **upkeep** and every **move** never do. A rule of the hands left unmarked is an attack, so a new boss is
+gentle by default. The brain adds the rule **rest** to the hands: their last resort while the dial holds attacks back. It
+presses nothing, and the debug line shows `act:rest`.
+
+| Boss | Attacks (wait) | Follow-ups | Defence | Upkeep |
+|------|----------------|------------|---------|--------|
+| PumpKing (and zone 6's stand-ins) | bowl, black prison | recast | soul away, soul home | pump up |
+| Pomegraknight | slash, blush, seeds, grenade | tornado | — | — |
+| Pixolotl | volley, rewind *(a trap; its escape waits too — she still flees and vaults on foot)*, ult | — | — | overcharge |
+| Cleopastar | star, sun, decree, ult | flare, laser | — | — |
+| The Ferryman, Asura, Māra | every rule of their hands | — | — | — |
+
+A boss at rest still moves, chases, holds its perch, flees and vaults (its legs never wait), still pumps, and still gets
+out of trouble: the check sends a resting PumpKing off in Soul Form by standing in his face. *Since v0.22.5 the zone-6
+melee rules (the oar sweep, the six-arm flurry, the claw rakes) also ask the kit's magazine first: they used to press
+every 0.2–0.3 s while the kit refused all but one press in 1.1–1.4 s, and a refused press would have spent the dial's
+burst on nothing.*
+
+**Measured** (`BossAggressionCheck`, foe level 1, on the flat, a player standing in the boss's reach who takes every hit;
+the ring kept empty, so no ultimate; 24 s each; at the start values, mine). Openings are mean (shortest–longest); a
+fight's own signature (the Styx Tide, Māra's wheel) is the mission's, not the brain's, and the dial does not hold it back:
+
+| Boss, the player at | At 0.2 (friendship's 4-1, days 1–10) | At 1 | Unbound (no dial: the rules' own pace) |
+|---------------------|----------------------------------------|------|----------------------------------|
+| PumpKing, 4 m | attacking 13 %, 17.5 attacks a minute; openings 2.6 s (2.4–3.2) | 22 %; 1.4 s | 22 %; 1.4 s |
+| Pomegraknight, 3 m | 36 % (Blush's window counts); 2.8 s (2.4–3.3) | 72 %; 0.3 s | 86 %; 0.3 s |
+| Pixolotl, 7 m | 8 % (threat 42 %: her bubbles); 2.6 s (2.4–2.9) | 15 %; 6.8 s (her pool runs dry) | 14 %; 7.1 s |
+| Cleopastar, 12 m | 26 %; 2.8 s (2.5–3.7) | 58 %; 0.7 s | 58 %; 0.7 s |
+| The Ferryman, 3 m | 12 %; 2.7 s (2.4–3.4) | 27 %; 1.1 s | 27 %; 1.1 s |
+| Asura of Wrath, 2.5 m | 12 %; 2.7 s (2.4–3.2) | 35 %; 0.8 s | 35 %; 0.8 s |
+| Māra, 3 m | 16 %; 2.8 s (2.5–3.3) | 33 %; 1.0 s | 34 %; 1.0 s |
+
+At the top the kits' own limits bind (PumpKing's head reloads 1.5 s after it bursts; Pixolotl waits for her bubbles), so
+the top and unbound often read the same. The figures move by a point or a tenth from run to run (a brain decides on
+process frames). **BOSS PumpKing at his 4-1, by story** (a player 4 m off; 45 s each; the
+start values that give these are mine, the owner's to tune):
+
+| Story | Days 1–10 | From day 41 |
+|-------|-----------|-------------|
+| friendship | setting 0.20: attacking 13 %, 19 attacks a minute; openings 2.6 s (2.4–3.1) | 0.45: 19 %, 28 a minute; 1.7 s (1.6–2.1) |
+| adventure | 0.35: 16 %, 24 a minute; 2.1 s (1.9–2.4) | 0.60: 21 %, 32 a minute; 1.5 s (1.4–1.9) |
+| tribulation (catastrophe, annihilation) | 0.50: 20 %, 31 a minute; 1.5 s (1.4–1.9) | 0.75: 21 %, 32 a minute; 1.5 s (1.4–1.7) |
+
+With his ring live at friendship's 4-1 the Black Prison comes twice in 45 s against a player who takes every head (+5 a
+point fills it fast): attacking 30 %, the openings still 2.6 s (2.4–3.1). **The start values' test**: at friendship's 4-1
+in the first ten days, a player who sets off at him 12 m away the moment his head bursts is in his face after 1.0 s;
+his next attack comes 2.9 s after the burst. Before v0.22.5 he threw as fast as his reload let him (the pace of the
+"unbound" column: openings of 1.4 s), three heads 20° apart, and their bursts covered a stretch of the climb at once.
+
+**A learned policy later** (the owner's "强化学习"). The brain drives a virtual pad and the rule set is its first driver
+(§8.4): a policy would replace `BossRuleSet.Decide` inside `BossBrain`. Its observation is what the rules read today
+(`BossSenses`, and the kit's own state: cooldowns, the magazine, what is in the air); its action, every
+`DecisionSeconds`, the pad's buttons and its aim. It would be **scored on the measure**: the meter's attack share and
+openings held to the band its setting asks for (at a burst of 1, no opening shorter than the rest; an attack share no
+higher than the rule set's at that setting), with damage dealt and taken, less every press the kit refuses. The gate
+can stay as a guard rail: it only ever holds an attack back, so a policy can be trained inside the dial, or unbound and
+scored against it.
+
+**My choices (the owner's to change)**: every number above; that the story, the node and the day add (rather than
+multiply); a press counted as 0.4 s and a shot as 2 s; Blush's window counted as attacking (her next swing is the
+tornado); Pixolotl's RANIBOBER an attack, its escape included; the start share drawn per decision rather than a fixed
+hesitation; a debug fight (no run) told as friendship unless `GameManager.DebugStory` says otherwise; the boss check's
+rule probes run unbound (they test what each rule does, not how often).
 
 ### 8.5 Boss arenas
 

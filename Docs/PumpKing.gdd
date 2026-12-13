@@ -399,7 +399,8 @@ from damage he takes, as any boss's. The boss check already proves the kit works
 
 **v0.15 changes his fight** (`FOES.gdd` §8.3): his head bursts where it first lands, so it no
 longer runs a slope; his "detonate" and "call back" rules went with the roll. **Round 2 (the
-owner):** he throws **three heads at once**, 20° apart (round 3; 9° in round 2), and a second
+owner):** he throws **three heads at once**, 20° apart (round 3; 9° in round 2) — *since v0.22.5 one head at a time, a
+few degrees off his aim, and he rests between attacks by the dial (`FOES.gdd` §8.3, §8.4b)* — and a second
 head's hit within 0.5 s of another's full hit deals 25 %; his Soul Form comes back after **10 s**
 (the protagonist's is 14); and his castle stands on a steeper, higher hill with **two towers**
 whose tops he travels between in Soul Form. Height is what carries a head far now (it falls at
@@ -659,6 +660,15 @@ when the magazine is full.
 ---
 
 ## Decisions log
+
+- **(v0.22.5) The owner (2026-12-13):** "BOSS的攻击欲望太强了。比如现在的pumpking，一直在攻击，都没有给人接近的机会。
+  还有Pumpking还是一次丢一个南瓜吧，每次丢的时候可以有些许的eps角度" — the BOSS throws **one head at a time** (his file's
+  volley patch removed: he throws the hero's `ba`, one head), each throw turned off his aim by up to **3°** either way
+  (`brain.aimJitterDeg`), drawn from the fight's own stream; and every boss rests between attacks by a dial the story,
+  the node and the day set (`FOES.gdd` §8.4b). **The hero's kit is unchanged**: it always threw one head, the volley
+  was the boss's alone, and the angle is the boss brain's aim, not the kit's (a player aims with the mouse).
+  Decided here (the owner's to change): 3°, uniform; drawn once a throw, so the n-th throw of a fight is the n-th
+  number of its seed.
 
 - **(v0.15 round 3) The owner (2026-12-03):** the boss's Shift cooldown **10 s** ("Make it 10s");
   his volley **20° apart** ("9 is too small. Make it 20"); **heads falling together lose force**

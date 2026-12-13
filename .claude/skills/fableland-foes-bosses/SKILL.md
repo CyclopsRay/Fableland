@@ -19,6 +19,37 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### A boss's wish to attack: the measure, the dial, the rest — five caveats (v0.22.5, the `boss` agent of the `game-start` session; `Docs/FOES.gdd` §8.4b)
+
+1. **A rule set with cooldowns alone has no rest in it.** *Symptom (the owner, 2026-12-13):* "BOSS的攻击欲望太强了。比如现在的
+   pumpking，一直在攻击，都没有给人接近的机会" — bosses attack too eagerly; PumpKing attacks all the time and leaves no chance
+   to come near. His openings were 1.4 s, the pace of his reload, with three heads a throw. *Rule:* resting is a decision
+   of every boss: each brain has a dial (`BossDial`, from the story, the node and the day times the boss file's
+   `boss.aggressionScale`) and one gate on its rule set (`BossRestGate`) that holds back rules of kind `Attack` and
+   nothing else: follow-ups, defence, upkeep and movement never wait. Tag a new rule's kind (`BossRuleKind`), give a rule
+   whose attack outlives it a `Busy`, and read the result on the measure (`BossAggressionMeter`: attack share, attacks a
+   minute, openings), which `BossAggressionCheck` holds to the dial. *Why:* a rule fires whenever its condition holds and
+   its cooldown is over, so the pace was whatever the kit's reloads allowed; nothing in the brain said "wait".
+2. **A rule that presses what the kit refuses spends the dial on nothing** (`fableland-foes-bosses`). *Symptom:* the
+   Ferryman unbound read "attacking 99 %, 177 attacks a minute": his oar rule pressed every 0.3 s, his magazine let one
+   press through in 1.4 s, and every refused press counted. Under the gate each would have spent one of the burst and
+   rested him without a swing. *Rule:* an attack rule's condition holds only when the kit would act (ask the magazine,
+   `Ammo.CanUse`, or the skill's cooldown), as the realm bosses' rules do. *Why:* a kit that refuses a press says
+   nothing; the scheduler counts the rule as started (the v0.21.4 refusal-window caveat, one layer up).
+3. **A rule the brain adds before its boss's rules must not change the order the channels decide in**
+   (`fableland-foes-bosses`, designed in). Channels decide in the order their first rules were added — legs first, and
+   leg rules lean on it (v0.19.3) — and the brain adds `rest` in `Attach`, before `BuildRules`. A `Rest` rule therefore
+   registers no channel, and is picked only after every other rule of its channel.
+4. **A follow-up must be covered by its first half's `Busy`** (designed in). A rest that began between Blush and the
+   tornado would outlast Blush's 3 s window and lose the spin; between the prison and its recast, the prison's hold.
+   Every follow-up's parent counts as attacking until the follow-up has had its moment.
+5. **Every `Busy` must end on its own, or the rest never begins** (`fableland-foes-bosses`, designed in). A boss rests
+   once the field has been quiet for its rest; an attack window stays open while its rule's `Busy` holds. A `Busy`
+   that could stay true (a reference never cleared) would keep the field "under attack" for good: the burst never ends
+   and the boss never attacks again. Each shipped `Busy` reads a state that times out (the prison's `Over`, the
+   tornado's window and spin, the sun's `Phase.Over`, the Duat's ride, the flurry's queue, Māra's tell, swipes and
+   hand nodes); a shot counts for at most `shotAimSec`. The aggression check would show a stuck one as attacking ~100 %.
+
 ### Foes of slightly different speed and size — three caveats (v0.22.4, the `feel` agent of the `game-start` session; `Docs/FOES.gdd` §2a)
 
 1. **`fableland-foes-bosses`, v0.22.4 — a new per-foe random property draws from a stream nobody else reads, keyed by the

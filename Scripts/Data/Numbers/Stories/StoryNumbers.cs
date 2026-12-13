@@ -22,7 +22,29 @@ public sealed class StoryNumbers : BalanceFile, IValidated
     /// <summary>What the ship a run starts on gives.</summary>
     public required ShipNumbers Ship { get; init; }
 
-    public IEnumerable<string> Validate() => Ship.Validate();
+    /// <summary>How the run's bosses fight (FOES.gdd §8.4b).</summary>
+    public required StoryBossNumbers Bosses { get; init; }
+
+    public IEnumerable<string> Validate()
+    {
+        foreach (string problem in Ship.Validate()) yield return problem;
+        foreach (string problem in Bosses.Validate()) yield return problem;
+    }
+}
+
+/// <summary>
+/// How the run's bosses fight (<c>bosses</c>; FOES.gdd §8.4b): the story's part of a boss's wish to attack.
+/// <see cref="BossAggression"/> adds the node's and the day's parts (<c>Shared/BossAggression.json</c>).
+/// </summary>
+public sealed class StoryBossNumbers : IValidated
+{
+    /// <summary>The story's part of the setting, 0 to 1 (the gentlest story's is the lowest).</summary>
+    public required float Aggression { get; init; }
+
+    public IEnumerable<string> Validate()
+    {
+        if (Aggression < 0f || Aggression > 1f) yield return $"bosses.aggression {Aggression} must be within [0, 1]";
+    }
 }
 
 /// <summary>

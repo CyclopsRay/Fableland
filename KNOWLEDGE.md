@@ -111,6 +111,10 @@ kit be worn by the player or fought as a BOSS:
   `AimPoint(this)`) — never `Input`, never `GetGlobalMousePosition()`. The player's is
   `PlayerControls`; a boss brain fills a `VirtualPad`. The base class obeys it too:
   swimming's Up and Down are `ControlAction.MoveUp` / `MoveDown` (v0.11.1).
+- A boss rests between attacks (v0.22.5, `Docs/FOES.gdd` §8.4b): every brain has a dial (story, node and day;
+  `Shared/BossAggression.json`) and one gate that holds back only rules of kind `Attack`. A new boss rule states
+  its kind, an attack that outlives its rule has a `Busy`, and an attack rule's condition is true only when the
+  kit would act (a refused press spends the dial's burst on nothing).
 
 **Slopes** (v0.10.11) — ground can be a ramp (`RealmTiles.Slope`, `MapCreation.gdd` §2.2b).
 Bodies stay on one because `FloorSnapLength` is `Units.FloorSnapPx` (12 px) for fighters and

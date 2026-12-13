@@ -3,6 +3,7 @@ namespace Fableland.Bosses;
 using System;
 using System.Collections.Generic;
 using Godot;
+using Fableland.Data;
 
 /// <summary>
 /// One rule of a rule-based boss brain (FOES.gdd §8.4): "when this is true, do that".
@@ -47,6 +48,20 @@ public sealed class BossRule
     /// <summary>Optional early end of a commitment.</summary>
     public Func<bool> Done { get; init; }
 
+    /// <summary>What the rule is to the dial and the measure (FOES.gdd §8.4b): only an attack waits for the dial.
+    /// Left unset, a rule of the hands is an attack and any other a move.</summary>
+    public BossRuleKind Kind
+    {
+        get => _kind != BossRuleKind.Auto ? _kind : Channel == BossBrain.Act ? BossRuleKind.Attack : BossRuleKind.Move;
+        init => _kind = value;
+    }
+
+    private readonly BossRuleKind _kind = BossRuleKind.Auto;
+
+    /// <summary>Optional, for the measure: the attack it started is still under way though its rule has let go
+    /// (the Black Prison standing, the Fire Tornado spinning).</summary>
+    public Func<bool> Busy { get; init; }
+
     internal float CooldownLeft;
     internal float CommitLeft;
 
@@ -67,12 +82,23 @@ public sealed class BossRuleSet
 
     public IReadOnlyList<BossRule> Rules => _rules;
 
-    /// <summary>Appends a rule. Order is priority within its channel.</summary>
+    /// <summary>Asked before a rule starts (FOES.gdd §8.4b): the dial's gate, which holds attacks back. Null: the
+    /// rule set's own pace. A rule that already holds its channel (held buttons, a commitment) is never asked.</summary>
+    public IBossRuleGate Gate { get; set; }
+
+    /// <summary>Raised as a rule starts, before its <see cref="BossRule.OnStart"/>: the gate counts its burst, the
+    /// measure opens its window.</summary>
+    public event Action<BossRule> RuleStarted;
+
+    /// <summary>Appends a rule. Order is priority within its channel; a <see cref="BossRuleKind.Rest"/> rule is
+    /// its channel's last resort, wherever it was added.</summary>
     public BossRuleSet Add(BossRule rule)
     {
         if (rule == null) return this;
         _rules.Add(rule);
-        if (!_channels.Contains(rule.Channel)) _channels.Add(rule.Channel);
+        // Channels decide in the order their first rules were added — the legs before the hands, which a leg rule
+        // may lean on (v0.19.3) — and a rest, added by the brain before any rule of its boss, does not count.
+        if (rule.Kind != BossRuleKind.Rest && !_channels.Contains(rule.Channel)) _channels.Add(rule.Channel);
         return this;
     }
 
@@ -83,6 +109,7 @@ public sealed class BossRuleSet
     /// <summary>One decision; <paramref name="dt"/> is the time since the last one.</summary>
     public void Decide(float dt)
     {
+        Gate?.BeginDecision();
         foreach (BossRule rule in _rules)
             if (rule.CooldownLeft > 0f) rule.CooldownLeft = Math.Max(0f, rule.CooldownLeft - dt);
 
@@ -99,16 +126,8 @@ public sealed class BossRuleSet
                 }
             }
 
-            BossRule next = null;
-            foreach (BossRule rule in _rules)
-            {
-                if (rule.Channel != channel) continue;
-                bool continuing = rule == current && rule.Each != null;
-                if (!continuing && rule.CooldownLeft > 0f) continue;
-                if (!rule.When()) continue;
-                next = rule;
-                break;
-            }
+            // The channel's rules in order, a rest after all of them: first true, off cooldown, and let by the gate.
+            BossRule next = Pick(channel, current, rest: false) ?? Pick(channel, current, rest: true);
 
             _holding[channel] = next;
             if (next == null) continue;
@@ -116,13 +135,28 @@ public sealed class BossRuleSet
             bool started = !(next == current && next.Each != null);
             if (started)
             {
-                next.CooldownLeft = next.Cooldown;
+                next.CooldownLeft = Gate != null ? Math.Max(next.Cooldown, Gate.CooldownFloor(next)) : next.Cooldown;
                 next.CommitLeft = next.Commit;
                 next.Starts++;
+                RuleStarted?.Invoke(next);
                 next.OnStart?.Invoke();
             }
             next.Each?.Invoke();
         }
+    }
+
+    private BossRule Pick(string channel, BossRule current, bool rest)
+    {
+        foreach (BossRule rule in _rules)
+        {
+            if (rule.Channel != channel || (rule.Kind == BossRuleKind.Rest) != rest) continue;
+            bool continuing = rule == current && rule.Each != null;
+            if (!continuing && rule.CooldownLeft > 0f) continue;
+            if (!rule.When()) continue;
+            if (!continuing && Gate != null && !Gate.MayStart(rule)) continue;
+            return rule;
+        }
+        return null;
     }
 
     /// <summary>"move:hold perch · act:bowl" — what the brain is doing, for the debug HUD.</summary>
@@ -264,7 +298,11 @@ public sealed class BossSenses
 ///
 /// This class is the seam for other kinds of AI: anything that can fill a VirtualPad can
 /// drive a boss (a behaviour tree, a recorded input track, a trained policy). The rule set
-/// is simply the first driver (FOES.gdd §8.4).
+/// is simply the first driver (FOES.gdd §8.4). Since v0.22.5 it also owns the boss's wish
+/// to attack (FOES.gdd §8.4b): the dial its fight gives it (<see cref="Dial"/>), the gate
+/// that makes resting a decision of every boss (<see cref="Gate"/>, and the hands' last
+/// resort, the rule "rest"), and the measure a fight is read by (<see cref="Meter"/>) — on
+/// which a learned policy put in the rule set's place would be scored.
 /// </summary>
 public partial class BossBrain : Node
 {
@@ -273,6 +311,9 @@ public partial class BossBrain : Node
 
     /// <summary>Channel of rules that fight: attack and the skills.</summary>
     public const string Act = "act";
+
+    /// <summary>The name of the rule that rests: the hands' last resort while the dial holds attacks back.</summary>
+    public const string RestRule = "rest";
 
     public VirtualPad Pad { get; } = new();
     public BossRuleSet Rules { get; } = new();
@@ -286,11 +327,42 @@ public partial class BossBrain : Node
 
     public bool Awake { get; private set; } = true;
 
+    /// <summary>The dial in force: how this boss rests between attacks (FOES.gdd §8.4b).</summary>
+    public BossDial Dial => Gate.Dial;
+
+    /// <summary>The dial's gate on its rule set: holds attacks back, nothing else.</summary>
+    public BossRestGate Gate { get; private set; }
+
+    /// <summary>The measure of its wish to attack, as the fight shows it: read-only numbers for the checks and the
+    /// debug overlay.</summary>
+    public BossAggressionMeter Meter { get; } = new();
+
+    /// <summary>The fight's stream (the mission's, from the run's seed): every draw the brain makes comes from it.</summary>
+    public Fableland.Map.DetRandom Rng { get; private set; }
+
+    /// <summary>An independent stream of the fight's for one purpose (BOSS PumpKing's aim): drawing from one never
+    /// shifts another's.</summary>
+    public Fableland.Map.DetRandom Stream(string tag) => Rng.Sub(tag);
+
     private CharacterController _body;
     private float _sinceDecision = float.MaxValue;   // decide on the first frame
+    private readonly BossShotWatch _shots = new();
+    private float _pressSec;
 
-    /// <summary>Creates a brain, hands its pad to <paramref name="body"/> and parents it there.</summary>
-    public static BossBrain Attach(CharacterController body, float decisionSeconds)
+    /// <summary>Creates the brain a fielded boss fights with: its reaction time from its row, its dial from what
+    /// the fight says (<paramref name="arena"/>: the run's story and the node's level; a check's own dial) and
+    /// the day's foe level, and the fight's stream.</summary>
+    public static BossBrain Attach(CharacterController body, BossDef def, int foeLevel, BossArena arena)
+    {
+        BossDial dial = arena?.Dial ?? BossAggression.For(def, foeLevel, arena?.Story, arena?.NodeLevel ?? 0);
+        var rng = arena?.Rng ?? new Fableland.Map.DetRandom("boss:" + (def?.Id ?? body.Name.ToString()));
+        return Attach(body, def?.DecisionSeconds ?? 0.15f, dial, rng);
+    }
+
+    /// <summary>Creates a brain, hands its pad to <paramref name="body"/> and parents it there. With no dial it
+    /// keeps the rule set's own pace (<see cref="BossAggression.Unbound"/>).</summary>
+    public static BossBrain Attach(CharacterController body, float decisionSeconds, BossDial dial = null,
+        Fableland.Map.DetRandom rng = null)
     {
         var brain = new BossBrain
         {
@@ -301,10 +373,37 @@ public partial class BossBrain : Node
             ProcessPriority = -100,
             ProcessPhysicsPriority = -100,
         };
+        brain.Rng = rng ?? new Fableland.Map.DetRandom("boss:" + body.Name.ToString());
+        brain.Gate = new BossRestGate(dial ?? BossAggression.Unbound, brain.Rng.Sub("ready"));
+        brain._pressSec = BossAggression.PressSec;
+        brain.Rules.Gate = brain.Gate;
+        brain.Rules.RuleStarted += brain.OnRuleStarted;
+        // Resting is a decision of every boss: the hands' last resort while the dial holds attacks back. It
+        // presses nothing; moving and defending itself go on in the rules above it.
+        brain.Rules.Add(new BossRule(Act, RestRule, () => brain.Gate.Resting) { Each = static () => { }, Kind = BossRuleKind.Rest });
         body.UseControls(brain.Pad);
         body.AddChild(brain);
         return brain;
     }
+
+    /// <summary>Another dial from now on (a check's; a fight keeps the one it began with).</summary>
+    public void UseDial(BossDial dial) => Gate.Use(dial ?? BossAggression.Unbound);
+
+    private void OnRuleStarted(BossRule rule)
+    {
+        Gate.Started(rule);
+        Meter.Pressed(rule, _pressSec);
+    }
+
+    public override void _EnterTree()
+    {
+        GetTree().NodeAdded += OnNodeAdded;
+        _shots.WatchTree(GetTree().Root);   // what is on the field already (a pool warmed before the fight)
+    }
+
+    public override void _ExitTree() => GetTree().NodeAdded -= OnNodeAdded;
+
+    private void OnNodeAdded(Node node) => _shots.Watch(node);
 
     public override void _Process(double delta)
     {
@@ -323,7 +422,17 @@ public partial class BossBrain : Node
         Pad.StepProcess();
     }
 
-    public override void _PhysicsProcess(double delta) => Pad.StepPhysics();
+    public override void _PhysicsProcess(double delta)
+    {
+        // The measure and the gate's clock, in game time: one physics tick at a time.
+        if (Awake && _body != null && !_body.IsDefeated)
+        {
+            float dt = (float)delta;
+            Meter.Tick(dt, Rules, _shots.Count(dt, _body.Side, Dial.ShotAimSec));
+            Gate.Tick(dt, Meter.Open);
+        }
+        Pad.StepPhysics();
+    }
 
     /// <summary>The fight is over: let go of everything and stop deciding.</summary>
     public void Sleep()
@@ -332,5 +441,8 @@ public partial class BossBrain : Node
         Pad.ReleaseAll();
     }
 
-    public string Describe() => Awake ? Rules.Describe() : "asleep";
+    /// <summary>"move:hold perch · act:rest · 0.20: attacking 12 % · …" — the debug overlay's line.</summary>
+    public string Describe() => Awake
+        ? $"{Rules.Describe()} · {(Dial.Unbound ? "unbound" : Dial.Setting.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))}: {Meter.Line}"
+        : "asleep";
 }

@@ -6,5 +6,9 @@
   "ship": {
     "chestChoices": 1,
     "freeEnchants": 0
+  },
+  "bosses": {
+    "aggression": 0.5,
+    "_aggressionNote": "its bosses rest less again, and may strike twice before they rest (FOES.gdd §8.4b; mine, the owner's to tune)"
   }
 }

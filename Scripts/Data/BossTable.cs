@@ -85,6 +85,9 @@ public sealed class BossDef
     public float SizeScale => Numbers.SizeScale;
     public float GaitScale => Numbers.GaitScale;
 
+    /// <summary>× the setting its story, node and day give its wish to attack (FOES.gdd §8.4b).</summary>
+    public float AggressionScale => Numbers.AggressionScale;
+
     /// <summary>Realm boss, or a zone-6 mini-boss / final boss (Docs/Zone6.gdd).</summary>
     public BossRole Role { get; init; } = BossRole.Realm;
 

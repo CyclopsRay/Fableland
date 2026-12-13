@@ -18,14 +18,17 @@ using Fableland.Data;
 ///   legs   soul flight   — in Soul Form: fly to the perch he chose
 ///          close in      — his ring is full but where he'd aim is past his cast range: walk to it
 ///          hold perch    — otherwise: walk (and jump) back to his perch, face the player
-///   hands  recast        — his Black Prison has formed: the second phase, at once
+///   hands  recast        — his Black Prison has formed: the second phase, at once (a follow-up)
 ///          black prison  — his ring is full: open it 5 m ahead of where the player is moving
 ///                          (Realms.gdd §13), so they walk into its centre during the warning
 ///          soul away     — the player has been in his face too long: Soul Form (his head
-///                          bursts in their face, v0.15), new perch
-///          soul home     — knocked far below his perch (a tower's top): Soul Form back up
-///          bowl          — head on his neck and pumped enough for the range: throw it
-///          pump up       — pump toward the shell the range calls for
+///                          bursts in their face, v0.15), new perch (defence)
+///          soul home     — knocked far below his perch (a tower's top): Soul Form back up (defence)
+///          bowl          — head on his neck and pumped enough for the range: throw it, one head,
+///                          a few degrees off his aim (v0.22.5, the owner: "一次丢一个南瓜")
+///          pump up       — pump toward the shell the range calls for (upkeep)
+///          rest          — the brain's own, for every boss: while the dial holds attacks back
+///                          (FOES.gdd §8.4b) — "black prison" and "bowl" wait; the rest go on
 ///
 /// He holds the high ground and lobs downhill. Since v0.15 his head bursts where it first
 /// lands (it no longer rolls the slope), so the climb toward him is where it hurts; the
@@ -43,11 +46,13 @@ public partial class BossPumpKing : PumpKing, IBossFighter
     /// <summary>His file's, for code with no BOSS PumpKing at hand (the checks).</summary>
     private static BossPumpKingNumbers File => Balance.Load<BossPumpKingNumbers>(BossTable.PumpKing.NumbersPath);
 
-    /// <summary>One throw's heads and their spread (his file's `ba`), and Soul Form's cooldown
-    /// (`skill1`): the owner's round-3 numbers, for checks.</summary>
+    /// <summary>One throw's heads and their spread (his file's `ba`: the hero's, one head, since v0.22.5), and
+    /// Soul Form's cooldown (`skill1`): for checks.</summary>
     public static int BossHeadsPerThrow => File.Ba.Heads;
     public static float BossHeadSpreadDegrees => File.Ba.SpreadDeg;
     public static float BossSoulCooldownSeconds => File.Skill1.CooldownSec;
+    /// <summary>How far off his aim a throw may go, either way (`brain.aimJitterDeg`). For checks.</summary>
+    public static float AimJitterDegrees => File.Brain.AimJitterDeg;
 
     // ── His brain's thresholds: his file's `brain` (FOES.gdd §8.3). For checks: ──
     public static float HomeBelowM => File.Brain.HomeBelowM;
@@ -60,6 +65,17 @@ public partial class BossPumpKing : PumpKing, IBossFighter
 
     private int _perch;                // index of the perch he is holding / heading for
     private float _pressure;           // seconds the player has been in his face
+    private Fableland.Map.DetRandom _aim;   // the fight's stream for his throws' angles (never GD.Randf)
+    private readonly System.Collections.Generic.List<float> _aimJitters = new();
+
+    /// <summary>Every throw's angle off his aim, in degrees, in order (positive: turned clockwise on the screen) —
+    /// for checks. A throw draws exactly one number from his own stream, so the n-th throw of a fight is the n-th
+    /// number of its seed, whenever it comes.</summary>
+    public System.Collections.Generic.IReadOnlyList<float> AimJitters => _aimJitters;
+
+    /// <summary>His last throw: where his aim pointed, and where he threw (the pad's aim) — for checks.</summary>
+    public Vector2 LastAimed { get; private set; }
+    public Vector2 LastThrown { get; private set; }
 
     // ── The boss mark ─────────────────────────────────────────────────────────
 
@@ -102,8 +118,10 @@ public partial class BossPumpKing : PumpKing, IBossFighter
 
         _arena = arena;
         _perch = arena.HomeIndex;
-        _brain = BossBrain.Attach(this, def.DecisionSeconds);
+        // His brain, its dial from the fight (the story, the node, the day: FOES.gdd §8.4b), its stream the fight's.
+        _brain = BossBrain.Attach(this, def, foeLevel, arena);
         _brain.Sense = Sense;
+        _aim = _brain.Stream("pumpking.aim");
         BuildRules(_brain.Rules);
     }
 
@@ -146,6 +164,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
         {
             OnStart = () => pad.Tap(ControlAction.Ult),
             Cooldown = Brain.RuleCooldowns.RecastSec,
+            Kind = BossRuleKind.FollowUp,     // the prison's second half: its first chose the moment
         });
         rules.Add(new BossRule(BossBrain.Act, "black prison", () => UltReady && _senses.HasTarget && PrisonAimInReach())
         {
@@ -155,6 +174,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
                 pad.Tap(ControlAction.Ult);
             },
             Cooldown = Brain.RuleCooldowns.BlackPrisonSec,
+            Busy = () => Prison != null,      // its warning and its hold are the attack
         });
         rules.Add(new BossRule(BossBrain.Act, "soul away",
             () => SoulReady && _pressure >= Brain.PressureSec && _arena.Perches.Count > 1)
@@ -169,6 +189,7 @@ public partial class BossPumpKing : PumpKing, IBossFighter
                 pad.Tap(ControlAction.Skill1);
             },
             Cooldown = Brain.RuleCooldowns.SoulAwaySec,
+            Kind = BossRuleKind.Defence,      // away from a player in his face: never held back by the dial
         });
         rules.Add(new BossRule(BossBrain.Act, "soul home",
             () => SoulReady && _senses.OnFloor && PerchPoint.Y < GlobalPosition.Y - Units.Px(Brain.HomeBelowM))
@@ -180,21 +201,39 @@ public partial class BossPumpKing : PumpKing, IBossFighter
                 pad.Tap(ControlAction.Skill1);
             },
             Cooldown = Brain.RuleCooldowns.SoulHomeSec,
+            Kind = BossRuleKind.Defence,      // back to his ground
         });
         rules.Add(new BossRule(BossBrain.Act, "bowl", () => HeadReady && _senses.HasTarget && PumpStacks >= WantedPumps())
         {
-            OnStart = () =>
-            {
-                pad.Aim = GlobalPosition + ThrowDirection() * Units.Px(4f);
-                pad.Tap(ControlAction.Attack);
-            },
+            OnStart = Bowl,
             Cooldown = Brain.RuleCooldowns.BowlSec,
         });
         rules.Add(new BossRule(BossBrain.Act, "pump up", () => PumpReady && _senses.HasTarget && PumpStacks < WantedPumps())
         {
             OnStart = () => pad.Tap(ControlAction.Skill2),
             Cooldown = PumpInnerCD + Brain.RuleCooldowns.PumpSlackSec,
+            Kind = BossRuleKind.Upkeep,       // a shell for the next throw: he may pump while he rests
         });
+    }
+
+    /// <summary>
+    /// One head at a time (the owner, 2026-12-13: "Pumpking还是一次丢一个南瓜吧，每次丢的时候可以有些许的eps角度";
+    /// until v0.22.5 three, 20° apart): his aim, turned by a few degrees drawn from the fight's own stream — up to
+    /// <c>brain.aimJitterDeg</c> either way, the same throws for the same seed. The kit throws where the pad aims,
+    /// inside its firing segments. At 6 m a few degrees move the burst a few centimetres; from a tower 40 m off, a
+    /// few metres: he no longer lands every far throw on a player who stands still.
+    /// </summary>
+    private void Bowl()
+    {
+        VirtualPad pad = _brain.Pad;
+        Vector2 aimed = ThrowDirection();
+        float jitter = (float)(_aim.NextDouble() * 2.0 - 1.0) * Brain.AimJitterDeg;
+        Vector2 thrown = aimed.Rotated(Mathf.DegToRad(jitter));
+        _aimJitters.Add(jitter);
+        LastAimed = aimed;
+        LastThrown = thrown;
+        pad.Aim = GlobalPosition + thrown * Units.Px(4f);
+        pad.Tap(ControlAction.Attack);
     }
 
     /// <summary>

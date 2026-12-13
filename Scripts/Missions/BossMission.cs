@@ -121,7 +121,14 @@ public sealed class BossMission : Mission
         _arena.Entities.AddChild(body);                       // _Ready runs here
         body.GlobalPosition = perches[home];
         body.SetSpawnPoint(perches[home]);                    // _Ready latched the scene origin
-        fighter.BeginFight(_def, _arena.FoeLevel, new BossArena(perches, home));   // AFTER AddChild (caveat)
+        // AFTER AddChild (caveat). What its brain's wish to attack reads (FOES.gdd §8.4b): the run's story, this
+        // node's level and the day's foe level, and a stream of the fight's own from the run's seed (T00 rule 5).
+        fighter.BeginFight(_def, _arena.FoeLevel, new BossArena(perches, home)
+        {
+            Story = _arena.Story,
+            NodeLevel = _nodeLevel,
+            Rng = _rng.Sub("brain:" + _def.Id),
+        });
 
         _boss = body;
         _fighter = fighter;

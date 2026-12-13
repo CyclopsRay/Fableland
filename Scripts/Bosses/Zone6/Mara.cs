@@ -847,7 +847,8 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
         });
 
         // hands: the realm decides first — in the gods' realm he holds the throne
-        rules.Add(new BossRule(BossBrain.Act, "throne: claw rake", () => _realm == WheelRealm.Gods && CanStart && TargetMetres <= N.Ba.RangeM)
+        // The claws only when the kit would rake (v0.22.5): a refused press spends the dial's burst on nothing.
+        rules.Add(new BossRule(BossBrain.Act, "throne: claw rake", () => _realm == WheelRealm.Gods && CanStart && TargetMetres <= N.Ba.RangeM && Ammo != null && Ammo.CanUse)
         {
             OnStart = () =>
             {
@@ -855,6 +856,7 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
                 pad.Tap(ControlAction.Attack);
             },
             Cooldown = N.Brain.ThroneClawRepeatSec,
+            Busy = () => _tell != TellKind.None || _swipes.Count > 0,   // his tell and his swipes are the attack (FOES.gdd §8.4b)
         });
         rules.Add(new BossRule(BossBrain.Act, "noose of craving",
             () => _realm != WheelRealm.Gods && CanStart && _nooseCd <= 0f && TargetMetres >= N.Brain.NooseBeyondM && TargetMetres <= N.Skill1.ReachM)
@@ -865,8 +867,9 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
                 pad.Tap(ControlAction.Skill1);
             },
             Cooldown = N.Brain.NooseRepeatSec,
+            Busy = () => _tell != TellKind.None || _swipes.Count > 0,   // his tell and his swipes are the attack (FOES.gdd §8.4b)
         });
-        rules.Add(new BossRule(BossBrain.Act, "claw rake", () => _realm != WheelRealm.Gods && CanStart && TargetMetres <= N.Ba.RangeM)
+        rules.Add(new BossRule(BossBrain.Act, "claw rake", () => _realm != WheelRealm.Gods && CanStart && TargetMetres <= N.Ba.RangeM && Ammo != null && Ammo.CanUse)
         {
             OnStart = () =>
             {
@@ -874,12 +877,14 @@ public partial class Mara : Zone6BossFighter, IWheelFighter
                 pad.Tap(ControlAction.Attack);
             },
             Cooldown = N.Brain.ClawRepeatSec,
+            Busy = () => _tell != TellKind.None || _swipes.Count > 0,   // his tell and his swipes are the attack (FOES.gdd §8.4b)
         });
         rules.Add(new BossRule(BossBrain.Act, "hand of the wheel",
             () => CanHand && (_stillFor >= N.Brain.HandStillSec || _highFor >= N.Brain.HandStillSec))
         {
             OnStart = () => pad.Tap(ControlAction.Skill2),
             Cooldown = N.Brain.HandRepeatSec,
+            Busy = () => HandOut,              // the hand falls after its tell: the attack until it has (FOES.gdd §8.4b)
         });
     }
 

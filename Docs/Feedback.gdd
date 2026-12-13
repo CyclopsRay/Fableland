@@ -307,7 +307,8 @@ His kit's own cues since v0.15 — `ba.throw`, `s1.cast`, loop `s1.soul`, `s1.en
 `shield.hit` (tag `break`), `switch.land` — and what they carry are in `PumpKing.gdd`,
 *Presentation*; each has a VFX and a sound row. Since round 2 `s1.cast`'s variant 1 means the head
 on his neck burst (a head in flight flies on), and a BOSS PumpKing's throw is one `ba.throw` and
-three heads — three `ba.explode` blasts, which the sound row's two voices and 0.1 s cooldown thin.
+three heads — three `ba.explode` blasts, which the sound row's two voices and 0.1 s cooldown thin (since v0.22.5 one head,
+one blast: `FOES.gdd` §8.3).
 
 ### 6.4 World, hazards, flow
 

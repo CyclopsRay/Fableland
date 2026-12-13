@@ -231,7 +231,9 @@ public partial class Ferryman : Zone6BossFighter
             Commit = n.Skill2.DurationSec,
             Done = () => !Undertowing,
         });
-        rules.Add(new BossRule(BossBrain.Act, "oar sweep", () => !Ramming && TargetMetres <= n.Ba.RangeM)
+        // Only when the kit would swing (v0.22.5): a press it refuses would spend the rule, the dial's burst and the
+        // measure's window on nothing (his rule repeats every 0.3 s, his oar every 1.4 s).
+        rules.Add(new BossRule(BossBrain.Act, "oar sweep", () => !Ramming && TargetMetres <= n.Ba.RangeM && Ammo != null && Ammo.CanUse)
         {
             OnStart = () =>
             {

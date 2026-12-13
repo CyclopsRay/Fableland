@@ -1070,11 +1070,13 @@ kingdom; it is saved with the run and never changes.
   | `ship.chestPicks` | 1 | how many of them may be taken |
   | `ship.freeEnchants` | 1 | how many enchantments the ship's altar gives for nothing |
   | `ship.chestPool` | six items | what the chest is dealt from |
+  | `bosses.aggression` *(v0.22.5)* | 0.2 | the story's part of a boss's wish to attack (`FOES.gdd` §8.4b): adventure 0.35, tribulation 0.5 |
 
   A story lists only what it takes away: adventure is `chestChoices` 1; tribulation is that and
   `freeEnchants` 0 (written out in its own file over the shared one: a `basedOn` chain is at most three
   files, and the two stories after it stand on it); catastrophe and annihilation are `basedOn` tribulation
-  and change nothing yet. A new rule
+  and change nothing yet. Since v0.22.5 each harder story's bosses also rest less between attacks
+  (`bosses.aggression`, `FOES.gdd` §8.4b; the picker does not say so yet). A new rule
   of a harder story (fewer Blessings, a shorter clock) is a new key in the shared file and its reader.
 - **The words the player reads are made from the numbers** (`StoryTable.ShipLine`): "Choose one of three items
   from the sea chest; one enchantment at the ship's altar." So the picker cannot say what the file does not.

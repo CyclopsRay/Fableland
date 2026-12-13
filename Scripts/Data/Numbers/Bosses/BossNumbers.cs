@@ -32,9 +32,13 @@ public sealed class BossBlock : IValidated
     /// (<c>CharacterController.GaitScale</c>): a boss in a protagonist's body is slower than every
     /// protagonist, so the player can step away and strike back (FOES.gdd §8.2).</summary>
     public required float GaitScale { get; init; }
+    /// <summary>× the setting the story, the node and the day give its wish to attack (FOES.gdd §8.4b,
+    /// <c>Shared/BossAggression.json</c>): above 1 a boss rests less than the others there, below 1 more.</summary>
+    public required float AggressionScale { get; init; }
 
     public IEnumerable<string> Validate()
     {
+        if (AggressionScale < 0f || AggressionScale > 4f) yield return $"boss.aggressionScale {AggressionScale} must be within [0, 4]";
         if (BaseHp <= 0f) yield return $"boss.baseHp {BaseHp} must be above 0";
         if (DamageScale <= 0f) yield return $"boss.damageScale {DamageScale} must be above 0";
         if (CooldownScale <= 0f) yield return $"boss.cooldownScale {CooldownScale} must be above 0";

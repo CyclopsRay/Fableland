@@ -19,5 +19,10 @@
       "pixolotls_feather"
     ],
     "_chestPoolNote": "item ids (ItemCatalog) the chest draws from: the six that do something in a first fight. Not in it: TwistedReality (the home capital's), THE VOID (a curse), the Claw (cracks a realm), the mushrooms (they rot), the seeds and the Wish (to plant), the Blessing of Shieldon (the altar's own)."
+  },
+  "bosses": {
+    "_about": "How the run's bosses fight (FOES.gdd §8.4b). The owner, 2026-12-13: \"BOSS的攻击欲望太强了 … 在不同的难度和等级天数下，应该给不同的AI逻辑\".",
+    "aggression": 0.2,
+    "_aggressionNote": "the story's part of a boss's wish to attack, 0 to 1; Shared/BossAggression adds the node's and the day's and turns it into how long a boss rests between attacks. The gentlest story's: at a realm's 4-1 in the first ten days a player can walk up to the boss between two attacks (mine; the owner's to tune)."
   }
 }

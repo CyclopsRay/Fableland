@@ -6,7 +6,7 @@
   "altNames": [],
   "epithet": "Lord of the Kingdom of Horror",
   "summary": "PumpKing himself, fighting you from the top of his castle: beat him to recruit him.",
-  "description": "At the Kingdom of Horror's capital PumpKing waits on his castle, on the other side of the fight. He fights with his own kit, his head, his shell, his Soul Form and the Black Prison, but as a boss: tougher, hard to stagger, throwing several heads at once and flying between his towers as a soul. Height is his weapon: from a tower his heads carry far.\n\nHe also holds the capital of every realm whose own protagonist does not yet fight as a boss.",
+  "description": "At the Kingdom of Horror's capital PumpKing waits on his castle, on the other side of the fight. He fights with his own kit, his head, his shell, his Soul Form and the Black Prison, but as a boss: tougher, hard to stagger, throwing his head from the heights and flying between his towers as a soul. Between his attacks he rests, longer in a gentler story. Height is his weapon: from a tower his heads carry far.\n\nHe also holds the capital of every realm whose own protagonist does not yet fight as a boss.",
   "lore": "",
   "status": "inGame",
   "numbers": "Bosses/PumpKing",
@@ -31,7 +31,7 @@
       "input": "attack",
       "name": "Throw Head",
       "status": "",
-      "description": "He throws a volley of heads at once, fanned around his aim, leading a moving target. When several heads hit the same target in quick succession, the later ones deal only part of their damage. He pumps up first when you are far away.",
+      "description": "He throws one head at a time, leading a moving target, each throw a little off his aim: from a high tower a far throw can miss by metres. He pumps up first when you are far away.",
       "parts": [],
       "lore": "",
       "labels": [],
@@ -75,7 +75,7 @@
       "numbers": "ult"
     }
   ],
-  "differences": "Compared with the PumpKing you recruit: {boss.baseHp} HP at the lowest foe level, growing with the day; his damage scaled by {boss.damageScale}; he takes only {boss.knockbackTaken} of a knockback and {boss.stunTaken} of a stun; several heads per throw; a shorter Soul Form cooldown; and an ultimate ring that also fills by itself, at {boss.ultRingPerSec}.",
+  "differences": "Compared with the PumpKing you recruit: {boss.baseHp} HP at the lowest foe level, growing with the day; his damage scaled by {boss.damageScale}; he takes only {boss.knockbackTaken} of a knockback and {boss.stunTaken} of a stun; each throw a little off his aim; a shorter Soul Form cooldown; and an ultimate ring that also fills by itself, at {boss.ultRingPerSec}.",
   "reward": "Beating him recruits PumpKing; at another realm's capital it recruits that realm's own protagonist, once. The first win at a capital also pays its node's reward: Yukai's Rope at an outer realm, and TwistedReality at your starting realm's capital.",
   "penalty": "",
   "related": [
@@ -87,6 +87,7 @@
   ],
   "sources": [
     "FOES.gdd §8.1, §8.3, §8.6 (round 3)",
+    "FOES.gdd §8.4b (one head a throw, and his rests: the owner, 2026-12-13)",
     "PumpKing.gdd, BOSS PumpKing",
     "ITEMS.gdd §1.2"
   ]

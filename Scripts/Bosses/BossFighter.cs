@@ -20,6 +20,24 @@ public sealed class BossArena
 
     public Vector2 Home => Perches[HomeIndex];
 
+    // ── What the fight tells the boss's brain about its wish to attack (FOES.gdd §8.4b) ──
+
+    /// <summary>The run's story (its difficulty, NODES.gdd §11), by id; null or empty: the gentlest (a debug
+    /// arena, a check).</summary>
+    public string Story { get; init; }
+
+    /// <summary>The level of the node the boss holds (4: a realm's 4-1; 5 and 6: zone 6's gates and core); 0: the
+    /// boss's role says.</summary>
+    public int NodeLevel { get; init; }
+
+    /// <summary>The fight's stream, the brain's draws (when it starts an attack, BOSS PumpKing's aim) come from
+    /// it: the mission hands it one from the run's seed (T00 rule 5). Null: one seeded by the boss's id.</summary>
+    public Fableland.Map.DetRandom Rng { get; init; }
+
+    /// <summary>A dial to fight with instead of the one the story, the node and the day give: a check's
+    /// (<see cref="BossAggression.Unbound"/> is the rule set's own pace). Null in a real fight.</summary>
+    public BossDial Dial { get; init; }
+
     public BossArena(IReadOnlyList<Vector2> perches, int homeIndex)
     {
         Perches = perches is { Count: > 0 } ? perches : new[] { Vector2.Zero };

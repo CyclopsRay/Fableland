@@ -4,8 +4,9 @@ namespace Fableland.Data;
 
 /// <summary>
 /// <c>Bosses/PumpKing.json</c>: BOSS PumpKing (FOES.gdd §8.3), <c>basedOn: "Protagonists/PumpKing"</c>.
-/// The file lists only what differs from the protagonist's kit (three heads 20° apart, Soul Form
-/// every 10 s), its own magazine, the <c>boss</c> block (data-core) and his brain's thresholds. Read
+/// The file lists only what differs from the protagonist's kit (Soul Form every 10 s; since v0.22.5 he throws
+/// the hero's one head, no longer three 20° apart), its own magazine, the <c>boss</c> block (data-core) and his
+/// brain's thresholds. Read
 /// through his instance (<c>BossPumpKing.N</c>, the kit's own reads, and <c>B</c> for his brain).
 /// </summary>
 public sealed class BossPumpKingNumbers : PumpKingNumbers
@@ -20,6 +21,8 @@ public sealed class BossPumpKingNumbers : PumpKingNumbers
         foreach (string problem in Boss.Validate()) yield return problem;
         if (Brain.PumpOneBeyondM > Brain.PumpTwoBeyondM || Brain.PumpTwoBeyondM > Brain.PumpThreeBeyondM)
             yield return "brain.pumpOne/Two/ThreeBeyondM must rise";
+        if (Brain.AimJitterDeg < 0f || Brain.AimJitterDeg > 15f)
+            yield return $"brain.aimJitterDeg {Brain.AimJitterDeg} must be within [0, 15] (a few degrees)";
     }
 }
 
@@ -36,6 +39,9 @@ public sealed class BossPumpKingBrain
     public required float PumpThreeBeyondM { get; init; }
     /// <summary>How far ahead of a moving player he aims.</summary>
     public required float LeadSec { get; init; }
+    /// <summary>How far off his aim a throw may go, either way, drawn for each throw from the fight's stream
+    /// (the owner, 2026-12-13: "每次丢的时候可以有些许的eps角度").</summary>
+    public required float AimJitterDeg { get; init; }
     /// <summary>Knocked this far below his perch, he flies home in Soul Form.</summary>
     public required float HomeBelowM { get; init; }
     /// <summary>Close enough to a perch to call it reached.</summary>

@@ -76,6 +76,8 @@ public static class BalanceRegistry
                 new(StatusesNumbers.Path, typeof(StatusesNumbers), "shared", "Statuses"),
                 // What every story starts from (NODES.gdd §11): the ship's chest and its free enchantment.
                 new(StoryNumbers.SharedPath, typeof(StoryNumbers), "shared", "Story"),
+                // How much a boss wants to attack, by the story, the node and the day (FOES.gdd §8.4b).
+                new(BossAggressionNumbers.Path, typeof(BossAggressionNumbers), "shared", "BossAggression"),
             };
             foreach (ProtagonistNumbersRow row in CharacterTable.Protagonists)
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "protagonist", row.Id));

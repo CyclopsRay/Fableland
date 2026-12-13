@@ -318,6 +318,12 @@ public partial class BalanceCheck : Node
             parts.Add($"toxic: at most {Show(toxic["maxStack"])} stacks · deals {Show(toxic["dealtPenaltyShare"])} less");
         if (raw["ship"] is JsonObject ship)
             parts.Add($"ship: chest {Show(ship["chestPicks"])} of {Show(ship["chestChoices"])} from {(ship["chestPool"] as JsonArray)?.Count ?? 0} · {Show(ship["freeEnchants"])} free enchantment(s)");
+        if (raw["bosses"] is JsonObject bosses)
+            parts.Add($"bosses: aggression {Show(bosses["aggression"])}");
+        if (raw["dial"] is JsonArray dial && raw["nodeLevel"] is JsonObject nodeLevel)
+            parts.Add($"boss aggression: node +{Show(nodeLevel["realm"])}/{Show(nodeLevel["zone6Gate"])}/{Show(nodeLevel["zone6Core"])}, day +{Show(raw["dayByFoeLevel"])}, a dial of {dial.Count} rows");
+        if (raw["boss"] is JsonObject scaled && scaled["aggressionScale"] != null && Math.Abs(scaled["aggressionScale"]!.GetValue<double>() - 1.0) > 1e-9)
+            parts.Add($"aggression ×{Show(scaled["aggressionScale"])}");
         foreach (string section in new[] { "ba", "skill1", "skill2", "ult", "arrival", "passive", "sight" })
             if (raw.ContainsKey(section)) parts.Add(section);
         string chain = ChainOf(entry.Path);

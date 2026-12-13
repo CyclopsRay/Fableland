@@ -31,6 +31,8 @@ using Fableland.Data;
 ///          seeds    — E is ready and the player is near but out of reach, or on a ledge above her
 ///                     within the same reach across (her seeds fall around her): E
 ///          slash    — the player has stood in her cone for her tell: Attack, one tap a swing
+///          rest     — the brain's own, every boss's (FOES.gdd §8.4b): while the dial holds her attacks back;
+///                     the tornado is Blush's follow-up and never waits, her legs never do
 ///
 /// Her tell is that wait: she stops, faces the player and cuts only after <c>brain.tellSec</c> in her
 /// cone. The kit's swing lands on the press (its hits are not on the clips' frames yet), so a brain that
@@ -90,7 +92,7 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
 
         // The arena's perches placed her (BossMission opens her on the farthest); she never goes
         // back to one, so the arena is not kept.
-        _brain = BossBrain.Attach(this, def.DecisionSeconds);
+        _brain = BossBrain.Attach(this, def, foeLevel, arena);   // its dial: the story, the node, the day (FOES.gdd §8.4b)
         _brain.Sense = Sense;
         BuildRules(_brain.Rules);
     }
@@ -207,6 +209,8 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
         {
             OnStart = () => pad.Tap(ControlAction.Attack),
             Cooldown = Brain.RuleCooldowns.TornadoSec,
+            Kind = BossRuleKind.FollowUp,     // Blush's second half: Blush chose the moment (FOES.gdd §8.4b)
+            Busy = () => TornadoSpinning,
         });
         rules.Add(new BossRule(BossBrain.Act, "blush",
             () => ShiftCooldown.Remaining <= 0f && TornadoWindowLeft <= 0f && !TornadoSpinning
@@ -214,6 +218,9 @@ public partial class BossPomegraknight : Pomegraknight, IBossFighter
         {
             OnStart = () => pad.Tap(ControlAction.Skill1),
             Cooldown = Brain.RuleCooldowns.BlushSec,
+            // Blush arms her next swing as the Fire Tornado: armed or spinning, she is attacking (FOES.gdd §8.4b), so
+            // the rest comes after the spin, never between Blush and it.
+            Busy = () => TornadoWindowLeft > 0f || TornadoSpinning,
         });
         rules.Add(new BossRule(BossBrain.Act, "seeds",
             () => ESkillCooldown.Remaining <= 0f && PomeSeedScene != null && _senses.HasTarget

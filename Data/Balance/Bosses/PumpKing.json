@@ -1,13 +1,8 @@
 {
-  "_about": "BOSS PumpKing (FOES.gdd §8.3): PumpKing's kit with the changes below; values not listed come from Protagonists/PumpKing.json. His boss block and magazine are first-pass (FOES.gdd §8.2, TBD #2); HP and damage scale by the day's foe level.",
+  "_about": "BOSS PumpKing (FOES.gdd §8.3): PumpKing's kit with the changes below; values not listed come from Protagonists/PumpKing.json. His boss block and magazine are first-pass (FOES.gdd §8.2, TBD #2); HP and damage scale by the day's foe level. Since v0.22.5 he throws the hero's one head (ba), a few degrees off his aim (brain.aimJitterDeg): the owner, 2026-12-13: \"Pumpking还是一次丢一个南瓜吧，每次丢的时候可以有些许的eps角度\" (until then three heads, 20° apart: \"9 is too small. Make it 20\", 2026-12-03).",
   "id": "boss_pumpking",
   "kind": "boss",
   "basedOn": "Protagonists/PumpKing",
-  "ba": {
-    "heads": 3,
-    "spreadDeg": 20,
-    "_note": "the owner, 2026-12-03: \"9 is too small. Make it 20\""
-  },
   "skill1": {
     "cooldownSec": 10,
     "_note": "the owner, 2026-12-03: \"Make it 10s\""
@@ -31,7 +26,8 @@
     "decisionSec": 0.15,
     "_noteSize": "The owner, 2026-12-12: a boss looks bigger than the player and moves slower, so the player has a chance to fight back. 1.5 × the hero's body (3 m, as tall as the zone-6 bosses drawn as bosses); 0.8 × its pace on foot, in the air and as a soul, as every boss (the owner's pick, 2026-12-12: one pace for all; v0.19.1 had 0.6 for a hero's body), not swimming: the sea sets every body's pace.",
     "sizeScale": 1.5,
-    "gaitScale": 0.8
+    "gaitScale": 0.8,
+    "aggressionScale": 1
   },
   "brain": {
     "pressureRangeM": 3.5,
@@ -41,6 +37,8 @@
     "pumpTwoBeyondM": 8,
     "pumpThreeBeyondM": 14,
     "leadSec": 0.25,
+    "aimJitterDeg": 3,
+    "_aimJitterDegNote": "each throw goes up to this far off his aim, either way, drawn from the fight's own stream (the same throws for the same seed); a few degrees move a burst a few centimetres at 6 m and a few metres from a tower 40 m off (mine; the owner's to tune)",
     "homeBelowM": 7,
     "perchReachM": 0.6,
     "soulCruiseM": 1.5,

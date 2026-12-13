@@ -6,5 +6,9 @@
   "ship": {
     "chestChoices": 1,
     "_chestChoicesNote": "one item in the chest, drawn by the seed: no choice. Read as \"you get an item, you do not pick it\"; 0 here would be no starting item at all."
+  },
+  "bosses": {
+    "aggression": 0.35,
+    "_aggressionNote": "its bosses rest less between attacks than friendship's (FOES.gdd §8.4b; mine, the owner's to tune)"
   }
 }

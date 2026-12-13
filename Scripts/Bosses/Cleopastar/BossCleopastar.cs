@@ -117,7 +117,7 @@ public partial class BossCleopastar : Cleopastar, IBossFighter
 
         // The arena's perches placed her (BossMission opens her on the farthest); she never goes back to one,
         // so the arena is not kept.
-        _brain = BossBrain.Attach(this, def.DecisionSeconds);
+        _brain = BossBrain.Attach(this, def, foeLevel, arena);   // its dial: the story, the node, the day (FOES.gdd §8.4b)
         _brain.Sense = Sense;
         BuildRules(_brain.Rules);
     }
@@ -244,27 +244,32 @@ public partial class BossCleopastar : Cleopastar, IBossFighter
         rules.Add(new BossRule(BossBrain.Move, "approach", () => Legs("approach", _senses.HasTarget && !InReach())) { Each = Approach });
         rules.Add(new BossRule(BossBrain.Move, "hold", () => Legs("hold", _senses.HasTarget)) { Each = Face });
 
-        // hands, most urgent first: her ultimate before anything else
+        // hands, most urgent first: her ultimate before anything else. Below them the brain's own "rest" (FOES.gdd
+        // §8.4b): the dial holds her attacks back (the flare and the laser follow an attack and never wait).
         rules.Add(new BossRule(BossBrain.Act, "ult", () => Outside && UltReady && Realm.Of(this) == null)
         {
             OnStart = OpenGate,
             Cooldown = Brain.RuleCooldowns.UltSec,
+            Busy = () => Duat != null || _diveLeft > 0f,
         });
         rules.Add(new BossRule(BossBrain.Act, "laser", () => Duat != null && _duatSees)
         {
             OnStart = AimLaser,
             Cooldown = Brain.RuleCooldowns.LaserSec,
+            Kind = BossRuleKind.FollowUp,     // from inside her Duat: the gate chose the moment (FOES.gdd §8.4b)
         });
         rules.Add(new BossRule(BossBrain.Act, "flare", () => Outside && SunHolds())
         {
             OnStart = () => { pad.Tap(ControlAction.Skill2); FlaresCast++; },
             Cooldown = Brain.RuleCooldowns.FlareSec,
+            Kind = BossRuleKind.FollowUp,     // the sun's second half
         });
         rules.Add(new BossRule(BossBrain.Act, "sun",
             () => Outside && Sun == null && ESkillCooldown.Remaining <= 0f && SunStar() != null)
         {
             OnStart = MakeSun,
             Cooldown = Brain.RuleCooldowns.SunSec,
+            Busy = () => Sun != null,          // a sun that holds the player is the attack while it shines (FOES.gdd §8.4b)
         });
         rules.Add(new BossRule(BossBrain.Act, "decree",
             () => Outside && ShiftCooldown.Remaining <= 0f

@@ -211,9 +211,11 @@ BossTable (data)      row: scene, protagonist, world, HP / damage / poise / maga
    ▼
 BossMission           stages the scene named by the row on the map's perches (Level Goal
    │                  markers), farthest from the player; falls back to the crab stand-in
-   ▼  BeginFight(def, foeLevel, arena)            — after AddChild and placement
+   ▼  BeginFight(def, foeLevel, arena)            — after AddChild and placement; the arena
+   │                  carries the run's story, the node's level and a stream (v0.22.5)
 BossX : X             Side => Foe; BossSetup.ApplyRow (HP × day, damage × day, poise);
-   │                  attaches a BossBrain and builds its rule list
+   │                  BossBrain.Attach(this, def, foeLevel, arena) — its dial (FOES §8.4b) —
+   │                  and builds its rule list
    ▼  every DecisionSeconds:  release holds → Sense(dt) → BossRuleSet.Decide(dt)
 VirtualPad            what the kit reads instead of the keyboard; stepped once per process
                       frame and once per physics tick, before the body runs
@@ -226,6 +228,14 @@ VirtualPad            what the kit reads instead of the keyboard; stepped once p
 - **The scheduler is pure** (`BossRuleSet`, no nodes): per channel, a committed rule keeps
   its channel; otherwise the first rule off cooldown whose condition holds takes it; a
   one-shot fires on each start, a continuous rule on every decision. `SelfTest` pins it.
+- **A boss's wish to attack (v0.22.5, `FOES.gdd` §8.4b).** Every brain has a dial (`BossDial`, from
+  `Shared/BossAggression.json`, the story's `bosses.aggression` and the boss's `boss.aggressionScale`),
+  a gate on its rule set (`BossRestGate`: only rules of kind `Attack` wait — for the rest after a burst,
+  the least gap before the same attack, the start share) and a measure (`BossAggressionMeter`: attack
+  share, openings). The brain adds the rule `rest`, the hands' last resort. A new boss marks its rules'
+  kinds (a rule of the hands left unmarked is an attack; mark follow-ups, defence and upkeep), gives an
+  attack that outlasts its press a `Busy`, and lets an attack rule hold only when its kit would act.
+  `BossAggressionCheck` holds every boss with a brain to the dial.
 - **Senses** are sampled once per decision (`BossSenses.Sample`), plus whatever the boss
   tracks for itself (PumpKing: seconds the player has been in his face, seconds his head has
   been rolling away).

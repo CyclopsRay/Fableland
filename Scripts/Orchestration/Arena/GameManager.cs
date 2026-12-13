@@ -66,6 +66,9 @@ public partial class GameManager : Node2D
     [Export] public MissionType DebugMission = MissionType.Collection;
     [Export] public int DebugNodeLevel = 1;
     [Export] public string DebugBossId = "";
+    /// <summary>The story a no-run fight is told in (a <see cref="StoryTable"/> id; empty: the gentlest): what
+    /// a boss's wish to attack reads (FOES.gdd §8.4b). A run's own story always wins.</summary>
+    [Export] public string DebugStory = "";
 
     /// <summary>Debug mode's "Boss fights" page stages a boss here; every no-run Arena
     /// fields it until the page clears it (so R-restart keeps the same fight). Never read
@@ -89,6 +92,10 @@ public partial class GameManager : Node2D
     /// <summary><see cref="BossTable"/> id of the boss this node fields, or empty — the
     /// handshake's <c>AdventureContext.BossId</c> (a debug knob when no run exists).</summary>
     public string BossId { get; private set; } = "";
+
+    /// <summary>The run's story (its difficulty, NODES.gdd §11), by id — the debug knob when no run exists, ""
+    /// for the gentlest. A boss's wish to attack reads it (FOES.gdd §8.4b); combat never asks RunState.</summary>
+    public string Story { get; private set; } = "";
 
     /// <summary>The protagonist beating this node recruits, or empty — the handshake's
     /// <c>AdventureContext.RecruitId</c> (a realm's 4-1 recruits the realm's own, whichever
@@ -260,6 +267,7 @@ public partial class GameManager : Node2D
             : BossTable.TryGet(BossId, out BossDef stagedRealm) && stagedRealm.Role == BossRole.Realm
                 ? WorldDef.HomeProtagonistOf(stagedRealm.WorldAbbr) ?? "" : "";
         int day = adv?.Day ?? DebugDay;
+        Story = _hasRun ? rs.Story ?? "" : DebugStory ?? "";
 
         // Foe level (FOES §2): day-based outside zone 6; zone 6 is per-node — LV5 nodes fight
         // level-7 ("Hellish"), the LV6 core fights level-8 ("God-Forbid"). The debug knob is

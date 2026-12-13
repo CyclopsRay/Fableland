@@ -165,7 +165,8 @@ public partial class AsuraWrath : Zone6BossFighter
         });
 
         // hands, most urgent first
-        rules.Add(new BossRule(BossBrain.Act, "six-arm flurry", () => TargetMetres <= n.Ba.RangeM && _flurry.Count == 0)
+        // Only when the kit would strike (v0.22.5): a refused press spends the dial's burst on nothing.
+        rules.Add(new BossRule(BossBrain.Act, "six-arm flurry", () => TargetMetres <= n.Ba.RangeM && _flurry.Count == 0 && Ammo != null && Ammo.CanUse)
         {
             OnStart = () =>
             {
@@ -173,6 +174,7 @@ public partial class AsuraWrath : Zone6BossFighter
                 pad.Tap(ControlAction.Attack);
             },
             Cooldown = n.Brain.FlurryRepeatSec,
+            Busy = () => _flurry.Count > 0,   // the six arms' hits are the attack (FOES.gdd §8.4b, the measure)
         });
         rules.Add(new BossRule(BossBrain.Act, "vajra", () => _vajraCd <= 0f && !VajraOut && TargetMetres >= n.Brain.VajraBeyondM && TargetMetres <= n.Skill2.ReachM)
         {

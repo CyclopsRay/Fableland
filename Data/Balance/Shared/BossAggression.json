@@ -1,0 +1,24 @@
+{
+  "_about": "How much a boss wants to attack (FOES.gdd §8.4b; the owner, 2026-12-13: \"BOSS的攻击欲望太强了 … 我们需要一个系统来衡量BOSS的攻击欲望，在不同的难度和等级天数下，应该给不同的AI逻辑\"). One setting, from 0 (the gentlest a boss is fielded) to 1 (the fiercest), drives every boss's brain: the run's story's bosses.aggression (Shared/Story, Stories/), plus its node's level below, plus its day's below (by the foe level), times the boss's own boss.aggressionScale, held to [0, 1]. The dial turns the setting into how the brain rests: between two rows its numbers run straight, and burst is rounded down. First pass, mine; the owner's to tune. Read through BossAggression (Scripts/Data).",
+  "id": "BossAggression",
+  "kind": "shared",
+  "nodeLevel": {
+    "_note": "added to the story's: a realm's 4-1 (LV4), zone 6's gates (LV5) and its core (LV6)",
+    "realm": 0,
+    "zone6Gate": 0.15,
+    "zone6Core": 0.25
+  },
+  "dayByFoeLevel": [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.25, 0.3],
+  "_dayByFoeLevelNote": "added to the story's, by the day's foe level 1 to 8 (Shared/FoeLevels: days 1-10 are level 1, 11-20 level 2 … from day 41 level 6; zone 6 fights at 7 and 8, set by its node)",
+  "dial": [
+    { "setting": 0, "restSec": 3, "burst": 1, "sameSkillGapSec": 3, "startShare": 0.25 },
+    { "setting": 0.2, "restSec": 2.4, "burst": 1, "sameSkillGapSec": 2.4, "startShare": 0.4 },
+    { "setting": 0.5, "restSec": 1.4, "burst": 2, "sameSkillGapSec": 1.4, "startShare": 0.65 },
+    { "setting": 1, "restSec": 0.4, "burst": 3, "sameSkillGapSec": 0.6, "startShare": 1 }
+  ],
+  "_dialNote": "restSec: the least quiet after an attack, or after a burst of `burst` attacks, before the next attack starts (quiet: no attack under way and no shot of its in the air at the player); sameSkillGapSec: the least time between two starts of one attack; startShare: the share of its decisions in which it starts an attack it could start (otherwise it waits, facing the player). Moving, defending itself and upkeep (PumpKing's pumps) never wait for the dial.",
+  "shotAimSec": 2,
+  "_shotAimSecNote": "a shot counts as in the air at the player for at most this long after it is thrown: by then it has landed, or it is a thing left on the field (Pixolotl's bubbles rise after 1.5 s; Cleopastar's stars come to rest)",
+  "pressSec": 0.4,
+  "_pressSecNote": "the measure: a press counts as attacking for at least this long, its wind-up and recovery (a kit's blow lands on the press; its clips have no frames yet, NOTE(animation)), and for as long as the rule holds the hands or its kit says the attack is still under way"
+}
