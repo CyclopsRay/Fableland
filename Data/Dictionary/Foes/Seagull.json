@@ -6,7 +6,7 @@
   "altNames": [],
   "epithet": "",
   "summary": "The aerial harasser: a gull that patrols the sky, drops poop that lingers, and later dives straight through you.",
-  "description": "Seagulls fly without gravity and turn slowly, carried by their momentum: that is your window. They drop poop from the start; once they can see, they follow you across the sky, and later they dash through you.",
+  "description": "Seagulls fly without gravity and turn slowly, carried by their momentum: that is your window. They drop poop from the start; once they can see, they follow you across the sky, and later they dash through you. No two gulls are quite alike: each is up to {variety.sizeShare} larger or smaller than its kind, and flies up to {variety.speedShare} faster or slower.",
   "lore": "",
   "status": "inGame",
   "numbers": "Foes/Seagull",

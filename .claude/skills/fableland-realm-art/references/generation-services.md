@@ -2,6 +2,16 @@
 
 Part of the `fableland-realm-art` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### Growth clips between pinned stills: what Rika holds and what it does not — three caveats (v0.22.4, the `vines` agent of the `game-start` session: the bush, the briar, the great vine)
+
+- **A plant wider than it is tall is set smaller in Rika's frame**, 8 px clear at each side, and the sidecar records
+  the height it stands at (`rika.full_px`).
+- **Words do not hold a height between two pinned pictures.** The briar's first clip overshot to 229 px against 138;
+  a second take asked not to grow taller overshot to 230. Read by height; the next thing to try is a middle picture.
+- **A growth read by height never shows the frames that settle back**, the young stage's own frame among them (all
+  four plants, the vine included). A check that compares the young frame with the young still allows for the
+  overshoot (a tenth of the height).
+
 ### A settled look is fed in as pictures, not as words — two caveats (v0.17.21, the `kh-art` session: the concepts painted a third time)
 
 - **A style lock written in words is not a lock.** Symptom: the redo's concepts came back flat, pastel and soft, a

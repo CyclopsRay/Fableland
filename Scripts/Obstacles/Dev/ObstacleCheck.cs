@@ -21,7 +21,9 @@ using Fableland.MapCreation.Runtime;
 /// player's hurting it · a body the ground does not hold passes through, and never stops its growth ·
 /// the aim assist's rule · the tree · growing, a plant is a platform (it strikes nobody and carries a
 /// fighter up; at its full size it strikes the fighter still on it) · the mechanism dragon (its tail's
-/// clock, a blow from either side, its rest at its leftmost, its pour at its rightmost). Exits 0 when
+/// clock, a blow from either side, its rest at its leftmost, its pour at its rightmost) · the vine's
+/// family (<c>ObstacleCheck.Family.cs</c>: four plants by height, each its own numbers and pictures;
+/// the length decides; none another's picture; a Vine Zone deals what fits). Exits 0 when
 /// everything holds.
 /// </summary>
 public partial class ObstacleCheck : Node
@@ -65,6 +67,10 @@ public partial class ObstacleCheck : Node
             await ProbeMapBuild();
             await ProbePlatform();
             await ProbeDragon();
+            ProbeFamilyData();
+            await ProbeFamilyBodies();
+            ProbeFamilyZone();
+            await ProbeFamilyMap();
         }
         catch (Exception e)
         {
@@ -138,19 +144,28 @@ public partial class ObstacleCheck : Node
         stage.AddChild(body);
     }
 
-    private T Lay<T>(Node2D stage, float xM, ObstacleSpec spec, int level, string name) where T : HauntedObstacle, new()
+    private T Lay<T>(Node2D stage, float xM, ObstacleSpec spec, int level, string name) where T : HauntedObstacle, new() =>
+        Place(stage, new T(), xM, spec, level, name);
+
+    private T Place<T>(Node2D stage, T o, float xM, ObstacleSpec spec, int level, string name) where T : HauntedObstacle
     {
-        var o = new T { Name = name, Position = new Vector2(Units.Px(xM), FloorY) };
+        o.Name = name;
+        o.Position = new Vector2(Units.Px(xM), FloorY);
         o.Configure(spec, level, new DetRandom("check:" + name));
         o.FightOpen = () => _open;
         stage.AddChild(o);
         return o;
     }
 
+    /// <summary>A vine as a map lays one: the plant of the family that its length makes (§5.2a,
+    /// <see cref="HauntedVines.For"/>). Over 4 and up to 7 m it is the haunted vine itself, whose
+    /// file <see cref="V"/> is: the probes that hold a vine to V's numbers lay it 5 or 6 m long.</summary>
     private HauntedVine Vine(Node2D stage, float xM, float lengthM, GrowthSpeed speed, bool grown, int level = 1, string name = "vine",
-        float thicknessM = 1f) =>
-        Lay<HauntedVine>(stage, xM, new ObstacleSpec { Direction = GrowDirection.Up, LengthM = lengthM, ThicknessM = thicknessM, Speed = speed, Grown = grown },
-            level, name);
+        float thicknessM = 1f)
+    {
+        var spec = new ObstacleSpec { Direction = GrowDirection.Up, LengthM = lengthM, ThicknessM = thicknessM, Speed = speed, Grown = grown };
+        return Place(stage, HauntedVines.For(spec), xM, spec, level, name);
+    }
 
     private static CharacterController Player(Node2D stage, float xM, bool invincible = false)
     {
@@ -190,8 +205,8 @@ public partial class ObstacleCheck : Node
         Expect(medium.GrownPx == 0f && medium.Stage == HauntedObstacle.Phase.Growing, $"growth: a sprout must wait for the fight (grew {M(medium.GrownPx)} m)");
         Expect(Mathf.Abs(grown.GrownPx - Units.Px(5f)) < 1f && grown.Stage == HauntedObstacle.Phase.Standing,
             $"growth: a vine the map marks grown stands at its length before the fight opens ({M(grown.GrownPx)} m)");
-        Expect(Mathf.Abs(clamped.FullPx - Units.Px(V.Body.MaxLengthM)) < 1f && Mathf.Abs(clamped.ThicknessPx - Units.Px(V.Body.MaxThicknessM)) < 1f,
-            "growth: a map's length and thickness are held to the file's limits");
+        Expect(Mathf.Abs(clamped.FullPx - Units.Px(HauntedVineFamily.MaxLengthM)) < 1f && Mathf.Abs(clamped.ThicknessPx - Units.Px(HauntedVineFamily.MaxThicknessM)) < 1f,
+            $"growth: a map's length and thickness are held to the family's limits ({M(clamped.FullPx)} m by {M(clamped.ThicknessPx)} m)");
 
         _open = true;
         int t = 0, fastDone = -1, mediumDone = -1, slowDone = -1;
@@ -223,7 +238,7 @@ public partial class ObstacleCheck : Node
     private async Task ProbeBlockAndTouch()
     {
         Node2D stage = Stage();
-        HauntedVine vine = Vine(stage, 6f, 4f, GrowthSpeed.Medium, true, name: "wall");
+        HauntedVine vine = Vine(stage, 6f, 5f, GrowthSpeed.Medium, true, name: "wall");
         CharacterController walker = Player(stage, 2f, invincible: true);
         await Ticks(30);
         _open = true;
@@ -273,7 +288,7 @@ public partial class ObstacleCheck : Node
         await Ticks(2);
 
         // At level 3, its ATK; a foe touching it is never struck.
-        HauntedVine strong = Vine(stage, 20f, 4f, GrowthSpeed.Medium, true, level: 3, name: "strong");
+        HauntedVine strong = Vine(stage, 20f, 5f, GrowthSpeed.Medium, true, level: 3, name: "strong");
         CharacterController near = Player(stage, 19.2f);
         CrabFoe crab = ResourceLoader.Load<PackedScene>(CrabScene).Instantiate<CrabFoe>();
         crab.Rng = new RandomNumberGenerator { Seed = 7 };
@@ -348,7 +363,7 @@ public partial class ObstacleCheck : Node
     private async Task ProbeEvolution()
     {
         Node2D stage = Stage();
-        HauntedVine vine = Vine(stage, 0f, 4f, GrowthSpeed.Medium, true, level: 3, name: "evolver");
+        HauntedVine vine = Vine(stage, 0f, 5f, GrowthSpeed.Medium, true, level: 3, name: "evolver");
         await Ticks(5);
         _open = true;
         await Seconds(1f);
@@ -371,7 +386,7 @@ public partial class ObstacleCheck : Node
     private async Task ProbeFruit()
     {
         Node2D stage = Stage();
-        HauntedVine vine = Vine(stage, 0f, 4f, GrowthSpeed.Medium, true, level: 4, name: "fruit");
+        HauntedVine vine = Vine(stage, 0f, 5f, GrowthSpeed.Medium, true, level: 4, name: "fruit");
         await Ticks(5);
         _open = true;
         await Seconds(V.Skill1.UncutSec - 0.1f);
@@ -408,8 +423,8 @@ public partial class ObstacleCheck : Node
     private async Task ProbeAim()
     {
         Node2D stage = Stage();
-        HauntedVine aimer = Vine(stage, 0f, 4f, GrowthSpeed.Medium, true, level: 6, name: "aimer");
-        HauntedVine far = Vine(stage, -40f, 4f, GrowthSpeed.Medium, true, level: 6, name: "far");
+        HauntedVine aimer = Vine(stage, 0f, 5f, GrowthSpeed.Medium, true, level: 6, name: "aimer");
+        HauntedVine far = Vine(stage, -40f, 5f, GrowthSpeed.Medium, true, level: 6, name: "far");
         CharacterController player = Player(stage, 12f);
         await Ticks(30);
         _hits.Clear();
@@ -567,8 +582,8 @@ public partial class ObstacleCheck : Node
             int level = seed % 2 == 0 ? 1 : 4;
             RuleResolver.ForPlay(doc, new DetRandom("zone:" + seed), out List<ResolvedSpawn> dealt, level);
             RuleResolver.ForPlay(doc, new DetRandom("zone:" + seed), out List<ResolvedSpawn> again, level);
-            Expect(dealt.Count == again.Count && dealt.TrueForAll(d => again.Exists(a => a.X == d.X && a.Y == d.Y && a.DefId == d.DefId)),
-                $"vine zone: seed {seed} deals the same twice");
+            Expect(dealt.Count == again.Count && dealt.TrueForAll(d => again.Exists(a => a.X == d.X && a.Y == d.Y && a.DefId == d.DefId && SameSettings(a, d))),
+                $"vine zone: seed {seed} deals the same twice (the same kinds on the same roots with the same settings)");
             Expect(dealt.Count >= (level >= 3 ? 2 : 1) && dealt.Count <= 3, $"vine zone: seed {seed} at node level {level} dealt {dealt.Count}");
             foreach (ResolvedSpawn spawn in dealt)
             {

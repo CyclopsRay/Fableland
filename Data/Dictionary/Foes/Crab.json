@@ -6,7 +6,7 @@
   "altNames": [],
   "epithet": "",
   "summary": "The grounded bruiser: a crab that patrols the floor and pinches whoever comes near.",
-  "description": "Crabs walk the ground and turn at walls. Their shell is soft on top: strike from above. Once crabs can see, they chase you along the floor; later they split into smaller crabs when they die, and jump after you.",
+  "description": "Crabs walk the ground and turn at walls. Their shell is soft on top: strike from above. Once crabs can see, they chase you along the floor; later they split into smaller crabs when they die, and jump after you. No two crabs are quite alike: each is up to {variety.sizeShare} larger or smaller than its kind, and walks up to {variety.speedShare} faster or slower.",
   "lore": "",
   "status": "inGame",
   "numbers": "Foes/Crab",

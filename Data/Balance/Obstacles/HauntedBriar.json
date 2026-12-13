@@ -1,0 +1,25 @@
+{
+  "_about": "The haunted briar (KingdomOfHorror.gdd §5.2a): the short one of the haunted vine's family, a thick leaning stem that forks into three clawed branches; an easy hop. A vine a map makes over 2 and up to 4 m long is this plant. Values not listed come from Obstacles/HauntedVine (its thickness limits, its burn, the touch's cooldown, Fruit and Aim).",
+  "id": "HauntedBriar",
+  "kind": "obstacle",
+  "basedOn": "Obstacles/HauntedVine",
+  "body": {
+    "hp": 45,
+    "_hpNote": "Between the bush's 30 and the vine's 60. First-pass, mine (fix-vines, 2026-12-13); the owner's to change.",
+    "restSec": 6,
+    "minLengthM": 2,
+    "maxLengthM": 4
+  },
+  "growth": {
+    "_about": "At its usual 3 m it is grown in 7.5 s, 2.5 s or 1 s.",
+    "slowMps": 0.4,
+    "mediumMps": 1.2,
+    "fastMps": 3
+  },
+  "touch": {
+    "_about": "Between the bush's touch and the vine's.",
+    "damage": 12,
+    "knockbackMps": 6.5,
+    "stunSec": 0.25
+  }
+}

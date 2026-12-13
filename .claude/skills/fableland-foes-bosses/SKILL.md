@@ -19,6 +19,26 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### Foes of slightly different speed and size — three caveats (v0.22.4, the `feel` agent of the `game-start` session; `Docs/FOES.gdd` §2a)
+
+1. **`fableland-foes-bosses`, v0.22.4 — a new per-foe random property draws from a stream nobody else reads, keyed by the
+   foe's own seed; pin the deal before the change.** *Symptom (designed out; the breaks V1 and V2 show it):* drawing a
+   crab's size from the spawner's stream moves every later kind, nest and gull height of the seed; drawing it from the
+   foe's own `Rng` moves its heading and a soul's wander points. *Rule:* `new DetRandom(foe.Rng.Seed + ":<tag>")` (a
+   `RandomNumberGenerator`'s seed is not advanced by draws); record a pin of what two seeds deal (kind, nest, height, each
+   foe's seed) with the old code, and assert a dealt foe's `Rng.State` is a fresh one's after its known draws. *Why:*
+   `DetRandom.Sub` is the map's way; a body's seed is the same idea, and a pin taken after the change proves nothing.
+2. **`fableland-foes-bosses`, v0.22.4 — grow a walker about its feet, a flyer about its centre.** *Symptom (designed
+   out; break V4):* a crab 12 % larger, scaled about its node, puts its feet 0.08 m lower — into the ground where the
+   legacy arena already sets a crab's feet 0.06 m into it. *Rule:* after `Scale *= s`, move a `UseGravity` foe by
+   `FootOffset·(s − 1)` up (`Feet` reads `FootOffset * Scale.Y`); a flyer's height and a soul's haunt are its centre.
+   *Why:* the node's origin is the box's centre.
+3. **`fableland-foes-bosses` / `fableland-headless-checks`, v0.22.4 — a random trait dealt to foes is the dealer's call,
+   never a class default.** *Rule:* the spawner (and a varied crab, for its babies) calls `Vary()`; a foe a check places
+   is its kind's. *Why:* had every `BaseFoe` varied in `_Ready`, every check that measures a placed foe (SoulCheck's 9 m/s
+   at levels 2 and 8, FeedbackCheck's crabs, the NumbersProbe) would read a foe off its numbers from an unseeded stream:
+   flaky by design. A check's foe is a specimen; the fight's are a population.
+
 ### The seagulls' heights, turns and dives — caveats (v0.22.1, the `birds` agent of the `game-start` session; `Docs/FOES.gdd` §4)
 
 1. **A gull's nest is not on the ground** (`fableland-foes-bosses` or `fableland-maps`).

@@ -1,0 +1,137 @@
+{
+ "character": "HauntedBriar",
+ "about": "The HauntedBriar's growth, joined by Rika from its three stage stills (fix-vines, 2026-12-13; Docs/_handoff/fix-vines.md; the owner: \"生成几种高矮不同的haunted vine，以及对应的动画\"). One of the haunted vine's family: its own stills (KHH-KH-…-STAGES, GPT Image 2.5 Sunburst), its own two clips, made as the vine's were (Tools/rika/jobs/hauntedvine.json): green key, the end picture pinned, 32 frames. Each take's note says what came back.",
+ "raw_dir": "Assets/Sprites/Obstacles/HauntedBriar/briar_{job}/_rika",
+ "clip_path": "Assets/Sprites/Obstacles/HauntedBriar/briar_{job}/briar_{job}.png",
+ "show_dir": "Docs/_handoff/fix-vines/rika",
+ "show_columns": 8,
+ "show_fps": 12,
+ "scale_note": "Stage frames from Tools/realm_art/khd_stages.py: the full-grown stage 240 px tall in a 256 px frame, every stage's roots on row 250 at the frame's middle. The game's stills are the same three stages at 64 px per metre.",
+ "defaults": {
+  "endpoint": "generate-v2",
+  "reference": {
+   "source": {
+    "sheet": "Assets/Sprites/Obstacles/HauntedBriar/_stages/stage1_256.png",
+    "cell": [
+     256,
+     256
+    ],
+    "index": 0,
+    "as_is": true
+   },
+   "canvas": [
+    256,
+    256
+   ],
+   "character_height": 240,
+   "background": "#00FF00",
+   "alpha_threshold": 128
+  },
+  "params": {
+   "pixel_size": {
+    "x": 256,
+    "y": 256
+   },
+   "ai_expand": true,
+   "color_count": 256,
+   "output_frames": 32,
+   "use_mid_image": false,
+   "use_end_image": true
+  },
+  "post": {
+   "tolerance": 90,
+   "global_tolerance": 60,
+   "fringe": 1,
+   "fringe_tolerance": 150,
+   "speck": 12,
+   "key_excess": 60,
+   "key_excess_global": 90,
+   "main_only": true,
+   "cut_family": {
+    "colour": "#00FF00",
+    "excess": 24
+   }
+  },
+  "clip": {
+   "columns": 8,
+   "fps": 12,
+   "loop": false
+  }
+ },
+ "prompt_parts": {
+  "who": "Fixed 2D side view of one thorny magenta-pink briar growing straight up out of a small knot of dark roots.",
+  "close": "It only ever gets taller, in one smooth steady motion, and it never shrinks back. Its roots stay planted on exactly the same spot at the bottom. Flat solid green background, no effects, no dust, no particles, no shadow, no ground."
+ },
+ "jobs": {
+  "grow12": {
+   "about": "Growth, stage 1 to stage 2: the spike becomes the young briar, its tip split in two.",
+   "reference": {
+    "source": {
+     "sheet": "Assets/Sprites/Obstacles/HauntedBriar/_stages/stage1_256.png",
+     "cell": [
+      256,
+      256
+     ],
+     "index": 0,
+     "as_is": true
+    },
+    "end": {
+     "sheet": "Assets/Sprites/Obstacles/HauntedBriar/_stages/stage2_256.png",
+     "cell": [
+      256,
+      256
+     ],
+     "index": 0,
+     "as_is": true
+    }
+   },
+   "params": {
+    "seed": 9123,
+    "prompt": "{who} It starts as a short thick spike with two small thorns. It grows slowly and only a little: the spike stretches up until it is about twice as tall, new thorns push out of its sides one by one, and near the end its tip splits into two short prongs. It finishes as the short forked stem of the end picture, half as tall as the frame, and it never grows taller than that. {close}"
+   },
+   "takes": {
+    "first": {
+     "prompt": "{who} It starts as a short thick spike with two small thorns. It grows: the spike stretches steadily upward into a thick stem, new thorns push out of its sides one by one, and its tip splits into two short prongs. {close}",
+     "seed": 9121,
+     "note": "Made as grow12.png (no take name). 32 frames keyed; the spike grew to 229 px, far past its end picture's 138, forked only as it sank back into it over its last frames. Read by height (Tools/realm_art/khd_growth.py) only 16 frames were kept and the game showed a bare spike that became a forked stem in one frame. Kept as the fallback: rebuild it by removing \"use\"."
+    },
+    "b": {
+     "note": "Used (2026-12-13, 8 credits; the prompt and seed above). Asked to grow only a little and to fork before it stops, it did what the first take did: the spike rose to 230 px, far past the end picture's 138, and forked only as it sank back. 15 frames kept by height: the spike to 138 px (frames 0 to 11), then three of its last frames, in which the tip splits; the game passes from the spike through one frame of the splitting tip into the second clip's forked stem. One frame better than the first take at the join, no more: Rika is free between its two pinned pictures, whatever the words say."
+    }
+   },
+   "use": "b"
+  },
+  "grow23": {
+   "about": "Growth, stage 2 to stage 3: the young briar becomes the full-grown one, a leaning stem with three clawed branches.",
+   "reference": {
+    "source": {
+     "sheet": "Assets/Sprites/Obstacles/HauntedBriar/_stages/stage2_256.png",
+     "cell": [
+      256,
+      256
+     ],
+     "index": 0,
+     "as_is": true
+    },
+    "end": {
+     "sheet": "Assets/Sprites/Obstacles/HauntedBriar/_stages/stage3_256.png",
+     "cell": [
+      256,
+      256
+     ],
+     "index": 0,
+     "as_is": true
+    }
+   },
+   "params": {
+    "seed": 9122,
+    "prompt": "{who} It starts as a thick stem whose tip is split into two short prongs. It grows: the stem stretches steadily upward and thickens, leaning a little, big thorns push out down both its sides, and its top spreads into three thorny branches that reach apart and curl inward at their tips. {close}"
+   },
+   "takes": {
+    "first": {
+     "note": "Used, first take (2026-12-13, 8 credits). 32 frames keyed, 30 kept: 133 px to 232, the end picture 240 px; a steady rise, the two prongs spreading into three clawed branches. The last frame is the grown briar whole, no ghost."
+    }
+   }
+  }
+ }
+}

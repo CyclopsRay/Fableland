@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""The haunted vine's and the haunted tree's three growth stages, cut from their sheets.
+"""The haunted plants' three growth stages, cut from their sheets: the haunted vine and its
+family (the bush, the briar, the great vine), and the haunted tree.
 
 Each plant is painted once, at three ages side by side at one scale
-(`Tools/realm_art/khd_obstacles_prompts.json`). This cuts the three, keeps their true relative
-sizes, and sets every stage on ONE canvas with its roots at ONE point, so a stage can be swapped
-for the next without moving, and Rika can be asked to join them
-(`Tools/rika/jobs/hauntedvine.json`, `hauntedtree.json`: stage 1 to 2, stage 2 to 3).
+(`Tools/realm_art/khd_obstacles_prompts.json`; the vine's family, `khh_vines_prompts.json`). This
+cuts the three, keeps their true relative sizes, and sets every stage on ONE canvas with its roots
+at ONE point, so a stage can be swapped for the next without moving, and Rika can be asked to join
+them (`Tools/rika/jobs/haunted<plant>.json`: stage 1 to 2, stage 2 to 3).
 
     /opt/homebrew/bin/python3 Tools/realm_art/khd_stages.py            # cut, write, print the measures
+    /opt/homebrew/bin/python3 Tools/realm_art/khd_stages.py HauntedBush HauntedBriar   # only these
     /opt/homebrew/bin/python3 Tools/realm_art/khd_stages.py --sheet DIR  # and a contact sheet of what Rika is sent
 
 It writes, per plant, under `Assets/Sprites/Obstacles/<Plant>/`:
@@ -38,17 +40,29 @@ PX_PER_M = 64
 RIKA = 256            # Rika's largest frame side
 RIKA_FULL = 240       # the full-grown stage's height in it
 RIKA_FOOT = 250       # the row its lowest root rests on
+RIKA_SIDE = 8         # clear pixels kept at the frame's sides: a plant wider than it is tall (the bush) is made smaller to keep them
 
 # full_m: how tall the full-grown stage stands in the game at its largest (the still is drawn for
-# that; a smaller one is scaled down, never up). The vine: the longest a map may ask for
-# (Data/Balance/Obstacles/HauntedVine.json, body.maxLengthM). The tree: its 9 m trunk reaches the
+# that; a smaller one is scaled down, never up). The vine: 12 m, the longest a map may ask of a vine
+# (it was the only vine until the family, and is the plant of lengths up to 7 m since). The tree: its 9 m trunk reaches the
 # fork of its crown, and the claws of the crown stand above it.
 # body_m: how much of that height the game's body covers. The vine's body is its whole length. The
 # tree's is its trunk (Data/Balance/Obstacles/HauntedTree.json, trunk.heightM): 8 m of the 10.5,
 # up to the fork of its crown; the claws above are picture.
+# column: how the plant's own thickness is read off its full-grown stage (`column_share` in the
+# sidecar: the game sizes its picture across by it). "bare", the default: the bare column between
+# its thorns. "reach": a stem that leans (the briar) has no column over its root, so its body is
+# what covers the stem WITH its thorns either side of the root.
 PLANTS = {
     "HauntedVine": {"sheet": "KHF-KH-VINE-STAGES", "stem": "vine", "full_m": 12.0, "body_m": 12.0},
     "HauntedTree": {"sheet": "KHF-KH-TREE-STAGES", "stem": "tree", "full_m": 10.5, "body_m": 8.0},
+    # The vine's family (fix-vines, 2026-12-13; KingdomOfHorror.gdd §5.2a): three more plants, each
+    # drawn for the longest its own file lets it grow (body.maxLengthM of
+    # Data/Balance/Obstacles/<Plant>.json; ObstacleCheck holds the two together). The vine above was
+    # drawn for 12 m when it was the only one; it now grows to 7 m and is only ever scaled down.
+    "HauntedBush": {"sheet": "KHH-KH-BUSH-STAGES", "stem": "bush", "full_m": 2.0, "body_m": 2.0},
+    "HauntedBriar": {"sheet": "KHH-KH-BRIAR-STAGES", "stem": "briar", "full_m": 4.0, "body_m": 4.0, "column": "reach"},
+    "HauntedGreatVine": {"sheet": "KHH-KH-GREATVINE-STAGES", "stem": "greatvine", "full_m": 12.0, "body_m": 12.0},
 }
 STAGES = ("sprout", "young", "grown")
 
@@ -93,6 +107,20 @@ def column_share(alpha: np.ndarray, lo: float = 0.2, hi: float = 0.6) -> float:
             runs = np.split(xs, np.where(np.diff(xs) > 1)[0] + 1)
             widths.append(max(len(r) for r in runs))
     return float(np.percentile(widths, 25)) / h if widths else 0.2
+
+
+def column_reach(alpha: np.ndarray, root: float, lo: float = 0.2, hi: float = 0.6) -> float:
+    """How thick a leaning plant's body is, as a share of its height: twice how far its stem and
+    thorns reach from the middle of its roots, over the rows of the band from `lo` to `hi` of its
+    height (the 90th percentile: one long thorn does not set it). The game's body is centred on
+    the root, so this is the box that covers the stem where it leans."""
+    h = alpha.shape[0]
+    reach = []
+    for y in range(int(h * (1 - hi)), int(h * (1 - lo))):
+        xs = np.where(alpha[y] > 128)[0]
+        if len(xs):
+            reach.append(max(root - xs.min(), xs.max() + 1 - root))
+    return 2.0 * float(np.percentile(reach, 90)) / h if reach else 0.3
 
 
 def resize_rgba(img: Image.Image, scale: float) -> Image.Image:
@@ -153,13 +181,17 @@ def cut_plant(name: str, spec: dict) -> dict:
     cw = int(np.ceil((left + right) * game_scale)) + 2 * pad
     ch = int(np.ceil(grown_h * game_scale)) + 2 * pad
     root_px = (round(left * game_scale) + pad, ch - pad)            # in the game canvas: x, the base row
-    rika_scale = RIKA_FULL / grown_h
+    # Rika's frame: the full-grown stage RIKA_FULL tall, or smaller when the plant is so wide that
+    # it would come within RIKA_SIDE of the frame's sides (the roots stand on the frame's middle).
+    rika_scale = min(RIKA_FULL / grown_h, (RIKA / 2 - RIKA_SIDE) / max(left, right))
+    grown_alpha = np.asarray(cuts[2])[..., 3]
+    column = column_reach(grown_alpha, roots[2]) if spec.get("column") == "reach" else column_share(grown_alpha)
     record = {
         "plant": name, "sheet": spec["sheet"], "source_size": list(sheet.size), "full_m": spec["full_m"],
         "px_per_m": PX_PER_M, "canvas": [cw, ch], "root": list(root_px),
         "body_share": round(spec["body_m"] / spec["full_m"], 4),
-        "column_share": round(column_share(np.asarray(cuts[2])[..., 3]), 4),
-        "rika": {"frame": [RIKA, RIKA], "full_px": RIKA_FULL, "root": [RIKA // 2, RIKA_FOOT]},
+        "column_share": round(column, 4),
+        "rika": {"frame": [RIKA, RIKA], "full_px": round(grown_h * rika_scale), "root": [RIKA // 2, RIKA_FOOT]},
         "stages": [],
     }
     for i, (cut, box, rx) in enumerate(zip(cuts, boxes, roots), start=1):
@@ -189,10 +221,10 @@ def cut_plant(name: str, spec: dict) -> dict:
     return record
 
 
-def contact(dest: Path, key=(0, 255, 0)) -> None:
-    """What Rika is sent: the six frames on the key colour, twice their size."""
+def contact(dest: Path, names: list[str], key=(0, 255, 0)) -> None:
+    """What Rika is sent: each plant's three frames on the key colour, twice their size, a row a plant."""
     cells = []
-    for name in PLANTS:
+    for name in names:
         for i in (1, 2, 3):
             f = Image.open(REPO / "Assets/Sprites/Obstacles" / name / "_stages" / f"stage{i}_{RIKA}.png")
             a = np.asarray(f).copy()
@@ -200,7 +232,7 @@ def contact(dest: Path, key=(0, 255, 0)) -> None:
             bg = Image.new("RGBA", f.size, key + (255,))
             bg.alpha_composite(Image.fromarray(a, "RGBA"))
             cells.append(bg.convert("RGB").resize((RIKA * 2, RIKA * 2), Image.NEAREST))
-    out = Image.new("RGB", (RIKA * 2 * 3 + 16, RIKA * 2 * 2 + 8), (30, 30, 36))
+    out = Image.new("RGB", (RIKA * 2 * 3 + 16, RIKA * 2 * len(names) + 8 * (len(names) - 1)), (30, 30, 36))
     for n, c in enumerate(cells):
         out.paste(c, ((n % 3) * (RIKA * 2 + 8), (n // 3) * (RIKA * 2 + 8)))
     dest.mkdir(parents=True, exist_ok=True)
@@ -210,13 +242,14 @@ def contact(dest: Path, key=(0, 255, 0)) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("plants", nargs="*", help="HauntedVine, HauntedTree (default: both)")
+    ap.add_argument("plants", nargs="*", help="HauntedVine, HauntedTree, HauntedBush, HauntedBriar, HauntedGreatVine (default: all)")
     ap.add_argument("--sheet", help="also write a contact sheet of Rika's frames into this folder")
     args = ap.parse_args()
-    for name in (args.plants or list(PLANTS)):
+    names = args.plants or list(PLANTS)
+    for name in names:
         cut_plant(name, PLANTS[name])
     if args.sheet:
-        contact(Path(args.sheet))
+        contact(Path(args.sheet), names)
     return 0
 
 

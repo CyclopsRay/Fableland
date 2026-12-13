@@ -94,6 +94,9 @@ public partial class CrabFoe : BaseFoe
                 baby.GlobalPosition = GlobalPosition + new Vector2(ox, -Units.Px(spawn.LiftM));
                 baby.BabyCrabScene = BabyCrabScene;    // propagate the scene ref
                 baby.SpawnedByDeath = true;            // babies cannot themselves spawn
+                // A crab dealt one of its kind has babies each of their own (FOES §2a), from its seed and their
+                // place in the litter; a crab a check placed has babies of the kind's numbers, as it is.
+                if (Varied) baby.Vary($"{Rng.Seed}:baby:{i}");
                 baby.Init(babyLevel);                  // Init after AddChild
             }
         }

@@ -1,0 +1,26 @@
+{
+  "_about": "The great haunted vine (KingdomOfHorror.gdd §5.2a): the tallest of the haunted vine's family, a straight pillar of three twisted stems. Over 7 m it stands at the edge of a jump (8 m) or beyond it: the one a fighter must cut. A vine a map makes over 7 and up to 12 m long is this plant. Values not listed come from Obstacles/HauntedVine (its thickness limits, its burn, the touch's cooldown, Fruit and Aim).",
+  "id": "HauntedGreatVine",
+  "kind": "obstacle",
+  "basedOn": "Obstacles/HauntedVine",
+  "body": {
+    "hp": 100,
+    "_hpNote": "The vine has 60, the haunted tree 180. First-pass, mine (fix-vines, 2026-12-13); the owner's to change.",
+    "restSec": 12,
+    "_restNote": "The vine rests 8, the tree 20: a wall that was cut stays open longer.",
+    "minLengthM": 7,
+    "maxLengthM": 12
+  },
+  "growth": {
+    "_about": "A little faster than the vine in metres, slower to its full size: at its usual 9 m it is grown in 15 s, 5 s or 2 s.",
+    "slowMps": 0.6,
+    "mediumMps": 1.8,
+    "fastMps": 4.5
+  },
+  "touch": {
+    "_about": "A heavier touch than the vine's 15, 8 m/s, 0.3 s.",
+    "damage": 20,
+    "knockbackMps": 10,
+    "stunSec": 0.4
+  }
+}

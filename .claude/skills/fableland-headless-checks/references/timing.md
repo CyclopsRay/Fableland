@@ -2,6 +2,17 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The launch tick's rise, and a build under a running check — two caveats (v0.22.4, the `feel` and `vines` agents of the `game-start` session)
+
+- **`fableland-headless-checks` (timing), v0.22.4 — the launch tick's rise includes the floor's contact margin.**
+  *Symptom:* the new "every tick of a held rise is plain gravity" read 1.06 g on the second tick of a jump: the launch
+  tick moved the feet 34.20 px for a launch of 34.13 px (2048 px/s for a sixtieth of a second). *Rule:* a probe that reads
+  a per-tick deceleration from positions takes the launch tick's speed from the body (`Velocity`), or starts on the tick
+  after; heights are not hurt (0.07 px). *Why:* a body at rest on a floor sits inside the slide's safe margin; the slide
+  that lifts it off gives that gap back on the same tick, and a 0.07 px step is 4 px/s of speed, 246 px/s² of change.
+- **Do not rebuild while a check runs.** The assembly on disk changes under a run that is still starting scenes. (A
+  dev-only rebuild overlapped one RunWalkCheck here; every check was run again afterwards, with nothing built meanwhile.)
+
 ### A headless run never sends a render signal — and a check must fail on a broken build, not hang on it (v0.22.0, the `game-start` session)
 
 - **Symptom:** HudCheck's new fight section printed nothing: no result line, no FAIL, the log ending after the

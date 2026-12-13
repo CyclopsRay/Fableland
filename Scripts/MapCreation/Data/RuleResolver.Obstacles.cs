@@ -10,12 +10,16 @@ using Fableland.Map;
 /// The Vine Zone's dealer (KingdomOfHorror.gdd §7.2): painted over the low places, a zone deals 1 to 3
 /// haunted vines or trees each fight (one more from its rule's node level), each on a root that has
 /// room to grow: a free cell of the zone with solid ground behind it, the body's cells free of
-/// terrain and inside the zone. A vine's direction is its root's (the stream shuffles the roots), its
-/// length is drawn from its file's range and cut to the room there is, its speed from the rule's
-/// weights (slow common, fast rare); a dealt vine starts as a sprout, 1 m thick. A tree stands up on
-/// a floor wide enough for its trunk, with room for all of it. Same draw order rule as the clouds:
-/// (1) the count, (2) one shuffle of the roots, (3) per attempt the kind, then the length, then the
-/// speed — so a seed always deals the same.
+/// terrain and inside the zone. A vine's direction is its root's (the stream shuffles the roots).
+/// The rule's table names the plants of the vine's family by their kinds (§5.2a: the bush, the briar,
+/// the vine, the great vine) and the tree; at each root only the plants that FIT are in the draw — a
+/// plant whose least length has room there — so a low place gets a bush and only a tall one a great
+/// vine. Its length is drawn from the whole lengths that are that plant and cut to the room there is,
+/// its speed from the rule's weights (slow common, fast rare); a dealt vine starts as a sprout, 1 m
+/// thick. A tree stands up on a floor wide enough for its trunk, with room for all of it. Same draw
+/// order rule as the clouds: (1) the count, (2) one shuffle of the roots, (3) per attempt the kind
+/// (of those that fit: a root where nothing fits takes no draw), then the length, then the speed — so
+/// a seed always deals the same.
 /// </summary>
 public static partial class RuleResolver
 {
@@ -31,15 +35,18 @@ public static partial class RuleResolver
     /// <summary>The room an obstacle kind needs, by its behaviour (a registry: data names it).</summary>
     private sealed record ObstacleRoom(int ThicknessCells, int MinLength, int MaxLength, bool UpOnly);
 
-    private static readonly Dictionary<string, Func<ObstacleRoom>> Rooms = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, Func<ObjectKind, ObstacleRoom>> Rooms = new(StringComparer.Ordinal)
     {
-        ["hauntedVine"] = () =>
+        // A vine's kind stands for one plant of the family (§5.2a): the plant its own length makes. Its
+        // copies are dealt the whole lengths that are that plant, so what is dealt as a bush plays as one.
+        ["hauntedVine"] = kind =>
         {
-            var n = Balance.Load<HauntedVineNumbers>(HauntedVineNumbers.Path);
-            return new ObstacleRoom(Math.Max(1, (int)Math.Round(n.Body.MinThicknessM)), (int)Math.Ceiling(n.Body.MinLengthM),
-                (int)Math.Floor(n.Body.MaxLengthM), UpOnly: false);
+            VinePlant plant = ObstacleSettings.PlantOf(ObstacleSettings.Defaults(kind));
+            (int least, int most) = HauntedVineFamily.WholeLengths(plant);
+            if (least > most) return null;
+            return new ObstacleRoom(Math.Max(1, (int)Math.Round(plant.Numbers.Body.MinThicknessM)), least, most, UpOnly: false);
         },
-        ["hauntedTree"] = () =>
+        ["hauntedTree"] = _ =>
         {
             var n = Balance.Load<HauntedTreeNumbers>(HauntedTreeNumbers.Path);
             int height = (int)Math.Ceiling(n.Trunk.HeightM);
@@ -53,7 +60,7 @@ public static partial class RuleResolver
     {
         if (!ObjectKindRegistry.TryGet(kindId, out ObjectKind kind) || kind.Behaviours == null) return null;
         foreach (BehaviourDef b in kind.Behaviours)
-            if (b?.Type != null && Rooms.TryGetValue(b.Type, out Func<ObstacleRoom> room)) return room();
+            if (b?.Type != null && Rooms.TryGetValue(b.Type, out Func<ObjectKind, ObstacleRoom> room)) return room(kind);
         return null;
     }
 
@@ -86,16 +93,24 @@ public static partial class RuleResolver
         {
             (int x, int y, GrowDirection d) = roots[next++ % roots.Count];
             attempts++;
+            // What fits this root, before the weighted pick (a kind that cannot fit is never drawn): its
+            // least body has room here. A root where nothing fits takes no draw from the stream.
             var fitting = new List<(string DefId, int Weight)>();
+            var free = new Dictionary<string, (ObstacleRoom Room, int Cells)>(StringComparer.Ordinal);
             foreach ((string id, int weight) in rp.SpawnTable)
-                if (RoomOf(id) is ObstacleRoom r && (!r.UpOnly || d == GrowDirection.Up)) fitting.Add((id, weight));
+            {
+                if (free.ContainsKey(id) || RoomOf(id) is not ObstacleRoom r || (r.UpOnly && d != GrowDirection.Up)) continue;
+                int cells = Room(zone.Cells, solid, occupied, x, y, d, r.ThicknessCells, r.MaxLength);
+                if (cells < r.MinLength) continue;
+                fitting.Add((id, weight));
+                free[id] = (r, cells);
+            }
             string kindId = WeightedPick(fitting, rng);                                    // (3) the kind…
-            if (kindId == null || RoomOf(kindId) is not ObstacleRoom room) continue;
+            if (kindId == null) continue;
+            (ObstacleRoom room, int roomCells) = free[kindId];
             int want = rng.Range(room.MinLength, Math.Max(room.MinLength, room.MaxLength)); // …the length…
             string speed = WeightedPick(speeds, rng) ?? "medium";                          // …the speed
-
-            int length = Room(zone.Cells, solid, occupied, x, y, d, room.ThicknessCells, want);
-            if (length < room.MinLength) continue;
+            int length = Math.Min(want, roomCells);
 
             var spec = new ObstacleSpec
             {

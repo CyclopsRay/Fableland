@@ -9,6 +9,35 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.4** — **The short jump is one smooth arc; no two foes alike; the haunted vine is a family of four plants** (2026-12-13; points 7, 3 and
+  5 of the owner's seven-point brief "several new bugs", by two agents in their own worktrees: an Opus one for the jump and the foes, a Fable
+  one for the plants). The other four points (the bosses' wish to attack, the tsunami, the overlap rule, the Hollow Yard) follow.
+  - **Point 7 — the short jump** (`Docs/Gameplay.gdd` §A.2.4; `CharacterController.MoveFeel.cs`). The owner: "it seems to reach its top very
+    quickly, with an extremely fast deceleration, and then starts to fall". v0.22.1 braked a let-go rise by up to 4 gravities so that every
+    short press topped out at 0.6 of the jump. Now, from the release to the top, gravity is multiplied by one constant derived from
+    `jumpTapHeightShare` (1.705 for 0.6): one steeper arc, Super Mario Bros.' rule with our held gravity kept; the top hands over to plain
+    gravity. The held jump is unchanged (8.27 m, 61 ticks). A release seen on the tick after the launch is still 0.6; **a 0.1 s click now tops
+    out at 0.72 and a 0.25 s hold at 0.89** (v0.22.1: 0.6 and 0.79), and no tick of a cut rise decelerates harder than 1.7 g (it was up to 4).
+    `jumpReleaseBrakeMult` is gone: three numbers are left in `Shared/Fighter.json`'s `body`.
+  - **Point 3 — foes of slightly different speed and size** (`Docs/FOES.gdd` §2a; `BaseFoe.Vary`): every foe a fight deals is one of its kind:
+    a crab ±10 % speed and ±12 % size, a gull ±8 % and ±6 %, a soul ±5 % and ±8 % (`variety` in each foe's numeric file). Its picture, collision
+    shapes, hit circle and contact reach grow together; a walker grows up from its feet, a flyer about its centre. Drawn from a stream keyed by
+    the foe's own seed, so nothing else a seed deals moves (two maps' deals are pinned). Not varied: the boss stand-in, Destroy objectives, a foe
+    placed by hand (a check's foe is its kind's).
+  - **Point 5 — the haunted vine's family** (`Docs/KingdomOfHorror.gdd` §5.2a). The owner: several haunted vines of different heights, each with
+    its own animation, not one turned this way and that; the small one a haunted bush. Four plants, each with its own three stills, two growth
+    clips, numeric file, class and dictionary entry: **Haunted Bush** (1–2 m, 30 HP), **Haunted Briar** (to 4 m, 45), **Haunted Vine** (to 7 m,
+    as it was, 60), **Great Haunted Vine** (to 12 m, 100). A vine's length decides its plant (`HauntedVines.For`, `HauntedVineFamily`), for a
+    placed vine and a Vine Zone's alike; none is drawn mirrored; a body too thick for one plant is two different plants; a zone deals only the
+    plants that fit a root. No map file changed: the castle's 4 m terrace vine is now a briar, and a seed's zones deal differently than before.
+    Art: GPT Image 2.5 (three sheets, $0.23) and Rika (seven clips, 56 credits; 942 left); provenance in `Docs/_handoff/fix-vines.md` §3.
+  - **Checks:** `MoveFeelCheck` 151 (was 146), new `FoeVarietyCheck` (66), `ObstacleCheck` 595 (was 337), `KhMapsCheck` 3547, `MapContentCheck`
+    5124, `BalanceCheck` 312 (49 files), `DictionaryCheck` 60 entries. **All 37 checks green** on the combined build. Deliberate breaks: 13
+    (jump and foes), 6 (plants). Caveats filed in `fableland-units-physics`, `fableland-foes-bosses`, `fableland-map-editor-objects`,
+    `fableland-realm-art`, `fableland-headless-checks`. Records: `Docs/_handoff/fix-feel.md`, `fix-vines.md` (pictures in `fix-vines/`).
+  - **For the owner to judge:** the jump under the hand (never played in a window; a quick click is now a little higher than 0.6, and a
+    "how long a press still counts as a tap" number would bring it back); the plants' looks, names, spans and numbers (the briar's growth
+    pops once, where Rika overshot twice); the foes' ranges.
 - **0.22.3** — **The last of the eight: every map's goal places checked** (2026-12-13; an Opus agent in its own worktree; the owner's "4. Check
   each map, if their goals are set in the reasonable places"). With this the owner's eight-point brief is complete.
   - **The audit** (`Docs/_handoff/exp-goals.md`: a table per map): the 41 maps a run can be dealt, 580 goal points counted once per mission, each

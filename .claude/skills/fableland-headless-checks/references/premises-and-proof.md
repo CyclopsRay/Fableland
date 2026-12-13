@@ -2,6 +2,17 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A few seeds are not a distribution, and a check's foe is a specimen — two caveats (v0.22.4, the `vines` and `feel` agents of the `game-start` session)
+
+- **Twenty-four seeds are not a distribution.** Symptom: the family's zone probe dealt 17 great vines of 66 pieces
+  against a weight of 2 in 16, and looked like a biased dealer. 4000 seeds gave 2059 : 2041 : 2668 : 1367 : 2559, the
+  weights. Rule: before chasing a bias seen in a check's line, tally a few thousand seeds in a scratch run; a check
+  asserts what must hold in every seed (it fits, it is in its span, the same seed deals the same) and that each kind
+  appears, never a mix.
+- **A foe a check places is its kind's; only a dealer varies a foe** (`fableland-foes-bosses`, v0.22.4, "a random trait
+  dealt to foes is the dealer's call"). A check that measures a placed foe reads the file's numbers; a check of the
+  variety asks the spawner, or calls `Vary()` itself on a seeded foe.
+
 ### A premise that is already true proves nothing — and "far from the goal" holds only for a goal that stays (v0.22.0, GameStartCheck and the goal marks)
 
 - **Symptom:** the mutant "marks are handed over during the countdown" left TestingCheck green. The line "the HUD

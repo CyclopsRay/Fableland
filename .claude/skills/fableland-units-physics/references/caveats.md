@@ -2,6 +2,27 @@
 
 Part of the `fableland-units-physics` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The short jump is one steeper arc, not a brake — three caveats (v0.22.4, the `feel` agent of the `game-start` session; `Docs/Gameplay.gdd` §A.2.4)
+
+- **A cut jump shaped by a brake sized to reach a height feels like hitting a ceiling.** *Symptom (the owner,
+  2026-12-13):* "the short jump feels odd: it seems to reach its top very quickly, with an extremely fast deceleration,
+  and then starts to fall". v0.22.1 braked a let-go rise so that every press up to 0.13 s still topped out at 0.6 of the
+  whole jump: 1.7 gravities for a one-tick tap, 2.5 for a 0.1 s click, 4 (its cap) for a longer hold, then plain gravity
+  at the top. A real click of Space is 0.05–0.13 s, so the hand met 2–4 g and then 1 g. *Rule:* from the release to the
+  top, gravity is multiplied by one constant, the release gravity, derived from `jumpTapHeightShare` (1.705 for 0.6 at 60
+  ticks a second), so a cut jump is one smooth, steeper arc; a later release tops out higher (a 0.1 s click at 0.72 of
+  the jump, a 0.25 s hold at 0.89) instead of being braked down to the same height; the held jump is untouched.
+  *Why:* a height promised to every short press needs a deceleration that grows with the press, and the hand reads the
+  deceleration, not the height. `jumpReleaseBrakeMult` is gone: three numbers are left in `Shared/Fighter.json`'s `body`
+  (`jumpTapHeightShare`, `lipToleranceM`, `ceilingCornerToleranceM`).
+- **`fableland-units-physics`, v0.22.4 — a gravity multiplier for a height share is the share of the rise as the body
+  moves it.** *Symptom (by arithmetic, before it ran):* the brief's 1/0.6 = 1.667 would land a tap at 0.613 of the
+  jump, 0.11 m high; the check allows 0.05 m (the break J1 shows it). *Rule:* k = (v²/2g) / (share·(v²/2g + v·dt/2) −
+  v·dt/2) — 1.705 at 60 ticks a second. *Why:* the launch tick moves the body at the whole launch speed, half a tick
+  (17 px) the continuous formula does not have (v0.22.1's caveat, for a multiplier).
+- **A per-tick deceleration read from positions is off on the launch tick** (`fableland-headless-checks`, timing, v0.22.4):
+  take the launch tick's speed from the body's `Velocity`.
+
 ### Jump height by hold, and movement tolerance — caveats (v0.22.1, the `move` agent of the `game-start` session; `Docs/Gameplay.gdd` §A.2.4)
 
 - **A probe that taps the player's own Jump key now measures the low jump** (`fableland-headless-checks`, timing).

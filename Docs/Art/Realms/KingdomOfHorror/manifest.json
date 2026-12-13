@@ -2003,6 +2003,78 @@
    "credits": 0,
    "kept": null,
    "path": "Docs/Art/Realms/KingdomOfHorror/components/KHG-KH-WHEEL-PARTS.jpg"
+  },
+  {
+   "file": "KHH-KH-BRIAR-STAGES.jpg",
+   "original": "KHH-KH-BRIAR-STAGES.png",
+   "id": "KHH-KH-BRIAR-STAGES",
+   "world": "KH",
+   "letter": "STAGES",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1856838,
+   "generated": "2026-12-13 21:13",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_bc4a540bea3441e8a00c8789eb9a9654",
+   "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. One haunted thorn BRIAR shown at three ages, side by side from left to right with wide gaps between them, painted exactly like the thorny vines of the FIRST and the SECOND attached pictures: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same deep hot magenta-pink with dark plum shadows and long pale-tipped thorns, the same dense painted detail (the ridges of the stems, every thorn), no outlines. The THIRD attached picture is the world it grows in: the same night, the same colours. It is a DIFFERENT plant of the same family as the vines in the attached pictures: take their paint, their colours, their thorns and their knot of dark plum roots, but do not copy their shapes. This one is a short forked briar: a single stem that splits into branches. It has no braided stems, no hooked tip and no bud. All three are the same plant drawn at one scale, each growing straight up out of the same small knot of dark plum roots, each standing on the same straight level base line. On the left, the SPROUT: a short straight thick spike with two small thorns, just out of its roots; it is one-quarter as tall as the full-grown briar. In the middle, the YOUNG briar: half as tall as the full-grown briar, one thick stem with a few thorns whose tip has just split into two short prongs. On the right, the FULL-GROWN briar: one thick sturdy stem, about a quarter as wide as the whole plant is tall, leaning a little, with big thorns down both sides; two-thirds of the way up it splits into three thorny branches that spread apart and curl inward at their tips like claws, each ending in one long pale thorn; the whole plant is about twice as tall as it is wide, and it fills almost the whole height of the image. No pumpkin, no leaves, no flowers, no eyes, no face, no moss, no ground. Each of the three is complete, none cut off by the edge of the image, with wide empty margins around each; they do not touch or overlap each other. No text, no lettering, no numbers, no labels, no arrows, no watermark, no border.",
+   "usd": 0.0756,
+   "kind": "components",
+   "what": "The haunted briar at three growth stages, one plant at one scale: a short straight spike, a young stem whose tip has just split in two, and the full-grown briar, one thick leaning stem that splits two-thirds of the way up into three clawed branches. The short one of the vine's family (2 to 4 m).",
+   "input": "KHF-KH-VINE-STAGES, KHC-KH-VINE, KHC-KH-REALM-B",
+   "credits": 0,
+   "kept": null,
+   "path": "Docs/Art/Realms/KingdomOfHorror/components/KHH-KH-BRIAR-STAGES.jpg"
+  },
+  {
+   "file": "KHH-KH-BUSH-STAGES.jpg",
+   "original": "KHH-KH-BUSH-STAGES.png",
+   "id": "KHH-KH-BUSH-STAGES",
+   "world": "KH",
+   "letter": "STAGES",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1947462,
+   "generated": "2026-12-13 21:13",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_769e99f2645c4297976910e37eb3bcd1",
+   "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. One haunted thorn BUSH shown at three ages, side by side from left to right with wide gaps between them, painted exactly like the thorny vines of the FIRST and the SECOND attached pictures: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same deep hot magenta-pink with dark plum shadows and long pale-tipped thorns, the same dense painted detail (the ridges of the stems, every thorn), no outlines. The THIRD attached picture is the world it grows in: the same night, the same colours. It is a DIFFERENT plant of the same family as the vines in the attached pictures: take their paint, their colours, their thorns and their knot of dark plum roots, but do not copy their shapes. This one is a low round bush, not a tall vine: nothing on it is braided and nothing hooks over. All three are the same plant drawn at one scale, each growing straight up out of the same small knot of dark plum roots, each standing on the same straight level base line. On the left, the SPROUT: a tiny tuft of three short stubby thorny shoots just out of its roots; it is one-quarter as tall as the full-grown bush. In the middle, the YOUNG bush: half as tall as the full-grown bush, a small round clump of four short thick shoots that have begun to curl. On the right, the FULL-GROWN bush: squat and heavy, a dense round dome of six or seven short thick thorny shoots that fan out from the roots and curl back inward at their tips like the fingers of a clenched claw, with one closed bud sitting at its heart; it is about as wide as it is tall, and it is about two-thirds as tall as the image. No pumpkin, no leaves, no flowers, no eyes, no face, no moss, no ground. Each of the three is complete, none cut off by the edge of the image, with wide empty margins around each; they do not touch or overlap each other. No text, no lettering, no numbers, no labels, no arrows, no watermark, no border.",
+   "usd": 0.0754,
+   "kind": "components",
+   "what": "The haunted bush at three growth stages, one plant at one scale: a tuft of three stubby shoots, a small clump of four curling shoots, and the full-grown bush, a squat dome of short thick thorny shoots curled like a clenched claw round one closed bud, about as wide as it is tall. The smallest of the vine's family (1 to 2 m).",
+   "input": "KHF-KH-VINE-STAGES, KHC-KH-VINE, KHC-KH-REALM-B",
+   "credits": 0,
+   "kept": null,
+   "path": "Docs/Art/Realms/KingdomOfHorror/components/KHH-KH-BUSH-STAGES.jpg"
+  },
+  {
+   "file": "KHH-KH-GREATVINE-STAGES.jpg",
+   "original": "KHH-KH-GREATVINE-STAGES.png",
+   "id": "KHH-KH-GREATVINE-STAGES",
+   "world": "KH",
+   "letter": "STAGES",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 1674512,
+   "generated": "2026-12-13 21:13",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_06b844e8b6a4428bb473467f13cf5303",
+   "prompt": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame. One GIANT haunted thorn vine shown at three ages, side by side from left to right with wide gaps between them, painted exactly like the thorny vines of the FIRST and the SECOND attached pictures: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same deep hot magenta-pink with dark plum shadows and long pale-tipped thorns, the same dense painted detail (the ridges of the stems, every thorn), no outlines. The THIRD attached picture is the world it grows in: the same night, the same colours. It is a DIFFERENT plant of the same family as the vines in the attached pictures: take their paint, their colours, their thorns and their knot of dark plum roots, but do not copy their shapes. This one is a very tall straight pillar: it never bends, leans or hooks over, and nothing hangs from it. All three are the same plant drawn at one scale, each growing straight up out of the same small knot of dark plum roots, each standing on the same straight level base line. On the left, the SPROUT: three thin thorny shoots twisting together out of the roots into one short pointed twist; it is one-fifth as tall as the full-grown vine. In the middle, the YOUNG vine: half as tall as the full-grown vine, a straight upright rope of three stems twisted together, with a few thorns and a sharp pointed tip. On the right, the FULL-GROWN vine: a very tall, straight, upright pillar, about six times as tall as it is wide, made of three thick stems twisted tightly together like a rope from the roots to the top, bristling with big thorns on both sides all the way up, and crowned at the very top by one closed bud standing upright inside a ring of long thorns that point up and outward; it fills almost the whole height of the image. No pumpkin, no leaves, no flowers, no eyes, no face, no moss, no ground. Each of the three is complete, none cut off by the edge of the image, with wide empty margins around each; they do not touch or overlap each other. No text, no lettering, no numbers, no labels, no arrows, no watermark, no border.",
+   "usd": 0.0756,
+   "kind": "components",
+   "what": "The great haunted vine at three growth stages, one plant at one scale: three thin shoots twisted into a short point, a young straight rope of three stems, and the full-grown great vine, a tall straight pillar of three thick stems twisted like a rope, thorns all the way up, crowned by a closed bud in a ring of long thorns. The tallest of the vine's family (7 to 12 m).",
+   "input": "KHF-KH-VINE-STAGES, KHC-KH-VINE, KHC-KH-REALM-B",
+   "credits": 0,
+   "kept": null,
+   "path": "Docs/Art/Realms/KingdomOfHorror/components/KHH-KH-GREATVINE-STAGES.jpg"
   }
  ],
  "note": "Every image generated for this realm since the pick. Originals are not in git: Tools/art_originals.py finds one by id."

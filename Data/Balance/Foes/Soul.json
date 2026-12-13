@@ -19,6 +19,12 @@
       "_note": "No body blow: its touch is the haunt (haunt)."
     }
   },
+  "variety": {
+    "_about": "No two alike (FOES.gdd §2a): each soul a fight deals wanders and chases up to speedShare faster or slower than its kind (body.moveSpeedMps, chase.speedMps), and is up to sizeShare larger or smaller — its shape, its body and its hit circle together, its centre where it was put. Drawn once, evenly, from a stream of its own.",
+    "speedShare": 0.05,
+    "sizeShare": 0.08,
+    "_note": "speedShare is small so that the owner's reason for chase 9 m/s holds for every soul: 8.55 to 9.45 m/s, so Pomegraknight (10 m/s) outruns each one and PumpKing (8 m/s), the next fastest, none."
+  },
   "haunt": {
     "_about": "Its basic attack, every level: when its body touches an enemy fighter (the two circles meet), body.damage in damage and this stun, then it is used up: no kill, no drop, no ult charge. A fighter who cannot be hurt just then does not use it up.",
     "stunSec": 1,

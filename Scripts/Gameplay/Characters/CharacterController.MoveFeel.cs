@@ -4,17 +4,21 @@ using Godot;
 /// How a fighter's movement feels under the hand (<c>Docs/Gameplay.gdd</c> §A.2.4, v0.22): a jump
 /// whose height follows the hold, and the tolerance that lets a body past a low lip in the ground
 /// or a ceiling corner it only clipped. Both belong to the body, so the player's protagonists and
-/// a BOSS in a protagonist's class get them alike; the four numbers are the body's
+/// a BOSS in a protagonist's class get them alike; the three numbers are the body's
 /// (<c>Shared/Fighter.json</c>, <see cref="Fableland.Data.BodyNumbers"/>).
 ///
-/// JUMP HEIGHT BY HOLD. A held Jump is the whole jump, unchanged. Letting go while it still rises
-/// brakes the rise so that it tops out at the larger of the tap's height (the full height's
-/// <c>jumpTapHeightShare</c>) and the height at the release, softened: the brake is never harder
-/// than <c>jumpReleaseBrakeMult</c> gravities, so a body let go above the tap's height still climbs
-/// a little and nothing stops dead in the air. It is decided ONCE, on the tick the release is
-/// seen, and it lives in the intent channel alone (the jump's own speed says how much of its rise
-/// is done), so a knockback on top of a short jump is neither cut nor mistaken for height.
-/// WHO gets it is the controls' word, not the body's: <see cref="ICharacterControls.ReleaseCutsJump"/>.
+/// JUMP HEIGHT BY HOLD (v0.22.4, the owner's "the short jump feels odd"). A held Jump is the whole
+/// jump, unchanged. Letting go while it still rises makes the rest of the rise heavier: from the
+/// release to the top, gravity is multiplied by one constant, the one that brings a jump let go at
+/// once to exactly the full height's <c>jumpTapHeightShare</c> (0.6). So a tap is one smooth,
+/// steeper arc, a later release lands between the tap and the whole jump, and no tick of any rise
+/// decelerates harder than that constant (×1.70 at 60 ticks a second) — Super Mario Bros.' rule,
+/// with our held gravity kept as it is. At the top plain gravity takes over: the fall is an uncut
+/// jump's. The constant is derived from the share, never a number of its own. It is chosen ONCE,
+/// on the tick the release is seen, and it lives in the intent channel alone (the jump's own speed
+/// says how much of its rise is left), so a knockback on top of a short jump is neither cut nor
+/// mistaken for height. WHO gets it is the controls' word, not the body's:
+/// <see cref="ICharacterControls.ReleaseCutsJump"/>.
 ///
 /// TOLERANCE. After the plain slide, two snags are forgiven, each by moves a body could have made
 /// itself, every one of them swept (so never through a wall, never onto a ledge taller than the
@@ -27,17 +31,17 @@ using Godot;
 public partial class CharacterController
 {
 	// ── Jump height by hold ───────────────────────────────────────────────
-	private float _jumpRiseSpeed;   // px/s: launch speed of the jump still rising that a release may cut (0: none)
-	private float _jumpBrake;       // px/s²: the brake chosen when Jump was let go (0: not let go yet)
+	private float _jumpRiseSpeed;        // px/s: launch speed of the jump still rising that a release may cut (0: none)
+	private float _releaseGravityMult;   // the gravities a let-go rise takes until its top (0: not let go yet)
 
 	/// <summary>True from the tick Jump was let go under a rising jump until that rise ends
 	/// (read-only, for checks).</summary>
-	public bool JumpCutShort => _jumpBrake > 0f;
+	public bool JumpCutShort => _releaseGravityMult > 0f;
 
 	/// <summary>A jump has just been launched at <paramref name="launchSpeed"/> px/s upward.</summary>
 	private void BeginJumpRise(float launchSpeed)
 	{
-		_jumpBrake = 0f;
+		_releaseGravityMult = 0f;
 		// Who: the controls say whether their releases count (the keyboard's do; a pad's only when
 		// its driver opted in — ICharacterControls.ReleaseCutsJump has the reason).
 		// What: a jump in the open. Inside a medium a jump is a stroke, and tapping is how a
@@ -50,14 +54,14 @@ public partial class CharacterController
 	private void EndJumpRise()
 	{
 		_jumpRiseSpeed = 0f;
-		_jumpBrake = 0f;
+		_releaseGravityMult = 0f;
 	}
 
 	/// <summary>
 	/// One tick of gravity on the vertical intent <paramref name="vy"/> (px/s, up is negative).
-	/// Under a rising jump that Jump no longer holds, the tick takes the brake instead — but only
-	/// ever takes the rise away: a brake never throws the body downward, it hands over to gravity
-	/// at the top.
+	/// Under a rising jump that Jump no longer holds, the tick takes the heavier release gravity
+	/// instead, until the top: on the tick the top falls in, the heavier gravity takes what was left
+	/// of the rise and plain gravity the rest of the tick, so the fall starts as an uncut jump's does.
 	/// </summary>
 	private float AfterGravity(float vy, float gravity, float dt)
 	{
@@ -66,29 +70,31 @@ public partial class CharacterController
 		if (vy >= 0f || gravity <= 0f) { EndJumpRise(); return natural; }
 		// Held is a level, not an edge: a release that fell inside a hit-stop, or between two
 		// ticks, is seen on the next tick that runs.
-		if (_jumpBrake <= 0f && !Controls.Held(ControlAction.Jump))
-			_jumpBrake = ReleaseBrake(-vy, _jumpRiseSpeed, gravity, dt, Body.JumpTapHeightShare, Body.JumpReleaseBrakeMult);
-		if (_jumpBrake <= gravity || natural >= 0f) return natural;
-		return Mathf.Min(vy + _jumpBrake * dt, 0f);
+		if (_releaseGravityMult <= 0f && !Controls.Held(ControlAction.Jump))
+			_releaseGravityMult = ReleaseGravityMult(_jumpRiseSpeed, gravity, dt, Body.JumpTapHeightShare);
+		if (_releaseGravityMult <= 1f) return natural;
+		float heavy = gravity * _releaseGravityMult;
+		if (vy + heavy * dt < 0f) return vy + heavy * dt;
+		return gravity * (dt + vy / heavy);
 	}
 
 	/// <summary>
-	/// The deceleration (px/s²) that ends a rise let go at <paramref name="speed"/> at the larger of
-	/// the tap's height and the height already reached — never weaker than gravity (letting go
-	/// cannot lift a jump) and never harder than <paramref name="brakeMult"/> gravities (the
-	/// softening). Heights are counted the way the body moves: each tick its speed is cut first and
-	/// it is moved after, and the launch tick moves it at the whole launch speed. So a jump rises
-	/// v₀²/2g + v₀·dt/2 in all (8.27 m for the 8 m of the model), and a tap lands on its share of
-	/// that to a fraction of a pixel.
+	/// The gravities a let-go rise takes until its top: the one constant that brings a jump let go
+	/// at once — seen on the tick after its launch, the earliest a release can be — to exactly
+	/// <paramref name="tapShare"/> of the whole jump. Heights are counted the way the body moves:
+	/// each tick its speed is cut first and it is moved after, and the launch tick moves it at the
+	/// whole launch speed v. So a whole jump rises v²/2g + v·dt/2 (8.27 m for the 8 m of the model)
+	/// and a jump under k·g from its launch v²/2kg + v·dt/2: k = (v²/2g) / (share·(v²/2g + v·dt/2)
+	/// − v·dt/2) — 1.705 for the file's 0.6 at 60 ticks a second (1/share, 1.667, would land the tap
+	/// 0.11 m high). A share too small for even the launch tick's rise stops the rise at once.
 	/// </summary>
-	private static float ReleaseBrake(float speed, float launchSpeed, float gravity, float dt, float tapShare, float brakeMult)
+	private static float ReleaseGravityMult(float launchSpeed, float gravity, float dt, float tapShare)
 	{
-		if (speed <= 0f || gravity <= 0f) return 0f;
-		float full = launchSpeed * launchSpeed / (2f * gravity) + launchSpeed * dt * 0.5f;
-		float done = (launchSpeed * launchSpeed - speed * speed) / (2f * gravity) + (launchSpeed + speed) * dt * 0.5f;
-		float owed = Mathf.Max(0f, tapShare * full - done);        // what the tap's height still asks for
-		float brake = speed * speed / (2f * owed + speed * dt);    // stops the body exactly there
-		return Mathf.Clamp(brake, gravity, gravity * Mathf.Max(1f, brakeMult));
+		if (launchSpeed <= 0f || gravity <= 0f || tapShare >= 1f) return 1f;
+		float arc = launchSpeed * launchSpeed / (2f * gravity);   // what gravity alone takes of the rise
+		float half = launchSpeed * dt * 0.5f;                       // the launch tick's extra half tick
+		float tapArc = tapShare * (arc + half) - half;              // what the tap's own arc may rise
+		return tapArc > 0f ? Mathf.Max(1f, arc / tapArc) : float.PositiveInfinity;
 	}
 
 	// ── Tolerance ─────────────────────────────────────────────────────────

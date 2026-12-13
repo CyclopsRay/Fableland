@@ -38,7 +38,11 @@ public static class DictionaryRegistry
     /// are none: built by code, not a scene, so the check asks each class for its <c>FeedbackId</c>.</summary>
     public static readonly IReadOnlyList<(string Id, string Name, System.Type Class)> Obstacles = new[]
     {
+        // The haunted vine's family by height (§5.2a), smallest first: each its own plant, numbers and pictures.
+        ("haunted_bush", "Haunted Bush", typeof(Fableland.Obstacles.HauntedBush)),
+        ("haunted_briar", "Haunted Briar", typeof(Fableland.Obstacles.HauntedBriar)),
         ("haunted_vine", "Haunted Vine", typeof(Fableland.Obstacles.HauntedVine)),
+        ("haunted_great_vine", "Great Haunted Vine", typeof(Fableland.Obstacles.HauntedGreatVine)),
         ("haunted_tree", "Haunted Tree", typeof(Fableland.Obstacles.HauntedTree)),
     };
 

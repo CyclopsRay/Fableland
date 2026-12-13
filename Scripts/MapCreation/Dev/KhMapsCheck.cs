@@ -236,7 +236,8 @@ public partial class KhMapsCheck : Node
             foreach ((SampledCollider c, _) in ObjectPlacement.WorldColliders(o, kind, index))
             {
                 Rect2 r = Bounds(c);
-                if (o.Kind is "kh.haunted_vine" or "kh.haunted_tree") g.Placed.Add((o.Id, o.Kind, r));
+                // An obstacle placed by hand, whichever kind of the vine's family it was placed as (§5.2a).
+                if (kind.Behaviours != null && kind.Behaviours.Exists(b => b?.Type is "hauntedVine" or "hauntedTree")) g.Placed.Add((o.Id, o.Kind, r));
                 else if (c.Role == ColliderRoles.OneWay)
                 {
                     Expect(r.Size.Y < Eps, $"{spec.Id}: the one-way {o.Id} is level");

@@ -68,6 +68,9 @@ internal static class HorrorTileSet
         // vines or trees in every fight (one more from node level 3), on roots with room to grow — a
         // direction, a length and a speed from the node's own stream, slow common and fast rare
         // (RuleResolver.DealObstacles). Vines three times as often as trees; 2 cells kept clear round each.
+        // The vines are the four plants of the family (§5.2a), each by its kind; at a root only those that
+        // fit are in the draw. The weights are the mix where all four fit: 3 bushes, 3 briars, 4 vines and
+        // 2 great vines to 4 trees (12 vines to 4 trees: the old three to one).
         yield return new TileDef
         {
             Id = "rule.kh_vineZone", DisplayName = "Vine Zone (rule)", Category = TileCategory.Rule, TileSet = Set,
@@ -76,8 +79,11 @@ internal static class HorrorTileSet
             {
                 SpawnTable = new List<(string DefId, int Weight)>
                 {
-                    ("kh.haunted_vine", 3),
-                    ("kh.haunted_tree", 1),
+                    ("kh.haunted_bush", 3),
+                    ("kh.haunted_briar", 3),
+                    ("kh.haunted_vine", 4),
+                    ("kh.haunted_great_vine", 2),
+                    ("kh.haunted_tree", 4),
                 },
                 CountMin = 1,
                 CountMax = 3,

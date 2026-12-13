@@ -6,7 +6,8 @@ using Fableland.Data;
 using Fableland.MapCreation.Data;
 
 /// <summary>
-/// A haunted vine's ⚙ (KingdomOfHorror.gdd §7.2): direction, length, thickness, speed and grown. With
+/// A haunted vine's ⚙ (KingdomOfHorror.gdd §7.2): direction, length, thickness, speed and grown; it says
+/// which plant of the vine's family the length makes (§5.2a: the bush, the briar, the vine, the great vine). With
 /// copies of the kind selected it sets them (one undo step); with none, it sets what the next copy
 /// placed gets (<see cref="EditorState.KindSettings"/>). The library's ⚙ on the kind's tile opens it.
 /// </summary>
@@ -17,7 +18,7 @@ public partial class ObstacleSettingsDialog : AcceptDialog
     private OptionButton _direction, _speed;
     private SpinBox _length, _thickness;
     private CheckBox _grown;
-    private Label _target;
+    private Label _target, _plant;
 
     public ObstacleSettingsDialog() { }
 
@@ -47,10 +48,13 @@ public partial class ObstacleSettingsDialog : AcceptDialog
         foreach (GrowDirection d in new[] { GrowDirection.Up, GrowDirection.Down, GrowDirection.Left, GrowDirection.Right })
             _direction.AddItem(d.ToString(), (int)d);
         Row("Direction", _direction);
-        HauntedVineNumbers n = ObstacleSettings.Limits;
-        _length = new SpinBox { MinValue = n.Body.MinLengthM, MaxValue = n.Body.MaxLengthM, Step = 0.5, Suffix = "m" };
+        _length = new SpinBox { MinValue = HauntedVineFamily.MinLengthM, MaxValue = HauntedVineFamily.MaxLengthM, Step = 0.5, Suffix = "m" };
         Row("Length", _length);
-        _thickness = new SpinBox { MinValue = n.Body.MinThicknessM, MaxValue = n.Body.MaxThicknessM, Step = 0.5, Suffix = "m" };
+        // The length decides which plant of the family it is (KingdomOfHorror.gdd §5.2a).
+        _plant = new Label();
+        Row("It is a", _plant);
+        _length.ValueChanged += _ => ShowPlant();
+        _thickness = new SpinBox { MinValue = HauntedVineFamily.MinThicknessM, MaxValue = HauntedVineFamily.MaxThicknessM, Step = 0.5, Suffix = "m" };
         Row("Thickness", _thickness);
         _speed = new OptionButton();
         foreach (GrowthSpeed s in new[] { GrowthSpeed.Slow, GrowthSpeed.Medium, GrowthSpeed.Fast })
@@ -93,6 +97,18 @@ public partial class ObstacleSettingsDialog : AcceptDialog
         _thickness.Value = spec.ThicknessM;
         _speed.Select(_speed.GetItemIndex((int)spec.Speed));
         _grown.ButtonPressed = spec.Grown;
+        ShowPlant();
+    }
+
+    /// <summary>The plant the length on show makes (the checks read it).</summary>
+    public string PlantShown => _plant?.Text;
+
+    private void ShowPlant()
+    {
+        if (_plant == null || _length == null) return;
+        VinePlant plant = HauntedVineFamily.For((float)_length.Value);
+        ObstacleBodyNumbers body = plant.Numbers.Body;
+        _plant.Text = $"{plant.Name} ({body.MinLengthM:0.#}–{body.MaxLengthM:0.#} m)";
     }
 
     /// <summary>Apply: to the selected copies of the kind, else to the brush.</summary>

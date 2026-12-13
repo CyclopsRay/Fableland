@@ -1,0 +1,81 @@
+{
+  "plant": "HauntedBush",
+  "sheet": "KHH-KH-BUSH-STAGES",
+  "source_size": [
+    1792,
+    1024
+  ],
+  "full_m": 2.0,
+  "px_per_m": 64,
+  "canvas": [
+    153,
+    136
+  ],
+  "root": [
+    79,
+    132
+  ],
+  "body_share": 1.0,
+  "column_share": 0.6876,
+  "rika": {
+    "frame": [
+      256,
+      256
+    ],
+    "full_px": 205,
+    "root": [
+      128,
+      250
+    ]
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "name": "sprout",
+      "still": "bush_stage1.png",
+      "box_in_sheet": [
+        81,
+        682,
+        416,
+        918
+      ],
+      "height_share": 0.3614,
+      "height_m": 0.723,
+      "width_m": 1.026,
+      "rika_height_px": 74,
+      "rika_width_px": 105
+    },
+    {
+      "stage": 2,
+      "name": "young",
+      "still": "bush_stage2.png",
+      "box_in_sheet": [
+        553,
+        487,
+        998,
+        916
+      ],
+      "height_share": 0.657,
+      "height_m": 1.314,
+      "width_m": 1.363,
+      "rika_height_px": 135,
+      "rika_width_px": 140
+    },
+    {
+      "stage": 3,
+      "name": "grown",
+      "still": "bush_stage3.png",
+      "box_in_sheet": [
+        1038,
+        269,
+        1774,
+        922
+      ],
+      "height_share": 1.0,
+      "height_m": 2.0,
+      "width_m": 2.254,
+      "rika_height_px": 205,
+      "rika_width_px": 231
+    }
+  ]
+}

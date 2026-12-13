@@ -9,11 +9,11 @@
       "shape": "rect",
       "center": [
         0,
-        -128
+        -160
       ],
       "size": [
         64,
-        256
+        320
       ]
     }
   ],
@@ -21,7 +21,7 @@
     {
       "type": "hauntedVine",
       "direction": "up",
-      "lengthM": 4,
+      "lengthM": 5,
       "thicknessM": 1,
       "speed": "medium",
       "grown": false
@@ -32,6 +32,6 @@
   ],
   "greybox": true,
   "provenance": {
-    "note": "KingdomOfHorror.gdd §5.2, §7.2: an obstacle of the map, painted (Assets/Sprites/Obstacles/, Scripts/Obstacles/ObstacleArt.cs: three growth stages and the growth between them, v0.17.20); in play it draws itself and this shape is not shown. Its pivot is its root, the middle of its base on the surface it grows from. Each copy's settings are its props (direction up/down/left/right, lengthM 2-12, thicknessM 1-3, speed slow/medium/fast, grown) — the library's ⚙; its greybox geometry is its full length, drawn in the editor. Its numbers are Data/Balance/Obstacles/HauntedVine.json."
+    "note": "KingdomOfHorror.gdd §5.2, §5.2a, §7.2: the haunted vine, the middle one of its family (over 4 to 7 m; here 5 m, 4 m until the family). An obstacle of the map, painted (Scripts/Obstacles/ObstacleArt.cs: three growth stages and the growth between them); in play it draws itself and this shape is not shown. Its pivot is its root, the middle of its base on the surface it grows from. Each copy's settings are its props (direction up/down/left/right, lengthM 1-12, thicknessM 1-3, speed slow/medium/fast, grown) — the library's ⚙; its greybox geometry is its full length, drawn in the editor. Its copies are haunted vines by their LENGTH (KingdomOfHorror.gdd §5.2a): 1-2 m the haunted bush, over 2 to 4 m the haunted briar, over 4 to 7 m the haunted vine, over 7 to 12 m the great haunted vine, each its own plant with its own numbers (Data/Balance/Obstacles/HauntedBush, HauntedBriar, HauntedVine, HauntedGreatVine) and its own pictures (Assets/Sprites/Obstacles/). The four kinds are the library's four starting lengths; a copy lengthened past its plant's span plays as the plant its length makes."
   }
 }

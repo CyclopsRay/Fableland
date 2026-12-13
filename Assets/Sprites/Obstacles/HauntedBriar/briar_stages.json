@@ -1,0 +1,81 @@
+{
+  "plant": "HauntedBriar",
+  "sheet": "KHH-KH-BRIAR-STAGES",
+  "source_size": [
+    1792,
+    1024
+  ],
+  "full_m": 4.0,
+  "px_per_m": 64,
+  "canvas": [
+    172,
+    264
+  ],
+  "root": [
+    85,
+    260
+  ],
+  "body_share": 1.0,
+  "column_share": 0.3402,
+  "rika": {
+    "frame": [
+      256,
+      256
+    ],
+    "full_px": 240,
+    "root": [
+      128,
+      250
+    ]
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "name": "sprout",
+      "still": "briar_stage1.png",
+      "box_in_sheet": [
+        102,
+        716,
+        501,
+        997
+      ],
+      "height_share": 0.2888,
+      "height_m": 1.155,
+      "width_m": 1.64,
+      "rika_height_px": 69,
+      "rika_width_px": 98
+    },
+    {
+      "stage": 2,
+      "name": "young",
+      "still": "briar_stage2.png",
+      "box_in_sheet": [
+        669,
+        436,
+        1098,
+        994
+      ],
+      "height_share": 0.5735,
+      "height_m": 2.294,
+      "width_m": 1.764,
+      "rika_height_px": 138,
+      "rika_width_px": 106
+    },
+    {
+      "stage": 3,
+      "name": "grown",
+      "still": "briar_stage3.png",
+      "box_in_sheet": [
+        1156,
+        23,
+        1777,
+        996
+      ],
+      "height_share": 1.0,
+      "height_m": 4.0,
+      "width_m": 2.553,
+      "rika_height_px": 240,
+      "rika_width_px": 153
+    }
+  ]
+}

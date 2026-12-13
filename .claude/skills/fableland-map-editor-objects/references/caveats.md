@@ -2,6 +2,32 @@
 
 Part of the `fableland-map-editor-objects` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The haunted vine's family: four plants, and the length decides which — five caveats (v0.22.4, the `vines` agent of the `game-start` session; `Docs/KingdomOfHorror.gdd` §5.2a)
+
+- **A body chosen by a number has one door.** Symptom (caught in the check, before any map): `ObstacleCheck` laid its
+  vines with `new HauntedVine()` at 4 m and went on passing with the vine's numbers, while the game lays a briar at
+  4 m. Rule: whoever makes a vine from a map's settings asks `HauntedVines.For(spec)` and never names a class; a check
+  that holds a vine to the vine's own file lays it 5 or 6 m long. Why: the class is the plant and the length picks
+  the class before the body exists; `new HauntedVine()` only clamps a length into the vine's own span.
+- **When a file's limit becomes one plant's span, move every reader.** Symptom (avoided): `HauntedVine.json`'s
+  `minLengthM`/`maxLengthM` were "what a map may ask of a vine" and had four readers (the editor's ⚙, its clamp, the
+  Vine Zone's dealer, the art tool's comment). Rule: what a map may ask is the family's span
+  (`HauntedVineFamily.MinLengthM`/`MaxLengthM`, `Clamp`); a file's own pair is the lengths that ARE that plant. The
+  tree inherits the vine's pair through `basedOn` and does not read it. Why: a number whose meaning narrows keeps its
+  name, so nothing fails to compile.
+- **A dealer puts only what fits in its draw** (the v0.6.17 rule, for the obstacle dealer). Symptom (avoided): with
+  the kind drawn before the room was known, a great vine drawn on a 6 m root wasted the attempt, and a zone dealt
+  fewer pieces than its count (MapContentCheck wants two a fight). Rule: per root, measure each kind's room first;
+  only the kinds whose least length fits are in the weighted pick; a root where nothing fits takes no draw. Why:
+  fitting is a rule, not an outcome. Changing the table or the order of draws re-deals every seed: run KhMapsCheck and
+  MapContentCheck after.
+- **A kind that is only a starting length says so.** A copy of `kh.haunted_bush` lengthened to 9 m plays as a great
+  vine. KhMapsCheck knew a placed obstacle by two kind ids and would have left a placed bush out of its reach model
+  (its trigger shape reads as "a mechanism's own"); it now asks the kind's behaviour.
+- **One plant or two is decided at the full length, not at the reach.** Symptom (avoided): a great vine under a 3 m
+  ceiling is sized for 3 m; measured there its stem is 0.44 m in a 1 m body, over the "two plants" threshold, and it
+  would have been drawn as two. Rule: size a picture by the reach, decide the pair by the body's full length.
+
 ### The Lava Dragon's tail: a stopped thing still answers to blows, and a hit shape is fitted to the picture — two caveats (v0.22.1; `Docs/KingdomOfHorror.gdd` §5.7)
 
 - **Symptom (a bug, the owner's):** struck to its leftmost the dragon's tail stops for 10 s. While it was stopped, a blow

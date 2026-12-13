@@ -8,6 +8,7 @@ using Godot;
 /// <summary>
 /// A haunted plant's painted look (KingdomOfHorror.gdd §10; Docs/_handoff/kh-art.md §4): three
 /// stills — sprout, young, grown — on one canvas with one root point, and the growth between them,
+/// each plant its own (the tree, and the four of the vine's family: §5.2a),
 /// one sheet of frames in order with how tall the plant stands in each. The stills are what it
 /// rests on (64 px per metre); the frames only carry it from one to the next (Rika's 256 px,
 /// drawn enlarged). Everything here is measured by the art's tools
@@ -23,6 +24,12 @@ public sealed class ObstacleArt
 
     /// <summary>Sprout, young, grown.</summary>
     public Texture2D[] Stills { get; private set; }
+    /// <summary>The three stills' files, and the growth's sheet (<c>res://</c> paths): each plant has its own.</summary>
+    public string[] StillPaths { get; private set; }
+    public string SheetPath { get; private set; }
+    /// <summary>How tall the grown stage was drawn for, metres: a plant longer than this would be a
+    /// still scaled up (the art's tool draws each for the longest its file allows).</summary>
+    public float FullM { get; private set; }
     /// <summary>Each still's height as a share of the grown one.</summary>
     public float[] StillShare { get; private set; }
     private Vector2 _stillRoot;
@@ -78,6 +85,7 @@ public sealed class ObstacleArt
         {
             _stillRoot = Pair(s.GetProperty("root")),
             _stillFullPx = s.GetProperty("full_m").GetSingle() * s.GetProperty("px_per_m").GetSingle(),
+            FullM = s.GetProperty("full_m").GetSingle(),
             ColumnShare = s.GetProperty("column_share").GetSingle(),
             BodyShare = s.GetProperty("body_share").GetSingle(),
             Frames = g.GetProperty("frames").GetInt32(),
@@ -89,17 +97,21 @@ public sealed class ObstacleArt
         };
 
         var stills = new List<Texture2D>();
+        var stillPaths = new List<string>();
         var stillShare = new List<float>();
         foreach (JsonElement stage in s.GetProperty("stages").EnumerateArray())
         {
             string path = dir + stage.GetProperty("still").GetString();
             if (!ResourceLoader.Exists(path)) return null;
             stills.Add(ResourceLoader.Load<Texture2D>(path));
+            stillPaths.Add(path);
             stillShare.Add(stage.GetProperty("height_share").GetSingle());
         }
         string sheet = dir + g.GetProperty("sheet").GetString();
         if (stills.Count != 3 || !ResourceLoader.Exists(sheet)) return null;
         art.Stills = stills.ToArray();
+        art.StillPaths = stillPaths.ToArray();
+        art.SheetPath = sheet;
         art.StillShare = stillShare.ToArray();
         art.Grow = ResourceLoader.Load<Texture2D>(sheet);
 

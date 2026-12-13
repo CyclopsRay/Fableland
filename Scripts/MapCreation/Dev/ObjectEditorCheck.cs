@@ -558,6 +558,17 @@ public partial class ObjectEditorCheck : Node
         var wanted = new Fableland.Data.ObstacleSpec { Direction = Fableland.Data.GrowDirection.Left, LengthM = 7f, ThicknessM = 2f,
             Speed = Fableland.Data.GrowthSpeed.Fast, Grown = true };
         _editor.ObstacleSettingsPanel?.Fill(wanted);
+        // The length decides which plant of the vine's family a copy is (KingdomOfHorror.gdd §5.2a): the ⚙ says so,
+        // and every kind of the family has the same ⚙.
+        Fableland.Data.VinePlant sevenMetres = Fableland.Data.HauntedVineFamily.For(7f);
+        Expect(_editor.ObstacleSettingsPanel?.PlantShown?.StartsWith(sevenMetres.Name) == true,
+            $"the vine's ⚙ says which plant a 7 m vine is ({_editor.ObstacleSettingsPanel?.PlantShown}; it is the {sevenMetres.Name})");
+        _editor.ObstacleSettingsPanel?.Fill(wanted with { LengthM = Fableland.Data.HauntedVineFamily.MinLengthM });
+        Expect(_editor.ObstacleSettingsPanel?.PlantShown?.StartsWith(Fableland.Data.HauntedVineFamily.Plants[0].Name) == true,
+            $"at the family's least length the ⚙ says the smallest plant ({_editor.ObstacleSettingsPanel?.PlantShown})");
+        _editor.ObstacleSettingsPanel?.Fill(wanted);
+        foreach (Fableland.Data.VinePlant plant in Fableland.Data.HauntedVineFamily.Plants)
+            Expect(lib.GearOf("kh." + FeedbackIds.FromTypeName(plant.Id)) != null, $"the {plant.Name}'s tile is in the library with a ⚙ (kh.{FeedbackIds.FromTypeName(plant.Id)})");
         await Shot("library_gear_vine");
         _editor.ObstacleSettingsPanel?.Apply();
         await Frames(1);

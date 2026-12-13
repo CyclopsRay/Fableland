@@ -1,0 +1,26 @@
+{
+  "_about": "The haunted bush (KingdomOfHorror.gdd §5.2a): the smallest of the haunted vine's family, a low thorny clump a fighter steps over or cuts in a blow or two. A vine a map makes 1 to 2 m long is this plant. The owner, 2026-12-13: \"小的可以是haunted bush\". Values not listed come from Obstacles/HauntedVine (its thickness limits, its burn, the touch's cooldown, Fruit and Aim).",
+  "id": "HauntedBush",
+  "kind": "obstacle",
+  "basedOn": "Obstacles/HauntedVine",
+  "body": {
+    "hp": 30,
+    "_hpNote": "Half the vine's 60. First-pass, mine (fix-vines, 2026-12-13); the owner's to change.",
+    "restSec": 5,
+    "_restNote": "The vine rests 8: the smaller the plant, the sooner it is back.",
+    "minLengthM": 1,
+    "maxLengthM": 2
+  },
+  "growth": {
+    "_about": "Slower than the vine in metres, quicker to its full size: at its usual 1.5 m it is grown in 6 s, 2 s or 0.75 s.",
+    "slowMps": 0.25,
+    "mediumMps": 0.75,
+    "fastMps": 2
+  },
+  "touch": {
+    "_about": "A lighter touch than the vine's 15, 8 m/s, 0.3 s.",
+    "damage": 8,
+    "knockbackMps": 5,
+    "stunSec": 0.2
+  }
+}

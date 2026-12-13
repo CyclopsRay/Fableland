@@ -821,7 +821,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		_externalVel = other._externalVel;
 		// The jump under way comes with it: the same finger is on the same key.
 		_jumpRiseSpeed = other._jumpRiseSpeed;
-		_jumpBrake = other._jumpBrake;
+		_releaseGravityMult = other._releaseGravityMult;
 		Velocity = (_intentVel + _externalVel) * LocalTime.ClampRate(LocalTimeRate);
 	}
 

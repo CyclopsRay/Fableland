@@ -119,6 +119,7 @@ a kill, takes a place under the foe cap, drops what foes drop, and **is generate
 | Chase speed | **9 m/s — the owner's** | the same at every level, so Pomegraknight (10 m/s) outruns one and nobody else does |
 | Gravity · terrain | none · none | it passes through ground, walls, platforms, soft volumes and vines; it cannot leave the map |
 | Hit radius | 0.5 m | every attack hits it as it hits any foe |
+| Variety | each soul its own: speed ±5 % (wander and chase: 8.55–9.45 m/s), size ±8 % | `FOES.gdd` §2a (2026-12-13); small enough that the chase's reason above holds for every soul |
 
 ### Passive — Haunt (its basic attack; every level)
 When its body touches an enemy fighter: **its ATK in damage and a 1 s stun (the owner's)**, and **the soul is used up**:
@@ -155,7 +156,8 @@ the painting. Until its picture exists it is a plain shape drawn by code.
 ### 4.1 As built (v0.17.9; `Docs/_handoff/kh-souls.md` has every decision)
 - **Touching** is the two hit circles meeting (the soul's 0.5 m and a fighter's 0.9 m). **Burst's 1.5 m is the gap
   between the two bodies**, so the swell always starts before a touch.
-- **The chase is 9 m/s at every level**; being frozen, on fire or slowed by a skill still changes it, as for any foe.
+- **The chase is 9 m/s at every level**; being frozen, on fire or slowed by a skill still changes it, as for any foe,
+  and since v0.22.4 each soul's own speed does, within 5 % (`FOES.gdd` §2a).
 - **"No terrain" includes the map's hazards and soft volumes:** lava, fire and frost never tick on a soul. Every attack
   still lands, a kit's burn included.
 - **The haunt needs its hit to land:** an invincible fighter, or one still flashing from a hit, is not haunted and does
@@ -171,7 +173,7 @@ the painting. Until its picture exists it is a plain shape drawn by code.
 - **Slaughter:** a soul that was used up is owed to its wave: one more foe arrives for it.
 - **The swell** is drawn as a ring closing from the blast's real reach.
 
-## 5. The Haunted Vine and the Haunted Tree — obstacles — *built v0.17.8, painted v0.17.20 (§5.6)*
+## 5. The Haunted Vine and the Haunted Tree — obstacles — *built v0.17.8, painted v0.17.20 (§5.6); the vine a family of four plants by height since 2026-12-13 (§5.2a)*
 
 *The owner: "there are always horror vines growing in some low places, that will deal damage on contact … Those vines
 grow not only verticals but also horizontal. They can also not be vines but also haunted trees … Haunted vines are major
@@ -189,11 +191,14 @@ It belongs to the map, not to the spawner. **It is not a foe** (the owner: "Soul
 ### 5.2 The vine
 | What | Value | Note |
 |---|---|---|
-| Set by the map, per vine | root cell · direction (up, down, left, right) · full length 2–12 m · growth speed · thickness 1–3 m · grown or not | |
+| Set by the map, per vine | root cell · direction (up, down, left, right) · full length **1–12 m** · growth speed · thickness 1–3 m · grown or not | the length decides which plant of the family it is (§5.2a; 2–12 m and one plant until 2026-12-13) |
 | Growth speed | slow **0.5** · medium **1.5** · fast **4** m/s | "each have growing speed" |
 | Health (level 1) | 60, one pool for the whole vine | a crab has 70 |
 | Touch (once it has come to rest) | **15 damage (× ATK) · 8 m/s shove away from it · 0.3 s stun**, at most once per 0.9 s on one body | a crab's touch: 18, 4 m/s, 0.25 s |
 | Rest before growing back | 8 s | |
+
+*These four are the haunted vine's own, the plant a vine over 4 and up to 7 m long is. The bush, the briar and the great
+vine have their own (§5.2a); everything below is true of all four.*
 
 - **Growing.** It starts as a sprout when the fight opens, unless the map marks it grown, and grows along its direction
   until it meets solid ground or its full length.
@@ -211,6 +216,51 @@ It belongs to the map, not to the spawner. **It is not a foe** (the owner: "Soul
 - **Cut down** (health 0): it falls back to a harmless stump, rests 8 s, then grows again from nothing at its own speed
   (the owner: "It grows back"). Its level and its evolution start over with each growth. A fast vine is a toll every
   time you pass.
+
+### 5.2a The vine's family — four plants by height — *built 2026-12-13 (`Docs/_handoff/fix-vines.md`)*
+*The owner (2026-12-13): "生成几种高矮不同的haunted vine，以及对应的动画，不要用一个翻来覆去的做。小的可以是haunted bush，等等，不同规格
+各的"* (several haunted vines of different heights, each with its own animation; not everything made out of one, turned
+this way and that; the small one can be a haunted bush, and so on; each with its own specifications).
+
+Until then ONE painted vine was drawn at every length from 2 to 12 m: turned for its direction, one in two mirrored by
+where it stood, a thick one drawn as itself beside its own mirror image. Now the haunted vine is a family of four
+plants, **each its own plant: its own pictures, its own growth, its own numbers, its own name.**
+
+| | **Haunted Bush** | **Haunted Briar** | **Haunted Vine** | **Great Haunted Vine** |
+|---|---|---|---|---|
+| A vine this long is this plant | 1–2 m | over 2, up to 4 m | over 4, up to 7 m | over 7, up to 12 m |
+| What it is | a squat dome of short curled shoots round one closed bud | one thick leaning stem that forks into three clawed branches | two braided stems, a hooked tip with a bud (the vine as it was) | a straight pillar of three twisted stems, a bud in a ring of thorns at its top |
+| To a fighter (a jump is 8 m) | stepped or hopped over | an easy hop | a full jump | at the edge of a jump or past it: cut it |
+| Health (level 1) | 30 | 45 | 60 | 100 |
+| Touch: damage · shove · stun | 8 · 5 m/s · 0.2 s | 12 · 6.5 m/s · 0.25 s | 15 · 8 m/s · 0.3 s | 20 · 10 m/s · 0.4 s |
+| Growth: slow · medium · fast | 0.25 · 0.75 · 2 m/s | 0.4 · 1.2 · 3 m/s | 0.5 · 1.5 · 4 m/s | 0.6 · 1.8 · 4.5 m/s |
+| Growth time at the middle of its span, medium | 1.5 m in 2 s | 3 m in 2.5 s | 5.5 m in 3.7 s | 9.5 m in 5.3 s |
+| Rest before growing back | 5 s | 6 s | 8 s | 12 s |
+| Numeric file (`Data/Balance/Obstacles/`) | `HauntedBush` | `HauntedBriar` | `HauntedVine` | `HauntedGreatVine` |
+| Kind in the editor's library, and the length it starts at | `kh.haunted_bush`, 1.5 m | `kh.haunted_briar`, 3 m | `kh.haunted_vine`, 5 m | `kh.haunted_great_vine`, 9 m |
+
+Everything not in the table is the vine's and the same for all four (their files are based on the vine's and list only
+what differs): thickness 1–3 m, the touch's 0.9 s, burning, Fruit and Aim, a platform while it grows, a stump that
+grows back. *The set of four, their names, their spans and every number of the three new plants are first-pass choices
+(mine; the owner's to change). The haunted vine's own numbers are the ones the owner accepted in 2026-12 and did not move.*
+
+- **The length decides the plant.** A map sets a vine's length, as before; the vine is the smallest plant whose span
+  holds that length (`HauntedVineFamily.For`; on the line between two, the smaller: 4 m is a briar). The spans are each
+  file's `body.minLengthM` and `body.maxLengthM` and they tile: each plant begins where the one before it ends
+  (`HauntedVineFamily.Validate`, held by BalanceCheck). So a placed vine and a Vine Zone's vine are always the plant
+  that fits their length, and nobody names a plant in a map.
+- **The four kinds are the library's four starting lengths, nothing more.** A copy of any of them lengthened or
+  shortened with its ⚙ plays as the plant its length makes; the ⚙ says which ("It is a Haunted Briar (2–4 m)").
+- **No plant is another's picture, and none is drawn mirrored.** Each has its own three stills and its own two Rika
+  clips (§5.6). A plant is turned only for the direction it grows in.
+- **A body too thick for one plant is two different plants** (the gates' vines, 3 m thick): the plant, and beside it
+  the next smaller of the family, a little behind as they grow. The bush has none smaller: a second, smaller bush.
+  *(Mine; the owner's to change. Before, the second stem was the first turned over.)*
+- **A Vine Zone deals the plants that fit each root** (§7.2).
+- **In the shipped maps, with no map file changed:** the castle's terrace vine (4 m) is a haunted briar; its gate's vine
+  (5 m by 3 m) and the Lava Wheel's (6 m by 3 m) are the haunted vine with a briar beside it; every map's Vine Zones
+  deal the plants that fit. A great vine needs 8 m of room: today only a zone that gives it that much deals one
+  (the Pumpkin Furnace's west flat is 9 m high), and no map places one by hand.
 
 ### 5.3 The haunted tree
 The same obstacle with a tree's body: **tall from the start** (it does not grow; a trunk 2 m wide and 8 m tall blocks
@@ -233,11 +283,16 @@ random as before.
 *The owner (2026-12-09): "关于闹鬼藤蔓和闹鬼树，我们可以先分别做一种。然后每种东西都要有三个阶段，不同的生长阶段，之后使用rika来生成链接三个阶段的
 精灵图。（两两分别生成，最高帧率）然后可以apply到地图中。"*
 
-One design of each, at three growth stages, and the growth between them (`Docs/_handoff/kh-art.md` §4):
+One design of each, at three growth stages, and the growth between them (`Docs/_handoff/kh-art.md` §4); since
+2026-12-13 one design of each of the vine's four plants (§5.2a; `Docs/_handoff/fix-vines.md`), painted with the vine's
+own stage sheet, the first round's vine pieces and the realm's key picture B attached:
 
 | | Stage 1 | Stage 2 | Stage 3 |
 |---|---|---|---|
+| **The bush** | a tuft of three stubby shoots | a small clump of four curling shoots | the grown bush: a squat dome of short thick shoots curled inward round one closed bud |
+| **The briar** | a short straight spike | a thick stem whose tip has split in two | the grown briar: a leaning stem with big thorns that forks into three clawed branches |
 | **The vine** (hot magenta-pink, plum roots) | a sprout, a fat shoot curled like a fiddlehead | a young vine, half height, one slim stem with a hooked tip | the grown vine: two thick stems braided into a column of big thorns, a clawed tip with a bud |
+| **The great vine** | three thin shoots twisted into a short point | a straight twist of three stems, half height | the grown great vine: a tall straight pillar of three twisted stems, thorns all the way up, a closed bud in a ring of thorns |
 | **The tree** (plum-dark bark, no moss) | its stump, eyes shut, asleep | a young tree, half height, eyes half open | the full tree: a crooked trunk, a crown of claws, eyes wide and magenta, a jagged dark mouth |
 
 - **At rest it is a painted still; growing, it plays the frames between.** The vine waits as its sprout, grows through
@@ -245,8 +300,11 @@ One design of each, at three growth stages, and the growth between them (`Docs/_
   tree stands full from the start; cut down it is its stump, asleep, and after its rest it rises through its young
   shape over its five seconds. A frame is chosen by the body's length, so picture and body rise together.
 - **A haunted plant wears no pale moss:** pale moss means "you can stand here".
-- **The vine's one shape meets any length and thickness a map sets:** it is sized by its length; its width follows
-  its thickness within limits, and a very thick one (the gate's) is two stems side by side.
+- **Each plant meets the lengths of its own span and any thickness a map sets:** it is sized by its length; its width
+  follows its thickness within a quarter either way (0.75 to 1.35 of the painted width; one vine met every length until
+  2026-12-13 and was slimmed or widened 0.6 to 1.6); a very thick one (the gate's) is two plants side by side, the
+  plant and the next smaller of its family (§5.2a). A plant's stills are drawn for the longest its file lets it grow
+  and only ever scaled down.
 - Its pumpkins, its numbers and everything it does are unchanged.
 
 ### 5.7 The mechanism dragon (the Hollow Yard) — *built v0.17.27; its lava built v0.18 (`Liquids.gdd`)*
@@ -343,6 +401,12 @@ come from the same table.
 - **Dealt by a Vine Zone** (a rule zone like the Vanilla Kingdom's Cloud Zone, `MapCreation.gdd` §6), painted over the
   low places: each fight it deals **1 to 3 vines or trees** on roots that have room to grow, with a direction, a length
   and a speed drawn from the node's own stream (slow is common, fast is rare). More at higher node levels.
+- **A zone deals the plants that fit** (2026-12-13, §5.2a). Its table names the vine's four plants by their kinds and
+  the tree; at each root only the plants whose least length has room there are in the draw, so a low place grows a bush
+  and only a tall one a great vine or a tree. The plant's length is then drawn from the whole metres of its own span
+  and cut to the room. Where all of them fit the mix is 3 bushes, 3 briars, 4 vines and 2 great vines to 4 trees
+  (twelve vines to four trees: the old three to one). *(The mix is mine; the owner's to change.)* The same seed deals
+  the same plants on the same roots.
 - **A zone deals in front of a background** (v0.17.27): the picture of any other object takes room from a zone, so
   nothing is dealt over a building. A kind tagged `background` (`ObjectKind.BackgroundTag`: the Hollow Yard's three
   walls and their dais, "这个背景只有上面是可以踩人的，中间不会挡人") takes none: a vine grows in front of it.
@@ -363,7 +427,7 @@ that is a platform so the player can also jump back."*
 | **The gate** | a passage through its foot, 10 m long and 5 m high, closed by **the gate's vine**: rooted in the passage floor, 3 m thick, 5 m tall, **fast (4 m/s) and grown when the fight opens** |
 | **The way back** | on the gatehouse's inner face, **hoardings at 5 m and 10 m** (one-way), so anyone inside climbs to its top and drops back out. *The lead's call: two, each an easy jump; one alone at 7.5 m would leave 0.8 m to spare* |
 | **His low perch** | moves to the gatehouse's top, west edge |
-| **A first lesson** | one slow vine (0.5 m/s, 4 m) on the second terrace, to cut or to jump before the gate |
+| **A first lesson** | one slow vine (0.5 m/s, 4 m) on the second terrace, to cut or to jump before the gate. *Since 2026-12-13 a 4 m vine is a haunted briar (§5.2a): 0.4 m/s, 45 health, a touch of 12. The map is unchanged.* |
 | Unchanged | the wood, the four terraces, the tall tower with its hoardings and balcony, his high perch, the keep, the spawn points |
 
 West of the gatehouse is the forecourt at the top of the climb; east of it the inner bailey. His low perch is 9 m higher
@@ -382,7 +446,9 @@ than it was, so what his heads reach down the climb is measured again by the bos
 - **Burn** hurts an obstacle at the crab's 14 a second; shoves, slows and traps do nothing to it; silence stops new
   pumpkins.
 - **The Vine Zone** (`rule.kh_vineZone`): 1 to 3 a fight, one more from node level 3; slow 5 : medium 3 : fast 1; three
-  vines to one tree; a dealt vine is 1 m thick and starts as a sprout. No shipped map paints one yet.
+  vines to one tree; a dealt vine is 1 m thick and starts as a sprout. No shipped map paints one yet. *(Every Kingdom of
+  Horror map paints them since v0.17.13; since 2026-12-13 the vines are the family's four plants, those that fit each
+  root: §7.2.)*
 - **The castle:** the passage shows no painted gate behind it (v0.17.9: seen through an open passage it read as shut
   doors). The gate's vine stands in the middle of the passage; the terrace vine on the second terrace's ledge is
   a 4 m hop. **His reach changed:** from the tall tower his heads now reach only the gatehouse's top (11–20 m west of that
@@ -393,7 +459,9 @@ than it was, so what his heads reach down the climb is measured again by the bos
 
 ## 9. Numbers
 Every number above lives in a numeric file (`Docs/Tech/T60-DATA-FILES.md`), never in code or a scene:
-`Data/Balance/Foes/Soul.json` and `Data/Balance/Obstacles/HauntedVine.json`, with `HauntedTree.json` based on the vine.
+`Data/Balance/Foes/Soul.json` and `Data/Balance/Obstacles/HauntedVine.json`, with `HauntedTree.json` based on the vine,
+and so are the vine's three kin, `HauntedBush.json`, `HauntedBriar.json` and `HauntedGreatVine.json` (§5.2a: each lists
+its span of lengths, its health, its rest, its three speeds and its touch).
 The pumpkin's own numbers stay PumpKing's. They are first-pass numbers the owner accepted to start with ("Start with
 these"); the haunt's 15 damage and the scope's 8 m at level 2 are the lead's, added after the answers.
 
@@ -480,7 +548,10 @@ Vines and trees are painted since v0.17.20 (§5.6); the soul is still the shape 
 ## 12. Checks
 A headless check for the obstacles (growth, blocking, the touch, cutting and growing back, evolution, Fruit and Aim, a
 shot stopped, a soul passing through; since v0.17.27 the ride on a growing vine and on the rising tree, and the
-mechanism dragon: its clock, a blow from either side, its rest, its pour) and one for the soul (wander, haunt and used up, the scope at levels 2 and 3, Last
+mechanism dragon: its clock, a blow from either side, its rest, its pour; since 2026-12-13 the vine's family: the
+spans tile and the length decides, each plant has its own numbers and its own pictures and none is another's, each
+grows through its own frames in its file's time, strikes with its file's touch, is cut and grows back, a Vine Zone
+deals what fits and the same for the same seed, a map's copy is the plant its length makes) and one for the soul (wander, haunt and used up, the scope at levels 2 and 3, Last
 Breath, Burst, spawning by weight, kill counting). The boss check measures the new castle. The run check plays real runs
 on seven worlds and wakes a save that holds HollowCastle.
 
@@ -517,3 +588,5 @@ on seven worlds and wakes a save that holds HollowCastle.
 | 2026-12-10 | A vine or a tree that has not grown to its full size is a platform (§5.2) | the owner: "树和藤蔓都改成只要没有长到最大就可以成为一个platform，这样就可以让玩家跳上去" |
 | 2026-12-10 | The Lava Dragon is a mechanism: its tail steps clockwise once a second, a blow turns it a step away, 10 s of rest at its leftmost, it pours at its rightmost; the lava's own work comes later (§5.7) | the owner: "这个龙我希望变成可交互内容，需要单独实现… 这个岩浆的功能先不管，先把机关龙实现就好" |
 | 2026-12-10 | The Hollow Yard is the map the owner drew: three background walls (a half at each edge), a dais under the middle one, six collect points | the owner's sketch; "庭院这个地图就改成三个这样的背景墙吧，左右分别是半个… 这个背景只有上面是可以踩人的，中间不会挡人" |
+| 2026-12-13 | The haunted vine is several plants of different heights, each with its own pictures, growth and specifications; none is one picture turned this way and that; the small one is a haunted bush (§5.2a) | the owner: "生成几种高矮不同的haunted vine，以及对应的动画，不要用一个翻来覆去的做。小的可以是haunted bush，等等，不同规格各的" |
+| 2026-12-13 | *Mine, to confirm:* four plants (bush 1–2 m, briar to 4 m, vine to 7 m, great vine to 12 m) and their names; the length decides the plant; the three new plants' numbers; a thick body is two different plants; a Vine Zone's mix where all fit, 3 : 3 : 4 : 2 to 4 trees | `Docs/_handoff/fix-vines.md`, read from the owner's words above |

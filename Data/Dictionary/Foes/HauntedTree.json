@@ -76,7 +76,8 @@
     "numbers": "Shared/FoeLevels"
   },
   "related": [
-    "foe/haunted_vine"
+    "foe/haunted_vine",
+    "foe/haunted_great_vine"
   ],
   "sources": [
     "KingdomOfHorror.gdd §5.3, §5.4, §5.5"

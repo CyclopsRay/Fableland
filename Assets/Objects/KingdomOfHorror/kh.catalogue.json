@@ -125,7 +125,10 @@
       "id": "obstacles",
       "name": "Obstacles",
       "kinds": [
+        "kh.haunted_bush",
+        "kh.haunted_briar",
         "kh.haunted_vine",
+        "kh.haunted_great_vine",
         "kh.haunted_tree"
       ]
     }

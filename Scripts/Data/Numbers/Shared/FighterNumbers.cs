@@ -33,11 +33,10 @@ public sealed class BodyNumbers : IValidated
     /// <summary>The grace after leaving a surface in which a jump still counts as from it.</summary>
     public required float CoyoteTimeSec { get; init; }
     /// <summary>Jump height by hold (Gameplay.gdd §A.2.4): how high a bare tap of Jump tops out, as a
-    /// share of the full jump a held button gives (0.6). 1 = letting go changes nothing.</summary>
+    /// share of the full jump a held button gives (0.6). 1 = letting go changes nothing. The gravity a
+    /// let-go rise takes until its top is derived from it (<c>CharacterController.MoveFeel.cs</c>), so
+    /// there is no second number to disagree with it.</summary>
     public required float JumpTapHeightShare { get; init; }
-    /// <summary>How hard letting go may brake a rise, in gravities (4): the softening. Above the tap's
-    /// height the rise ends as fast as this allows and no faster, so nothing stops dead in the air.</summary>
-    public required float JumpReleaseBrakeMult { get; init; }
     /// <summary>Tolerance (Gameplay.gdd §A.2.4): a lip in the ground no higher than this does not stop a
     /// body moving into it: it is lifted over (0.125 m).</summary>
     public required float LipToleranceM { get; init; }
@@ -66,7 +65,6 @@ public sealed class BodyNumbers : IValidated
         if (GroundAccelMps2 <= 0f || AirAccelMps2 <= 0f) yield return "body: the accelerations must be above 0";
         if (UltChargeMax <= 0f) yield return $"body.ultChargeMax {UltChargeMax} must be above 0";
         if (JumpTapHeightShare <= 0f || JumpTapHeightShare > 1f) yield return $"body.jumpTapHeightShare {JumpTapHeightShare} must be in (0, 1]";
-        if (JumpReleaseBrakeMult < 1f) yield return $"body.jumpReleaseBrakeMult {JumpReleaseBrakeMult} must be at least 1 (gravity itself)";
         // A step taller than the floor snap (Units.FloorSnapPx, 0.375 m) would leave the body in the air over
         // the ground it stepped from; a nudge of half a body's width (0.75 m) would be a teleport.
         if (LipToleranceM < 0f || LipToleranceM > 0.375f) yield return $"body.lipToleranceM {LipToleranceM} must be in [0, 0.375]";

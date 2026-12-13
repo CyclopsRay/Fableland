@@ -1,5 +1,5 @@
 {
-  "_about": "The haunted vine, an obstacle of the Kingdom of Horror's maps (KingdomOfHorror.gdd §5): not a foe — no kill count, no drops, outside the foe cap — but a target on the Foe side with the fight's foe level. HP and damage are at level 1, before defence; Shared/FoeLevels.json scales them (HP, ATK, and SPD on its growth), says when Fruit and Aim unlock, and evolves it 25 s after it starts to grow. The map sets each vine's root, direction, length, thickness, speed and whether it is grown; the limits and the speeds are here.",
+  "_about": "The haunted vine, an obstacle of the Kingdom of Horror's maps (KingdomOfHorror.gdd §5): not a foe — no kill count, no drops, outside the foe cap — but a target on the Foe side with the fight's foe level. HP and damage are at level 1, before defence; Shared/FoeLevels.json scales them (HP, ATK, and SPD on its growth), says when Fruit and Aim unlock, and evolves it 25 s after it starts to grow. The map sets each vine's root, direction, length, thickness, speed and whether it is grown; the limits and the speeds are here. It is the middle one of a family of four by height (§5.2a, fix-vines 2026-12-13: HauntedBush, HauntedBriar, this file, HauntedGreatVine): a map's length decides which plant a vine is, and the other three files are based on this one and list what differs.",
   "id": "HauntedVine",
   "kind": "obstacle",
   "body": {
@@ -7,8 +7,9 @@
     "_hpNote": "One pool for the whole vine; a crab has 70.",
     "restSec": 8,
     "_restNote": "the owner, 2026-12-04: \"It grows back\". Cut down, it is a harmless stump this long, then it grows again from nothing at its own speed, its level and its evolution starting over.",
-    "minLengthM": 2,
-    "maxLengthM": 12,
+    "minLengthM": 4,
+    "maxLengthM": 7,
+    "_lengthNote": "The lengths that ARE this plant: over minLengthM, up to maxLengthM (2 to 12 until the family, when one vine was drawn at every length). A shorter vine is the briar or the bush, a longer one the great vine; the family's lengths tile (HauntedVineFamily.Validate), and what a map may ask of a vine is the whole family's span, 1 to 12 m.",
     "minThicknessM": 1,
     "maxThicknessM": 3,
     "burnDamagePerSec": 14,

@@ -8,7 +8,8 @@ using Fableland.Data;
 /// The settings a haunted vine's copy carries (KingdomOfHorror.gdd §5.2, §7.2): direction, length,
 /// thickness, speed, grown — its props, over its kind's behaviour (<c>hauntedVine</c>). The editor's
 /// ⚙ writes them (<see cref="Apply"/>), with the greybox geometry the editor draws (its body at full
-/// length); the runtime reads the props. Limits are the vine's numeric file's.
+/// length); the runtime reads the props. Limits are the vine's family's (<see cref="HauntedVineFamily"/>:
+/// four numeric files; the length decides which plant a copy is, §5.2a).
 /// </summary>
 public static class ObstacleSettings
 {
@@ -39,18 +40,12 @@ public static class ObstacleSettings
         o.Geometry = RuleResolver.ObstacleGeometry(spec);
     }
 
-    /// <summary>Length and thickness inside the vine's file's limits.</summary>
-    public static ObstacleSpec Clamp(ObstacleSpec spec)
-    {
-        HauntedVineNumbers n = Limits;
-        return spec with
-        {
-            LengthM = System.Math.Clamp(spec.LengthM, n.Body.MinLengthM, n.Body.MaxLengthM),
-            ThicknessM = System.Math.Clamp(spec.ThicknessM, n.Body.MinThicknessM, n.Body.MaxThicknessM),
-        };
-    }
+    /// <summary>Length and thickness inside what the vine's family allows (§5.2a): any length from
+    /// the bush's least to the great vine's most; the length decides which plant the copy is.</summary>
+    public static ObstacleSpec Clamp(ObstacleSpec spec) => HauntedVineFamily.Clamp(spec);
 
-    public static HauntedVineNumbers Limits => Balance.Load<HauntedVineNumbers>(HauntedVineNumbers.Path);
+    /// <summary>The plant a copy with these settings is in play.</summary>
+    public static VinePlant PlantOf(ObstacleSpec spec) => HauntedVineFamily.For(Clamp(spec).LengthM);
 
     private static BehaviourDef DefOf(ObjectKind kind)
     {

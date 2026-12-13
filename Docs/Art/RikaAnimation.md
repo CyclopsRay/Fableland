@@ -460,4 +460,23 @@ each, 8 credits a clip (1062 → 1030).
   prompts and seeds, 32 credits (1030 → 998), about six minutes a clip, three at a time. The vine: 58 of 63 frames kept (28 + 30), stage 2 on frame 27, 59 px to 134 to 236. The tree: 61 of 64 frames kept (32 + 29), stage 2 on frame 31, 58 px to 147 to 233.
   The lessons above held: one clip rose past its end picture and was read by height, the frames between the stills
   are softer than the stills, and the grade to the stills brought Rika's hotter colours back.
-
+- **Three more plants (2026-12-13, `Docs/_handoff/fix-vines.md`; `KingdomOfHorror.gdd` §5.2a).** The haunted vine became a
+  family of four plants by height (the owner: "生成几种高矮不同的haunted vine，以及对应的动画，不要用一个翻来覆去的做"), and the
+  bush, the briar and the great vine were made the vine's way: one sheet of three ages each (GPT Image 2.5 Sunburst,
+  `Tools/realm_art/khh_vines_prompts.json`), `khd_stages.py`, the jobs `hauntedbush.json`, `hauntedbriar.json` and
+  `hauntedgreatvine.json` (the vine's defaults), `khd_growth.py`. Seven clips, 56 credits (998 → 942), four to seven
+  minutes a clip, three at a time. Kept: the bush 57 of 64 frames (stage 2 on frame 31; 72 px to 130 to 199), the briar
+  45 of 64 (frame 14; 60 to 133 to 232), the great vine 57 of 64 (frame 31; 58 to 128 to 233). No last frame was a ghost.
+  - **A plant wider than it is tall is set smaller in the frame.** The bush is 1.13 times as wide as it is tall; at
+    240 px tall it would cross the frame's sides. `khd_stages.py` keeps 8 px clear at each side (`RIKA_SIDE`), so the
+    grown bush is 205 px tall, and the sidecar's `rika.full_px` says so.
+  - **Words do not hold a height between two pinned pictures.** The briar's first clip rose to 229 px against an end
+    picture of 138 and forked only as it sank back. A second take, asked to "grow slowly and only a little… and never
+    grow taller than that", rose to 230. Both are read by height; the second keeps one frame of the splitting tip at
+    the join and is the one used (`"use": "b"`), the first is in the job file as the fallback. A middle picture
+    (`use_mid_image`, §10) is the next thing to try for a clip that must not overshoot.
+  - **A leaning stem has no column over its root.** The briar's stem leans, so the bare column the cutter measured
+    (0.13 of its height) would have had the game widen it to twice its painted width. Its body is read as what covers
+    the stem with its thorns either side of the root (`khd_stages.py`, `column_reach`: 0.34).
+  - Pictures: `Docs/_handoff/fix-vines/family_stills.jpg` (every still at one scale beside a 2 m fighter),
+    `family_growth.jpg` (a strip of each clip) and `rika/` (every frame, a GIF and the steps at the game's size, per plant).

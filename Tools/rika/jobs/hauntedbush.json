@@ -1,0 +1,131 @@
+{
+ "character": "HauntedBush",
+ "about": "The HauntedBush's growth, joined by Rika from its three stage stills (fix-vines, 2026-12-13; Docs/_handoff/fix-vines.md; the owner: \"生成几种高矮不同的haunted vine，以及对应的动画\"). One of the haunted vine's family: its own stills (KHH-KH-…-STAGES, GPT Image 2.5 Sunburst), its own two clips, made as the vine's were (Tools/rika/jobs/hauntedvine.json): green key, the end picture pinned, 32 frames. Each take's note says what came back.",
+ "raw_dir": "Assets/Sprites/Obstacles/HauntedBush/bush_{job}/_rika",
+ "clip_path": "Assets/Sprites/Obstacles/HauntedBush/bush_{job}/bush_{job}.png",
+ "show_dir": "Docs/_handoff/fix-vines/rika",
+ "show_columns": 8,
+ "show_fps": 12,
+ "scale_note": "Stage frames from Tools/realm_art/khd_stages.py: the full-grown stage 205 px tall in a 256 px frame, every stage's roots on row 250 at the frame's middle. The game's stills are the same three stages at 64 px per metre.",
+ "defaults": {
+  "endpoint": "generate-v2",
+  "reference": {
+   "source": {
+    "sheet": "Assets/Sprites/Obstacles/HauntedBush/_stages/stage1_256.png",
+    "cell": [
+     256,
+     256
+    ],
+    "index": 0,
+    "as_is": true
+   },
+   "canvas": [
+    256,
+    256
+   ],
+   "character_height": 205,
+   "background": "#00FF00",
+   "alpha_threshold": 128
+  },
+  "params": {
+   "pixel_size": {
+    "x": 256,
+    "y": 256
+   },
+   "ai_expand": true,
+   "color_count": 256,
+   "output_frames": 32,
+   "use_mid_image": false,
+   "use_end_image": true
+  },
+  "post": {
+   "tolerance": 90,
+   "global_tolerance": 60,
+   "fringe": 1,
+   "fringe_tolerance": 150,
+   "speck": 12,
+   "key_excess": 60,
+   "key_excess_global": 90,
+   "main_only": true,
+   "cut_family": {
+    "colour": "#00FF00",
+    "excess": 24
+   }
+  },
+  "clip": {
+   "columns": 8,
+   "fps": 12,
+   "loop": false
+  }
+ },
+ "prompt_parts": {
+  "who": "Fixed 2D side view of one low thorny magenta-pink bush growing out of a small knot of dark roots.",
+  "close": "It only ever gets bigger, in one smooth steady motion, and it never shrinks back. Its roots stay planted on exactly the same spot at the bottom. Flat solid green background, no effects, no dust, no particles, no shadow, no ground."
+ },
+ "jobs": {
+  "grow12": {
+   "about": "Growth, stage 1 to stage 2: the tuft becomes the small clump.",
+   "reference": {
+    "source": {
+     "sheet": "Assets/Sprites/Obstacles/HauntedBush/_stages/stage1_256.png",
+     "cell": [
+      256,
+      256
+     ],
+     "index": 0,
+     "as_is": true
+    },
+    "end": {
+     "sheet": "Assets/Sprites/Obstacles/HauntedBush/_stages/stage2_256.png",
+     "cell": [
+      256,
+      256
+     ],
+     "index": 0,
+     "as_is": true
+    }
+   },
+   "params": {
+    "seed": 9111,
+    "prompt": "{who} It starts as a tiny tuft of three short stubby thorny shoots. It grows: the shoots swell and stretch upward and outward and begin to curl over at their tips, and a fourth shoot pushes up between them, until it is a small round clump of four short thick curling shoots. {close}"
+   },
+   "takes": {
+    "first": {
+     "note": "Used, first take (2026-12-13, 8 credits). 32 frames keyed, all 32 kept by Tools/realm_art/khd_growth.py: 72 px to 144 at its tallest, the end picture 135 px; it rose a little past its end picture and settled back into it over its last ten frames (the game finds a frame by height, so those are passed over)."
+    }
+   }
+  },
+  "grow23": {
+   "about": "Growth, stage 2 to stage 3: the clump becomes the full-grown bush, a dome of curled shoots round its bud.",
+   "reference": {
+    "source": {
+     "sheet": "Assets/Sprites/Obstacles/HauntedBush/_stages/stage2_256.png",
+     "cell": [
+      256,
+      256
+     ],
+     "index": 0,
+     "as_is": true
+    },
+    "end": {
+     "sheet": "Assets/Sprites/Obstacles/HauntedBush/_stages/stage3_256.png",
+     "cell": [
+      256,
+      256
+     ],
+     "index": 0,
+     "as_is": true
+    }
+   },
+   "params": {
+    "seed": 9112,
+    "prompt": "{who} It starts as a small round clump of four short thick curling shoots. It grows: the shoots thicken and lengthen and curl back inward at their tips, new shoots push up out of the roots between them, thorns push out along every shoot, and one closed bud rises at its heart, until it is a dense round dome of thick thorny shoots around the bud. {close}"
+   },
+   "takes": {
+    "first": {
+     "note": "Used, first take (2026-12-13, 8 credits). 32 frames keyed, 25 kept (the last seven hold the end pose): 130 px to 199, the end picture 205 px; a steady rise, the bud rising at its heart from frame 12 on. The last frame is the grown bush whole, no ghost."
+    }
+   }
+  }
+ }
+}

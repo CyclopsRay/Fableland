@@ -63,7 +63,7 @@ public partial class BalanceCheck : Node
 
     private const string Body = """
         "body": { "hp": 100, "lives": 3, "moveSpeedMps": 10, "maxJumps": 2, "jumpCooldownSec": 0.3,
-          "coyoteTimeSec": 0.2, "jumpTapHeightShare": 0.6, "jumpReleaseBrakeMult": 4, "lipToleranceM": 0.125,
+          "coyoteTimeSec": 0.2, "jumpTapHeightShare": 0.6, "lipToleranceM": 0.125,
           "ceilingCornerToleranceM": 0.2, "groundAccelMps2": 100, "airAccelMps2": 59.375, "groundFrictionMps2": 93.75,
           "airFrictionMps2": 21.875, "externalDampingMps2": 28.125, "ultChargeMax": 1500,
           "ultChargePerDamageDealt": 1, "ultChargePerDamageTaken": 2 }
@@ -251,13 +251,18 @@ public partial class BalanceCheck : Node
             foe.Free();
         }
         // The map's obstacles (KingdomOfHorror.gdd §5): built by code, each class reads its row's file.
-        foreach (Node obstacle in new Node[] { new Fableland.Obstacles.HauntedVine(), new Fableland.Obstacles.HauntedTree() })
+        foreach (Node obstacle in new Node[] { new Fableland.Obstacles.HauntedVine(), new Fableland.Obstacles.HauntedTree(),
+                     new Fableland.Obstacles.HauntedBush(), new Fableland.Obstacles.HauntedBriar(), new Fableland.Obstacles.HauntedGreatVine() })
         {
             string path = NumbersPathOf(obstacle, typeof(Fableland.Obstacles.HauntedObstacle));
             Expect(BalanceRegistry.Obstacles.Any(row => row.Path == path && row.Id == obstacle.GetType().Name),
                 $"obstacle {obstacle.GetType().Name}: its class reads '{path}', which no obstacle row of that id names");
             obstacle.Free();
         }
+        // The haunted vine's family (§5.2a): a length is one plant, so the four files' lengths tile.
+        foreach (string problem in HauntedVineFamily.Validate()) Expect(false, "the haunted vine's family: " + problem);
+        Expect(HauntedVineFamily.Plants.All(plant => BalanceRegistry.Obstacles.Any(row => row.Path == plant.NumbersPath && row.Id == plant.Id)),
+            "the haunted vine's family: every plant's file is an obstacle row of its id");
         // The map's mechanism (§5.7): a behaviour, not a body; it names its file as a constant.
         Expect(BalanceRegistry.Obstacles.Any(row => row.Path == Fableland.MapCreation.Runtime.LavaDragonBehaviour.NumbersPath && row.Id == "LavaDragon"),
             $"mechanism LavaDragon: its behaviour reads '{Fableland.MapCreation.Runtime.LavaDragonBehaviour.NumbersPath}', which no obstacle row of that id names");

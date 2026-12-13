@@ -1,0 +1,81 @@
+{
+  "plant": "HauntedGreatVine",
+  "sheet": "KHH-KH-GREATVINE-STAGES",
+  "source_size": [
+    1792,
+    1024
+  ],
+  "full_m": 12.0,
+  "px_per_m": 64,
+  "canvas": [
+    288,
+    776
+  ],
+  "root": [
+    144,
+    772
+  ],
+  "body_share": 1.0,
+  "column_share": 0.1466,
+  "rika": {
+    "frame": [
+      256,
+      256
+    ],
+    "full_px": 240,
+    "root": [
+      128,
+      250
+    ]
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "name": "sprout",
+      "still": "greatvine_stage1.png",
+      "box_in_sheet": [
+        212,
+        722,
+        515,
+        998
+      ],
+      "height_share": 0.2811,
+      "height_m": 3.373,
+      "width_m": 3.703,
+      "rika_height_px": 67,
+      "rika_width_px": 74
+    },
+    {
+      "stage": 2,
+      "name": "young",
+      "still": "greatvine_stage2.png",
+      "box_in_sheet": [
+        733,
+        434,
+        1050,
+        998
+      ],
+      "height_share": 0.5743,
+      "height_m": 6.892,
+      "width_m": 3.874,
+      "rika_height_px": 138,
+      "rika_width_px": 77
+    },
+    {
+      "stage": 3,
+      "name": "grown",
+      "still": "greatvine_stage3.png",
+      "box_in_sheet": [
+        1262,
+        20,
+        1620,
+        1002
+      ],
+      "height_share": 1.0,
+      "height_m": 12.0,
+      "width_m": 4.375,
+      "rika_height_px": 240,
+      "rika_width_px": 87
+    }
+  ]
+}

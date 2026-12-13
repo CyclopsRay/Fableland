@@ -9,9 +9,13 @@ using Fableland.Data;
 /// How a fighter's movement feels under the hand (Docs/Gameplay.gdd §A.2.4), played headless on
 /// geometry built here, with the real Pomegraknight (exit 0 = clean):
 ///
-///   jump     — a held Jump is the whole jump (8 m of the model, 1 s); a tap tops out at the file's
-///              share of it (0.6), and so does a click a tenth of a second long; a longer hold
-///              lands between, never lower than a shorter one; nothing stops dead in the air.
+///   jump     — a held Jump is the whole jump (8 m of the model, 1 s), every tick of its rise at
+///              plain gravity; a tap tops out at the file's share of it (0.6) on one steeper arc,
+///              every tick of its rise after the release at the release gravity the share gives;
+///              a later release (a click a tenth of a second long, a longer hold) tops out where
+///              that gravity takes it from the release, between the tap and the whole jump and
+///              never lower than a shorter one; no tick of any released rise decelerates harder;
+///              at the top plain gravity takes over.
 ///   who      — the keyboard's tap is the low jump; a VirtualPad's tap that has not opted in is
 ///              still the whole jump (a boss's brain, most checks); an air jump obeys the same
 ///              rule; a stroke in water is never cut.
@@ -192,11 +196,15 @@ public partial class MoveFeelCheck : Node
     {
         public float Rise;          // the most the feet rose over where they launched, px
         public float AtRelease;     // how far they had risen when Jump was let go, px
+        public float ReleaseSpeed;  // their upward speed on the last tick Jump was held, px/s: what the release took over
         public float HardestBrake;  // the most upward speed lost in one tick of the rise, px/s²
+        public float HeldBrake;     // the most lost in one tick while Jump was still held, px/s²
+        public float CutLeast = float.MaxValue, CutMost;   // the least and the most lost in one tick of the rise after the release, px/s²
         public float FirstFall;     // the body's downward speed on the first tick it came down, px/s
         public int AirTicks;        // ticks from the launch to the landing (0: it never landed)
         public bool Cut;            // the body said its rise was cut short
         public bool Launched;
+        public bool Released => CutMost > 0f;
     }
 
     /// <summary>
@@ -212,6 +220,8 @@ public partial class MoveFeelCheck : Node
         var jump = new Jump();
         CharacterController body = f.Body;
         float from = body.Feet.Y, last = from, lastSpeed = float.NaN;
+        // The last tick Jump is held: the release is seen on the tick after it (never before the launch's).
+        int lastHeld = tap || flick ? 1 : holdTicks > 0 ? holdTicks : int.MaxValue;
         Press(f, tap);
         if (flick) Release(f);
         bool left = false;
@@ -220,11 +230,25 @@ public partial class MoveFeelCheck : Node
             await Ticks(1);
             if (!tap && t == holdTicks) Release(f);
             float y = body.Feet.Y;
-            if (t == holdTicks || (tap && t == 1)) jump.AtRelease = from - y;
+            if (t == lastHeld) jump.AtRelease = from - y;
             jump.Rise = Mathf.Max(jump.Rise, from - y);
             jump.Cut |= body.JumpCutShort;
-            float speed = (last - y) / Tick;                       // upward, px/s
-            if (speed > 0f && !float.IsNaN(lastSpeed)) jump.HardestBrake = Mathf.Max(jump.HardestBrake, (lastSpeed - speed) / Tick);
+            // Upward, px/s, from where the feet got to — save on the launch tick, which also lifts the body off the
+            // floor's contact margin (up to a tenth of a pixel, a twentieth of a gravity on the next tick's reading):
+            // its speed is the one the body moved at.
+            float speed = t == 1 ? -body.Velocity.Y : (last - y) / Tick;
+            if (t == lastHeld) jump.ReleaseSpeed = speed;
+            if (speed > 0f && !float.IsNaN(lastSpeed))
+            {
+                float lost = (lastSpeed - speed) / Tick;
+                jump.HardestBrake = Mathf.Max(jump.HardestBrake, lost);
+                if (t <= lastHeld) jump.HeldBrake = Mathf.Max(jump.HeldBrake, lost);
+                else
+                {
+                    jump.CutLeast = Mathf.Min(jump.CutLeast, lost);
+                    jump.CutMost = Mathf.Max(jump.CutMost, lost);
+                }
+            }
             if (speed < 0f && lastSpeed >= 0f) jump.FirstFall = -speed;
             last = y;
             lastSpeed = speed;
@@ -259,9 +283,34 @@ public partial class MoveFeelCheck : Node
         var pad = new VirtualPad { ReleaseCutsJump = true };
         Expect(new MirroredControls(pad).ReleaseCutsJump && !new MirroredControls(new VirtualPad()).ReleaseCutsJump,
             "who: mirrored controls must answer as the controls they mirror");
-        Expect(_file.JumpTapHeightShare > 0f && _file.JumpTapHeightShare < 1f && _file.JumpReleaseBrakeMult > 1f
+        Expect(_file.JumpTapHeightShare > 0f && _file.JumpTapHeightShare < 1f
                && _file.LipToleranceM > 0f && _file.CeilingCornerToleranceM > 0f,
-            $"numbers: Shared/Fighter.json must turn the rules on (tap share {_file.JumpTapHeightShare}, brake {_file.JumpReleaseBrakeMult}, lip {_file.LipToleranceM} m, corner {_file.CeilingCornerToleranceM} m)");
+            $"numbers: Shared/Fighter.json must turn the rules on (tap share {_file.JumpTapHeightShare}, lip {_file.LipToleranceM} m, corner {_file.CeilingCornerToleranceM} m)");
+    }
+
+    /// <summary>
+    /// The release gravity Gameplay.gdd §A.2.4 states, px/s²: the one gravity that takes a jump let go on the tick after
+    /// its launch to the file's share of the whole jump, counted as the body moves (the launch tick at the whole launch
+    /// speed v; after it, each tick's speed cut first): (v²/2g) / (share·(v²/2g + v·dt/2) − v·dt/2) gravities.
+    /// </summary>
+    private float ReleaseGravity(float g)
+    {
+        float v = Units.JumpSpeed, arc = v * v / (2f * g), half = v * Tick * 0.5f;
+        return g * arc / (_file.JumpTapHeightShare * (arc + half) - half);
+    }
+
+    /// <summary>Where a rise let go at <paramref name="speed"/> (px/s up) tops out over where it was let go, px: tick
+    /// by tick, its speed cut by <paramref name="heavy"/> first and the body moved after, until the speed is spent.</summary>
+    private float RiseAfterRelease(float speed, float heavy)
+    {
+        float rise = 0f;
+        for (int i = 0; i < 600; i++)
+        {
+            speed -= heavy * Tick;
+            if (speed <= 0f) break;
+            rise += speed * Tick;
+        }
+        return rise;
     }
 
     // ── jump height by hold ───────────────────────────────────────────────
@@ -272,58 +321,75 @@ public partial class MoveFeelCheck : Node
         Fighter f = await Spawn(stage, Units.Px(40f), FloorY, hand: true);
         float share = _file.JumpTapHeightShare, g = f.Body.Gravity;
 
+        float heavy = ReleaseGravity(g), slack = g * 0.01f;
+
         Jump full = await JumpOnce(f, 0);
         Expect(full.Launched && Mathf.Abs(full.Rise - ModelRise) < Near,
             $"jump: a held Jump must be the whole jump, unchanged — it rose {M(full.Rise)} m, the model's is {M(ModelRise)} m");
         Expect(full.AirTicks >= 59 && full.AirTicks <= 61, $"jump: a held jump from the ground must take 1 s (60 ticks, give or take the landing's) — it took {full.AirTicks}");
         Expect(!full.Cut, "jump: a jump held to its top must never be cut short");
+        Expect(Mathf.Abs(full.HardestBrake - g) < slack,
+            $"jump: every tick of a held rise must be plain gravity — the hardest lost {full.HardestBrake / g:0.000} g");
 
+        // A tap: one steeper arc to the share, at the release gravity from the release to the top.
         Jump tap = await JumpOnce(f, 1);
         Expect(tap.Launched && Mathf.Abs(tap.Rise - share * full.Rise) < Near,
             $"jump: a tap must top out at {share:0.##} of the whole jump ({M(share * full.Rise)} m) — it rose {M(tap.Rise)} m ({tap.Rise / full.Rise:0.000})");
         Expect(tap.Cut, "jump: a tap's rise must be cut short (the body says so)");
+        Expect(tap.Released && Mathf.Abs(tap.CutLeast - heavy) < slack && Mathf.Abs(tap.CutMost - heavy) < slack,
+            $"jump: a tap's rise must be one arc — every tick from the release to the top at the release gravity ({heavy / g:0.000} g, from the share) — " +
+            (tap.Released ? $"it lost {tap.CutLeast / g:0.000} to {tap.CutMost / g:0.000} g a tick" : "no tick of it rose after the release"));
 
+        // A later release: the height at the release, and what the release gravity takes from the speed it had then.
         Jump click = await JumpOnce(f, 6);
-        Expect(Mathf.Abs(click.Rise - share * full.Rise) < Near,
-            $"jump: a click a tenth of a second long must still be a tap ({M(share * full.Rise)} m) — it rose {M(click.Rise)} m ({click.Rise / full.Rise:0.000})");
-
-        // A longer hold lands between the two, on the height at the release and a little more.
         Jump middle = await JumpOnce(f, 15);
-        float softened = middle.AtRelease + (full.Rise - middle.AtRelease) / _file.JumpReleaseBrakeMult;
-        Expect(middle.Rise > share * full.Rise + 0.1f * full.Rise && middle.Rise < full.Rise - 0.1f * full.Rise,
+        foreach ((Jump j, string what) in new[] { (click, "a click a tenth of a second long"), (middle, "a quarter-second hold") })
+        {
+            float top = j.AtRelease + RiseAfterRelease(j.ReleaseSpeed, heavy);
+            Expect(Mathf.Abs(j.Rise - top) < Near,
+                $"jump: {what}, let go at {M(j.AtRelease)} m and {M(j.ReleaseSpeed)} m/s, must top out where the release gravity takes it ({M(top)} m) — it rose {M(j.Rise)} m ({j.Rise / full.Rise:0.000})");
+        }
+        Expect(click.Rise > tap.Rise + Near && click.Rise < middle.Rise,
+            $"jump: a click a tenth of a second long is a later release — higher than the tap, lower than a longer hold ({click.Rise / full.Rise:0.000} of the whole jump)");
+        Expect(middle.Rise > share * full.Rise + 0.1f * full.Rise && middle.Rise < full.Rise - 0.05f * full.Rise,
             $"jump: a quarter-second hold must land between the tap and the whole jump — it rose {M(middle.Rise)} m ({middle.Rise / full.Rise:0.000})");
-        Expect(middle.Rise >= middle.AtRelease && middle.Rise <= softened + Near,
-            $"jump: let go at {M(middle.AtRelease)} m, the rise must end between there and {M(softened)} m (its softened top) — it ended at {M(middle.Rise)} m");
 
-        // Never lower for holding longer, never higher than the whole jump, never a dead stop.
+        // Never lower for holding longer, never higher than the whole jump, each where the rule puts it, and no tick of
+        // any released rise harder than the release gravity.
         int[] holds = { 1, 3, 6, 8, 9, 10, 12, 15, 18, 22, 26, 30 };
         float before = 0f, hardest = Mathf.Max(Mathf.Max(tap.HardestBrake, click.HardestBrake), middle.HardestBrake);
         float fall = Mathf.Max(Mathf.Max(tap.FirstFall, click.FirstFall), Mathf.Max(middle.FirstFall, full.FirstFall));
-        bool rising = true, capped = true;
-        string ladder = "";
+        float heldHardest = Mathf.Max(Mathf.Max(tap.HeldBrake, click.HeldBrake), middle.HeldBrake);
+        bool rising = true, capped = true, onRule = true;
+        string ladder = "", off = "";
         foreach (int hold in holds)
         {
             Jump j = await JumpOnce(f, hold);
             if (j.Rise < before - 0.5f) rising = false;
             if (j.Rise > full.Rise + 0.5f) capped = false;
+            float top = j.AtRelease + RiseAfterRelease(j.ReleaseSpeed, heavy);
+            if (Mathf.Abs(j.Rise - top) >= Near) { onRule = false; off += $" {hold}: {M(j.Rise)} m, the rule {M(top)} m;"; }
             hardest = Mathf.Max(hardest, j.HardestBrake);
+            heldHardest = Mathf.Max(heldHardest, j.HeldBrake);
             fall = Mathf.Max(fall, j.FirstFall);
             before = j.Rise;
             ladder += $" {hold}:{j.Rise / full.Rise:0.00}";
         }
         Expect(rising, $"jump: a longer hold must never jump lower than a shorter one (ticks held : share of the whole jump —{ladder})");
         Expect(capped, $"jump: no hold may jump higher than the whole jump ({ladder})");
+        Expect(onRule, $"jump: every release must top out where the release gravity takes it from the release —{off}");
         Expect(before > full.Rise - Near, $"jump: a hold to the top (30 ticks) must be the whole jump — it rose {M(before)} m");
-        float limit = _file.JumpReleaseBrakeMult * g;
-        Expect(hardest <= limit * 1.02f,
-            $"jump: nothing may stop dead in the air — the hardest brake was {hardest / g:0.0} gravities, the file allows {_file.JumpReleaseBrakeMult:0.#}");
-        Expect(hardest > g * 1.2f, $"jump: letting go must brake the rise harder than gravity ({hardest / g:0.0} g): the premise of the line above");
-        // The brake takes the rise away and no more: at the top the body starts to fall from rest, as an uncut jump does.
+        Expect(hardest <= heavy + slack,
+            $"jump: no tick of a released rise may decelerate harder than the release gravity ({heavy / g:0.00} g) — the hardest lost {hardest / g:0.00} g");
+        Expect(heldHardest <= g + slack, $"jump: while Jump is held the rise must be plain gravity — a held tick lost {heldHardest / g:0.00} g");
+        Expect(heavy > g + slack, $"jump: the release gravity from the share ({heavy / g:0.000} g) must be heavier than gravity: the premise of the lines above");
+        // The heavier gravity takes the rise away and no more: at the top the body starts to fall from rest, as an uncut jump does.
         Expect(fall > 0f && fall <= g * Tick * 1.5f,
             $"jump: a cut jump's top must hand over to gravity — the fastest first tick of a fall was {fall:0} px/s, one tick of gravity is {g * Tick:0}");
 
         GD.Print($"  move     jump      held {M(full.Rise)} m in {full.AirTicks} ticks · tap {M(tap.Rise)} m ({tap.Rise / full.Rise:0.000}) in {tap.AirTicks} ticks · " +
-                 $"0.1 s click {M(click.Rise)} m · 0.25 s hold {M(middle.Rise)} m (let go at {M(middle.AtRelease)}) · brake ≤ {hardest / g:0.0} g");
+                 $"0.1 s click {M(click.Rise)} m ({click.Rise / full.Rise:0.000}) · 0.25 s hold {M(middle.Rise)} m (let go at {M(middle.AtRelease)}) · " +
+                 $"release gravity {heavy / g:0.000} g, hardest tick {hardest / g:0.00} g");
         GD.Print($"  move     jump      ticks held : share —{ladder}");
         await Strike(stage);
     }

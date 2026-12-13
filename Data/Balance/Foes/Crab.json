@@ -17,6 +17,11 @@
       "stunSec": 0.25
     }
   },
+  "variety": {
+    "_about": "No two alike (FOES.gdd §2a): each crab a fight deals walks up to speedShare faster or slower than body.moveSpeedMps, and is up to sizeShare larger or smaller — its picture, its body, its hit circle and the reach of its pinch together, its feet where it was put. Drawn once, evenly, from a stream of its own.",
+    "speedShare": 0.1,
+    "sizeShare": 0.12
+  },
   "sight": {
     "intervalSec": 1,
     "widthM": 8,

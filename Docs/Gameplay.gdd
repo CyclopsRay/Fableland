@@ -212,7 +212,7 @@ per-character cooldown multipliers. New time-sensitive gameplay classes accept t
 owner's act-delta or an equivalent time-domain provider. Pixolotl is the first consumer:
 her 1.5× E rate affects herself and every live bubble she owns.
 
-### A.2.4 Jump height by hold, and tolerance (v0.22.x)
+### A.2.4 Jump height by hold, and tolerance (v0.22.1; the release gravity v0.22.4)
 
 The owner, 2026-12-13:
 
@@ -223,25 +223,71 @@ The owner, 2026-12-13:
 > charging in the way, or when the player jump to the corner of the ceiling, the system should check
 > some tolerant range around the current position, and let the player pass.
 
+And the same day, of the jump as v0.22.1 built it:
+
+> 7. 现在的短跳手感很奇怪，仿佛很快到顶了，有一个极快的减速，然后开始下坠。学习一下其他的游戏如何处理这个问题
+> *(The short jump feels odd: it seems to reach its top very quickly, with an extremely fast deceleration, and then
+> starts to fall. Learn how other games handle this.)*
+
 **Jump height by hold.**
 
 - **Held, a jump is the jump it always was**: the model's 8 m in 1 s (`Units.cs`; 8.27 m as a body
-  moves it tick by tick). Nothing about a full jump changed, so every reach, perch and arena built
-  on it stands.
-- **Let go while it still rises, and the rise ends at the larger of the tap's height and the height
-  at the release, softened.** The tap's height is `jumpTapHeightShare` of the whole jump: **0.6**,
-  4.96 m. Softened means the rise is braked, never stopped: the brake is at most
-  `jumpReleaseBrakeMult` gravities (4), so a body let go above the tap's height still climbs a
-  quarter of what was left of its jump, and nothing halts in mid-air. At the top the brake hands
-  over to gravity: the fall starts from rest, as an uncut jump's does.
-- **A tap is any press up to about 0.13 s** (8 ticks), not only a one-tick press: a click of Space
-  is a tenth of a second long, and it is the low jump. What a hold gives (measured by the check):
+  moves it tick by tick), every tick of its rise at plain gravity. Nothing about a full jump changed,
+  so every reach, perch and arena built on it stands.
+- **Let go while it still rises, and the rest of the rise is heavier** (v0.22.4; it replaces v0.22.1's
+  brake). From the release to the top, gravity is multiplied by one constant, the **release gravity**:
+  the one that brings a jump let go at once — on the tick after its launch, the earliest a release is
+  seen — to exactly `jumpTapHeightShare` of the whole jump, **0.6** (4.96 m). So a tap is one smooth
+  arc, steeper than the held jump's; a later release keeps the height it has and the release gravity
+  takes what is left of its speed, so it lands between 0.6 and 1, higher for a longer hold. No tick of
+  any rise decelerates harder than the release gravity, **1.70 gravities**, and at the top plain gravity
+  takes over: the fall is an uncut jump's.
+- **The release gravity is the share's, not a number of its own.** Counted as the body moves (each
+  tick its speed is cut first and it moves after, and the launch tick moves it at the whole launch
+  speed v), a whole jump rises v²/2g + v·dt/2 and a jump under k·g from its launch v²/2kg + v·dt/2, so
+  k = (v²/2g) / (share · (v²/2g + v·dt/2) − v·dt/2): **1.705** for 0.6 at 60 ticks a second. (1/share,
+  1.667, is the same rule in a world without ticks; it would land a tap 0.11 m high.) A place's law on
+  jump height or gravity changes v or g, and k follows.
+- **What a hold gives** (measured by the check):
 
-  | Jump held for | 1–8 ticks (≤ 0.13 s) | 9 | 10 | 12 (0.2 s) | 15 (0.25 s) | 18 (0.3 s) | 22 | 26 | 30 (0.5 s, the top) |
-  |---|---|---|---|---|---|---|---|---|---|
-  | Share of the whole jump | 0.60 | 0.61 | 0.65 | 0.71 | 0.79 | 0.86 | 0.94 | 0.98 | 1.00 |
+  | Jump held for (ticks of 1/60 s) | 1 (a tap) | 3 | 6 (0.1 s) | 8 | 10 | 12 (0.2 s) | 15 (0.25 s) | 18 (0.3 s) | 22 | 26 | 30 (0.5 s, the top) |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | Share of the whole jump | 0.60 | 0.65 | 0.72 | 0.77 | 0.80 | 0.84 | 0.89 | 0.93 | 0.96 | 0.99 | 1.00 |
+  | v0.22.1 (the brake) | 0.60 | 0.60 | 0.60 | 0.60 | 0.65 | 0.71 | 0.79 | 0.86 | 0.94 | 0.98 | 1.00 |
 
-  A tapped jump from the ground is in the air 0.70 s; a held one 1 s.
+  A tapped jump from the ground tops out at 0.30 s and is in the air 0.68 s; a held one 0.5 s and 1 s.
+- **What the owner felt, and what changed.** v0.22.1 braked a let-go rise so that every press up to
+  0.13 s still topped out at 0.6: the brake was 1.7 gravities for a one-tick tap, 2.5 for a tenth of a
+  second, 3.4 for 0.13 s and 4 — its cap — for every longer hold, then plain gravity at the top. A
+  real click of Space is 0.05–0.13 s, so the hand met 2–4 gravities, and the change from that to 1
+  at the top: the quick top and the hard stop the owner describes. Height against time, worked out
+  tick by tick as the body moves (the check measures the same tops and the same hardest ticks):
+
+  | Height (m) at | 0.1 s | 0.2 s | 0.3 s | 0.4 s | 0.5 s | 0.6 s | 0.7 s | 0.8 s | top | hardest tick |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | tap, v0.22.1 | 2.75 | 4.40 | 4.96 | 4.70 | 3.79 | 2.24 | 0.06 | — | 4.96 m at 0.30 s | 1.70 g |
+  | tap, now | 2.75 | 4.40 | 4.96 | 4.65 | 3.70 | 2.12 | — | — | 4.96 m at 0.30 s | 1.70 g |
+  | 0.1 s click, v0.22.1 | 2.93 | 4.68 | 4.92 | 4.36 | 3.17 | 1.33 | — | — | 4.96 m at 0.27 s | 2.47 g |
+  | 0.1 s click, now | 2.93 | 4.96 | 5.90 | 5.84 | 5.11 | 3.75 | 1.74 | — | 5.97 m at 0.33 s | 1.70 g |
+  | 0.25 s hold, v0.22.1 | 2.93 | 5.23 | 6.56 | 6.29 | 5.39 | 3.84 | 1.65 | — | 6.56 m at 0.30 s | 4.00 g |
+  | 0.25 s hold, now | 2.93 | 5.23 | 6.80 | 7.33 | 7.00 | 6.03 | 4.41 | 2.16 | 7.33 m at 0.40 s | 1.70 g |
+  | held, both | 2.93 | 5.23 | 6.88 | 7.89 | 8.27 | 8.00 | 7.09 | 5.55 | 8.27 m at 0.50 s | 1.00 g |
+
+- **How other games do it.** *Super Mario Bros.* gives Mario a lighter gravity while the button is
+  held and he rises, and the normal, heavier one once it is let go: a tap is simply a steeper arc. That
+  is the rule here, with our held jump kept as the light one, since every reach is built on it.
+  *Celeste* and *Hollow Knight* cut the upward speed to a fraction at the release — snappy, but it is a
+  stop. Many soften the top with less gravity while the vertical speed is small (Celeste does so while
+  Jump is held).
+- *(Mine; the owner's to change.)* **No softer top.** Under the release gravity the top changes from
+  1.7 gravities to 1 — gentler than the 4 to 1 the owner felt. Easing it further, for a cut jump only
+  (the full jump must not change), would ask more of the release gravity lower down to keep a tap at
+  0.6: more of the deceleration the owner disliked, where the hand feels it.
+- *(Mine; the owner's to change.)* **A click is now a later release.** Only a release seen on the tick
+  after the launch is the 0.6 jump; a 0.05 s click tops out at 0.65 and a 0.1 s click at 0.72. Under
+  one constant gravity a later release must land higher. If the owner wants a 0.1 s click at 0.6
+  again, the honest knob is a second number — how long a press still counts as a tap, the release
+  waiting until then — not a harder release gravity, which would put the one-tick tap at 0.42.
 - **Ground jumps and air jumps alike**, each measured from where it was pressed. The share is of
   *that* jump: a place's law on jump height or gravity scales the whole jump and the tap with it.
 - **Not cut:** a jump launched inside a soft volume — a stroke in water, where tapping is how a
@@ -284,15 +330,12 @@ a wall, never onto a ledge taller than the tolerance, never down through a one-w
 
 | Number (`Data/Balance/Shared/Fighter.json`, `body`) | Value | What it is | Whose |
 |---|---|---|---|
-| `jumpTapHeightShare` | 0.6 | a tap's height, as a share of the whole jump | the owner's |
-| `jumpReleaseBrakeMult` | 4 | the hardest a release brakes a rise, in gravities: the softening | mine; the owner's to change |
+| `jumpTapHeightShare` | 0.6 | a tap's height, as a share of the whole jump; the release gravity (1.705 for 0.6) is derived from it | the owner's |
 | `lipToleranceM` | 0.125 | the tallest lip a body is lifted over | proposed by the lead; the owner's to change |
 | `ceilingCornerToleranceM` | 0.2 | the widest overlap of a ceiling corner a rising body is moved past | proposed by the lead; the owner's to change |
 
-A fighter's own file can list any of them under its `body` to differ. The brake decides how long a
-press is still a tap: at 4 it is 0.13 s (measured); at 3, 0.11 s; with no cap every press shorter
-than 0.18 s would be the tap, and a release higher up would stop the body dead (the last two worked
-out, not measured).
+A fighter's own file can list any of them under its `body` to differ. v0.22.1's `jumpReleaseBrakeMult`
+(4, the brake's cap) is gone with the brake: the release gravity is never harder than the share asks.
 
 Checked by `res://Scenes/Dev/MoveFeelCheck.tscn` (`Docs/_handoff/exp-move.md` has its QA entry).
 

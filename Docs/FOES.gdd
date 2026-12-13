@@ -57,6 +57,48 @@ attack is never gated: the seagull's poop, its basic attack since v0.5.3, works 
 
 ---
 
+## 2a. No two alike: each foe's own speed and size (2026-12-13, v0.22.4)
+
+The owner, 2026-12-13:
+
+> 3. foes needs to have slightly different moving speed and size
+
+**The rule.** Every foe a fight deals is a little faster or slower, and a little larger or smaller, than its kind's
+numbers — drawn once, when it is placed, and kept for its life (an evolution keeps it too). Its level's multipliers
+(§2), its statuses and a skill's share apply on top, as before.
+
+- **Speed**: every way it moves by itself — a crab's walk, a gull's flight and its climb back to its height, a soul's
+  wander *and its chase* (the one speed its level never changes) — times its own factor. A skill's own fixed speed is
+  not its walk: the gull's dive stays 30 m/s; the crab's jump still aims at the player's height.
+- **Size**: the whole foe at once — its picture, its collision shapes, the hit circle a blow must touch and the reach of
+  its body blow — times its own factor, as the boss crab is enlarged. A walker keeps its **feet** where it was put (the
+  crab grows up from the ground); a flyer keeps its **centre** (the gull's height, the soul's haunt). Its senses do not
+  grow: a sight box or cone is its kind's.
+- **The ranges** are each kind's file's `variety` (`speedShare`, `sizeShare`; the factor is drawn evenly in
+  1 ± share):
+
+  | Kind | Speed | Size | Why that much *(mine; the owner's to change)* |
+  |---|---|---|---|
+  | Crab | ±10 % (2.53–3.09 m/s at level 1) | ±12 % (a 1.21–1.54 m body) | the brief's suggestion |
+  | Seagull | ±8 % (4.6–5.4 m/s) | ±6 % (a 1.88–2.12 m picture) | `spawn.apartM`, 2 m, is a gull's drawn size: at ±6 % two of the largest put down 2 m apart touch wingtips by 0.12 m at most |
+  | Soul | ±5 % (wander 4.28–4.73 m/s, chase 8.55–9.45 m/s) | ±8 % (a 0.46–0.54 m hit circle) | so the owner's reason for chase 9 m/s (KingdomOfHorror.gdd §4) holds for every soul: Pomegraknight (10 m/s) outruns each, PumpKing (8 m/s) none |
+
+- **Its own stream.** The two draws come from a stream keyed by the foe's own seed — the one the spawner hands it — which
+  no draw advances (`BaseFoe.Vary`). So no draw of the spawner (which kind, which nest, a gull's height) and no draw of
+  the foe itself (its heading, a soul's wander points) moves: a seed deals the same kinds at the same nests as before
+  this rule, and now each of the same speed and size too.
+- **Who varies**: what the spawner deals — the ambient trickle, a Slaughter's waves, a boss fight's adds — and the babies
+  of a crab it dealt (each its own, from the parent's seed and its place in the litter). **Not varied**: the boss
+  stand-in (the crab a boss fight fields when it names no boss: exactly `boss.sizeMult` 2), a Destroy mission's
+  objectives (no foe file; a mission counts on their size), and a foe a check or a tool places by hand, which is its
+  kind's numbers exactly. *(Mine; the owner's to change.)*
+- **Not done**: no link between the two (a big crab is not made slower), no tint or shade by size, no variety in HP,
+  damage or sight.
+
+Checked by `res://Scenes/Foes/FoeVarietyCheck.tscn`.
+
+---
+
 ## 3. Crab Foe
 
 The grounded melee bruiser. A simplified port of the Unity BaseFoe/CrabFoe.
@@ -76,6 +118,7 @@ The grounded melee bruiser. A simplified port of the Unity BaseFoe/CrabFoe.
 | Hit radius | 26 px |
 | External damping | 1200 px/s² |
 | Burn DoT | 14/s |
+| Variety | each crab its own: speed ±10 %, size ±12 % (§2a) |
 
 ### Passive — Soft Shell
 
@@ -167,6 +210,7 @@ The aerial harasser. No gravity, momentum-based movement, zoning tools.
 | Hit radius | 20 px |
 | External damping | 600 px/s² |
 | Stopped by | **solid ground only** — no bird, crab or fighter blocks or pushes it, and it flies through one-way platforms (see Turning round) |
+| Variety | each gull its own: speed ±8 %, size ±6 % (§2a) |
 
 ### Passive — Flight
 
@@ -205,9 +249,9 @@ two are given the same one (`SeagullSky`; the numbers are `Foes/Seagull.json` �
   never has a gull lower than 3 m over that ground. *(Before, a gull was put a whole 3, 4 or 5 m over
   its nest whatever was there: Sunset Beach's nests are 4 m under the map's top, so its gulls flew a
   metre under the top, on it, or a metre above the map — three lines, one of them off the map.)*
-- **No gull is put down over another** *(mine; the owner's to change)*. Gulls of one level fly at one
-  speed, so two put down in one spot flying the same way would stay one drawn over the other for good
-  — and a wave arrives in one frame. Where another gull is at the new gull's place, nearer than 2 m
+- **No gull is put down over another** *(mine; the owner's to change)*. Gulls of one level fly at
+  nearly one speed (each its own within 8 %, §2a), so two put down in one spot flying the same way
+  would stay one drawn over the other for seconds — and a wave arrives in one frame. Where another gull is at the new gull's place, nearer than 2 m
   both across and in height, the new gull starts beside it: 2 m to one side, 2 m to the other, 4 m …
   up to 8 m, at the first place that is clear of every gull, on the map and in free air. Put down
   beside each other, they stay beside each other. (Two that fly opposite ways still cross: they pass

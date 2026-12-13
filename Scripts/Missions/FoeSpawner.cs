@@ -10,7 +10,9 @@ namespace Fableland.Missions;
 /// <see cref="RandomNumberGenerator"/> derived from it (C2). Crabs get their BabyCrabScene
 /// injected (C3, cyclic-resource caveat); seagulls spawn a few metres up, each at a height of its
 /// own (C1, <see cref="SeagullSky"/>); a soul, the third
-/// kind (KingdomOfHorror.gdd §7.1), appears at any enemy marker, which becomes its haunt.
+/// kind (KingdomOfHorror.gdd §7.1), appears at any enemy marker, which becomes its haunt. Every foe
+/// it deals is made one of its kind once placed (<see cref="BaseFoe.Vary"/>, FOES.gdd §2a): from a
+/// stream of the foe's own, so not one draw of this spawner's moves.
 /// </summary>
 public sealed class FoeSpawner
 {
@@ -151,6 +153,7 @@ public sealed class FoeSpawner
         foe.UsedUp += OnUsedUp;
         _arena.Entities.AddChild(foe);
         foe.GlobalPosition = _arena.RandomSoulSpawn(_rng);
+        foe.Vary();                                   // one of its kind (FOES §2a), from its own stream, once placed
         foe.Init(level);
         return foe;
     }
@@ -166,6 +169,7 @@ public sealed class FoeSpawner
         _arena.Entities.AddChild(foe);               // _Ready runs here (uses seeded Rng)
         foe.GlobalPosition = _arena.RandomFoeSpawn(_rng, aerial: false);
         foe.BabyCrabScene = _arena.CrabScene;         // C3: inject for spawn-on-death
+        foe.Vary();                                   // one of its kind (FOES §2a): its feet stay where they were put
         foe.Init(level);                              // Init AFTER AddChild (caveat)
         return foe;
     }
@@ -178,6 +182,7 @@ public sealed class FoeSpawner
         SeedRng(foe);
         _arena.Entities.AddChild(foe);
         foe.GlobalPosition = _arena.RandomFoeSpawn(_rng, aerial: true, placing: foe);   // C1: at a height of its own
+        foe.Vary();                                   // one of its kind (FOES §2a), after its place is chosen
         foe.Init(level);
         return foe;
     }

@@ -1,0 +1,51 @@
+{
+  "about": "The haunted vine's family (fix-vines, 2026-12-13; `Docs/_handoff/fix-vines.md`, `Docs/KingdomOfHorror.gdd` §5.2a). The owner: \"生成几种高矮不同的haunted vine，以及对应的动画，不要用一个翻来覆去的做。小的可以是haunted bush，等等，不同规格各的\". Until now one painted vine was drawn at every length, turned and mirrored. These are three more plants of its family, each ONE design at THREE growth stages on one sheet at one scale, as the vine's own sheet is (`khf_objects_prompts.json`, KHF-KH-VINE-STAGES): the haunted bush (1 to 2 m), the haunted briar (2 to 4 m) and the great haunted vine (7 to 12 m); the vine itself keeps the lengths between. Each stage is then cut and set on one canvas with its roots at one point (`Tools/realm_art/khd_stages.py`) and Rika joins stage 1 to 2 and 2 to 3 (`Tools/rika/jobs/hauntedbush.json`, `hauntedbriar.json`, `hauntedgreatvine.json`). The settled look is fed in as pictures (v0.17.21): the vine's own stage sheet first (the paint, and the layout of three ages on one base line), the first round's vine pieces (its thorns, root knots and braided column), and the realm's key picture B. A haunted plant wears no pale moss: pale moss means \"you can stand here\".",
+  "model": "GPT Image 2.5 Sunburst through OpenAI's API (`openai_image.py run … --model sunburst --background transparent --realm KH`), quality high, 1792 x 1024: the model that painted the vine's own stills.",
+  "blocks": {
+    "row": "Sprite sheet for a 2D side-view game, on a plain transparent background with nothing behind the pieces: no ground, no floor, no sky, no shadow on the background, no frame.",
+    "like_vines": "painted exactly like the thorny vines of the FIRST and the SECOND attached pictures: the same painter, the same dark fairy-tale gouache with chunky dabbed brushwork and dry-brushed edges, the same deep hot magenta-pink with dark plum shadows and long pale-tipped thorns, the same dense painted detail (the ridges of the stems, every thorn), no outlines. The THIRD attached picture is the world it grows in: the same night, the same colours",
+    "family": "It is a DIFFERENT plant of the same family as the vines in the attached pictures: take their paint, their colours, their thorns and their knot of dark plum roots, but do not copy their shapes.",
+    "one_scale": "All three are the same plant drawn at one scale, each growing straight up out of the same small knot of dark plum roots, each standing on the same straight level base line.",
+    "none": "No pumpkin, no leaves, no flowers, no eyes, no face, no moss, no ground.",
+    "three": "Each of the three is complete, none cut off by the edge of the image, with wide empty margins around each; they do not touch or overlap each other.",
+    "tail": "No text, no lettering, no numbers, no labels, no arrows, no watermark, no border."
+  },
+  "sheets": {
+    "KHH-KH-BUSH-STAGES": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": [
+        "KHF-KH-VINE-STAGES",
+        "KHC-KH-VINE",
+        "KHC-KH-REALM-B"
+      ],
+      "kept": null,
+      "what": "The haunted bush at three growth stages, one plant at one scale: a tuft of three stubby shoots, a small clump of four curling shoots, and the full-grown bush, a squat dome of short thick thorny shoots curled like a clenched claw round one closed bud, about as wide as it is tall. The smallest of the vine's family (1 to 2 m).",
+      "prompt": "{row} One haunted thorn BUSH shown at three ages, side by side from left to right with wide gaps between them, {like_vines}. {family} This one is a low round bush, not a tall vine: nothing on it is braided and nothing hooks over. {one_scale} On the left, the SPROUT: a tiny tuft of three short stubby thorny shoots just out of its roots; it is one-quarter as tall as the full-grown bush. In the middle, the YOUNG bush: half as tall as the full-grown bush, a small round clump of four short thick shoots that have begun to curl. On the right, the FULL-GROWN bush: squat and heavy, a dense round dome of six or seven short thick thorny shoots that fan out from the roots and curl back inward at their tips like the fingers of a clenched claw, with one closed bud sitting at its heart; it is about as wide as it is tall, and it is about two-thirds as tall as the image. {none} {three} {tail}"
+    },
+    "KHH-KH-BRIAR-STAGES": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": [
+        "KHF-KH-VINE-STAGES",
+        "KHC-KH-VINE",
+        "KHC-KH-REALM-B"
+      ],
+      "kept": null,
+      "what": "The haunted briar at three growth stages, one plant at one scale: a short straight spike, a young stem whose tip has just split in two, and the full-grown briar, one thick leaning stem that splits two-thirds of the way up into three clawed branches. The short one of the vine's family (2 to 4 m).",
+      "prompt": "{row} One haunted thorn BRIAR shown at three ages, side by side from left to right with wide gaps between them, {like_vines}. {family} This one is a short forked briar: a single stem that splits into branches. It has no braided stems, no hooked tip and no bud. {one_scale} On the left, the SPROUT: a short straight thick spike with two small thorns, just out of its roots; it is one-quarter as tall as the full-grown briar. In the middle, the YOUNG briar: half as tall as the full-grown briar, one thick stem with a few thorns whose tip has just split into two short prongs. On the right, the FULL-GROWN briar: one thick sturdy stem, about a quarter as wide as the whole plant is tall, leaning a little, with big thorns down both sides; two-thirds of the way up it splits into three thorny branches that spread apart and curl inward at their tips like claws, each ending in one long pale thorn; the whole plant is about twice as tall as it is wide, and it fills almost the whole height of the image. {none} {three} {tail}"
+    },
+    "KHH-KH-GREATVINE-STAGES": {
+      "kind": "components",
+      "aspect": "16:9",
+      "input": [
+        "KHF-KH-VINE-STAGES",
+        "KHC-KH-VINE",
+        "KHC-KH-REALM-B"
+      ],
+      "kept": null,
+      "what": "The great haunted vine at three growth stages, one plant at one scale: three thin shoots twisted into a short point, a young straight rope of three stems, and the full-grown great vine, a tall straight pillar of three thick stems twisted like a rope, thorns all the way up, crowned by a closed bud in a ring of long thorns. The tallest of the vine's family (7 to 12 m).",
+      "prompt": "{row} One GIANT haunted thorn vine shown at three ages, side by side from left to right with wide gaps between them, {like_vines}. {family} This one is a very tall straight pillar: it never bends, leans or hooks over, and nothing hangs from it. {one_scale} On the left, the SPROUT: three thin thorny shoots twisting together out of the roots into one short pointed twist; it is one-fifth as tall as the full-grown vine. In the middle, the YOUNG vine: half as tall as the full-grown vine, a straight upright rope of three stems twisted together, with a few thorns and a sharp pointed tip. On the right, the FULL-GROWN vine: a very tall, straight, upright pillar, about six times as tall as it is wide, made of three thick stems twisted tightly together like a rope from the roots to the top, bristling with big thorns on both sides all the way up, and crowned at the very top by one closed bud standing upright inside a ring of long thorns that point up and outward; it fills almost the whole height of the image. {none} {three} {tail}"
+    }
+  }
+}

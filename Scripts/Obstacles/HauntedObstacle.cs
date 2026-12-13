@@ -87,6 +87,8 @@ public abstract partial class HauntedObstacle : Node2D, IFeedbackBody
     public virtual GrowDirection Direction => _spec.Direction;
 
     protected HauntedVineNumbers N { get; private set; }
+    /// <summary>Its file's numbers, once it is in the tree (read by the checks and the dev scenes).</summary>
+    public HauntedVineNumbers Numbers => N;
     public ObstacleSpec Spec => _spec;
 
     // ── State (read by the look, the checks) ─────────────────────────────────────────────

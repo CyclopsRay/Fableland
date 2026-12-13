@@ -13,6 +13,27 @@ other parallel session), **v0.12.12** (THE VOID's darkness — every item now ha
 fighter's own ult ring kept between fights) **v0.12.14** (the owner's style picks recorded), **v0.12.15** (the prison at 8 m; everything pushed), **v0.12.18** (the realm system designed with the owner — docs only; v0.12.16–17 are the art pilot's commits on its own branch) **v0.12.19** (BOSS PumpKing casts his ult, with the boss ring), **v0.12.20** (the realm core) **v0.12.21** (the Black Prison as a sub-realm: the arena's preloaded spaces, the camera and the window), **v0.12.22** (the art pilot merged: the art line, §0) **v0.12.23** (64 px per metre and the 1 m grid, landed from a parallel session) **v0.12.24** (Rika animation tried on Pixolotl: the tool and five clips, landed from another) **v0.12.25** (Pixolotl animated in the game: twelve clips) and **v0.12.26–27** (the owner's picks of 2026-11-29 recorded; a session on Opus for concept-to-game) **v0.12.28** (the owner's three yeses; pushed), **v0.12.29–30** (the mugshot sets; the stun clip) and **v0.13.0** (the Vanilla Kingdom's foes redrawn and animated; the milestone, pushed), then **v0.13.1** (the run map opens on the torn pages: the owner's "Yes, make it default") and **v0.13.2** (the Vanilla Kingdom's harbour town and castle sea wall, with live water: the `vk-kit` session's branch, landed; pushed), then **v0.13.3** (the main page and the save book as concepts: the `mainpage-concept` session's branch, landed; pushed) and **v0.13.4** (Testing mode under DEBUG: the `testing-mode` session's branch, landed; pushed), then **v0.13.5** (the title page, first playable) and **v0.13.6** (the save book and the look of Endless darkness, opened from the title page's zone 5), both pushed, and **v0.13.7** (zone 6 with nothing to continue opens the save book), then **v0.14.0** (v0.13 closed by the owner), then **v0.14.1–v0.14.8** (the map editor rework, the Vanilla Kingdom's art and its ten designed maps: §0a) and **v0.15.0** (v0.14 closed; §0 is where the next chat starts), then **v0.15.1** (GPT Image 2.5 through OpenAI's API, without Tripo: `Tools/openai_image/`, `Docs/Art/OpenAIImages.md`), then **v0.15.2–v0.15.9** (the protagonist pass: five sessions' kits, the field's tape, the review's fixes; §0a), then **v0.15.10–v0.16.10** (rounds 2 and 3, the numeric files and the dictionary; pushed; §0a), then **v0.16.11** (the owner's v0.17 brief: the editor, rule zones in fights, the HUD's skill labels, only walls block, the fountains bounce) and **v0.17.0** (the line closed; §0). **Replace this file at every hand-off:** it describes
 *now*; `Migration.md` §0 describes history.
 
+## 0. Start here — v0.22.4 (2026-12-13, the `game-start` session: the owner's seven new points, three built)
+
+- **Where:** branch `claude/game-start-difficulty-7c157d`; v0.22.4 is this note's commit, on top of v0.22.3 `ec333ea` (which is `main`,
+  `LocalTimeScale` and origin). **Not merged, not pushed: the owner has not said so for this round** (their "then merge and push" covered the
+  eight points before it). Ask before either.
+- **The owner's brief** (2026-12-13, "several new bugs"): 1 the tsunami's look and function · 2 a moving soft volume makes the player tremble
+  (the windmill's balcony as a sail passes): the block drawn in front decides · 3 foes of slightly different speed and size · 4 the Hollow
+  Yard (the tree off the ground, something stops high lava, the middle pillar shorter than the sides, machinery under the side ones) · 5
+  haunted plants of several heights, each with its own animation · 6 bosses attack too eagerly: a measure and a dial by story, level and day,
+  and PumpKing throws one pumpkin with a small angle · 7 the short jump's feel · 8 simple work to Opus agents, art to Fable agents.
+- **Built in v0.22.4** (`Migration.md` §0): points 7, 3 and 5. All 37 checks green.
+- **In flight when this was written** (each an agent in its own worktree under `.claude/worktrees/agent-<id>`, on a branch
+  `worktree-agent-<id>`, with a record `Docs/_handoff/fix-<topic>.md` on that branch; a later note says what became of them):
+  point 6 is finished on `worktree-agent-abfd8b62a7fa117d6` (`fix-boss.md`; to be merged as the next version); point 1 on
+  `worktree-agent-af88a50ea158480a7` and point 2 on `worktree-agent-ae5b2bcff3909725e` are being built on top of `ec333ea`; point 4 starts
+  on top of v0.22.4.
+- **Open, the owner's:** the jump under the hand (a quick click is now 0.65–0.72 of the jump, not 0.6: a tap window is one number away); the
+  four plants' looks, names, spans and numbers; the foes' ranges; and v0.22.3's list below.
+- **Usage, for pacing:** the weekly Fable limit stood at 76 % when this was written (2026-12-13 evening); Opus agents did the code, one
+  Fable agent the plants (about 660k tokens).
+
 ## 0. Start here — v0.22.3 (2026-12-13, the `game-start` session: the owner's eight points, all built)
 
 - **Where:** branch `claude/game-start-difficulty-7c157d`. v0.22.1 `fe95c89`, v0.22.2 `b391436` and v0.22.3 (this note's commit) hold the

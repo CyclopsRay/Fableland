@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The haunted plants' growth: Rika's two clips (stage 1 to 2, stage 2 to 3) joined into one run
-of frames, measured frame by frame, and shown at the game's size.
+of frames, measured frame by frame, and shown at the game's size. The haunted vine and its family
+(the bush, the briar, the great vine), and the haunted tree.
 
     /opt/homebrew/bin/python3 Tools/rika/sheet.py build hauntedvine grow12 grow23     # key Rika's raw sheets first
-    /opt/homebrew/bin/python3 Tools/realm_art/khd_growth.py [HauntedVine HauntedTree] [--show DIR]
+    /opt/homebrew/bin/python3 Tools/realm_art/khd_growth.py [HauntedVine HauntedTree HauntedBush ...] [--show DIR]
 
 Per plant it writes, under `Assets/Sprites/Obstacles/<Plant>/`:
   `<stem>_grow.png`    every frame of the growth in order, 8 columns of 256 px cells
@@ -33,6 +34,10 @@ import sheet as S  # noqa: E402
 PLANTS = {
     "HauntedVine": {"jobs": "hauntedvine", "stem": "vine", "show_m": 9.0, "label": "haunted vine, 9 m"},
     "HauntedTree": {"jobs": "hauntedtree", "stem": "tree", "show_m": 10.5, "label": "haunted tree, 10.5 m"},
+    # The vine's family (fix-vines, 2026-12-13; KingdomOfHorror.gdd §5.2a), each shown at the middle of its span.
+    "HauntedBush": {"jobs": "hauntedbush", "stem": "bush", "show_m": 1.5, "label": "haunted bush, 1.5 m"},
+    "HauntedBriar": {"jobs": "hauntedbriar", "stem": "briar", "show_m": 3.0, "label": "haunted briar, 3 m"},
+    "HauntedGreatVine": {"jobs": "hauntedgreatvine", "stem": "greatvine", "show_m": 9.5, "label": "great haunted vine, 9.5 m"},
 }
 CLIPS = ("grow12", "grow23")
 COLUMNS = 8
@@ -303,7 +308,7 @@ def show(name: str, rec: dict, dest: Path, fps: int = 16) -> list[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("plants", nargs="*", help="HauntedVine, HauntedTree (default: both)")
+    ap.add_argument("plants", nargs="*", help="HauntedVine, HauntedTree, HauntedBush, HauntedBriar, HauntedGreatVine (default: all)")
     ap.add_argument("--show", help="write the pictures a person judges it by into this folder")
     args = ap.parse_args()
     for name in (args.plants or list(PLANTS)):

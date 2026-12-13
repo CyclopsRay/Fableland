@@ -1,0 +1,37 @@
+{
+  "id": "kh.haunted_briar",
+  "displayName": "Haunted Briar",
+  "realm": "kh",
+  "category": "hazard",
+  "colliders": [
+    {
+      "role": "trigger",
+      "shape": "rect",
+      "center": [
+        0,
+        -96
+      ],
+      "size": [
+        64,
+        192
+      ]
+    }
+  ],
+  "behaviours": [
+    {
+      "type": "hauntedVine",
+      "direction": "up",
+      "lengthM": 3,
+      "thicknessM": 1,
+      "speed": "medium",
+      "grown": false
+    }
+  ],
+  "tags": [
+    "greybox"
+  ],
+  "greybox": true,
+  "provenance": {
+    "note": "KingdomOfHorror.gdd §5.2a: the haunted briar, the short one of the haunted vine's family (over 2 to 4 m; here 3 m). An obstacle of the map, painted (Scripts/Obstacles/ObstacleArt.cs: three growth stages and the growth between them); in play it draws itself and this shape is not shown. Its pivot is its root, the middle of its base on the surface it grows from. Each copy's settings are its props (direction up/down/left/right, lengthM 1-12, thicknessM 1-3, speed slow/medium/fast, grown) — the library's ⚙; its greybox geometry is its full length, drawn in the editor. Its copies are haunted vines by their LENGTH (KingdomOfHorror.gdd §5.2a): 1-2 m the haunted bush, over 2 to 4 m the haunted briar, over 4 to 7 m the haunted vine, over 7 to 12 m the great haunted vine, each its own plant with its own numbers (Data/Balance/Obstacles/HauntedBush, HauntedBriar, HauntedVine, HauntedGreatVine) and its own pictures (Assets/Sprites/Obstacles/). The four kinds are the library's four starting lengths; a copy lengthened past its plant's span plays as the plant its length makes."
+  }
+}

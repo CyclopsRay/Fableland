@@ -2,6 +2,13 @@
 
 Part of the `fableland-realm-art` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A leaning plant's body is read by its reach — a caveat (v0.22.4, the `vines` agent of the `game-start` session: the haunted briar, `khd_stages.py`)
+
+- **A leaning stem has no column over its root.** Symptom (caught on the first measure): the briar's bare stem is
+  0.13 of its height; at 3 m in a 1 m body the game would have widened it past its limit and drawn two briars for
+  every one. Rule: for a plant whose stem leans, the cutter reads the body as what covers the stem with its thorns
+  either side of the root (`khd_stages.py`, `column: "reach"`). Why: the game's body is centred on the root.
+
 
 ### A crest and a root cut out of the strip itself — three caveats (v0.21.2, the `dynamic-water` session: `vk_front.crest`, `root`)
 

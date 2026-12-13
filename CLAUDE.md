@@ -56,7 +56,9 @@ live in `Migration.md` (see §0 for the delivered prototype).
   `res://Scenes/Run/GameStartCheck.tscn`; for a fighter's movement or jump (`CharacterController`'s tick,
   `CharacterController.MoveFeel.cs`, a controls source, the jump and tolerance numbers of `Shared/Fighter.json`) also
   the move-feel check, `res://Scenes/Dev/MoveFeelCheck.tscn`; for the seagull, its spawn heights or
-  `BaseFoe.FieldBounds` also the seagull check, `res://Scenes/Foes/SeagullCheck.tscn`; for the DBG collision overlay,
+  `BaseFoe.FieldBounds` also the seagull check, `res://Scenes/Foes/SeagullCheck.tscn`; for a foe's variety (`variety` in
+  `Data/Balance/Foes`, `BaseFoe.Vary`, the spawner) also the foe variety check, `res://Scenes/Foes/FoeVarietyCheck.tscn`;
+  for the DBG collision overlay,
   the collider colours' table or how a map's colliders are built or tagged also the overlay check,
   `res://Scenes/Dev/CollisionOverlayCheck.tscn`; for the practice list or a shipped practice battle (`Data/Practice`)
   the testing check again; for the map editor's Playtest, its statistics window (`Scripts/UI/DamageStats`) or the
@@ -69,7 +71,8 @@ live in `Migration.md` (see §0 for the delivered prototype).
   dictionary check, `res://Scenes/Data/DictionaryCheck.tscn`; for the HUD, a skill label, how a kit
   reports its cooldowns, the pointers at the screen's edge (`GoalPointers`) or the BOSS's look (`BossLook`) also
   the HUD check, `res://Scenes/Dev/HudCheck.tscn`; for the Kingdom of Horror's obstacles
-  (`Scripts/Obstacles`, a Vine Zone, the shared pumpkin, a map that places a vine) also the obstacle check,
+  (`Scripts/Obstacles`, a Vine Zone, the shared pumpkin, a haunted plant's numeric file, span or pictures, a map that
+  places a vine) also the obstacle check,
   `res://Scenes/Obstacles/ObstacleCheck.tscn`; for the soul, the spawner's kinds or a map's foe table also the soul check,
   `res://Scenes/Foes/SoulCheck.tscn`; for the Kingdom of Horror's designed maps (`Maps/kh_*.json`,
   `Tools/realm_maps/build_kh_maps.py`, their dressing) also the reach check, `res://Scenes/MapCreation/KhMapsCheck.tscn`; for

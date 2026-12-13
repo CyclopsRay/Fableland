@@ -13,14 +13,18 @@ public sealed record MapFight(int FoeLevel, DetRandom Rng);
 
 /// <summary>
 /// `hauntedVine` and `hauntedTree` (KingdomOfHorror.gdd §5, §7.2) — the object is an obstacle: the
-/// behaviour lays a <see cref="HauntedVine"/> or a <see cref="HauntedTree"/> at its pivot (the root),
+/// behaviour lays a haunted vine or a <see cref="HauntedTree"/> at its pivot (the root),
 /// with the copy's settings (its props over the kind's: direction, lengthM, thicknessM, speed, grown),
 /// the fight's foe level and a stream named by the object. It grows on the map's clock, so it waits
 /// for the arena's countdown (the clock starts then). A copy attached to a parent does not ride it.
+///
+/// A vine is the plant of its family that its LENGTH makes it (§5.2a, <see cref="HauntedVines.For"/>):
+/// the bush, the briar, the vine or the great vine, whichever of the four kinds the copy was placed
+/// as. The kinds are the library's four starting lengths, nothing more.
 /// </summary>
 public static class HauntedBehaviour
 {
-    public static Node Vine(MapBehaviourContext ctx) => Lay(ctx, new HauntedVine());
+    public static Node Vine(MapBehaviourContext ctx) => Lay(ctx, HauntedVines.For(SpecOf(ctx)));
 
     public static Node Tree(MapBehaviourContext ctx) => Lay(ctx, new HauntedTree());
 

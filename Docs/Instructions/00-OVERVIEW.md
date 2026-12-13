@@ -51,7 +51,7 @@ protect it in every design and code decision.
 
 ## 2. Current state and roadmap
 
-**As of v0.22.3 (2026-12-13).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
+**As of v0.22.4 (2026-12-13).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
 session starts. The first roadmap (v0.4 foes, v0.5 node content, v0.6 wonder items) shipped long ago.
 
 Built:
@@ -84,7 +84,7 @@ Built:
   before it; wherever a body can go under the line the map keeps its cut-away view. On all ten Vanilla
   Kingdom maps; other realms get theirs the same way.
 - **Data and tools:** every balance number in `Data/Balance`, the dictionary in `Data/Dictionary`; the
-  map editor with placed objects (format 4); the art pipeline (GPT Image, Tripo, Rika); 36 headless checks.
+  map editor with placed objects (format 4); the art pipeline (GPT Image, Tripo, Rika); 37 headless checks.
 
 Next — the 2026-12-11 project review's order; the owner sets the real one:
 1. **v0.19, realm bosses:** each world's own hero as its boss, one at a time. The owner's rule is settled

@@ -147,13 +147,48 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     {
         get { float m = 1f; if (_fire.Active) m *= 1.2f; if (_frozenDebuff.Active) m *= 0.8f; return m; }
     }
-    /// <summary>The speed this foe walks or flies at now: its level's, its statuses', and the
-    /// share a skill leaves it (<see cref="MoveSpeedScale"/>). A skill's own fixed speed (the
-    /// seagull's dash) is not walking and does not read it.</summary>
-    protected float CurrentMoveSpeed => MoveSpeed * MoveMultiplier * MoveSpeedScale;
-    /// <summary>What its statuses and a skill's share leave of a speed of its own that the level
-    /// does not scale (the soul's chase): multiply that speed by this.</summary>
-    protected float SpeedShare => MoveMultiplier * MoveSpeedScale;
+    /// <summary>The speed this foe walks or flies at now: its level's, its own (<see cref="SpeedVariety"/>),
+    /// its statuses', and the share a skill leaves it (<see cref="MoveSpeedScale"/>). A skill's own fixed
+    /// speed (the seagull's dash) is not walking and does not read it.</summary>
+    protected float CurrentMoveSpeed => MoveSpeed * MoveMultiplier * MoveSpeedScale * SpeedVariety;
+    /// <summary>What it makes of a speed of its own that the level does not scale (the soul's chase): its own
+    /// share, its statuses' and a skill's. Multiply that speed by this.</summary>
+    protected float SpeedShare => MoveMultiplier * MoveSpeedScale * SpeedVariety;
+
+    // ── One of a kind (FOES.gdd §2a): no two foes of a kind alike ──────────────────────────────
+    /// <summary>How much faster (above 1) or slower than its kind this foe moves, every way it moves by
+    /// itself; drawn once by <see cref="Vary"/>. 1 for a foe never made one of a kind (a boss stand-in,
+    /// a foe a check placed).</summary>
+    public float SpeedVariety { get; private set; } = 1f;
+    /// <summary>How many times its kind's size this foe is: its pictures, collision shapes, hit circle and
+    /// contact reach together; drawn once by <see cref="Vary"/>. 1 for a foe never made one of a kind.</summary>
+    public float SizeVariety { get; private set; } = 1f;
+    /// <summary>True once <see cref="Vary"/> has made it one of a kind (its babies are then made so too).</summary>
+    public bool Varied { get; private set; }
+
+    /// <summary>
+    /// Make this foe one of a kind (FOES.gdd §2a): a speed and a size drawn once, evenly, within its file's
+    /// <c>variety</c>, from a stream no other system reads — keyed by <paramref name="key"/>, by default its
+    /// own <see cref="Rng"/>'s seed, which no draw advances. So what the spawner deals and what the foe draws
+    /// for itself (its heading, its wandering) do not move. Whoever deals a foe in a fight calls it once,
+    /// after placing it: a walker keeps its feet where it was put, a flyer its centre. A foe with no numeric
+    /// file (a Destroy objective) stays as it is.
+    /// </summary>
+    public void Vary(string key = null)
+    {
+        if (Varied || NumbersPath == null) return;
+        Varied = true;
+        FoeVarietyNumbers range = Balance.Section<FoeVarietyNumbers>(NumbersPath, "variety");
+        var own = new Fableland.Map.DetRandom((key ?? Rng.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture)) + ":variety");
+        SpeedVariety = 1f + range.SpeedShare * (float)(own.NextDouble() * 2.0 - 1.0);
+        float size = 1f + range.SizeShare * (float)(own.NextDouble() * 2.0 - 1.0);
+        Vector2 feet = Feet;
+        SizeVariety = size;
+        Scale *= size;                 // its pictures and its collision shapes together, as the boss crab is enlarged
+        HitRadius *= size;             // the circle a blow must touch
+        ContactRange *= size;          // the reach of its body blow
+        if (UseGravity) GlobalPosition += feet - Feet;   // a walker stands where it was put
+    }
     /// <summary>A base damage amount scaled by foe ATK and its statuses' share (OnFire more, Toxic less).</summary>
     protected float EffectiveDamage(float baseAmount) => baseAmount * AtkMult * DealtDamageMultiplier;
 

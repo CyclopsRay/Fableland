@@ -6,7 +6,7 @@
   "altNames": [],
   "epithet": "the map that fights back",
   "summary": "A thorned vine that grows across the way, strikes whoever touches it, and grows back after it is cut.",
-  "description": "Haunted vines grow in the low places of the Kingdom of Horror, up, down or sideways, each at its own speed. A fast one closes a passage, so you cut it down to get through. It is not a foe: it belongs to the map, counts toward no kill and drops nothing, but every attack hurts it and charges your ring. Cut down, it is a harmless stump for a while, then it grows again.",
+  "description": "Haunted vines grow in the low places of the Kingdom of Horror, up, down or sideways, each at its own speed. A fast one closes a passage, so you cut it down to get through. They come in four sizes, each its own plant: the bush, the briar, this vine (over {body.minLengthM} and up to {body.maxLengthM} long) and the great vine. It is not a foe: it belongs to the map, counts toward no kill and drops nothing, but every attack hurts it and charges your ring. Cut down, it is a harmless stump for a while, then it grows again.",
   "lore": "",
   "status": "prototype",
   "numbers": "Obstacles/HauntedVine",
@@ -76,10 +76,13 @@
     "numbers": "Shared/FoeLevels"
   },
   "related": [
+    "foe/haunted_bush",
+    "foe/haunted_briar",
+    "foe/haunted_great_vine",
     "foe/haunted_tree",
     "protagonist/PumpKing"
   ],
   "sources": [
-    "KingdomOfHorror.gdd §3, §5, §6, §7.2"
+    "KingdomOfHorror.gdd §3, §5, §5.2a, §6, §7.2"
   ]
 }

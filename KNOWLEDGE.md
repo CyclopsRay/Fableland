@@ -125,13 +125,15 @@ time** (`CoyoteTime`, 0.2 s): leaving a surface doesn't cost a jump for that lon
 still work), but if it elapses with no manual jump, one jump charge is forfeited once — see the
 v0.2.0 coyote caveat (`fableland-units-physics`) for why this needed its own bookkeeping beyond "refresh on floor".
 
-**Jump height by hold, and tolerance** (v0.22.1; `Docs/Gameplay.gdd` §A.2.4, `CharacterController.MoveFeel.cs`) — a
-held jump is the whole jump; a tap tops out at `jumpTapHeightShare` (0.6) of it, a longer hold in between. Only a
+**Jump height by hold, and tolerance** (v0.22.1, the release gravity v0.22.4; `Docs/Gameplay.gdd` §A.2.4,
+`CharacterController.MoveFeel.cs`) — a held jump is the whole jump; a tap tops out at `jumpTapHeightShare` (0.6) of it,
+a longer hold in between: from the release to the top gravity is multiplied by one constant derived from that share
+(1.705), one smooth steeper arc and never a brake. Only a
 controls source whose `ReleaseCutsJump` is true gets the cut: the keyboard does, a `VirtualPad` only when its driver
 sets it, so a brain's tap is still the whole jump. **A check that taps the player's own key for a tick gets the low
 jump: hold it to the top for the design height.** A lip up to `lipToleranceM` is stepped over and a ceiling corner up
 to `ceilingCornerToleranceM` is passed; for "a wall stopped me" ask `BlockedByWall`, not `IsOnWall()` (Godot's flag
-still says wall on the tick a lip was stepped over). The four numbers are in `Shared/Fighter.json`'s `body`.
+still says wall on the tick a lip was stepped over). The three numbers are in `Shared/Fighter.json`'s `body`.
 
 **Hazards / statuses** (`Hazard.cs`, `DecayingDebuff.cs`) — a `Hazard` is a stationary Area2D
 whose collision box is built from `BoxSize` in code (never authored separately in the `.tscn`),

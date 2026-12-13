@@ -100,6 +100,9 @@ change those and run the tool; do not edit this page by hand.
 | [`components/KHG-KH-GARGOYLE-PARTS.jpg`](components/KHG-KH-GARGOYLE-PARTS.jpg) | `KHG-KH-GARGOYLE-PARTS` | The Lava Gargoyle as a mechanism: its head on its bracket and its lower jaw, two pieces. | `KHC-KH-CASTLE-A, KHG-KH-B1-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHG-KH-TRIP-ROOTS.jpg`](components/KHG-KH-TRIP-ROOTS.jpg) | `KHG-KH-TRIP-ROOTS` | Three trip roots: what wakes the Pumpkin Furnace when it is stepped on. | `KHC-KH-WOOD-A, KHG-KH-S1-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/KHG-KH-WHEEL-PARTS.jpg`](components/KHG-KH-WHEEL-PARTS.jpg) | `KHG-KH-WHEEL-PARTS` | The Lava Wheel as a mechanism: its stone housing and the wheel that turns in it, two pieces. | `KHC-KH-CASTLE-A, KHG-KH-X1-A` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHH-KH-BRIAR-STAGES.jpg`](components/KHH-KH-BRIAR-STAGES.jpg) | `KHH-KH-BRIAR-STAGES` | The haunted briar at three growth stages, one plant at one scale: a short straight spike, a young stem whose tip has just split in two, and the full-grown briar, one thick leaning stem that splits two-thirds of the way up into three clawed branches. The short one of the vine's family (2 to 4 m). | `KHF-KH-VINE-STAGES, KHC-KH-VINE, KHC-KH-REALM-B` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHH-KH-BUSH-STAGES.jpg`](components/KHH-KH-BUSH-STAGES.jpg) | `KHH-KH-BUSH-STAGES` | The haunted bush at three growth stages, one plant at one scale: a tuft of three stubby shoots, a small clump of four curling shoots, and the full-grown bush, a squat dome of short thick thorny shoots curled like a clenched claw round one closed bud, about as wide as it is tall. The smallest of the vine's family (1 to 2 m). | `KHF-KH-VINE-STAGES, KHC-KH-VINE, KHC-KH-REALM-B` | GPT Image 2.5 Sunburst | for review |
+| [`components/KHH-KH-GREATVINE-STAGES.jpg`](components/KHH-KH-GREATVINE-STAGES.jpg) | `KHH-KH-GREATVINE-STAGES` | The great haunted vine at three growth stages, one plant at one scale: three thin shoots twisted into a short point, a young straight rope of three stems, and the full-grown great vine, a tall straight pillar of three thick stems twisted like a rope, thorns all the way up, crowned by a closed bud in a ring of long thorns. The tallest of the vine's family (7 to 12 m). | `KHF-KH-VINE-STAGES, KHC-KH-VINE, KHC-KH-REALM-B` | GPT Image 2.5 Sunburst | for review |
 
 ## The backdrop's layer set
 
@@ -127,7 +130,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-84 images generated for this realm since the pick, 240 credits and $3.94 on OpenAI's API. Every prompt as typed, the model, the day and
+87 images generated for this realm since the pick, 240 credits and $4.16 on OpenAI's API. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

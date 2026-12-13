@@ -18,6 +18,12 @@
       "stunSec": 0.25
     }
   },
+  "variety": {
+    "_about": "No two alike (FOES.gdd §2a): each gull a fight deals flies up to speedShare faster or slower than body.moveSpeedMps, and is up to sizeShare larger or smaller — its picture, its body, its hit circle and its reach together, its centre where it was put. Drawn once, evenly, from a stream of its own.",
+    "speedShare": 0.08,
+    "sizeShare": 0.06,
+    "_note": "Less than a crab's: spawn.apartM is a gull's drawn size, so at 0.06 two of the largest gulls 2 m apart touch wingtips by 0.12 m at most. The dash (skill2.speedMps) is a skill's own speed and does not vary."
+  },
   "sight": {
     "intervalSec": 2,
     "rangeM": 10,

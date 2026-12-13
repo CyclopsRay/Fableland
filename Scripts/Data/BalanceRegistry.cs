@@ -39,6 +39,10 @@ public static class BalanceRegistry
     public static readonly IReadOnlyList<BalanceEntry> Obstacles = new BalanceEntry[]
     {
         new(HauntedVineNumbers.Path, typeof(HauntedVineNumbers), "obstacle", "HauntedVine"),
+        // The vine's family by height (§5.2a): a file each, based on the vine's and read through its type.
+        new(HauntedVineFamily.Bush.NumbersPath, typeof(HauntedVineNumbers), "obstacle", HauntedVineFamily.Bush.Id),
+        new(HauntedVineFamily.Briar.NumbersPath, typeof(HauntedVineNumbers), "obstacle", HauntedVineFamily.Briar.Id),
+        new(HauntedVineFamily.GreatVine.NumbersPath, typeof(HauntedVineNumbers), "obstacle", HauntedVineFamily.GreatVine.Id),
         new(HauntedTreeNumbers.Path, typeof(HauntedTreeNumbers), "obstacle", "HauntedTree"),
         // The Hollow Yard's mechanism (§5.7): no health and no level, a map behaviour's numbers (`lavaDragon`).
         new(LavaDragonNumbers.Path, typeof(LavaDragonNumbers), "obstacle", "LavaDragon"),

@@ -452,7 +452,10 @@ def metre_object(layer, oid, kind, x_m, y_m, props=None, geometry=None):
 
 def vine_props(direction="up", length_m=4, thickness_m=1, speed="medium", grown=False):
     """A haunted vine's settings as a copy carries them (`ObstacleSpec.ToProps`), and the shape the
-    editor draws of it: its body at full length from its root (KingdomOfHorror.gdd §5.2)."""
+    editor draws of it: its body at full length from its root (KingdomOfHorror.gdd §5.2).
+    The length decides which plant of the vine's family the copy is in play (§5.2a: 1-2 m the haunted bush,
+    over 2 to 4 m the haunted briar, over 4 to 7 m the haunted vine, over 7 to 12 m the great haunted vine),
+    whichever of the four kinds it is placed as."""
     props = {"direction": direction, "lengthM": f"{length_m:g}", "thicknessM": f"{thickness_m:g}",
              "speed": speed, "grown": "true" if grown else "false"}
     half = thickness_m / 2
