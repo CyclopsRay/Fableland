@@ -396,6 +396,15 @@ public static class SfxTable
             c.Medium.Whoosh(c, 0f, 0.6f, 0.2f, 0.7f, 0.8f);
         }).OfRealm().Vary(1, 0.5f, 1f).Voices(1, 0.3f, 90).Level(0f, -4f);
 
+        // The tsunami crossing (Gameplay.gdd §A.6.1): the water's roar for as long as the wave is on its way, from the
+        // moment it rises beyond the edge (so it is heard before it is seen). Half a second looped: the realm banks are
+        // near their budget (SL had 45 KB of its 1945 KB left at v0.22.3).
+        Row(Hazard, TsunamiHazard.RoarAction, 0.5f, (c, _, _) =>
+        {
+            c.Medium.Texture(c, 0f, c.Body, Tex.Water, 1f);
+            c.Medium.Texture(c, 0f, c.Body, Tex.Rumble, 0.6f);
+        }).OfRealm().Looping(0.3f, 0.6f).Voices(1, 0f, 85).Level(-9f, -10f);
+
         // The Styx Tide (Zone6.gdd §4.2): the same body of water, a deeper fall.
         Attack(Hazard, "styx_tide", 0.9f, (c, _, _) =>
         {

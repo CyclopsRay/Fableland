@@ -105,6 +105,9 @@ public partial class ShakeCamera2D : Camera2D
     public void SetSustainedTrauma(float amount) =>
         _sustainedTrauma = Mathf.Clamp(amount, 0f, 1f);
 
+    /// <summary>The continuous shake held now (the tsunami's rumble), 0–1, before the comfort setting.</summary>
+    public float SustainedTrauma => _sustainedTrauma;
+
     /// <summary>Shove the view <paramref name="pixels"/> along <paramref name="direction"/>;
     /// it springs back by itself. Kicks add, up to <see cref="MaxKick"/>.</summary>
     public void Kick(Vector2 direction, float pixels)

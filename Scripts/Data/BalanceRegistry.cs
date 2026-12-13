@@ -14,7 +14,7 @@ public sealed record FoeNumbersRow(string Id, string FoeClass, string ScenePath,
 /// <summary>
 /// Every numeric file, from the registries that name them (T60 §2, §7): the shared files, each
 /// protagonist's (<see cref="CharacterTable.Protagonists"/>), each foe's (<see cref="Foes"/>), each
-/// boss's (<see cref="BossTable"/>), each obstacle's (<see cref="Obstacles"/>), each liquid's (<see cref="Liquids"/>) and each story's (<see cref="StoryTable"/>). <c>BalanceCheck</c> loads every one through its type and
+/// boss's (<see cref="BossTable"/>), each obstacle's (<see cref="Obstacles"/>), each liquid's (<see cref="Liquids"/>), each hazard's (<see cref="Hazards"/>) and each story's (<see cref="StoryTable"/>). <c>BalanceCheck</c> loads every one through its type and
 /// fails on a file no entry names; the dictionary reads their trees through <c>Balance.Raw</c>.
 /// </summary>
 public static class BalanceRegistry
@@ -63,6 +63,13 @@ public static class BalanceRegistry
         new(LiquidNumbers.PathOf(LiquidNumbers.AcidId), typeof(LiquidNumbers), "liquid", LiquidNumbers.AcidId),
     };
 
+    /// <summary>The world's hazards with a numeric file: the tsunami (Gameplay.gdd §A.6.1) — its wave, its event's
+    /// defaults and the storm around it.</summary>
+    public static readonly IReadOnlyList<BalanceEntry> Hazards = new BalanceEntry[]
+    {
+        new(TsunamiNumbers.Path, typeof(TsunamiNumbers), "hazard", "Tsunami"),
+    };
+
     public static IReadOnlyList<BalanceEntry> All
     {
         get
@@ -78,6 +85,8 @@ public static class BalanceRegistry
                 new(StoryNumbers.SharedPath, typeof(StoryNumbers), "shared", "Story"),
                 // How much a boss wants to attack, by the story, the node and the day (FOES.gdd §8.4b).
                 new(BossAggressionNumbers.Path, typeof(BossAggressionNumbers), "shared", "BossAggression"),
+                // The overlap rule (MapObjects.gdd §7a): how long a covered block stays left out.
+                new(OverlapNumbers.Path, typeof(OverlapNumbers), "shared", "Overlap"),
             };
             foreach (ProtagonistNumbersRow row in CharacterTable.Protagonists)
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "protagonist", row.Id));
@@ -89,6 +98,7 @@ public static class BalanceRegistry
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "boss", row.Id));
             all.AddRange(Obstacles);
             all.AddRange(Liquids);
+            all.AddRange(Hazards);
             // The stories (a run's difficulty): one class reads them all, so a new story is a file and a row.
             foreach (StoryDef row in StoryTable.All)
                 all.Add(new BalanceEntry(row.NumbersPath, typeof(StoryNumbers), "story", row.Id));

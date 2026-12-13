@@ -195,9 +195,12 @@ a realm takes in or lets out mid-rewind is left where the realm put it (KNOWLEDG
 
 ## 14. Weather: the tsunami
 
-Today the beach has a one-shot tsunami: a wave 32 m wide and 16 m tall that crosses the arena
-right to left at 15 m/s, costing a third of max HP, a shove and 1 s of no control
-(`Scripts/Hazard/TsunamiHazard.cs`). As a realm source:
+Today the beach has a one-shot tsunami (`Gameplay.gdd` §A.6.1, rebuilt 2026-12-13): a wave 16 m long whose
+top is the map's safe line (9 m on Sunset Beach) and whose body reaches the map's bottom, crossing the whole map
+from its event's side (east by default) at 15 m/s, costing 35 % of max HP, a shove and 1 s of no control, once a
+body (`Scripts/Hazard/TsunamiHazard.cs`, numbers in `Data/Balance/Hazards/Tsunami.json`). It is one moving region
+with one anchor, the foot of its face (`TsunamiHazard.FrontX`), so a weather realm can ride it as it is. As a realm
+source:
 - the wave is a **moving region**, its main anchor travelling with it;
 - whoever it sweeps is pulled into the **Loong's Palace** — the Palace of LOOING's undersea
   world, where everyone swims;
@@ -205,7 +208,12 @@ right to left at 15 m/s, costing a third of max HP, a shove and 1 s of no contro
   further along its path.
 
 Open (TBD #88): the ride time, whether it still hurts or shoves, its direction (the owner
-said left to right; today it runs right to left), the ratio, and the Palace's patch.
+said left to right; a map now names it in its event's `From`, and Sunset Beach's is the east, so it runs right to
+left), the ratio, and the Palace's patch. What the ride would still need from the wave (2026-12-13, not built): a
+realm row with a `RideSeconds` and a moving anchor read from `FrontX` each tick; the wave's hit to become the
+door (a body it covers enters the realm instead of, or as well as, being hit once); a rider let out at the wave's
+anchor when its time is up; and the Loong's Palace's undersea map. The wave's course, its box and its once-per-body
+memory are already what a door needs.
 
 ## 15. No hitch when a realm opens (the owner's rule)
 

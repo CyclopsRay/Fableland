@@ -25,6 +25,8 @@ using Fableland.MapCreation.Data;
 ///   shore   the strand (v0.21, `WaterFx.Shore.cs`): a beach's ground face — wet sand, the wave that runs up and
 ///           slides back with its painted foam, the shallows — over the painted sand (`GroundFace`, not a tile)
 ///   sway    the meadow in the wind (v0.21, `WaterFx.Sway.cs`): a grass ground face leans as gusts cross it
+///   surge   the tsunami's painted wave (`WaterFx.Surge.cs`; the wave's own, never a tile's): its water flows inside its
+///           fixed outline, its foam twinkles, its body goes on under the floor, the ground in front hides its foot
 ///   mirror  the near water mirrors what the screen shows just above its line (`top`, a share
 ///           of the sprite's height: the waterline) — the structure, the fighters, foes,
 ///           effects — squashed, wobbled, tinted and fading with depth. Its tile sits on a
@@ -132,7 +134,7 @@ void fragment() {
     public static IReadOnlyDictionary<string, string> Kinds { get; } = new Dictionary<string, string>
     {
         [Ocean] = OceanCode, [Sea] = SeaCode, [Ripple] = RippleCode, [Foam] = FoamCode, [Mirror] = MirrorCode,
-        [Shore] = ShoreCode, [Sway] = SwayCode,
+        [Shore] = ShoreCode, [Sway] = SwayCode, [Surge] = SurgeCode,
     };
 
     /// <summary>A setting <see cref="ApplySpec"/> fills in itself (the strip's size in metres): a face never sets it.</summary>

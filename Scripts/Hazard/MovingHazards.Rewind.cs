@@ -3,11 +3,13 @@
 // comes again — the tape pushes it back, it does not take it away. Which bodies it has hit is
 // not wound back.
 
-/// <summary>The tsunami: where it is is all there is to it.</summary>
+/// <summary>The tsunami: where it is, and its age, which drives only its water's motion.</summary>
 public partial class TsunamiHazard : IRewindable
 {
     public RewindKind RewindKind => RewindKind.Body;
     public bool RewindLive => !_finished;
+    public void CaptureRewind(ref RewindState state) => state.F0 = _age;
+    public void RestoreRewind(in RewindState state) => _age = state.F0;
 }
 
 /// <summary>The Styx tide: its age drives only its foam.</summary>

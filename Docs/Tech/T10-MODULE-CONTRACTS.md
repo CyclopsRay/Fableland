@@ -127,6 +127,30 @@ player's Up and Down leave it alone (`BossFightCheck.ProbeSwimmingTakesSides`).
 sure every action it names exists: `move_up` is not in `project.godot`, and
 `InputDefaults.Ensure()` — called from its constructor — registers it.
 
+## 4a.1 The blocks a body meets: the overlap rule (2026-12-14)
+
+Where a body is inside a soft volume and on (or about to meet) a one-way, and one of the two moves, the one drawn in
+front decides for that body and the other's rule is left out for it (`Docs/MapObjects.gdd` §7a). The contract keeps
+the dependency law (combat never reads the map):
+
+```
+MAP CREATION   MapObjectPhysics / CombatMapRuntime / MapPlaytestController stamp every one-way body and soft volume
+               they build with its draw rank (MapDrawRank: a long, the order MapVisualBuilder and MapObjectArt draw
+               in) — SoftVolume.DrawRank, and the meta OverlapRule.RankMeta on a one-way body; a moving frame's
+               volumes share SoftVolume.MotionCarrier
+GAMEPLAY       OverlapRule, one per body (CharacterController, BaseFoe), ticked first in the body's tick: it reads
+               only those numbers, Moves() (a volume with a MotionCarry, an AnimatableBody2D) and the space, and
+               writes only its own body — a collision exception, SoftVolumeSet.Omit
+```
+
+- One writer: the rule is the only code that adds or removes a body's collision exceptions with map one-ways and
+  that leaves a volume out of its set; nothing else calls `SoftVolumeSet.Omit`.
+- Order: `Prune`, then `OverlapRule.Tick`, then the carry (`FlowAt`), the swimming and the move. A volume entered
+  while the body stands on a one-way drawn in front of it is left out at once (`OverlapRule.Admit`, from
+  `EnterSoftVolume`, before its crossing cue).
+- What has no rank takes no part: a kit's volume, a liquid's pool (`LiquidWorld`), a sub-realm's walls, a hidden
+  helper. A new builder of map colliders stamps its ranks, or its blocks stay out of the rule.
+
 ## 4b. The cue bus (v0.11.2)
 
 How gameplay tells presentation that something happened, without knowing who listens. Design,

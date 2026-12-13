@@ -2,6 +2,18 @@
 
 Part of the `fableland-map-editor-objects` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The overlap rule on a map: only where a block moves, and every builder stamps a draw rank — two caveats (v0.22.7, the `overlap` agent of the `game-start` session; `Docs/MapObjects.gdd` §7a)
+
+- **A rule over every overlap is too wide: survey every map before switching one on.**
+  *Symptom (the survey, never shipped):* "the front block decides" everywhere would have dropped a body through the
+  market's awnings under the tub-tree crowns and the garden's rose arches under topiaries, and made Loong's Nest's
+  shells dry ground in its sea. *Rule:* the overlap rule acts only where one of the two blocks moves; read
+  `OverlapRuleCheck -- --survey` after adding a moving object. *Why:* what stands still was laid together on purpose.
+- **A new builder of map colliders stamps their draw rank.** *Rule:*
+  `MapDrawRank.Stamp` on every one-way body and soft volume (the arena's and the Playtest's tile passes and
+  `MapObjectPhysics` do); an unstamped block takes no part in the overlap rule. *Why:* gameplay reads only the number;
+  the map's drawing order is known only where the map is built.
+
 ### The haunted vine's family: four plants, and the length decides which — five caveats (v0.22.4, the `vines` agent of the `game-start` session; `Docs/KingdomOfHorror.gdd` §5.2a)
 
 - **A body chosen by a number has one door.** Symptom (caught in the check, before any map): `ObstacleCheck` laid its

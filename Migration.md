@@ -9,6 +9,42 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.7** — **The tsunami repainted and completed; the overlap rule cures the trembling on the windmill** (2026-12-14; points 1 and 2, the
+  last two of the owner's brief of 2026-12-13, by two Opus agents in their own worktrees). With this all seven points are built.
+  - **Point 1 — the tsunami** (`Docs/Gameplay.gdd` §A.6.1, `Docs/MapObjects.gdd` §9). The owner: "the tsunami is not looking good. Try to
+    regenerate the spirit matching our current art style and complet its function." An audit came first (fifteen findings,
+    `Docs/_handoff/fix-tsunami.md` §1): the wave floated 5 m over the sand with its top at 13 m, so nobody on the beach was ever hit; its
+    picture curled the wrong way; it was freed at a fixed x made for the old 36 m arena; the event's `From` was ignored; the trigger tile
+    worked only in the editor's Playtest; the storm restored the arena scene's navy over the map's own sky; its numbers lived in exports,
+    constants and a C# table.
+    **Now:** one painting in the Vanilla Kingdom's look (GPT Image 2.5, $0.06), 16 m long and as tall as the map's safe line (9 m), standing
+    on the floor. Its water moves inside a fixed outline by a shader (`WaterFx`'s `surge`), with spray off the lip, mist at its foot and a
+    roar while it crosses (`hazard`/`tsunami.wave`). The hitbox is the painted outline, down to the map's bottom (swimmers are hit). It comes
+    from the event's side (mirrored for the west, with its shove and the wind), starts 2 m beyond its edge and is freed 2 m beyond the far
+    one on any map; the cooldown counts from when it is freed; the sky returns to the map's own colours. One builder makes the trigger tile
+    in a run and in the Playtest (`TsunamiTriggers`). Numbers: `Data/Balance/Hazards/Tsunami.json` (`TsunamiNumbers`). The old watercolour
+    sheet is retired. Not built: the Loong's Palace ride (`Realms.gdd` §14 says what it still needs).
+  - **Point 2 — the overlap rule** (`Docs/MapObjects.gdd` §7a; `OverlapRule.cs`, `MapDrawRank.cs`). The owner: "The moving soft volumn
+    sometimes may make the player trembling, like when the player is on the platform of the windmill and the windmill pass by. We should
+    define the overlap rule that if several block collide with each other the one that is shown outside define the rule, and the blocked rule
+    will be omitted during the time." The cause: on the windmill's balcony the floor held a standing fighter while the sail's carry lifted it
+    a fraction of a pixel and swimming's drop put it back, one tick each: its footing flipped 95 times in 5 s. (A body in two sails was also
+    carried twice.) The rule: where a body is inside a soft volume and on or near a one-way and at least one of the two moves, the one drawn
+    in front decides and the covered one is left out for that body while they meet, plus 0.1 s (`Data/Balance/Shared/Overlap.json`). "In
+    front" is the map's real drawing order, stamped on every map collider. Solids never take part, two volumes still add up, and what stands
+    still is unchanged: a survey of 57 maps finds the rule acting only on Windmill Hill, on the harbour's boats and crane net, and on the dev
+    maps' windmills. The DBG overlay dashes what is left out for the player.
+    **On the windmill the sails are drawn in front, so the middle of the balcony no longer holds a fighter while they turn** (a sail always
+    touches a fighter there): the fighter is in the sail, swims and goes round with it; the balcony's ends still hold between sails. On the
+    harbour a fighter on a boat's deck no longer dips in and out of the sea with every bob.
+  - **Checks:** new `TsunamiCheck` (73) and `OverlapRuleCheck` (77). **All 40 checks green** on the combined build. Deliberate breaks: 10
+    (tsunami), 7 (overlap). Caveats filed in `fableland-maps`, `fableland-units-physics`, `fableland-map-editor-objects`,
+    `fableland-liquids-shaders`, `fableland-feedback-vfx-audio`, `fableland-headless-checks`. Records: `Docs/_handoff/fix-tsunami.md`,
+    `fix-overlap.md`.
+  - **For the owner to judge:** the wave's look; **whether the windmill's balcony should hold after all** (a calm balcony is a change to the
+    windmill's data: sail shapes that start past the balcony, or an order override for it; the rule itself would stay); the storm's wind
+    pushes fighters off perches for the whole crossing, and toward Sunset Beach's campfire; the lifeguard tower's roof edges sit at 8.9 m,
+    under the 9 m safe line (only its ridge is safe).
 - **0.22.6** — **The Hollow Yard rebuilt to the owner's four points** (2026-12-14; point 4 of the owner's brief of 2026-12-13, by a Fable agent
   in its own worktree). The owner: "龙庭院地图 中间的树没有在地上，然后地上似乎有什么东西会挡住岩浆的流动（当岩浆很高的时候）。另外中间的石柱比旁边
   的矮。旁边的下面也应该像中间的一样是机关。"

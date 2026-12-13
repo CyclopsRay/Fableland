@@ -91,9 +91,11 @@ and the sea comes for you. **The calm is the hazard.**
 - Five clouds drift ±2 m. A cloud is a **temporary perch**: it holds a body 1.5 s, then thins and
   lets it drop; it re-forms after 4 s.
 - **Tsunami on calm.** If no protagonist has taken damage for **25 s** (owner TBD; the Unity beach
-  used 60 s), or someone lingers 5 s at the waterline, the sky greys (3 s) and a wave sweeps in from
-  the sea (east → west). Everything below **h 9** is hit (35 % max HP, shove). Safe: the tower roof
-  (9.5), the top of a palm crown (10), the clouds. Cooldown 20 s after it passes.
+  used 60 s), or someone lingers 5 s at the waterline, the sky greys (2 s; the rumble ramps over 3 s) and a
+  wave rises out of the sea and sweeps the whole beach (east → west). Everything below **h 9** is hit once
+  (35 % max HP, shove), swimmers included. Safe: the ridge of the tower's roof (10.6; *its eaves are at 8.9,
+  under the line* — measured 2026-12-13), the top of a palm crown (10), the clouds. The storm's wind pushes
+  everyone west while the wave crosses (about 6 s): hold against it on a perch. Cooldown 20 s after it passes.
 - The campfire burns (`FireHazard`) — the log benches beside it are low perches.
 
 - **The east end goes down into the sea** (v0.21.1; the owner: "the water level gradually drop into the

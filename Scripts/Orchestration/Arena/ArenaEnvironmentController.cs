@@ -14,7 +14,10 @@ using Fableland.Run;
 /// This lives in ORCHESTRATION: combat actors keep their generic AddImpulse API and know
 /// nothing about this controller; the controller applies the current wind field to them.
 /// Presentation is limited to the authored canvas and map-visual roots, so the HUD and
-/// combat actors are not accidentally tinted with the environment.
+/// combat actors are not accidentally tinted with the environment. The storm's numbers are
+/// the event's numeric file's (<c>Hazards/Tsunami.json</c>, <see cref="EnvironmentStormNumbers"/>);
+/// where the wave runs is its trigger's <see cref="TsunamiTrigger.Course"/>, and the wind blows
+/// the way the wave runs.
 /// </summary>
 public partial class ArenaEnvironmentController : Node
 {
@@ -28,13 +31,29 @@ public partial class ArenaEnvironmentController : Node
     /// ambient gusts never apply a physics impulse in this first slice.</summary>
     public float VisualWindStrength { get; private set; }
 
-    /// <summary>Horizontal wind direction: -1 is leftward, from the sea/right edge.</summary>
+    /// <summary>Horizontal wind direction: -1 is leftward (a wave from the east), +1 rightward (from the west).
+    /// Set from the coming wave's course when a storm rises; it stays after the storm.</summary>
     public float WindDirection { get; private set; } = -1f;
+
+    /// <summary>True from the warning until the storm has gone and the trigger cooldown has begun.</summary>
+    public bool StormUnderWay => _phase is Phase.Warning or Phase.Sweep or Phase.Recovery;
+
+    /// <summary>True when every trigger may start a storm (no storm, no cooldown).</summary>
+    public bool Calm => _phase == Phase.Calm;
+
+    /// <summary>Seconds since the last wave was freed (infinite before the first): a map event's quiet time counts from here.</summary>
+    public double SinceLastWave => _sinceWave;
+
+    /// <summary>The wave crossing now, or null.</summary>
+    public TsunamiHazard Wave => _wave != null && IsInstanceValid(_wave) ? _wave : null;
+
+    /// <summary>How many waves this arena has raised (checks).</summary>
+    public int WavesRaised { get; private set; }
 
     private enum Phase { Calm, Warning, Sweep, Recovery, Cooldown }
 
     private Phase _phase = Phase.Calm;
-    private EnvironmentEventDef _tsunami;
+    private EnvironmentStormNumbers _storm;
     private DetRandom _rng;
 
     private ColorRect _canvas;
@@ -47,10 +66,12 @@ public partial class ArenaEnvironmentController : Node
     private Color _normalCanvasColor = Colors.White;
     private Color _normalWorldModulate = Colors.White;
     private float _phaseTime;
+    private float _stormTime;
     private float _cooldownRemaining;
     private float _windPulseTimer;
     private float _ambientNextGust;
     private float _ambientGustRemaining;
+    private double _sinceWave = double.PositiveInfinity;
     private readonly List<Node2D> _windTargets = new();
 
     public override void _EnterTree() => AddToGroup("arena_environment");
@@ -65,12 +86,13 @@ public partial class ArenaEnvironmentController : Node
             : GetNodeOrNull<TsunamiTrigger>(TsunamiTriggerPath);
 
         if (_canvas == null) GD.PushError("ArenaEnvironmentController: CanvasPath does not resolve to a ColorRect.");
-        else _normalCanvasColor = _canvas.Color;
         if (_worldVisual == null) GD.PushError("ArenaEnvironmentController: WorldVisualPath does not resolve to a CanvasItem.");
-        else _normalWorldModulate = _worldVisual.Modulate;
         if (_hazards == null) GD.PushError("ArenaEnvironmentController: HazardsPath does not resolve to a Node.");
+        // The authored colours are read when a storm rises, not here: the arena paints its map's canvas after this
+        // node is ready, and a restore must give back the map's colour, not the scene's.
+        CaptureAuthoredPresentation();
 
-        if (!EnvironmentEventDefs.TryGet("tsunami", out _tsunami))
+        if (!EnvironmentEventDefs.TryGet("tsunami", out _storm))
             GD.PushError("ArenaEnvironmentController: missing required environment definition 'tsunami'.");
 
         if (_tsunamiTrigger == null)
@@ -102,13 +124,14 @@ public partial class ArenaEnvironmentController : Node
         if (_wave != null && IsInstanceValid(_wave)) _wave.Finished -= OnWaveFinished;
 
         ShakeCamera2D.Instance?.SetSustainedTrauma(0f);
-        RestoreAuthoredPresentation();
+        if (_phase != Phase.Calm && _phase != Phase.Cooldown) RestoreAuthoredPresentation();
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_tsunami == null) return;
+        if (_storm == null) return;
         float dt = (float)delta;
+        if (_wave == null) _sinceWave += dt;
 
         UpdateAmbientGust(dt);
 
@@ -140,14 +163,20 @@ public partial class ArenaEnvironmentController : Node
 
         _tsunamiTrigger = trigger;
         _tsunamiTrigger.SetArmed(false);
+        for (int i = 0; i < _tsunamiTriggers.Count; i++)
+            if (IsInstanceValid(_tsunamiTriggers[i])) _tsunamiTriggers[i].SetArmed(false);   // one storm at a time
+        CaptureAuthoredPresentation();
         _phase = Phase.Warning;
         _phaseTime = 0f;
+        _stormTime = 0f;
+        if (trigger.Course is TsunamiCourse course)
+            WindDirection = course.Direction;   // the scenery leans the way the wave will run: the side it comes from
     }
 
     /// <summary>
     /// Binds an authored tsunami trigger to this arena. The fixed Arena scene uses the
-    /// exported path; map playtests call this after instantiating each hazard tile. Keeping
-    /// the registration here lets both routes share the exact same event lifecycle.
+    /// exported path; a trigger tile and a map's event register themselves (or are registered by the Playtest) after
+    /// instantiation. Keeping the registration here lets every route share the exact same event lifecycle.
     /// </summary>
     public void RegisterTsunamiTrigger(TsunamiTrigger trigger)
     {
@@ -174,11 +203,11 @@ public partial class ArenaEnvironmentController : Node
     private void TickWarning(float dt)
     {
         _phaseTime += dt;
-        float stormBlend = Progress(_phaseTime, _tsunami.WarningDurationSec);
+        _stormTime += dt;
+        float stormBlend = Progress(_phaseTime, _storm.WarningSec);
         ApplyStormPresentation(stormBlend);
-        VisualWindStrength = Mathf.Clamp(GetAmbientVisualStrength() + _tsunami.StormWindVisualStrength * stormBlend, 0f, 1f);
-        float shakeBlend = Progress(_phaseTime, _tsunami.ShakeRampDurationSec);
-        ShakeCamera2D.Instance?.SetSustainedTrauma(_tsunami.SustainedShakeTrauma * shakeBlend);
+        VisualWindStrength = Mathf.Clamp(GetAmbientVisualStrength() + _storm.WindVisualShare * stormBlend, 0f, 1f);
+        ShakeCamera2D.Instance?.SetSustainedTrauma(_storm.ShakeTrauma * Progress(_stormTime, _storm.ShakeRampSec));
 
         if (stormBlend >= 1f) StartTsunamiSweep();
     }
@@ -190,27 +219,30 @@ public partial class ArenaEnvironmentController : Node
         _windPulseTimer = 0f; // first pulse is delivered on the first sweep physics tick
         RefreshWindTargets();
 
-        if (_hazards == null || _tsunamiTrigger?.TsunamiScene == null)
+        if (_hazards == null || _tsunamiTrigger?.TsunamiScene == null || _tsunamiTrigger.Course is not TsunamiCourse course)
         {
-            GD.PushError("ArenaEnvironmentController: tsunami cannot sweep without Hazards and TsunamiScene wiring.");
+            GD.PushError("ArenaEnvironmentController: tsunami cannot sweep without Hazards, a TsunamiScene and a course on its trigger.");
             BeginRecovery();
             return;
         }
 
         _wave = _tsunamiTrigger.TsunamiScene.Instantiate<TsunamiHazard>();
+        _wave.Configure(course);
         _hazards.AddChild(_wave);
-        _wave.GlobalPosition = _tsunamiTrigger.SpawnPosition;
         _wave.Finished += OnWaveFinished;
+        WavesRaised++;
     }
 
     private void TickSweep(float dt)
     {
+        _stormTime += dt;
         VisualWindStrength = 1f;
-        ShakeCamera2D.Instance?.SetSustainedTrauma(_tsunami.SustainedShakeTrauma);
+        // the rumble ramps from the warning's start, so it may still be rising when the wave comes
+        ShakeCamera2D.Instance?.SetSustainedTrauma(_storm.ShakeTrauma * Progress(_stormTime, _storm.ShakeRampSec));
         _windPulseTimer -= dt;
         if (_windPulseTimer <= 0f)
         {
-            _windPulseTimer += _tsunami.StormWindPulseIntervalSec;
+            _windPulseTimer += _storm.WindPulseIntervalSec;
             DeliverStormWindPulse();
         }
     }
@@ -219,6 +251,7 @@ public partial class ArenaEnvironmentController : Node
     {
         if (_wave != null && IsInstanceValid(_wave)) _wave.Finished -= OnWaveFinished;
         _wave = null;
+        _sinceWave = 0;
         BeginRecovery();
     }
 
@@ -234,7 +267,7 @@ public partial class ArenaEnvironmentController : Node
     private void TickRecovery(float dt)
     {
         _phaseTime += dt;
-        float restoration = Progress(_phaseTime, _tsunami.RestoreDurationSec);
+        float restoration = Progress(_phaseTime, _storm.RestoreSec);
         ApplyStormPresentation(1f - restoration);
         VisualWindStrength = Mathf.Max(GetAmbientVisualStrength(), 1f - restoration);
 
@@ -242,7 +275,7 @@ public partial class ArenaEnvironmentController : Node
 
         RestoreAuthoredPresentation();
         _phase = Phase.Cooldown;
-        _cooldownRemaining = _tsunami.CooldownSec;
+        _cooldownRemaining = _storm.CooldownSec;
     }
 
     private void UpdateAmbientGust(float dt)
@@ -255,22 +288,23 @@ public partial class ArenaEnvironmentController : Node
         }
         if (_ambientNextGust > 0f) return;
 
-        _ambientGustRemaining = _tsunami.AmbientGustDurationSec;
+        _ambientGustRemaining = _storm.GustSec;
         ScheduleNextAmbientGust();
     }
 
     private void ScheduleNextAmbientGust()
     {
+        if (_storm == null) return;
         float t = (float)_rng.NextDouble();
-        _ambientNextGust = Mathf.Lerp(_tsunami.AmbientGustMinIntervalSec, _tsunami.AmbientGustMaxIntervalSec, t);
+        _ambientNextGust = Mathf.Lerp(_storm.GustMinSec, _storm.GustMaxSec, t);
     }
 
     private float GetAmbientVisualStrength()
     {
-        if (_ambientGustRemaining <= 0f || _tsunami.AmbientGustDurationSec <= 0f) return 0f;
-        float elapsed = _tsunami.AmbientGustDurationSec - _ambientGustRemaining;
-        float arc = Mathf.Sin(Mathf.Pi * Progress(elapsed, _tsunami.AmbientGustDurationSec));
-        return _tsunami.AmbientGustVisualStrength * arc;
+        if (_ambientGustRemaining <= 0f || _storm.GustSec <= 0f) return 0f;
+        float elapsed = _storm.GustSec - _ambientGustRemaining;
+        float arc = Mathf.Sin(Mathf.Pi * Progress(elapsed, _storm.GustSec));
+        return _storm.GustVisualShare * arc;
     }
 
     private void DeliverStormWindPulse()
@@ -280,7 +314,7 @@ public partial class ArenaEnvironmentController : Node
         var currentPlayer = CharacterController.LocalPlayer;
         if (currentPlayer != null && !_windTargets.Contains(currentPlayer)) _windTargets.Add(currentPlayer);
 
-        Vector2 impulse = Vector2.Right * WindDirection * Units.Px(_tsunami.StormWindPulseMps);
+        Vector2 impulse = Vector2.Right * WindDirection * Units.Px(_storm.WindPulseMps);
         for (int i = _windTargets.Count - 1; i >= 0; i--)
         {
             Node2D target = _windTargets[i];
@@ -311,12 +345,18 @@ public partial class ArenaEnvironmentController : Node
         }
     }
 
+    private void CaptureAuthoredPresentation()
+    {
+        if (_canvas != null && IsInstanceValid(_canvas)) _normalCanvasColor = _canvas.Color;
+        if (_worldVisual != null && IsInstanceValid(_worldVisual)) _normalWorldModulate = _worldVisual.Modulate;
+    }
+
     private void ApplyStormPresentation(float blend)
     {
         if (_canvas != null && IsInstanceValid(_canvas))
-            _canvas.Color = _normalCanvasColor.Lerp(ColorFromHex(_tsunami.StormCanvasHex, _normalCanvasColor), blend);
+            _canvas.Color = _normalCanvasColor.Lerp(ColorFromHex(_storm.SkyColor, _normalCanvasColor), blend);
         if (_worldVisual != null && IsInstanceValid(_worldVisual))
-            _worldVisual.Modulate = _normalWorldModulate.Lerp(ColorFromHex(_tsunami.StormWorldTintHex, _normalWorldModulate), blend);
+            _worldVisual.Modulate = _normalWorldModulate.Lerp(ColorFromHex(_storm.WorldTint, _normalWorldModulate), blend);
     }
 
     private void RestoreAuthoredPresentation()

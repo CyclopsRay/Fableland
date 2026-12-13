@@ -267,7 +267,19 @@ public static class MapObjectArt
         _ => new Color("FFE15A"),
     };
 
-    private static bool HasScreen(PlacedObject o, ObjectKind kind)
+    /// <summary>MapObjects.gdd §7a — true if an object's own picture is drawn in play, as <see cref="Create"/> draws it:
+    /// its sprite, its tile's art, its liquid or its greybox. False for a hidden helper and for a kind that draws itself:
+    /// nothing of theirs is seen, so their colliders take no part in the overlap rule.</summary>
+    public static bool DrawsRoot(PlacedObject o, ObjectKind kind)
+    {
+        if (kind == null) return false;
+        if (kind.IsAdapter || kind.Art != null) return true;
+        if (kind.Greybox && !string.IsNullOrEmpty(o?.Prop(ObjectMarkers.PropLiquid)?.Trim())) return true;
+        return !IsHiddenHelper(o, kind) && !DrawsItself(kind);
+    }
+
+    /// <summary>True if the object draws above the fighters (§6: a screen collider on it or on a part).</summary>
+    public static bool HasScreen(PlacedObject o, ObjectKind kind)
     {
         foreach (SampledCollider c in ObjectPlacement.LocalColliders(o, kind))
             if (c.Role == ColliderRoles.Screen) return true;

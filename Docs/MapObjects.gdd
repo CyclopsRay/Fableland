@@ -176,10 +176,99 @@ integration, no randomness — so a seed replays it, a paused fight freezes it a
   `SyncToPhysics`, so a fighter standing on it moves with it (Godot's moving-platform handling).
 - **A moving soft volume carries what is inside** with its own velocity at the body's point (for a
   rotation, ω × r): a fighter in a sail goes round with it (`SoftVolume` gains a carry-by-motion term).
+  Where it meets a one-way at a body, the one drawn in front decides (§7a, the overlap rule).
 - **Attachment.** A child placed on a part's socket is parented to it in the scene, so goals, nests,
   pickups and decoration ride the part. Each child keeps its own role.
 - The clock is the arena's fight clock (it starts at the countdown's end). A realm or a local-time
   skill does not bend map motion.
+
+## 7a. Where blocks overlap — the one drawn in front decides (the overlap rule, 2026-12-14)
+
+> The owner (2026-12-13): "The moving soft volumn sometimes may make the player trembling, like when the
+> player is on the platform of the windmill and the windmill pass by. We should define the overlap rule that
+> if several block collide with each other the one that is shown outside define the rule, and the blocked
+> rule will be omitted during the time. I'm not sure how to do it,"
+
+**What was wrong (measured, `OverlapRuleCheck -- --trace`).** A fighter on the windmill's balcony is inside a
+sail's soft volume almost all the time: the four sails' soft shapes reach to 3.3 m from the hub and the balcony is
+4.6 m under it, so a fighter's box on the balcony's middle is under some sail 100 % of the time (85–99 % at its
+ends). Two rules then took the body by turns, one tick each: the floor held it (vertical intent 0), the sail's carry
+(ω × r: 1.3 m/s west, and up to 1.5 m/s up west of the hub) lifted it 0.1–0.6 px, off the floor it swam and the
+sail's drop (1 m/s) put it back, on the floor again. `IsOnFloor` flipped every tick — **95 times in 5 s** under the
+hub, 74–105 for a crab — so the pose flipped between standing and falling: the trembling. A body in two sails at
+once (near the hub) was also carried by both, at 2.6 m/s.
+
+**The rule.** Where a body meets two of the map's blocks at once — it is inside a soft volume and it stands on, or
+is about to meet, a one-way — **and at least one of the two moves**, the block drawn in front decides for that body,
+and the covered block's rule is left out for it while they meet and for a short grace after (`graceSec` 0.1 s,
+`Data/Balance/Shared/Overlap.json`):
+
+| In front | What is left out, for this body | What the body feels |
+|---|---|---|
+| the soft volume (a sail over the balcony) | the one-way: a collision exception between the body and that one-way's body — it neither stands on it nor lands on it | it is in the volume alone: a fighter swims in it, a foe is carried passively, both go round with it |
+| the one-way (the grain sacks before a sail's tip; a boat's deck before the sea) | the volume, while the body stands on the one-way: it stays a member of the body's `SoftVolumeSet` and adds nothing — no medium, no swimming, no carry, no surface for Up | it stands on the one-way as on dry ground; off it, after the grace, the volume is its again |
+
+- **"In front" is what is drawn in front** (`MapDrawRank`, stamped on every one-way body and soft volume the map
+  builds): first the z band (a closeview layer, or an object with a screen, draws over the actors), then the
+  layer's place in the map, then its stretch (tiles, then ground faces, then objects), then the item's place (a
+  tile's in its layer's tiles, an object's in its objects), then the piece (an object's own picture, then its parts
+  depth first — the sails are drawn over their windmill). Two colliders of one picture tie (a pot's rim and its
+  crown, a cottage's roof and its crown): the rule leaves them alone. A part that draws nothing is seen as the
+  picture it hangs from. No data overrides the order: nothing in the survey needed it.
+- **Who takes part:** one-ways and soft volumes the map drew. Never a solid — a pool's bed under water drawn in
+  front holds whoever stands on it, and is never "covered". Never two volumes: they add up as by design (a current
+  inside a sea, kelp in water, the sails through a cypress's crown). Never a block nothing draws (a hidden helper
+  under painted art, a body a behaviour draws itself) or the map did not build (a kit's volume — Pixolotl's bubble,
+  Cleopastar's star and black hole —, a liquid's pool, a sub-realm's walls): they carry no rank. Fighters (the player
+  and BOSSes) and foes alike.
+- **Only where one of the two moves.** Every place where both stand still was laid together on purpose (a crown over
+  an awning, Loong's Nest's shells in its sea) and the survey found that the rule would have made several of them
+  worse; where a block moves, the two meet only for a while, and that is where they fought.
+- **Tick by tick** (`OverlapRule`, one per body, before the body reads its volumes, swims and moves): (1) a ranked
+  one-way the body stands on — found by a query under its feet, not by its slide, since a swimmer held by the floor
+  snap has no collision — drawn in front of a volume it is in leaves that volume out; (2) a volume it is in drawn in
+  front of a one-way its box reaches (grown down by the tick's fall and the snap) leaves that one-way out. What still
+  meets is held; the rest is given back `graceSec` after (no flicker at a sail's edge). A volume entered while the
+  body stands on a one-way drawn in front of it is left out from that moment (no splash cue, no blip). Leaving a
+  volume out or giving it back raises no crossing cue: the body has not moved.
+- **One moving frame carries once.** The volumes of one moving frame (the windmill's four sails) are one rigid
+  thing: a body in two of them is carried by one (`SoftVolume.MotionCarrier`), as one stream laid as several tiles
+  counts once.
+
+**What a player notices on the windmill.** The balcony's middle no longer holds anyone while the sails turn — a
+sail is always over it — and nobody trembles there: a fighter who lands on it is in the sail, swims in it (Up,
+Down, Left, Right, a jump is a stroke) and goes round with it, west and up the far side, toward the sail-tip goal
+points; let alone it floats down through the sail at the drop and falls out of it. Its ends hold between sails. A
+crab there is carried and falls through. The grain sacks before the mill hold a body still when a sail's tip sweeps
+over them. In the harbour a fighter standing on a bobbing boat no longer dips in and out of the sea with every bob.
+
+**Numbers** (5 s while the sails turn, the same stage with the rule switched off and on; `OverlapRuleCheck`):
+
+| | floor flips | height reversals | shake (px, peak to peak about a 0.15 s mean) |
+|---|---|---|---|
+| fighter under the hub, before → after | 95 → 0 | 88 → 1 | 1.04 → 0.02 |
+| fighter 2.3 m east of the hub | 95 → 0 | 87 → 1 | 1.02 → 0.02 |
+| crab 2.3 m east | 105 → 0 | 100 → 0 | 2.63 → 0.05 |
+| fighter on a bobbing boat's deck, 9 s (medium flips) | 4 → 0 | — | — |
+
+The base commit (`ec333ea`, before any of this) measured 79–95 floor flips per 5 s for a fighter, 76–91 for a crab.
+
+**The survey** (`OverlapRuleCheck -- --survey`, 57 maps through the real loader, every moving thing over a whole turn):
+where one moves, the rule acts — `vk_windmill_hill` the mill's balcony and cap under its sails, its west grain
+sacks before a sail's tip (also the windmills of `vk_kit_hill_city` and `windmill_demo`), `vk_harbour_quay` its three
+boats' decks and the crane's net before the sea. Where neither moves, nothing changes: Loong's Nest's shell and eave
+platforms in its sea (five maps), the arcade canal's colonnades over orange-pot crowns, the bell terraces' stairs over
+cypresses, the market's awnings under tub-tree crowns, the royal garden's rose arches under topiaries, Windmill
+Hill's sacks under its cypresses, a beam in the bamboo sea, the harbour's lighthouse. Ties: the pots, cottages, tub
+trees, the castle tower, the fountain's lift, the hay carts, the topiaries. Volume over volume (unchanged): Loong's
+Nest's kelp, bubbles and currents in its sea, the orchard's crowns, the sails through Windmill Hill's cypresses.
+
+**My choices (the overlap agent's; the owner's to change).** Only where one block moves; never a solid; two volumes
+keep adding up; ties and undrawn blocks are left alone; the grace is 0.1 s; the body as a whole decides (in the volume
+at all, not "the volume covers its feet"); no crossing cue when the rule leaves a volume out. **If the balcony should
+hold while the sails turn**, the rule is not where to change it: either the sails' soft shapes begin past the balcony
+(they now reach 3.3 m from the hub; the balcony is 4.6 m under it), or a collider is given a say over its draw order —
+neither is built.
 
 ## 8. Behaviours — interactive objects
 
@@ -198,8 +287,15 @@ from data (`"type": "temporary"`) — T20's registry pattern; the builders never
 
 - **`Events`** on the map: `{ "Type": "tsunami", "Trigger": { "CalmSeconds": 25, "LingerZone":
   [x0, x1], "LingerSeconds": 5 }, "From": "east", "SafeAboveM": 9, "CooldownSec": 20 }` — the calm
-  trigger: no protagonist took damage for `CalmSeconds`. The existing storm sequence and
-  `TsunamiHazard` are reused (`Gameplay.gdd` §A.6.1); the 1×1 trigger tile keeps working.
+  trigger: no protagonist took damage for `CalmSeconds`; the linger trigger: one stayed in `LingerZone`
+  (metres from the west edge) for `LingerSeconds`. The wave comes from `From` (`east`, the default, runs
+  west; `west` runs east, its picture, shove and wind mirrored), starts just beyond that edge and is freed
+  beyond the far one, crossing the whole map; its top is `SafeAboveM` above the main floor (under that line
+  everything is hit once, swimmers in the sea included; above it nothing). After its wave is freed the event
+  is quiet for `CooldownSec`, then counts its calm again. `SafeAboveM` and `CooldownSec` default to
+  `Data/Balance/Hazards/Tsunami.json`'s `event` (9 m, 20 s). The existing storm sequence and `TsunamiHazard`
+  are reused (`Gameplay.gdd` §A.6.1); the 1×1 trigger tile keeps working — in a run as in the Playtest
+  (`TsunamiTriggers`), its wave from the map's event's side and up to its safe line when the map has one.
 - **`Bounds`**: `"sealed"` (default for new maps) builds invisible solid walls on the west and east
   edges to the map's top, so no map needs hand-built edge walls; the bottom stays as authored.
 
@@ -337,7 +433,12 @@ Opened from a kind in the palette (⚙), replacing the 4×4 sub-cell painter for
   and stands; on a dome's side it slides; a `crabSafe` top is out of a crab's reach (the redrawn
   crab's contact box); a `screen` hides a body from a foe's sight check; a `springboard` launches to
   its height ±0.5 m;
-- every VK map: every claim point is reached by the run check's walker; the map is sealed.
+- every VK map: every claim point is reached by the run check's walker; the map is sealed;
+- **the overlap rule** (§7a, `OverlapRuleCheck`): on the windmill a fighter and a crab on the balcony under the
+  turning sails do not tremble (each against the rule switched off, which does), the sail decides there and carries
+  them, a fighter reaches a sail-tip goal point, the grain sacks hold a body under a sail's tip; on a boat's deck the
+  sea is left out; a shell in Loong's Nest's sea, the sacks in a cypress, a current in the sea, a pool's bed and a
+  kit's volume are as before; the DBG overlay dashes what is left out.
 
 ## 14. Budgets (`T40-PERFORMANCE.md`)
 
@@ -446,7 +547,7 @@ its offset) and the content check's `vk motion` / ride probe. Hand-off: `Docs/_h
 
 Not yet (open items, `Docs/_handoff/map-objects.md`): the `crabSafe` reach probe (the redrawn crab),
 the walker's claim-point check on the VK maps, projectiles striking map targets, Protect/Destroy
-objectives riding or breakable, a `From: west` tsunami.
+objectives riding or breakable. (A `From: west` tsunami came on 2026-12-13, `Docs/_handoff/fix-tsunami.md`.)
 
 ## Decisions log
 
@@ -631,7 +732,15 @@ objectives riding or breakable, a `From: west` tsunami.
   `delaySec`); a basin (`core.basin`) may start wet (prop `fill`).
 - **2026-11-30 — the tsunami event reuses the storm:** the runner arms an unreachable
   `TsunamiTrigger` and fires it; the wave's top sits on the safe line (`SafeAboveM` above the main
-  floor). Only `From: east` exists (the wave sweeps west).
+  floor). Only `From: east` exists (the wave sweeps west). *(Until 2026-12-13 the code put the wave's base,
+  not its top, half its height under the line: it floated 5 m over Sunset Beach's sand and hit nobody on it.)*
+- **2026-12-13 — the tsunami completed** (the owner: "the tsunami is not looking good. Try to regenerate the
+  spirit matching our current art style and complet its function"; `Docs/_handoff/fix-tsunami.md`). The
+  trigger carries a `TsunamiCourse` (side, edges, floor, safe line, the map's bottom) and the wave obeys it:
+  `From: west` is read, the wave starts beyond one edge and is freed beyond the other on any map, its top is
+  the safe line and its foot stands on the floor; its hitbox is its painted silhouette down to the map's
+  bottom (mine; the owner's to change); the event's quiet time counts from the wave's leaving (it counted
+  from the re-arming, 6 s later); the trigger tile works in a run. Numbers: `Data/Balance/Hazards/Tsunami.json`.
 - **2026-12-04 — only walls block the way** (the owner: "For those architects that have rooftop, we
   wouldn't expect their body to block the player. Also like those plants and trees, shouldn't block
   the way. Only walls should block the way."). Replaces the solid list of 2026-12-01: a solid stays
@@ -651,3 +760,10 @@ objectives riding or breakable, a `From: west` tsunami.
   to interact, for those who can climb to the high place"): MapCreation.gdd §6. The Cloud Zone deals the
   realm's cloud OBJECTS; every VK map has zones in the sky over its high places.
 - **2026-12-04 — the editor: one library, five tools, names after 1 s** — §10a above.
+- **2026-12-14 — where blocks overlap, the one drawn in front decides** (§7a; the owner, 2026-12-13: "if several
+  block collide with each other the one that is shown outside define the rule, and the blocked rule will be omitted
+  during the time"). Between a one-way and a soft volume a body meets at once, where one of them moves: drawn in front
+  is the map's own drawing order (`MapDrawRank`); the covered block is left out for that body (a one-way by a collision
+  exception, a volume by counting for nothing in its `SoftVolumeSet`) while they meet and 0.1 s after
+  (`Shared/Overlap.json`). Solids, volume over volume, ties and undrawn blocks take no part; a moving frame's volumes
+  carry once. The overlap agent's choices, the owner's to change.

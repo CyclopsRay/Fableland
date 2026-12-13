@@ -1,0 +1,10 @@
+{
+  "_about": "The overlap rule's numbers (MapObjects.gdd §7a): where a moving block and another block meet at a body — it is inside a soft volume and stands on, or is about to meet, a one-way — the block drawn in front decides for that body and the covered block's rule is left out for it. The same for every body: a fighter on either side and a foe. Read through OverlapRule.",
+  "id": "Overlap",
+  "kind": "shared",
+  "rule": {
+    "_about": "How long a covered block stays left out after the two have stopped meeting at the body. A body at the edge of a turning sail is in and out of it from tick to tick; without the grace the one-way under it would come and go with it.",
+    "graceSec": 0.1,
+    "_graceNote": "the overlap agent, 2026-12-13 (mine; the owner's to change): six ticks. At the windmill's balcony a sail's edge moves 0.13 m in that time, and a body left out of a one-way falls 0.2 m under the drop of a sail before it can be held again."
+  }
+}

@@ -124,8 +124,24 @@ the same volume — the full contract and the measured numbers are in `MapCreati
   down. A swimmer's own speed adds to it: up a bubble column at 9.5 m/s, against a 4 m/s
   current at 1.5.
 - **Overlapping volumes add up** (`SoftVolumeSet`, one per player and per foe): carries are
-  summed — an identical carry once, because one stream is laid as several tiles — and
-  among the media the strictest cap, drag, buoyancy and sink speed apply.
+  summed — an identical carry once, because one stream is laid as several tiles, and the volumes
+  of one moving frame (a windmill's four sails) once — and among the media the strictest cap,
+  drag, buoyancy and sink speed apply.
+
+**Where a moving block meets another, the one drawn in front decides (2026-12-14, the overlap
+rule; `MapObjects.gdd` §7a).** The owner (2026-12-13): "if several block collide with each other
+the one that is shown outside define the rule, and the blocked rule will be omitted during the
+time." A body that is inside a soft volume and stands on (or is about to meet) a one-way, one of
+the two moving, is under the rule of whichever is drawn in front, and the other's is left out for
+it while they meet and 0.1 s after: a sail drawn over a balcony takes the body (it swims in the
+sail and goes round with it; the balcony neither holds nor lands it), a boat's deck drawn before
+the sea holds it as dry ground (no medium, no swimming, no carry while it stands there). Before,
+a fighter on the windmill's balcony under its turning sails was held by the floor and lifted by
+the sail by turns, one tick each — 95 floor flips in 5 s, its pose flickering between standing and
+falling; now none. Solids never take part (a pool's bed always holds), two volumes still add up,
+and where neither block moves nothing changes. Fighters (the player, BOSSes) and foes alike. *(The
+narrowing to moving blocks, the grace and the rest are the overlap agent's choices, the owner's to
+change: §7a lists them.)*
 
 **Slopes (v0.10.11).** Ground can be a ramp (`MapCreation.gdd` §2.2b; the Dark Wood's is
 one cell up in two along). A fighter walks it with the ordinary controls and keeps its feet
@@ -413,39 +429,69 @@ That keeps ordinary traversal reliable while proving the shared response path.
 
 #### A.6.1 Beach tsunami
 
-The beach map may place a **1x1-cell Tsunami Trigger**. Player contact asks the arena
-environment controller to start the `tsunami` event; the trigger is disabled until the
-event has restored and its cooldown finishes.
+A map starts the `tsunami` event in one of two ways: its **tsunami event** (`MapObjects.gdd` §9: after
+calm seconds, or someone lingering at the waterline) or a **1x1 Tsunami Trigger tile** a player steps on
+(in the editor's Playtest and, since 2026-12-13, in a run). Every trigger is disabled from the warning
+until the event has restored and its cooldown finishes.
+
+The owner, 2026-12-13: "the tsunami is not looking good. Try to regenerate the spirit matching our current
+art style and complet its function." Rebuilt that day (branch `fix-tsunami`, `Docs/_handoff/fix-tsunami.md`).
+Every number is in **`Data/Balance/Hazards/Tsunami.json`** (read through `TsunamiNumbers`; T60): the wave,
+the defaults an event takes, the storm.
 
 | Parameter | Value |
 |---|---:|
-| Trigger footprint | 1x1 m |
-| Canvas fade to storm gray | 2 s |
+| Trigger footprint | the tile's: 2 × 2 cells (the old 1 × 1 module) |
+| Canvas fade to storm gray (the warning) | 2 s |
 | World visual tint during storm | low-saturation dark blue-gray `#68727C` |
-| Camera-shake ramp | 3 s |
+| Camera-shake ramp | 3 s from the warning's start (it goes on ramping for 1 s after the wave comes) (mine; the owner's to change) |
 | Sustained shake trauma | 0.75 |
-| Wave art / hitbox envelope | 16x8 m |
-| Wave direction | left |
+| Wave length (face to the end of its wash) | 16 m |
+| Wave height | the **safe line**: the event's `SafeAboveM` above the main floor, 9 m when it names none (mine; the owner's to change: until v0.22.3 the wave was 16 × 8 m) |
+| Wave depth | down to the map's bottom edge: a swimmer in the sea is under it too (mine; the owner's to change) |
+| Wave direction | from the event's `From` side: `east` runs west (the default), `west` runs east, mirrored |
+| Wave speed | 15 m/s |
+| Where it starts / is freed | its face 2 m beyond the edge it comes from; freed once its wash is 2 m beyond the far edge, whatever the map's width (mine; the owner's to change) |
 | Ambient-gust interval / duration | 3–6 s / 0.7 s, visual only |
-| Tsunami wind direction | left (from sea/right side of the arena) |
-| Tsunami wind pulse | 6 m/s delta-v every 0.2 s, actors only |
-| Damage | 35% target Max HP |
+| Tsunami wind direction | the way the wave runs (from the side it comes from) |
+| Tsunami wind pulse | 6 m/s delta-v every 0.2 s, actors only, for as long as the wave crosses |
+| Damage | 35% target Max HP, once per body |
 | No-control duration | 1 s |
-| Knockback travel target | approximately 15 m |
+| Knockback travel target | approximately 15 m along the wave's run, 8.5° up |
 | Trigger cooldown after restoration | 4 s |
+| A map event's quiet time after its wave | 20 s from the moment the wave is freed (the event's `CooldownSec`) |
+
+**What is hit** is what the water covers: the wave's hitbox is its painted silhouette (measured from the
+picture, `hazard_tsunami.wave.json`), closed along its base and on down to the map's bottom. Its top is the
+safe line, so a body whose feet are above the line is never hit and a body below it is hit once as the wave
+passes. The picture's box and the hitbox are one contract: the picture is drawn over the box above the floor
+(the safe line to the floor), its foot hidden by the ground in front (so it stands on the walking line and
+rises out of the sea), and a check holds the two boxes equal (`TsunamiCheck`).
+
+**How it looks** (Vanilla Kingdom look C, `Docs/Art/BeachTileSet.md`): one painted wall of water travelling
+left — a tall teal face, a curling cream crest lit apricot by the evening sun, a long foamy wash trailing
+behind — mirrored for a wave running east. It never slides like a sticker: its water flows inside a fixed
+outline (`WaterFx`'s `surge`: a flow map up the face, over the crest, back along the wash; the foam twinkles
+stroke by stroke), spray leaves the lip downward (never over the safe line) and mist rises at its foot
+(particles), and the realm's medium plays the water's roar while it crosses (`hazard`/`tsunami.wave`).
 
 Sequence: **Warning** fades the authored sky to gray, darkens/desaturates map visuals,
-ramps shake, and increases visual gusts; it applies no physical wind. **Sweep** spawns
-the wave at the configured right-side position, sustains shake, and delivers the
-leftward wind pulse to `CharacterController` and `BaseFoe` bodies. Moving with the wind
-gains external velocity; resisting it loses ground. Existing SoftVolume damping applies
-naturally. **Recovery** begins when the wave leaves: wind and shake stop, sky and map
-visuals restore to their exact authored values, then the trigger cools down.
+ramps shake, and increases visual gusts, the scenery leaning the way the wave will run; it applies no
+physical wind. **Sweep** spawns the wave beyond the edge it comes from (its trigger's course), sustains
+shake, and delivers the wind pulse along the wave's run to `CharacterController` and `BaseFoe` bodies.
+Moving with the wind gains external velocity; resisting it loses ground. Existing SoftVolume damping applies
+naturally. **Recovery** begins when the wave is freed: wind and shake stop, sky and map visuals restore to
+their exact authored values — the colours read when the storm rose, so a map's own canvas comes back — then
+the trigger cools down.
 
 The first slice excludes projectiles from wind. Their motion implementations do not yet
 share a wind-response contract; adding one is a separate base-projectile task, not a
-set of per-projectile exceptions. The art never defines collision—the same 16x8
-`Units`-derived envelope drives the triangular hitbox and sprite display.
+set of per-projectile exceptions.
+
+Open for the owner (2026-12-13): the wind pushes for the whole crossing, about 6 s on Sunset Beach's 72 m
+(3 s in the old 36 m arena), so a fighter who does not lean against it drifts off a perch (the lifeguard
+tower's roof is only above the 9 m line near its ridge; its eaves are at 8.9 m) and on Sunset Beach toward the
+campfire.
 
 #### A.6.2 Environment-reactive map visuals
 

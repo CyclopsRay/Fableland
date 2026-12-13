@@ -151,7 +151,7 @@ Not drawn yet; bound already. A building is a stack of flat shapes like everythi
 | `softvolume.palm_tree` | SoftVolume | 3x4 | `SoftVolume/softvolume_palm_tree_v2.png` | watercolour | Phase 2. |
 | `softvolume.cloud1x1` / `2x1` / `3x2` | SoftVolume | 1x1 / 2x1 / 3x2 | `SoftVolume/softvolume_cloud_small` / `_medium` / `_large.png` | **VK-B** | Cream over an apricot underside; the whole footprint is enterable. |
 | `hazard.bonfire` | Hazard | 2x1 | `Hazard/hazard_bonfire_flat.png` | **VK-B** | Only the central 0.35 m-radius circle is hazardous. |
-| `hazard.tsunami_trigger` | Hazard | 1x1 | editor-colour marker | — | The wave itself (`hazard_tsunami_sheet_2x2.png`) is watercolour; phase 2. |
+| `hazard.tsunami_trigger` | Hazard | 1x1 | editor-colour marker | — | The wave itself is `Hazard/hazard_tsunami.png`, look C (2026-12-13; "Tsunami — the wave" below). |
 | `deco.sun` | Decoration | 2x2 | `Decoration/deco_sun_chibi.png` | **VK-B** | A plain cream disc (the file keeps its old name). |
 | `deco.vk_sky` | Decoration | 16x14 | `Decoration/deco_vk_sky.png` | **VK-B**, code | New in v0.12.16. The far sky and sea, one looping strip; its horizon is laid on start-screen row 5.3. |
 | `deco.sand_castle` | Decoration | 2x2 | `Decoration/deco_sand_castle.png` | watercolour | Phase 2. |
@@ -228,69 +228,47 @@ only — no runtime code consults them yet). Props/decoration assets that stay
 hand-anchored (bottom-center, per "Sprite placement and transforms" above) can adopt the
 same sidecar convention later; it isn't required until a loader path actually reads them.
 
-## Tsunami animation production order
+## Tsunami — the wave (look C, 2026-12-13)
 
-The tsunami is a runtime moving hazard, not a paintable static tile. Its art box and
-collision target are **16 m × 8 m: 16x8 map cells, 1024x512 px**. The authored source is a 2x2 sheet:
+The owner, 2026-12-13: "the tsunami is not looking good. Try to regenerate the spirit matching our current art
+style and complet its function." The phase-1 watercolour sheet (`hazard_tsunami_sheet_2x2.png`: four frames of a
+small blue curl with a white rim, breaking to the RIGHT while the wave ran left, looped at 6 fps) is retired and
+deleted (git history has it up to v0.22.3). The wave is now one painting in the kingdom's settled look, made alive in
+code.
 
 | Field | Contract |
 |---|---|
-| Asset | `Assets/Sprites/Tiles/VanillaKingdom/Hazard/hazard_tsunami_sheet_2x2.png` |
-| Source sheet | 1402x1122 px RGBA; 2 columns x 2 rows |
-| Source frame region | 701x561 px |
-| Runtime display per frame | 1024x512 px (16x8 map cells, 16 m × 8 m) |
-| Frame order | reading order: swell, curl rising, full crest, crashing crest |
-| Playback | 6 fps, looping while the hazard travels |
-| Direction | curl/impact faces left; the hazard moves left |
-| Baseline | identical bottom baseline in every frame; runtime baseline is local y=0 |
-| Collision | triangular gameplay polygon remains data-driven from `Width`/`Height`; art never owns collision |
+| Picture | `Assets/Sprites/Tiles/VanillaKingdom/Hazard/hazard_tsunami.png`, 1024 × 504 RGBA, cropped to the wave's body |
+| Measures | `hazard_tsunami.wave.json`: `top` (the silhouette's top edge, 40 points, as shares of the picture: u from the face, v from the crest), `lip` (where the spray leaves), `crest`, `faces: left`, provenance |
+| What it shows | one breaking wave side-on travelling LEFT: a tall teal face, a crest curling forward into cream foam lit apricot by the evening sun, a long foamy wash trailing to the right, its base one straight level line |
+| Its box in the game | the wave's length (16 m, the numeric file's) × the safe line above the floor (9 m on Sunset Beach): the picture is stretched to it (×1.16 tall at 9 m); under the floor its body goes on to the map's bottom in the deep colour |
+| Mirroring | the game mirrors it (the quad's UVs) for a wave from the west |
+| Collision | the hitbox IS the picture's silhouette (`top`), closed down to the map's bottom: change the picture and its measures together (`vk_tsunami.py` writes both) |
+| Motion | none painted: `WaterFx`'s `surge` flows the water inside the fixed outline (a flow map, strokes kept whole) and twinkles the foam; spray (foam splats off the lip, downward) and mist (at the foot) are particles; the ground in front hides its foot |
 
-### Stroke and rendering standard
+**Provenance.** `VKC-VK-BEACH-TSUNAMI`: GPT Image 2.5 sunburst, quality high, through the OpenAI API
+(`Tools/openai_image`), `--background transparent`, $0.0577, 2026-12-13, first roll, kept. Its inputs, attached
+as pictures (the realm's rule: a settled look is fed as pictures, never words alone): the approved beach concept
+`VKC-VK-BEACH-A` and `Docs/Art/Realms/VanillaKingdom/ingame/sunset_beach_east_v0223.jpg`, a capture of v0.22.3's
+generated sea at Sunset Beach's east end. Its prompt is the sheet in `Tools/realm_art/vk_objects_prompts.json`;
+its row in `Docs/Art/Realms/VanillaKingdom/manifest.json`.
 
-- This sprite is roughly eight times taller than a character and must not inherit a
-  small prop's heavy outline. Outer contour target: thin blue-gray ink, visually about
-  **one third of the beach-prop outline weight** at final display size.
-- Internal water lines are finer and lower contrast than the silhouette. Use watercolor
-  value changes, not more strokes, to describe mass.
-- Foam is pale cream-white with cool blue shadow, never a detached white sticker halo.
-- Palette: deep base blue, turquoise midwater, pale cyan wash, cream foam, restrained
-  blue-gray ink. Avoid pure black.
-- Each frame preserves baseline, footprint, visual center, and similar total mass so the
-  animation does not jitter. Foam and curl motion change; placement does not.
-- No face, boat, character, land, sky, text, frame labels, dividers, or cast shadow.
+**Cutting.** `/opt/homebrew/bin/python3 Tools/realm_art/vk_tsunami.py [--sheet DIR]` takes the transparent sheet's
+own alpha, keeps the largest painted region (spray that does not touch the wave is dropped: the game throws its
+own), crops to the body's box (the face, the crest's top with specks ignored by a running median over 0.4 m, the
+base row, the end of the wash), resamples to 1024 px wide and writes the measures. `--sheet` draws the box and the
+silhouette on the sheet for review.
 
-### Reference picture
+**Rules a new picture keeps.** Faces left; a straight level base; no ground, sea or sky painted with it; its crest's
+top is the safe line, so nothing over it but spray the game controls; look C's palette (teal water, cream foam,
+apricot light, navy only in the deepest shadow; no outline, no pure white). Look at it in the game before keeping
+it (`res://Scenes/Hazard/TsunamiShots.tscn`, below).
 
-Repository reference: `Docs/Art/References/unity_beach_design_sheet.png`. The lower-center
-curling blue wave is the approved design ancestor. Preserve its friendly storybook curl,
-watercolor layering, foam language, and blue palette; remove its white sticker outline.
-
-### Reproduction prompt
-
-> Redraw the curling blue wave in the supplied Unity beach reference as four animation
-> frames arranged in a strict 2-column by 2-row sprite sheet. Reading order: swell,
-> curl rising, full crest, crest crashing forward. Every frame keeps the same ground
-> baseline, 2:1 wide-to-high silhouette, visual center, and similar mass; only foam and
-> curl motion change. Intended display per frame is 16x8 map cells (16 m × 8 m), 1024x512 px. Preserve
-> the hand-painted storybook watercolor style, pale foam, turquoise midwater, deep-blue
-> base, and restrained thin blue-gray ink. Because the wave is enormous, the outer
-> contour is one third the apparent weight of small beach-prop outlines, with finer
-> internal lines. Use a perfectly flat #ff00ff chroma-key background in all cells and
-> gutters. No heavy black outline, white sticker halo, text, labels, dividers, characters,
-> boats, land, sky, cast shadow, reflection, or watermark.
-
-### Build/import checklist
-
-1. Generate or paint the 2x2 source against the repository reference and prompt above.
-2. Inspect at the **final 1024x512 frame display size** (512x256 on a 1152 × 648 screen), not only at source resolution.
-3. Confirm equal frame regions, common baseline, no cell-boundary spill, and no magenta
-   inside the wave; convert the chroma key to alpha with soft matte + despill.
-4. Import without lossy compression. Keep filtering enabled for watercolor art; do not
-   enable pixel-art nearest-neighbor filtering.
-5. Slice by exact 2x2 regions in reading order and preview at 6 fps. Reject visible
-   position/scale jitter or a contour that becomes heavier than nearby tower linework.
-6. Keep `TsunamiHazard.Width/Height` derived from `Units` at 16x8 cells and preserve the
-   triangle hitbox; any future art-size change must update this table and code together.
+**Looking.** `open -g -n -W --stdout LOG --stderr LOG --env HOME=/scratch -a /Applications/Godot_mono.app --args
+--path "$PWD" --resolution 1152x648 res://Scenes/Hazard/TsunamiShots.tscn -- --out=/abs/dir [--perch] [--frames]`:
+the real Arena on Sunset Beach, the event fired at once, pictures of the calm, the warning, the wave arriving,
+mid-map, leaving and the whole map; `--perch` stands the fighter on the tower's ridge (above the line), `--frames`
+saves six moments of the wave a tenth of a second apart.
 
 ## Layered ground-hill autotile — base template (v0.6.15)
 

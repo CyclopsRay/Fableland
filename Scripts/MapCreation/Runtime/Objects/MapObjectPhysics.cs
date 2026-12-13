@@ -61,8 +61,9 @@ public static class MapObjectPhysics
         // Liquids.gdd: the map's liquids first, so that a behaviour that pours finds them.
         result.Liquids = MapLiquids.Build(document, physics, motion, fight, logTag);
 
-        foreach (MapLayerData layer in document.Layers)
+        for (int layerIndex = 0; layerIndex < document.Layers.Count; layerIndex++)
         {
+            MapLayerData layer = document.Layers[layerIndex];
             if (layer?.Objects == null || layer.Objects.Count == 0) continue;
             bool battlefield = layer.Role == MapLayerData.RoleBattlefield && layer.Collision;
             bool farSoft = layer.Role == MapLayerData.RoleFarview && layer.Collision && !layer.Loop;
@@ -70,8 +71,9 @@ public static class MapObjectPhysics
             if (!battlefield && !farSoft && !markers) continue;
 
             Dictionary<string, PlacedObject> index = ObjectPlacement.Index(layer);
-            foreach (PlacedObject o in layer.Objects)
+            for (int objectIndex = 0; objectIndex < layer.Objects.Count; objectIndex++)
             {
+                PlacedObject o = layer.Objects[objectIndex];
                 if (o == null || !ObjectKindRegistry.TryGet(o.Kind, out ObjectKind kind)) continue;   // reported by the art pass
                 bool moves = motion != null && ObjectPlacement.Moves(o, index);
                 if (kind.IsMarker)
@@ -85,6 +87,13 @@ public static class MapObjectPhysics
                 PlacedObject placed = o;
                 Func<double, ObjectFrame> pose = moves ? t => ObjectPlacement.FrameOf(placed, index, t) : null;
                 var ctx = new Ctx { Physics = physics, Hazards = hazards, SoftOnly = farSoft && !battlefield, Result = result, LogTag = logTag, Motion = motion, CollectingRoot = true };
+                // §7a: where each piece of the object is drawn (MapObjectArt's order), for the overlap rule
+                ctx.Z = MapObjectArt.HasScreen(o, kind) ? MapVisualBuilder.CloseviewZIndex : MapDrawRank.LayerZ(layer);
+                ctx.Layer = layerIndex;
+                ctx.Item = objectIndex;
+                ctx.DrawsColliders = kind.Art == null && !kind.IsAdapter;
+                ctx.Piece = 0;
+                ctx.Rank = MapObjectArt.DrawsRoot(o, kind) ? MapDrawRank.Of(ctx.Z, layerIndex, MapDrawRank.StretchObjects, objectIndex, 0) : MapDrawRank.None;
                 BuildColliders(ctx, o.Id, ObjectPlacement.LocalColliders(o, kind), frame, pose);
                 ctx.CollectingRoot = false;
                 ObjectGeometry geometry = ObjectKindRegistry.GeometryOf(kind);
@@ -111,8 +120,9 @@ public static class MapObjectPhysics
         MapLayerData field = MapDocumentQueries.Battlefield(document);
         if (field != null)
         {
-            float width = field.GridW * MapGrid.PixelsPerCell, floor = MapDocumentQueries.MainFloorY(document, field.GridH * MapGrid.PixelsPerCell);
-            foreach (MapEventRunner runner in MapEventRunner.For(document, width, floor, logTag))
+            float width = field.GridW * MapGrid.PixelsPerCell, height = field.GridH * MapGrid.PixelsPerCell;
+            float floor = MapDocumentQueries.MainFloorY(document, height);
+            foreach (MapEventRunner runner in MapEventRunner.For(document, width, floor, height, logTag))
             {
                 physics.AddChild(runner);
                 result.Events.Add(runner);
@@ -138,11 +148,18 @@ public static class MapObjectPhysics
         /// from its counter).</summary>
         public readonly List<(SampledCollider, CollisionShape2D)> RootShapes = new();
         public bool CollectingRoot;
+
+        /// <summary>§7a: the object's z band, layer and place in it; whether its parts are drawn from their colliders;
+        /// the depth-first count of its pieces so far; and the rank of the piece being built.</summary>
+        public int Z, Layer, Item, Piece;
+        public bool DrawsColliders;
+        public long Rank = MapDrawRank.None;
     }
 
     private static void BuildParts(Ctx ctx, string objectId, IReadOnlyList<PartGeometry> parts,
         ObjectFrame parentFrame, Func<double, ObjectFrame> parentPose, CopyMotion copy, string prefix)
     {
+        long parentRank = ctx.Rank;
         foreach (PartGeometry part in parts)
         {
             PartDef def = part.Def;
@@ -154,8 +171,14 @@ public static class MapObjectPhysics
             Func<double, ObjectFrame> pose = parentPose == null && m == null ? null
                 : t => ObjectPlacement.PartFrameAt(parentPose?.Invoke(t) ?? parentFrame, def, m, copy.At(m, t));
             if (ctx.Motion == null) pose = null;
+            // §7a: a part is drawn after its parent's picture, depth first (MapObjectArt.AddParts); one that draws
+            // nothing is seen as the picture it hangs from
+            ctx.Piece++;
+            bool draws = def.Art != null || (ctx.DrawsColliders && part.Colliders.Count > 0);
+            ctx.Rank = draws ? MapDrawRank.Of(ctx.Z, ctx.Layer, MapDrawRank.StretchObjects, ctx.Item, ctx.Piece) : parentRank;
             BuildColliders(ctx, objectId + "/" + def.Name, part.Colliders, frame, pose);
             BuildParts(ctx, objectId + "/" + def.Name, part.Parts, frame, pose, copy, path + "/");
+            ctx.Rank = parentRank;
         }
     }
 
@@ -206,7 +229,11 @@ public static class MapObjectPhysics
                     if (ctx.CollectingRoot) ctx.RootBuilt.Add((frame.Apply(world), solid));
                     break;
                 case ColliderRoles.OneWay:
-                    oneWay ??= Body(physics, name, "oneway", origin, rotation, Units.LayerPlatform, result, pose, motion);
+                    if (oneWay == null)
+                    {
+                        oneWay = Body(physics, name, "oneway", origin, rotation, Units.LayerPlatform, result, pose, motion);
+                        MapDrawRank.Stamp(oneWay, ctx.Rank);   // §7a: a one-way takes part in the overlap rule
+                    }
                     AddShapes(oneWay, specs, oneWay: true, local, ctx.CollectingRoot ? ctx.RootShapes : null, frame.Apply(world));
                     result.ShapeCount += specs.Count;
                     if (ctx.CollectingRoot) ctx.RootBuilt.Add((frame.Apply(world), oneWay));
@@ -222,12 +249,14 @@ public static class MapObjectPhysics
                     Name(volume, name, "soft" + softs++);
                     volume.Rotation = rotation;
                     Tag(volume, local);
+                    MapDrawRank.Stamp(volume, ctx.Rank);   // §7a: a volume takes part in the overlap rule
                     physics.AddChild(volume);
                     if (ctx.CollectingRoot) ctx.RootBuilt.Add((frame.Apply(world), volume));
                     if (pose != null)
                     {
                         motion.Add(volume, pose, mirror: false);
                         volume.MotionCarry = p => motion.VelocityAt(pose, p);   // what's inside rides along
+                        volume.MotionCarrier = pose;   // §7a: the volumes of one frame carry a body once
                     }
                     result.ShapeCount += specs.Count;
                     result.BodyCount++;

@@ -106,6 +106,9 @@ public partial class CollisionOverlay : Node2D
         /// <summary>The editor's tags of the collider it was built from ("rooftop,crabSafe"), or "".</summary>
         public string Tags { get; internal set; } = "";
         public bool OneWay { get; internal set; }
+        /// <summary>MapObjects.gdd §7a: the overlap rule leaves this collider out for the player now (a one-way under a
+        /// sail, a sea under a boat's deck). Drawn dashed, unfilled, in <see cref="LeftOutColor"/>.</summary>
+        public bool LeftOut { get; internal set; }
 
         internal Anchor Anchor;
         internal Transform2D Local = Transform2D.Identity;
@@ -183,6 +186,19 @@ public partial class CollisionOverlay : Node2D
     /// <summary>Lists made early, for a collider that arrived.</summary>
     public int EarlyLists { get; private set; }
 
+    /// <summary>The colour of a collider the overlap rule leaves out for the player now (MapObjects.gdd §7a): the overlay's
+    /// own, like a projectile's.</summary>
+    public static readonly Color LeftOutColor = new("FFFFFF");
+
+    /// <summary>How many blocks (bodies and volumes, not shapes) the overlap rule leaves out for the player now.</summary>
+    public int LeftOutCount { get; private set; }
+
+    // the owners the player's overlap rule left out at the last look (instance ids), to redraw only when they change
+    private readonly HashSet<ulong> _leftOut = new();
+    private readonly HashSet<ulong> _leftOutNow = new();
+    private bool _remark;
+    private readonly HashSet<ulong> _owners = new();
+
     /// <summary>Outline and fill as the editor's overlay draws them (GridView: 2 px, a 0.28 fill).</summary>
     public const float OutlinePx = 2f, FillAlpha = 0.28f;
     private const float FaintAlpha = 0.4f, TriggerFillAlpha = 0.10f;
@@ -240,6 +256,7 @@ public partial class CollisionOverlay : Node2D
             Refresh();
         }
         else Follow();
+        MarkLeftOut();
         // A stroke is sized for the eye: when the camera's zoom has changed by a fifth since the still
         // shapes were drawn (a scene's camera taking over, a realm's view), they are drawn again.
         float px = ScreenPx();
@@ -286,6 +303,39 @@ public partial class CollisionOverlay : Node2D
 
         Forget();
         Tally();
+        _remark = true;                 // a new list: mark it afresh at the next look
+    }
+
+    /// <summary>MapObjects.gdd §7a — what the overlap rule leaves out for the player now, read off its fighter
+    /// (<c>CharacterController.Overlap</c>): those colliders are marked, and drawn again only when the set changes.</summary>
+    private void MarkLeftOut()
+    {
+        _leftOutNow.Clear();
+        OverlapRule rule = CharacterController.LocalPlayer is { } player && IsInstanceValid(player) ? player.Overlap : null;
+        if (rule != null)
+        {
+            foreach (CollisionObject2D c in rule.OmittedPlatforms) _leftOutNow.Add(c.GetInstanceId());
+            foreach (SoftVolume v in rule.OmittedVolumes) _leftOutNow.Add(v.GetInstanceId());
+        }
+        if (!_remark && _leftOutNow.SetEquals(_leftOut)) return;
+        _remark = false;
+        _leftOut.Clear();
+        _leftOut.UnionWith(_leftOutNow);
+        bool still = false, moving = false;
+        _owners.Clear();
+        foreach (Entry e in _entries)
+        {
+            bool now = _leftOutNow.Count > 0 && e.Owner != null && IsInstanceValid(e.Owner) && _leftOutNow.Contains(e.Owner.GetInstanceId());
+            if (now) _owners.Add(e.Owner.GetInstanceId());
+            if (now == e.LeftOut) continue;
+            e.LeftOut = now;
+            if (e.Moves) moving = true;
+            else still = true;
+        }
+        if (still) QueueRedraw();
+        if (moving) _moving.QueueRedraw();
+        if (_owners.Count != LeftOutCount) _legend.QueueRedraw();
+        LeftOutCount = _owners.Count;
     }
 
     private void Touch(Node2D node, Viewport view)
@@ -714,6 +764,7 @@ public partial class CollisionOverlay : Node2D
         if (e.Kind == KindTrigger && e.Wide) fill.A = 0f;
         float width = OutlinePx * px;
         on.DrawSetTransformMatrix(e.Transform);
+        if (e.LeftOut && DrawLeftOut(on, e, width)) return true;
         switch (e.Form)
         {
             case "rect":
@@ -752,6 +803,35 @@ public partial class CollisionOverlay : Node2D
         return true;
     }
 
+    /// <summary>A collider the overlap rule leaves out for the player: its outline dashed in <see cref="LeftOutColor"/>,
+    /// no fill — there, and not the player's now. False for a form drawn as usual (a boundary, a ray).</summary>
+    private static bool DrawLeftOut(CanvasItem on, Entry e, float width)
+    {
+        float dash = width * 4f;
+        void Dashed(Vector2 a, Vector2 b) => on.DrawDashedLine(a, b, LeftOutColor, width * 1.5f, dash);
+        switch (e.Form)
+        {
+            case "segment":
+                Dashed(e.A, e.B);
+                return true;
+            case "rect":
+            {
+                Vector2 h = e.A * 0.5f;
+                Vector2[] c = { new(-h.X, -h.Y), new(h.X, -h.Y), new(h.X, h.Y), new(-h.X, h.Y) };
+                for (int i = 0; i < 4; i++) Dashed(c[i], c[(i + 1) % 4]);
+                return true;
+            }
+            case "circle":
+                for (int i = 0; i < 24; i += 2)
+                    on.DrawArc(Vector2.Zero, e.Radius, Mathf.Tau * i / 24f, Mathf.Tau * (i + 1) / 24f, 4, LeftOutColor, width * 1.5f);
+                return true;
+            default:
+                if (e.Closed is not { Length: >= 2 }) return false;
+                for (int i = 1; i < e.Closed.Length; i++) Dashed(e.Closed[i - 1], e.Closed[i]);
+                return true;
+        }
+    }
+
     /// <summary>The legend: the kinds on show, each with its colour and how many. Bottom right, clear of the
     /// HUD's cluster (bottom left), the mission's lines (top) and the DBG buttons (right, middle).</summary>
     private void DrawLegend()
@@ -769,6 +849,13 @@ public partial class CollisionOverlay : Node2D
             if (count == 0) continue;
             string text = $"{def.Id}  {count}";
             rows.Add((def, text));
+            width = Mathf.Max(width, Swatch + 5f + font.GetStringSize(text, HorizontalAlignment.Left, -1, Size).X);
+        }
+        if (LeftOutCount > 0)
+        {
+            // MapObjects.gdd §7a: a block drawn in front decides; the one it covers is left out for you now
+            string text = $"left out for you  {LeftOutCount}";
+            rows.Add((new KindDef("leftOut", "the overlap rule", LeftOutColor), text));
             width = Mathf.Max(width, Swatch + 5f + font.GetStringSize(text, HorizontalAlignment.Left, -1, Size).X);
         }
         var size = new Vector2(width + Pad * 2f, Row * (rows.Count + 1) + Pad * 2f - 2f);

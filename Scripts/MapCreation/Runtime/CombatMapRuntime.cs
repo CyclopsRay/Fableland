@@ -37,8 +37,9 @@ public static class CombatMapRuntime
 
         result.ParallaxLayers.AddRange(MapVisualBuilder.Build(document, visuals, LogTag, result.Motion));
 
-        foreach (MapLayerData layer in document.Layers)
+        for (int layerIndex = 0; layerIndex < document.Layers.Count; layerIndex++)
         {
+            MapLayerData layer = document.Layers[layerIndex];
             // Map combat markers and physics live only on the Battlefield.
             if (layer == null || layer.Role != MapLayerData.RoleBattlefield) continue;
 
@@ -46,10 +47,13 @@ public static class CombatMapRuntime
             result.HeightPx = layer.GridH * MapGrid.PixelsPerCell;
             if (layer.Tiles == null) continue;
 
-            foreach (PlacedTile tile in layer.Tiles)
+            for (int tileIndex = 0; tileIndex < layer.Tiles.Count; tileIndex++)
             {
+                PlacedTile tile = layer.Tiles[tileIndex];
                 if (tile == null || !TileRegistry.TryGet(tile.DefId, out TileDef def) || def.Category == TileCategory.Rule)
                     continue;   // unknown ids were already reported by the visual pass
+                // MapObjects.gdd §7a: where its picture stands, for the overlap rule (one-ways and volumes take part)
+                long rank = MapDrawRank.OfTile(layer, layerIndex, tileIndex);
 
                 // Anchor cell plus sub-cell nudge (GDD §2.3) — the same origin the art uses,
                 // so a nudged platform is stood on exactly where it is drawn.
@@ -78,11 +82,12 @@ public static class CombatMapRuntime
                         CreateStaticCollider(physics, "Ground", origin, MapCollision.BuildSpecs(def, tile.FlipX), Units.LayerGround, false);
                         break;
                     case TileCategory.Platform:
-                        CreateStaticCollider(physics, "Platform", origin, MapCollision.BuildSpecs(def, tile.FlipX), Units.LayerPlatform, true);
+                        MapDrawRank.Stamp(CreateStaticCollider(physics, "Platform", origin, MapCollision.BuildSpecs(def, tile.FlipX), Units.LayerPlatform, true), rank);
                         break;
                     case TileCategory.SoftVolume:
                         SoftVolume volume = MapCollision.CreateSoftVolume(def, tile.FlipX, origin,
                             MapCollision.BuildSpecs(def, tile.FlipX), LogTag);
+                        MapDrawRank.Stamp(volume, rank);
                         if (volume != null) physics.AddChild(volume);
                         break;
                     // Hazards are planned per layer below so touching pool tiles can merge.
@@ -92,6 +97,14 @@ public static class CombatMapRuntime
             if (hazards == null) continue;
             foreach (MapHazardPlacement placement in MapHazardFactory.Plan(layer.Tiles))
             {
+                // An event-trigger tile (the tsunami's, Gameplay.gdd §A.6.1) is a trigger for the arena's storm, built
+                // as the Playtest builds it; it joins the arena's environment by itself.
+                if (MapHazardFactory.IsEventTrigger(placement.Def))
+                {
+                    TsunamiTrigger trigger = TsunamiTriggers.ForTile(placement, document, result.WidthPx, result.HeightPx, LogTag);
+                    if (trigger != null) hazards.AddChild(trigger);
+                    continue;
+                }
                 Hazard hazard = MapHazardFactory.Create(placement, LogTag);
                 if (hazard != null) hazards.AddChild(hazard);
             }
@@ -102,16 +115,19 @@ public static class CombatMapRuntime
         // behind the battlefield, a bank of cloud you can enter. The editor Playtest has always
         // built these; until v0.10.9 the arena did not, so they worked under ▶ Play and
         // vanished in a real run.
-        foreach (MapLayerData layer in document.Layers)
+        for (int layerIndex = 0; layerIndex < document.Layers.Count; layerIndex++)
         {
+            MapLayerData layer = document.Layers[layerIndex];
             if (layer?.Tiles == null || layer.Role != MapLayerData.RoleFarview || !layer.Collision || layer.Loop) continue;
-            foreach (PlacedTile tile in layer.Tiles)
+            for (int tileIndex = 0; tileIndex < layer.Tiles.Count; tileIndex++)
             {
+                PlacedTile tile = layer.Tiles[tileIndex];
                 if (tile == null || !TileRegistry.TryGet(tile.DefId, out TileDef def) ||
                     def.Category != TileCategory.SoftVolume) continue;
                 (float farX, float farY) = TilePlacement.Origin(tile, def);
                 SoftVolume volume = MapCollision.CreateSoftVolume(def, tile.FlipX, new Vector2(farX, farY),
                     MapCollision.BuildSpecs(def, tile.FlipX), LogTag);
+                MapDrawRank.Stamp(volume, MapDrawRank.OfTile(layer, layerIndex, tileIndex));
                 if (volume != null) physics.AddChild(volume);
             }
         }
@@ -133,15 +149,16 @@ public static class CombatMapRuntime
         return result;
     }
 
-    private static void CreateStaticCollider(Node2D parent, string name, Vector2 origin,
+    private static StaticBody2D CreateStaticCollider(Node2D parent, string name, Vector2 origin,
         IReadOnlyList<MapCollisionSpec> specs, int layer, bool oneWay)
     {
-        if (specs.Count == 0) return;
+        if (specs.Count == 0) return null;
         var body = new StaticBody2D { Name = name, Position = origin, CollisionMask = 0 };
         body.SetCollisionLayerValue(layer, true);
         parent.AddChild(body);
         foreach (MapCollisionSpec spec in specs)
             body.AddChild(new CollisionShape2D { Shape = spec.Shape, Position = spec.Position, OneWayCollision = oneWay });
+        return body;
     }
 }
 

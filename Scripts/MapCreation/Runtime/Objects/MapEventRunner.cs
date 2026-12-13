@@ -2,16 +2,19 @@ namespace Fableland.MapCreation.Runtime;
 
 using System.Collections.Generic;
 using Godot;
+using Fableland.Data;
 using Fableland.MapCreation.Data;
 
 /// <summary>
 /// MapObjects.gdd §9 — a map's rules, run in the Playtest and the arena alike. Today: `tsunami`,
 /// fired by the CALM trigger (no protagonist took damage for `CalmSeconds`) or the LINGER trigger
-/// (a protagonist stayed inside `LingerZone` — metres from the west edge — for `LingerSeconds`),
-/// from the east, its top `SafeAboveM` metres above the main floor (below that line is hit), then
-/// quiet for `CooldownSec` after the storm has passed. The existing storm sequence and
-/// <see cref="TsunamiHazard"/> do the rest: the runner arms a <see cref="TsunamiTrigger"/> nobody can
-/// walk into and fires it (<see cref="TsunamiTrigger.Fire"/>) through the arena's
+/// (a protagonist stayed inside `LingerZone` — metres from the west edge — for `LingerSeconds`).
+/// Its wave comes from the event's `From` side (east or west) and crosses the whole map, its top
+/// `SafeAboveM` metres above the main floor (below that line is hit), and the event is quiet for
+/// `CooldownSec` after the wave has been freed (both from <c>Hazards/Tsunami.json</c> when the event
+/// names none). The existing storm sequence and <see cref="TsunamiHazard"/> do the rest: the runner
+/// arms a <see cref="TsunamiTrigger"/> nobody can walk into, carrying the event's
+/// <see cref="TsunamiCourse"/>, and fires it (<see cref="TsunamiTrigger.Fire"/>) through the arena's
 /// <see cref="ArenaEnvironmentController"/> (group `arena_environment`).
 /// </summary>
 public partial class MapEventRunner : Node
@@ -19,9 +22,10 @@ public partial class MapEventRunner : Node
     private const string TsunamiScenePath = "res://Scenes/TsunamiHazard.tscn";
 
     private readonly MapEventData _event;
-    private readonly float _widthPx, _floorY;
+    private readonly TsunamiCourse _course;
     private TsunamiTrigger _trigger;
-    private double _calm, _linger, _cooldown;
+    private ArenaEnvironmentController _env;
+    private double _calm, _linger;
     private readonly Dictionary<ulong, float> _hp = new();
 
     /// <summary>How many times it has fired (checks).</summary>
@@ -30,11 +34,22 @@ public partial class MapEventRunner : Node
     /// <summary>Seconds since a protagonist last took damage.</summary>
     public double Calm => _calm;
 
-    public MapEventRunner(MapEventData e, float widthPx, float floorY)
+    /// <summary>Where its wave runs.</summary>
+    public TsunamiCourse Course => _course;
+
+    /// <summary>Its unreachable trigger (null until it has found the arena).</summary>
+    public TsunamiTrigger Trigger => _trigger;
+
+    /// <summary>Its quiet time after its wave has been freed: the event's own, else the file's.</summary>
+    public float CooldownSec => _event.CooldownSec ?? TsunamiNumbers.Load().Event.CooldownSec;
+
+    /// <summary>True while it is quiet after a wave (the storm's own phases included).</summary>
+    public bool Quiet => _trigger == null || !_trigger.Armed || (_env != null && _env.SinceLastWave < CooldownSec);
+
+    public MapEventRunner(MapEventData e, float widthPx, float floorY, float bottomY)
     {
         _event = e;
-        _widthPx = widthPx;
-        _floorY = floorY;
+        _course = TsunamiCourse.From(e.From, 0f, widthPx, floorY, e.SafeAboveM, bottomY);
         Name = "MapEvent_" + e.Type;
     }
 
@@ -50,21 +65,14 @@ public partial class MapEventRunner : Node
         PackedScene wave = ResourceLoader.Load<PackedScene>(TsunamiScenePath);
         if (wave == null) { GD.PushError("[MapEventRunner] the tsunami scene does not load."); return; }
 
-        // The wave's height decides what it hits: its top on the safe line.
-        float waveH = Units.Px(8f);
-        // The probe is freed whatever it is: the tsunami is an Area2D, not a Hazard, and a probe freed
-        // only as a Hazard was leaked once a fight on every map with this event (Sunset Beach).
-        Node probe = wave.Instantiate();
-        if (probe is Hazard hazard) waveH = hazard.BoxSize.Y;
-        probe?.Free();
-        float safeY = _floorY - Units.Px(_event.SafeAboveM ?? 9f);
+        _env = env;
         _trigger = new TsunamiTrigger
         {
             Name = "CalmTsunamiTrigger",
             TsunamiScene = wave,
             BoxSize = new Vector2(1f, 1f),
             Position = new Vector2(-Units.Px(100f), -Units.Px(100f)),   // out of every body's reach
-            SpawnPosition = new Vector2(_widthPx + Units.Px(8f), safeY + waveH * 0.5f),
+            Course = _course,
         };
         AddChild(_trigger);
         env.RegisterTsunamiTrigger(_trigger);
@@ -73,8 +81,7 @@ public partial class MapEventRunner : Node
     public override void _PhysicsProcess(double delta)
     {
         if (_trigger == null || !IsInstanceValid(_trigger)) return;
-        if (!_trigger.Armed) { _cooldown = _event.CooldownSec ?? 20f; _calm = 0; _linger = 0; return; }   // storm under way
-        if (_cooldown > 0) { _cooldown -= delta; return; }
+        if (Quiet) { _calm = 0; _linger = 0; _hp.Clear(); return; }   // a storm under way, or quiet after its wave
 
         bool hurt = false, lingering = false;
         float[] zone = _event.Trigger?.LingerZone;
@@ -106,7 +113,7 @@ public partial class MapEventRunner : Node
     }
 
     /// <summary>The runners a map's events need (§9). Unknown types are reported and skipped.</summary>
-    public static List<MapEventRunner> For(MapDocument doc, float widthPx, float floorY, string logTag)
+    public static List<MapEventRunner> For(MapDocument doc, float widthPx, float floorY, float bottomY, string logTag)
     {
         var runners = new List<MapEventRunner>();
         if (doc?.Events == null) return runners;
@@ -117,7 +124,7 @@ public partial class MapEventRunner : Node
                 GD.PushWarning($"[{logTag}] unknown map event '{e?.Type}'; skipped.");
                 continue;
             }
-            runners.Add(new MapEventRunner(e, widthPx, floorY));
+            runners.Add(new MapEventRunner(e, widthPx, floorY, bottomY));
         }
         return runners;
     }

@@ -2,6 +2,13 @@
 
 Part of the `fableland-feedback-vfx-audio` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A colour to be restored is read when it is taken over — a caveat (v0.22.7, the `tsunami` agent of the `game-start` session: the storm's sky)
+
+- **Read a colour you will restore when you take it over, not
+  in `_Ready`.** Symptom: the storm faded from the Arena scene's navy and restored navy over the map's pink canvas.
+  Children are ready before their parent, and `GameManager` paints the map's canvas in its own `_Ready`. Rule: capture
+  the authored colours at the storm's rise. Why: a restore is only as right as the moment it was read.
+
 ### The haunted plants' painted look — six caveats (v0.17.20, the `kh-art` session: three growth stages, Rika's growth between them, both in the game)
 
 > Part of a mixed section: the rest of its caveats are in `fableland-map-editor-objects`, `fableland-realm-art`.

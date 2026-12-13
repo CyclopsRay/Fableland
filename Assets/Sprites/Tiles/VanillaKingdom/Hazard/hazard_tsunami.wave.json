@@ -1,0 +1,199 @@
+{
+  "_about": "The tsunami's picture, measured (Tools/realm_art/vk_tsunami.py; Gameplay.gdd §A.6.1). The picture's face is on its LEFT: the game flips it for a wave that runs east. The game draws it over the wave's box above the floor (front to back, safe line to floor); top is the silhouette's top edge as shares of that box (u from the face, v from the crest), which the game closes along the base and down to the map's bottom edge: the hitbox. lip and crest place the spray.",
+  "picture": "hazard_tsunami.png",
+  "faces": "left",
+  "sizePx": [
+    1024,
+    504
+  ],
+  "top": [
+    [
+      0.0,
+      0.2703
+    ],
+    [
+      0.0229,
+      0.2169
+    ],
+    [
+      0.0337,
+      0.1265
+    ],
+    [
+      0.0754,
+      0.1102
+    ],
+    [
+      0.0834,
+      0.036
+    ],
+    [
+      0.1423,
+      0.0476
+    ],
+    [
+      0.1623,
+      0.0162
+    ],
+    [
+      0.2029,
+      0.0267
+    ],
+    [
+      0.2303,
+      0.0116
+    ],
+    [
+      0.2749,
+      0.0197
+    ],
+    [
+      0.2754,
+      0.0
+    ],
+    [
+      0.288,
+      0.0151
+    ],
+    [
+      0.312,
+      0.0104
+    ],
+    [
+      0.3303,
+      0.0522
+    ],
+    [
+      0.38,
+      0.0916
+    ],
+    [
+      0.3823,
+      0.1114
+    ],
+    [
+      0.432,
+      0.145
+    ],
+    [
+      0.4537,
+      0.1926
+    ],
+    [
+      0.4543,
+      0.2169
+    ],
+    [
+      0.4731,
+      0.239
+    ],
+    [
+      0.4737,
+      0.2645
+    ],
+    [
+      0.4926,
+      0.2912
+    ],
+    [
+      0.5,
+      0.3469
+    ],
+    [
+      0.5194,
+      0.3654
+    ],
+    [
+      0.5583,
+      0.4896
+    ],
+    [
+      0.6457,
+      0.6021
+    ],
+    [
+      0.6589,
+      0.6473
+    ],
+    [
+      0.7343,
+      0.6763
+    ],
+    [
+      0.7383,
+      0.6995
+    ],
+    [
+      0.7686,
+      0.7239
+    ],
+    [
+      0.7766,
+      0.7622
+    ],
+    [
+      0.7966,
+      0.7703
+    ],
+    [
+      0.8326,
+      0.8283
+    ],
+    [
+      0.8566,
+      0.8271
+    ],
+    [
+      0.9,
+      0.8724
+    ],
+    [
+      0.928,
+      0.8631
+    ],
+    [
+      0.9297,
+      0.891
+    ],
+    [
+      0.9531,
+      0.9037
+    ],
+    [
+      0.9566,
+      0.9374
+    ],
+    [
+      1.0,
+      0.9884
+    ]
+  ],
+  "lip": [
+    0.0,
+    0.2703
+  ],
+  "crest": [
+    0.2754,
+    0.0
+  ],
+  "foamShare": 0.456,
+  "provenance": {
+    "sheet": "VKC-VK-BEACH-TSUNAMI",
+    "boxInSheet": [
+      25,
+      48,
+      1776,
+      910
+    ],
+    "scale": 0.5848,
+    "input": [
+      "VKC-VK-BEACH-A",
+      "Docs/Art/Realms/VanillaKingdom/ingame/sunset_beach_east_v0223.jpg"
+    ],
+    "model": "GPT Image 2.5 Sunburst",
+    "time": "2026-12-13 23:56",
+    "usd": 0.0577,
+    "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. One giant breaking sea wave, a tsunami, seen exactly side-on like a stage flat in a side-view game, copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. The wave travels to the LEFT. Its front is a tall steep wall of water on the left side of the picture, turquoise and teal like the sea in the attached pictures, deeper blue-green low in its body, pale aqua near the top where the light comes through. At the top its crest curls over toward the left and breaks forward into a thick tumbling mass of cream foam, with warm apricot and pink evening light on the top of the crest. Behind the crest, toward the right, the back of the wave slopes down into a long rushing wash of churning foamy water that trails away to the right, low along the base, lower and thinner toward the right. A little spray flies forward off the front of the crest. The bottom of the whole wave is one straight level base line along the bottom of the picture, with no ground, no sand, no sea and no water painted under it. The wave fills the picture: the top of its crest is close to the top edge, its front is close to the left edge, and its wash thins out just before the right edge, with a narrow margin of green all around. The water is painted with the same opaque chalky gouache strokes, stippled dry-brush texture and cream foam as the surf breaking on the rocks at the bottom right of the attached concept. No boats, no people, no rocks, no beach, no sky, no sun. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+    "pipeline": "Tools/realm_art/vk_tsunami.py"
+  }
+}

@@ -222,7 +222,8 @@ sub-realm (v0.12.21): the real patch, the camera and the window, the recast from
 - **Code that assumes the arena is the map's rectangle:** camera limits, fall and kill planes,
   spawner bounds, hazards' `DespawnX`, foe leashes. Grep for `Limit`, `DespawnX`, bounds and
   fall death. *Audited v0.12.21:* the camera's limits are the view's (§6); there is no fall or
-  kill plane in game code; the tsunami's `DespawnX` lives in the main realm; a Tab switch copies
+  kill plane in game code; the tsunami's `DespawnX` lives in the main realm (since 2026-12-13 it has none: it is
+  freed beyond its course's far edge, in the main realm's coordinates); a Tab switch copies
   the old camera's limits, so a switch inside a realm keeps the space's. **Found and fixed:** a
   respawn (debug lives) moves a member out of the space by teleport. The instance now lets such
   a body go where it is instead of projecting it out of the border (KNOWLEDGE v0.12.21).

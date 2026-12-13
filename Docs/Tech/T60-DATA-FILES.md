@@ -53,6 +53,7 @@ Data/
 │   │                                · HauntedBush · HauntedBriar · HauntedGreatVine (2026-12-13; the vine's family by height, §5.2a: each
 │   │                                `basedOn` the vine's, read through its type; a vine's length decides which file it reads)
 │   ├── Liquids/                     Lava (v0.17.29; `Liquids.gdd` §3: sim · flood · still · look; a second liquid is a second file) · Water · Swamp · Acid (v0.20.1)
+│   ├── Hazards/                     Tsunami (2026-12-13; `Gameplay.gdd` §A.6.1: wave · event · storm; `TsunamiNumbers`, `BalanceRegistry.Hazards`)
 │   ├── Protagonists/                Pomegraknight · Pixolotl · Cleopastar · PumpKing · SifuPangda
 │   ├── Bosses/                      PumpKing (= the protagonist's file, patched) · the twelve zone-6 bosses
 │   └── Foes/                        Crab · Seagull

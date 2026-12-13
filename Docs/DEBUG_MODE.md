@@ -298,6 +298,11 @@ outlined in Segments mode).
   looking at none, its node switched off, an area that neither watches nor can be watched) — a cloud
   that let go, a pool not yet formed. Drawn faint (40 %), not filled. Still on the list.
 - **Put away**: off AND hidden — a pooled bubble waiting at the map's origin. Not listed, not drawn.
+- **Left out for you** (2026-12-14, the overlap rule, `MapObjects.gdd` §7a): a collider the rule leaves out for the
+  player's own fighter now — the windmill's balcony while a sail holds them, the sea while they stand on a boat's
+  deck — is drawn as a dashed white outline (`CollisionOverlay.LeftOutColor`), unfilled, and the legend adds a row
+  "left out for you  N". Read off the fighter (`CharacterController.Overlap`) every frame; the shapes are drawn again
+  only when the set changes. *(The overlap agent's; the owner's to change.)*
 
 ### 13.4 How it works, and what it costs
 

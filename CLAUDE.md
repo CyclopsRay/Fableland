@@ -61,7 +61,11 @@ live in `Migration.md` (see §0 for the delivered prototype).
   the move-feel check, `res://Scenes/Dev/MoveFeelCheck.tscn`; for the seagull, its spawn heights or
   `BaseFoe.FieldBounds` also the seagull check, `res://Scenes/Foes/SeagullCheck.tscn`; for a foe's variety (`variety` in
   `Data/Balance/Foes`, `BaseFoe.Vary`, the spawner) also the foe variety check, `res://Scenes/Foes/FoeVarietyCheck.tscn`;
-  for the DBG collision overlay,
+  for the tsunami (`Scripts/Hazard/Tsunami*`, `MapEventRunner`, `ArenaEnvironmentController`'s storm,
+  `Data/Balance/Hazards/Tsunami.json`, the wave's picture, `WaterFx`'s `surge`) also the tsunami check,
+  `res://Scenes/Hazard/TsunamiCheck.tscn`; for the overlap rule (`OverlapRule`, `MapDrawRank`, a soft volume's carry, a
+  moving object's colliders, the windmill, the harbour's boats) also the overlap check,
+  `res://Scenes/Dev/OverlapRuleCheck.tscn`; for the DBG collision overlay,
   the collider colours' table or how a map's colliders are built or tagged also the overlay check,
   `res://Scenes/Dev/CollisionOverlayCheck.tscn`; for the practice list or a shipped practice battle (`Data/Practice`)
   the testing check again; for the map editor's Playtest, its statistics window (`Scripts/UI/DamageStats`) or the

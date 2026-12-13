@@ -453,6 +453,17 @@
    "kept": null,
    "what": "Ground material: ground.vk_terrace — whitewashed retaining wall under a pale limestone coping (H2, plazas), two slabs on green",
    "prompt": "Material sheet for the ground of a 2D side-view platform game, on one perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, no glow, no halo, no shadow, no frame. Two long horizontal slabs of the same terrace stonework, one above the other with a wide gap of green between them, painted exactly like the terrace walls in the attached picture: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun, no outlines. Each slab is seen exactly side-on as a flat cross-section — its top surface is not visible — and each runs off both the left and the right edge of the image. Each slab's top edge is one perfectly straight, level horizontal line. Its top band is a coping of pale cream limestone, the lightest thing in the slab, with a thin shadow line under its lip; below it a whitewashed retaining wall of plaster over stone in soft warm creams, a few short dry dashes of masonry showing through; its bottom edge is a ragged line of rough stone footing. The paint has the same density from left to right, so a slab could repeat sideways. No plants, no doors, no windows, no objects, nothing above or between the slabs. No text, no lettering, no numbers, no labels, no watermark, no border."
+  },
+  "VKC-VK-BEACH-TSUNAMI": {
+   "kind": "components",
+   "aspect": "16:9",
+   "input": [
+    "VKC-VK-BEACH-A",
+    "Docs/Art/Realms/VanillaKingdom/ingame/sunset_beach_east_v0223.jpg"
+   ],
+   "kept": true,
+   "what": "The tsunami (Gameplay.gdd §A.6.1): one breaking wave side-on, travelling left — a tall face, a curling foaming crest, a wash trailing behind it — free sheet, from the beach concept and a capture of the game's generated sea (v0.22.3). Cut by Tools/realm_art/vk_tsunami.py.",
+   "prompt": "{green_first} One giant breaking sea wave, a tsunami, seen exactly side-on like a stage flat in a side-view game, {free} The wave travels to the LEFT. Its front is a tall steep wall of water on the left side of the picture, turquoise and teal like the sea in the attached pictures, deeper blue-green low in its body, pale aqua near the top where the light comes through. At the top its crest curls over toward the left and breaks forward into a thick tumbling mass of cream foam, with warm apricot and pink evening light on the top of the crest. Behind the crest, toward the right, the back of the wave slopes down into a long rushing wash of churning foamy water that trails away to the right, low along the base, lower and thinner toward the right. A little spray flies forward off the front of the crest. The bottom of the whole wave is one straight level base line along the bottom of the picture, with no ground, no sand, no sea and no water painted under it. The wave fills the picture: the top of its crest is close to the top edge, its front is close to the left edge, and its wash thins out just before the right edge, with a narrow margin of green all around. The water is painted with the same opaque chalky gouache strokes, stippled dry-brush texture and cream foam as the surf breaking on the rocks at the bottom right of the attached concept. No boats, no people, no rocks, no beach, no sky, no sun. {green_last} {tail}"
   }
  }
 }

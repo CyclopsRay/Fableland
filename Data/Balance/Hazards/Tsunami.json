@@ -1,0 +1,42 @@
+{
+  "_about": "The tsunami (Gameplay.gdd §A.6.1, MapObjects.gdd §9): a wall of water that comes in from one side of the map and crosses all of it, hitting every body under the map's safe line once. Read through TsunamiNumbers by TsunamiHazard (wave), MapEventRunner and the trigger tiles (event) and ArenaEnvironmentController (storm). Its picture and its silhouette belong to the art (Assets/Sprites/Tiles/VanillaKingdom/Hazard/hazard_tsunami.wave.json): only its length here is a size, its height is the map's safe line.",
+  "id": "Tsunami",
+  "kind": "hazard",
+  "wave": {
+    "_about": "The wave. lengthM is how long it is along its run, face to the end of its wash; its height is the safe line (the map event's SafeAboveM above the main floor, else event.safeAboveM), and under the floor it reaches the map's bottom edge, so a swimmer in the sea is hit as well. It starts with its face startBeyondM beyond the edge it comes from and is freed once its wash is freeBeyondM beyond the far edge, whatever the map's width. Each body it touches is hit once: damageShare of its max HP, noControlSec without control, and a shove along the run (rising shoveRiseDeg) that carries it about shoveM before its own knockback friction stops it.",
+    "lengthM": 16,
+    "_lengthNote": "Gameplay.gdd §A.6.1's art envelope was 16 x 8 m; the length is kept, the height became the safe line (mine, 2026-12-13; the owner's to change)",
+    "speedMps": 15,
+    "startBeyondM": 2,
+    "freeBeyondM": 2,
+    "_beyondNote": "mine, 2026-12-13: the face just out of sight when it starts and the wash just out of sight when it is freed (until v0.22.3 it started 8 m beyond the east edge and was freed at a fixed x of -9.375 m)",
+    "damageShare": 0.35,
+    "noControlSec": 1,
+    "shoveM": 15,
+    "shoveRiseDeg": 8.5,
+    "_shoveRiseNote": "the slight lift the shove always had: (-1, -0.15) normalised is 8.5 degrees above the run"
+  },
+  "event": {
+    "_about": "What a tsunami takes when nothing names it: a map's event without SafeAboveM or CooldownSec, and a 1 x 1 trigger tile on a map with no event. safeAboveM is the safe line above the main floor (the wave's top: a body standing above it is not hit); cooldownSec is a map event's quiet time after its wave is freed, before its calm or linger count starts again.",
+    "safeAboveM": 9,
+    "_safeNote": "the map event's documented default (MapObjects.gdd §9, Sunset Beach's own 9: the lifeguard tower's roof at 9.5 m is safe)",
+    "cooldownSec": 20
+  },
+  "storm": {
+    "_about": "The storm around the wave (Gameplay.gdd §A.6.1), run by the arena's environment controller in the arena and in the editor's Playtest. Warning: for warningSec the sky fades to skyColor and the map to worldTint, the camera's rumble ramps over shakeRampSec (counted from the warning's start, so it may go on ramping after the wave has come) to shakeTrauma, and the visual wind rises to windVisualShare; no physical wind. Sweep: the wave crosses, and every fighter and foe gets a windPulseMps push along the wave's run every windPulseIntervalSec. Recovery: once the wave is freed the sky and the map go back to how they were over restoreSec; then no trigger can start it again for cooldownSec. Ambient gusts (visual only) come every gustMinSec to gustMaxSec and last gustSec at gustVisualShare.",
+    "warningSec": 2,
+    "shakeRampSec": 3,
+    "restoreSec": 2,
+    "cooldownSec": 4,
+    "windPulseMps": 6,
+    "windPulseIntervalSec": 0.2,
+    "shakeTrauma": 0.75,
+    "skyColor": "#595959",
+    "worldTint": "#68727C",
+    "windVisualShare": 1,
+    "gustMinSec": 3,
+    "gustMaxSec": 6,
+    "gustSec": 0.7,
+    "gustVisualShare": 0.18
+  }
+}

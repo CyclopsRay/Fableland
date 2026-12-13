@@ -374,6 +374,10 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	// and what they add up to: resistance, buoyancy, carry.
 	private readonly SoftVolumeSet _softVolumes = new();
 	protected const string SoftVolumeFlowSource = "softvolume.flow";
+	// MapObjects.gdd §7a: where a moving block and another meet at this body, the one drawn in front decides.
+	private readonly OverlapRule _overlap = new();
+	/// <summary>The overlap rule as this body feels it now: what is left out for it (checks, the DBG overlay).</summary>
+	public OverlapRule Overlap => _overlap;
 	// Where the top of this body's own collision shape is, relative to its origin: its head.
 	private Vector2 _crownOffset = new(0f, -Units.PlayerHeightPx * 0.5f);
 	private Vector2 _intentVel;        // self-directed velocity (input/gravity/jump/field)
@@ -989,6 +993,9 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		// Soft volumes: forget any that were freed, then let their currents carry the body.
 		// Refreshed every tick (not on enter/exit) so a respawn inside a current keeps it.
 		_softVolumes.Prune();
+		// Where a moving block and another meet at the body, the one drawn in front decides (MapObjects.gdd §7a):
+		// before the carry, the swimming and the move read what the body is in and on.
+		_overlap.Tick(this, _softVolumes, (float)delta);
 		Vector2 softFlow = _softVolumes.FlowAt(GlobalPosition);   // a moving volume carries by where the body is
 		if (softFlow != Vector2.Zero && !_dead) SetContinuousExternalVelocity(SoftVolumeFlowSource, softFlow);
 		else ClearContinuousExternalVelocity(SoftVolumeFlowSource);
@@ -1203,6 +1210,7 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	{
 		bool wasInside = _softVolumes.InMedium;
 		_softVolumes.Enter(v);
+		_overlap.Admit(this, _softVolumes, v);   // left out from its first moment (MapObjects.gdd §7a)
 		// One cue for going into "a medium", not one per tile of it.
 		if (!wasInside && _softVolumes.InMedium) SoftVolume.RaiseCrossing(this, v, entered: true);
 		// Cancel any in-progress platform drop so we don't leave the mask off.

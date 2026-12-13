@@ -96,6 +96,10 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     // Every volume this foe overlaps, and what they add up to (same contract as the player).
     private readonly SoftVolumeSet _softVolumes = new();
     private const string SoftVolumeFlowSource = "softvolume.flow";
+    // MapObjects.gdd §7a: where a moving block and another meet at this body, the one drawn in front decides.
+    private readonly OverlapRule _overlap = new();
+    /// <summary>The overlap rule as this foe feels it now: what is left out for it (checks, the DBG overlay).</summary>
+    public OverlapRule Overlap => _overlap;
     /// <summary>False for a foe the map does not touch (the soul, KingdomOfHorror.gdd §4: no terrain):
     /// no soft volume carries or slows it and no map hazard ticks on it. Attacks still land.</summary>
     public virtual bool FeelsTheMap => true;
@@ -105,6 +109,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
         if (!FeelsTheMap) return;
         bool wasInside = _softVolumes.InMedium;
         _softVolumes.Enter(v);
+        _overlap.Admit(this, _softVolumes, v);   // left out from its first moment (MapObjects.gdd §7a)
         if (!wasInside && _softVolumes.InMedium) SoftVolume.RaiseCrossing(this, v, entered: true);
     }
 
@@ -658,6 +663,7 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     private void Integrate(float dt)
     {
         _softVolumes.Prune();
+        _overlap.Tick(this, _softVolumes, dt);   // the one drawn in front decides (MapObjects.gdd §7a)
         Vector2 softFlow = _softVolumes.FlowAt(GlobalPosition);   // a moving volume carries by where the body is
         if (softFlow != Vector2.Zero) SetContinuousExternalVelocity(SoftVolumeFlowSource, softFlow);
         else ClearContinuousExternalVelocity(SoftVolumeFlowSource);

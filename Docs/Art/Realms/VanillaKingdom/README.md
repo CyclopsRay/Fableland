@@ -93,6 +93,7 @@ change those and run the tool; do not edit this page by hand.
 | [`components/VKF-VK-HILL-ROCKS.jpg`](components/VKF-VK-HILL-ROCKS.jpg) | `VKF-VK-HILL-ROCKS` | Battlefield and Front, one run, in place — the hill's pile of boulders whole as one band: a straight top of sunlit grass at the walking line, the piled boulders with grass, bushes and flowers down to the bottom of the frame, on magenta. The face of Windmill Hill (the owner, 2026-12-12: "why don't you use what's in the concept figure, the pile of stone?"). | `VKC-VK-HILL-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/VKF-VK-HILL-ENDS.jpg`](components/VKF-VK-HILL-ENDS.jpg) | `VKF-VK-HILL-ENDS` | Free — how a bank of boulders ENDS: two steep heaps (a straight vertical side where they meet the bank, stepping down boulder by boulder to the ground) and a long strip of grass, stones and flowers for the foot of a rock. They stand where a raised terrace's face would end in a vertical corner. | `VKC-VK-HILL-A` | GPT Image 2.5 Sunburst | for review |
 | [`components/VKF-VK-WALL-ENDS.jpg`](components/VKF-VK-WALL-ENDS.jpg) | `VKF-VK-WALL-ENDS` | Free — how a stone terrace wall ENDS: two buttresses (a straight vertical side where they meet the wall, leaning out toward their foot) and a long strip of planting for the foot of a wall. | `VKC-VK-TOWN-B` | GPT Image 2.5 Sunburst | for review |
+| [`components/VKC-VK-BEACH-TSUNAMI.jpg`](components/VKC-VK-BEACH-TSUNAMI.jpg) | `VKC-VK-BEACH-TSUNAMI` | The tsunami (Gameplay.gdd §A.6.1): one breaking wave side-on, travelling left — a tall face, a curling foaming crest, a wash trailing behind it — free sheet, from the beach concept and a capture of the game's generated sea (v0.22.3). Cut by Tools/realm_art/vk_tsunami.py. | `VKC-VK-BEACH-A, Docs/Art/Realms/VanillaKingdom/ingame/sunset_beach_east_v0223.jpg` | GPT Image 2.5 Sunburst | yes |
 
 ## The backdrop's layer set
 
@@ -147,7 +148,7 @@ change those and run the tool; do not edit this page by hand.
 
 ## Ledger
 
-97 images generated for this realm since the pick, 1720 credits and $0.68 on OpenAI's API. Every prompt as typed, the model, the day and
+98 images generated for this realm since the pick, 1720 credits and $0.74 on OpenAI's API. Every prompt as typed, the model, the day and
 the input image are in [`manifest.json`](manifest.json).
 
 ## Filed elsewhere

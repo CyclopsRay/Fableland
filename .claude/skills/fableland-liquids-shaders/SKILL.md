@@ -19,6 +19,12 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### A drawn outline that is a hitbox must not move — a caveat (v0.22.7, the `tsunami` agent of the `game-start` session: `WaterFx`'s `surge`)
+
+- **A drawn outline that is a hitbox must not move.** The wave's water flows by sampling
+  displaced copies for colour only; the alpha is the undisplaced sample's, so what is drawn is what is hit. And a
+  float texture is not filterable on every GPU: sample it with `texelFetch` and mix by hand.
+
 ### What stands in a floor that floods — a caveat (v0.22.6, the `yard` agent of the `game-start` session; `Docs/Liquids.gdd` §4.2, the Hollow Yard)
 
 - **`fableland-liquids-shaders` / `fableland-maps`: what stands in a floor that floods is an object's body, never

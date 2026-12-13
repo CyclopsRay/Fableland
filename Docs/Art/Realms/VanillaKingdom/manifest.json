@@ -2241,6 +2241,30 @@
    "credits": 0,
    "kept": null,
    "path": "Docs/Art/Realms/VanillaKingdom/components/VKF-VK-WALL-ENDS.jpg"
+  },
+  {
+   "file": "VKC-VK-BEACH-TSUNAMI.jpg",
+   "original": "VKC-VK-BEACH-TSUNAMI.png",
+   "id": "VKC-VK-BEACH-TSUNAMI",
+   "world": "VK",
+   "letter": "TSUNAMI",
+   "model": "GPT Image 2.5 Sunburst",
+   "variant": 0,
+   "size": [
+    1792,
+    1024
+   ],
+   "bytes": 2504059,
+   "generated": "2026-12-13 23:56",
+   "source": "OpenAI API (live) / gpt-image-2.5-sunburst / quality high / req_e32fcfb5272e48b0ad336b2ea4c2cbca",
+   "prompt": "Sprite sheet for a 2D side-view platform game, on a perfectly flat, bright chroma-key green background (#00FF00) that fills the whole image edge to edge — not black, not dark, no glow, no halo, no vignette, no ground, no shadow on the green. One giant breaking sea wave, a tsunami, seen exactly side-on like a stage flat in a side-view game, copied from the attached picture and painted exactly like it: the same painter, the same chalky gouache brushwork with dry-brushed edges, the same colours, lit by the same low evening sun from the right, no outlines. The wave travels to the LEFT. Its front is a tall steep wall of water on the left side of the picture, turquoise and teal like the sea in the attached pictures, deeper blue-green low in its body, pale aqua near the top where the light comes through. At the top its crest curls over toward the left and breaks forward into a thick tumbling mass of cream foam, with warm apricot and pink evening light on the top of the crest. Behind the crest, toward the right, the back of the wave slopes down into a long rushing wash of churning foamy water that trails away to the right, low along the base, lower and thinner toward the right. A little spray flies forward off the front of the crest. The bottom of the whole wave is one straight level base line along the bottom of the picture, with no ground, no sand, no sea and no water painted under it. The wave fills the picture: the top of its crest is close to the top edge, its front is close to the left edge, and its wash thins out just before the right edge, with a narrow margin of green all around. The water is painted with the same opaque chalky gouache strokes, stippled dry-brush texture and cream foam as the surf breaking on the rocks at the bottom right of the attached concept. No boats, no people, no rocks, no beach, no sky, no sun. The background is the same flat bright chroma green (#00FF00) everywhere around every piece, right up to its edge: no black, no dark background, no glow, no halo, no soft light around any piece. No text, no lettering, no numbers, no labels, no watermark, no border.",
+   "usd": 0.0577,
+   "kind": "components",
+   "what": "The tsunami (Gameplay.gdd §A.6.1): one breaking wave side-on, travelling left — a tall face, a curling foaming crest, a wash trailing behind it — free sheet, from the beach concept and a capture of the game's generated sea (v0.22.3). Cut by Tools/realm_art/vk_tsunami.py.",
+   "input": "VKC-VK-BEACH-A, Docs/Art/Realms/VanillaKingdom/ingame/sunset_beach_east_v0223.jpg",
+   "credits": 0,
+   "kept": true,
+   "path": "Docs/Art/Realms/VanillaKingdom/components/VKC-VK-BEACH-TSUNAMI.jpg"
   }
  ],
  "note": "Every image generated for this realm since the pick. Originals are not in git: Tools/art_originals.py finds one by id."

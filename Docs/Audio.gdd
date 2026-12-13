@@ -207,7 +207,9 @@ Every body also has the class rows — spawn, jump (ground / air / swim), land (
 death, respawn, heal, `hurt.tick` (by kind), `ult.ready` (its motif, for a wired kit),
 switch out / in, a foe's aggro and evolve, and the six status loops (Toxic's since v0.20.2), which belong to the
 realm. The world's rows — soft volumes (water, foliage, other), hazard ticks (fire, freeze,
-lava, spike, poop, damage), the tsunami, the realm's ambience — are always the realm's
+lava, spike, poop, damage), the tsunami (its hit, and since 2026-12-13 the loop of its crossing, `tsunami.wave`:
+half a second of water and rumble, because the realm banks were near their budget — SL 1916 of 1945 KB with it),
+the realm's ambience — are always the realm's
 medium: a Dungeon spike is struck iron, a Forgotten City spike is three chip notes.
 
 ---

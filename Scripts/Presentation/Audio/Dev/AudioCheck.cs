@@ -203,6 +203,7 @@ public partial class AudioCheck : Node
                 words.Add(new Word(owner, cls, "switch.in"));
             }
         }
+        words.Add(new Word(CueOwners.Hazard, null, TsunamiHazard.RoarAction, 0, null, true));   // the tsunami's roar (Gameplay.gdd §A.6.1)
         words.Add(new Word("destroy_objective", CueOwners.Objective, "death"));
         words.Add(new Word("destroy_objective", CueOwners.Objective, SfxTable.HitTaken));
         words.Add(new Word("protect_core", CueOwners.Objective, "death"));

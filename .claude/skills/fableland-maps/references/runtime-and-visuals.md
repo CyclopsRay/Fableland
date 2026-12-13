@@ -2,6 +2,18 @@
 
 Part of the `fableland-maps` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The tsunami floated over the beach, and its trigger tile worked only in the Playtest — two caveats (v0.22.7, the `tsunami` agent of the `game-start` session; `Docs/Gameplay.gdd` §A.6.1)
+
+- **A node placed by guessing its origin floats.** Symptom: on Sunset Beach the tsunami's base was
+  5 m over the sand; nobody on the beach was ever hit. The runner placed it at `safeY + waveH/2`, as if it were a
+  centred `Hazard`, after a probe for a `Hazard` (it is not one) fell back to a literal 8 m. Rule: a moving region
+  takes a course and places itself; a check asserts its box against the rule (top on the safe line, foot on the
+  floor). Why: a probe that falls back silently hides the mismatch it was written to avoid.
+- **A tile kind built in two places is built by one helper.** Symptom: the 1 × 1 tsunami trigger
+  worked under the editor's ▶ Play and did nothing in a run (`CombatMapRuntime` logged "not a stationary Hazard;
+  skipped"). Rule: the run and the Playtest share the builder (`TsunamiTriggers.ForTile`), and a check builds the map
+  the run's way. Why: v0.10.9's lesson again (far soft volumes built only by the Playtest).
+
 
 ### Ground that climbs: one mass, its crest and its root — six caveats (v0.21.2, the `dynamic-water` session: Windmill Hill's real slopes)
 

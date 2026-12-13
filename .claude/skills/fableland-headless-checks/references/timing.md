@@ -2,6 +2,14 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### An Area's enter event lands after the move — a caveat (v0.22.7, the `overlap` agent of the `game-start` session: the boat's deck in the sea)
+
+- **An Area's enter event lands after the move: a reader sees the volume before the next
+  tick's rule does.** *Symptom:* with the rule on, the probe still read "in the sea" for one sample per bob on the
+  boat's deck. *Rule:* decide in `EnterSoftVolume` too (`OverlapRule.Admit`), before the crossing cue. *Why:*
+  `body_entered` fires in the physics flush, after `_PhysicsProcess`; the next tick's rule comes too late for anything
+  read in between (a frame's feedback state, a cue).
+
 ### A press and its blow share a frame; the clock ticks later — a caveat (v0.22.5, the `boss` agent of the `game-start` session: `BossAggressionMeter`)
 
 - **A blow the kit lands on the press comes before the next physics tick** (`fableland-headless-checks`). *Symptom:*

@@ -316,6 +316,7 @@ public partial class GameManager : Node2D
         {
             var platformTex = GD.Load<Texture2D>("res://Assets/Sprites/Gameplay/World/platform_placeholder.svg");
             _surfacePoints = ArenaBuilder.Build(_world, _hazards, _rng, platformTex, FireHazardScene, FreezeHazardScene);
+            GiveLegacyTsunamiItsCourse();
         }
 
         Spawner = new FoeSpawner(this, _rng.Sub("spawn")); // gate opens after the universal countdown
@@ -582,6 +583,18 @@ public partial class GameManager : Node2D
         ApplyVoidTreatment(build, backdrop);
         DebugManager.Instance?.LogMission("Combat map: " + document.Name + " (" + document.Id + ")");
         return true;
+    }
+
+    /// <summary>The legacy arena's tsunami button (Gameplay.gdd §A.6.1): its wave crosses the whole canvas from the east,
+    /// on the legacy ground, up to the file's safe line. An authored map gives its own triggers their courses
+    /// (<c>TsunamiTriggers</c>, <c>MapEventRunner</c>).</summary>
+    private void GiveLegacyTsunamiItsCourse()
+    {
+        if (_hazards == null || GetNodeOrNull<ColorRect>("Background") is not { } canvas) return;
+        foreach (Node n in _hazards.GetChildren())
+            if (n is TsunamiTrigger trigger && trigger.Course == null)
+                trigger.Course = TsunamiCourse.From(TsunamiCourse.East, canvas.Position.X, canvas.Position.X + canvas.Size.X,
+                    ArenaBuilder.GroundTopY, null, canvas.Position.Y + canvas.Size.Y);
     }
 
     /// <summary>

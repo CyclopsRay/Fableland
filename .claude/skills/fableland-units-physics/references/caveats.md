@@ -2,6 +2,27 @@
 
 Part of the `fableland-units-physics` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The overlap rule: where a moving block and another meet at a body, the one drawn in front decides — three caveats (v0.22.7, the `overlap` agent of the `game-start` session; `Docs/MapObjects.gdd` §7a)
+
+*The owner (2026-12-13): "The moving soft volumn sometimes may make the player trembling, like when the player is on the
+platform of the windmill and the windmill pass by. We should define the overlap rule that if several block collide with
+each other the one that is shown outside define the rule, and the blocked rule will be omitted during the time."*
+
+- **Two rules on one body take turns, one tick each: the floor and a moving volume's carry
+  made a fighter tremble (2026-12-14, the overlap rule).** *Symptom:* on Windmill Hill's balcony under the turning
+  sails `IsOnFloor` flipped every tick, 95 times in 5 s, and the pose with it. *Rule:* where a moving block and another
+  meet at a body, one decides — the one drawn in front (`OverlapRule`, `MapObjects.gdd` §7a); never let a floor and a
+  carry both act. *Why:* on the floor the vertical intent is zeroed and the carry lifts the body a fraction of a pixel;
+  off it, swimming's drop puts it back; each state undoes the other on the next tick.
+- **A swimmer standing still on a floor has no slide collision: ask the space what it
+  stands on.** *Symptom:* the rule never saw a fighter on a bobbing boat's deck as standing on it (the sea stayed). *Rule:*
+  `IsOnFloor()` and a shape query in a band under the feet (`OverlapRule.FloorOneWay`), not `GetSlideCollision`. *Why:*
+  with no vertical intent the body is held by the floor snap, and a snap adds no slide collision.
+- **The volumes of one moving frame carry once.** *Symptom:* a body near the windmill's hub,
+  in two sails, moved at 2.6 m/s (2 × ω·r). *Rule:* a moving volume's carry counts once per frame
+  (`SoftVolume.MotionCarrier`, `SoftVolumeSet.FlowAt`). *Why:* the v0.11.1 identical-carry rule again: four polygons of
+  one rigid part are one thing.
+
 ### The short jump is one steeper arc, not a brake — three caveats (v0.22.4, the `feel` agent of the `game-start` session; `Docs/Gameplay.gdd` §A.2.4)
 
 - **A cut jump shaped by a brake sized to reach a height feels like hitting a ceiling.** *Symptom (the owner,

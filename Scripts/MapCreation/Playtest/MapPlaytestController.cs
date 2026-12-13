@@ -239,18 +239,22 @@ public partial class MapPlaytestController : Node2D
 
     private void BuildPhysicsMap()
     {
-        foreach (MapLayerData layer in _document.Layers)
+        for (int layerIndex = 0; layerIndex < _document.Layers.Count; layerIndex++)
         {
+            MapLayerData layer = _document.Layers[layerIndex];
             if (layer?.Tiles == null) continue;
             bool isBattlefield = layer.Role == MapLayerData.RoleBattlefield;
             bool canBuildBattlefieldPhysics = isBattlefield && layer.Collision;
             bool canBuildFarviewSoftVolumes = layer.Role == MapLayerData.RoleFarview &&
                 layer.Collision && !layer.Loop;
 
-            foreach (PlacedTile tile in layer.Tiles)
+            for (int tileIndex = 0; tileIndex < layer.Tiles.Count; tileIndex++)
             {
-                if (!TileRegistry.TryGet(tile.DefId, out TileDef def))
+                PlacedTile tile = layer.Tiles[tileIndex];
+                if (tile == null || !TileRegistry.TryGet(tile.DefId, out TileDef def))
                     continue;   // unknown ids were already reported by the visual pass
+                // MapObjects.gdd §7a: where its picture stands, for the overlap rule (one-ways and volumes take part)
+                long rank = MapDrawRank.OfTile(layer, layerIndex, tileIndex);
 
                 bool canBuildSoftVolume = def.Category == TileCategory.SoftVolume &&
                     (canBuildBattlefieldPhysics || canBuildFarviewSoftVolumes);
@@ -268,10 +272,11 @@ public partial class MapPlaytestController : Node2D
                         CreateStaticCollider("Ground", origin, shapes, Units.LayerGround, oneWay: false);
                         break;
                     case TileCategory.Platform when canBuildBattlefieldPhysics:
-                        CreateStaticCollider("Platform", origin, shapes, Units.LayerPlatform, oneWay: true);
+                        MapDrawRank.Stamp(CreateStaticCollider("Platform", origin, shapes, Units.LayerPlatform, oneWay: true), rank);
                         break;
                     case TileCategory.SoftVolume when canBuildSoftVolume:
                         SoftVolume volume = MapCollision.CreateSoftVolume(def, tile.FlipX, origin, shapes, LogTag);
+                        MapDrawRank.Stamp(volume, rank);
                         if (volume != null) _physics.AddChild(volume);
                         break;
                 }
@@ -299,7 +304,7 @@ public partial class MapPlaytestController : Node2D
     /// <summary>The map's motion clock (MapObjects.gdd §7), for checks.</summary>
     public MapObjectMotion Motion => _motion;
 
-    private void CreateStaticCollider(string kind, Vector2 origin, IReadOnlyList<MapCollisionSpec> specs,
+    private StaticBody2D CreateStaticCollider(string kind, Vector2 origin, IReadOnlyList<MapCollisionSpec> specs,
         int collisionLayer, bool oneWay)
     {
         var body = new StaticBody2D { Name = kind, Position = origin, CollisionMask = 0 };
@@ -310,6 +315,7 @@ public partial class MapPlaytestController : Node2D
             var shape = new CollisionShape2D { Shape = spec.Shape, Position = spec.Position, OneWayCollision = oneWay };
             body.AddChild(shape);
         }
+        return body;
     }
 
     /// <summary>An event-trigger tile (its def names the hazard it spawns in
@@ -317,28 +323,9 @@ public partial class MapPlaytestController : Node2D
     /// environment controller, which owns the event's lifecycle.</summary>
     private void CreateTsunamiTrigger(MapHazardPlacement placement)
     {
-        string scenePath = MapHazardFactory.SceneOf(placement.Def);
-        PackedScene triggerScene = string.IsNullOrWhiteSpace(scenePath) ? null : ResourceLoader.Load<PackedScene>(scenePath);
-        if (triggerScene == null)
-        {
-            GD.PushError($"MapPlaytest: trigger scene for '{placement.Def.Id}' is unavailable.");
-            return;
-        }
-
-        Node instance = triggerScene.Instantiate();
-        if (instance is not TsunamiTrigger trigger)
-        {
-            GD.PushWarning($"[MapPlaytest] no event controller is registered for trigger '{placement.Def.Id}'.");
-            instance.Free();
-            return;
-        }
-
-        Rect2 bounds = MapCollision.BoundsOf(placement.Specs);
-        trigger.BoxSize = bounds.Size;
-        trigger.Position = placement.Origin + bounds.GetCenter();
-        trigger.SpawnPosition = new Vector2(
-            Mathf.Max(_battlefieldWidth + Units.Px(8f), trigger.Position.X + Units.Px(8f)),
-            trigger.Position.Y + bounds.Size.Y * 0.5f);
+        // The very trigger a run builds (TsunamiTriggers): its wave crosses the whole map from the map's side.
+        TsunamiTrigger trigger = TsunamiTriggers.ForTile(placement, _document, _battlefieldWidth, _battlefieldHeight, LogTag);
+        if (trigger == null) return;
         _hazards.AddChild(trigger);
         _environment.RegisterTsunamiTrigger(trigger);
     }

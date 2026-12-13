@@ -2,6 +2,18 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A probe foe wanders, a premise is read before its event, and a gap is measured before it is waited for — three caveats (v0.22.7, the `tsunami` and `overlap` agents of the `game-start` session)
+
+- **A probe foe left alone wanders into the map's hazards.** Symptom: the check's crab
+  walked west into Sunset Beach's campfire and burned before the wave came. Rule: freeze a target foe
+  (`SetPhysicsProcess(false)`): its hit intake still runs and its `HitCue` still reports the shove. And **read a
+  premise only while the event has not happened**: "the event was quiet before it fired" read `Quiet` on the tick it
+  fired (the trigger disarmed by the fire) and failed on a healthy build.
+- **A probe that waits for "a moment the balcony is free" may wait for ever: measure the
+  geometry first.** *Symptom:* the first probe found no moment when a fighter's box on the balcony was out of every
+  sail. *Rule:* compute the share of time a spot is covered before staging around a gap (`FreeBeforeASail` was
+  replaced by a stage set down with the rule off). *Why:* the sails cover the balcony's middle all the time.
+
 ### A sample taken inside a loop is a premise: assert that it was taken — a caveat (v0.22.6, the `yard` agent of the `game-start` session: LiquidCheck's state hashes)
 
 - **`fableland-headless-checks`: a sample taken inside a loop is a premise; assert that it was taken.** Symptom:

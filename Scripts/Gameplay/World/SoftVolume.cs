@@ -60,6 +60,16 @@ public partial class SoftVolume : Area2D
     /// with its own velocity at the body's point (px/s; for a turn, ω × r). Set by the map's motion
     /// pass; null for a volume that stays put.</summary>
     public System.Func<Vector2, Vector2> MotionCarry;
+
+    /// <summary>What moves this volume, when it moves: one key for every volume of one moving frame (the four sails
+    /// of a windmill turn as one), so a body in two of them is carried once (MapObjects.gdd §7a). Set with
+    /// <see cref="MotionCarry"/>.</summary>
+    public object MotionCarrier;
+
+    /// <summary>MapObjects.gdd §7a — where this volume's picture stands in the map's drawing
+    /// (<c>MapDrawRank</c>), or −1 for a volume the map did not draw: a kit's, a liquid's. Only a ranked volume
+    /// takes part in the overlap rule.</summary>
+    public long DrawRank = -1;
     [Export] public bool IsMedium = true;
     [Export] public bool Swimmable = true;
 
@@ -241,8 +251,13 @@ public partial class SoftVolume : Area2D
 ///
 /// So the strictest of each wins, and kelp growing in the sea is never easier to cross than
 /// the sea. <see cref="Flow"/> is the carry velocities added — currents included — with an
-/// identical carry counted once, because one stream is laid as several tiles.
+/// identical carry counted once, because one stream is laid as several tiles; <see cref="FlowAt"/>
+/// adds the moving volumes' carries, one per moving frame (MapObjects.gdd §7a).
 /// Outside any medium the set is inert: full gravity, no resistance, no jump support.
+///
+/// A volume the overlap rule leaves out for the body (<see cref="Omit"/>, <c>OverlapRule</c>: a
+/// one-way drawn in front of it holds the body) stays a member and counts for nothing until it is
+/// given back.
 ///
 /// The set answers for both rules a body can be under (see <see cref="SoftVolume"/>): the
 /// passive one (<see cref="Resist"/>) and, for a fighter, swimming
@@ -255,6 +270,25 @@ public partial class SoftVolume : Area2D
 public sealed class SoftVolumeSet
 {
     private readonly List<SoftVolume> _inside = new();
+    // MapObjects.gdd §7a: volumes the body is in whose rule is left out for it now (OverlapRule): they keep their
+    // membership, and count for nothing — no medium, no carry, no surface.
+    private readonly HashSet<SoftVolume> _omitted = new();
+    private readonly List<object> _carriers = new();
+
+    /// <summary>Every volume the body overlaps, left out or not (the overlap rule reads them).</summary>
+    public IReadOnlyList<SoftVolume> Inside => _inside;
+
+    /// <summary>True if the overlap rule leaves this volume out for the body now.</summary>
+    public bool IsOmitted(SoftVolume volume) => volume != null && _omitted.Contains(volume);
+
+    /// <summary>The overlap rule (MapObjects.gdd §7a) leaves a volume out for this body, or gives it back. A left-out
+    /// volume stays a member — the body is still where it is — but adds nothing up.</summary>
+    public void Omit(SoftVolume volume, bool omitted)
+    {
+        if (volume == null) return;
+        bool changed = omitted ? _omitted.Add(volume) : _omitted.Remove(volume);
+        if (changed) Recompute();
+    }
 
     /// <summary>True while the body is in at least one medium: it is resisted. A fighter's
     /// jump charges are kept full only while it also <see cref="Swims"/> (v0.12.4).</summary>
@@ -275,8 +309,17 @@ public sealed class SoftVolumeSet
     public Vector2 FlowAt(Vector2 point)
     {
         Vector2 flow = Flow;
+        _carriers.Clear();
         foreach (SoftVolume volume in _inside)
-            if (GodotObject.IsInstanceValid(volume) && volume.MotionCarry != null) flow += volume.MotionCarry(point);
+        {
+            if (!GodotObject.IsInstanceValid(volume) || volume.MotionCarry == null || _omitted.Contains(volume)) continue;
+            // The volumes of one moving frame (a windmill's four sails) are one rigid thing: a body in two of them
+            // is carried once, as one stream laid as several tiles counts once (MapObjects.gdd §7a).
+            object carrier = volume.MotionCarrier ?? volume;
+            if (_carriers.Contains(carrier)) continue;
+            _carriers.Add(carrier);
+            flow += volume.MotionCarry(point);
+        }
         return flow;
     }
 
@@ -296,6 +339,9 @@ public sealed class SoftVolumeSet
         if (_inside.Remove(volume)) Recompute();
     }
 
+    /// <summary>A volume the body is in and whose rule counts for it now (not left out by the overlap rule).</summary>
+    private bool Counts(SoftVolume volume) => GodotObject.IsInstanceValid(volume) && !_omitted.Contains(volume);
+
     /// <summary>Drops volumes that were freed without an exit event (a map torn down under a
     /// body). Cheap enough to call every physics tick.</summary>
     public void Prune()
@@ -307,6 +353,7 @@ public sealed class SoftVolumeSet
             _inside.RemoveAt(i);
             dropped = true;
         }
+        if (_omitted.RemoveWhere(v => !GodotObject.IsInstanceValid(v)) > 0) dropped = true;
         if (dropped) Recompute();
     }
 
@@ -373,7 +420,7 @@ public sealed class SoftVolumeSet
     {
         foreach (SoftVolume volume in _inside)
         {
-            if (!GodotObject.IsInstanceValid(volume) || !volume.IsMedium || !volume.Swimmable) continue;
+            if (!Counts(volume) || !volume.IsMedium || !volume.Swimmable) continue;
             if (volume.Covers(globalPoint)) return true;
         }
         return false;
@@ -432,7 +479,7 @@ public sealed class SoftVolumeSet
     private bool AlreadyCarrying(int before, Vector2 flow)
     {
         for (int i = 0; i < before; i++)
-            if (GodotObject.IsInstanceValid(_inside[i]) && _inside[i].Flow == flow) return true;
+            if (Counts(_inside[i]) && _inside[i].Flow == flow) return true;
         return false;
     }
 
@@ -451,7 +498,7 @@ public sealed class SoftVolumeSet
         for (int i = 0; i < _inside.Count; i++)
         {
             SoftVolume volume = _inside[i];
-            if (!GodotObject.IsInstanceValid(volume)) continue;
+            if (!Counts(volume)) continue;
             if (!AlreadyCarrying(i, volume.Flow)) Flow += volume.Flow;
             if (!volume.IsMedium) continue;
 
