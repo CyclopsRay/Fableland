@@ -2,6 +2,34 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A premise that is already true proves nothing — and "far from the goal" holds only for a goal that stays (v0.22.0, GameStartCheck and the goal marks)
+
+- **Symptom:** the mutant "marks are handed over during the countdown" left TestingCheck green. The line "the HUD
+  holds no mark before the countdown ends" was asserted the moment the arena existed, before a single frame had
+  pushed anything to the HUD: true on any build.
+- **Rule:** "nothing happens while X" is asserted after time has passed inside X, with the premise that X still holds
+  and that the thing could have happened (six frames into the countdown, the countdown still running, the mission
+  already knowing its goal). The arena says so through a read-only `CountdownOver`.
+- **Symptom:** the mutant "the ship counts as part of the island's shape" left GameStartCheck green: the check
+  compared the island's model during the landing, and the map only asks for the model when its scene is made.
+- **Rule:** assert a cache where it is read. The island is asked for by the next map scene, so the check holds the
+  model the next map shows (`MapController.IslandShown`), not a static that nothing has touched yet.
+- **Symptom:** the mutant "the run is not written before a fight" left GameStartCheck green. Its promise read "quit
+  unfinished, the slot holds the run from before the step": but the ship's own saves (the landing, the chest, the
+  altar) had written that very state a moment earlier, so the slot held it with or without the write.
+- **Rule:** before asserting "X was written", make the state differ from what is already there: the check spends a
+  point of stamina unsaved, then steps into the fight and looks for that number in the slot. The same for the fight
+  entered through `BeginAdventure` alone.
+- **Why:** a check proves a write only if the thing written could not have been there otherwise.
+- **Symptom:** "60 m from the goal no pointer points back at it" failed for a Slaughter wave only: the wave's last
+  foes had come after the fighter and were back on the screen within the frames the probe held him away.
+- **Rule:** choose the premise by what the thing is. For a goal that stays (cores, the core to defend, objectives)
+  move the fighter away and hold him; for one that moves by itself, assert at the instant (as many pointers as marks
+  off the screen) and do not wait.
+- **A thing the mission knows is found in the check by walking the arena**, not by asking the mission: the marks of
+  a Collection are compared with the `WonderCorePickup` nodes in the tree, a Destroy's with its `DestroyObjective`s.
+  Asking the mission for both sides would compare a list with itself.
+
 ### A mutant killed by a throw is not a kill you can read, and four more from walking a map for real (v0.21.2, `ForegroundCheck`'s thirty-nine)
 
 - **Symptom:** the mutant "the root carries no shade" died with `the check threw: IndexOutOfRangeException`: the

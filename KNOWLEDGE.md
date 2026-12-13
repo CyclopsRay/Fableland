@@ -191,6 +191,34 @@ save keeps it (`RunState.WorldPool`, save version 4). A pool world must have a r
 a city colour and land tint no other world is close to, a map authored for each altitude band,
 a boss arena, and a boss (its own row in `BossTable`, else the stand-in — PumpKing).
 
+**A run's start, its story and its saves** (v0.22; `Docs/NODES.gdd` §7.5, §11):
+- **A run tells a story** — its difficulty (`RunState.Story`, a row of `StoryTable`). What a story
+  gives or takes away is a number in its file (`Data/Balance/Stories/`, read as `RunState.ShipRules`).
+  Never branch on a story's id in code: a harder story's new rule is a new key in
+  `Shared/Story.json` and its reader (the owner: "don't hard code those options").
+- **A run starts aboard its ship** (`RunState.Ship`, `MapGraph.Ship`), at sea (`AtSea`) until the
+  player lands it (`TryLandAt`). `Graph.StartNode` is no longer where a run stands: ask
+  `CurrentNodeId`. A run saved before v0.22 has **no ship** (`Ship == null`) and no story (friendship):
+  every reader takes both.
+- **What a run adds to its map is not the seed's**: the ship and its lane, a Bridge of Eidolon. Add
+  it after `MapGenerator.Generate`, save it in `MapSaveData`, put it back in `HydrateSave` before
+  `RebuildNodeIndex`, and keep it out of what the generator's signature and the cut pages read
+  (`RunWalkCheck.Signature`, `MapControllerPages.ShapeOf`).
+- **A save never holds a fight, and a load opens on the map.** The run is written before the step
+  into a fight (`CheckpointBeforeFight`, called before anything of the step changes; `BeginAdventure`
+  does it for a fight entered any other way), quitting an undecided fight writes nothing
+  (`SaveAndQuit(fightUnfinished: true)`), and `ResumeLoadedRun` is the map. Never write a run
+  from inside an undecided fight, and never enter a node on load. A fall is decided: the pause menu
+  does not open during its beat.
+- **Every door that ends a day asks with the VOID's warning** when the ground falls tonight
+  (`RunState.GroundFallsTonight`, `VoidTonightWarning`): the map's button, a shelter's lantern and
+  Blessings. One rule says what falls (`VoidSchedule.IsFlickering`), for a city and a function node.
+- **A mission says where its goal is** (`Mission.CollectGoalMarks`); the arena hands the HUD the
+  marks in the player's realm as places on the screen, and the HUD points at the ones off it
+  (`Docs/HUD.gdd` §7). A new kind of mission overrides it; it never touches the HUD.
+- **How a BOSS differs in look from the hero it wears is `BossLook`** (its face turned left, one
+  shade over face and body): a placeholder for a shader, and the one place to change it.
+
 **Input** — actions live in `project.godot`, except `move_up` (W/↑, swim up), which
 `Scripts/Foundation/InputDefaults.cs` registers when the project does not define it. The call
 is in `PlayerControls`' constructor: that is the one class that asks the InputMap for a
@@ -215,6 +243,9 @@ toolchain (`dotnet` 9 on the PATH; Godot 4.7 .NET at
 sides, slopes or swimming, also the boss check (`res://Scenes/Bosses/BossFightCheck.tscn`, same §); for
 the world pool, map generation, saves, the run flow or a shipped map, also the run check
 (`res://Scenes/Run/RunWalkCheck.tscn`, same § — it plays real runs, in a scratch save folder); for
+a story, the ship a run starts on, the map's landing, the new-game bubble, what a save holds of a
+fight or the VOID's rule for a function node, also the start check
+(`res://Scenes/Run/GameStartCheck.tscn`, same §); for
 the cue bus, hit-stop, a hit intake, a kit's cues, a body's tints or the feel director, also the
 feedback check (`res://Scenes/Feedback/FeedbackCheck.tscn`, same §). A host with no toolchain falls back to static checks
 (brace/paren balance, `.tscn` resource paths, `GetNode` paths), which do NOT catch

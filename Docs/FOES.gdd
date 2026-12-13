@@ -447,6 +447,17 @@ move speed, and at 0.6 of it a boss could not rise against the sea's drop. Its j
 boss keeps its own size. Its brain reads heights feet to feet (`BossSenses.Rise`): a larger body's centre stands
 higher over the same floor.
 
+**Darker, and looking left (v0.22.0).** The owner, 2026-12-13: *"The BOSS's mugshot should be flipped to face left,
+and covered in a darker palette. Its color also should be darker. We'll apply a 着色器 later but just do so for now."*
+A boss in a hero's body is that hero's own picture; until its shader and its own art exist it is told apart by one
+shade (`BossLook.Shade`, a cold dusk: 0.56 / 0.50 / 0.66), multiplied over **the body of every realm boss** on the
+field (BOSS Pomegraknight, Pixolotl, Cleopastar, PumpKing and the stand-in at a realm's 4-1: `BossRole.Realm`, set by
+`BossSetup.ApplyRow` as the body's base tint) and over **every boss's face** on the boss bar and on its pointer at the
+screen's edge, where the face is also turned to look left (`Docs/HUD.gdd` §3, §7). A status still shows over it: a
+burning boss is drawn burning. Zone 6's bosses keep their bodies' colours — they have looks of their own, on maps the
+VOID has already darkened *(mine; the owner's to change)*. The player's own fighter is untouched, so a mirror fight
+(Pomegraknight against BOSS Pomegraknight) reads at a glance. `// NOTE(art)`: a placeholder, one constant.
+
 The day axis applies to a boss as to any foe: HP and damage scale with the day's foe level
 (§2). Speed does not — a boss is not a faster protagonist.
 

@@ -1,4 +1,4 @@
-# HUD.gdd — the fight's HUD (v0.19.1)
+# HUD.gdd — the fight's HUD (v0.19.1; the pointers and the BOSS's look, v0.22.0)
 
 Built from the owner's sketch and words of 2026-12-12 (`Docs/_handoff/realm-bosses.md` §5):
 
@@ -13,8 +13,9 @@ Built from the owner's sketch and words of 2026-12-12 (`Docs/_handoff/realm-boss
 > The HP expand to both sides, and shrink to the middle.
 
 Code: `Scenes/Hud.tscn`, `Scripts/UI/Hud.cs` (the CanvasLayer), `HpGauge.cs` (the ring and the bar's fills),
-`BossBar.cs`, `LivesHearts.cs`, `UiSkin.cs` (where every picture comes from), `Mugshots.Portrait` (the face rule both
-portraits share). Missions never touch the HUD: `GameManager` reads them and pushes (T00 rule).
+`BossBar.cs`, `LivesHearts.cs`, `GoalPointers.cs` (§7), `UiSkin.cs` (where every picture comes from),
+`Mugshots.Portrait` (the face rule both portraits share), `BossLook` (how a BOSS is told from the hero it wears, §3).
+Missions never touch the HUD: `GameManager` reads them and pushes (T00 rule).
 
 ## 1. Layout
 
@@ -30,6 +31,7 @@ middle stays centred, the cluster stays in its corner).
 | Top middle, y 76–226 | the boss bar, in a boss fight (§3) | `BossBar` |
 | Under the boss bar | the toast: y 230 while the bar shows, y 110 otherwise | `ToastLabel` |
 | Bottom left | the status cluster (§2) | `StatusCluster` |
+| The whole screen, under every other part | the pointers to what is off the screen (§7) | `GoalPointers` |
 
 The mission's secondary bar (y 82–102) is the Protect mission's alone now: a boss mission shows the boss bar instead.
 
@@ -61,6 +63,16 @@ on its middle in a gold ring (84 px), and the item it holds in a small circle ov
   50 %, above 20 %, above 0, down). Both portraits ask `Mugshots.Portrait`, so the rule cannot drift apart. A boss in
   a hero's body wears the hero's six faces (BOSS Pomegraknight hers, BOSS Pixolotl hers, BOSS Cleopastar hers, BOSS PumpKing his). Every other boss wears the
   generic mood faces until its own are drawn (`// NOTE(art)`).
+- **The face looks left, under a darker palette (v0.22.0).** The owner, 2026-12-13: "The BOSS's mugshot should be
+  flipped to face left, and covered in a darker palette. Its color also should be darker. We'll apply a 着色器 later
+  but just do so for now." The face is mirrored (`BossLook.FaceLooksLeft`), so it looks at the player's portrait, which
+  looks right; and one shade, a cold dusk (`BossLook.Shade`, 0.56 / 0.50 / 0.66), is multiplied over it, over its HP
+  tint (`BossLook.Over`). The same shade is multiplied over the **body** of a realm's boss on the field — a hero's own
+  body on the other side (`BossSetup.ApplyRow` → `CharacterController.SetBaseTint`; `FOES.gdd` §8.3). A status still
+  wins while it lasts: a burning boss is drawn burning. Zone 6's bosses keep their bodies' colours (they have looks of
+  their own, on maps the VOID has already darkened); their faces are shaded like every boss's. The player's own
+  portrait and body are untouched. `// NOTE(art)`: a placeholder until the shader and the bosses' own art exist; the
+  shade is how it looks, not how it plays, so it is a constant beside its readers (T60 §1).
 - **Its HP grows out of the face to both ends, and shrinks back to it.** The fill starts at the face's edge, so the
   last HP still shows. Its shell (BOSS PumpKing's Pump Up) rides past the HP in blue. Māra's lock is gold over its
   share, with a notch at each end (`Mara.gdd` §13.4).
@@ -124,12 +136,63 @@ draws anything yet: every fight uses the default set.
 
 ## 6. The check
 
-`res://Scenes/Dev/HudCheck.tscn` (`40-QA.md`), 124 checks: the skin's order on made-up files, and every default picture
+`res://Scenes/Dev/HudCheck.tscn` (`40-QA.md`), 360 checks: the skin's order on made-up files, and every default picture
 present and free of SVG text; the HP ring's shares, shield and temporary HP, ticks, its chip standing then draining,
 a heal without one; the numbers in debug mode only; the item circle with and without an item; the hearts; the boss
 bar's faces by band, the fill past the face, the blow (chip, shake, flinch, sparks born where the HP now ends), shell,
 lock, item, caption, debug numbers, the generic faces, the fade after a defeat, a new boss's first values never a
 blow; and the layout (the boss bar clears the mission panel and the rules, the hearts clear the version, Shift, E, F
-and Switch clear the ring and each other). With `--shots=<dir>` in a window it saves each protagonist's cluster and the
-whole HUD with a boss bar (`hud_boss_blow.png`, `hud_boss_debug.png`). In the arena,
-`Scenes/Dev/BossPomegraknightShots.tscn -- --hurt-boss` saves blows landing on the boss bar.
+and Switch clear the ring and each other). Since v0.22.0 also: the boss's face turned left and shaded while the
+player's keeps its colours; the pointers on a bare HUD (§7: none for a mark in view, sixteen ways round, each on the
+screen, aimed at its mark and clear of the HUD's parts, the boss's larger with its face, two the same way side by
+side; the face's square drawn inside its chip, mirrored in place); and the pointers in a real fight against BOSS PumpKing (no mark before the countdown ends; the arena's
+reckoning of the screen is the camera's; far from him he is pointed at, beside him he is not; in his Black Prison,
+another realm, nothing points at him and the pointer is back when he is; his body in the darker colour; none once the
+goal resolves). The four other kinds of fight are the testing check's (`TestingCheck`, §7). With `--shots=<dir>` in a
+window it saves each protagonist's cluster and the whole HUD with a boss bar (`hud_boss_blow.png`,
+`hud_boss_debug.png`), the pointers (`hud_pointers.png`) and the fight (`hud_boss_pointer.png`, `hud_boss_dark.png`).
+In the arena, `Scenes/Dev/BossPomegraknightShots.tscn -- --hurt-boss` saves blows landing on the boss bar.
+
+## 7. Pointers to what is off the screen (v0.22.0)
+
+The owner, 2026-12-13: "In game, if the goal (wonder page, or other goals) is out of the screen, show a pointer to it
+at the edge. The BOSS also needs a pointer."
+
+**What is pointed at.** A mission says where its goal is on the field, every frame (`Mission.CollectGoalMarks` → a
+list of `GoalMark`: a place, a kind, and for a boss in a hero's body whose faces it wears):
+
+| Fight | Its marks | Kind |
+|-------|-----------|------|
+| Collection | every wonder core on the field, in the grace window too | `Core` |
+| Protect | the Condensed Wonder Core, while it stands | `Protect` |
+| Destroy | every objective still standing | `Target` |
+| Slaughter | the wave's foes, once **three or fewer** are left (`SlaughterMission.MarkedLastFoes`): a wave ends with its last foes, and those hide. A whole wave is not marked | `Foe` |
+| Boss | the boss, once it has taken the field and while it stands | `Boss` |
+
+**Who decides what shows.** `GameManager.PushGoalPointers`, every frame: no mark before the countdown ends, once the
+goal has resolved, or while the player is down. It keeps the marks **in the player's own realm** only — a boss gone
+into his Black Prison is in another realm, a place of its own far off in the world and not somewhere off this screen;
+the prison's own window shows where he went — and hands the HUD each one as a place on the screen
+(`GetCanvasTransform() * position`, the camera's own reckoning). Missions never touch the HUD.
+
+**What the HUD draws** (`Hud.SetGoalPointers` → `GoalPointers`):
+
+- A mark on the screen (or within 14 px past its edge: the thing has a size) gets nothing — the thing itself is in view.
+- A mark off the screen gets a **chip at the edge**, on the line from the middle of the screen to the mark, 34 px in
+  from the edge (46 px for the boss), with an arrowhead past it toward the mark. The chip beats gently.
+- A goal's chip is small (radius 15) and in its kind's colour, with a glyph: a core's gold star, the core to defend's
+  blue shield, an objective's orange cross-hairs, a foe's red dot with two eyes. **The boss's is larger** (radius 23),
+  ringed in the boss mark's red with a pale rim, and wears the boss's face as the boss bar does: turned left, under
+  the darker palette (§3). A boss with no face of its own shows the boss mark's triangle.
+- **A chip never sits on a part of the HUD**: the version, the hearts and the rules (top left), the mission panel and
+  the boss bar under it (top middle), the status cluster (bottom left). It slides inward off the part, away from the
+  edge it sits on. Two chips on one spot (two marks the same way) stand side by side along the edge.
+- The pointers are the HUD's lowest layer: every other part draws over them.
+
+`// NOTE(art)`: the chips are drawn in code. When the HUD's pictures are drawn for a realm (§5) they become skin
+pictures like the rest. Sizes, insets and colours are presentation: constants of `GoalPointers`.
+
+**Checks.** `HudCheck` (§6): the placement on a bare HUD, and a real boss fight. `TestingCheck`: a real fight of each
+other kind — the marks are the things themselves (found by walking the arena, not by asking the mission), the HUD is
+handed as many, a pointer for each mark off the screen and for no other, a whole wave unmarked, and far from a goal
+that stays where it is the pointer points back to it.

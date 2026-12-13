@@ -91,7 +91,35 @@ public static class ShelterStations
         },
         // Reserved spot (ShelterTable): the Wanderer — its behaviour arrives with the joust
         // (NODES §5.4).
+        // The ship a run starts on (NODES §11): its way ashore, and the sea chest its story fills.
+        [ShelterTable.Gangway] = new() { Offer = OfferRoad, Use = visit => visit.Shelter?.RequestLeave(), LeavesScreen = true },
+        [ShelterTable.SeaChest] = new()
+        {
+            Offer = OfferSeaChest,
+            Use = visit => visit.Shelter?.ShowPanel(SeaChestPanel.Create(visit)),
+        },
     };
+
+    /// <summary>The sea chest: open while it still has something to give. What it shows and how many may
+    /// be taken are the run's story's (<c>RunState.ShipRules</c>); its line says which.</summary>
+    private static StationOffer OfferSeaChest(ShelterVisit visit)
+    {
+        const string line = "Open the sea chest";
+        RunState run = visit.Run;
+        if (run == null) return StationOffer.Closed(line, "There is no run.");
+        List<string> offer = run.ShipChestOffer();
+        if (offer.Count == 0) return StationOffer.Closed(line, $"A story about {run.StoryRow.Word} fills no chest.");
+        int left = run.ShipChestPicksLeft;
+        if (left <= 0)
+        {
+            var taken = new List<string>();
+            foreach (string id in run.ShipChestTaken) taken.Add(Fableland.Items.ItemCatalog.DisplayName(id));
+            return StationOffer.Closed("The sea chest stands open", $"It gave you {string.Join(", ", taken)}.");
+        }
+        return StationOffer.Open(run.ShipChestIsAChoice
+            ? $"{line} — choose {left} of the {offer.Count - run.ShipChestTaken.Count} items in it"
+            : $"{line} — what it holds is yours");
+    }
 
     /// <summary>The plantation: always open at a hub; its line says how the plots stand.</summary>
     private static StationOffer OfferPlantation(ShelterVisit visit)
@@ -111,14 +139,22 @@ public static class ShelterStations
         return StationOffer.Open($"Tend the plots — {string.Join(", ", parts)}");
     }
 
-    /// <summary>The enchanting altar: open while a team member holds the Blessing of Shieldon.</summary>
+    /// <summary>The enchanting altar: open while a team member holds the Blessing of Shieldon — and, on
+    /// the ship, while its story's free enchantments last (NODES §11), which spend no Blessing.</summary>
     private static StationOffer OfferAltar(ShelterVisit visit)
     {
         const string line = "Enchant Possession onto a wonder item — spends the Blessing of Shieldon";
         if (visit.Run == null) return StationOffer.Closed(line, "There is no run.");
-        return visit.Run.TeamHolderOf(RunState.BlessingOfShieldonId) != null
-            ? StationOffer.Open(line)
-            : StationOffer.Closed(line, "Equip the Blessing of Shieldon on a fighter in the team (at the team board) to use the altar.");
+        if (visit.Run.EnchantIsFree)
+        {
+            int left = visit.Run.ShipFreeEnchantsLeft;
+            return StationOffer.Open($"Enchant Possession onto a wonder item — the ship's own enchantment, free ({left} left)");
+        }
+        if (visit.Run.TeamHolderOf(RunState.BlessingOfShieldonId) != null) return StationOffer.Open(line);
+        string why = visit.Kind != ShelterKind.Ship ? ""
+            : visit.Run.ShipRules.FreeEnchants <= 0 ? $"A story about {visit.Run.StoryRow.Word} gives no enchantment to start with. "
+            : "The ship's own enchantment is spent. ";
+        return StationOffer.Closed(line, why + "Equip the Blessing of Shieldon on a fighter in the team (at the team board) to use the altar.");
     }
 
     private static readonly Dictionary<string, ShelterStationBehaviour> Registered = new(StringComparer.Ordinal);
@@ -153,7 +189,8 @@ public static class ShelterStations
     /// over the near shore (an Eidolon Shelter, once its crossing is spent or blocked).</summary>
     private static StationOffer OfferRoad(ShelterVisit visit)
     {
-        string line = visit.Kind == ShelterKind.Last ? "Continue into the VOID" : "Back to the map";
+        string line = visit.Kind == ShelterKind.Last ? "Continue into the VOID"
+            : visit.Kind == ShelterKind.Ship ? "Go ashore — back to the map" : "Back to the map";
         if (visit.Exits.Back) return StationOffer.Open(line);
         return StationOffer.Closed(line, visit.Kind == ShelterKind.Eidolon
             ? "This bridge's Blessing is the way across — rest or sharpen."

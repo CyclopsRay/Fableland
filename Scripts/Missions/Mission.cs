@@ -47,6 +47,12 @@ public abstract class Mission
     /// or none in this mission.</summary>
     public virtual BossBarState? BossBar => null;
 
+    /// <summary>Where this mission's goal is on the field now — what the player is after: the cores to
+    /// pick up, the core to defend, the objectives, a wave's last foes, the boss. The HUD points at
+    /// each one that is off the screen (Docs/HUD.gdd §7). Append to <paramref name="marks"/>; nothing
+    /// while there is nothing to go to.</summary>
+    public virtual void CollectGoalMarks(System.Collections.Generic.List<GoalMark> marks) { }
+
     /// <summary>A line the HUD should toast now — a boss's signature saying what changed (a
     /// turn of Māra's wheel) — or null. Draining: GameManager polls it every frame.</summary>
     public virtual string ConsumeAnnouncement() => null;

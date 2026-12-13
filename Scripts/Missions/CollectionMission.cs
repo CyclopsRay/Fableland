@@ -134,6 +134,13 @@ public sealed class CollectionMission : Mission
 
     public override RewardBundle Reward() => new();   // cores already credited on pickup
 
+    /// <summary>Every wonder core on the field — in the grace window too, while leftovers can be grabbed.</summary>
+    public override void CollectGoalMarks(List<GoalMark> marks)
+    {
+        foreach (Core core in _cores)
+            if (IsInstanceValid(core.Node)) marks.Add(new GoalMark(core.Node.GlobalPosition, GoalMarkKind.Core));
+    }
+
     public override string ProgressText =>
         _completing ? $"Cores {_collected}/{_required} — grab leftovers!"
                     : $"Cores {_collected}/{_required}";

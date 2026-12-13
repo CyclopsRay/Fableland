@@ -230,7 +230,8 @@ public partial class RunState
         CurrentAdventure = null;
         _saveTemplate = null;
         _lastDayCheckpoint = null;
-        _pendingBattleResumeNodeId = null;
+        _fightCheckpointFor = null;
+        ResetStoryAndShip();   // a test tells the gentlest story and has no ship (no overworld)
         ActiveSaveSlot = -1;
         LastZone6Note = "";
         LastRewardLine = "";

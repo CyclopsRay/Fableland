@@ -51,7 +51,7 @@ protect it in every design and code decision.
 
 ## 2. Current state and roadmap
 
-**As of v0.21.5 (2026-12-13).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
+**As of v0.22.0 (2026-12-13).** `Migration.md` §0 has every version; `HANDOFF.md` §0 is where a new
 session starts. The first roadmap (v0.4 foes, v0.5 node content, v0.6 wonder items) shipped long ago.
 
 Built:
@@ -65,7 +65,11 @@ Built:
   kit's pace, and the HUD is the owner's sketch (`HUD.gdd`: a boss bar at the top middle, the HP ring round the portrait, hearts, realm skins).
 - **Run:** the seeded overworld of seven worlds (five per run, the Vanilla Kingdom first), shelters and
   recruits, plantations and altars, `?` events, zone 6 and the VOID, the sub-realms (the Black Prison,
-  the Duat, Avīci), three save slots and the save book, the title page, the Testing sandbox (DEBUG).
+  the Duat, Avīci), three save slots and the save book, the title page, the Testing sandbox (the
+  title's Practice icon since v0.22.0, and TEST under DEBUG). Since v0.22.0 a run **tells a story** — its
+  difficulty, picked before the kingdom, its rules numbers in a file — and **starts aboard a ship**: the
+  player chooses a level-1 town to land at, and the ship is a shelter with a sea chest, an altar and the
+  team board (`NODES.gdd` §11). **A save never holds a fight** and every load opens on the map (§7.5).
 - **Worlds:** two are at the current art standard (concept, object kit, maps composed from it): the
   Vanilla Kingdom (ten maps) and the Kingdom of Horror (five trap maps around lava machines; liquids).
   Starland, The Deserted, Palace of LOOING, Banboo Maze and The Forgotten play on their first tile-set
@@ -80,7 +84,7 @@ Built:
   before it; wherever a body can go under the line the map keeps its cut-away view. On all ten Vanilla
   Kingdom maps; other realms get theirs the same way.
 - **Data and tools:** every balance number in `Data/Balance`, the dictionary in `Data/Dictionary`; the
-  map editor with placed objects (format 4); the art pipeline (GPT Image, Tripo, Rika); 30 headless checks.
+  map editor with placed objects (format 4); the art pipeline (GPT Image, Tripo, Rika); 31 headless checks.
 
 Next — the 2026-12-11 project review's order; the owner sets the real one:
 1. **v0.19, realm bosses:** each world's own hero as its boss, one at a time. The owner's rule is settled

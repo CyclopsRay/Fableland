@@ -32,6 +32,10 @@ Code (§8): `Scripts/Testing/` (the setup, its store, the screen), the sandbox r
    particular fight, say a boss fight using a pariticular protagonist."
 5. 2026-11-30, answering the review: "Yes also add a default setting is the last fight. Also the team
    build can be increased at most 5"
+6. 2026-12-13: "where is our practice mode? I don't see the icon on the theme page. Maybe it is in
+   another thread and we haven't merge it" — and, asked whether to add a Practice icon on the title page
+   that opens Testing: **"Yes, add it"** (`Docs/MainPage.gdd` brief 16). To a player this mode is
+   **Practice**.
 
 | Ask | Here |
 |-----|------|
@@ -204,11 +208,16 @@ Esc = Back (to the title screen). Enter = FIGHT. Tab moves between fields (Godot
 
 ## 5. The flow
 
-### 5.1 Getting in — under DEBUG (the owner's ruling)
+### 5.1 Getting in — the Practice icon, and TEST under DEBUG
 
-Testing has **no icon or button of its own**; it lives under **DEBUG mode**, "that bottom that
-always on the screen in the game": the **DBG** button (`DebugManager.Instance.Enabled`; the button
-shows in debug builds). The main page's icon row has no Testing (`Docs/MainPage.gdd` §5b, §9).
+**Since v0.22.0 the title page has a Practice icon** (brief 6; `Docs/MainPage.gdd` §5): two crossed
+swords, third in the icon row. It opens this setup for every player, in every build
+(`MenuController.OpenPractice`), and the screen is titled **PRACTICE** — "any fight, any team; nothing is
+saved". Nothing else changed: the same screen, the same sandbox, the same safety (§7).
+
+Until then (the owner's ruling of 2026-11-30, brief 3) Testing had no icon of its own and lived under
+**DEBUG mode** alone, "that bottom that always on the screen in the game": the **DBG** button
+(`DebugManager.Instance.Enabled`; the button shows in debug builds). That entry stays:
 
 - While DBG is on, a **TEST** button appears under it, beside SKIP, the way SKIP appears. The
   DBG overlay is the same on every screen, so this is the entry on today's menu and on the new main
@@ -239,6 +248,9 @@ Pressing **FIGHT**:
 4. The scene changes to `Scenes/Arena.tscn`, as `BeginAdventure` does.
 
 ### 5.3 During the fight
+
+*v0.22.0:* the pause menu's last button reads **Back to the setup**, over "A practice fight: nothing is
+saved." (it read Save & Quit, which it never did here). It abandons the fight back to the setup, as before.
 
 It is a run's fight: permadeath (no lives), Tab switching, held items, the reward choice, the
 HUD's rules lines. Every debug tool that works in a run works here: SKIP, F9, key 4's body swap,
@@ -376,6 +388,7 @@ overworld (phantoms, devour, day end); recording or replaying input.
 
 | Date | Decision | Why | By |
 |---|---|---|---|
+| 2026-12-13 | A **Practice** icon on the title page opens the setup for every player; the screen is titled PRACTICE. TEST under DBG stays, and so does everything else. | The owner: "where is our practice mode? I don't see the icon" — "Yes, add it". It reverses the 2026-11-30 ruling (no icon) for the entry only. | the owner |
 | 2026-11-30 | Testing is a real match: the run's arena entered through the run's handshake; no fight code knows it is a test. | The owner: "a real match"; the task: no special-case fight code. | the owner (brief), design |
 | 2026-11-30 | No icon or button of its own: Testing is entered under DEBUG mode (the DBG switch, the button always on screen); the main page's icon row has no Testing. | The owner's briefs 13–14, relayed as a ruling for this design. | the owner |
 | 2026-11-30 | The entry is a TEST button under DBG, beside SKIP, while debug is on; it opens from outside a run and refuses during one (built as designed). | "Under DEBUG" taken literally: the same entry on every screen, nothing added to the menu the main page will replace. | design |

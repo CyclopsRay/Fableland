@@ -351,8 +351,9 @@ public sealed class PageModel
             DetRandom rng = Stream("tear:" + abbr);
             // A pin near the bank keeps a tab of paper under it: the tear goes round it.
             var pins = new List<(Vector2 At, float Radius)>();
+            // (The ship a run starts on is no pin of the page: it lies off the coast, and it moves.)
             foreach (MapNode node in Graph.Nodes)
-                if (node.WorldIndex == world) pins.Add((node.Pos, PinRadius(node) + 3.5f));
+                if (node.WorldIndex == world && !node.IsShip) pins.Add((node.Pos, PinRadius(node) + 3.5f));
             PaperCut.TornSheet sheet = PaperCut.Tear(land.Coast, rng, Torn ? PaperCut.TearStyle.Page : PaperCut.TearStyle.Clean, pins);
             PageKit kit = PageKit.Load(abbr);
             var page = new RealmPage
@@ -573,12 +574,15 @@ public sealed class PageModel
 
     // ---- stamps ------------------------------------------------------------------------
 
-    public static float PinRadius(MapNode node) => node.Kind switch
+    public static float PinRadius(MapNode node) => node.IsShip ? ShipRadius : node.Kind switch
     {
         NodeKind.Boss => 16f,
         NodeKind.Combat => 12.5f,
         _ => 8.5f,
     };
+
+    /// <summary>The ship's half-width on the map (NODES §11): a little larger than a town's pin.</summary>
+    public const float ShipRadius = 14f;
 
     private void PlaceStamps(RealmPage page)
     {
@@ -586,7 +590,7 @@ public sealed class PageModel
         if (kit == null || kit.Stamps.Count == 0) return;
         DetRandom rng = Stream("stamps:" + page.Abbr);
         int world = page.WorldIndex;
-        var nodes = Graph.Nodes.Where(node => node.WorldIndex == world).ToList();
+        var nodes = Graph.Nodes.Where(node => node.WorldIndex == world && !node.IsShip).ToList();
         var roadPoints = new List<Vector2>();
         foreach (MapEdge edge in Graph.Edges)
         {

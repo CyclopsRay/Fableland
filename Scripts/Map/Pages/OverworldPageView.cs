@@ -38,6 +38,15 @@ public partial class OverworldPageView : Node2D
     public Func<MapNode, bool> NodeVisited = _ => false;
     public Func<MapNode, bool> NodeReachable = _ => false;
     public Func<MapNode, bool> NodeFrontier = _ => false;   // hidden by mist, yet can be stepped into
+    /// <summary>The rings round reachable pins beat: the map is asking the player to choose one (the
+    /// ship's landing, NODES §11).</summary>
+    public bool PulseReachable;
+    /// <summary>Where the ship is drawn instead of at its node (world): its drift in to a mooring. Null:
+    /// at its node.</summary>
+    public Vector2? ShipAt;
+    /// <summary>The player is aboard the ship: it wears the gold halo that says "you are here", and no
+    /// token is stuck in it (set <see cref="Token"/> to null).</summary>
+    public bool Aboard;
 
     /// <summary>The part of the screen this view fills (its frame is drawn there); the whole
     /// viewport when unset.</summary>
@@ -58,7 +67,8 @@ public partial class OverworldPageView : Node2D
 
     private Node2D _below, _above;
     private DrawLayer _stampLayer, _pinLayer, _frameLayer;
-    private MeshInstance2D _charFill, _charDarken, _charEdge, _charEmber, _roads, _holeInside, _holeEmber;
+    private MeshInstance2D _charFill, _charDarken, _charEdge, _charEmber, _roads, _lane, _holeInside, _holeEmber;
+    private float _laneShare = 1f;
     private readonly List<MeshInstance2D> _mist = new();
     private readonly List<(RealmPage Page, StampPlacement Stamp)> _stamps = new();
     private int[] _stampOrder = Array.Empty<int>();
@@ -138,6 +148,7 @@ public partial class OverworldPageView : Node2D
         _above = new Node2D { Name = "Above" };
         AddChild(_above);
         _roads = AddMesh(_above, "Roads", new ArrayMesh(), null);
+        _lane = AddMesh(_above, "ShipLane", new ArrayMesh(), null);
         foreach (RealmPage page in Model.Pages)
             _mist.Add(AddMesh(_above, "Mist" + page.Abbr, page.MistMesh, furniture.Paper, repeat: true));
         AddMesh(_above, "HoleScorch", Model.HoleScorchMesh, null);
@@ -193,7 +204,8 @@ public partial class OverworldPageView : Node2D
         float breath = 0.80f + 0.14f * Mathf.Sin(time * 2.3f) + 0.06f * Mathf.Sin(time * 5.9f + 1.3f);
         _holeEmber.SelfModulate = new Color(1f, 1f, 1f, breath);
         _charEmber.SelfModulate = new Color(1f, 1f, 1f, 0.78f + 0.20f * Mathf.Sin(time * 2.9f + 0.7f));
-        if (_anyFlicker || Token != null) _pinLayer.QueueRedraw();
+        // The ship rocks, always: a map with one redraws its pins every frame, as a token's bob does.
+        if (_anyFlicker || Token != null || Model?.Graph?.Ship != null) _pinLayer.QueueRedraw();
     }
 
     public void RedrawOverlays()
@@ -241,6 +253,7 @@ public partial class OverworldPageView : Node2D
             roads.Stroke(edge.Route, 1.0f, new Color(1f, 0.88f, 1f, 0.9f));
         }
         roads.ToMesh((ArrayMesh)_roads.Mesh);
+        BuildLane();
 
         BuildChar();
 
@@ -248,6 +261,42 @@ public partial class OverworldPageView : Node2D
         foreach (MapNode node in graph.Nodes)
             if (VoidSchedule.IsFlickering(graph, node, Day)) { _anyFlicker = true; break; }
         RedrawOverlays();
+    }
+
+    /// <summary>How much of the ship's lane ashore is drawn, from the ship's end (0 … 1): it grows once
+    /// the ship is in. The lane is a mesh of its own, so growing it rebuilds nothing else.</summary>
+    public void SetLaneShare(float share)
+    {
+        share = Mathf.Clamp(share, 0f, 1f);
+        if (Mathf.IsEqualApprox(share, _laneShare)) return;
+        _laneShare = share;
+        BuildLane();
+    }
+
+    /// <summary>The ship's lane ashore (NODES §11): the way from its mooring to the town it landed at,
+    /// in a road's ink — dashes on a pale casing, which read on the shallows and on the page alike. No
+    /// page is cut for it: it is drawn from the graph as it stands.</summary>
+    private void BuildLane()
+    {
+        if (_lane == null || Model == null) return;
+        var lane = new PaperCut.MeshBuffer();
+        foreach (MapEdge edge in Model.Graph.Edges)
+        {
+            if (edge.Kind != MapEdgeKind.SeaLane || !RoadShown(edge) || edge.Route == null || edge.Route.Length < 2 || _laneShare <= 0f) continue;
+            MapNode ship = edge.A.IsShip ? edge.A : edge.B;
+            MapNode town = edge.Other(ship);
+            Vector2 from = ship.Pos, to = town.Pos;
+            Vector2[] route = { from, from.Lerp(to, _laneShare) };
+            RealmPage page = ship.WorldIndex >= 0 && ship.WorldIndex < Model.Pages.Count ? Model.Pages[ship.WorldIndex] : null;
+            Color ink = page?.Kit?.Ink ?? new Color(0.23f, 0.16f, 0.13f);
+            Color casing = page?.Kit?.InkCase ?? new Color(1f, 0.97f, 0.9f);
+            casing.A = 0.62f;
+            float townTrim = _laneShare >= 1f ? PageModel.PinRadius(town) + 3f : 0f;
+            List<(Vector2 A, Vector2 B)> dashes = PaperCut.Dashes(route, 7.5f, 5.0f, PageModel.ShipRadius + 5f, townTrim);
+            foreach ((Vector2 a, Vector2 b) in dashes) AddDash(lane, a, b, 5.4f, casing, 1.1f);
+            foreach ((Vector2 a, Vector2 b) in dashes) AddDash(lane, a, b, 2.9f, ink, 0f);
+        }
+        lane.ToMesh((ArrayMesh)_lane.Mesh);
     }
 
     private bool RoadShown(MapEdge edge)
@@ -517,7 +566,7 @@ public partial class OverworldPageView : Node2D
         foreach (MapNode node in graph.Nodes)
         {
             if (node.Devoured) continue;
-            Vector2 at = _view * node.Pos;
+            Vector2 at = _view * (node.IsShip && ShipAt is Vector2 drifting ? drifting : node.Pos);
             if (!screen.HasPoint(at)) continue;
             // Pins never shrink below a size the eye can sort by shape.
             float radius = Mathf.Max(PageModel.PinRadius(node) * _zoom, node.IsCombat ? 5.2f : 4.0f);
@@ -535,7 +584,25 @@ public partial class OverworldPageView : Node2D
             if (VoidSchedule.IsFlickering(graph, node, Day)) alpha = 0.50f + 0.45f * Mathf.Sin(_time * 8f);
             bool visited = NodeVisited(node);
             if (NodeReachable(node))
-                layer.DrawArc(at, radius * 1.28f + 3f, 0f, Mathf.Tau, 28, new Color(Gold.R, Gold.G, Gold.B, 0.95f * alpha), Mathf.Max(1.6f, 2.2f * _zoom), true);
+            {
+                float ring = radius * 1.28f + 3f;
+                layer.DrawArc(at, ring, 0f, Mathf.Tau, 28, new Color(Gold.R, Gold.G, Gold.B, 0.95f * alpha), Mathf.Max(1.6f, 2.2f * _zoom), true);
+                if (PulseReachable)
+                {
+                    // A second ring that swells and fades: "choose one of these".
+                    float beat = (_time * 0.9f + node.Pos.X * 0.013f) % 1f;
+                    layer.DrawArc(at, ring + beat * radius * 1.1f, 0f, Mathf.Tau, 28,
+                        new Color(Gold.R, Gold.G, Gold.B, 0.75f * (1f - beat) * alpha), Mathf.Max(1.4f, 2.0f * _zoom), true);
+                }
+            }
+            if (node.IsShip)
+            {
+                if (Aboard)
+                    layer.DrawArc(at + new Vector2(0f, -radius * 0.25f), radius * 1.95f, 0f, Mathf.Tau, 36,
+                        new Color(Gold.R, Gold.G, Gold.B, 0.90f), Mathf.Max(1.8f, radius * 0.16f), true);
+                DrawShip(layer, at, radius, node.Color, alpha);
+                continue;
+            }
 
             PageFurniture.PinShape shape = ShapeOf(node);
             if (furniture.Pins != null)
@@ -603,6 +670,51 @@ public partial class OverworldPageView : Node2D
             if (slip.Grow(radius * 0.85f).HasPoint(_view * other.Pos)) return true;
         }
         return false;
+    }
+
+    /// <summary>
+    /// NOTE(art): placeholder. The ship a run starts on (NODES §11), as a cut-paper boat riding the
+    /// shallows: a dark hull with a pale strake, a mast, a cream mainsail and a jib and pennant in its
+    /// colour, over a soft shadow. It rocks a little, always.
+    /// </summary>
+    private void DrawShip(DrawLayer layer, Vector2 at, float radius, Color colour, float alpha)
+    {
+        float r = Mathf.Max(radius, 9f);
+        float roll = Mathf.Sin(_time * 1.7f) * 0.07f;
+        at.Y += Mathf.Sin(_time * 2.3f + 0.6f) * r * 0.07f;
+        var wood = new Color(0.33f, 0.20f, 0.13f, alpha);
+        var strake = new Color(0.78f, 0.62f, 0.42f, alpha);
+        var cream = new Color(0.985f, 0.955f, 0.875f, alpha);
+        var line = new Color(0.14f, 0.10f, 0.08f, 0.9f * alpha);
+        var tint = new Color(colour.R, colour.G, colour.B, alpha);
+        Vector2[] hull = { new(-1.08f, 0.10f), new(1.08f, 0.10f), new(0.74f, 0.66f), new(-0.74f, 0.66f) };
+        Vector2[] band = { new(-1.02f, 0.18f), new(1.02f, 0.18f), new(0.94f, 0.32f), new(-0.94f, 0.32f) };
+        Vector2[] main = { new(0.07f, -1.18f), new(0.07f, 0.02f), new(0.92f, 0.02f) };
+        Vector2[] jib = { new(-0.07f, -0.92f), new(-0.07f, 0.02f), new(-0.70f, 0.02f) };
+        Vector2[] pennant = { new(0f, -1.42f), new(0.46f, -1.30f), new(0f, -1.18f) };
+
+        Vector2[] Scaled(Vector2[] shape, Vector2 shift)
+        {
+            var points = new Vector2[shape.Length];
+            for (int i = 0; i < shape.Length; i++) points[i] = shape[i] * r + shift;
+            return points;
+        }
+
+        layer.DrawSetTransform(at, roll, Vector2.One);
+        var shade = new Color(0f, 0f, 0f, 0.26f * alpha);
+        var drop = new Vector2(r * 0.14f, r * 0.20f);
+        layer.DrawColoredPolygon(Scaled(hull, drop), shade);
+        layer.DrawColoredPolygon(Scaled(main, drop), shade);
+        layer.DrawColoredPolygon(Scaled(jib, drop), shade);
+        layer.DrawColoredPolygon(Scaled(hull, Vector2.Zero), wood);
+        layer.DrawColoredPolygon(Scaled(band, Vector2.Zero), strake);
+        layer.DrawLine(new Vector2(0f, 0.12f * r), new Vector2(0f, -1.44f * r), line, Mathf.Max(1.3f, r * 0.11f), true);
+        layer.DrawColoredPolygon(Scaled(main, Vector2.Zero), cream);
+        layer.DrawColoredPolygon(Scaled(jib, Vector2.Zero), tint.Lerp(cream, 0.35f));
+        layer.DrawColoredPolygon(Scaled(pennant, Vector2.Zero), tint);
+        Vector2[] outline = Scaled(hull, Vector2.Zero);
+        layer.DrawPolyline(new[] { outline[0], outline[1], outline[2], outline[3], outline[0] }, line, Mathf.Max(1f, r * 0.07f), true);
+        layer.DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
     }
 
     private void DrawToken(DrawLayer layer, Vector2 at)

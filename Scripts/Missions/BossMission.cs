@@ -310,6 +310,15 @@ public sealed class BossMission : Mission
 
     private float _barMax = 1f;
 
+    /// <summary>The boss, while it stands: a boss in a hero's body is marked with that hero's faces, so its
+    /// pointer shows one (the boss bar's own rule).</summary>
+    public override void CollectGoalMarks(List<GoalMark> marks)
+    {
+        if (!_staged || !BossAlive) return;
+        Vector2 at = _boss != null ? _boss.GlobalPosition : _placeholder.GlobalPosition;
+        marks.Add(new GoalMark(at, GoalMarkKind.Boss, FieldsRealBoss && _def.Role == BossRole.Realm ? _def.ProtagonistId : null));
+    }
+
     public override bool FatalTimeout => _timedOut;
     public override bool IsFinalBoss => _nodeLevel >= 6;
 }

@@ -13,6 +13,7 @@ using Fableland.Map;
 using Fableland.MapCreation.Runtime;
 using Fableland.Missions;
 using Fableland.Run;
+using Fableland.UI;
 
 /// <summary>
 /// Headless check of Testing mode (Docs/TestingMode.gdd §9, 40-QA.md §2):
@@ -80,6 +81,7 @@ public partial class TestingCheck : Node
             await FallInAFight();
             await RunOutTheBossTimer();
             await BeatTheFinalBoss();
+            await GoalMarksInEachFight();
             await LeaveTheScreen();
             Expect(SameFiles(before, Snapshot(saves)), "the slot folder changed during the test fights");
             await RememberARunsFight();
@@ -318,6 +320,143 @@ public partial class TestingCheck : Node
             $"{where}: back on the setup? {screen != null}, outcome {RunState.Instance.LastTestResult?.Outcome}");
     }
 
+    /// <summary>
+    /// Each kind of fight says where its goal is (<see cref="Mission.CollectGoalMarks"/>), and the arena hands
+    /// the HUD those marks for its pointers at the screen's edge (Docs/HUD.gdd §7): a Collection's cores, a
+    /// Protect's core, a Destroy's objectives, the last foes of a Slaughter wave. The marks are the things
+    /// themselves (found here by walking the arena, not by asking the mission); the HUD holds as many, and
+    /// draws a pointer for each one that is off the screen and for no other. (The boss's is HudCheck's.)
+    /// </summary>
+    private async Task GoalMarksInEachFight()
+    {
+        var marks = new List<GoalMark>();
+        foreach (MissionType goal in new[] { MissionType.Collection, MissionType.Protect, MissionType.Destroy, MissionType.Slaughter })
+        {
+            string where = $"goal marks, {goal}";
+            var setup = new TestSetup { World = MapGenerator.PomegraknightHome, Level = 1, Goal = goal, Team = { new TestFighter { Id = "Pomegraknight" } } };
+            GameManager arena = await Fight(where, setup);
+            if (arena == null) continue;
+            Hud hud = arena.GetNodeOrNull<Hud>("Hud");
+            GoalPointers pointers = hud?.Pointers;
+            Expect(pointers != null, $"{where}: the arena's HUD has no pointers");
+            if (pointers == null) continue;
+            // During the countdown the mission may already know where its goal is (a core is set down, the
+            // objectives stand), but nothing is pointed at: frames pass, and the HUD holds no mark.
+            for (int i = 0; i < 6 && !arena.CountdownOver; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            marks.Clear();
+            arena.CurrentMission.CollectGoalMarks(marks);
+            Expect(!arena.CountdownOver && (goal == MissionType.Slaughter || marks.Count > 0),
+                $"{where}: premise — six frames into the fight the countdown still runs ({!arena.CountdownOver}) and the mission knows its goal ({marks.Count} mark(s))");
+            Expect(pointers.Targets.Count == 0 && pointers.Shown.Count == 0, $"{where}: the HUD was handed {pointers.Targets.Count} mark(s) before the countdown ended");
+
+            // What this kind of fight is after, found in the arena itself.
+            List<Vector2> Things()
+            {
+                var found = new List<Vector2>();
+                if (goal == MissionType.Slaughter)
+                {
+                    foreach (Node node in GetTree().GetNodesInGroup("foe"))
+                        if (node is BaseFoe foe && !foe.IsQueuedForDeletion()) found.Add(foe.GlobalPosition);
+                    return found;
+                }
+                var open = new Stack<Node>();
+                open.Push(arena);
+                while (open.Count > 0)
+                {
+                    Node node = open.Pop();
+                    if (node.IsQueuedForDeletion()) continue;
+                    if ((goal == MissionType.Collection && node is WonderCorePickup)
+                        || (goal == MissionType.Protect && node is ProtectCore { IsDestroyed: false })
+                        || (goal == MissionType.Destroy && node is DestroyObjective))
+                        found.Add(((Node2D)node).GlobalPosition);
+                    foreach (Node child in node.GetChildren()) open.Push(child);
+                }
+                return found;
+            }
+            GoalMarkKind kind = goal switch
+            {
+                MissionType.Collection => GoalMarkKind.Core,
+                MissionType.Protect => GoalMarkKind.Protect,
+                MissionType.Destroy => GoalMarkKind.Target,
+                _ => GoalMarkKind.Foe,
+            };
+
+            // A wave is marked only by its last few: thin it to that many first, and see none before.
+            if (goal == MissionType.Slaughter)
+            {
+                for (int i = 0; i < 900 && GetTree().GetNodeCountInGroup("foe") <= SlaughterMission.MarkedLastFoes; i++) await Ticks(1);
+                marks.Clear();
+                arena.CurrentMission.CollectGoalMarks(marks);
+                int whole = GetTree().GetNodeCountInGroup("foe");
+                Expect(whole > SlaughterMission.MarkedLastFoes && marks.Count == 0 && pointers.Targets.Count == 0,
+                    $"{where}: a whole wave of {whole} must not be marked ({marks.Count} mark(s), {pointers.Targets.Count} with the HUD)");
+                foreach (Node node in GetTree().GetNodesInGroup("foe"))
+                    if (GetTree().GetNodeCountInGroup("foe") > SlaughterMission.MarkedLastFoes) node.Free();
+            }
+
+            // The marks are those things, each of its kind; the HUD is handed as many (a frame later).
+            bool same = false;
+            int handed = -1;
+            List<Vector2> things = new();
+            for (int i = 0; i < 900 && !same; i++)
+            {
+                await Ticks(1);
+                marks.Clear();
+                arena.CurrentMission.CollectGoalMarks(marks);
+                things = Things();
+                handed = pointers.Targets.Count;
+                same = marks.Count > 0 && things.Count >= marks.Count && handed == marks.Count
+                    && marks.TrueForAll(mark => mark.Kind == kind && things.Exists(at => at.DistanceTo(mark.Position) < 0.5f));
+            }
+            int expected = goal switch
+            {
+                MissionType.Protect => 1,
+                MissionType.Destroy => MissionTable.DestroyObjectives(1),
+                MissionType.Slaughter => SlaughterMission.MarkedLastFoes,
+                _ => marks.Count,                       // cores come and go: as many as lie on the field
+            };
+            Expect(same && marks.Count == expected && (goal == MissionType.Collection || things.Count == marks.Count),
+                $"{where}: {marks.Count} mark(s) for {things.Count} thing(s) on the field, {handed} handed to the HUD; expected {expected}, each a {kind} where its thing is");
+
+            // A pointer for each mark that is off the screen, and for no other.
+            var screen = new Rect2(Vector2.Zero, pointers.Size).Grow(GoalPointers.InViewSlack);
+            int off = 0;
+            foreach (GoalPointers.Target target in pointers.Targets)
+                if (!screen.HasPoint(target.Screen)) off++;
+            Expect(pointers.Shown.Count == off, $"{where}: {pointers.Shown.Count} pointer(s) for {off} mark(s) off the screen (of {pointers.Targets.Count})");
+            if (goal == MissionType.Slaughter && off > 0) await Shot("pointer_slaughter");
+
+            // Far from a goal that stays where it is, it is off the screen and pointed at. (A wave's foes
+            // do not stay: they come after the fighter, so theirs is the count above.)
+            CharacterController player = arena.PlayerBody;
+            if (player != null && marks.Count > 0 && goal != MissionType.Slaughter)
+            {
+                Vector2 goalAt = marks[0].Position;
+                Vector2 far = goalAt + new Vector2(Units.Px(60f), 0f);
+                bool pointed = false;
+                for (int frame = 0; frame < 60 && !pointed; frame++)
+                {
+                    player.GlobalPosition = far;          // held there: nothing the fight does moves the premise
+                    player.Velocity = Vector2.Zero;
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    foreach (GoalPointers.Pointer pointer in pointers.Shown)
+                        if (pointer.Kind == kind && pointer.Toward.X < -0.6f) pointed = true;
+                }
+                marks.Clear();
+                arena.CurrentMission.CollectGoalMarks(marks);
+                string seen = "";
+                foreach (GoalPointers.Target target in pointers.Targets) seen += $" {target.Kind}@{target.Screen.X:0},{target.Screen.Y:0}";
+                if (pointed) await Shot("pointer_" + goal.ToString().ToLowerInvariant());
+                Expect(pointed, $"{where}: 60 m to the right of the goal no pointer of its kind points back at it ({pointers.Shown.Count} shown; {marks.Count} mark(s), {GetTree().GetNodeCountInGroup("foe")} foe(s), mission {arena.CurrentMission.Status}, the HUD holds{seen}; the player at {player.GlobalPosition}, the goal was at {goalAt})");
+            }
+            GD.Print($"  testing  goal marks     {goal}: {marks.Count} {kind} mark(s) where the things are, the HUD handed as many, {off} off the screen pointed at"
+                + (goal == MissionType.Slaughter ? "; a whole wave is not marked" : "; far away the goal is pointed back to"));
+
+            RunState.Instance.SaveAndQuit();          // a test fight's Save & Quit abandons it, back to the setup
+            Expect(await Screen() != null, $"{where}: leaving the fight did not come back to the setup");
+        }
+    }
+
     private async Task RunOutTheBossTimer()
     {
         const string where = "a boss timer";
@@ -369,9 +508,22 @@ public partial class TestingCheck : Node
         GameManager arena = await Fight("Save & Quit", BossSetup());
         if (arena != null)
         {
-            Expect(run.SaveAndQuit(resumeUnfinishedBattle: true), "Save & Quit in a test fight reported a failure");
+            // The menu says what its button does in a practice fight: back to the setup, nothing saved.
+            GetViewport().PushInput(new InputEventAction { Action = "pause", Pressed = true });
+            for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            PauseMenu pause = arena.GetNodeOrNull<PauseMenu>("PauseMenu");
+            Expect(pause != null && pause.QuitText == GameManager.PracticeQuitText && pause.QuitNote == GameManager.PracticeQuitNote,
+                $"a practice fight's pause menu must say what leaving does ('{pause?.QuitText}': '{pause?.QuitNote}')");
+            await Shot("practice_pause");
+            Button leave = null;
+            if (pause != null)
+                foreach (Node node in pause.FindChildren("*", "Button", true, false))
+                    if (node is Button button && button.Text == GameManager.PracticeQuitText) leave = button;
+            Expect(leave != null, "a practice fight's pause menu has no button back to the setup");
+            leave?.EmitSignal(BaseButton.SignalName.Pressed);
+            if (leave == null) { GetTree().Paused = false; run.SaveAndQuit(fightUnfinished: true); }
             TestingSetupController screen = await Screen();
-            Expect(screen != null && run.LastTestResult?.Outcome == TestOutcome.Abandoned, "Save & Quit in a test fight did not go back to the setup");
+            Expect(screen != null && run.LastTestResult?.Outcome == TestOutcome.Abandoned && !GetTree().Paused, "leaving a test fight by its pause menu did not go back to the setup");
             // Back: no test run stays behind.
             screen?.Back();
             Expect(await SceneIs<Control>(300, "res://Scenes/Menu.tscn") != null, "Back did not return to the title screen");

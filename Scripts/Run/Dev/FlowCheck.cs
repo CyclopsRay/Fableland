@@ -729,9 +729,10 @@ public partial class FlowCheck : Node
             lead = run.FindProtagonist(run.ActiveBuild[0]);
             run.AddItem(RunState.FeatherItemId);
             run.HoldItem(lead, RunState.FeatherItemId, fromBackpack: true);
-            MapNode morning = run.Graph.StartNode;
-            MapNode away = null;
-            foreach (MapEdge edge in run.Graph.EdgesOf(morning)) { away = edge.Other(morning); break; }
+            // This morning the run stood aboard its ship (v0.22); it has landed, and gone ashore since.
+            MapNode away = run.Graph.StartNode;
+            run.TryLandAt(away.Id, out _);
+            MapNode morning = run.Ship;
             run.CurrentNodeId = away.Id;
             run.Stamina = 0;
             foreach (ProtagonistState p in run.Owned) p.HpRatio = 0.3f;

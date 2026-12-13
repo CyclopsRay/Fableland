@@ -103,6 +103,8 @@ public partial class ShelterStationNode : Node2D
             case ShelterTable.Anvil: DrawAnvil(); break;
             case ShelterTable.Plantation: DrawPlantation(); break;
             case ShelterTable.EnchantingAltar: DrawAltar(); break;
+            case ShelterTable.Gangway: DrawGangway(); break;
+            case ShelterTable.SeaChest: DrawSeaChest(); break;
             default: DrawRect(new Rect2(-WidthPx / 2f, -1.5f * M, WidthPx, 1.5f * M), Wood); break;
         }
         DrawName();
@@ -223,6 +225,52 @@ public partial class ShelterStationNode : Node2D
             new Vector2(0.75f * M, -1.6f * M), new Vector2(0.75f * M, -1.85f * M), new Vector2(-0.95f * M, -1.85f * M),
             new Vector2(-1.25f * M, -1.65f * M), new Vector2(-0.3f * M, -1.3f * M),
         }, Iron);
+    }
+
+    /// <summary>The ship's way ashore: a hatch in the hull with daylight in it, a plank and an arrow.</summary>
+    private void DrawGangway()
+    {
+        var hatch = new Rect2(-1.1f * M, -3.4f * M, 2.2f * M, 3.4f * M);
+        DrawRect(hatch.Grow(0.3f * M), DarkWood);
+        DrawRect(hatch, new Color(0.62f, 0.80f, 0.86f));                                   // the sky outside
+        DrawRect(new Rect2(hatch.Position.X, hatch.End.Y - 1.1f * M, hatch.Size.X, 1.1f * M), new Color(0.26f, 0.52f, 0.62f));   // the sea
+        DrawColoredPolygon(new[]
+        {
+            new Vector2(-1.1f * M, 0f), new Vector2(0.9f * M, 0f), new Vector2(0.2f * M, -0.55f * M), new Vector2(-1.1f * M, -0.55f * M),
+        }, Wood);
+        var arrow = new[] { new Vector2(-0.9f * M, -4.0f * M), new Vector2(0.3f * M, -4.45f * M), new Vector2(0.3f * M, -3.55f * M) };
+        DrawColoredPolygon(arrow, new Color(0.95f, 0.88f, 0.70f));
+    }
+
+    /// <summary>An iron-bound sea chest: shut while it has something to give, its lid up and its inside
+    /// dark once it has given it.</summary>
+    private void DrawSeaChest()
+    {
+        bool open = !Offer.Enabled;
+        var box = new Rect2(-1.15f * M, -1.25f * M, 2.3f * M, 1.25f * M);
+        DrawRect(box, Wood);
+        DrawRect(new Rect2(box.Position.X, box.Position.Y + 0.42f * M, box.Size.X, 0.14f * M), Iron);
+        foreach (float x in new[] { -0.8f, 0.8f })
+            DrawRect(new Rect2((x - 0.09f) * M, box.Position.Y, 0.18f * M, box.Size.Y), Iron);
+        if (open)
+        {
+            DrawRect(new Rect2(box.Position.X + 0.12f * M, box.Position.Y - 0.05f * M, box.Size.X - 0.24f * M, 0.3f * M), new Color(0.10f, 0.07f, 0.05f));
+            DrawColoredPolygon(new[]
+            {
+                new Vector2(box.Position.X, box.Position.Y), new Vector2(box.End.X, box.Position.Y),
+                new Vector2(box.End.X + 0.2f * M, box.Position.Y - 1.0f * M), new Vector2(box.Position.X + 0.2f * M, box.Position.Y - 1.0f * M),
+            }, DarkWood);
+        }
+        else
+        {
+            DrawColoredPolygon(new[]
+            {
+                new Vector2(box.Position.X - 0.06f * M, box.Position.Y), new Vector2(box.End.X + 0.06f * M, box.Position.Y),
+                new Vector2(box.End.X - 0.12f * M, box.Position.Y - 0.62f * M), new Vector2(box.Position.X + 0.12f * M, box.Position.Y - 0.62f * M),
+            }, DarkWood);
+            DrawRect(new Rect2(-0.17f * M, box.Position.Y - 0.12f * M, 0.34f * M, 0.42f * M), new Color(0.90f, 0.74f, 0.32f));   // the lock
+            DrawCircle(new Vector2(0f, box.Position.Y + 0.08f * M), 0.06f * M, DarkWood);
+        }
     }
 
     private void DrawPlantation()

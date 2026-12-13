@@ -107,8 +107,10 @@ public partial class TestingSetupController : Control
 
         // Top bar: the name, the presets, Back.
         var top = new HBoxContainer();
-        top.AddChild(Caption("TESTING", 24, Ink));
-        top.AddChild(Caption("· DEBUG mode", 15, Amber));
+        // The title page's Practice icon opens this screen (v0.22), so it is named for a player; TEST
+        // under DBG opens the same one.
+        top.AddChild(Caption("PRACTICE", 24, Ink));
+        top.AddChild(Caption("· any fight, any team; nothing is saved", 15, Amber));
         top.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         top.AddChild(Caption("Preset", 14, Dim));
         _presets = NewOptions(200);

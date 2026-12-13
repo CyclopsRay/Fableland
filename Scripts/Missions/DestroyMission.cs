@@ -55,6 +55,13 @@ public sealed class DestroyMission : Mission
 
     public override RewardBundle Reward() => new() { ItemDefIds = { "forgotten_kashaya" } };
 
+    /// <summary>Every objective still standing.</summary>
+    public override void CollectGoalMarks(List<GoalMark> marks)
+    {
+        foreach (DestroyObjective objective in _objectives)
+            if (GodotObject.IsInstanceValid(objective)) marks.Add(new GoalMark(objective.GlobalPosition, GoalMarkKind.Target));
+    }
+
     public override string ProgressText => $"Objectives {_total - Remaining()}/{_total} destroyed";
     public override bool HasTimer => true;
     public override float TimeRemaining => _timer;

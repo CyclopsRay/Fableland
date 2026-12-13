@@ -9,6 +9,45 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.0** — **The game's start: a story, a ship, the map first; pointers to what is off the screen; the BOSS's look; a Practice icon** (2026-12-13; the
+  `game-start` session; the owner's six-point brief, "we want to start with bug fixing, and improve the experience", and "Yes, add it").
+  - **A run tells a story — its difficulty** (`NODES.gdd` §11.1). The new-game bubble first asks "This is a story about ……": friendship (as the game
+    was: choose 1 of 3 items, one free enchantment), adventure (one item, not chosen), tribulation (that, and no enchantment); catastrophe and
+    annihilation are told as tribulation until they are written, and say so. Then the kingdom, with a left arrow at the bottom left back to the
+    stories. What a story gives is numbers (`Data/Balance/Shared/Story.json`, `Data/Balance/Stories/*.json`, `StoryNumbers`, `StoryTable`,
+    `RunState.ShipRules`): "don't hard code those options". Even the picker's words are made from them. Saved as `RunSaveData.Story`; absent = friendship.
+  - **A run starts aboard a ship** (§11.2–§11.3). It opens on the map with the ship at sea off the home realm and every level-1 town ringed in
+    gold; a click lands it: it drifts in, a lane joins it to the town, and its room opens. The ship is a shelter of its own kind
+    (`ShelterKind.Ship`): a sea chest (the story's items, dealt by the seed), an enchanting altar that enchants once without a Blessing of Shieldon
+    (the story's count), the team board, a lantern, the gangway. It stays on the map, can be walked back to, and falls to the VOID with its town. It
+    is the run's own addition to its map (`MapGraph.AddShip` after the generator, `MapSaveData.Ship`), so no seed's map moves and a run from before
+    it has none. Its lane ashore (`MapGraph.MooringOf`) never leaves its realm's land; measured over 600 maps, about 1 landing in 15 crosses a road
+    and 9 of 4,206 run over another pin (a known rough edge).
+  - **Every load opens on the map, and a save never holds a fight** (§7.5; the owner: "another chance to challenge a level"). The run is written
+    before the step into a fight (`RunState.CheckpointBeforeFight`); quitting a fight whose goal has not resolved writes nothing (the pause menu
+    reads "Leave the fight & Quit" and says so); Continue wakes on the map as the run stood before the step. A fall cannot be quit out of. A v0.21
+    save made inside a fight wakes on the node the player set out from. `_pendingBattleResumeNodeId` and the resumed-battle path are gone.
+  - **Pointers at the screen's edge** (`HUD.gdd` §7): to a Collection's cores, the core to defend, a Destroy's objectives, a Slaughter wave's last
+    three foes, and the boss (larger, with its face). A mission says where its goal is (`Mission.CollectGoalMarks`); the arena hands the HUD the
+    marks in the player's own realm as places on the screen (`GameManager.PushGoalPointers`, `Hud.SetGoalPointers`, `GoalPointers`); a chip never
+    sits on a part of the HUD.
+  - **The BOSS's look** (`HUD.gdd` §3, `FOES.gdd` §8.2; `BossLook`): its face on the boss bar and on its pointer turned to look left and shaded; a
+    realm boss's body shaded on the field (`CharacterController.SetBaseTint`). A placeholder for the shader.
+  - **A Practice icon on the title page** (`MainPage.gdd` §5, brief 16): third in the row, it opens the Testing setup for every player; the screen
+    is titled PRACTICE, and a practice fight's pause menu reads "Back to the setup". TEST under DBG stays.
+  - **Bugs fixed:** a hub or an event node that the VOID took that night never flickered, and Finish the Day never warned there; a shelter's
+    lantern or Blessing never gave the VOID's warning anywhere. One rule now says what falls tonight (`VoidSchedule.IsFlickering`, `FunctionFalls`;
+    `RunState.GroundFallsTonight`) and every door that ends a day asks with it. Found in this work's own review before it shipped: the pause menu
+    opened during the fall's beat (a quit there would have undone a death); the boss's face was drawn beside its pointer chip. Caveats:
+    `fableland-run-saves`, `fableland-overworld`, `fableland-hud-ui`, `fableland-headless-checks`.
+  - **Checks:** new, `res://Scenes/Run/GameStartCheck.tscn` (858 checks). `HudCheck` 360 (the boss's look; the pointers on a bare HUD and in a
+    real boss fight, the Black Prison); `TestingCheck` 127 (a real fight of each other kind: the marks and the pointers; the practice pause menu);
+    `MainPageCheck` (the Practice icon); `SaveBookCheck` 117, `FlowCheck`, `Zone6Check`, `RunWalkCheck` updated for the new start. 58 deliberate
+    breaks, each caught (seven only after the checks were mended). Build 0 warnings, 0 errors; all 31 checks green on the finished build, run twice.
+  - **Mine, for the owner to confirm or change** (`NODES.gdd` §11.4, `Docs/_handoff/game-start.md` §5): adventure gives one unchosen item, not none;
+    tribulation is adventure and no enchantment; the chest's pool of six; the first game is asked its story too; the room opens by itself after
+    the landing and has no Blessing; the step ashore is a fight; only realm bosses' bodies are shaded; Slaughter marks a wave's last three foes; a
+    fall cannot be quit out of.
 - **0.21.5** — **Wrap-up: v0.21.4 landed on `main`; BOSS Sifu Pangda waits for his rework** (2026-12-13; the
   `realm-bosses` session; the owner's "Not now. BOSS Sifu use a default BOSS for now, that character needs rework. Let's wrap up here.").
   - **No code changed.** The Banboo Maze already fields the default boss, the stand-in BOSS PumpKing

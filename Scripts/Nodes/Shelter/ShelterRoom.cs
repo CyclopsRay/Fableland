@@ -53,6 +53,7 @@ public partial class ShelterRoom : Node2D
     {
         ShelterKind.Last => new Color(0.22f, 0.21f, 0.26f),                       // drained: past the singularity
         ShelterKind.Eidolon => new Color(0.66f, 0.62f, 0.80f),                    // between two realities
+        ShelterKind.Ship => new Color(0.52f, 0.37f, 0.24f).Lerp(_accent, 0.08f),  // a ship's hold: planks
         _ => new Color(0.86f, 0.80f, 0.68f).Lerp(_accent, 0.18f),                 // paper, toward the world
     };
 
@@ -67,7 +68,9 @@ public partial class ShelterRoom : Node2D
         DrawRect(new Rect2(0f, -1.4f * m, w, 1.4f * m), wall.Darkened(0.18f));
         DrawLine(new Vector2(0f, -1.4f * m), new Vector2(w, -1.4f * m), wall.Darkened(0.35f), Units.ViewPx(3f));
         // Two windows onto the world outside (its map colour; the VOID's black past the singularity).
-        Color outside = _kind == ShelterKind.Last ? new Color(0.02f, 0.02f, 0.03f) : _accent.Darkened(0.15f);
+        Color outside = _kind == ShelterKind.Last ? new Color(0.02f, 0.02f, 0.03f)
+            : _kind == ShelterKind.Ship ? new Color(0.36f, 0.62f, 0.74f)           // the sea, through the ship's windows
+            : _accent.Darkened(0.15f);
         foreach (float share in new[] { 0.36f, 0.78f })
         {
             var frame = new Rect2(w * share - 2.5f * m, -11.5f * m, 5f * m, 4.5f * m);

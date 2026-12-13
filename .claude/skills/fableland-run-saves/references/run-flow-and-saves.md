@@ -2,6 +2,59 @@
 
 Part of the `fableland-run-saves` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The game's start: the ship, the story, and a save that never holds a fight — seven caveats (v0.22.0, the `game-start` session; `Docs/NODES.gdd` §7.5, §11)
+
+- **A function node's fall was never warned, and a room never warned at all** (a bug, fixed).
+  - **Symptom:** standing on a Transportation Hub or an event node on the day most of its cities fell, the pin did
+    not flicker and Finish the Day asked plainly; the day ended and the run with it (`VoidDevoured`). From inside a
+    shelter's room (the lantern, a Blessing) no warning was ever given, on a hub or anywhere.
+  - **Rule:** what falls tonight is one rule, `VoidSchedule.IsFlickering` (a city on the schedule, or a function node
+    most of whose cities go tonight: `IsFunction`, `FunctionFalls(graph, node, day)`). The day-end step, the pins'
+    flicker and `RunState.GroundFallsTonight` all read it, and **every door that ends a day** builds its question with
+    `RunState.VoidTonightWarning`: the map's button, `ShelterController.Confirm` (the lantern and the Blessings). A new
+    door that ends a day does the same; a new kind of function node (the ship) is one line in `IsFunction`.
+  - **Why:** three places held the rule. The day-end step had its own copy of the majority count, the flicker asked
+    `ShouldDevour` (cities only), and the shelter's confirmation asked nothing: one of the three was right.
+- **"Leave the fight" must not take back a death** (caught in review, before any release).
+  - **Symptom it would have had:** a fight quit undecided writes nothing. Between the fall and the run-over screen
+    (`GameManager.DeathBeatSeconds`, 1.2 s) the pause menu still opened, so Esc and "Leave the fight & Quit" left the
+    slot holding the run from before the fight: a death undone.
+  - **Rule:** a fall is decided. The arena's pause handler returns while `_dying`. Whenever quitting is made to write
+    less, walk every state a fight can be in — the countdown, the fight, the reward choice, the fall's beat, the
+    resolved arena — and say what a quit does in each.
+  - **Why:** the rule was written as "the goal has not resolved", and a fallen fighter's goal has not resolved either.
+- **The write before a fight comes before the step changes anything** (designed in; its check had a hole).
+  - **Rule:** `RunState.CheckpointBeforeFight(nodeId)` is called before stamina, position, a Blessing or a crossing is
+    touched: by the map before it commits a step into an unconquered combat node, by `TryCrossEidolonShelter` before it
+    spends the Blessing; `BeginAdventure` does it for a fight entered any other way (and skips it when the caller
+    already did, for that node). A new way into a fight calls it first, or relies on `BeginAdventure` and changes
+    nothing before it.
+  - **The hole:** with the write removed the check still passed, because the slot already held the same state (the
+    ship's own saves had just written it). The check now spends a stamina point unsaved first. A premise that is
+    already true proves nothing (`fableland-headless-checks`).
+- **A run's own addition to its map: after the generator, in the save, out of the signature** (the ship; a Bridge of
+  Eidolon already worked so).
+  - **Symptom met on the way:** `Zone6Check` ("a run's map is not the map its seed generates") and `RunWalkCheck`'s
+    pool signatures failed as soon as a run's graph had one node and one edge more than the generator's.
+  - **Rule:** `MapGraph.AddShip` runs after `MapGenerator.Generate` and draws nothing from a generator stream (the
+    chest has a stream of its own, `ship:chest`); the ship is saved in `MapSaveData.Ship` and put back by
+    `RestoreShip` after `Generate` and **before** `RebuildNodeIndex`; anything that compares a run's graph with a
+    regenerated one, or pins a seed's map, leaves `IsShip` nodes and `SeaLane` edges out. `AddShip` returns null on a
+    graph with no worlds: every reader takes `Ship == null` (a save from before v0.22, a Testing fight).
+  - **Why:** "anything a seed is fed is part of the save" (v0.11.0, v0.13.6) has a twin: anything a run adds to the
+    map is part of the save and not of the seed.
+- **`Graph.StartNode` is no longer where a run stands.** A new run stands on its ship; the seed's start is just one
+  of the landings. `FlowCheck` and `SaveBookCheck` held the old start. Ask `RunState.CurrentNodeId`; fall back to
+  `Graph.Ship ?? Graph.StartNode` only for a save that names no place.
+- **What is chosen before day 1 is part of "this morning".** `NewRun` captures the day's checkpoint with the ship at
+  sea; `TryLandAt` captures it again, so Pixolotl's Feather and TwistedReality rewind to the ship moored, never to a
+  ship at sea with the landing lost. Anything else settled before the first day begins belongs in that checkpoint.
+- **A saved state that stops existing still has to load.** Until v0.21 Save & Quit in a fight wrote
+  `ResumeBattleNodeId` and stood the player on the unconquered node with the day's stamina drained. No build writes it
+  now, but `HydrateSave` still reads it (`WakeBeforeASavedFight`): back to the node the player set out from, with at
+  least 1 stamina, because what it had before that step is not in the file. Removing a field's writer is not removing
+  its reader.
+
 ### The merge of two worlds — three caveats (v0.17.12, the `kh-merge` session, landed; the owner: "we have 2 horrible realms, make them as one")
 
 - **A world leaves the pool by retiring, never by deletion** (designed in). Symptom it would have had: `WorldDef.Resolve`

@@ -108,6 +108,17 @@ The sketch: `Docs/Art/MainPage/owner_sketch.jpg` (original in
 14. 2026-11-30: "We dont need a seperate testing bottom. It is the DEBUG. everything related to
    testing and debugging should be enabled under the debug mode. To put the quill back, click its
    original place, or esc, both are fine."
+15. 2026-12-13 (the game's start, `NODES.gdd` §11): "We haven't talk about the difficulty settings.
+   Before picking the start realm, the line starts: "This is a story about" (friendship, adventure,
+   tribulation, catastrophe, annihilation) (or other words). Let's just implement the friendship (as
+   it is now) and adventure (that you don't have a choice to choose the starting item), tribulation
+   (you don't get starting enchant). For the rest just keep them as tribulation for now. You can
+   change for other better words, if you like. After this selection, is the starting realm
+   selection. But also give a "left arrow" in the left bottom if the player wants to change the
+   hard level."
+16. 2026-12-13: "where is our practice mode? I don't see the icon on the theme page. Maybe it is in
+   another thread and we haven't merge it". Told that it is Testing, under DBG then TEST, with no
+   icon by brief 14, and asked whether to add a Practice icon that opens it: **"Yes, add it"**.
 
 ## 2. The page
 
@@ -168,17 +179,19 @@ and 2 **far** (small, hazy), 6 the centre: the abyss, the tornado and the VOID k
 ## 5. The icons (bottom-left)
 
 Round icon buttons in one row in the bottom-left corner, in the sketch's order: **settings,
-map creation, credits, trophy, dictionary**. They are interface (Godot buttons), not painted into
-the art. Today Map Creation shows in debug builds only (audit v0.11.1 #4). Credits, trophy and
-dictionary have no screens yet. **The sketch's sixth icon, testing, is gone** (brief 14): testing
-is part of DEBUG mode, not a button of its own.
+map creation, practice, credits, trophy, dictionary**. They are interface (Godot buttons), not
+painted into the art. Today Map Creation shows in debug builds only (audit v0.11.1 #4). Credits and
+trophy have no screens yet. **The sketch's sixth icon, testing, is back as Practice** (brief 16,
+v0.22.0; it was dropped by brief 14): two crossed swords, third in the row where the sketch had
+it. It opens the Testing setup (`TestingMode.gdd`) for every player, in every build; the screen is
+titled PRACTICE. TEST under DBG still opens the same screen.
 
 - **Quit** sits on its own in the **bottom-right corner** (the owner, brief 8).
 - **Testing**, the owner's definition (brief 8): pick any level and play **a real match** in it,
   configuring the items, the character set, the day, the tier and so on — like Map Creation's
-  playtest, but a real match. **It lives under DEBUG mode** (brief 14): everything for testing and
-  debugging is enabled by the DBG switch (`DebugManager.Instance.Enabled`), with no separate
-  button. Building it is a later detail session.
+  playtest, but a real match. Built as v0.13.4 (`TestingMode.gdd`). By brief 14 it lived under
+  DEBUG mode alone (the DBG switch, then TEST); since brief 16 the **Practice** icon opens it too.
+  The debugging tools proper — the DBG overlay, SKIP, the day editor — stay under DEBUG mode.
 
 ## 5b. The save page — a book (the owner's sketch, 2026-11-30)
 
@@ -252,11 +265,26 @@ book. (The delete button of branch `claude/eloquent-meitner-e0caf7` serves today
 the book replaces it.) **Putting the quill back** without using it: click its place on the post,
 or press Esc (brief 14).
 
-### Starting a new game (the owner, brief 11)
+### Starting a new game (the owner, briefs 11 and 15)
 
-- **The very first new game** starts straight in **the Vanilla Kingdom**.
-- **Every later one:** a **thought bubble** fills most of the screen, opening with *"A long, long
-  time ago, there was a kingdom called……"*, and below it **six little pages, 3 × 2, each 4:3
+- **First, the story (v0.22.0, brief 15).** The thought bubble opens on *"This is a story
+  about……"* over **five rows, one per story**, gentlest first: friendship, adventure, tribulation,
+  catastrophe, annihilation (`NODES.gdd` §11.1). Each row is the word in its own ink, the story's
+  line, and what its ship gives, written from the story's numbers (so the bubble cannot say what the
+  file does not): "Choose one of three items from the sea chest; one enchantment at the ship's
+  altar." Catastrophe and annihilation say "Not written yet: told as tribulation." A click on a row
+  picks the story and goes on.
+- **Then the kingdom.** The bubble's line becomes *"A long, long time ago, there was a kingdom
+  called……"* with the story said over it in its own ink (*"This is a story about adventure."*), and
+  **a left arrow at the bottom left**, captioned "the story", goes back to the five rows
+  (`WorldPicker.BackToStories`).
+- **The very first new game** is asked its story too, then starts straight in **the Vanilla
+  Kingdom**: only that kingdom is open then, so the kingdoms step has nothing to ask. *(Mine; the
+  owner's to change: brief 11 had the first game start with no bubble at all.)*
+- A page of the save book says what its story is about (*"A story about adventure."*) and, until
+  the ship has landed, *"The ship is still at sea."* Every load opens on the map (`NODES.gdd` §7.5),
+  so no page says "A battle waits." any more.
+- **Every later one:** the kingdoms step shows, below its line, **six little pages, 3 × 2, each 4:3
   and horizontal**, one per world, each on its own civilisation's paper with a simplified
   painting of the world (`WP-SHEET`, cut into `layers/page_<world>.png`):
 
@@ -312,8 +340,9 @@ of buttons — is gone; its flows are kept. Hand-off: `Docs/_handoff/mainpage-bu
   book"; v0.13.7): on its first page, where the quill starts a new game, or on that save's
   smudged page. **Click 5:** the save book (v0.13.6). **Click 1–4:** nothing.
 - **The icons** (round interface buttons, `icon_*.svg`), bottom left: settings → `SettingsDialog`;
-  map creation (debug builds only) → the map browser; credits, trophy, dictionary → a short note
-  "not built yet". **Quit** bottom right.
+  map creation (debug builds only) → the map browser; practice → the Testing setup (v0.22.0,
+  `MenuController.OpenPractice`); credits, trophy → a short note "not built yet"; dictionary → its
+  reader. **Quit** bottom right.
 - **Not built yet:** the tornado's spin and gold rim, the protagonists' own hover clips (§8.3),
   keyboard or gamepad focus over the zones (§4), the save book (§5b), Endless darkness, the
   Cloud Court.
@@ -413,6 +442,9 @@ All answered (§1, briefs 1–14) except what the owner has set aside for later:
 
 | Date | Decision | Why | By |
 |---|---|---|---|
+| 2026-12-13 | A **Practice** icon on the title page, third in the row, opens the Testing setup for every player; the screen is titled PRACTICE. TEST under DBG stays. | The owner's brief 16: "Yes, add it". It reverses brief 14 for Testing only; the debugging tools stay under DEBUG mode. | the owner |
+| 2026-12-13 | The new-game bubble asks the story first (five rows), then the kingdom, with a left arrow at the bottom left back to the stories. Friendship, adventure and tribulation have rules; catastrophe and annihilation are told as tribulation. | The owner's brief 15. | the owner |
+| 2026-12-13 | The very first game is asked its story too, then starts in the Vanilla Kingdom with no kingdoms step. Each story's row says what its ship gives, written from its numbers. | The story is the difficulty: a first game must be able to choose it. | provisional (mine) |
 | 2026-11-30 | No Testing icon: testing and every debugging tool live under DEBUG mode (the DBG switch). The quill goes back by clicking its place or Esc. | The owner's brief 14. | the owner |
 | 2026-11-30 | DEBUG mode = the DBG button's switch. The Cloud Court's colour = its silk background's purple. A finished run (won or lost) empties its page. Seeds are typed on the keyboard. Endless darkness has one save of its own, shown only while the lamp is out; not built for now. | The owner's brief 13. | the owner |
 | 2026-11-30 | The Vanilla Kingdom's page is always open. | The owner: "Yes, always open". | the owner |

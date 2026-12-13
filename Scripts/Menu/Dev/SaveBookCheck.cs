@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using Fableland.Data;
 using Fableland.Map;
 using Fableland.MapCreation.Runtime;
 using Fableland.Run;
@@ -267,7 +268,10 @@ public partial class SaveBookCheck : Node
             Expect(string.Join(",", worldRows) == string.Join(",", expected), $"pages: the worlds read {string.Join(",", worldRows)}, expected {string.Join(",", expected)}");
             Expect(Find<Control>(book.RightWriting, "Item_twisted_reality") != null && Find<Control>(book.RightWriting, "Item_forgotten_kashaya") != null,
                 "pages: the backpack's items are missing");
-            Expect(Find<Label>(book.RightWriting, "BattleWaits") != null, "pages: a mid-fight save does not say 'A battle waits'");
+            // The long run's save was made inside a fight by an older build: a page no longer says a
+            // battle waits (every save opens on the map, v0.22), and says what its story is about.
+            Expect(Find<Label>(book.RightWriting, "BattleWaits") == null && Find<Label>(book.RightWriting, "Story")?.Text == "A story about friendship.",
+                $"pages: a page must say what its story is about, and never that a battle waits ('{Find<Label>(book.RightWriting, "Story")?.Text}')");
             Expect(Find<Label>(book.RightWriting, "TallyA")?.Text.Contains("14 places") == true, "pages: the tally is missing");
             Expect(Find<Control>(book.LeftWriting, "Began")?.GetChildCount() == 2, "pages: 'Began in …' is missing");
             Expect(book.TagText == "BOOK0001", $"pages: the tag reads '{book.TagText}', not the run's seed");
@@ -290,7 +294,7 @@ public partial class SaveBookCheck : Node
             Expect(book.ArrowsShown, "pages: the arrows are hidden in the light");
         }
         finally { CloseBook(book); }
-        GD.Print("  book     pages          a written page (five fighters shrunk to the row, team first, held items, day, cores, stamina, worlds, backpack, tally, a battle waits, the seed on the tag); blank; smudged; the arrows cycle both ways");
+        GD.Print("  book     pages          a written page (five fighters shrunk to the row, team first, held items, day, cores, stamina, worlds, backpack, tally, what its story is about, the seed on the tag); blank; smudged; the arrows cycle both ways");
     }
 
     // ---------------------------------------------------------------- 3. the quill
@@ -331,10 +335,13 @@ public partial class SaveBookCheck : Node
             book.Escape();
             Expect(!book.AskingOverwrite && book.QuillInHand && File.ReadAllText(SlotFile(0)) == before, "quill: Esc on the question did not answer No");
 
-            // Yes: the first new game ever — straight into the Vanilla Kingdom, no bubble.
+            // Yes: the first new game ever — asked its story only, then straight into the Vanilla Kingdom.
             book.ClickAt(SaveBook.LeftPageCentre);
             book.AnswerOverwrite(true);
-            Expect(!book.PickingWorld, "quill: the very first new game opened the world bubble");
+            Expect(book.PickingWorld && book.Picker.Step == WorldPicker.Steps.Story && File.ReadAllText(SlotFile(0)) == before,
+                "quill: the very first new game did not ask what its story is about (or wrote over the page before it was answered)");
+            book.Picker.ClickStory(StoryTable.Friendship);
+            Expect(!book.PickingWorld, "quill: the very first new game asked for a kingdom");
             Expect(SaveGameService.TryRead(0, out RunSaveData fresh, out string error) && fresh.Seed == "FRESH001" && fresh.HomeWorld == "VK" && fresh.Day == 1,
                 $"quill: the first new game was not written over page 1 in the Vanilla Kingdom ({error}; seed {fresh?.Seed}, home {fresh?.HomeWorld})");
             GameProgress progress = GameProgress.Current;
@@ -342,7 +349,7 @@ public partial class SaveBookCheck : Node
             Expect(_left == 1 && !book.QuillInHand, $"quill: the new game did not leave for the map with the quill put back (left {_left}, quill {book.QuillInHand})");
         }
         finally { CloseBook(book); }
-        GD.Print("  book     quill          taken and put back (its place, Esc); over a written page: 'Want to overwrite? …' — No keeps it, Yes erases it as a defeat; the first new game starts at once in the Vanilla Kingdom");
+        GD.Print("  book     quill          taken and put back (its place, Esc); over a written page: 'Want to overwrite? …' — No keeps it, Yes erases it as a defeat; the first new game is asked its story and starts in the Vanilla Kingdom");
     }
 
     // ---------------------------------------------------------------- 4. the bubble, the unlock rule
@@ -360,6 +367,7 @@ public partial class SaveBookCheck : Node
             book.ClickAt(SaveBook.LeftPageCentre);
             Expect(!book.AskingOverwrite && book.PickingWorld && book.NewGameSlot == 0, "bubble: a later new game on an empty page did not open the world bubble");
             WorldPicker picker = book.Picker;
+            picker.ClickStory(StoryTable.Friendship);   // the story first (v0.22); then the kingdoms
             Expect(picker.IsOpen("VK") && !picker.Sealed("VK"), "bubble: the Vanilla Kingdom's page is not always open");
             foreach (string world in new[] { "SL", "BM", "TF", "KH", "CC" })
                 Expect(!picker.IsOpen(world) && picker.Sealed(world), $"bubble: {world}'s page is open with no boss beaten");
@@ -388,6 +396,7 @@ public partial class SaveBookCheck : Node
             book.Refresh();
 
             book.ClickAt(SaveBook.LeftPageCentre);
+            picker.ClickStory(StoryTable.Friendship);
             Expect(book.PickingWorld && picker.IsOpen("KH") && !picker.Sealed("KH") && !picker.IsOpen("SL"), "unlock: the Kingdom of Horror's page did not open after its boss fell");
             picker.ClickPage("KH");
             Expect(picker.NameShown == "The Kingdom of Horror?", $"bubble: picking the Kingdom of Horror shows '{picker.NameShown}'");
@@ -407,6 +416,7 @@ public partial class SaveBookCheck : Node
             book.TurnPage(+1);
             book.ClickAt(SaveBook.RightPageCentre);
             Expect(book.PickingWorld && book.NewGameSlot == 1, "debug: the bubble did not open on page 2");
+            picker.ClickStory(StoryTable.Friendship);
             foreach (string world in new[] { "VK", "SL", "BM", "TF", "KH" })
                 Expect(picker.IsOpen(world) && !picker.Sealed(world), $"debug: {world}'s page is sealed under DEBUG");
             Expect(!picker.IsOpen("CC") && picker.Sealed("CC"), "debug: the Cloud Court's page opened (it has no realm yet)");
@@ -416,7 +426,7 @@ public partial class SaveBookCheck : Node
             _debug = false;
         }
         finally { CloseBook(book); }
-        GD.Print("  book     bubble         later new games open it; the Vanilla Kingdom always open, the rest sealed until their realm's boss falls (recorded by the run's own report), DEBUG opens all but the Cloud Court; picked: its name in its colour with '?', again or the name starts; a game from the Kingdom of Horror loads there");
+        GD.Print("  book     bubble         new games open it, on the story first; the Vanilla Kingdom always open, the rest sealed until their realm's boss falls (recorded by the run's own report), DEBUG opens all but the Cloud Court; picked: its name in its colour with '?', again or the name starts; a game from the Kingdom of Horror loads there");
     }
 
     // ---------------------------------------------------------------- 5. the seed tag
@@ -454,6 +464,7 @@ public partial class SaveBookCheck : Node
             Expect(!book.TypingSeed && book.PendingSeed == "AB12CD39" && book.QuillInHand, $"seed: Esc while writing did not drop only the new writing ('{book.PendingSeed}')");
 
             book.ClickAt(SaveBook.LeftPageCentre);
+            book.Picker.ClickStory(StoryTable.Friendship);
             book.Picker.ClickPage("VK");
             book.Picker.ClickPage("VK");
             Expect(SaveGameService.TryRead(0, out RunSaveData save, out string error) && save.Seed == "AB12CD39", $"seed: the new game did not grow from the written seed ({save?.Seed}; {error})");
@@ -583,6 +594,10 @@ public partial class SaveBookCheck : Node
 
         book.TurnPage(-1);           // page 3, empty
         book.ClickAt(SaveBook.RightPageCentre);
+        book.PointerArt = new Vector2(690, 300);
+        await Frames(12);
+        await Save("savebook_story");
+        book.Picker.ClickStory(StoryTable.Friendship);
         book.Picker.ClickPage("KH");
         book.PointerArt = new Vector2(820, 600);
         await Frames(12);

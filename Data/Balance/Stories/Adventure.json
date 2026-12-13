@@ -1,0 +1,10 @@
+{
+  "_about": "A story about adventure (the owner, 2026-12-13: \"adventure (that you don't have a choice to choose the starting item)\"). Lists what it takes away from Shared/Story.",
+  "id": "adventure",
+  "kind": "story",
+  "basedOn": "Shared/Story",
+  "ship": {
+    "chestChoices": 1,
+    "_chestChoicesNote": "one item in the chest, drawn by the seed: no choice. Read as \"you get an item, you do not pick it\"; 0 here would be no starting item at all."
+  }
+}

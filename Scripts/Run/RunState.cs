@@ -111,10 +111,10 @@ public partial class RunState : Node
     // It is persisted as a bounded nested DTO; see SaveGameService.CloneRunSave.
     private RunSaveData _lastDayCheckpoint;
     public int ActiveSaveSlot { get; private set; } = -1;
-    private string _pendingBattleResumeNodeId;
-    // True only while ResumeLoadedRun re-enters a saved battle: BeginAdventure then sets the
-    // scene up again but must not repeat what a challenge does once (THE VOID's phantom step).
-    private bool _resumingBattle;
+    // The combat node the run was last written for, on the map, before the step into it
+    // (CheckpointBeforeFight). A save never holds a fight: quitting one wakes on the map as it was
+    // then (NODES.gdd §7.5).
+    private string _fightCheckpointFor;
     private int _nextItemInstanceOrdinal = 1;
 
     public override void _EnterTree()
@@ -140,6 +140,8 @@ public partial class RunState : Node
             DebugAllProtagonistsOnNewRun = true;
         if (OS.IsDebugBuild())
             foreach (string problem in ShelterTable.Validate()) GD.PushError("[RunState] " + problem);
+        if (OS.IsDebugBuild())
+            foreach (string problem in StoryTable.Validate()) GD.PushError("[RunState] " + problem);
     }
     public override void _ExitTree() { if (Instance == this) Instance = null; }
 
@@ -160,8 +162,13 @@ public partial class RunState : Node
 
     /// <summary>A new game in the selected slot that starts in <paramref name="homeAbbr"/>'s world
     /// (the save book's world pages): its map is built around that home and the run starts with
-    /// its protagonist. Counts as a new game in <see cref="GameProgress"/>.</summary>
-    public bool StartNewRunInSlot(int slot, string seed, string homeAbbr, out string error)
+    /// its protagonist, as the gentlest story.</summary>
+    public bool StartNewRunInSlot(int slot, string seed, string homeAbbr, out string error) =>
+        StartNewRunInSlot(slot, seed, homeAbbr, StoryTable.Default, out error);
+
+    /// <summary>A new game in the selected slot: the story it tells (its difficulty, picked first in the
+    /// save book's bubble) and the world it starts in. Counts as a new game in <see cref="GameProgress"/>.</summary>
+    public bool StartNewRunInSlot(int slot, string seed, string homeAbbr, string story, out string error)
     {
         error = null;
         if (slot < 0 || slot >= SaveGameService.SlotCount)
@@ -174,16 +181,20 @@ public partial class RunState : Node
             error = $"There is no world '{homeAbbr}' to start in.";
             return false;
         }
+        if (StoryTable.Of(story) == null)
+        {
+            error = $"There is no story '{story}' to tell.";
+            return false;
+        }
         ActiveSaveSlot = slot;
-        NewRun(seed, homeAbbr);
+        NewRun(seed, homeAbbr, story);
         if (!SaveActiveRun(out error)) return false;
         GameProgress.NoteNewGame();
         return true;
     }
 
-    /// <summary>Hydrate a slot into RunState. A normal checkpoint resumes on the map; an
-    /// unfinished battle is rebuilt from its deterministic node contract, never from live
-    /// mission/foe/projectile objects.</summary>
+    /// <summary>Hydrate a slot into RunState. Every save wakes on the map: a save never holds a
+    /// fight (NODES.gdd §7.5).</summary>
     public bool TryLoadRunFromSlot(int slot, out string error)
     {
         error = null;
@@ -216,16 +227,22 @@ public partial class RunState : Node
     }
 
     /// <summary>Checkpoint the run, return to the title screen, and leave no live Adventure
-    /// handshake behind. This is the shared Save &amp; Quit endpoint for map and arena pause menus.</summary>
-    public bool SaveAndQuit(bool resumeUnfinishedBattle = false)
+    /// handshake behind. This is the shared Save &amp; Quit endpoint for map and arena pause menus.
+    ///
+    /// <para><paramref name="fightUnfinished"/> — quitting a fight whose goal has not resolved — writes
+    /// nothing (the owner, 2026-12-13: "If it is in the middle of a fight, don't save the result. This
+    /// gives the players another chance to challenge a level"). The slot still holds the run as it stood
+    /// on the map before the step into that fight (<see cref="CheckpointBeforeFight"/>), and the next
+    /// load wakes there: the fight's wounds, cooldowns, spent stamina and the step itself are forgotten.</para></summary>
+    public bool SaveAndQuit(bool fightUnfinished = false)
     {
         // A Testing fight's Save & Quit abandons it and goes back to the setup, saving nothing.
         if (IsSandbox) { LeaveTestFight(TestOutcome.Abandoned); return true; }
-        _pendingBattleResumeNodeId = resumeUnfinishedBattle && CurrentAdventure != null
-            && (CurrentAdventure.Kind == NodeKind.Combat || CurrentAdventure.Kind == NodeKind.Boss)
-            ? CurrentAdventure.NodeId : null;
+        bool inFight = fightUnfinished && CurrentAdventure != null
+            && (CurrentAdventure.Kind == NodeKind.Combat || CurrentAdventure.Kind == NodeKind.Boss);
         CurrentAdventure = null;
-        if (!SaveActiveRun(out string error))
+        _fightCheckpointFor = null;
+        if (!inFight && !SaveActiveRun(out string error))
         {
             GD.PushError($"[RunState] Save & Quit failed: {error}");
             return false;
@@ -235,25 +252,30 @@ public partial class RunState : Node
         return true;
     }
 
-    /// <summary>Enter a just-loaded run. Battle Save &amp; Quit restarts the same unfinished node
-    /// immediately, with the persisted party/HP/build but a fresh deterministic encounter. All
-    /// other checkpoints land on the map.</summary>
-    public void ResumeLoadedRun()
+    /// <summary>Enter a just-loaded or just-started run: always the map page first (the owner,
+    /// 2026-12-13: "When enter the game, always enter the map page first"). A new run's map asks where
+    /// the ship lands; a loaded one shows where the player stands.</summary>
+    public void ResumeLoadedRun() => ReturnToMap();
+
+    /// <summary>
+    /// Write the run as it stands on the map, before a step that opens a fight at
+    /// <paramref name="nodeId"/> — so that a fight quit before its goal resolves leaves the slot holding
+    /// the run from before it. The map calls this before it commits the step (its stamina, the new
+    /// position, a crossing of the singularity); <see cref="BeginAdventure"/> does it itself for a fight
+    /// entered any other way. Once per fight entered.
+    /// </summary>
+    public void CheckpointBeforeFight(string nodeId)
     {
-        string battleNodeId = _pendingBattleResumeNodeId;
-        _pendingBattleResumeNodeId = null;
-        if (!string.IsNullOrEmpty(battleNodeId))
-        {
-            _resumingBattle = true;
-            try { BeginAdventure(battleNodeId); }
-            finally { _resumingBattle = false; }
-            return;
-        }
-        ReturnToMap();
+        if (IsSandbox || Graph == null || string.IsNullOrEmpty(nodeId)) return;
+        _fightCheckpointFor = nodeId;
+        if (!SaveActiveRun(out string error))
+            GD.PushError($"[RunState] The save before the fight at {nodeId} failed: {error}");
     }
 
-    /// <summary>Start a brand-new run: generate the map, reset everything, day 1, stamina full.</summary>
-    public void NewRun(string seed, string homeAbbr = MapGenerator.PomegraknightHome)
+    /// <summary>Start a brand-new run: generate the map, reset everything, day 1, stamina full. The run
+    /// tells <paramref name="story"/> (null: the gentlest) and begins aboard its ship, at sea off the home
+    /// realm (NODES.gdd §11): the map asks where to land.</summary>
+    public void NewRun(string seed, string homeAbbr = MapGenerator.PomegraknightHome, string story = null)
     {
         ClearSandbox();   // a real run is never a test's
         seed = string.IsNullOrWhiteSpace(seed) ? DetRandom.NewSeed() : seed.Trim().ToUpperInvariant();
@@ -262,6 +284,7 @@ public partial class RunState : Node
         _worldPool = WorldDef.PoolAbbrs();
         HomeWorld = WorldDef.InPool(homeAbbr)?.Abbr ?? MapGenerator.PomegraknightHome;
         Graph = MapGenerator.Generate(seed, HomeWorld, WorldDef.Resolve(_worldPool));
+        MapNode ship = LaunchShip(story);   // after the generator: its map is what it always was
         RebuildNodeIndex();
 
         Day = 1;
@@ -272,7 +295,7 @@ public partial class RunState : Node
         CurrentAdventure = null;
         _saveTemplate = null;
         _lastDayCheckpoint = null;
-        _pendingBattleResumeNodeId = null;
+        _fightCheckpointFor = null;
         if (ActiveSaveSlot < 0) ActiveSaveSlot = 0;
         // Its own stream (seed:zone6:variant): the draw moves nothing the generator made.
         Zone6 = Zone6State.ForSeed(seed);
@@ -298,10 +321,11 @@ public partial class RunState : Node
         ProtagonistsCollected = Owned.Count;
         ItemsCollected = 0;
 
-        var start = Graph.StartNode;
+        // The run starts aboard the ship (the town the seed's own start names is one of the landings).
+        var start = ship ?? Graph.StartNode;
         CurrentNodeId = start.Id;
         PreviousNodeId = start.Id;
-        MarkVisited(start); // start node visited (NodesTraversed = 1, world revealed)
+        MarkVisited(start); // the ship is visited (NodesTraversed = 1, the home realm revealed)
         CaptureLastDayCheckpoint();
     }
 
@@ -328,6 +352,10 @@ public partial class RunState : Node
     {
         if (RunFinished) return;
         var node = FindNode(nodeId);
+        // A fight is never in a save: the run is written as it stands before one (the map does it
+        // before its step; a fight entered any other way is written here, before anything changes).
+        if (node?.IsCombat == true && _fightCheckpointFor != nodeId) CheckpointBeforeFight(nodeId);
+        _fightCheckpointFor = null;
         // Computed BEFORE MarkVisited flips the visited flag: a re-attempt of a combat node we've
         // already been to but haven't conquered (NODES §1.3).
         bool revisitCombat = node != null && node.IsCombat
@@ -336,10 +364,8 @@ public partial class RunState : Node
         if (node != null) MarkVisited(node);
         CurrentNodeId = nodeId;
         // THE VOID's phantoms take a road toward a challenged node — before the battle team's
-        // HP is captured, so a phantom's touch is felt in this fight (ITEMS.gdd §7.2). A saved
-        // battle resumed on Continue is the same challenge: they took that road already.
-        if (_resumingBattle) LastPhantomNote = "";
-        else OnChallengeNode(node);
+        // HP is captured, so a phantom's touch is felt in this fight (ITEMS.gdd §7.2).
+        OnChallengeNode(node);
 
         var kind = node?.Kind ?? NodeKind.Combat;
         AdventureContext adventure = BuildAdventure(node, nodeId, revisitCombat);
@@ -560,6 +586,19 @@ public partial class RunState : Node
 
     // ============================================================= day end / run end
 
+    /// <summary>Whether the ground the player stands on goes to the VOID at this day's end (MapGDD §8): a
+    /// city on the schedule, or a function node — a hub, an event, the ship — most of whose cities go
+    /// tonight (<see cref="VoidSchedule.IsFlickering"/>, the rule the map's flicker reads). Ending the day
+    /// there ends the run (NODES §2.2), so every door that ends a day says so first
+    /// (<see cref="VoidTonightWarning"/>): the map's Finish the Day, a shelter's lantern, its Blessings.</summary>
+    public bool GroundFallsTonight =>
+        !IsSandbox && !RunFinished && Graph != null && FindNode(CurrentNodeId) is MapNode here
+        && VoidSchedule.IsFlickering(Graph, here, Day);
+
+    /// <summary>What a player standing on ground that falls tonight is told before the day ends.</summary>
+    public const string VoidTonightWarning =
+        "WARNING: you are standing on flickering ground — the VOID\ndevours it tonight. Finishing the day here ENDS THE RUN.";
+
     /// <summary>
     /// Run the ordered day-end pipeline (T30 §5), then return to the map (unless the run ended).
     /// Builds <see cref="LastDayEndSummary"/> from the day label + whatever notes the steps left
@@ -608,7 +647,7 @@ public partial class RunState : Node
         if (IsSandbox) { LeaveTestFight(TestOutcomeOf(kind)); return; }
         RunFinished = true;
         LastEndKind = kind;
-        _pendingBattleResumeNodeId = null;
+        _fightCheckpointFor = null;
         // A run on the overworld ended, won or lost (a staged fight has no map): the record that
         // outlives runs counts it — the first win lets the save book's quill write a seed.
         if (Graph != null) GameProgress.NoteRunEnded(kind == RunEndKind.Victory);
@@ -904,6 +943,9 @@ public partial class RunState : Node
     public bool TryCrossEidolonShelter(string shelterId, out string reason)
     {
         if (!CanCrossEidolonShelter(shelterId, out MapNode shelter, out MapNode target, out reason)) return false;
+        // The far shore is a fight: the run is written here, before the Blessing is spent and the
+        // bridge crossed, so that fight quit unfinished wakes on this side.
+        if (target.IsCombat && !CompletedNodeIds.Contains(target.Id)) CheckpointBeforeFight(target.Id);
         ConsumeBlessing(shelterId);
         PreviousNodeId = shelter.Id;
         CurrentNodeId = target.Id;
@@ -1320,7 +1362,7 @@ public partial class RunState : Node
         save.Stamina = Stamina;
         save.CurrentNodeId = CurrentNodeId ?? "";
         save.PreviousNodeId = PreviousNodeId ?? "";
-        save.ResumeBattleNodeId = _pendingBattleResumeNodeId ?? "";
+        save.ResumeBattleNodeId = "";   // a save never holds a fight (NODES.gdd §7.5)
         save.VisitedNodeIds = SortedIds(VisitedNodeIds);
         save.CompletedNodeIds = SortedIds(CompletedNodeIds);
         save.MundaneShelterIds = SortedIds(MundaneShelterIds);
@@ -1337,6 +1379,7 @@ public partial class RunState : Node
         save.ItemLedger = Ledger?.ToSave();
 
         save.Map ??= new MapSaveData();
+        SaveShip(save);
         var devoured = new List<string>();
         if (Graph != null)
             foreach (MapNode node in Graph.Nodes)
@@ -1414,6 +1457,7 @@ public partial class RunState : Node
         if (!worlds.Exists(world => world.Abbr == HomeWorld))
             GD.PushWarning($"[RunState] the save started in '{HomeWorld}', a world this build does not have; the map may differ from the one it was saved on.");
         Graph = MapGenerator.Generate(Seed, HomeWorld, worlds);
+        RestoreShip(save);   // the run's own addition to its map; a save from before the ship has none
         RebuildNodeIndex();
 
         var devoured = new HashSet<string>(save.Map?.DevouredNodeIds ?? new List<string>(), StringComparer.Ordinal);
@@ -1444,10 +1488,7 @@ public partial class RunState : Node
         RunFinished = false;
         LastEndKind = RunEndKind.Death;
         CurrentAdventure = null; // live arena state is not part of a checkpoint
-        MapNode resumeNode = FindNode(save.ResumeBattleNodeId);
-        _pendingBattleResumeNodeId = resumeNode?.IsCombat == true ? resumeNode.Id : null;
-        if (!string.IsNullOrEmpty(save.ResumeBattleNodeId) && _pendingBattleResumeNodeId == null)
-            GD.PushWarning($"[RunState] skipped invalid saved battle resume '{save.ResumeBattleNodeId}'.");
+        _fightCheckpointFor = null;
         LastDayEndSummary = "";
         DayEndNotes.Clear();
 
@@ -1456,8 +1497,9 @@ public partial class RunState : Node
         RestoreNodeIdSet(MundaneShelterIds, save.MundaneShelterIds, "mundane shelter");
         RestoreNodeIdSet(ResolvedEventIds, save.ResolvedEventIds, "resolved event");
 
-        CurrentNodeId = FindNode(save.CurrentNodeId)?.Id ?? Graph.StartNode.Id;
+        CurrentNodeId = FindNode(save.CurrentNodeId)?.Id ?? (Graph.Ship ?? Graph.StartNode).Id;
         PreviousNodeId = FindNode(save.PreviousNodeId)?.Id ?? CurrentNodeId;
+        WakeBeforeASavedFight(save);
         if (!VisitedNodeIds.Contains(CurrentNodeId)) VisitedNodeIds.Add(CurrentNodeId);
 
         Owned.Clear();
@@ -1539,6 +1581,22 @@ public partial class RunState : Node
         _lastDayCheckpoint = save.LastDayCheckpoint != null
             ? SaveGameService.CloneRunSave(save.LastDayCheckpoint)
             : SaveGameService.CloneRunSave(save);
+    }
+
+    /// <summary>
+    /// A save written until v0.21 by Save &amp; Quit inside a fight stands the player on that
+    /// unconquered node with the day's stamina drained, and names the fight to restart. A save no
+    /// longer holds a fight, and a load always wakes on the map (NODES.gdd §7.5): such a save wakes
+    /// where the player set out from, as after a lost fight, with the one stamina point the step in
+    /// cost at least — what it had before that step is not in the file.
+    /// </summary>
+    private void WakeBeforeASavedFight(RunSaveData save)
+    {
+        MapNode fight = FindNode(save.ResumeBattleNodeId);
+        if (fight?.IsCombat != true || CurrentNodeId != fight.Id || CompletedNodeIds.Contains(fight.Id)) return;
+        MapNode before = FindNode(PreviousNodeId);
+        if (before != null && before != fight && !before.Devoured) CurrentNodeId = before.Id;
+        Stamina = Math.Max(Stamina, 1);
     }
 
     private void RestoreNodeIdSet(HashSet<string> target, List<string> ids, string label)

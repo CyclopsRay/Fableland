@@ -78,6 +78,21 @@ public sealed class SlaughterMission : Mission
 
     private int WaveLevel(int index) => index == _totalWaves ? FinalWaveLevel(_foeLevel) : _foeLevel;
 
+    /// <summary>A wave ends with its last foes, and those hide: from this many left, each is marked.</summary>
+    public const int MarkedLastFoes = 3;
+
+    /// <summary>The wave's last foes (<see cref="MarkedLastFoes"/> or fewer): the ones a wave waits on.</summary>
+    public override void CollectGoalMarks(System.Collections.Generic.List<GoalMark> marks)
+    {
+        if (_awaitingChoice || _arena == null) return;
+        // Asked every frame: the count costs nothing, and the list is only made for a wave's last few.
+        SceneTree tree = _arena.GetTree();
+        int alive = tree.GetNodeCountInGroup("foe");
+        if (alive == 0 || alive > MarkedLastFoes) return;
+        foreach (Node node in tree.GetNodesInGroup("foe"))
+            if (node is BaseFoe foe && GodotObject.IsInstanceValid(foe)) marks.Add(new GoalMark(foe.GlobalPosition, GoalMarkKind.Foe));
+    }
+
     public override bool NeedsRewardChoice => _awaitingChoice && !_chosen;
     public override void ChooseReward(bool atk) { _atkChoice = atk; _chosen = true; }
 

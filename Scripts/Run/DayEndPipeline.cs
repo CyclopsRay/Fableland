@@ -86,22 +86,14 @@ public sealed class VoidDevourStep : IDayStep
             }
         }
 
-        // Functional nodes sit on roads. They remain as long as at least half of their directly
-        // connected cities survive; the distinct zone-6 Shelter is never part of this rule.
+        // Function nodes sit on roads — and the ship a run starts on off its landing (NODES §11). They
+        // remain as long as at least half of their directly connected cities survive; the distinct
+        // zone-6 Shelter is never part of this rule. One rule, shared with the map's flicker and the
+        // Finish-the-Day warning (VoidSchedule.FunctionFalls).
         foreach (var n in rs.Graph.Nodes)
         {
-            if (n.Devoured || n.WorldIndex < 0
-                || (n.Kind != NodeKind.TransportHub && n.Kind != NodeKind.Event)) continue;
-            int connectedCities = 0;
-            int devouredCitiesAroundNode = 0;
-            foreach (var e in rs.Graph.EdgesOf(n))
-            {
-                MapNode other = e.Other(n);
-                if (!other.IsCombat) continue;
-                connectedCities++;
-                if (other.Devoured) devouredCitiesAroundNode++;
-            }
-            if (connectedCities > 0 && devouredCitiesAroundNode * 2 > connectedCities)
+            if (n.Devoured || !VoidSchedule.IsFunction(n)) continue;
+            if (VoidSchedule.FunctionFalls(rs.Graph, n))
             {
                 n.Devoured = true;
                 devouredCount++;

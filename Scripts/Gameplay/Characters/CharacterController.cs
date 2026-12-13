@@ -927,6 +927,18 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		UpdateStatusTint();
 	}
 
+	/// <summary>The colour this body wears when no status is on show: white for every hero; a BOSS in a
+	/// hero's body is given a darker one (<c>BossLook</c>). A status tint still replaces it while it lasts,
+	/// so a burning or frozen boss reads as burning or frozen first.</summary>
+	public void SetBaseTint(Color tint)
+	{
+		_baseTint = tint;
+		if (Sprite != null) UpdateStatusTint();
+	}
+
+	/// <summary>The colour worn with no status on show (read-only, for checks).</summary>
+	public Color BaseTint => _baseTint;
+
 	// One owner of Sprite.SelfModulate: the status on show. Frozen first, then Burning or OnFire, then Toxic.
 	private void UpdateStatusTint()
 	{

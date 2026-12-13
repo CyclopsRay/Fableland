@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Fableland.Data;
 using Fableland.Run;
 using Fableland.MapCreation.Data;
 
@@ -23,6 +24,9 @@ public enum MapEdgeKind
     Road,
     VoidPassage,
     RealityBridge,
+    /// <summary>The way ashore from the ship a run starts on to the city it landed at (NODES §11): walked
+    /// like a road, drawn as a ship's lane, and never part of what the generator made.</summary>
+    SeaLane,
 }
 
 /// <summary>
@@ -181,6 +185,9 @@ public sealed class MapNode
     /// <summary>Voronoi-like city field clipped to this realm. The field changes to VOID ground
     /// when its controlling combat city is devoured.</summary>
     public Vector2[] ControlledField = Array.Empty<Vector2>();
+    /// <summary>True for the ship a run starts on (NODES §11): a <see cref="NodeKind.Shelter"/> on the sea,
+    /// added to the run's map after it is generated (<see cref="MapGraph.AddShip"/>), so no seed moves.</summary>
+    public bool IsShip;
 
     public bool IsCombat => Kind == NodeKind.Combat || Kind == NodeKind.Boss;
 }
@@ -319,6 +326,188 @@ public sealed class MapGraph
         if (n == null || _adj == null || !_adj.TryGetValue(n, out List<MapEdge> edges))
             return Array.Empty<MapEdge>();
         return edges;
+    }
+
+    // ---- the ship a run starts on (NODES.gdd §11) --------------------------------------------
+
+    /// <summary>The ship a run starts on, or null: the generator makes none, and a run begun before the
+    /// ship existed has none. It is the run's own addition to the map, like a bridge of Eidolon: saved
+    /// with the run (<c>MapSaveData.Ship</c>) and added again when the map is regrown.</summary>
+    public MapNode Ship { get; private set; }
+
+    /// <summary>The city the ship is moored beside; null while it waits at sea.</summary>
+    public MapNode ShipLanding { get; private set; }
+
+    /// <summary>The ship's node id in a run that starts in this world.</summary>
+    public static string ShipIdOf(string homeAbbr) => $"{homeAbbr}-SHIP";
+
+    /// <summary>Puts the ship out at sea off the home realm (the map's first), joined to nothing: the
+    /// player is aboard and has yet to choose where to land. Once per map.</summary>
+    public MapNode AddShip()
+    {
+        if (Ship != null) return Ship;
+        if (Worlds.Count == 0 || Landmasses.Count == 0) return null;
+        WorldDef home = Worlds[0];
+        Ship = new MapNode
+        {
+            Id = ShipIdOf(home.Abbr), Kind = NodeKind.Shelter, WorldIndex = 0, Zone = home.Abbr,
+            LevelTag = "S", Level = MapGenTable.ShipLandingLevel, Pos = ShipAtSea(),
+            Color = home.Color.Lightened(0.15f), IsShip = true,
+        };
+        Nodes.Add(Ship);
+        if (_adj != null) _adj[Ship] = new List<MapEdge>();
+        return Ship;
+    }
+
+    /// <summary>Where the ship waits before it lands: off the middle of the home realm's coast.</summary>
+    public Vector2 ShipAtSea()
+    {
+        Vector2 outward = Landmasses.Count > 0 ? Landmasses[0].RadialAxis : Vector2.Up;
+        return Center + outward * (CoastRadiusToward(outward) + MapGenTable.ShipSeaOffset);
+    }
+
+    /// <summary>Whether a node is a place the ship may land at: a city of the home realm's lowest level
+    /// that the VOID has not taken.</summary>
+    public bool IsLandingChoice(MapNode node) =>
+        Ship != null && node != null && node.WorldIndex == Ship.WorldIndex && node.IsCombat
+        && node.Level == MapGenTable.ShipLandingLevel && !node.Devoured;
+
+    /// <summary>Every place the ship may land at, in the map's own order.</summary>
+    public List<MapNode> LandingChoices()
+    {
+        var choices = new List<MapNode>();
+        foreach (MapNode node in Nodes)
+            if (IsLandingChoice(node)) choices.Add(node);
+        return choices;
+    }
+
+    /// <summary>Lands the ship: it moves to its mooring off the coast by <paramref name="city"/> and a lane
+    /// joins the two, so the city is one step from the ship. Once; false for a place it may not land at.
+    /// <paramref name="restoring"/> (a save being loaded) moors it beside a city the VOID has since taken.</summary>
+    public bool MoorShip(MapNode city, bool restoring = false)
+    {
+        if (Ship == null || ShipLanding != null || city == null) return false;
+        bool allowed = restoring
+            ? city.WorldIndex == Ship.WorldIndex && city.IsCombat && city.Level == MapGenTable.ShipLandingLevel
+            : IsLandingChoice(city);
+        if (!allowed) return false;
+        Ship.Pos = MooringOf(city);
+        ShipLanding = city;
+        AddEdge(new MapEdge(Ship, city, city.Level, visible: true, kind: MapEdgeKind.SeaLane,
+            route: new[] { Ship.Pos, city.Pos }));
+        return true;
+    }
+
+    /// <summary>How far the island's coast is from the map's centre in this direction.</summary>
+    public float CoastRadiusToward(Vector2 direction)
+    {
+        int n = IslandCoast?.Length ?? 0;
+        if (n < 3 || direction.LengthSquared() < 1e-8f) return MapGenerator.RimRadius;
+        // The coast is sampled at even angles from -180°, so the two samples either side are known.
+        float at = (Mathf.RadToDeg(direction.Angle()) + 180f) / 360f * n;
+        int low = ((Mathf.FloorToInt(at) % n) + n) % n;
+        float t = at - Mathf.Floor(at);
+        return Mathf.Lerp(IslandCoast[low].DistanceTo(Center), IslandCoast[(low + 1) % n].DistanceTo(Center), t);
+    }
+
+    /// <summary>
+    /// Where the ship moors to land at <paramref name="city"/>: off the coast straight out from it, or to
+    /// either side when the straight lane would leave the realm's land, pass near another node's pin or
+    /// cross a road. Candidates within <see cref="MapGenTable.ShipFanDeg"/> are weighed (the lane's length,
+    /// then a penalty for each fault) and the best is taken; while that one would still run over a pin
+    /// (<see cref="MapGenTable.ShipLanePinRoom"/>), the fan grows to <see cref="MapGenTable.ShipWideFanDeg"/>.
+    /// A lane never leaves its land. Where a realm leaves it no better way in, it crosses a road (about one
+    /// landing in fifteen) or, rarely, still runs over a pin (9 landings of 4,206, about one in 470: measured
+    /// over 600 maps, <c>GameStartCheck -- --scan-moorings=120</c>). Geometry only, with no random draw: one city has
+    /// one mooring.
+    /// </summary>
+    public Vector2 MooringOf(MapNode city)
+    {
+        WorldLandmass land = city.WorldIndex >= 0 && city.WorldIndex < Landmasses.Count ? Landmasses[city.WorldIndex] : null;
+        float straight = (city.Pos - Center).Angle();
+        Vector2 best = Center + Vector2.FromAngle(straight) * (CoastRadiusToward(Vector2.FromAngle(straight)) + MapGenTable.ShipMooringOffset);
+        float bestScore = float.MaxValue, bestRoom = 0f;
+        int fan = Mathf.RoundToInt(MapGenTable.ShipFanDeg / MapGenTable.ShipFanStepDeg);
+        int wideFan = Mathf.RoundToInt(MapGenTable.ShipWideFanDeg / MapGenTable.ShipFanStepDeg);
+        for (int step = 0; step <= wideFan; step++)
+        {
+            // Past the fan only while the best lane found still runs over another pin.
+            if (step > fan && bestRoom >= MapGenTable.ShipLanePinRoom) break;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                if (step == 0 && side > 0) continue;
+                Vector2 outward = Vector2.FromAngle(straight + side * step * Mathf.DegToRad(MapGenTable.ShipFanStepDeg));
+                float coast = CoastRadiusToward(outward);
+                Vector2 shore = Center + outward * coast;
+                Vector2 mooring = Center + outward * (coast + MapGenTable.ShipMooringOffset);
+                float score = mooring.DistanceTo(city.Pos);
+                if (land != null && !LaneStaysOnLand(land, shore, city.Pos)) score += 2000f;
+                float room = LaneRoom(mooring, city);
+                if (room < MapGenTable.ShipLaneClearance) score += 400f + (MapGenTable.ShipLaneClearance - room) * 20f;
+                score += 150f * LaneRoadCrossings(mooring, city);
+                if (score < bestScore) { bestScore = score; best = mooring; bestRoom = room; }
+            }
+        }
+        return best;
+    }
+
+    private static bool LaneStaysOnLand(WorldLandmass land, Vector2 shore, Vector2 city)
+    {
+        const int samples = 14;
+        // From a little inside the shore: the coast's own samples are chords, a hair apart from the land's.
+        for (int i = 2; i <= samples; i++)
+            if (!land.Contains(shore.Lerp(city, (float)i / samples))) return false;
+        return true;
+    }
+
+    /// <summary>The mooring straight out from <paramref name="city"/>, before any other is weighed: where
+    /// <see cref="MooringOf"/> would put the ship if a lane had nothing to keep clear of.</summary>
+    public Vector2 MooringStraightOutFrom(MapNode city)
+    {
+        Vector2 outward = Vector2.FromAngle((city.Pos - Center).Angle());
+        return Center + outward * (CoastRadiusToward(outward) + MapGenTable.ShipMooringOffset);
+    }
+
+    /// <summary>The least distance from any other node of the city's realm to the lane.</summary>
+    public float LaneRoom(Vector2 mooring, MapNode city)
+    {
+        float room = float.MaxValue;
+        foreach (MapNode other in Nodes)
+        {
+            if (other == city || other.IsShip || other.WorldIndex != city.WorldIndex) continue;
+            room = Mathf.Min(room, DistanceToSegment(other.Pos, mooring, city.Pos));
+        }
+        return room;
+    }
+
+    /// <summary>How many roads of the city's realm (not its own) the lane from a mooring would cross.</summary>
+    public int LaneRoadCrossings(Vector2 mooring, MapNode city)
+    {
+        int crossings = 0;
+        foreach (MapEdge edge in Edges)
+        {
+            if (edge.Kind != MapEdgeKind.Road || edge.Route == null || edge.Touches(city)) continue;
+            if (edge.A.WorldIndex != city.WorldIndex && edge.B.WorldIndex != city.WorldIndex) continue;
+            for (int i = 1; i < edge.Route.Length; i++)
+                if (SegmentsCross(mooring, city.Pos, edge.Route[i - 1], edge.Route[i])) { crossings++; break; }
+        }
+        return crossings;
+    }
+
+    private static float DistanceToSegment(Vector2 point, Vector2 a, Vector2 b)
+    {
+        Vector2 ab = b - a;
+        float lengthSquared = ab.LengthSquared();
+        if (lengthSquared <= 0.0001f) return point.DistanceTo(a);
+        float t = Mathf.Clamp((point - a).Dot(ab) / lengthSquared, 0f, 1f);
+        return point.DistanceTo(a + ab * t);
+    }
+
+    private static bool SegmentsCross(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
+    {
+        static float Side(Vector2 p, Vector2 q, Vector2 r) => (q.X - p.X) * (r.Y - p.Y) - (q.Y - p.Y) * (r.X - p.X);
+        float d1 = Side(c, d, a), d2 = Side(c, d, b), d3 = Side(a, b, c), d4 = Side(a, b, d);
+        return ((d1 > 0f && d2 < 0f) || (d1 < 0f && d2 > 0f)) && ((d3 > 0f && d4 < 0f) || (d3 < 0f && d4 > 0f));
     }
 
     public bool HasRealityBridge(MapNode node)

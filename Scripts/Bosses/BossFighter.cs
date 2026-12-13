@@ -104,6 +104,8 @@ public static class BossSetup
         body.SetStunTakenScale(Source, def.StunTaken);
         body.SetGaitScale(Source, def.GaitScale);
         body.SetBodyScale(def.SizeScale);
+        // A boss in a hero's body is darker than the hero (the owner, 2026-12-13; BossLook).
+        if (BossLook.ShadesBody(def)) body.SetBaseTint(BossLook.Shade);
         // The boss ring (Realms.gdd §13): over time, and per point dealt or taken.
         body.UltChargePerSecond = def.UltRingPerSecond;
         body.UltChargeDealtRate = def.UltRingPerDamage;

@@ -9,7 +9,8 @@ namespace Fableland.UI;
 
 /// <summary>
 /// The boss bar, top middle (Docs/HUD.gdd §3; the owner's sketch, 2026-12-12). The boss's face sits in the
-/// middle and changes with its HP at the protagonists' thresholds (<see cref="Mugshots.Portrait"/>); the
+/// middle and changes with its HP at the protagonists' thresholds (<see cref="Mugshots.Portrait"/>), turned to
+/// look left and under a darker palette (<see cref="BossLook"/>: the owner, 2026-12-13); the
 /// item it holds sits in a circle over its face, an empty circle showing the pale picture; its HP grows out
 /// of the face to both ends and shrinks back to it (<see cref="HpGauge"/>). Its numbers show only in debug
 /// mode. A blow leaves its mark: the HP just lost stands pale, then drains; the bar shakes, the face
@@ -75,6 +76,7 @@ public partial class BossBar : Control
         _faceRing = Picture("FaceRing", FaceCentre, FaceRingSize);
         _face = Picture("Face", FaceCentre, FaceSize);
         _face.PivotOffset = new Vector2(FaceSize, FaceSize) / 2f;
+        _face.FlipH = BossLook.FaceLooksLeft;   // a boss looks left, at the player's portrait
         Mugshots.Smooth(_face);
         _itemRing = Picture("ItemRing", ItemCentre, ItemRingSize);
         _item = Picture("Item", ItemCentre, ItemSize);
@@ -134,6 +136,7 @@ public partial class BossBar : Control
         {
             _band = band;
             (string path, Color tint) = Mugshots.Portrait(_faceId, band);
+            tint = BossLook.Over(tint);             // the boss's darker palette, over its HP tint
             _facePath = path;
             _face.Texture = Mugshots.Load(path);
             _face.SelfModulate = tint;
@@ -210,6 +213,7 @@ public partial class BossBar : Control
     public HpBand Band => _band;
     public string FacePath => _facePath;
     public Color FaceTint => _faceTint;
+    public bool FaceFlipped => _face.FlipH;
     public string ItemPath => _itemPath;
     public bool NumbersShown => _numbers.Visible;
     public string NumbersText => _numbers.Text;

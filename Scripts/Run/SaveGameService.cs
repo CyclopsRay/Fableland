@@ -177,7 +177,12 @@ public static class SaveGameService
                 Stamina = 3,
                 CurrentNodeId = "VK-1-A",
                 ActiveBuild = new List<string> { "Pixolotl" },
-                Map = new MapSaveData { DevouredNodeIds = new List<string> { "SL-1-A" } },
+                Story = "tribulation",
+                Map = new MapSaveData
+                {
+                    DevouredNodeIds = new List<string> { "SL-1-A" },
+                    Ship = new ShipSaveData { LandingNodeId = "VK-1-2", ChestTaken = new List<string> { "dd" }, EnchantsUsed = 1 },
+                },
                 Owned = new List<ProtagonistSaveData>
                 {
                     new() { Id = "Pixolotl", HpRatio = 0.75f, BonusAtk = 10 },
@@ -201,7 +206,8 @@ public static class SaveGameService
             if (restored?.Version != CurrentVersion || restored.Seed != source.Seed
                 || restored.WorldPool?.Count != 5 || restored.WorldPool[1] != "KH"
                 || restored.Owned?.Count != 1 || restored.Owned[0].BonusAtk != 10
-                || restored.Map?.DevouredNodeIds?.Count != 1
+                || restored.Map?.DevouredNodeIds?.Count != 1 || restored.Story != "tribulation"
+                || restored.Map.Ship?.LandingNodeId != "VK-1-2" || restored.Map.Ship.ChestTaken?.Count != 1 || restored.Map.Ship.EnchantsUsed != 1
                 || restored.Zone6?.VariantId != "avici" || restored.Zone6.PlayerSeals?.GetValueOrDefault("pride") != 2
                 || restored.Zone6.MaraSealed?.Count != 1 || restored.Zone6.Nodes?.Count != 1 || restored.Zone6.Nodes[0].Losses != 2
                 || restored.ExtensionData == null || !restored.ExtensionData.ContainsKey("futureValue"))
@@ -334,13 +340,18 @@ public sealed class RunSaveData
     /// part of the save. Optional: null or empty (every save before it) is the Vanilla Kingdom,
     /// where every run started until then — so the save version stays 4.</summary>
     public string HomeWorld { get; set; }
+    /// <summary>The story the run tells: its difficulty, by id (NODES.gdd §11; <c>StoryTable</c>). Optional:
+    /// null or empty (every save before stories) is the gentlest, which is the game as it was — so the
+    /// save version stays 4.</summary>
+    public string Story { get; set; }
     public int Day { get; set; } = 1;
     public bool InVoid { get; set; }
     public int Stamina { get; set; }
     public string CurrentNodeId { get; set; } = "";
     public string PreviousNodeId { get; set; } = "";
-    /// <summary>Set only by Save & Quit in an unfinished combat. The mission is rebuilt from its
-    /// deterministic node contract on Continue; no live foe/projectile state is serialized.</summary>
+    /// <summary>Written until v0.21 by Save & Quit in an unfinished combat, which Continue then restarted.
+    /// Since v0.22 a save never holds a fight (NODES.gdd §7.5): this build always writes "", and a save
+    /// that still names one wakes on the map, before that fight (<c>RunState.HydrateSave</c>).</summary>
     public string ResumeBattleNodeId { get; set; } = "";
     public MapSaveData Map { get; set; } = new();
     public List<string> VisitedNodeIds { get; set; } = new();
@@ -376,6 +387,23 @@ public sealed class MapSaveData
 {
     public List<string> DevouredNodeIds { get; set; } = new();
     public List<RealityBridgeSaveData> RealityBridges { get; set; } = new();
+    /// <summary>The ship the run started on (NODES.gdd §11): the run's own addition to its map. Optional:
+    /// null in a save from before the ship, whose map has none and never gets one.</summary>
+    public ShipSaveData Ship { get; set; }
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement> ExtensionData { get; set; }
+}
+
+/// <summary>The ship a run starts on: where it landed, and what has been taken from it.</summary>
+public sealed class ShipSaveData
+{
+    /// <summary>The city the ship is moored beside; "" while it waits at sea for the player to choose.</summary>
+    public string LandingNodeId { get; set; } = "";
+    /// <summary>The items taken from its sea chest, by id, in the order they were taken.</summary>
+    public List<string> ChestTaken { get; set; } = new();
+    /// <summary>How many of its altar's free enchantments have been used.</summary>
+    public int EnchantsUsed { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement> ExtensionData { get; set; }

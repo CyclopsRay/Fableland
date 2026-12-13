@@ -2,6 +2,39 @@
 
 Part of the `fableland-hud-ui` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### The pointers at the screen's edge and the BOSS's look — five caveats (v0.22.0, the `game-start` session; `Docs/HUD.gdd` §3, §7)
+
+- **A rect of negative width is flipped where it stands** (a bug; only the picture showed it). Symptom: the boss's
+  face was drawn beside its pointer chip, not in it, and cut by the screen's edge at the right. `DrawTextureRect` was
+  given `new Rect2(rect.End.X, rect.Position.Y, -rect.Size.X, rect.Size.Y)`, as a mirrored quad would be built. Rule:
+  to mirror a texture in `_Draw`, keep the rect's top-left corner and negate the width only
+  (`GoalPointers.FaceRect`); Godot flips the picture and leaves the rect in place. HudCheck holds the square Godot
+  draws (`rect.Position`, `rect.Size.Abs()`) about the chip's middle. Why: the canvas makes a negative size positive
+  and sets a flip flag; it does not move the corner. Every check of the pointers was green: they read the list of
+  pointers, and a list has no pixels.
+- **A place in the world becomes a place on the screen in the arena, not in the HUD** (designed in; checked to the
+  pixel). Rule: `GameManager`, a node of the world's canvas, hands the HUD `GetCanvasTransform() * position`; the
+  HUD is a `CanvasLayer` with a canvas of its own and never turns a world position into a screen one itself. HudCheck
+  compares it with the camera's own reckoning, `(world − camera.GetScreenCenterPosition()) * camera.Zoom + view / 2`:
+  0.0 px apart. Why: with `Units.ViewZoom` 0.5, a camera's limits and its smoothing, `position − camera.Position` is
+  right only in the middle of an empty map.
+- **Another realm is another place in the world, not somewhere off the screen.** A boss in his Black Prison stands in
+  the realm's own space, thousands of pixels away; a pointer "to him" would aim at nothing the screen can scroll to.
+  Rule: the arena keeps a mark only when `Realm.Of(mark.Position) == Realm.Of(player)`; the realm's own window shows
+  where he went. HudCheck sends BOSS PumpKing into his prison and reads no mark, then one again when he is out.
+- **A boss's shade is the body's base tint, under the one owner of its colour** (designed in). Rule:
+  `CharacterController.SetBaseTint` sets what `UpdateStatusTint` falls back to when no status shows; the status
+  still owns `Sprite.SelfModulate` while it lasts. A second writer of `Modulate` or `SelfModulate` from the boss's
+  set-up would have fought the status tint and the flash (`fableland-feedback-vfx-audio`: one owner per visual
+  property of a body). The face on the boss bar is shaded over its HP tint (`BossLook.Over`), and mirrored by
+  `FlipH`; a chip's face, drawn in `_Draw`, is mirrored by a rect of negative width.
+- **A label that passes its check can still run off the picture** (met three times in one day). Symptom: the
+  friendship story's one-line gloss ran off the bubble; the back arrow's caption was cut by the cloud's edge; the sea
+  chest's panel ran off the screen's foot, its Done button with it. Each check was green: it asked what the label
+  said, not where it lay. Rule: a new panel, row or caption is looked at in a windowed capture at 1152 × 648 before
+  it is called done, with its longest content (three items of two lines each); and where it is cheap, the check asks
+  for the rect too (`MainPageCheck` holds the Practice icon wholly on the screen and over no other icon).
+
 ### The boss bar and the HP ring — five caveats (v0.19.1, the `realm-bosses` session: the owner's HUD sketch)
 
 - **An event raised before the display moves hands its listeners the old display.** Symptom: the boss bar's sparks flew

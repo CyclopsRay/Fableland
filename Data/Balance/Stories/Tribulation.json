@@ -1,0 +1,10 @@
+{
+  "_about": "A story about tribulation (the owner, 2026-12-13: \"tribulation (you don't get starting enchant)\"): what adventure takes away, and the ship's free enchantment as well. Lists what it takes away from Shared/Story.",
+  "id": "tribulation",
+  "kind": "story",
+  "basedOn": "Shared/Story",
+  "ship": {
+    "chestChoices": 1,
+    "freeEnchants": 0
+  }
+}

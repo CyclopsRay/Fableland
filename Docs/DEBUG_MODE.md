@@ -203,7 +203,9 @@ must be kept off the real slots:
 
 ## 12. Testing — the TEST button (unversioned, 2026-11-30)
 
-Testing lives under DEBUG mode (the owner: no icon of its own). While DBG is on, a **TEST**
+Testing lives under DEBUG mode (the owner, 2026-11-30: no icon of its own) — and, since v0.22.0, the
+title page's **Practice** icon opens the same screen for every player (the owner, 2026-12-13: "Yes,
+add it"; `Docs/MainPage.gdd` §5). While DBG is on, a **TEST**
 button sits under SKIP. It opens the Testing screen (`Scenes/Testing/TestingSetup.tscn`,
 `Docs/TestingMode.gdd`) from anywhere no run is being played — the title screen, the map
 editor's browser, the run-over screen, a debug arena. On a run's map, in a shelter, an event or a

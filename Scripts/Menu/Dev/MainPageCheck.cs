@@ -76,6 +76,9 @@ public partial class MainPageCheck : Node
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
         _menu = ResourceLoader.Load<PackedScene>("res://Scenes/Menu.tscn").Instantiate<Control>();
+        int practice = 0;
+        // This check is the current scene: the Practice icon's scene change is counted, not made.
+        ((MenuController)_menu).OpenPractice = () => practice++;
         AddChild(_menu);
         GD.Print($"MainPageCheck: the title page opened in {clock.ElapsedMilliseconds} ms (load, mipmaps, masks)");
         _page = _menu.GetNode<MainPage>("Page");
@@ -110,6 +113,28 @@ public partial class MainPageCheck : Node
         var smile = _page.GetNode<Sprite2D>("Stage/VoidKingSmile");
         Expect(smile.Modulate.A > 0.99f, $"the VOID king's smile shows at {smile.Modulate.A:0.00} on hover");
         await Shoot("mainpage_zone6", cursorAt: Page(Probe[MainPage.Typhoon]));
+
+        // The Practice icon (the owner, 2026-12-13: "Yes, add it"): in the row after Map Creation, as the
+        // sketch had Testing; a click on it opens the practice setup, and nothing else does.
+        var icons = _menu.GetNode<Control>("Chrome/Icons");
+        Button practiceIcon = icons.GetNodeOrNull<Button>("PracticeButton");
+        Expect(practiceIcon != null && practiceIcon.IsVisibleInTree() && practiceIcon.TooltipText == "Practice" && practiceIcon.Icon != null,
+            "the title page has no Practice icon (in the icon row, named, with its picture)");
+        if (practiceIcon != null)
+        {
+            Expect(practiceIcon.GetIndex() == icons.GetNode<Button>("MapCreationButton").GetIndex() + 1 && practiceIcon.GetIndex() < icons.GetNode<Button>("CreditsButton").GetIndex(),
+                "the Practice icon is not between Map Creation and Credits");
+            Rect2 rect = practiceIcon.GetGlobalRect();
+            Expect(GetViewport().GetVisibleRect().Encloses(rect), $"the Practice icon is not wholly on the screen ({rect})");
+            foreach (string other in new[] { "SettingsButton", "MapCreationButton", "CreditsButton", "TrophyButton", "DictionaryButton" })
+                Expect(!rect.Intersects(icons.GetNode<Button>(other).GetGlobalRect()), $"the Practice icon overlaps {other}");
+            Expect(practice == 0, "the practice setup opened before its icon was clicked");
+            await ClickScreen(rect.GetCenter());
+            Expect(practice == 1, $"a click on the Practice icon opened the practice setup {practice} time(s)");
+            Expect(RunState.TestingScenePath == "res://Scenes/Testing/TestingSetup.tscn" && ResourceLoader.Exists(RunState.TestingScenePath),
+                "the practice setup's scene is missing");
+        }
+        await Shoot("mainpage_practice");
 
         // Clicks. Zones 1–4: nothing. Zone 5: the save book over the page (v0.13.6).
         for (int zone = 1; zone <= 4; zone++)
@@ -192,9 +217,10 @@ public partial class MainPageCheck : Node
         }
     }
 
-    private async Task Click(Vector2 backgroundPixel)
+    private Task Click(Vector2 backgroundPixel) => ClickScreen(Page(backgroundPixel));
+
+    private async Task ClickScreen(Vector2 at)
     {
-        Vector2 at = Page(backgroundPixel);
         GetViewport().PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at }, true);
         await Frames(1);
         foreach (bool pressed in new[] { true, false })

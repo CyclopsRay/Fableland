@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3 uid="uid://bmenu0fableland01"]
+[gd_scene load_steps=23 format=3 uid="uid://bmenu0fableland01"]
 
 [ext_resource type="Script" path="res://Scripts/Menu/MenuController.cs" id="1"]
 [ext_resource type="Script" path="res://Scripts/Menu/MainPage.cs" id="2"]
@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/icon_trophy.svg" id="15"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/icon_dictionary.svg" id="16"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/icon_quit.svg" id="17"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/MainPage/icon_practice.svg" id="18"]
 
 [sub_resource type="StyleBoxFlat" id="IconNormal"]
 content_margin_left = 13.0
@@ -204,7 +205,7 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
 offset_top = -80.0
-offset_right = 340.0
+offset_right = 408.0
 offset_bottom = -24.0
 grow_vertical = 0
 theme_override_constants/separation = 12
@@ -238,6 +239,22 @@ theme_override_styles/hover = SubResource("IconHover")
 theme_override_styles/pressed = SubResource("IconPressed")
 theme_override_styles/normal = SubResource("IconNormal")
 icon = ExtResource("13")
+icon_alignment = 1
+expand_icon = true
+
+[node name="PracticeButton" type="Button" parent="Chrome/Icons"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+tooltip_text = "Practice"
+theme_override_colors/icon_normal_color = Color(0.95, 0.91, 0.82, 1)
+theme_override_colors/icon_focus_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/icon_pressed_color = Color(0.93, 0.76, 0.38, 1)
+theme_override_styles/focus = SubResource("IconFocus")
+theme_override_styles/hover = SubResource("IconHover")
+theme_override_styles/pressed = SubResource("IconPressed")
+theme_override_styles/normal = SubResource("IconNormal")
+icon = ExtResource("18")
 icon_alignment = 1
 expand_icon = true
 

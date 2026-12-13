@@ -77,6 +77,7 @@ public partial class HudCheck : Node
             if (_shots != null) SaveStrip();
             CheckSkinRule();
             await CheckStatusAndBossBar();
+            await CheckPointersInAFight();
         }
         catch (Exception e)
         {
@@ -299,6 +300,8 @@ public partial class HudCheck : Node
 
         await CheckBossBar(hud);
         CheckLayout(hud);
+        await CheckPointers(hud);
+        CheckTheBossFaceInItsChip();
 
         stage.QueueFree();
         await Frames(2);
@@ -318,6 +321,12 @@ public partial class HudCheck : Node
             $"boss bar: shows her full-HP face ({bar.FacePath})");
         Expect(Near(bar.Gauge.HpShare, 1f) && bar.ItemPath == UiSkin.Default.PathOf("item_empty") && !bar.NumbersShown && bar.CaptionText == "",
             $"boss bar: full, an empty item circle, no numbers outside debug mode ({bar.Gauge.HpShare:0.00}, {bar.ItemPath})");
+        // The boss's look (the owner, 2026-12-13): her face turned to look left, under a darker palette;
+        // the hero's own portrait, of the same file, as it was.
+        Expect(bar.FaceFlipped && bar.FaceTint.IsEqualApprox(BossLook.Shade) && BossLook.Shade.Luminance < 0.62f && BossLook.Shade.Luminance > 0.35f,
+            $"boss bar: the boss's face must look left under the darker palette (flipped {bar.FaceFlipped}, tint {bar.FaceTint})");
+        Expect(hud.PortraitPath == Mugshots.FacePath("Pomegraknight", hud.PortraitBand) && hud.PortraitTint.IsEqualApprox(Colors.White),
+            $"boss bar: the hero's own portrait, of the same set of faces, keeps its colours ({hud.PortraitTint}, {hud.PortraitPath})");
         Expect(hud.ToastTopNow >= bar.BarRect.End.Y, $"boss bar: the toast moves under it ({hud.ToastTopNow:0} vs {bar.BarRect.End.Y:0})");
         float inner = bar.Gauge.ShareOf(1f);
         Expect(inner > 0.1f && inner < 0.2f, $"boss bar: the fill starts past the face, so the last HP still shows (1 HP fills {inner:0.000})");
@@ -412,6 +421,269 @@ public partial class HudCheck : Node
         Rect2 fKey = hud.GetNode<Control>("StatusCluster/ItemSlot/KeyLabel").GetGlobalRect();
         Expect(!fKey.Intersects(hud.GetNode<Control>("StatusCluster/SwitchSlot").GetGlobalRect()), "layout: F's key clears the Switch slot");
         Expect(ringRect.Position.X >= 0f && ringRect.End.Y <= hud.GetViewport().GetVisibleRect().Size.Y, $"layout: the HP ring is on screen ({ringRect})");
+    }
+
+    private static bool Clears(GoalPointers.Pointer pointer, Rect2 panel) => !panel.Grow(pointer.Radius).HasPoint(pointer.At);
+
+    /// <summary>The pointers at the screen's edge (HUD.gdd §7), on the bare HUD: a mark in view has none; a
+    /// mark off the screen has a chip at the edge, on the line from the middle, its arrow toward the mark;
+    /// no chip sits on the mission panel, the boss bar, the hearts or the status cluster; the boss's is
+    /// larger and carries its face; two marks the same way do not sit on each other; none clears them.</summary>
+    private async Task CheckPointers(Hud hud)
+    {
+        GoalPointers pointers = hud.Pointers;
+        Vector2 screen = hud.GetViewport().GetVisibleRect().Size;
+        Vector2 middle = screen / 2f;
+        var one = new List<GoalPointers.Target>();
+        void Push(Vector2 at, GoalMarkKind kind = GoalMarkKind.Core, string face = null)
+        {
+            one.Clear();
+            one.Add(new GoalPointers.Target(at, kind, face));
+            hud.SetGoalPointers(one);
+        }
+        hud.SetBossBar(null);
+        hud.SetSecondaryBar(false, 0f, 1f, "");
+        hud.SetRulesLines(null);
+        await Frames(1);
+        Expect(pointers.GetIndex() == 0, "pointers: they are drawn under every other part of the HUD");
+
+        // In view: the thing itself shows; a hair past the edge still counts.
+        Push(middle + new Vector2(240f, 110f));
+        Expect(pointers.Shown.Count == 0 && pointers.Targets.Count == 1, "pointers: a mark on the screen got a pointer");
+        Push(new Vector2(screen.X + GoalPointers.InViewSlack - 2f, middle.Y));
+        Expect(pointers.Shown.Count == 0, "pointers: a mark a hair past the edge got a pointer (a thing has a size)");
+
+        // Off the screen, every way round: one chip, inside the screen, on the line from the middle, pointing at it.
+        int placed = 0;
+        for (int step = 0; step < 16; step++)
+        {
+            Vector2 way = Vector2.FromAngle(step * Mathf.Tau / 16f + 0.05f);
+            Vector2 mark = middle + way * 2400f;
+            Push(mark, (GoalMarkKind)(step % 4));
+            if (pointers.Shown.Count != 1) { Expect(false, $"pointers: a mark off the screen toward {way} has {pointers.Shown.Count} pointers"); continue; }
+            GoalPointers.Pointer p = pointers.Shown[0];
+            placed++;
+            Expect(p.Kind == (GoalMarkKind)(step % 4) && Near(p.Radius, GoalPointers.GoalRadius), $"pointers: the chip toward {way} is a {p.Kind} of radius {p.Radius}");
+            Expect(new Rect2(Vector2.Zero, screen).Grow(-p.Radius).HasPoint(p.At), $"pointers: the chip toward {way} is not wholly on the screen ({p.At})");
+            Expect(p.Toward.Dot((mark - p.At).Normalized()) > 0.999f, $"pointers: the chip toward {way} points {p.Toward}, not at its mark");
+            Expect((p.At - middle).Normalized().Dot(way) > 0.85f, $"pointers: the chip toward {way} sits at {p.At}, off the way to its mark");
+            // No chip on the HUD's own parts.
+            foreach (string name in new[] { "MissionTitleLabel", "ProgressLabel", "TimerLabel", "VersionLabel" })
+                Expect(Clears(p, hud.GetNode<Control>(name).GetGlobalRect()), $"pointers: the chip toward {way} sits on {name} ({p.At})");
+            Expect(Clears(p, hud.Lives.GetGlobalRect()) && Clears(p, hud.HpRing.GetGlobalRect()), $"pointers: the chip toward {way} sits on the hearts or the HP ring ({p.At})");
+            foreach (string slot in new[] { "ShiftSlot", "ESlot", "ItemSlot", "SwitchSlot" })
+                Expect(Clears(p, hud.GetNode<Control>("StatusCluster/" + slot).GetGlobalRect()), $"pointers: the chip toward {way} sits on {slot} ({p.At})");
+        }
+        // Straight to the right: at the edge's inset, on the middle's height.
+        Push(new Vector2(screen.X + 900f, middle.Y));
+        Expect(pointers.Shown.Count == 1 && Near(pointers.Shown[0].At.X, screen.X - GoalPointers.GoalInset) && Near(pointers.Shown[0].At.Y, middle.Y)
+               && pointers.Shown[0].Toward.IsEqualApprox(Vector2.Right),
+            $"pointers: a mark straight to the right must be pointed at from the right edge ({(pointers.Shown.Count == 1 ? pointers.Shown[0].At : Vector2.Zero)})");
+
+        // The boss: straight up, with the boss bar on show — its chip larger, with its face, under the bar.
+        hud.SetBossBar(new BossBarState(true, 600f, 600f, 0f, 0f, "Pomegraknight", null, ""));
+        hud.SetRulesLines(new[] { "The realm's law: a long line of words that wraps under the hearts." });
+        await Frames(2);
+        Push(new Vector2(middle.X, -700f), GoalMarkKind.Boss, "Pomegraknight");
+        Expect(pointers.Shown.Count == 1, "pointers: a boss above the screen has no pointer");
+        if (pointers.Shown.Count == 1)
+        {
+            GoalPointers.Pointer boss = pointers.Shown[0];
+            Expect(boss.Kind == GoalMarkKind.Boss && boss.FaceId == "Pomegraknight" && Near(boss.Radius, GoalPointers.BossRadius) && boss.Radius > GoalPointers.GoalRadius,
+                $"pointers: the boss's chip is larger and wears its face ({boss.Kind}, '{boss.FaceId}', radius {boss.Radius})");
+            Expect(Clears(boss, hud.Boss.BarRect) && Clears(boss, hud.Boss.FaceRect) && Clears(boss, hud.Boss.ItemRect) && boss.Toward.Y < -0.99f,
+                $"pointers: the boss's chip must sit under the boss bar, pointing up ({boss.At} vs bar {hud.Boss.BarRect})");
+        }
+        Push(new Vector2(-600f, -400f));
+        Expect(pointers.Shown.Count == 1 && Clears(pointers.Shown[0], hud.GetNode<Control>("RulesLabel").GetGlobalRect()) && Clears(pointers.Shown[0], hud.Lives.GetGlobalRect()),
+            "pointers: a chip toward the top left sits on the rules or the hearts");
+
+        // Two marks the same way: side by side, not on each other. None: nothing.
+        one.Clear();
+        one.Add(new GoalPointers.Target(new Vector2(screen.X + 700f, middle.Y + 40f), GoalMarkKind.Core));
+        one.Add(new GoalPointers.Target(new Vector2(screen.X + 1400f, middle.Y + 80f), GoalMarkKind.Target));
+        hud.SetGoalPointers(one);
+        Expect(pointers.Shown.Count == 2 && pointers.Shown[0].At.DistanceTo(pointers.Shown[1].At) >= pointers.Shown[0].Radius + pointers.Shown[1].Radius,
+            $"pointers: two marks the same way sit on each other ({(pointers.Shown.Count == 2 ? pointers.Shown[0].At.DistanceTo(pointers.Shown[1].At) : -1f):0} px apart)");
+        if (_shots != null)
+        {
+            one.Clear();
+            one.Add(new GoalPointers.Target(new Vector2(screen.X + 700f, 200f), GoalMarkKind.Core));
+            one.Add(new GoalPointers.Target(new Vector2(screen.X + 700f, 420f), GoalMarkKind.Protect));
+            one.Add(new GoalPointers.Target(new Vector2(-700f, 330f), GoalMarkKind.Target));
+            one.Add(new GoalPointers.Target(new Vector2(760f, screen.Y + 500f), GoalMarkKind.Foe));
+            one.Add(new GoalPointers.Target(new Vector2(middle.X + 60f, -700f), GoalMarkKind.Boss, "Pomegraknight"));
+            hud.SetGoalPointers(one);
+            await Frames(3);
+            await Screen("hud_pointers.png");
+        }
+        one.Clear();
+        hud.SetGoalPointers(one);
+        Expect(pointers.Shown.Count == 0 && pointers.Targets.Count == 0, "pointers: with no mark there is no pointer");
+        hud.SetBossBar(null);
+        hud.SetRulesLines(null);
+        GD.Print($"  hudptr   pointers: none for a mark in view; {placed} of 16 ways round, each on the screen, pointing at its mark, clear of the HUD; the boss's larger, with its face, under the boss bar; two the same way side by side");
+    }
+
+    /// <summary>
+    /// The pointers in a real fight (HUD.gdd §7): BOSS PumpKing's staged arena. Before the countdown ends
+    /// there is none. Then the mission marks its boss, the HUD is handed the mark where the boss is on the
+    /// screen (the camera's own reckoning), and a pointer shows exactly while the boss is off the screen —
+    /// asked with the player stood at the arena's far end from the boss (off the screen: the premise is
+    /// held, and read from the state) and then beside it (in view). His body wears the boss's darker
+    /// colour; the player's own does not. Once the goal resolves, no pointer.
+    /// </summary>
+    /// <summary>The boss's face in its chip is where the chip is. (It was drawn beside the chip: the mirrored
+    /// rect had its corner moved to the right edge too, and Godot flips a rect of negative width in place.
+    /// No list of pointers shows that; only the picture did.)</summary>
+    private void CheckTheBossFaceInItsChip()
+    {
+        var at = new Vector2(300f, 200f);
+        Rect2 rect = GoalPointers.FaceRect(at, GoalPointers.BossRadius);
+        var drawn = new Rect2(rect.Position, rect.Size.Abs());   // what Godot draws for a negative size
+        Expect((rect.Size.X < 0f) == BossLook.FaceLooksLeft && rect.Size.Y > 0f, $"pointers: the boss's face is mirrored by a rect of negative width, upright ({rect.Size})");
+        Expect(drawn.GetCenter().DistanceTo(at) < 0.01f && drawn.Size.X < GoalPointers.BossRadius * 2f && Mathf.IsEqualApprox(drawn.Size.X, drawn.Size.Y),
+            $"pointers: the boss's face must be drawn inside its chip, about its middle (drawn at {drawn}, the chip at {at} with radius {GoalPointers.BossRadius})");
+    }
+
+    private async Task CheckPointersInAFight()
+    {
+        var arena = ResourceLoader.Load<PackedScene>("res://Scenes/Bosses/PumpKingBossFight.tscn").Instantiate<GameManager>();
+        AddChild(arena);
+        await Frames(4);
+        Hud hud = arena.GetNode<Hud>("Hud");
+        GoalPointers pointers = hud.Pointers;
+        var marks = new List<GoalMark>();
+        arena.CurrentMission.CollectGoalMarks(marks);
+        Expect(marks.Count == 0 && pointers.Shown.Count == 0 && pointers.Targets.Count == 0, "fight pointers: before the countdown ends there is a mark or a pointer");
+
+        // The boss takes the field when the countdown ends.
+        CharacterController boss = null;
+        await Until(() =>
+        {
+            foreach (Node node in GetTree().GetNodesInGroup(CombatTargets.EnemyGroup))
+                if (node is CharacterController fighter && fighter.Side == CombatSide.Foe && arena.IsAncestorOf(fighter)) boss = fighter;
+            return boss != null && hud.Boss.Shown;
+        }, 12f);
+        Expect(boss != null, "fight pointers: the boss never took the field");
+        if (boss == null) { arena.QueueFree(); await Frames(2); return; }
+        CharacterController player = arena.PlayerBody;
+        Expect(boss.BaseTint.IsEqualApprox(BossLook.Shade) && player.BaseTint.IsEqualApprox(Colors.White),
+            $"fight pointers: a boss in a hero's body wears the darker colour ({boss.BaseTint}), the player's own does not ({player.BaseTint})");
+        Sprite2D sprite = boss.GetNodeOrNull<Sprite2D>("Sprite2D");
+        Expect(sprite != null && (sprite.SelfModulate.IsEqualApprox(BossLook.Shade) || boss.HasOnFireStatus || boss.HasFrozenStatus || boss.HasToxicStatus),
+            $"fight pointers: the boss's picture is not drawn in its darker colour ({sprite?.SelfModulate})");
+
+        Vector2 view = GetViewport().GetVisibleRect().Size;
+        Rect2 inView = new Rect2(Vector2.Zero, view).Grow(GoalPointers.InViewSlack);
+        float lag = float.MaxValue;   // how far the HUD's mark is from the arena's reckoning now (a frame's motion)
+        // Where a world point is on the screen, by the camera's own reckoning (not the arena's transform).
+        Vector2 OnScreen(Vector2 world)
+        {
+            Camera2D camera = GetViewport().GetCamera2D();
+            return (world - camera.GetScreenCenterPosition()) * camera.Zoom + view / 2f;
+        }
+        async Task<(bool Off, int Pointers, float Error, float Aim)> Stand(Vector2 at)
+        {
+            // Held there: the body is put back every frame, so nothing the fight does moves the premise.
+            (bool, int, float, float) read = (false, -1, float.MaxValue, 0f);
+            lag = float.MaxValue;
+            for (int frame = 0; frame < 40; frame++)
+            {
+                player.GlobalPosition = at;
+                player.Velocity = Vector2.Zero;
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            // Read between two frames: the marks are the last frame's and the camera is this one's, a few
+            // pixels of the boss's own walk apart (the tolerance below). No render signal is waited on: a
+            // headless run never sends one, and the check would wait for ever.
+            if (pointers.Targets.Count == 1)
+            {
+                // Two questions. Is the arena's own reckoning of the screen the camera's (asked of the same
+                // instant, so to the pixel)? And is what the HUD holds that reckoning of a frame ago (the
+                // boss and the camera have moved since: a loose bound, which a wrong space misses by far)?
+                Vector2 expected = OnScreen(boss.GlobalPosition);
+                Vector2 reckoned = arena.GetCanvasTransform() * boss.GlobalPosition;
+                lag = pointers.Targets[0].Screen.DistanceTo(reckoned);
+                bool off = !inView.HasPoint(pointers.Targets[0].Screen);
+                float aim = pointers.Shown.Count == 1 ? pointers.Shown[0].Toward.Dot((expected - pointers.Shown[0].At).Normalized()) : 0f;
+                read = (off, pointers.Shown.Count, reckoned.DistanceTo(expected), aim);
+            }
+            return read;
+        }
+
+        // Far from the boss, on the arena's floor: at whichever end of the arena is farther from it.
+        float left = arena.ArenaLeft + Units.Px(3f), right = arena.ArenaRight - Units.Px(3f);
+        float farX = Mathf.Abs(boss.GlobalPosition.X - left) > Mathf.Abs(boss.GlobalPosition.X - right) ? left : right;
+        (bool off, int shown, float error, float aim) = await Stand(new Vector2(farX, arena.FloorY - Units.Px(1.5f)));
+        float apart = Mathf.Abs(boss.GlobalPosition.X - farX) / Units.PixelsPerMeter;
+        Expect(pointers.Targets.Count == 1 && pointers.Targets[0].Kind == GoalMarkKind.Boss && pointers.Targets[0].FaceId == "PumpKing",
+            $"fight pointers: the fight's one mark is its boss, with his face ({pointers.Targets.Count} marks)");
+        Expect(error < 1.5f, $"fight pointers: the arena reckons the boss {error:0.0} px from where the camera shows him (its transform is not the camera's)");
+        Expect(lag < 120f, $"fight pointers: the HUD holds the boss {lag:0} px from the arena's reckoning of him, more than a frame's motion");
+        float farError = error, farLag = lag;
+        Expect(off, $"fight pointers: premise — with the player {apart:0} m from the boss he must be off the screen (the arena is {arena.AuthoredMapSize.X / Units.PixelsPerMeter:0} m wide)");
+        Expect(!off || (shown == 1 && aim > 0.98f), $"fight pointers: the boss, off the screen, has {shown} pointer(s), aimed {aim:0.00} at him");
+        if (_shots != null) await Screen("hud_boss_pointer.png");
+
+        // Beside the boss: in view, no pointer.
+        (off, shown, error, _) = await Stand(boss.GlobalPosition + new Vector2(Units.Px(4f), 0f));
+        Expect(!off && shown == 0 && error < 1.5f && lag < 120f, $"fight pointers: beside the boss he is in view and has {shown} pointer(s) (off the screen: {off}; reckoned {error:0.0} px off, held {lag:0} px behind)");
+        if (_shots != null) await Screen("hud_boss_dark.png");
+
+        // In his Black Prison the boss is in another realm: a place of its own, far off in the world, and
+        // not somewhere off this screen. While the player stands on the battlefield nothing points at
+        // him (the prison's own window shows where he went); when it ends he is back, and so is his mark.
+        string prisonLine = "the Black Prison was not tried";
+        if (boss is PumpKing king && boss.GetNodeOrNull<Fableland.Bosses.BossBrain>("BossBrain") is { } brain)
+        {
+            Vector2 farEnd = new(farX, arena.FloorY - Units.Px(1.5f));
+            async Task Hold()
+            {
+                player.GlobalPosition = farEnd;       // out of the patch's reach, and held there
+                player.Velocity = Vector2.Zero;
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            bool apartRealms = false;
+            for (float waited = 0f; waited < 20f && !apartRealms; waited += (float)GetProcessDeltaTime())
+            {
+                if (king.Prison == null)
+                {
+                    king.GainUltCharge(king.MaxUltCharge);
+                    brain.Pad.Aim = king.GlobalPosition;
+                    brain.Pad.Tap(ControlAction.Ult);
+                }
+                await Hold();
+                apartRealms = Fableland.Realms.Realm.Of(king) != null && Fableland.Realms.Realm.Of(player) == null;
+            }
+            Expect(apartRealms, "fight pointers: premise — BOSS PumpKing never stood in his Black Prison with the player left on the battlefield");
+            if (apartRealms)
+            {
+                for (int i = 0; i < 3; i++) await Hold();
+                marks.Clear();
+                arena.CurrentMission.CollectGoalMarks(marks);
+                Expect(marks.Count == 1 && Fableland.Realms.Realm.Of(marks[0].Position) != null && pointers.Targets.Count == 0 && pointers.Shown.Count == 0,
+                    $"fight pointers: with the boss in his prison's realm and the player on the battlefield, the HUD must hold no mark ({pointers.Targets.Count} held, {pointers.Shown.Count} pointer(s); the mission marks {marks.Count})");
+                bool back = false;
+                for (float waited = 0f; waited < 30f && !back; waited += (float)GetProcessDeltaTime())
+                {
+                    await Hold();
+                    back = Fableland.Realms.Realm.Of(king) == null && pointers.Targets.Count == 1;
+                }
+                Expect(back && pointers.Shown.Count == 1, $"fight pointers: out of his prison the boss must be marked and pointed at again ({pointers.Targets.Count} held, {pointers.Shown.Count} pointer(s))");
+                prisonLine = "in his Black Prison, another realm, nothing points at him, and his pointer is back when he is";
+            }
+        }
+
+        // The goal resolved: nothing left to point at.
+        arena.CurrentMission.DebugForceComplete();
+        await Until(() => arena.GoalResolved, 4f);
+        await Frames(3);
+        Expect(arena.GoalResolved && pointers.Shown.Count == 0 && pointers.Targets.Count == 0, "fight pointers: a resolved fight still points at something");
+        GetTree().Paused = false;   // a debug fight's end pauses the tree
+        arena.QueueFree();
+        await Frames(3);
+        GD.Print($"  hudptr   in a fight: no mark before the countdown ends; BOSS PumpKing marked with his face, reckoned where the camera shows him ({farError:0.0} px off; the HUD's copy a frame behind, {farLag:0} px); {apart:0} m away he is off the screen and pointed at; beside him, no pointer; {prisonLine}; his body in the boss's darker colour; none once the goal resolves");
     }
 
     /// <summary>Debug mode on or off, the way its button turns it.</summary>

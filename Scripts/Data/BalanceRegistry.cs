@@ -14,7 +14,7 @@ public sealed record FoeNumbersRow(string Id, string FoeClass, string ScenePath,
 /// <summary>
 /// Every numeric file, from the registries that name them (T60 §2, §7): the shared files, each
 /// protagonist's (<see cref="CharacterTable.Protagonists"/>), each foe's (<see cref="Foes"/>), each
-/// boss's (<see cref="BossTable"/>), each obstacle's (<see cref="Obstacles"/>) and each liquid's (<see cref="Liquids"/>). <c>BalanceCheck</c> loads every one through its type and
+/// boss's (<see cref="BossTable"/>), each obstacle's (<see cref="Obstacles"/>), each liquid's (<see cref="Liquids"/>) and each story's (<see cref="StoryTable"/>). <c>BalanceCheck</c> loads every one through its type and
 /// fails on a file no entry names; the dictionary reads their trees through <c>Balance.Raw</c>.
 /// </summary>
 public static class BalanceRegistry
@@ -70,6 +70,8 @@ public static class BalanceRegistry
                 new(FoeMixNumbers.Path, typeof(FoeMixNumbers), "shared", "FoeMix"),
                 // The hazard statuses' own numbers, the same on every body (Toxic's cap and its weaker blow).
                 new(StatusesNumbers.Path, typeof(StatusesNumbers), "shared", "Statuses"),
+                // What every story starts from (NODES.gdd §11): the ship's chest and its free enchantment.
+                new(StoryNumbers.SharedPath, typeof(StoryNumbers), "shared", "Story"),
             };
             foreach (ProtagonistNumbersRow row in CharacterTable.Protagonists)
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "protagonist", row.Id));
@@ -81,6 +83,9 @@ public static class BalanceRegistry
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "boss", row.Id));
             all.AddRange(Obstacles);
             all.AddRange(Liquids);
+            // The stories (a run's difficulty): one class reads them all, so a new story is a file and a row.
+            foreach (StoryDef row in StoryTable.All)
+                all.Add(new BalanceEntry(row.NumbersPath, typeof(StoryNumbers), "story", row.Id));
             return all;
         }
     }

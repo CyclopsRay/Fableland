@@ -19,6 +19,33 @@ for word from `KNOWLEDGE.md` in v0.18.2, newest first. Read them before you chan
 
 ## Caveats
 
+### The ship is on the map and not in the pages — and a marker can hide what it marks (v0.22.0, the ship's landing)
+- **Symptom (avoided):** the pages view keeps the island's cut model between map scenes and cuts it again when the
+  graph's shape changes (`MapControllerPages.ShapeOf`, 150 – 250 ms). The ship's landing adds a node's move and an
+  edge: counted as shape, every landing would have cut the island again, in the middle of the ship's drift.
+- **Rule:** what a run adds on the sea is not the island's shape. `ShapeOf` skips `IsShip` nodes and `SeaLane` edges,
+  the page model makes no pin and no stamp for the ship (`PageModel.Tear`'s pins, `PlaceStamps`), and the view draws
+  the ship and its lane from the graph as it stands (`OverworldPageView.DrawShip`, `BuildLane`). `GameStartCheck`
+  holds the model's identity across a landing.
+- **Symptom (met):** the first picture of the landing showed no boat: the player's tack, stuck in the node the player
+  stands on, covered it.
+- **Rule:** when the thing the player stands on is itself the marker (aboard the ship), draw no token on it
+  (`OverworldPageView.Aboard`: a gold halo instead). Look at the picture of a new pin with the player standing on it.
+- **A mooring is geometry, not a draw.** `MapGraph.MooringOf` scores candidate moorings (the lane's length, staying
+  on the realm's land, 26 px from every other pin, no road crossed) and takes the best; no random stream, so a save
+  that names only the landing city moors the ship where it was. The check walks twenty maps of five homes.
+- **A rule written as a penalty is a preference, not a promise: measure it before the doc says "never".**
+  - **Symptom:** the docs and the check's summary said every lane was "clear of pins and roads". A mutant with the
+    road rule removed left the check green: nothing asserted it, and on the check's twenty maps nothing needed it.
+    A scan of 600 maps (`GameStartCheck -- --scan-moorings=120`) then showed the truth: 285 of 4,206 lanes cross a
+    road and 9 run over another pin, because some towns have no clean way in from the sea.
+  - **Rule:** for a generated layout, say what was measured and over how many seeds; assert in the check only what
+    holds on its sample, and for each rule add a seed where the rule changes the answer (the scan names them), so a
+    mutant of that rule dies. A hard promise needs a hard rule: "never leaves its land" is the one penalty heavy
+    enough to be one (0 of 4,206), and a second penalty of the same weight (tried: 1500 for a lane over a pin) only
+    traded one fault for the other.
+  - **Why:** twenty maps looked like proof. A generator's rare cases live in the hundreds of seeds.
+
 ### A band offset from a line with sharp corners folds over itself — and a frontier cut per cell stops at every cell (v0.11.4, overworld pages)
 - **Symptom:** the first charred frontier had a crossed, bow-tie sliver at every corner
   where three city fields meet, and a pale wedge of unburnt page at each of them.

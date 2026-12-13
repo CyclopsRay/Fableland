@@ -245,17 +245,29 @@ public partial class RunState
 
     /// <summary>The Blessing of Shieldon's single use (ITEMS.gdd §7.1): enchant Possession onto a
     /// wonder item — its passive then works for the whole team, from the backpack too. The
-    /// Blessing must be held by a team member and is consumed.</summary>
+    /// Blessing must be held by a team member and is consumed.
+    ///
+    /// <para>Aboard the ship, while its story's free enchantments last (<see cref="EnchantIsFree"/>,
+    /// NODES §11), the altar does it itself: no Blessing is asked for or spent, and one of the ship's is
+    /// used. Saved at once, like the sea chest.</para></summary>
     public bool TryEnchantPossession(string targetInstanceId, out string reason)
     {
         reason = null;
-        ProtagonistState holder = TeamHolderOf(BlessingOfShieldonId);
-        if (holder == null) { reason = "A fighter in the team must hold the Blessing of Shieldon."; return false; }
+        bool free = EnchantIsFree;
+        ProtagonistState holder = free ? null : TeamHolderOf(BlessingOfShieldonId);
+        if (!free && holder == null) { reason = "A fighter in the team must hold the Blessing of Shieldon."; return false; }
         string target = ItemDefIdOf(targetInstanceId);
-        if (target == null || targetInstanceId == holder.HeldItemInstanceId) { reason = "Choose another wonder item."; return false; }
+        if (target == null || (holder != null && targetInstanceId == holder.HeldItemInstanceId)) { reason = "Choose another wonder item."; return false; }
         if (!Ledger.CanEnchant(target, targetInstanceId)) { reason = $"{ItemCatalog.DisplayName(target)} cannot take the enchantment."; return false; }
         Ledger.EnchantedPossession.Add(targetInstanceId);
-        RemoveItemInstance(holder.HeldItemInstanceId);
+        if (!free)
+        {
+            RemoveItemInstance(holder.HeldItemInstanceId);
+            return true;
+        }
+        ShipEnchantsUsed++;
+        if (!SaveActiveRun(out string saveError))
+            GD.PushError($"[RunState] The ship's enchantment save failed: {saveError}");
         return true;
     }
 

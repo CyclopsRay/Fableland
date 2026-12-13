@@ -58,6 +58,9 @@ Two buttons live in the top-right corner during Adventure mode:
 - Clicking `Finish the Day` ends the day immediately and returns to Exploration mode.
 - Day-ending actions (Rest / Sharpen / Wish — §5.5) also trigger the "Finish the Day?"
   confirmation.
+- **The ship a run starts on** (§11, v0.22) is a shelter of a kind of its own: Map and
+  Finish-the-Day as at a hub, Team Build, and its own two stations — the sea chest and an
+  enchanting altar. It has no Blessing, so no Rest and no Sharpen.
 
 **Question-mark node (story/event):**
 - The player must **complete all choices** in the event before finishing the day.
@@ -762,6 +765,13 @@ When `Finish the Day` is confirmed, the following housekeeping runs in order:
    releases the survivor for a future bridge. **If the player's current node is devoured,
    the run is over** (§2.2). The `Finish the Day` confirmation therefore warns when the
    player is standing on flickering (devours-tonight) ground.
+   *v0.22:* "devours tonight" is one rule for a city and for a function node — a hub, an
+   event, the ship (§11): `VoidSchedule.IsFlickering`, which the day-end step, the map's
+   flicker and the warning all read (`VoidSchedule.FunctionFalls`; `RunState.GroundFallsTonight`).
+   And **every door that ends a day says it**: the map's button, a shelter's lantern and its
+   Blessings (`RunState.VoidTonightWarning`). Until then a hub or an event whose cities fell
+   that night never flickered, the map did not warn there, and a shelter's room never warned
+   at all — finishing the day there ended the run without a word.
 3. **Item cooldowns** — every held wonder item's day-based cooldown decrements by 1
    (see `ITEMS.gdd` §3.1).
 4. **Perish timers** — every perishable item (held or in backpack) decrements by 1;
@@ -788,13 +798,39 @@ The map section is intentionally a distinct extensibility boundary: future autho
 or world changes are added there rather than serializing the derived seeded graph.
 
 From the **map** or an active **battle**, **Esc** pauses the game and presents
-**Continue**, **Settings**, and **Save & Quit**. Continue resumes the frozen scene.
-Save & Quit writes the active slot and returns to title. An unfinished battle does not
-serialize live foes, projectiles, or mission timers: Continue rebuilds the same
-deterministic node encounter from its node contract, retaining the saved party/build/HP
-state. This avoids a brittle live-combat snapshot while never leaving a player stranded
-on an exhausted combat node. Settings is the reserved entry point for the later
-versioned meta save (unlocks/settings/statistics).
+**Continue**, **Controls**, **Settings**, and **Save & Quit**. Continue resumes the frozen
+scene. Save & Quit writes the active slot and returns to title. Settings is the reserved
+entry point for the later versioned meta save (unlocks/settings/statistics).
+
+**A save never holds a fight, and every load opens on the map (v0.22).** The owner,
+2026-12-13: "When enter the game, always enter the map page first. If it is in the middle
+of a fight, don't save the result. This gives the players another chance to challenge a
+level (That is my mercy, you are welcome.)"
+
+- **The run is written before the step into a fight**, as it stands on the map then: its
+  position, the stamina left, HP, items (`RunState.CheckpointBeforeFight`). The map writes it
+  before it commits the step; a fight entered any other way is written by `BeginAdventure`
+  before anything changes; a crossing of an Eidolon bridge onto a fight is written before
+  its Blessing is spent.
+- **Quitting a fight whose goal has not resolved writes nothing.** The pause menu's button
+  reads **Leave the fight & Quit** there, over the line "This fight is not saved. You wake on
+  the map as you were before it, free to try it again." The next load wakes on the map as
+  the run stood before the step: the step itself, the stamina the fight drained, its wounds,
+  cooldowns and spent ammunition, and a phantom's step toward it are all forgotten. The
+  fight can be entered again, the same day.
+- **Once the goal has resolved** (won, or a failure the run survives, §2.3) the result is
+  the run's: it was written at the resolution, and the button is a plain Save & Quit.
+- **A fall is decided, not left.** For the beat between the fall and the run-over screen
+  the pause menu does not open: "Leave the fight" writes nothing, so there it would take a
+  death back. Permadeath stands (§2.2). The mercy is for a fight left while standing — which
+  does mean a fight going badly can be left and tried again; that is the rule as given.
+- **A load never enters a node.** Continue opens the map where the save stands: at sea if
+  the ship has not landed (§11), aboard the ship, in a town, at a hub (a click on the node
+  the player stands on reopens a service node's room, §1.3).
+- **A save from v0.21 or earlier made by Save & Quit inside a fight** names that fight
+  (`ResumeBattleNodeId`), stands on its unconquered node and has the day's stamina drained.
+  It wakes on the node the player set out from, as after a lost fight, with at least 1
+  stamina: what it had before that step is not in the file. This build always writes "" there.
 
 The game also writes a checkpoint immediately after every **non-terminal mission
 resolution** (goal achieved or survivable timeout/failure) and after successful
@@ -971,8 +1007,155 @@ shape the variant is part of TBD #63 (rotation as meta-progression).
   rule for the ways out; the road now opens whenever it says Back, which closed a dead end.
 - **(v0.12.9) Wanderers are the protagonists whose homes the run did not draw** — designed,
   not built (§5.4).
+- **(v0.22.0) A run starts aboard a ship, and tells a story.** The owner's brief of
+  2026-12-13 (§11). The ship is the run's own addition to its map, made after the generator,
+  so no seed's map moves and a run from before it has none. What the ship gives is the
+  story's, in a numeric file: "don't hard code those options".
+- **(v0.22.0) A save never holds a fight; every load opens on the map** (§7.5). The old
+  rule (Continue restarted an unfinished battle with the saved HP) is gone, and with it
+  `_pendingBattleResumeNodeId` and the resumed-battle path of `BeginAdventure`.
+- **(v0.22.0, mine; the owner's to change) Adventure gives one item the player does not
+  choose, not none.** The brief: "adventure (that you don't have a choice to choose the
+  starting item)". Read as "an item, not picked": `chestChoices` 1. No item at all is
+  `chestChoices` 0, one number away.
+- **(v0.22.0, mine) Tribulation keeps adventure's rule and adds "no enchantment".** The
+  stories are a ladder, each harder than the last; catastrophe and annihilation are
+  tribulation until they are written, and the picker says so.
+- **(v0.22.0, mine) A fall cannot be quit out of.** The mercy of §7.5 is for a fight left
+  while standing; the pause menu does not open during the fall's beat.
 - **(v0.12.0, provisional) A zone-6 mini-boss defeat is survived.** The owner's zone-6 ladders
   (gravity up on a defeat; a seal on a defeat) need defeats the run lives through. A defeat is
   the fighter in play falling or the gate's timer; the battle team returns with ≥ 25 % HP, the
   node stays unconquered, the penalty is paid and the player is sent back. The core keeps
   permadeath. Rewards (lighter gravity, a sealed power) are paid on the first win only.
+
+---
+
+## 11. The story and the ship (v0.22.0)
+
+The owner's brief, 2026-12-13:
+
+> when a new game starts, the player can choose the land to embark. At this time all the lowest level are
+> highlighted, you can choose one. Then, the ship will drift close to the designated point, and a new node
+> will attach to it. We start from the ship. The ship is a shelter point where inside there is a chest in it,
+> and you can choose 1 of 3 holding items. You can also change your build here (just like other shelter
+> points), and enchant. Noted that we also want to do the difficulty challenge in the future, where the buffs
+> will be less, and some difficulties will reduce the item choise, or doesn't allow you to enchant once at the
+> beginning of the game, so don't hard code those options.
+>
+> Before picking the start realm, the line starts: "This is a story about" (friendship, adventure,
+> tribulation, catastrophe, annihilation) (or other words). Let's just implement the friendship (as it is
+> now) and adventure (that you don't have a choice to choose the starting item), tribulation (you don't get
+> starting enchant). For the rest just keep them as tribulation for now.
+
+### 11.1 The story (the difficulty)
+
+A run tells one **story**. It is chosen first, in the save book's bubble (`MainPage.gdd` §7.3), before the
+kingdom; it is saved with the run and never changes.
+
+| Story | Its line | The sea chest | The altar |
+|-------|----------|---------------|-----------|
+| **friendship** | "A gentle telling: the sea is kind to those who set out together." | choose 1 of 3 | 1 free enchantment |
+| **adventure** | "You take what the sea gives you." | 1 item, not chosen | 1 free enchantment |
+| **tribulation** | "Nothing is given twice." | 1 item, not chosen | none |
+| **catastrophe** | "Not written yet: told as tribulation." | as tribulation | as tribulation |
+| **annihilation** | "Not written yet: told as tribulation." | as tribulation | as tribulation |
+
+- **Nothing here is in code.** A story is a row (`StoryTable`: its id, its word, its line, its file) and a
+  numeric file (`Data/Balance/Stories/<Story>.json`, T60 §2), based on `Data/Balance/Shared/Story.json`:
+
+  | Key | Friendship (the shared file) | What it is |
+  |-----|------------------------------|-----------|
+  | `ship.chestChoices` | 3 | how many items the sea chest shows |
+  | `ship.chestPicks` | 1 | how many of them may be taken |
+  | `ship.freeEnchants` | 1 | how many enchantments the ship's altar gives for nothing |
+  | `ship.chestPool` | six items | what the chest is dealt from |
+
+  A story lists only what it takes away: adventure is `chestChoices` 1; tribulation is that and
+  `freeEnchants` 0 (written out in its own file over the shared one: a `basedOn` chain is at most three
+  files, and the two stories after it stand on it); catastrophe and annihilation are `basedOn` tribulation
+  and change nothing yet. A new rule
+  of a harder story (fewer Blessings, a shorter clock) is a new key in the shared file and its reader.
+- **The words the player reads are made from the numbers** (`StoryTable.ShipLine`): "Choose one of three items
+  from the sea chest; one enchantment at the ship's altar." So the picker cannot say what the file does not.
+- **The chest's pool** is six starter items — FanChen's Heart, Yukai's Rope, the Forgotten Kashaya, Pome's
+  Bravery, DD, Pixolotl's Feather — and the run's seed deals from it on a stream of its own (`ship:chest`): the
+  same run always shows the same chest, and no other draw moves.
+- **A save names its story by id.** A save from before stories names none and is friendship, which is the
+  game as it was. An id a build does not know is kept as it is and told as friendship.
+- A Testing fight (`TestingMode.gdd`) tells friendship and has no ship: it has no overworld.
+
+### 11.2 The landing
+
+- A new run opens **on the map** (§7.5) with **the ship at sea**, off the middle of its home realm's coast,
+  the player aboard. The map is framed on the home realm and says **"Choose where to land"**, with the story
+  under it.
+- **Every town of the home realm's lowest level is ringed in gold**, the rings beating
+  (`MapGraph.LandingChoices`: the home realm's level-1 cities the VOID has not taken; the town the seed's own
+  start names is one of them). Nothing else on the map answers: not another town, not the ship, not Finish the
+  Day (no day ends at sea).
+- **A click on a ringed town lands the ship.** It moors off the coast by that town — straight out from it, or
+  to either side when the straight lane would leave the realm's land, pass near another pin or cross a road
+  (`MapGraph.MooringOf`: geometry only, no random draw, so one town has one mooring) — and a **lane** joins
+  the two (`MapEdgeKind.SeaLane`): the new node attached to the map. The ship is then one step from its town.
+  *What the lane keeps, measured over 600 maps (4,206 landings, `GameStartCheck -- --scan-moorings=120`):* it
+  never leaves its realm's land; at about 1 landing in 15 it crosses a road, where the realm's roads leave no
+  other way in; and at 9 landings (about 1 in 470) it still runs over another node's pin. Every map has at
+  least one landing whose lane is clear of everything. A known rough edge (§11.4).
+- On the map the ship **drifts in** over 1.8 s with a sway that dies out, the lane is drawn over 0.55 s, and
+  after a beat **the ship's room opens**: the run starts from the ship.
+- **The landing is the run's and is saved at the click** (`RunState.TryLandAt`), so a game quit during the
+  drift wakes moored. It is made before the first day begins: "this morning" (Pixolotl's Feather,
+  TwistedReality) is the ship moored, never the ship still at sea.
+- **The ship stays on the map** as a shelter the player may come back to along its lane, one stamina an edge
+  like any road. Its town is an ordinary unconquered town: the step ashore costs one stamina and opens its fight.
+- **The VOID takes the ship with its town.** The ship is a function node joined to one city (§7.4): it flickers
+  on the day that town falls and goes with it at that day's end; at sea, joined to nothing, nothing takes it.
+- The ship is **the run's own addition to its map**, like a bridge of Eidolon: the generator makes none, so
+  the same seed gives the same island it always gave, and the cut pages of the overworld do not hold it
+  (`OverworldStyle.md`; the landing cuts nothing again). A save keeps it (`MapSaveData.Ship`: where it
+  landed, what was taken from the chest, the enchantments used) and it is put back when the map is regrown.
+  **A run saved before v0.22 has no ship** and plays on as it did.
+
+### 11.3 The ship's room
+
+A shelter room (§5.0), 30 m by 16 m, entered by the gangway on the left; the lead arrives at 5.5 m. In the
+order a run's first minute uses them:
+
+| Station | At | What it does |
+|---------|----|--------------|
+| **The gangway** | 2.5 m | "Go ashore — back to the map". |
+| **The sea chest** | 9.5 m | Opens the chest's screen: each item it holds with its picture, its passive and its skill, and **Take**. As many may be taken as the story allows; an item taken goes to the lead's hand when that is empty, else to the backpack, and is saved at once. Emptied, the chest stands open and says what it gave. |
+| **The enchanting altar** | 15 m | While the story's free enchantments last it enchants Possession onto a wonder item **with no Blessing of Shieldon asked for or spent** (`RunState.EnchantIsFree`: aboard the ship only), saved at once. After that it is an altar like a hub's: it needs the Blessing of Shieldon (`ITEMS.gdd` §7.1), and says why it is closed. |
+| **The team board** | 20.5 m | Team Build, as at every shelter. |
+| **The lantern** | 25.5 m | Finish the Day (with the VOID's warning on the day the ship's town falls, §7.4). |
+
+- The ship has **no Blessing**: no campfire, whetstone or anvil. It is `ShelterKind.Ship`, its room
+  `ShelterTable.Ship`, its two stations rows of the stations table with their behaviours
+  (`ShelterStations`), so a station more is a row and a callback.
+- The status line says the story and what the ship still has to give.
+- `// NOTE(art)`: the ship on the map, the room's hull and its stations are drawn in code.
+
+### 11.4 Mine, for the owner to confirm or change
+
+- **Adventure's one item, not none**; **tribulation on top of adventure** (§10).
+- **The chest's pool of six**, and that the seed deals it (the same run shows the same three).
+- **The very first game is asked its story too**, then starts in the Vanilla Kingdom at once (only that
+  kingdom is open then, so the kingdoms step has nothing to ask).
+- **The room opens by itself after the landing**, and has a lantern and no Blessing.
+- **The step ashore is a fight** (the landing town is unconquered): the ship does not conquer its town.
+- **Every level-1 town is a landing, even the few whose lane cannot be drawn clean** (§11.2: about 1 in 470
+  runs over another pin). The brief says "all the lowest level are highlighted". The cure, if wanted, is a
+  lane with a bend, or leaving such a town unringed.
+
+### 11.5 The check
+
+`res://Scenes/Run/GameStartCheck.tscn` (`40-QA.md`), 858 checks: the stories and their numbers; the ship
+on twenty maps of five homes (at sea, its landings, each mooring's lane on its land and off every other pin,
+the generator's map untouched) and the mooring's rules on three maps where each changes the answer; the
+landing's rules; the chest and the altar for every story; saves (at sea, moored, a save from before the ship,
+an unknown story); the VOID taking the ship, and the warning; a v0.21 save made inside a fight; and, through
+the real scenes, the book asking the story, the map asking where to land, the ship's room (and the island not
+cut again on the way back to the map), a fight quit unfinished and decided, the ship walked back to the next
+day, and a fall that cannot be quit out of. With `-- --shots=<dir>` in a window it saves ten pictures;
+`-- --scan-moorings=N` is a probe that measures the moorings over N seeds of each home.

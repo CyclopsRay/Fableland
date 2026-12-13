@@ -30,4 +30,24 @@ public static class MapGenTable
     public const int HubClusterCities = 3;
     public const float RealmCapitalVoidBuffer = 82f;
 
+    // NODES §11 — the ship a run starts on.
+    /// <summary>The level whose cities the ship may land at: the lowest (the owner, 2026-12-13: "all the
+    /// lowest level are highlighted, you can choose one").</summary>
+    public const int ShipLandingLevel = 1;
+    /// <summary>How far off the home realm's coast the ship waits before it lands, in map pixels: past the
+    /// shallows and the ripple lines, on open sea.</summary>
+    public const float ShipSeaOffset = 112f;
+    /// <summary>How far off the coast the ship moors, in map pixels: on the shallows, clear of the page's
+    /// torn edge.</summary>
+    public const float ShipMooringOffset = 38f;
+    /// <summary>The room, in map pixels, the ship's lane ashore keeps from any other node's pin where it can
+    /// (a penalty: a lane this clear is preferred).</summary>
+    public const float ShipLaneClearance = 26f;
+    /// <summary>The room no lane may go under: a town's pin (12.5 px) and a hair. A lane that would run over a
+    /// pin makes the mooring look further along the coast (<see cref="ShipWideFanDeg"/>).</summary>
+    public const float ShipLanePinRoom = 14f;
+    /// <summary>How far to either side of straight out a mooring is looked for, in degrees: the fan, and the
+    /// wide fan it grows to only while the best lane found still runs over a pin.</summary>
+    public const float ShipFanDeg = 22.5f, ShipWideFanDeg = 60f, ShipFanStepDeg = 2.5f;
+
 }

@@ -328,6 +328,11 @@ each status application received by the holder, not once to the aggregate stack.
 > enchanting altar is open while a team member holds the Blessing; its panel lists every owned
 > item (Eternal and already-Possession ones say why not), asks once, and enchants. In a fight
 > **F** only says where it is spent. TODO(art): the altar's glyph, an enchanted item's mark.
+> **The ship's altar (v0.22.0, `NODES.gdd` §11.3):** aboard the ship a run starts on, while its
+> story's free enchantments last (`ship.freeEnchants`: one for friendship and adventure, none from
+> tribulation on), the altar enchants **with no Blessing asked for or spent**
+> (`RunState.EnchantIsFree`; the same `TryEnchantPossession`, the same targets). After that it is
+> an altar like a hub's.
 
 ### 7.2 THE VOID
 

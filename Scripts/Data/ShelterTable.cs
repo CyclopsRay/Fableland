@@ -3,14 +3,15 @@ using System.Collections.Generic;
 
 namespace Fableland.Data;
 
-/// <summary>The three kinds of shelter the map makes (NODES.gdd §5): a Transportation Hub in
-/// every outer realm, the Eidolon Shelter at a TwistedReality bridge's midpoint, and the
-/// zone-6 Last Shelter past the singularity.</summary>
+/// <summary>The kinds of shelter a run meets (NODES.gdd §5, §11): a Transportation Hub in every
+/// outer realm, the Eidolon Shelter at a TwistedReality bridge's midpoint, the zone-6 Last Shelter
+/// past the singularity, and the Ship the run starts on.</summary>
 public enum ShelterKind
 {
     Hub,
     Eidolon,
     Last,
+    Ship,
 }
 
 /// <summary>Which kinds of shelter a station stands in.</summary>
@@ -21,6 +22,8 @@ public enum ShelterKinds
     Hub = 1,
     Eidolon = 2,
     Last = 4,
+    Ship = 8,
+    /// <summary>The shelters on land: the three with a Blessing.</summary>
     All = Hub | Eidolon | Last,
 }
 
@@ -59,6 +62,7 @@ public sealed class ShelterStationDef
         ShelterKind.Hub => ShelterKinds.Hub,
         ShelterKind.Eidolon => ShelterKinds.Eidolon,
         ShelterKind.Last => ShelterKinds.Last,
+        ShelterKind.Ship => ShelterKinds.Ship,
         _ => ShelterKinds.None,
     };
 }
@@ -77,6 +81,10 @@ public sealed class ShelterLayoutDef
 
     /// <summary>The world whose shelters use this room; empty for the default.</summary>
     public string WorldAbbr { get; init; } = "";
+
+    /// <summary>The one kind of shelter this room is: the ship's hold is the Ship's alone. Null for a
+    /// room of the shelters on land, which is chosen by world.</summary>
+    public ShelterKind? Only { get; init; }
 
     public float WidthM { get; init; }
 
@@ -109,15 +117,19 @@ public static class ShelterTable
     public const string Plantation = "plantation";
     public const string EnchantingAltar = "enchanting_altar";
     public const string Wanderer = "wanderer";
+    // The ship a run starts on (NODES §11): its way ashore and its sea chest.
+    public const string Gangway = "gangway";
+    public const string SeaChest = "sea_chest";
 
     private static readonly ShelterStationDef[] StationRows =
     {
         new() { Id = Road, Name = "The road", Action = "Back to the map", WidthM = 3f,
             Placeholder = "a doorway in the left wall and a signpost (drawn in code)" },
         new() { Id = TeamBoard, Name = "Team board", Action = "Team Build", WidthM = 3.5f,
+            OfferedAt = ShelterKinds.All | ShelterKinds.Ship,
             Placeholder = "a notice board pinned with the team's own mugshots (drawn in code; the mugshots are real art)" },
         new() { Id = Lantern, Name = "Lantern", Action = "Finish the Day", WidthM = 2.5f,
-            OfferedAt = ShelterKinds.Hub | ShelterKinds.Last,
+            OfferedAt = ShelterKinds.Hub | ShelterKinds.Last | ShelterKinds.Ship,
             Placeholder = "a lantern hung on a post (drawn in code)" },
         new() { Id = Campfire, Name = "Campfire", Action = "Rest", WidthM = 3.5f,
             Placeholder = "two crossed logs, a flame of three triangles and a bedroll (drawn in code)" },
@@ -129,11 +141,17 @@ public static class ShelterTable
             OfferedAt = ShelterKinds.Hub,
             Placeholder = "two plots of tilled earth (drawn in code once its behaviour exists)" },
         new() { Id = EnchantingAltar, Name = "Enchanting altar", Action = "Enchant", WidthM = 3f,
-            OfferedAt = ShelterKinds.Hub,
+            OfferedAt = ShelterKinds.Hub | ShelterKinds.Ship,
             Placeholder = "a stone altar with a glyph (drawn in code once its behaviour exists)" },
         new() { Id = Wanderer, Name = "Wanderer", Action = "Challenge to a joust", WidthM = 3f,
             OfferedAt = ShelterKinds.Hub,
             Placeholder = "the wanderer's own fighter, standing (once the joust exists)" },
+        new() { Id = Gangway, Name = "The gangway", Action = "Go ashore", WidthM = 3f,
+            OfferedAt = ShelterKinds.Ship,
+            Placeholder = "a hatch in the hull with a plank and an arrow (drawn in code)" },
+        new() { Id = SeaChest, Name = "Sea chest", Action = "Open the chest", WidthM = 3f,
+            OfferedAt = ShelterKinds.Ship,
+            Placeholder = "an iron-bound chest, its lid up once it has given what it had (drawn in code)" },
     };
 
     /// <summary>The default room: 48 m by 16 m, entered by the road on the left. The everyday
@@ -160,7 +178,28 @@ public static class ShelterTable
         },
     };
 
-    private static readonly ShelterLayoutDef[] LayoutRows = { Default };
+    /// <summary>The ship's hold (NODES §11): 30 m by 16 m, entered by the gangway on the left. In the
+    /// order a run's first minute uses them: the sea chest, the altar that enchants what it gave, the
+    /// team board, the lantern.</summary>
+    public static readonly ShelterLayoutDef Ship = new()
+    {
+        Id = "shelter_ship",
+        WorldAbbr = "",
+        Only = ShelterKind.Ship,
+        WidthM = 30f,
+        HeightM = 16f,
+        SpawnXM = 5.5f,
+        Spots = new ShelterSpot[]
+        {
+            new(Gangway, 2.5f),
+            new(SeaChest, 9.5f),
+            new(EnchantingAltar, 15f),
+            new(TeamBoard, 20.5f),
+            new(Lantern, 25.5f),
+        },
+    };
+
+    private static readonly ShelterLayoutDef[] LayoutRows = { Default, Ship };
 
     public static IReadOnlyList<ShelterStationDef> Stations => StationRows;
     public static IReadOnlyList<ShelterLayoutDef> Layouts => LayoutRows;
@@ -174,14 +213,28 @@ public static class ShelterTable
         return null;
     }
 
-    /// <summary>The room a world's shelters use: its own, else the default.</summary>
+    /// <summary>The room a world's shelters on land use: its own, else the default.</summary>
     public static ShelterLayoutDef ForWorld(string worldAbbr)
     {
         if (!string.IsNullOrWhiteSpace(worldAbbr))
             foreach (ShelterLayoutDef row in LayoutRows)
-                if (string.Equals(row.WorldAbbr, worldAbbr.Trim(), StringComparison.OrdinalIgnoreCase)) return row;
+                if (row.Only == null && string.Equals(row.WorldAbbr, worldAbbr.Trim(), StringComparison.OrdinalIgnoreCase)) return row;
         return Default;
     }
+
+    /// <summary>The room of a shelter: a kind with a room of its own (the ship's hold) has that one,
+    /// whatever the world; a shelter on land has its world's.</summary>
+    public static ShelterLayoutDef For(ShelterKind kind, string worldAbbr)
+    {
+        foreach (ShelterLayoutDef row in LayoutRows)
+            if (row.Only == kind) return row;
+        return ForWorld(worldAbbr);
+    }
+
+    /// <summary>The stations a room must have: every way out and every action of its kind of shelter.</summary>
+    public static IReadOnlyList<string> RequiredStations(ShelterLayoutDef layout) => layout?.Only == ShelterKind.Ship
+        ? new[] { Gangway, TeamBoard, Lantern, SeaChest, EnchantingAltar }
+        : new[] { Road, TeamBoard, Lantern, Campfire, Whetstone, Anvil };
 
     /// <summary>Boot validation (T10 §5): every violation, not just the first.</summary>
     public static List<string> Validate()
@@ -203,7 +256,7 @@ public static class ShelterTable
         foreach (ShelterLayoutDef layout in LayoutRows)
         {
             string name = string.IsNullOrWhiteSpace(layout.Id) ? "(no id)" : layout.Id;
-            if (!worlds.Add(layout.WorldAbbr ?? "")) problems.Add($"ShelterTable {name}: world '{layout.WorldAbbr}' already has a room");
+            if (!worlds.Add($"{layout.Only}:{layout.WorldAbbr}")) problems.Add($"ShelterTable {name}: world '{layout.WorldAbbr}' already has a room");
             if (!(layout.WidthM >= 20f) || !(layout.HeightM >= 10f)) problems.Add($"ShelterTable {name}: a room is at least 20 m by 10 m (a fighter jumps 8 m)");
             if (layout.SpawnXM < 1f || layout.SpawnXM > layout.WidthM - 1f) problems.Add($"ShelterTable {name}: the arrival point is not inside the room");
 
@@ -214,14 +267,16 @@ public static class ShelterTable
                 ShelterStationDef station = Station(spot.StationId);
                 if (station == null) { problems.Add($"ShelterTable {name}: '{spot.StationId}' is not a station"); continue; }
                 if (!seen.Add(spot.StationId)) problems.Add($"ShelterTable {name}: '{spot.StationId}' stands twice");
+                if (layout.Only is ShelterKind only && !station.StandsIn(only))
+                    problems.Add($"ShelterTable {name}: '{spot.StationId}' does not stand in a {only}, the one shelter this room is");
                 float left = spot.XM - station.WidthM / 2f, right = spot.XM + station.WidthM / 2f;
                 if (left < 0.5f || right > layout.WidthM - 0.5f) problems.Add($"ShelterTable {name}: '{spot.StationId}' ({left:0.#}–{right:0.#} m) is not inside the room's walls");
                 foreach ((string other, float otherLeft, float otherRight) in placed)
                     if (left < otherRight && otherLeft < right) problems.Add($"ShelterTable {name}: '{spot.StationId}' and '{other}' overlap — standing there would mean both");
                 placed.Add((spot.StationId, left, right));
             }
-            // Every kind of shelter needs its way out and its Blessings in every room.
-            foreach (string needed in new[] { Road, TeamBoard, Lantern, Campfire, Whetstone, Anvil })
+            // Every kind of shelter needs its way out and its own actions in every room.
+            foreach (string needed in RequiredStations(layout))
                 if (!seen.Contains(needed)) problems.Add($"ShelterTable {name}: has no '{needed}' — a shelter's own actions must all have a place");
         }
         return problems;

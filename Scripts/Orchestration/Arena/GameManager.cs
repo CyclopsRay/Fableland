@@ -111,6 +111,10 @@ public partial class GameManager : Node2D
 
     /// <summary>True once the mission has resolved and its outcome was reported to the run.</summary>
     public bool GoalResolved => _goalResolved;
+    /// <summary>The fighter has fallen and the run is about to end (read-only, for checks).</summary>
+    public bool Dying => _dying;
+    /// <summary>The opening countdown has ended and the fight is on (read-only, for checks).</summary>
+    public bool CountdownOver => _graceTimer < 0f;
 
     /// <summary>Where the player's body is right now (the origin when there is none).</summary>
     public Vector2 PlayerPosition => _player != null && IsInstanceValid(_player) ? _player.GlobalPosition : Vector2.Zero;
@@ -143,6 +147,9 @@ public partial class GameManager : Node2D
     // What the player should hear as the fight opens (a phantom's touch, today's mushroom), said
     // with the place's first rule line; after the HUD is up a switch-in says its own at once.
     private readonly System.Collections.Generic.List<string> _arrivalNotes = new();
+    // The mission's goal marks, and their places on the screen for the HUD's pointers (reused every frame).
+    private readonly System.Collections.Generic.List<GoalMark> _goalMarks = new();
+    private readonly System.Collections.Generic.List<GoalPointers.Target> _goalTargets = new();
     private bool _hudReady;
     private const string MushroomDaySource = "item:weird_mushroom:day";
     private Godot.Collections.Array<Node> _foeSpawnMarkers;
@@ -1118,6 +1125,7 @@ public partial class GameManager : Node2D
         // player gets their bearings (grace = -1f once the 3s countdown finishes).
         if (_mission.Status == MissionStatus.Running && _graceTimer < 0f && !_dying) _mission.Tick(dt);
         if (_graceTimer < 0f) PushMissionHud();
+        PushGoalPointers();
 
         if (_mission.Status != MissionStatus.Running && !_goalResolved && !_dying) OnMissionResolved();
     }
@@ -1144,6 +1152,30 @@ public partial class GameManager : Node2D
         _hud.ShowRewardChoice(_mission.NeedsRewardChoice);
         string said = _mission.ConsumeAnnouncement();
         if (!string.IsNullOrEmpty(said)) _hud.ShowToast(said, 3.5f);
+    }
+
+    /// <summary>
+    /// The pointers to what is off the screen (Docs/HUD.gdd §7): the mission says where its goal is on the
+    /// field, and the HUD is handed each mark as a place on the screen — the marks in the player's own
+    /// realm only (a boss that has gone into a sub-realm is elsewhere, and the realm's window shows it).
+    /// None before the countdown ends, once the goal has resolved, or while the player is down.
+    /// </summary>
+    private void PushGoalPointers()
+    {
+        _goalMarks.Clear();
+        _goalTargets.Clear();
+        bool live = _mission != null && _mission.Status == MissionStatus.Running && !_goalResolved && !_dying
+            && _graceTimer < 0f && _player != null && IsInstanceValid(_player);
+        if (live)
+        {
+            _mission.CollectGoalMarks(_goalMarks);
+            Fableland.Realms.RealmInstance here = Fableland.Realms.Realm.Of(_player);
+            Transform2D toScreen = GetCanvasTransform();
+            foreach (GoalMark mark in _goalMarks)
+                if (Fableland.Realms.Realm.Of(mark.Position) == here)
+                    _goalTargets.Add(new GoalPointers.Target(toScreen * mark.Position, mark.Kind, mark.FaceId));
+        }
+        _hud.SetGoalPointers(_goalTargets);
     }
 
     /// <summary>Push the switch-protagonist slot state to the HUD every frame:
@@ -1310,21 +1342,38 @@ public partial class GameManager : Node2D
     {
         if (!@event.IsActionPressed("pause")) return;
         GetViewport().SetInputAsHandled();
-        PauseMenu.Open(this, SaveBattleAndQuit);
+        // A fall is decided. For the beat before the run-over screen there is nothing to pause and nothing
+        // to leave: "Leave the fight" writes nothing, so there it would take a death back (NODES §2.2, §7.5).
+        if (_dying) return;
+        // A fight not yet decided is not saved (NODES.gdd §7.5): the menu says what quitting it does.
+        bool undecided = _hasRun && !_goalResolved && RunState.Instance is { IsSandbox: false };
+        // A practice fight (Testing) saves nothing and leaves to its setup, not to the title: it says so.
+        bool practice = RunState.Instance is { IsSandbox: true };
+        PauseMenu.Open(this, SaveBattleAndQuit,
+            practice ? PracticeQuitText : undecided ? UndecidedQuitText : null,
+            practice ? PracticeQuitNote : undecided ? UndecidedQuitNote : null);
     }
 
-    /// <summary>Pause-menu checkpoint boundary. The active body owns live HP, ammo, and skill
-    /// cooldowns, so copy them into its ProtagonistState before RunState serializes the run.</summary>
+    public const string PracticeQuitText = "Back to the setup";
+    public const string PracticeQuitNote = "A practice fight: nothing is saved.";
+    public const string UndecidedQuitText = "Leave the fight & Quit";
+    public const string UndecidedQuitNote = "This fight is not saved. You wake on the map as you were before it, free to try it again.";
+
+    /// <summary>Pause-menu checkpoint boundary. Once the goal has resolved the fight's outcome is the
+    /// run's: the active body's live HP, ammo and skill cooldowns are copied into its ProtagonistState
+    /// before RunState serializes the run. Before that nothing of the fight is kept (NODES.gdd §7.5): the
+    /// slot holds the run as it stood on the map before this fight, and the next load wakes there.</summary>
     private bool SaveBattleAndQuit()
     {
         if (!_hasRun || RunState.Instance == null) return false;
+        if (!_goalResolved) return RunState.Instance.SaveAndQuit(fightUnfinished: true);
         WriteBackHp();
         if (_player != null && _protagonist != null)
             _player.SaveCooldownsToState(_protagonist);
-        // Quitting after the goal resolved leaves the node for good (no battle to resume):
-        // a DD still loose is set free, as Finish the Day would.
-        if (_goalResolved) SetLooseDdFree();
-        return RunState.Instance.SaveAndQuit(resumeUnfinishedBattle: !_goalResolved);
+        // Quitting after the goal resolved leaves the node for good: a DD still loose is set free,
+        // as Finish the Day would.
+        SetLooseDdFree();
+        return RunState.Instance.SaveAndQuit();
     }
 
     // ── Player death ──────────────────────────────────────────────────────────────────────

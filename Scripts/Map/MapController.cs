@@ -155,16 +155,17 @@ public partial class MapController : Node2D
         GetNode<Button>("UI/DayEditor/Plus5").Pressed += () => AdjustDay(5);
         _dayEdit.TextSubmitted += OnDayTextSubmitted;
 
-        FitZoom();
-
         _toastLabel = GetNode<Label>("UI/ToastLabel");
         _toastLabel.Visible = false;
+        BuildLandingBanner();
 
         // Null-tolerant boot: if no run is in progress (e.g. F5 straight into Map.tscn), start one
         // so the map stays directly launchable. Otherwise adopt the run RunState already holds.
         var rs = RunState.Instance;
         if (rs == null || rs.Graph == null) rs?.NewRun(DetRandom.NewSeed());
         SyncFromRunState();
+        FitZoom();
+        ShowLanding();   // a new run's ship is at sea: the map asks where to land (MapControllerLanding.cs)
         _seedEdit.Text = rs?.Seed ?? "";
         UpdateInfo();
         ShowDayEndToastIfAny();
@@ -211,7 +212,7 @@ public partial class MapController : Node2D
         if (rs?.Graph == null) return;
         _graph = rs.Graph;
         _render = MapRenderModel.Build(_graph);
-        _current = rs.FindNode(rs.CurrentNodeId) ?? _graph.StartNode;
+        _current = rs.FindNode(rs.CurrentNodeId) ?? _graph.Ship ?? _graph.StartNode;
         _tokenPos = _current.Pos;
 
         _visited.Clear();
@@ -222,11 +223,13 @@ public partial class MapController : Node2D
         foreach (var n in _visited) AddRevealed(n);
     }
 
-    /// <summary>Zoom so the whole map fits the viewport (Flat mode default).</summary>
+    /// <summary>Zoom so the whole map fits the viewport (Flat mode default) — with room past the coast
+    /// for the ship moored off it, in a run that has one.</summary>
     private void FitZoom()
     {
         var vp = GetViewport().GetVisibleRect().Size;
-        float worldSpan = 2f * (MapGenerator.RimRadius + 60f);
+        float beyondCoast = _graph?.Ship != null ? 46f + Fableland.Data.MapGenTable.ShipMooringOffset + 22f : 60f;
+        float worldSpan = 2f * (MapGenerator.RimRadius + beyondCoast);
         _zoom = Mathf.Clamp(Mathf.Min(vp.X / worldSpan, vp.Y / worldSpan), ZoomLimit.X, ZoomLimit.Y);
     }
 
@@ -392,7 +395,12 @@ public partial class MapController : Node2D
     {
         var rs = RunState.Instance;
         rs?.NewRun(seed);
+        _drift = -1f;
+        _framedForLanding = false;
+        _pan = Vector2.Zero;
         SyncFromRunState();
+        FitZoom();
+        ShowLanding();
         _seedEdit.Text = rs?.Seed ?? "";
         UpdateInfo();
         QueueRedraw();
@@ -410,11 +418,13 @@ public partial class MapController : Node2D
     {
         var rs = RunState.Instance;
         if (rs == null) return;
-        bool flickers = _current != null && VoidSchedule.IsFlickering(_graph, _current, rs.Day);
-        string text = flickers
-            ? "Finish the Day?\n\nWARNING: you are standing on flickering ground — the VOID\n" +
-              "devours it tonight. Finishing the day here ENDS THE RUN."
-            : "Finish the Day?";
+        // No day ends at sea: the run starts when the ship has landed (NODES §11).
+        if (rs.AtSea || Drifting)
+        {
+            ShowMapToast("The ship is still at sea: choose a town ringed in gold to land at.");
+            return;
+        }
+        string text = rs.GroundFallsTonight ? "Finish the Day?\n\n" + RunState.VoidTonightWarning : "Finish the Day?";
         var dlg = new ConfirmationDialog { DialogText = text, Title = "Finish the Day" };
         AddChild(dlg);
         dlg.Confirmed += () => { dlg.QueueFree(); rs.EndDay(); };
@@ -571,10 +581,15 @@ public partial class MapController : Node2D
     }
 
     private bool CanRevisit(MapNode n, Dictionary<MapNode, int> vdist)
-        => _visited.Contains(n) && n != _current && vdist.TryGetValue(n, out int c) && c > 0 && c <= _stamina;
+        => !AtSeaOrDrifting && _visited.Contains(n) && n != _current && vdist.TryGetValue(n, out int c) && c > 0 && c <= _stamina;
+
+    /// <summary>While the ship is at sea the only places to go are where it may land; while it comes in,
+    /// nowhere.</summary>
+    private bool AtSeaOrDrifting => Drifting || RunState.Instance?.AtSea == true;
 
     private bool CanExplore(MapNode n, Dictionary<MapNode, int> vdist)
     {
+        if (AtSeaOrDrifting) return !Drifting && _graph.IsLandingChoice(n);
         if (_visited.Contains(n)) return false;
         int c = ExploreCost(n, vdist);
         return c > 0 && c <= _stamina;
@@ -592,6 +607,13 @@ public partial class MapController : Node2D
         var rs = RunState.Instance;
         if (rs == null || target == null) return;
 
+        // The ship is at sea (or on its way in): the one thing a click can do is choose its landing.
+        if (AtSeaOrDrifting)
+        {
+            ClickAtSea(target);
+            return;
+        }
+
         // A service node is its own destination: clicking the current Transportation Hub or
         // Shelter reopens its menu without moving the token or spending stamina. Other current
         // nodes remain inert so a combat node cannot be re-entered for free.
@@ -606,6 +628,7 @@ public partial class MapController : Node2D
         if (DebugManager.Instance?.Enabled == true && !target.Devoured)
         {
             var debugFrom = _current;
+            if (target.IsCombat && !IsCompleted(target)) rs.CheckpointBeforeFight(target.Id);
             rs.PreviousNodeId = debugFrom.Id;
             _current = target;
             rs.CurrentNodeId = target.Id;
@@ -638,6 +661,10 @@ public partial class MapController : Node2D
             cost = ExploreCost(target, vdist);
             if (cost <= 0 || cost > rs.Stamina) return;
         }
+
+        // A step into a fight: the run is written as it stands now, before the step. A save never holds
+        // a fight, so one quit unfinished wakes here, with this stamina, free to try again (NODES §7.5).
+        if (target.IsCombat && !IsCompleted(target)) rs.CheckpointBeforeFight(target.Id);
 
         // Commit movement cost + position (RunState is the owner of truth).
         var fromNode = _current;
@@ -694,7 +721,8 @@ public partial class MapController : Node2D
         }
 
         _time += (float)delta;
-        _tokenPos = _tokenPos.Lerp(_current.Pos, Mathf.Min(1f, (float)delta * 12f));
+        if (Drifting) TickLanding((float)delta);   // the ship comes in; at its end the scene changes
+        else _tokenPos = _tokenPos.Lerp(_current.Pos, Mathf.Min(1f, (float)delta * 12f));
         _rotTarget = RotTarget();
         float k = Mathf.Min(1f, (float)delta * 6f);
         _rot = Mathf.LerpAngle(_rot, _rotTarget, k);

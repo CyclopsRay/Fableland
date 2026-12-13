@@ -51,6 +51,7 @@ public partial class ShelterController : Node2D
 
     private bool _isVoidShelter => _kind == ShelterKind.Last;
     private bool _isEidolonShelter => _kind == ShelterKind.Eidolon;
+    private bool _isShip => _kind == ShelterKind.Ship;
 
     // ---- Team Build window ----
     private enum TeamBuildMode { Overview, ProtagonistPicker, ItemPicker }
@@ -97,7 +98,7 @@ public partial class ShelterController : Node2D
         _nodeId = rs?.CurrentAdventure?.NodeId ?? "(debug)";
         MapNode node = rs?.FindNode(_nodeId);
         _kind = KindOf(node);
-        _layout = ShelterTable.ForWorld(node?.Zone);
+        _layout = ShelterTable.For(_kind, node?.Zone);
         // The world's map colour; past the singularity a drained violet; with no run the home's pink.
         _accent = WorldDef.ByAbbr(node?.Zone)?.Color
             ?? (_kind == ShelterKind.Last ? new Color(0.30f, 0.24f, 0.42f) : new Color(0.95f, 0.55f, 0.75f));
@@ -112,14 +113,15 @@ public partial class ShelterController : Node2D
         // flow/shelter.enter: the shelter's screen is up. Tag = which kind of shelter.
         UiCues.Attach(this);
         CueBus.EmitAt(CueOwners.Flow, "shelter.enter", Vector2.Zero, variant: rs?.Day ?? 0,
-            tag: _isEidolonShelter ? "eidolon" : _isVoidShelter ? "void" : "hub");
+            tag: _isEidolonShelter ? "eidolon" : _isVoidShelter ? "void" : _isShip ? "ship" : "hub");
     }
 
-    /// <summary>Which of the three kinds a shelter node is (NODES §5): a bridge's midpoint is an
-    /// Eidolon Shelter (it is a <see cref="NodeKind.Shelter"/> too, so the bridge is asked
-    /// first); any other Shelter node is the zone-6 Last Shelter; everything else a hub.</summary>
+    /// <summary>Which kind a shelter node is (NODES §5, §11): the ship a run starts on is asked first,
+    /// then a bridge's midpoint, an Eidolon Shelter (both are a <see cref="NodeKind.Shelter"/> too);
+    /// any other Shelter node is the zone-6 Last Shelter; everything else a hub.</summary>
     public static ShelterKind KindOf(MapNode node) =>
-        !string.IsNullOrWhiteSpace(node?.RealityBridgeId) ? ShelterKind.Eidolon
+        node?.IsShip == true ? ShelterKind.Ship
+        : !string.IsNullOrWhiteSpace(node?.RealityBridgeId) ? ShelterKind.Eidolon
         : node?.Kind == NodeKind.Shelter ? ShelterKind.Last
         : ShelterKind.Hub;
 
@@ -361,8 +363,9 @@ public partial class ShelterController : Node2D
         WorldDef world = WorldDef.ByAbbr(rs?.FindNode(_nodeId)?.Zone);
         _title.Text = _isEidolonShelter ? "Eidolon Shelter"
             : _isVoidShelter ? $"Last Shelter {_nodeId}"
+            : _isShip ? "The Ship"
             : $"Transportation Hub {_nodeId}{(world != null ? " · " + world.Name : "")}";
-        _status.Text = _isEidolonShelter
+        _status.Text = _isShip ? ShipStatus(rs) : _isEidolonShelter
             ? (canCross ? "Spend this shelter's Blessing at the campfire, whetstone or anvil to cross to the far shore."
                 : blessed ? $"{blocked ?? "The bridge cannot be crossed."} Team Build, or take the road back to the map."
                 : "The bridge has been crossed: Team Build, or take the road back to the map.")
@@ -376,6 +379,20 @@ public partial class ShelterController : Node2D
         ShowPrompt();
     }
 
+    /// <summary>The ship's status line (NODES §11): the story the run tells, and what the ship still
+    /// has to give — its sea chest and its altar's own enchantment.</summary>
+    private static string ShipStatus(RunState run)
+    {
+        if (run == null) return "A ship with no run aboard.";
+        string chest = run.ShipChestOffer().Count == 0 ? "The sea chest is empty."
+            : run.ShipChestPicksLeft > 0 ? "The sea chest waits to be opened."
+            : "The sea chest has given what it had.";
+        string altar = run.ShipFreeEnchantsLeft > 0 ? "The altar has an enchantment of its own to give."
+            : run.ShipRules.FreeEnchants > 0 ? "The altar's own enchantment is used."
+            : "The altar gives nothing of its own.";
+        return $"A story about {run.StoryRow.Word}. {chest} {altar}";
+    }
+
     /// <summary>Re-show the stations without recomputing the visit (the walker moved).</summary>
     private void ShowStations()
     {
@@ -387,7 +404,9 @@ public partial class ShelterController : Node2D
 
     private void ShowPrompt()
     {
-        if (_current == null || !_current.Usable)
+        // No prompt while a station's own screen, Team Build or a question is up: the walker stands still,
+        // the key does nothing, and what the prompt said (a count, "free, 1 left") may no longer be so.
+        if (_current == null || !_current.Usable || _modals.Count > 0)
         {
             _promptBox.Visible = false;
             return;
@@ -490,6 +509,7 @@ public partial class ShelterController : Node2D
     {
         _modals.Add(owner);
         if (_controls != null) _controls.Frozen = true;
+        if (_promptBox != null) ShowPrompt();
     }
 
     private void CloseModal(Node owner)
@@ -501,6 +521,10 @@ public partial class ShelterController : Node2D
 
     private void Confirm(string text, System.Action onYes)
     {
+        // Yes ends the day (the lantern, a Blessing). On ground the VOID takes tonight — a hub or the ship
+        // whose towns fall — that ends the run, and the room says so as the map does (NODES §7.4): until
+        // v0.22 it did not, and a day finished indoors there killed without a word.
+        if (RunState.Instance?.GroundFallsTonight == true) text += "\n\n" + RunState.VoidTonightWarning;
         var dlg = new ConfirmationDialog { DialogText = text, Title = "Shelter" };
         _ui.AddChild(dlg);
         OpenModal(dlg);

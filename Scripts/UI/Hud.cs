@@ -36,6 +36,9 @@ public partial class Hud : CanvasLayer
     private Label _hpText;                   // the HP in numbers: debug mode only
     private LivesHearts _lives;
     private BossBar _bossBar;
+    private GoalPointers _pointers;
+    private Control _statusCluster;
+    private readonly System.Collections.Generic.List<Rect2> _pointerKeepOut = new();
     private UiSkin _skin = UiSkin.Default;
     private TextureRect _ringBacking;
     private TextureRect _itemIcon, _itemRing;
@@ -159,6 +162,7 @@ public partial class Hud : CanvasLayer
         // The HP ring round the portrait (the owner's sketch: "Player's HP move to the outer round of her
         // mugshot"), behind everything else of the cluster.
         Control cluster = GetNode<Control>("StatusCluster");
+        _statusCluster = cluster;
         Vector2 centre = new((_mugshot.OffsetLeft + _mugshot.OffsetRight) / 2f, (_mugshot.OffsetTop + _mugshot.OffsetBottom) / 2f);
         _hpRing = new HpGauge
         {
@@ -181,6 +185,11 @@ public partial class Hud : CanvasLayer
         _hpText.AddThemeColorOverride("font_outline_color", Colors.Black);
         _hpText.AddThemeConstantOverride("outline_size", 4);
         cluster.AddChild(_hpText);
+
+        // The pointers to what is off the screen (§7): under every other part of the HUD.
+        _pointers = new GoalPointers { Name = "GoalPointers" };
+        AddChild(_pointers);
+        MoveChild(_pointers, 0);
 
         _lives = new LivesHearts { Name = "Lives", Position = HeartsAt };
         AddChild(_lives);
@@ -511,8 +520,31 @@ public partial class Hud : CanvasLayer
         }
     }
 
+    /// <summary>The fight's goal marks as places on the screen (Docs/HUD.gdd §7): each one off the screen
+    /// gets a pointer at the edge, clear of the HUD's own parts. GameManager pushes them every frame; an
+    /// empty list clears them.</summary>
+    public void SetGoalPointers(System.Collections.Generic.IReadOnlyList<GoalPointers.Target> targets)
+    {
+        if (_pointers == null) return;
+        _pointerKeepOut.Clear();
+        if (targets != null && targets.Count > 0)
+        {
+            float width = _pointers.Size.X;
+            // Top left: the version and the hearts, and the rules when a fight has any.
+            _pointerKeepOut.Add(new Rect2(0f, 0f, 280f, _rulesLabel is { Visible: true } ? _rulesLabel.OffsetBottom + 4f : 48f));
+            // Top middle: the mission panel, and the boss bar under it in a boss fight.
+            float depth = _bossBar.Shown ? BossBarTop + 124f : _secondaryBar.Visible ? 106f : 84f;
+            _pointerKeepOut.Add(new Rect2(width / 2f - 300f, 0f, 600f, depth));
+            // Bottom left: the status cluster (the rings, the skill slots, the item, the Switch slot).
+            Control cluster = _statusCluster;
+            _pointerKeepOut.Add(new Rect2(0f, cluster.Position.Y - 8f, cluster.Position.X + cluster.Size.X + 8f, cluster.Size.Y + 28f));
+        }
+        _pointers.Show(targets, _pointerKeepOut);
+    }
+
     // ── Read-only, for checks ─────────────────────────────────────────────────────────────
 
+    public GoalPointers Pointers => _pointers;
     public HpGauge HpRing => _hpRing;
     public bool HpTextShown => _hpText.Visible;
     public string HpText => _hpText.Text;

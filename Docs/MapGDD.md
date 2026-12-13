@@ -182,6 +182,11 @@ through one deterministic PRNG built from that seed (`DetRandom`), so a seed rep
 the entire map exactly. The debug dice button rolls a fresh seed; typing a seed +
 Enter rebuilds that exact map.
 
+**What a run adds to its map is not the seed's** (v0.22.0): a Bridge of Eidolon with its shelter
+(§5), and the ship the run starts on with its lane ashore (§6a). They are added after the
+generator has run, draw nothing from its streams and are saved with the run, so a seed's map is
+the same island whether or not a run has them.
+
 ## 4. Levels (outer realms)
 
 From the rim inward, each realm has 4 levels; levels 1–2 split into two sublevels.
@@ -277,6 +282,32 @@ and are persisted as part of the corresponding reality bridge, not as seeded map
 Weapon**, **Sharpen Armor**, **Team Build**, and leaving/finishing the day. They do not roll or
 host plantations, traders, jousting, or other optional functions. Event nodes retain the existing
 question-mark event contract.
+
+### 6a. The ship (v0.22.0)
+
+A run starts aboard a **ship** (`NODES.gdd` §11): a shelter node on the sea, id `<home>-SHIP`
+(`VK-SHIP`), level tag `S`. It is the run's own addition to its map (§3), not the generator's.
+
+- **At sea** it waits off the middle of the home realm's coast, 112 px past it
+  (`MapGenTable.ShipSeaOffset`), joined to nothing. The player may land at any city of the home
+  realm's **lowest level** the VOID has not taken (`MapGenTable.ShipLandingLevel` = 1;
+  `MapGraph.LandingChoices`); the random 1-A the seed names as its start (§8) is one of them.
+- **Landed**, it is moored 38 px off the coast by its city (`ShipMooringOffset`) and joined to it by
+  one edge of its own kind, a **sea lane** (`MapEdgeKind.SeaLane`), walked like a road. The mooring
+  is geometry (`MapGraph.MooringOf`): the candidates straight out from the city and up to 22.5° to
+  either side, in steps of 2.5° (`ShipFanDeg`, `ShipFanStepDeg`), are weighed — the lane's length,
+  plus a penalty for leaving the realm's land (the heaviest), for passing within 26 px of another
+  pin (`ShipLaneClearance`) and for each road crossed — and the best is taken. While that one
+  would still run over a pin (under 14 px, `ShipLanePinRoom`) the fan grows to 60°
+  (`ShipWideFanDeg`). No random draw: one city has one mooring. **These are preferences, not
+  promises**, except the land: measured over 600 maps (4,206 landings), no lane leaves its land,
+  about 1 in 15 crosses a road, about 1 in 9 passes within 26 px of a pin, and 9 run over one.
+- **It is a function node** for the VOID (§8): joined to one city, it goes when that city goes.
+- **In the views:** the schematic and the atlas draw it as a node with its edge. The torn pages
+  (§11a) do not hold it: it is no pin of a page and no part of the island's shape, so the landing
+  cuts nothing again; the view draws the ship (a cut-paper boat, `// NOTE(art)`) and its lane (dashes
+  on a casing) from the graph as it stands. Aboard, a gold halo marks the ship and no tack is stuck
+  in it.
 
 ## 7. Zone 6 — the dark zone (`XX`)
 
@@ -376,7 +407,14 @@ unchanged; what the nodes hold is the variant's:
   **If the player's current node is devoured at day-end, the run is over** — the VOID
   eats the ground and the player with it (`NODES.gdd` §2.2); the `Finish the Day`
   confirmation warns when standing on flickering ground.
-- Player starts on a **random 1-A node in the home/start world**, day 1, stamina 5.
+  *v0.22.0:* **a function node flickers too** on the day most of its cities go — a hub, an
+  event, the ship (§6a). One rule serves the day-end step, the flicker and the warning
+  (`VoidSchedule.IsFunction`, `FunctionFalls`, `IsFlickering`); until then only cities flickered,
+  and a hub's fall came without a sign. Every door that ends a day gives the warning, a shelter's
+  lantern included (`NODES.gdd` §7.4).
+- Player starts **aboard the ship, at sea off the home world** (§6a; v0.22.0), day 1, stamina 5,
+  and chooses a level-1 city to land at. *(Until v0.22 the run started standing on a random 1-A
+  node of the home world; a run saved then still does, and has no ship.)*
 
 ### 8a. Mist (fog of war)
 
@@ -546,4 +584,5 @@ another graph (a new run, a loaded save) or for a graph whose nodes or edges cha
 Bridge of Eidolon built or broken). Measured at v0.13.1 in the real renderer: the first map
 of a run drew its first frame in 190 ms, and a return to the map in 7 ms. `RunWalkCheck`
 proves it on every return to the map in its walk: the map opens on the pages, and keeps the
-island the run already cut.
+island the run already cut. The ship a run starts on and its lane are not part of the island's
+shape (§6a; v0.22.0), so the landing does not cut it again (`GameStartCheck`).

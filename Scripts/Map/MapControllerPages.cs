@@ -35,6 +35,13 @@ public partial class MapController : Node2D
     private static PageModel _islandModel;
     private static int _islandShape;
 
+    /// <summary>The island's model as it was last cut (read-only, for checks): the same object for as long
+    /// as nothing made the island be cut again.</summary>
+    public static PageModel IslandModelCut => _islandModel;
+
+    /// <summary>The island this map's pages view shows (read-only, for checks); null until it has drawn.</summary>
+    public PageModel IslandShown => _pagesView?.Model;
+
     private static PageModel IslandModel(MapGraph graph)
     {
         int shape = ShapeOf(graph);
@@ -47,12 +54,16 @@ public partial class MapController : Node2D
     }
 
     /// <summary>Which nodes and edges the graph holds (by identity, in order): what a model
-    /// was cut from. Day-to-day state — devoured, visited, mist — is not part of it.</summary>
+    /// was cut from. Day-to-day state — devoured, visited, mist — is not part of it, and neither is the
+    /// ship a run starts on or its lane ashore: no page is cut for them (the view draws them from the
+    /// graph as it stands), so the ship's landing never cuts the island again.</summary>
     private static int ShapeOf(MapGraph graph)
     {
         var hash = new System.HashCode();
-        foreach (MapNode node in graph.Nodes) hash.Add(node);
-        foreach (MapEdge edge in graph.Edges) hash.Add(edge);
+        foreach (MapNode node in graph.Nodes)
+            if (!node.IsShip) hash.Add(node);
+        foreach (MapEdge edge in graph.Edges)
+            if (edge.Kind != MapEdgeKind.SeaLane) hash.Add(edge);
         return hash.ToHashCode();
     }
 
@@ -110,7 +121,14 @@ public partial class MapController : Node2D
         Vector2 origin = Project(Vector2.Zero);
         var view = new Transform2D(Project(Vector2.Right) - origin, Project(Vector2.Down) - origin, origin);
         _pagesView.SetView(view, _zoom);
-        _pagesView.Token = _tokenPos;
+        // Aboard the ship the ship itself says where the player is: no tack is stuck in it.
+        _pagesView.Aboard = _current?.IsShip == true;
+        _pagesView.Token = _pagesView.Aboard ? null : _tokenPos;
+        // The ship's landing (MapControllerLanding.cs): its towns' rings beat while it waits, it is
+        // drawn where its drift has brought it, and its lane ashore grows once it is in.
+        _pagesView.PulseReachable = LandingMode;
+        _pagesView.ShipAt = Drifting ? _tokenPos : null;
+        _pagesView.SetLaneShare(LaneShare);
 
         // Day ends, realms entered, bridges built, the VOID crossed: all rare. Detect them by a
         // cheap signature rather than hooking every place the run can change.

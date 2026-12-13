@@ -2,6 +2,26 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A headless run never sends a render signal — and a check must fail on a broken build, not hang on it (v0.22.0, the `game-start` session)
+
+- **Symptom:** HudCheck's new fight section printed nothing: no result line, no FAIL, the log ending after the
+  section before it. It was first written up as "the process was gone". It was not: the process was still alive
+  hours later, waiting on `await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePreDraw)`.
+- **Rule:** in a check that must run headless, wait on `SceneTree.ProcessFrame` or `PhysicsFrame` only. The
+  `RenderingServer`'s `FramePreDraw` and `FramePostDraw` belong to a windowed capture (`fableland-dev-tooling`).
+  When a check gives no result line, look for its process (`pgrep -fl Godot`) before guessing at a crash, and stop
+  only the process you started, by its id: `--path .` reads the same in every worktree, so a pattern would also stop
+  another session's run.
+- **Why:** `--headless` runs a dummy renderer that draws no frame, so the signals are never emitted; nothing times
+  the wait out.
+- **Symptom (the same day, from a mutant):** with the ship's free enchantment made never to run out, GameStartCheck
+  span for ever in `while (run.EnchantIsFree) run.TryEnchantPossession(…)`: the mutant was neither caught nor
+  missed, the run just never ended.
+- **Rule:** every loop in a check has a bound, and what it counted is asserted. A runner gives each check a time
+  limit and reports a run that hit it as its own verdict.
+- **Why:** a check is run against broken builds on purpose (mutants) and by accident (a regression): the broken
+  rule is exactly the one a `while` was trusting.
+
 ### A body a probe moves is still at its old place for an Area2D until a physics tick — one caveat (v0.21.4, the `realm-bosses` session)
 
 - **Symptom:** BOSS Cleopastar's Decree probe saw her resting star burst before she cast anything. The probe had made

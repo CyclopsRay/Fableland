@@ -1,0 +1,23 @@
+{
+  "_about": "What every story starts from: the gentlest telling (NODES.gdd §11). A story is a run's difficulty, chosen before the starting realm: \"This is a story about ……\". A story's own file under Stories/ lists only what it takes away from this one. Read through StoryTable.",
+  "id": "Story",
+  "kind": "shared",
+  "ship": {
+    "_about": "The ship every run starts on (NODES.gdd §11): a shelter with a sea chest, a team board and an enchanting altar. The owner, 2026-12-13: \"The ship is a shelter point where inside there is a chest in it, and you can choose 1 of 3 holding items. You can also change your build here (just like other shelter points), and enchant. […] some difficulties will reduce the item choise, or doesn't allow you to enchant once at the beginning of the game, so don't hard code those options.\"",
+    "chestChoices": 3,
+    "_chestChoicesNote": "how many items the sea chest shows, drawn from chestPool by the run's seed. 0: the chest is empty.",
+    "chestPicks": 1,
+    "_chestPicksNote": "how many of the items shown may be taken. As many as chestChoices: nothing to choose, what the chest holds is yours.",
+    "freeEnchants": 1,
+    "_freeEnchantsNote": "how many times the ship's altar enchants Possession onto an item with no Blessing of Shieldon spent. 0: the altar asks for the Blessing, as a hub's does.",
+    "chestPool": [
+      "fanchens_heart",
+      "yukais_rope",
+      "forgotten_kashaya",
+      "pome_bravery",
+      "dd",
+      "pixolotls_feather"
+    ],
+    "_chestPoolNote": "item ids (ItemCatalog) the chest draws from: the six that do something in a first fight. Not in it: TwistedReality (the home capital's), THE VOID (a curse), the Claw (cracks a realm), the mushrooms (they rot), the seeds and the Wish (to plant), the Blessing of Shieldon (the altar's own)."
+  }
+}

@@ -16,9 +16,10 @@ namespace Fableland.Menu;
 ///
 /// <para><b>The quill</b> on the post: clicked, it becomes the cursor, standing. On an empty page
 /// it starts a new game; on a written one it asks first: "Want to overwrite? The erased campaign
-/// will be marked as defeated." Its place on the post, Esc or a right click puts it back. The very
-/// first new game starts in the Vanilla Kingdom; every later one opens the thought bubble of world
-/// pages (<see cref="WorldPicker"/>). After the first win (or under DEBUG), the quill on the SEED
+/// will be marked as defeated." Its place on the post, Esc or a right click puts it back. A new game
+/// opens the thought bubble (<see cref="WorldPicker"/>): what the story is about — its difficulty —
+/// then the kingdom it begins in; the very first game is asked its story only and begins in the
+/// Vanilla Kingdom. After the first win (or under DEBUG), the quill on the SEED
 /// tag writes a seed from the keyboard for the next new game.</para>
 ///
 /// <para><b>The lamp</b> puts its light out — Endless darkness, the look only (SB-A-DARK: everything
@@ -244,7 +245,7 @@ public partial class SaveBook : Control
 
         _picker = new WorldPicker { Name = "WorldPicker" };
         _stage.AddChild(_picker);
-        _picker.Build(Bubble, Seal);
+        _picker.Build(Bubble, Seal, Arrow);
         _picker.Chosen += OnWorldChosen;
         _picker.Dismissed += () => CloseBubble();
 
@@ -610,17 +611,13 @@ public partial class SaveBook : Control
         if (yes && slot >= 0) BeginNewGame(slot);
     }
 
-    /// <summary>A new game on this page: the very first ever starts in the Vanilla Kingdom at
-    /// once; every later one asks which kingdom the story begins in.</summary>
+    /// <summary>A new game on this page: the bubble asks what the story is about (its difficulty —
+    /// the owner, 2026-12-13), then which kingdom it begins in. The very first game ever has one
+    /// kingdom to begin in, the Vanilla Kingdom, so it is asked its story only.</summary>
     private void BeginNewGame(int slot)
     {
-        if (GameProgress.Current.NewGamesStarted == 0)
-        {
-            StartGame(slot, GameProgress.AlwaysOpenWorld);
-            return;
-        }
         NewGameSlot = slot;
-        _picker.Present(IsWorldOpen);
+        _picker.Present(IsWorldOpen, GameProgress.Current.NewGamesStarted == 0 ? GameProgress.AlwaysOpenWorld : null);
     }
 
     /// <summary>A world's page is open once its realm's BOSS has been beaten in an earlier game;
@@ -630,8 +627,9 @@ public partial class SaveBook : Control
     private void OnWorldChosen(string abbr)
     {
         int slot = NewGameSlot;
+        string story = _picker.Story;
         CloseBubble();
-        if (slot >= 0) StartGame(slot, abbr);
+        if (slot >= 0) StartGame(slot, abbr, story);
     }
 
     private void CloseBubble()
@@ -641,9 +639,10 @@ public partial class SaveBook : Control
     }
 
     /// <summary>Write a new game on a page: a campaign already there is erased and counts as a
-    /// defeat; the run starts in <paramref name="homeAbbr"/>'s world with the tag's seed, or a
-    /// fresh one; then the book leaves for the game.</summary>
-    public void StartGame(int slot, string homeAbbr)
+    /// defeat; the run tells <paramref name="story"/> (null: the gentlest) and starts in
+    /// <paramref name="homeAbbr"/>'s world with the tag's seed, or a fresh one; then the book leaves
+    /// for the game — its map, where the ship waits to land.</summary>
+    public void StartGame(int slot, string homeAbbr, string story = null)
     {
         RunState run = RunState.Instance;
         if (run == null) { Say("The run system is unavailable."); return; }
@@ -653,7 +652,7 @@ public partial class SaveBook : Control
             if (!SaveGameService.DeleteSlot(slot, out string deleteError)) { Say(deleteError); Refresh(); return; }
         }
         string seed = PendingSeed.Length > 0 ? PendingSeed : MintSeed();
-        if (!run.StartNewRunInSlot(slot, seed, homeAbbr, out string error))
+        if (!run.StartNewRunInSlot(slot, seed, homeAbbr, story ?? Fableland.Data.StoryTable.Default, out string error))
         {
             Say(string.IsNullOrWhiteSpace(error) ? "The new game could not be written." : error);
             Refresh();

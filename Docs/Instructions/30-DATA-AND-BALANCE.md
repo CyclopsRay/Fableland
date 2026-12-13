@@ -32,6 +32,10 @@ Data/Balance/
 ├── Shared/Fighter.json         every fighter's body: movement feel, lives, ult ring   (Gameplay §A)
 ├── Shared/FoeLevels.json       the 8-level table, unlock levels, day → level,
 │                               evolution — read through FoeStats                       (FOES §2, §5)
+├── Shared/Story.json           what every story starts from: what the ship a run starts on
+│                               gives (chest choices and picks, free enchantments, the pool) (NODES §11)
+├── Stories/<Story>.json        a run's difficulty: basedOn Shared/Story or the story before it,
+│                               listing only what it takes away — read as RunState.ShipRules (NODES §11)
 ├── Protagonists/<Name>.json    basedOn Shared/Fighter: body, magazine, then the kit's
 │                               sections (ba, skill1, skill2, ult, arrival, passive…)  (character GDDs)
 ├── Bosses/<Name>.json          a boss: its boss block and magazine; a kit of its own on a

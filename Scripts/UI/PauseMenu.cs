@@ -11,11 +11,21 @@ public partial class PauseMenu : CanvasLayer
 {
     private Func<bool> _saveAndQuit;
     private Label _status;
+    private string _quitText = "Save & Quit";
+    private string _quitNote;
 
-    public static void Open(Node owner, Func<bool> saveAndQuit)
+    /// <summary>What the quit button says, and the line under it ("" when none): read-only, for checks.</summary>
+    public string QuitText => _quitText;
+    public string QuitNote => _quitNote ?? "";
+
+    /// <summary>Opens the pause menu over <paramref name="owner"/>'s scene. <paramref name="quitText"/>
+    /// and <paramref name="quitNote"/> say what quitting does here when it is not a plain Save &amp; Quit:
+    /// a fight whose goal has not resolved is not saved (NODES.gdd §7.5).</summary>
+    public static void Open(Node owner, Func<bool> saveAndQuit, string quitText = null, string quitNote = null)
     {
         if (owner == null || owner.GetTree().Paused) return;
-        var menu = new PauseMenu { _saveAndQuit = saveAndQuit };
+        var menu = new PauseMenu { Name = "PauseMenu", _saveAndQuit = saveAndQuit, _quitNote = quitNote };
+        if (!string.IsNullOrWhiteSpace(quitText)) menu._quitText = quitText;
         owner.AddChild(menu);
         owner.GetTree().Paused = true;
         CueBus.EmitAt(CueOwners.Ui, "pause.open", Vector2.Zero);     // ui/pause.open: the game is paused
@@ -59,7 +69,21 @@ public partial class PauseMenu : CanvasLayer
         box.AddChild(MakeButton("Continue", Close));
         box.AddChild(MakeButton("Controls", ShowControls));
         box.AddChild(MakeButton("Settings", ShowSettings));
-        box.AddChild(MakeButton("Save & Quit", SaveAndQuit));
+        box.AddChild(MakeButton(_quitText, SaveAndQuit));
+        if (!string.IsNullOrWhiteSpace(_quitNote))
+        {
+            var note = new Label
+            {
+                Name = "QuitNote",
+                Text = _quitNote,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                CustomMinimumSize = new Vector2(300f, 0f),
+            };
+            note.AddThemeFontSizeOverride("font_size", 13);
+            note.AddThemeColorOverride("font_color", new Color(0.86f, 0.82f, 0.70f));
+            box.AddChild(note);
+        }
         _status = new Label
         {
             HorizontalAlignment = HorizontalAlignment.Center,

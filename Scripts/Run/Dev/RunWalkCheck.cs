@@ -387,12 +387,15 @@ public partial class RunWalkCheck : Node
         GD.Print($"  run      zone 6 dealt   {nodes} zone-6 nodes of {Seeds} seeds, every one fought as a boss: each dealt the same map twice — a map of one of its run's own five worlds for the mission it rolled, or its variant's own final arena · {maps.Count} different maps · worn: {string.Join(" · ", tally)}");
     }
 
-    /// <summary>What a save relies on: the realms, and every node's id, kind, level and
-    /// mission, and how many roads there are. Positions are left out on purpose — they are
-    /// floats, and this must read the same on every machine.</summary>
+    /// <summary>What a save relies on of the map its seed generates: the realms, and every node's id,
+    /// kind, level and mission, and how many roads there are. Positions are left out on purpose — they
+    /// are floats, and this must read the same on every machine. The ship a run starts on and its lane
+    /// ashore are left out too (v0.22): they are the run's own, added after the generator and saved by
+    /// name, and `GameStartCheck` holds them.</summary>
     public static string Signature(MapGraph graph)
     {
-        var nodes = new List<MapNode>(graph.Nodes);
+        List<MapNode> nodes = graph.Nodes.FindAll(node => !node.IsShip);
+        int roads = graph.Edges.FindAll(edge => edge.Kind != MapEdgeKind.SeaLane).Count;
         nodes.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
         ulong hash = 14695981039346656037UL;
         void Mix(string text)
@@ -410,8 +413,8 @@ public partial class RunWalkCheck : Node
             Mix(node.Level.ToString());
             Mix(node.Mission.ToString());
         }
-        Mix(graph.Edges.Count.ToString());
-        return $"{string.Join(",", worlds)} · {nodes.Count} nodes · {graph.Edges.Count} roads · {hash:x16}";
+        Mix(roads.ToString());
+        return $"{string.Join(",", worlds)} · {nodes.Count} nodes · {roads} roads · {hash:x16}";
     }
 
     // ---------------------------------------------------------------- 2. saves
@@ -752,9 +755,10 @@ public partial class RunWalkCheck : Node
 
     /// <summary>
     /// THE VOID's phantoms through real scene changes (ITEMS.gdd §7.2, v0.12.8): entering a
-    /// combat node draws a phantom one road nearer; a battle left with Save &amp; Quit and resumed
-    /// on Continue is the same challenge, so it does not step again; and a phantom that arrives
-    /// touches the party before the fight.
+    /// combat node draws a phantom one road nearer; a battle left with Save &amp; Quit before its goal
+    /// resolved is not saved (v0.22, NODES §7.5), so the phantom is back where it stood, Continue opens
+    /// on the map, and the challenge taken again draws it its one road again; and a phantom that
+    /// arrives touches the party before the fight.
     /// </summary>
     private async Task WalkThePhantoms()
     {
@@ -783,19 +787,24 @@ public partial class RunWalkCheck : Node
         Expect(RoadsLeft() == 1 && Mathf.IsEqualApprox(lead.HpRatio, 1f) && run.LastPhantomNote.Length == 0,
             $"{where}: the challenge must draw the phantom one road nearer without touching (roads {RoadsLeft()}, HP {lead.HpRatio:0.00})");
 
-        // Save & Quit mid-battle, load, Continue: the same challenge, so no second step.
-        Expect(run.SaveAndQuit(resumeUnfinishedBattle: true), $"{where}: Save & Quit in battle failed");
+        // Save & Quit mid-battle: nothing of the fight is kept (v0.22). The slot holds the run from
+        // before the challenge — the phantom back where it stood, the node not entered — and Continue
+        // opens on the map. The challenge taken again is a new one: the phantom takes its road, once.
+        Expect(run.SaveAndQuit(fightUnfinished: true), $"{where}: Save & Quit in battle failed");
         await Ticks(5);
-        Expect(run.TryLoadRunFromSlot(run.ActiveSaveSlot, out string error), $"{where}: the battle save did not load: {error}");
+        Expect(run.TryLoadRunFromSlot(run.ActiveSaveSlot, out string error), $"{where}: the save from before the battle did not load: {error}");
         // A load regenerates the graph: every MapNode held from before it is a stranger to the
         // new one (its edges are keyed by node), so look the fight up again by id.
         fight = run.FindNode(fight.Id);
-        run.ResumeLoadedRun();
-        GameManager resumed = await ArenaFor(fight.Id);
-        Expect(resumed != null, $"{where}: Continue did not reopen the saved battle");
         lead = run.FindProtagonist(run.ActiveBuild[0]);
+        Expect(RoadsLeft() == 2 && !run.VisitedNodeIds.Contains(fight.Id) && run.Stamina == RunState.MaxStamina && Mathf.IsEqualApprox(lead.HpRatio, 1f),
+            $"{where}: a battle quit undecided must leave the run as it was before the challenge (roads {RoadsLeft()}, visited {run.VisitedNodeIds.Contains(fight.Id)}, stamina {run.Stamina})");
+        run.ResumeLoadedRun();
+        Expect(await SceneIs<MapController>(600) != null && run.CurrentAdventure == null, $"{where}: Continue must open on the map, never in the battle");
+        GameManager resumed = await Enter(where, fight);
+        Expect(resumed != null, $"{where}: the battle could not be challenged again");
         Expect(RoadsLeft() == 1 && Mathf.IsEqualApprox(lead.HpRatio, 1f),
-            $"{where}: a resumed battle must not step the phantoms again (roads {RoadsLeft()}, HP {lead.HpRatio:0.00}) — KNOWLEDGE v0.12.8");
+            $"{where}: challenged again, the phantom must take its one road once more without touching (roads {RoadsLeft()}, HP {lead.HpRatio:0.00})");
 
         // A phantom one road from a node you challenge reaches you: a quarter of every fighter's HP.
         MapNode next = null;
@@ -814,7 +823,7 @@ public partial class RunWalkCheck : Node
         Expect(touched != null && run.Ledger.Phantoms.Count == 0 && Mathf.IsEqualApprox(lead.HpRatio, 1f - ItemLedger.PhantomTouchHpShare)
                && run.LastPhantomNote.Length > 0,
             $"phantoms: {next.Id}: a phantom one road away must reach you and touch the party for a quarter of its HP ({run.Ledger.Phantoms.Count} left, HP {lead.HpRatio:0.00})");
-        GD.Print($"  run      phantoms       a challenge draws THE VOID's phantom a road nearer, a resumed battle does not, and its touch costs {ItemLedger.PhantomTouchHpShare:P0} HP");
+        GD.Print($"  run      phantoms       a challenge draws THE VOID's phantom a road nearer; a battle quit undecided is not saved (the phantom back where it stood, Continue on the map); its touch costs {ItemLedger.PhantomTouchHpShare:P0} HP");
     }
 
     /// <summary>

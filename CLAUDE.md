@@ -49,13 +49,17 @@ live in `Migration.md` (see §0 for the delivered prototype).
   intake or slopes also the boss check, `res://Scenes/Bosses/BossFightCheck.tscn`; for the
   world pool, map generation, saves, the run flow or a shipped map also the run check,
   `res://Scenes/Run/RunWalkCheck.tscn` — it plays real runs and never touches `user://`; for
-  Testing, the sandbox run or the run's save and exit doors also the testing check,
-  `res://Scenes/Testing/TestingCheck.tscn`; for numeric files (`Data/Balance`), a kit's numbers or a
+  Testing, the sandbox run, the run's save and exit doors or a mission's goal marks also the testing check,
+  `res://Scenes/Testing/TestingCheck.tscn`; for a story (`StoryTable`, `Data/Balance/Stories`), the ship a run
+  starts on, the map's landing, the new-game bubble, what a save holds of a fight (`CheckpointBeforeFight`, the
+  arena's pause menu) or the VOID's rule for a function node also the start check,
+  `res://Scenes/Run/GameStartCheck.tscn`; for numeric files (`Data/Balance`), a kit's numbers or a
   body's `NumbersPath` also the balance check, `res://Scenes/Data/BalanceCheck.tscn`, and the numbers
   probe before and after a move, `res://Scenes/Dev/NumbersProbe.tscn`, whose two outputs must match; for
   the dictionary's entries (`Data/Dictionary`), a registry it covers, a numeric file or the viewer also the
-  dictionary check, `res://Scenes/Data/DictionaryCheck.tscn`; for the HUD, a skill label or how a kit
-  reports its cooldowns also the HUD check, `res://Scenes/Dev/HudCheck.tscn`; for the Kingdom of Horror's obstacles
+  dictionary check, `res://Scenes/Data/DictionaryCheck.tscn`; for the HUD, a skill label, how a kit
+  reports its cooldowns, the pointers at the screen's edge (`GoalPointers`) or the BOSS's look (`BossLook`) also
+  the HUD check, `res://Scenes/Dev/HudCheck.tscn`; for the Kingdom of Horror's obstacles
   (`Scripts/Obstacles`, a Vine Zone, the shared pumpkin, a map that places a vine) also the obstacle check,
   `res://Scenes/Obstacles/ObstacleCheck.tscn`; for the soul, the spawner's kinds or a map's foe table also the soul check,
   `res://Scenes/Foes/SoulCheck.tscn`; for the Kingdom of Horror's designed maps (`Maps/kh_*.json`,

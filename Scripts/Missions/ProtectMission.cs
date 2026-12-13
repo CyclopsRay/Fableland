@@ -44,6 +44,13 @@ public sealed class ProtectMission : Mission
     public override RewardBundle Reward() =>
         new() { WonderCores = 10, ItemDefIds = { "fanchens_heart" } };
 
+    /// <summary>The core to defend: the way back to it when a chase has led away.</summary>
+    public override void CollectGoalMarks(System.Collections.Generic.List<GoalMark> marks)
+    {
+        if (_core != null && GodotObject.IsInstanceValid(_core) && !_core.IsDestroyed)
+            marks.Add(new GoalMark(_core.GlobalPosition, GoalMarkKind.Protect));
+    }
+
     public override string ProgressText => "Defend the Condensed Wonder Core";
     public override bool HasTimer => true;
     public override float TimeRemaining => _timer;

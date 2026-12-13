@@ -9,13 +9,16 @@ namespace Fableland.Shelter;
 /// The enchanting altar's screen (ITEMS.gdd §4.4, §7.1; NODES.gdd §5.0): every wonder item the
 /// run owns — in the backpack or held — with Enchant on each one the Blessing of Shieldon may
 /// take to (not itself, not Eternal, not already Possession: those say why instead). Enchanting
-/// asks once, then spends the Blessing through <see cref="RunState.TryEnchantPossession"/>.
+/// asks once, then spends the Blessing through <see cref="RunState.TryEnchantPossession"/>. Aboard the
+/// ship a run starts on, while its story's free enchantments last (NODES.gdd §11), the altar enchants by
+/// itself: no Blessing is needed or spent, and the panel says so.
 /// TODO(art): the altar's glyph and an enchanted item's mark. Buttons are named
 /// (<c>Enchant_{instanceId}</c>, <c>Done</c>; Godot strips ":" from node names) so a check can press them.
 /// </summary>
 public partial class EnchantPanel : PanelContainer
 {
     private ShelterVisit _visit;
+    private Label _intro;
     private ScrollContainer _scroll;
     private VBoxContainer _rows;
     private Label _news;
@@ -41,9 +44,8 @@ public partial class EnchantPanel : PanelContainer
         layout.AddThemeConstantOverride("separation", 10);
         AddChild(layout);
         layout.AddChild(ShelterPanels.Title("ENCHANTING ALTAR"));
-        layout.AddChild(ShelterPanels.Line(
-            "Spend the Blessing of Shieldon to enchant Possession onto one wonder item: its passive then works " +
-            "for the whole team, even from the backpack. The enchantment stays with that item."));
+        _intro = ShelterPanels.Line("");
+        layout.AddChild(_intro);
         // A long backpack scrolls inside the panel instead of running off the screen.
         _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         _rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -77,24 +79,32 @@ public partial class EnchantPanel : PanelContainer
             child.QueueFree();
         }
         RunState run = _visit?.Run;
-        ProtagonistState holder = run?.TeamHolderOf(RunState.BlessingOfShieldonId);
-        if (holder == null)
+        // The ship's own enchantment asks for no Blessing; any other is the Blessing of Shieldon's.
+        bool free = run?.EnchantIsFree == true;
+        ProtagonistState holder = free ? null : run?.TeamHolderOf(RunState.BlessingOfShieldonId);
+        const string what = "its passive then works for the whole team, even from the backpack. The enchantment stays with that item.";
+        _intro.Text = free
+            ? $"The ship's own enchantment ({run.ShipFreeEnchantsLeft} left): enchant Possession onto one wonder item, with no Blessing of Shieldon spent — {what}"
+            : $"Spend the Blessing of Shieldon to enchant Possession onto one wonder item: {what}";
+        if (!free && holder == null)
         {
             _rows.AddChild(ShelterPanels.Line(run == null ? "No run." : "No one in the team holds the Blessing of Shieldon — equip it at the team board."));
             _scroll.CustomMinimumSize = new Vector2(0f, 2f * RowPx);
             return;
         }
+        string blessing = holder?.HeldItemInstanceId;   // the Blessing itself is never its own target
         int shown = 0;
         foreach ((string instanceId, string defId, string where) in Owned(run))
         {
-            if (instanceId == holder.HeldItemInstanceId) continue;   // the Blessing itself
+            if (instanceId == blessing) continue;
             shown++;
         }
         _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Clamp(shown, 1, VisibleRows) * RowPx);
-        if (shown == 0) _rows.AddChild(ShelterPanels.Line("There is no other wonder item to enchant."));
+        if (shown == 0)
+            _rows.AddChild(ShelterPanels.Line(free ? "There is no wonder item to enchant yet: open the sea chest first." : "There is no other wonder item to enchant."));
         foreach ((string instanceId, string defId, string where) in Owned(run))
         {
-            if (instanceId == holder.HeldItemInstanceId) continue;   // the Blessing itself
+            if (instanceId == blessing) continue;
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 10);
             var name = ShelterPanels.Line($"{ItemCatalog.DisplayName(defId)} — {where}", 16);
@@ -121,11 +131,15 @@ public partial class EnchantPanel : PanelContainer
     private void Ask(string instanceId, string defId)
     {
         Asking?.QueueFree();
+        bool free = _visit?.Run?.EnchantIsFree == true;
         Asking = new ConfirmationDialog
         {
             Title = "Enchanting altar",
-            DialogText = $"Spend the Blessing of Shieldon to enchant {ItemCatalog.DisplayName(defId)} with Possession?\n\n" +
-                         "Its passive will work for the whole team, even from the backpack. The Blessing is gone.",
+            DialogText = (free
+                    ? $"Use the ship's own enchantment on {ItemCatalog.DisplayName(defId)}: enchant it with Possession?\n\n"
+                    : $"Spend the Blessing of Shieldon to enchant {ItemCatalog.DisplayName(defId)} with Possession?\n\n")
+                + "Its passive will work for the whole team, even from the backpack. "
+                + (free ? "No Blessing of Shieldon is spent." : "The Blessing is gone."),
         };
         AddChild(Asking);
         ConfirmationDialog asking = Asking;
@@ -143,8 +157,10 @@ public partial class EnchantPanel : PanelContainer
     {
         RunState run = _visit?.Run;
         if (run == null) return;
+        bool free = run.EnchantIsFree;
         string line = run.TryEnchantPossession(instanceId, out string reason)
-            ? $"{ItemCatalog.DisplayName(defId)} now works for the whole team, wherever it lies. The Blessing of Shieldon is spent."
+            ? $"{ItemCatalog.DisplayName(defId)} now works for the whole team, wherever it lies. "
+              + (free ? "The ship's own enchantment is used." : "The Blessing of Shieldon is spent.")
             : reason ?? "The altar is cold.";
         if (_news != null) _news.Text = line;
         _visit.Shelter?.Say(line);

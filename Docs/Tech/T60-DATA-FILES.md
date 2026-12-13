@@ -43,7 +43,10 @@ Data/
 │   │   ├── Fighter.json             what every fighter starts from (movement feel, lives, ult charge)
 │   │   ├── FoeLevels.json           the 8-level table, unlock levels, day → level, evolution
 │   │   ├── FoeMix.json              a world's default foe mix by world code (v0.17.9: KH crab 50, seagull 0, soul 50)
-│   │   └── Statuses.json            the hazard statuses' own numbers (v0.20.2: Toxic's cap and what it costs its body)
+│   │   ├── Statuses.json            the hazard statuses' own numbers (v0.20.2: Toxic's cap and what it costs its body)
+│   │   └── Story.json               what every story starts from (v0.22.0: what the ship gives — the gentlest story's numbers)
+│   ├── Stories/                     Friendship · Adventure · Tribulation · Catastrophe · Annihilation (v0.22.0; a run's difficulty, `NODES.gdd` §11:
+│   │                                each lists what it takes away from Shared/Story, or from the story before it)
 │   ├── Obstacles/                   HauntedVine · HauntedTree (v0.17.8; not foes: `KingdomOfHorror.gdd` §5) · LavaDragon (v0.17.28; a map mechanism, §5.7)
 │   ├── Liquids/                     Lava (v0.17.29; `Liquids.gdd` §3: sim · flood · still · look; a second liquid is a second file) · Water · Swamp · Acid (v0.20.1)
 │   ├── Protagonists/                Pomegraknight · Pixolotl · Cleopastar · PumpKing · SifuPangda
@@ -58,6 +61,15 @@ Data/
   `"fanchens_heart"`.
 - **Each registry row names its file** (`NumbersPath = "Bosses/Ferryman"`, and the same for the
   dictionary). The checks (§7) fail when a row has no file or a file has no row.
+- **A story's file (v0.22.0)** is a difficulty's rules, and the model for any rule a later
+  difficulty may change (the owner, 2026-12-13: "don't hard code those options"). `Shared/Story.json`
+  holds the gentlest story's numbers under `ship` (`chestChoices`, `chestPicks`, `freeEnchants`,
+  `chestPool`); a story's own file is `basedOn` it — or on the story before it — and lists only what
+  it takes away (`Stories/Adventure.json`: `"ship": { "chestChoices": 1 }`). The typed class is
+  `StoryNumbers` (`Scripts/Data/Numbers/Stories/`), the row `StoryTable`, the reader `RunState.ShipRules`.
+  A new rule is a new key in the shared file, its property and its reader: no story's code changes.
+  Even the picker's words come from the numbers (`StoryTable.ShipLine`). There is no dictionary
+  entry for a story (it is not one of the dictionary's five kinds).
 
 ## 3. The numeric file
 

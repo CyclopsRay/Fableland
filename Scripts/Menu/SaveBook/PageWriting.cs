@@ -262,8 +262,13 @@ public static class PageWriting
         Place(right, BookInk.Write($"{save.NodesTraversed} places crossed  ·  {save.GoalsSucceeded} goals met", BookInk.Hand, 24, BookInk.Ink), new Vector2(44, 466)).Name = "TallyA";
         Place(right, BookInk.Write($"{save.ProtagonistsCollected} fighters found  ·  {save.ItemsCollected} items found", BookInk.Hand, 24, BookInk.Ink), new Vector2(44, 502)).Name = "TallyB";
 
-        if (!string.IsNullOrWhiteSpace(save.ResumeBattleNodeId))
-            Place(right, BookInk.Write("A battle waits.", BookInk.Italic, 34, BookInk.RedInk), new Vector2(44, 556)).Name = "BattleWaits";
+        // What the story is about: the run's difficulty (NODES.gdd §11). A save from before stories tells
+        // the gentlest, which is the game as it was. (Until v0.21 this line was "A battle waits.", for a
+        // save made inside a fight; a save holds no fight now, and every one opens on the map.)
+        StoryDef story = StoryTable.OrDefault(save.Story);
+        Place(right, BookInk.Write($"A story about {story.Word}.", BookInk.Italic, 34, WorldPicker.StoryInk(story.Id)), new Vector2(44, 552)).Name = "Story";
+        if (save.Map?.Ship != null && string.IsNullOrWhiteSpace(save.Map.Ship.LandingNodeId))
+            Place(right, BookInk.Write("The ship is still at sea.", BookInk.Hand, 24, BookInk.Ink), new Vector2(46, 600)).Name = "AtSea";
     }
 
     /// <summary>Zone 6's variant is known once the run has set foot there.</summary>
