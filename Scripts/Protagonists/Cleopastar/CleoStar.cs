@@ -470,10 +470,11 @@ public partial class CleoStar : Area2D
     }
 
     /// <summary>Consume a usable stationary star only when Cleopastar has no ordinary jump
-    /// charges left and is currently inside this star's SoftVolume.</summary>
+    /// charges left and is currently inside this star's SoftVolume — by its ground point, as in
+    /// every soft volume (2026-12-14): the star is under her feet, not merely touching her.</summary>
     public bool TryConsumeForExhaustedJump(Cleopastar cleo)
     {
-        if (!_starVolumeActive || cleo == null || !_insideStarVolume.Contains(cleo)
+        if (!_starVolumeActive || cleo == null || !cleo.InSoftVolume(_starVolume)
             || _motion == Motion.Gliding || _absorbed)
             return false;
         ExplodeNormal(); // Cleopastar is intentionally excluded from this explosion.

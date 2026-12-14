@@ -476,8 +476,33 @@ public partial class FlowCheck : Node
         pad.Tap(ControlAction.Jump);          // the air jump takes the other
         await Ticks(32);                      // half a second: the top of the rise, at rest
         int left = cleo.JumpsRemaining;
+        // The ground point rule (2026-12-14): she is in her star by her ground point, as in every soft volume, and its
+        // support reaches 1.5 m round it (Cleopastar.json, jumpVolume.radiusM) so that it keeps the reach the 0.5 m had
+        // when her box decided. Her feet 0.5 m beyond that, under it — her head inside its circle — she is not in it:
+        // a press spends nothing.
+        float reach = 0f;
+        if (StarVolume(star) is SoftVolume starVolume)
+            foreach (Node child in starVolume.GetChildren())
+                if (child is CollisionShape2D { Shape: CircleShape2D circle }) reach = circle.Radius;
+        cleo.GlobalPosition = star.GlobalPosition - (cleo.GroundPoint - cleo.GlobalPosition) + new Vector2(0f, reach + Units.Px(0.5f));
+        await Ticks(2);
+        bool headOnlyIn = cleo.InSoftVolume(StarVolume(star));
+        bool headInCircle = cleo.GlobalPosition.Y - Units.Px(1f) - star.GlobalPosition.Y < reach;   // her box's top inside it
+        pad.Tap(ControlAction.Jump);
+        for (int i = 0; i < 3; i++) await Ticks(1);
+        bool keptUnder = GodotObject.IsInstanceValid(star) && !star.IsQueuedForDeletion();
+        Expect(reach >= Units.Px(1.4f) && headInCircle && !headOnlyIn && keptUnder && cleo.JumpsRemaining == 0,
+            $"star: with her feet {M(reach + Units.Px(0.5f))} m under the star (its support reaches {M(reach)} m) and her head in its circle she is not in it — a jump with no charges left spends nothing " +
+            $"(in it {headOnlyIn}, the star kept {keptUnder}) (the ground point rule)");
+        if (!keptUnder) { await Strike(stage); return; }
+        // Her middle at the star, her feet a metre under it — inside its 1.5 m (she is falling: wait for the tick she is in it).
         cleo.GlobalPosition = star.GlobalPosition;
-        await Ticks(4);
+        bool feetIn = false;
+        for (int i = 0; i < 8 && !feetIn; i++)
+        {
+            await Ticks(1);
+            feetIn = cleo.InSoftVolume(StarVolume(star));
+        }
         int inside = cleo.JumpsRemaining;
         pad.Tap(ControlAction.Jump);
         float launch = 0f;
@@ -488,10 +513,14 @@ public partial class FlowCheck : Node
         }
         bool spent = !GodotObject.IsInstanceValid(star) || star.IsQueuedForDeletion();
         Expect(left == 0 && inside == 0, $"star: out of jumps, inside her star she must stay out of jumps ({left} before, {inside} inside) (#17)");
-        Expect(spent && launch < -Units.Px(8f), $"star: a jump with no charges left inside her stationary star must spend it and launch her (spent {spent}, up {M(-launch)} m/s) (#17)");
-        GD.Print($"  flow     star jump      out of jumps inside her star, a jump spends the star and launches her at {M(-launch)} m/s");
+        Expect(feetIn && spent && launch < -Units.Px(8f), $"star: a jump with no charges left inside her stationary star (her middle at it, her feet in its {M(reach)} m) must spend it and launch her (in it {feetIn}, spent {spent}, up {M(-launch)} m/s) (#17)");
+        GD.Print($"  flow     star jump      out of jumps inside her star (its support {M(reach)} m round her feet), a jump spends it and launches her at {M(-launch)} m/s; her feet beyond it, nothing");
         await Strike(stage);
     }
+
+    /// <summary>A star's own soft volume (the one only she is in).</summary>
+    private static SoftVolume StarVolume(CleoStar star) =>
+        GodotObject.IsInstanceValid(star) ? System.Linq.Enumerable.FirstOrDefault(System.Linq.Enumerable.OfType<CleoStarSoftVolume>(star.GetChildren())) : null;
 
     // ---------------------------------------------------------------- #14 damage credited
 

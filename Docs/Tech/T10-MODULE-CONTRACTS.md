@@ -145,9 +145,34 @@ GAMEPLAY       OverlapRule, one per body (CharacterController, BaseFoe), ticked 
 
 - One writer: the rule is the only code that adds or removes a body's collision exceptions with map one-ways and
   that leaves a volume out of its set; nothing else calls `SoftVolumeSet.Omit`.
-- Order: `Prune`, then `OverlapRule.Tick`, then the carry (`FlowAt`), the swimming and the move. A volume entered
-  while the body stands on a one-way drawn in front of it is left out at once (`OverlapRule.Admit`, from
-  `EnterSoftVolume`, before its crossing cue).
+- Order: the membership by the ground point (below), then `OverlapRule.Tick`, then the carry (`FlowAt` at the ground
+  point), the swimming and the move. A volume the body has just come into while it stands on a one-way drawn in front
+  of it is left out at once (`OverlapRule.Admit`, from the membership step, before its crossing cue).
+
+**Inside a soft volume: the ground point (2026-12-14).** The owner: "all softvolumn should be like that, only check
+the ground point rather than any parts of the protagonist". A body is in a soft volume while its ground point is
+inside the volume's shape:
+
+```
+ENGINE         SoftVolume (Area2D) BodyEntered / BodyExited → body.EnterSoftVolume / ExitSoftVolume:
+               the box touches the volume — SoftVolumeSet.Approach / Leave (Near: the candidates)
+GAMEPLAY       each physics tick, first, held or not (CharacterController, BaseFoe; PumpKing's soul flight too):
+               SoftVolumeSet.Refresh(GroundPoint, GroundPointRule.EdgeMarginPx) → Inside = the near volumes that
+               hold the point (SoftVolume.Covers to come in, SoftVolume.Holds within the margin to stay);
+               then OverlapRule.Admit for each newcomer, then one crossing cue if "in a medium at all" changed
+DATA           Data/Balance/Shared/SoftVolume.json (groundPoint: insetM, edgeMarginM), read by GroundPointRule
+```
+
+- **The ground point** is one definition for every body: the middle of the lowest edge of its first collision shape's
+  box, in the world, `insetM` up (`GroundPointRule.Of`; a fighter's is `Feet` − inset, a foe's is read off its box —
+  its `Feet` may not be). A body that joins volumes exposes `GroundPoint`, `InSoftVolume(v)`, `SoftVolumesInside`
+  and `SoftVolumesNear` (read-only: checks, the DBG overlay, a kit's support — Cleopastar's star asks
+  `InSoftVolume`).
+- **Read it, don't remember it:** `SoftVolumeSet.Inside` is the membership (everything that reads "in a volume" reads
+  it); `SoftVolumeSet.Covers` (is the head under?) asks every medium in `Near`, since the head is often in the tile
+  over the one the feet are in. `Enter` / `Exit` set membership directly and are for a model's set (no body).
+- A tick near no volume costs one empty check; a volume's shapes are listed once (`SoftVolume._shapes`) and a tick
+  allocates nothing.
 - What has no rank takes no part: a kit's volume, a liquid's pool (`LiquidWorld`), a sub-realm's walls, a hidden
   helper. A new builder of map colliders stamps its ranks, or its blocks stay out of the rule.
 

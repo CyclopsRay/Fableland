@@ -176,7 +176,10 @@ integration, no randomness — so a seed replays it, a paused fight freezes it a
   `SyncToPhysics`, so a fighter standing on it moves with it (Godot's moving-platform handling).
 - **A moving soft volume carries what is inside** with its own velocity at the body's point (for a
   rotation, ω × r): a fighter in a sail goes round with it (`SoftVolume` gains a carry-by-motion term).
-  Where it meets a one-way at a body, the one drawn in front decides (§7a, the overlap rule).
+  Where it meets a one-way at a body, the one drawn in front decides (§7a, the overlap rule). Since
+  2026-12-14 a body is inside a volume by its **ground point** (the middle of the bottom of its box, a little
+  up: §7a), and the point it is carried by is that one, so it stays where it is in a turning sail instead of
+  sliding through its edge.
 - **Attachment.** A child placed on a part's socket is parented to it in the scene, so goals, nests,
   pickups and decoration ride the part. Each child keeps its own role.
 - The clock is the arena's fight clock (it starts at the countdown's end). A realm or a local-time
@@ -235,8 +238,40 @@ and the covered block's rule is left out for it while they meet and for a short 
   thing: a body in two of them is carried by one (`SoftVolume.MotionCarrier`), as one stream laid as several tiles
   counts once.
 
-**What a player notices on the windmill.** The balcony's middle no longer holds anyone while the sails turn — a
-sail is always over it — and nobody trembles there: a fighter who lands on it is in the sail, swims in it (Up,
+**Inside by the ground point (2026-12-14).** The owner, the same day, on the proposal to decide the balcony by the
+spot under the fighter's feet: "Thats a good idea and I think all softvolumn should be like that, only check the
+ground point rather than any parts of the protagonist". Since then a body is inside a soft volume while its ground
+point — the middle of the bottom edge of its box, 0.05 m up (`Data/Balance/Shared/SoftVolume.json`) — is inside the
+volume's shape (`Gameplay.gdd`, "What puts a body in a volume"; `GroundPointRule`, `SoftVolumeSet.Refresh`). The
+overlap rule is unchanged and reads that membership: a sail over the upper body alone is not a volume the body is in,
+so it decides nothing; a sail over the spot under the feet is, and, drawn in front of the balcony, takes the body.
+
+**What a player notices on the windmill (the ground point; measured, `OverlapRuleCheck`, `-- --rhythm=DIR`).** The
+balcony holds a fighter while no sail covers the spot under its feet, a sail's cloth that reaches that spot takes it
+and **carries it round** — it stays in that sail until it swims, jumps or is knocked out — and nothing trembles at any
+moment (one change of footing per sail, never in a sail and standing at once). Over a turn of the sails (18 s, four
+sails), the spot under the feet is free, then under a sail:
+
+| Where on the balcony | free (it stands) per sail | under a sail per sail | per turn: free / under | a real fighter, set down in each gap |
+|---|---|---|---|---|
+| the middle | 1.70 s (1.58–1.80) | 2.79 s | 6.8 s / 11.2 s | stood 1.42–1.63 s (to 0.02 s of the gap); taken, and still in that sail 20 s later (more than a turn) |
+| the west end | 2.26 s | 2.21 s | 9.0 s / 9.0 s | stood 2.00–2.18 s; still in that sail 20 s later |
+| the east end | 2.32 s | 2.17 s | 9.3 s / 8.7 s | stood 2.05–2.23 s; still in that sail 20 s later |
+
+A crab and BOSS Pomegraknight alike. **The sails carry whoever they take (2026-12-14)**: their soft settings are
+`stagnationIndex` 0.3, `gravityIndex` 0 (no drop: a swimmer left alone settles where it is in the cloth) and
+`gravityScale` 0 (no gravity inside: a foe, carried passively, does not sink at its cap either), set in the windmill's
+art builder (`Tools/realm_art/vk_objects.py`) and carried into `windmill.object.json` by `objectkit from-art`; the
+dev maps' windmills are the same kind. *(The approval, the lead's words to the owner: "A sail sweeps over that spot and
+hides the balcony: the sail takes the fighter and carries them round. They stay in it until they swim or drift out."
+With the foliage drop of 1 m/s the sails had, a fighter taken at the middle or the east end slid out of the sail's
+leading edge in 0.1–0.2 s and fell under the balcony; the numbers are the groundpoint agent's, the owner's to change.)*
+Since nothing sinks back now, the fault of v0.22.7 no longer shows as trembling: without the overlap rule a body a sail
+takes east of the hub (where the cloth moves down and west) stands on the balcony and is dragged along it, in the sail
+and standing at once (132 ticks, 4 m); with the rule, never.
+
+**What a player noticed on the windmill (v0.22.7, the body as a whole; superseded).** The balcony's middle no longer
+held anyone while the sails turned — a sail was always over the fighter's box — and nobody trembled there: a fighter who lands on it is in the sail, swims in it (Up,
 Down, Left, Right, a jump is a stroke) and goes round with it, west and up the far side, toward the sail-tip goal
 points; let alone it floats down through the sail at the drop and falls out of it. Its ends hold between sails. A
 crab there is carried and falls through. The grain sacks before the mill hold a body still when a sail's tip sweeps
@@ -264,12 +299,16 @@ trees, the castle tower, the fountain's lift, the hay carts, the topiaries. Volu
 Nest's kelp, bubbles and currents in its sea, the orchard's crowns, the sails through Windmill Hill's cypresses.
 
 **My choices (the overlap agent's; the owner's to change).** Only where one block moves; never a solid; two volumes
-keep adding up; ties and undrawn blocks are left alone; the grace is 0.1 s; the body as a whole decides (in the volume
-at all, not "the volume covers its feet"); no crossing cue when the rule leaves a volume out. **If the balcony should
+keep adding up; ties and undrawn blocks are left alone; the grace is 0.1 s; no crossing cue when the rule leaves a
+volume out. (The overlap agent also chose "the body as a whole decides"; the owner has since chosen the ground point
+for every soft volume, 2026-12-14, above.) **If the balcony should
 hold while the sails turn**, the rule is not where to change it: either the sails' soft shapes begin past the balcony
 (they now reach 3.3 m from the hub; the balcony is 4.6 m under it), or a collider is given a say over its draw order —
 neither is built. **Decided (the owner, 2026-12-14): "Keep as built".** The balcony follows the rule: the sails,
-drawn in front, take a fighter off its middle. Do not make it calm.
+drawn in front, take a fighter off its middle. Do not make it calm. **Then, the same day, the owner chose the ground
+point for every soft volume** ("only check the ground point rather than any parts of the protagonist"): the balcony
+now holds a fighter while no sail covers the spot under its feet (the table above), still with no data override and
+nothing changed in the windmill.
 
 ## 8. Behaviours — interactive objects
 
@@ -437,9 +476,16 @@ Opened from a kind in the palette (⚙), replacing the 4×4 sub-cell painter for
 - every VK map: every claim point is reached by the run check's walker; the map is sealed;
 - **the overlap rule** (§7a, `OverlapRuleCheck`): on the windmill a fighter and a crab on the balcony under the
   turning sails do not tremble (each against the rule switched off, which does), the sail decides there and carries
-  them, a fighter reaches a sail-tip goal point, the grain sacks hold a body under a sail's tip; on a boat's deck the
-  sea is left out; a shell in Loong's Nest's sea, the sacks in a cypress, a current in the sea, a pool's bed and a
-  kit's volume are as before; the DBG overlay dashes what is left out.
+  them, a fighter reaches a sail-tip goal point; on a boat's deck the sea is left out; a shell in Loong's Nest's sea, a
+  current in the sea, a pool's bed and a kit's volume are as before; the DBG overlay dashes what is left out.
+- **the ground point** (2026-12-14, the same check): on made-up ground a fighter, a BOSS and a crab are in a volume
+  exactly while their ground point is, tick by tick, from the side, above and below, still and moving, with one
+  crossing cue a crossing; a volume over the upper body alone does nothing; on the windmill the spot under the feet is
+  covered once by each passing sail, by one sail at a time, the balcony holds a body between sails and a sail over its
+  feet takes it with one change of footing; a sail's tip and the cypress over the grain sacks reach a fighter's upper
+  body only; the DBG overlay draws each body's ground point, filled while it is in a volume.
+  `-- --groundsurvey[=FILE]` lists every place on every map where the ground point and the old whole-box test differ
+  for a body standing there; `-- --rhythm=DIR` writes the balcony's rhythm for a chart.
 
 ## 14. Budgets (`T40-PERFORMANCE.md`)
 
@@ -772,3 +818,13 @@ objectives riding or breakable. (A `From: west` tsunami came on 2026-12-13, `Doc
   balcony hold a fighter while the sails pass over it?", with a calm balcony on offer as a change to the windmill's
   data, the owner chose **"Keep as built"**: the sails are drawn in front, so the middle of the balcony does not hold
   a fighter while they turn; it is in the sail, swims and goes round with it. The balcony's ends hold between sails.
+  **Since then (the same day) the owner has chosen the ground point for every soft volume** — "Thats a good idea and
+  I think all softvolumn should be like that, only check the ground point rather than any parts of the protagonist"
+  — so the balcony holds a fighter, middle and ends, while no sail covers the spot under its feet, and a sail that
+  covers it takes the fighter and carries it round (§7a's table: 1.7 s standing, 2.8 s under a sail, per sail, at the
+  middle; the sails' soft settings give no drop and no gravity inside, so whoever they take stays in).
+- **2026-12-14 — a body is in a soft volume by its ground point** (§7, §7a; `Gameplay.gdd`). Every soft volume and
+  every body: in while the middle of the bottom of its box, 0.05 m up, is inside the volume; kept in until 0.05 m out
+  (`Shared/SoftVolume.json`); a moving volume carries by its velocity there. The engine's overlap only names the
+  volumes near the body; the body decides each tick (`SoftVolumeSet.Refresh`). The numbers, and the box's bottom as the
+  point for a flyer too, are the groundpoint agent's choices — the owner's to change.

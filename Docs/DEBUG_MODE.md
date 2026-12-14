@@ -303,6 +303,12 @@ outlined in Segments mode).
   deck — is drawn as a dashed white outline (`CollisionOverlay.LeftOutColor`), unfilled, and the legend adds a row
   "left out for you  N". Read off the fighter (`CharacterController.Overlap`) every frame; the shapes are drawn again
   only when the set changes. *(The overlap agent's; the owner's to change.)*
+- **Ground point** (2026-12-14, the ground point rule, `Gameplay.gdd`): every fighter and foe carries a small diamond
+  at its ground point — the middle of the bottom of its box, 0.05 m up, the one point that decides whether it is in a
+  soft volume — outlined in the soft colour, filled while the body is in a volume; the legend adds the row "ground
+  point (filled: in a soft volume)" while a body is listed. Drawn with the moving shapes, and again when a body goes
+  in or out though nothing moved (`CollisionOverlay.GroundPointsDrawn` / `GroundPointsIn` for the checks).
+  *(The groundpoint agent's; the owner's to change.)*
 
 ### 13.4 How it works, and what it costs
 

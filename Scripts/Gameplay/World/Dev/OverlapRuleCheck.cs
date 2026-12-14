@@ -48,7 +48,7 @@ public partial class OverlapRuleCheck : Node
     private readonly List<string> _problems = new();
     private int _checks;
     private readonly List<VirtualPad> _pads = new();
-    private string _traceDir, _shotsDir, _label = "run";
+    private string _traceDir, _shotsDir, _label = "run", _groundSurvey, _rhythmDir;
     private bool _survey;
 
     public override void _Process(double delta)
@@ -68,6 +68,9 @@ public partial class OverlapRuleCheck : Node
             if (arg.StartsWith("--trace=")) _traceDir = arg.Substring("--trace=".Length);
             else if (arg.StartsWith("--label=")) _label = arg.Substring("--label=".Length);
             else if (arg == "--survey") _survey = true;
+            else if (arg.StartsWith("--rhythm=")) _rhythmDir = arg.Substring("--rhythm=".Length);
+            else if (arg == "--groundsurvey") _groundSurvey = "";
+            else if (arg.StartsWith("--groundsurvey=")) _groundSurvey = arg.Substring("--groundsurvey=".Length);
             else if (arg.StartsWith("--shots=")) _shotsDir = arg.Substring("--shots=".Length);
         }
         int ticksPerSecond = Engine.PhysicsTicksPerSecond;
@@ -82,10 +85,13 @@ public partial class OverlapRuleCheck : Node
             await Ticks(1);
             if (_shotsDir != null) await ShotsOfTheMill();
             else if (_survey) await Survey();
+            else if (_groundSurvey != null) await GroundSurvey(_groundSurvey);
+            else if (_rhythmDir != null) await RhythmCsv(_rhythmDir);
             else if (_traceDir != null) await TraceMill();
             else
             {
                 ProbeSums();
+                await ProbeGroundPoint();
                 await ProbeMill();
                 await ProbeHarbour();
                 await ProbeUnchanged();
@@ -210,7 +216,8 @@ public partial class OverlapRuleCheck : Node
         public float X, FeetY;
         public bool OnFloor, InMedium, Covered, LeftOutWatched, LeftOutVolume;
         public int Sails;
-        public Vector2 Carry, Position;
+        public Vector2 Carry, Position, Point;   // Point: the ground point (2026-12-14)
+        public int Tag;                          // what the stage's Tag said of the body (which sail it is in)
     }
 
     /// <summary>How a stage is set up.</summary>
@@ -235,6 +242,7 @@ public partial class OverlapRuleCheck : Node
         public Action<int> EachTick;             // called after every tick of the stage
         public Func<int, Task> AfterTick;        // awaited after every tick (the pictures)
         public Action<Node2D> OnBody;            // called once the body is in the map
+        public Func<Node2D, int> Tag;            // recorded on every row (which sail the body is in)
     }
 
     /// <summary>What a stage measured: over the stretch the moving block covered the body, or the whole stage.</summary>
@@ -328,10 +336,12 @@ public partial class OverlapRuleCheck : Node
                 OverlapRule.SwitchedOff = setup.SetDownStanding || !setup.RuleOn;
                 body.GlobalPosition = setup.Feet + new Vector2(0f, -half.Y - 2f);
                 cbody.Velocity = Vector2.Zero;
-                await Ticks(4);
-                bool landed = await Until(() => cbody.IsOnFloor(), 120);
-                await Ticks(20);
-                stage.SetDown = landed && Mathf.Abs(Feet(body).Y - setup.Feet.Y) < setup.SetDownWithinPx;
+                // a crab is held from the first tick: left alone while it lands it walks off the stage's spot
+                void HoldCrab() { if (setup.Crab) ((BaseFoe)body).ApplyTrapped(0.2f); }
+                for (int i = 0; i < 4; i++) { HoldCrab(); await Ticks(1); }
+                bool landed = await Until(() => { HoldCrab(); return cbody.IsOnFloor(); }, 120);
+                for (int i = 0; i < 20; i++) { HoldCrab(); await Ticks(1); }
+                stage.SetDown = landed && Mathf.Abs(Feet(body).Y - setup.Feet.Y) < setup.SetDownWithinPx && (!setup.Crab || Mathf.Abs(Feet(body).X - setup.Feet.X) < 8f);
                 Expect(stage.SetDown, $"{map.Id} {name}: the body is set down where the stage stands it ({M(setup.Feet.Y - Feet(body).Y)} m over it)");
             }
             else
@@ -371,6 +381,8 @@ public partial class OverlapRuleCheck : Node
                     Covered = setup.Covered?.Invoke(box) ?? false, Sails = setup.Sails?.Invoke(box) ?? 0, Carry = carry,
                     LeftOutWatched = setup.Watch != null && rule.OmittedPlatforms.Contains(setup.Watch),
                     LeftOutVolume = rule.OmittedVolumes.Any(), Position = body.GlobalPosition,
+                    Point = body is CharacterController c4 ? c4.GroundPoint : ((BaseFoe)body).GroundPoint,
+                    Tag = setup.Tag?.Invoke(body) ?? 0,
                 });
                 setup.EachTick?.Invoke(i);
                 if (setup.AfterTick != null) await setup.AfterTick(i);
@@ -454,7 +466,7 @@ public partial class OverlapRuleCheck : Node
         public readonly List<SoftVolume> Sails = new();
         public StaticBody2D OneWay;              // the mill's one-way body: its balcony and its cap
 
-        /// <summary>True if any sail covers any of a box's sample points.</summary>
+        /// <summary>True if any sail covers any of a box's sample points (the sail over any part of the body).</summary>
         public bool Covered(Rect2 box)
         {
             foreach (SoftVolume sail in Sails)
@@ -478,6 +490,13 @@ public partial class OverlapRuleCheck : Node
             }
             return n;
         }
+
+        /// <summary>How many sails cover a point (the ground point rule asks it of the spot under the feet).</summary>
+        public int SailsAt(Vector2 point) => Sails.Count(s => s.Covers(point));
+
+        /// <summary>True if a sail covers the ground point of a body whose box is <paramref name="box"/>: the spot under
+        /// its feet, what decides (2026-12-14).</summary>
+        public bool FeetCovered(Rect2 box) => SailsAt(new Vector2(box.GetCenter().X, box.End.Y - GroundPointRule.InsetPx)) > 0;
     }
 
     private async Task<Mill> BuildMill()
@@ -503,10 +522,139 @@ public partial class OverlapRuleCheck : Node
         return mill;
     }
 
+    /// <summary>A stage on the balcony: "covered" is a sail over the spot under the feet (the ground point rule); "sails"
+    /// counts the sails over any part of the body.</summary>
     private static Setup OnBalcony(Mill mill, float dx) => new()
     {
-        Feet = new Vector2(mill.Hub.X + dx, mill.BalconyY), Covered = mill.Covered, Sails = mill.Count, Watch = mill.OneWay,
+        Feet = new Vector2(mill.Hub.X + dx, mill.BalconyY), Covered = mill.FeetCovered, Sails = mill.Count, Watch = mill.OneWay,
     };
+
+    /// <summary>Where on the clock the spot under the feet at one place on the balcony is under a sail (geometry: the
+    /// sails posed by the motion, 60 times a second).</summary>
+    private sealed class Rhythm
+    {
+        public string Name;
+        public float X;
+        public double Seconds;
+        public readonly List<(double From, double To, bool Covered)> Spans = new();
+        public readonly List<bool> Ticks = new();
+        public int MaxSails;
+        public IEnumerable<(double From, double To)> Free => Spans.Where(s => !s.Covered && s.From > 0.0 && s.To < Seconds).Select(s => (s.From, s.To));
+        public IEnumerable<(double From, double To)> Under => Spans.Where(s => s.Covered && s.From > 0.0 && s.To < Seconds).Select(s => (s.From, s.To));
+        public int Covers => Spans.Count(s => s.Covered && s.From > 0.0);
+        public float FreeShare => Ticks.Count(c => !c) / (float)Math.Max(1, Ticks.Count);
+
+        public string Summary()
+        {
+            string F(double v) => v.ToString("0.00", CultureInfo.InvariantCulture);
+            List<(double From, double To)> free = Free.ToList(), under = Under.ToList();
+            return $"{Name} (x {F((X) / Units.PixelsPerMeter)} m): free under the feet {F(free.Count > 0 ? free.Average(s => s.To - s.From) : 0)} s, " +
+                   $"under a sail {F(under.Count > 0 ? under.Average(s => s.To - s.From) : 0)} s, per sail that passes " +
+                   $"(each turn of 18 s: {F(FreeShare * 18f)} s free, {F((1f - FreeShare) * 18f)} s under a sail; {Covers} sails over it in {F(Seconds)} s, at most {MaxSails} at once)";
+        }
+    }
+
+    private static Rhythm MeasureRhythm(Mill mill, string name, float x, double seconds)
+    {
+        var r = new Rhythm { Name = name, X = x, Seconds = seconds };
+        var point = new Vector2(x, mill.BalconyY - GroundPointRule.InsetPx);
+        bool? last = null;
+        double start = 0.0;
+        int n = Mathf.RoundToInt(seconds * 60.0);
+        for (int i = 0; i <= n; i++)
+        {
+            double t = i / 60.0;
+            mill.Map.Motion.SetTime(t);
+            int sails = mill.SailsAt(point);
+            bool covered = sails > 0;
+            r.MaxSails = Math.Max(r.MaxSails, sails);
+            if (i < n) r.Ticks.Add(covered);
+            if (last == null) { last = covered; continue; }
+            if (covered == last.Value) continue;
+            r.Spans.Add((start, t, last.Value));
+            start = t;
+            last = covered;
+        }
+        r.Spans.Add((start, seconds, last ?? false));
+        return r;
+    }
+
+    /// <summary>One sail's passage over a body set down on the balcony between sails.</summary>
+    private sealed class Passage
+    {
+        public string Name;
+        public double Expected, Stood, InSail;
+        public int FloorFlips, MediumFlips, Both, HeadOnly, HeadOnlyWrong, Sail = -1, SameSailTicks;
+        public bool Taken, LetGo;
+        public Vector2 LetGoAt;
+        public Stage Stage;
+    }
+
+    /// <summary>A body set down on the balcony at <paramref name="x"/> a moment after a sail has passed the spot under its
+    /// feet (the rule on, the clock stopped), then the sails turning: how long it stands, how long it is in the sail that
+    /// takes it, whether its footing flips before the sail lets it go, and what a sail over its upper body alone did.</summary>
+    private async Task<Passage> OnePassage(Mill mill, string name, float x, (double From, double To) free, string scene = null, bool crab = false,
+        float ride = 7f)
+    {
+        double start = free.From + 0.15;
+        Setup setup = OnBalcony(mill, x - mill.Hub.X);
+        setup.StartAt = start;
+        setup.SetDownStanding = false;
+        setup.Scene = scene;
+        setup.Crab = crab;
+        setup.Seconds = (float)(free.To - start) + ride;
+        setup.Tag = body =>
+        {
+            IReadOnlyList<SoftVolume> inside = body is CharacterController c ? c.SoftVolumesInside : ((BaseFoe)body).SoftVolumesInside;
+            for (int k = 0; k < mill.Sails.Count; k++) if (inside.Contains(mill.Sails[k])) return k;
+            return -1;
+        };
+        Stage s = await OnMap(mill.Map, name, setup);
+        var p = new Passage { Name = name, Expected = free.To - start, Stage = s };
+        int taken = s.Rows.FindIndex(r => r.InMedium);
+        p.Taken = taken >= 0;
+        p.Stood = (taken < 0 ? s.Rows.Count : taken) / 60.0;
+        int letGo = taken < 0 ? -1 : s.Rows.FindIndex(taken, r => !r.InMedium);
+        p.LetGo = letGo >= 0;
+        int end = letGo < 0 ? s.Rows.Count : letGo;
+        p.InSail = taken < 0 ? 0.0 : (end - taken) / 60.0;
+        if (letGo >= 0) p.LetGoAt = s.Rows[letGo].Position - mill.Hub;
+        for (int i = 1; i < end; i++)
+        {
+            if (s.Rows[i].OnFloor != s.Rows[i - 1].OnFloor) p.FloorFlips++;
+            if (s.Rows[i].InMedium != s.Rows[i - 1].InMedium) p.MediumFlips++;
+        }
+        p.Both = s.Rows.Take(end).Count(r => r.OnFloor && r.InMedium);
+        if (taken >= 0)
+        {
+            p.Sail = s.Rows[taken].Tag;
+            p.SameSailTicks = s.Rows.Skip(taken).TakeWhile(r => r.InMedium && r.Tag == p.Sail).Count();
+        }
+        // a sail over its upper body while the spot under its feet is free
+        foreach (Row r in s.Rows.Take(taken < 0 ? s.Rows.Count : taken))
+        {
+            if (r.Sails == 0 || r.Covered) continue;
+            p.HeadOnly++;
+            if (!r.OnFloor || r.InMedium || r.Carry != Vector2.Zero) p.HeadOnlyWrong++;
+        }
+        string F(double v) => v.ToString("0.00", CultureInfo.InvariantCulture);
+        GD.Print($"  windmill  {name}: stood {F(p.Stood)} s (the spot free for {F(p.Expected)} s more), in the sail {F(p.InSail)} s" +
+                 (p.LetGo ? $", let go {F(p.LetGoAt.X / Units.PixelsPerMeter)} m across and {F(-p.LetGoAt.Y / Units.PixelsPerMeter)} m up from the hub" : ", still in it") +
+                 $"; floor flips {p.FloorFlips}, medium flips {p.MediumFlips}, in and standing at once {p.Both}; a sail over its upper body alone {p.HeadOnly} ticks");
+        return p;
+    }
+
+    private void ExpectPassage(Passage p)
+    {
+        Expect(p.Stage.SetDown && p.Taken && Math.Abs(p.Stood - p.Expected) <= 0.1,
+            $"windmill: {p.Name} — the balcony holds it until a sail covers the spot under its feet, then the sail takes it (stood {p.Stood:0.00} s; the spot was free {p.Expected:0.00} s more)");
+        // the sails carry whoever they take (2026-12-14): left alone it does not sink out of the cloth
+        Expect(p.SameSailTicks >= 180,
+            $"windmill: {p.Name} — the sail that took it carries it: 3 s later it is still in that sail ({p.SameSailTicks / 60f:0.00} s in sail {p.Sail} without a break)");
+        Expect(p.FloorFlips <= 1 && p.MediumFlips <= 1 && p.Both == 0,
+            $"windmill: {p.Name} — no trembling: its footing changes once, standing to in the sail ({p.FloorFlips} floor flips, {p.MediumFlips} medium flips, in and standing at once {p.Both} ticks)");
+        Expect(p.HeadOnlyWrong == 0, $"windmill: {p.Name} — a sail over its upper body alone does nothing ({p.HeadOnlyWrong} of {p.HeadOnly} such ticks it was not simply standing)");
+    }
 
     private async Task ProbeMill()
     {
@@ -525,43 +673,98 @@ public partial class OverlapRuleCheck : Node
         Expect(mill.Sails.All(s => OverlapRule.Moves(s)) && !OverlapRule.Moves(mill.OneWay) && sacks != null && !OverlapRule.Moves(sacks),
             "ranks: the sails move; the balcony and the sacks stand still");
 
-        // 1. a fighter set down under the hub: before the rule it trembled; now the sail takes it, alone
-        Setup mid = OnBalcony(mill, 0f);
-        mid.RuleOn = false;
-        Stage before = await OnMap(map, "under the hub, the rule off", mid);
-        mid.RuleOn = true;
-        Stage after = await OnMap(map, "under the hub", mid);
-        GD.Print("  windmill  " + before.Summary());
+        // 1. the rhythm (2026-12-14, the ground point rule): where the spot under a fighter's feet is under a sail
+        float mid = mill.Hub.X, west = mill.BalconyX0 + 48f, east = mill.BalconyX1 - 48f;
+        Rhythm middle = MeasureRhythm(mill, "the middle", mid, 36.0);
+        Rhythm westEnd = MeasureRhythm(mill, "the west end", west, 36.0);
+        Rhythm eastEnd = MeasureRhythm(mill, "the east end", east, 36.0);
+        foreach (Rhythm r in new[] { middle, westEnd, eastEnd })
+        {
+            GD.Print("  windmill  rhythm, " + r.Summary());
+            Expect(r.Covers == 8 && r.MaxSails == 1,
+                $"windmill: the spot under the feet at {r.Name} is covered once by each sail that passes and by one sail at a time ({r.Covers} sails over it in two turns, 8 pass; at most {r.MaxSails} at once)");
+            Expect(r.FreeShare > 0.2f && r.FreeShare < 0.8f,
+                $"windmill: at {r.Name} the balcony is free under the feet for part of every passage ({r.FreeShare:P0} of the time)");
+        }
+        int mostSails = 0;
+        for (float x = mill.BalconyX0 + 48f; x <= mill.BalconyX1 - 48f; x += 16f)
+        {
+            Rhythm r = MeasureRhythm(mill, "x", x, 4.5);
+            mostSails = Math.Max(mostSails, r.MaxSails);
+        }
+        Expect(mostSails == 1, $"windmill: nowhere on the balcony is the spot under the feet under two sails at once (at most {mostSails}): one sail carries");
+
+        // 2. a fighter set down between sails stands until a sail covers the spot under its feet; then the sail takes it
+        var passages = new List<Passage>();
+        foreach ((Rhythm r, float x, int count) in new[] { (middle, mid, 4), (westEnd, west, 2), (eastEnd, east, 2) })
+        {
+            int k = 0;
+            foreach ((double From, double To) free in r.Free.Take(count))
+            {
+                Passage p = await OnePassage(mill, $"a fighter on the balcony at {r.Name}, passage {++k}", x, free);
+                ExpectPassage(p);
+                passages.Add(p);
+            }
+        }
+        int headOnly = passages.Sum(p => p.HeadOnly);
+        Expect(headOnly >= 20, $"windmill: premise — a sail passes over the upper body of a fighter standing on the balcony while the spot under its feet is free ({headOnly} ticks)");
+        Passage crabPass = await OnePassage(mill, "a crab on the balcony at the middle", mid, middle.Free.First(), crab: true);
+        ExpectPassage(crabPass);
+        Passage bossPass = await OnePassage(mill, "BOSS Pomegraknight on the balcony at the middle", mid, middle.Free.First(), scene: "res://Scenes/Bosses/BossPomegraknight.tscn");
+        ExpectPassage(bossPass);
+
+        // 3. under a sail over its feet: before the overlap rule it trembled (the premise, the rule switched off); now the
+        //    sail takes it, alone, and carries it round by the cloth's own velocity at its ground point
+        double coveredAt = middle.Under.First().From + 0.2;
+        Setup trem = OnBalcony(mill, 0f);
+        trem.StartAt = coveredAt;
+        trem.Seconds = 3f;
+        Stage after = await OnMap(map, "a sail over its feet", trem);
         GD.Print("  windmill  " + after.Summary());
-        Expect(before.FloorFlips >= 30 && before.Reversals >= 30,
-            $"windmill: premise — without the rule a fighter on the balcony under a turning sail trembles ({before.FloorFlips} floor flips, {before.Reversals} height reversals in 5 s)");
-        Expect(after.FloorFlips <= 2 && after.MediumFlips <= 2 && after.Reversals <= 3,
-            $"windmill: with the rule a fighter on the balcony under a turning sail does not tremble ({after.FloorFlips} floor flips, {after.MediumFlips} medium flips, {after.Reversals} height reversals in 5 s; at most 2, 2, 3)");
-        Expect(after.JitterPeakToPeak <= 0.5f, $"windmill: … and its height does not shake ({after.JitterPeakToPeak:0.00} px peak to peak about its own 0.15 s mean; at most 0.5)");
+        Expect(after.FloorFlips <= 1 && after.MediumFlips <= 1 && after.Reversals <= 3 && after.Rows.Count(r => r.InMedium && r.OnFloor) == 0,
+            $"windmill: with the rule a fighter whose feet a sail covers does not tremble: the sail decides ({after.FloorFlips} floor flips, {after.MediumFlips} medium flips, {after.Reversals} height reversals; never in the sail and standing at once)");
+        // the box spans the balcony's line: what the rule calls meeting it (its box grown down by the snap)
+        bool OverBalcony(Row r) => r.FeetY + 16f >= mill.BalconyY && r.FeetY - 128f <= mill.BalconyY && r.X > mill.BalconyX0 - 40f && r.X < mill.BalconyX1 + 40f;
         List<Row> inSail = after.Rows.Where(r => r.InMedium).ToList();
-        Expect(after.Rows.Count(r => r.InMedium && r.OnFloor) == 0,
-            "windmill: the sail decides — the body is never in the sail and standing on the balcony on the same tick");
-        bool OverBalcony(Row r) => Mathf.Abs(r.FeetY - mill.BalconyY) < Units.Px(1.5f) && r.X > mill.BalconyX0 - 40f && r.X < mill.BalconyX1 + 40f;
-        int near = inSail.Count(OverBalcony);
-        int leftOut = inSail.Count(r => OverBalcony(r) && r.LeftOutWatched);
-        Expect(near >= 30 && leftOut == near,
+        int near = inSail.Count(OverBalcony), leftOut = inSail.Count(r => OverBalcony(r) && r.LeftOutWatched);
+        Expect(near >= 10 && leftOut == near,
             $"windmill: the balcony is left out for the body on every tick it is in a sail and meets the balcony ({leftOut} of {near} ticks)");
+
+        // Without the overlap rule both blocks act on a body a sail takes where the cloth moves down and west (east of the
+        // hub): the balcony holds it and the sail drags it along the balcony, in the sail and standing at once (the
+        // premise; since the sails carry whoever they take, 2026-12-14, it no longer trembles there: nothing sinks back)
+        double eastCovered = eastEnd.Under.First().From + 0.2;
+        foreach ((string who, string scene, bool crab) in new[] { ("a fighter", (string)null, false), ("a crab", null, true), ("BOSS Pomegraknight", "res://Scenes/Bosses/BossPomegraknight.tscn", false) })
+        {
+            Setup both = OnBalcony(mill, east - mill.Hub.X);
+            both.StartAt = eastCovered;
+            both.Seconds = 2.5f;
+            both.Scene = scene;
+            both.Crab = crab;
+            both.RuleOn = false;
+            Stage off = await OnMap(map, $"{who} at the east end, a sail over its feet, the rule off", both);
+            both.RuleOn = true;
+            Stage on = await OnMap(map, $"{who} at the east end, a sail over its feet", both);
+            int bothOff = off.Rows.Count(r => r.InMedium && r.OnFloor), bothOn = on.Rows.Count(r => r.InMedium && r.OnFloor);
+            GD.Print($"  windmill  {who} at the east end under a sail over its feet: in the sail and standing at once {bothOff} ticks without the rule, {bothOn} with it; " +
+                     $"floor flips {off.FloorFlips} → {on.FloorFlips}, dragged {M(off.XRange)} m along without it");
+            Expect(bothOff >= 30, $"windmill: premise — without the overlap rule {who} whose feet a sail covers east of the hub is in the sail and stands on the balcony at once, dragged along it ({bothOff} ticks)");
+            Expect(bothOn == 0 && on.FloorFlips <= 1 && on.MediumFlips <= 1,
+                $"windmill: with the rule the sail decides for {who} there — never in the sail and standing at once, one change of footing ({bothOn} ticks both, {on.FloorFlips} floor flips, {on.MediumFlips} medium flips)");
+        }
         float firstSecond = after.Rows[Mathf.Min(59, after.Rows.Count - 1)].X - after.Rows[0].X;
         Expect(firstSecond <= -Units.Px(0.8f) && after.Rows.Take(60).All(r => !r.OnFloor),
-            $"windmill: … and the sail carries it round with it (it went {M(firstSecond)} m in the first second; the sail's cloth there moves 1.3 m/s west)");
-
-        // the carry of one frame counts once, though the body is in two sails (at the clock's start two reach it)
-        Setup twoSetup = OnBalcony(mill, 0f);
-        twoSetup.StartAt = 0.0;
-        twoSetup.Seconds = 1f;
-        Stage twoSails = await OnMap(map, "in two sails", twoSetup);
-        List<Row> two = twoSails.Rows.Where(r => r.Sails >= 2 && r.Carry != Vector2.Zero).ToList();
+            $"windmill: … and the sail carries it round with it (it went {M(firstSecond)} m in the first second; the cloth at its feet moves about 1.5 m/s west)");
         float worst = 0f;
-        foreach (Row r in two)
-            worst = Mathf.Max(worst, r.Carry.Length() / (Mathf.DegToRad(SailDegPerSec) * r.Position.DistanceTo(mill.Hub)));
-        GD.Print($"  windmill  in two sails at once for {two.Count} ticks: carried at most {worst:0.00} × ω·r (before the fix: 2 × ω·r)");
-        Expect(two.Count >= 5 && worst <= 1.1f,
-            $"windmill: a body in two sails at once is carried as one sail carries it, ω·r ({two.Count} ticks in two sails, the carry at most {worst:0.00} × ω·r)");
+        int carried = 0;
+        foreach (Row r in after.Rows.Where(r => r.InMedium && r.Carry != Vector2.Zero))
+        {
+            carried++;
+            float want = Mathf.DegToRad(SailDegPerSec) * r.Point.DistanceTo(mill.Hub);
+            worst = Mathf.Max(worst, Mathf.Abs(r.Carry.Length() / want - 1f));
+        }
+        Expect(carried >= 30 && worst <= 0.1f,
+            $"windmill: a body in a sail is carried by the cloth's own velocity at its ground point, ω·r there ({carried} ticks carried; off by at most {worst:P0})");
 
         // the DBG collision overlay shows the player what is left out for it now
         var overlay = new Fableland.Debug.CollisionOverlay { Name = "DbgOverlay" };
@@ -569,63 +772,84 @@ public partial class OverlapRuleCheck : Node
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         foreach (bool on in new[] { true, false })
         {
-            int looked = 0, marked = 0, balconyDashed = 0;
+            int looked = 0, omitted = 0, marked = 0, balconyDashed = 0, inVolume = 0, filled = 0;
             Setup seen = OnBalcony(mill, 0f);
+            seen.StartAt = coveredAt;
             seen.Seconds = 1.5f;
             seen.RuleOn = on;
             seen.EachTick = i =>
             {
                 if (i == 1) overlay.Refresh();
-                if (i < 20) return;
+                if (i < 5) return;
                 looked++;
+                bool left = CharacterController.LocalPlayer?.Overlap.OmittedPlatforms.Contains(mill.OneWay) ?? false;
+                if (left) omitted++;
                 if (overlay.LeftOutCount > 0) marked++;
-                if (overlay.Entries.Any(e => e.Owner == mill.OneWay && e.LeftOut)) balconyDashed++;
+                if (left && overlay.Entries.Any(e => e.Owner == mill.OneWay && e.LeftOut)) balconyDashed++;
+                if (CharacterController.LocalPlayer?.SoftVolumesInside.Count > 0)
+                {
+                    inVolume++;
+                    if (overlay.GroundPointsIn > 0) filled++;
+                }
             };
-            await OnMap(map, on ? "under the hub, seen in DBG" : "under the hub, seen in DBG, the rule off", seen);
+            await OnMap(map, on ? "a sail over its feet, seen in DBG" : "a sail over its feet, seen in DBG, the rule off", seen);
             if (on)
-                Expect(looked > 0 && marked >= looked * 0.9f && balconyDashed >= looked * 0.9f,
-                    $"DBG: the collision overlay marks the balcony left out for the player while it is in a sail ({balconyDashed} of {looked} ticks dashed, the legend's count up {marked})");
+            {
+                Expect(omitted >= 30 && balconyDashed >= omitted * 0.9f,
+                    $"DBG: the collision overlay marks the balcony left out for the player on the ticks the rule leaves it out ({balconyDashed} of {omitted} ticks dashed)");
+                Expect(inVolume >= 30 && filled >= inVolume * 0.8f,
+                    $"DBG: the overlay draws the player's ground point filled while it is in a sail ({filled} of {inVolume} ticks)");
+            }
             else
-                Expect(looked > 0 && marked == 0 && balconyDashed == 0, $"DBG: with nothing left out the overlay marks nothing ({marked} of {looked} ticks marked)");
+                Expect(looked > 0 && marked == 0 && omitted == 0, $"DBG: with nothing left out the overlay marks nothing ({marked} of {looked} ticks marked)");
+        }
+        {
+            int looked = 0, drawn = 0, hollow = 0;
+            (double From, double To) open = middle.Free.First();
+            Setup between = OnBalcony(mill, 0f);
+            between.StartAt = open.From + 0.2;
+            between.Seconds = 0.8f;
+            between.SetDownStanding = false;
+            between.EachTick = i =>
+            {
+                if (i == 1) overlay.Refresh();
+                if (i < 5) return;
+                looked++;
+                if (overlay.GroundPointsDrawn > 0) drawn++;
+                if (overlay.GroundPointsDrawn > 0 && overlay.GroundPointsIn == 0) hollow++;
+            };
+            await OnMap(map, "standing between sails, seen in DBG", between);
+            Expect(looked > 0 && drawn >= looked * 0.8f && hollow >= looked * 0.8f,
+                $"DBG: standing on the balcony between sails, the player's ground point is drawn, not filled ({hollow} of {looked} ticks)");
         }
         overlay.QueueFree();
         await Ticks(2);
 
-        // 2. let go over the balcony's middle: it never stands there; it floats into the sail
+        // 4. let go over the balcony's middle: while a sail covers it, it never stands there and floats in the sail;
+        //    between sails it lands and stands until the next one
         Setup dropSetup = OnBalcony(mill, 0f);
         dropSetup.DropM = 2f;
-        Stage drop = await OnMap(map, "let go over the hub", dropSetup);
+        dropSetup.StartAt = coveredAt;
+        dropSetup.Seconds = 3f;
+        Stage drop = await OnMap(map, "let go over the middle under a sail", dropSetup);
         int stood = drop.Rows.Count(r => r.OnFloor && Mathf.Abs(r.FeetY - mill.BalconyY) < 4f);
-        int inMedium3s = drop.Rows.Take(180).Count(r => r.InMedium);
-        Expect(stood == 0 && drop.FloorFlips <= 1 && inMedium3s >= 150,
-            $"windmill: a fighter let go over the balcony under the sails never stands on it and floats in the sail ({stood} ticks standing on it, {drop.FloorFlips} floor flips, in a sail {inMedium3s} of the first 180 ticks)");
+        int inMedium = drop.Rows.Take(90).Count(r => r.InMedium);
+        Expect(stood == 0 && drop.FloorFlips <= 1 && inMedium >= 45,
+            $"windmill: a fighter let go over the balcony where a sail covers it never stands on it and floats in the sail ({stood} ticks standing on it, {drop.FloorFlips} floor flips, in a sail {inMedium} of the first 90 ticks)");
+        // (the sail's trailing edge leaves the air over the balcony later than the balcony itself: a body let go through
+        // it while it is still there is in the sail, and floats down through the balcony)
+        (double From, double To) gap = middle.Free.First();
+        Setup landSetup = OnBalcony(mill, 0f);
+        landSetup.DropM = 0.3f;
+        landSetup.StartAt = gap.From + 0.5;
+        landSetup.Seconds = (float)(gap.To - gap.From);
+        Stage land = await OnMap(map, "let go over the middle between sails", landSetup);
+        int landed = land.Rows.FindIndex(r => r.OnFloor && Mathf.Abs(r.FeetY - mill.BalconyY) < 4f);
+        int standing = landed < 0 ? 0 : land.Rows.Skip(landed).TakeWhile(r => r.OnFloor && !r.InMedium).Count();
+        Expect(landed >= 0 && landed < 30 && standing >= (int)((gap.To - gap.From - 0.5) * 60.0) - landed - 6,
+            $"windmill: let go over it between sails, it lands on the balcony and stands there until the next sail ({(landed < 0 ? "never landed" : $"landed after {landed} ticks, stood {standing}")})");
 
-        // 3. a crab alike
-        Setup crabSetup = OnBalcony(mill, 150f);
-        crabSetup.Crab = true;
-        crabSetup.RuleOn = false;
-        Stage crabBefore = await OnMap(map, "a crab 2.3 m east, the rule off", crabSetup);
-        crabSetup.RuleOn = true;
-        Stage crabAfter = await OnMap(map, "a crab 2.3 m east", crabSetup);
-        GD.Print("  windmill  " + crabBefore.Summary());
-        GD.Print("  windmill  " + crabAfter.Summary());
-        Expect(crabBefore.FloorFlips >= 30, $"windmill: premise — without the rule a crab on the balcony under a turning sail trembles ({crabBefore.FloorFlips} floor flips)");
-        Expect(crabAfter.FloorFlips <= 2 && crabAfter.Reversals <= 3 && crabAfter.Rows.Count(r => r.InMedium && r.OnFloor) == 0,
-            $"windmill: with the rule a crab there does not tremble either ({crabAfter.FloorFlips} floor flips, {crabAfter.Reversals} height reversals; never in a sail and on the balcony at once)");
-
-        // … and a BOSS: a fighter on the Foe side, on its own brain's pad (asleep, so it stands)
-        Setup bossSetup = OnBalcony(mill, 0f);
-        bossSetup.Scene = "res://Scenes/Bosses/BossPomegraknight.tscn";
-        bossSetup.RuleOn = false;
-        Stage bossBefore = await OnMap(map, "BOSS Pomegraknight under the hub, the rule off", bossSetup);
-        bossSetup.RuleOn = true;
-        Stage bossAfter = await OnMap(map, "BOSS Pomegraknight under the hub", bossSetup);
-        GD.Print("  windmill  " + bossBefore.Summary());
-        GD.Print("  windmill  " + bossAfter.Summary());
-        Expect(bossBefore.FloorFlips >= 30 && bossAfter.FloorFlips <= 2 && bossAfter.Rows.Count(r => r.InMedium && r.OnFloor) == 0,
-            $"windmill: a BOSS (a Foe-side fighter) is under the same rule — {bossBefore.FloorFlips} floor flips without it, {bossAfter.FloorFlips} with it, never in a sail and on the balcony at once");
-
-        // 4. a fighter in a sail reaches a sail-tip goal point
+        // 6. a fighter in a sail reaches a sail-tip goal point
         List<Node2D> anchors = map.Build.LevelGoalAnchors.Where(a => a != null).ToList();
         Expect(anchors.Count == 4, $"windmill: the map's four goal points ride the sail tips ({anchors.Count} anchors)");
         if (anchors.Count > 0)
@@ -635,16 +859,17 @@ public partial class OverlapRuleCheck : Node
             Vector2 start = mill.Hub + (tip.GlobalPosition - mill.Hub) * 0.45f;
             Stage ride = await OnMap(map, "to a sail tip", new Setup
             {
-                Feet = start, DropM = 0.001f, SteerTo = () => tip.GlobalPosition, Covered = mill.Covered, Seconds = 8f,
+                Feet = start, DropM = 0.001f, SteerTo = () => tip.GlobalPosition, Covered = mill.FeetCovered, Seconds = 8f,
             });
             float closest = float.MaxValue;
             foreach (Row r in ride.Rows) closest = Mathf.Min(closest, r.Position.DistanceTo(TipAt(map, tip, r.Time)));
-            GD.Print($"  windmill  a fighter in a sail steering to a sail-tip goal point came within {M(closest)} m of it in 8 s");
-            Expect(closest <= Units.Px(1.5f) && ride.Rows.Count(r => r.InMedium) >= 60,
+            GD.Print($"  windmill  a fighter in a sail steering to a sail-tip goal point came within {M(closest)} m of it in 8 s (in a sail {ride.Rows.Count(r => r.InMedium)} ticks)");
+            Expect(closest <= Units.Px(1.5f) && ride.Rows.Count(r => r.InMedium) >= 30,
                 $"windmill: a fighter in a sail swims to a sail-tip goal point (it came within {M(closest)} m of it; in a sail {ride.Rows.Count(r => r.InMedium)} ticks)");
         }
 
-        // 5. the grain sacks are drawn before the sails: standing on them, a passing sail tip is left out
+        // 7. the grain sacks under a sail's tip: the tip reaches the upper body of a fighter on them, never its feet — it
+        //    stands, not in the sail, not carried; the cypress's crown over the sacks the same (it begins over the feet)
         if (sacks != null)
         {
             Vector2 top = RestOn(sacks, sacks.GlobalPosition.X);
@@ -657,32 +882,25 @@ public partial class OverlapRuleCheck : Node
                 map.Motion.SetTime(t + 0.5);
                 if (mill.Covered(stand)) startAt = t;
             }
-            Expect(startAt >= 0.0, "windmill: a sail's tip passes over the west grain sacks");
+            Expect(startAt >= 0.0, "windmill: a sail's tip passes over a fighter standing on the west grain sacks");
             if (startAt >= 0.0)
             {
-                var sackSetup = new Setup { Feet = top, StartAt = startAt, Seconds = 4f, Covered = mill.Covered, RuleOn = false, SetDownStanding = false, SetDownWithinPx = 6f };
-                Stage sackBefore = await OnMap(map, "on the grain sacks, the rule off", sackSetup);
-                sackSetup.RuleOn = true;
-                Stage sackAfter = await OnMap(map, "on the grain sacks", sackSetup);
-                GD.Print("  windmill  " + sackBefore.Summary());
-                GD.Print("  windmill  " + sackAfter.Summary());
-                Expect(sackBefore.CoveredTicks >= 1 && (sackBefore.XRange >= Units.Px(0.1f) || sackBefore.FloorFlips > 0),
-                    $"windmill: premise — without the rule a sail's tip drags a body on the sacks ({sackBefore.CoveredTicks} ticks under it; it went {M(sackBefore.XRange)} m, {sackBefore.FloorFlips} floor flips)");
-                List<Row> under = sackAfter.Rows.Where(r => r.Covered).ToList();
-                // (the cypress's crown also reaches the sacks, and still counts: the body is in a medium, but nothing carries it)
-                Expect(under.Count >= 10 && under.All(r => r.OnFloor && r.Carry == Vector2.Zero) && sackAfter.XRange <= Units.Px(0.05f) && under.All(r => r.LeftOutVolume),
-                    $"windmill: with the rule the sacks hold a body still while the tip passes over it — the sail left out ({under.Count} ticks under it: " +
-                    $"{under.Count(r => r.OnFloor)} standing, {under.Count(r => r.Carry != Vector2.Zero)} carried, {under.Count(r => r.LeftOutVolume)} with the sail left out; it went {M(sackAfter.XRange)} m)");
+                var sackSetup = new Setup { Feet = top, StartAt = startAt, Seconds = 4f, Covered = mill.FeetCovered, Sails = mill.Count, SetDownStanding = false, SetDownWithinPx = 6f };
+                Stage sackStage = await OnMap(map, "on the grain sacks", sackSetup);
+                GD.Print("  windmill  " + sackStage.Summary());
+                List<Row> under = sackStage.Rows.Where(r => r.Sails > 0).ToList();
+                Expect(under.Count >= 10 && under.All(r => !r.Covered && r.OnFloor && !r.InMedium && r.Carry == Vector2.Zero) && sackStage.XRange <= Units.Px(0.05f),
+                    $"windmill: a sail's tip passing over a fighter on the grain sacks reaches its upper body only — it stands, not in the sail, not carried ({under.Count} ticks under the tip: " +
+                    $"{under.Count(r => r.Covered)} with its feet covered, {under.Count(r => !r.OnFloor)} not standing, {under.Count(r => r.InMedium)} in it, {under.Count(r => r.Carry != Vector2.Zero)} carried; it went {M(sackStage.XRange)} m)");
             }
 
-            // unchanged: the cypress's crown is drawn before the same sacks, and neither moves — they hold a body in it
             if (cypress != null)
             {
                 Vector2? inCrown = null;
                 foreach (Vector2 p in Tops(sacks).OrderBy(p => p.X))
                 {
                     Vector2 rest = RestOn(sacks, p.X);
-                    if (cypress.Covers(rest + new Vector2(0f, -4f)) || cypress.Covers(rest + new Vector2(0f, -64f)) || cypress.Covers(rest + new Vector2(0f, -124f))) { inCrown = rest; break; }
+                    if (cypress.Covers(rest + new Vector2(0f, -64f)) || cypress.Covers(rest + new Vector2(0f, -124f))) { inCrown = rest; break; }
                 }
                 double calm = -1.0;
                 for (double t = 0.0; inCrown != null && t < 18.0 && calm < 0.0; t += 1.0 / 30.0)
@@ -695,15 +913,18 @@ public partial class OverlapRuleCheck : Node
                     }
                     if (free) calm = t;
                 }
-                Expect(inCrown != null && calm >= 0.0, $"unchanged: the cypress's crown reaches over the west grain sacks (at {inCrown}), at a moment no sail does (from {calm:0.00} s)");
+                Expect(inCrown != null && calm >= 0.0, $"windmill: the cypress's crown reaches over a fighter on the west grain sacks (at {inCrown}), at a moment no sail does (from {calm:0.00} s)");
                 if (inCrown != null && calm >= 0.0)
                 {
-                    Stage s = await OnMap(map, "on the sacks in the cypress", new Setup
+                    Vector2 crownFeet = inCrown.Value;
+                    Stage s = await OnMap(map, "on the sacks under the cypress", new Setup
                     {
-                        Feet = inCrown.Value, StartAt = calm, Seconds = 2f, SetDownStanding = false, SetDownWithinPx = 6f, Watch = sacks,
+                        Feet = crownFeet, StartAt = calm, Seconds = 2f, SetDownStanding = false, SetDownWithinPx = 6f, Watch = sacks,
                     });
-                    Expect(s.SetDown && s.Rows.All(r => r.OnFloor && !r.LeftOutWatched && !r.LeftOutVolume) && s.Rows.Count(r => r.InMedium) >= s.Rows.Count / 2,
-                        $"unchanged: a fighter on the sacks inside the cypress's crown stands on them, in the crown — neither moves ({s.Rows.Count(r => r.OnFloor)} of {s.Rows.Count} ticks standing, {s.Rows.Count(r => r.InMedium)} in the crown)");
+                    bool feetIn = cypress.Covers(crownFeet - new Vector2(0f, GroundPointRule.InsetPx));
+                    Expect(s.SetDown && !feetIn && s.Rows.All(r => r.OnFloor && !r.InMedium && !r.LeftOutWatched && !r.LeftOutVolume),
+                        $"windmill: a fighter on the sacks with the cypress's crown over its head stands on them and is not in the crown — the crown begins over its feet; nothing left out " +
+                        $"({s.Rows.Count(r => r.OnFloor)} of {s.Rows.Count} ticks standing, {s.Rows.Count(r => r.InMedium)} in the crown)");
                 }
             }
         }

@@ -78,7 +78,8 @@
       "grazeDamage": 10,
       "jumpVolume": {
         "_about": "A star at rest is a soft volume for her alone: inside it, with no jump left, she may spend the star for one.",
-        "radiusM": 0.5,
+        "radiusM": 1.5,
+        "_radiusNote": "the groundpoint agent, 2026-12-14 (mine; the owner's to change): she is in it by her ground point (the middle of the bottom of her box, 0.05 m up), not by any part of her box. 0.5 m touching her 1.5 x 2 m box let her feet be anywhere in a region 2.5 m wide and 3 m tall (7.3 m2, from 2.45 m under the star to 0.55 m over it); 1.5 m around her ground point is a disc 3 m wide and 3 m tall (7.1 m2), centred on the star, so the support keeps its reach.",
         "stagnationIndex": 0.1,
         "gravityIndex": 0.1
       },

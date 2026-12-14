@@ -55,6 +55,41 @@ bamboo, water) is an `Area2D` field, not a one-way platform: a character falls d
 into it and never needs to press Down to enter. Inside it a fighter moves freely, as if in
 space, and the volume's gravity stays as a slow drop:
 
+**What puts a body in a volume: its ground point (2026-12-14).** The owner, answering the
+proposal to decide the windmill's balcony by the spot under the fighter's feet: "Thats a good
+idea and I think all softvolumn should be like that, only check the ground point rather than
+any parts of the protagonist". So **a body is in a soft volume while its ground point is
+inside the volume's shape, and not otherwise** — every soft volume (map tiles and objects, a
+liquid's pool, a kit's volume), every body that joins one (the player, a BOSS, a foe). The
+**ground point** is the middle of the bottom edge of the body's collision box — a walker's
+soles, the spot a flyer would land on — lifted 0.05 m into the body (`insetM`,
+`Data/Balance/Shared/SoftVolume.json`), so that a volume laid down on a floor (a bush, a sea
+on its bed) holds a body standing in it; once in, a body stays in until the point is 0.05 m
+outside (`edgeMarginM`), so a point on the edge two tiles share never drops out of both.
+*(Both numbers, and reading the point off the box for every kind of body, are the
+groundpoint agent's choices — the owner's to change.)* Everything that follows from being in
+follows the point: swimming, the drop, the resistance, a current, a moving volume's carry
+(by its velocity at the ground point), the jump refresh, the cues `soft.enter` / `soft.exit`,
+`Submerged`, the overlap rule (`MapObjects.gdd` §7a). What a player notices:
+
+- **A volume over the upper body does nothing.** Under a tree's crown, a hay cart's hay, a
+  hanging net or a sail that reaches the head but not the feet, a fighter walks, stands and
+  jumps as in the open: no slowing, no swimming, Up does nothing. To get into a crown it
+  jumps into it (its feet must go in); before, holding Up under a crown floated it up into
+  the crown by its head. 92 such places on the shipped and dev maps (296 m of floor, 117 m
+  of it under the windmills' sails; `OverlapRuleCheck -- --groundsurvey`).
+- **From the side a body goes in when its middle does**, half a body width (0.75 m) later
+  than its box did, and out the same way; through a volume's bottom it is out once its feet
+  are, its head still inside.
+- **Up still pushes while the head is under** — asked of every medium the body's box
+  touches, since the head of a swimmer is often in the tile above the one its feet are in.
+- **Exits are on time.** The engine's overlap told a body it had left a volume a tick after
+  it had: a jump out of the sea at its surface now clears it by 2.6 m (2.1 m before), the
+  swamp by 1.5 m (1.1), the bamboo by 5.3 m (5.1) — one tick less of the water's brake,
+  which at the sea's drag is worth half a metre.
+- No road or goal of any map needed the old catch: every reach check is green with its
+  model moved to the ground point.
+
 - **Up and Down steer exactly as Left and Right do** — the same acceleration toward the
   same speed, met by the same resistance toward the `StagnationIndex × maxSpeed` cap.
 - **Gravity is replaced by the drop**, a constant downward speed added to the fighter's own
@@ -62,7 +97,8 @@ space, and the volume's gravity stays as a slow drop:
   the absolute `SinkSpeed` in water. With nothing held a fighter floats down at the drop
   instead of falling; swimming up is its own speed minus the drop, swimming down its own
   speed plus the drop, and swimming across keeps the drop underneath it.
-- **Up pushes only while the head is under.** At the surface a swimmer rests with its head
+- **Up pushes only while the head is under** — under any medium the body's box touches, not
+  only the one its feet are in (2026-12-14). At the surface a swimmer rests with its head
   there (within 0.2 m in water).
 - **A jump inside a volume is a stroke.** Membership keeps the jump charges full, so Space
   launches wherever the fighter is, as often as the universal `JumpCooldown` (0.3 s)
@@ -111,7 +147,8 @@ the same volume — the full contract and the measured numbers are in `MapCreati
   sets how quickly a rise gives way to the drop, and scales a foe's fall. In the sea a
   10 m/s fighter swims 5.5 m/s across while sinking 3 m/s, up at 2.5 m/s (5.5 − 3) and
   down at 8.5 m/s (5.5 + 3). A jump is a 3 m stroke anywhere in the water, and at the
-  surface it clears the water by 2.1 m. **The swimming speed is a share of the fighter's
+  surface it clears the water by 2.6 m (2.1 m until 2026-12-14: the body left the water a
+  tick late). **The swimming speed is a share of the fighter's
   own top speed; the drop is not** — so a slower fighter rises more slowly, or not at all:
   PumpKing (8 m/s) 1.4 m/s in the sea (measured), Sifu Pangda (6.5 m/s) 0.6 m/s, and a
   PumpKing slowed to 4.8 m/s by three pumps sinks 0.4 m/s while holding Up (both from the
@@ -135,7 +172,9 @@ time." A body that is inside a soft volume and stands on (or is about to meet) a
 the two moving, is under the rule of whichever is drawn in front, and the other's is left out for
 it while they meet and 0.1 s after: a sail drawn over a balcony takes the body (it swims in the
 sail and goes round with it; the balcony neither holds nor lands it), a boat's deck drawn before
-the sea holds it as dry ground (no medium, no swimming, no carry while it stands there). Before,
+the sea holds it as dry ground (no medium, no swimming, no carry while it stands there). Being
+"inside" is by the ground point (2026-12-14, above): the balcony holds a fighter while no sail
+covers the spot under its feet, a sail that covers that spot takes it. Before,
 a fighter on the windmill's balcony under its turning sails was held by the floor and lifted by
 the sail by turns, one tick each — 95 floor flips in 5 s, its pose flickering between standing and
 falling; now none. Solids never take part (a pool's bed always holds), two volumes still add up,

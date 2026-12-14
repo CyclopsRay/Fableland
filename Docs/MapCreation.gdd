@@ -302,6 +302,7 @@ Flip H.
 |---|---|---|---|
 | `stagnationIndex` | 0..1 | scene: 0.5 | Share of a body's top speed left inside: the speed cap on both axes (the swimming speed, in water). With a `sinkSpeed` it must leave more than the sink, or nobody can swim up |
 | `gravityScale` | 0..1 | 1 | Share of gravity left inside. The rest is buoyancy; the two forces are simply added. For a swimmer it sets how quickly a rise gives way to the drop; for a foe it scales the fall |
+| `gravityIndex` | 0..1 | scene: 0.1 | The drop of a medium with no `sinkSpeed`: the share of a body's top speed a swimmer sinks at, left alone (a passive body's drift). 0 holds a body where it is — the windmill's sails, which carry whoever they take (2026-12-14; until then every map volume had the scene's 0.1) |
 | `sinkSpeed` | m/s | — | Set it on water: its drop — the fastest anything sinks on its own, the same for every body. Without it a medium's drop is the `GravityIndex` one foliage has: a tenth of the body's top speed |
 | `drag` | × | 1 | Multiplies the resistance. At 1 a body out-accelerates it, so a held direction outruns the cap on either axis — right for foliage, wrong for water. From about 4 the cap holds |
 | `flowX`, `flowY` | m/s | 0 | A carry velocity given to everything inside, on top of its own motion (+x right, +y down). Flip H mirrors `flowX` |
@@ -321,6 +322,11 @@ Three kinds of volume come out of that, and `RealmTiles` has a helper for each:
   so falling water cannot be climbed, and a body in a current alone falls under full
   gravity.
 
+**A body is in a volume by its ground point (2026-12-14).** The middle of the bottom of its box, 0.05 m up,
+inside the volume's shape — not any part of the box (`Gameplay.gdd`, "What puts a body in a volume";
+`Data/Balance/Shared/SoftVolume.json`). A volume over the upper body alone does nothing; a volume laid down on a
+floor holds a body standing in it, since the point is over the soles.
+
 **Overlaps add up.** A body may be inside several volumes — a current inside a sea, kelp in
 water — and `SoftVolumeSet` (one per player and per foe) combines them: the carries are
 added; among the media the lowest stagnation, the highest drag, the lowest gravity scale
@@ -336,13 +342,13 @@ producing what it promises (`MapContentCheckPhysics.cs`, 40-QA.md):
 
 | Kind | Tuning | Measured |
 |---|---|---|
-| `softvolume.ln_water` (sea) | stagnation 0.55 · gravity ×0.35 · sink 3 m/s · drag ×5 | sinks 3.0 m/s · swims 5.5 m/s across while sinking 3.0 · up 2.5 m/s · down 8.5 m/s · up-and-across 5.5 / 2.5 · a jump is a 3.0 m stroke (in open water or off the bed) and at the surface clears the water by 2.1 m · climbing: 2.5 m/s holding Up, 10.0 m/s tapping Jump on its 0.3 s cooldown, 10.7 m/s both · a crab sinks 3.0 m/s too |
+| `softvolume.ln_water` (sea) | stagnation 0.55 · gravity ×0.35 · sink 3 m/s · drag ×5 | sinks 3.0 m/s · swims 5.5 m/s across while sinking 3.0 · up 2.5 m/s · down 8.5 m/s · up-and-across 5.5 / 2.5 · a jump is a 3.0 m stroke (in open water or off the bed) and at the surface clears the water by 2.6 m (2.1 m until 2026-12-14: a body left the water a tick late) · climbing: 2.5 m/s holding Up, 10.0 m/s tapping Jump on its 0.3 s cooldown, 10.7 m/s both · a crab sinks 3.0 m/s too |
 | `softvolume.ln_current` | carry 4 m/s sideways | carried 4.0 m/s; swimming against it leaves 1.5 m/s; out of it the body is still in the sea |
 | `softvolume.ln_bubbles` | carry 7 m/s up | lifts 4.0 m/s; swum up 9.5 m/s; no faster across the joint of two stacked tiles |
 | `softvolume.ln_kelp` in the sea | stagnation 0.4, with the sea's sink and drag | up 1.0 m/s · across 4.0 m/s |
 | `softvolume.bm_waterfall` | carry 14 m/s down | falls 14.0 m/s faster than in the open; a jump under it rises 2.7 m |
-| `softvolume.tf_water` (swamp) | stagnation 0.4 · gravity ×0.6 · sink 2 m/s · drag ×4 | wades 4.0 m/s · up 2.0 m/s · a jump off the bottom rises 2.6 m · a jump at the surface clears the swamp by 1.0 m |
-| `softvolume.bm_bamboo_giant` (a plain volume) | stagnation 0.6 | floats down 1.0 m/s · holding Up climbs 8.6 m/s · a jump inside rises 5.9 m · tapping Jump climbs 19.4 m/s · a jump from its top clears it by 5.1 m · a crab falls through it at 20 m/s |
+| `softvolume.tf_water` (swamp) | stagnation 0.4 · gravity ×0.6 · sink 2 m/s · drag ×4 | wades 4.0 m/s · up 2.0 m/s · a jump off the bottom rises 2.6 m · a jump at the surface clears the swamp by 1.5 m (1.1 m until 2026-12-14) |
+| `softvolume.bm_bamboo_giant` (a plain volume) | stagnation 0.6 | floats down 1.0 m/s · holding Up climbs 8.6 m/s · a jump inside rises 5.9 m · tapping Jump climbs 19.4 m/s · a jump from its top clears it by 5.3 m (5.1 m until 2026-12-14) · a crab falls through it at 20 m/s |
 
 **Rules the registry checks** (`TileRegistry.Validate`): `gravityScale` within 0..1; `drag`
 above 0 and at most 16; `sinkSpeed` above 0, at most 32 m/s, and only on a medium; a kind
@@ -358,7 +364,7 @@ swimming exactly cancelled the sea's 3 m/s sink, so kelp is 0.4), and has a figh
 of each shipped Forgotten City canal the way a player would — swim up to the bank, jump —
 because a pool with no way out is the same defect at map scale. **A pool's bank must be
 within a surface jump of its water: flush with the surface, or lower above it than that
-jump clears — 1.0 m for swamp water, 2.1 m for the sea.** Cells are 2 m, so on the grid
+jump clears — 1.5 m for swamp water, 2.6 m for the sea (1.0 m and 2.1 m until 2026-12-14).** Cells are 2 m, so on the grid
 that means flush. The pools are listed in the check (`ShippedPools`: the showcase map's west
 canal and the low-ground band map's), and a shipped map that holds swamp water and is not
 listed fails, so a new pool cannot ship unswum. The low-ground canal was authored for

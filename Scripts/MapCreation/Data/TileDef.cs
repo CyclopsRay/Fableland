@@ -105,6 +105,11 @@ public sealed class SoftVolumeTuning
     /// quickly a rise gives way to the drop; for a foe it scales its fall.</summary>
     public float? GravityScale { get; init; }
 
+    /// <summary>Optional 0..1: the drop of a medium with no <see cref="SinkSpeed"/> — the share of a body's top speed
+    /// a swimmer settles on, sinking, when it stops steering (and a passive body's drift). Null keeps the scene's
+    /// 0.1. 0 holds a body where it is: a windmill's sails carry whoever they take (2026-12-14).</summary>
+    public float? GravityIndex { get; init; }
+
     /// <summary>Optional: the fastest anything sinks in this medium on its own, in metres
     /// per second — the same for every body. Set it on water. It is the drop a swimming
     /// fighter's own speed is added to: up = swimming speed − this, down = swimming speed +

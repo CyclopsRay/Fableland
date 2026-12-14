@@ -1,0 +1,12 @@
+{
+  "_about": "What puts a body in a soft volume (the ground point rule, 2026-12-14; Gameplay.gdd, MapObjects.gdd §7): a body is in a volume while its ground point is inside the volume's shape, and not otherwise. The owner: \"all softvolumn should be like that, only check the ground point rather than any parts of the protagonist\". The same for every body that joins a volume: a fighter on either side and a foe. Read through SoftVolumeSet and GroundPointRule.",
+  "id": "SoftVolume",
+  "kind": "shared",
+  "groundPoint": {
+    "_about": "The ground point is the middle of the bottom edge of the body's collision box (where a walker stands; for a flyer, where it would land), lifted into the body by insetM. Once in, a body stays in until its ground point is edgeMarginM outside the volume's shape.",
+    "insetM": 0.05,
+    "_insetNote": "the groundpoint agent, 2026-12-14 (mine; the owner's to change): a little over the soles. A volume laid down on the floor (a bush, a sea on its bed) has its bottom edge exactly at the floor's top, where the soles stand: the point is lifted so that it is inside such a volume, not on its edge. At the windmill's balcony it is the spot just over the floor under the feet.",
+    "edgeMarginM": 0.05,
+    "_edgeMarginNote": "the groundpoint agent, 2026-12-14 (mine; the owner's to change): a point on the edge two tiles share must not fall out of both for a tick (an exit and an entry cue, a blip of gravity). Equal to insetM on purpose: a body leaves a volume through its top exactly when its soles cross the surface, as the box did before the rule."
+  }
+}

@@ -378,7 +378,12 @@
      ],
      "angleDeg": 45,
      "canvasFromM": 2.62,
-     "canvasToM": 12.5
+     "canvasToM": 12.5,
+     "soft": {
+      "stagnationIndex": 0.3,
+      "gravityIndex": 0.0,
+      "gravityScale": 0.0
+     }
     },
     {
      "role": "soft",
@@ -407,7 +412,12 @@
      ],
      "angleDeg": 135,
      "canvasFromM": 2.5,
-     "canvasToM": 12.5
+     "canvasToM": 12.5,
+     "soft": {
+      "stagnationIndex": 0.3,
+      "gravityIndex": 0.0,
+      "gravityScale": 0.0
+     }
     },
     {
      "role": "soft",
@@ -436,7 +446,12 @@
      ],
      "angleDeg": 225,
      "canvasFromM": 2.62,
-     "canvasToM": 12.88
+     "canvasToM": 12.88,
+     "soft": {
+      "stagnationIndex": 0.3,
+      "gravityIndex": 0.0,
+      "gravityScale": 0.0
+     }
     },
     {
      "role": "soft",
@@ -465,7 +480,12 @@
      ],
      "angleDeg": 315,
      "canvasFromM": 2.62,
-     "canvasToM": 12.75
+     "canvasToM": 12.75,
+     "soft": {
+      "stagnationIndex": 0.3,
+      "gravityIndex": 0.0,
+      "gravityScale": 0.0
+     }
     }
    ],
    "motion": {

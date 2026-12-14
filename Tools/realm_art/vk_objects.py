@@ -809,12 +809,19 @@ def hill() -> list:
         quad = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
         pts = [[round(uu * math.cos(th) - vv * math.sin(th), 1), round(uu * math.sin(th) + vv * math.cos(th), 1)] for uu, vv in quad]
         tip = [round(12 * PPM * math.cos(th), 1), round(12 * PPM * math.sin(th), 1)]
+        # A sail carries whoever it takes (2026-12-14, the owner's approval: "A sail sweeps over that spot and hides the
+        # balcony: the sail takes the fighter and carries them round. They stay in it until they swim or drift out."):
+        # no drop for a swimmer (gravityIndex 0) and no gravity for a body carried passively, a foe (gravityScale 0), so
+        # nothing sinks out of the cloth by itself. Foliage's resistance otherwise (stagnation 0.3).
         sails.append({"role": "soft", "geometry": "polygon", "points": pts, "tags": ["sail", "carry"], "angleDeg": a0,
-                      "canvasFromM": round(u0 / PPM, 2), "canvasToM": round(u1 / PPM, 2)})
+                      "canvasFromM": round(u0 / PPM, 2), "canvasToM": round(u1 / PPM, 2),
+                      "soft": {"stagnationIndex": 0.3, "gravityIndex": 0.0, "gravityScale": 0.0}})
         o.sockets[f"attach:sail_tip_{a0}"] = {"part": "sails", "at": tip, "note": "a claim point rides here, 12 m out"}
     o.parts.append({"name": "sails", "sprite": "windmill_sails.png", "img": canvas, "pivotPx": [half, half],
                     "at": o.sockets["attach:sails"], "colliders": sails,
-                    "motion": {"type": "rotate", "degPerSecond": -20, "note": "clockwise on screen, one turn in 18 s; riders carried"},
+                    # positive = clockwise on screen: the engine's sense, Godot's y-down (the shipped sidecar's sign, kept)
+                    "motion": {"type": "rotate", "degPerSecond": 20,
+                               "note": "clockwise on screen (the engine's positive sense, Godot's y-down), one turn in 18 s; riders carried"},
                     "provenance": provenance(sid2, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1), s2, 0)})
     out.append(o)
 

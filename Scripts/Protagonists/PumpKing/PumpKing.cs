@@ -576,6 +576,9 @@ public partial class PumpKing : CharacterController
     {
         if (CurrentState == PKState.Soul)
         {
+            // What it is in is still asked of its ground point (2026-12-14): the base tick that
+            // asks it is not run while the soul flies.
+            RefreshSoftVolumes();
             // Soul Form flies on its own and never reaches the base tick, so it counts its
             // hit-stop down here: a stopped soul holds like any other body (Feedback.gdd §4).
             if (HoldForHitStop((float)delta)) return;

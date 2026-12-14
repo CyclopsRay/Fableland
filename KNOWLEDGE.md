@@ -59,7 +59,9 @@ Bitmask: Player=1, Foes=2, Ground=4, Platform=8, Projectile=16, Hazard=32.
 1. thin one-way **platform** — land/cross/drop-through (a `StaticBody2D` with
    `one_way_collision = true` on its shape).
 2. **SoftVolume** (`Scripts/Gameplay/World/SoftVolume.cs`) — enterable "go-inside" volume (tree/bush/…);
-   Area2D field with **no** standable top. Two rules, by body (v0.11.1):
+   Area2D field with **no** standable top. **A body is in one while its ground point is inside it** (v0.22.9,
+   the owner's rule: the middle of the bottom edge of its box, a little lifted; `Shared/SoftVolume.json`,
+   `SoftVolumeSet.Refresh`): a volume over the head or the shoulders alone does nothing. Two rules, by body (v0.11.1):
    - **A fighter swims** in every map volume: Up (`move_up`, W/↑) and Down steer exactly as
      Left/Right do — read, like them, through `Controls` (`ControlAction.MoveUp` /
      `MoveDown`), so a BOSS swims from its brain's pad and never from the player's keys —
@@ -116,7 +118,8 @@ kit be worn by the player or fought as a BOSS:
   its kind, an attack that outlives its rule has a `Busy`, and an attack rule's condition is true only when the
   kit would act (a refused press spends the dial's burst on nothing).
 
-**The overlap rule** (v0.22.7; `Docs/MapObjects.gdd` §7a, `OverlapRule.cs`) — where a body is inside a soft volume and on or
+**The overlap rule** (v0.22.7; `Docs/MapObjects.gdd` §7a, `OverlapRule.cs`) — where a body is inside a soft volume (by its
+ground point, v0.22.9) and on or
 near a one-way platform and at least one of the two moves, the block drawn in front decides and the covered one is left
 out for that body while they meet (plus `Shared/Overlap.json`'s grace): a volume in front, and the platform does not
 hold the body; a platform in front, and the volume counts for nothing while the body stands on it. Solids never take

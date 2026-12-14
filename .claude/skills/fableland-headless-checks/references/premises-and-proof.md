@@ -2,6 +2,16 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A margin no stage visits is not held, and a probe's foe is held from its first tick — two caveats (v0.22.9, the `groundpoint` agent of the `game-start` session: OverlapRuleCheck)
+
+- **A margin no stage visits is not held.** *Symptom:* the mutant "no edge margin" left
+  the ground point probes green: every stage moved an edge by round numbers, so on every tick the point was exactly on
+  the edge or a whole step past the margin. *Rule:* a tolerance gets a stage that parks the point inside it (a volume's
+  edge moved 0.6 × the margin past the point and held), and the mutant that removes it is run.
+- **A crab left alone while a probe sets it down walks off its spot.** *Symptom:* the
+  crab "stood 0.77 s" of a 1.43 s gap; it had walked 1 m while landing. *Rule:* hold a probe's foe from its first tick
+  (`ApplyTrapped` in the set-down too), and assert where it came to rest.
+
 ### A probe foe wanders, a premise is read before its event, and a gap is measured before it is waited for — three caveats (v0.22.7, the `tsunami` and `overlap` agents of the `game-start` session)
 
 - **A probe foe left alone wanders into the map's hazards.** Symptom: the check's crab

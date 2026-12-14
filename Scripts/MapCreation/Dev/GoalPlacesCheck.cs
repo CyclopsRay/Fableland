@@ -33,7 +33,8 @@ using Fableland.Missions;
 ///    colliders, after `KhMapsCheck`'s: each protagonist's measured, HELD jump less 0.15 m and its run less 5 %,
 ///    eleven ways to leave a top and the tap jump, one jump, no sliding up walls, never into a hazard; a volume a
 ///    body swims in is entered, swum through, and left out of its bottom, its sides, or its top by the jump
-///    measured for its tuning in real physics). A goal on a moving part
+///    measured for its tuning in real physics — entered and left by the body's ground point, as the game does since
+///    2026-12-14: in once the point is inside, out once it is the edge margin outside). A goal on a moving part
 ///    (a windmill's sail, a boat) must be in reach at some moment of every 12 s, a wonder core's life.
 /// 6. <b>Clear of the spawns</b>: 2 m or more from the player's spawn; a protect core or a destroy objective 2 m or
 ///    more from every foe nest (a foe born closer is already in the core's contact range).
@@ -1358,7 +1359,8 @@ public partial class GoalPlacesCheck : Node
             for (int r = 0; r < g.Regions; r++) { _regionStates[r] = new List<int>(); _regionExits[r] = new List<(float, float, int)>(); }
             for (int i = 0; i < _s.Count; i++)
             {
-                List<int> regions = RegionsIn(_s[i].X - b.HalfW, _s[i].Y - b.Height, _s[i].X + b.HalfW, _s[i].Y);
+                // the ground point rule (2026-12-14): a body standing here is in the region that holds its ground point
+                List<int> regions = RegionsAtPoint(_s[i].X, _s[i].Y - GpInset);
                 _stateRegions[i] = regions;
                 foreach (int r in regions) _regionStates[r].Add(i);
             }
@@ -1374,12 +1376,14 @@ public partial class GoalPlacesCheck : Node
                     float kx = (k + 0.5f) * S;
                     if (Free(i, j - 1) && seen.Add((r, k, ExitUp)))
                         _regionExits[r].Add((kx, soft.Y0 + j * R, ExitUp));                          // out of its top
+                    // The ground point rule: a body leaves by its bottom or a side once its ground point is the edge margin
+                    // out (its box still in the volume above or beside it), not once the whole box is.
                     if (Free(i, j + 1) && seen.Add((r, k, ExitDown)))
-                        _regionExits[r].Add((kx, soft.Y0 + (j + 1) * R + b.Height, ExitDown));       // out of its bottom
+                        _regionExits[r].Add((kx, soft.Y0 + (j + 1) * R + GpInset + GpMargin, ExitDown));       // out of its bottom
                     if (Free(i - 1, j) && seen.Add((r, j, ExitWest)))
-                        _regionExits[r].Add((cx - R / 2f - b.HalfW - 0.01f, soft.Y0 + (j + 1) * R, ExitWest));   // out of its west side
+                        _regionExits[r].Add((cx - R / 2f - GpMargin - 0.01f, soft.Y0 + (j + 1) * R, ExitWest));   // out of its west side
                     if (Free(i + 1, j) && seen.Add((r, j, ExitEast)))
-                        _regionExits[r].Add((cx + R / 2f + b.HalfW + 0.01f, soft.Y0 + (j + 1) * R, ExitEast));   // out of its east side
+                        _regionExits[r].Add((cx + R / 2f + GpMargin + 0.01f, soft.Y0 + (j + 1) * R, ExitEast));   // out of its east side
                 }
 
             // the start: the stand at the spawn's feet
@@ -1417,6 +1421,24 @@ public partial class GoalPlacesCheck : Node
 
         private bool Hurts(float x, float top, float feet) =>
             !_hurt && _g.Hazard.Count(x - _b.HalfW, top, x + _b.HalfW, feet, outsideCounts: false) > 0;
+
+        /// <summary>The ground point rule (2026-12-14, <c>GroundPointRule</c>): how far over the soles the point that decides
+        /// is, and how far out of a volume it goes before the body is out (m), the game's own numbers.</summary>
+        private static float GpInset => GroundPointRule.InsetPx / PPM;
+        private static float GpMargin => GroundPointRule.EdgeMarginPx / PPM;
+
+        /// <summary>The region holding a point (its cell's), as a list of none or one.</summary>
+        private List<int> RegionsAtPoint(float x, float y)
+        {
+            var list = new List<int>();
+            if (_g.Regions == 0) return list;
+            Raster soft = _g.Soft;
+            int i = soft.Column(x), j = soft.Row(y);
+            if (i < 0 || j < 0 || i >= soft.NX || j >= soft.NY) return list;
+            int r = _g.Region[j * soft.NX + i];
+            if (r >= 0) list.Add(r);
+            return list;
+        }
 
         private List<int> RegionsIn(float x0, float y0, float x1, float y1)
         {
@@ -1628,7 +1650,8 @@ public partial class GoalPlacesCheck : Node
                 TouchAt(nx, ny);
                 if (_g.Regions > 0)
                 {
-                    List<int> regions = RegionsIn(nx - _b.HalfW, ny - _b.Height, nx + _b.HalfW, ny);
+                    // in a volume once its ground point is (the ground point rule), not once any part of the box is
+                    List<int> regions = RegionsAtPoint(nx, ny - GpInset);
                     if (regions.Count > 0) return _s.Count + regions[0];
                 }
                 if (ny > _g.H + 2f) return -1;

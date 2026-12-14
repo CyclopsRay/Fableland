@@ -100,7 +100,7 @@ smaller. Also their bullets should go through the platforms."*
 | **Drawn star** | **0.8 m** tip to tip (was a 1 m disc) | a star-fruit slice, gold with a teal glint (`cleo_star.png`) |
 | **Foe trigger** | **2 m** radius (unchanged) | a foe touching it sets the star off; also its blast radius |
 | **Terrain probe** | **0.2 m** radius, **Ground only** | solid ground stops a star; **one-way platforms never do** |
-| **Jump-support volume** | 1 m (unchanged) | her exhausted-jump star (below) |
+| **Jump-support volume** | **3 m** (radius 1.5 m; was 1 m) | her exhausted-jump star (below); she is in it by her ground point (2026-12-14) — the radius *(mine; the owner's to change)* keeps its reach |
 
 **The foe that sets a star off always takes its blast** (v3.0). The trigger is the foe's
 body touching the 2 m circle, which can happen before its hit circle is inside it; before
@@ -113,6 +113,16 @@ buffered until the 8 m minimum; 60 m ends it. It can hit foes in flight.
 Its **1 m core is a Cleopastar-only SoftVolume** (StagnationIndex 0.1): she moves through
 it rather than standing on it. If she presses jump inside it with no jump charges left, it
 explodes and gives her that jump. It is a kit volume, not terrain (`Swimmable` off).
+**Inside it means her feet are (2026-12-14, the ground point rule, `Gameplay.gdd`):** she is in
+the core while her ground point — the middle of the bottom of her box, 0.05 m up — is within
+its radius; touching it with her box is not enough. **Its radius is 1.5 m** (`shots.star.jumpVolume.radiusM`,
+was 0.5 m) *(mine; the owner's to change)*, so the support keeps its reach. Where her feet may be
+around the star: before, with 0.5 m touching any part of her 1.5 × 2 m box, a region 2.5 m wide and
+3 m tall (7.3 m², from 2.45 m under the star to 0.55 m over it, 1.25 m to either side); at 0.5 m by
+her ground point it would have been a 1 m disc; at 1.5 m it is a disc 3 m wide and 3 m tall
+(7.1 m²) centred on the star — the same room, reaching 1.5 m under the star (so the star must be at
+her chest or lower, not at her head) and 1.5 m over it (her feet may be well above it). Its slowing
+(the passive rule) covers the same disc.
 **Lifetime:** 16 s from launch.
 
 ### Gliding

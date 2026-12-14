@@ -81,6 +81,7 @@ public static class MapCollision
         if (volume == null || tuning == null) return;
         if (tuning.StagnationIndex is float stagnation) volume.StagnationIndex = stagnation;
         if (tuning.GravityScale is float gravityScale) volume.GravityScale = gravityScale;
+        if (tuning.GravityIndex is float gravityIndex) volume.GravityIndex = gravityIndex;
         if (tuning.SinkSpeed is float sinkSpeed) volume.SinkSpeed = Units.Px(sinkSpeed);
         if (tuning.Drag is float drag) volume.Drag = drag;
         volume.IsMedium = tuning.Medium;
@@ -126,6 +127,9 @@ public static class MapCollision
             Check(Near(water.GravityIndex, drift) && Near(water.ExternalDampingMult, damping),
                 "tuning must leave the settings it does not name at the scene's defaults");
             Check(water.Flow == Vector2.Zero, "a flip must not invent a carry");
+            ApplyTuning(plain, new SoftVolumeTuning { StagnationIndex = 0.3f, GravityIndex = 0f, GravityScale = 0f }, flipX: false);
+            Check(Near(plain.GravityIndex, 0f) && Near(plain.GravityScale, 0f) && Near(plain.StagnationIndex, 0.3f),
+                "a gravityIndex in the tuning must reach the volume (a windmill's sails: no drop, they carry whoever they take)");
 
             var carry = new SoftVolumeTuning { Medium = false, FlowX = 4f, FlowY = -7f, StagnationIndex = 0.2f, GravityScale = 0.3f, SinkSpeed = 2f, Drag = 6f };
             ApplyTuning(current, carry, flipX: false);

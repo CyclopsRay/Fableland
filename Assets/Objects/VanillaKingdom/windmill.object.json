@@ -188,7 +188,9 @@
             "carry"
           ],
           "soft": {
-            "stagnationIndex": 0.3
+            "stagnationIndex": 0.3,
+            "gravityIndex": 0,
+            "gravityScale": 0
           }
         },
         {
@@ -217,7 +219,9 @@
             "carry"
           ],
           "soft": {
-            "stagnationIndex": 0.3
+            "stagnationIndex": 0.3,
+            "gravityIndex": 0,
+            "gravityScale": 0
           }
         },
         {
@@ -246,7 +250,9 @@
             "carry"
           ],
           "soft": {
-            "stagnationIndex": 0.3
+            "stagnationIndex": 0.3,
+            "gravityIndex": 0,
+            "gravityScale": 0
           }
         },
         {
@@ -275,7 +281,9 @@
             "carry"
           ],
           "soft": {
-            "stagnationIndex": 0.3
+            "stagnationIndex": 0.3,
+            "gravityIndex": 0,
+            "gravityScale": 0
           }
         }
       ],

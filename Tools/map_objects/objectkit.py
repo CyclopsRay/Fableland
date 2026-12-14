@@ -261,7 +261,11 @@ def _collider_from_art(c):
     if c["role"] == "hazard":
         scene = c.get("scene") or "FireHazard"
         out["scene"] = scene if scene.startswith("res://") else SCENES.get(scene, f"res://Scenes/{scene}.tscn")
-    if c["role"] == "soft" and "soft" not in c and "tuning" not in c:
+    if c["role"] == "soft" and isinstance(c.get("soft"), dict):
+        # the sidecar's own soft settings, in the engine's names (SoftTuningData: stagnationIndex, gravityIndex,
+        # gravityScale, sinkSpeed, drag, flowX, flowY, medium) — a windmill's sails carry whoever they take
+        out["soft"] = {k: (v if isinstance(v, bool) else num(v)) for k, v in c["soft"].items()}
+    elif c["role"] == "soft" and "soft" not in c and "tuning" not in c:
         out["soft"] = {"stagnationIndex": 0.3}      # foliage / cloud (MapCreation.gdd §2.2a)
     return out
 

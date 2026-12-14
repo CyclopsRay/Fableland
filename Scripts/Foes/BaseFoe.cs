@@ -104,20 +104,60 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
     /// no soft volume carries or slows it and no map hazard ticks on it. Attacks still land.</summary>
     public virtual bool FeelsTheMap => true;
 
+    private readonly List<SoftVolume> _softEntered = new(), _softExited = new();
+    private CollisionShape2D _box;   // the box the ground point is read from
+
+    /// <summary>This foe's ground point (the ground point rule, 2026-12-14; <see cref="GroundPointRule"/>): the middle of
+    /// the bottom of its box, a hand's breadth up — a walker's feet, the spot a flyer would land on. It is in a soft volume
+    /// while this point is inside the volume.</summary>
+    public Vector2 GroundPoint
+    {
+        get
+        {
+            if (_box == null || !IsInstanceValid(_box) || _box.Shape == null) _box = GroundPointRule.BoxOf(this);
+            return _box != null ? GroundPointRule.Of(_box) : GroundPointRule.FromSoles(Feet);
+        }
+    }
+
+    /// <summary>True while the foe is in <paramref name="volume"/> (its ground point inside; checks).</summary>
+    public bool InSoftVolume(SoftVolume volume) => _softVolumes.Contains(volume);
+
+    /// <summary>The soft volumes the foe is in now (read-only: checks, the DBG overlay).</summary>
+    public IReadOnlyList<SoftVolume> SoftVolumesInside => _softVolumes.Inside;
+
+    /// <summary>The soft volumes the foe's box touches now — the ones it may be in (read-only: checks).</summary>
+    public IReadOnlyList<SoftVolume> SoftVolumesNear => _softVolumes.Near;
+
+    /// <summary>The engine says the foe's box touches <paramref name="v"/>: it is near it, and in it once the volume holds
+    /// its ground point (the next tick).</summary>
     public void EnterSoftVolume(SoftVolume v)
     {
         if (!FeelsTheMap) return;
-        bool wasInside = _softVolumes.InMedium;
-        _softVolumes.Enter(v);
-        _overlap.Admit(this, _softVolumes, v);   // left out from its first moment (MapObjects.gdd §7a)
-        if (!wasInside && _softVolumes.InMedium) SoftVolume.RaiseCrossing(this, v, entered: true);
+        _softVolumes.Approach(v);
     }
 
     public void ExitSoftVolume(SoftVolume v)
     {
         bool wasInside = _softVolumes.InMedium;
-        _softVolumes.Exit(v);
-        if (wasInside && !_softVolumes.InMedium) SoftVolume.RaiseCrossing(this, v, entered: false);
+        if (_softVolumes.Leave(v) && wasInside && !_softVolumes.InMedium) SoftVolume.RaiseCrossing(this, v, entered: false);
+    }
+
+    /// <summary>The ground point rule, once a tick (as a fighter's, <c>CharacterController.RefreshSoftVolumes</c>).</summary>
+    private void RefreshSoftVolumes()
+    {
+        _softVolumes.Prune();
+        bool wasInside = _softVolumes.InMedium;
+        _softVolumes.Refresh(GroundPoint, GroundPointRule.EdgeMarginPx, _softEntered, _softExited);
+        if (_softEntered.Count == 0 && _softExited.Count == 0) return;
+        foreach (SoftVolume v in _softEntered) _overlap.Admit(this, _softVolumes, v);
+        if (!wasInside && _softVolumes.InMedium) SoftVolume.RaiseCrossing(this, Crossed(_softEntered), entered: true);
+        else if (wasInside && !_softVolumes.InMedium) SoftVolume.RaiseCrossing(this, Crossed(_softExited), entered: false);
+    }
+
+    private static SoftVolume Crossed(List<SoftVolume> crossed)
+    {
+        foreach (SoftVolume v in crossed) if (IsInstanceValid(v) && v.IsMedium) return v;
+        return crossed.Count > 0 ? crossed[0] : null;
     }
 
     // ── Hazard-driven statuses, identical semantics to CharacterController ──────────
@@ -464,6 +504,8 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
             OnSpawnPlaced();
             CueBus.Emit(this, "spawn", variant: CurrentLevel, tag: SpawnedByDeath ? "born" : null);
         }
+        // Which soft volumes it is in: those that hold its ground point (2026-12-14), held or not.
+        RefreshSoftVolumes();
 
         // Hit-stop, counted in world time. A held foe keeps every clock running — timers,
         // statuses, sight, evolution — and holds what moves it: behaviour, skills (a dash
@@ -662,9 +704,8 @@ public partial class BaseFoe : CharacterBody2D, ICombatTarget, IFeedbackBody
 
     private void Integrate(float dt)
     {
-        _softVolumes.Prune();
         _overlap.Tick(this, _softVolumes, dt);   // the one drawn in front decides (MapObjects.gdd §7a)
-        Vector2 softFlow = _softVolumes.FlowAt(GlobalPosition);   // a moving volume carries by where the body is
+        Vector2 softFlow = _softVolumes.FlowAt(GroundPoint);   // a moving volume carries by its velocity at the ground point
         if (softFlow != Vector2.Zero) SetContinuousExternalVelocity(SoftVolumeFlowSource, softFlow);
         else ClearContinuousExternalVelocity(SoftVolumeFlowSource);
 

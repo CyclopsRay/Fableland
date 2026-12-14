@@ -2,6 +2,16 @@
 
 Part of the `fableland-map-editor-objects` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A sail that takes a body must carry it: a soft tuning's drop is data — a caveat (v0.22.9, the `groundpoint` agent of the `game-start` session; `Docs/MapCreation.gdd` §2.2a)
+
+- **Symptom:** by the ground point a sail took a fighter off the windmill's balcony and let it go 0.15 s later: it sank
+  out of the sail's leading edge at its own 1 m/s drop and fell under the balcony. **Rule:** a moving volume meant to
+  carry sets `gravityIndex` 0 (no drop for a swimmer) and `gravityScale` 0 (no gravity inside, so a foe stays too) in
+  its soft tuning; the art builder sets them and `objectkit from-art` keeps a sidecar's own soft settings. **Why:** in
+  the volume's frame a body moves only by its own swimming and drop; a drop that points out of the volume ends the ride.
+  And after editing an art builder, regenerate and diff: this one had drifted from the shipped sidecar on the sails'
+  turning sign and would have turned them the other way.
+
 ### The overlap rule on a map: only where a block moves, and every builder stamps a draw rank — two caveats (v0.22.7, the `overlap` agent of the `game-start` session; `Docs/MapObjects.gdd` §7a)
 
 - **A rule over every overlap is too wide: survey every map before switching one on.**

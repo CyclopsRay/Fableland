@@ -370,9 +370,10 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 	private float _jumpCdTimer;
 	private float _stunTimer;          // gain-no window: no control; the pose holds or plays the stun clip
 	private float _trappedTimer;
-	// Every go-inside volume this body overlaps (a current inside a sea, kelp in water),
-	// and what they add up to: resistance, buoyancy, carry.
+	// Every go-inside volume this body is in — its ground point inside (2026-12-14) — (a current
+	// inside a sea, kelp in water), and what they add up to: resistance, buoyancy, carry.
 	private readonly SoftVolumeSet _softVolumes = new();
+	private readonly List<SoftVolume> _softEntered = new(), _softExited = new();
 	protected const string SoftVolumeFlowSource = "softvolume.flow";
 	// MapObjects.gdd §7a: where a moving block and another meet at this body, the one drawn in front decides.
 	private readonly OverlapRule _overlap = new();
@@ -967,6 +968,9 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 			_spawnCueRaised = true;
 			CueBus.Emit(this, "spawn");
 		}
+		// Which soft volumes the body is in: those that hold its ground point (2026-12-14). Asked
+		// every tick, held or not — geometry only — so the cues and what is read are always current.
+		RefreshSoftVolumes();
 
 		// Hit-stop: the body holds exactly where it is and keeps both velocity channels, so
 		// it resumes with the motion it had (plus any knockback the hit added). Jump is an
@@ -990,13 +994,13 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		float motionRate = LocalTime.ClampRate(LocalTimeRate);
 		if (_jumpCdTimer > 0f) _jumpCdTimer -= dt;
 
-		// Soft volumes: forget any that were freed, then let their currents carry the body.
-		// Refreshed every tick (not on enter/exit) so a respawn inside a current keeps it.
-		_softVolumes.Prune();
+		// Soft volumes (membership was refreshed at the top of the tick): let their currents carry
+		// the body. Refreshed every tick (not on enter/exit) so a respawn inside a current keeps it.
 		// Where a moving block and another meet at the body, the one drawn in front decides (MapObjects.gdd §7a):
 		// before the carry, the swimming and the move read what the body is in and on.
 		_overlap.Tick(this, _softVolumes, (float)delta);
-		Vector2 softFlow = _softVolumes.FlowAt(GlobalPosition);   // a moving volume carries by where the body is
+		// A moving volume carries the body by its own velocity at the ground point: that is the point in it.
+		Vector2 softFlow = _softVolumes.FlowAt(GroundPoint);
 		if (softFlow != Vector2.Zero && !_dead) SetContinuousExternalVelocity(SoftVolumeFlowSource, softFlow);
 		else ClearContinuousExternalVelocity(SoftVolumeFlowSource);
 
@@ -1206,22 +1210,55 @@ public partial class CharacterController : CharacterBody2D, ICombatTarget, IFeed
 		_softVolumes.SwimVertical(_intentVel.Y, rise, swimSpeed * _speedPenaltyMult, swimSpeed,
 			AirAccel, AirFriction, Gravity * GravityScale, dt);
 
-	public void EnterSoftVolume(SoftVolume v)
-	{
-		bool wasInside = _softVolumes.InMedium;
-		_softVolumes.Enter(v);
-		_overlap.Admit(this, _softVolumes, v);   // left out from its first moment (MapObjects.gdd §7a)
-		// One cue for going into "a medium", not one per tile of it.
-		if (!wasInside && _softVolumes.InMedium) SoftVolume.RaiseCrossing(this, v, entered: true);
-		// Cancel any in-progress platform drop so we don't leave the mask off.
-		if (_dropping) { _dropping = false; SetCollisionMaskValue(Units.LayerPlatform, true); }
-	}
+	/// <summary>The body's ground point (the ground point rule, 2026-12-14; <see cref="GroundPointRule"/>): the middle of
+	/// the bottom of its box, a hand's breadth up. It is in a soft volume while this point is inside the volume.</summary>
+	public Vector2 GroundPoint => GroundPointRule.FromSoles(Feet);
 
+	/// <summary>True while the body is in <paramref name="volume"/> (its ground point inside; checks, a kit's support).</summary>
+	public bool InSoftVolume(SoftVolume volume) => _softVolumes.Contains(volume);
+
+	/// <summary>The soft volumes the body is in now (read-only: checks, the DBG overlay).</summary>
+	public IReadOnlyList<SoftVolume> SoftVolumesInside => _softVolumes.Inside;
+
+	/// <summary>The soft volumes the body's box touches now — the ones it may be in (read-only: checks).</summary>
+	public IReadOnlyList<SoftVolume> SoftVolumesNear => _softVolumes.Near;
+
+	/// <summary>The engine says the body's box touches <paramref name="v"/>: it is near it, and is in it once the volume
+	/// holds its ground point (<see cref="RefreshSoftVolumes"/>, the next tick).</summary>
+	public void EnterSoftVolume(SoftVolume v) => _softVolumes.Approach(v);
+
+	/// <summary>The engine says the body's box has left <paramref name="v"/> (or a kit takes its volume away): the body is
+	/// not in it.</summary>
 	public void ExitSoftVolume(SoftVolume v)
 	{
 		bool wasInside = _softVolumes.InMedium;
-		_softVolumes.Exit(v);
-		if (wasInside && !_softVolumes.InMedium) SoftVolume.RaiseCrossing(this, v, entered: false);
+		if (_softVolumes.Leave(v) && wasInside && !_softVolumes.InMedium) SoftVolume.RaiseCrossing(this, v, entered: false);
+	}
+
+	/// <summary>
+	/// The ground point rule, once a tick: of the volumes the body's box touches it is in those that hold its ground point
+	/// (<see cref="SoftVolumeSet.Refresh"/>). A volume newly in is offered to the overlap rule first (left out from its
+	/// first moment if the body stands on a one-way drawn in front of it, MapObjects.gdd §7a), then one cue is raised for
+	/// going into a medium or out of every medium — not one per tile.
+	/// </summary>
+	protected void RefreshSoftVolumes()
+	{
+		_softVolumes.Prune();
+		bool wasInside = _softVolumes.InMedium;
+		_softVolumes.Refresh(GroundPoint, GroundPointRule.EdgeMarginPx, _softEntered, _softExited);
+		if (_softEntered.Count == 0 && _softExited.Count == 0) return;
+		foreach (SoftVolume v in _softEntered) _overlap.Admit(this, _softVolumes, v);
+		if (!wasInside && _softVolumes.InMedium) SoftVolume.RaiseCrossing(this, CrossedMedium(_softEntered), entered: true);
+		else if (wasInside && !_softVolumes.InMedium) SoftVolume.RaiseCrossing(this, CrossedMedium(_softExited), entered: false);
+		// Cancel any in-progress platform drop so we don't leave the mask off.
+		if (_softEntered.Count > 0 && _dropping) { _dropping = false; SetCollisionMaskValue(Units.LayerPlatform, true); }
+	}
+
+	/// <summary>The volume a crossing cue is tagged with: the first medium of those crossed, else the first.</summary>
+	private static SoftVolume CrossedMedium(List<SoftVolume> crossed)
+	{
+		foreach (SoftVolume v in crossed) if (IsInstanceValid(v) && v.IsMedium) return v;
+		return crossed.Count > 0 ? crossed[0] : null;
 	}
 
 	// ── Ability hooks ─────────────────────────────────────────────────────

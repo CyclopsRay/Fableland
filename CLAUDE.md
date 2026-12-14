@@ -63,7 +63,8 @@ live in `Migration.md` (see §0 for the delivered prototype).
   `Data/Balance/Foes`, `BaseFoe.Vary`, the spawner) also the foe variety check, `res://Scenes/Foes/FoeVarietyCheck.tscn`;
   for the tsunami (`Scripts/Hazard/Tsunami*`, `MapEventRunner`, `ArenaEnvironmentController`'s storm,
   `Data/Balance/Hazards/Tsunami.json`, the wave's picture, `WaterFx`'s `surge`) also the tsunami check,
-  `res://Scenes/Hazard/TsunamiCheck.tscn`; for the overlap rule (`OverlapRule`, `MapDrawRank`, a soft volume's carry, a
+  `res://Scenes/Hazard/TsunamiCheck.tscn`; for soft-volume membership (the ground point: `SoftVolumeSet`,
+  `GroundPointRule`, `Shared/SoftVolume.json`) or the overlap rule (`OverlapRule`, `MapDrawRank`, a soft volume's carry, a
   moving object's colliders, the windmill, the harbour's boats) also the overlap check,
   `res://Scenes/Dev/OverlapRuleCheck.tscn`; for the DBG collision overlay,
   the collider colours' table or how a map's colliders are built or tagged also the overlay check,

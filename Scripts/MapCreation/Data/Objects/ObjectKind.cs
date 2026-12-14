@@ -235,6 +235,7 @@ public sealed class SoftTuningData
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public float? StagnationIndex { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public float? GravityScale { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public float? GravityIndex { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public float? SinkSpeed { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public float? Drag { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public float? FlowX { get; set; }

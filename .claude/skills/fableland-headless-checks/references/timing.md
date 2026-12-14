@@ -2,6 +2,17 @@
 
 Part of the `fableland-headless-checks` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A rule decided at the top of a tick, and a moving volume over a floor — two caveats (v0.22.9, the `groundpoint` agent of the `game-start` session: OverlapRuleCheck)
+
+- **A rule decided at the top of a body's tick can be predicted tick by tick.** Record,
+  right after the `physics_frame` signal (before any node processes), the body's ground point, the volume where it is
+  put, and whether the engine already names it near (`SoftVolumesNear`); compare with what the body decided after the
+  tick. The engine's own overlap arrives a tick after a move or a teleport.
+- **A moving volume leaves the air over a floor later than the floor.** *Symptom:* a body
+  let go 0.5 m over the balcony "between sails" fell through a sail's trailing edge still in the air above, was in the
+  sail and floated down through the balcony. *Rule:* pick the moment from the whole path's geometry, not the spot on
+  the floor.
+
 ### An Area's enter event lands after the move — a caveat (v0.22.7, the `overlap` agent of the `game-start` session: the boat's deck in the sea)
 
 - **An Area's enter event lands after the move: a reader sees the volume before the next

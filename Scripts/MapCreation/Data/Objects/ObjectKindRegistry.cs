@@ -316,6 +316,7 @@ public static class ObjectKindRegistry
         {
             StagnationIndex = own.StagnationIndex ?? borrowed?.StagnationIndex,
             GravityScale = own.GravityScale ?? borrowed?.GravityScale,
+            GravityIndex = own.GravityIndex ?? borrowed?.GravityIndex,
             SinkSpeed = own.SinkSpeed ?? borrowed?.SinkSpeed,
             Drag = own.Drag ?? borrowed?.Drag,
             FlowX = own.FlowX ?? borrowed?.FlowX ?? 0f,
@@ -432,6 +433,7 @@ public static class ObjectKindRegistry
         if (t == null) return problems;
         if (t.StagnationIndex is float s && (s < 0f || s > 1f)) problems.Add("stagnationIndex must be within 0..1");
         if (t.GravityScale is float g && (g < 0f || g > 1f)) problems.Add("gravityScale must be within 0..1");
+        if (t.GravityIndex is float gi && (gi < 0f || gi > 1f)) problems.Add("gravityIndex must be within 0..1");
         if (t.Drag is float d && (d <= 0f || d > 16f)) problems.Add("drag must be above 0 and at most 16");
         if (t.SinkSpeed is float sink)
         {

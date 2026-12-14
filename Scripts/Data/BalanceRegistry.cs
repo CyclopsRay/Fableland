@@ -87,6 +87,8 @@ public static class BalanceRegistry
                 new(BossAggressionNumbers.Path, typeof(BossAggressionNumbers), "shared", "BossAggression"),
                 // The overlap rule (MapObjects.gdd §7a): how long a covered block stays left out.
                 new(OverlapNumbers.Path, typeof(OverlapNumbers), "shared", "Overlap"),
+                // The ground point rule (2026-12-14): where a body's ground point is, what puts it in a soft volume.
+                new(SoftVolumeNumbers.Path, typeof(SoftVolumeNumbers), "shared", "SoftVolume"),
             };
             foreach (ProtagonistNumbersRow row in CharacterTable.Protagonists)
                 all.Add(new BalanceEntry(row.NumbersPath, row.NumbersType, "protagonist", row.Id));

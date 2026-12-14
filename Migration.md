@@ -9,6 +9,32 @@
 ## 0. Prototype 0 — DELIVERED & PLAYABLE ✅ (2026-07-03)
 
 ### Changelog
+- **0.22.9** — **A body is in a soft volume while its ground point is inside it** (2026-12-14; an Opus agent in its own worktree). The owner, on
+  deciding the windmill's balcony by the spot under the fighter's feet: "Thats a good idea and I think all softvolumn should be like that,
+  only check the ground point rather than any parts of the protagonist". This supersedes their "Keep as built" of v0.22.8.
+  - **The rule** (`Docs/MapObjects.gdd` §7, §7a; `Docs/Gameplay.gdd`; `SoftVolumeSet.Refresh`, `GroundPointRule`): for every soft volume and
+    every body (fighters, BOSSes, foes), membership is the ground point's: the middle of the bottom edge of the body's collision box, lifted
+    0.05 m; once in, a body stays in until that point is 0.05 m outside (`Data/Balance/Shared/SoftVolume.json`). The engine's overlap only
+    lists the candidates; each tick the body decides from its own position. A moving volume carries a body by its velocity at that point.
+    DBG draws every body's ground point, filled while it is in a volume.
+  - **The windmill, measured:** on the balcony's middle a fighter stands 1.70 s between sails and a sail is over its feet for 2.79 s; at each
+    end about 2.3 s and 2.2 s. A sail that covers the spot under its feet takes it (the overlap rule, unchanged) and **carries it round until
+    it swims or jumps out**: the sails' soft tuning is now `gravityIndex` 0 and `gravityScale` 0 (with their old drop a fighter taken at the
+    middle sank out of the sail in 0.15 s and fell under the balcony). No trembling in any passage.
+  - **What else changes:** a crown, hay, a net or a sail over the head alone does nothing (92 places, 296 m of floor: one jumps one's feet
+    in); the fishing nets, which hang 0.39 m over the floor, no longer slow a walker; from the side a body goes in half its width (0.75 m)
+    later; a jump out of water clears more (the sea 2.6 m, was 2.1; swamp 1.5, was 1.1; bamboo 5.3, was 5.1: the engine's overlap used to
+    brake a body one tick after its soles had left). No map had to change: no road or goal relied on the old catch (a survey of 57 maps;
+    GoalPlacesCheck's and KhMapsCheck's reach models moved to the rule).
+  - **Kits:** Cleopastar's star supported her when it was within 0.5 m of her box; by her ground point that was a 1 m disc, so its support
+    is widened to 1.5 m (`shots.star.jumpVolume.radiusM`; the reach is about what it was: 7.1 m² against 7.3 m²). Pixolotl's bubble,
+    Pomegraknight's seed, PumpKing's head and the flying stars are projectiles and unchanged; a liquid pool's burn is its own box test and
+    unchanged. No volume keeps the whole-body test.
+  - **Checks:** `OverlapRuleCheck` 262 (was 77: made-up-ground probes for a fighter, a BOSS and a crab from above, below and the side, still
+    and moving, the edge margin, the windmill's rhythm and passages), `FlowCheck` 101. **All 40 checks green.** Deliberate breaks: 7. Caveats
+    filed in `fableland-units-physics`, `fableland-map-editor-objects`, `fableland-headless-checks`. Record: `Docs/_handoff/fix-groundpoint.md`.
+  - **For the owner to judge:** a body a sail takes rides for as long as it does not swim or jump out; the fishing nets no longer slow
+    walkers (their shapes could reach the floor); the star's 1.5 m; the two 0.05 m numbers.
 - **0.22.8** — **Wrap-up: v0.22.4–v0.22.7 landed on `main`; the windmill's balcony stays as built** (2026-12-14; docs only).
   - On the owner's "Merge and push", v0.22.4 to v0.22.7 (`a5402d44`) were merged into `main` and `LocalTimeScale` and pushed.
   - **The windmill's balcony** (`Docs/MapObjects.gdd` §7a): asked whether it should hold a fighter while the sails pass over it, the owner

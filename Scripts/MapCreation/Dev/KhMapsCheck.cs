@@ -741,8 +741,12 @@ public partial class KhMapsCheck : Node
             return -1;
         }
 
-        private bool InWater(float x, float feetY) =>
-            _g.Water.Any(w => x > w.Position.X && x < w.End.X && feetY > w.Position.Y + Eps && feetY <= w.End.Y + Eps);
+        /// <summary>In the water by the ground point rule (2026-12-14): the point over the soles, not the soles.</summary>
+        private bool InWater(float x, float feetY)
+        {
+            float point = feetY - GroundPointRule.InsetPx / PPM;
+            return _g.Water.Any(w => x > w.Position.X && x < w.End.X && point > w.Position.Y + Eps && point <= w.End.Y + Eps);
+        }
 
         private Rect2 Box(float x, float feetY) => new(x - _m.HalfW, feetY - _m.Height, 2f * _m.HalfW, _m.Height);
 

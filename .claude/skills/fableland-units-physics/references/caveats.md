@@ -2,6 +2,35 @@
 
 Part of the `fableland-units-physics` skill: caveats moved word for word from `KNOWLEDGE.md` in v0.18.2, newest first. A new caveat goes at the top, under this line.
 
+### A body is in a soft volume while its ground point is inside it — four caveats (v0.22.9, the `groundpoint` agent of the `game-start` session; `Docs/MapObjects.gdd` §7, §7a, `Docs/Gameplay.gdd`)
+
+*The owner (2026-12-14), on deciding the windmill's balcony by the spot under the fighter's feet: "Thats a good idea and I
+think all softvolumn should be like that, only check the ground point rather than any parts of the protagonist".*
+
+- **Membership by any overlap takes a body the picture does not.** *Symptom:* after v0.22.7 a fighter on the windmill's
+  balcony was given to a sail as soon as any part of its box touched any sail: on the balcony's middle all the time,
+  also while the balcony under its feet was plainly visible; a crown or a net over a walker's head alone floated or
+  slowed it. *Rule:* a body is in a soft volume while its ground point (the middle of the bottom edge of its box,
+  lifted `Shared/SoftVolume.json`'s inset) is inside the volume's shape, and stays in until that point is the file's
+  margin outside. The engine's area overlap only lists the candidates; `SoftVolumeSet.Refresh` decides each tick from
+  the body's own position. Every older caveat here that says a body is in a volume "while any part overlaps" is read
+  with this rule. *Why:* what is seen under a body's feet is what a player reads as where it is.
+- **A body's head is not its ground point (2026-12-14).** *Symptom:* with membership by the
+  ground point, holding Up in the sea rose 0.2 m/s instead of 2.5, and a bubble column swum up at 4.0 m/s instead of
+  9.5 (MapContentCheck). *Rule:* "is the head under?" (`SoftVolumeSet.Covers`) asks every medium the body's box touches
+  (`Near`), not only the ones it is in. *Why:* a sea is laid as tiles; the feet are in one, the head in the next, and
+  the body is in only the tile its point is in.
+- **The engine's area overlap left a body in the water a tick after its soles had left it.**
+  *Symptom:* deciding membership from the body's own position, a jump out of the sea at its surface cleared 2.6 m
+  instead of 2.1 (swamp 1.5 instead of 1.1, bamboo 5.3 instead of 5.1): the old build still braked the body on the
+  tick after its soles crossed the surface (traced tick by tick in both builds, same speeds until then). *Rule:* a
+  number that turns on one tick at the edge of a strong medium is fragile — measure it in both builds before calling a
+  change a regression, and write the new one down. *Why:* at the sea's drag one tick of brake is 2.6 m/s of launch.
+- **Taken is not carried: measure the ride.** *Symptom:* on the windmill a fighter taken by a
+  sail at the middle was let go after 0.15 s and fell; at the west end it rode 5.5 s. *Rule:* a body taken at a moving
+  volume's leading edge leaves at once if its own drop points out of the volume there; a check measures how long a
+  body stays, not only that it went in. *Why:* in the cloth's frame the body moves only by its own swimming and drop.
+
 ### The overlap rule: where a moving block and another meet at a body, the one drawn in front decides — three caveats (v0.22.7, the `overlap` agent of the `game-start` session; `Docs/MapObjects.gdd` §7a)
 
 *The owner (2026-12-13): "The moving soft volumn sometimes may make the player trembling, like when the player is on the

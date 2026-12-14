@@ -720,7 +720,25 @@ public partial class CollisionOverlay : Node2D
             Refresh();      // rare: a list made again is simpler than one mended, and as right
             return;
         }
-        if (moved) _moving.QueueRedraw();
+        if (moved || GroundPointsChanged()) _moving.QueueRedraw();
+    }
+
+    private ulong _pointsStamp;
+
+    /// <summary>True when a body went into a soft volume or out of every one since the last look (its diamond's fill),
+    /// though nothing moved.</summary>
+    private bool GroundPointsChanged()
+    {
+        ulong stamp = 14695981039346656037UL;
+        foreach (Anchor a in _anchors)
+        {
+            if (!a.Moves || !IsInstanceValid(a.Body)) continue;
+            int n = a.Body switch { CharacterController c => c.SoftVolumesInside.Count, BaseFoe f => f.SoftVolumesInside.Count, _ => -1 };
+            if (n >= 0) stamp = Mix(Mix(stamp, a.Body.GetInstanceId()), (ulong)(n > 0 ? 1 : 0));
+        }
+        if (stamp == _pointsStamp) return false;
+        _pointsStamp = stamp;
+        return true;
     }
 
     // ------------------------------------------------------------------ drawing
@@ -752,7 +770,42 @@ public partial class CollisionOverlay : Node2D
             if (e.Moves && IsInstanceValid(e.Node) && DrawEntry(_moving, e, px)) drawn++;
         _moving.DrawSetTransformMatrix(Transform2D.Identity);
         DrawnMoving = drawn;
+        DrawGroundPoints(px);
     }
+
+    /// <summary>Ground points drawn in the last pass, and how many of them filled (their body in a soft volume).</summary>
+    public int GroundPointsDrawn { get; private set; }
+    public int GroundPointsIn { get; private set; }
+
+    private readonly HashSet<ulong> _pointOwners = new();
+
+    /// <summary>The ground point rule (2026-12-14): the point that decides whether a body is in a soft volume — the middle
+    /// of the bottom of its box, a little up — as a small diamond on every fighter and foe, filled while it is in one.</summary>
+    private void DrawGroundPoints(float px)
+    {
+        _pointOwners.Clear();
+        int drawn = 0, inside = 0;
+        float r = 7f * px;
+        foreach (Entry e in _entries)
+        {
+            if (!e.Moves || e.Owner == null || !IsInstanceValid(e.Owner) || !_pointOwners.Add(e.Owner.GetInstanceId())) continue;
+            Vector2 point;
+            bool isIn;
+            if (e.Owner is CharacterController c) { point = c.GroundPoint; isIn = c.SoftVolumesInside.Count > 0; }
+            else if (e.Owner is BaseFoe f) { point = f.GroundPoint; isIn = f.SoftVolumesInside.Count > 0; }
+            else continue;
+            var diamond = new[] { point + new Vector2(0f, -r), point + new Vector2(r, 0f), point + new Vector2(0f, r), point + new Vector2(-r, 0f), point + new Vector2(0f, -r) };
+            if (isIn) _moving.DrawColoredPolygon(diamond[..4], GroundPointColor);
+            _moving.DrawPolyline(diamond, isIn ? Colors.White : GroundPointColor, 1.5f * px);
+            drawn++;
+            if (isIn) inside++;
+        }
+        GroundPointsDrawn = drawn;
+        GroundPointsIn = inside;
+    }
+
+    /// <summary>The ground point's colour: a soft volume's, brighter.</summary>
+    private static Color GroundPointColor => ColorOf(KindSoft).Lightened(0.35f) with { A = 1f };
 
     /// <summary>One shape, in its own frame: a translucent fill and an outline in its kind's colour.</summary>
     private static bool DrawEntry(CanvasItem on, Entry e, float px)
@@ -856,6 +909,13 @@ public partial class CollisionOverlay : Node2D
             // MapObjects.gdd §7a: a block drawn in front decides; the one it covers is left out for you now
             string text = $"left out for you  {LeftOutCount}";
             rows.Add((new KindDef("leftOut", "the overlap rule", LeftOutColor), text));
+            width = Mathf.Max(width, Swatch + 5f + font.GetStringSize(text, HorizontalAlignment.Left, -1, Size).X);
+        }
+        if (CountOf(KindPlayer) + CountOf(KindFoe) > 0)
+        {
+            // the ground point rule (2026-12-14): the diamond under each body decides whether it is in a soft volume
+            const string text = "ground point (filled: in a soft volume)";
+            rows.Add((new KindDef("groundPoint", "the ground point rule", GroundPointColor), text));
             width = Mathf.Max(width, Swatch + 5f + font.GetStringSize(text, HorizontalAlignment.Left, -1, Size).X);
         }
         var size = new Vector2(width + Pad * 2f, Row * (rows.Count + 1) + Pad * 2f - 2f);
